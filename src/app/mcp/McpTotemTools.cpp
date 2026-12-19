@@ -9,7 +9,7 @@
 // (La categoría es «totems» y no «registro»: «registro» ya son los logs.)
 //
 // Y la categoría «identidad»: leer un documento de identidad por su código de
-// barras (documento_leer, documento_tipos), con el lector del tótem.
+// barras (identidad_leer, identidad_tipos), con el lector del tótem.
 // ============================================================================
 #include "i18n/I18nTexto.hpp"
 #include "mcp/McpService.hpp"
@@ -48,7 +48,7 @@ json propiedadesDeTotem() {
           {"opciones", {{"type", "array"}, {"items", {{"type", "string"}}}, {"description", QT_TRANSLATE_NOOP("mcp", "solo tipo opcion (al menos dos)")}}},
           {"ejemplo", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "se dice si no se entiende")}}},
           {"documentos", {{"type", "array"}, {"items", {{"type", "string"}}},
-                          {"description", QT_TRANSLATE_NOOP("mcp", "solo tipo documento: los tipos aceptados (documento_tipos; vacío = cualquiera)")}}}}},
+                          {"description", QT_TRANSLATE_NOOP("mcp", "solo tipo documento: los tipos aceptados (identidad_tipos; vacío = cualquiera)")}}}}},
         {"required", {"clave", "tipo"}}};
     return {{"nombre", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "para el operador («Entrada principal»)")}}},
             {"activo", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "apagado: su url no entra")}}},
@@ -102,11 +102,11 @@ void McpService::registerTotemTools() {
                     "com»), `telefono` (dígitos o palabras), `numero`, `sino`, `opcion` (con `opciones`), `texto` y "
                     "`documento` (muestra su DNI a la cámara y se lee el código de barras —si no sale y hay un modelo con visión "
                     "(el local con su complemento de visión, o el propio), le pide el dorso y se leen los renglones de atrás—; `documentos`: los tipos "
-                    "aceptados, de `documento_tipos`; completa el nombre y las claves apellido/nombres/dni/"
+                    "aceptados, de `identidad_tipos`; completa el nombre y las claves apellido/nombres/dni/"
                     "nacimiento/cuil).\n\n"
                     "Los textos se dicen en voz alta: frases cortas, de a una pregunta, en castellano rioplatense. "
                     "{evento} es el nombre del evento; {hola} es «Hola» o «Hola Ana» si la reconoce.\n\n"
-                    "Después: `totem_enlace` (la url y el QR) o `totem_proyectar` (a una TV).");
+                    "Después: `totem_url` (la url y el QR) o `totem_proyectar` (a una TV).");
         json props = propiedadesDeTotem();
         props["id"] = {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "[a-z0-9-]{1,32}; vacío = sale del nombre")}};
         t.inputSchema = {{"type", "object"}, {"properties", props}, {"required", {"nombre"}}};
@@ -164,7 +164,7 @@ void McpService::registerTotemTools() {
     }
     {
         Tool t;
-        t.name = "totem_enlace";
+        t.name = "totem_url";
         t.title = ba::i18n::traducir("mcp", "La url y el QR de un tótem");
         t.category = "totems";
         t.clase = Clase::Escritura;
@@ -285,7 +285,7 @@ void McpService::registerTotemTools() {
                       "entienden (de fábrica y de plugins). No son los PDF del evento."));
     {
         Tool t;
-        t.name = "documento_tipos";
+        t.name = "identidad_tipos";
         t.title = ba::i18n::traducir("mcp", "Qué documentos de identidad entiende");
         t.category = "identidad";
         t.clase = Clase::Lectura;
@@ -322,7 +322,7 @@ void McpService::registerTotemTools() {
     }
     {
         Tool t;
-        t.name = "documento_leer";
+        t.name = "identidad_leer";
         t.title = ba::i18n::traducir("mcp", "Leer un documento de identidad");
         t.category = "identidad";
         t.clase = Clase::Lectura;
@@ -333,7 +333,7 @@ void McpService::registerTotemTools() {
                         "mecánica, con el modelo propio). Devuelve un RESUMEN (tipo, nombre, últimos tres dígitos): los "
                         "datos completos no salen de la máquina.");
         t.details = QT_TRANSLATE_NOOP("mcp", "Sirve para probar la cámara de un tótem («¿lee el DNI?») o un tipo de documento de un plugin. "
-                    "`tipos`: los aceptados en orden (vacío = todos; `documento_tipos`). Si no lee: más cerca, más "
+                    "`tipos`: los aceptados en orden (vacío = todos; `identidad_tipos`). Si no lee: más cerca, más "
                     "quieto, sin reflejo, del lado del código de barras.\n\n"
                     "`lado`: «frente» (solo el código de barras), «dorso» (solo los renglones de atrás: los "
                     "transcribe el modelo de visión —el local primero— y se validan con los dígitos verificadores; "
@@ -457,7 +457,7 @@ void McpService::registerTotemTools() {
     // --- La atención remota (docs/funciones/REGISTRO-TOTEM.md, «Atención remota») ---------
     {
         Tool t;
-        t.name = "totem_atencion_enlace";
+        t.name = "totem_url_atencion";
         t.title = ba::i18n::traducir("mcp", "El link de atención remota del registro");
         t.category = "totems";
         t.clase = Clase::Escritura;

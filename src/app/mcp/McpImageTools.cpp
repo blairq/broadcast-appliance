@@ -328,7 +328,7 @@ void McpService::registerImageTools() {
         // "armada", o los de otra salida), en JPEG chico. No renderiza nada aparte: escalar y
         // codificar un cuadro de ~960 px a 480, y solo cuando cambió (si no, el de antes).
         Tool t;
-        t.name = "monitores_ver";
+        t.name = "mesa_ver";
         t.porSalida = true;
         t.hilo = Hilo::Interfaz; // FrameService es de la interfaz
         t.untrustedConGente = true; // la imagen puede traer a los invitados

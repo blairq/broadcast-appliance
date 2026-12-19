@@ -20,7 +20,7 @@ void McpService::registerEnlaceTools() {
     EnlaceViewModel& en = vm_.enlace();
     {
         Tool t;
-        t.name = "enlace_medir";
+        t.name = "internet_medir";
         t.title = ba::i18n::traducir("mcp", "Medir el enlace por el túnel");
         t.category = "sala";
         t.clase = Clase::Escritura;
@@ -28,9 +28,9 @@ void McpService::registerEnlaceTools() {
             "mcp", "Mide el enlace por el túnel WireGuard hasta el eco del servidor (el camino real de los invitados): "
                    "RTT en reposo, subida y bajada UDP en escalones (2, 5, 10, 20… Mbps hasta `tope_kbps`, de fábrica "
                    "100 Mbps; para cuando el enlace se llena) con el RTT, el jitter y la pérdida con carga. Con "
-                   "`tasa_kbps`, una sola tasa fija. Tarda ~15-30 s; seguila con enlace_estado.");
+                   "`tasa_kbps`, una sola tasa fija. Tarda ~15-30 s; seguila con internet_estado.");
         t.details = QT_TRANSLATE_NOOP(
-            "mcp", "Necesita el túnel WireGuard y el eco instalado en el servidor (si no contesta, enlace_estado lo "
+            "mcp", "Necesita el túnel WireGuard y el eco instalado en el servidor (si no contesta, internet_estado lo "
                    "dice; el instalador está en la tarjeta «Enlace» de la página Sala). La medición CARGA el enlace: "
                    "con invitados conectados o algo al aire no arranca sin `confirmar` (preguntale al operador) y "
                    "entonces mide suave (hasta 5 Mbps). Con una prueba de sala corriendo, no. Al terminar, el "
@@ -43,17 +43,17 @@ void McpService::registerEnlaceTools() {
         t.run = [&en](const json& a, Done done) {
             const QString e = en.medir(a.value("confirmar", false), a.value("tope_kbps", 0), a.value("tasa_kbps", 0));
             if (!e.isEmpty()) return done(ToolResult::error(e.toStdString()));
-            done(ToolResult::ok(ba::i18n::traducir("mcp", "Midiendo el enlace. Seguilo con enlace_estado.")));
+            done(ToolResult::ok(ba::i18n::traducir("mcp", "Midiendo el enlace. Seguilo con internet_estado.")));
         };
         core_.addTool(std::move(t));
     }
     {
         Tool t;
-        t.name = "enlace_cancelar";
+        t.name = "internet_cancelar";
         t.title = ba::i18n::traducir("mcp", "Cancelar la medición del enlace");
         t.category = "sala";
         t.clase = Clase::Escritura;
-        t.description = QT_TRANSLATE_NOOP("mcp", "Corta la medición del enlace que esté corriendo.");
+        t.description = QT_TRANSLATE_NOOP("mcp", "Corta la medición del enlace de internet que esté corriendo (el resultado parcial queda en internet_estado).");
         t.run = [&en](const json&, Done done) {
             if (!en.midiendo()) return done(ToolResult::error(ba::i18n::traducir("mcp", "No hay una medición del enlace en curso.")));
             en.cancelar();
@@ -63,20 +63,20 @@ void McpService::registerEnlaceTools() {
     }
     {
         Tool t;
-        t.name = "enlace_estado";
+        t.name = "internet_estado";
         t.title = ba::i18n::traducir("mcp", "Cómo está el enlace");
         t.category = "sala";
         t.clase = Clase::Lectura;
         t.description = QT_TRANSLATE_NOOP(
             "mcp", "El estado de la medición del enlace (sin túnel, libre o midiendo, con la fase y el avance), lo "
                    "parcial mientras mide, la última medición (reposo, subida y bajada con sus escalones; si fue cancelada, también la última buena, con la que se hace la cuenta), el riesgo "
-                   "de medir ahora y la cuenta para el cupo de la sala (enlace_necesita).");
+                   "de medir ahora y la cuenta para el cupo de la sala (internet_necesita).");
         t.run = [&en](const json&, Done done) { done(ToolResult().data(en.estadoJson())); };
         core_.addTool(std::move(t));
     }
     {
         Tool t;
-        t.name = "enlace_necesita";
+        t.name = "internet_necesita";
         t.title = ba::i18n::traducir("mcp", "Cuánto enlace necesita el evento");
         t.category = "sala";
         t.clase = Clase::Lectura;

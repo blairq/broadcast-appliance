@@ -15,7 +15,7 @@
 //     json). `correr` hace el trabajo y contesta con {texto, datos} o {error}.
 //
 // POR QUÉ ASÍ. Una acción se registra UNA vez (dispositivos/Registro.cpp) y
-// aparece sola en el asistente (equipo_accion, con sus parámetros en la
+// aparece sola en el asistente (equipo_funcion, con sus parámetros en la
 // descripción del equipo) y en la interfaz (la página Dispositivos y equipos arma el botón y
 // su formulario con los parámetros). Sumar «explorar el UVC de un USB» o
 // «pedir la clave de una cámara» no es tocar MCP ni QML: es registrar una

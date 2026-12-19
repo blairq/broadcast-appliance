@@ -51,7 +51,7 @@ void McpService::registerVivosTools() {
         t.category = "cuentas";
         t.clase = Clase::Lectura;
         t.description = QT_TRANSLATE_NOOP("mcp", "Las cuentas de YouTube, Twitch y Facebook del aparato (puede haber varias por plataforma; "
-            "la «principal» es la de la página de la plataforma), con su `estado`: conectada, sin_conectar, conectando, "
+            "para el paso siguiente de conexión de la principal: accounts_status), con su `estado`: conectada, sin_conectar, conectando, "
             "vencida (hay que reautorizarla con cuenta_conectar), sin_permiso (reautorizar) o sin_app (falta la app de la "
             "plataforma: account_setup_guide). Nunca devuelve secretos. `plataforma` filtra.");
         t.inputSchema = {{"type", "object"}, {"properties", {{"plataforma", platProp}}}};
@@ -256,7 +256,7 @@ void McpService::registerVivosTools() {
             "genérico con `url` (rtmp://, rtmps://, srt://, rist://) y `clave` (va cifrada). Pide la ingesta a la "
             "plataforma (en YouTube enlaza un stream si el vivo no tiene) y queda guardado como los demás destinos (vuelve "
             "tras un corte de luz). No lo arranca: stream_start con `destino` (su id). Si otro destino (de esta u otra salida) ya manda "
-            "a ese vivo, no se asigna y el error dice cuál. Con `id` reemplaza a ese destino.");
+            "a ese vivo, no se asigna y el error dice cuál. Con `id` reemplaza a ese destino. Para destinos manuales con opciones SRT/respaldo: stream_destino_agregar.");
         t.inputSchema = {{"type", "object"},
                          {"properties",
                           {{"plataforma", {{"type", "string"}, {"enum", {"youtube", "twitch", "facebook", "rtmp", "srt", "rist"}}}},

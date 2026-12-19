@@ -4,7 +4,7 @@
 // El acento, el fondo, la letra, el logo y el nombre que llevan TODAS las páginas web
 // del evento abierto (docs/planes/PLAN-TEMA-EVENTO.md). El modelo es evento::TemaEvento
 // (Eventos/<x>/tema.json y Tema/); acá se lo edita (Servicios → Aspecto de las páginas
-// web, PanelTemaEvento.qml; y el MCP: evento_tema) y se lo publica al gateway, que arma
+// web, PanelTemaEvento.qml; y el MCP: evento_apariencia) y se lo publica al gateway, que arma
 // /comun/tema.css para todas.
 //
 // SE PUBLICA SOLO, sin depender del sitio del evento (la sesión remota tiene cara aunque

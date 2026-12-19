@@ -15,7 +15,7 @@ gateway del lugar (ba-gateway)                         VPS (IP pública)
 
 ## Qué se mide
 
-Una corrida (página **Sala → Enlace**, o `enlace_medir`), unos 20–30 s:
+Una corrida (página **Sala → Enlace**, o `internet_medir`), unos 20–30 s:
 
 1. **Hola**: ¿contesta el eco del servidor? (versión y topes). Si no, el error dice que
    falta instalarlo o que el túnel no está conectado.
@@ -114,10 +114,10 @@ El modelo es uno (`ui/EnlaceViewModel`); la medición la hace el gateway
 
 | Herramienta | |
 |---|---|
-| `enlace_medir` | `{confirmar?, tope_kbps?, tasa_kbps?}` |
-| `enlace_cancelar` | corta la que está corriendo |
-| `enlace_estado` | estado, avance, lo parcial, la última, el riesgo de medir ahora y la cuenta |
-| `enlace_necesita` | `{invitados?}`: cuánto hace falta y el veredicto con la última medición |
+| `internet_medir` | `{confirmar?, tope_kbps?, tasa_kbps?}` |
+| `internet_cancelar` | corta la que está corriendo |
+| `internet_estado` | estado, avance, lo parcial, la última, el riesgo de medir ahora y la cuenta |
+| `internet_necesita` | `{invitados?}`: cuánto hace falta y el veredicto con la última medición |
 
 ## API del gateway (127.0.0.1, la usa la app)
 

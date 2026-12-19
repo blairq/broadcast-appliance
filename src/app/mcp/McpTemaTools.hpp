@@ -9,7 +9,7 @@ namespace mcp {
 
 class McpCore;
 
-/// Registra evento_tema (en la categoría "evento", que registra McpEventoTools).
+/// Registra evento_apariencia (en la categoría "evento", que registra McpEventoTools).
 void registerTemaTools(McpCore& core, TemaEventoViewModel& tema);
 
 } // namespace mcp

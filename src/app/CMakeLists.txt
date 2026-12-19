@@ -1248,7 +1248,9 @@ endif()
     # El corpus de preguntas lo comparten este test y tools/entrenar/bateria-modelo.py.
     target_compile_definitions(test_mcp_busqueda PRIVATE
         BA_CORPUS_PREGUNTAS="${CMAKE_CURRENT_SOURCE_DIR}/tests/datos/preguntas.json"
-        BA_STE_ES="${CMAKE_CURRENT_SOURCE_DIR}/../../datos/ste-es.json")
+        BA_STE_ES="${CMAKE_CURRENT_SOURCE_DIR}/../../datos/ste-es.json"
+        BA_MCP_JSON="${CMAKE_CURRENT_SOURCE_DIR}/../../docs/mcp.json"
+        BA_BUSQUEDA_CATALOGO="${CMAKE_CURRENT_SOURCE_DIR}/tests/datos/busqueda-catalogo.json")
     add_test(NAME test_mcp_busqueda COMMAND test_mcp_busqueda)
 
     # YouTube: cliente OAuth + Data API contra un Google falso, y HTTPS real.

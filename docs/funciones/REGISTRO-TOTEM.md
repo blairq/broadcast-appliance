@@ -198,7 +198,7 @@ compartido y no uno por persona porque es lo más simple de repartir en la puert
 evento; cada una pone **su nombre** al entrar (queda en su navegador), y es lo que ve la
 persona del tótem: «Te atiende Laura». Sin evento o sin tótems no hay credencial y no
 entra nadie. En la app: Personas → Registro, «Atención remota» (copiar, QR, renovar,
-quiénes la tienen abierta); por MCP `totem_atencion_enlace`.
+quiénes la tienen abierta); por MCP `totem_url_atencion`.
 
 **Mirar y escuchar.** Al elegir una conversación, la página abre UN WebRTC con el gateway
 (una sesión del pool, ruta `RegistroAtiende(k)`): baja la cámara del tótem (los mismos
@@ -310,7 +310,7 @@ pedido, editables: [{clave, etiqueta, valor, listo, tipo, obligatorio, opciones}
   porque `Studio.registro` son los logs), `src/app/qml/controls/PanelTotems.qml`
   (Personas → pestaña Registro).
 - MCP: `src/app/mcp/McpTotemTools.cpp` — `totem_listar`, `totem_crear`,
-  `totem_cambiar`, `totem_borrar`, `totem_enlace`, `totem_proyectar`,
+  `totem_cambiar`, `totem_borrar`, `totem_url`, `totem_proyectar`,
   `totem_estado`, `totem_registrados`. `ui_show_page {page: "personas", seccion:
   "libreta" | "registro"}`.
 - Catálogo de pantallas: cada tótem activo es `registro:<id>` (contenido `url` con

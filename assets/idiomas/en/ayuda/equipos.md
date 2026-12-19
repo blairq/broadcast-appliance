@@ -3,7 +3,7 @@ A single catalog of devices, with actions declared by type. It is the general pa
 ## The path
 1. `equipos_escanear {"detector"?}` (red, local, ndi, usb; without a detector, all of them): each device with a stable `id` (“red:192.168.1.90”, “local:video:<camera id>”, “local:audio:<microphone id>”, “local:salida:<id>”, “usb:046d:0881:…”), `tipo`, `nombre`, whether it is `conectado` and its `acciones`. `equipos_listar` gives what was already found without searching.
 2. `equipo_ver {"id"}`: everything known and each action with its parameters.
-3. `equipo_accion {"id", "accion", "args"}`.
+3. `equipo_funcion {"id", "accion", "args"}`.
 
 ## Useful actions
 - Network camera: `pedir_clave` (secure form: never ask for the password in the chat), `ficha` (ONVIF + analysis + plan), `funciones_onvif` (which axes move and how, limits, focus, home, presets, auxiliaries, and its position), `onvif` (a raw operation: `servicio` ptz|media|imaging|device and `cuerpo` with the Body XML; {perfil}, {config_ptz} and {fuente} are replaced), `http` (the brand's own API: Axis VAPIX `/axis-cgi/com/ptz.cgi?query=limits`, Hikvision ISAPI…), `agregar`, `activar_ptz`.

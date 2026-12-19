@@ -360,7 +360,7 @@ void McpService::registerGrabacionTools() {
                         "SRT es la passphrase, en RTMP la stream key), `respaldo`. SRT: `modo` (caller, listener, "
                         "rendezvous) y `latencia_ms` (120 en LAN, 4× el ping por internet). `url_respaldo`: el punto "
                         "de ingest de respaldo de la plataforma (la misma clave; sale a los dos a la vez con el mismo "
-                        "codificador; \"\" lo saca). Con `id` de uno existente, lo cambia (stream_destino_editar es lo mismo).");
+                        "codificador; \"\" lo saca). Con `id` de uno existente, lo cambia (stream_destino_editar es lo mismo). Para asignar un vivo de YouTube/Twitch/Facebook de una cuenta: salida_destino_asignar.");
         t.inputSchema = {{"type", "object"},
                          {"properties",
                           {{"id", {{"type", "string"}}},

@@ -86,7 +86,7 @@
 //   linea → linea_estado + linea_ver (1 s; la escaleta y el presentador, de la salida del aparato)
 //   linea-camaras → linea_camaras (1 s; la pantalla de cámara, todas las salidas)
 //   prompter → prompter_estado (1 s)
-//   monitores → monitores_ver (250 ms; programa y preview de la salida, JPEG chicos que
+//   monitores → mesa_ver (250 ms; programa y preview de la salida, JPEG chicos que
 //                              solo se mandan cuando cambian)
 // El perfil «solo mirar» de una categoría es «<categoría>:ver» (p. ej. «linea:ver»): ve
 // los temas y llama solo las de lectura (para el productor o la producción).

@@ -146,7 +146,7 @@ const std::vector<ControlWeb::Tema>& ControlWeb::temas() {
         {"prompter", {"prompter_estado"}, 1000},
         // La multipantalla del control (programa y preview de la salida del aparato): cuadros
         // JPEG chicos de lo que ya tiene la interfaz, ~4 por segundo; solo cuando cambian.
-        {"monitores", {"monitores_ver"}, 250},
+        {"monitores", {"mesa_ver"}, 250},
     };
     return t;
 }

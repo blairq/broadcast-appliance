@@ -430,7 +430,7 @@ Hay dos lugares donde ponerla: como tarjeta del grafo en cualquier entrada, o de
 - En Entradas, **Buscar cámaras en la red…** (`BuscadorRed.qml`): equipos, clave, "Analizar", el plan, "Agregar" y "Configurar su PTZ".
 - Página **Equipos** (`EquiposPage.qml`).
 
-**MCP.** `red_escanear`, `camara_credenciales`, `camara_ficha`, `camara_agregar`, `camara_urls`, `equipos_escanear`, `equipos_listar`, `equipo_ver`, `equipo_accion`, `dispositivos_listar`.
+**MCP.** `red_escanear`, `camara_credenciales`, `camara_ficha`, `camara_agregar`, `camara_urls`, `equipos_escanear`, `equipos_listar`, `equipo_ver`, `equipo_funcion`, `dispositivos_listar`.
 
 **Archivos.** `src/app/red/Red.*`, `Biblioteca.*`, `Rtsp.*`, `Plan.*`, `src/app/dispositivos/*`.
 
@@ -1038,7 +1038,7 @@ Orden por categoría y nombre. "Para qué sirve" es el título con que cada herr
 | `monitors` | equipo | Monitores | lee |
 | `system_hardware` | equipo | El equipo: monitores, audio, video, GPU | lee |
 | `video_devices` | equipo | Camaras y capturadoras | lee |
-| `equipo_accion` | equipos | Hacerle algo a un equipo | modifica |
+| `equipo_funcion` | equipos | Hacerle algo a un equipo | modifica |
 | `equipo_ver` | equipos | Todo sobre un equipo | lee |
 | `equipos_escanear` | equipos | Buscar equipos | lee |
 | `equipos_listar` | equipos | Los equipos encontrados | lee |

@@ -52,7 +52,7 @@ tally, `--aire/--armado/--ok/--aviso`, vúmetros, colores de votación, paleta d
   logoClaro, favicon}`, `alcance{publico, control: nada|acento|todo}` (por omisión en las consolas
   solo el acento: el neumorfismo depende de su fondo).
 - **App**: `EventoViewModel` lo manda al abrir/cambiar de evento, aparte de `publicarWeb` (que no
-  publica sin sitio) y reintenta si el gateway se reinicia. MCP `evento_tema` y panel en la app.
+  publica sin sitio) y reintenta si el gateway se reinicia. MCP `evento_apariencia` y panel en la app.
   El evento que manda es el abierto (el mismo que publica el sitio y el idioma).
 - **Gateway**: genera `/comun/tema.css` con `--ev-*` y puentes a cada dialecto (`--acento`,
   `--accent`, `--color`, `--bg`/`--fondo`…), valores ya calculados (contraste WCAG para
@@ -103,7 +103,7 @@ quede solo en `SignalingServer`).
 - **App**: `TemaEventoViewModel` (Studio.temaEvento) publica al abrir/cambiar de evento, al
   cambiar el tema o el sitio y cada vez que la sala vuelve; panel `PanelTemaEvento.qml` en
   Servicios → Aspecto de las páginas web; en Guion → Página web el acento es el del tema. MCP
-  `evento_tema` (ver | cambiar | logo | fuente | quitar | restablecer | migrar_sitio) en
+  `evento_apariencia` (ver | cambiar | logo | fuente | quitar | restablecer | migrar_sitio) en
   `McpTemaTools.cpp`. Ayuda en `assets/idiomas/es/ayuda/evento.md`.
 - **Páginas**: publico (tema completo): `/invitados/` y ayuda, `/sesion/` (con `--acento` nuevo en
   vez de `#ff6a2b`), `/publico/`, `/registro/` (logo grande), `/pantalla/`, `/pantalla/votacion/`,
@@ -139,10 +139,10 @@ quede solo en `SignalingServer`).
 ## Falta
 
 - Probar en un navegador con la app en `--test` (y en un Chromecast/TV viejo): `curl
-  http://127.0.0.1:<puerto>/comun/tema.css`, cambiar el acento con `evento_tema` y ver que las
+  http://127.0.0.1:<puerto>/comun/tema.css`, cambiar el acento con `evento_apariencia` y ver que las
   páginas cambien solas en ≤ 15 s; un tema claro de punta a punta en `/invitados/` y `/sesion/`
   (capturas), y un zócalo y un QR nuevos con el acento y el logo del evento.
-- Los sitios ya generados no cambian solos: `evento_tema migrar_sitio` (o el botón «Pasar el
+- Los sitios ya generados no cambian solos: `evento_apariencia migrar_sitio` (o el botón «Pasar el
   sitio al tema»).
 - Mirar en la pestaña QR el logo SVG del evento al centro. **Hecho (2026-10-31):** al ponerlo (y al
   abrir un evento con un tema de antes) se dibuja su PNG al lado en Tema/ (`evento/TemaLogoPng`,

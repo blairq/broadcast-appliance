@@ -166,7 +166,7 @@ class TotemsViewModel : public QObject {
     bool lectorDisponible() const;
     QString dorso() const;
     bool dorsoDisponible() const { return lector_ && lector_->dorsoDisponible(); }
-    /// El lector de documentos (lo usa también el MCP: documento_leer, documento_tipos).
+    /// El lector de documentos (lo usa también el MCP: identidad_leer, identidad_tipos).
     LectorDocumentos* lector() const { return lector_.get(); }
 
     // --- Configurar -------------------------------------------------------------------

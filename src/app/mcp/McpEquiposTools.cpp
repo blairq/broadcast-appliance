@@ -4,7 +4,7 @@
 // Herramientas genéricas sobre dispositivos::Dispositivos: buscar, listar, ver
 // y correr una acción. Las acciones NO se escriben acá: se registran con sus
 // parámetros en dispositivos/Registro.cpp y aparecen solas (en la descripción
-// de equipo_accion y en lo que devuelve cada equipo).
+// de equipo_funcion y en lo que devuelve cada equipo).
 // Y lo mismo que hace el operador en «Dispositivos y equipos» con los de audio
 // y video de la máquina: ponerles nombre (equipo_renombrar), configurarlos
 // (equipo_configurar) y olvidar uno que ya no está (equipo_olvidar).
@@ -86,7 +86,7 @@ void McpService::registerEquiposTools() {
         t.openWorld = true;
         t.description = ba::i18n::llenar(
             QT_TRANSLATE_NOOP("mcp", "Busca con un `detector` (%1) o con todos. Devuelve cada equipo con su id, tipo y "
-                                      "las acciones que se le pueden hacer (equipo_accion)."),
+                                      "las acciones que se le pueden hacer (equipo_funcion)."),
             {d->resumenDetectores().toStdString()});
         t.inputSchema = {{"type", "object"}, {"properties", {{"detector", {{"type", "string"}}}}}};
         t.run = [d](const json& a, Done done) {
@@ -145,7 +145,7 @@ void McpService::registerEquiposTools() {
     }
     {
         Tool t;
-        t.name = "equipo_accion";
+        t.name = "equipo_funcion";
         t.title = ba::i18n::traducir("mcp", "Hacerle algo a un equipo");
         t.category = "equipos";
         t.clase = Clase::Escritura;

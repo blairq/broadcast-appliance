@@ -200,7 +200,7 @@ Salida {
    - Tests: `test_mcp` (esquema, por id y por nombre, inexistente, contexto, args sobre
      contexto, guarda de aire por salida) y `test_argumentos_locales`.
    *Hecho (2026-10-31, cierre)*: `dsk_capas_ver` y `dsk_mostrar` son de salida (`porSalida`:
-   cada salida sube y baja sus capas; la definición es de todas). `audio_mezclador_grupos` es
+   cada salida sube y baja sus capas; la definición es de todas). `mezclador_grupos` es
    de salida: el mudo del grupo va a la mezcla pedida (`MixerModel::setMutedGrupoEn`,
    `gruposEn`), no a la que muestra la interfaz. `salida_editar` con `codificador`,
    `salida_borrar` con `destinos`. `McpCore::cambiaElAire(herramienta, args, salida)`: la

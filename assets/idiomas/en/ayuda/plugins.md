@@ -77,7 +77,7 @@ plugin.llamar("scene_switch", {"name": "Exterior"})             # ANY system too
 
 # IDENTITY DOCUMENTS (docs/funciones/DOCUMENTOS.md): the app reads the barcode from the camera (zxing) and,
 # if it isn't a built-in type (dni-ar), passes you {formato, texto, bytes}. You return the normalized data or None
-# (not yours). It becomes the type «plugin:<id>/licencia» (documento_tipos; chosen in the kiosk field).
+# (not yours). It becomes the type «plugin:<id>/licencia» (identidad_tipos; chosen in the kiosk field).
 @plugin.documento("licencia", titulo="Driver's license (US)", formatos=["PDF417"], pais="US",
                   como_se_dice="your license", ejemplos=[{"formato": "PDF417", "texto": "@\n...ANSI 636000..."}])
 def licencia(codigo):                    # codigo["texto"] (str), codigo["bytes"] (bytes), codigo["formato"]

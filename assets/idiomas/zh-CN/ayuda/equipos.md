@@ -3,7 +3,7 @@
 ## 做法
 1. `equipos_escanear {"detector"?}`（red、local、ndi、usb；不指定则全部）：每台设备都有固定的 `id`（«red:192.168.1.90»、«local:video:<id de la camara>»、«local:audio:<id del microfono>»、«local:salida:<id>»、«usb:046d:0881:…»）、`tipo`、`nombre`、是否 `conectado` 以及它的 `acciones`。`equipos_listar` 给出已找到的设备，不重新搜索。
 2. `equipo_ver {"id"}`：关于它所知道的一切，以及每个操作及其参数。
-3. `equipo_accion {"id", "accion", "args"}`。
+3. `equipo_funcion {"id", "accion", "args"}`。
 
 ## 有用的操作
 - 网络摄像机：`pedir_clave`（安全表单：绝不要通过聊天要密码）、`ficha`（ONVIF + 分析 + 计划）、`funciones_onvif`（哪些轴可以移动以及怎么移动、限位、对焦、home、预置位、辅助功能，以及当前位置）、`onvif`（一个原始操作：`servicio` ptz|media|imaging|device，`cuerpo` 为 Body 的 XML；{perfil}、{config_ptz} 和 {fuente} 会被替换）、`http`（品牌自己的 API：Axis VAPIX `/axis-cgi/com/ptz.cgi?query=limits`、Hikvision ISAPI……）、`agregar`、`activar_ptz`。

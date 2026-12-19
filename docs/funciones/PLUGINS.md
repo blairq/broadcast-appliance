@@ -107,7 +107,7 @@ Está en `src/plugins/sdk/ba_plugin/__init__.py`, con el docstring completo. En 
   lee el código de barras de la cámara (zxing) y, si no es uno de fábrica (el DNI argentino), le pasa
   `{formato, texto, bytes}`; el plugin devuelve los datos normalizados (`numero`, `apellido`, `nombres`,
   fechas en ISO…; lo demás va a `extra`) o None si no es suyo. Queda como el tipo `plugin:<id>/<nombre>`
-  (`documento_tipos`), elegible en el campo `documento` de un tótem. `plugin_probar` corre sus `ejemplos`
+  (`identidad_tipos`), elegible en el campo `documento` de un tótem. `plugin_probar` corre sus `ejemplos`
   (sintéticos; `"espera": false` los que no tiene que leer). Ejemplo: `documento-aamva`.
 - `plugin.llamar(herramienta, args)`: cualquier herramienta MCP.
 - `plugin.estado(texto)`, `plugin.aviso(texto)`.

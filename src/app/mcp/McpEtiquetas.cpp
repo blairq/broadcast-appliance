@@ -206,7 +206,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"aire_ftb", QT_TRANSLATE_NOOP("mcp-etiquetas", "ftb fundido a negro negro salida corte seguridad emergencia")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"aire_placa", QT_TRANSLATE_NOOP("mcp-etiquetas", "placa seguridad cuarto intermedio volvemos enseguida minuto de silencio cartel emergencia")},
+    {"aire_placa", QT_TRANSLATE_NOOP("mcp-etiquetas", "placa poner encima del programa seguridad cuarto intermedio volvemos enseguida minuto de silencio cartel emergencia")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"aire_placas_listar", QT_TRANSLATE_NOOP("mcp-etiquetas", "placas textos ftb estado")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -286,7 +286,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"playlist_crear", QT_TRANSLATE_NOOP("mcp-etiquetas", "playlist lista de videos clips armar playlist in out encadenar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"playlist_control", QT_TRANSLATE_NOOP("mcp-etiquetas", "playlist play siguiente anterior parar auto next loop reproducir lista")},
+    {"playlist_control", QT_TRANSLATE_NOOP("mcp-etiquetas", "playlist play siguiente anterior parar auto next loop reproducir lista saltar cancion tema pista")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"salida_limpia", QT_TRANSLATE_NOOP("mcp-etiquetas", "senal limpia clean feed sin graficos sin zocalos sin dsk sin logo programa limpio canal")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -457,9 +457,9 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"chat_quitar_destacado", QT_TRANSLATE_NOOP("mcp-etiquetas", "sacar destacado chat")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"ptz_interlock", QT_TRANSLATE_NOOP("mcp-etiquetas", "interlock ptz camara al aire no mover bloqueo seguridad")},
+    {"ptz_interlock", QT_TRANSLATE_NOOP("mcp-etiquetas", "interlock ptz trabar camara al aire no mover bloqueo seguridad")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"recinto_bancas_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "bancas oradores presenciales fila integrantes recinto")},
+    {"recinto_bancas_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "bancas quien habla oradores presenciales fila integrantes recinto")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"banca_cola", QT_TRANSLATE_NOOP("mcp-etiquetas", "fila banca agregar quitar orador presencial" " anotar en la fila pedir la palabra lista de oradores presenciales")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -504,7 +504,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"botonera_pagina_crear", QT_TRANSLATE_NOOP("mcp-etiquetas", "crear pagina botonera grilla")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"botonera_pagina_editar", QT_TRANSLATE_NOOP("mcp-etiquetas", "editar pagina botonera")},
+    {"botonera_pagina_editar", QT_TRANSLATE_NOOP("mcp-etiquetas", "editar cambiar nombre tamaño pagina botonera")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"botonera_pagina_borrar", QT_TRANSLATE_NOOP("mcp-etiquetas", "borrar pagina botonera")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -545,7 +545,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"supervisor_caidas", QT_TRANSLATE_NOOP("mcp-etiquetas", "caidas reinicio causa crash supervisor")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"config_generaciones", QT_TRANSLATE_NOOP("mcp-etiquetas", "configuracion version anterior restaurar corrupta")},
+    {"config_generaciones", QT_TRANSLATE_NOOP("mcp-etiquetas", "configuracion version versiones anterior anteriores restaurar corrupta")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"modo_vivo_estado", QT_TRANSLATE_NOOP("mcp-etiquetas", "modo en vivo proteger paginas candado")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -599,7 +599,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"seguir_microfono", QT_TRANSLATE_NOOP("mcp-etiquetas", "seguir microfono abierto banca pidio la palabra automatico")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"seguir_microfono_estado", QT_TRANSLATE_NOOP("mcp-etiquetas", "seguir microfono estado propuesta banca")},
+    {"seguir_microfono_estado", QT_TRANSLATE_NOOP("mcp-etiquetas", "seguir seguimiento microfono estado propuesta banca")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"dsk_capas_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "capas dsk logo mosca interprete lsa encima programa")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -623,7 +623,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"supervisor_politica", QT_TRANSLATE_NOOP("mcp-etiquetas", "supervisor latido interfaz trabada colgada relanzar reiniciar watchdog aire")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"security_status", QT_TRANSLATE_NOOP("mcp-etiquetas", "seguridad contaminacion sesion permisos aprobacion")},
+    {"security_status", QT_TRANSLATE_NOOP("mcp-etiquetas", "seguridad contaminacion sesion permisos aprobacion leyo chat invitados")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"system_info", QT_TRANSLATE_NOOP("mcp-etiquetas", "version compilacion build acerca de datos del equipo")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -763,18 +763,18 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"audio_bypass", QT_TRANSLATE_NOOP("mcp-etiquetas", "puentear desactivar saltear efecto comparar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"audio_gate", QT_TRANSLATE_NOOP("mcp-etiquetas", "el microfono queda abierto se escucha todo lo de alrededor micro abierto compuerta gate "
+    {"audio_gate", QT_TRANSLATE_NOOP("mcp-etiquetas", "el microfono queda abierto cerrar cuando nadie habla se escucha todo lo de alrededor micro abierto compuerta gate "
                    "ruido de fondo silencio respiracion")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"audio_compressor", QT_TRANSLATE_NOOP("mcp-etiquetas", "compresor compresion dinamica nivelar parejo")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"audio_deesser", QT_TRANSLATE_NOOP("mcp-etiquetas", "deesser sibilancia ese silbido")},
+    {"audio_deesser", QT_TRANSLATE_NOOP("mcp-etiquetas", "deesser sibilancia sibilancias voz ese silbido")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"audio_eq", QT_TRANSLATE_NOOP("mcp-etiquetas", "ecualizador eq graves medios agudos tono frecuencia")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"audio_multiband", QT_TRANSLATE_NOOP("mcp-etiquetas", "multibanda compresion por bandas")},
+    {"audio_multiband", QT_TRANSLATE_NOOP("mcp-etiquetas", "multibanda compresion comprimir cada banda por bandas separado")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"audio_limiter", QT_TRANSLATE_NOOP("mcp-etiquetas", "limitador limite pico clip saturacion proteger")},
+    {"audio_limiter", QT_TRANSLATE_NOOP("mcp-etiquetas", "limitador limite pico clip saturacion evitar sature proteger")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"audio_analyze", QT_TRANSLATE_NOOP("mcp-etiquetas", "analizar espectro medir problema ruido zumbido")},
     // ACOPLE, PITIDO, ZUMBIDO: lo que se grita en cabina. Ninguna de estas
@@ -790,7 +790,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"audio_generator", QT_TRANSLATE_NOOP("mcp-etiquetas", "tono generador prueba ruido rosa senal de test")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"audio_outputs", QT_TRANSLATE_NOOP("mcp-etiquetas", "salidas de audio a donde sale")},
+    {"audio_outputs", QT_TRANSLATE_NOOP("mcp-etiquetas", "salidas de audio fisicas de esta maquina a donde sale")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"audio_output_set", QT_TRANSLATE_NOOP("mcp-etiquetas", "cambiar salida de audio destino")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -829,7 +829,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"foto_fuente", QT_TRANSLATE_NOOP("mcp-etiquetas", "ver una fuente revisar antes de poner al aire")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"monitores_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "multipantalla monitores programa preview previo armada switcher "
+    {"mesa_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "multipantalla monitores programa preview previo armada switcher "
                         "las dos pantallas que sale y que viene")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"foto_todas_escenas", QT_TRANSLATE_NOOP("mcp-etiquetas", "todas las escenas de una grilla multiview")},
@@ -845,20 +845,20 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"capture_sequence", QT_TRANSLATE_NOOP("mcp-etiquetas", "varias capturas seguidas ver que cambia movimiento" " cuadros seguidos congelado trabado titila varias fotos")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"capture_ui", QT_TRANSLATE_NOOP("mcp-etiquetas", "ver la interfaz de la app pantalla del operador")},
+    {"capture_ui", QT_TRANSLATE_NOOP("mcp-etiquetas", "capturar ventana ver la interfaz de la app pantalla del operador")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"feeds_list", QT_TRANSLATE_NOOP("mcp-etiquetas", "que camaras hay conectadas que señales llegan que señales hay entrando fuentes de video")},
 
     // --- Sala --------------------------------------------------------------
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"room_status", QT_TRANSLATE_NOOP("mcp-etiquetas", "se cayo un invitado se desconecto se fue quien quedo quien esta en la sala en la conferencia conectados "
+    {"room_status", QT_TRANSLATE_NOOP("mcp-etiquetas", "como viene la conferencia se cayo un invitado se desconecto se fue quien quedo quien esta en la sala en la conferencia conectados "
                     "lista de gente cuanta gente "
                     "cuantos hay cuantos son quienes estan esperando en el lobby "
                     "estado de la sala estado de la conferencia")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"room_set", QT_TRANSLATE_NOOP("mcp-etiquetas", "configurar sala configurar conferencia cupo cerrar abrir limite")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"prueba_sala_arrancar", QT_TRANSLATE_NOOP("mcp-etiquetas", "prueba de sala simulacro prueba de carga ensayo con gente participantes de prueba hinchada aguanta la maquina la red")},
+    {"prueba_sala_arrancar", QT_TRANSLATE_NOOP("mcp-etiquetas", "prueba de sala simulacro ensayo cronometrado con gente participantes simulados camino del invitado")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"prueba_asamblea_arrancar", QT_TRANSLATE_NOOP("mcp-etiquetas", "prueba de asamblea simular integrantes consejeros de prueba remotos sesion remota celulares probar la sesion votacion simulada hinchada carga")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -884,7 +884,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"prueba_sala_generar", QT_TRANSLATE_NOOP("mcp-etiquetas", "generar carga para otro equipo otra pc otra maquina generadora sumarse codigo hinchada trabajador varias maquinas")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"capacidad_arrancar", QT_TRANSLATE_NOOP("mcp-etiquetas", "capacidad cuantos invitados aguanta la maquina cuantos usuarios soporta prueba de carga rampa hinchada cpu memoria ancho de banda conexion a internet otro equipo remoto")},
+    {"capacidad_arrancar", QT_TRANSLATE_NOOP("mcp-etiquetas", "capacidad cuantos invitados aguanta la maquina cuantos usuarios soporta rampa escalones hinchada carga_cpu memoria ancho de banda conexion a internet otro equipo remoto")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"capacidad_recibir", QT_TRANSLATE_NOOP("mcp-etiquetas", "dejar que otro equipo me pruebe recibir prueba de capacidad codigo credencial remoto")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -894,18 +894,32 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"capacidad_ultimo", QT_TRANSLATE_NOOP("mcp-etiquetas", "resultado de la prueba de capacidad cuantos aguanta historial ultima medicion de la conexion")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"enlace_medir", QT_TRANSLATE_NOOP("mcp-etiquetas", "medir velocidad del enlace internet subida bajada ancho de banda speedtest test de velocidad tunel wireguard starlink latencia ping jitter perdida")},
+    {"internet_medir", QT_TRANSLATE_NOOP("mcp-etiquetas", "medir_internet medir velocidad del enlace internet subida bajada ancho de banda speedtest test de velocidad tunel wireguard starlink latencia ping jitter perdida")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"enlace_cancelar", QT_TRANSLATE_NOOP("mcp-etiquetas", "cancelar cortar parar medicion del enlace test de velocidad")},
+    {"internet_cancelar", QT_TRANSLATE_NOOP("mcp-etiquetas", "cancelar cortar parar medicion del enlace test de velocidad")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"enlace_estado", QT_TRANSLATE_NOOP("mcp-etiquetas", "como esta el enlace velocidad de internet resultado de la medicion subida bajada latencia tunel")},
+    {"internet_estado", QT_TRANSLATE_NOOP("mcp-etiquetas", "como esta el enlace velocidad de internet resultado de la medicion subida bajada latencia tunel")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"enlace_necesita", QT_TRANSLATE_NOOP("mcp-etiquetas", "cuanto internet hace falta alcanza el enlace cuantos invitados entran subida necesaria starlink")},
+    {"internet_necesita", QT_TRANSLATE_NOOP("mcp-etiquetas", "cuanto internet hace falta alcanza el enlace cuantos invitados entran subida necesaria starlink")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"room_pin", QT_TRANSLATE_NOOP("mcp-etiquetas", "pin clave codigo de acceso contrasena de la sala de la conferencia")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"room_link", QT_TRANSLATE_NOOP("mcp-etiquetas", "enlace invitacion link para entrar compartir acceso url de la sala url de la conferencia")},
+    {"room_link", QT_TRANSLATE_NOOP("mcp-etiquetas", "enlace de entrada invitacion link para entrar compartir acceso url de la sala url de la conferencia")},
     // las que solo tenian las palabras de su familia (revision de la busqueda, 17/10/2026)
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"pantallas_distribuciones_listar", QT_TRANSLATE_NOOP("mcp-etiquetas", "listar ver que distribuciones de pantallas layouts presets de ventanas hay guardados")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"pantallas_distribucion_crear", QT_TRANSLATE_NOOP("mcp-etiquetas", "crear nueva distribucion de pantallas armar layout de monitores ventanas del escenario")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"pantallas_distribucion_editar", QT_TRANSLATE_NOOP("mcp-etiquetas", "editar modificar cambiar una distribucion de pantallas layout de monitores")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"pantallas_distribucion_aplicar", QT_TRANSLATE_NOOP("mcp-etiquetas", "aplicar abrir poner activar una distribucion de pantallas acomodar ventanas en los monitores")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"pantallas_distribucion_borrar", QT_TRANSLATE_NOOP("mcp-etiquetas", "borrar eliminar quitar una distribucion de pantallas layout guardado")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"pantallas_distribucion_cerrar", QT_TRANSLATE_NOOP("mcp-etiquetas", "cerrar todas las ventanas de pantallas limpiar monitores salir del layout")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"pantallas_distribucion_capturar", QT_TRANSLATE_NOOP("mcp-etiquetas", "capturar guardar acomodo actual como estan las ventanas ahora en los monitores")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"audio_set", QT_TRANSLATE_NOOP("mcp-etiquetas", "subir bajar volumen silenciar mutear desmutear callar cerrar abrir el micro mic acople satura fuerte despacio nivel db")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -970,7 +984,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"audio_lsp_restablecer_interfaz", QT_TRANSLATE_NOOP("mcp-etiquetas", "restablecer resetear interfaz lsp ventanas zoom escala")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"audio_matriz", QT_TRANSLATE_NOOP("mcp-etiquetas", "matriz de mezcla ruteo envios a donde va cada fuente buses pistas")},
+    {"audio_matriz", QT_TRANSLATE_NOOP("mcp-etiquetas", "matriz de mezcla ruteo ruteadas envios a donde va cada fuente buses pistas")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"audio_matriz_cruce", QT_TRANSLATE_NOOP("mcp-etiquetas", "cruce rutear mandar una fuente a un bus envio enviar a una pista")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -998,7 +1012,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"evento_grabaciones", QT_TRANSLATE_NOOP("mcp-etiquetas", "grabaciones archivos vivos transcripciones capitulos del evento")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"evento_preparar", QT_TRANSLATE_NOOP("mcp-etiquetas", "preparar senal de ajuste barras tono placa antes de empezar fin de transmision")},
+    {"evento_preparar", QT_TRANSLATE_NOOP("mcp-etiquetas", "preparar senal de ajuste barras tono placa placas inicio cierre antes de empezar fin de transmision")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"evento_sellos", QT_TRANSLATE_NOOP("mcp-etiquetas", "sellos integridad no se toco intacto sha256")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1006,7 +1020,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"linea_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "ver la linea pronostico a que hora entra cada cosa back time cuanto falta over under escaleta")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"linea_estado", QT_TRANSLATE_NOOP("mcp-etiquetas", "que esta al aire que sigue entra solo hold vamos atrasados adelantados hard start corte de luz retoma")},
+    {"linea_estado", QT_TRANSLATE_NOOP("mcp-etiquetas", "como viene estado de la linea que esta al aire que sigue entra solo hold vamos atrasados adelantados hard start corte de luz retoma")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"linea_editar", QT_TRANSLATE_NOOP("mcp-etiquetas", "editar la linea agregar paso mover quitar cambiar hora fija hard start pieza zocalo en lote probar diff")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1022,11 +1036,11 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"linea_go", QT_TRANSLATE_NOOP("mcp-etiquetas", "go take entra el siguiente paso adelante dale revision previa antes de salir")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"linea_hold", QT_TRANSLATE_NOOP("mcp-etiquetas", "hold frenar retener que no pase solo esperar automatico")},
+    {"linea_hold", QT_TRANSLATE_NOOP("mcp-etiquetas", "hold pausar avance frenar retener que no pase solo esperar automatico")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"linea_siguiente", QT_TRANSLATE_NOOP("mcp-etiquetas", "mover el proximo para adelante saltear hasta f10 next")},
+    {"linea_siguiente", QT_TRANSLATE_NOOP("mcp-etiquetas", "avanzar paso mover el proximo para adelante saltear hasta f10 next")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"linea_anterior", QT_TRANSLATE_NOOP("mcp-etiquetas", "mover el proximo para atras volver a pasar f9")},
+    {"linea_anterior", QT_TRANSLATE_NOOP("mcp-etiquetas", "paso mover el proximo para atras volver a pasar f9")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"linea_saltar", QT_TRANSLATE_NOOP("mcp-etiquetas", "saltear saltar el proximo paso no va")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1229,7 +1243,7 @@ const Fila kPropias[] = {
 
     // --- Interfaz ----------------------------------------------------------
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"ui_show_page", QT_TRANSLATE_NOOP("mcp-etiquetas", "ir a la pestaña abrir seccion navegar mostrar pagina personas rostros")},
+    {"ui_show_page", QT_TRANSLATE_NOOP("mcp-etiquetas", "cambiar pagina del operador ir a la pestaña abrir seccion navegar mostrar pagina personas rostros")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"ui_page_window", QT_TRANSLATE_NOOP("mcp-etiquetas", "abrir en ventana aparte sacar a otra ventana")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1242,7 +1256,7 @@ const Fila kPropias[] = {
     {"ui_panel_window", QT_TRANSLATE_NOOP("mcp-etiquetas", "sacar el padron o las preguntas o la urna a su ventana panel en otro "
                         "monitor ventana dedicada para moderar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"ui_notify", QT_TRANSLATE_NOOP("mcp-etiquetas", "avisar en pantalla toast mensaje al operador")},
+    {"ui_notify", QT_TRANSLATE_NOOP("mcp-etiquetas", "mostrar aviso avisar en pantalla toast mensaje al operador")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"ui_barra", QT_TRANSLATE_NOOP("mcp-etiquetas", "barra lateral menu navegacion")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1353,7 +1367,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"pdf_convertir", QT_TRANSLATE_NOOP("mcp-etiquetas", "convertir pasar a pdf exportar word docx excel planilla powerpoint html markdown texto imagen imprimir")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"pdf_escena_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "pdf en la escena mostrar pdf en pantalla que pagina")},
+    {"pdf_escena_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "pdf pdfs en la escena mostrar pdf en pantalla que pagina")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"pdf_escena_poner", QT_TRANSLATE_NOOP("mcp-etiquetas", "pasar pagina pdf siguiente anterior elegir pdf mostrar documento en pantalla")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1413,7 +1427,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"assistant_send", QT_TRANSLATE_NOOP("mcp-etiquetas", "mandarle texto al asistente escribirle")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"agente_roles", QT_TRANSLATE_NOOP("mcp-etiquetas", "que roles hay agentes disponibles")},
+    {"agente_roles", QT_TRANSLATE_NOOP("mcp-etiquetas", "que roles hay configurados agentes disponibles")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"agente_configurar", QT_TRANSLATE_NOOP("mcp-etiquetas", "configurar agente motor modelo prender apagar rol darle consola a un rol "
                           "permitirle disco e internet herramientas propias del agente")},
@@ -1430,9 +1444,9 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"video_devices", QT_TRANSLATE_NOOP("mcp-etiquetas", "camaras webcams capturadoras dispositivos de video")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"dispositivos_video", QT_TRANSLATE_NOOP("mcp-etiquetas", "gst device monitor caps formatos mjpeg h264 crudo resolucion modos de la camara por que no da 1080 30 api media foundation v4l2 avfoundation")},
+    {"dispositivos_video_caps", QT_TRANSLATE_NOOP("mcp-etiquetas", "capacidades camaras video gst device monitor caps formatos mjpeg h264 crudo resolucion modos de la camara por que no da 1080 30 api media foundation v4l2 avfoundation")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"video_input_add", QT_TRANSLATE_NOOP("mcp-etiquetas", "agregar camara webcam capturadora")},
+    {"video_input_add", QT_TRANSLATE_NOOP("mcp-etiquetas", "agregar camara a la escena webcam capturadora")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"network_input_add", QT_TRANSLATE_NOOP("mcp-etiquetas", "agregar camara ip rtsp srt stream entrante url")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1475,7 +1489,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"ptz_posicion_crear", QT_TRANSLATE_NOOP("mcp-etiquetas", "guardar posicion con nombre registrar plano de la camara agregar posicion")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"ptz_posicion_editar", QT_TRANSLATE_NOOP("mcp-etiquetas", "renombrar posicion cambiar comentario regrabar plano")},
+    {"ptz_posicion_editar", QT_TRANSLATE_NOOP("mcp-etiquetas", "renombrar posicion cambiar numero preset comentario regrabar plano")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"ptz_posicion_borrar", QT_TRANSLATE_NOOP("mcp-etiquetas", "borrar posicion eliminar plano guardado")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1558,7 +1572,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"drivers_revisar", QT_TRANSLATE_NOOP("mcp-etiquetas", "revisar todos los drivers volver a probar drivers chequear drivers instalados")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"equipo_accion", QT_TRANSLATE_NOOP("mcp-etiquetas", "hacer algo con un equipo funciones onvif operacion onvif ficha agregar camara "
+    {"equipo_funcion", QT_TRANSLATE_NOOP("mcp-etiquetas", "hacer algo con un equipo funciones onvif operacion onvif ficha agregar camara "
                       "explorar uvc pedir clave activar ptz")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"plugin_listar", QT_TRANSLATE_NOOP("mcp-etiquetas", "plugins python extensiones programar equipo raro camara rara que plugins hay")},
@@ -1712,7 +1726,7 @@ const Fila kPropias[] = {
     {"media_ordenar", QT_TRANSLATE_NOOP("mcp-etiquetas", "mover archivos a otra carpeta ordenar renombrar crear carpeta borrar "
                       "limpiar acomodar los medios papelera")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"ventana_captura", QT_TRANSLATE_NOOP("mcp-etiquetas", "ver la interfaz mirar la pantalla del aparato como se ve la pagina "
+    {"ventana_captura", QT_TRANSLATE_NOOP("mcp-etiquetas", "foto captura ver la interfaz mirar la pantalla del aparato como se ve la pagina "
                         "captura de la ventana revisar el gui algo se ve mal encimado cortado")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"web_captura", QT_TRANSLATE_NOOP("mcp-etiquetas", "ver la pagina web como la ve el publico en el celular captura de la web "
@@ -1963,7 +1977,7 @@ const Fila kPropias[] = {
     {"invitacion", QT_TRANSLATE_NOOP("mcp-etiquetas", "la invitacion de alguien enlace personal para invitar mandarle el qr a una "
                    "persona convocar a un invitado su codigo para acreditarse")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"invitado_chequeo", QT_TRANSLATE_NOOP("mcp-etiquetas", "estan listos los que esperan probar camara y microfono antes prueba "
+    {"invitado_chequeo", QT_TRANSLATE_NOOP("mcp-etiquetas", "chequear lobby estan listos los que esperan probar camara y microfono antes prueba "
                          "tecnica previa se escucha bien el invitado esta listo para salir")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"padron_puerta", QT_TRANSLATE_NOOP("mcp-etiquetas", "camara de la entrada acreditar solo a quien llega al lugar reconocer a los que "
@@ -2040,7 +2054,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"totem_borrar", QT_TRANSLATE_NOOP("mcp-etiquetas", "borrar un totem sacar el registro")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"totem_enlace", QT_TRANSLATE_NOOP("mcp-etiquetas", "link del totem url del registro qr para registrarse copiar el enlace renovar")},
+    {"totem_url", QT_TRANSLATE_NOOP("mcp-etiquetas", "link del totem url del registro qr para registrarse copiar el enlace renovar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"totem_proyectar", QT_TRANSLATE_NOOP("mcp-etiquetas", "mandar el registro a la tele proyectar el qr del registro en un televisor chromecast")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -2050,17 +2064,17 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"totem_registrados", QT_TRANSLATE_NOOP("mcp-etiquetas", "quienes se registraron lo que contestaron datos del registro correos telefonos "
                           "lista de inscriptos")},
-    // OJO: documento_leer/documento_tipos son documentos de IDENTIDAD (el DNI por su código
+    // OJO: identidad_leer/identidad_tipos son documentos de IDENTIDAD (el DNI por su código
     // de barras); documento_agregar/texto/abrir son los PDF del evento. Las palabras no se cruzan.
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"documento_leer", QT_TRANSLATE_NOOP("mcp-etiquetas", "leer el dni escanear el documento de identidad codigo de barras pdf417 cedula licencia "
+    {"identidad_leer", QT_TRANSLATE_NOOP("mcp-etiquetas", "leer el dni escanear el documento de identidad codigo de barras pdf417 cedula licencia "
                        "de conducir pasaporte credencial mostrar el dni a la camara probar el lector del totem "
                        "identificar a la persona por su documento dorso parte de atras renglones mrz zona de lectura mecanica ocr")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"documento_tipos", QT_TRANSLATE_NOOP("mcp-etiquetas", "que documentos de identidad entiende tipos de dni licencias pasaportes que acepta el totem "
+    {"identidad_tipos", QT_TRANSLATE_NOOP("mcp-etiquetas", "que documentos de identidad entiende tipos de dni licencias pasaportes que acepta el totem "
                         "documentos de otros paises plugin de documentos se puede leer el dorso cedula mrz")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"totem_atencion_enlace", QT_TRANSLATE_NOOP("mcp-etiquetas", "link de atencion remota del registro qr para el equipo atender los totems desde "
+    {"totem_url_atencion", QT_TRANSLATE_NOOP("mcp-etiquetas", "link de atencion remota del registro qr para el equipo atender los totems desde "
                               "el celular mirar y escuchar las conversaciones ayudar a la gente renovar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"totem_atender", QT_TRANSLATE_NOOP("mcp-etiquetas", "atender una conversacion del totem tomar el registro pausar al asistente callar al asistente "
@@ -2233,17 +2247,17 @@ const Fila kPropias[] = {
     {"perfil", QT_TRANSLATE_NOOP("mcp-etiquetas", "rendimiento lento cpu gpu consumo que consume uso del procesador placa de video hilos "
                "perfilar diagnostico de rendimiento por que va lento se traba")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"settings_list", QT_TRANSLATE_NOOP("mcp-etiquetas", "que se puede configurar opciones disponibles")},
+    {"settings_list", QT_TRANSLATE_NOOP("mcp-etiquetas", "ajustes configuracion que se puede configurar opciones disponibles")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"settings_set", QT_TRANSLATE_NOOP("mcp-etiquetas", "cambiar una configuracion ajustar opcion")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"chat_send", QT_TRANSLATE_NOOP("mcp-etiquetas", "escribirle recordarle por chat poner en el chat tirar un mensaje mensaje a la sala chat general "
                   "mandar al chat")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"audio_mezclador_grupos", QT_TRANSLATE_NOOP("mcp-etiquetas", "grupos del mezclador tiras compactar desplegar compacto agrupar las tiras todo el grupo grupo mudo "
+    {"mezclador_grupos", QT_TRANSLATE_NOOP("mcp-etiquetas", "grupos del mezclador tiras compactar desplegar compacto agrupar las tiras todo el grupo grupo mudo "
                                "abrir el grupo")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"evento_tema", QT_TRANSLATE_NOOP("mcp-etiquetas", "tema colores tipografia letra logo favicon marca modo oscuro claro aspecto de las paginas web "
+    {"evento_apariencia", QT_TRANSLATE_NOOP("mcp-etiquetas", "tema colores tipografia letra logo favicon marca modo oscuro claro aspecto de las paginas web "
                     "apariencia identidad visual personalizar la web")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"prompter_lista", QT_TRANSLATE_NOOP("mcp-etiquetas", "teleprompters varios prompters agregar un teleprompter otro prompter cual prompter lista de "

@@ -85,7 +85,7 @@ void McpService::registerPrompterTools() {
                         "y cuál está elegido. Cada uno tiene su texto, su velocidad y su página: el principal en /prompter/, "
                         "los demás en /prompter/<id>/ (el enlace y el QR, en la página Teleprompter). `agregar: nombre` crea "
                         "uno (queda elegido); `quitar: id` lo saca; `renombrar: {id, nombre}`; `elegir: id` lo elige. Las "
-                        "demás herramientas prompter_* y el cue «teleprompter» del guion reciben `prompter` (el id).");
+                        "demás herramientas prompter_* y el cue «teleprompter» del guion reciben `prompter` (el id). Para el detalle de reproducción (posición, velocidad, textos disponibles) de uno: prompter_estado.");
         t.inputSchema = {{"type", "object"},
                          {"properties",
                           {{"agregar", {{"type", "string"}}},

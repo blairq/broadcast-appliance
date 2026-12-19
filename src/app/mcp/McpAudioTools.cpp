@@ -121,7 +121,7 @@ void McpService::registerAudioTools() {
     }
     {
         Tool t;
-        t.name = "audio_mezclador_grupos";
+        t.name = "mezclador_grupos";
         t.title = ba::i18n::traducir("mcp", "Grupos del mezclador");
         t.category = "audio_rack";
         t.clase = Clase::Escritura;

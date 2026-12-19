@@ -266,8 +266,8 @@ int main(int argc, char** argv) {
     {
         const auto& ts = ControlWeb::temas();
         const auto m = std::find_if(ts.begin(), ts.end(), [](const ControlWeb::Tema& x) { return x.id == "monitores"; });
-        CHECK(m != ts.end() && m->herramientas == std::vector<std::string>{"monitores_ver"} && m->periodoMs <= 500,
-              "el tema «monitores» (la multipantalla) mira monitores_ver seguido");
+        CHECK(m != ts.end() && m->herramientas == std::vector<std::string>{"mesa_ver"} && m->periodoMs <= 500,
+              "el tema «monitores» (la multipantalla) mira mesa_ver seguido");
     }
     cw.entrada("c1", ap, {{"type", "mirar"}, {"temas", json::array()}});
     cw.entrada("c2", ap, {{"type", "mirar"}, {"temas", json::array()}});

@@ -14,7 +14,7 @@
 - A queue with a high `nivel_cola_ms` is holding video: something downstream is slow or waiting.
 
 ## Resolution: each input should deliver what is shown
-`resolucion_plan {"entrada"}` crosses where the input is shown (its largest size in the scenes) with each card and the camera: super-resolution that enlarges something that already covers what is shown, PTZ after super-resolution, digital zoom stretching too few pixels, the camera delivering too much or too little (with the mode that suits it), low fps. The same findings color the cards (yellow / orange / red) in Video and in Latencies. The real modes of each camera (raw, MJPEG, H.264 and who decodes): `video_devices {"device"}`; everything it announces: `dispositivos_video`.
+`resolucion_plan {"entrada"}` crosses where the input is shown (its largest size in the scenes) with each card and the camera: super-resolution that enlarges something that already covers what is shown, PTZ after super-resolution, digital zoom stretching too few pixels, the camera delivering too much or too little (with the mode that suits it), low fps. The same findings color the cards (yellow / orange / red) in Video and in Latencies. The real modes of each camera (raw, MJPEG, H.264 and who decodes): `video_devices {"device"}`; everything it announces: `dispositivos_video_caps`.
 
 ## Tell the operator
 In plain English and with the consequence: “motion dissolve holds 800 ms (24 frames) and works in RAM: it forces the video down from the GPU and back up”. Propose the change and wait for the OK before touching a card on air.

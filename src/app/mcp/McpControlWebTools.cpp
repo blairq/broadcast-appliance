@@ -220,8 +220,8 @@ void registerControlWebTools(McpCore& core, InterfazMcp& vm) {
         t.title = ba::i18n::traducir("mcp", "Tema de las interfaces web");
         t.category = "control_web";
         t.clase = Clase::Escritura;
-        t.description = QT_TRANSLATE_NOOP("mcp", "El tema de todas las páginas de control (dashboard, botonera, presidencia, rótulos, "
-                        "corrección): sin `tema`, el actual y los que hay; con `tema` (un id), lo cambia en todos los "
+        t.description = QT_TRANSLATE_NOOP("mcp", "El tema de todas las páginas de CONTROL (dashboard, botonera, presidencia, rótulos, "
+                        "corrección; para la apariencia de las páginas públicas del evento: evento_apariencia): sin `tema`, el actual y los que hay; con `tema` (un id), lo cambia en todos los "
                         "aparatos sin recargar (como Servicios → Templates o Configuración).");
         t.inputSchema = {{"type", "object"}, {"properties", {{"tema", {{"type", "string"}}}}}};
         // La configuración es del dueño del motor: corre en el control (la interfaz se entera

@@ -32,7 +32,7 @@ void McpService::registerPruebaSalaTools() {
                    "decodifica el probador («muestra», de fábrica: unos pocos, lo justo para ver que el retorno llega "
                    "bien sin cargar la máquina que genera; «nada»: solo envía; «todo»: cada uno decodifica lo suyo). "
                    "`otras_maquinas` > 0 reparte los N entre esta y otras PC: devuelve en `reparto` el código "
-                   "(BAGEN1.…) que se pega en la otra app (prueba_sala_generar) o la línea de hinchada para correr allá.");
+                   "(BAGEN1.…) que se pega en la otra app (prueba_sala_generar) o la línea de hinchada para correr allá. Para medir el tope por escalones (o contra otro equipo): capacidad_arrancar.");
         t.details = QT_TRANSLATE_NOOP(
             "mcp", "Necesita un evento abierto (el informe va a su lista de chequeo, ítem «prueba_sala», y a "
                    "Pruebas/ de su carpeta) y la conferencia andando. La GUARDIA decide antes: con poca memoria "

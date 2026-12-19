@@ -25,7 +25,7 @@
 // ninguno de los dos, no hay dorso (dorsoDisponible()).
 //
 // Lo usan el tótem (ui/TotemsViewModel, el paso «documento») y el MCP
-// (`documento_leer`, `documento_tipos`). Uno solo, del tótem.
+// (`identidad_leer`, `identidad_tipos`). Uno solo, del tótem.
 //
 // SE PUEDEN DESCARTAR PEDIDOS, como en el reconocimiento: el tótem pide una
 // mirada cada 300 ms; si una tarda más, encolarlas mostraría cuadros viejos.

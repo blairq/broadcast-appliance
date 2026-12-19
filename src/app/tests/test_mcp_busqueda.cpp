@@ -110,8 +110,8 @@ const std::pair<const char*, const char*> kHerramientas[] = {
     {"superficie_listar", "Qué páginas del aparato están vivas"},
     {"superficie_mostrar", "Cambiarle la página a una superficie viva"},
     {"qr_generar", "Generar un codigo"},
-    {"documento_leer", "Leer un documento de identidad"},
-    {"documento_tipos", "Que documentos de identidad entiende"},
+    {"identidad_leer", "Leer un documento de identidad"},
+    {"identidad_tipos", "Que documentos de identidad entiende"},
     {"documento_texto", "Leer el texto de un documento"},
     {"qr_exportar", "Dejar un código en un archivo"},
     {"evento_correr", "Correr el guion"},
@@ -393,9 +393,9 @@ int main() {
     exigir(i, "camara por red", "ndi_sources", 5);
     exigir(i, "imprimir un codigo qr", "qr_exportar");
     exigir(i, "que televisores hay", "pantalla_listar");
-    exigir(i, "leer el dni de la camara", "documento_leer");
-    exigir(i, "escanear el codigo de barras del documento", "documento_leer");
-    exigir(i, "que documentos de identidad acepta el totem", "documento_tipos");
+    exigir(i, "leer el dni de la camara", "identidad_leer");
+    exigir(i, "escanear el codigo de barras del documento", "identidad_leer");
+    exigir(i, "que documentos de identidad acepta el totem", "identidad_tipos");
     exigir(i, "leer el texto del pdf", "documento_texto");
     exigir(i, "el televisor esta realmente mostrando algo", "superficie_listar", 4);
 
@@ -567,6 +567,153 @@ int main() {
           "palabras clave: sin las de la familia (record_)");
 
     otroIdioma();
+
+#ifdef BA_MCP_JSON
+    // --- Catálogo completo (docs/mcp.json: las ~862 herramientas reales) -----
+    // Prueba las familias nuevas (v2.1+) y los renombres compitiendo contra
+    // TODAS las herramientas reales del aparato, y exige que ninguna quede sin
+    // etiquetas ni pierda buscando su nombre exacto.
+    {
+        std::ifstream f(BA_MCP_JSON);
+        CHECK(f.good(), "abrir docs/mcp.json");
+        nlohmann::json inv;
+        f >> inv;
+        Indice full;
+        int sinEtq = 0;
+        std::vector<std::string> nombres;
+        for (const auto& h : inv.at("herramientas")) {
+            const std::string nom = h.at("nombre").get<std::string>();
+            const std::string tit = h.value("titulo", std::string());
+            const std::vector<std::string> etq = etiquetasDe(nom);
+            if (etq.empty()) {
+                ++sinEtq;
+                std::printf("  FALLO: %s (en docs/mcp.json) no tiene etiquetas\n", nom.c_str());
+            }
+            Documento d;
+            d.id = nom;
+            d.nombre = nom;
+            d.titulo = tit;
+            d.etiquetas = etq;
+            full.agregar(std::move(d));
+            nombres.push_back(nom);
+        }
+        full.armar();
+        CHECK(sinEtq == 0, "todas las herramientas de docs/mcp.json tienen etiquetas");
+        int exactoMal = 0;
+        for (const std::string& nom : nombres) {
+            if (puesto(full, nom, nom) != 0) {
+                ++exactoMal;
+                if (exactoMal <= 10)
+                    std::printf("  FALLO: en catalogo completo buscar \"%s\" no la pone primera\n", nom.c_str());
+            }
+        }
+        CHECK(exactoMal == 0, "en catalogo completo, el nombre exacto siempre gana");
+
+        // Consultas naturales para las familias nuevas y los renombres (top 5 entre 862 tools).
+        const std::pair<const char*, const char*> kNuevas[] = {
+            {"leer el dni por la camara", "identidad_leer"},
+            {"que documentos de identidad lee", "identidad_tipos"},
+            {"medir velocidad de internet", "internet_medir"},
+            {"cuanto internet hace falta", "internet_necesita"},
+            {"como salio el test de velocidad", "internet_estado"},
+            {"cancelar el test de velocidad", "internet_cancelar"},
+            {"cambiar los colores y logo del evento", "evento_apariencia"},
+            {"cambiar el tema oscuro del dashboard", "web_tema"},
+            {"compactar grupos del mezclador", "mezclador_grupos"},
+            {"url y qr del totem", "totem_url"},
+            {"link de atencion remota del registro", "totem_url_atencion"},
+            {"crear un totem de registro", "totem_crear"},
+            {"proyectar el totem en la tele", "totem_proyectar"},
+            {"ver programa y preview juntos", "mesa_ver"},
+            {"que monitores fisicos hay conectados", "monitor_listar"},
+            {"asignar salida al segundo monitor", "monitor_asignar"},
+            {"guardar como estan las ventanas en los monitores", "pantallas_distribucion_capturar"},
+            {"aplicar distribucion de pantallas", "pantallas_distribucion_aplicar"},
+            {"ver que distribuciones de pantallas hay", "pantallas_distribuciones_listar"},
+            {"cerrar todas las ventanas de pantallas", "pantallas_distribucion_cerrar"},
+            {"buscar equipos en la red", "equipos_escanear"},
+            {"ejecutar funcion onvif en un equipo", "equipo_funcion"},
+            {"ponerle nombre a una camara", "equipo_renombrar"},
+            {"ver caps y formatos mjpeg de la camara", "dispositivos_video_caps"},
+            {"cuanta cpu gpu y ram usa ahora", "sistema_recursos"},
+            {"prender que el asistente atienda el lobby", "atencion_configurar"},
+            {"como atiende el asistente a los invitados", "atencion_estado"},
+            {"probar la voz del atendedor", "atencion_voz_probar"},
+            {"cuantos invitados aguanta la maquina", "capacidad_arrancar"},
+            {"dejar que otro equipo me pruebe", "capacidad_recibir"},
+            {"hacer un simulacro de sala con participantes", "prueba_sala_arrancar"},
+            {"historial de pruebas anteriores", "pruebas_historial"},
+            {"crear otra salida independiente", "salida_crear"},
+            {"asignar un vivo de youtube a la salida", "salida_destino_asignar"},
+            {"agregar otra cuenta de youtube", "cuenta_agregar"},
+            {"ver las cuentas de cada plataforma", "cuentas_listar"},
+            {"ver como viene la linea de tiempo", "linea_estado"},
+            {"recortar pasos para llegar a horario", "linea_ajustar"},
+            {"soltar el hold de la linea de tiempo", "linea_soltar"},
+            {"editar un paso de la linea de tiempo", "linea_editar"},
+            {"cerrar todos los microfonos de la central", "dcn_cerrar_todos"},
+            {"ver asistencia de presentes por banca", "dcn_asistencia"},
+            {"desconectar la central bosch", "dcn_desconectar"},
+            {"destacar o agrandar al que habla en la grilla", "grilla_personas_destacar"},
+            {"medir sincronia de la grilla de personas", "grilla_personas_medir"},
+            {"generar informe del evento", "informe_generar"},
+            {"agregar otro teleprompter", "prompter_lista"},
+            {"cambiar reconocedor de voz a nemotron", "voz_reconocedores"},
+            {"medir sincronia de audio y video", "video_sincronia"},
+            {"plan de resolucion de las entradas", "resolucion_plan"},
+        };
+        int en1 = 0, en5 = 0;
+        for (const auto& [q, esp] : kNuevas) {
+            const int p = puesto(full, q, esp);
+            en1 += p == 0;
+            en5 += p >= 0 && p < 5;
+            if (p < 0 || p >= 5) {
+                ++g_fallos;
+                std::printf("  FALLO [862]: \"%s\" no trajo %s entre las primeras 5 (puesto %d)\n", q, esp, p);
+                for (const auto& r : full.buscar(q, 5))
+                    std::printf("         trajo: %s\n", full.doc(r.doc).id.c_str());
+            }
+        }
+        const int tot = static_cast<int>(sizeof(kNuevas) / sizeof(kNuevas[0]));
+        std::printf("  catalogo completo (%zu tools, %d consultas nuevas): primera %d/%d | primeras 5 %d/%d\n",
+                    nombres.size(), tot, en1, tot, en5, tot);
+
+#ifdef BA_BUSQUEDA_CATALOGO
+        // Prueba ciega de cobertura total: una consulta natural por CADA herramienta de docs/mcp.json.
+        {
+            std::ifstream fc(BA_BUSQUEDA_CATALOGO);
+            CHECK(fc.good(), "abrir busqueda-catalogo.json");
+            nlohmann::json bc;
+            fc >> bc;
+            int c1 = 0, c3 = 0, c8 = 0, cTot = 0;
+            std::vector<std::string> perdidas;
+            for (const auto& item : bc.at("casos")) {
+                const std::string h = item.at("herramienta").get<std::string>();
+                const std::string q = item.at("consulta").get<std::string>();
+                const int p = puesto(full, q, h);
+                ++cTot;
+                if (p == 0) ++c1;
+                if (p >= 0 && p < 3) ++c3;
+                if (p >= 0 && p < 8) ++c8;
+                else perdidas.push_back(h + " | \"" + q + "\"");
+            }
+            std::printf("  cobertura ciega (%d tools): primera %d/%d (%.1f%%) | top-3 %d/%d (%.1f%%) | top-8 %d/%d (%.1f%%)\n",
+                        cTot, c1, cTot, 100.0 * c1 / std::max(1, cTot),
+                        c3, cTot, 100.0 * c3 / std::max(1, cTot),
+                        c8, cTot, 100.0 * c8 / std::max(1, cTot));
+            if (!perdidas.empty()) {
+                std::printf("  fuera de top-8 (%zu):\n", perdidas.size());
+                for (size_t k = 0; k < std::min<size_t>(perdidas.size(), 40); ++k)
+                    std::printf("    - %s\n", perdidas[k].c_str());
+            }
+            CHECK(cTot == static_cast<int>(nombres.size()), "busqueda-catalogo cubre el 100%% de docs/mcp.json");
+            // Pisos de regresion para las 862 herramientas reales en prueba ciega.
+            CHECK(c1 * 100 >= cTot * 80, "cobertura ciega 862 tools: al menos 80%% primera");
+            CHECK(c8 * 100 >= cTot * 92, "cobertura ciega 862 tools: al menos 92%% en top-8");
+        }
+#endif
+    }
+#endif
 
     if (g_fallos == 0) {
         std::printf("test_mcp_busqueda: OK\n");

@@ -70,7 +70,7 @@ tarjeta con color: el motivo y, si hay, un botón de arreglo («Reordenar», «U
    MJPEG a 30 con jpegdec, 4 ms; 75 ms de la captura a la salida de la entrada) — 2026-10-19 (`motor/ModosVideo`): cualquier
    dispositivo de video; crudo/MJPEG/H.264/H.265; el decodificador de mayor rango del registro
    que acepte el formato (nada por marca); los crudos que fabrica el sistema marcados
-   (`convertido`); «Automático» por costo con su porqué; `dispositivos_video` (como
+   (`convertido`); «Automático» por costo con su porqué; `dispositivos_video_caps` (como
    gst-device-monitor) y `modo_camara` en el estado de la entrada.
 2. **Demanda + Plan como función pura** — HECHO 2026-10-19 (`app/resolucion`: `planear` puro con
    test_resolucion, `ResolucionModel` recalcula cada 2 s mientras Video o Latencias se miran;

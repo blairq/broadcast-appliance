@@ -27,7 +27,7 @@ IDENTIDAD, categoría MCP `identidad`.)
 | Junta las dos cosas, fuera del hilo de la interfaz, y pregunta a los plugins | `src/app/ui/LectorDocumentos.{hpp,cpp}` (uno solo, de `TotemsViewModel`) |
 | Los tipos de los plugins | `@plugin.documento` del SDK (`src/plugins/sdk/ba_plugin/__init__.py`), `plugins::Plugins::tiposDocumento` |
 | El paso del tótem | `registro/Conversacion` (puro, con test) y `ui/TotemsViewModel` (ver REGISTRO-TOTEM.md) |
-| MCP | `documento_leer`, `documento_tipos` (en `src/app/mcp/McpTotemTools.cpp`, categoría `identidad`) |
+| MCP | `identidad_leer`, `identidad_tipos` (en `src/app/mcp/McpTotemTools.cpp`, categoría `identidad`) |
 
 ## Los datos normalizados
 
@@ -94,7 +94,7 @@ del asistente nomás»). Los renglones los transcribe un modelo de visión
    `modelo-propio-api-key`, el mismo de `imagen_preguntar`), si no hay visión local o no
    contestó. La foto va solo a ese servidor.
 
-Sin ninguno de los dos no hay dorso: `documento_tipos` dice `dorso: {disponible: false,
+Sin ninguno de los dos no hay dorso: `identidad_tipos` dice `dorso: {disponible: false,
 falta}` y el tótem no lo pide (se tipea el número o se saltea).
 
 **La foto y el pedido** (`agent::pedidoDelDorso`), lo que anduvo en la prueba con un DNI
@@ -216,7 +216,7 @@ eso corre en el hilo propio de `LectorDocumentos`.
 - En los registros, a lo sumo `documentos::paraLog`: el tipo y los últimos tres dígitos
   («dni-ar …333»).
 - Por **MCP** (el asistente puede ser un modelo en la nube) salen resumidos:
-  `documento_leer` devuelve `{tipo, nombre, numero: "…333"}`, `totem_registrados` pone
+  `identidad_leer` devuelve `{tipo, nombre, numero: "…333"}`, `totem_registrados` pone
   los documentos en ese resumen, y `totem_estado` tapa los números largos de lo dicho y
   oído (`documentos::taparNumeros`).
 - Los plugins: la ayuda les pide no mandarlos afuera ni imprimirlos enteros.
@@ -225,8 +225,8 @@ eso corre en el hilo propio de `LectorDocumentos`.
 
 | Herramienta | Para qué |
 |---|---|
-| `documento_tipos` | Los tipos que se entienden (de fábrica y de plugins, con `dorso: true` los que se leen también por atrás), si la compilación trae el lector y si se puede leer el dorso (`dorso: {disponible, con, falta}`) |
-| `documento_leer` | Buscar códigos en una clave de video (`registro:<canal>`), una imagen (`archivo`, `imagen_base64`) o un texto ya leído (`formato: "MRZ"` para unos renglones), con los tipos aceptados (`tipos`); `lado`: `frente`, `dorso` o `auto` (el código y, si no hay documento, el dorso); devuelve el resumen, con qué modelo se leyó y, si el dorso no se aceptó, el motivo (`dudosa`: llamar de nuevo con otra foto de la misma fuente) |
+| `identidad_tipos` | Los tipos que se entienden (de fábrica y de plugins, con `dorso: true` los que se leen también por atrás), si la compilación trae el lector y si se puede leer el dorso (`dorso: {disponible, con, falta}`) |
+| `identidad_leer` | Buscar códigos en una clave de video (`registro:<canal>`), una imagen (`archivo`, `imagen_base64`) o un texto ya leído (`formato: "MRZ"` para unos renglones), con los tipos aceptados (`tipos`); `lado`: `frente`, `dorso` o `auto` (el código y, si no hay documento, el dorso); devuelve el resumen, con qué modelo se leyó y, si el dorso no se aceptó, el motivo (`dudosa`: llamar de nuevo con otra foto de la misma fuente) |
 
 ## Tests
 

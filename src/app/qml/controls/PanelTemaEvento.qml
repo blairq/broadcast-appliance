@@ -3,7 +3,7 @@
 // las pantallas de la sala y, con el alcance que se elija, las consolas). Ver
 // docs/planes/PLAN-TEMA-EVENTO.md.
 //
-// Todo sale de Studio.temaEvento (TemaEventoViewModel, el mismo que usa evento_tema del
+// Todo sale de Studio.temaEvento (TemaEventoViewModel, el mismo que usa evento_apariencia del
 // MCP): la vista lee sus propiedades (avisan con `cambio`) y le pide los cambios; nada se
 // guarda acá. La muestra de arriba usa los colores YA resueltos (los que van a salir,
 // con el contraste calculado), no los que se escribieron.

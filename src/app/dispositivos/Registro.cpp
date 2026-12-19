@@ -3,7 +3,7 @@
 //
 // Acá se enchufan los detectores y las acciones de cada tipo de equipo. Para
 // sumar una acción: un `Accion{...}` más con sus parámetros. El asistente
-// (equipo_accion) y la interfaz (página Dispositivos y equipos) la ven solos.
+// (equipo_funcion) y la interfaz (página Dispositivos y equipos) la ven solos.
 // ============================================================================
 
 #include "dispositivos/Registro.hpp"

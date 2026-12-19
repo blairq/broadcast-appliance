@@ -228,7 +228,7 @@ void McpService::registerDcnTools() {
         t.category = "conferencia";
         t.clase = Clase::Escritura;
         t.description = QT_TRANSLATE_NOOP("mcp", "Con `activo: true`, Quórum cuenta los presentes que dice la asistencia de la central (en vez "
-                        "del padrón del evento). Sin argumentos, dice cómo está y los dos números.");
+                        "del padrón del evento). Sin argumentos, dice cómo está y los dos números. Para el detalle de presentes y ausentes por banca: dcn_asistencia.");
         t.inputSchema = {{"type", "object"}, {"properties", {{"activo", {{"type", "boolean"}}}}}};
         t.run = [&dcn](const json& a, Done done) {
             if (a.contains("activo")) dcn.setPresentesDeLaCentral(a.value("activo", false));

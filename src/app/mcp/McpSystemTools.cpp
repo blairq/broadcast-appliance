@@ -435,7 +435,7 @@ void McpService::registerSystemTools() {
             "(tamaño, cps, formato real: crudo, mjpeg, h264, h265; quién lo decodifica y si la GPU; "
             "`convertido_por_el_sistema`: un crudo que el sistema fabrica decodificando en la CPU) y `automatico` "
             "(el que se elige solo para el lienzo, con `porque`). Para todo lo que anuncia el dispositivo (API, "
-            "propiedades, caps crudas): dispositivos_video. Para agregarla: video_input_add (`modo` = un `valor`).");
+            "propiedades, caps crudas): dispositivos_video_caps. Para agregarla: video_input_add (`modo` = un `valor`).");
         t.inputSchema = {{"type", "object"}, {"properties", {{"device", {{"type", "string"}}}}}};
         dispositivos::Dispositivos* reg = vm_.equipos();
         t.run = [&rt, &vm = vm_, reg](const json& a, Done done) {
@@ -469,7 +469,7 @@ void McpService::registerSystemTools() {
     }
     {
         Tool t;
-        t.name = "dispositivos_video";
+        t.name = "dispositivos_video_caps";
         t.title = ba::i18n::traducir("mcp", "Todo lo que anuncia cada dispositivo de video");
         t.category = "equipo";
         t.clase = Clase::Lectura;

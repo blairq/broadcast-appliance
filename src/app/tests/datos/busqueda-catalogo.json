@@ -1,0 +1,3453 @@
+{
+ "_nota": "Una consulta natural de operador por cada una de las herramientas de docs/mcp.json (prueba ciega del buscador McpIndice + McpEtiquetas).",
+ "casos": [
+  {
+   "herramienta": "acceso_remoto_clave",
+   "consulta": "guardar la clave del acceso remoto"
+  },
+  {
+   "herramienta": "acceso_remoto_conectar",
+   "consulta": "conectar la conferencia a internet"
+  },
+  {
+   "herramienta": "acceso_remoto_configurar",
+   "consulta": "prender o apagar el túnel de pinggy"
+  },
+  {
+   "herramienta": "acceso_remoto_configurar_con_api_key",
+   "consulta": "armar pinggy solo con la api key"
+  },
+  {
+   "herramienta": "acceso_remoto_cortar_tuneles",
+   "consulta": "cortar todos los túneles activos"
+  },
+  {
+   "herramienta": "acceso_remoto_dns_instrucciones",
+   "consulta": "instrucciones para configurar el dns"
+  },
+  {
+   "herramienta": "acceso_remoto_dns_verificar",
+   "consulta": "verificar que el dns apunte bien"
+  },
+  {
+   "herramienta": "acceso_remoto_estado",
+   "consulta": "estado del acceso remoto"
+  },
+  {
+   "herramienta": "acceso_remoto_panel",
+   "consulta": "túneles activos en la cuenta"
+  },
+  {
+   "herramienta": "acceso_remoto_probar_direccion",
+   "consulta": "probar si el dominio propio funciona"
+  },
+  {
+   "herramienta": "accion_ejecutar",
+   "consulta": "ejecutar una acción de un golpe"
+  },
+  {
+   "herramienta": "acciones_listar",
+   "consulta": "listar las acciones disponibles"
+  },
+  {
+   "herramienta": "account_check",
+   "consulta": "probar la conexión con la plataforma"
+  },
+  {
+   "herramienta": "account_credentials_request",
+   "consulta": "pedir credenciales de la plataforma"
+  },
+  {
+   "herramienta": "account_open",
+   "consulta": "abrir el enlace de configuración"
+  },
+  {
+   "herramienta": "account_setup_guide",
+   "consulta": "como conectar una plataforma paso a paso"
+  },
+  {
+   "herramienta": "accounts_status",
+   "consulta": "estado de las cuentas conectadas"
+  },
+  {
+   "herramienta": "agente_configurar",
+   "consulta": "cambiar el motor de un rol"
+  },
+  {
+   "herramienta": "agente_corrida",
+   "consulta": "ver una corrida paso a paso"
+  },
+  {
+   "herramienta": "agente_corridas",
+   "consulta": "corridas recientes de los agentes"
+  },
+  {
+   "herramienta": "agente_detener",
+   "consulta": "detener la corrida del agente"
+  },
+  {
+   "herramienta": "agente_encargar",
+   "consulta": "encargarle una tarea a un rol"
+  },
+  {
+   "herramienta": "agente_limpieza",
+   "consulta": "limpiar los asistentes y su basura"
+  },
+  {
+   "herramienta": "agente_roles",
+   "consulta": "cómo están configurados los roles"
+  },
+  {
+   "herramienta": "aire_ftb",
+   "consulta": "fundir a negro todo lo que sale"
+  },
+  {
+   "herramienta": "aire_placa",
+   "consulta": "poner una placa encima del programa"
+  },
+  {
+   "herramienta": "aire_placas_listar",
+   "consulta": "qué placa o ftb está al aire"
+  },
+  {
+   "herramienta": "alert_create",
+   "consulta": "avisame cuando entre alguien"
+  },
+  {
+   "herramienta": "alert_delete",
+   "consulta": "borrar un disparador de alertas"
+  },
+  {
+   "herramienta": "alert_events",
+   "consulta": "ver los avisos recientes"
+  },
+  {
+   "herramienta": "alert_fabrica",
+   "consulta": "disparadores que vienen de fábrica"
+  },
+  {
+   "herramienta": "alert_list",
+   "consulta": "disparadores activos y su estado"
+  },
+  {
+   "herramienta": "alert_reconocer",
+   "consulta": "reconocer una alarma que suena"
+  },
+  {
+   "herramienta": "alert_types",
+   "consulta": "qué cosas se pueden vigilar"
+  },
+  {
+   "herramienta": "alert_update",
+   "consulta": "cambiar un disparador existente"
+  },
+  {
+   "herramienta": "alert_wait",
+   "consulta": "esperar hasta que salte un disparador"
+  },
+  {
+   "herramienta": "app_quit",
+   "consulta": "cerrar la aplicación"
+  },
+  {
+   "herramienta": "app_save",
+   "consulta": "guardar la configuración en disco"
+  },
+  {
+   "herramienta": "asamblea_escenas_base",
+   "consulta": "escenas que necesita una asamblea"
+  },
+  {
+   "herramienta": "asamblea_revisar",
+   "consulta": "está todo listo para sesionar"
+  },
+  {
+   "herramienta": "assistant_config",
+   "consulta": "configurar el asistente del evento"
+  },
+  {
+   "herramienta": "assistant_install",
+   "consulta": "instalar el agente del proveedor"
+  },
+  {
+   "herramienta": "assistant_run",
+   "consulta": "arrancar o detener el asistente"
+  },
+  {
+   "herramienta": "assistant_send",
+   "consulta": "mandar un pedido al asistente"
+  },
+  {
+   "herramienta": "assistant_status",
+   "consulta": "estado del asistente instalado"
+  },
+  {
+   "herramienta": "atajo_asignar",
+   "consulta": "asignar un atajo de teclado"
+  },
+  {
+   "herramienta": "atajo_quitar",
+   "consulta": "quitar un atajo de teclado"
+  },
+  {
+   "herramienta": "atajos_listar",
+   "consulta": "listar los atajos cargados"
+  },
+  {
+   "herramienta": "atencion_configurar",
+   "consulta": "prender la atención a los invitados"
+  },
+  {
+   "herramienta": "atencion_estado",
+   "consulta": "cómo se atiende a quien llega"
+  },
+  {
+   "herramienta": "atencion_voz_probar",
+   "consulta": "probar la voz del atendedor"
+  },
+  {
+   "herramienta": "audio_afv",
+   "consulta": "audio que sigue al video"
+  },
+  {
+   "herramienta": "audio_analyze",
+   "consulta": "analizar el audio en el rack"
+  },
+  {
+   "herramienta": "audio_bus_agregar",
+   "consulta": "agregar una salida virtual"
+  },
+  {
+   "herramienta": "audio_bus_dispositivo",
+   "consulta": "cambiar el dispositivo de una salida"
+  },
+  {
+   "herramienta": "audio_bus_quitar",
+   "consulta": "quitar un bus virtual"
+  },
+  {
+   "herramienta": "audio_bus_renombrar",
+   "consulta": "renombrar una pista o bus"
+  },
+  {
+   "herramienta": "audio_bypass",
+   "consulta": "anular un módulo para comparar"
+  },
+  {
+   "herramienta": "audio_compressor",
+   "consulta": "nivelar lo fuerte con compresor"
+  },
+  {
+   "herramienta": "audio_deesser",
+   "consulta": "quitar las sibilancias de la voz"
+  },
+  {
+   "herramienta": "audio_devices",
+   "consulta": "placas de audio conectadas"
+  },
+  {
+   "herramienta": "audio_dispositivos",
+   "consulta": "salidas de audio del equipo"
+  },
+  {
+   "herramienta": "audio_editor",
+   "consulta": "abrir la interfaz del módulo"
+  },
+  {
+   "herramienta": "audio_entrada_fuente",
+   "consulta": "cambiar de dónde viene el audio"
+  },
+  {
+   "herramienta": "audio_eq",
+   "consulta": "ecualizar graves y agudos"
+  },
+  {
+   "herramienta": "audio_escuchar",
+   "consulta": "escuchar una fuente por el monitor"
+  },
+  {
+   "herramienta": "audio_estudio",
+   "consulta": "vista general de todo el audio"
+  },
+  {
+   "herramienta": "audio_filtros_catalogo",
+   "consulta": "catálogo de filtros lsp"
+  },
+  {
+   "herramienta": "audio_gate",
+   "consulta": "cerrar el micrófono cuando nadie habla"
+  },
+  {
+   "herramienta": "audio_generator",
+   "consulta": "generar una señal de prueba"
+  },
+  {
+   "herramienta": "audio_input_add",
+   "consulta": "agregar un micrófono a la emisión"
+  },
+  {
+   "herramienta": "audio_input_remove",
+   "consulta": "quitar un micrófono de la emisión"
+  },
+  {
+   "herramienta": "audio_limiter",
+   "consulta": "evitar que el audio sature"
+  },
+  {
+   "herramienta": "audio_loudness",
+   "consulta": "medir el loudness del programa"
+  },
+  {
+   "herramienta": "audio_loudness_objetivo",
+   "consulta": "cambiar el objetivo de loudness"
+  },
+  {
+   "herramienta": "audio_loudness_reset",
+   "consulta": "reiniciar el integrado del loudness"
+  },
+  {
+   "herramienta": "audio_lsp_restablecer_interfaz",
+   "consulta": "restablecer la pantalla de lsp"
+  },
+  {
+   "herramienta": "audio_matriz",
+   "consulta": "cómo están ruteadas las pistas"
+  },
+  {
+   "herramienta": "audio_matriz_cruce",
+   "consulta": "mandar una fuente a un bus"
+  },
+  {
+   "herramienta": "audio_matriz_equipo",
+   "consulta": "salidas del equipo en la matriz"
+  },
+  {
+   "herramienta": "audio_measure",
+   "consulta": "medir que pasa con el audio"
+  },
+  {
+   "herramienta": "audio_medidores",
+   "consulta": "cómo se mueven los medidores"
+  },
+  {
+   "herramienta": "audio_module_add",
+   "consulta": "agregar un módulo al rack"
+  },
+  {
+   "herramienta": "audio_module_get",
+   "consulta": "ver los parámetros de un módulo"
+  },
+  {
+   "herramienta": "audio_module_rearmar",
+   "consulta": "rearmar un módulo saltado"
+  },
+  {
+   "herramienta": "audio_module_remove",
+   "consulta": "quitar un módulo del rack"
+  },
+  {
+   "herramienta": "audio_module_set",
+   "consulta": "cambiar parámetros de un módulo"
+  },
+  {
+   "herramienta": "audio_modules",
+   "consulta": "módulos con nombre propio"
+  },
+  {
+   "herramienta": "audio_multiband",
+   "consulta": "comprimir cada banda por separado"
+  },
+  {
+   "herramienta": "audio_ordenar",
+   "consulta": "ordenar las tarjetas del rack"
+  },
+  {
+   "herramienta": "audio_output_set",
+   "consulta": "mandar el rack a una salida"
+  },
+  {
+   "herramienta": "audio_outputs",
+   "consulta": "salidas físicas de esta máquina"
+  },
+  {
+   "herramienta": "audio_patch",
+   "consulta": "conectar cables de audio"
+  },
+  {
+   "herramienta": "audio_plantillas",
+   "consulta": "plantillas de rack guardadas"
+  },
+  {
+   "herramienta": "audio_plugin_buscar",
+   "consulta": "buscar un plugin de audio"
+  },
+  {
+   "herramienta": "audio_rack",
+   "consulta": "ver el rack de una fuente"
+  },
+  {
+   "herramienta": "audio_rack_vigia",
+   "consulta": "vigía de los módulos"
+  },
+  {
+   "herramienta": "audio_set",
+   "consulta": "silenciar o bajar el volumen"
+  },
+  {
+   "herramienta": "audio_show",
+   "consulta": "mostrar el rack en pantalla"
+  },
+  {
+   "herramienta": "audio_sincro",
+   "consulta": "atrasar el audio para sincronizar"
+  },
+  {
+   "herramienta": "audio_sincro_medir",
+   "consulta": "medir la sincronía con aplausos"
+  },
+  {
+   "herramienta": "audio_sources",
+   "consulta": "fuentes que tienen sonido"
+  },
+  {
+   "herramienta": "automixer",
+   "consulta": "automixer para la mesa redonda"
+  },
+  {
+   "herramienta": "banca_al_aire",
+   "consulta": "pasar al aire una banca"
+  },
+  {
+   "herramienta": "banca_cola",
+   "consulta": "sumar una banca a la fila"
+  },
+  {
+   "herramienta": "banca_tiempo",
+   "consulta": "sumar tiempo al que habla"
+  },
+  {
+   "herramienta": "banca_toma",
+   "consulta": "asociar cámara a una banca"
+  },
+  {
+   "herramienta": "botonera_api_remota",
+   "consulta": "api remota de la botonera"
+  },
+  {
+   "herramienta": "botonera_auditoria",
+   "consulta": "historial de la botonera"
+  },
+  {
+   "herramienta": "botonera_cara",
+   "consulta": "ponerle una foto a un botón"
+  },
+  {
+   "herramienta": "botonera_celda_borrar",
+   "consulta": "borrar un botón de la grilla"
+  },
+  {
+   "herramienta": "botonera_celda_set",
+   "consulta": "poner un botón en una celda"
+  },
+  {
+   "herramienta": "botonera_celdas",
+   "consulta": "ver las celdas de una página"
+  },
+  {
+   "herramienta": "botonera_dispositivo_asignar",
+   "consulta": "asignar un perfil a un aparato"
+  },
+  {
+   "herramienta": "botonera_dispositivos",
+   "consulta": "aparatos conectados a la botonera"
+  },
+  {
+   "herramienta": "botonera_emparejar",
+   "consulta": "emparejar una tablet"
+  },
+  {
+   "herramienta": "botonera_estado",
+   "consulta": "estado del servidor de botonera"
+  },
+  {
+   "herramienta": "botonera_exportar",
+   "consulta": "exportar un perfil de botonera"
+  },
+  {
+   "herramienta": "botonera_importar",
+   "consulta": "importar un perfil desde json"
+  },
+  {
+   "herramienta": "botonera_pagina_borrar",
+   "consulta": "borrar una página de botonera"
+  },
+  {
+   "herramienta": "botonera_pagina_crear",
+   "consulta": "crear una página nueva"
+  },
+  {
+   "herramienta": "botonera_pagina_editar",
+   "consulta": "cambiar el nombre o tamaño de página"
+  },
+  {
+   "herramienta": "botonera_paginas",
+   "consulta": "páginas del perfil"
+  },
+  {
+   "herramienta": "botonera_perfil_borrar",
+   "consulta": "borrar un perfil de botonera"
+  },
+  {
+   "herramienta": "botonera_perfil_crear",
+   "consulta": "crear un perfil nuevo"
+  },
+  {
+   "herramienta": "botonera_perfil_editar",
+   "consulta": "editar permisos de un perfil"
+  },
+  {
+   "herramienta": "botonera_perfiles",
+   "consulta": "perfiles de puesto de la botonera"
+  },
+  {
+   "herramienta": "botonera_plantillas",
+   "consulta": "plantillas de fábrica de botonera"
+  },
+  {
+   "herramienta": "botonera_presionar",
+   "consulta": "probar una celda de botonera"
+  },
+  {
+   "herramienta": "botonera_revocar",
+   "consulta": "revocar la conexión de un aparato"
+  },
+  {
+   "herramienta": "botonera_satellite",
+   "consulta": "prender la satellite api"
+  },
+  {
+   "herramienta": "botonera_satellite_estado",
+   "consulta": "estado de companion satellite"
+  },
+  {
+   "herramienta": "calibracion_agregar",
+   "consulta": "agregar un parlante a calibrar"
+  },
+  {
+   "herramienta": "calibracion_aplicar",
+   "consulta": "aplicar el eq de sala"
+  },
+  {
+   "herramienta": "calibracion_crear",
+   "consulta": "empezar una calibración de sala"
+  },
+  {
+   "herramienta": "calibracion_editar",
+   "consulta": "mover un punto del croquis"
+  },
+  {
+   "herramienta": "calibracion_medicion",
+   "consulta": "ver una medición completa"
+  },
+  {
+   "herramienta": "calibracion_medir",
+   "consulta": "medir un parlante con barrido"
+  },
+  {
+   "herramienta": "calibracion_sala",
+   "consulta": "cambiar medidas y curva objetivo"
+  },
+  {
+   "herramienta": "calibracion_sustitucion",
+   "consulta": "calibrar un micro por sustitución"
+  },
+  {
+   "herramienta": "calibracion_ver",
+   "consulta": "ver la calibración de la sala"
+  },
+  {
+   "herramienta": "camara_agregar",
+   "consulta": "conectar una cámara de la red"
+  },
+  {
+   "herramienta": "camara_credenciales",
+   "consulta": "cambiar usuario y clave de cámaras"
+  },
+  {
+   "herramienta": "camara_ficha",
+   "consulta": "ficha técnica de una cámara"
+  },
+  {
+   "herramienta": "camara_urls",
+   "consulta": "volver a probar las urls de cámara"
+  },
+  {
+   "herramienta": "capacidad_arrancar",
+   "consulta": "probar cuántos invitados aguanta"
+  },
+  {
+   "herramienta": "capacidad_cancelar",
+   "consulta": "cancelar la prueba de capacidad"
+  },
+  {
+   "herramienta": "capacidad_estado",
+   "consulta": "cómo va la prueba de capacidad"
+  },
+  {
+   "herramienta": "capacidad_recibir",
+   "consulta": "dejar que prueben la capacidad de este"
+  },
+  {
+   "herramienta": "capacidad_ultimo",
+   "consulta": "último resultado de capacidad"
+  },
+  {
+   "herramienta": "captura_opciones",
+   "consulta": "qué se puede capturar en pantalla"
+  },
+  {
+   "herramienta": "capture_feed",
+   "consulta": "ver un video de entrada"
+  },
+  {
+   "herramienta": "capture_sequence",
+   "consulta": "tomar varios cuadros seguidos"
+  },
+  {
+   "herramienta": "capture_ui",
+   "consulta": "capturar la ventana de la app"
+  },
+  {
+   "herramienta": "carrusel_armar",
+   "consulta": "armar un carrusel de pasos"
+  },
+  {
+   "herramienta": "carrusel_laminas_ver",
+   "consulta": "láminas de un carrusel"
+  },
+  {
+   "herramienta": "carrusel_listar",
+   "consulta": "carruseles que hay"
+  },
+  {
+   "herramienta": "carruseles_listar",
+   "consulta": "carruseles de láminas de la biblioteca"
+  },
+  {
+   "herramienta": "catalogo_listar",
+   "consulta": "qué se puede mostrar en monitores"
+  },
+  {
+   "herramienta": "cc_activar",
+   "consulta": "prender los subtítulos ocultos"
+  },
+  {
+   "herramienta": "cc_desactivar",
+   "consulta": "apagar los subtítulos ocultos"
+  },
+  {
+   "herramienta": "cc_estado",
+   "consulta": "estado de los subtítulos ocultos"
+  },
+  {
+   "herramienta": "cc_probar",
+   "consulta": "probar los subtítulos ocultos"
+  },
+  {
+   "herramienta": "chat_a_preguntas",
+   "consulta": "pasar un mensaje a preguntas"
+  },
+  {
+   "herramienta": "chat_destacar",
+   "consulta": "destacar un mensaje del chat"
+  },
+  {
+   "herramienta": "chat_overlay_add",
+   "consulta": "agregar el chat en pantalla"
+  },
+  {
+   "herramienta": "chat_quitar_destacado",
+   "consulta": "quitar el mensaje destacado"
+  },
+  {
+   "herramienta": "chat_send",
+   "consulta": "escribir un mensaje en el chat"
+  },
+  {
+   "herramienta": "chat_wait",
+   "consulta": "esperar que alguien escriba"
+  },
+  {
+   "herramienta": "compartida_revisar",
+   "consulta": "ver una imagen compartida"
+  },
+  {
+   "herramienta": "config_generaciones",
+   "consulta": "versiones anteriores de la configuración"
+  },
+  {
+   "herramienta": "configuracion_cambiar",
+   "consulta": "cambiar de configuración activa"
+  },
+  {
+   "herramienta": "configuracion_crear",
+   "consulta": "crear una configuración nueva"
+  },
+  {
+   "herramienta": "configuracion_editar",
+   "consulta": "renombrar o borrar una configuración"
+  },
+  {
+   "herramienta": "configuraciones_listar",
+   "consulta": "listar las configuraciones guardadas"
+  },
+  {
+   "herramienta": "control_configurar",
+   "consulta": "permisos del control del sistema"
+  },
+  {
+   "herramienta": "control_estado",
+   "consulta": "puede manejar el escritorio el asistente"
+  },
+  {
+   "herramienta": "control_web_aparatos",
+   "consulta": "aparatos del control web"
+  },
+  {
+   "herramienta": "control_web_emparejar",
+   "consulta": "emparejar un aparato al control web"
+  },
+  {
+   "herramienta": "control_web_perfil",
+   "consulta": "categorías de un aparato web"
+  },
+  {
+   "herramienta": "control_web_quitar",
+   "consulta": "quitar un aparato del control web"
+  },
+  {
+   "herramienta": "control_web_resolver",
+   "consulta": "aprobar un aparato pendiente"
+  },
+  {
+   "herramienta": "control_web_tunel",
+   "consulta": "control web desde afuera"
+  },
+  {
+   "herramienta": "crear_fuente",
+   "consulta": "agregar una fuente a una escena"
+  },
+  {
+   "herramienta": "cuenta_agregar",
+   "consulta": "agregar otra cuenta de plataforma"
+  },
+  {
+   "herramienta": "cuenta_conectar",
+   "consulta": "conectar o reautorizar una cuenta"
+  },
+  {
+   "herramienta": "cuenta_quitar",
+   "consulta": "quitar una cuenta de plataforma"
+  },
+  {
+   "herramienta": "cuenta_renombrar",
+   "consulta": "renombrar una cuenta"
+  },
+  {
+   "herramienta": "cuentas_listar",
+   "consulta": "cuentas conectadas de cada plataforma"
+  },
+  {
+   "herramienta": "cuerpo_crear",
+   "consulta": "nombrar el cuerpo deliberativo"
+  },
+  {
+   "herramienta": "cuerpo_importar",
+   "consulta": "importar la planilla de integrantes"
+  },
+  {
+   "herramienta": "cuerpo_listar",
+   "consulta": "integrantes del cuerpo"
+  },
+  {
+   "herramienta": "cuerpo_plantilla",
+   "consulta": "planilla csv de ejemplo"
+  },
+  {
+   "herramienta": "dashboard_background",
+   "consulta": "cambiar el fondo del dashboard"
+  },
+  {
+   "herramienta": "dashboard_card",
+   "consulta": "agregar una tarjeta al dashboard"
+  },
+  {
+   "herramienta": "dashboard_list",
+   "consulta": "tarjetas y ventanas del dashboard"
+  },
+  {
+   "herramienta": "dcn_ajustes",
+   "consulta": "ajustes globales de la central"
+  },
+  {
+   "herramienta": "dcn_asistencia",
+   "consulta": "presentes según la central"
+  },
+  {
+   "herramienta": "dcn_cerrar_todos",
+   "consulta": "cerrar todos los micrófonos"
+  },
+  {
+   "herramienta": "dcn_cerrar_tras_siguiente",
+   "consulta": "cerrar micrófonos al pasar la palabra"
+  },
+  {
+   "herramienta": "dcn_conectar",
+   "consulta": "conectar la central de conferencia"
+  },
+  {
+   "herramienta": "dcn_desconectar",
+   "consulta": "desconectar la central de conferencias"
+  },
+  {
+   "herramienta": "dcn_estado",
+   "consulta": "todo el estado de la central"
+  },
+  {
+   "herramienta": "dcn_funcion",
+   "consulta": "llamar una función de la central"
+  },
+  {
+   "herramienta": "dcn_funciones",
+   "consulta": "funciones sin documentar de la central"
+  },
+  {
+   "herramienta": "dcn_llamado_nominal",
+   "consulta": "orden del llamado nominal"
+  },
+  {
+   "herramienta": "dcn_microfono",
+   "consulta": "abrir o cerrar un micrófono"
+  },
+  {
+   "herramienta": "dcn_modo",
+   "consulta": "cambiar el modo de la central"
+  },
+  {
+   "herramienta": "dcn_orador_quitar",
+   "consulta": "sacar a un orador de la lista"
+  },
+  {
+   "herramienta": "dcn_oradores",
+   "consulta": "quién tiene la palabra ahora"
+  },
+  {
+   "herramienta": "dcn_pedido",
+   "consulta": "editar la lista de pedidos"
+  },
+  {
+   "herramienta": "dcn_pedidos",
+   "consulta": "quién pidió la palabra"
+  },
+  {
+   "herramienta": "dcn_pedidos_limpiar",
+   "consulta": "vaciar la lista de pedidos"
+  },
+  {
+   "herramienta": "dcn_presentes_quorum",
+   "consulta": "quórum con la asistencia de la central"
+  },
+  {
+   "herramienta": "dcn_proximo",
+   "consulta": "quién habla en seguida"
+  },
+  {
+   "herramienta": "dcn_puertos",
+   "consulta": "puertos serie para la central"
+  },
+  {
+   "herramienta": "dcn_siguiente",
+   "consulta": "dar la palabra al que pide"
+  },
+  {
+   "herramienta": "dcn_simular_aviso",
+   "consulta": "simular aviso de la central"
+  },
+  {
+   "herramienta": "dcn_simular_boton",
+   "consulta": "simular que aprietan el boton"
+  },
+  {
+   "herramienta": "dcn_simular_presencia",
+   "consulta": "simular presentes y ausentes"
+  },
+  {
+   "herramienta": "dcn_simular_prioridad",
+   "consulta": "simular prioridad del presidente"
+  },
+  {
+   "herramienta": "dcn_simular_voto",
+   "consulta": "simular el voto de una banca"
+  },
+  {
+   "herramienta": "dcn_tiempo",
+   "consulta": "tiempo limite para usar la palabra"
+  },
+  {
+   "herramienta": "dcn_traza",
+   "consulta": "ver tramas crudas de diagnostico"
+  },
+  {
+   "herramienta": "dcn_unidad_asignar",
+   "consulta": "asignar unidad a una banca"
+  },
+  {
+   "herramienta": "dcn_unidades",
+   "consulta": "unidades de la central y bancas"
+  },
+  {
+   "herramienta": "dcn_votacion",
+   "consulta": "preparar votacion en la central"
+  },
+  {
+   "herramienta": "dcn_votacion_a_quorum",
+   "consulta": "pasar votacion a quorum"
+  },
+  {
+   "herramienta": "dcn_votacion_resultado",
+   "consulta": "resultado de la votacion"
+  },
+  {
+   "herramienta": "debate_config",
+   "consulta": "configurar escenas del debate"
+  },
+  {
+   "herramienta": "debate_estado",
+   "consulta": "estado del debate en curso"
+  },
+  {
+   "herramienta": "debate_iniciar",
+   "consulta": "empezar debate entre dos"
+  },
+  {
+   "herramienta": "debate_terminar",
+   "consulta": "finalizar el debate"
+  },
+  {
+   "herramienta": "debate_turno",
+   "consulta": "dar el turno en el debate"
+  },
+  {
+   "herramienta": "descarga_actualizar",
+   "consulta": "bajar la actualizacion encontrada"
+  },
+  {
+   "herramienta": "descarga_cancelar",
+   "consulta": "cancelar una descarga"
+  },
+  {
+   "herramienta": "descarga_reintentar",
+   "consulta": "reintentar la descarga fallida"
+  },
+  {
+   "herramienta": "descargas_buscar_actualizaciones",
+   "consulta": "buscar actualizaciones nuevas"
+  },
+  {
+   "herramienta": "descargas_estado",
+   "consulta": "ver estado de descargas"
+  },
+  {
+   "herramienta": "descargas_limpiar",
+   "consulta": "limpiar historial de descargas"
+  },
+  {
+   "herramienta": "diag_acoples",
+   "consulta": "detectar acoples de la interfaz"
+  },
+  {
+   "herramienta": "diag_falla",
+   "consulta": "inyectar falla en una salida"
+  },
+  {
+   "herramienta": "diag_probar_caida",
+   "consulta": "probar caida solo en prueba"
+  },
+  {
+   "herramienta": "diag_trabar_ui",
+   "consulta": "trabar la interfaz a proposito"
+  },
+  {
+   "herramienta": "direcciones",
+   "consulta": "ver direcciones de los servicios"
+  },
+  {
+   "herramienta": "disco_prioridad",
+   "consulta": "priorizar el disco para grabar"
+  },
+  {
+   "herramienta": "dispositivos_listar",
+   "consulta": "camaras y microfonos conectados"
+  },
+  {
+   "herramienta": "dispositivos_video_caps",
+   "consulta": "capacidades de camaras y video"
+  },
+  {
+   "herramienta": "documento_abrir",
+   "consulta": "abrir un documento en pantalla"
+  },
+  {
+   "herramienta": "documento_agregar",
+   "consulta": "agregar documento al evento"
+  },
+  {
+   "herramienta": "documento_editar",
+   "consulta": "editar titulo o descripcion del documento"
+  },
+  {
+   "herramienta": "documento_quitar",
+   "consulta": "quitar documento del evento"
+  },
+  {
+   "herramienta": "documento_texto",
+   "consulta": "leer texto de un pdf"
+  },
+  {
+   "herramienta": "documentos_listar",
+   "consulta": "listar documentos del evento"
+  },
+  {
+   "herramienta": "driver_probar",
+   "consulta": "probar driver en cuarentena"
+  },
+  {
+   "herramienta": "drivers_listar",
+   "consulta": "listar drivers y cuarentena"
+  },
+  {
+   "herramienta": "drivers_revisar",
+   "consulta": "revisar todos los drivers"
+  },
+  {
+   "herramienta": "dsk_capas_ver",
+   "consulta": "ver capas de superposicion"
+  },
+  {
+   "herramienta": "dsk_definir",
+   "consulta": "definir capa con logo"
+  },
+  {
+   "herramienta": "dsk_mostrar",
+   "consulta": "subir o bajar una capa"
+  },
+  {
+   "herramienta": "enfocar",
+   "consulta": "enfocar la camara a alguien"
+  },
+  {
+   "herramienta": "enlace_activar",
+   "consulta": "prender servicio web"
+  },
+  {
+   "herramienta": "enlaces_listar",
+   "consulta": "listar servicios web"
+  },
+  {
+   "herramienta": "entrada_borrar",
+   "consulta": "borrar una entrada"
+  },
+  {
+   "herramienta": "entrada_control",
+   "consulta": "enviar control a la cadena"
+  },
+  {
+   "herramienta": "entrada_filtros_audio",
+   "consulta": "filtros de audio de entrada"
+  },
+  {
+   "herramienta": "entrada_respaldo",
+   "consulta": "respaldo si cae senal"
+  },
+  {
+   "herramienta": "equipo_configurar",
+   "consulta": "configurar un dispositivo"
+  },
+  {
+   "herramienta": "equipo_funcion",
+   "consulta": "ejecutar accion de un equipo"
+  },
+  {
+   "herramienta": "equipo_olvidar",
+   "consulta": "olvidar dispositivo desenchufado"
+  },
+  {
+   "herramienta": "equipo_renombrar",
+   "consulta": "renombrar un dispositivo"
+  },
+  {
+   "herramienta": "equipo_ver",
+   "consulta": "ver todo sobre un equipo"
+  },
+  {
+   "herramienta": "equipos_escanear",
+   "consulta": "buscar equipos conectados"
+  },
+  {
+   "herramienta": "equipos_listar",
+   "consulta": "listar equipos ya encontrados"
+  },
+  {
+   "herramienta": "escena_fuentes_ver",
+   "consulta": "fuentes dentro de una escena"
+  },
+  {
+   "herramienta": "escena_transicion",
+   "consulta": "transicion de entrada de escena"
+  },
+  {
+   "herramienta": "escenas_ajustes",
+   "consulta": "ajustes del editor de escenas"
+  },
+  {
+   "herramienta": "estudio_latencia",
+   "consulta": "latencia y sincronia del estudio"
+  },
+  {
+   "herramienta": "evento_acta",
+   "consulta": "armar acta del evento"
+  },
+  {
+   "herramienta": "evento_apariencia",
+   "consulta": "tema visual de las paginas web"
+  },
+  {
+   "herramienta": "evento_armar",
+   "consulta": "crear evento completo de una vez"
+  },
+  {
+   "herramienta": "evento_bitacora",
+   "consulta": "bitacora de lo que paso"
+  },
+  {
+   "herramienta": "evento_borrar",
+   "consulta": "borrar evento a la papelera"
+  },
+  {
+   "herramienta": "evento_cambiar",
+   "consulta": "cambiar al otro evento"
+  },
+  {
+   "herramienta": "evento_capitulos",
+   "consulta": "capitulos para el video"
+  },
+  {
+   "herramienta": "evento_chequeo",
+   "consulta": "marcar chequeo del evento"
+  },
+  {
+   "herramienta": "evento_chequeo_ver",
+   "consulta": "ver lista de chequeo"
+  },
+  {
+   "herramienta": "evento_config",
+   "consulta": "configuracion usada por el evento"
+  },
+  {
+   "herramienta": "evento_correr",
+   "consulta": "correr el guion"
+  },
+  {
+   "herramienta": "evento_en_curso",
+   "consulta": "que evento esta en curso"
+  },
+  {
+   "herramienta": "evento_ensayo_rapido",
+   "consulta": "ensayo rapido del guion"
+  },
+  {
+   "herramienta": "evento_escenario",
+   "consulta": "guia para preparar el evento"
+  },
+  {
+   "herramienta": "evento_escenarios",
+   "consulta": "tipos de evento y guias"
+  },
+  {
+   "herramienta": "evento_ficha",
+   "consulta": "ficha del evento"
+  },
+  {
+   "herramienta": "evento_grabaciones",
+   "consulta": "grabaciones y vivos del evento"
+  },
+  {
+   "herramienta": "evento_informe",
+   "consulta": "informe del evento"
+  },
+  {
+   "herramienta": "evento_iniciar",
+   "consulta": "poner evento en curso"
+  },
+  {
+   "herramienta": "evento_nuevo",
+   "consulta": "crear evento nuevo aparte"
+  },
+  {
+   "herramienta": "evento_papelera_vaciar",
+   "consulta": "vaciar papelera de eventos"
+  },
+  {
+   "herramienta": "evento_preparar",
+   "consulta": "placas de inicio y cierre"
+  },
+  {
+   "herramienta": "evento_recuperar",
+   "consulta": "recuperar evento borrado"
+  },
+  {
+   "herramienta": "evento_revisar",
+   "consulta": "revisar problemas del guion"
+  },
+  {
+   "herramienta": "evento_sellos",
+   "consulta": "verificar sellos del evento"
+  },
+  {
+   "herramienta": "evento_terminar",
+   "consulta": "terminar evento en curso"
+  },
+  {
+   "herramienta": "evento_verificar",
+   "consulta": "todo listo para salir al aire"
+  },
+  {
+   "herramienta": "evento_web",
+   "consulta": "paginas web del evento"
+  },
+  {
+   "herramienta": "eventos_esperar",
+   "consulta": "esperar publicacion de un tema"
+  },
+  {
+   "herramienta": "eventos_listar",
+   "consulta": "listar eventos y plantillas"
+  },
+  {
+   "herramienta": "eventos_temas",
+   "consulta": "temas publicados por la app"
+  },
+  {
+   "herramienta": "eventos_ultimo",
+   "consulta": "ultimo valor de un tema"
+  },
+  {
+   "herramienta": "ext_listar",
+   "consulta": "extensiones del tablero"
+  },
+  {
+   "herramienta": "ext_prender",
+   "consulta": "prender extension apagada"
+  },
+  {
+   "herramienta": "facebook_chat",
+   "consulta": "comentarios del vivo"
+  },
+  {
+   "herramienta": "facebook_live_create",
+   "consulta": "crear vivo y transmitir"
+  },
+  {
+   "herramienta": "facebook_live_end",
+   "consulta": "terminar el vivo"
+  },
+  {
+   "herramienta": "facebook_live_list",
+   "consulta": "vivos de la pagina"
+  },
+  {
+   "herramienta": "facebook_live_publish",
+   "consulta": "publicar el vivo de prueba"
+  },
+  {
+   "herramienta": "facebook_login",
+   "consulta": "conectar cuenta de facebook"
+  },
+  {
+   "herramienta": "facebook_logout",
+   "consulta": "desconectar la cuenta de facebook"
+  },
+  {
+   "herramienta": "facebook_pages",
+   "consulta": "paginas que administro"
+  },
+  {
+   "herramienta": "facebook_setup",
+   "consulta": "cargar app de meta"
+  },
+  {
+   "herramienta": "facebook_status",
+   "consulta": "estado de facebook"
+  },
+  {
+   "herramienta": "facebook_video_update",
+   "consulta": "editar titulo del video"
+  },
+  {
+   "herramienta": "facebook_video_upload",
+   "consulta": "subir video a la pagina"
+  },
+  {
+   "herramienta": "facebook_videos",
+   "consulta": "videos de la pagina"
+  },
+  {
+   "herramienta": "feeds_list",
+   "consulta": "claves de video disponibles"
+  },
+  {
+   "herramienta": "foto_fuente",
+   "consulta": "foto de una fuente"
+  },
+  {
+   "herramienta": "foto_invitado",
+   "consulta": "foto de un invitado"
+  },
+  {
+   "herramienta": "foto_programa",
+   "consulta": "foto de lo que sale al aire"
+  },
+  {
+   "herramienta": "foto_todas_escenas",
+   "consulta": "foto grilla de todas las escenas"
+  },
+  {
+   "herramienta": "foto_todos_invitados",
+   "consulta": "foto de todos los invitados"
+  },
+  {
+   "herramienta": "gateway_estado",
+   "consulta": "medir carga del gateway"
+  },
+  {
+   "herramienta": "gateway_restart",
+   "consulta": "reiniciar la conferencia"
+  },
+  {
+   "herramienta": "glosario_agregar",
+   "consulta": "agregar termino al glosario"
+  },
+  {
+   "herramienta": "glosario_exportar",
+   "consulta": "exportar glosario en csv"
+  },
+  {
+   "herramienta": "glosario_importar",
+   "consulta": "importar glosario revisado"
+  },
+  {
+   "herramienta": "glosario_quitar",
+   "consulta": "sacar termino del glosario"
+  },
+  {
+   "herramienta": "glosario_ver",
+   "consulta": "ver glosario de traduccion"
+  },
+  {
+   "herramienta": "grabacion_individual",
+   "consulta": "grabar cada entrada aparte"
+  },
+  {
+   "herramienta": "grafico_actualizar",
+   "consulta": "cambiar valores del grafico al aire"
+  },
+  {
+   "herramienta": "grafico_en_escena",
+   "consulta": "graficos puestos en escenas"
+  },
+  {
+   "herramienta": "grafico_listar",
+   "consulta": "listar graficos disponibles"
+  },
+  {
+   "herramienta": "grafico_medio_agregar",
+   "consulta": "agregar gif a un grafico"
+  },
+  {
+   "herramienta": "grafico_medio_quitar",
+   "consulta": "sacar medio de un grafico"
+  },
+  {
+   "herramienta": "grafico_medios",
+   "consulta": "medios cargados en grafico"
+  },
+  {
+   "herramienta": "grafico_mostrar",
+   "consulta": "mostrar grafico al aire"
+  },
+  {
+   "herramienta": "grafico_ocultar",
+   "consulta": "ocultar grafico del aire"
+  },
+  {
+   "herramienta": "grafico_probar",
+   "consulta": "probar animacion del grafico"
+  },
+  {
+   "herramienta": "grafico_repertorio",
+   "consulta": "repertorio de graficos declarativos"
+  },
+  {
+   "herramienta": "grilla_personas_ajustar",
+   "consulta": "ajustar grilla de personas"
+  },
+  {
+   "herramienta": "grilla_personas_destacar",
+   "consulta": "destacar orador en la grilla"
+  },
+  {
+   "herramienta": "grilla_personas_devolver",
+   "consulta": "volver grilla a automatico"
+  },
+  {
+   "herramienta": "grilla_personas_escena_orador",
+   "consulta": "escena orador de la grilla"
+  },
+  {
+   "herramienta": "grilla_personas_estado",
+   "consulta": "que muestra cada grilla"
+  },
+  {
+   "herramienta": "grilla_personas_fijar",
+   "consulta": "fijar persona en la grilla"
+  },
+  {
+   "herramienta": "grilla_personas_medir",
+   "consulta": "medir fps de la grilla"
+  },
+  {
+   "herramienta": "grilla_personas_mover",
+   "consulta": "mover persona entre grillas"
+  },
+  {
+   "herramienta": "grilla_personas_sacar",
+   "consulta": "sacar persona de la grilla"
+  },
+  {
+   "herramienta": "gst_elementos",
+   "consulta": "elementos de gstreamer faltantes"
+  },
+  {
+   "herramienta": "guest_chat_pending",
+   "consulta": "mensajes sin responder"
+  },
+  {
+   "herramienta": "guest_reply_suggest",
+   "consulta": "sugerir respuesta a invitado"
+  },
+  {
+   "herramienta": "guest_source_add",
+   "consulta": "poner invitado en escena"
+  },
+  {
+   "herramienta": "guion_abrir",
+   "consulta": "abrir o crear guion"
+  },
+  {
+   "herramienta": "guion_bloque",
+   "consulta": "agregar bloque al guion"
+  },
+  {
+   "herramienta": "guion_carpeta",
+   "consulta": "ordenar guiones en carpetas"
+  },
+  {
+   "herramienta": "guion_cue",
+   "consulta": "agregar cue al guion"
+  },
+  {
+   "herramienta": "guion_guardar",
+   "consulta": "guardar el guion"
+  },
+  {
+   "herramienta": "guion_listar",
+   "consulta": "listar guiones del evento"
+  },
+  {
+   "herramienta": "guion_ver",
+   "consulta": "ver guion completo"
+  },
+  {
+   "herramienta": "help",
+   "consulta": "ayuda del appliance"
+  },
+  {
+   "herramienta": "help_search",
+   "consulta": "buscar en la ayuda"
+  },
+  {
+   "herramienta": "historico_ajustes",
+   "consulta": "que se registra en el historico"
+  },
+  {
+   "herramienta": "historico_buscar",
+   "consulta": "buscar en todo el historico"
+  },
+  {
+   "herramienta": "historico_exportar",
+   "consulta": "exportar evento a carpeta"
+  },
+  {
+   "herramienta": "historico_restaurar",
+   "consulta": "restaurar configuracion de un evento"
+  },
+  {
+   "herramienta": "historico_retencion",
+   "consulta": "retencion de grabaciones y disco"
+  },
+  {
+   "herramienta": "historico_traer_del_dia",
+   "consulta": "traer grabaciones viejas del dia"
+  },
+  {
+   "herramienta": "ia_estado",
+   "consulta": "que falta para la ia"
+  },
+  {
+   "herramienta": "identidad_leer",
+   "consulta": "leer codigo de barras identidad"
+  },
+  {
+   "herramienta": "identidad_tipos",
+   "consulta": "tipos de identidad soportados"
+  },
+  {
+   "herramienta": "imagen_preguntar",
+   "consulta": "preguntar que se ve en camara"
+  },
+  {
+   "herramienta": "informe_generar",
+   "consulta": "generar informe en pdf"
+  },
+  {
+   "herramienta": "informe_plantilla_guardar",
+   "consulta": "escribir plantilla del informe"
+  },
+  {
+   "herramienta": "informe_plantillas",
+   "consulta": "plantillas del informe"
+  },
+  {
+   "herramienta": "inicio_con_el_equipo",
+   "consulta": "arrancar solo al encender"
+  },
+  {
+   "herramienta": "input_status",
+   "consulta": "estado de las entradas"
+  },
+  {
+   "herramienta": "integrante_borrar",
+   "consulta": "sacar integrante del cuerpo"
+  },
+  {
+   "herramienta": "integrante_editar",
+   "consulta": "cargar o editar integrante"
+  },
+  {
+   "herramienta": "integrante_foto",
+   "consulta": "foto para boton de integrante"
+  },
+  {
+   "herramienta": "integrante_validar",
+   "consulta": "validar nombre y cargo"
+  },
+  {
+   "herramienta": "integrante_ver",
+   "consulta": "ficha de un integrante"
+  },
+  {
+   "herramienta": "internet_cancelar",
+   "consulta": "cancelar medicion del enlace"
+  },
+  {
+   "herramienta": "internet_estado",
+   "consulta": "como esta el enlace"
+  },
+  {
+   "herramienta": "internet_medir",
+   "consulta": "medir velocidad del enlace"
+  },
+  {
+   "herramienta": "internet_necesita",
+   "consulta": "ancho de banda que hace falta"
+  },
+  {
+   "herramienta": "invitacion",
+   "consulta": "invitacion con codigo qr"
+  },
+  {
+   "herramienta": "invitado_chequeo",
+   "consulta": "chequear invitados del lobby"
+  },
+  {
+   "herramienta": "invitado_info_aprobar",
+   "consulta": "aprobar cargo del invitado"
+  },
+  {
+   "herramienta": "invitado_prueba",
+   "consulta": "prueba tecnica con tono"
+  },
+  {
+   "herramienta": "invitado_retorno",
+   "consulta": "retorno mix minus"
+  },
+  {
+   "herramienta": "invitados_chat_leer",
+   "consulta": "chat privado con invitados"
+  },
+  {
+   "herramienta": "laminas_aplicar",
+   "consulta": "poner carrusel en escena"
+  },
+  {
+   "herramienta": "laminas_armar",
+   "consulta": "armar carrusel con imagenes"
+  },
+  {
+   "herramienta": "laminas_buscar",
+   "consulta": "buscar lamina por su texto"
+  },
+  {
+   "herramienta": "laminas_desarmar",
+   "consulta": "convertir pdf en carrusel"
+  },
+  {
+   "herramienta": "laminas_editar",
+   "consulta": "editar carrusel armado"
+  },
+  {
+   "herramienta": "laminas_etiquetar",
+   "consulta": "guardar etiquetas de la lamina"
+  },
+  {
+   "herramienta": "laminas_ir",
+   "consulta": "saltar a una lamina"
+  },
+  {
+   "herramienta": "laminas_sin_analizar",
+   "consulta": "lamina pendiente de etiquetar"
+  },
+  {
+   "herramienta": "linea_adlib",
+   "consulta": "disparar pieza a mano"
+  },
+  {
+   "herramienta": "linea_ajustar",
+   "consulta": "recortar para llegar a horario"
+  },
+  {
+   "herramienta": "linea_anterior",
+   "consulta": "volver un paso atras"
+  },
+  {
+   "herramienta": "linea_camaras",
+   "consulta": "proximos planos de cada camara"
+  },
+  {
+   "herramienta": "linea_desde_plantilla",
+   "consulta": "armar pasos desde plantilla"
+  },
+  {
+   "herramienta": "linea_deshacer",
+   "consulta": "deshacer cambio de la linea"
+  },
+  {
+   "herramienta": "linea_editar",
+   "consulta": "editar la linea en lote"
+  },
+  {
+   "herramienta": "linea_estado",
+   "consulta": "estado de la linea"
+  },
+  {
+   "herramienta": "linea_exportar",
+   "consulta": "exportar escaleta a csv"
+  },
+  {
+   "herramienta": "linea_go",
+   "consulta": "hacer entrar el proximo paso"
+  },
+  {
+   "herramienta": "linea_grabar",
+   "consulta": "grabar tiempos en ensayo"
+  },
+  {
+   "herramienta": "linea_hold",
+   "consulta": "pausar avance automatico"
+  },
+  {
+   "herramienta": "linea_importar",
+   "consulta": "importar escaleta externa"
+  },
+  {
+   "herramienta": "linea_insertar",
+   "consulta": "insertar paso del estante"
+  },
+  {
+   "herramienta": "linea_ir",
+   "consulta": "ir a un paso puntual"
+  },
+  {
+   "herramienta": "linea_ptz",
+   "consulta": "resolver ptz pendiente"
+  },
+  {
+   "herramienta": "linea_pulso",
+   "consulta": "mandar pulso a la linea"
+  },
+  {
+   "herramienta": "linea_recorrido",
+   "consulta": "recorrido emitido en la linea"
+  },
+  {
+   "herramienta": "linea_reenganchar",
+   "consulta": "reenganchar salida a la linea"
+  },
+  {
+   "herramienta": "linea_repetir",
+   "consulta": "repetir paso al aire"
+  },
+  {
+   "herramienta": "linea_retomar",
+   "consulta": "retomar despues del corte"
+  },
+  {
+   "herramienta": "linea_revisar",
+   "consulta": "reparos de la linea"
+  },
+  {
+   "herramienta": "linea_saltar",
+   "consulta": "saltear el proximo paso"
+  },
+  {
+   "herramienta": "linea_siguiente",
+   "consulta": "avanzar el proximo un paso"
+  },
+  {
+   "herramienta": "linea_soltar",
+   "consulta": "soltar el hold del corte"
+  },
+  {
+   "herramienta": "linea_ver",
+   "consulta": "ver el pronostico de la linea"
+  },
+  {
+   "herramienta": "log_leer",
+   "consulta": "leer las ultimas lineas del registro"
+  },
+  {
+   "herramienta": "log_marcar",
+   "consulta": "dejar una marca en el registro"
+  },
+  {
+   "herramienta": "log_nivel",
+   "consulta": "cambiar el nivel de registro"
+  },
+  {
+   "herramienta": "logs_tail",
+   "consulta": "ver un log crudo del archivo"
+  },
+  {
+   "herramienta": "mcp_aire_ajustar",
+   "consulta": "pasar una herramienta a aire"
+  },
+  {
+   "herramienta": "mcp_aire_lista",
+   "consulta": "que herramientas usan el aire"
+  },
+  {
+   "herramienta": "mcp_token_rotar",
+   "consulta": "rotar el token del mcp"
+  },
+  {
+   "herramienta": "media_carpetas",
+   "consulta": "ver el arbol de carpetas de medios"
+  },
+  {
+   "herramienta": "media_find",
+   "consulta": "buscar archivo por nombre"
+  },
+  {
+   "herramienta": "media_list",
+   "consulta": "listar los medios mas nuevos"
+  },
+  {
+   "herramienta": "media_ordenar",
+   "consulta": "renombrar o mover un archivo"
+  },
+  {
+   "herramienta": "media_restante",
+   "consulta": "cuanto queda del video al aire"
+  },
+  {
+   "herramienta": "media_view",
+   "consulta": "ver la imagen antes de usarla"
+  },
+  {
+   "herramienta": "medio_poner",
+   "consulta": "poner un archivo en la escena"
+  },
+  {
+   "herramienta": "mesa_ver",
+   "consulta": "ver programa y preview juntos"
+  },
+  {
+   "herramienta": "mezclador_analisis_lsp",
+   "consulta": "abrir el analizador lsp de un canal"
+  },
+  {
+   "herramienta": "mezclador_estado",
+   "consulta": "niveles y picos de cada entrada"
+  },
+  {
+   "herramienta": "mezclador_grupos",
+   "consulta": "ver los grupos del mezclador"
+  },
+  {
+   "herramienta": "mezclador_pestana",
+   "consulta": "cambiar a la pestana de calibracion"
+  },
+  {
+   "herramienta": "mixer_list",
+   "consulta": "foto de niveles del mezclador"
+  },
+  {
+   "herramienta": "modelo_local_activar",
+   "consulta": "cargar el modelo local"
+  },
+  {
+   "herramienta": "modelo_local_ajustes",
+   "consulta": "ajustar el sesgo del modelo"
+  },
+  {
+   "herramienta": "modelo_local_apagar",
+   "consulta": "apagar el modelo local"
+  },
+  {
+   "herramienta": "modelo_local_bajar",
+   "consulta": "bajar un modelo del catalogo"
+  },
+  {
+   "herramienta": "modelo_local_borrar",
+   "consulta": "borrar un modelo bajado"
+  },
+  {
+   "herramienta": "modelo_local_cancelar_descarga",
+   "consulta": "cancelar la descarga del modelo"
+  },
+  {
+   "herramienta": "modelo_local_disco",
+   "consulta": "espacio que ocupan los modelos"
+  },
+  {
+   "herramienta": "modelo_local_elegir",
+   "consulta": "probar el modelo con una frase"
+  },
+  {
+   "herramienta": "modelo_local_estado",
+   "consulta": "como anda el modelo local"
+  },
+  {
+   "herramienta": "modo_vivo_ajustes",
+   "consulta": "cambiar ajustes del modo vivo"
+  },
+  {
+   "herramienta": "modo_vivo_estado",
+   "consulta": "esta prendido el modo vivo"
+  },
+  {
+   "herramienta": "monitor_asignar",
+   "consulta": "fijar el programa en un monitor"
+  },
+  {
+   "herramienta": "monitor_identificar",
+   "consulta": "identificar cada monitor"
+  },
+  {
+   "herramienta": "monitor_listar",
+   "consulta": "que monitores hay conectados"
+  },
+  {
+   "herramienta": "monitor_quitar",
+   "consulta": "quitar lo que muestra un monitor"
+  },
+  {
+   "herramienta": "monitors",
+   "consulta": "orden fisico de los monitores"
+  },
+  {
+   "herramienta": "motor_mapa",
+   "consulta": "donde pasa el video en la gpu"
+  },
+  {
+   "herramienta": "multiview",
+   "consulta": "armar una multivista nueva"
+  },
+  {
+   "herramienta": "ndi_input_add",
+   "consulta": "agregar una fuente ndi"
+  },
+  {
+   "herramienta": "ndi_sources",
+   "consulta": "buscar emisores ndi en la red"
+  },
+  {
+   "herramienta": "network_input_add",
+   "consulta": "agregar una camara de red"
+  },
+  {
+   "herramienta": "network_status",
+   "consulta": "como llega la gente por red"
+  },
+  {
+   "herramienta": "notificador_agregar",
+   "consulta": "agregar un notificador nuevo"
+  },
+  {
+   "herramienta": "notificador_borrar",
+   "consulta": "borrar un notificador"
+  },
+  {
+   "herramienta": "notificador_listar",
+   "consulta": "ver los notificadores cargados"
+  },
+  {
+   "herramienta": "notificador_probar",
+   "consulta": "probar que el aviso llegue"
+  },
+  {
+   "herramienta": "operator_ask",
+   "consulta": "preguntarle algo al operador"
+  },
+  {
+   "herramienta": "operator_feed",
+   "consulta": "elegir como te ven en el lobby"
+  },
+  {
+   "herramienta": "operator_message",
+   "consulta": "avisar algo al operador"
+  },
+  {
+   "herramienta": "operator_messages",
+   "consulta": "ver mensajes de la barra"
+  },
+  {
+   "herramienta": "orden_del_dia_cargar",
+   "consulta": "cargar el orden del dia"
+  },
+  {
+   "herramienta": "orden_del_dia_punto",
+   "consulta": "marcar el punto en tratamiento"
+  },
+  {
+   "herramienta": "orden_del_dia_ver",
+   "consulta": "ver el orden del dia"
+  },
+  {
+   "herramienta": "output_window",
+   "consulta": "abrir una ventana suelta"
+  },
+  {
+   "herramienta": "padron_acreditar",
+   "consulta": "marcar que alguien llego"
+  },
+  {
+   "herramienta": "padron_anotar",
+   "consulta": "anotar a alguien en el evento"
+  },
+  {
+   "herramienta": "padron_cambiar",
+   "consulta": "cambiarle los datos a alguien"
+  },
+  {
+   "herramienta": "padron_puerta",
+   "consulta": "acreditar con la camara de puerta"
+  },
+  {
+   "herramienta": "padron_quitar",
+   "consulta": "sacar a alguien del padron"
+  },
+  {
+   "herramienta": "padron_ver",
+   "consulta": "quienes vienen al evento"
+  },
+  {
+   "herramienta": "pantalla_agregar",
+   "consulta": "agregar un televisor por ip"
+  },
+  {
+   "herramienta": "pantalla_buscar",
+   "consulta": "buscar chromecasts en la red"
+  },
+  {
+   "herramienta": "pantalla_fijar",
+   "consulta": "fijar lo que muestra una tv"
+  },
+  {
+   "herramienta": "pantalla_listar",
+   "consulta": "que televisores conoce el sistema"
+  },
+  {
+   "herramienta": "pantalla_mostrar",
+   "consulta": "mostrar un qr en la tv"
+  },
+  {
+   "herramienta": "pantalla_olvidar",
+   "consulta": "olvidar una pantalla"
+  },
+  {
+   "herramienta": "pantalla_parar",
+   "consulta": "dejar de mostrar en la tv"
+  },
+  {
+   "herramienta": "pantalla_renombrar",
+   "consulta": "renombrar la tv del hall"
+  },
+  {
+   "herramienta": "pantallas_distribucion_aplicar",
+   "consulta": "aplicar la distribucion guardada"
+  },
+  {
+   "herramienta": "pantallas_distribucion_borrar",
+   "consulta": "borrar una distribucion"
+  },
+  {
+   "herramienta": "pantallas_distribucion_capturar",
+   "consulta": "guardar las ventanas como distribucion"
+  },
+  {
+   "herramienta": "pantallas_distribucion_cerrar",
+   "consulta": "cerrar las ventanas de la distribucion"
+  },
+  {
+   "herramienta": "pantallas_distribucion_crear",
+   "consulta": "crear una distribucion de pantallas"
+  },
+  {
+   "herramienta": "pantallas_distribucion_editar",
+   "consulta": "editar una distribucion guardada"
+  },
+  {
+   "herramienta": "pantallas_distribuciones_listar",
+   "consulta": "ver las distribuciones guardadas"
+  },
+  {
+   "herramienta": "participant_admit",
+   "consulta": "hacer pasar a un invitado"
+  },
+  {
+   "herramienta": "participant_admit_all",
+   "consulta": "hacer pasar a todos"
+  },
+  {
+   "herramienta": "participant_calidad",
+   "consulta": "bajarle la calidad a un invitado"
+  },
+  {
+   "herramienta": "participant_kick",
+   "consulta": "sacar a alguien de la conferencia"
+  },
+  {
+   "herramienta": "participant_profile",
+   "consulta": "cambiar los datos de una persona"
+  },
+  {
+   "herramienta": "participant_reject",
+   "consulta": "no dejar pasar a quien espera"
+  },
+  {
+   "herramienta": "participant_request",
+   "consulta": "pedirle que baje el microfono"
+  },
+  {
+   "herramienta": "participant_requeue",
+   "consulta": "volver a la fila a un orador"
+  },
+  {
+   "herramienta": "participant_talk",
+   "consulta": "hablarle a uno del lobby"
+  },
+  {
+   "herramienta": "pdf_convertir",
+   "consulta": "convertir un documento a pdf"
+  },
+  {
+   "herramienta": "pdf_escena_crear",
+   "consulta": "crear la escena del pdf"
+  },
+  {
+   "herramienta": "pdf_escena_poner",
+   "consulta": "elegir el pdf de la escena"
+  },
+  {
+   "herramienta": "pdf_escena_ver",
+   "consulta": "que pdfs hay en las escenas"
+  },
+  {
+   "herramienta": "perfil",
+   "consulta": "ver uso de cpu y gpu"
+  },
+  {
+   "herramienta": "persona_identificar",
+   "consulta": "quien es el que sale en camara"
+  },
+  {
+   "herramienta": "plantilla_ajustar",
+   "consulta": "ocultar o renombrar una plantilla"
+  },
+  {
+   "herramienta": "plantillas_listar",
+   "consulta": "ver las plantillas de evento"
+  },
+  {
+   "herramienta": "playlist_control",
+   "consulta": "saltar a la siguiente cancion"
+  },
+  {
+   "herramienta": "playlist_crear",
+   "consulta": "armar la playlist con archivos"
+  },
+  {
+   "herramienta": "plugin_activar",
+   "consulta": "prender o apagar un plugin"
+  },
+  {
+   "herramienta": "plugin_aprobados",
+   "consulta": "que plugins estan aprobados"
+  },
+  {
+   "herramienta": "plugin_borrar",
+   "consulta": "borrar un plugin"
+  },
+  {
+   "herramienta": "plugin_control",
+   "consulta": "usar un control del plugin"
+  },
+  {
+   "herramienta": "plugin_credenciales",
+   "consulta": "pedir las claves del plugin"
+  },
+  {
+   "herramienta": "plugin_desde_ejemplo",
+   "consulta": "copiar un ejemplo como plugin"
+  },
+  {
+   "herramienta": "plugin_escribir",
+   "consulta": "escribir codigo de un plugin"
+  },
+  {
+   "herramienta": "plugin_eventos",
+   "consulta": "ver que publican los canales"
+  },
+  {
+   "herramienta": "plugin_exportar",
+   "consulta": "exportar un plugin a otro aparato"
+  },
+  {
+   "herramienta": "plugin_importar",
+   "consulta": "instalar un plugin desde zip"
+  },
+  {
+   "herramienta": "plugin_listar",
+   "consulta": "ver los plugins instalados"
+  },
+  {
+   "herramienta": "plugin_panel",
+   "consulta": "ver el panel de un plugin"
+  },
+  {
+   "herramienta": "plugin_probar",
+   "consulta": "probar un plugin aparte"
+  },
+  {
+   "herramienta": "plugin_registro",
+   "consulta": "ver el registro del plugin"
+  },
+  {
+   "herramienta": "plugin_reiniciar",
+   "consulta": "reiniciar el plugin"
+  },
+  {
+   "herramienta": "plugin_tarjeta",
+   "consulta": "poner una tarjeta del plugin"
+  },
+  {
+   "herramienta": "plugin_ver",
+   "consulta": "ver el manifiesto del plugin"
+  },
+  {
+   "herramienta": "pregunta_moderar",
+   "consulta": "sacar una pregunta al aire"
+  },
+  {
+   "herramienta": "pregunta_sumar",
+   "consulta": "meter una pregunta del chat"
+  },
+  {
+   "herramienta": "preguntas_ver",
+   "consulta": "ver la cola de preguntas"
+  },
+  {
+   "herramienta": "presidencia_callar_todos",
+   "consulta": "callar a todos los micros"
+  },
+  {
+   "herramienta": "presidencia_hablar",
+   "consulta": "abrir el micro de presidencia"
+  },
+  {
+   "herramienta": "preview_al_aire",
+   "consulta": "pasar la escena armada al aire"
+  },
+  {
+   "herramienta": "prompter_archivos",
+   "consulta": "ordenar los discursos por carpetas"
+  },
+  {
+   "herramienta": "prompter_cargar",
+   "consulta": "mandar un discurso al prompter"
+  },
+  {
+   "herramienta": "prompter_control",
+   "consulta": "cambiar la velocidad del prompter"
+  },
+  {
+   "herramienta": "prompter_documentos",
+   "consulta": "ver los discursos que hay"
+  },
+  {
+   "herramienta": "prompter_escribir",
+   "consulta": "escribir un discurso nuevo"
+  },
+  {
+   "herramienta": "prompter_estado",
+   "consulta": "como va el teleprompter"
+  },
+  {
+   "herramienta": "prompter_leer",
+   "consulta": "leer el texto del discurso"
+  },
+  {
+   "herramienta": "prompter_lista",
+   "consulta": "ver los teleprompters del evento"
+  },
+  {
+   "herramienta": "proxy_configurar",
+   "consulta": "configurar el proxy y dominio"
+  },
+  {
+   "herramienta": "proxy_estado",
+   "consulta": "estado de certificados del proxy"
+  },
+  {
+   "herramienta": "proxy_renovar",
+   "consulta": "renovar el certificado ya"
+  },
+  {
+   "herramienta": "prueba_asamblea_arrancar",
+   "consulta": "arrancar la prueba de asamblea"
+  },
+  {
+   "herramienta": "prueba_asamblea_estado",
+   "consulta": "como va la prueba de asamblea"
+  },
+  {
+   "herramienta": "prueba_asamblea_informe",
+   "consulta": "informe de la prueba de asamblea"
+  },
+  {
+   "herramienta": "prueba_asamblea_terminar",
+   "consulta": "terminar la prueba de asamblea"
+  },
+  {
+   "herramienta": "prueba_sala_arrancar",
+   "consulta": "hacer un simulacro de sala"
+  },
+  {
+   "herramienta": "prueba_sala_entrada_directa",
+   "consulta": "dejar entrar a todos sin lobby"
+  },
+  {
+   "herramienta": "prueba_sala_estado",
+   "consulta": "como va la prueba de sala"
+  },
+  {
+   "herramienta": "prueba_sala_generar",
+   "consulta": "sumar otra maquina como generadora"
+  },
+  {
+   "herramienta": "prueba_sala_informe",
+   "consulta": "informe de la prueba de sala"
+  },
+  {
+   "herramienta": "prueba_sala_parar",
+   "consulta": "parar la prueba de sala"
+  },
+  {
+   "herramienta": "prueba_sala_revisar",
+   "consulta": "aguanta la maquina la prueba"
+  },
+  {
+   "herramienta": "pruebas_historial",
+   "consulta": "historial de pruebas de la maquina"
+  },
+  {
+   "herramienta": "pruebas_ver",
+   "consulta": "ver una prueba del historial"
+  },
+  {
+   "herramienta": "ptz_apuntar",
+   "consulta": "apuntar la camara a un punto"
+  },
+  {
+   "herramienta": "ptz_buscar",
+   "consulta": "buscar camaras onvif en la red"
+  },
+  {
+   "herramienta": "ptz_camaras",
+   "consulta": "que camaras tienen ptz"
+  },
+  {
+   "herramienta": "ptz_caras_ubicar",
+   "consulta": "donde caen las caras del cuadro"
+  },
+  {
+   "herramienta": "ptz_configurar",
+   "consulta": "configurar el ptz de una camara"
+  },
+  {
+   "herramienta": "ptz_encuadre",
+   "consulta": "recortar y hacer zoom digital"
+  },
+  {
+   "herramienta": "ptz_foco",
+   "consulta": "ajustar el foco de la camara"
+  },
+  {
+   "herramienta": "ptz_inicio",
+   "consulta": "llevar la camara a home"
+  },
+  {
+   "herramienta": "ptz_interlock",
+   "consulta": "trabar la camara que esta al aire"
+  },
+  {
+   "herramienta": "ptz_ir_posicion",
+   "consulta": "ir a una posicion guardada"
+  },
+  {
+   "herramienta": "ptz_mover",
+   "consulta": "mover la camara a derecha"
+  },
+  {
+   "herramienta": "ptz_parar",
+   "consulta": "parar la camara"
+  },
+  {
+   "herramienta": "ptz_posicion_borrar",
+   "consulta": "borrar una posicion guardada"
+  },
+  {
+   "herramienta": "ptz_posicion_crear",
+   "consulta": "guardar la posicion actual"
+  },
+  {
+   "herramienta": "ptz_posicion_editar",
+   "consulta": "cambiar el numero de un preset"
+  },
+  {
+   "herramienta": "ptz_posicion_foto",
+   "consulta": "ver la miniatura de una posicion"
+  },
+  {
+   "herramienta": "ptz_posiciones",
+   "consulta": "ver las posiciones guardadas"
+  },
+  {
+   "herramienta": "ptz_preset",
+   "consulta": "ir al preset tres"
+  },
+  {
+   "herramienta": "ptz_seguir",
+   "consulta": "seguir la cara con camara"
+  },
+  {
+   "herramienta": "publico_chat_leer",
+   "consulta": "leer el chat del publico"
+  },
+  {
+   "herramienta": "publico_pagina",
+   "consulta": "ver el enlace de la pagina publica"
+  },
+  {
+   "herramienta": "qr_borrar",
+   "consulta": "borrar un qr guardado"
+  },
+  {
+   "herramienta": "qr_exportar",
+   "consulta": "exportar el qr a png"
+  },
+  {
+   "herramienta": "qr_generar",
+   "consulta": "generar un codigo qr"
+  },
+  {
+   "herramienta": "qr_guardar",
+   "consulta": "guardar el qr en la biblioteca"
+  },
+  {
+   "herramienta": "qr_listar",
+   "consulta": "ver los qr guardados"
+  },
+  {
+   "herramienta": "qr_mostrar",
+   "consulta": "mostrarle el qr al operador"
+  },
+  {
+   "herramienta": "quorum_presentes",
+   "consulta": "hay quorum ahora"
+  },
+  {
+   "herramienta": "quorum_regla",
+   "consulta": "cambiar la regla de quorum"
+  },
+  {
+   "herramienta": "receta_borrar",
+   "consulta": "borrar una receta"
+  },
+  {
+   "herramienta": "receta_correr",
+   "consulta": "correr la receta guardada"
+  },
+  {
+   "herramienta": "receta_guardar",
+   "consulta": "guardar una receta de pasos"
+  },
+  {
+   "herramienta": "receta_listar",
+   "consulta": "ver las recetas guardadas"
+  },
+  {
+   "herramienta": "recinto_apuntar",
+   "consulta": "apuntar la camara a la banca"
+  },
+  {
+   "herramienta": "recinto_bancas_ver",
+   "consulta": "quien habla en las bancas"
+  },
+  {
+   "herramienta": "recinto_editar",
+   "consulta": "armar la grilla de bancas"
+  },
+  {
+   "herramienta": "recinto_orador_terminar",
+   "consulta": "cerrar el micro de la banca"
+  },
+  {
+   "herramienta": "recinto_ver",
+   "consulta": "ver la grilla del recinto"
+  },
+  {
+   "herramienta": "record_ajustes",
+   "consulta": "cambiar el formato de grabacion"
+  },
+  {
+   "herramienta": "record_disco",
+   "consulta": "cuanto disco queda para grabar"
+  },
+  {
+   "herramienta": "record_remux",
+   "consulta": "pasar la grabacion a mp4"
+  },
+  {
+   "herramienta": "record_start",
+   "consulta": "empezar a grabar"
+  },
+  {
+   "herramienta": "record_stop",
+   "consulta": "parar la grabacion"
+  },
+  {
+   "herramienta": "red_escanear",
+   "consulta": "escanear la red buscando equipos"
+  },
+  {
+   "herramienta": "remotos_fila_ver",
+   "consulta": "ver la fila de oradores remotos"
+  },
+  {
+   "herramienta": "replay_ajustes",
+   "consulta": "cuantos segundos guardar de repeticion"
+  },
+  {
+   "herramienta": "replay_guardar",
+   "consulta": "guardar la jugada del replay"
+  },
+  {
+   "herramienta": "resolucion_plan",
+   "consulta": "plan de resolucion por entrada"
+  },
+  {
+   "herramienta": "room_link",
+   "consulta": "ver el enlace de entrada"
+  },
+  {
+   "herramienta": "room_pin",
+   "consulta": "cambiar el pin de entrada"
+  },
+  {
+   "herramienta": "room_pin_bloqueos",
+   "consulta": "quedo bloqueado por el pin"
+  },
+  {
+   "herramienta": "room_set",
+   "consulta": "cerrar la conferencia a nuevos"
+  },
+  {
+   "herramienta": "room_status",
+   "consulta": "como viene la conferencia"
+  },
+  {
+   "herramienta": "rostro_autoalta",
+   "consulta": "anotar caras nuevas solas"
+  },
+  {
+   "herramienta": "rostro_borrar",
+   "consulta": "borrar una persona de la libreta"
+  },
+  {
+   "herramienta": "rostro_calidad",
+   "consulta": "sirve la cara para reconocer"
+  },
+  {
+   "herramienta": "rostro_fusionar",
+   "consulta": "juntar dos fichas iguales"
+  },
+  {
+   "herramienta": "rostro_guardar",
+   "consulta": "guardar la ficha de una persona"
+  },
+  {
+   "herramienta": "rostro_listar",
+   "consulta": "ver la libreta de personas"
+  },
+  {
+   "herramienta": "rostro_lobby",
+   "consulta": "reconocer a los del lobby"
+  },
+  {
+   "herramienta": "rostro_pendientes",
+   "consulta": "fichas sin nombre pendientes"
+  },
+  {
+   "herramienta": "rostro_sumar",
+   "consulta": "sumarle una pose a alguien"
+  },
+  {
+   "herramienta": "rotulo_desvincular",
+   "consulta": "quitar el vinculo del rotulo"
+  },
+  {
+   "herramienta": "rotulo_vincular",
+   "consulta": "actualizar el rotulo solo"
+  },
+  {
+   "herramienta": "rotulo_vinculos",
+   "consulta": "ver los vinculos de rotulo"
+  },
+  {
+   "herramienta": "salida_borrar",
+   "consulta": "borrar una salida"
+  },
+  {
+   "herramienta": "salida_crear",
+   "consulta": "crear una salida nueva"
+  },
+  {
+   "herramienta": "salida_destino_asignar",
+   "consulta": "asignar un destino a la salida"
+  },
+  {
+   "herramienta": "salida_destinos_estado",
+   "consulta": "como van los destinos"
+  },
+  {
+   "herramienta": "salida_editar",
+   "consulta": "cambiar el color de la salida"
+  },
+  {
+   "herramienta": "salida_limpia",
+   "consulta": "ver la senal limpia"
+  },
+  {
+   "herramienta": "salidas_listar",
+   "consulta": "listar las salidas del aparato"
+  },
+  {
+   "herramienta": "salidas_profesionales",
+   "consulta": "qué puede hacer este equipo"
+  },
+  {
+   "herramienta": "scene_copy",
+   "consulta": "copiar una escena con sus fuentes"
+  },
+  {
+   "herramienta": "scene_create",
+   "consulta": "crear una escena en blanco"
+  },
+  {
+   "herramienta": "scene_cut",
+   "consulta": "corte seco a la armada"
+  },
+  {
+   "herramienta": "scene_define",
+   "consulta": "definir escena completa de una vez"
+  },
+  {
+   "herramienta": "scene_delete",
+   "consulta": "borrar una escena"
+  },
+  {
+   "herramienta": "scene_export",
+   "consulta": "exportar definición de escenas"
+  },
+  {
+   "herramienta": "scene_folder",
+   "consulta": "mover escena a una carpeta"
+  },
+  {
+   "herramienta": "scene_list",
+   "consulta": "listar las escenas que hay"
+  },
+  {
+   "herramienta": "scene_move",
+   "consulta": "reordenar la lista de escenas"
+  },
+  {
+   "herramienta": "scene_preview",
+   "consulta": "armar la próxima escena en preview"
+  },
+  {
+   "herramienta": "scene_protect",
+   "consulta": "proteger una escena de borrarse"
+  },
+  {
+   "herramienta": "scene_rename",
+   "consulta": "renombrar una escena"
+  },
+  {
+   "herramienta": "scene_switch",
+   "consulta": "cortar directo a esa escena"
+  },
+  {
+   "herramienta": "security_status",
+   "consulta": "leyó el chat de los invitados"
+  },
+  {
+   "herramienta": "seguir_microfono",
+   "consulta": "seguir al micrófono abierto"
+  },
+  {
+   "herramienta": "seguir_microfono_estado",
+   "consulta": "cómo anda el seguimiento de micrófono"
+  },
+  {
+   "herramienta": "seguridad_estado",
+   "consulta": "estado de la seguridad del sistema"
+  },
+  {
+   "herramienta": "sesion_acceso_opciones",
+   "consulta": "opciones de acceso de los integrantes"
+  },
+  {
+   "herramienta": "sesion_aparato_revocar",
+   "consulta": "revocar un aparato registrado"
+  },
+  {
+   "herramienta": "sesion_aparatos",
+   "consulta": "aparatos registrados en la banca"
+  },
+  {
+   "herramienta": "sesion_clave",
+   "consulta": "usuario y contraseña de un integrante"
+  },
+  {
+   "herramienta": "sesion_consola",
+   "consulta": "consola web de la presidencia"
+  },
+  {
+   "herramienta": "sesion_credencial",
+   "consulta": "link y pin de un integrante"
+  },
+  {
+   "herramienta": "sesion_datos",
+   "consulta": "datos de contacto del conferencista"
+  },
+  {
+   "herramienta": "sesion_estado",
+   "consulta": "quién está conectado en la banca"
+  },
+  {
+   "herramienta": "sesion_expulsar",
+   "consulta": "sacar a alguien de la banca"
+  },
+  {
+   "herramienta": "sesion_habilitar",
+   "consulta": "habilitar a un integrante"
+  },
+  {
+   "herramienta": "sesion_hablar",
+   "consulta": "apretar para hablar con un remoto"
+  },
+  {
+   "herramienta": "sesion_registro",
+   "consulta": "registro de entradas de la banca"
+  },
+  {
+   "herramienta": "sesion_revocar",
+   "consulta": "revocar el link de un integrante"
+  },
+  {
+   "herramienta": "sesion_vistas",
+   "consulta": "qué ven los remotos en celular"
+  },
+  {
+   "herramienta": "sesion_votacion",
+   "consulta": "votación desde los celulares"
+  },
+  {
+   "herramienta": "settings_list",
+   "consulta": "ver todos los ajustes"
+  },
+  {
+   "herramienta": "settings_set",
+   "consulta": "cambiar un ajuste y guardar"
+  },
+  {
+   "herramienta": "share_delete",
+   "consulta": "borrar un archivo compartido"
+  },
+  {
+   "herramienta": "share_list",
+   "consulta": "archivos que compartieron los invitados"
+  },
+  {
+   "herramienta": "share_take",
+   "consulta": "poner un archivo compartido en escena"
+  },
+  {
+   "herramienta": "sincronia_clase",
+   "consulta": "sincronía con la sala o propia"
+  },
+  {
+   "herramienta": "sistema_recursos",
+   "consulta": "cuánto consume la máquina ahora"
+  },
+  {
+   "herramienta": "source_properties",
+   "consulta": "propiedades de una fuente"
+  },
+  {
+   "herramienta": "source_remove",
+   "consulta": "quitar una fuente de la escena"
+  },
+  {
+   "herramienta": "source_set_property",
+   "consulta": "cambiar una propiedad de fuente"
+  },
+  {
+   "herramienta": "source_types",
+   "consulta": "tipos de fuente disponibles"
+  },
+  {
+   "herramienta": "source_update",
+   "consulta": "modificar una fuente en escena"
+  },
+  {
+   "herramienta": "speaker_move",
+   "consulta": "mover posición en la fila"
+  },
+  {
+   "herramienta": "speaker_next",
+   "consulta": "pasar al siguiente orador"
+  },
+  {
+   "herramienta": "speaker_on_air",
+   "consulta": "poner al aire a un orador"
+  },
+  {
+   "herramienta": "speaker_presenter",
+   "consulta": "presentador fijo al aire"
+  },
+  {
+   "herramienta": "speaker_queue",
+   "consulta": "mandar a la fila de oradores"
+  },
+  {
+   "herramienta": "speaker_time",
+   "consulta": "tiempo asignado para hablar"
+  },
+  {
+   "herramienta": "speakers_config",
+   "consulta": "configurar el modo oradores"
+  },
+  {
+   "herramienta": "status",
+   "consulta": "estado general del aparato"
+  },
+  {
+   "herramienta": "stream_destino_agregar",
+   "consulta": "agregar un destino de transmisión"
+  },
+  {
+   "herramienta": "stream_destino_borrar",
+   "consulta": "borrar un destino de transmisión"
+  },
+  {
+   "herramienta": "stream_destino_editar",
+   "consulta": "cambiar un destino de streaming"
+  },
+  {
+   "herramienta": "stream_destinos",
+   "consulta": "destinos de la transmisión"
+  },
+  {
+   "herramienta": "stream_salud",
+   "consulta": "salud de la transmisión"
+  },
+  {
+   "herramienta": "stream_start",
+   "consulta": "empezar a transmitir"
+  },
+  {
+   "herramienta": "stream_stop",
+   "consulta": "cortar la transmisión"
+  },
+  {
+   "herramienta": "subtitulos_correccion",
+   "consulta": "demora antes de salir subtítulos"
+  },
+  {
+   "herramienta": "subtitulos_corregir",
+   "consulta": "corregir una frase antes del aire"
+  },
+  {
+   "herramienta": "subtitulos_limpiar",
+   "consulta": "borrar subtítulos de pantalla"
+  },
+  {
+   "herramienta": "subtitulos_pendientes",
+   "consulta": "frases esperando corrección"
+  },
+  {
+   "herramienta": "subtitulos_puesto",
+   "consulta": "link del puesto de corrección"
+  },
+  {
+   "herramienta": "superficie_listar",
+   "consulta": "páginas vivas del aparato"
+  },
+  {
+   "herramienta": "superficie_mostrar",
+   "consulta": "cambiar la página de una superficie"
+  },
+  {
+   "herramienta": "superres_aplicar",
+   "consulta": "superresolución en la fuente"
+  },
+  {
+   "herramienta": "superres_banco",
+   "consulta": "medir superresoluciones que puede usar"
+  },
+  {
+   "herramienta": "superres_destilar",
+   "consulta": "destilar una red grande en chica"
+  },
+  {
+   "herramienta": "superres_entrenar",
+   "consulta": "entrenar red mirando la cámara"
+  },
+  {
+   "herramienta": "superres_estado",
+   "consulta": "motores de superresolución disponibles"
+  },
+  {
+   "herramienta": "superres_instalar",
+   "consulta": "instalar plugin de superresolución"
+  },
+  {
+   "herramienta": "superres_laboratorio",
+   "consulta": "bibliotecas del laboratorio de superres"
+  },
+  {
+   "herramienta": "superres_modelo",
+   "consulta": "bajar y convertir un modelo"
+  },
+  {
+   "herramienta": "superres_modelo_borrar",
+   "consulta": "borrar un modelo de superres"
+  },
+  {
+   "herramienta": "superres_plugin_borrar",
+   "consulta": "borrar un plugin instalado"
+  },
+  {
+   "herramienta": "superres_plugin_elemento",
+   "consulta": "crear plugin propio con gstreamer"
+  },
+  {
+   "herramienta": "superres_plugins",
+   "consulta": "plugins de superresolución instalados"
+  },
+  {
+   "herramienta": "superres_programador",
+   "consulta": "qué red usa cada programa"
+  },
+  {
+   "herramienta": "superres_runtime_gpu",
+   "consulta": "runtime de gpu instalado"
+  },
+  {
+   "herramienta": "superres_runtime_gpu_instalar",
+   "consulta": "bajar runtime de gpu"
+  },
+  {
+   "herramienta": "superres_tarjeta",
+   "consulta": "tarjeta de superresolución en entrada"
+  },
+  {
+   "herramienta": "superres_trabajo",
+   "consulta": "trabajos del laboratorio en curso"
+  },
+  {
+   "herramienta": "superres_variante_borrar",
+   "consulta": "borrar variante de una red"
+  },
+  {
+   "herramienta": "superres_variante_crear",
+   "consulta": "compilar red para un tamaño"
+  },
+  {
+   "herramienta": "superres_variante_editar",
+   "consulta": "cambiar para qué es una variante"
+  },
+  {
+   "herramienta": "superres_variantes",
+   "consulta": "variantes compiladas de las redes"
+  },
+  {
+   "herramienta": "supervisor_caidas",
+   "consulta": "últimas caídas del supervisor"
+  },
+  {
+   "herramienta": "supervisor_politica",
+   "consulta": "política del supervisor"
+  },
+  {
+   "herramienta": "system_hardware",
+   "consulta": "hardware y espacio en disco"
+  },
+  {
+   "herramienta": "system_info",
+   "consulta": "carpeta del sistema y respaldos"
+  },
+  {
+   "herramienta": "system_update",
+   "consulta": "actualizar el sistema"
+  },
+  {
+   "herramienta": "texto_a_voz",
+   "consulta": "tarjeta de texto a voz"
+  },
+  {
+   "herramienta": "texto_flujos",
+   "consulta": "salidas de texto del sistema"
+  },
+  {
+   "herramienta": "texto_publicar",
+   "consulta": "escribir frase en salida de texto"
+  },
+  {
+   "herramienta": "tiempos_evento_agregar",
+   "consulta": "marcar un momento en tiempos"
+  },
+  {
+   "herramienta": "tiempos_evento_impacto",
+   "consulta": "impacto de un evento"
+  },
+  {
+   "herramienta": "tiempos_eventos",
+   "consulta": "eventos de la línea de tiempo"
+  },
+  {
+   "herramienta": "tiempos_linea",
+   "consulta": "tarjetas visibles en línea de tiempo"
+  },
+  {
+   "herramienta": "tiempos_mapa",
+   "consulta": "tiempos del pipeline de video"
+  },
+  {
+   "herramienta": "tiempos_medir",
+   "consulta": "medir demoras del pipeline"
+  },
+  {
+   "herramienta": "tiempos_nodo",
+   "consulta": "historial de un nodo"
+  },
+  {
+   "herramienta": "tiempos_pipeline",
+   "consulta": "cadena de una entrada por dentro"
+  },
+  {
+   "herramienta": "tiempos_plugin",
+   "consulta": "cómo trabaja un plugin"
+  },
+  {
+   "herramienta": "totem_atender",
+   "consulta": "atender registro de un tótem"
+  },
+  {
+   "herramienta": "totem_borrar",
+   "consulta": "borrar un tótem de registro"
+  },
+  {
+   "herramienta": "totem_cambiar",
+   "consulta": "cambiar un tótem de registro"
+  },
+  {
+   "herramienta": "totem_cortar",
+   "consulta": "cortar conexión de un tótem"
+  },
+  {
+   "herramienta": "totem_crear",
+   "consulta": "crear un tótem de registro"
+  },
+  {
+   "herramienta": "totem_dato",
+   "consulta": "corregir un dato del registro"
+  },
+  {
+   "herramienta": "totem_estado",
+   "consulta": "quién se registra por tótem"
+  },
+  {
+   "herramienta": "totem_listar",
+   "consulta": "tótems de registro del evento"
+  },
+  {
+   "herramienta": "totem_proyectar",
+   "consulta": "mandar tótem a una tv"
+  },
+  {
+   "herramienta": "totem_registrados",
+   "consulta": "registrados por tótem"
+  },
+  {
+   "herramienta": "totem_url",
+   "consulta": "url y qr de un tótem"
+  },
+  {
+   "herramienta": "totem_url_atencion",
+   "consulta": "link de atención remota"
+  },
+  {
+   "herramienta": "traduccion_agregar",
+   "consulta": "traducir en vivo una salida"
+  },
+  {
+   "herramienta": "traduccion_ajustar",
+   "consulta": "pausar o cambiar traducción"
+  },
+  {
+   "herramienta": "traduccion_bajar",
+   "consulta": "bajar paquetes de un idioma"
+  },
+  {
+   "herramienta": "traduccion_rotulo",
+   "consulta": "rótulo de traducción automática"
+  },
+  {
+   "herramienta": "traducciones",
+   "consulta": "traducciones activas y su estado"
+  },
+  {
+   "herramienta": "traducir",
+   "consulta": "traducir una frase ahora"
+  },
+  {
+   "herramienta": "transicion_manual",
+   "consulta": "mover la t-bar a mano"
+  },
+  {
+   "herramienta": "transition_set",
+   "consulta": "tipo y duración de transición"
+  },
+  {
+   "herramienta": "twitch_channel",
+   "consulta": "título y categoría del canal"
+  },
+  {
+   "herramienta": "twitch_chat",
+   "consulta": "chat de twitch prendido"
+  },
+  {
+   "herramienta": "twitch_live_start",
+   "consulta": "transmitir a twitch"
+  },
+  {
+   "herramienta": "twitch_live_stop",
+   "consulta": "cortar el vivo en twitch"
+  },
+  {
+   "herramienta": "twitch_login",
+   "consulta": "conectar cuenta de twitch"
+  },
+  {
+   "herramienta": "twitch_logout",
+   "consulta": "desconectar la cuenta de twitch"
+  },
+  {
+   "herramienta": "twitch_setup",
+   "consulta": "configurar app de twitch"
+  },
+  {
+   "herramienta": "twitch_status",
+   "consulta": "estado de la conexión twitch"
+  },
+  {
+   "herramienta": "twitch_stream_status",
+   "consulta": "estado del vivo en twitch"
+  },
+  {
+   "herramienta": "twitch_video_delete",
+   "consulta": "borrar vods del canal"
+  },
+  {
+   "herramienta": "twitch_videos",
+   "consulta": "videos del canal de twitch"
+  },
+  {
+   "herramienta": "ui_abrir_panel",
+   "consulta": "abrir un panel de la página"
+  },
+  {
+   "herramienta": "ui_barra",
+   "consulta": "barra de navegación lateral"
+  },
+  {
+   "herramienta": "ui_notify",
+   "consulta": "mostrar aviso en pantalla"
+  },
+  {
+   "herramienta": "ui_page_window",
+   "consulta": "sacar página a su ventana"
+  },
+  {
+   "herramienta": "ui_panel_window",
+   "consulta": "sacar panel a otra ventana"
+  },
+  {
+   "herramienta": "ui_salida_activa",
+   "consulta": "salida activa de la interfaz"
+  },
+  {
+   "herramienta": "ui_show_page",
+   "consulta": "cambiar la página del operador"
+  },
+  {
+   "herramienta": "ventana_captura",
+   "consulta": "foto de la interfaz"
+  },
+  {
+   "herramienta": "ventana_cerrar",
+   "consulta": "cerrar una ventana"
+  },
+  {
+   "herramienta": "ventana_listar",
+   "consulta": "ventanas abiertas y su ubicación"
+  },
+  {
+   "herramienta": "ventana_mover",
+   "consulta": "mover ventana a otro monitor"
+  },
+  {
+   "herramienta": "ventanas_ordenar",
+   "consulta": "acomodar ventanas en los monitores"
+  },
+  {
+   "herramienta": "video_cable",
+   "consulta": "conectar cables en el grafo"
+  },
+  {
+   "herramienta": "video_controlador",
+   "consulta": "controlador para tarjetas de entradas"
+  },
+  {
+   "herramienta": "video_desfase",
+   "consulta": "correr una entrada en el tiempo"
+  },
+  {
+   "herramienta": "video_devices",
+   "consulta": "cámaras y capturadoras conectadas"
+  },
+  {
+   "herramienta": "video_entrada_red",
+   "consulta": "recibir stream de red"
+  },
+  {
+   "herramienta": "video_entrada_virtual",
+   "consulta": "crear entrada virtual con barras"
+  },
+  {
+   "herramienta": "video_estado",
+   "consulta": "estado de las entradas de video"
+  },
+  {
+   "herramienta": "video_filtros",
+   "consulta": "controles de una tarjeta"
+  },
+  {
+   "herramienta": "video_fluidez",
+   "consulta": "los videos se ven a saltos"
+  },
+  {
+   "herramienta": "video_grafo",
+   "consulta": "ver el grafo de video"
+  },
+  {
+   "herramienta": "video_grafo_limpiar",
+   "consulta": "volver el video como vino"
+  },
+  {
+   "herramienta": "video_input_add",
+   "consulta": "agregar cámara a la escena"
+  },
+  {
+   "herramienta": "video_legalizar",
+   "consulta": "legalizar video para tv"
+  },
+  {
+   "herramienta": "video_mejora",
+   "consulta": "mejorar imagen de las cámaras"
+  },
+  {
+   "herramienta": "video_modulos",
+   "consulta": "módulos de video de gstreamer"
+  },
+  {
+   "herramienta": "video_mosaico",
+   "consulta": "mosaico de varias cámaras"
+  },
+  {
+   "herramienta": "video_ordenar",
+   "consulta": "ordenar tarjetas del grafo"
+  },
+  {
+   "herramienta": "video_panoramica",
+   "consulta": "unir cámaras en panorámica"
+  },
+  {
+   "herramienta": "video_pipeline",
+   "consulta": "armar cadena de tarjetas"
+  },
+  {
+   "herramienta": "video_reloj",
+   "consulta": "reloj del estudio"
+  },
+  {
+   "herramienta": "video_salida_a_escena",
+   "consulta": "salida del grafo en escena"
+  },
+  {
+   "herramienta": "video_scope",
+   "consulta": "vectorscopio e instrumentos de video"
+  },
+  {
+   "herramienta": "video_sincronia",
+   "consulta": "cuánto atrasa una entrada"
+  },
+  {
+   "herramienta": "video_tarjeta_agregar",
+   "consulta": "agregar una tarjeta de video"
+  },
+  {
+   "herramienta": "video_tarjeta_ajustar",
+   "consulta": "ajustar parámetros de una tarjeta"
+  },
+  {
+   "herramienta": "video_tarjeta_ayuda",
+   "consulta": "ayuda de un tipo de tarjeta"
+  },
+  {
+   "herramienta": "video_tarjeta_mover",
+   "consulta": "mover tarjeta en la cadena"
+  },
+  {
+   "herramienta": "video_tarjeta_quitar",
+   "consulta": "quitar una tarjeta de video"
+  },
+  {
+   "herramienta": "vivo_crear",
+   "consulta": "crear un vivo en la cuenta"
+  },
+  {
+   "herramienta": "vivos_listar",
+   "consulta": "listar vivos de la cuenta"
+  },
+  {
+   "herramienta": "voces",
+   "consulta": "voces disponibles para texto a voz"
+  },
+  {
+   "herramienta": "votacion_abrir",
+   "consulta": "abrir una votación o encuesta"
+  },
+  {
+   "herramienta": "votacion_recuento",
+   "consulta": "recuento de la votación"
+  },
+  {
+   "herramienta": "votacion_resultado_oficial",
+   "consulta": "resultado oficial de la votación"
+  },
+  {
+   "herramienta": "voz_ajustes",
+   "consulta": "elegir la voz que contesta"
+  },
+  {
+   "herramienta": "voz_atender",
+   "consulta": "tratar frase como dictada"
+  },
+  {
+   "herramienta": "voz_automaticas",
+   "consulta": "acciones de voz sin confirmar"
+  },
+  {
+   "herramienta": "voz_cortes",
+   "consulta": "cuándo corta la transcripción"
+  },
+  {
+   "herramienta": "voz_decir",
+   "consulta": "decir algo por auriculares"
+  },
+  {
+   "herramienta": "voz_microfono",
+   "consulta": "micrófono del operador"
+  },
+  {
+   "herramienta": "voz_reconocedores",
+   "consulta": "reconocedores de voz disponibles"
+  },
+  {
+   "herramienta": "voz_teleprompter",
+   "consulta": "leer teleprompter en voz alta"
+  },
+  {
+   "herramienta": "voz_texto",
+   "consulta": "voz a texto en una fuente"
+  },
+  {
+   "herramienta": "voz_transcripcion",
+   "consulta": "frases transcritas recientemente"
+  },
+  {
+   "herramienta": "voz_transcripcion_borrar",
+   "consulta": "borrar la transcripción guardada"
+  },
+  {
+   "herramienta": "voz_vocabulario",
+   "consulta": "vocabulario de la transcripción"
+  },
+  {
+   "herramienta": "voz_vocabulario_agregar",
+   "consulta": "agregar término al vocabulario"
+  },
+  {
+   "herramienta": "voz_vocabulario_probar",
+   "consulta": "probar el vocabulario"
+  },
+  {
+   "herramienta": "voz_vocabulario_quitar",
+   "consulta": "quitar término del vocabulario"
+  },
+  {
+   "herramienta": "web_captura",
+   "consulta": "foto de una página web"
+  },
+  {
+   "herramienta": "web_tema",
+   "consulta": "tema de las páginas de control"
+  },
+  {
+   "herramienta": "youtube_chat",
+   "consulta": "chat del vivo de youtube"
+  },
+  {
+   "herramienta": "youtube_live_create",
+   "consulta": "crear evento en vivo"
+  },
+  {
+   "herramienta": "youtube_live_end",
+   "consulta": "terminar evento en youtube"
+  },
+  {
+   "herramienta": "youtube_live_health",
+   "consulta": "salud de la ingesta"
+  },
+  {
+   "herramienta": "youtube_live_list",
+   "consulta": "eventos en vivo del canal"
+  },
+  {
+   "herramienta": "youtube_live_start",
+   "consulta": "transmitir a un evento"
+  },
+  {
+   "herramienta": "youtube_live_update",
+   "consulta": "editar evento en vivo"
+  },
+  {
+   "herramienta": "youtube_login",
+   "consulta": "conectar cuenta de youtube"
+  },
+  {
+   "herramienta": "youtube_logout",
+   "consulta": "desconectar la cuenta de youtube"
+  },
+  {
+   "herramienta": "youtube_setup",
+   "consulta": "configurar credencial de google"
+  },
+  {
+   "herramienta": "youtube_status",
+   "consulta": "estado de youtube"
+  },
+  {
+   "herramienta": "youtube_video_delete",
+   "consulta": "borrar un video de youtube"
+  },
+  {
+   "herramienta": "youtube_video_update",
+   "consulta": "editar un video de youtube"
+  },
+  {
+   "herramienta": "youtube_video_upload",
+   "consulta": "subir un video a youtube"
+  },
+  {
+   "herramienta": "youtube_videos",
+   "consulta": "videos del canal de youtube"
+  }
+ ]
+}

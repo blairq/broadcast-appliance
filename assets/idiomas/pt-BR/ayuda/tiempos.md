@@ -14,7 +14,7 @@
 - Uma fila com `nivel_cola_ms` alto está guardando vídeo: algo depois está lento ou esperando.
 
 ## Resolução: que cada entrada entregue o que se vê
-`resolucion_plan {"entrada"}` cruza onde a entrada é vista (seu maior tamanho nas cenas) com cada cartão e a câmera: a super-resolução que amplia algo que já cobre o que se vê, o PTZ depois da super-resolução, o zoom digital que estica poucos pixels, a câmera que entrega a mais ou a menos (com o modo que convém), os poucos fps. Os mesmos achados colorem os cartões (amarelo / laranja / vermelho) em Vídeo e em Latências. Os modos reais de cada câmera (bruto, MJPEG, H.264 e quem decodifica): `video_devices {"device"}`; tudo o que ela anuncia: `dispositivos_video`.
+`resolucion_plan {"entrada"}` cruza onde a entrada é vista (seu maior tamanho nas cenas) com cada cartão e a câmera: a super-resolução que amplia algo que já cobre o que se vê, o PTZ depois da super-resolução, o zoom digital que estica poucos pixels, a câmera que entrega a mais ou a menos (com o modo que convém), os poucos fps. Os mesmos achados colorem os cartões (amarelo / laranja / vermelho) em Vídeo e em Latências. Os modos reais de cada câmera (bruto, MJPEG, H.264 e quem decodifica): `video_devices {"device"}`; tudo o que ela anuncia: `dispositivos_video_caps`.
 
 ## Conte ao operador
 Em português e com a consequência: “a dissolução por movimento retém 800 ms (24 quadros) e trabalha em RAM: obriga a descer e subir o vídeo da GPU”. Proponha a mudança e espere o OK antes de mexer num cartão no ar.

@@ -42,7 +42,7 @@ sistema cualquiera de estas cosas:
   aparece en Gráficos, Rótulos y el guion como cualquier otro.
 - DOCUMENTOS DE IDENTIDAD: ``@plugin.documento("licencia", formatos=["PDF417"])``
   sobre ``def f(codigo) -> dict | None``. La app lee el código de barras de la
-  cámara (el tótem de registro, ``documento_leer``) y, si no es un tipo de
+  cámara (el tótem de registro, ``identidad_leer``) y, si no es un tipo de
   fábrica (el DNI argentino), le pasa ``{"formato", "texto", "bytes"}``; el
   plugin devuelve los datos normalizados (``numero``, ``apellido``,
   ``nombres``, fechas en ISO…) o None si no es suyo. Ver
@@ -428,7 +428,7 @@ class Plugin:
         ``CAMPOS_DOCUMENTO`` va a ``extra``. Sin ``numero`` cuenta como no leído. Si no es tuyo, None (sin
         excepciones: la app prueba los tipos en orden). Rápido: la persona está frente a la cámara.
 
-        Queda como el tipo ``plugin:<id>/<nombre>`` (``documento_tipos``), elegible en el campo
+        Queda como el tipo ``plugin:<id>/<nombre>`` (``identidad_tipos``), elegible en el campo
         `documento` de un tótem. `formatos`: los códigos que puede traer (vacío = cualquiera); `como_se_dice`:
         cómo se lo pide en voz alta («tu licencia»). `ejemplos`: ``[{"formato", "texto", "espera": True}]``
         SINTÉTICOS (nunca datos de una persona real) que ``plugin_probar`` corre y muestra.

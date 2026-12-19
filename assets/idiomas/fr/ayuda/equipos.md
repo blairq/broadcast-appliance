@@ -3,7 +3,7 @@ Un catalogue unique d'appareils, avec des actions déclarées par type. C'est le
 ## Le chemin
 1. `equipos_escanear {"detector"?}` (red, local, ndi, usb ; sans détecteur, tous) : chaque appareil avec un `id` stable (« red:192.168.1.90 », « local:video:<id de la camara> », « local:audio:<id del microfono> », « local:salida:<id> », « usb:046d:0881:… »), `tipo`, `nombre`, s'il est `conectado` et ses `acciones`. `equipos_listar` donne ce qui a déjà été trouvé, sans chercher.
 2. `equipo_ver {"id"}` : tout ce qu'on sait et chaque action avec ses paramètres.
-3. `equipo_accion {"id", "accion", "args"}`.
+3. `equipo_funcion {"id", "accion", "args"}`.
 
 ## Actions utiles
 - Caméra réseau : `pedir_clave` (formulaire sécurisé : ne demandez jamais le mot de passe par le chat), `ficha` (ONVIF + analyse + plan), `funciones_onvif` (quels axes bougent et comment, limites, mise au point, home, presets, auxiliaires, et sa position), `onvif` (une opération brute : `servicio` ptz|media|imaging|device et `cuerpo` avec le XML du Body ; {perfil}, {config_ptz} et {fuente} sont remplacés), `http` (l'API propre à la marque : Axis VAPIX `/axis-cgi/com/ptz.cgi?query=limits`, Hikvision ISAPI…), `agregar`, `activar_ptz`.

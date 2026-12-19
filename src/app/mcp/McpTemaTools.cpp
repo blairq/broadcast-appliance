@@ -1,5 +1,5 @@
 // ============================================================================
-// src/app/mcp/McpTemaTools.cpp — el tema del evento, por MCP (evento_tema)
+// src/app/mcp/McpTemaTools.cpp — el tema del evento, por MCP (evento_apariencia)
 //
 // Lo mismo que el panel «Tema del evento» (Servicios → Aspecto de las páginas web) y
 // por el mismo ViewModel: lo que cambia el asistente se ve en el panel y en todas las
@@ -20,7 +20,7 @@ namespace ba::app::mcp {
 
 void registerTemaTools(McpCore& core, TemaEventoViewModel& tema) {
     Tool t;
-    t.name = "evento_tema";
+    t.name = "evento_apariencia";
     t.title = ba::i18n::traducir("mcp", "El tema del evento en todas las páginas web");
     t.category = "evento";
     t.clase = Clase::Escritura;

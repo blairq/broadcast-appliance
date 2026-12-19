@@ -14,7 +14,7 @@
 - Une file avec un `nivel_cola_ms` élevé stocke de la vidéo : quelque chose après est lent ou attend.
 
 ## Résolution : que chaque entrée livre ce qui est vu
-`resolucion_plan {"entrada"}` croise l'endroit où l'entrée est vue (sa plus grande taille dans les scènes) avec chaque carte et la caméra : la super-résolution qui agrandit quelque chose qui couvre déjà ce qui est vu, le PTZ après la super-résolution, le zoom numérique qui étire peu de pixels, la caméra qui livre trop ou trop peu (avec le mode qui convient), les ips trop faibles. Les mêmes constats colorent les cartes (jaune / orange / rouge) dans Vidéo et dans Latences. Les modes réels de chaque caméra (brut, MJPEG, H.264 et qui décode) : `video_devices {"device"}` ; tout ce qu'elle annonce : `dispositivos_video`.
+`resolucion_plan {"entrada"}` croise l'endroit où l'entrée est vue (sa plus grande taille dans les scènes) avec chaque carte et la caméra : la super-résolution qui agrandit quelque chose qui couvre déjà ce qui est vu, le PTZ après la super-résolution, le zoom numérique qui étire peu de pixels, la caméra qui livre trop ou trop peu (avec le mode qui convient), les ips trop faibles. Les mêmes constats colorent les cartes (jaune / orange / rouge) dans Vidéo et dans Latences. Les modes réels de chaque caméra (brut, MJPEG, H.264 et qui décode) : `video_devices {"device"}` ; tout ce qu'elle annonce : `dispositivos_video_caps`.
 
 ## Dites-le à l'opérateur
 En français et avec la conséquence : « le fondu par mouvement retient 800 ms (24 images) et travaille en RAM : il oblige à descendre et remonter la vidéo du GPU ». Proposez le changement et attendez le feu vert avant de toucher à une carte à l'antenne.

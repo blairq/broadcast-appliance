@@ -46,7 +46,7 @@ void McpService::registerCapacidadTools() {
                    "(«muestra», de fábrica: unos pocos, para ver que el retorno llega bien sin cargar la máquina que "
                    "genera; «nada»: solo envía; «todo»). Remoto con `minutos`: una prueba de sala contra la otra PC (N de una "
                    "vez); varias PC pueden generar contra la misma pegando el mismo código. Lo de esta máquina (CPU, red, "
-                   "ficha) viaja al otro con cada pedido de su medida y queda en su informe. Seguila con capacidad_estado "
+                   "ficha) viaja al otro con cada pedido de su medida y queda en su informe. Para un simulacro cronometrado de N invitados en el evento abierto: prueba_sala_arrancar. Seguila con capacidad_estado "
                    "(con `serie`: los gráficos de CPU y red de los dos lados).");
         t.details = QT_TRANSLATE_NOOP(
             "mcp", "Nunca corre sola: confirmalo con el operador (`confirmar: true`). No arranca con algo al aire, con "

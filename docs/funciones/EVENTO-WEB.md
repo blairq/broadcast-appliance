@@ -67,7 +67,7 @@ Estilo «dark editorial» (fondo casi negro, bordes de 1px, tipografía grande, 
 mono para fechas y metadatos), sin dependencias de afuera: anda aunque la sala no tenga
 internet. El sistema vive en el programa (`assets/web/evento/sitio.css`, servido en
 `/evento/_/sitio.css`), así que mejorarlo mejora todos los eventos. La cara de cada evento
-(acento, fondo, letra, logo) es su **tema** (`Eventos/<x>/tema.json`, `evento_tema`; ver
+(acento, fondo, letra, logo) es su **tema** (`Eventos/<x>/tema.json`, `evento_apariencia`; ver
 docs/planes/PLAN-TEMA-EVENTO.md), que vale para todas las páginas web y llega por
 `/comun/tema.css` (entre `sitio.css` y `estilo.css`) y `/comun/tema.js` (el logo); lo que
 solo cambia en el sitio va en su `Web/estilo.css`, que le gana al tema.

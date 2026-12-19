@@ -410,11 +410,11 @@ class _Eval:
         se evalua solo si los datos tambien son literales."""
         a = self.args()
         if base == "llenar":
-            if len(a) != 2 or not isinstance(a[0], str) or not isinstance(a[1], list) \
-                    or not all(isinstance(x, str) for x in a[1]):
-                raise NoSe("llenar() con datos que no son literales")
+            if len(a) != 2 or not isinstance(a[0], str) or not isinstance(a[1], list):
+                raise NoSe("llenar() sin texto literal")
             return re.sub(r"%([1-9])", lambda m: a[1][int(m.group(1)) - 1]
-                          if int(m.group(1)) <= len(a[1]) else m.group(0), a[0])
+                          if int(m.group(1)) <= len(a[1]) and isinstance(a[1][int(m.group(1)) - 1], str)
+                          else "…", a[0])
         i = _TRADUCIR[base]
         if len(a) <= i or not isinstance(a[i], str):
             raise NoSe(f"{base}() sin texto literal")

@@ -3,7 +3,7 @@ Un catalogo unico de equipos, con acciones declaradas por tipo. Es el camino gen
 ## El camino
 1. `equipos_escanear {"detector"?}` (red, local, ndi, usb; sin detector, todos): cada equipo con `id` estable («red:192.168.1.90», «local:video:<id de la camara>», «local:audio:<id del microfono>», «local:salida:<id>», «usb:046d:0881:…»), `tipo`, `nombre`, si esta `conectado` y sus `acciones`. `equipos_listar` da lo ya encontrado sin buscar.
 2. `equipo_ver {"id"}`: todo lo que se sabe y cada accion con sus parametros.
-3. `equipo_accion {"id", "accion", "args"}`.
+3. `equipo_funcion {"id", "accion", "args"}`.
 
 ## Acciones utiles
 - Camara de la red: `pedir_clave` (formulario seguro: nunca pidas la clave por el chat), `ficha` (ONVIF + analisis + plan), `funciones_onvif` (que ejes se mueven y como, limites, foco, home, presets, auxiliares, y su posicion), `onvif` (una operacion cruda: `servicio` ptz|media|imaging|device y `cuerpo` con el XML del Body; {perfil}, {config_ptz} y {fuente} se reemplazan), `http` (la API propia de la marca: Axis VAPIX `/axis-cgi/com/ptz.cgi?query=limits`, Hikvision ISAPI…), `agregar`, `activar_ptz`.

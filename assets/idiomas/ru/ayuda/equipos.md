@@ -3,7 +3,7 @@
 ## Путь
 1. `equipos_escanear {"detector"?}` (red, local, ndi, usb; без detector — все): каждое устройство со стабильным `id` («red:192.168.1.90», «local:video:<id de la camara>», «local:audio:<id del microfono>», «local:salida:<id>», «usb:046d:0881:…»), `tipo`, `nombre`, `conectado` ли оно и его `acciones`. `equipos_listar` даёт уже найденное без поиска.
 2. `equipo_ver {"id"}`: всё, что известно, и каждое действие с его параметрами.
-3. `equipo_accion {"id", "accion", "args"}`.
+3. `equipo_funcion {"id", "accion", "args"}`.
 
 ## Полезные действия
 - Сетевая камера: `pedir_clave` (защищённая форма: никогда не просите пароль через чат), `ficha` (ONVIF + анализ + план), `funciones_onvif` (какие оси двигаются и как, пределы, фокус, home, пресеты, вспомогательные функции и текущее положение), `onvif` (сырая операция: `servicio` ptz|media|imaging|device и `cuerpo` с XML тела Body; {perfil}, {config_ptz} и {fuente} подставляются), `http` (собственный API марки: Axis VAPIX `/axis-cgi/com/ptz.cgi?query=limits`, Hikvision ISAPI…), `agregar`, `activar_ptz`.

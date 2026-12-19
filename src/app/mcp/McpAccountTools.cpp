@@ -91,7 +91,7 @@ void McpService::registerAccountTools() {
         t.clase = Clase::Lectura;
         t.description =
             QT_TRANSLATE_NOOP("mcp", "Para YouTube, Twitch y Facebook: si hay credencial, si hay cuenta conectada (cual) y el "
-            "PASO SIGUIENTE (`next`). Nunca devuelve secretos.");
+            "PASO SIGUIENTE (`next`) de la cuenta principal. Para listar varias cuentas por plataforma: cuentas_listar. Nunca devuelve secretos.");
         t.run = [yt, tw, fb](const json&, Done done) {
             done(ToolResult().data(
                 json{{"youtube", estadoDeCuenta(*yt)}, {"twitch", estadoDeCuenta(*tw)}, {"facebook", estadoDeCuenta(*fb)}}));

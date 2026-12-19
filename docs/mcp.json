@@ -147,7 +147,6 @@
         "audio_matriz",
         "audio_matriz_cruce",
         "audio_matriz_equipo",
-        "audio_mezclador_grupos",
         "audio_module_add",
         "audio_module_get",
         "audio_module_rearmar",
@@ -176,6 +175,7 @@
         "calibracion_ver",
         "mezclador_analisis_lsp",
         "mezclador_estado",
+        "mezclador_grupos",
         "mezclador_pestana"
       ]
     },
@@ -400,7 +400,7 @@
         "audio_devices",
         "audio_input_add",
         "audio_input_remove",
-        "dispositivos_video",
+        "dispositivos_video_caps",
         "gst_elementos",
         "inicio_con_el_equipo",
         "monitors",
@@ -416,8 +416,8 @@
         "driver_probar",
         "drivers_listar",
         "drivers_revisar",
-        "equipo_accion",
         "equipo_configurar",
+        "equipo_funcion",
         "equipo_olvidar",
         "equipo_renombrar",
         "equipo_ver",
@@ -434,7 +434,7 @@
         "aire_placas_listar",
         "escena_transicion",
         "escenas_ajustes",
-        "monitores_ver",
+        "mesa_ver",
         "preview_al_aire",
         "scene_copy",
         "scene_create",
@@ -472,6 +472,7 @@
         "cuerpo_importar",
         "cuerpo_listar",
         "cuerpo_plantilla",
+        "evento_apariencia",
         "evento_armar",
         "evento_bitacora",
         "evento_capitulos",
@@ -490,7 +491,6 @@
         "evento_preparar",
         "evento_revisar",
         "evento_sellos",
-        "evento_tema",
         "evento_terminar",
         "evento_verificar",
         "evento_web",
@@ -602,8 +602,8 @@
       "id": "identidad",
       "titulo": "Documentos de identidad",
       "herramientas": [
-        "documento_leer",
-        "documento_tipos"
+        "identidad_leer",
+        "identidad_tipos"
       ]
     },
     {
@@ -930,12 +930,12 @@
         "chat_send",
         "chat_wait",
         "compartida_revisar",
-        "enlace_cancelar",
-        "enlace_estado",
-        "enlace_medir",
-        "enlace_necesita",
         "gateway_estado",
         "gateway_restart",
+        "internet_cancelar",
+        "internet_estado",
+        "internet_medir",
+        "internet_necesita",
         "invitado_info_aprobar",
         "invitado_prueba",
         "invitado_retorno",
@@ -1067,18 +1067,18 @@
       "id": "totems",
       "titulo": "Registro de personas (tótems)",
       "herramientas": [
-        "totem_atencion_enlace",
         "totem_atender",
         "totem_borrar",
         "totem_cambiar",
         "totem_cortar",
         "totem_crear",
         "totem_dato",
-        "totem_enlace",
         "totem_estado",
         "totem_listar",
         "totem_proyectar",
-        "totem_registrados"
+        "totem_registrados",
+        "totem_url",
+        "totem_url_atencion"
       ]
     },
     {
@@ -1389,7 +1389,7 @@
       "id": "evento",
       "titulo": "Guion del evento (storyboard)",
       "resumen": "Bloques, cues, tiempos previstos, revision previa, ensayo y teleprompter.",
-      "texto": "## Que es\nUn **evento** es el guion de lo que va a pasar: **bloques** (Apertura, Palabras del intendente, Cierre) y dentro de cada uno los **cues** concretos. El evento tiene TODO lo suyo (escenas, mezclador, medios, asamblea, web): la carpeta del evento entera se puede llevar a otra máquina. Los archivos de los cues de música y video son los **medios del evento** (la página Medios, `media_list`); los discursos van en `Discursos/` del guion.\n\n## Los tipos de cue y que necesita cada uno en `datos`\n| Tipo | `datos` | ¿Se ejecuta hoy? |\n|---|---|---|\n| `escena` | `{escena, transicion, ms}` — entra por el PVW con TAKE; `transicion`/`ms` opcionales (si no, la de entrada de la escena) | si |\n| `orador` | `{participante}` + `duracionSeg > 0` | si |\n| `musica` | `{archivo, accion, repetir}` — un archivo de los medios del evento (`media_list`) | si |\n| `teleprompter` | `{discurso, arrancar}` — texto en `Discursos/` | si |\n| `audio` | `{accion: silenciar\\|activar\\|volumen, fuente, db}` | si |\n| `video` | `{archivo, alTerminar}` | todavia no |\n| `pantalla` | `{pantalla, contenido}` | todavia no |\n| `pausa` | espera lo que diga `duracionSeg` y sigue sola | si |\n| `espera` | frena hasta que el operador confirme | si |\n| `nota` | no hace nada: es una indicacion | si |\n\nLos que todavia no se ejecutan igual se pueden dejar escritos: cuentan para los tiempos y le dicen al operador que hacer. Cuando les toca el turno, el sistema lo anota en vez de fallar callado.\n\n## Tiempos\nDe la `duracionSeg` de cada cue sale la del bloque y la del evento; con `inicio` (HH:MM) sale la hora prevista de cada cosa, y con `fecha` (YYYY-MM-DD) mas `huso` (nombre IANA) sale `cuando`, el arranque como instante absoluto para el que esta en otro huso. Mientras corre, lo que importa es el **desvio**: `desvioSeg` positivo = vamos tarde. Lo pausado no cuenta como atraso.\n\n## Antes del evento\n- `evento_revisar`: cues incompletos, escenas que no existen, archivos que faltan o estan vacios.\n- `evento_ensayo_rapido`: recorre el guion ENTERO de una, sin tocar nada, y dice de cada cue si se podria ejecutar. Es lo que conviene correr despues de armar un guion largo.\n- El interruptor de **ensayo** (`evento_correr {\"ensayo\": true}`) recorre el guion en tiempo real sin salir al aire.\n\n## Mientras corre\n`evento_correr` con `arrancar`, `siguiente`, `atras`, `ir`, `pausar`, `reanudar`, `hold`, `parar`. **Sale al aire** salvo en ensayo, asi que lo decide el operador.\n\nUn cue con `automatico: true` pasa **solo** al siguiente cuando se cumple su `duracionSeg` (sin duracion, en el acto: sirve para encadenar escena + zocalo); una `pausa` con duracion, tambien. Las `espera` nunca, y el ultimo cue tampoco. Los ultimos 5 s antes de que entre solo el paso siguiente se avisan (`reloj.entraSoloEnSeg`). `hold` frena ese avance del paso al aire (la cuenta sigue y el atraso corre: no es una pausa); otro `hold` lo suelta, o `{\"accion\": \"hold\", \"hold\": false}`.\n\nPor debajo, el guion es una **línea de tiempo** (ver abajo): cada cue de escena, orador, video, pausa o espera abre un **paso**, y los cues que lo siguen son **piezas** de ese paso. `siguiente` dispara la pieza siguiente del paso si todavía no salió y, si no queda ninguna, hace entrar el paso siguiente. Un gráfico que «se va al avanzar» se va cuando entra el paso siguiente.\n\nEl cue de escena que sigue queda **armado en el PVW** de antemano, asi el operador ve lo que va a entrar y el TAKE es inmediato.\n\nCorrer el guion NO es estar en vivo: en vivo es que salga algo de verdad (transmisión o grabación), y lo dice `en_vivo` en `status`. En vivo, la app le avisa al operador antes de cualquier accion de riesgo y `settings_set` no aplica lo que reinicia la conferencia o el motor (sacaria a todos los invitados o cortaria la salida en el peor momento). Con el guion corriendo para probar, sin transmitir, no se bloquea nada.\n\n## Teleprompter\nEl cue `teleprompter` carga un texto de `Discursos/` y lo deja LISTO pero parado. Todo lo demas (escribir los discursos, mandarlos, manejar el texto al aire) es su propia categoria: `help {\"topic\": \"prompter\"}`.\n## La cara del evento en la web (tema)\nCada evento tiene su **tema**: acento, fondo, letra, logo y nombre, en **todas** las páginas web del sistema: la del evento, la de invitados, la sesión remota (donde votan los integrantes), las consultas del público, el tótem de registro y las pantallas de la sala. Las consolas de los operadores (control, botonera, presidencia, rótulos, corrección) toman lo que diga el `alcance`: por omisión, solo el acento y el logo. Nunca cambian los colores con significado: tally, al aire y armado, vúmetros, sí y no de la votación.\n\n- `evento_tema {\"accion\": \"ver\"}`: el tema, los colores que van a salir (`resuelto`) y los `avisos` de contraste. Si hay avisos, decíselo al operador y proponé otro color.\n- `evento_tema {\"accion\": \"cambiar\", \"colores\": {\"acento\": \"#00a86b\"}, \"marca\": {\"nombre\": \"Foro 2026\"}}`: lo que no se pone se calcula (el texto encima del acento sale del contraste).\n- `evento_tema {\"accion\": \"logo\", \"archivo\": \"<ruta>\", \"cual\": \"logo\"}` (SVG, PNG o WebP, hasta 2 MB; `logoClaro` para fondos oscuros, `favicon` para la pestaña) y `{\"accion\": \"fuente\", \"archivo\": \"<ruta>\", \"familia\": \"…\"}` (WOFF2, WOFF, TTF u OTF, hasta 4 MB). Sin internet: nada de Google Fonts, la letra viaja con el evento.\n- `alcance`: `{\"publico\": \"todo\", \"control\": \"acento\"}` (cada uno nada, acento o todo).\n- Un sitio generado antes del tema: `evento_tema {\"accion\": \"migrar_sitio\"}` (respeta lo cambiado a mano en `estilo.css`).\n\nSe guarda en la carpeta del evento (`tema.json` y `Tema/`). Sin tema propio, el acento y el fondo salen de los del sitio (`evento_web sitio {color, fondo}`). En la app: Servicios → Aspecto de las páginas web → Tema del evento.\n\nFuera de la web también es el valor por omisión: los **gráficos** con un color de acento (zócalos, placas, tickers) salen con el del evento si no se les pasa otro, y los **QR** nuevos toman sus colores (siempre oscuro sobre claro, para que se lean) y su logo al centro. Con un tema claro, las páginas del público se dan vuelta enteras (resaltes, campos y sombras incluidos).\n\n## La línea de tiempo (`linea_*`)\nEl plan del evento es su **línea de tiempo**; el guion de cues es una manera de leerla y editarla (lo que no tocás en los cues queda exacto en la línea). La línea sabe más que los cues: **pasos** que entran con GO o solos (`tras` otro, `con` otro, a una `hora` fija con política avisar/esperar/cortar, `ancla`dos a otra salida), **piezas** con su tiempo dentro del paso (`{ms}`, `{antesDelFin}`, `{manual:true}`) y su `vida` (paso, bloque, hasta que se saque, evento), un **estante** de adlibs y pasos para insertar, y el pronóstico con back time y over/under.\n\n- **Mirar**: `linea_ver` (compacto; `nivel`: bloques, pasos o piezas; `desde`/`hasta` \"HH:MM\") y `linea_estado` (al aire, próximo, HOLD, over/under, próximo hard start). `linea_revisar` dice lo que está mal armado.\n- **Cambiar**: `linea_editar {ops, probar}`: un lote que entra entero o nada. **Probá primero** (`probar: true`), mostrá el diff y el pronóstico, y aplicalo cuando la persona confirme. Cada cambio aplicado deja la línea anterior en `Respaldos/linea-<n>.json`; `linea_deshacer` vuelve. En vivo solo se toca lo que viene.\n- **Llegar a horario**: `linea_ajustar {hasta: \"21:00\"}` (sin `hasta`, el fin planeado) es el solucionador del back-timing: trae **opciones ya probadas** (cada una con su `resultado`: cómo queda el fin) contra el fin y contra cada hard start que viene desfasado: **recortar** (los pasos `recortable` —hasta la mitad— o `recortable:N` —hasta el N %—, de la `prioridad:1` a la `prioridad:9`; sin etiqueta, 5), **absorber** (un solo paso se hace cargo de toda la diferencia), **saltear** los `opcional`, **mover la hora** de un hard start, y si sobra, **relleno** o **estirar**. Un paso `fijo` no se toca; a uno abierto (un orador) se le acorta lo previsto: hay que avisarle. Nunca aplica: mostrá las opciones y aplicá la que la persona elija (`linea_editar` con sus `ops`).\n- **El productor**: mientras la línea corre, si una salida se pasa de un minuto (y después cada minuto más) la conducción avisa con la mejor opción («Vamos +3:20; si se hace esto llegamos: …») y la deja a la vista para que una persona la aplique o la descarte. No ejecuta nada solo.\n- **Armar desde plantillas**: `linea_desde_plantilla` sin nada lista las plantillas (las del evento y las de fábrica: `orador`, `punto`, `votacion`) con sus campos. Con `plantilla` y `datos` (una fila por orador: `nombre`, `cargo`, `escena`, `participante`, `tiempoSeg`) arma un paso por fila; con `origen: \"orden-del-dia\"`, un bloque con un paso por punto que queda atado al orden del día (si cambia, se re-expande sin tocar lo emitido); con `escenario` (el id de `evento_escenarios`), la línea entera de la plantilla de esa guía. Siempre prueba primero; con `probar: false` aplica.\n- **En vivo**: `linea_go`, `linea_hold`, `linea_siguiente`/`linea_anterior` (mueven el próximo sin tocar el aire), `linea_saltar`, `linea_ir {paso}` (entra con el estado que corresponde: repone música y gráficos de vida larga), `linea_repetir`, `linea_insertar {item}` (un paso del estante), `linea_adlib {pieza}`. Las que cambian el aire las confirma la persona.\n- **Lo que pasó**: `linea_recorrido` (también en `Eventos/<evento>/recorrido.jsonl`).\n- **Cámaras**: `linea_camaras` dice, para cada cámara, si está al aire y qué planos vienen con ella y cuándo (de todas las salidas), y qué PTZ le toca.\n- **Lo que pasa afuera**: `linea_pulso {clave}` manda un pulso («tecla:F5», «botonera:<id>», «web:<botón>») para los disparadores y los pasos «cuando» que lo esperan (`linea_ver` trae `pulsos`; las teclas, la botonera y la web los mandan solas). Si alguien cambió la escena a mano (`aMano` en `linea_estado`), `linea_reenganchar` vuelve a la del paso. Una PTZ que espera porque su cámara está al aire (`ptzPendientes`) se decide con `linea_ptz {pieza, decision: mover|esperar|saltar}`.\n- **Disparadores**: se agregan con `linea_editar` (`disparador_agregar`); `activo` + `en` dicen cuándo valen (todo el evento; mientras un paso o un bloque está al aire; desde que entró). Las plantillas del evento, con `plantilla_agregar`.\n- **Escaletas de afuera**: `linea_exportar {formato: csv|mos}` y `linea_importar {texto|archivo}` (CSV de una planilla o de Rundown Studio, o MOS de un sistema de redacción): lo importado entra como bloques al final, siempre probando primero.\n- **Grabar los tiempos**: `linea_grabar {accion: grabar}` deja el próximo ensayo con todo a GO; al terminar, `linea_grabar {accion: ver}` dice cuánto duró cada paso y, si la persona confirma, `aplicar` lo deja como duración prevista.\n\n## La línea en otros aparatos\nAdemás de la conducción en la app, la línea se maneja y se mira desde la red local (aparatos del control web: se emparejan con el QR de **Servicios → Control** y una persona les pone un perfil):\n- **`/control/escaleta?salida=<id>`**: la escaleta para una tablet: al aire y próximo con su miniatura y su cuenta, GO, HOLD, mover el próximo, saltar, el estante y la lista de pasos (tocar uno que viene es ir a él).\n- **`/control/presentador`**: cuánto le queda al paso al aire, en grande, y qué viene después.\n- **`/control/camara?camara=<nombre o número>`**: la pantalla del camarógrafo: si su cámara está al aire y los planos que vienen con ella, con su cuenta regresiva.\n- El perfil **`linea:ver`** («solo mirar») deja ver todo eso sin poder tocar nada: para el productor, la producción, el presentador y las cámaras. Con `linea`, también se maneja.\n- En la **Botonera** (y por ella en Companion y el Stream Deck), la plantilla **«Línea de tiempo»** trae GO, HOLD, mover el próximo, saltar y lo que está al aire, de la salida que maneja cada aparato. El bus publica `linea/<salida>/estado`, `…/proximo`, `…/overunder` y `…/propuesta` para los disparadores y los plugins.\n\n## Si se corta la luz\nLa línea vuelve con el aire como estaba pero **en HOLD**, y la conducción pregunta **«¿Qué está pasando?»**. Cuando la persona te lo cuente (escrito o dictado): `linea_estado` (mirá `retoma.resumen`: cuánto duró el corte, qué estaba al aire, qué iría según el plan, qué se repuso y qué se perdió), pasá la descripción con `linea_retomar {descripcion}`, y **proponé** cómo seguir (dónde reenganchar, qué saltear, qué recortar) con `linea_editar` o `linea_ajustar` con `probar`. Cuando confirme, aplicalo y soltá con `linea_soltar {decision}`. Si dice que siga como estaba, `linea_soltar` sin cambiar nada. Sin respuesta, queda en HOLD. Para probar el flujo sin cortar nada: `linea_retomar {\"simular\": true}` con la línea corriendo."
+      "texto": "## Que es\nUn **evento** es el guion de lo que va a pasar: **bloques** (Apertura, Palabras del intendente, Cierre) y dentro de cada uno los **cues** concretos. El evento tiene TODO lo suyo (escenas, mezclador, medios, asamblea, web): la carpeta del evento entera se puede llevar a otra máquina. Los archivos de los cues de música y video son los **medios del evento** (la página Medios, `media_list`); los discursos van en `Discursos/` del guion.\n\n## Los tipos de cue y que necesita cada uno en `datos`\n| Tipo | `datos` | ¿Se ejecuta hoy? |\n|---|---|---|\n| `escena` | `{escena, transicion, ms}` — entra por el PVW con TAKE; `transicion`/`ms` opcionales (si no, la de entrada de la escena) | si |\n| `orador` | `{participante}` + `duracionSeg > 0` | si |\n| `musica` | `{archivo, accion, repetir}` — un archivo de los medios del evento (`media_list`) | si |\n| `teleprompter` | `{discurso, arrancar}` — texto en `Discursos/` | si |\n| `audio` | `{accion: silenciar\\|activar\\|volumen, fuente, db}` | si |\n| `video` | `{archivo, alTerminar}` | todavia no |\n| `pantalla` | `{pantalla, contenido}` | todavia no |\n| `pausa` | espera lo que diga `duracionSeg` y sigue sola | si |\n| `espera` | frena hasta que el operador confirme | si |\n| `nota` | no hace nada: es una indicacion | si |\n\nLos que todavia no se ejecutan igual se pueden dejar escritos: cuentan para los tiempos y le dicen al operador que hacer. Cuando les toca el turno, el sistema lo anota en vez de fallar callado.\n\n## Tiempos\nDe la `duracionSeg` de cada cue sale la del bloque y la del evento; con `inicio` (HH:MM) sale la hora prevista de cada cosa, y con `fecha` (YYYY-MM-DD) mas `huso` (nombre IANA) sale `cuando`, el arranque como instante absoluto para el que esta en otro huso. Mientras corre, lo que importa es el **desvio**: `desvioSeg` positivo = vamos tarde. Lo pausado no cuenta como atraso.\n\n## Antes del evento\n- `evento_revisar`: cues incompletos, escenas que no existen, archivos que faltan o estan vacios.\n- `evento_ensayo_rapido`: recorre el guion ENTERO de una, sin tocar nada, y dice de cada cue si se podria ejecutar. Es lo que conviene correr despues de armar un guion largo.\n- El interruptor de **ensayo** (`evento_correr {\"ensayo\": true}`) recorre el guion en tiempo real sin salir al aire.\n\n## Mientras corre\n`evento_correr` con `arrancar`, `siguiente`, `atras`, `ir`, `pausar`, `reanudar`, `hold`, `parar`. **Sale al aire** salvo en ensayo, asi que lo decide el operador.\n\nUn cue con `automatico: true` pasa **solo** al siguiente cuando se cumple su `duracionSeg` (sin duracion, en el acto: sirve para encadenar escena + zocalo); una `pausa` con duracion, tambien. Las `espera` nunca, y el ultimo cue tampoco. Los ultimos 5 s antes de que entre solo el paso siguiente se avisan (`reloj.entraSoloEnSeg`). `hold` frena ese avance del paso al aire (la cuenta sigue y el atraso corre: no es una pausa); otro `hold` lo suelta, o `{\"accion\": \"hold\", \"hold\": false}`.\n\nPor debajo, el guion es una **línea de tiempo** (ver abajo): cada cue de escena, orador, video, pausa o espera abre un **paso**, y los cues que lo siguen son **piezas** de ese paso. `siguiente` dispara la pieza siguiente del paso si todavía no salió y, si no queda ninguna, hace entrar el paso siguiente. Un gráfico que «se va al avanzar» se va cuando entra el paso siguiente.\n\nEl cue de escena que sigue queda **armado en el PVW** de antemano, asi el operador ve lo que va a entrar y el TAKE es inmediato.\n\nCorrer el guion NO es estar en vivo: en vivo es que salga algo de verdad (transmisión o grabación), y lo dice `en_vivo` en `status`. En vivo, la app le avisa al operador antes de cualquier accion de riesgo y `settings_set` no aplica lo que reinicia la conferencia o el motor (sacaria a todos los invitados o cortaria la salida en el peor momento). Con el guion corriendo para probar, sin transmitir, no se bloquea nada.\n\n## Teleprompter\nEl cue `teleprompter` carga un texto de `Discursos/` y lo deja LISTO pero parado. Todo lo demas (escribir los discursos, mandarlos, manejar el texto al aire) es su propia categoria: `help {\"topic\": \"prompter\"}`.\n## La cara del evento en la web (tema)\nCada evento tiene su **tema**: acento, fondo, letra, logo y nombre, en **todas** las páginas web del sistema: la del evento, la de invitados, la sesión remota (donde votan los integrantes), las consultas del público, el tótem de registro y las pantallas de la sala. Las consolas de los operadores (control, botonera, presidencia, rótulos, corrección) toman lo que diga el `alcance`: por omisión, solo el acento y el logo. Nunca cambian los colores con significado: tally, al aire y armado, vúmetros, sí y no de la votación.\n\n- `evento_apariencia {\"accion\": \"ver\"}`: el tema, los colores que van a salir (`resuelto`) y los `avisos` de contraste. Si hay avisos, decíselo al operador y proponé otro color.\n- `evento_apariencia {\"accion\": \"cambiar\", \"colores\": {\"acento\": \"#00a86b\"}, \"marca\": {\"nombre\": \"Foro 2026\"}}`: lo que no se pone se calcula (el texto encima del acento sale del contraste).\n- `evento_apariencia {\"accion\": \"logo\", \"archivo\": \"<ruta>\", \"cual\": \"logo\"}` (SVG, PNG o WebP, hasta 2 MB; `logoClaro` para fondos oscuros, `favicon` para la pestaña) y `{\"accion\": \"fuente\", \"archivo\": \"<ruta>\", \"familia\": \"…\"}` (WOFF2, WOFF, TTF u OTF, hasta 4 MB). Sin internet: nada de Google Fonts, la letra viaja con el evento.\n- `alcance`: `{\"publico\": \"todo\", \"control\": \"acento\"}` (cada uno nada, acento o todo).\n- Un sitio generado antes del tema: `evento_apariencia {\"accion\": \"migrar_sitio\"}` (respeta lo cambiado a mano en `estilo.css`).\n\nSe guarda en la carpeta del evento (`tema.json` y `Tema/`). Sin tema propio, el acento y el fondo salen de los del sitio (`evento_web sitio {color, fondo}`). En la app: Servicios → Aspecto de las páginas web → Tema del evento.\n\nFuera de la web también es el valor por omisión: los **gráficos** con un color de acento (zócalos, placas, tickers) salen con el del evento si no se les pasa otro, y los **QR** nuevos toman sus colores (siempre oscuro sobre claro, para que se lean) y su logo al centro. Con un tema claro, las páginas del público se dan vuelta enteras (resaltes, campos y sombras incluidos).\n\n## La línea de tiempo (`linea_*`)\nEl plan del evento es su **línea de tiempo**; el guion de cues es una manera de leerla y editarla (lo que no tocás en los cues queda exacto en la línea). La línea sabe más que los cues: **pasos** que entran con GO o solos (`tras` otro, `con` otro, a una `hora` fija con política avisar/esperar/cortar, `ancla`dos a otra salida), **piezas** con su tiempo dentro del paso (`{ms}`, `{antesDelFin}`, `{manual:true}`) y su `vida` (paso, bloque, hasta que se saque, evento), un **estante** de adlibs y pasos para insertar, y el pronóstico con back time y over/under.\n\n- **Mirar**: `linea_ver` (compacto; `nivel`: bloques, pasos o piezas; `desde`/`hasta` \"HH:MM\") y `linea_estado` (al aire, próximo, HOLD, over/under, próximo hard start). `linea_revisar` dice lo que está mal armado.\n- **Cambiar**: `linea_editar {ops, probar}`: un lote que entra entero o nada. **Probá primero** (`probar: true`), mostrá el diff y el pronóstico, y aplicalo cuando la persona confirme. Cada cambio aplicado deja la línea anterior en `Respaldos/linea-<n>.json`; `linea_deshacer` vuelve. En vivo solo se toca lo que viene.\n- **Llegar a horario**: `linea_ajustar {hasta: \"21:00\"}` (sin `hasta`, el fin planeado) es el solucionador del back-timing: trae **opciones ya probadas** (cada una con su `resultado`: cómo queda el fin) contra el fin y contra cada hard start que viene desfasado: **recortar** (los pasos `recortable` —hasta la mitad— o `recortable:N` —hasta el N %—, de la `prioridad:1` a la `prioridad:9`; sin etiqueta, 5), **absorber** (un solo paso se hace cargo de toda la diferencia), **saltear** los `opcional`, **mover la hora** de un hard start, y si sobra, **relleno** o **estirar**. Un paso `fijo` no se toca; a uno abierto (un orador) se le acorta lo previsto: hay que avisarle. Nunca aplica: mostrá las opciones y aplicá la que la persona elija (`linea_editar` con sus `ops`).\n- **El productor**: mientras la línea corre, si una salida se pasa de un minuto (y después cada minuto más) la conducción avisa con la mejor opción («Vamos +3:20; si se hace esto llegamos: …») y la deja a la vista para que una persona la aplique o la descarte. No ejecuta nada solo.\n- **Armar desde plantillas**: `linea_desde_plantilla` sin nada lista las plantillas (las del evento y las de fábrica: `orador`, `punto`, `votacion`) con sus campos. Con `plantilla` y `datos` (una fila por orador: `nombre`, `cargo`, `escena`, `participante`, `tiempoSeg`) arma un paso por fila; con `origen: \"orden-del-dia\"`, un bloque con un paso por punto que queda atado al orden del día (si cambia, se re-expande sin tocar lo emitido); con `escenario` (el id de `evento_escenarios`), la línea entera de la plantilla de esa guía. Siempre prueba primero; con `probar: false` aplica.\n- **En vivo**: `linea_go`, `linea_hold`, `linea_siguiente`/`linea_anterior` (mueven el próximo sin tocar el aire), `linea_saltar`, `linea_ir {paso}` (entra con el estado que corresponde: repone música y gráficos de vida larga), `linea_repetir`, `linea_insertar {item}` (un paso del estante), `linea_adlib {pieza}`. Las que cambian el aire las confirma la persona.\n- **Lo que pasó**: `linea_recorrido` (también en `Eventos/<evento>/recorrido.jsonl`).\n- **Cámaras**: `linea_camaras` dice, para cada cámara, si está al aire y qué planos vienen con ella y cuándo (de todas las salidas), y qué PTZ le toca.\n- **Lo que pasa afuera**: `linea_pulso {clave}` manda un pulso («tecla:F5», «botonera:<id>», «web:<botón>») para los disparadores y los pasos «cuando» que lo esperan (`linea_ver` trae `pulsos`; las teclas, la botonera y la web los mandan solas). Si alguien cambió la escena a mano (`aMano` en `linea_estado`), `linea_reenganchar` vuelve a la del paso. Una PTZ que espera porque su cámara está al aire (`ptzPendientes`) se decide con `linea_ptz {pieza, decision: mover|esperar|saltar}`.\n- **Disparadores**: se agregan con `linea_editar` (`disparador_agregar`); `activo` + `en` dicen cuándo valen (todo el evento; mientras un paso o un bloque está al aire; desde que entró). Las plantillas del evento, con `plantilla_agregar`.\n- **Escaletas de afuera**: `linea_exportar {formato: csv|mos}` y `linea_importar {texto|archivo}` (CSV de una planilla o de Rundown Studio, o MOS de un sistema de redacción): lo importado entra como bloques al final, siempre probando primero.\n- **Grabar los tiempos**: `linea_grabar {accion: grabar}` deja el próximo ensayo con todo a GO; al terminar, `linea_grabar {accion: ver}` dice cuánto duró cada paso y, si la persona confirma, `aplicar` lo deja como duración prevista.\n\n## La línea en otros aparatos\nAdemás de la conducción en la app, la línea se maneja y se mira desde la red local (aparatos del control web: se emparejan con el QR de **Servicios → Control** y una persona les pone un perfil):\n- **`/control/escaleta?salida=<id>`**: la escaleta para una tablet: al aire y próximo con su miniatura y su cuenta, GO, HOLD, mover el próximo, saltar, el estante y la lista de pasos (tocar uno que viene es ir a él).\n- **`/control/presentador`**: cuánto le queda al paso al aire, en grande, y qué viene después.\n- **`/control/camara?camara=<nombre o número>`**: la pantalla del camarógrafo: si su cámara está al aire y los planos que vienen con ella, con su cuenta regresiva.\n- El perfil **`linea:ver`** («solo mirar») deja ver todo eso sin poder tocar nada: para el productor, la producción, el presentador y las cámaras. Con `linea`, también se maneja.\n- En la **Botonera** (y por ella en Companion y el Stream Deck), la plantilla **«Línea de tiempo»** trae GO, HOLD, mover el próximo, saltar y lo que está al aire, de la salida que maneja cada aparato. El bus publica `linea/<salida>/estado`, `…/proximo`, `…/overunder` y `…/propuesta` para los disparadores y los plugins.\n\n## Si se corta la luz\nLa línea vuelve con el aire como estaba pero **en HOLD**, y la conducción pregunta **«¿Qué está pasando?»**. Cuando la persona te lo cuente (escrito o dictado): `linea_estado` (mirá `retoma.resumen`: cuánto duró el corte, qué estaba al aire, qué iría según el plan, qué se repuso y qué se perdió), pasá la descripción con `linea_retomar {descripcion}`, y **proponé** cómo seguir (dónde reenganchar, qué saltear, qué recortar) con `linea_editar` o `linea_ajustar` con `probar`. Cuando confirme, aplicalo y soltá con `linea_soltar {decision}`. Si dice que siga como estaba, `linea_soltar` sin cambiar nada. Sin respuesta, queda en HOLD. Para probar el flujo sin cortar nada: `linea_retomar {\"simular\": true}` con la línea corriendo."
     },
     {
       "id": "prompter",
@@ -1419,7 +1419,7 @@
       "id": "totems",
       "titulo": "Registro de personas (tótems)",
       "resumen": "Una TV con cámara o el celular: la gente se registra hablando.",
-      "texto": "El registro por tótem (docs/funciones/REGISTRO-TOTEM.md): una página web (`/registro/`) en un televisor con cámara y micrófono, una tablet o el celular de quien escanea su QR. La persona pone la cara, el asistente la saluda con voz («Hola Ana, te damos la bienvenida a…»), le pide de viva voz los datos configurados y le contesta hablando. Lo que contesta va al **padrón del evento abierto** (`datos` de cada asistente, `porDonde: \"registro\"`) y queda acreditada; si la cara no se conocía, se la da de alta en Personas con su foto (y el nombre si lo dijo).\n1. **Armar:** `totem_crear {\"nombre\"}` (de fábrica pide nombre y correo). `totem_cambiar {\"id\", \"campos\": [...]}` reemplaza la lista de campos: `{clave, etiqueta, pregunta, tipo, obligatorio, opciones?, ejemplo?}` con tipo `texto | nombre | correo | telefono | numero | sino | opcion`. Saludo, despedida y «ya registrado» admiten {hola}, {nombre} y {evento}. `confirmar` repite cada dato y pregunta «¿está bien?»; `reconocer` saluda por el nombre a quien reconoce (y no le pregunta el nombre). Son de ESE evento (Eventos/<x>/registro.json).\n2. **Llevarlo a la gente:** `totem_enlace {\"id\", \"mostrar\": true}` (url y QR; la url lleva un secreto: no la publiques en cualquier lado), `totem_proyectar {\"id\", \"pantalla\"}` a una TV (muestra el QR grande para escanear), o el catálogo de pantallas («registro:<id>»).\n3. **Mirar:** `totem_estado` (quién se está registrando, en qué paso, qué se le entendió), `totem_registrados` (lo que contestaron). Hasta 8 conversaciones a la vez (varios tótems en distintas puertas).\n- **El DNI por la cámara:** un campo `{\"tipo\": \"documento\", \"documentos\": [\"dni-ar\"]}` le pide «Mostrame tu DNI a la cámara, del lado del código de barras», lee el PDF417, lo confirma («Sos Juana Prueba, DNI 11.222.333, ¿está bien?») y completa el nombre (y las claves apellido/nombres/dni/nacimiento/cuil que no tengan dato); el documento entero queda en `datos[<clave>]`. Si no lo lee en 15 s le dice qué corregir y a la segunda, si no es obligatorio, lo saltea; se puede tipear o dictar el número. **El dorso:** si hay un modelo con visión (`documento_tipos` → `dorso`), cuando el código del frente no sale le pide «Dalo vuelta y mostrame la parte de atrás, la de los renglones de letras y números de abajo»: un modelo de visión transcribe la zona de lectura mecánica de la franja de abajo de las fotos enteras de la cámara —primero el modelo local (bajá el complemento «Visión para los modelos de 4B» con `modelo_local_bajar`; la foto no sale de la máquina), si no el modelo propio (la foto va solo a su servidor)— y se acepta si cierran los verificadores del número, el nacimiento y el vencimiento y, además, el compuesto u otra foto que coincida (un modelo puede inventar); se confirma igual que el frente. Sin visión no se pide el dorso. Otros tipos (una licencia, el documento de otro país) entran por plugin: `documento_tipos` los lista (con `mrz-td1`, cualquier cédula con zona MRZ), `documento_leer {\"video\": \"registro:<canal>\"}` prueba la cámara (`\"lado\": \"dorso\"` prueba el dorso). Por MCP los documentos salen resumidos (nombre y últimos tres dígitos): los datos completos no salen de la máquina.\n4. **Intervenir:** `totem_atender {\"conn\", \"accion\": \"atender\"}` pausa el guion de esa conversación (el asistente se calla; el tótem dice «Te atiende…»), `totem_dato {\"conn\", \"clave\", \"valor\"}` completa o corrige un dato (atendida o no; vacío lo borra) y `totem_atender {\"conn\", \"accion\": \"guardar\" | \"devolver\" | \"cancelar\"}` termina. Para gente del equipo que atiende desde el celular o la compu (ve todas las conversaciones, mira y escucha una, le habla a ese tótem): `totem_atencion_enlace {\"mostrar\": true}` (link y QR; lleva un secreto).\n- **El modelo que entiende** (`conModelo`, de fábrica prendido): el guion sigue preguntando de a un dato, pero lo que dice la persona lo entiende el modelo del rol «registro» (pestaña Agentes; de fábrica el modelo local, que no saca nada de la máquina): si dice todo de una («soy Jorge Ortega, mi correo es…») anota cada dato por herramientas que validan y el guion los confirma juntos; entiende correcciones («no, el correo es con jota») y contesta preguntas cortas sobre el evento con la `ficha` del tótem (horarios, lugar, salas); a lo demás dice que no puede ayudar y el guion retoma. Si el modelo no contesta a tiempo, sigue el guion solo sin perder lo anotado. `totem_estado` dice con qué entiende (`agente`, y `modo` por conexión).\n- Escribí las preguntas como se dicen: cortas, de a una, en castellano rioplatense («¿Me pasás tu teléfono?»).\n- Para hablar necesita el reconocedor de voz y la voz del atendedor (las mismas que la atención hablada: `atencion_estado`). Sin voz, la página muestra el texto y se puede tipear.\n- En la interfaz: Personas → Registro (`ui_show_page {\"page\": \"personas\", \"seccion\": \"registro\"}`)."
+      "texto": "El registro por tótem (docs/funciones/REGISTRO-TOTEM.md): una página web (`/registro/`) en un televisor con cámara y micrófono, una tablet o el celular de quien escanea su QR. La persona pone la cara, el asistente la saluda con voz («Hola Ana, te damos la bienvenida a…»), le pide de viva voz los datos configurados y le contesta hablando. Lo que contesta va al **padrón del evento abierto** (`datos` de cada asistente, `porDonde: \"registro\"`) y queda acreditada; si la cara no se conocía, se la da de alta en Personas con su foto (y el nombre si lo dijo).\n1. **Armar:** `totem_crear {\"nombre\"}` (de fábrica pide nombre y correo). `totem_cambiar {\"id\", \"campos\": [...]}` reemplaza la lista de campos: `{clave, etiqueta, pregunta, tipo, obligatorio, opciones?, ejemplo?}` con tipo `texto | nombre | correo | telefono | numero | sino | opcion`. Saludo, despedida y «ya registrado» admiten {hola}, {nombre} y {evento}. `confirmar` repite cada dato y pregunta «¿está bien?»; `reconocer` saluda por el nombre a quien reconoce (y no le pregunta el nombre). Son de ESE evento (Eventos/<x>/registro.json).\n2. **Llevarlo a la gente:** `totem_url {\"id\", \"mostrar\": true}` (url y QR; la url lleva un secreto: no la publiques en cualquier lado), `totem_proyectar {\"id\", \"pantalla\"}` a una TV (muestra el QR grande para escanear), o el catálogo de pantallas («registro:<id>»).\n3. **Mirar:** `totem_estado` (quién se está registrando, en qué paso, qué se le entendió), `totem_registrados` (lo que contestaron). Hasta 8 conversaciones a la vez (varios tótems en distintas puertas).\n- **El DNI por la cámara:** un campo `{\"tipo\": \"documento\", \"documentos\": [\"dni-ar\"]}` le pide «Mostrame tu DNI a la cámara, del lado del código de barras», lee el PDF417, lo confirma («Sos Juana Prueba, DNI 11.222.333, ¿está bien?») y completa el nombre (y las claves apellido/nombres/dni/nacimiento/cuil que no tengan dato); el documento entero queda en `datos[<clave>]`. Si no lo lee en 15 s le dice qué corregir y a la segunda, si no es obligatorio, lo saltea; se puede tipear o dictar el número. **El dorso:** si hay un modelo con visión (`identidad_tipos` → `dorso`), cuando el código del frente no sale le pide «Dalo vuelta y mostrame la parte de atrás, la de los renglones de letras y números de abajo»: un modelo de visión transcribe la zona de lectura mecánica de la franja de abajo de las fotos enteras de la cámara —primero el modelo local (bajá el complemento «Visión para los modelos de 4B» con `modelo_local_bajar`; la foto no sale de la máquina), si no el modelo propio (la foto va solo a su servidor)— y se acepta si cierran los verificadores del número, el nacimiento y el vencimiento y, además, el compuesto u otra foto que coincida (un modelo puede inventar); se confirma igual que el frente. Sin visión no se pide el dorso. Otros tipos (una licencia, el documento de otro país) entran por plugin: `identidad_tipos` los lista (con `mrz-td1`, cualquier cédula con zona MRZ), `identidad_leer {\"video\": \"registro:<canal>\"}` prueba la cámara (`\"lado\": \"dorso\"` prueba el dorso). Por MCP los documentos salen resumidos (nombre y últimos tres dígitos): los datos completos no salen de la máquina.\n4. **Intervenir:** `totem_atender {\"conn\", \"accion\": \"atender\"}` pausa el guion de esa conversación (el asistente se calla; el tótem dice «Te atiende…»), `totem_dato {\"conn\", \"clave\", \"valor\"}` completa o corrige un dato (atendida o no; vacío lo borra) y `totem_atender {\"conn\", \"accion\": \"guardar\" | \"devolver\" | \"cancelar\"}` termina. Para gente del equipo que atiende desde el celular o la compu (ve todas las conversaciones, mira y escucha una, le habla a ese tótem): `totem_url_atencion {\"mostrar\": true}` (link y QR; lleva un secreto).\n- **El modelo que entiende** (`conModelo`, de fábrica prendido): el guion sigue preguntando de a un dato, pero lo que dice la persona lo entiende el modelo del rol «registro» (pestaña Agentes; de fábrica el modelo local, que no saca nada de la máquina): si dice todo de una («soy Jorge Ortega, mi correo es…») anota cada dato por herramientas que validan y el guion los confirma juntos; entiende correcciones («no, el correo es con jota») y contesta preguntas cortas sobre el evento con la `ficha` del tótem (horarios, lugar, salas); a lo demás dice que no puede ayudar y el guion retoma. Si el modelo no contesta a tiempo, sigue el guion solo sin perder lo anotado. `totem_estado` dice con qué entiende (`agente`, y `modo` por conexión).\n- Escribí las preguntas como se dicen: cortas, de a una, en castellano rioplatense («¿Me pasás tu teléfono?»).\n- Para hablar necesita el reconocedor de voz y la voz del atendedor (las mismas que la atención hablada: `atencion_estado`). Sin voz, la página muestra el texto y se puede tipear.\n- En la interfaz: Personas → Registro (`ui_show_page {\"page\": \"personas\", \"seccion\": \"registro\"}`)."
     },
     {
       "id": "asamblea",
@@ -1533,7 +1533,7 @@
       "id": "equipos",
       "titulo": "Dispositivos y equipos",
       "resumen": "Detectar equipos (red local, camaras, microfonos y placas de la maquina, NDI, USB/HID/serie), ponerles nombre y manejarlos con acciones: ficha, funciones ONVIF, operaciones ONVIF crudas, pedidos HTTP a la API de la marca, claves, agregar como entrada, PTZ real, explorar UVC.",
-      "texto": "Un catalogo unico de equipos, con acciones declaradas por tipo. Es el camino general para \"¿que hay conectado?\" y \"hacele X a tal equipo\".\n\n## El camino\n1. `equipos_escanear {\"detector\"?}` (red, local, ndi, usb; sin detector, todos): cada equipo con `id` estable («red:192.168.1.90», «local:video:<id de la camara>», «local:audio:<id del microfono>», «local:salida:<id>», «usb:046d:0881:…»), `tipo`, `nombre`, si esta `conectado` y sus `acciones`. `equipos_listar` da lo ya encontrado sin buscar.\n2. `equipo_ver {\"id\"}`: todo lo que se sabe y cada accion con sus parametros.\n3. `equipo_accion {\"id\", \"accion\", \"args\"}`.\n\n## Acciones utiles\n- Camara de la red: `pedir_clave` (formulario seguro: nunca pidas la clave por el chat), `ficha` (ONVIF + analisis + plan), `funciones_onvif` (que ejes se mueven y como, limites, foco, home, presets, auxiliares, y su posicion), `onvif` (una operacion cruda: `servicio` ptz|media|imaging|device y `cuerpo` con el XML del Body; {perfil}, {config_ptz} y {fuente} se reemplazan), `http` (la API propia de la marca: Axis VAPIX `/axis-cgi/com/ptz.cgi?query=limits`, Hikvision ISAPI…), `agregar`, `activar_ptz`.\n- Camara de esta maquina: `agregar` (como entrada de video, con su nombre y su formato preferido). Microfono: `agregar` (entrada de audio). NDI: `agregar`.\n\n## Nombres de los dispositivos (de la maquina)\nLas camaras, capturadoras, microfonos, placas de sonido, emisores NDI y camaras de red tienen el nombre que les pone el operador en «Dispositivos y equipos»: `equipo_renombrar {\"id\", \"nombre\"}` (vacio: vuelve al del sistema). Es de la MAQUINA, no del evento, y va pegado al id estable del equipo. Las entradas de video y de audio, el mezclador y las salidas lo muestran asi, y una entrada nueva se llama asi. `equipo_configurar {\"id\", \"config\": {\"nota\", \"modo\"}}` (`modo`: el formato preferido de una camara). Los que la maquina ya vio y hoy no estan siguen en la lista como ausentes (`estado` «ausente»): una entrada que los usa los espera y vuelve sola; `equipo_olvidar` borra uno ausente.\n- USB con camara UVC: `explorar_uvc` (PTZ estandar y unidades de extension de la marca: el primer paso para un plugin).\n\n## Drivers y cuarentena\nCada driver o proveedor de dispositivos de la maquina (los de GStreamer: WASAPI, Media Foundation, Core Audio, AVFoundation, Pulse, V4L2, DeckLink, plugins; y cada driver ASIO en Windows) se prueba en un proceso aparte con tiempo limite: si se cuelga o se cae, la app sigue. A las 4 fallas seguidas (ajuste `drivers.fallasCuarentena`) queda EN CUARENTENA: no se vuelve a cargar solo, ni al arrancar ni cuando cambian los dispositivos. `drivers_listar` da el estado de cada uno con el `motivo` (p. ej. JackRouter: «no contesta: ¿está corriendo el servidor de JACK?»). `driver_probar {\"id\"}` lo prueba una vez mas (despues de arreglar la causa); `drivers_revisar` vuelve a probar todo. Es POR MAQUINA: en una maquina nueva se prueba todo al arrancar; en una conocida, solo lo nuevo (o lo que cambio de version).\n\n## Diagnosticar un PTZ que no responde\n`funciones_onvif` dice que declara la camara; `onvif` con `<tptz:GetStatus><tptz:ProfileToken>{perfil}</tptz:ProfileToken></tptz:GetStatus>` dice donde esta; probar un movimiento (`RelativeMove`, `AbsoluteMove`) y volver a mirar. Si el protocolo acepta y la posicion no cambia, probar la API de la marca con `http`; si tampoco, es la camara (mecanica o un limite en su configuracion)."
+      "texto": "Un catalogo unico de equipos, con acciones declaradas por tipo. Es el camino general para \"¿que hay conectado?\" y \"hacele X a tal equipo\".\n\n## El camino\n1. `equipos_escanear {\"detector\"?}` (red, local, ndi, usb; sin detector, todos): cada equipo con `id` estable («red:192.168.1.90», «local:video:<id de la camara>», «local:audio:<id del microfono>», «local:salida:<id>», «usb:046d:0881:…»), `tipo`, `nombre`, si esta `conectado` y sus `acciones`. `equipos_listar` da lo ya encontrado sin buscar.\n2. `equipo_ver {\"id\"}`: todo lo que se sabe y cada accion con sus parametros.\n3. `equipo_funcion {\"id\", \"accion\", \"args\"}`.\n\n## Acciones utiles\n- Camara de la red: `pedir_clave` (formulario seguro: nunca pidas la clave por el chat), `ficha` (ONVIF + analisis + plan), `funciones_onvif` (que ejes se mueven y como, limites, foco, home, presets, auxiliares, y su posicion), `onvif` (una operacion cruda: `servicio` ptz|media|imaging|device y `cuerpo` con el XML del Body; {perfil}, {config_ptz} y {fuente} se reemplazan), `http` (la API propia de la marca: Axis VAPIX `/axis-cgi/com/ptz.cgi?query=limits`, Hikvision ISAPI…), `agregar`, `activar_ptz`.\n- Camara de esta maquina: `agregar` (como entrada de video, con su nombre y su formato preferido). Microfono: `agregar` (entrada de audio). NDI: `agregar`.\n\n## Nombres de los dispositivos (de la maquina)\nLas camaras, capturadoras, microfonos, placas de sonido, emisores NDI y camaras de red tienen el nombre que les pone el operador en «Dispositivos y equipos»: `equipo_renombrar {\"id\", \"nombre\"}` (vacio: vuelve al del sistema). Es de la MAQUINA, no del evento, y va pegado al id estable del equipo. Las entradas de video y de audio, el mezclador y las salidas lo muestran asi, y una entrada nueva se llama asi. `equipo_configurar {\"id\", \"config\": {\"nota\", \"modo\"}}` (`modo`: el formato preferido de una camara). Los que la maquina ya vio y hoy no estan siguen en la lista como ausentes (`estado` «ausente»): una entrada que los usa los espera y vuelve sola; `equipo_olvidar` borra uno ausente.\n- USB con camara UVC: `explorar_uvc` (PTZ estandar y unidades de extension de la marca: el primer paso para un plugin).\n\n## Drivers y cuarentena\nCada driver o proveedor de dispositivos de la maquina (los de GStreamer: WASAPI, Media Foundation, Core Audio, AVFoundation, Pulse, V4L2, DeckLink, plugins; y cada driver ASIO en Windows) se prueba en un proceso aparte con tiempo limite: si se cuelga o se cae, la app sigue. A las 4 fallas seguidas (ajuste `drivers.fallasCuarentena`) queda EN CUARENTENA: no se vuelve a cargar solo, ni al arrancar ni cuando cambian los dispositivos. `drivers_listar` da el estado de cada uno con el `motivo` (p. ej. JackRouter: «no contesta: ¿está corriendo el servidor de JACK?»). `driver_probar {\"id\"}` lo prueba una vez mas (despues de arreglar la causa); `drivers_revisar` vuelve a probar todo. Es POR MAQUINA: en una maquina nueva se prueba todo al arrancar; en una conocida, solo lo nuevo (o lo que cambio de version).\n\n## Diagnosticar un PTZ que no responde\n`funciones_onvif` dice que declara la camara; `onvif` con `<tptz:GetStatus><tptz:ProfileToken>{perfil}</tptz:ProfileToken></tptz:GetStatus>` dice donde esta; probar un movimiento (`RelativeMove`, `AbsoluteMove`) y volver a mirar. Si el protocolo acepta y la posicion no cambia, probar la API de la marca con `http`; si tampoco, es la camara (mecanica o un limite en su configuracion)."
     },
     {
       "id": "botonera",
@@ -1545,7 +1545,7 @@
       "id": "plugins",
       "titulo": "Plugins de Python",
       "resumen": "Cuando un equipo o un pedido no se puede con lo que hay: escribir un plugin (PTZ raros por USB/HID, camaras 360, varias camaras que se sincronizan, datos de quien habla, tarjetas de video y audio en Python, manejar el sistema).",
-      "texto": "**Nunca contestes «no se puede» por un equipo raro o un pedido que las herramientas no cubren: escribí un plugin.** Un plugin es un programa en Python que corre en su propio proceso (si se cae, la emisión sigue y se reinicia solo) y le suma al sistema lo que haga falta. Lo escribís vos; el operador no programa.\n\n**Dónde están**: cada plugin es una carpeta en `Datos/Plugins/<id>/` (`plugin_listar` da la ruta en `carpeta`): `plugin.json` (manifiesto), `plugin.py` (el código), `_libs/` (sus bibliotecas de pip), `datos/` (lo que guarde) y su registro en `Logs/plugins/<id>.log`. Viven en los datos, no en el programa: sobreviven a las actualizaciones. Los ejemplos vienen con el programa (`plugin_listar` → `ejemplos`); en la interfaz, página **Plugins** (riel) → «Nuevo desde un ejemplo». No escribas archivos a mano en esa carpeta: usá `plugin_escribir` (valida el id y las rutas).\n\nCasos típicos:\n- Una cámara USB con un PTZ que \"solo anda con la app de la marca\" (Logitech Rally, Jabra, Huddly, OBSBOT…): se ve como una webcam (UVC) y el PTZ va por controles UVC estándar, por una **unidad de extensión UVC** (XU) propia o por HID.\n- Cámaras 360 / ojo de pez (Kandao, Insta360, Ricoh): una o dos imágenes de 180°; hay que partirlas, desdoblarlas o coserlas, y a veces traen datos (hacia dónde habla alguien).\n- Varios equipos que trabajan juntos (tres cámaras de sala que detectan quién habla): un plugin por equipo publica eventos y otro plugin \"director\" los junta y maneja el estudio.\n- Cualquier equipo con una API propia (HTTP, WebSocket, UDP, serie): botoneras, tally, contadores, sensores.\n- Procesar video o audio en Python (numpy, OpenCV, **GStreamer**): una tarjeta del grafo. Un efecto, un filtro o un análisis de video que no está en `video_modulos`: ver «Video» abajo.\n- Automatizar («cuando pasa X, hacé Y») lo que los disparadores (`alert_types`) no cubren: escuchar eventos del estudio y llamar herramientas.\n- Un gráfico animado a pedido que el repertorio no tiene (con lógica, datos de afuera o dibujado cuadro a cuadro): `@plugin.grafico` (`help {\"topic\": \"graficos\"}`, ejemplo `ejemplo-grafico`).\n- Un DOCUMENTO DE IDENTIDAD que no es el DNI argentino (una licencia de conducir, el documento de otro país, una credencial con QR): `@plugin.documento` (abajo, ejemplo `documento-aamva`). El tótem lo ofrece en sus campos `documento`. Una cédula con zona MRZ en el dorso (OACI TD1) ya la lee `mrz-td1` de fábrica; a un plugin le llegan también los renglones de un dorso (formato «MRZ», tres renglones separados por salto de línea, ya validados) si sus `formatos` lo incluyen o están vacíos.\n\n## El camino\n1. **Qué hay**: `dispositivos_listar` (cámaras y micrófonos con su `gst` listo para un pipeline, y USB/HID/serie con vid:pid). Si no sabés cómo se le habla al equipo: buscá el protocolo (WebSearch si lo tenés) y/o escribí un plugin de exploración (abajo).\n2. **Arrancá de un molde**: `plugin_listar` (los `ejemplos` con su `categoria`) → `plugin_ver {\"id\": \"<ejemplo>\"}` y, si se parece a lo que hay que hacer, `plugin_desde_ejemplo {\"ejemplo\", \"id\"}` y cambiá lo que haga falta. Los moldes: `ejemplo-video-gst` (efecto, filtro o análisis de video con GStreamer), `ejemplo-automatizacion` (escuchar el estudio y actuar), `ejemplo-equipo-red` (un aparato con protocolo de texto por TCP, con simulador), `ejemplo-basico` (todo lo que puede un plugin: tarjeta, filtro de audio, entrada, panel, control). Para equipos: `ejemplo-ptz-uvc`, `ejemplo-360`, `ejemplo-director`, y los listos para usar (VISCA, TSL, Stream Deck, MIDI, OSC, Bosch DCN).\n3. **Escribilo**: `plugin_escribir {\"id\", \"manifiesto\": {\"nombre\", \"descripcion\", \"dependencias\": [...], \"config\": {...}}, \"archivos\": {\"plugin.py\": \"...\"}}`.\n4. **Probalo sin tocar el aire**: `plugin_probar {\"id\"}` → informe (lo declarado, tarjetas con ms por cuadro y qué cambiaron, entradas con cuadros por segundo, controles, eventos, registro con los errores de Python). Si `ok` es false o algo no cierra, arreglá y volvé a probar. `controles: [{\"nombre\", \"args\"}]` llama controles; `ptz: true` mueve el equipo un instante.\n5. **Activalo**: `plugin_activar {\"id\"}`. Sus entradas aparecen solas (escena del manifiesto o «Plugins»), su PTZ queda como el de esa entrada (`ptz_*` y la botonera andan igual), sus tarjetas se ponen con `plugin_tarjeta` (o en `video_pipeline` con `{\"tipo\": \"plugin\", \"plugin\", \"tarjeta\", \"parametros\"}`) y se gradúan con `video_tarjeta_ajustar {\"id\": \"<id de la tarjeta>\", \"params\": {\"parametros\": {\"fuerza\": 0.5}}}` (o los parámetros sueltos: `{\"fuerza\": 0.5}`). Una entrada que no está al aire solo se dibuja cuando alguien la mira: para verificar, capturá dos veces (la primera puede ser un cuadro viejo).\n6. **Verificá en vivo**: `video_estado {\"entrada\"}`, `imagen_preguntar`, `plugin_registro`, `plugin_control {\"id\"}` (info de sus medios), `plugin_eventos`.\n7. **Contale al operador** qué hace y cómo se usa. Si después cambiás el código: `plugin_escribir` + `plugin_reiniciar`.\n\n## El SDK (`import ba_plugin as ba`)\n```python\nimport ba_plugin as ba\nplugin = ba.Plugin()                     # plugin.config (dict de plugin.json), plugin.datos (carpeta propia)\n\n# ENTRADAS (video y/o audio). a) un pipeline de GStreamer que corre la app (lo más barato, sin copias):\nplugin.entrada(\"Rally\", gst=\"avfvideosrc device-index=1\", escena=\"Sala\")          # +gst_audio=\"osxaudiosrc ...\"\n# b) cuadros hechos en Python (numpy RGBA (alto, ancho, 4) uint8; audio float32 (n, canales)):\ne = plugin.entrada(\"Pelota\", video=True, audio=True)\ne.enviar_video(arr, fps=30); e.enviar_audio(muestras, tasa=48000, canales=2)    # en un hilo de @plugin.al_iniciar\n\n# TARJETAS: se cambia el cuadro EN EL LUGAR (memoria compartida); rápido (numpy vectorizado, nada de bucles por píxel)\n@plugin.tarjeta(\"negativo\", descripcion=\"...\", parametros={\"fuerza\": 1.0})\ndef negativo(cuadro, params):            # cuadro.array() -> (alto, ancho, 4) RGBA del tamaño del lienzo\n    a = cuadro.array(); a[..., :3] = 255 - a[..., :3]\n@plugin.tarjeta(\"ganancia\", medio=\"audio\", parametros={\"db\": -6})\ndef ganancia(bloque, params): bloque.array()[:] *= 10 ** (params[\"db\"] / 20)   # (muestras, canales) float32\n\n# PTZ de una entrada (de este plugin o una que ya exista): velocidades -1..1\n@plugin.ptz(\"Rally\")\nclass Ptz:\n    capacidades = {\"panTilt\": True, \"zoom\": True, \"home\": True, \"presets\": 8}\n    def mover(self, pan, tilt, zoom): ...\n    def parar(self): ...\n    def home(self): ...\n    def ir_a_preset(self, n): ...; def guardar_preset(self, n): ...   # también enfocar(v), auto_foco(b)\n\n@plugin.control(\"modo\", descripcion=\"...\", parametros={\"modo\": \"auto|manual\"})   # plugin_control\ndef modo(args): return {\"ok\": True}\n\n# GRÁFICOS ANIMADOS (help {\"topic\": \"graficos\"}): aparecen en Gráficos y Rótulos como plugin-<id>-<nombre>\n@plugin.grafico(\"marcador\", ancho=1000, alto=420, parametros=[{\"clave\": \"puntos\", \"tipo\": \"datos\", \"porDefecto\": \"Sí: 3\"}])\ndef marcador(valores): return {\"declarativo\": {...}}          # o {\"qml\": \"...\"}; o def f(lienzo, ms, valores) con numpy\n\n# PANEL: la interfaz del operador (la dibuja la app; plugin_panel la maneja igual). Los valores se guardan solos.\nplugin.panel([\n    ba.seccion(\"Seguimiento\"),\n    ba.interruptor(\"seguir\", \"Seguir al que habla\", defecto=True),\n    ba.deslizador(\"suavidad\", \"Suavidad\", 0, 1, defecto=0.5),\n    ba.opcion(\"modo\", \"Modo\", [\"auto\", \"manual\"]),\n    ba.boton(\"calibrar\", \"Calibrar\", al_tocar=calibrar),        # también texto(), numero()\n    ba.indicador(\"caras\", \"Caras vistas\"), ba.medidor(\"confianza\", \"Confianza\", 0, 1),\n])\nplugin.valores[\"suavidad\"]                                      # lo que puso el operador\n@plugin.al_cambiar(\"modo\")\ndef al_modo(valor): ...\nplugin.mostrar(\"caras\", 3)                                      # indicadores en vivo (se puede llamar en cada cuadro)\n\nplugin.evento(\"hablando\", {\"angulo\": 37, \"persona\": 2})        # canal de datos (con hora)\n@plugin.escuchar(\"*/hablando\")                                  # \"kandao-1/hablando\", \"*/x\", \"id/*\" (los propios también llegan)\ndef al_hablar(datos, de): ...\n\nplugin.llamar(\"scene_switch\", {\"name\": \"Exterior\"})             # CUALQUIER herramienta del sistema (las tuyas)\n\n# DOCUMENTOS DE IDENTIDAD (docs/funciones/DOCUMENTOS.md): la app lee el código de barras de la cámara (zxing) y,\n# si no es un tipo de fábrica (dni-ar), te pasa {formato, texto, bytes}. Devolvés los datos normalizados o None\n# (no es tuyo). Queda como el tipo «plugin:<id>/licencia» (documento_tipos; se elige en el campo del tótem).\n@plugin.documento(\"licencia\", titulo=\"Licencia de conducir (EE.UU.)\", formatos=[\"PDF417\"], pais=\"US\",\n                  como_se_dice=\"tu licencia\", ejemplos=[{\"formato\": \"PDF417\", \"texto\": \"@\\n...ANSI 636000...\"}])\ndef licencia(codigo):                    # codigo[\"texto\"] (str), codigo[\"bytes\"] (bytes), codigo[\"formato\"]\n    if \"ANSI \" not in codigo[\"texto\"]: return None\n    return {\"numero\": \"...\", \"apellido\": \"...\", \"nombres\": \"...\", \"nacimiento\": \"1990-03-15\",   # fechas en ISO\n            \"vencimiento\": \"...\", \"sexo\": \"F\", \"extra\": {\"estado\": \"CA\"}}   # sin `numero` = no lo leyó\n# plugin_probar corre los `ejemplos` (SINTÉTICOS: nunca datos de una persona real) y muestra qué devolvió.\n# Los datos son sensibles: no los mandes a ningún servicio de afuera ni los imprimas enteros en el registro.\nplugin.aviso(\"texto\", \"warning\"); plugin.estado(\"conectado a la Rally\"); plugin.secreto(\"clave\")  # claves cifradas\n@plugin.al_iniciar / @plugin.al_terminar / @plugin.cada(segundos) / @plugin.al_cambiar_config\nplugin.correr()                                                 # al final\n```\nEquipos (`from ba_plugin import dispositivos as d`; dependencias `pyusb`, `libusb-package`, `hidapi`, `pyserial`):\n- `d.usb_listar()` → `[{\"vid\": \"046d\", \"pid\": \"0881\", \"fabricante\", \"producto\", \"serie\", \"bus\", \"direccion\", \"uvc\": true}]` (vid/pid en hex, texto); `d.hid_listar()` → `[{vid, pid, producto, fabricante, uso, ruta}]`; `d.serie_listar()` → `[{puerto, descripcion, vid, pid, serie}]`.\n- `uvc = d.UVC.abrir(\"046d\", \"0881\")`: `uvc.info()` (terminal de cámara, unidades de extensión con su GUID, rangos), `uvc.mover(pan, tilt, zoom)` / `uvc.parar()` (UVC estándar), `uvc.ir_a(pan=, tilt=, zoom=)`, y lo propio de la marca: `uvc.unidades()`, `uvc.xu_explorar(unidad)` (qué selectores contestan), `uvc.xu_leer(unidad, selector)`, `uvc.xu_escribir(unidad, selector, bytes)`. No le saca la imagen al sistema: se mueve mientras se ve.\n- `h = d.hid_abrir(vid, pid)`: `h.write(bytes)`, `h.read(64, 100)`.\n\n## Video: un efecto, un filtro o un análisis que el grafo no trae\nPrimero `video_modulos {\"buscar\": ...}`: si GStreamer ya lo tiene, es una tarjeta `gst` y listo. Si no (un efecto propio, una corrección rara, contar personas, detectar movimiento, leer un tablero), **programalo vos como una tarjeta de plugin**: es la tarjeta «plugin» del grafo de video (el módulo `baplugin`), corre en la cadena de la entrada como cualquier otra, y el código corre en el proceso del plugin (si se cuelga, la imagen pasa igual y la emisión sigue).\n\nAdentro de la tarjeta podés usar numpy y **GStreamer entero desde Python** (`from ba_plugin import gst as bagst`; el programa trae los bindings): cadenas de módulos y **elementos de GStreamer propios escritos en Python**. Mínimo:\n```python\nimport ba_plugin as ba\nfrom ba_plugin import gst as bagst\nplugin = ba.Plugin()\n\n@bagst.elemento(\"baumbral\", propiedades={\"nivel\": 128})     # un GstBase.BaseTransform de verdad\ndef umbral(a, props):                                          # a: (alto, ancho, 4) RGBA, sin copiar\n    gris = a[..., :3].mean(axis=2) > props[\"nivel\"]\n    a[..., :3] = (gris * 255).astype(\"uint8\")[..., None]\n\n@plugin.tarjeta(\"umbral\", parametros={\"nivel\": 128})\ndef tarjeta(cuadro, params):\n    c = bagst.cadena(\"baumbral name=u ! videobalance contrast=1.2\")   # una por tarjeta puesta; se arma una vez\n    c.procesar(cuadro)                                                 # el resultado queda en el cuadro\n    c.poner(\"u\", nivel=int(params[\"nivel\"]))                           # cambiar en vivo sin rearmar\n\nplugin.correr()\n```\nSin GStreamer también vale: `@plugin.tarjeta` y numpy sobre `cuadro.array()`. Un análisis NO cambia la imagen: mide sobre `cuadro.array()[::8, ::8]` cada pocos cuadros, `plugin.mostrar` en su panel y `plugin.evento(\"movimiento\", {...})` (con histéresis; nunca un evento por cuadro).\n\nEl camino completo: `plugin_desde_ejemplo {\"ejemplo\": \"ejemplo-video-gst\", \"id\": \"mi-efecto\"}` (o `plugin_escribir`) → `plugin_probar {\"id\"}` (ms por cuadro de cada tarjeta, a 320x180: en 1080p son ~30 veces más; tiene que quedar bien por debajo de un cuadro) → `plugin_activar` → `plugin_tarjeta {\"id\", \"tarjeta\", \"entrada\"}` (queda en el grafo como «Plugin · <tarjeta>»; en la página Video se ve, se mueve y se gradúa como las demás) → `video_tarjeta_ajustar {\"id\": \"<id de la tarjeta>\", \"params\": {\"nivel\": 90}}` → `foto_fuente` para ver. Costos en 1080p: pasar por una cadena ~1 ms, `videobalance` ~8, `gaussianblur` ~35 (demasiado: achicá o elegí otro), numpy en uint16 y contiguo 1-3 ms (en float o con `a[..., :3]` sobre el cuadro entero, 20).\n\n## Recetas\n- **PTZ raro**: entrada `gst` con la cámara (`dispositivos_listar` da el `avfvideosrc device-index=N`) + `@plugin.ptz` que habla UVC/XU/HID. Primero probá UVC estándar (`uvc.mover`); si no se mueve, explorá las XU (un control \"explorar\" que devuelva `uvc.info()` y `xu_explorar`) y buscá el protocolo de ese modelo.\n- **Partir una imagen en varias entradas** (dos ojos de pez en un cuadro, 2x2 de un grabador): una sola entrada y en su grafo tarjetas `recorte` + `salida` (cada salida es una fuente con nombre). No abras el mismo dispositivo dos veces.\n- **Desdoblar un ojo de pez / coser 360**: tarjeta de plugin con OpenCV (`opencv-python-headless`): calculá los mapas UNA vez (`cv2.fisheye.initUndistortRectifyMap` o `cv2.remap` con mapas propios) y aplicá `cv2.remap` por cuadro. Si se hace pesado, que la entrada venga más chica.\n- **Varios equipos iguales**: un plugin por equipo (copiá con `plugin_desde_ejemplo` o `plugin_escribir`) con su `config` (número de serie, IP) y su `escena`; o uno que declare N entradas.\n- **Quién habla / director**: cada plugin de equipo publica `plugin.evento(\"hablando\", {...})` (ojo: si hay un director corriendo que escucha `*/hablando`, también lo recibe; en pruebas usá otro canal o su `config.de`); un plugin director `@plugin.escuchar(\"*/hablando\")` decide (tiempo mínimo en cada plano, no cortar a mitad de frase) y usa `plugin.llamar(...)`: `scene_switch`, el compositor con `video_tarjeta_ajustar` (capas), `ptz_*` para apuntar otra cámara. Preguntale al operador si lo quiere automático o con confirmación (`operator_ask`).\n- **Audio de un equipo**: entrada con `gst_audio` o `enviar_audio`; tarjetas de audio sobre cualquier fuente con `plugin_tarjeta {\"fuente\"}`.\n- **Automatización** (molde `ejemplo-automatizacion`): `@plugin.escuchar(\"aire/escena\")` (los temas: `eventos_temas`) y `plugin.llamar(...)`; poné `\"herramientas\": [...]` en el plugin.json con lo único que puede llamar. Un control «simular» que recorra los casos deja probarlo con `plugin_probar {\"controles\": [...]}` (las llamadas al sistema salen en el informe sin ejecutarse).\n- **Un aparato por la red** (molde `ejemplo-equipo-red`): conexión en un hilo de `al_iniciar` con timeout y reconexión con espera creciente, órdenes con respuesta, lo que manda solo como `plugin.evento`, y un simulador del aparato adentro (`modo: simulador`) para probarlo sin el equipo.\n\n## Reglas\n- Nada bloquea para siempre: todo con timeout; los bucles en hilos de `al_iniciar` y mirando `plugin.andando`.\n- Las tarjetas tienen que ser rápidas (un cuadro dura 1000/fps ms del lienzo: 33 ms a 30 fps, 16 ms a 60; y es en serie con el video): numpy vectorizado; si tarda, sale el cuadro anterior. Si el plugin solo tiene que MEDIR (color, brillo, quién está), que mida cada pocos cuadros sobre una versión achicada (`a[::8, ::8]`) y aplique lo que calcula con una tarjeta gst (`plugin.llamar(\"video_tarjeta_ajustar\", ...)` sobre un `videobalance`): procesar el cuadro entero en Python en cada cámara carga la máquina y traba la interfaz.\n- `print` va al registro (`plugin_registro`); usá `plugin.estado(...)` para lo que tiene que ver el operador.\n- **Todo plugin que el operador tenga que manejar lleva `plugin.panel`** (lo que se ajusta: deslizadores, interruptores, opciones; lo que se hace: botones; lo que pasa: indicadores y medidores). Los humanos usan el sistema igual que vos: nada de \"pedímelo por el chat\". `@plugin.control` queda para lo que pide el asistente con argumentos (y también aparece como botón).\n- Las bibliotecas van en `dependencias` (pip, se bajan a la carpeta del plugin: portable, sobreviven a las actualizaciones). **numpy ya viene con el programa** (declararlo no cuesta nada); la primera vez que se baja algo grande (opencv) puede tardar un par de minutos.\n- Claves de equipos (usuario, contraseña, token de la API de la marca): nunca por el chat ni en `config`. Declaralas en plugin.json (`\"secretos\": [{\"clave\": \"clave\", \"etiqueta\": \"Clave de la cámara\"}]`), pedilas con `plugin_credenciales {\"id\"}` (formulario seguro en la barra) y en el plugin `plugin.secreto(\"clave\")` (None si todavía no están: que espere y lo diga con `plugin.estado`)."
+      "texto": "**Nunca contestes «no se puede» por un equipo raro o un pedido que las herramientas no cubren: escribí un plugin.** Un plugin es un programa en Python que corre en su propio proceso (si se cae, la emisión sigue y se reinicia solo) y le suma al sistema lo que haga falta. Lo escribís vos; el operador no programa.\n\n**Dónde están**: cada plugin es una carpeta en `Datos/Plugins/<id>/` (`plugin_listar` da la ruta en `carpeta`): `plugin.json` (manifiesto), `plugin.py` (el código), `_libs/` (sus bibliotecas de pip), `datos/` (lo que guarde) y su registro en `Logs/plugins/<id>.log`. Viven en los datos, no en el programa: sobreviven a las actualizaciones. Los ejemplos vienen con el programa (`plugin_listar` → `ejemplos`); en la interfaz, página **Plugins** (riel) → «Nuevo desde un ejemplo». No escribas archivos a mano en esa carpeta: usá `plugin_escribir` (valida el id y las rutas).\n\nCasos típicos:\n- Una cámara USB con un PTZ que \"solo anda con la app de la marca\" (Logitech Rally, Jabra, Huddly, OBSBOT…): se ve como una webcam (UVC) y el PTZ va por controles UVC estándar, por una **unidad de extensión UVC** (XU) propia o por HID.\n- Cámaras 360 / ojo de pez (Kandao, Insta360, Ricoh): una o dos imágenes de 180°; hay que partirlas, desdoblarlas o coserlas, y a veces traen datos (hacia dónde habla alguien).\n- Varios equipos que trabajan juntos (tres cámaras de sala que detectan quién habla): un plugin por equipo publica eventos y otro plugin \"director\" los junta y maneja el estudio.\n- Cualquier equipo con una API propia (HTTP, WebSocket, UDP, serie): botoneras, tally, contadores, sensores.\n- Procesar video o audio en Python (numpy, OpenCV, **GStreamer**): una tarjeta del grafo. Un efecto, un filtro o un análisis de video que no está en `video_modulos`: ver «Video» abajo.\n- Automatizar («cuando pasa X, hacé Y») lo que los disparadores (`alert_types`) no cubren: escuchar eventos del estudio y llamar herramientas.\n- Un gráfico animado a pedido que el repertorio no tiene (con lógica, datos de afuera o dibujado cuadro a cuadro): `@plugin.grafico` (`help {\"topic\": \"graficos\"}`, ejemplo `ejemplo-grafico`).\n- Un DOCUMENTO DE IDENTIDAD que no es el DNI argentino (una licencia de conducir, el documento de otro país, una credencial con QR): `@plugin.documento` (abajo, ejemplo `documento-aamva`). El tótem lo ofrece en sus campos `documento`. Una cédula con zona MRZ en el dorso (OACI TD1) ya la lee `mrz-td1` de fábrica; a un plugin le llegan también los renglones de un dorso (formato «MRZ», tres renglones separados por salto de línea, ya validados) si sus `formatos` lo incluyen o están vacíos.\n\n## El camino\n1. **Qué hay**: `dispositivos_listar` (cámaras y micrófonos con su `gst` listo para un pipeline, y USB/HID/serie con vid:pid). Si no sabés cómo se le habla al equipo: buscá el protocolo (WebSearch si lo tenés) y/o escribí un plugin de exploración (abajo).\n2. **Arrancá de un molde**: `plugin_listar` (los `ejemplos` con su `categoria`) → `plugin_ver {\"id\": \"<ejemplo>\"}` y, si se parece a lo que hay que hacer, `plugin_desde_ejemplo {\"ejemplo\", \"id\"}` y cambiá lo que haga falta. Los moldes: `ejemplo-video-gst` (efecto, filtro o análisis de video con GStreamer), `ejemplo-automatizacion` (escuchar el estudio y actuar), `ejemplo-equipo-red` (un aparato con protocolo de texto por TCP, con simulador), `ejemplo-basico` (todo lo que puede un plugin: tarjeta, filtro de audio, entrada, panel, control). Para equipos: `ejemplo-ptz-uvc`, `ejemplo-360`, `ejemplo-director`, y los listos para usar (VISCA, TSL, Stream Deck, MIDI, OSC, Bosch DCN).\n3. **Escribilo**: `plugin_escribir {\"id\", \"manifiesto\": {\"nombre\", \"descripcion\", \"dependencias\": [...], \"config\": {...}}, \"archivos\": {\"plugin.py\": \"...\"}}`.\n4. **Probalo sin tocar el aire**: `plugin_probar {\"id\"}` → informe (lo declarado, tarjetas con ms por cuadro y qué cambiaron, entradas con cuadros por segundo, controles, eventos, registro con los errores de Python). Si `ok` es false o algo no cierra, arreglá y volvé a probar. `controles: [{\"nombre\", \"args\"}]` llama controles; `ptz: true` mueve el equipo un instante.\n5. **Activalo**: `plugin_activar {\"id\"}`. Sus entradas aparecen solas (escena del manifiesto o «Plugins»), su PTZ queda como el de esa entrada (`ptz_*` y la botonera andan igual), sus tarjetas se ponen con `plugin_tarjeta` (o en `video_pipeline` con `{\"tipo\": \"plugin\", \"plugin\", \"tarjeta\", \"parametros\"}`) y se gradúan con `video_tarjeta_ajustar {\"id\": \"<id de la tarjeta>\", \"params\": {\"parametros\": {\"fuerza\": 0.5}}}` (o los parámetros sueltos: `{\"fuerza\": 0.5}`). Una entrada que no está al aire solo se dibuja cuando alguien la mira: para verificar, capturá dos veces (la primera puede ser un cuadro viejo).\n6. **Verificá en vivo**: `video_estado {\"entrada\"}`, `imagen_preguntar`, `plugin_registro`, `plugin_control {\"id\"}` (info de sus medios), `plugin_eventos`.\n7. **Contale al operador** qué hace y cómo se usa. Si después cambiás el código: `plugin_escribir` + `plugin_reiniciar`.\n\n## El SDK (`import ba_plugin as ba`)\n```python\nimport ba_plugin as ba\nplugin = ba.Plugin()                     # plugin.config (dict de plugin.json), plugin.datos (carpeta propia)\n\n# ENTRADAS (video y/o audio). a) un pipeline de GStreamer que corre la app (lo más barato, sin copias):\nplugin.entrada(\"Rally\", gst=\"avfvideosrc device-index=1\", escena=\"Sala\")          # +gst_audio=\"osxaudiosrc ...\"\n# b) cuadros hechos en Python (numpy RGBA (alto, ancho, 4) uint8; audio float32 (n, canales)):\ne = plugin.entrada(\"Pelota\", video=True, audio=True)\ne.enviar_video(arr, fps=30); e.enviar_audio(muestras, tasa=48000, canales=2)    # en un hilo de @plugin.al_iniciar\n\n# TARJETAS: se cambia el cuadro EN EL LUGAR (memoria compartida); rápido (numpy vectorizado, nada de bucles por píxel)\n@plugin.tarjeta(\"negativo\", descripcion=\"...\", parametros={\"fuerza\": 1.0})\ndef negativo(cuadro, params):            # cuadro.array() -> (alto, ancho, 4) RGBA del tamaño del lienzo\n    a = cuadro.array(); a[..., :3] = 255 - a[..., :3]\n@plugin.tarjeta(\"ganancia\", medio=\"audio\", parametros={\"db\": -6})\ndef ganancia(bloque, params): bloque.array()[:] *= 10 ** (params[\"db\"] / 20)   # (muestras, canales) float32\n\n# PTZ de una entrada (de este plugin o una que ya exista): velocidades -1..1\n@plugin.ptz(\"Rally\")\nclass Ptz:\n    capacidades = {\"panTilt\": True, \"zoom\": True, \"home\": True, \"presets\": 8}\n    def mover(self, pan, tilt, zoom): ...\n    def parar(self): ...\n    def home(self): ...\n    def ir_a_preset(self, n): ...; def guardar_preset(self, n): ...   # también enfocar(v), auto_foco(b)\n\n@plugin.control(\"modo\", descripcion=\"...\", parametros={\"modo\": \"auto|manual\"})   # plugin_control\ndef modo(args): return {\"ok\": True}\n\n# GRÁFICOS ANIMADOS (help {\"topic\": \"graficos\"}): aparecen en Gráficos y Rótulos como plugin-<id>-<nombre>\n@plugin.grafico(\"marcador\", ancho=1000, alto=420, parametros=[{\"clave\": \"puntos\", \"tipo\": \"datos\", \"porDefecto\": \"Sí: 3\"}])\ndef marcador(valores): return {\"declarativo\": {...}}          # o {\"qml\": \"...\"}; o def f(lienzo, ms, valores) con numpy\n\n# PANEL: la interfaz del operador (la dibuja la app; plugin_panel la maneja igual). Los valores se guardan solos.\nplugin.panel([\n    ba.seccion(\"Seguimiento\"),\n    ba.interruptor(\"seguir\", \"Seguir al que habla\", defecto=True),\n    ba.deslizador(\"suavidad\", \"Suavidad\", 0, 1, defecto=0.5),\n    ba.opcion(\"modo\", \"Modo\", [\"auto\", \"manual\"]),\n    ba.boton(\"calibrar\", \"Calibrar\", al_tocar=calibrar),        # también texto(), numero()\n    ba.indicador(\"caras\", \"Caras vistas\"), ba.medidor(\"confianza\", \"Confianza\", 0, 1),\n])\nplugin.valores[\"suavidad\"]                                      # lo que puso el operador\n@plugin.al_cambiar(\"modo\")\ndef al_modo(valor): ...\nplugin.mostrar(\"caras\", 3)                                      # indicadores en vivo (se puede llamar en cada cuadro)\n\nplugin.evento(\"hablando\", {\"angulo\": 37, \"persona\": 2})        # canal de datos (con hora)\n@plugin.escuchar(\"*/hablando\")                                  # \"kandao-1/hablando\", \"*/x\", \"id/*\" (los propios también llegan)\ndef al_hablar(datos, de): ...\n\nplugin.llamar(\"scene_switch\", {\"name\": \"Exterior\"})             # CUALQUIER herramienta del sistema (las tuyas)\n\n# DOCUMENTOS DE IDENTIDAD (docs/funciones/DOCUMENTOS.md): la app lee el código de barras de la cámara (zxing) y,\n# si no es un tipo de fábrica (dni-ar), te pasa {formato, texto, bytes}. Devolvés los datos normalizados o None\n# (no es tuyo). Queda como el tipo «plugin:<id>/licencia» (identidad_tipos; se elige en el campo del tótem).\n@plugin.documento(\"licencia\", titulo=\"Licencia de conducir (EE.UU.)\", formatos=[\"PDF417\"], pais=\"US\",\n                  como_se_dice=\"tu licencia\", ejemplos=[{\"formato\": \"PDF417\", \"texto\": \"@\\n...ANSI 636000...\"}])\ndef licencia(codigo):                    # codigo[\"texto\"] (str), codigo[\"bytes\"] (bytes), codigo[\"formato\"]\n    if \"ANSI \" not in codigo[\"texto\"]: return None\n    return {\"numero\": \"...\", \"apellido\": \"...\", \"nombres\": \"...\", \"nacimiento\": \"1990-03-15\",   # fechas en ISO\n            \"vencimiento\": \"...\", \"sexo\": \"F\", \"extra\": {\"estado\": \"CA\"}}   # sin `numero` = no lo leyó\n# plugin_probar corre los `ejemplos` (SINTÉTICOS: nunca datos de una persona real) y muestra qué devolvió.\n# Los datos son sensibles: no los mandes a ningún servicio de afuera ni los imprimas enteros en el registro.\nplugin.aviso(\"texto\", \"warning\"); plugin.estado(\"conectado a la Rally\"); plugin.secreto(\"clave\")  # claves cifradas\n@plugin.al_iniciar / @plugin.al_terminar / @plugin.cada(segundos) / @plugin.al_cambiar_config\nplugin.correr()                                                 # al final\n```\nEquipos (`from ba_plugin import dispositivos as d`; dependencias `pyusb`, `libusb-package`, `hidapi`, `pyserial`):\n- `d.usb_listar()` → `[{\"vid\": \"046d\", \"pid\": \"0881\", \"fabricante\", \"producto\", \"serie\", \"bus\", \"direccion\", \"uvc\": true}]` (vid/pid en hex, texto); `d.hid_listar()` → `[{vid, pid, producto, fabricante, uso, ruta}]`; `d.serie_listar()` → `[{puerto, descripcion, vid, pid, serie}]`.\n- `uvc = d.UVC.abrir(\"046d\", \"0881\")`: `uvc.info()` (terminal de cámara, unidades de extensión con su GUID, rangos), `uvc.mover(pan, tilt, zoom)` / `uvc.parar()` (UVC estándar), `uvc.ir_a(pan=, tilt=, zoom=)`, y lo propio de la marca: `uvc.unidades()`, `uvc.xu_explorar(unidad)` (qué selectores contestan), `uvc.xu_leer(unidad, selector)`, `uvc.xu_escribir(unidad, selector, bytes)`. No le saca la imagen al sistema: se mueve mientras se ve.\n- `h = d.hid_abrir(vid, pid)`: `h.write(bytes)`, `h.read(64, 100)`.\n\n## Video: un efecto, un filtro o un análisis que el grafo no trae\nPrimero `video_modulos {\"buscar\": ...}`: si GStreamer ya lo tiene, es una tarjeta `gst` y listo. Si no (un efecto propio, una corrección rara, contar personas, detectar movimiento, leer un tablero), **programalo vos como una tarjeta de plugin**: es la tarjeta «plugin» del grafo de video (el módulo `baplugin`), corre en la cadena de la entrada como cualquier otra, y el código corre en el proceso del plugin (si se cuelga, la imagen pasa igual y la emisión sigue).\n\nAdentro de la tarjeta podés usar numpy y **GStreamer entero desde Python** (`from ba_plugin import gst as bagst`; el programa trae los bindings): cadenas de módulos y **elementos de GStreamer propios escritos en Python**. Mínimo:\n```python\nimport ba_plugin as ba\nfrom ba_plugin import gst as bagst\nplugin = ba.Plugin()\n\n@bagst.elemento(\"baumbral\", propiedades={\"nivel\": 128})     # un GstBase.BaseTransform de verdad\ndef umbral(a, props):                                          # a: (alto, ancho, 4) RGBA, sin copiar\n    gris = a[..., :3].mean(axis=2) > props[\"nivel\"]\n    a[..., :3] = (gris * 255).astype(\"uint8\")[..., None]\n\n@plugin.tarjeta(\"umbral\", parametros={\"nivel\": 128})\ndef tarjeta(cuadro, params):\n    c = bagst.cadena(\"baumbral name=u ! videobalance contrast=1.2\")   # una por tarjeta puesta; se arma una vez\n    c.procesar(cuadro)                                                 # el resultado queda en el cuadro\n    c.poner(\"u\", nivel=int(params[\"nivel\"]))                           # cambiar en vivo sin rearmar\n\nplugin.correr()\n```\nSin GStreamer también vale: `@plugin.tarjeta` y numpy sobre `cuadro.array()`. Un análisis NO cambia la imagen: mide sobre `cuadro.array()[::8, ::8]` cada pocos cuadros, `plugin.mostrar` en su panel y `plugin.evento(\"movimiento\", {...})` (con histéresis; nunca un evento por cuadro).\n\nEl camino completo: `plugin_desde_ejemplo {\"ejemplo\": \"ejemplo-video-gst\", \"id\": \"mi-efecto\"}` (o `plugin_escribir`) → `plugin_probar {\"id\"}` (ms por cuadro de cada tarjeta, a 320x180: en 1080p son ~30 veces más; tiene que quedar bien por debajo de un cuadro) → `plugin_activar` → `plugin_tarjeta {\"id\", \"tarjeta\", \"entrada\"}` (queda en el grafo como «Plugin · <tarjeta>»; en la página Video se ve, se mueve y se gradúa como las demás) → `video_tarjeta_ajustar {\"id\": \"<id de la tarjeta>\", \"params\": {\"nivel\": 90}}` → `foto_fuente` para ver. Costos en 1080p: pasar por una cadena ~1 ms, `videobalance` ~8, `gaussianblur` ~35 (demasiado: achicá o elegí otro), numpy en uint16 y contiguo 1-3 ms (en float o con `a[..., :3]` sobre el cuadro entero, 20).\n\n## Recetas\n- **PTZ raro**: entrada `gst` con la cámara (`dispositivos_listar` da el `avfvideosrc device-index=N`) + `@plugin.ptz` que habla UVC/XU/HID. Primero probá UVC estándar (`uvc.mover`); si no se mueve, explorá las XU (un control \"explorar\" que devuelva `uvc.info()` y `xu_explorar`) y buscá el protocolo de ese modelo.\n- **Partir una imagen en varias entradas** (dos ojos de pez en un cuadro, 2x2 de un grabador): una sola entrada y en su grafo tarjetas `recorte` + `salida` (cada salida es una fuente con nombre). No abras el mismo dispositivo dos veces.\n- **Desdoblar un ojo de pez / coser 360**: tarjeta de plugin con OpenCV (`opencv-python-headless`): calculá los mapas UNA vez (`cv2.fisheye.initUndistortRectifyMap` o `cv2.remap` con mapas propios) y aplicá `cv2.remap` por cuadro. Si se hace pesado, que la entrada venga más chica.\n- **Varios equipos iguales**: un plugin por equipo (copiá con `plugin_desde_ejemplo` o `plugin_escribir`) con su `config` (número de serie, IP) y su `escena`; o uno que declare N entradas.\n- **Quién habla / director**: cada plugin de equipo publica `plugin.evento(\"hablando\", {...})` (ojo: si hay un director corriendo que escucha `*/hablando`, también lo recibe; en pruebas usá otro canal o su `config.de`); un plugin director `@plugin.escuchar(\"*/hablando\")` decide (tiempo mínimo en cada plano, no cortar a mitad de frase) y usa `plugin.llamar(...)`: `scene_switch`, el compositor con `video_tarjeta_ajustar` (capas), `ptz_*` para apuntar otra cámara. Preguntale al operador si lo quiere automático o con confirmación (`operator_ask`).\n- **Audio de un equipo**: entrada con `gst_audio` o `enviar_audio`; tarjetas de audio sobre cualquier fuente con `plugin_tarjeta {\"fuente\"}`.\n- **Automatización** (molde `ejemplo-automatizacion`): `@plugin.escuchar(\"aire/escena\")` (los temas: `eventos_temas`) y `plugin.llamar(...)`; poné `\"herramientas\": [...]` en el plugin.json con lo único que puede llamar. Un control «simular» que recorra los casos deja probarlo con `plugin_probar {\"controles\": [...]}` (las llamadas al sistema salen en el informe sin ejecutarse).\n- **Un aparato por la red** (molde `ejemplo-equipo-red`): conexión en un hilo de `al_iniciar` con timeout y reconexión con espera creciente, órdenes con respuesta, lo que manda solo como `plugin.evento`, y un simulador del aparato adentro (`modo: simulador`) para probarlo sin el equipo.\n\n## Reglas\n- Nada bloquea para siempre: todo con timeout; los bucles en hilos de `al_iniciar` y mirando `plugin.andando`.\n- Las tarjetas tienen que ser rápidas (un cuadro dura 1000/fps ms del lienzo: 33 ms a 30 fps, 16 ms a 60; y es en serie con el video): numpy vectorizado; si tarda, sale el cuadro anterior. Si el plugin solo tiene que MEDIR (color, brillo, quién está), que mida cada pocos cuadros sobre una versión achicada (`a[::8, ::8]`) y aplique lo que calcula con una tarjeta gst (`plugin.llamar(\"video_tarjeta_ajustar\", ...)` sobre un `videobalance`): procesar el cuadro entero en Python en cada cámara carga la máquina y traba la interfaz.\n- `print` va al registro (`plugin_registro`); usá `plugin.estado(...)` para lo que tiene que ver el operador.\n- **Todo plugin que el operador tenga que manejar lleva `plugin.panel`** (lo que se ajusta: deslizadores, interruptores, opciones; lo que se hace: botones; lo que pasa: indicadores y medidores). Los humanos usan el sistema igual que vos: nada de \"pedímelo por el chat\". `@plugin.control` queda para lo que pide el asistente con argumentos (y también aparece como botón).\n- Las bibliotecas van en `dependencias` (pip, se bajan a la carpeta del plugin: portable, sobreviven a las actualizaciones). **numpy ya viene con el programa** (declararlo no cuesta nada); la primera vez que se baja algo grande (opencv) puede tardar un par de minutos.\n- Claves de equipos (usuario, contraseña, token de la API de la marca): nunca por el chat ni en `config`. Declaralas en plugin.json (`\"secretos\": [{\"clave\": \"clave\", \"etiqueta\": \"Clave de la cámara\"}]`), pedilas con `plugin_credenciales {\"id\"}` (formulario seguro en la barra) y en el plugin `plugin.secreto(\"clave\")` (None si todavía no están: que espere y lo diga con `plugin.estado`)."
     },
     {
       "id": "camaras_red",
@@ -1605,7 +1605,7 @@
       "id": "tiempos",
       "titulo": "Latencias: la cadena de demoras y cómo trabajan los plugins",
       "resumen": "Cuánto tarda cada cosa, por qué, y qué plugin rompe la cadena en la GPU.",
-      "texto": "## De afuera hacia adentro\n1. `tiempos_mapa`: de cada entrada a cada salida, cuánto agrega cada nodo (entrada, tarjeta, módulo de audio, escena, mezcla, salida) y lo acumulado. `salidas[].camino` es el camino más lento: por ahí se empieza.\n2. `tiempos_pipeline {\"entrada\"}`: la entrada sospechosa por dentro, elemento por elemento (unos segundos de sondas; no toca el aire). Leé primero `hallazgos`: ya vienen razonados, por gravedad, con la tarjeta culpable.\n3. `tiempos_plugin {\"entrada\", \"tarjeta\"}`: la tarjeta culpable, cómo trabaja (sus memorias, propiedades, documentación) y lo que hace en esta cadena. `tiempos_plugin {\"elemento\"}` de las alternativas para comparar (`interior.gpu`).\n4. Si cambiaste algo, `tiempos_pipeline` otra vez y compará. Para ver en el tiempo: `tiempos_evento_agregar` (una nota) y `tiempos_evento_impacto`.\n\n## Cómo leer lo medido\n- `agrega_ms` = edad del cuadro a la salida del elemento menos a la entrada. Cuenta lo que TARDA y lo que RETIENE (un filtro temporal que guarda cuadros agrega aunque procese rápido). El `ms_por_cuadro` que informa un plugin es solo lo que tarda.\n- `memoria_*` es lo que negoció; `puede_*` lo que sabe usar. Un cruce (`baja` de la GPU a RAM, `sube` de RAM a la GPU) copia el cuadro entero: en 1080p son ~8 MB por cuadro, más CPU y ancho de memoria. Una **ida y vuelta** (baja y vuelve a subir) casi siempre es un plugin que solo trabaja en RAM entre dos que trabajan en la GPU.\n- Si un plugin solo acepta «sistema»: no tiene versión GPU; buscá otro (video_modulos, las variantes gl/d3d12) o ponelo al principio o al final de la cadena, donde el video ya está en RAM, para no partirla.\n- Si `puede` GPU pero negoció RAM: lo que tiene al lado lo obligó (otro plugin solo-RAM pegado, o un formato que la GPU no maneja).\n- `declara_ms` es lo que el elemento le dice al pipeline (con eso compensa el estudio). `declara_menos`: tarda más de lo que declara; si la diferencia se acerca al colchón de la entrada, los cuadros llegan tarde a la mezcla → subir el colchón (`latencia_ms` de la entrada) o cambiar el plugin.\n- `conversion_cpu`: videoconvert/videoscale en RAM. Muchos ms en 1080p = conviene que lo anterior entregue el formato que pide lo que sigue.\n- Una cola con `nivel_cola_ms` alto está guardando video: algo de después va lento o espera.\n\n## Resolución: que cada entrada entregue lo que se ve\n`resolucion_plan {\"entrada\"}` cruza dónde se ve la entrada (su tamaño más grande en las escenas) con cada tarjeta y la cámara: la superres que agranda algo que ya cubre lo que se ve, el PTZ después de la superres, el zoom digital que estira pocos píxeles, la cámara que entrega de más o de menos (con el modo que conviene), los pocos cps. Los mismos hallazgos pintan las tarjetas (amarillo / naranja / rojo) en Video y en Latencias. Los modos reales de cada cámara (crudo, MJPEG, H.264 y quién decodifica): `video_devices {\"device\"}`; todo lo que anuncia: `dispositivos_video`.\n\n## Contale al operador\nEn castellano y con la consecuencia: «la disolución por movimiento retiene 800 ms (24 cuadros) y trabaja en RAM: obliga a bajar y subir el video de la GPU». Proponé el cambio y esperá el OK antes de tocar una tarjeta al aire."
+      "texto": "## De afuera hacia adentro\n1. `tiempos_mapa`: de cada entrada a cada salida, cuánto agrega cada nodo (entrada, tarjeta, módulo de audio, escena, mezcla, salida) y lo acumulado. `salidas[].camino` es el camino más lento: por ahí se empieza.\n2. `tiempos_pipeline {\"entrada\"}`: la entrada sospechosa por dentro, elemento por elemento (unos segundos de sondas; no toca el aire). Leé primero `hallazgos`: ya vienen razonados, por gravedad, con la tarjeta culpable.\n3. `tiempos_plugin {\"entrada\", \"tarjeta\"}`: la tarjeta culpable, cómo trabaja (sus memorias, propiedades, documentación) y lo que hace en esta cadena. `tiempos_plugin {\"elemento\"}` de las alternativas para comparar (`interior.gpu`).\n4. Si cambiaste algo, `tiempos_pipeline` otra vez y compará. Para ver en el tiempo: `tiempos_evento_agregar` (una nota) y `tiempos_evento_impacto`.\n\n## Cómo leer lo medido\n- `agrega_ms` = edad del cuadro a la salida del elemento menos a la entrada. Cuenta lo que TARDA y lo que RETIENE (un filtro temporal que guarda cuadros agrega aunque procese rápido). El `ms_por_cuadro` que informa un plugin es solo lo que tarda.\n- `memoria_*` es lo que negoció; `puede_*` lo que sabe usar. Un cruce (`baja` de la GPU a RAM, `sube` de RAM a la GPU) copia el cuadro entero: en 1080p son ~8 MB por cuadro, más CPU y ancho de memoria. Una **ida y vuelta** (baja y vuelve a subir) casi siempre es un plugin que solo trabaja en RAM entre dos que trabajan en la GPU.\n- Si un plugin solo acepta «sistema»: no tiene versión GPU; buscá otro (video_modulos, las variantes gl/d3d12) o ponelo al principio o al final de la cadena, donde el video ya está en RAM, para no partirla.\n- Si `puede` GPU pero negoció RAM: lo que tiene al lado lo obligó (otro plugin solo-RAM pegado, o un formato que la GPU no maneja).\n- `declara_ms` es lo que el elemento le dice al pipeline (con eso compensa el estudio). `declara_menos`: tarda más de lo que declara; si la diferencia se acerca al colchón de la entrada, los cuadros llegan tarde a la mezcla → subir el colchón (`latencia_ms` de la entrada) o cambiar el plugin.\n- `conversion_cpu`: videoconvert/videoscale en RAM. Muchos ms en 1080p = conviene que lo anterior entregue el formato que pide lo que sigue.\n- Una cola con `nivel_cola_ms` alto está guardando video: algo de después va lento o espera.\n\n## Resolución: que cada entrada entregue lo que se ve\n`resolucion_plan {\"entrada\"}` cruza dónde se ve la entrada (su tamaño más grande en las escenas) con cada tarjeta y la cámara: la superres que agranda algo que ya cubre lo que se ve, el PTZ después de la superres, el zoom digital que estira pocos píxeles, la cámara que entrega de más o de menos (con el modo que conviene), los pocos cps. Los mismos hallazgos pintan las tarjetas (amarillo / naranja / rojo) en Video y en Latencias. Los modos reales de cada cámara (crudo, MJPEG, H.264 y quién decodifica): `video_devices {\"device\"}`; todo lo que anuncia: `dispositivos_video_caps`.\n\n## Contale al operador\nEn castellano y con la consecuencia: «la disolución por movimiento retiene 800 ms (24 cuadros) y trabaja en RAM: obliga a bajar y subir el video de la GPU». Proponé el cambio y esperá el OK antes de tocar una tarjeta al aire."
     },
     {
       "id": "diagnostico",
@@ -1869,7 +1869,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "que roles hay agentes disponibles",
+        "propias": "que roles hay configurados agentes disponibles",
         "porPrefijo": "agente automatico rol ia bot trabajador delegar encargar"
       },
       "donde": {
@@ -5203,7 +5203,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "deesser sibilancia ese silbido",
+        "propias": "deesser sibilancia sibilancias voz ese silbido",
         "porPrefijo": "audio sonido volumen nivel ganancia db decibeles mezcla mixer canal pista se escucha se oye suena"
       },
       "donde": {
@@ -5571,7 +5571,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "el microfono queda abierto se escucha todo lo de alrededor micro abierto compuerta gate ruido de fondo silencio respiracion",
+        "propias": "el microfono queda abierto cerrar cuando nadie habla se escucha todo lo de alrededor micro abierto compuerta gate ruido de fondo silencio respiracion",
         "porPrefijo": "audio sonido volumen nivel ganancia db decibeles mezcla mixer canal pista se escucha se oye suena"
       },
       "donde": {
@@ -5717,7 +5717,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "limitador limite pico clip saturacion proteger",
+        "propias": "limitador limite pico clip saturacion evitar sature proteger",
         "porPrefijo": "audio sonido volumen nivel ganancia db decibeles mezcla mixer canal pista se escucha se oye suena"
       },
       "donde": {
@@ -5775,7 +5775,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "matriz de mezcla ruteo envios a donde va cada fuente buses pistas",
+        "propias": "matriz de mezcla ruteo ruteadas envios a donde va cada fuente buses pistas",
         "porPrefijo": "audio sonido volumen nivel ganancia db decibeles mezcla mixer canal pista se escucha se oye suena"
       },
       "donde": {
@@ -5880,53 +5880,6 @@
         "asistente",
         "tecnico"
       ]
-    },
-    {
-      "nombre": "audio_mezclador_grupos",
-      "titulo": "Grupos del mezclador",
-      "categoria": "audio_rack",
-      "descripcion": "Los grupos de tiras del mezclador (tiras seguidas del mismo tipo: «Invitado 1…N (audio)», los remotos) y cuáles están compactados. Con `grupo` y `compacto`, compacta uno (sin faders: un bloque con una casilla por tira) o lo despliega, como el botón de su primera tira; con `grupo` y `mudo`, silencia o abre todo el grupo en la mezcla de la `salida` (cada una tiene la suya; sin ella, la por omisión); con `grupo` y `volumenDb`, el volumen general del grupo (un VCA de todas las salidas: mueve a todos juntos sin tocar el fader de cada uno, así las diferencias entre ellos quedan; 0 dB = como si no estuviera).",
-      "esquema": {
-        "type": "object",
-        "properties": {
-          "grupo": {
-            "type": "string",
-            "description": "la clave, como la lista esta herramienta"
-          },
-          "compacto": {
-            "type": "boolean"
-          },
-          "mudo": {
-            "type": "boolean"
-          },
-          "volumenDb": {
-            "type": "number",
-            "description": "de -60 a +12; 0 = sin cambio"
-          },
-          "salida": {
-            "type": "string",
-            "description": "Salida (id o nombre; `salidas_listar`). Sin ella, la por omisión (o la de quien llama)."
-          }
-        }
-      },
-      "clase": "escritura",
-      "hilo": "interfaz",
-      "soloLectura": false,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "grupos del mezclador tiras compactar desplegar compacto agrupar las tiras todo el grupo grupo mudo abrir el grupo",
-        "porPrefijo": "audio sonido volumen nivel ganancia db decibeles mezcla mixer canal pista se escucha se oye suena"
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpAudioTools.cpp",
-        "linea": 124
-      },
-      "roles": [
-        "asistente",
-        "tecnico"
-      ],
-      "porSalida": true
     },
     {
       "nombre": "audio_module_add",
@@ -6276,7 +6229,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "multibanda compresion por bandas",
+        "propias": "multibanda compresion comprimir cada banda por bandas separado",
         "porPrefijo": "audio sonido volumen nivel ganancia db decibeles mezcla mixer canal pista se escucha se oye suena"
       },
       "donde": {
@@ -6383,7 +6336,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "salidas de audio a donde sale",
+        "propias": "salidas de audio fisicas de esta maquina a donde sale",
         "porPrefijo": "audio sonido volumen nivel ganancia db decibeles mezcla mixer canal pista se escucha se oye suena"
       },
       "donde": {
@@ -7237,6 +7190,56 @@
       ]
     },
     {
+      "nombre": "mezclador_grupos",
+      "titulo": "Grupos del mezclador",
+      "categoria": "audio_rack",
+      "descripcion": "Los grupos de tiras del mezclador (tiras seguidas del mismo tipo: «Invitado 1…N (audio)», los remotos) y cuáles están compactados. Con `grupo` y `compacto`, compacta uno (sin faders: un bloque con una casilla por tira) o lo despliega, como el botón de su primera tira; con `grupo` y `mudo`, silencia o abre todo el grupo en la mezcla de la `salida` (cada una tiene la suya; sin ella, la por omisión); con `grupo` y `volumenDb`, el volumen general del grupo (un VCA de todas las salidas: mueve a todos juntos sin tocar el fader de cada uno, así las diferencias entre ellos quedan; 0 dB = como si no estuviera).",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "grupo": {
+            "type": "string",
+            "description": "la clave, como la lista esta herramienta"
+          },
+          "compacto": {
+            "type": "boolean"
+          },
+          "mudo": {
+            "type": "boolean"
+          },
+          "volumenDb": {
+            "type": "number",
+            "description": "de -60 a +12; 0 = sin cambio"
+          },
+          "salida": {
+            "type": "string",
+            "description": "Salida (id o nombre; `salidas_listar`). Sin ella, la por omisión (o la de quien llama)."
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "grupos del mezclador tiras compactar desplegar compacto agrupar las tiras todo el grupo grupo mudo abrir el grupo",
+        "porPrefijo": "audio sonido volumen nivel ganancia db decibeles mezcla mixer canal pista se escucha se oye suena"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpAudioTools.cpp",
+        "linea": 124
+      },
+      "roles": [
+        "asistente",
+        "tecnico"
+      ],
+      "porSalida": true,
+      "antes": [
+        "audio_mezclador_grupos"
+      ]
+    },
+    {
       "nombre": "mezclador_pestana",
       "titulo": "Mostrar la consola o la calibración en la ventana del Mezclador",
       "categoria": "audio_rack",
@@ -7386,7 +7389,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "seguridad contaminacion sesion permisos aprobacion",
+        "propias": "seguridad contaminacion sesion permisos aprobacion leyo chat invitados",
         "porPrefijo": ""
       },
       "donde": {
@@ -8181,7 +8184,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "editar pagina botonera",
+        "propias": "editar cambiar nombre tamaño pagina botonera",
         "porPrefijo": ""
       },
       "donde": {
@@ -8561,7 +8564,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "configuracion version anterior restaurar corrupta",
+        "propias": "configuracion version versiones anterior anteriores restaurar corrupta",
         "porPrefijo": ""
       },
       "donde": {
@@ -9250,7 +9253,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "interlock ptz camara al aire no mover bloqueo seguridad",
+        "propias": "interlock ptz trabar camara al aire no mover bloqueo seguridad",
         "porPrefijo": ""
       },
       "donde": {
@@ -9553,7 +9556,7 @@
       "destructiva": false,
       "idempotente": true,
       "etiquetas": {
-        "propias": "renombrar posicion cambiar comentario regrabar plano",
+        "propias": "renombrar posicion cambiar numero preset comentario regrabar plano",
         "porPrefijo": ""
       },
       "donde": {
@@ -10487,7 +10490,7 @@
       "nombre": "dcn_presentes_quorum",
       "titulo": "Presentes de Quórum desde la central",
       "categoria": "conferencia",
-      "descripcion": "Con `activo: true`, Quórum cuenta los presentes que dice la asistencia de la central (en vez del padrón del evento). Sin argumentos, dice cómo está y los dos números.",
+      "descripcion": "Con `activo: true`, Quórum cuenta los presentes que dice la asistencia de la central (en vez del padrón del evento). Sin argumentos, dice cómo está y los dos números. Para el detalle de presentes y ausentes por banca: dcn_asistencia.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -11126,7 +11129,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "que se puede configurar opciones disponibles",
+        "propias": "ajustes configuracion que se puede configurar opciones disponibles",
         "porPrefijo": "configuracion ajuste preferencia opcion parametro"
       },
       "donde": {
@@ -11548,7 +11551,7 @@
       "nombre": "web_tema",
       "titulo": "Tema de las interfaces web",
       "categoria": "control_web",
-      "descripcion": "El tema de todas las páginas de control (dashboard, botonera, presidencia, rótulos, corrección): sin `tema`, el actual y los que hay; con `tema` (un id), lo cambia en todos los aparatos sin recargar (como Servicios → Templates o Configuración).",
+      "descripcion": "El tema de todas las páginas de CONTROL (dashboard, botonera, presidencia, rótulos, corrección; para la apariencia de las páginas públicas del evento: evento_apariencia): sin `tema`, el actual y los que hay; con `tema` (un id), lo cambia en todos los aparatos sin recargar (como Servicios → Templates o Configuración).",
       "esquema": {
         "type": "object",
         "properties": {
@@ -11746,7 +11749,7 @@
       "nombre": "accounts_status",
       "titulo": "Estado de las cuentas",
       "categoria": "cuentas",
-      "descripcion": "Para YouTube, Twitch y Facebook: si hay credencial, si hay cuenta conectada (cual) y el PASO SIGUIENTE (`next`). Nunca devuelve secretos.",
+      "descripcion": "Para YouTube, Twitch y Facebook: si hay credencial, si hay cuenta conectada (cual) y el PASO SIGUIENTE (`next`) de la cuenta principal. Para listar varias cuentas por plataforma: cuentas_listar. Nunca devuelve secretos.",
       "esquema": {
         "type": "object",
         "properties": {}
@@ -11957,7 +11960,7 @@
       "nombre": "cuentas_listar",
       "titulo": "Las cuentas de cada plataforma",
       "categoria": "cuentas",
-      "descripcion": "Las cuentas de YouTube, Twitch y Facebook del aparato (puede haber varias por plataforma; la «principal» es la de la página de la plataforma), con su `estado`: conectada, sin_conectar, conectando, vencida (hay que reautorizarla con cuenta_conectar), sin_permiso (reautorizar) o sin_app (falta la app de la plataforma: account_setup_guide). Nunca devuelve secretos. `plataforma` filtra.",
+      "descripcion": "Las cuentas de YouTube, Twitch y Facebook del aparato (puede haber varias por plataforma; para el paso siguiente de conexión de la principal: accounts_status), con su `estado`: conectada, sin_conectar, conectando, vencida (hay que reautorizarla con cuenta_conectar), sin_permiso (reautorizar) o sin_app (falta la app de la plataforma: account_setup_guide). Nunca devuelve secretos. `plataforma` filtra.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -12551,7 +12554,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "pdf en la escena mostrar pdf en pantalla que pagina",
+        "propias": "pdf pdfs en la escena mostrar pdf en pantalla que pagina",
         "porPrefijo": ""
       },
       "donde": {
@@ -13191,7 +13194,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "agregar camara webcam capturadora",
+        "propias": "agregar camara a la escena webcam capturadora",
         "porPrefijo": "video camara webcam dispositivo entrada"
       },
       "donde": {
@@ -13304,7 +13307,7 @@
       ]
     },
     {
-      "nombre": "dispositivos_video",
+      "nombre": "dispositivos_video_caps",
       "titulo": "Todo lo que anuncia cada dispositivo de video",
       "categoria": "equipo",
       "descripcion": "Como gst-device-monitor, pero de la app: cada dispositivo de video con su API (mediafoundation, ksvideo, avf, v4l2), propiedades, el elemento que lo abre, si la app lo usa (`usable`; en Windows la misma cámara aparece también por KS y se usa la de Media Foundation), las `caps` crudas tal cual las anuncia, los `modos` interpretados (formato real y decodificador) y el `automatico` para el lienzo con su porqué. `device` para uno solo. Sirve para entender por qué una cámara no da lo que se espera.",
@@ -13326,7 +13329,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "gst device monitor caps formatos mjpeg h264 crudo resolucion modos de la camara por que no da 1080 30 api media foundation v4l2 avfoundation",
+        "propias": "capacidades camaras video gst device monitor caps formatos mjpeg h264 crudo resolucion modos de la camara por que no da 1080 30 api media foundation v4l2 avfoundation",
         "porPrefijo": ""
       },
       "donde": {
@@ -13336,6 +13339,9 @@
       "roles": [
         "asistente",
         "escenografo"
+      ],
+      "antes": [
+        "dispositivos_video"
       ]
     },
     {
@@ -13494,7 +13500,7 @@
       "nombre": "video_devices",
       "titulo": "Cámaras y capturadoras",
       "categoria": "equipo",
-      "descripcion": "Camaras USB, capturadoras y cualquier dispositivo de video (por GStreamer: V4L2 en Linux, Media Foundation en Windows, AVFoundation en macOS), del registro de la maquina: `name` es el nombre que les puso el operador, `tecnico` el del sistema, `conectado` si esta ahora. Con `device` (el value, el id o el nombre): sus `modos` (tamaño, cps, formato real: crudo, mjpeg, h264, h265; quién lo decodifica y si la GPU; `convertido_por_el_sistema`: un crudo que el sistema fabrica decodificando en la CPU) y `automatico` (el que se elige solo para el lienzo, con `porque`). Para todo lo que anuncia el dispositivo (API, propiedades, caps crudas): dispositivos_video. Para agregarla: video_input_add (`modo` = un `valor`).",
+      "descripcion": "Camaras USB, capturadoras y cualquier dispositivo de video (por GStreamer: V4L2 en Linux, Media Foundation en Windows, AVFoundation en macOS), del registro de la maquina: `name` es el nombre que les puso el operador, `tecnico` el del sistema, `conectado` si esta ahora. Con `device` (el value, el id o el nombre): sus `modos` (tamaño, cps, formato real: crudo, mjpeg, h264, h265; quién lo decodifica y si la GPU; `convertido_por_el_sistema`: un crudo que el sistema fabrica decodificando en la CPU) y `automatico` (el que se elige solo para el lienzo, con `porque`). Para todo lo que anuncia el dispositivo (API, propiedades, caps crudas): dispositivos_video_caps. Para agregarla: video_input_add (`modo` = un `valor`).",
       "esquema": {
         "type": "object",
         "properties": {
@@ -13608,50 +13614,6 @@
       ]
     },
     {
-      "nombre": "equipo_accion",
-      "titulo": "Hacerle algo a un equipo",
-      "categoria": "equipos",
-      "descripcion": "",
-      "esquema": {
-        "type": "object",
-        "required": [
-          "id",
-          "accion"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "El id del equipo (de equipos_listar: «red:192.168.1.90», «local:video:<id de la cámara>», «local:audio:<id del micrófono>», «local:salida:<id>», «ndi:<emisor>»…)."
-          },
-          "accion": {
-            "type": "string"
-          },
-          "args": {
-            "type": "object"
-          }
-        }
-      },
-      "clase": "escritura",
-      "hilo": "interfaz",
-      "soloLectura": false,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "hacer algo con un equipo funciones onvif operacion onvif ficha agregar camara explorar uvc pedir clave activar ptz",
-        "porPrefijo": ""
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpEquiposTools.cpp",
-        "linea": 148
-      },
-      "roles": [
-        "asistente"
-      ],
-      "origen": {
-        "descripcion": "sin_leer"
-      }
-    },
-    {
       "nombre": "equipo_configurar",
       "titulo": "Configurar un dispositivo",
       "categoria": "equipos",
@@ -13687,6 +13649,50 @@
       },
       "roles": [
         "asistente"
+      ]
+    },
+    {
+      "nombre": "equipo_funcion",
+      "titulo": "Hacerle algo a un equipo",
+      "categoria": "equipos",
+      "descripcion": "Corre la `accion` del equipo `id` con sus `args`. Las que hay, por tipo: … (? = opcional; equipo_ver da la descripción de cada una). Nunca pases una clave: usá «pedir_clave».",
+      "esquema": {
+        "type": "object",
+        "required": [
+          "id",
+          "accion"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "El id del equipo (de equipos_listar: «red:192.168.1.90», «local:video:<id de la cámara>», «local:audio:<id del micrófono>», «local:salida:<id>», «ndi:<emisor>»…)."
+          },
+          "accion": {
+            "type": "string"
+          },
+          "args": {
+            "type": "object"
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "hacer algo con un equipo funciones onvif operacion onvif ficha agregar camara explorar uvc pedir clave activar ptz",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpEquiposTools.cpp",
+        "linea": 148
+      },
+      "roles": [
+        "asistente"
+      ],
+      "antes": [
+        "equipo_accion"
       ]
     },
     {
@@ -13799,7 +13805,7 @@
       "nombre": "equipos_escanear",
       "titulo": "Buscar equipos",
       "categoria": "equipos",
-      "descripcion": "",
+      "descripcion": "Busca con un `detector` (…) o con todos. Devuelve cada equipo con su id, tipo y las acciones que se le pueden hacer (equipo_funcion).",
       "esquema": {
         "type": "object",
         "properties": {
@@ -13823,10 +13829,7 @@
       },
       "roles": [
         "asistente"
-      ],
-      "origen": {
-        "descripcion": "sin_leer"
-      }
+      ]
     },
     {
       "nombre": "equipos_listar",
@@ -13954,7 +13957,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "placa seguridad cuarto intermedio volvemos enseguida minuto de silencio cartel emergencia",
+        "propias": "placa poner encima del programa seguridad cuarto intermedio volvemos enseguida minuto de silencio cartel emergencia",
         "porPrefijo": ""
       },
       "donde": {
@@ -14090,7 +14093,7 @@
       ]
     },
     {
-      "nombre": "monitores_ver",
+      "nombre": "mesa_ver",
       "titulo": "Ver el programa y el preview (multipantalla)",
       "categoria": "escenas",
       "descripcion": "Las dos pantallas de una mesa de switcher, chicas: el PROGRAMA (lo que sale al aire) y el PREVIEW (la escena armada, la que sale con el próximo `preview_al_aire`), cada una con su escena y un cuadro JPEG como data URL (`imagen`, vacía si todavía no hay). Barata: usa los cuadros que ya tiene la interfaz. Para MIRAR con detalle, `foto_programa` o `foto_fuente`.",
@@ -14134,7 +14137,10 @@
         "vigilante"
       ],
       "porSalida": true,
-      "contenidoNoConfiableConGente": true
+      "contenidoNoConfiableConGente": true,
+      "antes": [
+        "monitores_ver"
+      ]
     },
     {
       "nombre": "preview_al_aire",
@@ -15162,6 +15168,172 @@
       ]
     },
     {
+      "nombre": "evento_apariencia",
+      "titulo": "El tema del evento en todas las páginas web",
+      "categoria": "evento",
+      "descripcion": "La cara del evento abierto en TODAS las páginas web: la del evento, invitados, la sesión remota (votar), las consultas del público, el tótem de registro, las pantallas de la sala y, con el alcance que se elija, las consolas de los operadores. `accion`: ver | cambiar {modo, colores, tipografia, radio, marca, alcance} | logo {archivo, cual: logo|logoClaro|favicon} | fuente {archivo, familia, peso, estilo} | quitar {que: logo|logoClaro|favicon|fuentes} | restablecer | migrar_sitio.",
+      "esquema": {
+        "type": "object",
+        "required": [
+          "accion"
+        ],
+        "properties": {
+          "accion": {
+            "type": "string",
+            "enum": [
+              "ver",
+              "cambiar",
+              "logo",
+              "fuente",
+              "quitar",
+              "restablecer",
+              "migrar_sitio"
+            ]
+          },
+          "modo": {
+            "type": "string",
+            "enum": [
+              "",
+              "claro",
+              "oscuro"
+            ]
+          },
+          "colores": {
+            "type": "object",
+            "properties": {
+              "acento": {
+                "type": "string"
+              },
+              "acentoTexto": {
+                "type": "string"
+              },
+              "fondo": {
+                "type": "string"
+              },
+              "superficie": {
+                "type": "string"
+              },
+              "texto": {
+                "type": "string"
+              },
+              "textoSuave": {
+                "type": "string"
+              }
+            }
+          },
+          "tipografia": {
+            "type": "object",
+            "properties": {
+              "texto": {
+                "type": "string"
+              },
+              "titulos": {
+                "type": "string"
+              }
+            }
+          },
+          "radio": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 32
+          },
+          "marca": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string"
+              },
+              "logo": {
+                "type": "string"
+              },
+              "logoClaro": {
+                "type": "string"
+              },
+              "favicon": {
+                "type": "string"
+              }
+            }
+          },
+          "alcance": {
+            "type": "object",
+            "properties": {
+              "publico": {
+                "type": "string",
+                "enum": [
+                  "nada",
+                  "acento",
+                  "todo"
+                ]
+              },
+              "control": {
+                "type": "string",
+                "enum": [
+                  "nada",
+                  "acento",
+                  "todo"
+                ]
+              }
+            }
+          },
+          "archivo": {
+            "type": "string",
+            "description": "ruta del archivo en esta máquina"
+          },
+          "cual": {
+            "type": "string",
+            "enum": [
+              "logo",
+              "logoClaro",
+              "favicon"
+            ]
+          },
+          "familia": {
+            "type": "string"
+          },
+          "peso": {
+            "type": "string",
+            "description": "400, 700 o un rango variable: «100 900»"
+          },
+          "estilo": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "italic"
+            ]
+          },
+          "que": {
+            "type": "string",
+            "enum": [
+              "logo",
+              "logoClaro",
+              "favicon",
+              "fuentes"
+            ]
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "tema colores tipografia letra logo favicon marca modo oscuro claro aspecto de las paginas web apariencia identidad visual personalizar la web",
+        "porPrefijo": "evento guion rundown escaleta programa del dia bloque cue orden del evento produccion"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpTemaTools.cpp",
+        "linea": 23
+      },
+      "roles": [
+        "asistente",
+        "organizador"
+      ],
+      "antes": [
+        "evento_tema"
+      ]
+    },
+    {
       "nombre": "evento_armar",
       "titulo": "Armar un evento entero de una vez",
       "categoria": "evento",
@@ -15881,7 +16053,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "preparar senal de ajuste barras tono placa antes de empezar fin de transmision",
+        "propias": "preparar senal de ajuste barras tono placa placas inicio cierre antes de empezar fin de transmision",
         "porPrefijo": "evento guion rundown escaleta programa del dia bloque cue orden del evento produccion"
       },
       "donde": {
@@ -15949,169 +16121,6 @@
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
         "linea": 510
-      },
-      "roles": [
-        "asistente",
-        "organizador"
-      ]
-    },
-    {
-      "nombre": "evento_tema",
-      "titulo": "El tema del evento en todas las páginas web",
-      "categoria": "evento",
-      "descripcion": "La cara del evento abierto en TODAS las páginas web: la del evento, invitados, la sesión remota (votar), las consultas del público, el tótem de registro, las pantallas de la sala y, con el alcance que se elija, las consolas de los operadores. `accion`: ver | cambiar {modo, colores, tipografia, radio, marca, alcance} | logo {archivo, cual: logo|logoClaro|favicon} | fuente {archivo, familia, peso, estilo} | quitar {que: logo|logoClaro|favicon|fuentes} | restablecer | migrar_sitio.",
-      "esquema": {
-        "type": "object",
-        "required": [
-          "accion"
-        ],
-        "properties": {
-          "accion": {
-            "type": "string",
-            "enum": [
-              "ver",
-              "cambiar",
-              "logo",
-              "fuente",
-              "quitar",
-              "restablecer",
-              "migrar_sitio"
-            ]
-          },
-          "modo": {
-            "type": "string",
-            "enum": [
-              "",
-              "claro",
-              "oscuro"
-            ]
-          },
-          "colores": {
-            "type": "object",
-            "properties": {
-              "acento": {
-                "type": "string"
-              },
-              "acentoTexto": {
-                "type": "string"
-              },
-              "fondo": {
-                "type": "string"
-              },
-              "superficie": {
-                "type": "string"
-              },
-              "texto": {
-                "type": "string"
-              },
-              "textoSuave": {
-                "type": "string"
-              }
-            }
-          },
-          "tipografia": {
-            "type": "object",
-            "properties": {
-              "texto": {
-                "type": "string"
-              },
-              "titulos": {
-                "type": "string"
-              }
-            }
-          },
-          "radio": {
-            "type": "integer",
-            "minimum": -1,
-            "maximum": 32
-          },
-          "marca": {
-            "type": "object",
-            "properties": {
-              "nombre": {
-                "type": "string"
-              },
-              "logo": {
-                "type": "string"
-              },
-              "logoClaro": {
-                "type": "string"
-              },
-              "favicon": {
-                "type": "string"
-              }
-            }
-          },
-          "alcance": {
-            "type": "object",
-            "properties": {
-              "publico": {
-                "type": "string",
-                "enum": [
-                  "nada",
-                  "acento",
-                  "todo"
-                ]
-              },
-              "control": {
-                "type": "string",
-                "enum": [
-                  "nada",
-                  "acento",
-                  "todo"
-                ]
-              }
-            }
-          },
-          "archivo": {
-            "type": "string",
-            "description": "ruta del archivo en esta máquina"
-          },
-          "cual": {
-            "type": "string",
-            "enum": [
-              "logo",
-              "logoClaro",
-              "favicon"
-            ]
-          },
-          "familia": {
-            "type": "string"
-          },
-          "peso": {
-            "type": "string",
-            "description": "400, 700 o un rango variable: «100 900»"
-          },
-          "estilo": {
-            "type": "string",
-            "enum": [
-              "normal",
-              "italic"
-            ]
-          },
-          "que": {
-            "type": "string",
-            "enum": [
-              "logo",
-              "logoClaro",
-              "favicon",
-              "fuentes"
-            ]
-          }
-        }
-      },
-      "clase": "escritura",
-      "hilo": "interfaz",
-      "soloLectura": false,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "tema colores tipografia letra logo favicon marca modo oscuro claro aspecto de las paginas web apariencia identidad visual personalizar la web",
-        "porPrefijo": "evento guion rundown escaleta programa del dia bloque cue orden del evento produccion"
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpTemaTools.cpp",
-        "linea": 23
       },
       "roles": [
         "asistente",
@@ -19325,7 +19334,7 @@
       ]
     },
     {
-      "nombre": "documento_leer",
+      "nombre": "identidad_leer",
       "titulo": "Leer un documento de identidad",
       "categoria": "identidad",
       "descripcion": "Busca códigos de barras (PDF417, QR, DataMatrix…) en el cuadro de una cámara (`video`: una clave de video, p. ej. «registro:1», la cámara del tótem del canal 1), en una imagen (`archivo` o `imagen_base64`) o en un texto ya leído (`texto`), y dice si es un documento de los tipos aceptados. Con `lado` lee también el DORSO (los renglones de la zona de lectura mecánica, con el modelo propio). Devuelve un RESUMEN (tipo, nombre, últimos tres dígitos): los datos completos no salen de la máquina.",
@@ -19386,10 +19395,13 @@
       "roles": [
         "asistente",
         "recepcion"
+      ],
+      "antes": [
+        "documento_leer"
       ]
     },
     {
-      "nombre": "documento_tipos",
+      "nombre": "identidad_tipos",
       "titulo": "Qué documentos de identidad entiende",
       "categoria": "identidad",
       "descripcion": "Los tipos de documento de identidad que se pueden leer por su código de barras: los de fábrica (el DNI argentino, `dni-ar`, y cualquier cédula con zona MRZ, `mrz-td1`) y los de los plugins que corren (`plugin:<plugin>/<tipo>`). Son los que se eligen en un campo `documento` de un tótem. `dorso`: si se puede leer la parte de atrás y con qué (el modelo local con visión o el modelo propio), o qué falta.",
@@ -19413,6 +19425,9 @@
       "roles": [
         "asistente",
         "recepcion"
+      ],
+      "antes": [
+        "documento_tipos"
       ]
     },
     {
@@ -19587,7 +19602,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "ver la interfaz de la app pantalla del operador",
+        "propias": "capturar ventana ver la interfaz de la app pantalla del operador",
         "porPrefijo": "captura pantallazo screenshot foto imagen mirar ver revisar vista previa como se ve"
       },
       "donde": {
@@ -20506,7 +20521,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "avisar en pantalla toast mensaje al operador",
+        "propias": "mostrar aviso avisar en pantalla toast mensaje al operador",
         "porPrefijo": "interfaz pantalla ventana app vista pestaña navegar"
       },
       "donde": {
@@ -20708,7 +20723,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "ir a la pestaña abrir seccion navegar mostrar pagina personas rostros",
+        "propias": "cambiar pagina del operador ir a la pestaña abrir seccion navegar mostrar pagina personas rostros",
         "porPrefijo": "interfaz pantalla ventana app vista pestaña navegar"
       },
       "donde": {
@@ -20780,7 +20795,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "ver la interfaz mirar la pantalla del aparato como se ve la pagina captura de la ventana revisar el gui algo se ve mal encimado cortado",
+        "propias": "foto captura ver la interfaz mirar la pantalla del aparato como se ve la pagina captura de la ventana revisar el gui algo se ve mal encimado cortado",
         "porPrefijo": "ventana monitor pantalla escritorio mover acomodar ordenar posicion tamaño multimonitor dos monitores segundo monitor puesto de trabajo"
       },
       "donde": {
@@ -21387,7 +21402,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "mover el proximo para atras volver a pasar f9",
+        "propias": "paso mover el proximo para atras volver a pasar f9",
         "porPrefijo": "linea de tiempo timeline escaleta rundown pasos piezas pronostico hora del evento conduccion guion del evento"
       },
       "donde": {
@@ -21566,7 +21581,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "que esta al aire que sigue entra solo hold vamos atrasados adelantados hard start corte de luz retoma",
+        "propias": "como viene estado de la linea que esta al aire que sigue entra solo hold vamos atrasados adelantados hard start corte de luz retoma",
         "porPrefijo": "linea de tiempo timeline escaleta rundown pasos piezas pronostico hora del evento conduccion guion del evento"
       },
       "donde": {
@@ -21706,7 +21721,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "hold frenar retener que no pase solo esperar automatico",
+        "propias": "hold pausar avance frenar retener que no pase solo esperar automatico",
         "porPrefijo": "linea de tiempo timeline escaleta rundown pasos piezas pronostico hora del evento conduccion guion del evento"
       },
       "donde": {
@@ -22140,7 +22155,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "mover el proximo para adelante saltear hasta f10 next",
+        "propias": "avanzar paso mover el proximo para adelante saltear hasta f10 next",
         "porPrefijo": "linea de tiempo timeline escaleta rundown pasos piezas pronostico hora del evento conduccion guion del evento"
       },
       "donde": {
@@ -22559,7 +22574,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "playlist play siguiente anterior parar auto next loop reproducir lista",
+        "propias": "playlist play siguiente anterior parar auto next loop reproducir lista saltar cancion tema pista",
         "porPrefijo": ""
       },
       "donde": {
@@ -23535,7 +23550,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "bancas oradores presenciales fila integrantes recinto",
+        "propias": "bancas quien habla oradores presenciales fila integrantes recinto",
         "porPrefijo": ""
       },
       "donde": {
@@ -23698,7 +23713,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "seguir microfono estado propuesta banca",
+        "propias": "seguir seguimiento microfono estado propuesta banca",
         "porPrefijo": ""
       },
       "donde": {
@@ -25017,7 +25032,7 @@
       "destructiva": false,
       "idempotente": true,
       "etiquetas": {
-        "propias": "",
+        "propias": "aplicar abrir poner activar una distribucion de pantallas acomodar ventanas en los monitores",
         "porPrefijo": "distribucion de pantallas layout de ventanas acomodar ventanas en los monitores mosaico grilla de ventanas varias pantallas guardar como estan las ventanas armar los monitores remotos en un monitor programa y previo multiview en otro monitor preset de pantallas"
       },
       "donde": {
@@ -25051,7 +25066,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "",
+        "propias": "borrar eliminar quitar una distribucion de pantallas layout guardado",
         "porPrefijo": "distribucion de pantallas layout de ventanas acomodar ventanas en los monitores mosaico grilla de ventanas varias pantallas guardar como estan las ventanas armar los monitores remotos en un monitor programa y previo multiview en otro monitor preset de pantallas"
       },
       "donde": {
@@ -25085,7 +25100,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "",
+        "propias": "capturar guardar acomodo actual como estan las ventanas ahora en los monitores",
         "porPrefijo": "distribucion de pantallas layout de ventanas acomodar ventanas en los monitores mosaico grilla de ventanas varias pantallas guardar como estan las ventanas armar los monitores remotos en un monitor programa y previo multiview en otro monitor preset de pantallas"
       },
       "donde": {
@@ -25111,7 +25126,7 @@
       "destructiva": false,
       "idempotente": true,
       "etiquetas": {
-        "propias": "",
+        "propias": "cerrar todas las ventanas de pantallas limpiar monitores salir del layout",
         "porPrefijo": "distribucion de pantallas layout de ventanas acomodar ventanas en los monitores mosaico grilla de ventanas varias pantallas guardar como estan las ventanas armar los monitores remotos en un monitor programa y previo multiview en otro monitor preset de pantallas"
       },
       "donde": {
@@ -25247,7 +25262,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "",
+        "propias": "crear nueva distribucion de pantallas armar layout de monitores ventanas del escenario",
         "porPrefijo": "distribucion de pantallas layout de ventanas acomodar ventanas en los monitores mosaico grilla de ventanas varias pantallas guardar como estan las ventanas armar los monitores remotos en un monitor programa y previo multiview en otro monitor preset de pantallas"
       },
       "donde": {
@@ -25508,7 +25523,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "",
+        "propias": "editar modificar cambiar una distribucion de pantallas layout de monitores",
         "porPrefijo": "distribucion de pantallas layout de ventanas acomodar ventanas en los monitores mosaico grilla de ventanas varias pantallas guardar como estan las ventanas armar los monitores remotos en un monitor programa y previo multiview en otro monitor preset de pantallas"
       },
       "donde": {
@@ -25534,7 +25549,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "",
+        "propias": "listar ver que distribuciones de pantallas layouts presets de ventanas hay guardados",
         "porPrefijo": "distribucion de pantallas layout de ventanas acomodar ventanas en los monitores mosaico grilla de ventanas varias pantallas guardar como estan las ventanas armar los monitores remotos en un monitor programa y previo multiview en otro monitor preset de pantallas"
       },
       "donde": {
@@ -26365,7 +26380,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "estan listos los que esperan probar camara y microfono antes prueba tecnica previa se escucha bien el invitado esta listo para salir",
+        "propias": "chequear lobby estan listos los que esperan probar camara y microfono antes prueba tecnica previa se escucha bien el invitado esta listo para salir",
         "porPrefijo": ""
       },
       "donde": {
@@ -27072,7 +27087,7 @@
       "nombre": "prompter_lista",
       "titulo": "Los teleprompters (varios, cada uno con su texto y su página)",
       "categoria": "prompter",
-      "descripcion": "Sin argumentos: los teleprompters del evento ({id, nombre, titulo cargado, corriendo, oradores}) y cuál está elegido. Cada uno tiene su texto, su velocidad y su página: el principal en /prompter/, los demás en /prompter/<id>/ (el enlace y el QR, en la página Teleprompter). `agregar: nombre` crea uno (queda elegido); `quitar: id` lo saca; `renombrar: {id, nombre}`; `elegir: id` lo elige. Las demás herramientas prompter_* y el cue «teleprompter» del guion reciben `prompter` (el id).",
+      "descripcion": "Sin argumentos: los teleprompters del evento ({id, nombre, titulo cargado, corriendo, oradores}) y cuál está elegido. Cada uno tiene su texto, su velocidad y su página: el principal en /prompter/, los demás en /prompter/<id>/ (el enlace y el QR, en la página Teleprompter). `agregar: nombre` crea uno (queda elegido); `quitar: id` lo saca; `renombrar: {id, nombre}`; `elegir: id` lo elige. Las demás herramientas prompter_* y el cue «teleprompter» del guion reciben `prompter` (el id). Para el detalle de reproducción (posición, velocidad, textos disponibles) de uno: prompter_estado.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -29143,142 +29158,6 @@
       ]
     },
     {
-      "nombre": "enlace_cancelar",
-      "titulo": "Cancelar la medición del enlace",
-      "categoria": "sala",
-      "descripcion": "Corta la medición del enlace que esté corriendo.",
-      "esquema": {
-        "type": "object",
-        "properties": {}
-      },
-      "clase": "escritura",
-      "hilo": "interfaz",
-      "soloLectura": false,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "cancelar cortar parar medicion del enlace test de velocidad",
-        "porPrefijo": ""
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpEnlaceTools.cpp",
-        "linea": 52
-      },
-      "roles": [
-        "asistente",
-        "recepcion",
-        "vigilante"
-      ]
-    },
-    {
-      "nombre": "enlace_estado",
-      "titulo": "Cómo está el enlace",
-      "categoria": "sala",
-      "descripcion": "El estado de la medición del enlace (sin túnel, libre o midiendo, con la fase y el avance), lo parcial mientras mide, la última medición (reposo, subida y bajada con sus escalones; si fue cancelada, también la última buena, con la que se hace la cuenta), el riesgo de medir ahora y la cuenta para el cupo de la sala (enlace_necesita).",
-      "esquema": {
-        "type": "object",
-        "properties": {}
-      },
-      "clase": "lectura",
-      "hilo": "interfaz",
-      "soloLectura": true,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "como esta el enlace velocidad de internet resultado de la medicion subida bajada latencia tunel",
-        "porPrefijo": ""
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpEnlaceTools.cpp",
-        "linea": 66
-      },
-      "roles": [
-        "asistente",
-        "recepcion",
-        "vigilante"
-      ]
-    },
-    {
-      "nombre": "enlace_medir",
-      "titulo": "Medir el enlace por el túnel",
-      "categoria": "sala",
-      "descripcion": "Mide el enlace por el túnel WireGuard hasta el eco del servidor (el camino real de los invitados): RTT en reposo, subida y bajada UDP en escalones (2, 5, 10, 20… Mbps hasta `tope_kbps`, de fábrica 100 Mbps; para cuando el enlace se llena) con el RTT, el jitter y la pérdida con carga. Con `tasa_kbps`, una sola tasa fija. Tarda ~15-30 s; seguila con enlace_estado.",
-      "esquema": {
-        "type": "object",
-        "properties": {
-          "confirmar": {
-            "type": "boolean",
-            "description": "el operador aceptó medir con invitados o al aire"
-          },
-          "tope_kbps": {
-            "type": "integer",
-            "minimum": 500,
-            "maximum": 1000000
-          },
-          "tasa_kbps": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1000000
-          }
-        }
-      },
-      "clase": "escritura",
-      "hilo": "interfaz",
-      "soloLectura": false,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "medir velocidad del enlace internet subida bajada ancho de banda speedtest test de velocidad tunel wireguard starlink latencia ping jitter perdida",
-        "porPrefijo": ""
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpEnlaceTools.cpp",
-        "linea": 23
-      },
-      "roles": [
-        "asistente",
-        "recepcion",
-        "vigilante"
-      ]
-    },
-    {
-      "nombre": "enlace_necesita",
-      "titulo": "Cuánto enlace necesita el evento",
-      "categoria": "sala",
-      "descripcion": "Cuánta subida y bajada hacen falta para `invitados` (de fábrica, el cupo de la sala) con la grilla como está («alta definición hasta N»), adentro del túnel y con los encabezados de WireGuard, y contra la última medición: veredicto (entra | justo | no_entra | sin_medir), por qué y hasta cuántos invitados entran con margen.",
-      "esquema": {
-        "type": "object",
-        "properties": {
-          "invitados": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 512
-          }
-        }
-      },
-      "clase": "lectura",
-      "hilo": "interfaz",
-      "soloLectura": true,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "cuanto internet hace falta alcanza el enlace cuantos invitados entran subida necesaria starlink",
-        "porPrefijo": ""
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpEnlaceTools.cpp",
-        "linea": 79
-      },
-      "roles": [
-        "asistente",
-        "recepcion",
-        "vigilante"
-      ],
-      "origen": {
-        "esquema": "inventario_anterior"
-      }
-    },
-    {
       "nombre": "gateway_estado",
       "titulo": "El gateway por dentro (para medir)",
       "categoria": "sala",
@@ -29336,6 +29215,148 @@
       "aire": {
         "cuando": "siempre",
         "por_que": "reinicia el gateway (corta a los invitados)"
+      }
+    },
+    {
+      "nombre": "internet_cancelar",
+      "titulo": "Cancelar la medición del enlace",
+      "categoria": "sala",
+      "descripcion": "Corta la medición del enlace de internet que esté corriendo (el resultado parcial queda en internet_estado).",
+      "esquema": {
+        "type": "object",
+        "properties": {}
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "cancelar cortar parar medicion del enlace test de velocidad",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpEnlaceTools.cpp",
+        "linea": 52
+      },
+      "roles": [
+        "asistente",
+        "recepcion",
+        "vigilante"
+      ],
+      "antes": [
+        "enlace_cancelar"
+      ]
+    },
+    {
+      "nombre": "internet_estado",
+      "titulo": "Cómo está el enlace",
+      "categoria": "sala",
+      "descripcion": "El estado de la medición del enlace (sin túnel, libre o midiendo, con la fase y el avance), lo parcial mientras mide, la última medición (reposo, subida y bajada con sus escalones; si fue cancelada, también la última buena, con la que se hace la cuenta), el riesgo de medir ahora y la cuenta para el cupo de la sala (internet_necesita).",
+      "esquema": {
+        "type": "object",
+        "properties": {}
+      },
+      "clase": "lectura",
+      "hilo": "interfaz",
+      "soloLectura": true,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "como esta el enlace velocidad de internet resultado de la medicion subida bajada latencia tunel",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpEnlaceTools.cpp",
+        "linea": 66
+      },
+      "roles": [
+        "asistente",
+        "recepcion",
+        "vigilante"
+      ],
+      "antes": [
+        "enlace_estado"
+      ]
+    },
+    {
+      "nombre": "internet_medir",
+      "titulo": "Medir el enlace por el túnel",
+      "categoria": "sala",
+      "descripcion": "Mide el enlace por el túnel WireGuard hasta el eco del servidor (el camino real de los invitados): RTT en reposo, subida y bajada UDP en escalones (2, 5, 10, 20… Mbps hasta `tope_kbps`, de fábrica 100 Mbps; para cuando el enlace se llena) con el RTT, el jitter y la pérdida con carga. Con `tasa_kbps`, una sola tasa fija. Tarda ~15-30 s; seguila con internet_estado.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "confirmar": {
+            "type": "boolean",
+            "description": "el operador aceptó medir con invitados o al aire"
+          },
+          "tope_kbps": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 1000000
+          },
+          "tasa_kbps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "medir_internet medir velocidad del enlace internet subida bajada ancho de banda speedtest test de velocidad tunel wireguard starlink latencia ping jitter perdida",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpEnlaceTools.cpp",
+        "linea": 23
+      },
+      "roles": [
+        "asistente",
+        "recepcion",
+        "vigilante"
+      ],
+      "antes": [
+        "enlace_medir"
+      ]
+    },
+    {
+      "nombre": "internet_necesita",
+      "titulo": "Cuánto enlace necesita el evento",
+      "categoria": "sala",
+      "descripcion": "Cuánta subida y bajada hacen falta para `invitados` (de fábrica, el cupo de la sala) con la grilla como está («alta definición hasta N»), adentro del túnel y con los encabezados de WireGuard, y contra la última medición: veredicto (entra | justo | no_entra | sin_medir), por qué y hasta cuántos invitados entran con margen.",
+      "esquema": {
+        "type": "object",
+        "properties": {}
+      },
+      "clase": "lectura",
+      "hilo": "interfaz",
+      "soloLectura": true,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "cuanto internet hace falta alcanza el enlace cuantos invitados entran subida necesaria starlink",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpEnlaceTools.cpp",
+        "linea": 79
+      },
+      "roles": [
+        "asistente",
+        "recepcion",
+        "vigilante"
+      ],
+      "antes": [
+        "enlace_necesita"
+      ],
+      "origen": {
+        "esquema": "sin_leer"
       }
     },
     {
@@ -29990,7 +30011,7 @@
       "nombre": "prueba_sala_arrancar",
       "titulo": "Arrancar una prueba de sala",
       "categoria": "sala",
-      "descripcion": "Simulacro antes del evento: entran `participantes` de prueba por el camino real de los invitados (video con su número y voz sintética) durante `minutos`, para ver si la máquina y la red aguantan. Con `hinchada` (de fábrica, si viene en el programa) los genera esta máquina; si no, devuelve la URL y la credencial de prueba para un generador externo. `decodificar`: cuánto del video que vuelve decodifica el probador («muestra», de fábrica: unos pocos, lo justo para ver que el retorno llega bien sin cargar la máquina que genera; «nada»: solo envía; «todo»: cada uno decodifica lo suyo). `otras_maquinas` > 0 reparte los N entre esta y otras PC: devuelve en `reparto` el código (BAGEN1.…) que se pega en la otra app (prueba_sala_generar) o la línea de hinchada para correr allá.",
+      "descripcion": "Simulacro antes del evento: entran `participantes` de prueba por el camino real de los invitados (video con su número y voz sintética) durante `minutos`, para ver si la máquina y la red aguantan. Con `hinchada` (de fábrica, si viene en el programa) los genera esta máquina; si no, devuelve la URL y la credencial de prueba para un generador externo. `decodificar`: cuánto del video que vuelve decodifica el probador («muestra», de fábrica: unos pocos, lo justo para ver que el retorno llega bien sin cargar la máquina que genera; «nada»: solo envía; «todo»: cada uno decodifica lo suyo). `otras_maquinas` > 0 reparte los N entre esta y otras PC: devuelve en `reparto` el código (BAGEN1.…) que se pega en la otra app (prueba_sala_generar) o la línea de hinchada para correr allá. Para medir el tope por escalones (o contra otro equipo): capacidad_arrancar.",
       "esquema": {
         "type": "object",
         "required": [
@@ -30027,7 +30048,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "prueba de sala simulacro prueba de carga ensayo con gente participantes de prueba hinchada aguanta la maquina la red",
+        "propias": "prueba de sala simulacro ensayo cronometrado con gente participantes simulados camino del invitado",
         "porPrefijo": ""
       },
       "donde": {
@@ -30357,7 +30378,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "enlace invitacion link para entrar compartir acceso url de la sala url de la conferencia",
+        "propias": "enlace de entrada invitacion link para entrar compartir acceso url de la sala url de la conferencia",
         "porPrefijo": "sala videollamada reunion conferencia webrtc invitados lobby"
       },
       "donde": {
@@ -30501,7 +30522,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "se cayo un invitado se desconecto se fue quien quedo quien esta en la sala en la conferencia conectados lista de gente cuanta gente cuantos hay cuantos son quienes estan esperando en el lobby estado de la sala estado de la conferencia",
+        "propias": "como viene la conferencia se cayo un invitado se desconecto se fue quien quedo quien esta en la sala en la conferencia conectados lista de gente cuanta gente cuantos hay cuantos son quienes estan esperando en el lobby estado de la sala estado de la conferencia",
         "porPrefijo": "sala videollamada reunion conferencia webrtc invitados lobby"
       },
       "donde": {
@@ -31064,7 +31085,7 @@
       "nombre": "salida_destino_asignar",
       "titulo": "Asignar un vivo o un destino a una salida",
       "categoria": "salidas",
-      "descripcion": "Un destino más de la salida (`salida`; sin ella, la de quien llama o la por omisión): el vivo `vivo` (vivos_listar) de la cuenta `cuenta` de `plataforma` (en Twitch, sin `vivo`: el canal), o uno genérico con `url` (rtmp://, rtmps://, srt://, rist://) y `clave` (va cifrada). Pide la ingesta a la plataforma (en YouTube enlaza un stream si el vivo no tiene) y queda guardado como los demás destinos (vuelve tras un corte de luz). No lo arranca: stream_start con `destino` (su id). Si otro destino (de esta u otra salida) ya manda a ese vivo, no se asigna y el error dice cuál. Con `id` reemplaza a ese destino.",
+      "descripcion": "Un destino más de la salida (`salida`; sin ella, la de quien llama o la por omisión): el vivo `vivo` (vivos_listar) de la cuenta `cuenta` de `plataforma` (en Twitch, sin `vivo`: el canal), o uno genérico con `url` (rtmp://, rtmps://, srt://, rist://) y `clave` (va cifrada). Pide la ingesta a la plataforma (en YouTube enlaza un stream si el vivo no tiene) y queda guardado como los demás destinos (vuelve tras un corte de luz). No lo arranca: stream_start con `destino` (su id). Si otro destino (de esta u otra salida) ya manda a ese vivo, no se asigna y el error dice cuál. Con `id` reemplaza a ese destino. Para destinos manuales con opciones SRT/respaldo: stream_destino_agregar.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -31299,7 +31320,7 @@
       "nombre": "stream_destino_agregar",
       "titulo": "Agregar o cambiar un destino de transmisión",
       "categoria": "salidas",
-      "descripcion": "Un destino adicional: `nombre`, `url` (rtmp://, rtmps://, srt:// o rist://), `clave` (se guarda cifrada; mejor que la cargue el operador en Salidas > + Destino…, donde no la ves; en SRT es la passphrase, en RTMP la stream key), `respaldo`. SRT: `modo` (caller, listener, rendezvous) y `latencia_ms` (120 en LAN, 4× el ping por internet). `url_respaldo`: el punto de ingest de respaldo de la plataforma (la misma clave; sale a los dos a la vez con el mismo codificador; \"\" lo saca). Con `id` de uno existente, lo cambia (stream_destino_editar es lo mismo).",
+      "descripcion": "Un destino adicional: `nombre`, `url` (rtmp://, rtmps://, srt:// o rist://), `clave` (se guarda cifrada; mejor que la cargue el operador en Salidas > + Destino…, donde no la ves; en SRT es la passphrase, en RTMP la stream key), `respaldo`. SRT: `modo` (caller, listener, rendezvous) y `latencia_ms` (120 en LAN, 4× el ping por internet). `url_respaldo`: el punto de ingest de respaldo de la plataforma (la misma clave; sale a los dos a la vez con el mismo codificador; \"\" lo saca). Con `id` de uno existente, lo cambia (stream_destino_editar es lo mismo). Para asignar un vivo de YouTube/Twitch/Facebook de una cuenta: salida_destino_asignar.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -32320,7 +32341,7 @@
       "nombre": "capacidad_arrancar",
       "titulo": "Arrancar una prueba de capacidad (cuántos invitados aguanta)",
       "categoria": "sistema",
-      "descripcion": "Prueba cuántos invitados aguanta un sistema. `prueba`: «este_equipo» (invitados de prueba generados acá contra esta misma conferencia, por escalones 10, 20, 40, 60, 80… hasta `tope` o hasta que se degrade), «remoto» (lo mismo contra OTRO BroadcastAppliance que está recibiendo: `codigo` es el que muestra el otro, empieza con BACAP1.) o «internet» (la conexión: el túnel WireGuard si está y el camino de los invitados por pinggy; con `prender_pinggy` lo prende si está apagado y lo apaga al terminar). `decodificar` (este_equipo y remoto): cuánto del video que vuelve decodifica hinchada («muestra», de fábrica: unos pocos, para ver que el retorno llega bien sin cargar la máquina que genera; «nada»: solo envía; «todo»). Remoto con `minutos`: una prueba de sala contra la otra PC (N de una vez); varias PC pueden generar contra la misma pegando el mismo código. Lo de esta máquina (CPU, red, ficha) viaja al otro con cada pedido de su medida y queda en su informe. Seguila con capacidad_estado (con `serie`: los gráficos de CPU y red de los dos lados).",
+      "descripcion": "Prueba cuántos invitados aguanta un sistema. `prueba`: «este_equipo» (invitados de prueba generados acá contra esta misma conferencia, por escalones 10, 20, 40, 60, 80… hasta `tope` o hasta que se degrade), «remoto» (lo mismo contra OTRO BroadcastAppliance que está recibiendo: `codigo` es el que muestra el otro, empieza con BACAP1.) o «internet» (la conexión: el túnel WireGuard si está y el camino de los invitados por pinggy; con `prender_pinggy` lo prende si está apagado y lo apaga al terminar). `decodificar` (este_equipo y remoto): cuánto del video que vuelve decodifica hinchada («muestra», de fábrica: unos pocos, para ver que el retorno llega bien sin cargar la máquina que genera; «nada»: solo envía; «todo»). Remoto con `minutos`: una prueba de sala contra la otra PC (N de una vez); varias PC pueden generar contra la misma pegando el mismo código. Lo de esta máquina (CPU, red, ficha) viaja al otro con cada pedido de su medida y queda en su informe. Para un simulacro cronometrado de N invitados en el evento abierto: prueba_sala_arrancar. Seguila con capacidad_estado (con `serie`: los gráficos de CPU y red de los dos lados).",
       "esquema": {
         "type": "object",
         "required": [
@@ -32387,7 +32408,7 @@
       "destructiva": false,
       "idempotente": false,
       "etiquetas": {
-        "propias": "capacidad cuantos invitados aguanta la maquina cuantos usuarios soporta prueba de carga rampa hinchada cpu memoria ancho de banda conexion a internet otro equipo remoto",
+        "propias": "capacidad cuantos invitados aguanta la maquina cuantos usuarios soporta rampa escalones hinchada carga_cpu memoria ancho de banda conexion a internet otro equipo remoto",
         "porPrefijo": ""
       },
       "donde": {
@@ -33184,43 +33205,6 @@
       ]
     },
     {
-      "nombre": "totem_atencion_enlace",
-      "titulo": "El link de atención remota del registro",
-      "categoria": "totems",
-      "descripcion": "El link de la página de atención del evento (…/registro-atiende/): quien lo abre (gente del equipo, desde un celular o una compu) ve todas las conversaciones de los tótems, mira y escucha una en vivo, la atiende ella (el asistente se calla y su voz le llega solo a ese tótem) y completa o corrige los datos. Con `mostrar` le muestra el QR al operador; con `renovar` el link viejo deja de andar (y se corta a quien lo tenga abierto). También dice quiénes lo tienen abierto.",
-      "esquema": {
-        "type": "object",
-        "properties": {
-          "mostrar": {
-            "type": "boolean",
-            "description": "mostrarle el QR al operador"
-          },
-          "renovar": {
-            "type": "boolean",
-            "description": "token nuevo (el link viejo deja de andar)"
-          }
-        }
-      },
-      "clase": "escritura",
-      "hilo": "interfaz",
-      "soloLectura": false,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "link de atencion remota del registro qr para el equipo atender los totems desde el celular mirar y escuchar las conversaciones ayudar a la gente renovar",
-        "porPrefijo": "totem registro de personas registrarse acreditacion inscripcion formulario hablado kiosco pantalla de bienvenida tv con camara qr para registrarse datos de los asistentes"
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpTotemTools.cpp",
-        "linea": 460
-      },
-      "roles": [
-        "asistente",
-        "organizador",
-        "recepcion"
-      ]
-    },
-    {
       "nombre": "totem_atender",
       "titulo": "Atender una conversación de registro",
       "categoria": "totems",
@@ -33409,7 +33393,7 @@
                   "items": {
                     "type": "string"
                   },
-                  "description": "solo tipo documento: los tipos aceptados (documento_tipos; vacío = cualquiera)"
+                  "description": "solo tipo documento: los tipos aceptados (identidad_tipos; vacío = cualquiera)"
                 }
               },
               "required": [
@@ -33586,7 +33570,7 @@
                   "items": {
                     "type": "string"
                   },
-                  "description": "solo tipo documento: los tipos aceptados (documento_tipos; vacío = cualquiera)"
+                  "description": "solo tipo documento: los tipos aceptados (identidad_tipos; vacío = cualquiera)"
                 }
               },
               "required": [
@@ -33663,49 +33647,6 @@
       "donde": {
         "archivo": "src/app/mcp/McpTotemTools.cpp",
         "linea": 525
-      },
-      "roles": [
-        "asistente",
-        "organizador",
-        "recepcion"
-      ]
-    },
-    {
-      "nombre": "totem_enlace",
-      "titulo": "La url y el QR de un tótem",
-      "categoria": "totems",
-      "descripcion": "La url del tótem (se abre en la TV o la tablet, o se escanea su QR) y la de la pantalla (?pantalla=1: solo muestra el QR, para un televisor sin cámara). Con `mostrar` le muestra el QR al operador; con `renovar` la url vieja deja de andar.",
-      "esquema": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "mostrar": {
-            "type": "boolean",
-            "description": "mostrarle el QR al operador"
-          },
-          "renovar": {
-            "type": "boolean",
-            "description": "token nuevo (la url vieja deja de andar)"
-          }
-        },
-        "required": [
-          "id"
-        ]
-      },
-      "clase": "escritura",
-      "hilo": "interfaz",
-      "soloLectura": false,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "link del totem url del registro qr para registrarse copiar el enlace renovar",
-        "porPrefijo": "totem registro de personas registrarse acreditacion inscripcion formulario hablado kiosco pantalla de bienvenida tv con camara qr para registrarse datos de los asistentes"
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpTotemTools.cpp",
-        "linea": 167
       },
       "roles": [
         "asistente",
@@ -33835,6 +33776,92 @@
         "asistente",
         "organizador",
         "recepcion"
+      ]
+    },
+    {
+      "nombre": "totem_url",
+      "titulo": "La url y el QR de un tótem",
+      "categoria": "totems",
+      "descripcion": "La url del tótem (se abre en la TV o la tablet, o se escanea su QR) y la de la pantalla (?pantalla=1: solo muestra el QR, para un televisor sin cámara). Con `mostrar` le muestra el QR al operador; con `renovar` la url vieja deja de andar.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mostrar": {
+            "type": "boolean",
+            "description": "mostrarle el QR al operador"
+          },
+          "renovar": {
+            "type": "boolean",
+            "description": "token nuevo (la url vieja deja de andar)"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "link del totem url del registro qr para registrarse copiar el enlace renovar",
+        "porPrefijo": "totem registro de personas registrarse acreditacion inscripcion formulario hablado kiosco pantalla de bienvenida tv con camara qr para registrarse datos de los asistentes"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpTotemTools.cpp",
+        "linea": 167
+      },
+      "roles": [
+        "asistente",
+        "organizador",
+        "recepcion"
+      ],
+      "antes": [
+        "totem_enlace"
+      ]
+    },
+    {
+      "nombre": "totem_url_atencion",
+      "titulo": "El link de atención remota del registro",
+      "categoria": "totems",
+      "descripcion": "El link de la página de atención del evento (…/registro-atiende/): quien lo abre (gente del equipo, desde un celular o una compu) ve todas las conversaciones de los tótems, mira y escucha una en vivo, la atiende ella (el asistente se calla y su voz le llega solo a ese tótem) y completa o corrige los datos. Con `mostrar` le muestra el QR al operador; con `renovar` el link viejo deja de andar (y se corta a quien lo tenga abierto). También dice quiénes lo tienen abierto.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "mostrar": {
+            "type": "boolean",
+            "description": "mostrarle el QR al operador"
+          },
+          "renovar": {
+            "type": "boolean",
+            "description": "token nuevo (el link viejo deja de andar)"
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "link de atencion remota del registro qr para el equipo atender los totems desde el celular mirar y escuchar las conversaciones ayudar a la gente renovar",
+        "porPrefijo": "totem registro de personas registrarse acreditacion inscripcion formulario hablado kiosco pantalla de bienvenida tv con camara qr para registrarse datos de los asistentes"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpTotemTools.cpp",
+        "linea": 460
+      },
+      "roles": [
+        "asistente",
+        "organizador",
+        "recepcion"
+      ],
+      "antes": [
+        "totem_atencion_enlace"
       ]
     },
     {
