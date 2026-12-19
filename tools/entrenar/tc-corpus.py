@@ -473,9 +473,25 @@ def main():
     prueba = [f for f in prueba if not parecida(f)]
     print(f"parecidas al banco o al examen: fuera {n0 - len(ent)} de entrenar y {p0 - len(prueba)} de prueba")
 
-    rnd.shuffle(ent)
-    n_val = max(50, len(ent) // 20)
-    val, ent = ent[:n_val], ent[n_val:]
+    # VALIDACION PARTIDA POR PLANTILLA (nunca fila por fila): si una plantilla
+    # rendida k veces cae en entrenar y en validar a la vez, validar mide memoria
+    # en vez de generalizacion. Cada grupo (plantilla o frase) va entero a un lado.
+    grupos = {}
+    for f in ent:
+        g = ("p", f.get("herramienta"), f["plantilla"]) if f.get("plantilla") else (f["tipo"], f.get("frase"))
+        grupos.setdefault(g, []).append(f)
+    claves = list(grupos.keys())
+    rnd.shuffle(claves)
+    objetivo_val = max(50, len(ent) // 20)
+    val, ent_nuevo = [], []
+    for g in claves:
+        if len(val) < objetivo_val:
+            val.extend(grupos[g])
+        else:
+            ent_nuevo.extend(grupos[g])
+    rnd.shuffle(val)
+    rnd.shuffle(ent_nuevo)
+    ent = ent_nuevo
     if apr_filas:
         # las aprendidas, tambien por el filtro de parecidas al banco final y al examen
         antes = len(apr_filas)

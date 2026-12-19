@@ -52,6 +52,7 @@ import json
 import math
 import os
 import random
+import re
 import signal
 import subprocess
 import sys
@@ -143,6 +144,14 @@ def main():
     ap.add_argument("--peso-buena", type=float, default=1.0, help="kto: peso de las respuestas buenas")
     ap.add_argument("--peso-mala", type=float, default=1.0, help="kto: peso de las respuestas malas")
     ap.add_argument("--rango", type=int, default=32)
+    ap.add_argument("--lora-dropout", type=float,
+                    help="dropout del LoRA (por defecto 0.05 en sft, 0.0 en dpo/kto)")
+    ap.add_argument("--clip-grad", type=float, default=1.0,
+                    help="recorte de norma del gradiente antes de opt.step (0 = apagado)")
+    ap.add_argument("--peso-funcion", type=float, default=4.0,
+                    help="sft: peso de los tokens de decision (primer token y nombre en <function=...>); 1.0 = parejo")
+    ap.add_argument("--por-ejemplo", choices=["si", "no"], default="si",
+                    help="sft: normalizar los pesos por ejemplo (cada ejemplo pesa 1, no proporcional a su largo)")
     ap.add_argument("--lote", type=int, default=16, help="lote efectivo, repartido entre las placas")
     ap.add_argument("--eval-cada", type=int, default=100)
     ap.add_argument("--semilla", type=int, default=7)
@@ -193,8 +202,12 @@ def main():
         args.epocas = 1.0 if pref else 2.0
     if args.lr is None:
         args.lr = 2e-5 if pref else 2e-4
+    if args.lora_dropout is None:
+        args.lora_dropout = 0.0 if pref else 0.05
     if pref and args.entropia_fusionada == "si":
         raise SystemExit("--entropia-fusionada da la suma del lote; dpo/kto necesitan el log p de cada respuesta")
+    if args.lora_fusionado == "si" and args.lora_dropout > 0:
+        raise SystemExit("--lora-fusionado no admite --lora-dropout > 0")
     if args.fsdp and "LOCAL_RANK" not in os.environ and not args.micro:
         args.micro = 4
     if "LOCAL_RANK" not in os.environ and not args.reanudar:
@@ -282,10 +295,35 @@ def main():
             out.append(it)
         return out, malas
 
+    re_fn = re.compile(r"<function=([^>\n]+)>")
+
+    def pesos_respuesta(texto_c, n_toks):
+        """Pesos por token de la respuesta: el primer token (<tool_call> vs texto) y
+        los tokens que solapan el nombre dentro de <function=...> pesan peso_funcion.
+        Con --por-ejemplo si se normalizan a suma 1 para que cada ejemplo pese igual
+        sin importar si es charla larga o una llamada corta."""
+        if args.peso_funcion == 1.0 and args.por_ejemplo == "no":
+            return [1.0] * n_toks
+        w = [1.0] * n_toks
+        if args.peso_funcion != 1.0 and n_toks > 0:
+            w[0] = args.peso_funcion
+            m = re_fn.search(texto_c)
+            if m:
+                span0, span1 = m.span(1)
+                enc = tok(texto_c, add_special_tokens=False, return_offsets_mapping=True)
+                for j, (s0, s1) in enumerate(enc["offset_mapping"]):
+                    if j < n_toks and s1 > span0 and s0 < span1:
+                        w[j] = args.peso_funcion
+        if args.por_ejemplo == "si":
+            tot = sum(w)
+            if tot > 0:
+                w = [x / tot for x in w]
+        return w
+
     def armar(filas):
-        """(ids del sufijo, cuantos de esos son la respuesta). Verifica que partir
-        la tokenizacion en prefijo | sufijo | respuesta da lo mismo que el texto
-        entero: si no, se entrenaria con otra secuencia que la que se sirve."""
+        """(ids del sufijo, cuantos de esos son la respuesta, pesos de esos tokens).
+        Verifica que partir la tokenizacion en prefijo | sufijo | respuesta da lo mismo
+        que el texto entero: si no, se entrenaria con otra secuencia que la que se sirve."""
         out, malas = [], 0
         for f in filas:
             suf = f["prompt"][len(prefijo):]
@@ -294,7 +332,7 @@ def main():
             if tok(f["prompt"] + f["completion"], add_special_tokens=False).input_ids != ids_pre + a + b:
                 malas += 1
                 continue
-            out.append((a + b, len(b)))
+            out.append((a + b, len(b), pesos_respuesta(f["completion"], len(b))))
         return out, malas
 
     # LA TOKENIZACION, EN CACHE: armar() tokeniza cada fila tres veces (minutos con
@@ -305,6 +343,8 @@ def main():
     clave.update(args.base.encode())
     if pref:
         clave.update(args.objetivo.encode())
+    else:
+        clave.update(f"w={args.peso_funcion}:pe={args.por_ejemplo}".encode())
     clave = clave.hexdigest()[:16]
     cache_tok = Path(args.datos) / f".tokens-{clave}.json"
     if cache_tok.exists():
@@ -318,7 +358,12 @@ def main():
             os.replace(tmp, cache_tok)
     log(f"prefijo {len(ids_pre)} tokens · entrenar {len(E)} · validar {len(V)}"
         f" · descartadas por tokenizacion distinta: {me + mv}")
-    ej_ids, ej_n = E[0]["s"][0] if pref else E[0]
+    if pref:
+        ej_ids, ej_n = E[0]["s"][0]
+    else:
+        ej_ids, ej_n = E[0][0], E[0][1]
+        log(f"sft: por_ejemplo={args.por_ejemplo} · peso_funcion={args.peso_funcion}"
+            f" · lora_dropout={args.lora_dropout} · clip_grad={args.clip_grad}")
     log("la perdida se calcula sobre:", repr(tok.decode(ej_ids[-ej_n:])))
     if pref:
         ej_ids, ej_n = E[0]["s"][1]
@@ -355,7 +400,7 @@ def main():
         ch.parchear()
         blancos += ["in_proj_qkv", "in_proj_z", "out_proj"]
     log(f"modelo {type(modelo).__name__} · {'hibrido (atencion lineal + completa)' if hibrido else 'atencion completa'}")
-    cfg = LoraConfig(r=args.rango, lora_alpha=args.rango, lora_dropout=0.0, bias="none",
+    cfg = LoraConfig(r=args.rango, lora_alpha=args.rango, lora_dropout=args.lora_dropout, bias="none",
                      target_modules=blancos, task_type="CAUSAL_LM")
     modelo = get_peft_model(modelo, cfg)
     if args.adaptador_inicial:
@@ -448,17 +493,22 @@ def main():
                 ch.repetir(kv, len(lote))
             else:
                 kv.batch_repeat_interleave(len(lote))
-            L = max(len(s) for s, _ in lote)
+            L = max(len(it[0]) for it in lote)
             ids = torch.full((len(lote), L), tok.pad_token_id or 0, device=dev)
             mask = torch.zeros((len(lote), Lp + L), dtype=torch.long, device=dev)
             mask[:, :Lp] = 1
             etq = torch.full((len(lote), L), -100, device=dev)
-            for i, (s, n) in enumerate(lote):
+            con_pesos = (not por_fila) and len(lote[0]) > 2
+            pesos = torch.zeros((len(lote), L), dtype=torch.float32, device=dev) if con_pesos else None
+            for i, it in enumerate(lote):
+                s, n = it[0], it[1]
                 ids[i, :len(s)] = torch.tensor(s, device=dev)
                 mask[i, Lp:Lp + len(s)] = 1
                 # la etiqueta del token t es el token t+1: se predicen los n de la
                 # respuesta desde la posicion anterior a cada uno
                 etq[i, len(s) - n - 1:len(s) - 1] = torch.tensor(s[len(s) - n:], device=dev)
+                if con_pesos:
+                    pesos[i, len(s) - n - 1:len(s) - 1] = torch.tensor(it[2], dtype=torch.float32, device=dev)
             pos = torch.arange(Lp, Lp + L, device=dev).unsqueeze(0).expand(len(lote), -1)
             # LOGITS SOLO DONDE HAY PERDIDA, y por tandas. Con respuestas largas
             # (la charla del formato de tool calling, ~220 tokens) los logits de
@@ -475,6 +525,7 @@ def main():
             etq = etq.to(hs.device)  # con --repartir sale en la ultima placa
             sel = etq != -100
             h_sel, t_sel = hs[sel], etq[sel]
+            w_sel = pesos.to(hs.device)[sel] if con_pesos else None
             cabeza_lm = interno.lm_head
             if por_fila:
                 fila = sel.nonzero()[:, 0]
@@ -484,14 +535,19 @@ def main():
                     ce = F.cross_entropy(lg.float(), t_sel[i:i + 512].to(lg.device), reduction="none")
                     nll = nll.index_add(0, fila[i:i + 512].to(lg.device), ce)
                 return nll, sel.sum().to(nll.device)
+            denom = w_sel.sum() if con_pesos else sel.sum().float()
             if args.entropia_fusionada == "si" and grad:
-                suma = entropia_fusionada.perdida_suma(h_sel, cabeza_lm, t_sel)
-                return suma, sel.sum().to(suma.device)
+                suma = entropia_fusionada.perdida_suma(h_sel, cabeza_lm, t_sel, pesos=w_sel)
+                return suma, denom.to(suma.device)
             suma = 0.0
             for i in range(0, h_sel.shape[0], 512):
                 lg = cabeza_lm(h_sel[i:i + 512].to(cabeza_lm.weight.device))
-                suma = suma + F.cross_entropy(lg.float(), t_sel[i:i + 512].to(lg.device), reduction="sum")
-            return suma, sel.sum().to(suma.device)  # con embeddings atados lm_head esta en la placa 0
+                if con_pesos:
+                    ce = F.cross_entropy(lg.float(), t_sel[i:i + 512].to(lg.device), reduction="none")
+                    suma = suma + (ce * w_sel[i:i + 512].to(lg.device)).sum()
+                else:
+                    suma = suma + F.cross_entropy(lg.float(), t_sel[i:i + 512].to(lg.device), reduction="sum")
+            return suma, denom.to(suma.device)  # con embeddings atados lm_head esta en la placa 0
 
     import preferencias
     stats = {"bien": 0, "z0": 0.0}
@@ -577,8 +633,8 @@ def main():
                 texto(input_ids=ids_pre_t, past_key_values=kv0, use_cache=True)
         ts = pre_rep.juntar(kv0) if pre_rep is not None else ch.tensores(kv0)
         hojas = [t.detach().requires_grad_(t.is_floating_point()) for t in ts]
-        # sft: promedio por token; dpo/kto: por par o respuesta
-        n_total = torch.tensor(float(len(lote) if pref else sum(n for _, n in lote)), device=dev)
+        # sft: suma de pesos del lote (con --por-ejemplo si, igual a len(lote)); dpo/kto: por par o respuesta
+        n_total = torch.tensor(float(len(lote) if pref else sum(sum(it[2]) for it in lote)), device=dev)
         if dist_on:
             dist.all_reduce(n_total)
         suma_total = 0.0
@@ -740,10 +796,13 @@ def main():
     dir_estado = Path(args.salida) / "estado"
     # lo que tiene que coincidir para retomar: los mismos datos y el mismo plan
     plan = {"datos": clave, "base": args.base, "lote": args.lote, "epocas": args.epocas, "lr": args.lr,
-            "rango": args.rango, "semilla": args.semilla, "pasos": total, "mundo": mundo}
+            "rango": args.rango, "lora_dropout": args.lora_dropout, "clip_grad": args.clip_grad,
+            "semilla": args.semilla, "pasos": total, "mundo": mundo}
     if pref:  # sin cambiar el plan de sft: los estados viejos siguen reanudando
         plan.update(objetivo=args.objetivo, beta=args.beta, pesos_kto=[args.peso_buena, args.peso_mala],
                     nll_buena=args.nll_buena)
+    else:
+        plan.update(peso_funcion=args.peso_funcion, por_ejemplo=args.por_ejemplo)
     desde, t_previo = 0, 0.0
     if args.reanudar and (dir_estado / "estado.pt").exists():
         e = repartido.cargar_estado(dir_estado, modelo, opt)
@@ -821,6 +880,8 @@ def main():
             for p in entrenables:
                 dist.all_reduce(p.grad)
                 p.grad /= mundo
+        if args.clip_grad > 0:
+            torch.nn.utils.clip_grad_norm_(entrenables, args.clip_grad)
         opt.step()
         opt.zero_grad(set_to_none=True)
         if paso == desde:
@@ -837,7 +898,7 @@ def main():
                 extra = f"acierto {float(stats['bien']) / len(mio):.0%} · "
                 if args.objetivo == "kto":
                     extra += f"z0 {stats['z0']:.3f} · "
-            print(f"paso {paso + 1}/{total} · perdida {(suma / n * (mundo if pref else 1)).item():.4f} · {extra}"
+            print(f"paso {paso + 1}/{total} · perdida {(suma / n_tot * mundo).item():.4f} · {extra}"
                   f"{dt / hechos:.2f} s/paso · faltan {dt / hechos * (total - paso - 1) / 60:.0f} min",
                   flush=True)
         if (paso + 1) % args.eval_cada == 0 or paso + 1 == total:

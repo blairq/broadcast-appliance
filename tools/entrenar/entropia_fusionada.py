@@ -22,16 +22,22 @@ import torch
 
 class _Fusionada(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, h, w, etq, tanda):
+    def forward(ctx, h, w, etq, pesos, tanda):
         suma = torch.zeros((), dtype=torch.float32, device=h.device)
         dh = torch.empty_like(h)
         for i in range(0, h.shape[0], tanda):
             lg = (h[i:i + tanda].to(w.dtype) @ w.t()).float()
             t = etq[i:i + tanda]
             lse = torch.logsumexp(lg, dim=-1)
-            suma += (lse - lg.gather(1, t[:, None]).squeeze(1)).sum()
+            ce = lse - lg.gather(1, t[:, None]).squeeze(1)
             lg.sub_(lse[:, None]).exp_()  # softmax, en el mismo lugar
             lg[torch.arange(t.shape[0], device=lg.device), t] -= 1
+            if pesos is not None:
+                pw = pesos[i:i + tanda]
+                suma += (ce * pw).sum()
+                lg.mul_(pw[:, None])
+            else:
+                suma += ce.sum()
             dh[i:i + tanda] = (lg.to(w.dtype) @ w).to(dh.dtype)
             del lg
         ctx.save_for_backward(dh)
@@ -40,14 +46,15 @@ class _Fusionada(torch.autograd.Function):
     @staticmethod
     def backward(ctx, g):
         (dh,) = ctx.saved_tensors
-        return dh * g.to(dh.dtype), None, None, None
+        return dh * g.to(dh.dtype), None, None, None, None
 
 
-def perdida_suma(h, cabeza, etq, tanda=512):
-    """Suma de la entropia cruzada de cabeza(h) contra etq (sin -100: ya filtradas)."""
+def perdida_suma(h, cabeza, etq, tanda=512, pesos=None):
+    """Suma (ponderada si pesos != None) de la entropia cruzada de cabeza(h) contra etq."""
     w = cabeza.weight
     if w.requires_grad or getattr(cabeza, "bias", None) is not None:
         raise ValueError("entropia fusionada: la cabeza tiene que estar congelada y sin sesgo")
     if type(w) is not torch.nn.Parameter and type(w) is not torch.Tensor:
         raise ValueError(f"entropia fusionada: la cabeza es {type(w).__name__} (repartida con FSDP?)")
-    return _Fusionada.apply(h.to(w.device), w, etq.to(w.device), tanda)
+    pw = None if pesos is None else pesos.to(device=w.device, dtype=torch.float32)
+    return _Fusionada.apply(h.to(w.device), w, etq.to(w.device), pw, tanda)

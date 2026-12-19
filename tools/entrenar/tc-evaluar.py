@@ -24,6 +24,7 @@ pensadas para un estado; la eleccion no depende de los nombres).
 """
 import argparse
 import json
+import math
 import random
 import sys
 import time
@@ -181,16 +182,25 @@ def main():
 
     def camino(lg, sin_derivar, largo):
         """La eleccion restringida desde lg (largo: posiciones en la cache hasta lg).
-        Sin --con-falta, si el modelo elige falta_dato se repite sin las ramas que
-        llevan a falta NI a derivar: preguntar el dato es decir «es mia» (con el
-        estado fijo, las entidades de la frase no estan y preguntar es lo correcto;
-        contarlo como derivar mandaba a derivar 32 de las 43 propias derivadas del
-        banco en la vuelta 0 de la v6). Gana la mejor herramienta propia."""
+        Sin --con-falta, si el modelo elige falta_dato se repite sin derivar ni
+        falta_dato: preguntar el dato es decir «es mia». Si falta_dato comparte el
+        primer token con otras herramientas («=f» con foto_*), se resta del logit
+        de ese token la masa de falta_dato (log(1 - P(falta | =f))) para que no
+        atrape a las demas ni bloquee a foto_*."""
         f = ch.foto(kv)
         r = _camino(lg, sin_derivar, False)
         if r[0] == tc.FALTA and not args.con_falta:
             ch.volver(kv, f, largo)
-            r = _camino(lg, True, True)
+            lg2 = lg.clone()
+            t_f = suf[tc.FALTA][0]
+            if len(quedan[(t_f,)]) > 1:
+                lg_sig = adelante([t_f])[-1]
+                op_sig = sig_t[(t_f,)]
+                p_sig = torch.softmax(lg_sig.index_select(0, op_sig).float(), 0)
+                p_falta = float(p_sig[(op_sig == suf[tc.FALTA][1]).nonzero()[0, 0]])
+                lg2[t_f] = lg2[t_f].float() + math.log(max(1e-12, 1.0 - p_falta))
+                ch.volver(kv, f, largo)
+            r = _camino(lg2, True, True)
         return r
 
     def _camino(lg, sin_derivar, sin_falta):
@@ -205,8 +215,7 @@ def main():
                 return next(iter(vivos)), puntaje
             op = sig_t[pre]
             if fuera:
-                op = torch.tensor([t for t in op.tolist() if quedan[pre + (t,)] - fuera
-                                   and not (sin_falta and tc.FALTA in quedan[pre + (t,)])], device=dev)
+                op = torch.tensor([t for t in op.tolist() if quedan[pre + (t,)] - fuera], device=dev)
             lp_ = torch.log_softmax(lg.index_select(0, op).float(), 0)
             k = int(lp_.argmax())
             t = int(op[k])
