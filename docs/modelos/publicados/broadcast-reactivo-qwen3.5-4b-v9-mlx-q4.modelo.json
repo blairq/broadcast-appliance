@@ -1,0 +1,1591 @@
+{
+ "schema": 1,
+ "modelo": {
+  "repo": "broadcast-reactivo-qwen3.5-4b-v9-mlx-q4",
+  "build": "v9-4b",
+  "version": "v9",
+  "fecha": "2026-12-20",
+  "base": "Qwen/Qwen3.5-4B",
+  "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "commit": "44327e6a",
+  "corpus": "5ba964ccb61c6e1e",
+  "perfil": "vivo6",
+  "archivo": "model.safetensors",
+  "cuantizacion": {
+   "tipo": "mlx-affine",
+   "bits": 4,
+   "grupo": 64,
+   "dtype": "float16"
+  },
+  "vision": {
+   "incluida": true,
+   "archivo": "model.safetensors"
+  },
+  "mtp": {
+   "archivos": [
+    "mtp.safetensors",
+    "mtp-q8.safetensors"
+   ],
+   "normas": "hf-sin-+1"
+  }
+ },
+ "endpoints": [
+  {
+   "nombre": "aire_ftb",
+   "esquema_huella": "0a19531e813fec63",
+   "esquema_estructura": "0e797993531e39a7",
+   "parametros": [
+    "activar",
+    "audio",
+    "ms",
+    "salida"
+   ],
+   "requeridos": [
+    "activar"
+   ],
+   "solo_lectura": false,
+   "categoria": "escenas"
+  },
+  {
+   "nombre": "aire_placa",
+   "esquema_huella": "626bbe979960ab33",
+   "esquema_estructura": "cd62799c9bcc8a2d",
+   "parametros": [
+    "activar",
+    "imagen",
+    "ms",
+    "salida",
+    "texto"
+   ],
+   "requeridos": [
+    "activar"
+   ],
+   "solo_lectura": false,
+   "categoria": "escenas"
+  },
+  {
+   "nombre": "audio_escuchar",
+   "esquema_huella": "cdef64b975ad2e38",
+   "esquema_estructura": "29b3db508dacfda6",
+   "parametros": [
+    "escuchar",
+    "modo",
+    "name",
+    "salida",
+    "salida_escucha"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "audio"
+  },
+  {
+   "nombre": "audio_measure",
+   "esquema_huella": "bd560d9ac00e1500",
+   "esquema_estructura": "24dc3687dbf7939a",
+   "parametros": [
+    "nivel_db",
+    "node",
+    "source",
+    "tipo"
+   ],
+   "requeridos": [
+    "source",
+    "tipo"
+   ],
+   "solo_lectura": true,
+   "categoria": "audio"
+  },
+  {
+   "nombre": "audio_set",
+   "esquema_huella": "04adc4b9be930301",
+   "esquema_estructura": "a09ffc6ca591542f",
+   "parametros": [
+    "muted",
+    "name",
+    "salida",
+    "volumeDb"
+   ],
+   "requeridos": [
+    "name"
+   ],
+   "solo_lectura": false,
+   "categoria": "audio"
+  },
+  {
+   "nombre": "audio_sincro",
+   "esquema_huella": "aa9dd1f4ff727b03",
+   "esquema_estructura": "aa9dd1f4ff727b03",
+   "parametros": [
+    "ms",
+    "name"
+   ],
+   "requeridos": [
+    "name"
+   ],
+   "solo_lectura": false,
+   "categoria": "audio"
+  },
+  {
+   "nombre": "banca_al_aire",
+   "esquema_huella": "a09c42b96cda2e01",
+   "esquema_estructura": "a09c42b96cda2e01",
+   "parametros": [
+    "asignado_s",
+    "banca",
+    "modo"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "banca_cola",
+   "esquema_huella": "630ebee46ca1ff6b",
+   "esquema_estructura": "630ebee46ca1ff6b",
+   "parametros": [
+    "agregar",
+    "quitar"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "banca_tiempo",
+   "esquema_huella": "cad390ef2af2198d",
+   "esquema_estructura": "cad390ef2af2198d",
+   "parametros": [
+    "asignado_s",
+    "sumar_s"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "carrusel_laminas_ver",
+   "esquema_huella": "4bafab16dca0924b",
+   "esquema_estructura": "4e29c0dc8a917316",
+   "parametros": [
+    "carrusel"
+   ],
+   "requeridos": [
+    "carrusel"
+   ],
+   "solo_lectura": true,
+   "categoria": "laminas"
+  },
+  {
+   "nombre": "carruseles_listar",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "laminas"
+  },
+  {
+   "nombre": "chat_a_preguntas",
+   "esquema_huella": "247abec1761d869f",
+   "esquema_estructura": "247abec1761d869f",
+   "parametros": [
+    "mensaje_id"
+   ],
+   "requeridos": [
+    "mensaje_id"
+   ],
+   "solo_lectura": false,
+   "categoria": "preguntas"
+  },
+  {
+   "nombre": "chat_destacar",
+   "esquema_huella": "038edcb516ef5be7",
+   "esquema_estructura": "038edcb516ef5be7",
+   "parametros": [
+    "key"
+   ],
+   "requeridos": [
+    "key"
+   ],
+   "solo_lectura": false,
+   "categoria": "publico"
+  },
+  {
+   "nombre": "chat_quitar_destacado",
+   "esquema_huella": "1cb611ef37b90872",
+   "esquema_estructura": "1cb611ef37b90872",
+   "parametros": [
+    "key"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "publico"
+  },
+  {
+   "nombre": "chat_send",
+   "esquema_huella": "503b6900367306bd",
+   "esquema_estructura": "d65dd60c96ef2878",
+   "parametros": [
+    "text",
+    "to"
+   ],
+   "requeridos": [
+    "text"
+   ],
+   "solo_lectura": false,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "compartida_revisar",
+   "esquema_huella": "5822aa2297b21e0b",
+   "esquema_estructura": "5822aa2297b21e0b",
+   "parametros": [
+    "id",
+    "maxWidth"
+   ],
+   "requeridos": [
+    "id"
+   ],
+   "solo_lectura": true,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "crear_fuente",
+   "esquema_huella": "8f94c323056c5fd0",
+   "esquema_estructura": "0914423fa9b137f4",
+   "parametros": [
+    "efectos",
+    "layout",
+    "name",
+    "scene",
+    "settings",
+    "type",
+    "visible"
+   ],
+   "requeridos": [
+    "name",
+    "type"
+   ],
+   "solo_lectura": false,
+   "categoria": "fuentes"
+  },
+  {
+   "nombre": "debate_estado",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "debate_iniciar",
+   "esquema_huella": "270671c82c931f67",
+   "esquema_estructura": "270671c82c931f67",
+   "parametros": [
+    "a",
+    "b",
+    "turno"
+   ],
+   "requeridos": [
+    "a",
+    "b"
+   ],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "debate_terminar",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "debate_turno",
+   "esquema_huella": "65f606e310499bc7",
+   "esquema_estructura": "65f606e310499bc7",
+   "parametros": [
+    "sumar",
+    "turno"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "documento_abrir",
+   "esquema_huella": "3797626bd17e346d",
+   "esquema_estructura": "3797626bd17e346d",
+   "parametros": [
+    "id"
+   ],
+   "requeridos": [
+    "id"
+   ],
+   "solo_lectura": false,
+   "categoria": "documentos"
+  },
+  {
+   "nombre": "documentos_listar",
+   "esquema_huella": "c0ccbb9663ad5e10",
+   "esquema_estructura": "ebef6f628597f4f9",
+   "parametros": [
+    "punto",
+    "seccion"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "documentos"
+  },
+  {
+   "nombre": "dsk_capas_ver",
+   "esquema_huella": "e0061d588f89d2f9",
+   "esquema_estructura": "923d444547de9296",
+   "parametros": [
+    "salida"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "dsk"
+  },
+  {
+   "nombre": "dsk_mostrar",
+   "esquema_huella": "b7f1041dfe411ebd",
+   "esquema_estructura": "4fc43d18effd9f93",
+   "parametros": [
+    "capa",
+    "confirmar",
+    "salida",
+    "visible"
+   ],
+   "requeridos": [
+    "capa",
+    "visible"
+   ],
+   "solo_lectura": false,
+   "categoria": "dsk"
+  },
+  {
+   "nombre": "escena_fuentes_ver",
+   "esquema_huella": "b1c18e57f91f9e44",
+   "esquema_estructura": "b8ab9380b3562261",
+   "parametros": [
+    "scene"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "fuentes"
+  },
+  {
+   "nombre": "evento_correr",
+   "esquema_huella": "925b52234a021905",
+   "esquema_estructura": "a28056222bdde313",
+   "parametros": [
+    "accion",
+    "bloque",
+    "cue",
+    "ensayo",
+    "forzar",
+    "hold"
+   ],
+   "requeridos": [
+    "accion"
+   ],
+   "solo_lectura": false,
+   "categoria": "evento"
+  },
+  {
+   "nombre": "foto_fuente",
+   "esquema_huella": "a56c606a2cb010ad",
+   "esquema_estructura": "da37373a8b09a1b1",
+   "parametros": [
+    "format",
+    "maxWidth",
+    "name",
+    "quality"
+   ],
+   "requeridos": [
+    "name"
+   ],
+   "solo_lectura": true,
+   "categoria": "imagenes"
+  },
+  {
+   "nombre": "foto_invitado",
+   "esquema_huella": "2555316036e68ad2",
+   "esquema_estructura": "c4716634f99836f4",
+   "parametros": [
+    "format",
+    "includeScreen",
+    "maxWidth",
+    "participant",
+    "quality"
+   ],
+   "requeridos": [
+    "participant"
+   ],
+   "solo_lectura": true,
+   "categoria": "imagenes"
+  },
+  {
+   "nombre": "foto_programa",
+   "esquema_huella": "9aebd9adf7d911d9",
+   "esquema_estructura": "a910adc983319f3e",
+   "parametros": [
+    "format",
+    "maxWidth",
+    "quality"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "imagenes"
+  },
+  {
+   "nombre": "foto_todas_escenas",
+   "esquema_huella": "46095b43e1c2acfe",
+   "esquema_estructura": "665004b42319778c",
+   "parametros": [
+    "cellWidth",
+    "format",
+    "maxWidth",
+    "quality"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "imagenes"
+  },
+  {
+   "nombre": "foto_todos_invitados",
+   "esquema_huella": "482876b92da73866",
+   "esquema_estructura": "54f9b1e82ec5e559",
+   "parametros": [
+    "format",
+    "maxWidth",
+    "quality",
+    "state"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "imagenes"
+  },
+  {
+   "nombre": "grafico_en_escena",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "graficos"
+  },
+  {
+   "nombre": "grafico_listar",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "graficos"
+  },
+  {
+   "nombre": "grafico_mostrar",
+   "esquema_huella": "cfe0a1591bcbf93f",
+   "esquema_estructura": "ddcfd6ad15d08bbc",
+   "parametros": [
+    "armar",
+    "duracionMs",
+    "fps",
+    "fuente",
+    "nombre",
+    "parametros",
+    "repetir",
+    "salida",
+    "video"
+   ],
+   "requeridos": [
+    "fuente",
+    "nombre"
+   ],
+   "solo_lectura": false,
+   "categoria": "graficos"
+  },
+  {
+   "nombre": "grafico_ocultar",
+   "esquema_huella": "6877cecbde3a475c",
+   "esquema_estructura": "6877cecbde3a475c",
+   "parametros": [
+    "fuente"
+   ],
+   "requeridos": [
+    "fuente"
+   ],
+   "solo_lectura": false,
+   "categoria": "graficos"
+  },
+  {
+   "nombre": "guest_source_add",
+   "esquema_huella": "426614195a958ac9",
+   "esquema_estructura": "70f1b2d2c0b087df",
+   "parametros": [
+    "kind",
+    "layout",
+    "scene",
+    "slot"
+   ],
+   "requeridos": [
+    "slot"
+   ],
+   "solo_lectura": false,
+   "categoria": "fuentes"
+  },
+  {
+   "nombre": "imagen_preguntar",
+   "esquema_huella": "0bc814d2e428f01f",
+   "esquema_estructura": "2fc5ed59f4c37f1f",
+   "parametros": [
+    "fuente",
+    "que"
+   ],
+   "requeridos": [
+    "que"
+   ],
+   "solo_lectura": true,
+   "categoria": "imagenes"
+  },
+  {
+   "nombre": "invitados_chat_leer",
+   "esquema_huella": "54c4344f34ee599e",
+   "esquema_estructura": "54c4344f34ee599e",
+   "parametros": [
+    "limit"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "laminas_buscar",
+   "esquema_huella": "c064ac203a156635",
+   "esquema_estructura": "4c110762246f45cc",
+   "parametros": [
+    "carrusel",
+    "texto"
+   ],
+   "requeridos": [
+    "carrusel",
+    "texto"
+   ],
+   "solo_lectura": true,
+   "categoria": "laminas"
+  },
+  {
+   "nombre": "laminas_ir",
+   "esquema_huella": "5db6469e15242518",
+   "esquema_estructura": "5890a83178a8af40",
+   "parametros": [
+    "carrusel",
+    "hacia",
+    "numero"
+   ],
+   "requeridos": [
+    "carrusel"
+   ],
+   "solo_lectura": false,
+   "categoria": "laminas"
+  },
+  {
+   "nombre": "medio_poner",
+   "esquema_huella": "8161eccee4ea95b1",
+   "esquema_estructura": "d08d760dab195b7d",
+   "parametros": [
+    "layout",
+    "loop",
+    "name",
+    "path",
+    "scene",
+    "visible"
+   ],
+   "requeridos": [
+    "path"
+   ],
+   "solo_lectura": false,
+   "categoria": "medios"
+  },
+  {
+   "nombre": "mixer_list",
+   "esquema_huella": "e0061d588f89d2f9",
+   "esquema_estructura": "923d444547de9296",
+   "parametros": [
+    "salida"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "audio"
+  },
+  {
+   "nombre": "orden_del_dia_punto",
+   "esquema_huella": "7a5a8f36ffac70be",
+   "esquema_estructura": "7a5a8f36ffac70be",
+   "parametros": [
+    "estado",
+    "n",
+    "resultado",
+    "siguiente"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "orden_del_dia_ver",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "pantalla_mostrar",
+   "esquema_huella": "4afebb3942b367de",
+   "esquema_estructura": "2f943b365dfe844f",
+   "parametros": [
+    "carrusel",
+    "escena",
+    "fuente",
+    "pantalla",
+    "pie",
+    "qr",
+    "texto",
+    "tipo",
+    "url"
+   ],
+   "requeridos": [
+    "pantalla",
+    "tipo"
+   ],
+   "solo_lectura": false,
+   "categoria": "pantallas"
+  },
+  {
+   "nombre": "pantalla_parar",
+   "esquema_huella": "1f818f0b3c2abfb6",
+   "esquema_estructura": "1f818f0b3c2abfb6",
+   "parametros": [
+    "pantalla"
+   ],
+   "requeridos": [
+    "pantalla"
+   ],
+   "solo_lectura": false,
+   "categoria": "pantallas"
+  },
+  {
+   "nombre": "participant_admit",
+   "esquema_huella": "df89d05f386bd4ac",
+   "esquema_estructura": "d92db95d6ddc9598",
+   "parametros": [
+    "participant"
+   ],
+   "requeridos": [
+    "participant"
+   ],
+   "solo_lectura": false,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "participant_admit_all",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "participant_kick",
+   "esquema_huella": "df89d05f386bd4ac",
+   "esquema_estructura": "d92db95d6ddc9598",
+   "parametros": [
+    "participant"
+   ],
+   "requeridos": [
+    "participant"
+   ],
+   "solo_lectura": false,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "participant_reject",
+   "esquema_huella": "df89d05f386bd4ac",
+   "esquema_estructura": "d92db95d6ddc9598",
+   "parametros": [
+    "participant"
+   ],
+   "requeridos": [
+    "participant"
+   ],
+   "solo_lectura": false,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "participant_request",
+   "esquema_huella": "1693109fffe03e93",
+   "esquema_estructura": "57ce77ebff28e908",
+   "parametros": [
+    "participant",
+    "what"
+   ],
+   "requeridos": [
+    "participant",
+    "what"
+   ],
+   "solo_lectura": false,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "participant_requeue",
+   "esquema_huella": "df89d05f386bd4ac",
+   "esquema_estructura": "d92db95d6ddc9598",
+   "parametros": [
+    "participant"
+   ],
+   "requeridos": [
+    "participant"
+   ],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "participant_talk",
+   "esquema_huella": "20cc47580f7d1f0e",
+   "esquema_estructura": "4216cf0986bfc63f",
+   "parametros": [
+    "on",
+    "participant"
+   ],
+   "requeridos": [
+    "participant"
+   ],
+   "solo_lectura": false,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "pdf_escena_poner",
+   "esquema_huella": "11871b94dbaeb312",
+   "esquema_estructura": "11871b94dbaeb312",
+   "parametros": [
+    "archivo",
+    "documento",
+    "fuente",
+    "pagina",
+    "paso",
+    "x",
+    "y",
+    "zoom"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "documentos"
+  },
+  {
+   "nombre": "pdf_escena_ver",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "documentos"
+  },
+  {
+   "nombre": "persona_identificar",
+   "esquema_huella": "ab709f3224a291a9",
+   "esquema_estructura": "0feb0fe430fe3b2b",
+   "parametros": [
+    "feed"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "rostros"
+  },
+  {
+   "nombre": "pregunta_moderar",
+   "esquema_huella": "dafd3d6cebdb4716",
+   "esquema_estructura": "8767dbf5eadc271b",
+   "parametros": [
+    "accion",
+    "id"
+   ],
+   "requeridos": [
+    "accion"
+   ],
+   "solo_lectura": false,
+   "categoria": "preguntas"
+  },
+  {
+   "nombre": "preguntas_ver",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "preguntas"
+  },
+  {
+   "nombre": "presidencia_callar_todos",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "preview_al_aire",
+   "esquema_huella": "45912443e478d6f9",
+   "esquema_estructura": "888ea9853d258444",
+   "parametros": [
+    "ms",
+    "salida",
+    "transicion"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "escenas"
+  },
+  {
+   "nombre": "prompter_cargar",
+   "esquema_huella": "94fa830add8d4019",
+   "esquema_estructura": "37960b3c79487670",
+   "parametros": [
+    "prompter",
+    "rel"
+   ],
+   "requeridos": [
+    "rel"
+   ],
+   "solo_lectura": false,
+   "categoria": "prompter"
+  },
+  {
+   "nombre": "prompter_control",
+   "esquema_huella": "35e43a99fb667620",
+   "esquema_estructura": "7da3d15203a7832f",
+   "parametros": [
+    "avancePct",
+    "aviso",
+    "corriendo",
+    "espejo",
+    "panico",
+    "parrafo",
+    "ppm",
+    "prompter"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "prompter"
+  },
+  {
+   "nombre": "prompter_estado",
+   "esquema_huella": "ab81447799f9c8bb",
+   "esquema_estructura": "a20475afc1e54c0d",
+   "parametros": [
+    "prompter"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "prompter"
+  },
+  {
+   "nombre": "ptz_caras_ubicar",
+   "esquema_huella": "9200ebe497c25870",
+   "esquema_estructura": "9d40d305e745b32a",
+   "parametros": [
+    "entrada"
+   ],
+   "requeridos": [
+    "entrada"
+   ],
+   "solo_lectura": true,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_encuadre",
+   "esquema_huella": "d5be5f764cd1c890",
+   "esquema_estructura": "9bca22cfe96476a0",
+   "parametros": [
+    "entrada",
+    "segundos",
+    "x",
+    "y",
+    "zoom"
+   ],
+   "requeridos": [
+    "entrada"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_foco",
+   "esquema_huella": "28e2e79767668469",
+   "esquema_estructura": "759f9250906e10fa",
+   "parametros": [
+    "auto",
+    "duracion_ms",
+    "entrada",
+    "velocidad"
+   ],
+   "requeridos": [
+    "entrada"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_inicio",
+   "esquema_huella": "9200ebe497c25870",
+   "esquema_estructura": "9d40d305e745b32a",
+   "parametros": [
+    "entrada"
+   ],
+   "requeridos": [
+    "entrada"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_ir_posicion",
+   "esquema_huella": "2802a8e09ec9b3b4",
+   "esquema_estructura": "a65e13fa7841ada3",
+   "parametros": [
+    "entrada",
+    "posicion",
+    "segundos"
+   ],
+   "requeridos": [
+    "entrada",
+    "posicion"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_mover",
+   "esquema_huella": "ba0541115b1cae18",
+   "esquema_estructura": "070c175180b76a9a",
+   "parametros": [
+    "duracion_ms",
+    "entrada",
+    "pan",
+    "tilt",
+    "zoom"
+   ],
+   "requeridos": [
+    "entrada"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_parar",
+   "esquema_huella": "9200ebe497c25870",
+   "esquema_estructura": "9d40d305e745b32a",
+   "parametros": [
+    "entrada"
+   ],
+   "requeridos": [
+    "entrada"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_posicion_crear",
+   "esquema_huella": "47bcc5798c5fb2c5",
+   "esquema_estructura": "5475f48a6f803435",
+   "parametros": [
+    "comentario",
+    "entrada",
+    "nombre",
+    "numero",
+    "segundos",
+    "velocidad"
+   ],
+   "requeridos": [
+    "entrada",
+    "nombre"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_posiciones",
+   "esquema_huella": "d67cd9164f278c0a",
+   "esquema_estructura": "b1fa4d5ae52b77a3",
+   "parametros": [
+    "entrada"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_preset",
+   "esquema_huella": "2923943a5aa188a1",
+   "esquema_estructura": "31772668c9302ead",
+   "parametros": [
+    "accion",
+    "entrada",
+    "numero"
+   ],
+   "requeridos": [
+    "entrada",
+    "numero"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "ptz_seguir",
+   "esquema_huella": "24326b0046ad81bf",
+   "esquema_estructura": "6151c5b66933d403",
+   "parametros": [
+    "cara",
+    "entrada",
+    "nombre",
+    "parar",
+    "persona",
+    "regla",
+    "x",
+    "y"
+   ],
+   "requeridos": [
+    "entrada"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "publico_chat_leer",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "publico"
+  },
+  {
+   "nombre": "quorum_presentes",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "preguntas"
+  },
+  {
+   "nombre": "receta_correr",
+   "esquema_huella": "a657b92f48adb4d9",
+   "esquema_estructura": "a657b92f48adb4d9",
+   "parametros": [
+    "id",
+    "parametros"
+   ],
+   "requeridos": [
+    "id"
+   ],
+   "solo_lectura": false,
+   "categoria": "recetas"
+  },
+  {
+   "nombre": "recinto_apuntar",
+   "esquema_huella": "b05f71061a94d923",
+   "esquema_estructura": "b05f71061a94d923",
+   "parametros": [
+    "banca"
+   ],
+   "requeridos": [
+    "banca"
+   ],
+   "solo_lectura": false,
+   "categoria": "camaras"
+  },
+  {
+   "nombre": "recinto_bancas_ver",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "recinto_orador_terminar",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "record_start",
+   "esquema_huella": "e0061d588f89d2f9",
+   "esquema_estructura": "923d444547de9296",
+   "parametros": [
+    "salida"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "salidas"
+  },
+  {
+   "nombre": "record_stop",
+   "esquema_huella": "e0061d588f89d2f9",
+   "esquema_estructura": "923d444547de9296",
+   "parametros": [
+    "salida"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "salidas"
+  },
+  {
+   "nombre": "remotos_fila_ver",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "room_link",
+   "esquema_huella": "9c6efee047289801",
+   "esquema_estructura": "9c6efee047289801",
+   "parametros": [
+    "board",
+    "target",
+    "withPin"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "room_set",
+   "esquema_huella": "8e6f127e79ff1230",
+   "esquema_estructura": "8e6f127e79ff1230",
+   "parametros": [
+    "cupo",
+    "lobby",
+    "locked"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "room_status",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "rotulo_desvincular",
+   "esquema_huella": "f3d64dcd19f78661",
+   "esquema_estructura": "2a111cae0997f50f",
+   "parametros": [
+    "activo",
+    "id"
+   ],
+   "requeridos": [
+    "id"
+   ],
+   "solo_lectura": false,
+   "categoria": "graficos"
+  },
+  {
+   "nombre": "rotulo_vincular",
+   "esquema_huella": "f15d9499ec8f19f6",
+   "esquema_estructura": "748c25006cdede7c",
+   "parametros": [
+    "dispara",
+    "fuente",
+    "grafico",
+    "id",
+    "repetir",
+    "valores",
+    "vivo"
+   ],
+   "requeridos": [
+    "fuente",
+    "grafico",
+    "valores"
+   ],
+   "solo_lectura": false,
+   "categoria": "graficos"
+  },
+  {
+   "nombre": "scene_list",
+   "esquema_huella": "e0061d588f89d2f9",
+   "esquema_estructura": "923d444547de9296",
+   "parametros": [
+    "salida"
+   ],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "escenas"
+  },
+  {
+   "nombre": "scene_preview",
+   "esquema_huella": "73cd3dae14114d42",
+   "esquema_estructura": "2b929951efd13a10",
+   "parametros": [
+    "name",
+    "salida"
+   ],
+   "requeridos": [
+    "name"
+   ],
+   "solo_lectura": false,
+   "categoria": "escenas"
+  },
+  {
+   "nombre": "scene_switch",
+   "esquema_huella": "730adafc1a92de98",
+   "esquema_estructura": "2b929951efd13a10",
+   "parametros": [
+    "name",
+    "salida"
+   ],
+   "requeridos": [
+    "name"
+   ],
+   "solo_lectura": false,
+   "categoria": "escenas"
+  },
+  {
+   "nombre": "share_list",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "share_take",
+   "esquema_huella": "3797626bd17e346d",
+   "esquema_estructura": "3797626bd17e346d",
+   "parametros": [
+    "id"
+   ],
+   "requeridos": [
+    "id"
+   ],
+   "solo_lectura": false,
+   "categoria": "sala"
+  },
+  {
+   "nombre": "source_remove",
+   "esquema_huella": "034f762bce481832",
+   "esquema_estructura": "fb605c85c26614e9",
+   "parametros": [
+    "name",
+    "scene"
+   ],
+   "requeridos": [
+    "name"
+   ],
+   "solo_lectura": false,
+   "categoria": "fuentes"
+  },
+  {
+   "nombre": "source_update",
+   "esquema_huella": "a765f872b4d2e1e9",
+   "esquema_estructura": "e369bab3ffd6a6f8",
+   "parametros": [
+    "efectos",
+    "layout",
+    "muted",
+    "name",
+    "order",
+    "recorte",
+    "rename",
+    "scene",
+    "settings",
+    "visible",
+    "volumeDb"
+   ],
+   "requeridos": [
+    "name"
+   ],
+   "solo_lectura": false,
+   "categoria": "fuentes"
+  },
+  {
+   "nombre": "speaker_move",
+   "esquema_huella": "9f4269bbfd303abf",
+   "esquema_estructura": "bd67c26b81ba70c0",
+   "parametros": [
+    "participant",
+    "position"
+   ],
+   "requeridos": [
+    "participant",
+    "position"
+   ],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "speaker_next",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "speaker_on_air",
+   "esquema_huella": "20cc47580f7d1f0e",
+   "esquema_estructura": "4216cf0986bfc63f",
+   "parametros": [
+    "on",
+    "participant"
+   ],
+   "requeridos": [
+    "participant"
+   ],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "speaker_presenter",
+   "esquema_huella": "c942de9deb84c2ce",
+   "esquema_estructura": "be1d99919b838b73",
+   "parametros": [
+    "on",
+    "participant"
+   ],
+   "requeridos": [
+    "participant"
+   ],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "speaker_queue",
+   "esquema_huella": "df89d05f386bd4ac",
+   "esquema_estructura": "d92db95d6ddc9598",
+   "parametros": [
+    "participant"
+   ],
+   "requeridos": [
+    "participant"
+   ],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "speaker_time",
+   "esquema_huella": "18907b0507405090",
+   "esquema_estructura": "152138dc4ae3d9c1",
+   "parametros": [
+    "participant",
+    "time"
+   ],
+   "requeridos": [
+    "participant",
+    "time"
+   ],
+   "solo_lectura": false,
+   "categoria": "oradores"
+  },
+  {
+   "nombre": "status",
+   "esquema_huella": "efddc7bd8bbcef73",
+   "esquema_estructura": "efddc7bd8bbcef73",
+   "parametros": [],
+   "requeridos": [],
+   "solo_lectura": true,
+   "categoria": "estado"
+  },
+  {
+   "nombre": "stream_start",
+   "esquema_huella": "722bfc7d7aca985c",
+   "esquema_estructura": "3b9beeb62050202a",
+   "parametros": [
+    "cambiar_en_caliente",
+    "destino",
+    "key",
+    "salida",
+    "server"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "salidas"
+  },
+  {
+   "nombre": "stream_stop",
+   "esquema_huella": "0ed1e92b5676bb30",
+   "esquema_estructura": "c16edc6aa458fe9b",
+   "parametros": [
+    "destino",
+    "salida"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "salidas"
+  },
+  {
+   "nombre": "transition_set",
+   "esquema_huella": "270207cd645451ca",
+   "esquema_estructura": "270207cd645451ca",
+   "parametros": [
+    "durationMs",
+    "type"
+   ],
+   "requeridos": [
+    "type"
+   ],
+   "solo_lectura": false,
+   "categoria": "escenas"
+  },
+  {
+   "nombre": "votacion_abrir",
+   "esquema_huella": "c45f4d87fac0935d",
+   "esquema_estructura": "c71fe41e7ed2330c",
+   "parametros": [
+    "enVivo",
+    "modo",
+    "opciones",
+    "pregunta",
+    "secreta"
+   ],
+   "requeridos": [
+    "opciones",
+    "pregunta"
+   ],
+   "solo_lectura": false,
+   "categoria": "preguntas"
+  },
+  {
+   "nombre": "votacion_recuento",
+   "esquema_huella": "b126660d3ec751ba",
+   "esquema_estructura": "421cfece3d00a3d5",
+   "parametros": [
+    "cerrar",
+    "enVivo",
+    "historial"
+   ],
+   "requeridos": [],
+   "solo_lectura": false,
+   "categoria": "preguntas"
+  }
+ ],
+ "endpoints_huella": "7c454dd2652574ba",
+ "esquema_huella_metodo": {
+  "algoritmo": "sha256",
+  "largo": 16,
+  "json": "sort_keys,separators=(',',':'),utf-8",
+  "de": "inputSchema del endpoint MCP",
+  "estructura": "esquema_estructura: lo mismo sin las claves description, title y examples (no depende del idioma del programa)"
+ },
+ "inventario_mcp": {
+  "generado": null,
+  "cuantas": 862
+ },
+ "formato": {
+  "id": "qwen3.5-tool-call-xml",
+  "version": 1,
+  "prompt_huella": "66dcda32a74abfe1",
+  "cabeza": "prompt.json#cabeza",
+  "cola": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+  "fin_turno": "<|im_end|>",
+  "usuario": {
+   "con_estado": "Estado: {estado}\nPedido: {frase}",
+   "sin_estado": "{frase}",
+   "estado_json": "separators=(',',':'),ensure_ascii=false"
+  },
+  "estado_claves": [
+   "escena_actual",
+   "escena_armada",
+   "escenas",
+   "fuentes_de_la_escena_actual",
+   "audio",
+   "participantes",
+   "graficos",
+   "carruseles",
+   "camaras",
+   "discursos",
+   "medios",
+   "preguntas",
+   "pantallas",
+   "recetas",
+   "bancas",
+   "capas",
+   "orden_del_dia",
+   "chat",
+   "documentos"
+  ],
+  "llamada": {
+   "abre": "<tool_call>",
+   "funcion": "<function={nombre}>",
+   "parametro": "<parameter={clave}>\n{valor}\n</parameter>",
+   "cierra_funcion": "</function>",
+   "cierra": "</tool_call>",
+   "regex_llamada": "<tool_call>\\s*<function=([^>\\n]+)>(.*?)</function>\\s*</tool_call>",
+   "regex_parametro": "<parameter=([^>\\n]+)>\\n?(.*?)\\n?</parameter>"
+  },
+  "pseudo": {
+   "derivar": {
+    "nombre": "derivar",
+    "parametros": []
+   },
+   "falta_dato": {
+    "nombre": "falta_dato",
+    "parametros": [
+     "pregunta"
+    ]
+   }
+  },
+  "texto_sin_llamada": "charla",
+  "valores": {
+   "cambio": "^[+-]\\d+(\\.\\d+)?$",
+   "exacto": "^=-?\\d+(\\.\\d+)?$",
+   "booleano": [
+    "true",
+    "false"
+   ],
+   "un_poco": 3,
+   "sin_cantidad": 6
+  },
+  "turnos": 1,
+  "tool_response": false
+ },
+ "sonda": {
+  "archivo": "sonda.safetensors",
+  "version": 1,
+  "que": "derivar si el modelo deriva O sigmoid(w·h + b) > umbral",
+  "estado_oculto": "final (despues de la norma, entrada de la cabeza de salida), ultimo token",
+  "forzado": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<tool_call>\n<function",
+  "dimension": 2560,
+  "umbral": 0.88,
+  "exactitud_balanceada_validacion": 1.0,
+  "prompt_huella": "66dcda32a74abfe1",
+  "datos": {
+   "propias": 1600,
+   "ajenas": 1546
+  }
+ }
+}

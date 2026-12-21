@@ -966,6 +966,47 @@
    "version": "8",
    "formato_llamada": "qwen3.5-tool-call-xml",
    "manifiesto": "modelo.json"
+  },
+  {
+   "repo": "BlairQ/broadcast-reactivo-qwen3.5-4b-v9-mlx-q4",
+   "formato": "mlx",
+   "plataformas": [
+    "mac-arm64"
+   ],
+   "archivo": null,
+   "base": "Qwen/Qwen3.5-4B",
+   "perfil": "vivo6",
+   "herramientas": 108,
+   "prompt": "66dcda32a74abfe1",
+   "tamano_gb": 3.19,
+   "precision": 75.2,
+   "derivado": 92.0,
+   "examen": 75.2,
+   "fecha": "2026-12-20",
+   "version": "v9",
+   "formato_llamada": "qwen3.5-tool-call-xml",
+   "manifiesto": "modelo.json"
+  },
+  {
+   "repo": "BlairQ/broadcast-reactivo-qwen3.5-4b-v9-GGUF",
+   "formato": "gguf",
+   "plataformas": [
+    "linux-x64",
+    "win-x64"
+   ],
+   "archivo": "broadcast-reactivo-qwen3.5-4b-v9-Q4_K_M.gguf",
+   "base": "Qwen/Qwen3.5-4B",
+   "perfil": "vivo6",
+   "herramientas": 108,
+   "prompt": "66dcda32a74abfe1",
+   "tamano_gb": 2.59,
+   "precision": 77.5,
+   "derivado": 92.5,
+   "examen": 72.4,
+   "fecha": "2026-12-20",
+   "version": "v9",
+   "formato_llamada": "qwen3.5-tool-call-xml",
+   "manifiesto": "modelo.json"
   }
  ]
 }

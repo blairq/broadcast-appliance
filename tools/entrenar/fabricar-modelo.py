@@ -109,11 +109,18 @@ def correr(cmd, env=None, salida=None):
     log("$", " ".join(str(c) for c in cmd)[:220])
     ent = dict(os.environ, **(env or {}))
     if salida:
-        with open(salida, "w") as f:
-            r = subprocess.run([str(c) for c in cmd], cwd=RAIZ, env=ent, stdout=f, stderr=subprocess.STDOUT)
+        with open(salida, "w", encoding="utf-8", errors="replace") as f:
+            p = subprocess.Popen([str(c) for c in cmd], cwd=RAIZ, env=ent,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+            for ln in p.stdout:
+                f.write(ln)
+                f.flush()
+                if ln.startswith("@@TP "):
+                    print(ln, end="", flush=True)
+            rc = p.wait()
     else:
-        r = subprocess.run([str(c) for c in cmd], cwd=RAIZ, env=ent)
-    if r.returncode:
+        rc = subprocess.run([str(c) for c in cmd], cwd=RAIZ, env=ent).returncode
+    if rc:
         sys.exit(f"fallo: {' '.join(str(c) for c in cmd)[:200]}" + (f" (ver {salida})" if salida else ""))
 
 
@@ -336,13 +343,17 @@ class Fabrica:
     def etapa(self, nombre, fn, marca):
         if self.hecho(nombre, marca):
             log(f"{nombre}: ya estaba")
+            print(f"@@TP paso={nombre} estado=ok", flush=True)
             return
         self.controlar_espacio([nombre])
         t = datetime.datetime.now()
         log(f"=== {nombre} ===")
+        print(f'@@TP fase={nombre} detalle="Etapa {nombre}..."', flush=True)
         fn()
-        self.man.setdefault("tiempos_min", {})[nombre] = round((datetime.datetime.now() - t).total_seconds() / 60, 1)
+        mins = round((datetime.datetime.now() - t).total_seconds() / 60, 1)
+        self.man.setdefault("tiempos_min", {})[nombre] = mins
         self.guardar()
+        print(f'@@TP resultado="ok {nombre} ({mins} min)"', flush=True)
 
     # --- etapas -----------------------------------------------------------
     def inspeccionar(self):
@@ -389,12 +400,34 @@ class Fabrica:
         (self.dir / "inspeccionado").write_text(repo)
 
     def descargar(self):
+        import threading
+        import time as _time
         cmd = [RAIZ / ".venv-entrenar/bin/hf", "download", self.a.base]
         if self.a.revision:
             cmd += ["--revision", self.a.revision]
-        r = subprocess.run([str(c) for c in cmd], cwd=RAIZ, capture_output=True, text=True)
+        pesos_gb = float(self.man.get("arquitectura", {}).get("pesos_gb") or 0.0)
+        blobs = Path.home() / ".cache/huggingface/hub" / ("models--" + self.a.base.replace("/", "--")) / "blobs"
+        parar = threading.Event()
+
+        def vigilar_descarga():
+            while not parar.is_set():
+                if blobs.is_dir() and pesos_gb > 0:
+                    gb = sum(f.stat().st_size for f in blobs.iterdir() if f.is_file()) / 1e9
+                    print(f'@@TP hecho={min(gb, pesos_gb):.2f} total={pesos_gb:.1f} unidad=GB detalle="Bajando {self.a.base}"',
+                          flush=True)
+                parar.wait(2.0)
+
+        hilo = threading.Thread(target=vigilar_descarga, daemon=True)
+        hilo.start()
+        try:
+            r = subprocess.run([str(c) for c in cmd], cwd=RAIZ, capture_output=True, text=True)
+        finally:
+            parar.set()
+            hilo.join(timeout=1.0)
         if r.returncode:
             sys.exit(f"no se pudo bajar {self.a.base}: {r.stderr[-400:]}")
+        if pesos_gb > 0:
+            print(f'@@TP hecho={pesos_gb:.1f} total={pesos_gb:.1f} unidad=GB detalle="Descarga completa"', flush=True)
         # `hf download` termina con la ruta, a veces como «path=/...»
         ruta = Path(r.stdout.strip().splitlines()[-1].split("=", 1)[-1].strip())
         self.man["base_ruta"] = str(ruta)
@@ -426,12 +459,15 @@ class Fabrica:
                                                  capture_output=True, text=True).stdout.strip()
 
     def hacer_corpus_tc(self):
-        """El corpus de tool calling viene armado (tc-corpus.py, por el bucle)."""
-        if not self.a.corpus_de:
-            sys.exit("--formato tc necesita --corpus-de (la carpeta de tc-corpus.py)")
+        """El corpus de tool calling: si viene --corpus-de lo copia; si no, lo arma
+        solo con tc-corpus.py (un solo comando de punta a punta)."""
         if self.corpus.exists():
             shutil.rmtree(self.corpus)
-        shutil.copytree(Path(self.a.corpus_de).expanduser(), self.corpus)
+        if self.a.corpus_de:
+            shutil.copytree(Path(self.a.corpus_de).expanduser(), self.corpus)
+        else:
+            self.corpus.mkdir(parents=True, exist_ok=True)
+            correr([PY, E / "tc-corpus.py", "--salida", self.corpus], salida=self.dir / "corpus.log")
         self.man["corpus_firma"] = firma(self.corpus)
         sys.path.insert(0, str(RAIZ / "tools" / "entrenar"))
         import lib_prompt as lp
@@ -455,10 +491,11 @@ class Fabrica:
                                          "epocas": self.a.epocas}
             return
         comun = ["--base", self.a.base, "--datos", self.corpus, "--salida", self.adaptador,
-                 "--epocas", str(self.a.epocas), "--eval-cada", "100", "--semilla", str(self.a.semilla)]
+                 "--epocas", str(self.a.epocas), "--eval-cada", "200" if self.a.formato == "tc" else "100",
+                 "--semilla", str(self.a.semilla)]
         comun += cfg["extra"]
-        if self.a.formato == "tc":  # prefijo de ~8.000 tokens: lote 8 y recalculo por capa
-            comun += ["--lote", "8"] + ([] if "--recalcular" in comun else ["--recalcular"])
+        if self.a.formato == "tc":  # prefijo de ~8-11k tokens: lote 16, recalculo por capa y entropia fusionada
+            comun += ["--lote", "16", "--entropia-fusionada", "si"] + ([] if "--recalcular" in comun else ["--recalcular"])
         env = {"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "BA_ETIQUETAS": "0"}
         a_medias = (self.adaptador / "estado" / "estado.pt").exists()
         if self.adaptador.exists() and not a_medias:
@@ -466,7 +503,7 @@ class Fabrica:
         if self.a.formato == "tc":
             # las dos placas como una (FSDP2): entrenar-rapido supervisa y, si se
             # corta, sigue desde su ultimo estado (tambien al volver a fabricar)
-            correr([PY, E / "entrenar-rapido.py", "--fsdp", "--micro", "4"] + comun
+            correr([PY, E / "entrenar-rapido.py", "--fsdp", "--micro", "2"] + comun
                    + (["--reanudar"] if a_medias else []), env=env, salida=self.dir / "entrenar.log")
         elif cfg["modo"] == "repartir":
             correr([PY, E / "entrenar-rapido.py", "--repartir"] + comun, env=env, salida=self.dir / "entrenar.log")
@@ -1324,8 +1361,10 @@ entrenadas; contesta charla con una llamada en el {100 * ch16.get('llamadas_en_c
         if not hasattr(self, "gguf_nombre"):
             self.gguf_nombre = f"{self.nombre_repo()}-{self.man['exportado'].get('cuant', 'Q4_K_M')}.gguf"
         subidos = []
-        for d in self.man["repos"]:
+        total_repos = len(self.man["repos"])
+        for idx, d in enumerate(self.man["repos"]):
             rid = f"{self.a.hf_usuario}/{Path(d).name}"
+            print(f'@@TP hecho={idx} total={total_repos} unidad=repos detalle="Subiendo {rid}"', flush=True)
             cmd = [hf, "repo", "create", rid, "--repo-type", "model", "--exist-ok"]
             if not self.a.publico:
                 cmd.append("--private")
@@ -1333,6 +1372,8 @@ entrenadas; contesta charla con una llamada en el {100 * ch16.get('llamadas_en_c
             correr([hf, "upload", rid, d, ".", "--repo-type", "model",
                     "--commit-message", f"{self.a.nombre}: corpus {self.man.get('corpus_firma')}"])
             subidos.append(f"https://huggingface.co/{rid}")
+            print(f'@@TP hecho={idx + 1} total={total_repos} unidad=repos detalle="Subido {rid}"', flush=True)
+            print(f'@@TP resultado="ok subido {rid}"', flush=True)
         self.man["subido"] = {"repos": subidos, "privado": not self.a.publico,
                               "fecha": datetime.datetime.now().isoformat(timespec="seconds")}
         (self.dir / "subido").write_text("\n".join(subidos))
@@ -1373,8 +1414,9 @@ def main():
     ap.add_argument("--base", required=True, help="p. ej. Qwen/Qwen3.5-4B")
     ap.add_argument("--revision", help="commit del repo de la base (por defecto el ultimo, y se anota)")
     ap.add_argument("--nombre", required=True)
-    ap.add_argument("--perfil", default="reactivo",
-                    help="sobre que herramientas del MCP se entrena: datos/perfiles/<perfil>.json")
+    ap.add_argument("--perfil",
+                    help="sobre que herramientas del MCP se entrena: datos/perfiles/<perfil>.json"
+                         " (por defecto: BA_PERFIL, o vivo6 en formato tc y reactivo en nombres)")
     ap.add_argument("--trabajo", default="~/entrenamientos/fabrica")
     ap.add_argument("--epocas", type=float, default=2.0)
     ap.add_argument("--semilla", type=int, default=7)
@@ -1394,6 +1436,8 @@ def main():
     ap.add_argument("--adaptador-de", help="usar este adaptador ya entrenado en vez de entrenar")
     ap.add_argument("--curva-q4", action="store_true", help="medir el q4 en los 5 puntos del dial (si no, solo sesgo 0)")
     args = ap.parse_args()
+    if not args.perfil:
+        args.perfil = os.environ.get("BA_PERFIL") or ("vivo6" if args.formato == "tc" else "reactivo")
     # el perfil viaja por el entorno a TODO lo que corre debajo (corpus,
     # entrenamiento, evaluacion): lib_prompt lo lee de BA_PERFIL
     os.environ["BA_PERFIL"] = args.perfil

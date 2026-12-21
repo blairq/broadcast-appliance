@@ -898,13 +898,18 @@ def main():
                 extra = f"acierto {float(stats['bien']) / len(mio):.0%} · "
                 if args.objetivo == "kto":
                     extra += f"z0 {stats['z0']:.3f} · "
-            print(f"paso {paso + 1}/{total} · perdida {(suma / n_tot * mundo).item():.4f} · {extra}"
+            loss_v = (suma / n_tot * mundo).item()
+            print(f"paso {paso + 1}/{total} · perdida {loss_v:.4f} · {extra}"
                   f"{dt / hechos:.2f} s/paso · faltan {dt / hechos * (total - paso - 1) / 60:.0f} min",
+                  flush=True)
+            print(f'@@TP hecho={paso + 1} total={total} unidad=pasos detalle="loss {loss_v:.4f} · {dt / hechos:.2f} s/paso"',
                   flush=True)
         if (paso + 1) % args.eval_cada == 0 or paso + 1 == total:
             vl = evaluar()
             log(f"  eval paso {paso + 1}: perdida de validacion {vl:.4f}"
                 + (f" · acierto {stats['eval_bien']:.1%}" if pref else ""))
+            if yo:
+                print(f'@@TP resultado="ok eval paso {paso + 1}: val {vl:.4f}"', flush=True)
             cp = Path(args.salida) / f"checkpoint-{paso + 1}"
             sd = guardar(cp)
             guardados.append(cp)

@@ -133,7 +133,8 @@ def main():
                 correr(cmd, d / "corpus.log")
             if not (ad / "adapter_config.json").exists():
                 a_medias = (ad / "estado" / "estado.pt").exists()
-                correr([PY, E / "entrenar-rapido.py", "--fsdp", "--recalcular", "--base", args.base, "--datos", corpus,
+                correr([PY, E / "entrenar-rapido.py", "--fsdp", "--recalcular", "--entropia-fusionada", "si",
+                        "--base", args.base, "--datos", corpus,
                         "--salida", ad, "--epocas", args.epocas, "--eval-cada", 200, "--lote", 16, "--micro", 2]
                        + (["--reanudar"] if a_medias else []), d / "entrenar.log",
                        env={"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})

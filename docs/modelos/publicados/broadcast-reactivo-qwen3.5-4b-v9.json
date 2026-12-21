@@ -1,0 +1,478 @@
+{
+ "base": "Qwen/Qwen3.5-4B",
+ "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+ "base_licencia": "apache-2.0",
+ "corpus_firma": "5ba964ccb61c6e1e",
+ "corpus_ejemplos": 12971,
+ "repo_commit": "44327e6a",
+ "arquitectura": {
+  "tipo": "qwen3_5",
+  "pesos_gb": 9.3,
+  "capas": 32,
+  "atencion_lineal": true,
+  "mtp": 1,
+  "vision": true,
+  "modo": "repartir",
+  "extra": []
+ },
+ "entrenamiento": {
+  "modo": "repartir",
+  "epocas": 2.0,
+  "semilla": 7,
+  "lote": 16,
+  "lr": 0.0002,
+  "lora_r": 32,
+  "fin": "listo: mejor paso 1620 (validacion 0.1379) · 399.8 min · /home/usuario/entrenamientos/fabrica/v9-4b/adaptador"
+ },
+ "medidas": {
+  "bf16": {
+   "banco": {
+    "0": {
+     "cobertura": [
+      315,
+      343
+     ],
+     "precision": [
+      244,
+      315
+     ],
+     "derivado": [
+      999,
+      1080
+     ],
+     "acierto": [
+      1243,
+      1423
+     ],
+     "pregunta": [
+      0,
+      343
+     ]
+    }
+   },
+   "examen": {
+    "cobertura": [
+     72,
+     75
+    ],
+    "precision": [
+     55,
+     72
+    ],
+    "derivado": [
+     21,
+     30
+    ],
+    "acierto": [
+     76,
+     105
+    ],
+    "pregunta": [
+     0,
+     75
+    ]
+   },
+   "prueba": {
+    "casos": 188,
+    "conteos": {
+     "formato": [
+      188,
+      188
+     ],
+     "herramienta": [
+      170,
+      188
+     ],
+     "args_exactos": [
+      145,
+      164
+     ],
+     "falta_dato": [
+      18,
+      24
+     ]
+    },
+    "formato": 1.0,
+    "herramienta": 0.9042553191489362,
+    "args_exactos": 0.8841463414634146,
+    "falta_dato": 0.75
+   },
+   "charla": {
+    "casos": 300,
+    "nll_por_token": 0.43915912229673976,
+    "llamadas_en_charla": 0.0
+   }
+  },
+  "mlx-q4": {
+   "banco": {
+    "0": {
+     "cobertura": [
+      113,
+      123
+     ],
+     "precision": [
+      85,
+      113
+     ],
+     "derivado": [
+      347,
+      377
+     ],
+     "acierto": [
+      432,
+      500
+     ],
+     "pregunta": [
+      0,
+      123
+     ]
+    }
+   },
+   "examen": {
+    "cobertura": [
+     72,
+     75
+    ],
+    "precision": [
+     57,
+     72
+    ],
+    "derivado": [
+     22,
+     30
+    ],
+    "acierto": [
+     79,
+     105
+    ],
+    "pregunta": [
+     0,
+     75
+    ]
+   },
+   "prueba": {
+    "casos": 188,
+    "conteos": {
+     "formato": [
+      188,
+      188
+     ],
+     "herramienta": [
+      171,
+      188
+     ],
+     "args_exactos": [
+      143,
+      164
+     ],
+     "falta_dato": [
+      20,
+      24
+     ]
+    },
+    "formato": 1.0,
+    "herramienta": 0.9095744680851063,
+    "args_exactos": 0.8719512195121951,
+    "falta_dato": 0.8333333333333334
+   },
+   "charla": {
+    "casos": 300,
+    "nll_por_token": 0.5595957496528168,
+    "llamadas_en_charla": 0.0
+   }
+  },
+  "mlx-q4-fp16": {
+   "banco": {
+    "0": {
+     "cobertura": [
+      113,
+      123
+     ],
+     "precision": [
+      84,
+      113
+     ],
+     "derivado": [
+      347,
+      377
+     ],
+     "acierto": [
+      431,
+      500
+     ],
+     "pregunta": [
+      0,
+      123
+     ]
+    }
+   },
+   "examen": {
+    "cobertura": [
+     72,
+     75
+    ],
+    "precision": [
+     57,
+     72
+    ],
+    "derivado": [
+     22,
+     30
+    ],
+    "acierto": [
+     79,
+     105
+    ],
+    "pregunta": [
+     0,
+     75
+    ]
+   },
+   "prueba": {
+    "casos": 188,
+    "conteos": {
+     "formato": [
+      188,
+      188
+     ],
+     "herramienta": [
+      171,
+      188
+     ],
+     "args_exactos": [
+      143,
+      164
+     ],
+     "falta_dato": [
+      20,
+      24
+     ]
+    },
+    "formato": 1.0,
+    "herramienta": 0.9095744680851063,
+    "args_exactos": 0.8719512195121951,
+    "falta_dato": 0.8333333333333334
+   },
+   "charla": {
+    "casos": 300,
+    "nll_por_token": 0.5591876212520731,
+    "llamadas_en_charla": 0.0
+   }
+  }
+ },
+ "mtp": {
+  "pasos_mtp": 3,
+  "antes": {
+   "nombres": {
+    "aceptados_por_ciclo": 2.059128864816069,
+    "por_paso": [
+     0.8345745881290905,
+     0.8286967886482449,
+     0.8686619718309859
+    ]
+   },
+   "texto": {
+    "aceptados_por_ciclo": 1.2508177417244537,
+    "por_paso": [
+     0.6759125997644904,
+     0.5692216280451574,
+     0.5489346334416757
+    ]
+   }
+  },
+  "despues": {
+   "nombres": {
+    "aceptados_por_ciclo": 2.2071014819829986,
+    "por_paso": [
+     0.8606785526216806,
+     0.8688969258589512,
+     0.8961937716262975
+    ]
+   },
+   "texto": {
+    "aceptados_por_ciclo": 1.6282873217323042,
+    "por_paso": [
+     0.7544158053120502,
+     0.7074552859925625,
+     0.6901517099511443
+    ]
+   }
+  },
+  "pasos": 3233,
+  "paso_elegido": 3100,
+  "despues_q8": {
+   "nombres": {
+    "aceptados_por_ciclo": 2.2063492063492065,
+    "por_paso": [
+     0.8606033250583014,
+     0.868342526449046,
+     0.8966562060383075
+    ]
+   },
+   "texto": {
+    "aceptados_por_ciclo": 1.62606306424179,
+    "por_paso": [
+     0.7538924506083998,
+     0.7063618642566011,
+     0.6907216494845361
+    ]
+   }
+  },
+  "despues_q4": {
+   "nombres": {
+    "aceptados_por_ciclo": 2.2059730685323102,
+    "por_paso": [
+     0.8604528699315429,
+     0.8688613547978656,
+     0.895317400237915
+    ]
+   },
+   "texto": {
+    "aceptados_por_ciclo": 1.6247546774826638,
+    "por_paso": [
+     0.7540232892843124,
+     0.7064138908575478,
+     0.6874516877093533
+    ]
+   }
+  },
+  "aceptacion_antes": 0.8345745881290905,
+  "aceptacion_despues": 0.8606785526216806,
+  "texto_respuestas": 2280
+ },
+ "perfil": {
+  "nombre": "vivo6",
+  "categorias": [
+   "audio",
+   "escenas",
+   "fuentes",
+   "sala",
+   "oradores",
+   "imagenes",
+   "estado",
+   "salidas",
+   "graficos",
+   "laminas"
+  ],
+  "entradas": [
+   "pedidos"
+  ],
+  "herramientas": [
+   "aire_ftb",
+   "aire_placa",
+   "audio_escuchar",
+   "audio_measure",
+   "audio_set",
+   "audio_sincro",
+   "banca_al_aire",
+   "banca_cola",
+   "banca_tiempo",
+   "carrusel_laminas_ver",
+   "carruseles_listar",
+   "chat_a_preguntas",
+   "chat_destacar",
+   "chat_quitar_destacado",
+   "chat_send",
+   "compartida_revisar",
+   "crear_fuente",
+   "debate_estado",
+   "debate_iniciar",
+   "debate_terminar",
+   "debate_turno",
+   "documento_abrir",
+   "documentos_listar",
+   "dsk_capas_ver",
+   "dsk_mostrar",
+   "escena_fuentes_ver",
+   "evento_correr",
+   "foto_fuente",
+   "foto_invitado",
+   "foto_programa",
+   "foto_todas_escenas",
+   "foto_todos_invitados",
+   "grafico_en_escena",
+   "grafico_listar",
+   "grafico_mostrar",
+   "grafico_ocultar",
+   "guest_source_add",
+   "imagen_preguntar",
+   "invitados_chat_leer",
+   "laminas_buscar",
+   "laminas_ir",
+   "medio_poner",
+   "mixer_list",
+   "orden_del_dia_punto",
+   "orden_del_dia_ver",
+   "pantalla_mostrar",
+   "pantalla_parar",
+   "participant_admit",
+   "participant_admit_all",
+   "participant_kick",
+   "participant_reject",
+   "participant_request",
+   "participant_requeue",
+   "participant_talk",
+   "pdf_escena_poner",
+   "pdf_escena_ver",
+   "persona_identificar",
+   "pregunta_moderar",
+   "preguntas_ver",
+   "presidencia_callar_todos",
+   "preview_al_aire",
+   "prompter_cargar",
+   "prompter_control",
+   "prompter_estado",
+   "ptz_caras_ubicar",
+   "ptz_encuadre",
+   "ptz_foco",
+   "ptz_inicio",
+   "ptz_ir_posicion",
+   "ptz_mover",
+   "ptz_parar",
+   "ptz_posicion_crear",
+   "ptz_posiciones",
+   "ptz_preset",
+   "ptz_seguir",
+   "publico_chat_leer",
+   "quorum_presentes",
+   "receta_correr",
+   "recinto_apuntar",
+   "recinto_bancas_ver",
+   "recinto_orador_terminar",
+   "record_start",
+   "record_stop",
+   "remotos_fila_ver",
+   "room_link",
+   "room_set",
+   "room_status",
+   "rotulo_desvincular",
+   "rotulo_vincular",
+   "scene_list",
+   "scene_preview",
+   "scene_switch",
+   "share_list",
+   "share_take",
+   "source_remove",
+   "source_update",
+   "speaker_move",
+   "speaker_next",
+   "speaker_on_air",
+   "speaker_presenter",
+   "speaker_queue",
+   "speaker_time",
+   "status",
+   "stream_start",
+   "stream_stop",
+   "transition_set",
+   "votacion_abrir",
+   "votacion_recuento"
+  ],
+  "prompt": "66dcda32a74abfe1",
+  "etiquetas": null,
+  "formato": "tc"
+ },
+ "repos": [
+  "broadcast-reactivo-qwen3.5-4b-v9-mlx-q4",
+  "broadcast-reactivo-qwen3.5-4b-v9-GGUF"
+ ]
+}
