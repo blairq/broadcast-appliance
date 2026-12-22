@@ -274,7 +274,8 @@ std::string Motor::armarSalida(const std::string& id, Salida& s) {
         Composicion::Opciones pop = vop;
         pop.dsk = true; // el PROGRAMA con DSK y clean feed
         s.programa = std::make_unique<Composicion>(*reloj_, cfg_.lienzo, "programa" + suf, pop);
-        s.preview = std::make_unique<Composicion>(*reloj_, cfg_.lienzo, "preview" + suf, vop);
+        s.previewDescansa = ajustes::siNo("video.previewDescansa", true); // hasta que alguien lo mire
+        if (!s.previewDescansa) s.preview = std::make_unique<Composicion>(*reloj_, cfg_.lienzo, "preview" + suf, vop);
         if (!s.programa->anda())
             registrar(Nivel::Error, llenar(traducir("motor", "el video del PROGRAMA no arrancó: %1"), {s.programa->error()}));
     }
@@ -288,6 +289,38 @@ std::string Motor::armarSalida(const std::string& id, Salida& s) {
     if (cfg_.emisores.count(id) > 0) s.puenteEmisor = armarPuente(s, ba::ipc::sufijoAudioEmisor(id));
     if (hayOyentes(id)) armarTomaAudio(id); // la pidieron antes de que existiera
     return s.errorMezcla;
+}
+
+void Motor::despertarPreview(const std::string& id, Salida& s) {
+    if (!s.previewDescansa) return;
+    s.previewDescansa = false;
+    s.previewPedidaUs = g_get_monotonic_time();
+    Composicion::Opciones op;
+    op.gpu = cfg_.videoGpu;
+    op.esperarEntrada = Interno::esperaDeCapas(*this);
+    s.preview = std::make_unique<Composicion>(*reloj_, cfg_.lienzo, "preview" + (id == porOmision_ ? std::string() : ":" + id), op);
+    if (auto it = escenas_.find(s.armada); it != escenas_.end()) s.preview->mostrar(it->second, "corte", 0);
+}
+
+void Motor::descansarPreviews() {
+    constexpr std::int64_t kSinMirarUs = 3'000'000; // cambiar de página y volver no lo rearma
+    if (!cfg_.video) return;
+    const bool puede = ajustes::siNo("video.previewDescansa", true);
+    bool cambio = false;
+    for (auto& [id, s] : salidas_) {
+        // El multiview muestra el de la salida por omisión (lee su productor derecho, por nombre).
+        const bool enMultiview = vMulti_ && id == porOmision_;
+        if (s.previewDescansa) {
+            if (puede && !enMultiview) continue;
+            despertarPreview(id, s);
+            cambio = true;
+        } else if (puede && !enMultiview && s.preview && g_get_monotonic_time() - s.previewPedidaUs > kSinMirarUs) {
+            desarmarAparte(std::move(s.preview));
+            s.previewDescansa = true;
+            cambio = true;
+        }
+    }
+    if (cambio) actualizarUso();
 }
 
 GstElement* Motor::armarPuente(Salida& s, const std::string& canal) {
@@ -494,6 +527,7 @@ void Motor::bucle() {
                         escenaAlAireYa(a.ids, a.fundidoMs, sid);
                     }
                 }
+                descansarPreviews();
                 if (vMulti_) vMulti_->tic();
                 for (auto* comps : {&vEscenas_, &vMinis_})
                     for (auto& [n, c] : *comps)
@@ -952,6 +986,15 @@ std::set<std::string> Motor::entradasEnUsoYa() const {
             comps.push_back(s.programa.get());
             comps.push_back(s.preview.get());
         }
+        // Lo armado cuenta aunque su preview descanse: sus entradas corren enteras para que el
+        // TAKE no las agarre a 2 cuadros por segundo.
+        for (const auto& [sid, s] : salidas_)
+            if (s.previewDescansa)
+                if (auto it = escenas_.find(s.armada); it != escenas_.end())
+                    for (const Capa& c : it->second.capas) {
+                        uso.insert(c.entrada);
+                        leidos.insert(c.productor.empty() ? c.entrada + ":video" : c.productor);
+                    }
         for (const Composicion* c : comps)
             if (c != nullptr) {
                 sumar(uso, c->entradasEnUso());
@@ -1070,7 +1113,16 @@ std::string Motor::productorDeVideoYa(const std::string& clave, std::int64_t* la
     // «programa:<salida>» (la clave de una vista) vale lo mismo que «programa» con `salida`.
     const auto dos = clave.find(':');
     const std::string bus = clave.substr(0, dos);
-    const Salida* s = laSalida(dos == std::string::npos ? salida : clave.substr(dos + 1));
+    Salida* s = laSalida(dos == std::string::npos ? salida : clave.substr(dos + 1));
+    // Alguien lo mira (las vistas preguntan en cada vuelta mientras están despiertas).
+    if (bus == "preview" && s != nullptr) {
+        s->previewPedidaUs = g_get_monotonic_time();
+        if (s->previewDescansa) {
+            const std::string cual = dos == std::string::npos ? salida : clave.substr(dos + 1);
+            despertarPreview(cual.empty() ? porOmision_ : cual, *s);
+            actualizarUso();
+        }
+    }
     if (bus == "limpio" && s != nullptr && s->programa) {
         if (latenciaNs != nullptr) *latenciaNs = s->programa->latenciaSalidaNs();
         return s->programa->productorLimpio();
@@ -2159,7 +2211,10 @@ json Motor::estadoYa() const {
                         {"programa", s.mezcla ? s.mezcla->estado() : sinParte(s.errorMezcla.empty() ? sinArrancar : s.errorMezcla)},
                         {"pistas", pistasS},
                         {"video", {{"programa", s.programa ? s.programa->estado() : sinParte(sinVideo)},
-                                   {"preview", s.preview ? s.preview->estado() : sinParte(sinVideo)}}}};
+                                   {"preview", s.preview           ? s.preview->estado()
+                                               : s.previewDescansa ? json{{"bus", "preview"}, {"anda", true}, {"descansa", true}, {"error", ""},
+                                                                          {"escena", s.armada}, {"capas", json::array()}}
+                                                                   : sinParte(sinVideo)}}}};
     }
     const json& po = salidas[porOmision_];
     return {{"andando", andando()},

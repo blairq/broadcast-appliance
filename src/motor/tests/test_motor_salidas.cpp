@@ -10,6 +10,8 @@
 //   - el audio sigue a la imagen: un take que se arma fuera del aire no adelanta su audio;
 //   - la toma del programa (el loudness) de otra salida;
 //   - el tally del multiview: rojo si está al aire en alguna salida;
+//   - el preview descansa si nadie lo mira, vuelve con lo armado al mirarlo, y con él
+//     descansando el TAKE corta igual de rápido y sin un cuadro negro;
 //   - crear y borrar una salida andando sin romper la por omisión (que no se borra).
 
 #include "Motor.hpp"
@@ -324,6 +326,59 @@ int main() {
     }
     m.ponerNivel("tono", 1.0, "b");
     CHECK(m.ponerPistas("tono", {1}).empty(), "el tono solo al programa otra vez");
+
+    // EL PREVIEW DESCANSA. Nadie lo mira: no hay composición. El take, con él descansando y con
+    // él despierto, tarda lo mismo y nunca muestra otra cosa que la que sale o la que entra.
+    {
+        const auto descansa = [&m]() { return m.estado()["salidas"]["principal"]["video"]["preview"].value("descansa", false); };
+        const auto espero = [&](bool que) {
+            for (int t = 0; t < 8000 && descansa() != que; t += 100) esperar(100);
+            return descansa() == que;
+        };
+        // Lo que tarda el take (ms) y los cuadros que no son ni la que sale ni la que entra.
+        const auto take = [&m](const char* a, bool rojaEntra, int& malos) {
+            m.armar(a);
+            m.esperarCola();
+            esperar(300);
+            Cuadro c;
+            std::uint64_t serie = 0;
+            const auto t0 = std::chrono::steady_clock::now();
+            m.take("corte", 0);
+            int ms = -1;
+            for (int i = 0; i < 3000; ++i) {
+                if (m.verUltimo("programa", c, serie)) {
+                    const Px p = px(c, 160, 90);
+                    const bool roja = igual(p, 255, 0, 0), verde = igual(p, 0, 255, 0);
+                    if (!roja && !verde) ++malos;
+                    if (ms < 0 && (rojaEntra ? roja : verde))
+                        ms = static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+                }
+                if (ms >= 0 && std::chrono::steady_clock::now() - t0 > std::chrono::milliseconds(ms + 300)) break;
+                esperar(1);
+            }
+            return ms;
+        };
+        m.alAire("Verde");
+        mirarHasta(m, "programa", 160, 90, [](const Px& p) { return igual(p, 0, 255, 0); });
+        CHECK(espero(true), "nadie mira el preview: descansa");
+        int malosDormido = 0, malosDespierto = 0;
+        const int d1 = take("Roja", true, malosDormido), d2 = take("Verde", false, malosDormido);
+        CHECK(descansa(), "el take no lo despierta");
+        // Mirarlo lo despierta, con lo armado (la Roja, que quedó del take).
+        CHECK(m.verPedir("preview", 320, 180).empty(), "pedir la vista del preview");
+        const Px p = mirarHasta(m, "preview", 160, 90, [](const Px& q) { return igual(q, 255, 0, 0); });
+        CHECK(igual(p, 255, 0, 0), "al mirarlo, muestra la armada");
+        CHECK(!descansa(), "y ya no descansa");
+        const int v1 = take("Roja", true, malosDespierto), v2 = take("Verde", false, malosDespierto);
+        std::printf("take con el preview descansando: %d y %d ms (%d cuadros ajenos); despierto: %d y %d ms (%d)\n", d1, d2, malosDormido, v1,
+                    v2, malosDespierto);
+        CHECK(d1 >= 0 && d2 >= 0 && v1 >= 0 && v2 >= 0, "los cuatro takes salieron");
+        CHECK(malosDormido == 0 && malosDespierto == 0, "ningún cuadro que no sea la que sale o la que entra");
+        CHECK(std::max(d1, d2) <= std::max(v1, v2) + 100, "el take no tarda más con el preview descansando");
+        m.verSoltar("preview");
+        CHECK(espero(true), "se dejó de mirar: vuelve a descansar");
+        m.armar(""); // como estaba
+    }
 
     // EL AUDIO SIGUE A LA IMAGEN: un take a una escena que se arma fuera del aire (una capa
     // cuya entrada todavía no existe) no adelanta su audio: mientras se ve la anterior,
