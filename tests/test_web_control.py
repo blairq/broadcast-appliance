@@ -113,5 +113,5 @@ def test_las_tarjetas_usan_nombres_de_hoy():
 def test_el_tema_monitores_existe():
     """La multipantalla mira «monitores»: tiene que estar en la lista de la app."""
     cpp = (REPO / "src" / "app" / "control" / "ControlWeb.cpp").read_text(encoding="utf-8")
-    assert re.search(r'\{"monitores", \{"monitores_ver"\}, \d+\}', cpp)
+    assert re.search(r'\{"monitores", \{"mesa_ver"\}, \d+\}', cpp)
     assert '"monitores"' in (CONTROL / "multipantalla.js").read_text(encoding="utf-8")
