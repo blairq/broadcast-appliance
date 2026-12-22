@@ -383,6 +383,12 @@ Composicion::Composicion(Reloj& reloj, const Lienzo& lienzo, std::string nombre,
     if (libre_) ponerEnVivo(pipeline_, otro, "");
     mezclador_ = gst_bin_get_by_name(GST_BIN(pipeline_), "mx");
     dskMx_ = gst_bin_get_by_name(GST_BIN(pipeline_), "dsk");
+    cuadroNs_ = static_cast<std::int64_t>(cuadro);
+    if (!libre_ && mezclador_ != nullptr) // con otro mezclador no hay transiciones
+        if (GstPad* p = gst_element_get_static_pad(mezclador_, "src")) {
+            gst_pad_add_probe(p, GST_PAD_PROBE_TYPE_BUFFER, &Composicion::alSalirCuadro, this, nullptr);
+            gst_object_unref(p);
+        }
     if (agregador_) mostradoEnMezclador(mezclador_); // SONDA: lo que muestra de cada capa
     // SONDA: cuándo sale cada cuadro del mezclador y cuándo llega al intersink (tramos con su hora).
     BA_SONDA(if (mezclador_ != nullptr) if (GstPad* p = gst_element_get_static_pad(mezclador_, "src")) {
@@ -462,6 +468,10 @@ Composicion::~Composicion() {
     if (pipeline_ == nullptr) return;
     edadSalida_.sacar();
     gst_element_set_state(pipeline_, GST_STATE_NULL);
+    {
+        const std::lock_guard<std::mutex> lc(corte_.mu);
+        corte_.olvidar();
+    }
     for (auto* m : {&ramas_, &dsk_}) {
         for (auto& [k, r] : *m) {
             if (r->pad != nullptr) {
@@ -665,8 +675,10 @@ json mostradoJson(GstPad* pad) {
 
 } // namespace
 
-GstPadProbeReturn Composicion::alPrimerCuadro(GstPad*, GstPadProbeInfo*, gpointer d) {
+GstPadProbeReturn Composicion::alPrimerCuadro(GstPad*, GstPadProbeInfo* info, gpointer d) {
     auto* r = static_cast<Rama*>(d);
+    if (GstBuffer* b = GST_PAD_PROBE_INFO_BUFFER(info); b != nullptr && GST_BUFFER_PTS_IS_VALID(b))
+        r->primeroNs = static_cast<std::int64_t>(GST_BUFFER_PTS(b));
     r->listo = true;
     return GST_PAD_PROBE_REMOVE;
 }
@@ -1202,6 +1214,7 @@ std::set<std::string> Composicion::productoresEnUso() const {
 void Composicion::mostrar(const Escena& e, const std::string& transicion, int ms) {
     std::lock_guard<std::mutex> l(mu_);
     if (pipeline_ == nullptr) return;
+    resolverCorte();
     // La misma escena (y sin transición en curso): se actualiza en el lugar. Con otro
     // mezclador, siempre (no hay transiciones, y un pad fijo no se puede usar dos veces).
     if ((e.nombre == escena_.nombre || libre_) && genVieja_ < 0 && generacion_ > 0) {
@@ -1284,6 +1297,63 @@ std::vector<std::string> Composicion::nuevasSinCuadro() const {
     return faltan;
 }
 
+// --- El corte, entre dos cuadros del mezclador (ver Corte) ----------------------------
+
+void Composicion::Corte::olvidar() {
+    for (auto& [p, a] : alfas) gst_object_unref(p);
+    alfas.clear();
+    armado = hecho = false;
+}
+
+std::int64_t Composicion::desdeCuandoHayNueva() const {
+    std::int64_t desde = -1;
+    for (const auto& [k, r] : ramas_)
+        if (r->generacion == generacion_ && r->capa.visible && r->capa.alfa > 0.0) desde = std::max(desde, r->primeroNs.load());
+    return desde;
+}
+
+bool Composicion::tocaYa(std::int64_t ultimoNs, std::int64_t desdeNs) const {
+    // El próximo cuadro va de ultimo + 1 a ultimo + 2 cuadros, y muestra lo que empieza antes de
+    // que termine. El décimo es por el redondeo de las horas (33,333… ms).
+    return ultimoNs >= 0 && desdeNs < ultimoNs + 2 * cuadroNs_ - cuadroNs_ / 10;
+}
+
+void Composicion::armarCorte() {
+    const std::lock_guard<std::mutex> l(corte_.mu);
+    if (corte_.armado || corte_.hecho) return;
+    for (auto& [k, r] : ramas_) {
+        if (r->pad == nullptr) continue;
+        corte_.alfas.emplace_back(GST_PAD(gst_object_ref(r->pad)), r->generacion == generacion_ && r->capa.visible ? r->capa.alfa : 0.0);
+    }
+    corte_.desdeNs = desdeCuandoHayNueva();
+    corte_.armado = true;
+}
+
+void Composicion::resolverCorte() {
+    bool hecho = false;
+    {
+        const std::lock_guard<std::mutex> l(corte_.mu);
+        hecho = corte_.hecho;
+        corte_.olvidar();
+    }
+    if (hecho) terminarTransicion();
+}
+
+GstPadProbeReturn Composicion::alSalirCuadro(GstPad*, GstPadProbeInfo* info, gpointer d) {
+    auto* c = static_cast<Composicion*>(d);
+    GstBuffer* b = GST_PAD_PROBE_INFO_BUFFER(info);
+    if (b == nullptr || !GST_BUFFER_PTS_IS_VALID(b)) return GST_PAD_PROBE_OK;
+    const auto ultimo = static_cast<std::int64_t>(GST_BUFFER_PTS(b));
+    c->ultimoNs_ = ultimo;
+    const std::lock_guard<std::mutex> l(c->corte_.mu);
+    if (c->corte_.armado && c->tocaYa(ultimo, c->corte_.desdeNs)) {
+        for (auto& [p, alfa] : c->corte_.alfas) g_object_set(p, "alpha", alfa, nullptr);
+        c->corte_.armado = false;
+        c->corte_.hecho = true; // lo demás (sacar la vieja) lo termina tic()
+    }
+    return GST_PAD_PROBE_OK;
+}
+
 void Composicion::terminarTransicion() {
     // Primero lo nuevo, entero; después se saca lo viejo (si un cuadro cae en el medio,
     // muestra la nueva completa encima: nunca la nueva a medias).
@@ -1298,6 +1368,7 @@ bool Composicion::manual(const Escena& e, double t, bool soltar) {
     std::lock_guard<std::mutex> l(mu_);
     if (pipeline_ == nullptr) return false;
     t = std::clamp(t, 0.0, 1.0);
+    resolverCorte();
     if (!manual_ || escena_.nombre != e.nombre) {
         // Arranca: lo que esté en transición termina ya, y la nueva entra con alfa 0. (Una
         // que se estaba armando fuera del aire se muestra como haya quedado.)
@@ -1351,7 +1422,9 @@ bool Composicion::enTransicion() const {
 
 bool Composicion::armando() const {
     std::lock_guard<std::mutex> l(mu_);
-    return esperando_;
+    if (!esperando_) return false;
+    const std::lock_guard<std::mutex> lc(corte_.mu);
+    return !corte_.hecho; // el mezclador ya cortó: tic() lo termina
 }
 
 bool Composicion::completa() const {
@@ -1431,7 +1504,24 @@ void Composicion::tic() {
     if (genVieja_ >= 0 && esperando_ && !manual_) {
         const std::vector<std::string> faltan = nuevasSinCuadro();
         const std::int64_t tope = ajustes::msANs("video.esperaCorteMs", 1500);
-        if (faltan.empty() || ahoraNs() - esperaDesdeNs_ >= tope) {
+        const bool vencio = ahoraNs() - esperaDesdeNs_ >= tope;
+        // Con imagen de todas: el corte queda armado y lo hace el mezclador en el primer cuadro
+        // que puede mostrar la nueva; las demás transiciones arrancan recién ahí.
+        bool ya = vencio;
+        if (!vencio && faltan.empty()) {
+            if (transicion_ == "corte") {
+                armarCorte();
+                const std::lock_guard<std::mutex> lc(corte_.mu);
+                ya = corte_.hecho;
+            } else {
+                ya = tocaYa(ultimoNs_.load(), desdeCuandoHayNueva());
+            }
+        }
+        if (ya) {
+            {
+                const std::lock_guard<std::mutex> lc(corte_.mu);
+                corte_.olvidar();
+            }
             if (!faltan.empty()) {
                 std::string cuales;
                 for (const auto& f : faltan) cuales += (cuales.empty() ? "" : ", ") + f;

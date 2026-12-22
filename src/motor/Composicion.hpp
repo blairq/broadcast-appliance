@@ -21,13 +21,13 @@
 //   alfa, orden). `mostrar` pone una escena con una TRANSICIÓN:
 //     LO NUEVO SE ARMA FUERA DEL AIRE: las capas de la escena que entra se crean con
 //     alfa 0 (no se ven) y la que está sigue entera hasta que TODAS las nuevas dieron
-//     su primer cuadro (o pasó video.esperaCorteMs: corta con lo que haya y lo avisa
+//     su primer cuadro y al mezclador le toca (ver Corte; o pasó video.esperaCorteMs: corta con lo que haya y lo avisa
 //     en el registro, nombrando las que no llegaron). Recién ahí arranca la transición.
 //     Antes la nueva entraba visible encima de la vieja y cada capa aparecía cuando
 //     llegaba su primer cuadro: al aire se veía la escena armándose de a una (con las
 //     entradas que descansan, los invitados según demanda o una placa que se rearma,
 //     ese primer cuadro tarda distinto en cada una).
-//     corte   la nueva aparece entera de una; la vieja se saca en el mismo tic.
+//     corte   la nueva aparece entera de una, en el mismo cuadro en que la vieja deja de verse.
 //     mezcla  la nueva entra encima con su alfa de 0 a 1 en `ms`; después se saca la vieja.
 //     empuje  la nueva entra desde la derecha empujando a la vieja hacia la izquierda.
 //     cortina la nueva se va descubriendo de izquierda a derecha (recorte + ancho del
@@ -189,6 +189,7 @@ class Composicion {
         GstPad* pad = nullptr;
         int generacion = 0;
         std::atomic<bool> listo{false}; ///< ya pasó su primer cuadro (lo pone el hilo de datos)
+        std::atomic<std::int64_t> primeroNs{-1}; ///< la hora de ese cuadro (se escribe antes que `listo`)
         /// La edad con que llegan sus cuadros a la composición (a la salida del intersrc): lo que
         /// esperaron desde que salieron de la entrada es el colchón de esa entrada.
         MedidorEdad llega;
@@ -238,6 +239,16 @@ class Composicion {
     void terminarTransicion();
     /// Las capas de la escena que entra que todavía no dieron su primer cuadro.
     std::vector<std::string> nuevasSinCuadro() const;
+    /// La hora desde la que el mezclador puede componer la escena que entra: la del primer
+    /// cuadro más tardío de sus capas que se ven.
+    std::int64_t desdeCuandoHayNueva() const;
+    /// ¿El próximo cuadro del mezclador ya tiene qué mostrar de algo que empieza en `desdeNs`?
+    bool tocaYa(std::int64_t ultimoNs, std::int64_t desdeNs) const;
+    /// Deja listo el corte: lo hace el mezclador entre dos cuadros (alSalirCuadro).
+    void armarCorte();
+    /// Antes de cambiar de idea (otra escena, la T-bar): si el corte ya se hizo, lo termina; si no, lo olvida.
+    void resolverCorte();
+    static GstPadProbeReturn alSalirCuadro(GstPad* pad, GstPadProbeInfo* info, gpointer d);
     /// La transición en curso en el punto `t` (0…1).
     void animar(double t);
     /// Una capa animada por claves, en el punto de ahora (si se movió desde la última vez).
@@ -294,6 +305,23 @@ class Composicion {
     /// sale se sigue viendo entera hasta que todas tengan cuadro o pase el tope.
     bool esperando_ = false;
     std::int64_t esperaDesdeNs_ = 0;
+    std::int64_t cuadroNs_ = 0;              ///< lo que dura un cuadro del lienzo
+    std::atomic<std::int64_t> ultimoNs_{-1}; ///< la hora del último cuadro que sacó el mezclador
+    /// EL CORTE LO HACE EL MEZCLADOR, ENTRE DOS CUADROS. Que el primer cuadro de una capa haya
+    /// LLEGADO no quiere decir que ya toque: el mezclador compone atrasado (la latencia del
+    /// estudio), y ese cuadro es para dentro de uno o dos. Cortando al llegar, en ese hueco no
+    /// estaba la vieja ni tocaba la nueva: salían 1 o 2 cuadros NEGROS, al aire y en lo grabado.
+    /// tic() deja acá los alfas y la hora; cuando el próximo cuadro es el primero que puede
+    /// mostrar la nueva, los pone la sonda de su salida (en su hilo: ningún cuadro sale a
+    /// medias). La nueva se ve en el mismo cuadro que antes; hasta ahí, la vieja.
+    struct Corte {
+        std::mutex mu; ///< nada lento con él tomado: lo toma el hilo del mezclador
+        bool armado = false, hecho = false;
+        std::int64_t desdeNs = 0;
+        std::vector<std::pair<GstPad*, double>> alfas; ///< con referencia
+        void olvidar(); ///< con `mu` tomado
+    };
+    mutable Corte corte_;
     std::function<Espera(const std::string&, const std::string&)> esperarEntrada_; ///< Opciones::esperarEntrada
     bool manual_ = false;     ///< la T-bar: la transición no avanza sola
     double manualT_ = 0;

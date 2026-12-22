@@ -247,6 +247,16 @@ if(BUILD_TESTING OR TRUE)
     add_test(NAME test_motor_salidas COMMAND test_motor_salidas)
     set_tests_properties(test_motor_salidas PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120) # tiempo real con GPU (BA_TESTS_TIEMPO_REAL)
 
+    # Pasar de escena sin un cuadro negro, en la vista y en la grabación (Composicion::Corte).
+    add_executable(test_motor_cortes tests/test_motor_cortes.cpp)
+    target_link_libraries(test_motor_cortes PRIVATE ba_motor)
+    ba_gst_rpath(test_motor_cortes "")
+    target_compile_definitions(test_motor_cortes PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}"
+        BA_TEST_GST_PLUGINS="${CMAKE_BINARY_DIR}/src/gst-plugins")
+    add_dependencies(test_motor_cortes gstbaaudio gstbaipc)
+    add_test(NAME test_motor_cortes COMMAND test_motor_cortes)
+    set_tests_properties(test_motor_cortes PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120) # tiempo real con GPU (BA_TESTS_TIEMPO_REAL)
+
     # La interfaz nunca espera al motor (docs/planes/PLAN-MOTOR-SIN-ESPERAS.md).
     add_executable(test_motor_sin_esperas tests/test_motor_sin_esperas.cpp)
     target_link_libraries(test_motor_sin_esperas PRIVATE ba_motor)
