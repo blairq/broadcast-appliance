@@ -774,7 +774,7 @@
     <message>
         <location line="-4"/>
         <source>El asistente está apagado en este equipo (Configuración → Módulos).</source>
-        <translation type="unfinished"></translation>
+        <translation>本机已关闭助手（配置 → 模块）。</translation>
     </message>
     <message>
         <location line="+25"/>
@@ -3549,7 +3549,7 @@ Esto lo abre en otra ventana, para tener las dos cosas a la vez.</source>
     <message>
         <location filename="../src/app/control/BotoneraGateway.cpp" line="+54"/>
         <source>La botonera está apagada en este equipo</source>
-        <translation type="unfinished"></translation>
+        <translation>本机已关闭控制台</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -6517,7 +6517,7 @@ El PIN anterior deja de servir para entrar.</source>
     <message>
         <location filename="../src/app/control/ControlWebGateway.cpp" line="+157"/>
         <source>El control web está apagado en este equipo</source>
-        <translation type="unfinished"></translation>
+        <translation>本机已关闭网页控制</translation>
     </message>
     <message>
         <location line="+55"/>
@@ -14988,7 +14988,7 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
     <message>
         <location line="+73"/>
         <source>Esa sección está apagada en este equipo (Configuración → Módulos)</source>
-        <translation type="unfinished"></translation>
+        <translation>本机已关闭该部分（配置 → 模块）</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -16783,38 +16783,38 @@ La matriz no cambia lo que entra: decide a qué salidas va (las columnas: el pro
     <message>
         <location filename="../src/app/comun/ModulosViewModel.cpp" line="+59"/>
         <source>No existe el módulo «%1»</source>
-        <translation type="unfinished"></translation>
+        <translation>不存在模块“%1”</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>«%1» no está incluido en esta versión del programa</source>
-        <translation type="unfinished"></translation>
+        <translation>此版本的程序不包含“%1”</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+15"/>
         <source>No se pudo guardar qué módulos se usan (Config/modulos.json)</source>
-        <translation type="unfinished"></translation>
+        <translation>无法保存所用模块（Config/modulos.json）</translation>
     </message>
     <message>
         <location line="-11"/>
         <source>«%1» necesita también: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”还需要：%2</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Sin «%1» se apaga también: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭“%1”后也会关闭：%2</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>No existe el perfil «%1»</source>
-        <translation type="unfinished"></translation>
+        <translation>不存在配置方案“%1”</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Todavía no se puede: el programa está abriendo</source>
-        <translation type="unfinished"></translation>
+        <translation>暂时不行：程序正在启动</translation>
     </message>
 </context>
 <context>
@@ -22750,102 +22750,102 @@ Agregale imágenes desde la pestaña Archivos.</source>
     <message>
         <location filename="../src/app/qml/controls/PanelModulos.qml" line="+23"/>
         <source>Apagá lo que este equipo no usa: no arranca, no ocupa memoria ni procesador y sus páginas no aparecen. Es de esta máquina (no del evento) y no borra nada: al prenderlo de nuevo está todo como lo dejaste.</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭本机不用的部分：它不会启动，不占内存和处理器，其页面也不显示。此设置属于本机（不属于活动），不会删除任何内容：重新开启后一切如旧。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Falta reiniciar</source>
-        <translation type="unfinished"></translation>
+        <translation>需要重启</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Lo que cambiaste empieza a regir cuando el programa vuelva a abrir.</source>
-        <translation type="unfinished"></translation>
+        <translation>更改将在程序下次打开时生效。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reiniciar ahora</source>
-        <translation type="unfinished">立即重启</translation>
+        <translation>立即重启</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Cambiando los módulos: la app se reinicia</source>
-        <translation type="unfinished"></translation>
+        <translation>正在更改模块：应用即将重启</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>¿Reiniciar ahora?</source>
-        <translation type="unfinished"></translation>
+        <translation>立即重启？</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hay algo al aire, grabando o gente conectada: reiniciar lo corta.</source>
-        <translation type="unfinished"></translation>
+        <translation>有内容在播、正在录制或有人已连接：重启会中断。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reiniciar igual</source>
-        <translation type="unfinished"></translation>
+        <translation>仍然重启</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Cancelar</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Perfil</source>
-        <translation type="unfinished">配置文件</translation>
+        <translation>配置方案</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>A medida: elegiste los módulos de a uno.</source>
-        <translation type="unfinished"></translation>
+        <translation>自定义：您逐个选择了模块。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Interfaz liviana</source>
-        <translation type="unfinished"></translation>
+        <translation>轻量界面</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Para equipos con la placa de video integrada: tarjetas sin desenfoque, páginas que se arman recién al abrirlas y vistas previas más chicas. No cambia lo que sale al aire ni lo que se graba.</source>
-        <translation type="unfinished"></translation>
+        <translation>适用于集成显卡的电脑：卡片无模糊效果，页面在打开时才构建，预览更小。不影响播出和录制的内容。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Poner liviana</source>
-        <translation type="unfinished"></translation>
+        <translation>设为轻量</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Como viene de fábrica</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复默认</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Qué se ahorra: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>节省的内容：%1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>No incluido en esta versión</source>
-        <translation type="unfinished"></translation>
+        <translation>此版本不包含</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Necesita: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>需要：%1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Se prende al reiniciar</source>
-        <translation type="unfinished"></translation>
+        <translation>重启后开启</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Se apaga al reiniciar</source>
-        <translation type="unfinished"></translation>
+        <translation>重启后关闭</translation>
     </message>
 </context>
 <context>
@@ -27726,7 +27726,7 @@ De frente, de costado, con anteojos y sin: así se la reconoce en el día real.<
     <message>
         <location filename="../src/app/ui/PersonasViewModel.cpp" line="+139"/>
         <source>El reconocimiento de personas está apagado en este equipo (Configuración → Módulos).</source>
-        <translation type="unfinished"></translation>
+        <translation>本机已关闭人员识别（配置 → 模块）。</translation>
     </message>
     <message>
         <location line="+169"/>
@@ -35240,7 +35240,7 @@ y vuelve a abrir sola. Configuración, credenciales, grabaciones y archivos NO s
     <message>
         <location line="+68"/>
         <source>Hay cambios sin aplicar en Configuración: aplicalos o descartalos primero</source>
-        <translation type="unfinished"></translation>
+        <translation>配置中有未应用的更改：请先应用或放弃</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -41230,12 +41230,12 @@ Elegí otra cosa en Salidas → Pantallas.</source>
     <message>
         <location line="+1"/>
         <source>El preview descansa si nadie lo mira</source>
-        <translation type="unfinished"></translation>
+        <translation>无人查看时预览休息</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>La imagen compuesta de lo armado se deja de hacer cuando ningún monitor ni el multiview la muestra, y vuelve sola al mirarla. El TAKE no pasa por ella.</source>
-        <translation type="unfinished"></translation>
+        <translation>当没有监视器或多画面显示时，停止合成待播画面；一旦查看便自动恢复。TAKE 不经过它。</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -42196,22 +42196,22 @@ Elegí otra cosa en Salidas → Pantallas.</source>
     <message>
         <location line="+14"/>
         <source>Vidrio en las tarjetas</source>
-        <translation type="unfinished"></translation>
+        <translation>卡片玻璃效果</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>El desenfoque y la sombra de las tarjetas del dashboard. Es lo que más usa la placa de video de toda la interfaz: apagalo en una notebook con la placa integrada. No cambia lo que sale al aire.</source>
-        <translation type="unfinished"></translation>
+        <translation>仪表板卡片的模糊和阴影。这是整个界面最占用显卡的部分：在集成显卡的笔记本上请关闭。不影响播出内容。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Preparar las páginas al abrir</source>
-        <translation type="unfinished"></translation>
+        <translation>启动时准备页面</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Arma todas las páginas en segundo plano para que abran al instante. Apagado, cada una se arma la primera vez que la abrís: tarda un poco más y se usa menos memoria.</source>
-        <translation type="unfinished"></translation>
+        <translation>在后台构建所有页面，以便立即打开。关闭后，每个页面在首次打开时构建：稍慢一些，但占用内存更少。</translation>
     </message>
     <message>
         <location line="+19"/>
@@ -43597,7 +43597,7 @@ Elegí otra cosa en Salidas → Pantallas.</source>
     <message>
         <location line="+1"/>
         <source>Módulos</source>
-        <translation type="unfinished"></translation>
+        <translation>模块</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -61856,11 +61856,6 @@ La pestaña: `pestana` (su id, su número desde 1, o parte del título o la url)
         <translation>账户状态</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Para YouTube, Twitch y Facebook: si hay credencial, si hay cuenta conectada (cual) y el PASO SIGUIENTE (`next`) de la cuenta principal. Para listar varias cuentas por plataforma: cuentas_listar. Nunca devuelve secretos.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+11"/>
         <source>Pasos para conectar una plataforma</source>
         <translation>连接平台的步骤</translation>
@@ -65002,11 +64997,6 @@ EL `id` QUE DEVUELVE SE USA TAL CUAL en `audio_module_add`. Los seis del catalog
         <translation>网页界面主题</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>El tema de todas las páginas de CONTROL (dashboard, botonera, presidencia, rótulos, corrección; para la apariencia de las páginas públicas del evento: evento_apariencia): sin `tema`, el actual y los que hay; con `tema` (un id), lo cambia en todos los aparatos sin recargar (como Servicios → Templates o Configuración).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+11"/>
         <source>No hay un tema «%1» (web_tema sin nada: la lista).</source>
         <translation>没有主题「%1」（web_tema 不带参数：列出全部）。</translation>
@@ -65265,12 +65255,12 @@ Sos el rol `%1`: este es TODO tu juego. Lo que no esta aca no lo podes hacer vos
     <message>
         <location line="+27"/>
         <source>&apos;%1&apos; es del módulo «%2», que esta versión del programa no trae.</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; 属于模块“%2”，此版本的程序不包含该模块。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&apos;%1&apos; es del módulo «%2», que está apagado en este equipo. Para usarla, prendelo con `modulos_poner {&quot;id&quot;: &quot;%3&quot;, &quot;prendido&quot;: true}` (o en Configuración → Módulos) y reiniciá el programa.</source>
-        <translation type="unfinished"></translation>
+        <translation>&apos;%1&apos; 属于模块“%2”，该模块在本机已关闭。要使用它，请用 `modulos_poner {&quot;id&quot;: &quot;%3&quot;, &quot;prendido&quot;: true}`（或在配置 → 模块中）开启，然后重启程序。</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -65869,11 +65859,6 @@ Sos el rol `%1`: este es TODO tu juego. Lo que no esta aca no lo podes hacer vos
         <translation>从中央单元获取「法定人数」的出席情况</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Con `activo: true`, Quórum cuenta los presentes que dice la asistencia de la central (en vez del padrón del evento). Sin argumentos, dice cómo está y los dos números. Para el detalle de presentes y ausentes por banca: dcn_asistencia.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+12"/>
         <source>Conectar la central de conferencia</source>
         <translation>连接会议中央单元</translation>
@@ -66093,11 +66078,6 @@ Sos el rol `%1`: este es TODO tu juego. Lo que no esta aca no lo podes hacer vos
         <location line="+5"/>
         <source>Buscar equipos</source>
         <translation>搜索设备</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Busca con un `detector` (%1) o con todos. Devuelve cada equipo con su id, tipo y las acciones que se le pueden hacer (equipo_funcion).</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+5"/>
@@ -68575,11 +68555,6 @@ VIDEO EN VIVO ADENTRO (la cámara del orador en el zócalo, «Zócalo con cámar
         <location line="+39"/>
         <source>La fuente de video (como en scene_list) o la escena que va adentro del gráfico: llena sus parámetros de tipo «fuente». Solo para gráficos con video en vivo.</source>
         <translation>放进图形里的视频源（与 scene_list 中一致）或场景：填入其类型为「fuente」的参数。仅用于带实时视频的图形。</translation>
-    </message>
-    <message>
-        <location line="+57"/>
-        <source>No hay ninguna fuente ni escena «%1» (scene_list las dice).</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+215"/>
@@ -73748,11 +73723,6 @@ No cambia nada del evento salvo agregar los ítems a mano que falten en su lista
         <translation>已保存。</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpPrompterTools.cpp" line="-153"/>
-        <source>Sin argumentos: los teleprompters del evento ({id, nombre, titulo cargado, corriendo, oradores}) y cuál está elegido. Cada uno tiene su texto, su velocidad y su página: el principal en /prompter/, los demás en /prompter/&lt;id&gt;/ (el enlace y el QR, en la página Teleprompter). `agregar: nombre` crea uno (queda elegido); `quitar: id` lo saca; `renombrar: {id, nombre}`; `elegir: id` lo elige. Las demás herramientas prompter_* y el cue «teleprompter» del guion reciben `prompter` (el id). Para el detalle de reproducción (posición, velocidad, textos disponibles) de uno: prompter_estado.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+163"/>
         <source>Ordenar los discursos</source>
         <translation>整理讲稿</translation>
@@ -78267,11 +78237,6 @@ Que se oiga depende de que el equipo tenga un monitor de audio configurado; sin 
         <translation>附加目标（备份、其他平台），与主目标共享编码器：每个附带状态（活动、重连中、丢帧）以及是否已保存密钥。主目标是不带 `destino` 的 stream_start 所用的目标。</translation>
     </message>
     <message>
-        <location line="+18"/>
-        <source>Un destino adicional: `nombre`, `url` (rtmp://, rtmps://, srt:// o rist://), `clave` (se guarda cifrada; mejor que la cargue el operador en Salidas &gt; + Destino…, donde no la ves; en SRT es la passphrase, en RTMP la stream key), `respaldo`. SRT: `modo` (caller, listener, rendezvous) y `latencia_ms` (120 en LAN, 4× el ping por internet). `url_respaldo`: el punto de ingest de respaldo de la plataforma (la misma clave; sale a los dos a la vez con el mismo codificador; &quot;&quot; lo saca). Con `id` de uno existente, lo cambia (stream_destino_editar es lo mismo). Para asignar un vivo de YouTube/Twitch/Facebook de una cuenta: salida_destino_asignar.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+68"/>
         <source>Borra el destino `id` (si estaba transmitiendo, lo corta) y su clave guardada.</source>
         <translation>删除目标 `id`（如正在推流则中断）及其保存的密钥。</translation>
@@ -78741,11 +78706,6 @@ Los archivos van a Recordings/entradas/, con el nombre de la fuente adentro.</so
         <location line="+25"/>
         <source>Cámaras y capturadoras</source>
         <translation>摄像机和采集卡</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Camaras USB, capturadoras y cualquier dispositivo de video (por GStreamer: V4L2 en Linux, Media Foundation en Windows, AVFoundation en macOS), del registro de la maquina: `name` es el nombre que les puso el operador, `tecnico` el del sistema, `conectado` si esta ahora. Con `device` (el value, el id o el nombre): sus `modos` (tamaño, cps, formato real: crudo, mjpeg, h264, h265; quién lo decodifica y si la GPU; `convertido_por_el_sistema`: un crudo que el sistema fabrica decodificando en la CPU) y `automatico` (el que se elige solo para el lienzo, con `porque`). Para todo lo que anuncia el dispositivo (API, propiedades, caps crudas): dispositivos_video_caps. Para agregarla: video_input_add (`modo` = un `valor`).</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="-84"/>
@@ -79361,27 +79321,6 @@ EL DORSO: los tipos con `dorso: true` (el DNI y `mrz-td1`) se leen también por 
         <location line="+3"/>
         <source>Busca códigos de barras (PDF417, QR, DataMatrix…) en el cuadro de una cámara (`video`: una clave de video, p. ej. «registro:1», la cámara del tótem del canal 1), en una imagen (`archivo` o `imagen_base64`) o en un texto ya leído (`texto`), y dice si es un documento de los tipos aceptados. Con `lado` lee también el DORSO (los renglones de la zona de lectura mecánica, con el modelo propio). Devuelve un RESUMEN (tipo, nombre, últimos tres dígitos): los datos completos no salen de la máquina.</source>
         <translation>在摄像机画面（`video`：视频键，例如「registro:1」，即通道 1 一体机的摄像头）、图片（`archivo` 或 `imagen_base64`）或已读取的文本（`texto`）中查找条形码（PDF417、QR、DataMatrix…），并判断是否为接受的证件类型。使用 `lado` 时也读取「背面」（机读区的几行，使用自定义模型）。返回「摘要」（类型、姓名、最后三位数字）：完整数据不会离开本机。</translation>
-    </message>
-    <message>
-        <location line="-278"/>
-        <source>solo tipo documento: los tipos aceptados (identidad_tipos; vacío = cualquiera)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+50"/>
-        <source>Tipos de campo: `nombre` (con mayúsculas), `correo` (dicho: «juan punto perez arroba gmail punto com»), `telefono` (dígitos o palabras), `numero`, `sino`, `opcion` (con `opciones`), `texto` y `documento` (muestra su DNI a la cámara y se lee el código de barras —si no sale y hay un modelo con visión (el local con su complemento de visión, o el propio), le pide el dorso y se leen los renglones de atrás—; `documentos`: los tipos aceptados, de `identidad_tipos`; completa el nombre y las claves apellido/nombres/dni/nacimiento/cuil).
-
-Los textos se dicen en voz alta: frases cortas, de a una pregunta, en castellano rioplatense. {evento} es el nombre del evento; {hola} es «Hola» o «Hola Ana» si la reconoce.
-
-Después: `totem_url` (la url y el QR) o `totem_proyectar` (a una TV).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+234"/>
-        <source>Sirve para probar la cámara de un tótem («¿lee el DNI?») o un tipo de documento de un plugin. `tipos`: los aceptados en orden (vacío = todos; `identidad_tipos`). Si no lee: más cerca, más quieto, sin reflejo, del lado del código de barras.
-
-`lado`: «frente» (solo el código de barras), «dorso» (solo los renglones de atrás: los transcribe el modelo de visión —el local primero— y se validan con los dígitos verificadores; unos segundos por foto) o «auto» (por defecto: el código y, si no hay un documento, el dorso si se puede). Del dorso hace falta una foto ENTERA y nítida (`archivo`/`imagen_base64`: la de la cámara de 1920x1080; el video `registro:&lt;k&gt;` llega comprimido a 960x540 y el modelo no ve los renglones). Si cierran todos los verificadores menos el compuesto, contesta `dudosa`: llamala de nuevo con otra foto de la misma fuente y, si coinciden, se acepta. Con `texto` y `formato` «MRZ» se validan unos renglones ya transcriptos (ahí se exige el compuesto).</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+14"/>
@@ -83136,11 +83075,6 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>机器能承受会场测试吗？</translation>
     </message>
     <message>
-        <location line="-102"/>
-        <source>Simulacro antes del evento: entran `participantes` de prueba por el camino real de los invitados (video con su número y voz sintética) durante `minutos`, para ver si la máquina y la red aguantan. Con `hinchada` (de fábrica, si viene en el programa) los genera esta máquina; si no, devuelve la URL y la credencial de prueba para un generador externo. `decodificar`: cuánto del video que vuelve decodifica el probador («muestra», de fábrica: unos pocos, lo justo para ver que el retorno llega bien sin cargar la máquina que genera; «nada»: solo envía; «todo»: cada uno decodifica lo suyo). `otras_maquinas` &gt; 0 reparte los N entre esta y otras PC: devuelve en `reparto` el código (BAGEN1.…) que se pega en la otra app (prueba_sala_generar) o la línea de hinchada para correr allá. Para medir el tope por escalones (o contra otro equipo): capacidad_arrancar.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+105"/>
         <source>Mide la máquina ahora (memoria disponible, carga, hilos de la app) y dice si la guardia dejaría arrancar una prueba con `participantes` (`puede`: vacío = sí; si no, por qué).</source>
         <translation>立即测量机器（可用内存、负载、应用线程），并说明保护机制是否允许以 `participantes` 人开始测试（`puede`：空 = 可以；否则说明原因）。</translation>
@@ -83201,26 +83135,6 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>取消链路测量</translation>
     </message>
     <message>
-        <location line="-26"/>
-        <source>Mide el enlace por el túnel WireGuard hasta el eco del servidor (el camino real de los invitados): RTT en reposo, subida y bajada UDP en escalones (2, 5, 10, 20… Mbps hasta `tope_kbps`, de fábrica 100 Mbps; para cuando el enlace se llena) con el RTT, el jitter y la pérdida con carga. Con `tasa_kbps`, una sola tasa fija. Tarda ~15-30 s; seguila con internet_estado.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Necesita el túnel WireGuard y el eco instalado en el servidor (si no contesta, internet_estado lo dice; el instalador está en la tarjeta «Enlace» de la página Sala). La medición CARGA el enlace: con invitados conectados o algo al aire no arranca sin `confirmar` (preguntale al operador) y entonces mide suave (hasta 5 Mbps). Con una prueba de sala corriendo, no. Al terminar, el resultado va a la lista de chequeo del evento abierto (ítem «enlace»).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Midiendo el enlace. Seguilo con internet_estado.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Corta la medición del enlace de internet que esté corriendo (el resultado parcial queda en internet_estado).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+2"/>
         <source>No hay una medición del enlace en curso.</source>
         <translation>没有正在进行的链路测量。</translation>
@@ -83236,11 +83150,6 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>链路状态</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>El estado de la medición del enlace (sin túnel, libre o midiendo, con la fase y el avance), lo parcial mientras mide, la última medición (reposo, subida y bajada con sus escalones; si fue cancelada, también la última buena, con la que se hace la cuenta), el riesgo de medir ahora y la cuenta para el cupo de la sala (internet_necesita).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+10"/>
         <source>Cuánto enlace necesita el evento</source>
         <translation>活动需要多少链路带宽</translation>
@@ -83254,11 +83163,6 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <location filename="../src/app/mcp/McpCapacidadTools.cpp" line="+36"/>
         <source>Arrancar una prueba de capacidad (cuántos invitados aguanta)</source>
         <translation>启动容量测试（能承载多少位嘉宾）</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Prueba cuántos invitados aguanta un sistema. `prueba`: «este_equipo» (invitados de prueba generados acá contra esta misma conferencia, por escalones 10, 20, 40, 60, 80… hasta `tope` o hasta que se degrade), «remoto» (lo mismo contra OTRO BroadcastAppliance que está recibiendo: `codigo` es el que muestra el otro, empieza con BACAP1.) o «internet» (la conexión: el túnel WireGuard si está y el camino de los invitados por pinggy; con `prender_pinggy` lo prende si está apagado y lo apaga al terminar). `decodificar` (este_equipo y remoto): cuánto del video que vuelve decodifica hinchada («muestra», de fábrica: unos pocos, para ver que el retorno llega bien sin cargar la máquina que genera; «nada»: solo envía; «todo»). Remoto con `minutos`: una prueba de sala contra la otra PC (N de una vez); varias PC pueden generar contra la misma pegando el mismo código. Lo de esta máquina (CPU, red, ficha) viaja al otro con cada pedido de su medida y queda en su informe. Para un simulacro cronometrado de N invitados en el evento abierto: prueba_sala_arrancar. Seguila con capacidad_estado (con `serie`: los gráficos de CPU y red de los dos lados).</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+12"/>
@@ -83397,11 +83301,6 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>各平台的账号</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Las cuentas de YouTube, Twitch y Facebook del aparato (puede haber varias por plataforma; para el paso siguiente de conexión de la principal: accounts_status), con su `estado`: conectada, sin_conectar, conectando, vencida (hay que reautorizarla con cuenta_conectar), sin_permiso (reautorizar) o sin_app (falta la app de la plataforma: account_setup_guide). Nunca devuelve secretos. `plataforma` filtra.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+13"/>
         <source>Agregar una cuenta de una plataforma</source>
         <translation>添加平台账号</translation>
@@ -83487,11 +83386,6 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>将直播或目标分配给输出</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Un destino más de la salida (`salida`; sin ella, la de quien llama o la por omisión): el vivo `vivo` (vivos_listar) de la cuenta `cuenta` de `plataforma` (en Twitch, sin `vivo`: el canal), o uno genérico con `url` (rtmp://, rtmps://, srt://, rist://) y `clave` (va cifrada). Pide la ingesta a la plataforma (en YouTube enlaza un stream si el vivo no tiene) y queda guardado como los demás destinos (vuelve tras un corte de luz). No lo arranca: stream_start con `destino` (su id). Si otro destino (de esta u otra salida) ya manda a ese vivo, no se asigna y el error dice cuál. Con `id` reemplaza a ese destino. Para destinos manuales con opciones SRT/respaldo: stream_destino_agregar.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+16"/>
         <source>El destino a reemplazar (stream_destinos).</source>
         <translation>要替换的目标（stream_destinos）。</translation>
@@ -83509,57 +83403,57 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
     <message>
         <location filename="../src/app/mcp/McpModulosTools.cpp" line="+27"/>
         <source>Módulos del programa</source>
-        <translation type="unfinished"></translation>
+        <translation>程序模块</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Las secciones del programa que se pueden apagar en este equipo (youtube, asistente, asamblea, plugins…): cuáles están prendidas ahora (`ahora`), cuáles quedan para el próximo arranque (`prendido`), qué ahorra apagar cada una, de cuáles depende y el perfil. Mirala cuando una herramienta conteste que su módulo está apagado, o si el programa anda lento en un equipo chico.</source>
-        <translation type="unfinished"></translation>
+        <translation>本机可以关闭的程序部分（youtube、asistente、asamblea、plugins……）：当前开启的（`ahora`）、下次启动时开启的（`prendido`）、关闭各项可节省什么、依赖哪些模块以及配置方案。当工具回答其模块已关闭，或程序在小型电脑上运行缓慢时查看。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Prender o apagar módulos</source>
-        <translation type="unfinished"></translation>
+        <translation>开启或关闭模块</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Prende o apaga una sección del programa en este equipo (`id` y `prendido`), o pone un `perfil` entero. NO cambia nada ahora: queda guardado y rige cuando el programa vuelva a abrir. Al prender uno se prenden los que necesita, y al apagarlo, los que dependen de él (van en `arrastrados`). No borra nada de lo que ese módulo tenía guardado. Hacelo solo si el operador lo pidió.</source>
-        <translation type="unfinished"></translation>
+        <translation>开启或关闭本机上的某个程序部分（`id` 和 `prendido`），或应用整个 `perfil`。现在不会改变任何东西：保存后在程序下次打开时生效。开启某模块会同时开启它所需的模块，关闭它会关闭依赖它的模块（列在 `arrastrados` 中）。不会删除该模块已保存的任何内容。仅在操作员要求时执行。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>El módulo (ver modulos_listar).</source>
-        <translation type="unfinished"></translation>
+        <translation>模块（见 modulos_listar）。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>true lo prende, false lo apaga (va con `id`).</source>
-        <translation type="unfinished"></translation>
+        <translation>true 开启，false 关闭（与 `id` 一起使用）。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>En vez de `id`: el perfil entero (completa, conferencia, asamblea o switcher).</source>
-        <translation type="unfinished"></translation>
+        <translation>代替 `id`：整个配置方案（completa、conferencia、asamblea 或 switcher）。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Pasá `id` con `prendido`, o `perfil`: una de las dos cosas.</source>
-        <translation type="unfinished"></translation>
+        <translation>请提供 `id` 和 `prendido`，或者 `perfil`：二者选一。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Falta `prendido`: true lo prende, false lo apaga.</source>
-        <translation type="unfinished"></translation>
+        <translation>缺少 `prendido`：true 开启，false 关闭。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Guardado. Rige cuando el programa vuelva a abrir.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存。程序下次打开时生效。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Guardado. Es lo que ya está andando: no hace falta reiniciar.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存。当前已是如此运行：无需重启。</translation>
     </message>
 </context>
 <context>
@@ -86897,58 +86791,10 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>撤销 平板 令牌 控制面板 companion http 访问 收回访问权限</translation>
     </message>
     <message>
-        <location line="-316"/>
-        <source>placa poner encima del programa seguridad cuarto intermedio volvemos enseguida minuto de silencio cartel emergencia</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+80"/>
-        <source>playlist play siguiente anterior parar auto next loop reproducir lista saltar cancion tema pista</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+171"/>
-        <source>interlock ptz trabar camara al aire no mover bloqueo seguridad</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>bancas quien habla oradores presenciales fila integrantes recinto</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+45"/>
-        <source>editar cambiar nombre tamaño pagina botonera</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+26"/>
         <source>salud transmision kbps perdidos congestion reconexiones como esta la transmision cuadros perdidos stream red</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>推流健康 kbps 丢帧 拥塞 重连 推流情况如何 丢失的帧 流 网络</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>configuracion version versiones anterior anteriores restaurar corrupta</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>seguir seguimiento microfono estado propuesta banca</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+24"/>
-        <source>seguridad contaminacion sesion permisos aprobacion leyo chat invitados</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+115"/>
@@ -86957,154 +86803,10 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>开机自动启动 断电 自动恢复 自启动 开机时启动应用 随系统启动</translation>
     </message>
     <message>
-        <location line="+25"/>
-        <source>el microfono queda abierto cerrar cuando nadie habla se escucha todo lo de alrededor micro abierto compuerta gate ruido de fondo silencio respiracion</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>deesser sibilancia sibilancias voz ese silbido</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>multibanda compresion comprimir cada banda por bandas separado</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>limitador limite pico clip saturacion evitar sature proteger</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>salidas de audio fisicas de esta maquina a donde sale</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+55"/>
-        <source>capturar ventana ver la interfaz de la app pantalla del operador</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>como viene la conferencia se cayo un invitado se desconecto se fue quien quedo quien esta en la sala en la conferencia conectados lista de gente cuanta gente cuantos hay cuantos son quienes estan esperando en el lobby estado de la sala estado de la conferencia</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>prueba de sala simulacro ensayo cronometrado con gente participantes simulados camino del invitado</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+26"/>
-        <source>capacidad cuantos invitados aguanta la maquina cuantos usuarios soporta rampa escalones hinchada carga_cpu memoria ancho de banda conexion a internet otro equipo remoto</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>medir_internet medir velocidad del enlace internet subida bajada ancho de banda speedtest test de velocidad tunel wireguard starlink latencia ping jitter perdida</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>enlace de entrada invitacion link para entrar compartir acceso url de la sala url de la conferencia</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>listar ver que distribuciones de pantallas layouts presets de ventanas hay guardados</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>crear nueva distribucion de pantallas armar layout de monitores ventanas del escenario</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>editar modificar cambiar una distribucion de pantallas layout de monitores</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>aplicar abrir poner activar una distribucion de pantallas acomodar ventanas en los monitores</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>borrar eliminar quitar una distribucion de pantallas layout guardado</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>cerrar todas las ventanas de pantallas limpiar monitores salir del layout</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>capturar guardar acomodo actual como estan las ventanas ahora en los monitores</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+65"/>
-        <source>matriz de mezcla ruteo ruteadas envios a donde va cada fuente buses pistas</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+28"/>
-        <source>preparar senal de ajuste barras tono placa placas inicio cierre antes de empezar fin de transmision</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>como viene estado de la linea que esta al aire que sigue entra solo hold vamos atrasados adelantados hard start corte de luz retoma</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+14"/>
         <source>go take entra el siguiente paso adelante dale revision previa antes de salir</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>go take 进入 下一个 下一步 前进 走 播出前检查</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>hold pausar avance frenar retener que no pase solo esperar automatico</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>avanzar paso mover el proximo para adelante saltear hasta f10 next</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>paso mover el proximo para atras volver a pasar f9</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+175"/>
@@ -88877,60 +88579,6 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>某人的邀请 个人邀请链接 给某人发二维码 召集嘉宾 签到代码</translation>
     </message>
     <message>
-        <location line="-731"/>
-        <source>cambiar pagina del operador ir a la pestaña abrir seccion navegar mostrar pagina personas rostros</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>mostrar aviso avisar en pantalla toast mensaje al operador</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+111"/>
-        <source>pdf pdfs en la escena mostrar pdf en pantalla que pagina</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+60"/>
-        <source>que roles hay configurados agentes disponibles</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>capacidades camaras video gst device monitor caps formatos mjpeg h264 crudo resolucion modos de la camara por que no da 1080 30 api media foundation v4l2 avfoundation</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>agregar camara a la escena webcam capturadora</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+43"/>
-        <source>renombrar posicion cambiar numero preset comentario regrabar plano</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+237"/>
-        <source>foto captura ver la interfaz mirar la pantalla del aparato como se ve la pagina captura de la ventana revisar el gui algo se ve mal encimado cortado</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+251"/>
-        <source>chequear lobby estan listos los que esperan probar camara y microfono antes prueba tecnica previa se escucha bien el invitado esta listo para salir</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+3"/>
         <source>camara de la entrada acreditar solo a quien llega al lugar reconocer a los que llegan al salon puerta acreditacion presencial mostrador de entrada</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
@@ -89564,17 +89212,12 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <location line="+3"/>
         <source>modulos secciones del programa prendidas apagadas que se usa en este equipo perfil liviano lento</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>模块 程序部分 开启 关闭 本机使用 轻量 配置方案 慢</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>prender apagar desactivar modulo seccion del programa perfil conferencia asamblea switcher</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>ajustes configuracion que se puede configurar opciones disponibles</source>
-        <translation type="unfinished"></translation>
+        <translation>开启 关闭 停用 模块 程序部分 配置方案 会议 大会 切换台</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -90441,343 +90084,343 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
     <message>
         <location filename="../src/app/main.cpp" line="-20"/>
         <source>módulos apagados en esta corrida: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>本次运行中关闭的模块：%1</translation>
     </message>
     <message>
         <location filename="../src/core/modulos/Modulos.cpp" line="+44"/>
         <source>La cuenta de YouTube: crear y manejar vivos, videos y el chat. Transmitir con la clave a mano sigue andando.</source>
-        <translation type="unfinished"></translation>
+        <translation>YouTube 账号：创建和管理直播、视频和聊天。手动输入密钥推流仍可用。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>las consultas a YouTube y su chat</source>
-        <translation type="unfinished"></translation>
+        <translation>对 YouTube 及其聊天的查询</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>La cuenta de Twitch: el canal, el vivo y el chat. Transmitir con la clave a mano sigue andando.</source>
-        <translation type="unfinished"></translation>
+        <translation>Twitch 账号：频道、直播和聊天。手动输入密钥推流仍可用。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>las consultas a Twitch y su chat</source>
-        <translation type="unfinished"></translation>
+        <translation>对 Twitch 及其聊天的查询</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Las páginas de Facebook: vivos, videos y comentarios. Transmitir con la clave a mano sigue andando.</source>
-        <translation type="unfinished"></translation>
+        <translation>Facebook 主页：直播、视频和评论。手动输入密钥推流仍可用。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>las consultas a Facebook y sus comentarios</source>
-        <translation type="unfinished"></translation>
+        <translation>对 Facebook 及其评论的查询</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Asistente, voz y modelos locales</source>
-        <translation type="unfinished"></translation>
+        <translation>助手、语音和本地模型</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>El asistente de IA, el dictado, los subtítulos y la traducción automáticos, el texto a voz y los modelos que corren en esta máquina.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 助手、听写、自动字幕和翻译、文字转语音，以及在本机运行的模型。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>el agente, el reconocedor de voz y el servidor del modelo local</source>
-        <translation type="unfinished"></translation>
+        <translation>代理、语音识别器和本地模型服务器</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Agentes automáticos</source>
-        <translation type="unfinished">自动智能体</translation>
+        <translation>自动代理</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Los roles que trabajan solos: recepción, limpieza, mirar imágenes.</source>
-        <translation type="unfinished"></translation>
+        <translation>自行工作的角色：接待、清理、查看图像。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>las corridas de los roles</source>
-        <translation type="unfinished"></translation>
+        <translation>各角色的运行</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Personas y rostros</source>
-        <translation type="unfinished">人员和人脸</translation>
+        <translation>人员和面孔</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>La libreta de personas y reconocerlas por la cara.</source>
-        <translation type="unfinished"></translation>
+        <translation>人员名册以及通过面孔识别他们。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>el reconocimiento de caras sobre las cámaras</source>
-        <translation type="unfinished"></translation>
+        <translation>摄像机上的人脸识别</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tótems de registro</source>
-        <translation type="unfinished">签到一体机</translation>
+        <translation>签到一体机</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Registrar gente en un tótem, por voz y con el documento.</source>
-        <translation type="unfinished"></translation>
+        <translation>在一体机上通过语音和证件登记人员。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>la conversación y la cámara de cada tótem</source>
-        <translation type="unfinished"></translation>
+        <translation>每台一体机的对话和摄像机</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Atención por voz</source>
-        <translation type="unfinished"></translation>
+        <translation>语音接待</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Atender hablando a quien se conecta a la sala o a la asamblea.</source>
-        <translation type="unfinished"></translation>
+        <translation>用语音接待连接到会议室或大会的人。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>la conversación con quien espera</source>
-        <translation type="unfinished"></translation>
+        <translation>与等候者的对话</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+125"/>
         <source>Asamblea</source>
-        <translation type="unfinished">大会</translation>
+        <translation>大会</translation>
     </message>
     <message>
         <location line="-124"/>
         <source>La central de conferencia, el recinto, el debate, el quórum, el orden del día y la sesión remota.</source>
-        <translation type="unfinished"></translation>
+        <translation>会议主机、会场、辩论、法定人数、议程和远程会议。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>la conexión con la central y la sesión remota</source>
-        <translation type="unfinished"></translation>
+        <translation>与会议主机的连接和远程会议</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Público</source>
-        <translation type="unfinished"></translation>
+        <translation>公众</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Las preguntas de la gente y su moderación. La votación de la sala sigue.</source>
-        <translation type="unfinished"></translation>
+        <translation>公众的提问及其审核。会议室投票继续可用。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>la consulta de la cola de preguntas</source>
-        <translation type="unfinished"></translation>
+        <translation>对提问队列的查询</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Teleprompter</source>
-        <translation type="unfinished">提词器</translation>
+        <translation>提词器</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Los discursos y el control del atril.</source>
-        <translation type="unfinished"></translation>
+        <translation>演讲稿和讲台控制。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>el seguimiento del texto</source>
-        <translation type="unfinished"></translation>
+        <translation>文本跟踪</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Plugins de Python</source>
-        <translation type="unfinished">Python 插件</translation>
+        <translation>Python 插件</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Los programas en Python para equipos, tarjetas y automatizaciones.</source>
-        <translation type="unfinished"></translation>
+        <translation>用于设备、卡片和自动化的 Python 程序。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>un proceso de Python por plugin</source>
-        <translation type="unfinished"></translation>
+        <translation>每个插件一个 Python 进程</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Carruseles</source>
-        <translation type="unfinished">轮播</translation>
+        <translation>轮播</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Las láminas que pasan solas y su tarjeta.</source>
-        <translation type="unfinished"></translation>
+        <translation>自动切换的幻灯片及其卡片。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>el seguimiento del carrusel de la escena</source>
-        <translation type="unfinished"></translation>
+        <translation>场景轮播的跟踪</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Códigos QR</source>
-        <translation type="unfinished">二维码</translation>
+        <translation>二维码</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>La biblioteca y el estudio de diseño. Los QR de los enlaces siguen.</source>
-        <translation type="unfinished"></translation>
+        <translation>素材库和设计工作室。链接的二维码继续可用。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>el dibujo de los QR en las escenas</source>
-        <translation type="unfinished"></translation>
+        <translation>场景中二维码的绘制</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Botonera y control web</source>
-        <translation type="unfinished"></translation>
+        <translation>控制台和网页控制</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Manejar el programa desde una tablet, un Stream Deck, MIDI o el navegador, y los atajos de teclado propios.</source>
-        <translation type="unfinished"></translation>
+        <translation>通过平板、Stream Deck、MIDI 或浏览器操作程序，以及自定义键盘快捷键。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>la búsqueda de aparatos, las caras de los botones y la réplica al navegador</source>
-        <translation type="unfinished"></translation>
+        <translation>设备搜索、按钮画面和到浏览器的同步</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Pantallas de la red</source>
-        <translation type="unfinished"></translation>
+        <translation>网络屏幕</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Los televisores y Chromecast de la red. Los monitores de esta máquina siguen.</source>
-        <translation type="unfinished"></translation>
+        <translation>网络中的电视和 Chromecast。本机的显示器继续可用。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>la búsqueda en la red</source>
-        <translation type="unfinished"></translation>
+        <translation>网络搜索</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>El muro de varias fuentes con tally y vúmetros.</source>
-        <translation type="unfinished"></translation>
+        <translation>多个信号源的画面墙，带 tally 和电平表。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>el video de cada fuente del muro</source>
-        <translation type="unfinished"></translation>
+        <translation>画面墙中每个信号源的视频</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Histórico</source>
-        <translation type="unfinished"></translation>
+        <translation>历史</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Consultar los eventos pasados. La bitácora se sigue escribiendo.</source>
-        <translation type="unfinished"></translation>
+        <translation>查阅过去的活动。日志继续记录。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>la lectura de los eventos guardados</source>
-        <translation type="unfinished"></translation>
+        <translation>读取已保存的活动</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pruebas y capacidad</source>
-        <translation type="unfinished"></translation>
+        <translation>测试和容量</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>La prueba de sala, la de asamblea, la capacidad de la máquina y la medición del enlace.</source>
-        <translation type="unfinished"></translation>
+        <translation>会议室测试、大会测试、机器容量和链路测量。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>las mediciones</source>
-        <translation type="unfinished"></translation>
+        <translation>各项测量</translation>
     </message>
     <message>
         <location line="+86"/>
         <source>Completa</source>
-        <translation type="unfinished">全屏</translation>
+        <translation>完整</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Todo prendido, como viene de fábrica.</source>
-        <translation type="unfinished"></translation>
+        <translation>全部开启，即默认状态。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Conferencia</source>
-        <translation type="unfinished">会议</translation>
+        <translation>会议</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Una charla o entrevista con invitados, público y redes; sin asamblea, asistente ni plugins.</source>
-        <translation type="unfinished"></translation>
+        <translation>有嘉宾、公众和社交平台的讲座或访谈；不含大会、助手和插件。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Una sesión con central de conferencia, votación y pantallas; sin asistente, tótems ni plugins.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用会议主机、投票和屏幕的会议；不含助手、一体机和插件。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Switcher</source>
-        <translation type="unfinished"></translation>
+        <translation>切换台</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Solo mezclar, grabar y transmitir: cámaras, escenas, audio e invitados.</source>
-        <translation type="unfinished"></translation>
+        <translation>仅混合、录制和推流：摄像机、场景、音频和嘉宾。</translation>
     </message>
     <message>
         <location line="+24"/>
         <source>modulos.json no se entiende (%1): se prenden todos los módulos</source>
-        <translation type="unfinished"></translation>
+        <translation>无法解析 modulos.json（%1）：将开启所有模块</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>no se pudo leer</source>
-        <translation type="unfinished"></translation>
+        <translation>无法读取</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>no es un objeto JSON</source>
-        <translation type="unfinished"></translation>
+        <translation>不是 JSON 对象</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>no dice «apagados» ni «perfil»</source>
-        <translation type="unfinished"></translation>
+        <translation>既没有“apagados”也没有“perfil”</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>el perfil no existe</source>
-        <translation type="unfinished"></translation>
+        <translation>配置方案不存在</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>«apagados» no es una lista</source>
-        <translation type="unfinished"></translation>
+        <translation>“apagados”不是列表</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>no existe el módulo «%1»</source>
-        <translation type="unfinished"></translation>
+        <translation>不存在模块“%1”</translation>
     </message>
 </context>
 <context>
@@ -92964,7 +92607,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
     <message>
         <location line="+14"/>
         <source>los plugins están apagados en este equipo (Configuración → Módulos)</source>
-        <translation type="unfinished"></translation>
+        <translation>本机已关闭插件（配置 → 模块）</translation>
     </message>
     <message>
         <location line="+56"/>
