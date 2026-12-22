@@ -27,16 +27,19 @@ int main() {
     using std::string;
 
     CHECK(conNombre("¿Cerrar Broadcast Appliance?", "Aula") == "¿Cerrar Aula?", "1: en el medio");
-    CHECK(conNombre("Broadcast Appliance y Broadcast Appliance", "Aula") == "Aula y Aula", "1: todas las veces");
+    CHECK(conNombre("Broadcast Appliance y Broadcast Appliance", "Aula") == "Aula y Aula",
+          "1: todas las veces");
     CHECK(conNombre("Broadcast y Appliance", "Aula") == "Broadcast y Appliance", "1: sin el nombre, igual");
     CHECK(conNombre("", "Aula").empty(), "1: vacío");
-    CHECK(conNombre("Broadcast Appliance", "Broadcast Appliance") == "Broadcast Appliance", "1: el mismo nombre");
+    CHECK(conNombre("Broadcast Appliance", "Broadcast Appliance") == "Broadcast Appliance",
+          "1: el mismo nombre");
 
     CHECK(conNombre("Broadcast Appliance: Broadcast Appliance", "Broadcast Appliance Aula") ==
               "Broadcast Appliance Aula: Broadcast Appliance Aula",
           "2: el nombre nuevo contiene al de fábrica");
 
-    CHECK(propio("ba") == (esLaCompleta() ? string("ba") : string("ba-") + id()), "3: lo propio de la versión");
+    CHECK(propio("ba") == (esLaCompleta() ? string("ba") : string("ba-") + id()),
+          "3: lo propio de la versión");
 
     CHECK(!string(id()).empty() && !string(nombre()).empty(), "4: id y nombre");
     CHECK(string(identificador()).find('.') != string::npos, "4: identificador");

@@ -368,7 +368,8 @@ jobs:
   # ==========================================================================
   # El nucleo es lock-free (atomic_ref sobre memoria compartida, seqlock, ring
   # SPSC): esa clase de fallo no la ve un test funcional. ASan y TSan son
-  # incompatibles entre si: dos pasadas. Compila sin deps (modo headless).
+  # incompatibles entre si: dos pasadas. Compila sin deps (modo headless), a medias a proposito:
+  # BA_PERMITIR_INCOMPLETO.
   sanitizers:
     name: "Sanitizers (${{ matrix.name }})"
     if: ${{ !inputs.base }}
@@ -394,7 +395,7 @@ jobs:
       - name: Configure (${{ matrix.name }})
         run: |
           cmake -S . -B "build-san-${{ matrix.name }}" \
-            -DCMAKE_BUILD_TYPE=Debug -DBA_ESTATICAS_DESDE_FUENTE=ON \
+            -DCMAKE_BUILD_TYPE=Debug -DBA_ESTATICAS_DESDE_FUENTE=ON -DBA_PERMITIR_INCOMPLETO=ON \
             -DCMAKE_CXX_FLAGS="${{ matrix.flags }}" \
             -DCMAKE_C_FLAGS="${{ matrix.flags }}" \
             -DCMAKE_EXE_LINKER_FLAGS="${{ matrix.flags }}"
