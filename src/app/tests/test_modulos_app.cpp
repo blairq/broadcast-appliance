@@ -9,6 +9,7 @@
 //   3. El tablero no crea sus tarjetas, y la disposición guardada las conserva en su lugar.
 //   4. El MCP no registra sus herramientas, y contesta qué módulo hay que prender.
 // ============================================================================
+#include "persist/ColaEscritura.hpp"
 #include "McpPrueba.hpp"
 
 #include "modulos/Modulos.hpp"
@@ -30,6 +31,7 @@ namespace mod = ba::modulos;
 
 namespace {
 QJsonArray tarjetasDe(const QString& archivo) {
+    ba::persist::cola().vaciar(); // la escribe otro hilo
     QFile f(archivo);
     if (!f.open(QIODevice::ReadOnly)) return {};
     return QJsonDocument::fromJson(f.readAll()).object().value("cards").toArray();

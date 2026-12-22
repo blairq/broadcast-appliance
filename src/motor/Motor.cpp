@@ -274,7 +274,7 @@ std::string Motor::armarSalida(const std::string& id, Salida& s) {
         Composicion::Opciones pop = vop;
         pop.dsk = true; // el PROGRAMA con DSK y clean feed
         s.programa = std::make_unique<Composicion>(*reloj_, cfg_.lienzo, "programa" + suf, pop);
-        s.previewDescansa = ajustes::siNo("video.previewDescansa", true); // hasta que alguien lo mire
+        s.previewDescansa = ajustes::siNo("video.previewDescansa", false); // hasta que alguien lo mire
         if (!s.previewDescansa) s.preview = std::make_unique<Composicion>(*reloj_, cfg_.lienzo, "preview" + suf, vop);
         if (!s.programa->anda())
             registrar(Nivel::Error, llenar(traducir("motor", "el video del PROGRAMA no arrancó: %1"), {s.programa->error()}));
@@ -305,7 +305,7 @@ void Motor::despertarPreview(const std::string& id, Salida& s) {
 void Motor::descansarPreviews() {
     constexpr std::int64_t kSinMirarUs = 3'000'000; // cambiar de página y volver no lo rearma
     if (!cfg_.video) return;
-    const bool puede = ajustes::siNo("video.previewDescansa", true);
+    const bool puede = ajustes::siNo("video.previewDescansa", false);
     bool cambio = false;
     for (auto& [id, s] : salidas_) {
         // El multiview muestra el de la salida por omisión (lee su productor derecho, por nombre).
@@ -320,7 +320,7 @@ void Motor::descansarPreviews() {
             cambio = true;
         }
     }
-    if (cambio) actualizarUso();
+    if (cambio || std::exchange(usoPorRepartir_, false)) actualizarUso();
 }
 
 GstElement* Motor::armarPuente(Salida& s, const std::string& canal) {
@@ -1120,7 +1120,7 @@ std::string Motor::productorDeVideoYa(const std::string& clave, std::int64_t* la
         if (s->previewDescansa) {
             const std::string cual = dos == std::string::npos ? salida : clave.substr(dos + 1);
             despertarPreview(cual.empty() ? porOmision_ : cual, *s);
-            actualizarUso();
+            usoPorRepartir_ = true; // acá no: preguntan las vistas, con su candado tomado
         }
     }
     if (bus == "limpio" && s != nullptr && s->programa) {

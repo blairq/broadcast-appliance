@@ -701,6 +701,9 @@ class Motor {
     void despertarPreview(const std::string& id, Salida& s);
     /// Los que hace rato que nadie mira, a descansar. En cada vuelta del bucle.
     void descansarPreviews();
+    /// Se despertó uno al preguntar por su productor: el uso se reparte en la vuelta siguiente
+    /// (quien pregunta es Vistas, con su candado, y actualizarUso() le pregunta a Vistas).
+    bool usoPorRepartir_ = false;
     /// Las entradas en uso (lo que reparte actualizarUso), sin tocar ninguna. Con mu_ tomado.
     std::set<std::string> entradasEnUsoYa() const;
     std::map<std::string, Escena> escenas_;
