@@ -390,8 +390,9 @@ jobs:
           sudo apt-get install -y cmake build-essential pkg-config git curl ca-certificates rsync unzip xz-utils file
       # Las estáticas de terceros (mbedtls…) desde la fuente y adentro del build, con
       # las banderas del sanitizer (TSan quiere instrumentado también lo de terceros).
-      - name: Fuentes de terceros (make deps-src)
-        run: make deps-src
+      # libyuv y lwIP: los pide el gateway.
+      - name: Fuentes de terceros (make deps-src deps-libyuv deps-lwip)
+        run: make deps-src deps-libyuv deps-lwip
       - name: Configure (${{ matrix.name }})
         run: |
           cmake -S . -B "build-san-${{ matrix.name }}" \

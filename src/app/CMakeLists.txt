@@ -811,6 +811,11 @@ if(MSVC)
 else()
     add_executable(ba-app ${BA_APP_SOURCES})
 endif()
+if(NOT BA_APP_QT_OK)
+    # A medias y sin Qt (BA_PERMITIR_INCOMPLETO: los sanitizers del CI) el operador no compila:
+    # queda afuera de «all» y lo demás se compila y se prueba igual.
+    set_target_properties(ba-app PROPERTIES EXCLUDE_FROM_ALL ON)
+endif()
 # QR de los links personales de la banca virtual (Nayuki, MIT; el mismo que el gateway).
 target_sources(ba-app PRIVATE "${CMAKE_SOURCE_DIR}/third_party/qrcodegen/qrcodegen.cpp")
 target_include_directories(ba-app PRIVATE "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")
