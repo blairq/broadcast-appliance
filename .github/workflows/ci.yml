@@ -235,13 +235,20 @@ jobs:
         run: make build JOBS=$(nproc)
 
       # Los tests que necesitan GPU/sesion grafica devuelven 77 (saltados).
+      # Antes que ctest: los test_py_* (cmake/BaTestsPy.cmake) corren con este pytest.
+      - run: .venv/bin/pip install -r requirements-dev.lock
+
+      # Lo que tiene un Linux de escritorio y el runner no: una pantalla con OpenGL (virtual y por
+      # software) y el aislamiento de Chrome (el AppArmor de Ubuntu 24.04 se lo niega a un Chrome
+      # que no es el del sistema; lo usa test_captura_web).
       - name: Tests C++ (ctest)
-        run: make test TESTS_JOBS=1
+        run: |
+          sudo apt-get install -y xvfb libgl1-mesa-dri libxi6
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" make test TESTS_JOBS=1
 
       - name: Tests Python (pytest)
-        run: |
-          .venv/bin/pip install -r requirements-dev.lock
-          .venv/bin/pytest -q
+        run: .venv/bin/pytest -q
 
       - name: Bundle portable (make dist-linux)
         run: make dist-linux JOBS=$(nproc)
