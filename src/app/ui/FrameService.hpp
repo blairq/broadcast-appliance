@@ -47,6 +47,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
+#include <QTimer>
 #include <QStringList>
 #include <QVariantMap>
 
@@ -64,6 +65,10 @@
 #include "ui/ProveedorCuadros.hpp"
 
 class QQmlPropertyMap;
+
+namespace ba::motor {
+struct Cuadro;
+}
 
 namespace ba::app {
 
@@ -225,6 +230,10 @@ class FrameService : public ProveedorCuadros {
     std::uint64_t vueltas_ = 0;
     std::int64_t ultimoPollUs_ = 0;
     std::int64_t ultimoProgramaUs_ = 0; ///< el último cuadro del programa que se tomó (el compás de poll)
+    QTimer juntar_;            ///< desde el cuadro del programa hasta tomar las demás vistas
+    static constexpr int kJuntarMs = 8;
+    void tomarTodo(bool hayPrograma);
+    void ponerCuadro(const QString& key, const motor::Cuadro& c);
 };
 
 } // namespace ba::app
