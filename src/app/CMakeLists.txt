@@ -375,7 +375,7 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_base NIVEL 1.5
         DEPENDE ba_app_comun ba_core Qt6::Core
         FUENTES comun/Duracion.hpp comun/FotoEntreHilos.hpp comun/HoraMonotonica.hpp comun/JsonSignals.hpp
-                comun/Restante.hpp comun/UsoCpu.hpp comun/UsoPorVistas.hpp
+                comun/ModulosViewModel.hpp comun/ModulosViewModel.cpp comun/Restante.hpp comun/UsoCpu.hpp comun/UsoPorVistas.hpp
                 ui/CapturaError.hpp ui/ListaConClave.hpp ui/ListaObjetos.hpp ui/ListaObjetos.cpp
                 ui/JsonListModel.hpp ui/JsonListModel.cpp ui/FiltroCatalogo.hpp ui/FiltroCatalogo.cpp
                 arranque/ArchivoConfig.hpp)
@@ -731,7 +731,7 @@ if(BA_APP_QT_OK)
                 mcp/McpGraficoTools.cpp mcp/McpGrillaTools.cpp mcp/McpHelp.cpp mcp/McpHttp.cpp
                 mcp/McpImageTools.cpp mcp/McpIndice.cpp mcp/McpInformesTools.cpp mcp/McpInputTools.cpp
                 mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp
-                mcp/McpMediaTools.cpp mcp/McpMezclaTools.cpp mcp/McpModeloTools.cpp mcp/McpOperatorTools.cpp
+                mcp/McpMediaTools.cpp mcp/McpMezclaTools.cpp mcp/McpModeloTools.cpp mcp/McpModulosTools.cpp mcp/McpOperatorTools.cpp
                 mcp/McpPantallaTools.cpp mcp/McpPlataformas.cpp mcp/McpPluginTools.cpp
                 mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
                 mcp/McpPruebaAsambleaTools.cpp mcp/McpPruebaSalaTools.cpp mcp/McpPtzTools.cpp
@@ -1058,6 +1058,12 @@ endif()
     target_link_libraries(test_dashboard_model PRIVATE ba_app_ui ba_core Qt6::Core Qt6::Gui)
     set_target_properties(test_dashboard_model PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_dashboard_model COMMAND test_dashboard_model)
+    # Lo que un módulo apagado se lleva del riel, del tablero y del MCP (modulos/Modulos.hpp).
+    add_executable(test_modulos_app tests/test_modulos_app.cpp)
+    target_include_directories(test_modulos_app PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_modulos_app PRIVATE ba_app_ui ba_app_mcp ba_core Qt6::Core Qt6::Gui Qt6::Network)
+    set_target_properties(test_modulos_app PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_modulos_app COMMAND test_modulos_app)
     # La lista que se actualiza en su lugar por clave (ui/ListaObjetos, sobre ui/ListaConClave): avisa lo justo.
     add_executable(test_lista_con_clave tests/test_lista_con_clave.cpp)
     target_include_directories(test_lista_con_clave PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")

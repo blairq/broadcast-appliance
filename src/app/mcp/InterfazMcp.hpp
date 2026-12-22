@@ -349,6 +349,7 @@ class InterfazMcp : public QObject {
     escenas::RespaldoEntradas& respaldoEntradas();
     emision::RetornosInvitados& retornos();
     QObject* riel() const;
+    QObject* modulos() const;
     AppRuntime& runtime();
     SalaViewModel& sala();
     SalidasViewModel& salidas();

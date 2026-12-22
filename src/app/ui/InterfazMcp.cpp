@@ -122,6 +122,7 @@ resolucion::ResolucionModel* InterfazMcp::resolucionModel() const { return studi
 escenas::RespaldoEntradas& InterfazMcp::respaldoEntradas() { return studio_.respaldoEntradas(); }
 emision::RetornosInvitados& InterfazMcp::retornos() { return studio_.retornos(); }
 QObject* InterfazMcp::riel() const { return studio_.riel(); }
+QObject* InterfazMcp::modulos() const { return studio_.modulos(); }
 AppRuntime& InterfazMcp::runtime() { return studio_.runtime(); }
 SalaViewModel& InterfazMcp::sala() { return studio_.sala(); }
 SalidasViewModel& InterfazMcp::salidas() { return studio_.salidas(); }

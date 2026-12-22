@@ -141,6 +141,7 @@ class McpService : public QObject {
     void registerRecintoTools();
     void registerGrabacionTools();
     void registerConfigTools();
+    void registerModulosTools(); ///< modulos_* (McpModulosTools.cpp)
     /// Marcas de la salvaguarda (contenido no confiable, herramientas mediadas)
     /// y la aprobacion en la barra del operador.
     void applySecurity();

@@ -93,6 +93,7 @@
 #include "ui/RelojNiveles.hpp"
 #include "ui/RecursosViewModel.hpp"
 #include "ui/RegistroViewModel.hpp"
+#include "comun/ModulosViewModel.hpp"
 #include "ui/RielConfig.hpp"
 #include "ui/RotuladorViewModel.hpp"
 #include "ui/SeccionesConfig.hpp"
@@ -467,6 +468,18 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     // justo cuando algo anda mal.
     riel_ = std::make_unique<RielConfig>(rt.dataRoot() / "Config" / "riel.json");
     marca("riel");
+    modulos_ = std::make_unique<ModulosViewModel>();
+    connect(modulos_.get(), &ModulosViewModel::notify, this, &StudioViewModel::notify);
+    modulos_->setAplicar([this](const QVariantMap& valores) -> QString {
+        // Con un borrador a medio escribir, aplicar esto aplicaría también lo otro.
+        if (settings_->dirty()) return tr("Hay cambios sin aplicar en Configuración: aplicalos o descartalos primero");
+        for (auto it = valores.cbegin(); it != valores.cend(); ++it) settings_->setValue(it.key(), it.value());
+        const QString r = settings_->apply();
+        if (!modoVivo()) return {};
+        // En vivo no se aplica lo que rige al reiniciar: el borrador no queda a medias.
+        settings_->revert();
+        return r;
+    });
 
     registro_ = std::make_unique<RegistroViewModel>(rt);
     marca("registro");
@@ -1368,6 +1381,8 @@ QObject* StudioViewModel::registro() const { return registro_.get(); }
 QObject* StudioViewModel::extensiones() const { return extensiones_.get(); }
 QObject* StudioViewModel::riel() const { return riel_.get(); }
 
+QObject* StudioViewModel::modulos() const { return modulos_.get(); }
+
 void StudioViewModel::setSeccionConfig(const QString& pedida) {
     // Siempre la clave de la sección (un nombre viejo o el título que se ve, también):
     // con el título, la página mostraba la sección vacía (ui/SeccionesConfig.hpp).
@@ -1490,6 +1505,7 @@ void StudioViewModel::refrescarAvisos() {
     using C = AppRuntime::Cambio;
     if (hubo(C::Ajustes)) {
         imagen_->ajustesAplicados(); // Mejorar imagen general y el legalizador rigen ya
+        modulos_->ajustesAplicados(); // el vidrio de las tarjetas y precargar las páginas, también
     }
     // Una entrada de audio nueva (audio_input_add del MCP, un plugin): la lista de
     // fuentes de la página Audio la muestra sin tener que volver a entrar. Y la vista
