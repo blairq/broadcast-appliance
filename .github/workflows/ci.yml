@@ -194,8 +194,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      # gobject-introspection lo pide al python3 del PATH, que es el de setup-python.
-      - run: python -m pip install setuptools
+      # gobject-introspection lo pide al python3 del PATH, que es el de setup-python. La
+      # version de Ubuntu 24.04 (compilar.Dockerfile): las nuevas no traen distutils.msvccompiler.
+      - run: python -m pip install setuptools==68.1.2
 
       # Se guarda apenas terminan las dependencias (aunque despues falle un
       # test): la primera corrida compila FFmpeg/GStreamer y tarda.
