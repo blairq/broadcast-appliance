@@ -24,6 +24,12 @@
 # en cada PR (el repo es privado: cada corrida gasta minutos del cupo). Sin
 # "publicar", compila y prueba; con "publicar", ademas sale el release.
 #
+# VERSIONES DERIVADAS (docs/desarrollo/VERSIONES.md): el repositorio de una version
+# especializada llama a ESTE archivo (workflow_call) con su version.json y contra que commit
+# de la base compilar. Corren los mismos jobs sobre la base, con su archivo al lado en
+# derivada/; lint y sanitizers no, que son del codigo y ya corrieron aca. La plantilla del
+# que llama: versiones/plantilla/.github/workflows/compilar.yml.
+#
 # Tambien se puede compilar en una maquina propia y subir de ahi, sin gastar
 # nada: make publicar-linux / publicar-win (en Linux) y make publicar-macos
 # (en una Mac), ver tools/publicar.sh. macOS no se compila aca (los minutos de
@@ -42,6 +48,24 @@ on:
         description: "Publicar el release (solo sobre master)"
         type: boolean
         default: false
+      version_archivo:
+        description: "Otra version de este arbol (p. ej. versiones/minima/version.json). Vacio: la completa"
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      base:
+        description: "Contra que commit, tag o rama de blairq/broadcast-appliance compilar"
+        type: string
+        required: true
+      version_archivo:
+        description: "El version.json, relativo a la raiz del repositorio que llama"
+        type: string
+        default: "version.json"
+      publicar:
+        description: "Publicar el release en el repositorio que llama"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,7 +75,7 @@ permissions:
 
 # Un push nuevo a la misma rama cancela la corrida anterior (ahorra minutos).
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -59,11 +83,15 @@ env:
   # Lo que se publica sale sin el detector de acoples (BA_DIAG_ACOPLES, solo pruebas): el
   # Makefile lo lee del entorno (DIAG_ACOPLES ?= 1).
   DIAG_ACOPLES: ${{ inputs.publicar && '0' || '1' }}
+  # El Makefile lo lee del entorno (cmake/BaVersion.cmake). `inputs.base` solo viene en
+  # workflow_call: ahi el archivo es del que llama, que se baja en derivada/.
+  VERSION_ARCHIVO: ${{ inputs.base && format('derivada/{0}', inputs.version_archivo) || inputs.version_archivo }}
 
 jobs:
   # ==========================================================================
   lint:
     name: "Lint (clang-format)"
+    if: ${{ !inputs.base }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -85,6 +113,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          ref: ${{ inputs.base }}
+      - name: La version derivada (derivada/)
+        if: inputs.base
+        uses: actions/checkout@v5
+        with:
+          path: derivada
 
       # El runner trae ~14 GB libres y el job usa mas de 10: se borran SDKs
       # preinstalados que no se usan (Android, .NET, Haskell, CodeQL).
@@ -189,6 +225,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          ref: ${{ inputs.base }}
+      - name: La version derivada (derivada/)
+        if: inputs.base
+        uses: actions/checkout@v5
+        with:
+          path: derivada
 
       # El runner trae ~14 GB libres y el job usa mas de 10: se borran SDKs
       # preinstalados que no se usan (Android, .NET, Haskell, CodeQL).
@@ -261,6 +305,7 @@ jobs:
   # incompatibles entre si: dos pasadas. Compila sin deps (modo headless).
   sanitizers:
     name: "Sanitizers (${{ matrix.name }})"
+    if: ${{ !inputs.base }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -377,12 +422,24 @@ jobs:
     name: "Release (GitHub)"
     runs-on: ubuntu-24.04
     needs: [lint, linux, windows, windows-smoke, sanitizers]
-    if: inputs.publicar && github.ref == 'refs/heads/master'
+    # !failure() y no success(): en una derivada, lint y sanitizers se saltean.
+    if: >-
+      ${{ !failure() && !cancelled() && inputs.publicar && needs.linux.result == 'success'
+      && needs.windows-smoke.result == 'success'
+      && github.ref == format('refs/heads/{0}', inputs.base && github.event.repository.default_branch || 'master') }}
     permissions:
       contents: write
     steps:
       # Solo por las notas (packaging/notas-release.md).
       - uses: actions/checkout@v5
+        with:
+          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          ref: ${{ inputs.base }}
+      - name: La version derivada (derivada/)
+        if: inputs.base
+        uses: actions/checkout@v5
+        with:
+          path: derivada
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -393,12 +450,19 @@ jobs:
         run: |
           ls -la dist
           # Version del proyecto sacada del nombre del bundle (make dist-*).
-          ver="$(ls dist/*-linux-x64.tar.gz | sed -E 's/.*BroadcastAppliance-(.*)-linux-x64\.tar\.gz/\1/')"
+          ver="$(ls dist/*-linux-x64.tar.gz | sed -E 's/.*-([0-9]+\.[0-9]+\.[0-9]+[^-]*)-linux-x64\.tar\.gz/\1/')"
           tag="v${ver}-build.${GITHUB_RUN_NUMBER}"
           # Notas para quien baja el programa (arriba); el detalle tecnico de
           # los cambios lo agrega --generate-notes debajo. Las mismas que usa
           # tools/publicar.sh cuando se publica desde una maquina propia.
           cp packaging/notas-release.md notas.md
+          archivo="${VERSION_ARCHIVO:-versiones/completa/version.json}"
+          nombre="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["nombre"])' "$archivo")"
+          if [ -d derivada ]; then
+            # Las suyas si las trae, y siempre de que codigo sale (la GPL lo pide).
+            [ -f derivada/notas-release.md ] && cp derivada/notas-release.md notas.md
+            printf '\n\nHecho con https://github.com/blairq/broadcast-appliance/tree/%s\n' "$(git rev-parse HEAD)" >> notas.md
+          fi
           gh release create "${tag}" dist/* \
             --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
-            --title "Broadcast Appliance ${tag}" --notes-file notas.md --generate-notes --latest
+            --title "${nombre} ${tag}" --notes-file notas.md --generate-notes --latest
