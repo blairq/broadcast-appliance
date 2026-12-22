@@ -353,11 +353,25 @@ jobs:
           name: tablero-web
           path: build-tablero-web/salida
 
+      # Lo compilado en corridas anteriores: solo se vuelve a compilar lo que cambió.
+      - name: Restaurar ccache (win)
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-win-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-win-
+
       - name: Build (make win)
+        env:
+          CCACHE_MAXSIZE: 1500M
         run: make win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
 
-      - name: Tests de Windows bajo Wine (make test-win)
-        run: make test-win BA_ACCEPT_MSVC_LICENSE=1
+      - name: Guardar ccache (win)
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-win-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Bundle portable (make dist-win)
         run: make dist-win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
@@ -371,6 +385,10 @@ jobs:
           name: dist-windows
           path: dist/*
           if-no-files-found: error
+
+      # Después de subir el bundle: así ya se puede bajar para probarlo mientras corren.
+      - name: Tests de Windows bajo Wine (make test-win)
+        run: make test-win BA_ACCEPT_MSVC_LICENSE=1
 
   # ==========================================================================
   # El nucleo es lock-free (atomic_ref sobre memoria compartida, seqlock, ring
