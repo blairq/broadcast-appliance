@@ -748,7 +748,8 @@ Rectangle {
                                 width: parent.width * Math.min(1, usoCol.cpu / 100)
                                 height: parent.height; radius: 3
                                 color: usoCol.cpu >= 85 ? Theme.live : usoCol.cpu >= 70 ? Theme.amber : Theme.ok
-                                Behavior on width { NumberAnimation { duration: 300 } }
+                                // Sin Behavior: el valor llega solo y seguido, y animarlo dibujaba la ventana
+                                // entera hasta 20 veces por segundo aun con otra página a la vista.
                             }
                         }
                         // Ancho de banda: el otro limite posible. Con muchos

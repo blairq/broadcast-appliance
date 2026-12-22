@@ -68689,6 +68689,10 @@ Con este repertorio se arma un gráfico SIN escribir código: es lo que conviene
         <translation>应用始终自行测量：对它绘制的每个视频，每个环节多久到达一帧新画面（最近 128 帧的 p50/p95/max 间隔，单位 ms；空洞 = 超过应有周期 1.5 倍的间隔；帧率对比 esperado_cps），以及是否「a_saltos」（持续 5 秒；会提醒操作员）。`grilla`：人物网格的每个格子及网关的数据（网络：到达的；解码：离开解码器的；已保存；已绘制：马赛克中可见的，含跳过和重复；已丢弃）以及发布的马赛克的节奏。`fuentes`：按键到达界面的内容（program、guest:N…）。`vistas`：屏幕上的每个视频（取得、绘制、跳过、tope_cps）。`ventanas`：每个窗口放到屏幕上的帧。`peor`：空洞最多的视频。</translation>
     </message>
     <message>
+        <source>true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se dibuja entera en cada refresco del monitor, aunque esté en una página escondida)</source>
+        <translation>true：`animaciones`，按窗口列出当前正在运行的动画及其所在文件（只要有一个动画在运行，整个窗口就会在显示器每次刷新时重绘，即使它位于隐藏的页面）</translation>
+    </message>
+    <message>
         <location line="+11"/>
         <source>solo en un build con las sondas de los cuadros: cada cuadro en cada tramo de los últimos N segundos (`trazas`: por tramo, t, origen y dato en µs desde `trazas_base_us`)</source>
         <translation>仅限带帧探针的构建：最近 N 秒内每个环节的每一帧（`trazas`：按环节，t、来源和数据，单位为自 `trazas_base_us` 起的微秒）</translation>

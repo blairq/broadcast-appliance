@@ -83,6 +83,8 @@ FocusScope {
     /// ShaderEffectSource igual volvería a dibujar el fondo entero en cada cuadro, por cada
     /// tarjeta. En el tablero web no hay ajuste (es del equipo): va como siempre.
     readonly property bool vidrio: Theme.web || Studio.modulos.efectos
+    /// Cuándo se renueva lo que se ve a través del vidrio: un Timer de la página, el mismo para todas.
+    property Timer pulsoVidrio: null
 
     // --- Sombra suave (MultiEffect: Qt 6.6 no tiene RectangularShadow) ------
     Loader {
@@ -120,8 +122,14 @@ FocusScope {
                     sourceItem: card.backdrop
                     sourceRect: Qt.rect(card.x + card.backdropOffset.x, card.y + card.backdropOffset.y, card.width, card.height)
                     visible: false
-                    // Escondida (otra página a la vista) no: volvía a dibujar el fondo en cada cuadro.
-                    live: card.visible
+                    // En vivo, cada cuadro del video de atrás costaba DOS dibujos de la ventana entera: el
+                    // del video y, en el siguiente, el del vidrio con la copia nueva. Desenfocado, alcanza
+                    // con unas pocas veces por segundo; todas las tarjetas en el mismo dibujo (pulsoVidrio).
+                    live: card.moving
+                }
+                Connections {
+                    target: card.pulsoVidrio
+                    function onTriggered() { behind.scheduleUpdate() }
                 }
                 Rectangle { id: mask; anchors.fill: parent; radius: card.radio; visible: false; layer.enabled: true }
                 MultiEffect {

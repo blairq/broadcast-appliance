@@ -68873,6 +68873,10 @@ Com este repertório monta-se um gráfico SEM escrever código: é o que convém
         <translation>O app se mede sozinho, sempre: para cada vídeo que desenha, a cada quanto chega um quadro novo em cada etapa (intervalo p50/p95/max em ms dos últimos 128, buracos = intervalos de mais de 1,5 vez o período que deveria ter, qps contra esperado_cps) e se está «a_saltos» (sustentado por 5 s; o operador é avisado). `grilla`: cada célula da grade de pessoas com os dados do gateway (rede: o que chegou; deco: o que saiu do decodificador; guardado; pintado: o que se vê no mosaico, com pulados e repetidos; descartados) e o ritmo do mosaico publicado. `fuentes`: o que chega à interface por chave (program, guest:N…). `vistas`: cada vídeo na tela (tomados, desenhados, pulados, tope_cps). `ventanas`: os quadros que cada janela põe na tela. `peor`: o vídeo com mais buracos.</translation>
     </message>
     <message>
+        <source>true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se dibuja entera en cada refresco del monitor, aunque esté en una página escondida)</source>
+        <translation>true: `animaciones`, por janela, as que estão rodando agora e de qual arquivo (enquanto uma roda, a janela inteira é redesenhada a cada atualização do monitor, mesmo que esteja em uma página escondida)</translation>
+    </message>
+    <message>
         <location line="+11"/>
         <source>solo en un build con las sondas de los cuadros: cada cuadro en cada tramo de los últimos N segundos (`trazas`: por tramo, t, origen y dato en µs desde `trazas_base_us`)</source>
         <translation>só em um build com as sondas de quadros: cada quadro em cada etapa dos últimos N segundos (`trazas`: por etapa, t, origem e dado em µs desde `trazas_base_us`)</translation>

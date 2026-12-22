@@ -15,7 +15,6 @@
 #include "mcp/McpService.hpp"
 #include "mcp/McpToolsCommon.hpp"
 #include "mcp/InterfazMcp.hpp"
-#include "ui/Animaciones.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -179,7 +178,7 @@ void McpService::registerGrillaTools() {
             if (e == nullptr) return done(ToolResult::error(ba::i18n::traducir("mcp", "la medición de fluidez todavía no arrancó")));
             ToolResult r;
             json out = *e;
-            if (a.value("animaciones", false)) out["animaciones"] = animacionesCorriendo();
+            if (a.value("animaciones", false)) out["animaciones"] = vmp->animacionesCorriendo();
             // SONDA (diag/TrazaCuadros): los tramos del camino de los cuadros, con su hora de origen.
             if constexpr (ba::diag::kSondasCuadros) {
                 const int segs = std::clamp(a.value("trazas_s", 0), 0, 110);

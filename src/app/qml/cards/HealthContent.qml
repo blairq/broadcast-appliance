@@ -97,7 +97,8 @@ Item {
                                     visible: (filaRec.f.pct ?? -1) >= 0
                                     width: parent.width * Math.min(1, Math.max(0, filaRec.f.pct || 0) / 100)
                                     color: filaRec.tono
-                                    Behavior on width { NumberAnimation { duration: 300 } }
+                                    // Sin Behavior: cambia cada segundo, y animar 300 ms era dibujar la ventana entera
+                                    // a la velocidad del monitor un tercio del tiempo (también con otra página a la vista).
                                 }
                             }
                         }
