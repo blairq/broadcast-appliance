@@ -70,7 +70,9 @@ std::vector<ManifestEntry> parseManifest(const std::wstring& manifestPath) {
     }
     std::string json((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     // Recorre objetos { "path": ..., "sha256": ... }.
-    std::size_t pos = 0;
+    // Desde "files": la llave de afuera también encontraba el primer par y lo contaba dos veces.
+    const std::size_t lista = json.find("\"files\"");
+    std::size_t pos = lista == std::string::npos ? 0 : lista;
     while (pos < json.size()) {
         const std::size_t obj = json.find('{', pos);
         if (obj == std::string::npos) {
