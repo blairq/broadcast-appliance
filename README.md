@@ -67,13 +67,6 @@ Windows, macOS and Linux.
 > event assistant: it knows every part of the program (more than 700 tools) and
 > can see what is on screen and on air. If you don't know how to do something,
 > ask it.
->
-> **If you want one, the assistant writes it.** In the left rail, *System*
-> group, the **Manuals** page (above *System logs*): press **Generate the manuals
-> with the assistant** and it takes a screenshot of every screen and writes the
-> manuals in Word and PDF, in the program's language. They end up in
-> `BroadcastAppliance Datos/Manuales/` and open from that same page. Use a model
-> equal to or better than DeepSeek 4.1 Flash.
 
 ---
 

@@ -180,7 +180,6 @@ class HistoricoViewModel;
 class GraficoViewModel;
 class RotuladorViewModel;
 class PrompterViewModel;
-class ManualesViewModel;
 class PantallasViewModel;
 class CatalogoVisible;
 class MonitoresModel;

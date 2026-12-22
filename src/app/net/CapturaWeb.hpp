@@ -4,7 +4,7 @@
 // Con chrome-headless-shell (el Chrome sin ventana de Chrome for Testing, en el
 // bundle: bin/64bit/chrome-headless, ver tools/deps/chrome-headless.sh): la web del
 // evento, la de los invitados, el teleprompter, la botonera… tal como se ven en un
-// celular o en una computadora. Lo usan los manuales de usuario y el asistente para
+// celular o en una computadora. Lo usa el asistente para
 // mirar lo que edita (web_captura).
 //
 // Por la línea de comandos (--screenshot), un proceso por foto: no hace falta hablarle

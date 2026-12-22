@@ -29,10 +29,8 @@
 #include "ui/ConferenceClient.hpp"
 #include "ui/ConferenceViewModel.hpp"
 #include "ui/EventoViewModel.hpp"
-#include "ui/ManualesViewModel.hpp"
 #include "ui/OperatorMessages.hpp"
 #include "ui/PuestoCorreccion.hpp"
-#include "ui/RielConfig.hpp"
 
 #if defined(BA_HAVE_CLAP)
 #include "audio/RackManager.hpp"
@@ -116,13 +114,6 @@ void AsistenteViewModel::armarAsistentes() {
     agent_->setSesionDeEncargos([a = agenteAuto_.get()]() { return a->sesionCompartida(); });
     agent_->setCorridasEnCurso([d = despachador_.get()]() { return d->enCurso(); });
     agenteAuto_->setCorridasEnCurso([d = despachador_.get()]() { return d->enCurso(); });
-    // Los manuales de usuario (Configuración → Sistema → Manuales): los arma el asistente de evento.
-    manuales_ = std::make_unique<ManualesViewModel>(ManualesViewModel::Partes{
-        .enVivo = p_.enVivo,
-        .encargar = [this](const QString& t) { if (agent_) agent_->encargar(t); },
-        .faltaAsistente = [this]() { return agent_ ? agent_->faltaParaEncargo() : QString("El asistente no está disponible."); },
-        .paginas = []() { return RielConfig::idsDePaginas(); }});
-    connect(manuales_.get(), &ManualesViewModel::notify, this, &AsistenteViewModel::notify);
     connect(despachador_.get(), &agent::Despachador::notify, this, &AsistenteViewModel::notify);
     // Las alertas las recibe el de automatización: él se las ofrece primero a los roles
     // (una sola vez por alerta; el del evento ya no las mira).
@@ -310,7 +301,6 @@ QObject* AsistenteViewModel::vocesQml() const { return deCpp(voces_.get()); }
 QObject* AsistenteViewModel::traductorQml() const { return deCpp(traductor_.get()); }
 QObject* AsistenteViewModel::estadoIAQml() const { return deCpp(estadoIA_.get()); }
 QObject* AsistenteViewModel::mensajesQml() const { return deCpp(messages_.get()); }
-QObject* AsistenteViewModel::manualesQml() const { return deCpp(manuales_.get()); }
 
 QVariantMap AsistenteViewModel::vocabularioUi() const {
     QVariantMap m = vocabQv(vocabulario_->todo()).toMap();

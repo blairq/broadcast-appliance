@@ -14,7 +14,6 @@
 //   EstadoIA              qué parte de la IA no anda (la pastilla «IA», ia_estado)
 //   Vocabulario           lo que el reconocedor tiene que escribir bien (los nombres del cuerpo)
 //   OperatorMessages      la barra de mensajes del asistente al operador
-//   ManualesViewModel     los manuales de usuario que arma el asistente
 //
 // Acá se cablean entre ellos (el modelo local como motor, la voz con los flujos, las
 // respuestas tardías del operador a quien las pidió) y con los racks de audio (de dónde
@@ -41,7 +40,6 @@ class AppRuntime;
 class AlarmasViewModel;
 class ConferenceViewModel;
 class EventoViewModel;
-class ManualesViewModel;
 class OperatorMessages;
 class PuestoCorreccion;
 class VentanillaMotor;
@@ -89,7 +87,6 @@ class AsistenteViewModel : public QObject {
         AlarmasViewModel& alarmas;  ///< el vigía que atienden los asistentes
         ConferenceViewModel& sala;  ///< el chat a los invitados, el micrófono del operador, el puesto de corrección
         EventoViewModel* evento = nullptr; ///< la carpeta del evento (las transcripciones)
-        std::function<bool()> enVivo; ///< los manuales no se arman en vivo
         /// El formulario seguro de credenciales (lo que el asistente pide que se complete).
         std::function<QString(const QString& plataforma, const QVariantMap& valores)> guardarCredencial;
         /// Lo que se arma después del área se pide cada vez.
@@ -129,7 +126,6 @@ class AsistenteViewModel : public QObject {
     QObject* traductorQml() const;
     QObject* estadoIAQml() const;
     QObject* mensajesQml() const;
-    QObject* manualesQml() const;
 
     /// Vocabulario del reconocedor de voz (agent/Vocabulario): grupos, términos,
     /// probar una frase y traer los nombres del Cuerpo. Los errores, a `notify`.
@@ -175,7 +171,6 @@ class AsistenteViewModel : public QObject {
     std::unique_ptr<agent::AgentViewModel> agent_;
     std::unique_ptr<agent::AgentViewModel> agenteAuto_;
     std::unique_ptr<agent::Despachador> despachador_;
-    std::unique_ptr<ManualesViewModel> manuales_;
     std::unique_ptr<agent::Voz> voz_;
     std::unique_ptr<agent::VozPrompter> vozPrompter_;
     std::unique_ptr<agent::VocesRack> voces_;

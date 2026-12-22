@@ -15,8 +15,8 @@
 #
 # QUÉ NO SE PUEDE SACAR aunque parezca de un módulo, porque lo usa alguien más: el Python
 # (plugins, traducción y superresolución), data/rostros y ONNX Runtime (el nodo «Rostros» y
-# el seguimiento PTZ del grafo de video, no solo Personas), chrome-headless (los manuales y
-# las fotos de las páginas), craft (los documentos del evento, no solo los carruseles).
+# el seguimiento PTZ del grafo de video, no solo Personas), chrome-headless (las
+# fotos de las páginas), craft (los documentos del evento, no solo los carruseles).
 # ============================================================================
 set(BA_MODULOS_EXCLUIDOS "" CACHE STRING "Módulos que esta versión no trae (ids separados por ;)")
 
