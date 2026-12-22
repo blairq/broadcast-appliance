@@ -53,7 +53,7 @@ deps:
 DEPS_ATAJO = python3 tools/ci/huellas.py atajo --entrada Makefile --entrada mk --entrada versions.cmake --entrada tools/deps \
 	--entrada cmake/estaticas --entrada cmake/mbedtls_user_config.h \
 	--entrada cmake/toolchains --centinelas $(EXTERNS_DIR) --texto "BA_ACCEPT_MSVC_LICENSE=$(BA_ACCEPT_MSVC_LICENSE)" \
-	--texto "hinchada $(HINCHADA_HUELLA)"
+	--texto "hinchada $(HINCHADA_HUELLA)" --texto "excluidos $(sort $(BA_EXCLUIDOS))"
 
 # Recepcion NDI abierta: libNoIDea + libmicrodns por commit fijado.
 deps-ndi-src:
@@ -237,7 +237,10 @@ deps-pinggy:
 HINCHADA_DIR ?= $(abspath $(CURDIR)/../hinchada)
 # Lo que hay en sus paquetes (para la clave de DEPS_ATAJO): los .tar.gz y el VERSION del de la Mac.
 HINCHADA_HUELLA = $(shell cat $(HINCHADA_DIR)/dist/hinchada-*.tar.gz $(HINCHADA_DIR)/dist/hinchada-macos-arm64/VERSION 2>/dev/null | $(SHA256) | cut -c1-16)
-ifeq ($(shell uname -s)-$(shell uname -m),Linux-aarch64)
+ifneq ($(filter pruebas,$(BA_EXCLUIDOS)),)
+deps-hinchada:
+	@echo "[deps] hinchada: esta versión no trae el módulo «pruebas»"
+else ifeq ($(shell uname -s)-$(shell uname -m),Linux-aarch64)
 # hinchada no arma paquete para Linux arm64 (sus paquetes: macos-arm64, linux-x86_64,
 # windows-x86_64): se dice y se sigue; CMake lo marca como faltante (ba_falta).
 deps-hinchada:
