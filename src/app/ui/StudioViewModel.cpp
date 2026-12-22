@@ -102,6 +102,7 @@
 #include "ui/SeccionesConfig.hpp"
 #include "ui/SettingsModel.hpp"
 #include "ui/TemaEventoViewModel.hpp"
+#include "i18n/I18nTexto.hpp"
 #if BA_CON_TOTEMS
 #include "ui/TotemsViewModel.hpp"
 #endif
@@ -1345,7 +1346,13 @@ QObject* StudioViewModel::enlacesQml() const { return enlaces_.get(); }
 
 QObject* StudioViewModel::personas() const { return personas_.get(); }
 QObject* StudioViewModel::atencion() const { return atencion_.get(); }
-QObject* StudioViewModel::totems() const { return totemsVm(); }
+QObject* StudioViewModel::totems() const {
+#if BA_CON_TOTEMS
+    return totems_.get();
+#else
+    return nullptr;
+#endif
+}
 TotemsViewModel* StudioViewModel::totemsVm() const {
 #if BA_CON_TOTEMS
     return totems_.get();
