@@ -104,13 +104,19 @@ std::wstring join(const std::wstring& a, const std::wstring& b) {
 
 // --- Caché de lo ya verificado -------------------------------------------------
 // Una línea por archivo: sha256 \t tamaño \t fecha (ticks del reloj del sistema
-// de archivos) \t ruta relativa. Texto plano a propósito: se lee en un ms y si
+// de archivos) \t cuándo se leyó entero (segundos, época Unix) \t ruta relativa. Las de antes
+// no traen el cuarto campo: valen, como leídas hace mucho. Texto plano a propósito: se lee en un ms y si
 // está roto o es de otra versión, simplemente no coincide y se hashea.
 struct Visto {
     std::string sha256;
     std::uintmax_t tamano = 0;
     long long fecha = 0;
+    long long leido = 0; ///< cuándo se leyó entero por última vez (0 = no se sabe)
 };
+
+long long ahoraS() {
+    return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
 
 std::filesystem::path rutaFs(const std::wstring& p) {
 #ifdef _WIN32
@@ -134,12 +140,6 @@ bool estado(const std::wstring& full, std::uintmax_t& tamano, long long& fecha) 
 std::unordered_map<std::wstring, Visto> leerCache(const std::filesystem::path& cachePath) {
     std::unordered_map<std::wstring, Visto> out;
     if (cachePath.empty()) return out;
-    // Uno de más de una semana no se usa: todo se vuelve a leer (en el fondo).
-    {
-        std::error_code ec;
-        const auto cuando = std::filesystem::last_write_time(cachePath, ec);
-        if (!ec && std::filesystem::file_time_type::clock::now() - cuando > std::chrono::hours(24 * 7)) return out;
-    }
     std::ifstream in(cachePath, std::ios::binary);
     if (!in) return out;
     std::string linea;
@@ -153,6 +153,10 @@ std::unordered_map<std::wstring, Visto> leerCache(const std::filesystem::path& c
         try {
             v.tamano = std::stoull(tam);
             v.fecha = std::stoll(fecha);
+            if (const auto tab = ruta.find('\t'); tab != std::string::npos) {
+                v.leido = std::stoll(ruta.substr(0, tab));
+                ruta.erase(0, tab + 1);
+            }
         } catch (...) {
             continue;
         }
@@ -190,7 +194,7 @@ void Integrity::guardarCache(const std::filesystem::path& cachePath) {
         std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
         if (!out) return;
         for (const auto& [ruta, v] : gVisto) {
-            out << v.sha256 << '\t' << v.tamano << '\t' << v.fecha << '\t';
+            out << v.sha256 << '\t' << v.tamano << '\t' << v.fecha << '\t' << v.leido << '\t';
             out << toUtf8Path(ruta); // en UTF-8, como en el manifest
             out << '\n';
         }
@@ -224,6 +228,9 @@ IntegrityReport Integrity::verify(const std::wstring& root, const std::filesyste
     }
 
     std::mutex mu;
+    const long long ahora = ahoraS();
+    std::atomic<long long> cupoRepaso{kRepasoBytes};
+    std::vector<char> visitado(entries.size(), 0); // cada worker, los de su rango
     std::vector<std::thread> pool;
     pool.reserve(static_cast<std::size_t>(workers));
     const std::size_t total = entries.size();
@@ -246,12 +253,21 @@ IntegrityReport Integrity::verify(const std::wstring& root, const std::filesyste
                 Visto v;
                 const bool hayEstado = estado(full, v.tamano, v.fecha);
                 const auto c = hayEstado ? cache.find(entries[i].path) : cache.end();
-                const bool igual = c != cache.end() && c->second.sha256 == entries[i].sha256 &&
-                                   c->second.tamano == v.tamano && c->second.fecha == v.fecha;
+                bool igual = c != cache.end() && c->second.sha256 == entries[i].sha256 &&
+                             c->second.tamano == v.tamano && c->second.fecha == v.fecha;
+                v.leido = igual ? c->second.leido : ahora;
+                // El repaso: uno que no cambió pero se leyó hace mucho se lee de nuevo, de a un
+                // cupo por arranque (no todo el programa junto).
+                if (igual && modo == Modo::Completa && ahora - v.leido > kRepasoS &&
+                    cupoRepaso.fetch_sub(static_cast<long long>(v.tamano)) > 0) {
+                    igual = false;
+                    v.leido = ahora;
+                }
                 // Rapida: lo que no coincide con el caché no se lee acá (queda pendiente);
                 // si no está, es un fallo ya.
                 const bool pendiente = modo == Modo::Rapida && !igual && hayEstado;
                 const int rc = igual || pendiente ? 0 : (hayEstado ? verifyOne(full, entries[i].sha256) : -1);
+                visitado[i] = 1;
                 std::lock_guard<std::mutex> lock(mu);
                 report.checked += 1;
                 if (pendiente) {
@@ -278,6 +294,12 @@ IntegrityReport Integrity::verify(const std::wstring& root, const std::filesyste
     }
 
     report.ok = report.failures.empty();
+    // Se cortó (se cerró la app): lo que no llegó a mirar sigue como estaba en el caché, así el
+    // próximo arranque sigue desde acá y no de cero.
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        if (visitado[i] != 0) continue;
+        if (const auto c = cache.find(entries[i].path); c != cache.end()) visto.emplace_back(entries[i].path, c->second);
+    }
     {
         // Solo una verificación sin fallos deja algo para el caché.
         std::lock_guard<std::mutex> lock(gVistoMu);

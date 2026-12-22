@@ -12,6 +12,8 @@
 #include "Integrity.hpp"
 #include "Sha256.hpp"
 
+#include <atomic>
+#include <vector>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -90,6 +92,62 @@ int main() {
         CHECK(r.checked >= 1);
         CHECK(r.missing == 0);
         std::filesystem::remove_all(raiz);
+    }
+
+    // El caché: lo recién leído no se relee, lo de hace mucho sí (sin tirar el resto) y una
+    // verificación cortada no pierde lo que ya estaba.
+    {
+        using ba::launcher::Integrity;
+        namespace fs = std::filesystem;
+        const fs::path raiz = fs::temp_directory_path() / "ba_test_integridad_cache";
+        fs::remove_all(raiz);
+        fs::create_directories(raiz);
+        const std::string sha = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        std::string lista;
+        for (const char* n : {"a", "b", "c"}) {
+            std::ofstream(raiz / n, std::ios::binary) << "abc";
+            lista += std::string(lista.empty() ? "" : ",") + "{\"path\":\"" + n + "\",\"sha256\":\"" + sha + "\"}";
+        }
+        std::ofstream(raiz / "manifest.json", std::ios::binary) << "{\"files\":[" << lista << "]}";
+        const fs::path cache = raiz / "Cache" / "integridad.txt";
+        const auto completa = [&](const std::atomic<bool>* parar = nullptr) {
+            return Integrity::verify(raiz.wstring(), cache, 1, Integrity::Modo::Completa, parar);
+        };
+        const auto lineas = [&]() {
+            std::vector<std::string> v;
+            std::ifstream in(cache, std::ios::binary);
+            for (std::string l; std::getline(in, l);) v.push_back(l);
+            return v;
+        };
+        CHECK(completa().hashed == 3);
+        Integrity::guardarCache(cache);
+        CHECK(lineas().size() == 3);
+        CHECK(completa().hashed == 0);
+        // Dos líneas de las de antes (sin cuándo se leyó): valen para arrancar y se releen en el fondo.
+        auto viejas = lineas();
+        {
+            std::ofstream out(cache, std::ios::binary | std::ios::trunc);
+            for (std::size_t i = 0; i < viejas.size(); ++i) {
+                std::string l = viejas[i];
+                if (i < 2) {
+                    const auto ultimo = l.rfind('\t');
+                    const auto antes = l.rfind('\t', ultimo - 1);
+                    l.erase(antes, ultimo - antes);
+                }
+                out << l << "\n";
+            }
+        }
+        const auto rapida = Integrity::verify(raiz.wstring(), cache, 1, Integrity::Modo::Rapida);
+        CHECK(rapida.ok && rapida.pendientes == 0 && rapida.hashed == 0);
+        // Cortada antes de empezar: no lee nada y el caché sigue entero.
+        const std::atomic<bool> parar{true};
+        CHECK(completa(&parar).checked == 0);
+        Integrity::guardarCache(cache);
+        CHECK(lineas().size() == 3);
+        CHECK(completa().hashed == 2);
+        Integrity::guardarCache(cache);
+        CHECK(completa().hashed == 0);
+        fs::remove_all(raiz);
     }
 
     if (g_failures == 0) {

@@ -82,6 +82,9 @@ void sleepInterruptible(int ms, const std::atomic<bool>& stop) {
 }
 
 
+/// Cuánto espera la verificación de fondo desde que se lanzó la app.
+constexpr int kEsperaFondoS = 60;
+
 } // namespace
 
 Supervisor::Supervisor(Config cfg) : cfg_(std::move(cfg)), volcados_(std::make_unique<Volcados>(cfg_.logsDir)) {}
@@ -237,10 +240,17 @@ IntegrityReport Supervisor::verifyIntegrity() {
 }
 
 void Supervisor::verificarEnElFondo() {
+    // La app primero: recién abierta es cuando más disco y procesador necesita.
+    for (int i = 0; i < kEsperaFondoS * 10 && !pararFondo_; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    if (pararFondo_) return;
     const auto t0 = std::chrono::steady_clock::now();
     const IntegrityReport r =
-        Integrity::verify(cfg_.root.wstring(), cacheIntegridad(), 2, Integrity::Modo::Completa, &pararFondo_, true);
-    if (pararFondo_) return; // se cerró antes de terminar: queda para la próxima
+        Integrity::verify(cfg_.root.wstring(), cacheIntegridad(), 1, Integrity::Modo::Completa, &pararFondo_, true);
+    if (pararFondo_ && r.ok) { // se cerró antes de terminar: la próxima sigue desde acá
+        Integrity::guardarCache(cacheIntegridad());
+        return;
+    }
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
     if (r.ok) {
         // El caché, YA: no depende de un cierre ordenado.
