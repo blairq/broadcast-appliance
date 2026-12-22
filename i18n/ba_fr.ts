@@ -68873,6 +68873,10 @@ Avec ce répertoire, on construit un graphique SANS écrire de code&#xa0;: c&apo
         <translation>L&apos;application se mesure elle-même, toujours&#xa0;: pour chaque vidéo qu&apos;elle dessine, à quelle fréquence arrive une nouvelle image à chaque étape (intervalle p50/p95/max en ms sur les 128 dernières, trous = intervalles de plus de 1,5 fois la période attendue, ips face à esperado_cps) et si elle est «&#xa0;a_saltos&#xa0;» (soutenu 5 s&#xa0;; l&apos;opérateur est averti). `grilla`&#xa0;: chaque cellule de la grille de personnes avec les données de la passerelle (réseau&#xa0;: ce qui est arrivé&#xa0;; déco&#xa0;: ce qui est sorti du décodeur&#xa0;; gardé&#xa0;; peint&#xa0;: ce qui se voit dans la mosaïque, avec sautées et répétées&#xa0;; jetées) et le rythme de la mosaïque publiée. `fuentes`&#xa0;: ce qui arrive à l&apos;interface par clé (program, guest:N…). `vistas`&#xa0;: chaque vidéo à l&apos;écran (prises, dessinées, sautées, tope_cps). `ventanas`&#xa0;: les images que chaque fenêtre met à l&apos;écran. `peor`&#xa0;: la vidéo avec le plus de trous.</translation>
     </message>
     <message>
+        <source>true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se dibuja entera en cada refresco del monitor, aunque esté en una página escondida)</source>
+        <translation>true : `animaciones`, par fenêtre, celles qui tournent en ce moment et de quel fichier (tant qu&apos;il y en a une, la fenêtre entière est redessinée à chaque rafraîchissement de l&apos;écran, même si elle est sur une page cachée)</translation>
+    </message>
+    <message>
         <location line="+11"/>
         <source>solo en un build con las sondas de los cuadros: cada cuadro en cada tramo de los últimos N segundos (`trazas`: por tramo, t, origen y dato en µs desde `trazas_base_us`)</source>
         <translation>uniquement dans un build avec les sondes d&apos;images&#xa0;: chaque image à chaque étape sur les N dernières secondes (`trazas`&#xa0;: par étape, t, origine et donnée en µs depuis `trazas_base_us`)</translation>

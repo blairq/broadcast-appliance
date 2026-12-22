@@ -17978,7 +17978,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 287
+        "linea": 291
       },
       "roles": [
         "asistente",
@@ -18019,7 +18019,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 256
+        "linea": 260
       },
       "roles": [
         "asistente",
@@ -18055,7 +18055,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 265
+        "linea": 269
       },
       "roles": [
         "asistente",
@@ -18125,7 +18125,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 233
+        "linea": 237
       },
       "roles": [
         "asistente",
@@ -18222,7 +18222,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 247
+        "linea": 251
       },
       "roles": [
         "asistente",
@@ -18263,7 +18263,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 240
+        "linea": 244
       },
       "roles": [
         "asistente",
@@ -36779,6 +36779,10 @@
       "esquema": {
         "type": "object",
         "properties": {
+          "animaciones": {
+            "type": "boolean",
+            "description": "true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se dibuja entera en cada refresco del monitor, aunque esté en una página escondida)"
+          },
           "trazas_s": {
             "type": "integer",
             "minimum": 0,

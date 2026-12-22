@@ -68838,6 +68838,10 @@ With this repertoire you build a graphic WITHOUT writing code: it is what you sh
         <translation>The app always measures itself: for each video it draws, how often a new frame arrives at each stage (p50/p95/max interval in ms over the last 128, gaps = intervals longer than 1.5 times the period it should have, fps versus esperado_cps) and whether it is «a_saltos» (sustained for 5 s; the operator is warned). `grilla`: each cell of the people grid with the gateway&apos;s data (network: what arrived; deco: what left the decoder; stored; painted: what shows in the mosaic, with skipped and repeated; dropped) and the rate of the published mosaic. `fuentes`: what reaches the interface per key (program, guest:N…). `vistas`: each video on screen (taken, drawn, skipped, tope_cps). `ventanas`: the frames each window puts on screen. `peor`: the video with the most gaps.</translation>
     </message>
     <message>
+        <source>true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se dibuja entera en cada refresco del monitor, aunque esté en una página escondida)</source>
+        <translation>true: `animaciones`, per window, the ones running right now and from which file (while one runs, the whole window is redrawn on every monitor refresh, even if it is on a hidden page)</translation>
+    </message>
+    <message>
         <location line="+11"/>
         <source>solo en un build con las sondas de los cuadros: cada cuadro en cada tramo de los últimos N segundos (`trazas`: por tramo, t, origen y dato en µs desde `trazas_base_us`)</source>
         <translation>only in a build with frame probes: every frame at every stage over the last N seconds (`trazas`: per stage, t, origin and data in µs since `trazas_base_us`)</translation>

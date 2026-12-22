@@ -9,6 +9,15 @@ Item {
     id: page
     property real leftInset: 92 // espacio del riel de navegacion
 
+    // El vidrio de las tarjetas (GlassCard) mira el fondo diez veces por segundo, todas juntas; sin
+    // video atrás, una. Con otra página a la vista o la ventana minimizada, nada.
+    Timer {
+        id: relojVidrio
+        interval: bgLayer.esMultiview || Studio.dashboard.background.length > 0 ? 100 : 1000
+        repeat: true
+        running: page.visible && page.Window.visibility !== Window.Minimized
+    }
+
     // --- Fondo: una o varias fuentes en vivo -------------------------------
     Item {
         id: bgLayer
@@ -272,6 +281,7 @@ Item {
                                            title = Studio.extensiones.titulos[kind] || kind.slice(4)
                 area: cardArea
                 backdrop: bgLayer
+                pulsoVidrio: relojVidrio
                 backdropOffset: Qt.point(cardArea.x, cardArea.y)
                 ghost: snapGuide
                 onCloseRequested: Studio.dashboard.removeCard(cardId)

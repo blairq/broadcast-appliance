@@ -307,6 +307,8 @@ class InterfazMcp : public QObject {
     escenas::ControlGrillas* grillasPersonas();
     // El estado de la medición de fluidez (ui/Fluidez), o nullptr si todavía no arrancó.
     const nlohmann::json* fluidezEstado();
+    // Las animaciones de QML que corren ahora, por ventana (ui/Animaciones). En el hilo de la interfaz.
+    nlohmann::json animacionesCorriendo() const;
     HistoricoViewModel* historico() const;
     asamblea::InformesResultado* informes();
     QObject* inputs() const;

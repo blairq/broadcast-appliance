@@ -69057,6 +69057,10 @@ Con este repertorio se arma un gráfico SIN escribir código: es lo que conviene
         <translation>Приложение всегда измеряет себя само: для каждого видео, которое оно рисует, — как часто приходит новый кадр на каждом участке (интервал p50/p95/max в мс по последним 128, пропуски = интервалы длиннее 1,5 положенного периода, кадров/с против esperado_cps) и идёт ли оно «a_saltos» (держится 5 с; оператора предупреждают). `grilla`: каждая ячейка сетки людей с данными шлюза (сеть: что пришло; деко: что вышло из декодера; сохранено; отрисовано: что видно в мозаике, с пропущенными и повторёнными; выброшено) и темп опубликованной мозаики. `fuentes`: что приходит в интерфейс по ключу (program, guest:N…). `vistas`: каждое видео на экране (взято, нарисовано, пропущено, tope_cps). `ventanas`: кадры, которые каждое окно выводит на экран. `peor`: видео с наибольшим числом пропусков.</translation>
     </message>
     <message>
+        <source>true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se dibuja entera en cada refresco del monitor, aunque esté en una página escondida)</source>
+        <translation>true: `animaciones` — по каждому окну анимации, которые выполняются сейчас, и из какого файла (пока выполняется хоть одна, всё окно перерисовывается при каждом обновлении монитора, даже если она на скрытой странице)</translation>
+    </message>
+    <message>
         <location line="+11"/>
         <source>solo en un build con las sondas de los cuadros: cada cuadro en cada tramo de los últimos N segundos (`trazas`: por tramo, t, origen y dato en µs desde `trazas_base_us`)</source>
         <translation>только в сборке с зондами кадров: каждый кадр на каждом участке за последние N секунд (`trazas`: по участку, t, источник и значение в мкс от `trazas_base_us`)</translation>

@@ -8,6 +8,7 @@
 
 #include "arranque/RuntimeConfig.hpp"
 #include "ui/StudioViewModel.hpp"
+#include "ui/Animaciones.hpp"
 #include "ui/Fluidez.hpp"
 
 namespace ba::app {
@@ -75,6 +76,7 @@ QObject* InterfazMcp::flujos() const { return studio_.flujos(); }
 QObject* InterfazMcp::frames() const { return studio_.frames(); }
 bool InterfazMcp::gatewayAlive() const { return studio_.gatewayAlive(); }
 escenas::ControlGrillas* InterfazMcp::grillasPersonas() { return studio_.grillasPersonas(); }
+nlohmann::json InterfazMcp::animacionesCorriendo() const { return ba::app::animacionesCorriendo(); }
 const nlohmann::json* InterfazMcp::fluidezEstado() {
     auto* f = studio_.fluidez();
     return f != nullptr ? &f->estado() : nullptr;
