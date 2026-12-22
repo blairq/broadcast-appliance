@@ -122,7 +122,7 @@ deps-msitools:
 # llama.cpp como BIBLIOTECA para el ba-modelo de Windows y Linux (el modelo local
 # fuera de la Mac, src/modelo-llama): los binarios oficiales con Vulkan.
 deps-llamacpp-win: deps-win-toolchain
-	tools/deps/llamacpp-lib.sh win
+	$(if $(filter asistente,$(BA_EXCLUIDOS)),@echo "[deps] llama.cpp: esta versión no trae el módulo «asistente»",tools/deps/llamacpp-lib.sh win)
 
 deps-python-win: deps-python
 	@if [ -f "$(EXTERNS_DIR)/python-win/python.exe" ] && [ -d "$(EXTERNS_DIR)/python-win/Lib/site-packages/ctranslate2" ] && \

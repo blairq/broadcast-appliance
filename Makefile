@@ -67,6 +67,8 @@ BA_CMAKE_PERFIL = -DBA_PERFILAR=$(if $(filter 1,$(PERFILAR)),ON,OFF) \
 # (cmake/BaVersion.cmake, docs/desarrollo/VERSIONES.md). Vacío, la completa.
 VERSION_ARCHIVO ?=
 export VERSION_ARCHIVO
+# Los módulos que esa versión no trae: lo que solo usaban ellos no se baja (mk/deps.mk).
+BA_EXCLUIDOS := $(shell tr -d '\n' < '$(or $(VERSION_ARCHIVO),versiones/completa/version.json)' | sed -n 's/.*"excluir": *\[\([^]]*\)\].*/\1/p' | tr '",' '  ')
 BA_SUFIJO = $(if $(filter 1,$(PERFILAR)),-perfil,)$(if $(filter 1,$(SONDAS)),-sondas,)
 export PERFILAR
 export SONDAS

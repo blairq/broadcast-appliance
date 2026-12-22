@@ -80,7 +80,7 @@ deps-craft-linux:
 	tools/deps/craft.sh linux
 
 deps-llamacpp-linux:
-	tools/deps/llamacpp-lib.sh linux
+	$(if $(filter asistente,$(BA_EXCLUIDOS)),@echo "[deps] llama.cpp: esta versión no trae el módulo «asistente»",tools/deps/llamacpp-lib.sh linux)
 
 # GStreamer de Linux: desde fuente, la misma versión (tools/deps/gstreamer-linux.sh).
 .PHONY: deps-gstreamer-linux
