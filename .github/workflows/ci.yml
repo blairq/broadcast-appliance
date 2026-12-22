@@ -144,6 +144,8 @@ jobs:
             libxext-dev libxrender-dev libxrandr-dev \
             libpulse-dev libasound2-dev libudev-dev \
             libwayland-dev libdrm-dev libfreetype-dev libfontconfig1-dev
+          # Solo el header, para compilar el DSP de LSP (tools/deps/lspdsp.sh): no va al bundle.
+          sudo apt-get install -y libsndfile1-dev
 
       - uses: actions/setup-python@v6
         with:
