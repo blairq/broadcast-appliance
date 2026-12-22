@@ -439,6 +439,7 @@ Item {
         // 3) El asistente. Fijo, fuera de la tira: es el que se busca a las
         // apuradas y no puede moverse con el desplazamiento.
         Item {
+            visible: Studio.modulos.prendidos.asistente
             Layout.preferredHeight: riel.cfg.tamano
             Layout.preferredWidth: riel.vert ? -1 : riel.cfg.tamano
             Layout.fillWidth: riel.vert

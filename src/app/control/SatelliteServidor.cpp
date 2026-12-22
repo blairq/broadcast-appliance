@@ -2,6 +2,7 @@
 #include "i18n/I18nTexto.hpp"
 #include "arranque/ArchivoConfig.hpp"
 #include "control/SatelliteServidor.hpp"
+#include "modulos/Modulos.hpp"
 
 #include "control/Botonera.hpp"
 #include "control/CarasBotonera.hpp"
@@ -87,7 +88,7 @@ SatelliteServidor::SatelliteServidor(const fs::path& datos, Botonera& botonera, 
         for (auto& [s, c] : clientes_)
             for (auto& [id, a] : c.aparatos) dibujar(c, a, false);
     });
-    titilar_.start(500);
+    titilar_.setInterval(500);
     connect(&animar_, &QTimer::timeout, this, [this]() {
         for (auto& [s, c] : clientes_)
             for (auto& [id, a] : c.aparatos)
@@ -96,8 +97,9 @@ SatelliteServidor::SatelliteServidor(const fs::path& datos, Botonera& botonera, 
                                 [](const json& cel) { return cel.contains("cara") && cel["cara"].value("cuadros", 1) > 1; }))
                     dibujar(c, a, false);
     });
-    animar_.start(125);
-    if (activo_) abrir();
+    animar_.setInterval(125);
+    // (Los dos relojes andan solo con algún aparato conectado: ver relojes().)
+    if (activo_ && modulos::prendido("botonera")) abrir();
 }
 
 SatelliteServidor::~SatelliteServidor() { cerrar(); }
@@ -241,6 +243,16 @@ void SatelliteServidor::cerrar() {
     }
     clientes_.clear();
     srv_.reset();
+    relojes();
+}
+
+void SatelliteServidor::relojes() {
+    // Sin nadie conectado no hay nada que titilar ni animar: eran diez despertadas por
+    // segundo de la interfaz para recorrer una lista vacía.
+    for (QTimer* t : {&titilar_, &animar_}) {
+        if (clientes_.empty()) t->stop();
+        else if (!t->isActive()) t->start();
+    }
 }
 
 void SatelliteServidor::nueva() {
@@ -256,6 +268,7 @@ void SatelliteServidor::nueva() {
         Cliente& c = clientes_[s];
         c.s = s;
         c.ip = ip;
+        relojes();
         connect(s, &QTcpSocket::readyRead, this, [this, s]() { leer(s); });
         connect(s, &QTcpSocket::disconnected, this, [this, s]() {
             auto it = clientes_.find(s);
@@ -263,6 +276,7 @@ void SatelliteServidor::nueva() {
             for (const auto& [id, a] : it->second.aparatos) bot_.quitarLocal(idApp(it->second, id));
             bot_.auditar(it->second.ip, "satellite_desconectado", "");
             clientes_.erase(it);
+            relojes();
             s->deleteLater();
             emit cambio();
         });

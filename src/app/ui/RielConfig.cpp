@@ -5,6 +5,7 @@
 
 #include "diag/Acoples.hpp"
 #include "arranque/ArchivoConfigQt.hpp"
+#include "modulos/Modulos.hpp"
 
 #include <algorithm>
 #include <set>
@@ -33,7 +34,7 @@ struct Grupo {
     std::vector<Item> items;
 };
 
-const std::vector<Grupo>& catalogo() {
+const std::vector<Grupo>& catalogoEntero() {
     // Por momento de uso: arriba lo que se toca en vivo y bajo presión; abajo lo
     // que se configura una vez. Las salidas (pantallas, multiview, redes) juntas.
     static const std::vector<Grupo> g = {
@@ -104,6 +105,23 @@ const std::vector<Grupo>& catalogo() {
           {13, "registro", "❑", QT_TRANSLATE_NOOP("riel", "Logs del sistema: todo lo que pasa, de los tres procesos")},
           {6, "configuracion", "⚙", QT_TRANSLATE_NOOP("riel", "Configuración")}}},
     };
+    return g;
+}
+
+/// Las que hay en esta corrida: sin las de los módulos apagados (modulos/Modulos.hpp). Es
+/// lo que usan todos (el riel, el MCP, las ventanas): una página apagada no existe, así que
+/// nadie la puede pedir por su id. Lo escondido por el operador sigue en `escondidas`.
+const std::vector<Grupo>& catalogo() {
+    static const std::vector<Grupo> g = []() {
+        std::vector<Grupo> out;
+        for (const Grupo& entero : catalogoEntero()) {
+            Grupo q{entero.titulo, {}};
+            for (const Item& i : entero.items)
+                if (modulos::prendido(modulos::dePagina(i.id))) q.items.push_back(i);
+            if (!q.items.empty()) out.push_back(std::move(q));
+        }
+        return out;
+    }();
     return g;
 }
 
@@ -289,6 +307,21 @@ QString RielConfig::tituloDePagina(int pagina) const {
         for (const Item& i : g.items)
             if (i.page == pagina) return titulo(i.tip);
     return {};
+}
+
+QVariantList RielConfig::paginasApagadas() const {
+    QVariantList out;
+    for (const Grupo& g : catalogoEntero())
+        for (const Item& i : g.items)
+            if (!modulos::prendido(modulos::dePagina(i.id))) out << i.page;
+    return out;
+}
+
+QStringList RielConfig::idsDeFabrica() {
+    QStringList out;
+    for (const Grupo& g : catalogoEntero())
+        for (const Item& i : g.items) out << QString::fromUtf8(i.id);
+    return out;
 }
 
 QStringList RielConfig::idsDePaginas() {

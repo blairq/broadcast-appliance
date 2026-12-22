@@ -5,6 +5,7 @@
 #include "fault/ModoSeguro.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "modulos/Modulos.hpp"
 
 #include "net/Descargas.hpp"
 
@@ -362,6 +363,7 @@ json Plugins::aprobados() const {
 void Plugins::arrancarGuardados() {
     // Modo seguro (F1-10): ninguno arranca solo; siguen activos para el arranque normal.
     if (ba::fault::delProceso().apagada(ba::fault::Pieza::PluginsPython)) return;
+    if (!modulos::prendido("plugins")) return; // el módulo apagado: siguen activos para cuando se prenda
     for (const auto& id : leerActivos())
         if (id.is_string() && fs::exists(carpetaDe(id.get<std::string>()) / "plugin.json"))
             activar(id.get<std::string>(), true, [](json) {});
@@ -843,6 +845,8 @@ void Plugins::probar(const std::string& id, double segundos, const json& control
 void Plugins::activar(const std::string& id, bool activo, std::function<void(json)> listo) {
     if (!idValido(id) || !fs::exists(carpetaDe(id) / "plugin.json"))
         return listo(json{{"error", ba::i18n::llenar(ba::i18n::traducir("plugins", "no existe el plugin «%1»"), {id})}});
+    if (activo && !modulos::prendido("plugins"))
+        return listo(json{{"error", ba::i18n::traducir("plugins", "los plugins están apagados en este equipo (Configuración → Módulos)")}});
     auto& pr = procesos_[id];
     if (!pr) pr = std::make_unique<Proceso>();
     if (!activo) {

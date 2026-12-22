@@ -4,6 +4,7 @@
 
 #include "ui/DashboardModel.hpp"
 
+#include "modulos/Modulos.hpp"
 #include "pantallas/Tarjetas.hpp"
 #include <QCoreApplication>
 #include <QSizeF>
@@ -33,6 +34,9 @@ constexpr double kMinH = 0.10;
 // el catálogo de cosas que se pueden mostrar (ventanas y monitores).
 const auto& kKinds = tarjetas::kTipos;
 
+/// Una tarjeta de un módulo apagado: no se ofrece ni se crea (las de Extensiones, siempre).
+bool hay(const QString& kind) { return modulos::prendido(modulos::deTarjeta(kind.toStdString())); }
+
 } // namespace
 
 DashboardModel::DashboardModel(Almacen almacen, QObject* parent)
@@ -48,6 +52,7 @@ QVariantList DashboardModel::tiposDeTarjeta() const {
     QVariantList out;
     for (const auto& k : kKinds) {
         const QString id = QString::fromUtf8(k.id);
+        if (!hay(id)) continue;
         const bool abierta = std::any_of(cards_.begin(), cards_.end(), [&](const Card& c) { return c.kind == id; });
         out << QVariantMap{{"kind", id}, {"titulo", QCoreApplication::translate("tarjetas", k.titulo)}, {"icono", QString::fromUtf8(k.icono)},
                            {"abierta", abierta}};
@@ -56,6 +61,7 @@ QVariantList DashboardModel::tiposDeTarjeta() const {
 }
 
 bool DashboardModel::alternarTarjeta(const QString& kind) {
+    if (!hay(kind)) return false;
     // A la vista: se oculta (todas las de ese tipo), y se guarda cómo estaba.
     bool habia = false;
     for (int row = rowCount() - 1; row >= 0; --row) {
@@ -125,7 +131,7 @@ QHash<int, QByteArray> DashboardModel::roleNames() const {
 QStringList DashboardModel::cardKinds() const {
     QStringList out;
     for (const auto& k : kKinds) {
-        out << k.id;
+        if (hay(k.id)) out << k.id;
     }
     return out;
 }
@@ -236,6 +242,7 @@ QSizeF tamanoInicial(const QString& kind) {
 }
 
 void DashboardModel::addCard(const QString& kind, const QString& source) {
+    if (!hay(kind)) return;
     // Aparece centrada; el operador la lleva a su lugar.
     const int row = rowCount();
     const QSizeF t = tamanoInicial(kind);
@@ -374,6 +381,7 @@ void DashboardModel::defaults() {
 void DashboardModel::resetLayout() {
     beginResetModel();
     ocultas_.clear();
+    apagadas_.clear();
     defaults();
     endResetModel();
     emit backgroundChanged();
@@ -384,6 +392,7 @@ void DashboardModel::recargar() {
     beginResetModel();
     cards_.clear();
     ocultas_.clear();
+    apagadas_.clear();
     nextId_ = 1;
     load();
     endResetModel();
@@ -405,6 +414,12 @@ void DashboardModel::load() {
                   QRectF(c.value("x").toDouble(), c.value("y").toDouble(), c.value("w").toDouble(0.25),
                          c.value("h").toDouble(0.25)),
                   c.value("source").toString()};
+        // La de un módulo apagado no va al tablero, pero su lugar no se pierde: se guarda
+        // igual que estaba y vuelve sola cuando se prenda el módulo.
+        if (!hay(card.kind)) {
+            apagadas_.emplace_back(cards_.size() + apagadas_.size(), std::move(card));
+            continue;
+        }
         cards_.push_back(card);
     }
     for (const auto& v : o.value("ocultas").toArray()) {
@@ -428,14 +443,18 @@ void DashboardModel::save() const {
     // disposicion por defecto y NO se pisa el archivo, para poder mirarlo.
     if (!almacen_.guardar) return;
     QJsonArray cards;
-    for (const auto& c : cards_) {
-        cards.append(QJsonObject{{"kind", c.kind},
-                                 {"x", c.rect.x()},
-                                 {"y", c.rect.y()},
-                                 {"w", c.rect.width()},
-                                 {"h", c.rect.height()},
-                                 {"source", c.source}});
-    }
+    const auto fila = [](const Card& c) {
+        return QJsonObject{{"kind", c.kind},
+                           {"x", c.rect.x()},
+                           {"y", c.rect.y()},
+                           {"w", c.rect.width()},
+                           {"h", c.rect.height()},
+                           {"source", c.source}};
+    };
+    for (const auto& c : cards_) cards.append(fila(c));
+    // En su puesto (el orden es quién tapa a quién), de la primera a la última.
+    for (const auto& [puesto, c] : apagadas_)
+        cards.insert(static_cast<qsizetype>(std::min<std::size_t>(puesto, static_cast<std::size_t>(cards.size()))), fila(c));
     QJsonArray ocultas;
     for (const auto& c : ocultas_)
         ocultas.append(QJsonObject{{"kind", c.kind}, {"x", c.rect.x()}, {"y", c.rect.y()}, {"w", c.rect.width()},

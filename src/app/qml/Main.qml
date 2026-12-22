@@ -68,7 +68,8 @@ ApplicationWindow {
         // Arranca cuando la interfaz ya se ve; una página cada 150 ms.
         interval: 150
         repeat: true
-        running: win.visible && win.precargadas < win.componentesDePagina.length
+        // (Apagable en Configuración → Módulos: cada página se arma recién al abrirla.)
+        running: Studio.modulos.precargar && win.visible && win.precargadas < win.componentesDePagina.length
         onTriggered: win.precargadas++
     }
     // Al cerrar, lo que se estaba creando en segundo plano se cancela ANTES de que se
@@ -91,6 +92,12 @@ ApplicationWindow {
     // Modo en vivo: las páginas protegidas piden escribir CONFIRMAR (con un motivo) para entrar.
     property int paginaPermitida: 0
     onPageChanged: {
+        // La página de un módulo apagado no existe en esta corrida (Configuración → Módulos).
+        if (page < 0 || Studio.riel.paginasApagadas.indexOf(page) >= 0) {
+            page = paginaPermitida
+            toasts.show(qsTr("Esa sección está apagada en este equipo (Configuración → Módulos)"), "info")
+            return
+        }
         const id = (Studio.riel.idPorPagina[page] ?? "")
         if (Studio.app.paginasBloqueadas.indexOf(id) >= 0) {
             desbloqueo.pagina = page
@@ -172,7 +179,7 @@ ApplicationWindow {
     /// Le manda un pedido al asistente con el contexto de la pagina que esta a
     /// la vista ya puesto. Es lo que usan los botones de las paginas (por
     /// ejemplo los de un grafico) para no tener que armar el contexto cada uno.
-    function pedirAlAsistente(texto) { barraIA.mandar(texto) }
+    function pedirAlAsistente(texto) { if (barraIA.item) barraIA.item.mandar(texto) }
     function openStreamDialog() {
         if (Studio.streamServer && Studio.streamKeyAvailable) Studio.emision.startStreaming("", "")
         else streamDlg.open()
@@ -278,7 +285,7 @@ ApplicationWindow {
                 readonly property bool actual: paginas.currentIndex === index
                 property bool pedida: actual
                 onActualChanged: if (actual) pedida = true
-                active: pedida || win.precargadas > index
+                active: Studio.riel.paginasApagadas.indexOf(index) < 0 && (pedida || win.precargadas > index)
                 // La que se está mirando, ya (si estaba a medio crear, se termina ya).
                 asynchronous: !actual
                 sourceComponent: win.componenteDePagina(index)
@@ -515,11 +522,13 @@ ApplicationWindow {
         return []
     }
 
-    BarraAsistente {
+    Loader {
         id: barraIA
+        // Sin el módulo del asistente no hay barra: ni se crea.
+        active: Studio.modulos.prendidos.asistente
         // En la pestaña del Asistente no va: ahi esta el chat de verdad, con
         // su configuracion, y dos cajas para lo mismo confunden.
-        visible: win.page !== 7
+        visible: active && win.page !== 7
         // A la VENTANA, no a la barra: anclarlo a `rail.right` funcionaba solo
         // con la barra a la izquierda; con la barra a la derecha o arriba,
         // `rail.right` es el borde de la ventana y el zocalo se aplastaba
@@ -530,9 +539,11 @@ ApplicationWindow {
             rightMargin: win.libreDer + 20
             bottomMargin: win.libreAba + 14
         }
-        contexto: win.contextoDePagina(win.page)
-        sugerencias: win.sugerenciasDePagina(win.page)
-        onMandado: (texto) => toasts.show(qsTr("Pedido mandado. La respuesta aparece en el Asistente."), "info")
+        sourceComponent: BarraAsistente {
+            contexto: win.contextoDePagina(win.page)
+            sugerencias: win.sugerenciasDePagina(win.page)
+            onMandado: (texto) => toasts.show(qsTr("Pedido mandado. La respuesta aparece en el Asistente."), "info")
+        }
     }
 
     // --- Estado de emision, visible en todas las paginas ------------------------------

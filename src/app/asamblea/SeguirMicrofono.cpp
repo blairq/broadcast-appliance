@@ -2,6 +2,7 @@
 #include "asamblea/SeguirMicrofono.hpp"
 #include "arranque/ArchivoConfig.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "modulos/Modulos.hpp"
 
 #include "control/BusEventos.hpp"
 #include "asamblea/Bancas.hpp"
@@ -26,7 +27,7 @@ SeguirMicrofono::SeguirMicrofono(const fs::path& datos, control::BusEventos& bus
     : QObject(parent), archivo_(datos / "Config" / "seguir-microfono.json"), bus_(bus), cuerpo_(cuerpo), bancas_(bancas) {
     const json j = config::leerObjeto(archivo_);
     if (!j.empty()) {
-        activo_ = j.value("activo", false);
+        activo_ = j.value("activo", false) && modulos::prendido("asamblea");
         modo_ = j.value("modo", std::string("proponer"));
         fuente_ = j.value("fuente", std::string("niveles"));
         umbralDb_ = j.value("umbral_db", -30.0);

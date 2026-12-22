@@ -4,6 +4,7 @@
 
 #include "control/BotoneraGateway.hpp"
 #include "control/ControlWeb.hpp"
+#include "modulos/Modulos.hpp"
 #include "sala/Pedido.hpp"
 #include "ui/ConferenceClient.hpp"
 
@@ -150,6 +151,14 @@ void ControlWebGateway::enviarCuadro(const std::vector<std::string>& conexiones,
 
 void ControlWebGateway::evento(const json& ev) {
     const std::string tipo = texto(ev, "tipo");
+    if (!modulos::prendido("botonera")) { // el control web va con la botonera
+        if (tipo == "solicitud")
+            enviar("/api/v1/control/resolver", {{"solicitud", texto(ev, "solicitud")}, {"estado", "invalido"},
+                                                {"error", tr("El control web está apagado en este equipo").toStdString()}});
+        else if (tipo == "conexion" && ev.value("conectado", false))
+            enviar("/api/v1/control/cortar", {{"conexion", texto(ev, "conexion")}, {"motivo", "apagado"}});
+        return;
+    }
     if (tipo == "solicitud") {
         const std::string sol = texto(ev, "solicitud");
         const std::string e = cw_.solicitud(sol, texto(ev, "codigo"), texto(ev, "nombre"), texto(ev, "ip"));
@@ -164,7 +173,14 @@ void ControlWebGateway::evento(const json& ev) {
 
 void ControlWebGateway::sincronizar() {
     if (!gw_.online()) return;
-    enviar("/api/v1/control/credenciales", cw_.credencialesParaGateway());
+    json credenciales = cw_.credencialesParaGateway();
+    // Con el módulo apagado, sin aparatos ni túnel: el gateway no deja entrar a nadie.
+    if (!modulos::prendido("botonera")) {
+        credenciales["aparatos"] = json::array();
+        credenciales["tunel"]["habilitado"] = false;
+        return enviar("/api/v1/control/credenciales", credenciales);
+    }
+    enviar("/api/v1/control/credenciales", credenciales);
     // Las solicitudes de emparejamiento son estado del gateway: las que llegaron sin que esta
     // app las oyera (no estaba, o se perdió el evento) se van a buscar.
     QPointer<ControlWebGateway> yo(this);

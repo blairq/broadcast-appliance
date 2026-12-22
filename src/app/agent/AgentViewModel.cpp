@@ -9,6 +9,7 @@
 #include "agent/ServidorModeloLocal.hpp"
 #include "agent/ServidorOpencode.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "modulos/Modulos.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "platform/Paths.hpp"
 
@@ -259,7 +260,7 @@ AgentViewModel::AgentViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, Aler
     connect(envio_.get(), &EnvioOpencode::fallo, this, [this](const QString& e) { emit notify(e, "warning"); });
     connect(&net::Descargas::la(), &net::Descargas::cambio, this, &AgentViewModel::seguirInstalacion);
     // El buscador de versiones nuevas es uno («agente»): lo registra el del evento.
-    if (instancia_ == "evento") registrarActualizaciones();
+    if (instancia_ == "evento" && modulos::prendido("asistente")) registrarActualizaciones();
     connect(session_.get(), &term::TerminalSession::runningChanged, this, &AgentViewModel::runningChanged);
     // Lo que se ve en la terminal, para quien la mira de afuera: juntado (la terminal cambia
     // muchas veces por segundo mientras el asistente escribe).
@@ -291,7 +292,7 @@ AgentViewModel::AgentViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, Aler
     // Arranque automatico cuando todo este listo (GuiMode conecta el MCP despues).
     QTimer::singleShot(ba::ajustes::entero("asistente.demoraArranqueMs", 2500), this, [this]() {
         const auto arrancar = [this]() {
-            if (autoStart_ && reanudar_.isEmpty() && installed() && mcpReady() && !running()) start(); // (retomar: reanudarAlArrancar)
+            if (modulos::prendido("asistente") && autoStart_ && reanudar_.isEmpty() && installed() && mcpReady() && !running()) start(); // (retomar: reanudarAlArrancar)
         };
         // Sin la primera lectura del disco todavía (un disco lento): al tenerla.
         if (discoLeido_)
@@ -1756,6 +1757,12 @@ term::Pty::Options AgentViewModel::launchOptionsHeadless(const Lanzamiento& l, Q
 
 void AgentViewModel::start() {
     setError({});
+    // El único lugar por donde arranca un agente: con el módulo apagado, ninguno (ni el del
+    // evento ni el de automatización, los pida quien los pida).
+    if (!modulos::prendido("asistente")) {
+        setError(tr("El asistente está apagado en este equipo (Configuración → Módulos)."));
+        return;
+    }
     if (!installed()) {
         setError(tr("Primero instala el agente (boton Instalar)."));
         return;

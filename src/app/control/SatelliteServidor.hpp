@@ -113,6 +113,7 @@ class SatelliteServidor : public QObject {
     void guardar() const;
     void abrir();
     void cerrar();
+    void relojes(); ///< los de titilar y animar, solo con alguien conectado
     void nueva();
     void leer(QTcpSocket* s);
     void linea(Cliente& c, const std::string& l);
