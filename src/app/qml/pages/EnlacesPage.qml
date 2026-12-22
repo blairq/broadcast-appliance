@@ -143,13 +143,8 @@ Rectangle {
                                             width: 12; height: 12; radius: 6
                                             color: Theme.colorDeEstado(fila.s.led)
                                             border.color: Qt.rgba(0, 0, 0, 0.4)
-                                            SequentialAnimation on opacity {
-                                                running: fila.s.led === "aviso"
-                                                loops: Animation.Infinite
-                                                NumberAnimation { to: 0.35; duration: 600 }
-                                                NumberAnimation { to: 1; duration: 600 }
-                                                onStopped: parent.opacity = 1
-                                            }
+                                            opacity: lateLed.valor
+                                            Latido { id: lateLed; running: fila.s.led === "aviso" && fila.visible }
                                         }
                                         ColumnLayout {
                                             Layout.fillWidth: true

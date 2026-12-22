@@ -120,7 +120,8 @@ FocusScope {
                     sourceItem: card.backdrop
                     sourceRect: Qt.rect(card.x + card.backdropOffset.x, card.y + card.backdropOffset.y, card.width, card.height)
                     visible: false
-                    live: true
+                    // Escondida (otra página a la vista) no: volvía a dibujar el fondo en cada cuadro.
+                    live: card.visible
                 }
                 Rectangle { id: mask; anchors.fill: parent; radius: card.radio; visible: false; layer.enabled: true }
                 MultiEffect {

@@ -31,13 +31,8 @@ Rectangle {
         width: 8; height: 8; radius: 4
         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
         color: pill.on ? pill.dot : Theme.textFaint
-        SequentialAnimation on opacity {
-            // Solo a la vista: una animación infinita oculta mantiene el render a 60 Hz.
-            running: pill.on && pill.pulse && pill.visible
-            loops: Animation.Infinite
-            NumberAnimation { to: 0.25; duration: 650; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 1.0; duration: 650; easing.type: Easing.InOutSine }
-        }
+        opacity: late.valor
+        Latido { id: late; running: pill.on && pill.pulse && pill.visible; bajo: 0.25; interval: 650 }
     }
     Text {
         id: label

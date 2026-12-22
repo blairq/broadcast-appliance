@@ -123,8 +123,8 @@ Item {
                 visible: sin && wall.operador
                 anchors.fill: parent; color: "transparent"
                 border { color: Theme.live; width: wall.grosorTally >= 0 ? wall.grosor(parent) : 3 }
-                SequentialAnimation on opacity { running: parent.visible; loops: Animation.Infinite
-                    NumberAnimation { to: 0.35; duration: 450 } NumberAnimation { to: 1; duration: 450 } }
+                opacity: lateSin.valor
+                Latido { id: lateSin; running: parent.visible; interval: 450 }
                 // Arriba, no al centro: al centro está el texto de la placa de la entrada.
                 Rectangle {
                     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }

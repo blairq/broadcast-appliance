@@ -23,7 +23,7 @@ Item {
     // La respiración del trazo.
     property real brillo: 0.55
     SequentialAnimation on brillo {
-        running: l.viva
+        running: l.viva && l.visible // escondida (la página está precargada) seguía dibujando la ventana a 60
         loops: Animation.Infinite
         NumberAnimation { to: 1.0; duration: l.periodo * 0.5; easing.type: Easing.InOutSine }
         NumberAnimation { to: 0.55; duration: l.periodo * 0.5; easing.type: Easing.InOutSine }
@@ -71,7 +71,7 @@ Item {
         Rectangle { anchors.centerIn: parent; width: 4; height: 4; radius: 2; color: "white" }
         PathAnimation {
             target: pulso
-            running: l.viva
+            running: l.viva && l.visible
             loops: Animation.Infinite
             duration: l.periodo
             easing.type: Easing.InOutQuad

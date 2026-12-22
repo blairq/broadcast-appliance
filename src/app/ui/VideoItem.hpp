@@ -145,6 +145,8 @@ class VideoItem : public QQuickItem {
     /// Demasiado chico para que el video se distinga (ver kLadoMinimo).
     static bool diminuto(const QSizeF& s) { return s.width() < kLadoMinimo || s.height() < kLadoMinimo; }
     bool diminuto() const { return diminuto(size()); }
+    /// Con la ventana minimizada no hay nada que ver: ni copia cuadros ni pide dibujar.
+    bool minimizada() const;
     /// Cada cuánto toma un cuadro (µs; 0: todos), según topeCps y el tamaño.
     std::int64_t intervaloUs() const;
     /// Trae lo último que haya, sin esperar a que le toque (al cambiar de fuente, volver a la vista…).
@@ -160,6 +162,7 @@ class VideoItem : public QQuickItem {
     std::shared_ptr<Ritmo> ritmo_;
     bool dirty_ = false;
     bool enVista_ = true;
+    QMetaObject::Connection alMinimizar_; ///< al volver de minimizada, el último cuadro
     static QPointer<ProveedorCuadros> service_;
 };
 
