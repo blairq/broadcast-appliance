@@ -194,11 +194,12 @@ de prueba). El modelo es `src/gateway/PruebaSala` (`test_prueba_sala`).
 
 ## hinchada en el programa
 
-Viaja en `bin/64bit/hinchada/` si se la indica al configurar (`-DBA_HINCHADA_DIR=` o
-`make deps-hinchada`, que copia el paquete de `../hinchada/dist/hinchada-<plataforma>`).
-Sin ella, la prueba funciona con carga externa. Hace falta un hinchada con `--modo grabado` y
-`--hablan` (el paquete de antes no los tiene: `make -C ../hinchada paquete` y otra vez
-`make deps-hinchada`; el paso lo revisa). El video grabado (`grabado.hgr`, ~100 MB) es uno
+Viaja en `bin/64bit/hinchada/`. `make deps-hinchada` lo compila desde
+[su repositorio](https://github.com/broadcast-appliance/hinchada), en el commit fijado en
+`mk/versiones.mk` (`HINCHADA_COMMIT`); para actualizarlo se cambia ese commit. Para probar un
+cambio de hinchada sin subirlo: `make -C ../hinchada paquete` y
+`make deps-hinchada HINCHADA_DIR=../hinchada`. Sin hinchada, la prueba funciona con carga externa.
+El video grabado (`grabado.hgr`, ~100 MB) es uno
 solo para todas las configuraciones: `BroadcastAppliance Datos/Runtime/hinchada/`.
 
 **El rótulo de la capa.** Cada capa del simulcast de hinchada lleva su definición en números
