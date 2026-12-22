@@ -18,6 +18,8 @@
 #   BA_SRC            raiz del repo
 #   BA_WEBRTC_ROOT    extern/webrtc (include/ + lib/libwebrtc.a)
 #   BA_LIBCXX_CFG     directorio con __config_site/__assertion_handler de Chromium
+#   BA_GENERADO       <build>/generado: BaPrograma.hpp (cmake/BaVersion.cmake)
+#   BA_EXCLUIDOS      los módulos que esta versión no trae, con comas (o vacío)
 #   BA_C_LIBS         libs de C del build principal (mbedtls, samplerate, argon2):
 #                     C puro, sin ABI de C++, se reutilizan tal cual
 #   BA_C_INCLUDES     sus includes (+ nlohmann_json)
@@ -32,7 +34,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-foreach(v BA_SRC BA_WEBRTC_ROOT BA_LIBCXX_CFG)
+foreach(v BA_SRC BA_WEBRTC_ROOT BA_LIBCXX_CFG BA_GENERADO)
     if(NOT ${v})
         message(FATAL_ERROR "gateway-webrtc: falta ${v}")
     endif()
@@ -79,6 +81,12 @@ endif()
 list(APPEND CORE_SOURCES "${BA_SRC}/third_party/qrcodegen/qrcodegen.cpp")
 
 add_library(ba_core_cr STATIC ${CORE_SOURCES})
+# El nombre de esta versión y los módulos que no trae: lo mismo que en src/core/CMakeLists.txt.
+set_source_files_properties("${BA_SRC}/src/core/programa/Programa.cpp" PROPERTIES INCLUDE_DIRECTORIES "${BA_GENERADO}")
+if(BA_EXCLUIDOS)
+    set_source_files_properties("${BA_SRC}/src/core/modulos/Modulos.cpp" PROPERTIES
+                                COMPILE_DEFINITIONS "BA_MODULOS_EXCLUIDOS=\"${BA_EXCLUIDOS}\"")
+endif()
 target_include_directories(ba_core_cr PUBLIC "${BA_SRC}/src/core"
                            "${BA_SRC}/third_party/qrcodegen" ${BA_C_INCLUDES})
 target_link_libraries(ba_core_cr PUBLIC ${BA_C_LIBS} Threads::Threads)
