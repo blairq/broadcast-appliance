@@ -380,4 +380,4 @@ MLX_SWIFT_LM_REV := ac6f5651a423b6ad9005332eed583dd336e59a53
 # El probador de carga de las pruebas de sala y de asamblea: otro proyecto nuestro
 # (https://github.com/broadcast-appliance/hinchada). El commit que se compila; para
 # actualizarla, cambiarlo por el nuevo.
-HINCHADA_COMMIT := 593782360353970c857f23b8b91deefb8777e1a9
+HINCHADA_COMMIT := 1cf2564f9a627aeb29665c5799ad49d581f8e55f

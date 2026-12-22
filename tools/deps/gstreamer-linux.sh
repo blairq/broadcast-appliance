@@ -37,7 +37,7 @@ JOBS="${1:-$(nproc)}"
 VER=1.28.7
 COMMIT=070125524a8422e29d3b69a372ed4f62fd343ffa
 # Subir RECETA al cambiar opciones: si no, «ya está» y no recompila.
-RECETA=7
+RECETA=8
 URL=https://gitlab.freedesktop.org/gstreamer/gstreamer.git
 SRC="$ROOT/extern/.build-gstreamer"
 PREFIX="$ROOT/extern/gstreamer-linux"
@@ -115,6 +115,8 @@ export CFLAGS="-O2 -I$LADO/include" CXXFLAGS="-O2"
 export LDFLAGS="-L$LADO/lib -L$DEPS/lib"
 export LIBRARY_PATH="$LADO/lib"
 
+# Graphene (subproyecto): sin ella el plugin opengl sale sin gltransformation y el PTZ digital
+# en la placa (baptzgl) no anda. En «auto» se perdía callada: va pedida.
 # El plugin pango (textoverlay) usa Pango, HarfBuzz y FriBiDi de extern/terceros-linux (Pango
 # 1.52: el de los subproyectos del monorepo pide una glib más nueva que la de la base).
 B="$SRC/b"
@@ -126,7 +128,7 @@ if [ -f "$B/build.ninja" ]; then RECONF=--reconfigure; meson configure --clearca
 meson setup $RECONF "$B" "$SRC" --prefix="$PREFIX" --libdir=lib --libexecdir=libexec --buildtype=release \
     --wrap-mode=default -Dauto_features=auto -Dpkg_config_path="$PKG_CONFIG_PATH" \
     -Dpython.platlibdir=lib/python3.12/site-packages -Dpython.purelibdir=lib/python3.12/site-packages \
-    --force-fallback-for=ogg,vorbis,opus,flac,bzip2,mpg123,gobject-introspection,pygobject \
+    --force-fallback-for=ogg,vorbis,opus,flac,bzip2,mpg123,gobject-introspection,pygobject,graphene-1.0,graphene-gobject-1.0 \
     -Dbase=enabled -Dgood=enabled -Dbad=enabled -Dugly=enabled -Dlibav=enabled -Drtsp_server=enabled \
     -Dgpl=enabled -Dorc=enabled \
     -Dpython=enabled -Dintrospection=enabled -Ddevtools=disabled -Dges=disabled -Drs=disabled -Dgst-examples=disabled -Dsharp=disabled \
@@ -134,6 +136,7 @@ meson setup $RECONF "$B" "$SRC" --prefix="$PREFIX" --libdir=lib --libexecdir=lib
     -Dtests=disabled -Dexamples=disabled -Ddoc=disabled -Dnls=disabled -Dbenchmarks=disabled \
     -Dgst-plugins-base:gl=enabled -Dgst-plugins-base:x11=enabled -Dgst-plugins-base:alsa=enabled \
     -Dgst-plugins-base:pango=enabled \
+    -Dgst-plugins-base:gl-graphene=enabled -Dgraphene:introspection=disabled -Dgraphene:tests=false -Dgraphene:installed_tests=false \
     -Dgst-plugins-good:pulse=enabled -Dgst-plugins-good:v4l2=enabled \
     -Dgst-plugins-bad:srt=enabled -Dgst-plugins-bad:va=enabled \
     -Dgst-plugins-ugly:x264=enabled \

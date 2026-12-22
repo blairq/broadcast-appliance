@@ -243,7 +243,7 @@ jobs:
       # que no es el del sistema; lo usa test_captura_web).
       - name: Tests C++ (ctest)
         run: |
-          sudo apt-get install -y xvfb libgl1-mesa-dri libxi6
+          sudo apt-get install -y xvfb libgl1-mesa-dri libxi6 libxcb-cursor0
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" make test TESTS_JOBS=1
 
