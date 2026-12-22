@@ -8,15 +8,16 @@
 #
 # Jobs:
 #   1. lint        clang-format (version fijada en versions.cmake).
-#   2. linux       deps completas + build + ctest + pytest + dist-linux
+#   2. tablero     el tablero web (WebAssembly), que llevan los dos bundles.
+#   3. linux       deps completas + build + ctest + pytest + dist-linux
 #                  (bundle portable verificado por check-portable.sh).
-#   3. windows     cross desde Linux (clang-cl, ABI MSVC) + tests bajo Wine
+#   4. windows     cross desde Linux (clang-cl, ABI MSVC) + tests bajo Wine
 #                  + dist-win (bundle verificado por check-portable-win.sh).
-#   4. windows-smoke  el .zip publicado, corrido en un Windows real: nucleo,
+#   5. windows-smoke  el .zip publicado, corrido en un Windows real: nucleo,
 #                  arranque del operador y motor. Es lo unico que ve los
 #                  fallos que Wine tapa (el CRT de Microsoft es mas estricto).
-#   5. sanitizers  ASan/UBSan y TSan sobre la suite.
-#   6. release     solo si se pidio "publicar" y se lanzo sobre master: publica
+#   6. sanitizers  ASan/UBSan y TSan sobre la suite.
+#   7. release     solo si se pidio "publicar" y se lanzo sobre master: publica
 #                  el .tar.gz de Linux y el .zip de Windows (con sus .sha256)
 #                  en un GitHub Release, tag v<version de CMakeLists>-build.<n>.
 #
@@ -108,8 +109,49 @@ jobs:
       - run: make lint
 
   # ==========================================================================
+  # El tablero web (Qt para WebAssembly): el mismo para Linux y Windows, se arma una vez.
+  # Sin el, la configuracion se frena ("Al programa le faltan partes").
+  tablero:
+    name: "Tablero web (WebAssembly)"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          ref: ${{ inputs.base }}
+      - name: La version derivada (derivada/)
+        if: inputs.base
+        uses: actions/checkout@v5
+        with:
+          path: derivada
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install tools (apt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build curl ca-certificates unzip xz-utils brotli libgl1-mesa-dev libegl1-mesa-dev
+      - name: Restaurar extern/ (tablero)
+        uses: actions/cache@v5
+        with:
+          path: extern
+          key: extern-tablero-${{ hashFiles('mk/versiones.mk', 'mk/tablero-web.mk', 'versions.cmake', 'tools/deps/fuentes-texto.sh') }}
+      - name: Tablero web (make tablero-web)
+        run: |
+          python -m venv .venv
+          make deps-src deps-fonts deps-fuentes-texto
+          make tablero-web JOBS=$(nproc)
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 1
+          name: tablero-web
+          path: build-tablero-web/salida/
+          if-no-files-found: error
+
+  # ==========================================================================
   linux:
     name: "Linux: deps + build + tests + bundle"
+    needs: tablero
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -178,6 +220,12 @@ jobs:
             !extern/.build-*
           key: ${{ steps.extern-cache.outputs.cache-primary-key }}
 
+      - name: Tablero web (del job tablero)
+        uses: actions/download-artifact@v4
+        with:
+          name: tablero-web
+          path: build-tablero-web/salida
+
       - name: Build
         run: make build JOBS=$(nproc)
 
@@ -226,6 +274,7 @@ jobs:
   # ==========================================================================
   windows:
     name: "Windows x64 (clang-cl desde Linux) + tests en Wine + bundle"
+    needs: tablero
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -285,6 +334,12 @@ jobs:
             extern
             !extern/.build-*
           key: ${{ steps.extern-cache.outputs.cache-primary-key }}
+
+      - name: Tablero web (del job tablero)
+        uses: actions/download-artifact@v4
+        with:
+          name: tablero-web
+          path: build-tablero-web/salida
 
       - name: Build (make win)
         run: make win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
@@ -448,6 +503,7 @@ jobs:
           path: derivada
       - uses: actions/download-artifact@v4
         with:
+          pattern: dist-*
           path: dist
           merge-multiple: true
       - name: Publicar el release
