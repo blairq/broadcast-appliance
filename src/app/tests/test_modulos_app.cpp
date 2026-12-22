@@ -110,8 +110,11 @@ int main(int argc, char** argv) {
     CHECK(core.findTool("totem_listar") == nullptr && core.moduloApagadoDe("totem_listar") == "totems", "la apagada, no");
     const json r = call(core, req(1, "tools/call", {{"name", "totem_listar"}, {"arguments", json::object()}}));
     const std::string texto = textOf(r.value("result", json::object()));
-    CHECK(texto.find("modulos_poner") != std::string::npos && texto.find("totems") != std::string::npos,
-          "contesta qué módulo hay que prender");
+    if (ba::modulos::excluidos().count("totems") != 0)
+        CHECK(r["result"]["structuredContent"].value("modulo_no_incluido", "") == "totems", "contesta que esta versión no lo trae");
+    else
+        CHECK(texto.find("modulos_poner") != std::string::npos && texto.find("totems") != std::string::npos,
+              "contesta qué módulo hay que prender");
 
     std::printf(g_failures == 0 ? "OK modulos_app\n" : "%d fallos\n", g_failures);
     return g_failures == 0 ? 0 : 1;
