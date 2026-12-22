@@ -82,6 +82,10 @@ int main() {
         {"cam.gst-2", "«videobalance» trabaja en I420: el color queda a menor resolución"}};
     const json dt = diagnosticar(t);
     CHECK(hay(dt, "tarjeta", "error") && hay(dt, "color", "aviso"), "tarjetas: el error y el aviso de 4:2:0");
+    // Lo de la cadena viene en lista (VideoGrafos::avisosDe).
+    json c = ok;
+    c["avisos_tarjetas"] = {{"cadena", {"no hay «x»", "«y» agrega latencia"}}};
+    CHECK(hay(diagnosticar(c), "latencia", "info"), "los avisos de la cadena, en lista");
     std::printf(fallos == 0 ? "test_diagnostico_video: OK\n" : "test_diagnostico_video: %d fallos\n", fallos);
     return fallos == 0 ? 0 : 1;
 }

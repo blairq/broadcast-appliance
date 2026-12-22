@@ -196,8 +196,7 @@ json diagnosticar(const json& e) {
                 ba::i18n::llenar(ba::i18n::traducir("diagnostico", "«%1»: %2"), {id, msg.get<std::string>()}),
                 ba::i18n::traducir("diagnostico",
                                    "`video_modulos {\"elemento\": …}` para ver qué espera el módulo, o cambiarlo por otro"));
-    for (const auto& [id, msg] : avisos.items()) {
-        const std::string m = msg.get<std::string>();
+    const auto avisar = [&out](const std::string& id, const std::string& m) {
         if (m.find("4:2:0") != std::string::npos || m.find("trabaja en I420") != std::string::npos ||
             m.find("a menor resolución") != std::string::npos)
             agregar(out, "aviso", "color", ba::i18n::llenar(ba::i18n::traducir("diagnostico", "«%1»: %2"), {id, m}),
@@ -207,7 +206,11 @@ json diagnosticar(const json& e) {
             agregar(out, "info", "latencia", ba::i18n::llenar(ba::i18n::traducir("diagnostico", "«%1»: %2"), {id, m}),
                     ba::i18n::traducir("diagnostico",
                                        "si esta entrada se compara con otra, tenerlo en cuenta (o `esperar` en la tarjeta)"));
-    }
+    };
+    // Una tarjeta trae un texto; la cadena de la entrada, la lista de todos los suyos.
+    for (const auto& [id, msg] : avisos.items())
+        for (const json& m : msg.is_array() ? msg : json::array({msg}))
+            if (m.is_string()) avisar(id, m.get<std::string>());
     return out;
 }
 

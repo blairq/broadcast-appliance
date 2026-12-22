@@ -27,8 +27,8 @@
 #include <QVariantList>
 #include <QVariantMap>
 
-#if BA_HAVE_ROSTROS
 #include "comun/UsoPorVistas.hpp"
+#if BA_HAVE_ROSTROS
 #include "rostros/Personas.hpp"
 #include "ui/Reconocedor.hpp"
 #endif
