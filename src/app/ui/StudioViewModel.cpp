@@ -1056,6 +1056,8 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     //     alguien mirando (una vista, o quien los pidió al bus) y algo que suene
     //     (ui/RelojNiveles; en silencio, el canal lo despierta).
     niveles_ = std::make_unique<RelojNiveles>(rt_.niveles());
+    connect(frames_.get(), &FrameService::framesUpdated, niveles_.get(), &RelojNiveles::compas);
+    connect(frames_.get(), &FrameService::framesUpdated, this, &StudioViewModel::cuadrosNuevos);
     niveles_->medir([this]() { return mixer_->refreshLevels(); });
     niveles_->medir([this]() { return medirPrograma(); });
     niveles_->medir([this]() {

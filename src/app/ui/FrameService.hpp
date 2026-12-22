@@ -224,6 +224,7 @@ class FrameService : public ProveedorCuadros {
     QVariantMap colores_;
     std::uint64_t vueltas_ = 0;
     std::int64_t ultimoPollUs_ = 0;
+    std::int64_t ultimoProgramaUs_ = 0; ///< el último cuadro del programa que se tomó (el compás de poll)
 };
 
 } // namespace ba::app

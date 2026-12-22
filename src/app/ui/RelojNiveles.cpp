@@ -8,7 +8,7 @@ namespace ba::app {
 
 RelojNiveles::RelojNiveles(NivelesMotor& canal, int periodoMs, QObject* parent) : QObject(parent), canal_(canal) {
     reloj_.setInterval(periodoMs);
-    connect(&reloj_, &QTimer::timeout, this, &RelojNiveles::vuelta);
+    connect(&reloj_, &QTimer::timeout, this, &RelojNiveles::alReloj);
 }
 
 RelojNiveles::~RelojNiveles() {
@@ -29,7 +29,22 @@ void RelojNiveles::revisar() {
     }
 }
 
+void RelojNiveles::alReloj() {
+    // Con video a la vista (un compás hace poco) espera al próximo cuadro; si no viene, sale igual.
+    if (!pendiente_ && ultimoCompas_.isValid() && ultimoCompas_.elapsed() < 60) {
+        pendiente_ = true;
+        return;
+    }
+    vuelta();
+}
+
+void RelojNiveles::compas() {
+    ultimoCompas_.start();
+    if (pendiente_ && reloj_.isActive()) vuelta();
+}
+
 void RelojNiveles::vuelta() {
+    pendiente_ = false;
     ++vueltas_;
     bool movio = false;
     for (const auto& m : medidores_) movio = m() || movio;

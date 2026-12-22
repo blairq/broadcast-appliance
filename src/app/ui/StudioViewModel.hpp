@@ -825,6 +825,9 @@ class StudioViewModel : public QObject {
     void refreshModels();
 
    signals:
+    /// Llegaron cuadros de video y la ventana se va a dibujar: lo que se renueva solo (los
+    /// vúmetros, el vidrio de las tarjetas) sale en ese mismo dibujo y no pide otro.
+    void cuadrosNuevos();
     void latidoChanged();
     /// Lo de la configuración que muestran la raíz y las tarjetas (streamServer, la clave,
     /// room, guests): sale de la parte Ajustes de la foto.

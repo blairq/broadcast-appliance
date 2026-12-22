@@ -83,8 +83,8 @@ FocusScope {
     /// ShaderEffectSource igual volvería a dibujar el fondo entero en cada cuadro, por cada
     /// tarjeta. En el tablero web no hay ajuste (es del equipo): va como siempre.
     readonly property bool vidrio: Theme.web || Studio.modulos.efectos
-    /// Cuándo se renueva lo que se ve a través del vidrio: un Timer de la página, el mismo para todas.
-    property Timer pulsoVidrio: null
+    /// Cuándo se renueva lo que se ve a través del vidrio: la página, para todas juntas (señal toca).
+    property QtObject pulsoVidrio: null
 
     // --- Sombra suave (MultiEffect: Qt 6.6 no tiene RectangularShadow) ------
     Loader {
@@ -129,7 +129,7 @@ FocusScope {
                 }
                 Connections {
                     target: card.pulsoVidrio
-                    function onTriggered() { behind.scheduleUpdate() }
+                    function onToca() { behind.scheduleUpdate() }
                 }
                 Rectangle { id: mask; anchors.fill: parent; radius: card.radio; visible: false; layer.enabled: true }
                 MultiEffect {

@@ -19,6 +19,7 @@
 
 #include "comun/UsoPorVistas.hpp"
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QTimer>
 
@@ -42,6 +43,9 @@ class RelojNiveles : public QObject {
     /// Una vista (o el bus) empieza o deja de usar los niveles (comun/UsoPorVistas).
     Q_INVOKABLE void usar(QObject* vista, bool si, const QString& que = {}) { usos_.usar(vista, si, que); }
     bool andando() const { return reloj_.isActive(); }
+    /// La ventana va a dibujar ahora (llegaron cuadros de video): la vuelta que estaba esperando
+    /// sale con ese dibujo y no pide otro. Sin video, las vueltas las da el reloj solo.
+    void compas();
     /// Cuántas vueltas dio (las pruebas, el diagnóstico).
     quint64 vueltas() const { return vueltas_; }
 
@@ -50,6 +54,7 @@ class RelojNiveles : public QObject {
 
    private:
     void revisar();
+    void alReloj();
     void vuelta();
     void dormir();
     void despertar();
@@ -60,6 +65,8 @@ class RelojNiveles : public QObject {
     UsoPorVistas usos_{this, [this](const QString&) { revisar(); }};
     quint64 vueltas_ = 0;
     bool durmiendo_ = false;
+    bool pendiente_ = false;       ///< tocó vuelta: sale con el próximo compás
+    QElapsedTimer ultimoCompas_;
 };
 
 } // namespace ba::app

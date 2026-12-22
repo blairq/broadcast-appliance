@@ -552,6 +552,14 @@ void FrameService::poll() {
     ultimoPollUs_ = t0;
     bool any = false;
     motor::Cuadro c;
+    // EL COMPÁS ES EL PROGRAMA. Cada vista (el programa, la armada, las entradas, los invitados)
+    // llega en su fase; avisar por cada una era dibujar la ventana ENTERA por cada una, hasta en
+    // todos los refrescos del monitor. Mientras el programa sale, las demás esperan su próximo
+    // cuadro (como mucho uno) y se dibujan juntas. Si el programa se queda callado, cada una avisa.
+    constexpr std::int64_t kCallado = 60'000;
+    const bool hayPrograma = engine_.latestPreview(c, slots_["program"].serieMotor);
+    if (hayPrograma) ultimoProgramaUs_ = t0;
+    else if (t0 - ultimoProgramaUs_ < kCallado) return;
     // Un canal del motor: solo si trae un cuadro nuevo, y sin copiarlo (envolver).
     const auto tomar = [&](const QString& key) {
         Slot& s = slots_[key];
@@ -563,7 +571,7 @@ void FrameService::poll() {
         any = true;
     };
     // Programa: vista previa del motor (BGRA, ya escalada en la GPU).
-    if (engine_.latestPreview(c, slots_["program"].serieMotor)) tomar("program");
+    if (hayPrograma) tomar("program");
     // La escena ARMADA: la que va a salir con el proximo take, renderizada
     // aunque no este al aire. Canal propio del motor, aparte del editor: son
     // dos escenas distintas al mismo tiempo y con un solo canal se pisaban
