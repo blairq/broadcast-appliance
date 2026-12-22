@@ -16,7 +16,7 @@
 #                   marca como faltante (ba_falta).
 #
 # Queda en extern/hinchada/<plataforma>/ (el programa, cacert.pem, README.md, perfiles/ y
-# .commit). Se arma en extern/.build-hinchada, que se borra al terminar.
+# .sello). Se arma en extern/.build-hinchada, que se borra al terminar.
 #
 # Uso: tools/deps/hinchada.sh COMMIT [macos-arm64|linux-x86_64|windows-x86_64] [JOBS]
 #      (sin plataforma: la del host; idempotente)
@@ -28,6 +28,9 @@ REPO="https://github.com/broadcast-appliance/hinchada"
 COMMIT="${1:?falta el commit (HINCHADA_COMMIT, mk/versiones.mk)}"
 PLAT="${2:-}"
 JOBS="${3:-2}"
+# Con qué opciones se compila: al cambiarlas acá, subir el número (si no, «ya estaba»).
+RECETA=2
+SELLO="$COMMIT receta=$RECETA"
 
 log()   { printf '\033[36m[hinchada]\033[0m %s\n' "$*"; }
 morir() { printf '\033[31m[hinchada] ERROR:\033[0m %s\n' "$*" >&2; exit 1; }
@@ -49,13 +52,17 @@ case "$PLAT" in
 esac
 
 OUT="$ROOT/extern/hinchada/$PLAT"
-if [ -f "$OUT/$EXE" ] && [ "$(cat "$OUT/.commit" 2>/dev/null)" = "$COMMIT" ]; then
+if [ -f "$OUT/$EXE" ] && [ "$(cat "$OUT/.sello" 2>/dev/null)" = "$SELLO" ]; then
     log "$PLAT: ya estaba (${COMMIT:0:7})"
     exit 0
 fi
 
 ARGS=()
 case "$SO" in
+    # El mismo mínimo que el programa (BA_CMAKE_PLATAFORMA): sin esto queda para el macOS de
+    # la máquina que compila y no arranca en uno más viejo.
+    macos)
+        ARGS=(-DCMAKE_OSX_DEPLOYMENT_TARGET=13.3 -DCMAKE_OSX_ARCHITECTURES=arm64) ;;
     linux)
         command -v clang++ >/dev/null || morir "falta clang (en Linux libwebrtc solo enlaza con clang)"
         ARGS=(-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++) ;;
@@ -85,7 +92,7 @@ env -u MAKEFLAGS -u MAKEOVERRIDES -u MFLAGS make -C "$B" deps SO="$SO" HINCHADA_
 )
 [ -f "$B/paquete/$EXE" ] || morir "la compilación no dejó $EXE"
 echo "${COMMIT:0:7}" >"$B/paquete/VERSION"
-echo "$COMMIT" >"$B/paquete/.commit"
+echo "$SELLO" >"$B/paquete/.sello"
 mkdir -p "$(dirname "$OUT")"
 rm -rf "$OUT"
 mv "$B/paquete" "$OUT"
