@@ -12329,7 +12329,7 @@ Se prende desde el Registro.</source>
 <context>
     <name>FlujosTexto</name>
     <message>
-        <location filename="../src/app/agent/FlujosTexto.cpp" line="+161"/>
+        <location filename="../src/app/agent/FlujosTexto.cpp" line="+162"/>
         <source>esa frase ya salió (o no existe)</source>
         <translation>该句已输出（或不存在）</translation>
     </message>
@@ -16781,8 +16781,13 @@ La matriz no cambia lo que entra: decide a qué salidas va (las columnas: el pro
 <context>
     <name>ModulosViewModel</name>
     <message>
-        <location filename="../src/app/comun/ModulosViewModel.cpp" line="+58"/>
+        <location filename="../src/app/comun/ModulosViewModel.cpp" line="+59"/>
         <source>No existe el módulo «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>«%1» no está incluido en esta versión del programa</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -22818,8 +22823,13 @@ Agregale imágenes desde la pestaña Archivos.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Qué se ahorra: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No incluido en esta versión</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -38869,7 +38879,7 @@ Escucha:
         <translation>链接未指明任何字段的数据来源</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+104"/>
         <source>no existe ese vínculo</source>
         <translation>该链接不存在</translation>
     </message>
@@ -41216,6 +41226,16 @@ Elegí otra cosa en Salidas → Pantallas.</source>
         <location line="+0"/>
         <source>Al cortar a una escena nueva, lo más que se espera su primer cuadro antes de mostrar lo que haya.</source>
         <translation>切换到新场景时，等待其第一帧的最长时间，超时则显示现有画面。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El preview descansa si nadie lo mira</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La imagen compuesta de lo armado se deja de hacer cuando ningún monitor ni el multiview la muestra, y vuelve sola al mirarla. El TAKE no pasa por ella.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
@@ -58093,7 +58113,7 @@ Datos (de %2): %3</source>
         <translation>「escena」的每个图层都必须是对象</translation>
     </message>
     <message>
-        <location filename="../src/app/graficos/Vinculos.cpp" line="-285"/>
+        <location filename="../src/app/graficos/Vinculos.cpp" line="-287"/>
         <source>sí</source>
         <translation>是</translation>
     </message>
@@ -65243,7 +65263,12 @@ Sos el rol `%1`: este es TODO tu juego. Lo que no esta aca no lo podes hacer vos
         <translation>界面繁忙（%1 毫秒内未响应）：「%2」「未」执行。请稍后重试；不依赖界面即可获知的信息在 `foto` 中（播出状态、心跳）。</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+27"/>
+        <source>&apos;%1&apos; es del módulo «%2», que esta versión del programa no trae.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>&apos;%1&apos; es del módulo «%2», que está apagado en este equipo. Para usarla, prendelo con `modulos_poner {&quot;id&quot;: &quot;%3&quot;, &quot;prendido&quot;: true}` (o en Configuración → Módulos) y reiniciá el programa.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -89704,12 +89729,12 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
 <context>
     <name>metricas</name>
     <message>
-        <location filename="../src/app/mcp/McpCore.cpp" line="-673"/>
+        <location filename="../src/app/mcp/McpCore.cpp" line="-681"/>
         <source>Pedidos MCP que la interfaz no tomó a tiempo (no se hicieron)</source>
         <translation>界面未及时接收的 MCP 请求（未执行）</translation>
     </message>
     <message>
-        <location line="+230"/>
+        <location line="+238"/>
         <source>Pedidos MCP frenados por el límite de frecuencia de su sesión</source>
         <translation>被会话频率限制拦下的 MCP 请求</translation>
     </message>
@@ -90419,7 +90444,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/modulos/Modulos.cpp" line="+40"/>
+        <location filename="../src/core/modulos/Modulos.cpp" line="+44"/>
         <source>La cuenta de YouTube: crear y manejar vivos, videos y el chat. Transmitir con la clave a mano sigue andando.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -90525,12 +90550,12 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
     </message>
     <message>
         <location line="+3"/>
-        <location line="+109"/>
+        <location line="+125"/>
         <source>Asamblea</source>
         <translation type="unfinished">大会</translation>
     </message>
     <message>
-        <location line="-108"/>
+        <location line="-124"/>
         <source>La central de conferencia, el recinto, el debate, el quórum, el orden del día y la sesión remota.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -90685,7 +90710,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+86"/>
         <source>Completa</source>
         <translation type="unfinished">全屏</translation>
     </message>
@@ -91266,17 +91291,17 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>节目总线未启动：%1</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>el video del PROGRAMA no arrancó: %1</source>
         <translation>节目视频未启动：%1</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+63"/>
         <source>el programa para el gateway: %1</source>
         <translation>供网关使用的节目：%1</translation>
     </message>
     <message>
-        <location line="-129"/>
+        <location line="-162"/>
         <source>al apagar quedaron %1 órdenes sin correr</source>
         <translation>关闭时有 %1 条指令未执行</translation>
     </message>
@@ -91291,7 +91316,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>不存在输出「%1」</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+112"/>
         <source>la salida «%1» no tiene emisor aparte</source>
         <translation>输出「%1」没有独立发送进程</translation>
     </message>
@@ -91331,12 +91356,12 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>工作室延迟：%1 毫秒（由「%2」决定）</translation>
     </message>
     <message>
-        <location line="+874"/>
+        <location line="+893"/>
         <source>tic de la entrada «%1»</source>
         <translation>输入「%1」的节拍</translation>
     </message>
     <message>
-        <location line="-687"/>
+        <location line="-705"/>
         <source>falta el id</source>
         <translation>缺少 id</translation>
     </message>
@@ -91358,8 +91383,8 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <location line="+22"/>
         <location line="+10"/>
         <location line="+19"/>
-        <location line="+245"/>
-        <location line="+669"/>
+        <location line="+254"/>
+        <location line="+678"/>
         <location line="+126"/>
         <location line="+23"/>
         <location line="+36"/>
@@ -91367,7 +91392,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>没有输入「%1」</translation>
     </message>
     <message>
-        <location line="-1187"/>
+        <location line="-1205"/>
         <source>no se pudo publicar el reloj en el puerto %1</source>
         <translation>无法在端口 %1 上发布时钟</translation>
     </message>
@@ -91389,17 +91414,17 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
     <message>
         <location line="+39"/>
         <location line="+20"/>
-        <location line="+61"/>
+        <location line="+70"/>
         <location line="+50"/>
-        <location line="+146"/>
+        <location line="+155"/>
         <location line="+2"/>
         <location line="+254"/>
-        <location line="+986"/>
+        <location line="+989"/>
         <source>no hay una escena «%1»</source>
         <translation>没有场景「%1」</translation>
     </message>
     <message>
-        <location line="-1436"/>
+        <location line="-1448"/>
         <source>transición: corte, mezcla, empuje o cortina</source>
         <translation>转场：corte、mezcla、empuje 或 cortina</translation>
     </message>
@@ -91410,18 +91435,18 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
     </message>
     <message>
         <location line="+13"/>
-        <location line="+63"/>
+        <location line="+72"/>
         <location line="+1046"/>
         <source>el motor está sin video</source>
         <translation>引擎没有视频</translation>
     </message>
     <message>
-        <location line="-1081"/>
+        <location line="-1090"/>
         <source>el PROGRAMA no tiene DSK</source>
         <translation>节目没有 DSK</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+51"/>
         <source>el multiview no arrancó: %1</source>
         <translation>多画面未启动：%1</translation>
     </message>
@@ -91480,7 +91505,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>「%1」上没有正在进行的分析</translation>
     </message>
     <message>
-        <location line="+237"/>
+        <location line="+240"/>
         <source>esperarCola desde el hilo de la interfaz: no tendría que esperar</source>
         <translation>从界面线程调用 esperarCola：不应等待</translation>
     </message>

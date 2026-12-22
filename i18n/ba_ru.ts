@@ -12435,7 +12435,7 @@ Se prende desde el Registro.</source>
 <context>
     <name>FlujosTexto</name>
     <message>
-        <location filename="../src/app/agent/FlujosTexto.cpp" line="+161"/>
+        <location filename="../src/app/agent/FlujosTexto.cpp" line="+162"/>
         <source>esa frase ya salió (o no existe)</source>
         <translation>эта фраза уже вышла (или не существует)</translation>
     </message>
@@ -16937,8 +16937,13 @@ La matriz no cambia lo que entra: decide a qué salidas va (las columnas: el pro
 <context>
     <name>ModulosViewModel</name>
     <message>
-        <location filename="../src/app/comun/ModulosViewModel.cpp" line="+58"/>
+        <location filename="../src/app/comun/ModulosViewModel.cpp" line="+59"/>
         <source>No existe el módulo «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>«%1» no está incluido en esta versión del programa</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -23022,8 +23027,13 @@ Agregale imágenes desde la pestaña Archivos.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Qué se ahorra: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No incluido en esta versión</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -39205,7 +39215,7 @@ Escucha:
         <translation>в связке не указано, откуда берётся ни одно поле</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+104"/>
         <source>no existe ese vínculo</source>
         <translation>такой связки нет</translation>
     </message>
@@ -41564,6 +41574,16 @@ Elegí otra cosa en Salidas → Pantallas.</source>
         <location line="+0"/>
         <source>Al cortar a una escena nueva, lo más que se espera su primer cuadro antes de mostrar lo que haya.</source>
         <translation>При переключении на новую сцену — максимальное ожидание её первого кадра, прежде чем показать то, что есть.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El preview descansa si nadie lo mira</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La imagen compuesta de lo armado se deja de hacer cuando ningún monitor ni el multiview la muestra, y vuelve sola al mirarla. El TAKE no pasa por ella.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
@@ -58449,7 +58469,7 @@ Datos (de %2): %3</source>
         <translation>каждый слой «escena» должен быть объектом</translation>
     </message>
     <message>
-        <location filename="../src/app/graficos/Vinculos.cpp" line="-285"/>
+        <location filename="../src/app/graficos/Vinculos.cpp" line="-287"/>
         <source>sí</source>
         <translation>да</translation>
     </message>
@@ -65603,7 +65623,12 @@ Sos el rol `%1`: este es TODO tu juego. Lo que no esta aca no lo podes hacer vos
         <translation>Интерфейс занят (не ответил за %1 мс): «%2» НЕ выполнено. Повторите чуть позже; то, что известно без него, — в `foto` (эфир, пульс).</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+27"/>
+        <source>&apos;%1&apos; es del módulo «%2», que esta versión del programa no trae.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>&apos;%1&apos; es del módulo «%2», que está apagado en este equipo. Para usarla, prendelo con `modulos_poner {&quot;id&quot;: &quot;%3&quot;, &quot;prendido&quot;: true}` (o en Configuración → Módulos) y reiniciá el programa.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -90096,12 +90121,12 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
 <context>
     <name>metricas</name>
     <message>
-        <location filename="../src/app/mcp/McpCore.cpp" line="-673"/>
+        <location filename="../src/app/mcp/McpCore.cpp" line="-681"/>
         <source>Pedidos MCP que la interfaz no tomó a tiempo (no se hicieron)</source>
         <translation>Запросы MCP, которые интерфейс не принял вовремя (не выполнены)</translation>
     </message>
     <message>
-        <location line="+230"/>
+        <location line="+238"/>
         <source>Pedidos MCP frenados por el límite de frecuencia de su sesión</source>
         <translation>Запросы MCP, остановленные ограничением частоты своего сеанса</translation>
     </message>
@@ -90811,7 +90836,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/modulos/Modulos.cpp" line="+40"/>
+        <location filename="../src/core/modulos/Modulos.cpp" line="+44"/>
         <source>La cuenta de YouTube: crear y manejar vivos, videos y el chat. Transmitir con la clave a mano sigue andando.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -90917,12 +90942,12 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
     </message>
     <message>
         <location line="+3"/>
-        <location line="+109"/>
+        <location line="+125"/>
         <source>Asamblea</source>
         <translation type="unfinished">Собрание</translation>
     </message>
     <message>
-        <location line="-108"/>
+        <location line="-124"/>
         <source>La central de conferencia, el recinto, el debate, el quórum, el orden del día y la sesión remota.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -91077,7 +91102,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+86"/>
         <source>Completa</source>
         <translation type="unfinished">Во весь экран</translation>
     </message>
@@ -91658,17 +91683,17 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>шина ПРОГРАММЫ не запустилась: %1</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>el video del PROGRAMA no arrancó: %1</source>
         <translation>видео ПРОГРАММЫ не запустилось: %1</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+63"/>
         <source>el programa para el gateway: %1</source>
         <translation>программа для шлюза: %1</translation>
     </message>
     <message>
-        <location line="-129"/>
+        <location line="-162"/>
         <source>al apagar quedaron %1 órdenes sin correr</source>
         <translation>при выключении осталось невыполненных команд: %1</translation>
     </message>
@@ -91683,7 +91708,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>нет выхода «%1»</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+112"/>
         <source>la salida «%1» no tiene emisor aparte</source>
         <translation>у выхода «%1» нет отдельного передатчика</translation>
     </message>
@@ -91723,12 +91748,12 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>задержка студии: %1 мс (задаёт «%2»)</translation>
     </message>
     <message>
-        <location line="+874"/>
+        <location line="+893"/>
         <source>tic de la entrada «%1»</source>
         <translation>такт входа «%1»</translation>
     </message>
     <message>
-        <location line="-687"/>
+        <location line="-705"/>
         <source>falta el id</source>
         <translation>нет id</translation>
     </message>
@@ -91750,8 +91775,8 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <location line="+22"/>
         <location line="+10"/>
         <location line="+19"/>
-        <location line="+245"/>
-        <location line="+669"/>
+        <location line="+254"/>
+        <location line="+678"/>
         <location line="+126"/>
         <location line="+23"/>
         <location line="+36"/>
@@ -91759,7 +91784,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>входа «%1» нет</translation>
     </message>
     <message>
-        <location line="-1187"/>
+        <location line="-1205"/>
         <source>no se pudo publicar el reloj en el puerto %1</source>
         <translation>не удалось опубликовать часы на порту %1</translation>
     </message>
@@ -91781,17 +91806,17 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
     <message>
         <location line="+39"/>
         <location line="+20"/>
-        <location line="+61"/>
+        <location line="+70"/>
         <location line="+50"/>
-        <location line="+146"/>
+        <location line="+155"/>
         <location line="+2"/>
         <location line="+254"/>
-        <location line="+986"/>
+        <location line="+989"/>
         <source>no hay una escena «%1»</source>
         <translation>сцены «%1» нет</translation>
     </message>
     <message>
-        <location line="-1436"/>
+        <location line="-1448"/>
         <source>transición: corte, mezcla, empuje o cortina</source>
         <translation>переход: corte, mezcla, empuje или cortina</translation>
     </message>
@@ -91802,18 +91827,18 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
     </message>
     <message>
         <location line="+13"/>
-        <location line="+63"/>
+        <location line="+72"/>
         <location line="+1046"/>
         <source>el motor está sin video</source>
         <translation>у движка нет видео</translation>
     </message>
     <message>
-        <location line="-1081"/>
+        <location line="-1090"/>
         <source>el PROGRAMA no tiene DSK</source>
         <translation>у ПРОГРАММЫ нет DSK</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+51"/>
         <source>el multiview no arrancó: %1</source>
         <translation>мультивью не запустилось: %1</translation>
     </message>
@@ -91872,7 +91897,7 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>на «%1» анализ не идёт</translation>
     </message>
     <message>
-        <location line="+237"/>
+        <location line="+240"/>
         <source>esperarCola desde el hilo de la interfaz: no tendría que esperar</source>
         <translation>esperarCola из потока интерфейса: ждать не должен</translation>
     </message>

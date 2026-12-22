@@ -12382,7 +12382,7 @@ Ligue-a pelo Log.</translation>
 <context>
     <name>FlujosTexto</name>
     <message>
-        <location filename="../src/app/agent/FlujosTexto.cpp" line="+161"/>
+        <location filename="../src/app/agent/FlujosTexto.cpp" line="+162"/>
         <source>esa frase ya salió (o no existe)</source>
         <translation>essa frase já saiu (ou não existe)</translation>
     </message>
@@ -16859,8 +16859,13 @@ A matriz não muda o que entra: decide para quais saídas vai (as colunas: o pro
 <context>
     <name>ModulosViewModel</name>
     <message>
-        <location filename="../src/app/comun/ModulosViewModel.cpp" line="+58"/>
+        <location filename="../src/app/comun/ModulosViewModel.cpp" line="+59"/>
         <source>No existe el módulo «%1»</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>«%1» no está incluido en esta versión del programa</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -22920,8 +22925,13 @@ Adicione imagens pela aba Arquivos.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Qué se ahorra: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No incluido en esta versión</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -39037,7 +39047,7 @@ Escuta:
         <translation>o vínculo não diz de onde sai nenhum campo</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+104"/>
         <source>no existe ese vínculo</source>
         <translation>esse vínculo não existe</translation>
     </message>
@@ -41390,6 +41400,16 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <location line="+0"/>
         <source>Al cortar a una escena nueva, lo más que se espera su primer cuadro antes de mostrar lo que haya.</source>
         <translation>Ao cortar para uma cena nova, o máximo que se espera seu primeiro quadro antes de mostrar o que houver.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El preview descansa si nadie lo mira</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La imagen compuesta de lo armado se deja de hacer cuando ningún monitor ni el multiview la muestra, y vuelve sola al mirarla. El TAKE no pasa por ella.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
@@ -58271,7 +58291,7 @@ Dados (de %2): %3</translation>
         <translation>cada camada de “escena” tem que ser um objeto</translation>
     </message>
     <message>
-        <location filename="../src/app/graficos/Vinculos.cpp" line="-285"/>
+        <location filename="../src/app/graficos/Vinculos.cpp" line="-287"/>
         <source>sí</source>
         <translation>sim</translation>
     </message>
@@ -65423,7 +65443,12 @@ Você é o papel `%1`: este é TODO o seu conjunto. O que não está aqui você 
         <translation>A interface está ocupada (não respondeu em %1 ms): “%2” NÃO foi feito. Tente de novo daqui a pouco; o que se sabe sem ela vai em `foto` (o ar, o sinal de vida).</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+27"/>
+        <source>&apos;%1&apos; es del módulo «%2», que esta versión del programa no trae.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>&apos;%1&apos; es del módulo «%2», que está apagado en este equipo. Para usarla, prendelo con `modulos_poner {&quot;id&quot;: &quot;%3&quot;, &quot;prendido&quot;: true}` (o en Configuración → Módulos) y reiniciá el programa.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -89934,12 +89959,12 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
 <context>
     <name>metricas</name>
     <message>
-        <location filename="../src/app/mcp/McpCore.cpp" line="-673"/>
+        <location filename="../src/app/mcp/McpCore.cpp" line="-681"/>
         <source>Pedidos MCP que la interfaz no tomó a tiempo (no se hicieron)</source>
         <translation>Pedidos MCP que a interface não atendeu a tempo (não foram feitos)</translation>
     </message>
     <message>
-        <location line="+230"/>
+        <location line="+238"/>
         <source>Pedidos MCP frenados por el límite de frecuencia de su sesión</source>
         <translation>Pedidos MCP freados pelo limite de frequência da sessão</translation>
     </message>
@@ -90649,7 +90674,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/modulos/Modulos.cpp" line="+40"/>
+        <location filename="../src/core/modulos/Modulos.cpp" line="+44"/>
         <source>La cuenta de YouTube: crear y manejar vivos, videos y el chat. Transmitir con la clave a mano sigue andando.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -90755,12 +90780,12 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
     </message>
     <message>
         <location line="+3"/>
-        <location line="+109"/>
+        <location line="+125"/>
         <source>Asamblea</source>
         <translation type="unfinished">Assembleia</translation>
     </message>
     <message>
-        <location line="-108"/>
+        <location line="-124"/>
         <source>La central de conferencia, el recinto, el debate, el quórum, el orden del día y la sesión remota.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -90915,7 +90940,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+86"/>
         <source>Completa</source>
         <translation type="unfinished">Tela cheia</translation>
     </message>
@@ -91496,17 +91521,17 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>o bus PROGRAMA não iniciou: %1</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>el video del PROGRAMA no arrancó: %1</source>
         <translation>o vídeo do PROGRAMA não iniciou: %1</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+63"/>
         <source>el programa para el gateway: %1</source>
         <translation>o programa para o gateway: %1</translation>
     </message>
     <message>
-        <location line="-129"/>
+        <location line="-162"/>
         <source>al apagar quedaron %1 órdenes sin correr</source>
         <translation>ao desligar ficaram %1 ordens sem rodar</translation>
     </message>
@@ -91521,7 +91546,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>não há uma saída «%1»</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+112"/>
         <source>la salida «%1» no tiene emisor aparte</source>
         <translation>a saída “%1” não tem emissor à parte</translation>
     </message>
@@ -91561,12 +91586,12 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>latência do estúdio: %1 ms (definida por “%2”)</translation>
     </message>
     <message>
-        <location line="+874"/>
+        <location line="+893"/>
         <source>tic de la entrada «%1»</source>
         <translation>tique da entrada “%1”</translation>
     </message>
     <message>
-        <location line="-687"/>
+        <location line="-705"/>
         <source>falta el id</source>
         <translation>falta o id</translation>
     </message>
@@ -91588,8 +91613,8 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <location line="+22"/>
         <location line="+10"/>
         <location line="+19"/>
-        <location line="+245"/>
-        <location line="+669"/>
+        <location line="+254"/>
+        <location line="+678"/>
         <location line="+126"/>
         <location line="+23"/>
         <location line="+36"/>
@@ -91597,7 +91622,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>não há uma entrada “%1”</translation>
     </message>
     <message>
-        <location line="-1187"/>
+        <location line="-1205"/>
         <source>no se pudo publicar el reloj en el puerto %1</source>
         <translation>não foi possível publicar o relógio na porta %1</translation>
     </message>
@@ -91619,17 +91644,17 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
     <message>
         <location line="+39"/>
         <location line="+20"/>
-        <location line="+61"/>
+        <location line="+70"/>
         <location line="+50"/>
-        <location line="+146"/>
+        <location line="+155"/>
         <location line="+2"/>
         <location line="+254"/>
-        <location line="+986"/>
+        <location line="+989"/>
         <source>no hay una escena «%1»</source>
         <translation>não há uma cena “%1”</translation>
     </message>
     <message>
-        <location line="-1436"/>
+        <location line="-1448"/>
         <source>transición: corte, mezcla, empuje o cortina</source>
         <translation>transição: corte, mezcla, empuje ou cortina</translation>
     </message>
@@ -91640,18 +91665,18 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
     </message>
     <message>
         <location line="+13"/>
-        <location line="+63"/>
+        <location line="+72"/>
         <location line="+1046"/>
         <source>el motor está sin video</source>
         <translation>o motor está sem vídeo</translation>
     </message>
     <message>
-        <location line="-1081"/>
+        <location line="-1090"/>
         <source>el PROGRAMA no tiene DSK</source>
         <translation>o PROGRAMA não tem DSK</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+51"/>
         <source>el multiview no arrancó: %1</source>
         <translation>a multiview não iniciou: %1</translation>
     </message>
@@ -91710,7 +91735,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>não há uma análise em andamento em “%1”</translation>
     </message>
     <message>
-        <location line="+237"/>
+        <location line="+240"/>
         <source>esperarCola desde el hilo de la interfaz: no tendría que esperar</source>
         <translation>esperarCola a partir da thread da interface: não deveria esperar</translation>
     </message>

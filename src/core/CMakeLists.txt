@@ -213,6 +213,11 @@ foreach(test_source ${BA_CORE_TESTS})
     # enteros (libwebrtc, el motor) no se ejercitaban nunca.
     set_tests_properties(${test_name} PROPERTIES SKIP_RETURN_CODE 77)
 endforeach()
+# Que cada herramienta que declara un módulo exista en el inventario (RutasPrueba.h).
+target_compile_definitions(test_modulos PRIVATE BA_PRUEBA_FUENTES="${CMAKE_SOURCE_DIR}")
+if(COMMAND ba_test_entradas)
+    ba_test_entradas(test_modulos "${CMAKE_SOURCE_DIR}/docs/mcp.json")
+endif()
 
 # --- Lector de códigos de barras (`ba_codigos`, zxing-cpp) -------------------
 # documentos/lector: leer el PDF417 del DNI (y QR, DataMatrix…) de un cuadro.
