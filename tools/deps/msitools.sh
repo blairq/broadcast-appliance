@@ -40,6 +40,8 @@ OUT="$ROOT/extern/msitools"
 BASE="http://archive.ubuntu.com/ubuntu/pool"
 # arm64 (la validación nativa en Docker sobre Apple Silicon): los mismos paquetes, de ports.
 BASE_ARM="http://ports.ubuntu.com/ubuntu-ports/pool"
+# El archivo de Ubuntu borra una versión cuando sale la siguiente (404): Launchpad las guarda todas.
+LAUNCHPAD="https://launchpad.net/ubuntu/+archive/primary/+files"
 
 log()  { printf '\033[36m[msitools]\033[0m %s\n' "$*"; }
 morir() { printf '\033[31m[msitools] ERROR:\033[0m %s\n' "$*" >&2; exit 1; }
@@ -70,7 +72,9 @@ bajar() { # nombre url sha
     fi
     log "bajando $1"
     local silencio=(); [ -t 2 ] || silencio=(--no-progress-meter)
-    curl -fL --retry 3 "${silencio[@]}" -o "$f.parcial" "$2" || morir "no se pudo bajar $1"
+    curl -fL --retry 3 "${silencio[@]}" -o "$f.parcial" "$2" \
+        || curl -fL --retry 3 "${silencio[@]}" -o "$f.parcial" "$LAUNCHPAD/${1//+/%2b}" \
+        || morir "no se pudo bajar $1"
     # Se verifica ANTES de mover: un archivo a medias con el nombre bueno se
     # toma por bueno la proxima vez y falla mucho despues, lejos de la causa.
     echo "$3  $f.parcial" | sha256sum -c --quiet - || morir "el hash de $1 no coincide"
