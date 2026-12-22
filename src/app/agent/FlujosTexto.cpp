@@ -55,7 +55,7 @@ FlujosTexto::FlujosTexto(std::filesystem::path dataRoot, QObject* parent)
     }
     reloj_ = new QTimer(this);
     connect(reloj_, &QTimer::timeout, this, &FlujosTexto::soltarVencidas);
-    reloj_->start(200);
+    reloj_->setInterval(200); // anda solo con frases esperando (ver publicar)
 }
 
 FlujosTexto::~FlujosTexto() = default;
@@ -75,6 +75,7 @@ void FlujosTexto::publicar(const QString& flujo, const QString& texto, const QSt
     if (correccionActiva_ && demoraMs_ > 0 && origen.startsWith("Voz a texto")) {
         pendientes_.push_back({++proxPendiente_, flujo, t, origen, segundos,
                                QDateTime::currentMSecsSinceEpoch() + demoraMs_});
+        if (!reloj_->isActive()) reloj_->start();
         emit pendientesCambio();
         return;
     }
@@ -109,7 +110,7 @@ void FlujosTexto::entregar(const QString& flujo, const QString& texto, const QSt
 }
 
 void FlujosTexto::soltarVencidas() {
-    if (pendientes_.empty()) return;
+    if (pendientes_.empty()) return reloj_->stop();
     const qint64 ahora = QDateTime::currentMSecsSinceEpoch();
     bool cambio = false;
     while (!pendientes_.empty() && pendientes_.front().venceMs <= ahora) {
