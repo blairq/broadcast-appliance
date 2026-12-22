@@ -46,7 +46,7 @@ unset(_ba_texto)
 # ba_modulo(<id> [DEPENDE <id>...] [FUENTES <.cpp>...] [VISTAS <.qml>...] [TESTS <test>...])
 # Rutas relativas a src/app (FUENTES) y a src/app/qml (VISTAS). Solo lo que usa él y nadie
 # más; lo compartido (la voz, el padrón, el recinto en la PTZ…) se queda. TESTS: los que
-# prueban esas FUENTES, que sin ellas no enlazan.
+# sin el módulo no enlazan, o prueban algo que hace él (los corre la versión completa).
 set(BA_MODULOS "")
 function(ba_modulo id)
     cmake_parse_arguments(PARSE_ARGV 1 _m "" "" "DEPENDE;FUENTES;VISTAS;TESTS")
@@ -59,9 +59,9 @@ function(ba_modulo id)
     endforeach()
 endfunction()
 
-ba_modulo(youtube VISTAS pages/YouTubePage.qml)
-ba_modulo(twitch FUENTES mcp/McpTwitchTools.cpp VISTAS pages/TwitchPage.qml)
-ba_modulo(facebook FUENTES mcp/McpFacebookTools.cpp VISTAS pages/FacebookPage.qml)
+ba_modulo(youtube VISTAS pages/YouTubePage.qml TESTS test_plataformas)
+ba_modulo(twitch FUENTES mcp/McpTwitchTools.cpp VISTAS pages/TwitchPage.qml TESTS test_plataformas)
+ba_modulo(facebook FUENTES mcp/McpFacebookTools.cpp VISTAS pages/FacebookPage.qml TESTS test_plataformas)
 ba_modulo(asistente
     FUENTES mcp/McpAssistantTools.cpp mcp/McpTraduccionTools.cpp
     VISTAS pages/AssistantPage.qml controls/CapaTerminal.qml controls/EditorDisparador.qml controls/PanelNotificadores.qml)
@@ -75,12 +75,13 @@ ba_modulo(asamblea
     FUENTES mcp/McpDcnTools.cpp mcp/McpDebateTools.cpp mcp/McpSesionTools.cpp
     VISTAS pages/AsambleaPage.qml controls/PanelConexionesRemotas.qml controls/PanelConferencia.qml
            controls/PanelDebate.qml controls/PanelInformes.qml)
-ba_modulo(publico VISTAS pages/PublicoPage.qml)
+ba_modulo(publico VISTAS pages/PublicoPage.qml TESTS test_pantallas_catalogo)
 ba_modulo(prompter FUENTES mcp/McpPrompterTools.cpp VISTAS pages/PrompterPage.qml)
 ba_modulo(plugins VISTAS pages/PluginsPage.qml controls/PanelPlugin.qml)
 ba_modulo(carruseles FUENTES mcp/McpLaminaTools.cpp)
 ba_modulo(qr VISTAS pages/QrPage.qml)
-ba_modulo(botonera VISTAS pages/BotoneraPage.qml controls/EditorCara.qml controls/SelectorHerramientas.qml)
+ba_modulo(botonera VISTAS pages/BotoneraPage.qml controls/EditorCara.qml controls/SelectorHerramientas.qml
+    TESTS test_control_web test_selector_herramientas)
 ba_modulo(pantallas_red)
 ba_modulo(multiview VISTAS pages/MultiviewPage.qml)
 ba_modulo(historico VISTAS pages/HistoricoPage.qml)

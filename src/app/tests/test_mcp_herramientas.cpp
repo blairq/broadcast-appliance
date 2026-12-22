@@ -4,6 +4,7 @@
 #include "RutasPrueba.h"
 
 #include "diag/Registro.hpp"
+#include "modulos/Modulos.hpp"
 
 #include <fstream>
 #include <map>
@@ -169,7 +170,9 @@ int main(int argc, char** argv) {
                     done(ToolResult::ok("ok"));
                 };
                 reg.addTool(std::move(t));
-                if (esquemaReal && n != "security_status") todas.push_back(h); // security_status la resuelve el despacho
+                // security_status la resuelve el despacho; las de un módulo que esta versión no trae, no corren.
+                if (esquemaReal && n != "security_status" && !ba::modulos::excluidos().count(ba::modulos::deHerramienta(n)))
+                    todas.push_back(h);
             }
             const auto llamar = [&reg](const std::string& n, const json& args, const CallContext& c) {
                 json r;
