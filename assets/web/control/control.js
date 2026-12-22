@@ -134,7 +134,7 @@
   let multiArmada = "";
   function armarMultipantalla(unica) {
     const raiz = $("multipantalla");
-    const sirve = BA.control.puede("preview_al_aire") || BA.control.puede("monitores_ver");
+    const sirve = BA.control.puede("preview_al_aire") || BA.control.puede("mesa_ver");
     const ver = sirve && (!unica || unica === "escenas");
     raiz.classList.toggle("oculto", !ver);
     if (!ver) { multiArmada = ""; BA.control.dejar(["monitores"]); return; }

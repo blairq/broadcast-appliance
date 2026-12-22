@@ -5,7 +5,7 @@
    se maneja (lo mismo que el selector de la barra).
 
    Las imágenes son cuadros JPEG chicos que empuja la app (tema «monitores» →
-   monitores_ver: ~4 por segundo, solo cuando cambian), de lo que la interfaz ya tiene: no se
+   mesa_ver: ~4 por segundo, solo cuando cambian), de lo que la interfaz ya tiene: no se
    renderiza nada aparte. Contraída, o con la pestaña escondida, deja de mirarlas (la app deja
    de consultarlas). Todo lo que hace pasa por las herramientas de la app (scene_cut,
    preview_al_aire, transicion_manual), con su confirmación si hay aire.
@@ -47,7 +47,7 @@
     texto(m.nada, escena ? (src ? "" : t("Esperando imagen…")) : vacio);
   }
 
-  const mirando = () => x && !x.contraida && document.visibilityState !== "hidden" && x.api.puede("monitores_ver");
+  const mirando = () => x && !x.contraida && document.visibilityState !== "hidden" && x.api.puede("mesa_ver");
   function mirarMonitores() {
     if (!x) return;
     if (mirando()) x.api.mirar(["monitores"]); else x.api.dejar(["monitores"]);
@@ -90,7 +90,7 @@
     if (!api.puede("scene_cut")) x.corte.classList.add("oculto");
     if (!api.puede("preview_al_aire")) x.transicion.classList.add("oculto");
     if (!api.puede("transicion_manual")) x.tbar.classList.add("oculto");
-    if (!api.puede("monitores_ver")) x.monitores.classList.add("sin-imagenes");
+    if (!api.puede("mesa_ver")) x.monitores.classList.add("sin-imagenes");
 
     raiz.append(cab, x.monitores, acciones);
     contraer(x.contraida, true);
