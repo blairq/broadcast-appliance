@@ -15,6 +15,7 @@
 #include "mcp/McpService.hpp"
 #include "mcp/McpToolsCommon.hpp"
 #include "mcp/InterfazMcp.hpp"
+#include "ui/Animaciones.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -165,7 +166,10 @@ void McpService::registerGrillaTools() {
                         "que pone cada ventana en la pantalla. `peor`: el video con más huecos.");
         t.inputSchema = {{"type", "object"},
                          {"properties",
-                          {{"trazas_s", {{"type", "integer"}, {"minimum", 0}, {"maximum", 110},
+                          {{"animaciones", {{"type", "boolean"},
+                                            {"description", QT_TRANSLATE_NOOP("mcp", "true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se "
+                                                                                      "dibuja entera en cada refresco del monitor, aunque esté en una página escondida)")}}},
+                           {"trazas_s", {{"type", "integer"}, {"minimum", 0}, {"maximum", 110},
                                          {"description", QT_TRANSLATE_NOOP("mcp", "solo en un build con las sondas de los cuadros: cada cuadro en cada "
                                                                                   "tramo de los últimos N segundos (`trazas`: por tramo, t, origen y dato en µs "
                                                                                   "desde `trazas_base_us`)")}}}}}};
@@ -175,6 +179,7 @@ void McpService::registerGrillaTools() {
             if (e == nullptr) return done(ToolResult::error(ba::i18n::traducir("mcp", "la medición de fluidez todavía no arrancó")));
             ToolResult r;
             json out = *e;
+            if (a.value("animaciones", false)) out["animaciones"] = animacionesCorriendo();
             // SONDA (diag/TrazaCuadros): los tramos del camino de los cuadros, con su hora de origen.
             if constexpr (ba::diag::kSondasCuadros) {
                 const int segs = std::clamp(a.value("trazas_s", 0), 0, 110);

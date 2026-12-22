@@ -241,6 +241,8 @@ std::int64_t VideoItem::intervaloUs() const {
     return cps > 0 ? 1'000'000 / cps : 0;
 }
 
+bool VideoItem::minimizada() const { return window() != nullptr && window()->visibility() == QWindow::Minimized; }
+
 void VideoItem::setFillMode(FillMode m) {
     if (m == fillMode_) {
         return;
@@ -277,7 +279,7 @@ void VideoItem::traer(bool sinTurno) {
     // Oculto (una página precargada que no se ve) o diminuto (no se distingue) no copia
     // cuadros ni redibuja la ventana: al mostrarse o agrandarse los pide. El primero sí,
     // por si alguien mira hasFrame para decidir si mostrarlo.
-    if (had && (!isVisible() || diminuto())) {
+    if (had && (!isVisible() || diminuto() || minimizada())) {
         ritmo_->activa.store(false, kRelajado);
         return;
     }
@@ -321,7 +323,14 @@ void VideoItem::traer(bool sinTurno) {
 void VideoItem::itemChange(ItemChange change, const ItemChangeData& value) {
     QQuickItem::itemChange(change, value);
     if (change == ItemVisibleHasChanged && value.boolValue) traer(true);
-    if (change == ItemSceneChange) mirarVentana(value.window);
+    if (change == ItemSceneChange) {
+        mirarVentana(value.window);
+        disconnect(alMinimizar_);
+        if (value.window != nullptr)
+            alMinimizar_ = connect(value.window, &QWindow::visibilityChanged, this, [this](QWindow::Visibility v) {
+                if (v != QWindow::Minimized && v != QWindow::Hidden && isVisible()) traer(true);
+            });
+    }
 }
 
 void VideoItem::geometryChange(const QRectF& nuevo, const QRectF& viejo) {

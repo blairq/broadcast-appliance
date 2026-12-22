@@ -326,11 +326,8 @@ ApplicationWindow {
                   leftMargin: win.libreIzq; rightMargin: win.libreDer; topMargin: win.libreArr }
         height: 34
         color: "#dc2626"
-        SequentialAnimation on opacity {
-            running: franjaAlarma.visible; loops: Animation.Infinite
-            NumberAnimation { to: 0.55; duration: 450 }
-            NumberAnimation { to: 1.0; duration: 450 }
-        }
+        opacity: lateAlarma.valor
+        Latido { id: lateAlarma; running: franjaAlarma.visible; bajo: 0.55; interval: 450 }
         RowLayout {
             anchors { fill: parent; leftMargin: 16; rightMargin: 10 }
             spacing: 10

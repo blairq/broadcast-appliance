@@ -45,11 +45,8 @@ GridLayout {
         onClicked: seg.poner("ftb", !seg.estado.ftb)
         ToolTip.visible: hovered; ToolTip.delay: 400
         ToolTip.text: qsTr("Fundido a negro de todo lo que sale")
-        SequentialAnimation on opacity {
-            running: !!seg.estado.ftb && seg.visible; loops: Animation.Infinite
-            NumberAnimation { to: 0.5; duration: 500 }
-            NumberAnimation { to: 1.0; duration: 500 }
-        }
+        opacity: enabled ? lateFtb.valor : 0.38
+        Latido { id: lateFtb; running: !!seg.estado.ftb && seg.visible; bajo: 0.5; interval: 700 }
     }
     CheckBox { id: audioFtb; checked: true; text: qsTr("con audio"); font.pixelSize: 11 }
     GlassButton {
@@ -59,11 +56,8 @@ GridLayout {
         Layout.fillWidth: seg.columns === 2 && !seg.angosta
         Layout.preferredWidth: seg.angosta ? 96 : 120
         onClicked: seg.poner("placa", !seg.estado.placa)
-        SequentialAnimation on opacity {
-            running: !!seg.estado.placa && seg.visible; loops: Animation.Infinite
-            NumberAnimation { to: 0.5; duration: 500 }
-            NumberAnimation { to: 1.0; duration: 500 }
-        }
+        opacity: enabled ? latePlaca.valor : 0.38
+        Latido { id: latePlaca; running: !!seg.estado.placa && seg.visible; bajo: 0.5; interval: 700 }
     }
     ComboBox {
         id: textoPlaca

@@ -39,11 +39,8 @@ Item {
             anchors { fill: parent; leftMargin: 10; rightMargin: 6 }
             spacing: 8
             Rectangle { id: luz; width: 9; height: 9; radius: 5; color: f.prendida ? f.tono : Qt.rgba(1, 1, 1, 0.2)
-                        SequentialAnimation on opacity {
-                            running: f.prendida && luz.visible; loops: Animation.Infinite
-                            NumberAnimation { to: 0.35; duration: 600 }
-                            NumberAnimation { to: 1.0; duration: 600 }
-                        } }
+                        opacity: lateLuz.valor
+                        Latido { id: lateLuz; running: f.prendida && luz.visible } }
             ColumnLayout {
                 spacing: 0
                 Layout.fillWidth: true
