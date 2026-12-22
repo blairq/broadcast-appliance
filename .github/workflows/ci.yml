@@ -409,7 +409,7 @@ jobs:
           ASAN_OPTIONS: "detect_leaks=1:halt_on_error=1:abort_on_error=1"
           UBSAN_OPTIONS: "halt_on_error=1:print_stacktrace=1"
           TSAN_OPTIONS: "halt_on_error=1:second_deadlock_stack=1"
-        run: setarch -R ctest --test-dir "build-san-${{ matrix.name }}" --output-on-failure
+        run: setarch -R ctest --test-dir "build-san-${{ matrix.name }}" --output-on-failure --timeout 600
 
   # ==========================================================================
   # El job `windows` cross-compila desde Linux y prueba bajo Wine: nadie corria
