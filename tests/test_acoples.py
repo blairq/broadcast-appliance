@@ -111,7 +111,6 @@ DEUDA_CPP = {
     "ui/InputsViewModel.cpp|bloqueante": 1,
     "ui/InputsViewModel.cpp|motor": 1,
     "ui/LectorDocumentos.cpp|bloqueante": 1,
-    "ui/ManualesViewModel.cpp|disco": 6,
     "ui/PantallasViewModel.cpp|bloqueante": 1,
     "ui/PantallasViewModel.cpp|red": 1,
     "ui/PdfEscena.cpp|motor": 4,

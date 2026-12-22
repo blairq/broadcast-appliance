@@ -771,7 +771,7 @@ if(BA_APP_QT_OK)
                 ui/HistoricoViewModel.cpp ui/ImagenViewModel.cpp ui/ImagenViva.cpp
                 ui/InformeEventoViewModel.cpp ui/InputsViewModel.cpp ui/InterfazMcp.cpp
                 ui/LectorDocumentos.cpp ui/LineaProductor.cpp ui/LineaViewModel.cpp ui/ListModels.cpp
-                ui/ManualesViewModel.cpp ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
+                ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
                 ui/MultiviewViewModel.cpp ui/OperatorMessages.cpp ui/PadronViewModel.cpp
                 ui/PantallasViewModel.cpp ui/PdfEscena.cpp ui/PersonasViewModel.cpp ui/PlataformaViewModel.cpp
                 ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
@@ -2205,12 +2205,6 @@ endif()
     target_compile_definitions(test_captura_web PRIVATE BA_TEST_CHROME="${_ba_chs}")
     set_target_properties(test_captura_web PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_captura_web COMMAND test_captura_web)
-    add_executable(test_manuales tests/test_manuales.cpp)
-    target_include_directories(test_manuales PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(test_manuales PRIVATE ba_app_ui ba_app_net ba_core Qt6::Core Qt6::Gui)
-    target_compile_definitions(test_manuales PRIVATE BA_TEST_IDIOMAS="${CMAKE_SOURCE_DIR}/assets/idiomas")
-    set_target_properties(test_manuales PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
-    add_test(NAME test_manuales COMMAND test_manuales)
     add_executable(test_lista_prompters tests/test_lista_prompters.cpp)
     target_include_directories(test_lista_prompters PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_lista_prompters PRIVATE ba_app_sala ba_core Qt6::Core)

@@ -638,7 +638,6 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
             .alarmas = *alarmas_,
             .sala = *conference_,
             .evento = evento_.get(),
-            .enVivo = [this]() { return modoVivo(); },
             .guardarCredencial = [this](const QString& pl, const QVariantMap& v) {
                 return errorDe([&] { return cuentas_->saveAccountCredential(pl, v); });
             },
@@ -1312,7 +1311,6 @@ QObject* StudioViewModel::appQml() const {
     return app_.get();
 }
 QObject* StudioViewModel::agent() const { return asistente_->agenteQml(); }
-QObject* StudioViewModel::manualesQml() const { return asistente_->manualesQml(); }
 QObject* StudioViewModel::agenteAutomatizacion() const { return asistente_->agenteAutomatizacionQml(); }
 QObject* StudioViewModel::modelos() const { return asistente_->modelosQml(); }
 QObject* StudioViewModel::descargas() const { return &net::Descargas::la(); }

@@ -179,7 +179,6 @@ class HistoricoViewModel;
 class GraficoViewModel;
 class RotuladorViewModel;
 class PrompterViewModel;
-class ManualesViewModel;
 class PantallasViewModel;
 class CatalogoVisible;
 class MonitoresModel;
@@ -384,8 +383,6 @@ class StudioViewModel : public QObject {
     Q_PROPERTY(QObject* rotulador READ rotulador CONSTANT)
     /// El teleprompter: los discursos, quién está conectado y los controles.
     Q_PROPERTY(QObject* prompter READ prompter CONSTANT)
-    /// Los manuales de usuario que arma el asistente (Configuración → Sistema → Manuales).
-    Q_PROPERTY(QObject* manuales READ manualesQml CONSTANT)
     /// Pantallas externas (televisores): dónde mostrar y qué mostrar.
     Q_PROPERTY(QObject* pantallas READ pantallas CONSTANT)
     /// Todo lo que se puede mostrar en una ventana, un monitor o una TV, con id
@@ -600,7 +597,6 @@ class StudioViewModel : public QObject {
     QObject* ordenDelDiaQml() const;
     asamblea::OrdenDelDia& ordenDelDia();
     QObject* informesQml() const;
-    QObject* manualesQml() const;
     asamblea::InformesResultado* informes();
     QObject* quorumQml() const;
     asamblea::Quorum& quorum();

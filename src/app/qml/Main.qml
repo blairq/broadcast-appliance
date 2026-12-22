@@ -330,7 +330,6 @@ ApplicationWindow {
     Component { id: cmpEnlaces;    EnlacesPage {} }
     Component { id: cmpTiempos;    TiemposPage {} }
     Component { id: cmpEntradasAudio; EntradasAudioPage {} }
-    Component { id: cmpManuales;   ManualesPage {} }
     Component { id: cmpSalidas;    SalidasPage {} }
     Component { id: cmpPruebas;    PruebasPage {} }
 
@@ -341,7 +340,7 @@ ApplicationWindow {
         cmpSettings, cmpAssistant, cmpInputs, cmpAudio, cmpEvento, cmpGraficos,
         cmpRotulos, cmpRegistro, cmpAgentes, cmpPrompter, cmpPantallas, cmpQr,
         cmpPersonas, cmpPublico, cmpMedios, cmpPtz, cmpVideo, cmpPlugins, cmpEquipos, cmpBotonera, cmpAsamblea,
-        cmpHistorico, cmpMultiview, cmpEnlaces, cmpTiempos, cmpEntradasAudio, cmpManuales, cmpSalidas, cmpPruebas]
+        cmpHistorico, cmpMultiview, cmpEnlaces, cmpTiempos, cmpEntradasAudio, null, cmpSalidas, cmpPruebas]
     function componenteDePagina(i) { return win.componentesDePagina[i] || null }
 
     // --- Cosas sacadas a su propia ventana ---------------------------------------

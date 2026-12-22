@@ -117,7 +117,6 @@ endforeach()
 # Cambia de idioma: el tótem en inglés y en francés, con sus catálogos.
 ba_test_entradas(test_registro_conversacion assets/idiomas/es/totem.json assets/idiomas/en/totem.json
                  assets/idiomas/fr/totem.json "${CMAKE_BINARY_DIR}/i18n/en.json" "${CMAKE_BINARY_DIR}/i18n/fr.json")
-ba_test_entradas(test_manuales "${CMAKE_BINARY_DIR}/i18n/en.json")
 ba_test_corre(test_ba_control_esquemas ba-control)
 
 # Las bibliotecas que enlaza un target, todas (LINK_LIBRARIES de cada una, y las de

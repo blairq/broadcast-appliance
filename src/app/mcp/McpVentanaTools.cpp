@@ -22,13 +22,10 @@
 
 #include "arranque/RuntimeConfig.hpp"
 #include <QGuiApplication>
-#include <QDir>
-#include <QFileInfo>
 #include <QHostAddress>
 #include <QImage>
 #include <QNetworkInterface>
 #include <QUrl>
-#include <QPainter>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QThread>
@@ -44,7 +41,6 @@
 #include "ui/EnlacesViewModel.hpp"
 #include "mcp/McpToolsCommon.hpp"
 #include "i18n/I18nTexto.hpp"
-#include "platform/Paths.hpp"
 #include "ui/RielConfig.hpp"
 #include "mcp/InterfazMcp.hpp"
 #include "ui/EscritorioViewModel.hpp"
@@ -223,47 +219,6 @@ std::string sobreWayland() { return ba::i18n::traducir("mcp", kSobreWayland); }
 std::string posTam(const QRect& q) {
     return "(" + std::to_string(q.x()) + "," + std::to_string(q.y()) + ") " + std::to_string(q.width()) + "x" +
            std::to_string(q.height());
-}
-
-/// Guarda una captura para un manual: `archivo` relativo a <Datos>/Manuales (sin «..»,
-/// .jpg o .png), achicada a `ancho` si es más grande, con `recuadros` marcados
-/// ({x, y, w, h, color: rojo|amarillo} en fracciones). Devuelve la ruta, o "" y `error`.
-QString guardarEnManuales(const QImage& img, const json& a, int anchoDeFabrica, std::string& error) {
-    const QString q = QDir::cleanPath(QString::fromStdString(a.value("archivo", std::string())));
-    const QString ext = q.section('.', -1).toLower();
-    if (q.isEmpty() || q.startsWith("..") || QDir::isAbsolutePath(q) || (ext != "jpg" && ext != "jpeg" && ext != "png")) {
-        error = ba::i18n::traducir("mcp", "`archivo` va relativo a la carpeta Manuales, sin «..», y termina en .jpg o .png.");
-        return {};
-    }
-    const QDir raiz(QString::fromStdU16String((ba::platform::dataRoot() / "Manuales").u16string()));
-    const QString destino = raiz.absoluteFilePath(q);
-    const int ancho = std::clamp(a.value("ancho", anchoDeFabrica), 320, 3840);
-    QImage guardar = img.width() > ancho ? img.scaledToWidth(ancho, Qt::SmoothTransformation) : img;
-    if (a.contains("recuadros") && a["recuadros"].is_array()) {
-        guardar = guardar.convertToFormat(QImage::Format_RGB32);
-        QPainter pintor(&guardar);
-        for (const auto& b : a["recuadros"]) {
-            const QColor color = b.value("color", std::string("rojo")) == "amarillo" ? QColor(255, 210, 0, 242) : QColor(230, 20, 20, 242);
-            pintor.setPen(QPen(color, 3));
-            pintor.drawRect(QRectF(b.value("x", 0.0) * guardar.width(), b.value("y", 0.0) * guardar.height(),
-                                   b.value("w", 0.0) * guardar.width(), b.value("h", 0.0) * guardar.height()));
-        }
-    }
-    QDir().mkpath(QFileInfo(destino).absolutePath());
-    if (!guardar.save(destino, nullptr, ext == "png" ? -1 : 90)) {
-        error = ba::i18n::llenar(ba::i18n::traducir("mcp", "No se pudo guardar «%1»."), {destino.toStdString()});
-        return {};
-    }
-    return destino;
-}
-
-json esquemaRecuadros() {
-    return {{"type", "array"},
-            {"items",
-             {{"type", "object"},
-              {"properties",
-               {{"x", {{"type", "number"}}}, {"y", {{"type", "number"}}}, {"w", {{"type", "number"}}},
-                {"h", {{"type", "number"}}}, {"color", {{"type", "string"}, {"enum", {"rojo", "amarillo"}}}}}}}}};
 }
 
 } // namespace
@@ -708,35 +663,27 @@ void McpService::registerVentanaTools() {
         t.category = "interfaz";
         t.hilo = Hilo::Interfaz;
         t.clase = Clase::Lectura;
-        t.description =
-            QT_TRANSLATE_NOOP("mcp", "Una foto de la INTERFAZ del aparato, no de lo que sale al aire (eso es "
-            "`foto_programa`). Es la unica forma de mirar una pagina: si algo se ve mal —una "
-            "tarjeta encima de otra, un texto cortado, un boton que no aparece— esto lo muestra; "
-            "describirlo de memoria no. Por defecto la ventana principal; `ventana_listar` da las "
-            "otras (los paneles sueltos son `panel:<id>`).\n\n"
-            "Para mirar una pagina puntual, primero `ui_show_page` y despues esto.\n\n"
-            "`archivo` la guarda además (para un manual): una ruta relativa dentro de la carpeta "
-            "Manuales de los datos (p. ej. «es/capturas/01-dashboard.jpg»), en `.jpg` o `.png`, al `ancho` "
-            "pedido. `recuadros` marca ahí lo importante: [{x, y, w, h, color: rojo|amarillo}] en fracciones "
-            "de la imagen (0..1); el original sin marcas se guarda aparte si se pide con otro `archivo`.");
-        t.inputSchema = {{"type", "object"},
-                         {"properties",
-                          {{"ventana",
-                            {{"type", "string"},
-                             {"default", "principal"},
-                             {"description", QT_TRANSLATE_NOOP("mcp", "id de ventana_listar; `principal` si no se dice")}}},
-                           {"ancho",
-                            {{"type", "integer"},
-                             {"minimum", 320},
-                             {"maximum", 3840},
-                             {"description", QT_TRANSLATE_NOOP("mcp", "a cuanto achicarla. 1280 si no se dice")}}},
-                           {"archivo",
-                            {{"type", "string"},
-                             {"description", QT_TRANSLATE_NOOP("mcp", "guardarla en Manuales/<archivo> (.jpg o .png)")}}},
-                           {"recuadros", esquemaRecuadros()}}}};
-        t.examples = {R"({})", R"({"ventana": "panel:carrusel"})",
-                      R"({"ancho": 1600, "archivo": "es/capturas/01-dashboard.jpg"})",
-                      R"({"ancho": 1600, "archivo": "es/capturas/01b-dashboard-anotada.jpg", "recuadros": [{"x": 0.8, "y": 0.02, "w": 0.15, "h": 0.06, "color": "rojo"}]})"};
+        t.description = QT_TRANSLATE_NOOP(
+            "mcp", "Una foto de la INTERFAZ del aparato, no de lo que sale al aire (eso es "
+                   "`foto_programa`). Es la unica forma de mirar una pagina: si algo se ve mal —una "
+                   "tarjeta encima de otra, un texto cortado, un boton que no aparece— esto lo muestra; "
+                   "describirlo de memoria no. Por defecto la ventana principal; `ventana_listar` da las "
+                   "otras (los paneles sueltos son `panel:<id>`).\n\n"
+                   "Para mirar una pagina puntual, primero `ui_show_page` y despues esto.");
+        t.inputSchema = {
+            {"type", "object"},
+            {"properties",
+             {{"ventana",
+               {{"type", "string"},
+                {"default", "principal"},
+                {"description",
+                 QT_TRANSLATE_NOOP("mcp", "id de ventana_listar; `principal` si no se dice")}}},
+              {"ancho",
+               {{"type", "integer"},
+                {"minimum", 320},
+                {"maximum", 3840},
+                {"description", QT_TRANSLATE_NOOP("mcp", "a cuanto achicarla. 1280 si no se dice")}}}}}};
+        t.examples = {R"({})", R"({"ventana": "panel:carrusel"})", R"({"ancho": 1600})"};
         t.run = [this](const json& a, Done done) {
             const QString id = QString::fromStdString(a.value("ventana", std::string("principal")));
             QWindow* w = porId(id);
@@ -769,14 +716,6 @@ void McpService::registerVentanaTools() {
             enPool(qApp, [img, a, id, destinoImg = destinoImagen(core_, rt_.dataRoot())]() {
                 ToolResult r;
                 r.text(ba::i18n::llenar(ba::i18n::traducir("mcp", "Interfaz de «%1»."), {id.toStdString()}));
-                // Guardarla para un manual: solo dentro de <Datos>/Manuales (nada de rutas sueltas).
-                if (a.contains("archivo")) {
-                    std::string err;
-                    const QString destino = guardarEnManuales(img, a, 1600, err);
-                    if (destino.isEmpty()) return ToolResult::error(err);
-                    r.text(ba::i18n::llenar(ba::i18n::traducir("mcp", "Guardada en %1."), {destino.toStdString()}));
-                    r.structured = json{{"archivo", destino.toStdString()}};
-                }
                 addImage(r, img, a, 1280, destinoImg);
                 return r;
             }, done);
@@ -790,23 +729,27 @@ void McpService::registerVentanaTools() {
         t.title = ba::i18n::traducir("mcp", "Ver una página web del aparato");
         t.category = "interfaz";
         t.clase = Clase::Lectura;
-        t.description = QT_TRANSLATE_NOOP("mcp", "Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de "
-                        "los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la "
-                        "presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin "
-                        "ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en "
-                        "una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). "
-                        "`archivo` y `recuadros`, como en ventana_captura (para un manual). Solo direcciones del propio aparato.");
+        t.description = QT_TRANSLATE_NOOP(
+            "mcp",
+            "Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de "
+            "los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la "
+            "consola de la "
+            "presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un "
+            "Chrome sin "
+            "ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, "
+            "1440×900 en "
+            "una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto "
+            "(2500). "
+            "Solo direcciones del propio aparato.");
         t.inputSchema = {{"type", "object"},
                          {"required", {"url"}},
                          {"properties",
                           {{"url", {{"type", "string"}}},
                            {"ancho", {{"type", "integer"}, {"minimum", 320}, {"maximum", 3840}}},
                            {"alto", {{"type", "integer"}, {"minimum", 320}, {"maximum", 4000}}},
-                           {"espera_ms", {{"type", "integer"}, {"minimum", 0}, {"maximum", 20000}}},
-                           {"archivo", {{"type", "string"}}},
-                           {"recuadros", esquemaRecuadros()}}}};
+                           {"espera_ms", {{"type", "integer"}, {"minimum", 0}, {"maximum", 20000}}}}}};
         t.examples = {R"({"url": "http://127.0.0.1:8787/prompter/", "ancho": 430, "alto": 900})",
-                      R"({"url": "<local de enlaces_listar>", "ancho": 1440, "alto": 900, "archivo": "es/capturas/web-01-evento.png"})"};
+                      R"({"url": "<local de enlaces_listar>", "ancho": 1440, "alto": 900})"};
         InterfazMcp* vmp = &vm_;
         t.run = [this, vmp](const json& a, Done done) {
             const DestinoImagen destinoImg = destinoImagen(core_, rt_.dataRoot());
@@ -835,13 +778,6 @@ void McpService::registerVentanaTools() {
                         ToolResult r;
                         r.text(ba::i18n::llenar(ba::i18n::traducir("mcp", "Página %1 (%2x%3)."),
                                                 {p.url.toStdString(), std::to_string(img.width()), std::to_string(img.height())}));
-                        if (a.contains("archivo")) {
-                            std::string e;
-                            const QString destino = guardarEnManuales(img, a, img.width(), e);
-                            if (destino.isEmpty()) return ToolResult::error(e);
-                            r.text(ba::i18n::llenar(ba::i18n::traducir("mcp", "Guardada en %1."), {destino.toStdString()}));
-                            r.structured = json{{"archivo", destino.toStdString()}};
-                        }
                         addImage(r, img, a, 1280, destinoImg);
                         return r;
                     }, done);
