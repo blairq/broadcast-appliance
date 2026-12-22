@@ -15052,12 +15052,7 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/app/qml/Main.qml" line="+25"/>
-        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
-        <translation>MODO TESTE (--test): o assistente age SEM pedir aprovação, nem mesmo no ar</translation>
-    </message>
-    <message>
-        <location line="+73"/>
+        <location filename="../src/app/qml/Main.qml" line="+53"/>
         <source>Esa sección está apagada en este equipo (Configuración → Módulos)</source>
         <translation>Essa seção está desligada neste computador (Configuração → Módulos)</translation>
     </message>
@@ -15084,97 +15079,16 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
     </message>
     <message>
         <location line="+3"/>
-        <location line="+36"/>
-        <location line="+25"/>
-        <location line="+11"/>
         <source>Cancelar</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-70"/>
+        <location line="+2"/>
         <source>Entrar</source>
         <translation>Entrar</translation>
     </message>
     <message>
-        <location line="+30"/>
-        <source>¿Cerrar Broadcast Appliance?</source>
-        <translation>Fechar o Broadcast Appliance?</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
-        <translation>A conferência, as saídas e os assistentes são fechados.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cerrar</source>
-        <translation>Fechar</translation>
-    </message>
-    <message>
-        <location line="+23"/>
-        <source>¿Cortar la transmisión?</source>
-        <translation>Encerrar a transmissão?</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>La emisión en vivo se va a detener.</source>
-        <translation>A transmissão ao vivo vai parar.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cortar</source>
-        <translation>Encerrar</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Queda muy poco disco</source>
-        <translation>Resta muito pouco disco</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+1"/>
-        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
-        <translation>
-            <numerusform>Dá para ~%n minuto de gravação com este bitrate. Gravar mesmo assim?</numerusform>
-            <numerusform>Dá para ~%n minutos de gravação com este bitrate. Gravar mesmo assim?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Grabar igual</source>
-        <translation>Gravar mesmo assim</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Ya estás transmitiendo</source>
-        <translation>Você já está transmitindo</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
-        <translation>Saindo para %1. Mudar para %2? A transmissão cai por um instante.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cambiar de destino</source>
-        <translation>Mudar de destino</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Seguir como está</source>
-        <translation>Manter como está</translation>
-    </message>
-    <message>
-        <location line="+149"/>
-        <source>«%1» no se puede abrir en una ventana</source>
-        <translation>“%1” não pode ser aberto em uma janela</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>«%1» ya está en su ventana</source>
-        <translation>“%1” já está em sua janela</translation>
-    </message>
-    <message>
-        <location line="+105"/>
+        <location line="+96"/>
         <source>Volvió la luz en medio del evento y la línea de tiempo está en HOLD: lo que te cuento es qué está pasando. Pasalo con linea_retomar, proponé cómo seguir (linea_editar o linea_ajustar con probar) y soltá con linea_soltar cuando lo confirme. </source>
         <translation>A energia voltou no meio do evento e a linha do tempo está em HOLD: o que estou contando é o que está acontecendo. Passe isso com linea_retomar, proponha como seguir (linea_editar ou linea_ajustar com probar) e solte com linea_soltar quando eu confirmar. </translation>
     </message>
@@ -15478,8 +15392,101 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
         <source>REC  %1</source>
         <translation>REC  %1</translation>
     </message>
+</context>
+<context>
+    <name>Marco</name>
     <message>
-        <location line="+50"/>
+        <location filename="../src/app/qml/Marco.qml" line="+39"/>
+        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
+        <translation>MODO TESTE (--test): o assistente age SEM pedir aprovação, nem mesmo no ar</translation>
+    </message>
+    <message>
+        <location line="+67"/>
+        <source>¿Cerrar %1?</source>
+        <translation>Fechar o %1?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
+        <translation>A conferência, as saídas e os assistentes são fechados.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cerrar</source>
+        <translation>Fechar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+27"/>
+        <location line="+11"/>
+        <source>Cancelar</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="-14"/>
+        <source>¿Cortar la transmisión?</source>
+        <translation>Encerrar a transmissão?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La emisión en vivo se va a detener.</source>
+        <translation>A transmissão ao vivo vai parar.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cortar</source>
+        <translation>Encerrar</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Queda muy poco disco</source>
+        <translation>Resta muito pouco disco</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
+        <translation>
+            <numerusform>Dá para ~%n minuto de gravação com este bitrate. Gravar mesmo assim?</numerusform>
+            <numerusform>Dá para ~%n minutos de gravação com este bitrate. Gravar mesmo assim?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grabar igual</source>
+        <translation>Gravar mesmo assim</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Ya estás transmitiendo</source>
+        <translation>Você já está transmitindo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
+        <translation>Saindo para %1. Mudar para %2? A transmissão cai por um instante.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cambiar de destino</source>
+        <translation>Mudar de destino</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Seguir como está</source>
+        <translation>Manter como está</translation>
+    </message>
+    <message>
+        <location line="+66"/>
+        <source>«%1» no se puede abrir en una ventana</source>
+        <translation>“%1” não pode ser aberto em uma janela</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>«%1» ya está en su ventana</source>
+        <translation>“%1” já está em sua janela</translation>
+    </message>
+    <message>
+        <location line="+117"/>
         <source>⚠ ALARMA: %1  (+%2)</source>
         <translation>⚠ ALARME: %1  (+%2)</translation>
     </message>
@@ -15572,178 +15579,6 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
         <location line="+1"/>
         <source>BAJANDO %1</source>
         <translation>BAIXANDO %1</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesPage</name>
-    <message>
-        <location filename="../src/app/qml/pages/ManualesPage.qml" line="+19"/>
-        <source>Manuales</source>
-        <translation>Manuais</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>El asistente de evento arma la biblioteca de manuales de usuario: saca una captura de cada pantalla (en un evento vacío, aparte, sin tocar el tuyo) y escribe los documentos en Word y PDF: el de los asistentes y la voz, el general, los flujos de trabajo y uno por tipo de evento. Tarda bastante y usa mucho del modelo; el programa se reinicia dos veces (al ir al evento de los manuales y al volver).</source>
-        <translation>O assistente de evento monta a biblioteca de manuais do usuário: tira uma captura de cada tela (em um evento vazio, à parte, sem mexer no seu) e escreve os documentos em Word e PDF: o dos assistentes e da voz, o geral, os fluxos de trabalho e um por tipo de evento. Demora bastante e usa muito o modelo; o programa reinicia duas vezes (ao ir para o evento dos manuais e ao voltar).</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Activá el asistente con un modelo igual o mejor que %1 (para que quede de producción, %2): es una tarea larga y con modelos más chicos los manuales salen incompletos.</source>
-        <translation>Ative o assistente com um modelo igual ou melhor que %1 (para qualidade de produção, %2): é uma tarefa longa e com modelos menores os manuais saem incompletos.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Ahora el asistente de evento usa: %1.</source>
-        <translation>Agora o assistente de evento usa: %1.</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Idioma</source>
-        <translation>Idioma</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 (el de la interfaz)</source>
-        <translation>%1 (o da interface)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Alcance</source>
-        <translation>Alcance</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Siete flujos de trabajo agrupados</source>
-        <translation>Sete fluxos de trabalho agrupados</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Un manual por cada tipo de evento (19)</source>
-        <translation>Um manual por tipo de evento (19)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>PDF</source>
-        <translation>PDF</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Además del Word, en PDF</source>
-        <translation>Além do Word, em PDF</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Capturas</source>
-        <translation>Capturas</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Marcar lo importante en algunas (recuadros)</source>
-        <translation>Marcar o importante em algumas (quadros)</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Generar los manuales con el asistente</source>
-        <translation>Gerar os manuais com o assistente</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>El asistente no está disponible.</source>
-        <translation>O assistente não está disponível.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el asistente</source>
-        <translation>Falta o assistente</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Los manuales los arma el asistente de evento, con un modelo igual o mejor que %1.</source>
-        <translation>Os manuais são montados pelo assistente de evento, com um modelo igual ou melhor que %1.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Ir al asistente</source>
-        <translation>Ir ao assistente</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <location line="+11"/>
-        <source>Cancelar</source>
-        <translation>Cancelar</translation>
-    </message>
-    <message>
-        <location line="-5"/>
-        <source>¿Generar los manuales?</source>
-        <translation>Gerar os manuais?</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Se lo encargo al asistente de evento (%1). Abre un evento aparte para las capturas, así que el programa se reinicia; al terminar vuelve al tuyo. No lo hagas en vivo.</source>
-        <translation>Vou passar a tarefa ao assistente de evento (%1). Ele abre um evento à parte para as capturas, então o programa reinicia; ao terminar volta ao seu. Não faça isso ao vivo.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>sin modelo elegido</source>
-        <translation>nenhum modelo escolhido</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está corriendo: lo arranco y se lo paso cuando esté listo.</source>
-        <translation>O assistente não está rodando: vou iniciá-lo e passar a tarefa quando estiver pronto.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Generar</source>
-        <translation>Gerar</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Abrir la carpeta</source>
-        <translation>Abrir a pasta</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Se guardan en %1</source>
-        <translation>São salvos em %1</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Incluye las páginas web (la del evento, invitados, público, teleprompter, botonera…) como se ven en un celular, una tablet o una computadora.</source>
-        <translation>Inclui as páginas web (a do evento, convidados, público, teleprompter, superfície de controle…) como aparecem em um celular, um tablet ou um computador.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sin las páginas web: %1</source>
-        <translation>Sem as páginas web: %1</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Manuales generados (%1 capturas)</source>
-        <translation>Manuais gerados (%1 capturas)</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Todavía no hay manuales en este idioma.</source>
-        <translation>Ainda não há manuais neste idioma.</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesViewModel</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="+128"/>
-        <source>Se está transmitiendo o grabando: los manuales se generan cuando termine (el asistente abre otro evento y reinicia el programa).</source>
-        <translation>Transmitindo ou gravando: os manuais são gerados quando terminar (o assistente abre outro evento e reinicia o programa).</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el encargo de los manuales (prompts/manuales.md) en la instalación.</source>
-        <translation>Falta a tarefa dos manuais (prompts/manuales.md) na instalação.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está disponible.</source>
-        <translation>O assistente não está disponível.</translation>
     </message>
 </context>
 <context>
@@ -16469,6 +16304,54 @@ A matriz não muda o que entra: decide para quais saídas vai (as colunas: o pro
         <location filename="../src/app/qml/controls/MiniaturaPaso.qml" line="+59"/>
         <source>hace %1</source>
         <translation>há %1</translation>
+    </message>
+</context>
+<context>
+    <name>Minima</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/Minima.qml" line="+44"/>
+        <source>AL AIRE</source>
+        <translation>NO AR</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>FUERA DEL AIRE</source>
+        <translation>FORA DO AR</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>GRABANDO</source>
+        <translation>GRAVANDO</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Escena: %1</source>
+        <translation>Cena: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Dejar de grabar</source>
+        <translation>Parar de gravar</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Grabar</source>
+        <translation>Gravar</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cortar</source>
+        <translation>Encerrar</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Transmitir</source>
+        <translation>Transmitir</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Siguiente</source>
+        <translation>Próximo</translation>
     </message>
 </context>
 <context>
@@ -60608,14 +60491,6 @@ O que fica vazio não deixa separadores sobrando: “{nombre} — {cargo}” sem
     </message>
 </context>
 <context>
-    <name>manuales</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="-19"/>
-        <source>Manual del sistema</source>
-        <translation>Manual do sistema</translation>
-    </message>
-</context>
-<context>
     <name>marca</name>
     <message>
         <location filename="../src/app/ui/RegistroViewModel.cpp" line="+96"/>
@@ -80709,16 +80584,6 @@ Os arquivos: app.log (Processo A), gateway.log (Processo B), graficos.log, launc
         <translation>Esta área de trabalho é Wayland: posicionar as janelas cabe ao compositor, não ao programa. O TAMANHO é aplicado; a POSIÇÃO não. Não é um erro do app e não pode ser forçado por dentro. Atenção, também não basta iniciar sobre XWayland (QT_QPA_PLATFORM=xcb): foi testado, e o GNOME ignora do mesmo jeito a posição pedida e coloca as janelas a seu critério. Com uma área de trabalho que a respeite (KDE, XFCE, um gerenciador de mosaico, ou X11 puro) estas ferramentas funcionam por inteiro. Enquanto isso, servem para LER onde está tudo, para o tamanho, e para tela cheia em um monitor, que é o mais usado.</translation>
     </message>
     <message>
-        <location line="+24"/>
-        <source>`archivo` va relativo a la carpeta Manuales, sin «..», y termina en .jpg o .png.</source>
-        <translation>`archivo` vai relativo à pasta Manuales, sem “..”, e termina em .jpg ou .png.</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>No se pudo guardar «%1».</source>
-        <translation>Não foi possível salvar “%1”.</translation>
-    </message>
-    <message>
         <location line="+18"/>
         <source>Ventanas y monitores</source>
         <translation>Janelas e monitores</translation>
@@ -80976,14 +80841,10 @@ Também serve de teste: aparece em TELA CHEIA em cada monitor, que é a única c
         <location line="+5"/>
         <source>Una foto de la INTERFAZ del aparato, no de lo que sale al aire (eso es `foto_programa`). Es la unica forma de mirar una pagina: si algo se ve mal —una tarjeta encima de otra, un texto cortado, un boton que no aparece— esto lo muestra; describirlo de memoria no. Por defecto la ventana principal; `ventana_listar` da las otras (los paneles sueltos son `panel:&lt;id&gt;`).
 
-Para mirar una pagina puntual, primero `ui_show_page` y despues esto.
-
-`archivo` la guarda además (para un manual): una ruta relativa dentro de la carpeta Manuales de los datos (p. ej. «es/capturas/01-dashboard.jpg»), en `.jpg` o `.png`, al `ancho` pedido. `recuadros` marca ahí lo importante: [{x, y, w, h, color: rojo|amarillo}] en fracciones de la imagen (0..1); el original sin marcas se guarda aparte si se pide con otro `archivo`.</source>
+Para mirar una pagina puntual, primero `ui_show_page` y despues esto.</source>
         <translation>Uma foto da INTERFACE do equipamento, não do que sai no ar (isso é `foto_programa`). É a única forma de olhar uma página: se algo aparece errado —um cartão em cima de outro, um texto cortado, um botão que não aparece— isto mostra; descrevê-lo de memória não. Por padrão a janela principal; `ventana_listar` dá as outras (os painéis soltos são `panel:&lt;id&gt;`).
 
-Para olhar uma página específica, primeiro `ui_show_page` e depois isto.
-
-`archivo` também a salva (para um manual): um caminho relativo dentro da pasta Manuales dos dados (p. ex. “es/capturas/01-dashboard.jpg”), em `.jpg` ou `.png`, na `ancho` pedida. `recuadros` marca ali o importante: [{x, y, w, h, color: rojo|amarillo}] em frações da imagem (0..1); o original sem marcas é salvo à parte se pedido com outro `archivo`.</translation>
+Para olhar uma página específica, primeiro `ui_show_page` e depois isto.</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -80994,11 +80855,6 @@ Para olhar uma página específica, primeiro `ui_show_page` e depois isto.
         <location line="+5"/>
         <source>a cuanto achicarla. 1280 si no se dice</source>
         <translation>para quanto reduzi-la. 1280 se não for dito</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>guardarla en Manuales/&lt;archivo&gt; (.jpg o .png)</source>
-        <translation>salvá-la em Manuales/&lt;archivo&gt; (.jpg ou .png)</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -81021,20 +80877,14 @@ Para olhar uma página específica, primeiro `ui_show_page` e depois isto.
         <translation>Interface de “%1”.</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+65"/>
-        <source>Guardada en %1.</source>
-        <translation>Salva em %1.</translation>
-    </message>
-    <message>
         <location line="-52"/>
         <source>Ver una página web del aparato</source>
         <translation>Ver uma página web do equipamento</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). `archivo` y `recuadros`, como en ventana_captura (para un manual). Solo direcciones del propio aparato.</source>
-        <translation>Uma foto de uma PÁGINA WEB do equipamento tal como a vê quem a abre: o site do evento, a dos convidados, o público, o teleprompter, os GCs, a superfície de controle, a sessão remota, o console da presidência, o painel… (os links saem de `enlaces_listar`: `local` ou `remoto`). Com um Chrome sem janela que vem na instalação. `ancho` × `alto`: 430×900 para como fica em um celular, 1440×900 em um computador, 1024×1366 em um tablet. `espera_ms` deixa a página rodar antes da foto (2500). `archivo` e `recuadros`, como em ventana_captura (para um manual). Só endereços do próprio equipamento.</translation>
+        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). Solo direcciones del propio aparato.</source>
+        <translation>Uma foto de uma PÁGINA WEB do equipamento tal como a vê quem a abre: o site do evento, a dos convidados, o público, o teleprompter, os GCs, a superfície de controle, a sessão remota, o console da presidência, o painel… (os links saem de `enlaces_listar`: `local` ou `remoto`). Com um Chrome sem janela que vem na instalação. `ancho` × `alto`: 430×900 para como fica em um celular, 1440×900 em um computador, 1024×1366 em um tablet. `espera_ms` deixa a página rodar antes da foto (2500). Só endereços do próprio equipamento.</translation>
     </message>
     <message>
         <location line="+22"/>

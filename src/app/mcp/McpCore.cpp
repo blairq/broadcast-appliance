@@ -330,7 +330,8 @@ void McpCore::verificarJuegos() const {
             }
     for (const auto& [rol, cats] : roles_)
         for (const std::string& c : cats)
-            if (reales.count(c) == 0 && categoriasApagadas_.count(c) == 0) // vacía por un módulo apagado: está bien
+            // Con algún módulo apagado puede estar vacía por eso: solo se mira con todo prendido.
+            if (reales.count(c) == 0 && modulos::apagadosAhora().empty() && modulos::excluidos().empty())
                 ba::diag::registro().linea(
                     ba::diag::Nivel::Aviso, "mcp", 0,
                     ba::i18n::llenar(ba::i18n::traducir("mcp", "el juego de '%1' nombra la categoria '%2', que no la "
@@ -402,7 +403,6 @@ void McpCore::addTool(Tool tool) {
         const std::lock_guard<std::recursive_mutex> registro(registroMu_);
         apagadas_[tool.name] = modulo;
         for (const std::string& viejo : tool.antes) apagadas_[viejo] = modulo;
-        categoriasApagadas_.insert(tool.category);
         return;
     }
     // La clase declarada manda: `readOnly` sale de ella (no son dos cosas que
@@ -517,8 +517,10 @@ const Tool* McpCore::findTool(const std::string& name) const {
 
 std::string McpCore::moduloApagadoDe(const std::string& herramienta) const {
     const std::lock_guard<std::recursive_mutex> registro(registroMu_);
-    const auto it = apagadas_.find(herramienta);
-    return it == apagadas_.end() ? std::string() : it->second;
+    if (const auto it = apagadas_.find(herramienta); it != apagadas_.end()) return it->second;
+    // Las de un módulo sin modelo, o que esta versión no trae, ni se declararon: por el nombre.
+    const std::string modulo = modulos::deHerramienta(herramienta);
+    return modulos::prendido(modulo) ? std::string() : modulo;
 }
 
 std::string McpCore::nombreActual(const std::string& name) const {
@@ -533,8 +535,7 @@ bool McpCore::agregarNombreAnterior(const std::string& actual, const std::string
         if (std::find(t.antes.begin(), t.antes.end(), viejo) == t.antes.end()) t.antes.push_back(viejo);
         return true;
     }
-    if (const auto it = apagadas_.find(actual); it != apagadas_.end()) {
-        const std::string modulo = it->second;
+    if (const std::string modulo = moduloApagadoDe(actual); !modulo.empty()) {
         apagadas_[viejo] = modulo;
         return true;
     }

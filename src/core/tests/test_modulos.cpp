@@ -11,6 +11,7 @@
 // ============================================================================
 #include "RutasPrueba.h"
 #include "modulos/Modulos.hpp"
+#include "programa/Programa.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -51,7 +52,7 @@ int main() {
     CHECK(deHerramienta("totem_crear") == "totems" && deHerramienta("record_start").empty() && deHerramienta("superres_plugins").empty(),
           "1: herramientas");
 
-    CHECK(excluidos().empty(), "7: de fábrica no falta ninguno");
+    if (ba::programa::esLaCompleta()) CHECK(excluidos().empty(), "7: a la completa no le falta ninguno");
     CHECK((deLista("asistente,no_existe,pruebas") == Apagados{"agentes", "asistente", "atencion", "pruebas", "totems"}), "7: la lista de CMake");
     CHECK(deLista("").empty(), "7: vacía, ninguno");
 

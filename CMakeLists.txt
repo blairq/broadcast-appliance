@@ -267,6 +267,9 @@ include(${CMAKE_SOURCE_DIR}/cmake/BaPch.cmake)
 # Cada subdirectorio declara su target. `ba_core` es la base; el resto enlaza
 # contra ella. El launcher solo existe en Windows (Win32 puro); el resto se
 # configura en ambas plataformas.
+# Qué versión se compila (la completa o una especializada): también la parte /MT.
+include(${CMAKE_SOURCE_DIR}/cmake/BaVersion.cmake)
+
 if(BA_WIN_STATIC_PART)
     add_subdirectory(src/core)
     add_subdirectory(src/launcher)
@@ -381,17 +384,24 @@ install(FILES packaging/bundle/LEEME.txt packaging/bundle/README.txt LICENSE DES
 # Linux lo necesita el acceso directo, que se arma en la maquina donde se
 # enchufa el disco (la ruta cambia en cada una, asi que no puede venir hecho).
 install(FILES
-    assets/icons/broadcast-appliance.png
-    assets/icons/broadcast-appliance.svg
-    assets/icons/broadcast-appliance.ico
+    "${BA_VERSION_ICONOS}/broadcast-appliance.png"
+    "${BA_VERSION_ICONOS}/broadcast-appliance.svg"
+    "${BA_VERSION_ICONOS}/broadcast-appliance.ico"
     DESTINATION Recursos COMPONENT bundle
 )
 # macOS: el .icns (para la .app del .dmg y para el Finder).
 if(APPLE)
-    install(FILES assets/icons/broadcast-appliance.icns DESTINATION Recursos COMPONENT bundle)
+    install(FILES "${BA_VERSION_ICONOS}/broadcast-appliance.icns" DESTINATION Recursos COMPONENT bundle)
 endif()
 if(NOT WIN32 AND NOT APPLE)
-    install(PROGRAMS packaging/bundle/crear-acceso-directo.sh
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS packaging/bundle/crear-acceso-directo.sh)
+    file(READ packaging/bundle/crear-acceso-directo.sh _ba_acceso)
+    if(NOT BA_VERSION_ID STREQUAL "completa")
+        string(REPLACE "NOMBRE=\"Broadcast Appliance\"" "NOMBRE=\"${BA_VERSION_NOMBRE}\"" _ba_acceso "${_ba_acceso}")
+        string(REPLACE "ID=\"broadcast-appliance\"" "ID=\"broadcast-appliance-${BA_VERSION_ID}\"" _ba_acceso "${_ba_acceso}")
+    endif()
+    file(WRITE "${CMAKE_BINARY_DIR}/generado/crear-acceso-directo.sh" "${_ba_acceso}")
+    install(PROGRAMS "${CMAKE_BINARY_DIR}/generado/crear-acceso-directo.sh"
         DESTINATION . COMPONENT bundle
     )
 endif()

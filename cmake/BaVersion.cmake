@@ -1,0 +1,162 @@
+# ============================================================================
+# cmake/BaVersion.cmake — qué versión del programa se compila
+#
+#   -DBA_VERSION_ARCHIVO=/ruta/version.json      (de fábrica: versiones/completa)
+#
+# Una versión especializada (la de los maestros, la de una iglesia) es ESTE árbol más un
+# archivo: el nombre, con qué ventana abre, qué módulos no trae y qué plantillas ofrece. No
+# se copia ni se edita código del programa: por eso una versión derivada toma lo nuevo del
+# repositorio base cambiando solo contra qué commit se compila (docs/desarrollo/VERSIONES.md).
+#
+#   id             minúsculas, números y «-»: distingue lo que esta versión deja en la máquina
+#   nombre         el que se ve (ventanas, avisos, acceso directo, Propiedades del .exe)
+#   identificador  el de macOS y el de los paquetes: io.github.<quien>.<que>
+#   paquete        cómo empiezan los archivos de dist/ (letras, números y «-»)
+#   repositorio    dueño/nombre en GitHub: el enlace del cartel de carga
+#   interfaz       «operador», una de src/app/qml/interfaces/ («Minima») o un .qml al lado
+#                  del archivo («interfaz/Clase.qml»; van todos los .qml de esa carpeta)
+#   excluir        ids de módulos que no trae (cmake/BaModulos.cmake). Opcional
+#   plantillas     ids de escenario (assets/idiomas/es/guias/escenarios). Opcional: todas
+#   iconos         carpeta al lado del archivo, con los mismos nombres que assets/icons. Opcional
+#
+# Las plantillas propias van en plantillas/<idioma>/<nombre>/, al lado del archivo, con la
+# misma forma que assets/demo.
+#
+# Deja: BA_VERSION_ID, _NOMBRE, _IDENTIFICADOR, _PAQUETE, _REPOSITORIO, _DIR, _QML (qrc:/…),
+# _QML_PROPIOS, _EXCLUIR, _PLANTILLAS e _ICONOS; y BaPrograma.hpp, que lee
+# src/core/programa/Programa.cpp. Lo incluye también la parte /MT de Windows (launcher y gateway).
+# ============================================================================
+set(BA_VERSION_ARCHIVO "" CACHE FILEPATH "El version.json de la versión que se compila (vacío: la completa)")
+set(_ba_ver "${BA_VERSION_ARCHIVO}")
+if(NOT _ba_ver)
+    set(_ba_ver "${CMAKE_SOURCE_DIR}/versiones/completa/version.json")
+endif()
+get_filename_component(_ba_ver "${_ba_ver}" ABSOLUTE BASE_DIR "${CMAKE_SOURCE_DIR}")
+if(NOT EXISTS "${_ba_ver}")
+    message(FATAL_ERROR "BA_VERSION_ARCHIVO: no existe ${_ba_ver}")
+endif()
+set_property(DIRECTORY "${CMAKE_SOURCE_DIR}" APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_ba_ver}")
+get_filename_component(BA_VERSION_DIR "${_ba_ver}" DIRECTORY)
+file(READ "${_ba_ver}" _ba_json)
+
+# Una clave mal escrita («exluir») no puede pasar callada.
+string(JSON _n ERROR_VARIABLE _e LENGTH "${_ba_json}")
+if(_e)
+    message(FATAL_ERROR "${_ba_ver}: no es un JSON válido (${_e})")
+endif()
+set(_ba_claves id nombre identificador paquete repositorio interfaz excluir plantillas iconos)
+math(EXPR _n "${_n} - 1")
+foreach(_i RANGE ${_n})
+    string(JSON _k MEMBER "${_ba_json}" ${_i})
+    if(NOT _k IN_LIST _ba_claves)
+        message(FATAL_ERROR "${_ba_ver}: no existe la clave «${_k}» (van: ${_ba_claves})")
+    endif()
+endforeach()
+
+function(_ba_ver_texto clave patron salida)
+    string(JSON _v ERROR_VARIABLE _e GET "${_ba_json}" ${clave})
+    if(_e OR NOT _v MATCHES "${patron}")
+        message(FATAL_ERROR "${_ba_ver}: «${clave}» falta o no vale (${patron})")
+    endif()
+    set(${salida} "${_v}" PARENT_SCOPE)
+endfunction()
+function(_ba_ver_lista clave salida)
+    set(_l "")
+    string(JSON _t ERROR_VARIABLE _e TYPE "${_ba_json}" ${clave})
+    if(NOT _e)
+        if(NOT _t STREQUAL "ARRAY")
+            message(FATAL_ERROR "${_ba_ver}: «${clave}» tiene que ser una lista")
+        endif()
+        string(JSON _n LENGTH "${_ba_json}" ${clave})
+        if(_n GREATER 0)
+            math(EXPR _n "${_n} - 1")
+            foreach(_i RANGE ${_n})
+                string(JSON _v GET "${_ba_json}" ${clave} ${_i})
+                list(APPEND _l "${_v}")
+            endforeach()
+        endif()
+    endif()
+    set(${salida} "${_l}" PARENT_SCOPE)
+endfunction()
+
+_ba_ver_texto(id "^[a-z][a-z0-9-]*$" BA_VERSION_ID)
+# Va adentro de un .rc, un plist y un .hpp: sin comillas, barras ni símbolos de XML.
+_ba_ver_texto(nombre "^[^]\"\\\\<>&;[]+$" BA_VERSION_NOMBRE)
+_ba_ver_texto(identificador "^[A-Za-z0-9.-]+$" BA_VERSION_IDENTIFICADOR)
+_ba_ver_texto(paquete "^[A-Za-z0-9-]+$" BA_VERSION_PAQUETE)
+_ba_ver_texto(repositorio "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$" BA_VERSION_REPOSITORIO)
+_ba_ver_texto(interfaz "^[A-Za-z0-9_./-]+$" _ba_interfaz)
+_ba_ver_lista(excluir BA_VERSION_EXCLUIR)
+_ba_ver_lista(plantillas BA_VERSION_PLANTILLAS)
+
+# La ventana con la que abre.
+set(BA_VERSION_QML_PROPIOS "")
+if(_ba_interfaz STREQUAL "operador")
+    set(BA_VERSION_QML "qrc:/qml/Main.qml")
+elseif(_ba_interfaz MATCHES "\\.qml$")
+    get_filename_component(_ba_qml "${_ba_interfaz}" ABSOLUTE BASE_DIR "${BA_VERSION_DIR}")
+    get_filename_component(_ba_qml_dir "${_ba_qml}" DIRECTORY)
+    get_filename_component(_ba_qml "${_ba_qml}" NAME)
+    set(BA_VERSION_QML "qrc:/qml/interfaces/${_ba_qml}")
+    file(GLOB BA_VERSION_QML_PROPIOS CONFIGURE_DEPENDS "${_ba_qml_dir}/*.qml")
+    if(NOT "${_ba_qml_dir}/${_ba_qml}" IN_LIST BA_VERSION_QML_PROPIOS)
+        message(FATAL_ERROR "${_ba_ver}: no existe la interfaz ${_ba_qml_dir}/${_ba_qml}")
+    endif()
+    foreach(_f IN LISTS BA_VERSION_QML_PROPIOS)
+        get_filename_component(_n "${_f}" NAME)
+        if(EXISTS "${CMAKE_SOURCE_DIR}/src/app/qml/interfaces/${_n}")
+            message(FATAL_ERROR "${_ba_ver}: ${_n} ya es una interfaz del programa: ponele otro nombre")
+        endif()
+    endforeach()
+else()
+    set(BA_VERSION_QML "qrc:/qml/interfaces/${_ba_interfaz}.qml")
+    if(NOT EXISTS "${CMAKE_SOURCE_DIR}/src/app/qml/interfaces/${_ba_interfaz}.qml")
+        message(FATAL_ERROR "${_ba_ver}: no existe la interfaz «${_ba_interfaz}» (src/app/qml/interfaces)")
+    endif()
+endif()
+
+foreach(_p IN LISTS BA_VERSION_PLANTILLAS)
+    if(NOT EXISTS "${CMAKE_SOURCE_DIR}/assets/idiomas/es/guias/escenarios/${_p}.md")
+        message(FATAL_ERROR "${_ba_ver}: no existe el escenario «${_p}» (assets/idiomas/es/guias/escenarios)")
+    endif()
+endforeach()
+
+# Los íconos: los de la versión, y los del programa para el tamaño que no traiga.
+set(BA_VERSION_ICONOS "${CMAKE_SOURCE_DIR}/assets/icons")
+string(JSON _ba_iconos ERROR_VARIABLE _e GET "${_ba_json}" iconos)
+if(NOT _e)
+    get_filename_component(_ba_iconos "${_ba_iconos}" ABSOLUTE BASE_DIR "${BA_VERSION_DIR}")
+    if(NOT IS_DIRECTORY "${_ba_iconos}")
+        message(FATAL_ERROR "${_ba_ver}: no existe la carpeta de íconos ${_ba_iconos}")
+    endif()
+    set(BA_VERSION_ICONOS "${CMAKE_BINARY_DIR}/generado/iconos")
+    file(GLOB _ba_l CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/icons/broadcast-appliance*")
+    file(COPY ${_ba_l} DESTINATION "${BA_VERSION_ICONOS}")
+    file(GLOB _ba_l CONFIGURE_DEPENDS "${_ba_iconos}/broadcast-appliance*")
+    if(NOT _ba_l)
+        message(FATAL_ERROR "${_ba_ver}: ${_ba_iconos} no tiene ningún broadcast-appliance*.png, .ico, .svg ni .icns")
+    endif()
+    file(COPY ${_ba_l} DESTINATION "${BA_VERSION_ICONOS}")
+    set_property(DIRECTORY "${CMAKE_SOURCE_DIR}" APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_ba_l})
+endif()
+
+# configure_file no toca el archivo si no cambió: no se recompila nada de más.
+configure_file("${CMAKE_SOURCE_DIR}/cmake/BaPrograma.hpp.in" "${CMAKE_BINARY_DIR}/generado/BaPrograma.hpp" @ONLY)
+message(STATUS "Versión: ${BA_VERSION_ID} («${BA_VERSION_NOMBRE}», ${BA_VERSION_QML})")
+
+# Un .rc con el nombre de la versión (los dos .exe): el del árbol trae el de fábrica.
+function(ba_version_rc origen salida)
+    get_filename_component(_n "${origen}" NAME)
+    file(READ "${origen}" _t)
+    string(REPLACE "\"Broadcast Appliance" "\"${BA_VERSION_NOMBRE}" _t "${_t}")
+    set(_out "${CMAKE_CURRENT_BINARY_DIR}/generado/${_n}")
+    set(_antes "")
+    if(EXISTS "${_out}")
+        file(READ "${_out}" _antes)
+    endif()
+    if(NOT _t STREQUAL _antes)
+        file(WRITE "${_out}" "${_t}")
+    endif()
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${origen}")
+    set(${salida} "${_out}" PARENT_SCOPE)
+endfunction()

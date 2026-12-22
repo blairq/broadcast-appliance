@@ -14981,12 +14981,7 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/app/qml/Main.qml" line="+25"/>
-        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
-        <translation>测试模式（--test）：助手执行操作时不请求批准，在播时也是如此</translation>
-    </message>
-    <message>
-        <location line="+73"/>
+        <location filename="../src/app/qml/Main.qml" line="+53"/>
         <source>Esa sección está apagada en este equipo (Configuración → Módulos)</source>
         <translation>本机已关闭该部分（配置 → 模块）</translation>
     </message>
@@ -15013,96 +15008,16 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
     </message>
     <message>
         <location line="+3"/>
-        <location line="+36"/>
-        <location line="+25"/>
-        <location line="+11"/>
         <source>Cancelar</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-70"/>
+        <location line="+2"/>
         <source>Entrar</source>
         <translation>进入</translation>
     </message>
     <message>
-        <location line="+30"/>
-        <source>¿Cerrar Broadcast Appliance?</source>
-        <translation>关闭 Broadcast Appliance？</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
-        <translation>会议、输出和助手都将关闭。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cerrar</source>
-        <translation>关闭</translation>
-    </message>
-    <message>
-        <location line="+23"/>
-        <source>¿Cortar la transmisión?</source>
-        <translation>停止推流？</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>La emisión en vivo se va a detener.</source>
-        <translation>直播将停止。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cortar</source>
-        <translation>停止</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Queda muy poco disco</source>
-        <translation>磁盘空间不足</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+1"/>
-        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
-        <translation>
-            <numerusform>按当前码率约可录制 %n 分钟。仍要录制？</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Grabar igual</source>
-        <translation>仍要录制</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Ya estás transmitiendo</source>
-        <translation>已在推流</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
-        <translation>正在推流到 %1。切换到 %2？推流会短暂中断。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cambiar de destino</source>
-        <translation>切换目标</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Seguir como está</source>
-        <translation>保持不变</translation>
-    </message>
-    <message>
-        <location line="+149"/>
-        <source>«%1» no se puede abrir en una ventana</source>
-        <translation>「%1」无法在窗口中打开</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>«%1» ya está en su ventana</source>
-        <translation>「%1」已在其窗口中</translation>
-    </message>
-    <message>
-        <location line="+105"/>
+        <location line="+96"/>
         <source>Volvió la luz en medio del evento y la línea de tiempo está en HOLD: lo que te cuento es qué está pasando. Pasalo con linea_retomar, proponé cómo seguir (linea_editar o linea_ajustar con probar) y soltá con linea_soltar cuando lo confirme. </source>
         <translation>活动进行中恢复供电，时间线处于 HOLD：我说的是现在的情况。用 linea_retomar 传递，提出如何继续（linea_editar 或 linea_ajustar 加 probar），确认后用 linea_soltar 解除。 </translation>
     </message>
@@ -15406,8 +15321,100 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
         <source>REC  %1</source>
         <translation>REC  %1</translation>
     </message>
+</context>
+<context>
+    <name>Marco</name>
     <message>
-        <location line="+50"/>
+        <location filename="../src/app/qml/Marco.qml" line="+39"/>
+        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
+        <translation>测试模式（--test）：助手执行操作时不请求批准，在播时也是如此</translation>
+    </message>
+    <message>
+        <location line="+67"/>
+        <source>¿Cerrar %1?</source>
+        <translation>关闭 %1？</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
+        <translation>会议、输出和助手都将关闭。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cerrar</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+27"/>
+        <location line="+11"/>
+        <source>Cancelar</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location line="-14"/>
+        <source>¿Cortar la transmisión?</source>
+        <translation>停止推流？</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La emisión en vivo se va a detener.</source>
+        <translation>直播将停止。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cortar</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Queda muy poco disco</source>
+        <translation>磁盘空间不足</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
+        <translation>
+            <numerusform>按当前码率约可录制 %n 分钟。仍要录制？</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grabar igual</source>
+        <translation>仍要录制</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Ya estás transmitiendo</source>
+        <translation>已在推流</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
+        <translation>正在推流到 %1。切换到 %2？推流会短暂中断。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cambiar de destino</source>
+        <translation>切换目标</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Seguir como está</source>
+        <translation>保持不变</translation>
+    </message>
+    <message>
+        <location line="+66"/>
+        <source>«%1» no se puede abrir en una ventana</source>
+        <translation>「%1」无法在窗口中打开</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>«%1» ya está en su ventana</source>
+        <translation>「%1」已在其窗口中</translation>
+    </message>
+    <message>
+        <location line="+117"/>
         <source>⚠ ALARMA: %1  (+%2)</source>
         <translation>⚠ 警报：%1  （+%2）</translation>
     </message>
@@ -15500,178 +15507,6 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
         <location line="+1"/>
         <source>BAJANDO %1</source>
         <translation>正在下载 %1</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesPage</name>
-    <message>
-        <location filename="../src/app/qml/pages/ManualesPage.qml" line="+19"/>
-        <source>Manuales</source>
-        <translation>手册</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>El asistente de evento arma la biblioteca de manuales de usuario: saca una captura de cada pantalla (en un evento vacío, aparte, sin tocar el tuyo) y escribe los documentos en Word y PDF: el de los asistentes y la voz, el general, los flujos de trabajo y uno por tipo de evento. Tarda bastante y usa mucho del modelo; el programa se reinicia dos veces (al ir al evento de los manuales y al volver).</source>
-        <translation>活动助手会编写用户手册库：对每个界面截图（在单独的空白活动中进行，不影响您的活动），并以 Word 和 PDF 格式撰写文档：助手与语音手册、通用手册、工作流程手册，以及每种活动类型各一份。耗时较长且大量使用模型；程序会重启两次（进入手册活动时和返回时）。</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Activá el asistente con un modelo igual o mejor que %1 (para que quede de producción, %2): es una tarea larga y con modelos más chicos los manuales salen incompletos.</source>
-        <translation>请使用等同或优于 %1 的模型启用助手（如需达到正式发布质量，%2）：这是一项长任务，使用较小的模型时手册会不完整。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Ahora el asistente de evento usa: %1.</source>
-        <translation>活动助手当前使用：%1。</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Idioma</source>
-        <translation>语言</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 (el de la interfaz)</source>
-        <translation>%1（界面语言）</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Alcance</source>
-        <translation>范围</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Siete flujos de trabajo agrupados</source>
-        <translation>七个分组工作流程</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Un manual por cada tipo de evento (19)</source>
-        <translation>每种活动类型一份手册（19 份）</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>PDF</source>
-        <translation>PDF</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Además del Word, en PDF</source>
-        <translation>除 Word 外另生成 PDF</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Capturas</source>
-        <translation>截图</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Marcar lo importante en algunas (recuadros)</source>
-        <translation>在部分截图中标出重点（方框）</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Generar los manuales con el asistente</source>
-        <translation>用助手生成手册</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>El asistente no está disponible.</source>
-        <translation>助手不可用。</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el asistente</source>
-        <translation>缺少助手</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Los manuales los arma el asistente de evento, con un modelo igual o mejor que %1.</source>
-        <translation>手册由活动助手编写，需使用等同或优于 %1 的模型。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Ir al asistente</source>
-        <translation>前往助手</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <location line="+11"/>
-        <source>Cancelar</source>
-        <translation>取消</translation>
-    </message>
-    <message>
-        <location line="-5"/>
-        <source>¿Generar los manuales?</source>
-        <translation>生成手册？</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Se lo encargo al asistente de evento (%1). Abre un evento aparte para las capturas, así que el programa se reinicia; al terminar vuelve al tuyo. No lo hagas en vivo.</source>
-        <translation>将交给活动助手（%1）处理。它会为截图打开一个单独的活动，因此程序会重启；完成后会返回您的活动。请勿在直播时进行。</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>sin modelo elegido</source>
-        <translation>未选择模型</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está corriendo: lo arranco y se lo paso cuando esté listo.</source>
-        <translation>助手未运行：将先启动它，就绪后再交给它处理。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Generar</source>
-        <translation>生成</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Abrir la carpeta</source>
-        <translation>打开文件夹</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Se guardan en %1</source>
-        <translation>保存在 %1</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Incluye las páginas web (la del evento, invitados, público, teleprompter, botonera…) como se ven en un celular, una tablet o una computadora.</source>
-        <translation>包括网页（活动页、嘉宾、观众、提词器、控制台…）在手机、平板或电脑上的显示效果。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sin las páginas web: %1</source>
-        <translation>不含网页：%1</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Manuales generados (%1 capturas)</source>
-        <translation>已生成的手册（%1 张截图）</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Todavía no hay manuales en este idioma.</source>
-        <translation>尚无此语言的手册。</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesViewModel</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="+128"/>
-        <source>Se está transmitiendo o grabando: los manuales se generan cuando termine (el asistente abre otro evento y reinicia el programa).</source>
-        <translation>正在推流或录制：手册将在结束后生成（助手会打开另一个活动并重启程序）。</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el encargo de los manuales (prompts/manuales.md) en la instalación.</source>
-        <translation>安装中缺少手册任务说明（prompts/manuales.md）。</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está disponible.</source>
-        <translation>助手不可用。</translation>
     </message>
 </context>
 <context>
@@ -16393,6 +16228,54 @@ La matriz no cambia lo que entra: decide a qué salidas va (las columnas: el pro
         <location filename="../src/app/qml/controls/MiniaturaPaso.qml" line="+59"/>
         <source>hace %1</source>
         <translation>%1 前</translation>
+    </message>
+</context>
+<context>
+    <name>Minima</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/Minima.qml" line="+44"/>
+        <source>AL AIRE</source>
+        <translation>在播</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>FUERA DEL AIRE</source>
+        <translation>未播出</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>GRABANDO</source>
+        <translation>录制中</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Escena: %1</source>
+        <translation>场景：%1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Dejar de grabar</source>
+        <translation>停止录制</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Grabar</source>
+        <translation>录制</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cortar</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Transmitir</source>
+        <translation>推流</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Siguiente</source>
+        <translation>下一个</translation>
     </message>
 </context>
 <context>
@@ -60430,14 +60313,6 @@ Lo que queda vacío no deja separadores colgando: «{nombre} — {cargo}» sin c
     </message>
 </context>
 <context>
-    <name>manuales</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="-19"/>
-        <source>Manual del sistema</source>
-        <translation>系统手册</translation>
-    </message>
-</context>
-<context>
     <name>marca</name>
     <message>
         <location filename="../src/app/ui/RegistroViewModel.cpp" line="+96"/>
@@ -80479,16 +80354,6 @@ Los archivos: app.log (Proceso A), gateway.log (Proceso B), graficos.log, launch
         <translation>此桌面为 Wayland：窗口位置由合成器决定，而不是程序。「尺寸」会生效；「位置」不会。这不是应用的错误，也无法从内部强制。注意，在 XWayland 上启动（QT_QPA_PLATFORM=xcb）也不够：已经测试过，GNOME 仍会忽略请求的位置，自行放置窗口。在会遵守的桌面上（KDE、XFCE、平铺窗口管理器或纯 X11），这些工具可以完整工作。在此期间，它们仍可用于「读取」所有内容的位置、调整尺寸以及在显示器上全屏显示，这也是最常用的。</translation>
     </message>
     <message>
-        <location line="+24"/>
-        <source>`archivo` va relativo a la carpeta Manuales, sin «..», y termina en .jpg o .png.</source>
-        <translation>`archivo` 相对于 Manuales 文件夹，不含「..」，且以 .jpg 或 .png 结尾。</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>No se pudo guardar «%1».</source>
-        <translation>无法保存「%1」。</translation>
-    </message>
-    <message>
         <location line="+18"/>
         <source>Ventanas y monitores</source>
         <translation>窗口和显示器</translation>
@@ -80746,14 +80611,10 @@ Tambien sirve de prueba: aparece con PANTALLA COMPLETA en cada monitor, que es l
         <location line="+5"/>
         <source>Una foto de la INTERFAZ del aparato, no de lo que sale al aire (eso es `foto_programa`). Es la unica forma de mirar una pagina: si algo se ve mal —una tarjeta encima de otra, un texto cortado, un boton que no aparece— esto lo muestra; describirlo de memoria no. Por defecto la ventana principal; `ventana_listar` da las otras (los paneles sueltos son `panel:&lt;id&gt;`).
 
-Para mirar una pagina puntual, primero `ui_show_page` y despues esto.
-
-`archivo` la guarda además (para un manual): una ruta relativa dentro de la carpeta Manuales de los datos (p. ej. «es/capturas/01-dashboard.jpg»), en `.jpg` o `.png`, al `ancho` pedido. `recuadros` marca ahí lo importante: [{x, y, w, h, color: rojo|amarillo}] en fracciones de la imagen (0..1); el original sin marcas se guarda aparte si se pide con otro `archivo`.</source>
+Para mirar una pagina puntual, primero `ui_show_page` y despues esto.</source>
         <translation>设备「界面」的截图，而不是播出内容（那是 `foto_programa`）。这是查看页面的唯一方式：如果显示有问题 — 卡片叠在一起、文字被截断、按钮不出现 — 这里会显示出来；凭记忆描述则不行。默认为主窗口；`ventana_listar` 给出其他窗口（独立面板为 `panel:&lt;id&gt;`）。
 
-要查看某个特定页面，先用 `ui_show_page`，再用这个。
-
-`archivo` 另外将其保存（用于手册）：数据中 Manuales 文件夹内的相对路径（例如「es/capturas/01-dashboard.jpg」），格式为 `.jpg` 或 `.png`，宽度为所请求的 `ancho`。`recuadros` 在图中标出重点：[{x, y, w, h, color: rojo|amarillo}]，以图像比例（0..1）表示；如需保存不带标记的原图，用另一个 `archivo` 请求。</translation>
+要查看某个特定页面，先用 `ui_show_page`，再用这个。</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -80764,11 +80625,6 @@ Para mirar una pagina puntual, primero `ui_show_page` y despues esto.
         <location line="+5"/>
         <source>a cuanto achicarla. 1280 si no se dice</source>
         <translation>缩小到多宽。不指定则为 1280</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>guardarla en Manuales/&lt;archivo&gt; (.jpg o .png)</source>
-        <translation>保存到 Manuales/&lt;archivo&gt;（.jpg 或 .png）</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -80791,20 +80647,14 @@ Para mirar una pagina puntual, primero `ui_show_page` y despues esto.
         <translation>「%1」的界面。</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+65"/>
-        <source>Guardada en %1.</source>
-        <translation>已保存到 %1。</translation>
-    </message>
-    <message>
         <location line="-52"/>
         <source>Ver una página web del aparato</source>
         <translation>查看设备的网页</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). `archivo` y `recuadros`, como en ventana_captura (para un manual). Solo direcciones del propio aparato.</source>
-        <translation>按打开者看到的样子截取设备「网页」：活动网站、嘉宾页面、观众、提词器、字幕条、控制台、远程会议、主席控制台、看板…（链接来自 `enlaces_listar`：`local` 或 `remoto`）。使用安装中自带的无窗口 Chrome。`ancho` × `alto`：430×900 查看手机效果，1440×900 查看电脑效果，1024×1366 查看平板效果。`espera_ms` 在截图前让页面运行一段时间（2500）。`archivo` 和 `recuadros` 与 ventana_captura 相同（用于手册）。仅限设备自身的地址。</translation>
+        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). Solo direcciones del propio aparato.</source>
+        <translation>按打开者看到的样子截取设备「网页」：活动网站、嘉宾页面、观众、提词器、字幕条、控制台、远程会议、主席控制台、看板…（链接来自 `enlaces_listar`：`local` 或 `remoto`）。使用安装中自带的无窗口 Chrome。`ancho` × `alto`：430×900 查看手机效果，1440×900 查看电脑效果，1024×1366 查看平板效果。`espera_ms` 在截图前让页面运行一段时间（2500）。仅限设备自身的地址。</translation>
     </message>
     <message>
         <location line="+22"/>

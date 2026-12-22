@@ -1,0 +1,7 @@
+// Lo escribe cmake/BaVersion.cmake con el version.json: no se edita.
+#pragma once
+#define BA_PROGRAMA_ID "@BA_VERSION_ID@"
+#define BA_PROGRAMA_NOMBRE "@BA_VERSION_NOMBRE@"
+#define BA_PROGRAMA_IDENTIFICADOR "@BA_VERSION_IDENTIFICADOR@"
+#define BA_PROGRAMA_REPOSITORIO "@BA_VERSION_REPOSITORIO@"
+#define BA_PROGRAMA_QML "@BA_VERSION_QML@"

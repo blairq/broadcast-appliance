@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <memory>
 
+#include "ConModulos.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "net/AccountGuides.hpp"
 #include "mcp/McpPlataformas.hpp"
@@ -62,8 +63,12 @@ void McpService::registerPlataformaTools() {
                                    [leido, listo](const ToolResult&) { listo(leido->ruta, leido->contenido, leido->error); });
                            }});
     registerYouTubeTools();
+#if BA_CON_TWITCH
     registerTwitchTools();
+#endif
+#if BA_CON_FACEBOOK
     registerFacebookTools();
+#endif
 }
 
 void McpService::registerAccountTools() {

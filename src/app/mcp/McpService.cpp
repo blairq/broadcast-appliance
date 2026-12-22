@@ -7,6 +7,7 @@
 // ============================================================================
 
 #include "McpRenombres.hpp"
+#include "ConModulos.hpp"
 #include "arranque/EnergiaAire.hpp"
 #include "fault/ModoSeguro.hpp"
 #include "i18n/I18nTexto.hpp"
@@ -52,6 +53,7 @@
 #include "mcp/McpPreguntaTools.hpp"
 #include "mcp/McpToolsCommon.hpp"
 #include "platform/Instancia.hpp"
+#include "modulos/Modulos.hpp"
 #include "platform/Paths.hpp"
 #include "agent/Notificador.hpp"
 #include "ui/AtencionViewModel.hpp"
@@ -425,15 +427,21 @@ McpService::McpService(AppRuntime& rt, InterfazMcp& vm, QObject* parent)
     registerTools();
     registerImageTools();
     registerRoomTools();
-    registerPruebaSalaTools();
-    registerPruebaAsambleaTools();
-    registerEnlaceTools();
-    registerCapacidadTools();
+#if BA_CON_PRUEBAS // apagado no hay modelo al cual atarlas (ui/StudioViewModel)
+    if (modulos::prendido("pruebas")) {
+        registerPruebaSalaTools();
+        registerPruebaAsambleaTools();
+        registerEnlaceTools();
+        registerCapacidadTools();
+    }
+#endif
     registerModulosTools();
     registerUiTools();
     registerPlataformaTools();
     registerAlertTools();
+#if BA_CON_ASISTENTE
     registerAssistantTools();
+#endif
     // Lo dictado pasa por el modelo local: necesita saber qué es cada
     // herramienta (título, si pide datos) y poder hacer las que no piden nada.
     if (auto* voz = qobject_cast<agent::Voz*>(vm_.voz()); voz != nullptr) {
@@ -655,7 +663,9 @@ McpService::McpService(AppRuntime& rt, InterfazMcp& vm, QObject* parent)
     registerSystemTools();
     registerInputTools();
     registerMediaTools();
+#if BA_CON_CARRUSELES
     registerLaminaTools();
+#endif
     registerOperatorTools();
     registerAccountTools();
     registerAudioTools();
@@ -665,7 +675,9 @@ McpService::McpService(AppRuntime& rt, InterfazMcp& vm, QObject* parent)
     registerProcedimientoTools();
     registerAgenteTools();
     registerModeloTools();
+#if BA_CON_ASISTENTE
     registerTraduccionTools();
+#endif
     registerMatrizTools();
     registerCalibracionTools();
     registerPtzTools();
@@ -673,20 +685,32 @@ McpService::McpService(AppRuntime& rt, InterfazMcp& vm, QObject* parent)
     registerTiemposTools();
     registerRedTools();
     registerPluginTools();
+#if BA_CON_ASAMBLEA
     registerDcnTools();
+#endif
+#if BA_CON_ASAMBLEA
     registerSesionTools();
+#endif
     registerAsambleaTools();
     registerConfiguracionesTools();
     registerDocumentosTools();
     registerEquiposTools();
+#if BA_CON_PROMPTER
     registerPrompterTools();
+#endif
     registerPantallaTools();
     registerQrTools();
     registerGrillaTools();
     registerVentanaTools();
+#if BA_CON_PERSONAS
     registerRostroTools();
+#endif
+#if BA_CON_ATENCION
     registerAtencionTools();
+#endif
+#if BA_CON_TOTEMS
     registerTotemTools();
+#endif
     registerControlTools();
     registerSalidasTools();
     registerVivosTools();
@@ -1299,7 +1323,9 @@ void McpService::registerTools() {
     registerMezclaTools();
     registerTransmisionTools();
     registerInformesTools();
+#if BA_CON_ASAMBLEA
     registerDebateTools();
+#endif
     registerRecintoTools();
     registerGrabacionTools();
     registerConfigTools();

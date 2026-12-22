@@ -30,6 +30,7 @@
 #include "i18n/I18nIdioma.hpp"
 #include "i18n/I18nPerfiles.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "programa/Programa.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -241,7 +242,8 @@ std::string traducirCon(const std::vector<std::shared_ptr<const Catalogo>>& cade
         if (hecho) break;
     }
     reemplazarN(out, n);
-    return out;
+    // Los textos dicen siempre «Broadcast Appliance»; cada versión pone el suyo.
+    return ba::programa::conNombre(std::move(out));
 }
 
 /// Un carácter UTF-8 desde `i` (la cantidad de bytes que ocupa).

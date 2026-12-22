@@ -191,7 +191,7 @@ Item {
                 anchors { left: logo.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 visible: riel.abierta
                 opacity: riel.abierta ? 1 : 0
-                text: "Broadcast Appliance"
+                text: Qt.application.name
                 color: Theme.text
                 elide: Text.ElideRight
                 width: parent.width - logo.width - 12

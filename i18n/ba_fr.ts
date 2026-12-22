@@ -15052,12 +15052,7 @@ Il se modifie dans son code (section Plugins, ou en le demandant à l&apos;assis
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/app/qml/Main.qml" line="+25"/>
-        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
-        <translation>MODE TEST (--test)&#xa0;: l&apos;assistant agit SANS demander d&apos;approbation, même à l&apos;antenne</translation>
-    </message>
-    <message>
-        <location line="+73"/>
+        <location filename="../src/app/qml/Main.qml" line="+53"/>
         <source>Esa sección está apagada en este equipo (Configuración → Módulos)</source>
         <translation>Cette section est désactivée sur cet ordinateur (Configuration → Modules)</translation>
     </message>
@@ -15084,97 +15079,16 @@ Il se modifie dans son code (section Plugins, ou en le demandant à l&apos;assis
     </message>
     <message>
         <location line="+3"/>
-        <location line="+36"/>
-        <location line="+25"/>
-        <location line="+11"/>
         <source>Cancelar</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location line="-70"/>
+        <location line="+2"/>
         <source>Entrar</source>
         <translation>Entrer</translation>
     </message>
     <message>
-        <location line="+30"/>
-        <source>¿Cerrar Broadcast Appliance?</source>
-        <translation>Fermer Broadcast Appliance&#xa0;?</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
-        <translation>La conférence, les sorties et les assistants sont fermés.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cerrar</source>
-        <translation>Fermer</translation>
-    </message>
-    <message>
-        <location line="+23"/>
-        <source>¿Cortar la transmisión?</source>
-        <translation>Couper la diffusion&#xa0;?</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>La emisión en vivo se va a detener.</source>
-        <translation>La diffusion en direct va s&apos;arrêter.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cortar</source>
-        <translation>Couper</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Queda muy poco disco</source>
-        <translation>Très peu d&apos;espace disque</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+1"/>
-        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
-        <translation>
-            <numerusform>Il reste de quoi enregistrer ~%n minute à ce débit. Enregistrer quand même&#xa0;?</numerusform>
-            <numerusform>Il reste de quoi enregistrer ~%n minutes à ce débit. Enregistrer quand même&#xa0;?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Grabar igual</source>
-        <translation>Enregistrer quand même</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Ya estás transmitiendo</source>
-        <translation>Vous diffusez déjà</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
-        <translation>Sortie vers %1. Passer à %2&#xa0;? La diffusion se coupe un instant.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cambiar de destino</source>
-        <translation>Changer de destination</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Seguir como está</source>
-        <translation>Garder tel quel</translation>
-    </message>
-    <message>
-        <location line="+149"/>
-        <source>«%1» no se puede abrir en una ventana</source>
-        <translation>«&#xa0;%1&#xa0;» ne peut pas s&apos;ouvrir dans une fenêtre</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>«%1» ya está en su ventana</source>
-        <translation>«&#xa0;%1&#xa0;» est déjà dans sa fenêtre</translation>
-    </message>
-    <message>
-        <location line="+105"/>
+        <location line="+96"/>
         <source>Volvió la luz en medio del evento y la línea de tiempo está en HOLD: lo que te cuento es qué está pasando. Pasalo con linea_retomar, proponé cómo seguir (linea_editar o linea_ajustar con probar) y soltá con linea_soltar cuando lo confirme. </source>
         <translation>Le courant est revenu en plein événement et la timeline est en HOLD&#xa0;: ce que je vous dis, c&apos;est ce qui se passe. Transmettez-le avec linea_retomar, proposez comment continuer (linea_editar ou linea_ajustar avec probar) et libérez avec linea_soltar quand je confirme. </translation>
     </message>
@@ -15456,7 +15370,7 @@ Il se modifie dans son code (section Plugins, ou en le demandant à l&apos;assis
     <message>
         <location line="+0"/>
         <source>AL AIRE · GRABANDO</source>
-        <translation>ANTENNE · REC</translation>
+        <translation>ANTENNE · ENREGISTREMENT</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -15478,8 +15392,101 @@ Il se modifie dans son code (section Plugins, ou en le demandant à l&apos;assis
         <source>REC  %1</source>
         <translation>REC  %1</translation>
     </message>
+</context>
+<context>
+    <name>Marco</name>
     <message>
-        <location line="+50"/>
+        <location filename="../src/app/qml/Marco.qml" line="+39"/>
+        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
+        <translation>MODE TEST (--test)&#xa0;: l&apos;assistant agit SANS demander d&apos;approbation, même à l&apos;antenne</translation>
+    </message>
+    <message>
+        <location line="+67"/>
+        <source>¿Cerrar %1?</source>
+        <translation>Fermer %1&#xa0;?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
+        <translation>La conférence, les sorties et les assistants sont fermés.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cerrar</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+27"/>
+        <location line="+11"/>
+        <source>Cancelar</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location line="-14"/>
+        <source>¿Cortar la transmisión?</source>
+        <translation>Couper la diffusion&#xa0;?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La emisión en vivo se va a detener.</source>
+        <translation>La diffusion en direct va s&apos;arrêter.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cortar</source>
+        <translation>Couper</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Queda muy poco disco</source>
+        <translation>Très peu d&apos;espace disque</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
+        <translation>
+            <numerusform>Il reste de quoi enregistrer ~%n minute à ce débit. Enregistrer quand même&#xa0;?</numerusform>
+            <numerusform>Il reste de quoi enregistrer ~%n minutes à ce débit. Enregistrer quand même&#xa0;?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grabar igual</source>
+        <translation>Enregistrer quand même</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Ya estás transmitiendo</source>
+        <translation>Vous diffusez déjà</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
+        <translation>Sortie vers %1. Passer à %2&#xa0;? La diffusion se coupe un instant.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cambiar de destino</source>
+        <translation>Changer de destination</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Seguir como está</source>
+        <translation>Garder tel quel</translation>
+    </message>
+    <message>
+        <location line="+66"/>
+        <source>«%1» no se puede abrir en una ventana</source>
+        <translation>«&#xa0;%1&#xa0;» ne peut pas s&apos;ouvrir dans une fenêtre</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>«%1» ya está en su ventana</source>
+        <translation>«&#xa0;%1&#xa0;» est déjà dans sa fenêtre</translation>
+    </message>
+    <message>
+        <location line="+117"/>
         <source>⚠ ALARMA: %1  (+%2)</source>
         <translation>⚠ ALARME&#xa0;: %1  (+%2)</translation>
     </message>
@@ -15572,178 +15579,6 @@ Il se modifie dans son code (section Plugins, ou en le demandant à l&apos;assis
         <location line="+1"/>
         <source>BAJANDO %1</source>
         <translation>TÉLÉCHARGEMENT %1</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesPage</name>
-    <message>
-        <location filename="../src/app/qml/pages/ManualesPage.qml" line="+19"/>
-        <source>Manuales</source>
-        <translation>Manuels</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>El asistente de evento arma la biblioteca de manuales de usuario: saca una captura de cada pantalla (en un evento vacío, aparte, sin tocar el tuyo) y escribe los documentos en Word y PDF: el de los asistentes y la voz, el general, los flujos de trabajo y uno por tipo de evento. Tarda bastante y usa mucho del modelo; el programa se reinicia dos veces (al ir al evento de los manuales y al volver).</source>
-        <translation>L&apos;assistant d&apos;événement constitue la bibliothèque des manuels d&apos;utilisation&#xa0;: il fait une capture de chaque écran (dans un événement vide, à part, sans toucher au vôtre) et rédige les documents en Word et PDF&#xa0;: celui des assistants et de la voix, le manuel général, les flux de travail et un par type d&apos;événement. C&apos;est long et cela consomme beaucoup de modèle&#xa0;; le programme redémarre deux fois (en allant à l&apos;événement des manuels et en revenant).</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Activá el asistente con un modelo igual o mejor que %1 (para que quede de producción, %2): es una tarea larga y con modelos más chicos los manuales salen incompletos.</source>
-        <translation>Activez l&apos;assistant avec un modèle égal ou supérieur à %1 (pour une qualité production, %2)&#xa0;: c&apos;est une tâche longue et, avec des modèles plus petits, les manuels sortent incomplets.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Ahora el asistente de evento usa: %1.</source>
-        <translation>L&apos;assistant d&apos;événement utilise maintenant&#xa0;: %1.</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Idioma</source>
-        <translation>Langue</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 (el de la interfaz)</source>
-        <translation>%1 (celle de l&apos;interface)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Alcance</source>
-        <translation>Portée</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Siete flujos de trabajo agrupados</source>
-        <translation>Sept flux de travail regroupés</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Un manual por cada tipo de evento (19)</source>
-        <translation>Un manuel par type d&apos;événement (19)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>PDF</source>
-        <translation>PDF</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Además del Word, en PDF</source>
-        <translation>En PDF en plus du Word</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Capturas</source>
-        <translation>Captures</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Marcar lo importante en algunas (recuadros)</source>
-        <translation>Signaler l&apos;essentiel sur certaines (cadres)</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Generar los manuales con el asistente</source>
-        <translation>Générer les manuels avec l&apos;assistant</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>El asistente no está disponible.</source>
-        <translation>L&apos;assistant n&apos;est pas disponible.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el asistente</source>
-        <translation>L&apos;assistant manque</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Los manuales los arma el asistente de evento, con un modelo igual o mejor que %1.</source>
-        <translation>Les manuels sont rédigés par l&apos;assistant d&apos;événement, avec un modèle égal ou supérieur à %1.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Ir al asistente</source>
-        <translation>Aller à l&apos;assistant</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <location line="+11"/>
-        <source>Cancelar</source>
-        <translation>Annuler</translation>
-    </message>
-    <message>
-        <location line="-5"/>
-        <source>¿Generar los manuales?</source>
-        <translation>Générer les manuels&#xa0;?</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Se lo encargo al asistente de evento (%1). Abre un evento aparte para las capturas, así que el programa se reinicia; al terminar vuelve al tuyo. No lo hagas en vivo.</source>
-        <translation>Je le confie à l&apos;assistant d&apos;événement (%1). Il ouvre un événement à part pour les captures, donc le programme redémarre&#xa0;; à la fin, il revient au vôtre. Ne le faites pas en direct.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>sin modelo elegido</source>
-        <translation>aucun modèle choisi</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está corriendo: lo arranco y se lo paso cuando esté listo.</source>
-        <translation>L&apos;assistant n&apos;est pas lancé&#xa0;: je le démarre et je lui transmets la tâche quand il sera prêt.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Generar</source>
-        <translation>Générer</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Abrir la carpeta</source>
-        <translation>Ouvrir le dossier</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Se guardan en %1</source>
-        <translation>Ils sont enregistrés dans %1</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Incluye las páginas web (la del evento, invitados, público, teleprompter, botonera…) como se ven en un celular, una tablet o una computadora.</source>
-        <translation>Inclut les pages web (celle de l&apos;événement, invités, public, prompteur, surface de contrôle…) telles qu&apos;elles apparaissent sur un téléphone, une tablette ou un ordinateur.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sin las páginas web: %1</source>
-        <translation>Sans les pages web&#xa0;: %1</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Manuales generados (%1 capturas)</source>
-        <translation>Manuels générés (%1 captures)</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Todavía no hay manuales en este idioma.</source>
-        <translation>Pas encore de manuels dans cette langue.</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesViewModel</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="+128"/>
-        <source>Se está transmitiendo o grabando: los manuales se generan cuando termine (el asistente abre otro evento y reinicia el programa).</source>
-        <translation>Diffusion ou enregistrement en cours&#xa0;: les manuels seront générés à la fin (l&apos;assistant ouvre un autre événement et redémarre le programme).</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el encargo de los manuales (prompts/manuales.md) en la instalación.</source>
-        <translation>La consigne des manuels (prompts/manuales.md) manque dans l&apos;installation.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está disponible.</source>
-        <translation>L&apos;assistant n&apos;est pas disponible.</translation>
     </message>
 </context>
 <context>
@@ -16469,6 +16304,54 @@ La matrice ne change pas ce qui entre&#xa0;: elle décide vers quelles sorties c
         <location filename="../src/app/qml/controls/MiniaturaPaso.qml" line="+59"/>
         <source>hace %1</source>
         <translation>il y a %1</translation>
+    </message>
+</context>
+<context>
+    <name>Minima</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/Minima.qml" line="+44"/>
+        <source>AL AIRE</source>
+        <translation>ANTENNE</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>FUERA DEL AIRE</source>
+        <translation>HORS ANTENNE</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>GRABANDO</source>
+        <translation>ENREGISTREMENT</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Escena: %1</source>
+        <translation>Scène&#xa0;: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Dejar de grabar</source>
+        <translation>Arrêter l&apos;enregistrement</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Grabar</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cortar</source>
+        <translation>Couper</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Transmitir</source>
+        <translation>Diffuser</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Siguiente</source>
+        <translation>Suivant</translation>
     </message>
 </context>
 <context>
@@ -60608,14 +60491,6 @@ Les valeurs vides ne laissent pas de séparateurs orphelins&#xa0;: «&#xa0;{nomb
     </message>
 </context>
 <context>
-    <name>manuales</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="-19"/>
-        <source>Manual del sistema</source>
-        <translation>Manuel du système</translation>
-    </message>
-</context>
-<context>
     <name>marca</name>
     <message>
         <location filename="../src/app/ui/RegistroViewModel.cpp" line="+96"/>
@@ -80675,16 +80550,6 @@ Les fichiers&#xa0;: app.log (Processus A), gateway.log (Processus B), graficos.l
         <translation>Ce bureau est sous Wayland&#xa0;: placer les fenêtres revient au compositeur, pas au programme. La TAILLE est appliquée&#xa0;; la POSITION non. Ce n&apos;est pas une erreur de l&apos;app et cela ne peut pas être forcé de l&apos;intérieur. Attention, démarrer sur XWayland (QT_QPA_PLATFORM=xcb) ne suffit pas non plus&#xa0;: cela a été testé, et GNOME ignore quand même la position demandée et place les fenêtres à sa guise. Avec un bureau qui la respecte (KDE, XFCE, un gestionnaire en mosaïque, ou X11 tout simplement), ces outils fonctionnent pleinement. En attendant, ils servent à LIRE où se trouve chaque chose, pour la taille, et pour le plein écran sur un moniteur, ce qui est le plus utilisé.</translation>
     </message>
     <message>
-        <location line="+24"/>
-        <source>`archivo` va relativo a la carpeta Manuales, sin «..», y termina en .jpg o .png.</source>
-        <translation>`archivo` est relatif au dossier Manuales, sans «&#xa0;..&#xa0;», et se termine par .jpg ou .png.</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>No se pudo guardar «%1».</source>
-        <translation>Impossible d&apos;enregistrer «&#xa0;%1&#xa0;».</translation>
-    </message>
-    <message>
         <location line="+18"/>
         <source>Ventanas y monitores</source>
         <translation>Fenêtres et moniteurs</translation>
@@ -80942,14 +80807,10 @@ Cela sert aussi de test&#xa0;: il apparaît en PLEIN ÉCRAN sur chaque moniteur,
         <location line="+5"/>
         <source>Una foto de la INTERFAZ del aparato, no de lo que sale al aire (eso es `foto_programa`). Es la unica forma de mirar una pagina: si algo se ve mal —una tarjeta encima de otra, un texto cortado, un boton que no aparece— esto lo muestra; describirlo de memoria no. Por defecto la ventana principal; `ventana_listar` da las otras (los paneles sueltos son `panel:&lt;id&gt;`).
 
-Para mirar una pagina puntual, primero `ui_show_page` y despues esto.
-
-`archivo` la guarda además (para un manual): una ruta relativa dentro de la carpeta Manuales de los datos (p. ej. «es/capturas/01-dashboard.jpg»), en `.jpg` o `.png`, al `ancho` pedido. `recuadros` marca ahí lo importante: [{x, y, w, h, color: rojo|amarillo}] en fracciones de la imagen (0..1); el original sin marcas se guarda aparte si se pide con otro `archivo`.</source>
+Para mirar una pagina puntual, primero `ui_show_page` y despues esto.</source>
         <translation>Une capture de l&apos;INTERFACE de l&apos;appareil, pas de ce qui passe à l&apos;antenne (ça, c&apos;est `foto_programa`). C&apos;est la seule façon de regarder une page&#xa0;: si quelque chose s&apos;affiche mal —une carte par-dessus une autre, un texte coupé, un bouton qui n&apos;apparaît pas— ceci le montre&#xa0;; le décrire de mémoire, non. Par défaut, la fenêtre principale&#xa0;; `ventana_listar` donne les autres (les panneaux détachés sont `panel:&lt;id&gt;`).
 
-Pour regarder une page précise, d&apos;abord `ui_show_page`, puis ceci.
-
-`archivo` l&apos;enregistre en plus (pour un manuel)&#xa0;: un chemin relatif dans le dossier Manuales des données (p. ex. «&#xa0;es/capturas/01-dashboard.jpg&#xa0;»), en `.jpg` ou `.png`, à la largeur `ancho` demandée. `recuadros` y marque l&apos;important&#xa0;: [{x, y, w, h, color: rojo|amarillo}] en fractions de l&apos;image (0..1)&#xa0;; l&apos;original sans marques est enregistré à part si on le demande avec un autre `archivo`.</translation>
+Pour regarder une page précise, d&apos;abord `ui_show_page`, puis ceci.</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -80960,11 +80821,6 @@ Pour regarder une page précise, d&apos;abord `ui_show_page`, puis ceci.
         <location line="+5"/>
         <source>a cuanto achicarla. 1280 si no se dice</source>
         <translation>largeur à laquelle la réduire. 1280 si rien n&apos;est précisé</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>guardarla en Manuales/&lt;archivo&gt; (.jpg o .png)</source>
-        <translation>l&apos;enregistrer dans Manuales/&lt;archivo&gt; (.jpg ou .png)</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -80987,20 +80843,14 @@ Pour regarder une page précise, d&apos;abord `ui_show_page`, puis ceci.
         <translation>Interface de «&#xa0;%1&#xa0;».</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+65"/>
-        <source>Guardada en %1.</source>
-        <translation>Enregistrée dans %1.</translation>
-    </message>
-    <message>
         <location line="-52"/>
         <source>Ver una página web del aparato</source>
         <translation>Voir une page web de l&apos;appareil</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). `archivo` y `recuadros`, como en ventana_captura (para un manual). Solo direcciones del propio aparato.</source>
-        <translation>Une capture d&apos;une PAGE WEB de l&apos;appareil telle que la voit celui qui l&apos;ouvre&#xa0;: la page de l&apos;événement, celle des invités, le public, le prompteur, les synthés, la surface de contrôle, la séance à distance, la console de la présidence, le tableau de bord… (les liens viennent de `enlaces_listar`&#xa0;: `local` ou `remoto`). Avec un Chrome sans fenêtre fourni avec l&apos;installation. `ancho` × `alto`&#xa0;: 430×900 pour l&apos;affichage sur un téléphone, 1440×900 sur un ordinateur, 1024×1366 sur une tablette. `espera_ms` laisse tourner la page avant la capture (2500). `archivo` et `recuadros`, comme dans ventana_captura (pour un manuel). Uniquement les adresses de l&apos;appareil lui-même.</translation>
+        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). Solo direcciones del propio aparato.</source>
+        <translation>Une capture d&apos;une PAGE WEB de l&apos;appareil telle que la voit celui qui l&apos;ouvre&#xa0;: la page de l&apos;événement, celle des invités, le public, le prompteur, les synthés, la surface de contrôle, la séance à distance, la console de la présidence, le tableau de bord… (les liens viennent de `enlaces_listar`&#xa0;: `local` ou `remoto`). Avec un Chrome sans fenêtre fourni avec l&apos;installation. `ancho` × `alto`&#xa0;: 430×900 pour l&apos;affichage sur un téléphone, 1440×900 sur un ordinateur, 1024×1366 sur une tablette. `espera_ms` laisse tourner la page avant la capture (2500). Uniquement les adresses de l&apos;appareil lui-même.</translation>
     </message>
     <message>
         <location line="+22"/>

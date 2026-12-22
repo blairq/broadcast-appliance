@@ -26,9 +26,7 @@
 #include "ui/ConferenceClient.hpp"
 #include "ui/ConferenceViewModel.hpp"
 #include "sala/Teleprompter.hpp"
-#if defined(BA_HAVE_VOZ)
 #include "audio/Habla.hpp"
-#endif
 
 namespace ba::app::agent {
 

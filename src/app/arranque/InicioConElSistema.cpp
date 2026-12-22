@@ -8,6 +8,7 @@
 #include "persist/Escritor.hpp"
 #include "platform/Energia.hpp"
 #include "platform/Paths.hpp"
+#include "programa/Programa.hpp"
 
 #include <cstdlib>
 #include <filesystem>
@@ -49,13 +50,21 @@ fs::path casa() {
 #endif
 
 #if defined(__APPLE__)
-fs::path archivo() { return casa() / "Library" / "LaunchAgents" / "ar.agora.broadcast-appliance.plist"; }
+fs::path archivo() {
+    return casa() / "Library" / "LaunchAgents" /
+           (ba::programa::propio("ar.agora.broadcast-appliance") + ".plist");
+}
 std::string contenido(const fs::path& app) {
     return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-           "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
+           "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" "
+           "\"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
            "<plist version=\"1.0\"><dict>\n"
-           "  <key>Label</key><string>ar.agora.broadcast-appliance</string>\n"
-           "  <key>ProgramArguments</key><array><string>/usr/bin/open</string><string>" + app.string() + "</string></array>\n"
+           "  <key>Label</key><string>" +
+           ba::programa::propio("ar.agora.broadcast-appliance") +
+           "</string>\n"
+           "  <key>ProgramArguments</key><array><string>/usr/bin/open</string><string>" +
+           app.string() +
+           "</string></array>\n"
            "  <key>RunAtLoad</key><true/>\n"
            "</dict></plist>\n";
 }
@@ -63,22 +72,24 @@ std::string contenido(const fs::path& app) {
 fs::path archivo() {
     const char* x = std::getenv("XDG_CONFIG_HOME");
     const fs::path base = x != nullptr && *x != '\0' ? fs::path(x) : casa() / ".config";
-    return base / "autostart" / "broadcast-appliance.desktop";
+    return base / "autostart" / (ba::programa::propio("broadcast-appliance") + ".desktop");
 }
 std::string contenido(const fs::path& exe) {
-    return "[Desktop Entry]\nType=Application\nName=Broadcast Appliance\nExec=\"" + exe.string() +
-           "\"\nX-GNOME-Autostart-enabled=true\n";
+    return "[Desktop Entry]\nType=Application\nName=" + std::string(ba::programa::nombre()) + "\nExec=\"" +
+           exe.string() + "\"\nX-GNOME-Autostart-enabled=true\n";
 }
 #endif
 
 #if defined(_WIN32)
 constexpr const wchar_t* kClave = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-constexpr const wchar_t* kValor = L"BroadcastAppliance";
+std::wstring valor() { return std::filesystem::path(ba::programa::propio("BroadcastAppliance")).wstring(); }
 std::wstring valorEsperado() { return L"\"" + queAbrir().wstring() + L"\""; }
 std::wstring leerValor() {
     wchar_t buf[2048];
     DWORD n = sizeof buf;
-    if (RegGetValueW(HKEY_CURRENT_USER, kClave, kValor, RRF_RT_REG_SZ, nullptr, buf, &n) != ERROR_SUCCESS) return {};
+    if (RegGetValueW(HKEY_CURRENT_USER, kClave, valor().c_str(), RRF_RT_REG_SZ, nullptr, buf, &n) !=
+        ERROR_SUCCESS)
+        return {};
     return buf;
 }
 #else
@@ -133,11 +144,11 @@ namespace {
 std::string ponerSinAvisar(bool on) {
 #if defined(_WIN32)
     if (!on) {
-        const LSTATUS r = RegDeleteKeyValueW(HKEY_CURRENT_USER, kClave, kValor);
+        const LSTATUS r = RegDeleteKeyValueW(HKEY_CURRENT_USER, kClave, valor().c_str());
         return r == ERROR_SUCCESS || r == ERROR_FILE_NOT_FOUND ? std::string() : ba::i18n::traducir("inicio", "no se pudo sacar del inicio de Windows");
     }
     const std::wstring v = valorEsperado();
-    if (RegSetKeyValueW(HKEY_CURRENT_USER, kClave, kValor, REG_SZ, v.c_str(),
+    if (RegSetKeyValueW(HKEY_CURRENT_USER, kClave, valor().c_str(), REG_SZ, v.c_str(),
                         static_cast<DWORD>((v.size() + 1) * sizeof(wchar_t))) != ERROR_SUCCESS)
         return ba::i18n::traducir("inicio", "no se pudo poner en el inicio de Windows");
     return {};

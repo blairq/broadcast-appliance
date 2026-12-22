@@ -41,8 +41,8 @@
 #include "ui/EventoViewModel.hpp"
 #include "ui/PersonasViewModel.hpp"
 #include "ui/StudioViewModel.hpp"
-#if defined(BA_HAVE_VOZ)
 #include "audio/Habla.hpp"
+#if defined(BA_HAVE_VOZ)
 #include "ui/CapturaError.hpp"
 
 using ::ba::app::errorDe;

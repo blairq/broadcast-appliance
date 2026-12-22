@@ -71,7 +71,7 @@ Item {
         ColumnLayout {
             visible: !Theme.web // en el tablero web, sin títulos grandes (lo dice la barra de arriba)
             spacing: 0
-            Text { text: "Broadcast Appliance"; color: Theme.text; font { family: Theme.font; pixelSize: 20; weight: Font.DemiBold } }
+            Text { text: Qt.application.name; color: Theme.text; font { family: Theme.font; pixelSize: 20; weight: Font.DemiBold } }
             Text { text: qsTr("Escena: %1   ·   %2").arg(Studio.currentScene).arg(Studio.canvasLabel); color: Theme.textDim; font.pixelSize: 12 }
         }
         Item { Layout.fillWidth: true }

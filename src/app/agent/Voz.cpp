@@ -35,12 +35,11 @@
 #if defined(BA_HAVE_CLAP)
 #include "audio/RackManager.hpp"
 #endif
-#if defined(BA_HAVE_VOZ)
+// Sin BA_HAVE_VOZ también: Voz los guarda por unique_ptr y necesita los tipos enteros.
 #include "ajustes/Ajustes.hpp"
 #include "audio/Escucha.hpp"
 #include "audio/EscuchaNemotron.hpp"
 #include "audio/Habla.hpp"
-#endif
 
 namespace ba::app::agent {
 
