@@ -111,6 +111,7 @@
   // Lo que el aparato recuerda en la app (su registro: la disposición del tablero), como la
   // superficie HTML: se manda el objeto entero, con lo de las otras páginas del aparato.
   let preferencias = {};
+  let apagadas = [];   // los tipos de tarjeta de módulos apagados (los dice la app al entrar)
   const PREF_LOCAL = "ba-tablero-";
 
   // Pantalla completa: la Fullscreen API (con su prefijo en Safari). En iPhone no existe para
@@ -165,6 +166,7 @@
     guardarLocal(k, v) { try { localStorage.setItem(PREF_LOCAL + k, v); } catch (_) {} },
     // La disposición del tablero de este aparato (en su registro de la app).
     tablero() { return preferencias && preferencias.tablero ? JSON.stringify(preferencias.tablero) : ""; },
+    hayTarjeta(tipo) { return !apagadas.includes(tipo); },
     guardarTablero(texto) {
       try {
         preferencias = Object.assign({}, preferencias, { tablero: JSON.parse(texto) });
@@ -198,6 +200,7 @@
       if (seCayo) { recargar(); return; }
       autenticado = true;
       preferencias = (m && m.preferencias) || {};
+      apagadas = (m && m.tarjetas_apagadas) || [];
       pedirModelo();
     },
     alEspera: () => { if (seCayo || autenticado) reconectando(true); },

@@ -305,6 +305,7 @@ int main(int argc, char** argv) {
         const std::string ap2 = cw.resolverSolicitud("s3", true, nullptr, true).value("aparato", "");
         cw.conexion("c3", ap2, true, "192.168.1.11", "sala");
         CHECK(ultimo("auth")["salidas"].size() == 2, "el auth trae las salidas");
+        CHECK(ultimo("auth").value("tarjetas_apagadas", json()) == json::array(), "con todo prendido, ninguna tarjeta apagada");
         CHECK(!cw.setSalida(ap2, "no-hay").empty(), "una salida que no existe: error");
         CHECK(cw.setSalida(ap2, "Segunda").empty() && cw.salidaDe(ap2) == "cam2", "elegir por nombre");
         CHECK(cw.setSalida(ap, "principal").empty() && cw.salidaDe(ap).empty(), "la por omisión se guarda como \"\"");

@@ -9,6 +9,7 @@
 #include "i18n/I18nTexto.hpp"
 #include "mcp/McpCore.hpp"
 #include "mcp/McpTraza.hpp"
+#include "modulos/Modulos.hpp"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -549,6 +550,13 @@ void ControlWeb::enviarAuth(const std::string& cid) {
                          {"temas", [] {
                               json t = json::array();
                               for (const Tema& x : temas()) t.push_back(x.id);
+                              return t;
+                          }()},
+                         {"tarjetas_apagadas", [] { // las de módulos apagados: el tablero web no las ofrece
+                              json t = json::array();
+                              for (const modulos::Modulo& m : modulos::catalogo())
+                                  if (!modulos::prendido(m.id))
+                                      for (const std::string& x : m.tarjetas) t.push_back(x);
                               return t;
                           }()},
                          {"herramientas", tanda},
