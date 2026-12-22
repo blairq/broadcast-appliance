@@ -186,12 +186,16 @@ jobs:
             libxext-dev libxrender-dev libxrandr-dev \
             libpulse-dev libasound2-dev libudev-dev \
             libwayland-dev libdrm-dev libfreetype-dev libfontconfig1-dev
-          # Solo el header, para compilar el DSP de LSP (tools/deps/lspdsp.sh): no va al bundle.
-          sudo apt-get install -y libsndfile1-dev
+          # Lo mismo que tools/ci/compilar.Dockerfile: el DSP de LSP (tools/deps/lspdsp.sh) y
+          # GStreamer con introspeccion lo piden para compilar; no va al bundle.
+          sudo apt-get install -y flex bison libglib2.0-dev libsndfile1-dev libcairo2-dev libgl-dev
 
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      # gobject-introspection lo pide al python3 del PATH, que es el de setup-python.
+      - run: python -m pip install setuptools
 
       # Se guarda apenas terminan las dependencias (aunque despues falle un
       # test): la primera corrida compila FFmpeg/GStreamer y tarda.
