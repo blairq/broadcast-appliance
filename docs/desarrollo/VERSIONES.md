@@ -89,7 +89,7 @@ siempre a mano (Actions → Compilar → Run workflow → «publicar»).
 La base es pública, así que no hacen falta claves entre repositorios.
 **Lo que no sea libre no va en estos repositorios ni en el paquete**: son públicos y GPL-3.0.
 
-**hinchada**, el probador del módulo `pruebas`, sale de un proyecto hermano que no está en GitHub:
+**hinchada**, el probador del módulo `pruebas`, sale de un proyecto hermano (`../hinchada`) que todavía no se subió a GitHub:
 el CI solo puede compilar versiones que excluyan `pruebas`. Las demás, y la completa, se
 compilan en una máquina que tenga `../hinchada`. De lo que solo usa un módulo excluido (hinchada,
 llama.cpp) `make deps-*` no baja nada.
