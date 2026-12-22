@@ -26,7 +26,7 @@ endif()
 
 add_executable(BroadcastAppliance ${BA_LAUNCHER_SOURCES})
 include(${CMAKE_SOURCE_DIR}/cmake/BaMacInfoPlist.cmake)
-ba_mac_embed_info_plist(BroadcastAppliance io.github.blairq.broadcastappliance "Broadcast Appliance")
+ba_mac_embed_info_plist(BroadcastAppliance ${BA_VERSION_IDENTIFICADOR} "${BA_VERSION_NOMBRE}")
 
 # --- Ícono y datos del .exe (solo Windows) ----------------------------------
 # El .rc referencia el .ico por nombre: se le agrega assets/icons al camino de
@@ -34,9 +34,10 @@ ba_mac_embed_info_plist(BroadcastAppliance io.github.blairq.broadcastappliance "
 # archivo. Sin esto el programa sale con el ícono genérico.
 if(WIN32)
     enable_language(RC)
-    target_sources(BroadcastAppliance PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/BroadcastAppliance.rc")
-    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/BroadcastAppliance.rc"
-        PROPERTIES COMPILE_OPTIONS "-I;${CMAKE_SOURCE_DIR}/assets/icons"
+    ba_version_rc("${CMAKE_CURRENT_SOURCE_DIR}/BroadcastAppliance.rc" _ba_rc)
+    target_sources(BroadcastAppliance PRIVATE "${_ba_rc}")
+    set_source_files_properties("${_ba_rc}"
+        PROPERTIES COMPILE_OPTIONS "-I;${BA_VERSION_ICONOS}"
     )
 endif()
 

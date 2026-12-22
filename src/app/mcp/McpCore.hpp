@@ -609,7 +609,6 @@ class McpCore {
     std::deque<Tool> tools_;
     /// Las que no se registraron por ser de un módulo apagado (también por su nombre viejo) → el módulo.
     std::map<std::string, std::string> apagadas_;
-    std::set<std::string> categoriasApagadas_;
     /// El registro (herramientas, categorías, temas, recursos, prompts, roles): lo
     /// escribe la interfaz al registrar y lo leen todos los hilos. Recursivo: las
     /// lecturas se llaman entre sí (search → permitida).

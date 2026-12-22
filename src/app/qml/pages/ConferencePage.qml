@@ -827,15 +827,21 @@ Rectangle {
                 }
 
                 // El enlace por el túnel: cuánto anda y cuánto necesita el evento.
-                PanelEnlace { Layout.fillWidth: true }
+                Loader {
+                    Layout.fillWidth: true
+                    visible: active
+                    active: Studio.modulos.prendidos.pruebas === true
+                    source: "../controls/PanelEnlace.qml"
+                }
 
                 // Las pruebas (prueba de sala, capacidad, asamblea) tienen su página: acá, el acceso.
                 RowLayout {
+                    visible: Studio.modulos.prendidos.pruebas === true
                     Layout.fillWidth: true
                     spacing: 8
                     Text {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textFaint; font.pixelSize: 11
-                        text: Studio.pruebaSala.corriendo ? qsTr("Hay una prueba de sala corriendo.")
+                        text: Studio.pruebaSala && Studio.pruebaSala.corriendo ? qsTr("Hay una prueba de sala corriendo.")
                                                           : qsTr("La prueba de sala y la capacidad están en Pruebas.")
                     }
                     GlassButton {

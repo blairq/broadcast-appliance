@@ -72,8 +72,13 @@ else
 fi
 # El manifest de release/ se rehace abajo con el layout de la .app.
 rm -f "$R/manifest.json"
-cp "$ROOT/assets/icons/broadcast-appliance.icns" "$R/broadcast-appliance.icns"
+cp "$REL/Recursos/broadcast-appliance.icns" "$R/broadcast-appliance.icns" # el de esta versión
 
+# El nombre y el identificador de la versión (version.json; de fábrica, la completa).
+version="${VERSION_ARCHIVO:-$ROOT/versiones/completa/version.json}"
+de_version() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))[sys.argv[2]])' "$version" "$1"; }
+NOMBRE="$(de_version nombre)"
+IDENTIFICADOR="$(de_version identificador)"
 cat >"$C/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -82,11 +87,11 @@ cat >"$C/Info.plist" <<PLIST
     <key>CFBundleExecutable</key>
     <string>BroadcastAppliance</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.blairq.broadcastappliance</string>
+    <string>$IDENTIFICADOR</string>
     <key>CFBundleName</key>
-    <string>Broadcast Appliance</string>
+    <string>$NOMBRE</string>
     <key>CFBundleDisplayName</key>
-    <string>Broadcast Appliance</string>
+    <string>$NOMBRE</string>
     <key>CFBundleIconFile</key>
     <string>broadcast-appliance</string>
     <key>CFBundlePackageType</key>
@@ -104,16 +109,16 @@ cat >"$C/Info.plist" <<PLIST
     <key>LSUIElement</key>
     <true/>
     <key>NSCameraUsageDescription</key>
-    <string>Broadcast Appliance usa la cámara como fuente de video de la emisión.</string>
+    <string>$NOMBRE usa la cámara como fuente de video de la emisión.</string>
     <!-- Las «Reacciones» de macOS 14 (corazones, fuegos artificiales con gestos de la mano)
          vienen prendidas en cada app que abre la cámara: un detector de objetos por cuadro
          (~1/4 de núcleo) y efectos que podrían salir al aire. Arrancan apagadas. -->
     <key>NSCameraReactionEffectGesturesEnabledDefault</key>
     <false/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Broadcast Appliance usa el micrófono como fuente de audio de la emisión.</string>
+    <string>$NOMBRE usa el micrófono como fuente de audio de la emisión.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Broadcast Appliance recibe a los invitados y fuentes NDI por la red local, y busca los televisores (Chromecast).</string>
+    <string>$NOMBRE recibe a los invitados y fuentes NDI por la red local, y busca los televisores (Chromecast).</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_ndi._tcp</string>
@@ -213,6 +218,6 @@ Contents/Resources/README.txt (in Spanish: Contents/Resources/LEEME.txt).
 TXT
 rm -f "$DMG"
 log "armando $(basename "$DMG")"
-hdiutil create -quiet -volname "Broadcast Appliance" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" ||
+hdiutil create -quiet -volname "$NOMBRE" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" ||
     morir "hdiutil no pudo armar el .dmg"
 log "listo: $DMG ($(du -sh "$DMG" | cut -f1))"

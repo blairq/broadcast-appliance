@@ -1,0 +1,8 @@
+{
+  "id": "completa",
+  "nombre": "Broadcast Appliance",
+  "identificador": "io.github.blairq.broadcastappliance",
+  "paquete": "BroadcastAppliance",
+  "repositorio": "blairq/broadcast-appliance",
+  "interfaz": "operador"
+}

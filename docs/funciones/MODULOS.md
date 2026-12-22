@@ -79,14 +79,17 @@ pregunta `ba::modulos::prendido("totems")`.
 | Quién pregunta | Qué hace con un módulo apagado |
 |---|---|
 | `ui/RielConfig` | la página no está en el catálogo: ni el riel, ni el MCP, ni las ventanas la conocen |
-| `qml/Main.qml` | no crea ni precarga la página |
+| `qml/Marco.qml` y `qml/Main.qml` | no crean ni precargan la página |
 | `ui/DashboardModel`, `pantallas/Catalogo` | no crea ni ofrece la tarjeta; su lugar guardado se conserva |
 | `mcp/McpCore::addTool` | no registra la herramienta; si alguien la pide, contesta qué módulo prender |
 | cada área | no arranca sus relojes, hilos, procesos, red ni modelos |
 
-**Deuda.** Los ViewModels de los módulos apagados se siguen construyendo: otros los tienen por
-referencia (la atención y los tótems a la voz, el control a la asamblea, el chat a YouTube).
-Construidos no trabajan, pero ocupan memoria. Para no crearlos hay que cortar antes esas ataduras.
+| `ui/StudioViewModel` | no crea los modelos de `totems` ni de `pruebas` |
+
+**Deuda.** Los ViewModels de los demás módulos apagados se siguen construyendo: otros los tienen
+por referencia (el control a la asamblea, el chat a YouTube, la entrada sola por la cara a la
+atención). Construidos no trabajan, pero ocupan memoria y su código sigue en el programa. Para
+sacarlos hay que cortar antes esas ataduras.
 
 ## Una versión más chica
 
@@ -94,20 +97,27 @@ Construidos no trabajan, pero ocupan memoria. Para no crearlos hay que cortar an
 cmake -DBA_MODULOS_EXCLUIDOS="asistente;pruebas" …
 ```
 
-Los excluidos van siempre apagados, figuran como «No incluido en esta versión» y el paquete no
-lleva los componentes que solo usaban ellos. De fábrica no se excluye ninguno.
+O, con nombre e interfaz propios, `excluir` en su `version.json` ([Versiones](../desarrollo/VERSIONES.md)).
+
+Los excluidos van siempre apagados y figuran como «No incluido en esta versión». Sus páginas, sus
+paneles, las herramientas que son solo suyas y los modelos de `totems` y `pruebas` no se compilan, y
+el paquete no lleva los componentes que solo usaban ellos. De fábrica no se excluye ninguno.
+
+La tabla de qué archivo es de quién está en `cmake/BaModulos.cmake` (`ba_modulo`). El código que
+nombra algo de un módulo pregunta con `#if BA_CON_TOTEMS` (`ConModulos.hpp`).
 
 | Excluir | Deja afuera (Mac) |
 |---|---|
-| `asistente` | `ba-modelo` y llama.cpp: unos 73 MB |
+| `asistente` | `ba-modelo` y llama.cpp: unos 73 MB; y los reconocedores de voz (sherpa-onnx) |
 | `pruebas` | hinchada: 22 MB |
 
 Los demás módulos no tienen componentes propios. El Python, los modelos de rostros, ONNX Runtime,
 Chrome y Craft los usa también el núcleo (`cmake/BaModulos.cmake` dice quién), así que no se sacan.
-El código de los módulos se sigue compilando en `ba-app`.
 
 ### Agregar un módulo
 
 1. Declararlo en el catálogo (el id es para siempre: está en el archivo de la gente y en el MCP).
 2. Preguntar `prendido()` donde arranca su trabajo.
-3. `test_modulos` y `test_modulos_app` revisan que lo declarado exista.
+3. Declarar en `cmake/BaModulos.cmake` los archivos que son solo suyos. Una vista de un módulo dentro
+   de una página del núcleo va en un `Loader` por archivo.
+4. `test_modulos_tabla` revisa esa tabla; `test_modulos` y `test_modulos_app` revisan que lo declarado exista.

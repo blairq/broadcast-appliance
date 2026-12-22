@@ -49,9 +49,7 @@
 #include "ui/LectorDocumentos.hpp"
 #include "ui/PersonasViewModel.hpp"
 #include "ui/StudioViewModel.hpp"
-#if defined(BA_HAVE_VOZ)
 #include "audio/Habla.hpp"
-#endif
 
 namespace ba::app {
 

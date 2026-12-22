@@ -17,7 +17,10 @@ set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APLICACIONES="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-ARCHIVO="$APLICACIONES/broadcast-appliance.desktop"
+# Los de esta versión del programa (los pone la compilación: cmake/BaVersion.cmake).
+NOMBRE="Broadcast Appliance"
+ID="broadcast-appliance"
+ARCHIVO="$APLICACIONES/$ID.desktop"
 EJECUTABLE="$RAIZ/BroadcastAppliance"
 ICONO="$RAIZ/Recursos/broadcast-appliance.png"
 
@@ -43,7 +46,7 @@ cat > "$ARCHIVO" <<EOF
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Broadcast Appliance
+Name=$NOMBRE
 GenericName=Consola de transmisión
 Comment=Transmitir, grabar y atender la sala de invitados
 Exec=$EJECUTABLE

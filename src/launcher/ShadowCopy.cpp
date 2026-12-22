@@ -24,6 +24,7 @@
 
 #include "ShadowCopy.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "programa/Programa.hpp"
 
 #include "Log.hpp"
 
@@ -51,8 +52,9 @@ namespace fs = std::filesystem;
 // Nombre del archivo marker que marca una copia sombra completa y valida.
 constexpr const char* kMarkerName = ".shadow_ok";
 
-// Nombre del subdirectorio base dentro de tempBase.
-constexpr const wchar_t* kAppDir = L"BroadcastAppliance";
+// Nombre del subdirectorio base dentro de tempBase. Cada versión del programa, en su carpeta: la limpieza de
+// una no toca la copia de otra.
+fs::path carpetaPropia() { return ba::programa::propio("BroadcastAppliance"); }
 
 // Convierte un std::wstring a fs::path de forma portable.
 // En Windows value_type es wchar_t y la conversion es nativa; en Linux
@@ -241,7 +243,7 @@ std::wstring ShadowCopy::prepare(const std::wstring& root, const std::wstring& v
         return root;
     }
 
-    const fs::path shadowRoot = toPath(tempBaseStr) / kAppDir / sanitizeHash(versionHash);
+    const fs::path shadowRoot = toPath(tempBaseStr) / carpetaPropia() / sanitizeHash(versionHash);
 
     // Reuso: si ya existe y tiene el marker, la copia es completa y valida.
     std::error_code ec;

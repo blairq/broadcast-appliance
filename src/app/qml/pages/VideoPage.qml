@@ -1332,7 +1332,7 @@ Rectangle {
     // «Sincronía y red» vive en la vista única de Latencias (pestaña Sincronía): un solo lugar.
     function irASincronia() {
         const p = (Studio.riel.paginaPorId["latencias"] ?? -1)
-        if (p >= 0 && page.Window.window) page.Window.window.page = p
+        if (p >= 0 && page.Window.window && page.Window.window.showPage) page.Window.window.showPage(p)
         Studio.mostrarSeccion("latencias", "sincronia")
     }
     PanelProgramador { id: programadorPop; vg: page.vg }

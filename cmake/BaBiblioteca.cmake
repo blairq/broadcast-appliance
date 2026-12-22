@@ -49,7 +49,13 @@ function(ba_biblioteca nombre)
     if(NOT _bb_FUENTES)
         message(FATAL_ERROR "biblioteca ${nombre}: sin FUENTES")
     endif()
-    add_library(${nombre} STATIC ${_bb_FUENTES})
+    # Las de los módulos que esta versión no trae (cmake/BaModulos.cmake): declaradas acá,
+    # pero sin compilar.
+    set(_compila ${_bb_FUENTES})
+    if(COMMAND ba_modulos_sacar)
+        ba_modulos_sacar(_compila)
+    endif()
+    add_library(${nombre} STATIC ${_compila})
     target_link_libraries(${nombre} PUBLIC ${_bb_DEPENDE})
     set_target_properties(${nombre} PROPERTIES AUTOMOC ON BA_NIVEL "${_bb_NIVEL}")
     # Las fuentes de la biblioteca, absolutas: ba_biblioteca_fuentes() las saca de las

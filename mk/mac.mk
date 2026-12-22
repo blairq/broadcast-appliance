@@ -114,7 +114,7 @@ release-macos:
 # Firma ad-hoc: ver tools/deps/app-macos.sh.
 app-macos: release-macos
 	@mkdir -p dist
-	tools/deps/app-macos.sh release dist/BroadcastAppliance.app
+	tools/deps/app-macos.sh release dist/$(BA_PAQUETE).app
 	tools/caidas/simbolos-mac.sh release "$(BA_SIMBOLOS)/macos" || echo "ATENCION: no se guardaron los .dSYM" >&2
 
 # Para probar mientras se programa: lo mismo que app-macos, pero sin borrar
@@ -127,18 +127,18 @@ app-macos-rapida: _configurado
 	cmake --install $(BUILD_DIR) --prefix release --component bundle
 	BA_CHECK_SOLO="$$(ls -t $(BUILD_DIR)/firmados-*.txt | head -1)" tools/deps/check-portable-macos.sh release
 	@mkdir -p dist
-	BA_FIRMADOS="$$(ls -t $(BUILD_DIR)/firmados-*.txt | head -1)" tools/deps/app-macos.sh --rapida release dist/BroadcastAppliance.app
+	BA_FIRMADOS="$$(ls -t $(BUILD_DIR)/firmados-*.txt | head -1)" tools/deps/app-macos.sh --rapida release dist/$(BA_PAQUETE).app
 
 dmg-macos: release-macos
 	@mkdir -p dist
-	tools/deps/app-macos.sh release dist/BroadcastAppliance.app dist/BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg
-	@cd dist && $(SHA256) BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg > BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg.sha256
-	@echo "$(ESTE_COMMIT)" > dist/BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg.commit
+	tools/deps/app-macos.sh release dist/$(BA_PAQUETE).app dist/$(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg
+	@cd dist && $(SHA256) $(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg > $(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg.sha256
+	@echo "$(ESTE_COMMIT)" > dist/$(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg.commit
 	tools/caidas/simbolos-mac.sh release "$(BA_SIMBOLOS)/macos" || echo "ATENCION: no se guardaron los .dSYM" >&2
-	@echo "dist/BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg"
+	@echo "dist/$(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg"
 
 dist-macos: release-macos
 	@mkdir -p dist
-	tar -C release -czf dist/BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz -s ',^\.,BroadcastAppliance,' .
-	@cd dist && $(SHA256) BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz > BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz.sha256
-	@echo "dist/BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz"
+	tar -C release -czf dist/$(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz -s ',^\.,BroadcastAppliance,' .
+	@cd dist && $(SHA256) $(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz > $(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz.sha256
+	@echo "dist/$(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz"

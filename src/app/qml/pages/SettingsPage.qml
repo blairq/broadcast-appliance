@@ -1449,7 +1449,11 @@ Rectangle {
             id: vozTabs
             Layout.fillWidth: true
             TabButton { text: qsTr("Voz del operador") }
-            TabButton { text: qsTr("Voz del atendedor") }
+            TabButton {
+                visible: Studio.modulos.prendidos.atencion === true
+                width: visible ? implicitWidth : 0
+                text: qsTr("Voz del atendedor")
+            }
         }
         StackLayout {
         Layout.fillWidth: true
@@ -1758,7 +1762,10 @@ Rectangle {
                 CamposDeSeccion { Layout.fillWidth: true; seccion: page.vozSection }
             }
         }
-        PanelVozAtendedor {}
+        Loader { // por archivo: una versión sin el módulo no trae el panel
+            active: Studio.modulos.prendidos.atencion === true
+            source: "../controls/PanelVozAtendedor.qml"
+        }
         }
         }
     }
@@ -1974,7 +1981,8 @@ Rectangle {
                             // se vuelve de cualquier cosa que uno se haya hecho.
                             enabled: !fila.modelData.fija
                             onToggled: (w) => {
-                                if (!w && win.page === fila.modelData.page) win.page = 0
+                                const v = ApplicationWindow.window
+                                if (!w && v && v.page === fila.modelData.page) v.showPage(0)
                                 Studio.riel.setVisible(fila.modelData.page, w)
                             }
                         }
