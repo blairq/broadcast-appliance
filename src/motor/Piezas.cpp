@@ -1503,7 +1503,8 @@ std::string aCodificador(const std::string& codificador) {
 
 std::string aSistemaEscalado(const std::string& formato, int ancho, int alto) {
     const std::string tam = ",width=" + std::to_string(ancho) + ",height=" + std::to_string(alto);
-    if (!gpuVideo()) return "videoconvert ! videoscale ! video/x-raw,format=" + formato + tam + ",pixel-aspect-ratio=1/1";
+    // Sin bandas, como en la placa: la vista se pide ya con su forma.
+    if (!gpuVideo()) return "videoconvert ! videoscale add-borders=false ! video/x-raw,format=" + formato + tam + ",pixel-aspect-ratio=1/1";
     if (gpu() == Gpu::D3D12)
         // d3d12convert convierte y escala en una pasada; baja chico.
         return "d3d12upload ! d3d12convert ! video/x-raw(memory:D3D12Memory),format=" + formato + tam +
@@ -1532,6 +1533,9 @@ std::string memoriaDeTrabajo(const std::string& fabrica, GstPadDirection dir) {
     // Un «(ANY)» es un bin de GL (glvideomixer): sube él a GL, así que solo le sirve la del
     // motor si es GL (en Windows, con D3D12, le llega por sistema).
     if (mm == "GLMemory" && aceptaMemoria(fabrica, mm, dir)) return mm;
+    // glstereomix dice que acepta memoria de sistema, pero mezcla las texturas de lo que le llega
+    // tal cual y con lo de sistema no saca nada («Internal data stream error»): siempre en GL.
+    if (fabrica == "glstereomix") return "GLMemory";
     return memoriaPropia(fabrica, dir);
 }
 

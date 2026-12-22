@@ -9,13 +9,27 @@ Item {
     id: page
     property real leftInset: 92 // espacio del riel de navegacion
 
-    // El vidrio de las tarjetas (GlassCard) mira el fondo diez veces por segundo, todas juntas; sin
-    // video atrás, una. Con otra página a la vista o la ventana minimizada, nada.
-    Timer {
+    // El vidrio de las tarjetas (GlassCard) mira el fondo cinco veces por segundo, todas juntas; sin
+    // video atrás, una. Con otra página a la vista o la ventana minimizada, nada. Con video, en el
+    // dibujo de un cuadro (Studio.cuadrosNuevos): cada renovación suelta eran dos dibujos más.
+    QtObject {
         id: relojVidrio
-        interval: bgLayer.esMultiview || Studio.dashboard.background.length > 0 ? 100 : 1000
+        property bool pendiente: false
+        signal toca()
+        function ya() { pendiente = false; toca() }
+    }
+    Timer {
+        interval: bgLayer.esMultiview || Studio.dashboard.background.length > 0 ? 200 : 1000
         repeat: true
         running: page.visible && page.Window.visibility !== Window.Minimized
+        // Si nadie avisó desde la vuelta anterior (no hay video), sale acá.
+        onTriggered: relojVidrio.pendiente || interval === 1000 ? relojVidrio.ya() : relojVidrio.pendiente = true
+    }
+    Connections {
+        target: Studio
+        enabled: relojVidrio.pendiente
+        ignoreUnknownSignals: true // el tablero web no lo tiene: ahí sale con el reloj
+        function onCuadrosNuevos() { relojVidrio.ya() }
     }
 
     // --- Fondo: una o varias fuentes en vivo -------------------------------
