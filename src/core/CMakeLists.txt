@@ -78,6 +78,12 @@ add_library(ba_core STATIC ${BA_CORE_SOURCES})
 if(BA_PERFILAR)
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/diag/Perfil.cpp" PROPERTIES COMPILE_DEFINITIONS BA_PERFILAR=1)
 endif()
+# Los módulos que esta versión no trae (cmake/BaModulos.cmake): solo este archivo lo sabe.
+if(BA_MODULOS_EXCLUIDOS)
+    string(REPLACE ";" "," _ba_excluidos "${BA_MODULOS_EXCLUIDOS}")
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/modulos/Modulos.cpp" PROPERTIES
+                                COMPILE_DEFINITIONS "BA_MODULOS_EXCLUIDOS=\"${_ba_excluidos}\"")
+endif()
 # El detector de acoples (ver el CMakeLists raíz): PUBLIC, así lo ven todos los que usan
 # BA_ACOPLE (la app, el motor, el gateway, los tests). Sin la opción no se define: el
 # detector no se compila y BA_ACOPLE queda en ((void)0) (diag/Acoples.hpp).

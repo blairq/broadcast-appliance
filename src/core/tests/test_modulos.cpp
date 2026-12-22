@@ -6,6 +6,7 @@
 //   3. Los perfiles están normalizados y se reconocen; «completa» no apaga nada.
 //   4. Sin archivo, roto o con un id desconocido: todo prendido (y con aviso si había algo).
 //   5. Ida y vuelta; lo que se cambia queda pendiente y no toca esta corrida.
+//   7. Los excluidos al compilar: con sus dependientes; de fábrica, ninguno.
 //   6. Cada herramienta declarada existe en docs/mcp.json.
 // ============================================================================
 #include "RutasPrueba.h"
@@ -49,6 +50,10 @@ int main() {
     CHECK(dePagina("asamblea") == "asamblea" && deTarjeta("carrusel") == "carruseles" && deTarjeta("mixer").empty(), "1: dueños");
     CHECK(deHerramienta("totem_crear") == "totems" && deHerramienta("record_start").empty() && deHerramienta("superres_plugins").empty(),
           "1: herramientas");
+
+    CHECK(excluidos().empty(), "7: de fábrica no falta ninguno");
+    CHECK((deLista("asistente,no_existe,pruebas") == Apagados{"agentes", "asistente", "atencion", "pruebas", "totems"}), "7: la lista de CMake");
+    CHECK(deLista("").empty(), "7: vacía, ninguno");
 
     Apagados a;
     CHECK((apagar(a, "asistente") == std::vector<std::string>{"agentes", "asistente", "atencion", "totems"}), "2: arrastra a los que dependen");

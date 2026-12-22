@@ -27,6 +27,10 @@
 // a nadie sin una sección que necesita. El archivo guarda lo APAGADO (no lo prendido):
 // un módulo que se agregue en una versión nueva aparece solo.
 //
+// UNA VERSIÓN MÁS CHICA (-DBA_MODULOS_EXCLUIDOS="asistente;pruebas" al configurar) deja
+// módulos afuera del todo: van siempre apagados, no se pueden prender y el paquete no lleva
+// lo que solo usaban ellos (cmake/BaModulos.cmake). De fábrica, ninguno.
+//
 // Los ids son para siempre: están en el archivo, en el MCP y en las opciones de
 // compilación. No se traducen ni se renombran.
 // ============================================================================
@@ -63,6 +67,11 @@ std::string deHerramienta(std::string_view herramienta);
 
 using Apagados = std::set<std::string>;
 
+/// Los que esta versión no trae (BA_MODULOS_EXCLUIDOS, con los que dependen de ellos).
+const Apagados& excluidos();
+/// "a,b" → {"a", "b"} con los que dependen de ellos; lo que no existe se ignora (lo frena CMake).
+Apagados deLista(std::string_view separadosPorComa);
+
 /// Suma los que dependen de uno apagado.
 Apagados normalizar(Apagados a);
 /// Apaga `id` y los que dependen de él. :returns: los que se apagaron recién (vacío: ya estaba, o no existe).
@@ -98,7 +107,7 @@ std::string iniciar(const std::filesystem::path& archivo);
 bool prendido(std::string_view id);
 /// Lo apagado en esta corrida.
 const Apagados& apagadosAhora();
-/// Lo guardado: lo que va a regir al próximo arranque. Desde cualquier hilo.
+/// Lo guardado (más lo que esta versión no trae): lo que va a regir al próximo arranque. Desde cualquier hilo.
 Apagados apagadosGuardados();
 /// Guarda para el próximo arranque. :returns: false si no se pudo escribir.
 bool ponerParaDespues(const Apagados& a);

@@ -83,11 +83,12 @@ ScrollView {
                 subtitulo: modelData.descripcion
                 extra: Toggle {
                     checked: fila.modelData.prendido
+                    visible: fila.modelData.incluido
                     onToggled: (w) => panel.error = panel.m.poner(fila.modelData.id, w)
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textFaint; font.pixelSize: 11
-                    text: qsTr("Qué se ahorra: %1").arg(fila.modelData.arranca)
+                    text: !fila.modelData.incluido ? qsTr("No incluido en esta versión") : qsTr("Qué se ahorra: %1").arg(fila.modelData.arranca)
                           + (fila.modelData.depende.length > 0 ? "\n" + qsTr("Necesita: %1").arg(fila.modelData.depende.join(", ")) : "")
                           + (fila.modelData.prendido !== fila.modelData.ahora
                              ? "\n" + (fila.modelData.prendido ? qsTr("Se prende al reiniciar") : qsTr("Se apaga al reiniciar")) : "")

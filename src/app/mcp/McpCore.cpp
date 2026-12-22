@@ -1082,11 +1082,19 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
     if (tool == nullptr) {
         if (const std::string modulo = moduloApagadoDe(name); !modulo.empty()) {
             const modulos::Modulo* m = modulos::porId(modulo);
+            const std::string nombre = m != nullptr ? ba::i18n::traducir("modulos", m->nombre) : modulo;
+            if (modulos::excluidos().count(modulo) != 0) {
+                ToolResult r = ToolResult::error(ba::i18n::llenar(
+                    ba::i18n::traducir("mcp", "'%1' es del módulo «%2», que esta versión del programa no trae."), {name, nombre}));
+                r.structured = json{{"modulo_no_incluido", modulo}};
+                finish(r);
+                return;
+            }
             ToolResult r = ToolResult::error(ba::i18n::llenar(
                 ba::i18n::traducir("mcp", "'%1' es del módulo «%2», que está apagado en este equipo. Para usarla, prendelo con "
                                           "`modulos_poner {\"id\": \"%3\", \"prendido\": true}` (o en Configuración → "
                                           "Módulos) y reiniciá el programa."),
-                {name, m != nullptr ? ba::i18n::traducir("modulos", m->nombre) : modulo, modulo}));
+                {name, nombre, modulo}));
             r.structured = json{{"modulo_apagado", modulo}};
             finish(r);
             return;

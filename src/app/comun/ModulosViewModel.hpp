@@ -25,7 +25,7 @@ class ModulosViewModel : public QObject {
     Q_OBJECT
     /// {id: true/false} de esta corrida.
     Q_PROPERTY(QVariantMap prendidos READ prendidos CONSTANT)
-    /// [{id, nombre, descripcion, arranca, depende (nombres), prendido, ahora}]
+    /// [{id, nombre, descripcion, arranca, depende (nombres), prendido, ahora, incluido}]
     Q_PROPERTY(QVariantList lista READ lista NOTIFY cambio)
     /// [{id, nombre, descripcion}]
     Q_PROPERTY(QVariantList perfiles READ perfiles CONSTANT)

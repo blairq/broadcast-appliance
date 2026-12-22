@@ -36,7 +36,8 @@ QVariantList ModulosViewModel::lista() const {
                            {"arranca", tr2(m.arranca)},
                            {"depende", depende},
                            {"prendido", guardado.count(m.id) == 0},
-                           {"ahora", modulos::prendido(m.id)}};
+                           {"ahora", modulos::prendido(m.id)},
+                           {"incluido", modulos::excluidos().count(m.id) == 0}};
     }
     return out;
 }
@@ -56,6 +57,7 @@ QString ModulosViewModel::poner(const QString& id, bool prendido) {
     arrastrados_.clear();
     const std::string cual = id.toStdString();
     if (modulos::porId(cual) == nullptr) return tr("No existe el módulo «%1»").arg(id);
+    if (prendido && modulos::excluidos().count(cual) != 0) return tr("«%1» no está incluido en esta versión del programa").arg(nombreDe(cual));
     modulos::Apagados a = modulos::apagadosGuardados();
     const std::vector<std::string> cambiaron = prendido ? modulos::prender(a, cual) : modulos::apagar(a, cual);
     if (cambiaron.empty()) return {};

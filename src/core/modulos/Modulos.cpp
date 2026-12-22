@@ -13,6 +13,10 @@
 #include <mutex>
 #include <system_error>
 
+#ifndef BA_MODULOS_EXCLUIDOS // lo pone src/core/CMakeLists.txt
+#define BA_MODULOS_EXCLUIDOS ""
+#endif
+
 namespace ba::modulos {
 
 namespace {
@@ -166,6 +170,22 @@ std::vector<std::string> prender(Apagados& a, std::string_view id) {
     return nuevos;
 }
 
+Apagados deLista(std::string_view lista) {
+    Apagados a;
+    while (!lista.empty()) {
+        const std::size_t c = lista.find(',');
+        const std::string id(lista.substr(0, c));
+        if (porId(id) != nullptr) a.insert(id);
+        lista = c == std::string_view::npos ? std::string_view() : lista.substr(c + 1);
+    }
+    return normalizar(std::move(a));
+}
+
+const Apagados& excluidos() {
+    static const Apagados a = deLista(BA_MODULOS_EXCLUIDOS);
+    return a;
+}
+
 const std::vector<Perfil>& perfiles() {
     static const std::vector<Perfil> p = [] {
         Apagados todos;
@@ -241,6 +261,7 @@ std::string iniciar(const std::filesystem::path& archivo) {
     Proceso& p = proceso();
     p.archivo = archivo;
     p.ahora = leer(archivo, &aviso);
+    p.ahora.insert(excluidos().begin(), excluidos().end());
     const std::lock_guard<std::mutex> l(p.mu);
     p.guardados = p.ahora;
     return aviso;
@@ -248,7 +269,7 @@ std::string iniciar(const std::filesystem::path& archivo) {
 
 bool prendido(std::string_view id) {
     const Apagados& a = proceso().ahora;
-    return a.empty() || a.count(std::string(id)) == 0;
+    return (a.empty() || a.count(std::string(id)) == 0) && (excluidos().empty() || excluidos().count(std::string(id)) == 0);
 }
 
 const Apagados& apagadosAhora() { return proceso().ahora; }
@@ -261,7 +282,8 @@ Apagados apagadosGuardados() {
 
 bool ponerParaDespues(const Apagados& a) {
     Proceso& p = proceso();
-    const Apagados n = normalizar(a);
+    Apagados n = normalizar(a);
+    n.insert(excluidos().begin(), excluidos().end());
     const std::lock_guard<std::mutex> l(p.mu);
     if (p.archivo.empty() || !guardar(p.archivo, n)) return false;
     p.guardados = n;

@@ -84,6 +84,24 @@ pregunta `ba::modulos::prendido("totems")`.
 referencia (la atención y los tótems a la voz, el control a la asamblea, el chat a YouTube).
 Construidos no trabajan, pero ocupan memoria. Para no crearlos hay que cortar antes esas ataduras.
 
+## Una versión más chica
+
+```bash
+cmake -DBA_MODULOS_EXCLUIDOS="asistente;pruebas" …
+```
+
+Los excluidos van siempre apagados, figuran como «No incluido en esta versión» y el paquete no
+lleva los componentes que solo usaban ellos. De fábrica no se excluye ninguno.
+
+| Excluir | Deja afuera (Mac) |
+|---|---|
+| `asistente` | `ba-modelo` y llama.cpp: unos 73 MB |
+| `pruebas` | hinchada: 22 MB |
+
+Los demás módulos no tienen componentes propios. El Python, los modelos de rostros, ONNX Runtime,
+Chrome y Craft los usa también el núcleo (`cmake/BaModulos.cmake` dice quién), así que no se sacan.
+El código de los módulos se sigue compilando en `ba-app`.
+
 ### Agregar un módulo
 
 1. Declararlo en el catálogo (el id es para siempre: está en el archivo de la gente y en el MCP).
