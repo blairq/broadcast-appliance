@@ -207,9 +207,9 @@ jobs:
           path: |
             extern
             !extern/.build-*
-          key: extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
+          key: extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/hinchada.sh', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
           # Con otro version.json cambia poco (lo que solo usa un módulo): se parte de lo que haya.
-          restore-keys: extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}-
+          restore-keys: extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/hinchada.sh', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}-
 
       - name: Dependencias (make deps-linux)
         run: |
@@ -321,9 +321,9 @@ jobs:
           path: |
             extern
             !extern/.build-*
-          key: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
+          key: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/hinchada.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
           # Con otro version.json cambia poco (lo que solo usa un módulo): se parte de lo que haya.
-          restore-keys: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-
+          restore-keys: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/hinchada.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-
 
       # deps-win incluye el Qt del host (moc/rcc/qmlcachegen corren en Linux).
       - name: Dependencias (make deps-win)

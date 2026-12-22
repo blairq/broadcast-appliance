@@ -375,3 +375,9 @@ GST_WIN_DEV_SHA := af0a0720692052aaf5fb0cf2847ef34a87016ef0f914328d516f049e6c86f
 
 # mlx-swift-lm (ba-modelo, la Mac): el commit fijado; los parches, en src/modelo-mac/parches/.
 MLX_SWIFT_LM_REV := ac6f5651a423b6ad9005332eed583dd336e59a53
+
+# --- hinchada (tools/deps/hinchada.sh) ---------------------------------------
+# El probador de carga de las pruebas de sala y de asamblea: otro proyecto nuestro
+# (https://github.com/broadcast-appliance/hinchada). El commit que se compila; para
+# actualizarla, cambiarlo por el nuevo.
+HINCHADA_COMMIT := 593782360353970c857f23b8b91deefb8777e1a9

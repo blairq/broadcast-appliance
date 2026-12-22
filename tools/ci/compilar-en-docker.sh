@@ -204,17 +204,15 @@ if [ "${SIMBOLOS:-0}" = 1 ]; then
     MONTAR_SIMBOLOS="-v $BA_SIMBOLOS:/simbolos"
 fi
 
-# hinchada (el probador de carga) sale de los paquetes del proyecto hermano de la Mac
-# (../hinchada/dist, o HINCHADA_DIR): se montan de solo lectura y deps-hinchada los toma de ahí.
-# Sin esto, adentro miraba /trabajo/hinchada (una copia vieja en el volumen) y el .zip de
-# Windows salía con esa.
-HINCHADA_HOST="${HINCHADA_DIR:-$(cd "$GITDIR/../.." && pwd)/hinchada}"
+# hinchada (el probador de carga) se compila desde su repositorio, en el commit fijado. Con
+# HINCHADA_DIR (para trabajar en hinchada) se toman los paquetes de esa carpeta: se montan de
+# solo lectura.
 MONTAR_HINCHADA=""
-if [ -d "$HINCHADA_HOST/dist" ]; then
+if [ -n "${HINCHADA_DIR:-}" ]; then
+    HINCHADA_HOST="$(cd "$HINCHADA_DIR" && pwd)"
+    [ -d "$HINCHADA_HOST/dist" ] || morir "no está $HINCHADA_HOST/dist (make -C $HINCHADA_HOST paquete)"
     case "$HINCHADA_HOST" in *" "*) morir "HINCHADA_DIR no puede tener espacios: $HINCHADA_HOST" ;; esac
     MONTAR_HINCHADA="-v $HINCHADA_HOST/dist:/hinchada/dist:ro -e HINCHADA_DIR=/hinchada"
-else
-    log "AVISO: no está $HINCHADA_HOST/dist: hinchada sale de lo que haya en el volumen"
 fi
 
 # El tablero web (WebAssembly, /control/app/) se arma en la Mac (make tablero-web) y no está

@@ -2,7 +2,7 @@
 # Lo incluye el Makefile de la raíz (las variables comunes están allá).
 
 .PHONY: deps deps-ndi-src deps-qt-host deps-webrtc deps-libyuv deps-lwip deps-sherpa-onnx \
-        deps-rostros _ba_baja deps-libvterm deps-fonts deps-cacert deps-pinggy deps-hinchada \
+        deps-rostros _ba_baja deps-libvterm deps-fonts deps-cacert deps-pinggy deps-hinchada deps-hinchada-win \
         deps-cloudflared-host deps-chrome-headless deps-fuentes-texto deps-clap deps-python \
         deps-herramientas deps-craft deps-src deps-mbedtls deps-nlohmann deps-samplerate deps-argon2 \
         deps-libdeflate deps-zxing deps-estaticas deps-estaticas-mac deps-estaticas-linux deps-estaticas-win \
@@ -46,10 +46,9 @@ deps:
 # versions.cmake, tools/deps/, el toolchain) ni lo que hay en extern/ (qué
 # dependencias y sus .version), no se vuelve a verificar nada (eran ~23 s de
 # sha256 de archivos bajados en cada build). SIN_CACHE=1 verifica todo.
-# hinchada no tiene versión fijada: sale de los paquetes de ../hinchada (HINCHADA_DIR), así que
-# la clave lleva su contenido (HINCHADA_HUELLA). Sin eso, un paquete nuevo de hinchada no
-# entraba nunca (el atajo veía todo igual y deps-hinchada no corría: el .zip de Windows salía
-# con la hinchada vieja).
+# Con HINCHADA_DIR, hinchada sale de los paquetes de esa carpeta: la clave lleva su contenido
+# (HINCHADA_HUELLA). Sin eso, un paquete nuevo no entraba nunca (el atajo veía todo igual y
+# deps-hinchada no corría: el .zip de Windows salía con la hinchada vieja).
 DEPS_ATAJO = python3 tools/ci/huellas.py atajo --entrada Makefile --entrada mk --entrada versions.cmake --entrada tools/deps \
 	--entrada cmake/estaticas --entrada cmake/mbedtls_user_config.h \
 	--entrada cmake/toolchains --centinelas $(EXTERNS_DIR) --texto "BA_ACCEPT_MSVC_LICENSE=$(BA_ACCEPT_MSVC_LICENSE)" \
@@ -231,21 +230,24 @@ deps-pinggy:
 	tools/deps/pinggy.sh
 
 # hinchada: el probador de carga WebRTC (prueba de sala y de asamblea, docs/funciones/PRUEBA-SALA.md y PRUEBA-ASAMBLEA.md).
-# Es un proyecto hermano (../hinchada, o HINCHADA_DIR): se toman sus paquetes ya armados
-# (`make -C ../hinchada paquete`) y quedan en extern/hinchada/<plataforma>; el bundle lo
-# lleva en bin/64bit/hinchada/. La Mac copia la carpeta del paquete; Linux y Windows, sus .tar.gz.
-HINCHADA_DIR ?= $(abspath $(CURDIR)/../hinchada)
+# Se compila desde su repositorio, en el commit fijado (HINCHADA_COMMIT, mk/versiones.mk), y queda en
+# extern/hinchada/<plataforma>; el bundle lo lleva en bin/64bit/hinchada/. deps-hinchada: la del host;
+# deps-hinchada-win: la de Windows, desde Linux.
+# Para trabajar en hinchada: HINCHADA_DIR=../hinchada toma los paquetes ya armados de esa carpeta
+# (`make -C ../hinchada paquete`): la Mac, la carpeta del paquete; Linux y Windows, sus .tar.gz.
+HINCHADA_DIR ?=
 # Lo que hay en sus paquetes (para la clave de DEPS_ATAJO): los .tar.gz y el VERSION del de la Mac.
-HINCHADA_HUELLA = $(shell cat $(HINCHADA_DIR)/dist/hinchada-*.tar.gz $(HINCHADA_DIR)/dist/hinchada-macos-arm64/VERSION 2>/dev/null | $(SHA256) | cut -c1-16)
+HINCHADA_HUELLA = $(if $(HINCHADA_DIR),$(shell cat $(HINCHADA_DIR)/dist/hinchada-*.tar.gz $(HINCHADA_DIR)/dist/hinchada-macos-arm64/VERSION 2>/dev/null | $(SHA256) | cut -c1-16),$(HINCHADA_COMMIT))
 ifneq ($(filter pruebas,$(BA_EXCLUIDOS)),)
-deps-hinchada:
+deps-hinchada deps-hinchada-win:
 	@echo "[deps] hinchada: esta versión no trae el módulo «pruebas»"
-else ifeq ($(shell uname -s)-$(shell uname -m),Linux-aarch64)
-# hinchada no arma paquete para Linux arm64 (sus paquetes: macos-arm64, linux-x86_64,
-# windows-x86_64): se dice y se sigue; CMake lo marca como faltante (ba_falta).
+else ifeq ($(HINCHADA_DIR),)
 deps-hinchada:
-	@echo "[deps] hinchada: SALTEADO en linux-aarch64: no hay paquete de hinchada para Linux arm64"
+	tools/deps/hinchada.sh $(HINCHADA_COMMIT) "" $(JOBS)
+deps-hinchada-win: deps-win-toolchain
+	tools/deps/hinchada.sh $(HINCHADA_COMMIT) windows-x86_64 $(JOBS)
 else
+deps-hinchada-win: deps-hinchada
 deps-hinchada:
 	@test -d "$(HINCHADA_DIR)/dist" || { echo "[deps] ERROR hinchada: no está $(HINCHADA_DIR)/dist ('make -C $(HINCHADA_DIR) paquete' o HINCHADA_DIR=…)" >&2; exit 1; }
 	@mkdir -p "$(EXTERNS_DIR)/hinchada"
