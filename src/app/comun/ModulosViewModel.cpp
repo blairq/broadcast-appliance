@@ -84,8 +84,8 @@ QString ModulosViewModel::ponerPerfil(const QString& id) {
 QString ModulosViewModel::ponerLiviana(bool si) {
     if (!aplicar_) return tr("Todavía no se puede: el programa está abriendo");
     // La vista previa, más chica: a 640 se ve bien en una notebook y son cuatro veces menos
-    // píxeles que los de fábrica. Rige al próximo arranque (los otros, ya).
-    return aplicar_({{"interfaz.efectos", !si}, {"interfaz.precargarPaginas", !si}, {"video.previewDescansa", si}, {"ui.previewWidth", si ? 640 : 1280}});
+    // píxeles que los de fábrica. Rige al próximo arranque (los otros dos, ya).
+    return aplicar_({{"interfaz.efectos", !si}, {"interfaz.precargarPaginas", !si}, {"ui.previewWidth", si ? 640 : 1280}});
 }
 
 void ModulosViewModel::ajustesAplicados() {

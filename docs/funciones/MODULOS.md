@@ -55,17 +55,20 @@ Apagar uno apaga los que dependen de él; prenderlo prende lo que necesita.
 
 ## Interfaz liviana
 
-El botón **Interfaz liviana** de la misma sección pone cuatro ajustes juntos. Se pueden cambiar de
-a uno en Apariencia y en Video:
+El botón **Interfaz liviana** de la misma sección pone tres ajustes juntos. Se pueden cambiar de
+a uno en Apariencia:
 
 | Ajuste | De fábrica | Liviana | Qué hace |
 |---|---|---|---|
 | `interfaz.efectos` | sí | no | el desenfoque y la sombra de las tarjetas. Apagado no se crean: quedan sobre un fondo casi opaco |
 | `interfaz.precargarPaginas` | sí | no | arma las páginas en segundo plano al abrir. Apagado, cada una se arma la primera vez que se abre |
-| `video.previewDescansa` | no | sí | deja de componer el PREVIEW de cada salida cuando nadie lo mira; vuelve solo al mirarlo. El corte no pasa por ahí |
 | `ui.previewWidth` | 1280 | 640 | el ancho de las vistas previas (pide reiniciar) |
 
 Nada de esto cambia lo que sale al aire ni lo que se graba.
+
+Aparte, en Video, está `video.previewDescansa` («El preview descansa si nadie lo mira»): apagado
+de fábrica, y el botón no lo toca. Deja de componer el PREVIEW de cada salida mientras nadie lo
+mira. El corte no pasa por esa composición, pero no está demostrado que no cambie nada al aire.
 
 ## Cómo está hecho
 

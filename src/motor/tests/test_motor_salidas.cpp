@@ -329,9 +329,9 @@ int main() {
 
     // EL PREVIEW DESCANSA. Nadie lo mira: no hay composición. El take, con él descansando y con
     // él despierto, tarda lo mismo y nunca muestra otra cosa que la que sale o la que entra…
-    // salvo un cuadro NEGRO que sale en más o menos la mitad de los cortes, dormido o despierto
-    // (medido 2026-12-22: 29 de 48 dormido, 24 de 48 despierto). Es anterior a esto y está sin
-    // arreglar: se cuenta y se imprime. Por eso el ajuste viene apagado de fábrica.
+    // salvo un cuadro NEGRO que sale en cerca de dos de cada tres cortes de este test, dormido o
+    // despierto. Es de antes: en 0e17e479, 33 de 48 cortes, en la vista y también en la grabación
+    // (2026-12-22). Está sin arreglar: se cuenta y se imprime. Por eso el ajuste viene apagado.
     {
         ba::ajustes::poner("video.previewDescansa", true);
         const auto descansa = [&m]() { return m.estado()["salidas"]["principal"]["video"]["preview"].value("descansa", false); };
