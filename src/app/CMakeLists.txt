@@ -378,18 +378,25 @@ if(BA_APP_QT_OK)
                 comun/ModulosViewModel.hpp comun/ModulosViewModel.cpp comun/Restante.hpp comun/UsoCpu.hpp comun/UsoPorVistas.hpp
                 ui/CapturaError.hpp ui/ListaConClave.hpp ui/ListaObjetos.hpp ui/ListaObjetos.cpp
                 ui/JsonListModel.hpp ui/JsonListModel.cpp ui/FiltroCatalogo.hpp ui/FiltroCatalogo.cpp
-                arranque/ArchivoConfig.hpp)
+                arranque/ArchivoConfig.hpp
+                # De un área por su tema, pero sin ninguna dependencia de áreas y usadas por varias:
+                # viven en su carpeta y se compilan acá, así nadie cruza de área para incluirlas.
+                escenas/RefEscena.hpp plugins/Hijo.hpp plugins/Hijo.cpp dispositivos/Conocidos.hpp
+                dispositivos/Conocidos.cpp camaras/SincroLabios.hpp camaras/SincroLabios.cpp
+                evento/Padron.hpp evento/Padron.cpp asamblea/Cuerpo.hpp asamblea/Cuerpo.cpp
+                agent/Vocabulario.hpp agent/Vocabulario.cpp)
     list(APPEND BA_APP_BIBLIOTECAS ba_app_base)
 
-    # El HTTPS propio y lo que lo usa sin depender de ningún área (nivel 1.5, como
+    # El HTTPS propio y lo que lo usa sin depender de ningún área (nivel 1.6, sobre
     # ba_app_base): el cliente (mbedTLS), las descargas, las guías de las cuentas, la
     # captura de páginas web y la prueba de capacidad. net/AccesoRemoto (el túnel visto
     # desde la interfaz: usa evento, sala, emision, plugins y ui) sigue en ba-app.
-    ba_biblioteca(ba_app_net NIVEL 1.5
-        DEPENDE ba_app_comun ba_core mbedtls mbedx509 mbedcrypto Qt6::Core Qt6::Gui
+    ba_biblioteca(ba_app_net NIVEL 1.6
+        DEPENDE ba_app_comun ba_app_base ba_core mbedtls mbedx509 mbedcrypto Qt6::Core Qt6::Gui Qt6::Network
         FUENTES net/HttpsClient.hpp net/HttpsClient.cpp net/AsyncHttp.hpp net/Credentials.hpp
                 net/AccountGuides.hpp net/AccountGuides.cpp net/CapturaWeb.hpp net/CapturaWeb.cpp
-                net/ClienteCapacidad.hpp net/ClienteCapacidad.cpp net/Descargas.hpp net/Descargas.cpp)
+                net/ClienteCapacidad.hpp net/ClienteCapacidad.cpp net/Descargas.hpp net/Descargas.cpp
+                agent/Notificador.hpp agent/Notificador.cpp) # los avisos por la red (Telegram…), sin nada del agente
     ba_biblioteca_completa(ba_app_net net "/AccesoRemoto\\.cpp$")
     list(APPEND BA_APP_BIBLIOTECAS ba_app_net)
 
@@ -401,7 +408,7 @@ if(BA_APP_QT_OK)
                 evento/Documentos.cpp evento/Evento.cpp evento/EventoStore.cpp evento/EventoWeb.cpp
                 evento/FotosConfig.cpp evento/Historico.cpp evento/Linea.cpp evento/LineaEdicion.cpp
                 evento/LineaIntercambio.cpp evento/LineaPlantillas.cpp evento/LineaProductor.cpp
-                evento/LineaVista.cpp evento/Padron.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
+                evento/LineaVista.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
                 evento/TiposDeCue.cpp)
     ba_biblioteca_completa(ba_app_evento evento)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_evento)
@@ -430,7 +437,7 @@ if(BA_APP_QT_OK)
     # ui/ que sigue en ba-app: lo resuelve quien enlaza, con ba_app_sala DESPUÉS de esta.
     ba_biblioteca(ba_app_asamblea NIVEL 2
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Network
-        FUENTES asamblea/Bancas.cpp asamblea/ConferenciaDcn.cpp asamblea/Cuerpo.cpp asamblea/CuerpoViewModel.cpp
+        FUENTES asamblea/Bancas.cpp asamblea/ConferenciaDcn.cpp asamblea/CuerpoViewModel.cpp
                 asamblea/Debate.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
                 asamblea/Presidencia.cpp asamblea/PruebaAsambleaReglas.cpp asamblea/Quorum.cpp
                 asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/SesionRemota.cpp
@@ -508,10 +515,10 @@ if(BA_APP_QT_OK)
                 agent/ArgumentosLocales.cpp agent/ChatEnVivo.cpp agent/ChatEnVivoFuentes.cpp agent/ControlSistema.cpp
                 agent/Despachador.cpp agent/DiscoAgentes.cpp agent/EntradasAlarmas.cpp agent/EnvioOpencode.cpp agent/EstadoIA.cpp
                 agent/FlujosTexto.cpp agent/HijosDeLaApp.cpp agent/Lanzamiento.hpp agent/Mirada.cpp
-                agent/MiradaCuerpo.cpp agent/ModeloPropio.cpp agent/ModelosLocales.cpp agent/Notificador.cpp
+                agent/MiradaCuerpo.cpp agent/ModeloPropio.cpp agent/ModelosLocales.cpp
                 agent/Reconocedores.cpp agent/Roles.cpp agent/RotuloTraduccionConfig.cpp
                 agent/ServidorModeloLocal.cpp agent/ServidorOpencode.cpp agent/SesionesEvento.cpp
-                agent/Subtitulos.cpp agent/SubtitulosCC.cpp agent/Traductor.cpp agent/Vocabulario.cpp
+                agent/Subtitulos.cpp agent/SubtitulosCC.cpp agent/Traductor.cpp
                 agent/VocesRack.cpp agent/Voz.cpp agent/VozIdioma.hpp agent/VozPrompter.cpp agent/VozPrompterPlan.cpp
                 registro/AgenteRegistro.cpp registro/AgenteTotem.cpp registro/ConexionesTotem.cpp
                 registro/Conversacion.cpp registro/RitmoTotem.cpp registro/Totems.cpp)
@@ -570,8 +577,7 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_equipos NIVEL 2
         DEPENDE ba_app_net ba_app_base ba_app_comun ba_core ${_ba_equipos_gst} nlohmann_json::nlohmann_json
                 Qt6::Core Qt6::Gui Qt6::Network Qt6::Multimedia Qt6::Qml Qt6::Quick
-        FUENTES camaras/SincroLabios.cpp
-                dispositivos/Conocidos.cpp dispositivos/Dispositivos.cpp dispositivos/Drivers.cpp
+        FUENTES dispositivos/Dispositivos.cpp dispositivos/Drivers.cpp
                 dispositivos/Onvif.cpp dispositivos/Registro.cpp dispositivos/SondaAsio.cpp
                 dispositivos/SondaDrivers.cpp dispositivos/SondaGst.cpp dispositivos/SondaReal.hpp
                 dispositivos/Sondeo.cpp
