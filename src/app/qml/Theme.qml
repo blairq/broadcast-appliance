@@ -26,6 +26,8 @@ QtObject {
     readonly property color textDim: "#a2a2aa"
     readonly property color textFaint: "#6c6c74"
     readonly property color glassTint: Qt.rgba(0.08, 0.08, 0.09, 0.42)
+    /// La base de las tarjetas sin vidrio (interfaz.efectos apagado): se tiene que leer sola.
+    readonly property color fondoTarjeta: Qt.rgba(0.075, 0.075, 0.09, 0.92)
     readonly property color glassBorder: Qt.rgba(1, 1, 1, 0.13)
     readonly property color glassHighlight: Qt.rgba(1, 1, 1, 0.07)
     readonly property color field: Qt.rgba(1, 1, 1, 0.07)

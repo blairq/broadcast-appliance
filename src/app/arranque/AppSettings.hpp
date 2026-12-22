@@ -141,7 +141,7 @@ struct AppConfig {
     TransitionConfig transition;
     std::string theme = "dark"; ///< "dark" | "light" | "system"
     std::string balistica = "pico"; ///< medidores: pico | ppm (EBU IIb) | vu
-    int previewWidth = 960;
+    int previewWidth = 1280;
     bool mcpEnabled = true; ///< servidor MCP (asistente de IA) en 127.0.0.1
     int mcpPort = 8790;
     /// Aprobacion humana de acciones del asistente: "invitados" (si leyo
