@@ -68,8 +68,7 @@ case "$SO" in
         ARGS=(-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++) ;;
     windows)
         [ -f "$ROOT/extern/msvc/.version" ] || morir "falta el toolchain de Windows (make deps-win-toolchain)"
-        ARGS=(-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/windows-clang-cl.cmake
-              "-DBA_WIN_LLVM=$ROOT/extern/toolchain/llvm/bin" "-DBA_WINSYSROOT=$ROOT/extern/msvc") ;;
+        ARGS=(-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/windows-clang-cl.cmake) ;;
 esac
 
 B="$ROOT/extern/.build-hinchada/$PLAT"
@@ -84,6 +83,12 @@ git -C "$B" -c advice.detachedHead=false checkout -q FETCH_HEAD
 log "$PLAT: compilando"
 # Sin las variables del make de afuera (BUILD, JOBS, EXTERN… son de los dos).
 env -u MAKEFLAGS -u MAKEOVERRIDES -u MFLAGS make -C "$B" deps SO="$SO" HINCHADA_CACHE="$ROOT/extern/.downloads"
+if [ "$SO" = windows ]; then
+    # Donde su toolchain los busca. Con -DBA_WIN_LLVM=… no alcanza: CMake no se lo pasa a las
+    # pruebas del compilador (try_compile).
+    ln -s "$ROOT/extern/toolchain" "$B/extern/toolchain"
+    ln -s "$ROOT/extern/msvc" "$B/extern/msvc"
+fi
 (
     cd "$B"
     cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -Wno-dev "${ARGS[@]+"${ARGS[@]}"}"
