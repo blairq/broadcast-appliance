@@ -361,3 +361,5 @@ QPointer<Hijo> Hijo::correr(QObject* dueno, const QString& programa, const QStri
 }
 
 } // namespace ba::app::plugins
+
+#include "moc_Hijo.cpp"
