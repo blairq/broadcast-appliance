@@ -370,25 +370,28 @@ void LineaViewModel::miniaturas(const std::map<std::string, ln::FuenteMini>& pre
     }
 }
 
-/// Las fotos: de a una, la más vieja de las que alguna caja muestra y ya cumplió sus 20 s. Manda
+/// Las fotos: de a una, la más vieja de las que alguna caja muestra y ya cumplió su tiempo
+/// (20 s, o más si hay muchas escenas a la vista: cada foto compone una escena entera). Manda
 /// la caja, no el presupuesto: las tarjetas de escenas piden foto también de la que está al aire,
 /// de la que sigue y de las que no están en el guion.
 void LineaViewModel::fotosPedidas(int64_t ahora) {
     if (fotoEnCurso_) return;
     static const QString kFoto = QStringLiteral("foto:");
     std::string cual;
-    int64_t masVieja = 0;
+    int64_t masVieja = 0, aLaVista = 0;
     for (const QString& que : miran_.usados()) {
         if (!que.startsWith(kFoto)) continue;
+        ++aLaVista;
         const std::string escena = que.mid(kFoto.size()).toStdString();
         const auto ya = fotoMs_.find(escena);
         const int64_t de = ya != fotoMs_.end() ? ya->second : 0;
-        if (escena.empty() || (de != 0 && ahora - de < kFotoCadaMs)) continue;
+        if (escena.empty() || (de != 0 && ahora - de < fotoCadaMs_)) continue;
         if (cual.empty() || de < masVieja || (de == masVieja && escena < cual)) {
             cual = escena;
             masVieja = de;
         }
     }
+    fotoCadaMs_ = std::max(kFotoCadaMs, aLaVista * kFotoPorEscenaMs);
     if (!cual.empty()) tomarFoto(cual);
 }
 
@@ -427,14 +430,14 @@ void LineaViewModel::tomarFoto(const std::string& escena) {
                     int& negras = yo->fotosNegras_[escena];
                     negras = negra ? negras + 1 : 0;
                     if (img.isNull() || (negra && negras <= kFotoNegras)) {
-                        yo->fotoMs_[escena] = ahoraMs() - kFotoCadaMs + kFotoReintentoMs;
+                        yo->fotoMs_[escena] = ahoraMs() - yo->fotoCadaMs_ + kFotoReintentoMs;
                         return;
                     }
                     yo->fotos_[QString::fromStdString(escena)] = img;
                     emit yo->fotosChanged();
                 },
                 Qt::QueuedConnection);
-        });
+        }, true);
     });
 }
 
@@ -497,7 +500,7 @@ void LineaViewModel::miniaturasConGraficos(const ln::SalidaResuelta& sr, int64_t
         // La foto de la escena: la que hay o una nueva (de a una, cada 20 s).
         const QString qe = QString::fromStdString(escena);
         const auto ya = fotoMs_.find(escena);
-        if (!fotoEnCurso_ && (ya == fotoMs_.end() || ahora - ya->second >= kFotoCadaMs)) tomarFoto(escena);
+        if (!fotoEnCurso_ && (ya == fotoMs_.end() || ahora - ya->second >= fotoCadaMs_)) tomarFoto(escena);
         if (!fotos_.contains(qe)) continue;
         const QImage foto = fotos_.value(qe).value<QImage>();
         if (foto.isNull()) continue;

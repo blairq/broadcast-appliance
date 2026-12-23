@@ -56,7 +56,7 @@ class VistasYMedicion {
     bool vistasSinMirar() const { return vistasSinMirar_; }
 
     // --- Capturas -------------------------------------------------------------------------
-    void capturarAparte(const std::string& name, int maxWidth, BroadcastEngine::Captura listo);
+    void capturarAparte(const std::string& name, int maxWidth, BroadcastEngine::Captura listo, bool soltarla);
     std::string prepararCaptura(const std::string& name, int maxWidth, std::string& clave, int& w, int& h,
                                 bool& esEscena) const;
     std::string capturarVista(const std::string& clave, int w, int h, bool esEscena, std::vector<std::uint8_t>& rgba,

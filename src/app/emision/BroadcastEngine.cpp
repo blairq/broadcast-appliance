@@ -907,7 +907,9 @@ std::string BroadcastEngine::scenePreviewName(const std::string& canal) const { 
 bool BroadcastEngine::renderScenePreview(const std::string& canal, motor::Cuadro& out, std::uint64_t& serial) {
     return vistas_->renderScenePreview(canal, out, serial);
 }
-void BroadcastEngine::capturarAparte(const std::string& name, int maxWidth, Captura listo) { vistas_->capturarAparte(name, maxWidth, std::move(listo)); }
+void BroadcastEngine::capturarAparte(const std::string& name, int maxWidth, Captura listo, bool soltarla) {
+    vistas_->capturarAparte(name, maxWidth, std::move(listo), soltarla);
+}
 std::string BroadcastEngine::prepararCaptura(const std::string& name, int maxWidth, std::string& clave, int& w, int& h,
                                              bool& esEscena) const {
     BA_TURNO;
