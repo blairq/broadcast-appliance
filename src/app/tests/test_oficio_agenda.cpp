@@ -175,6 +175,13 @@ void loPublico() {
     p = agenda::publico(g.datos, a(14, 8, 0));
     CHECK(charla(p, "c2")["documento"] == "doc-1", "con permiso, sí");
     CHECK(p["sinPublicar"].empty(), "y no se saca");
+
+    g.hacer("cambiar", {{"id", "c2"}, {"video", "https://ejemplo.invalid/v"}}, a(14, 8, 0));
+    CHECK(charla(agenda::publico(g.datos, a(14, 8, 0)), "c2")["video"] == "", "un video cargado sin permiso no sale en la página");
+    g.hacer("cambiar", {{"id", "c2"}, {"publicarVideo", true}}, a(14, 8, 0));
+    CHECK(charla(agenda::publico(g.datos, a(14, 8, 0)), "c2")["video"] == "https://ejemplo.invalid/v", "con permiso, sí");
+    g.hacer("cambiar", {{"id", "c2"}, {"publicarVideo", false}}, a(14, 8, 0));
+    CHECK(charla(agenda::publico(g.datos, a(14, 8, 0)), "c2")["video"] == "", "si lo retira, se va");
     CHECK(p["auspiciantes"][0]["nombre"] == "Molino Sur", "el auspiciante sale");
 }
 
