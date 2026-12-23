@@ -192,6 +192,24 @@ void auspiciantes() {
     CHECK(s["veces"] == 2 && s["segundos"] == 240, "dos veces, cuatro minutos");
 }
 
+/// Con su escena dicha, se cuenta solo: la que ve el público entra y la que no, sale.
+void auspiciantesPorEscena() {
+    Agenda g = unDia();
+    g.hacer("auspiciante", {{"nombre", "Molino Sur"}, {"escena", "Marcas"}}, a(14, 8, 0));
+    g.hacer("auspiciante", {{"nombre", "Banco Ribera"}}, a(14, 8, 0));
+    const auto cuenta = [&](int i, int h, int mi) { return agenda::calcular(g.datos, a(14, h, mi))["auspiciantes"][i]; };
+    g.hacer("auspicio", {{"id", "a2"}, {"puesto", true}}, a(14, 9, 0));
+    CHECK(g.hacer("auspicio_escena", {{"escena", "Marcas"}}, a(14, 9, 0)), "sale su escena");
+    g.hacer("auspicio_escena", {{"escena", "Marcas"}}, a(14, 9, 1)); // la misma: no cuenta otra vez
+    CHECK(cuenta(0, 9, 2)["veces"] == 1 && cuenta(0, 9, 2)["total"] == 120, "una vez, dos minutos");
+    g.hacer("auspicio_escena", {{"escena", "General"}}, a(14, 9, 3));
+    CHECK(cuenta(0, 9, 30)["total"] == 180, "al cambiar de escena, para");
+    CHECK(cuenta(1, 9, 3)["total"] == 180, "el que se cuenta a mano sigue como estaba");
+    g.hacer("auspicio_escena", {{"escena", ""}}, a(14, 9, 4));
+    CHECK(cuenta(0, 9, 30)["veces"] == 1, "sin nadie mirando, nada");
+    CHECK(agenda::publico(g.datos, a(14, 9, 30)).dump().find("Marcas") == std::string::npos, "la escena no se publica");
+}
+
 void enElPrograma() {
     const ba::app::oficio::Oficio& o = *ba::app::oficio::buscar("agenda");
     json d = o.vacio();
@@ -271,6 +289,7 @@ int main() {
     acciones();
     loPublico();
     auspiciantes();
+    auspiciantesPorEscena();
     enElPrograma();
     std::printf(g_fallos == 0 ? "OK\n" : "%d fallos\n", g_fallos);
     return g_fallos == 0 ? 0 : 1;

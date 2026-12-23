@@ -2,14 +2,11 @@
 #include "ui/OficioViewModel.hpp"
 
 #include "arranque/ArchivoConfig.hpp"
-#include "evento/TemaEvento.hpp"
-#include "i18n/I18nTexto.hpp"
 #include "ui/RotuladorViewModel.hpp"
 
 #include <QDir>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QUrl>
 #include <QVariantList>
 
 namespace ba::app {
@@ -258,17 +255,6 @@ QString OficioViewModel::guardarArchivo(const QString& cual) {
     if (carpeta.empty()) carpeta = p_.datos;
     return QDir::toNativeSeparators(
         QString::fromStdWString(mesa_->guardarArchivo(carpeta, cual.toStdString(), momento()).wstring()));
-}
-
-QVariantMap OficioViewModel::subirImagen(const QString& origen) {
-    namespace fs = std::filesystem;
-    const auto fallo = [](const QString& e) { return QVariantMap{{"archivo", ""}, {"error", e}}; };
-    const fs::path evento = p_.carpetaEvento ? p_.carpetaEvento() : fs::path{};
-    if (evento.empty()) return fallo(tr("No hay ningún evento abierto."));
-    const QString ruta = origen.startsWith("file:") ? QUrl(origen).toLocalFile() : origen;
-    const evento::RecursoCopiado r = evento::copiarImagenWeb(evento, fs::path(ruta.toStdWString()));
-    if (!r.error.empty()) return fallo(QString::fromStdString(ba::i18n::traducir("evento", r.error.c_str())));
-    return {{"archivo", QString::fromStdString(r.archivo)}, {"error", ""}};
 }
 
 } // namespace ba::app

@@ -23,6 +23,12 @@ Guiada {
         Studio.salidas.placaUi(true, despues ? qsTr("Volvemos a las %1").arg(despues.horaEstimada) : qsTr("Pausa"), "", 600)
         Studio.notify(qsTr("La placa tapa la imagen, no el sonido: cerrá los micrófonos."), "info")
     }
+    /// La escena que ve el público, para contar solo los logos: al aire o grabando, y sin una placa encima.
+    readonly property string escenaVista: (Studio.aire.transmitiendo || Studio.aire.recording) && !Studio.salidas.placa.placa ? Studio.currentScene : ""
+    readonly property string escenasConLogo: (agenda.auspiciantes || []).map(a => a.escena || "").join("|")
+    function contarLogos() { if (escenasConLogo.replace(/\|/g, "") !== "") hacer("auspicio_escena", { escena: escenaVista, sinDeshacer: true }) }
+    onEscenaVistaChanged: contarLogos()
+    onEscenasConLogoChanged: contarLogos()
     /// Empezar la que sigue o terminar la que está. Terminar antes de tiempo se pregunta: la barra
     /// espaciadora hace lo mismo que el botón.
     function botonPrincipal() {
@@ -88,8 +94,7 @@ Guiada {
           ayuda: qsTr("Generá la página del evento, abrí la inscripción y pasá el enlace."),
           piezas: [
             { que: "control:PanelEventoWeb", titulo: qsTr("Página del evento"), ancho: 3 },
-            [ { que: "trabajo:Inscripcion", titulo: qsTr("Inscripción"), ancho: 2 },
-              { que: "trabajo:Auspiciantes", titulo: qsTr("Auspiciantes"), ancho: 2, alto: 2 } ] ] },
+            { que: "trabajo:Auspiciantes", titulo: qsTr("Auspiciantes"), ancho: 2 } ] },
         { titulo: qsTr("Oradores"),
           ayuda: qsTr("Probá a cada uno antes de que le toque: cámara, sonido y láminas. Los que hablan a distancia entran con el enlace."),
           piezas: [

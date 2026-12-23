@@ -120,7 +120,6 @@ Bloque {
             placeholderText: qsTr("Otro mensaje, y Enter")
             color: Theme.text; placeholderTextColor: Theme.textDim
             font { family: Theme.font; pixelSize: 14 }
-            background: Rectangle { implicitHeight: 34; radius: 10; color: Theme.field; border.color: propio.activeFocus ? Theme.text : Theme.glassBorder }
             Accessible.name: qsTr("Mensaje en su reloj")
             onAccepted: if (text.trim() !== "") mensajes.mandar(text.trim())
         }
