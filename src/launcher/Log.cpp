@@ -45,22 +45,22 @@ std::string timestamp() {
 }
 } // namespace
 
-void Log::init(const std::string& path) {
+void Log::init(const std::filesystem::path& path) {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (g_file) {
         std::fclose(g_file);
         g_file = nullptr;
     }
+    std::error_code ec;
+    std::filesystem::create_directories(path.parent_path(), ec); // si falla, lo dice el fopen
 #if defined(_WIN32)
-    // En Windows el launcher es GUI (sin consola); el archivo es el canal
-    // primario. std::ofstream con ruta UTF-8 no siempre funciona, asi que se
-    // usa fopen con la ruta ANSI (suficiente para Logs/launcher.log relativo).
-    g_file = std::fopen(path.c_str(), "a");
+    // En Windows el launcher es GUI (sin consola): el archivo es el canal primario.
+    g_file = _wfopen(path.c_str(), L"a");
 #else
     g_file = std::fopen(path.c_str(), "a");
 #endif
     if (!g_file) {
-        std::fprintf(stderr, "[log] no se pudo abrir %s; solo stderr\n", path.c_str());
+        std::fprintf(stderr, "[log] no se pudo abrir el registro (%s); solo stderr\n", path.filename().string().c_str());
     }
 }
 
