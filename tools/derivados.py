@@ -55,13 +55,27 @@ def _para_que(v: dict) -> str:
     return f.read_text(encoding="utf-8").splitlines()[0].removeprefix("// ")
 
 
+# Las capturas del programa andando: versiones/<id>/capturas/<archivo>.png (las que haya, en este orden).
+CAPTURAS = {
+    "inicio": "Al abrir: elegís una plantilla o seguís con lo guardado.",
+    "trabajo": "Trabajando: lo que se ve y lo propio del oficio, en una pantalla.",
+    "preparar": "Preparar, paso a paso.",
+    "temas": "Los temas: se cambian con un toque.",
+}
+
+
+def _capturas(v: dict) -> str:
+    hay = [(n, que) for n, que in CAPTURAS.items() if (VERSIONES / v["id"] / "capturas" / f"{n}.png").is_file()]
+    return "".join(f"\n![{que}](capturas/{n}.png)\n\n*{que}*\n" for n, que in hay)
+
+
 def readme(v: dict) -> str:
     titulos = _titulos()
     lista = "\n".join(f"- {titulos[p]}" for p in v["plantillas"])
     return f"""# {v["nombre"]}
 
 {_para_que(v)}
-
+{_capturas(v)}
 Es una versión de [Broadcast Appliance](https://github.com/blairq/broadcast-appliance): el mismo motor,
 con una ventana ordenada por pasos y solo lo que hace falta. Trae las plantillas de:
 
