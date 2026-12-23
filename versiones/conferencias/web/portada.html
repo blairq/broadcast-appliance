@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es" data-ev="publico">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{titulo}}</title>
+  <meta name="description" content="{{descripcion}}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{titulo}}" />
+  <meta property="og:description" content="{{descripcion}}" />
+  <link rel="stylesheet" href="/evento/_/oficio.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="/evento/_/propio/estilo.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <!-- La página del congreso: una sola para antes, durante y después. Quien entra viene por una
+       charla: primero, qué hay ahora en cada sala; después, el programa con la hora de verdad. Las
+       secciones se llenan solas con la agenda del programa (pagina.js) y las vacías no se ven. -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/vivo.js" defer></script>
+  <script src="/evento/_/oficio.js" defer></script>
+  <script src="/evento/_/propio/pagina.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido" data-i18n="Saltar al contenido">Saltar al contenido</a>
+  <div class="aviso" data-vivo-si="aviso" data-vivo="aviso" hidden></div>
+
+  <header class="portada">
+    <div class="portada-texto">
+      <h1 data-vivo="nombre">{{titulo}}</h1>
+      <p class="bajada" data-parte><span data-caja="bajada"></span></p>
+      <p class="cuando" data-parte><span data-caja="cuando"></span></p>
+    </div>
+    <div class="ahora" data-parte hidden><div data-caja="ahora"></div></div>
+  </header>
+
+  <nav class="indice" aria-label="Secciones" data-i18n-aria-label="Secciones">
+    <a href="#vivo" data-i18n="En vivo">En vivo</a>
+    <a href="#programa" data-i18n="Programa">Programa</a>
+    <a href="#videos" data-i18n="Videos">Videos</a>
+    <a href="#preguntas" data-i18n="Preguntas">Preguntas</a>
+    <a href="#oradores" data-i18n="Oradores">Oradores</a>
+    <a href="#sede" data-i18n="Cómo llegar">Cómo llegar</a>
+  </nav>
+
+  <main id="contenido">
+    <section id="vivo" class="vivo" data-vivo-si="vivos" hidden>
+      <h2 data-i18n="En vivo">En vivo</h2>
+      <div data-vivo="reproductor"></div>
+      <nav class="plataformas" data-vivo="vivos" aria-label="Verlo en cada plataforma" data-i18n-aria-label="Verlo en cada plataforma"></nav>
+    </section>
+
+    <section id="programa" hidden>
+      <h2 data-i18n="Programa">Programa</h2>
+      <div data-caja="filtros"></div>
+      <div data-caja="programa"></div>
+    </section>
+
+    <section id="videos" hidden>
+      <h2 data-i18n="Para volver a ver">Para volver a ver</h2>
+      <div data-caja="videos"></div>
+    </section>
+
+    <section id="preguntas" data-vivo-si="preguntas-o-participar" hidden>
+      <h2 data-i18n="Preguntas del público">Preguntas del público</h2>
+      <ul class="preguntas" data-vivo="preguntas" data-vivo-si="preguntas" hidden></ul>
+      <p class="botones"><a class="boton" data-vivo-href="publico" hidden data-i18n="Hacer una pregunta">Hacer una pregunta</a></p>
+    </section>
+
+    <section id="oradores" hidden>
+      <h2 data-i18n="Oradores">Oradores</h2>
+      <div data-caja="oradores"></div>
+    </section>
+
+    <section id="avisos" hidden>
+      <h2 data-i18n="Para tener en cuenta">Para tener en cuenta</h2>
+      <div data-caja="avisos"></div>
+    </section>
+
+    <section id="enlaces" hidden>
+      <h2 data-i18n="Enlaces útiles">Enlaces útiles</h2>
+      <div data-caja="enlaces"></div>
+    </section>
+
+    <section id="sede" hidden>
+      <h2 data-i18n="Cómo llegar">Cómo llegar</h2>
+      <div data-caja="sede"></div>
+    </section>
+
+    <section id="auspiciantes" hidden>
+      <h2 data-i18n="Con el apoyo de">Con el apoyo de</h2>
+      <div data-caja="auspiciantes"></div>
+    </section>
+  </main>
+
+  <footer class="pie"><p data-i18n="Si algo se atrasa, los horarios de esta página se corren solos.">Si algo se atrasa, los horarios de esta página se corren solos.</p></footer>
+</body>
+</html>
