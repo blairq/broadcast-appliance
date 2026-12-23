@@ -70,8 +70,7 @@ inline std::string claveDeDatos(const std::filesystem::path& datos) {
 
 /// La clave de este proceso: la de BA_DATA_ROOT; "" sin esa variable.
 inline std::string claveInstancia() {
-    const char* env = std::getenv(kDataRootEnv);
-    const std::string raiz = env != nullptr ? env : "";
+    const std::string raiz = leerEntorno(kDataRootEnv);
     if (raiz.empty()) return {};
     // Resolver la ruta toca el disco: se recuerda la última (los tests cambian la variable).
     static std::mutex m;

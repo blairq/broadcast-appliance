@@ -14,6 +14,7 @@
 // ============================================================================
 #include "escritorio/control.hpp"
 #include "platform/Hilo.hpp"
+#include "platform/Paths.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -128,9 +129,9 @@ bool esUtf8(const std::string& s) {
 }
 
 std::string desdeAnsi(const std::string& s) {
-    const int n = MultiByteToWideChar(CP_ACP, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
+    const int n = MultiByteToWideChar(ba::platform::paginaDelSistema(), 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
     std::wstring w(static_cast<size_t>(std::max(0, n)), L'\0');
-    if (n > 0) MultiByteToWideChar(CP_ACP, 0, s.data(), static_cast<int>(s.size()), w.data(), n);
+    if (n > 0) MultiByteToWideChar(ba::platform::paginaDelSistema(), 0, s.data(), static_cast<int>(s.size()), w.data(), n);
     return aU(w);
 }
 

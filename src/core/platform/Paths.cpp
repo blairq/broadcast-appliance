@@ -74,12 +74,7 @@ std::filesystem::path dataRootFor(const std::filesystem::path& bundle) {
 }
 
 std::filesystem::path dataRoot() {
-    const char* env = std::getenv(kDataRootEnv);
-    if (env != nullptr && *env != '\0') {
-        // El launcher la escribe en UTF-8 (C++20: path desde char8_t).
-        const std::string s(env);
-        return std::filesystem::path(std::u8string(s.begin(), s.end()));
-    }
+    if (std::filesystem::path p = rutaDelEntorno(kDataRootEnv); !p.empty()) return p;
     return dataRootFor(bundleRoot());
 }
 
@@ -91,16 +86,6 @@ std::filesystem::path makeDir(const std::filesystem::path& p) {
     std::filesystem::permissions(p, std::filesystem::perms::owner_all, std::filesystem::perm_options::replace,
                                  ec);
     return p; // sin permisos (FAT): igual sirve
-}
-
-void setEnv(const char* name, const std::filesystem::path& value) {
-    const std::u8string u = value.u8string();
-    const std::string s(u.begin(), u.end());
-#ifdef _WIN32
-    _putenv_s(name, s.c_str());
-#else
-    ::setenv(name, s.c_str(), 1);
-#endif
 }
 } // namespace
 
@@ -122,11 +107,11 @@ std::filesystem::path credentialsDir() {
 void redirectUserDirs() {
     const std::filesystem::path cache = cacheDir();
     if (cache.empty()) return;
-    setEnv("BA_CACHE_DIR", cache);
-    setEnv("XDG_CACHE_HOME", cache);                 // Qt, fontconfig, Mesa (Linux)
-    setEnv("QML_DISK_CACHE_PATH", cache / "qml");    // QML compilado (todas las plataformas)
-    setEnv("MESA_SHADER_CACHE_DIR", cache / "mesa"); // por si XDG no alcanza
-    setEnv("__GL_SHADER_DISK_CACHE_PATH", cache / "nvidia");
+    ponerEntorno("BA_CACHE_DIR", cache);
+    ponerEntorno("XDG_CACHE_HOME", cache);                 // Qt, fontconfig, Mesa (Linux)
+    ponerEntorno("QML_DISK_CACHE_PATH", cache / "qml");    // QML compilado (todas las plataformas)
+    ponerEntorno("MESA_SHADER_CACHE_DIR", cache / "mesa"); // por si XDG no alcanza
+    ponerEntorno("__GL_SHADER_DISK_CACHE_PATH", cache / "nvidia");
 }
 
 std::string configActiva(const std::filesystem::path& datos) {
@@ -152,10 +137,7 @@ std::filesystem::path configRootFor(const std::filesystem::path& datos) {
 }
 
 std::filesystem::path configRoot() {
-    if (const char* e = std::getenv(kConfigRootEnv); e != nullptr && *e != '\0') {
-        const std::string s(e);
-        return std::filesystem::path(std::u8string(s.begin(), s.end()));
-    }
+    if (std::filesystem::path p = rutaDelEntorno(kConfigRootEnv); !p.empty()) return p;
     return configRootFor(dataRoot());
 }
 
