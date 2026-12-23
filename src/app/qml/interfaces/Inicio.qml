@@ -4,18 +4,19 @@
 // la letra y la ilustración del oficio. Tocar una plantilla crea el proyecto y lo abre; tocar uno
 // guardado lo abre. Lo que cambia de un oficio a otro lo dice su archivo (ver Maestros.qml):
 //
-//   inicio: ({ arte: "Maestros", ancha: false,        // inicio/<arte>/<tema>.png: al costado o arriba
+//   inicio: ({ arte: "Maestros", ancha: false,        // inicio/<arte>/<tema>.jpg: al costado o arriba
 //              letra: "Baloo2-Bold", texto: "Nunito", // inicio/<letra>.ttf y <texto>-{Regular,Bold}.ttf
 //              temas: [{ id, nombre, color: { fondo, tinta, tenue, principal, sobrePrincipal,
 //                                             acento, sobreAcento, tarjeta, linea } }],  // el primero, el de fábrica
 //              titulo, bajada, empezar, guardados, enBlanco, pedido, sugeridos: [],
 //              plantillas: { "<escenario>": [qsTr("Nombre"), qsTr("De qué se trata")] } })
 //
-// La imagen de cada plantilla es inicio/<arte>/<tema>-<escenario>.png (y <tema>-blanco.png). Las imágenes
-// se dibujan al doble de tamaño desde los SVG de docs/desarrollo/inicio. Acá no hay reglas del
-// programa: los proyectos son Studio.configuraciones y el asistente, Studio.agent.
+// La imagen de cada plantilla es inicio/<arte>/plantilla-<escenario>.jpg (y plantilla-blanco.jpg), la misma
+// en todos los temas. Todas las de un oficio van en un solo estilo. Donde va el título, la portada es
+// oscura: ahí la letra es siempre clara. Acá no hay reglas del programa: los proyectos son Studio.configuraciones y el asistente, Studio.agent.
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Effects
 import QtQuick.Layouts
 import BA
 
@@ -48,7 +49,7 @@ Rectangle {
     color: c.fondo
 
     function arte(escenario) {
-        return "inicio/" + dato.arte + "/" + tema.id + "-" + (dato.plantillas[escenario] ? escenario : "blanco") + ".png"
+        return "inicio/" + dato.arte + "/plantilla-" + (dato.plantillas[escenario] ? escenario : "blanco") + ".jpg"
     }
     /// «Clase híbrida 23-12», y si ya hay uno, «Clase híbrida 23-12 (2)».
     function nombreLibre(base) {
@@ -84,6 +85,15 @@ Rectangle {
         lineHeight: font.pixelSize * 1.15
         elide: Text.ElideRight
     }
+    // Una imagen que llena su lugar, con las puntas redondeadas.
+    component Lamina: Item {
+        id: lam
+        property alias source: imagen.source
+        property real radio: 10
+        Image { id: imagen; anchors.fill: parent; visible: false; fillMode: Image.PreserveAspectCrop; mipmap: true }
+        Rectangle { id: molde; anchors.fill: parent; radius: lam.radio; visible: false; layer.enabled: true }
+        MultiEffect { anchors.fill: parent; source: imagen; maskEnabled: true; maskSource: molde; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
+    }
     // Algo que se toca: con el mouse, con el teclado y para quien usa lector de pantalla.
     component Tocable: Rectangle {
         id: toc
@@ -109,31 +119,42 @@ Rectangle {
         width: ini.dato.ancha ? ini.width : Math.round(Math.min(520, ini.width * 0.32))
         height: ini.dato.ancha ? Math.round(Math.max(190, Math.min(330, ini.height * 0.37))) : ini.height
         Image {
-            // Llena la tapa y se apoya abajo: si sobra, se pierde el cielo y no el piso.
-            readonly property real escala: Math.max(parent.width / (ini.dato.ancha ? 1280 : 520), parent.height / (ini.dato.ancha ? 330 : 800))
-            source: "inicio/" + ini.dato.arte + "/" + ini.tema.id + ".png"
+            // Llena la tapa. Al costado se apoya abajo: si sobra, se pierde el cielo y no el piso.
+            // Arriba es al revés: se pierde el piso y no las cabezas.
+            readonly property real escala: Math.max(parent.width / (ini.dato.ancha ? 1280 : 520), parent.height / (ini.dato.ancha ? 330 : 932))
+            source: "inicio/" + ini.dato.arte + "/" + ini.tema.id + ".jpg"
             width: (ini.dato.ancha ? 1280 : 520) * escala
-            height: (ini.dato.ancha ? 330 : 800) * escala
-            anchors { bottom: parent.bottom; right: ini.dato.ancha ? parent.right : undefined
-                      horizontalCenter: ini.dato.ancha ? undefined : parent.horizontalCenter }
+            height: (ini.dato.ancha ? 330 : 932) * escala
+            x: ini.dato.ancha ? parent.width - width : (parent.width - width) / 2
+            y: ini.dato.ancha ? (parent.height - height) * 0.15 : parent.height - height
             smooth: true
             mipmap: true
+        }
+        Rectangle { // el título se lee siempre, también sobre un cielo claro
+            width: ini.dato.ancha ? parent.width * 0.55 : parent.width
+            height: ini.dato.ancha ? parent.height : parent.height * 0.5
+            gradient: Gradient {
+                orientation: ini.dato.ancha ? Gradient.Horizontal : Gradient.Vertical
+                GradientStop { position: 0; color: Qt.rgba(0.02, 0.06, 0.12, 0.5) }
+                GradientStop { position: 0.6; color: Qt.rgba(0.02, 0.06, 0.12, 0.38) }
+                GradientStop { position: 1; color: Qt.rgba(0.02, 0.06, 0.12, 0) }
+            }
         }
         ColumnLayout {
             x: ini.margen
             y: ini.dato.ancha ? Math.min(30, parent.height * 0.09) : 34
             width: ini.dato.ancha ? Math.min(480, parent.width * 0.42) : parent.width - 2 * x
             spacing: ini.dato.ancha ? 10 : 14
-            Letra { Layout.fillWidth: true; text: Qt.application.name; color: ini.c.sobrePrincipal; font.weight: Font.Bold }
+            Letra { Layout.fillWidth: true; text: Qt.application.name; color: "white"; font.weight: Font.Bold }
             Titulo {
                 Layout.fillWidth: true
                 Layout.topMargin: ini.dato.ancha ? 4 : 10
                 text: ini.dato.titulo
-                color: ini.c.sobrePrincipal
+                color: "white"
                 wrapMode: Text.WordWrap
                 font.pixelSize: ini.width < 1150 ? 38 : 50
             }
-            Letra { Layout.fillWidth: true; text: ini.dato.bajada; color: ini.c.sobrePrincipal; wrapMode: Text.WordWrap; font.pixelSize: 18 }
+            Letra { Layout.fillWidth: true; text: ini.dato.bajada; color: "white"; wrapMode: Text.WordWrap; font.pixelSize: 18 }
         }
     }
 
@@ -218,13 +239,11 @@ Rectangle {
                             columns: carta.parada ? 1 : 2
                             columnSpacing: 0
                             rowSpacing: 0
-                            Image {
+                            Lamina {
                                 Layout.fillHeight: true
                                 Layout.fillWidth: carta.parada
                                 Layout.preferredWidth: carta.parada ? 1 : Math.min(carta.width * 0.52, (carta.height - 24) * 2.25)
                                 source: ini.arte(carta.modelData.escenario)
-                                fillMode: Image.PreserveAspectFit
-                                mipmap: true
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -290,8 +309,7 @@ Rectangle {
                             RowLayout {
                                 anchors { fill: parent; margins: 6 }
                                 spacing: 10
-                                Image { Layout.preferredWidth: 76; Layout.fillHeight: true; source: ini.arte(ficha.origen ? ficha.origen.escenario : "")
-                                        fillMode: Image.PreserveAspectFit; mipmap: true }
+                                Lamina { radio: 8; Layout.preferredWidth: 76; Layout.fillHeight: true; source: ini.arte(ficha.origen ? ficha.origen.escenario : "") }
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: 0

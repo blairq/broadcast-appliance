@@ -118,10 +118,11 @@ hace lo que toca (empezar, pasar la lámina, repetir, cerrar la votación). Los 
 «Preparar». Una pieza nueva es un archivo de esa carpeta, que solo dibuja lo de `Studio`.
 
 Los archivos están en `qml/interfaces/inicio/` y al programa van solo los de su oficio:
-`<Interfaz>/<tema>.png` (520×800 al costado, o 1280×330 arriba con `ancha: true`), una
-`<Interfaz>/<tema>-<escenario>.png` por plantilla más `<tema>-blanco.png`, y las letras (OFL). Las
-imágenes se exportan al doble de tamaño desde los SVG de `docs/desarrollo/inicio/`. Que estén todas
-lo revisa `tests/test_versiones.py`.
+`<Interfaz>/<tema>.jpg` (1040×1864 al costado, o 2560×660 arriba con `ancha: true`), una
+`<Interfaz>/plantilla-<escenario>.jpg` (864×384) por plantilla más `plantilla-blanco.jpg`, y las letras
+(OFL). Las imágenes de un oficio van todas en el mismo estilo, sin textos ni logos, y las portadas son
+oscuras y tranquilas donde va el título (arriba, o a la izquierda si es ancha), que se escribe en blanco.
+Que estén todas lo revisa `tests/test_versiones.py`.
 
 ## Las versiones que hay
 

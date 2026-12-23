@@ -1003,7 +1003,7 @@ endif()
         file(READ "${_ba_oficio_qml}" _t)
         string(REGEX MATCH "letra: \"([A-Za-z0-9-]+)\", texto: \"([A-Za-z0-9-]+)\"" _ "${_t}")
         file(GLOB _ba_inicio RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS
-             "${CMAKE_CURRENT_SOURCE_DIR}/qml/interfaces/inicio/${_ba_oficio}/*.png")
+             "${CMAKE_CURRENT_SOURCE_DIR}/qml/interfaces/inicio/${_ba_oficio}/*.jpg")
         qt_add_resources(ba-app "ba_inicio" PREFIX "/" FILES ${_ba_inicio} qml/interfaces/inicio/OFL.txt
             "qml/interfaces/inicio/${CMAKE_MATCH_1}.ttf" "qml/interfaces/inicio/${CMAKE_MATCH_2}-Regular.ttf"
             "qml/interfaces/inicio/${CMAKE_MATCH_2}-Bold.ttf")
