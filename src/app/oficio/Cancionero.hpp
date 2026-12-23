@@ -11,6 +11,7 @@
 //     orden:      [{id, tipo: canto|lectura|momento, canto, titulo, cita, fuente, quien,
 //                   publicarLetra, quieto, partes: [{id, clase, estrofa, numero, texto}]}]
 //                 // estrofa: a cuál pertenece la parte; numero: el que se dice, sin contar estribillos
+//     marcas:     [{item, titulo, seg, archivo}]  // en qué segundo de la grabación empezó cada parte
 //     actual:     {item, parte} | null    // parte "" = todavía no se mostró nada de ese item
 //     vuelve:     "<id de parte>" | ""    // a dónde sigue después de un estribillo pedido
 //     visible, silencio: bool             // si la parte actual está en pantalla; todo quieto
@@ -28,6 +29,7 @@
 // ============================================================================
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -51,7 +53,9 @@ json partesDeLectura(const std::string& texto);
 json vacio();
 /// Hace `accion` sobre `datos`. "" o por qué no (y entonces `datos` queda como estaba).
 std::string aplicar(json& datos, const std::string& accion, const json& args);
-/// Lo que ve la ventana: los datos más `viene`, `avisos` y `efectos`.
+/// Anota en qué segundo de `archivo` empezó la parte en curso, si cambió. `antes`: los datos de antes.
+void anotarMinuto(json& datos, const json& antes, std::int64_t seg, const std::string& archivo);
+/// Lo que ve la ventana: los datos más `viene`, `avisos`, `cortes` y `efectos`.
 json vista(const json& datos);
 /// Lo que sale en la página ({orden, actual}): sin quién lee, sin licencias y sin letras con dueño.
 json publico(const json& datos);
