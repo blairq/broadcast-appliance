@@ -91,6 +91,42 @@ int main(int argc, char** argv) {
     CHECK(od.puntos().size() == 2 && od.puntos()[1]["estado"] == "pendiente" && od.puntos()[0]["inicio_ms"] == 0 &&
               od.puntos()[1]["resultado"] == "" && od.actual().empty() && od.anexoActa(json::array()).find("Uso de la palabra") == std::string::npos,
           "después de un ensayo, los mismos puntos sin tratar");
+    od.punto(1, "votado", "Aprobado");
+    od.punto(2, "en_tratamiento", "");
+    od.dejarSinTratar();
+    CHECK(od.puntos().size() == 1 && od.puntos()[0]["titulo"] == "Dos" && od.puntos()[0]["n"] == 1 && od.puntos()[0]["estado"] == "pendiente",
+          "para la próxima, solo lo que quedó sin tratar, desde el 1");
+    // Sesión reservada: de lo que se trató no sale nada, ni durante ni después.
+    od.cargar("1. Público\n2. Reservado\n3. Empieza en reserva\n4. Otro", &n);
+    od.punto(2, "en_tratamiento", "");
+    od.reservar(true);
+    json q = od.publicos(false);
+    CHECK(q[1]["estado"] == "pendiente" && q[1]["inicio_ms"] == 0 && od.puntos()[1]["estado"] == "en_tratamiento",
+          "en reserva, el punto que se trata figura pendiente");
+    od.punto(2, "en_tratamiento", "Se acordó el pago");
+    od.punto(3, "en_tratamiento", "");
+    od.punto(4, "retirado", "Por acuerdo");
+    q = od.publicos(false);
+    CHECK(q[1]["resultado"] == "" && q[2]["estado"] == "pendiente" && q[3]["estado"] == "pendiente" && q[3]["resultado"] == "",
+          "ni el resultado escrito a mano ni lo decidido sobre otro punto");
+    CHECK(q.dump().find("reservado\":") == std::string::npos && !q[2].contains("publico_ms"), "tampoco que hubo algo reservado");
+    od.reservar(false);
+    q = od.publicos(false);
+    CHECK(q[2]["estado"] == "en_tratamiento" && q[2].value("inicio_ms", 0LL) >= od.puntos()[2].value("inicio_ms", 0LL) && q[2].value("inicio_ms", 0LL) > 0,
+          "al volver a ser pública, el que se sigue tratando se ve, desde ese momento");
+    od.punto(1, "en_tratamiento", "");
+    q = od.publicos(true);
+    CHECK(q[1]["estado"] == "sin_decir" && q[1]["resultado"] == "" && q[1]["inicio_ms"] == 0 && q[2]["estado"] == "tratado",
+          "levantada: del reservado no se dice nada, ni que quedó sin tratar");
+    CHECK(od.capitulosTexto(1).find("Reservado") == std::string::npos && od.capitulosTexto(1).find("Público") != std::string::npos,
+          "ni en los capítulos del video");
+    CHECK(od.anexoActa(json::array()).find("Se acordó el pago") != std::string::npos, "el acta sí lo tiene");
+    od.resultados({{2, "Aprobado"}});
+    CHECK(od.publicos(true)[1]["estado"] == "votado" && od.publicos(true)[1]["resultado"] == "Aprobado" && od.publicos(true)[1]["inicio_ms"] == 0,
+          "lo votado en público sí, sin el momento del video");
+    CHECK(od.editar(4, {{"reservado", false}}).empty() && od.publicos(true)[3]["resultado"] == "Por acuerdo", "la Secretaría puede decidir que se diga");
+    od.volverAlComienzo();
+    CHECK(!od.puntos()[1].contains("reservado"), "la que sigue empieza limpia");
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);
     return g_fallas ? 1 : 0;
 }
