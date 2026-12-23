@@ -25,7 +25,9 @@ Rectangle {
     readonly property var agente: Studio.modulos.prendidos.asistente ? Studio.agent : null
     readonly property var linea: Studio.linea
     readonly property var centros: dato.centro || ["Programa"]
-    property string centro: centros[0]
+    // Mientras no haya televisores se abre en lo que se ve, no en una lista vacía (hasta que se elija a mano).
+    readonly property bool sinTelevisores: centros[0] === "Televisores" && centros.length > 1 && Studio.pantallas.pantallas.length === 0
+    property string centro: centros[sinTelevisores ? 1 : 0]
     signal irInicio()
     signal irPreparar()
 
