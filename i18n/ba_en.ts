@@ -8651,7 +8651,32 @@ Turn it on from the Log.</translation>
         <translation>private: the link does not let people in</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+18"/>
+        <source>¿Salir en público?</source>
+        <translation>Go out in public?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>¿Salir sin saber quién lo ve?</source>
+        <translation>Go out without knowing who can see it?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La plataforma no dijo quién puede ver el vivo: podría ser público.</source>
+        <translation>The platform did not say who can see the live event: it could be public.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Salir igual</source>
+        <translation>Go out anyway</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="+20"/>
         <source>Ya empezamos</source>
         <translation>Starting soon</translation>
     </message>
@@ -8795,7 +8820,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>DialogoVivo</name>
     <message>
-        <location filename="../src/app/qml/controls/DialogoVivo.qml" line="+83"/>
+        <location filename="../src/app/qml/controls/DialogoVivo.qml" line="+97"/>
         <source>Vivo de una cuenta</source>
         <translation>Live stream from an account</translation>
     </message>
@@ -8820,7 +8845,12 @@ Turn it on from the Log.</translation>
         <translation>e.g. “Regular session — original audio”</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+57"/>
+        <source>Facebook no tiene vivos «solo con el enlace», ni imagen propia, y desde acá no se programan: se crea para salir ahora.</source>
+        <translation>Facebook has no &quot;link only&quot; live events and no custom image, and they cannot be scheduled from here: it is created to go out now.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Elegir uno existente</source>
         <translation>Choose an existing one</translation>
     </message>
@@ -8835,14 +8865,14 @@ Turn it on from the Log.</translation>
         <translation>Change the title…</translation>
     </message>
     <message>
-        <location line="-175"/>
-        <location line="+72"/>
-        <location line="+107"/>
+        <location line="-207"/>
+        <location line="+82"/>
+        <location line="+129"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-198"/>
+        <location line="-233"/>
         <source>Público: se publica al empezar</source>
         <translation>Public: published when you start</translation>
     </message>
@@ -8867,7 +8897,12 @@ Turn it on from the Log.</translation>
         <translation>Private: the link does not let people in</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+15"/>
+        <source>Este vivo es público: cualquiera lo puede encontrar y mirar, sin el enlace.</source>
+        <translation>This live event is public: anyone can find it and watch it, without the link.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>¿Lo va a poder ver cualquiera?</source>
         <translation>Will anyone be able to see it?</translation>
     </message>
@@ -8877,7 +8912,12 @@ Turn it on from the Log.</translation>
         <translation>Yes, public</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+39"/>
+        <source>Imágenes (*.jpg *.jpeg *.png)</source>
+        <translation>Images (*.jpg *.jpeg *.png)</translation>
+    </message>
+    <message>
+        <location line="+43"/>
         <source>Prepararla por primera vez…</source>
         <translation>Set it up for the first time…</translation>
     </message>
@@ -8903,6 +8943,37 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location line="+14"/>
+        <location line="+5"/>
+        <source>Descripción</source>
+        <translation>Description</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>De qué se trata, quiénes participan, dónde escribir</source>
+        <translation>What it is about, who takes part, where to write</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Imagen</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>La que se ve antes de entrar: apaisada, 1280 × 720.</source>
+        <translation>The one people see before coming in: landscape, 1280 × 720.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Elegir…</source>
+        <translation>Choose…</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Quién lo ve</source>
         <translation>Who can see it</translation>
     </message>
@@ -8932,12 +9003,7 @@ Turn it on from the Log.</translation>
         <translation>Start time</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Facebook no tiene vivos «solo con el enlace», y desde acá no se programan: se crea para salir ahora.</source>
-        <translation>Facebook has no &quot;link only&quot; live events, and they cannot be scheduled from here: it is created to go out now.</translation>
-    </message>
-    <message>
-        <location line="+15"/>
+        <location line="+21"/>
         <source>Crear y asignar</source>
         <translation>Create and assign</translation>
     </message>
@@ -86412,7 +86478,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../src/app/mcp/McpVivosTools.cpp" line="+307"/>
+        <location filename="../src/app/mcp/McpVivosTools.cpp" line="+308"/>
         <source>Id o nombre de la salida (salidas_listar).</source>
         <translation>Id or name of the output (salidas_listar).</translation>
     </message>
@@ -86898,7 +86964,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>No result of that kind yet (capacidad_arrancar).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpVivosTools.cpp" line="-271"/>
+        <location filename="../src/app/mcp/McpVivosTools.cpp" line="-272"/>
         <source>La plataforma.</source>
         <translation>The platform.</translation>
     </message>
@@ -86989,6 +87055,11 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
     <message>
         <location line="+2"/>
+        <source>Ruta de un JPG o PNG para la miniatura (solo YouTube).</source>
+        <translation>Path of a JPG or PNG for the thumbnail (YouTube only).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Id o nombre de la salida a la que asignarlo.</source>
         <translation>Id or name of the output to assign it to.</translation>
     </message>
@@ -102030,7 +102101,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
 <context>
     <name>vivos</name>
     <message>
-        <location filename="../src/app/ui/VivosViewModel.cpp" line="+56"/>
+        <location filename="../src/app/ui/VivosViewModel.cpp" line="+57"/>
         <source>recibe la señal</source>
         <translation>receiving the signal</translation>
     </message>
@@ -102114,7 +102185,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>Account connected: %1</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+82"/>
         <source>Vivo creado: %1</source>
         <translation>Live stream created: %1</translation>
     </message>
@@ -102129,7 +102200,17 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>Done: it goes out when you start the signal.</translation>
     </message>
     <message>
-        <location filename="../src/app/vivos/PlataformasVivo.cpp" line="+168"/>
+        <location filename="../src/app/vivos/PlataformasVivo.cpp" line="+126"/>
+        <source>La imagen del vivo tiene que ser un archivo JPG o PNG.</source>
+        <translation>The live event image must be a JPG or PNG file.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>El vivo se creó, pero YouTube no aceptó la imagen: %1</source>
+        <translation>The live event was created, but YouTube did not accept the image: %1</translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>Ese vivo ya no existe en YouTube.</source>
         <translation>That live stream no longer exists on YouTube.</translation>
     </message>
