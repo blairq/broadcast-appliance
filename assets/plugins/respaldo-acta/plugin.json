@@ -1,7 +1,7 @@
 {
   "id": "respaldo-acta",
   "nombre": "Carpeta de respaldo del acta",
-  "descripcion": "Junta el acta, la asistencia, el resumen y las grabaciones de una reunión en una carpeta, con la huella SHA-256 de cada archivo, una constancia para firmar junto al acta y una página que comprueba, sin internet, si algo cambió desde entonces. Control «armar» {carpeta, archivos, copiar_grabaciones, idioma} y control «comprobar» {carpeta}. Las grabaciones se leen en segundo plano: cómo va se ve en los valores «paso» y «avance».",
+  "descripcion": "Junta el acta, la asistencia, el resumen y las grabaciones de una reunión en una carpeta, con la huella SHA-256 de cada archivo, una constancia para firmar junto al acta y una página que comprueba, sin internet, si algo cambió desde entonces. Control «armar» {carpeta, de, dia, copiar_grabaciones, idioma} (de: la carpeta donde está el acta; o archivos: la lista) y control «comprobar» {carpeta}. Las grabaciones se leen en segundo plano: cómo va se ve en los valores «paso» y «avance».",
   "version": "1.0",
   "categoria": "automatizacion",
   "principal": "plugin.py",

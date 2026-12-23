@@ -44,6 +44,15 @@ def test_se_nota_lo_que_cambia_y_lo_que_falta(reunion):
     assert not c["ok"] and c["cambiaron"] == [acta.name] and c["faltan"] == ["grabaciones/asamblea.mkv"]
 
 
+def test_junta_lo_de_ese_dia_y_nunca_los_codigos(tmp_path):
+    for n in ("acta-2026-10-03.html", "acta-2026-10-03 firmada.pdf", "resumen-2026-10-03.txt", "acta-2025-10-01.html", "codigos-2026-10-03.html"):
+        (tmp_path / n).write_text(n, encoding="utf-8")
+    assert [Path(p).name for p in respaldo.juntar(str(tmp_path), "2026-10-03")] == [
+        "acta-2026-10-03 firmada.pdf", "acta-2026-10-03.html", "resumen-2026-10-03.txt"]
+    with pytest.raises(ValueError, match="hacer el acta"):
+        respaldo.juntar(str(tmp_path), "2024-01-01")
+
+
 def test_rehacer_la_lista_cambia_el_codigo(reunion):
     carpeta, acta, _ = reunion
     firmado = respaldo.armar(str(carpeta), [str(acta)])["codigo"]

@@ -1110,11 +1110,17 @@ std::string unaVotacion(const json& v, bool eleccion) {
 
 std::string convocatoriaTexto(bool segunda) { return segunda ? T("segunda convocatoria") : T("primera convocatoria"); }
 
+/// El día de la asamblea: el acta hecha al día siguiente, o pasada la medianoche, es de ese día.
+std::string diaDe(const json& d, const Momento& m) {
+    const json& con = d["constituida"];
+    return con.is_null() || texto(con, "dia").empty() ? m.dia : texto(con, "dia");
+}
+
 json acta(const json& d, const Momento& m) {
     const Cuenta c(d);
     const json& mesa = d["mesa"];
     const json& con = d["constituida"];
-    const std::string dia = con.is_null() || texto(con, "dia").empty() ? m.dia : texto(con, "dia");
+    const std::string dia = diaDe(d, m);
     std::string titulo = T("Acta de asamblea");
     if (!texto(mesa, "tipo").empty()) titulo += " " + texto(mesa, "tipo");
     std::string o = "<h1>" + h(titulo) + "</h1>\n";
@@ -1199,7 +1205,7 @@ json asistencia(const json& d, const Momento& m) { // la planilla para firmar en
         const double k = decimal(x, "coeficiente");
         o += fila({texto(x, "unidad"), texto(x, "nombre"), k > 0 ? num(k) : "", a != nullptr ? texto(*a, "nombre") : "", ""});
     }
-    return {{"nombre", "asistencia-" + m.dia + ".html"}, {"texto", pagina(titulo, o + "</table>\n")}};
+    return {{"nombre", "asistencia-" + diaDe(d, m) + ".html"}, {"texto", pagina(titulo, o + "</table>\n")}};
 }
 
 // Uno por persona, para recortar y dar en la puerta: la planilla que firman todos no lleva códigos,
@@ -1233,7 +1239,7 @@ json resumen(const json& d, const Momento& m) { // para mandar a los miembros: q
                                                                       std::to_string(entero(x["votos"], "abstenciones"))}) + ")";
         o += "\n";
     }
-    return {{"nombre", "resumen-" + m.dia + ".txt"}, {"texto", o}};
+    return {{"nombre", "resumen-" + diaDe(d, m) + ".txt"}, {"texto", o}};
 }
 
 json archivo(const json& d, const std::string& cual, const Momento& m) {

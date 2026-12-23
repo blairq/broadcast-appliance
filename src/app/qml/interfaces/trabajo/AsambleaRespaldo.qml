@@ -42,13 +42,13 @@ ColumnLayout {
     }
     function fallo(texto) { error = texto; pendiente = null; trabajando = false }
     function armar() {
-        const archivos = [ "acta", "asistencia", "resumen" ].map(c => Studio.oficio.guardarArchivo(c)).filter(r => r)
-        if (!archivos.length) { error = qsTr("No se pudo guardar el acta."); return }
-        const barra = Math.max(archivos[0].lastIndexOf("/"), archivos[0].lastIndexOf("\\"))
-        // «acta-2026-10-03.html» → «respaldo-2026-10-03»: el día de la asamblea, no el de hoy.
-        carpeta = archivos[0].slice(0, barra + 1) + archivos[0].slice(barra + 1).replace(/^[^-]*/, "respaldo").replace(/\.[^.]*$/, "")
+        // El acta no se vuelve a hacer: puede estar corregida en Word. El resumen dice dónde está y de qué día es.
+        const ruta = Studio.oficio.guardarArchivo("resumen"), dia = (ruta.match(/\d{4}-\d\d-\d\d(?=[^\/\\]*$)/) || [""])[0]
+        if (!ruta) { error = qsTr("No se pudo guardar."); return }
+        const de = ruta.slice(0, Math.max(ruta.lastIndexOf("/"), ruta.lastIndexOf("\\")) + 1)
+        carpeta = de + "respaldo-" + dia
         armado = null; comprobado = null
-        pedir("armar", { carpeta: carpeta, archivos: archivos, copiar_grabaciones: copiar })
+        pedir("armar", { carpeta: carpeta, de: de, dia: dia, copiar_grabaciones: copiar })
     }
     function abrir(ruta) { Qt.openUrlExternally(encodeURI("file://" + (ruta.startsWith("/") ? "" : "/") + ruta.replace(/\\/g, "/")).replace(/#/g, "%23").replace(/\?/g, "%3F")) }
 
@@ -67,20 +67,20 @@ ColumnLayout {
         }
     }
 
-    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font { family: Theme.font; pixelSize: 15 }
+    Text { visible: !raiz.armado && !raiz.trabajando; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font { family: Theme.font; pixelSize: 15 }
            text: qsTr("Junta el acta, la asistencia y las grabaciones, y le saca una huella a cada archivo. Firmen la constancia junto con el acta: si después alguien cambia algo, se nota.") }
     Text { visible: !raiz.p.cerrada; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 15 }
            text: qsTr("Se arma cuando termina la asamblea y la grabación.") }
     AsambleaAvisos { error: raiz.error; avisos: [] }
     RowLayout {
-        visible: !!raiz.p.cerrada && !raiz.trabajando
+        visible: !!raiz.p.cerrada && !raiz.trabajando && !raiz.armado
         Layout.fillWidth: true
         spacing: 10
         Toggle { checked: raiz.copiar; onToggled: (si) => raiz.copiar = si; Accessible.role: Accessible.CheckBox; Accessible.name: copia.text }
         Text { id: copia; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Copiar también las grabaciones a la carpeta (ocupan mucho)"); color: Theme.text; font { family: Theme.font; pixelSize: 15 } }
     }
-    GlassButton { visible: !!raiz.p.cerrada && !raiz.trabajando; implicitHeight: 48; radius: Theme.redondeo(14); letra: 16; active: !raiz.armado
-                  text: raiz.armado ? qsTr("Armarla de nuevo") : qsTr("Armar la carpeta de respaldo"); onClicked: raiz.armar() }
+    GlassButton { visible: !!raiz.p.cerrada && !raiz.trabajando && !raiz.armado; implicitHeight: 48; radius: Theme.redondeo(14); letra: 16; active: true
+                  text: qsTr("Armar la carpeta de respaldo"); onClicked: raiz.armar() }
 
     // --- Mientras lee: tres horas de video tardan unos minutos.
     ColumnLayout {
@@ -109,6 +109,7 @@ ColumnLayout {
             GlassButton { implicitHeight: 44; active: true; text: qsTr("Abrir la constancia"); onClicked: raiz.abrir(raiz.armado.constancia) }
             GlassButton { implicitHeight: 44; text: qsTr("Abrir la carpeta"); onClicked: raiz.abrir(raiz.carpeta) }
             GlassButton { implicitHeight: 44; text: qsTr("Comprobar que nada cambió"); onClicked: raiz.pedir("comprobar", { carpeta: raiz.carpeta }) }
+            GlassButton { implicitHeight: 44; text: qsTr("Armarla de nuevo"); onClicked: { raiz.armado = null; raiz.comprobado = null } }
         }
         Text { visible: !!raiz.comprobado; Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
                text: !raiz.comprobado ? "" : raiz.comprobado.ok ? qsTr("Todo está igual que cuando se armó.")

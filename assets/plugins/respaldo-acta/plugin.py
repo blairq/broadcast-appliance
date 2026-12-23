@@ -59,15 +59,17 @@ def _de_a_uno(tarea: str, idioma: str, hacer) -> dict:
 
 
 @plugin.control("armar", "Arma la carpeta de respaldo con sus huellas y la constancia para firmar.",
-                {"carpeta": "/ruta/respaldo-2026-10-03", "archivos": ["/ruta/acta.html"], "copiar_grabaciones": False,
+                {"carpeta": "/ruta/respaldo-2026-10-03", "de": "/ruta", "dia": "2026-10-03", "copiar_grabaciones": False,
                  "idioma": "es"})
 def armar(args):
     carpeta, archivos = str(args.get("carpeta") or ""), [str(a) for a in args.get("archivos") or []]
-    if not carpeta or not archivos:
-        raise ValueError("hacen falta `carpeta` y `archivos`")
     copiar = bool(args.get("copiar_grabaciones", plugin.config.get("copiar_grabaciones", False)))
     con = bool(plugin.config.get("con_grabaciones", True))
     idioma = str(args.get("idioma") or "es")
+    if not archivos and args.get("de"):
+        archivos = respaldo.juntar(str(args["de"]), str(args.get("dia") or ""), idioma)
+    if not carpeta or not archivos:
+        raise ValueError("hacen falta `carpeta` y `archivos`, o `de` y `dia`")
     return _de_a_uno("armar", idioma, lambda: respaldo.armar(
         carpeta, archivos, (args.get("grabaciones") or _grabaciones()) if con else [], copiar, idioma,
         time.strftime("%Y-%m-%d %H:%M"), _avance))

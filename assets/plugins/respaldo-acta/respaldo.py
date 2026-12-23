@@ -45,7 +45,7 @@ TEXTOS = {
         "c_codigo": "El código tiene que ser el mismo que está escrito en la constancia firmada:",
         "c_no": "Este navegador no puede comprobarlo. Probá con Chrome, Edge, Firefox o Safari al día.",
         "c_grande": "Es muy grande para comprobarlo acá. Se comprueba desde el programa.",
-        "e_nada": "No hay ningún archivo para guardar: primero hay que hacer el acta.",
+        "e_nada": "Primero hay que hacer el acta.",
         "e_lugar": "Las grabaciones pesan {} y en el disco quedan {}. Probá sin copiarlas: igual queda su huella.",
         "e_no_es": "En esa carpeta no hay un respaldo.", "e_ocupado": "Todavía está con el pedido anterior.",
     },
@@ -66,7 +66,7 @@ TEXTOS = {
         "c_codigo": "The code has to be the same as the one on the signed record:",
         "c_no": "This browser can't check it. Try an up-to-date Chrome, Edge, Firefox or Safari.",
         "c_grande": "Too big to check here. Check it from the program.",
-        "e_nada": "There is no file to save: make the minutes first.",
+        "e_nada": "Make the minutes first.",
         "e_lugar": "The recordings take {} and the disk has {} left. Try without copying them: their fingerprint is kept anyway.",
         "e_no_es": "There is no backup in that folder.", "e_ocupado": "It is still busy with the previous request.",
     },
@@ -119,6 +119,16 @@ def _nombre_libre(nombre: str, usados: set[str]) -> str:
         n, i = f"{base}-{i}{ext}", i + 1
     usados.add(n.lower())
     return n
+
+
+def juntar(carpeta: str, dia: str, idioma: str = "es") -> list[str]:
+    """Lo que hay de esa reunión en su carpeta, tal como está: si el acta se corrigió en Word o se sumó la
+    escaneada y firmada («acta-2026-10-03 firmada.pdf»), va esa. Los códigos para votar no van nunca."""
+    lista = sorted(p for p in Path(carpeta).iterdir()
+                   if p.is_file() and p.name.lower().startswith(("acta-", "asistencia-", "resumen-")) and dia and dia in p.name)
+    if not any(p.name.lower().startswith("acta-") for p in lista):
+        raise ValueError(textos(idioma)["e_nada"])
+    return [str(p) for p in lista]
 
 
 def armar(carpeta: str, archivos: list[str], grabaciones: list[str] = (), copiar: bool = False, idioma: str = "es",
