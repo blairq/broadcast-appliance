@@ -1269,6 +1269,25 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
     </message>
 </context>
 <context>
+    <name>Papeles</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/Papeles.qml" line="+57"/>
+        <source>%n credencial(es) en la carpeta del evento.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n certificado(s) en la carpeta del evento.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>PastillaIA</name>
     <message numerus="yes">
         <location filename="../src/app/qml/controls/PastillaIA.qml" line="+37"/>
