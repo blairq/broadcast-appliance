@@ -1,0 +1,42 @@
+// La ventana del docente que da clase en el aula y a distancia.
+// Solo los pasos: la ventana es Guiada.qml.
+import QtQuick
+
+Guiada {
+    pasos: [
+        { titulo: qsTr("Preparar"),
+          ayuda: qsTr("Creá la clase desde una plantilla o abrí una anterior, y sumá los materiales."),
+          piezas: [
+            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus clases"), ancho: 1 },
+              { que: "control:PanelDocumentos", titulo: qsTr("Materiales"), ancho: 1 } ] ] },
+        { titulo: qsTr("Probar"),
+          ayuda: qsTr("Fijate que se vea y se escuche bien, y pasá el enlace a los alumnos que están en su casa."),
+          piezas: [
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
+              { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 } ],
+            [ { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 },
+              { que: "tarjeta:Guests", titulo: qsTr("Alumnos a distancia"), ancho: 1 } ] ] },
+        { titulo: qsTr("Asistencia"),
+          ayuda: qsTr("Dejá pasar a los que esperan y marcá quién vino."),
+          piezas: [
+            { que: "control:PanelPadron", titulo: qsTr("Alumnos"), ancho: 2 },
+            { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ] },
+        { titulo: qsTr("Dar la clase"),
+          ayuda: qsTr("Con «Siguiente» avanza el guion. También podés tocar una escena o pasar las páginas del PDF."),
+          piezas: [
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
+              { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
+            [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
+              { que: "tarjeta:Pdf", titulo: qsTr("PDF"), ancho: 2 } ] ] },
+        { titulo: qsTr("Preguntas"),
+          ayuda: qsTr("Elegí qué pregunta se responde y mostrala en pantalla."),
+          piezas: [
+            { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
+            { que: "control:PanelPreguntas", titulo: qsTr("Preguntas de los alumnos"), ancho: 2 } ] },
+        { titulo: qsTr("Terminar"),
+          ayuda: qsTr("Cortá la grabación y dejá los materiales para el que faltó."),
+          piezas: [
+            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
+            { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 2 } ] }
+    ]
+}

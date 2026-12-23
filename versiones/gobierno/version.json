@@ -1,0 +1,10 @@
+{
+  "id": "gobierno",
+  "nombre": "Broadcast Appliance Gobierno",
+  "identificador": "io.github.broadcast-appliance.gobierno",
+  "paquete": "BroadcastAppliance-Gobierno",
+  "repositorio": "broadcast-appliance/gobierno",
+  "interfaz": "Gobierno",
+  "excluir": ["agentes", "atencion", "facebook", "historico", "multiview", "plugins", "pruebas", "totems", "twitch"],
+  "plantillas": ["sesion-deliberativa", "comision", "audiencia-publica", "acto"]
+}

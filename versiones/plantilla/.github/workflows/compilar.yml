@@ -44,6 +44,8 @@ jobs:
           fijada="$(tr -d '[:space:]' < BASE)"
           if [ "$EVENTO" = schedule ]; then
             base="$(gh api repos/blairq/broadcast-appliance/releases/latest --jq .tag_name)"
+            # Una versión de la base anterior a versiones/ no sabe compilar un version.json.
+            gh api --silent "repos/blairq/broadcast-appliance/contents/cmake/BaVersion.cmake?ref=$base" || base="$fijada"
           else
             base="${PEDIDA:-$fijada}"
           fi

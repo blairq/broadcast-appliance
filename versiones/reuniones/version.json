@@ -1,0 +1,10 @@
+{
+  "id": "reuniones",
+  "nombre": "Broadcast Appliance Reuniones",
+  "identificador": "io.github.broadcast-appliance.reuniones",
+  "paquete": "BroadcastAppliance-Reuniones",
+  "repositorio": "broadcast-appliance/reuniones",
+  "interfaz": "Reuniones",
+  "excluir": ["agentes", "asamblea", "atencion", "botonera", "carruseles", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "totems", "twitch", "youtube"],
+  "plantillas": ["reunion-chica", "reunion-hibrida"]
+}
