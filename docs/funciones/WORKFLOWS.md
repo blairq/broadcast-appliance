@@ -104,47 +104,100 @@ Que cada socio, propietario o afiliado sepa qué se decide, pueda votar y confí
 - **Convocar:** La primera y la segunda convocatoria, cada una con su hora y su quórum.
 - **Avisar a los que no fueron:** Los resultados de cada punto en la página.
 
-## OurSummit: un evento, del programa a las charlas publicadas
+## OurSummit: un congreso, del programa a cada charla publicada
 
-Que cada orador llegue probado y a horario, y que el público pueda preguntar. [El prompt](../../versiones/conferencias/asistente/es/prompt.md).
+Que cada orador llegue probado, que un atraso no arrastre el día y que quien mira de lejos no se pierda nada. [El prompt](../../versiones/conferencias/asistente/es/prompt.md).
 
-- **Productor:** Arma el programa, cita a los oradores y difunde.
+- **Productor:** Arma el programa, cita a los oradores, difunde y responde por el resultado.
+- **Operador:** Maneja la agenda, las escenas, el sonido, la grabación y la transmisión.
 - **Moderador:** Presenta, cuida los tiempos y elige las preguntas.
-- **Operador:** Maneja escenas, láminas, grabación y transmisión.
-- **Orador:** Está en la sala o entra con su enlace.
+- **Orador en la sala:** Habla con sus láminas y el reloj enfrente.
+- **Orador a distancia:** Entra con su enlace desde donde esté.
+- **Intérprete:** Traduce en vivo las charlas en otro idioma.
+- **Público:** Está en la sala o mira desde su casa, y pregunta desde el teléfono.
+- **Auspiciante:** Quiere saber cuántas veces y cuánto tiempo se vio su marca.
 
-### Antes
+### Días antes
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 1. Elegir el evento | Productor | Inicio | Elegir charla, panel, webinar o lanzamiento, y decir oradores, orden, tiempos y fecha. | Un proyecto con el programa armado. |
-| 2. Sumar las presentaciones | Productor | Preparar | Cargar la presentación de cada orador y comprobar que se lea. | Cada charla con sus láminas. |
-| 3. Difundir | Productor | Difundir | Revisar la página con el programa y pasar el enlace. | El público sabe qué hay, a qué hora y por dónde entrar. |
-| 4. Probar a cada orador | Operador, Orador | Oradores | Citar a cada uno antes, y probar su cámara, su micrófono y sus láminas. | Ningún orador se prueba al aire. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 1. Crear el evento | Productor | Inicio | Elegir charla con público, panel, webinar o lanzamiento. Un congreso de varios días va en un solo evento: los días y las salas se cargan en el programa. | Un evento con sus escenas y su carpeta. | Una plantilla en «Empezar un evento». | Arriba se lee el nombre del evento. |
+| 2. Cargar el programa | Productor | Preparar | Pegar la planilla con hora, minutos, quién habla, título, cargo y sala. Escribir cada nombre y cargo como los mandó el orador. Dejar cinco minutos entre charlas y cargar las pausas, que son las que absorben los atrasos. | El programa entero, por día y por sala. | «Pegar el programa» y «Cargar». Para corregir una, tocarla. | La última charla de cada día termina a la hora prevista y ningún nombre quedó cortado. |
+| 3. Decidir qué se puede correr y qué no | Productor, Moderador | Preparar | Marcar como fijo lo que no se mueve, como una conexión con otro país o un acto oficial. Decir cuántos minutos de cada charla son para preguntas: de ahí se recupera tiempo si algo se atrasa. | El programa sabe qué correr y qué cuidar. | La charla, «No se puede correr de hora» y «De esos, para preguntas». | En la ficha de la charla fija, la casilla está tildada. |
+| 4. Citar a los oradores | Productor, Orador en la sala, Orador a distancia, Intérprete | Oradores | Pedir a cada uno la presentación, el permiso para publicarla y para publicar su video, y darle día y hora de prueba. Avisar al intérprete qué charlas son en otro idioma y mandarle las láminas antes. | Todos saben cuándo hablan, cuánto tienen y qué tienen que mandar. | El contacto de cada uno está en su ficha. El mensaje se le puede pedir al asistente. | Cada orador contestó. Los que no, siguen en «Faltan». |
+| 5. Juntar las presentaciones | Productor, Operador | Oradores | Sumar cada archivo en PDF, abrirlo y mirar que las letras y las imágenes estén. Marcar cómo está cada uno. La página no muestra ninguna sin permiso. | Cada charla con sus láminas revisadas. | En «Preparar», «Presentaciones y documentos», y en la charla, «Presentación». Después, «Llegaron» o «Probadas» en la ficha del orador. | El título de la lista dice a cuántos falta revisar. |
+| 6. Publicar la página del evento | Productor | Difundir | Generar la página y leerla entera en un teléfono: programa por sala, oradores, cómo llegar y auspiciantes. Cada persona puede marcar las charlas que le interesan y agendarlas. | Una dirección con el programa, que después sigue el evento en vivo. | «Generar la página web» y «Abrir». | En el teléfono, el programa se ve completo y los nombres están bien. |
+| 7. Abrir la inscripción | Productor, Público | Difundir | Prender la inscripción y poner el cupo de la sala. La persona deja nombre y correo. La lista no se publica. | Una lista de quiénes vienen. | «Recibir inscripciones en la página» y «Cupo». | Al inscribirse desde un teléfono, el número de la lista sube en uno. |
+| 8. Cargar a los auspiciantes | Productor, Auspiciante | Difundir | Sumar a cada auspiciante y acordar por escrito cuántas veces y cuánto tiempo se ve su logo. | Cada uno sale en la página y tiene su cuenta en cero. | «Nombre del auspiciante», «Sumar» y «Poner sus enlaces». | La página muestra a todos en «Con el apoyo de». |
+| 9. Conectar la cuenta donde se transmite | Operador | Salir en vivo | Conectar la cuenta de YouTube del congreso, una sola vez, y pedir la habilitación para transmitir en youtube.com/features. Para Twitch u otro sitio, usar su servidor y su clave. | El programa puede crear vivos en esa cuenta y mandarles la señal. | «Salir en vivo», «+ YouTube» y «Conectar». Se abre el navegador y ahí se acepta. Para Twitch, «+ Otro (servidor y clave)». | Al lado de la cuenta se lee el nombre del canal. La primera habilitación de YouTube puede tardar hasta 24 horas. |
+| 10. Programar un vivo por día | Operador, Productor | Salir en vivo | Crear un vivo para cada día del congreso, con el nombre, el día y la fecha en el título, y elegir quién lo ve. Un vivo por día hace que el video quede corto y fácil de encontrar. Este programa transmite una sala por computadora: la segunda sala necesita otra, con su propio vivo. | Un enlace por día, listo para mandar a los inscriptos y a la prensa. | «Salir en vivo», «+ YouTube», «Crear uno nuevo…» y «Crear y asignar». Después, «Copiar enlace». | Cada vivo aparece en la lista con su día y quién lo ve. El enlace se abre en un teléfono con otra cuenta. |
+| 11. Probar a los que hablan a distancia | Operador, Orador a distancia | Oradores | Un día antes, a la misma hora de la charla: que entre con su enlace, comparta las láminas y hable un minuto. Pedir auriculares, cable de internet y una luz de frente. Acordar un teléfono por si se corta. | Se sabe quién llega bien y a quién hay que ayudar. | «Enlace para oradores», «Admitir» y, en su ficha, «Anda bien» o «Tiene un problema». | El orador se ve y se oye sin eco, y en su ficha dice «Listo ✓». |
+
+### Una hora antes
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 12. Revisar la sala | Operador | Oradores | Micrófono por micrófono, la cámara, las láminas en la pantalla grande y el control para pasarlas. Con dos salas, repetirlo en cada una. | La sala lista antes de que entre gente. | «Sonido» y las escenas. | Cada micrófono mueve su medidor y se oye en la sala. |
+| 13. Poner el reloj frente al orador | Operador, Orador en la sala, Orador a distancia | Oradores | Abrir el reloj de la sala en una tableta o un televisor que el orador vea sin girar la cabeza. A quien habla a distancia, mandarle el enlace. | El orador sabe solo cuánto le queda. | «Reloj del orador»: «QR para la sala» o «Copiar para quien está lejos». | El reloj dice qué charla sigue y a qué hora. |
+| 14. Probar a los oradores del día | Operador, Moderador, Orador en la sala | Oradores | Con cada uno: micrófono puesto, dos láminas para adelante y una para atrás, y cómo se pronuncia su nombre. Mostrarle el reloj y contarle que se pone amarillo a los cinco minutos. | Nadie se prueba con público. | «Probadas» y «Anda bien» en cada ficha. | La lista dice «Todos listos», o quedan arriba los que faltan. |
+| 15. Preparar al intérprete | Intérprete, Operador | Oradores | Entrar con su enlace, con auriculares, y probar que oye al orador y no a sí mismo. Acordar una seña para pedir que el orador hable más despacio. | El intérprete oye limpio y sabe qué charlas le tocan. | «Enlace para oradores» y «Admitir». | Traduce un minuto de prueba y del otro lado se entiende. |
+| 16. Probar antes de que haya público | Operador | Salir en vivo | Revisar que el vivo elegido sea el de hoy y no el de ayer, que haya internet por cable y espacio en el disco para todo el día. Grabar un minuto con láminas y un micrófono abierto, y escucharlo. | Imagen, sonido y destino correctos antes de salir. | «Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba. | La grabación se ve y se oye bien, y en la lista está tildado solo el vivo de hoy. |
+| 17. Empezar la señal con la placa de espera | Operador | Salir en vivo | Quince minutos antes de la apertura, empezar a transmitir con la placa puesta y «Grabar también» tildado: de esa grabación sale después el video de cada charla. Los micrófonos quedan cerrados, porque la placa tapa la imagen y no el sonido. | El vivo está abierto y muestra la placa. | «Salir en vivo», «Empezar con la placa de espera», «Grabar también» y «Empezar la señal». | Cada destino dice «en vivo» y «recibe la señal». En el teléfono se ve la placa: llega con unos segundos de atraso, es normal. |
 
 ### Durante
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 5. Dar la bienvenida | Operador, Moderador | Trabajo | Salir al aire con la espera y pasar al moderador a la hora anunciada. | El evento empieza a horario. |
-| 6. Llevar cada charla | Orador, Operador | Trabajo | Mostrar al orador con su nombre, pasar las láminas y avisarle cuánto le queda. | Cada charla en su tiempo. |
-| 7. Responder al público | Moderador, Operador | Trabajo | Elegir las preguntas, mostrarlas de a una y dar la palabra a quien responde. | Preguntas respondidas, sin repetir. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 18. Empezar de verdad | Operador, Moderador | Salir en vivo | Con el moderador en su lugar, poner la escena del orador, abrir los micrófonos y sacar la placa. Recién ahí el moderador saluda. | El público ve y oye la apertura, y queda grabada. | «Salir en vivo» y «Empezar de verdad». | El botón de arriba cuenta el tiempo en rojo y dice que graba. En el teléfono, con auriculares, se ve y se oye. |
+| 19. Empezar cada charla | Operador, Moderador | Trabajo | Cuando el moderador termina de presentar, empezar la charla. Arranca el reloj del orador, sale su nombre en pantalla y la página dice que habla. Con dos salas a la vez, elegir arriba de la agenda la que se transmite. | El reloj, el nombre y la página siguen a la misma charla. | «Empezar la charla que sigue». | La agenda muestra «Le quedan» y el nombre en pantalla es el correcto. |
+| 20. Llevar la charla | Orador en la sala, Orador a distancia, Operador | Trabajo | El orador habla mirando el reloj. El operador pasa las láminas y alterna entre el orador, las láminas y los dos juntos. Quien está a distancia comparte su pantalla o pide que le pasen las láminas. | Se ve lo que el orador está contando. | «Siguiente» en «Láminas» y las escenas de abajo. | La lámina en pantalla es la que nombra el orador. |
+| 21. Cuidar el tiempo | Moderador, Orador en la sala | Trabajo | A los cinco minutos del final el reloj se pone amarillo, y rojo si se pasa. El moderador se para donde el orador lo vea. Si la charla lo vale, darle cinco minutos: la agenda corre lo que sigue y la página lo avisa. | Cada charla termina a horario, o todos saben cuánto se corrió. | «+5 min», o nada. | Las horas de lo que sigue se corrigen solas y la anterior queda tachada. |
+| 22. Preguntar desde la sala o desde casa | Público | Preguntas | Abrir la página en el teléfono, escribir la pregunta y votar las de otros. No hace falta cuenta ni instalar nada. | La pregunta le llega al moderador. | En la página, «Hacer una pregunta». | La pregunta aparece en la lista de «Preguntas del público». |
+| 23. Elegir y responder preguntas | Moderador, Operador | Preguntas | Juntar las repetidas, descartar los insultos y elegir tres. Leerlas en voz alta: en la sala no todos ven la pantalla. Empezar por una de quien mira desde su casa. | Preguntas de la sala y de afuera, sin repetir. | «Mostrarla» y, contestada, «Respondida». | La pregunta en curso está resaltada y las contestadas salen de la lista. |
+| 24. Terminar la charla | Operador, Moderador | Trabajo | Con el aplauso, terminar la charla. Queda anotado dónde está en la grabación. Si todavía le queda tiempo, el programa pregunta antes. | La agenda pasa a lo que sigue y el video de la charla ya tiene principio y final. | «Terminar la charla». | La charla queda apagada en la agenda y el botón ofrece la que sigue. |
+| 25. Mostrar a los auspiciantes y contarlos | Operador, Auspiciante | Terminar | Poner la escena de auspiciantes en las pausas y entre charlas. Tocar cuando cada logo entra y cuando sale: el programa no lo reconoce solo. | La cuenta de veces y minutos de cada uno. | «Entró en pantalla» y, al sacarlo, «Se está viendo». | El tiempo de ese auspiciante corre mientras el botón está rojo. |
+| 26. Hacer una pausa sin cortar el vivo | Operador, Moderador | Salir en vivo | El moderador dice a qué hora se vuelve. Al empezar la pausa en la agenda, la placa sale sola con la hora de volver; cerrar los micrófonos, porque la placa no tapa el sonido. La transmisión y la grabación siguen. Al empezar la charla siguiente, la placa se va sola. | Quien mira de lejos sabe que es una pausa y cuándo se vuelve. | «Empezar la pausa». Para otro texto, «En vivo» y «Poner la placa». | En el teléfono se ve la placa y no se oye la sala. La página muestra la hora de la próxima charla. |
+| 27. Mirar que siga saliendo | Operador | Salir en vivo | En cada cambio de charla, mirar el estado de los destinos y el teléfono con auriculares. Una sola persona mira el chat de YouTube y le pasa las preguntas al moderador. | Un problema se ve antes de que lo avise el público. | El botón «En vivo», que muestra cada destino. | El botón está rojo, no amarillo, y cada destino dice «en vivo». |
 
-### Después
+### Imprevistos
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 8. Terminar | Operador | Terminar | Mostrar el cierre y cortar la transmisión y la grabación. | La grabación completa. |
-| 9. Publicar el material | Productor | Difundir | Dejar las presentaciones en la página y agradecer al público y a los oradores. | El material al alcance de todos. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué se ve | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|---|
+| 28. Todo viene atrasado | Moderador, Operador, Productor | Trabajo | Mirar qué absorben las pausas. Si no alcanza, sacar minutos de las preguntas de las charlas que vienen, nunca de la exposición, y avisarles a esos oradores. Lo último es suspender una charla, y lo decide el productor. | El día termina a horario o con un atraso conocido. | Arriba de la agenda dice «min tarde» y las horas de lo que sigue salen en amarillo. | «Recuperar con las preguntas». Para suspender una, «No se hace» en su ficha. | La última charla del día vuelve a su hora, sin una hora tachada al lado. |
+| 29. Llegan láminas cinco minutos antes | Operador, Orador en la sala | Preparar | Pedirlas en PDF. Sumarlas, pasar todas una vez en la vista previa y recién ahí usarlas. Si el PDF no abre, el orador empieza sin láminas y se suman cuando estén. | El orador sale con la versión correcta. | Un orador aparece con un archivo nuevo antes de subir. | «Presentaciones y documentos» y, en la ficha del orador, «Probadas». | La primera lámina tiene el título que dice el orador, y el total coincide. |
+| 30. Un orador no llega | Moderador, Productor | Preparar | Adelantar a otro que esté en la sala y probado, o abrir preguntas de la charla anterior. Avisar al público qué cambió. | El programa sigue sin un hueco. | Faltan diez minutos y no contesta. | Las flechas de la agenda para cambiar el orden, o «No se hace». | La página muestra el orden nuevo, y la suspendida aparece tachada. |
+| 31. Se corta un orador a distancia | Operador, Moderador, Orador a distancia | Trabajo | Volver a la escena del moderador, que cuenta lo que pasa y toma una pregunta. El orador entra de nuevo con el mismo enlace. Si en dos minutos no vuelve, sigue por teléfono sobre sus láminas. | El público no mira una imagen congelada. | La imagen se congela o se oye entrecortado. | La escena del moderador; después, «Admitir». | El orador se ve y se oye otra vez antes de volver a ponerlo. |
+| 32. Se tocó la charla equivocada | Operador | Trabajo | Volver atrás enseguida. Nada de lo cargado se pierde. | La agenda queda como antes. | El nombre en pantalla o el reloj son de otra charla. | «Tocada por error». | El botón principal ofrece otra vez la charla correcta y el nombre en pantalla cambia. |
+| 33. No se oye al orador | Operador, Moderador | Oradores | Darle el micrófono de mano del moderador primero y buscar la causa después. El orador repite la última idea: la grabación también la perdió. | Se vuelve a oír en menos de un minuto. | El medidor del micrófono está quieto mientras el orador habla. | El canal de su micrófono en «Sonido». | El medidor se mueve y en el teléfono se oye. |
+| 34. Se corta la transmisión | Operador | Salir en vivo | No cortar: el programa vuelve a conectar solo y la grabación sigue en la máquina. La charla sigue para la sala. Revisar el cable. Si pasan unos minutos, usar el internet del teléfono y avisar en la página y en las redes. | La transmisión vuelve al mismo enlace y no se pierde nada de la grabación. | El botón «En vivo» se pone amarillo y dice «Reconectando», o avisan que no se ve. | Nada al principio. Si hay que explicar, la placa «Dificultades técnicas» en «Salir en vivo». | El botón vuelve a rojo y en el teléfono se ve otra vez. |
 
-**Al final queda:** Las charlas grabadas, el material para el público y las preguntas respondidas.
+### Cierre
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 35. Cerrar el día | Moderador, Productor | Trabajo | Agradecer a oradores, intérprete y auspiciantes. Decir a qué hora sigue mañana, dónde van a estar los videos y cómo dejar una opinión. | El público sabe qué viene. | «Terminar la charla» en el cierre. | La agenda ya muestra la primera charla del día siguiente, o que no queda ninguna. |
+| 36. Despedir y terminar el vivo del día | Operador | Salir en vivo | Poner la placa de cierre, esperar unos 15 segundos por el atraso y recién ahí terminar. Dejar de grabar al final. Al día siguiente se usa el otro vivo: uno terminado no se vuelve a abrir. | El vivo del día queda cerrado y la grabación, guardada. | «Salir en vivo», «Poner la placa» y después «Terminar». Por último, «Dejar de grabar». | El botón vuelve a decir «Salir en vivo» y en el teléfono la plataforma muestra que terminó. |
+| 37. Copiar la grabación | Operador | Terminar | Copiar la grabación del día a otro disco antes de apagar. Si hay un segundo día, mirar que quede lugar. | Dos copias en dos lugares. | La carpeta de grabaciones, en «Grabación y transmisión». | La copia abre y dura lo mismo que el original. |
+
+### Días después
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 38. Revisar lo que quedó publicado | Operador, Productor | Salir en vivo | Abrir el video de cada día: mirar quién lo puede ver, si hay algún aviso por la música de las pausas y si el principio y el final están bien. Recortar la espera en YouTube Studio. | El video de cada día queda publicado como corresponde, o retirado. | El enlace del vivo, en el navegador. Los avisos por música se ven en YouTube Studio. | El enlace se abre desde otra cuenta, o no se abre si tenía que quedar privado. |
+| 39. Separar el video de cada charla | Operador | Terminar | El programa ya sabe dónde empezó y terminó cada una. Separarlas, abrir cada archivo y escuchar los primeros y los últimos segundos. La grabación entera no se toca. | Un archivo por charla, con su título y su orador, en la carpeta «Charlas». | «Separar todas». | Cada una dice «Listo» y su archivo empieza donde empieza la charla. |
+| 40. Publicar cada video | Productor, Operador | Terminar | Marcar el permiso en la ficha de cada charla: solo esas se suben, de a una, con su título y el nombre del orador. Conviene subirlas para ver solo con el enlace, mirarlas y recién ahí hacerlas públicas en YouTube Studio. Pegar el enlace de cada una: la página lo muestra al lado de la charla. | Quien quería una sola charla la encuentra sin buscar en ocho horas de video. | «Dio permiso para publicar su video» en la charla. Después, «Subir a YouTube las que tienen permiso» y el campo del enlace. | En la página, «Para volver a ver» muestra cada video y se abre. |
+| 41. Publicar las presentaciones | Productor, Orador en la sala | Preparar | Publicar solo las que tienen permiso escrito. Las otras no aparecen en la página ni en la lista de documentos. | El material queda junto a su charla. | En la charla, «Dio permiso para publicarla»; el resto, en «Material para el público». | Desde un teléfono se bajan las que tienen permiso y no se ve ninguna otra. |
+| 42. Rendirle cuentas al auspiciante | Productor, Auspiciante | Terminar | Guardar la cuenta de veces y minutos, compararla con lo acordado y mandarla con dos capturas. | Cada auspiciante recibe un número, no una impresión. | «Guardar la cuenta para mandársela». | El archivo tiene a todos, con sus veces y su tiempo. |
+| 43. Agradecer y dejar listo el próximo | Productor, Moderador | Inicio | Mandar a cada orador el enlace a su video y las preguntas que quedaron sin responder. Anotar qué se atrasó y por qué. El evento guardado sirve de base para el año que viene. | Oradores agradecidos y un próximo evento que no empieza de cero. | «Repetí el último webinar», o tocar el evento guardado. | El evento está en «Tus eventos». |
+
+**Al final queda:** El evento transmitido y grabado, un video por charla, las preguntas respondidas y la cuenta de cada auspiciante.
 
 **Lo que la ventana todavía no hace:**
 
-- **Sumar las presentaciones:** Una ficha por orador, con foto, cargo y charla.
-- **Difundir:** La inscripción del público en la página.
-- **Llevar cada charla:** Un reloj a la vista con lo que le queda al orador. Hoy el aviso se lo manda el asistente.
-- **Publicar el material:** El video de cada charla por separado en la página.
+- **Abrir la inscripción:** El correo de confirmación al inscripto. Hoy la página le dice que ya está en la lista.
+- **Cargar a los auspiciantes:** Cargar el logo desde la ventana. Hoy se lo pedís al asistente.
+- **Preparar al intérprete:** Un canal de audio por idioma en la página. Hoy la interpretación va en un vivo aparte o en la sala.
+- **Elegir y responder preguntas:** Que «Mostrarla» ponga la pregunta en la imagen. Hoy solo la marca; el cartel se lo pedís al asistente.
 
 ## OurShow: un programa, de la idea a los recortes
 

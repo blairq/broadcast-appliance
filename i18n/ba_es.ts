@@ -13,6 +13,36 @@
     </message>
 </context>
 <context>
+    <name>Agenda</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+19"/>
+        <source>%n min tarde</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+132"/>
+        <source>No se puede correr y faltan %n min</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>AgendaArmar</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+171"/>
+        <source>%n min</source>
+        <translation type="unfinished">
+            <numerusform>%n min</numerusform>
+            <numerusform>%n min</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>AgentesPage</name>
     <message numerus="yes">
         <location filename="../src/app/qml/pages/AgentesPage.qml" line="+344"/>
@@ -154,6 +184,17 @@
         <translation>
             <numerusform>%n módulo</numerusform>
             <numerusform>%n módulos</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>Auspiciantes</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/Auspiciantes.qml" line="+32"/>
+        <source>%n vez</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
         </translation>
     </message>
 </context>
@@ -664,6 +705,17 @@
     </message>
 </context>
 <context>
+    <name>Inscripcion</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/Inscripcion.qml" line="+14"/>
+        <source>%n en la lista</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>LineaConduccion</name>
     <message numerus="yes">
         <location filename="../src/app/qml/controls/LineaConduccion.qml" line="+38"/>
@@ -824,6 +876,17 @@
         <translation>
             <numerusform>%n multivista en ventanas.</numerusform>
             <numerusform>%n multivistas en ventanas.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>Oradores</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/Oradores.qml" line="+14"/>
+        <source>Falta revisar a %n</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
         </translation>
     </message>
 </context>
@@ -1786,7 +1849,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>evento</name>
     <message numerus="yes">
-        <location filename="../src/app/evento/EventoWeb.cpp" line="+231"/>
+        <location filename="../src/app/evento/EventoWeb.cpp" line="+233"/>
         <source>%n sección</source>
         <translation>
             <numerusform>%n sección</numerusform>
@@ -1845,7 +1908,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/mcp/McpEventoTools.cpp" line="+1378"/>
+        <location filename="../src/app/mcp/McpEventoTools.cpp" line="+1379"/>
         <source>La revisión encontró %n problema grave: mirá evento_revisar (o evento_verificar) y corregilo, o repetí con `forzar`: true.</source>
         <translation>
             <numerusform>La revisión encontró %n problema grave: mirá evento_revisar (o evento_verificar) y corregilo, o repetí con `forzar`: true.</numerusform>
@@ -2195,7 +2258,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/evento</name>
     <message numerus="yes">
-        <location line="+290"/>
+        <location line="+294"/>
         <source>%n día %1 h</source>
         <translation>
             <numerusform>%n día %1 h</numerusform>
@@ -2211,7 +2274,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-280"/>
+        <location line="-284"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n página</numerusform>
@@ -2219,7 +2282,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+362"/>
+        <location line="+366"/>
         <source>%1 de %n integrante presente</source>
         <translation>
             <numerusform>%1 de %n integrante presente</numerusform>
