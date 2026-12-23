@@ -37,7 +37,7 @@ deps-win:
 
 deps-win-todo: deps-win-toolchain deps-qt deps-qt-host deps-ndi-src deps-webrtc-win \
           deps-src deps-estaticas-win deps-lwip deps-cacert deps-libvterm deps-fonts deps-cloudflared deps-pinggy-win deps-clap deps-lsp-win deps-lspdsp-win \
-          deps-craft-win deps-fuentes-texto deps-herramientas-win deps-gstreamer-win deps-gstreamer-win-pdb deps-python-win deps-gst-python-win \
+          deps-craft-win deps-fuentes-texto deps-herramientas-win deps-gstreamer-win $(if $(filter 1,$(SIN_PDB_GST)),,deps-gstreamer-win-pdb) deps-python-win deps-gst-python-win \
           deps-rostros deps-onnxruntime-win deps-sherpa-onnx-win deps-ncnn-win deps-llamacpp-win deps-chrome-headless-win deps-hinchada-win
 
 # Plugins LSP (CLAP) para Windows: compilados desde fuente (tools/deps/lsp-win.sh).
@@ -182,6 +182,7 @@ win: deps-win
 
 # Tests de Windows bajo Wine portable (tools/ci/test-win.sh).
 test-win: win
+	@[ "$(SOLO_PROGRAMA)" != 1 ] || { echo "test-win: con SOLO_PROGRAMA=1 los tests no se compilan" >&2; exit 1; }
 	tools/ci/test-win.sh $(WIN_BUILD_DIR)
 
 release-win: win

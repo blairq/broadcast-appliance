@@ -57,11 +57,15 @@ DEPURACION ?= 1
 # diagnóstico de la fluidez de los videos. Explícito siempre (no se hereda del caché); cambiarlo
 # recompila todo: mejor en otro BUILD_DIR.
 SONDAS ?= 0
+# SOLO_PROGRAMA=1: sin compilar los tests (BA_SOLO_PROGRAMA): un paquete para probar a mano ya
+# (`make paquete-windows-rapido`). El archivo sale como …-prueba: `make subir` no lo toma.
+SOLO_PROGRAMA ?= 0
 BA_CMAKE_PERFIL = -DBA_PERFILAR=$(if $(filter 1,$(PERFILAR)),ON,OFF) \
 	-DBA_SONDAS_CUADROS=$(if $(filter 1,$(SONDAS)),ON,OFF) \
 	-DBA_DIAG_ACOPLES=$(if $(filter 0,$(DIAG_ACOPLES)),OFF,ON) \
 	-DBA_PERMITIR_INCOMPLETO=$(if $(filter 1,$(INCOMPLETO)),ON,OFF) \
 	-DBA_DEPURACION=$(if $(filter 0,$(DEPURACION)),OFF,ON) \
+	-DBA_SOLO_PROGRAMA=$(if $(filter 1,$(SOLO_PROGRAMA)),ON,OFF) \
 	-DBA_VERSION_ARCHIVO=$(abspath $(VERSION_ARCHIVO))
 # Qué versión del programa: `make paquete-linux VERSION_ARCHIVO=../clases/version.json`
 # (cmake/BaVersion.cmake, docs/desarrollo/VERSIONES.md). Vacío, la completa.
@@ -69,11 +73,12 @@ VERSION_ARCHIVO ?=
 export VERSION_ARCHIVO
 # Los módulos que esa versión no trae: lo que solo usaban ellos no se baja (mk/deps.mk).
 BA_EXCLUIDOS := $(shell tr -d '\n' < '$(or $(VERSION_ARCHIVO),versiones/completa/version.json)' | sed -n 's/.*"excluir": *\[\([^]]*\)\].*/\1/p' | tr '",' '  ')
-BA_SUFIJO = $(if $(filter 1,$(PERFILAR)),-perfil,)$(if $(filter 1,$(SONDAS)),-sondas,)
+BA_SUFIJO = $(if $(filter 1,$(PERFILAR)),-perfil,)$(if $(filter 1,$(SONDAS)),-sondas,)$(if $(filter 1,$(SOLO_PROGRAMA)),-prueba,)
 export PERFILAR
 export SONDAS
 export DIAG_ACOPLES
 export INCOMPLETO
+export SOLO_PROGRAMA
 export DEPURACION
 
 # El almacén de símbolos (para leer los volcados: tools/caidas/analizar.py) es UNO por
@@ -151,7 +156,7 @@ EXTERNS_DIR ?= extern
 DL_DIR      := $(EXTERNS_DIR)/.downloads
 
 .PHONY: help ayuda pasos compilar compilar-mac compilar-linux compilar-windows probar probar-rapido \
-        probar-todo app app-mac app-mac-de-cero app-linux paquete-mac paquete-linux paquete-windows \
+        probar-todo app app-mac app-mac-de-cero app-linux paquete-mac paquete-linux paquete-windows paquete-windows-rapido \
         paquetes deps-mac deps-windows limpiar limpiar-todo idiomas documentacion
 
 # --- Ayuda (lo que hace `make` a secas) -----------------------------------------
@@ -167,6 +172,7 @@ ayuda:
 	@echo "  make tablero-web      el tablero web (WebAssembly) en build-tablero-web/"
 	@echo "  make paquete-linux    dist/…-linux-x64.tar.gz   ┐ en Docker si esto es una Mac"
 	@echo "  make paquete-windows  dist/…-windows-x64.zip    ┘ (tools/ci/compilar-en-docker.sh)"
+	@echo "  make paquete-windows-rapido  el .zip de Windows para probar ya: ni compila ni corre los tests"
 	@echo "  make publicar         TODO: los tres paquetes de cero, con todos los tests, y los sube a GitHub"
 	@echo "  make deps             lo de terceros para compilar acá, en extern/ (una vez por máquina)"
 	@echo ""
@@ -225,6 +231,13 @@ paquete-linux:
 	  else $(MAKE) dist-linux-docker; fi
 paquete-windows:
 	@if [ "$$(uname -s)" = Linux ]; then $(MAKE) test-win BA_ACCEPT_MSVC_LICENSE=1 && $(MAKE) dist-win BA_ACCEPT_MSVC_LICENSE=1; \
+	  else $(MAKE) dist-win-docker; fi
+# Para llevar un arreglo YA a la PC de pruebas: ni compila los tests ni los corre bajo Wine (en una
+# Mac, con Rosetta, eso es la mayor parte de la vuelta). dist/…-windows-x64-prueba.zip.
+paquete-windows-rapido: export SOLO_PROGRAMA = 1
+paquete-windows-rapido: export TESTS_WIN = 0
+paquete-windows-rapido:
+	@if [ "$$(uname -s)" = Linux ]; then $(MAKE) dist-win BA_ACCEPT_MSVC_LICENSE=1; \
 	  else $(MAKE) dist-win-docker; fi
 # Uno detrás del otro (Docker y la Mac compiten por la máquina). En Linux, sin el .dmg.
 paquetes:
