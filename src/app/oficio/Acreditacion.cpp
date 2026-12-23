@@ -453,6 +453,9 @@ void tomarPadron(json& d, const json& gente) {
         if (llego) (*x)["como"] = texto(g, "canal") == "online" || texto(g, "porDonde") == "lobby" ? "remoto" : "sala";
         (*x)["presente"] = llego;
     }
+    // Las otras unidades de alguien van con él: en la puerta la persona está una sola vez.
+    for (const json& x : d["miembros"])
+        if (!texto(x, "titular").empty() && estan.count(texto(x, "titular")) > 0) estan.insert(texto(x, "id"));
     json quedan = json::array();
     for (const json& x : d["miembros"])
         if (estan.count(texto(x, "id")) > 0) quedan.push_back(x);

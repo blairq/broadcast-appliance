@@ -125,7 +125,8 @@ struct Asistente {
     static Asistente deJson(const nlohmann::json& j);
 };
 
-/// Un código de votante nuevo. Público para poder probarlo.
+/// Un código de votante nuevo: seis símbolos al azar de verdad, porque en una votación formal es
+/// lo único que identifica y la página la puede abrir cualquiera. Público para poder probarlo.
 std::string nuevoCodigo();
 
 /// Cuántos hay de cada cosa. Es lo que contesta «¿quiénes están?» sin obligar
@@ -183,8 +184,15 @@ class Padron {
         };
         std::vector<Votante> habilitados;
         int podian = 0; ///< los que tienen derecho a voto, vinieran o no
+        /// Como lo recibe la urna (sala/VotacionSala).
+        nlohmann::json aJson() const;
     };
     Votantes votantes() const;
+
+    /// En una asamblea la misma gente está en el oficio (oficio/Acreditacion: unidades, poderes),
+    /// con los mismos ids. Acá se copian de allá los que falten, los que salieron y quién está;
+    /// los que no votan (oradores, prensa) no se tocan. true si cambió algo.
+    bool tomarMiembros(const nlohmann::json& miembros, std::int64_t ahoraMs);
 
     nlohmann::json aJson() const;
     static Padron deJson(const nlohmann::json& j);

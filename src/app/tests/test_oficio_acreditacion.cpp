@@ -47,6 +47,12 @@ void planilla() {
               s.v()["privado"]["miembros"][0]["presente"] == true && s.v()["privado"]["miembros"][0]["coeficiente"] == 40 &&
               s.v()["privado"]["miembros"][2]["titular"] == "",
           "se vuelve a pegar corregida y no se pierde quién llegó");
+    CHECK(s("misma_persona", {{"id", "m3"}, {"de", "m1"}}) &&
+              s("padron", {{"gente", json::array({{{"id", "m1"}, {"nombre", "Pérez, Juan"}, {"codigo", "JJJJJJ"}, {"estado", "llego"}, {"vota", true}},
+                                                  {{"id", "m2"}, {"nombre", "Gómez, Eva"}, {"codigo", "EEEEEE"}, {"estado", "invitado"}, {"vota", true}},
+                                                  {{"id", "m4"}, {"nombre", "Luz"}, {"codigo", "LLLLLL"}, {"estado", "invitado"}, {"vota", true}}})}}) &&
+              s.v()["privado"]["miembros"].size() == 4 && s.v()["privado"]["urna"]["habilitados"][0]["boletas"].size() == 2,
+          "la puerta tiene a Juan una vez; la asamblea, sus dos unidades");
     CHECK(!s("cargar", {{"texto", "1; Ana; diez"}}) && s.v()["privado"]["miembros"].size() == 4, "un coeficiente mal escrito no carga nada");
     CHECK(!s("reglas", {{"voto", "sorteo"}}) && !s("reglas", {{"mayoria", "casi"}}), "reglas que no existen");
 }

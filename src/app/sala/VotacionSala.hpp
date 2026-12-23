@@ -7,8 +7,11 @@
 //
 //   - de dos a diez opciones (con una sola no hay nada que decidir);
 //   - una FORMAL necesita el padrón del evento: votan los que tienen derecho y
-//     llegaron (evento::Padron::votantes), y si no hay ninguno no se abre (una
-//     votación donde nadie puede votar da un resultado que parece válido);
+//     llegaron (evento::Padron::votantes; en una asamblea, oficio/Acreditacion con sus
+//     poderes y coeficientes), y si no hay ninguno no se abre (una votación donde nadie
+//     puede votar da un resultado que parece válido). Lo que decide vale, salvo que se
+//     diga que no: para consultar está la encuesta;
+//   - con una formal abierta, el que llega o se va se le avisa a la urna (`padronCambio`);
 //   - una sola por vez: abrir otra reemplaza a la anterior.
 //
 // El resultado de la sala va a `listo` (error, y la votación como la devuelve
@@ -17,13 +20,13 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include <nlohmann/json.hpp>
 
-#include "evento/Padron.hpp"
 #include "sala/Pedido.hpp"
 
 namespace ba::app::sala {
@@ -32,8 +35,9 @@ class VotacionSala {
    public:
     /// "" = hecho; si no, por qué no. `respuesta`: lo que contestó la sala ({votacion, …}).
     using Listo = sala::Listo;
-    /// Los votantes del evento abierto, o nada si no hay evento (no hay padrón).
-    using Votantes = std::function<std::optional<evento::Padron::Votantes>()>;
+    /// Los votantes del evento abierto, como los recibe la urna ({habilitados: [{codigo, nombre,
+    /// boletas}], podian, …}: Padron::Votantes::aJson), o nada si no hay evento (no hay padrón).
+    using Votantes = std::function<std::optional<nlohmann::json>()>;
     /// De qué evento es la urna que se abre (GuardadoEnEvento::etiquetaDe; "" sin evento).
     /// Viaja con «abrir»: así la urna guardada del evento, que se restaura al abrirlo, no
     /// pisa una votación recién abierta.
@@ -42,18 +46,29 @@ class VotacionSala {
     VotacionSala(ConferenceClient& sala, Votantes votantes, Evento evento = {});
 
     /// `modo`: encuesta o formal. Devuelve el error inmediato o ""; lo que diga la sala va a `listo`.
+    /// `regla`: con qué se decide ({mayoria, tipo, asunto, voto}); viaja con la votación y va al
+    /// acta. `{vinculante: false}` la deja como consulta.
     std::string abrir(const std::string& pregunta, const std::vector<std::string>& opciones, const std::string& modo,
-                      bool secreta, bool enVivo, Listo listo);
+                      bool secreta, bool enVivo, Listo listo,
+                      const nlohmann::json& regla = nlohmann::json::object());
     void cerrar(Listo listo);
+    /// Llegó o se fue alguien (o dio un poder): si hay una formal abierta, la urna se entera.
+    void padronCambio(Listo listo);
     /// Mostrar el resultado mientras está abierta.
     void setEnVivo(bool si, Listo listo);
     /// Cómo va (con `historial`, también las cerradas del evento: van al acta).
     void ver(bool historial, Listo listo);
 
    private:
+    /// Anota si quedó una formal abierta, y sigue con `listo`.
+    Listo mirando(Listo listo);
+
     ConferenceClient& sala_;
     Votantes votantes_;
     Evento evento_;
+    /// La última respuesta de la sala: hay una formal abierta. Compartida con las respuestas,
+    /// que pueden llegar después que este objeto.
+    std::shared_ptr<bool> formalAbierta_ = std::make_shared<bool>(false);
 };
 
 } // namespace ba::app::sala
