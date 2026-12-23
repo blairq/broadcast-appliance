@@ -1,8 +1,39 @@
-// La ventana de una reunión de trabajo, con gente en la sala y a distancia.
-// Solo los pasos: la ventana es Guiada.qml.
+// La ventana de una reunión de trabajo, con gente en la sala y a distancia: los temas con su tiempo, lo que
+// se acuerda con quién y para cuándo, y la minuta. Una reunión no se transmite: salir en vivo está en un paso
+// aparte, y no en la pantalla de trabajo. La ventana es Guiada.qml.
 import QtQuick
+import BA
 
 Guiada {
+    id: reunion
+    readonly property var temas: Studio.oficio && Studio.oficio.vista ? Studio.oficio.vista.temas || [] : []
+    readonly property bool enTema: temas.some(t => t.estado === "actual")
+    readonly property bool quedanTemas: temas.some(t => t.estado === "pendiente")
+    /// Lo que toca ahora, en un solo botón: empezar, pasar de tema y, al final, terminar.
+    function loQueToca() {
+        if (!enTema && !enMarcha && (quedanTemas || (conGuion && temas.length === 0)))
+            return { texto: qsTr("Empezar la reunión"), icono: "▶", activo: true, confirmar: "",
+                     hace: () => { if (conGuion) avanzar(); if (quedanTemas) Studio.oficio.hacer("siguiente", {}) } }
+        if (enTema || quedanTemas)
+            return { texto: quedanTemas ? qsTr("Siguiente tema") : qsTr("Cerrar el tema"), icono: "→", activo: true, confirmar: "",
+                     hace: () => Studio.oficio.hacer("siguiente", {}) }
+        return { texto: qsTr("Terminar"), icono: "✓", activo: true,
+                 confirmar: Studio.aire.recording ? qsTr("¿Terminar la reunión? Se deja de grabar y se abre la minuta.") : "",
+                 hace: () => terminar() }
+    }
+    function terminar() {
+        if (Studio.aire.recording) Studio.emision.toggleRecording()
+        if (enMarcha) corridaVm.parar()
+        paso = pasos.findIndex(p => p.minuta === true)
+        preparando = true
+    }
+    /// Que se graba, los que entraron por el enlace lo ven solos; los de la sala, no.
+    readonly property bool graba: Studio.aire.recording
+    onGrabaChanged: if (graba) toast(qsTr("Se está grabando. A los que entraron por el enlace les aparece el aviso; decíselo a los de la sala."), "info")
+    transmision: ({
+        privacidad: "unlisted", avisoPublico: qsTr("Cualquiera va a poder ver y oír la reunión."),
+        conEspera: true, grabar: false
+    })
     inicio: ({
         arte: "Reuniones", ancha: false, letra: "Figtree-Bold", texto: "Figtree",
         temas: [
@@ -31,39 +62,44 @@ Guiada {
         }
     })
     trabajo: ({
-        centro: ["Programa"], abajo: "Escenas", derecha: ["Orden", "Remotos"],
-        titulos: { Orden: qsTr("Temas") },
-        empezar: qsTr("Empezar la reunión"), seguir: qsTr("Siguiente"), principal: "avanzar",
-        pedido: qsTr("¿Qué quedó pendiente del lunes pasado?")
+        izquierda: ["Temas", "Remotos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Acuerdos"],
+        titulos: { Temas: qsTr("Temas"), Remotos: qsTr("A distancia"), Acuerdos: qsTr("Lo que se acuerda") },
+        empezar: qsTr("Empezar la reunión"), seguir: qsTr("Siguiente"), principal: () => reunion.loQueToca(), enVivo: false,
+        pedido: qsTr("Anotá que Laura manda el presupuesto el viernes")
     })
     pasos: [
         { titulo: qsTr("Preparar"),
-          ayuda: qsTr("Creá la reunión desde una plantilla o abrí una anterior, y sumá los documentos."),
+          ayuda: qsTr("Elegí la reunión, escribí los temas con sus minutos y sumá lo que haya que leer antes."),
           piezas: [
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus reuniones"), ancho: 1 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Documentos"), ancho: 1 } ] ] },
+              { que: "control:PanelDocumentos", titulo: qsTr("Documentos"), ancho: 1 } ],
+            { que: "trabajo:TemasPreparar", titulo: qsTr("Temas"), ancho: 1 } ] },
         { titulo: qsTr("Invitar"),
-          ayuda: qsTr("Pasá el enlace y dejá entrar a los que esperan."),
+          ayuda: qsTr("Mandá un solo enlace. Los que llegan esperan hasta que los dejes entrar."),
           piezas: [
-            { que: "tarjeta:Guests", titulo: qsTr("Enlace para entrar"), ancho: 1 },
-            { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ] },
+            { que: "trabajo:Invitar", titulo: qsTr("La invitación"), ancho: 3 },
+            { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 2 } ] },
         { titulo: qsTr("Probar"),
-          ayuda: qsTr("Fijate que se vea y se escuche bien antes de empezar."),
+          ayuda: qsTr("Fijate que se vea la mesa entera y que el sonido se mueva cuando habla el que está más lejos."),
           piezas: [
-            { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
+            { que: "programa", titulo: qsTr("Lo que ven los de afuera"), ancho: 3 },
             [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 },
               { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] ] },
         { titulo: qsTr("Reunión"),
-          ayuda: qsTr("Tocá una escena para cambiar lo que se ve. La lista de oradores ordena la palabra."),
+          ayuda: qsTr("Durante la reunión: un documento, otra escena o el orden de la palabra."),
           piezas: [
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
+            [ { que: "programa", titulo: qsTr("Lo que ven los de afuera"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
             [ { que: "tarjeta:Pdf", titulo: qsTr("PDF"), ancho: 2 },
               { que: "tarjeta:Speakers", titulo: qsTr("Uso de la palabra"), ancho: 2 } ] ] },
-        { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la grabación y compartí los documentos."),
+        { titulo: qsTr("Terminar"), minuta: true,
+          ayuda: qsTr("Completá lo que falte, mandá la minuta y dejá la página para el que no pudo venir."),
           piezas: [
-            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 2 } ] }
+            { que: "trabajo:Minuta", titulo: qsTr("La minuta"), ancho: 3 },
+            { que: "control:PanelEventoWeb", titulo: qsTr("Página de la reunión"), ancho: 2 } ] },
+        { titulo: qsTr("Transmitir"),
+          ayuda: qsTr("Una reunión no sale a internet. Usá esto solo si alguien decidió que la vea gente de afuera, y avisales a todos antes."),
+          piezas: [
+            { que: "tarjeta:Outputs", titulo: qsTr("Salir en vivo"), ancho: 1 } ] }
     ]
 }

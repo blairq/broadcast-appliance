@@ -140,7 +140,7 @@ Item {
                         y: 0
                         width: banderaTxt.implicitWidth + 8
                         height: 15
-                        color: Qt.rgba(tinta.r, tinta.g, tinta.b, 0.25)
+                        color: Qt.alpha(tinta, 0.25)
                         border.color: tinta
                         Text {
                             id: banderaTxt
@@ -337,8 +337,8 @@ Item {
                 Rectangle {
                     anchors { fill: parent; bottomMargin: 8 }
                     radius: 4
-                    color: caja.p.estado === "alAire" ? Qt.rgba(1, 0.23, 0.19, 0.30)
-                         : caja.p.estado === "proximo" ? Qt.rgba(0.96, 0.72, 0.24, 0.22)
+                    color: caja.p.estado === "alAire" ? Qt.alpha(Theme.live, 0.30)
+                         : caja.p.estado === "proximo" ? Qt.alpha(Theme.amber, 0.22)
                          : caja.p.emitido ? Theme.velo(0.14) : Theme.velo(0.07)
                     border.width: caja.p.conflicto || caja.p.pendiente || caja.p.estado === "alAire" || caja.p.estado === "proximo" ? 1.5 : 1
                     border.color: caja.p.conflicto ? Theme.live : caja.p.pendiente ? Theme.accentSoft
@@ -455,7 +455,7 @@ Item {
                 height: area.height - 6
                 radius: 3
                 readonly property color tinta: Theme.colorDeTipo(pz.tipo)
-                color: Qt.rgba(tinta.r, tinta.g, tinta.b, pz.emitida ? 0.55 : 0.30)
+                color: Qt.alpha(tinta, pz.emitida ? 0.55 : 0.30)
                 border.width: pz.conflicto || pz.cruza || pz.pendiente ? 1.5 : 0
                 border.color: pz.conflicto ? Theme.live : pz.pendiente ? Theme.accentSoft : Theme.text
                 opacity: pz.estimado ? 0.7 : 1

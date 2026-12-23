@@ -16,8 +16,8 @@ import BA
 
 Rectangle {
     id: im
-    radius: 10
-    color: "black"
+    radius: Theme.redondeo(10)
+    color: Theme.cajaDeVideo
     clip: true
 
     /// "entrada:X" / "entrada-entera:X" (video) o la URL de una foto.
@@ -85,7 +85,7 @@ Rectangle {
         z: 4
         text: im.titulo
         color: Theme.text; font { pixelSize: 11; weight: Font.DemiBold; letterSpacing: 0.8 }
-        style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, 0.8)
+        style: Text.Outline; styleColor: Theme.sobreVideo(0.8)
     }
     Text {
         visible: im.ayuda !== ""
@@ -95,7 +95,7 @@ Rectangle {
         elide: Text.ElideRight
         text: im.ayuda
         color: Theme.velo(0.6); font.pixelSize: 10
-        style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, 0.7)
+        style: Text.Outline; styleColor: Theme.sobreVideo(0.7)
     }
 
     MouseArea {

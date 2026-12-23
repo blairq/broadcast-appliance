@@ -76,8 +76,8 @@ ColumnLayout {
                                              { t: qsTr("Retirado"), v: "retirado" } ]
             width: ListView.view.width
             height: cuerpoFila.implicitHeight + 20
-            radius: 8
-            color: modelData.estado === "en_tratamiento" ? Qt.rgba(0.78, 0.16, 0.16, 0.22) : Theme.velo(0.04)
+            radius: Theme.redondeo(8)
+            color: modelData.estado === "en_tratamiento" ? Qt.alpha(Theme.live, 0.22) : Theme.velo(0.04)
             border.color: modelData.estado === "en_tratamiento" ? Theme.live : Theme.glassBorder
             ColumnLayout {
                 id: cuerpoFila
@@ -157,7 +157,7 @@ ColumnLayout {
         height: 420
         padding: 14
         anchors.centerIn: Overlay.overlay
-        background: Rectangle { color: Theme.bg; border.color: Theme.glassBorder; radius: 12 }
+        background: Rectangle { color: Theme.bg; border.color: Theme.glassBorder; radius: Theme.redondeo(12) }
         contentItem: ColumnLayout {
             spacing: 8
             Text {

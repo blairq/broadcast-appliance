@@ -30,7 +30,7 @@ Bloque {
             readonly property color letra: ahora ? Theme.sobre(Theme.destacado) : Theme.text
             width: ListView.view.width
             height: Math.max(52, textos.implicitHeight + 18)
-            radius: 12
+            radius: Theme.redondeo(12)
             color: ahora ? Theme.destacado : Theme.panel
             border { width: ahora ? 0 : 1; color: Theme.glassBorder }
             RowLayout {

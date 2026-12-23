@@ -13,8 +13,10 @@ ColumnLayout {
     spacing: 10
     readonly property var cf: Studio.configuraciones
 
-    Text { text: qsTr("Eventos"); color: Theme.text; font { pixelSize: 15; weight: Font.DemiBold } }
+    Text { visible: !Theme.tema; text: qsTr("Eventos"); color: Theme.text; font { pixelSize: 15; weight: Font.DemiBold } }
+    // En la ventana de un oficio alcanza con la ayuda del paso.
     Text {
+        visible: !Theme.tema
         Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
         text: qsTr("Cada evento tiene todo lo suyo: escenas, mezclador, medios, gráficos, plugins, asamblea, botonera, orden del día, "
                    + "página web, guion y grabaciones. Nada se comparte, así un cambio en uno no rompe otro. Abrir otro evento no copia nada: "
@@ -26,7 +28,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             implicitHeight: fila.implicitHeight + 16
-            radius: 10
+            radius: Theme.redondeo(10)
             color: modelData.activa ? Qt.alpha(Theme.accent, 0.12) : Theme.velo(0.04)
             border.color: modelData.activa ? Theme.accent : Theme.glassBorder
             RowLayout {

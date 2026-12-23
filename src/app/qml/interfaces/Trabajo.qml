@@ -51,6 +51,19 @@ Rectangle {
 
     readonly property var propio: typeof dato.principal === "function" ? dato.principal() : null
     readonly property var volverLamina: dato.principal === "lamina" && hayAnterior ? { texto: qsTr("Lámina anterior"), hace: () => pasarLamina(-1) } : null
+    /// La jugada de nuevo, y después el botón para volver a lo que se veía.
+    readonly property bool repitiendo: Studio.currentScene === Studio.escenas.escenaRepeticion
+    property string antesDeRepetir: ""
+    readonly property var repeticion: repitiendo && antesDeRepetir !== ""
+            ? { texto: qsTr("Volver a %1").arg(antesDeRepetir), icono: "↩", hace: () => Studio.escenas.takeScene(antesDeRepetir) }
+            : { texto: dato.seguir, icono: "↺", hace: repetir }
+    function repetir() {
+        const r = Studio.emision.grabacion.replay
+        if (r && r.activa) { antesDeRepetir = Studio.currentScene; Studio.escenas.repetirAlAireUi(); return }
+        ventana.confirm({ title: qsTr("¿Prender la repetición?"),
+                          text: qsTr("Está apagada. Prendida, el programa guarda siempre los últimos 15 segundos para volver a mostrarlos. Sirve desde la próxima jugada."),
+                          accept: qsTr("Prender"), reject: qsTr("Cancelar"), action: () => Studio.settings.setValue("record.replay", 15) })
+    }
     /// Lo que hace el botón principal ahora: {texto, icono, activo, confirmar, hace, anterior}.
     readonly property var principal: votando && centro === "Votacion"
             ? { texto: qsTr("Cerrar la votación"), icono: "✓", hace: () => Studio.publico.cerrarVotacion() }
@@ -58,7 +71,7 @@ Rectangle {
         : ventana.conGuion && !ventana.enMarcha
             ? { texto: dato.empezar, icono: "▶", hace: () => ventana.avanzar() }
         : dato.principal === "repetir"
-            ? { texto: dato.seguir, icono: "↺", hace: () => Studio.escenas.repetirUi() }
+            ? repeticion
         : dato.principal === "lamina" && faltaLamina
             ? { texto: dato.seguir, icono: "→", hace: () => pasarLamina(1), anterior: volverLamina }
             : { texto: qsTr("Siguiente"), icono: "→", hace: () => ventana.avanzar(), anterior: volverLamina,
@@ -102,7 +115,7 @@ Rectangle {
         property bool punto: false
         property bool late: false
         signal tocado()
-        implicitWidth: fila.implicitWidth + 30; implicitHeight: 42; radius: 21
+        implicitWidth: fila.implicitWidth + 30; implicitHeight: 42; radius: Theme.redondeo(21)
         color: fondo
         border { width: activeFocus ? 2 : 0; color: letra }
         activeFocusOnTab: true
@@ -258,15 +271,15 @@ Rectangle {
     Component {
         id: programa
         Rectangle {
-            radius: 18
-            color: "#000000"
+            radius: Theme.redondeo(18)
+            color: Theme.cajaDeVideo
             VideoItem { anchors { fill: parent; margins: 6 } source: Studio.salidas.claveProgramaActiva || "program" }
         }
     }
     Component {
         id: recinto
         Rectangle {
-            radius: 18
+            radius: Theme.redondeo(18)
             color: Theme.panel
             border.color: Theme.glassBorder
             Flickable {
@@ -299,7 +312,7 @@ Rectangle {
             Rectangle {
                 visible: !!tr.agente
                 Layout.fillWidth: true
-                implicitHeight: 54; radius: 16
+                implicitHeight: 54; radius: Theme.redondeo(16)
                 color: Theme.panel
                 border { width: pedido.activeFocus ? 2 : 1; color: pedido.activeFocus ? Theme.text : Theme.glassBorder }
                 RowLayout {
@@ -323,14 +336,14 @@ Rectangle {
             GlassButton {
                 objectName: "trabajo:anterior"
                 visible: !!tr.principal.anterior
-                implicitHeight: 54; radius: 16; letra: 15
+                implicitHeight: 54; radius: Theme.redondeo(16); letra: 15
                 icon: "←"; text: tr.principal.anterior ? tr.principal.anterior.texto : ""
                 onClicked: tr.principal.anterior.hace()
             }
             GlassButton {
                 objectName: "trabajo:principal"
                 enabled: tr.principal.activo !== false
-                implicitHeight: 54; radius: 16; letra: 17; aire: 56
+                implicitHeight: 54; radius: Theme.redondeo(16); letra: 17; aire: 56
                 Layout.minimumWidth: 200
                 active: true
                 activeColor: tr.c.acento

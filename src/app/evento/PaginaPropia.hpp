@@ -47,7 +47,10 @@ struct Recorte {
     nlohmann::json publico = nlohmann::json::object();
     nlohmann::json reservado = nlohmann::json::object(); ///< vacío = no hay nada con clave
 };
-Recorte recortar(const nlohmann::json& estado, const nlohmann::json& reglas);
+/// `privada`: este evento es solo para quien recibió el enlace (un casamiento, una despedida; la
+/// persona lo elige, sitio.json → privada). Con clave va TODO menos lo técnico, así un dato nuevo
+/// del estado nace reservado.
+Recorte recortar(const nlohmann::json& estado, const nlohmann::json& reglas, bool privada = false);
 /// Los documentos que el oficio no deja publicar (oficio.datos.sinPublicar: [id], por ejemplo las
 /// láminas de un orador que no dio permiso) salen del estado y de los archivos que sirve la sala
 /// ({id: archivo}), aunque en los documentos del evento figuren como públicos.

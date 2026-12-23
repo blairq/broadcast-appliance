@@ -459,7 +459,7 @@ Rectangle {
                                     required property var modelData
                                     width: ListView.view.width
                                     spacing: 8
-                                    Text { Layout.preferredWidth: 58; text: modelData.hora; color: Theme.textFaint; font { pixelSize: 11; family: "Menlo" } }
+                                    Text { Layout.preferredWidth: 58; text: modelData.hora; color: Theme.textFaint; font { pixelSize: 11; family: Theme.mono } }
                                     Text { Layout.preferredWidth: 58; text: modelData.tipo; color: page.colorTipo(modelData.tipo); font.pixelSize: 11 }
                                     Text { Layout.preferredWidth: 130; text: modelData.origen; elide: Text.ElideRight; color: Theme.textDim; font.pixelSize: 11 }
                                     Text {
@@ -651,7 +651,7 @@ Rectangle {
                                         readOnly: true
                                         wrapMode: TextEdit.NoWrap
                                         color: Theme.text
-                                        font { pixelSize: 11; family: "Menlo" }
+                                        font { pixelSize: 11; family: Theme.mono }
                                         background: Rectangle { color: Qt.rgba(0, 0, 0, 0.25); radius: 6 }
                                         text: {
                                             if (cfg.cambios !== null) {
