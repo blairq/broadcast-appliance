@@ -39,7 +39,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 
 <!-- registro: lo genera tools/docs/mcp-inventario.py --desde-codigo; no se edita a mano -->
 
-**864 herramientas** en 56 categorías: 289 de lectura, 507 de escritura, 50 de aire y 18 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
+**865 herramientas** en 57 categorías: 289 de lectura, 508 de escritura, 50 de aire y 18 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
 
 | Categoría | Herramientas | Lectura | Escritura | Aire | Interfaz |
 |---|---:|---:|---:|---:|---:|
@@ -76,6 +76,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 | Carruseles de láminas (`laminas`) | 10 | 4 | 6 | 0 | 0 |
 | Línea de tiempo del evento (`linea`) | 26 | 7 | 10 | 9 | 0 |
 | Medios (imágenes, videos, música) (`medios`) | 8 | 4 | 4 | 0 | 0 |
+| La herramienta de esta versión (`oficio`) | 1 | 0 | 1 | 0 | 0 |
 | Hablar con el operador (`operador`) | 5 | 2 | 3 | 0 | 0 |
 | Modo oradores (`oradores`) | 29 | 6 | 21 | 2 | 0 |
 | La gente del evento (`padron`) | 7 | 2 | 5 | 0 | 0 |

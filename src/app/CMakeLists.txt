@@ -753,7 +753,7 @@ if(BA_APP_QT_OK)
                 mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp
                 mcp/McpMediaTools.cpp mcp/McpMezclaTools.cpp mcp/McpModeloTools.cpp mcp/McpModulosTools.cpp mcp/McpOperatorTools.cpp
                 mcp/McpPantallaTools.cpp mcp/McpPlataformas.cpp mcp/McpPluginTools.cpp
-                mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
+                mcp/McpOficioTools.cpp mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
                 mcp/McpPruebaAsambleaTools.cpp mcp/McpPruebaSalaTools.cpp mcp/McpPtzTools.cpp
                 mcp/McpQrTools.cpp mcp/McpRecetaTools.cpp mcp/McpRecintoTools.cpp mcp/McpRedTools.cpp
                 mcp/McpRegistroTools.cpp mcp/McpRenombres.cpp mcp/McpRoomTools.cpp mcp/McpRostroTools.cpp
@@ -789,7 +789,7 @@ if(BA_APP_QT_OK)
                 ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
                 ui/MultiviewViewModel.cpp ui/OperatorMessages.cpp ui/PadronViewModel.cpp
                 ui/PantallasViewModel.cpp ui/PdfEscena.cpp ui/PersonasViewModel.cpp ui/PlataformaViewModel.cpp
-                ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
+                ui/OficioViewModel.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
                 ui/PruebaAsambleaViewModel.cpp ui/PruebaSalaViewModel.cpp ui/PublicoViewModel.cpp
                 ui/PuestoCorreccion.cpp ui/QrViewModel.cpp ui/Reconocedor.cpp ui/RecursosViewModel.cpp
                 ui/RegistroViewModel.cpp ui/Reloj.cpp ui/RelojNiveles.cpp ui/ResumenNodo.cpp ui/RielConfig.cpp
@@ -2104,6 +2104,12 @@ endif()
         target_link_libraries(${_oficio} PRIVATE ba_app_oficio ba_core)
         add_test(NAME ${_oficio} COMMAND ${_oficio})
     endforeach()
+    # Studio.oficio sin motor ni sala: guardar, deshacer, publicar.
+    add_executable(test_oficio_vm tests/test_oficio_vm.cpp)
+    target_include_directories(test_oficio_vm PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_oficio_vm PRIVATE ba_app_ui ba_app_oficio ba_core Qt6::Core Qt6::Gui Qt6::Network)
+    set_target_properties(test_oficio_vm PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_oficio_vm COMMAND test_oficio_vm)
     add_executable(test_orden_del_dia tests/test_orden_del_dia.cpp)
     target_include_directories(test_orden_del_dia PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_orden_del_dia PRIVATE ba_app_control ba_app_asamblea ba_core Qt6::Core)

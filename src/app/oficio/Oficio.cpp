@@ -2,6 +2,7 @@
 #include "oficio/Oficio.hpp"
 
 #include "i18n/I18nTexto.hpp"
+#include "persist/Escritor.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -54,6 +55,23 @@ json Mesa::vista(const Momento& m) const {
     json v = o_->vista(d_, m);
     v["privado"]["puedeDeshacer"] = puedeDeshacer();
     return v;
+}
+
+std::filesystem::path Mesa::guardarArchivo(const std::filesystem::path& carpeta, const std::string& cual,
+                                           const Momento& m) const {
+    if (o_->archivo == nullptr) return {};
+    try {
+        const json a = o_->archivo(d_, cual, m);
+        // Solo el nombre: el tipo no elige la carpeta.
+        const std::string escrito = a.is_object() ? a.value("nombre", std::string()) : std::string();
+        const std::filesystem::path nombre =
+            std::filesystem::path(std::u8string(escrito.begin(), escrito.end())).filename();
+        if (nombre.empty()) return {};
+        const std::filesystem::path ruta = carpeta / nombre;
+        return ba::persist::escribir(ruta, a.value("texto", std::string())) ? ruta : std::filesystem::path{};
+    } catch (const json::exception&) {
+        return {};
+    }
 }
 
 json publico(json vista) {

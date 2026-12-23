@@ -1952,6 +1952,9 @@ const Fila kPropias[] = {
     // publico pregunta. Lo que desempata son las palabras de al lado —publico,
     // cola, moderar, al aire— y por eso las etiquetas las llevan siempre.
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"oficio", QT_TRANSLATE_NOOP("mcp-etiquetas", "torneo partido resultado gol tabla posiciones llave fixture canto estrofa cancionero agenda charla "
+                                                  "tema tarea acuerdo consigna precio turno cartelera acreditacion poder egresado deshacer lo ultimo")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"preguntas_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "preguntas del publico que pregunto la gente cola de preguntas ver las "
                       "preguntas que mandaron moderar cual sigue cual es la proxima pregunta")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
