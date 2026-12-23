@@ -27,9 +27,16 @@ Item {
     Rectangle { anchors.fill: parent; radius: 18; color: raiz.empezo ? Theme.panel : "transparent"; border { width: raiz.empezo ? 1 : 0; color: Theme.glassBorder } }
     AsambleaPuerta { anchors.fill: parent; visible: !raiz.empezo }
 
+    /// Mientras se trata algo que se vota, al lado queda cómo entrar a votar.
+    readonly property bool conQr: empezo && !p.cerrada && width > 620 && (votando || (!!actual && actual.tipo !== "informe" && !aMano))
+    AsambleaComoVotar {
+        visible: raiz.conQr
+        anchors { right: parent.right; top: parent.top; margins: 26 }
+        width: 210
+    }
     ColumnLayout {
         visible: raiz.empezo
-        anchors { fill: parent; margins: 26 }
+        anchors { fill: parent; margins: 26; rightMargin: raiz.conQr ? 262 : 26 }
         spacing: 14
         Text {
             Layout.fillWidth: true

@@ -1002,7 +1002,10 @@ std::string pagina(const std::string& titulo, const std::string& cuerpo) {
            "table{border-collapse:collapse;width:100%;font-size:10pt;margin:.5em 0}td,th{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top}"
            "thead{display:table-header-group}tr{page-break-inside:avoid}.chico{font-size:8.5pt;color:#444;word-break:break-all}"
            ".firma{display:inline-block;width:6cm;margin:2cm .5cm 0 0;border-top:1px solid #111;padding-top:4px;font-size:10pt}"
-           ".alto td{height:.9cm}</style></head><body>\n" +
+           ".alto td{height:.9cm}"
+           ".papelito{display:inline-block;vertical-align:top;box-sizing:border-box;width:8.2cm;height:3.6cm;padding:.35cm;border:1px dashed #777;"
+           "font-size:9pt;overflow:hidden;break-inside:avoid}.papelito b{display:block;font-size:11pt;white-space:nowrap;overflow:hidden}"
+           ".papelito span{display:block;font:bold 22pt monospace;letter-spacing:.12em;margin:.1cm 0}</style></head><body>\n" +
            cuerpo + "</body></html>\n";
 }
 
@@ -1127,14 +1130,28 @@ json acta(const json& d, const Momento& m) {
 json asistencia(const json& d, const Momento& m) { // la planilla para firmar en la puerta, si se corta la luz
     const std::string titulo = T("Registro de asistencia");
     std::string o = "<h1>" + h(titulo) + "</h1>\n" + p(texto(d["mesa"], "entidad")) + "<table class=\"alto\"><thead>" +
-                    fila({T("Unidad"), T("Nombre"), T("Coeficiente"), T("Representado por"), T("Código"), T("Firma")}, "th") + "</thead>\n";
+                    fila({T("Unidad"), T("Nombre"), T("Coeficiente"), T("Representado por"), T("Firma")}, "th") + "</thead>\n";
     const Cuenta c(d);
     for (const json& x : d["miembros"]) {
         const json* a = c.apoderado(x);
         const double k = decimal(x, "coeficiente");
-        o += fila({texto(x, "unidad"), texto(x, "nombre"), k > 0 ? num(k) : "", a != nullptr ? texto(*a, "nombre") : "", texto(c.persona(x), "codigo"), ""});
+        o += fila({texto(x, "unidad"), texto(x, "nombre"), k > 0 ? num(k) : "", a != nullptr ? texto(*a, "nombre") : "", ""});
     }
     return {{"nombre", "asistencia-" + m.dia + ".html"}, {"texto", pagina(titulo, o + "</table>\n")}};
+}
+
+// Uno por persona, para recortar y dar en la puerta: la planilla que firman todos no lleva códigos,
+// porque el que firma leería los de los demás.
+json codigos(const json& d, const Momento& m) {
+    const std::string titulo = T("Códigos para votar");
+    std::string o;
+    for (const json& x : d["miembros"]) {
+        if (!texto(x, "titular").empty() || texto(x, "codigo").empty()) continue;
+        o += "<div class=\"papelito\"><b>" + h(texto(x, "unidad") + (texto(x, "unidad").empty() ? "" : " · ") + texto(x, "nombre")) + "</b><span>" +
+             h(texto(x, "codigo")) + "</span>" + h(T("Escaneá el QR de la sala y poné este código. Es solo tuyo: no se lo muestres a nadie.")) + "</div>\n";
+    }
+    if (o.empty()) return nullptr;
+    return {{"nombre", "codigos-" + m.dia + ".html"}, {"texto", pagina(titulo, o)}};
 }
 
 json resumen(const json& d, const Momento& m) { // para mandar a los miembros: qué se decidió, sin nombres
@@ -1160,6 +1177,7 @@ json resumen(const json& d, const Momento& m) { // para mandar a los miembros: q
 json archivo(const json& d, const std::string& cual, const Momento& m) {
     if (d["miembros"].empty()) return nullptr;
     if (cual == "asistencia") return asistencia(d, m);
+    if (cual == "codigos") return codigos(d, m);
     if (cual == "resumen") return resumen(d, m);
     return acta(d, m);
 }

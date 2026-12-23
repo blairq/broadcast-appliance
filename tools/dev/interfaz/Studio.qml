@@ -84,6 +84,9 @@ QtObject {
             { id: "p2", texto: "¿Dónde bajo el material?", nombre: "", votos: 2, estado: "nueva" }]
         property var votacion: ({ hubo: false, abierta: false })
         property var recuento: ({})
+        property var enlace: ({ ok: true, url: "https://evento.ejemplo.ar/publico/#k=demo" })
+        function pedirEnlace(remoto) {}
+        function abrirVotacion(pregunta, opciones, modo, secreta, enVivo, regla) { studio.anotar("abrirVotacion") }
         function usar(v, si, que) {}
         function moderar(accion, id) { studio.anotar("moderar:" + accion + ":" + id) }
         function cerrarVotacion() { studio.anotar("cerrarVotacion") }

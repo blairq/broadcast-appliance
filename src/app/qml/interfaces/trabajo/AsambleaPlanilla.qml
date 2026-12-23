@@ -16,6 +16,11 @@ ColumnLayout {
     property bool pegando: false
     readonly property bool cargando: pegando || miembros.length === 0
     spacing: 12
+    function guardar(cual) {
+        const r = Studio.oficio.guardarArchivo(cual)
+        hecho = r ? qsTr("Quedó en la carpeta de la asamblea: %1").arg(r) : ""
+        error = r ? "" : qsTr("No se pudo guardar.")
+    }
 
     Text {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
@@ -73,7 +78,8 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
         GlassButton { implicitHeight: 42; text: qsTr("Pegar la lista corregida"); onClicked: raiz.pegando = true }
-        GlassButton { implicitHeight: 42; text: qsTr("Planilla para firmar en papel"); onClicked: { const r = Studio.oficio.guardarArchivo("asistencia"); raiz.hecho = r ? qsTr("Quedó en la carpeta de la asamblea: %1").arg(r) : ""; raiz.error = r ? "" : qsTr("No se pudo guardar.") } }
+        GlassButton { implicitHeight: 42; text: qsTr("Planilla para firmar en papel"); onClicked: raiz.guardar("asistencia") }
+        GlassButton { implicitHeight: 42; text: qsTr("Papelitos con el código"); onClicked: raiz.guardar("codigos") }
         GlassButton {
             implicitHeight: 42; text: qsTr("Borrar las llegadas del ensayo")
             visible: raiz.miembros.some(m => m.presente) || !!raiz.p.constituida

@@ -265,11 +265,14 @@
   // --- La urna --------------------------------------------------------------
   // El codigo de votante se guarda en el telefono: en una asamblea se vota
   // varios puntos seguidos y tipearlo cada vez es perder gente en el camino.
-  let codigo = codigoDelQr;
-  try { codigo = codigoDelQr || localStorage.getItem('ba-publico-codigo') || ''; } catch (_) {}
+  // `v` trae el código sin avisar que llegó: es el enlace de quien vota desde lejos, y presente lo
+  // da la mesa cuando lo ve entrar, no quien abre un enlace.
+  const codigoDelEnlace = codigoDelQr || (frag.get('v') || '').trim().toUpperCase();
+  let codigo = codigoDelEnlace;
+  try { codigo = codigoDelEnlace || localStorage.getItem('ba-publico-codigo') || ''; } catch (_) {}
   // El del QR manda y se guarda: quien escaneo su invitacion no tiene que
   // tipear su codigo despues para votar. Es el mismo.
-  if (codigoDelQr) { try { localStorage.setItem('ba-publico-codigo', codigoDelQr); } catch (_) {} }
+  if (codigoDelEnlace) { try { localStorage.setItem('ba-publico-codigo', codigoDelEnlace); } catch (_) {} }
   $('codigo').value = codigo;
   $('codigo').addEventListener('input', () => {
     codigo = $('codigo').value.trim().toUpperCase();

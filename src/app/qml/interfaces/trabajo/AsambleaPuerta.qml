@@ -19,6 +19,9 @@ Bloque {
     readonly property var vistos: todos.filter(m => (filtro === "faltan" ? !m.presente && !m.cuenta : filtro === "estan" ? m.presente : filtro === "poder" ? m.apoderado !== "" || m.representa > 0 : true)
                                                     && busco.split(" ").every(t => m.buscar.includes(t)))
     readonly property var ultimo: todos.find(m => m.id === llegado) || null
+    /// La página donde se vota: al que está lejos se le copia con su código puesto.
+    readonly property string urlVotar: (Studio.publico.enlace || {}).ok === true ? Studio.publico.enlace.url || "" : ""
+    Component.onCompleted: Studio.publico.pedirEnlace(true)
     function aplanar(t) { return t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
     function hacer(que, datos) { error = Studio.oficio.hacer(que, datos); return error === "" }
     function persona(m) { return m.titular !== "" ? m.titular : m.id }
@@ -173,6 +176,8 @@ Bloque {
                 GlassButton { implicitHeight: 38; visible: mas.m.apoderado !== undefined && mas.m.apoderado !== ""; text: qsTr("Quitar el poder"); onClicked: raiz.hacer("poder", { id: mas.m.id, a: "" }) }
                 GlassButton { implicitHeight: 38; text: mas.m.debe ? qsTr("Ya pagó") : qsTr("Debe"); onClicked: raiz.hacer("corregir", { id: mas.m.id, debe: !mas.m.debe }) }
                 GlassButton { implicitHeight: 38; visible: !!mas.m.titular; text: qsTr("Es otra persona con el mismo nombre"); onClicked: raiz.hacer("misma_persona", { id: mas.m.id, de: "" }) }
+                GlassButton { implicitHeight: 38; visible: mas.m.codigo !== undefined && mas.m.codigo !== "" && raiz.urlVotar !== ""; text: qsTr("Copiar su enlace para votar")
+                              onClicked: { Studio.copiar(raiz.urlVotar + "&v=" + mas.m.codigo); Studio.notify(qsTr("Copiado. Mandáselo solo a %1: con ese enlace se vota en su nombre.").arg(mas.m.nombre), "ok") } }
                 Text { height: 38; verticalAlignment: Text.AlignVCenter; text: qsTr("Código: %1").arg(mas.m.codigo || "—"); color: Theme.text; font { family: Theme.mono; pixelSize: 15 } }
             }
             ColumnLayout {

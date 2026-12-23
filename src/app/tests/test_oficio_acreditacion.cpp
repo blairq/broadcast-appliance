@@ -145,6 +145,11 @@ void actaYPrivacidad() {
         CHECK(t.find(x) != std::string::npos, x);
     CHECK(t.find("<b>Ríos") == std::string::npos, "lo que escribió la gente no es HTML");
     CHECK(s.o->archivo(s.d, "asistencia", s.m)["texto"].get<std::string>().find("Ximena") != std::string::npos, "planilla de firmas");
+    CHECK(s.o->archivo(s.d, "asistencia", s.m)["texto"].get<std::string>().find("Código") == std::string::npos, "la planilla que firman todos no muestra códigos");
+    CHECK(s.o->archivo(s.d, "codigos", s.m).is_null(), "sin códigos todavía, no hay papelitos");
+    s("padron", {{"gente", {{{"id", "m1"}, {"nombre", "Zulma"}, {"codigo", "AAAA22"}}, {{"id", "m2"}, {"nombre", "Yamila Paz"}, {"codigo", "K7QM3T"}}, {{"id", "m3"}, {"nombre", "Ximena Sol"}, {"codigo", "BBBB33"}}}}});
+    const json papelitos = s.o->archivo(s.d, "codigos", s.m);
+    CHECK(papelitos.is_object() && papelitos["texto"].get<std::string>().find("<span>K7QM3T</span>") != std::string::npos, "un papelito por persona");
     const std::string publica = publico(s.v()).dump();
     for (const char* x : {"Zulma", "Yamila", "Ximena", "miembros", "quienes"})
         CHECK(publica.find(x) == std::string::npos, "la página no lleva nombres");
