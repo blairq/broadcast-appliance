@@ -109457,7 +109457,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+1912"/>
+        <location line="+1952"/>
         <source>Usar el control web clásico</source>
         <translation>Use the classic web control</translation>
     </message>
@@ -109510,7 +109510,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-1928"/>
+        <location line="-1968"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -109759,6 +109759,16 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+2"/>
         <source>Para verla, abrila con el enlace completo que te mandaron.</source>
         <translation>To see it, open the full link you were sent.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Sin conexión. Lo que ves es de las %1.</source>
+        <translation>No connection. What you see is from %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compartir por WhatsApp</source>
+        <translation>Share on WhatsApp</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -110808,6 +110818,66 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
+        <source>Entretiempo</source>
+        <translation>Halftime</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Primer tiempo</source>
+        <translation>First half</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Segundo tiempo</source>
+        <translation>Second half</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Primer cuarto</source>
+        <translation>First quarter</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Segundo cuarto</source>
+        <translation>Second quarter</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tercer cuarto</source>
+        <translation>Third quarter</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Último cuarto</source>
+        <translation>Last quarter</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Primer set</source>
+        <translation>First set</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Segundo set</source>
+        <translation>Second set</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tercer set</source>
+        <translation>Third set</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cuarto set</source>
+        <translation>Fourth set</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quinto set</source>
+        <translation>Fifth set</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Todos los equipos</source>
         <translation>All teams</translation>
     </message>
@@ -110817,17 +110887,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Follow</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-26"/>
         <source>En juego</source>
         <translation>In play</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+34"/>
         <source>Campeón</source>
         <translation>Champion</translation>
     </message>
     <message>
-        <location line="-52"/>
+        <location line="-82"/>
         <source>Hoy</source>
         <translation>Today</translation>
     </message>
@@ -110837,12 +110907,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Starts in</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+174"/>
         <source>Final</source>
         <translation>Final</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>vs.</source>
         <translation>vs.</translation>
     </message>
@@ -110972,17 +111042,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>No date yet</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>Cuando se carguen los partidos, vas a ver acá la llave, las posiciones y los resultados.</source>
         <translation>Once the matches are entered, you will see the bracket, the standings and the results here.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-2"/>
         <source>Ver el partido</source>
         <translation>Watch the match</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Llave</source>
         <translation>Bracket</translation>
     </message>
@@ -111007,7 +111077,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Venue</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Camino a la final</source>
         <translation>Road to the final</translation>
     </message>
@@ -111027,12 +111097,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Matches to watch again</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-8"/>
         <source>Nos acompañan</source>
         <translation>Our sponsors</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+10"/>
         <source>Los resultados se actualizan solos.</source>
         <translation>Results update by themselves.</translation>
     </message>
@@ -111102,12 +111172,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Where it is</translation>
     </message>
     <message>
-        <location line="-134"/>
+        <location line="-170"/>
         <source>El video</source>
         <translation>The video</translation>
     </message>
     <message>
-        <location line="+138"/>
+        <location line="+174"/>
         <source>El orden de la celebración</source>
         <translation>The order of the service</translation>
     </message>
@@ -111122,12 +111192,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>How to give</translation>
     </message>
     <message>
-        <location line="-206"/>
+        <location line="-242"/>
         <source>Para volver a ver</source>
         <translation>Services to watch again</translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+244"/>
         <source>Esta página se actualiza sola. No hace falta volver a cargarla.</source>
         <translation>This page updates by itself. There is no need to reload it.</translation>
     </message>
@@ -111192,12 +111262,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch the video from “%1”</translation>
     </message>
     <message>
-        <location line="-292"/>
+        <location line="-328"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
     <message>
-        <location line="+294"/>
+        <location line="+330"/>
         <source>Tareas</source>
         <translation>Homework</translation>
     </message>
@@ -111222,12 +111292,42 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Previous classes</translation>
     </message>
     <message>
-        <location line="-238"/>
+        <location line="-274"/>
         <source>Para tener en cuenta</source>
         <translation>Keep in mind</translation>
     </message>
     <message>
-        <location line="+240"/>
+        <location line="+112"/>
+        <source>(en contra)</source>
+        <translation>(own goal)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(de penal)</source>
+        <translation>(penalty)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ver el tanto: %1</source>
+        <translation>Watch the score: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>El próximo partido</source>
+        <translation>Next match</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Después: %1</source>
+        <translation>Next: %1</translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>Ver el partido: %1</source>
+        <translation>Watch the match: %1</translation>
+    </message>
+    <message>
+        <location line="+98"/>
         <source>Documentos de la clase</source>
         <translation>Class documents</translation>
     </message>
@@ -111417,12 +111517,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Questions are shown without the name of the person who asked.</translation>
     </message>
     <message>
-        <location line="-244"/>
+        <location line="-280"/>
         <source>Hacer una pregunta</source>
         <translation>Ask a question</translation>
     </message>
     <message>
-        <location line="+246"/>
+        <location line="+282"/>
         <source>Próximas clases</source>
         <translation>Upcoming classes</translation>
     </message>
@@ -111432,7 +111532,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-1782"/>
+        <location line="-1822"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
@@ -111440,7 +111540,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         </translation>
     </message>
     <message>
-        <location line="+328"/>
+        <location line="+332"/>
         <source>Descargar</source>
         <translation>Download</translation>
     </message>

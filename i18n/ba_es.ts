@@ -2307,7 +2307,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/evento</name>
     <message numerus="yes">
-        <location line="+294"/>
+        <location line="+298"/>
         <source>%n día %1 h</source>
         <translation>
             <numerusform>%n día %1 h</numerusform>
@@ -2323,7 +2323,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-284"/>
+        <location line="-288"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n página</numerusform>
@@ -2331,7 +2331,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+366"/>
+        <location line="+370"/>
         <source>%1 de %n integrante presente</source>
         <translation>
             <numerusform>%1 de %n integrante presente</numerusform>
