@@ -13,6 +13,7 @@
 //   }
 //
 // `que` es una pieza que ya existe: «control:<Panel>» (controls/), «tarjeta:<Nombre>» (cards/),
+// «trabajo:<Nombre>» (interfaces/trabajo/, la misma que en la pantalla de trabajo),
 // «pagina:<id>» (la página entera), «programa» o «escenas». Va por nombre: la que falta en una
 // versión se avisa en su lugar y el resto anda. Que cada versión traiga las suyas lo revisa
 // tests/test_versiones.py. Acá no hay reglas del programa: todo sale de Studio.
@@ -81,6 +82,7 @@ Marco {
         const i = que.indexOf(":")
         const clase = que.slice(0, i), nombre = que.slice(i + 1)
         return clase === "control" ? Qt.resolvedUrl("../controls/" + nombre + ".qml")
+             : clase === "trabajo" ? Qt.resolvedUrl("trabajo/" + nombre + ".qml")
              : clase === "tarjeta" ? Qt.resolvedUrl("../cards/" + nombre + "Content.qml") : ""
     }
 

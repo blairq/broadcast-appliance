@@ -13,8 +13,14 @@ la clase.
   es una miniatura, así sabés qué vas a mostrar.
 - **Recibir preguntas sin perder el hilo.** Los alumnos las mandan y votan las que comparten. Vos las mostrás
   en pantalla o las descartás.
+- **Saber si se entendió.** Un botón pregunta «¿Se entendió?» y cada alumno contesta con su celular, sin poner
+  su nombre.
+- **Tomar asistencia sin pasar lista.** Pegás los nombres del curso una vez. Los que entran desde su casa se
+  marcan solos; los del aula, de un toque. Después la copiás para preceptoría.
 - **Grabar la clase para el que faltó.** La grabación queda en tu computadora. También podés transmitir en
-  vivo por YouTube.
+  vivo por YouTube, con un enlace que no aparece en las búsquedas.
+- **Tapar la clase al instante.** Si se ve algo que no tiene que verse, un botón deja en negro y sin sonido la
+  transmisión y la grabación.
 - **Pedir lo que necesitás con tus palabras.** «Armá una clase de 40 minutos sobre la célula», «Preparame un
   repaso», «Mostrá otro ejemplo con una torta». El asistente incluido lo arma.
 

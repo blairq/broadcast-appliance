@@ -224,6 +224,8 @@ class ConferenceClient : public QObject {
     void webEvento(const QJsonObject& ev);
     /// Alguien escaneó su invitación: hay acreditaciones para ir a buscar ({pendientes}).
     void acreditacionEvento();
+    /// Alguien se inscribió desde la página del evento: hay que ir a buscarlo.
+    void inscripcionEvento();
     /// Cambió el estado de red de la sala (lo mismo que GET /api/v1/network).
     void redEvento(const QJsonObject& red);
     /// Un participante cambió su foto (la de su tarjeta): {id}.

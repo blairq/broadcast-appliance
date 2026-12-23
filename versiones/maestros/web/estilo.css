@@ -55,4 +55,10 @@ h2 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); margin-bottom: 18px; }
 .plan small { margin-left: auto; color: var(--t2); font-size: 16px; }
 .plan .hecho span { color: var(--t2); text-decoration: line-through; }
 .plan .actual span { font-weight: 700; }
+/* Con video, el tema es un enlace a su minuto: no se tacha, sirve más que nunca. */
+.plan .con-video { padding: 0; }
+#plan .nota { margin-bottom: 12px; }
+.plan .con-video a { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; color: inherit; }
+.plan .con-video span { color: inherit; text-decoration: inherit; }
+.plan .con-video b { font-variant-numeric: tabular-nums; }
 .plan .actual { background: var(--c); box-shadow: 0 0 0 100vmax var(--c); clip-path: inset(0 -14px); }

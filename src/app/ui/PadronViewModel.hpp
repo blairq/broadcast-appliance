@@ -94,6 +94,8 @@ class PadronViewModel : public QObject {
    private:
     /// Va a buscar al gateway los que escanearon su invitación y los acredita.
     void recogerAcreditaciones();
+    /// Lo mismo con los que se inscribieron desde la página del evento: los anota.
+    void recogerInscripciones();
 
     EventoAbierto& ab_;
     ConferenceViewModel* sala_ = nullptr;

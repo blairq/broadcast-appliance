@@ -169,6 +169,36 @@
         i.colaborarEnlace && h("a.boton", { href: i.colaborarEnlace }, t("Colaborar"))];
     },
   };
+  /// Inscribirse con nombre y correo (e.inscripcion). Los datos van al padrón de quien organiza y no
+  /// vuelven a salir; en este navegador queda solo que ya se anotó.
+  ficha.inscripcion = (e) => {
+    if (!e.inscripcion) return null;
+    if (guardado(e, "inscripto", false)) return h("p.inscripto", { role: "status" }, t("Ya estás en la lista. Te esperamos."));
+    if (!e.inscripcion.abierta) return h("p", t("Se completó el cupo."));
+    const errores = { nombre: t("Escribí tu nombre."), correo: t("Revisá el correo: falta algo."), cerrada: t("La inscripción se cerró."),
+      despues: t("Hay muchas inscripciones juntas. Probá de nuevo en unos minutos."), clave: t("Abrí el enlace completo de la invitación.") };
+    const mal = h("p.inscripcion-mal", { role: "alert", id: "inscripcion-mal" });
+    const boton = h("button.boton", { type: "submit" }, t("Inscribirme"));
+    return h("form.inscripcion", { novalidate: true, al: { submit: async (ev) => {
+      ev.preventDefault();
+      const f = new FormData(ev.target);
+      boton.disabled = true;
+      const cual = await BAEvento.inscribir({ nombre: f.get("nombre"), correo: f.get("correo") });
+      boton.disabled = false;
+      mal.textContent = cual ? errores[cual] || t("No se pudo enviar. Probá de nuevo.") : "";
+      if (cual) { const c = ev.target.elements[cual]; if (c) c.focus(); return; }
+      guardar(e, "inscripto", true);
+      repintar();
+    } } },
+    h("label", h("span", t("Nombre y apellido")), h("input", { name: "nombre", autocomplete: "name", maxlength: 80, required: true, "aria-describedby": "inscripcion-mal" })),
+    h("label", h("span", t("Correo")), h("input", { name: "correo", type: "email", autocomplete: "email", maxlength: 120, required: true, "aria-describedby": "inscripcion-mal" })),
+    boton, mal, h("p.nota-inscripcion", { "data-quedan": "" }), h("p.nota-inscripcion", t("Tus datos los ve solo quien organiza.")));
+  };
+  // Lo que queda del cupo cambia mientras alguien escribe: va aparte, así el formulario no se rehace.
+  function quedan(e) {
+    const n = e.inscripcion ? e.inscripcion.quedan : null;
+    for (const el of document.querySelectorAll("[data-quedan]")) el.textContent = typeof n === "number" ? llenar(t("Lugares que quedan: %1"), n) : "";
+  }
   /// Un dato para copiar con un toque (un alias, una dirección).
   function copiable(texto) {
     const b = h("button.boton.segundo", { type: "button", al: { click: async () => {
@@ -225,12 +255,26 @@
       a.hidden = !s || s.hidden || !!s.closest("[hidden]");
     }
     if (al) al(e, d);
+    quedan(e);
     relojes();
   }
   const repintar = () => { if (ultimo) pintar(ultimo); };
 
+  /// El video de YouTube del evento en el momento en que pasó algo, o "" si no se sabe.
+  /// `x`: {vivoSeg: el segundo de la transmisión, videoSeg: el de la grabación}. El vivo del
+  /// programa se cuenta desde que se salió al aire; un video fijado por la persona (la grabación
+  /// que subió después), desde que se empezó a grabar.
+  function enElMinuto(e, x) {
+    const yt = (e.vivos || []).find((v) => v.plataforma === "youtube" && /[?&]v=/.test(v.url || ""));
+    const hay = (n) => typeof n === "number" && n >= 0;
+    if (!yt) return null;
+    const seg = yt.enVivo ? x.vivoSeg : hay(x.videoSeg) ? x.videoSeg : x.vivoSeg;
+    // Unos segundos antes: mejor escuchar el final de lo anterior que perderse el comienzo.
+    return hay(seg) ? { url: yt.url + "&t=" + Math.max(0, Math.floor(seg) - 5) + "s", seg: Math.floor(seg) } : null;
+  }
+
   window.Oficio = {
-    h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma,
+    h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma, enElMinuto,
     pagina(que, alPintar) {
       cajas = que; al = alPintar || null;
       BAEvento.on(pintar);

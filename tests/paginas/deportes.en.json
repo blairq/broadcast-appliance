@@ -28,6 +28,14 @@
     "texto": "We play anyway. If there is lightning, we will post it here."
    }
   ],
+  "proximos": [
+   {
+    "titulo": "Awards ceremony",
+    "detalle": "In the club hall",
+    "dia": "@hoy+7",
+    "hora": "20:00"
+   }
+  ],
   "anteriores": [
    {
     "titulo": "South Union 3, Alem Youth 1",

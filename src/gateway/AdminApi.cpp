@@ -797,6 +797,12 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
         return;
     }
 
+    // Y el de los que se inscribieron desde la página del evento.
+    if (path == "/api/v1/inscripciones" && method == "GET") {
+        sendJson(fd, 200, json{{"ok", true}, {"inscripciones", tomarInscripciones()}});
+        return;
+    }
+
     // Lo que la pagina del publico muestra arriba y de fondo. Lo manda A: es
     // el unico que sabe que evento esta abierto.
     if (path == "/api/v1/publico-info" && method == "POST") {
