@@ -22,6 +22,7 @@
 //   4. plate-when-absent: un sender recién publicado sin send -> hasData false
 //      (el "sender existe siempre, publica placa" es responsabilidad del caller).
 
+#include "NombreDeTest.hpp"
 #include "ipc/SharedMemoryRegion.hpp"
 #include "ipc/SpoutTransport.hpp"
 
@@ -54,7 +55,7 @@ std::size_t frameBytes(const SlotConfig& cfg) {
 
 // Caso 1: round-trip del bloque de metadatos + reabrir por name.
 void testMetaRoundTrip() {
-    const wchar_t* name = L"BA.Test.Meta.1";
+    const wchar_t* name = nombreDeTest(L"BA.Test.Meta.1");
 
     SpoutMetaBlock block;
     Status st = SpoutMetaBlock::create(name, block);
@@ -83,7 +84,7 @@ void testMetaRoundTrip() {
 
 // Caso 2: round-trip sender/receiver.
 void testSenderReceiverRoundTrip() {
-    const wchar_t* name = L"BA.Test.Slot.1";
+    const wchar_t* name = nombreDeTest(L"BA.Test.Slot.1");
     const SlotConfig cfg{1280, 720};
     const std::size_t bytes = frameBytes(cfg);
 
@@ -120,7 +121,7 @@ void testSenderReceiverRoundTrip() {
 
 // Caso 3: sin frame nuevo, receive() devuelve false y hasData() es false.
 void testNoNewFrame() {
-    const wchar_t* name = L"BA.Test.Slot.2";
+    const wchar_t* name = nombreDeTest(L"BA.Test.Slot.2");
     const SlotConfig cfg{640, 360};
     const std::size_t bytes = frameBytes(cfg);
 
@@ -150,7 +151,7 @@ void testNoNewFrame() {
 
 // Caso 4: "un sender existe siempre" — publicado pero sin send -> sin datos.
 void testPlateWhenAbsent() {
-    const wchar_t* name = L"BA.Test.Slot.3";
+    const wchar_t* name = nombreDeTest(L"BA.Test.Slot.3");
     const SlotConfig cfg{1280, 720};
 
     SpoutSender snd;
@@ -176,27 +177,27 @@ void testDemanda() {
     const SlotConfig cfg{64, 36};
     {
         SpoutSender snd;
-        CHECK(snd.publish(L"BA.Test.Demanda.1", cfg));
+        CHECK(snd.publish(nombreDeTest(L"BA.Test.Demanda.1"), cfg));
         CHECK(snd.demanda() == SpoutSender::Demanda::Nadie);
         SpoutReceiver rcv;
-        CHECK(rcv.subscribe(L"BA.Test.Demanda.1"));
+        CHECK(rcv.subscribe(nombreDeTest(L"BA.Test.Demanda.1")));
         CHECK(snd.demanda() == SpoutSender::Demanda::Todos);
         CHECK(!rcv.hasData()); // mirar también anota (sin cuadros)
         CHECK(snd.demanda() == SpoutSender::Demanda::Todos);
     }
     {
         SpoutSender snd;
-        CHECK(snd.publish(L"BA.Test.Demanda.2", cfg));
+        CHECK(snd.publish(nombreDeTest(L"BA.Test.Demanda.2"), cfg));
         SpoutReceiver lento;
         lento.pedirTodos(false);
-        CHECK(lento.subscribe(L"BA.Test.Demanda.2"));
+        CHECK(lento.subscribe(nombreDeTest(L"BA.Test.Demanda.2")));
         CHECK(snd.demanda() == SpoutSender::Demanda::DeVezEnCuando);
         // Un lector que se mueve no pierde lo que pidió.
         SpoutReceiver movido = std::move(lento);
         CHECK(!movido.hasData());
         CHECK(snd.demanda() == SpoutSender::Demanda::DeVezEnCuando);
         SpoutReceiver todos;
-        CHECK(todos.subscribe(L"BA.Test.Demanda.2"));
+        CHECK(todos.subscribe(nombreDeTest(L"BA.Test.Demanda.2")));
         CHECK(snd.demanda() == SpoutSender::Demanda::Todos);
     }
     {
@@ -210,7 +211,7 @@ void testDemanda() {
 // Caso 0: abrir por nombre una región ajena sabe su tamaño (en Windows salía
 // basura de GetFileSizeEx y los canales del gateway no llegaban a la app).
 void testRegionOpenSize() {
-    const wchar_t* name = L"BA.Test.Region.Tam";
+    const wchar_t* name = nombreDeTest(L"BA.Test.Region.Tam");
     const std::size_t bytes = 3u * 1280u * 720u * 4u + 4096u;
     SharedMemoryRegion creada;
     CHECK(SharedMemoryRegion::create(name, bytes, creada).ok);
@@ -224,7 +225,7 @@ void testRegionOpenSize() {
 // cambiar el lienzo: BroadcastEngine::publishReturnFeeds). Publicar dos veces el
 // mismo no se puede; reemplazarlo sí, y el lector ve que es otro y se resuscribe.
 void testRepublicarConOtroTamano() {
-    const wchar_t* name = L"BA.Test.Slot.Lienzo";
+    const wchar_t* name = nombreDeTest(L"BA.Test.Slot.Lienzo");
     SpoutSender snd;
     CHECK(snd.publish(name, SlotConfig{1920, 1080}));
     CHECK(!snd.publish(name, SlotConfig{1280, 720})); // el mismo no se re-publica
@@ -245,12 +246,12 @@ void testRepublicarConOtroTamano() {
 // Caso: el formato lo declara el productor y el lector lo ve (F3-01: el canal del emisor
 // en NV12, 1,5 B/píxel). Un cuadro NV12 va entero (sin tamaño real) y un BGRA no ve NV12.
 void testFormatoNv12() {
-    const wchar_t* name = L"BA.Test.Slot.Nv12";
+    const wchar_t* name = nombreDeTest(L"BA.Test.Slot.Nv12");
     SlotConfig cfg{64, 36};
     cfg.formato = FormatoCanal::NV12;
     CHECK(bytesDeCuadro(64, 36, FormatoCanal::NV12) == 64u * 36u * 3u / 2u);
     SpoutSender impar;
-    CHECK(!impar.publish(L"BA.Test.Slot.Nv12.impar", SlotConfig{63, 36, 0, FormatoCanal::NV12})); // pares
+    CHECK(!impar.publish(nombreDeTest(L"BA.Test.Slot.Nv12.impar"), SlotConfig{63, 36, 0, FormatoCanal::NV12})); // pares
     SpoutSender snd;
     CHECK(snd.publish(name, cfg));
     SpoutReceiver rcv;
@@ -270,9 +271,9 @@ void testFormatoNv12() {
     CHECK(out.frameIndex == 2 && dst == src);
     // Uno BGRA de siempre dice BGRA.
     SpoutSender bgra;
-    CHECK(bgra.publish(L"BA.Test.Slot.Bgra", SlotConfig{64, 36}));
+    CHECK(bgra.publish(nombreDeTest(L"BA.Test.Slot.Bgra"), SlotConfig{64, 36}));
     SpoutReceiver rb;
-    CHECK(rb.subscribe(L"BA.Test.Slot.Bgra") && rb.formato() == FormatoCanal::BGRA);
+    CHECK(rb.subscribe(nombreDeTest(L"BA.Test.Slot.Bgra")) && rb.formato() == FormatoCanal::BGRA);
 }
 
 int main() {
