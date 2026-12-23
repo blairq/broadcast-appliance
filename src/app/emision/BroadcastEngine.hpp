@@ -258,7 +258,7 @@ class BroadcastEngine final : public ApiMotor {
     void holdShowing(const std::string& name, bool on) override;
     bool sourceSize(const std::string& name, int& width, int& height) const override;
     bool updateSourceSettings(const std::string& name, const std::string& settingsJson) override;
-    void capturarAparte(const std::string& name, int maxWidth, Captura listo) override;
+    void capturarAparte(const std::string& name, int maxWidth, Captura listo, bool soltarla = false) override;
     std::string prepararCaptura(const std::string& name, int maxWidth, std::string& clave, int& w, int& h,
                                 bool& esEscena) const override;
     std::string capturarVista(const std::string& clave, int w, int h, bool esEscena, std::vector<std::uint8_t>& rgba,

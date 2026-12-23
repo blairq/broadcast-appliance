@@ -10,6 +10,8 @@ Bloque {
     dato: o.puntos.length > 0 ? qsTr("%1 de %2").arg(o.puntos.filter(p => p.estado !== "pendiente").length).arg(o.puntos.length) : ""
 
     Vacio { visible: raiz.o.puntos.length === 0; texto: qsTr("Todavía no hay temas. Pegalos en «Preparar» o pedíselos al asistente.") }
+    // Sin temas la lista no está: esto ocupa su lugar y el título queda arriba.
+    Item { visible: raiz.o.puntos.length === 0; Layout.fillHeight: true }
     ListView {
         id: lista
         Layout.fillWidth: true; Layout.fillHeight: true

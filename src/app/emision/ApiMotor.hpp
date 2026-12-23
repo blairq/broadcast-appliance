@@ -280,7 +280,9 @@ class ApiMotor {
     /// cuadro en otro hilo y llama a `listo` DESDE ESE HILO (quien la usa en la
     /// interfaz la vuelve a su hilo). `error` vacío = hay imagen (RGBA).
     using Captura = std::function<void(const std::string& error, std::vector<std::uint8_t> rgba, int ancho, int alto)>;
-    virtual void capturarAparte(const std::string& name, int maxWidth, Captura listo) = 0;
+    /// `soltarla`: para quien la pide muy de vez en cuando (las fotos de la línea). La escena deja
+    /// de componerse apenas dio una imagen que no es negra, en vez de seguir viva unos segundos.
+    virtual void capturarAparte(const std::string& name, int maxWidth, Captura listo, bool soltarla = false) = 0;
     /// La imagen actual de una fuente o escena ("" = el programa, con sus capas), con ancho
     /// de a lo sumo `maxWidth` (0 = el del lienzo), RGBA 8 bits, en dos partes (las
     /// miniaturas de Entradas, que se cargan aparte para no trabar la interfaz):
