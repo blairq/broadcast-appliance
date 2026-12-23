@@ -1,8 +1,94 @@
-// La ventana del docente que da clase en el aula y a distancia.
-// Solo los pasos: la ventana es Guiada.qml.
+// La ventana del docente que da clase en el aula y a distancia: los pasos (la ventana es Guiada.qml) y dos
+// cosas que un docente solo no puede acordarse de hacer, grabar y marcar presente al que entra desde su casa.
 import QtQuick
+import BA
 
 Guiada {
+    id: win
+    /// Si «Empezar la clase» también graba. Vale para todas las clases de esta computadora.
+    property bool grabarAlEmpezar: true
+    function elegirGrabarAlEmpezar(si) { grabarAlEmpezar = si; Studio.uiGuardar("equipo.clase.grabar", si) }
+    Component.onCompleted: grabarAlEmpezar = Studio.uiValor("equipo.clase.grabar", true) !== false
+    function avanzar() {
+        if (!enMarcha && yaDada) oficio.hacer("reiniciar", {}) // los minutos del video eran de la otra vez
+        if (conGuion && !enMarcha && grabarAlEmpezar && !Studio.aire.recording) {
+            Studio.emision.toggleRecording()
+            toast(qsTr("La clase se está grabando en esta computadora"), "ok")
+        }
+        if (conGuion) { corridaVm.go(); return }
+        if (escenas.length > 0) Studio.escenas.takeScene(escenas[(escenas.indexOf(Studio.currentScene) + 1) % escenas.length])
+    }
+
+    // --- El plan de la clase ---------------------------------------------------------------------
+    // Los temas salen del guion y van a la página del curso, con el minuto del video en que se dio cada uno.
+    readonly property var oficio: Studio.oficio || null
+    readonly property var clase: oficio && oficio.vista ? oficio.vista : ({})
+    readonly property bool yaDada: Object.values((clase.privado || {}).tiempos || {}).some(t => t.empezoMs > 0 && Date.now() - t.empezoMs > 12 * 3600000)
+    property int temaActual: -1
+    readonly property int bloqueAlAire: enMarcha && corridaVm.actual.bloque !== undefined ? corridaVm.actual.bloque : -1
+    // Un paso suelto, metido en el medio del guion, no corta el tema.
+    onBloqueAlAireChanged: if (bloqueAlAire >= 0) temaActual = bloqueAlAire
+    onEnMarchaChanged: if (!enMarcha) temaActual = -1
+    readonly property string plan: JSON.stringify({
+        momentos: (Studio.evento.guionVm.guion.bloques || []).map((b, i) => ({ clave: b.id || String(i + 1), titulo: b.nombre, minutos: Math.round(b.duracionSeg / 60) })),
+        actual: temaActual,
+        documentos: Array.from(Studio.documentos.lista).filter(d => d.publico !== false).map(d => ({ id: d.id, secciones: Array.from(d.secciones || []) }))
+    })
+    readonly property double grabaDesde: Studio.aire.recording ? Studio.aire.grabaDesdeMs : 0
+    function seguirPlan() { if (oficio) oficio.hacer("seguir", JSON.parse(plan)) }
+    onPlanChanged: Qt.callLater(seguirPlan)
+    onGrabaDesdeChanged: Qt.callLater(seguirPlan)
+    onOficioChanged: Qt.callLater(seguirPlan)
+    /// Lo que se hace desde las piezas: el error, si lo hay, a la vista.
+    function enLaClase(accion, datos) {
+        const e = oficio.hacer(accion, datos || {})
+        if (e) toast(e, "error")
+        return !e
+    }
+
+    // --- Presentes desde su casa ---------------------------------------------------------------
+    /// Los que entraron con un nombre que no está en la lista: se elige quién es en «Asistencia».
+    property var sinReconocer: []
+    /// Quién dijo el docente que es cada nombre: {nombre con el que entró: nombre en la lista}.
+    property var alias: ({})
+    /// Sin tildes, mayúsculas, comas ni orden: «Benítez, Tomás» es «tomas benitez».
+    function mismoNombre(t) {
+        return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(x => x !== "").sort().join(" ")
+    }
+    function presenteDesdeCasa(nombre) {
+        const padronVm = Studio.evento.padronVm, clave = mismoNombre(nombre)
+        const son = Array.from(padronVm.padron).filter(p => p.nombre === alias[nombre] || (clave !== "" && mismoNombre(p.nombre) === clave))
+        if (son.length !== 1) { // ninguno, o dos que se llaman igual: que lo diga el docente
+            if (!sinReconocer.includes(nombre)) sinReconocer = sinReconocer.concat([nombre])
+            return
+        }
+        sinReconocer = sinReconocer.filter(n => n !== nombre)
+        if (son[0].estado === "llego") return
+        padronVm.cambiarAsistente(son[0].id, { canal: "online" })
+        padronVm.acreditar(son[0].id, "lobby")
+    }
+    function esAlumno(nombre, enLaLista) {
+        alias = Object.assign({}, alias, { [nombre]: enLaLista })
+        sinReconocer = sinReconocer.filter(n => n !== nombre)
+    }
+    /// La lista cambió: se vuelve a mirar quién está conectado.
+    function marcarConectados() { for (let i = 0; i < conectados.count; ++i) presenteDesdeCasa(conectados.objectAt(i).name) }
+    Instantiator {
+        id: conectados
+        model: Studio.conference.inside
+        delegate: QtObject {
+            required property string name
+            Component.onCompleted: win.presenteDesdeCasa(name)
+            onNameChanged: win.presenteDesdeCasa(name)
+        }
+    }
+
+    // Hay menores: el video es para quien tenga el enlace, nunca para cualquiera sin avisar.
+    transmision: ({
+        plataformas: ["youtube"], privacidad: "unlisted",
+        avisoPublico: qsTr("Cualquiera va a poder ver a tus alumnos, y también encontrar el video buscando."),
+        titulo: qsTr("Clase de hoy"), espera: qsTr("La clase ya empieza"), conEspera: true, grabar: true
+    })
     inicio: ({
         arte: "Maestros", ancha: false, letra: "Baloo2-Bold", texto: "Nunito",
         temas: [
@@ -32,28 +118,30 @@ Guiada {
         }
     })
     trabajo: ({
-        centro: ["Programa"], abajo: "Escenas", derecha: ["Remotos", "Preguntas"],
-        titulos: { Remotos: qsTr("En casa") },
+        izquierda: ["Momentos", "ClaseMando"], centro: ["Programa"], abajo: "Escenas", derecha: ["ClaseEnCasa", "Preguntas"],
+        titulos: { ClaseEnCasa: qsTr("En casa"), Momentos: qsTr("Temas"), ClaseMando: qsTr("Preguntale al curso") },
         empezar: qsTr("Empezar la clase"), seguir: qsTr("Siguiente lámina"), principal: "lamina",
         pedido: qsTr("Mostrá otro ejemplo con una torta")
     })
     pasos: [
         { titulo: qsTr("Preparar"),
-          ayuda: qsTr("Creá la clase desde una plantilla o abrí una anterior, y sumá los materiales."),
+          ayuda: qsTr("Abrí una clase o creá una. Sumá los materiales y decí qué hay de tarea."),
           piezas: [
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus clases"), ancho: 1 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Materiales"), ancho: 1 } ] ] },
+              { que: "trabajo:ClaseTareas", titulo: qsTr("La clase y la tarea"), ancho: 1 } ],
+            { que: "trabajo:ClaseMateriales", titulo: qsTr("Materiales"), ancho: 1 } ] },
         { titulo: qsTr("Probar"),
-          ayuda: qsTr("Fijate que se vea y se escuche bien, y pasá el enlace a los alumnos que están en su casa."),
+          ayuda: qsTr("Hablá y mirá la lista: lo que tiene ✓ ya está. Lo demás dice qué hacer."),
           piezas: [
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-              { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 } ],
-            [ { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 },
-              { que: "tarjeta:Guests", titulo: qsTr("Alumnos a distancia"), ancho: 1 } ] ] },
+            { que: "trabajo:ClaseListo", titulo: qsTr("¿Está todo listo?"), ancho: 2 },
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2, alto: 2 },
+              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 } ],
+            [ { que: "tarjeta:Guests", titulo: qsTr("Alumnos a distancia"), ancho: 2 },
+              { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 } ] ] },
         { titulo: qsTr("Asistencia"),
-          ayuda: qsTr("Dejá pasar a los que esperan y marcá quién vino."),
+          ayuda: qsTr("Los que entran desde su casa con su nombre se marcan solos. A los del aula, con un toque."),
           piezas: [
-            { que: "control:PanelPadron", titulo: qsTr("Alumnos"), ancho: 2 },
+            { que: "trabajo:ClaseAsistencia", titulo: qsTr("Alumnos"), ancho: 2 },
             { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ] },
         { titulo: qsTr("Dar la clase"),
           ayuda: qsTr("Con «Siguiente» avanza el guion. También podés tocar una escena o pasar las páginas del PDF."),
@@ -68,9 +156,10 @@ Guiada {
             { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
             { que: "control:PanelPreguntas", titulo: qsTr("Preguntas de los alumnos"), ancho: 2 } ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la grabación y dejá los materiales para el que faltó."),
+          ayuda: qsTr("Dejá de grabar y mandá lo que haga falta. Lo demás ya quedó guardado."),
           piezas: [
-            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 2 } ] }
+            { que: "trabajo:ClaseCierre", titulo: qsTr("Para cerrar"), ancho: 1 },
+            { que: "trabajo:ClaseTareas", titulo: qsTr("La clase y la tarea"), ancho: 1 },
+            { que: "trabajo:ClaseMateriales", titulo: qsTr("Lo que ven en la página"), ancho: 2 } ] }
     ]
 }

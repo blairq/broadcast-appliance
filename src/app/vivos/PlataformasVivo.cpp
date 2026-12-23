@@ -5,6 +5,7 @@
 #include "vivos/PlataformasVivo.hpp"
 
 #include <QDateTime>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QUrlQuery>
@@ -118,6 +119,24 @@ void YouTubeVivo::crearVivo(const std::string& cuenta, const json& datos, Listo 
     // Sin detención automática: YouTube cerraría el vivo al minuto de un corte de internet, y uno
     // cerrado no se retoma. Lo cierra `terminar`, cuando alguien corta.
     p.insert("autoStop", false);
+    const QString imagen = QString::fromStdString(datos.value("imagen", std::string()));
+    if (!imagen.isEmpty()) {
+        const QString tipo = QFileInfo(imagen).suffix().toLower();
+        if (!QFileInfo(imagen).isFile() || (tipo != "jpg" && tipo != "jpeg" && tipo != "png"))
+            return listo(Resultado::mal(ba::i18n::traducir("vivos", "La imagen del vivo tiene que ser un archivo JPG o PNG.")));
+        QPointer<YouTubeClient> cp(&cli(cuenta));
+        listo = [cp, imagen, seguir = std::move(listo)](const Resultado& r) {
+            if (!r.ok || !cp) return seguir(r);
+            const QString id = QString::fromStdString(r.datos["vivo"].value("id", std::string()));
+            cp->setThumbnail(id, imagen, [seguir, r](bool ok, const QJsonObject&, const QString& e) {
+                Resultado con = r;
+                if (!ok)
+                    con.datos["vivo"]["aviso"] =
+                        ba::i18n::llenar(ba::i18n::traducir("vivos", "El vivo se creó, pero YouTube no aceptó la imagen: %1"), {e.toStdString()});
+                seguir(con);
+            });
+        };
+    }
     cli(cuenta).createBroadcast(p, alListo(std::move(listo), [](const QJsonObject& d) {
         const QJsonObject b = d.value("broadcast").toObject();
         return json{{"vivo",
@@ -356,7 +375,7 @@ void FacebookVivo::vivos(const std::string& cuenta, Listo listo) {
             items.push_back({{"id", s(o.value("id"))},
                              {"titulo", s(o.value("title"))},
                              {"estado", st.toLower().toStdString()},
-                             {"privacidad", ""},
+                             {"privacidad", st.endsWith("UNPUBLISHED") ? "private" : "public"},
                              {"inicio", s(o.value("created"))},
                              {"url", s(o.value("url"))}});
         }
