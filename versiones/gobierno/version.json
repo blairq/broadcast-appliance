@@ -1,9 +1,9 @@
 {
   "id": "gobierno",
-  "nombre": "Broadcast Appliance Gobierno",
-  "identificador": "io.github.broadcast-appliance.gobierno",
-  "paquete": "BroadcastAppliance-Gobierno",
-  "repositorio": "broadcast-appliance/gobierno",
+  "nombre": "OurCouncil",
+  "identificador": "io.github.broadcast-appliance.ourcouncil",
+  "paquete": "OurCouncil",
+  "repositorio": "broadcast-appliance/ourcouncil",
   "interfaz": "Gobierno",
   "excluir": ["agentes", "atencion", "facebook", "historico", "multiview", "plugins", "pruebas", "totems", "twitch"],
   "asistente": "elegir",

@@ -126,18 +126,21 @@ Que estén todas lo revisa `tests/test_versiones.py`.
 
 ## Las versiones que hay
 
-| Versión | Para | Plantillas |
-|---|---|---|
-| `maestros` | clases en el aula y a distancia | clase híbrida, clase grabada, taller, webinar |
-| `iglesias` | misas, cultos, celebraciones | misa, culto, casamiento, ceremonia |
-| `gobierno` | sesiones, comisiones, audiencias, actos de gobierno | sesión deliberativa, comisión, audiencia pública, acto |
-| `reuniones` | reuniones de trabajo | reunión chica, reunión híbrida, directorio, presentación a un cliente |
-| `asambleas` | sindicatos, clubes, cooperativas, consorcios | asamblea con votación, asamblea remota, consorcio |
-| `conferencias` | charlas, paneles, webinars, lanzamientos | conferencia, panel, webinar, lanzamiento |
-| `actos` | colaciones, aniversarios, actos escolares | acto, colación |
-| `creadores` | juegos y podcasts | juegos, entrevista, charla con el chat |
-| `deportes` | partidos y torneos | deportivo, torneo |
-| `senaletica` | pantallas y carteles de un lugar | señalética, menú, sala de espera |
+Los nombres son una familia: «Our» y lo que se hace, en inglés y en una palabra. El repositorio lleva el
+mismo nombre en minúsculas. La carpeta `versiones/<id>` y el código siguen con el oficio en español.
+
+| Versión | Nombre | Para | Plantillas |
+|---|---|---|---|
+| `maestros` | OurClass | clases en el aula y a distancia | clase híbrida, clase grabada, taller, webinar |
+| `iglesias` | OurWorship | misas, cultos, celebraciones | misa, culto, casamiento, ceremonia |
+| `gobierno` | OurCouncil | sesiones, comisiones, audiencias, actos de gobierno | sesión deliberativa, comisión, audiencia pública, acto |
+| `reuniones` | OurMeet | reuniones de trabajo | reunión chica, reunión híbrida, directorio, presentación a un cliente |
+| `asambleas` | OurAssembly | sindicatos, clubes, cooperativas, consorcios | asamblea con votación, asamblea remota, consorcio |
+| `conferencias` | OurSummit | charlas, paneles, webinars, lanzamientos | conferencia, panel, webinar, lanzamiento |
+| `actos` | OurCeremony | colaciones, aniversarios, actos escolares | acto, colación |
+| `creadores` | OurShow | juegos y podcasts | juegos, entrevista, charla con el chat |
+| `deportes` | OurMatch | partidos y torneos | deportivo, torneo |
+| `senaletica` | OurSigns | pantallas y carteles de un lugar | señalética, menú, sala de espera |
 
 ## El repositorio de una versión
 

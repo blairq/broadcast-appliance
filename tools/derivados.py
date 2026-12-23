@@ -57,7 +57,7 @@ CAPTURAS = {
 
 
 def _corto(v: dict) -> str:
-    """El nombre sin el del programa: «Broadcast Appliance Maestros» → «Maestros»."""
+    """El nombre sin el del programa, si lo lleva: «Broadcast Appliance Mínima» → «Mínima»."""
     return v["nombre"].removeprefix("Broadcast Appliance ").strip()
 
 

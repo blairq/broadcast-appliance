@@ -1,9 +1,9 @@
 {
   "id": "deportes",
-  "nombre": "Broadcast Appliance Deportes",
-  "identificador": "io.github.broadcast-appliance.deportes",
-  "paquete": "BroadcastAppliance-Deportes",
-  "repositorio": "broadcast-appliance/deportes",
+  "nombre": "OurMatch",
+  "identificador": "io.github.broadcast-appliance.ourmatch",
+  "paquete": "OurMatch",
+  "repositorio": "broadcast-appliance/ourmatch",
   "interfaz": "Deportes",
   "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch"],
   "asistente": "elegir",

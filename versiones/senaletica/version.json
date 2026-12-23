@@ -1,9 +1,9 @@
 {
   "id": "senaletica",
-  "nombre": "Broadcast Appliance Señalética",
-  "identificador": "io.github.broadcast-appliance.senaletica",
-  "paquete": "BroadcastAppliance-Senaletica",
-  "repositorio": "broadcast-appliance/senaletica",
+  "nombre": "OurSigns",
+  "identificador": "io.github.broadcast-appliance.oursigns",
+  "paquete": "OurSigns",
+  "repositorio": "broadcast-appliance/oursigns",
   "interfaz": "Senaletica",
   "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch", "youtube"],
   "asistente": "elegir",

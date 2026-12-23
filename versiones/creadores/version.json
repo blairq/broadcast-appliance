@@ -1,9 +1,9 @@
 {
   "id": "creadores",
-  "nombre": "Broadcast Appliance Creadores",
-  "identificador": "io.github.broadcast-appliance.creadores",
-  "paquete": "BroadcastAppliance-Creadores",
-  "repositorio": "broadcast-appliance/creadores",
+  "nombre": "OurShow",
+  "identificador": "io.github.broadcast-appliance.ourshow",
+  "paquete": "OurShow",
+  "repositorio": "broadcast-appliance/ourshow",
   "interfaz": "Creadores",
   "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "totems"],
   "asistente": "elegir",

@@ -1,9 +1,9 @@
 {
   "id": "maestros",
-  "nombre": "Broadcast Appliance Maestros",
-  "identificador": "io.github.broadcast-appliance.maestros",
-  "paquete": "BroadcastAppliance-Maestros",
-  "repositorio": "broadcast-appliance/maestros",
+  "nombre": "OurClass",
+  "identificador": "io.github.broadcast-appliance.ourclass",
+  "paquete": "OurClass",
+  "repositorio": "broadcast-appliance/ourclass",
   "interfaz": "Maestros",
   "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "totems", "twitch"],
   "asistente": "elegir",
