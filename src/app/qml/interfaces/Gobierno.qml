@@ -30,6 +30,11 @@ Guiada {
             "acto": [qsTr("Acto de gobierno"), qsTr("Himno, discursos y prensa")]
         }
     })
+    trabajo: ({
+        izquierda: ["Orden", "Palabra"], centro: ["Recinto", "Programa", "Votacion"], abajo: "Escenas", derecha: ["Quorum", "Remotos"],
+        empezar: qsTr("Abrir la sesión"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        pedido: qsTr("¿Qué mayoría necesita este punto?")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la sesión, la audiencia o el acto desde una plantilla, y cargá los expedientes."),

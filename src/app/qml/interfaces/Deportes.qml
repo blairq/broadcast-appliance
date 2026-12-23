@@ -27,6 +27,12 @@ Guiada {
             "deportivo": [qsTr("Partido"), qsTr("Marcador, tiempo, relato y repeticiones")]
         }
     })
+    trabajo: ({
+        centro: ["Programa"], abajo: "Escenas", derecha: ["Marcador", "Momentos"],
+        titulos: { Momentos: qsTr("El partido") },
+        empezar: qsTr("Empezar el partido"), seguir: qsTr("Repetición"), principal: "repetir",
+        pedido: qsTr("Entró el 14 por el 9 en Unión Sur")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá el partido desde la plantilla y conectá las cámaras."),

@@ -29,6 +29,12 @@ Guiada {
             "consorcio": [qsTr("Consorcio o club"), qsTr("Propietarios o socios, por mayoría o porcentaje")]
         }
     })
+    trabajo: ({
+        izquierda: ["Quorum", "Remotos"], centro: ["Programa", "Votacion"], abajo: "Escenas", derecha: ["Orden", "Palabra"],
+        titulos: { Remotos: qsTr("Van llegando") },
+        empezar: qsTr("Empezar la asamblea"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        pedido: qsTr("¿Quiénes no votaron todavía?")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la asamblea desde una plantilla, y cargá el balance y los demás documentos."),

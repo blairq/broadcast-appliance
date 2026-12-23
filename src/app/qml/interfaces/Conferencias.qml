@@ -30,6 +30,12 @@ Guiada {
             "lanzamiento": [qsTr("Lanzamiento"), qsTr("Video, anuncio y prensa")]
         }
     })
+    trabajo: ({
+        centro: ["Programa"], abajo: "Escenas", derecha: ["Preguntas", "Laminas"],
+        titulos: { Preguntas: qsTr("Preguntas del público") },
+        empezar: qsTr("Empezar el evento"), seguir: qsTr("Siguiente lámina"), principal: "lamina",
+        pedido: qsTr("Avisale al orador que le quedan 5 minutos")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá el evento desde una plantilla y sumá las presentaciones."),

@@ -27,6 +27,12 @@ Guiada {
             "acto": [qsTr("Acto o colación"), qsTr("Himno, bandera, discursos y nombres en pantalla")]
         }
     })
+    trabajo: ({
+        izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Laminas"],
+        titulos: { Momentos: qsTr("El acto"), Laminas: qsTr("Nombres y fotos") },
+        empezar: qsTr("Empezar el acto"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        pedido: qsTr("Agregá a un egresado que falta en la lista")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá el acto desde la plantilla y cargá los discursos y documentos."),

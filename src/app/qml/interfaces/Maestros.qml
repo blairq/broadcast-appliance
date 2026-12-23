@@ -28,6 +28,12 @@ Guiada {
             "webinar": [qsTr("Clase o charla online"), qsTr("Con inscriptos, preguntas y material")]
         }
     })
+    trabajo: ({
+        centro: ["Programa"], abajo: "Escenas", derecha: ["Remotos", "Preguntas"],
+        titulos: { Remotos: qsTr("En casa") },
+        empezar: qsTr("Empezar la clase"), seguir: qsTr("Siguiente lámina"), principal: "lamina",
+        pedido: qsTr("Mostrá otro ejemplo con una torta")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la clase desde una plantilla o abrí una anterior, y sumá los materiales."),

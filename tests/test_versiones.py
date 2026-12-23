@@ -66,11 +66,14 @@ def test_entre_todas_estan_todas_las_plantillas():
     assert {p for v in DERIVADOS.values() for p in v["plantillas"]} == {e["id"] for e in indice}
 
 
-def test_todas_traen_el_asistente_y_se_prende_solo():
+def test_todas_traen_el_asistente_y_se_elige_con_que_anda():
     assert [i for i, v in DERIVADOS.items() if "asistente" in _afuera(v)] == []
     motores = (RAIZ / "src/app/agent/AgentViewModel.cpp").read_text(encoding="utf-8")
     for v in DERIVADOS.values():
-        assert f'{{"{v["asistente"]}",\n' in motores, v["id"]
+        assert v["asistente"] == "elegir" or f'{{"{v["asistente"]}",\n' in motores, v["id"]
+    ofrecidos = re.findall(r'(?:motor: |elegir\()"([a-z-]+)"', (INTERFACES / "ElegirAsistente.qml").read_text(encoding="utf-8"))
+    assert {"claude-cuenta", "gemini-cuenta", "opencode-go"} <= set(ofrecidos)
+    assert [m for m in ofrecidos if f'{{"{m}",\n' not in motores] == []
 
 
 @pytest.mark.parametrize("ident", DERIVADOS)
@@ -91,6 +94,31 @@ def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
         assert (QML / archivo).is_file(), q
         assert archivo not in faltan, f"{ident} no trae {q}"
         assert nombre.lower() not in tarjetas or clase != "tarjeta", f"{ident} tiene apagada la tarjeta {nombre}"
+
+
+# Los módulos que llenan cada pieza de la pantalla de trabajo: hace falta alguno prendido.
+PIEZAS_DE_TRABAJO = {
+    "Chat": {"youtube", "twitch"},
+    "Laminas": {"carruseles"},
+    "Preguntas": {"publico"},
+    "Quorum": {"asamblea"},
+    "Recinto": {"asamblea"},
+    "Televisores": {"pantallas_red"},
+    "Votacion": {"publico"},
+}
+
+
+@pytest.mark.parametrize("ident", DERIVADOS)
+def test_la_pantalla_de_trabajo_usa_piezas_que_andan(ident):
+    v = DERIVADOS[ident]
+    t = (INTERFACES / f"{v['interfaz']}.qml").read_text(encoding="utf-8")
+    t = t[t.index("trabajo: ({") : t.index("    })\n    pasos:")]
+    piezas = [p for lista in re.findall(r"(?:izquierda|centro|derecha): \[([^\]]*)\]", t) for p in re.findall(r'"(\w+)"', lista)]
+    piezas += re.findall(r'abajo: "(\w+)"', t)
+    assert "Programa" in piezas
+    for p in set(piezas) - {"Programa", "Recinto"}:
+        assert (INTERFACES / "trabajo" / f"{p}.qml").is_file(), p
+    assert [p for p in piezas if p in PIEZAS_DE_TRABAJO and PIEZAS_DE_TRABAJO[p] <= _afuera(v)] == []
 
 
 COLORES = {"fondo", "tinta", "tenue", "principal", "sobrePrincipal", "acento", "sobreAcento", "tarjeta", "linea"}

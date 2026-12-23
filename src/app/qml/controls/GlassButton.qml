@@ -9,6 +9,8 @@ Rectangle {
     property bool active: false
     property color activeColor: Theme.accent
     property bool compact: false
+    property int letra: compact ? 12 : 13
+    property int aire: compact ? 20 : 28 ///< a los costados del texto
     /// El mouse esta encima (para ToolTip.visible, como en los controles de Qt).
     readonly property bool hovered: ma.containsMouse
     /// Apretado ahora (para «mantener para hablar»).
@@ -21,7 +23,7 @@ Rectangle {
     signal canceled2()
 
     implicitHeight: compact ? 30 : 38
-    implicitWidth: row.implicitWidth + (compact ? 20 : 28)
+    implicitWidth: row.implicitWidth + aire
     radius: height / 2
     color: active ? activeColor : (ma.containsMouse ? Theme.velo(0.14) : Theme.velo(0.07))
     border.color: active ? Qt.lighter(activeColor, 1.3) : Theme.velo(0.14)
@@ -41,14 +43,14 @@ Rectangle {
             visible: btn.icon !== ""
             text: btn.icon
             color: btn.active ? Theme.sobre(btn.activeColor) : Theme.text
-            font { pixelSize: btn.compact ? 12 : 14 }
+            font { pixelSize: btn.compact ? 12 : btn.letra + 1 }
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {
             visible: btn.text !== ""
             text: btn.text
             color: btn.active ? Theme.sobre(btn.activeColor) : Theme.text
-            font { family: Theme.font; pixelSize: btn.compact ? 12 : 13; weight: Font.Medium }
+            font { family: Theme.font; pixelSize: btn.letra; weight: btn.letra > 14 ? Font.Bold : Font.Medium }
             anchors.verticalCenter: parent.verticalCenter
         }
     }

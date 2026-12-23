@@ -78,6 +78,7 @@ const std::vector<EsquemaConfig>& esquemasConfig() {
         {"escenas.json"},
         {"glosario-traduccion.json"},
         {"historico.json"},
+        {"asistente-equipo.json"}, // en la raíz: con qué anda el asistente en toda la instalación
         {"interfaz-equipo.json"}, // en la raíz: lo de quien usa el programa, no del evento
         {"interfaz.json"},
         {"loudness.json"},

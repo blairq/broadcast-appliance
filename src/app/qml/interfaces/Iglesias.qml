@@ -27,6 +27,12 @@ Guiada {
             "ceremonia": [qsTr("Celebración"), qsTr("Misa, culto o casamiento: música, letras y lecturas")]
         }
     })
+    trabajo: ({
+        izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Laminas"],
+        titulos: { Momentos: qsTr("La celebración"), Laminas: qsTr("Letras y lecturas") },
+        empezar: qsTr("Empezar la celebración"), seguir: qsTr("Próxima letra"), principal: "lamina",
+        pedido: qsTr("Poné el salmo en letra más grande")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la celebración desde la plantilla o abrí una anterior, y cargá las lecturas."),

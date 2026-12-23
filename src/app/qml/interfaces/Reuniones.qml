@@ -28,6 +28,12 @@ Guiada {
             "reunion-hibrida": [qsTr("Sala y remotos"), qsTr("Unos en la mesa, otros en su casa")]
         }
     })
+    trabajo: ({
+        centro: ["Programa"], abajo: "Escenas", derecha: ["Orden", "Remotos"],
+        titulos: { Orden: qsTr("Temas") },
+        empezar: qsTr("Empezar la reunión"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        pedido: qsTr("¿Qué quedó pendiente del lunes pasado?")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la reunión desde una plantilla o abrí una anterior, y sumá los documentos."),

@@ -8,6 +8,8 @@ QtObject {
     property var tema: null
     /// La letra del oficio, cuando ya está cargada.
     property string letra: ""
+    property string letraGrande: ""
+    readonly property string letraTitulo: letraGrande || font
     readonly property var c: tema ? tema.color : null
     readonly property bool oscuro: !c || brillo(c.fondo) < 0.2
     /// Cuánta luz devuelve un color (0 a 1) y cuánto se distinguen dos (de 1 a 21), como en WCAG.
@@ -30,6 +32,9 @@ QtObject {
     function hueco(fuerza) { return !c || oscuro ? Qt.rgba(0, 0, 0, fuerza) : Qt.alpha(c.tinta, fuerza * 0.25) }
     /// La letra arriba de un video o de una caja negra: clara en todos los temas.
     readonly property color textoEnVideo: "#f4f4f6"
+
+    /// El fondo de lo que está pasando ahora (el momento, la escena, el tema en curso).
+    readonly property color destacado: c ? c.principal : accent
 
     readonly property color bg: c ? c.fondo : "#0a0a0c"
     readonly property color panel: c ? c.tarjeta : "#141417"
