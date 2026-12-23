@@ -265,7 +265,7 @@
           ],
           "pantalla": "Work",
           "que": "When someone is waiting in the virtual room, look at them, confirm who they are, let them in and mark them as remote.",
-          "toca": "\"Live\", \"Who is waiting to come in\". Then, in \"The door\", \"⋯\" and \"Is remote\".",
+          "toca": "\"Admit\", in \"Remote\". Then, in \"The door\", \"⋯\" and \"Is remote\".",
           "resultado": "They are present, count for the quorum and can vote.",
           "comprueba": "Both sides see and hear each other, and the door says \"remote since…\"."
         },

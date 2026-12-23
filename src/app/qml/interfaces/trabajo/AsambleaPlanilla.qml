@@ -40,21 +40,21 @@ ColumnLayout {
             wrapMode: TextEdit.NoWrap
             leftPadding: 14; topPadding: 12
             Accessible.name: qsTr("La lista")
-            background: Rectangle { radius: 12; color: Theme.field; border { width: texto.activeFocus ? 2 : 1; color: texto.activeFocus ? Theme.text : Theme.glassBorder } }
+            background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: texto.activeFocus ? 2 : 1; color: texto.activeFocus ? Theme.text : Theme.glassBorder } }
         }
     }
     RowLayout {
         visible: raiz.cargando
         spacing: 8
         GlassButton {
-            implicitHeight: 46; radius: 14; letra: 16; active: true; enabled: texto.text.trim() !== ""
+            implicitHeight: 46; radius: Theme.redondeo(14); letra: 16; active: true; enabled: texto.text.trim() !== ""
             text: raiz.miembros.length > 0 ? qsTr("Reemplazar la lista") : qsTr("Cargar la lista")
             onClicked: {
                 raiz.error = Studio.oficio.hacer("cargar", { texto: texto.text })
                 if (raiz.error === "") { texto.clear(); raiz.pegando = false }
             }
         }
-        GlassButton { implicitHeight: 46; radius: 14; visible: raiz.miembros.length > 0; text: qsTr("Dejarla como está"); onClicked: { raiz.pegando = false; raiz.error = "" } }
+        GlassButton { implicitHeight: 46; radius: Theme.redondeo(14); visible: raiz.miembros.length > 0; text: qsTr("Dejarla como está"); onClicked: { raiz.pegando = false; raiz.error = "" } }
     }
     AsambleaAvisos { error: raiz.error; avisos: raiz.p.avisos || [] }
     RowLayout {

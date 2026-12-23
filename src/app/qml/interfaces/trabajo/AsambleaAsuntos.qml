@@ -35,10 +35,10 @@ Bloque {
             color: Theme.text; placeholderTextColor: Theme.textDim; placeholderText: qsTr("¿Se aprueba el balance?")
             font { family: Theme.font; pixelSize: 16 }
             Accessible.name: qsTr("Un asunto nuevo")
-            background: Rectangle { radius: 12; color: Theme.field; border { width: nuevo.activeFocus ? 2 : 1; color: nuevo.activeFocus ? Theme.text : Theme.glassBorder } }
+            background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: nuevo.activeFocus ? 2 : 1; color: nuevo.activeFocus ? Theme.text : Theme.glassBorder } }
             onAccepted: agregar.clicked()
         }
-        GlassButton { id: agregar; implicitHeight: 46; radius: 12; letra: 15; active: true; enabled: nuevo.text.trim() !== ""; text: qsTr("Agregar")
+        GlassButton { id: agregar; implicitHeight: 46; radius: Theme.redondeo(12); letra: 15; active: true; enabled: nuevo.text.trim() !== ""; text: qsTr("Agregar")
                       onClicked: if (nuevo.text.trim() !== "" && raiz.hacer("asunto", { titulo: nuevo.text })) nuevo.clear() }
     }
     AsambleaAvisos { error: raiz.error }
@@ -62,7 +62,7 @@ Bloque {
             readonly property color letra: ahora ? Theme.sobre(Theme.destacado) : Theme.text
             width: ListView.view.width - (raiz.editar ? 10 : 0)
             height: cuerpo.implicitHeight + 20
-            radius: 12
+            radius: Theme.redondeo(12)
             color: ahora ? Theme.destacado : Theme.panel
             border { width: activeFocus ? 2 : ahora ? 0 : 1; color: activeFocus ? Theme.text : Theme.glassBorder }
             activeFocusOnTab: true

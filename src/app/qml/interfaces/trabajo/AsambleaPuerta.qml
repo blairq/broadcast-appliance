@@ -43,12 +43,12 @@ Bloque {
             placeholderText: qsTr("Nombre, unidad o código")
             font { family: Theme.font; pixelSize: 18 }
             Accessible.name: placeholderText
-            background: Rectangle { radius: 14; color: Theme.field; border { width: buscador.activeFocus ? 2 : 1; color: buscador.activeFocus ? Theme.text : Theme.glassBorder } }
+            background: Rectangle { radius: Theme.redondeo(14); color: Theme.field; border { width: buscador.activeFocus ? 2 : 1; color: buscador.activeFocus ? Theme.text : Theme.glassBorder } }
             // Con uno solo a la vista, Enter lo marca: en la puerta hay cola.
             onAccepted: if (raiz.busco !== "" && raiz.vistos.length === 1 && !raiz.vistos[0].presente) raiz.llego(raiz.vistos[0])
             Keys.onEscapePressed: clear()
         }
-        GlassButton { implicitHeight: 50; radius: 14; letra: 15; icon: "+"; text: qsTr("No está en la lista"); onClicked: { alta.abierta = !alta.abierta; raiz.error = "" } }
+        GlassButton { implicitHeight: 50; radius: Theme.redondeo(14); letra: 15; icon: "+"; text: qsTr("No está en la lista"); onClicked: { alta.abierta = !alta.abierta; raiz.error = "" } }
     }
     Flow {
         Layout.fillWidth: true
@@ -64,7 +64,7 @@ Bloque {
     Rectangle { // recién llegado: lo que hay que decirle
         visible: !!raiz.ultimo && raiz.ultimo.presente
         Layout.fillWidth: true
-        implicitHeight: recien.implicitHeight + 24; radius: 14
+        implicitHeight: recien.implicitHeight + 24; radius: Theme.redondeo(14)
         color: Theme.destacado
         readonly property color letra: Theme.sobre(Theme.destacado)
         RowLayout {
@@ -117,7 +117,7 @@ Bloque {
             readonly property bool detalle: raiz.abierto === m.id
             width: ListView.view.width - 10
             height: cuerpo.implicitHeight + 16
-            radius: 12
+            radius: Theme.redondeo(12)
             color: Theme.panel
             border { width: detalle ? 2 : 1; color: detalle ? Theme.text : m.presente ? Theme.ok : Theme.glassBorder }
             ColumnLayout {
@@ -148,7 +148,7 @@ Bloque {
                     GlassButton { implicitWidth: 44; implicitHeight: 42; text: fila.detalle ? "▴" : "⋯"; onClicked: { raiz.abierto = fila.detalle ? "" : fila.m.id; raiz.error = "" }
                                   Accessible.name: qsTr("Más de %1").arg(fila.m.nombre) }
                     GlassButton {
-                        implicitWidth: 104; implicitHeight: 42; radius: 12; letra: 15
+                        implicitWidth: 104; implicitHeight: 42; radius: Theme.redondeo(12); letra: 15
                         active: !fila.m.presente
                         text: fila.m.presente ? qsTr("Se fue") : qsTr("Llegó")
                         onClicked: fila.m.presente ? raiz.hacer("se_fue", { id: fila.m.id }) : raiz.llego(fila.m)

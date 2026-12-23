@@ -24,7 +24,7 @@ ColumnLayout {
             model: raiz.opciones
             delegate: GlassButton {
                 required property var modelData
-                implicitHeight: 40; radius: 12; letra: 14
+                implicitHeight: 40; radius: Theme.redondeo(12); letra: 14
                 text: modelData.t; active: raiz.valor === modelData.v
                 onClicked: raiz.elegido(modelData.v)
             }

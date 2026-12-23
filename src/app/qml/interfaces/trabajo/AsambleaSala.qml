@@ -24,7 +24,7 @@ Item {
     function hacer(que, datos) { error = Studio.oficio.hacer(que, datos); return error === "" }
     Suscripcion { objetivo: Studio.publico; activa: raiz.visible }
 
-    Rectangle { anchors.fill: parent; radius: 18; color: raiz.empezo ? Theme.panel : "transparent"; border { width: raiz.empezo ? 1 : 0; color: Theme.glassBorder } }
+    Rectangle { anchors.fill: parent; radius: Theme.redondeo(18); color: raiz.empezo ? Theme.panel : "transparent"; border { width: raiz.empezo ? 1 : 0; color: Theme.glassBorder } }
     AsambleaPuerta { anchors.fill: parent; visible: !raiz.empezo }
 
     /// Mientras se trata algo que se vota, al lado queda cómo entrar a votar.
@@ -61,8 +61,8 @@ Item {
                 Text { text: raiz.urna.votaron || 0; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 84; weight: Font.Bold } }
                 Text { text: qsTr("votos de %1").arg(raiz.urna.presentes || 0); color: Theme.textDim; font { family: Theme.font; pixelSize: 20 } }
             }
-            Rectangle { Layout.fillWidth: true; implicitHeight: 14; radius: 7; color: Theme.velo(0.12)
-                Rectangle { width: parent.width * Math.min(1, (raiz.urna.votaron || 0) / Math.max(1, raiz.urna.presentes || 0)); height: 14; radius: 7; color: Theme.destacado
+            Rectangle { Layout.fillWidth: true; implicitHeight: 14; radius: Theme.redondeo(7); color: Theme.velo(0.12)
+                Rectangle { width: parent.width * Math.min(1, (raiz.urna.votaron || 0) / Math.max(1, raiz.urna.presentes || 0)); height: 14; radius: Theme.redondeo(7); color: Theme.destacado
                             Behavior on width { NumberAnimation { duration: 250 } } } }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 5; elide: Text.ElideRight; textFormat: Text.PlainText
@@ -127,8 +127,8 @@ Item {
                         Text { text: op.modelData.votos + (op.pesa ? "  ·  " + Number(op.modelData.peso || 0).toLocaleString(Qt.locale(), "f", 2) + " %" : "")
                                color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
                     }
-                    Rectangle { Layout.fillWidth: true; implicitHeight: 14; radius: 7; color: Theme.velo(0.1)
-                        Rectangle { width: parent.width * Math.min(1, op.cuanto / Math.max(1e-6, op.de)); height: 14; radius: 7; color: op.index === 0 ? Theme.destacado : Theme.textDim } }
+                    Rectangle { Layout.fillWidth: true; implicitHeight: 14; radius: Theme.redondeo(7); color: Theme.velo(0.1)
+                        Rectangle { width: parent.width * Math.min(1, op.cuanto / Math.max(1e-6, op.de)); height: 14; radius: Theme.redondeo(7); color: op.index === 0 ? Theme.destacado : Theme.textDim } }
                 }
             }
             Text { visible: !!raiz.ultimo && !!raiz.ultimo.votacion; Layout.fillWidth: true; wrapMode: Text.WordWrap

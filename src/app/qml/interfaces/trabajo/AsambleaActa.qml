@@ -34,9 +34,9 @@ ColumnLayout {
         visible: !raiz.antes
         Layout.fillWidth: true
         spacing: 8
-        GlassButton { implicitHeight: 48; radius: 14; letra: 16; active: true; text: qsTr("Hacer el acta"); onClicked: raiz.guardar("acta") }
-        GlassButton { implicitHeight: 48; radius: 14; letra: 15; text: qsTr("Resumen para mandar"); onClicked: raiz.guardar("resumen") }
-        GlassButton { implicitHeight: 48; radius: 14; letra: 15; text: qsTr("Registro de asistencia"); onClicked: raiz.guardar("asistencia") }
+        GlassButton { implicitHeight: 48; radius: Theme.redondeo(14); letra: 16; active: true; text: qsTr("Hacer el acta"); onClicked: raiz.guardar("acta") }
+        GlassButton { implicitHeight: 48; radius: Theme.redondeo(14); letra: 15; text: qsTr("Resumen para mandar"); onClicked: raiz.guardar("resumen") }
+        GlassButton { implicitHeight: 48; radius: Theme.redondeo(14); letra: 15; text: qsTr("Registro de asistencia"); onClicked: raiz.guardar("asistencia") }
     }
     Text { visible: !raiz.antes; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: raiz.hecho || qsTr("El acta se abre en el navegador para imprimirla y firmarla, o en Word para corregirla.")
            color: raiz.hecho ? Theme.ok : Theme.textDim; font { family: Theme.font; pixelSize: 14 } }

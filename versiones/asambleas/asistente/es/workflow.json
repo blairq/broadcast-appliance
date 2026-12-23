@@ -265,7 +265,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Cuando alguien espera en la sala virtual, mirarlo, confirmar quién es, dejarlo pasar y marcarlo presente a distancia.",
-          "toca": "«Vivo», «Quién espera para entrar». Después, en «La puerta», «⋯» y «Está a distancia».",
+          "toca": "«Admitir», en «A distancia». Después, en «La puerta», «⋯» y «Está a distancia».",
           "resultado": "Está presente, cuenta para el quórum y puede votar.",
           "comprueba": "Se ven y se escuchan de los dos lados, y en la puerta dice «a distancia desde las…»."
         },

@@ -14,7 +14,7 @@ ColumnLayout {
         property string texto: ""
         property color tono: Theme.amber
         Layout.fillWidth: true
-        implicitHeight: t.implicitHeight + 18; radius: 10
+        implicitHeight: t.implicitHeight + 18; radius: Theme.redondeo(10)
         color: Qt.alpha(tono, 0.12); border.color: Qt.alpha(tono, 0.6)
         Text { id: t; anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
                wrapMode: Text.WordWrap; text: parent.texto; color: Theme.text; font { family: Theme.font; pixelSize: 14 } }

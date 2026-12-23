@@ -18,7 +18,7 @@ ColumnLayout {
     Rectangle { // blanco en todos los temas: el QR se lee así
         visible: raiz.url !== ""
         Layout.fillWidth: true; Layout.preferredHeight: width
-        radius: 14; color: "white"; border { width: 1; color: Theme.glassBorder }
+        radius: Theme.redondeo(14); color: Theme.papel; border { width: 1; color: Theme.glassBorder }
         ImagenQr { anchors { fill: parent; margins: 12 } texto: raiz.url }
         Accessible.role: Accessible.Graphic; Accessible.name: qsTr("El QR para votar")
     }

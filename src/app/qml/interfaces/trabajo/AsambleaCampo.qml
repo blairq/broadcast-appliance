@@ -26,7 +26,7 @@ ColumnLayout {
         font { family: Theme.font; pixelSize: 15 }
         inputMethodHints: raiz.inputMethodHints
         Accessible.name: raiz.nombre || raiz.ejemplo
-        background: Rectangle { radius: 10; color: Theme.field; border { width: campo.activeFocus ? 2 : 1; color: campo.activeFocus ? Theme.text : Theme.glassBorder } }
+        background: Rectangle { radius: Theme.redondeo(10); color: Theme.field; border { width: campo.activeFocus ? 2 : 1; color: campo.activeFocus ? Theme.text : Theme.glassBorder } }
         onEditingFinished: if (text !== raiz.valor) raiz.guardado(text)
         // Lo de afuera entra solo si no se está escribiendo.
         Binding on text { value: raiz.valor; when: !campo.activeFocus; restoreMode: Binding.RestoreNone }
