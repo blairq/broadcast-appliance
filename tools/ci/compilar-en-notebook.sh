@@ -13,6 +13,8 @@
 #   compilar   manda el commit actual, compila lo que cambió y deja el programa en la
 #              carpeta de prueba de la PC, copiando solo los archivos distintos: sin .zip,
 #              sin mandarlo por la red y sin descomprimir. Sin tests (SOLO_PROGRAMA=1).
+#   versiones  lo mismo con varias versiones especializadas (ids separados por comas): cada
+#              una queda en su carpeta, al lado de la de prueba.
 #   parar      corta la compilación en curso. No se pierde nada: `compilar` sigue de ahí.
 #   estado     qué hay compilado y si está compilando.
 #
@@ -20,6 +22,7 @@
 #
 # Uso: BA_NOTEBOOK=usuario@ip tools/ci/compilar-en-notebook.sh sembrar [capa]
 #      BA_NOTEBOOK=usuario@ip tools/ci/compilar-en-notebook.sh compilar|parar|estado
+#      BA_NOTEBOOK=usuario@ip tools/ci/compilar-en-notebook.sh versiones maestros,iglesias
 # Variables:
 #   BA_NOTEBOOK_DISTRO   la distribución de WSL (ba-compilar)
 #   BA_NOTEBOOK_CARPETA  dónde queda el programa, visto desde WSL
@@ -76,12 +79,12 @@ traer)
     git -C "$BA" fetch -q /trabajo/commit.bundle HEAD
     ;;
 compilar)
-    # compilar <sha> <carpeta> <diag> <perfilar> <sondas>
+    # compilar <sha> <carpeta> <diag> <perfilar> <sondas> [versiones]
     vivo && { echo "ya hay una compilación en curso (parar)" >&2; exit 1; }
     cd "$BA"
     git checkout -q -f "$2"
     mkdir -p /salida
-    export SHA="$2" QUE=win LLEVAR_A="$3" DIAG_ACOPLES="$4" PERFILAR="$5" SONDAS="$6"
+    export SHA="$2" QUE=win LLEVAR_A="$3" DIAG_ACOPLES="$4" PERFILAR="$5" SONDAS="$6" VERSIONES="${7:-}"
     export SOLO_PROGRAMA=1 SIN_CACHE=0 SIMBOLOS=0 CORRIDA="notebook-${2:0:7}" BA_TABLERO_WEB_DIR=/tablero-web
     # Su propio grupo de procesos: `parar` corta make, ninja y los compiladores juntos.
     setsid nice -n 10 bash tools/ci/receta-docker.sh &
@@ -112,7 +115,7 @@ instalar_ayudante() {
     ayudante | en_windows "wsl -d $DISTRO -u root -- tee $AYUDANTE" >/dev/null
     en_wsl preparar </dev/null >&2
 }
-simple() { case "$1" in *[!A-Za-z0-9._/@-]*|"") morir "$2: «$1» tiene caracteres que no se pueden pasar" ;; esac; }
+simple() { case "$1" in *[!A-Za-z0-9._/@,-]*|"") morir "$2: «$1» tiene caracteres que no se pueden pasar" ;; esac; }
 
 sembrar() {
     local capa="$1"
@@ -150,7 +153,7 @@ mandar_tablero() {
 }
 
 compilar() {
-    local sha alla t0
+    local sha alla t0 versiones="${1:-}"
     simple "$CARPETA" "BA_NOTEBOOK_CARPETA"
     [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] || morir "hay cambios sin commitear: se compila un commit"
     sha="$(git -C "$ROOT" rev-parse HEAD)"
@@ -169,15 +172,15 @@ compilar() {
     fi
     mandar_tablero
     log "compilando $(git -C "$ROOT" rev-parse --short HEAD) en la PC, a $CARPETA"
-    en_wsl compilar "$sha" "$CARPETA" "${DIAG_ACOPLES:-1}" "${PERFILAR:-0}" "${SONDAS:-0}" </dev/null
+    en_wsl compilar "$sha" "$CARPETA" "${DIAG_ACOPLES:-1}" "${PERFILAR:-0}" "${SONDAS:-0}" "$versiones" </dev/null
     log "listo en $(($(date +%s) - t0)) s"
 }
 
 QUE="${1:-}"
 case "$QUE" in
-sembrar | compilar | parar | estado) ;;
+sembrar | compilar | versiones | parar | estado) ;;
 ayudante) ayudante; exit 0 ;; # para revisarlo
-*) morir "uso: BA_NOTEBOOK=usuario@ip $0 sembrar [capa] | compilar | parar | estado" ;;
+*) morir "uso: BA_NOTEBOOK=usuario@ip $0 sembrar [capa] | compilar | versiones <id,id> | parar | estado" ;;
 esac
 : "${BA_NOTEBOOK:?falta BA_NOTEBOOK=usuario@ip (el SSH de Windows de la PC de pruebas)}"
 simple "$BA_NOTEBOOK" BA_NOTEBOOK
@@ -186,5 +189,6 @@ instalar_ayudante
 case "$QUE" in
 sembrar) sembrar "${2:-$(basename "$ROOT")-win}" ;;
 compilar) compilar ;;
+versiones) simple "${2:-}" "los ids de las versiones"; compilar "$2" ;;
 *) en_wsl "$QUE" </dev/null ;;
 esac
