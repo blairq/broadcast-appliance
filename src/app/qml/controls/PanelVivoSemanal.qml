@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQml.Models
 import BA
 
 Flickable {
@@ -16,14 +17,20 @@ Flickable {
     readonly property var proxima: { vivo.diaSemana; vivo.hora; vivo.minuto; vivo.fecha; vivo.tipo; return vivo.proxima() }
     readonly property bool alDia: { proxima; vivo.cuando; vivo.idVivo; if (vivo.vivos) vivo.vivos.porSalida; return vivo.alDia() }
     readonly property var cuentas: vivo.vivos ? vivo.vivos.cuentasPor[vivo.plataforma] : null
-    readonly property bool conectada: {
-        if (!cuentas) return false
-        cuentas.count; revision
-        for (let i = 0; i < cuentas.count; ++i) { const f = cuentas.fila(i); if (f.cuenta === vivo.cuenta) return f.conectada === true }
-        return false
+    /// {cuenta: conectada}, al día con las filas del modelo.
+    property var conectadas: ({})
+    readonly property bool conectada: conectadas[vivo.cuenta] === true
+    onCuentasChanged: conectadas = ({})
+    Instantiator {
+        model: pv.cuentas
+        delegate: QtObject {
+            required property string cuenta
+            required property bool conectada
+            function anotar() { pv.conectadas = Object.assign({}, pv.conectadas, { [cuenta]: conectada }) }
+            onConectadaChanged: anotar()
+            Component.onCompleted: anotar()
+        }
     }
-    property int revision: 0
-    Connections { target: pv.cuentas; ignoreUnknownSignals: true; function onDataChanged() { ++pv.revision } }
 
     function cambiarTipo(t) {
         vivo.guardar()

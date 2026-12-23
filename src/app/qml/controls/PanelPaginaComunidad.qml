@@ -61,7 +61,7 @@ Flickable {
     component Filas: ColumnLayout {
         id: filas
         property string clave: ""
-        property var decir: (x) => ""
+        property var renglon: (x) => ""
         Layout.fillWidth: true
         spacing: 4
         Repeater {
@@ -74,11 +74,17 @@ Flickable {
                 implicitHeight: Math.max(44, t.implicitHeight + 16); radius: 10
                 color: Theme.velo(0.05)
                 Text { id: t; anchors { left: parent.left; right: x.left; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 8 }
-                       wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: filas.decir(una.modelData); color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
+                       wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: filas.renglon(una.modelData); color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
                 GlassButton { id: x; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                               compact: true; text: "✕"; Accessible.name: qsTr("Sacar"); onClicked: pp.sacar(filas.clave, una.index) }
             }
         }
+    }
+
+    // La que se acaba de transmitir ya viene escrita: falta tocar «Sumar».
+    Component.onCompleted: {
+        gTitulo.text = String(Studio.uiValor("vivo.titulo", ""))
+        gEnlace.text = String(Studio.uiValor("vivo.url", ""))
     }
 
     ColumnLayout {
@@ -125,7 +131,7 @@ Flickable {
         Rotulo { visible: !!(pp.w.aviso || {}).texto; text: qsTr("Se está viendo: %1").arg((pp.w.aviso || {}).texto || "") }
 
         Subtitulo { text: qsTr("Avisos de la comunidad") }
-        Filas { clave: "avisos"; decir: (x) => [x.titulo, x.texto].filter(s => !!s).join(": ") }
+        Filas { clave: "avisos"; renglon: (x) => [x.titulo, x.texto].filter(s => !!s).join(": ") }
         RowLayout {
             Layout.fillWidth: true
             Escrito { id: aTitulo; Layout.preferredWidth: 1; placeholderText: qsTr("Título") }
@@ -135,7 +141,7 @@ Flickable {
         }
 
         Subtitulo { text: qsTr("Próximas celebraciones") }
-        Filas { clave: "proximos"; decir: (x) => [pp.diaEscrito(x.dia), x.hora, x.titulo, x.detalle].filter(s => !!s).join(" · ") }
+        Filas { clave: "proximos"; renglon: (x) => [pp.diaEscrito(x.dia), x.hora, x.titulo, x.detalle].filter(s => !!s).join(" · ") }
         RowLayout {
             Layout.fillWidth: true
             Escrito { id: pTitulo; Layout.preferredWidth: 3; placeholderText: qsTr("Qué se celebra") }
@@ -162,11 +168,11 @@ Flickable {
         Campo { clave: "colaborarDato"; placeholderText: qsTr("Alias o cuenta para copiar") }
 
         Subtitulo { text: qsTr("Celebraciones para volver a ver") }
-        Filas { clave: "anteriores"; decir: (x) => [pp.diaEscrito(x.dia), x.titulo, x.enlace].filter(s => !!s).join(" · ") }
+        Filas { clave: "anteriores"; renglon: (x) => [pp.diaEscrito(x.dia), x.titulo, x.enlace].filter(s => !!s).join(" · ") }
         RowLayout {
             Layout.fillWidth: true
-            Escrito { id: gTitulo; Layout.preferredWidth: 1; placeholderText: qsTr("Nombre"); text: String(Studio.uiValor("vivo.titulo", "")) }
-            Escrito { id: gEnlace; Layout.preferredWidth: 1; placeholderText: qsTr("Enlace del video"); text: String(Studio.uiValor("vivo.url", "")) }
+            Escrito { id: gTitulo; Layout.preferredWidth: 1; placeholderText: qsTr("Nombre") }
+            Escrito { id: gEnlace; Layout.preferredWidth: 1; placeholderText: qsTr("Enlace del video") }
             GlassButton { text: qsTr("Sumar"); enabled: gTitulo.text.trim() !== "" && /^https?:\/\//.test(gEnlace.text.trim())
                           onClicked: { pp.sumar("anteriores", { titulo: gTitulo.text.trim(), dia: pp.hoy(), enlace: gEnlace.text.trim() }); gTitulo.clear(); gEnlace.clear() } }
         }

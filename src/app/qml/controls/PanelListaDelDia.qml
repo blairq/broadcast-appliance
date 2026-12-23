@@ -145,7 +145,7 @@ Flickable {
             font { family: Theme.font; pixelSize: 16 }
             Accessible.name: qsTr("A quién llamar")
             placeholderText: qsTr("Nombre y teléfono de quien sabe usarlo")
-            text: String(Studio.uiValor("equipo.iglesias.llamar", ""))
+            Component.onCompleted: text = String(Studio.uiValor("equipo.iglesias.llamar", ""))
             onEditingFinished: Studio.uiGuardar("equipo.iglesias.llamar", text)
         }
     }
