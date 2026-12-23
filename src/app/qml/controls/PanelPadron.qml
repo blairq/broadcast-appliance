@@ -232,6 +232,7 @@ Item {
             vota: aVota.checked
         })
         ColumnLayout {
+            width: parent.width
             spacing: 8
             TextField {
                 id: aNombre

@@ -101,7 +101,7 @@ QtObject {
             function go() { studio.anotar("go") }
         }
         property QtObject padronVm: QtObject {
-            property var padron: []
+            property var padron: [{ id: "a1", nombre: "Rubén Ojeda", datos: { organizacion: "Vecinos de Alem" } }, { id: "a2", nombre: "Marina Funes", datos: ({}) }]
             property var resumenPadron: ({ total: 0, presentes: 0, enSala: 0, remotos: 0 })
         }
         property QtObject webVm: QtObject {
@@ -301,10 +301,15 @@ QtObject {
         function editarUi(n, datos) { return true }
     }
     property QtObject bancas: QtObject {
-        property var estado: ({ al_aire: { nombre: "Julián Ferreyra" }, cola: [{ nombre: "Silvina Gauna", banca: "3" }, { nombre: "Nora Ibáñez", banca: "5" }] })
+        property var estado: ({ al_aire: { nombre: "Julián Ferreyra" }, asignado_fabrica_s: 180, cola: [{ id: "m3", nombre: "Silvina Gauna", banca: "3" }, { id: "persona:rosa medina", nombre: "Rosa Medina", cargo: "Club Vecinal", banca: "" }] })
         property var reloj: ({ texto: "2:14", estado: "bien" })
         function terminar() {}
         function siguiente(cual) {}
+        function agregar(clave) { studio.anotar("palabra:" + clave) }
+        function agregarPersona(nombre, cargo) { studio.anotar("palabra:" + nombre + ":" + cargo); return true }
+        function quitar(clave) { studio.anotar("palabra:quitar:" + clave) }
+        function setAsignado(s) { studio.anotar("palabra:turno:" + s); estado = Object.assign({}, estado, { asignado_fabrica_s: s }) }
+        function sumarTiempo(s) { studio.anotar("palabra:sumar:" + s) }
     }
     property QtObject sesionRemota: QtObject {
         property var participantes: [{ id: "x", nombre: "Ana Escobar", estado: "esperando" }]
