@@ -129,7 +129,7 @@ Item {
                     wrapMode: Text.WordWrap
                     color: Theme.textFaint
                     font.pixelSize: 12
-                    text: qsTr("Todavía no hay ninguno.\n\nArrastrá un PDF o un PowerPoint\na la pestaña Archivos, o creá\nuno vacío y agregale imágenes.")
+                    text: qsTr("Un carrusel es una serie de láminas que pasan una atrás de otra: una presentación, los avisos.\n\nTodavía no hay ninguno. Arrastrá un PDF o un PowerPoint\na la pestaña Archivos, o creá\nuno vacío y agregale imágenes.")
                 }
             }
         }

@@ -168,7 +168,7 @@ Item {
         }
         Text {
             visible: root.vista === "remotos" && conf.onAir.length === 0
-            text: conf.speakerMode ? qsTr("Nadie al aire") : qsTr("Activalo en la página Conferencia")
+            text: conf.speakerMode ? qsTr("Nadie al aire") : qsTr("Quien habla sale solo en pantalla: está apagado")
             color: Theme.textFaint; font.pixelSize: 13
         }
         Repeater {

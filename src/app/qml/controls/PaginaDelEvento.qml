@@ -71,7 +71,7 @@ ColumnLayout {
         titulo: qsTr("Quién puede entrar")
         Opcion {
             texto: qsTr("Solo con el enlace")
-            ayuda: qsTr("Para algo familiar o privado: quien no tiene el enlace completo ve que es una página privada, y nada más.")
+            ayuda: qsTr("Para algo familiar o privado: quien no tiene el enlace completo ve que es una página privada, y nada más. Prendelo antes de mandar el enlace.")
             puesto: pag.sitio.privada === true
             onPedido: (si) => pag.webVm.setWebSitio({ privada: si })
         }
