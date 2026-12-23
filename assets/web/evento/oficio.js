@@ -273,10 +273,12 @@
 
   // Sin noticias de la sala (se cortó internet, acá o allá): se dice, y de qué hora es lo que se ve.
   // Se consulta cada 3 s; se espera bastante más para no avisar por un pedido lento.
-  let llego = 0;
+  // Se le pregunta a vivo.js y no al aviso de cambios, que en una página quieta no llega nunca.
+  let desde = 0; // no antes de esto: la página recién abierta o recién desbloqueada
   const kSinNoticiasMs = 25000;
   function conexion() {
-    const mal = llego > 0 && Date.now() - llego > kSinNoticiasMs && !document.hidden;
+    const llego = BAEvento.llego();
+    const mal = llego > 0 && Date.now() > desde && Date.now() - llego > kSinNoticiasMs && !document.hidden;
     let x = document.getElementById("sin-conexion");
     if (mal && !x) {
       const hora = new Intl.DateTimeFormat(idioma(), { hour: "2-digit", minute: "2-digit", hour12: idioma().startsWith("en") }).format(new Date(llego));
@@ -310,10 +312,10 @@
     h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma, enElMinuto, compartir,
     pagina(que, alPintar) {
       cajas = que; al = alPintar || null;
-      BAEvento.on((e) => { llego = Date.now(); pintar(e); conexion(); });
-      setInterval(conexion, 5000);
+      BAEvento.on(pintar);
+      if (!que.corte) setInterval(conexion, 3000); // una página con su propio aviso no lleva los dos
       // Un celular que vuelve de estar bloqueado: se le da tiempo a preguntar de nuevo.
-      document.addEventListener("visibilitychange", () => { if (!document.hidden && llego) llego = Math.max(llego, Date.now() - kSinNoticiasMs + 8000); });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) desde = Date.now() + 8000; });
       setInterval(relojes, 1000);
       setInterval(repintar, 60000); // lo que cambia con la hora (qué fecha ya pasó)
       window.addEventListener("ba-idioma", repintar);

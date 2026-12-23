@@ -10,6 +10,7 @@ main { text-align: center; }
 #tiempo { font: 700 min(33vw, 58vh)/1 "Titulo", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; white-space: nowrap; }
 #tiempo.largo { font-size: min(21vw, 50vh); }
 #charla { font: 700 clamp(20px, 4vmin, 52px)/1.2 "Titulo", system-ui, sans-serif; text-wrap: balance; }
+#aviso { margin-inline: auto; padding: 2vh 4vw; border-radius: 2vmin; background: #fff; color: #000; font: 700 clamp(26px, 8vmin, 100px)/1.1 "Titulo", system-ui, sans-serif; text-wrap: balance; }
 #arriba, #sigue { color: #c9c9c9; }
 body[data-fase="aviso"] { background: #ffd23f; color: #171000; }
 body[data-fase="preguntas"] { background: #0b4f8a; }
