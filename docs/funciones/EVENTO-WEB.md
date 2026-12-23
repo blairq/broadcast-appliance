@@ -292,6 +292,15 @@ tiene uno propio (`data-sin-clave`). Solo en versiones con página propia. El su
 sale del nombre del evento, pasa a ser uno al azar; uno elegido a mano queda. Lo que no cubre: los archivos sueltos de `Web/`, como las fotos, para quien sepa su nombre; y el video en
 YouTube, que tiene su propia privacidad. En la vista previa: `?privada=1`.
 
+### Una sección sola
+
+`/evento/portada.html?solo=<id de la sección>` muestra solo esa sección, con un enlace a la página completa: sirve para
+abrirla aparte o para ponerla con un `<iframe>` en otro sitio (el club que muestra la llave en el suyo). Anda en
+cualquier página propia; `Oficio.enlaceSola(id)` da la dirección. En OurMatch, la llave trae ese enlace abajo.
+
+La llave de OurMatch se dibuja como dice `oficio.datos.arbol` (los colores, la forma, desde qué ronda, los escudos…), lo
+mismo que usa la escena. La forma «centro» necesita que entre entera: en un celular queda hacia la derecha.
+
 ### Guardarla para subirla a un hosting
 
 La página la sirve esta máquina: con el programa cerrado no se ve. `webVm.exportarWeb(destino)` (o
