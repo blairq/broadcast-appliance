@@ -41,7 +41,7 @@ Bloque {
                 function cambiar() { raiz.dichos = raiz.dichos.map((d, i) => i === index ? !d : d) }
                 Layout.fillWidth: true
                 implicitHeight: Math.max(48, texto.implicitHeight + 24)
-                radius: 12
+                radius: Theme.redondeo(12)
                 color: raton.containsMouse ? Theme.velo(0.08) : Theme.panel
                 border { width: activeFocus ? 2 : 1; color: activeFocus ? Theme.text : Theme.glassBorder }
                 activeFocusOnTab: true
@@ -51,7 +51,7 @@ Bloque {
                 Rectangle {
                     id: tilde
                     anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-                    width: 24; height: 24; radius: 7
+                    width: 24; height: 24; radius: Theme.redondeo(7)
                     color: punto.dicho ? Theme.accent : "transparent"
                     border { width: 2; color: punto.dicho ? Theme.accent : Theme.textDim }
                     Text { anchors.centerIn: parent; visible: punto.dicho; text: "✓"; color: Theme.sobre(Theme.accent); font { pixelSize: 15; weight: Font.Bold } }

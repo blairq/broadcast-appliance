@@ -50,7 +50,7 @@ Bloque {
             readonly property var p: raiz.puntos[index]
             Layout.fillWidth: true
             implicitHeight: cuerpo.implicitHeight + 18
-            radius: 12
+            radius: Theme.redondeo(12)
             color: Theme.panel; border { width: 1; color: p.bien ? Theme.glassBorder : Theme.warn }
             Accessible.role: Accessible.StaticText
             Accessible.name: p.que + ". " + (p.bien ? qsTr("Listo") : p.como)

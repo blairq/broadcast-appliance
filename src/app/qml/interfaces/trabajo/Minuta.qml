@@ -22,7 +22,7 @@ Bloque {
         visible: datos.incompletas.length > 0
         Layout.fillWidth: true
         implicitHeight: faltan.implicitHeight + 24
-        radius: 12
+        radius: Theme.redondeo(12)
         color: Theme.panel; border { width: 1; color: Theme.warn }
         ColumnLayout {
             id: faltan
@@ -49,7 +49,7 @@ Bloque {
                         Layout.preferredWidth: 130
                         placeholderText: qsTr("Quién"); Accessible.name: qsTr("Quién hace «%1»").arg(falta.t.texto || "")
                         color: Theme.text; placeholderTextColor: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
-                        background: Rectangle { color: Theme.field; radius: 10; border { width: quienFalta.activeFocus ? 2 : 0; color: Theme.text } }
+                        background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: quienFalta.activeFocus ? 2 : 0; color: Theme.text } }
                         onEditingFinished: if (text.trim() !== "") { const n = text.trim(); clear(); datos.hacer("tarea", { id: falta.t.id, quien: n }) }
                     }
                     TextField {
@@ -58,7 +58,7 @@ Bloque {
                         Layout.preferredWidth: 90
                         placeholderText: qsTr("día/mes"); Accessible.name: qsTr("Para cuándo es «%1»").arg(falta.t.texto || "")
                         color: Theme.text; placeholderTextColor: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
-                        background: Rectangle { color: Theme.field; radius: 10; border { width: diaFalta.activeFocus ? 2 : 0; color: Theme.text } }
+                        background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: diaFalta.activeFocus ? 2 : 0; color: Theme.text } }
                         onEditingFinished: {
                             if (text.trim() === "") return
                             const f = datos.leerDia(text)
@@ -75,7 +75,7 @@ Bloque {
         visible: raiz.hay
         Layout.fillWidth: true
         implicitHeight: hoja.implicitHeight + 32
-        radius: 12
+        radius: Theme.redondeo(12)
         color: Theme.panel; border { width: 1; color: Theme.glassBorder }
         TextEdit {
             id: hoja

@@ -64,7 +64,7 @@ Bloque {
     component Campo: TextField {
         color: Theme.text; placeholderTextColor: Theme.textDim
         font { family: Theme.font; pixelSize: 15 }
-        background: Rectangle { color: Theme.field; radius: 10; border { width: parent.activeFocus ? 2 : 0; color: Theme.text } }
+        background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: parent.activeFocus ? 2 : 0; color: Theme.text } }
     }
     component Rotulo: Text {
         Layout.fillWidth: true
@@ -118,7 +118,7 @@ Bloque {
             delegate: Rectangle {
                 id: ficha
                 required property var modelData
-                width: Math.min(parent.width, fichaFila.implicitWidth + 18); height: 36; radius: 18
+                width: Math.min(parent.width, fichaFila.implicitWidth + 18); height: 36; radius: Theme.redondeo(18)
                 color: Theme.panel; border { width: 1; color: Theme.glassBorder }
                 RowLayout {
                     id: fichaFila
@@ -165,7 +165,7 @@ Bloque {
         visible: !raiz.internet
         Layout.fillWidth: true
         implicitHeight: avisoFila.implicitHeight + 20
-        radius: 12
+        radius: Theme.redondeo(12)
         color: Theme.panel; border { width: 1; color: Theme.warn }
         RowLayout {
             id: avisoFila
@@ -182,10 +182,21 @@ Bloque {
     }
     // Si no conectó, se puede volver a intentar (el motivo lo avisa el programa).
     Timer { id: esperaRed; interval: 30000; onTriggered: raiz.conectando = false }
+    Flow {
+        Layout.fillWidth: true
+        spacing: 8
+        GlassButton { active: true; text: qsTr("Copiar la invitación"); enabled: raiz.enlace !== ""
+                      onClicked: { Studio.copiar(raiz.mensaje); Studio.notify(qsTr("Invitación copiada: pegala en un correo o en un chat."), "ok") } }
+        GlassButton { text: raiz.correos.length > 0 ? qsTr("Escribir el correo a %1").arg(raiz.correos.length) : qsTr("Escribir el correo"); enabled: raiz.enlace !== ""
+                      onClicked: datos.escribirCorreo(raiz.correos, [raiz.nombre, raiz.cuando].filter(x => x !== "").join(" – "), raiz.mensaje) }
+        GlassButton { text: qsTr("Copiar solo el enlace"); enabled: raiz.enlace !== ""
+                      onClicked: { Studio.copiar(raiz.enlace); Studio.notify(qsTr("Enlace copiado"), "ok") } }
+        GlassButton { visible: raiz.problema !== ""; text: qsTr("Probar de nuevo"); onClicked: raiz.pedirEnlace() }
+    }
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: carta.implicitHeight + 28
-        radius: 12
+        radius: Theme.redondeo(12)
         color: Theme.panel; border { width: 1; color: Theme.glassBorder }
         TextEdit {
             id: carta
@@ -197,17 +208,6 @@ Bloque {
             selectionColor: Theme.accent; selectedTextColor: Theme.sobre(Theme.accent)
             font { family: Theme.font; pixelSize: 14 }
         }
-    }
-    Flow {
-        Layout.fillWidth: true
-        spacing: 8
-        GlassButton { active: true; text: qsTr("Copiar la invitación"); enabled: raiz.enlace !== ""
-                      onClicked: { Studio.copiar(raiz.mensaje); Studio.notify(qsTr("Invitación copiada: pegala en un correo o en un chat."), "ok") } }
-        GlassButton { text: raiz.correos.length > 0 ? qsTr("Escribir el correo a %1").arg(raiz.correos.length) : qsTr("Escribir el correo"); enabled: raiz.enlace !== ""
-                      onClicked: datos.escribirCorreo(raiz.correos, [raiz.nombre, raiz.cuando].filter(x => x !== "").join(" – "), raiz.mensaje) }
-        GlassButton { text: qsTr("Copiar solo el enlace"); enabled: raiz.enlace !== ""
-                      onClicked: { Studio.copiar(raiz.enlace); Studio.notify(qsTr("Enlace copiado"), "ok") } }
-        GlassButton { visible: raiz.problema !== ""; text: qsTr("Probar de nuevo"); onClicked: raiz.pedirEnlace() }
     }
     Item { Layout.fillHeight: true }
 }

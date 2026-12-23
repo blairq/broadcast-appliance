@@ -69,8 +69,8 @@ Guiada {
         }
     })
     trabajo: ({
-        izquierda: ["Temas", "Remotos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Acuerdos"],
-        titulos: { Temas: qsTr("Temas"), Remotos: qsTr("A distancia"), Acuerdos: qsTr("Lo que se acuerda") },
+        izquierda: ["Temas", "GenteReunion"], centro: ["Programa"], abajo: "Escenas", derecha: ["Acuerdos"],
+        titulos: { Temas: qsTr("Temas"), GenteReunion: qsTr("A distancia"), Acuerdos: qsTr("Lo que se acuerda") },
         empezar: qsTr("Empezar la reunión"), seguir: qsTr("Siguiente"), principal: () => reunion.loQueToca(), enVivo: false,
         pedido: qsTr("Anotá que Laura manda el presupuesto el viernes")
     })
@@ -94,12 +94,12 @@ Guiada {
             [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 },
               { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 } ] ] },
         { titulo: qsTr("Reunión"),
-          ayuda: qsTr("Durante la reunión: un documento, otra escena o el orden de la palabra."),
+          ayuda: qsTr("Durante la reunión: un documento, otra escena o quién está del otro lado."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que ven los de afuera"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Pdf", titulo: qsTr("PDF"), ancho: 2 },
-              { que: "tarjeta:Speakers", titulo: qsTr("Uso de la palabra"), ancho: 2 } ] ] },
+            [ { que: "tarjeta:Pdf", titulo: qsTr("Mostrar un documento"), ancho: 2, alto: 2 },
+              { que: "trabajo:GenteDetalle", titulo: qsTr("A distancia"), ancho: 2, alto: 3 } ] ] },
         { titulo: qsTr("Terminar"), minuta: true,
           ayuda: qsTr("Completá lo que falte, mandá la minuta y dejá la página para el que no pudo venir."),
           piezas: [

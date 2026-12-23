@@ -22,7 +22,7 @@ Bloque {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: entrada.implicitHeight + 32
-        radius: 12
+        radius: Theme.redondeo(12)
         color: soltar.containsDrag ? Qt.alpha(Theme.accent, 0.14) : Theme.panel
         border { width: soltar.containsDrag ? 2 : 1; color: soltar.containsDrag ? Theme.accent : Theme.glassBorder }
         DropArea {
@@ -51,7 +51,7 @@ Bloque {
             readonly property bool publico: d.publico !== false
             Layout.fillWidth: true
             implicitHeight: Math.max(56, cuerpo.implicitHeight + 20)
-            radius: 12
+            radius: Theme.redondeo(12)
             color: Theme.panel; border { width: 1; color: Theme.glassBorder }
             RowLayout {
                 id: cuerpo

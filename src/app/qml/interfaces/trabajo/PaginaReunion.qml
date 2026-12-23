@@ -21,7 +21,7 @@ Bloque {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: enlace.implicitHeight + 24
-        radius: 12
+        radius: Theme.redondeo(12)
         color: Theme.panel; border { width: 1; color: datos.pagina !== "" && !datos.internet ? Theme.warn : Theme.glassBorder }
         Text {
             id: enlace
@@ -58,7 +58,7 @@ Bloque {
         placeholderText: qsTr("Empezamos diez minutos más tarde")
         Accessible.name: qsTr("Un aviso para todos")
         color: Theme.text; placeholderTextColor: Theme.textDim; font { family: Theme.font; pixelSize: 15 }
-        background: Rectangle { color: Theme.field; radius: 10; border { width: aviso.activeFocus ? 2 : 0; color: Theme.text } }
+        background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: aviso.activeFocus ? 2 : 0; color: Theme.text } }
         onAccepted: raiz.webVm.setAvisoWeb(text, "info")
     }
     Flow {

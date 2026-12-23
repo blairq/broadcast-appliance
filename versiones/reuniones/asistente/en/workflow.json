@@ -199,7 +199,7 @@
           ],
           "pantalla": "Invite",
           "que": "Join from your phone, or ask a remote person to join five minutes early, and talk to them.",
-          "toca": "The link in the invitation and “Admit”.",
+          "toca": "The link in the invitation and “Let in”.",
           "resultado": "You find out before starting if someone cannot hear.",
           "comprueba": "“Test” ticks “Someone has joined with the link”. You hear them, they hear you, and they do not hear themselves repeated."
         },
@@ -211,7 +211,7 @@
           ],
           "pantalla": "Meeting",
           "que": "Open the document at the right page and close anything on the computer that should not be seen.",
-          "toca": "“PDF” and “Scenes”.",
+          "toca": "“Show a document” and “Scenes”.",
           "resultado": "The document appears with one click.",
           "comprueba": "The figures can be read from the other end of the table."
         },
@@ -243,7 +243,7 @@
           ],
           "pantalla": "Work",
           "que": "Admit those waiting, checking the name. If you do not recognise someone, ask first. Greet the outside guest and say who is there.",
-          "toca": "“Admit”, under “Remote”.",
+          "toca": "“Let in”, under “Remote”.",
           "resultado": "The right people are in, and nobody else.",
           "comprueba": "The names under “Remote” are the ones you invited."
         },
@@ -306,8 +306,8 @@
             "remoto"
           ],
           "pantalla": "Meeting",
-          "que": "On each topic, ask the remote people first: they are the ones who cannot interrupt. If everyone wants to speak, use the list.",
-          "toca": "“Speakers' list”. Remote people raise their hand on their screen.",
+          "que": "On each topic, ask the remote people first: they are the ones who cannot interrupt. When someone raises their hand, finish the sentence and give them the floor.",
+          "toca": "Remote people tap the hand on their screen and “asks to speak” appears. When they finish, “Done speaking”.",
           "resultado": "Remote people have as much say as the table.",
           "comprueba": "By the end of each topic at least one remote person has spoken."
         },
@@ -344,9 +344,9 @@
           "quien": [
             "organiza"
           ],
-          "pantalla": "Work",
+          "pantalla": "Meeting",
           "que": "Say goodbye to the client before talking about prices or people, and stop recording.",
-          "toca": "The box at the bottom: “Remove from the meeting” and the name. To stop recording, the same “Record” button.",
+          "toca": "“Say goodbye”, next to their name. To stop recording, the same “Record” button.",
           "resultado": "Confidential matters stay with the right people.",
           "comprueba": "Their face is no longer under “Remote”, and the button says “Record” again."
         },
@@ -422,8 +422,8 @@
           ],
           "pantalla": "Test",
           "cuando": "Someone hears themselves.",
-          "que": "Turn down the room speaker. If another computer or phone on the table is in the meeting, mute its microphone and sound. Ask remote people to use headphones.",
-          "toca": "“Sound”.",
+          "que": "Turn down the room speaker. If another computer or phone on the table is in the meeting, mute its microphone and sound. Ask remote people to use headphones. If one of them is noisy, mute them.",
+          "toca": "“Sound”. Under “Meeting”, “Mute” next to the name.",
           "resultado": "Everything is heard once.",
           "comprueba": "A remote person speaks and does not hear themselves back."
         },
@@ -447,10 +447,10 @@
           "quien": [
             "organiza"
           ],
-          "pantalla": "Invite",
+          "pantalla": "Meeting",
           "cuando": "A name that is not on your list appears in the waiting room.",
-          "que": "Do not admit them. Ask at the table if anyone forwarded the link. If nobody knows them, reject them.",
-          "toca": "“Reject”, under “Waiting”.",
+          "que": "Do not admit them. Ask at the table if anyone forwarded the link. If nobody knows them, turn them away.",
+          "toca": "“Turn away”, under “Meeting”.",
           "resultado": "Nobody hears what is not for them.",
           "comprueba": "They are not under “Remote”."
         },

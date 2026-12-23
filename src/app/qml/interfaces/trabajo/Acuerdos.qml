@@ -51,7 +51,7 @@ Bloque {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: hoja.implicitHeight + 20
-        radius: 14
+        radius: Theme.redondeo(14)
         color: Theme.panel
         border.color: raiz.editando !== "" ? Theme.accent : Theme.glassBorder
         ColumnLayout {
@@ -79,7 +79,7 @@ Bloque {
                 color: Theme.text; placeholderTextColor: Theme.textDim
                 placeholderText: raiz.clase === "tarea" ? qsTr("Qué hay que hacer") : raiz.clase === "decision" ? qsTr("Qué se decidió") : qsTr("Qué quedó sin resolver")
                 font { family: Theme.font; pixelSize: 15 }
-                background: Rectangle { color: Theme.field; radius: 10; border { width: texto.activeFocus ? 2 : 0; color: Theme.text } }
+                background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: texto.activeFocus ? 2 : 0; color: Theme.text } }
                 onAccepted: raiz.anotar()
             }
             TextField {
@@ -89,7 +89,7 @@ Bloque {
                 color: Theme.text; placeholderTextColor: Theme.textDim
                 placeholderText: qsTr("Quién lo hace")
                 font { family: Theme.font; pixelSize: 15 }
-                background: Rectangle { color: Theme.field; radius: 10; border { width: quien.activeFocus ? 2 : 0; color: Theme.text } }
+                background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: quien.activeFocus ? 2 : 0; color: Theme.text } }
                 Accessible.name: placeholderText
                 onAccepted: raiz.anotar()
             }
@@ -134,7 +134,7 @@ Bloque {
                     color: Theme.text; placeholderTextColor: Theme.textDim
                     placeholderText: qsTr("día/mes")
                     font { family: Theme.font; pixelSize: 13 }
-                    background: Rectangle { color: Theme.field; radius: 10; border { width: otroDia.activeFocus ? 2 : 0; color: Theme.text } }
+                    background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: otroDia.activeFocus ? 2 : 0; color: Theme.text } }
                     Accessible.name: qsTr("Para cuándo, día y mes")
                     onTextEdited: raiz.vence = datos.leerDia(text)
                     onAccepted: raiz.anotar()
@@ -183,7 +183,7 @@ Bloque {
             readonly property var falta: !tarea || modelData.hecha ? [] : [modelData.quien ? "" : qsTr("falta quién"), modelData.vence ? "" : qsTr("falta fecha")].filter(x => x !== "")
             width: ListView.view.width
             height: renglones.implicitHeight + 16
-            radius: 10
+            radius: Theme.redondeo(10)
             color: raton.containsMouse ? Theme.velo(0.08) : Theme.panel
             border { width: activeFocus || raiz.editando === modelData.id ? 2 : 1; color: activeFocus ? Theme.text : raiz.editando === modelData.id ? Theme.accent : Theme.glassBorder }
             activeFocusOnTab: true
@@ -201,7 +201,7 @@ Bloque {
                     visible: fila.tarea
                     readonly property bool hecha: fila.modelData.hecha === true
                     function cambiar() { datos.hacer("tarea", { id: fila.modelData.id, hecha: !hecha }) }
-                    implicitWidth: 24; implicitHeight: 24; radius: 7
+                    implicitWidth: 24; implicitHeight: 24; radius: Theme.redondeo(7)
                     color: hecha ? Theme.accent : "transparent"
                     border { width: activeFocus ? 3 : 2; color: hecha && !activeFocus ? Theme.accent : Theme.textDim }
                     activeFocusOnTab: true

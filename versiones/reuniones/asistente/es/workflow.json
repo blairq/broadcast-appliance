@@ -211,7 +211,7 @@
           ],
           "pantalla": "Reunión",
           "que": "Abrir el documento en la página que hace falta y cerrar en la computadora lo que no tiene que verse.",
-          "toca": "«PDF» y «Escenas».",
+          "toca": "«Mostrar un documento» y «Escenas».",
           "resultado": "El documento aparece con un toque.",
           "comprueba": "Desde la otra punta de la mesa se leen los números."
         },
@@ -306,8 +306,8 @@
             "remoto"
           ],
           "pantalla": "Reunión",
-          "que": "En cada tema, preguntar primero a los que están a distancia: son los que no pueden interrumpir. Si todos quieren hablar, usar la lista.",
-          "toca": "«Uso de la palabra». El que está lejos levanta la mano en su pantalla.",
+          "que": "En cada tema, preguntar primero a los que están a distancia: son los que no pueden interrumpir. Cuando alguien levanta la mano, terminar la frase y pasarle la palabra.",
+          "toca": "El que está lejos toca la mano en su pantalla y aparece «pide la palabra». Cuando terminó, «Ya habló».",
           "resultado": "Los de lejos opinan tanto como los de la mesa.",
           "comprueba": "Al cerrar cada tema habló al menos una persona de afuera."
         },
@@ -344,9 +344,9 @@
           "quien": [
             "organiza"
           ],
-          "pantalla": "Trabajo",
+          "pantalla": "Reunión",
           "que": "Despedir al cliente antes de hablar de precios o de personas, y dejar de grabar.",
-          "toca": "El cuadro de abajo: «Sacá de la reunión a» y el nombre. Para cortar la grabación, el mismo botón de «Grabar».",
+          "toca": "«Despedir», al lado de su nombre. Para cortar la grabación, el mismo botón de «Grabar».",
           "resultado": "Lo reservado queda entre los que corresponden.",
           "comprueba": "En «A distancia» ya no está su cara, y el botón vuelve a decir «Grabar»."
         },
@@ -422,8 +422,8 @@
           ],
           "pantalla": "Probar",
           "cuando": "Alguien se escucha a sí mismo.",
-          "que": "Bajar el parlante de la sala. Si en la mesa hay otra computadora o un teléfono conectado a la reunión, cerrarle el micrófono y el sonido. A los de lejos, pedirles auriculares.",
-          "toca": "«Sonido».",
+          "que": "Bajar el parlante de la sala. Si en la mesa hay otra computadora o un teléfono conectado a la reunión, cerrarle el micrófono y el sonido. A los de lejos, pedirles auriculares. Si uno mete ruido, silenciarlo.",
+          "toca": "«Sonido». En «Reunión», «Silenciar» al lado del nombre.",
           "resultado": "Se escucha una sola vez.",
           "comprueba": "El de lejos habla y no se oye repetido."
         },
@@ -447,10 +447,10 @@
           "quien": [
             "organiza"
           ],
-          "pantalla": "Invitar",
+          "pantalla": "Reunión",
           "cuando": "Aparece en la espera un nombre que no está en tu lista.",
           "que": "No admitirlo. Preguntar en la mesa si alguien reenvió el enlace. Si nadie lo conoce, rechazarlo.",
-          "toca": "«Rechazar», en «Quién espera».",
+          "toca": "«Rechazar», en «Reunión».",
           "resultado": "Nadie escucha lo que no le toca.",
           "comprueba": "No está en «A distancia»."
         },
