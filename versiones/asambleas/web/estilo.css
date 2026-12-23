@@ -1,0 +1,81 @@
+/* OurAssembly: la convocatoria pegada en la entrada. Arriba, la asamblea y el día sobre el grabado;
+   al costado, las horas y el quórum siempre a la vista; en el medio, los asuntos y cómo salieron. */
+.convoca { color: var(--sp); background: var(--p) var(--ilustracion) 86% bottom / auto 60vw no-repeat; padding: 30px var(--lado) calc(60vw + 26px); }
+.convoca-texto { max-width: 26ch; }
+.convoca h1 { font-size: clamp(2.6rem, 11vw, 3.6rem); line-height: 1; overflow-wrap: anywhere; }
+.convoca p { margin-top: 14px; font-weight: 700; font-size: 1.2rem; }
+@media (min-width: 760px) {
+  .convoca { color: #fff; min-height: 25.8vw; padding: clamp(28px, 4vw, 64px) var(--lado); display: flex; align-items: center; background-position: center; background-size: cover; }
+  .convoca-texto { max-width: 31vw; }
+  .convoca h1 { font-size: clamp(2.2rem, 4.4vw, 4.8rem); }
+}
+
+/* Lo que se puede hacer en este minuto. */
+.ahora > div { padding: 24px var(--lado); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; }
+.ahora h2 { flex: 1 1 100%; margin: 0; font-size: clamp(1.6rem, 4.5vw, 2.4rem); }
+.votando { background: var(--a); color: var(--sa); }
+.votando .boton { background: var(--sa); color: var(--a); border-color: var(--sa); min-width: 160px; margin-top: 8px; }
+.tratando { background: var(--c); }
+
+main > section { padding: clamp(32px, 5vw, 56px) var(--lado) 0; }
+main { padding-bottom: 72px; }
+main h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 18px; }
+main > .sin-clave { max-width: none; padding: clamp(32px, 5vw, 56px) var(--lado) 0; }
+.sin-clave p + p { margin-top: 12px; font-weight: 700; }
+.cerrada aside { display: none; }
+.nota { margin-bottom: 16px; }
+.tenue, .nota { color: var(--t2); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* La citación. */
+.citacion { padding: 28px var(--lado); background: var(--c); display: grid; gap: 14px; justify-items: start; }
+.horas { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 36px; }
+.horas dt { color: var(--t2); font-size: 16px; }
+.horas dd { margin: 0; font: var(--peso-titulo) 2.6rem/1.05 "Titulo", system-ui, sans-serif; }
+.lugar-asamblea { font-weight: 700; }
+.quorum { width: 100%; padding-top: 16px; border-top: 1px solid var(--l); display: grid; gap: 8px; }
+.quorum-cuenta b { font: var(--peso-titulo) 2.6rem/1 "Titulo", system-ui, sans-serif; }
+.barra { position: relative; height: 12px; border-radius: 6px; background: var(--l); }
+.barra i { position: absolute; inset: 0 auto 0 0; width: var(--ancho); border-radius: 6px; background: var(--k); }
+.barra u { position: absolute; top: -5px; bottom: -5px; left: var(--marca); width: 3px; background: var(--t); }
+
+/* Los asuntos, numerados como en la convocatoria. */
+.asuntos { counter-reset: asunto; }
+.asuntos > li { counter-increment: asunto; display: flex; gap: 18px; padding: 22px 0; border-top: 1px solid var(--l); }
+.asuntos > li::before { content: counter(asunto); flex: none; min-width: 1.1em; color: var(--k); font: var(--peso-titulo) 2.4rem/1 "Titulo", system-ui, sans-serif; }
+.asuntos > .actual { background: var(--c); box-shadow: 0 0 0 100vmax var(--c); clip-path: inset(0 -14px); }
+.asunto { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.asunto h3 { font-size: clamp(1.35rem, 3vw, 1.7rem); }
+.veredicto { font-weight: 700; font-size: 1.2rem; }
+.veredicto::before { margin-right: 8px; }
+.veredicto.aprobado::before { content: "✓"; }
+.veredicto.rechazado::before { content: "✕"; }
+.veredicto.empate::before { content: "="; }
+.cuenta-votos { display: grid; gap: 8px; max-width: 620px; margin-top: 4px; }
+.fila-voto { display: grid; grid-template-columns: 7em 1fr 6.4em; align-items: center; gap: 12px; }
+.fila-voto b { display: flex; justify-content: space-between; gap: 8px; }
+.fila-voto small { font-weight: 400; color: var(--t2); font-size: 16px; }
+.fila-voto.no .barra i, .fila-voto.abst .barra i { background: var(--t2); }
+@media (max-width: 519px) {
+  .fila-voto { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .fila-voto .barra { grid-row: 2; grid-column: 1 / -1; }
+}
+
+.buscar { display: grid; gap: 6px; margin: 18px 0; max-width: 460px; }
+.buscar label { font-weight: 700; }
+.buscar div { display: flex; flex-wrap: wrap; gap: 10px; }
+.buscar input { flex: 1 1 180px; min-width: 0; min-height: 48px; padding: 10px 14px; border: 2px solid var(--t2); border-radius: var(--r); background: var(--f); color: var(--t); font: 700 1.2rem/1.2 "Texto", system-ui, sans-serif; letter-spacing: 0.06em; }
+.hallado { font-weight: 700; }
+.hallado.si::before { content: "✓ "; }
+
+.pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 22px 32px; margin-bottom: 24px; }
+.pasos p { color: var(--t2); margin-top: 4px; }
+
+@media (max-width: 959px) { .cuerpo { display: flex; flex-direction: column; } .cuerpo aside { order: -1; } }
+@media (min-width: 960px) {
+  .cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 25vw); }
+  .cuerpo:has(aside[hidden]), .cerrada .cuerpo { grid-template-columns: 1fr; }
+  .cuerpo aside { background: var(--c); }
+  .citacion { position: sticky; top: 0; padding: 48px 32px; }
+}
+@media print { aside, .ahora { break-inside: avoid; } .convoca { background: none; color: #000; padding: 0 0 12px; min-height: 0; } .cuerpo { display: block; } }

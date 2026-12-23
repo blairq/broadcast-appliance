@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es" data-ev="publico">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{{titulo}}</title>
+  <meta name="description" content="{{descripcion}}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{titulo}}" />
+  <meta property="og:description" content="{{descripcion}}" />
+  <link rel="stylesheet" href="/evento/_/oficio.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="/evento/_/propio/estilo.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <!-- La página de la asamblea: la convocatoria antes, cómo votar durante y qué se decidió después.
+       Sin la clave del enlace se ve solo el nombre y el día: los asuntos y los documentos son de los
+       miembros. Ningún nombre sale en ningún caso (reglas.json y el oficio). -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/vivo.js" defer></script>
+  <script src="/evento/_/oficio.js" defer></script>
+  <script src="/evento/_/propio/pagina.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido" data-i18n="Saltar al contenido">Saltar al contenido</a>
+  <header class="convoca">
+    <div class="convoca-texto">
+      <h1 data-vivo="nombre">{{titulo}}</h1>
+      <p data-parte><span data-caja="fecha"></span></p>
+    </div>
+  </header>
+  <div class="aviso" data-vivo-si="aviso" data-vivo="aviso" hidden></div>
+  <div data-parte hidden><div class="ahora" data-caja="ahora" aria-live="polite"></div></div>
+
+  <div class="cuerpo">
+    <main id="contenido">
+      <section class="sin-clave" data-sin-clave hidden>
+        <h2 data-i18n="Los asuntos y los documentos son para los miembros">Los asuntos y los documentos son para los miembros</h2>
+        <p data-i18n="Abrí esta página con el enlace completo que vino en la convocatoria, o pedíselo a la administración.">Abrí esta página con el enlace completo que vino en la convocatoria, o pedíselo a la administración.</p>
+        <p data-clave-mal hidden data-i18n="El enlace que usaste ya no sirve: pedí el nuevo.">El enlace que usaste ya no sirve: pedí el nuevo.</p>
+      </section>
+
+      <section id="asuntos" hidden>
+        <h2 data-caja="titulo-asuntos"></h2>
+        <div data-caja="asuntos"></div>
+      </section>
+
+      <section id="documentos" hidden>
+        <h2 data-i18n="Para leer antes de votar">Para leer antes de votar</h2>
+        <div data-caja="documentos"></div>
+      </section>
+
+      <section id="vivo" data-vivo-si="vivos" hidden>
+        <h2 data-i18n="Seguirla en vivo">Seguirla en vivo</h2>
+        <p class="nota" data-i18n="Mirarla no cuenta para el quórum ni sirve para votar. No compartas este video: se ven y se oyen los miembros.">Mirarla no cuenta para el quórum ni sirve para votar. No compartas este video: se ven y se oyen los miembros.</p>
+        <div data-vivo="reproductor" data-al-tocar></div>
+        <nav class="plataformas" data-vivo="vivos" aria-label="Verla en cada plataforma" data-i18n-aria-label="Verla en cada plataforma"></nav>
+      </section>
+
+      <section id="comprobante" hidden>
+        <h2 data-i18n="¿Está contado mi voto?">¿Está contado mi voto?</h2>
+        <div data-caja="comprobante"></div>
+      </section>
+
+      <section id="participar" hidden>
+        <h2 data-i18n="Cómo participar">Cómo participar</h2>
+        <div data-caja="participar"></div>
+      </section>
+
+      <section id="avisos" hidden>
+        <h2 data-i18n="Avisos">Avisos</h2>
+        <div data-caja="avisos"></div>
+      </section>
+
+      <section id="proximas" hidden>
+        <h2 data-i18n="Próximas asambleas">Próximas asambleas</h2>
+        <div data-caja="proximas"></div>
+      </section>
+
+      <section id="anteriores" hidden>
+        <h2 data-i18n="Asambleas anteriores">Asambleas anteriores</h2>
+        <div data-caja="anteriores"></div>
+      </section>
+    </main>
+    <aside data-parte hidden><div class="citacion" data-caja="citacion"></div></aside>
+  </div>
+</body>
+</html>

@@ -1,0 +1,173 @@
+{
+ "nombre": "Annual assembly, 450 Linden",
+ "bajada": "The notice, the documents and what was decided.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-50m",
+ "arrancoMs": "@-50m",
+ "habla": "Miembro de ejemplo",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "enVivo": true,
+   "titulo": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": ""
+  }
+ ],
+ "votacion": {
+  "pregunta": "Is the front repaired with an extra fee?",
+  "abierta": true,
+  "modo": "formal",
+  "votaron": 38,
+  "podian": 80
+ },
+ "asistencia": {
+  "presentes": 43
+ },
+ "documentos": [
+  {
+   "id": "d1",
+   "titulo": "2025 accounts",
+   "descripcion": "Closed on December 31",
+   "paginas": 14,
+   "bytes": 1260000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/d1.pdf",
+   "miniatura": "/evento/docs/d1.jpg"
+  },
+  {
+   "id": "d2",
+   "titulo": "Three quotes for the front",
+   "descripcion": "With dates and payment terms",
+   "paginas": 6,
+   "bytes": 540000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/d2.pdf",
+   "miniatura": "/evento/docs/d2.jpg"
+  },
+  {
+   "id": "d3",
+   "titulo": "Insurance policy",
+   "descripcion": "",
+   "paginas": 3,
+   "bytes": 270000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/d3.pdf",
+   "miniatura": "/evento/docs/d3.jpg"
+  }
+ ],
+ "info": {
+  "avisos": [
+   {
+    "titulo": "If you owe",
+    "texto": "You can settle at the office until 6 pm on the day of the assembly."
+   }
+  ],
+  "proximos": [
+   {
+    "titulo": "Special assembly",
+    "detalle": "Progress of the work on the front",
+    "dia": "@hoy+60",
+    "hora": "19:00"
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "2025 annual assembly",
+    "detalle": "Accounts and board",
+    "dia": "@hoy-365"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "acreditacion",
+  "v": 1,
+  "datos": {
+   "total": 80,
+   "presentes": 43,
+   "representados": 11,
+   "porcentaje": 67.25,
+   "necesario": 50,
+   "masUno": true,
+   "hayQuorum": true,
+   "porUnidad": true,
+   "primeraHora": "19:00",
+   "segundaHora": "19:30",
+   "enSegunda": true,
+   "constituida": {
+    "hora": "19:32",
+    "segunda": true
+   },
+   "cerrada": false,
+   "lugar": "Common room, ground floor",
+   "asuntos": [
+    {
+     "id": "a1",
+     "titulo": "Are the 2025 accounts approved?",
+     "estado": "votado",
+     "veredicto": "aprobado",
+     "tipo": "propuesta",
+     "secreta": false,
+     "aprueba": "more votes in favor than against",
+     "resultado": "Approved",
+     "votos": {
+      "si": 41,
+      "no": 9,
+      "abstenciones": 3,
+      "porcentajes": {
+       "si": 52.4,
+       "no": 11.05,
+       "abstenciones": 3.8
+      }
+     },
+     "comprobantes": [
+      "4538-1262",
+      "EDB2-D236",
+      "DBB0-5E4B",
+      "BE11-765A"
+     ]
+    },
+    {
+     "id": "a2",
+     "titulo": "Is the front repaired with an extra fee?",
+     "estado": "actual",
+     "veredicto": "",
+     "tipo": "propuesta",
+     "secreta": false,
+     "aprueba": "two thirds of all the members",
+     "resultado": "",
+     "votos": null,
+     "comprobantes": []
+    },
+    {
+     "id": "a3",
+     "titulo": "Election of the board",
+     "estado": "pendiente",
+     "veredicto": "",
+     "tipo": "eleccion",
+     "secreta": true,
+     "aprueba": "",
+     "resultado": "",
+     "votos": null,
+     "comprobantes": []
+    },
+    {
+     "id": "a4",
+     "titulo": "Insurance report",
+     "estado": "pendiente",
+     "veredicto": "",
+     "tipo": "informe",
+     "secreta": false,
+     "aprueba": "",
+     "resultado": "",
+     "votos": null,
+     "comprobantes": []
+    }
+   ]
+  }
+ }
+}
