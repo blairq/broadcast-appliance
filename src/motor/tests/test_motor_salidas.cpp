@@ -485,9 +485,12 @@ int main() {
         CHECK(!vista("programa:b").value("dormida", true), "la que tiene aviso sigue");
         Cuadro c;
         std::uint64_t s = 0;
+        m.vistasSinMirar(true, 30'000); // con 300 ms, una máquina cargada la volvía a dormir antes de mirar su estado
         m.verUltimo("programa:b@sinmirar", c, s); // alguien la mira
         CHECK(igual(mirarHasta(m, "programa:b@sinmirar", 80, 45, [](const Px& p) { return igual(p, 255, 0, 0); }), 255, 0, 0),
               "mirarla la despierta");
+        // El estado lo publica la vuelta del motor: puede ir una vuelta atrás de la imagen.
+        for (int i = 0; i < 40 && vista("programa:b@sinmirar").value("dormida", true); ++i) esperar(50);
         CHECK(!vista("programa:b@sinmirar").value("dormida", true), "despierta");
         m.vistasSinMirar(false);
         m.verAvisar("programa:b", nullptr);
