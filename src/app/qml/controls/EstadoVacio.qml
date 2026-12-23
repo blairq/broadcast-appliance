@@ -33,6 +33,7 @@ ColumnLayout {
     }
     Text {
         Layout.alignment: Qt.AlignHCenter
+        Layout.fillWidth: true
         Layout.maximumWidth: vacio.chico ? 260 : 520
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
@@ -43,6 +44,7 @@ ColumnLayout {
     }
     Text {
         Layout.alignment: Qt.AlignHCenter
+        Layout.fillWidth: true
         Layout.maximumWidth: vacio.chico ? 260 : 520
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap

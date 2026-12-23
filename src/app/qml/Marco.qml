@@ -34,8 +34,8 @@ ApplicationWindow {
         z: 100000
         anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 4 }
         width: avisoTest.implicitWidth + 24; height: 20; radius: 4
-        color: "#c62828"
-        Text { id: avisoTest; anchors.centerIn: parent; color: "white"; font.pixelSize: 11; font.bold: true
+        color: Theme.live
+        Text { id: avisoTest; anchors.centerIn: parent; color: Theme.sobre(Theme.live); font.pixelSize: 11; font.bold: true
                text: qsTr("MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire") }
     }
     // El disco en apuros (controls/AvisoDisco.qml): arriba y a la vista desde cualquier página.
@@ -69,6 +69,7 @@ ApplicationWindow {
         mid: Theme.paletaMedio
         dark: Theme.paletaOscura
         light: Theme.paletaClara
+        midlight: Theme.paletaResaltada
         placeholderText: Theme.textFaint
         toolTipBase: Theme.paletaBoton
         toolTipText: Theme.text
@@ -122,20 +123,30 @@ ApplicationWindow {
     function pedirAlAsistente(texto) {
         if (Studio.modulos.prendidos.asistente && Studio.agent) Studio.agent.send(texto)
     }
-    function openStreamDialog() {
-        if (Studio.streamServer && Studio.streamKeyAvailable) Studio.emision.startStreaming("", "")
-        else streamDlg.open()
-    }
+    /// Cómo transmite el oficio (los datos que pide controls/DialogoTransmitir.qml).
+    property var transmision: ({})
+    /// Algún destino se cortó y está volviendo a conectar.
+    readonly property bool reconectando: Studio.aire.reconnecting || Array.from(Studio.emision.destinos).some(d => d.activo && d.reconectando)
+    /// La ventana «Salir en vivo»: para empezar y, ya en vivo, para ver cómo va y terminar.
+    function openStreamDialog() { streamDlg.open() }
     function confirm(opts) { confirmDlg.ask(opts) }
+    /// Grabar o dejar de grabar, desde los botones de la interfaz. La que tiene que avisar antes a la
+    /// gente lo redefine.
+    function pedirGrabar() { Studio.emision.toggleRecording() }
     /// La cola de descargas (controls/PanelDescargas.qml).
     function abrirDescargas() { descargasDlg.open() }
     function confirmStopStream() {
         confirm({
-            title: qsTr("¿Cortar la transmisión?"),
-            text: qsTr("La emisión en vivo se va a detener."),
-            accept: qsTr("Cortar"),
+            title: qsTr("¿Terminar la transmisión?"),
+            text: qsTr("Se corta en todos los destinos y los vivos quedan cerrados: no se pueden retomar.")
+                  + (Studio.aire.recording ? " " + qsTr("La grabación sigue.") : ""),
+            accept: qsTr("Terminar"),
             reject: qsTr("Cancelar"),
-            action: function() { Studio.emision.stopStreaming() }
+            action: function() {
+                if (Studio.aire.streaming || Studio.aire.reconnecting) Studio.emision.stopStreaming()
+                Studio.cuentas.vivos.cortarUi("todos")
+                streamDlg.close()
+            }
         })
     }
 
@@ -325,7 +336,7 @@ ApplicationWindow {
         anchors { left: parent.left; right: parent.right; top: parent.top
                   leftMargin: win.libreIzq; rightMargin: win.libreDer; topMargin: win.libreArr }
         height: 34
-        color: "#dc2626"
+        color: Theme.live
         opacity: lateAlarma.valor
         Latido { id: lateAlarma; running: franjaAlarma.visible; bajo: 0.55; interval: 450 }
         RowLayout {
@@ -338,7 +349,7 @@ ApplicationWindow {
                     const ultima = n > 0 ? franjaAlarma.activas[n - 1].text : ""
                     return n > 1 ? qsTr("⚠ ALARMA: %1  (+%2)").arg(ultima).arg(n - 1) : qsTr("⚠ ALARMA: %1").arg(ultima)
                 }
-                color: "white"; font { pixelSize: 14; weight: Font.Bold }
+                color: Theme.sobre(Theme.live); font { pixelSize: 14; weight: Font.Bold }
             }
             // Corta el sonido de estas alarmas (sus disparadores quedan silenciados: la
             // franja sigue hasta Reconocer). Apretado otra vez, les devuelve el sonido.
@@ -388,9 +399,9 @@ ApplicationWindow {
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 70 }
         width: Math.min(parent.width - 80, 720)
         height: cartelCol.implicitHeight + 28
-        radius: 14
+        radius: Theme.redondeo(14)
         z: 70
-        color: Qt.rgba(0.1, 0.1, 0.12, 0.96)
+        color: Theme.tenida(Theme.amber, 0.08)
         border.color: Theme.amber
         border.width: 2
         ColumnLayout {
@@ -450,8 +461,8 @@ ApplicationWindow {
             function renew() { life.restart() }
             width: 380
             height: tt.implicitHeight + 26
-            radius: 16
-            color: Qt.rgba(0.08, 0.08, 0.09, 0.92)
+            radius: Theme.redondeo(16)
+            color: level === "error" ? Theme.tenida(Theme.live, 0.12) : level === "warn" ? Theme.tenida(Theme.amber, 0.12) : level === "ok" ? Theme.tenida(Theme.ok, 0.10) : Theme.panel
             border.color: level === "error" ? Theme.live : level === "warn" ? Theme.warn : level === "ok" ? Theme.ok : Theme.glassBorder
             opacity: 0
             Component.onCompleted: { opacity = 1; life.start() }
@@ -459,7 +470,7 @@ ApplicationWindow {
             Text {
                 id: tt
                 anchors { fill: parent; margins: 13 }
-                text: t.message; color: Theme.textoEnVideo; // el fondo es oscuro con cualquier tema
+                text: t.message; color: Theme.text
                 wrapMode: Text.WordWrap; font.pixelSize: 12
             }
             Timer { id: life; interval: t.level === "error" ? 7000 : 3500; onTriggered: { t.opacity = 0; die.start() } }
@@ -469,26 +480,9 @@ ApplicationWindow {
     }
 
     // --- Dialogos globales -----------------------------------------------------------
-    Dialog {
-        id: streamDlg
-        title: qsTr("Salir al aire")
-        anchors.centerIn: parent
-        modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
-        onOpened: { srvField.text = Studio.streamServer; keyField.text = "" }
-        onAccepted: Studio.emision.startStreaming(srvField.text, keyField.text)
-        ColumnLayout {
-            spacing: 10
-            Label { text: qsTr("Servidor RTMP") }
-            TextField { id: srvField; Layout.preferredWidth: 420; placeholderText: "rtmp://a.rtmp.youtube.com/live2" }
-            Label { text: qsTr("Clave de transmisión (se guarda cifrada en %1)").arg("Credenciales/") }
-            TextField {
-                id: keyField; Layout.preferredWidth: 420; echoMode: TextInput.Password
-                placeholderText: Studio.streamKeySaved ? qsTr("Vacío = la clave de la última vez") : ""
-            }
-        }
-    }
+    DialogoTransmitir { id: streamDlg; datos: win.transmision }
     ConfirmDialog { id: confirmDlg }
+    AbrePanel { paneles: ({ vivo: streamDlg, salir: { open: () => win.askClose(), close: () => confirmDlg.close() } }) }
     // La app está por cerrarse para que el launcher la reabra (otro evento, actualización):
     // el aviso con la cuenta regresiva, encima de todo y sin poder cerrarlo (Studio.app.reinicio).
     Popup {
@@ -499,7 +493,7 @@ ApplicationWindow {
         closePolicy: Popup.NoAutoClose
         visible: !!Studio.app.reinicio.aviso
         padding: 24
-        background: Rectangle { color: Theme.panel; radius: 12; border.color: Theme.glassBorder }
+        background: Rectangle { color: Theme.panel; radius: Theme.redondeo(12); border.color: Theme.glassBorder }
         contentItem: Column {
             spacing: 12
             Text {

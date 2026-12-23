@@ -2,6 +2,7 @@
 // src/motor/Entrada.cpp — ver Entrada.hpp
 // ============================================================================
 #include "Entrada.hpp"
+#include "APedido.hpp"
 #include "GpuPerdida.hpp"
 #include "BuffersAudio.hpp"
 #include "Candado.hpp" // Tramo
@@ -442,6 +443,14 @@ std::string Entrada::textoPlaca() const {
           std::pair<std::string, std::string>{"Invitado ", ba::i18n::traducirEvento("motor", "Invitado ")}}) {
         if (visible.starts_with(original)) {
             visible.replace(0, original.size(), traducido);
+            break;
+        }
+    }
+    for (const auto& [original, traducido] :
+         {std::pair<std::string, std::string>{" — contenido", ba::i18n::traducirEvento("motor", " — contenido")},
+          std::pair<std::string, std::string>{" — pantalla", ba::i18n::traducirEvento("motor", " — pantalla")}}) {
+        if (visible.ends_with(original)) {
+            visible.replace(visible.size() - original.size(), original.size(), traducido);
             break;
         }
     }
@@ -1194,6 +1203,7 @@ void Entrada::armar() {
         registrar(Nivel::Info, llenar(traducir("motor", "%1: cadena: %2"), {id_, completo}));
     }
     GError* err = nullptr;
+    asegurarCadena(completo); // un pipeline escrito a mano puede nombrar cualquiera
     GstElement* p = gst_parse_launch(completo.c_str(), &err);
     if (err != nullptr) {
         error_ = ba::diag::utf8Valido(err->message);

@@ -1,0 +1,643 @@
+{
+  "titulo": "Una reunión, de la invitación a quién hace qué",
+  "objetivo": "Que los de la mesa y los que están lejos trabajen juntos, que se termine a hora y que nadie se vaya sin saber qué le toca.",
+  "resultado": "Una minuta con decisiones, tareas con persona y fecha, y lo que quedó sin resolver, en manos de cada uno. La grabación, solo si todos estuvieron de acuerdo.",
+  "roles": [
+    {
+      "id": "organiza",
+      "nombre": "Quien organiza",
+      "que": "Coordina el equipo, convoca, lleva los temas y maneja el programa."
+    },
+    {
+      "id": "anota",
+      "nombre": "Quien toma nota",
+      "que": "Escribe en el momento qué se decidió, quién lo hace y para cuándo. En una reunión chica es la misma persona que organiza."
+    },
+    {
+      "id": "remoto",
+      "nombre": "Quien se conecta a distancia",
+      "que": "Entra con el enlace desde su casa, la calle o el auto detenido."
+    },
+    {
+      "id": "gerente",
+      "nombre": "Quien viene diez minutos",
+      "que": "Entra para un solo tema y se va."
+    },
+    {
+      "id": "cliente",
+      "nombre": "Invitado de afuera",
+      "que": "Un cliente o proveedor. No instala nada y no conoce el programa."
+    },
+    {
+      "id": "lee",
+      "nombre": "Quien necesita leer lo que se dice",
+      "que": "Una persona sorda o en un lugar donde no puede escuchar."
+    },
+    {
+      "id": "ausente",
+      "nombre": "Quien no pudo venir",
+      "que": "Quiere saber en dos minutos qué se decidió y qué le toca."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Días antes",
+      "pasos": [
+        {
+          "id": "reunion",
+          "nombre": "Elegir la reunión",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Inicio",
+          "que": "Abrir la de la última vez si es la misma reunión, o empezar una con la plantilla que se parece: chica, sala y remotos, directorio o presentar a un cliente.",
+          "toca": "La reunión en «Tus reuniones», o una plantilla.",
+          "resultado": "La reunión abierta, con sus escenas armadas.",
+          "comprueba": "Arriba se lee el nombre de la reunión de hoy, no el de otra."
+        },
+        {
+          "id": "pendientes",
+          "nombre": "Arrancar con lo que quedó",
+          "quien": [
+            "organiza",
+            "anota"
+          ],
+          "pantalla": "Terminar",
+          "que": "Si la reunión se repite, cerrar la anterior. Las tareas sin hacer pasan solas y lo que quedó sin resolver vuelve como tema.",
+          "toca": "«Terminar» y «Preparar la próxima».",
+          "resultado": "Nadie tiene que buscar la minuta de la semana pasada.",
+          "comprueba": "En «Lo que se acuerda» están las tareas sin hacer, y en «Temas», lo que no se resolvió."
+        },
+        {
+          "id": "temas",
+          "nombre": "Escribir los temas con su tiempo",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Preparar",
+          "que": "Un tema por línea, con los minutos y quién lo lleva: «Presupuesto - 10 min - Laura». Primero lo que necesita una decisión. Dejar cinco minutos para el cierre.",
+          "toca": "El cuadro de «Temas», «Usar estos temas» y las flechas para ordenar.",
+          "resultado": "La lista ordenada, con su tiempo y su responsable.",
+          "comprueba": "El total de minutos entra en la hora que pediste."
+        },
+        {
+          "id": "documentos",
+          "nombre": "Sumar lo que hay que leer antes",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Preparar",
+          "que": "Cargar los números, la propuesta o el contrato. Lo que no tiene que ver todo el que recibe el enlace se saca de la página: igual lo podés mostrar en la reunión.",
+          "toca": "«Elegir archivos…», o arrastrarlos. El interruptor de cada uno dice si está en la página.",
+          "resultado": "Los documentos quedan listos para leer y para mostrar.",
+          "comprueba": "Debajo de cada uno se lee quién lo ve. «Abrir» muestra la última versión."
+        },
+        {
+          "id": "afuera",
+          "nombre": "Abrir la entrada desde afuera",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Invitar",
+          "que": "Si alguien se conecta desde otro lugar, prender el acceso por internet. Se hace antes de mandar el enlace, porque el enlace cambia.",
+          "toca": "«Que entren desde afuera».",
+          "resultado": "El enlace anda desde cualquier lugar.",
+          "comprueba": "Desaparece el aviso de que anda solo en tu red. Abrilo en un teléfono con los datos móviles, sin el wifi."
+        },
+        {
+          "id": "invitar",
+          "nombre": "Mandar un solo enlace",
+          "quien": [
+            "organiza",
+            "cliente"
+          ],
+          "pantalla": "Invitar",
+          "que": "Poner el día y la hora, sumar a cada persona con su correo, o pegar la lista entera, y mandar la invitación. Ya dice los temas, que no hay que instalar nada y que puede grabarse.",
+          "toca": "«Nombre, o pegá la lista» y «Sumar». Después, «Escribir el correo» o «Copiar la invitación».",
+          "resultado": "Cada uno tiene en un mensaje cuándo es, por dónde entra y qué se va a tratar.",
+          "comprueba": "Mandátela a vos y abrila en el teléfono: tiene que pedir tu nombre y nada más.",
+          "falta": "El programa no manda los correos solo: abre tu programa de correo con el mensaje escrito."
+        },
+        {
+          "id": "leer_antes",
+          "nombre": "Mirar los temas y agendar",
+          "quien": [
+            "remoto",
+            "gerente",
+            "cliente"
+          ],
+          "pantalla": "Invitar",
+          "que": "Abrir la página de la reunión, leer lo marcado y ver a qué hora es cada tema. El que viene para uno solo ya sabe cuándo entrar.",
+          "toca": "El segundo enlace de la invitación y «Agendar la reunión».",
+          "resultado": "Llegan sabiendo de qué se habla.",
+          "comprueba": "La página muestra la lista de temas con su hora. Si dice «Reunión privada», el enlace se cortó al copiarlo."
+        },
+        {
+          "id": "lectura",
+          "nombre": "Preparar los subtítulos",
+          "quien": [
+            "organiza",
+            "lee"
+          ],
+          "pantalla": "Probar",
+          "que": "Si alguien necesita leer, poner los subtítulos y probarlos con el micrófono de la sala. La primera vez se baja el reconocimiento de voz: hacerlo un día antes. Mandar también los documentos.",
+          "toca": "«Poner subtítulos». La primera vez, antes, «Bajar».",
+          "resultado": "Lo que se dice en la sala aparece escrito abajo, para todos.",
+          "comprueba": "Hablá desde la punta de la mesa: la frase aparece en «Lo último» y en la imagen. Preguntale a quien los usa si le alcanza el tamaño.",
+          "falta": "Los subtítulos de lo que dicen los que están lejos: hoy salen los de la sala. Mientras tanto, los del navegador de cada uno."
+        },
+        {
+          "id": "recordar",
+          "nombre": "Recordarla el día antes",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Invitar",
+          "que": "Mandar otra vez la misma invitación, con los temas ya cerrados. Preguntar quién no viene y a quién le pasa su tema.",
+          "toca": "«Copiar la invitación» o «Escribir el correo».",
+          "resultado": "Nadie busca el enlace a último momento.",
+          "comprueba": "Los que llevan un tema te contestaron que vienen."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Solo si se transmite: decidirlo y avisar",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Transmitir",
+          "que": "Una reunión no sale a internet. Si hace falta (una presentación abierta, un anuncio a toda la empresa), decidir quién la va a ver, avisar a todos los que participan y pedir en la plataforma el servidor y la clave.",
+          "toca": "En «Transmitir», tildar las tres confirmaciones y «Salir en vivo». Ahí, «+ Otro (servidor y clave)».",
+          "resultado": "Todos aceptaron salir, y el destino está cargado.",
+          "comprueba": "El destino aparece en la lista. En la plataforma, el vivo no está en público si no lo decidieron así.",
+          "falta": "Crear el vivo desde acá con la cuenta de YouTube, Twitch o Facebook: esta versión no trae esas cuentas."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "Una hora antes",
+      "pasos": [
+        {
+          "id": "sala",
+          "nombre": "Preparar la sala",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Probar",
+          "que": "Encender la tele, elegir la cámara y el micrófono de la mesa y sentarse en el lugar más lejano a hablar. Dejar un solo micrófono y un solo parlante abiertos en la sala: dos hacen eco.",
+          "toca": "«Cámaras y fuentes» y «Sonido». «¿Está todo listo?» dice qué falta y qué hacer.",
+          "resultado": "Los de afuera ven a toda la mesa y la escuchan.",
+          "comprueba": "En «¿Está todo listo?» se tilda «La sala se escucha», y en la imagen entran todas las sillas."
+        },
+        {
+          "id": "prueba_remota",
+          "nombre": "Probar con alguien de afuera",
+          "quien": [
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Invitar",
+          "que": "Entrar con el teléfono, o pedirle a uno de los que están lejos que entre cinco minutos antes, y hablar con él.",
+          "toca": "El enlace de la invitación y «Admitir».",
+          "resultado": "Se sabe antes de empezar si alguien no escucha.",
+          "comprueba": "En «Probar» se tilda «Ya entró alguien con el enlace». Vos lo escuchás, él te escucha, y no se oye a sí mismo repetido."
+        },
+        {
+          "id": "mostrar_antes",
+          "nombre": "Dejar listo lo que se va a mostrar",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Reunión",
+          "que": "Abrir el documento en la página que hace falta y cerrar en la computadora lo que no tiene que verse.",
+          "toca": "«Mostrar un documento» y «Escenas».",
+          "resultado": "El documento aparece con un toque.",
+          "comprueba": "Desde la otra punta de la mesa se leen los números."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Solo si se transmite: empezar con la placa",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Diez minutos antes, empezar la señal con la placa de espera y los micrófonos cerrados. La placa tapa la imagen, no el sonido.",
+          "toca": "«Empezar con la placa de espera» y «Empezar la señal».",
+          "resultado": "El público ve la placa y nadie escucha la charla previa.",
+          "comprueba": "En un teléfono se ve la placa y no se oye nada."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "entrada",
+          "nombre": "Dejar entrar",
+          "quien": [
+            "organiza",
+            "remoto",
+            "cliente"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Admitir a los que esperan mirando el nombre. Si hay alguien que no reconocés, preguntar antes. Saludar al de afuera y decirle quiénes están.",
+          "toca": "«Admitir», en «A distancia».",
+          "resultado": "Está quien tiene que estar, y nadie más.",
+          "comprueba": "Los nombres de «A distancia» son los que invitaste."
+        },
+        {
+          "id": "grabar",
+          "nombre": "Avisar y grabar",
+          "quien": [
+            "organiza",
+            "remoto",
+            "cliente"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Preguntar en voz alta si alguien no quiere que se grabe. Recién entonces, grabar. Si alguien no quiere, no se graba: la minuta alcanza.",
+          "toca": "«Grabar» y, si nadie se opuso, «Sí, grabar».",
+          "resultado": "Todos saben que se graba, los de la sala y los de afuera.",
+          "comprueba": "El botón cuenta el tiempo. El que entró por el enlace ve arriba «Se está grabando»."
+        },
+        {
+          "id": "empezar",
+          "nombre": "Empezar con el primer tema",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Decir a qué hora se termina y arrancar.",
+          "toca": "«Empezar la reunión».",
+          "resultado": "El primer tema queda marcado y corre su tiempo.",
+          "comprueba": "Arriba de los temas se lee «Termina a las…»."
+        },
+        {
+          "id": "tiempo",
+          "nombre": "Llevar cada tema a tiempo",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Cuando faltan dos minutos, pedir la decisión. Si hace falta más, sumar cinco y decir de qué tema salen. Si no se puede decidir hoy, anotarlo sin resolver.",
+          "toca": "«Siguiente tema» o «+5 min».",
+          "resultado": "Los temas importantes no se quedan sin tiempo.",
+          "comprueba": "La hora de «Termina a las…» sigue siendo la que prometiste."
+        },
+        {
+          "id": "acuerdos",
+          "nombre": "Anotar en el momento",
+          "quien": [
+            "anota",
+            "organiza"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Antes de pasar de tema, leer en voz alta lo acordado: qué, quién y para cuándo. Si nadie dice «yo», todavía no hay acuerdo.",
+          "toca": "«Tarea», «Decisión» o «Sin resolver», el nombre, la fecha y «Anotar».",
+          "resultado": "Cada tarea con una persona y una fecha.",
+          "comprueba": "Ninguna línea dice «falta quién» ni «falta fecha»."
+        },
+        {
+          "id": "palabra",
+          "nombre": "Dar la palabra a los de lejos",
+          "quien": [
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Reunión",
+          "que": "En cada tema, preguntar primero a los que están a distancia: son los que no pueden interrumpir. Cuando alguien levanta la mano, terminar la frase y pasarle la palabra.",
+          "toca": "El que está lejos toca la mano en su pantalla y aparece «pide la palabra». Cuando terminó, «Ya habló».",
+          "resultado": "Los de lejos opinan tanto como los de la mesa.",
+          "comprueba": "Al cerrar cada tema habló al menos una persona de afuera."
+        },
+        {
+          "id": "mostrar",
+          "nombre": "Mostrar de qué se habla",
+          "quien": [
+            "organiza",
+            "remoto",
+            "lee"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Pasar al documento cuando se habla de un número y volver a las caras cuando se discute. Decir en voz alta qué se está mostrando.",
+          "toca": "La escena, en la tira de abajo.",
+          "resultado": "Todos miran lo mismo.",
+          "comprueba": "La escena marcada es la que querías, y el de lejos confirma que la lee."
+        },
+        {
+          "id": "diez_minutos",
+          "nombre": "Tratar el tema de quien se va",
+          "quien": [
+            "gerente",
+            "organiza"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Cuando llega, saltar a su tema, contarle en una frase dónde están y anotar su decisión antes de que se vaya.",
+          "toca": "«Tratar» en su tema. Al terminar, «Volver» en el que quedó a medias.",
+          "resultado": "Decide en diez minutos y la reunión sigue donde estaba.",
+          "comprueba": "Su decisión quedó anotada, y el otro tema retomó con el tiempo que le quedaba."
+        },
+        {
+          "id": "reservado",
+          "nombre": "Hablar algo sin el invitado de afuera",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Reunión",
+          "que": "Despedir al cliente antes de hablar de precios o de personas, y dejar de grabar.",
+          "toca": "«Despedir», al lado de su nombre. Para cortar la grabación, el mismo botón de «Grabar».",
+          "resultado": "Lo reservado queda entre los que corresponden.",
+          "comprueba": "En «A distancia» ya no está su cara, y el botón vuelve a decir «Grabar»."
+        },
+        {
+          "id": "llega_tarde",
+          "nombre": "Entrar tarde sin frenar a nadie",
+          "quien": [
+            "remoto",
+            "gerente",
+            "ausente"
+          ],
+          "pantalla": "Terminar",
+          "que": "Abrir la página de la reunión antes de entrar: dice qué se trata ahora y qué ya se decidió. Entrar con el micrófono cerrado.",
+          "toca": "El enlace de la página y después «Entrar a la reunión».",
+          "resultado": "Nadie repite lo hablado.",
+          "comprueba": "Sabe qué tema es antes de hablar."
+        },
+        {
+          "id": "transmision_aire",
+          "nombre": "Solo si se transmite: empezar de verdad",
+          "quien": [
+            "organiza",
+            "remoto",
+            "cliente"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Decir «estamos saliendo», poner la escena, abrir los micrófonos y sacar la placa. Si aparece algo reservado, volver a poner la placa y cerrar los micrófonos.",
+          "toca": "«Empezar de verdad». Para tapar, «Poner la placa».",
+          "resultado": "Se ve lo que decidieron mostrar.",
+          "comprueba": "Los que entraron por el enlace leen arriba que se transmite en vivo."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "Imprevistos",
+      "pasos": [
+        {
+          "id": "no_entra",
+          "nombre": "Alguien no puede entrar",
+          "quien": [
+            "remoto",
+            "cliente",
+            "organiza"
+          ],
+          "pantalla": "Invitar",
+          "cuando": "Avisa que el enlace no abre o que le pide un PIN.",
+          "que": "Pedirle que abra el enlace completo en Chrome, Edge, Firefox o Safari, y no dentro de otra aplicación. Si el enlace no abre nada, mirar si está prendido el acceso desde afuera. Mientras tanto, que llame por teléfono.",
+          "toca": "«Copiar solo el enlace» para mandárselo otra vez.",
+          "resultado": "Entra, o al menos escucha.",
+          "comprueba": "Su nombre aparece en «Quién espera»."
+        },
+        {
+          "id": "sin_sonido",
+          "nombre": "No se escucha a alguien",
+          "quien": [
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Probar",
+          "cuando": "Mueve la boca y no se oye.",
+          "que": "Mirar si su nivel se mueve. Si no se mueve, el problema es su micrófono: que lo prenda en la barra de abajo o dé permiso en el navegador. Si se mueve, está cerrado en «Sonido».",
+          "toca": "«Sonido».",
+          "resultado": "Se lo escucha sin parar la reunión.",
+          "comprueba": "Dice una frase y la mesa la repite."
+        },
+        {
+          "id": "eco",
+          "nombre": "Hay eco o un chillido",
+          "quien": [
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Probar",
+          "cuando": "Alguien se escucha a sí mismo.",
+          "que": "Bajar el parlante de la sala. Si en la mesa hay otra computadora o un teléfono conectado a la reunión, cerrarle el micrófono y el sonido. A los de lejos, pedirles auriculares. Si uno mete ruido, silenciarlo.",
+          "toca": "«Sonido». En «Reunión», «Silenciar» al lado del nombre.",
+          "resultado": "Se escucha una sola vez.",
+          "comprueba": "El de lejos habla y no se oye repetido."
+        },
+        {
+          "id": "se_corta",
+          "nombre": "Se corta uno que está lejos",
+          "quien": [
+            "remoto",
+            "organiza"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Su imagen se congela o desaparece.",
+          "que": "No cerrar la página: vuelve sola a su lugar. En la calle, apagar la cámara y seguir solo con voz. Si no vuelve, tratar otro tema y dejar el suyo para después.",
+          "toca": "Él, el botón de la cámara. Vos, «Tratar» en otro tema.",
+          "resultado": "No se pierde su tema ni su lugar.",
+          "comprueba": "Vuelve a aparecer en «A distancia»."
+        },
+        {
+          "id": "desconocido",
+          "nombre": "Espera alguien que no invitaste",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Reunión",
+          "cuando": "Aparece en la espera un nombre que no está en tu lista.",
+          "que": "No admitirlo. Preguntar en la mesa si alguien reenvió el enlace. Si nadie lo conoce, rechazarlo.",
+          "toca": "«Rechazar», en «Reunión».",
+          "resultado": "Nadie escucha lo que no le toca.",
+          "comprueba": "No está en «A distancia»."
+        },
+        {
+          "id": "mal_anotado",
+          "nombre": "Se anotó algo mal",
+          "quien": [
+            "anota",
+            "organiza"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Alguien dice «eso no fue lo que dijimos».",
+          "que": "Tocar la línea, corregirla y guardar. Si se quitó un acuerdo sin querer, volver atrás.",
+          "toca": "La línea y «Guardar». Para lo quitado, «Deshacer».",
+          "resultado": "La minuta dice lo que se acordó de verdad.",
+          "comprueba": "Se lee en voz alta y nadie corrige."
+        },
+        {
+          "id": "empieza_tarde",
+          "nombre": "Se empieza más tarde",
+          "quien": [
+            "organiza",
+            "cliente"
+          ],
+          "pantalla": "Terminar",
+          "cuando": "La reunión anterior se alargó o falta quien decide.",
+          "que": "Avisar en la página en vez de escribirle a cada uno. Al arrancar, sacar el aviso y pasar un tema para la próxima.",
+          "toca": "«Un aviso para todos» y «Mostrarlo en la página». Después, «Sacarlo».",
+          "resultado": "El cliente no se queda mirando una pantalla vacía.",
+          "comprueba": "El aviso se lee arriba en la página, en tu teléfono."
+        },
+        {
+          "id": "sin_internet",
+          "nombre": "Se cae internet en la sala",
+          "quien": [
+            "organiza",
+            "anota"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Todos los de «A distancia» se congelan a la vez.",
+          "que": "Seguir con los de la mesa: los temas, lo que se anota y la grabación no dependen de internet. Compartir los datos de un teléfono y, si tarda, llamar por teléfono a los de lejos y poner el altavoz.",
+          "toca": "Nada en el programa: seguí anotando.",
+          "resultado": "La reunión no se corta ni se pierde lo acordado.",
+          "comprueba": "Lo que anotás sigue apareciendo en la lista, y al volver internet los de lejos entran con el mismo enlace."
+        },
+        {
+          "id": "sin_tiempo",
+          "nombre": "No alcanza el tiempo",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "«Termina a las…» se pasó de la hora prometida.",
+          "que": "Decir en voz alta qué tema no entra. Anotarlo como sin resolver, con quién lo trae la próxima vez, y usar los últimos cinco minutos para repasar.",
+          "toca": "«Sin resolver» y «Anotar».",
+          "resultado": "Se termina a hora y el tema no se pierde.",
+          "comprueba": "El tema está en «Lo que se acuerda» como «Sin resolver». «Preparar la próxima» lo vuelve a traer."
+        },
+        {
+          "id": "transmision_error",
+          "nombre": "Salió en vivo sin querer",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Salir en vivo",
+          "cuando": "Alguien ve la reunión en internet, o arriba dice «En vivo» y nadie lo decidió.",
+          "que": "Terminar la transmisión enseguida, no solo poner la placa. Después, entrar a la plataforma y borrar o poner en privado lo que quedó. Avisar a los que estaban.",
+          "toca": "«Terminar la transmisión», en «Transmitir», y «Terminar».",
+          "resultado": "Deja de verse afuera.",
+          "comprueba": "El enlace del vivo, abierto en otro teléfono, ya no muestra la reunión."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Cierre",
+      "pasos": [
+        {
+          "id": "repaso",
+          "nombre": "Leer lo acordado antes de levantarse",
+          "quien": [
+            "anota",
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Trabajo",
+          "que": "En los últimos cinco minutos, leer cada tarea con su nombre y su fecha. Cada uno dice «sí» o la corrige ahí.",
+          "toca": "La lista «Lo que se acuerda».",
+          "resultado": "Nadie se va sin saber quién hace qué.",
+          "comprueba": "No queda ningún «sin completar» arriba de la lista."
+        },
+        {
+          "id": "terminar",
+          "nombre": "Terminar",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Agradecer, cerrar el último tema y terminar. La grabación se corta y se abre la minuta.",
+          "toca": "«Cerrar el tema» y después «Terminar».",
+          "resultado": "La grabación guardada y la minuta a la vista.",
+          "comprueba": "El botón vuelve a decir «Grabar»."
+        },
+        {
+          "id": "minuta",
+          "nombre": "Mandar la minuta antes de salir de la sala",
+          "quien": [
+            "anota",
+            "organiza"
+          ],
+          "pantalla": "Terminar",
+          "que": "Completar lo que falte y mandarla en caliente: a todos la entera y, a cada uno, lo suyo.",
+          "toca": "«Copiar la minuta» o «Escribir el correo». Abajo, «Correo» en cada persona.",
+          "resultado": "A cada uno le llega lo que le toca, con su fecha.",
+          "comprueba": "No aparece el recuadro «Antes de mandarla, completá…». El correo está en tus enviados.",
+          "falta": "El envío automático a cada persona: hoy se abre tu programa de correo con cada mensaje escrito."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "Solo si se transmite: cortar antes de seguir hablando",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Despedirse, poner la placa, cerrar los micrófonos, esperar quince segundos y terminar. Recién entonces seguir conversando.",
+          "toca": "«Poner la placa» y «Terminar».",
+          "resultado": "Nadie de afuera escucha lo que se habla después.",
+          "comprueba": "El teléfono muestra que el vivo terminó."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "ponerse_al_dia",
+          "nombre": "Ponerse al día en dos minutos",
+          "quien": [
+            "ausente"
+          ],
+          "pantalla": "Terminar",
+          "que": "Abrir la página de la reunión y tocar su nombre. Ve lo suyo, lo que se decidió y lo que quedó sin resolver.",
+          "toca": "El enlace de la página, que está en la invitación. Quien organiza lo manda con «Copiar el enlace».",
+          "resultado": "Sabe qué le toca sin llamar a nadie.",
+          "comprueba": "Puede decir su tarea y su fecha."
+        },
+        {
+          "id": "momento",
+          "nombre": "Escuchar solo la parte que hace falta",
+          "quien": [
+            "ausente",
+            "organiza"
+          ],
+          "pantalla": "Terminar",
+          "que": "Si se grabó, la minuta dice en qué minuto de la grabación se anotó cada cosa. Ir un poco antes de ese minuto.",
+          "toca": "El minuto entre corchetes, en la minuta.",
+          "resultado": "No hay que mirar una hora de video para entender una decisión.",
+          "comprueba": "En ese minuto se está hablando de ese tema.",
+          "falta": "Compartir la grabación desde el programa: hoy el archivo queda en tu computadora y lo compartís vos."
+        },
+        {
+          "id": "tareas_hechas",
+          "nombre": "Seguir las tareas",
+          "quien": [
+            "organiza",
+            "anota"
+          ],
+          "pantalla": "Trabajo",
+          "que": "A mitad de semana, abrir la reunión, tildar lo hecho y preguntar por lo que vence.",
+          "toca": "El cuadrito de cada tarea.",
+          "resultado": "A la próxima reunión llega solo lo que falta.",
+          "comprueba": "La página de la reunión muestra tachado lo hecho."
+        },
+        {
+          "id": "borrar",
+          "nombre": "Decidir qué se guarda",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Terminar",
+          "que": "Acordar quién puede ver la grabación y hasta cuándo se guarda. Una charla con un cliente o de personal no se deja para siempre.",
+          "toca": "La carpeta de grabaciones, en la computadora.",
+          "resultado": "No queda dando vueltas un video que nadie necesita.",
+          "comprueba": "En la carpeta están solo las grabaciones que decidieron guardar."
+        }
+      ]
+    }
+  ]
+}

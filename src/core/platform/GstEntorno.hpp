@@ -25,6 +25,10 @@ std::filesystem::path gstRaiz();
 /// no hay GStreamer en el bundle (entonces no hay que llamar a gst_init).
 bool prepararGst();
 
+/// La carpeta de los plugins que GStreamer no revisa al arrancar (motor/APedido los carga
+/// cuando algo los pide), o vacía si no está.
+std::filesystem::path gstAPedido();
+
 /// Los plugins que se sacan del registro apenas termina gst_init, en todo proceso que
 /// lo inicie (motor::quitarPluginsDelSistema, el catálogo de la app): meten código de
 /// terceros en el proceso. directshow le ofrece a decodebin cualquier códec instalado
@@ -64,6 +68,8 @@ std::vector<std::filesystem::path> archivosDeEscaneres();
 /// Justo después de gst_init. Anota la ruta para la que quedó hecho el registro
 /// y apaga lo que prendió empezarRegistro (las variables de entorno; el umbral de
 /// GST_PLUGIN_LOADING lo baja el que llama: esto no enlaza con GStreamer).
+/// Desde acá, los procesos que la app lance (gst-launch en la terminal del asistente, los
+/// plugins de Python) ven también los plugins a pedido, con un registro propio.
 void registroTerminado(bool ok);
 
 } // namespace ba::platform

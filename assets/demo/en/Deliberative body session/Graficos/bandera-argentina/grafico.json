@@ -1,0 +1,27 @@
+{
+  "nombre": "Argentine flag",
+  "descripcion": "The flag waving, small and see-through: a bug for the top right. It loops (one turn lasts as long as one wave, with no jumps).",
+  "ancho": 240,
+  "alto": 160,
+  "duracionMs": 2000,
+  "parametros": [
+    {
+      "clave": "opacidad",
+      "titulo": "Opacity",
+      "tipo": "numero",
+      "porDefecto": 0.82,
+      "minimo": 0.2,
+      "maximo": 1,
+      "ayuda": "1 = solid. A bug usually sits between 0.7 and 0.9 so it doesn't cover the picture."
+    },
+    {
+      "clave": "ondas",
+      "titulo": "How much it waves",
+      "tipo": "numero",
+      "porDefecto": 1,
+      "minimo": 0,
+      "maximo": 2,
+      "ayuda": "0 = still; 1 = light wind; 2 = strong wind."
+    }
+  ]
+}

@@ -327,6 +327,9 @@ class InterfazMcp : public QObject {
     agent::Notificador& notificador();
     void notify(const QString& message, const QString& level);
     audio::ObjetivoLoudness& objetivoLoudness();
+    /// La herramienta de la versión (ui/OficioViewModel): {tipo, vista} y, si se piden, sus acciones.
+    nlohmann::json oficioVer(bool conAcciones) const;
+    std::string oficioHacer(const std::string& accion, const nlohmann::json& datos);
     asamblea::OrdenDelDia& ordenDelDia();
     QObject* pantallas() const;
     PdfEscena* pdfEscena() const;

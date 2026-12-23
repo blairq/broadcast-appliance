@@ -17,9 +17,9 @@ how each member voted. {{corto}} keeps the chamber, the agenda and the broadcast
 - **Ask for what you need in plain words.** "Load the agenda for the sitting", "What majority does this item
   need?". The built-in assistant answers and does it.
 
-## Start from a sitting, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from a sitting, not from a blank screen
 
 | Template | When to use it |
 |---|---|

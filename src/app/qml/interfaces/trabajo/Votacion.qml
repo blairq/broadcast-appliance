@@ -8,10 +8,12 @@ import "../../controls"
 Rectangle {
     id: raiz
     readonly property var v: Studio.publico.votacion || ({})
-    readonly property var opciones: v.resultado || []
+    /// Una secreta abierta no trae cuentas: se muestran las opciones sin números.
+    readonly property bool sinCuentas: (v.resultado || []).length === 0
+    readonly property var opciones: sinCuentas ? Array.from(v.opciones || []).map(o => ({ opcion: o, votos: 0 })) : v.resultado
     readonly property int total: Math.max(1, opciones.reduce((n, o) => n + o.votos, 0))
     readonly property var colores: [Theme.destacado, Theme.accent, Theme.textDim, Theme.ok, Theme.amber]
-    radius: 18
+    radius: Theme.redondeo(18)
     color: Theme.panel
     border.color: Theme.glassBorder
     Suscripcion { objetivo: Studio.publico; activa: raiz.visible }
@@ -43,14 +45,14 @@ Rectangle {
                     Layout.fillWidth: true
                     Text { Layout.fillWidth: true; elide: Text.ElideRight; text: opcion.modelData.opcion; textFormat: Text.PlainText
                            color: Theme.text; font { family: Theme.font; pixelSize: 19; weight: Font.DemiBold } }
-                    Text { text: opcion.modelData.votos; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 28; weight: Font.Bold } }
+                    Text { visible: !raiz.sinCuentas; text: opcion.modelData.votos; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 28; weight: Font.Bold } }
                 }
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 24; radius: 8
+                    implicitHeight: 24; radius: Theme.redondeo(8)
                     color: Theme.velo(0.08)
                     Rectangle {
-                        width: parent.width * opcion.modelData.votos / raiz.total; height: parent.height; radius: 8
+                        width: parent.width * opcion.modelData.votos / raiz.total; height: parent.height; radius: Theme.redondeo(8)
                         color: raiz.colores[opcion.index % raiz.colores.length]
                         Behavior on width { NumberAnimation { duration: 250 } }
                     }

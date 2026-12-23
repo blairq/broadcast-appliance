@@ -37,6 +37,26 @@ de `assets/demo`. Una clave mal escrita o un id que no existe frena la configura
 En el código y en las traducciones el programa se llama siempre «Broadcast Appliance»:
 `ba::i18n::traducir` pone el nombre de la versión al entregar cada texto.
 
+## Lo propio de cada versión
+
+Cada tema tiene su lugar, así se trabajan en paralelo sin pisarse. Una función nueva va en la base; lo de acá
+dice cómo la usa cada oficio.
+
+| Tema | Dónde |
+|---|---|
+| El flujo de trabajo y los prompts del asistente | `versiones/<id>/asistente/<idioma>/` y `cmake/version/asistente.cmake` |
+| La página web del evento ([cómo se hace](../funciones/EVENTO-WEB.md#la-página-propia-de-una-versión)) | `versiones/<id>/web/` y `cmake/version/web.cmake` |
+| La ventana, el inicio y los pasos | `src/app/qml/interfaces/<Oficio>.qml`, `interfaces/trabajo/` e `interfaces/inicio/<Oficio>/` |
+| Los plugins propios | `versiones/<id>/plugins/<plugin>/` y `cmake/version/plugins.cmake` |
+| Las plantillas propias | `versiones/<id>/plantillas/<idioma>/<nombre>/` |
+| El README y las capturas públicas | `versiones/<id>/lectura.<idioma>.md` y `versiones/<id>/docs/screenshots/` |
+
+`src/app/CMakeLists.txt` incluye solo todo lo que haya en `cmake/version/`: ese archivo mira si la carpeta existe en
+`BA_VERSION_DIR` y la instala. Sin la carpeta, la versión usa lo de la base. Las pruebas de cada tema van en
+`tests/test_version_<tema>.py`.
+
+`versiones/<id>/` se copia **entera** al repositorio de esa versión, que va a ser público: ahí no va nada que no sea libre.
+
 ## La interfaz
 
 La ventana se arma con dos piezas:
@@ -148,8 +168,13 @@ Tiene README en inglés (`README.md`) y en español (`README.es.md`). El marco c
 `versiones/plantilla/lectura.<idioma>.md` y lo propio, en `versiones/<id>/lectura.<idioma>.md`: el lema, la
 bajada y el cuerpo. El nombre no se escribe: `{{nombre}}` y `{{corto}}` salen de `version.json`.
 
-Las capturas son del programa andando, no dibujos: `versiones/<id>/capturas/` (`inicio`, `trabajo` y `temas`,
-en `.png`) en español y `capturas/en/` en inglés. La que falta en inglés sale en español.
+Las capturas son del programa andando, no dibujos: `versiones/<id>/docs/screenshots/<idioma>/`, con `splash`
+(la pantalla de carga), `start` (el inicio), `work` (trabajando) y `themes` (otro tema), en `.jpg`. La que falta
+en inglés sale en español. En el README, `{{trabajo}}` y `{{temas}}` dicen dónde van; el inicio va siempre arriba.
+
+La pantalla de carga de cada versión sale sola: la imagen es `src/app/qml/interfaces/inicio/<Oficio>/carga.jpg`
+(640 × 840), y los colores, las letras y el lema, los de `<Oficio>.qml` (`lema`, o si no `bajada`). Para mirarla
+sin captura de pantalla: `BA_CARTEL_PNG=archivo.png`.
 
 `versiones/plantilla/` es el repositorio entero, para copiar:
 
@@ -157,11 +182,11 @@ en `.png`) en español y `capturas/en/` en inglés. La que falta en inglés sale
 |---|---|
 | `version.json`, `interfaz/` | lo de arriba |
 | `BASE` | una línea: el tag, el commit o la rama de la base con la que se compila |
-| `.github/workflows/compilar.yml` | llama al CI de la base (`ci.yml`, `workflow_call`): los mismos pasos, sobre la base, con este `version.json` |
+| `.github/workflows/build.yml` | llama al CI de la base (`ci.yml`, `workflow_call`): los mismos pasos, sobre la base, con este `version.json` |
 
 El workflow corre todos los días. Si la base publicó una versión nueva, compila y prueba con ella y,
 **solo si todo pasa**, la anota en `BASE`. Si falla, la versión sigue con la de antes. Publicar es
-siempre a mano (Actions → Compilar → Run workflow → «publicar»).
+siempre a mano (Actions → Build → Run workflow → «publicar»).
 
 Los de la tabla los arma y los pone al día `tools/derivados.py` a partir de `versiones/<id>/`, todos
 juntos. La carpeta de la base manda: lo que se edite en el derivado se pisa, salvo `BASE`.

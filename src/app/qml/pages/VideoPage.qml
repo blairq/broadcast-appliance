@@ -571,7 +571,7 @@ Rectangle {
                             Text {
                                 Layout.fillWidth: true
                                 text: page.paramsEf ? page.paramsEf.elemento || "" : ""
-                                color: Theme.textFaint; font { pixelSize: 11; family: "Menlo" }
+                                color: Theme.textFaint; font { pixelSize: 11; family: Theme.mono }
                             }
                             GlassButton {
                                 compact: true; text: qsTr("Ayuda"); icon: "?"
@@ -1430,7 +1430,7 @@ Rectangle {
                 id: pipelineVirtual
                 visible: virtualPop.preset === "pipeline"
                 Layout.fillWidth: true
-                font.family: "Menlo"
+                font.family: Theme.mono
                 placeholderText: qsTr("rtspsrc location=rtsp://… latency=200 ! decodebin")
             }
             // En qué escena (de la lista, no escrita a mano): de fábrica, la que está al aire.

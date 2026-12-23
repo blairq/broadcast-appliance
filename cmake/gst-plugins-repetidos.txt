@@ -1,0 +1,13 @@
+# Plugins de GStreamer que no van en el programa: hacen lo mismo que otro que sí va
+# (cmake/BaGstPlugins.cmake los saltea al instalar). Los que el programa no usa pero dan una
+# función propia van a pedido: datos/gst-a-pedido.json.
+#
+# <plugin, sin «gst» ni «libgst»>: <sus elementos> = <el que hace lo mismo>
+claxon: claxondec = flacdec
+ffv1: ffv1dec = avdec_ffv1
+lewton: lewtondec = vorbisdec
+reqwest: reqwesthttpsrc = souphttpsrc
+rspng: rspngenc = pngenc
+rsrtsp: rtspsrc2 = rtspsrc
+# DirectShow mete en el proceso cualquier códec instalado en Windows (platform/GstEntorno.hpp).
+directshow: dshowvdec dshowadec = avdec_h264

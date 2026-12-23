@@ -41,8 +41,10 @@ Dialog {
     }
 
     anchors.centerIn: parent
+    background: Rectangle { color: Theme.panel; radius: Theme.radius; border.color: Theme.glassBorder }
     width: 444
     modal: true
+    leftPadding: 18; rightPadding: 18
     focus: true
     onOpened: rejectBtn.forceActiveFocus()
     onClosed: { action = null; cuenta.stop() } // Esc o clic afuera: es un "no"
@@ -62,27 +64,28 @@ Dialog {
         contentItem: Text {
             text: b.text
             font: b.font
-            color: b.risky ? "white" : Theme.text
+            color: b.risky ? Theme.sobre(Theme.live) : Theme.text
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
         background: Rectangle {
-            radius: height / 2
+            radius: Theme.redondeo(height / 2)
             color: b.risky ? (b.hovered ? Qt.lighter(Theme.live, 1.12) : Theme.live)
                            : (b.hovered ? Theme.velo(0.14) : Theme.velo(0.07))
-            border.color: b.activeFocus ? "white" : (b.risky ? Qt.lighter(Theme.live, 1.3) : Theme.velo(0.14))
+            border.color: b.activeFocus ? Theme.text : (b.risky ? Qt.lighter(Theme.live, 1.3) : Theme.velo(0.14))
             border.width: b.activeFocus ? 2 : 1
             Behavior on color { ColorAnimation { duration: 140 } }
         }
     }
 
     // Como el encabezado del estilo Basic, pero la pregunta hace wrap en vez de cortarse.
-    header: Label {
+    header: Text {
         text: dlg.title
         visible: dlg.title !== ""
         wrapMode: Text.WordWrap
-        font.bold: true
-        padding: 12
+        color: Theme.text
+        font { family: Theme.letraTitulo; pixelSize: 19; weight: Font.Bold }
+        padding: 18; bottomPadding: 6
     }
 
     Column {
@@ -96,8 +99,8 @@ Dialog {
             visible: Studio.app.modoVivo
             width: parent.width
             height: enVivoTxt.implicitHeight + 16
-            radius: 6
-            color: Qt.rgba(1, 0.23, 0.19, 0.16)
+            radius: Theme.redondeo(10)
+            color: Qt.alpha(Theme.live, 0.16)
             border.color: Theme.live
             Text {
                 id: enVivoTxt
@@ -105,12 +108,15 @@ Dialog {
                 wrapMode: Text.WordWrap
                 color: Theme.text
                 font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold }
-                text: qsTr("● EN VIVO — se está transmitiendo o grabando. Lo que hagas ahora sale al aire.")
+                text: Studio.aire.streaming || !Studio.aire.recording ? qsTr("● EN VIVO. Lo que hagas ahora lo ve el público.")
+                                            : qsTr("● Se está grabando. Lo que hagas ahora queda en la grabación.")
             }
         }
 
-        Label {
+        Text {
             width: parent.width
+            color: Theme.text
+            font { family: Theme.font; pixelSize: 14 }
             text: dlg.text
             wrapMode: Text.WordWrap
         }

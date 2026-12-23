@@ -1,0 +1,525 @@
+{
+  "titulo": "A class, from the plan to the student who missed it",
+  "objetivo": "Teach the people in the room and the people at home, without showing any student to people who should not see them, and let whoever missed it catch up.",
+  "resultado": "The class recorded, attendance handed in, and the materials and homework on a page for the group.",
+  "roles": [
+    {
+      "id": "docente",
+      "nombre": "Teacher",
+      "que": "Plans the class, teaches it and usually runs the program alone, on their feet and facing the students."
+    },
+    {
+      "id": "ayudante",
+      "nombre": "Helper",
+      "que": "If there is one: takes attendance, lets people in and picks the questions."
+    },
+    {
+      "id": "alumno",
+      "nombre": "Student in the room",
+      "que": "Watches the projector and answers on the phone."
+    },
+    {
+      "id": "en_casa",
+      "nombre": "Student at home",
+      "que": "Joins with the link from a browser, often on a phone with a weak signal."
+    },
+    {
+      "id": "falto",
+      "nombre": "The one who missed it",
+      "que": "Wants only the part they missed, without having to ask anyone."
+    },
+    {
+      "id": "familia",
+      "nombre": "Family",
+      "que": "Asks what homework there is and when it is due."
+    },
+    {
+      "id": "preceptoria",
+      "nombre": "School office",
+      "que": "Needs the day's attendance for the school records."
+    },
+    {
+      "id": "direccion",
+      "nombre": "Principal",
+      "que": "Protects the image of minors and decides what is recorded and who sees it."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Days before",
+      "pasos": [
+        {
+          "id": "clase",
+          "nombre": "Set up the class",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Start",
+          "que": "Choose a hybrid class, a recorded class, a workshop or an online talk. You can also write to the assistant: subject, topic, group and how many minutes.",
+          "toca": "A card under \"Start a class\", or the sentence for the assistant.",
+          "resultado": "The class is saved, with its topics in order and the time for each.",
+          "comprueba": "In \"Work\", the \"Topics\" column shows the topics and their minutes. Added up, they match the length of the period."
+        },
+        {
+          "id": "materiales",
+          "nombre": "Add the materials",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Materials",
+          "que": "Drag in the PDF, the slides, the worksheet or the spreadsheet. Give each a title a student will understand and say which topic it belongs to.",
+          "toca": "\"Add documents…\". For anything that is only yours, such as the answers, turn off \"Public on the event web page\".",
+          "resultado": "The materials are ready to show in class, and the group finds them sorted by topic.",
+          "comprueba": "\"Is everything ready?\", in \"Test\", says how many there are. What you turned off says \"private\"."
+        },
+        {
+          "id": "tarea",
+          "nombre": "Set the homework",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Prepare",
+          "que": "Write the topic, what they will know by the end and the homework: what to do, by when and what to bring. One task per line, in words a family understands. If one is removed by mistake, \"Put it back\".",
+          "toca": "Under \"The class and the homework\": the line, the date from the list of days and \"Add\".",
+          "resultado": "The homework shows on the class page with its date, and each student can tick it off on their phone.",
+          "comprueba": "The homework stays on the list with its day, for example \"For Monday 28 December\"."
+        },
+        {
+          "id": "lista",
+          "nombre": "Paste the class list",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Attendance",
+          "que": "Copy the names from the school spreadsheet and paste them. You do it once per group. The names stay on the computer and are not shown on the page.",
+          "toca": "Paste into the box and \"Use this list\".",
+          "resultado": "The list is in alphabetical order, with two buttons per student.",
+          "comprueba": "The button says how many names it read. It has to match the number of students in the group."
+        },
+        {
+          "id": "permisos",
+          "nombre": "Agree on what is recorded and who sees it",
+          "quien": [
+            "direccion",
+            "docente"
+          ],
+          "pantalla": "Prepare",
+          "que": "The school confirms which families allowed their children to be on camera and whether the class may be recorded or streamed. If a permission is missing, the camera shows only the teacher and the board, and the student who asks is not shown.",
+          "toca": "Nothing in the program: it is a written agreement at the school.",
+          "resultado": "Before starting, the teacher knows who must not be shown.",
+          "comprueba": "The school has put it in writing. The program does not ask for or check permissions."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Connect YouTube, only if you will stream",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Go live",
+          "que": "Students at home join with the class link and do not need YouTube. Streaming is for many more people to watch, without speaking. You connect it just once, with the school account and not a personal one, and ask for it to be enabled at youtube.com/features.",
+          "toca": "\"Go live\", \"+ YouTube\" and \"Connect\". The browser opens and you accept there.",
+          "resultado": "The program can create live events on the school channel.",
+          "comprueba": "The name of the school channel shows next to the account. Enabling it the first time can take up to 24 hours."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Schedule the live event, unlisted",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Go live",
+          "que": "Create the live event with the topic, day and time, as \"Unlisted\": whoever has the link can see it and it does not show up in searches. \"Private\" does not work, because the link does not open it. \"Public\" is not used when there are minors.",
+          "toca": "\"Go live\", \"+ YouTube\", \"Create a new one…\" and \"Create and assign\". Then \"Copy link\".",
+          "resultado": "The live event exists and its link is only in the class group.",
+          "comprueba": "In the list it says \"Unlisted\" next to the title. The link opens on a phone with another account."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "An hour before",
+      "pasos": [
+        {
+          "id": "listo",
+          "nombre": "See if everything is ready",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Test",
+          "que": "Speak as you do in class and read the list. A tick means it is done; an exclamation mark tells you what to do. Five minutes between groups is enough.",
+          "toca": "Nothing: the list fills itself in. If you like, \"Record by itself when the class starts\".",
+          "resultado": "Microphone, camera, link, list, materials and recording space, checked without touching anything.",
+          "comprueba": "At the top it says \"6 of 6\"."
+        },
+        {
+          "id": "enlace",
+          "nombre": "Send the link to the students at home",
+          "quien": [
+            "docente",
+            "en_casa"
+          ],
+          "pantalla": "Test",
+          "que": "Send the link to the class group and ask everyone to join with their first and last name: that marks them present by themselves.",
+          "toca": "\"Copy the link\" in \"Is everything ready?\".",
+          "resultado": "The student taps the link and joins from the phone browser, without installing anything.",
+          "comprueba": "Try it with your phone on mobile data, off the school wifi: you appear under \"At home\"."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Test the stream",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Go live",
+          "que": "Only if you stream. Check that the chosen live event is today's and that it says \"Unlisted\". Record one minute and listen to it with headphones.",
+          "toca": "\"Go live\" to see the destinations, and \"Record\" for the one-minute test.",
+          "resultado": "Picture, sound and destination are right before the students come in.",
+          "comprueba": "The recording looks and sounds right, and only today's live event is ticked."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Open the live event with the waiting card",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Go live",
+          "que": "Only if you stream. Ten minutes before, start with the card \"The class is about to start\". It covers the picture, not the sound: with the microphone open, people hear what is said in the room.",
+          "toca": "\"Mute\" the microphone under \"Sound\", in \"Test\". Then \"Go live\", \"Start with the waiting card\" and \"Start the signal\".",
+          "resultado": "Whoever opens it sees they are in the right place and does not see the room yet.",
+          "comprueba": "The destination says \"live\" and \"receiving the signal\", and the phone shows the card with no sound."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During the class",
+      "pasos": [
+        {
+          "id": "asistencia",
+          "nombre": "Take attendance",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Attendance",
+          "que": "Students who join from home with their name are marked by themselves. Mark all the others as present in the room, with one tap, and then unmark the ones who are missing. If someone joined as \"Ana's iPhone\", choose who it is.",
+          "toca": "\"The rest are in the room\". Then the green button of whoever is missing, to unmark them.",
+          "resultado": "Today's attendance, with who was in the room and who was at home.",
+          "comprueba": "At the top it says, for example, \"33 of 35 · 5 at home\". Count the chairs: it has to match."
+        },
+        {
+          "id": "empezar",
+          "nombre": "Start the class",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Work",
+          "que": "A single button starts the first topic and the recording.",
+          "toca": "\"Start the class\".",
+          "resultado": "The class is running, the students at home see it and it is being recorded.",
+          "comprueba": "At the top it says \"Rec\" and the time is running."
+        },
+        {
+          "id": "laminas",
+          "nombre": "Teach with slides and the board",
+          "quien": [
+            "docente",
+            "alumno",
+            "en_casa"
+          ],
+          "pantalla": "Work",
+          "que": "Turn the slides and switch between the teacher, the slide and the board. What is in \"On screen\" is what everybody sees, in the room and at home.",
+          "toca": "\"Next slide\", or the thumbnail of the scene.",
+          "resultado": "The group follows the topic and the teacher sees which one is next.",
+          "comprueba": "The current topic is highlighted under \"Topics\". Ask one of the students at home whether the smallest text can be read."
+        },
+        {
+          "id": "palabra",
+          "nombre": "Let a student at home speak",
+          "quien": [
+            "docente",
+            "ayudante",
+            "en_casa"
+          ],
+          "pantalla": "Work",
+          "que": "The student taps the hand on the phone. The teacher sees it at the top of \"At home\" and lets them speak: the room sees and hears them.",
+          "toca": "\"Let them speak\" and, when they are done, \"Finished\".",
+          "resultado": "The student at home takes part just like the one in the room.",
+          "comprueba": "The row turns green and says \"… is speaking\"."
+        },
+        {
+          "id": "preguntas",
+          "nombre": "Answer written questions",
+          "quien": [
+            "docente",
+            "ayudante",
+            "en_casa"
+          ],
+          "pantalla": "Work",
+          "que": "Students with a poor signal, or too shy to speak, write the question. Others with the same doubt vote for it. The teacher answers it and clears it.",
+          "toca": "\"Show it\" and, when done, \"Answered\" or \"Dismiss\".",
+          "resultado": "Doubts are answered in order and none is lost.",
+          "comprueba": "The answered question leaves the list."
+        },
+        {
+          "id": "ejercicio",
+          "nombre": "Ask the whole group",
+          "quien": [
+            "docente",
+            "alumno",
+            "en_casa"
+          ],
+          "pantalla": "Work",
+          "que": "Ask whether it was understood, or ask a question with options. Students in the room and at home answer on their phones, without giving their name. Whoever has no phone raises their hand and is counted by eye.",
+          "toca": "\"Did you get it?\", \"A, B, C or D\" or \"Another…\". Then \"Close and see\" and, once you have looked, \"Done\".",
+          "resultado": "The teacher sees how many understood and decides whether to go over it again. When it closes, those who answered see the totals, without names.",
+          "comprueba": "\"20 answered\" goes up as they respond. If it stays at zero, \"Copy the link to answer\" and send it to the group."
+        },
+        {
+          "id": "consigna",
+          "nombre": "Give a timed activity",
+          "quien": [
+            "docente",
+            "alumno",
+            "en_casa"
+          ],
+          "pantalla": "Work",
+          "que": "Write what they have to do and choose the minutes. On the class page, every student sees the activity and the time left.",
+          "toca": "\"Activity…\", the text and \"5 min\", \"10 min\" or \"15 min\". If needed, \"2 more minutes\". At the end, \"Done\".",
+          "resultado": "The room and the students at home work with the same clock, and the teacher walks around the desks.",
+          "comprueba": "It reads \"4:59 left\" and counts down. A student's phone shows the same."
+        },
+        {
+          "id": "quien",
+          "nombre": "Choose who answers",
+          "quien": [
+            "docente",
+            "alumno"
+          ],
+          "pantalla": "Work",
+          "que": "Let the program choose, among those present and without repeating until everyone has had a turn. That way it is not always the same ones. Only the teacher sees the name: it is not on the page or in the recording.",
+          "toca": "\"Who answers?\".",
+          "resultado": "A different student each time.",
+          "comprueba": "It says \"… is next\". If it asks you to take attendance, nobody is marked present yet."
+        },
+        {
+          "id": "transmision_aire",
+          "nombre": "Take the card off when the class starts",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Go live",
+          "que": "Only if you stream. With the camera on the teacher and not on the students, open the microphone and take the card off.",
+          "toca": "\"Muted: open\" under \"Sound\", then \"Go live\" and \"Start for real\".",
+          "resultado": "Viewers see and hear the class from the beginning.",
+          "comprueba": "The button at the top counts the time in red. On the phone, with headphones, you can see and hear it."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Check it is still going out",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Go live",
+          "que": "Only if you stream. Look at the button whenever you change topic. If there is a helper, they watch the phone. The teacher does not read the YouTube chat: questions come in through the class.",
+          "toca": "The \"Live\" button, which shows the destination.",
+          "resultado": "A problem is seen before a family reports it.",
+          "comprueba": "The button is red, not yellow, and the destination says \"live\"."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "If something goes wrong",
+      "pasos": [
+        {
+          "id": "tapar",
+          "nombre": "Cover the class",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Work",
+          "cuando": "A student without permission is on screen, there is a fight, someone feels ill or something private shows up on the screen.",
+          "que": "Cover it first and sort it out afterwards. The stream and the recording go black and silent until you come back.",
+          "toca": "\"Cover the class\" and, when it is over, the same button: \"Show again\".",
+          "resultado": "What should not be seen stops being seen right away.",
+          "comprueba": "\"On screen\" is black and the button is red. What was already recorded is not deleted: write down the minute."
+        },
+        {
+          "id": "sin_sonido",
+          "nombre": "The teacher cannot be heard",
+          "quien": [
+            "docente",
+            "en_casa"
+          ],
+          "pantalla": "Test",
+          "cuando": "The students at home write that they cannot hear, or the microphone bar does not move.",
+          "que": "Pause for a moment. Check that the microphone is plugged in and not muted. If it does not come back, use the computer's microphone and speak close to it.",
+          "toca": "Under \"Sound\", \"Muted: open\" if it is red, and the volume.",
+          "resultado": "The students at home can hear again.",
+          "comprueba": "The microphone bar moves when you speak and one of the students at home confirms it."
+        },
+        {
+          "id": "se_corto",
+          "nombre": "A student dropped out",
+          "quien": [
+            "docente",
+            "en_casa"
+          ],
+          "pantalla": "Work",
+          "cuando": "Under \"At home\" it says \"… dropped out\".",
+          "que": "Go on with the class. The student taps the same link again. If their signal is too weak, they turn off their camera and ask in writing.",
+          "toca": "Nothing, or \"Let in\" if they are waiting again.",
+          "resultado": "The student comes back without stopping the others, and stays present on the list.",
+          "comprueba": "The notice \"… dropped out\" goes away."
+        },
+        {
+          "id": "proyector",
+          "nombre": "The projector does not work",
+          "quien": [
+            "docente",
+            "alumno"
+          ],
+          "pantalla": "Work",
+          "cuando": "The wall stays blue or black, but the class shows on the computer.",
+          "que": "Teach anyway: students in the room open the materials on their phones from the page, and the ones at home notice nothing. Check the cable at break time.",
+          "toca": "\"Copy the class link\", in \"Finish\".",
+          "resultado": "The class does not stop because of the projector.",
+          "comprueba": "A student in the room has opened the worksheet on their phone."
+        },
+        {
+          "id": "sin_internet",
+          "nombre": "The internet went down",
+          "quien": [
+            "docente",
+            "en_casa"
+          ],
+          "pantalla": "Work",
+          "cuando": "Everyone at home drops out at the same time.",
+          "que": "Carry on with the room: the recording is saved on the computer and does not need the internet. If it does not come back in a few minutes, share the phone's data. Tell the group they will get the class later.",
+          "toca": "Nothing in the program.",
+          "resultado": "The group does not lose the period and the ones at home watch it later.",
+          "comprueba": "At the top, the \"Rec\" time keeps running."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "The stream drops",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Go live",
+          "cuando": "The \"Live\" button turns yellow and says \"Reconnecting\", or people say they cannot see it.",
+          "que": "Only if you stream. Do not touch anything: it reconnects by itself and the recording goes on. Keep teaching. If it is not back in a few minutes, tell the group that the recording will be sent later.",
+          "toca": "Nothing at first. If you need to explain, the \"Technical difficulties\" card in \"Go live\".",
+          "resultado": "The stream comes back on the same link and nothing is lost from the recording.",
+          "comprueba": "The button is red again and the phone shows the picture."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Closing",
+      "pasos": [
+        {
+          "id": "transmision_fin",
+          "nombre": "End the live event",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Go live",
+          "que": "Only if you stream. Say goodbye, put the card on and count fifteen seconds because of the delay. Then end it, before the students get up and walk past the camera.",
+          "toca": "\"Go live\", \"Put the card on\" and then \"End\".",
+          "resultado": "The live event is closed and nobody sees the room after class.",
+          "comprueba": "The button says \"Go live\" again and on the phone YouTube shows that it ended."
+        },
+        {
+          "id": "cortar",
+          "nombre": "Stop recording",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Finish",
+          "que": "Stop recording when you finish speaking and before the break, so that students' conversations are not left in it.",
+          "toca": "\"Stop recording\".",
+          "resultado": "The video is saved on the computer.",
+          "comprueba": "The row changes to \"Not recording\"."
+        },
+        {
+          "id": "preceptoria",
+          "nombre": "Give attendance to the school office",
+          "quien": [
+            "preceptoria",
+            "docente"
+          ],
+          "pantalla": "Attendance",
+          "que": "Copy the attendance and paste it into a message or the spreadsheet. It has the day, the class, the name, present or absent, whether they were at home and when they were marked. The office adds it to its records.",
+          "toca": "\"Copy for the office\".",
+          "resultado": "The office gets the attendance the same day, without asking.",
+          "comprueba": "Pasted into a spreadsheet, each item falls in its own column."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Afterwards",
+      "pasos": [
+        {
+          "id": "falto",
+          "nombre": "Leave the class for the student who missed it",
+          "quien": [
+            "docente",
+            "falto"
+          ],
+          "pantalla": "Finish",
+          "que": "Check which materials are visible and send the link. The student who missed it opens the page on the phone, reads the topics, downloads the worksheet and sees the homework. If you send the video, send the minutes of each topic too: that way they watch only what they missed. If the class went out on YouTube, they tap a topic on the page and the video opens at that minute.",
+          "toca": "\"Copy the class link\" and \"Copy the minutes of each topic\".",
+          "resultado": "The student who missed it has the topics, the materials and the homework in one place.",
+          "comprueba": "Open the link on your phone, on mobile data: the topics show and the materials download. No student's name appears. Whatever you wrote yourself in a title or a file does show.",
+          "falta": "The page online with the computer off: today it works while the teacher's computer is on. And one video file per topic: today it is a single file, with the minute of each one."
+        },
+        {
+          "id": "familia",
+          "nombre": "Answer \"what homework is there?\"",
+          "quien": [
+            "familia",
+            "docente"
+          ],
+          "pantalla": "Finish",
+          "que": "Send the same link to the families' group. It opens without signing up or installing anything.",
+          "toca": "\"Copy the class link\".",
+          "resultado": "The family reads the homework by itself, without writing to the teacher at night.",
+          "comprueba": "Someone who does not know the program finds the homework in under a minute."
+        },
+        {
+          "id": "transmision_revisar",
+          "nombre": "Check what was left on YouTube",
+          "quien": [
+            "docente",
+            "direccion"
+          ],
+          "pantalla": "Go live",
+          "que": "Open the video, see that it is still \"Unlisted\" and look at the minutes when the camera moved. If a student without permission is seen or named, change it to \"Private\" and tell the school. The same goes for a recording uploaded by hand.",
+          "toca": "The live event's link, in the browser. Visibility is changed in YouTube Studio.",
+          "resultado": "Only what the school may show stays published.",
+          "comprueba": "The link opens from another account and the video does not appear when you search YouTube."
+        },
+        {
+          "id": "repetir",
+          "nombre": "Repeat the class for another group",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Prepare",
+          "que": "Copy the class, open the copy and change the list. Before sending the link, delete what belongs to the other group from the copy: recordings, questions and attendance.",
+          "toca": "\"Repeat for another group\" and \"Create the copy\". In the copy, \"Attendance\" and \"Start over\".",
+          "resultado": "The same class, with its topics and materials, ready for the other group.",
+          "comprueba": "In the copy, attendance says \"0 of…\", the topics go back to the first one and the page shows no old questions.",
+          "falta": "A copy for another group that leaves out the recordings, the questions and the list by itself: today everything is copied."
+        }
+      ]
+    }
+  ]
+}

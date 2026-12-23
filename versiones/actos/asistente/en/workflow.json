@@ -1,0 +1,655 @@
+{
+  "titulo": "A ceremony, from the protocol to a keepsake for each family",
+  "objetivo": "Every name spelled and said right, every moment in order, and nobody watching from afar misses theirs.",
+  "resultado": "The ceremony streamed and recorded and, for each family, their graduate's minute and video.",
+  "roles": [
+    {
+      "id": "organizador",
+      "nombre": "Organiser",
+      "que": "Silvia, the deputy head, or the office: sets the protocol and answers for the list of names."
+    },
+    {
+      "id": "locutor",
+      "nombre": "Announcer",
+      "que": "Hosts the ceremony and reads the names."
+    },
+    {
+      "id": "operador",
+      "nombre": "Control desk",
+      "que": "A teacher, often alone: cameras, names on screen, recording and streaming."
+    },
+    {
+      "id": "sonido",
+      "nombre": "Sound",
+      "que": "A parent or a teacher: anthem, music and microphones."
+    },
+    {
+      "id": "escuela",
+      "nombre": "School and families",
+      "que": "Whoever decides for the school: image permission, what is published and how families are told."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Days before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose the ceremony",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Start",
+          "que": "Choose graduation, or national day or anniversary, or repeat a saved one, and give the date, time and place.",
+          "toca": "The template, on the start screen. To repeat one, pick it from \"Your ceremonies\".",
+          "resultado": "A new ceremony with its moments in order.",
+          "comprueba": "In \"Work\", on the left, you can read the moments: flags, anthem, speeches, diplomas and closing."
+        },
+        {
+          "id": "protocolo",
+          "nombre": "Agree the order with the head",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "The ceremony",
+          "que": "Go over who speaks, in what order and with what title, with the head. Do not write pupils' names in the title of a moment.",
+          "toca": "The \"Rundown\": change the order and the minutes of each moment.",
+          "resultado": "One single order, the same for the announcer, the control desk and the head.",
+          "comprueba": "The head of the school reads the rundown and changes nothing."
+        },
+        {
+          "id": "nombres",
+          "nombre": "Paste the list of graduates",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Names",
+          "que": "Copy the columns from the office spreadsheet: surname, first name, class, award and how to say it. Paste once for the graduates and once for the officials.",
+          "toca": "\"Paste the list\", \"Graduates\" or \"Officials\", and \"Use this list\".",
+          "resultado": "Each class with its people, in the order they go up.",
+          "comprueba": "The number next to each class matches the spreadsheet."
+        },
+        {
+          "id": "revisar",
+          "nombre": "Review every name",
+          "quien": [
+            "organizador",
+            "escuela"
+          ],
+          "pantalla": "Names",
+          "que": "Look at the warnings first, then read the whole list with someone who knows the children. The program suggests an accent, but a person decides. If in doubt, ask the family.",
+          "toca": "\"To check\", the name, and \"Write it …\" or \"It's spelled correctly\". To read it on paper: \"Options\", \"The list, as a spreadsheet\".",
+          "resultado": "No misspelled name on air.",
+          "comprueba": "\"To check\" and \"Not reviewed\" say 0."
+        },
+        {
+          "id": "pronunciar",
+          "nombre": "Note how each difficult surname is said",
+          "quien": [
+            "locutor",
+            "organizador"
+          ],
+          "pantalla": "Names",
+          "que": "Ask each graduate or their family and write it as it sounds, with the stressed syllable in capitals.",
+          "toca": "The name and the \"How to say it\" field.",
+          "resultado": "The announcer reads it in brackets, next to the name.",
+          "comprueba": "The announcer reads the marked ones aloud and someone who knows them nods."
+        },
+        {
+          "id": "permisos",
+          "nombre": "Note who has no image permission",
+          "quien": [
+            "escuela",
+            "organizador"
+          ],
+          "pantalla": "Names",
+          "que": "Mark anyone who did not agree to be filmed, and choose the wide shot for that moment. Also decide whether names are shown on the families' page: by default, they are not.",
+          "toca": "The name and \"Image permission\": \"No\". In \"Options\", the scene for anyone without permission and which names are shown.",
+          "resultado": "The control desk knows before they go up, and their name is not on the page.",
+          "comprueba": "\"No image permission\" shows the same number as the missing consent forms."
+        },
+        {
+          "id": "musica",
+          "nombre": "Prepare the anthem and the music",
+          "quien": [
+            "sonido"
+          ],
+          "pantalla": "Anthem and music",
+          "que": "Put the entrance, the anthem and the closing in order. Confirm which version of the anthem and whether it is sung, because some last twice as long.",
+          "toca": "\"Music\": \"Add\" and \"▶ Play\".",
+          "resultado": "The right music, in the order of the ceremony.",
+          "comprueba": "Each piece was heard in full, to the end."
+        },
+        {
+          "id": "pantallas",
+          "nombre": "Prepare the screens in the hall",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Screens",
+          "que": "Choose what each screen shows and sit in the back row to read a long name.",
+          "toca": "\"Identify\" and \"Choose what to show…\".",
+          "resultado": "The people at the back can see too.",
+          "comprueba": "The longest name on the list fits and can be read from the back."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Connect the account you stream to",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Connect the school's YouTube account, just once, and ask for live streaming to be enabled at youtube.com/features. Use the school's account, not a teacher's.",
+          "toca": "\"Go live\", \"+ YouTube\" and \"Connect\". The browser opens and you accept there.",
+          "resultado": "The program can create live events in that account and send them the signal.",
+          "comprueba": "The channel name shows next to the account. On YouTube, enabling it the first time can take up to 24 hours: that is why it is done days before."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Schedule the ceremony's live event",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Go live",
+          "que": "Create the live event with the name of the ceremony, the day and the time, as \"Unlisted\": only people with the link can watch. Scheduling it days before gives every family a link that does not change.",
+          "toca": "\"Go live\", \"+ YouTube\", \"Create a new one…\" and \"Create and assign\". Then \"Copy link\".",
+          "resultado": "The live event exists on the platform and the audience has the link.",
+          "comprueba": "The event is in the list with its title and who can see it. The link opens on a phone with another account."
+        },
+        {
+          "id": "pagina",
+          "nombre": "Set up the families' page",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Screens",
+          "que": "Generate the page with the invitation, the place and what happens if it rains. Show it to the head before sending it. It can be seen while the program is open with remote access on.",
+          "toca": "In \"Families' page\", generate the page, turn on access from outside and open it. Tell the assistant the place and what happens if it rains.",
+          "resultado": "One single address with the time, the place and, on the day, the live video.",
+          "comprueba": "It opens on a phone that is not on the school's wifi. Without the full link, neither the video nor the names are shown."
+        },
+        {
+          "id": "invitar",
+          "nombre": "Send the link to the families",
+          "quien": [
+            "escuela"
+          ],
+          "pantalla": "Go live",
+          "que": "Send, through the school's usual channel, the live link, the time with its time zone, and who to tell if it does not work. Ask them not to post it on social media.",
+          "toca": "\"Go live\" and \"Copy link\".",
+          "resultado": "Anyone far away knows where and when to join.",
+          "comprueba": "A family living away confirms they opened it and saw the date."
+        },
+        {
+          "id": "ensayo",
+          "nombre": "Rehearse the diplomas",
+          "quien": [
+            "locutor",
+            "operador",
+            "sonido"
+          ],
+          "pantalla": "Work",
+          "que": "Go through the ceremony with the announcer and call the first ten, without going on air. Try one absence and one late arrival.",
+          "toca": "The \"Rehearsal\" switch, \"Start the diplomas\" and the large button at the bottom, which says who it will call.",
+          "resultado": "The announcer and the control desk keep the same pace.",
+          "comprueba": "When \"Rehearsal\" is turned off, the count goes back to 0."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "One hour before",
+      "pasos": [
+        {
+          "id": "lista_final",
+          "nombre": "Update the list with this morning's changes",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Names",
+          "que": "Paste the new spreadsheet on top. What was already reviewed and how each name is said are kept.",
+          "toca": "\"Paste the list\", \"See what changes\" and, if it is right, \"Use this list\".",
+          "resultado": "Today's list, with everything noted on the days before.",
+          "comprueba": "\"Added\", \"No longer there\" and \"Spelled differently\" say what the office told you, and nothing else."
+        },
+        {
+          "id": "sonido_salon",
+          "nombre": "Test the sound in the hall",
+          "quien": [
+            "sonido"
+          ],
+          "pantalla": "Anthem and music",
+          "que": "Test the anthem from the back of the hall, and the announcer's and the stand's microphones with someone speaking softly.",
+          "toca": "\"▶ Play\" in \"Music\" and the levels in \"Sound\".",
+          "resultado": "The anthem sounds even and the words are clear.",
+          "comprueba": "The person in the back row raises a hand, and no level reaches red."
+        },
+        {
+          "id": "atril",
+          "nombre": "Give the announcer the names",
+          "quien": [
+            "locutor",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Once the announcer has gone over the opening, test that the teleprompter shows who starts, who is next and how to say it. Bring the printed list anyway, in case it goes off.",
+          "toca": "\"Give the announcer the names\", on the right. For the opening, the rundown puts their words back.",
+          "resultado": "The announcer reads exactly what will be on screen.",
+          "comprueba": "The first name on the teleprompter is the one under \"Starts with\"."
+        },
+        {
+          "id": "fotografo",
+          "nombre": "Agree positions with the photographer",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Mark where they stand without blocking the camera, and tell them who has no image permission.",
+          "toca": "Nothing: just look at the shot \"On screen\".",
+          "resultado": "The camera and the photos do not get in each other's way.",
+          "comprueba": "With someone standing on the mark, the whole stage can be seen."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Test before there is an audience",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Check that the chosen live event is today's, that the internet is wired if possible, and that you can see and hear what will go out. Record one minute and listen to it.",
+          "toca": "\"Go live\" to see the destinations, and \"Record\" for the one-minute test.",
+          "resultado": "Picture, sound and destination are right before going out.",
+          "comprueba": "The recording looks and sounds right, and only today's live event is ticked in the list."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Start the signal with the waiting card",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "10 to 15 minutes before, start streaming with the card on. The audience comes in and sees they are in the right place. Microphones stay closed: the card covers the picture, not the sound.",
+          "toca": "\"Go live\", \"Start with the waiting card\" and \"Start the signal\".",
+          "resultado": "The live event is open on the platform and shows the card.",
+          "comprueba": "Each destination says \"live\" and \"receiving the signal\". The phone shows the card: it arrives a few seconds late, which is normal."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "transmision_aire",
+          "nombre": "Start for real",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "When the announcer signals, set the stage scene, open the microphones and take the card off. Before the flags come in, not after. Record too: it is the school's own copy.",
+          "toca": "\"Go live\" and \"Start for real\".",
+          "resultado": "The audience sees and hears what happens, and it is recorded.",
+          "comprueba": "The button at the top counts the time in red and says it is recording. On the phone, with headphones, you can see and hear it."
+        },
+        {
+          "id": "banderas",
+          "nombre": "Flags and anthem",
+          "quien": [
+            "operador",
+            "sonido"
+          ],
+          "pantalla": "Work",
+          "que": "One still camera, no names on screen and no cuts until the anthem ends and the applause starts.",
+          "toca": "\"Start the ceremony\" and \"▶ Play\" in the music. Then, nothing.",
+          "resultado": "The most formal moment, with no interruptions.",
+          "comprueba": "The anthem is marked under \"The ceremony\", and you can hear it on the phone."
+        },
+        {
+          "id": "palabras",
+          "nombre": "Introduce the officials",
+          "quien": [
+            "operador",
+            "locutor"
+          ],
+          "pantalla": "Work",
+          "que": "Show the name and title when each official starts to speak, in the order given by the head.",
+          "toca": "On the right, under \"Officials\": \"Show\" and, after a few seconds, \"Hide\".",
+          "resultado": "Each person, with the right name and title.",
+          "comprueba": "The screen in the hall shows the title, not the group."
+        },
+        {
+          "id": "entrega_empieza",
+          "nombre": "Start the diplomas",
+          "quien": [
+            "operador",
+            "locutor"
+          ],
+          "pantalla": "Work",
+          "que": "When the announcer introduces it and the first person is at the foot of the stage, call them.",
+          "toca": "\"Next moment\" until the diplomas and, on the right, \"Start the diplomas\".",
+          "resultado": "The first name comes up and families see how long is left for theirs.",
+          "comprueba": "The large button at the bottom now says \"Call …\" with the next person."
+        },
+        {
+          "id": "entrega",
+          "nombre": "Call each graduate",
+          "quien": [
+            "operador",
+            "locutor"
+          ],
+          "pantalla": "Work",
+          "que": "Press when the announcer starts saying the name. Before pressing, check that the person at the foot of the stage is the one under \"Next\".",
+          "toca": "The large \"Call …\" button, or the space bar.",
+          "resultado": "One press changes the name on screen, the teleprompter and the page, and notes the minute.",
+          "comprueba": "\"On screen\" is the person on stage, and the count goes up by one."
+        },
+        {
+          "id": "sin_imagen",
+          "nombre": "Protect anyone without image permission",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Go to the wide shot before they go up and come back with the next person. The announcer still calls them.",
+          "toca": "If the scenes were chosen in \"Options\", nothing: they change by themselves. If not, the wide shot scene.",
+          "resultado": "They receive their diploma like everyone else, without a close-up.",
+          "comprueba": "Under their name it says \"No image permission\" and the picture shows the wide shot."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Check it is still going out",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Every so often, look at the state of the destinations and at the phone. One single person watches the platform's chat.",
+          "toca": "The \"Live\" button, which shows each destination.",
+          "resultado": "A problem is seen before the audience reports it.",
+          "comprueba": "The button is red, not yellow, and each destination says \"live\"."
+        },
+        {
+          "id": "familia_lejos",
+          "nombre": "Look after those watching from afar",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Work",
+          "que": "Keep the page open on a phone, as a grandfather abroad sees it: he picks the name, sees how many are left and can ask for a sound alert.",
+          "toca": "On the phone: \"Who are you here to see?\" and \"Alert me with a sound\".",
+          "resultado": "Nobody misses the moment for not knowing when it is.",
+          "comprueba": "The count on the phone goes down with each name. The video arrives a few seconds later."
+        },
+        {
+          "id": "entrega_termina",
+          "nombre": "Finish the diplomas",
+          "quien": [
+            "operador",
+            "locutor"
+          ],
+          "pantalla": "Work",
+          "que": "Quietly ask whether anyone missing has arrived. Then take the last name off and go on to the speeches and the group photo.",
+          "toca": "\"Arrived: call next\", if needed, and \"Finish the diplomas\".",
+          "resultado": "Nobody present goes without being called.",
+          "comprueba": "The count reached the total minus those under \"Were absent\", and there is no name on screen."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "If something goes wrong",
+      "pasos": [
+        {
+          "id": "lluvia",
+          "nombre": "It rains or it is moved to another day",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Screens",
+          "cuando": "The forecast changed, or the head decides to hold it indoors or on another day.",
+          "que": "Decide with the head and tell the families through the usual channel. If only the place changes, the link still works. If the day changes, correct the live event's date in YouTube Studio: the link stays the same.",
+          "toca": "In \"Families' page\", the notice at the top of the page: write it and \"Publish\".",
+          "resultado": "Everyone knows about the change, with the same link.",
+          "comprueba": "On the phone, the notice is at the very top and the live event shows the new date.",
+          "falta": "Changing the live event's date from the program."
+        },
+        {
+          "id": "demora",
+          "nombre": "The ceremony starts late",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Screens",
+          "cuando": "It is time and the officials are missing or families are still coming in.",
+          "que": "Leave the card on and the microphones closed, and give the new time.",
+          "toca": "In \"Families' page\", the notice at the top of the page and \"Publish\". Do not press \"End\".",
+          "resultado": "Those watching from afar know they have not missed anything.",
+          "comprueba": "The live event still shows the card and the notice can be read on the phone."
+        },
+        {
+          "id": "nombre_mal",
+          "nombre": "A name came out misspelled",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone tells you, or you see it on the screen.",
+          "que": "Correct it right away: if it is on screen, it changes at once. Have the announcer say it again correctly and apologise to the family afterwards.",
+          "toca": "\"Correct this name\", type it right and ENTER. If they have already gone, in the \"Names\" list.",
+          "resultado": "It is right on the screen, on the page and in the recording's minutes.",
+          "comprueba": "It is corrected on the screen in the hall."
+        },
+        {
+          "id": "ausente",
+          "nombre": "Someone is absent",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "The class teacher signals it, or there is nobody at the foot of the stage.",
+          "que": "Skip them before they are called. They are not deleted: they may arrive.",
+          "toca": "\"Absent: skip the next person\".",
+          "resultado": "The next person follows, with no silence in the hall.",
+          "comprueba": "They are under \"Were absent\" and \"Next\" shows someone else."
+        },
+        {
+          "id": "tarde",
+          "nombre": "Someone who was skipped has arrived",
+          "quien": [
+            "operador",
+            "locutor"
+          ],
+          "pantalla": "Work",
+          "cuando": "They come running in while another class is being called.",
+          "que": "Ask whether they go up now or at the end, and signal the announcer.",
+          "toca": "Under \"Were absent\": \"Arrived: call next\" or \"At the end\".",
+          "resultado": "They have their moment like everyone else.",
+          "comprueba": "Their name is under \"Next\", or will come last."
+        },
+        {
+          "id": "de_mas",
+          "nombre": "The button was pressed once too often",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "The name on screen is someone who has not gone up yet.",
+          "que": "Go back one. The minute that was noted is corrected too.",
+          "toca": "\"Previous\".",
+          "resultado": "The person on stage is shown again.",
+          "comprueba": "\"On screen\" and the stage match."
+        },
+        {
+          "id": "cambio_orden",
+          "nombre": "The order changes at the last minute",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Names",
+          "cuando": "Two siblings go up together, a class goes first or someone is missing from the list.",
+          "que": "Move them in the list. To add someone, tell the assistant with the place: \"add … after …\".",
+          "toca": "The name and \"↑ Earlier\" or \"↓ Later\". If it was a mistake, \"Undo\".",
+          "resultado": "The new order, the same for the screen, the announcer and the page.",
+          "comprueba": "\"Next\" and \"After that\" show the new order."
+        },
+        {
+          "id": "himno_no_suena",
+          "nombre": "The anthem does not play",
+          "quien": [
+            "sonido",
+            "locutor"
+          ],
+          "pantalla": "Anthem and music",
+          "cuando": "Three seconds go by and the hall is silent.",
+          "que": "The announcer invites everyone to sing it unaccompanied, and the control desk does not start the track over them.",
+          "toca": "\"▶ Play\" just once more and look at the level in \"Sound\". If they are already singing, \"⏹ Stop\".",
+          "resultado": "The anthem is sung in full.",
+          "comprueba": "The hall is singing and there are not two sounds at once."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "The stream drops",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "cuando": "The \"Live\" button turns yellow and says \"Reconnecting\", or people say they cannot see it.",
+          "que": "Do not end it or stop the ceremony: the program reconnects by itself and the recording goes on in the computer. Check the cable and the internet. After more than a few minutes, use the phone's internet and tell families the recording will be complete.",
+          "toca": "Nothing at first. If you need to explain, the \"Technical difficulties\" card in \"Go live\".",
+          "resultado": "The stream comes back on the same link and nothing is lost from the recording.",
+          "comprueba": "The button is red again and the phone shows the picture."
+        },
+        {
+          "id": "plan_general",
+          "nombre": "Something happens that should not be shown",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone faints, falls or is crying and does not want to be filmed.",
+          "que": "Go to the wide shot or the card, and keep recording. Close the stage microphones if needed.",
+          "toca": "The wide shot scene, or \"Go live\" and \"Put the card on\".",
+          "resultado": "The person is protected and the ceremony can go on.",
+          "comprueba": "A few seconds later it is no longer on the phone."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Closing",
+      "pasos": [
+        {
+          "id": "despedida",
+          "nombre": "Say goodbye and play the closing music",
+          "quien": [
+            "locutor",
+            "sonido"
+          ],
+          "pantalla": "Work",
+          "que": "Give thanks, say how families will receive the video and play the music.",
+          "toca": "\"Next moment\" until the closing.",
+          "resultado": "The ceremony ends on a lovely picture, not a cut.",
+          "comprueba": "The last moment in the list is marked."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "Say goodbye and end the live event",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Put the closing card on, wait about 15 seconds because of the delay, and only then end it. Stop recording last.",
+          "toca": "\"Go live\", \"Put the card on\" and then \"End\". Last, the \"Rec\" button, which stops recording.",
+          "resultado": "The live event is closed on the platform and the recording is saved.",
+          "comprueba": "The button says \"Go live\" again and the phone shows that the platform ended it."
+        },
+        {
+          "id": "copia",
+          "nombre": "Keep a copy of the recording",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Open the recording, look at the beginning and the end, and copy it to another drive before switching off.",
+          "toca": "\"Recording and streaming\".",
+          "resultado": "The school has its own copy, even if the video is taken off the internet.",
+          "comprueba": "The copied file opens on another computer and has sound."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Afterwards",
+      "pasos": [
+        {
+          "id": "transmision_revisar",
+          "nombre": "Check what was published",
+          "quien": [
+            "operador",
+            "escuela"
+          ],
+          "pantalla": "Go live",
+          "que": "Open the video on YouTube: check that it is still unlisted, whether there is any notice about the recording of the anthem or the music, and that the beginning and the end are there. The head approves it before it is sent.",
+          "toca": "The live event's link, in the browser. Music notices are shown in YouTube Studio.",
+          "resultado": "The video is published as it should be, or taken down.",
+          "comprueba": "The link opens from another account, or does not open if it had to stay private."
+        },
+        {
+          "id": "minutos",
+          "nombre": "Get each graduate's minute",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Names",
+          "que": "Paste the link to the published video and save the spreadsheet: for each person, it has the link that opens the video just before their name. If they are all shifted, tell the assistant at what minute one of them appears.",
+          "toca": "\"Options\", \"Link to the published video\" and \"Each person's minute\".",
+          "resultado": "A link for each family, without cutting the video by hand.",
+          "comprueba": "The first, a middle one and the last open, and each starts with their name."
+        },
+        {
+          "id": "videos",
+          "nombre": "Split out each graduate's video",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Once the recording is closed, split one file per person: from just before their name until the next one. The original recording is not touched. Anyone without image permission is not split out.",
+          "toca": "\"Split one video per graduate\".",
+          "resultado": "A short video per family, in a folder next to the recording.",
+          "comprueba": "They all say \"Done\". Open three at random and each shows the person named."
+        },
+        {
+          "id": "compartir",
+          "nombre": "Send each family their moment",
+          "quien": [
+            "escuela"
+          ],
+          "pantalla": "Names",
+          "que": "Send each family only their own link or video, through the school's channel. Do not send the whole spreadsheet: it has everyone's names.",
+          "toca": "The saved spreadsheet, in the event folder, and the split videos.",
+          "resultado": "Each family keeps their moment and the grandfather watches it whenever he likes.",
+          "comprueba": "One family confirms it opened at the right name."
+        },
+        {
+          "id": "guardar_menos",
+          "nombre": "Keep only what is needed",
+          "quien": [
+            "escuela",
+            "organizador"
+          ],
+          "pantalla": "Names",
+          "que": "Agree how long the video stays online and take the names off the page once the families have seen it.",
+          "toca": "\"Options\": under \"Which names are shown\", \"None\".",
+          "resultado": "The children's details are not left lying around.",
+          "comprueba": "The page opens and shows no names."
+        }
+      ]
+    }
+  ]
+}

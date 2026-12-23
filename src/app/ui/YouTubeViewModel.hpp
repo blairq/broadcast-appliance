@@ -138,6 +138,8 @@ class YouTubeViewModel : public PlataformaViewModel {
     QString recordingsDir() const;
 
    signals:
+    /// Terminó de subirse una grabación, la haya pedido quien la haya pedido.
+    void videoSubido(const QString& ruta, const QString& enlace);
     void uploadChanged();
 
    private:

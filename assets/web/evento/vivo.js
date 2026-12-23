@@ -60,6 +60,8 @@
 //   mismo («documentos», «documentos-seccion», «documentos-punto»). En el orden del día,
 //   cada punto lleva los suyos. Los datos: e.documentos [{id, titulo, descripcion,
 //   paginas, bytes, puntos, secciones, pdf, miniatura}] (y GET /api/v1/evento/documentos).
+// Lo reservado: si la página pide la clave del enlace (e.conClave), con la clave el estado llega
+// completo (e.abierta) y sin ella no.
 // Enlaces: data-vivo-href="primera | anterior | proxima | publico".
 // Componentes: [data-acordeon] (preguntas), [data-menu] (menú del celular).
 //
@@ -123,6 +125,7 @@
   const DIAS_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   let ultimo = null, desfase = 0, ultimaFirma = "", elegida = "";
   const oyentes = new Set();
+  let llego = 0; // cuándo contestó la sala por última vez, haya cambiado algo o no
   const miSeccion = () => document.body && document.body.dataset.seccion;
   // Un id por pestaña, para que la sala cuente cuántos miran (sin datos: un número al azar).
   const idMirada = (() => {
@@ -365,6 +368,7 @@
     }
     for (const caja of $$('[data-vivo="reproductor"]')) pintarReproductor(caja, vivos);
   }
+  let tocado = false;
   function pintarReproductor(caja, vivos) {
     const pref = elegida || caja.dataset.plataforma;
     const v = vivos.find((x) => x.plataforma === pref) || vivos.find((x) => x.enVivo) || vivos[0];
@@ -398,13 +402,24 @@
     }
     const marco = document.createElement("div");
     marco.className = "reproductor";
+    caja.appendChild(marco);
+    // data-al-tocar: el video de la plataforma se pide recién al tocar (con poca señal, lo demás
+    // de la página carga primero; y la plataforma no se entera de quien no lo quiso ver).
+    if ("alTocar" in caja.dataset && !tocado) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "reproductor-tocar";
+      b.textContent = t("Ver el video acá");
+      b.addEventListener("click", () => { tocado = true; caja.dataset.firma = ""; pintarReproductor(caja, vivos); });
+      marco.appendChild(b);
+      return;
+    }
     const f = document.createElement("iframe");
     f.src = embedDe(v);
     f.title = llenar(t("En vivo por %1"), v.nombre || v.plataforma);
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     f.allowFullscreen = true;
     marco.appendChild(f);
-    caja.appendChild(marco);
   }
 
   // --- Lo que sabe el resto del sistema ------------------------------------------------------
@@ -672,6 +687,7 @@
   function aplicar(e) {
     if (!e) return;
     ultimo = e;
+    llego = Date.now();
     if (e.ahoraMs) desfase = e.ahoraMs - Date.now();
     const secciones = e.secciones || [];
     for (const el of $$('[data-vivo="estado"]')) {
@@ -765,9 +781,34 @@
   }
 
   const enMarco = window.parent !== window;
-  // Cada estado pasa por acá: primero el idioma (si cambió), después se aplica. En orden.
+  // --- Lo que se ve solo con la clave del enlace (/#k=…) -----------------------------------
+  // La página de una reunión no dice nada a quien no tiene el enlace (e.conClave): la sala da lo
+  // demás en /api/v1/evento/reservado. e.abierta: la clave sirve; e.claveMal: vino una y no sirve.
+  const clave = (() => {
+    for (const w of [window, window.parent]) {
+      try {
+        const m = /[#&]k=([0-9a-f]+)/i.exec(w.location.hash);
+        if (m) return m[1];
+      } catch (err) { /* el marco es de otro origen */ }
+    }
+    return "";
+  })();
+  async function conReservado(e) {
+    if (!e || !e.conClave) return e;
+    if (!clave) return Object.assign({}, e, { abierta: false });
+    const r = await fetch("/api/v1/evento/reservado", { cache: "no-store", headers: { "X-BA-Pagina": clave } });
+    if (r.status === 403) return Object.assign({}, e, { abierta: false, claveMal: true });
+    if (!r.ok) throw new Error("reservado: " + r.status); // se reintenta: queda lo que se veía
+    const todo = Object.assign({}, e, await r.json(), { abierta: true });
+    const k = (u) => u && u + (u.includes("?") ? "&" : "?") + "k=" + clave;
+    todo.documentos = (todo.documentos || []).map((d) => Object.assign({}, d, { pdf: k(d.pdf), miniatura: k(d.miniatura) }));
+    return todo;
+  }
+  // Cada estado pasa por acá: primero lo reservado y el idioma (si cambió), después se aplica. En orden.
   let cola = Promise.resolve();
-  const recibir = (e) => { cola = cola.then(() => idioma(e)).catch(() => {}).then(() => aplicar(e)); };
+  const recibir = (e) => {
+    cola = cola.then(() => conReservado(e)).then((x) => idioma(x).catch(() => {}).then(() => aplicar(x))).catch(() => {});
+  };
   window.addEventListener("message", (ev) => {
     if (ev.origin === location.origin && ev.data && ev.data.tipo === "evento") recibir(ev.data.estado);
   });
@@ -783,10 +824,22 @@
   else { traer(); setInterval(traer, 3000); }
   setInterval(relojes, 1000);
 
+  // Inscribirse: "" si salió bien; si no, por qué (nombre, correo, cerrada, despues, clave, red).
+  async function inscribir(datos) {
+    try {
+      const r = await fetch("/api/v1/evento/inscripcion", { method: "POST", cache: "no-store",
+        headers: Object.assign({ "Content-Type": "application/json" }, clave ? { "X-BA-Pagina": clave } : {}), body: JSON.stringify(datos) });
+      if (r.ok) return "";
+      return (await r.json()).error_codigo || "red";
+    } catch (err) { return "red"; }
+  }
+
   window.BAEvento = {
+    inscribir,
     on(fn) { oyentes.add(fn); if (ultimo) { try { fn(ultimo); } catch (err) { console.error(err); } } return fn; },
     off(fn) { oyentes.delete(fn); },
     estado: () => ultimo,
+    llego: () => llego,
     ahora: () => Date.now() + desfase,
     duracion: mmss,
     hora,

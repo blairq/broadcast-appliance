@@ -114,7 +114,10 @@ Item {
                 }
 
                 Repeater {
-                    model: raiz.v.resultado || []
+                    // Una secreta abierta no trae cuentas: se muestran las opciones sin números.
+                    readonly property bool sinCuentas: (raiz.v.resultado || []).length === 0
+                    id: cuentas
+                    model: sinCuentas ? Array.from(raiz.v.opciones || []).map(o => ({ opcion: o, votos: 0 })) : raiz.v.resultado
                     delegate: ColumnLayout {
                         id: barra
                         required property var modelData
@@ -130,7 +133,7 @@ Item {
                             Layout.fillWidth: true
                             Text { text: barra.modelData.opcion; color: Theme.text; font.pixelSize: 13 }
                             Item { Layout.fillWidth: true }
-                            Text { text: barra.modelData.votos; color: Theme.textDim; font.pixelSize: 13 }
+                            Text { visible: !cuentas.sinCuentas; text: barra.modelData.votos; color: Theme.textDim; font.pixelSize: 13 }
                         }
                         Rectangle {
                             Layout.fillWidth: true
@@ -380,7 +383,7 @@ Item {
         width: 460
         padding: 14
         anchors.centerIn: Overlay.overlay
-        background: Rectangle { color: Theme.bg; border.color: Theme.glassBorder; radius: 12 }
+        background: Rectangle { color: Theme.bg; border.color: Theme.glassBorder; radius: Theme.redondeo(12) }
         contentItem: ColumnLayout {
             spacing: 8
             Text {

@@ -8,16 +8,24 @@ conectás la cámara y tu canal, y las escenas ya están.
 
 - **Cambiar de escena con un clic.** El juego, la charla, la pausa, el cierre. Cada una es una miniatura, así sabés
   qué está por salir.
-- **Repetir la jugada.** Un botón trae de vuelta el momento mientras todos siguen hablando de eso.
-- **Leer el chat al lado de la imagen.** Conectás tu canal y destacás un mensaje en pantalla.
+- **Repetir la jugada.** Un botón trae de vuelta el momento y después vuelve solo a la escena.
+- **Taparlo todo de un toque.** «Privacidad» corta la imagen y el sonido a la vez. «Pausa» pone la escena de pausa y
+  cierra el micrófono.
+- **Leer los chats juntos.** Los mensajes de YouTube y Twitch en una sola lista, al lado de la imagen. Contestás a los
+  dos a la vez y destacás uno en pantalla.
 - **Sumar invitados con un enlace.** Entran desde el navegador con cámara y micrófono. No instalan nada.
-- **Salir por YouTube, Twitch o Facebook.** Y quedarte con la grabación en tu computadora.
+- **Salir por YouTube y Twitch a la vez.** Con un solo título. Si se cae una plataforma, te avisa cuál es y la otra sigue.
+  La grabación queda en tu computadora.
+- **Terminar con los recortes hechos.** Marcás lo bueno mientras pasa y al final tenés un video vertical de cada
+  momento, con la cámara arriba y el juego abajo.
+- **Tener los capítulos escritos.** Salen de los temas que fuiste tocando.
+- **Darle una página a tu canal.** La cuenta regresiva, el vivo, lo mejor de la noche y cuándo es el próximo.
 - **Pedir lo que necesitás con tus palabras.** «Armá el próximo capítulo igual que el último», «Escribí el
   título». El asistente incluido lo hace.
 
-## Arrancá con un programa armado, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con un programa armado, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

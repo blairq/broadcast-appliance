@@ -1,0 +1,525 @@
+{
+  "titulo": "Una clase, de la planificación al que faltó",
+  "objetivo": "Dar una clase a los que están en el aula y a los que están en su casa, sin mostrar a ningún alumno a quien no corresponde, y que el que faltó la pueda recuperar.",
+  "resultado": "La clase grabada, la asistencia entregada y los materiales y la tarea en una página para el curso.",
+  "roles": [
+    {
+      "id": "docente",
+      "nombre": "Docente",
+      "que": "Prepara la clase, la da y casi siempre maneja el programa sin ayuda, de pie y con los alumnos adelante."
+    },
+    {
+      "id": "ayudante",
+      "nombre": "Ayudante",
+      "que": "Si hay: toma asistencia, deja pasar a los que llegan y elige las preguntas."
+    },
+    {
+      "id": "alumno",
+      "nombre": "Alumno en el aula",
+      "que": "Mira el proyector y contesta con el celular."
+    },
+    {
+      "id": "en_casa",
+      "nombre": "Alumno en su casa",
+      "que": "Entra con el enlace desde el navegador, muchas veces con un celular y poca señal."
+    },
+    {
+      "id": "falto",
+      "nombre": "El que faltó",
+      "que": "Quiere solo la parte que se perdió, sin pedirle nada a nadie."
+    },
+    {
+      "id": "familia",
+      "nombre": "Familia",
+      "que": "Pregunta qué hay de tarea y para cuándo."
+    },
+    {
+      "id": "preceptoria",
+      "nombre": "Preceptoría",
+      "que": "Necesita la asistencia del día para el registro de la escuela."
+    },
+    {
+      "id": "direccion",
+      "nombre": "Dirección",
+      "que": "Cuida la imagen de los menores y decide qué se graba y quién lo ve."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Días antes",
+      "pasos": [
+        {
+          "id": "clase",
+          "nombre": "Armar la clase",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir clase híbrida, grabada, taller o charla online. También se le puede escribir al asistente: materia, tema, curso y cuántos minutos.",
+          "toca": "Una tarjeta de «Empezar una clase», o la frase para el asistente.",
+          "resultado": "La clase queda guardada, con sus temas en orden y el tiempo de cada uno.",
+          "comprueba": "En «Trabajo», la columna «Temas» muestra los temas y los minutos. Sumados dan lo que dura la hora."
+        },
+        {
+          "id": "materiales",
+          "nombre": "Sumar los materiales",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Materiales",
+          "que": "Arrastrar el PDF, la presentación, la guía o la planilla. A cada uno, ponerle un título que entienda un alumno y decir a qué tema corresponde.",
+          "toca": "«Agregar documentos…». En lo que es solo tuyo, como las respuestas, apagá «Público en la web del evento».",
+          "resultado": "Los materiales están listos para mostrarlos en clase, y el curso los encuentra ordenados por tema.",
+          "comprueba": "«¿Está todo listo?», en «Probar», dice cuántos hay. Lo que apagaste dice «privado»."
+        },
+        {
+          "id": "tarea",
+          "nombre": "Dejar la tarea",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Preparar",
+          "que": "Escribir el tema, qué van a saber al terminar y qué hay de tarea: qué hacer, para cuándo y qué llevar. Una tarea por renglón, con palabras que entienda una familia. Si se quita una sin querer, «Volver a ponerla».",
+          "toca": "En «La clase y la tarea»: el renglón, la fecha en la lista de días y «Agregar».",
+          "resultado": "La tarea sale en la página de la clase, con su fecha, y cada alumno la puede tildar en su celular.",
+          "comprueba": "La tarea queda en la lista con su día, por ejemplo «Para el lunes 28 de diciembre»."
+        },
+        {
+          "id": "lista",
+          "nombre": "Pegar la lista del curso",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Asistencia",
+          "que": "Copiar los nombres de la planilla de la escuela y pegarlos. Se hace una vez por curso. Los nombres quedan en la computadora y no salen en la página.",
+          "toca": "Pegar en el recuadro y «Usar esta lista».",
+          "resultado": "La lista queda en orden alfabético, con dos botones por alumno.",
+          "comprueba": "El botón dice cuántos nombres leyó. Tiene que ser la cantidad de alumnos del curso."
+        },
+        {
+          "id": "permisos",
+          "nombre": "Acordar qué se graba y quién lo ve",
+          "quien": [
+            "direccion",
+            "docente"
+          ],
+          "pantalla": "Preparar",
+          "que": "La dirección confirma qué familias autorizaron la imagen de sus hijos y si la clase se puede grabar o transmitir. Si falta un permiso, la cámara toma solo al docente y al pizarrón, y al alumno que pregunta no se lo muestra.",
+          "toca": "Nada en el programa: es un acuerdo escrito de la escuela.",
+          "resultado": "El docente sabe, antes de empezar, a quién no puede mostrar.",
+          "comprueba": "La dirección lo dejó por escrito. El programa no pide ni controla permisos."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Conectar YouTube, solo si se va a transmitir",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Los alumnos que están en su casa entran con el enlace de la clase y no necesitan YouTube. Transmitir sirve para que miren muchos más, sin hablar. Se conecta una sola vez, con la cuenta de la escuela y no con la personal, y se pide la habilitación en youtube.com/features.",
+          "toca": "«Salir en vivo», «+ YouTube» y «Conectar». Se abre el navegador y ahí se acepta.",
+          "resultado": "El programa puede crear vivos en el canal de la escuela.",
+          "comprueba": "Al lado de la cuenta se lee el nombre del canal de la escuela. La primera habilitación puede tardar hasta 24 horas."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Programar el vivo, no listado",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Crear el vivo con el tema, el día y la hora, como «No listado»: lo ve quien tenga el enlace y no aparece en las búsquedas. «Privado» no sirve, porque con el enlace no se entra. «Público» no se usa cuando hay menores.",
+          "toca": "«Salir en vivo», «+ YouTube», «Crear uno nuevo…» y «Crear y asignar». Después, «Copiar enlace».",
+          "resultado": "El vivo existe y su enlace está solo en el grupo del curso.",
+          "comprueba": "En la lista dice «No listado» al lado del título. El enlace se abre en un celular con otra cuenta."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "Una hora antes",
+      "pasos": [
+        {
+          "id": "listo",
+          "nombre": "Mirar si está todo listo",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Probar",
+          "que": "Hablar como en clase y leer la lista. Lo que tiene un tilde ya está; lo que tiene un signo de admiración dice qué hacer. Alcanza con cinco minutos entre un curso y otro.",
+          "toca": "Nada: la lista se completa sola. Si querés, «Grabar sola al empezar la clase».",
+          "resultado": "Micrófono, cámara, enlace, lista, materiales y lugar para grabar, revisados sin tocar nada.",
+          "comprueba": "Arriba dice «6 de 6»."
+        },
+        {
+          "id": "enlace",
+          "nombre": "Mandar el enlace a los que están en su casa",
+          "quien": [
+            "docente",
+            "en_casa"
+          ],
+          "pantalla": "Probar",
+          "que": "Pasar el enlace por el grupo del curso y pedir que cada uno entre con su nombre y apellido: así quedan presentes solos.",
+          "toca": "«Copiar el enlace» en «¿Está todo listo?».",
+          "resultado": "El alumno toca el enlace y entra desde el navegador del celular, sin instalar nada.",
+          "comprueba": "Probalo con tu celular, con los datos y sin el wifi de la escuela: aparecés en «En casa»."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Probar la transmisión",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Solo si se transmite. Revisar que el vivo elegido sea el de hoy y que diga «No listado». Grabar un minuto y escucharlo con auriculares.",
+          "toca": "«Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba.",
+          "resultado": "Imagen, sonido y destino correctos antes de que entren los alumnos.",
+          "comprueba": "La grabación se ve y se oye bien, y está tildado solo el vivo de hoy."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Abrir el vivo con la placa de espera",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Solo si se transmite. Diez minutos antes, empezar con la placa «La clase ya empieza». Tapa la imagen y no el sonido: con el micrófono abierto se escucha lo que se habla en el aula.",
+          "toca": "«Silenciar» el micrófono en «Sonido», en «Probar». Después «Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal».",
+          "resultado": "El que entra ve que está en el lugar correcto y no ve el aula todavía.",
+          "comprueba": "El destino dice «en vivo» y «recibe la señal», y en el celular se ve la placa sin sonido."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante la clase",
+      "pasos": [
+        {
+          "id": "asistencia",
+          "nombre": "Tomar asistencia",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Asistencia",
+          "que": "Los que entran desde su casa con su nombre se marcan solos. Marcar a todos los demás como presentes en el aula, de un toque, y después desmarcar a los que faltaron. Si alguien entró como «iPhone de Ana», elegir quién es.",
+          "toca": "«Los demás están en el aula». Después, el botón verde del que faltó, para desmarcarlo.",
+          "resultado": "La asistencia del día, con quién estuvo en el aula y quién en su casa.",
+          "comprueba": "Arriba dice, por ejemplo, «33 de 35 · 5 en su casa». Contá las sillas: tiene que dar."
+        },
+        {
+          "id": "empezar",
+          "nombre": "Empezar la clase",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Un solo botón pone el primer tema y empieza a grabar.",
+          "toca": "«Empezar la clase».",
+          "resultado": "La clase corre, los alumnos que están en su casa la ven y queda grabada.",
+          "comprueba": "Arriba dice «Graba» y corre el tiempo."
+        },
+        {
+          "id": "laminas",
+          "nombre": "Explicar con láminas y pizarrón",
+          "quien": [
+            "docente",
+            "alumno",
+            "en_casa"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Pasar las láminas y cambiar entre el docente, la lámina y el pizarrón. Lo que está en «Lo que se ve» es lo que ven todos, en el aula y en su casa.",
+          "toca": "«Siguiente lámina», o la miniatura de la escena.",
+          "resultado": "El curso sigue el tema y el docente ve cuál viene.",
+          "comprueba": "El tema en curso está marcado en «Temas». Preguntale a uno de los que están en su casa si se lee la letra más chica."
+        },
+        {
+          "id": "palabra",
+          "nombre": "Dar la palabra al que está en su casa",
+          "quien": [
+            "docente",
+            "ayudante",
+            "en_casa"
+          ],
+          "pantalla": "Trabajo",
+          "que": "El alumno toca la mano en su celular. El docente lo ve arriba de «En casa» y le da la palabra: se lo ve y se lo escucha en el aula.",
+          "toca": "«Dar la palabra» y, cuando terminó, «Terminó».",
+          "resultado": "El que está en su casa participa igual que el del aula.",
+          "comprueba": "El renglón se pone verde y dice «Habla…»."
+        },
+        {
+          "id": "preguntas",
+          "nombre": "Responder preguntas escritas",
+          "quien": [
+            "docente",
+            "ayudante",
+            "en_casa"
+          ],
+          "pantalla": "Trabajo",
+          "que": "El que no tiene buena señal o no se anima a hablar escribe la pregunta. Entre los que tienen la misma duda la votan. El docente responde y la descarta.",
+          "toca": "«Mostrarla» y, al terminar, «Respondida» o «Descartar».",
+          "resultado": "Las dudas se responden en orden, sin perder ninguna.",
+          "comprueba": "La pregunta respondida sale de la lista."
+        },
+        {
+          "id": "ejercicio",
+          "nombre": "Preguntarle a todo el curso",
+          "quien": [
+            "docente",
+            "alumno",
+            "en_casa"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Preguntar si se entendió, o hacer una pregunta con opciones. Los del aula y los de su casa contestan con el celular, sin poner su nombre. El que no tiene celular levanta la mano y se lo suma a ojo.",
+          "toca": "«¿Se entendió?», «A, B, C o D» u «Otra…». Después, «Cerrar y ver» y, cuando ya lo miraste, «Listo».",
+          "resultado": "El docente ve cuántos entendieron y decide si repasa. Al cerrar, los que contestaron ven los totales, sin nombres.",
+          "comprueba": "«Contestaron 20» sube mientras responden. Si queda en cero, «Copiar el enlace para contestar» y mandalo al grupo."
+        },
+        {
+          "id": "consigna",
+          "nombre": "Dar una consigna con tiempo",
+          "quien": [
+            "docente",
+            "alumno",
+            "en_casa"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Escribir qué tienen que hacer y elegir los minutos. En la página de la clase, cada alumno ve la consigna y cuánto falta.",
+          "toca": "«Consigna…», el texto y «5 min», «10 min» o «15 min». Si hace falta, «2 minutos más». Al final, «Listo».",
+          "resultado": "Los del aula y los de su casa trabajan con el mismo reloj, y el docente camina entre los bancos.",
+          "comprueba": "Se lee «Quedan 4:59» y baja. En el celular de un alumno se ve lo mismo."
+        },
+        {
+          "id": "quien",
+          "nombre": "Elegir quién contesta",
+          "quien": [
+            "docente",
+            "alumno"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Que elija el programa, entre los presentes y sin repetir hasta que pasen todos. Así no contestan siempre los mismos. El nombre lo ve solo el docente: no sale en la página ni en la grabación.",
+          "toca": "«¿Quién contesta?».",
+          "resultado": "Un alumno distinto cada vez.",
+          "comprueba": "Dice «Le toca a…». Si pide tomar asistencia, todavía no hay presentes."
+        },
+        {
+          "id": "transmision_aire",
+          "nombre": "Sacar la placa cuando empieza la clase",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Solo si se transmite. Con la cámara puesta en el docente y no en los alumnos, abrir el micrófono y sacar la placa.",
+          "toca": "«Silenciado: abrir» en «Sonido», y después «Salir en vivo» y «Empezar de verdad».",
+          "resultado": "Los que miran ven y oyen la clase desde el principio.",
+          "comprueba": "El botón de arriba cuenta el tiempo en rojo. En el celular, con auriculares, se ve y se oye."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Mirar que siga saliendo",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Solo si se transmite. Mirar el botón al cambiar de tema. Si hay ayudante, mira el celular. El docente no lee el chat de YouTube: las preguntas entran por la clase.",
+          "toca": "El botón «En vivo», que muestra el destino.",
+          "resultado": "Un problema se ve antes de que lo avise una familia.",
+          "comprueba": "El botón está rojo, no amarillo, y el destino dice «en vivo»."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "Si algo sale mal",
+      "pasos": [
+        {
+          "id": "tapar",
+          "nombre": "Tapar la clase",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Se ve a un alumno sin permiso, hay una pelea, alguien se descompone o aparece algo privado en la pantalla.",
+          "que": "Tapar primero y resolver después. La transmisión y la grabación quedan en negro y sin sonido hasta volver.",
+          "toca": "«Tapar la clase» y, cuando pasó, el mismo botón: «Volver a mostrar».",
+          "resultado": "Lo que no tenía que verse deja de verse enseguida.",
+          "comprueba": "«Lo que se ve» queda negro y el botón está rojo. Lo que ya se grabó no se borra: anotá el minuto."
+        },
+        {
+          "id": "sin_sonido",
+          "nombre": "No se escucha al docente",
+          "quien": [
+            "docente",
+            "en_casa"
+          ],
+          "pantalla": "Probar",
+          "cuando": "Los que están en su casa escriben que no escuchan, o la barra del micrófono no se mueve.",
+          "que": "Parar un momento. Fijarse que el micrófono esté enchufado y sin silenciar. Si no vuelve, usar el micrófono de la computadora y hablar cerca.",
+          "toca": "En «Sonido», «Silenciado: abrir» si está en rojo, y el volumen.",
+          "resultado": "Los que están en su casa vuelven a escuchar.",
+          "comprueba": "La barra del micrófono se mueve al hablar y uno de los que están en su casa lo confirma."
+        },
+        {
+          "id": "se_corto",
+          "nombre": "A un alumno se le cortó",
+          "quien": [
+            "docente",
+            "en_casa"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "En «En casa» dice «A … se le cortó».",
+          "que": "Seguir con la clase. El alumno vuelve a tocar el mismo enlace. Si su señal no da, que apague su cámara y pregunte por escrito.",
+          "toca": "Nada, o «Dejar pasar» si vuelve a esperar.",
+          "resultado": "El alumno vuelve sin frenar al resto, y sigue presente en la lista.",
+          "comprueba": "El aviso «A … se le cortó» desaparece."
+        },
+        {
+          "id": "proyector",
+          "nombre": "El proyector no anda",
+          "quien": [
+            "docente",
+            "alumno"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "La pared queda en azul o en negro, pero en la computadora la clase se ve.",
+          "que": "Dar la clase igual: los del aula abren los materiales en el celular desde la página, y los de su casa no notan nada. Revisar el cable en el recreo.",
+          "toca": "«Copiar el enlace de la clase», en «Terminar».",
+          "resultado": "La clase no se frena por el proyector.",
+          "comprueba": "Un alumno del aula abrió la guía en su celular."
+        },
+        {
+          "id": "sin_internet",
+          "nombre": "Se cortó internet",
+          "quien": [
+            "docente",
+            "en_casa"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "A todos los de su casa se les corta a la vez.",
+          "que": "Seguir con los del aula: la grabación queda en la computadora y no necesita internet. Si no vuelve en unos minutos, compartir los datos del celular. Avisar por el grupo que después van a tener la clase.",
+          "toca": "Nada en el programa.",
+          "resultado": "El curso no pierde la hora y los de su casa la ven después.",
+          "comprueba": "Arriba sigue corriendo el tiempo de «Graba»."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "Se corta la transmisión",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Salir en vivo",
+          "cuando": "El botón «En vivo» se pone amarillo y dice «Reconectando», o avisan que no se ve.",
+          "que": "Solo si se transmite. No tocar nada: vuelve a conectar sola y la grabación sigue. Dar la clase. Si no vuelve en unos minutos, avisar por el grupo que la grabación se manda después.",
+          "toca": "Nada al principio. Si hay que explicar, la placa «Dificultades técnicas» en «Salir en vivo».",
+          "resultado": "La transmisión vuelve al mismo enlace y no se pierde nada de la grabación.",
+          "comprueba": "El botón vuelve a rojo y en el celular se ve otra vez."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Al terminar",
+      "pasos": [
+        {
+          "id": "transmision_fin",
+          "nombre": "Terminar el vivo",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Solo si se transmite. Despedirse, poner la placa y contar quince segundos por el atraso. Después terminar, antes de que los alumnos se levanten y pasen frente a la cámara.",
+          "toca": "«Salir en vivo», «Poner la placa» y después «Terminar».",
+          "resultado": "El vivo queda cerrado y nadie ve el aula después de la clase.",
+          "comprueba": "El botón vuelve a decir «Salir en vivo» y en el celular YouTube muestra que terminó."
+        },
+        {
+          "id": "cortar",
+          "nombre": "Dejar de grabar",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Terminar",
+          "que": "Dejar de grabar al terminar de hablar y antes del recreo, para que no queden conversaciones de los alumnos.",
+          "toca": "«Dejar de grabar».",
+          "resultado": "El video queda guardado en la computadora.",
+          "comprueba": "El renglón cambia a «No se está grabando»."
+        },
+        {
+          "id": "preceptoria",
+          "nombre": "Pasarle la asistencia a preceptoría",
+          "quien": [
+            "preceptoria",
+            "docente"
+          ],
+          "pantalla": "Asistencia",
+          "que": "Copiar la asistencia y pegarla en un mensaje o en la planilla. Sale con el día, el curso, el nombre, presente o ausente, si estuvo en su casa y a qué hora se lo marcó. Preceptoría la pasa a su registro.",
+          "toca": "«Copiar para preceptoría».",
+          "resultado": "Preceptoría recibe la asistencia el mismo día, sin pedirla.",
+          "comprueba": "Pegada en una planilla, cada dato cae en su columna."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "falto",
+          "nombre": "Dejarle la clase al que faltó",
+          "quien": [
+            "docente",
+            "falto"
+          ],
+          "pantalla": "Terminar",
+          "que": "Revisar qué materiales se ven y pasar el enlace. El que faltó abre la página en el celular, lee los temas, baja la guía y ve la tarea. Si se le manda el video, van también los minutos de cada tema: así mira solo lo que se perdió. Si la clase salió por YouTube, en la página toca un tema y el video se abre en ese minuto.",
+          "toca": "«Copiar el enlace de la clase» y «Copiar los minutos de cada tema».",
+          "resultado": "El que faltó tiene los temas, los materiales y la tarea en un solo lugar.",
+          "comprueba": "Abrí el enlace en tu celular, con los datos: se ven los temas y se bajan los materiales. No aparece ningún nombre de alumno. Lo que escribiste vos en un título o en un archivo sí se ve.",
+          "falta": "La página publicada con la computadora apagada: hoy funciona mientras la del docente esté prendida. Y un archivo de video por tema: hoy es uno solo, con el minuto de cada uno."
+        },
+        {
+          "id": "familia",
+          "nombre": "Contestar «¿qué hay de tarea?»",
+          "quien": [
+            "familia",
+            "docente"
+          ],
+          "pantalla": "Terminar",
+          "que": "Mandar el mismo enlace al grupo de las familias. Se abre sin registrarse ni instalar nada.",
+          "toca": "«Copiar el enlace de la clase».",
+          "resultado": "La familia lee la tarea sola, sin escribirle al docente a la noche.",
+          "comprueba": "Una persona que no conoce el programa encuentra la tarea en menos de un minuto."
+        },
+        {
+          "id": "transmision_revisar",
+          "nombre": "Revisar lo que quedó en YouTube",
+          "quien": [
+            "docente",
+            "direccion"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Abrir el video, ver que siga «No listado» y mirar los minutos en que se movió la cámara. Si se ve o se nombra a un alumno sin permiso, pasarlo a «Privado» y avisar a la dirección. Lo mismo vale para una grabación subida a mano.",
+          "toca": "El enlace del vivo, en el navegador. La visibilidad se cambia en YouTube Studio.",
+          "resultado": "Queda publicado solo lo que la escuela puede mostrar.",
+          "comprueba": "El enlace se abre desde otra cuenta y el video no aparece al buscarlo en YouTube."
+        },
+        {
+          "id": "repetir",
+          "nombre": "Repetir la clase para otro curso",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Preparar",
+          "que": "Copiar la clase, abrir la copia y cambiar la lista. Antes de pasar el enlace, borrar en la copia lo del otro curso: las grabaciones, las preguntas y la asistencia.",
+          "toca": "«Repetir para otro curso» y «Crear la copia». En la copia, «Asistencia» y «Empezar de cero».",
+          "resultado": "La misma clase, con sus temas y materiales, lista para el otro curso.",
+          "comprueba": "En la copia, la asistencia dice «0 de…», los temas vuelven al primero y la página no muestra preguntas viejas.",
+          "falta": "Una copia para otro curso que deje afuera sola las grabaciones, las preguntas y la lista: hoy se copia todo."
+        }
+      ]
+    }
+  ]
+}

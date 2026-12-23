@@ -1,0 +1,250 @@
+// src/app/oficio/Programa.cpp — los temas del programa, los momentos marcados para recortar y la meta
+//
+// Un momento tiene dos minutos distintos: `desdeSeg`, en la grabación de esta máquina (de ahí se
+// corta), y `vivoSeg`, en el video de la plataforma (de ahí salen los capítulos y los enlaces de la
+// página). Se graba y se transmite desde momentos distintos, así que casi nunca coinciden.
+#include "oficio/Oficio.hpp"
+
+#include "i18n/I18nTexto.hpp"
+
+#include <algorithm>
+#include <utility>
+
+namespace ba::app::oficio {
+namespace {
+using ba::i18n::llenar;
+using ba::i18n::traducir;
+
+constexpr int kDespues = 8; ///< el recorte sigue hasta un rato después de marcarlo
+
+json vacio() {
+    return {{"temas", json::array()}, {"momentos", json::array()}, {"meta", nullptr}, {"vivoDesdeMs", 0}};
+}
+
+/// En qué segundo del vivo cae una hora; -1 si no se estaba transmitiendo.
+std::int64_t enElVivo(std::int64_t ms, std::int64_t vivoDesdeMs) {
+    return ms > 0 && vivoDesdeMs > 0 && ms >= vivoDesdeMs ? (ms - vivoDesdeMs) / 1000 : -1;
+}
+
+/// Un tema nuevo. Con un asterisco adelante es una sorpresa: no sale en la página hasta que se hable de él.
+json temaNuevo(const json& lista, std::string titulo) {
+    const bool sorpresa = titulo.front() == '*';
+    if (sorpresa) {
+        titulo.erase(0, 1);
+        titulo.erase(0, std::min(titulo.find_first_not_of(' '), titulo.size()));
+    }
+    return {{"id", idNuevo(lista, "t")}, {"titulo", titulo}, {"sorpresa", sorpresa}, {"estado", "pendiente"}, {"empezoMs", 0}, {"terminoMs", 0}};
+}
+
+std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
+    std::string e;
+    // Queda anotado: los capítulos se arman después de cortar, cuando ya no se transmite.
+    if (m.transmiteDesdeMs > 0) d["vivoDesdeMs"] = m.transmiteDesdeMs;
+    if (accion == "temas") {
+        json n = json::array();
+        json antes = d["temas"];
+        for (const std::string& l : lineas(texto(a, "texto"))) {
+            json t = temaNuevo(n, l);
+            if (texto(t, "titulo").empty()) continue;
+            // El que ya estaba conserva su hora: corregir la lista en vivo no borra los capítulos.
+            for (auto it = antes.begin(); it != antes.end(); ++it)
+                if (texto(*it, "titulo") == texto(t, "titulo")) {
+                    for (const char* k : {"estado", "empezoMs", "terminoMs"}) t[k] = (*it)[k];
+                    antes.erase(it);
+                    break;
+                }
+            n.push_back(t);
+        }
+        if (n.empty()) return traducir("oficio", "Escribí al menos un tema, uno por línea.");
+        d["temas"] = n;
+        return {};
+    }
+    if (accion == "tema") {
+        if (texto(a, "titulo").empty()) return traducir("oficio", "Falta el título.");
+        if (texto(a, "id").empty()) {
+            const json t = temaNuevo(d["temas"], texto(a, "titulo"));
+            if (texto(t, "titulo").empty()) return traducir("oficio", "Falta el título.");
+            d["temas"].push_back(t);
+            return {};
+        }
+        json* x = pedirPorId(d["temas"], a, e);
+        if (x == nullptr) return e;
+        const json t = temaNuevo(d["temas"], texto(a, "titulo"));
+        if (texto(t, "titulo").empty()) return traducir("oficio", "Falta el título.");
+        (*x)["titulo"] = t["titulo"], (*x)["sorpresa"] = t["sorpresa"];
+        return e;
+    }
+    if (accion == "hablar") { // salta a ese tema, en el orden que salga la charla
+        json* x = pedirPorId(d["temas"], a, e);
+        if (x == nullptr) return e;
+        for (auto& o : d["temas"])
+            if (texto(o, "estado") == "actual" && &o != x) o["estado"] = "hecho", o["terminoMs"] = m.ahoraMs;
+        (*x)["estado"] = "actual", (*x)["empezoMs"] = m.ahoraMs;
+        return {};
+    }
+    if (accion == "siguiente")
+        return avanzar(d["temas"], m.ahoraMs) ? "" : traducir("oficio", "No quedan temas.");
+    if (accion == "reiniciar") {
+        for (auto& o : d["temas"])
+            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
+        return {};
+    }
+    if (accion == "marcar") {
+        // Lo gracioso ya pasó cuando uno lo marca: el recorte arranca `atras` segundos antes.
+        const int atras = std::clamp(entero(a, "atras", 25), 0, 600);
+        const std::int64_t desde = m.ahoraMs - atras * 1000LL;
+        const std::int64_t seg = m.grabaDesdeMs > 0 ? std::max<std::int64_t>(0, (desde - m.grabaDesdeMs) / 1000) : -1;
+        const std::int64_t vivo =
+            m.transmiteDesdeMs > 0 ? enElVivo(std::max(desde, m.transmiteDesdeMs), m.transmiteDesdeMs) : -1;
+        std::string t = texto(a, "titulo");
+        if (t.empty()) {
+            for (const auto& o : d["temas"])
+                if (texto(o, "estado") == "actual") t = texto(o, "titulo");
+            if (t.empty())
+                t = llenar(traducir("oficio", "Momento %1"), {std::to_string(d["momentos"].size() + 1)});
+        }
+        // No sale en la página hasta que alguien lo diga: un apunte rápido puede ser para uno solo.
+        d["momentos"].push_back({{"id", idNuevo(d["momentos"], "k")},
+                                 {"titulo", t},
+                                 {"ms", m.ahoraMs},
+                                 {"desdeSeg", seg},
+                                 {"dura", atras + kDespues},
+                                 {"vivoSeg", vivo},
+                                 {"archivo", m.grabaArchivo},
+                                 {"escena", texto(a, "escena")},
+                                 {"publico", logico(a, "publico", false)}});
+        return {};
+    }
+    if (accion == "momento") {
+        json* x = pedirPorId(d["momentos"], a, e);
+        if (x == nullptr) return e;
+        copiarTextos(*x, a, {"titulo"});
+        if (a.contains("publico")) (*x)["publico"] = logico(a, "publico");
+        if (a.contains("dura")) (*x)["dura"] = std::clamp(entero(a, "dura", 33), 3, 600);
+        if (a.contains("desdeSeg")) {
+            // Correr el principio corre también el minuto del vivo.
+            const int nuevo = std::max(0, entero(a, "desdeSeg"));
+            const std::int64_t corre = nuevo - x->value("desdeSeg", std::int64_t{nuevo});
+            (*x)["desdeSeg"] = nuevo;
+            if (x->value("vivoSeg", -1LL) >= 0) (*x)["vivoSeg"] = std::max<std::int64_t>(0, x->value("vivoSeg", 0LL) + corre);
+        }
+        return {};
+    }
+    if (accion == "borrar_momentos") {
+        d["momentos"] = json::array();
+        return {};
+    }
+    if (accion == "nuevo") {
+        for (auto& o : d["temas"])
+            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
+        d["momentos"] = json::array();
+        d["vivoDesdeMs"] = m.transmiteDesdeMs;
+        return {};
+    }
+    if (accion == "meta") {
+        if (texto(a, "titulo").empty())
+            d["meta"] = nullptr;
+        else
+            d["meta"] = {{"titulo", texto(a, "titulo")},
+                         {"van", std::max(0, entero(a, "van"))},
+                         {"objetivo", std::max(1, entero(a, "objetivo", 100))}};
+        return {};
+    }
+    if (accion == "sumar_meta") {
+        if (!d["meta"].is_object()) return traducir("oficio", "Poné primero la meta.");
+        d["meta"]["van"] = std::max(0, entero(d["meta"], "van") + entero(a, "cuanto", 1));
+        return {};
+    }
+    if (accion == "mover") {
+        mover(d["temas"], texto(a, "id"), entero(a, "lugares"));
+        return {};
+    }
+    if (accion == "quitar") {
+        if (!quitarPorId(d["temas"], texto(a, "id")) && !quitarPorId(d["momentos"], texto(a, "id")))
+            pedirPorId(d["temas"], a, e);
+        return e;
+    }
+    return noConozco(accion);
+}
+
+/// Las marcas de tiempo para la descripción del video. YouTube arma los capítulos si la primera es
+/// 0:00, hay tres o más y ninguna dura menos de diez segundos: las que no llegan no se ponen.
+std::string capitulos(const json& d) {
+    const std::int64_t vivo = d.value("vivoDesdeMs", 0LL);
+    std::vector<std::pair<std::int64_t, std::string>> marcas;
+    for (const auto& t : d["temas"])
+        if (const std::int64_t s = enElVivo(t.value("empezoMs", 0LL), vivo); s >= 0) marcas.emplace_back(s, texto(t, "titulo"));
+    std::sort(marcas.begin(), marcas.end());
+    if (marcas.empty()) return {};
+    std::string out;
+    std::int64_t antes = -10;
+    if (marcas.front().first >= 10) out = "0:00 " + traducir("oficio", "Empezamos"), antes = 0;
+    else marcas.front().first = 0;
+    for (const auto& [s, titulo] : marcas) {
+        if (s - antes < 10) continue;
+        out += (out.empty() ? "" : "\n") + mmss(s) + " " + titulo;
+        antes = s;
+    }
+    return out;
+}
+
+json vista(const json& d, const Momento& m) {
+    json temas = json::array(), todos = json::array(), momentos = json::array(), empezo = json::object();
+    const std::int64_t vivo = d.value("vivoDesdeMs", 0LL);
+    for (const auto& t : d["temas"]) {
+        const bool sorpresa = logico(t, "sorpresa", false);
+        json x = {{"id", t["id"]}, {"titulo", t["titulo"]}, {"estado", t["estado"]}, {"vivoSeg", enElVivo(t.value("empezoMs", 0LL), vivo)}};
+        if (!sorpresa || texto(t, "estado") != "pendiente") temas.push_back(x);
+        x["sorpresa"] = sorpresa;
+        todos.push_back(x);
+        empezo[texto(t, "id")] = t["empezoMs"];
+    }
+    // El nombre del archivo y la escena son de esta máquina: no salen.
+    for (const auto& k : d["momentos"])
+        if (logico(k, "publico", false))
+            momentos.push_back({{"id", k["id"]},
+                                {"titulo", k["titulo"]},
+                                {"ms", k["ms"]},
+                                {"desdeSeg", k["desdeSeg"]},
+                                {"vivoSeg", k.value("vivoSeg", -1LL)}});
+    return {{"temas", temas},
+            {"momentos", momentos},
+            {"meta", d["meta"]},
+            {"privado",
+             {{"temas", todos},
+              {"momentos", d["momentos"]},
+              {"empezo", empezo},
+              {"capitulos", capitulos(d)},
+              {"graba", m.grabaDesdeMs > 0}}}};
+}
+
+json rotulos(const json& v) {
+    json out = json::array();
+    if (v["meta"].is_object())
+        out.push_back({{"grafico", "meta"},
+                       {"valores",
+                        {{"titulo", v["meta"]["titulo"]},
+                         {"van", v["meta"]["van"]},
+                         {"objetivo", v["meta"]["objetivo"]}}}});
+    return out;
+}
+
+json acciones() {
+    return {{"temas", "texto: uno por línea (reemplaza; los que ya estaban conservan su hora). Con * adelante es una sorpresa: la página no lo muestra hasta que se hable de él"},
+            {"tema", "id (para cambiarlo), titulo (con * adelante, sorpresa)"},
+            {"hablar", "id: el tema del que se habla ahora"},
+            {"siguiente", ""},
+            {"marcar", "titulo, atras (segundos antes de ahora, 25), escena, publico (false): marca el momento "
+                       "en la grabación para recortarlo"},
+            {"momento", "id, titulo, desdeSeg, dura (segundos), publico (sale en la página)"},
+            {"borrar_momentos", ""},
+            {"nuevo", "otro programa: los temas vuelven a empezar y se van los momentos; la meta queda"},
+            {"meta", "titulo, van, objetivo (titulo vacío la saca)"},
+            {"sumar_meta", "cuanto"},
+            {"reiniciar", ""},
+            {"mover", "id, lugares"},
+            {"quitar", "id"}};
+}
+} // namespace
+Oficio programa() { return {"programa", vacio, aplicar, vista, rotulos, acciones, ""}; }
+} // namespace ba::app::oficio

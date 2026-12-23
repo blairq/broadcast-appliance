@@ -8,16 +8,27 @@ speaking, the document and the topic, and keeps the recording for whoever could 
 
 - **Invite with a link.** People join from their browser with camera and microphone, with nothing to install. You
   let them in from the waiting room.
-- **Keep to the topics.** The list is always in view, with the one you are discussing marked.
+- **Finish on time.** Each topic has its minutes and who leads it. You see how much is left and what time it will
+  really end.
+- **Write down who does what.** Decisions, tasks with a name and a date, and what was left open. If who or when is
+  missing, it is flagged.
+- **Have the minutes written when you finish.** The full version for everyone and each person's own part. The next
+  meeting starts with what is still pending.
 - **Show the document, the group or whoever is speaking.** You switch with one click.
 - **Keep turns in order.** A speakers' list for when everyone wants to talk at once.
-- **Keep the recording on your own computer.** And share the documents on a page when you finish.
+- **Add captions with one button.** What is said in the room appears as text for anyone who needs to read it.
+- **Know before you start that all is ready.** Microphone, camera, link and room to record, with what to do if
+  something is missing.
+- **Keep the recording on your own computer.** People who joined with the link can see it is being recorded.
+- **Give each meeting its own page.** Topics with their times, documents, decisions and everyone's tasks, only for
+  people with the link. Whoever missed it catches up there.
+- **Keep it off the internet.** Streaming is a separate step, chosen on purpose.
 - **Ask for what you need in plain words.** "Set up Monday's meeting with the pending topics", "What was left
   pending from last Monday?". The built-in assistant does it.
 
-## Start from a meeting, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from a meeting, not from a blank screen
 
 | Template | When to use it |
 |---|---|
@@ -26,8 +37,8 @@ speaking, the document and the topic, and keeps the recording for whoever could 
 | **Board** | Topics, documents and minutes |
 | **Present to a client** | Your screen and your camera |
 
-Your meetings appear on the start screen, ready to repeat. Five steps take you from the documents to the
-recording: prepare, invite, test, meeting, finish.
+Your meetings appear on the start screen, ready to repeat. Five steps take you from the topics to the
+minutes: prepare, invite, test, meeting, finish.
 
 Four themes change the whole look with one click: Coral, Forest, Plum and Night.
 

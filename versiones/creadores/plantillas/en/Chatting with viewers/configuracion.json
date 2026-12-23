@@ -1,0 +1,9 @@
+{
+ "descripcion": "You and the messages from your viewers, with the goal on screen.",
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "charla-chat",
+  "icono": "❝",
+  "orden": 26
+ }
+}

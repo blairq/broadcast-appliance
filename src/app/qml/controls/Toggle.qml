@@ -16,17 +16,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Theme.redondeo(height / 2)
         color: t.checked ? Theme.accent : Theme.velo(0.12)
         border.color: t.checked ? Theme.accentSoft : Theme.velo(0.18)
         Behavior on color { ColorAnimation { duration: 150 } }
         Rectangle {
             width: parent.height - 6
             height: width
-            radius: width / 2
+            radius: Theme.redondeo(width / 2)
             y: 3
             x: t.checked ? parent.width - width - 3 : 3
-            color: "white"
+            color: t.checked ? Theme.sobre(Theme.accent) : Theme.panel; border.color: t.checked ? "transparent" : Theme.velo(0.3)
             Behavior on x { SpringAnimation { spring: 6; damping: 0.45 } }
         }
     }

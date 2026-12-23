@@ -1,6 +1,7 @@
 // La ventana de quien transmite un partido o un torneo.
 // Solo los pasos: la ventana es Guiada.qml.
 import QtQuick
+import "trabajo"
 
 Guiada {
     inicio: ({
@@ -28,45 +29,54 @@ Guiada {
             "torneo": [qsTr("Torneo"), qsTr("Varios partidos y tabla de posiciones")]
         }
     })
+    /// El torneo cargado: de acá salen el título del vivo y lo que hace el botón grande.
+    readonly property TorneoDatos torneo: TorneoDatos {}
+    function prepararEn(n) { paso = n; preparando = true }
+    transmision: ({
+        // Uno para toda la jornada, o el del partido que se juega o el que sigue.
+        titulo: !torneo.t ? "" : torneo.porPartido && torneo.enMarcador
+                ? qsTr("%1 - %2 · %3", "título del vivo").arg(torneo.nombre(torneo.enMarcador, "local")).arg(torneo.nombre(torneo.enMarcador, "visitante")).arg(torneo.t.nombre) : torneo.t.nombre,
+        privacidad: "unlisted",
+        avisoPublico: qsTr("Cualquiera va a poder verlo y encontrarlo. Si juegan menores, dejalo «No listado» y pasá el enlace a las familias."),
+        espera: qsTr("Ya arranca el partido"), conEspera: true, grabar: true
+    })
     trabajo: ({
-        centro: ["Programa"], abajo: "Escenas", derecha: ["Marcador", "Momentos"],
-        titulos: { Momentos: qsTr("El partido") },
-        empezar: qsTr("Empezar el partido"), seguir: qsTr("Repetición"), principal: "repetir",
-        pedido: qsTr("Entró el 14 por el 9 en Unión Sur")
+        centro: ["Programa", "TorneoResultados", "TorneoLlave", "TorneoTabla"], abajo: "Escenas", derecha: ["TorneoPartido"],
+        titulos: { TorneoResultados: qsTr("Resultados"), TorneoLlave: qsTr("Llave"), TorneoTabla: qsTr("Posiciones"), TorneoPartido: qsTr("El partido") },
+        empezar: qsTr("Empezar el partido"), seguir: qsTr("Siguiente"),
+        // Sin torneo cargado, a cargarlo; sin partidos por jugar, a pasar los resultados.
+        principal: () => torneo.sigue || (torneo.t ? { texto: qsTr("Pasar los resultados"), icono: "✓", activo: true, confirmar: "", hace: () => prepararEn(pasos.length - 1) }
+                                                   : { texto: qsTr("Cargar los equipos"), icono: "→", activo: true, confirmar: "", hace: () => prepararEn(0) }),
+        pedido: qsTr("Pasá el partido de las 15 a las 15:30 y avisá en la página")
     })
     pasos: [
-        { titulo: qsTr("Preparar"),
-          ayuda: qsTr("Creá el partido desde la plantilla y conectá las cámaras."),
+        { titulo: qsTr("Equipos"),
+          ayuda: qsTr("Pegá los equipos y elegí cómo se juega. El programa arma los partidos, la tabla y la llave."),
+          piezas: [ { que: "trabajo:TorneoArmar", ancho: 1 } ] },
+        { titulo: qsTr("Cámaras"),
+          ayuda: qsTr("Conectá las cámaras. Un celular entra con el enlace de invitado: ponelo de costado y con el cargador."),
           piezas: [
-            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus partidos"), ancho: 1 },
-              { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 } ] ] },
+            { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
+            [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 },
+              { que: "tarjeta:Guests", titulo: qsTr("Celulares a distancia"), ancho: 2 } ] ] },
         { titulo: qsTr("Relato"),
-          ayuda: qsTr("Pasá el enlace a los relatores que están a distancia y nivelá las voces con el ambiente."),
+          ayuda: qsTr("Pasá el enlace a quien relata. Que hable fuerte un momento, y dejá el ambiente por debajo de la voz."),
           piezas: [
             [ { que: "tarjeta:Guests", titulo: qsTr("Relatores a distancia"), ancho: 1 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ],
             { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
-        { titulo: qsTr("Partido"),
-          ayuda: qsTr("Tocá una escena para cambiar de cámara. El marcador y los goles están en el guion."),
-          piezas: [
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-              { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
-              { que: "tarjeta:Ptz", titulo: qsTr("Cámara"), ancho: 2 } ] ] },
-        { titulo: qsTr("Marcador"),
-          ayuda: qsTr("Cambiá los tantos y el tiempo de juego en los textos de la escena."),
-          piezas: [
-            { que: "pagina:rotulos", ancho: 1 } ] },
         { titulo: qsTr("Entretiempo"),
-          ayuda: qsTr("Poné la música, los videos y los patrocinadores."),
+          ayuda: qsTr("Dejá lista la música, los videos y los patrocinadores."),
           piezas: [
-            { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-            [ { que: "control:PanelPlaylist", titulo: qsTr("Música y videos"), ancho: 2 },
-              { que: "tarjeta:Carrusel", titulo: qsTr("Láminas"), ancho: 2 } ] ] },
+            { que: "control:PanelPlaylist", titulo: qsTr("Música y videos"), ancho: 1 },
+            { que: "tarjeta:Carrusel", titulo: qsTr("Patrocinadores"), ancho: 1 } ] },
+        { titulo: qsTr("Página"),
+          ayuda: qsTr("Es la que miran las familias: el vivo, la llave, la tabla y los resultados. Copiá el enlace y pasalo por WhatsApp."),
+          piezas: [ { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 1 } ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la transmisión y la grabación."),
+          ayuda: qsTr("Terminá el vivo y la grabación, y pasá los resultados."),
           piezas: [
-            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 2 } ] }
+            { que: "trabajo:TorneoCierre", titulo: qsTr("Para pasar"), ancho: 3 },
+            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 } ] }
     ]
 }

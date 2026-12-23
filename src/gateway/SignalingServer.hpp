@@ -285,6 +285,8 @@ class SignalingServer {
     /// una llamada directa a un proceso que no esta se pierde, y el que se
     /// acredito ya guardo el telefono.
     std::vector<std::string> tomarAcreditaciones();
+    /// Los que se inscribieron desde la página del evento: [{nombre, correo}]. Vacía el buzón.
+    nlohmann::json tomarInscripciones();
 
     /// La imagen de fondo, en memoria. Se guarda ACA y no se manda a cada
     /// telefono dentro del JSON: son doscientos telefonos pidiendo cada tres
@@ -719,11 +721,17 @@ class SignalingServer {
     std::mutex eventoCacheM_;
     std::string eventoCache_, eventoCacheVivos_;
     std::int64_t eventoCacheMs_ = 0;
+    /// ¿El evento publicado tiene algo que se ve solo con la clave del enlace?
+    static bool eventoTieneReservado(const nlohmann::json& evento);
+    /// La clave que trae el enlace de la página (/#k=…): la del público del evento.
+    bool claveDePaginaVale(const std::string& k) const;
     std::pair<std::string, std::string> eventoPublicoCacheado();
     nlohmann::json eventoWeb_ = nlohmann::json::object();
     /// Hay sitio del evento para mostrar (activo y su carpeta existe).
     bool eventoWebActivo(std::string* dir = nullptr) const;
     std::vector<std::string> acreditaciones_;
+    std::vector<nlohmann::json> inscripciones_;
+    std::map<std::uint32_t, std::pair<int, std::int64_t>> inscripcionesPorIp_; ///< cuántas y desde cuándo
     std::string fondoBytes_;
     std::string fondoTipo_;
     ShareStore& shares_;

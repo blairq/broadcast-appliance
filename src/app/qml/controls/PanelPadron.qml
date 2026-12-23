@@ -4,7 +4,7 @@
 // entra por la sala— y eso es lo que hace que «¿quiénes están?» tenga quien lo
 // conteste en un evento híbrido.
 //
-// El código de cuatro símbolos es el de votante: se le dice al acreditarlo, y
+// El código de seis símbolos es el de votante: se le dice al acreditarlo, y
 // en una votación formal es lo que identifica, porque el teléfono no alcanza
 // (se borra el sitio y se vota de nuevo).
 import QtQuick
@@ -15,6 +15,7 @@ import "."
 
 Item {
     id: raiz
+    AbrePanel { pieza: raiz; paneles: ({ anotar: altaDlg }) }
 
     readonly property var guionVm: Studio.evento.guionVm
     readonly property var padronVm: Studio.evento.padronVm
@@ -39,8 +40,8 @@ Item {
             visible: !!q.configurado
             Layout.fillWidth: true
             implicitHeight: 46
-            radius: 10
-            color: q.hay_quorum ? Qt.rgba(0.18, 0.8, 0.44, 0.18) : Qt.rgba(1, 0.23, 0.19, 0.18)
+            radius: Theme.redondeo(10)
+            color: q.hay_quorum ? Qt.alpha(Theme.ok, 0.18) : Qt.alpha(Theme.live, 0.18)
             border.color: q.hay_quorum ? Theme.ok : Theme.live
             Text {
                 anchors.centerIn: parent

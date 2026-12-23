@@ -84,7 +84,7 @@ std::vector<Rol> deFabrica() {
         // hay que hacer. No saca nada al aire: arma la tira y queda ahi.
         // `totems`: qué se le pregunta a la gente al registrarse es parte de armar el evento.
         x.categorias = {"evento",   "padron", "preguntas", "medios",  "prompter",
-                        "graficos", "qr",     "operador",  "rostros", "laminas", "totems"};
+                        "graficos", "qr",     "operador",  "rostros", "laminas", "totems", "oficio"};
         x.disparadores = {}; // no se dispara solo: lo llama quien organiza
         x.prompt = promptDe("organizador");
         x.aparte = true; // un encargo grande, con su juego: en su sesión (ver Rol::aparte)
@@ -187,6 +187,10 @@ const std::set<std::string>& Roles::juegoDelAsistente() {
         "ventanas", "operador", "medios", "recetas", "audio", "audio_rack", "config", "sistema", "equipo",
         "entradas", "alertas", "pantallas", "evento", "prompter", "qr", "cuentas", "asistente", "youtube", "publico",
         "twitch", "facebook", "padron", "preguntas", "laminas", "totems", "identidad",
+        // La herramienta central de cada versión (el torneo, el cancionero, la agenda…).
+        "oficio",
+        // La línea de tiempo del evento: los prompts mandan a usar linea_ver, linea_editar y linea_ajustar.
+        "linea",
         // El grafo de video (tarjetas, módulos de GStreamer, controladores,
         // compositor, relojes y sincronía) y las cámaras PTZ: armar bien un
         // pipeline es justo lo que el operador le va a pedir. Faltaban, y la

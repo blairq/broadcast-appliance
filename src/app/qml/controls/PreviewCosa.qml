@@ -26,8 +26,8 @@ Rectangle {
     /// Lo que se arma en vivo: la elegida, después de la pausa.
     property string idEnVivo: ""
 
-    color: "black"
-    radius: 8
+    color: Theme.cajaDeVideo
+    radius: Theme.redondeo(8)
     clip: true
 
     Timer { id: pausa; interval: 280; onTriggered: pv.idEnVivo = pv.itemId }

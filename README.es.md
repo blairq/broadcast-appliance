@@ -50,6 +50,34 @@ un estudio completo, y el asistente es una persona más en los controles.
 Está hecho para seguir al aire: un supervisor reinicia lo que falla sin cortar la transmisión, y después de un corte
 de luz todo vuelve como estaba.
 
+## Diez versiones, un motor
+
+El mismo estudio viene también en diez versiones, cada una para un trabajo, con su inicio, sus plantillas y su estilo.
+Están en beta, como el estudio, y sus instaladores están en camino.
+
+<table>
+  <tr>
+    <td width="50%"><img alt="OurClass" src="versiones/maestros/docs/screenshots/es/start.jpg"><br><strong>OurClass</strong><br>Clases en el aula y en casa</td>
+    <td width="50%"><img alt="OurMeet" src="versiones/reuniones/docs/screenshots/es/start.jpg"><br><strong>OurMeet</strong><br>Reuniones de trabajo</td>
+  </tr>
+  <tr>
+    <td width="50%"><img alt="OurCouncil" src="versiones/gobierno/docs/screenshots/es/start.jpg"><br><strong>OurCouncil</strong><br>Concejos, legislaturas y comisiones</td>
+    <td width="50%"><img alt="OurWorship" src="versiones/iglesias/docs/screenshots/es/start.jpg"><br><strong>OurWorship</strong><br>Misas, cultos y celebraciones</td>
+  </tr>
+  <tr>
+    <td width="50%"><img alt="OurAssembly" src="versiones/asambleas/docs/screenshots/es/start.jpg"><br><strong>OurAssembly</strong><br>Asambleas con votación</td>
+    <td width="50%"><img alt="OurSummit" src="versiones/conferencias/docs/screenshots/es/start.jpg"><br><strong>OurSummit</strong><br>Conferencias y charlas</td>
+  </tr>
+  <tr>
+    <td width="50%"><img alt="OurShow" src="versiones/creadores/docs/screenshots/es/start.jpg"><br><strong>OurShow</strong><br>Podcasts, juegos y vivos</td>
+    <td width="50%"><img alt="OurMatch" src="versiones/deportes/docs/screenshots/es/start.jpg"><br><strong>OurMatch</strong><br>Partidos y torneos</td>
+  </tr>
+  <tr>
+    <td width="50%"><img alt="OurSigns" src="versiones/senaletica/docs/screenshots/es/start.jpg"><br><strong>OurSigns</strong><br>Carteles en las pantallas de un lugar</td>
+    <td width="50%"><img alt="OurCeremony" src="versiones/actos/docs/screenshots/es/start.jpg"><br><strong>OurCeremony</strong><br>Actos escolares y oficiales</td>
+  </tr>
+</table>
+
 ## Inicio rápido
 
 1. **Bajá** el [último release](https://github.com/blairq/broadcast-appliance/releases/latest): `.zip` para Windows,

@@ -1,0 +1,9 @@
+/* Lo escribe tools/web/temas.py con los temas de Deportes.qml: no se edita. */
+@font-face { font-family: "Titulo"; src: url("letras/SairaCondensed-Bold.ttf"); font-weight: 1 999; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Saira-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Saira-Bold.ttf"); font-weight: 700; font-display: swap; }
+:root { --peso-titulo: 700; }
+:root, html[data-tema="cancha"] { --fondo: #ffffff; --tinta: #0c2416; --tenue: #48604f; --principal: #137a3e; --sobre-principal: #ffffff; --acento: #ffe14a; --sobre-acento: #0c2416; --tarjeta: #eff7f1; --linea: #cfe3d5; --fuerte: #137a3e; --ilustracion: url("img/cancha.jpg"); color-scheme: light; }
+html[data-tema="ladrillo"] { --fondo: #fffcfa; --tinta: #2e160c; --tenue: #6d5347; --principal: #b5502a; --sobre-principal: #fff5ef; --acento: #ffd84d; --sobre-acento: #2e1f02; --tarjeta: #faf0ea; --linea: #ecd6ca; --fuerte: #b5502a; --ilustracion: url("img/ladrillo.jpg"); color-scheme: light; }
+html[data-tema="azul"] { --fondo: #fbfdff; --tinta: #0c2136; --tenue: #4a6076; --principal: #0f62a8; --sobre-principal: #f2f9ff; --acento: #ffd23f; --sobre-acento: #1f1902; --tarjeta: #edf5fc; --linea: #cbdff0; --fuerte: #0f62a8; --ilustracion: url("img/azul.jpg"); color-scheme: light; }
+html[data-tema="estadio"] { --fondo: #0a1410; --tinta: #eef7f1; --tenue: #9db8a9; --principal: #14402b; --sobre-principal: #effaf3; --acento: #c8f542; --sobre-acento: #131c02; --tarjeta: #11211a; --linea: #264536; --fuerte: #c8f542; --ilustracion: url("img/estadio.jpg"); color-scheme: dark; }

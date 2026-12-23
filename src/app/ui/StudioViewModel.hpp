@@ -190,6 +190,12 @@ class QrViewModel;
 class PersonasViewModel;
 class Seguidor;
 class PublicoViewModel;
+class OficioViewModel;
+class EnlaceAsamblea;
+namespace oficio {
+struct Momento;
+class Cortador;
+}
 class CarruselViewModel;
 class MediosViewModel;
 class RegistroViewModel;
@@ -414,6 +420,10 @@ class StudioViewModel : public QObject {
     Q_PROPERTY(QObject* totems READ totems CONSTANT)
     /// Las preguntas del publico y la urna (viven en B; esto las trae).
     Q_PROPERTY(QObject* publico READ publico CONSTANT)
+    /// La herramienta central de esta versión: el torneo, el cancionero, la agenda… (ui/OficioViewModel).
+    Q_PROPERTY(QObject* oficio READ oficioQml CONSTANT)
+    /// Separa una parte de la grabación en su propio archivo (oficio/Cortador): {trabajos, ocupado, cortar()}.
+    Q_PROPERTY(QObject* cortador READ cortadorQml CONSTANT)
     /// Los archivos del operador: musica, videos, imagenes, presentaciones.
     Q_PROPERTY(QObject* medios READ medios CONSTANT)
     /// La playlist de medios (T46).
@@ -702,6 +712,9 @@ class StudioViewModel : public QObject {
     /// null con el módulo «totems» apagado (o en una versión que no lo trae).
     TotemsViewModel* totemsVm() const;
     QObject* publico() const;
+    QObject* oficioQml() const;
+    QObject* cortadorQml() const;
+    OficioViewModel& oficio() { return *oficio_; }
     QObject* medios() const;
     QObject* carruseles() const;
     QrViewModel& qrVm() { return *qr_; }
@@ -894,6 +907,9 @@ class StudioViewModel : public QObject {
     std::unique_ptr<sala::GuardadoEnEvento> urnaEvento_, preguntasEvento_;
     std::unique_ptr<PersonasViewModel> personas_;
     std::unique_ptr<PublicoViewModel> publico_;
+    std::unique_ptr<OficioViewModel> oficio_; ///< usa rotulador_, conference_ y evento_: va después
+    std::unique_ptr<oficio::Cortador> cortador_;
+    std::unique_ptr<EnlaceAsamblea> enlaceAsamblea_; ///< usa oficio_, evento_ y conference_: va después
     bool publicoPorWeb_ = false; ///< la cola del público se consulta porque el evento tiene página
     std::unique_ptr<MediosViewModel> medios_;
     std::unique_ptr<medios::Playlist> playlist_;
@@ -950,6 +966,8 @@ class StudioViewModel : public QObject {
     std::unique_ptr<AvisoFueraDeUi> avisoFueraDeUi_;
     /// Los conectados que se cortan al cerrar: sala + sesión remota.
     int personasConectadas() const;
+    /// La hora, el huso y lo que se está grabando, para las acciones del oficio.
+    oficio::Momento momentoDelOficio() const;
     /// Las salidas: el conmutador de escenas de cada una, el FTB y la placa, la activa
     /// (ui/SalidasViewModel). Lo que usa sus conmutadores (el respaldo de entradas) va
     /// más abajo.

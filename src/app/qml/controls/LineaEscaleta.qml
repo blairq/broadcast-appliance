@@ -55,7 +55,7 @@ Item {
         width: 240
         height: 30
         radius: 5
-        color: Qt.rgba(0.96, 0.72, 0.24, 0.30)
+        color: Qt.alpha(Theme.amber, 0.30)
         border.color: Theme.amber
         Drag.active: paso !== ""
         Drag.keys: ["paso-linea"]
@@ -197,8 +197,8 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 28
-                radius: 6
-                color: soltarBloque.containsDrag ? Qt.rgba(0.96, 0.72, 0.24, 0.18) : Theme.velo(0.06)
+                radius: Theme.redondeo(6)
+                color: soltarBloque.containsDrag ? Qt.alpha(Theme.amber, 0.18) : Theme.velo(0.06)
                 border.color: bloque.modelData.pendiente ? Theme.amber : "transparent"
                 // Soltado acá: al principio del bloque.
                 DropArea {
@@ -352,7 +352,7 @@ Item {
                             Layout.preferredWidth: entraTxt.implicitWidth + 10
                             Layout.preferredHeight: 18
                             radius: 3
-                            color: fila.p.entra === "go" ? Theme.velo(0.08) : Qt.rgba(0.96, 0.72, 0.24, 0.16)
+                            color: fila.p.entra === "go" ? Theme.velo(0.08) : Qt.alpha(Theme.amber, 0.16)
                             Text {
                                 id: entraTxt
                                 anchors.centerIn: parent
@@ -428,7 +428,7 @@ Item {
             height: grilla.cellHeight
             Rectangle {
                 anchors { fill: parent; margins: 5 }
-                radius: 6
+                radius: Theme.redondeo(6)
                 color: esc.fondoDeEstado(celda.modelData.estado)
                 border.width: celda.modelData.estado === "futuro" ? 0 : 2
                 border.color: celda.modelData.estado === "alAire" ? Theme.live : Theme.amber

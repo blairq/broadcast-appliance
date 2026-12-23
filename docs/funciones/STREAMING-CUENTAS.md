@@ -51,6 +51,15 @@ Desconectar y ✕ (quitar). «+ Cuenta» suma otra.
   stream, se crea uno y se enlaza) y queda guardado como cualquier destino: la URL en
   `destinos.json` y la clave cifrada como `stream-<id>`. Arrancar, cortar y volver tras un
   corte de luz no necesitan la red para la clave.
+- La ventana «Salir en vivo» (`controls/DialogoTransmitir.qml`) arranca todos los destinos tildados y muestra cómo va
+  cada uno; «Terminar» los corta. Cada oficio le dice lo suyo con `transmision` en su ventana.
+- Al crear un vivo se le pone título y, en YouTube y Facebook, descripción. La imagen y la fecha, solo en YouTube. En
+  Twitch el vivo es el canal: solo el título.
+- Se crea «no listado» (en Facebook, en prueba) salvo que el oficio diga otra cosa. Ir público, o salir a un vivo del
+  que no se sabe quién lo ve, pregunta antes; `avisoPublico: ""` lo saca donde lo normal es transmitir para todos.
+- Los vivos de YouTube se crean sin detención automática: con ella, YouTube los cierra al minuto de un corte de
+  internet y no se retoman. Cuando alguien corta un destino, el programa cierra su vivo (`cerrarCortados`); si se
+  cayó solo, queda abierto y la señal vuelve al mismo.
 - YouTube: un vivo sin inicio automático pasa solo a «en vivo» cuando YouTube ya recibe la
   señal (lo mismo que hace la página).
 - Facebook: los vivos creados quedan en prueba (sin publicar) salvo privacidad «public».

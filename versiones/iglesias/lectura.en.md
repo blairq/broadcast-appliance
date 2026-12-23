@@ -6,28 +6,34 @@ beforehand, and during the service you only press "Next".
 
 ## What you can do
 
-- **Show lyrics and readings at the right moment.** Load them as slides and go through them with one button.
-- **Follow the service moment by moment.** Each part is listed with how long it takes, so whoever helps today
-  knows what comes next.
-- **Put the songs in order beforehand.** With the sound levels at hand.
-- **Switch between the altar, the lectern and the rest with one click.** Each camera is a thumbnail.
-- **Reach those who could not come.** Stream to YouTube or Facebook, record the service and share a page with the
-  families.
-- **Ask for what you need in plain words.** "Find Sunday's readings and put them in order", "Make the psalm's text
-  larger". The built-in assistant does it.
+- **Show lyrics one verse at a time.** Repeat the chorus, skip a verse or clear the screen with one button.
+- **Save each song once.** It is there every week; today's order is put together by picking.
+- **Protect the silences.** Mark the moments of prayer: the screen stays clear and nothing comes up by mistake.
+- **Settle the weekly stream.** Enter the day and time once, and the stream for the next service is set up on YouTube
+  or Facebook. Going live is up to you.
+- **Repeat last week.** One tap gets it ready for the next date, back at the start.
+- **Finish calmly.** Picture and sound are covered before you end, so nobody hears the chat afterwards.
+- **Stream in private.** A wedding or a funeral goes to YouTube with a link that only its guests receive,
+  and its page is closed too.
+- **Offer a page to follow the service.** The video, the order, the notices and the times, with text people can
+  enlarge. The office fills it in on one simple sheet.
+- **Hand over to someone else.** A nine-point list says what is missing before you start, for whoever is doing it
+  for the first time.
+- **Ask for what you need in plain words.** "Find this week's readings and put them in order", "Add an opening
+  song". The built-in assistant does it.
+
+{{trabajo}}
 
 ## Start from a service, not from a blank screen
 
-{{inicio}}
-
 | Template | When to use it |
 |---|---|
-| **Mass** | Readings, hymns and homily |
+| **Service** | Songs, readings and a message, in your community's own order |
 | **Worship service** | Lyrics on screen and a message |
+| **Mass** | Readings, hymns and homily |
 | **Wedding** | Entrance, vows and family far away |
-| **Another service** | Baptism, prayer or patron saint's day |
 
-Five steps take you from the readings to the recording: prepare, music, test, celebrate, finish.
+Six steps take you from the songs to the recording: prepare, music, the stream, test, celebrate, finish.
 
 Four themes change the whole look with one click: Stained glass, Advent, Stone and Vigil.
 

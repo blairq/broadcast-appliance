@@ -37,7 +37,7 @@
 # especializada llama a ESTE archivo (workflow_call) con su version.json y contra que commit
 # de la base compilar. Corren los mismos jobs sobre la base, con su archivo al lado en
 # derivada/; lint y sanitizers no, que son del codigo y ya corrieron aca. La plantilla del
-# que llama: versiones/plantilla/.github/workflows/compilar.yml.
+# que llama: versiones/plantilla/.github/workflows/build.yml.
 #
 # Tambien se puede compilar en una maquina propia y subir de ahi, sin gastar
 # nada: make publicar-linux / publicar-win (en Linux) y make publicar-macos

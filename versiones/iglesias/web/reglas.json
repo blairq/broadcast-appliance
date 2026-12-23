@@ -1,0 +1,8 @@
+{
+  "ocultar": [
+    "oradores",
+    "asistencia",
+    "preguntas.*.nombre"
+  ],
+  "con_clave": []
+}

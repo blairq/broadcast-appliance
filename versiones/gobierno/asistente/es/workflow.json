@@ -1,0 +1,176 @@
+{
+  "titulo": "Una sesión, del orden del día al acta",
+  "objetivo": "Llevar una sesión, una comisión, una audiencia o un acto de gobierno según su reglamento, a la vista de los vecinos.",
+  "resultado": "El acta con presentes, votos y resultados, el video y los expedientes publicados.",
+  "roles": [
+    {
+      "id": "secretaria",
+      "nombre": "Secretaría",
+      "que": "Carga el orden del día y los expedientes, acredita y prepara el acta."
+    },
+    {
+      "id": "presidencia",
+      "nombre": "Presidencia",
+      "que": "Abre la sesión, da la palabra y anuncia las votaciones. Es quien decide."
+    },
+    {
+      "id": "operador",
+      "nombre": "Operador",
+      "que": "Maneja cámaras, rótulos, grabación y transmisión."
+    },
+    {
+      "id": "integrante",
+      "nombre": "Integrante",
+      "que": "Ocupa una banca, pide la palabra y vota."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir qué se convoca",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir sesión, comisión, audiencia pública o acto, o repetir la anterior, y decir fecha, hora y lugar.",
+          "resultado": "Un proyecto con las partes que pide el reglamento."
+        },
+        {
+          "id": "orden",
+          "nombre": "Cargar el orden del día",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Orden del día",
+          "que": "Pegar los puntos, en orden, con la mayoría que necesita cada uno.",
+          "resultado": "Los puntos listos para los rótulos, la votación y el acta."
+        },
+        {
+          "id": "expedientes",
+          "nombre": "Sumar los expedientes",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Preparar",
+          "que": "Cargar cada expediente o dictamen y relacionarlo con su punto.",
+          "resultado": "Cada punto con sus documentos.",
+          "falta": "El estado de cada expediente: en comisión, con dictamen o tratado."
+        },
+        {
+          "id": "bancas",
+          "nombre": "Revisar las bancas",
+          "quien": [
+            "secretaria",
+            "operador"
+          ],
+          "pantalla": "Acreditar",
+          "que": "Cargar a los integrantes con su bloque y su banca, y apuntar una cámara a cada una.",
+          "resultado": "La sala como está en la realidad."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Ensayar",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Probar micrófonos, cámaras, un integrante a distancia y un voto de prueba, y después anularlo.",
+          "resultado": "Todo probado, sin restos de la prueba."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "acreditar",
+          "nombre": "Acreditar y contar el quórum",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Acreditar",
+          "que": "Marcar quién llegó, dejar pasar a los que participan a distancia y avisarle a la presidencia si hay quórum.",
+          "resultado": "Los presentes y el quórum, con su hora."
+        },
+        {
+          "id": "abrir",
+          "nombre": "Abrir la sesión",
+          "quien": [
+            "presidencia",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Con la orden de la presidencia, empezar la transmisión y la grabación, y abrir.",
+          "resultado": "La sesión abierta, al aire y grabándose."
+        },
+        {
+          "id": "tratar",
+          "nombre": "Tratar cada punto",
+          "quien": [
+            "presidencia",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Pasar al punto, dar la palabra en orden y mostrar a quien habla con su nombre y su bloque.",
+          "resultado": "Cada punto con sus oradores y su tiempo."
+        },
+        {
+          "id": "votar",
+          "nombre": "Votar",
+          "quien": [
+            "presidencia",
+            "integrante",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Abrir la votación cuando la presidencia la anuncia, cerrarla y mostrar el resultado que proclama.",
+          "resultado": "El resultado de cada punto, con la mayoría que pedía.",
+          "falta": "El voto de cada banca sobre el dibujo del recinto."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Cortar la transmisión",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Cuando la presidencia levanta la sesión, cortar la transmisión y la grabación.",
+          "resultado": "El video completo."
+        },
+        {
+          "id": "acta",
+          "nombre": "Hacer el acta",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Terminar",
+          "que": "Generar el borrador, controlar presentes, votos y mayorías, y pasarlo a la firma.",
+          "resultado": "El acta lista para firmar."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Publicar",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Terminar",
+          "que": "Dejar en la página el orden del día, los expedientes y el video.",
+          "resultado": "Cualquier vecino puede ver qué se trató.",
+          "falta": "Cómo votó cada banca, punto por punto, en la página."
+        }
+      ]
+    }
+  ]
+}

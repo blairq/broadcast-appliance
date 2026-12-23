@@ -1,0 +1,18 @@
+{
+ "consolas": {},
+ "credenciales": {},
+ "gracia_s": 120,
+ "vistas": [
+  {
+   "fuente": "programa",
+   "id": "a",
+   "nombre": "Main output"
+  },
+  {
+   "fuente": "Chamber · Wide shot",
+   "id": "b",
+   "nombre": "The chamber"
+  }
+ ],
+ "voto_s": 60
+}

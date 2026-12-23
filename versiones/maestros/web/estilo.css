@@ -1,0 +1,64 @@
+/* OurClass: la tapa del cuaderno a un lado, siempre a la vista, y las hojas al otro. */
+body { font-size: 18px; }
+.tapa { --vivo: #ff5340; color: #fff; background: #16263a var(--ilustracion) center bottom / cover no-repeat; min-height: 76vh; min-height: 76svh; padding: 28px var(--lado); }
+.tapa-texto { max-width: 34rem; }
+.tapa h1 { font-size: clamp(2.5rem, 11vw, 3.6rem); line-height: 1; }
+.tapa-datos { display: grid; gap: 12px; margin-top: 16px; }
+.materia { font-weight: 700; font-size: 1.2rem; }
+.objetivo { font-size: 1.1rem; line-height: 1.45; }
+.cuando { font-weight: 700; }
+main > section { padding: clamp(32px, 5vw, 56px) var(--lado) 0; }
+main > section:last-child { padding-bottom: 72px; }
+main { padding-bottom: 64px; }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); margin-bottom: 18px; }
+
+@media (min-width: 960px) {
+  body { display: grid; grid-template-columns: minmax(340px, 38vw) minmax(0, 1fr); }
+  .tapa { position: sticky; top: 0; height: 100vh; min-height: 0; padding: 44px 40px; }
+  .tapa h1 { font-size: clamp(2.8rem, 4.6vw, 4.6rem); }
+  .hojas { --lado: clamp(32px, 4vw, 64px); min-width: 0; }
+  main { max-width: 980px; }
+}
+
+/* La consigna: lo primero que tiene que ver un alumno que entra en medio de la clase. */
+.ahora[id] { padding: 0; }
+.consigna { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 36px; background: var(--a); color: var(--sa); padding: 26px var(--lado); }
+.consigna > div { flex: 1 1 280px; }
+.consigna h2 { margin: 0 0 6px; }
+.cuenta { font: 700 clamp(3.4rem, 9vw, 5.6rem)/1 "Titulo", sans-serif; font-variant-numeric: tabular-nums; }
+.momento-actual { background: var(--c); padding: 16px var(--lado); max-width: none; }
+
+/* Los documentos, en la carpeta de cada momento. */
+.carpetas { display: flex; flex-wrap: wrap; gap: 36px 28px; }
+.carpeta h3 { margin-bottom: 14px; }
+.carpeta h3 small { margin-left: 10px; padding: 3px 10px 1px; border-radius: 99px; background: var(--a); color: var(--sa); font: 700 15px/1.4 "Texto", sans-serif; }
+.papeles { display: flex; flex-wrap: wrap; gap: 28px; }
+.papel { width: 196px; }
+.papel-tapa { aspect-ratio: 5 / 6; border-radius: 3px 14px 3px 3px; }
+.por-enlace .papel-tapa { background: var(--c); color: var(--k); padding: 12px; text-align: center; overflow-wrap: anywhere; }
+@media (max-width: 519px) { .carpeta, .papel { width: 100%; } .papel-tapa { aspect-ratio: 3 / 4; width: 104px; font-size: 15px; } }
+
+.lista-tareas li { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-top: 1px solid var(--l); }
+.lista-tareas label { flex: 1; display: flex; gap: 16px; padding: 16px 0; cursor: pointer; }
+.lista-tareas input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--p); cursor: pointer; }
+.lista-tareas label > span { display: flex; flex-direction: column; gap: 2px; }
+.lista-tareas .enlace-boton { margin-top: 6px; }
+.detalle, .entrega { color: var(--t2); }
+.entrega { font-size: 16px; }
+.hecha b { text-decoration: line-through; color: var(--t2); }
+.nota { color: var(--t2); font-size: 16px; margin-top: 14px; }
+#preguntas .botones { margin-top: 18px; }
+
+.plan { counter-reset: paso; }
+.plan li { counter-increment: paso; display: flex; align-items: baseline; gap: 14px; padding: 12px 0; border-top: 1px solid var(--l); }
+.plan li::before { content: counter(paso); font: 700 1.5rem/1 "Titulo", sans-serif; min-width: 1.4em; color: var(--k); }
+.plan small { margin-left: auto; color: var(--t2); font-size: 16px; }
+.plan .hecho span { color: var(--t2); text-decoration: line-through; }
+.plan .actual span { font-weight: 700; }
+/* Con video, el tema es un enlace a su minuto: no se tacha, sirve más que nunca. */
+.plan .con-video { padding: 0; }
+#plan .nota { margin-bottom: 12px; }
+.plan .con-video a { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; color: inherit; }
+.plan .con-video span { color: inherit; text-decoration: inherit; }
+.plan .con-video b { font-variant-numeric: tabular-nums; }
+.plan .actual { background: var(--c); box-shadow: 0 0 0 100vmax var(--c); clip-path: inset(0 -14px); }

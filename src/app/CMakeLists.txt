@@ -377,7 +377,8 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_base NIVEL 1.5
         DEPENDE ba_app_comun ba_core Qt6::Core
         FUENTES comun/Duracion.hpp comun/FotoEntreHilos.hpp comun/HoraMonotonica.hpp comun/JsonSignals.hpp
-                comun/ModulosViewModel.hpp comun/ModulosViewModel.cpp comun/Restante.hpp comun/UsoCpu.hpp comun/UsoPorVistas.hpp
+                comun/ModulosViewModel.hpp comun/ModulosViewModel.cpp comun/PromptDeVersion.hpp comun/PromptDeVersion.cpp
+                comun/Restante.hpp comun/UsoCpu.hpp comun/UsoPorVistas.hpp
                 ui/CapturaError.hpp ui/ListaConClave.hpp ui/ListaObjetos.hpp ui/ListaObjetos.cpp
                 ui/JsonListModel.hpp ui/JsonListModel.cpp ui/FiltroCatalogo.hpp ui/FiltroCatalogo.cpp
                 arranque/ArchivoConfig.hpp
@@ -408,12 +409,23 @@ if(BA_APP_QT_OK)
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Svg
         FUENTES evento/APdf.cpp evento/Bitacora.cpp evento/CierreEvento.cpp evento/Condicion.cpp evento/Corrida.cpp
                 evento/Documentos.cpp evento/Evento.cpp evento/EventoStore.cpp evento/EventoWeb.cpp
-                evento/FotosConfig.cpp evento/Historico.cpp evento/Linea.cpp evento/LineaEdicion.cpp
+                evento/FotosConfig.cpp evento/Historico.cpp evento/ImagenWeb.cpp evento/Linea.cpp evento/LineaEdicion.cpp
                 evento/LineaIntercambio.cpp evento/LineaPlantillas.cpp evento/LineaProductor.cpp
-                evento/LineaVista.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
+                evento/LineaVista.cpp evento/PaginaPropia.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
                 evento/TiposDeCue.cpp)
     ba_biblioteca_completa(ba_app_evento evento)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_evento)
+
+    # Los oficios: la herramienta central de cada versión (el torneo, el cancionero, la
+    # agenda…). Documentos JSON y funciones puras, sin Qt; solo el Cortador (separar una parte
+    # de la grabación) usa QProcess.
+    ba_biblioteca(ba_app_oficio NIVEL 2
+        DEPENDE ba_app_comun ba_core Qt6::Core
+        FUENTES oficio/Acreditacion.cpp oficio/Acuerdos.cpp oficio/Agenda.cpp oficio/Cancionero.cpp
+                oficio/Cartelera.cpp oficio/Clase.cpp oficio/Cortador.cpp oficio/Nombres.cpp
+                oficio/Oficio.cpp oficio/Programa.cpp oficio/Torneo.cpp)
+    ba_biblioteca_completa(ba_app_oficio oficio)
+    list(PREPEND BA_APP_BIBLIOTECAS ba_app_oficio)
 
     # La sala remota (lo que se ve y se maneja de los que se conectan por la web). Usa
     # ui/ConferenceClient y lo de emision/ y arranque/ que sigue en ba-app, y evento/Padron:
@@ -742,7 +754,7 @@ if(BA_APP_QT_OK)
                 mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp
                 mcp/McpMediaTools.cpp mcp/McpMezclaTools.cpp mcp/McpModeloTools.cpp mcp/McpModulosTools.cpp mcp/McpOperatorTools.cpp
                 mcp/McpPantallaTools.cpp mcp/McpPlataformas.cpp mcp/McpPluginTools.cpp
-                mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
+                mcp/McpOficioTools.cpp mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
                 mcp/McpPruebaAsambleaTools.cpp mcp/McpPruebaSalaTools.cpp mcp/McpPtzTools.cpp
                 mcp/McpQrTools.cpp mcp/McpRecetaTools.cpp mcp/McpRecintoTools.cpp mcp/McpRedTools.cpp
                 mcp/McpRegistroTools.cpp mcp/McpRenombres.cpp mcp/McpRoomTools.cpp mcp/McpRostroTools.cpp
@@ -778,7 +790,7 @@ if(BA_APP_QT_OK)
                 ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
                 ui/MultiviewViewModel.cpp ui/OperatorMessages.cpp ui/PadronViewModel.cpp
                 ui/PantallasViewModel.cpp ui/PdfEscena.cpp ui/PersonasViewModel.cpp ui/PlataformaViewModel.cpp
-                ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
+                ui/OficioViewModel.cpp ui/EnlaceAsamblea.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
                 ui/PruebaAsambleaViewModel.cpp ui/PruebaSalaViewModel.cpp ui/PublicoViewModel.cpp
                 ui/PuestoCorreccion.cpp ui/QrViewModel.cpp ui/Reconocedor.cpp ui/RecursosViewModel.cpp
                 ui/RegistroViewModel.cpp ui/Reloj.cpp ui/RelojNiveles.cpp ui/ResumenNodo.cpp ui/RielConfig.cpp
@@ -984,6 +996,11 @@ endif()
         list(APPEND BA_APP_QML "${_v}")
     endforeach()
     set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+    # El estilo de los controles de Qt (qml/estilo/Forma): un módulo aparte, con su qmldir a mano.
+    # Los suyos no van en el de la vista: ahí taparían a los TextField, Menu… de Qt.
+    file(GLOB _ba_estilo RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/qml/estilo/Forma/*.qml")
+    set_source_files_properties(${_ba_estilo} PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE)
+    qt_add_resources(ba-app "ba_estilo" PREFIX "/" FILES qml/estilo/Forma/qmldir)
     set_target_properties(ba-app PROPERTIES QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode")
     qt_add_qml_module(ba-app
         URI BroadcastAppliance.Vista
@@ -1007,6 +1024,24 @@ endif()
         qt_add_resources(ba-app "ba_inicio" PREFIX "/" FILES ${_ba_inicio} qml/interfaces/inicio/OFL.txt
             "qml/interfaces/inicio/${CMAKE_MATCH_1}.ttf" "qml/interfaces/inicio/${CMAKE_MATCH_2}-Regular.ttf"
             "qml/interfaces/inicio/${CMAKE_MATCH_2}-Bold.ttf")
+        # La pantalla de carga (arranque/CartelDeCarga.hpp) se pinta antes de que haya QML: el color
+        # del primer tema, las letras y el lema se le dejan aparte, sacados de ese mismo .qml.
+        set(_ba_carga "{\"oficio\": \"${_ba_oficio}\", \"letra\": \"${CMAKE_MATCH_1}\", \"texto\": \"${CMAKE_MATCH_2}\"")
+        foreach(_par "fondo=principal" "tinta=sobrePrincipal" "acento=acento")
+            string(REGEX REPLACE "=.*" "" _k "${_par}")
+            string(REGEX REPLACE ".*=" "" _c "${_par}")
+            string(REGEX MATCH "[ {]${_c}: \"(#[0-9a-f]+)\"" _ "${_t}")
+            string(APPEND _ba_carga ", \"${_k}\": \"${CMAKE_MATCH_1}\"")
+        endforeach()
+        # `lema`, si el oficio lo trae; si no, la bajada del inicio.
+        if(NOT _t MATCHES "[ {]lema: qsTr\\(\"([^\"]+)\"")
+            string(REGEX MATCH "[ {]bajada: qsTr\\(\"([^\"]+)\"" _ "${_t}")
+        endif()
+        file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generado/carga.json"
+             CONTENT "${_ba_carga}, \"lema\": \"${CMAKE_MATCH_1}\"}\n")
+        set_source_files_properties("${CMAKE_BINARY_DIR}/generado/carga.json" PROPERTIES
+                                    QT_RESOURCE_ALIAS "qml/interfaces/inicio/carga.json")
+        qt_add_resources(ba-app "ba_carga" PREFIX "/" FILES "${CMAKE_BINARY_DIR}/generado/carga.json")
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_ba_oficio_qml}")
     endif()
     # Versiones fijadas de los agentes de IA (pestaña Asistente). Los prompts no: son archivos
@@ -1600,6 +1635,13 @@ endif()
     target_link_libraries(test_evento_web PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
     target_compile_definitions(test_evento_web PRIVATE BA_PLANTILLAS_EVENTO="${CMAKE_SOURCE_DIR}/assets/web/evento/plantilla")
     add_test(NAME test_evento_web COMMAND test_evento_web)
+    # La página propia de una versión: qué sale al público, qué pide la clave y la ficha.
+    add_executable(test_pagina_propia tests/test_pagina_propia.cpp)
+    target_include_directories(test_pagina_propia PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_pagina_propia PRIVATE ba_app_evento ba_core nlohmann_json::nlohmann_json)
+    target_compile_definitions(test_pagina_propia PRIVATE BA_VERSIONES="${CMAKE_SOURCE_DIR}/versiones"
+                               BA_PLANTILLAS_EVENTO="${CMAKE_SOURCE_DIR}/assets/web/evento/plantilla")
+    add_test(NAME test_pagina_propia COMMAND test_pagina_propia)
     # El tema del evento (tema.json, Tema/ y la migración del sitio). La cuenta de colores
     # es del núcleo (tema/TemaWeb.cpp, en ba_core).
     add_executable(test_tema_evento tests/test_tema_evento.cpp)
@@ -1613,6 +1655,13 @@ endif()
     set_target_properties(test_tema_logo_png PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_tema_logo_png COMMAND test_tema_logo_png)
     set_tests_properties(test_tema_logo_png PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # Las imágenes de la página del evento: sin los datos de la foto, el SVG dibujado, la anterior afuera.
+    add_executable(test_imagen_web tests/test_imagen_web.cpp)
+    target_include_directories(test_imagen_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_imagen_web PRIVATE ba_app_evento Qt6::Core Qt6::Gui Qt6::Svg nlohmann_json::nlohmann_json)
+    set_target_properties(test_imagen_web PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_imagen_web COMMAND test_imagen_web)
+    set_tests_properties(test_imagen_web PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # Cada evento a su carpeta: la migración de las carpetas con varios eventos.
     add_executable(test_eventos_separar tests/test_eventos_separar.cpp)
     target_include_directories(test_eventos_separar PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -2067,6 +2116,26 @@ endif()
     target_link_libraries(test_debate PRIVATE ba_app_asamblea ba_core Qt6::Core)
     set_target_properties(test_debate PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_debate COMMAND test_debate)
+    # Los oficios: lo común y una prueba por tipo.
+    foreach(_oficio test_oficio test_oficio_acreditacion test_oficio_acuerdos test_oficio_agenda test_oficio_cancionero
+                    test_oficio_cartelera test_oficio_clase test_oficio_nombres test_oficio_programa test_oficio_torneo)
+        add_executable(${_oficio} tests/${_oficio}.cpp)
+        target_include_directories(${_oficio} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+        target_link_libraries(${_oficio} PRIVATE ba_app_oficio ba_core)
+        add_test(NAME ${_oficio} COMMAND ${_oficio})
+    endforeach()
+    # Con la ruta de ffmpeg como argumento corta un video de verdad; sin ella prueba el resto.
+    add_executable(test_oficio_cortador tests/test_oficio_cortador.cpp)
+    target_include_directories(test_oficio_cortador PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_oficio_cortador PRIVATE ba_app_oficio ba_core Qt6::Core)
+    set_target_properties(test_oficio_cortador PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_oficio_cortador COMMAND test_oficio_cortador)
+    # Studio.oficio sin motor ni sala: guardar, deshacer, publicar.
+    add_executable(test_oficio_vm tests/test_oficio_vm.cpp)
+    target_include_directories(test_oficio_vm PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_oficio_vm PRIVATE ba_app_ui ba_app_oficio ba_core Qt6::Core Qt6::Gui Qt6::Network)
+    set_target_properties(test_oficio_vm PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_oficio_vm COMMAND test_oficio_vm)
     add_executable(test_orden_del_dia tests/test_orden_del_dia.cpp)
     target_include_directories(test_orden_del_dia PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_orden_del_dia PRIVATE ba_app_control ba_app_asamblea ba_core Qt6::Core)
@@ -2434,6 +2503,12 @@ endif()
 if(IS_DIRECTORY "${BA_VERSION_DIR}/plantillas")
     install(DIRECTORY "${BA_VERSION_DIR}/plantillas/" DESTINATION Demos COMPONENT bundle)
 endif()
+# Lo demás propio de la versión (su página web, su asistente…): cada tema en su archivo, que
+# mira en BA_VERSION_DIR. Ver «Lo propio de cada versión» en docs/desarrollo/VERSIONES.md.
+file(GLOB _ba_ver_temas CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/cmake/version/*.cmake")
+foreach(_f IN LISTS _ba_ver_temas)
+    include("${_f}")
+endforeach()
 
 # --- Extensiones de ejemplo -------------------------------------------------
 # Tarjetas del dashboard que viven en el DISCO, no adentro del binario (ver

@@ -1,24 +1,33 @@
 Tus oradores, sus láminas y las preguntas del público, en orden.
-Llevá una charla, un panel o un webinar desde una sola ventana, con oradores en el escenario o en cualquier lado.
+Llevá un congreso, una charla, un panel o un webinar desde una sola ventana, con oradores en el escenario o en cualquier lado.
 
 Cuando un evento tiene oradores a distancia, láminas y un público que pregunta, alguien termina haciendo malabares
 con cinco ventanas. {{corto}} las junta en una, y el guion te dice qué sigue.
 
 ## Qué podés hacer
 
-- **Sumar oradores de cualquier lado.** Abren un enlace en el navegador y entran con cámara y micrófono. Probás
-  cómo se ven y se escuchan antes de que salgan.
+- **Que un atraso no arrastre el día.** Pegás el programa desde tu planilla y empezás y terminás cada charla con un
+  botón. Si algo se atrasa, lo que sigue se corre solo, las pausas absorben lo que pueden y la página muestra la hora
+  de verdad.
+- **Darle un reloj al orador.** Una página para la tableta o el televisor frente al escenario: cuánto le queda, cuándo
+  empiezan las preguntas y si se pasó.
+- **Sumar oradores de cualquier lado.** Abren un enlace en el navegador y entran con cámara y micrófono. Probás a cada
+  uno antes, y la lista te dice a quién le falta algo.
 - **Pasar láminas y escenas con un clic.** El orador, la presentación, el invitado a distancia o las preguntas.
   Cada escena es una miniatura, así sabés qué vas a mostrar.
-- **Recibir preguntas del público.** La gente las manda y las vota. Vos elegís cuál va a la pantalla.
-- **Darle al evento su página.** El programa, el enlace y, después, el material.
-- **Grabarlo y transmitirlo en vivo.** La grabación queda en tu computadora, y podés salir por YouTube.
-- **Pedir lo que necesitás con tus palabras.** «Prepará un panel con tres invitados y 15 minutos de preguntas»,
-  «Avisale al orador que le quedan 5 minutos». El asistente incluido lo hace.
+- **Darle al evento su página.** El programa por sala, qué pasa ahora, la inscripción con cupo, las preguntas y,
+  después, el video y el material de cada charla. Cada persona marca las que le interesan.
+- **Recibir preguntas del público.** La gente las manda y las vota. El moderador elige cuál se responde.
+- **Grabarlo y transmitirlo en vivo.** Con placa de espera y pausas sin cortar. Al terminar, separás el video de cada
+  charla de la grabación del día.
+- **Rendirles cuentas a los auspiciantes.** Marcás cuándo entra y sale cada logo, y te queda cuántas veces y cuánto
+  tiempo se vio.
+- **Pedir lo que necesitás con tus palabras.** «Cargá este programa», «Prepará un panel con tres invitados y 15 minutos
+  de preguntas». El asistente incluido lo hace.
+
+{{trabajo}}
 
 ## Arrancá con un evento armado, no con una pantalla vacía
-
-{{inicio}}
 
 | Plantilla | Para cuándo |
 |---|---|

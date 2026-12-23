@@ -1,0 +1,277 @@
+{
+ "nombre": "‹Celebración›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Misa, culto, casamiento o celebración: música, letras en pantalla, lecturas, transmisión.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b313-g",
+   "nombre": "Antes de empezar",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c311-g",
+     "tipo": "escena",
+     "texto": "Placa de espera con la hora de inicio",
+     "datos": {
+      "escena": "Espera"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c312-g",
+     "tipo": "espera",
+     "texto": "Confirmá que está todo listo para empezar",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b318-g",
+   "nombre": "Bienvenida",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c314-g",
+     "tipo": "escena",
+     "texto": "Al aire: Plano general",
+     "datos": {
+      "escena": "Plano general"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c315-g",
+     "tipo": "grafico",
+     "texto": "Letra: ‹Canto para empezar›",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c316-g",
+     "tipo": "escena",
+     "texto": "Al aire: Al frente",
+     "datos": {
+      "escena": "Al frente"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c317-g",
+     "tipo": "nota",
+     "texto": "Saludo de quien preside",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b324-g",
+   "nombre": "Lecturas",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c319-g",
+     "tipo": "escena",
+     "texto": "Al aire: Lectura",
+     "datos": {
+      "escena": "Lectura"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c320-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Quien lee›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Quien lee›",
+       "cargo": "‹Qué se lee›",
+       "acento": "#b08d57",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c321-g",
+     "tipo": "nota",
+     "texto": "Lectura",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c322-g",
+     "tipo": "escena",
+     "texto": "Al aire: Plano general",
+     "datos": {
+      "escena": "Plano general"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c323-g",
+     "tipo": "grafico",
+     "texto": "Letra: ‹Canto›",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b328-g",
+   "nombre": "Mensaje",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c325-g",
+     "tipo": "escena",
+     "texto": "Al aire: Al frente",
+     "datos": {
+      "escena": "Al frente"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c326-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Quien habla›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Quien habla›",
+       "cargo": "",
+       "acento": "#b08d57",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c327-g",
+     "tipo": "nota",
+     "texto": "El mensaje",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b331-g",
+   "nombre": "Silencio",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c329-g",
+     "tipo": "escena",
+     "texto": "Al aire: Plano general",
+     "datos": {
+      "escena": "Plano general"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c330-g",
+     "tipo": "nota",
+     "texto": "Silencio u oración: cámara quieta y nada en pantalla",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b337-g",
+   "nombre": "Para terminar",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c332-g",
+     "tipo": "escena",
+     "texto": "Al aire: Al frente",
+     "datos": {
+      "escena": "Al frente"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c333-g",
+     "tipo": "nota",
+     "texto": "Avisos de la comunidad",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    },
+    {
+     "id": "c334-g",
+     "tipo": "escena",
+     "texto": "Al aire: Plano general",
+     "datos": {
+      "escena": "Plano general"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c335-g",
+     "tipo": "grafico",
+     "texto": "Letra: ‹Canto para terminar›",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c336-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

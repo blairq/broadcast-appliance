@@ -115,11 +115,12 @@ def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
         clase, _, nombre = q.partition(":")
         if q in ("programa", "escenas"):
             continue
-        assert clase in ("control", "tarjeta", "pagina"), q
-        archivo = {"control": f"controls/{nombre}.qml", "tarjeta": f"cards/{nombre}Content.qml"}.get(clase) or paginas[nombre]
+        assert clase in ("control", "trabajo", "tarjeta", "pagina"), q
+        archivo = {"control": f"controls/{nombre}.qml", "trabajo": f"interfaces/trabajo/{nombre}.qml", "tarjeta": f"cards/{nombre}Content.qml"}.get(clase) or paginas[nombre]
         assert (QML / archivo).is_file(), q
         assert archivo not in faltan, f"{ident} no trae {q}"
         assert nombre.lower() not in tarjetas or clase != "tarjeta", f"{ident} tiene apagada la tarjeta {nombre}"
+        assert clase != "trabajo" or not PIEZAS_DE_TRABAJO.get(nombre, {""}) <= _afuera(v), f"{ident} no llena {q}"
 
 
 # Los módulos que llenan cada pieza de la pantalla de trabajo: hace falta alguno prendido.
@@ -163,7 +164,7 @@ def test_el_inicio_trae_su_arte_y_sus_plantillas(ident):
     assert len(temas) == len(set(temas)) >= 2
     for claves in re.findall(r"color: \{([^}]*)\}", t):
         assert set(re.findall(r"(\w+):", claves)) == COLORES
-    archivos = [f"{arte}/{a}.jpg" for a in (*temas, "plantilla-blanco", *(f"plantilla-{p}" for p in v["plantillas"]))]
+    archivos = [f"{arte}/{a}.jpg" for a in (*temas, "carga", "plantilla-blanco", *(f"plantilla-{p}" for p in v["plantillas"]))]
     archivos += [f"{letra}.ttf", f"{texto}-Regular.ttf", f"{texto}-Bold.ttf"]
     assert [a for a in archivos if not (carpeta / a).is_file()] == []
 

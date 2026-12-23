@@ -22,13 +22,14 @@ Item {
             signal triggered()
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 14
-            color: on ? Qt.rgba(tone.r, tone.g, tone.b, 0.22) : Theme.velo(0.05)
-            border.color: on ? Qt.rgba(tone.r, tone.g, tone.b, 0.6) : Theme.velo(0.08)
+            radius: Theme.redondeo(14)
+            color: on ? Qt.alpha(tone, 0.22) : Theme.velo(0.05)
+            border.color: on ? Qt.alpha(tone, 0.6) : Theme.velo(0.08)
             Behavior on color { ColorAnimation { duration: 200 } }
-            RowLayout {
+            GridLayout {
                 anchors { fill: parent; leftMargin: 12; rightMargin: 10 }
-                spacing: 8
+                columns: width < 200 ? 1 : 2 // angosto: el botón, abajo
+                rowSpacing: 4; columnSpacing: 8
                 ColumnLayout {
                     spacing: 0
                     Layout.fillWidth: true
@@ -50,8 +51,8 @@ Item {
             detail: Studio.aire.streaming ? Studio.aire.streamKbps + " kbps" : (Studio.streamServer || qsTr("sin servidor"))
             on: Studio.aire.streaming
             tone: Theme.live
-            action: Studio.aire.streaming ? qsTr("Cortar") : qsTr("Salir al aire")
-            onTriggered: Studio.aire.streaming ? ApplicationWindow.window.confirmStopStream() : ApplicationWindow.window.openStreamDialog()
+            action: Studio.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir al aire")
+            onTriggered: ApplicationWindow.window.openStreamDialog()
         }
         // Destinos adicionales (respaldo, otras plataformas): mismos codificadores.
         ColumnLayout {
@@ -115,7 +116,7 @@ Item {
                         ctx.reset()
                         if (datos.length < 2) return
                         const max = Math.max(1, ...datos)
-                        ctx.strokeStyle = modelData.congestion > 0.3 ? "#ffb300" : "#2ecc71"
+                        ctx.strokeStyle = modelData.congestion > 0.3 ? Theme.amber : Theme.ok
                         ctx.lineWidth = 1.5
                         ctx.beginPath()
                         for (let i = 0; i < datos.length; ++i) {
@@ -157,11 +158,14 @@ Item {
             GlassButton { compact: true; text: qsTr("Ninguna"); enabled: isos.lista.length > 0; onClicked: Studio.emision.isoTodasUi(false) }
         }
         // Señal limpia: el programa sin DSK ni placa, a un destino guardado o a disco.
-        RowLayout {
+        GridLayout {
             id: limpia
             Layout.fillWidth: true
+            columns: width < 420 ? 2 : 3 // angosto: el texto en su renglón, y abajo a dónde va
+            rowSpacing: 4
             property var e: Studio.emision.limpia
             Text {
+                Layout.columnSpan: limpia.columns === 2 ? 2 : 1
                 Layout.fillWidth: true; elide: Text.ElideRight
                 text: {
                     if (!limpia.e.activa) return qsTr("Señal limpia (sin zócalos ni placa): apagada")
@@ -176,6 +180,7 @@ Item {
             ComboBox {
                 id: limpiaA
                 visible: !limpia.e.activa
+                Layout.fillWidth: limpia.columns === 2
                 Layout.preferredWidth: 150
                 textRole: "nombre"
                 model: [{ id: "", nombre: qsTr("A disco") }].concat(destinos.lista.map(d => ({ id: d.id, nombre: d.nombre })))

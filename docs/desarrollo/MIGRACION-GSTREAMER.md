@@ -51,6 +51,26 @@ en el registro, sin rearmar cada 2 s) y se arma apenas aparece; si se desenchufa
 (algunas capturadoras no dan error: dejan de mandar). En Linux las cámaras se guardan por `/dev/v4l/by-id/…`
 (el número de `/dev/videoN` cambia al reenchufar).
 
+## Qué plugins van en el programa
+
+La primera vez que se abre una instalación, GStreamer carga cada plugin que encuentra para armar su lista,
+y eso es casi todo ese arranque. Por eso van en tres grupos (`cmake/BaGstPlugins.cmake`):
+
+- **De siempre** (`lib/gstreamer-1.0`): los que usa el programa y los que GStreamer elige solo al abrir un
+  archivo o una dirección.
+- **A pedido** (`lib/gstreamer-1.0-a-pedido`, la lista en `datos/gst-a-pedido.json`): los que el programa no
+  usa por su cuenta pero un usuario o el asistente puede pedir (texto a voz en la nube, WHIP, QUIC, x265,
+  subtítulos 608/708…). GStreamer no los revisa al arrancar; `src/motor/APedido` carga el que haga falta
+  cuando un filtro, un proyecto o un pipeline lo nombra. El catálogo y `video_modulos` los muestran igual, con
+  la ficha de la lista. Los procesos hijos (gst-launch, los plugins de Python) ven todos, con otro registro.
+- **Repetidos** (`cmake/gst-plugins-repetidos.txt`): hacen lo mismo que uno que va. No se instalan.
+
+Código nuevo que use un elemento a pedido tiene que pasar por `motor::asegurarElemento` o
+`motor::asegurarCadena`, o su plugin tiene que salir de la lista: `tests/test_gst_plugins.py` lo revisa.
+
+`ba-app --preparar-gstreamer` arma la lista y sale: un instalador lo puede correr al final, y la primera
+apertura ya no la paga. Con los drivers de esa PC a la vista (NVENC, D3D12…): no sirve traerla hecha de otra.
+
 ## Trampas conocidas
 
 - `uridecodebin3` con un `ba_dec.` suelto puede enganchar el audio de un archivo solo de audio en la rama del

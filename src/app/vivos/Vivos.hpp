@@ -31,6 +31,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -142,6 +143,9 @@ std::string chocaCon(const json& destinos, const json& nuevo, const std::string&
 /// en_vivo, reintentando (se cortó y reconecta).
 std::string estadoDestino(bool activo, bool reconectando, std::int64_t bytes, double kbps);
 std::string textoEstadoDestino(const std::string& estado);
+/// El enlace para mirar el vivo ("" si no se puede armar con lo guardado: Facebook). `canal`:
+/// el de la cuenta (en Twitch el vivo es el canal).
+std::string enlaceDe(const std::string& plataforma, const std::string& vivo, const std::string& canal);
 
 /// Lo que pide asignar un destino a una salida.
 struct Asignacion {
@@ -151,6 +155,7 @@ struct Asignacion {
     std::string cuenta;     ///< las de cuenta ("" = la principal)
     std::string vivo;       ///< youtube/facebook: el id del vivo
     std::string vivoTitulo;
+    std::string privacidad; ///< quién lo puede ver al asignarlo: public, unlisted, private ("" = no se sabe)
     std::string nombre;     ///< "" = uno armado (cuenta · vivo)
     std::string url;        ///< los genéricos
     std::string clave;      ///< los genéricos (va cifrada; nunca a destinos.json)
@@ -196,14 +201,18 @@ class Plataforma {
     /// Los vivos de la cuenta: {items: [{id, titulo, estado, privacidad, inicio, url}]}.
     /// Twitch: uno solo, el canal (id "").
     virtual void vivos(const std::string& cuenta, Listo listo) = 0;
-    /// Uno nuevo: datos {titulo, descripcion, privacidad, inicio (ISO 8601), latencia}.
-    /// -> {vivo: {id, titulo, …}}.
+    /// Uno nuevo: datos {titulo, descripcion, privacidad, inicio (ISO 8601), latencia, imagen (la
+    /// ruta de un JPG o PNG: solo YouTube)}. -> {vivo: {id, titulo, …, aviso?}}: con `aviso`, el
+    /// vivo quedó creado pero algo no (la imagen).
     virtual void crearVivo(const std::string& cuenta, const json& datos, Listo listo) = 0;
     /// La ingesta del vivo (en YouTube, si no tiene stream, se crea y se enlaza):
     /// {url, clave, estado_stream?, salud?}. La clave solo para guardarla cifrada.
     virtual void ingesta(const std::string& cuenta, const std::string& vivo, Listo listo) = 0;
     /// La salud que informa la plataforma: {estado_stream, salud, estado_vivo, espectadores?}.
     virtual void salud(const std::string& cuenta, const std::string& vivo, Listo listo) = 0;
+    /// Cierra el vivo si está al aire en la plataforma (el que no llegó a salir queda para usarlo
+    /// después). Twitch: nada que cerrar, el canal se apaga solo.
+    virtual void terminar(const std::string& cuenta, const std::string& vivo, Listo listo) = 0;
 };
 
 /// Las cuentas, los destinos de plataforma y su estado: una sola lógica para la página, la
@@ -237,19 +246,28 @@ class ServicioVivos {
 
     /// El estado de cada destino: `conEstado` es lo de AppRuntime::destinos (con activo,
     /// reconectando, bytes) y `kbps` {id: kbps} lo que sale. -> [{id, nombre, salida,
-    /// plataforma, plataforma_nombre, cuenta, cuenta_nombre, vivo, vivo_titulo, estado,
+    /// plataforma, plataforma_nombre, cuenta, cuenta_nombre, vivo, vivo_titulo, enlace, privacidad, terminado, estado,
     /// estado_texto, kbps, activo, reconectando, respaldo, salud {…}, choque}]. `salida` ""
     /// = de todas.
     json estado(const json& conEstado, const json& kbps, const std::string& salida = {}) const;
     /// Pide la salud de los destinos de plataforma que están saliendo (y olvida la de los
     /// que no); `alCambiar` cuando llega alguna distinta.
     void sondearSalud(const json& conEstado, std::function<void()> alCambiar);
+    /// Pregunta cómo están los vivos de los destinos que NO salen (antes de empezar: quién los
+    /// puede ver y si ya terminaron). Queda en `estado` (privacidad, terminado).
+    void revisar(const json& conEstado, std::function<void()> alCambiar);
+    /// Cierra en su plataforma los vivos de los destinos que alguien cortó desde la última vez
+    /// (salían, ya no salen y vienen con `cortado`). Uno que se cayó solo no se cierra, que vuelve
+    /// al mismo vivo. `alFallar`: por qué no se pudo cerrar.
+    void cerrarCortados(const json& conEstado, const std::function<void(const std::string& error)>& alFallar);
     /// La salud guardada de un destino (vacío si no hay).
     json saludDe(const std::string& destino) const;
 
    private:
     Partes p_;
     std::map<std::string, json> salud_; ///< por destino
+    std::map<std::string, json> revisado_; ///< por destino y vivo («destino/vivo»): lo que dijo `revisar`
+    std::set<std::string> salian_;      ///< los que salían en la última vuelta (cerrarCortados)
     /// Las respuestas que llegan después de que el servicio se fue no lo tocan.
     std::shared_ptr<int> vida_ = std::make_shared<int>(0);
 };

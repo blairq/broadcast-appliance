@@ -1,0 +1,643 @@
+{
+  "titulo": "A meeting, from the invitation to who does what",
+  "objetivo": "Have the table and the remote people work together, finish on time and make sure nobody leaves without knowing what is theirs.",
+  "resultado": "Minutes with decisions, tasks with a person and a date, and what was left open, in everyone's hands. The recording, only if everyone agreed.",
+  "roles": [
+    {
+      "id": "organiza",
+      "nombre": "Organiser",
+      "que": "Runs the team, calls the meeting, leads the topics and operates the program."
+    },
+    {
+      "id": "anota",
+      "nombre": "Note-taker",
+      "que": "Writes down on the spot what was decided, who does it and by when. In a small meeting it is the organiser."
+    },
+    {
+      "id": "remoto",
+      "nombre": "Remote participant",
+      "que": "Joins with the link from home, on the go or from a parked car."
+    },
+    {
+      "id": "gerente",
+      "nombre": "Ten-minute guest",
+      "que": "Joins for a single topic and leaves."
+    },
+    {
+      "id": "cliente",
+      "nombre": "Outside guest",
+      "que": "A client or supplier. Installs nothing and does not know the program."
+    },
+    {
+      "id": "lee",
+      "nombre": "Caption reader",
+      "que": "A deaf person, or someone in a place where they cannot listen."
+    },
+    {
+      "id": "ausente",
+      "nombre": "Absentee",
+      "que": "Wants to know in two minutes what was decided and what is theirs."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Days before",
+      "pasos": [
+        {
+          "id": "reunion",
+          "nombre": "Choose the meeting",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Start",
+          "que": "Open the last one if it is the same meeting, or start from the closest template: small, room and remote, board, or present to a client.",
+          "toca": "The meeting under “Your meetings”, or a template.",
+          "resultado": "The meeting is open, with its scenes ready.",
+          "comprueba": "The name at the top is today's meeting, not another one."
+        },
+        {
+          "id": "pendientes",
+          "nombre": "Start from what was left",
+          "quien": [
+            "organiza",
+            "anota"
+          ],
+          "pantalla": "Finish",
+          "que": "If the meeting repeats, close the previous one. Unfinished tasks carry over and anything left open comes back as a topic.",
+          "toca": "“Finish” and “Prepare the next one”.",
+          "resultado": "Nobody has to look for last week's minutes.",
+          "comprueba": "“What we agree” shows the unfinished tasks, and “Topics” what was not settled."
+        },
+        {
+          "id": "temas",
+          "nombre": "Write the topics with their time",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Prepare",
+          "que": "One topic per line, with the minutes and who leads it: “Budget - 10 min - Laura”. Put what needs a decision first. Leave five minutes to close.",
+          "toca": "The “Topics” box, “Use these topics” and the arrows to sort them.",
+          "resultado": "An ordered list with times and owners.",
+          "comprueba": "The total fits in the time you asked for."
+        },
+        {
+          "id": "documentos",
+          "nombre": "Add what must be read first",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Prepare",
+          "que": "Add the figures, the proposal or the contract. Take off the page anything that not everyone with the link should see: you can still show it in the meeting.",
+          "toca": "“Choose files…”, or drag them in. The switch on each one says whether it is on the page.",
+          "resultado": "The documents are ready to read and to show.",
+          "comprueba": "Under each one it says who can see it. “Open” shows the latest version."
+        },
+        {
+          "id": "afuera",
+          "nombre": "Open the way in from outside",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Invite",
+          "que": "If anyone joins from somewhere else, turn on internet access. Do it before sending the link, because the link changes.",
+          "toca": "“Let people join from outside”.",
+          "resultado": "The link works from anywhere.",
+          "comprueba": "The notice saying it only works on your network goes away. Open it on a phone using mobile data, not the wifi."
+        },
+        {
+          "id": "invitar",
+          "nombre": "Send a single link",
+          "quien": [
+            "organiza",
+            "cliente"
+          ],
+          "pantalla": "Invite",
+          "que": "Set the day and time, add each person with their email, or paste the whole list, and send the invitation. It already lists the topics and says there is nothing to install and that it may be recorded.",
+          "toca": "“Name, or paste the list” and “Add”. Then “Write the email” or “Copy the invitation”.",
+          "resultado": "In one message everyone has when it is, how to join and what will be discussed.",
+          "comprueba": "Send it to yourself and open it on your phone: it should ask for your name and nothing else.",
+          "falta": "The program does not send the emails itself: it opens your email app with the message written."
+        },
+        {
+          "id": "leer_antes",
+          "nombre": "Check the topics and add it to the calendar",
+          "quien": [
+            "remoto",
+            "gerente",
+            "cliente"
+          ],
+          "pantalla": "Invite",
+          "que": "Open the meeting page, read what is marked and see when each topic starts. Someone coming for a single one knows when to join.",
+          "toca": "The second link in the invitation and “Add to calendar”.",
+          "resultado": "People arrive knowing what it is about.",
+          "comprueba": "The page shows the topics with their times. If it says “Private meeting”, the link was cut when copied."
+        },
+        {
+          "id": "lectura",
+          "nombre": "Get the captions ready",
+          "quien": [
+            "organiza",
+            "lee"
+          ],
+          "pantalla": "Test",
+          "que": "If someone needs to read, add the captions and try them with the room microphone. The first time, speech recognition is downloaded: do it a day ahead. Send the documents too.",
+          "toca": "“Add captions”. The first time, “Download” before that.",
+          "resultado": "What is said in the room appears as text at the bottom, for everyone.",
+          "comprueba": "Speak from the far end of the table: the sentence appears under “Last heard” and on the picture. Ask the person who uses them if the size works.",
+          "falta": "Captions of what remote people say: today they cover the room. Meanwhile, each person can use their browser's captions."
+        },
+        {
+          "id": "recordar",
+          "nombre": "Remind people the day before",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Invite",
+          "que": "Send the same invitation again, with the final topics. Ask who is not coming and who takes over their topic.",
+          "toca": "“Copy the invitation” or “Write the email”.",
+          "resultado": "Nobody is looking for the link at the last minute.",
+          "comprueba": "Those leading a topic replied that they are coming."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Only if you stream: decide and tell everyone",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Stream",
+          "que": "A meeting does not go out to the internet. If it must (an open presentation, a company-wide announcement), decide who will watch, tell everyone taking part and get the server and key from the platform.",
+          "toca": "Under “Stream”, tick the three confirmations and “Go live”. There, “+ Other (server and key)”.",
+          "resultado": "Everyone agreed to be on it, and the destination is set up.",
+          "comprueba": "The destination is in the list. On the platform, the live event is not public unless you decided so.",
+          "falta": "Creating the live event here with a YouTube, Twitch or Facebook account: this edition does not include those accounts."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "One hour before",
+      "pasos": [
+        {
+          "id": "sala",
+          "nombre": "Get the room ready",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Test",
+          "que": "Turn on the TV, choose the camera and the table microphone, and speak from the farthest seat. Leave one microphone and one speaker on in the room: two cause an echo.",
+          "toca": "“Cameras and sources” and “Sound”. “Is everything ready?” says what is missing and what to do.",
+          "resultado": "People outside see and hear the whole table.",
+          "comprueba": "“Is everything ready?” ticks “The room can be heard”, and every chair is in the picture."
+        },
+        {
+          "id": "prueba_remota",
+          "nombre": "Test with someone outside",
+          "quien": [
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Invite",
+          "que": "Join from your phone, or ask a remote person to join five minutes early, and talk to them.",
+          "toca": "The link in the invitation and “Let in”.",
+          "resultado": "You find out before starting if someone cannot hear.",
+          "comprueba": "“Test” ticks “Someone has joined with the link”. You hear them, they hear you, and they do not hear themselves repeated."
+        },
+        {
+          "id": "mostrar_antes",
+          "nombre": "Have what you will show ready",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Meeting",
+          "que": "Open the document at the right page and close anything on the computer that should not be seen.",
+          "toca": "“Show a document” and “Scenes”.",
+          "resultado": "The document appears with one click.",
+          "comprueba": "The figures can be read from the other end of the table."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Only if you stream: start with the card",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Go live",
+          "que": "Ten minutes before, start the signal with the waiting card on and the microphones muted. The card covers the picture, not the sound.",
+          "toca": "“Start with the waiting card” and “Start the signal”.",
+          "resultado": "The audience sees the card and nobody hears the chat beforehand.",
+          "comprueba": "A phone shows the card and there is no sound."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "entrada",
+          "nombre": "Let people in",
+          "quien": [
+            "organiza",
+            "remoto",
+            "cliente"
+          ],
+          "pantalla": "Work",
+          "que": "Admit those waiting, checking the name. If you do not recognise someone, ask first. Greet the outside guest and say who is there.",
+          "toca": "“Let in”, under “Remote”.",
+          "resultado": "The right people are in, and nobody else.",
+          "comprueba": "The names under “Remote” are the ones you invited."
+        },
+        {
+          "id": "grabar",
+          "nombre": "Tell everyone, then record",
+          "quien": [
+            "organiza",
+            "remoto",
+            "cliente"
+          ],
+          "pantalla": "Work",
+          "que": "Ask out loud if anyone objects to recording. Only then, record. If someone does, do not record: the minutes are enough.",
+          "toca": "“Record” and, if nobody objects, “Yes, record”.",
+          "resultado": "Everyone knows it is being recorded, in the room and outside.",
+          "comprueba": "The button counts the time. People who joined with the link see “This is being recorded” at the top."
+        },
+        {
+          "id": "empezar",
+          "nombre": "Start with the first topic",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Work",
+          "que": "Say what time it ends and begin.",
+          "toca": "“Start the meeting”.",
+          "resultado": "The first topic is highlighted and its time is running.",
+          "comprueba": "Above the topics it says “Ends at…”."
+        },
+        {
+          "id": "tiempo",
+          "nombre": "Keep each topic on time",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Work",
+          "que": "With two minutes left, ask for the decision. If more time is needed, add five and say which topic they come from. If it cannot be decided today, note it as left open.",
+          "toca": "“Next topic” or “+5 min”.",
+          "resultado": "Important topics do not run out of time.",
+          "comprueba": "The “Ends at…” time is still the one you promised."
+        },
+        {
+          "id": "acuerdos",
+          "nombre": "Write it down on the spot",
+          "quien": [
+            "anota",
+            "organiza"
+          ],
+          "pantalla": "Work",
+          "que": "Before moving on, read out what was agreed: what, who and by when. If nobody says “me”, there is no agreement yet.",
+          "toca": "“Task”, “Decision” or “Left open”, the name, the date and “Add”.",
+          "resultado": "Every task has a person and a date.",
+          "comprueba": "No line says “no owner” or “no date”."
+        },
+        {
+          "id": "palabra",
+          "nombre": "Give the floor to remote people",
+          "quien": [
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Meeting",
+          "que": "On each topic, ask the remote people first: they are the ones who cannot interrupt. When someone raises their hand, finish the sentence and give them the floor.",
+          "toca": "Remote people tap the hand on their screen and “asks to speak” appears. When they finish, “Done speaking”.",
+          "resultado": "Remote people have as much say as the table.",
+          "comprueba": "By the end of each topic at least one remote person has spoken."
+        },
+        {
+          "id": "mostrar",
+          "nombre": "Show what is being discussed",
+          "quien": [
+            "organiza",
+            "remoto",
+            "lee"
+          ],
+          "pantalla": "Work",
+          "que": "Switch to the document when talking figures and back to faces when discussing. Say out loud what is on screen.",
+          "toca": "The scene, in the strip at the bottom.",
+          "resultado": "Everyone is looking at the same thing.",
+          "comprueba": "The highlighted scene is the one you wanted, and a remote person confirms they can read it."
+        },
+        {
+          "id": "diez_minutos",
+          "nombre": "Take the topic of whoever is leaving",
+          "quien": [
+            "gerente",
+            "organiza"
+          ],
+          "pantalla": "Work",
+          "que": "When they arrive, jump to their topic, say in one sentence where things stand and write down their decision before they go.",
+          "toca": "“Discuss” on their topic. When done, “Go back” on the unfinished one.",
+          "resultado": "They decide in ten minutes and the meeting carries on.",
+          "comprueba": "Their decision is written down, and the other topic resumed with the time it had left."
+        },
+        {
+          "id": "reservado",
+          "nombre": "Discuss something without the outside guest",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Meeting",
+          "que": "Say goodbye to the client before talking about prices or people, and stop recording.",
+          "toca": "“Say goodbye”, next to their name. To stop recording, the same “Record” button.",
+          "resultado": "Confidential matters stay with the right people.",
+          "comprueba": "Their face is no longer under “Remote”, and the button says “Record” again."
+        },
+        {
+          "id": "llega_tarde",
+          "nombre": "Join late without stopping anyone",
+          "quien": [
+            "remoto",
+            "gerente",
+            "ausente"
+          ],
+          "pantalla": "Finish",
+          "que": "Open the meeting page before joining: it says what is being discussed now and what was already decided. Join with the microphone muted.",
+          "toca": "The page link and then “Join the meeting”.",
+          "resultado": "Nobody repeats what was said.",
+          "comprueba": "They know the topic before they speak."
+        },
+        {
+          "id": "transmision_aire",
+          "nombre": "Only if you stream: start for real",
+          "quien": [
+            "organiza",
+            "remoto",
+            "cliente"
+          ],
+          "pantalla": "Go live",
+          "que": "Say “we are live”, set the scene, open the microphones and take the card off. If something confidential comes up, put the card back on and mute the microphones.",
+          "toca": "“Start for real”. To cover up, “Put the card on”.",
+          "resultado": "People see what you decided to show.",
+          "comprueba": "Those who joined with the link read at the top that it is streaming live."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "If something goes wrong",
+      "pasos": [
+        {
+          "id": "no_entra",
+          "nombre": "Someone cannot join",
+          "quien": [
+            "remoto",
+            "cliente",
+            "organiza"
+          ],
+          "pantalla": "Invite",
+          "cuando": "They say the link does not open or it asks for a PIN.",
+          "que": "Ask them to open the full link in Chrome, Edge, Firefox or Safari, not inside another app. If the link opens nothing, check that access from outside is on. Meanwhile, have them phone in.",
+          "toca": "“Copy only the link” to send it again.",
+          "resultado": "They join, or can at least listen.",
+          "comprueba": "Their name appears under “Waiting”."
+        },
+        {
+          "id": "sin_sonido",
+          "nombre": "Someone cannot be heard",
+          "quien": [
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Test",
+          "cuando": "Their lips move but there is no sound.",
+          "que": "See if their level moves. If it does not, the problem is their microphone: they should turn it on in the bottom bar or allow it in the browser. If it moves, it is muted under “Sound”.",
+          "toca": "“Sound”.",
+          "resultado": "They are heard without stopping the meeting.",
+          "comprueba": "They say a sentence and the table repeats it."
+        },
+        {
+          "id": "eco",
+          "nombre": "There is an echo or a squeal",
+          "quien": [
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Test",
+          "cuando": "Someone hears themselves.",
+          "que": "Turn down the room speaker. If another computer or phone on the table is in the meeting, mute its microphone and sound. Ask remote people to use headphones. If one of them is noisy, mute them.",
+          "toca": "“Sound”. Under “Meeting”, “Mute” next to the name.",
+          "resultado": "Everything is heard once.",
+          "comprueba": "A remote person speaks and does not hear themselves back."
+        },
+        {
+          "id": "se_corta",
+          "nombre": "A remote person drops out",
+          "quien": [
+            "remoto",
+            "organiza"
+          ],
+          "pantalla": "Work",
+          "cuando": "Their picture freezes or disappears.",
+          "que": "They should not close the page: it goes back to its place by itself. On the go, turn the camera off and stay on voice. If they do not return, take another topic and leave theirs for later.",
+          "toca": "Them, the camera button. You, “Discuss” on another topic.",
+          "resultado": "Neither their topic nor their place is lost.",
+          "comprueba": "They appear again under “Remote”."
+        },
+        {
+          "id": "desconocido",
+          "nombre": "Someone you did not invite is waiting",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Meeting",
+          "cuando": "A name that is not on your list appears in the waiting room.",
+          "que": "Do not admit them. Ask at the table if anyone forwarded the link. If nobody knows them, turn them away.",
+          "toca": "“Turn away”, under “Meeting”.",
+          "resultado": "Nobody hears what is not for them.",
+          "comprueba": "They are not under “Remote”."
+        },
+        {
+          "id": "mal_anotado",
+          "nombre": "Something was written down wrong",
+          "quien": [
+            "anota",
+            "organiza"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone says “that is not what we said”.",
+          "que": "Click the line, fix it and save. If an item was removed by mistake, bring it back.",
+          "toca": "The line and “Save”. For something removed, “Undo”.",
+          "resultado": "The minutes say what was really agreed.",
+          "comprueba": "It is read aloud and nobody corrects it."
+        },
+        {
+          "id": "empieza_tarde",
+          "nombre": "It starts late",
+          "quien": [
+            "organiza",
+            "cliente"
+          ],
+          "pantalla": "Finish",
+          "cuando": "The previous meeting overran or the decision-maker is missing.",
+          "que": "Post a notice on the page instead of writing to each person. When you start, take the notice down and move one topic to next time.",
+          "toca": "“A notice for everyone” and “Show it on the page”. Later, “Take it down”.",
+          "resultado": "The client is not left staring at an empty screen.",
+          "comprueba": "The notice is at the top of the page, on your phone."
+        },
+        {
+          "id": "sin_internet",
+          "nombre": "The room loses internet",
+          "quien": [
+            "organiza",
+            "anota"
+          ],
+          "pantalla": "Work",
+          "cuando": "Everyone under “Remote” freezes at once.",
+          "que": "Carry on with the people at the table: topics, notes and the recording do not depend on the internet. Share a phone's data and, if it takes long, call the remote people and put them on speaker.",
+          "toca": "Nothing in the program: keep taking notes.",
+          "resultado": "The meeting does not stop and nothing agreed is lost.",
+          "comprueba": "What you write still appears in the list, and when internet returns remote people join with the same link."
+        },
+        {
+          "id": "sin_tiempo",
+          "nombre": "There is not enough time",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Work",
+          "cuando": "“Ends at…” is past the promised time.",
+          "que": "Say out loud which topic does not fit. Note it as left open, with who brings it next time, and use the last five minutes to review.",
+          "toca": "“Left open” and “Add”.",
+          "resultado": "You finish on time and the topic is not lost.",
+          "comprueba": "The topic is in “What we agree” as “Left open”. “Prepare the next one” brings it back."
+        },
+        {
+          "id": "transmision_error",
+          "nombre": "It went live by mistake",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Go live",
+          "cuando": "Someone sees the meeting on the internet, or it says “Live” at the top and nobody decided that.",
+          "que": "End the stream right away, do not just put the card on. Then go to the platform and delete what was left, or make it private. Tell the people who were in it.",
+          "toca": "“End the stream”, under “Stream”, and “End”.",
+          "resultado": "It is no longer visible outside.",
+          "comprueba": "The live link, opened on another phone, no longer shows the meeting."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Closing",
+      "pasos": [
+        {
+          "id": "repaso",
+          "nombre": "Read out what was agreed before getting up",
+          "quien": [
+            "anota",
+            "organiza",
+            "remoto"
+          ],
+          "pantalla": "Work",
+          "que": "In the last five minutes, read each task with its name and date. Each person says “yes” or corrects it right there.",
+          "toca": "The “What we agree” list.",
+          "resultado": "Nobody leaves without knowing who does what.",
+          "comprueba": "There is no “incomplete” left above the list."
+        },
+        {
+          "id": "terminar",
+          "nombre": "Finish",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Work",
+          "que": "Say thanks, close the last topic and finish. Recording stops and the minutes open.",
+          "toca": "“Close the topic” and then “Finish”.",
+          "resultado": "The recording is saved and the minutes are on screen.",
+          "comprueba": "The button says “Record” again."
+        },
+        {
+          "id": "minuta",
+          "nombre": "Send the minutes before leaving the room",
+          "quien": [
+            "anota",
+            "organiza"
+          ],
+          "pantalla": "Finish",
+          "que": "Fill in anything missing and send them right away: the full version to everyone and, to each person, their own part.",
+          "toca": "“Copy the minutes” or “Write the email”. Below, “Email” for each person.",
+          "resultado": "Everyone gets what is theirs, with its date.",
+          "comprueba": "The “Before sending, fill in…” box is gone. The email is in your sent folder.",
+          "falta": "Automatic sending to each person: today your email app opens with each message written."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "Only if you stream: cut before you keep talking",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Go live",
+          "que": "Say goodbye, put the card on, mute the microphones, wait fifteen seconds and end. Only then keep talking.",
+          "toca": "“Put the card on” and “End”.",
+          "resultado": "Nobody outside hears what is said afterwards.",
+          "comprueba": "The phone shows the live event has ended."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Afterwards",
+      "pasos": [
+        {
+          "id": "ponerse_al_dia",
+          "nombre": "Catch up in two minutes",
+          "quien": [
+            "ausente"
+          ],
+          "pantalla": "Finish",
+          "que": "Open the meeting page and tap their name. They see their part, what was decided and what was left open.",
+          "toca": "The page link, which is in the invitation. The organiser sends it with “Copy the link”.",
+          "resultado": "They know what is theirs without calling anyone.",
+          "comprueba": "They can say their task and its date."
+        },
+        {
+          "id": "momento",
+          "nombre": "Listen only to the part you need",
+          "quien": [
+            "ausente",
+            "organiza"
+          ],
+          "pantalla": "Finish",
+          "que": "If it was recorded, the minutes give the recording time at which each item was noted. Go to a little before that time.",
+          "toca": "The time in brackets, in the minutes.",
+          "resultado": "Nobody has to watch an hour of video to understand one decision.",
+          "comprueba": "At that time they are talking about that topic.",
+          "falta": "Sharing the recording from the program: today the file stays on your computer and you share it yourself."
+        },
+        {
+          "id": "tareas_hechas",
+          "nombre": "Follow up on tasks",
+          "quien": [
+            "organiza",
+            "anota"
+          ],
+          "pantalla": "Work",
+          "que": "Midweek, open the meeting, tick what is done and ask about what is due.",
+          "toca": "The box on each task.",
+          "resultado": "Only what is missing reaches the next meeting.",
+          "comprueba": "The meeting page shows finished tasks crossed out."
+        },
+        {
+          "id": "borrar",
+          "nombre": "Decide what to keep",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Finish",
+          "que": "Agree who can watch the recording and how long it is kept. A conversation with a client or about staff is not kept forever.",
+          "toca": "The recordings folder, on the computer.",
+          "resultado": "No video nobody needs is left lying around.",
+          "comprueba": "The folder holds only the recordings you decided to keep."
+        }
+      ]
+    }
+  ]
+}

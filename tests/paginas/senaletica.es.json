@@ -1,0 +1,253 @@
+{
+ "nombre": "Café La Esquina",
+ "bajada": "Desayunos, almuerzos y algo rico para llevar.",
+ "estado": "proximo",
+ "tema": "cafe",
+ "info": {
+  "lugar": "Café La Esquina",
+  "direccion": "Mitre 450, esquina Belgrano",
+  "enlaces": [
+   {
+    "titulo": "Pedir para llevar",
+    "detalle": "Por mensaje, hasta las 19",
+    "enlace": "https://example.org/pedidos"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "cartelera",
+  "v": 1,
+  "datos": {
+   "listas": [
+    {
+     "id": "desayuno",
+     "titulo": "Desayuno",
+     "horario": {
+      "dias": [],
+      "desde": "08:00",
+      "hasta": "12:00"
+     },
+     "items": [
+      {
+       "id": "i1",
+       "nombre": "Café con leche",
+       "detalle": "Con dos medialunas",
+       "precio": "$ 3.200",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i2",
+       "nombre": "Tostado de jamón y queso",
+       "detalle": "",
+       "precio": "$ 5.900",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i3",
+       "nombre": "Medialuna",
+       "detalle": "",
+       "precio": "$ 900",
+       "agotado": true,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i4",
+       "nombre": "Jugo de naranja",
+       "detalle": "",
+       "precio": "$ 2.800",
+       "agotado": false,
+       "precioAntes": "$ 3.400",
+       "destacado": true,
+       "proximo": null
+      },
+      {
+       "id": "i5",
+       "nombre": "Yogur con granola",
+       "detalle": "",
+       "precio": "$ 4.100",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i6",
+       "nombre": "Té",
+       "detalle": "",
+       "precio": "$ 2.000",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i7",
+       "nombre": "Budín de limón",
+       "detalle": "",
+       "precio": "$ 2.600",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i8",
+       "nombre": "Tostadas de pan casero con palta, huevo y semillas",
+       "detalle": "",
+       "precio": "$ 6.800",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      }
+     ]
+    },
+    {
+     "id": "almuerzo",
+     "titulo": "Almuerzo",
+     "horario": {
+      "dias": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "desde": "12:00",
+      "hasta": "16:00"
+     },
+     "items": [
+      {
+       "id": "i9",
+       "nombre": "Milanesa con puré",
+       "detalle": "Incluye bebida",
+       "precio": "$ 11.500",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i10",
+       "nombre": "Ensalada César",
+       "detalle": "",
+       "precio": "$ 9.200",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i11",
+       "nombre": "Tarta del día",
+       "detalle": "",
+       "precio": "$ 7.900",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      }
+     ]
+    },
+    {
+     "id": "bebidas",
+     "titulo": "Bebidas",
+     "horario": null,
+     "items": [
+      {
+       "id": "i12",
+       "nombre": "Agua",
+       "detalle": "",
+       "precio": "$ 1.800",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i13",
+       "nombre": "Limonada con menta",
+       "detalle": "",
+       "precio": "$ 3.500",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      }
+     ]
+    }
+   ],
+   "avisos": [
+    {
+     "id": "a1",
+     "texto": "Hoy cerramos a las 18",
+     "desdeMs": 0,
+     "hastaMs": 0,
+     "urgente": false
+    }
+   ],
+   "puestos": [
+    {
+     "id": "p1",
+     "nombre": "Retiro"
+    },
+    {
+     "id": "p2",
+     "nombre": "Caja"
+    }
+   ],
+   "turno": {
+    "numero": "45",
+    "puesto": "Retiro",
+    "llamadoMs": 1,
+    "ultimos": [
+     {
+      "numero": "44",
+      "puesto": "Retiro"
+     },
+     {
+      "numero": "43",
+      "puesto": "Caja"
+     }
+    ]
+   },
+   "pantallas": [
+    {
+     "id": "mostrador",
+     "nombre": "Mostrador",
+     "muestra": "listas",
+     "listas": [
+      "desayuno",
+      "almuerzo"
+     ],
+     "vivo": "",
+     "segundos": 12
+    },
+    {
+     "id": "turnos",
+     "nombre": "Retiro",
+     "muestra": "turnos",
+     "listas": [],
+     "vivo": "",
+     "segundos": 0
+    },
+    {
+     "id": "vidriera",
+     "nombre": "Vidriera",
+     "muestra": "avisos",
+     "listas": [],
+     "vivo": "",
+     "segundos": 0
+    }
+   ]
+  }
+ }
+}

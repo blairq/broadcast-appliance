@@ -38,7 +38,7 @@ class WebEventoViewModel : public QObject {
         if (!e.isEmpty() && !::ba::app::CapturaError::tomar(e)) emit notify(e, "error");
     }
     void avisarError(const std::string& e) { avisarError(QString::fromStdString(e)); }
-    /// {hay, carpeta, paginas:[{pagina, nombre, existe}], sitio:{titulo, bajada, color, fondo,
+    /// {hay, propia (esta versión trae su página: es una sola), carpeta, paginas:[{pagina, nombre, existe}], sitio:{titulo, bajada, color, fondo,
     /// subdominio, barra, direccion_al_iniciar}, aviso}.
     Q_PROPERTY(QVariantMap web READ web NOTIFY webChanged)
 
@@ -57,12 +57,17 @@ class WebEventoViewModel : public QObject {
     QVariantMap web() const { return web_; }
     /// Genera el sitio en Web/. No pisa lo que ya existe salvo `sobrescribir`. {escritas, salteadas, error}.
     Q_INVOKABLE QVariantMap generarWeb(bool sobrescribir = false);
-    /// Cambia sitio.json (título, bajada, color, fondo, subdominio, barra…). El error va por la señal del modelo.
+    /// Cambia sitio.json (título, bajada, color, fondo, subdominio, barra…) y, con `info`, la ficha de
+    /// la página (evento/PaginaPropia.hpp: el lugar, los avisos, las próximas fechas…). El error va por la señal del modelo.
     Q_INVOKABLE void setWebSitio(const QVariantMap& campos);
     /// Una página por nombre («portada», «cierre», el id/nombre/número de una sección, o un
     /// .html/.css propio). Leer es del MCP (evento_web).
     QString leerPaginaWeb(const QString& pagina) const;
     Q_INVOKABLE QString escribirPaginaWeb(const QString& pagina, const QString& contenido);
+    /// Deja una imagen en Web/ para la página (el logo de un auspiciante, una foto), en el fondo.
+    /// `archivo`: la URL del FileDialog o una ruta; `nombre`: la base, sin extensión
+    /// («auspiciante-a1»), que reemplaza a la anterior. Contesta con imagenWebLista.
+    Q_INVOKABLE void subirImagenWeb(const QString& archivo, const QString& nombre);
     /// Le manda a la sala lo de la página del evento (si cambió).
     Q_INVOKABLE void publicarWeb();
     /// El aviso que se ve arriba de la página («Arrancamos en 5 minutos»). `nivel`: info |
@@ -79,6 +84,8 @@ class WebEventoViewModel : public QObject {
 
    signals:
     void webChanged();
+    /// {nombre: el pedido, archivo: cómo quedó en Web/ («auspiciante-a1-<huella>.png») o "", error}.
+    void imagenWebLista(const QVariantMap& imagen);
     void notify(const QString& texto, const QString& tipo);
 
    private:
@@ -103,6 +110,7 @@ class WebEventoViewModel : public QObject {
     int genSitio_ = 0;
     qint64 arranqueMs_ = 0;
     int version_ = 1;
+    bool avisoReglas_ = false; ///< ya se dijo que reglas.json no se puede leer
     QByteArray ultimo_;
     bool armando_ = false, otraVez_ = false; ///< se arma en el fondo, de a uno
     QThreadPool fondo_;                      ///< un hilo; se espera al irse

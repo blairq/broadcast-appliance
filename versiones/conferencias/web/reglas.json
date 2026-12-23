@@ -1,0 +1,7 @@
+{
+  "ocultar": [
+    "asistencia",
+    "preguntas.*.nombre"
+  ],
+  "con_clave": []
+}

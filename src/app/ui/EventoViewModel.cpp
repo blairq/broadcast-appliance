@@ -10,6 +10,7 @@
 #include "arranque/RuntimeMotor.hpp"
 #include "emision/VentanillaMotor.hpp"
 #include "evento/EventoWeb.hpp"
+#include "evento/PaginaPropia.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "platform/Paths.hpp"
 #include "ui/CarruselViewModel.hpp"
@@ -52,6 +53,7 @@ EventoViewModel::EventoViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, Co
     // Las plantillas de la página web del evento (Web/evento/plantilla del programa): ANTES
     // de abrir el último evento, que al abrirse actualiza sus páginas con ellas.
     evento::setCarpetaPlantillas(ba::platform::bundleRoot() / "Web" / "evento" / "plantilla");
+    evento::setCarpetaPropia(ba::platform::bundleRoot() / "Web" / "evento" / "propio"); // la de esta versión, si trae
     // Se abre solo el evento que se guardó último: el operador trabaja en el mismo durante
     // días, y abrir el programa para encontrarlo vacío es una molestia diaria. La fecha
     // del archivo ya lo dice.

@@ -1,0 +1,458 @@
+{
+  "titulo": "The TVs of a place, from first plug to every day",
+  "objetivo": "Every TV shows the right thing all day without anyone watching over it. Nothing goes live here: what is broadcasting in other systems is, here, TVs that turn on by themselves, change on time and tell you when one fails.",
+  "resultado": "Each price, notice or number is changed once, in seconds, and shows on every TV.",
+  "roles": [
+    {
+      "id": "encargado",
+      "nombre": "Who decides",
+      "que": "Sets the prices, builds the lists and checks everything is right, on site or from afar."
+    },
+    {
+      "id": "mostrador",
+      "nombre": "Who serves",
+      "que": "Changes a price or marks something as sold out, on the phone and with people waiting."
+    },
+    {
+      "id": "recepcion",
+      "nombre": "Who calls the numbers",
+      "que": "Calls the next person from the till, the front desk or the consulting room."
+    },
+    {
+      "id": "instalador",
+      "nombre": "Who installs",
+      "que": "Connects the TVs and the computer. Comes once and should not have to come back."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Days before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Count the TVs and what goes on each",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Start",
+          "que": "Walk around and write down each TV, where it is, who looks at it and from how far. Decide what each one shows: prices, numbers or notices.",
+          "toca": "Pick “Menu and prices”, “Waiting room” or “Screens around the place” and give it the name of the place.",
+          "comprueba": "The name of the place shows at the top of the work screen.",
+          "resultado": "The place created and a list of TVs."
+        },
+        {
+          "id": "precios",
+          "nombre": "Load the prices",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Signs",
+          "que": "Copy the list from the spreadsheet or the message where you already have it, and paste it. No need to type it again.",
+          "toca": "“Paste a list”, paste, “Load it”. A line starting with # is the title of a list.",
+          "comprueba": "Every product has its price and nothing at the top says “Still to fill in”.",
+          "resultado": "The price lists loaded, just once."
+        },
+        {
+          "id": "horarios",
+          "nombre": "Say what time each list goes on",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Signs",
+          "que": "Breakfast from 8 to 12, lunch from 12 to 16. Each TV switches by itself at that time, every day or only on the days you pick.",
+          "toca": "“Title and hours” on the list: from, until and the days.",
+          "comprueba": "The list that is due has the “Showing now” mark.",
+          "resultado": "The menu changes by itself and nobody has to remember."
+        },
+        {
+          "id": "teles",
+          "nombre": "Add the TVs",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Screens",
+          "que": "One for each TV, named after the spot where it is, and choose what it shows.",
+          "toca": "“Add a TV”, write where it is, choose what it shows and “Save”.",
+          "comprueba": "There is one card for each TV in the place.",
+          "resultado": "The program knows what goes where."
+        },
+        {
+          "id": "conectar",
+          "nombre": "Put each TV to work",
+          "quien": [
+            "instalador"
+          ],
+          "pantalla": "Screens",
+          "que": "On the same network, open the short address the program gives in the TV’s browser. The program says a TV is waiting: tap which one it is. Set that page as the browser’s home page. A TV plugged into the computer opens from the same place.",
+          "toca": "“Set it up” on the TV’s card; then the name of the TV in the strip that appears.",
+          "comprueba": "The card no longer says “Not answering” and the TV shows its content, readable from where the customer stands.",
+          "resultado": "Every TV running from a single program."
+        },
+        {
+          "id": "puestos",
+          "nombre": "Set up the numbers, if you serve by number",
+          "quien": [
+            "recepcion"
+          ],
+          "pantalla": "Work",
+          "que": "Add each spot people are called to. With the same letter they share one queue; with another, each has its own.",
+          "toca": "“Add a spot” under Numbers: the name and the letter.",
+          "comprueba": "The big button at the bottom says “Call the next one”.",
+          "resultado": "The numbers ready to be called."
+        },
+        {
+          "id": "telefono",
+          "nombre": "Pair the phone of whoever serves",
+          "quien": [
+            "encargado",
+            "mostrador"
+          ],
+          "pantalla": "Prepare",
+          "que": "A code is scanned just once, and the phone gets only the “oficio” permission: it can change prices, notices and numbers, and nothing else. Save the page to the phone’s home screen.",
+          "toca": "“Pair a phone”, scan with the phone and “Approve” right there.",
+          "comprueba": "The phone says “Connected” and shows the lists of the place.",
+          "resultado": "A price gets changed without walking to the computer."
+        },
+        {
+          "id": "arranque",
+          "nombre": "Have everything start by itself",
+          "quien": [
+            "instalador"
+          ],
+          "pantalla": "Prepare",
+          "que": "Set the program to open when the computer turns on. What the program cannot do belongs to the machine: turning on when the power comes back and logging in without asking for the password.",
+          "toca": "“Turn it on” under “Open the program when the computer turns on”.",
+          "comprueba": "The item has a tick.",
+          "resultado": "Nobody has to open anything in the morning."
+        },
+        {
+          "id": "corte_prueba",
+          "nombre": "Test a power cut before leaving",
+          "quien": [
+            "instalador"
+          ],
+          "pantalla": "Prepare",
+          "que": "Cut the power to the place, bring it back and touch nothing. It is the only test that tells the truth.",
+          "toca": "Nothing: the breaker. Then look at “Setup”.",
+          "comprueba": "Within a few minutes every TV shows its content and “Every TV running” has a tick.",
+          "resultado": "The installer does not have to come back."
+        },
+        {
+          "id": "qr",
+          "nombre": "Print the menu code, if you use one",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "QR codes",
+          "que": "Customers see the same prices as the TV, on their own phone. It needs access from the internet with a fixed address: if the address changes, the printed code stops working.",
+          "toca": "Build the code with the menu address and test it with a phone that is not on the place’s network.",
+          "comprueba": "The phone opens the menu and the prices are today’s.",
+          "resultado": "The menu on the table, always up to date."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "Before opening",
+      "pasos": [
+        {
+          "id": "abrir",
+          "nombre": "Check they are all running",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "que": "There is nothing to turn on in the program when opening. A glance at the TVs or the phone is enough.",
+          "toca": "“TVs”, on the computer or the phone.",
+          "comprueba": "They all say what they show and none says “Not answering”.",
+          "resultado": "The place opens with its TVs right."
+        },
+        {
+          "id": "repaso",
+          "nombre": "Go over what is missing today",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "que": "Mark what will not be available. What ran out yesterday is already back by itself.",
+          "toca": "“Sold out” on each product that is missing today.",
+          "comprueba": "The TV shows it as sold out, without a price.",
+          "resultado": "Nobody orders something you do not have."
+        },
+        {
+          "id": "sonido",
+          "nombre": "Test the sound of the numbers",
+          "quien": [
+            "recepcion"
+          ],
+          "pantalla": "Work",
+          "que": "Many TVs will not play any sound until someone touches them once: if the TV shows the sound button, press it with the remote. Then call a test number.",
+          "toca": "“Call a number”, type one, “Call”. At the end, “Start again from 1”.",
+          "comprueba": "It chimes twice and the number reads large from the last chair.",
+          "resultado": "Every call is heard."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During the day",
+      "pasos": [
+        {
+          "id": "precio",
+          "nombre": "Change a price",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "que": "On the phone, tap the product and type just the number: it comes out with the same sign and separators as the rest.",
+          "toca": "The product, the new price, “Change the price”. On the computer, type it in the list and press Enter.",
+          "comprueba": "Within seconds the TV has the new price. If it was wrong, “Undo”.",
+          "resultado": "The same price on every TV and on the menu."
+        },
+        {
+          "id": "agotado",
+          "nombre": "Mark something as sold out",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "que": "It stays sold out until tomorrow and comes back by itself. If more arrives, mark it as back.",
+          "toca": "The product and “Sold out for today”.",
+          "comprueba": "On the TV it is crossed out and says “Sold out”.",
+          "resultado": "Customers see it before ordering."
+        },
+        {
+          "id": "aumento",
+          "nombre": "Change all the prices at once",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Work",
+          "que": "Enter the percentage and how to round, and read the before and after list. Nothing changes until you confirm.",
+          "toca": "“Change all”, “See the result”, read, “Change them”.",
+          "comprueba": "The list has the new prices. The ones that are not a number, such as “2 for 1”, stayed the same and the program names them.",
+          "resultado": "A price rise without mistakes in a minute."
+        },
+        {
+          "id": "aviso",
+          "nombre": "Put up a notice",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "que": "Few words, and until when it stays. An urgent one takes the whole screen; the others go at the bottom without covering the prices.",
+          "toca": "“Write a notice”, choose “Comes down by itself”, “Show it”.",
+          "comprueba": "It reads on every TV, and the list says when it comes down.",
+          "resultado": "The notice leaves by itself and no old one stays up."
+        },
+        {
+          "id": "turno",
+          "nombre": "Call the next one",
+          "quien": [
+            "recepcion"
+          ],
+          "pantalla": "Work",
+          "que": "Choose once where you call from and then always use the same button. The screen shows numbers, never names.",
+          "toca": "“Call the next one”. If nobody comes, “Again”.",
+          "comprueba": "It chimes and the TV shows the number and where to go.",
+          "resultado": "Everyone knows when and where."
+        },
+        {
+          "id": "cambio_solo",
+          "nombre": "Let the menu change by itself",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Work",
+          "que": "At the time you set, breakfast goes away and lunch appears. Each TV does it with its own clock, even if the computer is off at that moment.",
+          "toca": "Nothing.",
+          "comprueba": "The list for this hour has the “Showing now” mark.",
+          "resultado": "The right menu at every hour."
+        },
+        {
+          "id": "vivo",
+          "nombre": "Show a match or a YouTube live on a TV",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Screens",
+          "que": "This system does not broadcast: it displays. To watch a YouTube live on a TV, paste its link on that TV and the others keep the prices. It needs internet and starts muted. A Twitch or Facebook live cannot be shown this way.",
+          "toca": "“What it shows”, “A YouTube video or live”, paste the link, “Save”.",
+          "comprueba": "The TV shows the live. When it ends, choose “The price lists” again.",
+          "resultado": "The match in the dining room and the prices at the till."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "If something goes wrong",
+      "pasos": [
+        {
+          "id": "tele_caida",
+          "nombre": "A TV stopped answering",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "cuando": "The program says a TV stopped answering, or the phone shows the red strip.",
+          "que": "Check that it is on, that it has the place’s network and that its page is open. Leave the others alone.",
+          "toca": "“TVs” to see which one and since when. If it lost its page, “Set it up”.",
+          "comprueba": "The card says what it shows again.",
+          "resultado": "The TV comes back without affecting the others."
+        },
+        {
+          "id": "sin_red",
+          "nombre": "The internet went down",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Work",
+          "cuando": "No page opens on the phone, or a TV’s live stops.",
+          "que": "TVs that open their page over the local network carry on, and prices can still be changed. The menu from outside, a YouTube live and a Chromecast do not work.",
+          "toca": "Nothing on the TVs. One that was showing a live goes back to the prices by itself.",
+          "comprueba": "The TVs carry on with their lists.",
+          "resultado": "Service goes on as usual."
+        },
+        {
+          "id": "sin_computadora",
+          "nombre": "The computer went off or the local network failed",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Work",
+          "cuando": "A corner of the TV says “No connection since…”.",
+          "que": "Each TV carries on with the last thing it received and switches lists at their time. New changes and numbers do not arrive.",
+          "toca": "Turn the computer on. After a power cut, wait: it comes back by itself if it was set up to.",
+          "comprueba": "The small note in the corner of the TV goes away.",
+          "resultado": "Customers never see a black screen."
+        },
+        {
+          "id": "precio_mal",
+          "nombre": "A wrong price went up",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "cuando": "A customer points at a price, or the TV shows one that is wrong.",
+          "que": "Go back right away and only then type the right one.",
+          "toca": "“Undo”. The last 30 changes can be undone.",
+          "comprueba": "The TV has the earlier price again.",
+          "resultado": "The mistake lasts seconds."
+        },
+        {
+          "id": "turno_mal",
+          "nombre": "One number too many was called",
+          "quien": [
+            "recepcion"
+          ],
+          "pantalla": "Work",
+          "cuando": "It was tapped twice, or called from the wrong spot.",
+          "que": "The skipped one becomes the next again.",
+          "toca": "“One back”.",
+          "comprueba": "The TV shows the previous number.",
+          "resultado": "Nobody loses their place."
+        },
+        {
+          "id": "telefono_perdido",
+          "nombre": "The phone got lost or an employee left",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Prepare",
+          "cuando": "A paired phone is missing, or someone stopped working there.",
+          "que": "Remove its permission on the computer. From then on it cannot change anything.",
+          "toca": "“See paired phones” and remove that one.",
+          "comprueba": "The phone says it is no longer allowed.",
+          "resultado": "Only the right people change prices."
+        },
+        {
+          "id": "vivo_no",
+          "nombre": "The YouTube live does not show on the TV",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Screens",
+          "cuando": "The TV says “Video unavailable”.",
+          "que": "Some matches and channels do not allow viewing outside YouTube, and that cannot be fixed from here. Try the same live from another channel or open the TV’s YouTube app.",
+          "toca": "“What it shows” and another link; or go back to “The price lists”.",
+          "comprueba": "The TV shows the live or the prices, not an error.",
+          "resultado": "No TV is left with an error on display."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "At closing",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Close the place",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "que": "After hours the TV shows the name of the place and when it opens again. TVs can be turned off or left on. The day’s notices and sold-out marks leave by themselves, and the numbers start over tomorrow.",
+          "toca": "Nothing in the program. Leave the computer on, or turn it off if it is set to come back by itself.",
+          "comprueba": "The TV shows what time you open tomorrow.",
+          "resultado": "Tomorrow it opens right without anyone preparing anything."
+        },
+        {
+          "id": "manana",
+          "nombre": "Schedule tomorrow",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Work",
+          "que": "A price that changes tomorrow at 8 or a notice for the holiday is left ready today. Each TV applies it at that time.",
+          "toca": "“⋯”, “Another price from…”, the price, the day and the time. For notices, “From the day”.",
+          "comprueba": "Below the product it says what it changes to and when.",
+          "resultado": "The change happens on time, without an early start."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Afterwards",
+      "pasos": [
+        {
+          "id": "semana",
+          "nombre": "Go over it once a week",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Prepare",
+          "que": "Stand where customers stand and read each TV. Remove what you no longer sell and look at “Setup”.",
+          "toca": "“Setup” and the lists.",
+          "comprueba": "Every item has a tick and no price is old.",
+          "resultado": "The TVs keep telling the truth."
+        },
+        {
+          "id": "temporada",
+          "nombre": "Change the seasonal menu",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Signs",
+          "que": "Paste the new list with its title. Products already there change price and are not repeated; the ones that go are removed.",
+          "toca": "“Paste a list”; on the old one, “Title and hours” and “Remove this list and its products”.",
+          "comprueba": "The TV shows the new menu and nothing from the old one is left.",
+          "resultado": "A new menu without starting from scratch."
+        },
+        {
+          "id": "varios_locales",
+          "nombre": "Run several places from home",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Work",
+          "que": "Each place has its own computer and works by itself even without internet. From home, open the counter page of each one on your phone, with access from the internet turned on.",
+          "toca": "The counter page of each place: prices, notices and TVs.",
+          "comprueba": "Each page shows the name of its place at the top and whether a TV is not answering.",
+          "resultado": "All four places up to date without travelling.",
+          "falta": "A change made once that reaches every place: today it is repeated in each one."
+        }
+      ]
+    }
+  ]
+}

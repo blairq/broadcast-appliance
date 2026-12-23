@@ -270,7 +270,7 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
                     "resultado dice «votaron 12 de 40» y no solo «12»: sin eso, dos a favor y cero en contra "
                     "parece unanime cuando en realidad no vino nadie.\n\n"
                     "`secreta` no quiere decir anonima: se sigue sabiendo QUIEN voto —hace falta para probar "
-                    "el quorum— y se deja de guardar QUE voto.\n\n"
+                    "el quorum— y se deja de guardar QUE voto. Mientras esta abierta no se ven los numeros.\n\n"
                     "`enVivo` muestra el resultado mientras esta abierta. En una formal conviene que NO: ver "
                     "que va perdiendo cambia lo que vota el que todavia no voto.\n\n"
                     "Hay UNA por vez: abrir otra reemplaza a la anterior y no arrastra sus votos.");
@@ -285,6 +285,7 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
                 {"description", QT_TRANSLATE_NOOP("mcp", "de dos a diez; con una sola no hay nada que decidir")}}},
               {"modo", {{"type", "string"}, {"enum", {"encuesta", "formal"}}}},
               {"secreta", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "no guardar que voto cada uno")}}},
+              {"regla", {{"type", "object"}, {"description", QT_TRANSLATE_NOOP("mcp", "en una formal, con que se decide: la `regla` del asunto que da `oficio` con «ver» ({asunto, mayoria, tipo, voto}); va al acta. {vinculante: false} la deja como consulta")}}},
               {"enVivo",
                {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "mostrar el resultado mientras esta abierta")}}}}}};
         t.run = [&vm](const json& a, Done done) {
@@ -301,7 +302,7 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
                     res.structured = r;
                     res.text(ba::i18n::traducir("mcp", "Votacion abierta."));
                     done(res);
-                });
+                }, a.value("regla", json::object()));
             if (!e.empty()) done(ToolResult::error(e));
         };
         core.addTool(std::move(t));

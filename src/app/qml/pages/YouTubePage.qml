@@ -13,6 +13,7 @@ Rectangle {
     color: Theme.bg
     property real leftInset: 92
     readonly property var yt: Studio.youtube
+    AbrePanel { pagina: "youtube"; pieza: page; paneles: ({ nuevo_evento: newDlg }) }
 
     function day(iso) { return iso ? new Date(iso).toLocaleString(Qt.locale(), "dd/MM/yyyy HH:mm") : "" }
     readonly property var privacyNames: ({ "public": qsTr("Público"), "unlisted": qsTr("No listado"), "private": qsTr("Privado") })
@@ -174,7 +175,7 @@ Rectangle {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: Theme.textFaint; font.pixelSize: 12
-                    text: qsTr("Cuota: Google da 10.000 unidades por día y proyecto. Crear y administrar eventos consume poco; subir un video cuesta alrededor de 1.600 unidades, y leer el chat en vivo unas 5 por lectura (la app lee cada 6 segundos o más).")
+                    text: qsTr("Cuota: Google da 10.000 unidades por día y proyecto, y aparte 100 subidas de video por día. Crear y administrar eventos consume poco; leer el chat en vivo usa unas 5 por lectura (la app lee cada 6 segundos o más).")
                 }
             }
         }

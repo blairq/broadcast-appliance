@@ -5,6 +5,7 @@
 // wWinMain en Windows, main en el resto):
 //
 //   --engine-selftest    autotest del motor de emision (GStreamer)
+//   --preparar-gstreamer que GStreamer arme su lista de plugins y salir (lo llama el instalador)
 //   --no-ui              modo consola aunque haya pantalla
 //   --sonda-drivers      prueba drivers en un proceso aparte (lo lanza la app)
 //   (default)            interfaz grafica si hay Qt y pantalla; si no, consola
@@ -44,6 +45,7 @@
 #endif
 
 #if BA_HAVE_MOTOR
+#include "Reloj.hpp" // iniciarGStreamer
 #include "emision/EngineSelfTest.hpp"
 #include "arranque/ModoConsola.hpp"
 #endif
@@ -156,6 +158,16 @@ int dispatch(int argc, char** argv) {
     ba::app::registrarTodo(ba::platform::dataRoot());
     // El idioma del operador (de la máquina): lo que escribe el programa, en ese idioma.
     ba::i18n::usar(ba::i18n::idiomaDeLaMaquina(ba::platform::dataRoot()));
+#if BA_HAVE_MOTOR
+    // Al final de una instalación: que GStreamer revise acá sus plugins (la primera vez son
+    // varios segundos) y la primera apertura ya encuentre la lista hecha.
+    if (hasFlag(argc, argv, "--preparar-gstreamer")) {
+        std::string error;
+        if (ba::motor::iniciarGStreamer(&error)) return 0;
+        std::fprintf(stderr, "%s\n", error.c_str());
+        return 1;
+    }
+#endif
     // Las secciones apagadas (modulos/Modulos.hpp): una vez, antes de armar nada, y valen para
     // toda la corrida. Después del idioma: el aviso de un archivo roto sale traducido.
     if (const std::string aviso = ba::modulos::iniciar(ba::platform::dataRoot() / "Config" / "modulos.json"); !aviso.empty())

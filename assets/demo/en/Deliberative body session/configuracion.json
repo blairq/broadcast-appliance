@@ -1,0 +1,9 @@
+{
+ "descripcion": "Port Example City Council (all made up): 15 councilors and the chair, a semicircular chamber, a chamber camera with digital PTZ and one position per seat, a simulated conference system with one unit per seat, remote members who see the main output or the chamber, assembly and debate scenes, button panels for the chair, the chamber, the microphones and the director, an agenda and a sample sitting.",
+ "plantillaDatos": {
+  "escenario": "sesion-deliberativa",
+  "icono": "⚖",
+  "orden": 3
+ },
+ "plantilla": true
+}

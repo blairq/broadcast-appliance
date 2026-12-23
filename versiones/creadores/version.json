@@ -5,7 +5,7 @@
   "paquete": "OurShow",
   "repositorio": "broadcast-appliance/ourshow",
   "interfaz": "Creadores",
-  "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "totems"],
+  "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "pruebas", "totems"],
   "asistente": "elegir",
   "plantillas": ["streaming-juegos", "entrevista", "charla-chat"]
 }
