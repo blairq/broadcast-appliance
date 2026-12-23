@@ -3,6 +3,18 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Deportes", ancha: true, letra: "SairaCondensed-Bold", texto: "Saira",
+        color: { fondo: "#ffffff", tinta: "#0c2416", tenue: "#48604f", principal: "#137a3e", sobrePrincipal: "#ffffff",
+                 acento: "#ffe14a", sobreAcento: "#0c2416", tarjeta: "#eff7f1", linea: "#cfe3d5" },
+        titulo: qsTr("¿Quién juega hoy?"), bajada: qsTr("Marcador, tiempo y cámaras, a mano."),
+        empezar: qsTr("Transmitir"), guardados: qsTr("Tus partidos"), enBlanco: qsTr("Partido en blanco"),
+        pedido: qsTr("Cargá los equipos y los números de las camisetas"),
+        sugeridos: [qsTr("Repetí el del domingo"), qsTr("Armá la tabla")],
+        plantillas: {
+            "deportivo": [qsTr("Partido"), qsTr("Marcador, tiempo, relato y repeticiones")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá el partido desde la plantilla y conectá las cámaras."),

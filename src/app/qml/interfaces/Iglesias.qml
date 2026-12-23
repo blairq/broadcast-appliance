@@ -3,6 +3,18 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Iglesias", ancha: false, letra: "Marcellus-Regular", texto: "SourceSans3",
+        color: { fondo: "#fffdfa", tinta: "#2b0d1f", tenue: "#6b4f60", principal: "#5a1537", sobrePrincipal: "#fff3e2",
+                 acento: "#e8a62b", sobreAcento: "#2b0d1f", tarjeta: "#f8eef1", linea: "#e8d3db" },
+        titulo: qsTr("¿Qué van a celebrar?"), bajada: qsTr("La música, las lecturas y las cámaras, listas en un lugar."),
+        empezar: qsTr("Empezar una celebración"), guardados: qsTr("Celebraciones guardadas"), enBlanco: qsTr("Celebración en blanco"),
+        pedido: qsTr("Buscá las lecturas del domingo y ponelas en orden"),
+        sugeridos: [qsTr("Repetí la misa del domingo"), qsTr("Agregá un canto de entrada")],
+        plantillas: {
+            "ceremonia": [qsTr("Celebración"), qsTr("Misa, culto o casamiento: música, letras y lecturas")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la celebración desde la plantilla o abrí una anterior, y cargá las lecturas."),
