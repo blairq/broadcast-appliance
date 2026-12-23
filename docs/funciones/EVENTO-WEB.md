@@ -250,11 +250,16 @@ Oficio.pagina({
 - `Oficio.enElMinuto(e, {vivoSeg, videoSeg})` da el enlace de YouTube en el momento en que pasó algo: con el vivo del
   programa cuenta desde que se salió al aire; con un video fijado a mano (la grabación subida), desde que se empezó a grabar.
 - `Oficio.compartir(e, texto)` es el botón de WhatsApp; en una página con clave no sale, para no repartirla.
-- Si pasan 25 s sin noticias de la sala, la página dice «Sin conexión» y de qué hora es lo que se ve. Sale sola.
+- Si pasan 25 s sin noticias de la sala, la página dice «Sin conexión» y de qué hora es lo que se ve. Sale sola, salvo que la
+  página traiga su propia caja `corte`. `BAEvento.llego()` da cuándo contestó la sala por última vez; `BAEvento.on` avisa solo si algo cambió.
 - Los `data-vivo` del sitio general (el reproductor, las preguntas, el estado) también andan.
   Con `data-al-tocar`, el reproductor pide el video recién cuando la persona lo toca.
 - Otra página de la misma carpeta se abre en `/evento/_/propio/<archivo>.html`, sola y sin marco. Las de quien
   opera van en `versiones/<id>/control/<pagina>/` y se abren en `/control/<pagina>/`, con su emparejamiento.
+
+Las imágenes que carga la persona (el logo de un auspiciante) entran con `subirImagenWeb(archivo, nombre)` y contesta
+`imagenWebLista({nombre, archivo, error})`. No se copian: se abren y se vuelven a escribir, así una foto no lleva dónde se
+sacó y un SVG queda como PNG. El archivo es `<nombre>-<huella>.<ext>` y reemplaza al anterior de ese nombre.
 
 ### Lo que no sale y lo que pide la clave
 
