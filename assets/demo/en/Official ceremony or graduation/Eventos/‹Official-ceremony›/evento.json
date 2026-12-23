@@ -177,7 +177,7 @@
    ]
   },
   {
-   "id": "b304-g",
+   "id": "b302-g",
    "nombre": "Diplomas",
    "nota": "",
    "cues": [
@@ -193,42 +193,8 @@
     },
     {
      "id": "c301-g",
-     "tipo": "grafico",
-     "texto": "Lower third: ‹Graduate 1›",
-     "datos": {
-      "fuente": "Lower third",
-      "grafico": "zocalo",
-      "valores": {
-       "nombre": "‹Graduate 1›",
-       "cargo": "‹Degree›",
-       "acento": "#1e3a8a",
-       "salidaEn": 0
-      }
-     },
-     "duracionSeg": 0,
-     "automatico": false
-    },
-    {
-     "id": "c302-g",
-     "tipo": "grafico",
-     "texto": "Lower third: ‹Graduate 2›",
-     "datos": {
-      "fuente": "Lower third",
-      "grafico": "zocalo",
-      "valores": {
-       "nombre": "‹Graduate 2›",
-       "cargo": "‹Degree›",
-       "acento": "#1e3a8a",
-       "salidaEn": 0
-      }
-     },
-     "duracionSeg": 0,
-     "automatico": false
-    },
-    {
-     "id": "c303-g",
      "tipo": "nota",
-     "texto": "Presentation of diplomas",
+     "texto": "On the right, “Start the diplomas”: each name comes from the list",
      "datos": {},
      "duracionSeg": 1800,
      "automatico": false
@@ -236,12 +202,12 @@
    ]
   },
   {
-   "id": "b310-g",
+   "id": "b308-g",
    "nombre": "Closing",
    "nota": "",
    "cues": [
     {
-     "id": "c305-g",
+     "id": "c303-g",
      "tipo": "escena",
      "texto": "On air: Host",
      "datos": {
@@ -251,7 +217,7 @@
      "automatico": false
     },
     {
-     "id": "c306-g",
+     "id": "c304-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: the closing",
      "datos": {
@@ -262,7 +228,7 @@
      "automatico": false
     },
     {
-     "id": "c307-g",
+     "id": "c305-g",
      "tipo": "nota",
      "texto": "Thanks and closing",
      "datos": {},
@@ -270,7 +236,7 @@
      "automatico": false
     },
     {
-     "id": "c308-g",
+     "id": "c306-g",
      "tipo": "escena",
      "texto": "On air: Closing",
      "datos": {
@@ -280,7 +246,7 @@
      "automatico": false
     },
     {
-     "id": "c309-g",
+     "id": "c307-g",
      "tipo": "grafico",
      "texto": "Closing slate: where to watch the recording",
      "datos": {

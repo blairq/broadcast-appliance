@@ -776,6 +776,17 @@
     </message>
 </context>
 <context>
+    <name>LlamarNombres</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/LlamarNombres.qml" line="+197"/>
+        <source>Falta %n minuto de entrega, más o menos.</source>
+        <translation>
+            <numerusform>Falta %n minuto de entrega, más o menos.</numerusform>
+            <numerusform>Faltan %n minutos de entrega, más o menos.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>LobbyContent</name>
     <message numerus="yes">
         <location filename="../src/app/qml/cards/LobbyContent.qml" line="+68"/>
@@ -2338,11 +2349,27 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
             <numerusform>%1 de %n integrantes presentes</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location line="+1122"/>
+        <source>%n minuto, más o menos</source>
+        <translation>
+            <numerusform>%n minuto, más o menos</numerusform>
+            <numerusform>%n minutos, más o menos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+28"/>
+        <source>Falta %n nombre</source>
+        <translation>
+            <numerusform>Falta %n nombre</numerusform>
+            <numerusform>Faltan %n nombres</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>web/guest</name>
     <message numerus="yes">
-        <location line="+128"/>
+        <location line="-1022"/>
         <source>Hay %n persona antes que vos.</source>
         <translation>
             <numerusform>Hay %n persona antes que vos.</numerusform>

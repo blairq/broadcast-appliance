@@ -19,47 +19,97 @@ ventana todavía no hace en ese paso: cuando se hace, se borra el campo en los d
 imprevistos, lo que se ve cuando pasa. Las etapas son «días antes», «una hora antes», «durante», «imprevistos», «cierre» y
 «después». Los pasos `transmision_*` están en todos los sistemas que traen YouTube, adaptados a su oficio.
 
-## OurCeremony: un acto, del protocolo al recuerdo para las familias
+## OurCeremony: un acto, del protocolo al recuerdo para cada familia
 
-Que cada momento salga en su orden y cada nombre esté bien escrito. [El prompt](../../versiones/actos/asistente/es/prompt.md).
+Que cada nombre salga bien escrito y bien dicho, cada momento en su orden, y que quien mira de lejos no se pierda el suyo. [El prompt](../../versiones/actos/asistente/es/prompt.md).
 
-- **Organizador:** Arma el protocolo y la lista de nombres. Suele ser la dirección o la secretaría.
-- **Locutor:** Conduce el acto y lee los nombres.
-- **Operador:** Maneja la música, las cámaras, los nombres en pantalla y la transmisión.
+- **Organización:** Silvia, de la vicedirección, o la secretaría: arma el protocolo y responde por la lista de nombres.
+- **Locutor o locutora:** Conduce el acto y lee los nombres.
+- **Cabina:** Una o un docente, muchas veces solo: cámaras, nombres en pantalla, grabación y transmisión.
+- **Sonido:** Un familiar o un docente: himno, música y micrófonos.
+- **Dirección y familias:** Quien decide por la escuela: permisos de imagen, qué se publica y cómo se avisa a las familias.
 
-### Antes
+### Días antes
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 1. Elegir el acto | Organizador | Inicio | Elegir acto patrio o aniversario, o colación, o repetir el anterior, y decir fecha, hora y lugar. | Un proyecto con el protocolo en orden. |
-| 2. Cargar los nombres | Organizador | Nombres | Pegar la lista de egresados, autoridades y oradores en el orden en que pasan. | La lista completa. |
-| 3. Revisar cada nombre | Organizador | Nombres | Que alguien de la institución lea la lista entera, con tildes y apellidos. | Ningún nombre mal escrito al aire. |
-| 4. Preparar el himno y la música | Operador | Himno y música | Poner en orden el himno, los ingresos y el cierre, y escuchar cada uno en el salón. | La música correcta, a buen volumen. |
-| 5. Preparar el salón | Operador | Pantallas | Elegir qué se ve en cada pantalla. | Los de atrás también ven. |
-| 6. Ensayar el orden | Locutor, Operador | El acto | Recorrer todo el protocolo con el locutor, sin salir al aire. | Los dos saben qué viene después. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 1. Elegir el acto | Organización | Inicio | Elegir colación, o acto patrio o aniversario, o repetir uno guardado, y decir fecha, hora y lugar. | Un acto nuevo con sus momentos en orden. | La plantilla, en el inicio. Para repetir, el acto de «Tus actos». | En «Trabajo», a la izquierda, se leen los momentos: banderas, himno, palabras, entrega y cierre. |
+| 2. Cerrar el orden con la dirección | Organización | El acto | Repasar con la dirección quién habla, en qué orden y con qué cargo. No escribir nombres de alumnos en el título de un momento. | Un solo orden, el mismo para el locutor, la cabina y la dirección. | El «Guion»: se cambian el orden y los minutos de cada momento. | Quien dirige la escuela lee el guion y no cambia nada. |
+| 3. Pegar la lista de egresados | Organización | Nombres | Copiar las columnas de la planilla de la secretaría: apellido, nombre, curso, mención y cómo se dice. Se pega una vez para los egresados y otra para las autoridades. | Cada curso con su gente, en el orden en que sube. | «Pegar la lista», «Egresados» o «Autoridades», y «Usar esta lista». | El número al lado de cada curso es igual al de la planilla. |
+| 4. Revisar cada nombre | Organización, Dirección y familias | Nombres | Mirar primero los avisos y después leer la lista entera con alguien que conozca a los chicos. El programa propone una tilde, pero decide una persona. Ante la duda, se pregunta a la familia. | Ningún nombre mal escrito al aire. | «Para mirar», el nombre, y «Escribirlo …» o «Está bien escrito». Para leerla en papel: «Opciones», «La lista, como planilla». | «Para mirar» y «Sin revisar» dicen 0. |
+| 5. Anotar cómo se dice cada apellido difícil | Locutor o locutora, Organización | Nombres | Preguntarle a cada egresado o a su familia y escribirlo como suena, con la sílaba fuerte en mayúsculas. | El locutor lo lee entre corchetes, al lado del nombre. | El nombre y el campo «Cómo se dice». | El locutor lee en voz alta los marcados y quien los conoce asiente. |
+| 6. Anotar quién no tiene permiso de imagen | Dirección y familias, Organización | Nombres | Marcar a quien no autorizó que se lo filme, y elegir el plano general para ese momento. Definir también si los nombres se ven en la página de las familias: de fábrica, no. | La cabina se entera antes de que suba, y en la página no sale su nombre. | El nombre y «Permiso de imagen»: «No». En «Opciones», la escena de quien no tiene permiso y qué nombres se ven. | «Sin permiso de imagen» dice la misma cantidad que las autorizaciones que faltan. |
+| 7. Preparar el himno y la música | Sonido | Himno y música | Poner en orden el ingreso, el himno y el cierre. Confirmar qué versión del himno y si es cantada, porque algunas duran el doble. | La música correcta, en el orden del acto. | «Música»: «Sumar» y «▶ Play». | Se escuchó cada tema entero, hasta el final. |
+| 8. Preparar las pantallas del salón | Cabina | Pantallas | Elegir qué se ve en cada pantalla y sentarse en la última fila a leer un nombre largo. | Los de atrás también ven. | «Identificar» y «Elegir qué mostrar…». | El nombre más largo de la lista entra entero y se lee desde el fondo. |
+| 9. Conectar la cuenta donde se transmite | Cabina | Salir en vivo | Conectar la cuenta de YouTube de la escuela, una sola vez, y pedir la habilitación para transmitir en youtube.com/features. Que sea la de la escuela y no la de un docente. | El programa puede crear vivos en esa cuenta y mandarles la señal. | «Salir en vivo», «+ YouTube» y «Conectar». Se abre el navegador y ahí se acepta. | Al lado de la cuenta se lee el nombre del canal. En YouTube, la primera habilitación puede tardar hasta 24 horas: por eso se hace días antes. |
+| 10. Programar el vivo del acto | Cabina, Organización | Salir en vivo | Crear el vivo con el nombre del acto, el día y la hora, en «No listado»: solo entra quien tiene el enlace. Programarlo días antes le da a cada familia un enlace que no cambia. | El vivo existe en la plataforma y el público ya tiene el enlace. | «Salir en vivo», «+ YouTube», «Crear uno nuevo…» y «Crear y asignar». Después, «Copiar enlace». | El vivo aparece en la lista con su título y quién lo ve. El enlace se abre en un teléfono con otra cuenta. |
+| 11. Armar la página de las familias | Organización | Pantallas | Generar la página con la invitación, el lugar y qué pasa si llueve. Mostrársela a la dirección antes de mandarla. Se ve mientras el programa está abierto y con el acceso remoto prendido. | Una sola dirección con la hora, el lugar y, el día del acto, el vivo. | «Generar la página web», «Que entren desde afuera» y «Abrir». El lugar y qué pasa si llueve se los dictás al asistente. | Se abre en un teléfono sin wifi de la escuela. Sin el enlace completo no se ven ni el video ni los nombres. |
+| 12. Mandar el enlace a las familias | Dirección y familias | Salir en vivo | Mandar por el canal de siempre de la escuela el enlace del vivo, la hora con el huso, y a quién avisarle si no anda. Pedir que no lo publiquen en redes. | Quien está lejos sabe dónde y a qué hora entrar. | «Salir en vivo» y «Copiar enlace». | Una familia de afuera confirma que lo abrió y vio la fecha. |
+| 13. Ensayar la entrega | Locutor o locutora, Cabina, Sonido | Trabajo | Recorrer el acto con el locutor y nombrar a los diez primeros, sin salir al aire. Probar un ausente y uno que llega tarde. | El locutor y la cabina van al mismo ritmo. | La llave «Ensayo», «Empezar la entrega» y el botón grande de abajo, que dice a quién nombra. | Al apagar «Ensayo», la cuenta vuelve a 0. |
+
+### Una hora antes
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 14. Poner al día la lista de la mañana | Organización | Nombres | Pegar la planilla nueva encima. Lo que ya se revisó y cómo se dice cada nombre no se pierde. | La lista de hoy, con lo que se anotó en los días anteriores. | «Pegar la lista», «Ver qué cambia» y, si está bien, «Usar esta lista». | «Se suman», «Ya no están» y «Se escriben distinto» dicen lo que avisó la secretaría, y nada más. |
+| 15. Probar el sonido en el salón | Sonido | Himno y música | Probar el himno desde el fondo del salón, y el micrófono del locutor y el del estrado con alguien hablando bajo. | El himno se oye parejo y las palabras se entienden. | «▶ Play» en «Música» y los niveles en «Sonido». | Quien está en la última fila levanta la mano, y ningún nivel llega al rojo. |
+| 16. Darle los nombres al locutor | Locutor o locutora, Cabina | Trabajo | Cuando el locutor termina de repasar la apertura, probar que el teleprompter muestre a quien empieza, quién sigue y cómo se dice. Llevar igual la lista impresa, por si se apaga. | El locutor lee lo mismo que va a salir en pantalla. | «Pasarle los nombres al locutor», a la derecha. Para la apertura, el guion vuelve a poner sus palabras. | El primer nombre del teleprompter es el que dice «Empieza por». |
+| 17. Acordar los lugares con quien saca fotos | Organización, Cabina | Trabajo | Marcar dónde se para sin tapar la cámara, y pasarle quiénes no tienen permiso de imagen. | La cámara y las fotos no se estorban. | Nada: se mira el plano en «Lo que se ve». | Con alguien parado en la marca, la tarima se ve entera. |
+| 18. Probar antes de que haya público | Cabina | Salir en vivo | Revisar que el vivo elegido sea el de hoy, que haya internet por cable si se puede, y que se vea y se oiga lo que va a salir. Grabar un minuto y escucharlo. | Imagen, sonido y destino correctos antes de salir. | «Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba. | La grabación se ve y se oye bien, y en la lista está tildado solo el vivo de hoy. |
+| 19. Empezar la señal con la placa de espera | Cabina | Salir en vivo | Entre 10 y 15 minutos antes, empezar a transmitir con la placa puesta. El público entra y ve que está en el lugar correcto. Los micrófonos quedan cerrados: la placa tapa la imagen, no el sonido. | El vivo está abierto en la plataforma y muestra la placa. | «Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal». | Cada destino dice «en vivo» y «recibe la señal». En el teléfono se ve la placa: llega con unos segundos de atraso, es normal. |
 
 ### Durante
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 7. Empezar el acto | Operador | Trabajo | Salir al aire antes del ingreso y empezar cuando el locutor lo indica. | El ingreso queda en la grabación. |
-| 8. Banderas e himno | Operador | Trabajo | Dejar una cámara quieta, sin rótulos, y no cortar hasta que termine. | El momento más formal, sin interrupciones. |
-| 9. Mostrar cada nombre | Locutor, Operador | Trabajo | Pasar al siguiente cuando la persona sube. Si alguien falta, saltearlo. | Cada uno con su nombre, en su momento. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 20. Empezar de verdad | Cabina | Salir en vivo | Cuando el locutor hace la seña, poner la escena del escenario, abrir los micrófonos y sacar la placa. Antes del ingreso de las banderas, no después. Grabar también, que es la copia de la escuela. | El público ve y oye lo que pasa, y queda grabado. | «Salir en vivo» y «Empezar de verdad». | El botón de arriba cuenta el tiempo en rojo y dice que graba. En el teléfono, con auriculares, se ve y se oye. |
+| 21. Banderas e himno | Cabina, Sonido | Trabajo | Una cámara quieta, sin nombres en pantalla y sin cortes hasta que termina el himno y salen los aplausos. | El momento más formal, sin interrupciones. | «Empezar el acto» y «▶ Play» en la música. Después, nada. | En «El acto» está marcado el himno, y en el teléfono se oye. |
+| 22. Presentar a las autoridades | Cabina, Locutor o locutora | Trabajo | Mostrar nombre y cargo cuando cada autoridad empieza a hablar, en el orden que dio la dirección. | Cada persona, con su nombre y su cargo bien puestos. | A la derecha, en «Autoridades»: «Mostrar» y, a los pocos segundos, «Sacar». | En la pantalla del salón se lee el cargo, no el grupo. |
+| 23. Empezar la entrega | Cabina, Locutor o locutora | Trabajo | Cuando el locutor la anuncia y la primera persona está al pie de la tarima, nombrarla. | Sale el primer nombre y las familias ven cuánto falta para el suyo. | «Siguiente momento» hasta la entrega y, a la derecha, «Empezar la entrega». | El botón grande de abajo pasa a decir «Nombrar a …» con quien sigue. |
+| 24. Nombrar a cada egresado | Cabina, Locutor o locutora | Trabajo | Tocar cuando el locutor empieza a decir el nombre. Antes de tocar, mirar que quien está al pie sea quien dice «Sigue». | Un toque cambia el nombre en pantalla, el teleprompter y la página, y anota el minuto. | El botón grande «Nombrar a …», o la barra espaciadora. | «En pantalla» es quien está en la tarima, y la cuenta sube de a uno. |
+| 25. Cuidar a quien no tiene permiso de imagen | Cabina | Trabajo | Pasar al plano general antes de que suba y volver con quien sigue. El locutor lo nombra igual. | Recibe su diploma como todos, sin un primer plano. | Si se eligieron las escenas en «Opciones», nada: cambian solas. Si no, la escena del plano general. | Bajo su nombre dice «Sin permiso de imagen» y «Lo que se ve» muestra el plano general. |
+| 26. Mirar que siga saliendo | Cabina | Salir en vivo | Cada tanto, mirar el estado de los destinos y el teléfono. Una sola persona mira el chat de la plataforma. | Un problema se ve antes de que lo avise el público. | El botón «En vivo», que muestra cada destino. | El botón está rojo, no amarillo, y cada destino dice «en vivo». |
+| 27. Acompañar a quien mira de lejos | Organización | Trabajo | Tener abierta la página en un teléfono, como la ve un abuelo en otro país: elige el nombre, ve cuántos faltan y puede pedir un aviso con sonido. | Nadie se pierde el momento por no saber cuándo es. | En el teléfono: «¿A quién venís a ver?» y «Avisarme con un sonido». | La cuenta del teléfono baja con cada nombre. El video llega unos segundos después. |
+| 28. Terminar la entrega | Cabina, Locutor o locutora | Trabajo | Preguntar en voz baja si llegó alguien que faltaba. Después, sacar el último nombre y seguir con las palabras y la foto de todos. | Nadie presente se queda sin que lo nombren. | «Llegó: es quien sigue», si hace falta, y «Terminar la entrega». | La cuenta llegó al total menos los que figuran en «No estaban», y no hay ningún nombre en pantalla. |
+
+### Imprevistos
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué se ve | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|---|
+| 29. Llueve o se pasa de día | Organización, Cabina | Pantallas | Decidir con la dirección y avisar a las familias por el canal de siempre. Si solo cambia el lugar, el enlace sirve igual. Si cambia el día, corregir la fecha del vivo en YouTube Studio: el enlace se conserva. | Todos saben el cambio, con el mismo enlace. | El pronóstico cambió, o la dirección decide hacerlo adentro u otro día. | En «Página de las familias», «Un aviso arriba de la página»: escribirlo y «Publicar». | En el teléfono, el aviso se lee arriba de todo y el vivo muestra la fecha nueva. |
+| 30. El acto empieza más tarde | Organización, Cabina | Pantallas | Dejar la placa y los micrófonos cerrados, y decir la hora nueva. | Quien mira de lejos sabe que no se perdió nada. | Es la hora y faltan las autoridades o las familias siguen entrando. | En «Página de las familias», «Un aviso arriba de la página» y «Publicar». No tocar «Terminar». | El vivo sigue con la placa y el aviso se lee en el teléfono. |
+| 31. Un nombre salió mal escrito | Cabina, Organización | Trabajo | Corregirlo ya, sin esperar: si está en pantalla, cambia en el acto. Que el locutor lo repita bien y pedir disculpas a la familia después. | Queda bien en la pantalla, la página y el minuto de la grabación. | Alguien avisa, o se ve en la pantalla. | «Corregir este nombre», escribirlo bien y ENTER. Si ya pasó, en la lista de «Nombres». | Se lee corregido en la pantalla del salón. |
+| 32. Alguien no vino | Cabina | Trabajo | Saltearlo antes de nombrarlo. No se borra: puede llegar. | Sigue la persona de después, sin un silencio en la sala. | El docente del curso hace la seña, o no hay nadie al pie de la tarima. | «No vino: saltear a quien sigue». | Está en «No estaban» y «Sigue» muestra a otra persona. |
+| 33. Llegó alguien que se había salteado | Cabina, Locutor o locutora | Trabajo | Preguntarle si sube ahora o al final, y avisar al locutor con un gesto. | Tiene su momento igual que los demás. | Aparece corriendo mientras se nombra a otro curso. | En «No estaban»: «Llegó: es quien sigue» o «Al final». | Su nombre aparece en «Sigue», o el último en «Después». |
+| 34. Se tocó de más | Cabina | Trabajo | Volver uno. El minuto anotado también se corrige. | Vuelve a verse quien está en la tarima. | En pantalla está el nombre de quien todavía no subió. | «Anterior». | «En pantalla» y la tarima coinciden. |
+| 35. Cambia el orden a último momento | Organización, Cabina | Nombres | Moverlo en la lista. Para sumar a alguien, dictárselo al asistente con el lugar: «sumá a … después de …». | El orden nuevo, igual para la pantalla, el locutor y la página. | Dos hermanos suben juntos, un curso pasa antes o falta alguien en la lista. | El nombre y «↑ Antes» o «↓ Después». Si fue un error, «Deshacer». | «Sigue» y «Después» muestran el orden nuevo. |
+| 36. El himno no suena | Sonido, Locutor o locutora | Himno y música | El locutor invita a cantarlo a capela y la cabina no lo interrumpe si después arranca la pista. | El himno se canta entero. | Pasan tres segundos y la sala está en silencio. | «▶ Play» una sola vez más y mirar el nivel en «Sonido». Si ya cantan, «⏹ Parar». | La sala canta y no hay dos músicas a la vez. |
+| 37. Se corta la transmisión | Cabina | Salir en vivo | No cortar ni parar el acto: el programa vuelve a conectar solo y la grabación sigue en la máquina. Revisar el cable y el internet. Si pasan más de unos minutos, usar el internet del teléfono y avisar a las familias que la grabación va a estar completa. | La transmisión vuelve al mismo enlace y no se pierde nada de la grabación. | El botón «En vivo» se pone amarillo y dice «Reconectando», o avisan que no se ve. | Nada al principio. Si hay que explicar, la placa «Dificultades técnicas» en «Salir en vivo». | El botón vuelve a rojo y en el teléfono se ve otra vez. |
+| 38. Pasa algo que no hay que mostrar | Cabina | Trabajo | Pasar al plano general o a la placa, y seguir grabando. Cerrar los micrófonos de la tarima si hace falta. | Se cuida a la persona y el acto puede seguir. | Alguien se descompone, se cae o llora y no quiere que lo filmen. | La escena del plano general, o «Salir en vivo» y «Poner la placa». | En el teléfono ya no se ve, unos segundos después. |
+
+### Cierre
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 39. Despedir y poner la música de cierre | Locutor o locutora, Sonido | Trabajo | Agradecer, avisar cómo van a recibir el video las familias y poner la música. | El acto termina con una imagen linda, no con un corte. | «Siguiente momento» hasta el cierre. | El último momento de la lista está marcado. |
+| 40. Despedir y terminar el vivo | Cabina | Salir en vivo | Poner la placa de cierre, esperar unos 15 segundos por el atraso y recién ahí terminar. Parar la grabación al final. | El vivo queda cerrado en la plataforma y la grabación, guardada. | «Salir en vivo», «Poner la placa» y después «Terminar». Por último, el botón «Graba», que para la grabación. | El botón vuelve a decir «Salir en vivo» y en el teléfono la plataforma muestra que terminó. |
+| 41. Guardar una copia de la grabación | Cabina | Terminar | Abrir la grabación, mirar el principio y el final, y copiarla en otro disco antes de apagar. | La escuela tiene su copia, aunque el video se baje de internet. | «Grabación y transmisión». | El archivo copiado se abre en otra computadora y tiene sonido. |
 
 ### Después
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 10. Terminar | Operador | Terminar | Dejar la música de cierre y cortar la transmisión y la grabación. | La grabación completa. |
-| 11. Compartir con las familias | Organizador | Terminar | Pasar el enlace. Si hay menores, no listado y con permiso de la escuela. | Las familias tienen su recuerdo. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 42. Revisar lo que quedó publicado | Cabina, Dirección y familias | Salir en vivo | Abrir el video en YouTube: mirar que siga no listado, si hay algún aviso por la grabación del himno o la música, y que estén el principio y el final. La dirección da el visto bueno antes de mandarlo. | El video queda publicado como corresponde, o retirado. | El enlace del vivo, en el navegador. Los avisos por música se ven en YouTube Studio. | El enlace se abre desde otra cuenta, o no se abre si tenía que quedar privado. |
+| 43. Sacar el minuto de cada egresado | Organización | Nombres | Pegar el enlace del video publicado y guardar la planilla: trae, por persona, el enlace que abre el video justo antes de su nombre. Si están todos corridos, decirle al asistente en qué minuto aparece uno. | Un enlace para cada familia, sin cortar el video a mano. | «Opciones», «Enlace del video publicado» y «El minuto de cada uno». | Se abren el primero, uno del medio y el último, y cada uno empieza con su nombre. |
+| 44. Separar el video de cada egresado | Cabina | Terminar | Con la grabación ya cerrada, separar un archivo por persona: desde un momento antes de su nombre hasta quien sigue. La grabación original no se toca. A quien no tiene permiso de imagen no se lo separa. | Un video corto por familia, en una carpeta al lado de la grabación. | «Separar un video por egresado». | Todos dicen «Listo». Se abren tres al azar y en cada uno está la persona del nombre. |
+| 45. Mandar a cada familia su momento | Dirección y familias | Nombres | Mandar a cada familia solo su enlace o su video, por el canal de la escuela. No mandar la planilla entera: tiene los nombres de todos. | Cada familia guarda su momento y el abuelo lo ve cuando quiere. | La planilla guardada, en la carpeta del evento, y los videos separados. | Una familia confirma que se abrió en el nombre correcto. |
+| 46. Guardar solo lo que hace falta | Dirección y familias, Organización | Nombres | Acordar hasta cuándo queda el video en internet y sacar los nombres de la página cuando las familias ya lo vieron. | Los datos de los menores no quedan dando vueltas. | «Opciones»: en «Qué nombres se ven», «Ninguno». | La página se abre y no muestra ningún nombre. |
 
-**Al final queda:** El acto transmitido y grabado, y un enlace para las familias.
+**Al final queda:** El acto transmitido y grabado, y para cada familia, el minuto y el video de su egresado.
 
 **Lo que la ventana todavía no hace:**
 
-- **Cargar los nombres:** La foto de cada egresado junto a su nombre.
-- **Mostrar cada nombre:** Botones para saltear a alguien y para volver al anterior.
-- **Compartir con las familias:** Las fotos y la lista de egresados en la página.
+- **Llueve o se pasa de día:** Cambiar la fecha del vivo desde el programa.
 
 ## OurAssembly: una asamblea, de la convocatoria al acta
 
