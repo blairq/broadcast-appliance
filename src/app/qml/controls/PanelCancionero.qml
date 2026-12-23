@@ -138,6 +138,8 @@ Item {
                 spacing: 8
                 GlassButton { text: qsTr("Sumar una lectura"); onClicked: pc.abrirItem(null, "lectura") }
                 GlassButton { text: qsTr("Sumar un momento"); onClicked: pc.abrirItem(null, "momento") }
+                // Al repetir la celebración de otra semana queda marcado por dónde iba.
+                GlassButton { text: qsTr("Volver al principio"); visible: !!pc.vista.actual; onClicked: pc.hacer("reiniciar") }
             }
             ListView {
                 id: hoy

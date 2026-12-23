@@ -62,7 +62,7 @@ Guiada {
           ayuda: qsTr("Dejá armado dónde se va a ver y copiá el enlace. Armarlo no transmite nada."),
           piezas: [
             { que: "control:PanelVivoSemanal", titulo: qsTr("El vivo de esta celebración"), ancho: 3 },
-            { que: "control:PanelEventoWeb", titulo: qsTr("La página para seguirla"), ancho: 4 } ] },
+            { que: "control:PanelPaginaComunidad", titulo: qsTr("La página para seguirla"), ancho: 4 } ] },
         { titulo: qsTr("Probar"),
           ayuda: qsTr("Veinte minutos antes, seguí la lista de arriba abajo."),
           piezas: [
@@ -80,6 +80,6 @@ Guiada {
           ayuda: qsTr("Cortá la transmisión y la grabación, y compartí el enlace con las familias."),
           piezas: [
             { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 2 } ] }
+            { que: "control:PanelPaginaComunidad", titulo: qsTr("Página para compartir"), ancho: 2 } ] }
     ]
 }

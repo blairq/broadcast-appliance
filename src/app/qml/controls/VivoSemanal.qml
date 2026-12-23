@@ -102,7 +102,7 @@ Item {
     /// El título lleva la fecha: así cada semana se distingue en el canal.
     function titulo() {
         const n = nombre.trim(), d = proxima()
-        return tipo === "semana" && d ? qsTr("%1, %2").arg(n).arg(fechaEscrita(d)) : n
+        return tipo === "semana" && d ? n + ", " + fechaEscrita(d) : n
     }
     /// Ya está armado para la próxima fecha.
     readonly property bool hecho: idVivo !== "" && cuando !== ""

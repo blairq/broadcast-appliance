@@ -84,7 +84,7 @@ Flickable {
         spacing: 8
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
-            text: pl.faltan === 0 ? Studio.aire.transmitiendo ? qsTr("Está todo.") : qsTr("Está todo. Podés empezar.") : qsTr("Faltan %n cosas", "", pl.faltan)
+            text: pl.faltan === 0 ? Studio.aire.transmitiendo ? qsTr("Está todo.") : qsTr("Está todo. Podés empezar.") : pl.faltan === 1 ? qsTr("Falta una cosa") : qsTr("Faltan %1 cosas").arg(pl.faltan)
             color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.Bold }
         }
         Text {
