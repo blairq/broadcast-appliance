@@ -583,6 +583,67 @@
           }
         }
       ]
+    },
+    {
+      "name": "Vote",
+      "folder": "",
+      "sources": [
+        {
+          "id": "color_source_v3",
+          "name": "Background",
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "settings": {
+            "color": 4280949262,
+            "width": 1920,
+            "height": 1080
+          },
+          "visible": true,
+          "volume": 1.0,
+          "muted": false
+        },
+        {
+          "id": "ba_grafico",
+          "name": "Vote",
+          "rect": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "settings": {
+            "grafico": "tablero-votacion",
+            "ancho": 1920,
+            "alto": 1080
+          },
+          "visible": true,
+          "volume": 1.0,
+          "muted": false
+        },
+        {
+          "id": "image_source",
+          "name": "Flag",
+          "rect": [
+            0.875,
+            0.025,
+            0.11,
+            0.11842735042735042
+          ],
+          "settings": {
+            "file": "Media/bandera-malvinas.png"
+          },
+          "visible": true,
+          "volume": 1.0,
+          "muted": false,
+          "efectos": {
+            "opacidad": 0.85
+          }
+        }
+      ]
     }
   ],
   "stream": {

@@ -12,6 +12,8 @@
 //   unidad        su unidad en la central ({tipo, conectada…} o nada)
 //   micAbierto, turnoCentral (pidió la palabra en la central: su turno), leToca,
 //   presidente, sinUnidad         (todo falso/0 sin la central conectada)
+//   presente      está en su banca según la sesión (la mesa, la central o la banca virtual)
+//   voto          lo que votó en la votación en curso ("" si todavía no)
 //   remoto        su participante de la sesión remota (o nada); conectado, esperando,
 //                 habilitado
 //   fotoCara      en vivo si está conectado por el navegador; si no, su foto del Cuerpo;
@@ -49,6 +51,7 @@ class RecintoModel : public QObject {
         std::function<QVariantList()> participantes; ///< SesionRemota: [{id, conectado, estado, lugar}]
         std::function<QString(const QString&)> fotoRemota; ///< la foto en vivo de un conectado ("" si no hay)
         std::function<QVariantList()> camaras;      ///< ControlCamaras: [{entrada, posiciones: [{id, nombre, miniatura_url}]}]
+        std::function<QVariantMap()> sesion;        ///< Sesion: {integrantes: [{id, presente, voto}]}
     };
     explicit RecintoModel(Fuentes f, QObject* parent = nullptr);
 
