@@ -12,6 +12,8 @@ Rectangle {
     id: m
     /// {fuente: programa|pvw|viva|foto|"", clave, escena}
     property var mini: ({})
+    /// Mostrar cuánto hace que se sacó la foto.
+    property bool conEdad: true
     readonly property string fuente: mini && mini.fuente ? mini.fuente : ""
     readonly property string escena: mini && mini.escena ? mini.escena : ""
     readonly property bool esFoto: fuente === "foto" && escena !== ""
@@ -45,7 +47,7 @@ Rectangle {
         anchors { fill: parent; margins: 3 }
         visible: !video.hasFrame && m.foto === undefined && m.conGraficos === undefined
         text: m.escena !== "" ? m.escena : "—"
-        color: Theme.textFaint
+        color: Qt.alpha(Theme.textoEnVideo, 0.6) // el fondo es negro con cualquier tema
         font.pixelSize: Math.max(8, Math.min(11, m.height / 4))
         wrapMode: Text.WrapAnywhere
         elide: Text.ElideRight
@@ -55,9 +57,9 @@ Rectangle {
     // La edad de la foto: «hace 20 s» (no es en vivo).
     Text {
         anchors { right: parent.right; bottom: parent.bottom; margins: 2 }
-        visible: m.esFoto && m.foto !== undefined && m.height > 40
+        visible: m.conEdad && m.esFoto && m.foto !== undefined && m.height > 40
         text: Studio.linea ? qsTr("hace %1").arg(Theme.hace(Studio.linea.edadFotos[m.escena] || 0)) : ""
-        color: Theme.text
+        color: Theme.textoEnVideo
         font.pixelSize: 9
         style: Text.Outline
         styleColor: "#000000"
