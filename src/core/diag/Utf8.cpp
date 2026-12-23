@@ -2,13 +2,7 @@
 #include "diag/Utf8.hpp"
 
 #if defined(_WIN32)
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
+#include "platform/PaginaSistema_win.hpp"
 #endif
 
 namespace ba::diag {
@@ -58,10 +52,11 @@ std::string utf8Valido(std::string_view s) {
     if (esUtf8(s)) return std::string(s);
 #if defined(_WIN32)
     // De la página de códigos del sistema (lo que dan FormatMessage, los drivers…).
-    const int nw = MultiByteToWideChar(CP_ACP, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
+    const unsigned pagina = platform::leerPaginaDelSistema();
+    const int nw = MultiByteToWideChar(pagina, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
     if (nw > 0) {
         std::wstring w(static_cast<size_t>(nw), L'\0');
-        MultiByteToWideChar(CP_ACP, 0, s.data(), static_cast<int>(s.size()), w.data(), nw);
+        MultiByteToWideChar(pagina, 0, s.data(), static_cast<int>(s.size()), w.data(), nw);
         const int n8 = WideCharToMultiByte(CP_UTF8, 0, w.data(), nw, nullptr, 0, nullptr, nullptr);
         if (n8 > 0) {
             std::string o(static_cast<size_t>(n8), '\0');
