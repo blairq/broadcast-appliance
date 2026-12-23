@@ -317,6 +317,7 @@ void LineaViewModel::recalcular() {
         miniaturas(ln::presupuestoMiniaturas(lineaVista_, *sr), t);
         miniaturasConGraficos(*sr, t);
     }
+    fotosPedidas(t);
 }
 
 void LineaViewModel::publicarBus(const json& estado) {
@@ -367,17 +368,41 @@ void LineaViewModel::miniaturas(const std::map<std::string, ln::FuenteMini>& pre
         frames_->mirarMiniatura(QString::fromStdString(it->first), false);
         it = vivas_.erase(it);
     }
-    // Las fotos: de a una, solo de lo que se ve y cuando la anterior ya tiene sus 20 s.
-    if (fotoEnCurso_) return;
-    for (const auto& [escena, f] : presupuesto) {
-        if (f != ln::FuenteMini::Foto) continue;
-        if (!miran_.activo(QStringLiteral("foto:") + QString::fromStdString(escena))) continue;
-        const auto ya = fotoMs_.find(escena);
-        if (ya != fotoMs_.end() && ahora - ya->second < kFotoCadaMs) continue;
-        tomarFoto(escena);
-        return;
-    }
 }
+
+/// Las fotos: de a una, la más vieja de las que alguna caja muestra y ya cumplió sus 20 s. Manda
+/// la caja, no el presupuesto: las tarjetas de escenas piden foto también de la que está al aire,
+/// de la que sigue y de las que no están en el guion.
+void LineaViewModel::fotosPedidas(int64_t ahora) {
+    if (fotoEnCurso_) return;
+    static const QString kFoto = QStringLiteral("foto:");
+    std::string cual;
+    int64_t masVieja = 0;
+    for (const QString& que : miran_.usados()) {
+        if (!que.startsWith(kFoto)) continue;
+        const std::string escena = que.mid(kFoto.size()).toStdString();
+        const auto ya = fotoMs_.find(escena);
+        const int64_t de = ya != fotoMs_.end() ? ya->second : 0;
+        if (escena.empty() || (de != 0 && ahora - de < kFotoCadaMs)) continue;
+        if (cual.empty() || de < masVieja || (de == masVieja && escena < cual)) {
+            cual = escena;
+            masVieja = de;
+        }
+    }
+    if (!cual.empty()) tomarFoto(cual);
+}
+
+namespace {
+/// Una imagen sin nada que ver (se mira uno de cada 4 píxeles en cada sentido).
+bool todaNegra(const QImage& img) {
+    for (int y = 0; y < img.height(); y += 4) {
+        const uchar* f = img.constScanLine(y);
+        for (int x = 0; x < img.width(); x += 4)
+            if (std::max({f[4 * x], f[4 * x + 1], f[4 * x + 2]}) > 20) return false;
+    }
+    return true;
+}
+} // namespace
 
 void LineaViewModel::tomarFoto(const std::string& escena) {
     fotoEnCurso_ = true;
@@ -390,12 +415,18 @@ void LineaViewModel::tomarFoto(const std::string& escena) {
             QImage img;
             if (error.empty() && w > 0 && h > 0 && rgba.size() >= static_cast<std::size_t>(w) * h * 4)
                 img = QImage(rgba.data(), w, h, w * 4, QImage::Format_RGBA8888).copy();
+            const bool negra = !img.isNull() && todaNegra(img);
             QMetaObject::invokeMethod(
                 QCoreApplication::instance(),
-                [yo, escena, img]() {
+                [yo, escena, img, negra]() {
                     if (!yo) return;
                     yo->fotoEnCurso_ = false;
-                    if (img.isNull()) { // recién abierto puede no haber imagen todavía: otra vez en un rato
+                    // Recién abierta puede no haber imagen, o salir negra porque las capas de la escena
+                    // todavía arrancan: otra vez en un rato (la vista sigue armada) y mientras queda la
+                    // que había. Si sigue negra, es que es así.
+                    int& negras = yo->fotosNegras_[escena];
+                    negras = negra ? negras + 1 : 0;
+                    if (img.isNull() || (negra && negras <= kFotoNegras)) {
                         yo->fotoMs_[escena] = ahoraMs() - kFotoCadaMs + kFotoReintentoMs;
                         return;
                     }

@@ -54,6 +54,7 @@ Bloque {
                 MiniaturaPaso {
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: nombre.top; margins: 4 }
                     radius: 10
+                    conEdad: false
                     mini: ({ fuente: "foto", clave: "", escena: escena.modelData })
                 }
                 Text {
