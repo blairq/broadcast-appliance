@@ -8,10 +8,18 @@ muestra quién habla, el documento y el tema, y guarda la grabación para el que
 
 - **Invitar con un enlace.** Entran desde el navegador con cámara y micrófono, sin instalar nada. Vos los hacés
   pasar desde la sala de espera.
-- **No irse de tema.** La lista está siempre a la vista, con el que se está tratando marcado.
+- **Terminar a hora.** Cada tema tiene sus minutos y quién lo lleva. Ves cuánto queda y a qué hora se termina de
+  verdad.
+- **Anotar quién hace qué.** Decisiones, tareas con nombre y fecha, y lo que quedó sin resolver. Si falta quién o
+  cuándo, te lo marca.
+- **Tener la minuta escrita al terminar.** La entera para todos y a cada uno lo suyo. La próxima reunión arranca con
+  lo que quedó pendiente.
 - **Mostrar el documento, el grupo o al que habla.** Cambiás con un clic.
 - **Ordenar la palabra.** Una lista de oradores para cuando todos quieren hablar a la vez.
-- **Quedarte con la grabación en tu computadora.** Y compartir los documentos en una página al terminar.
+- **Quedarte con la grabación en tu computadora.** Los que entraron por el enlace ven que se está grabando.
+- **Darle a cada reunión su página.** Temas con su hora, documentos, decisiones y las tareas de cada uno, solo para
+  quien tiene el enlace. El que faltó se pone al día ahí.
+- **Que no salga a internet.** Transmitir es un paso aparte y se decide a propósito.
 - **Pedir lo que necesitás con tus palabras.** «Armá la reunión del lunes con los temas pendientes», «¿Qué quedó
   pendiente del lunes pasado?». El asistente incluido lo hace.
 
@@ -26,8 +34,8 @@ muestra quién habla, el documento y el tema, y guarda la grabación para el que
 | **Directorio** | Temas, documentos y minuta |
 | **Presentar a un cliente** | Tu pantalla y tu cámara |
 
-Tus reuniones aparecen en el inicio, listas para repetirlas. Cinco pasos te llevan desde los documentos hasta la
-grabación: preparar, invitar, probar, reunión y terminar.
+Tus reuniones aparecen en el inicio, listas para repetirlas. Cinco pasos te llevan desde los temas hasta la
+minuta: preparar, invitar, probar, reunión y terminar.
 
 Cuatro temas cambian todo el aspecto con un clic: Coral, Bosque, Ciruela y Noche.
 

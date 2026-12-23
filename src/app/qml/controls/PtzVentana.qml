@@ -98,7 +98,7 @@ ColumnLayout {
                     anchors { left: parent.left; bottom: parent.top; bottomMargin: 2 }
                     text: qsTr("SALE · %1×").arg(v.zoom.toFixed(2))
                     color: Theme.live; font { pixelSize: 10; weight: Font.DemiBold }
-                    style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, 0.8)
+                    style: Text.Outline; styleColor: Theme.sobreVideo(0.8)
                 }
             }
             // Las caras analizadas, sobre la imagen en vivo (óptico: es lo que ve la cámara).
@@ -113,12 +113,12 @@ ColumnLayout {
                     height: modelData.alto * grande.ih
                     color: "transparent"
                     border.width: index === v.t.elegida ? 3 : 2
-                    border.color: index === v.t.elegida ? Theme.accent : (modelData.nombre ? "#4fc3f7" : Theme.velo(0.7))
+                    border.color: index === v.t.elegida ? Theme.accent : (modelData.nombre ? Theme.canalEquipo : Theme.velo(0.7))
                     Text {
                         anchors { left: parent.left; bottom: parent.top; bottomMargin: 2 }
                         text: v.t.nombreCara(modelData, index)
                         color: parent.border.color; font.pixelSize: 11
-                        style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, 0.8)
+                        style: Text.Outline; styleColor: Theme.sobreVideo(0.8)
                     }
                 }
             }
@@ -242,7 +242,7 @@ ColumnLayout {
             id: punto
             required property var modelData
             width: 150; height: 104
-            radius: 10
+            radius: Theme.redondeo(10)
             color: Theme.velo(0.06)
             border.color: ma.containsMouse ? Theme.accent : Theme.velo(0.14)
             border.width: ma.containsMouse ? 2 : 1
@@ -251,8 +251,8 @@ ColumnLayout {
             Rectangle {
                 id: miniatura
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 }
-                height: 72; radius: 7
-                color: "black"; clip: true
+                height: 72; radius: Theme.redondeo(7)
+                color: Theme.cajaDeVideo; clip: true
                 Image {
                     anchors.fill: parent
                     source: punto.modelData.miniatura_url || ""
@@ -269,8 +269,8 @@ ColumnLayout {
                 Rectangle {
                     anchors { left: parent.left; top: parent.top; margins: 4 }
                     width: num.implicitWidth + 10; height: 18; radius: 5
-                    color: Qt.rgba(0, 0, 0, 0.7)
-                    Text { id: num; anchors.centerIn: parent; text: punto.modelData.numero || ""; color: "white"
+                    color: Theme.sobreVideo(0.7)
+                    Text { id: num; anchors.centerIn: parent; text: punto.modelData.numero || ""; color: Theme.textoEnVideo
                            font { pixelSize: 11; weight: Font.DemiBold } }
                 }
             }
@@ -303,9 +303,9 @@ ColumnLayout {
                             { i: "✕", q: "borrar", ayuda: qsTr("Borrar este punto") }]
                     delegate: Rectangle {
                         required property var modelData
-                        width: 24; height: 24; radius: 6
-                        color: bm.containsMouse ? Theme.accent : Qt.rgba(0, 0, 0, 0.65)
-                        Text { anchors.centerIn: parent; text: modelData.i; color: "white"; font.pixelSize: 11 }
+                        width: 24; height: 24; radius: Theme.redondeo(6)
+                        color: bm.containsMouse ? Theme.accent : Theme.sobreVideo(0.65)
+                        Text { anchors.centerIn: parent; text: modelData.i; color: Theme.textoEnVideo; font.pixelSize: 11 }
                         MouseArea {
                             id: bm
                             anchors.fill: parent
@@ -337,7 +337,7 @@ ColumnLayout {
         visible: v.configurar
         Layout.fillWidth: true
         implicitHeight: conf.implicitHeight + 20
-        radius: 10
+        radius: Theme.redondeo(10)
         color: Theme.velo(0.04)
         border.color: Theme.velo(0.1)
         ColumnLayout {

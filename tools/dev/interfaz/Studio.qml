@@ -7,6 +7,7 @@ QtObject {
     id: studio
     signal notify(string message, string level)
     signal quitRequested()
+    signal abrirPanel(string pagina, string panel)
     signal mostrarQr(string texto, string descripcion, string mensaje, string color)
     property bool modoTest: false
     property string currentScene: "General"
@@ -52,6 +53,7 @@ QtObject {
         signal pedirConfirmarGrabacion(real horas)
         signal pedirCambioDestino(string actual, string nuevoServer, string nuevoKey)
         property var destinos: []
+        property var grabacion: ({ replay: { activa: true, segundos: 15 } })
         property var apurosDisco: ({})
         function toggleRecording() { studio.anotar("grabar") }
         function startStreaming(s, c) { studio.anotar("transmitir") }
@@ -62,7 +64,9 @@ QtObject {
     property QtObject escenas: QtObject {
         property var nombres: ["General", "Primer plano", "Láminas", "Placa"]
         function takeScene(n) { studio.anotar("escena:" + n); studio.currentScene = n }
+        property string escenaRepeticion: "Repetición"
         function repetirUi() { studio.anotar("repetir") }
+        function repetirAlAireUi() { studio.anotar("repetir"); studio.currentScene = "Repetición" }
     }
     property QtObject evento: QtObject {
         property QtObject guionVm: QtObject {
@@ -135,6 +139,11 @@ QtObject {
         property bool online: true
         property string guestUrl: "https://sala.ejemplo/abc"
         function usar(v, si, que) {}
+    }
+    property QtObject enlaces: QtObject {
+        property var servicios: [{ id: "web", remoto: "https://ejemplo.a.pinggy.link/#k=abc123", local: "http://192.168.0.10:8080/evento/" }]
+        property bool hayTunel: true
+        function activar(id, si) { studio.anotar("enlaces:" + id); return "" }
     }
     property var messages: ({ count: 0 })
     property var riel: ({ paginaPorId: ({}), idPorPagina: ({}), tituloPorPagina: ({}), paginasApagadas: [] })

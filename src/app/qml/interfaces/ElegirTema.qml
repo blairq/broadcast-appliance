@@ -18,7 +18,7 @@ Row {
             readonly property bool puesto: modelData.id === fila.actual
             width: fila.lado; height: width; radius: width / 2
             color: modelData.color.principal
-            border { width: puesto || activeFocus ? 3 : 1.5; color: puesto || activeFocus ? "#ffffff" : Qt.rgba(1, 1, 1, 0.55) }
+            border { width: puesto || activeFocus ? 3 : 1.5; color: puesto || activeFocus ? Theme.textoEnVideo : Qt.alpha(Theme.textoEnVideo, 0.55) }
             activeFocusOnTab: true
             Accessible.role: Accessible.RadioButton
             Accessible.name: qsTr("Tema %1").arg(modelData.nombre)
@@ -31,7 +31,7 @@ Row {
             Rectangle {
                 anchors { fill: parent; margins: -1.5 }
                 radius: width / 2; color: "transparent"
-                border { width: 1.5; color: Qt.rgba(0, 0, 0, muestra.puesto ? 0.6 : 0.25) }
+                border { width: 1.5; color: Theme.sobreVideo(muestra.puesto ? 0.6 : 0.25) }
             }
             Rectangle {
                 anchors.centerIn: parent

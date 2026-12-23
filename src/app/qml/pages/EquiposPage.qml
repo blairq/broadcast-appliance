@@ -471,7 +471,7 @@ Rectangle {
                             TextArea {
                                 readOnly: true; selectByMouse: true
                                 text: page.resultado && page.resultado.datos !== undefined ? JSON.stringify(page.resultado.datos, null, 2) : ""
-                                color: Theme.text; font { pixelSize: 11; family: "Menlo" }
+                                color: Theme.text; font { pixelSize: 11; family: Theme.mono }
                                 background: Rectangle { color: Theme.field; radius: 6 }
                             }
                         }
@@ -493,7 +493,7 @@ Rectangle {
                             Layout.fillWidth: true
                             readOnly: true; selectByMouse: true; wrapMode: TextEdit.Wrap
                             text: page.equipo ? JSON.stringify(page.equipo.datos, null, 2) : ""
-                            color: Theme.textDim; font { pixelSize: 11; family: "Menlo" }
+                            color: Theme.textDim; font { pixelSize: 11; family: Theme.mono }
                             background: Rectangle { color: Theme.field; radius: 6 }
                         }
                     }

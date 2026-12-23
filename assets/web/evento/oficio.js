@@ -229,7 +229,8 @@
     raiz.lang = idioma().split("-")[0];
     // Una página con clave, abierta sin ella: solo lo que explica cómo entrar.
     const cerrada = !!e.conClave && !e.abierta;
-    raiz.classList.toggle("cerrada", cerrada && raiz.hasAttribute("data-todo-con-clave"));
+    raiz.classList.toggle("cerrada", cerrada && raiz.hasAttribute("data-todo-con-clave") || cerrada && !!e.privada);
+    avisoPrivada(cerrada && e.privada);
     for (const x of document.querySelectorAll("[data-sin-clave]")) x.hidden = !cerrada;
     for (const x of document.querySelectorAll("[data-clave-mal]")) x.hidden = !(cerrada && e.claveMal);
     const d = (e.oficio && e.oficio.datos) || {};
@@ -257,6 +258,16 @@
     if (al) al(e, d);
     quedan(e);
     relojes();
+  }
+  /// Un evento privado (sitio.json → privada) en una página que no trae su propio cartel.
+  function avisoPrivada(si) {
+    let x = document.getElementById("pagina-privada");
+    if (si && !x && !document.querySelector("[data-sin-clave]")) {
+      x = h("section.sin-clave", { id: "pagina-privada", "data-sin-clave": "" }, h("h2", t("Esta página es privada")),
+        h("p", t("Para verla, abrila con el enlace completo que te mandaron.")));
+      (document.querySelector("main") || document.body).prepend(x);
+    }
+    if (x) x.hidden = !si;
   }
   const repintar = () => { if (ultimo) pintar(ultimo); };
 

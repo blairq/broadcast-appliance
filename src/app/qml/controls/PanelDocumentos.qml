@@ -66,7 +66,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                radius: 10
+                radius: Theme.redondeo(10)
                 color: soltar.containsDrag ? Qt.alpha(Theme.accent, 0.12) : Theme.velo(0.03)
                 border.color: soltar.containsDrag ? Theme.accent : Theme.glassBorder
                 DropArea {
@@ -98,7 +98,7 @@ Item {
                         height: grilla.cellHeight
                         Rectangle {
                             anchors { fill: parent; margins: 6 }
-                            radius: 10
+                            radius: Theme.redondeo(10)
                             color: pd.elegido === modelData.id ? Qt.alpha(Theme.accent, 0.16) : (ma.containsMouse ? Theme.velo(0.07) : Theme.velo(0.04))
                             border.color: pd.elegido === modelData.id ? Theme.accent : Theme.glassBorder
                             ColumnLayout {
@@ -108,7 +108,7 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 150
                                     radius: 4
-                                    color: "white"
+                                    color: Theme.papel
                                     clip: true
                                     Image {
                                         anchors.fill: parent
@@ -118,12 +118,12 @@ Item {
                                         asynchronous: true
                                         visible: !!modelData.url_miniatura
                                     }
-                                    Text { anchors.centerIn: parent; visible: !modelData.url_miniatura; text: "PDF"; color: "#888"; font.pixelSize: 22 }
+                                    Text { anchors.centerIn: parent; visible: !modelData.url_miniatura; text: "PDF"; color: Theme.perillaOscura; font.pixelSize: 22 }
                                     Rectangle {
                                         visible: modelData.publico === false
                                         anchors { right: parent.right; top: parent.top; margins: 4 }
-                                        radius: 4; color: Qt.rgba(0, 0, 0, 0.7); width: priv.implicitWidth + 8; height: 18
-                                        Text { id: priv; anchors.centerIn: parent; text: qsTr("privado"); color: "white"; font.pixelSize: 10 }
+                                        radius: 4; color: Theme.sobreVideo(0.7); width: priv.implicitWidth + 8; height: 18
+                                        Text { id: priv; anchors.centerIn: parent; text: qsTr("privado"); color: Theme.textoEnVideo; font.pixelSize: 10 }
                                     }
                                 }
                                 Text { Layout.fillWidth: true; text: modelData.titulo; color: Theme.text; font.pixelSize: 12; font.weight: Font.DemiBold
@@ -154,7 +154,7 @@ Item {
         Rectangle {
             Layout.preferredWidth: 330
             Layout.fillHeight: true
-            radius: 10
+            radius: Theme.redondeo(10)
             color: Theme.velo(0.03)
             border.color: Theme.glassBorder
             Text {
@@ -181,7 +181,7 @@ Item {
                         Layout.preferredWidth: 170
                         Layout.preferredHeight: 220
                         radius: 4
-                        color: "white"
+                        color: Theme.papel
                         clip: true
                         Image {
                             anchors.fill: parent
