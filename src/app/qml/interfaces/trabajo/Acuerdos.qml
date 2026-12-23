@@ -1,0 +1,222 @@
+// Lo que se acuerda, anotado en el momento: tareas con quién y para cuándo, decisiones y lo que quedó
+// abierto. Se escribe una línea y Enter; queda en el tema que se está tratando. Lo que no tiene
+// responsable o fecha se ve marcado hasta que alguien lo complete.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import BA
+import "../../controls"
+
+Bloque {
+    id: raiz
+    DatosReunion { id: datos }
+    property string clase: "tarea"
+    property string vence: ""
+    /// La tarea que se está completando ("" = una nueva).
+    property string editando: ""
+    readonly property var clases: [ { id: "tarea", texto: qsTr("Tarea") }, { id: "decision", texto: qsTr("Decisión") },
+                                    { id: "abierto", texto: qsTr("Sin resolver") } ]
+    /// Todo junto, lo último arriba.
+    readonly property var filas: datos.tareas.map(t => Object.assign({ clase: "tarea" }, t))
+        .concat(datos.decisiones.map(x => Object.assign({ clase: "decision" }, x)))
+        .concat(datos.abiertos.map(x => Object.assign({ clase: "abierto" }, x)))
+        .sort((a, b) => (b.creadoMs || 0) - (a.creadoMs || 0))
+    dato: datos.incompletas.length > 0 ? qsTr("%1 sin completar").arg(datos.incompletas.length) : filas.length > 0 ? String(filas.length) : ""
+
+    function limpiar() { editando = ""; vence = ""; texto.clear(); quien.text = ""; otroDia.clear() }
+    function anotar() {
+        const t = texto.text.trim()
+        if (t === "") return
+        const x = { texto: t }
+        // Lo que se había escrito y no es una fecha no se pierde callado.
+        if (clase === "tarea" && otroDia.text.trim() !== "" && vence === "") { Studio.notify(qsTr("Esa fecha no se entiende. Escribila así: 26/12."), "error"); otroDia.forceActiveFocus(); return }
+        if (clase === "tarea") { x.quien = quien.text.trim(); x.vence = vence }
+        if (editando !== "") x.id = editando
+        if (datos.hacer(clase, x)) { limpiar(); texto.forceActiveFocus() }
+    }
+    function completar(f) {
+        clase = f.clase; editando = f.id; texto.text = f.texto
+        quien.text = f.quien || ""; vence = f.vence || ""; otroDia.clear()
+        if (f.clase === "tarea" && !f.quien) quien.forceActiveFocus(); else texto.forceActiveFocus()
+    }
+
+    // --- Anotar ------------------------------------------------------------------------------
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: hoja.implicitHeight + 20
+        radius: 14
+        color: Theme.panel
+        border.color: raiz.editando !== "" ? Theme.accent : Theme.glassBorder
+        ColumnLayout {
+            id: hoja
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
+            spacing: 8
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: raiz.clases
+                    delegate: GlassButton {
+                        required property var modelData
+                        compact: true
+                        enabled: raiz.editando === "" || raiz.clase === modelData.id
+                        active: raiz.clase === modelData.id
+                        text: modelData.texto
+                        onClicked: raiz.clase = modelData.id
+                    }
+                }
+            }
+            TextField {
+                id: texto
+                Layout.fillWidth: true
+                color: Theme.text; placeholderTextColor: Theme.textDim
+                placeholderText: raiz.clase === "tarea" ? qsTr("Qué hay que hacer") : raiz.clase === "decision" ? qsTr("Qué se decidió") : qsTr("Qué quedó sin resolver")
+                font { family: Theme.font; pixelSize: 15 }
+                background: Rectangle { color: Theme.field; radius: 10; border { width: texto.activeFocus ? 2 : 0; color: Theme.text } }
+                onAccepted: raiz.anotar()
+            }
+            TextField {
+                id: quien
+                visible: raiz.clase === "tarea"
+                Layout.fillWidth: true
+                color: Theme.text; placeholderTextColor: Theme.textDim
+                placeholderText: qsTr("Quién lo hace")
+                font { family: Theme.font; pixelSize: 15 }
+                background: Rectangle { color: Theme.field; radius: 10; border { width: quien.activeFocus ? 2 : 0; color: Theme.text } }
+                Accessible.name: placeholderText
+                onAccepted: raiz.anotar()
+            }
+            // Los que están: se toca el nombre, o se escriben las primeras letras y se toca.
+            Flow {
+                visible: raiz.clase === "tarea" && nombres.count > 0
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    id: nombres
+                    model: {
+                        const q = quien.text.trim().toLowerCase()
+                        const l = datos.gente.filter(n => n.toLowerCase().startsWith(q))
+                        return l.length === 1 && l[0].toLowerCase() === q ? [] : l.slice(0, 4)
+                    }
+                    delegate: GlassButton {
+                        required property string modelData
+                        compact: true
+                        text: modelData
+                        onClicked: quien.text = modelData
+                    }
+                }
+            }
+            Flow {
+                visible: raiz.clase === "tarea"
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: [ { texto: qsTr("Hoy"), dia: () => datos.enDias(0) }, { texto: qsTr("Mañana"), dia: () => datos.enDias(1) },
+                             { texto: qsTr("El viernes"), dia: () => datos.viernes() }, { texto: qsTr("En una semana"), dia: () => datos.enDias(7) } ]
+                    delegate: GlassButton {
+                        required property var modelData
+                        compact: true
+                        active: raiz.vence !== "" && raiz.vence === modelData.dia()
+                        text: modelData.texto
+                        onClicked: { otroDia.clear(); raiz.vence = active ? "" : modelData.dia() }
+                    }
+                }
+                TextField {
+                    id: otroDia
+                    width: 92; height: 30
+                    color: Theme.text; placeholderTextColor: Theme.textDim
+                    placeholderText: qsTr("día/mes")
+                    font { family: Theme.font; pixelSize: 13 }
+                    background: Rectangle { color: Theme.field; radius: 10; border { width: otroDia.activeFocus ? 2 : 0; color: Theme.text } }
+                    Accessible.name: qsTr("Para cuándo, día y mes")
+                    onTextEdited: raiz.vence = datos.leerDia(text)
+                    onAccepted: raiz.anotar()
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Text {
+                    Layout.fillWidth: true; elide: Text.ElideRight
+                    text: raiz.clase !== "tarea" || raiz.vence === "" ? (datos.actual ? qsTr("En «%1»").arg(datos.actual.titulo) : "")
+                          : qsTr("Para el %1").arg(datos.dia(raiz.vence))
+                    textFormat: Text.PlainText
+                    color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+                }
+                GlassButton { visible: raiz.editando !== ""; compact: true; text: qsTr("Cancelar"); onClicked: raiz.limpiar() }
+                GlassButton { active: true; text: raiz.editando !== "" ? qsTr("Guardar") : qsTr("Anotar"); enabled: texto.text.trim() !== ""; onClicked: raiz.anotar() }
+            }
+        }
+    }
+
+    // --- Lo anotado --------------------------------------------------------------------------
+    Vacio { visible: raiz.filas.length === 0; texto: qsTr("Todavía no hay nada anotado. Lo que anotes acá arma la minuta.") }
+    Item { visible: raiz.filas.length === 0; Layout.fillHeight: true }
+    ListView {
+        id: lista
+        visible: count > 0
+        Layout.fillWidth: true; Layout.fillHeight: true
+        clip: true
+        spacing: 6
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar { policy: lista.contentHeight > lista.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+        model: raiz.filas
+        delegate: Rectangle {
+            id: fila
+            required property var modelData
+            readonly property bool tarea: modelData.clase === "tarea"
+            readonly property var falta: !tarea || modelData.hecha ? [] : [modelData.quien ? "" : qsTr("falta quién"), modelData.vence ? "" : qsTr("falta fecha")].filter(x => x !== "")
+            width: ListView.view.width
+            height: renglones.implicitHeight + 16
+            radius: 10
+            color: raton.containsMouse ? Theme.velo(0.08) : Theme.panel
+            border { width: activeFocus || raiz.editando === modelData.id ? 2 : 1; color: activeFocus ? Theme.text : raiz.editando === modelData.id ? Theme.accent : Theme.glassBorder }
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: [modelData.texto].concat(falta).join(", ")
+            Accessible.onPressAction: raiz.completar(modelData)
+            Keys.onReturnPressed: raiz.completar(modelData)
+            MouseArea { id: raton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.completar(fila.modelData) }
+            RowLayout {
+                id: renglones
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 10; rightMargin: 6 }
+                spacing: 8
+                Rectangle {
+                    id: tilde
+                    visible: fila.tarea
+                    readonly property bool hecha: fila.modelData.hecha === true
+                    function cambiar() { datos.hacer("tarea", { id: fila.modelData.id, hecha: !hecha }) }
+                    implicitWidth: 24; implicitHeight: 24; radius: 7
+                    color: hecha ? Theme.accent : "transparent"
+                    border { width: activeFocus ? 3 : 2; color: hecha && !activeFocus ? Theme.accent : Theme.textDim }
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.CheckBox; Accessible.checked: hecha
+                    Accessible.name: qsTr("Hecha: %1").arg(fila.modelData.texto); Accessible.onPressAction: cambiar()
+                    Keys.onSpacePressed: cambiar()
+                    Text { anchors.centerIn: parent; visible: tilde.hecha; text: "✓"; color: Theme.sobre(Theme.accent); font { pixelSize: 15; weight: Font.Bold } }
+                    MouseArea { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: tilde.cambiar() }
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 1
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        text: fila.modelData.texto; textFormat: Text.PlainText
+                        color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold; strikeout: fila.modelData.hecha === true }
+                    }
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        text: (fila.tarea ? [fila.modelData.quien || "", datos.dia(fila.modelData.vence)].filter(x => x !== "")
+                                          : [fila.modelData.clase === "decision" ? qsTr("Decisión") : qsTr("Sin resolver")])
+                              .concat(fila.modelData.temaTitulo || []).join(" · ")
+                        visible: text !== ""; textFormat: Text.PlainText
+                        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+                    }
+                    Text { visible: fila.falta.length > 0; text: "⚠ " + fila.falta.join(", "); color: Theme.warn; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+                }
+                GlassButton { compact: true; text: "✕"; Accessible.name: qsTr("Quitar «%1»").arg(fila.modelData.texto)
+                              onClicked: { if (raiz.editando === fila.modelData.id) raiz.limpiar(); datos.hacer("quitar", { id: fila.modelData.id }) } }
+            }
+        }
+    }
+}

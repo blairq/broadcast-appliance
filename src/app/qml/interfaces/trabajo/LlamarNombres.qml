@@ -194,7 +194,7 @@ Bloque {
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 visible: raiz.v.faltanSeg > 0
-                text: qsTr("Faltan unos %n minutos de entrega.", "", Math.max(1, Math.round((raiz.v.faltanSeg || 0) / 60)))
+                text: qsTr("Falta %n minuto de entrega, más o menos.", "", Math.max(1, Math.round((raiz.v.faltanSeg || 0) / 60)))
                 color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
             }
 

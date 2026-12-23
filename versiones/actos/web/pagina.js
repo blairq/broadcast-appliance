@@ -64,7 +64,7 @@
   };
   function espera(d, p) {
     const min = Math.round((p.faltan - 1) * (d.segundosPorNombre || 40) / 60);
-    return min < 1 ? t("Menos de un minuto") : t("Unos %n minutos", { n: min });
+    return min < 1 ? t("Menos de un minuto") : t("%n minuto, más o menos", { n: min });
   }
   function tuyo(e, d) {
     const todos = personas(d);
@@ -90,7 +90,7 @@
     if (e.estado === "terminado") return h("div.turno", quien, otro);
     if (e.estado === "proximo" || !d.van) return h("div.turno", quien, h("p", t("Cuando empiece la entrega, acá vas a ver cuánto falta.")), e.estado !== "proximo" && botonSonido(), otro);
     return h("div.turno" + (p.faltan <= 3 ? ".cerca" : ""), quien,
-      h("p.grande", p.faltan === 1 ? t("Es el próximo nombre") : t("Faltan %n nombres", { n: p.faltan })),
+      h("p.grande", p.faltan === 1 ? t("Es el próximo nombre") : t("Falta %n nombre", { n: p.faltan })),
       p.faltan > 1 && h("p.minutos", espera(d, p)), botonSonido(), otro);
   }
   /// La campana y el título de la pestaña: para quien dejó la página atrás.
