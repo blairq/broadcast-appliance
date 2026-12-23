@@ -16,7 +16,7 @@ Bloque {
     property string error: ""
     function trabajo(id) { return cortador.trabajos[id] || ({ estado: "", ruta: "", error: "" }) }
     function separar(c) {
-        error = cortador.cortar(c.id, c.archivo, c.desde, c.hasta, c.grupo ? c.grupo + " - " + c.nombre : c.nombre)
+        error = cortador.cortar(c.id, c.archivo, c.desde, c.hasta, c.grupo ? c.grupo + " - " + c.nombre : c.nombre, qsTr("Egresados"))
         return error === ""
     }
     dato: cortes.length > 0 ? qsTr("%1 de %2").arg(listos).arg(separables.length) : ""
