@@ -731,6 +731,20 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
             return;
         }
         st.since.erase("r0");
+        // Los demás destinos: con uno caído los otros siguen saliendo, así que se nombra cuál es.
+        for (auto it = st.since.begin(); it != st.since.end();)
+            it = it->first.rfind("d:", 0) == 0 &&
+                         std::find(s.destinosCaidos.begin(), s.destinosCaidos.end(), it->first.substr(2)) == s.destinosCaidos.end()
+                     ? st.since.erase(it)
+                     : std::next(it);
+        for (const std::string& d : s.destinosCaidos) {
+            const std::int64_t desde = st.since.emplace("d:" + d, now).first->second;
+            if (now - desde < espera || !cooled("down:" + d)) continue;
+            mark("down:" + d);
+            fire(rule, st,
+                 ba::i18n::llenar(ba::i18n::traducir("alertas", "Se cortó la transmisión a «%1» y lleva %2 s sin poder volver."), {d, fmt1((now - desde) / 1000.0)}),
+                 {{"destino", d}, {"reintentandoSeg", (now - desde) / 1000}}, now);
+        }
         // Dejó de reintentar porque alguien la paró mientras reintentaba: eso no es rendirse.
         if (reintentabaAntes && !s.streaming && s.transmisionPedida && cooled("down")) {
             mark("down");

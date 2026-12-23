@@ -305,6 +305,21 @@ int main(int argc, char** argv) {
     w.status.transmisionPedida = false;
     step(250);
     CHECK(fired.empty(), "pararla mientras reintenta no dice que se dio por vencida");
+    // Un destino caído con los demás al aire: avisa con su nombre, una vez, y se olvida al volver.
+    step(61000);
+    w.status = {true, false, 0, 1000, false};
+    w.status.destinosCaidos = {"Twitch"};
+    step(5000);
+    step(5000);
+    CHECK(fired.empty(), "un destino que reintenta unos segundos todavía no avisa");
+    step(16000);
+    CHECK(fired.size() == 1 && fired[0]["text"].get<std::string>().find("«Twitch»") != std::string::npos, "un destino caído: dice cuál");
+    w.status.destinosCaidos.clear();
+    step(61000);
+    w.status.destinosCaidos = {"Twitch"};
+    step(250);
+    CHECK(fired.size() == 1, "volvió y se cayó de nuevo: se cuenta de cero");
+    w.status.destinosCaidos.clear();
     eng.clear();
     fired.clear();
 

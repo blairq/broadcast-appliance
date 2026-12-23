@@ -69,8 +69,8 @@ Marco {
                 onClicked: Studio.emision.toggleRecording()
             }
             GlassButton {
-                text: Studio.aire.transmitiendo ? qsTr("Cortar") : qsTr("Transmitir")
-                onClicked: Studio.aire.transmitiendo ? win.confirmStopStream() : win.openStreamDialog()
+                text: Studio.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir en vivo")
+                onClicked: win.openStreamDialog()
             }
             GlassButton {
                 text: qsTr("Siguiente"); active: true
