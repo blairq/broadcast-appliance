@@ -2177,14 +2177,14 @@ endif()
     target_include_directories(test_salidas_config PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_salidas_config PRIVATE ba_app_emision ba_core nlohmann_json::nlohmann_json)
     add_test(NAME test_salidas_config COMMAND test_salidas_config)
-    # Varias cuentas por plataforma y los vivos de cada salida (vivos/Vivos.hpp): la migración,
-    # asignar con una plataforma de mentira, dos salidas al mismo vivo y el estado de cada destino.
     # Las letras y las lecturas de una celebración: puro, sin Qt.
     add_executable(test_cancionero tests/test_cancionero.cpp oficio/Cancionero.cpp)
     target_include_directories(test_cancionero PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_cancionero PRIVATE ba_core nlohmann_json::nlohmann_json)
     add_test(NAME test_cancionero COMMAND test_cancionero)
 
+    # Varias cuentas por plataforma y los vivos de cada salida (vivos/Vivos.hpp): la migración,
+    # asignar con una plataforma de mentira, dos salidas al mismo vivo y el estado de cada destino.
     add_executable(test_vivos tests/test_vivos.cpp)
     target_include_directories(test_vivos PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_vivos PRIVATE ba_app_cuentas ba_core nlohmann_json::nlohmann_json)
