@@ -26,7 +26,7 @@ Bloque {
     /// El nombre de una parte: «Estrofa 2», «Estribillo».
     function nombreDe(p) {
         return p.clase === "estribillo" ? qsTr("Estribillo") : p.clase === "puente" ? qsTr("Puente")
-             : p.clase === "estrofa" ? qsTr("Estrofa %1").arg(p.estrofa) : ""
+             : p.clase === "estrofa" ? qsTr("Estrofa %1").arg(p.numero || p.estrofa) : ""
     }
 
     dato: orden.length > 0 && lugar >= 0 ? qsTr("%1 de %2").arg(lugar + 1).arg(orden.length) : ""

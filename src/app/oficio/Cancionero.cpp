@@ -488,13 +488,15 @@ json partesDeLetra(const std::string& letra, bool estribilloSiempre) {
         estrofas = std::move(todas);
     }
     json out = json::array();
-    int n = 0;
+    int n = 0, cantada = 0;
     for (const Estrofa& e : estrofas) {
         ++n;
+        cantada += e.clase == "estrofa";
         for (const std::string& t : laminas(e.renglones))
             out.push_back({{"id", "p" + std::to_string(out.size() + 1)},
                            {"clase", e.clase},
                            {"estrofa", n},
+                           {"numero", e.clase == "estrofa" ? cantada : 0},
                            {"texto", t}});
     }
     return out;

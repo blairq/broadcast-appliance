@@ -9,7 +9,8 @@
 //   datos:
 //     biblioteca: [{id, titulo, autor, licencia, publicarLetra, estribilloSiempre, letra}]
 //     orden:      [{id, tipo: canto|lectura|momento, canto, titulo, cita, fuente, quien,
-//                   publicarLetra, quieto, partes: [{id, clase, estrofa, texto}]}]
+//                   publicarLetra, quieto, partes: [{id, clase, estrofa, numero, texto}]}]
+//                 // estrofa: a cuál pertenece la parte; numero: el que se dice, sin contar estribillos
 //     actual:     {item, parte} | null    // parte "" = todavía no se mostró nada de ese item
 //     vuelve:     "<id de parte>" | ""    // a dónde sigue después de un estribillo pedido
 //     visible, silencio: bool             // si la parte actual está en pantalla; todo quieto

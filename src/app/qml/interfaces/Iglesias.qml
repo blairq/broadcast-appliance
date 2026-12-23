@@ -1,6 +1,7 @@
 // La ventana de quien transmite una misa, un culto o una celebración.
 // Solo los pasos: la ventana es Guiada.qml.
 import QtQuick
+import "../controls"
 
 Guiada {
     inicio: ({
@@ -22,7 +23,7 @@ Guiada {
         titulo: qsTr("¿Qué van a celebrar?"), bajada: qsTr("La música, las lecturas y las cámaras, listas en un lugar."),
         empezar: qsTr("Empezar una celebración"), guardados: qsTr("Celebraciones guardadas"), enBlanco: qsTr("Celebración en blanco"),
         pedido: qsTr("Buscá las lecturas del domingo y ponelas en orden"),
-        sugeridos: [qsTr("Repetí la misa del domingo"), qsTr("Agregá un canto de entrada")],
+        sugeridos: [qsTr("Repetí la celebración del domingo"), qsTr("Agregá un canto de entrada")],
         plantillas: {
             "misa": [qsTr("Misa"), qsTr("Lecturas, cantos y homilía")],
             "culto": [qsTr("Culto con alabanza"), qsTr("Letras en pantalla y mensaje")],
@@ -30,36 +31,43 @@ Guiada {
             "ceremonia": [qsTr("Otra celebración"), qsTr("Bautismo, oración o fiesta patronal")]
         }
     })
+    // El vivo de todas las semanas se arma solo si la persona lo dejó dicho en «El vivo».
+    VivoSemanal { solo: true }
+
     trabajo: ({
-        izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Laminas"],
-        titulos: { Momentos: qsTr("La celebración"), Laminas: qsTr("Letras y lecturas") },
-        empezar: qsTr("Empezar la celebración"), seguir: qsTr("Próxima letra"), principal: "lamina",
-        pedido: qsTr("Poné el salmo en letra más grande")
+        izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],
+        titulos: { Momentos: qsTr("La celebración"), Letras: qsTr("Letras y lecturas") },
+        empezar: qsTr("Empezar la celebración"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        pedido: qsTr("Cambiá la primera lectura por la que te pego")
     })
     pasos: [
         { titulo: qsTr("Preparar"),
-          ayuda: qsTr("Creá la celebración desde la plantilla o abrí una anterior, y cargá las lecturas."),
+          ayuda: qsTr("Abrí la celebración de la semana pasada y duplicala, o empezá una desde una plantilla."),
           piezas: [
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus celebraciones"), ancho: 1 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Lecturas y textos"), ancho: 1 } ] ] },
+              { que: "control:PanelDocumentos", titulo: qsTr("Textos y avisos"), ancho: 1 } ] ] },
         { titulo: qsTr("Música"),
-          ayuda: qsTr("Poné en orden las canciones y la música de la celebración."),
+          ayuda: qsTr("Poné en orden los cantos y las lecturas de hoy. Las letras quedan guardadas para otras semanas."),
           piezas: [
-            { que: "control:PanelPlaylist", titulo: qsTr("Canciones"), ancho: 2 },
-            { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
+            { que: "control:PanelCancionero", titulo: qsTr("Cantos y lecturas"), ancho: 1 } ] },
+        { titulo: qsTr("El vivo"),
+          ayuda: qsTr("Dejá armado dónde se va a ver y copiá el enlace. Armarlo no transmite nada."),
+          piezas: [
+            { que: "control:PanelVivoSemanal", titulo: qsTr("El vivo de esta celebración"), ancho: 3 },
+            { que: "control:PanelEventoWeb", titulo: qsTr("La página para seguirla"), ancho: 4 } ] },
         { titulo: qsTr("Probar"),
-          ayuda: qsTr("Fijate que se vean las cámaras y que la música no sature."),
+          ayuda: qsTr("Veinte minutos antes, seguí la lista de arriba abajo."),
           piezas: [
-            { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-            [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] ] },
+            { que: "control:PanelListaDelDia", titulo: qsTr("Antes de empezar"), ancho: 3 },
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
+              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 3 } ] ] },
         { titulo: qsTr("Celebrar"),
-          ayuda: qsTr("Con «Siguiente» pasa cada momento. Las letras y lecturas en láminas se pasan a la derecha."),
+          ayuda: qsTr("Se maneja desde la pantalla de trabajo: tocá «Volver a trabajar». Acá están las cámaras y el guion, por si falta algo."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
             [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
-              { que: "tarjeta:Carrusel", titulo: qsTr("Láminas"), ancho: 2 } ] ] },
+              { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Cortá la transmisión y la grabación, y compartí el enlace con las familias."),
           piezas: [
