@@ -93,11 +93,11 @@ int main() {
         CHECK(r.publico["estado"] == "en_vivo", "el estado se ve");
         CHECK(reservaConClave(), "su enlace va con la clave");
     }
-    // 4. La asamblea: el quórum sí, los nombres de los consorcistas nunca.
+    // 4. La asamblea: el quórum, con la clave; los nombres de los consorcistas, nunca.
     {
         const Recorte r = usar("asambleas");
         CHECK(!dice(r.publico, "Vecino") && !dice(r.reservado, "Vecino"), "sin nombres de consorcistas");
-        CHECK(r.publico["asamblea"]["total"] == 2, "los totales, sí");
+        CHECK(r.publico["asamblea"].is_null() && r.reservado["asamblea"]["total"] == 2, "los totales, con la clave");
         CHECK(!dice(r.publico, "Balance secreto") && dice(r.reservado, "Balance secreto"), "los documentos, con la clave");
     }
     // 5. El acto: los nombres de los egresados, solo para las familias (el enlace con la clave).
