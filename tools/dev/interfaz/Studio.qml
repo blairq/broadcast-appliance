@@ -46,8 +46,6 @@ QtObject {
         property string aviso: ""
         function hacer(accion, datos) { return studio.anotar("oficio:" + accion + ":" + JSON.stringify(datos || {})) }
         function deshacer() { return studio.anotar("oficio:deshacer") }
-        function subirImagen(origen) { studio.anotar("oficio:imagen:" + origen); return { archivo: "logo-prueba.png", error: "" } }
-        function subirFoto(origen) { studio.anotar("oficio:foto:" + origen); return { archivo: "foto-prueba.jpg", error: "" } }
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
@@ -86,6 +84,10 @@ QtObject {
         }
         property QtObject webVm: QtObject {
             property var web: ({ hay: false })
+            signal webExportada(var r)
+            signal imagenWebLista(var imagen)
+            function exportarWeb(destino) { webExportada({ carpeta: "/Páginas/ejemplo", error: "", reservado: true, sinVideo: true, bytes: 1, grandes: ["Láminas"] }) }
+            function subirImagenWeb(archivo, nombre, lado) { imagenWebLista({ nombre: nombre, archivo: nombre + "-prueba.png", error: "" }) }
         }
     }
     property QtObject publico: QtObject {
