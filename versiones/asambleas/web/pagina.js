@@ -57,7 +57,8 @@
     const total = filas.reduce((s, f) => s + (pesa ? f[2] : f[1] || 0), 0) || 1;
     return h("div.cuenta-votos", filas.map((f) => h("div.fila-voto." + f[3], h("span", f[0]),
       h("div.barra", { "aria-hidden": "true" }, h("i", { estilo: { "--ancho": Math.round(((pesa ? f[2] : f[1] || 0) / total) * 100) + "%" } })),
-      h("b.num", String(f[1] || 0), pesa && h("small", numero(f[2]) + " %")))));
+      h("b.num", String(f[1] || 0), pesa && h("small", numero(f[2]) + " %")))),
+      a.pesoReservado && h("p.tenue", t("Se decidió por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.")));
   }
   function pendiente(a, fin) {
     if (a.estado === "actual") return t("Ahora");

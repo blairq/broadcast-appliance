@@ -102,6 +102,23 @@ QtObject {
         function disparar(f, r) { studio.anotar("disparar:" + f); return "" }
         function ocultar(f) { studio.anotar("ocultar:" + f); return "" }
     }
+    property QtObject plugins: QtObject {
+        signal cambio()
+        signal valoresCambio(string id)
+        signal respuesta(string id, string control, string texto, bool ok)
+        property var lista: []
+        property var valores: ({})
+        property var respuestas: ({}) ///< «id/control»: los valores con los que contesta
+        function copiarEjemplo(ejemplo, id) { lista = lista.concat([{ id: id, estado: "apagado" }]); cambio(); return true }
+        function prender(id, si) { lista = lista.map(x => x.id === id ? Object.assign({}, x, { estado: si ? "corriendo" : "apagado" }) : x); cambio() }
+        function controlUi(id, control, args) {
+            studio.anotar("plugin:" + id + ":" + control + ":" + args)
+            const v = respuestas[id + "/" + control]
+            if (!v) return
+            valores = Object.assign({}, valores, { [id]: v })
+            valoresCambio(id)
+        }
+    }
     property QtObject carruseles: QtObject {
         property var laminas: []
         property int posicion: 0

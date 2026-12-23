@@ -292,6 +292,15 @@ bool alcanza(const std::string& mayoria, const Votos& v) {
     return v.si > v.no;
 }
 
+/// Una votación secreta por coeficiente con uno a cuatro votos en alguna opción: decir cuánto sumó
+/// diría quién fue, porque los coeficientes los conocen todos por la liquidación. Deciden, no se muestran.
+bool elPesoDelata(const json& v) {
+    if (!logico(v, "secreta") || !logico(v, "ponderada")) return false;
+    for (const json& o : v.value("resultado", json::array()))
+        if (const int n = entero(o, "votos"); n > 0 && n < 5) return true;
+    return false;
+}
+
 /// De una votación cerrada de la urna: qué se decidió y con qué cuentas.
 /// Una propuesta lleva las opciones en este orden: a favor, en contra, abstención.
 json evaluar(const std::string& mayoria, const std::string& voto, bool eleccion, const json& v) {
@@ -925,10 +934,16 @@ json vista(const json& d, const Momento& m) {
         const std::string may = texto(x, "mayoria").empty() ? texto(d["estatuto"], "mayoria") : texto(x, "mayoria");
         // De la votación salen los comprobantes, sin a quién son: con eso cada uno busca el suyo.
         const json& vot = x["votacion"];
+        const bool reservado = vot.is_object() && elPesoDelata(vot);
+        if (reservado && x["votos"].is_object()) x["votos"].erase("porcentajes");
         publicos.push_back({{"id", x["id"]}, {"titulo", x["titulo"]}, {"estado", x["estado"]}, {"veredicto", x["veredicto"]},
                             {"tipo", x["tipo"]}, {"secreta", logico(x, "secreta")}, {"aprueba", texto(x, "tipo") == "propuesta" ? mayoriaTexto(may) : std::string()},
-                            {"resultado", resultadoTexto(x, false)}, {"votos", x["votos"]},
+                            {"resultado", resultadoTexto(x, false)}, {"votos", x["votos"]}, {"pesoReservado", reservado},
                             {"comprobantes", vot.is_object() ? vot.value("comprobantes", json::array()) : json::array()}});
+        if (reservado) {
+            for (json& o : x["votacion"]["resultado"]) o.erase("peso");
+            x["votacion"]["pesoReservado"] = true;
+        }
         const bool eleccion = texto(x, "tipo") == "eleccion";
         x["resultado"] = resultadoTexto(x, true);
         x["mayoria"] = may;
@@ -978,12 +993,26 @@ json vista(const json& d, const Momento& m) {
               {"urna", urna(c)}}}};
 }
 
+// Los gráficos se vuelven a mostrar cuando cambia un valor. Por eso el de quórum no lleva la cuenta al
+// segundo: con cuarenta que llegan tarde entraría y saldría cuarenta veces. Cambia si se logra o se pierde.
 json rotulos(const json& v) {
     if (entero(v, "total") == 0) return json::array();
-    return json::array(
-        {{{"grafico", "quorum"},
-          {"valores",
-           {{"presentes", entero(v, "presentes") + entero(v, "representados")}, {"total", v["total"]}}}}});
+    const bool hay = logico(v, "hayQuorum"), empezo = v["constituida"].is_object();
+    const std::string detalle = !hay      ? traducirEvento("oficio", "Todavía no alcanza para decidir")
+                                : !empezo ? traducirEvento("oficio", "Ya se puede empezar")
+                                          : llenar(logico(v["constituida"], "segunda") ? traducirEvento("oficio", "En segunda convocatoria, desde las %1")
+                                                                                       : traducirEvento("oficio", "En sesión desde las %1"),
+                                                   {texto(v["constituida"], "hora")});
+    json salen = json::array({{{"grafico", "quorum"},
+                               {"valores",
+                                {{"estado", hay ? traducirEvento("oficio", "CON QUÓRUM") : traducirEvento("oficio", "SIN QUÓRUM")}, {"texto", detalle}}}}});
+    int n = 0;
+    for (const json& x : v["asuntos"]) {
+        ++n;
+        if (texto(x, "estado") == "actual")
+            salen.push_back({{"grafico", "punto-orden-del-dia"}, {"valores", {{"n", std::to_string(n)}, {"titulo", x["titulo"]}}}});
+    }
+    return salen;
 }
 
 // --- El acta --------------------------------------------------------------------------------------
@@ -1043,7 +1072,7 @@ std::string pagina(const std::string& titulo, const std::string& cuerpo) {
 
 std::string unaVotacion(const json& v, bool eleccion) {
     std::string o;
-    const bool pesa = logico(v, "ponderada");
+    const bool reservado = elPesoDelata(v), pesa = logico(v, "ponderada") && !reservado;
     if (!texto(v, "abrio").empty())
         o += p(T("Se abrió la votación a las %1 y se cerró a las %2.", {texto(v, "abrio"), texto(v, "cerro")}));
     o += p((logico(v, "secreta") ? T("Voto secreto") : T("Voto nominal")) + ", " + votoTexto(texto(v, "voto")) + "." +
@@ -1055,6 +1084,7 @@ std::string unaVotacion(const json& v, bool eleccion) {
         o += pesa ? fila({texto(r, "opcion"), std::to_string(entero(r, "votos")), num(decimal(r, "peso"))})
                   : fila({texto(r, "opcion"), std::to_string(entero(r, "votos"))});
     o += "</table>\n";
+    if (reservado) o += p(T("Se decidió por coeficiente. No se escribe cuánto sumó cada opción porque, con tan pocos votos en una, se sabría quién votó."));
     if (!logico(v, "hayQuorum", true)) o += p(T("Al cerrar esta votación no había quórum."));
     json quienes = v.value("quienes", json::array());
     std::sort(quienes.begin(), quienes.end(), [](const json& a, const json& b) { return aplanar(texto(a, "nombre")) < aplanar(texto(b, "nombre")); });

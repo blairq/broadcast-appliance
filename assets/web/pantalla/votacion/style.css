@@ -76,3 +76,6 @@ h1 {
 .hidden { display: none !important; }
 /* El logo del evento (/comun/tema.js), arriba a la derecha. */
 .logo { position: fixed; top: 3vh; right: 3vw; height: 6vh; width: auto; max-width: 18vw; object-fit: contain; }
+
+/* Por qué falta un número: se lee desde el fondo, pero no compite con el resultado. */
+.reservado { margin: 0; font-size: 1.5vw; color: var(--tenue); }

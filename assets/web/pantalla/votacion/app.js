@@ -60,6 +60,13 @@
       cont.appendChild(o);
     });
 
+    if (v.pesoReservado) {
+      const nota = document.createElement("p");
+      nota.className = "reservado";
+      nota.textContent = t("Se decide por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.");
+      cont.appendChild(nota);
+    }
+
     // El quórum con sus dos números, que es como se lee desde la sala.
     $("cuenta").textContent = v.podian > 0
       ? BAi18n.llenar(t("votaron %1 de %2"), v.votaron, v.podian)

@@ -116,7 +116,7 @@ Item {
                     id: op
                     required property var modelData
                     required property int index
-                    readonly property bool pesa: !!raiz.ultimo.votacion && raiz.ultimo.votacion.ponderada === true
+                    readonly property bool pesa: !!raiz.ultimo.votacion && raiz.ultimo.votacion.ponderada === true && !raiz.ultimo.votacion.pesoReservado
                     readonly property real cuanto: pesa ? modelData.peso || 0 : modelData.votos
                     readonly property real de: pesa ? raiz.ultimo.votacion.presentesPeso : raiz.ultimo.votacion ? raiz.ultimo.votacion.presentes : raiz.ultimo.votos.si + raiz.ultimo.votos.no + raiz.ultimo.votos.abstenciones
                     Layout.fillWidth: true
@@ -131,6 +131,9 @@ Item {
                         Rectangle { width: parent.width * Math.min(1, op.cuanto / Math.max(1e-6, op.de)); height: 14; radius: Theme.redondeo(7); color: op.index === 0 ? Theme.destacado : Theme.textDim } }
                 }
             }
+            Text { visible: !!raiz.ultimo && !!raiz.ultimo.votacion && raiz.ultimo.votacion.pesoReservado === true; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                   text: qsTr("Se decidió por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.")
+                   color: Theme.textDim; font { family: Theme.font; pixelSize: 15 } }
             Text { visible: !!raiz.ultimo && !!raiz.ultimo.votacion; Layout.fillWidth: true; wrapMode: Text.WordWrap
                    text: raiz.ultimo && raiz.ultimo.votacion ? qsTr("Votaron %1 de %2. Se cerró a las %3 y ya está en el acta.").arg(raiz.ultimo.votacion.votaron).arg(raiz.ultimo.votacion.presentes).arg(raiz.ultimo.votacion.cerro) : ""
                    color: Theme.textDim; font { family: Theme.font; pixelSize: 15 } }
