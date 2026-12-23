@@ -34,6 +34,11 @@
       "que": "Interprets live the talks in another language."
     },
     {
+      "id": "recepcion",
+      "nombre": "Front desk",
+      "que": "At the door: finds each person on the list and adds anyone who arrives unregistered."
+    },
+    {
       "id": "publico",
       "nombre": "Audience",
       "que": "In the room or watching from home, asking from a phone."
@@ -253,6 +258,20 @@
           "falta": "An audio channel per language on the page. Today interpretation goes on a separate stream or in the room."
         },
         {
+          "id": "recibir",
+          "nombre": "Welcome people",
+          "quien": [
+            "recepcion",
+            "publico"
+          ],
+          "pantalla": "Welcome",
+          "que": "Open the door early. Type the first letters of the name and mark them as arrived: it finds them with or without accents. If someone is not on the list, add them if there is room.",
+          "toca": "\"Arrived\" or, if they are not there, \"Add and let in\". If you marked the wrong person, \"Not yet\".",
+          "resultado": "You know how many are in the room and who did not come.",
+          "comprueba": "The number inside at the top goes up with each one.",
+          "falta": "Marking people from a phone at the door. Today it is done on the computer running the program."
+        },
+        {
           "id": "transmision_prueba",
           "nombre": "Test before there is an audience",
           "quien": [
@@ -336,6 +355,20 @@
           "comprueba": "The times of what follows correct themselves and the earlier ones are crossed out."
         },
         {
+          "id": "avisar_orador",
+          "nombre": "Tell the speaker something without interrupting",
+          "quien": [
+            "moderador",
+            "operador",
+            "orador"
+          ],
+          "pantalla": "Work",
+          "que": "Send a short message to their clock: move closer to the microphone, slow down or go to questions. Nothing embarrassing: anyone with the clock open can read it.",
+          "toca": "\"Message on their clock\" and one of the messages, or type another. To clear it, \"Remove it\".",
+          "resultado": "The speaker knows and the audience does not.",
+          "comprueba": "The button says \"On their clock:\" and the message. It clears by itself when the talk ends."
+        },
+        {
           "id": "preguntar",
           "nombre": "Ask from the room or from home",
           "quien": [
@@ -358,8 +391,7 @@
           "que": "Merge repeats, discard insults and choose three. Read them out loud: not everyone in the room sees the screen. Start with one from someone watching at home.",
           "toca": "\"Show it\" and, once answered, \"Answered\".",
           "resultado": "Questions from the room and from outside, with no repeats.",
-          "comprueba": "The current question is highlighted and answered ones leave the list.",
-          "falta": "Having \"Show it\" put the question on the picture. Today it only marks it; you ask the assistant for the graphic."
+          "comprueba": "The question can be read on the picture. If the top of the list names a scene, switch to it. Answered ones leave the list."
         },
         {
           "id": "terminar_charla",
@@ -490,6 +522,21 @@
           "comprueba": "The main button offers the right talk again and the name on screen changes."
         },
         {
+          "id": "sala_llena",
+          "nombre": "The room is full",
+          "quien": [
+            "recepcion",
+            "productor",
+            "moderador"
+          ],
+          "pantalla": "Welcome",
+          "cuando": "The number inside reaches the capacity of the room and people keep arriving.",
+          "que": "Let nobody else in: it is a safety matter. Offer another room with a screen, or the page on their phone. Questions can still be sent from there.",
+          "toca": "In \"Promote\", turn off \"Take registrations on the page\".",
+          "resultado": "Nobody misses it and the room stays safe.",
+          "comprueba": "The page no longer offers registration and the stream plays on the phone of someone left outside."
+        },
+        {
           "id": "sin_sonido",
           "nombre": "The speaker cannot be heard",
           "quien": [
@@ -558,6 +605,19 @@
           "toca": "The recordings folder, in \"Recording and streaming\".",
           "resultado": "Two copies in two places.",
           "comprueba": "The copy opens and is as long as the original."
+        },
+        {
+          "id": "dia_siguiente",
+          "nombre": "Get the next day ready",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Go live",
+          "que": "If the congress continues, once the recording is copied: choose tomorrow's stream and untick today's, see which of tomorrow's speakers are untested and ask tonight for the missing slides.",
+          "toca": "\"Go live\" for the destination and \"Speakers\" for the list.",
+          "resultado": "Tomorrow you open the program and start.",
+          "comprueba": "Only tomorrow's stream is ticked in the list of destinations."
         }
       ]
     },

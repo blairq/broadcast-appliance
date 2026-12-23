@@ -422,6 +422,7 @@
     }
    ],
    "actual": "c4",
+   "avisos": {"Auditorio": "Más cerca del micrófono"},
    "actuales": [
     "c4",
     "c8"

@@ -25,6 +25,7 @@ using ba::i18n::traducir;
 constexpr int64_t kMinuto = 60 * 1000;
 constexpr int64_t kDia = 24 * 60 * kMinuto;
 constexpr int kMaxMinutos = 24 * 60;
+constexpr std::size_t kMaxAviso = 120; ///< en bytes: se lee de lejos y de un vistazo
 
 std::string texto(const json& j, const char* clave) {
     const auto it = j.find(clave);
@@ -89,6 +90,7 @@ json base(const json& datos) {
         limpias.push_back(std::move(n));
     }
     d["charlas"] = std::move(limpias);
+    if (!d.contains("avisos") || !d["avisos"].is_object()) d["avisos"] = json::object();
     return d;
 }
 
@@ -362,7 +364,7 @@ json calcular(const json& datos, const Momento& m) {
 
 json publico(const json& datos, const Momento& m) {
     const json d = calcular(datos, m);
-    json out = {{"charlas", json::array()}, {"auspiciantes", json::array()}, {"actual", d["actual"]}, {"actuales", d["actuales"]}};
+    json out = {{"charlas", json::array()}, {"auspiciantes", json::array()}, {"actual", d["actual"]}, {"actuales", d["actuales"]}, {"avisos", d["avisos"]}};
     for (const json& c : d["charlas"]) {
         json p = json::object();
         for (const char* k : {"id", "tipo", "titulo", "quien", "cargo", "sala", "dia", "hora", "minutos", "preguntasMin", "estado", "fija",
@@ -437,11 +439,13 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         (*c)["empezoMs"] = m.ahoraMs;
         (*c)["terminoMs"] = 0;
         anotarComienzo(*c, m);
+        d["avisos"].erase(texto(*c, "sala")); // era para quien hablaba antes
     } else if (accion == "terminar") {
         json* c = cual(charlas, args, "actual");
         if (c == nullptr || texto(*c, "estado") != "actual") return error(traducir("oficio", "No hay ninguna charla en curso."));
         id = texto(*c, "id");
         cerrar(*c, m);
+        d["avisos"].erase(texto(*c, "sala"));
     } else if (accion == "volver") { // se tocó por error
         json* c = buscar(charlas, texto(args, "id"));
         if (c == nullptr) return noEsta();
@@ -501,6 +505,13 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
             if (texto(c, "estado") == "pendiente") c["recorteMin"] = 0;
     } else if (accion == "al_aire") { // la sala que se transmite: de ahí sale el nombre en pantalla
         d["salaAlAire"] = texto(args, "sala");
+    } else if (accion == "avisar") { // un mensaje en el reloj de quien habla
+        const json hoy = calcular(d, m);
+        const std::string sala = args.contains("sala") ? texto(args, "sala") : hoy["enCurso"].is_object() ? texto(hoy["enCurso"], "sala") : texto(d, "salaAlAire");
+        const std::string aviso = ba::app::oficio::recortar(texto(args, "texto"));
+        if (aviso.size() > kMaxAviso) return error(traducir("oficio", "Es muy largo para leerlo de lejos: que sean pocas palabras."));
+        if (aviso.empty()) d["avisos"].erase(sala);
+        else d["avisos"][sala] = aviso;
     } else if (accion == "prueba") {
         json* c = buscar(charlas, texto(args, "id"));
         if (c == nullptr) return noEsta();
@@ -600,6 +611,7 @@ json acciones() {
             {{"sala", sala}, {"dia", "YYYY-MM-DD"}, {"minutos", traducir("oficio", "sin esto, todo el atraso")}}),
         una("soltar", traducir("oficio", "Devuelve los minutos que sacó recuperar."), json::object()),
         una("al_aire", traducir("oficio", "Con dos salas a la vez, cuál se transmite: de ahí sale el nombre en pantalla."), {{"sala", sala}}),
+        una("avisar", traducir("oficio", "Muestra un mensaje corto en el reloj del orador. Lo puede leer cualquiera que abra el reloj. Vacío, lo saca."), {{"sala", sala}, {"texto", traducir("oficio", "pocas palabras")}}),
         una("prueba", traducir("oficio", "Anota cómo salió la prueba con un orador."), {{"id", charla}, {"prueba", "ok | problema | pendiente"}, {"nota", traducir("oficio", "privado")}}),
         una("auspiciante", traducir("oficio", "Suma o cambia un auspiciante."), {{"id", traducir("oficio", "solo para cambiarlo")}, {"nombre", ""}, {"enlace", ""}, {"logo", ""}}),
         una("auspiciante_quitar", traducir("oficio", "Saca un auspiciante."), {{"id", ""}}),

@@ -76,6 +76,10 @@
     poner("tiempo", tiempo);
     $("tiempo").className = tiempo.length > 5 ? "largo" : "";
     poner("charla", que);
+    // Un mensaje de la mesa tapa el nombre de la charla: quien habla ya lo sabe.
+    const aviso = limpio((d.avisos || {})[sala]);
+    poner("aviso", aviso);
+    $("aviso").hidden = !aviso; $("charla").hidden = !!aviso;
     poner("sigue", c && prox ? llenar(t("Sigue a las %1: %2"), prox.horaEstimada || prox.hora, limpio(prox.titulo)) : "");
   }
 

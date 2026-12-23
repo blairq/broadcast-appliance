@@ -93,12 +93,15 @@ Guiada {
         { titulo: qsTr("Oradores"),
           ayuda: qsTr("Probá a cada uno antes de que le toque: cámara, sonido y láminas. Los que hablan a distancia entran con el enlace."),
           piezas: [
-            { que: "trabajo:Oradores", titulo: qsTr("Quién está listo"), ancho: 7 },
+            { que: "trabajo:Oradores", titulo: qsTr("Quién está listo"), ancho: 6 },
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 4 },
               { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 4 } ],
-            [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 5 },
-              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 5 },
-              { que: "trabajo:RelojOrador", titulo: qsTr("Reloj del orador"), ancho: 5, alto: 2 } ] ] },
+            [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 6 },
+              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 6 },
+              { que: "trabajo:RelojOrador", titulo: qsTr("Reloj del orador"), ancho: 6, alto: 2 } ] ] },
+        { titulo: qsTr("Recibir"),
+          ayuda: qsTr("Marcá a quien llega. Al que no está en la lista lo podés anotar en el momento."),
+          piezas: [ { que: "trabajo:Puerta", titulo: qsTr("La puerta") } ] },
         { titulo: qsTr("En vivo"),
           ayuda: qsTr("Empezá y terminá cada charla en la agenda: el reloj, la página y el nombre en pantalla la siguen."),
           piezas: [
@@ -111,7 +114,7 @@ Guiada {
           ayuda: qsTr("Elegí qué pregunta se responde y mostrala en pantalla."),
           piezas: [
             { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-            { que: "control:PanelPreguntas", titulo: qsTr("Preguntas del público"), ancho: 2 } ] },
+            { que: "trabajo:Preguntas", titulo: qsTr("Preguntas del público"), ancho: 2 } ] },
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Cortá la transmisión y la grabación, separá el video de cada charla y publicalo."),
           piezas: [

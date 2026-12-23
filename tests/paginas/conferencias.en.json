@@ -422,6 +422,7 @@
     }
    ],
    "actual": "c4",
+   "avisos": {"Main hall": "Closer to the microphone"},
    "actuales": [
     "c4",
     "c8"
