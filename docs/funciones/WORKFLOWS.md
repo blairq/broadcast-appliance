@@ -683,43 +683,79 @@ Que los de la mesa y los que están lejos trabajen juntos, que se termine a hora
 - **Mandar la minuta antes de salir de la sala:** El envío automático a cada persona: hoy se abre tu programa de correo con cada mensaje escrito.
 - **Escuchar solo la parte que hace falta:** Compartir la grabación desde el programa: hoy el archivo queda en tu computadora y lo compartís vos.
 
-## OurSigns: las pantallas de un lugar, del cartel al cambio de todos los días
+## OurSigns: las teles de un lugar, del primer enchufe a todos los días
 
-Que cada televisor muestre lo correcto sin que nadie tenga que estar pendiente. [El prompt](../../versiones/senaletica/asistente/es/prompt.md).
+Que cada televisor muestre lo correcto todo el día sin que nadie esté pendiente. Acá no se sale en vivo: lo que en otros sistemas es transmitir, acá es que las teles se prendan solas, cambien a su hora y avisen si una falla. [El prompt](../../versiones/senaletica/asistente/es/prompt.md).
 
-- **Encargado:** Decide qué se muestra y avisa los cambios.
-- **Quien instala:** Conecta los televisores y la red. Interviene al principio.
-- **Mostrador:** Cambia un precio, un aviso o el turno durante el día.
+- **Quien decide:** Pone los precios, arma las listas y mira que todo esté bien, en el local o desde lejos.
+- **Quien atiende:** Cambia un precio o avisa que algo se terminó, con el teléfono y con gente esperando.
+- **Quien llama los turnos:** Llama al siguiente desde la caja, la recepción o el consultorio.
+- **Quien instala:** Conecta los televisores y la computadora. Viene una vez y no tendría que volver.
 
-### Antes
+### Días antes
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 1. Elegir qué se muestra | Encargado | Inicio | Elegir carteles, menú y precios o sala de espera, y contar cuántas pantallas hay y dónde. | Un proyecto con sus carteles. |
-| 2. Sumar imágenes y videos | Encargado | Preparar | Cargar las fotos, los videos y el logo. | El material listo. |
-| 3. Escribir los carteles | Encargado | Carteles | Poner productos y precios, avisos u horarios, y leerlos de nuevo antes de mostrarlos. | Textos y precios sin errores. |
-| 4. Conectar los televisores | Quien instala | Pantallas | Buscar los televisores, ponerles nombre por el lugar y elegir qué muestra cada uno. | Cada televisor con su cartel. |
-| 5. Preparar los QR | Encargado | Códigos QR | Armar los códigos y probarlos con un celular antes de imprimirlos. | Códigos que andan, impresos o en pantalla. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 1. Contar las teles y qué va en cada una | Quien decide | Inicio | Recorrer el local y anotar cada televisor, dónde está, quién lo mira y desde qué distancia. Decidir qué muestra cada uno: precios, turnos o avisos. | El lugar creado y una lista de teles. | Elegir «Menú y precios», «Sala de espera» o «Pantallas del lugar» y ponerle el nombre del local. | Arriba, en el trabajo, se lee el nombre del local. |
+| 2. Cargar los precios | Quien decide | Carteles | Copiar la lista de la planilla o del mensaje donde ya está y pegarla. No hace falta escribirla de nuevo. | Las listas de precios cargadas una sola vez. | «Pegar una lista», pegar, «Cargarla». Un renglón que empieza con # es el título de una lista. | Cada producto tiene su precio y arriba no dice «Falta completar». |
+| 3. Decir a qué hora va cada lista | Quien decide | Carteles | Desayuno de 8 a 12, almuerzo de 12 a 16. Cada tele cambia sola a esa hora, todos los días o solo los que elijas. | El menú cambia solo y nadie tiene que acordarse. | «Título y horario» en la lista: desde, hasta y los días. | La lista que toca tiene la marca «Se ve ahora». |
+| 4. Agregar las teles | Quien decide | Pantallas | Una por cada televisor, con el nombre del lugar donde está, y elegir qué muestra. | El programa sabe qué va en cada lado. | «Agregar una tele», escribir dónde está, elegir qué muestra y «Guardar». | Aparece una tarjeta por cada televisor del local. |
+| 5. Poner cada tele | Quien instala | Pantallas | En la misma red del local, abrir en el navegador de la tele la dirección corta que da el programa. En el programa aparece que hay una tele esperando: se toca cuál es. Dejar esa página como la de inicio del navegador. Una tele enchufada a la computadora se abre desde el mismo lugar. | Todas las teles andando con un solo programa. | «Ponerla» en la tarjeta de la tele; después, el nombre de la tele en la franja que aparece. | La tarjeta deja de decir «No contesta» y la tele muestra lo suyo, legible desde donde se para el cliente. |
+| 6. Preparar los turnos, si se atiende por número | Quien llama los turnos | Trabajo | Agregar cada lugar desde donde se llama. Con la misma letra comparten la cola; con otra, cada uno lleva la suya. | Los turnos listos para llamar. | «Agregar un lugar» en Turnos: el nombre y la letra. | El botón grande de abajo dice «Llamar al siguiente». |
+| 7. Emparejar el teléfono de quien atiende | Quien decide, Quien atiende | Preparar | Se escanea un código una sola vez y se le da solo el permiso «oficio»: puede cambiar precios, avisos y turnos, y nada más. Guardar la página en la pantalla de inicio del teléfono. | Se cambia un precio sin ir hasta la computadora. | «Emparejar un teléfono», escanear con el teléfono y «Aprobar» ahí mismo. | El teléfono dice «Conectado» y muestra las listas del local. |
+| 8. Que todo se prenda solo | Quien instala | Preparar | Dejar el programa para que se abra al prender la computadora. Lo que el programa no puede hacer es del equipo: que la computadora se encienda cuando vuelve la luz y que entre sin pedir la clave. | A la mañana nadie tiene que abrir nada. | «Prenderlo» en «Que el programa se abra solo al prender la computadora». | El punto queda con una tilde. |
+| 9. Probar un corte de luz antes de irse | Quien instala | Preparar | Cortar la luz del local, volver a darla y no tocar nada. Es la única prueba que dice la verdad. | Quien instala no tiene que volver. | Nada: la llave de la luz. Después, mirar «Puesta en marcha». | A los pocos minutos todas las teles muestran lo suyo y «Todas las teles andando» tiene una tilde. |
+| 10. Imprimir el código de la carta, si se usa | Quien decide | Códigos QR | El cliente ve los mismos precios que la tele, en su teléfono. Hace falta el acceso desde internet, con una dirección fija: con una que cambia, el papel impreso deja de andar. | La carta en la mesa, siempre al día. | Armar el código con la dirección de la carta y probarlo con un teléfono que no esté en la red del local. | El teléfono abre la carta y los precios son los de hoy. |
 
-### Durante
+### Antes de abrir
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 6. Mostrar los carteles | Encargado | Trabajo | Tocar «Mostrar los carteles» y recorrer el lugar para ver que se lean de lejos. | Las pantallas funcionando. |
-| 7. Cambiar algo | Mostrador, Encargado | Trabajo | Pedirle el cambio al asistente o tocar la escena, y mirar cómo quedó. | El cambio en todas las pantallas. |
-| 8. Llamar un turno | Mostrador | Trabajo | En una sala de espera, mostrar el número y a dónde va. Nunca nombres completos ni motivos. | La gente sabe cuándo pasar y a dónde. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 11. Mirar que todas anden | Quien atiende | Trabajo | Al abrir no hay que prender nada en el programa. Alcanza con una mirada a las teles o al teléfono. | El local abre con las teles bien. | «Teles», en la computadora o en el teléfono. | Todas dicen qué muestran y ninguna «No contesta». |
+| 12. Repasar lo que falta hoy | Quien atiende | Trabajo | Marcar lo que no va a haber. Lo que se terminó ayer ya volvió solo. | Nadie pide algo que no hay. | «Se terminó» en cada producto que hoy no está. | En la tele figura agotado, sin precio. |
+| 13. Probar el sonido de los turnos | Quien llama los turnos | Trabajo | Muchos televisores no dejan sonar nada hasta que alguien los toca una vez: si la tele muestra el botón del sonido, apretarlo con el control remoto. Después, llamar un número de prueba. | Se escucha cada llamado. | «Llamar un número», escribir uno, «Llamar». Al final, «Empezar de nuevo desde 1». | Suena dos veces y el número se ve grande desde la última silla. |
+
+### Durante el día
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 14. Cambiar un precio | Quien atiende | Trabajo | Con el teléfono, tocar el producto y escribir solo el número: sale con el mismo signo y los mismos puntos que los demás. | El mismo precio en todas las teles y en la carta. | El producto, el precio nuevo, «Cambiar el precio». En la computadora, escribirlo en la lista y Enter. | En unos segundos la tele tiene el precio nuevo. Si no era ese, «Deshacer». |
+| 15. Avisar que algo se terminó | Quien atiende | Trabajo | Queda agotado hasta mañana y vuelve solo. Si llega más mercadería, se marca que ya hay. | El cliente lo ve antes de pedirlo. | El producto y «Se terminó por hoy». | En la tele aparece tachado y dice «Agotado». |
+| 16. Cambiar todos los precios juntos | Quien decide | Trabajo | Poner el porcentaje y cómo redondear, y leer la lista de antes y después. Hasta que no se confirma, no cambia nada. | Un aumento sin errores en un minuto. | «Cambiar todos», «Ver cómo quedan», leer, «Cambiarlos». | La lista tiene los precios nuevos. Los que no son un número, como «2x1», quedaron igual y el programa los nombra. |
+| 17. Poner un aviso | Quien atiende | Trabajo | Pocas palabras y hasta cuándo queda. Uno urgente ocupa toda la pantalla; los demás van abajo, sin tapar los precios. | El aviso se va solo y no queda uno viejo. | «Escribir un aviso», elegir «Se saca solo», «Mostrarlo». | Se lee en todas las teles, y en la lista dice cuándo se saca. |
+| 18. Llamar al siguiente | Quien llama los turnos | Trabajo | Elegir una vez desde dónde se llama y después usar siempre el mismo botón. En la pantalla van números, nunca nombres. | Cada persona sabe cuándo y a dónde. | «Llamar al siguiente». Si no vino, «Otra vez». | Suena y la tele muestra el número y a dónde ir. |
+| 19. Dejar que el menú cambie solo | Quien decide | Trabajo | A la hora que se dijo, el desayuno se va y aparece el almuerzo. Lo hace cada tele con su reloj, aunque la computadora esté apagada en ese momento. | La carta correcta a cada hora. | Nada. | La lista de esta hora tiene la marca «Se ve ahora». |
+| 20. Mostrar un partido o un vivo de YouTube en una tele | Quien decide | Pantallas | Este sistema no transmite: muestra. Si se quiere ver un vivo de YouTube en una tele, se pega su enlace en esa tele y las demás siguen con los precios. Hace falta internet, y arranca sin sonido. Un vivo de Twitch o de Facebook no se puede poner así. | El partido en el salón y los precios en la caja. | «Qué muestra», «Un video o un vivo de YouTube», pegar el enlace, «Guardar». | La tele muestra el vivo. Al terminar, volver a elegir «Las listas de precios». |
+
+### Si algo falla
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué se ve | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|---|
+| 21. Una tele dejó de contestar | Quien atiende | Trabajo | Mirar si está prendida, si tiene la red del local y si está abierta su página. Las demás no se tocan. | La tele vuelve sin afectar a las otras. | El programa avisa que una tele dejó de contestar, o el teléfono muestra la franja roja. | «Teles» para ver cuál es y desde cuándo. Si perdió su página, «Ponerla». | La tarjeta vuelve a decir qué muestra. |
+| 22. Se cortó internet | Quien decide | Trabajo | Las teles que abren su página por la red del local siguen igual y los precios se pueden cambiar. No andan la carta desde afuera, un vivo de YouTube ni un Chromecast. | Se sigue atendiendo como siempre. | No abre ninguna página en el teléfono, o se corta el vivo de una tele. | Nada en las teles. La que mostraba un vivo vuelve sola a los precios. | Las teles siguen con sus listas. |
+| 23. Se apagó la computadora o se cortó la red del local | Quien decide | Trabajo | Cada tele sigue con lo último que recibió y cambia las listas a su hora. Lo que no llega son los cambios nuevos y los turnos. | El cliente no ve una pantalla en negro. | En una esquina de la tele dice «Sin conexión desde las…». | Prender la computadora. Si se cortó la luz, esperar: vuelve sola si se dejó preparada. | Se va la nota chica de la esquina de la tele. |
+| 24. Salió un precio equivocado | Quien atiende | Trabajo | Volver atrás enseguida y recién después escribir el correcto. | El error dura segundos. | Un cliente señala un precio, o la tele muestra uno que no es. | «Deshacer». Se pueden deshacer los últimos 30 cambios. | La tele vuelve a tener el precio de antes. |
+| 25. Se llamó un número de más | Quien llama los turnos | Trabajo | El que se salteó vuelve a ser el próximo. | Nadie pierde su lugar. | Se tocó dos veces, o se llamó desde el lugar equivocado. | «Uno atrás». | La tele muestra el número anterior. |
+| 26. Se perdió el teléfono o se fue un empleado | Quien decide | Preparar | Quitarle el permiso en la computadora. Desde ese momento no puede cambiar nada. | Solo cambia precios quien corresponde. | Falta un teléfono emparejado, o alguien dejó de trabajar ahí. | «Ver los emparejados» y quitar ese. | En el teléfono dice que ya no está habilitado. |
+| 27. El vivo de YouTube no se ve en la tele | Quien decide | Pantallas | Algunos partidos y canales no dejan verse fuera de YouTube, y eso no se arregla desde acá. Probar el mismo vivo de otro canal o abrir la aplicación de YouTube de la tele. | La tele no queda con un error a la vista. | En la tele aparece «Video no disponible». | «Qué muestra» y otro enlace; o volver a «Las listas de precios». | La tele muestra el vivo o los precios, no un cartel de error. |
+
+### Al cerrar
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 28. Cerrar el local | Quien atiende | Trabajo | Fuera de hora, la tele muestra el nombre del local y a qué hora vuelve. Se pueden apagar o dejar. Los avisos del día y los agotados se van solos, y los turnos empiezan de nuevo mañana. | Mañana abre bien sin que nadie prepare nada. | Nada en el programa. La computadora se deja prendida, o se apaga si está preparada para volver sola. | La tele muestra desde qué hora se atiende mañana. |
+| 29. Dejar programado lo de mañana | Quien decide | Trabajo | Un precio que cambia mañana a las 8 o un aviso para el feriado se dejan hoy. Cada tele lo cumple a esa hora. | El cambio sale a la hora, sin madrugar. | «⋯», «Otro precio desde…», el precio, el día y la hora. En los avisos, «Desde el día». | Abajo del producto dice a cuánto pasa y cuándo. |
 
 ### Después
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 9. Mirar que todo ande | Mostrador | Trabajo | Al abrir y al cerrar, revisar que no haya un televisor apagado. | Ninguna pantalla en negro. |
-| 10. Renovar los carteles | Encargado | Carteles | Sacar lo vencido y repetir un cartel de otra temporada. | Nada viejo en pantalla. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 30. Repasar una vez por semana | Quien decide | Preparar | Pararse donde se para el cliente y leer cada tele. Sacar lo que ya no se vende y mirar «Puesta en marcha». | Las teles siguen diciendo la verdad. | «Puesta en marcha» y las listas. | Todos los puntos tienen una tilde y ningún precio es viejo. |
+| 31. Cambiar la carta de temporada | Quien decide | Carteles | Pegar la lista nueva con su título. Los productos que ya estaban cambian de precio y no se repiten; los que salen, se quitan. | Una carta nueva sin empezar de cero. | «Pegar una lista»; en la vieja, «Título y horario» y «Quitar esta lista y sus productos». | La tele muestra la carta nueva y no quedó nada de la anterior. |
+| 32. Llevar varios locales desde casa | Quien decide | Trabajo | Cada local tiene su computadora y anda solo aunque se corte internet. Desde casa se abre el mostrador de cada uno en el teléfono, con el acceso desde internet prendido. | Los cuatro locales al día sin viajar. | El mostrador de cada local: precios, avisos y teles. | Cada mostrador muestra arriba el nombre de su local y si alguna tele no contesta. |
 
-**Al final queda:** Todas las pantallas al día, y cada cambio hecho en un minuto.
+**Al final queda:** Cada precio, aviso o turno se cambia una vez, en segundos, y se ve en todas las teles.
 
 **Lo que la ventana todavía no hace:**
 
-- **Escribir los carteles:** Una lista de precios que se edita como una planilla.
-- **Cambiar algo:** Programar cambios por día y hora desde la ventana.
-- **Llamar un turno:** Un botón para llamar al siguiente. Hoy se le pide al asistente.
+- **Llevar varios locales desde casa:** Un cambio que se haga una vez y llegue a todos los locales: hoy se repite en cada uno.

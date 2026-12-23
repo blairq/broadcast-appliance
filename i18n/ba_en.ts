@@ -4227,6 +4227,136 @@ Add a microphone or a system input.</translation>
     </message>
 </context>
 <context>
+    <name>Avisos</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/Avisos.qml" line="+12"/>
+        <source>A la vista: %1</source>
+        <translation>On view: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+49"/>
+        <source>Escribir un aviso</source>
+        <translation>Write a notice</translation>
+    </message>
+    <message>
+        <location line="-48"/>
+        <source>Por ejemplo: «Hoy cerramos a las 14». Se saca solo cuando vos digas.</source>
+        <translation>For example: “We close at 2 today”. It comes down by itself when you say so.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Ya terminó</source>
+        <translation>Already over</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Empieza: %1</source>
+        <translation>Starts: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se saca solo: %1</source>
+        <translation>Comes down by itself: %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Hasta que lo saques</source>
+        <translation>Until you take it down</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cambiar</source>
+        <translation>Change</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sacar</source>
+        <translation>Take down</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Cambiar el aviso</source>
+        <translation>Change the notice</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Mostrarlo</source>
+        <translation>Show it</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>¿Qué querés avisar?</source>
+        <translation>What do you want to say?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Hoy cerramos a las 14</source>
+        <translation>We close at 2 today</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Es largo para leerlo de lejos. Si podés, hacelo más corto.</source>
+        <translation>It is long to read from afar. Make it shorter if you can.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se saca solo</source>
+        <translation>Comes down by itself</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Como estaba</source>
+        <translation>As it was</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Nunca, lo saco yo</source>
+        <translation>Never, I take it down</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Al terminar el día</source>
+        <translation>At the end of the day</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>En una hora</source>
+        <translation>In one hour</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Otro día u hora</source>
+        <translation>Another day or time</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Hasta el día</source>
+        <translation>Until the day</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+6"/>
+        <source>A las</source>
+        <translation>At</translation>
+    </message>
+    <message>
+        <location line="-4"/>
+        <source>Urgente: ocupa toda la pantalla</source>
+        <translation>Urgent: fills the whole screen</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Desde el día</source>
+        <translation>From the day</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Ahora</source>
+        <translation>Now</translation>
+    </message>
+</context>
+<context>
     <name>Bancas</name>
     <message>
         <location filename="../src/app/asamblea/Bancas.cpp" line="+68"/>
@@ -4529,6 +4659,59 @@ This opens it in another window, so you can have both at once.</translation>
         <location line="+6"/>
         <source>Cerrar</source>
         <translation>Close</translation>
+    </message>
+</context>
+<context>
+    <name>BloqueCartelera</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/BloqueCartelera.qml" line="+16"/>
+        <source>Abrí un lugar primero.</source>
+        <translation>Open a place first.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>al terminar el día</source>
+        <translation>at the end of the day</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>lun</source>
+        <translation>Mon</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>mar</source>
+        <translation>Tue</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>mié</source>
+        <translation>Wed</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>jue</source>
+        <translation>Thu</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>vie</source>
+        <translation>Fri</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>sáb</source>
+        <translation>Sat</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>dom</source>
+        <translation>Sun</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 a %2</source>
+        <translation>%1 to %2</translation>
     </message>
 </context>
 <context>
@@ -11694,6 +11877,54 @@ Turn it on from the Log.</translation>
     </message>
 </context>
 <context>
+    <name>ElegirDias</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/ElegirDias.qml" line="+12"/>
+        <source>Todos los días</source>
+        <translation>Every day</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Solo estos días</source>
+        <translation>Only these days</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Lu</source>
+        <translation>Mo</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Ma</source>
+        <translation>Tu</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Mi</source>
+        <translation>We</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Ju</source>
+        <translation>Th</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Vi</source>
+        <translation>Fr</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sá</source>
+        <translation>Sa</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Do</source>
+        <translation>Su</translation>
+    </message>
+</context>
+<context>
     <name>ElegirTema</name>
     <message>
         <location filename="../src/app/qml/interfaces/ElegirTema.qml" line="+24"/>
@@ -17342,6 +17573,19 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
 </context>
 <context>
+    <name>HojaCartelera</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/HojaCartelera.qml" line="+15"/>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+</context>
+<context>
     <name>IdentificarPantallas</name>
     <message>
         <location filename="../src/app/qml/IdentificarPantallas.qml" line="+88"/>
@@ -18062,6 +18306,125 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <location line="+11"/>
         <source>La lista la ves solo vos. Las inscripciones entran con el programa abierto.</source>
         <translation>Only you see the list. Registrations come in while the program is open.</translation>
+    </message>
+</context>
+<context>
+    <name>Instalacion</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/Instalacion.qml" line="+20"/>
+        <source>Los precios o los turnos, cargados</source>
+        <translation>Prices or numbers, loaded</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todas las teles andando</source>
+        <translation>Every TV running</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Agregalas en «Teles», una por pantalla.</source>
+        <translation>Add them in “TVs”, one per screen.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sin contestar: %1.</source>
+        <translation>Not answering: %1.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Que el programa se abra solo al prender la computadora</source>
+        <translation>Open the program when the computer turns on</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Prenderlo</source>
+        <translation>Turn it on</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Que todo vuelva después de un corte de luz</source>
+        <translation>Everything comes back after a power cut</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La computadora tiene que prenderse sola cuando vuelve la luz y entrar sin pedir la clave.</source>
+        <translation>The computer has to turn on by itself when the power returns and sign in without asking for the password.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El teléfono de quien atiende, emparejado</source>
+        <translation>The phone of whoever serves, paired</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se escanea una vez y queda. Cambia precios, avisos, turnos y teles, nada más.</source>
+        <translation>Scan it once and it stays. It changes prices, notices, numbers and TVs, nothing else.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Emparejar un teléfono</source>
+        <translation>Pair a phone</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+13"/>
+        <source>El mostrador</source>
+        <translation>The counter page</translation>
+    </message>
+    <message>
+        <location line="-12"/>
+        <source>Ver los emparejados</source>
+        <translation>See paired phones</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El código QR de la carta, si lo vas a usar</source>
+        <translation>The QR code for the menu, if you will use it</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Imprimilo solo si la dirección es fija: con una que cambia, el papel deja de andar.</source>
+        <translation>Print it only if the address is permanent: with one that changes, the paper stops working.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Hace falta el acceso desde internet, así el cliente la abre con sus datos.</source>
+        <translation>Access from the internet is needed, so customers can open it with their mobile data.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ver el código</source>
+        <translation>See the code</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La carta</source>
+        <translation>The menu</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 de %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Escanealo con el teléfono y aprobalo acá.</source>
+        <translation>Scan it with the phone and approve it here.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>«%1» quiere entrar (%2).</source>
+        <translation>“%1” wants to come in (%2).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>No es de acá</source>
+        <translation>Not one of ours</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Aprobar</source>
+        <translation>Approve</translation>
     </message>
 </context>
 <context>
@@ -34495,6 +34858,322 @@ Front, side, with and without glasses: that&apos;s how they get recognized on th
     </message>
 </context>
 <context>
+    <name>Precios</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/Precios.qml" line="+15"/>
+        <source>Falta completar: %1</source>
+        <translation>Still to fill in: %1</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Buscar un producto</source>
+        <translation>Find a product</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Cambiar todos</source>
+        <translation>Change all</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+191"/>
+        <source>Lista nueva</source>
+        <translation>New list</translation>
+    </message>
+    <message>
+        <location line="-190"/>
+        <location line="+154"/>
+        <location line="+8"/>
+        <source>Pegar una lista</source>
+        <translation>Paste a list</translation>
+    </message>
+    <message>
+        <location line="-161"/>
+        <source>Deshacer</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Así quedarían. Todavía no cambió nada.</source>
+        <translation>This is how they would look. Nothing has changed yet.</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Quedan igual: %1.</source>
+        <translation>These stay the same: %1.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cambiarlos</source>
+        <translation>Change them</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dejar los de antes</source>
+        <translation>Keep the earlier ones</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Se ve ahora</source>
+        <translation>Showing now</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todo el día</source>
+        <translation>All day</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Agregar</source>
+        <translation>Add</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+112"/>
+        <source>Título y horario</source>
+        <translation>Title and hours</translation>
+    </message>
+    <message>
+        <location line="-90"/>
+        <source>Pasa a %1: %2</source>
+        <translation>Changes to %1: %2</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Sin precio</source>
+        <translation>No price</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Precio de %1</source>
+        <translation>Price of %1</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Ya hay</source>
+        <translation>Back in stock</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Se terminó</source>
+        <translation>Sold out</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Figura agotado hasta mañana. Al otro día vuelve solo.</source>
+        <translation>It shows as sold out until tomorrow. The next day it comes back by itself.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Más cambios</source>
+        <translation>More changes</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Cambiar todo…</source>
+        <translation>Edit everything…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Otro precio desde…</source>
+        <translation>Another price from…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dejar de destacar</source>
+        <translation>Stop highlighting</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Destacar</source>
+        <translation>Highlight</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Subir un lugar</source>
+        <translation>Move up</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Bajar un lugar</source>
+        <translation>Move down</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Ningún producto se llama así.</source>
+        <translation>No product has that name.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Todavía no hay precios. Copiá la lista como la tengas, de una planilla o de un mensaje, y pegala acá: un producto por renglón, con su precio.</source>
+        <translation>There are no prices yet. Copy the list however you have it, from a spreadsheet or a message, and paste it here: one product per line, with its price.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Cargarla</source>
+        <translation>Load it</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Un producto por renglón, con el precio al final. Un renglón que empieza con # es el título de una lista. Si la pegás otra vez, cambia los precios y no repite nada.</source>
+        <translation>One product per line, with the price at the end. A line that starts with # is the title of a list. If you paste it again, it changes the prices and repeats nothing.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source># Desayuno
+Café con leche $ 3.200
+Medialuna $ 900</source>
+        <translation># Breakfast
+Latte $ 4.50
+Croissant $ 3.00</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Título</source>
+        <translation>Title</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Desayuno</source>
+        <translation>Breakfast</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Desde</source>
+        <translation>From</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hasta</source>
+        <translation>Until</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Aparece y se va sola a esa hora en cada tele. Sin horas, se ve todo el día.</source>
+        <translation>It appears and leaves by itself at that time on each TV. With no hours, it shows all day.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quitar esta lista y sus productos</source>
+        <translation>Remove this list and its products</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Producto nuevo</source>
+        <translation>New product</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Precio</source>
+        <translation>Price</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Detalle</source>
+        <translation>Detail</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Con dos medialunas</source>
+        <translation>With two croissants</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Precio de antes, tachado</source>
+        <translation>Earlier price, crossed out</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Solo para una promoción. Vacío, no se ve.</source>
+        <translation>Only for a promotion. If empty, it does not show.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Otro precio para %1</source>
+        <translation>Another price for %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Programarlo</source>
+        <translation>Schedule it</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Precio nuevo</source>
+        <translation>New price</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Desde el día</source>
+        <translation>From the day</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A las</source>
+        <translation>At</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Cada tele lo cambia sola a esa hora, aunque esta computadora esté apagada.</source>
+        <translation>Each TV changes it by itself at that time, even if this computer is off.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cambiar todos los precios</source>
+        <translation>Change every price</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ver cómo quedan</source>
+        <translation>See the result</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>¿Cuánto por ciento?</source>
+        <translation>By what percent?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Es una rebaja</source>
+        <translation>It is a discount</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Redondear a</source>
+        <translation>Round to</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Como están ahora</source>
+        <translation>As they are now</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sin redondear</source>
+        <translation>No rounding</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>En</source>
+        <translation>In</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Todas las listas</source>
+        <translation>All the lists</translation>
+    </message>
+</context>
+<context>
     <name>Preguntas</name>
     <message>
         <location filename="../src/app/qml/interfaces/trabajo/Preguntas.qml" line="+36"/>
@@ -39691,7 +40370,12 @@ For the base scene the others come from.</translation>
 <context>
     <name>Senaletica</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Senaletica.qml" line="+9"/>
+        <location filename="../src/app/qml/interfaces/Senaletica.qml" line="+25"/>
+        <source>La tele «%1» dejó de contestar. Fijate si está prendida y conectada.</source>
+        <translation>The TV “%1” stopped answering. Check that it is on and connected.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
         <source>Aeropuerto</source>
         <translation>Airport</translation>
     </message>
@@ -39727,12 +40411,12 @@ For the base scene the others come from.</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+18"/>
+        <location line="+27"/>
         <source>Tus lugares</source>
         <translation>Your places</translation>
     </message>
     <message>
-        <location line="-18"/>
+        <location line="-27"/>
         <source>Cartel en blanco</source>
         <translation>Blank sign</translation>
     </message>
@@ -39748,8 +40432,8 @@ For the base scene the others come from.</translation>
     </message>
     <message>
         <location line="+0"/>
-        <source>Apagá el pasillo</source>
-        <translation>Turn off the hallway</translation>
+        <source>No hay más tarta</source>
+        <translation>No more pie</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -39783,6 +40467,38 @@ For the base scene the others come from.</translation>
     </message>
     <message>
         <location line="+5"/>
+        <source>Imágenes y videos</source>
+        <translation>Images and videos</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Precios</source>
+        <translation>Prices</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Teles</source>
+        <translation>TVs</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+15"/>
+        <source>Puesta en marcha</source>
+        <translation>Setup</translation>
+    </message>
+    <message>
+        <location line="-15"/>
+        <source>Turnos</source>
+        <translation>Numbers</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+30"/>
+        <source>Avisos</source>
+        <translation>Notices</translation>
+    </message>
+    <message>
+        <location line="-28"/>
         <source>Siguiente</source>
         <translation>Next</translation>
     </message>
@@ -39792,7 +40508,22 @@ For the base scene the others come from.</translation>
         <translation>Show the signs</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
+        <source>Llamar al siguiente: %1</source>
+        <translation>Call the next one: %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Elegí desde dónde llamás</source>
+        <translation>Choose where you call from</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Uno atrás</source>
+        <translation>One back</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Subí todos los precios un 5 por ciento</source>
         <translation>Raise all prices by 5 percent</translation>
     </message>
@@ -39803,11 +40534,21 @@ For the base scene the others come from.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Creá la señalética desde la plantilla y cargá las imágenes y los videos.</source>
-        <translation>Create the signage from the template and add the images and the videos.</translation>
+        <source>Lo que se hace una sola vez, para que después ande solo.</source>
+        <translation>What you do only once, so that later it runs by itself.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+6"/>
+        <source>Una por cada televisor del lugar. Elegí qué muestra y ponela en su tele.</source>
+        <translation>One for each TV in the place. Choose what it shows and set it up on its TV.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Pegá tus precios una vez y decí a qué hora va cada lista. De ahí en más, cada tele cambia sola.</source>
+        <translation>Paste your prices once and say when each list goes up. From then on, each TV changes by itself.</translation>
+    </message>
+    <message>
+        <location line="-10"/>
         <source>Videos e imágenes</source>
         <translation>Videos and images</translation>
     </message>
@@ -39817,12 +40558,7 @@ For the base scene the others come from.</translation>
         <translation>Screens</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Elegí qué se ve en cada monitor de esta máquina y en cada televisor de la red.</source>
-        <translation>Choose what each monitor on this computer and each TV on the network shows.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Códigos QR</source>
         <translation>QR codes</translation>
     </message>
@@ -39837,12 +40573,7 @@ For the base scene the others come from.</translation>
         <translation>Signs</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Cambiá los textos de lo que está en pantalla.</source>
-        <translation>Change the texts of what is on screen.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Funcionando</source>
         <translation>Running</translation>
     </message>
@@ -42916,6 +43647,224 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
     </message>
 </context>
 <context>
+    <name>Teles</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/Teles.qml" line="+18"/>
+        <source>%1 de %2 andando</source>
+        <translation>%1 of %2 running</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Las listas de precios</source>
+        <translation>The price lists</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Los turnos</source>
+        <translation>The numbers</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Solo los avisos</source>
+        <translation>Only the notices</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Un video o un vivo de YouTube</source>
+        <translation>A YouTube video or live</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Turnos</source>
+        <translation>Numbers</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sin avisos</source>
+        <translation>No notices</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cerrado</source>
+        <translation>Closed</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Hay una tele esperando (%1). ¿Cuál es?</source>
+        <translation>A TV is waiting (%1). Which one is it?</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Una nueva</source>
+        <translation>A new one</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Preparar la página de las teles</source>
+        <translation>Prepare the page for the TVs</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>No contesta</source>
+        <translation>Not answering</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Falta ponerla</source>
+        <translation>Not set up yet</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Última vez: %1</source>
+        <translation>Last seen: %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Todavía no abrió su página</source>
+        <translation>It has not opened its page yet</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Qué muestra</source>
+        <translation>What it shows</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ponerla</source>
+        <translation>Set it up</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>+ Agregar una tele</source>
+        <translation>+ Add a TV</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Agregar una tele</source>
+        <translation>Add a TV</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Una tele nueva</source>
+        <translation>A new TV</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>¿Dónde está?</source>
+        <translation>Where is it?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Vidriera</source>
+        <translation>Shop window</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¿Qué muestra?</source>
+        <translation>What does it show?</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Muestra todas, cada una a su hora. Tocá las que quieras para mostrar solo esas.</source>
+        <translation>It shows them all, each at its time. Tap the ones you want to show only those.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Muestra solo las marcadas, cada una a su hora.</source>
+        <translation>It shows only the marked ones, each at its time.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Enlace</source>
+        <translation>Link</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>De un video o un vivo de YouTube. Arranca sin sonido. Necesita internet: si se corta, la tele vuelve a los precios.</source>
+        <translation>To a YouTube video or live. It starts muted. It needs internet: if that drops, the TV goes back to the prices.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Segundos que queda cada hoja</source>
+        <translation>Seconds each page stays</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quitar esta tele</source>
+        <translation>Remove this TV</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Poner «%1» en su tele</source>
+        <translation>Set up “%1” on its TV</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Una tele con navegador</source>
+        <translation>A TV with a browser</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>En la misma red, abrí el navegador de la tele y escribí esta dirección. Cuando aparezca acá arriba, tocá «%1».</source>
+        <translation>On the same network, open the browser on the TV and type this address. When it appears up here, tap “%1”.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Esta computadora no está en ninguna red. Conectala a la del local.</source>
+        <translation>This computer is not on any network. Connect it to the one in your place.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Una tele enchufada a esta computadora</source>
+        <translation>A TV plugged into this computer</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se abre en el navegador. Pasala a esa pantalla y apretá F11.</source>
+        <translation>It opens in the browser. Move it to that screen and press F11.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Abrirla acá</source>
+        <translation>Open it here</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Un Chromecast</source>
+        <translation>A Chromecast</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Vuelve sola cuando el aparato se prende. Depende de internet.</source>
+        <translation>It comes back by itself when the device turns on. It depends on internet.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Hace falta el acceso desde internet prendido (Avanzado, Configuración). Sin eso, usá el navegador de la tele.</source>
+        <translation>Access from the internet must be on (Advanced, Settings). Without it, use the browser on the TV.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Buscando…</source>
+        <translation>Searching…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Buscar</source>
+        <translation>Search</translation>
+    </message>
+</context>
+<context>
     <name>Televisores</name>
     <message>
         <location filename="../src/app/qml/interfaces/trabajo/Televisores.qml" line="+11"/>
@@ -45106,6 +46055,105 @@ Oakfield</translation>
         <location line="+47"/>
         <source>no hay un término «%1» en el glosario</source>
         <translation>there is no term “%1” in the glossary</translation>
+    </message>
+</context>
+<context>
+    <name>Turnos</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/Turnos.qml" line="+17"/>
+        <source>Si atendés por número, agregá desde dónde se llama: la caja, un consultorio. Si no, dejalo así.</source>
+        <translation>If you serve by number, add where people are called from: the till, a room. If not, leave it as it is.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+19"/>
+        <source>Agregar un lugar</source>
+        <translation>Add a spot</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Todavía nadie</source>
+        <translation>Nobody yet</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Otra vez</source>
+        <translation>Again</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Uno atrás</source>
+        <translation>One back</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Más de los turnos</source>
+        <translation>More about numbers</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Llamar un número…</source>
+        <translation>Call a number…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Empezar de nuevo desde 1</source>
+        <translation>Start again from 1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cambiar este lugar…</source>
+        <translation>Change this spot…</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Llamar un número</source>
+        <translation>Call a number</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Llamar</source>
+        <translation>Call</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Número</source>
+        <translation>Number</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Número o letra y número. En una pantalla que ve todo el mundo no van nombres.</source>
+        <translation>A number, or a letter and a number. No names on a screen that everyone sees.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>¿Desde dónde se llama?</source>
+        <translation>Where are people called from?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Consultorio 2</source>
+        <translation>Room 2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Letra de sus turnos</source>
+        <translation>Letter for its numbers</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Los lugares con la misma letra comparten la cola. Vacía, todos comparten una sola.</source>
+        <translation>Spots with the same letter share the queue. If empty, they all share a single one.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quitar este lugar</source>
+        <translation>Remove this spot</translation>
     </message>
 </context>
 <context>
@@ -100839,7 +101887,6 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+24"/>
-        <location filename="../src/app/oficio/Cartelera.cpp" line="+124"/>
         <location filename="../src/app/oficio/Oficio.cpp" line="+169"/>
         <source>No encontré «%1» en la lista.</source>
         <translation>&quot;%1&quot; is not on the list.</translation>
@@ -100873,7 +101920,6 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+27"/>
         <location filename="../src/app/oficio/Agenda.cpp" line="+152"/>
         <location line="+259"/>
-        <location filename="../src/app/oficio/Cartelera.cpp" line="-26"/>
         <location filename="../src/app/oficio/Clase.cpp" line="+113"/>
         <location line="+52"/>
         <location line="+13"/>
@@ -101143,6 +102189,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+10"/>
+        <location filename="../src/app/oficio/Cartelera.cpp" line="+698"/>
         <source>No conozco la acción «%1».</source>
         <translation>I do not know the action “%1”.</translation>
     </message>
@@ -101360,45 +102407,186 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Notes that the logo went on or off screen, to count times and duration.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Cartelera.cpp" line="+28"/>
-        <source>Falta en qué lista va.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/app/oficio/Agenda.cpp" line="-84"/>
-        <location filename="../src/app/oficio/Cartelera.cpp" line="+1"/>
+        <location line="-84"/>
         <location filename="../src/app/oficio/Nombres.cpp" line="+71"/>
         <source>Falta el nombre.</source>
         <translation>The name is missing.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Cartelera.cpp" line="+13"/>
-        <source>Decime cuánto suben o bajan, en porcentaje.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>No hay ningún precio para cambiar.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+19"/>
         <location filename="../src/app/oficio/Nombres.cpp" line="+39"/>
         <source>Todavía no se llamó a nadie.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
-        <source>Falta qué cartel se muestra.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/app/oficio/Cartelera.cpp" line="-422"/>
+        <source>No encontré «%1», o hay más de uno con ese nombre.</source>
+        <translation>I could not find “%1”, or there is more than one with that name.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>El horario va con días, desde y hasta.</source>
+        <translation>The schedule needs days, from and until.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+390"/>
+        <source>Las horas van como 08:00 y 12:00.</source>
+        <translation>Times go like 08:00 and 12:00.</translation>
+    </message>
+    <message>
+        <location line="-389"/>
+        <source>El horario empieza y termina a la misma hora.</source>
+        <translation>The schedule starts and ends at the same time.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Los días van de 1 (lunes) a 7 (domingo).</source>
+        <translation>Days go from 1 (Monday) to 7 (Sunday).</translation>
+    </message>
+    <message>
+        <location line="+48"/>
+        <source>Decí a qué lugar tiene que ir.</source>
+        <translation>Say which spot they have to go to.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>El turno es un número, solo o con una letra: 45 o A 45. En pantalla no van nombres.</source>
+        <translation>It is a number, alone or with a letter: 45 or A 45. No names on the screen.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Todavía no se llamó ningún turno.</source>
+        <translation>No number has been called yet.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>No hay un turno anterior.</source>
+        <translation>There is no earlier number.</translation>
+    </message>
+    <message>
+        <location line="+55"/>
+        <source>Carta</source>
+        <translation>Menu</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>No encontré productos en ese texto.</source>
+        <translation>I found no products in that text.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Decí cuánto: un porcentaje entre -90 y 500.</source>
+        <translation>Say how much: a percentage between -90 and 500.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ese redondeo no sirve: es un número, como 50 o 0,50.</source>
+        <translation>That rounding does not work: it is a number, like 50 or 0.50.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+107"/>
+        <source>Ese día y esa hora ya pasaron, o están mal escritos.</source>
+        <translation>That day and time have passed, or are written wrong.</translation>
+    </message>
+    <message>
+        <location line="-92"/>
+        <source>Ese redondeo es más grande que el precio de «%1».</source>
+        <translation>That rounding is bigger than the price of “%1”.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Ningún precio cambia con ese porcentaje.</source>
+        <translation>No price changes with that percentage.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Poné un título para la lista.</source>
+        <translation>Give the list a title.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Decí en qué lista va.</source>
+        <translation>Say which list it goes in.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+6"/>
+        <source>Poné el nombre del producto.</source>
+        <translation>Enter the name of the product.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Poné el precio nuevo.</source>
+        <translation>Enter the new price.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Escribí el aviso.</source>
+        <translation>Write the notice.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>El día va como 2026-03-14 y la hora como 18:00.</source>
+        <translation>The day goes like 2026-03-14 and the time like 18:00.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>El aviso termina antes de empezar.</source>
+        <translation>The notice ends before it starts.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Poné el nombre del lugar: Caja, Consultorio 2.</source>
+        <translation>Enter the name of the spot: Till, Room 2.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La letra de los turnos es corta: A, B, LAB.</source>
+        <translation>The letter for numbers is short: A, B, LAB.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Ponele a la pantalla el nombre del lugar donde está.</source>
+        <translation>Name the screen after the place where it is.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Una pantalla muestra listas, turnos, avisos o vivo.</source>
+        <translation>A screen shows lists, numbers, notices or a live video.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Para un vivo hace falta su enlace, que empieza con https://.</source>
+        <translation>A live video needs its link, which starts with https://.</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>No hay ningún aumento por confirmar.</source>
+        <translation>There is no price change to confirm.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Falta qué escena se muestra.</source>
+        <translation>Say which scene to show.</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>«%1» no tiene productos.</source>
+        <translation>“%1” has no products.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Faltan la hora de inicio y la de fin: «08:00» y «12:00».</source>
-        <translation type="unfinished"></translation>
+        <source>«%1» no está en ninguna pantalla.</source>
+        <translation>“%1” is not on any screen.</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+3"/>
+        <source>«%1» no tiene precio.</source>
+        <translation>“%1” has no price.</translation>
+    </message>
+    <message>
+        <location line="+39"/>
         <source>Agotado</source>
         <translation>Sold out</translation>
     </message>
@@ -109806,7 +110994,537 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+1954"/>
+        <location line="+2018"/>
+        <source>Mostrador</source>
+        <translation>Counter</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Deshacer</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quedó como estaba</source>
+        <translation>Back to how it was</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cerrar</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Precio nuevo</source>
+        <translation>New price</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Que cambie más tarde</source>
+        <translation>Change it later</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Día</source>
+        <translation>Day</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hora</source>
+        <translation>Time</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pasa a %1: %2.</source>
+        <translation>Changes to %1: %2.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ya hay de nuevo</source>
+        <translation>Back in stock</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se terminó por hoy</source>
+        <translation>Sold out for today</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 vuelve a estar</source>
+        <translation>%1 is back</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 figura agotado hasta mañana</source>
+        <translation>%1 shows as sold out until tomorrow</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Dejar de destacar</source>
+        <translation>Stop highlighting</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Destacar</source>
+        <translation>Highlight</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Más cambios</source>
+        <translation>More changes</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cambiar el precio</source>
+        <translation>Change the price</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 cambia de precio: %2</source>
+        <translation>%1 changes price: %2</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1: precio cambiado en todas las teles</source>
+        <translation>%1: price changed on every TV</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Detalle</source>
+        <translation>Detail</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Precio</source>
+        <translation>Price</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Precio de antes, tachado</source>
+        <translation>Earlier price, crossed out</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quitar de la lista</source>
+        <translation>Remove from the list</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se quitó %1</source>
+        <translation>%1 was removed</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Producto nuevo</source>
+        <translation>New product</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1: guardado</source>
+        <translation>%1: saved</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>¿Cuánto por ciento?</source>
+        <translation>By what percent?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Es una rebaja</source>
+        <translation>It is a discount</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Redondear a</source>
+        <translation>Round to</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Como están ahora</source>
+        <translation>As they are now</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Sin redondear</source>
+        <translation>No rounding</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>En</source>
+        <translation>In</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todas las listas</source>
+        <translation>All the lists</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cambiar todos los precios</source>
+        <translation>Change every price</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ver cómo queda</source>
+        <translation>See the result</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no cambió nada. Cambian %1 precios:</source>
+        <translation>Nothing has changed yet. Prices that will change: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quedan igual: %1.</source>
+        <translation>These stay the same: %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Así quedan</source>
+        <translation>The result</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cambiarlos</source>
+        <translation>Change them</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Precios cambiados en todas las teles</source>
+        <translation>Prices changed on every TV</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Buscar un producto</source>
+        <translation>Find a product</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todos %</source>
+        <translation>All %</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hay un aumento sin confirmar. Verlo</source>
+        <translation>There is an unconfirmed price change. See it</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 a %2</source>
+        <translation>%1 to %2</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ahora</source>
+        <translation>Now</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Agotado</source>
+        <translation>Sold out</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Sin precio</source>
+        <translation>No price</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Agregar un producto</source>
+        <translation>Add a product</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ningún producto se llama así.</source>
+        <translation>No product has that name.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no hay listas. Se cargan una vez en la computadora, pegando la planilla.</source>
+        <translation>There are no lists yet. Load them once on the computer by pasting the spreadsheet.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>¿Desde dónde llamás?</source>
+        <translation>Where do you call from?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Turno</source>
+        <translation>Number</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no llamaste a nadie</source>
+        <translation>You have not called anyone yet</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Llamar al siguiente</source>
+        <translation>Call the next one</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Llamar otra vez</source>
+        <translation>Call again</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Volver uno atrás</source>
+        <translation>Go one back</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Llamar un número</source>
+        <translation>Call a number</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Número</source>
+        <translation>Number</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Llamar</source>
+        <translation>Call</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Turno %1</source>
+        <translation>Number %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>¿Qué querés avisar?</source>
+        <translation>What do you want to say?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se saca solo</source>
+        <translation>Comes down by itself</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>En una hora</source>
+        <translation>In one hour</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>En tres horas</source>
+        <translation>In three hours</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Al terminar el día</source>
+        <translation>At the end of the day</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Nunca, lo saco yo</source>
+        <translation>Never, I take it down</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Como estaba</source>
+        <translation>As it was</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Urgente: ocupa toda la pantalla</source>
+        <translation>Urgent: fills the whole screen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Volvemos en 10 minutos</source>
+        <translation>Back in 10 minutes</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hoy cerramos a las 14</source>
+        <translation>We close at 2 today</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hoy no hay sistema para pagar con tarjeta</source>
+        <translation>No card payments today</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cambiar el aviso</source>
+        <translation>Change the notice</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Aviso nuevo</source>
+        <translation>New notice</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mostrarlo</source>
+        <translation>Show it</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El aviso ya está en las teles</source>
+        <translation>The notice is on the TVs</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se está viendo</source>
+        <translation>Showing now</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Empieza después</source>
+        <translation>Starts later</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ya terminó</source>
+        <translation>Already over</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Urgente</source>
+        <translation>Urgent</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>hasta: %1</source>
+        <translation>until: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Aviso sacado</source>
+        <translation>Notice taken down</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No hay avisos. Uno nuevo aparece en todas las teles en dos segundos.</source>
+        <translation>There are no notices. A new one appears on every TV in two seconds.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Las listas de precios</source>
+        <translation>The price lists</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Los turnos</source>
+        <translation>The numbers</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Solo los avisos</source>
+        <translation>Only the notices</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Un video en vivo</source>
+        <translation>A live video</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Qué se ve</source>
+        <translation>What it shows</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Enlace de YouTube</source>
+        <translation>YouTube link</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cambiar esta tele</source>
+        <translation>Change this TV</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Elegí al menos una lista.</source>
+        <translation>Choose at least one list.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ese enlace no se puede mostrar. Sirve el de un video o un vivo de YouTube.</source>
+        <translation>That link cannot be shown. Use one to a YouTube video or live.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1: cambiada</source>
+        <translation>%1: changed</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Anda</source>
+        <translation>Running</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No contesta. Última vez: %1</source>
+        <translation>Not answering. Last seen: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No contesta</source>
+        <translation>Not answering</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no hay teles. Se agregan una vez en la computadora.</source>
+        <translation>There are no TVs yet. Add them once on the computer.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Si una no contesta: fijate que esté prendida, que tenga la red del local y que esté abierta su página. Mientras tanto, sigue mostrando lo último que recibió.</source>
+        <translation>If one is not answering: check that it is on, connected to your network and has its page open. Meanwhile it keeps showing the last thing it received.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Precios</source>
+        <translation>Prices</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Turnos</source>
+        <translation>Numbers</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Avisos</source>
+        <translation>Notices</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Teles</source>
+        <translation>TVs</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No contesta: %1</source>
+        <translation>Not answering: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Este teléfono no puede cambiar la cartelera</source>
+        <translation>This phone cannot change the signs</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>En la computadora, abrí Control y dale el permiso «oficio».</source>
+        <translation>On the computer, open Control and give it the “oficio” permission.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Usar el control web clásico</source>
         <translation>Use the classic web control</translation>
     </message>
@@ -109859,7 +111577,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-1970"/>
+        <location line="-2246"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -111241,7 +112959,167 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Follow</translation>
     </message>
     <message>
-        <location line="-26"/>
+        <location line="+244"/>
+        <source>lun</source>
+        <translation>Mon</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>mar</source>
+        <translation>Tue</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>mié</source>
+        <translation>Wed</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>jue</source>
+        <translation>Thu</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>vie</source>
+        <translation>Fri</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>sáb</source>
+        <translation>Sat</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>dom</source>
+        <translation>Sun</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>de %1 a %2</source>
+        <translation>from %1 to %2</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Agotado</source>
+        <translation>Sold out</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Sin conexión con el local. Confirmá los precios en la caja.</source>
+        <translation>No connection to the shop. Check the prices at the till.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ahora atienden</source>
+        <translation>Now serving</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no hay nada cargado. Preguntá en el mostrador.</source>
+        <translation>There is nothing here yet. Ask at the counter.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pantalla</source>
+        <translation>Screen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tocá OK para que suenen los turnos</source>
+        <translation>Press OK to hear the numbers being called</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Turno</source>
+        <translation>Number</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Llamados antes</source>
+        <translation>Called earlier</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Esta pantalla ya no está en la lista. Elegí otra en el programa.</source>
+        <translation>This screen is no longer on the list. Choose another one in the program.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Enseguida llamamos el próximo turno</source>
+        <translation>We will call the next number shortly</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>lunes</source>
+        <translation>Monday</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>martes</source>
+        <translation>Tuesday</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>miércoles</source>
+        <translation>Wednesday</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>jueves</source>
+        <translation>Thursday</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>viernes</source>
+        <translation>Friday</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>sábado</source>
+        <translation>Saturday</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>domingo</source>
+        <translation>Sunday</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hoy, desde las %1</source>
+        <translation>Today, from %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Desde las %1</source>
+        <translation>From %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Conectando con el local…</source>
+        <translation>Connecting to the shop…</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Sin conexión desde las %1</source>
+        <translation>No connection since %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Listas</source>
+        <translation>Lists</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pedidos y redes</source>
+        <translation>Orders and social media</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Dónde estamos</source>
+        <translation>Where we are</translation>
+    </message>
+    <message>
+        <location line="-332"/>
         <source>En juego</source>
         <translation>In play</translation>
     </message>
