@@ -90,6 +90,20 @@ def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
         assert nombre.lower() not in tarjetas or clase != "tarjeta", f"{ident} tiene apagada la tarjeta {nombre}"
 
 
+@pytest.mark.parametrize("ident", DERIVADOS)
+def test_el_inicio_trae_su_arte_y_sus_plantillas(ident):
+    """El inicio del oficio (Inicio.qml) nombra archivos que están y las plantillas de su version.json."""
+    v, carpeta = DERIVADOS[ident], INTERFACES / "inicio"
+    t = (INTERFACES / f"{v['interfaz']}.qml").read_text(encoding="utf-8")
+    arte = re.search(r'arte: "(\w+)"', t).group(1)
+    letra, texto = re.search(r'letra: "([A-Za-z0-9-]+)", texto: "([A-Za-z0-9-]+)"', t).groups()
+    assert arte == v["interfaz"]  # así lo busca src/app/CMakeLists.txt
+    assert re.findall(r'"([a-z-]+)": \[qsTr', t) == v["plantillas"]
+    archivos = [f"{arte}.png", f"{arte}-blanco.png", *(f"{arte}-{p}.png" for p in v["plantillas"])]
+    archivos += [f"{letra}.ttf", f"{texto}-Regular.ttf", f"{texto}-Bold.ttf"]
+    assert [a for a in archivos if not (carpeta / a).is_file()] == []
+
+
 def _tarjetas_de_modulo():
     t = (RAIZ / "src/core/modulos/Modulos.cpp").read_text(encoding="utf-8")
     t = t[t.index("c = {") : t.index("return c;")]

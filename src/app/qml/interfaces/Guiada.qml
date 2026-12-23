@@ -28,6 +28,19 @@ Marco {
     /// Los pasos, en orden: {titulo, ayuda, piezas}.
     property var pasos: []
     property int paso: 0
+    /// La pantalla de arranque del oficio (los datos que pide Inicio.qml). Sin ella, a los pasos.
+    property var inicio: null
+    /// Se abre en el inicio, salvo que se venga de elegir un proyecto ahí mismo, o de una caída
+    /// o con algo al aire: entonces, derecho a trabajar.
+    property bool enInicio: inicio !== null && !Studio.app.eventoElegido && !Studio.aire.transmitiendo
+                            && !Studio.aire.recording && !Studio.app.caidaReciente.causa
+    /// Con el proyecto elegido, lo primero ya está hecho: al paso que sigue.
+    function alTrabajo() { enInicio = false; if (paso === 0 && pasos.length > 1) paso = 1 }
+    Component.onCompleted: {
+        const entra = enInicio // de acá en más lo cambian los botones, no lo que pase al aire
+        enInicio = entra
+        if (inicio !== null && !entra) alTrabajo()
+    }
     /// Lo que abre «Avanzado» (ids de RielConfig). Lo que esta versión no trae no aparece.
     property var avanzado: ["guion", "escenas", "entradas", "entradas_audio", "audio", "camaras", "medios", "graficos",
                             "rotulos", "salidas", "pantallas", "youtube", "twitch", "facebook", "botonera", "asistente",
@@ -143,7 +156,15 @@ Marco {
         }
     }
 
+    Loader {
+        anchors { fill: parent; topMargin: win.libreAlarma }
+        z: 40 // arriba de los pasos; abajo de los avisos, las confirmaciones y la alarma
+        active: win.enInicio
+        sourceComponent: Inicio { dato: win.inicio; onSeguir: win.alTrabajo() }
+    }
+
     RowLayout {
+        visible: !win.enInicio
         anchors { fill: parent; margins: 16; topMargin: 16 + win.libreAlarma; bottomMargin: barra.height + 12 }
         spacing: 16
 
@@ -197,6 +218,13 @@ Marco {
                 }
             }
             Item { Layout.fillHeight: true }
+            GlassButton {
+                Layout.fillWidth: true
+                compact: true
+                visible: win.inicio !== null
+                text: qsTr("Volver al inicio")
+                onClicked: win.enInicio = true
+            }
             GlassButton {
                 Layout.fillWidth: true
                 compact: true
@@ -271,6 +299,7 @@ Marco {
     // --- Siempre a mano --------------------------------------------------------------------
     Rectangle {
         id: barra
+        visible: !win.enInicio
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 72
         color: Theme.panel

@@ -90,6 +90,20 @@ Guiada {
 `que` es una pieza que ya existe: `control:<Panel>`, `tarjeta:<Nombre>`, `pagina:<id>`, `programa` o
 `escenas`. `tests/test_versiones.py` revisa que cada versión traiga las que muestra.
 
+### El inicio
+
+Con `inicio` en la interfaz, la versión abre en una pantalla propia (`qml/interfaces/Inicio.qml`):
+las plantillas de su `version.json`, los proyectos guardados y el asistente, con los colores, la
+letra y la ilustración del oficio. Elegir una plantilla crea el proyecto y lo abre; la app se
+reinicia con él (`--evento-elegido`) y va derecho al segundo paso. No aparece si hay algo al aire o
+si se vuelve de una caída. «Volver al inicio» la trae de nuevo.
+
+Los archivos están en `qml/interfaces/inicio/` y al programa van solo los de su oficio:
+`<Interfaz>.png` (520×800 al costado, o 1280×330 arriba con `ancha: true`), una
+`<Interfaz>-<escenario>.png` por plantilla más `<Interfaz>-blanco.png`, y las letras (OFL). Las
+imágenes se exportan al doble de tamaño desde los SVG de `docs/desarrollo/inicio/`. Que estén todas
+lo revisa `tests/test_versiones.py`.
+
 ## Las versiones que hay
 
 | Versión | Para | Plantillas |

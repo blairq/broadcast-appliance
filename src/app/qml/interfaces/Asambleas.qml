@@ -3,6 +3,20 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Asambleas", ancha: true, letra: "BarlowCondensed-Bold", texto: "Barlow",
+        color: { fondo: "#ffffff", tinta: "#241414", tenue: "#6a5252", principal: "#c22f1d", sobrePrincipal: "#ffffff",
+                 acento: "#1b2a49", sobreAcento: "#ffffff", tarjeta: "#f7f1f0", linea: "#e6d8d6" },
+        titulo: qsTr("¿Qué se decide hoy?"), bajada: qsTr("Quién vino, si hay quórum y cómo salió cada voto."),
+        empezar: qsTr("Convocar una asamblea"), guardados: qsTr("Asambleas guardadas"), enBlanco: qsTr("Asamblea en blanco"),
+        pedido: qsTr("Cargá el padrón de socios"),
+        sugeridos: [qsTr("Repetí la del año pasado"), qsTr("Escribí la convocatoria")],
+        plantillas: {
+            "asamblea-votacion": [qsTr("Asamblea con votación"), qsTr("Padrón, quórum y resultado")],
+            "asamblea-remota": [qsTr("Asamblea a distancia"), qsTr("Votan desde su casa")],
+            "consorcio": [qsTr("Consorcio o club"), qsTr("Propietarios o socios, por mayoría o porcentaje")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la asamblea desde una plantilla, y cargá el balance y los demás documentos."),

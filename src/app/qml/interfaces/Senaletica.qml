@@ -3,6 +3,18 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Senaletica", ancha: true, letra: "Overpass-Bold", texto: "Overpass",
+        color: { fondo: "#ffffff", tinta: "#17181a", tenue: "#56585d", principal: "#ffcb05", sobrePrincipal: "#17181a",
+                 acento: "#17181a", sobreAcento: "#ffcb05", tarjeta: "#f4f4f2", linea: "#dddcd6" },
+        titulo: qsTr("¿Qué muestran tus pantallas?"), bajada: qsTr("Cambiá un cartel en todos los televisores a la vez."),
+        empezar: qsTr("Armar carteles"), guardados: qsTr("Tus lugares"), enBlanco: qsTr("Cartel en blanco"),
+        pedido: qsTr("Poné el menú de verano desde mañana a las 8"),
+        sugeridos: [qsTr("Avisá que cerramos a las 14"), qsTr("Apagá el pasillo")],
+        plantillas: {
+            "senaletica": [qsTr("Pantallas del lugar"), qsTr("Carteles, avisos y QR en los televisores")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la señalética desde la plantilla y cargá las imágenes y los videos."),

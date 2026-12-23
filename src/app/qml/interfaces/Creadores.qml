@@ -3,6 +3,19 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Creadores", ancha: true, letra: "Rubik-Bold", texto: "Rubik",
+        color: { fondo: "#101218", tinta: "#f5f6fa", tenue: "#a9afc0", principal: "#1b1f2a", sobrePrincipal: "#f5f6fa",
+                 acento: "#ff4d8d", sobreAcento: "#1a0410", tarjeta: "#1b1f2a", linea: "#31374a" },
+        titulo: qsTr("¿Qué sale hoy?"), bajada: qsTr("Elegí, probá y salí en vivo."),
+        empezar: qsTr("Salir en vivo"), guardados: qsTr("Tus programas"), enBlanco: qsTr("Programa en blanco"),
+        pedido: qsTr("Armá el próximo capítulo igual que el último"),
+        sugeridos: [qsTr("Buscá los mejores momentos"), qsTr("Escribí el título")],
+        plantillas: {
+            "streaming-juegos": [qsTr("Juego"), qsTr("Partida, cámara y chat")],
+            "entrevista": [qsTr("Podcast con invitado"), qsTr("Charla con buen audio y video para redes")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá el programa desde una plantilla y conectá las cámaras, el juego y los micrófonos."),
