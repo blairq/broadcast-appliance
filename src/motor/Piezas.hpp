@@ -269,6 +269,10 @@ nlohmann::json describirCaps(GstCaps* c);
 /// Ningún elemento del pipeline ofrece su reloj (un micrófono que se desenchufa
 /// se llevaría el reloj: CLOCK_LOST y todo trabado).
 void sinRelojPropio(GstElement* pipeline);
+
+/// Los sinks de `sale` (un intersink: un bin con su appsink) no esperan la precarga: el pipeline
+/// pasa a PLAYING sin su primer cuadro. Para una rama que no puede frenar a las demás.
+void sinPrecarga(GstElement* sale);
 /// Las fuentes de audio del pipeline (las de GstAudioBaseSrc: micrófonos, placas) salen
 /// con la hora de captura en el reloj del pipeline: sin su reloj propio no la ponen (ver
 /// Piezas.cpp). Antes de PLAYING. Cuántas encontró. Detrás de cada una pone `baderiva`
