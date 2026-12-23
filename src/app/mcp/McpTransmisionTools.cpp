@@ -504,6 +504,8 @@ void McpService::registerTransmisionTools() {
         t.inputSchema = {{"type", "object"},
                          {"properties", {{"texto", {{"type", "string"}}}, {"limpiar", {{"type", "boolean"}}}}}};
         t.run = [&vm](const json& a, Done done) {
+            // Otro orden del día es otra sesión: las votaciones de la anterior no van a esta.
+            if (vm.asamblea().sesion().situacion() == "levantada") vm.asamblea().sesion().nueva();
             if (a.value("limpiar", false)) vm.ordenDelDia().limpiar();
             if (!a.contains("texto")) return done(ToolResult::ok(ba::i18n::traducir("mcp", "Sesion nueva.")));
             int n = 0;

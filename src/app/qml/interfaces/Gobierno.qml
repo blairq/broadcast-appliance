@@ -50,6 +50,13 @@ Guiada {
             "acto": [qsTr("Acto de gobierno"), qsTr("Himno, discursos y prensa")]
         }
     })
+    transmision: ({
+        // La sesión es pública: sale para todos, con la placa puesta hasta que la presidencia abre.
+        plataformas: ["youtube"], privacidad: "public",
+        avisoPublico: qsTr("La sesión la va a poder ver cualquiera. Para un ensayo, elegí «No listado»."),
+        titulo: qsTr("Sesión ordinaria"), descripcion: qsTr("Sesión pública del cuerpo. Los expedientes y cómo votó cada banca están en la página de la sesión."),
+        espera: qsTr("La sesión está por comenzar"), conEspera: true, grabar: true
+    })
     trabajo: ({
         izquierda: ["PuntosDelDia", "Palabra"], centro: ["SalaDeSesiones", "Programa"], abajo: "Escenas", derecha: ["MesaSesion", "Remotos"],
         titulos: { PuntosDelDia: qsTr("Orden del día"), SalaDeSesiones: qsTr("La sala"), MesaSesion: qsTr("La sesión") },
@@ -93,9 +100,10 @@ Guiada {
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2 },
               { que: "control:PanelVotacion", titulo: qsTr("Consulta al público"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la transmisión, generá el informe y publicá los documentos."),
+          ayuda: qsTr("Cortá la transmisión, hacé el acta y publicá lo decidido para que cualquiera lo encuentre."),
           piezas: [
-            { que: "control:PanelInformes", titulo: qsTr("Informe de la sesión"), ancho: 1 },
+            [ { que: "trabajo:MesaSesion", titulo: qsTr("La sesión"), ancho: 1 },
+              { que: "control:PanelInformes", titulo: qsTr("Informe de la sesión"), ancho: 1 } ],
             [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
               { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 1 } ] ] }
     ]

@@ -854,6 +854,14 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
                                              {"negativo", of.back().value("negativos", 0)},
                                              {"abstencion", of.back().value("abstenciones", 0)}});
     };
+    g.deCero = [this](std::int64_t abrio) {
+        // Lo votado queda guardado aparte: sin esto pasaría al acta y a la página de la que sigue.
+        if (abrio > 0)
+            ba::persist::guardarJsonEnCola(p_.rt.dataRoot() / "Config" / "sesiones" / (std::to_string(abrio) + ".json"),
+                                           {{"puntos", ordenDia_->puntos()}, {"votaciones", quorum_->oficiales()}});
+        quorum_->limpiarOficiales();
+        ordenDia_->volverAlComienzo();
+    };
     sesion_ = std::make_unique<asamblea::Sesion>(p_.rt.dataRoot(), std::move(g));
     connect(sesion_.get(), &asamblea::Sesion::notify, this, &AsambleaViewModel::notify);
     // La asistencia de la sesión es la del quórum; y lo que cambia el quórum, cambia la sesión.
@@ -877,13 +885,13 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
                                      std::to_string(o.value("abstenciones", 0))});
         }
         ordenDia_->resultados(r);
+        // Se corrigió algo de una sesión ya publicada (una votación anulada): la página también.
+        if (sesion_->situacion() == "levantada" && decisiones_ && decisionesPublicadas()) guardarDecisiones();
     };
     connect(quorum_.get(), &asamblea::Quorum::oficialesCambio, this, resultados);
     decisiones_ = std::make_unique<asamblea::Decisiones>(p_.rt.dataRoot());
-    // Se corrigió algo de una sesión ya publicada (una votación anulada): la página también.
     connect(ordenDia_.get(), &asamblea::OrdenDelDia::cambio, this, [this]() {
         if (p_.video && sesion_->situacion() != "sin_abrir") decisiones_->anotarVideo(sesionAbrioMs(), p_.video());
-        if (sesion_->situacion() == "levantada" && decisionesPublicadas()) guardarDecisiones();
     });
     connect(sesion_.get(), &asamblea::Sesion::cambio, this, [this]() {
         escribirDecisiones(); // con otra sesión, la anterior pasa a las ya decididas

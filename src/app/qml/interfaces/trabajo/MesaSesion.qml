@@ -105,10 +105,30 @@ Bloque {
         onClicked: motivo.pedir(qsTr("Abrir sin quórum"), qsTr("Hay %1 presentes y hacen falta %2. El motivo va al acta.").arg(raiz.q.presentes).arg(raiz.q.necesarios),
                                 qsTr("Abrir la sesión"), t => raiz.sesion.abrirUi(t))
     }
+    // Lo decidido entra al buscador de la página cuando Secretaría lo dice: un ensayo no se publica solo.
+    Text {
+        Layout.fillWidth: true; wrapMode: Text.WordWrap
+        visible: raiz.s.estado === "levantada"
+        text: Studio.asamblea.decisionesPublicadas ? qsTr("Lo decidido está en la página y se puede buscar por calle, tema o expediente.")
+                                                   : qsTr("Revisá los resultados con el acta. Después publicá lo decidido: queda en la página para buscarlo por calle, tema o expediente.")
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+    }
+    GlassButton {
+        visible: raiz.s.estado === "levantada"
+        active: !Studio.asamblea.decisionesPublicadas
+        text: Studio.asamblea.decisionesPublicadas ? qsTr("Sacar de la página") : qsTr("Publicar lo decidido")
+        onClicked: {
+            const ya = Studio.asamblea.decisionesPublicadas
+            raiz.ordenar(ya ? qsTr("¿Sacar lo decidido de la página?") : qsTr("¿Publicar lo decidido en esta sesión?"),
+                ya ? qsTr("Deja de aparecer en el buscador de la página. El acta y los documentos no cambian.")
+                   : qsTr("Quedan en la página el resultado de cada expediente y, en las votaciones nominales, cómo votó cada banca."),
+                ya ? qsTr("Sacarlo") : qsTr("Publicar"), () => Studio.asamblea.publicarDecisionesUi(!ya))
+        }
+    }
     GlassButton {
         visible: raiz.s.estado === "levantada"
         text: qsTr("Preparar otra sesión")
-        onClicked: raiz.ordenar(qsTr("¿Empezar otra sesión?"), qsTr("La asistencia vuelve a cero. Generá antes el acta de esta."), qsTr("Empezar otra"), () => raiz.sesion.nuevaUi())
+        onClicked: raiz.ordenar(qsTr("¿Empezar otra sesión?"), qsTr("La asistencia, las votaciones y los puntos vuelven a cero. Generá antes el acta de esta. Sirve también después de un ensayo."), qsTr("Empezar otra"), () => raiz.sesion.nuevaUi())
     }
     PedirMotivo { id: motivo }
     Popup {

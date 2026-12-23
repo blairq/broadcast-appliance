@@ -37,6 +37,7 @@ int main(int argc, char** argv) {
     std::vector<std::string> conectados;
     bool tapado = false, frenado = false, abierto = false;
     std::string placa, tema;
+    std::int64_t deCero = 0;
     std::int64_t reloj = 1700000000000;
     Sesion* s = nullptr;
     Quorum q(datos, [&] { return s != nullptr ? static_cast<int>(s->presentes().size()) : 0; }, [&] { return 4; });
@@ -49,6 +50,7 @@ int main(int argc, char** argv) {
     g.algoAbierto = [&] { return abierto; };
     g.cargarOficial = [&](const json& r) { return q.cargarOficial(r); };
     g.celulares = [&](const std::string& t) { tema = t; };
+    g.deCero = [&](std::int64_t abrio) { deCero = abrio; };
     g.ahora = [&] { return reloj += 1000; };
     Sesion sesion(datos, g);
     s = &sesion;
@@ -113,7 +115,9 @@ int main(int argc, char** argv) {
     const std::string acta = sesion.anexoActa();
     for (const char* t : {"Se abre la sesión", "Se retira Beto", "legajo de personal", "Sin quórum", "Se levanta la sesión"})
         CHECK(acta.find(t) != std::string::npos, t);
+    CHECK(deCero == 0, "todavía no se borró nada");
     CHECK(sesion.nueva().empty() && sesion.presentes().size() == 2 && sesion.anexoActa().empty(), "otra sesión, de cero (quedan los conectados)");
+    CHECK(deCero > 0, "y avisa cuál terminó, para guardar y borrar sus votaciones");
 
     if (g_fallas == 0) std::printf("test_sesion: todo bien\n");
     return g_fallas == 0 ? 0 : 1;

@@ -87,6 +87,10 @@ int main(int argc, char** argv) {
         asamblea::OrdenDelDia otra(dir.path().toStdString(), bus);
         CHECK(otra.puntos().size() == 2, "queda guardado");
     }
+    od.volverAlComienzo();
+    CHECK(od.puntos().size() == 2 && od.puntos()[1]["estado"] == "pendiente" && od.puntos()[0]["inicio_ms"] == 0 &&
+              od.puntos()[1]["resultado"] == "" && od.actual().empty() && od.anexoActa(json::array()).find("Uso de la palabra") == std::string::npos,
+          "después de un ensayo, los mismos puntos sin tratar");
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);
     return g_fallas ? 1 : 0;
 }

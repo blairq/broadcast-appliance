@@ -362,6 +362,17 @@ void OrdenDelDia::limpiar() {
     publicar();
 }
 
+void OrdenDelDia::volverAlComienzo() {
+    for (auto& p : puntos_) {
+        p["estado"] = "pendiente";
+        p["inicio_ms"] = p["fin_ms"] = 0;
+        p["resultado"] = "";
+    }
+    tramos_ = json::array();
+    enCurso_ = nullptr;
+    publicar();
+}
+
 QVariantList OrdenDelDia::puntosUi() const { return aQv(puntos_).toList(); }
 QVariantMap OrdenDelDia::actualUi() const { return aQv(actual()).toMap(); }
 bool OrdenDelDia::cargarUi(const QString& texto) {

@@ -80,6 +80,8 @@ class OrdenDelDia : public QObject {
     std::string anexoActa(const json& remotos) const;
     /// Empieza una sesión nueva (borra puntos y tiempos).
     void limpiar();
+    /// Los mismos puntos, como recién cargados: después de un ensayo.
+    void volverAlComienzo();
 
     QVariantList puntosUi() const;
     QVariantMap actualUi() const;

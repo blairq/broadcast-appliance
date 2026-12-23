@@ -179,8 +179,15 @@ ColumnLayout {
             RowLayout {
                 GlassButton {
                     compact: true; text: qsTr("Cargar"); active: true
+                    function cargar() { if (od.o.cargarUi(textoOd.text)) { carga.close(); textoOd.text = "" } }
                     onClicked: {
-                        if (od.o.cargarUi(textoOd.text)) { carga.close(); textoOd.text = "" }
+                        const s = Studio.asamblea.sesion
+                        if (s.estado.estado !== "levantada") return cargar()
+                        ApplicationWindow.window.confirm({
+                            title: qsTr("¿Es el orden del día de otra sesión?"),
+                            text: qsTr("La anterior ya se levantó. Se empieza una nueva, sin sus votaciones ni su asistencia. Generá antes el acta."),
+                            accept: qsTr("Empezar la nueva"), reject: qsTr("Cancelar"), action: () => { if (s.nuevaUi()) cargar() }
+                        })
                     }
                 }
                 GlassButton {
