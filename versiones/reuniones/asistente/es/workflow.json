@@ -216,6 +216,34 @@
           "comprueba": "Desde la otra punta de la mesa se leen los números."
         },
         {
+          "id": "tapar",
+          "nombre": "Tapar lo que no tiene que salir",
+          "quien": [
+            "organiza",
+            "cliente"
+          ],
+          "pantalla": "Mostrar",
+          "que": "Si vas a compartir tu pantalla, silenciar los avisos de la computadora y tapar la esquina donde aparecen. Tapar también una columna de precios o un nombre. Hacerlo en cada escena donde está tu pantalla.",
+          "toca": "Arrastrar sobre la imagen, o «Arriba a la derecha (Mac)» y «Abajo a la derecha (Windows)».",
+          "resultado": "Ni los de afuera ni la grabación ven esa parte.",
+          "comprueba": "En la imagen, la parte tapada es un rectángulo liso. Preguntale a uno de afuera qué ve ahí."
+        },
+        {
+          "id": "tablero",
+          "nombre": "Poner el tema de ahora a la vista",
+          "quien": [
+            "organiza",
+            "remoto",
+            "gerente",
+            "lee"
+          ],
+          "pantalla": "Mostrar",
+          "que": "Mostrar en la imagen de qué se habla, hasta qué hora y qué sigue. Se llena solo con los temas. Si alguien mira desde el teléfono, agrandar la letra.",
+          "toca": "«El tema de ahora». Después, el lado, la letra y el tema del tablero.",
+          "resultado": "El que entra tarde o no escucha sabe de qué se habla sin preguntar.",
+          "comprueba": "Al empezar el primer tema aparece en la imagen, y no tapa ninguna cara."
+        },
+        {
           "id": "transmision_senal",
           "nombre": "Solo si se transmite: empezar con la placa",
           "quien": [
@@ -385,6 +413,20 @@
       "nombre": "Imprevistos",
       "pasos": [
         {
+          "id": "se_vio_algo",
+          "nombre": "Se ve algo que no tenía que verse",
+          "quien": [
+            "organiza",
+            "cliente"
+          ],
+          "pantalla": "Mostrar",
+          "cuando": "Aparece un correo, una clave o un precio en la pantalla compartida.",
+          "que": "Primero cambiar a la escena de la sala: es lo más rápido. Después tapar esa parte y recién entonces volver a la pantalla. Lo que ya se grabó no se tapa: anotar la hora para cortarlo.",
+          "toca": "Otra escena, en la tira de abajo de «Trabajo». Después, arrastrar sobre la imagen en «Mostrar».",
+          "resultado": "Deja de verse en un segundo.",
+          "comprueba": "La pantalla vuelve con esa parte tapada."
+        },
+        {
           "id": "no_entra",
           "nombre": "Alguien no puede entrar",
           "quien": [
@@ -538,7 +580,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "En los últimos cinco minutos, leer cada tarea con su nombre y su fecha. Cada uno dice «sí» o la corrige ahí.",
-          "toca": "La lista «Lo que se acuerda».",
+          "toca": "La lista «Lo que se acuerda». Para que la lean todos, «Quién hace qué» en «Mostrar».",
           "resultado": "Nadie se va sin saber quién hace qué.",
           "comprueba": "No queda ningún «sin completar» arriba de la lista."
         },
