@@ -201,7 +201,7 @@ Rectangle {
                     width: lv.width
                     height: col.implicitHeight + 12
                     radius: 8
-                    color: datos.id === page.sel ? Qt.rgba(1, 0.42, 0.17, 0.16) : Qt.rgba(1, 1, 1, 0.04)
+                    color: datos.id === page.sel ? Qt.alpha(Theme.accent, 0.16) : Theme.velo(0.04)
                     border.color: datos.id === page.sel ? Theme.accent : "transparent"
                     ColumnLayout {
                         id: col
@@ -554,7 +554,7 @@ Rectangle {
                     width: lvDrivers.width
                     height: 46
                     radius: 8
-                    color: Qt.rgba(1, 1, 1, 0.04)
+                    color: Theme.velo(0.04)
                     RowLayout {
                         anchors { fill: parent; leftMargin: 10; rightMargin: 8 }
                         spacing: 8

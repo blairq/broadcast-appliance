@@ -30,12 +30,26 @@ Marco {
     property int paso: 0
     /// La pantalla de arranque del oficio (los datos que pide Inicio.qml). Sin ella, a los pasos.
     property var inicio: null
+    /// El tema del oficio: el que eligió la persona (queda para todos sus proyectos) o el primero.
+    readonly property var temas: inicio ? inicio.temas : []
+    property string temaElegido: String(Studio.uiValor("equipo.tema") || "")
+    readonly property var tema: temas.find(t => t.id === temaElegido) || temas[0] || null
+    function elegirTema(id) { temaElegido = id; Studio.uiGuardar("equipo.tema", id) }
+    Binding { target: Theme; property: "tema"; value: win.tema }
+    Binding { target: Theme; property: "letra"; value: letraTexto.status === FontLoader.Ready ? letraTexto.name : "" }
+    Binding { target: Theme; property: "letraGrande"; value: letraTitulo.status === FontLoader.Ready ? letraTitulo.name : "" }
+    FontLoader { id: letraTitulo; source: win.inicio ? "inicio/" + win.inicio.letra + ".ttf" : "" }
+    FontLoader { id: letraTexto; source: win.inicio ? "inicio/" + win.inicio.texto + "-Regular.ttf" : "" }
+    FontLoader { source: win.inicio ? "inicio/" + win.inicio.texto + "-Bold.ttf" : "" }
     /// Se abre en el inicio, salvo que se venga de elegir un proyecto ahí mismo, o de una caída
     /// o con algo al aire: entonces, derecho a trabajar.
     property bool enInicio: inicio !== null && !Studio.app.eventoElegido && !Studio.aire.transmitiendo
                             && !Studio.aire.recording && !Studio.app.caidaReciente.causa
-    /// Con el proyecto elegido, lo primero ya está hecho: al paso que sigue.
-    function alTrabajo() { enInicio = false; if (paso === 0 && pasos.length > 1) paso = 1 }
+    /// La pantalla de trabajo (los datos que pide Trabajo.qml). Sin ella, los pasos son el trabajo.
+    property var trabajo: null
+    property bool preparando: trabajo === null
+    /// Con el proyecto elegido, derecho a trabajar.
+    function alTrabajo() { enInicio = false; preparando = trabajo === null; if (paso === 0 && pasos.length > 1) paso = 1 }
     Component.onCompleted: {
         const entra = enInicio // de acá en más lo cambian los botones, no lo que pase al aire
         enInicio = entra
@@ -160,11 +174,22 @@ Marco {
         anchors { fill: parent; topMargin: win.libreAlarma }
         z: 40 // arriba de los pasos; abajo de los avisos, las confirmaciones y la alarma
         active: win.enInicio
-        sourceComponent: Inicio { dato: win.inicio; onSeguir: win.alTrabajo() }
+        sourceComponent: Inicio { dato: win.inicio; tema: win.tema; onSeguir: win.alTrabajo(); onElegirTema: (id) => win.elegirTema(id) }
+    }
+
+    Loader {
+        anchors { fill: parent; topMargin: win.libreAlarma }
+        z: 39
+        active: !win.enInicio && !win.preparando
+        sourceComponent: Trabajo {
+            dato: win.trabajo; ventana: win
+            onIrInicio: win.enInicio = true
+            onIrPreparar: { win.paso = 0; win.preparando = true }
+        }
     }
 
     RowLayout {
-        visible: !win.enInicio
+        visible: !win.enInicio && win.preparando
         anchors { fill: parent; margins: 16; topMargin: 16 + win.libreAlarma; bottomMargin: barra.height + 12 }
         spacing: 16
 
@@ -190,7 +215,7 @@ Marco {
                     Layout.fillWidth: true
                     implicitHeight: 52
                     radius: 12
-                    color: actual ? Qt.alpha(Theme.accent, 0.22) : raton.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                    color: actual ? Qt.alpha(Theme.accent, 0.22) : raton.containsMouse ? Theme.velo(0.08) : "transparent"
                     border.color: actual ? Theme.accent : "transparent"
                     activeFocusOnTab: true
                     Accessible.role: Accessible.PageTab
@@ -202,8 +227,8 @@ Marco {
                         spacing: 10
                         Rectangle {
                             implicitWidth: 28; implicitHeight: 28; radius: 14
-                            color: boton.actual ? Theme.accent : Qt.rgba(1, 1, 1, 0.10)
-                            Text { anchors.centerIn: parent; text: boton.index + 1; color: Theme.text
+                            color: boton.actual ? Theme.accent : Theme.velo(0.10)
+                            Text { anchors.centerIn: parent; text: boton.index + 1; color: boton.actual ? Theme.sobre(Theme.accent) : Theme.text
                                    font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
                         }
                         Text {
@@ -218,6 +243,19 @@ Marco {
                 }
             }
             Item { Layout.fillHeight: true }
+            GlassButton {
+                Layout.fillWidth: true
+                visible: win.trabajo !== null
+                active: true
+                text: qsTr("Volver a trabajar")
+                onClicked: win.preparando = false
+            }
+            ElegirTema {
+                Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 6; Layout.bottomMargin: 8
+                lado: 28
+                temas: win.temas; actual: win.tema ? win.tema.id : ""
+                onElegido: (id) => win.elegirTema(id)
+            }
             GlassButton {
                 Layout.fillWidth: true
                 compact: true
@@ -299,7 +337,7 @@ Marco {
     // --- Siempre a mano --------------------------------------------------------------------
     Rectangle {
         id: barra
-        visible: !win.enInicio
+        visible: !win.enInicio && win.preparando
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 72
         color: Theme.panel

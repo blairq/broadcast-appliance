@@ -198,7 +198,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 28
                 radius: 6
-                color: soltarBloque.containsDrag ? Qt.rgba(0.96, 0.72, 0.24, 0.18) : Qt.rgba(1, 1, 1, 0.06)
+                color: soltarBloque.containsDrag ? Qt.rgba(0.96, 0.72, 0.24, 0.18) : Theme.velo(0.06)
                 border.color: bloque.modelData.pendiente ? Theme.amber : "transparent"
                 // Soltado acá: al principio del bloque.
                 DropArea {
@@ -333,7 +333,7 @@ Item {
                                         height: 15
                                         width: chipTxt.implicitWidth + 8
                                         radius: 3
-                                        color: Qt.rgba(1, 1, 1, 0.06)
+                                        color: Theme.velo(0.06)
                                         border.width: modelData.manual ? 1 : 0
                                         border.color: Theme.colorDeTipo(modelData.tipo)
                                         Text {
@@ -352,7 +352,7 @@ Item {
                             Layout.preferredWidth: entraTxt.implicitWidth + 10
                             Layout.preferredHeight: 18
                             radius: 3
-                            color: fila.p.entra === "go" ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0.96, 0.72, 0.24, 0.16)
+                            color: fila.p.entra === "go" ? Theme.velo(0.08) : Qt.rgba(0.96, 0.72, 0.24, 0.16)
                             Text {
                                 id: entraTxt
                                 anchors.centerIn: parent

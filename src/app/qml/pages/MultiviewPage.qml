@@ -67,7 +67,7 @@ Rectangle {
                                 readonly property bool elegida: modelData.id === Studio.multivistas.actual
                                 height: 32; radius: 8
                                 width: nombrePestana.implicitWidth + 28
-                                color: elegida ? Qt.rgba(1, 0.42, 0.17, 0.28) : (pestMa.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.03))
+                                color: elegida ? Qt.alpha(Theme.accent, 0.28) : (pestMa.containsMouse ? Theme.velo(0.08) : Theme.velo(0.03))
                                 border.color: elegida ? Theme.accent : Theme.glassBorder
                                 // Punto: esta multivista tiene una ventana abierta.
                                 Rectangle {
@@ -271,7 +271,7 @@ Rectangle {
                             delegate: Rectangle {
                                 required property string modelData
                                 width: 24; height: 24; radius: 12; color: modelData
-                                border.color: (page.mv.fondo || "") === modelData ? Theme.accent : Qt.rgba(1, 1, 1, 0.25)
+                                border.color: (page.mv.fondo || "") === modelData ? Theme.accent : Theme.velo(0.25)
                                 border.width: (page.mv.fondo || "") === modelData ? 3 : 1
                                 MouseArea { anchors.fill: parent; onClicked: page.poner("fondo", modelData) }
                             }
@@ -293,7 +293,7 @@ Rectangle {
                             delegate: Rectangle {
                                 required property string modelData
                                 width: 24; height: 24; radius: 12; color: modelData
-                                border.color: (page.mv.colorBorde || "") === modelData ? Theme.accent : Qt.rgba(1, 1, 1, 0.25)
+                                border.color: (page.mv.colorBorde || "") === modelData ? Theme.accent : Theme.velo(0.25)
                                 border.width: (page.mv.colorBorde || "") === modelData ? 3 : 1
                                 MouseArea { anchors.fill: parent; onClicked: page.poner("colorBorde", modelData) }
                             }

@@ -79,7 +79,7 @@ Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: stepRow.implicitHeight + 24
                         radius: 14
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         border.color: Theme.glassBorder
                         RowLayout {
                             id: stepRow
@@ -175,7 +175,7 @@ Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: chCol.implicitHeight + 28
                 radius: 14
-                color: Qt.rgba(1, 1, 1, 0.04)
+                color: Theme.velo(0.04)
                 border.color: Theme.glassBorder
                 ColumnLayout {
                     id: chCol
@@ -248,7 +248,7 @@ Rectangle {
                         width: ListView.view.width
                         height: 84
                         radius: 12
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         RowLayout {
                             anchors { fill: parent; margins: 8 }
                             spacing: 12

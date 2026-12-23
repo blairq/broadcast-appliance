@@ -296,8 +296,8 @@ AgentViewModel::AgentViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, Aler
             if (!modulos::prendido("asistente") || !autoStart_ || !reanudar_.isEmpty() || !mcpReady() || running()) return; // (retomar: reanudarAlArrancar)
             if (installed()) {
                 start();
-            } else if (instancia_ == "evento" && *programa::asistente() != 0) {
-                // La primera vez en una versión de un oficio: se instala y se prende solo.
+            } else if (instancia_ == "evento" && *programa::asistente() != 0 && !porElegir_) {
+                // En una versión de un oficio, el que falta se instala y se prende solo.
                 prenderAlTener_ = true;
                 install();
             }
@@ -347,12 +347,15 @@ void AgentViewModel::loadConfig() {
     // más se pegan en la charla del evento.
     alertsToChat_ = instancia_ == "automatizacion";
     if (instancia_ == "automatizacion") autoStart_ = true;
-    // Una versión de un oficio trae elegido el motor y se prende sola (version.json); lo que
-    // elija el operador después le gana.
-    const QString deFabrica = instancia_ == "evento" ? QString(programa::asistente()) : QString();
-    if (findProvider(deFabrica) != nullptr) {
-        provider_ = deFabrica;
-        autoStart_ = true;
+    // Una versión de un oficio se prende sola con el motor de version.json o, si dice «elegir»,
+    // con el que eligió la persona la primera vez (vale para todos sus eventos). Lo que se
+    // cambie después en un evento le gana.
+    if (instancia_ == "evento" && *programa::asistente() != 0) {
+        const json equipo = config::leerObjeto(archivoDelEquipo());
+        const QString deFabrica = QString::fromStdString(equipo.value("provider", std::string(programa::asistente())));
+        autoStart_ = findProvider(deFabrica) != nullptr;
+        porElegir_ = !autoStart_;
+        if (autoStart_) provider_ = deFabrica;
     }
     json j = config::leerObjeto(archivoConfig());
     // El de automatización sin configuración propia: arranca con el motor que ya usa el
@@ -364,11 +367,40 @@ void AgentViewModel::loadConfig() {
     if (j.empty()) return;
     const QString p = QString::fromStdString(j.value("provider", provider_.toStdString()));
     if (findProvider(p) != nullptr) provider_ = p;
+    if (j.contains("provider")) porElegir_ = false;
     const json models = j.value("models", json::object());
     model_ = QString::fromStdString(models.value(provider_.toStdString(), std::string()));
     if (instancia_ == "automatizacion") alertsToChat_ = j.value("alertsToChat", true);
     autoStart_ = j.value("autoStart", autoStart_);
     fontSize_ = j.value("fontSize", 15);
+}
+
+std::filesystem::path AgentViewModel::archivoDelEquipo() const {
+    return ba::platform::dataRoot() / "Config" / "asistente-equipo.json";
+}
+
+QString AgentViewModel::elegir(const QString& id, const QString& clave) {
+    const Provider* p = findProvider(id);
+    if (p == nullptr) return tr("Proveedor desconocido: %1").arg(id);
+    setProvider(id);
+    if (!clave.isEmpty())
+        if (const QString e = saveKey(clave); !e.isEmpty()) return e;
+    if (!hasKey()) return tr("Falta la clave de API.");
+    json j = config::leerObjeto(archivoDelEquipo());
+    j["provider"] = id.toStdString();
+    config::guardar(archivoDelEquipo(), j);
+    porElegir_ = false;
+    autoStart_ = true;
+    saveConfig();
+    emit configChanged();
+    emit pideVerse(); // el avance de la instalación y, con cuenta, el inicio de sesión
+    if (installed()) {
+        if (!running()) start();
+    } else {
+        prenderAlTener_ = true;
+        install();
+    }
+    return {};
 }
 
 void AgentViewModel::saveConfig() const {

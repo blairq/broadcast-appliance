@@ -215,7 +215,7 @@ Item {
             Rectangle {
                 visible: wall.layout === "pip" && index > 0
                 anchors.fill: parent; color: "transparent"
-                border { color: Qt.rgba(1, 1, 1, 0.35); width: 1 }
+                border { color: Theme.velo(0.35); width: 1 }
             }
             Rectangle {
                 visible: wall.labels

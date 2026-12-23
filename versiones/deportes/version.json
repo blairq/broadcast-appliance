@@ -6,6 +6,6 @@
   "repositorio": "broadcast-appliance/deportes",
   "interfaz": "Deportes",
   "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch"],
-  "asistente": "local",
+  "asistente": "elegir",
   "plantillas": ["deportivo"]
 }

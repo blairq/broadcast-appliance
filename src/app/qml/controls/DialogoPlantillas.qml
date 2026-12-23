@@ -44,7 +44,7 @@ Dialog {
                 width: lv.width
                 height: 74
                 radius: 8
-                color: modelData.visible ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.02)
+                color: modelData.visible ? Theme.velo(0.05) : Theme.velo(0.02)
                 border.color: modelData.activa ? Theme.accent : Theme.glassBorder
                 opacity: modelData.visible ? 1 : 0.6
                 RowLayout {
@@ -76,7 +76,7 @@ Dialog {
                                 delegate: Rectangle {
                                     required property string modelData
                                     implicitWidth: et.implicitWidth + 10; implicitHeight: 18; radius: 4
-                                    color: Qt.rgba(1, 1, 1, 0.08)
+                                    color: Theme.velo(0.08)
                                     Text { id: et; anchors.centerIn: parent; text: modelData; color: Theme.textDim; font.pixelSize: 10 }
                                 }
                             }

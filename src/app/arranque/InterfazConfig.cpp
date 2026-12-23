@@ -6,8 +6,8 @@
 
 namespace ba::app::config {
 
-InterfazConfig::InterfazConfig(std::filesystem::path dataRoot)
-    : archivo_(std::move(dataRoot) / "Config" / "interfaz.json"), datos_(leerObjeto(archivo_)) {}
+InterfazConfig::InterfazConfig(std::filesystem::path dataRoot, const std::string& archivo)
+    : archivo_(std::move(dataRoot) / "Config" / archivo), datos_(leerObjeto(archivo_)) {}
 
 nlohmann::json InterfazConfig::valor(const std::string& clave) const {
     const auto it = datos_.find(clave);

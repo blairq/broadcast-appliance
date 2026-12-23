@@ -182,7 +182,7 @@ ColumnLayout {
                         Rectangle {
                             Layout.fillWidth: true
                             height: 8; radius: 4
-                            color: Qt.rgba(1, 1, 1, 0.08)
+                            color: Theme.velo(0.08)
                             readonly property real minimo: panel.num(fila.c.minimo, 0)
                             readonly property real maximo: panel.num(fila.c.maximo, 1)
                             Rectangle {

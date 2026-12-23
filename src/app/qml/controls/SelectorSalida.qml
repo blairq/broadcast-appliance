@@ -32,7 +32,7 @@ Flow {
             height: 30
             width: fila.implicitWidth + 20
             radius: 15
-            color: elegida ? Qt.rgba(1, 1, 1, 0.12) : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03))
+            color: elegida ? Theme.velo(0.12) : (ma.containsMouse ? Theme.velo(0.07) : Theme.velo(0.03))
             border.color: elegida ? pastilla.tono : Theme.glassBorder
             border.width: elegida ? 2 : 1
             RowLayout {

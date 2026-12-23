@@ -47,7 +47,7 @@ ScrollView {
                 Layout.fillWidth: true
                 implicitHeight: filaVoz.implicitHeight + 16
                 radius: Theme.radiusSmall
-                color: modelData.elegida ? Qt.rgba(1, 0.42, 0.17, 0.12) : Theme.field
+                color: modelData.elegida ? Qt.alpha(Theme.accent, 0.12) : Theme.field
                 border.color: modelData.elegida ? Theme.accent : "transparent"
                 RowLayout {
                     id: filaVoz

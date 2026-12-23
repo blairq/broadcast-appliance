@@ -103,14 +103,14 @@ Item {
             height: 40
             width: Math.max(104, label.implicitWidth + 28)
             radius: 13
-            color: live ? Qt.rgba(1, 0.42, 0.17, 0.85)
-                 : (sma.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.07))
+            color: live ? Qt.alpha(Theme.accent, 0.85)
+                 : (sma.containsMouse ? Theme.velo(0.14) : Theme.velo(0.07))
             // El borde verde es la marca del bus de preview: se ve sin
             // competir con el naranja del aire, que manda.
             border.width: armada || bajoElDedo ? 2 : 1
             border.color: armada ? Theme.ok
-                        : bajoElDedo ? Qt.rgba(1, 1, 1, 0.75)
-                        : (live ? Theme.accentSoft : Qt.rgba(1, 1, 1, 0.1))
+                        : bajoElDedo ? Theme.velo(0.75)
+                        : (live ? Theme.accentSoft : Theme.velo(0.1))
             Behavior on color { ColorAnimation { duration: 180 } }
             Text {
                 id: label
@@ -150,7 +150,7 @@ Item {
                 Layout.fillWidth: true; Layout.preferredWidth: 1
                 implicitHeight: 34
                 radius: 10
-                color: Qt.rgba(1, 0.42, 0.17, 0.85)
+                color: Qt.alpha(Theme.accent, 0.85)
                 // Con varias salidas, de cuál es lo que se ve y lo que hace el TAKE (la activa
                 // de la app; en el tablero web, la que maneja el aparato): su color a la izquierda.
                 border { width: Studio.salidas.varias ? 3 : 0; color: Studio.salidas.activaDatos.color || "transparent" }
@@ -168,8 +168,8 @@ Item {
                 Layout.fillWidth: true; Layout.preferredWidth: 1
                 implicitHeight: 34
                 radius: 10
-                color: Qt.rgba(1, 1, 1, 0.07)
-                border.color: Studio.escenaArmada !== "" ? Theme.ok : Qt.rgba(1, 1, 1, 0.1)
+                color: Theme.velo(0.07)
+                border.color: Studio.escenaArmada !== "" ? Theme.ok : Theme.velo(0.1)
                 Text {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     verticalAlignment: Text.AlignVCenter

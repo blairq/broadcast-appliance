@@ -513,7 +513,8 @@ class StudioViewModel : public QObject {
     /// (LatidoAire::estado). Avisa `latidoChanged` cuando cambia (lo mira el vigía).
     QVariantMap latido() const { return latido_; }
     /// Preferencias chicas de la interfaz (anchos de paneles, lo último elegido),
-    /// en Config/interfaz.json: portable, al lado de la app, nunca en el sistema.
+    /// en Config/interfaz.json: portable, al lado de la app, nunca en el sistema. Las claves
+    /// que empiezan con «equipo.» valen para todos los eventos (Config/interfaz-equipo.json).
     Q_INVOKABLE QVariant uiValor(const QString& clave, const QVariant& porDefecto = {}) const;
     Q_INVOKABLE void uiGuardar(const QString& clave, const QVariant& valor);
     /// Cambia la política del supervisor ({espera_ui_s, matar_si_ui_trabada_sin_aire}); el
@@ -983,6 +984,8 @@ class StudioViewModel : public QObject {
     int observadorRt_ = 0;
     std::atomic<unsigned> avisosPendientes_{0};
     void refrescarAvisos();
+    std::unique_ptr<config::InterfazConfig> interfazEquipo_;  ///< Config/interfaz-equipo.json, en la raíz
+    config::InterfazConfig& interfazDe(const QString& clave) const { return clave.startsWith("equipo.") ? *interfazEquipo_ : *interfaz_; }
     std::unique_ptr<config::InterfazConfig> interfaz_;        ///< Config/interfaz.json (modelo)
     QVariantMap latido_; ///< lo último del latido (se avisa solo si cambia)
     /// Lee el latido (de otro hilo, atómico) y avisa si cambió.

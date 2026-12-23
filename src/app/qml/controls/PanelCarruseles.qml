@@ -66,8 +66,8 @@ Item {
                     height: 56
                     radius: Theme.radiusSmall
                     readonly property bool abierto: raiz.cc.actual === modelData.nombre
-                    color: abierto ? Qt.rgba(1, 0.42, 0.17, 0.22)
-                         : (fma.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.04))
+                    color: abierto ? Qt.alpha(Theme.accent, 0.22)
+                         : (fma.containsMouse ? Theme.velo(0.09) : Theme.velo(0.04))
                     border.color: abierto ? Theme.accentSoft : Theme.glassBorder
 
                     RowLayout {
@@ -202,7 +202,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: Theme.radiusSmall
-                        color: cma.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.04)
+                        color: cma.containsMouse ? Theme.velo(0.09) : Theme.velo(0.04)
                         // El borde naranja marca dónde está parado el carrusel:
                         // la misma marca que el bus de aire en las escenas.
                         border.width: celda.modelData.actual ? 2 : 1

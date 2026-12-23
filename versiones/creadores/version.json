@@ -6,6 +6,6 @@
   "repositorio": "broadcast-appliance/creadores",
   "interfaz": "Creadores",
   "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "totems"],
-  "asistente": "local",
+  "asistente": "elegir",
   "plantillas": ["streaming-juegos", "entrevista"]
 }

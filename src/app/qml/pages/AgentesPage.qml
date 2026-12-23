@@ -361,7 +361,7 @@ Rectangle {
                     readonly property bool abierta: page.abierta === modelData.id
                     width: lista.width
                     radius: 10
-                    color: abierta ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+                    color: abierta ? Theme.velo(0.05) : "transparent"
                     implicitHeight: cab.implicitHeight + (abierta ? det.implicitHeight + 16 : 0) + 16
                     Behavior on implicitHeight { NumberAnimation { duration: 120 } }
                     MouseArea {

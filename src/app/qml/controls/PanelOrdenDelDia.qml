@@ -77,7 +77,7 @@ ColumnLayout {
             width: ListView.view.width
             height: cuerpoFila.implicitHeight + 20
             radius: 8
-            color: modelData.estado === "en_tratamiento" ? Qt.rgba(0.78, 0.16, 0.16, 0.22) : Qt.rgba(1, 1, 1, 0.04)
+            color: modelData.estado === "en_tratamiento" ? Qt.rgba(0.78, 0.16, 0.16, 0.22) : Theme.velo(0.04)
             border.color: modelData.estado === "en_tratamiento" ? Theme.live : Theme.glassBorder
             ColumnLayout {
                 id: cuerpoFila

@@ -65,7 +65,7 @@ ApplicationWindow {
         button: Theme.paletaBoton
         buttonText: Theme.text
         highlight: Theme.accent
-        highlightedText: "#ffffff"
+        highlightedText: Theme.sobre(Theme.accent)
         mid: Theme.paletaMedio
         dark: Theme.paletaOscura
         light: Theme.paletaClara

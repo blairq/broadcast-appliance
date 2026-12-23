@@ -129,9 +129,9 @@ ColumnLayout {
                         implicitWidth: filaCara.implicitWidth + 16
                         implicitHeight: 26
                         radius: 13
-                        color: caraMa.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.05)
+                        color: caraMa.containsMouse ? Theme.velo(0.10) : Theme.velo(0.05)
                         border.width: cara.hablando ? 2 : 1
-                        border.color: cara.hablando ? Theme.amber : Qt.rgba(1, 1, 1, 0.12)
+                        border.color: cara.hablando ? Theme.amber : Theme.velo(0.12)
                         RowLayout {
                             id: filaCara
                             anchors.centerIn: parent
@@ -207,7 +207,7 @@ ColumnLayout {
                     }
                 }
             }
-            Rectangle { Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.06); visible: vg.fuente === "" }
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.velo(0.06); visible: vg.fuente === "" }
         }
     }
 

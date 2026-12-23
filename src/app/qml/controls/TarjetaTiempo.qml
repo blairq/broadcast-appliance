@@ -109,7 +109,7 @@ Item {
                 height: parent.height * 0.42
                 radius: 13
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.10) }
+                    GradientStop { position: 0.0; color: Theme.velo(0.10) }
                     GradientStop { position: 1.0; color: "transparent" }
                 }
             }
@@ -197,7 +197,7 @@ Item {
                 spacing: 6
                 Rectangle {
                     width: etiqueta.implicitWidth + 10; height: 13; radius: 6.5
-                    color: t.nodo.fuente === "medido" ? Qt.rgba(0.2, 0.77, 0.42, 0.18) : Qt.rgba(1, 1, 1, 0.08)
+                    color: t.nodo.fuente === "medido" ? Qt.rgba(0.2, 0.77, 0.42, 0.18) : Theme.velo(0.08)
                     Text {
                         id: etiqueta
                         anchors.centerIn: parent
@@ -227,7 +227,7 @@ Item {
                     readonly property string mem: d.memoria_salida || ""
                     visible: !!d.medido_sondas && mem !== ""
                     width: chipMem.implicitWidth + 10; height: 13; radius: 6.5
-                    color: d.cruce === "baja" ? Qt.rgba(1, 0.7, 0.28, 0.2) : mem !== "sistema" ? Qt.rgba(0.31, 0.85, 1, 0.16) : Qt.rgba(1, 1, 1, 0.08)
+                    color: d.cruce === "baja" ? Qt.rgba(1, 0.7, 0.28, 0.2) : mem !== "sistema" ? Qt.rgba(0.31, 0.85, 1, 0.16) : Theme.velo(0.08)
                     Text {
                         id: chipMem
                         anchors.centerIn: parent

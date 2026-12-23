@@ -90,7 +90,7 @@ ColumnLayout {
             Rectangle {
                 Layout.fillWidth: true
                 height: 8; radius: 4
-                color: Qt.rgba(1, 1, 1, 0.08)
+                color: Theme.velo(0.08)
                 Rectangle {
                     height: parent.height; radius: 4
                     width: parent.width * Math.min(1, o.modelData.segundos / Math.max(1, ac.c.maximo))
