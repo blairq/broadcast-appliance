@@ -150,23 +150,26 @@ std::string PdfEscena::resolver(const QString& fuente, QString* error) const {
     return {};
 }
 
-void PdfEscena::elegir(const QString& fuente, const QString& id) {
+void PdfEscena::elegir(const QString& fuente, const QString& id, int pagina) {
     QString err;
     const std::string n = resolver(fuente, &err);
     if (n.empty()) return avisarError(err);
-    if (evento::Documentos(rt_.dataRoot()).ruta(id.toStdString()).empty()) return avisarError(tr("no hay un documento «%1»").arg(id));
-    fuentes::cambiarAjustes(n, json{{"documento", id.toStdString()}, {"archivo", ""}, {"pagina", 1}, {"zoom", 1.0}, {"x", 0.5}, {"y", 0.5}});
+    const QString ruta = qp(evento::Documentos(rt_.dataRoot()).ruta(id.toStdString()));
+    if (ruta.isEmpty()) return avisarError(tr("no hay un documento «%1»").arg(id));
+    abrir(ruta); // para saber cuántas páginas tiene
+    fuentes::cambiarAjustes(n, json{{"documento", id.toStdString()}, {"archivo", ""},
+                                    {"pagina", std::clamp(pagina, 1, std::max(1, paginasDe(ruta)))}, {"zoom", 1.0}, {"x", 0.5}, {"y", 0.5}});
     tic();
 }
 
-void PdfEscena::elegirArchivo(const QString& fuente, const QString& ruta) {
+void PdfEscena::elegirArchivo(const QString& fuente, const QString& ruta, int pagina) {
     QString err;
     const std::string n = resolver(fuente, &err);
     if (n.empty()) return avisarError(err);
     const QString r = ruta.startsWith("file:") ? QUrl(ruta).toLocalFile() : ruta;
     if (!QFileInfo::exists(r)) return avisarError(tr("no existe %1").arg(r));
     if (abrir(r) == nullptr) return avisarError(tr("no es un PDF que se pueda abrir"));
-    fuentes::cambiarAjustes(n, json{{"documento", ""}, {"archivo", r.toStdString()}, {"pagina", 1}, {"zoom", 1.0}, {"x", 0.5}, {"y", 0.5}});
+    fuentes::cambiarAjustes(n, json{{"documento", ""}, {"archivo", r.toStdString()}, {"pagina", std::clamp(pagina, 1, std::max(1, paginasDe(r)))}, {"zoom", 1.0}, {"x", 0.5}, {"y", 0.5}});
     tic();
 }
 

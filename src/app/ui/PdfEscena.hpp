@@ -55,10 +55,10 @@ class PdfEscena : public QObject {
     json estado() const;
 
     /// Muestra en la fuente `fuente` ("" = la primera) el documento `id` de la
-    /// documentación del evento, desde la página 1. El error va por la señal del modelo.
-    Q_INVOKABLE void elegir(const QString& fuente, const QString& id);
+    /// documentación del evento, desde la página `pagina` (se acota a las que tiene). El error va por la señal del modelo.
+    Q_INVOKABLE void elegir(const QString& fuente, const QString& id, int pagina = 1);
     /// Ídem con un PDF cualquiera (ruta o URL file://).
-    Q_INVOKABLE void elegirArchivo(const QString& fuente, const QString& ruta);
+    Q_INVOKABLE void elegirArchivo(const QString& fuente, const QString& ruta, int pagina = 1);
     /// A la página `pagina` (1 = la primera; se acota a las que tiene).
     Q_INVOKABLE void irA(const QString& fuente, int pagina);
     /// `delta` páginas para adelante (o para atrás, negativo).
