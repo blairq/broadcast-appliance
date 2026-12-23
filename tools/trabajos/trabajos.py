@@ -160,6 +160,15 @@ def frenado_por_reserva(o, lista):
                and set(r["maquinas"]) & set(o["maquinas"]) for r in lista)
 
 
+def misma_carpeta(a, b):
+    return bool(set(a.get("usa") or []) & set(b.get("usa") or []))
+
+
+def frenado_por_carpeta(o, lista):
+    return any(x["id"] != o["id"] and x["estado"] in ACTIVOS and misma_carpeta(x, o)
+               and (x["estado"] == "corriendo" or turno_en_fila(x) < turno_en_fila(o)) for x in lista)
+
+
 def estorban(t, lista):
     """Trabajos que impiden que `t` arranque ahora."""
     culpables, juntos = {}, {}
@@ -177,9 +186,9 @@ def estorban(t, lista):
             # La reserva guarda la máquina para su hilo, no contra él.
             if o["hilo"] != t["hilo"]:
                 culpables[o["id"]] = o
-        elif o["exclusivo"] or t["exclusivo"]:
+        elif o["exclusivo"] or t["exclusivo"] or misma_carpeta(o, t):
             culpables[o["id"]] = o
-        else:
+        elif o["estado"] == "corriendo" or not frenado_por_carpeta(o, lista):
             for m in comunes:
                 if m in CON_LIVIANOS and bool(o.get("liviano")) != bool(t.get("liviano")):
                     continue
@@ -481,7 +490,7 @@ def cmd_correr(a):
     if a.liviano and (exclusivo or a.exclusivo or a.tipo != "test"):
         sys.exit("--liviano es solo para tests que comparten la máquina")
     t = ficha(a, tipo=a.tipo, cmd=cmd, cwd=os.path.abspath(a.carpeta), puede_parar=True,
-              exclusivo=exclusivo or a.exclusivo, al_parar=a.al_parar, despues_de=a.despues_de, liviano=a.liviano,
+              exclusivo=exclusivo or a.exclusivo, al_parar=a.al_parar, despues_de=a.despues_de, liviano=a.liviano, usa=[os.path.realpath(os.path.expanduser(u)) for u in a.usa],
               sin_avance_min=a.sin_avance_min or sin_avance, max_min=a.max_min or maximo,
               reintentos=reintentos if a.reintentos is None else a.reintentos)
     t["log"] = str(LOGS / f"{t['id']}.log")
@@ -633,6 +642,9 @@ def main():
     s.add_argument("--liviano", action="store_true",
                    help="test que casi no usa CPU: en la notebook corre a la vez que una compilación "
                         "(no puede usar la carpeta donde se compila)")
+    s.add_argument("--usa", action="append", default=[], metavar="CARPETA",
+                   help="carpeta donde escribe: dos trabajos con la misma no corren a la vez, aunque el otro falle "
+                        "(repetible)")
     s.add_argument("--despues-de", action="append", default=[], metavar="ID",
                    help="correr solo cuando ese trabajo termine bien (repetible)")
     s.add_argument("--reintentos", type=int, help="reinicios si se cuelga")
