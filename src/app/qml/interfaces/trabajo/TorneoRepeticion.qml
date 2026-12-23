@@ -7,6 +7,7 @@ import "../../controls"
 
 GlassButton {
     id: raiz
+    TorneoDatos { id: d }
     /// El nombre con el que la base crea la escena: no se traduce.
     readonly property string escena: "Repetición"
     readonly property int segundos: 15
@@ -31,8 +32,7 @@ GlassButton {
 
     function tocar() {
         if (alAire) {
-            const vuelve = anterior || qsTr("Cancha", "escena")
-            Studio.escenas.takeScene(Array.from(Studio.escenas.nombres).includes(vuelve) ? vuelve : Studio.escenas.nombres[0])
+            Studio.escenas.takeScene(d.escenas.includes(anterior) ? anterior : d.escena("cancha") || d.escenas[0])
             preparada = false
         } else if (!replay.activa) {
             Studio.settings.setValue("record.replay", segundos)

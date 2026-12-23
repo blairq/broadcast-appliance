@@ -1,0 +1,47 @@
+{
+  "nombre": "Bracket",
+  "descripcion": "The tournament tree, round by round, up to the champion. The program fills it in.",
+  "categoria": "From the template",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "‹Tournament›",
+      "ayuda": ""
+    },
+    {
+      "clave": "llave",
+      "titulo": "Matches",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "campeon",
+      "titulo": "Champion",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": ""
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "ayuda": "The color of the event.",
+      "porDefecto": "#2563eb"
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Milliseconds since it appeared. 0 = stays until removed."
+    }
+  ]
+}

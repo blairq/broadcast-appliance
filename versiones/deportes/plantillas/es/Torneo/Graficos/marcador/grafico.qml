@@ -28,7 +28,7 @@ Item {
         property color tono
         property bool derecha: false
         width: 260; height: 78; color: raiz.panel
-        Rectangle { x: eq.derecha ? parent.width - 14 : 0; width: 14; height: parent.height; color: eq.tono }
+        Rectangle { x: eq.derecha ? parent.width - 14 : 0; width: 14; height: parent.height; color: eq.tono; border { width: 1; color: "#66ffffff" } }
         Text { anchors { fill: parent; leftMargin: 22; rightMargin: 22 } horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                text: eq.nombre; color: "#ffffff"; fontSizeMode: Text.Fit; minimumPixelSize: 18
                font { family: raiz.familiaTitulo; pixelSize: 42; weight: Font.Black; capitalization: Font.AllUppercase } renderType: Text.QtRendering }

@@ -1,6 +1,5 @@
-// El partido que se juega: los tantos con un toque, el reloj, quién lo hizo y las tarjetas; y un botón que
-// siempre dice lo que sigue (empezar, entretiempo, segundo tiempo, terminar, el próximo partido) y pone la
-// imagen que corresponde. Lo que se carga acá va solo al marcador, a la tabla, a la llave y a la página.
+// El partido que se juega: los tantos con un toque, el reloj, quién lo hizo y las tarjetas. Lo que sigue
+// (empezar, entretiempo, terminar) está en el botón grande de la pantalla (TorneoDatos.sigue). Lo que se carga acá va solo al marcador, a la tabla, a la llave y a la página.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -15,31 +14,21 @@ Bloque {
     readonly property bool descanso: juega && d.esDescanso(d.tramo)
     /// El último gol, mientras falta decir de quién fue: {lado, id}.
     property var porNombrar: null
-    property bool porTerminar: false
+    /// Se pregunta acá si terminó: porque lo pidieron antes de tiempo, o porque faltan los penales.
+    property bool terminoAntes: false
+    readonly property bool porTerminar: juega && (terminoAntes || (d.empatadoEnLlave && d.tramo === d.tramos.length - 1))
     dato: d.partidos.length > 0 ? qsTr("%1 de %2 jugados").arg(d.jugados).arg(d.partidos.length) : ""
-    onPChanged: if (!juega) { porNombrar = null; porTarjeta = null; porTerminar = false }
+    onPChanged: if (!juega) { porNombrar = null; porTarjeta = null; terminoAntes = false }
     /// La última tarjeta, mientras falta decir a quién: {lado, color}.
     property var porTarjeta: null
 
-    /// Lo que sigue: {texto, hace}.
-    readonly property var sigue: !juega
-            ? (d.proximo ? { texto: qsTr("Empezar el partido"), hace: () => { if (d.pedir("siguiente", { arranca: true })) d.mostrar(qsTr("Cancha", "escena")) } } : null)
-        : d.tramo < d.tramos.length - 1
-            ? { texto: d.nombreDelTramo(d.tramo + 1), hace: () => {
-                    const corta = d.esDescanso(d.tramo + 1)
-                    if (d.pedir("tiempo", { tiempo: d.tramos[d.tramo + 1] })) d.mostrar(corta ? qsTr("Entretiempo", "escena") : qsTr("Cancha", "escena"))
-                } }
-            : { texto: qsTr("Terminar el partido"), hace: () => raiz.preguntarSiTermino() }
-
-    function preguntarSiTermino() { porNombrar = null; porTarjeta = null; porTerminar = true }
+    function preguntarSiTermino() { porNombrar = null; porTarjeta = null; terminoAntes = true }
     function sumar(lado, cuanto) {
         if (porTarjeta) quien.es({}) // quedó sin decir para quién fue: igual se anota
         if (d.pedir("tanto", { lado: lado, vale: cuanto })) { porTarjeta = null; porNombrar = { lado: lado } }
     }
     function terminar(penales) {
-        if (!d.pedir("terminar", penales || {})) return
-        porTerminar = false
-        d.mostrar(qsTr("Resultado", "escena"))
+        if (d.terminar(penales)) terminoAntes = false
     }
 
     Vacio {
@@ -110,7 +99,7 @@ Bloque {
 
     // El reloj.
     RowLayout {
-        visible: raiz.juega && !raiz.porTerminar
+        visible: raiz.juega && !raiz.terminoAntes
         Layout.fillWidth: true
         spacing: 8
         Text { visible: d.conReloj && !raiz.descanso; text: d.tramos[d.tramo] || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
@@ -135,7 +124,7 @@ Bloque {
         id: quien
         readonly property bool tarjeta: !!raiz.porTarjeta
         readonly property var de: raiz.porTarjeta || raiz.porNombrar
-        visible: !!de && raiz.juega && !raiz.porTerminar
+        visible: !!de && raiz.juega && !raiz.terminoAntes
         readonly property var equipo: visible ? d.equipo(raiz.p[de.lado]) : null
         readonly property var jugadores: equipo && d.mio.jugadores ? Array.from(d.mio.jugadores[equipo.id] || []) : []
         function es(datos) {
@@ -176,7 +165,7 @@ Bloque {
 
     // Tarjetas y deshacer.
     RowLayout {
-        visible: raiz.juega && !quien.visible && !raiz.porTerminar
+        visible: raiz.juega && !quien.visible && !raiz.terminoAntes
         Layout.fillWidth: true
         spacing: 8
         component Tarjeta: Rectangle {
@@ -203,7 +192,7 @@ Bloque {
         Tarjeta { lado: "visitante"; tono: "roja" }
     }
     GlassButton {
-        visible: d.mio.puedeDeshacer === true && !raiz.porTerminar
+        visible: d.mio.puedeDeshacer === true && !raiz.terminoAntes
         Layout.fillWidth: true
         icon: "↶"
         text: qsTr("Deshacer lo último")
@@ -224,7 +213,7 @@ Bloque {
             spacing: 10
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: !raiz.juega ? "" : d.empatadoEnLlave ? qsTr("Empataron y uno tiene que pasar. ¿Cómo salieron los penales?")
+                text: !raiz.juega ? "" : d.empatadoEnLlave ? qsTr("Si termina así, uno tiene que pasar. ¿Cómo salieron los penales?")
                       : qsTr("¿Terminó %1?").arg(d.corto(raiz.p, "local") + " " + d.cuenta(raiz.p) + " " + d.corto(raiz.p, "visitante"))
                 color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold }
             }
@@ -240,7 +229,7 @@ Bloque {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
-                GlassButton { Layout.fillWidth: true; implicitHeight: 44; text: qsTr("Todavía no"); onClicked: raiz.porTerminar = false }
+                GlassButton { visible: raiz.terminoAntes; Layout.fillWidth: true; implicitHeight: 44; text: qsTr("Todavía no"); onClicked: raiz.terminoAntes = false }
                 GlassButton {
                     Layout.fillWidth: true; implicitHeight: 44; active: true; activeColor: Theme.destacado
                     enabled: !d.empatadoEnLlave || pl.value !== pv.value
@@ -250,18 +239,10 @@ Bloque {
             }
         }
     }
-    TorneoRepeticion { visible: raiz.juega && !raiz.porTerminar }
-    GlassButton {
-        visible: !!raiz.sigue && !raiz.porTerminar
-        Layout.fillWidth: true
-        implicitHeight: 52; radius: 16; letra: 16
-        active: true; activeColor: Theme.destacado
-        text: raiz.sigue ? raiz.sigue.texto : ""
-        onClicked: raiz.sigue.hace()
-    }
+    TorneoRepeticion { visible: raiz.juega && !raiz.terminoAntes }
     // Lo que no es lo de siempre: terminó antes (un set de más, un abandono) o hubo que parar.
     RowLayout {
-        visible: raiz.juega && !raiz.porTerminar
+        visible: raiz.juega && !raiz.terminoAntes
         Layout.fillWidth: true
         spacing: 8
         GlassButton { visible: d.tramo < d.tramos.length - 1; Layout.fillWidth: true; compact: true; text: qsTr("Terminó antes"); onClicked: raiz.preguntarSiTermino() }
@@ -271,7 +252,7 @@ Bloque {
         visible: !!raiz.p
         Layout.fillWidth: true
         spacing: 8
-        Toggle { checked: d.acompana; onToggled: (v) => d.elegirAcompana(v) }
+        Toggle { checked: d.acompana; onToggled: (v) => d.pedir("ajustes", { acompana: v }) }
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("La imagen acompaña al partido"); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
     }
     Item { Layout.fillHeight: true }

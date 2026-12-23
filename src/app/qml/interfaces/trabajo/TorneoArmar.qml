@@ -23,6 +23,7 @@ ScrollView {
 
     component Campo: Row {
         property alias rotulo: r.text
+        height: 40
         spacing: 8
         Rotulo { id: r; anchors.verticalCenter: parent.verticalCenter }
     }
@@ -209,6 +210,19 @@ ScrollView {
             Toggle { checked: d.mio.mostrarNombres === true; onToggled: (v) => d.pedir("ajustes", { mostrarNombres: v }) }
             Rotulo { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Con esto apagado, el público ve «Nº 9» y no el nombre. En divisiones menores, dejalo apagado salvo que las familias lo hayan autorizado.") }
         }
+
+        // --- 4. El vivo --------------------------------------------------------------------------------
+        Titulo { Layout.topMargin: 10; visible: d.partidos.length > 1; text: qsTr("4. ¿Cómo sale en vivo?") }
+        Flow {
+            visible: d.partidos.length > 1
+            Layout.fillWidth: true
+            spacing: 8
+            GlassButton { implicitHeight: 44; letra: 15; text: qsTr("Un vivo para toda la jornada"); active: !d.porPartido; activeColor: Theme.destacado; onClicked: d.pedir("ajustes", { vivoPorPartido: false }) }
+            GlassButton { implicitHeight: 44; letra: 15; text: qsTr("Un vivo por partido"); active: d.porPartido; activeColor: Theme.destacado; onClicked: d.pedir("ajustes", { vivoPorPartido: true }) }
+        }
+        Rotulo { visible: d.partidos.length > 1; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                 text: d.porPartido ? qsTr("Cada familia recibe el enlace de su partido. Al terminar uno, cerrás ese vivo y salís con otro.")
+                                    : qsTr("Un solo enlace para todo el día. Al final copiás en qué minuto empieza cada partido.") }
         Item { implicitHeight: 10 }
     }
 }

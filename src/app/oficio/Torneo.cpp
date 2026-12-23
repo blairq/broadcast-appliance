@@ -7,13 +7,10 @@
 //
 // Lo que no se permite: que una corrección cambie quién jugó un partido que ya empezó. Se
 // compara antes y después (`jugados`) y, si cambia, la acción devuelve el error.
-<<<<<<< HEAD
 //
 // Los nombres de quienes juegan son del operador: con «mostrarNombres» apagado (de fábrica; en
 // inferiores juegan menores) al público, en la página y en la imagen, le llega «Nº 9». La lista
 // de jugadores y las tarjetas no salen nunca.
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
 // ============================================================================
 #include "oficio/Oficio.hpp"
 
@@ -61,7 +58,6 @@ const Deporte& deporteDe(const json& d) {
 }
 
 json vacio() {
-<<<<<<< HEAD
     return {{"nombre", ""},
             {"deporte", "futbol"},
             {"formato", "eliminacion"},
@@ -69,15 +65,13 @@ json vacio() {
             {"clasifican", 2},
             {"vueltas", 1},
             {"mostrarNombres", false},
+            {"acompana", true},
+            {"vivoPorPartido", false},
             {"puntos", nullptr},
             {"desempate", "diferencia"},
             {"equipos", json::array()},
             {"partidos", json::array()},
             {"enJuego", ""},
-=======
-    return {{"nombre", ""},         {"deporte", "futbol"},      {"formato", "eliminacion"},  {"minutos", 45},
-            {"clasifican", 2},      {"equipos", json::array()}, {"partidos", json::array()}, {"enJuego", ""},
->>>>>>> origin/claude/project-thread-ef9bw1
             {"grupoEnPantalla", ""}};
 }
 
@@ -157,7 +151,6 @@ struct Calculo {
    private:
     json tabla(const std::string& grupo, bool& completo) const {
         const Deporte& dep = deporteDe(d);
-<<<<<<< HEAD
         // Lo que vale cada resultado: lo del deporte, o lo que diga el reglamento de esta liga.
         const json reglas = d.value("puntos", json(nullptr));
         const auto puntos = [&](const char* k, int fabrica) {
@@ -166,8 +159,6 @@ struct Calculo {
         const int gana = puntos("gana", dep.gana), empata = puntos("empata", dep.empata),
                   pierde = puntos("pierde", dep.pierde);
         const bool primeroEntre = texto(d, "desempate") == "entre";
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
         struct Fila {
             std::string equipo;
             int orden = 0, pj = 0, g = 0, e = 0, p = 0, gf = 0, gc = 0, pts = 0, entre = 0, sorteo = 0;
@@ -203,52 +194,30 @@ struct Calculo {
             l->gf += tl, l->gc += tv, v->gf += tv, v->gc += tl;
             if (tl == tv) {
                 ++l->e, ++v->e;
-<<<<<<< HEAD
                 l->pts += empata, v->pts += empata;
             } else {
                 Fila *g = tl > tv ? l : v, *q = tl > tv ? v : l;
                 ++g->g, ++q->p;
                 g->pts += gana, q->pts += pierde;
-=======
-                l->pts += dep.empata, v->pts += dep.empata;
-            } else {
-                Fila *g = tl > tv ? l : v, *q = tl > tv ? v : l;
-                ++g->g, ++q->p;
-                g->pts += dep.gana, q->pts += dep.pierde;
->>>>>>> origin/claude/project-thread-ef9bw1
             }
         }
         const auto igual = [](const Fila& a, const Fila& b) {
             return a.pts == b.pts && a.gf - a.gc == b.gf - b.gc && a.gf == b.gf;
         };
-<<<<<<< HEAD
         // Lo jugado entre los que siguen iguales en puntos, diferencia y tantos; o solo en puntos, si el
         // reglamento mira primero el resultado entre ellos.
         for (const json* p : jugados) {
             Fila* l = fila(texto((*p)["local"], "equipo"));
             Fila* v = fila(texto((*p)["visitante"], "equipo"));
             if (primeroEntre ? l->pts != v->pts : !igual(*l, *v)) continue;
-=======
-        // Lo jugado entre los que siguen iguales en puntos, diferencia y tantos.
-        for (const json* p : jugados) {
-            Fila* l = fila(texto((*p)["local"], "equipo"));
-            Fila* v = fila(texto((*p)["visitante"], "equipo"));
-            if (!igual(*l, *v)) continue;
->>>>>>> origin/claude/project-thread-ef9bw1
             const int dif = entero(*p, "tantosLocal") - entero(*p, "tantosVisitante");
             l->entre += dif > 0 ? 1 : dif < 0 ? -1 : 0;
             v->entre += dif < 0 ? 1 : dif > 0 ? -1 : 0;
         }
-<<<<<<< HEAD
         std::sort(f.begin(), f.end(), [primeroEntre](const Fila& a, const Fila& b) {
             const int da = a.gf - a.gc, db = b.gf - b.gc;
             if (a.pts != b.pts) return a.pts > b.pts;
             if (primeroEntre && a.entre != b.entre) return a.entre > b.entre;
-=======
-        std::sort(f.begin(), f.end(), [](const Fila& a, const Fila& b) {
-            const int da = a.gf - a.gc, db = b.gf - b.gc;
-            if (a.pts != b.pts) return a.pts > b.pts;
->>>>>>> origin/claude/project-thread-ef9bw1
             if (da != db) return da > db;
             if (a.gf != b.gf) return a.gf > b.gf;
             if (a.entre != b.entre) return a.entre > b.entre;
@@ -260,11 +229,7 @@ struct Calculo {
         json out = json::array();
         for (std::size_t i = 0; i < f.size(); ++i) {
             const Fila& x = f[i];
-<<<<<<< HEAD
             const auto iguala = [&](std::size_t j) {
-=======
-            const auto empata = [&](std::size_t j) {
->>>>>>> origin/claude/project-thread-ef9bw1
                 return j < f.size() && igual(f[j], x) && f[j].entre == x.entre && f[j].sorteo == x.sorteo;
             };
             out.push_back(
@@ -280,11 +245,7 @@ struct Calculo {
                  {"pts", x.pts},
                  {"clasifica", pasan && static_cast<int>(i) < clasifican},
                  // Nada los separa: el orden es el de carga hasta que se sortee.
-<<<<<<< HEAD
                  {"empatado", completo && x.pj > 0 && ((i > 0 && iguala(i - 1)) || iguala(i + 1))}});
-=======
-                 {"empatado", completo && x.pj > 0 && ((i > 0 && empata(i - 1)) || empata(i + 1))}});
->>>>>>> origin/claude/project-thread-ef9bw1
         }
         return out;
     }
@@ -336,7 +297,6 @@ std::string siglaDe(const std::string& nombre) {
     return s;
 }
 
-<<<<<<< HEAD
 /// Los de una lista pegada: «9 Martina», «9; Martina» o solo «Martina».
 json jugadoresDe(const std::string& t) {
     json out = json::array();
@@ -352,8 +312,6 @@ json jugadoresDe(const std::string& t) {
     return out;
 }
 
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
 json equiposDe(const json& a) {
     json crudos = json::array();
     if (a.contains("equipos") && a["equipos"].is_array())
@@ -369,12 +327,8 @@ json equiposDe(const json& a) {
                   {"sigla", ""},
                   {"color", ""},
                   {"grupo", ""},
-<<<<<<< HEAD
                   {"sorteo", 0},
                   {"jugadores", json::array()}};
-=======
-                  {"sorteo", 0}};
->>>>>>> origin/claude/project-thread-ef9bw1
         if (c.is_string()) {
             const auto k = columnas(c.get<std::string>());
             e["nombre"] = k[0];
@@ -412,14 +366,11 @@ json partidoNuevo(const json& d, const char* fase, int ronda, json local, json v
             {"dia", ""},
             {"hora", ""},
             {"lugar", ""},
-<<<<<<< HEAD
             {"motivo", ""},
             {"video", ""},
             {"empezoMs", 0},
             {"terminoMs", 0},
             {"vivoDesdeMs", 0}, ///< el vivo en el que empezó, para saber en qué minuto del video está
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
             {"tiempo", ""},
             {"tantos", json::array()},
             {"tarjetas", json::array()},
@@ -519,7 +470,6 @@ std::vector<json> clasificados(const std::vector<std::string>& grupos, int cuant
 /// Todos contra todos, por fechas (el método del círculo).
 void armarGrupo(json& d, const std::string& grupo, std::vector<std::string> ids) {
     if (ids.size() % 2 != 0) ids.emplace_back();
-<<<<<<< HEAD
     const std::size_t n = ids.size(), vueltas = static_cast<std::size_t>(entero(d, "vueltas", 1));
     for (std::size_t fecha = 0; fecha < (n - 1) * vueltas; ++fecha) {
         for (std::size_t i = 0; i < n / 2; ++i) {
@@ -528,14 +478,6 @@ void armarGrupo(json& d, const std::string& grupo, std::vector<std::string> ids)
             const std::size_t deLaVuelta = fecha % (n - 1);
             if (i == 0 && deLaVuelta % 2 != 0) std::swap(l, v); // que el fijo no sea siempre local
             if (fecha >= n - 1) std::swap(l, v);                // en la revancha se cambia de cancha
-=======
-    const std::size_t n = ids.size();
-    for (std::size_t fecha = 0; fecha + 1 < n; ++fecha) {
-        for (std::size_t i = 0; i < n / 2; ++i) {
-            std::string l = ids[i], v = ids[n - 1 - i];
-            if (l.empty() || v.empty()) continue;
-            if (i == 0 && fecha % 2 != 0) std::swap(l, v); // que el fijo no sea siempre local
->>>>>>> origin/claude/project-thread-ef9bw1
             json p = partidoNuevo(d, "grupo", static_cast<int>(fecha), {{"equipo", l}}, {{"equipo", v}});
             p["grupo"] = grupo;
             d["partidos"].push_back(std::move(p));
@@ -544,25 +486,16 @@ void armarGrupo(json& d, const std::string& grupo, std::vector<std::string> ids)
     }
 }
 
-<<<<<<< HEAD
 /// El número de cada partido, en el orden en que se juegan: por horario si lo tienen; si no, los
 /// grupos por fecha y después la llave.
-=======
-/// El número de cada partido, en el orden en que se juegan: los grupos por fecha y después la llave.
->>>>>>> origin/claude/project-thread-ef9bw1
 void numerar(json& d) {
     std::vector<json*> v;
     for (auto& p : d["partidos"])
         if (!Calculo::libre(p)) v.push_back(&p);
     const auto clave = [](const json* p) {
-<<<<<<< HEAD
         const std::string dia = texto(*p, "dia");
         return std::make_tuple(dia.empty() ? "9999" : dia, texto(*p, "hora"), texto(*p, "fase") != "grupo",
                                entero(*p, "ronda"), texto(*p, "fase") == "llave");
-=======
-        return std::make_tuple(texto(*p, "fase") != "grupo", entero(*p, "ronda"),
-                               texto(*p, "fase") == "llave");
->>>>>>> origin/claude/project-thread-ef9bw1
     };
     std::stable_sort(v.begin(), v.end(), [&](const json* a, const json* b) { return clave(a) < clave(b); });
     int n = 0;
@@ -580,7 +513,6 @@ std::string armar(json& d, const json& a, const Momento& m) {
         return traducir(
             "oficio",
             "Este torneo ya tiene resultados. Para armarlo de nuevo hay que confirmar que se borran.");
-<<<<<<< HEAD
     json eq;
     if (a.contains("equipos")) {
         eq = equiposDe(a);
@@ -594,9 +526,6 @@ std::string armar(json& d, const json& a, const Momento& m) {
         for (auto& e : eq)
             e["grupo"] = "", e["sorteo"] = 0;
     }
-=======
-    json eq = equiposDe(a);
->>>>>>> origin/claude/project-thread-ef9bw1
     if (eq.size() < 2) return traducir("oficio", "Hacen falta al menos dos equipos, uno por línea.");
     if (eq.size() > 64) return traducir("oficio", "Entran hasta 64 equipos.");
     if (logico(a, "sortear")) {
@@ -615,12 +544,9 @@ std::string armar(json& d, const json& a, const Momento& m) {
     n["deporte"] = deporteDe(n).id;
     n["minutos"] = std::clamp(entero(a, "minutos", deporteDe(n).minutos), 0, 120);
     n["formato"] = formato;
-<<<<<<< HEAD
     n["vueltas"] = formato == "eliminacion" ? 1 : std::clamp(entero(a, "vueltas", 1), 1, 2);
-    for (const char* k : {"mostrarNombres", "puntos", "desempate"})
+    for (const char* k : {"mostrarNombres", "acompana", "vivoPorPartido", "puntos", "desempate"})
         n[k] = d[k];
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
     const bool tercero = logico(a, "tercerPuesto", true);
     const int total = static_cast<int>(eq.size());
     if (formato == "eliminacion") {
@@ -683,7 +609,6 @@ std::string diaMas(const std::string& dia, int dias) {
 }
 
 /// Reparte lo que falta jugar: por turnos, sin que un equipo juegue dos a la vez ni un partido
-<<<<<<< HEAD
 /// quede antes que el que lo define. Si se puede, nadie juega dos seguidos. Con «fechaPorDia»,
 /// cada fecha (o ronda) va en un día distinto; «cadaDias» es lo que hay entre uno y otro: 7 para
 /// los que juegan todos los sábados.
@@ -692,12 +617,6 @@ std::string horarios(json& d, const json& a, const Momento& m) {
     const int hasta = a.contains("hasta") ? minutosDe(texto(a, "hasta")) : 22 * 60;
     const int cadaDias = std::clamp(entero(a, "cadaDias", 1), 1, 60);
     const bool fechaPorDia = logico(a, "fechaPorDia");
-=======
-/// quede antes que el que lo define.
-std::string horarios(json& d, const json& a, const Momento& m) {
-    const int desde = minutosDe(texto(a, "desde")), cada = entero(a, "cadaMin", 60);
-    const int hasta = a.contains("hasta") ? minutosDe(texto(a, "hasta")) : 22 * 60;
->>>>>>> origin/claude/project-thread-ef9bw1
     const std::string dia = texto(a, "dia").empty() ? m.dia : diaMas(texto(a, "dia"), 0);
     if (dia.empty() || desde < 0 || hasta < desde || cada < 5)
         return traducir(
@@ -722,7 +641,6 @@ std::string horarios(json& d, const json& a, const Momento& m) {
                (lado.contains("grupo") && texto(otro, "fase") == "grupo" &&
                 texto(otro, "grupo") == texto(lado, "grupo"));
     };
-<<<<<<< HEAD
     const auto fecha = [](const json* p) {
         return std::make_pair(texto(*p, "fase") != "grupo", entero(*p, "ronda"));
     };
@@ -738,19 +656,12 @@ std::string horarios(json& d, const json& a, const Momento& m) {
         if (minuto > hasta || otraFecha) {
             dias += cadaDias;
             cansados.clear();
-=======
-    for (int turno = 0, corridos = 0, dias = 0; !faltan.empty(); ++turno) {
-        int minuto = desde + (turno - corridos) * cada;
-        if (minuto > hasta) {
-            ++dias;
->>>>>>> origin/claude/project-thread-ef9bw1
             corridos = turno;
             minuto = desde;
         }
         std::set<std::string> ocupados;
         std::vector<json*> quedan;
         std::size_t lugar = 0;
-<<<<<<< HEAD
         const auto descansado = [&](const json* p) {
             return cansados.count(texto((*p)["local"], "equipo")) == 0 &&
                    cansados.count(texto((*p)["visitante"], "equipo")) == 0;
@@ -758,20 +669,13 @@ std::string horarios(json& d, const json& a, const Momento& m) {
         std::vector<json*> enOrden = faltan;
         std::stable_partition(enOrden.begin(), enOrden.end(), descansado);
         for (json* p : enOrden) {
-=======
-        for (json* p : faltan) {
->>>>>>> origin/claude/project-thread-ef9bw1
             const std::string l = texto((*p)["local"], "equipo"), v = texto((*p)["visitante"], "equipo");
             const bool choca =
                 (!l.empty() && ocupados.count(l) != 0) || (!v.empty() && ocupados.count(v) != 0);
             const bool espera = std::any_of(faltan.begin(), faltan.end(), [&](const json* o) {
                 return define((*p)["local"], *o) || define((*p)["visitante"], *o);
             });
-<<<<<<< HEAD
             if (lugar >= lugares.size() || choca || espera || (fechaPorDia && fecha(p) != fechaDelDia)) {
-=======
-            if (lugar >= lugares.size() || choca || espera) {
->>>>>>> origin/claude/project-thread-ef9bw1
                 quedan.push_back(p);
                 continue;
             }
@@ -782,7 +686,6 @@ std::string horarios(json& d, const json& a, const Momento& m) {
             (*p)["dia"] = diaMas(dia, dias);
             (*p)["hora"] = h;
             (*p)["lugar"] = lugares[lugar++];
-<<<<<<< HEAD
             (*p)["motivo"] = "";
         }
         if (quedan.size() == faltan.size()) break; // no puede pasar; antes que dar vueltas para siempre
@@ -814,16 +717,10 @@ std::string correr(json& d, const json& a, const Momento& m) {
         char b[16];
         std::snprintf(b, sizeof b, "%02d:%02d", h / 60 % 24, h % 60);
         (*p)["hora"] = b;
-=======
-        }
-        if (quedan.size() == faltan.size()) break; // no puede pasar; antes que dar vueltas para siempre
-        faltan = quedan;
->>>>>>> origin/claude/project-thread-ef9bw1
     }
     return {};
 }
 
-<<<<<<< HEAD
 /// El que sigue: por horario si lo tiene, si no por número; que ya se sepa quiénes juegan y no esté
 /// suspendido. "" si no queda.
 std::string proximoDe(const json& d, const Calculo& c) {
@@ -839,8 +736,6 @@ std::string proximoDe(const json& d, const Calculo& c) {
     return mejor != nullptr ? texto(*mejor, "id") : std::string();
 }
 
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
 // --- El partido ---------------------------------------------------------------------------
 
 void pararReloj(json& p, std::int64_t ahora) {
@@ -870,15 +765,10 @@ int tiemposAntes(const Deporte& dep, const std::string& tiempo) {
     return n;
 }
 
-<<<<<<< HEAD
 void ponerTiempo(json& d, json& p, const std::string& t, const Momento& m) {
     const Deporte& dep = deporteDe(d);
     const std::int64_t ahora = m.ahoraMs;
     if (p.value("empezoMs", 0LL) == 0) p["empezoMs"] = ahora, p["vivoDesdeMs"] = m.transmiteDesdeMs;
-=======
-void ponerTiempo(json& d, json& p, const std::string& t, std::int64_t ahora) {
-    const Deporte& dep = deporteDe(d);
->>>>>>> origin/claude/project-thread-ef9bw1
     pararReloj(p, ahora);
     p["tiempo"] = t;
     if (t == "ET" || t == dep.tiempos.back()) return;
@@ -901,10 +791,7 @@ std::string terminar(const json& d, json& p, const json& a, std::int64_t ahora) 
         p["penales"] = {{"local", pl}, {"visitante", pv}};
     }
     pararReloj(p, ahora);
-<<<<<<< HEAD
     if (p.value("empezoMs", 0LL) > 0 && p.value("terminoMs", 0LL) == 0) p["terminoMs"] = ahora;
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
     p["estado"] = "final";
     p["tiempo"] = deporteDe(d).tiempos.back();
     return {};
@@ -928,7 +815,6 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
             return traducir("oficio", "La hora va así: 15:30.");
         if (a.contains("dia") && !texto(a, "dia").empty() && diaMas(texto(a, "dia"), 0).empty())
             return traducir("oficio", "El día va así: 2026-10-25.");
-<<<<<<< HEAD
         if (const std::string v = texto(a, "video"); !v.empty() && v.rfind("https://", 0) != 0)
             return traducir("oficio", "El enlace del video empieza con https://");
         if (texto(a, "dia") != texto(p, "dia") && !texto(a, "dia").empty())
@@ -943,9 +829,6 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
         p["estado"] = "pendiente";
         p["motivo"] = motivo.empty() ? traducirEvento("oficio", "Suspendido") : motivo;
         if (texto(d, "enJuego") == texto(p, "id")) d["enJuego"] = "";
-=======
-        copiarTextos(p, a, {"dia", "hora", "lugar"});
->>>>>>> origin/claude/project-thread-ef9bw1
         return {};
     }
     if (accion == "jugar") {
@@ -961,13 +844,9 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
             texto(*antes, "tiempo").empty() && (*antes)["tantos"].empty())
             (*antes)["estado"] = "pendiente";
         p["estado"] = "en_juego";
-<<<<<<< HEAD
         p["motivo"] = "";
         d["enJuego"] = p["id"];
         if (logico(a, "arranca") && texto(p, "tiempo").empty()) ponerTiempo(d, p, dep.tiempos.front(), m);
-=======
-        d["enJuego"] = p["id"];
->>>>>>> origin/claude/project-thread-ef9bw1
         return {};
     }
     if (accion == "resultado") {
@@ -976,17 +855,13 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
             return traducir("oficio", "Faltan los tantos de los dos equipos.");
         p["tantosLocal"] = l;
         p["tantosVisitante"] = v;
-<<<<<<< HEAD
         p["motivo"] = texto(a, "motivo"); // «No se presentó»
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
         if (a.contains("tantos") && a["tantos"].is_array()) {
             p["tantos"] = json::array();
             for (const auto& t : a["tantos"])
                 p["tantos"].push_back({{"lado", texto(t, "lado") == "visitante" ? "visitante" : "local"},
                                        {"quien", texto(t, "quien")},
                                        {"minuto", texto(t, "minuto")},
-<<<<<<< HEAD
                                        {"tipo", texto(t, "tipo")},
                                        {"vale", std::max(1, entero(t, "vale", 1))}});
         }
@@ -1001,21 +876,12 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
                     p["tantos"].erase(p["tantos"].begin() + static_cast<std::ptrdiff_t>(i));
                 }
         }
-=======
-                                       {"vale", std::max(1, entero(t, "vale", 1))}});
-        }
->>>>>>> origin/claude/project-thread-ef9bw1
         return terminar(d, p, a, m.ahoraMs);
     }
     if (accion == "borrar_resultado") {
         const json limpio = partidoNuevo(d, "", 0, {}, {});
-<<<<<<< HEAD
         for (const char* k : {"estado", "tantosLocal", "tantosVisitante", "penales", "motivo", "empezoMs",
                               "terminoMs", "vivoDesdeMs", "tiempo", "tantos", "tarjetas", "reloj"})
-=======
-        for (const char* k :
-             {"estado", "tantosLocal", "tantosVisitante", "penales", "tiempo", "tantos", "tarjetas", "reloj"})
->>>>>>> origin/claude/project-thread-ef9bw1
             p[k] = limpio[k];
         if (d["enJuego"] == p["id"]) d["enJuego"] = "";
         return {};
@@ -1026,11 +892,7 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
     if (accion == "quien") { // completar quién hizo el último tanto (o el `cual`, desde 0)
         const int n = static_cast<int>(p["tantos"].size()), cual = entero(a, "cual", n - 1);
         if (cual < 0 || cual >= n) return traducir("oficio", "Ese partido no tiene tantos cargados.");
-<<<<<<< HEAD
         copiarTextos(p["tantos"][static_cast<std::size_t>(cual)], a, {"quien", "minuto", "tipo"});
-=======
-        copiarTextos(p["tantos"][static_cast<std::size_t>(cual)], a, {"quien", "minuto"});
->>>>>>> origin/claude/project-thread-ef9bw1
         return {};
     }
     if (texto(p, "estado") != "en_juego") return traducir("oficio", "Ese partido no está en juego.");
@@ -1053,16 +915,11 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
         const int vale = std::max(1, entero(a, "vale", 1));
         const char* cuenta = lado == "local" ? "tantosLocal" : "tantosVisitante";
         p[cuenta] = entero(p, cuenta) + vale;
-<<<<<<< HEAD
         p["tantos"].push_back({{"lado", lado},
                                {"quien", texto(a, "quien")},
                                {"minuto", minuto},
                                {"tipo", texto(a, "tipo")},
                                {"vale", vale}});
-=======
-        p["tantos"].push_back(
-            {{"lado", lado}, {"quien", texto(a, "quien")}, {"minuto", minuto}, {"vale", vale}});
->>>>>>> origin/claude/project-thread-ef9bw1
         return {};
     }
     if (accion == "quitar_tanto") {
@@ -1081,11 +938,7 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
         if (std::find(dep.tiempos.begin(), dep.tiempos.end(), t) == dep.tiempos.end())
             return traducir("oficio", "Ese tiempo no es de este deporte.");
         if (t == dep.tiempos.back()) return terminar(d, p, a, m.ahoraMs);
-<<<<<<< HEAD
         ponerTiempo(d, p, t, m);
-=======
-        ponerTiempo(d, p, t, m.ahoraMs);
->>>>>>> origin/claude/project-thread-ef9bw1
         return {};
     }
     if (accion == "reloj") {
@@ -1094,13 +947,10 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
                 {"corre", p["reloj"]["corre"]},
                 {"desdeMs", m.ahoraMs},
                 {"acumuladoMs", static_cast<std::int64_t>(std::max(0, entero(a, "minuto"))) * 60000}};
-<<<<<<< HEAD
         if (a.contains("sumaSeg"))
             p["reloj"]["acumuladoMs"] = std::max<std::int64_t>(
                 p["reloj"].value("acumuladoMs", 0LL) + static_cast<std::int64_t>(entero(a, "sumaSeg")) * 1000,
                 p["reloj"].value("acumuladoMs", 0LL) - jugadoMs(p, m.ahoraMs));
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
         if (!a.contains("corre")) return {};
         if (!logico(a, "corre"))
             pararReloj(p, m.ahoraMs);
@@ -1124,8 +974,8 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     if (accion == "ajustes") {
         if (a.contains("nombre")) d["nombre"] = texto(a, "nombre");
         if (a.contains("minutos")) d["minutos"] = std::clamp(entero(a, "minutos"), 0, 120);
-<<<<<<< HEAD
-        if (a.contains("mostrarNombres")) d["mostrarNombres"] = logico(a, "mostrarNombres");
+        for (const char* k : {"mostrarNombres", "acompana", "vivoPorPartido"})
+            if (a.contains(k)) d[k] = logico(a, k);
         if (a.contains("puntos")) {
             const json x = a["puntos"];
             d["puntos"] = !x.is_object()
@@ -1155,10 +1005,6 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         b["id"] = id;
         return enPartido(d, "jugar", b, m);
     }
-=======
-        return {};
-    }
->>>>>>> origin/claude/project-thread-ef9bw1
     if (accion == "grupo_en_pantalla") {
         d["grupoEnPantalla"] = texto(a, "grupo");
         return {};
@@ -1210,7 +1056,6 @@ std::string nombreDeRonda(std::size_t partidos) {
     }
 }
 
-<<<<<<< HEAD
 /// Quién es, para el operador: «9 Martina», si está en la lista; si no, lo que se anotó.
 std::string quienEs(const json& d, const std::string& equipo, const std::string& quien) {
     if (const json* e = porId(d["equipos"], equipo); e != nullptr && e->contains("jugadores"))
@@ -1254,8 +1099,6 @@ std::string capitulos(const json& d, const Calculo& c) {
     return out;
 }
 
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
 json vista(const json& d, const Momento& m) {
     const Calculo c(d);
     const Deporte& dep = deporteDe(d);
@@ -1265,7 +1108,6 @@ json vista(const json& d, const Momento& m) {
             if (p[lado].contains("gana"))
                 sigue[texto(p[lado], "gana")] = {{"partido", p["id"]}, {"lado", lado}};
     const auto oNulo = [](const std::string& s) { return s.empty() ? json(nullptr) : json(s); };
-<<<<<<< HEAD
     json tarjetas = json::object(), anotados = json::object();
     const auto partido = [&](const json& p) {
         const std::string id = texto(p, "id");
@@ -1290,12 +1132,6 @@ json vista(const json& d, const Momento& m) {
             t["tipo"] = texto(t, "tipo");
             tantos.push_back(t);
         }
-=======
-    json tarjetas = json::object();
-    const auto partido = [&](const json& p) {
-        const std::string id = texto(p, "id");
-        if (!p["tarjetas"].empty()) tarjetas[id] = p["tarjetas"];
->>>>>>> origin/claude/project-thread-ef9bw1
         return json{{"id", id},
                     {"n", p["n"]},
                     {"local", oNulo(c.equipo(p["local"]))},
@@ -1312,13 +1148,9 @@ json vista(const json& d, const Momento& m) {
                     {"hora", p["hora"]},
                     {"lugar", p["lugar"]},
                     {"tiempo", p["tiempo"]},
-<<<<<<< HEAD
                     {"tantos", tantos},
                     {"motivo", texto(p, "motivo")},
                     {"video", texto(p, "video")},
-=======
-                    {"tantos", p["tantos"]},
->>>>>>> origin/claude/project-thread-ef9bw1
                     {"sigue", sigue.count(id) ? sigue[id] : json(nullptr)}};
     };
     json rondas = json::array(), grupos = json::array(), tercero = nullptr, equipos = json::array();
@@ -1365,7 +1197,6 @@ json vista(const json& d, const Momento& m) {
                !logico(grupos[0]["tabla"][0], "empatado")) {
         campeon = texto(grupos[0]["tabla"][0], "equipo");
     }
-<<<<<<< HEAD
     // Goleadores, tarjetas por jugador y vallas: se cuentan de lo cargado, nunca se escriben.
     json goleadores = json::array(), sanciones = json::array(), vallas = json::array();
     const auto delJugador = [&](json& lista, const std::string& equipo, const std::string& quien) -> json& {
@@ -1420,20 +1251,6 @@ json vista(const json& d, const Momento& m) {
     json planteles = json::object();
     for (const auto& e : d["equipos"])
         planteles[texto(e, "id")] = e.value("jugadores", json::array());
-=======
-    // Lo que sigue: por horario si lo tiene, si no por número; primero los que ya se sabe quiénes juegan.
-    std::vector<json> faltan;
-    for (const auto& p : todos)
-        if (p["estado"] == "pendiente") faltan.push_back(p);
-    const auto cuando = [](const json& p) {
-        return std::make_tuple(texto(p, "dia").empty(), texto(p, "dia"), texto(p, "hora"), entero(p, "n"));
-    };
-    std::stable_sort(faltan.begin(), faltan.end(),
-                     [&](const json& x, const json& y) { return cuando(x) < cuando(y); });
-    std::string proximo;
-    for (const auto& p : faltan)
-        if (proximo.empty() && p["local"].is_string() && p["visitante"].is_string()) proximo = texto(p, "id");
->>>>>>> origin/claude/project-thread-ef9bw1
 
     const std::string enJuego = texto(d, "enJuego");
     const json* pj = porId(d["partidos"], enJuego);
@@ -1451,10 +1268,7 @@ json vista(const json& d, const Momento& m) {
             {"grupos", grupos},
             {"enJuego", pj != nullptr && texto(*pj, "estado") == "en_juego" ? json(enJuego) : json(nullptr)},
             {"campeon", oNulo(campeon)},
-<<<<<<< HEAD
             {"goleadores", losQueSeVen},
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
             {"privado",
              {{"deporte", dep.id},
               {"minutos", d["minutos"]},
@@ -1462,7 +1276,6 @@ json vista(const json& d, const Momento& m) {
               {"vale", dep.vale},
               {"jugados", jugadosN},
               {"total", totalN},
-<<<<<<< HEAD
               {"proximo", proximoDe(d, c)},
               {"ultimo", pj != nullptr ? enJuego : ""},
               {"reloj", reloj},
@@ -1473,17 +1286,13 @@ json vista(const json& d, const Momento& m) {
               {"sanciones", sanciones},
               {"vallas", vallas},
               {"mostrarNombres", logico(d, "mostrarNombres")},
+              {"acompana", logico(d, "acompana", true)},
+              {"vivoPorPartido", logico(d, "vivoPorPartido")},
               {"puntos", d.value("puntos", json(nullptr))},
               {"desempate", d.value("desempate", "diferencia")},
               {"vueltas", d.value("vueltas", 1)},
               {"clasifican", d.value("clasifican", 2)},
               {"capitulos", capitulos(d, c)},
-=======
-              {"proximo", proximo},
-              {"ultimo", pj != nullptr ? enJuego : ""},
-              {"reloj", reloj},
-              {"tarjetas", tarjetas},
->>>>>>> origin/claude/project-thread-ef9bw1
               {"grupoEnPantalla", d["grupoEnPantalla"]},
               {"dia", m.dia}}}};
 }
@@ -1496,7 +1305,6 @@ json rotulos(const json& v) {
         const json* e = id.is_string() ? porId(v["equipos"], id.get<std::string>()) : nullptr;
         return e != nullptr ? texto(*e, "sigla") : std::string();
     };
-<<<<<<< HEAD
     const auto color = [&](const json& id) {
         const json* e = id.is_string() ? porId(v["equipos"], id.get<std::string>()) : nullptr;
         return e != nullptr ? texto(*e, "color") : std::string();
@@ -1513,16 +1321,6 @@ json rotulos(const json& v) {
         for (const auto& p : r["partidos"])
             sumar(p, r["nombre"]);
     if (v["tercero"].is_object()) sumar(v["tercero"], traducirEvento("oficio", "Tercer puesto"));
-=======
-    std::vector<json> todos;
-    for (const auto& g : v["grupos"])
-        for (const auto& p : g["partidos"])
-            todos.push_back(p);
-    for (const auto& r : v["rondas"])
-        for (const auto& p : r["partidos"])
-            if (!logico(p, "libre")) todos.push_back(p);
-    if (v["tercero"].is_object()) todos.push_back(v["tercero"]);
->>>>>>> origin/claude/project-thread-ef9bw1
 
     // El marcador, con el partido en juego (o el que recién terminó, hasta elegir otro).
     for (const auto& p : todos) {
@@ -1536,7 +1334,6 @@ json rotulos(const json& v) {
                          {"visitante", sigla(p["visitante"])},
                          {"golesLocal", p["tantosLocal"]},
                          {"golesVisitante", p["tantosVisitante"]},
-<<<<<<< HEAD
                          {"colorLocal", color(p["local"])},
                          {"colorVisitante", color(p["visitante"])},
                          {"tiempo", t}}}});
@@ -1546,7 +1343,7 @@ json rotulos(const json& v) {
             for (const auto& x : p["tantos"]) {
                 const std::string quien = texto(x, "quien"), minuto = texto(x, "minuto");
                 if (texto(x, "lado") != lado || quien.empty()) continue;
-                std::string uno = quien + (minuto.empty() ? "" : " " + minuto + "'");
+                std::string uno = quien + (minuto.empty() ? "" : " (" + minuto + "')");
                 if (texto(x, "tipo") == "en_contra")
                     uno = llenar(traducirEvento("oficio", "%1 (en contra)"), {uno});
                 out += (out.empty() ? "" : "\n") + uno;
@@ -1578,9 +1375,6 @@ json rotulos(const json& v) {
                {"autoresLocal", autores("local")},
                {"autoresVisitante", autores("visitante")},
                {"bajada", abajo}}}});
-=======
-                         {"tiempo", t}}}});
->>>>>>> origin/claude/project-thread-ef9bw1
     }
     if (!v["grupos"].empty()) {
         const json* g = porId(v["grupos"], texto(pr, "grupoEnPantalla"));
@@ -1617,12 +1411,8 @@ json rotulos(const json& v) {
         filas.push_back(texto(p, "localTexto") + " - " + texto(p, "visitanteTexto") + " | " +
                         (final || texto(p, "estado") == "en_juego"
                              ? texto(p, "tantosLocal") + " - " + texto(p, "tantosVisitante")
-<<<<<<< HEAD
                          : !texto(p, "motivo").empty() ? texto(p, "motivo")
                                                        : texto(p, "hora")));
-=======
-                             : texto(p, "hora")));
->>>>>>> origin/claude/project-thread-ef9bw1
     }
     if (filas.size() > 8) {
         const std::size_t desde = std::min(visto ? faltan : filas.size(), filas.size() - 8);
@@ -1633,7 +1423,6 @@ json rotulos(const json& v) {
     for (const auto& x : filas)
         f += (f.empty() ? "" : "\n") + x;
     out.push_back({{"grafico", "fixture"}, {"valores", {{"renglones", f}}}});
-<<<<<<< HEAD
     if (!v["goleadores"].empty()) {
         std::string r;
         int n = 0;
@@ -1644,28 +1433,28 @@ json rotulos(const json& v) {
         }
         out.push_back({{"grafico", "goleadores"}, {"valores", {{"renglones", r}}}});
     }
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
     if (!v["rondas"].empty()) {
         json r = json::array();
         for (const auto& x : v["rondas"]) {
             json ps = json::array();
-            for (const auto& p : x["partidos"])
-                ps.push_back({{"l", p["localTexto"]},
-                              {"v", p["visitanteTexto"]},
+            for (const auto& p : x["partidos"]) {
+                // Después de la primera ronda, el que falta queda en blanco: de dónde sale lo dice la línea.
+                const auto quien = [&](const char* lado, const char* escrito) {
+                    return p[lado].is_null() && !r.empty() ? json("") : p[escrito];
+                };
+                ps.push_back({{"l", quien("local", "localTexto")},
+                              {"v", quien("visitante", "visitanteTexto")},
                               {"tl", texto(p, "estado") == "pendiente" ? json("") : p["tantosLocal"]},
                               {"tv", texto(p, "estado") == "pendiente" ? json("") : p["tantosVisitante"]},
-<<<<<<< HEAD
                               {"cl", color(p["local"])},
                               {"cv", color(p["visitante"])},
                               {"pl", p["penales"].is_object() ? p["penales"]["local"] : json(nullptr)},
                               {"pv", p["penales"].is_object() ? p["penales"]["visitante"] : json(nullptr)},
                               {"h", p["hora"]},
-=======
->>>>>>> origin/claude/project-thread-ef9bw1
                               {"g", p["ganador"]},
                               {"libre", p["libre"]},
                               {"juega", texto(p, "estado") == "en_juego"}});
+            }
             r.push_back({{"n", x["nombre"]}, {"p", ps}});
         }
         const json* e =
@@ -1681,7 +1470,6 @@ json rotulos(const json& v) {
 
 json acciones() {
     return {
-<<<<<<< HEAD
         {"armar",
          "equipos (lista de nombres o {nombre, sigla, color}), formato: eliminacion | liga | "
          "grupos, nombre, deporte: futbol | futsal | handbol | hockey | basquet | rugby | voley | "
@@ -1714,33 +1502,9 @@ json acciones() {
         {"desempatar", "id del equipo que ganó el sorteo entre los que quedaron iguales"},
         {"grupo_en_pantalla", "grupo: el que muestra el gráfico de posiciones"},
         {"ajustes",
-         "nombre, minutos, mostrarNombres (apagado, el público ve «Nº 9»), puntos: {gana, empata, pierde} o "
+         "nombre, minutos, mostrarNombres (apagado, el público ve «Nº 9»), acompana (la imagen cambia sola), "
+         "vivoPorPartido, puntos: {gana, empata, pierde} o "
          "null para los del deporte, desempate: diferencia | entre (primero lo jugado entre ellos)"},
-=======
-        {"armar", "equipos (lista de nombres o {nombre, sigla, color}), formato: eliminacion | liga | "
-                  "grupos, nombre, deporte: futbol | futsal | handbol | hockey | basquet | rugby | voley | "
-                  "otro, grupos, clasifican, tercerPuesto, sortear, minutos (de cada tiempo); reemplazar: "
-                  "true si ya hay resultados (los borra)"},
-        {"horarios",
-         "dia (AAAA-MM-DD), desde (HH:MM), cadaMin, hasta, lugares: [canchas]. Reparte lo que falta jugar"},
-        {"partido", "id, dia, hora, lugar"},
-        {"equipo", "id, nombre, sigla, color"},
-        {"jugar", "id: ese partido pasa al marcador"},
-        {"tiempo", "tiempo: uno de privado.tiempos; el último termina el partido"},
-        {"tanto", "lado: local | visitante, quien, minuto, vale"},
-        {"quien", "quien, minuto, cual: de quién fue un tanto ya cargado (sin cual, el último)"},
-        {"quitar_tanto", "lado"},
-        {"tarjeta", "lado, quien, color: amarilla | roja | verde | azul, minuto"},
-        {"reloj", "corre: true | false, minuto"},
-        {"terminar",
-         "id (sin id, el que está en juego), penalesLocal y penalesVisitante si empataron en la llave"},
-        {"resultado", "id, tantosLocal, tantosVisitante, penalesLocal, penalesVisitante, tantos: [{lado, "
-                      "quien, minuto, vale}]"},
-        {"borrar_resultado", "id"},
-        {"desempatar", "id del equipo que ganó el sorteo entre los que quedaron iguales"},
-        {"grupo_en_pantalla", "grupo: el que muestra el gráfico de posiciones"},
-        {"ajustes", "nombre, minutos"},
->>>>>>> origin/claude/project-thread-ef9bw1
         {"vaciar", "reemplazar: true si ya hay resultados"}};
 }
 

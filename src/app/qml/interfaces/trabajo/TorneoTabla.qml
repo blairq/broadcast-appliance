@@ -8,7 +8,7 @@ import "../../controls"
 Bloque {
     id: raiz
     TorneoDatos { id: d }
-    readonly property string escena: qsTr("Posiciones", "escena")
+    readonly property string escena: d.escena("posiciones")
     readonly property var goleadores: d.t ? Array.from(d.mio.goleadores || []).slice(0, 10) : []
     readonly property var columnas: [[qsTr("PJ", "partidos jugados"), "pj"], [qsTr("G", "ganados"), "g"], [qsTr("E", "empatados"), "e"], [qsTr("P", "perdidos"), "p"],
                                      [qsTr("GF", "goles a favor"), "gf"], [qsTr("GC", "goles en contra"), "gc"], [qsTr("Dif"), "dif"], [qsTr("Pts"), "pts"]]
@@ -22,7 +22,7 @@ Bloque {
         Layout.fillWidth: true
         Text { Layout.fillWidth: true; elide: Text.ElideRight; text: d.t ? d.t.nombre : ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
         GlassButton {
-            visible: Array.from(Studio.escenas.nombres).includes(raiz.escena)
+            visible: raiz.escena !== ""
             active: Studio.currentScene === raiz.escena; activeColor: Theme.live
             text: active ? qsTr("La ve el público") : qsTr("Mostrar al público")
             onClicked: Studio.escenas.takeScene(raiz.escena)

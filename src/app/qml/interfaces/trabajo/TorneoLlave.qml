@@ -12,7 +12,7 @@ Bloque {
     TorneoDatos { id: d }
     readonly property var rondas: d.rondas
     readonly property int filas: rondas.length > 0 ? Math.max(1, Array.from(rondas[0].partidos).length) : 1
-    readonly property string escena: qsTr("Llave", "escena")
+    readonly property string escena: d.escena("llave")
 
     Vacio {
         visible: raiz.rondas.length === 0
@@ -24,7 +24,7 @@ Bloque {
         Layout.fillWidth: true
         Text { Layout.fillWidth: true; elide: Text.ElideRight; text: d.t ? d.t.nombre : ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
         GlassButton {
-            visible: Array.from(Studio.escenas.nombres).includes(raiz.escena)
+            visible: raiz.escena !== ""
             active: Studio.currentScene === raiz.escena; activeColor: Theme.live
             text: active ? qsTr("La ve el público") : qsTr("Mostrar al público")
             onClicked: Studio.escenas.takeScene(raiz.escena)

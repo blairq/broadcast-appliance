@@ -35,7 +35,7 @@ Item {
         property color tono
         property string autores
         width: 620; height: 620
-        Rectangle { width: parent.width; height: 24; color: l.tono }
+        Rectangle { width: parent.width; height: 24; color: l.tono; border { width: 1; color: "#66ffffff" } }
         Letra { y: 60; width: parent.width; height: 190; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap; fontSizeMode: Text.Fit; minimumPixelSize: 34; text: l.nombre; font { family: raiz.familiaTitulo; pixelSize: 80; weight: Font.Black } }
         Letra { y: 280; width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 5; elide: Text.ElideRight; text: l.autores; color: raiz.texto2; font { family: raiz.familia; pixelSize: 40 } }
     }

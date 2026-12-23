@@ -1,0 +1,10 @@
+{
+  "descripcion": "Scoreboard, results, standings and bracket, for one match or a whole tournament.",
+  "generada": true,
+  "plantilla": true,
+  "plantillaDatos": {
+    "escenario": "torneo",
+    "icono": "⚑",
+    "orden": 28
+  }
+}

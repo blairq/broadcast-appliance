@@ -72,6 +72,28 @@ QtObject {
         return r ? Math.max(0, Math.floor(((r.acumuladoMs || 0) + (r.corre && r.desdeMs > 0 ? ahora - r.desdeMs : 0)) / 1000)) : 0
     }
 
+    /// Un vivo para toda la jornada (de fábrica) o uno por partido.
+    readonly property bool porPartido: mio.vivoPorPartido === true
+    /// Lo que sigue en el partido, para el botón grande: {texto, icono, confirmar, hace}.
+    readonly property var sigue: {
+        if (!t) return null
+        if (!actual) return proximo ? { texto: qsTr("Empezar %1 - %2").arg(corto(proximo, "local")).arg(corto(proximo, "visitante")), icono: "▶", confirmar: "",
+                                        hace: () => { if (pedir("siguiente", { arranca: true })) mostrar("cancha") } } : null
+        if (tramo < tramos.length - 1) {
+            const corta = esDescanso(tramo + 1), cual = tramos[tramo + 1]
+            return { texto: nombreDelTramo(tramo + 1), icono: corta ? "❚❚" : "▶", confirmar: "",
+                     hace: () => { if (pedir("tiempo", { tiempo: cual })) mostrar(corta ? "entretiempo" : "cancha") } }
+        }
+        if (empatadoEnLlave) return { texto: qsTr("Terminar el partido"), icono: "✓", confirmar: "", hace: () => Studio.notify(qsTr("Empataron y uno tiene que pasar: cargá los penales a la derecha."), "aviso") }
+        return { texto: qsTr("Terminar el partido"), icono: "✓", confirmar: qsTr("¿Terminó %1?").arg(corto(actual, "local") + " " + cuenta(actual) + " " + corto(actual, "visitante")), hace: () => terminar(null) }
+    }
+    function terminar(penales) {
+        if (!pedir("terminar", penales || {})) return false
+        mostrar("resultado")
+        if (porPartido && Studio.aire.transmitiendo) Studio.notify(qsTr("Este vivo es de un solo partido: terminalo en «En vivo» y salí con uno nuevo para el que sigue."), "aviso")
+        return true
+    }
+
     // --- Pedidos ------------------------------------------------------------------------------
     /// Pide algo al torneo. Si no se pudo, lo dice y devuelve false.
     function pedir(accion, datos) {
@@ -81,10 +103,15 @@ QtObject {
         return !e
     }
     /// Pone una escena, si el proyecto la tiene. Con «La imagen acompaña» apagado, no toca nada.
-    property bool acompana: Studio.uiValor("equipo.torneoAcompana", true) !== false
-    function elegirAcompana(si) { acompana = si; Studio.uiGuardar("equipo.torneoAcompana", si) }
-    function mostrar(escena) {
-        if (acompana && Array.from(Studio.escenas.nombres).includes(escena)) Studio.escenas.takeScene(escena)
+    readonly property bool acompana: mio.acompana !== false
+    function mostrar(cual) { const e = escena(cual); if (acompana && e) Studio.escenas.takeScene(e) }
+    /// El nombre de esa escena en este proyecto, o "": la plantilla las nombra en el idioma del evento,
+    /// que puede no ser el de quien opera.
+    readonly property var escenas: Array.from(Studio.escenas.nombres)
+    function escena(cual) {
+        const n = { cancha: ["Cancha", "Field"], entretiempo: ["Entretiempo", "Halftime"], resultado: ["Resultado", "Result"], llave: ["Llave", "Bracket"],
+                    posiciones: ["Posiciones", "Standings"], goleadores: ["Goleadores", "Top scorers"] }[cual]
+        return n.find(x => escenas.includes(x)) || ""
     }
 
     // --- Para pasar por mensaje -----------------------------------------------------------------
