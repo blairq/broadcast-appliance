@@ -1,0 +1,10 @@
+{
+  "id": "iglesias",
+  "nombre": "Broadcast Appliance Iglesias",
+  "identificador": "io.github.broadcast-appliance.iglesias",
+  "paquete": "BroadcastAppliance-Iglesias",
+  "repositorio": "broadcast-appliance/iglesias",
+  "interfaz": "Iglesias",
+  "excluir": ["agentes", "asamblea", "asistente", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
+  "plantillas": ["ceremonia"]
+}

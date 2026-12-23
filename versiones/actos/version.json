@@ -1,0 +1,10 @@
+{
+  "id": "actos",
+  "nombre": "Broadcast Appliance Actos",
+  "identificador": "io.github.broadcast-appliance.actos",
+  "paquete": "BroadcastAppliance-Actos",
+  "repositorio": "broadcast-appliance/actos",
+  "interfaz": "Actos",
+  "excluir": ["agentes", "asamblea", "asistente", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
+  "plantillas": ["acto"]
+}

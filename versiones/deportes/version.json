@@ -1,0 +1,10 @@
+{
+  "id": "deportes",
+  "nombre": "Broadcast Appliance Deportes",
+  "identificador": "io.github.broadcast-appliance.deportes",
+  "paquete": "BroadcastAppliance-Deportes",
+  "repositorio": "broadcast-appliance/deportes",
+  "interfaz": "Deportes",
+  "excluir": ["agentes", "asamblea", "asistente", "atencion", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch"],
+  "plantillas": ["deportivo"]
+}
