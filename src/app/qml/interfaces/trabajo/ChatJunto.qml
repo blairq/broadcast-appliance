@@ -78,7 +78,7 @@ Bloque {
                 required property bool destacado
                 width: ListView.view.width
                 height: Math.max(40, renglon.implicitHeight + 14)
-                radius: 10
+                radius: Theme.redondeo(10)
                 color: destacado ? Qt.alpha(Theme.accent, 0.2) : sobre.hovered ? Theme.velo(0.07) : "transparent"
                 HoverHandler { id: sobre }
                 Rectangle {
@@ -135,7 +135,7 @@ Bloque {
             Layout.fillWidth: true
             implicitHeight: 40
             leftPadding: 12
-            background: Rectangle { radius: 12; color: Theme.panel; border.color: respuesta.activeFocus ? Theme.text : Theme.glassBorder }
+            background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border.color: respuesta.activeFocus ? Theme.text : Theme.glassBorder }
             color: Theme.text; placeholderTextColor: Theme.textDim
             placeholderText: raiz.deYoutube && raiz.deTwitch ? qsTr("Escribir en los dos chats") : qsTr("Escribir en el chat")
             font { family: Theme.font; pixelSize: 14 }

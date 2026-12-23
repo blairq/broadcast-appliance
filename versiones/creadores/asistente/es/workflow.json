@@ -103,7 +103,7 @@
             "conductor"
           ],
           "pantalla": "Canal",
-          "que": "Anotar de qué se va a hablar, un tema por línea, y la meta de la noche.",
+          "que": "Anotar de qué se va a hablar, un tema por línea, y la meta de la noche. Un asterisco adelante guarda la sorpresa: no sale en la página web hasta que se hable de eso.",
           "toca": "«Escribir los temas», «Guardar los temas» y «Meta del día».",
           "resultado": "La lista a mano durante el programa, la meta en pantalla y los capítulos del video casi hechos.",
           "comprueba": "Los temas aparecen en orden y la meta se ve en la escena de juego y en la página web."
@@ -205,6 +205,18 @@
           "falta": "Borrar mensajes o silenciar a alguien desde el chat junto."
         },
         {
+          "id": "avisar",
+          "nombre": "Avisar que falta poco",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Publicar el enlace en las redes media hora antes. Alcanza con una historia: a qué hora, dónde y qué se juega.",
+          "toca": "«Salir en vivo» y «Copiar enlace».",
+          "resultado": "Llega gente antes de empezar.",
+          "comprueba": "El enlace publicado se abre desde otro teléfono."
+        },
+        {
           "id": "transmision_senal",
           "nombre": "Salir con la cuenta regresiva",
           "quien": [
@@ -263,8 +275,7 @@
           "id": "chat",
           "nombre": "Hablar con el chat",
           "quien": [
-            "conductor",
-            "moderador"
+            "conductor"
           ],
           "pantalla": "Trabajo",
           "que": "Leer juntos los mensajes de Twitch y YouTube. Mostrar en pantalla el que vale y contestar a los dos a la vez.",
@@ -276,8 +287,7 @@
           "id": "suscriptores",
           "nombre": "Leer a los suscriptores",
           "quien": [
-            "conductor",
-            "moderador"
+            "conductor"
           ],
           "pantalla": "Trabajo",
           "que": "Agradecer por su nombre las suscripciones y donaciones, mostrar el mensaje y sumar a la meta.",
@@ -314,8 +324,7 @@
           "id": "momentos",
           "nombre": "Marcar los mejores momentos",
           "quien": [
-            "conductor",
-            "moderador"
+            "conductor"
           ],
           "pantalla": "Trabajo",
           "que": "Apenas pasa algo bueno, marcarlo. Guarda desde 25 segundos antes: no hace falta adelantarse. El nombre se pone después.",
@@ -323,6 +332,18 @@
           "resultado": "Cada marca va a ser un recorte vertical.",
           "comprueba": "El momento aparece en «Momentos» con su minuto.",
           "falta": "Marcar con una tecla mientras el juego ocupa toda la pantalla."
+        },
+        {
+          "id": "cambiar_juego",
+          "nombre": "Cambiar de juego a mitad de la noche",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Canal",
+          "que": "Al pasar a otro juego, cambiar la categoría de Twitch: quien busca ese juego lo encuentra. No corta nada.",
+          "toca": "«Preparar», «Canal», «Juego o categoría en Twitch» y «Cambiar en Twitch». Después, «Volver a trabajar».",
+          "resultado": "El canal aparece en el juego que se está jugando.",
+          "comprueba": "Dice «Twitch está al día» y la página del canal muestra el juego nuevo."
         },
         {
           "id": "repetir",
@@ -422,6 +443,32 @@
           "comprueba": "«Micrófono» dice «Abierto» y el chat confirma."
         },
         {
+          "id": "juego_negro",
+          "nombre": "El juego se ve negro",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "La miniatura o el programa muestran el juego en negro.",
+          "que": "Pasar a la escena de charla y seguir hablando. Poner el juego en ventana sin bordes en sus opciones, que es lo que más lo arregla, y volver a la escena.",
+          "toca": "La escena «Charla» y, cuando se arregla, «Juego».",
+          "resultado": "El público no mira un cuadro negro mientras se arregla.",
+          "comprueba": "En la miniatura de «Juego» se ve la partida."
+        },
+        {
+          "id": "compu_lenta",
+          "nombre": "La computadora no da más",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "El juego y el video van a los saltos, o el chat dice que se ve trabado.",
+          "que": "Cerrar el navegador y lo que no se use, y ponerle un límite de cuadros al juego. Si sigue, cortar una de las plataformas: manda la mitad.",
+          "toca": "Las opciones del juego y, si hace falta, «Cortar» en una plataforma.",
+          "resultado": "El vivo vuelve a verse fluido.",
+          "comprueba": "En el teléfono se ve sin saltos durante un minuto."
+        },
+        {
           "id": "invitado_cae",
           "nombre": "Se va el invitado",
           "quien": [
@@ -455,9 +502,9 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "cuando": "Arriba se lee «Grabar» en vez del tiempo de grabación.",
+          "cuando": "En «Dónde sale» aparece «No estás grabando: sin eso no hay recortes.»",
           "que": "Empezar a grabar ya: lo que sigue se salva. Lo anterior se baja después de la plataforma. Si falta lugar, borrar grabaciones viejas.",
-          "toca": "«Grabar», arriba.",
+          "toca": "«Grabar ahora».",
           "resultado": "Desde ahí hay copia propia y recortes.",
           "comprueba": "Arriba dice que graba y el tiempo corre."
         }

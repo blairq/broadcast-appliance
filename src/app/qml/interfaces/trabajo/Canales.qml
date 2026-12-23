@@ -13,7 +13,9 @@ Bloque {
         const l = []
         const por = vivos.porSalida
         for (const s in por) for (const f of por[s]) l.push(f)
-        return l
+        // El que falla va primero: es el que hay que ver, y la lista es corta.
+        const mal = f => Studio.aire.transmitiendo && !f.respaldo && f.estado !== "en_vivo"
+        return l.filter(mal).concat(l.filter(f => !mal(f)))
     }
     /// El de respaldo espera a que falle el suyo: detenido está bien.
     readonly property var debidos: filas.filter(f => !f.respaldo)
@@ -25,7 +27,7 @@ Bloque {
     Rectangle {
         Layout.fillWidth: true
         visible: raiz.parcial
-        implicitHeight: avisoTexto.implicitHeight + 18; radius: 12
+        implicitHeight: avisoTexto.implicitHeight + 18; radius: Theme.redondeo(12)
         color: Theme.warn
         Text {
             id: avisoTexto
@@ -33,6 +35,25 @@ Bloque {
             wrapMode: Text.WordWrap
             text: qsTr("No estás saliendo en todos lados.")
             color: Theme.sobre(Theme.warn); font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
+        }
+    }
+    // Al aire y sin grabar no va a haber recortes, y de eso uno se entera al otro día.
+    Rectangle {
+        Layout.fillWidth: true
+        visible: Studio.aire.transmitiendo && !Studio.aire.recording
+        implicitHeight: sinGrabar.implicitHeight + 18; radius: Theme.redondeo(12)
+        color: Theme.panel
+        border { width: 2; color: Theme.warn }
+        ColumnLayout {
+            id: sinGrabar
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
+            spacing: 6
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                text: qsTr("No estás grabando: sin eso no hay recortes.")
+                color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.Bold }
+            }
+            GlassButton { compact: true; active: true; text: qsTr("Grabar ahora"); onClicked: ApplicationWindow.window.pedirGrabar() }
         }
     }
     Vacio {
@@ -57,7 +78,7 @@ Bloque {
             readonly property bool mal: modelData.estado === "reintentando" || (Studio.aire.transmitiendo && !modelData.respaldo && modelData.estado === "detenido")
             width: ListView.view.width
             height: cuerpo.implicitHeight + 22
-            radius: 14
+            radius: Theme.redondeo(14)
             color: Theme.panel
             border { width: mal ? 2 : 1; color: mal ? Theme.warn : Theme.glassBorder }
             ColumnLayout {

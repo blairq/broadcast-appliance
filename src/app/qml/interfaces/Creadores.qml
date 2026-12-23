@@ -106,10 +106,15 @@ Guiada {
         : avance.estado === "listo" ? qsTr("Listos: %1 recortes para subir.").arg(avance.hechos)
         : avance.estado === "error" ? qsTr("No salieron los recortes: %1").arg(avance.error) : ""
     property var porCortar: []
+    /// Lo que ya se cortó, con sus nombres: si no cambió nada, no se ofrece hacerlo de nuevo.
+    property string cortado: ""
+    readonly property string porHacer: JSON.stringify(Studio.oficio.vista.privado ? Studio.oficio.vista.privado.momentos.filter(m => m.desdeSeg >= 0).map(m => [m.id, m.titulo]) : [])
+    readonly property bool alDia: avance.estado === "listo" && !avance.error && cortado === porHacer
     function recortar() {
         const l = Studio.oficio.vista.privado.momentos.filter(m => m.desdeSeg >= 0)
         if (l.length === 0 || !recortador) return
         porCortar = l
+        cortado = porHacer
         if (recortador.estado === "corriendo") mandarRecortes()
         else plugins.prender("recortes", true) // sigue abajo, cuando arranque
     }
@@ -144,7 +149,7 @@ Guiada {
             { id: "estudio", nombre: qsTr("Estudio"),
               color: { fondo: "#101218", tinta: "#f5f6fa", tenue: "#a9afc0", principal: "#1b1f2a", sobrePrincipal: "#f5f6fa",
                        acento: "#ff4d8d", sobreAcento: "#1a0410", tarjeta: "#1b1f2a", linea: "#31374a" } },
-            { id: "arcade", nombre: qsTr("Arcade"),
+            { id: "arcade", forma: 0.35, nombre: qsTr("Arcade"),
               color: { fondo: "#120c26", tinta: "#f4f0ff", tenue: "#afa5cf", principal: "#2a1a5e", sobrePrincipal: "#f6f2ff",
                        acento: "#3df0d0", sobreAcento: "#04231d", tarjeta: "#1d1439", linea: "#3c2c6b" } },
             { id: "claro", nombre: qsTr("Claro"),

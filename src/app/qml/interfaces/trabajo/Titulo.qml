@@ -23,7 +23,7 @@ Bloque {
         implicitHeight: 46; leftPadding: 14
         color: Theme.text; placeholderTextColor: Theme.textDim
         font { family: Theme.font; pixelSize: 16 }
-        background: Rectangle { radius: 12; color: Theme.panel; border { width: campo.activeFocus ? 2 : 1; color: campo.activeFocus ? Theme.text : Theme.glassBorder } }
+        background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border { width: campo.activeFocus ? 2 : 1; color: campo.activeFocus ? Theme.text : Theme.glassBorder } }
     }
 
     ColumnLayout {

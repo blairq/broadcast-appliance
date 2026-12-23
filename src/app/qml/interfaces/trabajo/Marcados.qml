@@ -49,7 +49,7 @@ Bloque {
                 leftPadding: 10
                 text: fila.m.titulo || ""
                 placeholderText: qsTr("Qué pasó")
-                background: Rectangle { radius: 10; color: Theme.panel; border.color: parent.activeFocus ? Theme.text : Theme.glassBorder }
+                background: Rectangle { radius: Theme.redondeo(10); color: Theme.panel; border.color: parent.activeFocus ? Theme.text : Theme.glassBorder }
                 color: Theme.text; placeholderTextColor: Theme.textDim
                 font { family: Theme.font; pixelSize: 14 }
                 Accessible.name: qsTr("Nombre del momento")
@@ -75,7 +75,7 @@ Bloque {
     }
     GlassButton {
         Layout.fillWidth: true
-        visible: raiz.ventana.hayRecortes && !Studio.aire.recording && raiz.momentos.some(m => m.desdeSeg >= 0)
+        visible: raiz.ventana.hayRecortes && !raiz.ventana.alDia && !Studio.aire.recording && raiz.momentos.some(m => m.desdeSeg >= 0)
         active: !raiz.ventana.recortando && raiz.ventana.carpetaRecortes === ""
         enabled: !raiz.ventana.recortando
         text: raiz.ventana.recortando ? qsTr("Cortando…") : qsTr("Hacer los recortes verticales")
@@ -84,6 +84,7 @@ Bloque {
     GlassButton {
         Layout.fillWidth: true
         visible: raiz.ventana.carpetaRecortes !== "" && !raiz.ventana.recortando
+        active: raiz.ventana.alDia
         text: qsTr("Abrir la carpeta de recortes")
         onClicked: Qt.openUrlExternally(raiz.ventana.carpetaRecortes)
     }

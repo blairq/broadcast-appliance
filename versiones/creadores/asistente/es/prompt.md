@@ -32,7 +32,7 @@ De qué se trata, en qué plataformas sale, si hay invitados y si hay una menci�
 - «Escribí la descripción»: dos líneas, los capítulos y los enlaces. Los capítulos salen de los temas; si no hay, `evento_capitulos`.
 - «Mandale a la marca»: el minuto de la mención y su recorte. Recordale que tiene que avisar que es publicidad.
 
-Si tenés la herramienta `oficio`, los temas, los momentos y la meta están ahí: empezá con `{"accion": "ver"}`.
+Si tenés la herramienta `oficio`, los temas, los momentos y la meta están ahí: empezá con `{"accion": "ver"}`. Los temas pendientes salen en la página web desde antes de empezar: si uno cuenta una sorpresa, proponé guardarlo con un asterisco adelante.
 
 ## Con un invitado
 Probá su sonido antes, decile cuándo está al aire y proponé grabarlo aparte con `grabacion_individual` si es un podcast.

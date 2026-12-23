@@ -2,7 +2,7 @@
 // Los datos son los del programa (e.oficio, tipo «programa»): temas, momentos publicados y meta.
 "use strict";
 (function () {
-  const { h, t, llenar, dia, mayuscula, hoy, ficha, alCalendario, reloj } = Oficio;
+  const { h, t, llenar, dia, mayuscula, hoy, ficha, alCalendario, reloj, compartir } = Oficio;
   const limpio = (s) => String(s || "").replace(/[‹›]/g, "");
   const enVivo = (e) => e.estado === "en_vivo" || e.estado === "pausa";
 
@@ -12,15 +12,9 @@
     return (s >= 3600 ? Math.floor(s / 3600) + ":" + dos(Math.floor(s / 60) % 60) : String(Math.floor(s / 60))) + ":" + dos(s % 60);
   }
 
-  /// El enlace al video en ese segundo. Solo YouTube deja entrar a un minuto del vivo; sin él, "".
-  function enElVideo(e, seg) {
-    if (!(seg >= 0)) return "";
-    for (const v of e.vivos || []) {
-      const m = v.plataforma === "youtube" && /(?:[?&]v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{6,})/.exec(v.url || "");
-      if (m) return "https://www.youtube.com/watch?v=" + m[1] + "&t=" + Math.floor(seg) + "s";
-    }
-    return "";
-  }
+  /// El enlace al video en ese segundo; "" si no hay cómo entrar ahí. Va el segundo del vivo y no el de
+  /// la grabación: el video que queda en YouTube es el vivo mismo.
+  const enElVideo = (e, seg) => (Oficio.enElMinuto(e, { vivoSeg: seg }) || {}).url || "";
 
   // --- Cómo está: lo primero que quiere saber quien entra ----------------------------------------
   function estado(e) {
@@ -105,6 +99,7 @@
     estado, espera, ahora, meta, mejor, noche,
     proximos: ficha.proximos, avisos: ficha.avisos, anteriores: ficha.anteriores, enlaces: ficha.enlaces,
     colaborar: ficha.colaborar, auspiciantes: ficha.auspiciantes,
+    compartir: (e) => compartir(e, enVivo(e) ? llenar(t("Estoy mirando %1"), limpio(e.nombre)) : limpio(e.nombre)),
   }, () => {
     // Sin video ni nada al lado, la franja no deja un hueco.
     const caja = document.querySelector(".mirar");

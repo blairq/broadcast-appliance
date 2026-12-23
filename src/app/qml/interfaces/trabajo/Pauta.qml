@@ -10,7 +10,8 @@ Bloque {
     id: raiz
     readonly property var ventana: ApplicationWindow.window
     readonly property var v: Studio.oficio ? Studio.oficio.vista : ({})
-    readonly property var temas: v.temas || []
+    /// Con las sorpresas, que la página no muestra hasta que se habla de ellas.
+    readonly property var temas: v.privado && v.privado.temas ? v.privado.temas : v.temas || []
     readonly property var meta: v.meta || null
     property bool editando: false
 
@@ -34,9 +35,16 @@ Bloque {
             color: Theme.text; placeholderTextColor: Theme.textDim
             placeholderText: qsTr("Saludos\nLa partida de hoy\nPreguntas del chat")
             font { family: Theme.font; pixelSize: 15 }
-            background: Rectangle { radius: 12; color: Theme.panel; border.color: escrito.activeFocus ? Theme.text : Theme.glassBorder }
+            background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border.color: escrito.activeFocus ? Theme.text : Theme.glassBorder }
             Accessible.name: qsTr("Los temas, uno por línea")
         }
+    }
+    Text {
+        Layout.fillWidth: true
+        visible: raiz.editando
+        wrapMode: Text.WordWrap
+        text: qsTr("Con un asterisco adelante es una sorpresa: no sale en la página web hasta que hables de eso.")
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
     }
     ListView {
         id: lista
@@ -54,7 +62,7 @@ Bloque {
             readonly property bool ahora: modelData.estado === "actual"
             width: ListView.view.width
             height: Math.max(48, nombre.implicitHeight + 20)
-            radius: 12
+            radius: Theme.redondeo(12)
             color: ahora ? Theme.destacado : raton.containsMouse ? Theme.velo(0.12) : Theme.panel
             border { width: activeFocus ? 2 : ahora ? 0 : 1; color: activeFocus ? Theme.text : Theme.glassBorder }
             activeFocusOnTab: true
@@ -67,7 +75,7 @@ Bloque {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 14 }
                 wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
                 textFormat: Text.PlainText
-                text: tema.modelData.titulo
+                text: tema.modelData.sorpresa && tema.modelData.estado === "pendiente" ? qsTr("%1 (sorpresa)").arg(tema.modelData.titulo) : tema.modelData.titulo
                 color: tema.ahora ? Theme.sobre(Theme.destacado) : tema.modelData.estado === "hecho" ? Theme.textDim : Theme.text
                 font { family: Theme.font; pixelSize: 15; weight: tema.ahora ? Font.Bold : Font.DemiBold; strikeout: tema.modelData.estado === "hecho" }
             }
@@ -88,7 +96,7 @@ Bloque {
             text: raiz.editando ? qsTr("Cancelar") : qsTr("Cambiar los temas")
             onClicked: {
                 if (raiz.editando) { raiz.editando = false; return }
-                escrito.text = raiz.temas.map(t => t.titulo).join("\n")
+                escrito.text = raiz.temas.map(t => (t.sorpresa ? "* " : "") + t.titulo).join("\n")
                 raiz.editando = true
             }
         }
@@ -114,7 +122,7 @@ Bloque {
             implicitHeight: 40; leftPadding: 12
             text: raiz.meta ? raiz.meta.titulo : ""
             placeholderText: qsTr("Meta de hoy: suscriptores nuevos")
-            background: Rectangle { radius: 12; color: Theme.panel; border.color: metaTitulo.activeFocus ? Theme.text : Theme.glassBorder }
+            background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border.color: metaTitulo.activeFocus ? Theme.text : Theme.glassBorder }
             color: Theme.text; placeholderTextColor: Theme.textDim
             font { family: Theme.font; pixelSize: 14 }
             Accessible.name: qsTr("Meta del día")
@@ -130,7 +138,7 @@ Bloque {
             inputMethodHints: Qt.ImhDigitsOnly
             validator: IntValidator { bottom: 1; top: 1000000 }
             text: raiz.meta ? raiz.meta.objetivo : ""
-            background: Rectangle { radius: 12; color: Theme.panel; border.color: objetivo.activeFocus ? Theme.text : Theme.glassBorder }
+            background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border.color: objetivo.activeFocus ? Theme.text : Theme.glassBorder }
             color: Theme.text; font { family: Theme.font; pixelSize: 15 }
             Accessible.name: qsTr("A cuánto querés llegar")
             onEditingFinished: if (raiz.meta && Number(text) !== raiz.meta.objetivo)

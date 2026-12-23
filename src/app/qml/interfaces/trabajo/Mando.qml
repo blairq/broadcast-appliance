@@ -45,7 +45,7 @@ Bloque {
         signal tocado()
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        implicitHeight: 62; radius: 14
+        implicitHeight: 62; radius: Theme.redondeo(14)
         color: prendido ? encendido : raton.containsMouse ? Theme.velo(0.14) : Theme.panel
         border { width: activeFocus ? 2 : 1; color: activeFocus ? Theme.text : prendido ? encendido : Theme.glassBorder }
         opacity: enabled ? 1 : 0.45
@@ -56,9 +56,10 @@ Bloque {
         Keys.onReturnPressed: tocado()
         Keys.onSpacePressed: tocado()
         RowLayout {
-            anchors { fill: parent; leftMargin: 14; rightMargin: 12 }
+            anchors { fill: parent; leftMargin: m.width < 140 ? 10 : 14; rightMargin: 8 }
             spacing: 10
-            Text { text: m.icono; color: m.letra; font.pixelSize: 20 }
+            // Con la ventana chica se va el dibujo, no la palabra.
+            Text { visible: m.width >= 140; text: m.icono; color: m.letra; font.pixelSize: 20 }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 1

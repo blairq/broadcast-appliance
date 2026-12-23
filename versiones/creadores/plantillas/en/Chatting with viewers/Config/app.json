@@ -14,7 +14,7 @@
       1
      ],
      "settings": {
-      "color": 4279767568,
+      "color": 4279767056,
       "width": 1920,
       "height": 1080
      },
@@ -38,8 +38,8 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "titulo": "‹Your show›",
-       "bajada": "Starting in",
+       "titulo": "Starting in",
+       "bajada": "",
        "acento": "#ff4d8d",
        "etiqueta": "Almost there"
       }
@@ -301,7 +301,7 @@
       1
      ],
      "settings": {
-      "color": 4279767568,
+      "color": 4279767056,
       "width": 1920,
       "height": 1080
      },
@@ -413,7 +413,7 @@
       1
      ],
      "settings": {
-      "color": 4279767568,
+      "color": 4279767056,
       "width": 1920,
       "height": 1080
      },
@@ -437,7 +437,8 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "acento": "#ff4d8d"
+       "acento": "#ff4d8d",
+       "bajada": "In a few minutes"
       }
      },
      "visible": true,
@@ -460,7 +461,7 @@
       1
      ],
      "settings": {
-      "color": 4279767568,
+      "color": 4279767056,
       "width": 1920,
       "height": 1080
      },
@@ -484,7 +485,8 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "acento": "#ff4d8d"
+       "acento": "#ff4d8d",
+       "bajada": "The video stays on the channel"
       }
      },
      "visible": true,

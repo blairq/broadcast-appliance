@@ -26,18 +26,35 @@ std::int64_t enElVivo(std::int64_t ms, std::int64_t vivoDesdeMs) {
     return ms > 0 && vivoDesdeMs > 0 && ms >= vivoDesdeMs ? (ms - vivoDesdeMs) / 1000 : -1;
 }
 
+/// Un tema nuevo. Con un asterisco adelante es una sorpresa: no sale en la página hasta que se hable de él.
+json temaNuevo(const json& lista, std::string titulo) {
+    const bool sorpresa = titulo.front() == '*';
+    if (sorpresa) {
+        titulo.erase(0, 1);
+        titulo.erase(0, std::min(titulo.find_first_not_of(' '), titulo.size()));
+    }
+    return {{"id", idNuevo(lista, "t")}, {"titulo", titulo}, {"sorpresa", sorpresa}, {"estado", "pendiente"}, {"empezoMs", 0}, {"terminoMs", 0}};
+}
+
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
     std::string e;
     // Queda anotado: los capítulos se arman después de cortar, cuando ya no se transmite.
     if (m.transmiteDesdeMs > 0) d["vivoDesdeMs"] = m.transmiteDesdeMs;
     if (accion == "temas") {
         json n = json::array();
-        for (const std::string& l : lineas(texto(a, "texto")))
-            n.push_back({{"id", idNuevo(n, "t")},
-                         {"titulo", l},
-                         {"estado", "pendiente"},
-                         {"empezoMs", 0},
-                         {"terminoMs", 0}});
+        json antes = d["temas"];
+        for (const std::string& l : lineas(texto(a, "texto"))) {
+            json t = temaNuevo(n, l);
+            if (texto(t, "titulo").empty()) continue;
+            // El que ya estaba conserva su hora: corregir la lista en vivo no borra los capítulos.
+            for (auto it = antes.begin(); it != antes.end(); ++it)
+                if (texto(*it, "titulo") == texto(t, "titulo")) {
+                    for (const char* k : {"estado", "empezoMs", "terminoMs"}) t[k] = (*it)[k];
+                    antes.erase(it);
+                    break;
+                }
+            n.push_back(t);
+        }
         if (n.empty()) return traducir("oficio", "Escribí al menos un tema, uno por línea.");
         d["temas"] = n;
         return {};
@@ -45,15 +62,16 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     if (accion == "tema") {
         if (texto(a, "titulo").empty()) return traducir("oficio", "Falta el título.");
         if (texto(a, "id").empty()) {
-            d["temas"].push_back({{"id", idNuevo(d["temas"], "t")},
-                                  {"titulo", texto(a, "titulo")},
-                                  {"estado", "pendiente"},
-                                  {"empezoMs", 0},
-                                  {"terminoMs", 0}});
+            const json t = temaNuevo(d["temas"], texto(a, "titulo"));
+            if (texto(t, "titulo").empty()) return traducir("oficio", "Falta el título.");
+            d["temas"].push_back(t);
             return {};
         }
         json* x = pedirPorId(d["temas"], a, e);
-        if (x != nullptr) copiarTextos(*x, a, {"titulo"});
+        if (x == nullptr) return e;
+        const json t = temaNuevo(d["temas"], texto(a, "titulo"));
+        if (texto(t, "titulo").empty()) return traducir("oficio", "Falta el título.");
+        (*x)["titulo"] = t["titulo"], (*x)["sorpresa"] = t["sorpresa"];
         return e;
     }
     if (accion == "hablar") { // salta a ese tema, en el orden que salga la charla
@@ -171,13 +189,14 @@ std::string capitulos(const json& d) {
 }
 
 json vista(const json& d, const Momento& m) {
-    json temas = json::array(), momentos = json::array(), empezo = json::object();
+    json temas = json::array(), todos = json::array(), momentos = json::array(), empezo = json::object();
     const std::int64_t vivo = d.value("vivoDesdeMs", 0LL);
     for (const auto& t : d["temas"]) {
-        temas.push_back({{"id", t["id"]},
-                         {"titulo", t["titulo"]},
-                         {"estado", t["estado"]},
-                         {"vivoSeg", enElVivo(t.value("empezoMs", 0LL), vivo)}});
+        const bool sorpresa = logico(t, "sorpresa", false);
+        json x = {{"id", t["id"]}, {"titulo", t["titulo"]}, {"estado", t["estado"]}, {"vivoSeg", enElVivo(t.value("empezoMs", 0LL), vivo)}};
+        if (!sorpresa || texto(t, "estado") != "pendiente") temas.push_back(x);
+        x["sorpresa"] = sorpresa;
+        todos.push_back(x);
         empezo[texto(t, "id")] = t["empezoMs"];
     }
     // El nombre del archivo y la escena son de esta máquina: no salen.
@@ -192,7 +211,8 @@ json vista(const json& d, const Momento& m) {
             {"momentos", momentos},
             {"meta", d["meta"]},
             {"privado",
-             {{"momentos", d["momentos"]},
+             {{"temas", todos},
+              {"momentos", d["momentos"]},
               {"empezo", empezo},
               {"capitulos", capitulos(d)},
               {"graba", m.grabaDesdeMs > 0}}}};
@@ -210,8 +230,8 @@ json rotulos(const json& v) {
 }
 
 json acciones() {
-    return {{"temas", "texto: uno por línea (reemplaza)"},
-            {"tema", "id (para cambiarlo), titulo"},
+    return {{"temas", "texto: uno por línea (reemplaza; los que ya estaban conservan su hora). Con * adelante es una sorpresa: la página no lo muestra hasta que se hable de él"},
+            {"tema", "id (para cambiarlo), titulo (con * adelante, sorpresa)"},
             {"hablar", "id: el tema del que se habla ahora"},
             {"siguiente", ""},
             {"marcar", "titulo, atras (segundos antes de ahora, 25), escena, publico (false): marca el momento "

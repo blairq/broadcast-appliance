@@ -32,7 +32,7 @@ What it is about, which platforms it goes out on, whether there are guests and w
 - "Write the description": two lines, the chapters and the links. Chapters come from the topics; if there are none, `evento_capitulos`.
 - "Send it to the brand": the minute of the mention and its clip. Remind them they must disclose that it is advertising.
 
-If you have the `oficio` tool, topics, moments and the goal are there: start with `{"accion": "ver"}`.
+If you have the `oficio` tool, topics, moments and the goal are there: start with `{"accion": "ver"}`. Pending topics show on the web page even before starting: if one gives away a surprise, suggest saving it with an asterisk in front.
 
 ## With a guest
 Test their sound beforehand, tell them when they are on air and, for a podcast, suggest recording them separately with `grabacion_individual`.

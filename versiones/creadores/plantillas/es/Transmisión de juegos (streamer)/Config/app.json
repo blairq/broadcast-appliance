@@ -14,7 +14,7 @@
       1
      ],
      "settings": {
-      "color": 4279767568,
+      "color": 4279767056,
       "width": 1920,
       "height": 1080
      },
@@ -38,8 +38,8 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "titulo": "‹Tu programa›",
-       "bajada": "Empezamos en",
+       "titulo": "Empezamos en",
+       "bajada": "",
        "acento": "#ff4d8d",
        "etiqueta": "Ya casi"
       }
@@ -266,7 +266,7 @@
       1
      ],
      "settings": {
-      "color": 4279767568,
+      "color": 4279767056,
       "width": 1920,
       "height": 1080
      },
@@ -378,7 +378,7 @@
       1
      ],
      "settings": {
-      "color": 4279767568,
+      "color": 4279767056,
       "width": 1920,
       "height": 1080
      },
@@ -402,7 +402,8 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "acento": "#ff4d8d"
+       "acento": "#ff4d8d",
+       "bajada": "En unos minutos"
       }
      },
      "visible": true,
@@ -425,7 +426,7 @@
       1
      ],
      "settings": {
-      "color": 4279767568,
+      "color": 4279767056,
       "width": 1920,
       "height": 1080
      },
@@ -449,7 +450,8 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "acento": "#ff4d8d"
+       "acento": "#ff4d8d",
+       "bajada": "El video queda en el canal"
       }
      },
      "visible": true,
