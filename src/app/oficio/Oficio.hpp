@@ -45,6 +45,7 @@ struct Momento {
     std::int64_t grabaDesdeMs = 0;     ///< cuándo empezó la grabación; 0 = no se graba
     std::int64_t transmiteDesdeMs = 0; ///< cuándo se salió en vivo; 0 = no se transmite
     std::string grabaArchivo;          ///< el archivo que se está grabando, o ""
+    std::string escena;                ///< la que está al aire
     std::string dia;                   ///< hoy, «YYYY-MM-DD» (el de la máquina)
     std::string hora;                  ///< «HH:mm»
     int diaSemana = 0;                 ///< 1 = lunes … 7 = domingo
@@ -52,6 +53,7 @@ struct Momento {
     std::string tema;                  ///< el elegido en la ventana: los gráficos salen con sus colores
     /// La medianoche de un día «YYYY-MM-DD» en el huso del evento, en ms de época. Puede faltar.
     std::function<std::int64_t(const std::string& dia)> medianoche;
+    std::string tema; ///< el tema elegido para la interfaz de esta versión, o ""
 };
 
 struct Oficio {

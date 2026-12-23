@@ -67,9 +67,9 @@
           "quien": [
             "docente"
           ],
-          "pantalla": "Prepare",
+          "pantalla": "Materials",
           "que": "Drag in the PDF, the slides, the worksheet or the spreadsheet. Give each a title a student will understand and say which topic it belongs to.",
-          "toca": "\"Add documents…\" under \"Materials\". For anything that is only yours, such as the answers, turn off \"Public on the event web page\".",
+          "toca": "\"Add documents…\". For anything that is only yours, such as the answers, turn off \"Public on the event web page\".",
           "resultado": "The materials are ready to show in class, and the group finds them sorted by topic.",
           "comprueba": "\"Is everything ready?\", in \"Test\", says how many there are. What you turned off says \"private\"."
         },
@@ -80,7 +80,7 @@
             "docente"
           ],
           "pantalla": "Prepare",
-          "que": "Write the topic, what they will know by the end and the homework: what to do, by when and what to bring. One task per line, in words a family understands.",
+          "que": "Write the topic, what they will know by the end and the homework: what to do, by when and what to bring. One task per line, in words a family understands. If one is removed by mistake, \"Put it back\".",
           "toca": "Under \"The class and the homework\": the line, the date from the list of days and \"Add\".",
           "resultado": "The homework shows on the class page with its date, and each student can tick it off on their phone.",
           "comprueba": "The homework stays on the list with its day, for example \"For Monday 28 December\"."
@@ -186,7 +186,7 @@
           ],
           "pantalla": "Go live",
           "que": "Only if you stream. Ten minutes before, start with the card \"The class is about to start\". It covers the picture, not the sound: with the microphone open, people hear what is said in the room.",
-          "toca": "Mute the microphone under \"Sound\". Then \"Go live\", \"Start with the waiting card\" and \"Start the signal\".",
+          "toca": "\"Mute\" the microphone under \"Sound\", in \"Test\". Then \"Go live\", \"Start with the waiting card\" and \"Start the signal\".",
           "resultado": "Whoever opens it sees they are in the right place and does not see the room yet.",
           "comprueba": "The destination says \"live\" and \"receiving the signal\", and the phone shows the card with no sound."
         }
@@ -272,8 +272,8 @@
             "en_casa"
           ],
           "pantalla": "Work",
-          "que": "Ask whether it was understood, or ask a question with options. Students in the room and at home answer on their phones, without giving their name.",
-          "toca": "\"Did you get it?\", \"A, B, C or D\" or \"Another…\". Then \"Close and see\".",
+          "que": "Ask whether it was understood, or ask a question with options. Students in the room and at home answer on their phones, without giving their name. Whoever has no phone raises their hand and is counted by eye.",
+          "toca": "\"Did you get it?\", \"A, B, C or D\" or \"Another…\". Then \"Close and see\" and, once you have looked, \"Done\".",
           "resultado": "The teacher sees how many understood and decides whether to go over it again. When it closes, those who answered see the totals, without names.",
           "comprueba": "\"20 answered\" goes up as they respond. If it stays at zero, \"Copy the link to answer\" and send it to the group."
         },
@@ -312,7 +312,7 @@
           ],
           "pantalla": "Go live",
           "que": "Only if you stream. With the camera on the teacher and not on the students, open the microphone and take the card off.",
-          "toca": "Open the microphone under \"Sound\", then \"Go live\" and \"Start for real\".",
+          "toca": "\"Muted: open\" under \"Sound\", then \"Go live\" and \"Start for real\".",
           "resultado": "Viewers see and hear the class from the beginning.",
           "comprueba": "The button at the top counts the time in red. On the phone, with headphones, you can see and hear it."
         },
@@ -355,10 +355,10 @@
             "docente",
             "en_casa"
           ],
-          "pantalla": "Teach",
+          "pantalla": "Test",
           "cuando": "The students at home write that they cannot hear, or the microphone bar does not move.",
           "que": "Pause for a moment. Check that the microphone is plugged in and not muted. If it does not come back, use the computer's microphone and speak close to it.",
-          "toca": "The microphone, under \"Sound\" in \"Test\".",
+          "toca": "Under \"Sound\", \"Muted: open\" if it is red, and the volume.",
           "resultado": "The students at home can hear again.",
           "comprueba": "The microphone bar moves when you speak and one of the students at home confirms it."
         },
@@ -474,7 +474,7 @@
             "falto"
           ],
           "pantalla": "Finish",
-          "que": "Check which materials are visible and send the link. The student who missed it opens the page on the phone, reads the topics, downloads the worksheet and sees the homework. If you send the video, send the minutes of each topic too: that way they watch only what they missed.",
+          "que": "Check which materials are visible and send the link. The student who missed it opens the page on the phone, reads the topics, downloads the worksheet and sees the homework. If you send the video, send the minutes of each topic too: that way they watch only what they missed. If the class went out on YouTube, they tap a topic on the page and the video opens at that minute.",
           "toca": "\"Copy the class link\" and \"Copy the minutes of each topic\".",
           "resultado": "The student who missed it has the topics, the materials and the homework in one place.",
           "comprueba": "Open the link on your phone, on mobile data: the topics show and the materials download. No student's name appears. Whatever you wrote yourself in a title or a file does show.",
@@ -514,10 +514,10 @@
           ],
           "pantalla": "Prepare",
           "que": "Copy the class, open the copy and change the list. Before sending the link, delete what belongs to the other group from the copy: recordings, questions and attendance.",
-          "toca": "\"Duplicate\" under \"Your classes\". In the copy, \"Attendance\" and \"Start over\".",
+          "toca": "\"Repeat for another group\" and \"Create the copy\". In the copy, \"Attendance\" and \"Start over\".",
           "resultado": "The same class, with its topics and materials, ready for the other group.",
           "comprueba": "In the copy, attendance says \"0 of…\", the topics go back to the first one and the page shows no old questions.",
-          "falta": "A copy for another group that leaves out the recordings, the questions and the list by itself: \"Duplicate\" copies everything."
+          "falta": "A copy for another group that leaves out the recordings, the questions and the list by itself: today everything is copied."
         }
       ]
     }

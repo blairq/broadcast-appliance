@@ -2,6 +2,7 @@
 #include "oficio/Oficio.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <utility>
 
@@ -135,9 +136,79 @@ std::string idNuevo(json& d, const char* letra) {
 }
 
 /// Los datos con todas sus claves y tipos: un archivo viejo o editado a mano no rompe nada.
+/// Lo que se puede elegir de la pantalla de la sala. El primero es el de fábrica.
+const std::vector<std::pair<std::string, std::vector<std::string>>>& opcionesDeSala() {
+    static const std::vector<std::pair<std::string, std::vector<std::string>>> o = {
+        {"tema", {"programa", "oscuro", "claro", "propio"}},
+        {"alineacion", {"centro", "izquierda"}},
+        {"lugar", {"centro", "abajo"}},
+        {"tipografia", {"sans", "serif"}}};
+    return o;
+}
+constexpr int kTamanoMinimo = 48, kTamanoMaximo = 140;
+
+bool esColor(const std::string& s) {
+    return s.size() == 7 && s[0] == '#' &&
+           s.find_first_not_of("0123456789abcdefABCDEF", 1) == std::string::npos;
+}
+/// Cuánto se distinguen dos colores, de 1 a 21 (la cuenta de la WCAG).
+double contraste(const std::string& a, const std::string& b) {
+    const auto luz = [](const std::string& c) {
+        double total = 0;
+        const double peso[] = {0.2126, 0.7152, 0.0722};
+        for (std::size_t i = 0; i < 3; ++i) {
+            const double v = std::stoi(c.substr(1 + 2 * i, 2), nullptr, 16) / 255.0;
+            total += peso[i] * (v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4));
+        }
+        return total;
+    };
+    const double x = luz(a), y = luz(b);
+    return (std::max(x, y) + 0.05) / (std::min(x, y) + 0.05);
+}
+
+/// Cambia en `sala` lo que venga bien en `a`. "" o qué no se entendió.
+std::string ponerSala(json& sala, const json& a) {
+    for (const auto& [clave, valores] : opcionesDeSala()) {
+        if (!a.contains(clave)) continue;
+        const std::string v = texto(a, clave.c_str());
+        if (std::find(valores.begin(), valores.end(), v) == valores.end())
+            return ba::i18n::llenar(tr("«%1» tiene que ser una de estas: %2."), {clave, unir(valores, ", ")});
+        sala[clave] = v;
+    }
+    for (const char* k : {"fondo", "letra", "acento"}) {
+        if (!a.contains(k)) continue;
+        if (!esColor(texto(a, k))) return tr("El color va con el numeral y seis cifras, como #5a1537.");
+        sala[k] = texto(a, k);
+    }
+    if (a.contains("tamano")) {
+        if (!a["tamano"].is_number()) return tr("El tamaño de la letra es un número.");
+        sala["tamano"] = static_cast<int>(
+            std::clamp(a["tamano"].get<double>(), double{kTamanoMinimo}, double{kTamanoMaximo}));
+    }
+    for (const char* k : {"mayusculas", "titulo", "sigue", "transmision"})
+        sala[k] = si(a, k, si(sala, k));
+    return {};
+}
+/// Los colores de los dos temas que no dependen de nada; los otros los trae quien elige.
+void coloresDelTema(json& sala) {
+    const std::string t = texto(sala, "tema");
+    if (t != "oscuro" && t != "claro") return;
+    const bool claro = t == "claro";
+    sala["fondo"] = claro ? "#ffffff" : "#000000";
+    sala["letra"] = claro ? "#111111" : "#ffffff";
+    sala["acento"] = claro ? "#7a4b00" : "#e8c15a";
+}
+
 json sanos(const json& d) {
     json s = vacio();
     if (!d.is_object()) return s;
+    if (d.contains("sala") && d["sala"].is_object()) {
+        // De a uno: lo que esté roto queda como de fábrica y no arrastra al resto.
+        for (const auto& [k, v] : d["sala"].items()) {
+            json una = s["sala"];
+            if (ponerSala(una, json{{k, v}}).empty()) s["sala"] = std::move(una);
+        }
+    }
     for (const char* k : {"biblioteca", "orden"})
         if (d.contains(k) && d[k].is_array())
             for (const json& x : d[k])
@@ -343,6 +414,20 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
         orden.erase(i);
         const int antes = lugarDe(orden, texto(a, "antes"));
         orden.insert(antes >= 0 ? orden.begin() + antes : orden.end(), it);
+        return {};
+    }
+
+    // --- La pantalla de la sala ----------------------------------------------------------------
+    if (accion == "sala") {
+        json sala = d["sala"];
+        // Con colores a mano, el tema es «propio» aunque no se diga.
+        const bool aMano = a.contains("fondo") || a.contains("letra") || a.contains("acento");
+        if (std::string e = ponerSala(sala, a); !e.empty()) return e;
+        if (aMano && !a.contains("tema")) sala["tema"] = "propio";
+        coloresDelTema(sala);
+        if (contraste(texto(sala, "fondo"), texto(sala, "letra")) < 4.5)
+            return tr("Esos dos colores se parecen mucho: la letra no se leería desde el fondo de la sala.");
+        d["sala"] = std::move(sala);
         return {};
     }
 
@@ -570,7 +655,20 @@ json vacio() {
             {"visible", false},
             {"silencio", false},
             {"empezado", false},
-            {"serie", 0}};
+            {"serie", 0},
+            {"sala",
+             {{"tema", "programa"},
+              {"fondo", "#331226"},
+              {"letra", "#fbeee0"},
+              {"acento", "#f0b94a"},
+              {"tamano", 84},
+              {"alineacion", "centro"},
+              {"lugar", "centro"},
+              {"tipografia", "sans"},
+              {"mayusculas", false},
+              {"titulo", true},
+              {"sigue", false},
+              {"transmision", true}}}};
 }
 
 std::string aplicar(json& datos, const std::string& accion, const json& args) {
@@ -610,12 +708,15 @@ json vista(const json& datos) {
     }
     v["avisos"] = {{"sinLetra", std::move(sinLetra)}, {"sinLicencia", std::move(sinLicencia)}};
 
-    // Lo que tiene que estar en pantalla. Van siempre los dos: así el que sobra se saca.
+    // Lo que tiene que estar en pantalla. Van siempre todos: así el que sobra se saca.
+    const json& sala = v["sala"];
+    // En la sala el fondo no se va nunca: lo que cambia es la letra, y sin letra queda quieto.
+    json enSala = {{"texto", ""}, {"titulo", ""}, {"sigue", ""}};
     json letra = {{"que", "ocultar"}, {"grafico", "letra"}},
          zocalo = {{"que", "ocultar"}, {"grafico", "zocalo"}};
     if (visible) {
         const json& it = v["orden"][l.item];
-        if (l.parte >= 0)
+        if (l.parte >= 0 && si(sala, "transmision"))
             letra = {{"que", "grafico"},
                      {"grafico", "letra"},
                      {"valores", {{"estrofa", texto(it["partes"][l.parte], "texto")}}}};
@@ -627,8 +728,40 @@ json vista(const json& datos) {
                 {"grafico", "zocalo"},
                 {"valores", {{"nombre", quien.empty() ? texto(it, "titulo") : quien}, {"cargo", cita}}}};
         }
+        std::string titulo = texto(it, "titulo");
+        if (texto(it, "tipo") == "lectura" && !texto(it, "cita").empty())
+            titulo += (titulo.empty() ? "" : " · ") + texto(it, "cita");
+        if (l.parte >= 0) {
+            enSala["texto"] = texto(it["partes"][l.parte], "texto");
+            if (si(sala, "titulo")) enSala["titulo"] = titulo;
+            // Solo dentro del mismo canto: lo que sigue después puede ser un silencio.
+            if (si(sala, "sigue") && p.que == "mostrar" && p.item == l.item)
+                enSala["sigue"] = v["viene"]["texto"];
+        } else if (texto(it, "tipo") == "lectura") {
+            enSala["texto"] = titulo; // mientras quien lee se acerca
+        }
     }
-    v["efectos"] = json::array({std::move(letra), std::move(zocalo)});
+    std::string renglones;
+    const int van = l.item < 0 ? 0 : l.item;
+    for (int i = 0; i < static_cast<int>(v["orden"].size()); ++i) {
+        const json& it = v["orden"][i];
+        const bool ahora = i == l.item && si(v, "empezado");
+        std::string r = texto(it, "titulo");
+        std::replace(r.begin(), r.end(), '|', '/');
+        if (!texto(it, "cita").empty()) r += " | " + texto(it, "cita");
+        renglones += (i == 0 ? "" : "\n") + std::string(ahora ? "> " : i < van ? "- " : "") + r;
+    }
+    json orden = {{"renglones", std::move(renglones)}};
+    for (const char* k : {"fondo", "letra", "acento", "tipografia"})
+        enSala[k] = orden[k] = sala[k];
+    for (const char* k : {"tamano", "alineacion", "lugar"})
+        enSala[k] = sala[k];
+    enSala["mayusculas"] = si(sala, "mayusculas") ? "si" : "no";
+    v["efectos"] =
+        json::array({std::move(letra),
+                     std::move(zocalo),
+                     {{"que", "grafico"}, {"grafico", "letra-sala"}, {"valores", std::move(enSala)}},
+                     {{"que", "grafico"}, {"grafico", "orden-celebracion"}, {"valores", std::move(orden)}}});
     return v;
 }
 
@@ -695,7 +828,13 @@ json accionesDelOficio() {
             {"estribillo", "va al estribillo y después sigue donde estaba"},
             {"quitarLetra", "limpia la pantalla sin perder el lugar"},
             {"silencio", "si: true | false. Mientras dura no sale ninguna letra"},
-            {"reiniciar", "vuelve al principio del orden"}};
+            {"reiniciar", "vuelve al principio del orden"},
+            {"sala",
+             "cómo se ve la letra en el proyector de la sala (gráfico letra-sala) y el orden de hoy "
+             "(orden-celebracion): tema: programa | oscuro | claro | propio; fondo, letra, acento (#rrggbb); "
+             "tamano (48 a 140); alineacion: centro | izquierda; lugar: centro | abajo; tipografia: sans | "
+             "serif; mayusculas, titulo, sigue (el renglón que viene): true | false; transmision: false deja "
+             "la letra solo en la sala"}};
 }
 } // namespace
 

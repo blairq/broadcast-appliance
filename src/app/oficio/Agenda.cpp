@@ -60,6 +60,7 @@ bool diaValido(const std::string& dia) {
     return dia.size() == 10 && std::sscanf(dia.c_str(), "%4d-%2d-%2d%c", &a, &m, &d, &sobra) == 3 && m >= 1 && m <= 12 && d >= 1 && d <= 31;
 }
 
+<<<<<<< HEAD
 const std::set<std::string> kTipos = {"charla", "panel", "pausa", "apertura", "cierre"};
 /// Lo que se puede escribir de una charla. Los estados y las horas reales, solo con sus acciones.
 const std::vector<const char*> kTextos = {"titulo", "quien", "cargo", "sala", "dia", "hora", "tipo", "resumen", "idioma",
@@ -78,6 +79,30 @@ json charlaNueva() {
     return c;
 }
 
+=======
+bool esColor(const std::string& c) {
+    return c.size() == 7 && c[0] == '#' && c.find_first_not_of("0123456789abcdefABCDEF", 1) == std::string::npos;
+}
+
+const std::set<std::string> kTipos = {"charla", "panel", "pausa", "apertura", "cierre"};
+/// Lo que se puede escribir de una charla. Los estados y las horas reales, solo con sus acciones.
+const std::vector<const char*> kTextos = {"titulo", "quien", "cargo", "sala", "dia", "hora", "tipo", "resumen", "idioma",
+                                          "foto", "documento", "video", "laminas", "contacto", "nota"};
+const std::vector<const char*> kNumeros = {"minutos", "preguntasMin", "minimo"};
+const std::vector<const char*> kBanderas = {"fija", "distancia", "publicarDocumento", "publicarVideo"};
+
+json charlaNueva() {
+    json c = {{"id", ""}, {"tipo", "charla"}, {"minutos", 30}, {"preguntasMin", 0}, {"minimo", 0}, {"estado", "pendiente"},
+              {"empezoMs", 0}, {"terminoMs", 0}, {"sumadoMin", 0}, {"recorteMin", 0}, {"prueba", "pendiente"}, {"pruebaNota", ""},
+              {"grabaArchivo", ""}, {"grabaDesdeSeg", 0}, {"grabaHastaSeg", 0}};
+    for (const char* k : kTextos)
+        if (!c.contains(k)) c[k] = "";
+    c["laminas"] = "falta";
+    for (const char* k : kBanderas) c[k] = false;
+    return c;
+}
+
+>>>>>>> origin/claude/project-thread-ef9bw1
 json base(const json& datos) {
     json d = datos.is_object() ? datos : json::object();
     for (const char* k : {"charlas", "auspiciantes"})
@@ -91,6 +116,14 @@ json base(const json& datos) {
     }
     d["charlas"] = std::move(limpias);
     if (!d.contains("avisos") || !d["avisos"].is_object()) d["avisos"] = json::object();
+<<<<<<< HEAD
+=======
+    json pantalla = {{"tema", ""}, {"temaVentana", ""}, {"destacado", ""}, {"fondo", ""}, {"sala", ""}}, papeles = {{"evento", ""}, {"firma", ""}, {"cargo", ""}, {"logo", ""}};
+    for (auto& [clave, de] : {std::pair<const char*, json&>{"pantalla", pantalla}, {"papeles", papeles}}) {
+        if (d.contains(clave) && d[clave].is_object()) de.update(d[clave]);
+        d[clave] = de;
+    }
+>>>>>>> origin/claude/project-thread-ef9bw1
     return d;
 }
 
@@ -239,6 +272,21 @@ std::string leerPrograma(const std::string& pegado, std::string dia, json* lista
     return {};
 }
 
+<<<<<<< HEAD
+=======
+/// Un renglón de la cartelera: «09:30 | Título | Quién habla | estado» (plugins/cartelera).
+std::string renglon(const std::string& a, const json& c, const std::string& estado = {}) {
+    std::string t = a + " | ";
+    for (const char* k : {"titulo", "quien"}) {
+        std::string v = texto(c, k);
+        for (char& x : v)
+            if (x == '|' || x == '\n' || x == '\r') x = x == '|' ? '/' : ' ';
+        t += v + " | ";
+    }
+    return t + estado;
+}
+
+>>>>>>> origin/claude/project-thread-ef9bw1
 /// Lo que ocupa la imagen un auspiciante hasta ahora, si está puesto.
 void cerrarAuspicio(json& a, int64_t ahora) {
     const int64_t desde = numero(a, "desdeMs");
@@ -278,6 +326,42 @@ std::string reloj(int64_t seg) {
     return b;
 }
 
+<<<<<<< HEAD
+=======
+/// Los capítulos del video del día, como los lee YouTube: «0:00 Inicio», y uno por charla. Del último
+/// archivo que se grabó. YouTube pide tres o más, cada uno de diez segundos por lo menos; si no, "".
+std::string capitulos(const json& charlas) {
+    std::string archivo;
+    for (const json& c : charlas)
+        if (!texto(c, "grabaArchivo").empty()) archivo = texto(c, "grabaArchivo");
+    if (archivo.empty()) return {};
+    std::map<int64_t, std::string> marcas;
+    for (const json& c : charlas)
+        if (texto(c, "grabaArchivo") == archivo)
+            marcas[numero(c, "grabaDesdeSeg")] = texto(c, "titulo") + (texto(c, "quien").empty() ? "" : " - " + texto(c, "quien"));
+    if (marcas.begin()->first < 10) { // el primero tiene que ser 0:00
+        auto primera = marcas.extract(marcas.begin());
+        primera.key() = 0;
+        marcas.insert(std::move(primera));
+    } else {
+        marcas[0] = traducir("oficio", "Inicio");
+    }
+    std::string t;
+    int cuantos = 0;
+    int64_t antes = -10;
+    for (const auto& [seg, que] : marcas) {
+        if (seg - antes < 10) continue;
+        char b[24];
+        if (marcas.rbegin()->first >= 3600) std::snprintf(b, sizeof b, "%d:%02d:%02d ", static_cast<int>(seg / 3600), static_cast<int>(seg / 60 % 60), static_cast<int>(seg % 60));
+        else std::snprintf(b, sizeof b, "%d:%02d ", static_cast<int>(seg / 60), static_cast<int>(seg % 60));
+        t += b + que + "\n";
+        antes = seg;
+        ++cuantos;
+    }
+    return cuantos >= 3 ? t : std::string();
+}
+
+>>>>>>> origin/claude/project-thread-ef9bw1
 } // namespace
 
 json calcular(const json& datos, const Momento& m) {
@@ -361,6 +445,10 @@ json calcular(const json& datos, const Momento& m) {
             const bool paso = m.medianoche && m.medianoche(texto(f, "dia")) + kDia <= m.ahoraMs;
             if (conCharla ? !texto(f, "actual").empty() : !texto(f, "sigue").empty() && !paso) d["enCurso"] = f;
         }
+<<<<<<< HEAD
+=======
+    d["capitulos"] = capitulos(charlas);
+>>>>>>> origin/claude/project-thread-ef9bw1
     d["actual"] = actuales.empty() ? json(nullptr) : actuales.front();
     d["actuales"] = std::move(actuales);
     for (json& a : d["auspiciantes"]) {
@@ -370,6 +458,42 @@ json calcular(const json& datos, const Momento& m) {
     return d;
 }
 
+<<<<<<< HEAD
+=======
+json enPantalla(const json& d) {
+    const json& como = d["pantalla"];
+    const json* fila = d["enCurso"].is_object() ? &d["enCurso"] : nullptr;
+    if (const std::string sala = texto(como, "sala"); !sala.empty()) {
+        fila = nullptr;
+        for (const json& f : d["filas"]) // la de hoy en esa sala; si no quedan, ninguna
+            if (fila == nullptr && texto(f, "sala") == sala && (!texto(f, "actual").empty() || !texto(f, "sigue").empty())) fila = &f;
+    }
+    if (fila == nullptr) return nullptr;
+    const std::string sala = texto(*fila, "sala");
+    std::string programa, ahora, despues, titulo = sala.empty() ? traducir("oficio", "Programa") : sala;
+    bool enPausa = false;
+    for (const json& c : d["charlas"]) {
+        if (!mismaFila(c, *fila)) continue;
+        const std::string estado = texto(c, "estado"), hora = texto(c, "horaEstimada");
+        if (estado == "hecho") continue;
+        programa += renglon(hora, c, estado == "actual" ? "ahora" : estado == "cancelada" ? "cancelada" : esPausa(c) ? "pausa" : "") + "\n";
+        if (estado == "actual") {
+            enPausa = esPausa(c);
+            ahora = renglon(traducir("oficio", "Ahora"), c);
+        } else if (estado == "pendiente" && despues.empty()) {
+            despues = renglon(hora, c);
+            if (enPausa) titulo = llenar(traducir("oficio", "Volvemos a las %1"), {hora});
+        }
+    }
+    const std::string tema = texto(como, "tema").empty() ? texto(como, "temaVentana") : texto(como, "tema");
+    const json aspecto = {{"tema", tema}, {"destacado", texto(como, "destacado")}, {"fondo", texto(como, "fondo")}};
+    json todo = {{"titulo", titulo}, {"programa", programa}}, franja = {{"ahora", ahora}, {"despues", despues}};
+    todo.update(aspecto);
+    franja.update(aspecto);
+    return {{"programa", std::move(todo)}, {"ahora", std::move(franja)}};
+}
+
+>>>>>>> origin/claude/project-thread-ef9bw1
 json publico(const json& datos, const Momento& m) {
     const json d = calcular(datos, m);
     json out = {{"charlas", json::array()}, {"auspiciantes", json::array()}, {"actual", d["actual"]}, {"actuales", d["actuales"]}, {"avisos", d["avisos"]}};
@@ -513,6 +637,17 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
             if (texto(c, "estado") == "pendiente") c["recorteMin"] = 0;
     } else if (accion == "al_aire") { // la sala que se transmite: de ahí sale el nombre en pantalla
         d["salaAlAire"] = texto(args, "sala");
+<<<<<<< HEAD
+=======
+    } else if (accion == "pantalla" || accion == "papeles") { // cómo se ve la cartelera; quién firma los certificados
+        json& de = d[accion];
+        for (auto& [clave, valor] : de.items()) {
+            if (!args.contains(clave)) continue;
+            const std::string v = ba::app::oficio::recortar(texto(args, clave.c_str()));
+            if ((clave == "destacado" || clave == "fondo") && !v.empty() && !esColor(v)) return error(traducir("oficio", "El color va como #ff8261."));
+            valor = v;
+        }
+>>>>>>> origin/claude/project-thread-ef9bw1
     } else if (accion == "avisar") { // un mensaje en el reloj de quien habla
         const json hoy = calcular(d, m);
         const std::string sala = args.contains("sala") ? texto(args, "sala") : hoy["enCurso"].is_object() ? texto(hoy["enCurso"], "sala") : texto(d, "salaAlAire");
@@ -617,6 +752,13 @@ json acciones() {
             {{"sala", sala}, {"dia", "YYYY-MM-DD"}, {"minutos", traducir("oficio", "sin esto, todo el atraso")}}),
         una("soltar", traducir("oficio", "Devuelve los minutos que sacó recuperar."), json::object()),
         una("al_aire", traducir("oficio", "Con dos salas a la vez, cuál se transmite: de ahí sale el nombre en pantalla."), {{"sala", sala}}),
+<<<<<<< HEAD
+=======
+        una("pantalla", traducir("oficio", "Cómo se ve la cartelera (el programa en la imagen): su tema, sus colores y de qué sala es. Vacío, como la ventana."),
+            {{"tema", "escenario | auditorio | neon | papel"}, {"destacado", "#ff8261"}, {"fondo", "#05262c"}, {"sala", sala}}),
+        una("papeles", traducir("oficio", "Lo que dicen las credenciales y los certificados."),
+            {{"evento", traducir("oficio", "el nombre del evento")}, {"firma", traducir("oficio", "quién firma los certificados")}, {"cargo", ""}, {"logo", traducir("oficio", "un PNG o JPG de esta computadora")}}),
+>>>>>>> origin/claude/project-thread-ef9bw1
         una("avisar", traducir("oficio", "Muestra un mensaje corto en el reloj del orador. Lo puede leer cualquiera que abra el reloj. Vacío, lo saca."), {{"sala", sala}, {"texto", traducir("oficio", "pocas palabras")}}),
         una("prueba", traducir("oficio", "Anota cómo salió la prueba con un orador."), {{"id", charla}, {"prueba", "ok | problema | pendiente"}, {"nota", traducir("oficio", "privado")}}),
         una("auspiciante", traducir("oficio", "Suma o cambia un auspiciante."), {{"id", traducir("oficio", "solo para cambiarlo")}, {"nombre", ""}, {"enlace", ""}, {"logo", ""},
@@ -653,7 +795,11 @@ json vista(const json& d, const Momento& m) {
 
 /// El nombre de quien habla. Con dos salas a la vez y sin decir cuál se transmite no se pone
 /// ninguno: un nombre equivocado es peor que ninguno.
+<<<<<<< HEAD
 json rotulos(const json& v) {
+=======
+json nombreEnPantalla(const json& v) {
+>>>>>>> origin/claude/project-thread-ef9bw1
     const json *habla = nullptr, &p = v["privado"];
     bool hubo = false;
     const std::string sala = texto(p, "salaAlAire");
@@ -668,6 +814,17 @@ json rotulos(const json& v) {
     return json::array({{{"grafico", "zocalo"}, {"valores", {{"nombre", texto(*habla, "quien")}, {"cargo", cargo.empty() ? texto(*habla, "titulo") : cargo}}}}});
 }
 
+<<<<<<< HEAD
+=======
+/// El nombre de quien habla y, si están en alguna escena, el programa y «ahora y después».
+json rotulos(const json& v) {
+    json r = nombreEnPantalla(v);
+    if (const json p = ag::enPantalla(v["privado"]); p.is_object())
+        for (const char* k : {"programa", "ahora"}) r.push_back({{"grafico", std::string("plugin-cartelera-") + k}, {"valores", p[k]}});
+    return r;
+}
+
+>>>>>>> origin/claude/project-thread-ef9bw1
 json acciones() {
     json r = json::object();
     for (const json& a : ag::acciones()) {

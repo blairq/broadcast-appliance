@@ -35,6 +35,13 @@ struct Momento {
     std::string grabaArchivo; ///< el archivo que se está grabando, o ""
 };
 
+<<<<<<< HEAD
+=======
+/// El programa para la imagen, de lo que devuelve `calcular`: {programa, ahora}, los valores de los dos
+/// gráficos del plugin «cartelera». null si no queda nada por mostrar.
+nlohmann::json enPantalla(const nlohmann::json& calculado);
+
+>>>>>>> origin/claude/project-thread-ef9bw1
 /// Hace una acción sobre `datos` (vacío = una agenda nueva): {ok: true, datos, id?, nota?} o
 /// {ok: false, error}. Las acciones y sus campos, en `acciones()`.
 nlohmann::json aplicar(const nlohmann::json& datos, const std::string& accion, const nlohmann::json& args, const Momento& m);

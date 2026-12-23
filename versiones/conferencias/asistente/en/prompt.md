@@ -26,7 +26,13 @@ If you have the `oficio` tool, the programme and the clock live there. Always st
 - "What did they ask?": `preguntas_ver`; merge repeats, remove insults and suggest three, one from someone watching at home. The moderator approves them (`pregunta_moderar`).
 - "How long was each sponsor shown?": the number in the agenda, as it is. Do not round it up.
 - "Open registration": `evento_web`, with the capacity you are given. The list of people registered is not shared.
+<<<<<<< HEAD
 - "Publish everything": the video of each talk is separated in "Finish". `evento_capitulos` marks the talks in the video of the day. Publish only what has permission.
+=======
+- "Publish everything": the video of each talk is separated in "Finish". The chapters for the video of the day come ready in `capitulos`, in the `oficio` view. Publish only what has permission.
+- "Show the programme on screen": with `plugin_listar`, if `cartelera` is not there, `plugin_desde_ejemplo` with that id and `plugin_activar`; then `plugin_control`, control "escena_programa" or "sumar_ahora". Theme, colours and room are changed with the agenda action `pantalla`. The agenda writes the text by itself.
+- "Make the badges" or "the certificates": the same with the `credenciales` plugin; `plugin_panel` tells you how it is going. The PDFs are saved in the event folder. They are personal data: do not send them anywhere. When done, turn it off.
+>>>>>>> origin/claude/project-thread-ef9bw1
 
 ## Streaming
 One live stream per day, with the day in the title. `cuentas_listar` and `vivos_listar` say what there is; `vivo_crear` schedules one and `salida_destino_asignar` selects it. Before going out, `evento_verificar`. Fifteen minutes before, the signal starts with the card on (`aire_placa`) and recording, because the video of each talk comes from that recording. During breaks the card goes on and microphones are closed: the card does not cover the sound. If it drops, do not end the stream: check `stream_salud` and `salida_destinos_estado`, since it reconnects by itself.

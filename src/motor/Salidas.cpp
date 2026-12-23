@@ -10,6 +10,7 @@
 #include "Fallas.hpp"
 #include "Piezas.hpp"
 #include "Reloj.hpp"
+#include "RetardoSalida.hpp"
 
 #include <gst/video/video.h>
 
@@ -1410,9 +1411,11 @@ std::string Transmision::armar(Envio& en) {
     // viejo hasta el mismo segundo y a la vuelta salen alineadas.
     const std::string cola = "queue leaky=downstream max-size-time=" + std::to_string(ajustes::msANs("stream.colaMs", 1000)) +
                              " max-size-buffers=0 max-size-bytes=0";
+    const std::string deV = retardo_ ? retardo_->productorVideo() : codV_ ? codV_->productor() : std::string();
+    const std::string deA = retardo_ ? retardo_->productorAudio() : codA_ ? codA_->productor() : std::string();
     if (codV_)
-        d += "intersrc producer-name=" + entreComillas(codV_->productor()) + " ! " + cola + " name=cv ! h264parse config-interval=-1 ! mux. ";
-    if (codA_) d += "intersrc producer-name=" + entreComillas(codA_->productor()) + " ! " + cola + " name=ca ! aacparse ! mux. ";
+        d += "intersrc producer-name=" + entreComillas(deV) + " ! " + cola + " name=cv ! h264parse config-interval=-1 ! mux. ";
+    if (codA_) d += "intersrc producer-name=" + entreComillas(deA) + " ! " + cola + " name=ca ! aacparse ! mux. ";
     GError* e = nullptr;
     GstElement* p = gst_parse_launch(d.c_str(), &e);
     if (e != nullptr) {
@@ -1506,6 +1509,26 @@ std::string Transmision::iniciar(const Fuentes& f) {
             return e;
         }
     }
+    if (cfg_.retardoS > 0) {
+        static std::atomic<unsigned> n{0};
+        RetardoSalida::Config c;
+        if (codV_) c.video = codV_->productor();
+        if (codA_) c.audio = codA_->productor();
+        c.nombre = "ba.retardo." + std::to_string(++n);
+        c.retardoNs = static_cast<std::int64_t>(cfg_.retardoS) * static_cast<std::int64_t>(GST_SECOND);
+        if (codV_) c.pedirClave = [cod = std::weak_ptr<Codificacion>(codV_)]() {
+            if (const auto v = cod.lock()) v->pedirClave();
+        };
+        retardo_ = std::make_unique<RetardoSalida>(reloj_, std::move(c));
+        if (tapada_) retardo_->tapar(0);
+        if (const std::string er = retardo_->iniciar(); !er.empty()) {
+            // Sin el retardo que se pidió no se sale: se vería lo que se quería demorar.
+            retardo_.reset();
+            codV_.reset();
+            codA_.reset();
+            return er;
+        }
+    }
     pedida_ = true;
     perdidos_ = 0;
     perdidosBase_ = codV_ ? codV_->perdidos() : 0;
@@ -1545,8 +1568,21 @@ void Transmision::parar() {
         desarmar(*en);
     }
     envios_.clear();
+    retardo_.reset();
     codV_.reset();
     codA_.reset();
+}
+
+void Transmision::tapar(int fundidoMs) {
+    std::lock_guard<std::mutex> l(mu_);
+    tapada_ = true;
+    if (retardo_) retardo_->tapar(std::max(0, fundidoMs) * 1'000'000LL);
+}
+
+void Transmision::destapar() {
+    std::lock_guard<std::mutex> l(mu_);
+    tapada_ = false;
+    if (retardo_) retardo_->destapar();
 }
 
 bool Transmision::andando() const {
@@ -1567,6 +1603,7 @@ void Transmision::tic() {
     if (!pedida_) return;
     if (codV_) codV_->tic();
     if (codA_) codA_->tic();
+    if (retardo_) retardo_->tic();
     const std::int64_t ahora = ahoraNs();
     for (auto& en : envios_) atender(*en, ahora);
 }
@@ -1654,6 +1691,8 @@ json Transmision::estado() const {
     j["reconectando"] = pedida_ && !alguna && p != nullptr && p->intentos > 0;
     j["perdidos"] = perdidos_.load() + (codV_ ? codV_->perdidos() - std::min(perdidosBase_, codV_->perdidos()) : 0);
     j["codificador"] = codificador_;
+    // Lo pedido y lo que tarda ahora (0 mientras se junta, o tapado).
+    if (cfg_.retardoS > 0) j["retardo"] = {{"pedido_s", cfg_.retardoS}, {"s", retardo_ ? static_cast<double>(retardo_->retardoNs()) / 1e9 : 0.0}, {"tapado", tapada_}};
     if (envios_.size() > 1) j["respaldo"] = estadoDe(*envios_[1]);
     j["edad_salida"] = p != nullptr ? p->edad.json() : json(); // la medida (Tiempos)
     j["latencia_ms"] = p != nullptr ? static_cast<double>(p->latenciaNs) / 1e6 : 0.0; // la fijada al pipeline (Tiempos)

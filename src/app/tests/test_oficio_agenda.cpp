@@ -217,7 +217,16 @@ void enElPrograma() {
     m.medianoche = a(14, 0, 0).medianoche;
     const auto alas = [&](int hora, int minuto) { m.ahoraMs = a(14, hora, minuto).ahoraMs; };
     const auto hacer = [&](const char* accion, const json& args) { return ba::app::oficio::hacer(o, d, accion, args, m); };
+<<<<<<< HEAD
     const auto efectos = [&] { return o.rotulos(o.vista(d, m)); };
+=======
+    const auto efectos = [&] { // el nombre de quien habla; la cartelera tiene su prueba
+        json r = json::array();
+        for (const json& x : o.rotulos(o.vista(d, m)))
+            if (x.value("grafico", "").rfind("plugin-", 0) != 0) r.push_back(x);
+        return r;
+    };
+>>>>>>> origin/claude/project-thread-ef9bw1
     alas(8, 0);
     CHECK(hacer("cargar", {{"charlas", json::array({
         {{"titulo", "Una"}, {"quien", "Ana"}, {"cargo", "Arquitecta"}, {"sala", "A"}, {"dia", "2026-05-14"}, {"hora", "09:00"}, {"contacto", "x"}},
@@ -281,6 +290,47 @@ void enElPrograma() {
     CHECK(publica() != antes, "al minuto siguiente, la hora nueva");
 }
 
+<<<<<<< HEAD
+=======
+void enLaImagen() {
+    Agenda g;
+    CHECK(agenda::enPantalla(agenda::calcular(g.datos, a(14, 9, 0))).is_null(), "sin programa, nada");
+    CHECK(g.hacer("cargar", {{"texto", "2026-05-14\n09:00; 30; Ana; Uno | dos; ; Sala\n09:30; 20; ; Café; ; Sala\n10:00; 30; Bruno; Tres; ; Sala\n09:00; 30; Eva; Taller; ; Otra"}}, a(14, 8, 0)), "carga");
+    CHECK(g.hacer("pantalla", {{"temaVentana", "papel"}, {"sala", "Sala"}}, a(14, 8, 0)), "como la ventana");
+    json p = agenda::enPantalla(agenda::calcular(g.datos, a(14, 8, 0)));
+    CHECK(p["programa"]["programa"] == "09:00 | Uno / dos | Ana | \n09:30 | Café |  | pausa\n10:00 | Tres | Bruno | \n", "solo esa sala, y la barra no rompe el renglón");
+    CHECK(p["programa"]["titulo"] == "Sala" && p["programa"]["tema"] == "papel" && p["ahora"]["ahora"] == "", "todavía no habla nadie");
+    CHECK(g.hacer("empezar", {{"id", "c1"}}, a(14, 9, 0)), "empieza");
+    std::string cafe;
+    for (const json& c : g.datos["charlas"])
+        if (c["titulo"] == "Café") cafe = c["id"];
+    CHECK(g.hacer("empezar", {{"id", cafe}}, a(14, 9, 50)), "la pausa, tarde");
+    p = agenda::enPantalla(agenda::calcular(g.datos, a(14, 9, 50)));
+    CHECK(p["programa"]["titulo"] == "Volvemos a las 10:10", "en la pausa dice cuándo se vuelve, con el atraso");
+    CHECK(p["ahora"]["despues"] == "10:10 | Tres | Bruno | ", "y qué viene");
+    CHECK(g.hacer("pantalla", {{"tema", "neon"}, {"destacado", "#ff8261"}}, a(14, 9, 50)), "un tema propio");
+    CHECK(!g.hacer("pantalla", {{"fondo", "rojo"}}, a(14, 9, 50)), "un color mal escrito no entra");
+    p = agenda::enPantalla(agenda::calcular(g.datos, a(14, 9, 50)));
+    CHECK(p["ahora"]["tema"] == "neon" && p["ahora"]["destacado"] == "#ff8261", "le gana al de la ventana");
+    CHECK(!agenda::publico(g.datos, a(14, 9, 50)).contains("papeles"), "quién firma no se publica");
+}
+
+void capitulosDelDia() {
+    Agenda g;
+    CHECK(g.hacer("cargar", {{"texto", "2026-05-14\n09:00; 30; Ana; Uno\n09:30; 30; ; Café\n10:00; 30; Bruno; Tres"}}, a(14, 8, 0)), "carga");
+    const auto en = [](int hora, int minuto) {
+        agenda::Momento m = a(14, hora, minuto);
+        m.grabaDesdeMs = a(14, 8, 45).ahoraMs;
+        m.grabaArchivo = "dia.mkv";
+        return m;
+    };
+    const auto caps = [&] { return agenda::calcular(g.datos, en(11, 0))["capitulos"].get<std::string>(); };
+    CHECK(caps().empty(), "sin grabar no hay");
+    CHECK(g.hacer("empezar", json::object(), en(9, 0)) && caps().empty(), "con dos no alcanza");
+    CHECK(g.hacer("empezar", json::object(), en(9, 30)) && g.hacer("empezar", json::object(), en(10, 0)), "todas");
+    CHECK(caps() == "0:00:00 Inicio\n0:15:00 Uno - Ana\n0:45:00 Café\n1:15:00 Tres - Bruno\n", "como los lee YouTube");
+}
+>>>>>>> origin/claude/project-thread-ef9bw1
 } // namespace
 
 int main() {
@@ -291,6 +341,11 @@ int main() {
     auspiciantes();
     auspiciantesPorEscena();
     enElPrograma();
+<<<<<<< HEAD
+=======
+    enLaImagen();
+    capitulosDelDia();
+>>>>>>> origin/claude/project-thread-ef9bw1
     std::printf(g_fallos == 0 ? "OK\n" : "%d fallos\n", g_fallos);
     return g_fallos == 0 ? 0 : 1;
 }

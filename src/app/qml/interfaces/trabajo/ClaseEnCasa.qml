@@ -19,7 +19,7 @@ Bloque {
         signal tocado()
         Layout.fillWidth: true
         implicitHeight: 44
-        radius: 12
+        radius: Theme.redondeo(12)
         color: Qt.alpha(tono, 0.16)
         RowLayout {
             anchors { fill: parent; leftMargin: 12; rightMargin: 7 }
@@ -85,13 +85,13 @@ Bloque {
                     visible: pid !== ""
                     width: Math.floor((caras.width - 8) / 2)
                     height: Math.round(width * 0.62)
-                    radius: 12
+                    radius: Theme.redondeo(12)
                     color: Theme.cajaDeVideo
                     border.color: Theme.glassBorder
                     VideoItem { anchors { fill: parent; margins: 1 } source: "guest:" + (lugar.index + 1); fillMode: VideoItem.Cover; enVista: lugar.visible && raiz.visible }
                     Rectangle {
                         anchors { left: parent.left; bottom: parent.bottom; margins: 6 }
-                        width: Math.min(quien.implicitWidth + 14, parent.width - 12); height: 22; radius: 8
+                        width: Math.min(quien.implicitWidth + 14, parent.width - 12); height: 22; radius: Theme.redondeo(8)
                         color: Theme.sobreVideo(0.7)
                         Text { id: quien; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 12); elide: Text.ElideRight; textFormat: Text.PlainText
                                text: lugar.nombre; color: Theme.textoEnVideo; font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold } }

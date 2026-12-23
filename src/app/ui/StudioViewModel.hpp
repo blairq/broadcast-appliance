@@ -908,6 +908,7 @@ class StudioViewModel : public QObject {
     std::unique_ptr<PersonasViewModel> personas_;
     std::unique_ptr<PublicoViewModel> publico_;
     std::unique_ptr<OficioViewModel> oficio_; ///< usa rotulador_, conference_ y evento_: va después
+    std::unique_ptr<oficio::Cortador> cortador_;
     std::unique_ptr<EnlaceAsamblea> enlaceAsamblea_; ///< usa oficio_, evento_ y conference_: va después
     std::unique_ptr<oficio::Cortador> cortador_;
     bool publicoPorWeb_ = false; ///< la cola del público se consulta porque el evento tiene página

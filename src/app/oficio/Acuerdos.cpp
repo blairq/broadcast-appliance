@@ -361,6 +361,63 @@ json porPersona(const json& d) {
     return l;
 }
 
+// --- El tablero que se ve en la escena (assets/graficos/tablero-reunion) -------------------------
+
+/// «Hasta las 10:40», o que se pasó. Sin minutos, o sin saber el huso, nada.
+std::string hastaCuando(const json& t, const Momento& m) {
+    const std::int64_t minutos = entero(t, "minutos");
+    if (minutos <= 0) return {};
+    const std::int64_t fin = ms(t, "empezoMs") - ms(t, "usadoSeg") * 1000 + minutos * 60000;
+    if (m.ahoraMs > fin) return traducirEvento("oficio", "Se pasó del tiempo");
+    if (!m.medianoche) return {};
+    const std::int64_t delDia = ((fin - m.medianoche(m.dia)) / 60000 % 1440 + 1440) % 1440;
+    const std::string mm = std::to_string(delDia % 60);
+    return llenar(traducirEvento("oficio", "Hasta las %1"),
+                  {std::to_string(delDia / 60) + ":" + (mm.size() < 2 ? "0" : "") + mm});
+}
+
+/// Lo que va en cada forma del tablero, ya escrito en el idioma del evento.
+json tablero(const json& d, const Momento& m) {
+    const std::string mas = traducirEvento("oficio", "y %1 más");
+    const auto lista = [&mas](const std::string& rotulo) {
+        return json{{"rotulo", rotulo}, {"mas", mas}, {"filas", json::array()}};
+    };
+    const auto fila = [](const std::string& titulo, const std::string& detalle, const std::string& estado) {
+        return json{{"titulo", titulo}, {"detalle", detalle}, {"estado", estado}};
+    };
+    json ahora = json::object(), temas = lista(traducirEvento("oficio", "Temas")),
+         tareas = lista(traducirEvento("oficio", "Quién hace qué")),
+         decisiones = lista(traducirEvento("oficio", "Se decidió"));
+    std::string sigue;
+    for (const auto& t : d["temas"]) {
+        const std::string estado = texto(t, "estado");
+        std::string detalle = texto(t, "quien");
+        if (entero(t, "minutos") > 0)
+            detalle += (detalle.empty() ? "" : ", ") +
+                       llenar(traducirEvento("oficio", "%1 min"), {std::to_string(entero(t, "minutos"))});
+        temas["filas"].push_back(fila(texto(t, "titulo"), detalle, estado));
+        if (estado == "actual")
+            ahora = {{"rotulo", traducirEvento("oficio", "Ahora")},
+                     {"titulo", texto(t, "titulo")},
+                     {"quien", texto(t, "quien")},
+                     {"hasta", hastaCuando(t, m)},
+                     {"sigue", ""}};
+        else if (estado == "pendiente" && sigue.empty()) // el mismo que trata «siguiente»
+            sigue = texto(t, "titulo");
+    }
+    if (!ahora.empty() && !sigue.empty())
+        ahora["sigue"] = llenar(traducirEvento("oficio", "Sigue: %1"), {sigue});
+    for (const auto& t : d["tareas"]) {
+        const std::string quien =
+            texto(t, "quien").empty() ? traducirEvento("oficio", "Falta quién") : texto(t, "quien");
+        tareas["filas"].push_back(
+            fila(texto(t, "texto"), quien + ", " + plazo(t), logico(t, "hecha") ? "hecho" : ""));
+    }
+    for (const auto& x : d["decisiones"])
+        decisiones["filas"].push_back(fila(texto(x, "texto"), texto(x, "temaTitulo"), ""));
+    return {{"ahora", ahora}, {"temas", temas}, {"tareas", tareas}, {"decisiones", decisiones}};
+}
+
 json vista(const json& d, const Momento& m) {
     json temas = json::array();
     for (const auto& t : d["temas"]) {
@@ -414,10 +471,14 @@ json vista(const json& d, const Momento& m) {
               {"deAntes", deAntes},
               {"anteriores", d["reuniones"].size()},
               {"porPersona", porPersona(d)},
-              {"minuta", minuta(d)}}}};
+              {"minuta", minuta(d)},
+              {"tablero", tablero(d, m)}}}};
 }
 
-json rotulos(const json&) { return json::array(); }
+/// El tablero se pone al día solo en cada escena que lo tenga. Qué muestra, dónde y con qué tema es de cada uno.
+json rotulos(const json& v) {
+    return json::array({{{"grafico", "tablero-reunion"}, {"valores", v["privado"]["tablero"]}}});
+}
 
 json acciones() {
     return {

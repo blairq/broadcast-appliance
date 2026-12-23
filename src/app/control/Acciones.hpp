@@ -70,6 +70,8 @@ class Acciones : public QObject {
         std::function<bool(const std::string& fuente, const std::string& salida)> mudo;
         /// ¿La capa está arriba en esa salida? ("" = la por omisión: cada una sube las suyas).
         std::function<bool(int capa, const std::string& salida)> dskArriba;
+        /// ¿La herramienta central de esta versión (oficio/Oficio.hpp) tiene esa acción?
+        std::function<bool(const std::string& accion)> oficioTiene;
         /// El estante de la línea de tiempo: [{id, texto, esPaso}] (lo pone LineaViewModel).
         std::function<json()> estante;
         /// Un pulso para las condiciones de la línea («tecla:F5»): cada atajo que se

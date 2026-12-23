@@ -195,6 +195,35 @@
           "toca": "«Enlace para oradores», «Admitir» y, en su ficha, «Anda bien» o «Tiene un problema».",
           "resultado": "Se sabe quién llega bien y a quién hay que ayudar.",
           "comprueba": "El orador se ve y se oye sin eco, y en su ficha dice «Listo ✓»."
+<<<<<<< HEAD
+=======
+        },
+        {
+          "id": "cartelera",
+          "nombre": "Poner el programa en una escena",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Difundir",
+          "que": "Crear la escena del programa y elegir si sigue el tema de la ventana o uno propio. Sale sola en las pausas, en lugar de la placa, y dice a qué hora se vuelve. La franja «ahora y después» se suma abajo de la escena que se use entre charlas.",
+          "toca": "«Crear la escena del programa» y «Sumar «ahora y después»». El aspecto, en «Tema», «Color destacado» y «Color de fondo».",
+          "resultado": "Quien entra a mitad de la mañana sabe qué se está viendo y qué sigue.",
+          "comprueba": "La escena «Programa» muestra las charlas del día. Al sumar cinco minutos en la agenda, sus horas cambian solas."
+        },
+        {
+          "id": "credenciales",
+          "nombre": "Imprimir las credenciales",
+          "quien": [
+            "productor",
+            "recepcion"
+          ],
+          "pantalla": "Recibir",
+          "que": "Con la lista casi cerrada, escribir el nombre del evento, elegir el logo y armarlas. Salen ocho por hoja A4, con las marcas para cortar. Imprimir una hoja de prueba antes que todas.",
+          "toca": "«Elegir el logo» y «Armar las credenciales».",
+          "resultado": "Un PDF en la carpeta del evento, por orden de nombre.",
+          "comprueba": "La hoja de prueba entra en el portacredencial y el nombre se lee a dos metros. Si algún nombre no se pudo escribir, el programa dice cuál."
+>>>>>>> origin/claude/project-thread-ef9bw1
         }
       ]
     },
@@ -425,10 +454,17 @@
             "moderador"
           ],
           "pantalla": "Salir en vivo",
+<<<<<<< HEAD
           "que": "El moderador dice a qué hora se vuelve. Al empezar la pausa en la agenda, la placa sale sola con la hora de volver; cerrar los micrófonos, porque la placa no tapa el sonido. La transmisión y la grabación siguen. Al empezar la charla siguiente, la placa se va sola.",
           "toca": "«Empezar la pausa». Para otro texto, «En vivo» y «Poner la placa».",
           "resultado": "Quien mira de lejos sabe que es una pausa y cuándo se vuelve.",
           "comprueba": "En el teléfono se ve la placa y no se oye la sala. La página muestra la hora de la próxima charla."
+=======
+          "que": "El moderador dice a qué hora se vuelve. Al empezar la pausa en la agenda, sale sola la escena del programa o, si no se la creó, la placa con la hora de volver. Cerrar los micrófonos: ninguna de las dos tapa el sonido. La transmisión y la grabación siguen. Al empezar la charla siguiente vuelve lo que se veía antes.",
+          "toca": "«Empezar la pausa». Para otro texto, «En vivo» y «Poner la placa».",
+          "resultado": "Quien mira de lejos sabe que es una pausa y cuándo se vuelve.",
+          "comprueba": "En el teléfono se ve a qué hora se vuelve y no se oye la sala. La página muestra la hora de la próxima charla."
+>>>>>>> origin/claude/project-thread-ef9bw1
         },
         {
           "id": "transmision_control",
@@ -651,6 +687,8 @@
         {
           "id": "videos",
           "nombre": "Publicar cada video",
+<<<<<<< HEAD
+=======
           "quien": [
             "productor",
             "operador"
@@ -673,6 +711,54 @@
           "toca": "En la charla, «Dio permiso para publicarla»; lo demás, en «Presentaciones y documentos».",
           "resultado": "El material queda junto a su charla.",
           "comprueba": "Desde un teléfono se bajan las que tienen permiso y no se ve ninguna otra."
+        },
+        {
+          "id": "capitulos",
+          "nombre": "Marcar las charlas en el video del día",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Terminar",
+          "que": "Copiar los capítulos y pegarlos en la descripción del video en YouTube Studio. Se cuentan desde que se empezó a grabar: si el video es el del vivo y se empezó a transmitir antes, corregir la diferencia.",
+          "toca": "«Copiar los capítulos del día».",
+          "resultado": "Quien abre el video de ocho horas salta a la charla que quería.",
+          "comprueba": "En YouTube, la barra del video queda dividida y cada parte tiene el nombre de su charla."
+        },
+        {
+          "id": "certificados",
+          "nombre": "Dar los certificados",
+>>>>>>> origin/claude/project-thread-ef9bw1
+          "quien": [
+            "productor",
+            "operador"
+          ],
+          "pantalla": "Terminar",
+<<<<<<< HEAD
+          "que": "Marcar el permiso en la ficha de cada charla: solo esas se suben, de a una, con su título y el nombre del orador. Conviene subirlas para ver solo con el enlace, mirarlas y recién ahí hacerlas públicas en YouTube Studio. Pegar el enlace de cada una: la página lo muestra al lado de la charla.",
+          "toca": "«Dio permiso para publicar su video» en la charla. Después, «Subir a YouTube las que tienen permiso» y el campo del enlace.",
+          "resultado": "Quien quería una sola charla la encuentra sin buscar en ocho horas de video.",
+          "comprueba": "En la página, «Para volver a ver» muestra cada video y se abre."
+        },
+        {
+          "id": "material",
+          "nombre": "Publicar las presentaciones",
+          "quien": [
+            "productor",
+            "orador"
+          ],
+          "pantalla": "Preparar",
+          "que": "Publicar solo las que tienen permiso escrito. Las otras no aparecen en la página ni en la lista de documentos.",
+          "toca": "En la charla, «Dio permiso para publicarla»; lo demás, en «Presentaciones y documentos».",
+          "resultado": "El material queda junto a su charla.",
+          "comprueba": "Desde un teléfono se bajan las que tienen permiso y no se ve ninguna otra."
+=======
+          "que": "Escribir quién firma y armarlos: uno por persona que entró, y uno con todos para imprimir. A quien habló le dice que participó con una charla. Mirar dos antes de repartirlos.",
+          "toca": "«Quién firma los certificados», «Armar los certificados» y «Abrir la carpeta».",
+          "resultado": "Un PDF por persona, listo para adjuntar.",
+          "comprueba": "Hay tantos como gente entró, y el nombre está escrito como en la lista.",
+          "falta": "Mandarlos por correo desde el programa: necesita la cuenta de correo del organizador. Hoy se adjuntan a mano."
+>>>>>>> origin/claude/project-thread-ef9bw1
         },
         {
           "id": "informe_auspicio",
