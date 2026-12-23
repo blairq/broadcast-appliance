@@ -371,9 +371,10 @@ void LineaViewModel::miniaturas(const std::map<std::string, ln::FuenteMini>& pre
 }
 
 /// Las fotos: de a una, la más vieja de las que alguna caja muestra y ya cumplió su tiempo
-/// (20 s, o más si hay muchas escenas a la vista: cada foto compone una escena entera). Manda
-/// la caja, no el presupuesto: las tarjetas de escenas piden foto también de la que está al aire,
-/// de la que sigue y de las que no están en el guion.
+/// (20 s, o más si hay muchas escenas a la vista). Cada foto compone una escena entera: la que todavía
+/// no tiene ninguna va enseguida, y las que se renuevan van salteadas, porque todas juntas llevaban la
+/// placa de video al 99 % durante varios segundos. Manda la caja, no el presupuesto: las tarjetas de
+/// escenas piden foto también de la que está al aire, de la que sigue y de las que no están en el guion.
 void LineaViewModel::fotosPedidas(int64_t ahora) {
     if (fotoEnCurso_) return;
     static const QString kFoto = QStringLiteral("foto:");
@@ -386,6 +387,7 @@ void LineaViewModel::fotosPedidas(int64_t ahora) {
         const auto ya = fotoMs_.find(escena);
         const int64_t de = ya != fotoMs_.end() ? ya->second : 0;
         if (escena.empty() || (de != 0 && ahora - de < fotoCadaMs_)) continue;
+        if (ahora - ultimaFotoMs_ < kFotoPorEscenaMs && fotos_.contains(QString::fromStdString(escena))) continue;
         if (cual.empty() || de < masVieja || (de == masVieja && escena < cual)) {
             cual = escena;
             masVieja = de;
@@ -409,7 +411,7 @@ bool todaNegra(const QImage& img) {
 
 void LineaViewModel::tomarFoto(const std::string& escena) {
     fotoEnCurso_ = true;
-    fotoMs_[escena] = ahoraMs();
+    ultimaFotoMs_ = fotoMs_[escena] = ahoraMs();
     QPointer<LineaViewModel> yo(this);
     // La captura se pide al dueño del motor, espera el cuadro en otro hilo y contesta desde
     // ahí: se vuelve a este.
