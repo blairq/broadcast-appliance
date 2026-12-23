@@ -266,3 +266,5 @@ QVariantMap OficioViewModel::subirImagen(const QString& origen) {
 }
 
 } // namespace ba::app
+
+#include "moc_OficioViewModel.cpp"
