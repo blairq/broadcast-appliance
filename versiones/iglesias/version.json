@@ -6,5 +6,6 @@
   "repositorio": "broadcast-appliance/iglesias",
   "interfaz": "Iglesias",
   "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
+  "asistente": "local",
   "plantillas": ["ceremonia"]
 }

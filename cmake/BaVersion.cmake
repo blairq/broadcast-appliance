@@ -17,6 +17,8 @@
 #                  del archivo («interfaz/Clase.qml»; van todos los .qml de esa carpeta)
 #   excluir        ids de módulos que no trae (cmake/BaModulos.cmake). Opcional
 #   plantillas     ids de escenario (assets/idiomas/es/guias/escenarios). Opcional: todas
+#   asistente      con qué motor arranca el asistente (ids de agent/AgentViewModel.cpp: «local»,
+#                  «claude-cuenta»…): se instala y se prende solo al abrir. Opcional: lo prende uno
 #   iconos         carpeta al lado del archivo, con los mismos nombres que assets/icons. Opcional
 #
 # Las plantillas propias van en plantillas/<idioma>/<nombre>/, al lado del archivo, con la
@@ -44,7 +46,7 @@ string(JSON _n ERROR_VARIABLE _e LENGTH "${_ba_json}")
 if(_e)
     message(FATAL_ERROR "${_ba_ver}: no es un JSON válido (${_e})")
 endif()
-set(_ba_claves id nombre identificador paquete repositorio interfaz excluir plantillas iconos)
+set(_ba_claves id nombre identificador paquete repositorio interfaz excluir plantillas asistente iconos)
 math(EXPR _n "${_n} - 1")
 foreach(_i RANGE ${_n})
     string(JSON _k MEMBER "${_ba_json}" ${_i})
@@ -86,6 +88,11 @@ _ba_ver_texto(identificador "^[A-Za-z0-9.-]+$" BA_VERSION_IDENTIFICADOR)
 _ba_ver_texto(paquete "^[A-Za-z0-9-]+$" BA_VERSION_PAQUETE)
 _ba_ver_texto(repositorio "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$" BA_VERSION_REPOSITORIO)
 _ba_ver_texto(interfaz "^[A-Za-z0-9_./-]+$" _ba_interfaz)
+set(BA_VERSION_ASISTENTE "")
+string(JSON _t ERROR_VARIABLE _e TYPE "${_ba_json}" asistente)
+if(NOT _e)
+    _ba_ver_texto(asistente "^[a-z][a-z-]*$" BA_VERSION_ASISTENTE)
+endif()
 _ba_ver_lista(excluir BA_VERSION_EXCLUIR)
 _ba_ver_lista(plantillas BA_VERSION_PLANTILLAS)
 

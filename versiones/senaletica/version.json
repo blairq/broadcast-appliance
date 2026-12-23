@@ -6,5 +6,6 @@
   "repositorio": "broadcast-appliance/senaletica",
   "interfaz": "Senaletica",
   "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch", "youtube"],
+  "asistente": "local",
   "plantillas": ["senaletica"]
 }

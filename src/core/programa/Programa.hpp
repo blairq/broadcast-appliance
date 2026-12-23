@@ -23,6 +23,7 @@ const char* nombre();        ///< el que se ve
 const char* identificador(); ///< io.github.…
 const char* repositorio();   ///< dueño/nombre en GitHub
 const char* interfaz();      ///< qrc:/qml/… de la ventana principal
+const char* asistente();     ///< el motor con el que el asistente se prende solo, o vacío
 
 /// ¿Es la completa? La que ya estaba instalada: sus nombres en el sistema no cambian.
 bool esLaCompleta();

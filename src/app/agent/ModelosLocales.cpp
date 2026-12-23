@@ -290,11 +290,8 @@ QString ModelosLocales::ggufParaChat(const QString& pedido, QString* falta, QStr
     // El activo, o (sin activo) el primer reactivo instalado de esta plataforma.
     QString repo = activo_;
     if (repo.isEmpty()) repo = instaladoDeTipo("reactivo");
-    if (repo.isEmpty()) {
-        if (falta != nullptr) *falta = tr("No hay un modelo local: bajalo en Configuración → Modelos locales.");
-        return {};
-    }
-    if (const QString f = archivoDe(repo); !f.isEmpty()) return f;
+    // (Sin ninguno: abajo, el que conviene bajar.)
+    if (const QString f = repo.isEmpty() ? QString() : archivoDe(repo); !f.isEmpty()) return f;
     // MLX (la Mac): su versión GGUF, si el catálogo la tiene.
     QString hermano = repo;
     hermano.replace(QRegularExpression("-mlx-q4$"), "-GGUF");
@@ -325,7 +322,9 @@ QString ModelosLocales::ggufParaChat(const QString& pedido, QString* falta, QStr
         if (repoParaBajar != nullptr) *repoParaBajar = elegido;
         return {};
     }
-    if (falta != nullptr) *falta = tr("El modelo local activo (%1) no tiene versión GGUF para el chat.").arg(repo);
+    if (falta != nullptr)
+        *falta = repo.isEmpty() ? tr("No hay un modelo local: bajalo en Configuración → Modelos locales.")
+                                : tr("El modelo local activo (%1) no tiene versión GGUF para el chat.").arg(repo);
     return {};
 }
 

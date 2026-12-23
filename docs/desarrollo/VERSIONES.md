@@ -28,6 +28,7 @@ Sin eso se compila `versiones/completa`, el programa de siempre.
 | `interfaz` | `operador`, una de `src/app/qml/interfaces/` (`Minima`) o un `.qml` al lado del archivo (`interfaz/Clase.qml`) |
 | `excluir` | ids de [módulos](../funciones/MODULOS.md) que no trae. Opcional |
 | `plantillas` | ids de escenario (`assets/idiomas/es/guias/escenarios`) de las plantillas que ofrece. Opcional: todas |
+| `asistente` | el motor con el que arranca el asistente (`local`, `claude-cuenta`… de `agent/AgentViewModel.cpp`). La primera vez se instala y se prende solo; `local` además baja su modelo (2,6 GB). Lo que elija el operador le gana. Opcional: lo prende uno |
 | `iconos` | carpeta con los mismos nombres que `assets/icons`; lo que falte sale de ahí. Opcional |
 
 Las plantillas propias van en `plantillas/<idioma>/<nombre>/`, al lado del archivo, con la forma
