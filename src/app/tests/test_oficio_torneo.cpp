@@ -240,6 +240,9 @@ void sabadoDeInferiores() {
     CHECK(partidoN(s.v(), 1)["tantos"].size() == 1, "queda el que vale");
     s.m.ahoraMs += 3600000;
     s("siguiente", {{"arranca", true}});
+    CHECK(partidoN(s.v(), 1)["vivoSeg"] == 65 && partidoN(s.v(), 1)["tantos"][0]["vivoSeg"] == 65 &&
+              partidoN(s.v(), 1)["videoSeg"].is_null(),
+          "la página abre el video en el partido o en el gol; sin grabación, no inventa");
     CHECK(s.v()["privado"]["capitulos"] ==
               "0:00 Comienzo\n1:05 Unión Sur - Villa Luro\n1:11:05 Norte - Racing",
           "los minutos para la descripción de YouTube");

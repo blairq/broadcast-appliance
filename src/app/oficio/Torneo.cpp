@@ -370,6 +370,8 @@ json partidoNuevo(const json& d, const char* fase, int ronda, json local, json v
             {"video", ""},
             {"empezoMs", 0},
             {"terminoMs", 0},
+            {"vivoSeg", nullptr}, ///< en qué segundo del vivo y de la grabación empezó
+            {"videoSeg", nullptr},
             {"vivoDesdeMs", 0}, ///< el vivo en el que empezó, para saber en qué minuto del video está
             {"tiempo", ""},
             {"tantos", json::array()},
@@ -765,10 +767,23 @@ int tiemposAntes(const Deporte& dep, const std::string& tiempo) {
     return n;
 }
 
+/// En qué segundo del vivo y de la grabación pasó esto: la página abre el video ahí.
+void enElVideo(json& x, const Momento& m) {
+    const auto seg = [&](std::int64_t desde) {
+        return desde > 0 && m.ahoraMs >= desde ? json((m.ahoraMs - desde) / 1000) : json(nullptr);
+    };
+    x["vivoSeg"] = seg(m.transmiteDesdeMs);
+    x["videoSeg"] = seg(m.grabaDesdeMs);
+}
+
 void ponerTiempo(json& d, json& p, const std::string& t, const Momento& m) {
     const Deporte& dep = deporteDe(d);
     const std::int64_t ahora = m.ahoraMs;
-    if (p.value("empezoMs", 0LL) == 0) p["empezoMs"] = ahora, p["vivoDesdeMs"] = m.transmiteDesdeMs;
+    if (p.value("empezoMs", 0LL) == 0) {
+        p["empezoMs"] = ahora;
+        p["vivoDesdeMs"] = m.transmiteDesdeMs;
+        enElVideo(p, m);
+    }
     pararReloj(p, ahora);
     p["tiempo"] = t;
     if (t == "ET" || t == dep.tiempos.back()) return;
@@ -880,8 +895,9 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
     }
     if (accion == "borrar_resultado") {
         const json limpio = partidoNuevo(d, "", 0, {}, {});
-        for (const char* k : {"estado", "tantosLocal", "tantosVisitante", "penales", "motivo", "empezoMs",
-                              "terminoMs", "vivoDesdeMs", "tiempo", "tantos", "tarjetas", "reloj"})
+        for (const char* k :
+             {"estado", "tantosLocal", "tantosVisitante", "penales", "motivo", "empezoMs", "terminoMs",
+              "vivoDesdeMs", "vivoSeg", "videoSeg", "tiempo", "tantos", "tarjetas", "reloj"})
             p[k] = limpio[k];
         if (d["enJuego"] == p["id"]) d["enJuego"] = "";
         return {};
@@ -920,6 +936,7 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
                                {"minuto", minuto},
                                {"tipo", texto(a, "tipo")},
                                {"vale", vale}});
+        enElVideo(p["tantos"].back(), m);
         return {};
     }
     if (accion == "quitar_tanto") {
@@ -1109,6 +1126,13 @@ json vista(const json& d, const Momento& m) {
                 sigue[texto(p[lado], "gana")] = {{"partido", p["id"]}, {"lado", lado}};
     const auto oNulo = [](const std::string& s) { return s.empty() ? json(nullptr) : json(s); };
     json tarjetas = json::object(), anotados = json::object();
+    // El video que muestra la página es el del último vivo: los minutos de una fecha anterior no son de ese.
+    std::int64_t ultimoVivo = 0;
+    for (const auto& p : d["partidos"])
+        ultimoVivo = std::max(ultimoVivo, p.value("vivoDesdeMs", std::int64_t{0}));
+    const auto delUltimoVivo = [&](const json& p) {
+        return p.value("vivoDesdeMs", std::int64_t{0}) == ultimoVivo;
+    };
     const auto partido = [&](const json& p) {
         const std::string id = texto(p, "id");
         const auto conNombre = [&](const json& lista) {
@@ -1130,6 +1154,8 @@ json vista(const json& d, const Momento& m) {
             const char* suyo = (texto(t, "lado") == "local") != contra ? "local" : "visitante";
             t["quien"] = quienSeVe(d, c.equipo(p[suyo]), texto(t, "quien"));
             t["tipo"] = texto(t, "tipo");
+            for (const char* k : {"vivoSeg", "videoSeg"})
+                t[k] = delUltimoVivo(p) ? t.value(k, json(nullptr)) : json(nullptr);
             tantos.push_back(t);
         }
         return json{{"id", id},
@@ -1151,6 +1177,8 @@ json vista(const json& d, const Momento& m) {
                     {"tantos", tantos},
                     {"motivo", texto(p, "motivo")},
                     {"video", texto(p, "video")},
+                    {"vivoSeg", delUltimoVivo(p) ? p.value("vivoSeg", json(nullptr)) : json(nullptr)},
+                    {"videoSeg", delUltimoVivo(p) ? p.value("videoSeg", json(nullptr)) : json(nullptr)},
                     {"sigue", sigue.count(id) ? sigue[id] : json(nullptr)}};
     };
     json rondas = json::array(), grupos = json::array(), tercero = nullptr, equipos = json::array();
