@@ -92,7 +92,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 92
-                    radius: 10
+                    radius: Theme.redondeo(10)
                     color: Theme.velo(0.05)
                     border.color: Theme.glassBorder
                     ColumnLayout {
@@ -214,7 +214,7 @@ Item {
                 readonly property bool actual: !!tarjeta.f && tarjeta.f.documento === modelData.id
                 width: Math.min(130, lista.height * 0.72)
                 height: lista.height
-                radius: 8
+                radius: Theme.redondeo(8)
                 color: actual ? Qt.alpha(Theme.accent, 0.18) : (dma.containsMouse ? Theme.velo(0.08) : Theme.velo(0.04))
                 border.color: actual ? Theme.accent : Theme.glassBorder
                 ColumnLayout {
@@ -224,7 +224,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 3
-                        color: "white"
+                        color: Theme.textoEnVideo
                         clip: true
                         Image {
                             anchors.fill: parent

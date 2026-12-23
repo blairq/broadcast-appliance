@@ -33,7 +33,7 @@ escenas::Conmutador& conmutadorDe(escenas::Conmutadores& cs, const std::string& 
 /// dueño, con el turno: "" o el error.
 std::string armarRepeticionEn(AppRuntime& rt, escenas::Conmutadores& cs, const std::string& archivo,
                               const std::string& salida) {
-    static const std::string kEscena = "Repetición", kFuente = "Repetición (clip)";
+    static const std::string kEscena = kEscenaRepeticion, kFuente = "Repetición (clip)";
     ApiMotor& e = rt.engine();
     const auto escenas = e.sceneNames();
     if (std::find(escenas.begin(), escenas.end(), kEscena) == escenas.end() && !rt.addScene(kEscena)) return rt.lastError();
@@ -412,6 +412,13 @@ void EscenasViewModel::repetirUi() {
     repetir({}, true, [this](const QString& archivo, const QString& e, bool) {
         if (archivo.isEmpty()) return emit notify(e, "error");
         emit notify(e.isEmpty() ? tr("Repetición armada: dale TAKE.") : e, e.isEmpty() ? "ok" : "error");
+    });
+}
+
+void EscenasViewModel::repetirAlAireUi() {
+    repetir({}, true, [this](const QString& archivo, const QString& e, bool armada) {
+        if (armada) return takeScene(escenaRepeticion());
+        emit notify(archivo.isEmpty() || !e.isEmpty() ? e : tr("La repetición no quedó lista."), "error");
     });
 }
 

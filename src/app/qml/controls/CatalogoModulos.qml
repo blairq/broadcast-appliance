@@ -80,7 +80,7 @@ CatalogoBuscable {
                 Text { visible: String(tj.datos.elemento).indexOf("gl") === 0; text: "GPU"; color: "#ef4444"; font { pixelSize: 9; weight: Font.Bold } }
             }
             Text { Layout.fillWidth: true; text: tj.datos.titulo || tj.datos.nombre; color: Theme.text; elide: Text.ElideRight; font { pixelSize: 14; weight: Font.DemiBold } }
-            Text { Layout.fillWidth: true; text: tj.datos.elemento; color: Theme.textFaint; elide: Text.ElideRight; font { pixelSize: 10; family: "Menlo" } }
+            Text { Layout.fillWidth: true; text: tj.datos.elemento; color: Theme.textFaint; elide: Text.ElideRight; font { pixelSize: 10; family: Theme.mono } }
             Text {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 text: tj.datos.para || tj.datos.descripcion || ""
@@ -106,7 +106,7 @@ CatalogoBuscable {
                     Layout.fillWidth: true
                     spacing: 2
                     Text { Layout.fillWidth: true; text: det.d.titulo || det.d.nombre || ""; color: Theme.text; wrapMode: Text.WordWrap; font { pixelSize: 21; weight: Font.DemiBold } }
-                    Text { text: (det.d.elemento || "") + "  ·  " + (det.d.nombre || ""); color: Theme.textFaint; font { pixelSize: 11; family: "Menlo" } }
+                    Text { text: (det.d.elemento || "") + "  ·  " + (det.d.nombre || ""); color: Theme.textFaint; font { pixelSize: 11; family: Theme.mono } }
                 }
                 Text { text: det.d.categoria || ""; color: det.col; font { pixelSize: 12; weight: Font.DemiBold } }
             }
@@ -190,7 +190,7 @@ CatalogoBuscable {
                     required property var modelData
                     Layout.fillWidth: true; Layout.leftMargin: 22; Layout.rightMargin: 22
                     spacing: 12
-                    Text { Layout.preferredWidth: 170; text: modelData.name; color: Theme.text; elide: Text.ElideRight; font { pixelSize: 12; family: "Menlo" } }
+                    Text { Layout.preferredWidth: 170; text: modelData.name; color: Theme.text; elide: Text.ElideRight; font { pixelSize: 12; family: Theme.mono } }
                     Text {
                         Layout.preferredWidth: 150
                         color: Theme.textFaint; font.pixelSize: 11; elide: Text.ElideRight

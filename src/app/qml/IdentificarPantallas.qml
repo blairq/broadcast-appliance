@@ -56,7 +56,7 @@ Item {
             width: modelData.ancho; height: modelData.alto
             visibility: raiz.completa ? Window.FullScreen : Window.Windowed
             visible: true
-            color: "#0b0d12"
+            color: Theme.cajaDeVideo
             flags: raiz.completa ? (Qt.Window | Qt.FramelessWindowHint)
                                  : (Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 
@@ -64,7 +64,7 @@ Item {
                 anchors.centerIn: parent
                 width: Math.min(parent.width * 0.5, 520)
                 height: width * 0.62
-                radius: 28
+                radius: Theme.redondeo(28)
                 color: Qt.alpha(Theme.accent, 0.92)
                 Column {
                     anchors.centerIn: parent
@@ -72,14 +72,14 @@ Item {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: cartel.modelData.orden
-                        color: "white"
+                        color: Theme.textoEnVideo
                         font { family: Theme.font; pixelSize: Math.round(parent.parent.height * 0.42)
                                weight: Font.Bold }
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: cartel.modelData.nombre
-                        color: "white"
+                        color: Theme.textoEnVideo
                         font { family: Theme.font; pixelSize: 26; weight: Font.DemiBold }
                     }
                     Text {

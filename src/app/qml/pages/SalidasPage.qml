@@ -19,6 +19,7 @@ Rectangle {
     id: page
     color: Theme.bg
     property real leftInset: 92
+    AbrePanel { pagina: "salidas"; pieza: page; paneles: ({ destino: nuevoDestino }) }
     /// Los colores para elegir (el de fábrica de cada salida es uno de estos).
     readonly property var paleta: ["#e53935", "#1e88e5", "#43a047", "#fdd835", "#8e24aa", "#fb8c00", "#00acc1", "#d81b60"]
     readonly property var nueva: Studio.salidas.nueva
