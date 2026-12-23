@@ -291,7 +291,7 @@ Votacion::Apertura consorcio(bool secreta) {
     a.secreta = secreta;
     a.vinculante = a.ponderada = true;
     // Ana trae los poderes de Beto y Ceci; Dino vota por él.
-    a.habilitados["ANA222"] = {"Ana", {{"ana", "Ana", Votacion::pesoDe(10.1)}, {"beto", "Beto", Votacion::pesoDe(20.2)}, {"ceci", "Ceci", Votacion::pesoDe(5)}}};
+    a.habilitados["ANA222"] = {"Ana", {{"ana", "Ana", Votacion::pesoDe(10.1)}, {"beto", "Beto", Votacion::pesoDe(20.2), true}, {"ceci", "Ceci", Votacion::pesoDe(5), true}}};
     a.habilitados["DINO22"] = {"Dino", {{"dino", "Dino", Votacion::pesoDe(30)}}};
     a.podian = 10;
     a.podianPeso = Votacion::pesoDe(100);
@@ -353,7 +353,7 @@ void poderes_y_pesos() {
     // Dos códigos que traen al mismo socio: una sola boleta.
     Votacion x;
     a = consorcio(false);
-    a.habilitados["DINO22"].boletas.push_back({"beto", "Beto", Votacion::pesoDe(20.2)});
+    a.habilitados["DINO22"].boletas.push_back({"beto", "Beto", Votacion::pesoDe(20.2), true});
     x.abrir(a);
     x.votar("t1", "ANA222", 0);
     x.votar("t2", "DINO22", 1);

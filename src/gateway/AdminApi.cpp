@@ -906,9 +906,9 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
                 if (h.contains("boletas") && h["boletas"].is_array()) {
                     for (const json& b : h["boletas"])
                         if (b.is_object())
-                            v.boletas.push_back({b.value("id", std::string()), b.value("nombre", std::string()), peso(b, "peso", 1)});
+                            v.boletas.push_back({b.value("id", std::string()), b.value("nombre", std::string()), peso(b, "peso", 1), b.value("poder", false)});
                 } else {
-                    v.boletas.push_back({{}, nombre, Votacion::kPesoUno});
+                    v.boletas.push_back({{}, nombre, Votacion::kPesoUno, false});
                 }
                 a.habilitados[h["codigo"].get<std::string>()] = std::move(v);
             }

@@ -190,7 +190,7 @@ void Votacion::ponerHabilitadosSinLock(const Votantes& hs) {
             const std::string clave = b.id.empty() ? dueno : marcaDe("socio", b.id);
             if (b.id.empty()) propia = false;
             // Un socio, una boleta, la traiga quien la traiga (emplace no pisa).
-            boletas.emplace(clave, Emitible{b.nombre, dueno, std::max<std::int64_t>(0, b.peso), b.nombre != v.nombre});
+            boletas.emplace(clave, Emitible{b.nombre, dueno, std::max<std::int64_t>(0, b.peso), b.poder});
         }
     }
     boletas_ = std::move(boletas);
@@ -436,6 +436,10 @@ json Votacion::estadoSinLock() const {
         for (const auto& [clave, b] : boletas_)
             if (votos_.find(clave) == votos_.end()) faltan.push_back(b.nombre);
         e["faltanVotar"] = faltan;
+        // Cerrada: con lo que la prueba (la huella y los comprobantes del historial), para el acta.
+        if (!abierta_ && !historial_.empty() && historial_.back().value("desdeMs", std::int64_t{0}) == desdeMs_)
+            for (const char* k : {"n", "anterior", "huella", "comprobantes"})
+                if (historial_.back().contains(k)) e[k] = historial_.back()[k];
     }
     return e;
 }

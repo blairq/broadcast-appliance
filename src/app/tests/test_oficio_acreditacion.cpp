@@ -150,6 +150,7 @@ void actaYPrivacidad() {
         CHECK(publica.find(x) == std::string::npos, "la página no lleva nombres");
     CHECK(s("todos_afuera") && s.v()["presentes"] == 0 && s.v()["privado"]["miembros"].size() == 3 && s.v()["asuntos"][0]["estado"] == "pendiente",
           "después del ensayo queda la lista");
+    CHECK(s("votacion", {{"votacion", v}}) && s.v()["asuntos"][0]["estado"] == "pendiente", "la votación del ensayo no vuelve");
 }
 } // namespace
 

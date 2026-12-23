@@ -59,6 +59,7 @@ json vacio() {
             {"constituida", nullptr},
             {"cerrada", nullptr},
             {"movimientos", json::array()},
+            {"ensayoHastaMs", 0},
             {"asuntos", json::array()}};
 }
 
@@ -257,7 +258,8 @@ json urna(const Cuenta& c) {
             if (!bs.is_array()) bs = json::array();
             bs.push_back({{"id", texto(x, "id")},
                           {"nombre", u.empty() ? texto(x, "nombre") : texto(x, "nombre") + " (" + u + ")"},
-                          {"peso", pondera ? aNumero(p) : 1.0}});
+                          {"peso", pondera ? aNumero(p) : 1.0},
+                          {"poder", !suya}});
         }
     json hs = json::array();
     for (auto& [id, boletas] : por) {
@@ -578,6 +580,7 @@ std::string votacion(json& d, const json& a, const Momento& m) {
     const json v = a.value("votacion", json::object());
     if (!v.is_object() || texto(v, "modo") != "formal" || logico(v, "abierta") || !logico(v, "vinculante", true))
         return traducir("oficio", "Solo va al acta una votación formal ya cerrada.");
+    if (largo(v, "desdeMs") > 0 && largo(v, "desdeMs") <= largo(d, "ensayoHastaMs")) return {}; // la del ensayo
     for (const json& x : d["asuntos"]) {
         if (x["votacion"].is_object() && largo(x["votacion"], "desdeMs") == largo(v, "desdeMs")) return {}; // ya estaba
         for (const json& y : x["anteriores"])
@@ -752,6 +755,7 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
             x["estado"] = "pendiente", x["resultado"] = "", x["veredicto"] = "", x["elegido"] = "", x["votos"] = nullptr,
             x["votacion"] = nullptr, x["anteriores"] = json::array();
         d["enSegunda"] = false, d["constituida"] = nullptr, d["cerrada"] = nullptr, d["movimientos"] = json::array();
+        d["ensayoHastaMs"] = m.ahoraMs;
         return {};
     }
     return noConozco(accion);
@@ -831,7 +835,7 @@ json avisos(const Cuenta& c, const EstadoQuorum& q) {
     if (deben > 0 && c.deudor.empty())
         decir("deben", llenar(traducir("oficio", "%1 deben y falta decir si votan: mientras tanto, votan."), {std::to_string(deben)}));
     if (repetidos > 0)
-        decir("repetidos", llenar(traducir("oficio", "%1 unidades son de alguien que ya figura: se toman como de la misma persona."),
+        decir("repetidos", llenar(traducir("oficio", "Hay unidades con el mismo dueño (%1): se toman como de una sola persona."),
                                   {std::to_string(repetidos)}));
     if (c.voto == "coeficiente" || c.voto == "doble")
         for (const json& x : c.d["asuntos"])
@@ -957,7 +961,14 @@ std::string T(const char* s, std::initializer_list<std::string> v) { return llen
 std::string num(double x) {
     std::string s = json(redondear(x)).dump();
     if (s.size() > 2 && s.compare(s.size() - 2, 2, ".0") == 0) s.resize(s.size() - 2);
+    //: un número con decimales, como se escribe en este idioma (se usa el separador)
+    const std::string modelo = T("1,5");
+    if (const auto punto = s.find('.'); punto != std::string::npos && modelo.size() == 3) s[punto] = modelo[1];
     return s;
+}
+std::string fecha(const std::string& dia) {
+    //: una fecha: %1 es el año, %2 el mes y %3 el día, en números
+    return dia.size() == 10 ? T("%3/%2/%1", {dia.substr(0, 4), dia.substr(5, 2), dia.substr(8, 2)}) : dia;
 }
 std::string p(const std::string& t) { return t.empty() ? std::string() : "<p>" + h(t) + "</p>\n"; }
 std::string fila(std::initializer_list<std::string> cs, const char* celda = "td") {
@@ -1043,13 +1054,13 @@ json acta(const json& d, const Momento& m) {
     if (!texto(mesa, "tipo").empty()) titulo += " " + texto(mesa, "tipo");
     std::string o = "<h1>" + h(titulo) + "</h1>\n";
     o += p(texto(mesa, "entidad"));
-    o += p(T("Fecha: %1.", {dia}) + (texto(mesa, "lugar").empty() ? "" : " " + T("Lugar: %1.", {texto(mesa, "lugar")})));
+    o += p(T("Fecha: %1.", {fecha(dia)}) + (texto(mesa, "lugar").empty() ? "" : " " + T("Lugar: %1.", {texto(mesa, "lugar")})));
     if (!texto(mesa, "convocatoria").empty()) o += "<h2>" + h(T("Convocatoria")) + "</h2>\n" + p(texto(mesa, "convocatoria"));
     o += "<h2>" + h(T("Constitución")) + "</h2>\n";
     if (con.is_null())
         o += p(T("La asamblea no llegó a constituirse."));
     else
-        o += p(T("A las %1, en %2, quedó constituida con %3 presentes y %4 representados sobre %5 (%6 %). Hacía falta %7 %.",
+        o += p(T("A las %1, en %2, quedó constituida: %3 presentes y %4 por poder, sobre %5 (%6 %). Hacía falta %7 %.",
                  {texto(con, "hora"), convocatoriaTexto(logico(con, "segunda")), std::to_string(entero(con, "presentes")),
                   std::to_string(entero(con, "representados")), std::to_string(entero(con, "total")), num(decimal(con, "porcentaje")),
                   (logico(d[logico(con, "segunda") ? "segunda" : "primera"], "masUno") ? T("más de %1", {num(decimal(con, "necesario"))})
@@ -1106,10 +1117,9 @@ json acta(const json& d, const Momento& m) {
     if (!texto(mesa, "observaciones").empty()) o += "<h2>" + h(T("Observaciones")) + "</h2>\n" + p(texto(mesa, "observaciones"));
     if (!d["cerrada"].is_null()) o += p(T("Sin más asuntos que tratar, la asamblea terminó a las %1.", {texto(d["cerrada"], "hora")}));
     std::vector<std::string> firman;
-    if (!texto(mesa, "preside").empty()) firman.push_back(texto(mesa, "preside") + "\n" + T("Presidencia"));
-    if (!texto(mesa, "secretaria").empty()) firman.push_back(texto(mesa, "secretaria") + "\n" + T("Secretaría"));
+    firman.push_back(texto(mesa, "preside") + "\n" + T("Presidencia"));
+    firman.push_back(texto(mesa, "secretaria") + "\n" + T("Secretaría"));
     for (const std::string& f : lineas(texto(mesa, "firmantes"))) firman.push_back(f);
-    if (firman.empty()) firman = {T("Presidencia"), T("Secretaría")};
     for (const std::string& f : firman) o += "<span class=\"firma\">" + h(f) + "</span>\n";
     return {{"nombre", "acta-" + dia + ".html"}, {"texto", pagina(titulo, o)}};
 }

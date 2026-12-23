@@ -93,6 +93,7 @@ class Votacion {
         std::string id;     ///< el socio (su id del padrón); vacío = el del código
         std::string nombre;
         std::int64_t peso = kPesoUno;
+        bool poder = false; ///< es de otro, que le dio su poder (no otra unidad suya)
     };
     /// Quien vota con un código: lo suyo (si le corresponde) y lo que representa.
     struct Votante {

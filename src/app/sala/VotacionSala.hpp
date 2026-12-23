@@ -52,6 +52,9 @@ class VotacionSala {
                       bool secreta, bool enVivo, Listo listo,
                       const nlohmann::json& regla = nlohmann::json::object());
     void cerrar(Listo listo);
+    /// Qué hacer con una formal que ya cerró (va al acta). Puede llegar más de una vez con la
+    /// misma: se reconoce por su `desdeMs`.
+    void setAlCerrar(std::function<void(const nlohmann::json& votacion)> f) { *alCerrar_ = std::move(f); }
     /// Llegó o se fue alguien (o dio un poder): si hay una formal abierta, la urna se entera.
     void padronCambio(Listo listo);
     /// Mostrar el resultado mientras está abierta.
@@ -69,6 +72,8 @@ class VotacionSala {
     /// La última respuesta de la sala: hay una formal abierta. Compartida con las respuestas,
     /// que pueden llegar después que este objeto.
     std::shared_ptr<bool> formalAbierta_ = std::make_shared<bool>(false);
+    std::shared_ptr<std::function<void(const nlohmann::json&)>> alCerrar_ =
+        std::make_shared<std::function<void(const nlohmann::json&)>>();
 };
 
 } // namespace ba::app::sala
