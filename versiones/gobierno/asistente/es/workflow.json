@@ -348,6 +348,19 @@
           "comprueba": "Dice «Están todos. Se puede proclamar.». Leer en voz alta los votos cargados antes de seguir."
         },
         {
+          "id": "tablero",
+          "nombre": "Mostrar la votación en la pantalla",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Con la votación abierta, poner el tablero en lo que se ve. Hasta que se proclama muestra cuántos votaron, no qué votaron; al proclamar aparecen los votos y el resultado. No se ofrece en una votación secreta ni en una sesión reservada. Los colores y la forma se eligen una vez, en «Avanzado…», «Rótulos».",
+          "toca": "«Mostrar el tablero», abajo de las bancas. Después, «Volver a la sala».",
+          "resultado": "Quien mira desde afuera entiende qué se vota y cómo salió.",
+          "comprueba": "El tablero dice el asunto y la mayoría que hace falta. Después de proclamar, se lo deja unos segundos y se vuelve a la sala."
+        },
+        {
           "id": "proclamar",
           "nombre": "Proclamar el resultado",
           "quien": [
@@ -380,7 +393,7 @@
           ],
           "pantalla": "Sesionar",
           "que": "Anotar lo que no queda en ningún botón: aclaraciones, inserciones y quién interrumpe. Las horas de apertura, votos y entradas ya se registran solas.",
-          "toca": "El guion y el uso de la palabra, para saber quién habla y desde cuándo.",
+          "toca": "«Uso de la palabra», para saber quién habla y desde cuándo.",
           "resultado": "Notas cortas, porque los números ya están.",
           "comprueba": "Cada inserción pedida tiene el nombre de quien la pidió y el punto."
         },
@@ -592,8 +605,19 @@
           "que": "Abrirlo en YouTube: que siga público, que el principio y el final estén bien y que no haya un aviso por música. No recortar el principio: el enlace de cada expediente abre el video en su minuto.",
           "toca": "El enlace del vivo, en el navegador. Los avisos por música se ven en YouTube Studio.",
           "resultado": "El video de la sesión, completo y público.",
-          "comprueba": "Se abre desde otra cuenta. En la página, «Ver ese momento de la sesión» de un expediente cae donde se empezó a tratar.",
-          "falta": "Un video cortado y aparte por cada expediente: hoy cada uno abre el video completo en su minuto."
+          "comprueba": "Se abre desde otra cuenta. En la página, «Ver ese momento de la sesión» de un expediente cae donde se empezó a tratar."
+        },
+        {
+          "id": "videos",
+          "nombre": "Separar un video por expediente",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Terminar",
+          "que": "Con la grabación terminada, separarla en un archivo por cada punto tratado, para mandarle a un periodista o a un vecino solo lo que pidió. Tarda poco, porque no vuelve a comprimir. Lo reservado y los cuartos intermedios quedan afuera, y la grabación entera no se toca.",
+          "toca": "En «Un video por tema», «Separar en … videos», y después «Abrir la carpeta».",
+          "resultado": "Un video por punto, con su número, su expediente y su título.",
+          "comprueba": "Abrir el primero y el último: empiezan y terminan donde corresponde. Si un punto no tiene video, al lado dice por qué. Mirar entero el que se trató cerca de una sesión reservada antes de mandarlo."
         },
         {
           "id": "publicar",

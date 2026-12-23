@@ -107,9 +107,10 @@ Guiada {
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Cortá la transmisión, hacé el acta y publicá lo decidido para que cualquiera lo encuentre."),
           piezas: [
-            [ { que: "trabajo:MesaSesion", titulo: qsTr("La sesión"), ancho: 1 },
-              { que: "control:PanelInformes", titulo: qsTr("Informe de la sesión"), ancho: 1 } ],
-            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-              { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 1 } ] ] }
+            [ { que: "trabajo:MesaSesion", titulo: qsTr("La sesión"), ancho: 7, alto: 1 },
+              { que: "trabajo:VideosPorParte", titulo: qsTr("Un video por tema"), ancho: 7, alto: 1 } ],
+            [ { que: "control:PanelInformes", titulo: qsTr("Informe de la sesión"), ancho: 6 } ],
+            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 9 },
+              { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 9 } ] ] }
     ]
 }

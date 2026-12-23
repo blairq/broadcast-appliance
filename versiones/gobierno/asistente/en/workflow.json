@@ -348,6 +348,19 @@
           "comprueba": "It says \"All votes are in. Ready to announce.\" Read the votes aloud before moving on."
         },
         {
+          "id": "tablero",
+          "nombre": "Show the vote on screen",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "With the vote open, put the board on screen. Until the result is announced it shows how many have voted, not how; once announced, the votes and the result appear. It is not offered in a secret ballot or a closed sitting. Colors and layout are chosen once, under \"Advanced…\", \"Lower thirds\".",
+          "toca": "\"Show the vote board\", below the seats. Then \"Back to the chamber\".",
+          "resultado": "People watching from outside understand what is being voted and how it ended.",
+          "comprueba": "The board shows the matter and the majority it needs. After the announcement, leave it up a few seconds and go back to the chamber."
+        },
+        {
           "id": "proclamar",
           "nombre": "Announce the result",
           "quien": [
@@ -380,7 +393,7 @@
           ],
           "pantalla": "Hold the sitting",
           "que": "Write down what no button records: clarifications, insertions and who interrupts. The times of opening, votes and arrivals are already recorded.",
-          "toca": "The rundown and the speakers' list, to know who is speaking and since when.",
+          "toca": "\"Speakers' list\", to know who is speaking and since when.",
           "resultado": "Short notes, because the numbers are already there.",
           "comprueba": "Each requested insertion has the name of who asked for it and the item."
         },
@@ -592,8 +605,19 @@
           "que": "Open it on YouTube: it must still be public, with the beginning and the end right and no notice about music. Do not trim the beginning: each file's link opens the video at its minute.",
           "toca": "The live event's link, in the browser. Music notices are shown in YouTube Studio.",
           "resultado": "The video of the sitting, complete and public.",
-          "comprueba": "It opens from another account. On the page, \"Watch that part of the meeting\" on a file lands where its discussion began.",
-          "falta": "A separate video cut for each file: today each one opens the full video at its minute."
+          "comprueba": "It opens from another account. On the page, \"Watch that part of the meeting\" on a file lands where its discussion began."
+        },
+        {
+          "id": "videos",
+          "nombre": "Split one video per file",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Finish",
+          "que": "Once the recording has ended, split it into one file per item debated, to send a reporter or a resident only what they asked for. It is quick, because nothing is compressed again. Closed sessions and recesses are left out, and the full recording is not touched.",
+          "toca": "Under \"One video per item\", \"Split into … videos\", then \"Open the folder\".",
+          "resultado": "One video per item, with its number, its file and its title.",
+          "comprueba": "Open the first and the last: they begin and end where they should. If an item has no video, the reason is next to it. Watch the whole of any item debated close to a closed session before sending it."
         },
         {
           "id": "publicar",

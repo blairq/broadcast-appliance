@@ -119,6 +119,16 @@ QtObject {
         function encargar(t) { studio.anotar("asistente:" + t) }
         function send(t) {}
     }
+    // Los plugins. `plugins.lista` con {id, estado: "corriendo"} y `plugins.valores` ({id: {…}}) dibujan uno en marcha.
+    property QtObject plugins: QtObject {
+        property var lista: []
+        property var valores: ({})
+        property var tarjetasVideo: []
+        signal respuesta(string id, string control, string texto, bool ok)
+        function copiarEjemplo(ejemplo, id) { return true }
+        function prender(id, si) {}
+        function controlUi(id, control, args) {}
+    }
     property QtObject informes: QtObject {
         signal cambio()
         property var plantillas: [{ id: "acta", nombre: "Acta de la sesión" }, { id: "votaciones", nombre: "Votaciones" }]
@@ -215,9 +225,9 @@ QtObject {
     }
     property QtObject ordenDelDia: QtObject {
         property var puntos: [
-            { n: 1, titulo: "Lectura y aprobación del acta anterior", expediente: "", estado: "tratado", resultado: "" },
-            { n: 2, titulo: "Presupuesto de obras del segundo semestre", expediente: "118/26", estado: "votado", resultado: "Aprobado: 6 a favor, 2 en contra, 1 abstención" },
-            { n: 3, titulo: "Bicisenda en la avenida San Martín, entre Belgrano y la costanera", expediente: "123/26", estado: "en_tratamiento", resultado: "", mayoria: "absoluta_miembros" },
+            { n: 1, titulo: "Lectura y aprobación del acta anterior", inicio_ms: 1, expediente: "", estado: "tratado", resultado: "" },
+            { n: 2, titulo: "Presupuesto de obras del segundo semestre", inicio_ms: 1, expediente: "118/26", estado: "votado", resultado: "Aprobado: 6 a favor, 2 en contra, 1 abstención" },
+            { n: 3, titulo: "Bicisenda en la avenida San Martín, entre Belgrano y la costanera", inicio_ms: 1, expediente: "123/26", estado: "en_tratamiento", resultado: "", mayoria: "absoluta_miembros" },
             { n: 4, titulo: "Emergencia hídrica en los barrios del oeste", expediente: "131/26", estado: "pendiente", resultado: "" },
             { n: 5, titulo: "Convenio con la universidad", expediente: "97/26", estado: "pendiente", resultado: "" }]
         property var actual: puntos[2]

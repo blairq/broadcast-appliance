@@ -22,6 +22,8 @@ Which body and what kind of sitting, the day and time of the notice, the agenda 
 - "We are voting": `sesion_votacion`: `abrir` with the exact text and the majority, `votar` or `contar` what they dictate, and `proclamar` only once the chair has announced it. Read the totals first. On a tie, ask how the chair voted.
 - "It was entered wrong": before announcing, correct the vote. Afterwards, `votacion_resultado_oficial` with `anular` and the reason: nothing is erased.
 - "Show who is speaking": `banca_al_aire`. Check the name and bloc on the lower third.
+- "Show the vote": the scene with the `tablero-votacion` graphic. Its values fill in by themselves; do not type them. If they want another look, change the graphic's `forma`, `tema` or `parcial` with `grafico_actualizar`. Do not use it in a secret ballot.
+- "Make me one video per file": once the recording has ended, `plugin_desde_ejemplo` and `plugin_activar` for `videos-por-parte` if it is not on, then `plugin_control` with `cortar`; `estado` says how it is going and why an item has no video.
 - "Write the minutes": `evento_acta`. It is a draft: mark what is missing, do not fill in votes or names.
 - "Publish the decisions": `sesion_accion` with `publicar`, once the sitting is adjourned and the minutes checked. Never after a rehearsal.
 
