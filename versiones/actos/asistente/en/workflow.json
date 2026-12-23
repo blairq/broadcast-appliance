@@ -314,9 +314,9 @@
             "operador",
             "locutor"
           ],
-          "pantalla": "Names",
+          "pantalla": "Work",
           "que": "Show the name and title when each official starts to speak, in the order given by the head.",
-          "toca": "The name in the list and \"Show on screen\". After a few seconds, \"Hide the name\" in \"Work\".",
+          "toca": "On the right, under \"Officials\": \"Show\" and, after a few seconds, \"Hide\".",
           "resultado": "Each person, with the right name and title.",
           "comprueba": "The screen in the hall shows the title, not the group."
         },
@@ -437,10 +437,10 @@
             "operador",
             "organizador"
           ],
-          "pantalla": "Names",
+          "pantalla": "Work",
           "cuando": "Someone tells you, or you see it on the screen.",
           "que": "Correct it right away: if it is on screen, it changes at once. Have the announcer say it again correctly and apologise to the family afterwards.",
-          "toca": "The name in the list, the \"Name, as shown on screen\" field and ENTER.",
+          "toca": "\"Correct this name\", type it right and ENTER. If they have already gone, in the \"Names\" list.",
           "resultado": "It is right on the screen, on the page and in the recording's minutes.",
           "comprueba": "It is corrected on the screen in the hall."
         },

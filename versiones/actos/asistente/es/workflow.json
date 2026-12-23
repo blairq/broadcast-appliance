@@ -314,9 +314,9 @@
             "operador",
             "locutor"
           ],
-          "pantalla": "Nombres",
+          "pantalla": "Trabajo",
           "que": "Mostrar nombre y cargo cuando cada autoridad empieza a hablar, en el orden que dio la dirección.",
-          "toca": "El nombre en la lista y «Mostrar en pantalla». A los pocos segundos, «Sacar el nombre» en «Trabajo».",
+          "toca": "A la derecha, en «Autoridades»: «Mostrar» y, a los pocos segundos, «Sacar».",
           "resultado": "Cada persona, con su nombre y su cargo bien puestos.",
           "comprueba": "En la pantalla del salón se lee el cargo, no el grupo."
         },
@@ -437,10 +437,10 @@
             "operador",
             "organizador"
           ],
-          "pantalla": "Nombres",
+          "pantalla": "Trabajo",
           "cuando": "Alguien avisa, o se ve en la pantalla.",
           "que": "Corregirlo ya, sin esperar: si está en pantalla, cambia en el acto. Que el locutor lo repita bien y pedir disculpas a la familia después.",
-          "toca": "El nombre en la lista, el campo «Nombre, como sale en pantalla» y ENTER.",
+          "toca": "«Corregir este nombre», escribirlo bien y ENTER. Si ya pasó, en la lista de «Nombres».",
           "resultado": "Queda bien en la pantalla, la página y el minuto de la grabación.",
           "comprueba": "Se lee corregido en la pantalla del salón."
         },

@@ -16,6 +16,11 @@ Bloque {
         for (const g of v.grupos || []) for (const p of g.personas) if (p.estado === "ausente" && p.seLlama) l.push(p)
         return l
     }
+    readonly property var autoridades: {
+        const l = []
+        for (const g of v.grupos || []) for (const p of g.personas) if (!p.seLlama) l.push(p)
+        return l
+    }
     property string error: ""
     function hacer(accion, datos) { error = Studio.oficio.hacer(accion, datos || {}) }
     dato: v.total > 0 ? qsTr("%1 de %2").arg(v.van || 0).arg(v.total) : ""
@@ -42,7 +47,7 @@ Bloque {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
             spacing: 3
             Text { Layout.fillWidth: true; elide: Text.ElideRight; text: alguien.arriba
-                   color: alguien.letra; opacity: 0.85; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
+                   color: alguien.letra; opacity: alguien.grande ? 1 : 0.85; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
                 text: alguien.p ? alguien.p.nombre : ""
@@ -58,7 +63,7 @@ Bloque {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
                 visible: text !== ""
                 text: alguien.p ? [alguien.p.grupo, alguien.p.mencion, alguien.p.nota].filter(x => x).join(" · ") : ""
-                color: alguien.letra; opacity: 0.85; font { family: Theme.font; pixelSize: 14 }
+                color: alguien.letra; opacity: alguien.grande ? 1 : 0.85; font { family: Theme.font; pixelSize: 14 }
             }
             Rectangle {
                 visible: !!alguien.p && alguien.p.imagen === "no"
@@ -91,6 +96,31 @@ Bloque {
             width: hoja.width
             spacing: 10
             Alguien { visible: !!raiz.actual; p: raiz.actual; arriba: qsTr("En pantalla"); grande: true }
+            // Un nombre mal escrito se arregla acá mismo, sin salir de la pantalla de trabajo.
+            GlassButton {
+                visible: !!raiz.actual && !correccion.visible
+                text: qsTr("Corregir este nombre")
+                onClicked: { correccion.de = raiz.actual.id; correccion.text = raiz.actual.nombre; correccion.forceActiveFocus(); correccion.selectAll() }
+            }
+            TextField {
+                id: correccion
+                property string de: "" // a quién se corrige: aunque pase el que sigue, no se le cambia a otro
+                visible: de !== ""
+                Layout.fillWidth: true
+                implicitHeight: 46; leftPadding: 12
+                color: Theme.text; selectByMouse: true
+                font { family: Theme.font; pixelSize: 17 }
+                background: Rectangle { radius: 12; color: Theme.field; border { width: 2; color: Theme.text } }
+                Accessible.name: qsTr("El nombre bien escrito. ENTER lo cambia en pantalla")
+                onAccepted: { if (text.trim() !== "") raiz.hacer("editar", { id: de, nombre: text }); de = "" }
+                Keys.onEscapePressed: de = ""
+            }
+            Text {
+                visible: correccion.visible
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                text: qsTr("ENTER lo cambia en pantalla. ESC lo deja como está.")
+                color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+            }
             Alguien { visible: !!raiz.sigue; p: raiz.sigue; arriba: raiz.v.van > 0 || raiz.actual ? qsTr("Sigue") : qsTr("Empieza por") }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
@@ -117,17 +147,36 @@ Bloque {
                 text: qsTr("No vino: saltear a quien sigue")
                 onClicked: raiz.hacer("ausente", { id: raiz.sigue.id })
             }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-                GlassButton { Layout.fillWidth: true; implicitHeight: 46; letra: 15; text: qsTr("Anterior"); enabled: raiz.v.van > 0; onClicked: raiz.hacer("anterior") }
-                GlassButton { Layout.fillWidth: true; implicitHeight: 46; letra: 15; text: qsTr("Sacar el nombre"); enabled: !!raiz.actual; onClicked: raiz.hacer("ocultar") }
+            GlassButton {
+                Layout.fillWidth: true; implicitHeight: 46; letra: 15
+                visible: !!raiz.actual
+                text: qsTr("Sacar el nombre")
+                onClicked: raiz.hacer("ocultar")
             }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 visible: raiz.error !== ""
                 text: raiz.error
                 color: Theme.live; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+            }
+
+            // Quien habla: su nombre y su cargo, cuando empieza. Durante la entrega no están: ahí manda la fila.
+            Text { visible: discursos.count > 0; Layout.topMargin: 6; text: qsTr("Autoridades")
+                   color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 17; weight: Font.Bold } }
+            Repeater {
+                id: discursos
+                model: raiz.v.van > 0 && raiz.sigue ? [] : raiz.autoridades
+                delegate: RowLayout {
+                    id: autoridad
+                    required property var modelData
+                    readonly property bool puesta: !!raiz.actual && raiz.actual.id === modelData.id
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: autoridad.modelData.nombre
+                           color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+                    GlassButton { text: autoridad.puesta ? qsTr("Sacar") : qsTr("Mostrar"); active: autoridad.puesta
+                                  onClicked: raiz.hacer(autoridad.puesta ? "ocultar" : "llamar", { id: autoridad.modelData.id }) }
+                }
             }
 
             Text { visible: despues.count > 0; Layout.topMargin: 6; text: qsTr("Después")

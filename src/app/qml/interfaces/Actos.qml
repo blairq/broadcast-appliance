@@ -13,7 +13,7 @@ Guiada {
         if (e.van > 0 && e.siguiente) {
             const n = e.siguiente.nombre
             return { texto: qsTr("Nombrar a %1").arg(n.length > 28 ? n.slice(0, 27) + "…" : n), icono: "→", activo: true, hace: () => Studio.oficio.hacer("siguiente", {}),
-                     anterior: () => Studio.oficio.hacer("anterior", {}) }
+                     anterior: { texto: qsTr("Anterior"), hace: () => Studio.oficio.hacer("anterior", {}) } }
         }
         if (e.van > 0 && e.actual)
             return { texto: qsTr("Terminar la entrega"), icono: "✓", activo: true,
@@ -70,7 +70,7 @@ Guiada {
         { titulo: qsTr("Himno y música"),
           ayuda: qsTr("Poné en orden el himno y la música de los ingresos."),
           piezas: [
-            { que: "control:PanelPlaylist", titulo: qsTr("Música"), ancho: 2 },
+            { que: "control:PanelPlaylist", titulo: qsTr("Música"), ancho: 3 },
             { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
         { titulo: qsTr("Pantallas"),
           ayuda: qsTr("Elegí qué se ve en cada pantalla del salón y armá la página de las familias."),
