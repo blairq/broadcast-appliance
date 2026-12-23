@@ -57,10 +57,16 @@ void escribir(const QString& ruta, const QByteArray& b) {
 }
 json objeto(const QString& ruta) { return json::parse(leer(ruta).toStdString(), nullptr, false); }
 
+/// Si hay un servidor que responde: no alcanza con conectarse (en macOS, waitForConnected dio
+/// true con el puerto recién cerrado y sin nadie escuchando).
 bool contesta(quint16 puerto) {
     QTcpSocket s;
     s.connectToHost("127.0.0.1", puerto);
-    return s.waitForConnected(500);
+    if (!s.waitForConnected(500)) return false;
+    s.write("GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
+    QByteArray r;
+    while (!r.contains("401") && s.waitForReadyRead(2000)) r += s.readAll();
+    return r.contains("401");
 }
 
 /// El opencode de mentira: anota cómo lo lanzaron y contesta 401 en el puerto pedido.
