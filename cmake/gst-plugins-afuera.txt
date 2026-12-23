@@ -1,0 +1,83 @@
+# Plugins de GStreamer que no van en el programa (cmake/BaGStreamer.cmake los saltea al instalar).
+#
+# La primera vez que se abre una instalación, GStreamer carga cada plugin para armar su lista:
+# cada uno de más alarga ese arranque. Acá van solo los que no usa nadie: ni el código, ni las
+# plantillas, ni el catálogo de módulos, ni la apertura automática de archivos y direcciones.
+# tests/test_gst_plugins_afuera.py frena si algo empieza a usar uno de estos elementos.
+#
+# <plugin, sin «gst» ni «libgst»>: <sus elementos>
+
+# Servicios de la nube, IA y transportes que no se ofrecen (WebRTC va por el gateway, NDI por libNoIDea)
+aws: awspolly awss3hlssink awss3putobjectsink awss3sink awss3src awstranscribeparse awstranscriber awstranscriber2 awstranslate rusotos3sink rusotos3src
+dtls: dtlsdec dtlsenc dtlssrtpdec dtlssrtpdemux dtlssrtpenc
+elevenlabs: elevenlabssynthesizer
+mpegtslive: mpegtslivesrc
+ndi: ndideviceprovider ndisink ndisinkcombiner ndisrc ndisrcdemux
+nice: nicesink nicesrc
+quinn: quinnquicdemux quinnquicmux quinnquicsink quinnquicsrc quinnroqdemux quinnroqmux quinnwtclientsrc quinnwtserversink
+raptorq: raptorqdec raptorqenc
+reqwest: reqwesthttpsrc
+rsrtsp: rtspsrc2
+rswebrtc: awskvswebrtcsink janusvrwebrtcsink janusvrwebrtcsrc livekitwebrtcsink livekitwebrtcsrc webrtcsink webrtcsrc whipclientsink whipserversrc
+rtspclientsink: rtspclientsink
+sctp: sctpdec sctpenc
+togglerecord: togglerecord
+webrtc: webrtcbin
+webrtcdsp: webrtcdsp webrtcechoprobe
+webrtchttp: whepsrc whipsink
+
+# Codificadores y contenedores que ninguna salida usa
+asfmux: asfmux asfparse rtpasfpay
+dvbsubenc: dvbsubenc
+fmp4: cmafmux dashmp4mux isofmp4mux onviffmp4mux
+gif: gifenc
+hlsmultivariantsink: hlsmultivariantsink
+hlssink3: hlscmafsink hlssink3
+mp4: isomp4mux onvifmp4mux
+rav1e: rav1enc
+rspng: rspngenc
+svtav1: svtav1enc
+svtjpegxs: svtjpegxsdec svtjpegxsenc
+x265: x265enc
+xingmux: xingmux
+y4menc: y4menc
+
+# Decodificadores repetidos: el mismo formato lo abre otro de más rango (vorbisdec, flacdec, avdec_ffv1)
+claxon: claxondec
+ffv1: ffv1dec
+lewton: lewtondec
+
+# Edición no lineal, piezas sueltas y herramientas de desarrollo
+aes: aesdec aesenc
+audiolatency: audiolatency
+audiovisualizers: spacescope spectrascope synaescope wavescope
+ges: gesdemux gessrc
+goom: goom
+goom2k1: goom2k1
+insertbin: insertbin
+ipcpipeline: ipcpipelinesink ipcpipelinesrc ipcslavepipeline
+json: jsongstenc jsongstparse
+mse: msesrc
+netsim: netsim
+nle: nlecomposition nleoperation nlesource nleurisource
+originalbuffer: originalbufferrestore originalbuffersave
+proxy: proxysink proxysrc
+regex: regex
+rsanalytics: onvifmeta2relationmeta relationmeta2onvifmeta
+rstracers: buffer-lateness pad-push-timings pcap-writer queue-levels
+sbc: sbcdec sbcenc
+siren: sirendec sirenenc
+streamgrouper: streamgrouper
+switchbin: switchbin
+textahead: textahead
+textwrap: textwrap
+threadshare: ts-appsrc ts-audiotestsrc ts-blocking-adapter ts-input-selector ts-intersink ts-intersrc ts-jitterbuffer ts-proxysink ts-proxysrc ts-queue ts-rtpdtmfsrc ts-tcpclientsrc ts-udpsink ts-udpsrc
+transcode: transcodebin uritranscodebin
+uriplaylistbin: uriplaylistbin
+
+# Se sacan del registro apenas arranca (platform/GstEntorno.hpp): meten código de terceros en el proceso
+asio: asiodeviceprovider asiosink asiosrc
+directshow: dshowvdec dshowadec
+
+# Necesitan otro programa instalado en la PC
+jack: jackaudiosink jackaudiosrc
