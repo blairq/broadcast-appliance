@@ -50,6 +50,7 @@
 #include "mcp/McpEventoTools.hpp"
 #include "mcp/McpTemaTools.hpp"
 #include "mcp/McpHttp.hpp"
+#include "mcp/McpOficioTools.hpp"
 #include "mcp/McpPreguntaTools.hpp"
 #include "mcp/McpToolsCommon.hpp"
 #include "platform/Instancia.hpp"
@@ -1168,6 +1169,7 @@ void McpService::registerTools() {
     // Las preguntas del publico: viven en B, y esto es el lado de A que las
     // modera (ver McpPreguntaTools.cpp).
     registerPreguntaTools(core_, vm_, rt_);
+    registerOficioTools(core_, vm_);
 
     AppRuntime& rt = rt_;
     InterfazMcp& vm = vm_;
