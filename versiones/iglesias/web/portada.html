@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es" data-ev="publico">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{titulo}}</title>
+  <meta name="description" content="{{descripcion}}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{titulo}}" />
+  <meta property="og:description" content="{{descripcion}}" />
+  <link rel="stylesheet" href="/evento/_/oficio.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="/evento/_/propio/estilo.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <!-- La página de la celebración: una sola para antes, durante y después. Las secciones se llenan
+       solas con lo que se carga en el programa (pagina.js) y las que no tienen nada no se ven. -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/vivo.js" defer></script>
+  <script src="/evento/_/oficio.js" defer></script>
+  <script src="/evento/_/propio/pagina.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido" data-i18n="Saltar al contenido">Saltar al contenido</a>
+  <div class="aviso" data-vivo-si="aviso" data-vivo="aviso" hidden></div>
+
+  <header class="portada">
+    <h1 data-vivo="nombre">{{titulo}}</h1>
+    <div data-parte><div data-caja="cabeza"></div></div>
+  </header>
+
+  <nav class="indice" aria-label="Secciones" data-i18n-aria-label="Secciones">
+    <a href="#celebracion" data-i18n="La celebración">La celebración</a>
+    <a href="#avisos" data-i18n="Avisos">Avisos</a>
+    <a href="#proximas" data-i18n="Horarios">Horarios</a>
+    <a href="#colaborar" data-i18n="Colaborar">Colaborar</a>
+    <a href="#anteriores" data-i18n="Volver a ver">Volver a ver</a>
+    <a href="#lugar" data-i18n="Dónde es">Dónde es</a>
+  </nav>
+
+  <main id="contenido">
+    <section id="celebracion" class="celebracion">
+      <div class="mirar" data-vivo-si="vivos" hidden>
+        <h2 class="oculto-visual" data-i18n="El video">El video</h2>
+        <div data-vivo="reproductor"></div>
+        <nav class="plataformas" data-vivo="vivos" aria-label="Verla en cada plataforma" data-i18n-aria-label="Verla en cada plataforma"></nav>
+      </div>
+      <div class="seguir">
+        <div data-parte hidden><div data-caja="todavia"></div></div>
+        <div class="ahora" data-parte hidden><div data-caja="ahora" aria-live="polite"></div></div>
+        <div class="hoja" data-parte hidden>
+          <div class="hoja-cabeza">
+            <h2 data-i18n="El orden de la celebración">El orden de la celebración</h2>
+            <div data-caja="letra"></div>
+          </div>
+          <div data-caja="orden"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="avisos" hidden>
+      <h2 data-i18n="Avisos">Avisos</h2>
+      <div data-caja="avisos"></div>
+    </section>
+
+    <section id="proximas" hidden>
+      <h2 data-i18n="Próximas celebraciones">Próximas celebraciones</h2>
+      <div data-caja="proximas"></div>
+    </section>
+
+    <section id="colaborar" class="colaborar" hidden>
+      <h2 data-i18n="Cómo colaborar">Cómo colaborar</h2>
+      <div data-caja="colaborar"></div>
+    </section>
+
+    <section id="anteriores" hidden>
+      <h2 data-i18n="Para volver a ver">Para volver a ver</h2>
+      <div data-caja="anteriores"></div>
+    </section>
+
+    <section id="lugar" hidden>
+      <h2 data-i18n="Dónde es">Dónde es</h2>
+      <div data-caja="lugar"></div>
+    </section>
+  </main>
+
+  <footer class="pie"><p data-i18n="Esta página se actualiza sola. No hace falta volver a cargarla.">Esta página se actualiza sola. No hace falta volver a cargarla.</p></footer>
+</body>
+</html>

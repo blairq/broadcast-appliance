@@ -39,7 +39,7 @@ Window {
     // Para ventana_listar / ventana_captura (MCP).
     objectName: "ba:lienzo:" + lienzoId
     title: qsTr("Broadcast Appliance — Distribución, monitor %1").arg(orden)
-    color: "black"
+    color: Theme.cajaDeVideo
     flags: Qt.Window | Qt.FramelessWindowHint | (encima ? Qt.WindowStaysOnTopHint : 0)
     minimumWidth: 1
     minimumHeight: 1
@@ -147,8 +147,8 @@ Window {
         anchors { top: parent.top; right: parent.right; margins: 16 }
         width: filaSalida.implicitWidth + 24
         height: filaSalida.implicitHeight + 16
-        radius: 10
-        color: Qt.rgba(0, 0, 0, 0.75)
+        radius: Theme.redondeo(10)
+        color: Theme.sobreVideo(0.75)
         border.color: Theme.glassBorder
         opacity: mostrar ? 1 : 0
         visible: opacity > 0

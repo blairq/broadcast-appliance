@@ -1,0 +1,119 @@
+{
+ "nombre": "Celebración del domingo",
+ "bajada": "Con la comunidad reunida y con quienes la siguen desde su casa.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-40m",
+ "arrancoMs": "@-38m",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "titulo": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": ""
+  }
+ ],
+ "info": {
+  "presenta": "Comunidad del Puente",
+  "lugar": "Casa de la Comunidad",
+  "direccion": "Calle de los Tilos 480",
+  "mapa": "https://www.openstreetmap.org/",
+  "contacto": "secretaria@ejemplo.org",
+  "avisos": [
+   {
+    "titulo": "Ropero solidario",
+    "texto": "Los martes de 15 a 18. Hacen falta frazadas y zapatillas de chicos."
+   },
+   {
+    "titulo": "Ensayo del coro",
+    "texto": "Los jueves a las 19. No hace falta saber leer música."
+   }
+  ],
+  "proximos": [
+   {
+    "titulo": "Celebración de la semana",
+    "dia": "@hoy+3",
+    "hora": "19:00"
+   },
+   {
+    "titulo": "Celebración del domingo",
+    "dia": "@hoy+7",
+    "hora": "10:00"
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "Celebración del domingo pasado",
+    "dia": "@hoy-7",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "colaborarTexto": "Con la colecta se paga el gas del comedor de los sábados.",
+  "colaborarDato": "comunidad.del.puente"
+ },
+ "oficio": {
+  "tipo": "cancionero",
+  "v": 1,
+  "datos": {
+   "orden": [
+    {
+     "id": "o1",
+     "tipo": "momento",
+     "titulo": "Bienvenida",
+     "cita": "",
+     "partes": []
+    },
+    {
+     "id": "o2",
+     "tipo": "canto",
+     "titulo": "Noche de paz",
+     "cita": "",
+     "partes": [
+      "Noche de paz, noche de amor,\ntodo duerme en derredor.",
+      "Entre los astros que esparcen su luz\nbella anunciando al niñito Jesús",
+      "brilla la estrella de paz,\nbrilla la estrella de paz."
+     ]
+    },
+    {
+     "id": "o3",
+     "tipo": "lectura",
+     "titulo": "Primera lectura",
+     "cita": "Isaías 9, 1-6",
+     "partes": []
+    },
+    {
+     "id": "o4",
+     "tipo": "canto",
+     "titulo": "Canto de la comunidad",
+     "cita": "",
+     "partes": []
+    },
+    {
+     "id": "o5",
+     "tipo": "momento",
+     "titulo": "Mensaje",
+     "cita": "",
+     "partes": []
+    },
+    {
+     "id": "o6",
+     "tipo": "momento",
+     "titulo": "Oración en silencio",
+     "cita": "",
+     "partes": []
+    },
+    {
+     "id": "o7",
+     "tipo": "canto",
+     "titulo": "Canto de despedida",
+     "cita": "",
+     "partes": []
+    }
+   ],
+   "actual": {
+    "item": "o2",
+    "parte": 1
+   }
+  }
+ }
+}

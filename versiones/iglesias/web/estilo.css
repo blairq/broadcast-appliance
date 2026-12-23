@@ -1,0 +1,67 @@
+/* OurWorship: la hoja que se reparte en la puerta, con el video al lado y la letra grande. */
+html { --cuerpo: 1; }
+h1, h2, h3 { font-weight: 400; }
+.oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.portada { --vivo: #ff7466; position: relative; isolation: isolate; color: var(--sp); background: var(--principal) var(--ilustracion) right 72% / cover no-repeat;
+  min-height: min(52vh, 440px); display: flex; flex-direction: column; justify-content: end;
+  padding: clamp(40px, 9vw, 104px) var(--lado) clamp(32px, 6vw, 72px); }
+.portada::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--principal) 92%, transparent) 30%, color-mix(in srgb, var(--principal) 12%, transparent) 85%); }
+.portada h1 { font-size: clamp(2.3rem, 6vw, 4.2rem); max-width: 15ch; }
+.portada p { margin-top: 14px; font-size: 1.15rem; }
+.portada .falta { font-size: 1.5rem; }
+.portada .falta .num { font-weight: 700; }
+
+/* Con lugar, el video queda quieto a la izquierda mientras se sigue la hoja. */
+.celebracion { display: grid; gap: 32px; }
+.mirar { min-width: 0; }
+.seguir { min-width: 0; }
+@media (min-width: 960px) {
+  .celebracion:has(.mirar:not([hidden])) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: start; }
+  .mirar { position: sticky; top: 72px; }
+}
+/* En el celular, el video queda arriba y la letra pasa por abajo. */
+@media (max-width: 959px) and (min-height: 560px) {
+  .celebracion { padding-top: 0; }
+  .mirar > [data-vivo="reproductor"] { position: sticky; top: 52px; z-index: 4; margin: 0 calc(-1 * var(--lado)); }
+  .celebracion .reproductor { border-radius: 0; }
+  .mirar { display: contents; }
+}
+
+.todavia { color: var(--t2); font-size: 1.15rem; }
+.ahora { border-left: 4px solid var(--a); padding: 4px 0 4px 20px; margin-bottom: 40px; }
+.ahora h3 { font-size: calc(1.6rem * var(--cuerpo)); }
+.ceja { font-weight: 700; color: var(--k); margin-bottom: 6px; }
+.cita { color: var(--t2); }
+.letra { font-size: calc(1.25rem * var(--cuerpo)); line-height: 1.5; white-space: pre-line; }
+.ahora .letra { margin-top: 14px; }
+
+.hoja-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 12px; }
+.hoja-cabeza h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); }
+.tamano { display: flex; gap: 8px; }
+.tamano .boton { min-width: 52px; padding: 8px 12px; }
+.tamano .boton:disabled { opacity: 0.4; cursor: default; }
+
+.orden li { border-top: 1px solid var(--l); }
+.orden li:last-child { border-bottom: 1px solid var(--l); }
+.orden summary, .orden .renglon { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 13px 0; min-height: 48px; font-size: calc(1.06rem * var(--cuerpo)); }
+.orden summary { cursor: pointer; list-style: none; position: relative; padding-right: 36px; }
+.orden summary::-webkit-details-marker { display: none; }
+.orden summary::after { content: ""; position: absolute; right: 8px; top: 20px; width: 9px; height: 9px; border: solid var(--t2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.orden details[open] summary::after { transform: rotate(-135deg); top: 25px; }
+.orden .actual .titulo { font-weight: 700; }
+.orden .paso { color: var(--t2); }
+.orden .va { background: var(--a); color: var(--sa); font-size: 0.85rem; font-weight: 700; padding: 1px 10px; border-radius: 99px; }
+.orden .letra { padding: 0 0 20px; }
+.orden .letra p + p { margin-top: 0.9em; }
+.orden .va-aca { box-shadow: -14px 0 0 var(--f), -18px 0 0 var(--a); }
+
+.colaborar { background: var(--c); }
+.contacto { margin-top: 18px; }
+/* En el celular el texto pisa la ilustración: se oscurece pareja para que se lea. */
+@media (max-width: 719px) {
+  .portada { min-height: 0; }
+  .portada::before { background: color-mix(in srgb, var(--principal) 78%, transparent); }
+  .todavia { padding-top: 32px; }
+}

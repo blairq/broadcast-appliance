@@ -135,9 +135,9 @@ Rectangle {
             height: ini.dato.ancha ? parent.height : parent.height * 0.5
             gradient: Gradient {
                 orientation: ini.dato.ancha ? Gradient.Horizontal : Gradient.Vertical
-                GradientStop { position: 0; color: Qt.rgba(0.02, 0.06, 0.12, 0.5) }
-                GradientStop { position: 0.6; color: Qt.rgba(0.02, 0.06, 0.12, 0.38) }
-                GradientStop { position: 1; color: Qt.rgba(0.02, 0.06, 0.12, 0) }
+                GradientStop { position: 0; color: Theme.sobreVideo(0.5) }
+                GradientStop { position: 0.6; color: Theme.sobreVideo(0.38) }
+                GradientStop { position: 1; color: Theme.sobreVideo(0) }
             }
         }
         ColumnLayout {
@@ -145,16 +145,16 @@ Rectangle {
             y: ini.dato.ancha ? Math.min(30, parent.height * 0.09) : 34
             width: ini.dato.ancha ? Math.min(480, parent.width * 0.42) : parent.width - 2 * x
             spacing: ini.dato.ancha ? 10 : 14
-            Letra { Layout.fillWidth: true; text: Qt.application.name; color: "white"; font.weight: Font.Bold }
+            Letra { Layout.fillWidth: true; text: Qt.application.name; color: Theme.textoEnVideo; font.weight: Font.Bold }
             Titulo {
                 Layout.fillWidth: true
                 Layout.topMargin: ini.dato.ancha ? 4 : 10
                 text: ini.dato.titulo
-                color: "white"
+                color: Theme.textoEnVideo
                 wrapMode: Text.WordWrap
                 font.pixelSize: ini.width < 1150 ? 38 : 50
             }
-            Letra { Layout.fillWidth: true; text: ini.dato.bajada; color: "white"; wrapMode: Text.WordWrap; font.pixelSize: 18 }
+            Letra { Layout.fillWidth: true; text: ini.dato.bajada; color: Theme.textoEnVideo; wrapMode: Text.WordWrap; font.pixelSize: 18 }
         }
     }
 
@@ -163,7 +163,7 @@ Rectangle {
         y: ini.dato.ancha ? 18 : ini.height - height - 20
         z: 2
         width: elegirTema.width + 20; height: elegirTema.height + 16; radius: height / 2
-        color: Qt.rgba(0, 0, 0, 0.42)
+        color: Theme.sobreVideo(0.42)
         ElegirTema {
             id: elegirTema
             anchors.centerIn: parent
@@ -346,7 +346,7 @@ Rectangle {
                         Layout.fillWidth: true
                         spacing: 8
                         Rectangle { implicitWidth: 9; implicitHeight: 9; radius: 5
-                                    color: ini.agente && ini.agente.running ? "#1f9d55" : ini.c.tenue }
+                                    color: ini.agente && ini.agente.running ? Theme.ok : ini.c.tenue }
                         Letra {
                             Layout.fillWidth: true; color: ini.c.tenue; font.pixelSize: 14
                             text: !ini.agente ? "" : ini.agente.running ? qsTr("Asistente listo")

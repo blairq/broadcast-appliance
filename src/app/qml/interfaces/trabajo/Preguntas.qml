@@ -47,7 +47,7 @@ Bloque {
             readonly property color letra: puesta ? Theme.sobre(Theme.destacado) : Theme.text
             width: ListView.view.width
             height: cuerpo.implicitHeight + 22
-            radius: 14
+            radius: Theme.redondeo(14)
             color: puesta ? Theme.destacado : Theme.panel
             ColumnLayout {
                 id: cuerpo

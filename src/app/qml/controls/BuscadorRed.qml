@@ -167,7 +167,7 @@ Popup {
                             required property var modelData
                             Layout.fillWidth: true
                             Text { text: modelData.codigo === 200 ? "✓" : modelData.codigo === 401 ? "🔒" : "✗"; color: modelData.codigo === 200 ? Theme.ok : Theme.textDim; font.pixelSize: 12 }
-                            Text { Layout.fillWidth: true; Layout.preferredWidth: 1; elide: Text.ElideMiddle; text: modelData.url + "  (" + modelData.perfil + ")"; color: Theme.textDim; font { pixelSize: 11; family: "Menlo" } }
+                            Text { Layout.fillWidth: true; Layout.preferredWidth: 1; elide: Text.ElideMiddle; text: modelData.url + "  (" + modelData.perfil + ")"; color: Theme.textDim; font { pixelSize: 11; family: Theme.mono } }
                             Text { text: modelData.estado + (modelData.codec ? " · " + modelData.codec : ""); color: Theme.textFaint; font.pixelSize: 11 }
                         }
                     }
