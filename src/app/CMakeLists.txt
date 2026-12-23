@@ -2143,7 +2143,7 @@ endif()
     # Studio.oficio sin motor ni sala: guardar, deshacer, publicar.
     add_executable(test_oficio_vm tests/test_oficio_vm.cpp)
     target_include_directories(test_oficio_vm PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(test_oficio_vm PRIVATE ba_app_ui ba_app_oficio ba_app_graficos ba_app_emision ba_app_sala ba_app_base ba_core Qt6::Core Qt6::Gui Qt6::Network)
+    target_link_libraries(test_oficio_vm PRIVATE ${BA_APP_BIBLIOTECAS} ba_core Qt6::Core Qt6::Gui Qt6::Network)
     set_target_properties(test_oficio_vm PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_oficio_vm COMMAND test_oficio_vm)
     add_executable(test_orden_del_dia tests/test_orden_del_dia.cpp)
