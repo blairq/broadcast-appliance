@@ -70,7 +70,7 @@ set(BA_HAVE_ROSTROS OFF)
 if(BA_HAVE_ORT AND EXISTS "${BA_ROSTROS_DIR}/modelos/yunet.onnx")
     set(BA_HAVE_ROSTROS ON)
 else()
-    list(FILTER BA_CORE_SOURCES EXCLUDE REGEX ".*/rostros/.*")
+    list(FILTER BA_CORE_SOURCES EXCLUDE REGEX ".*/rostros/(Rostros|Personas)\\.cpp$") # Ocultar.cpp no los necesita
 endif()
 
 add_library(ba_core STATIC ${BA_CORE_SOURCES})
