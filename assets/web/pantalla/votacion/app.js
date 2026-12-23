@@ -32,7 +32,9 @@
     // él se muestran las opciones sin números: la gente tiene que saber qué
     // está votando aunque todavía no pueda ver cómo va.
     const res = v.resultado || null;
-    const total = res ? Math.max(1, res.reduce((a, o) => a + o.votos, 0)) : 1;
+    // Por coeficiente decide el peso: la barra va con él.
+    const cuanto = (o) => (o.peso !== undefined ? o.peso : o.votos);
+    const total = res ? res.reduce((a, o) => a + cuanto(o), 0) || 1 : 1;
 
     const cont = $("opciones");
     cont.textContent = "";
@@ -46,13 +48,13 @@
       n.textContent = texto;
       const c = document.createElement("span");
       c.className = "n";
-      c.textContent = res ? res[i].votos : "";
+      c.textContent = !res ? "" : res[i].votos + (res[i].peso !== undefined ? " · " + res[i].peso.toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + " %" : "");
       fila.append(n, c);
       const riel = document.createElement("div");
       riel.className = "riel";
       const lleno = document.createElement("div");
       lleno.className = "lleno";
-      lleno.style.width = res ? Math.round((res[i].votos / total) * 100) + "%" : "0";
+      lleno.style.width = res ? Math.round((cuanto(res[i]) / total) * 100) + "%" : "0";
       riel.appendChild(lleno);
       o.append(fila, riel);
       cont.appendChild(o);

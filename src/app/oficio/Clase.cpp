@@ -10,15 +10,21 @@ namespace ba::app::oficio {
 namespace {
 using ba::i18n::traducir;
 
-/// El minuto del video en que arranca lo que está pasando. Queda guardado: sirve con el programa
-/// cerrado, para mandarle al que faltó el tema que se perdió. Si se vuelve al tema, vale la primera vez.
+/// El minuto en que arranca lo que está pasando, en la grabación y en el vivo (que empiezan en momentos
+/// distintos). Queda guardado: sirve con el programa cerrado, para mandarle al que faltó el tema que se
+/// perdió. Si se vuelve al tema, vale la primera vez.
 void anotarVideo(json& momentos, const Momento& m) {
-    if (m.grabaDesdeMs <= 0) return;
-    for (auto& x : momentos)
-        if (texto(x, "estado") == "actual" && entero(x, "videoSeg", -1) < 0) {
-            x["videoSeg"] = std::max<std::int64_t>(0, x.value("empezoMs", 0LL) - m.grabaDesdeMs) / 1000;
+    for (auto& x : momentos) {
+        if (texto(x, "estado") != "actual") continue;
+        const auto anotar = [&](const char* clave, std::int64_t desdeMs) {
+            if (desdeMs <= 0 || entero(x, clave, -1) >= 0) return false;
+            x[clave] = std::max<std::int64_t>(0, x.value("empezoMs", 0LL) - desdeMs) / 1000;
+            return true;
+        };
+        if (anotar("videoSeg", m.grabaDesdeMs))
             x["video"] = m.grabaArchivo.substr(m.grabaArchivo.find_last_of("/\\") + 1);
-        }
+        anotar("vivoSeg", m.transmiteDesdeMs);
+    }
 }
 
 /// El plan es el guion que el docente ya armó: se copia de ahí, así no lo escribe dos veces.
@@ -135,7 +141,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     if (accion == "reiniciar") { // la misma clase para otro curso: el plan, los materiales y la tarea quedan
         for (auto& x : d["momentos"]) {
             x["estado"] = "pendiente", x["empezoMs"] = 0, x["terminoMs"] = 0;
-            x.erase("videoSeg"), x.erase("video");
+            x.erase("videoSeg"), x.erase("video"), x.erase("vivoSeg");
         }
         d["consigna"] = nullptr;
         d["alumnos"] = json::array();
@@ -249,13 +255,15 @@ json vista(const json& d, const Momento& m) {
         if (entero(x, "videoSeg", -1) >= 0 && x.value("empezoMs", 0LL) > desde)
             desde = x.value("empezoMs", 0LL), ultimo = texto(x, "video");
     for (const auto& x : d["momentos"]) {
-        const int video = entero(x, "videoSeg", -1);
+        const int video = texto(x, "video") == ultimo ? entero(x, "videoSeg", -1) : -1;
+        const int vivo = entero(x, "vivoSeg", -1);
         momentos.push_back({{"id", x["id"]},
                             {"titulo", x["titulo"]},
                             {"minutos", x["minutos"]},
                             {"estado", x["estado"]},
-                            {"videoSeg", video < 0 ? json(nullptr) : json(video)}});
-        if (video >= 0 && texto(x, "video") == ultimo) temas += mmss(video) + " " + texto(x, "titulo") + "\n";
+                            {"videoSeg", video < 0 ? json(nullptr) : json(video)},
+                            {"vivoSeg", vivo < 0 ? json(nullptr) : json(vivo)}});
+        if (video >= 0) temas += mmss(video) + " " + texto(x, "titulo") + "\n";
         tiempos[texto(x, "id")] = {
             {"empezoMs", x["empezoMs"]}, {"terminoMs", x["terminoMs"]}, {"video", texto(x, "video")}};
         total += entero(x, "minutos");

@@ -5,7 +5,7 @@
   "paquete": "OurSigns",
   "repositorio": "broadcast-appliance/oursigns",
   "interfaz": "Senaletica",
-  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch", "youtube"],
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "prompter", "pruebas", "publico", "totems", "twitch", "youtube"],
   "asistente": "elegir",
   "plantillas": ["senaletica", "menu", "sala-espera"]
 }

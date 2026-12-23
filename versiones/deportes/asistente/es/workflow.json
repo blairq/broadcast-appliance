@@ -1,76 +1,156 @@
 {
-  "titulo": "Una fecha, del fixture a la tabla",
-  "objetivo": "Que quien no pudo ir a la cancha sepa quién juega, cómo van y cómo fue cada gol.",
-  "resultado": "El partido transmitido y grabado, el resultado cargado y la tabla al día.",
+  "titulo": "Una jornada, de la lista de equipos al campeón",
+  "objetivo": "Que quien no pudo ir a la cancha vea el partido, sepa cómo van y entienda cómo sigue la llave, con una sola persona a cargo.",
+  "resultado": "Los partidos transmitidos y grabados, los resultados en manos de la liga, y la tabla y la llave al día en la página.",
   "roles": [
     {
       "id": "operador",
       "nombre": "Operador",
-      "que": "Maneja cámaras, marcador y repeticiones. Muchas veces está solo."
+      "que": "Transmite desde el borde de la cancha con una notebook. Casi siempre está solo y tiene diez minutos entre partido y partido."
     },
     {
-      "id": "relator",
-      "nombre": "Relator",
-      "que": "Relata en la cancha o a distancia, con su enlace."
+      "id": "organizador",
+      "nombre": "Delegado de la liga",
+      "que": "Trae los equipos y el reglamento, y a la noche necesita los resultados."
     },
     {
       "id": "planillero",
       "nombre": "Planillero",
-      "que": "Anota goles, tarjetas y cambios. Si no hay, lo hace el operador."
+      "que": "Lleva los goles y las tarjetas al lado de la cancha. Si no hay, lo hace el operador."
     },
     {
-      "id": "organizador",
-      "nombre": "Organizador",
-      "que": "Define los equipos, el fixture y cómo se puntúa."
+      "id": "arbitro",
+      "nombre": "Árbitro",
+      "que": "Tiene la última palabra: confirma el resultado y corrige un gol mal anotado."
+    },
+    {
+      "id": "relator",
+      "nombre": "Relator",
+      "que": "Relata en la cancha o a distancia, con un enlace. Puede ser su primera vez con un micrófono."
     }
   ],
   "etapas": [
     {
-      "id": "antes",
-      "nombre": "Antes",
+      "id": "dias_antes",
+      "nombre": "Días antes",
       "pasos": [
         {
           "id": "plan",
           "nombre": "Elegir partido o torneo",
           "quien": [
-            "organizador",
-            "operador"
+            "operador",
+            "organizador"
           ],
           "pantalla": "Inicio",
-          "que": "Elegir un partido suelto o una jornada con varios, y decir deporte, lugar y horarios.",
-          "resultado": "Un proyecto con cada partido en orden."
+          "que": "Elegir «Torneo» para una jornada con varios partidos o «Partido» para uno solo. Si es otra fecha del mismo torneo, abrir el proyecto de la vez pasada: ya tiene los equipos y los resultados.",
+          "toca": "La tarjeta «Torneo» o el proyecto guardado, en el inicio.",
+          "resultado": "Un proyecto con sus escenas, su marcador y su página.",
+          "comprueba": "Se abre la pantalla de trabajo con el nombre del torneo arriba."
         },
         {
           "id": "equipos",
           "nombre": "Cargar los equipos",
           "quien": [
-            "organizador"
+            "organizador",
+            "operador"
           ],
-          "pantalla": "Marcador",
-          "que": "Poner nombre corto, colores y escudo de cada equipo, y la lista de jugadores con su número.",
-          "resultado": "El marcador y los rótulos con los nombres correctos.",
-          "falta": "Una ficha por equipo, con jugadores, colores y escudo. Hoy la lista se la pasás al asistente."
+          "pantalla": "Equipos",
+          "que": "Pegar la lista de equipos, uno por renglón. Después, revisar el nombre corto y el color de cada uno, y si se tienen, los números de los jugadores.",
+          "toca": "«Preparar», «Equipos», y pegar. Al armar los partidos, cada equipo aparece con su círculo de color y «Números» para su lista.",
+          "resultado": "El marcador, la llave y la página con los nombres y los colores de cada club.",
+          "comprueba": "La cantidad de equipos es la de la lista de la liga y no hay dos nombres cortos iguales."
         },
         {
           "id": "fixture",
-          "nombre": "Armar el fixture",
+          "nombre": "Armar los partidos",
           "quien": [
-            "organizador"
+            "organizador",
+            "operador"
           ],
-          "pantalla": "Marcador",
-          "que": "Cargar quién juega con quién y a qué hora, y cómo se puntúa.",
-          "resultado": "El cartel con los partidos del día.",
-          "falta": "El fixture como dato, con fase de grupos y llaves. Hoy es un cartel que se escribe a mano."
+          "pantalla": "Equipos",
+          "que": "Decir cómo se juega (el que pierde queda afuera, todos contra todos, o grupos y después llave), cuánto dura cada tiempo, a qué hora es el primer partido, cada cuánto y en cuántas canchas. Si se juega todos los sábados, «Una fecha por semana». El programa hace los cruces y los horarios, y evita que un equipo juegue dos seguidos.",
+          "toca": "El formato, la hora y «Armar los partidos». En una liga, abajo, los puntos y el desempate del reglamento.",
+          "resultado": "Todos los partidos en orden, con su hora y su cancha, y la llave dibujada.",
+          "comprueba": "En «Resultados» están todos los partidos y en «Llave» se ve el camino hasta la final. El delegado lo compara con su planilla."
         },
         {
-          "id": "camaras",
-          "nombre": "Poner las cámaras",
+          "id": "nombres",
+          "nombre": "Decidir si se ven los nombres",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Equipos",
+          "que": "En divisiones menores, dejar apagados los nombres: el público ve «Nº 9» en la imagen y en la página. Prenderlos solo si las familias lo autorizaron.",
+          "toca": "«Preparar», «Equipos», y el botón de «¿Se muestran los nombres?».",
+          "resultado": "Ningún nombre de un menor sale sin permiso.",
+          "comprueba": "Se anota un gol de prueba, se mira la página en un teléfono y se deshace."
+        },
+        {
+          "id": "patrocinadores",
+          "nombre": "Sumar a los patrocinadores",
           "quien": [
             "operador"
           ],
-          "pantalla": "Preparar",
-          "que": "Conectar las cámaras y mirar que ninguna quede de frente al sol.",
-          "resultado": "Cada cámara en su escena."
+          "pantalla": "Entretiempo",
+          "que": "Cargar los carteles y los videos de quienes ponen plata. Salen en el entretiempo, con la pelota parada.",
+          "toca": "«Preparar», «Entretiempo», y sumar las imágenes en «Patrocinadores» y los videos en «Música y videos».",
+          "resultado": "Una vuelta de carteles lista para el entretiempo.",
+          "comprueba": "Se pasa la lista una vez y se lee cada marca desde lejos."
+        },
+        {
+          "id": "pagina",
+          "nombre": "Dejar lista la página",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Página",
+          "que": "Prender la página del torneo y mandar el enlace antes del sábado. Las familias ven la hora de su partido, la llave y la tabla, y el día del partido, el vivo.",
+          "toca": "«Preparar», «Página», y copiar el enlace.",
+          "resultado": "Un solo enlace que sirve todo el torneo.",
+          "comprueba": "Se abre en un teléfono con datos y están los partidos con su hora."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Conectar la cuenta del club",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Conectar la cuenta de YouTube o Facebook del club, una sola vez. En YouTube, además, pedir la habilitación para transmitir en youtube.com/features.",
+          "toca": "«Salir en vivo», «+ YouTube» y «Conectar». Se abre el navegador y ahí se acepta.",
+          "resultado": "El programa puede crear los vivos del club.",
+          "comprueba": "Al lado de la cuenta se lee el nombre del canal. En YouTube, la primera habilitación puede tardar hasta 24 horas: por eso no se deja para el sábado."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Crear un vivo para toda la jornada",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Crear un solo vivo para todos los partidos: es un solo enlace para mandar y no hay que cortar entre uno y otro. Un vivo por partido conviene solo si cada club quiere el suyo. En divisiones menores, «No listado».",
+          "toca": "«Salir en vivo», «+ YouTube», «Crear uno nuevo…» y «Crear y asignar». Después, «Copiar enlace».",
+          "resultado": "El vivo creado y el enlace en el grupo de WhatsApp antes del sábado.",
+          "comprueba": "El vivo aparece con su título y quién lo ve. El enlace se abre en un teléfono con otra cuenta."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "Una hora antes",
+      "pasos": [
+        {
+          "id": "camaras",
+          "nombre": "Poner la cámara",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Cámaras",
+          "que": "Conectar la cámara, o usar un celular: abre el enlace de invitado en su navegador y elige la cámara de atrás. Ponerla en la mitad de la cancha, en alto, con el sol a la espalda.",
+          "toca": "«Preparar» y «Cámaras». Al celular, «Aceptar» en «Quién espera».",
+          "resultado": "La cancha entera en la imagen, con el marcador arriba.",
+          "comprueba": "En las escenas se ven los dos arcos y el celular está enchufado a un cargador."
         },
         {
           "id": "relato",
@@ -80,36 +160,78 @@
             "operador"
           ],
           "pantalla": "Relato",
-          "que": "Pasar el enlace al relator y nivelar su voz con el ambiente.",
-          "resultado": "El relato se entiende sobre la tribuna."
+          "que": "Pasarle el enlace al relator, o ponerle un micrófono en la cancha. Que diga la formación de los dos equipos mientras se nivela su voz con el ruido de la tribuna.",
+          "toca": "«Preparar», «Relato», y mover los niveles en «Sonido».",
+          "resultado": "Se entiende el relato por encima de la tribuna.",
+          "comprueba": "En un minuto grabado se entiende cada nombre. Sin relator, se oye el ambiente y alcanza."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Probar imagen, sonido e internet",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Revisar que el vivo tildado sea el de hoy y grabar un minuto. Con datos móviles, compartir internet desde un celular que no sea el que filma.",
+          "toca": "«Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba.",
+          "resultado": "Imagen, sonido y destino correctos antes de que llegue la gente.",
+          "comprueba": "La grabación se ve y se oye bien, y en la lista está tildado solo el vivo de hoy."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Empezar la señal con la espera",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Diez minutos antes del primer partido, empezar a transmitir con la placa puesta. Los padres entran y ven que están en el lugar correcto. La placa tapa la imagen, no el sonido.",
+          "toca": "«Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal».",
+          "resultado": "El vivo abierto, con la placa del torneo.",
+          "comprueba": "El destino dice «en vivo» y «recibe la señal». En el teléfono se ve la placa, con unos segundos de atraso."
         }
       ]
     },
     {
       "id": "durante",
-      "nombre": "Durante",
+      "nombre": "Durante la jornada",
       "pasos": [
         {
-          "id": "previa",
-          "nombre": "Mostrar la previa",
+          "id": "transmision_aire",
+          "nombre": "Salir de verdad",
           "quien": [
             "operador"
           ],
-          "pantalla": "Trabajo",
-          "que": "Salir al aire con los partidos del día y los equipos.",
-          "resultado": "El público sabe qué va a ver."
+          "pantalla": "Salir en vivo",
+          "que": "Sacar la placa y mostrar los partidos de hoy o la cancha. Grabar también: es la copia propia del club.",
+          "toca": "«Salir en vivo» y «Empezar de verdad».",
+          "resultado": "El público ve la cancha y queda grabado.",
+          "comprueba": "El botón de arriba cuenta el tiempo en rojo y al lado dice que graba."
         },
         {
-          "id": "partido",
-          "nombre": "Llevar el partido",
+          "id": "empezar",
+          "nombre": "Empezar el partido",
           "quien": [
             "operador",
             "planillero"
           ],
           "pantalla": "Trabajo",
-          "que": "Empezar, cambiar de cámara, sumar cada gol y marcar el tiempo de juego.",
-          "resultado": "El marcador siempre al día.",
-          "falta": "El reloj de juego y la planilla con goleadores, tarjetas y cambios."
+          "que": "Con el pitazo, tocar el botón grande de abajo, que ya dice quiénes juegan. Pone los dos equipos en el marcador, arranca el reloj y muestra la cancha.",
+          "toca": "El botón grande, «Empezar» con los dos equipos.",
+          "resultado": "El partido en juego en la imagen, en la página y en la llave.",
+          "comprueba": "El marcador dice 0 a 0, con los nombres correctos, y el reloj corre."
+        },
+        {
+          "id": "gol",
+          "nombre": "Anotar un gol o una tarjeta",
+          "quien": [
+            "planillero",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Tocar «Gol» en el equipo que lo hizo. Quién lo hizo se puede decir después, tocando su número, o no decirse. Una tarjeta es igual: el color y el número.",
+          "toca": "«Gol» del lado del equipo y, si se sabe, el número. Las tarjetas tienen su botón de color.",
+          "resultado": "El marcador, la página y los goleadores al día.",
+          "comprueba": "El número cambió en la imagen que ve el público."
         },
         {
           "id": "repeticion",
@@ -118,69 +240,243 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Tocar «Repetición» cuando la pelota está parada.",
-          "resultado": "El gol se ve de nuevo sin perder juego."
+          "que": "Con la pelota parada, tocar una vez para preparar la jugada y otra para mostrarla. El mismo botón vuelve al partido.",
+          "toca": "«Repetición», «Mostrar la repetición» y «Volver al partido».",
+          "resultado": "El gol se ve de nuevo.",
+          "comprueba": "Antes de que se reanude el juego, la imagen volvió a la cancha."
         },
         {
           "id": "entretiempo",
-          "nombre": "Cubrir el entretiempo",
+          "nombre": "Pasar el entretiempo",
           "quien": [
             "operador"
           ],
-          "pantalla": "Entretiempo",
-          "que": "Pasar los patrocinadores, la música y las repeticiones, y volver antes de que empiece el segundo.",
-          "resultado": "Un entretiempo sin pantalla vacía."
+          "pantalla": "Trabajo",
+          "que": "Cortar el primer tiempo: el reloj para y salen el resultado y los patrocinadores. Al volver los equipos, empezar el segundo.",
+          "toca": "El botón grande: «Entretiempo» y, al volver los equipos, «Segundo tiempo».",
+          "resultado": "Un entretiempo sin pantalla vacía y con cada marca a la vista.",
+          "comprueba": "Pasaron todos los carteles y, al volver, la imagen es la cancha."
+        },
+        {
+          "id": "final",
+          "nombre": "Terminar y confirmar el resultado",
+          "quien": [
+            "operador",
+            "arbitro"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Con el pitazo final, terminar el partido y leer el resultado al árbitro antes de aceptar. Si empataron en una llave, los penales se cargan ahí mismo, a la derecha.",
+          "toca": "El botón grande, «Terminar el partido», y confirmar. Con penales, «Sí, terminó».",
+          "resultado": "El resultado oficial, la tabla recalculada y el ganador ya puesto en la ronda siguiente.",
+          "comprueba": "En «Resultados» el partido quedó con su número y en «Llave» el ganador avanzó."
+        },
+        {
+          "id": "siguiente",
+          "nombre": "Encadenar el partido que sigue",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Sin cortar el vivo ni armar nada: mientras entran los equipos, mostrar la llave o la tabla. Los dos que siguen ya están en el marcador.",
+          "toca": "«Llave» o «Posiciones», arriba de la imagen, y «Mostrar al público». Con el pitazo, otra vez el botón grande.",
+          "resultado": "El público sabe quién pasó y quién juega ahora.",
+          "comprueba": "Arriba del marcador dice «Sigue» con la hora y la cancha del partido que viene."
+        },
+        {
+          "id": "enlace",
+          "nombre": "Pasar el enlace a los padres",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Copiar el enlace de la página: ahí están el vivo, el resultado y la llave. Para los que están en la cancha, el código QR.",
+          "toca": "«Resultados» y «Copiar el enlace», o «QR».",
+          "resultado": "Una sola respuesta para el grupo, igual para todos los partidos.",
+          "comprueba": "El enlace se abre en un teléfono con datos y muestra el partido que se juega."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Mirar que siga saliendo",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "En cada pelota parada larga, mirar el botón de arriba y, una vez por partido, el teléfono.",
+          "toca": "El botón «En vivo», que muestra cada destino.",
+          "resultado": "Un problema se ve antes de que lo avisen por WhatsApp.",
+          "comprueba": "El botón está rojo, no amarillo, y el destino dice «en vivo»."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "Imprevistos",
+      "pasos": [
+        {
+          "id": "gol_mal",
+          "nombre": "Corregir un gol",
+          "quien": [
+            "operador",
+            "arbitro"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "El árbitro anula un gol, se tocó el equipo equivocado o la liga avisa de un error a la noche.",
+          "que": "Si fue recién, deshacer. Si el partido ya terminó, abrirlo en los resultados y corregirlo: la tabla y la llave se rehacen solas.",
+          "toca": "«Deshacer lo último», o «Resultados», el partido y «Corregir el resultado».",
+          "resultado": "El resultado que dice la planilla del árbitro.",
+          "comprueba": "El marcador y la llave coinciden con la planilla."
+        },
+        {
+          "id": "atraso",
+          "nombre": "Se atrasa la jornada",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Un partido terminó tarde, o falta el árbitro del que sigue.",
+          "que": "Correr de una vez la hora de todo lo que falta jugar hoy. La página y la placa del fixture cambian solas.",
+          "toca": "«Resultados» y «+5 min» o «+15 min».",
+          "resultado": "Los padres saben a qué hora venir sin preguntar.",
+          "comprueba": "El próximo partido muestra la hora nueva en la página."
+        },
+        {
+          "id": "suspendido",
+          "nombre": "Se suspende un partido",
+          "quien": [
+            "operador",
+            "arbitro"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "El árbitro para el partido por lluvia, por un lesionado o por la luz.",
+          "que": "Suspenderlo: el resultado y el minuto quedan guardados. Cuando la liga dé la fecha, ponerle día y hora, y ese día se sigue desde ahí. Si un equipo no se presenta, se carga el resultado que diga el reglamento.",
+          "toca": "«Se suspendió». Después, «Resultados», el partido y «Cambiar el horario».",
+          "resultado": "Nada de lo jugado se pierde y el que sigue puede empezar.",
+          "comprueba": "El partido dice «Suspendido» en la página y el botón grande ofrece el siguiente."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "Se corta la transmisión",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Salir en vivo",
+          "cuando": "El botón «En vivo» se pone amarillo y dice «Reconectando», o los padres avisan que no se ve.",
+          "que": "No cortar: el programa vuelve a conectar solo y la grabación sigue en la notebook. Seguir llevando el partido. Si pasan más de unos minutos, compartir internet desde otro celular y avisar en el grupo.",
+          "toca": "Nada al principio. Si dura, la placa «Dificultades técnicas» en «Salir en vivo».",
+          "resultado": "El vivo vuelve en el mismo enlace y el partido queda entero en la grabación.",
+          "comprueba": "El botón vuelve a rojo y en el teléfono se ve otra vez."
+        },
+        {
+          "id": "celular",
+          "nombre": "Se apaga el celular que filma",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "La imagen de la cancha queda quieta o en negro.",
+          "que": "Pasar a otra cámara o a una placa mientras vuelve. El marcador se sigue llevando y la página lo muestra.",
+          "toca": "Otra escena de la tira de abajo. Al volver a entrar el celular, «Aceptar».",
+          "resultado": "El público ve algo mejor que una imagen congelada.",
+          "comprueba": "La cámara volvió y está enchufada."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Cierre",
+      "pasos": [
+        {
+          "id": "campeon",
+          "nombre": "Mostrar al campeón",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Después de la final, poner la llave completa con el campeón y volver a la cancha para la entrega de premios.",
+          "toca": "«Llave» y «Mostrar al público».",
+          "resultado": "El cierre que las familias van a guardar.",
+          "comprueba": "El último casillero de la llave tiene el nombre del campeón."
+        },
+        {
+          "id": "premios",
+          "nombre": "Leer los premios",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Pasarle a quien entrega los premios el goleador y la valla menos vencida: ya están contados. En la imagen, la escena «Goleadores».",
+          "toca": "«Preparar», «Terminar», y mirar «Para los premios».",
+          "resultado": "La entrega sale sin buscar en papeles.",
+          "comprueba": "El delegado coincide con el goleador antes de anunciarlo."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "Despedir y terminar el vivo",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Poner la placa, esperar unos 15 segundos por el atraso y recién ahí terminar. Dejar de grabar al final.",
+          "toca": "«Salir en vivo», «Poner la placa» y después «Terminar». Por último, «Dejar de grabar».",
+          "resultado": "El vivo cerrado y la jornada entera grabada.",
+          "comprueba": "El botón vuelve a decir «Salir en vivo» y en el teléfono la plataforma muestra que terminó."
         }
       ]
     },
     {
       "id": "despues",
-      "nombre": "Después",
+      "nombre": "Esa noche y los días siguientes",
       "pasos": [
         {
-          "id": "resultado",
-          "nombre": "Cargar el resultado",
+          "id": "liga",
+          "nombre": "Mandar los resultados a la liga",
           "quien": [
-            "planillero",
-            "operador"
+            "operador",
+            "organizador"
           ],
-          "pantalla": "Marcador",
-          "que": "Marcar «Final» y confirmar el resultado con la planilla del árbitro.",
-          "resultado": "El resultado oficial del partido.",
-          "falta": "Guardar el resultado del partido. Hoy queda solo en el marcador y en la grabación."
+          "pantalla": "Terminar",
+          "que": "Copiar la planilla: resultados, goles, tarjetas y goleadores, con los nombres cargados. Va al correo de la liga y no a un grupo.",
+          "toca": "«Preparar», «Terminar» y «Copiar la planilla».",
+          "resultado": "La liga tiene los resultados esa misma noche.",
+          "comprueba": "El delegado los compara con las planillas firmadas y contesta que están bien."
         },
         {
-          "id": "tabla",
-          "nombre": "Actualizar la tabla y las llaves",
-          "quien": [
-            "organizador",
-            "operador"
-          ],
-          "pantalla": "Marcador",
-          "que": "Sumar los puntos y pasar a los ganadores a la ronda siguiente.",
-          "resultado": "Las posiciones al día en pantalla.",
-          "falta": "La tabla que se calcula sola y el árbol de llaves. Hoy el asistente hace la cuenta y escribe el cartel."
-        },
-        {
-          "id": "cerrar",
-          "nombre": "Terminar la transmisión",
+          "id": "familias",
+          "nombre": "Mandar los resultados a las familias",
           "quien": [
             "operador"
           ],
           "pantalla": "Terminar",
-          "que": "Mostrar el resultado final y cortar la transmisión y la grabación.",
-          "resultado": "El partido completo guardado."
+          "que": "Copiar los resultados sin nombres, con el enlace de la página, y pegarlos en el grupo.",
+          "toca": "«Preparar», «Terminar» y «Copiar resultados».",
+          "resultado": "El grupo sabe cómo salió cada partido y cómo sigue la llave.",
+          "comprueba": "El mensaje no lleva el nombre de ningún jugador."
         },
         {
-          "id": "publicar",
-          "nombre": "Compartir la fecha",
+          "id": "transmision_revisar",
+          "nombre": "Dejar el video para buscar cada partido",
           "quien": [
             "operador"
           ],
-          "pantalla": "Terminar",
-          "que": "Pasar el enlace de la página y las repeticiones de los goles.",
-          "resultado": "El club tiene qué compartir.",
-          "falta": "Resultados, tabla y árbol de llaves en la página."
+          "pantalla": "Salir en vivo",
+          "que": "Abrir el video, mirar quién lo puede ver y si hay avisos por música. En la descripción, pegar los minutos en que empieza cada partido.",
+          "toca": "El enlace del vivo, en el navegador. Los minutos se copian con «Copiar los minutos», en «Terminar».",
+          "resultado": "Cada familia encuentra su partido sin mirar toda la jornada.",
+          "comprueba": "En YouTube, la barra del video muestra un tramo por partido."
+        },
+        {
+          "id": "proxima",
+          "nombre": "Dejar lista la próxima fecha",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Inicio",
+          "que": "No armar otro torneo: el sábado que viene se abre el mismo proyecto y sigue por el partido que toca.",
+          "toca": "El proyecto guardado, en el inicio.",
+          "resultado": "La tabla y la llave siguen donde quedaron.",
+          "comprueba": "Al abrirlo, el marcador dice «Sigue» con el primer partido de la fecha nueva."
         }
       ]
     }

@@ -1,0 +1,69 @@
+/* OurCeremony: una invitación que después acompaña. Arriba el cielo del dibujo con el nombre del acto; abajo, el
+   video y, al lado, cuánto falta para tu egresado. */
+h1 { font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: 1.04; }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
+
+/* En el celular el dibujo va entero, con el texto en su cielo. */
+.invitacion { position: relative; display: flex; flex-direction: column; min-height: min(150vw, 92svh); color: #fff; background: #1a3c57 var(--ilustracion) center bottom / cover no-repeat; }
+.invitacion-texto { position: relative; display: flex; flex-direction: column; gap: 14px; padding: clamp(28px, 8vw, 72px) var(--lado) 72px; background: linear-gradient(rgb(8 22 38 / 0.78), rgb(8 22 38 / 0.7) calc(100% - 72px), transparent); text-shadow: 0 1px 10px rgb(6 18 32 / 0.55); }
+.invita, .fecha { font-size: 1.15rem; }
+.fecha { font-weight: 700; font-size: 1.3rem; }
+.invitacion [data-caja="cuando"] { display: grid; gap: 4px; }
+.falta { font-size: 1.15rem; margin-top: 8px; }
+.falta .num { font-weight: 700; }
+.falta.ahora { font-weight: 700; font-size: 1.3rem; }
+.falta.ahora::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.5em; border-radius: 50%; background: #ff5a4a; animation: latido 1.6s infinite; }
+.invitacion .enlace-boton { color: #fff; text-shadow: inherit; }
+.sin-enlace p { font-weight: 700; padding: 14px 16px; border-radius: var(--r); background: rgb(8 22 38 / 0.72); }
+@media (min-width: 860px) {
+  .invitacion { flex-direction: row; align-items: stretch; min-height: min(74vh, 640px); background: var(--p); color: var(--sp); }
+  .invitacion-texto { flex: 1; justify-content: center; background: none; text-shadow: none; }
+  .invitacion-dibujo { flex: 0 0 min(46%, 680px); background: var(--ilustracion) center 88% / cover no-repeat; }
+  .invitacion .enlace-boton { color: inherit; }
+  .falta.ahora::before { background: var(--vivo); }
+}
+
+/* El video y tu egresado, juntos: lo que se vino a ver. */
+.mirar { background: var(--c); }
+.mirar > section { padding: clamp(32px, 5vw, 56px) var(--lado); }
+.mirar h2 { margin-bottom: 16px; }
+#vivo + .tuyo { padding-top: 0; }
+@media (min-width: 1000px) {
+  .mirar:has(#vivo:not([hidden])):has(.tuyo:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); }
+  .mirar:has(#vivo:not([hidden])) #vivo { padding-right: 0; }
+  #vivo + .tuyo { padding-top: clamp(32px, 5vw, 56px); padding-left: 40px; }
+}
+.elegir { display: grid; gap: 12px; max-width: 460px; }
+.elegir select { min-height: 52px; width: 100%; padding: 8px 12px; border: 2px solid var(--l); border-radius: var(--r); background: var(--f); color: var(--t); font: 700 17px "Texto", sans-serif; }
+.turno { display: grid; gap: 10px; justify-items: start; }
+.quien { font: var(--peso-titulo) clamp(1.7rem, 4vw, 2.2rem)/1.1 "Titulo", serif; }
+.de-donde, .nota { color: var(--t2); }
+.grande { font: var(--peso-titulo) clamp(2.1rem, 6vw, 3rem)/1.05 "Titulo", serif; margin-top: 10px; }
+.minutos { font-size: 1.2rem; }
+.turno .boton { margin-top: 8px; }
+.turno.cerca .grande, .turno.ahora .grande { padding: 0.25em 0.45em; margin-left: -0.1em; background: var(--a); color: var(--sa); border-radius: var(--r); }
+.van { font-size: 1.2rem; }
+
+/* El programa. */
+.pasos { max-width: 720px; }
+.pasos li { display: grid; grid-template-columns: 4em 1fr auto; gap: 4px 16px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--l); font-size: 1.12rem; }
+.pasos li:last-child { border-bottom: 1px solid var(--l); }
+.pasos time { color: var(--t2); }
+.pasos .hecho span { color: var(--t2); }
+.pasos .ahora span { font-weight: 700; }
+.pasos b { padding: 2px 10px; border-radius: 99px; background: var(--a); color: var(--sa); font-size: 16px; }
+
+/* Los egresados, por curso, en columnas como en un programa impreso. */
+.cursos { display: grid; gap: 40px; }
+.curso h3 { padding-bottom: 10px; }
+.curso ul { columns: var(--columnas, 4) 230px; column-gap: 36px; }
+.curso li { break-inside: avoid; }
+.curso li > * { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 44px; padding: 9px 0; text-decoration: none; }
+.curso small { color: var(--t2); font-size: 15px; flex-basis: 100%; order: 3; }
+.curso .num { margin-left: auto; color: var(--k); text-decoration: underline; text-underline-offset: 4px; }
+.curso a:hover .nombre { text-decoration: underline; text-underline-offset: 4px; }
+.curso .ahora .nombre { font-weight: 700; padding: 0 8px; margin-left: -8px; border-radius: 6px; background: var(--a); color: var(--sa); }
+.curso .mio .nombre { font-weight: 700; }
+.faltan li:not(.hecho, .ahora) .nombre { opacity: 0.7; }
+/* El mural con un tema propio (pagina.js, vestir): los mismos nombres cortos, con los colores del otro. */
+#egresados[style*="--fondo"] { --f: var(--fondo); --t: var(--tinta); --t2: var(--tenue); --c: var(--tarjeta); --l: var(--linea); --k: var(--fuerte); --a: var(--acento); --sa: var(--sobre-acento); --p: var(--principal); --sp: var(--sobre-principal); background: var(--f); color: var(--t); }

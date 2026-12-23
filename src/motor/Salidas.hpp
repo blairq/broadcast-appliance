@@ -57,6 +57,7 @@
 namespace ba::motor {
 
 class Reloj;
+class RetardoSalida;
 
 /// Cómo reparte los bits el codificador (Configuración → Codificación, «encoder.rateControl»).
 enum class ControlTasa {
@@ -238,6 +239,8 @@ class Transmision {
         /// El punto de ingest de respaldo (la misma clave): sale a los dos a la vez,
         /// con el mismo codificador, y cada uno se reconecta por su lado.
         std::string urlRespaldo;
+        /// Lo que se demora a propósito en salir (Retardo.hpp); 0 = sin retardo.
+        int retardoS = 0;
     };
     Transmision(Reloj& reloj, Config cfg);
     ~Transmision();
@@ -250,6 +253,11 @@ class Transmision {
     bool andando() const;   ///< pedida (aunque esté reconectando)
     bool conectada() const; ///< mandando datos (a alguno de los dos puntos)
     void tic();
+    /// Con retardo: `tapar` tira lo que todavía no salió y sigue con lo de ahora (el programa
+    /// ya está tapado, o lo está cuando termine `fundidoMs`); `destapar` vuelve a retener. Sin
+    /// retardo no hacen nada.
+    void tapar(int fundidoMs);
+    void destapar();
     /// {andando, conectada, reconectando, intentos, kbps, cuadros, perdidos, error, codificador,
     /// url (sin la clave), respaldo: {url, conectada, reconectando, intentos, kbps, error} si hay}
     nlohmann::json estado() const;
@@ -270,7 +278,8 @@ class Transmision {
     mutable std::mutex mu_;
     std::vector<std::unique_ptr<Envio>> envios_; ///< el principal y, si hay, el de respaldo
     std::shared_ptr<Codificacion> codV_, codA_;
-    bool pedida_ = false;
+    std::unique_ptr<RetardoSalida> retardo_; ///< entre los codificadores y los envíos, si se pidió
+    bool pedida_ = false, tapada_ = false;
     std::string codificador_;
     std::uint64_t perdidosBase_ = 0;
     std::atomic<std::uint64_t> perdidos_{0}; ///< lo que tiran las colas (la red o la máquina no dan abasto)

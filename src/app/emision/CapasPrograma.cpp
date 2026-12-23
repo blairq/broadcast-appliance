@@ -15,6 +15,7 @@
 // interna para todas; el texto y la imagen de la placa, una por salida.
 // ============================================================================
 
+#include "emision/EmisionSalidas.hpp"
 #include "emision/EscenasYFuentes.hpp"
 #include "emision/SalidaMotor.hpp"
 
@@ -97,6 +98,8 @@ bool EscenasYFuentes::ftb(bool activar, int ms, bool bajarAudio, const std::stri
     if (s->ftbAudio) m_.motor_->masterVolumen(activar ? 0.0 : 1.0, std::max(0, ms), s->id);
     if (!activar) s->ftbAudio = false;
     publicarCapas(*s, std::max(0, ms));
+    // Con retardo, lo que todavía no vio nadie no sale.
+    m_.emision_->tapar(*s, activar, std::max(0, ms));
     return true;
 }
 

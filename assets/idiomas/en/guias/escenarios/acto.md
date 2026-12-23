@@ -13,8 +13,8 @@ diplomas with names on screen, closing. For families in the hall and online.
 ## What to set up
 - Blocks of the protocol with their cues: anthem (video or music), speeches with a lower third,
   the handing out.
-- A lower third per graduate from the list (a graphic with the name: one cue per name or a list
-  that advances).
+- The names from the list: with `oficio` and `pegar`, if that tool is there (the script has a
+  single moment for the handing out); if not, one lower-third cue per name.
 - Coat of arms and logo as a DSK layer; title slates for each moment.
 - Music for the entrances (playlist_crear) and the screens in the hall.
 
