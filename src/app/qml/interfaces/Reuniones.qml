@@ -30,6 +30,10 @@ Guiada {
     /// Que se graba, los que entraron por el enlace lo ven solos; los de la sala, no.
     readonly property bool graba: Studio.aire.recording
     onGrabaChanged: if (graba) toast(qsTr("Se está grabando. A los que entraron por el enlace les aparece el aviso; decíselo a los de la sala."), "info")
+    transmision: ({
+        privacidad: "unlisted", avisoPublico: qsTr("Cualquiera va a poder ver y oír la reunión."),
+        conEspera: true, grabar: false
+    })
     inicio: ({
         arte: "Reuniones", ancha: false, letra: "Figtree-Bold", texto: "Figtree",
         temas: [
@@ -81,7 +85,7 @@ Guiada {
             { que: "programa", titulo: qsTr("Lo que ven los de afuera"), ancho: 3 },
             [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 },
               { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] ] },
-        { titulo: qsTr("Mostrar"),
+        { titulo: qsTr("Reunión"),
           ayuda: qsTr("Durante la reunión: un documento, otra escena o el orden de la palabra."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que ven los de afuera"), ancho: 3 },

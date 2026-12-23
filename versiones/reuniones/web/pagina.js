@@ -105,7 +105,7 @@
   }
   const tareas = (e, d) => porPersona(d).map(([q, l]) => h("div.persona" + (q ? "" : ".sin-dueno"), h("h3", q || t("Falta decidir quién")), h("ul.lista-tareas", l.map((x) => tarea(e, x)))));
 
-  const decisionesDe = (d) => (d.decisiones || []).map((x) => ({ texto: limpio(x.texto), tema: limpio(((d.temas || []).find((y) => y.id === x.tema) || {}).titulo) })).filter((x) => x.texto);
+  const decisionesDe = (d) => (d.decisiones || []).map((x) => ({ texto: limpio(x.texto), tema: limpio(x.temaTitulo || ((d.temas || []).find((y) => y.id === x.tema) || {}).titulo) })).filter((x) => x.texto);
   function decisiones(e, d) {
     const l = decisionesDe(d);
     return l.length ? h("ol.decisiones", l.map((x) => h("li", h("b", x.texto), x.tema && h("span", x.tema)))) : null;
