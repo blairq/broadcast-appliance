@@ -28,9 +28,9 @@ Dialog {
 
     /// Los colores que se pueden nombrar (para decir «el QR verde»).
     readonly property var colores: ({
-        "verde": "#16a34a", "azul": "#2563eb", "rojo": "#dc2626", "amarillo": "#eab308",
-        "naranja": "#ea580c", "violeta": "#9333ea", "rosa": "#db2777", "celeste": "#0891b2",
-        "gris": "#4b5563"
+        "verde": "#16a34a", "azul": "#2563eb", "rojo": "#dc2626", "amarillo": "#eab308", // color fijo: así se nombra el QR
+        "naranja": "#ea580c", "violeta": "#9333ea", "rosa": "#db2777", "celeste": "#0891b2", // color fijo: así se nombra el QR
+        "gris": "#4b5563" // color fijo: así se nombra el QR
     })
     /// Cómo se llama cada color en la pantalla (la clave de arriba es la del MCP y no se traduce).
     readonly property var etiquetasColor: ({
@@ -39,13 +39,13 @@ Dialog {
         "gris": qsTr("gris")
     })
     readonly property color colorQr: dlg.colores[dlg.colorNombre] !== undefined ? dlg.colores[dlg.colorNombre]
-                                     : (/^#[0-9a-fA-F]{6}$/.test(dlg.colorNombre) ? dlg.colorNombre : "#16a34a")
+                                     : (/^#[0-9a-fA-F]{6}$/.test(dlg.colorNombre) ? dlg.colorNombre : "#16a34a") // color fijo: el verde de arriba
     readonly property string nombreColor: dlg.colores[dlg.colorNombre] !== undefined ? dlg.colorNombre : ""
 
     onClosed: dlg.cerrada()
 
     background: Rectangle {
-        radius: 16
+        radius: Theme.redondeo(16)
         color: Theme.panel
         border.color: dlg.colorQr
         border.width: 6
@@ -57,7 +57,7 @@ Dialog {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: banda.implicitHeight + 20
-            radius: 12
+            radius: Theme.redondeo(12)
             color: dlg.colorQr
             ColumnLayout {
                 id: banda
@@ -66,7 +66,7 @@ Dialog {
                 Text {
                     visible: dlg.nombreColor !== ""
                     text: qsTr("QR %1").arg((dlg.etiquetasColor[dlg.nombreColor] || dlg.nombreColor).toUpperCase())
-                    color: "white"
+                    color: Theme.papel
                     font { pixelSize: 12; weight: Font.DemiBold; letterSpacing: 1.2 }
                 }
                 TextField {
@@ -75,9 +75,9 @@ Dialog {
                     text: dlg.descripcion
                     placeholderText: qsTr("Descripción: qué es este QR (p. ej. «Enlace para los invitados»)")
                     placeholderTextColor: Theme.velo(0.7)
-                    color: "white"
+                    color: Theme.papel
                     font { pixelSize: 20; weight: Font.DemiBold }
-                    background: Rectangle { color: "transparent"; border.color: descCampo.activeFocus ? "white" : "transparent"; radius: 6 }
+                    background: Rectangle { color: "transparent"; border.color: descCampo.activeFocus ? Theme.papel : "transparent"; radius: Theme.redondeo(6) }
                     onTextEdited: dlg.descripcion = text
                 }
             }
@@ -102,8 +102,8 @@ Dialog {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: Math.min(dlg.width - 60, 320)
             Layout.preferredHeight: Layout.preferredWidth
-            radius: 12
-            color: "white"
+            radius: Theme.redondeo(12)
+            color: Theme.papel
             border.color: dlg.colorQr
             border.width: 4
             ImagenQr {
@@ -122,7 +122,7 @@ Dialog {
             Layout.fillWidth: true
             Layout.leftMargin: 14; Layout.rightMargin: 14
             Layout.preferredHeight: textoEdit.implicitHeight + 16
-            radius: 8
+            radius: Theme.redondeo(8)
             color: Theme.field
             TextEdit {
                 id: textoEdit
@@ -146,7 +146,7 @@ Dialog {
                     required property string modelData
                     width: 22; height: 22; radius: 11
                     color: dlg.colores[modelData]
-                    border.color: dlg.colorNombre === modelData ? "white" : "transparent"
+                    border.color: dlg.colorNombre === modelData ? Theme.papel : "transparent"
                     border.width: 2
                     ToolTip.visible: chipMa.containsMouse; ToolTip.text: dlg.etiquetasColor[modelData] || modelData; ToolTip.delay: 300
                     MouseArea { id: chipMa; anchors.fill: parent; hoverEnabled: true; onClicked: dlg.colorNombre = modelData }

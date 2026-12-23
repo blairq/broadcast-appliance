@@ -1046,7 +1046,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         f.webEvento = [this]() -> QVariantMap {
             if (!evento_) return {};
             return {{"hay", evento_->webVm().web().value("hay").toBool()}, {"evento", evento_->eventoAbierto().carpeta()},
-                    {"conClave", evento::reservaConClave()}};
+                    {"conClave", evento::reservaConClave() || evento_->webVm().web().value("sitio").toMap().value("privada").toBool()}};
         };
         f.baWeb = [this]() { return conference_->baWeb(); };
         // La API remota, el Satellite, el control web y los pedidos de cada aparato.

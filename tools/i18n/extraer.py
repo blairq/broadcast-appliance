@@ -58,11 +58,13 @@ def de_html(attr: str) -> str:
 
 def archivos_web():
     """(archivo, contexto): assets/web/<interfaz>/ con web/<interfaz>, la página propia de cada
-    versión con web/evento (usa el mismo vivo.js) y la página del tablero web (src/tablero-web/web: puente.js) con web/control, el contexto que usa al traducir."""
+    versión con web/evento (usa el mismo vivo.js), su página de operador con web/control y la página del tablero web (src/tablero-web/web: puente.js) con web/control, el contexto que usa al traducir."""
     for f in sorted(WEB.rglob("*")):
         yield f, f"web/{f.relative_to(WEB).parts[0]}" if f.is_file() else ""
     for f in sorted(RAIZ.glob("versiones/*/web/**/*")):
         yield f, "web/evento"
+    for f in sorted(RAIZ.glob("versiones/*/control/**/*")):
+        yield f, "web/control"
     for f in sorted(TABLERO_WEB.rglob("*")):
         yield f, "web/control"
 

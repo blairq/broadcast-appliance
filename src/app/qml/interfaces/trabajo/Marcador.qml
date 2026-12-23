@@ -24,7 +24,7 @@ Bloque {
         readonly property int cuantos: parseInt(raiz.v[goles]) || 0
         Layout.fillWidth: true
         implicitHeight: 208
-        radius: 18
+        radius: Theme.redondeo(18)
         color: fondo
         ColumnLayout {
             anchors { fill: parent; margins: 12 }
@@ -54,7 +54,7 @@ Bloque {
         Layout.fillWidth: true
         spacing: 10
         Equipo { clave: "local"; goles: "golesLocal" }
-        Equipo { clave: "visitante"; goles: "golesVisitante"; fondo: Theme.oscuro ? "#2b2f36" : "#17202e" }
+        Equipo { clave: "visitante"; goles: "golesVisitante"; fondo: Theme.oscuro ? Theme.velo(0.14) : Theme.text }
     }
     RowLayout {
         visible: !!raiz.f

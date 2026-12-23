@@ -103,8 +103,8 @@ Item {
                 visible: !!(Studio.seguirMicrofono.estado.propuesta && Studio.seguirMicrofono.estado.propuesta.banca)
                 Layout.fillWidth: true
                 implicitHeight: 44
-                radius: 10
-                color: Qt.rgba(0.96, 0.72, 0.24, 0.16)
+                radius: Theme.redondeo(10)
+                color: Qt.alpha(Theme.amber, 0.16)
                 border.color: Theme.amber
                 RowLayout {
                     anchors.fill: parent
@@ -135,10 +135,10 @@ Item {
                 model: root.bst.bancas || []
                 delegate: Rectangle {
                     required property var modelData
-                    width: 86; height: 50; radius: 8
+                    width: 86; height: 50; radius: Theme.redondeo(8)
                     readonly property bool hablando: !!root.bst.al_aire && root.bst.al_aire.id === modelData.id
                     readonly property bool enFila: (root.bst.cola || []).some(x => x.id === modelData.id)
-                    color: hablando ? Qt.rgba(0.94, 0.27, 0.27, 0.35) : enFila ? Qt.rgba(1, 0.6, 0.1, 0.25) : Theme.velo(0.06)
+                    color: hablando ? Qt.alpha(Theme.live, 0.35) : enFila ? Qt.alpha(Theme.amber, 0.25) : Theme.velo(0.06)
                     border.color: hablando ? Theme.live : !modelData.validado_por ? Theme.warn : "transparent"
                     ColumnLayout {
                         anchors.centerIn: parent

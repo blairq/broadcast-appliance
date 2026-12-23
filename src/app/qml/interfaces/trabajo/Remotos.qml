@@ -46,14 +46,14 @@ Bloque {
                     visible: pid !== ""
                     width: Math.floor((caras.width - 8 * (raiz.columnas - 1)) / raiz.columnas)
                     height: Math.round(width * 0.62)
-                    radius: 12
-                    color: "#000000"
+                    radius: Theme.redondeo(12)
+                    color: Theme.cajaDeVideo
                     border.color: Theme.glassBorder
                     VideoItem { anchors { fill: parent; margins: 1 } source: "guest:" + (lugar.index + 1); fillMode: VideoItem.Cover; enVista: lugar.visible && raiz.visible }
                     Rectangle {
                         anchors { left: parent.left; bottom: parent.bottom; margins: 6 }
-                        width: Math.min(quien.implicitWidth + 14, parent.width - 12); height: 22; radius: 8
-                        color: Qt.rgba(0, 0, 0, 0.7)
+                        width: Math.min(quien.implicitWidth + 14, parent.width - 12); height: 22; radius: Theme.redondeo(8)
+                        color: Theme.sobreVideo(0.7)
                         Text { id: quien; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 12); elide: Text.ElideRight
                                text: lugar.nombre; color: Theme.textoEnVideo; font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold } }
                     }

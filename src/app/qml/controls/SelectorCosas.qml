@@ -162,7 +162,7 @@ Popup {
                     required property string icono
                     width: lista.width
                     height: 36
-                    radius: 6
+                    radius: Theme.redondeo(6)
                     readonly property bool elegida: buscador.elegido === fila.itemId
                     color: elegida ? Qt.alpha(Theme.accent, 0.18) : (raton.containsMouse ? Theme.velo(0.04) : "transparent")
                     border.color: elegida ? Theme.accent : "transparent"

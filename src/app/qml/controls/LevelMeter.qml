@@ -50,10 +50,10 @@ Item {
         anchors { left: parent.left; bottom: parent.bottom }
         gradient: Gradient {
             orientation: m.vertical ? Gradient.Vertical : Gradient.Horizontal
-            GradientStop { position: 0.0; color: m.vertical ? "#ff3b30" : "#35c46b" }
-            GradientStop { position: 0.25; color: m.vertical ? "#f5b83d" : "#35c46b" }
-            GradientStop { position: 0.7; color: m.vertical ? "#35c46b" : "#f5b83d" }
-            GradientStop { position: 1.0; color: m.vertical ? "#35c46b" : "#ff3b30" }
+            GradientStop { position: 0.0; color: m.vertical ? Theme.alarmaMal : Theme.ok }
+            GradientStop { position: 0.25; color: m.vertical ? Theme.amber : Theme.ok }
+            GradientStop { position: 0.7; color: m.vertical ? Theme.ok : Theme.amber }
+            GradientStop { position: 1.0; color: m.vertical ? Theme.ok : Theme.alarmaMal }
         }
         // Sin Behavior: el nivel llega 10 veces por segundo, y animar 90 ms cada cambio era estar
         // animando siempre (la ventana entera redibujada a 60 por segundo, aun con la página oculta).
