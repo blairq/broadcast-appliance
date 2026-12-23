@@ -274,7 +274,8 @@ class LineaViewModel : public QObject {
     std::vector<std::string> pulsos_;
     static constexpr int64_t kSoltarVivaMs = 10'000;
     static constexpr int64_t kFotoCadaMs = 20'000;
-    static constexpr int64_t kFotoPorEscenaMs = 4'000; ///< con muchas escenas a la vista, más espaciadas
+    static constexpr int64_t kFotoPorEscenaMs = 8'000; ///< entre una renovación y otra, para no juntarlas
+    int64_t ultimaFotoMs_ = 0;
     int64_t fotoCadaMs_ = kFotoCadaMs;
     static constexpr int64_t kFotoReintentoMs = 4'000; // si no hubo imagen o salió negra
     static constexpr int kFotoNegras = 4;               // seguidas, antes de creerle
