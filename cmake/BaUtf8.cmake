@@ -7,6 +7,9 @@
 # lo arregla en el proceso entero. Lo que lleva rutas en variables de entorno usa
 # además platform::leerEntorno / ponerEntorno, que andan en cualquier Windows.
 #
+# Entra como recurso (BaUtf8.rc) y no como fuente .manifest: así no hace falta mt, que en el
+# lld-link que usamos para compilar desde Linux y la Mac no está.
+#
 # Va en todos los ejecutables de src/, también los de tests: se recorren al final,
 # cuando ya están declarados (con DEFER corre igual si la raíz termina antes).
 # ============================================================================
@@ -16,7 +19,8 @@ function(_ba_utf8_en _dir)
     foreach(_t IN LISTS _objetivos)
         get_target_property(_tipo ${_t} TYPE)
         if(_tipo STREQUAL "EXECUTABLE")
-            target_sources(${_t} PRIVATE "${CMAKE_SOURCE_DIR}/cmake/BaUtf8.manifest")
+            target_sources(${_t} PRIVATE $<TARGET_OBJECTS:ba_manifiesto_utf8>)
+            target_link_options(${_t} PRIVATE /MANIFEST:NO)
         endif()
     endforeach()
     get_property(_hijas DIRECTORY "${_dir}" PROPERTY SUBDIRECTORIES)
@@ -35,7 +39,9 @@ function(ba_utf8_aplicar)
     endforeach()
 endfunction()
 
-# Con el enlace incremental CMake necesita mt para embeberlo: sin mt, solo en Release.
-if(MSVC AND (CMAKE_MT OR CMAKE_BUILD_TYPE STREQUAL "Release"))
+if(MSVC)
+    enable_language(RC)
+    # Aparte y una sola vez: las opciones de C++ de cada programa no son para el compilador de recursos.
+    add_library(ba_manifiesto_utf8 OBJECT "${CMAKE_SOURCE_DIR}/cmake/BaUtf8.rc")
     cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL ba_utf8_aplicar)
 endif()
