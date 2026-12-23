@@ -6,8 +6,10 @@
 #include "persist/ArchivoConfig.hpp"
 #include "persist/Escritor.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <map>
+#include <optional>
 #include <system_error>
 #include <vector>
 
@@ -109,9 +111,23 @@ bool valido(Campo t, const std::string& s) {
 
 fs::path archivoDe(const fs::path& carpetaEvento) { return carpetaEvento / "pagina.json"; }
 
+/// Si las reglas guardan algo con clave; se olvida al cambiar de carpeta (reservaConClave).
+std::optional<bool>& reservaRef() {
+    static std::optional<bool> r;
+    return r;
+}
+
 } // namespace
 
-void setCarpetaPropia(const fs::path& dir) { carpetaRef() = dir; }
+void setCarpetaPropia(const fs::path& dir) {
+    carpetaRef() = dir;
+    reservaRef().reset();
+}
+
+bool reservaConClave() {
+    if (!reservaRef()) reservaRef() = !reglasPropias().value("con_clave", json::array()).empty();
+    return *reservaRef();
+}
 fs::path carpetaPropia() { return carpetaRef(); }
 
 bool hayPaginaPropia() {
@@ -149,6 +165,21 @@ Recorte recortar(const json& estado, const json& reglas) {
         *it = vacioComo(*it);
     }
     return r;
+}
+
+void sacarSinPermiso(json& estado, json& archivos) {
+    if (!estado.is_object() || !estado.contains("oficio") || !estado["oficio"].is_object()) return;
+    json& oficio = estado["oficio"];
+    if (!oficio.contains("datos") || !oficio["datos"].is_object() || !oficio["datos"].contains("sinPublicar")) return;
+    const json ids = oficio["datos"]["sinPublicar"];
+    oficio["datos"].erase("sinPublicar");
+    if (!ids.is_array()) return;
+    json quedan = json::array();
+    for (const json& d : estado.value("documentos", json::array()))
+        if (std::find(ids.begin(), ids.end(), d.value("id", json())) == ids.end()) quedan.push_back(d);
+    estado["documentos"] = std::move(quedan);
+    for (const json& id : ids)
+        if (id.is_string() && archivos.is_object()) archivos.erase(id.get<std::string>());
 }
 
 json limpiarFicha(const json& ficha) {

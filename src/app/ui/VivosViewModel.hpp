@@ -106,9 +106,10 @@ class VivosViewModel : public QObject {
     Q_INVOKABLE void desconectarCuenta(const QString& plataforma, const QString& cuenta);
     /// Pide los vivos de la cuenta (llegan en `vivos`).
     Q_INVOKABLE void cargarVivos(const QString& plataforma, const QString& cuenta);
-    /// Crea un vivo en la cuenta y, si `salida` no está vacía, lo asigna a esa salida.
+    /// Crea un vivo en la cuenta y, si `salida` no está vacía, lo asigna a esa salida. `mas`:
+    /// {descripcion, imagen (la ruta o la dirección file: de un JPG o PNG; solo YouTube)}.
     Q_INVOKABLE void crearVivoUi(const QString& salida, const QString& plataforma, const QString& cuenta, const QString& titulo,
-                                 const QString& privacidad, const QString& inicio);
+                                 const QString& privacidad, const QString& inicio, const QVariantMap& mas = {});
     /// Asigna un vivo existente de la cuenta a la salida. El resultado, con `asignado`.
     Q_INVOKABLE void asignarVivoUi(const QString& salida, const QString& plataforma, const QString& cuenta, const QString& vivo,
                                    const QString& titulo, const QString& privacidad = {});

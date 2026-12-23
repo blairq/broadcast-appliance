@@ -16,7 +16,7 @@ import vista  # noqa: E402
 CON_PAGINA = [v for v in sorted(DERIVADOS) if (RAIZ / "versiones" / v / "web/portada.html").is_file()]
 # Lo que publica el programa (evento/EventoWeb.cpp): una regla sobre otra clave no taparía nada.
 CLAVES = {"nombre", "bajada", "seccion", "siguiente", "secciones", "habla", "oradores", "preguntas", "votacion", "vivos", "aviso",
-          "documentos", "ordenDelDia", "quorum", "asistencia", "asamblea", "oficio", "info", "enLaSala"}
+          "documentos", "ordenDelDia", "quorum", "asistencia", "asamblea", "oficio", "info", "enLaSala", "inscripcion"}
 
 
 def _web(ident, archivo):
@@ -56,7 +56,7 @@ def test_archivos_de_la_pagina(ident):
 def _textos(v):
     """Todo texto del ejemplo que una persona reconocería (los ids y las palabras de estado, no)."""
     if isinstance(v, dict):
-        return {t for x in v.values() for t in _textos(x)}
+        return {t for k, x in v.items() if k != "estado" for t in _textos(x)}
     if isinstance(v, list):
         return {t for x in v for t in _textos(x)}
     return {v} if isinstance(v, str) and len(v) > 8 else set()

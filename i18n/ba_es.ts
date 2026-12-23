@@ -266,6 +266,66 @@
     </message>
 </context>
 <context>
+    <name>ClaseAsistencia</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseAsistencia.qml" line="+45"/>
+        <source>Se sumaron %n alumno a la lista</source>
+        <translation>
+            <numerusform>Se sumó %n alumno a la lista</numerusform>
+            <numerusform>Se sumaron %n alumnos a la lista</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ClaseCierre</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseCierre.qml" line="+61"/>
+        <source>La página tiene los temas y %n material. Funciona mientras esta computadora esté prendida y conectada.</source>
+        <translation>
+            <numerusform>La página tiene los temas y %n material. Funciona mientras esta computadora esté prendida y conectada.</numerusform>
+            <numerusform>La página tiene los temas y %n materiales. Funciona mientras esta computadora esté prendida y conectada.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ClaseListo</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseListo.qml" line="+33"/>
+        <source>La lista tiene %n alumno</source>
+        <translation>
+            <numerusform>La lista tiene %n alumno</numerusform>
+            <numerusform>La lista tiene %n alumnos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Hay %n material cargado</source>
+        <translation>
+            <numerusform>Hay %n material cargado</numerusform>
+            <numerusform>Hay %n materiales cargados</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Queda lugar para %n minuto. Borrá clases viejas en «Preparar».</source>
+        <translation>
+            <numerusform>Queda lugar para %n minuto. Borrá clases viejas en «Preparar».</numerusform>
+            <numerusform>Queda lugar para %n minutos. Borrá clases viejas en «Preparar».</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ClaseMando</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseMando.qml" line="+103"/>
+        <source>%n min</source>
+        <translation>
+            <numerusform>%n min</numerusform>
+            <numerusform>%n min</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ConferencePage</name>
     <message numerus="yes">
         <location filename="../src/app/qml/pages/ConferencePage.qml" line="+237"/>
@@ -388,7 +448,7 @@
 <context>
     <name>EnlacesViewModel</name>
     <message numerus="yes">
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+210"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+217"/>
         <source>%n aparato conectado</source>
         <translation>
             <numerusform>%n aparato conectado</numerusform>
@@ -481,11 +541,19 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="+236"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="+241"/>
         <source>%n persona llegó (escanearon su invitación).</source>
         <translation>
             <numerusform>%n persona llegó (escaneó su invitación).</numerusform>
             <numerusform>%n personas llegaron (escanearon su invitación).</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+19"/>
+        <source>%n persona se inscribió desde la página.</source>
+        <translation>
+            <numerusform>%n persona se inscribió desde la página.</numerusform>
+            <numerusform>%n personas se inscribieron desde la página.</numerusform>
         </translation>
     </message>
 </context>
@@ -1718,7 +1786,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>evento</name>
     <message numerus="yes">
-        <location filename="../src/app/evento/EventoWeb.cpp" line="+227"/>
+        <location filename="../src/app/evento/EventoWeb.cpp" line="+231"/>
         <source>%n sección</source>
         <translation>
             <numerusform>%n sección</numerusform>
@@ -1777,7 +1845,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/mcp/McpEventoTools.cpp" line="+1375"/>
+        <location filename="../src/app/mcp/McpEventoTools.cpp" line="+1378"/>
         <source>La revisión encontró %n problema grave: mirá evento_revisar (o evento_verificar) y corregilo, o repetí con `forzar`: true.</source>
         <translation>
             <numerusform>La revisión encontró %n problema grave: mirá evento_revisar (o evento_verificar) y corregilo, o repetí con `forzar`: true.</numerusform>
@@ -2127,7 +2195,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/evento</name>
     <message numerus="yes">
-        <location line="+264"/>
+        <location line="+290"/>
         <source>%n día %1 h</source>
         <translation>
             <numerusform>%n día %1 h</numerusform>
@@ -2143,7 +2211,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-254"/>
+        <location line="-280"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n página</numerusform>
@@ -2151,7 +2219,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+336"/>
+        <location line="+362"/>
         <source>%1 de %n integrante presente</source>
         <translation>
             <numerusform>%1 de %n integrante presente</numerusform>
