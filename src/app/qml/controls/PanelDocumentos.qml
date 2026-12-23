@@ -47,19 +47,22 @@ Item {
     }
 
     RowLayout {
+        id: partes
         anchors.fill: parent
         spacing: 12
+        readonly property bool angosto: width < 600 // de a uno: la grilla o el elegido
 
         // --- Las carátulas -------------------------------------------------------
         ColumnLayout {
+            visible: !partes.angosto || !pd.doc
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 8
             RowLayout {
                 Layout.fillWidth: true
                 GlassButton { icon: "+"; text: qsTr("Agregar documentos…"); onClicked: elegir.open() }
-                GlassButton { compact: true; text: qsTr("Carpeta docs/"); onClicked: pd.dv.abrirCarpetaUi()
-                              ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("La carpeta de la documentación de este evento") }
+                GlassButton { compact: true; text: qsTr("Abrir la carpeta"); onClicked: pd.dv.abrirCarpetaUi()
+                              ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Donde están guardados estos documentos") }
                 Item { Layout.fillWidth: true }
                 Text { text: qsTr("%n documento", "", pd.docs.length); color: Theme.textDim; font.pixelSize: 12 }
             }
@@ -81,9 +84,9 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     color: Theme.textFaint
-                    text: qsTr("Arrastrá acá los documentos del evento (o «Agregar documentos…»): un Word, una planilla o una "
-                               + "presentación se pasan solos a PDF. Cada uno guarda su carátula, y se puede "
-                               + "relacionar con puntos del orden del día y secciones del guion: la página web del evento los muestra.")
+                    text: qsTr("Arrastrá acá los documentos (o «Agregar documentos…»): un Word, una planilla o una "
+                               + "presentación se pasan solos a PDF. Elegís cuáles se ven en la página web y "
+                               + "en qué momento va cada uno.")
                 }
                 GridView {
                     id: grilla
@@ -152,6 +155,8 @@ Item {
 
         // --- El elegido --------------------------------------------------------------
         Rectangle {
+            visible: !partes.angosto || !!pd.doc
+            Layout.fillWidth: partes.angosto
             Layout.preferredWidth: 330
             Layout.fillHeight: true
             radius: Theme.redondeo(10)
@@ -175,6 +180,7 @@ Item {
                 ColumnLayout {
                     width: edScroll.availableWidth
                     spacing: 8
+                    GlassButton { visible: partes.angosto; compact: true; text: qsTr("‹ Todos los documentos"); onClicked: pd.elegido = "" }
                     // La carátula: con ◀ ▶ se elige otra página del PDF (rehace la miniatura de la web).
                     Rectangle {
                         Layout.alignment: Qt.AlignHCenter

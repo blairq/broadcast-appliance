@@ -135,10 +135,12 @@ class ControlViewModel : public QObject {
     /// Genera el código de un uso del control web y muestra su QR (mostrarQr).
     void emparejarControlWebUi();
     /// Empareja un teléfono con la página de operador de esta versión (versiones/<id>/control/<pagina>/):
-    /// al escanear entra derecho ahí, y solo puede usar lo de la versión (la categoría «oficio»; con
-    /// `mirar`, verlo sin cambiar nada). Contesta con paginaEmparejada({pagina, url, vence_ms, huella, aviso, error}).
+    /// al escanear entra derecho ahí, y solo puede usar lo de `permiso`: «oficio», lo de la versión, o
+    /// «padron», la gente del evento (la puerta); con `mirar`, verlo sin cambiar nada. Contesta con
+    /// paginaEmparejada({pagina, url, vence_ms, huella, aviso, error}).
     /// Igual hay que aprobarlo, como a cualquier aparato (Studio.control.controlWeb).
-    Q_INVOKABLE void emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar = false);
+    Q_INVOKABLE void emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar = false,
+                                       const QString& permiso = QStringLiteral("oficio"));
     /// Empareja una tablet: código de un uso (2 min) y el QR. Contesta con
     /// emparejamientoListo({url, qr (data URL de un SVG), codigo, vence_ms, huella, aviso, error}).
     Q_INVOKABLE void emparejarTabletUi(const QString& perfil, const QString& nombre, int venceDias);

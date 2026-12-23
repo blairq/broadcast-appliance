@@ -23,7 +23,8 @@
 // interfaz se llaman «eventos»; nuevoEvento crea la carpeta y su evento en curso:
 //   - "cero": de fábrica;   "actual": copia del abierto;   "<carpeta>": de otro;
 //   - "plantilla:<nombre>": una demo del programa o una carpeta marcada como plantilla;
-//   - "evento:<carpeta>/<foto>": la configuración con que se hizo un evento cerrado.
+//   - "evento:<carpeta>/<foto>": la configuración con que se hizo un evento cerrado;
+//   - "repetir:<carpeta>": lo mismo para otra gente (una clase para otro curso).
 // Siempre SIN historial: ni grabaciones, ni eventos anteriores, ni el orden del día,
 // el quórum o las votaciones de la sesión de donde sale.
 // Las rutas que guardan son relativas a su carpeta (arranque/RutasPortables): se
@@ -91,7 +92,9 @@ class Configuraciones : public QObject {
                       bool conGrabaciones = false);
     /// Un evento nuevo: su carpeta. "cero": de fábrica, con un evento en curso nuevo;
     /// "actual", otra carpeta o "plantilla:<nombre>": COPIA TOTAL (web, guion, medios,
-    /// historial, grabaciones; ver copiarTodo); "evento:<carpeta>/<foto>": la foto de
+    /// historial, grabaciones; ver copiarTodo); "repetir:<carpeta>" («actual», el abierto): lo
+    /// preparado, sin lo que pasó (ni grabaciones, ni preguntas, ni votos, ni quién estuvo), y con
+    /// "repetir-lista:<carpeta>" la gente, sin marcar; "evento:<carpeta>/<foto>": la foto de
     /// ajustes de un evento cerrado. No la activa. "" o el error. (En este hilo.)
     /// `cps`: los cuadros por segundo de su lienzo, como video.fps ("25", "30000/1001"; ""
     /// = los que traiga): las plantillas por región (F2-17: con una red de 50 Hz, 25 o 50).
@@ -101,7 +104,7 @@ class Configuraciones : public QObject {
     /// nuevoEventoListo y `listo(error)` en el hilo principal; con `abrir`, pasa a él
     /// (reinicia). "" si arrancó, o el error de entrada.
     QString nuevoEventoAparte(const QString& nombre, const QString& desde, bool abrir,
-                              std::function<void(QString)> listo, const QString& cps = {}, bool repetir = false);
+                              std::function<void(QString)> listo, const QString& cps = {});
     QVariantMap copia() const {
         QVariantMap c = copia_;
         if (!c.isEmpty() && copiaContador_) c["hechos"] = static_cast<double>(copiaContador_->load());
@@ -173,9 +176,9 @@ class Configuraciones : public QObject {
     Q_INVOKABLE QString crearUi(const QString& nombre, const QString& desde, const QString& descripcion);
     /// Evento nuevo y, si `abrir`, pasar a él (reinicia).
     Q_INVOKABLE bool nuevoEventoUi(const QString& nombre, const QString& desde, bool abrir, const QString& cps = {});
-    /// El mismo evento otra vez (la clase o la celebración de cada semana): se copia como
-    /// nuevoEventoUi y se abre, pero sin lo grabado, lo exportado ni lo compartido.
-    Q_INVOKABLE bool repetirUi(const QString& nombre, const QString& desde);
+    /// Lo mismo para otra gente (la clase para otro curso): `desde`, un evento o "" (el abierto);
+    /// `conLista`: con las mismas personas, sin marcar que vinieron. Avisa como nuevoEventoAparte.
+    Q_INVOKABLE bool repetirUi(const QString& nombre, const QString& desde, bool conLista, bool abrir);
     Q_INVOKABLE void marcarPlantillaUi(const QString& nombre, bool plantilla);
     QVariantList plantillasUi() const;
     QVariantList plantillasAdminUi() const;
@@ -230,7 +233,7 @@ class Configuraciones : public QObject {
                                bool conGrabaciones = false);
     /// El trabajo de nuevoEvento, sin avisar (se puede llamar desde otro hilo).
     std::string crearEvento(const std::string& nombre, const std::string& desde, const std::string& descripcion,
-                            std::atomic<std::uintmax_t>* hechos, const std::string& cps = {}, bool repetir = false);
+                            std::atomic<std::uintmax_t>* hechos, const std::string& cps = {});
     /// La carpeta de donde se copia `desde` ("" en `de` si no se copia nada). "" o el error.
     std::string origenDe(const std::string& desde, std::filesystem::path* de) const;
     QVariantMap copia_;

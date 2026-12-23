@@ -44,8 +44,8 @@ Flickable {
                        inicio: vivo.tipo === "semana" && vivo.nombre !== "" ? dos(vivo.hora) + ":" + dos(vivo.minuto) : "" }
         const de = desde === "" || desde === activa ? "actual" : desde
         Studio.uiGuardar("equipo.iglesias.repetida", JSON.stringify(nota))
-        // `repetirUi` no se lleva las grabaciones de la anterior; donde no está, la copia es completa.
-        const bien = cf.repetirUi ? cf.repetirUi(n, de) : cf.nuevoEventoUi(n, de, true)
+        // Con la misma gente, sin marcar que vino, y sin las grabaciones de la anterior.
+        const bien = cf.repetirUi(n, de, true, true)
         if (!bien) { Studio.uiGuardar("equipo.iglesias.repetida", ""); error = qsTr("No se pudo repetir. Probá con otro nombre.") }
     }
 
