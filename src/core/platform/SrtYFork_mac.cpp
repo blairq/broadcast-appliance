@@ -31,14 +31,15 @@ bool esSrt(const mach_header* mh) {
     return std::strncmp(barra != nullptr ? barra + 1 : info.dli_fname, "libsrt", 6) == 0;
 }
 
-/// Escribe un puntero en una tabla de imports (dyld las deja de solo lectura).
-bool escribir(void** donde, void* valor) {
+/// Escribe un puntero en una tabla de imports. Las de __DATA_CONST dyld las deja de solo lectura y
+/// así vuelven a quedar; las de __DATA no: en la misma página hay variables de la biblioteca.
+bool escribir(void** donde, void* valor, bool soloLectura) {
     const auto pagina = static_cast<vm_address_t>(getpagesize());
     const vm_address_t base = reinterpret_cast<vm_address_t>(donde) & ~(pagina - 1);
     if (vm_protect(mach_task_self(), base, pagina, FALSE, VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY) != KERN_SUCCESS)
         return false;
     *donde = valor;
-    vm_protect(mach_task_self(), base, pagina, FALSE, VM_PROT_READ);
+    if (soloLectura) vm_protect(mach_task_self(), base, pagina, FALSE, VM_PROT_READ);
     return true;
 }
 
@@ -83,7 +84,8 @@ void alCargar(const mach_header* mh, std::intptr_t corrida) {
                 const std::uint32_t cual = indirectos[sec->reserved1 + k];
                 if ((cual & (INDIRECT_SYMBOL_ABS | INDIRECT_SYMBOL_LOCAL)) != 0 || cual >= simbolos->nsyms) continue;
                 if (std::strcmp(textos + tabla[cual].n_un.n_strx, "_pthread_atfork") != 0) continue;
-                if (escribir(punteros + k, reinterpret_cast<void*>(&noRegistrar))) g_anulada.store(true);
+                if (escribir(punteros + k, reinterpret_cast<void*>(&noRegistrar), (s->flags & SG_READ_ONLY) != 0))
+                    g_anulada.store(true);
             }
         }
     });
