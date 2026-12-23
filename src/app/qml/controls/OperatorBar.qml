@@ -38,7 +38,9 @@ Item {
         width: parent.width
         implicitHeight: col.implicitHeight + 26 + (bar.cur && bar.cur.aire ? 16 : 0)
         radius: 18
-        color: Qt.rgba(bar.accent.r * 0.16 + 0.05, bar.accent.g * 0.16 + 0.05, bar.accent.b * 0.16 + 0.06, 1)
+        // Opaco, y claro u oscuro según el tema: los textos y los botones de adentro usan sus colores.
+        color: Theme.oscuro ? Qt.rgba(bar.accent.r * 0.16 + 0.05, bar.accent.g * 0.16 + 0.05, bar.accent.b * 0.16 + 0.06, 1)
+                            : Qt.rgba(bar.accent.r * 0.10 + 0.90, bar.accent.g * 0.10 + 0.90, bar.accent.b * 0.10 + 0.90, 1)
         border.width: 2
         border.color: bar.accent
         SequentialAnimation on border.color {
@@ -79,7 +81,7 @@ Item {
                 }
                 Text {
                     text: bar.cur ? (bar.cur.title !== "" ? bar.cur.title : bar.label(bar.cur.priority)) : ""
-                    color: bar.accent; font { pixelSize: 13; weight: Font.Bold; capitalization: Font.AllUppercase; letterSpacing: 0.8 }
+                    color: Theme.oscuro ? bar.accent : Qt.darker(bar.accent, 2.2); font { pixelSize: 13; weight: Font.Bold; capitalization: Font.AllUppercase; letterSpacing: 0.8 }
                 }
                 Text {
                     visible: bar.cur !== null && (bar.cur.kind === "question" || bar.cur.kind === "credential")
@@ -120,7 +122,7 @@ Item {
                 visible: bar.cur !== null && bar.cur.approval === true && bar.cur.details !== ""
                 implicitHeight: Math.min(detailsText.implicitHeight + 14, 180)
                 radius: 10
-                color: Qt.rgba(0, 0, 0, 0.35)
+                color: Theme.oscuro ? Qt.rgba(0, 0, 0, 0.35) : "#1f2328"
                 clip: true
                 Text {
                     id: detailsText
