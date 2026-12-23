@@ -1,64 +1,134 @@
 {
-  "titulo": "An assembly, from the notice to the minutes",
-  "objetivo": "Let every member or owner know what is being decided, cast a vote and trust the result.",
-  "resultado": "Minutes with attendance, quorum, votes and results, and the documents for those who did not attend.",
+  "titulo": "An assembly, from the notice to the signed minutes",
+  "objetivo": "That every member knows what is being decided, votes only once and can check that their vote was counted, and that the minutes hold up when someone disputes them.",
+  "resultado": "The minutes with both calls, who was there and when, the proxies, each vote with its count and fingerprint, and whatever someone asked to have recorded.",
   "roles": [
     {
       "id": "secretaria",
       "nombre": "Secretary",
-      "que": "Loads the roll and the items, checks people in and writes the minutes."
+      "que": "Runs the condominium or keeps the cooperative's papers: loads the list and the rules, drives the assembly and makes the minutes."
     },
     {
       "id": "presidencia",
       "nombre": "Chair",
-      "que": "Opens the assembly, gives the floor and declares the results."
+      "que": "Opens the assembly, gives the floor, reads each item and announces the result."
+    },
+    {
+      "id": "puerta",
+      "nombre": "Door",
+      "que": "Finds each person, marks their arrival, takes the proxies and gives them their code."
     },
     {
       "id": "operador",
-      "nombre": "Operator",
-      "que": "Runs the screen, the recording and the remote members. In a small association it is often the secretary."
+      "nombre": "Streaming",
+      "que": "Looks after camera, sound, recording and the live stream. In a small condominium it is the secretary too."
     },
     {
       "id": "socio",
-      "nombre": "Member or owner",
-      "que": "Checks in, asks for the floor and votes."
+      "nombre": "Member in the room",
+      "que": "Comes with or without proxies, asks for the floor and votes on their phone."
+    },
+    {
+      "id": "a_distancia",
+      "nombre": "Remote member",
+      "que": "Joins from another city in their browser, speaks and votes."
+    },
+    {
+      "id": "observador",
+      "nombre": "Observer or objector",
+      "que": "Checks that the rules are kept and asks for what must be recorded."
     }
   ],
   "etapas": [
     {
-      "id": "antes",
-      "nombre": "Before",
+      "id": "dias_antes",
+      "nombre": "Days before",
       "pasos": [
         {
           "id": "plan",
-          "nombre": "Choose the assembly",
+          "nombre": "Create the assembly",
           "quien": [
             "secretaria"
           ],
           "pantalla": "Start",
-          "que": "Pick assembly with voting, remote assembly, or condominium or club, and give date, time and place.",
-          "resultado": "A project with the parts of the assembly."
+          "que": "Choose the closest template (with voting, remote, or condominium or club) and give it a name, date and place. If there was one last year, repeat it and change what changed.",
+          "toca": "\"Call an assembly\" and the template. To repeat the last one, tap it in \"Saved assemblies\".",
+          "resultado": "The assembly, saved, with its parts in order.",
+          "comprueba": "Its name shows at the top and in \"Your assemblies\"."
         },
         {
           "id": "padron",
-          "nombre": "Load the roll",
+          "nombre": "Paste the list of members",
           "quien": [
             "secretaria"
           ],
-          "pantalla": "Check in",
-          "que": "Paste the spreadsheet with each person, whether they can vote and the weight of their vote.",
-          "resultado": "The roll used to count the quorum and the votes.",
-          "falta": "Recording who represents whom, with their proxy."
+          "pantalla": "Members",
+          "que": "Copy the unit, name, coefficient, email and who owes from the spreadsheet, and paste it all together. Someone with two units is taken as one person; if they are two people with the same name, fix it in \"⋯\".",
+          "toca": "\"Load the list\". If it changes later, \"Paste the corrected list\": whoever was there keeps their code and proxy.",
+          "resultado": "The list used to count the quorum and the votes.",
+          "comprueba": "The three numbers match the spreadsheet and the coefficients add up to 100. If something is off, a yellow notice says so."
+        },
+        {
+          "id": "reglas",
+          "nombre": "Copy the rules from the bylaws",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Rules",
+          "que": "With the bylaws at hand, choose how votes and quorum are counted, how much each call needs and at what time, what it takes to pass, how many proxies one person can bring and what happens with someone who owes. The program counts with that; a professional confirms what the law requires in each place.",
+          "toca": "One button per answer in \"The bylaws\", and the two times.",
+          "resultado": "The rules are set before anybody knows how a vote will turn out.",
+          "comprueba": "Read them aloud with the chair, article by article."
         },
         {
           "id": "puntos",
-          "nombre": "Load the items",
+          "nombre": "Write the items",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Items",
+          "que": "Enter each item as a question answered \"in favor\" or \"against\", in the order of the notice. Say whether it is approved, elects someone or is for information only, with what majority, and whether it is secret.",
+          "toca": "\"Add\" and then the item, to open its options. \"Move up\" and \"Move down\" reorder it.",
+          "resultado": "The agenda, the same in the notice, on screen, on phones and in the minutes.",
+          "comprueba": "Under each item you can read what it takes to pass and whether it is secret."
+        },
+        {
+          "id": "documentos",
+          "nombre": "Upload the accounts and the quotes",
           "quien": [
             "secretaria"
           ],
-          "pantalla": "Call",
-          "que": "Write each item and the majority the bylaws require.",
-          "resultado": "The agenda for the notice."
+          "pantalla": "Prepare",
+          "que": "Load the papers members need to read before voting, each with a name people understand.",
+          "toca": "\"Documents\" and choose the files.",
+          "resultado": "The documents on the page, only for those who have the password.",
+          "comprueba": "Open the page with the password: they are there. Open it without: they are not."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Connect the account you stream to",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Only if some members will follow it without voting; an assembly doesn't need to stream. Connect the organization's YouTube account, not a person's, just once, and ask for it to be enabled at youtube.com/features.",
+          "toca": "\"Go live\", \"+ YouTube\" and \"Connect\". The browser opens and you accept there.",
+          "resultado": "The program can create live events in that account and send them the signal.",
+          "comprueba": "The channel name shows next to the account. On YouTube, enabling it the first time can take up to 24 hours: that is why it is done days before."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Schedule the live event for members",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Create the live event with the title, day and time. It is \"unlisted\": it doesn't come up in searches, but anyone with the link can watch. Send it only to members, and tell them it is streamed and recorded.",
+          "toca": "\"Go live\", \"+ YouTube\", \"Create a new one…\" and \"Create and assign\". Then \"Copy link\".",
+          "resultado": "The live event exists and only members have the link.",
+          "comprueba": "The list says it is unlisted. The link opens on a phone with another account. If it is set to private, the link doesn't let people in."
         },
         {
           "id": "convocar",
@@ -67,96 +137,431 @@
             "secretaria"
           ],
           "pantalla": "Call",
-          "que": "Check the page with the accounts and documents, and send the notice as early as the bylaws require.",
-          "resultado": "Everyone notified, with the documents at hand.",
-          "falta": "First and second call, each with its own time and quorum."
+          "que": "Check the page and send the notice by the means and with the days the bylaws ask for: email, notice board or letter. The program prepares the text and the page; the secretary sends it and keeps the proof.",
+          "toca": "\"Open\" to see the page. Ask the assistant for the text with \"Write the notice of meeting\".",
+          "resultado": "Everyone notified, with the date, both times, the items and the documents.",
+          "comprueba": "The page opens on a phone and shows no names. \"For the minutes\" says how and when notice was given."
         },
         {
-          "id": "prueba",
-          "nombre": "Test a vote",
+          "id": "poderes",
+          "nombre": "Record the proxies as they arrive",
           "quien": [
+            "secretaria",
+            "socio"
+          ],
+          "pantalla": "Members",
+          "que": "Find the person who isn't coming and say who represents them. If that person is not a member, add them as someone who only brings proxies. Keep the signed paper separately.",
+          "toca": "\"⋯\", \"Give their proxy to…\" and the person. For an outsider, \"Not on the list\" and \"Only brings proxies\".",
+          "resultado": "Each proxy counts when its holder arrives, and never goes over the limit.",
+          "comprueba": "Under the name you read \"gave a proxy to…\" and, on the other, \"represents\"."
+        },
+        {
+          "id": "a_distancia",
+          "nombre": "Send remote voters their link",
+          "quien": [
+            "secretaria",
+            "a_distancia"
+          ],
+          "pantalla": "Members",
+          "que": "To each one, privately, two links: the room's, to see each other and speak, and their own voting link, which already carries their code. Opening it does not mark them present: the desk does that when it sees them come in.",
+          "toca": "\"⋯\" and \"Copy their voting link\". The room's link is copied in \"Remote\", on the work screen.",
+          "resultado": "Each one can speak and vote from home, with their own code.",
+          "comprueba": "One person tries it days before and sees the page with their code filled in."
+        },
+        {
+          "id": "ensayo",
+          "nombre": "Rehearse with three people",
+          "quien": [
+            "secretaria",
+            "puerta"
+          ],
+          "pantalla": "Work",
+          "que": "Mark them as arrived, start, open a vote, vote from your own phone and from one with a proxy, close it and look at the minutes. At the end, clear the rehearsal.",
+          "toca": "The big button at the bottom right, which says what comes next. Then, in \"Members\", \"Clear the rehearsal arrivals\".",
+          "resultado": "The desk has done everything once before doing it in front of eighty people.",
+          "comprueba": "After clearing, everyone is missing again and no item has a result."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "One hour before",
+      "pasos": [
+        {
+          "id": "sala",
+          "nombre": "Set up the room",
+          "quien": [
+            "secretaria",
             "operador"
           ],
           "pantalla": "Work",
-          "que": "Vote from a phone, see the result on screen and cancel the test.",
-          "resultado": "You know voting works before people arrive."
+          "que": "Plug in the computer, put the camera and the microphone on the desk, and a TV where everyone can read the question and the QR code. Keep a phone at the desk for anyone without one.",
+          "toca": "\"On screen\", to check the camera. When the first item is discussed, \"Show on a TV\".",
+          "resultado": "The room is ready and people know where to look.",
+          "comprueba": "From the last row you can read the TV and hear the chair."
+        },
+        {
+          "id": "papeles",
+          "nombre": "Print the sheet and the slips",
+          "quien": [
+            "secretaria",
+            "puerta"
+          ],
+          "pantalla": "Members",
+          "que": "Print the sign-in sheet, which also works if the power fails, and the slips with each person's code, to cut out. The sheet carries no codes because everyone who signs reads it.",
+          "toca": "\"Sign-in sheet on paper\" and \"Slips with the code\".",
+          "resultado": "A paper backup and one code per person.",
+          "comprueba": "There is one slip per person, not per unit, and nobody sees someone else's."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Test before there is an audience",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Check that the chosen live event is today's, and record one minute speaking from where the chair will be and from the back. Make sure the camera doesn't show the list, the slips or a phone voting.",
+          "toca": "\"Go live\" to see the destinations, and \"Record\" for the one-minute test.",
+          "resultado": "Picture, sound and destination are right before going out.",
+          "comprueba": "The recording looks and sounds right, and only today's live event is ticked in the list."
+        },
+        {
+          "id": "acreditar",
+          "nombre": "Receive people at the door",
+          "quien": [
+            "puerta",
+            "socio"
+          ],
+          "pantalla": "Work",
+          "que": "Search by surname or unit, mark the arrival, take the proxies they bring and give them their code. If they owed and paid at the door, fix it there. Whoever isn't listed waits for the secretary to decide.",
+          "toca": "Type in the search box and tap \"Arrived\". \"⋯\" for a proxy or a debt.",
+          "resultado": "The quorum goes up by itself, and each person knows the code they vote with.",
+          "comprueba": "The code shows in large type at the top, with who they vote for. On the left, how many are here and how many are needed."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Start the signal with the waiting card",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "10 to 15 minutes before, start with the card on. Microphones stay closed: the card covers the picture, not the sound, and debts are discussed at the door.",
+          "toca": "\"Go live\", \"Start with the waiting card\" and \"Start the signal\".",
+          "resultado": "The live event is open on the platform and shows the card.",
+          "comprueba": "Each destination says \"live\" and \"receiving the signal\". The phone shows the card: it arrives a few seconds late, which is normal."
         }
       ]
     },
     {
       "id": "durante",
-      "nombre": "During",
+      "nombre": "During the assembly",
       "pasos": [
         {
-          "id": "acreditar",
-          "nombre": "Check in",
+          "id": "recibir_lejos",
+          "nombre": "Let the remote members in",
           "quien": [
+            "puerta",
+            "a_distancia"
+          ],
+          "pantalla": "Work",
+          "que": "When someone is waiting in the virtual room, look at them, confirm who they are, let them in and mark them as remote.",
+          "toca": "\"Live\", \"Who is waiting to come in\". Then, in \"The door\", \"⋯\" and \"Is remote\".",
+          "resultado": "They are present, count for the quorum and can vote.",
+          "comprueba": "Both sides see and hear each other, and the door says \"remote since…\"."
+        },
+        {
+          "id": "transmision_aire",
+          "nombre": "Start for real",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "When the chair opens the assembly, say aloud that it is streamed and recorded, open the microphones and take the card off. If anyone objects, settle it before going out.",
+          "toca": "\"Go live\" and \"Start for real\".",
+          "resultado": "Members watching from afar see and hear, and it is recorded.",
+          "comprueba": "The button at the top counts the time in red and says it is recording. On the phone, with headphones, you can see and hear it."
+        },
+        {
+          "id": "constituir",
+          "nombre": "Start on the first or the second call",
+          "quien": [
+            "presidencia",
             "secretaria"
           ],
-          "pantalla": "Check in",
-          "que": "Mark each person on arrival, at the door or remotely.",
-          "resultado": "Who is here and how many are missing for the quorum."
+          "pantalla": "Work",
+          "que": "On time, the chair reads how many are here and how many are needed. If it falls short, wait until the second call's time, and only then move to it.",
+          "toca": "The big button: \"Start the assembly\", or \"Second call\" when its time comes.",
+          "resultado": "The time, the call and the quorum are kept for the minutes.",
+          "comprueba": "On the left you read \"In session since…\". Without a quorum, the button doesn't let you start."
         },
         {
           "id": "tratar",
-          "nombre": "Deal with each item",
+          "nombre": "Discuss each item",
           "quien": [
             "presidencia",
-            "operador"
+            "secretaria"
           ],
           "pantalla": "Work",
-          "que": "Open once there is a quorum, move to the item, show the document and give the floor in order.",
-          "resultado": "Each item discussed with its documents in view."
+          "que": "Read the item, give the floor in the order it was asked for and note what must be recorded. If it is for information only, it ends there.",
+          "toca": "\"Go to the next item\". On the right, who asks for the floor. In \"What was said, for the minutes\", one line.",
+          "resultado": "Each item discussed, with the important part written down on the spot.",
+          "comprueba": "The item is marked \"Now\" in the list and shown large in the center."
+        },
+        {
+          "id": "abrir",
+          "nombre": "Open the vote",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "Read the question exactly as it will appear, say what majority it needs and whether it is secret, and open it. From then on neither the question nor the rule changes. Someone who arrives late and registers while it is open can vote.",
+          "toca": "\"Open the vote\" and, the first time, \"Show on a TV\".",
+          "resultado": "The question appears on every phone and on the TV.",
+          "comprueba": "It says \"Voting now\", and the QR code is in sight."
         },
         {
           "id": "votar",
-          "nombre": "Vote",
+          "nombre": "Vote on the phone",
           "quien": [
-            "presidencia",
             "socio",
-            "operador"
+            "a_distancia"
           ],
           "pantalla": "Work",
-          "que": "Open the vote, remind those who have not voted, close it and show the result.",
-          "resultado": "The result of each item, in view of everyone."
+          "que": "Scan the QR code, enter the code and choose. Someone who represents others votes the same for all or separately for each. It can be changed until it closes. Anyone without a phone uses the desk's, with their code.",
+          "toca": "The option. With proxies, first \"The same for everyone\" or each name.",
+          "resultado": "One vote per member, and a receipt that doesn't say how they voted.",
+          "comprueba": "The phone says the vote was recorded and shows the receipt. The same one will be in the minutes."
+        },
+        {
+          "id": "cerrar_votacion",
+          "nombre": "Close and announce the result",
+          "quien": [
+            "presidencia",
+            "secretaria",
+            "observador"
+          ],
+          "pantalla": "Work",
+          "que": "Name those still missing, warn that it is closing, close it and read out the result with the numbers. If it is a tie, the chair decides, if the bylaws allow it. The observer can check the count on screen.",
+          "toca": "\"Close the vote\". In a tie, \"Approve\" or \"Reject\".",
+          "resultado": "The result worked out with the item's rule, on screen, on the page and in the minutes.",
+          "comprueba": "\"Approved\" or \"Rejected\" shows in large type, with how many voted out of how many and the time."
+        },
+        {
+          "id": "entradas_salidas",
+          "nombre": "Mark latecomers and early leavers",
+          "quien": [
+            "puerta"
+          ],
+          "pantalla": "Work",
+          "que": "Stay at the door during the whole assembly. Whoever leaves says so, and can leave their proxy to someone else. Each person's time is kept for the minutes.",
+          "toca": "The \"The door\" tab, and \"Arrived\" or \"Left\".",
+          "resultado": "The quorum is the one at that moment, not the one at the start.",
+          "comprueba": "The number on the left changes when you mark it. If the quorum is lost, a red notice appears."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Check it is still going out",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Every so often, look at the state and at the phone. People watching the stream don't vote or ask for the floor: if someone wants to, send them the room's link. In a secret vote, keep the camera off the voters.",
+          "toca": "The \"Live\" button, which shows each destination.",
+          "resultado": "A problem is seen before the audience reports it.",
+          "comprueba": "The button is red, not yellow, and each destination says \"live\"."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "If something goes wrong",
+      "pasos": [
+        {
+          "id": "sin_quorum",
+          "nombre": "The quorum is lost",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "cuando": "People leave and a notice says that the quorum was lost.",
+          "que": "Stop before voting. See if someone just stepped out or leaves a proxy. If it isn't recovered, check in the bylaws whether you can go on; anything voted anyway is marked that way in the minutes.",
+          "toca": "\"The door\", to correct who is here.",
+          "resultado": "Nobody votes without knowing the quorum is missing.",
+          "comprueba": "The red notice goes away when there are enough again."
+        },
+        {
+          "id": "no_puede_votar",
+          "nombre": "Someone can't vote",
+          "quien": [
+            "puerta",
+            "socio",
+            "a_distancia"
+          ],
+          "pantalla": "Work",
+          "cuando": "The phone says that code can't vote yet, or that it already voted from another phone.",
+          "que": "Look them up at the door. Usually nobody marked their arrival, or they owe and the rule doesn't let them vote. If their code already voted from another phone, ask who had it; if it isn't cleared up, close the vote, void it with the reason and vote again.",
+          "toca": "\"The door\", their surname, \"Arrived\" or \"⋯\".",
+          "resultado": "They vote, or know why they can't.",
+          "comprueba": "The options light up on their phone without coming in again."
+        },
+        {
+          "id": "anular",
+          "nombre": "A vote has to be repeated",
+          "quien": [
+            "presidencia",
+            "secretaria",
+            "observador"
+          ],
+          "pantalla": "Work",
+          "cuando": "The question was misread, the wrong person voted or someone objects with good reason.",
+          "que": "Don't delete anything. Close it, void it with the reason and vote again. The minutes keep both: the void one with the reason, and the one that counts.",
+          "toca": "\"Void this vote\", the reason and \"Void\".",
+          "resultado": "The vote is repeated and nobody can say something was hidden.",
+          "comprueba": "The item can be voted again."
+        },
+        {
+          "id": "impugna",
+          "nombre": "Someone threatens to contest it",
+          "quien": [
+            "secretaria",
+            "observador"
+          ],
+          "pantalla": "Minutes",
+          "cuando": "A member says the assembly or a vote is not valid.",
+          "que": "Don't argue. Ask them what they want recorded, write it in their own words and read it back. Show them which rule was used to count and the time of each thing.",
+          "toca": "\"Remarks\".",
+          "resultado": "Their objection is in the minutes, and the assembly goes on.",
+          "comprueba": "It reads in the draft minutes just as they said it."
+        },
+        {
+          "id": "mano_alzada",
+          "nombre": "There is no internet to vote",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "cuando": "The phones don't open the page, or the power is out.",
+          "que": "Vote by show of hands, count aloud and write down the three numbers. Each hand counts as one vote: by coefficient or in secret, vote on paper and let the desk count. With no power, go on with the sheet and enter it later.",
+          "toca": "\"It was voted by show of hands\", the three numbers and \"Record it\".",
+          "resultado": "The decision is still made, and the minutes say how it was voted.",
+          "comprueba": "The result shows like the others, with \"By show of hands\" in the minutes."
+        },
+        {
+          "id": "lejos_sin_conexion",
+          "nombre": "A remote member drops out",
+          "quien": [
+            "a_distancia",
+            "puerta"
+          ],
+          "pantalla": "Work",
+          "cuando": "\"Remote\" shows that they dropped, or they call on the phone.",
+          "que": "They come back with the same link. Voting doesn't need the room: their voting link is enough. If they don't return, mark them as left.",
+          "toca": "\"Left\", at the door, if they don't come back.",
+          "resultado": "They keep taking part, or the quorum tells the truth.",
+          "comprueba": "You see them again, or the number present went down."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "The stream drops",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "cuando": "The \"Live\" button turns yellow and says \"Reconnecting\", or people say they cannot see it.",
+          "que": "The assembly goes on: the stream doesn't count for the quorum or for voting. The program reconnects by itself and the recording goes on in the computer. If it isn't back in a few minutes, tell the members and send them the summary at the end.",
+          "toca": "Nothing at first. If you need to explain, the \"Technical difficulties\" card in \"Go live\".",
+          "resultado": "The stream comes back on the same link and nothing is lost from the recording.",
+          "comprueba": "The button is red again and the phone shows the picture."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "At the end",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "End the assembly",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "Ask whether anything else must be recorded, go over the results aloud and end it, so the time is kept.",
+          "toca": "\"End the assembly\".",
+          "resultado": "The closing time in the minutes, and nothing else to discuss.",
+          "comprueba": "It says \"Ended at…\" and the big button changes to \"Go to the minutes\"."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "Say goodbye and end the live event",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "When the assembly is over, put the card on, wait about 15 seconds because of the delay and end the live event. Stop recording last: the chat afterwards shouldn't be kept.",
+          "toca": "\"Go live\", \"Put the card on\" and then \"End\". Last, the \"Rec\" button, which stops recording.",
+          "resultado": "The live event is closed on the platform and the recording is saved.",
+          "comprueba": "The button says \"Go live\" again and the phone shows that the platform ended it."
+        },
+        {
+          "id": "acta",
+          "nombre": "Make the minutes and sign them",
+          "quien": [
+            "secretaria",
+            "presidencia",
+            "observador"
+          ],
+          "pantalla": "Minutes",
+          "que": "Fill in who chaired, who acted as secretary and who else signs. Read it through, print it and sign it before people leave.",
+          "toca": "\"Make the minutes\". They open in the browser to print, or in Word to correct.",
+          "resultado": "The minutes with attendance, proxies, quorum, votes, receipts and remarks.",
+          "comprueba": "\"The minutes are missing\" does not show. A member looks for their receipt and finds it."
         }
       ]
     },
     {
       "id": "despues",
-      "nombre": "After",
+      "nombre": "Afterwards",
       "pasos": [
         {
-          "id": "cerrar",
-          "nombre": "Stop recording",
-          "quien": [
-            "operador"
-          ],
-          "pantalla": "Finish",
-          "que": "End the assembly and check that the file was saved.",
-          "resultado": "The recording, as backup for the minutes."
-        },
-        {
-          "id": "acta",
-          "nombre": "Write the minutes",
-          "quien": [
-            "secretaria",
-            "presidencia"
-          ],
-          "pantalla": "Finish",
-          "que": "Generate the report, check attendance, quorum and votes, and pass it on for signature.",
-          "resultado": "Minutes ready to sign."
-        },
-        {
           "id": "repartir",
-          "nombre": "Tell those who did not attend",
+          "nombre": "Tell people what was decided",
           "quien": [
             "secretaria"
           ],
-          "pantalla": "Call",
-          "que": "Send the link to the page with the documents.",
-          "resultado": "Nobody is left out.",
-          "falta": "The result of each item on the page."
+          "pantalla": "Minutes",
+          "que": "Send the summary to everyone, including those who didn't come. It has no names and doesn't say who voted what. The page already shows the results.",
+          "toca": "\"Summary to send\".",
+          "resultado": "Nobody finds out in the elevator.",
+          "comprueba": "Read it as someone who wasn't there: it is clear what was decided."
+        },
+        {
+          "id": "archivar",
+          "nombre": "Keep the evidence",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Minutes",
+          "que": "Keep together the signed minutes, the attendance record, the paper proxies, the proof of notice and the recording, with a copy somewhere else.",
+          "toca": "\"Attendance record\", and the assembly's folder.",
+          "resultado": "If someone contests it six months later, it is all there.",
+          "comprueba": "Open each file from the copy."
+        },
+        {
+          "id": "transmision_revisar",
+          "nombre": "Decide whether the video stays",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Decide with the chair whether the video stays available to members or is made private in YouTube Studio. Your own recording is already kept as a backup.",
+          "toca": "The live event's link, in the browser. Music notices are shown in YouTube Studio.",
+          "resultado": "Names and faces don't stay in view longer than needed.",
+          "comprueba": "The link opens from another account, or does not open if it had to stay private."
         }
       ]
     }
