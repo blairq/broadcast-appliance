@@ -13,18 +13,18 @@ Bloque {
     readonly property var q: Studio.quorum.estado
     readonly property bool enCurso: s.estado === "abierta" || s.estado === "intermedio" || s.estado === "reservada"
     readonly property bool enPausa: s.estado === "intermedio" || s.estado === "reservada"
-    readonly property var esperan: Studio.sesionRemota ? Array.from(Studio.sesionRemota.participantes).filter(p => p.estado === "esperando") : []
+    readonly property var esperan: Studio.sesionRemota ? Array.from(Studio.sesionRemota.participantes).filter(p => p.estado === "esperando" && raiz.s.estado !== "levantada") : []
     readonly property int faltan: Math.max(0, (q.necesarios || 0) - (q.presentes || 0))
     dato: s.estado === "abierta" || s.estado === "reservada" ? Theme.cronometro(s.abrio_ms, Reloj.ahora) : ""
 
-    function ordenar(titulo, texto, aceptar, hace) {
-        ApplicationWindow.window.confirm({ title: titulo, text: texto, accept: aceptar, reject: qsTr("Todavía no"), action: hace })
+    function ordenar(titulo, texto, aceptar, hace, peligro) {
+        ApplicationWindow.window.confirm({ title: titulo, text: texto, accept: aceptar, reject: qsTr("Todavía no"), action: hace, peligro: !!peligro })
     }
 
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: cartel.implicitHeight + 24
-        radius: 14
+        radius: Theme.redondeo(14)
         color: raiz.enPausa ? Theme.amber : raiz.enCurso ? Theme.destacado : Theme.panel
         border { width: raiz.enCurso ? 0 : 1; color: Theme.glassBorder }
         readonly property color letra: raiz.enPausa ? Theme.sobre(Theme.amber) : raiz.enCurso ? Theme.sobre(Theme.destacado) : Theme.text
@@ -53,6 +53,7 @@ Bloque {
     // El quórum, con sus dos números.
     RowLayout {
         Layout.fillWidth: true
+        visible: raiz.s.estado !== "levantada"
         spacing: 10
         Text { text: raiz.q.presentes || 0; color: raiz.q.hay_quorum ? Theme.ok : Theme.live
                font { family: Theme.letraTitulo; pixelSize: 38; weight: Font.Bold } }
@@ -64,8 +65,8 @@ Bloque {
                    color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap
                    text: !raiz.q.configurado ? qsTr("Cargalos en «Preparar», con su banca.")
-                         : raiz.faltan > 0 ? qsTr("Presentes de %1. Faltan %2.").arg(raiz.q.miembros).arg(raiz.faltan)
-                         : qsTr("Presentes de %1. Hacen falta %2.").arg(raiz.q.miembros).arg(raiz.q.necesarios)
+                         : raiz.faltan > 0 ? qsTr("Están %1 de %2. Faltan %3.").arg(raiz.q.presentes).arg(raiz.q.miembros).arg(raiz.faltan)
+                         : qsTr("Están %1 de %2. Hacen falta %3.").arg(raiz.q.presentes).arg(raiz.q.miembros).arg(raiz.q.necesarios)
                    color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
         }
     }
@@ -96,7 +97,7 @@ Bloque {
         GlassButton {
             text: qsTr("Levantar la sesión")
             onClicked: raiz.ordenar(qsTr("¿La presidencia levantó la sesión?"),
-                qsTr("Queda la hora en el acta. La transmisión y la grabación siguen hasta que las cortes."), qsTr("Sí, la levantó"), () => raiz.sesion.levantarUi())
+                qsTr("Queda la hora en el acta. La transmisión y la grabación siguen hasta que las cortes."), qsTr("Sí, la levantó"), () => raiz.sesion.levantarUi(), true)
         }
     }
     GlassButton {
@@ -128,7 +129,7 @@ Bloque {
     GlassButton {
         visible: raiz.s.estado === "levantada"
         text: qsTr("Preparar otra sesión")
-        onClicked: raiz.ordenar(qsTr("¿Empezar otra sesión?"), qsTr("La asistencia, las votaciones y los puntos vuelven a cero. Generá antes el acta de esta. Sirve también después de un ensayo."), qsTr("Empezar otra"), () => raiz.sesion.nuevaUi())
+        onClicked: raiz.ordenar(qsTr("¿Empezar otra sesión?"), qsTr("La asistencia, las votaciones y los puntos vuelven a cero. Generá antes el acta de esta. Sirve también después de un ensayo."), qsTr("Empezar otra"), () => raiz.sesion.nuevaUi(), true)
     }
     PedirMotivo { id: motivo }
     Popup {
@@ -137,7 +138,7 @@ Bloque {
         padding: 20
         width: 400
         anchors.centerIn: Overlay.overlay
-        background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: 16 }
+        background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: Theme.redondeo(16) }
         contentItem: ColumnLayout {
             spacing: 14
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("¿Cuánto dura el cuarto intermedio?")

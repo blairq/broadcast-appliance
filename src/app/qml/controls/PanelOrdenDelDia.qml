@@ -22,7 +22,7 @@ ColumnLayout {
             Layout.fillWidth: true
             elide: Text.ElideRight
             opacity: od.o.puntos.length > 0 ? 1 : 0
-            text: od.o.actual && od.o.actual.n ? qsTr("En tratamiento: Punto %1 — %2").arg(od.o.actual.n).arg(od.o.actual.titulo)
+            text: od.o.actual && od.o.actual.n ? qsTr("Se trata el punto %1: %2").arg(od.o.actual.n).arg(od.o.actual.titulo)
                                                : (od.o.puntos.length > 0 ? qsTr("Ningún punto en tratamiento") : qsTr("Sin orden del día"))
             color: od.o.actual && od.o.actual.n ? Theme.text : Theme.textDim
             font.pixelSize: 14
@@ -77,8 +77,8 @@ ColumnLayout {
             width: ListView.view.width
             height: cuerpoFila.implicitHeight + 20
             radius: Theme.redondeo(8)
-            color: modelData.estado === "en_tratamiento" ? Qt.alpha(Theme.live, 0.22) : Theme.velo(0.04)
-            border.color: modelData.estado === "en_tratamiento" ? Theme.live : Theme.glassBorder
+            color: modelData.estado === "en_tratamiento" ? Theme.tenida(Theme.destacado, 0.22) : Theme.velo(0.04)
+            border.color: modelData.estado === "en_tratamiento" ? Theme.destacado : Theme.glassBorder
             ColumnLayout {
                 id: cuerpoFila
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
@@ -130,7 +130,7 @@ ColumnLayout {
                     spacing: 8
                     Text { text: qsTr("Estado"); color: Theme.textDim; font.pixelSize: 11 }
                     ComboBox {
-                        implicitWidth: 160
+                        implicitWidth: 180
                         model: fila.estados
                         textRole: "t"
                         currentIndex: Math.max(0, fila.estados.findIndex(o => o.v === fila.modelData.estado))

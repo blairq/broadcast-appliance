@@ -72,7 +72,7 @@ ColumnLayout {
         width: Math.min(1000, Overlay.overlay ? Overlay.overlay.width - 60 : 1000)
         height: Math.min(760, Overlay.overlay ? Overlay.overlay.height - 60 : 760)
         anchors.centerIn: Overlay.overlay
-        background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: 16 }
+        background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: Theme.redondeo(16) }
         contentItem: ColumnLayout {
             spacing: 14
             RowLayout {

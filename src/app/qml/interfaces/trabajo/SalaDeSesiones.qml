@@ -20,6 +20,7 @@ Rectangle {
     readonly property var ultima: oficiales.length > 0 ? oficiales[oficiales.length - 1] : null
     /// La banca que recibe la próxima tecla.
     property int cual: 0
+    onCualChanged: if (nominal) hoja.mostrar(cual)
     onNominalChanged: if (nominal) { cual = pendiente(0); forceActiveFocus() }
 
     readonly property var opciones: [
@@ -50,7 +51,7 @@ Rectangle {
         hoja.mostrar(cual)
     }
 
-    radius: 18
+    radius: Theme.redondeo(18)
     color: Theme.panel
     border.color: Theme.glassBorder
     clip: true
@@ -129,7 +130,13 @@ Rectangle {
             contentHeight: bancas.height
             ScrollBar.vertical: ScrollBar {}
             readonly property real aire: 10
-            readonly property int columnas: Math.max(1, Math.floor((width + aire) / (sala.nominal ? 200 + aire : 190 + aire)))
+            // Que se vean todas las bancas a la vez: si no entran, más columnas, hasta donde se lee el nombre.
+            readonly property int columnas: {
+                const alto = sala.nominal ? 84 : 66, con = ancho => Math.max(1, Math.floor((width + aire) / (ancho + aire)))
+                let n = con(190)
+                while (n < con(150) && Math.ceil(sala.todos.length / n) * (alto + aire) - aire > height) ++n
+                return n
+            }
             function mostrar(i) {
                 const c = tarjetas.itemAt(i)
                 if (!c) return
@@ -153,7 +160,7 @@ Rectangle {
                         readonly property var elegida: sala.opcion(modelData.voto)
                         width: (bancas.width - hoja.aire * (hoja.columnas - 1)) / hoja.columnas
                         height: sala.nominal ? 84 : 66
-                        radius: 12
+                        radius: Theme.redondeo(12)
                         color: modelData.presente ? Theme.velo(0.05) : "transparent"
                         border { width: toca ? 3 : elegida ? 2 : 1
                                  color: toca ? Theme.destacado : elegida ? elegida.c : modelData.presente && !sala.nominal ? Theme.ok : Theme.glassBorder }
@@ -179,8 +186,8 @@ Rectangle {
                                 Text { text: banca.modelData.banca; color: Theme.textDim; font { family: Theme.letraTitulo; pixelSize: 15; weight: Font.Bold } }
                                 Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: banca.modelData.nombre
                                        color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
-                                Text { visible: !!banca.elegida || (banca.modelData.presente && !sala.nominal); text: "✓"
-                                       color: banca.elegida ? banca.elegida.c : Theme.ok; font { pixelSize: 16; weight: Font.Bold } }
+                                Text { visible: banca.modelData.presente && !sala.nominal; text: "✓"
+                                       color: Theme.ok; font { pixelSize: 16; weight: Font.Bold } }
                             }
                             Text {
                                 visible: !sala.nominal || !banca.modelData.presente
@@ -199,13 +206,13 @@ Rectangle {
                                         required property var modelData
                                         required property int index
                                         readonly property bool puesta: banca.modelData.voto === modelData.v
-                                        width: (banca.width - 20 - 15) / 4; height: 36; radius: 9
+                                        width: (banca.width - 20 - 15) / 4; height: 36; radius: Theme.redondeo(9)
                                         color: puesta ? modelData.c : zonaVoto.containsMouse ? Theme.velo(0.14) : Theme.velo(0.07)
                                         Accessible.role: Accessible.Button
                                         Accessible.name: qsTr("%1: %2").arg(banca.modelData.nombre).arg(modelData.t)
                                         Accessible.onPressAction: sala.votar(banca.index, puesta ? "" : modelData.v)
                                         Text { anchors.centerIn: parent; text: [qsTr("Sí", "voto"), qsTr("No", "voto"), qsTr("Abs.", "voto"), "—"][boton.index]
-                                               color: boton.puesta ? Theme.sobre(boton.modelData.c) : Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
+                                               color: boton.puesta ? Theme.sobre(boton.modelData.c) : Theme.text; font { family: Theme.font; pixelSize: boton.width < 34 ? 12 : 14; weight: Font.Bold } }
                                         MouseArea { id: zonaVoto; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                                     onClicked: { sala.forceActiveFocus(); sala.votar(banca.index, boton.puesta ? "" : boton.modelData.v) } }
                                         ToolTip.visible: zonaVoto.containsMouse; ToolTip.delay: 500; ToolTip.text: modelData.t
@@ -233,7 +240,7 @@ Rectangle {
                     required property var modelData
                     implicitHeight: 44; text: modelData.t; active: true; activeColor: Theme.destacado
                     onClicked: ApplicationWindow.window.confirm({ title: qsTr("¿Así votó la presidencia?"), text: qsTr("Con ese voto se proclama el resultado y va al acta."),
-                                                                  accept: modelData.t, reject: qsTr("Volver"), action: () => sala.sesion.proclamarUi(modelData.v) })
+                                                                  accept: modelData.t, reject: qsTr("Volver"), peligro: false, action: () => sala.sesion.proclamarUi(modelData.v) })
                 }
             }
             GlassButton { text: qsTr("Dejar sin efecto"); onClicked: motivo.pedir(qsTr("Dejar sin efecto esta votación"), qsTr("Los votos cargados se pierden. El motivo va al acta."), qsTr("Dejar sin efecto"), t => sala.sesion.votacionAnularUi(t)) }

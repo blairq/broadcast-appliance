@@ -74,13 +74,13 @@ ColumnLayout {
                 model: cr.s ? cr.s.consolasUi : []
                 delegate: Rectangle {
                     required property var modelData
-                    implicitWidth: filaC.implicitWidth + 20; implicitHeight: 30; radius: 15
+                    implicitWidth: filaC.implicitWidth + 20; implicitHeight: 30; radius: Theme.redondeo(15)
                     color: Theme.velo(0.05); border.color: modelData.conectada ? Theme.ok : Theme.velo(0.12)
                     RowLayout {
                         id: filaC
                         anchors.centerIn: parent
                         spacing: 6
-                        Rectangle { implicitWidth: 8; implicitHeight: 8; radius: 4; color: modelData.conectada ? Theme.ok : Theme.textFaint }
+                        Rectangle { implicitWidth: 8; implicitHeight: 8; radius: Theme.redondeo(4); color: modelData.conectada ? Theme.ok : Theme.textFaint }
                         Text { text: modelData.nombre; color: modelData.conectada ? Theme.text : Theme.textDim; font.pixelSize: 12 }
                         Text { visible: modelData.creado_ms > 0; color: Theme.textFaint; font.pixelSize: 11
                                text: modelData.conectada ? qsTr("· en uso") : qsTr("· desde el %1").arg(Qt.formatDate(new Date(modelData.creado_ms), "d/M")) }
@@ -115,7 +115,7 @@ ColumnLayout {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: 8
-                Rectangle { implicitWidth: 8; implicitHeight: 8; radius: 4; color: modelData.conectado ? Theme.ok : Theme.textFaint }
+                Rectangle { implicitWidth: 8; implicitHeight: 8; radius: Theme.redondeo(4); color: modelData.conectado ? Theme.ok : Theme.textFaint }
                 Text { text: modelData.de_nombre; color: Theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Text { text: modelData.tipo === "consola" ? qsTr("consola") : qsTr("integrante"); color: Theme.textFaint; font.pixelSize: 11 }
                 Text { text: modelData.nombre; color: Theme.textDim; font.pixelSize: 12 }
@@ -281,7 +281,7 @@ ColumnLayout {
           readonly property var est: cr.porId[modelData.id] || null
           width: ListView.view.width
           implicitHeight: filaI.implicitHeight + 8
-          radius: 6
+          radius: Theme.redondeo(6)
           color: index % 2 ? Theme.velo(0.025) : "transparent"
           RowLayout {
             id: filaI
@@ -364,7 +364,7 @@ ColumnLayout {
                             : qsTr("Pasale el link (o el QR) y el PIN por un canal seguro, por separado si se puede.")) }
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 260; Layout.preferredHeight: 260; radius: 10; color: Theme.papel
+                Layout.preferredWidth: 260; Layout.preferredHeight: 260; radius: Theme.redondeo(10); color: Theme.papel
                 ImagenQr {
                     anchors { fill: parent; margins: 10 }
                     texto: credencial.datos.qr_texto || ""

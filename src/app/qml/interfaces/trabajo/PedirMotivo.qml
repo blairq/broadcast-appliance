@@ -23,7 +23,7 @@ Popup {
     padding: 20
     width: 440
     anchors.centerIn: Overlay.overlay
-    background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: 16 }
+    background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: Theme.redondeo(16) }
     contentItem: ColumnLayout {
         spacing: 14
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: pop.titulo; color: Theme.text

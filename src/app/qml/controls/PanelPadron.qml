@@ -22,6 +22,8 @@ Item {
     /// Lo pone en true VentanaSuelta (ver PanelPreguntas).
     property bool enVentana: false
     readonly property var r: padronVm.resumenPadron
+    /// La versión que pone el quórum y las mayorías en otra pantalla no los repite acá.
+    readonly property bool conReglas: !(ApplicationWindow.window && ApplicationWindow.window.reglasEnIntegrantes === true)
     // El papel y el canal se guardan con su clave (en español); acá, la etiqueta.
     readonly property var papeles: [ { t: qsTr("público"), v: "publico" }, { t: qsTr("orador"), v: "orador" },
                                      { t: qsTr("panelista"), v: "panelista" }, { t: qsTr("prensa"), v: "prensa" },
@@ -37,7 +39,7 @@ Item {
         // Hay quórum (reglas del cuerpo: quorum_regla) — grande, se lee de lejos.
         Rectangle {
             readonly property var q: Studio.quorum.estado
-            visible: !!q.configurado
+            visible: !!q.configurado && raiz.conReglas
             Layout.fillWidth: true
             implicitHeight: 46
             radius: Theme.redondeo(10)
@@ -55,6 +57,7 @@ Item {
         }
         RowLayout {
             Layout.fillWidth: true
+            visible: raiz.conReglas
             spacing: 6
             Text { text: qsTr("Miembros"); color: Theme.textDim; font.pixelSize: 11 }
             // 0: los del padrón con voto (se recalculan solos al anotar o sacar gente).

@@ -1,11 +1,17 @@
 // La ventana de prensa y ceremonial: sesiones, comisiones, audiencias y actos de gobierno.
 // Solo los pasos y qué hace el botón grande: la ventana es Guiada.qml; la sesión, asamblea/Sesion.
 import QtQuick
+import BA
 
 Guiada {
+    /// El quórum y la mayoría se ponen en «Integrantes»: PanelPadron no los repite.
+    readonly property bool reglasEnIntegrantes: true
     /// Lo que toca ahora en la sesión. Nada se abre ni se proclama sin que lo haya ordenado la
     /// presidencia: el botón lo pregunta.
     function queToca() {
+        return Object.assign({ peligro: false }, loQueToca())
+    }
+    function loQueToca() {
         const sesion = Studio.asamblea.sesion, s = sesion.estado, q = Studio.quorum.estado, v = s.votacion || null
         const hay = qsTr("Hay %1 presentes y hacen falta %2.").arg(q.presentes).arg(q.necesarios)
         if (v) return { texto: v.empate ? qsTr("Falta el desempate") : qsTr("Proclamar"), icono: "✓", activo: v.listo && !v.empate,
@@ -82,24 +88,22 @@ Guiada {
           ayuda: qsTr("Tocá la banca de cada uno cuando llega, y dejá pasar a quienes participan a distancia. Los oradores de una audiencia se anotan en su lista."),
           piezas: [
             { que: "trabajo:SalaDeSesiones", titulo: qsTr("Quién está"), ancho: 3 },
-            { que: "control:PanelPadron", titulo: qsTr("Oradores inscriptos y prensa"), ancho: 2 },
-            [ { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 },
-              { que: "tarjeta:Guests", titulo: qsTr("Participan a distancia"), ancho: 1 } ] ] },
+            [ { que: "control:PanelPadron", titulo: qsTr("Oradores inscriptos y prensa"), ancho: 3, alto: 3 },
+              { que: "trabajo:Remotos", titulo: qsTr("Participan a distancia"), alto: 2 } ] ] },
         { titulo: qsTr("Sesionar"),
           ayuda: qsTr("La mesa abre, pasa a cuarto intermedio y levanta cuando lo ordena la presidencia. La lista de oradores ordena la palabra."),
           piezas: [
             [ { que: "trabajo:MesaSesion", titulo: qsTr("La sesión"), ancho: 2 },
-              { que: "trabajo:PuntosDelDia", titulo: qsTr("Orden del día"), ancho: 2 } ],
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-              { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
-              { que: "tarjeta:Speakers", titulo: qsTr("Uso de la palabra"), ancho: 2 } ] ] },
+              { que: "trabajo:Palabra", titulo: qsTr("Uso de la palabra"), ancho: 2 } ],
+            { que: "trabajo:PuntosDelDia", titulo: qsTr("Orden del día"), ancho: 2 },
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2 },
+              { que: "escenas", titulo: qsTr("Escenas") } ] ] },
         { titulo: qsTr("Votar"),
-          ayuda: qsTr("El voto de cada banca y el resultado que va al acta. La consulta al público es aparte y no decide nada."),
+          ayuda: qsTr("Poné el punto a votación, tocá el voto de cada banca y proclamá lo que dijo la presidencia. El resultado va al acta."),
           piezas: [
             { que: "trabajo:SalaDeSesiones", titulo: qsTr("Votan los integrantes"), ancho: 3 },
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2 },
-              { que: "control:PanelVotacion", titulo: qsTr("Consulta al público"), ancho: 2 } ] ] },
+            [ { que: "trabajo:PuntosDelDia", titulo: qsTr("Orden del día"), ancho: 2 },
+              { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Cortá la transmisión, hacé el acta y publicá lo decidido para que cualquiera lo encuentre."),
           piezas: [

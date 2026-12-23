@@ -32,7 +32,7 @@ Popup {
     padding: 22
     width: 540
     anchors.centerIn: Overlay.overlay
-    background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: 16 }
+    background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: Theme.redondeo(16) }
     component Rotulo: Text { color: Theme.textDim; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
     contentItem: ColumnLayout {
         spacing: 10

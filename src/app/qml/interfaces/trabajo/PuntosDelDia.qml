@@ -9,6 +9,7 @@ import "../../controls"
 Bloque {
     id: raiz
     titulo: qsTr("Orden del día")
+    peso: 1.8
     readonly property var o: Studio.ordenDelDia
     readonly property var puntos: o.puntos
     readonly property var actual: puntos.find(p => p.estado === "en_tratamiento") || null
@@ -25,7 +26,7 @@ Bloque {
         // El que se deja sin resultado queda «tratado»: que sea a propósito.
         if (raiz.actual && !raiz.actual.resultado)
             ApplicationWindow.window.confirm({ title: qsTr("¿Pasar al punto %1?").arg(p.n),
-                text: qsTr("El punto %1 no se votó: queda como tratado, sin resultado.").arg(raiz.actual.n), accept: qsTr("Pasar"), reject: qsTr("Quedarse"), action: seguir })
+                text: qsTr("El punto %1 no se votó: queda como tratado, sin resultado.").arg(raiz.actual.n), accept: qsTr("Pasar"), reject: qsTr("Quedarse"), action: seguir, peligro: false })
         else seguir()
     }
 
@@ -42,9 +43,10 @@ Bloque {
         model: raiz.puntos
         // El que se trata, siempre a la vista (también al abrir la pantalla).
         currentIndex: raiz.puntos.findIndex(p => p.estado === "en_tratamiento")
-        highlightRangeMode: ListView.ApplyRange
-        preferredHighlightBegin: 0; preferredHighlightEnd: height
-        highlightMoveDuration: 200
+        function mostrar() { if (currentIndex >= 0 && height > 0) { forceLayout(); positionViewAtIndex(currentIndex, ListView.Center) } }
+        onCurrentIndexChanged: Qt.callLater(mostrar)
+        onCountChanged: Qt.callLater(mostrar)
+        onHeightChanged: Qt.callLater(mostrar)
         delegate: Rectangle {
             id: punto
             required property var modelData
@@ -52,7 +54,7 @@ Bloque {
             readonly property color letra: ahora ? Theme.sobre(Theme.destacado) : Theme.text
             width: ListView.view.width
             height: Math.max(56, textos.implicitHeight + 20)
-            radius: 12
+            radius: Theme.redondeo(12)
             color: ahora ? Theme.destacado : zona.containsMouse ? Theme.velo(0.08) : Theme.panel
             border { width: ahora && !activeFocus ? 0 : activeFocus ? 2 : 1; color: activeFocus ? Theme.text : Theme.glassBorder }
             activeFocusOnTab: true
@@ -109,7 +111,7 @@ Bloque {
         padding: 20
         width: 460
         anchors.centerIn: Overlay.overlay
-        background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: 16 }
+        background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: Theme.redondeo(16) }
         function agregar() {
             if (titulo.text.trim() === "" || !raiz.o.editarUi(0, { titulo: titulo.text.trim(), expediente: numero.text.trim(), autor: autor.text.trim() })) return
             titulo.clear(); numero.clear(); autor.clear()
