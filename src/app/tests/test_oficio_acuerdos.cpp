@@ -93,7 +93,6 @@ void losAcuerdos() {
 }
 
 void elTablero() {
-    seccion("el tablero de la escena");
     Sesion s("acuerdos");
     s.m.dia = "2026-10-24", s.m.ahoraMs = 36'000'000; // las 10:00
     s.m.medianoche = [](const std::string&) { return std::int64_t{0}; };
