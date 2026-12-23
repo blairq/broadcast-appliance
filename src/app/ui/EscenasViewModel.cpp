@@ -7,6 +7,7 @@
 #include "emision/VentanillaMotor.hpp"
 #include "escenas/AjustesEscenas.hpp"
 #include "escenas/Conmutador.hpp"
+#include "graficos/GraficoSource.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "ui/ListaObjetos.hpp"
 #include "ui/ListModels.hpp"
@@ -217,6 +218,29 @@ QVariantList EscenasViewModel::escenasPorCarpeta() const {
 void EscenasViewModel::addScene(const QString& name) {
     pedir("escena_crear", [n = name.trimmed().toStdString()](AppRuntime& rt) {
         if (!rt.addScene(n)) return rt.lastError();
+        rt.save();
+        return std::string();
+    });
+}
+
+void EscenasViewModel::crearConGrafico(const QString& nombre, const QString& grafico) {
+    pedir("escena_con_grafico", [esc = nombre.trimmed().toStdString(), g = grafico.toStdString()](AppRuntime& rt) {
+        ApiMotor& e = rt.engine();
+        const auto escenas = e.sceneNames();
+        if (std::find(escenas.begin(), escenas.end(), esc) == escenas.end() && !rt.addScene(esc))
+            return rt.lastError();
+        const auto fuentes = e.sceneSources(esc);
+        for (const graficos::InstanciaInfo& i : graficos::instancias())
+            if (i.grafico == g && std::find(fuentes.begin(), fuentes.end(), i.nombre) != fuentes.end())
+                return std::string();
+        SourceSpec s;
+        s.id = graficos::kSourceId;
+        s.name = g; // las fuentes tienen nombre único
+        for (int i = 2; !e.sourceTypeId(s.name).empty(); ++i)
+            s.name = g + " " + std::to_string(i);
+        s.settingsJson = nlohmann::json{{"grafico", g}, {"ancho", 1920}, {"alto", 1080}}.dump();
+        s.rect = CanvasRect{0, 0, 1, 1};
+        if (!rt.addSource(esc, s)) return rt.lastError();
         rt.save();
         return std::string();
     });

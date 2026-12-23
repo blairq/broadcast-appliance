@@ -66,6 +66,7 @@ QtObject {
         property var nombres: ["General", "Primer plano", "Láminas", "Placa"]
         function takeScene(n) { studio.anotar("escena:" + n); studio.currentScene = n }
         property string escenaRepeticion: "Repetición"
+        function crearConGrafico(n, g) { studio.anotar("escena+grafico:" + n + ":" + g) }
         function repetirUi() { studio.anotar("repetir") }
         function repetirAlAireUi() { studio.anotar("repetir"); studio.currentScene = "Repetición" }
     }
@@ -154,12 +155,20 @@ QtObject {
     property var historico: ({ enCurso: "hoy", abrirCarpeta: (c, s) => studio.anotar("carpeta:" + s) })
     property var messages: ({ count: 0 })
     property var riel: ({ paginaPorId: ({}), idPorPagina: ({}), tituloPorPagina: ({}), paginasApagadas: [] })
-    property var catalogo: ({ porId: ({}) })
+    property var catalogo: ({ porId: ({}), item: (id) => ({ itemId: id }) })
     property var descargas: ({ activas: 0, lista: [] })
     property var modelos: ({ descargando: false })
     property var acciones: ({ atajos: [] })
     property var pantallas: ({ pantallas: [] })
-    property var pantallasConectadas: ({ activos: [] })
+    property QtObject pantallasConectadas: QtObject {
+        property var activos: []
+        property ListModel presentes: ListModel {
+            ListElement { monitorId: "a"; nombre: "Pantalla de la notebook"; titulo: ""; principal: true }
+            ListElement { monitorId: "b"; nombre: "EPSON Proyector"; titulo: "Para la sala"; principal: false }
+        }
+        function asignar(id, cosas, completa) { studio.anotar("monitor:" + id + ":" + cosas); return true }
+        function quitar(id) { studio.anotar("monitor:" + id + ":") }
+    }
     property var quorum: ({ estado: {} })
     property var ventanas: []
     property QtObject escritorio: QtObject {

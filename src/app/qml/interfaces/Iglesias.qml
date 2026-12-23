@@ -70,6 +70,10 @@ Guiada {
           ayuda: qsTr("Poné en orden los cantos y las lecturas de hoy. Las letras quedan guardadas para otras semanas."),
           piezas: [
             { que: "control:PanelCancionero", titulo: qsTr("Cantos y lecturas"), ancho: 1 } ] },
+        { titulo: qsTr("La sala"),
+          ayuda: qsTr("Elegí el proyector y cómo se ve la letra en el templo. Si no usan proyector, seguí de largo."),
+          piezas: [
+            { que: "control:PanelPantallaSala", titulo: qsTr("La letra en la sala"), ancho: 1 } ] },
         { titulo: qsTr("El vivo"),
           ayuda: qsTr("Dejá armado dónde se va a ver y copiá el enlace. Armarlo no transmite nada."),
           piezas: [
