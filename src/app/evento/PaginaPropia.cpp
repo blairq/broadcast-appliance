@@ -10,6 +10,7 @@
 #include <cctype>
 #include <map>
 #include <optional>
+#include <set>
 #include <system_error>
 #include <vector>
 
@@ -151,7 +152,7 @@ json reglasPropias(std::string* error) {
     return json::object();
 }
 
-Recorte recortar(const json& estado, const json& reglas) {
+Recorte recortar(const json& estado, const json& reglas, bool privada) {
     Recorte r;
     r.publico = estado;
     if (!reglas.is_object()) return r;
@@ -163,6 +164,17 @@ Recorte recortar(const json& estado, const json& reglas) {
         if (it == r.publico.end()) continue;
         r.reservado[clave] = *it;
         *it = vacioComo(*it);
+    }
+    if (privada && r.publico.is_object()) {
+        // Lo que la sala y la página necesitan antes de tener la clave: no dice de qué evento se trata.
+        static const std::set<std::string> kTecnico = {"estado", "idioma", "huso", "tema", "color", "barra", "pagina",
+                                                       "aire", "version", "ahoraMs", "participacion", "inscripcion"};
+        for (auto it = r.publico.begin(); it != r.publico.end(); ++it) {
+            if (kTecnico.count(it.key()) || r.reservado.contains(it.key())) continue;
+            r.reservado[it.key()] = it.value();
+            it.value() = vacioComo(it.value());
+        }
+        r.publico["privada"] = true;
     }
     return r;
 }
