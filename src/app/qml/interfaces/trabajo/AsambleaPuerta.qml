@@ -97,7 +97,7 @@ Bloque {
         GlassButton { implicitHeight: 42; text: qsTr("Solo trae poderes"); onClicked: if (raiz.hacer("agregar", { nombre: nuevo.text, invitado: true })) { buscador.text = nuevo.text; nuevo.clear(); alta.abierta = false } }
     }
 
-    Vacio { visible: raiz.todos.length === 0; texto: qsTr("Todavía no hay nadie en la lista. Se carga en «Preparar», pegando la planilla.") }
+    Vacio { visible: raiz.todos.length === 0; texto: qsTr("Todavía no hay nadie en la lista. Se carga en el paso «Miembros», pegando la planilla.") }
     Item { visible: raiz.todos.length === 0; Layout.fillHeight: true }
     ListView {
         id: lista

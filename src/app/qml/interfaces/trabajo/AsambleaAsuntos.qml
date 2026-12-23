@@ -42,7 +42,7 @@ Bloque {
                       onClicked: if (nuevo.text.trim() !== "" && raiz.hacer("asunto", { titulo: nuevo.text })) nuevo.clear() }
     }
     AsambleaAvisos { error: raiz.error }
-    Vacio { visible: raiz.asuntos.length === 0; texto: raiz.editar ? qsTr("Escribí cada asunto como se va a leer en el teléfono de los que votan.") : qsTr("No hay asuntos. Se cargan en «Preparar».") }
+    Vacio { visible: raiz.asuntos.length === 0; texto: raiz.editar ? qsTr("Escribí cada asunto como se va a leer en el teléfono de los que votan.") : qsTr("No hay asuntos. Se cargan en el paso «Asuntos».") }
     Item { visible: raiz.asuntos.length === 0; Layout.fillHeight: true }
     ListView {
         id: lista

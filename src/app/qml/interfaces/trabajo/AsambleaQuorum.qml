@@ -43,7 +43,7 @@ Bloque {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
         text: {
             const v = raiz.v
-            if (!(v.total > 0)) return qsTr("Cargá la lista en «Preparar» y se calcula solo.")
+            if (!(v.total > 0)) return qsTr("Cargá la lista en el paso «Miembros» y se calcula solo.")
             const n = (x) => Number(x || 0).toLocaleString(Qt.locale(), "f", x % 1 ? 2 : 0)
             const pide = v.necesario > 0 ? (raiz.p.masUno ? qsTr("Hace falta más del %1 %.") : qsTr("Hace falta el %1 %.")).arg(n(v.necesario))
                                          : qsTr("Vale con los que estén.")
