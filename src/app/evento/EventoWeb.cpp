@@ -106,6 +106,8 @@ SitioWeb SitioWeb::leer(const fs::path& carpetaWeb, const Evento& e) {
     s.direccionAlIniciar = j.value("direccion_al_iniciar", s.direccionAlIniciar);
     if (j.contains("vivos") && j["vivos"].is_object()) s.vivos = j["vivos"];
     s.participacion = j.value("participacion", s.participacion);
+    s.inscripcion = j.value("inscripcion", s.inscripcion);
+    s.cupo = std::max(0, j.value("cupo", s.cupo));
     if (propia && s.color == deFabrica.color && s.fondo == deFabrica.fondo) s.color = s.fondo = "";
     return s;
 }
@@ -121,6 +123,8 @@ json SitioWeb::aJson() const {
     j["direccion_al_iniciar"] = direccionAlIniciar;
     j["vivos"] = vivos.is_object() ? vivos : json::object();
     j["participacion"] = participacion;
+    j["inscripcion"] = inscripcion;
+    j["cupo"] = cupo;
     return j;
 }
 
@@ -443,6 +447,12 @@ json estadoPublico(const Evento& e, const SitioWeb& s, const std::string& estado
             {"quorum", sala.value("quorum", json(nullptr))},
             {"votacion", sala.value("votacion", json(nullptr))},
             {"asistencia", sala.value("asistencia", json(nullptr))},
+            // Inscribirse desde la página: solo si está abierta y cuánto queda, nunca quiénes.
+            {"inscripcion", s.inscripcion && estado != "terminado"
+                                ? json{{"abierta", s.cupo == 0 || x.publico < s.cupo},
+                                       {"cupo", s.cupo},
+                                       {"quedan", s.cupo > 0 ? json(std::max(0, s.cupo - x.publico)) : json(nullptr)}}
+                                : json(nullptr)},
             // Lo propio del oficio (el torneo, la clase…: {tipo, v, datos}) y el tema que eligió
             // la persona en su programa: los usa la página propia de cada versión.
             {"oficio", sala.value("oficio", json(nullptr))},

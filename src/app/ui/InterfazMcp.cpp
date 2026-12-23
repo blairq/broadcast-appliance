@@ -10,6 +10,7 @@
 #include "ui/StudioViewModel.hpp"
 #include "ui/Animaciones.hpp"
 #include "ui/Fluidez.hpp"
+#include "ui/OficioViewModel.hpp"
 
 namespace ba::app {
 
@@ -99,6 +100,13 @@ MultiviewViewModel& InterfazMcp::multivistas() { return studio_.multivistas(); }
 agent::Notificador& InterfazMcp::notificador() { return studio_.notificador(); }
 void InterfazMcp::notify(const QString& message, const QString& level) { emit studio_.notify(message, level); }
 audio::ObjetivoLoudness& InterfazMcp::objetivoLoudness() { return studio_.objetivoLoudness(); }
+nlohmann::json InterfazMcp::oficioVer(bool conAcciones) const {
+    const OficioViewModel& o = studio_.oficio();
+    nlohmann::json r{{"tipo", o.tipo().toStdString()}, {"vista", o.vistaJson()}};
+    if (conAcciones) r["acciones"] = o.acciones();
+    return r;
+}
+std::string InterfazMcp::oficioHacer(const std::string& accion, const nlohmann::json& datos) { return studio_.oficio().aplicar(accion, datos); }
 asamblea::OrdenDelDia& InterfazMcp::ordenDelDia() { return studio_.ordenDelDia(); }
 QObject* InterfazMcp::pantallas() const { return studio_.pantallas(); }
 PdfEscena* InterfazMcp::pdfEscena() const { return studio_.pdfEscena(); }

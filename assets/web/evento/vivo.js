@@ -822,7 +822,18 @@
   else { traer(); setInterval(traer, 3000); }
   setInterval(relojes, 1000);
 
+  // Inscribirse: "" si salió bien; si no, por qué (nombre, correo, cerrada, despues, clave, red).
+  async function inscribir(datos) {
+    try {
+      const r = await fetch("/api/v1/evento/inscripcion", { method: "POST", cache: "no-store",
+        headers: Object.assign({ "Content-Type": "application/json" }, clave ? { "X-BA-Pagina": clave } : {}), body: JSON.stringify(datos) });
+      if (r.ok) return "";
+      return (await r.json()).error_codigo || "red";
+    } catch (err) { return "red"; }
+  }
+
   window.BAEvento = {
+    inscribir,
     on(fn) { oyentes.add(fn); if (ultimo) { try { fn(ultimo); } catch (err) { console.error(err); } } return fn; },
     off(fn) { oyentes.delete(fn); },
     estado: () => ultimo,

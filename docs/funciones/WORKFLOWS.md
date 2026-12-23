@@ -318,44 +318,87 @@ Acompañar la celebración con las letras, las lecturas y las cámaras, sin dist
 
 ## OurClass: una clase, de la planificación al que faltó
 
-Dar una clase a los que están en el aula y a los que están en su casa, y que el que faltó la pueda ver después. [El prompt](../../versiones/maestros/asistente/es/prompt.md).
+Dar una clase a los que están en el aula y a los que están en su casa, sin mostrar a ningún alumno a quien no corresponde, y que el que faltó la pueda recuperar. [El prompt](../../versiones/maestros/asistente/es/prompt.md).
 
-- **Docente:** Prepara la clase, la da y casi siempre maneja el programa sin ayuda.
-- **Ayudante:** Si hay: deja pasar a los que llegan y elige las preguntas.
-- **Alumno:** Está en el aula o entra con el enlace desde el navegador.
+- **Docente:** Prepara la clase, la da y casi siempre maneja el programa sin ayuda, de pie y con los alumnos adelante.
+- **Ayudante:** Si hay: toma asistencia, deja pasar a los que llegan y elige las preguntas.
+- **Alumno en el aula:** Mira el proyector y contesta con el celular.
+- **Alumno en su casa:** Entra con el enlace desde el navegador, muchas veces con un celular y poca señal.
+- **El que faltó:** Quiere solo la parte que se perdió, sin pedirle nada a nadie.
+- **Familia:** Pregunta qué hay de tarea y para cuándo.
+- **Preceptoría:** Necesita la asistencia del día para el registro de la escuela.
+- **Dirección:** Cuida la imagen de los menores y decide qué se graba y quién lo ve.
 
-### Antes
+### Días antes
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 1. Elegir la clase | Docente | Inicio | Elegir clase híbrida, grabada, taller o charla online, o repetir una anterior, y decir materia, tema, curso y duración. | Un proyecto con los temas en orden y su tiempo. |
-| 2. Sumar los materiales | Docente | Preparar | Cargar el PDF, las láminas y las lecturas, y decir a qué tema va cada uno. | Cada tema con su material listo para mostrar y para compartir. |
-| 3. Cargar la lista del curso | Docente, Ayudante | Asistencia | Pegar los nombres de los alumnos y, si se los invita, su contacto. | La lista para tomar asistencia. |
-| 4. Probar imagen, sonido y enlace | Docente | Probar | Mirar la cámara, hablar un minuto y abrir el enlace desde un celular. | Se ve, se escucha y el enlace anda antes de mandarlo. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 1. Armar la clase | Docente | Inicio | Elegir clase híbrida, grabada, taller o charla online. También se le puede escribir al asistente: materia, tema, curso y cuántos minutos. | La clase queda guardada, con sus temas en orden y el tiempo de cada uno. | Una tarjeta de «Empezar una clase», o la frase para el asistente. | En «Trabajo», la columna «Temas» muestra los temas y los minutos. Sumados dan lo que dura la hora. |
+| 2. Sumar los materiales | Docente | Preparar | Arrastrar el PDF, la presentación, la guía o la planilla. A cada uno, ponerle un título que entienda un alumno y decir a qué tema corresponde. | Los materiales están listos para mostrarlos en clase, y el curso los encuentra ordenados por tema. | «Agregar documentos…» en «Materiales». En lo que es solo tuyo, como las respuestas, apagá «Público en la web del evento». | «¿Está todo listo?», en «Probar», dice cuántos hay. Lo que apagaste dice «privado». |
+| 3. Dejar la tarea | Docente | Preparar | Escribir el tema, qué van a saber al terminar y qué hay de tarea: qué hacer, para cuándo y qué llevar. Una tarea por renglón, con palabras que entienda una familia. | La tarea sale en la página de la clase, con su fecha, y cada alumno la puede tildar en su celular. | En «La clase y la tarea»: el renglón, la fecha en la lista de días y «Agregar». | La tarea queda en la lista con su día, por ejemplo «Para el lunes 28 de diciembre». |
+| 4. Pegar la lista del curso | Docente, Ayudante | Asistencia | Copiar los nombres de la planilla de la escuela y pegarlos. Se hace una vez por curso. Los nombres quedan en la computadora y no salen en la página. | La lista queda en orden alfabético, con dos botones por alumno. | Pegar en el recuadro y «Usar esta lista». | El botón dice cuántos nombres leyó. Tiene que ser la cantidad de alumnos del curso. |
+| 5. Acordar qué se graba y quién lo ve | Dirección, Docente | Preparar | La dirección confirma qué familias autorizaron la imagen de sus hijos y si la clase se puede grabar o transmitir. Si falta un permiso, la cámara toma solo al docente y al pizarrón, y al alumno que pregunta no se lo muestra. | El docente sabe, antes de empezar, a quién no puede mostrar. | Nada en el programa: es un acuerdo escrito de la escuela. | La dirección lo dejó por escrito. El programa no pide ni controla permisos. |
+| 6. Conectar YouTube, solo si se va a transmitir | Docente | Salir en vivo | Los alumnos que están en su casa entran con el enlace de la clase y no necesitan YouTube. Transmitir sirve para que miren muchos más, sin hablar. Se conecta una sola vez, con la cuenta de la escuela y no con la personal, y se pide la habilitación en youtube.com/features. | El programa puede crear vivos en el canal de la escuela. | «Salir en vivo», «+ YouTube» y «Conectar». Se abre el navegador y ahí se acepta. | Al lado de la cuenta se lee el nombre del canal de la escuela. La primera habilitación puede tardar hasta 24 horas. |
+| 7. Programar el vivo, no listado | Docente | Salir en vivo | Crear el vivo con el tema, el día y la hora, como «No listado»: lo ve quien tenga el enlace y no aparece en las búsquedas. «Privado» no sirve, porque con el enlace no se entra. «Público» no se usa cuando hay menores. | El vivo existe y su enlace está solo en el grupo del curso. | «Salir en vivo», «+ YouTube», «Crear uno nuevo…» y «Crear y asignar». Después, «Copiar enlace». | En la lista dice «No listado» al lado del título. El enlace se abre en un celular con otra cuenta. |
 
-### Durante
+### Una hora antes
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 5. Tomar asistencia | Docente, Ayudante | Asistencia | Dejar pasar a los que esperan y marcar quién vino, en el aula y en su casa. | La asistencia del día. |
-| 6. Dar la clase | Docente | Trabajo | Empezar la clase, pasar las láminas y cambiar de escena entre el docente, la lámina y el pizarrón. | La clase en vivo y grabándose. |
-| 7. Responder preguntas | Docente, Ayudante | Trabajo | Elegir una pregunta de la cola y mostrarla en pantalla mientras se responde. | La pregunta y su respuesta quedan en la grabación. |
-| 8. Hacer un ejercicio | Docente, Alumno | Trabajo | Proponer un ejercicio o una pregunta con opciones y mostrar cómo respondió el curso. | Se ve qué se entendió y qué hay que repasar. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 8. Mirar si está todo listo | Docente | Probar | Hablar como en clase y leer la lista. Lo que tiene un tilde ya está; lo que tiene un signo de admiración dice qué hacer. Alcanza con cinco minutos entre un curso y otro. | Micrófono, cámara, enlace, lista, materiales y lugar para grabar, revisados sin tocar nada. | Nada: la lista se completa sola. Si querés, «Grabar sola al empezar la clase». | Arriba dice «6 de 6». |
+| 9. Mandar el enlace a los que están en su casa | Docente, Alumno en su casa | Probar | Pasar el enlace por el grupo del curso y pedir que cada uno entre con su nombre y apellido: así quedan presentes solos. | El alumno toca el enlace y entra desde el navegador del celular, sin instalar nada. | «Copiar el enlace» en «¿Está todo listo?». | Probalo con tu celular, con los datos y sin el wifi de la escuela: aparecés en «En casa». |
+| 10. Probar la transmisión | Docente | Salir en vivo | Solo si se transmite. Revisar que el vivo elegido sea el de hoy y que diga «No listado». Grabar un minuto y escucharlo con auriculares. | Imagen, sonido y destino correctos antes de que entren los alumnos. | «Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba. | La grabación se ve y se oye bien, y está tildado solo el vivo de hoy. |
+| 11. Abrir el vivo con la placa de espera | Docente | Salir en vivo | Solo si se transmite. Diez minutos antes, empezar con la placa «La clase ya empieza». Tapa la imagen y no el sonido: con el micrófono abierto se escucha lo que se habla en el aula. | El que entra ve que está en el lugar correcto y no ve el aula todavía. | Silenciar el micrófono en «Sonido». Después «Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal». | El destino dice «en vivo» y «recibe la señal», y en el celular se ve la placa sin sonido. |
+
+### Durante la clase
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 12. Tomar asistencia | Docente, Ayudante | Asistencia | Los que entran desde su casa con su nombre se marcan solos. Marcar a todos los demás como presentes en el aula, de un toque, y después desmarcar a los que faltaron. Si alguien entró como «iPhone de Ana», elegir quién es. | La asistencia del día, con quién estuvo en el aula y quién en su casa. | «Los demás están en el aula». Después, el botón verde del que faltó, para desmarcarlo. | Arriba dice, por ejemplo, «33 de 35 · 5 en su casa». Contá las sillas: tiene que dar. |
+| 13. Empezar la clase | Docente | Trabajo | Un solo botón pone el primer tema y empieza a grabar. | La clase corre, los alumnos que están en su casa la ven y queda grabada. | «Empezar la clase». | Arriba dice «Graba» y corre el tiempo. |
+| 14. Explicar con láminas y pizarrón | Docente, Alumno en el aula, Alumno en su casa | Trabajo | Pasar las láminas y cambiar entre el docente, la lámina y el pizarrón. Lo que está en «Lo que se ve» es lo que ven todos, en el aula y en su casa. | El curso sigue el tema y el docente ve cuál viene. | «Siguiente lámina», o la miniatura de la escena. | El tema en curso está marcado en «Temas». Preguntale a uno de los que están en su casa si se lee la letra más chica. |
+| 15. Dar la palabra al que está en su casa | Docente, Ayudante, Alumno en su casa | Trabajo | El alumno toca la mano en su celular. El docente lo ve arriba de «En casa» y le da la palabra: se lo ve y se lo escucha en el aula. | El que está en su casa participa igual que el del aula. | «Dar la palabra» y, cuando terminó, «Terminó». | El renglón se pone verde y dice «Habla…». |
+| 16. Responder preguntas escritas | Docente, Ayudante, Alumno en su casa | Trabajo | El que no tiene buena señal o no se anima a hablar escribe la pregunta. Entre los que tienen la misma duda la votan. El docente responde y la descarta. | Las dudas se responden en orden, sin perder ninguna. | «Mostrarla» y, al terminar, «Respondida» o «Descartar». | La pregunta respondida sale de la lista. |
+| 17. Preguntarle a todo el curso | Docente, Alumno en el aula, Alumno en su casa | Trabajo | Preguntar si se entendió, o hacer una pregunta con opciones. Los del aula y los de su casa contestan con el celular, sin poner su nombre. | El docente ve cuántos entendieron y decide si repasa. Al cerrar, los que contestaron ven los totales, sin nombres. | «¿Se entendió?», «A, B, C o D» u «Otra…». Después, «Cerrar y ver». | «Contestaron 20» sube mientras responden. Si queda en cero, «Copiar el enlace para contestar» y mandalo al grupo. |
+| 18. Dar una consigna con tiempo | Docente, Alumno en el aula, Alumno en su casa | Trabajo | Escribir qué tienen que hacer y elegir los minutos. En la página de la clase, cada alumno ve la consigna y cuánto falta. | Los del aula y los de su casa trabajan con el mismo reloj, y el docente camina entre los bancos. | «Consigna…», el texto y «5 min», «10 min» o «15 min». Si hace falta, «2 minutos más». Al final, «Listo». | Se lee «Quedan 4:59» y baja. En el celular de un alumno se ve lo mismo. |
+| 19. Elegir quién contesta | Docente, Alumno en el aula | Trabajo | Que elija el programa, entre los presentes y sin repetir hasta que pasen todos. Así no contestan siempre los mismos. El nombre lo ve solo el docente: no sale en la página ni en la grabación. | Un alumno distinto cada vez. | «¿Quién contesta?». | Dice «Le toca a…». Si pide tomar asistencia, todavía no hay presentes. |
+| 20. Sacar la placa cuando empieza la clase | Docente | Salir en vivo | Solo si se transmite. Con la cámara puesta en el docente y no en los alumnos, abrir el micrófono y sacar la placa. | Los que miran ven y oyen la clase desde el principio. | Abrir el micrófono en «Sonido», y después «Salir en vivo» y «Empezar de verdad». | El botón de arriba cuenta el tiempo en rojo. En el celular, con auriculares, se ve y se oye. |
+| 21. Mirar que siga saliendo | Docente, Ayudante | Salir en vivo | Solo si se transmite. Mirar el botón al cambiar de tema. Si hay ayudante, mira el celular. El docente no lee el chat de YouTube: las preguntas entran por la clase. | Un problema se ve antes de que lo avise una familia. | El botón «En vivo», que muestra el destino. | El botón está rojo, no amarillo, y el destino dice «en vivo». |
+
+### Si algo sale mal
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué se ve | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|---|
+| 22. Tapar la clase | Docente | Trabajo | Tapar primero y resolver después. La transmisión y la grabación quedan en negro y sin sonido hasta volver. | Lo que no tenía que verse deja de verse enseguida. | Se ve a un alumno sin permiso, hay una pelea, alguien se descompone o aparece algo privado en la pantalla. | «Tapar la clase» y, cuando pasó, el mismo botón: «Volver a mostrar». | «Lo que se ve» queda negro y el botón está rojo. Lo que ya se grabó no se borra: anotá el minuto. |
+| 23. No se escucha al docente | Docente, Alumno en su casa | Dar la clase | Parar un momento. Fijarse que el micrófono esté enchufado y sin silenciar. Si no vuelve, usar el micrófono de la computadora y hablar cerca. | Los que están en su casa vuelven a escuchar. | Los que están en su casa escriben que no escuchan, o la barra del micrófono no se mueve. | El micrófono, en «Sonido» de «Probar». | La barra del micrófono se mueve al hablar y uno de los que están en su casa lo confirma. |
+| 24. A un alumno se le cortó | Docente, Alumno en su casa | Trabajo | Seguir con la clase. El alumno vuelve a tocar el mismo enlace. Si su señal no da, que apague su cámara y pregunte por escrito. | El alumno vuelve sin frenar al resto, y sigue presente en la lista. | En «En casa» dice «A … se le cortó». | Nada, o «Dejar pasar» si vuelve a esperar. | El aviso «A … se le cortó» desaparece. |
+| 25. El proyector no anda | Docente, Alumno en el aula | Trabajo | Dar la clase igual: los del aula abren los materiales en el celular desde la página, y los de su casa no notan nada. Revisar el cable en el recreo. | La clase no se frena por el proyector. | La pared queda en azul o en negro, pero en la computadora la clase se ve. | «Copiar el enlace de la clase», en «Terminar». | Un alumno del aula abrió la guía en su celular. |
+| 26. Se cortó internet | Docente, Alumno en su casa | Trabajo | Seguir con los del aula: la grabación queda en la computadora y no necesita internet. Si no vuelve en unos minutos, compartir los datos del celular. Avisar por el grupo que después van a tener la clase. | El curso no pierde la hora y los de su casa la ven después. | A todos los de su casa se les corta a la vez. | Nada en el programa. | Arriba sigue corriendo el tiempo de «Graba». |
+| 27. Se corta la transmisión | Docente | Salir en vivo | Solo si se transmite. No tocar nada: vuelve a conectar sola y la grabación sigue. Dar la clase. Si no vuelve en unos minutos, avisar por el grupo que la grabación se manda después. | La transmisión vuelve al mismo enlace y no se pierde nada de la grabación. | El botón «En vivo» se pone amarillo y dice «Reconectando», o avisan que no se ve. | Nada al principio. Si hay que explicar, la placa «Dificultades técnicas» en «Salir en vivo». | El botón vuelve a rojo y en el celular se ve otra vez. |
+
+### Al terminar
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 28. Terminar el vivo | Docente | Salir en vivo | Solo si se transmite. Despedirse, poner la placa y contar quince segundos por el atraso. Después terminar, antes de que los alumnos se levanten y pasen frente a la cámara. | El vivo queda cerrado y nadie ve el aula después de la clase. | «Salir en vivo», «Poner la placa» y después «Terminar». | El botón vuelve a decir «Salir en vivo» y en el celular YouTube muestra que terminó. |
+| 29. Dejar de grabar | Docente | Terminar | Dejar de grabar al terminar de hablar y antes del recreo, para que no queden conversaciones de los alumnos. | El video queda guardado en la computadora. | «Dejar de grabar». | El renglón cambia a «No se está grabando». |
+| 30. Pasarle la asistencia a preceptoría | Preceptoría, Docente | Asistencia | Copiar la asistencia y pegarla en un mensaje o en la planilla. Sale con el día, el curso, el nombre, presente o ausente, si estuvo en su casa y a qué hora se lo marcó. Preceptoría la pasa a su registro. | Preceptoría recibe la asistencia el mismo día, sin pedirla. | «Copiar para preceptoría». | Pegada en una planilla, cada dato cae en su columna. |
 
 ### Después
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 9. Cortar la grabación | Docente | Terminar | Terminar la clase y comprobar que el archivo se guardó. | La grabación completa en la computadora. |
-| 10. Dejar todo para el que faltó | Docente | Terminar | Revisar la página de la clase y pasar el enlace al curso. | Una página con los temas y los materiales. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 31. Dejarle la clase al que faltó | Docente, El que faltó | Terminar | Revisar qué materiales se ven y pasar el enlace. El que faltó abre la página en el celular, lee los temas, baja la guía y ve la tarea. Si se le manda el video, van también los minutos de cada tema: así mira solo lo que se perdió. | El que faltó tiene los temas, los materiales y la tarea en un solo lugar. | «Copiar el enlace de la clase» y «Copiar los minutos de cada tema». | Abrí el enlace en tu celular, con los datos: se ven los temas y se bajan los materiales. No aparece ningún nombre de alumno. Lo que escribiste vos en un título o en un archivo sí se ve. |
+| 32. Contestar «¿qué hay de tarea?» | Familia, Docente | Terminar | Mandar el mismo enlace al grupo de las familias. Se abre sin registrarse ni instalar nada. | La familia lee la tarea sola, sin escribirle al docente a la noche. | «Copiar el enlace de la clase». | Una persona que no conoce el programa encuentra la tarea en menos de un minuto. |
+| 33. Revisar lo que quedó en YouTube | Docente, Dirección | Salir en vivo | Abrir el video, ver que siga «No listado» y mirar los minutos en que se movió la cámara. Si se ve o se nombra a un alumno sin permiso, pasarlo a «Privado» y avisar a la dirección. Lo mismo vale para una grabación subida a mano. | Queda publicado solo lo que la escuela puede mostrar. | El enlace del vivo, en el navegador. La visibilidad se cambia en YouTube Studio. | El enlace se abre desde otra cuenta y el video no aparece al buscarlo en YouTube. |
+| 34. Repetir la clase para otro curso | Docente | Preparar | Copiar la clase, abrir la copia y cambiar la lista. Antes de pasar el enlace, borrar en la copia lo del otro curso: las grabaciones, las preguntas y la asistencia. | La misma clase, con sus temas y materiales, lista para el otro curso. | «Duplicar» en «Tus clases». En la copia, «Asistencia» y «Empezar de cero». | En la copia, la asistencia dice «0 de…», los temas vuelven al primero y la página no muestra preguntas viejas. |
 
-**Al final queda:** La clase grabada por temas, la asistencia tomada y los materiales en una página para el curso.
+**Al final queda:** La clase grabada, la asistencia entregada y los materiales y la tarea en una página para el curso.
 
 **Lo que la ventana todavía no hace:**
 
-- **Tomar asistencia:** Marcar presentes solos a los alumnos de la lista que entran con el enlace.
-- **Hacer un ejercicio:** Una pieza para lanzar el ejercicio y ver las respuestas. Hoy se le pide al asistente, que abre una votación.
-- **Dejar todo para el que faltó:** La grabación separada por tema dentro de la página de la clase.
+- **Dejarle la clase al que faltó:** La página publicada con la computadora apagada: hoy funciona mientras la del docente esté prendida. Y un archivo de video por tema: hoy es uno solo, con el minuto de cada uno.
+- **Repetir la clase para otro curso:** Una copia para otro curso que deje afuera sola las grabaciones, las preguntas y la lista: «Duplicar» copia todo.
 
 ## OurMeet: una reunión, de la invitación a los acuerdos
 

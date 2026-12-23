@@ -112,7 +112,7 @@ def catalogo(idioma, extra=()):
     mensajes = out.setdefault("mensajes", {})
     for archivo in extra:
         for x in json.loads(pathlib.Path(archivo).read_text(encoding="utf-8")):
-            if x.get(idioma):
+            if isinstance(x.get(idioma), str):  # los plurales (listas) no son de la página
                 mensajes.setdefault(x["contexto"], {})[x["es"]] = x[idioma]
     return out
 
@@ -167,6 +167,16 @@ class Pedido(http.server.BaseHTTPRequestHandler):
         if reservado:
             publico["conClave"] = True
         return publico, reservado
+
+    def do_POST(self):
+        """La inscripción: contesta como la sala, sin guardar nada."""
+        cuerpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        if self.path != "/api/v1/evento/inscripcion":
+            return self.mandar("no encontrado\n", "text/plain", 404)
+        cual = "" if (self.estado()[0].get("inscripcion") or {}).get("abierta") else "cerrada"
+        cual = cual or ("" if str(cuerpo.get("nombre") or "").strip() else "nombre")
+        cual = cual or ("" if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", str(cuerpo.get("correo") or "").strip()) else "correo")
+        return self.mandar({"ok": not cual, "error_codigo": cual}, codigo=400 if cual else 200)
 
     def do_GET(self):
         ruta = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)

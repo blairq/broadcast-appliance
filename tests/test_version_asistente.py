@@ -29,8 +29,6 @@ TRANSMISION = {
     "transmision_fin": "cierre",
     "transmision_revisar": "despues",
 }
-# La hace el hilo de los datos de cada oficio (src/app/oficio): los prompts la nombran con un «si la tenés».
-OPCIONALES = {"oficio"}
 
 
 def _carpeta(ident, idioma):
@@ -116,7 +114,7 @@ def test_los_idiomas_dicen_lo_mismo(ident):
 @pytest.mark.parametrize("ident", DERIVADOS)
 def test_el_prompt_nombra_herramientas_que_la_version_trae(ident, idioma):
     t = (_carpeta(ident, idioma) / "prompt.md").read_text(encoding="utf-8")
-    nombradas = set(re.findall(r"`([a-z]+(?:_[a-z]+)+|status|invitacion|oficio)`", t)) - OPCIONALES
+    nombradas = set(re.findall(r"`([a-z]+(?:_[a-z]+)+|status|invitacion|oficio)`", t))
     assert nombradas
     assert sorted(nombradas - set(HERRAMIENTAS)) == []
     assert sorted(n for n in nombradas if HERRAMIENTAS[n] in _afuera(DERIVADOS[ident])) == []

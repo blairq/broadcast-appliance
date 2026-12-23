@@ -201,8 +201,9 @@ class Plataforma {
     /// Los vivos de la cuenta: {items: [{id, titulo, estado, privacidad, inicio, url}]}.
     /// Twitch: uno solo, el canal (id "").
     virtual void vivos(const std::string& cuenta, Listo listo) = 0;
-    /// Uno nuevo: datos {titulo, descripcion, privacidad, inicio (ISO 8601), latencia}.
-    /// -> {vivo: {id, titulo, …}}.
+    /// Uno nuevo: datos {titulo, descripcion, privacidad, inicio (ISO 8601), latencia, imagen (la
+    /// ruta de un JPG o PNG: solo YouTube)}. -> {vivo: {id, titulo, …, aviso?}}: con `aviso`, el
+    /// vivo quedó creado pero algo no (la imagen).
     virtual void crearVivo(const std::string& cuenta, const json& datos, Listo listo) = 0;
     /// La ingesta del vivo (en YouTube, si no tiene stream, se crea y se enlaza):
     /// {url, clave, estado_stream?, salud?}. La clave solo para guardarla cifrada.
