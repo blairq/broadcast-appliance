@@ -46,7 +46,7 @@ def derivados() -> dict:
 
 # El README de cada versión, por idioma: (archivo del repositorio, carpeta de capturas en ese idioma).
 IDIOMAS = {"en": ("README.md", "capturas/en"), "es": ("README.es.md", "capturas")}
-# Las capturas del programa andando (versiones/<id>/capturas/<archivo>.png) y qué se ve en cada una.
+# Las capturas del programa andando (versiones/<id>/capturas/<archivo>.jpg) y qué se ve en cada una.
 CAPTURAS = {
     "inicio": {"en": "The start screen: templates, saved work and the assistant",
                "es": "La pantalla de inicio: plantillas, lo guardado y el asistente"},
@@ -64,8 +64,8 @@ def _corto(v: dict) -> str:
 def _captura(v: dict, cual: str, idioma: str) -> str:
     """La imagen centrada: la de ese idioma o, si no está, la que haya. Vacío si no hay ninguna."""
     for carpeta in (IDIOMAS[idioma][1], "capturas"):
-        if (VERSIONES / v["id"] / carpeta / f"{cual}.png").is_file():
-            return (f'<p align="center">\n  <img alt="{CAPTURAS[cual][idioma]}" src="{carpeta}/{cual}.png" width="860">\n</p>\n')
+        if (VERSIONES / v["id"] / carpeta / f"{cual}.jpg").is_file():
+            return (f'<p align="center">\n  <img alt="{CAPTURAS[cual][idioma]}" src="{carpeta}/{cual}.jpg" width="860">\n</p>\n')
     return ""
 
 
@@ -77,7 +77,7 @@ def readme(v: dict, idioma: str = "en") -> str:
     Arriba va la captura de trabajo si está sacada en los dos idiomas; si no, la de inicio.
     """
     lema, bajada, cuerpo = (VERSIONES / v["id"] / f"lectura.{idioma}.md").read_text(encoding="utf-8").split("\n", 2)
-    trabajo = (VERSIONES / v["id"] / "capturas/en/trabajo.png").is_file()
+    trabajo = (VERSIONES / v["id"] / "capturas/en/trabajo.jpg").is_file()
     datos = {
         "lema": lema, "bajada": bajada, "cuerpo": cuerpo.strip("\n") + "\n",
         "portada": _captura(v, "trabajo" if trabajo else "inicio", idioma),

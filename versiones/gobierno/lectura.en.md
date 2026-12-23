@@ -23,10 +23,11 @@ how each member voted. {{corto}} keeps the chamber, the agenda and the broadcast
 
 | Template | When to use it |
 |---|---|
-| **Regular sitting** | Seats, quorum and roll-call vote |
 | **Committee meeting** | Case files and committee reports |
 | **Public hearing** | Registered speakers, in turn |
 | **Government ceremony** | Anthem, speeches and press |
+
+A fourth one, a regular sitting with seats, quorum and roll-call vote, comes ready only in Spanish for now.
 
 Six steps take you from the files to the report: prepare, agenda, check in, hold the sitting, vote, finish.
 

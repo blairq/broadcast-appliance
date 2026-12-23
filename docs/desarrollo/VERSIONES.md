@@ -149,7 +149,7 @@ Tiene README en inglés (`README.md`) y en español (`README.es.md`). El marco c
 bajada y el cuerpo. El nombre no se escribe: `{{nombre}}` y `{{corto}}` salen de `version.json`.
 
 Las capturas son del programa andando, no dibujos: `versiones/<id>/capturas/` (`inicio`, `trabajo` y `temas`,
-en `.png`) en español y `capturas/en/` en inglés. La que falta en inglés sale en español.
+en `.jpg`) en español y `capturas/en/` en inglés. La que falta en inglés sale en español.
 
 `versiones/plantilla/` es el repositorio entero, para copiar:
 
