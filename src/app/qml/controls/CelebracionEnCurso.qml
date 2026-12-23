@@ -34,7 +34,8 @@ Item {
         Studio.uiGuardar("celebracion.tapada", false)
         Studio.salidas.ftbUi(false, 200, "bajar")
     }
-    onAbiertoChanged: estrenar()
+    // Después de que todos se enteren de que se abrió: estrenar le cambia el nombre.
+    onAbiertoChanged: Qt.callLater(estrenar)
     onSaleAlgoChanged: destapar()
-    Component.onCompleted: { estrenar(); destapar() }
+    Component.onCompleted: { Qt.callLater(estrenar); destapar() }
 }
