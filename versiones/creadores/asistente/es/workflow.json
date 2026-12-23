@@ -295,6 +295,30 @@
           "comprueba": "El mensaje queda resaltado mientras está en pantalla, y la respuesta aparece en los dos chats."
         },
         {
+          "id": "votar",
+          "nombre": "Que decida el chat",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Abrir una votación y contarla en voz alta: qué se elige y que se vota con el número. Suman Twitch y YouTube, una vez cada persona en cada plataforma. Con retardo, dar ese tiempo de más.",
+          "toca": "«El chat juega», «Votación», la pregunta, una opción por línea y «Abrir la votación». Después, «Cerrar la votación» y «Sacarlo de la pantalla».",
+          "resultado": "La gente participa desde donde mire y ve el resultado en la escena y en la página web.",
+          "comprueba": "Los porcentajes se mueven en pantalla cuando llegan los votos. Si avisa que la escena no tiene el gráfico, pasar a «Juego» o «Charla»."
+        },
+        {
+          "id": "sorteo",
+          "nombre": "Sortear entre el chat",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Decir qué se sortea y qué hay que escribir para participar. Antes, leer qué pide cada plataforma y las reglas del lugar donde se vive. Si quien ganó no contesta, sortear otra vez.",
+          "toca": "«El chat juega», «Sorteo», la palabra y «Abrir el sorteo». Después, «Cerrar la lista» y «Sortear».",
+          "resultado": "Sale una persona al azar entre todas las que se anotaron, sin planillas ni otra página.",
+          "comprueba": "El nombre aparece en pantalla y esa persona contesta en el chat."
+        },
+        {
           "id": "suscriptores",
           "nombre": "Leer a los suscriptores",
           "quien": [

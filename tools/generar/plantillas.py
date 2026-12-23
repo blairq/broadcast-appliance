@@ -479,7 +479,7 @@ def escenarios():
         cierre()], gente(7, "integrante", vota=True))
     E["asamblea-votacion"] = p("‹Asamblea General›", [
         escena("Mesa", [camara(), zocalo()]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")]),
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")]),
         escena("Quórum", [fondo(), grafico("Quórum", "quorum", (0.64, 0.05))])], [
         apertura("‹Asamblea General›"),
         bloque("Quórum y orden del día", [c_escena("Quórum"), c_nota("Acreditación y verificación del quórum", 600),
@@ -491,7 +491,7 @@ def escenarios():
         cierre()], gente(40, "integrante", vota=True, prefijo="Asociado"))
     E["asamblea-remota"] = p("‹Asamblea›", [
         escena("Mesa", [camara(), zocalo()]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")]),
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")]),
         escena("Remotos", [fondo(), sala("remoto", 1, "Remoto con la palabra", (0, 0, 0.5, 1)),
                            sala("remoto", 2, "Remoto con la palabra 2", (0.5, 0, 0.5, 1))])], [
         apertura("‹Asamblea›"),
@@ -501,7 +501,7 @@ def escenarios():
         cierre()], gente(20, "integrante", vota=True))
     E["consorcio"] = p("‹Asamblea de propietarios›", [
         escena("Mesa", [camara(), zocalo()]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")])], [
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")])], [
         apertura("‹Asamblea de propietarios›"),
         bloque("Constitución", [c_escena("Mesa"), c_nota("Presentes, poderes y quórum", 600)]),
         bloque("Balance", [c_placa("Balance del ejercicio"), c_escena("PDF", "El balance en pantalla"),

@@ -46,7 +46,7 @@ GlassButton {
         }
     }
     Layout.fillWidth: true
-    implicitHeight: 46; radius: 14; letra: 15
+    implicitHeight: 46; radius: Theme.redondeo(14); letra: 15
     enabled: !preparando
     active: alAire || lista
     activeColor: alAire ? Theme.live : Theme.c ? Theme.c.acento : Theme.accent

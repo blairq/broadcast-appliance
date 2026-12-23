@@ -88,5 +88,6 @@ ColumnLayout {
                 action: () => { raiz.error = Studio.oficio.hacer("todos_afuera", {}) } })
         }
     }
+    AsambleaCelular { visible: !raiz.cargando }
     Text { visible: raiz.hecho !== ""; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: raiz.hecho; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
 }

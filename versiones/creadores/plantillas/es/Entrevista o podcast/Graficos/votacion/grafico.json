@@ -1,0 +1,40 @@
+{
+  "nombre": "Votación del chat",
+  "descripcion": "La votación o el sorteo del chat, con cuánto lleva cada opción. Se actualiza sola.",
+  "categoria": "De la plantilla",
+  "ancho": 518,
+  "alto": 320,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "datos",
+      "titulo": "Datos (los pone el programa)",
+      "tipo": "texto",
+      "porDefecto": ""
+    },
+    {
+      "clave": "acento",
+      "titulo": "Color de acento",
+      "tipo": "color",
+      "porDefecto": "#ff4d8d"
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Fondo",
+      "tipo": "color",
+      "porDefecto": "#101218"
+    },
+    {
+      "clave": "tinta",
+      "titulo": "Letra",
+      "tipo": "color",
+      "porDefecto": "#ffffff"
+    },
+    {
+      "clave": "redondeo",
+      "titulo": "Esquinas",
+      "tipo": "texto",
+      "porDefecto": "14"
+    }
+  ]
+}

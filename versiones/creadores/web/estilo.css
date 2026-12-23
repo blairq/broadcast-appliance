@@ -30,6 +30,13 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); }
 .tema-ahora { font: var(--peso-titulo) clamp(1.7rem, 3vw, 2.4rem)/1.1 "Titulo", system-ui, sans-serif; text-wrap: balance; }
 .despues { margin-top: 14px; }
 .despues span { color: var(--t2); }
+.votos { counter-reset: v; display: grid; gap: 8px; margin: 12px 0; }
+.votos li { counter-increment: v; position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px; border-radius: var(--r); border: 2px solid var(--l); overflow: hidden; }
+.votos li::before { content: counter(v); font-weight: 700; color: var(--t2); }
+.votos .barra-voto { position: absolute; z-index: -1; inset: 0 auto 0 0; background: color-mix(in srgb, var(--a) 32%, transparent); transition: width 0.4s ease-out; }
+.votos .que { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.votos .gana { border-color: var(--k); }
+.nota, .queda { color: var(--t2); }
 .meta-titulo { font-weight: 700; }
 .meta-cuenta { color: var(--t2); }
 .meta-cuenta b { font: var(--peso-titulo) 2.6rem/1.1 "Titulo", system-ui, sans-serif; color: var(--t); }

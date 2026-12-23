@@ -19,7 +19,7 @@
   "pregunta": "¿Se arregla el frente con una cuota extra?",
   "abierta": true,
   "modo": "formal",
-  "votaron": 38,
+  "votaron": 41,
   "podian": 80
  },
  "asistencia": {
@@ -129,6 +129,26 @@
       "EDB2-D236",
       "DBB0-5E4B",
       "BE11-765A"
+     ],
+     "pesoReservado": false
+    },
+    {
+     "id": "a5",
+     "titulo": "¿Sigue la administración un año más?",
+     "estado": "votado",
+     "veredicto": "aprobado",
+     "tipo": "propuesta",
+     "secreta": true,
+     "aprueba": "más votos a favor que en contra",
+     "resultado": "Aprobado",
+     "votos": {
+      "si": 50,
+      "no": 2,
+      "abstenciones": 0
+     },
+     "pesoReservado": true,
+     "comprobantes": [
+      "7C21-90AF"
      ]
     },
     {
@@ -141,7 +161,8 @@
      "aprueba": "dos tercios de todos los miembros",
      "resultado": "",
      "votos": null,
-     "comprobantes": []
+     "comprobantes": [],
+     "pesoReservado": false
     },
     {
      "id": "a3",
@@ -153,7 +174,8 @@
      "aprueba": "",
      "resultado": "",
      "votos": null,
-     "comprobantes": []
+     "comprobantes": [],
+     "pesoReservado": false
     },
     {
      "id": "a4",
@@ -165,9 +187,15 @@
      "aprueba": "",
      "resultado": "",
      "votos": null,
-     "comprobantes": []
+     "comprobantes": [],
+     "pesoReservado": false
     }
-   ]
+   ],
+   "votando": {
+    "asunto": "a2",
+    "votaron": 41,
+    "presentes": 54
+   }
   }
  }
 }

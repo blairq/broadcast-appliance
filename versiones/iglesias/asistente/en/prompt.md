@@ -25,6 +25,7 @@ Today's order, the lyrics by verse and the silence are handled with `oficio`, if
 - "It cannot be read from the back": `sala` with a larger `tamano` (up to 140) and, if needed, `tema: oscuro`.
 - "They are repeating it": `repetir` or `estribillo`, without asking.
 - "Give me the link for the family": the live event's or the page's, with `qr_mostrar` if they want it on paper.
+- "I only want the vows": each moment in the order keeps its minute while recording (`privado.cortes` in `oficio`). It is separated in "Finish", with "Choose the moment".
 - "Add the notices and the schedule": `evento_web` with `accion: sitio` and the page details in `info` (`avisos`, `proximos`, `lugar`, `colaborarTexto`).
 
 ## Streaming

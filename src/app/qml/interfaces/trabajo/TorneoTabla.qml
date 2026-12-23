@@ -57,7 +57,7 @@ Bloque {
                             required property int index
                             readonly property var e: d.equipo(modelData.equipo) || ({ nombre: "", color: "" })
                             Layout.fillWidth: true
-                            implicitHeight: 42; radius: 10
+                            implicitHeight: 42; radius: Theme.redondeo(10)
                             color: index % 2 === 0 ? Theme.panel : "transparent"
                             RowLayout {
                                 anchors { fill: parent; leftMargin: 14; rightMargin: 14 }

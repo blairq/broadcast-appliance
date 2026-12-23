@@ -15,6 +15,8 @@ antes, y durante la celebración solo apretás «Siguiente».
   armado en YouTube o en Facebook. Salir en vivo lo decidís vos.
 - **Repetir la semana anterior.** Con un toque queda lista para la próxima fecha, desde el principio.
 - **Terminar sin apuro.** Se tapan la imagen y el sonido antes de cortar: nadie escucha lo que se conversa después.
+- **Darle a la familia solo los votos.** Cada momento queda anotado mientras se graba, y al terminar se separa en su
+  propio video, con la misma calidad.
 - **Transmitir en privado.** Un casamiento o una despedida va por YouTube con un enlace que solo ve quien lo recibe, y su página
   también se cierra.
 - **Dar una página para seguir la celebración.** El video, el orden, los avisos y los horarios, con letra que se

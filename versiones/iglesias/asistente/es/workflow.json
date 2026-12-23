@@ -70,7 +70,7 @@
             "voluntario"
           ],
           "pantalla": "Música",
-          "que": "Preguntar qué va primero, dónde hay un silencio y qué parte no se transmite. Cargarlo en ese orden.",
+          "que": "Preguntar qué va primero, dónde hay un silencio y qué parte no se transmite. Cargarlo en ese orden, con los votos o el bautismo como un momento aparte: después se puede separar su video.",
           "toca": "«Sumar un momento». En los silencios, tildar «Es un momento de silencio». Las flechas cambian el orden.",
           "resultado": "El orden de hoy completo, con los silencios marcados.",
           "comprueba": "Leído de arriba abajo con quien preside, no falta nada."
@@ -586,10 +586,9 @@
           ],
           "pantalla": "Terminar",
           "que": "Mandar el enlace a quien lo pidió. Si quieren guardarlo, pasarles el archivo de la grabación. Preguntar si lo dejan publicado y hasta cuándo.",
-          "toca": "En «Terminar», «Copiar el enlace», o el archivo de «Abrir la carpeta».",
+          "toca": "En «Terminar», «Copiar el enlace». Para los votos o el bautismo solos: «Elegir el momento», correr el principio y el final si hace falta, y «Separar».",
           "resultado": "La familia lo tiene, y queda publicado solo lo que ella quiere.",
-          "comprueba": "La familia contestó que lo pudo abrir.",
-          "falta": "Cortar un pedazo, como los votos o el bautismo, desde esta pantalla. Hoy se hace con un programa de edición."
+          "comprueba": "El video del momento se abre y no le falta el principio. La familia contestó que lo pudo abrir."
         },
         {
           "id": "sumar_grabada",

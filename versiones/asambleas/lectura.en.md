@@ -18,6 +18,8 @@ arrival to the signature on the minutes.
   hidden until it closes. Each voter gets a receipt they can look up later on the page or in the minutes.
 - **Finish with the minutes done.** The times, who was there, the proxies, the quorum, each vote and whatever someone
   asked to have recorded. Open them to print or in Word.
+- **A folder in case someone disputes them.** It gathers the minutes, the attendance and the recordings with a fingerprint
+  of each file, and a record to sign. Months later anyone can check whether something changed, without internet.
 - **Stream it to members only.** On YouTube, with a link that doesn't come up in searches. The recording stays on
   your computer.
 - **Ask for what you need in your own words.** "Load the member list", "Who hasn't voted yet?". The built-in

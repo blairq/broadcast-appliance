@@ -821,7 +821,7 @@
       1.0
      ],
      "settings": {
-      "grafico": "votacion",
+      "grafico": "tablero-votacion",
       "ancho": 1920,
       "alto": 1080
      },

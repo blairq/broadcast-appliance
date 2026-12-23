@@ -10,6 +10,8 @@ El que no pudo ir a la cancha quiere saber quién juega, cómo van, cómo fue es
   cruces, las horas y las canchas. Si se juega todos los sábados, una fecha por semana.
 - **Llevar el partido con un toque.** «Gol», y cambian el marcador que ve el público, la tabla y la página. Quién lo hizo
   y las tarjetas, tocando el número.
+- **Pasarle el marcador a otro.** Lee un código con su celular y carga los goles al lado de la cancha. No puede tocar
+  nada más.
 - **Ver el árbol del torneo.** El ganador pasa solo a la ronda siguiente, hasta el campeón. Un clic lo muestra al público.
 - **Cargar o corregir cualquier resultado.** La tabla y la llave se rehacen solas.
 - **Seguir aunque el sábado se complique.** Atrasos, penales, un partido suspendido por lluvia que sigue otro día.
@@ -20,7 +22,8 @@ El que no pudo ir a la cancha quiere saber quién juega, cómo van, cómo fue es
 - **Cambiar de cámara tocando lo que ves.** Cada escena es una miniatura.
 - **Sumar relatores que no están en la cancha.** Entran desde el navegador con un enlace, y nivelás sus voces con
   el ambiente.
-- **Llenar el entretiempo.** Música, videos y los carteles de los patrocinadores, listos para salir.
+- **Llenar el entretiempo.** Los carteles de los patrocinadores se turnan solos con el resultado. La música y los videos,
+  listos para salir.
 - **Transmitirlo y guardarlo.** Salís por YouTube o Facebook, y la grabación queda en tu computadora.
 - **Pedir lo que necesitás con tus palabras.** «Cargá los equipos y los números de las camisetas», «Vamos veinte
   minutos atrasados». El asistente incluido lo hace.

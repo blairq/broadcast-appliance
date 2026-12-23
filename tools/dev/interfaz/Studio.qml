@@ -49,20 +49,25 @@ QtObject {
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
-    property QtObject plugins: QtObject {
-        property var lista: []
-        property var valores: ({})
-        property var tarjetasVideo: []
-        signal respuesta(string id, string control, string texto, bool ok)
-        function copiarEjemplo(ejemplo, id) { studio.anotar("plugin:copiar:" + id); return true }
-        function prender(id, si) { studio.anotar("plugin:" + id + ":" + si) }
-        function controlUi(id, control, args) { studio.anotar("plugin:" + id + ":" + control + ":" + args) }
-    }
     property QtObject cortador: QtObject {
         property var trabajos: ({})
         property bool ocupado: false
         function cortar(id, archivo, desde, hasta, titulo, carpeta) { return studio.anotar("cortar:" + id) || "" }
         function cancelar() { studio.anotar("cortar:cancelar") }
+    }
+    property QtObject control: QtObject {
+        signal paginaEmparejada(var r)
+        function emparejarPaginaUi(pagina, nombre, mirar) {
+            studio.anotar("emparejar:" + pagina)
+            paginaEmparejada({ pagina: pagina, url: "https://192.0.2.10/control/" + pagina + "/#p=ejemplo", vence_ms: Date.now() + 300000, huella: "", aviso: "", error: "" })
+        }
+    }
+    property QtObject controlWeb: QtObject {
+        property var aparatos: []
+        property var solicitudes: []
+        property var salidas: []
+        function aprobarUi(id, si, perfil) { studio.anotar("celular:" + id + ":" + si) }
+        function quitarUi(id) { return true }
     }
     property QtObject emision: QtObject {
         signal pedirConfirmarGrabacion(real horas)
@@ -130,12 +135,37 @@ QtObject {
         function disparar(f, r) { studio.anotar("disparar:" + f); return "" }
         function ocultar(f) { studio.anotar("ocultar:" + f); return "" }
     }
+    property QtObject plugins: QtObject {
+        signal cambio()
+        signal valoresCambio(string id)
+        signal respuesta(string id, string control, string texto, bool ok)
+        property var lista: []
+        property var valores: ({})
+        property var respuestas: ({}) ///< «id/control»: los valores con los que contesta
+        function copiarEjemplo(ejemplo, id) { lista = lista.concat([{ id: id, estado: "apagado" }]); cambio(); return true }
+        function prender(id, si) { lista = lista.map(x => x.id === id ? Object.assign({}, x, { estado: si ? "corriendo" : "apagado" }) : x); cambio() }
+        function controlUi(id, control, args) {
+            studio.anotar("plugin:" + id + ":" + control + ":" + args)
+            const v = respuestas[id + "/" + control]
+            if (!v) return
+            valores = Object.assign({}, valores, { [id]: v })
+            valoresCambio(id)
+        }
+    }
     property QtObject carruseles: QtObject {
         property var laminas: []
         property int posicion: 0
         property string enEscena: ""
         property string actual: ""
+        property var carruseles: []
         signal enEscenaCambio()
+        function existe(n) { return carruseles.some(c => c.nombre === n) }
+        function crear(n) { studio.anotar("carrusel:" + n); return true }
+        function agregar(a) { studio.anotar("cartel:" + a); return true }
+        function fuenteDe(n) { return "" }
+        function aplicarAEscena(n, e) { studio.anotar("carrusel:" + n + ":" + e); return true }
+        function mostrar(n, i) { studio.anotar("cartel:" + n + ":" + i) }
+        function quitar(i) { return true }
         function ir(i) { studio.anotar("lamina:" + i); posicion = i; return true }
     }
     property QtObject pdfEscena: QtObject {
@@ -169,12 +199,21 @@ QtObject {
         function usar(v, si, que) {}
     }
     property var alarmas: ({ activas: [], hayCritica: false, criticasSilenciadas: false })
+    property string room: "sala"
+    property bool gatewayAlive: true
     property QtObject conference: QtObject {
-        property var guests: []
-        property var waiting: []
-        property var shares: []
+        // Listas de verdad, como las del programa: con count y un rol por dato.
+        property var guests: ListModel {}
+        property var waiting: ListModel {
+            ListElement { uid: "w1"; name: "Lucía"; connected: true }
+        }
+        property var shares: ListModel {}
         property int maxGuests: 8
-        property int lugares: 8
+        property int slotsFree: 7
+        property string room: "sala"
+        property var lugares: ListModel {
+            ListElement { nombre: "Andrés"; pid: "p1"; info: ""; sinRetorno: false; semaforo: "ok" }
+        }
         property bool online: true
         property string guestUrl: "https://sala.ejemplo/abc"
         function usar(v, si, que) {}
