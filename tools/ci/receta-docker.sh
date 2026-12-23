@@ -46,7 +46,7 @@ if [ -n "${VERSIONES:-}" ]; then
     for v in $lista; do
         t=$(date +%s); rc=0
         echo "[versiones] === $v ==="
-        T0=$t TE=$t QUE=win SIN_DEPS=1 VERSION_ARCHIVO="versiones/$v/version.json" \
+        T0=$t TE=$t QUE=win SIN_DEPS=1 SOLTAR_ZIP=1 VERSION_ARCHIVO="versiones/$v/version.json" \
             LLEVAR_A="${destino:+$(dirname "$destino")/$v}" bash "$0" || rc=$?
         echo "[versiones] $v: $([ "$rc" = 0 ] && echo bien || echo "falló (rc=$rc)"), $(($(date +%s) - t)) s"
         [ "$rc" = 0 ] || mal="$mal $v"
@@ -226,6 +226,8 @@ if [ "$QUE" != linux ]; then
     make -o release-win dist-win JOBS=$J BA_ACCEPT_MSVC_LICENSE=1 PERFILAR=$PERFILAR
     etapa "zip (7z)"
     for f in dist/$PAQ-$VER-windows-x64$SUF.zip; do llevar "$f"; done
+    # Con varias versiones, el .zip ya copiado no se guarda en el volumen: diez son 8 GB.
+    if [ "${SOLTAR_ZIP:-0}" = 1 ]; then rm -f "dist/$PAQ-$VER-windows-x64$SUF.zip"; fi
     etapa "copia a dist/ (win)"
     # Los binarios y los .pdb de este build, al almacén único de la Mac (BA_SIMBOLOS,
     # montado en /simbolos): para leer después las pilas de sus volcados
