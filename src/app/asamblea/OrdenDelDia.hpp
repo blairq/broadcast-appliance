@@ -2,10 +2,12 @@
 //
 // OrdenDelDia: los puntos de la sesión y el uso de la palabra.
 //
-// Cada punto {n, expediente, titulo, estado, inicio_ms, fin_ms, resultado}
-// con estado pendiente | en_tratamiento | votado | comision | retirado. Se
-// carga de texto (una línea por punto: «3. Expte. 123/24 – Título» o
-// «3;123/24;Título») o de CSV. Poner uno «en tratamiento» cierra el anterior,
+// Cada punto {n, expediente, titulo, autor, comision, mayoria, resumen, estado,
+// inicio_ms, fin_ms, resultado} con estado pendiente | en_tratamiento | tratado
+// | votado | comision | retirado. Se carga de texto (una línea por punto:
+// «3. Expte. 123/24 – Título») o de CSV
+// («3;123/24;Título;autor;comisión;mayoría;resumen»). Poner uno «en tratamiento»
+// cierra el anterior (votado si tiene resultado; si no, solo tratado),
 // lo publica en el bus (sesion/punto), lo deja para el zócalo ({punto}) y
 // queda en los capítulos de la grabación y en el acta.
 //
@@ -23,6 +25,7 @@
 
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <string>
 #include "ui/CapturaError.hpp"
 
@@ -58,8 +61,14 @@ class OrdenDelDia : public QObject {
     json actual() const;
     /// Cambia el estado (y el resultado). "" o el error.
     std::string punto(int n, const std::string& estado, const std::string& resultado);
-    /// El próximo pendiente pasa a «en tratamiento» (el actual a «votado» si no tenía otro estado).
+    /// El próximo pendiente pasa a «en tratamiento» (el actual queda votado si tiene resultado; si no, tratado).
     std::string siguiente();
+    /// Cambia los datos del punto `n`: {titulo, expediente, autor, comision, mayoria, resumen}, los que
+    /// vengan. Con `n` 0 agrega uno al final (un asunto que entra sobre tablas). "" o el error.
+    std::string editar(int n, const json& datos);
+    /// El resultado de cada punto según las votaciones oficiales ({n: texto}). Al que ya no está
+    /// (se anuló la votación) se le saca.
+    void resultados(const std::map<int, std::string>& porPunto);
     /// Lo que se habló: [{nombre, banca?, segundos, por_punto: {n: segundos}}] (presenciales + `remotos`).
     json tiemposPalabra(const json& remotos) const;
     /// Capítulos para la grabación desde `recInicioMs`: [{seg, marca, titulo}].
@@ -71,11 +80,14 @@ class OrdenDelDia : public QObject {
     std::string anexoActa(const json& remotos) const;
     /// Empieza una sesión nueva (borra puntos y tiempos).
     void limpiar();
+    /// Los mismos puntos, como recién cargados: después de un ensayo.
+    void volverAlComienzo();
 
     QVariantList puntosUi() const;
     QVariantMap actualUi() const;
     Q_INVOKABLE bool cargarUi(const QString& texto);
     Q_INVOKABLE QString puntoUi(int n, const QString& estado, const QString& resultado = {});
+    Q_INVOKABLE bool editarUi(int n, const QVariantMap& datos);
     Q_INVOKABLE void siguienteUi() { avisarError(QString::fromStdString(siguiente())); }
     Q_INVOKABLE void limpiarUi() { limpiar(); }
 

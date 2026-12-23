@@ -18,6 +18,8 @@ hasta la firma del acta.
   hasta cerrar. Cada votante recibe un comprobante y puede buscarlo después en la página o en el acta.
 - **Terminar con el acta hecha.** Las horas, los presentes, los poderes, el quórum, cada votación y lo que alguien
   pidió que conste. La abrís para imprimir o en Word.
+- **Una carpeta por si alguien la discute.** Junta el acta, la asistencia y las grabaciones con la huella de cada
+  archivo, y una constancia para firmar. Meses después, cualquiera comprueba si algo cambió, sin internet.
 - **Transmitirla solo para los miembros.** Por YouTube, con un enlace que no aparece en las búsquedas. La grabación
   queda en tu computadora.
 - **Pedir lo que necesitás con tus palabras.** «Cargá el padrón de socios», «¿Quiénes no votaron todavía?». El

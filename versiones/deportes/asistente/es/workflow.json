@@ -55,8 +55,8 @@
             "operador"
           ],
           "pantalla": "Equipos",
-          "que": "Pegar la lista de equipos, uno por renglón. Después, revisar el nombre corto y el color de cada uno, y si se tienen, los números de los jugadores.",
-          "toca": "«Preparar», «Equipos», y pegar. Al armar los partidos, cada equipo aparece con su círculo de color y «Números» para su lista.",
+          "que": "Pegar la lista de equipos, uno por renglón. Después, revisar el nombre corto y el color de cada uno, el escudo si lo hay, y si se tienen, los números de los jugadores.",
+          "toca": "«Preparar», «Equipos», y pegar. Al armar los partidos, cada equipo aparece con su círculo, donde se cambian el color y el escudo, y «Números» para su lista.",
           "resultado": "El marcador, la llave y la página con los nombres y los colores de cada club.",
           "comprueba": "La cantidad de equipos es la de la lista de la liga y no hay dos nombres cortos iguales."
         },
@@ -68,10 +68,23 @@
             "operador"
           ],
           "pantalla": "Equipos",
-          "que": "Decir cómo se juega (el que pierde queda afuera, todos contra todos, o grupos y después llave), cuánto dura cada tiempo, a qué hora es el primer partido, cada cuánto y en cuántas canchas. Si se juega todos los sábados, «Una fecha por semana». El programa hace los cruces y los horarios, y evita que un equipo juegue dos seguidos.",
+          "que": "Decir cómo se juega (el que pierde queda afuera, todos contra todos, o grupos y después llave), cuánto dura cada tiempo, a qué hora es el primer partido, cada cuánto y en cuántas canchas. En una llave, si es a ida y vuelta y si hay partido por el tercer puesto. Si se juega todos los sábados, «Una fecha por semana». El programa hace los cruces y los horarios, y evita que un equipo juegue dos seguidos.",
           "toca": "El formato, la hora y «Armar los partidos». En una liga, abajo, los puntos y el desempate del reglamento.",
           "resultado": "Todos los partidos en orden, con su hora y su cancha, y la llave dibujada.",
           "comprueba": "En «Resultados» están todos los partidos y en «Llave» se ve el camino hasta la final. El delegado lo compara con su planilla."
+        },
+        {
+          "id": "arbol",
+          "nombre": "Elegir cómo se ve la llave",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Elegir los colores del árbol de resultados (los de la ventana, otro tema o los del club), si va de corrido o con la final en el medio, y si lleva escudos, horarios y tercer puesto. Vale para la escena y para la página, sin cargar nada dos veces.",
+          "toca": "«Llave» y «Cómo se ve». La muestra de al lado es lo que va a salir.",
+          "resultado": "La llave con la cara del torneo, igual en la imagen, en la página y en la foto que se manda por WhatsApp.",
+          "comprueba": "Los nombres se leen desde el fondo de la cancha, o en el celular con el brillo bajo."
         },
         {
           "id": "nombres",
@@ -93,8 +106,8 @@
             "operador"
           ],
           "pantalla": "Entretiempo",
-          "que": "Cargar los carteles y los videos de quienes ponen plata. Salen en el entretiempo, con la pelota parada.",
-          "toca": "«Preparar», «Entretiempo», y sumar las imágenes en «Patrocinadores» y los videos en «Música y videos».",
+          "que": "Cargar los carteles de quienes ponen plata. En el entretiempo salen solos, de a uno, y se turnan con el resultado. Los videos van aparte y se ponen a mano.",
+          "toca": "«Preparar», «Entretiempo», y arrastrar las imágenes a «Patrocinadores» o «Sumar carteles».",
           "resultado": "Una vuelta de carteles lista para el entretiempo.",
           "comprueba": "Se pasa la lista una vez y se lee cada marca desde lejos."
         },
@@ -160,10 +173,23 @@
             "operador"
           ],
           "pantalla": "Relato",
-          "que": "Pasarle el enlace al relator, o ponerle un micrófono en la cancha. Que diga la formación de los dos equipos mientras se nivela su voz con el ruido de la tribuna.",
+          "que": "Pasarle el enlace al relator, o ponerle un micrófono en la cancha. Pasarle también la página del torneo: ahí tiene la tabla y los goleadores para comentar. Que diga la formación de los dos equipos mientras se nivela su voz con el ruido de la tribuna.",
           "toca": "«Preparar», «Relato», y mover los niveles en «Sonido».",
           "resultado": "Se entiende el relato por encima de la tribuna.",
           "comprueba": "En un minuto grabado se entiende cada nombre. Sin relator, se oye el ambiente y alcanza."
+        },
+        {
+          "id": "planilla",
+          "nombre": "Pasarle el marcador a un celular",
+          "quien": [
+            "operador",
+            "planillero"
+          ],
+          "pantalla": "Cámaras",
+          "que": "Si hay alguien al lado de la cancha, que lleve los goles y las tarjetas desde su teléfono, en la misma red que la notebook. Desde ahí no puede tocar el vivo, las cámaras ni el sonido.",
+          "toca": "«Preparar», «Cámaras» y «Llevar el marcador desde un celular». Esa persona lee el QR y en la notebook se acepta.",
+          "comprueba": "El celular muestra los dos equipos que siguen y dice «Conectado».",
+          "resultado": "El operador mira la imagen y otra persona anota."
         },
         {
           "id": "transmision_prueba",
@@ -234,6 +260,19 @@
           "comprueba": "El número cambió en la imagen que ve el público."
         },
         {
+          "id": "otra_cancha",
+          "nombre": "Anotar lo que pasó en otra cancha",
+          "quien": [
+            "planillero",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "El partido que no se transmite también cuenta: cargar su resultado cuando avisan. No cambia el marcador del que está en pantalla.",
+          "toca": "«Resultados», el partido y los goles de cada equipo. En el celular es igual.",
+          "comprueba": "La tabla o la llave ya cuentan ese resultado.",
+          "resultado": "La tabla y la llave están completas, con todas las canchas."
+        },
+        {
           "id": "repeticion",
           "nombre": "Repetir la jugada",
           "quien": [
@@ -252,7 +291,7 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Cortar el primer tiempo: el reloj para y salen el resultado y los patrocinadores. Al volver los equipos, empezar el segundo.",
+          "que": "Cortar el primer tiempo: el reloj para, sale el resultado y se turna con los patrocinadores. Al volver los equipos, empezar el segundo.",
           "toca": "El botón grande: «Entretiempo» y, al volver los equipos, «Segundo tiempo».",
           "resultado": "Un entretiempo sin pantalla vacía y con cada marca a la vista.",
           "comprueba": "Pasaron todos los carteles y, al volver, la imagen es la cancha."
@@ -354,6 +393,19 @@
           "comprueba": "El partido dice «Suspendido» en la página y el botón grande ofrece el siguiente."
         },
         {
+          "id": "lesion",
+          "nombre": "Se lastima un jugador",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Alguien queda en el piso y entra la asistencia.",
+          "que": "No mostrarlo, y menos si es menor: pasar a los relatores o a una placa. No usar la repetición. Parar el reloj si el árbitro lo para.",
+          "toca": "«Relatores» o «Placa» en la tira de abajo, y «Parar» al lado del reloj. Para seguir, «Cancha» y «Seguir».",
+          "comprueba": "Arriba dice «Se ve: Relatores» o «Se ve: Placa».",
+          "resultado": "El vivo sigue y nadie ve la lesión."
+        },
+        {
           "id": "transmision_corte",
           "nombre": "Se corta la transmisión",
           "quien": [
@@ -392,8 +444,8 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Después de la final, poner la llave completa con el campeón y volver a la cancha para la entrega de premios.",
-          "toca": "«Llave» y «Mostrar al público».",
+          "que": "Después de la final, poner la llave completa con el campeón y volver a la cancha para la entrega de premios. Mandar la llave como imagen al grupo.",
+          "toca": "«Llave» y «Mostrar al público». Para la imagen, «Cómo se ve» y «Guardar como imagen».",
           "resultado": "El cierre que las familias van a guardar.",
           "comprueba": "El último casillero de la llave tiene el nombre del campeón."
         },
@@ -452,6 +504,18 @@
           "toca": "«Preparar», «Terminar» y «Copiar resultados».",
           "resultado": "El grupo sabe cómo salió cada partido y cómo sigue la llave.",
           "comprueba": "El mensaje no lleva el nombre de ningún jugador."
+        },
+        {
+          "id": "videos",
+          "nombre": "Darle a cada club el video de su partido",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Sacar de la grabación un archivo por partido, con el nombre de los equipos. No vuelve a comprimir, así que tarda poco, y la grabación entera no se toca. En inferiores, el archivo se le da al club, que decide con las familias.",
+          "toca": "«Preparar», «Terminar» y «Separar los videos». Después, «Abrir la carpeta».",
+          "resultado": "Una carpeta con un video por partido.",
+          "comprueba": "Se abre uno: empieza con el partido y termina con el saludo. Si un partido no aparece, en ese momento no se estaba grabando."
         },
         {
           "id": "transmision_revisar",

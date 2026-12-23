@@ -120,6 +120,71 @@ void doble() { // mayoría de unidades y de coeficiente a la vez
     CHECK(s.v()["asuntos"][0]["votos"]["porcentajes"]["si"] == 60, "el porcentaje, a la página");
 }
 
+void secretaPorCoeficiente() { // «en contra, 1,37 %» dice quién fue: los coeficientes los conocen todos
+    Sesion s("acreditacion");
+    std::string lista;
+    for (int i = 1; i <= 12; ++i) lista += std::to_string(i) + "; Vecino " + std::to_string(i) + "; " + (i == 1 ? "1.37" : "8.96") + "\n";
+    s("cargar", {{"texto", lista}});
+    s("reglas", {{"voto", "coeficiente"}});
+    for (int i = 1; i <= 12; ++i) s("llego", {{"id", "m" + std::to_string(i)}});
+    CHECK(s("constituir"), "vinieron todos");
+    const auto votar = [&](int asunto, int si, int no, double pesoSi, double pesoNo) {
+        s("asunto", {{"titulo", "Obra " + std::to_string(asunto)}, {"secreta", true}});
+        json v = cerrada(50 + asunto, si, no, 0, 12, 12, s.v()["privado"]["asuntos"][static_cast<std::size_t>(asunto)]["regla"]);
+        v["secreta"] = true, v["ponderada"] = true, v["presentesPeso"] = 99.93, v["podianPeso"] = 99.93;
+        v["resultado"][0]["peso"] = pesoSi, v["resultado"][1]["peso"] = pesoNo, v["resultado"][2]["peso"] = 0;
+        CHECK(s("votacion", {{"votacion", v}}), "va al acta");
+    };
+    votar(0, 11, 1, 98.56, 1.37);
+    const json uno = s.v()["asuntos"][0];
+    CHECK(uno["veredicto"] == "aprobado" && uno["votos"]["no"] == 1 && uno["pesoReservado"] == true, "se decide igual");
+    CHECK(!uno["votos"].contains("porcentajes"), "la página no lleva el porcentaje");
+    CHECK(s.v().dump().find("98.56") == std::string::npos, "ni la ventana");
+    CHECK(s.o->archivo(s.d, "acta", s.m)["texto"].get<std::string>().find("98,56") == std::string::npos && s.o->archivo(s.d, "acta", s.m)["texto"].get<std::string>().find("se sabría quién votó") != std::string::npos,
+          "ni el acta, que dice por qué");
+    votar(1, 7, 5, 62.72, 37.21);
+    CHECK(s.v()["asuntos"][1]["votos"].contains("porcentajes") && s.o->archivo(s.d, "acta", s.m)["texto"].get<std::string>().find("62,72") != std::string::npos,
+          "con cinco o más en cada opción, sí");
+}
+
+void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos/<id>/grafico.json)
+    Sesion s("acreditacion");
+    const auto valores = [&](const std::string& grafico) {
+        for (const json& r : s.o->rotulos(s.v()))
+            if (r.value("grafico", std::string()) == grafico) return r["valores"];
+        return json();
+    };
+    CHECK(s.o->rotulos(s.v()).empty(), "sin lista, nada en la escena");
+    s("cargar", {{"texto", "1; Ana; 40\n2; Beto; 30\n3; Caro; 30"}});
+    s("asunto", {{"titulo", "Balance"}});
+    s("asunto", {{"titulo", "Arreglo del techo"}});
+    s("llego", {{"id", "m1"}});
+    CHECK(valores("quorum")["estado"] == "SIN QUÓRUM", "todavía no");
+    s("llego", {{"id", "m2"}});
+    CHECK(s("constituir"), "dos de tres");
+    const json con = valores("quorum");
+    CHECK(con["estado"] == "CON QUÓRUM", "constituida");
+    s("llego", {{"id", "m3"}});
+    CHECK(valores("quorum") == con, "el que llega tarde no hace entrar el gráfico de nuevo");
+    s("tratar", {{"id", "a2"}});
+    CHECK(valores("punto-orden-del-dia")["n"] == "2" && valores("punto-orden-del-dia")["titulo"] == "Arreglo del techo", "el asunto que se trata");
+    CHECK(valores("tablero-votacion").is_null(), "sin ninguna votación, el tablero no sale");
+    s("votando", {{"asunto", "a2"}, {"votaron", 2}, {"presentes", 3}});
+    const json va = valores("tablero-votacion");
+    CHECK(va["asunto"] == "Arreglo del techo" && va["votaron"] == 2 && va["habilitados"] == 3 && va["resultado"] == "" && va["opciones"] == "", "abierta: cuántos van, no qué");
+    CHECK(s.v()["votando"]["votaron"] == 2, "lo mismo en la página");
+    json v = cerrada(70, 2, 1, 0, 3, 3, s.v()["privado"]["asuntos"][1]["regla"]);
+    v["ponderada"] = true, v["presentesPeso"] = 100, v["podianPeso"] = 100;
+    v["resultado"][0]["peso"] = 70, v["resultado"][1]["peso"] = 30, v["resultado"][2]["peso"] = 0;
+    CHECK(s("votacion", {{"votacion", v}}) && s.v()["votando"].is_null(), "cerró");
+    const json ya = valores("tablero-votacion");
+    CHECK(ya["resultado"] == "Aprobado" && ya["aprobado"] == "si" && ya["opciones"][0]["peso"] == 70 && ya["votos"] == "", "el resultado con su peso y sin nombres");
+    s.m.ahoraMs += 60000;
+    s("reglas", {{"voto", "persona"}});
+    CHECK(s("asunto", {{"id", "a1"}, {"si", 1}, {"no", 2}, {"abstenciones", 0}}), "a mano alzada");
+    CHECK(valores("tablero-votacion")["asunto"] == "Balance" && valores("tablero-votacion")["negativos"] == 2, "también sale el que se contó a mano");
+}
+
 void actaYPrivacidad() {
     Sesion s("acreditacion");
     s("cargar", {{"texto", "1A; Zulma <b>Ríos</b>; 40\n1B; Yamila Paz; 30\n1C; Ximena Sol; 30"}});
@@ -158,14 +223,28 @@ void actaYPrivacidad() {
           "después del ensayo queda la lista");
     CHECK(s("votacion", {{"votacion", v}}) && s.v()["asuntos"][0]["estado"] == "pendiente", "la votación del ensayo no vuelve");
 }
+void equivocaciones() {
+    Sesion s("acreditacion");
+    s("cargar", {{"texto", "1A; Zulma Ríos; 40\n1B; Yamila Paz; 30\n1C; Ximena Sol; 30"}});
+    s("poder", {{"id", "m2"}, {"a", "m1"}});
+    s("llego", {{"id", "m1"}});
+    s("llego", {{"id", "m2"}}); // era otra
+    CHECK(s("se_fue", {{"id", "m2"}, {"error", true}}), "se deshace");
+    CHECK(s.d["movimientos"].size() == 1 && s.v()["presentes"] == 1 && s.v()["representados"] == 1, "no queda rastro y el poder vuelve");
+    s("constituir");
+    CHECK(!s("se_fue", {{"id", "m1"}, {"error", true}}), "si ya se contó con ella, no se borra");
+}
 } // namespace
 
 int main() {
+    equivocaciones();
     consorcio();
     planilla();
     poderes();
     mayorias();
     doble();
+    secretaPorCoeficiente();
+    enLaEscena();
     actaYPrivacidad();
     return fin();
 }

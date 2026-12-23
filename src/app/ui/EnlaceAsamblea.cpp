@@ -18,7 +18,7 @@ using json = nlohmann::json;
 EnlaceAsamblea::EnlaceAsamblea(OficioViewModel& oficio, EventoViewModel& evento, sala::VotacionSala& urna, QObject* parent)
     : QObject(parent), oficio_(oficio), evento_(evento), urna_(urna) {
     connect(&oficio_, &OficioViewModel::cambioDatos, this, [this](const QString& accion) {
-        if (accion != QLatin1String("padron")) deLaAsamblea();
+        if (accion != QLatin1String("padron") && accion != QLatin1String("votando")) deLaAsamblea();
     });
     connect(&evento_.padronVm(), &PadronViewModel::padronChanged, this, &EnlaceAsamblea::delPadron);
     urna_.setMiembros([this]() -> std::optional<json> {
@@ -28,12 +28,22 @@ EnlaceAsamblea::EnlaceAsamblea(OficioViewModel& oficio, EventoViewModel& evento,
     urna_.setAlCerrar([this](const json& votacion) {
         if (oficio_.tipo() == QLatin1String("acreditacion")) oficio_.aplicar("votacion", {{"votacion", votacion}});
     });
+    // Cuántos van, para la escena y la página: sale de la misma urna que mira la ventana.
+    urna_.setAlVotar([this](const json& votacion) {
+        if (oficio_.tipo() != QLatin1String("acreditacion")) return;
+        const json regla = votacion.value("regla", json::object());
+        oficio_.aplicar("votando", {{"asunto", regla.is_object() ? regla.value("asunto", std::string()) : std::string()},
+                                    {"votaron", votacion.value("votaron", 0)},
+                                    {"presentes", votacion.value("presentes", 0)},
+                                    {"sinDeshacer", true}});
+    });
     delPadron();
 }
 
 EnlaceAsamblea::~EnlaceAsamblea() {
     urna_.setMiembros({});
     urna_.setAlCerrar({});
+    urna_.setAlVotar({});
 }
 
 bool EnlaceAsamblea::hayMiembros() const {

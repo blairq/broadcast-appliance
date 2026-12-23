@@ -101,6 +101,7 @@ Guiada {
           ayuda: qsTr("Completá quién presidió y quién firma, y hacé el acta. Se abre para imprimir o en Word."),
           piezas: [
             { que: "trabajo:AsambleaActa", titulo: qsTr("El acta"), ancho: 3 },
-            { que: "trabajo:AsambleaLista", titulo: qsTr("Cómo salió cada asunto"), ancho: 2 } ] }
+            [ { que: "trabajo:AsambleaLista", titulo: qsTr("Cómo salió cada asunto"), ancho: 2 },
+              { que: "trabajo:AsambleaRespaldo", titulo: qsTr("Por si alguien la discute"), ancho: 2 } ] ] }
     ]
 }

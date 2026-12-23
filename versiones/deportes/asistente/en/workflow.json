@@ -55,8 +55,8 @@
             "operador"
           ],
           "pantalla": "Teams",
-          "que": "Paste the list of teams, one per line. Then check each one's short name and colour and, if you have them, the players' numbers.",
-          "toca": "\"Prepare\", \"Teams\", and paste. Once the matches are built, each team shows its colour circle and \"Numbers\" for its list.",
+          "que": "Paste the list of teams, one per line. Then check each one's short name and colour the crest if there is one and, if you have them, the players' numbers.",
+          "toca": "\"Prepare\", \"Teams\", and paste. Once the matches are built, each team shows its circle, where the colour and the crest are changed, and \"Numbers\" for its list.",
           "resultado": "Scoreboard, bracket and page with each club's names and colours.",
           "comprueba": "The number of teams matches the league's list and no two short names are the same."
         },
@@ -68,10 +68,23 @@
             "operador"
           ],
           "pantalla": "Teams",
-          "que": "Say how it is played (knockout, everyone plays everyone, or groups then knockout), how long each period is, when the first match starts, how often and on how many pitches. If you play every Saturday, \"One round per week\". The program makes the pairings and the times, and avoids a team playing twice in a row.",
+          "que": "Say how it is played (knockout, everyone plays everyone, or groups then knockout), how long each period is, when the first match starts, how often and on how many pitches. For a knockout, whether ties are two-legged and whether there is a third-place match. If you play every Saturday, \"One round per week\". The program makes the pairings and the times, and avoids a team playing twice in a row.",
           "toca": "The format, the time and \"Build the matches\". In a league, below, the points and the tiebreak from the rules.",
           "resultado": "Every match in order, with its time and pitch, and the bracket drawn.",
           "comprueba": "\"Results\" lists every match and \"Bracket\" shows the way to the final. The delegate compares it with their own sheet."
+        },
+        {
+          "id": "arbol",
+          "nombre": "Choose how the bracket looks",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Work",
+          "que": "Choose the bracket's colours (the window's, another theme or the club's own), left to right or with the final in the middle, and whether it shows crests, times and third place. It applies to the scene and the page, with nothing entered twice.",
+          "toca": "\"Bracket\" and \"How it looks\". The preview beside it is what will go out.",
+          "resultado": "A bracket with the tournament's own look, the same in the picture, on the page and in the image sent on WhatsApp.",
+          "comprueba": "The names can be read from the far side of the pitch, or on a phone with the brightness down."
         },
         {
           "id": "nombres",
@@ -93,8 +106,8 @@
             "operador"
           ],
           "pantalla": "Half-time",
-          "que": "Load the boards and videos of whoever pays. They go out at half-time, with the ball out of play.",
-          "toca": "\"Prepare\", \"Half-time\", and add the images in \"Sponsors\" and the videos in \"Music and videos\".",
+          "que": "Load the boards of whoever pays. At half-time they show by themselves, one at a time, taking turns with the score. Videos go separately and are played by hand.",
+          "toca": "\"Prepare\", \"Half-time\", and drag the images to \"Sponsors\" or \"Add boards\".",
           "resultado": "A loop of boards ready for half-time.",
           "comprueba": "Run through the list once and every brand can be read from a distance."
         },
@@ -160,10 +173,23 @@
             "operador"
           ],
           "pantalla": "Commentary",
-          "que": "Send the commentator the link, or give them a microphone at the ground. Have them read both line-ups while you level the voice against the crowd.",
+          "que": "Send the commentator the link, or give them a microphone at the ground. Send them the tournament page too: it has the standings and top scorers to talk about. Have them read both line-ups while you level the voice against the crowd.",
           "toca": "\"Prepare\", \"Commentary\", and move the levels in \"Sound\".",
           "resultado": "The commentary is clear over the crowd.",
           "comprueba": "Every name is clear in a one-minute recording. Without a commentator, the crowd is enough."
+        },
+        {
+          "id": "planilla",
+          "nombre": "Hand the scoreboard to a phone",
+          "quien": [
+            "operador",
+            "planillero"
+          ],
+          "pantalla": "Cameras",
+          "que": "If someone is standing by the pitch, let them keep the goals and cards from their phone, on the same network as the laptop. From there they cannot touch the stream, the cameras or the sound.",
+          "toca": "\"Prepare\", \"Cameras\" and \"Keep score from a phone\". That person scans the QR code and you accept on the laptop.",
+          "comprueba": "The phone shows the next two teams and says \"Connected\".",
+          "resultado": "The operator watches the picture and someone else keeps score."
         },
         {
           "id": "transmision_prueba",
@@ -234,6 +260,19 @@
           "comprueba": "The number changed on the picture the audience sees."
         },
         {
+          "id": "otra_cancha",
+          "nombre": "Enter what happened on another pitch",
+          "quien": [
+            "planillero",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "The match that is not streamed counts too: enter its result when they tell you. It does not change the scoreboard on screen.",
+          "toca": "\"Results\", the match and each team's goals. On the phone it is the same.",
+          "comprueba": "The standings or the bracket already count that result.",
+          "resultado": "The standings and the bracket are complete, with every pitch."
+        },
+        {
           "id": "repeticion",
           "nombre": "Replay the move",
           "quien": [
@@ -252,7 +291,7 @@
             "operador"
           ],
           "pantalla": "Work",
-          "que": "End the first half: the clock stops and the score and sponsors go out. When the teams are back, start the second half.",
+          "que": "End the first half: the clock stops, the score goes out and takes turns with the sponsors. When the teams are back, start the second half.",
           "toca": "The big button: \"Half-time\" and, when the teams come back, \"Second half\".",
           "resultado": "A half-time with no empty screen and every brand in view.",
           "comprueba": "Every board was shown and, on restart, the picture is the pitch."
@@ -354,6 +393,19 @@
           "comprueba": "The match says \"Suspended\" on the page and the big button offers the next one."
         },
         {
+          "id": "lesion",
+          "nombre": "A player gets hurt",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone stays down and medical help comes on.",
+          "que": "Do not show it, least of all if it is a minor: switch to the commentators or to a slate. Do not use the replay. Stop the clock if the referee does.",
+          "toca": "\"Commentators\" or \"Slate\" in the strip below, and \"Stop\" next to the clock. To go on, \"Field\" and \"Resume\".",
+          "comprueba": "The top says \"Commentators\" or \"Slate\" is showing.",
+          "resultado": "The stream goes on and nobody sees the injury."
+        },
+        {
           "id": "transmision_corte",
           "nombre": "The stream drops",
           "quien": [
@@ -392,8 +444,8 @@
             "operador"
           ],
           "pantalla": "Work",
-          "que": "After the final, show the whole bracket with the champion and go back to the pitch for the trophy.",
-          "toca": "\"Bracket\" and \"Show to the audience\".",
+          "que": "After the final, show the whole bracket with the champion and go back to the pitch for the trophy. Send the bracket to the group as an image.",
+          "toca": "\"Bracket\" and \"Show to the audience\". For the image, \"How it looks\" and \"Save as image\".",
           "resultado": "The ending families will keep.",
           "comprueba": "The last box of the bracket has the champion's name."
         },
@@ -452,6 +504,18 @@
           "toca": "\"Prepare\", \"Finish\" and \"Copy results\".",
           "resultado": "The group knows how each match ended and how the bracket goes on.",
           "comprueba": "The message carries no player's name."
+        },
+        {
+          "id": "videos",
+          "nombre": "Give each club the video of its match",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Get one file per match out of the recording, named after the teams. It does not compress again, so it is quick, and the full recording is left untouched. In youth categories the file goes to the club, which decides with the families.",
+          "toca": "\"Prepare\", \"Finish\" and \"Split the videos\". Then \"Open the folder\".",
+          "resultado": "A folder with one video per match.",
+          "comprueba": "Open one: it starts with the match and ends with the handshakes. If a match is missing, nothing was being recorded at that moment."
         },
         {
           "id": "transmision_revisar",

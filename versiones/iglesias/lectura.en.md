@@ -15,6 +15,8 @@ beforehand, and during the service you only press "Next".
   or Facebook. Going live is up to you.
 - **Repeat last week.** One tap gets it ready for the next date, back at the start.
 - **Finish calmly.** Picture and sound are covered before you end, so nobody hears the chat afterwards.
+- **Give the family just the vows.** Each moment is noted while recording, and at the end you separate it into its own
+  video, with the same quality.
 - **Stream in private.** A wedding or a funeral goes to YouTube with a link that only its guests receive,
   and its page is closed too.
 - **Offer a page to follow the service.** The video, the order, the notices and the times, with text people can

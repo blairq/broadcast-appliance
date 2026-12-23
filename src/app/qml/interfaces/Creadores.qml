@@ -72,6 +72,22 @@ Guiada {
     }
     Shortcut { sequence: "Ctrl+M"; enabled: !win.enInicio; onActivated: win.marcar("") }
 
+    // --- Los colores de la meta y la votación en la escena ------------------------------------------
+    // Siguen el tema de la ventana, salvo que se elija otro para la pantalla. Lo sabe el programa, así
+    // el gráfico sale igual aunque la ventana se abra en otra computadora.
+    readonly property var coloresEnPantalla: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.colores || ({}) : ({})
+    /// El tema elegido para la pantalla, o "" si sigue el de la ventana.
+    readonly property string temaEnPantalla: coloresEnPantalla.tema || ""
+    function pintarGraficos(id) {
+        const t = temas.find(x => x.id === id) || tema
+        if (!t || !Studio.oficio) return
+        Studio.oficio.hacer("colores", { tema: id, acento: t.color.acento, fondo: t.color.fondo, tinta: t.color.tinta,
+                                         redondeo: Math.round(14 * (t.forma ?? 1)), sinDeshacer: true })
+    }
+    function seguirTema() { if (!enInicio && temaEnPantalla === "") pintarGraficos("") }
+    onTemaChanged: Qt.callLater(seguirTema)
+    onEnInicioChanged: Qt.callLater(seguirTema)
+
     property string tituloDeHoy: ""
     function ponerTitulo(t) { tituloDeHoy = t; Studio.uiGuardar("creadores.titulo", t) }
 
@@ -190,8 +206,8 @@ Guiada {
         }
     })
     trabajo: ({
-        izquierda: ["Canales", "Marcados"], centro: ["Programa", "Pauta"], abajo: "Mando", derecha: ["ChatJunto"],
-        titulos: { Canales: qsTr("Dónde sale"), Marcados: qsTr("Momentos"), ChatJunto: qsTr("Chat de todos"), Pauta: qsTr("Temas y meta") },
+        izquierda: ["Canales", "Marcados"], centro: ["Programa", "Pauta", "ChatJuega"], abajo: "Mando", derecha: ["ChatJunto"],
+        titulos: { Canales: qsTr("Dónde sale"), Marcados: qsTr("Momentos"), ChatJunto: qsTr("Chat de todos"), Pauta: qsTr("Temas y meta"), ChatJuega: qsTr("El chat juega") },
         empezar: qsTr("Empezar el programa"),
         principal: () => !Studio.aire.transmitiendo
             ? { texto: qsTr("Salir en vivo"), icono: "▶", activo: true, confirmar: "", hace: () => win.openStreamDialog() }

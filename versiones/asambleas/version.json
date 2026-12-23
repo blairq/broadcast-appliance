@@ -5,7 +5,7 @@
   "paquete": "OurAssembly",
   "repositorio": "broadcast-appliance/ourassembly",
   "interfaz": "Asambleas",
-  "excluir": ["agentes", "atencion", "carruseles", "facebook", "historico", "multiview", "plugins", "pruebas", "totems", "twitch"],
+  "excluir": ["agentes", "atencion", "carruseles", "facebook", "historico", "multiview", "pruebas", "totems", "twitch"],
   "asistente": "elegir",
   "plantillas": ["asamblea-votacion", "asamblea-remota", "consorcio"]
 }

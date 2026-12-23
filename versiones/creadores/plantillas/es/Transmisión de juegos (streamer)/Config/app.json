@@ -165,6 +165,27 @@
      "visible": true,
      "volume": 1.0,
      "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Votación",
+     "rect": [
+      0.02,
+      0.15,
+      0.27,
+      0.2963
+     ],
+     "settings": {
+      "grafico": "votacion",
+      "ancho": 518,
+      "alto": 320,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
     }
    ]
   },
@@ -243,6 +264,27 @@
       "ancho": 518,
       "alto": 100,
       "alAbrir": true,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Votación",
+     "rect": [
+      0.02,
+      0.15,
+      0.27,
+      0.2963
+     ],
+     "settings": {
+      "grafico": "votacion",
+      "ancho": 518,
+      "alto": 320,
+      "alAbrir": false,
       "bucle": false,
       "valores": {}
      },

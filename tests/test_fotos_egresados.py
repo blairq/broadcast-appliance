@@ -63,6 +63,7 @@ def test_las_fotos_de_una_grabacion_de_verdad(fotos, tmp_path):
 
 
 def test_arranca_con_el_probador_del_programa(tmp_path):
+    pytest.importorskip("numpy")
     nombre = "fotos-egresados"
     copia = tmp_path / nombre
     shutil.copytree(RAIZ / "assets/plugins" / nombre, copia)

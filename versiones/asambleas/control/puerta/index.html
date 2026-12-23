@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es" data-ev="control">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title data-i18n="La puerta">La puerta</title>
+  <link rel="apple-touch-icon" href="/comun/icono-180.png" />
+  <link rel="stylesheet" href="/comun/neuro/temas.css" />
+  <link rel="stylesheet" href="/comun/neuro/neuro.css" />
+  <link rel="stylesheet" href="/control/control.css" />
+  <!-- La letra y los colores del tema de la asamblea, los mismos de la ventana. -->
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="puerta.css" />
+  <script src="/comun/i18n.js"></script>
+  <script src="/comun/neuro/neuro.js"></script>
+</head>
+<!--
+  La puerta de OurAssembly, en el teléfono de quien recibe: buscar, marcar que llegó, dar el código y
+  anotar un poder. Pueden recibir dos a la vez: la lista es una sola, la del programa. Se empareja con el
+  QR de «La puerta» y se aprueba en la computadora. No abre ni cierra nada de la asamblea.
+-->
+<body>
+  <header class="arriba">
+    <p class="quorum" id="quorum"></p>
+    <ba-chip id="conexion" estado="apagado" data-i18n="Desconectado">Desconectado</ba-chip>
+    <div class="marca-quorum" aria-hidden="true"><i id="ancho"></i><u id="falta"></u></div>
+  </header>
+  <div class="buscador">
+    <input id="busca" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+           placeholder="Apellido, unidad o código" data-i18n-placeholder="Apellido, unidad o código" aria-label="Apellido, unidad o código" data-i18n-aria-label="Apellido, unidad o código" />
+    <div class="filtros" id="filtros"></div>
+  </div>
+  <section id="llegado" class="llegado" role="status" hidden></section>
+  <main id="lista"></main>
+  <dialog id="hoja"></dialog>
+
+  <script src="/comun/dom.js"></script>
+  <script src="/comun/canal.js"></script>
+  <script src="/control/conexion.js"></script>
+  <script src="puerta.js"></script>
+</body>
+</html>
