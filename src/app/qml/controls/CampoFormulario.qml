@@ -268,7 +268,7 @@ Item {
         id: colorC
         RowLayout {
             spacing: 8
-            Rectangle { Layout.preferredWidth: 26; Layout.preferredHeight: 26; radius: 6; color: campo.valorTexto || "#ffffff"; border.color: Theme.glassBorder }
+            Rectangle { Layout.preferredWidth: 26; Layout.preferredHeight: 26; radius: 6; color: campo.valorTexto || "#ffffff"; border.color: Theme.glassBorder } // color fijo: la muestra del que se elige
             Escrito { cf: campo; Layout.preferredWidth: 110; placeholderText: "#RRGGBB"; onListo: (t) => campo.cambio(t) }
             Item { Layout.fillWidth: true }
         }

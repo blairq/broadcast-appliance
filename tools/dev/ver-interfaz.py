@@ -121,7 +121,7 @@ def main():
         *camino, ultima = clave.split(".")
         for c in camino:
             o = o.property(c)
-        o.setProperty(ultima, valor)
+        o.setProperty(ultima, engine.toScriptValue(valor) if isinstance(valor, list) and isinstance(o, QJSValue) else valor)
     pasos = win.property("pasos").toVariant() if hasattr(win.property("pasos"), "toVariant") else win.property("pasos")
     pantallas = [a.pantalla] if a.pantalla else ["inicio", "trabajo", *(str(i + 1) for i in range(len(pasos or [])))]
     for tema in temas:

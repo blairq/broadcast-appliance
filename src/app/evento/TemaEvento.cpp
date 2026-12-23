@@ -216,6 +216,17 @@ RecursoCopiado copiarRecurso(const fs::path& carpetaEvento, const fs::path& orig
     return r;
 }
 
+RecursoCopiado copiarImagenWeb(const fs::path& carpetaEvento, const fs::path& origen) {
+    const fs::path web = carpetaEvento / "Web";
+    RecursoCopiado r = copiarRecurso(web, origen, "logo");
+    if (!r.error.empty()) return r;
+    std::error_code ec, nada;
+    fs::rename(carpetaTema(web) / r.archivo, web / r.archivo, ec);
+    fs::remove(carpetaTema(web), nada); // solo si quedó vacía
+    if (ec) return {{}, QT_TRANSLATE_NOOP("evento", "No se pudo copiar el archivo.")};
+    return r;
+}
+
 int limpiarRecursos(const fs::path& carpetaEvento, const TemaEvento& t) {
     std::vector<std::string> usados = t.archivos();
     // El PNG de un logo SVG (pngDeLogo) se va con su logo, no antes.

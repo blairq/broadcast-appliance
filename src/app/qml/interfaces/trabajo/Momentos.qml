@@ -22,6 +22,7 @@ Bloque {
         visible: raiz.linea.escaleta.length === 0
         texto: qsTr("Todavía no hay guion. Pedíselo al asistente o armalo en «Preparar».")
     }
+    Item { visible: !raiz.tira && lista.count === 0; Layout.fillHeight: true } // el aviso, arriba
     ListView {
         id: lista
         visible: count > 0

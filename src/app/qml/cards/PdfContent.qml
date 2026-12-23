@@ -55,7 +55,7 @@ Item {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("No hay ninguna fuente PDF en las escenas. Armá una escena para mostrar PDF: se elige el documento acá y se pasan las páginas.")
+            text: qsTr("Elegí un documento para mostrarlo: acá vas a pasar sus páginas.")
             color: Theme.textFaint; font.pixelSize: 12
         }
         GlassButton {
@@ -206,7 +206,7 @@ Item {
                 width: parent.width - 20
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Sin PDF en la documentación del evento: agregalos en Guion del evento → Documentos, o usá «Otro PDF…».")
+                text: qsTr("Todavía no hay ningún PDF cargado en Documentos. Podés elegir uno ahora con «Otro PDF…».")
                 color: Theme.textFaint; font.pixelSize: 11
             }
             delegate: Rectangle {

@@ -74,6 +74,10 @@ class OficioViewModel : public QObject {
     /// Guarda en la carpeta del evento el texto `cual` (la minuta, la planilla). La ruta, o "" si no hay.
     Q_INVOKABLE QString guardarArchivo(const QString& cual);
 
+    /// Copia una imagen (SVG, PNG o WebP: el logo de un auspiciante) a la página del evento: {archivo,
+    /// error}. `archivo` es lo que se guarda en el documento; la página la ve en /evento/<archivo>.
+    Q_INVOKABLE QVariantMap subirImagen(const QString& origen);
+
     // --- Desde C++ (el asistente, la página del evento, la asamblea) ---------------------------
     std::string aplicar(const std::string& accion, const nlohmann::json& datos);
     /// El documento entero.

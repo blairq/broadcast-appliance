@@ -2,6 +2,7 @@
 // pantalla y otra vez cuando sale: el programa no reconoce el logo solo.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -17,6 +18,17 @@ Bloque {
 
     Vacio { visible: raiz.lista.length === 0; texto: qsTr("Sumá a cada auspiciante para contar cuánto se ve su logo y mostrarlo en la página.") }
     property bool conEnlaces: false
+    FileDialog {
+        id: elegirLogo
+        property string para: ""
+        title: qsTr("El logo del auspiciante")
+        nameFilters: [qsTr("Imágenes (*.svg *.png *.webp)")]
+        onAccepted: {
+            const r = Studio.oficio.subirImagen(selectedFile.toString())
+            if (r.error) Studio.notify(r.error, "error")
+            else if (raiz.hacer("auspiciante", { id: para, logo: r.archivo })) Studio.notify(qsTr("Logo puesto en la página"), "ok")
+        }
+    }
     Repeater {
         model: raiz.lista
         delegate: RowLayout {
@@ -36,6 +48,8 @@ Bloque {
             GlassButton { compact: true; active: uno.modelData.desdeMs > 0; activeColor: Theme.live
                           text: active ? qsTr("Se está viendo") : qsTr("Entró en pantalla")
                           onClicked: raiz.hacer("auspicio", { id: uno.modelData.id }) }
+            GlassButton { compact: true; text: uno.modelData.logo ? qsTr("Cambiar logo") : qsTr("Elegir logo")
+                          onClicked: { elegirLogo.para = uno.modelData.id; elegirLogo.open() } }
             GlassButton { compact: true; icon: "✕"; Accessible.name: qsTr("Quitar"); onClicked: raiz.hacer("auspiciante_quitar", { id: uno.modelData.id }) }
         }
     }
