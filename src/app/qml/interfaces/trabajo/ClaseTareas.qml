@@ -28,6 +28,10 @@ Bloque {
         titulo.forceActiveFocus()
     }
 
+    /// La última que se quitó, por si fue sin querer: {titulo, detalle, entrega}.
+    property var quitada: null
+    function quitar(t) { if (ventana.enLaClase("quitar", { id: t.id })) quitada = { titulo: t.titulo, detalle: t.detalle || "", entrega: t.entrega || "" } }
+
     component Campo: TextField {
         Layout.fillWidth: true
         implicitHeight: 38
@@ -80,13 +84,20 @@ Bloque {
                             spacing: 1
                             Text { Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: tarea.modelData.titulo; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
                             Text { Layout.fillWidth: true; visible: text !== ""; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: tarea.modelData.detalle || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
-                            Text { visible: !!tarea.modelData.entrega; text: qsTr("Para el %1").arg(raiz.fecha(tarea.modelData.entrega || "")); color: Theme.textDim; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+                            Text { Layout.fillWidth: true; elide: Text.ElideRight; visible: !!tarea.modelData.entrega; text: qsTr("Para el %1").arg(raiz.fecha(tarea.modelData.entrega || "")); color: Theme.textDim; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
                         }
-                        GlassButton { compact: true; text: qsTr("Quitar"); onClicked: raiz.ventana.enLaClase("quitar", { id: tarea.modelData.id }) }
+                        GlassButton { compact: true; text: qsTr("Quitar"); onClicked: raiz.quitar(tarea.modelData) }
                     }
                 }
             }
         }
+    }
+    RowLayout {
+        visible: raiz.quitada !== null
+        Layout.fillWidth: true
+        spacing: 8
+        Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: raiz.quitada ? qsTr("Quitada: %1").arg(raiz.quitada.titulo) : ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+        GlassButton { compact: true; text: qsTr("Volver a ponerla"); onClicked: if (raiz.ventana.enLaClase("tarea", raiz.quitada)) raiz.quitada = null }
     }
     Campo { id: titulo; objectName: "tareaTitulo"; placeholderText: qsTr("Dibujar una célula y poner los nombres"); onAccepted: raiz.agregar() }
     Campo { id: detalle; placeholderText: qsTr("Qué hay que llevar, páginas… (si hace falta)"); onAccepted: raiz.agregar() }

@@ -35,7 +35,8 @@ Guiada {
         documentos: Array.from(Studio.documentos.lista).filter(d => d.publico !== false).map(d => ({ id: d.id, secciones: Array.from(d.secciones || []) }))
     })
     readonly property double grabaDesde: Studio.aire.recording ? Studio.aire.grabaDesdeMs : 0
-    function seguirPlan() { if (oficio) oficio.hacer("seguir", JSON.parse(plan)) }
+    // Lo hace la ventana, no el docente: no cuenta para «Deshacer».
+    function seguirPlan() { if (oficio && plan) oficio.hacer("seguir", Object.assign(JSON.parse(plan), { sinDeshacer: true })) }
     onPlanChanged: Qt.callLater(seguirPlan)
     onGrabaDesdeChanged: Qt.callLater(seguirPlan)
     onOficioChanged: Qt.callLater(seguirPlan)
@@ -125,30 +126,32 @@ Guiada {
     })
     pasos: [
         { titulo: qsTr("Preparar"),
-          ayuda: qsTr("Abrí una clase o creá una. Sumá los materiales y decí qué hay de tarea."),
+          ayuda: qsTr("Elegí la clase y escribí de qué es y qué hay de tarea."),
           piezas: [
-            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus clases"), ancho: 1 },
-              { que: "trabajo:ClaseTareas", titulo: qsTr("La clase y la tarea"), ancho: 1 } ],
-            { que: "trabajo:ClaseMateriales", titulo: qsTr("Materiales"), ancho: 1 } ] },
+            { que: "trabajo:ClaseClases", titulo: qsTr("Tus clases"), ancho: 1 },
+            { que: "trabajo:ClaseTareas", titulo: qsTr("La clase y la tarea"), ancho: 1 } ] },
+        { titulo: qsTr("Materiales"),
+          ayuda: qsTr("Lo que sumes lo ve el curso en la página de la clase. Decí a qué tema va cada cosa; lo que es solo tuyo, dejalo privado."),
+          piezas: [ { que: "control:PanelDocumentos", titulo: qsTr("Guías, láminas y lecturas"), ancho: 1 } ] },
         { titulo: qsTr("Probar"),
           ayuda: qsTr("Hablá y mirá la lista: lo que tiene ✓ ya está. Lo demás dice qué hacer."),
           piezas: [
             { que: "trabajo:ClaseListo", titulo: qsTr("¿Está todo listo?"), ancho: 2 },
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2, alto: 2 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 } ],
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2 },
+              { que: "trabajo:ClaseSonido", titulo: qsTr("Sonido"), ancho: 2 } ],
             [ { que: "tarjeta:Guests", titulo: qsTr("Alumnos a distancia"), ancho: 2 },
               { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 } ] ] },
         { titulo: qsTr("Asistencia"),
           ayuda: qsTr("Los que entran desde su casa con su nombre se marcan solos. A los del aula, con un toque."),
           piezas: [
             { que: "trabajo:ClaseAsistencia", titulo: qsTr("Alumnos"), ancho: 2 },
-            { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ] },
+            { que: "trabajo:ClaseEnCasa", titulo: qsTr("En casa"), ancho: 1 } ] },
         { titulo: qsTr("Dar la clase"),
-          ayuda: qsTr("Con «Siguiente» avanza el guion. También podés tocar una escena o pasar las páginas del PDF."),
+          ayuda: qsTr("Con «Siguiente» se pasa de tema. También podés tocar una escena o pasar las páginas del PDF."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
+            [ { que: "trabajo:Momentos", titulo: qsTr("Temas"), ancho: 2 },
               { que: "tarjeta:Pdf", titulo: qsTr("PDF"), ancho: 2 } ] ] },
         { titulo: qsTr("Preguntas"),
           ayuda: qsTr("Elegí qué pregunta se responde y mostrala en pantalla."),
@@ -159,7 +162,6 @@ Guiada {
           ayuda: qsTr("Dejá de grabar y mandá lo que haga falta. Lo demás ya quedó guardado."),
           piezas: [
             { que: "trabajo:ClaseCierre", titulo: qsTr("Para cerrar"), ancho: 1 },
-            { que: "trabajo:ClaseTareas", titulo: qsTr("La clase y la tarea"), ancho: 1 },
-            { que: "trabajo:ClaseMateriales", titulo: qsTr("Lo que ven en la página"), ancho: 2 } ] }
+            { que: "trabajo:ClaseTareas", titulo: qsTr("La clase y la tarea"), ancho: 1 } ] }
     ]
 }

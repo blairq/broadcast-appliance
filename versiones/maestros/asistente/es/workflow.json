@@ -67,9 +67,9 @@
           "quien": [
             "docente"
           ],
-          "pantalla": "Preparar",
+          "pantalla": "Materiales",
           "que": "Arrastrar el PDF, la presentación, la guía o la planilla. A cada uno, ponerle un título que entienda un alumno y decir a qué tema corresponde.",
-          "toca": "«Agregar documentos…» en «Materiales». En lo que es solo tuyo, como las respuestas, apagá «Público en la web del evento».",
+          "toca": "«Agregar documentos…». En lo que es solo tuyo, como las respuestas, apagá «Público en la web del evento».",
           "resultado": "Los materiales están listos para mostrarlos en clase, y el curso los encuentra ordenados por tema.",
           "comprueba": "«¿Está todo listo?», en «Probar», dice cuántos hay. Lo que apagaste dice «privado»."
         },
@@ -80,7 +80,7 @@
             "docente"
           ],
           "pantalla": "Preparar",
-          "que": "Escribir el tema, qué van a saber al terminar y qué hay de tarea: qué hacer, para cuándo y qué llevar. Una tarea por renglón, con palabras que entienda una familia.",
+          "que": "Escribir el tema, qué van a saber al terminar y qué hay de tarea: qué hacer, para cuándo y qué llevar. Una tarea por renglón, con palabras que entienda una familia. Si se quita una sin querer, «Volver a ponerla».",
           "toca": "En «La clase y la tarea»: el renglón, la fecha en la lista de días y «Agregar».",
           "resultado": "La tarea sale en la página de la clase, con su fecha, y cada alumno la puede tildar en su celular.",
           "comprueba": "La tarea queda en la lista con su día, por ejemplo «Para el lunes 28 de diciembre»."
@@ -186,7 +186,7 @@
           ],
           "pantalla": "Salir en vivo",
           "que": "Solo si se transmite. Diez minutos antes, empezar con la placa «La clase ya empieza». Tapa la imagen y no el sonido: con el micrófono abierto se escucha lo que se habla en el aula.",
-          "toca": "Silenciar el micrófono en «Sonido». Después «Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal».",
+          "toca": "«Silenciar» el micrófono en «Sonido», en «Probar». Después «Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal».",
           "resultado": "El que entra ve que está en el lugar correcto y no ve el aula todavía.",
           "comprueba": "El destino dice «en vivo» y «recibe la señal», y en el celular se ve la placa sin sonido."
         }
@@ -272,8 +272,8 @@
             "en_casa"
           ],
           "pantalla": "Trabajo",
-          "que": "Preguntar si se entendió, o hacer una pregunta con opciones. Los del aula y los de su casa contestan con el celular, sin poner su nombre.",
-          "toca": "«¿Se entendió?», «A, B, C o D» u «Otra…». Después, «Cerrar y ver».",
+          "que": "Preguntar si se entendió, o hacer una pregunta con opciones. Los del aula y los de su casa contestan con el celular, sin poner su nombre. El que no tiene celular levanta la mano y se lo suma a ojo.",
+          "toca": "«¿Se entendió?», «A, B, C o D» u «Otra…». Después, «Cerrar y ver» y, cuando ya lo miraste, «Listo».",
           "resultado": "El docente ve cuántos entendieron y decide si repasa. Al cerrar, los que contestaron ven los totales, sin nombres.",
           "comprueba": "«Contestaron 20» sube mientras responden. Si queda en cero, «Copiar el enlace para contestar» y mandalo al grupo."
         },
@@ -312,7 +312,7 @@
           ],
           "pantalla": "Salir en vivo",
           "que": "Solo si se transmite. Con la cámara puesta en el docente y no en los alumnos, abrir el micrófono y sacar la placa.",
-          "toca": "Abrir el micrófono en «Sonido», y después «Salir en vivo» y «Empezar de verdad».",
+          "toca": "«Silenciado: abrir» en «Sonido», y después «Salir en vivo» y «Empezar de verdad».",
           "resultado": "Los que miran ven y oyen la clase desde el principio.",
           "comprueba": "El botón de arriba cuenta el tiempo en rojo. En el celular, con auriculares, se ve y se oye."
         },
@@ -355,10 +355,10 @@
             "docente",
             "en_casa"
           ],
-          "pantalla": "Dar la clase",
+          "pantalla": "Probar",
           "cuando": "Los que están en su casa escriben que no escuchan, o la barra del micrófono no se mueve.",
           "que": "Parar un momento. Fijarse que el micrófono esté enchufado y sin silenciar. Si no vuelve, usar el micrófono de la computadora y hablar cerca.",
-          "toca": "El micrófono, en «Sonido» de «Probar».",
+          "toca": "En «Sonido», «Silenciado: abrir» si está en rojo, y el volumen.",
           "resultado": "Los que están en su casa vuelven a escuchar.",
           "comprueba": "La barra del micrófono se mueve al hablar y uno de los que están en su casa lo confirma."
         },
@@ -474,7 +474,7 @@
             "falto"
           ],
           "pantalla": "Terminar",
-          "que": "Revisar qué materiales se ven y pasar el enlace. El que faltó abre la página en el celular, lee los temas, baja la guía y ve la tarea. Si se le manda el video, van también los minutos de cada tema: así mira solo lo que se perdió.",
+          "que": "Revisar qué materiales se ven y pasar el enlace. El que faltó abre la página en el celular, lee los temas, baja la guía y ve la tarea. Si se le manda el video, van también los minutos de cada tema: así mira solo lo que se perdió. Si la clase salió por YouTube, en la página toca un tema y el video se abre en ese minuto.",
           "toca": "«Copiar el enlace de la clase» y «Copiar los minutos de cada tema».",
           "resultado": "El que faltó tiene los temas, los materiales y la tarea en un solo lugar.",
           "comprueba": "Abrí el enlace en tu celular, con los datos: se ven los temas y se bajan los materiales. No aparece ningún nombre de alumno. Lo que escribiste vos en un título o en un archivo sí se ve.",
@@ -514,10 +514,10 @@
           ],
           "pantalla": "Preparar",
           "que": "Copiar la clase, abrir la copia y cambiar la lista. Antes de pasar el enlace, borrar en la copia lo del otro curso: las grabaciones, las preguntas y la asistencia.",
-          "toca": "«Duplicar» en «Tus clases». En la copia, «Asistencia» y «Empezar de cero».",
+          "toca": "«Repetir para otro curso» y «Crear la copia». En la copia, «Asistencia» y «Empezar de cero».",
           "resultado": "La misma clase, con sus temas y materiales, lista para el otro curso.",
           "comprueba": "En la copia, la asistencia dice «0 de…», los temas vuelven al primero y la página no muestra preguntas viejas.",
-          "falta": "Una copia para otro curso que deje afuera sola las grabaciones, las preguntas y la lista: «Duplicar» copia todo."
+          "falta": "Una copia para otro curso que deje afuera sola las grabaciones, las preguntas y la lista: hoy se copia todo."
         }
       ]
     }
