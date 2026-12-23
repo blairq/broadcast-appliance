@@ -1,8 +1,24 @@
 // La ventana de un acto con protocolo: colaciones, aniversarios y actos escolares.
 // Solo los pasos: la ventana es Guiada.qml.
 import QtQuick
+import BA
 
 Guiada {
+    id: actos
+    readonly property var entrega: Studio.oficio.vista.privado || ({})
+    /// El botón principal: en la entrega, el nombre que sigue; el resto del acto, el momento que sigue.
+    /// La entrega va desde el primer nombre hasta el último; cuando no queda nadie, se saca el nombre y se sigue.
+    function loQueSigue() {
+        const e = entrega
+        if (e.van > 0 && e.siguiente) {
+            const n = e.siguiente.nombre
+            return { texto: qsTr("Nombrar a %1").arg(n.length > 28 ? n.slice(0, 27) + "…" : n), icono: "→", activo: true, hace: () => Studio.oficio.hacer("siguiente", {}) }
+        }
+        if (e.van > 0 && e.actual)
+            return { texto: qsTr("Terminar la entrega"), icono: "✓", activo: true,
+                     hace: () => { Studio.oficio.hacer("ocultar", {}); if (enMarcha) avanzar() } }
+        return { texto: conGuion && !enMarcha ? qsTr("Empezar el acto") : qsTr("Siguiente momento"), icono: conGuion && !enMarcha ? "▶" : "→", activo: true, hace: () => avanzar() }
+    }
     inicio: ({
         arte: "Actos", ancha: false, letra: "Lora-Bold", texto: "Mulish",
         temas: [
@@ -29,10 +45,16 @@ Guiada {
         }
     })
     trabajo: ({
-        izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Laminas"],
-        titulos: { Momentos: qsTr("El acto"), Laminas: qsTr("Nombres y fotos") },
-        empezar: qsTr("Empezar el acto"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        izquierda: ["Momentos", "Laminas"], centro: ["Programa"], abajo: "Escenas", derecha: ["LlamarNombres"],
+        titulos: { Momentos: qsTr("El acto"), LlamarNombres: qsTr("La entrega"), Laminas: qsTr("Fotos") },
+        empezar: qsTr("Empezar el acto"), seguir: qsTr("Siguiente"), principal: () => actos.loQueSigue(),
         pedido: qsTr("Agregá a un egresado que falta en la lista")
+    })
+    // Por el enlace de las familias y nada más: hay menores. En Facebook no hay vivo «solo con el enlace».
+    transmision: ({
+        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, grabar: true,
+        espera: qsTr("El acto empieza en un momento"),
+        avisoPublico: qsTr("Cualquiera va a poder ver el acto, y hay menores. Para las familias alcanza con «No listado».")
     })
     pasos: [
         { titulo: qsTr("Preparar"),
@@ -41,18 +63,19 @@ Guiada {
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus actos"), ancho: 1 },
               { que: "control:PanelDocumentos", titulo: qsTr("Documentos"), ancho: 1 } ] ] },
         { titulo: qsTr("Nombres"),
-          ayuda: qsTr("Cargá a los egresados, las autoridades y los invitados."),
+          ayuda: qsTr("Pegá la lista, mirá los avisos y anotá cómo se dice cada apellido difícil."),
           piezas: [
-            { que: "control:PanelPadron", titulo: qsTr("Lista de nombres"), ancho: 2 } ] },
+            { que: "trabajo:ListaNombres", titulo: qsTr("Lista de nombres"), ancho: 1 } ] },
         { titulo: qsTr("Himno y música"),
           ayuda: qsTr("Poné en orden el himno y la música de los ingresos."),
           piezas: [
             { que: "control:PanelPlaylist", titulo: qsTr("Música"), ancho: 2 },
             { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
         { titulo: qsTr("Pantallas"),
-          ayuda: qsTr("Elegí qué se ve en cada pantalla del salón."),
+          ayuda: qsTr("Elegí qué se ve en cada pantalla del salón y armá la página de las familias."),
           piezas: [
-            { que: "control:PantallasConectadas", ancho: 1 } ] },
+            { que: "control:PantallasConectadas", ancho: 1 },
+            { que: "control:PanelEventoWeb", titulo: qsTr("Página de las familias"), ancho: 1 } ] },
         { titulo: qsTr("El acto"),
           ayuda: qsTr("Con «Siguiente» avanza el protocolo."),
           piezas: [

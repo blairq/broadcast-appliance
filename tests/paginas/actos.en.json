@@ -31,13 +31,15 @@
    "id": "b3",
    "nombre": "Words from the graduates",
    "duracionSeg": 600,
-   "inicioEstimadoMs": "@+12m"
+   "inicioEstimadoMs": "@+12m",
+   "estado": "pendiente"
   },
   {
    "id": "b4",
    "nombre": "Closing",
    "duracionSeg": 600,
-   "inicioEstimadoMs": "@+22m"
+   "inicioEstimadoMs": "@+22m",
+   "estado": "pendiente"
   }
  ],
  "vivos": [
