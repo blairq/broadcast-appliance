@@ -45,5 +45,14 @@ void soltar(const std::string& prefijo);
 /// Lo llama el bucle del motor: mensajes del bus, reintentos y los que quedaron sin usar.
 void tic();
 
+/// Al apagar el motor de `reloj`, con sus entradas ya soltadas: cierra sus orígenes y ESPERA a
+/// que terminen, hasta `topeMs` (una cámara que no contesta puede tardar más: queda en el
+/// registro). Salir del proceso con los hilos de libsrt andando lo caía en los destructores
+/// de salida.
+void cerrar(const Reloj& reloj, int topeMs = 5000);
+
+/// Cuántos orígenes tienen su conexión armada o todavía desarmándose.
+int vivos();
+
 } // namespace origen_red
 } // namespace ba::motor
