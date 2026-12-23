@@ -94,7 +94,7 @@ QtObject {
     }
     property QtObject rotulador: QtObject {
         signal cambio()
-        property var fuentes: []
+        property var fuentes: [{ id: 1, grafico: "tablero-votacion", fuente: "Votación", escena: "Placa", escenaAlAire: false, titulo: "Tablero de la votación", campos: [], valores: {}, acciones: [] }]
         function setValor(f, c, v) { studio.anotar("valor:" + c + "=" + v) }
         function disparar(f, r) { studio.anotar("disparar:" + f); return "" }
         function ocultar(f) { studio.anotar("ocultar:" + f); return "" }

@@ -451,7 +451,7 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_asamblea NIVEL 2
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Network
         FUENTES asamblea/Bancas.cpp asamblea/ConferenciaDcn.cpp asamblea/CuerpoViewModel.cpp
-                asamblea/Debate.cpp asamblea/Decisiones.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
+                asamblea/Debate.cpp asamblea/Decisiones.cpp asamblea/Tablero.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
                 asamblea/Presidencia.cpp asamblea/PruebaAsambleaReglas.cpp asamblea/Quorum.cpp
                 asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/Sesion.cpp asamblea/SesionRemota.cpp
                 asamblea/Votaciones.cpp asamblea/VotacionUnificada.cpp)
@@ -1103,6 +1103,8 @@ endif()
     if(EXISTS "${CMAKE_SOURCE_DIR}/extern/fonts/JetBrainsMono-Regular.ttf")
         file(GLOB _ba_fonts "${CMAKE_SOURCE_DIR}/extern/fonts/*.ttf")
         install(FILES ${_ba_fonts} "${CMAKE_SOURCE_DIR}/extern/fonts/OFL.txt" DESTINATION data/fonts COMPONENT bundle)
+        # La del tablero de la votación (assets/graficos/tablero-votacion): el renderizador usa estas.
+        install(FILES qml/interfaces/inicio/LibreFranklin-Bold.ttf DESTINATION data/fonts COMPONENT bundle)
     endif()
     # Las tipografías de texto (make deps-fuentes-texto): Liberation, Carlito,
     # Caladea, DejaVu, Noto, Alef, Rubik, Gentium y Linux Libertine. Son para los
@@ -2151,6 +2153,11 @@ endif()
     target_link_libraries(test_decisiones PRIVATE ba_app_asamblea ba_core Qt6::Core)
     set_target_properties(test_decisiones PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_decisiones COMMAND test_decisiones)
+    add_executable(test_tablero tests/test_tablero.cpp)
+    target_include_directories(test_tablero PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_tablero PRIVATE ba_app_asamblea ba_core Qt6::Core)
+    set_target_properties(test_tablero PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_tablero COMMAND test_tablero)
     add_executable(test_correccion tests/test_correccion.cpp)
     target_include_directories(test_correccion PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_correccion PRIVATE ba_app_emision ba_app_agente ba_core Qt6::Core)

@@ -183,6 +183,8 @@ class AsambleaViewModel : public QObject {
     // La sesión por el asistente (herramientas sesion_*): lo mismo que la mesa. "" o por qué no.
     nlohmann::json sesionEstado() const;
     nlohmann::json quorumEstado() const;
+    /// Lo que la sesión manda a los gráficos de las escenas (asamblea/Tablero).
+    nlohmann::json rotulos(const std::string& tema) const;
     std::string sesionAccion(const nlohmann::json& a);
     std::string sesionVotacion(const nlohmann::json& a, nlohmann::json& queda);
     /// Con la sesión levantada, empieza otra: otro orden del día no lleva las votaciones de la anterior.

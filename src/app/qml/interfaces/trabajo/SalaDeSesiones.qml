@@ -18,6 +18,23 @@ Rectangle {
     readonly property var q: Studio.quorum.estado
     readonly property var oficiales: Studio.quorum.oficiales
     readonly property var ultima: oficiales.length > 0 ? oficiales[oficiales.length - 1] : null
+    /// La escena que tiene el tablero de la votación (assets/graficos/tablero-votacion): se llena solo.
+    readonly property var tablero: Array.from(Studio.rotulador ? Studio.rotulador.fuentes : []).find(f => f.grafico === "tablero-votacion") || null
+    readonly property bool tableroSeVe: !!tablero && Studio.currentScene === tablero.escena
+    property string volverA: ""
+    function mostrarTablero() {
+        if (tableroSeVe) { if (volverA !== "") Studio.escenas.takeScene(volverA); return }
+        volverA = Studio.currentScene
+        Studio.escenas.takeScene(tablero.escena)
+    }
+    component VerTablero: GlassButton {
+        visible: !!sala.tablero && sala.s.estado !== "reservada" && (!sala.tableroSeVe || sala.volverA !== "")
+        active: sala.tableroSeVe
+        text: sala.tableroSeVe ? qsTr("Volver a la sala") : qsTr("Mostrar el tablero")
+        ToolTip.visible: hovered; ToolTip.delay: 500
+        ToolTip.text: qsTr("Pone la votación en lo que se ve. Hasta proclamar muestra cuántos votaron, no qué votaron.")
+        onClicked: sala.mostrarTablero()
+    }
     /// La banca que recibe la próxima tecla.
     property int cual: 0
     onCualChanged: if (nominal) hoja.mostrar(cual)
@@ -158,7 +175,7 @@ Rectangle {
                         readonly property var modelData: sala.todos[index] || ({ nombre: "", banca: "", bloque: "", presente: false, por: "", voto: "" })
                         readonly property bool toca: sala.nominal && sala.cual === index && modelData.presente
                         readonly property var elegida: sala.opcion(modelData.voto)
-                        width: (bancas.width - hoja.aire * (hoja.columnas - 1)) / hoja.columnas
+                        width: Math.floor((bancas.width - hoja.aire * (hoja.columnas - 1)) / hoja.columnas) - 1
                         height: sala.nominal ? 84 : 66
                         radius: Theme.redondeo(12)
                         color: modelData.presente ? Theme.velo(0.05) : "transparent"
@@ -243,6 +260,7 @@ Rectangle {
                                                                   accept: modelData.t, reject: qsTr("Volver"), peligro: false, action: () => sala.sesion.proclamarUi(modelData.v) })
                 }
             }
+            VerTablero {}
             GlassButton { text: qsTr("Dejar sin efecto"); onClicked: motivo.pedir(qsTr("Dejar sin efecto esta votación"), qsTr("Los votos cargados se pierden. El motivo va al acta."), qsTr("Dejar sin efecto"), t => sala.sesion.votacionAnularUi(t)) }
         }
         RowLayout {
@@ -253,6 +271,7 @@ Rectangle {
                    text: !sala.ultima ? "" : sala.ultima.anulada ? qsTr("Sin efecto: %1").arg(sala.ultima.asunto)
                          : (sala.ultima.aprobado ? qsTr("Aprobado, %1 a %2: %3") : qsTr("Rechazado, %1 a %2: %3")).arg(sala.ultima.afirmativos).arg(sala.ultima.negativos).arg(sala.ultima.asunto)
                    color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+            VerTablero {}
             GlassButton { visible: !!sala.ultima && !sala.ultima.anulada; text: qsTr("Anular el resultado")
                           onClicked: motivo.pedir(qsTr("Anular el último resultado"), qsTr("En el acta quedan el resultado y el motivo. En la página y en los rótulos deja de salir."), qsTr("Anular"), t => Studio.quorum.anularUi(sala.oficiales.length, t)) }
         }

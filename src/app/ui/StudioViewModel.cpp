@@ -833,7 +833,11 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         }});
     connect(&evento_->webVm(), &WebEventoViewModel::webChanged, asamblea_.get(), &AsambleaViewModel::escribirDecisiones);
     asamblea_->escribirDecisiones();
-    oficio_->ponerExterno("expedientes", [this]() { return asamblea_->expedientesPublico(); });
+    oficio_->ponerExterno("expedientes", [this]() {
+        nlohmann::json v = asamblea_->expedientesPublico();
+        v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString());
+        return v;
+    });
     // La página cuenta la sesión en el momento (sin cambios en lo que se ve, no se reenvía).
     connect(&asamblea_->sesion(), &asamblea::Sesion::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     connect(&asamblea_->ordenDelDia(), &asamblea::OrdenDelDia::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);

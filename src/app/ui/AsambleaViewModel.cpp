@@ -15,6 +15,7 @@
 #include "asamblea/Quorum.hpp"
 #include "asamblea/SeguirMicrofono.hpp"
 #include "asamblea/Sesion.hpp"
+#include "asamblea/Tablero.hpp"
 #include "asamblea/SesionRemota.hpp"
 #include "asamblea/Votaciones.hpp"
 #include "control/BusEventos.hpp"
@@ -779,6 +780,9 @@ nlohmann::json AsambleaViewModel::expedientesPublico() const {
 
 nlohmann::json AsambleaViewModel::sesionEstado() const { return sesion_->estado(); }
 nlohmann::json AsambleaViewModel::quorumEstado() const { return quorum_->estado(); }
+nlohmann::json AsambleaViewModel::rotulos(const std::string& tema) const {
+    return asamblea::rotulosDeSesion(sesion_->estado(), quorum_->publicos(), ordenDia_->actual(), tema);
+}
 
 void AsambleaViewModel::otraSesionSiTermino() {
     if (sesion_->situacion() == "levantada") sesion_->nueva();
