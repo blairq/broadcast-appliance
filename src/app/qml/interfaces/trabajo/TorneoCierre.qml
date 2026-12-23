@@ -75,7 +75,7 @@ ScrollView {
             visible: !!g || !!v
             titulo: qsTr("Para los premios")
             detalle: [g ? qsTr("Goleador: %1, de %2 (%3)").arg(g.nombre).arg(de(g)).arg(g.goles) : "",
-                      v ? qsTr("Valla menos vencida: %1, %2 en %3 partidos").arg(de(v)).arg(v.gc).arg(v.pj) : ""].filter(x => x).join("\n")
+                      v ? qsTr("Valla menos vencida: %1, %2 en %n partido", "", v.pj).arg(de(v)).arg(v.gc) : ""].filter(x => x).join("\n")
         }
     }
 }

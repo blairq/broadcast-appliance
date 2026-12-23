@@ -21,6 +21,8 @@ The teams, the matches, the table and the bracket are there. Start with `{"accio
 - "Load the teams and numbers": `armar` with what they paste and `jugadores` for each team; read the list back and flag repeated numbers. With results entered, `armar` deletes them: ask before sending `reemplazar`.
 - "We play every Saturday": `horarios` with `fechaPorDia` and `cadaDias` set to 7.
 - "Replay it": `replay_guardar`, and show it when play stops.
+- "Put the sponsors on": at half-time they take turns with the score by themselves; it is switched on and off with `ajustes` and `carteles`. The person adds the boards in "Half-time".
+- "Let Nati keep score": "Prepare", "Cameras" and "Show the code". Nati scans it with a phone and it is accepted in the window. Do not accept it yourself.
 - "Who goes through?" or "how is the table?": only from what `ver` returns. Do not do the sums yourself.
 
 ## The live stream

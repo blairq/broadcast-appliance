@@ -72,6 +72,13 @@ Bloque {
                 pl.value = p.penales ? p.penales.local : 0; pv.value = p.penales ? p.penales.visitante : 0
                 raiz.abierto = abierta ? "" : p.id
             }
+            function cambiarHorario() {
+                const cuando = d.diaIso(elDia.text)
+                if (cuando === "") return Studio.notify(qsTr("Ese día no existe. Revisalo y probá de nuevo."), "aviso")
+                if (d.pedir("partido", { id: p.id, dia: cuando, hora: laHora.text.trim() })) raiz.abierto = ""
+            }
+            // Al abrirse, entra entera: los botones de abajo no quedan tapados.
+            onHeightChanged: if (abierta) Qt.callLater(() => lista.positionViewAtIndex(index, ListView.Contain))
             function guardar() {
                 const r = { id: p.id, tantosLocal: gl.value, tantosVisitante: gv.value }
                 if (pidePenales) Object.assign(r, { penalesLocal: pl.value, penalesVisitante: pv.value })
@@ -152,9 +159,9 @@ Bloque {
                     Layout.fillWidth: true
                     spacing: 8
                     Item { Layout.fillWidth: true }
-                    TextField { id: elDia; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 112; text: fila.p.dia || ""; placeholderText: qsTr("2026-10-31", "ejemplo de día"); Accessible.name: qsTr("Día") }
+                    TextField { id: elDia; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 120; text: d.diaEscrito(fila.p.dia); inputMask: "99/99/9999"; Accessible.name: qsTr("Día") }
                     TextField { id: laHora; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 66; text: fila.p.hora || ""; placeholderText: "15:30"; Accessible.name: qsTr("Hora") }
-                    GlassButton { visible: fila.p.estado === "pendiente"; compact: true; text: qsTr("Cambiar el horario"); onClicked: { if (d.pedir("partido", { id: fila.p.id, dia: elDia.text.trim(), hora: laHora.text.trim() })) raiz.abierto = "" } }
+                    GlassButton { visible: fila.p.estado === "pendiente"; compact: true; text: qsTr("Cambiar el horario"); onClicked: fila.cambiarHorario() }
                     TextField { id: elVideo; visible: fila.p.estado === "final"; Layout.preferredWidth: 300; text: fila.p.video || ""; placeholderText: qsTr("Enlace del video, para la página"); Accessible.name: qsTr("Enlace del video") }
                     GlassButton { visible: fila.p.estado === "final"; compact: true; text: qsTr("Guardar el enlace"); onClicked: { if (d.pedir("partido", { id: fila.p.id, video: elVideo.text.trim() })) raiz.abierto = "" } }
                     Item { Layout.fillWidth: true }

@@ -15,7 +15,6 @@ ScrollView {
     property string formato: "eliminacion"
     readonly property bool jugado: d.partidos.some(p => p.estado !== "pendiente")
     readonly property int cuantos: d.equipos.length > 0 ? d.equipos.length : lista.text.split("\n").filter(x => x.trim() !== "").length
-    readonly property string formaDelDia: qsTr("dd/MM/yyyy", "cómo se escribe el día")
     /// El del evento abierto: el torneo se llama igual.
     readonly property string nombreDelTorneo: { const c = Array.from(Studio.configuraciones.lista || []).find(x => x.activa); return c ? c.nombre : "" }
     Component.onCompleted: if (d.t) formato = d.t.formato
@@ -145,7 +144,7 @@ ScrollView {
                 }
             }
             Campo { rotulo: qsTr("Minutos de cada tiempo"); SpinBox { id: tiempo; from: 0; to: 120; stepSize: 5; value: d.mio.minutos !== undefined ? d.mio.minutos : 45; editable: true; Accessible.name: qsTr("Minutos de cada tiempo; cero si no se lleva reloj") } }
-            Campo { rotulo: qsTr("Día"); TextField { id: dia; width: 120; text: Qt.formatDate(new Date(), raiz.formaDelDia); inputMask: "99/99/9999"; Accessible.name: qsTr("Día") } }
+            Campo { rotulo: qsTr("Día"); TextField { id: dia; width: 120; text: Qt.formatDate(new Date(), d.formaDelDia); inputMask: "99/99/9999"; Accessible.name: qsTr("Día") } }
             Campo { rotulo: qsTr("Primer partido"); TextField { id: hora; width: 74; text: "10:00"; inputMask: "99:99"; Accessible.name: qsTr("Hora del primer partido") } }
             Campo { rotulo: qsTr("Un partido cada"); SpinBox { id: cada; from: 10; to: 240; stepSize: 5; value: 70; editable: true; Accessible.name: qsTr("Minutos entre un partido y otro") } Rotulo { text: qsTr("min"); anchors.verticalCenter: parent.verticalCenter } }
             Campo { rotulo: qsTr("Canchas"); SpinBox { id: canchas; from: 1; to: 12; value: 1; Accessible.name: qsTr("Cuántas canchas") } }
@@ -164,14 +163,14 @@ ScrollView {
                 enabled: raiz.cuantos >= 2 && !raiz.jugado
                 text: d.partidos.length > 0 ? qsTr("Armar los partidos de nuevo") : qsTr("Armar los partidos")
                 onClicked: {
-                    const cuando = Date.fromLocaleString(Qt.locale(), dia.text, raiz.formaDelDia)
-                    if (isNaN(cuando.getTime())) return Studio.notify(qsTr("Ese día no existe. Revisalo y probá de nuevo."), "aviso")
+                    const cuando = d.diaIso(dia.text)
+                    if (cuando === "") return Studio.notify(qsTr("Ese día no existe. Revisalo y probá de nuevo."), "aviso")
                     const a = { formato: raiz.formato, deporte: deporte.currentValue, minutos: tiempo.value, grupos: grupos.value, clasifican: pasan.value, vueltas: vuelta.checked ? 2 : 1, sortear: sorteo.checked }
                     if (d.equipos.length === 0) Object.assign(a, { equipos: lista.text, nombre: raiz.nombreDelTorneo })
                     const lugares = []
                     for (let i = 1; i <= canchas.value; ++i) lugares.push(canchas.value > 1 ? qsTr("Cancha %1").arg(i) : "")
                     if (d.pedir("armar", a))
-                        d.pedir("horarios", { dia: Qt.formatDate(cuando, "yyyy-MM-dd"), desde: hora.text, cadaMin: cada.value, lugares: lugares, fechaPorDia: semanal.checked, cadaDias: semanal.checked ? 7 : 1 })
+                        d.pedir("horarios", { dia: cuando, desde: hora.text, cadaMin: cada.value, lugares: lugares, fechaPorDia: semanal.checked, cadaDias: semanal.checked ? 7 : 1 })
                 }
             }
             Rotulo {

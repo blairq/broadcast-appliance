@@ -82,7 +82,7 @@ Item {
                                     property bool gana
                                     property var pen
                                     width: parent.width; height: arbol.alto / 2
-                                    Rectangle { width: 12; height: parent.height; color: l.tono; border { width: 1; color: "#66ffffff" } }
+                                    Rectangle { visible: l.quien !== ""; width: 12; height: parent.height; color: l.tono; border { width: 1; color: "#66ffffff" } }
                                     Text { x: 26; anchors.verticalCenter: parent.verticalCenter; width: parent.width - (cruce.p.tl === "" ? 140 : 110); elide: Text.ElideRight; text: l.quien
                                            color: raiz.texto; opacity: cruce.jugado && !l.gana ? 0.6 : 1; font { family: raiz.familia; pixelSize: arbol.letra; weight: l.gana ? Font.Bold : Font.Normal } renderType: Text.QtRendering }
                                     Text { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }

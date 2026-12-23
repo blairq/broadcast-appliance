@@ -160,7 +160,7 @@
             "operador"
           ],
           "pantalla": "Commentary",
-          "que": "Send the commentator the link, or give them a microphone at the ground. Have them read both line-ups while you level the voice against the crowd.",
+          "que": "Send the commentator the link, or give them a microphone at the ground. Send them the tournament page too: it has the standings and top scorers to talk about. Have them read both line-ups while you level the voice against the crowd.",
           "toca": "\"Prepare\", \"Commentary\", and move the levels in \"Sound\".",
           "resultado": "The commentary is clear over the crowd.",
           "comprueba": "Every name is clear in a one-minute recording. Without a commentator, the crowd is enough."
@@ -388,7 +388,7 @@
           "pantalla": "Work",
           "cuando": "Someone stays down and medical help comes on.",
           "que": "Do not show it, least of all if it is a minor: switch to the commentators or to a slate. Do not use the replay. Stop the clock if the referee does.",
-          "toca": "\"Commentators\" or \"Slate\" in the strip below, and \"Stop\" next to the clock. To go on, \"Pitch\" and \"Resume\".",
+          "toca": "\"Commentators\" or \"Slate\" in the strip below, and \"Stop\" next to the clock. To go on, \"Field\" and \"Resume\".",
           "comprueba": "The top says \"Commentators\" or \"Slate\" is showing.",
           "resultado": "The stream goes on and nobody sees the injury."
         },

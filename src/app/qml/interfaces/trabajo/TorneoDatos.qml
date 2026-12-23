@@ -123,6 +123,10 @@ QtObject {
         return Array.from(p.tantos || []).filter(g => g.lado === lado && g.quien)
             .map(g => { const q = (g.nombre || g.quien) + (g.tipo === "en_contra" ? " " + qsTr("en contra") : ""); return g.minuto ? qsTr("%1 (%2')").arg(q).arg(g.minuto) : q }).join(", ")
     }
+    readonly property string formaDelDia: qsTr("dd/MM/yyyy", "cómo se escribe el día")
+    /// El día como lo escribe la persona y como lo guarda el torneo (2026-10-24). "" si no es un día.
+    function diaIso(escrito) { const x = Date.fromLocaleString(Qt.locale(), escrito, formaDelDia); return isNaN(x.getTime()) ? "" : Qt.formatDate(x, "yyyy-MM-dd") }
+    function diaEscrito(iso) { const p = String(iso || "").split("-"); return p.length === 3 ? Qt.formatDate(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])), formaDelDia) : "" }
     /// «sáb 24/10», o "" si no tiene día.
     function dia(iso) {
         const p = String(iso || "").split("-")

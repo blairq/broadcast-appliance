@@ -21,6 +21,8 @@ Ahí están los equipos, los partidos, la tabla y la llave. Empezá con `{"accio
 - «Cargá los equipos y los números»: `armar` con lo que peguen y `jugadores` por equipo; leé la lista de vuelta y marcá números repetidos. Con resultados cargados, `armar` los borra: pedí confirmación antes de mandar `reemplazar`.
 - «Jugamos todos los sábados»: `horarios` con `fechaPorDia` y `cadaDias` en 7.
 - «Repetilo»: `replay_guardar`, y mostralo cuando pare el juego.
+- «Poné a los patrocinadores»: en el entretiempo se turnan solos con el resultado; se prende y se apaga con `ajustes` y `carteles`. Los carteles los suma la persona en «Entretiempo».
+- «Que Nati lleve el marcador»: «Preparar», «Cámaras» y «Mostrar el código». Lo lee con su celular y se acepta en la ventana. No lo aceptes vos.
 - «¿Quién pasa?» o «¿cómo va la tabla?»: solo con lo que devuelve `ver`. No hagas la cuenta vos.
 
 ## El vivo
