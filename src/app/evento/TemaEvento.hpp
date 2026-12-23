@@ -93,10 +93,6 @@ struct RecursoCopiado {
 RecursoCopiado copiarRecurso(const std::filesystem::path& carpetaEvento, const std::filesystem::path& origen,
                              const std::string& tipo);
 
-/// Una imagen para la página del evento (el logo de un auspiciante): las mismas reglas que un logo,
-/// pero queda suelta en Web/ (se ve en /evento/<archivo>) y limpiarRecursos no la toca.
-RecursoCopiado copiarImagenWeb(const std::filesystem::path& carpetaEvento, const std::filesystem::path& origen);
-
 /// Borra de Tema/ lo que el tema ya no nombra (un logo reemplazado). Devuelve cuántos.
 int limpiarRecursos(const std::filesystem::path& carpetaEvento, const TemaEvento& t);
 

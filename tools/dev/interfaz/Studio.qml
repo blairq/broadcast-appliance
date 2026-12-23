@@ -100,6 +100,10 @@ QtObject {
             signal imagenWebLista(var imagen)
             function subirImagenWeb(archivo, nombre) { studio.anotar("imagen:" + nombre); imagenWebLista({ nombre: nombre, archivo: nombre + "-1.png", error: "" }) }
             property var web: ({ hay: false })
+            signal webExportada(var r)
+            signal imagenWebLista(var imagen)
+            function exportarWeb(destino) { webExportada({ carpeta: "/Páginas/ejemplo", error: "", reservado: true, sinVideo: true, bytes: 1, grandes: ["Láminas"] }) }
+            function subirImagenWeb(archivo, nombre, lado) { imagenWebLista({ nombre: nombre, archivo: nombre + "-prueba.png", error: "" }) }
         }
     }
     property QtObject publico: QtObject {
@@ -156,12 +160,21 @@ QtObject {
         function usar(v, si, que) {}
     }
     property var alarmas: ({ activas: [], hayCritica: false, criticasSilenciadas: false })
+    property string room: "sala"
+    property bool gatewayAlive: true
     property QtObject conference: QtObject {
-        property var guests: []
-        property var waiting: []
-        property var shares: []
+        // Listas de verdad, como las del programa: con count y un rol por dato.
+        property var guests: ListModel {}
+        property var waiting: ListModel {
+            ListElement { uid: "w1"; name: "Lucía"; connected: true }
+        }
+        property var shares: ListModel {}
         property int maxGuests: 8
-        property int lugares: 8
+        property int slotsFree: 7
+        property string room: "sala"
+        property var lugares: ListModel {
+            ListElement { nombre: "Andrés"; pid: "p1"; info: ""; sinRetorno: false; semaforo: "ok" }
+        }
         property bool online: true
         property string guestUrl: "https://sala.ejemplo/abc"
         function usar(v, si, que) {}

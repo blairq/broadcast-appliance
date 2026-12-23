@@ -140,7 +140,7 @@
           ],
           "pantalla": "Promote",
           "que": "Turn registration on and set the capacity of the room. People leave their name and email. The list is not published.",
-          "toca": "\"Take registrations on the page\" and \"Capacity\".",
+          "toca": "\"Let people sign up on the page\" and \"Places\".",
           "resultado": "A list of who is coming.",
           "comprueba": "Registering from a phone makes the number on the list go up by one.",
           "falta": "The confirmation email. Today the page tells people they are on the list."
@@ -153,11 +153,10 @@
             "auspiciante"
           ],
           "pantalla": "Promote",
-          "que": "Add each sponsor and agree in writing how many times and for how long the logo is shown.",
-          "toca": "\"Sponsor name\", \"Add\" and \"Add their links\".",
+          "que": "Add each sponsor and agree in writing how many times and for how long the logo is shown. Choose their logo and say which scene shows it: then the times and minutes are counted by themselves.",
+          "toca": "\"Sponsor name\", \"Add\" and \"Logo, link and scene\".",
           "resultado": "Each one is on the page, with a count at zero.",
-          "comprueba": "The page lists all of them under \"With support from\".",
-          "falta": "Adding the logo from the window. Today you ask the assistant."
+          "comprueba": "The page lists all of them under \"With support from\"."
         },
         {
           "id": "transmision_cuenta",
@@ -266,10 +265,9 @@
           ],
           "pantalla": "Welcome",
           "que": "Open the door early. Type the first letters of the name and mark them as arrived: it finds them with or without accents. If someone is not on the list, add them if there is room.",
-          "toca": "\"Arrived\" or, if they are not there, \"Add and let in\". If you marked the wrong person, \"Not yet\".",
+          "toca": "\"Arrived\" or, if they are not there, \"Add and let in\". If you marked the wrong person, \"Not yet\". To do it at the door, \"Use a phone at the door\": scan the code and click \"Approve\".",
           "resultado": "You know how many are in the room and who did not come.",
-          "comprueba": "The number inside at the top goes up with each one.",
-          "falta": "Marking people from a phone at the door. Today it is done on the computer running the program."
+          "comprueba": "The number inside at the top goes up with each one."
         },
         {
           "id": "transmision_prueba",
@@ -414,10 +412,10 @@
             "auspiciante"
           ],
           "pantalla": "Finish",
-          "que": "Put up the sponsors scene during breaks and between talks. Click when each logo goes on and when it comes off: the program does not recognise it by itself.",
-          "toca": "\"On screen now\" and, when it comes off, \"Being shown\".",
+          "que": "Put up the sponsors scene during breaks and between talks. It counts by itself while that scene is live or being recorded, and stops if a card covers it. A sponsor with no scene is marked by hand.",
+          "toca": "Nothing, if you set their scene. By hand, \"On screen now\" and, when it comes off, \"Being shown\".",
           "resultado": "The count of times and minutes for each one.",
-          "comprueba": "That sponsor's time runs while the button is red."
+          "comprueba": "That sponsor's time runs while it says \"Being shown\"."
         },
         {
           "id": "pausa",
@@ -532,7 +530,7 @@
           "pantalla": "Welcome",
           "cuando": "The number inside reaches the capacity of the room and people keep arriving.",
           "que": "Let nobody else in: it is a safety matter. Offer another room with a screen, or the page on their phone. Questions can still be sent from there.",
-          "toca": "In \"Promote\", turn off \"Take registrations on the page\".",
+          "toca": "In \"Promote\", turn off \"Let people sign up on the page\".",
           "resultado": "Nobody misses it and the room stays safe.",
           "comprueba": "The page no longer offers registration and the stream plays on the phone of someone left outside."
         },
