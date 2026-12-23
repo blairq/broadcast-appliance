@@ -81,19 +81,16 @@ namespace bactl {
 
 // --- Configuración de permisos (Permisos: control.hpp) ---------------------------------
 
-std::string dataRoot() {
-    const char* r = std::getenv("BA_DATA_ROOT");
-    return r != nullptr ? std::string(r) : std::string();
-}
+std::string dataRoot() { return ba::platform::leerEntorno(ba::platform::kDataRootEnv); }
 
 /// Lee los permisos del archivo (en cada llamada: un cambio vale enseguida).
 Permisos permisos() {
     Permisos p;
-    const std::string root = dataRoot();
+    const std::filesystem::path root = ba::platform::rutaDelEntorno(ba::platform::kDataRootEnv);
     if (root.empty()) return p; // sin datos: de fábrica (apagado)
     // control-sistema.json (y el de antes, control-windows.json, hasta que se guarde el nuevo).
-    std::ifstream f(root + "/Config/control-sistema.json");
-    if (!f) f.open(root + "/Config/control-windows.json");
+    std::ifstream f(root / "Config" / "control-sistema.json");
+    if (!f) f.open(root / "Config" / "control-windows.json");
     if (!f) return p;
     const json j = json::parse(f, nullptr, false);
     if (!j.is_object()) return p;
@@ -1184,10 +1181,7 @@ using namespace bactl;
 
 int main() {
     // El idioma del operador (el de la máquina): las descripciones y las respuestas las lee el modelo en ese idioma.
-    {
-        const std::string raiz = bactl::dataRoot();
-        ba::i18n::usar(ba::i18n::idiomaDeLaMaquina(raiz.empty() ? ba::platform::dataRoot() : std::filesystem::path(raiz)));
-    }
+    ba::i18n::usar(ba::i18n::idiomaDeLaMaquina(ba::platform::dataRoot()));
 #if defined(_WIN32)
     // El protocolo va en bytes: sin la conversión \n → \r\n del modo texto.
     _setmode(_fileno(stdin), _O_BINARY);

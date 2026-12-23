@@ -26,15 +26,7 @@ namespace ba::platform {
 namespace fs = std::filesystem;
 
 namespace {
-void poner(const char* k, const fs::path& v) {
-    const std::u8string s = v.u8string();
-    const std::string t(s.begin(), s.end());
-#ifdef _WIN32
-    _putenv_s(k, t.c_str());
-#else
-    setenv(k, t.c_str(), 1);
-#endif
-}
+void poner(const char* k, const fs::path& v) { ponerEntorno(k, v); }
 std::string texto(const fs::path& v) {
     const std::u8string s = v.u8string();
     return std::string(s.begin(), s.end());
@@ -44,21 +36,12 @@ constexpr char kSepRuta = ';';
 #else
 constexpr char kSepRuta = ':';
 #endif
-void ponerTexto(const char* k, const char* v) {
-#ifdef _WIN32
-    _putenv_s(k, v);
-#else
-    setenv(k, v, 1);
-#endif
-}
+void ponerTexto(const char* k, const std::string& v) { ponerEntorno(k, v); }
 } // namespace
 
 fs::path gstRaiz() {
     std::error_code ec;
-    if (const char* e = std::getenv("BA_GST_RAIZ"); e != nullptr && *e != '\0') {
-        const fs::path p(e);
-        if (fs::is_directory(p / "lib" / "gstreamer-1.0", ec)) return p;
-    }
+    if (const fs::path p = rutaDelEntorno("BA_GST_RAIZ"); !p.empty() && fs::is_directory(p / "lib" / "gstreamer-1.0", ec)) return p;
     const fs::path bin = bundleRoot() / "bin" / "64bit";
     for (const fs::path& p : {bin / "GStreamer.framework" / "Versions" / "1.0", bin / "gstreamer"})
         if (fs::is_directory(p / "lib" / "gstreamer-1.0", ec)) return p;
@@ -73,7 +56,7 @@ std::string rutaPlugins(const fs::path& raiz) {
     std::error_code ec;
     if (fs::is_directory(bundleRoot() / "gst-plugins", ec))
         ruta += std::string(1, kSepRuta) + texto(bundleRoot() / "gst-plugins");
-    if (const char* extra = std::getenv("BA_GST_PLUGINS_EXTRA"); extra != nullptr && *extra != '\0')
+    if (const std::string extra = leerEntorno("BA_GST_PLUGINS_EXTRA"); !extra.empty())
         ruta += std::string(1, kSepRuta) + extra;
     return ruta;
 }
@@ -94,9 +77,8 @@ bool prepararGst() {
     // plugins (otro proceso, en libexec/) y los plugins que carga las buscan
     // por el PATH.
     {
-        const char* p = std::getenv("PATH");
         const std::string bin = texto(bundleRoot() / "bin" / "64bit");
-        ponerTexto("PATH", (bin + ";" + (p != nullptr ? p : "")).c_str());
+        ponerTexto("PATH", bin + ";" + leerEntorno("PATH"));
         // Python 3.8+ no busca las DLL de las extensiones por el PATH: gi
         // (PyGObject, con el parche de GStreamer) las agrega de acá.
         ponerTexto("PYGI_DLL_DIRS", bin.c_str());
