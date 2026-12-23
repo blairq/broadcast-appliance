@@ -15275,7 +15275,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>EventoViewModel</name>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+94"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+97"/>
         <source>Portada (antes de empezar)</source>
         <translation>Cover page (before it starts)</translation>
     </message>
@@ -15290,11 +15290,12 @@ Turn it on from the Log.</translation>
         <location line="+12"/>
         <location line="+70"/>
         <location line="+16"/>
+        <location line="+22"/>
         <source>No hay ningún evento abierto.</source>
         <translation>No event is open.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-138"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-160"/>
         <source>La página del evento</source>
         <translation>The event page</translation>
     </message>
@@ -15329,7 +15330,7 @@ Turn it on from the Log.</translation>
         <translation>Unknown page “%1”: cover, closing, a section or your own .html.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+63"/>
         <source>Aviso en la página del evento: %1</source>
         <translation>Notice on the event page: %1</translation>
     </message>
@@ -67546,6 +67547,27 @@ Data (from %2): %3</translation>
         <source>«%1» no se entiende: mirá los campos y que los enlaces empiecen con https://</source>
         <translation>“%1” could not be understood: check the fields and that links start with https://</translation>
     </message>
+    <message>
+        <location filename="../src/app/evento/ExportarWeb.cpp" line="+240"/>
+        <location line="+45"/>
+        <source>el evento todavía no tiene su página armada</source>
+        <translation>the event does not have its page yet</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>esta página es solo para quien tiene el enlace completo: no se puede guardar para publicarla</source>
+        <translation>this page is only for people with the full link: it cannot be saved for publishing</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>no se encontró la carpeta donde guardarla</source>
+        <translation>the folder to save it in was not found</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>no se pudo guardar la página: fijate que haya lugar y que se pueda escribir en esa carpeta</source>
+        <translation>the page could not be saved: check that there is free space and that the folder can be written to</translation>
+    </message>
 </context>
 <context>
     <name>eventos</name>
@@ -78459,7 +78481,12 @@ Events are organized in folders (`grupo`, e.g. &quot;2026/Octubre&quot;); `carpe
         <translation>The live event web page</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+5"/>
+        <source>El sitio del evento abierto: una página por sección (bloque) del guion, una portada (antes de empezar) y un cierre, en la carpeta Web/ del evento (queda en el historial). La raíz de la dirección pública muestra la página de la sección que se está tratando y cambia sola cuando el guion avanza; los invitados entran por /invitados/. `accion`: ver | generar {sobrescribir} | leer {pagina} | escribir {pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion, info} | aviso {texto, nivel: info|urgente} (el cartel de arriba de la página; texto vacío lo saca) | direccion {subdominio?} (pasa la dirección pública a &lt;subdominio&gt;.a.pinggy.link con la API key; reinicia la conferencia) | exportar {destino} (la guarda en una carpeta para subirla a un hosting; sin lo que pide clave).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>la página ofrece preguntar y votar (/publico/)</source>
         <translation>the page offers asking questions and voting (/publico/)</translation>
     </message>
@@ -78490,7 +78517,7 @@ Events are organized in folders (`grupo`, e.g. &quot;2026/Octubre&quot;); `carpe
         <translation>Notice published: it&apos;s already visible on the page.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+14"/>
         <source>Falta la API key de pinggy (acceso_remoto_clave tipo api_key).</source>
         <translation>The pinggy API key is missing (acceso_remoto_clave type api_key).</translation>
     </message>
@@ -78510,12 +78537,7 @@ Events are organized in folders (`grupo`, e.g. &quot;2026/Octubre&quot;); `carpe
         <translation>Requesting %1.a.pinggy.link from pinggy (the Conference restarts). Check the result with acceso_remoto_estado.</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>accion: ver, generar, leer, escribir, sitio o direccion</source>
-        <translation>accion: ver, generar, leer, escribir, sitio or direccion</translation>
-    </message>
-    <message>
-        <location line="+8"/>
+        <location line="+12"/>
         <source>El guion abierto</source>
         <translation>The open rundown</translation>
     </message>
@@ -79202,17 +79224,17 @@ While the rundown runs without rehearsal, the system enters EVENT MODE: the app 
         <translation>Which cue in the block (0-based).</translation>
     </message>
     <message>
-        <location line="-836"/>
-        <source>El sitio del evento abierto: una página por sección (bloque) del guion, una portada (antes de empezar) y un cierre, en la carpeta Web/ del evento (queda en el historial). La raíz de la dirección pública muestra la página de la sección que se está tratando y cambia sola cuando el guion avanza; los invitados entran por /invitados/. `accion`: ver | generar {sobrescribir} | leer {pagina} | escribir {pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion, info} | aviso {texto, nivel: info|urgente} (el cartel de arriba de la página; texto vacío lo saca) | direccion {subdominio?} (pasa la dirección pública a &lt;subdominio&gt;.a.pinggy.link con la API key; reinicia la conferencia).</source>
-        <translation>The open event&apos;s site: one page per rundown section (block), a cover page (before starting) and a closing page, in the event&apos;s Web/ folder (kept in the history). The root of the public address shows the page of the section being covered and changes automatically as the rundown advances; guests come in through /invitados/. `accion`: ver | generar {sobrescribir} | leer {pagina} | escribir {pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion, info} | aviso {texto, nivel: info|urgente} (the banner at the top of the page; empty text removes it) | direccion {subdominio?} (switches the public address to &lt;subdominio&gt;.a.pinggy.link with the API key; restarts the Conference).</translation>
-    </message>
-    <message>
-        <location line="+9"/>
+        <location line="-837"/>
         <source>`pagina`: «portada», «cierre», el id, el nombre o el número de una sección, o un .html/.css propio. LA PÁGINA SE ARMA SOLA CON LOS DATOS DEL EVENTO: las plantillas del sistema no traen datos escritos; /evento/_/vivo.js pone el nombre, la fecha, las secciones, el programa, anterior/siguiente, quién habla y la gente conectada con lo que da /api/v1/evento, así que si cambia el guion la página se actualiza sola. Para personalizar, sumá contenido propio (de qué va cada sección, fotos, links) con `escribir` y dejá los atributos data-vivo (la lista completa está al principio de vivo.js; `leer` una página muestra cómo). `generar` no pisa lo editado salvo `sobrescribir`. Mantené `&lt;script src=&quot;/evento/_/vivo.js&quot; defer&gt;&lt;/script&gt;` y usá data-vivo=&quot;estado|seccion|siguiente|cuenta|transcurrido|agenda&quot; para lo que cambia en vivo (ver el comentario al final de cada página). Nunca pongas en la página instrucciones del operador ni datos privados: es pública. DÓNDE VERLO EN VIVO: el estado trae `vivos` [{plataforma, nombre, url, embed, enVivo}] (YouTube, Twitch, Facebook: salen solos de las cuentas conectadas; `sitio {vivos: {youtube: link o id, twitch: canal, facebook: link}}` los fija para este evento, &quot;&quot; los saca). En la página: data-vivo=&quot;reproductor&quot; (el vivo embebido) y data-vivo=&quot;vivos&quot; (botones); en JSON, GET /api/v1/evento/vivos. ASAMBLEA (si el guion tiene `asamblea: true`): el estado trae `asamblea` {cuerpo, presentes, total, integrantes [{nombre, banca, bloque, presente, lugar, habla}], bloques [{bloque, presentes, total}], recinto {distribucion, filas, columnas, bancas [{banca, fila, columna, nombre, bloque, presente, habla}]}, quorum, punto (el que se trata), votaciones (las oficiales)}. La plantilla dibuja el plano de bancas (data-vivo=&quot;recinto&quot;) con el color de cada bloque: a los partidos les importa dónde se sienta cada uno. LA FICHA (`sitio {info}`): lo fijo de la página, {presenta, organiza, detalle, presentacion, lugar, direccion, mapa, contacto, colaborarTexto, colaborarDato, colaborarEnlace, avisos [{titulo, texto}], proximos [{titulo, detalle, dia, hora}], anteriores [{titulo, detalle, dia, enlace}], enlaces [{titulo, detalle, enlace}], personas [{nombre, cargo, texto, foto}], auspiciantes [{nombre, enlace, foto}], fotos [{texto, foto}], pasos [{titulo, texto}]}; dia «AAAA-MM-DD», hora «HH:MM», foto = un archivo de Web/. Cada campo que mandás reemplaza al que había; vacío lo saca. El subdominio por defecto sale del nombre del evento («Entrevista Pepito» → entrevistapepito: pinggy acepta solo minúsculas y números); con `direccion_al_iniciar` la dirección cambia sola al poner el evento en curso. Pasale al operador la dirección con qr_mostrar.</source>
         <translation>`pagina`: “portada”, “cierre”, the id, name or number of a section, or a custom .html/.css. THE PAGE BUILDS ITSELF FROM THE EVENT DATA: the system templates don&apos;t contain written data; /evento/_/vivo.js fills in the name, date, sections, program, previous/next, who&apos;s speaking and the people connected using what /api/v1/evento provides, so if the rundown changes the page updates itself. To customize, add your own content (what each section is about, photos, links) with `escribir` and keep the data-vivo attributes (the full list is at the start of vivo.js; `leer` on a page shows how). `generar` doesn&apos;t overwrite edits unless `sobrescribir`. Keep `&lt;script src=&quot;/evento/_/vivo.js&quot; defer&gt;&lt;/script&gt;` and use data-vivo=&quot;estado|seccion|siguiente|cuenta|transcurrido|agenda&quot; for what changes live (see the comment at the end of each page). Never put operator instructions or private data on the page: it&apos;s public. WHERE TO WATCH IT LIVE: the status includes `vivos` [{plataforma, nombre, url, embed, enVivo}] (YouTube, Twitch, Facebook: they come automatically from the connected accounts; `sitio {vivos: {youtube: link o id, twitch: canal, facebook: link}}` pins them for this event, &quot;&quot; removes them). On the page: data-vivo=&quot;reproductor&quot; (the embedded live stream) and data-vivo=&quot;vivos&quot; (buttons); as JSON, GET /api/v1/evento/vivos. ASSEMBLY (if the rundown has `asamblea: true`): the status includes `asamblea` {cuerpo, presentes, total, integrantes [{nombre, banca, bloque, presente, lugar, habla}], bloques [{bloque, presentes, total}], recinto {distribucion, filas, columnas, bancas [{banca, fila, columna, nombre, bloque, presente, habla}]}, quorum, punto (the one being discussed), votaciones (the official ones)}. The template draws the seating plan (data-vivo=&quot;recinto&quot;) with each caucus&apos;s color: parties care about where each person sits. THE FACT SHEET (`sitio {info}`): the fixed content of the page, {presenta, organiza, detalle, presentacion, lugar, direccion, mapa, contacto, colaborarTexto, colaborarDato, colaborarEnlace, avisos [{titulo, texto}], proximos [{titulo, detalle, dia, hora}], anteriores [{titulo, detalle, dia, enlace}], enlaces [{titulo, detalle, enlace}], personas [{nombre, cargo, texto, foto}], auspiciantes [{nombre, enlace, foto}], fotos [{texto, foto}], pasos [{titulo, texto}]}; dia “YYYY-MM-DD”, hora “HH:MM”, foto = a file in Web/. Each field you send replaces the one that was there; empty removes it. The default subdomain comes from the event name (“Entrevista Pepito” → entrevistapepito: pinggy only accepts lowercase letters and digits); with `direccion_al_iniciar` the address changes automatically when the event is set in progress. Give the operator the address with qr_mostrar.</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+32"/>
+        <source>exportar: la carpeta donde guardar la página para subirla a un hosting</source>
+        <translation>exportar: the folder where the page is saved, ready to upload to a web host</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>la página se ve solo con el enlace completo (un casamiento, una despedida)</source>
         <translation>the page is visible only with the full link (a wedding, a farewell)</translation>
     </message>
@@ -79232,7 +79254,17 @@ While the rundown runs without rehearsal, the system enters EVENT MODE: the app 
         <translation>the page details: only the fields that change</translation>
     </message>
     <message>
-        <location line="+716"/>
+        <location line="+50"/>
+        <source>Falta `destino`: la carpeta donde guardar la página.</source>
+        <translation>`destino` is missing: the folder where the page is saved.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>accion: ver, generar, leer, escribir, sitio, direccion, aviso o exportar</source>
+        <translation>accion: ver, generar, leer, escribir, sitio, direccion, aviso or exportar</translation>
+    </message>
+    <message>
+        <location line="+654"/>
         <source>Un cue es una cosa concreta que pasa. Los tipos y lo que necesita cada uno en `datos`:
 
   escena        {escena}              pone esa escena al aire
@@ -113956,7 +113988,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2190"/>
+        <location line="+2194"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -114604,7 +114636,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-2444"/>
+        <location line="-2448"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -116387,7 +116419,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Follow</translation>
     </message>
     <message>
-        <location line="+236"/>
+        <location line="+10"/>
+        <source>%1, campeón de %2</source>
+        <translation>%1, champion of %2</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>Suspendido</source>
+        <translation>Suspended</translation>
+    </message>
+    <message>
+        <location line="+170"/>
         <source>lun</source>
         <translation>Mon</translation>
     </message>
@@ -116547,7 +116589,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Where we are</translation>
     </message>
     <message>
-        <location line="-324"/>
+        <location line="-328"/>
         <source>En juego</source>
         <translation>In play</translation>
     </message>
@@ -116567,7 +116609,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Starts in</translation>
     </message>
     <message>
-        <location line="+348"/>
+        <location line="+350"/>
         <source>Final</source>
         <translation>Final</translation>
     </message>
@@ -116702,7 +116744,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>No date yet</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Cuando se carguen los partidos, vas a ver acá la llave, las posiciones y los resultados.</source>
         <translation>Once the matches are entered, you will see the bracket, the standings and the results here.</translation>
     </message>
@@ -116812,12 +116854,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The service</translation>
     </message>
     <message>
-        <location line="-290"/>
+        <location line="-294"/>
         <source>Avisos</source>
         <translation>Notices</translation>
     </message>
     <message>
-        <location line="+292"/>
+        <location line="+296"/>
         <source>Horarios</source>
         <translation>Schedule</translation>
     </message>
@@ -116827,7 +116869,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch again</translation>
     </message>
     <message>
-        <location line="-394"/>
+        <location line="-398"/>
         <source>Dónde es</source>
         <translation>Where it is</translation>
     </message>
@@ -116837,7 +116879,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The video</translation>
     </message>
     <message>
-        <location line="+168"/>
+        <location line="+172"/>
         <source>El orden de la celebración</source>
         <translation>The order of the service</translation>
     </message>
@@ -116852,12 +116894,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>How to give</translation>
     </message>
     <message>
-        <location line="-236"/>
+        <location line="-240"/>
         <source>Para volver a ver</source>
         <translation>Services to watch again</translation>
     </message>
     <message>
-        <location line="+238"/>
+        <location line="+242"/>
         <source>Esta página se actualiza sola. No hace falta volver a cargarla.</source>
         <translation>This page updates by itself. There is no need to reload it.</translation>
     </message>
@@ -116922,12 +116964,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch the video from “%1”</translation>
     </message>
     <message>
-        <location line="-320"/>
+        <location line="-324"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
     <message>
-        <location line="+322"/>
+        <location line="+326"/>
         <source>Tareas</source>
         <translation>Homework</translation>
     </message>
@@ -116952,7 +116994,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Previous classes</translation>
     </message>
     <message>
-        <location line="-438"/>
+        <location line="-442"/>
         <source>Para tener en cuenta</source>
         <translation>Keep in mind</translation>
     </message>
@@ -116972,7 +117014,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch the score: %1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>El próximo partido</source>
         <translation>Next match</translation>
     </message>
@@ -116982,7 +117024,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Next: %1</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+56"/>
         <source>Ver el partido: %1</source>
         <translation>Watch the match: %1</translation>
     </message>
@@ -117102,12 +117144,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>You&apos;re presenting: %1.</translation>
     </message>
     <message>
-        <location line="-410"/>
+        <location line="-414"/>
         <source>Qué se decidió</source>
         <translation>What was decided</translation>
     </message>
     <message>
-        <location line="+412"/>
+        <location line="+416"/>
         <source>Quién hace qué</source>
         <translation>Who does what</translation>
     </message>
@@ -117167,22 +117209,22 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>This page is for invited people only. Please ask before forwarding it.</translation>
     </message>
     <message>
-        <location line="-418"/>
+        <location line="-422"/>
         <source>Verla en cada plataforma</source>
         <translation>Watch it on each platform</translation>
     </message>
     <message>
-        <location line="+346"/>
+        <location line="+350"/>
         <source>Las preguntas se muestran sin el nombre de quien las hizo.</source>
         <translation>Questions are shown without the name of the person who asked.</translation>
     </message>
     <message>
-        <location line="-274"/>
+        <location line="-278"/>
         <source>Hacer una pregunta</source>
         <translation>Ask a question</translation>
     </message>
     <message>
-        <location line="+276"/>
+        <location line="+280"/>
         <source>Próximas clases</source>
         <translation>Upcoming classes</translation>
     </message>
@@ -117192,7 +117234,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-1998"/>
+        <location line="-2002"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
