@@ -25,9 +25,56 @@
 
 #pragma once
 
+#include <cstdlib>
 #include <filesystem>
+#include <string>
 
 namespace ba::platform {
+
+// --- El entorno, en UTF-8 -----------------------------------------------------
+//
+// En Windows, getenv y _putenv_s hablan en la página de códigos del sistema: una carpeta
+// «Biología» leída así y tratada como UTF-8 no se puede convertir y el programa se cae al
+// arrancar. Toda variable que lleve una ruta se lee y se escribe con estas dos. En línea: las
+// usan también los plugins de GStreamer (Instancia.hpp), que no enlazan con ba_core.
+
+/// La variable, en UTF-8 («» si no está).
+inline std::string leerEntorno(const char* nombre) {
+#ifdef _WIN32
+    const std::string n(nombre); // los nombres son ASCII
+    const wchar_t* v = _wgetenv(std::wstring(n.begin(), n.end()).c_str());
+    if (v == nullptr || *v == L'\0') return {};
+    const std::u8string u = std::filesystem::path(v).u8string();
+    return {u.begin(), u.end()};
+#else
+    const char* v = std::getenv(nombre);
+    return v != nullptr ? v : "";
+#endif
+}
+/// Pone la variable, con el valor en UTF-8.
+inline void ponerEntorno(const char* nombre, const std::string& valor) {
+#ifdef _WIN32
+    const std::string n(nombre);
+    _wputenv_s(std::wstring(n.begin(), n.end()).c_str(),
+               std::filesystem::path(std::u8string(valor.begin(), valor.end())).wstring().c_str());
+#else
+    ::setenv(nombre, valor.c_str(), 1);
+#endif
+}
+#ifdef _WIN32
+/// La página de códigos de la máquina (1252 en español), para el texto de otros programas.
+/// CP_ACP ya no sirve: los nuestros corren en UTF-8 (cmake/BaUtf8.cmake).
+unsigned paginaDelSistema();
+#endif
+/// Una variable que es una ruta (vacía si no está).
+inline std::filesystem::path rutaDelEntorno(const char* nombre) {
+    const std::string v = leerEntorno(nombre);
+    return std::filesystem::path(std::u8string(v.begin(), v.end()));
+}
+inline void ponerEntorno(const char* nombre, const std::filesystem::path& ruta) {
+    const std::u8string u = ruta.u8string();
+    ponerEntorno(nombre, std::string(u.begin(), u.end()));
+}
 
 /// Ruta absoluta del ejecutable del proceso actual (vacia si no se pudo).
 std::filesystem::path executablePath();

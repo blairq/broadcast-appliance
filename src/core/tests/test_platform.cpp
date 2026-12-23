@@ -769,7 +769,7 @@ void testSingleInstance() {
 
 void ponerEnv(const char* k, const std::string& v) {
 #ifdef _WIN32
-    _putenv_s(k, v.c_str());
+    ponerEntorno(k, v);
 #else
     if (v.empty())
         ::unsetenv(k);
@@ -809,6 +809,32 @@ void testClaveDeDatos() {
     ponerEnv(kDataRootEnv, guardada);
     std::error_code ec2;
     fs::remove_all(base, ec2);
+}
+
+/// Una carpeta de datos y un proyecto con acentos y eñes: en Windows el entorno en la página de
+/// códigos de la máquina hacía caer la app y el gateway al arrancar.
+void testDatosConAcentos() {
+    namespace fs = std::filesystem;
+    const std::string datosAntes = leerEntorno(kDataRootEnv);
+    const std::string confAntes = leerEntorno(kConfigRootEnv);
+    const fs::path datos = fs::temp_directory_path() / fs::path(u8"ba-señalética-" + std::u8string(u8"Biología"));
+    const std::string proyecto = "Biología - La célula del ñandú";
+    const fs::path conf = datos / "Configuraciones" / fs::path(std::u8string(proyecto.begin(), proyecto.end()));
+    std::error_code ec;
+    fs::create_directories(conf, ec);
+    CHECK(!ec);
+    ponerEntorno(kDataRootEnv, datos);
+    CHECK(rutaDelEntorno(kDataRootEnv) == datos);
+    CHECK(dataRoot() == datos);
+    ponerConfigActiva(datos, proyecto);
+    CHECK(configActiva(datos) == proyecto);
+    CHECK(configRootFor(datos) == conf);
+    ponerEntorno(kConfigRootEnv, conf);
+    CHECK(configRoot() == conf);
+    CHECK(!claveInstancia().empty() && claveInstancia() == claveDeDatos(datos));
+    ponerEnv(kDataRootEnv, datosAntes);
+    ponerEnv(kConfigRootEnv, confAntes);
+    fs::remove_all(datos, ec);
 }
 
 void testPuertosDeInstancia() {
@@ -984,6 +1010,7 @@ int main(int argc, char** argv) {
     testControlClienteQueMandaYSeVa();
     testSingleInstance();
     testClaveDeDatos();
+    testDatosConAcentos();
     testPuertosDeInstancia();
     testInstanciaPorDatos();
     testRutasDeDatos();

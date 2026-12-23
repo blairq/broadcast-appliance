@@ -270,11 +270,14 @@ json Configuraciones::listar() const {
         const std::string n = aU8(e.path().filename());
         if (!e.is_directory() || n.empty() || n[0] == '.') continue;
         const json meta = leerJson(e.path() / "configuracion.json");
-        // El que arma el programa la primera vez, mientras nadie le haya hecho un evento.
+        // El que arma el programa la primera vez, mientras nadie le haya hecho un evento (se
+        // cuentan los guiones: la carpeta puede tener ya lo interno, como .objetos).
         std::error_code ecEventos;
-        const bool sinUsar = !meta.contains("desde") && fs::is_empty(e.path() / "Eventos", ecEventos);
+        const fs::path eventos = e.path() / "Eventos";
+        const bool sinUsar = !meta.contains("desde") &&
+                             (!fs::is_directory(eventos, ecEventos) || evento::EventoStore(eventos).listar().empty());
         out.push_back({{"nombre", n},
-                       {"sin_usar", sinUsar || (!meta.contains("desde") && ecEventos)},
+                       {"sin_usar", sinUsar},
                        {"activa", n == act},
                        {"descripcion", meta.value("descripcion", std::string())},
                        {"creada_ms", meta.value("creada_ms", 0LL)},

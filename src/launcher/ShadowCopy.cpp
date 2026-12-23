@@ -24,6 +24,7 @@
 
 #include "ShadowCopy.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "platform/Paths.hpp"
 #include "programa/Programa.hpp"
 
 #include "Log.hpp"
@@ -93,9 +94,7 @@ std::wstring toString(const fs::path& p) {
 // Ante un fallo devuelve false y deja out sin modificar.
 bool tempBase(std::wstring& out) {
     // Portable: si el launcher redirigio las caches al bundle, ahi va.
-    if (const char* own = std::getenv("BA_CACHE_DIR"); own != nullptr && *own != '\0') {
-        const std::string s(own);
-        const fs::path p(std::u8string(s.begin(), s.end()));
+    if (const fs::path p = ba::platform::rutaDelEntorno("BA_CACHE_DIR"); !p.empty()) {
         std::error_code ec;
         fs::create_directories(p, ec);
         if (!ec) {
