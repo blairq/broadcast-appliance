@@ -87,6 +87,10 @@ struct Pedido {
     std::map<std::string, motor::Transmision::Config> extras;
     std::optional<PedidoRepeticion> repeticion;
     std::optional<PedidoLimpio> limpio;
+    /// El programa está en negro (o lo está en `tapadoMs`): lo que una transmisión con retardo
+    /// todavía no mandó se tira, y no se vuelve a retener hasta que se destape.
+    bool tapado = false;
+    int tapadoMs = 0;
 
     /// Transmite o graba algo.
     bool hayAire() const {

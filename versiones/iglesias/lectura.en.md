@@ -7,6 +7,8 @@ beforehand, and during the service you only press "Next".
 ## What you can do
 
 - **Show lyrics one verse at a time.** Repeat the chorus, skip a verse or clear the screen with one button.
+- **Take the lyrics to the projector.** The same button moves them in the church and on the stream, or in just one of the two.
+  You choose the colours and the size, and while people come in it can show today's order.
 - **Save each song once.** It is there every week; today's order is put together by picking.
 - **Protect the silences.** Mark the moments of prayer: the screen stays clear and nothing comes up by mistake.
 - **Settle the weekly stream.** Enter the day and time once, and the stream for the next service is set up on YouTube

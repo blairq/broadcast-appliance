@@ -342,6 +342,22 @@ Item {
                                  Keys.onSpacePressed: toggled(!checked); onToggled: (si) => raiz.hacer("opciones", { locutor: si }) }
                         Rotulo { text: qsTr("El locutor lee los nombres en el teleprompter") }
                     }
+                    Titulo { text: qsTr("Mural de egresados") }
+                    Rotulo { text: qsTr("Los nombres se van sumando a medida que cada uno recibe su diploma. Se ve en la escena «Mural» y en la página de las familias.") }
+                    Campo { etiqueta: qsTr("Título del mural"); ejemplo: qsTr("Promoción 2026"); valor: (raiz.v.mural || {}).titulo || ""
+                            onListo: (x) => raiz.hacer("mural", { titulo: x }) }
+                    Opcion { etiqueta: qsTr("Tema del mural"); valor: (raiz.v.mural || {}).tema || "igual"
+                             cosas: [["igual", qsTr("El mismo del programa")], ["patio", qsTr("Patio")], ["otono", qsTr("Otoño")], ["primavera", qsTr("Primavera")], ["gala", qsTr("Gala")]]
+                             onElegida: (x) => raiz.hacer("mural", { tema: x }) }
+                    Opcion { etiqueta: qsTr("Quiénes se ven en el mural"); valor: (raiz.v.mural || {}).quienes || "nombrados"
+                             cosas: [["nombrados", qsTr("Quienes ya pasaron")], ["todos", qsTr("Todos, y se van encendiendo")]]
+                             onElegida: (x) => raiz.hacer("mural", { quienes: x }) }
+                    Opcion { etiqueta: qsTr("Curso"); visible: cosas.length > 2; valor: (raiz.v.mural || {}).grupo || ""
+                             cosas: [["", qsTr("Todos")]].concat((raiz.v.grupos || []).filter(g => g.clase !== "autoridades").map(g => [g.id, g.titulo]))
+                             onElegida: (x) => raiz.hacer("mural", { grupo: x }) }
+                    Opcion { etiqueta: qsTr("Columnas"); valor: String((raiz.v.mural || {}).columnas || 0)
+                             cosas: [["0", qsTr("Las que hagan falta")], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"]]
+                             onElegida: (x) => raiz.hacer("mural", { columnas: parseInt(x) }) }
                     Titulo { text: qsTr("Después del acto") }
                     Campo { etiqueta: qsTr("Enlace del video publicado"); ejemplo: "https://youtu.be/…"; valor: raiz.v.video ? raiz.v.video.url || "" : ""
                             onListo: (x) => raiz.hacer("video", { url: x }, qsTr("Cada familia ya puede ir a su minuto.")) }

@@ -49,6 +49,13 @@ QtObject {
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
+    property QtObject plugins: QtObject {
+        property var lista: []
+        property var valores: ({})
+        function copiarEjemplo(ejemplo, id) { studio.anotar("plugin:copiar:" + id); return true }
+        function prender(id, si) { studio.anotar("plugin:" + id + ":" + si) }
+        function controlUi(id, control, args) { studio.anotar("plugin:" + id + ":" + control + ":" + args) }
+    }
     property QtObject cortador: QtObject {
         property var trabajos: ({})
         property bool ocupado: false
@@ -72,6 +79,7 @@ QtObject {
         property var nombres: ["General", "Primer plano", "Láminas", "Placa"]
         function takeScene(n) { studio.anotar("escena:" + n); studio.currentScene = n }
         property string escenaRepeticion: "Repetición"
+        function crearConGrafico(n, g) { studio.anotar("escena+grafico:" + n + ":" + g) }
         function repetirUi() { studio.anotar("repetir") }
         function repetirAlAireUi() { studio.anotar("repetir"); studio.currentScene = "Repetición" }
     }
@@ -94,6 +102,10 @@ QtObject {
             function generarWeb(si) { studio.anotar("web:generar"); return ({}) }
             function setWebSitio(c) { studio.anotar("web:sitio:" + JSON.stringify(c)) }
             function setAvisoWeb(t) { studio.anotar("web:aviso:" + t) }
+            signal webExportada(var r)
+            signal imagenWebLista(var imagen)
+            function exportarWeb(destino) { webExportada({ carpeta: "/Páginas/ejemplo", error: "", reservado: true, sinVideo: true, bytes: 1, grandes: ["Láminas"] }) }
+            function subirImagenWeb(archivo, nombre, lado) { imagenWebLista({ nombre: nombre, archivo: nombre + "-prueba.png", error: "" }) }
         }
     }
     property QtObject publico: QtObject {
@@ -168,12 +180,20 @@ QtObject {
     property var historico: ({ enCurso: "hoy", abrirCarpeta: (c, s) => studio.anotar("carpeta:" + s) })
     property var messages: ({ count: 0 })
     property var riel: ({ paginaPorId: ({}), idPorPagina: ({}), tituloPorPagina: ({}), paginasApagadas: [] })
-    property var catalogo: ({ porId: ({}) })
+    property var catalogo: ({ porId: ({}), item: (id) => ({ itemId: id }) })
     property var descargas: ({ activas: 0, lista: [] })
     property var modelos: ({ descargando: false })
     property var acciones: ({ atajos: [] })
     property var pantallas: ({ pantallas: [], pedirSuperficies: () => {} })
-    property var pantallasConectadas: ({ activos: [] })
+    property QtObject pantallasConectadas: QtObject {
+        property var activos: []
+        property ListModel presentes: ListModel {
+            ListElement { monitorId: "a"; nombre: "Pantalla de la notebook"; titulo: ""; principal: true }
+            ListElement { monitorId: "b"; nombre: "EPSON Proyector"; titulo: "Para la sala"; principal: false }
+        }
+        function asignar(id, cosas, completa) { studio.anotar("monitor:" + id + ":" + cosas); return true }
+        function quitar(id) { studio.anotar("monitor:" + id + ":") }
+    }
     property var quorum: ({ estado: {} })
     property var ventanas: []
     property QtObject escritorio: QtObject {

@@ -116,6 +116,19 @@
           "comprueba": "No queda ningún «Sin permiso anotado», o decidieron juntos qué hacer con ese canto."
         },
         {
+          "id": "sala",
+          "nombre": "Poner la letra en el proyector",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "La sala",
+          "que": "Conectar el proyector o la tele con su cable y poner la computadora en «Extender». Elegir los colores y el tamaño. Si un canto se puede mostrar pero no transmitir, dejar la letra solo en la sala.",
+          "toca": "«La sala», «La letra» en el proyector. «Colores», «Tamaño de la letra» y «La letra también sale en la transmisión».",
+          "resultado": "La misma letra que va a la transmisión se ve en el templo, sin cargarla dos veces ni usar otro programa.",
+          "comprueba": "En el proyector se ve el fondo liso, sin botones ni el escritorio de la computadora."
+        },
+        {
           "id": "transmision_cuenta",
           "nombre": "Conectar el canal de la comunidad",
           "quien": [
@@ -247,6 +260,19 @@
           "toca": "«Editar» para cambiar, «✕» para quitar, las flechas para mover.",
           "resultado": "El orden de la pantalla es el que va a pasar.",
           "comprueba": "Quien preside lo confirmó."
+        },
+        {
+          "id": "sala_prueba",
+          "nombre": "Leer la letra desde el último banco",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "La sala",
+          "que": "Prender el proyector, pasar una estrofa y caminar hasta el fondo. Mirarla con las luces como van a estar. Mientras la gente entra, puede verse el orden de hoy.",
+          "toca": "El botón grande para pasar una estrofa, y «Volver al principio» en «Música». Para la espera, «El orden de hoy» en el proyector.",
+          "resultado": "Se puede cantar desde cualquier lugar, y quien llega sabe qué se va a cantar.",
+          "comprueba": "Desde el último banco se lee sin esfuerzo. Si no, agrandar la letra o elegir «Blanco sobre negro»."
         },
         {
           "id": "transmision_prueba",
@@ -444,6 +470,20 @@
           "toca": "La escena de la otra cámara. Después, el cable y el botón de encendido de la que falló.",
           "resultado": "La transmisión sigue con una sola cámara.",
           "comprueba": "En «Lo que se ve» hay imagen."
+        },
+        {
+          "id": "proyector",
+          "nombre": "El proyector no muestra la letra",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "La sala",
+          "cuando": "En la pared se ve la misma estrofa que en «Letras y lecturas».",
+          "que": "En la pared aparece el escritorio, o nada, y en la transmisión la letra se ve bien.",
+          "toca": "No tocar las letras: siguen andando. Mirar el cable y que el proyector esté en esa entrada. Si muestra lo mismo que la computadora, pasar de «Duplicar» a «Extender». Hacerlo en una lectura, no en un silencio.",
+          "resultado": "«Preparar», «La sala» y «La letra» en el proyector.",
+          "comprueba": "La letra vuelve donde iba. Mientras tanto, quien dirige la música puede decir el verso antes de cantarlo."
         },
         {
           "id": "transmision_corte",

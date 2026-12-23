@@ -116,6 +116,19 @@
           "comprueba": "There is no \"No permission written down\" notice, or you decided together what to do with that song."
         },
         {
+          "id": "sala",
+          "nombre": "Put the lyrics on the projector",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "The room",
+          "que": "Connect the projector or the TV with its cable and set the computer to \"Extend\". Choose the colours and the size. If a song may be shown but not streamed, keep the lyrics in the room only.",
+          "toca": "\"The room\", \"Lyrics\" on the projector. \"Colours\", \"Lyrics size\" and \"The lyrics also go out on the stream\".",
+          "resultado": "The same lyrics that go to the stream show in the church, without adding them twice or using another program.",
+          "comprueba": "The projector shows the plain background, with no buttons and no computer desktop."
+        },
+        {
           "id": "transmision_cuenta",
           "nombre": "Connect the community's channel",
           "quien": [
@@ -247,6 +260,19 @@
           "toca": "\"Edit\" to change, \"✕\" to remove, the arrows to move.",
           "resultado": "The order on screen is the one that will happen.",
           "comprueba": "The leader of the service confirmed it."
+        },
+        {
+          "id": "sala_prueba",
+          "nombre": "Read the lyrics from the last row",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "The room",
+          "que": "Turn the projector on, show a verse and walk to the back. Look at it with the lights as they will be. While people come in, it can show today's order.",
+          "toca": "The big button to show a verse, and \"Back to the start\" in \"Music\". For the wait, \"Today's order\" on the projector.",
+          "resultado": "People can sing from any seat, and whoever arrives knows what will be sung.",
+          "comprueba": "It reads easily from the last row. If not, make the lyrics bigger or choose \"White on black\"."
         },
         {
           "id": "transmision_prueba",
@@ -444,6 +470,20 @@
           "toca": "The other camera's scene. Then the cable and the power button of the failed one.",
           "resultado": "The stream goes on with a single camera.",
           "comprueba": "There is a picture in \"On screen\"."
+        },
+        {
+          "id": "proyector",
+          "nombre": "The projector does not show the lyrics",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "The room",
+          "cuando": "The wall shows the same verse as \"Lyrics and readings\".",
+          "que": "The wall shows the desktop, or nothing, and on the stream the lyrics look right.",
+          "toca": "Do not touch the lyrics: they keep working. Check the cable and that the projector is on that input. If it shows the same as the computer, change \"Duplicate\" to \"Extend\". Do it during a reading, not in a silence.",
+          "resultado": "\"Prepare\", \"The room\" and \"Lyrics\" on the projector.",
+          "comprueba": "The lyrics come back where they were. Meanwhile, the music leader can say each line before singing it."
         },
         {
           "id": "transmision_corte",

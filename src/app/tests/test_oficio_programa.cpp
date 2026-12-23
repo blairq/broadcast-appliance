@@ -31,6 +31,10 @@ int main() {
     CHECK(k["desdeSeg"] == 3675 && k["vivoSeg"] == 3075 && k["dura"] == 33 && k["archivo"] == "/videos/ba-1-00000.mkv" &&
               k["escena"] == "Juego",
           "25 segundos antes, en la grabación y en el vivo");
+    s.m.escena = "Charla";
+    CHECK(s("marcar") && s.v()["privado"]["momentos"][2]["escena"] == "Charla" &&
+              s("quitar", {{"id", s.v()["privado"]["momentos"][2]["id"]}}),
+          "con un atajo, sin decir la escena, queda la que está al aire");
     CHECK(s.v()["momentos"].empty(), "un apunte no sale en la página solo");
     CHECK(s("momento", {{"id", k["id"]}, {"publico", true}, {"desdeSeg", 3665}}) && s.v()["momentos"][0]["vivoSeg"] == 3065,
           "correr el principio corre los dos minutos");

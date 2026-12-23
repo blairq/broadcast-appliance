@@ -45,10 +45,30 @@ Guiada {
         if (e) toast(e, "error")
         return !e
     }
-    function marcar(texto) {
-        if (!anotar("marcar", { titulo: texto, escena: Studio.currentScene })) return
-        toast(Studio.aire.recording ? qsTr("Momento marcado") : qsTr("Momento anotado. Sin grabar no se puede recortar."),
-              Studio.aire.recording ? "ok" : "warn")
+    function marcar(texto) { anotar("marcar", { titulo: texto }) }
+    // Se avisa igual si lo marcó la ventana, el atajo con el juego adelante, el celular o el asistente.
+    Connections {
+        target: Studio.oficio
+        ignoreUnknownSignals: true
+        function onCambioDatos(accion) {
+            if (accion !== "marcar") return
+            win.toast(Studio.aire.recording ? qsTr("Momento marcado") : qsTr("Momento anotado. Sin grabar no se puede recortar."),
+                      Studio.aire.recording ? "ok" : "warn")
+        }
+    }
+    /// La tecla que marca aunque el juego esté adelante, o "" (en este sistema no hay, o se la sacaron).
+    readonly property string teclaMarcar: {
+        const a = Studio.acciones && Studio.acciones.globalesDisponibles ? Studio.acciones.atajos.find(x => x.accion === "oficio_marcar" && x.global) : null
+        return a ? a.tecla : ""
+    }
+
+    // --- El retardo -------------------------------------------------------------------------------
+    /// Los segundos que tarda en verse lo que pasa. «Privacidad» descarta lo que todavía no salió.
+    readonly property int retardo: Number(Studio.settings.draft["stream.retardoS"]) || 0
+    function ponerRetardo(s) {
+        Studio.settings.setValue("stream.retardoS", s)
+        const e = Studio.settings.apply()
+        if (e) toast(e, "error")
     }
     Shortcut { sequence: "Ctrl+M"; enabled: !win.enInicio; onActivated: win.marcar("") }
 

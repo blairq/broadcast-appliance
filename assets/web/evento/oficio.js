@@ -310,10 +310,25 @@
     return hay(seg) ? { url: yt.url + "&t=" + Math.max(0, Math.floor(seg) - 5) + "s", seg: Math.floor(seg) } : null;
   }
 
+  /// Una sección sola, para abrirla aparte o ponerla adentro de otro sitio:
+  /// /evento/portada.html?solo=<id de la sección>.
+  const sola = /^[\w-]+$/.test(new URLSearchParams(location.search).get("solo") || "") ? new URLSearchParams(location.search).get("solo") : "";
+  const enlaceSola = (id) => (window.BAEstatico ? "index.html" : "/evento/portada.html") + "?solo=" + id;
+  function dejarSola() {
+    const s = document.getElementById(sola);
+    if (!s) return;
+    document.documentElement.classList.add("sola");
+    for (let x = s; x !== document.body; x = x.parentElement)
+      for (const y of x.parentElement.children) if (y !== x && !y.matches("[data-sin-clave], script")) y.classList.add("fuera");
+    document.body.append(h("p.toda", h("a", { href: window.BAEstatico ? "index.html" : "/", target: "_blank", "data-i18n": "Ver la página completa" }, t("Ver la página completa"))));
+  }
+
   window.Oficio = {
+    sola, enlaceSola,
     h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma, enElMinuto, compartir,
     pagina(que, alPintar) {
       cajas = que; al = alPintar || null;
+      if (sola) dejarSola();
       BAEvento.on(pintar);
       if (!que.corte) setInterval(conexion, 3000); // una página con su propio aviso no lleva los dos
       // Un celular que vuelve de estar bloqueado: se le da tiempo a preguntar de nuevo.

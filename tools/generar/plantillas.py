@@ -266,7 +266,7 @@ def copiar_medios(dest):
         shutil.copy(os.path.join(MEDIOS, f), os.path.join(dest, "Media", f))
 
 
-SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa")  # en español: T al comparar
+SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa", "Para la sala", "El orden de hoy")  # en español: T al comparar
 
 
 def con_placa(escenas):
@@ -302,7 +302,10 @@ def con_bandera(escenas):
     """La bandera arriba de todo en cada escena. Es UNA fuente compartida (mismo nombre):
     se carga una vez. No va en una capa DSK: una escena o fuente en el DSK se compone
     sobre negro opaco (Composicion: background=black) y tapaba el programa."""
+    de_sala = {T(x) for x in ("Para la sala", "El orden de hoy")}  # van solas al proyector
     for e in escenas:
+        if e["name"] in de_sala:
+            continue
         e["sources"] = [x for x in e["sources"] if x.get("name") != T("Bandera")] + [bandera()]
     return escenas
 
@@ -319,6 +322,12 @@ def pdf():
 
 def escena(nombre, fuentes, carpeta=""):
     return {"name": T(nombre), "folder": carpeta, "sources": fuentes}
+
+
+def escenas_de_sala():
+    """Para el proyector del templo: la letra y el orden de hoy (los llena el cancionero)."""
+    return [escena("Para la sala", [grafico("Letra en la sala", "letra-sala")]),
+            escena("El orden de hoy", [grafico("Orden de hoy", "orden-celebracion")])]
 
 
 def escenas_base(titulo):
@@ -421,6 +430,11 @@ def p(titulo, extra_escenas, bloques, padron=None, discursos=None, oficio=None):
     return {"titulo_evento": T(titulo), "escenas": extra_escenas, "bloques": bloques, "padron": padron or [],
             "oficio": oficio,
             "discursos": {k: T(v) for k, v in (discursos or {}).items()}}
+
+
+def mural():
+    """La escena del mural de nombres (assets/graficos/mural-egresados): lo llena la lista del acto."""
+    return escena("Mural", [fondo(), grafico("Mural", "mural-egresados")])
 
 
 def nombres_del_acto():
@@ -559,7 +573,8 @@ def escenarios():
         escena("Escenario", [camara(), zocalo(),
                              fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
         escena("Egresados", [camara(), zocalo()]),
-        escena("Plano general", [camara(), zocalo()])], [
+        escena("Plano general", [camara(), zocalo()]),
+        mural()], [
         apertura("‹Acto›"),
         bloque("Himno y banderas", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
         bloque("Palabras de autoridades", [c_zocalo("‹Autoridad 1›", "‹Cargo›"), c_nota("Discurso", 600),
@@ -571,7 +586,7 @@ def escenarios():
     E["ceremonia"] = p("‹Celebración›", [
         escena("Al frente", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
         escena("Lectura", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
-        escena("Plano general", [camara(), grafico("Letra", "letra", (0.05, 0.70))])], [
+        escena("Plano general", [camara(), grafico("Letra", "letra", (0.05, 0.70))])] + escenas_de_sala(), [
         bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
                                     c_espera("Confirmá que está todo listo para empezar")]),
         bloque("Bienvenida", [c_escena("Plano general"), c_canto("‹Canto para empezar›"),
@@ -651,7 +666,7 @@ def escenarios():
         cierre()], gente(12, "alumno", prefijo="Alumno"))
     E["misa"] = p("‹Misa›", [
         escena("Altar", [camara(), grafico("Letra", "letra", (0.05, 0.70))]),
-        escena("Ambón", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])], [
+        escena("Ambón", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])] + escenas_de_sala(), [
         bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
                                     c_espera("Confirmá que está todo listo para empezar")]),
         bloque("Ritos iniciales", [c_escena("Altar"), c_canto("Canto de entrada"), c_nota("Saludo y acto penitencial", 300)]),
@@ -664,7 +679,7 @@ def escenarios():
         bloque("Despedida", [c_nota("Avisos parroquiales y bendición", 180), c_canto("Canto de salida"), c_escena("Cierre", seg=15)])])
     E["culto"] = p("‹Culto›", [
         escena("Banda", [camara(), grafico("Letra", "letra", (0.05, 0.70))]),
-        escena("Mensaje", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])], [
+        escena("Mensaje", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])] + escenas_de_sala(), [
         apertura("‹Culto›"),
         bloque("Alabanza", [c_escena("Banda"), c_canto("‹Canción 1›"), c_nota("‹Canción 1›", 300), c_canto("‹Canción 2›"),
                             c_nota("‹Canción 2›", 300)]),
@@ -677,7 +692,7 @@ def escenarios():
         escena("Al frente", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
         escena("Entrada", [camara("Cámara")]),
         escena("Familia lejos", [fondo(), sala("guest", 1, "Invitado 1", (0, 0, 0.5, 1)),
-                                 sala("guest", 2, "Invitado 2", (0.5, 0, 0.5, 1))])], [
+                                 sala("guest", 2, "Invitado 2", (0.5, 0, 0.5, 1))])] + escenas_de_sala(), [
         bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
                                     c_espera("Confirmá que está todo listo para empezar")]),
         bloque("Entrada", [c_escena("Entrada"), c_placa("‹Nombre› y ‹Nombre›", "‹Fecha y lugar›"),
@@ -722,6 +737,7 @@ def escenarios():
         escena("Escenario", [camara(), zocalo(), fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
         escena("Egresados", [camara(), zocalo()]),
         escena("Plano general", [camara(), zocalo()]),  # para quien no tiene permiso de imagen
+        mural(),
         escena("Fotos", [fondo(), pdf()])], [
         apertura("‹Colación de grado›"),
         bloque("Banderas e Himno", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),

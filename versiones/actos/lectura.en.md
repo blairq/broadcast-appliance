@@ -21,7 +21,10 @@ At a school ceremony, the same person usually plays the anthem, looks for the ne
 - **Choose what each screen in the hall shows.** The stage, the names or the title of the ceremony.
 - **Look after the families who could not come.** Schedule the YouTube live event days before. The ceremony's page
   tells them how many names are left until theirs, and can alert them with a sound.
-- **Give each family their moment.** At the end, split one video per graduate or send them the exact minute.
+- **Build up a wall of names.** Each graduate joins those who have already gone up, in the hall, on the stream and on
+  the page.
+- **Give each family their moment.** At the end, split one video per graduate, get the sharpest photos from the
+  recording or send them the exact minute.
 - **Ask for what you need in plain words.** "Set up the graduation with the list of graduates", "Write the
   closing words". The built-in assistant sets it up.
 

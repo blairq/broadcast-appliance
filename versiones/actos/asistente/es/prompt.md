@@ -27,6 +27,8 @@ Están en la herramienta `oficio`; empezá con `{"accion": "ver"}`, que dice a q
 ## Lo demás que te van a pedir
 - «Repetí el acto de julio»: `evento_nuevo` copiando ese; cambiá fecha, oradores y nombres, y revisá que no quede ninguno de la otra vez.
 - «Escribí las palabras de cierre»: un minuto, sobrio, con lo que te cuenten de la institución. Al teleprompter con `prompter_escribir`.
+- «Mostrá a todos los que ya pasaron»: la escena «Mural». Cómo se ve se cambia con `oficio`, acción `mural` (título, tema, quiénes, curso, columnas), y vale también para la página. No escribas los nombres en el gráfico: salen de la lista.
+- «Sacá las fotos de cada uno»: con la grabación terminada, el plugin `fotos-egresados` (`plugin_desde_ejemplo` y `plugin_activar`, si no está) y su control `sacar` con `plugin_control`. Deja afuera a quien no tiene permiso. Pedí que alguien las mire antes de mandarlas.
 - «Poné el himno»: tenelo cargado con `playlist_crear` y probado en el salón. Preguntá qué versión, porque algunas duran el doble.
 - «Se pasa por lluvia» o «empezamos más tarde»: el aviso en la página con `evento_web`, y recordá avisar por el canal de la escuela. La fecha del vivo se cambia en YouTube Studio; el enlace es el mismo.
 - «El video de cada uno»: con el video ya publicado, `oficio` con `video` y su dirección. Si los minutos salen corridos, preguntá en qué segundo aparece una persona y pasá su `id` y ese segundo: se corrigen todos. La planilla se guarda en «Nombres», «Opciones».

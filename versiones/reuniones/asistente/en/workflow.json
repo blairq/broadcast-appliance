@@ -216,6 +216,34 @@
           "comprueba": "The figures can be read from the other end of the table."
         },
         {
+          "id": "tapar",
+          "nombre": "Cover what must not be seen",
+          "quien": [
+            "organiza",
+            "cliente"
+          ],
+          "pantalla": "Show",
+          "que": "If you will share your screen, silence the computer's notifications and cover the corner where they appear. Also cover a column of prices or a name. Do it in each scene that has your screen.",
+          "toca": "Drag over the picture, or “Top right (Mac)” and “Bottom right (Windows)”.",
+          "resultado": "Neither outside people nor the recording see that part.",
+          "comprueba": "In the picture, the covered part is a plain rectangle. Ask someone outside what they see there."
+        },
+        {
+          "id": "tablero",
+          "nombre": "Put the current topic on screen",
+          "quien": [
+            "organiza",
+            "remoto",
+            "gerente",
+            "lee"
+          ],
+          "pantalla": "Show",
+          "que": "Show in the picture what is being discussed, until what time and what comes next. It fills itself from the topics. If anyone watches on a phone, make the text larger.",
+          "toca": "“Current topic”. Then the side, the text size and the board theme.",
+          "resultado": "Anyone who joins late or cannot hear knows the topic without asking.",
+          "comprueba": "When the first topic starts it appears in the picture, and it does not cover any face."
+        },
+        {
           "id": "transmision_senal",
           "nombre": "Only if you stream: start with the card",
           "quien": [
@@ -385,6 +413,20 @@
       "nombre": "If something goes wrong",
       "pasos": [
         {
+          "id": "se_vio_algo",
+          "nombre": "Something private is on screen",
+          "quien": [
+            "organiza",
+            "cliente"
+          ],
+          "pantalla": "Show",
+          "cuando": "An email, a password or a price appears on the shared screen.",
+          "que": "First switch to the room scene: it is the quickest way. Then cover that part, and only then go back to the screen. What was already recorded is not covered: note the time so you can cut it.",
+          "toca": "Another scene, in the strip at the bottom of “Work”. Then drag over the picture under “Show”.",
+          "resultado": "It is off screen within a second.",
+          "comprueba": "The screen is back with that part covered."
+        },
+        {
           "id": "no_entra",
           "nombre": "Someone cannot join",
           "quien": [
@@ -538,7 +580,7 @@
           ],
           "pantalla": "Work",
           "que": "In the last five minutes, read each task with its name and date. Each person says “yes” or corrects it right there.",
-          "toca": "The “What we agree” list.",
+          "toca": "The “What we agree” list. For everyone to read it, “Who does what” under “Show”.",
           "resultado": "Nobody leaves without knowing who does what.",
           "comprueba": "There is no “incomplete” left above the list."
         },

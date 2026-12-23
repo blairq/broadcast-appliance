@@ -15,6 +15,9 @@ Guiada {
     readonly property var cartelera: Studio.oficio && Studio.oficio.vista && Studio.oficio.vista.privado ? Studio.oficio.vista : null
     readonly property var puestoActual: cartelera ? Array.from(cartelera.puestos).find(p => p.id === puesto) || (cartelera.puestos.length === 1 ? cartelera.puestos[0] : null) : null
 
+    /// La hoja del aviso, desde el botón de abajo (la abre trabajo/Avisos.qml).
+    signal escribirAviso()
+
     function hacer(accion, datos) { const e = Studio.oficio.hacer(accion, datos); if (e) Studio.notify(e, "error") }
     function mirarTeles(superficies) {
         const ahora = {}, nombres = cartelera ? Array.from(cartelera.pantallas).map(p => p.nombre) : []
@@ -69,23 +72,22 @@ Guiada {
     trabajo: ({
         izquierda: ["Turnos"], centro: ["Precios", "Teles", "Instalacion", "Programa"], derecha: ["Avisos"],
         titulos: { Programa: qsTr("Imágenes y videos"), Precios: qsTr("Precios"), Teles: qsTr("Teles"), Instalacion: qsTr("Puesta en marcha"), Turnos: qsTr("Turnos"), Avisos: qsTr("Avisos") },
-        enVivo: false,
+        enVivo: false, grabar: false,
         empezar: qsTr("Mostrar los carteles"), seguir: qsTr("Siguiente"),
-        // Con turnos, el botón llama al que sigue; sin turnos, pasa el cartel, como siempre.
+        // Con turnos, el botón llama al que sigue; sin turnos, escribe un aviso, que va a todas las teles.
         principal: () => lugar.cartelera && lugar.cartelera.puestos.length > 0
             ? { texto: lugar.puestoActual ? qsTr("Llamar al siguiente: %1").arg(lugar.puestoActual.nombre) : qsTr("Elegí desde dónde llamás"), icono: "→", activo: true,
                 confirmar: "", hace: () => lugar.puestoActual ? lugar.hacer("turno_siguiente", { puesto: lugar.puestoActual.id }) : desdeDonde.popup(),
                 anterior: lugar.cartelera.turno ? { texto: qsTr("Uno atrás"), hace: () => lugar.hacer("turno_anterior", {}) } : null }
-            : null,
+            : { texto: qsTr("Escribir un aviso"), icono: "+", activo: lugar.cartelera !== null, confirmar: "", hace: () => lugar.escribirAviso(), anterior: null },
         pedido: qsTr("Subí todos los precios un 5 por ciento")
     })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Lo que se hace una sola vez, para que después ande solo."),
           piezas: [
-            { que: "trabajo:Instalacion", titulo: qsTr("Puesta en marcha"), ancho: 3 },
-            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus lugares"), ancho: 2 },
-              { que: "control:PanelPlaylist", titulo: qsTr("Videos e imágenes"), ancho: 2 } ] ] },
+            [ { que: "trabajo:Instalacion", titulo: qsTr("Puesta en marcha"), alto: 5 },
+              { que: "control:PanelPlaylist", titulo: qsTr("Videos e imágenes"), alto: 2 } ] ] },
         { titulo: qsTr("Pantallas"),
           ayuda: qsTr("Una por cada televisor del lugar. Elegí qué muestra y ponela en su tele."),
           piezas: [
@@ -100,11 +102,10 @@ Guiada {
             { que: "trabajo:Precios", ancho: 5 },
             { que: "trabajo:Avisos", titulo: qsTr("Avisos"), ancho: 2 } ] },
         { titulo: qsTr("Funcionando"),
-          ayuda: qsTr("Con «Siguiente» pasa el cartel que sigue. También podés tocar una escena."),
+          ayuda: qsTr("Con una mirada alcanza. Las teles van solas; acá también se maneja la pantalla enchufada a esta computadora."),
           piezas: [
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-              { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
-              { que: "tarjeta:Carrusel", titulo: qsTr("Láminas"), ancho: 2 } ] ] }
+            { que: "trabajo:Teles", ancho: 3 },
+            [ { que: "programa", titulo: qsTr("La pantalla enchufada"), ancho: 2 },
+              { que: "escenas", titulo: qsTr("Qué se ve en ella"), ancho: 2 } ] ] }
     ]
 }

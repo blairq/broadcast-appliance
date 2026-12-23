@@ -726,7 +726,6 @@ std::string lectura(const json& d) {
     return t;
 }
 
-/// Lo que ve quien opera: cada persona con sus avisos, quién va y quiénes siguen.
 /// La parte de la grabación de cada uno, para separar su video: hasta que se nombra a quien sigue.
 json cortes(const json& d) {
     const std::int64_t antes = num(d["opciones"], "antesSeg", 8);
@@ -738,6 +737,10 @@ json cortes(const json& d) {
     std::stable_sort(l.begin(), l.end(), [](const auto& x, const auto& y) {
         return num(*x.first, "llamadoMs") < num(*y.first, "llamadoMs");
     });
+    const auto trasSinPermiso = [&l](std::size_t i) {
+        return i > 0 && txt(*l[i - 1].first, "imagen") == "no" &&
+               txt(*l[i - 1].first, "grabaArchivo") == txt(*l[i].first, "grabaArchivo");
+    };
     json salida = json::array();
     for (std::size_t i = 0; i < l.size(); ++i) {
         const json& p = *l[i].first;
@@ -753,12 +756,26 @@ json cortes(const json& d) {
                           {"grupo", (*l[i].second)["titulo"]},
                           {"imagen", p["imagen"]},
                           {"archivo", p["grabaArchivo"]},
-                          {"desde", std::max<std::int64_t>(0, desde - antes)},
+                          {"nombrado", desde},
+                          // Quien pasó antes y no tiene permiso de imagen no puede quedar en el video de otro.
+                          {"desde", trasSinPermiso(i) ? desde : std::max<std::int64_t>(0, desde - antes)},
                           {"hasta", hasta}});
     }
     return salida;
 }
 
+/// Cómo se ve el mural: lo mismo para la escena (assets/graficos/mural-egresados) y para la página.
+json mural(const json& d) {
+    const json& o = d["opciones"];
+    const std::string tema = txt(o, "muralTema");
+    return {{"titulo", txt(o, "muralTitulo")},
+            {"tema", tema.empty() ? "igual" : tema},
+            {"quienes", txt(o, "muralQuienes") == "todos" ? "todos" : "nombrados"},
+            {"grupo", txt(o, "muralGrupo")},
+            {"columnas", num(o, "muralColumnas")}};
+}
+
+/// Lo que ve quien opera: cada persona con sus avisos, quién va y quiénes siguen.
 json delOperador(const json& d) {
     std::map<std::string, int> veces;
     for (const json& g : d["grupos"])
@@ -821,6 +838,7 @@ json delOperador(const json& d) {
     salida["faltanSeg"] = static_cast<std::int64_t>(ps.size()) * num(d["opciones"], "segundosPorNombre", 40);
     salida["lectura"] = lectura(d);
     salida["cortes"] = cortes(d);
+    salida["mural"] = mural(d);
     return salida;
 }
 
@@ -880,6 +898,7 @@ json publica(const json& d) {
             {"total", total},
             {"van", van},
             {"segundosPorNombre", num(d["opciones"], "segundosPorNombre", 40)},
+            {"mural", mural(d)},
             {"video", txt(d["video"], "url")}};
 }
 
@@ -1177,6 +1196,24 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             o["segundosPorNombre"] = std::clamp<std::int64_t>(num(a, "segundosPorNombre"), 5, 600);
         if (a.contains("antesSeg")) o["antesSeg"] = std::clamp<std::int64_t>(num(a, "antesSeg"), 0, 60);
         if (a.contains("locutor")) o["locutor"] = si(a, "locutor", true);
+    } else if (accion == "mural") {
+        json& o = d["opciones"];
+        if (a.contains("tema")) {
+            const std::string v = txt(a, "tema");
+            if (v != "igual" && v != "patio" && v != "otono" && v != "primavera" && v != "gala")
+                return traducir("oficio", "tema: igual, patio, otono, primavera o gala.");
+            o["muralTema"] = v;
+        }
+        if (a.contains("quienes")) o["muralQuienes"] = txt(a, "quienes") == "todos" ? "todos" : "nombrados";
+        if (a.contains("titulo")) o["muralTitulo"] = prolijo(txt(a, "titulo"));
+        if (a.contains("columnas")) o["muralColumnas"] = std::clamp<std::int64_t>(num(a, "columnas"), 0, 8);
+        if (a.contains("grupo")) {
+            const std::string v = txt(a, "grupo");
+            if (!v.empty() && std::none_of(d["grupos"].begin(), d["grupos"].end(),
+                                           [&](const json& g) { return seLlaman(g) && txt(g, "id") == v; }))
+                return traducir("oficio", "Ese grupo no está.");
+            o["muralGrupo"] = v;
+        }
     } else {
         return noConozco(accion);
     }
@@ -1240,9 +1277,10 @@ json archivo(const json& d, const std::string& cual, const Momento&) {
     return nullptr;
 }
 
-json vista(const json& d, const Momento&) {
+json vista(const json& d, const Momento& m) {
     json v = publica(d);
     v["privado"] = delOperador(d);
+    v["privado"]["tema"] = m.tema;
     return v;
 }
 
@@ -1260,6 +1298,21 @@ json rotulos(const json& v) {
         r.push_back({{"grafico", "zocalo"}, {"valores", {{"nombre", p["nombre"]}, {"cargo", abajo}}}});
     } else {
         r.push_back({{"ocultar", "zocalo"}});
+    }
+    // El mural se dibuja solo si una escena lo tiene. En un ensayo también: es para verlo.
+    if (num(pr, "total") > 0) {
+        json personas = json::array();
+        for (const json& g : pr["grupos"])
+            for (const json& q : g["personas"])
+                if (si(q, "seLlama"))
+                    personas.push_back({{"n", q["nombre"]}, {"g", g["id"]}, {"t", g["titulo"]},
+                                        {"ya", txt(q, "estado") == "llamado"}, {"id", q["id"]}});
+        json valores = pr["mural"];
+        if (txt(valores, "tema") == "igual") valores["tema"] = txt(pr, "tema");
+        valores["columnas"] = std::to_string(num(valores, "columnas"));
+        valores["personas"] = personas.dump(-1, ' ', false, json::error_handler_t::replace);
+        valores["actual"] = p.is_object() && si(p, "seLlama") ? txt(p, "id") : "";
+        r.push_back({{"grafico", "mural-egresados"}, {"valores", valores}});
     }
     // El locutor lee siempre lo mismo que se ve. Hasta que se lo pasan, el atril tiene sus palabras de apertura.
     if (si(pr["opciones"], "locutor", true) && si(pr, "atril") && num(pr, "total") > 0)
@@ -1298,6 +1351,9 @@ json acciones() {
         {"reiniciar", "nadie nombrado todavía"},
         {"video", "url del video publicado; id y seg (en qué segundo aparece esa persona) corrigen el minuto "
                   "de todos"},
+        {"mural", "cómo se ve el mural de egresados, en la escena y en la página: titulo, tema (igual al elegido, "
+                  "patio, otono, primavera o gala), quienes (nombrados: se van sumando; todos: los que faltan, "
+                  "apagados), grupo (id, o vacío para todos), columnas (0 = solas)"},
         {"opciones", "publicar (nada|inicial|completo: qué nombres ve la familia en la página), "
                      "segundosPorNombre, antesSeg, locutor, "
                      "escenaEntrega, escenaSinImagen, pagina"}};

@@ -91,9 +91,27 @@ void precios() {
     CHECK(c.hacer("precio", {{"id", "Agua"}, {"precio", "US$ 2"}}, m) && c.precio("Agua", m) == "US$ 2", "con su signo, manda lo escrito");
     CHECK(c.hacer("item", {{"lista", "Bebidas"}, {"nombre", "Soda"}, {"precio", "1500"}}, m) && c.precio("Soda", m) == "$ 1.500", "uno nuevo sale como sus vecinos");
     Local e;
+    CHECK(c.hacer("importar", {{"texto", "# Desayuno\nMedialuna\t1350\nAlfajor\t1500"}}, m) && c.precio("Medialuna", m) == "$ 1.350" && c.precio("Alfajor", m) == "$ 1.500",
+          "un número solo, como sale de una planilla, toma la forma de los demás");
+    CHECK(c.hacer("quitar", {{"id", c.datos["listas"][0]["items"].back()["id"]}}, m) && c.hacer("importar", {{"texto", "# Desayuno\nMedialuna $ 1.300"}}, m), "y como estaba");
     CHECK(e.hacer("importar", {{"texto", "# Menu\nLatte | €3.50\nCake | €4.00"}}, m) && e.hacer("precio", {{"id", "Latte"}, {"precio", "4"}}, m) && e.precio("Latte", m) == "€4.00" &&
               e.hacer("precio", {{"id", "Latte"}, {"precio", "3,8"}}, m) && e.precio("Latte", m) == "€3.80",
           "con centavos, y con la coma o el punto del teclado");
+}
+
+void pegado() {
+    Local c;
+    const auto m = a(23, 9, 0);
+    CHECK(c.hacer("importar", {{"texto", "Desayuno:\n- Medialuna $ 900\n• Tostado $ 5.900\n# Kiosco\nProducto\tDetalle\tPrecio\nAgua\t500 ml\t$ 1.900\n# Agenda\nYoga 18:00\nBiblioteca\nTorneo\tsábado 9 h"}}, m), "de un mensaje y de una planilla");
+    const json& l = c.datos["listas"];
+    CHECK(l.size() == 3 && l[0]["titulo"] == "Desayuno" && l[0]["items"].size() == 2 && l[0]["items"][1]["nombre"] == "Tostado", "títulos con dos puntos y viñetas");
+    CHECK(l[1]["items"].size() == 1 && l[1]["items"][0]["detalle"] == "500 ml" && l[1]["items"][0]["precio"] == "$ 1.900", "tres columnas, sin el encabezado");
+    CHECK(l[2]["items"][0]["nombre"] == "Yoga" && l[2]["items"][0]["precio"] == "18:00", "una agenda, con su hora");
+    CHECK(c.hacer("lista", {{"id", "Kiosco"}, {"guardada", true}}, m), "una lista se guarda sin mostrarla");
+    const json v = buscar("cartelera")->vista(c.datos, m);
+    CHECK(v["listas"].size() == 2 && v["privado"]["guardadas"][0]["titulo"] == "Kiosco" && v.dump().find("«Kiosco»") == std::string::npos, "guardada, solo la ve la ventana");
+    CHECK(c.hacer("precio", {{"id", "Agua"}, {"precio", "2000"}}, m) && c.hacer("lista", {{"id", "Kiosco"}, {"guardada", false}}, m) && buscar("cartelera")->vista(c.datos, m)["listas"].size() == 3, "se corrige guardada y después se muestra");
+    CHECK(c.hacer("ajustar", {{"porcentaje", 10}}, m) && c.precio("Torneo", m) == "sábado 9 h" && c.precio("Yoga", m) == "18:00", "un aumento no toca las horas");
 }
 
 void aumento() {
@@ -178,6 +196,12 @@ void pantallas() {
     CHECK(c.vista(m)["privado"]["faltan"].size() == 2, "Bebidas no está en ninguna tele");
     CHECK(!c.hacer("pantalla", {{"nombre", "Fondo"}, {"muestra", "vivo"}, {"vivo", "youtube"}}, m), "un vivo sin enlace");
     CHECK(!c.hacer("pantalla", {{"nombre", "Fondo"}, {"listas", {"Cena"}}}, m), "una lista que no está");
+    const std::string tele = c.datos["pantallas"][0]["id"];
+    CHECK(c.hacer("pantalla", {{"id", tele}, {"fotos", {"logo-a1b2.webp", "logo-c3.png"}}, {"voz", true}}, m), "fotos del local y el turno hablado");
+    CHECK(c.datos["pantallas"][0]["fotos"].size() == 2 && c.datos["pantallas"][0]["voz"] == true, "quedan en esa tele");
+    for (const char* mala : {"../clave.png", "https://x.com/a.png", "a.html", "", "a/b.png"})
+        CHECK(!c.hacer("pantalla", {{"id", tele}, {"fotos", {mala}}}, m), "una foto es un archivo de la página, nada más");
+    CHECK(c.hacer("pantalla", {{"id", tele}, {"segundos", 20}}, m) && c.datos["pantallas"][0]["fotos"].size() == 2, "cambiar otra cosa no las saca");
     CHECK(c.hacer("quitar", {{"id", "l1"}}, m) && c.datos["pantallas"][0]["listas"].empty(), "quitar una lista la saca de las teles");
     CHECK(c.hacer("mover", {{"id", c.datos["listas"][0]["items"][0]["id"]}, {"lugar", 99}}, m), "mover más allá del final no rompe nada");
     CHECK(!c.hacer("quitar", {{"id", ""}}, m) && !c.hacer("volar", json::object(), m), "lo que no existe se dice");
@@ -198,6 +222,7 @@ void pantallas() {
 
 int main() {
     precios();
+    pegado();
     aumento();
     horarios();
     agotadosYAvisos();

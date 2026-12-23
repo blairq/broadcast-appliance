@@ -31,6 +31,15 @@ Guiada {
             action: function() { if (!Studio.aire.recording) Studio.emision.toggleRecording() }
         })
     }
+    /// El tablero de la imagen acompaña al tema de la ventana, salvo que le hayan elegido uno.
+    readonly property string temaDelTablero: Theme.tema ? Theme.tema.id : ""
+    onTemaDelTableroChanged: {
+        for (const f of Studio.rotulador ? Array.from(Studio.rotulador.fuentes) : []) {
+            if (f.grafico !== "tablero-reunion" || f.valores.sigue === "no" || temaDelTablero === "" || f.valores.tema === temaDelTablero) continue
+            Studio.rotulador.setValor(f.id, "tema", temaDelTablero)
+            Studio.rotulador.disparar(f.id, false)
+        }
+    }
     function terminar() {
         if (Studio.aire.recording) Studio.emision.toggleRecording()
         if (enMarcha) corridaVm.parar()
@@ -93,6 +102,11 @@ Guiada {
               { que: "trabajo:Lectura", titulo: qsTr("Subtítulos"), ancho: 3, alto: 2 } ],
             [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 },
               { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 } ] ] },
+        { titulo: qsTr("Mostrar"),
+          ayuda: qsTr("Poné a la vista el tema de ahora y tapá lo que no tiene que salir de tu pantalla."),
+          piezas: [
+            { que: "trabajo:Tapar", titulo: qsTr("Tapar una parte de la imagen"), ancho: 3 },
+            { que: "trabajo:Tablero", titulo: qsTr("Tablero de la reunión"), ancho: 2 } ] },
         { titulo: qsTr("Reunión"),
           ayuda: qsTr("Durante la reunión: un documento, otra escena o quién está del otro lado."),
           piezas: [

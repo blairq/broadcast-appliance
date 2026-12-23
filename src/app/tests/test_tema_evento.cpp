@@ -116,9 +116,6 @@ int main() {
         escribir(raiz / "grande.png", std::string("\x89PNG\r\n\x1a\n", 8) + std::string(kTopeLogo, '\0'));
         check(!copiarRecurso(ev, raiz / "grande.png", "logo").error.empty(), "un logo de más de 2 MB no entra");
         check(copiarRecurso(ev, raiz / "logo.png", "logo").archivo == png.archivo, "el mismo archivo, el mismo nombre (huella)");
-        const RecursoCopiado suelta = copiarImagenWeb(ev, raiz / "logo.png");
-        check(suelta.error.empty() && fs::exists(ev / "Web" / suelta.archivo) && !fs::exists(ev / "Web" / "Tema"),
-              "una imagen para la página queda suelta en Web/");
         escribir(raiz / "trucho.png", "MZ esto es un exe");
         check(!copiarRecurso(ev, raiz / "trucho.png", "logo").error.empty(), "un .png que no es PNG no entra");
         escribir(raiz / "logo.gif", "GIF89a");

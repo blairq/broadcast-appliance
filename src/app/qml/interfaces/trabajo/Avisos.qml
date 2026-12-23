@@ -11,6 +11,7 @@ BloqueCartelera {
     readonly property int viendose: avisos.filter(a => a.estado === "ahora").length
     dato: viendose > 0 ? qsTr("A la vista: %1").arg(viendose) : ""
 
+    Connections { target: raiz.ventana; ignoreUnknownSignals: true; function onEscribirAviso() { if (raiz.visible) hoja.abrir(null) } }
     GlassButton { Layout.fillWidth: true; implicitHeight: 44; letra: 15; text: qsTr("Escribir un aviso"); icon: "+"; enabled: raiz.v !== null; onClicked: hoja.abrir(null) }
     Vacio { visible: raiz.avisos.length === 0; texto: qsTr("Por ejemplo: «Hoy cerramos a las 14». Se saca solo cuando vos digas.") }
     ListView {

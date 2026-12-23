@@ -256,7 +256,14 @@
    "total": 20,
    "van": 7,
    "segundosPorNombre": 40,
-   "video": "https://youtu.be/aaaaaaaaaaa"
+   "video": "https://youtu.be/aaaaaaaaaaa",
+   "mural": {
+    "titulo": "Promoción 2026",
+    "tema": "igual",
+    "quienes": "nombrados",
+    "grupo": "",
+    "columnas": 0
+   }
   }
  }
 }

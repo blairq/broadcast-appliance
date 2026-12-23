@@ -79,7 +79,7 @@ Bloque {
         Mandado {
             icono: "◼"
             texto: raiz.ventana.tapado ? qsTr("Mostrar") : qsTr("Privacidad")
-            detalle: raiz.ventana.tapado ? qsTr("Nadie ve ni oye") : qsTr("Tapa todo")
+            detalle: raiz.ventana.tapado ? qsTr("Nadie ve ni oye") : raiz.ventana.retardo > 0 ? qsTr("Tapa y borra") : qsTr("Tapa todo")
             prendido: raiz.ventana.tapado
             onTocado: raiz.ventana.taparse()
         }

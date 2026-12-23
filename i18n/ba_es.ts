@@ -1269,6 +1269,25 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
     </message>
 </context>
 <context>
+    <name>Papeles</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/Papeles.qml" line="+57"/>
+        <source>%n credencial(es) en la carpeta del evento.</source>
+        <translation>
+            <numerusform>%n credencial en la carpeta del evento.</numerusform>
+            <numerusform>%n credenciales en la carpeta del evento.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n certificado(s) en la carpeta del evento.</source>
+        <translation>
+            <numerusform>%n certificado en la carpeta del evento.</numerusform>
+            <numerusform>%n certificados en la carpeta del evento.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>PastillaIA</name>
     <message numerus="yes">
         <location filename="../src/app/qml/controls/PastillaIA.qml" line="+37"/>
@@ -2307,7 +2326,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/evento</name>
     <message numerus="yes">
-        <location line="+298"/>
+        <location line="+300"/>
         <source>%n día %1 h</source>
         <translation>
             <numerusform>%n día %1 h</numerusform>
@@ -2323,7 +2342,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-288"/>
+        <location line="-290"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n página</numerusform>
@@ -2331,7 +2350,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+370"/>
+        <location line="+372"/>
         <source>%1 de %n integrante presente</source>
         <translation>
             <numerusform>%1 de %n integrante presente</numerusform>

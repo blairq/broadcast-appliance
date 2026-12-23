@@ -108,6 +108,29 @@
     }
     return caja;
   }
+  // Las fotos quedan en la memoria de la tele: sin red siguen pasando, y la que no se pudo bajar no deja un hueco.
+  const bajadas = new Map();
+  function fotos(p) {
+    const salen = [];
+    for (const archivo of p.fotos || []) {
+      let i = bajadas.get(archivo);
+      if (!i || (i.dataset.mal && Date.now() - i.dataset.mal > 60000)) {
+        i = el("img", "foto");
+        i.alt = "";
+        i.onerror = () => { i.dataset.mal = Date.now(); };
+        i.src = "/evento/" + encodeURIComponent(archivo);
+        bajadas.set(archivo, i);
+      }
+      if (i.complete && i.naturalWidth) salen.push({ clave: "f" + archivo, arma: () => i, foto: true });
+    }
+    return salen;
+  }
+  /// Una hoja, una foto, una hoja…: el precio no queda esperando a que pasen todas las fotos.
+  function intercalar(a, b) {
+    const salen = [];
+    for (let n = 0; n < Math.max(a.length, b.length); n++) salen.push(...a.slice(n, n + 1), ...b.slice(n, n + 1));
+    return salen;
+  }
   function hojaDeVivo(v) {
     if (v.tipo === "video") {
       const e = el("video", "marco");
@@ -143,8 +166,8 @@
       arma: () => hojaDeLista(h, ms),
     }));
     // Con listas, los avisos comunes van abajo; los urgentes, a pantalla entera entre hoja y hoja.
-    if (hojas.length) return hojas.concat(deAvisos(avisos.filter((a) => a.urgente)));
-    if (p.muestra === "avisos" && avisos.length) return deAvisos(avisos);
+    if (hojas.length) return intercalar(hojas, fotos(p)).concat(deAvisos(avisos.filter((a) => a.urgente)));
+    if (p.muestra === "avisos" && (avisos.length || fotos(p).length)) return intercalar(deAvisos(avisos), fotos(p));
     // Fuera de hora no queda en negro: el nombre del local y cuándo vuelve.
     const px = C.proxima(listas, r);
     const dias = [t("lunes"), t("martes"), t("miércoles"), t("jueves"), t("viernes"), t("sábado"), t("domingo")];
@@ -220,7 +243,7 @@
     timbre();
     const l = $("llamado");
     if (l) { l.classList.remove("suena"); void l.offsetWidth; l.classList.add("suena"); }
-    if (q.get("voz") === "1" && window.speechSynthesis) {
+    if (p.voz && window.speechSynthesis) {
       const v = new SpeechSynthesisUtterance(t("Turno") + " " + String(x.numero).split("").join(" ") + ". " + (x.puesto || ""));
       v.lang = estado.idioma || "es-AR"; v.rate = 0.9;
       setTimeout(() => speechSynthesis.speak(v), 1300);

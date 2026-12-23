@@ -15,12 +15,14 @@ El orden de hoy, las letras por estrofa y el silencio se manejan con `oficio`, s
 - Cargar un canto: `ponerCanto` con la letra, un renglón vacío entre estrofas y «Estribillo:» arriba del estribillo. `agregar: true` lo suma a hoy.
 - Cargar una lectura: `agregar` con `tipo: lectura`, `titulo`, `cita`, `fuente`, `quien` y `texto`. Un silencio es un `momento` con `quieto: true`. El título de cada momento sale en la página: si trae un nombre («Bautismo de Juana Pérez») y la página es abierta, avisalo antes de cargarlo.
 - `mostrar`, `siguiente`, `anterior`, `repetir` y `estribillo` salen en pantalla en el acto. En vivo, usalas solo si te lo piden en ese momento.
+- El proyector: `oficio` con `accion: sala` cambia cómo se ve la letra en el templo (`tema`, `tamano`, `fondo`, `letra`, `alineacion`). `transmision: false` la deja solo en la sala. En qué pantalla sale lo elige la persona en «La sala».
 
 ## Lo que más te van a pedir
 - «Buscá las lecturas del domingo»: preguntá qué calendario y qué traducción usan, buscalas para la fecha exacta, citá la fuente y cargalas. No las muestres.
 - «Agregá un canto»: pedí la letra o comprobá con ellos la que encontraste. Hay versiones distintas del mismo canto.
 - «Repetí la celebración anterior»: en «Preparar», «Repetir y abrir» la deja con la fecha que sigue y desde el principio. Si te lo piden a vos, `evento_nuevo` copiando la anterior, después `oficio` con `reiniciar`. Decí qué quedó igual y qué falta cambiar.
 - «Cambió la primera lectura»: `cambiar` con el texto nuevo. Si ya están en vivo, primero limpiá la pantalla y avisá cuándo está lista.
+- «No se lee desde el fondo»: `sala` con un `tamano` mayor (hasta 140) y, si hace falta, `tema: oscuro`.
 - «Están repitiendo»: `repetir` o `estribillo`, sin preguntar.
 - «Pasame el enlace para la familia»: el del vivo o el de la página, con `qr_mostrar` si lo quieren en una hoja.
 - «Cargá los avisos y los horarios»: `evento_web` con `accion: sitio` y la ficha en `info` (`avisos`, `proximos`, `lugar`, `colaborarTexto`).
