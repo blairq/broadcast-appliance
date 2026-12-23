@@ -262,7 +262,16 @@ bool VistasYMedicion::renderScenePreview(const std::string& canal, motor::Cuadro
     return m_.motor_->verUltimo(it->second.clave, out, serial);
 }
 
-void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, BroadcastEngine::Captura listo) {
+namespace {
+/// Una imagen RGBA con algo que ver (se mira uno de cada 7 píxeles).
+bool seVeAlgo(const std::vector<std::uint8_t>& rgba) {
+    for (std::size_t i = 0; i + 3 < rgba.size(); i += 28)
+        if (std::max({rgba[i], rgba[i + 1], rgba[i + 2]}) > 20) return true;
+    return false;
+}
+} // namespace
+
+void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, BroadcastEngine::Captura listo, bool soltarla) {
     std::string clave;
     int w = 0, h = 0;
     bool esEscena = false;
@@ -272,10 +281,15 @@ void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, Broa
         return;
     }
     ++capturasEnCurso_;
-    std::thread([this, clave, w, h, esEscena, listo = std::move(listo)]() {
+    std::thread([this, clave, w, h, esEscena, soltarla, listo = std::move(listo)]() {
         std::vector<std::uint8_t> rgba;
         int ancho = 0, alto = 0;
         const std::string err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
+        // Negra puede ser una escena que todavía arranca: esa sigue viva para el próximo intento.
+        if (soltarla && err.empty() && seVeAlgo(rgba)) {
+            std::lock_guard<std::mutex> lc(capturaMu_);
+            if (m_.motor_ && capturas_.erase(clave) > 0) m_.motor_->verSoltar(clave);
+        }
         listo(err.empty() ? std::string() : "captura: " + err, std::move(rgba), ancho, alto);
         --capturasEnCurso_;
     }).detach();
