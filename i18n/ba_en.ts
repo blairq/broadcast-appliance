@@ -657,12 +657,7 @@
         <translation>Check the order of the ceremony and position the cameras. On the day, everything is run from “Back to work”.</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Cortá la transmisión, dejá de grabar y separá el video de cada familia.</source>
-        <translation>End the stream, stop recording and split out each family&apos;s video.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+10"/>
         <source>El video de cada egresado</source>
         <translation>Each graduate&apos;s video</translation>
     </message>
@@ -778,7 +773,12 @@
         <translation>Finish</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+1"/>
+        <source>Cortá la transmisión, dejá de grabar y separá el video y las fotos de cada egresado.</source>
+        <translation>End the stream, stop recording and split out each graduate&apos;s video and photos.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Grabación y transmisión</source>
         <translation>Recording and streaming</translation>
     </message>
@@ -21375,11 +21375,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+6"/>
+        <location line="+217"/>
         <source>Todos</source>
         <translation>All</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-217"/>
         <source>Para mirar: %1</source>
         <translation>To check: %1</translation>
     </message>
@@ -21650,6 +21651,86 @@ Benjamin Archer</translation>
         <location line="+2"/>
         <source>El locutor lee los nombres en el teleprompter</source>
         <translation>The announcer reads the names on the teleprompter</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mural de egresados</source>
+        <translation>Graduate wall</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Los nombres se van sumando a medida que cada uno recibe su diploma. Se ve en la escena «Mural» y en la página de las familias.</source>
+        <translation>Names are added as each graduate receives their diploma. It shows in the “Mural” scene and on the families&apos; page.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Título del mural</source>
+        <translation>Title of the wall</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Promoción 2026</source>
+        <translation>Class of 2026</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tema del mural</source>
+        <translation>Theme of the wall</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El mismo del programa</source>
+        <translation>Same as the program</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Patio</source>
+        <translation>Courtyard</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Otoño</source>
+        <translation>Autumn</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Primavera</source>
+        <translation>Spring</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Gala</source>
+        <translation>Gala</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quiénes se ven en el mural</source>
+        <translation>Who shows on the wall</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quienes ya pasaron</source>
+        <translation>Those already called</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Todos, y se van encendiendo</source>
+        <translation>Everyone, lighting up in turn</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Curso</source>
+        <translation>Class</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Columnas</source>
+        <translation>Columns</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Las que hagan falta</source>
+        <translation>As many as needed</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -32255,7 +32336,9 @@ Add images from the Files tab.</translation>
         <source>Acá va la letra,
 un renglón por verso,
 para cantar todos</source>
-        <translation type="unfinished"></translation>
+        <translation>The lyrics go here,
+one line at a time,
+for everyone to sing</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -36572,17 +36655,17 @@ para cantar todos</source>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n credencial(es) en la carpeta del evento.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n badge in the event folder.</numerusform>
+            <numerusform>%n badges in the event folder.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n certificado(s) en la carpeta del evento.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n certificate in the event folder.</numerusform>
+            <numerusform>%n certificates in the event folder.</numerusform>
         </translation>
     </message>
     <message>
@@ -46086,7 +46169,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>The interface froze for %1 s; the broadcast kept going</translation>
     </message>
     <message>
-        <location line="+242"/>
+        <location line="+243"/>
         <source>Guardado</source>
         <translation>Saved</translation>
     </message>
@@ -46096,7 +46179,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>Couldn&apos;t save: %1</translation>
     </message>
     <message>
-        <location line="-372"/>
+        <location line="-373"/>
         <source>Se restauró lo que estaba al aire antes del corte (placa o negro)</source>
         <translation>What was on air before the outage was restored (slate or black)</translation>
     </message>
@@ -51682,7 +51765,32 @@ Listens to:
 <context>
     <name>VideosNombres</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/VideosNombres.qml" line="+19"/>
+        <location filename="../src/app/qml/interfaces/trabajo/VideosNombres.qml" line="+20"/>
+        <source>%1 pasó muy rápido para sacarle una foto sin mostrar a otra persona.</source>
+        <translation>%1 went by too quickly to take a photo without showing someone else.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El momento de %1 está oscuro.</source>
+        <translation>%1&apos;s moment is too dark.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dejá de grabar para sacar las fotos.</source>
+        <translation>Stop recording to get the photos.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No se pudo con %1: %2</source>
+        <translation>Could not do %1: %2</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Fotos de egresados</source>
+        <translation>Graduate photos</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Egresados</source>
         <translation>Graduates</translation>
     </message>
@@ -51708,11 +51816,39 @@ Listens to:
     </message>
     <message>
         <location line="+2"/>
+        <location line="+8"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="-2"/>
+        <source>Sacar las mejores fotos</source>
+        <translation>Get the best photos</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Preparando…</source>
+        <translation>Getting ready…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <source>Fotos de %1 de %2</source>
+        <translation>Photos of %1 of %2</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Están en %1</source>
+        <translation>They are in %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hasta tres por persona, las más nítidas de su momento. Elegí vos: no mira si alguien cerró los ojos.</source>
+        <translation>Up to three per person, the sharpest of their moment. You choose: it does not check for closed eyes.</translation>
+    </message>
+    <message>
+        <location line="+30"/>
         <source>Sin permiso de imagen: no se separa</source>
         <translation>No image permission: not split</translation>
     </message>
@@ -105756,32 +105892,32 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+66"/>
         <source>Aprobado</source>
-        <translation type="unfinished">Passed</translation>
+        <translation>Passed</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Rechazado</source>
-        <translation type="unfinished">Rejected</translation>
+        <translation>Rejected</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Empate</source>
-        <translation type="unfinished"></translation>
+        <translation>Tie</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sin votos</source>
-        <translation type="unfinished"></translation>
+        <translation>No votes</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Resultó elegido: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Elected: %1</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Elección hecha</source>
-        <translation type="unfinished"></translation>
+        <translation>Election held</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -105831,7 +105967,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+0"/>
         <source>Abstención</source>
-        <translation type="unfinished">Abstain</translation>
+        <translation>Abstain</translation>
     </message>
     <message>
         <location filename="../src/app/oficio/Acuerdos.cpp" line="+164"/>
@@ -106414,7 +106550,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location filename="../src/app/oficio/Acreditacion.cpp" line="-279"/>
         <location filename="../src/app/oficio/Agenda.cpp" line="-87"/>
-        <location filename="../src/app/oficio/Nombres.cpp" line="+926"/>
+        <location filename="../src/app/oficio/Nombres.cpp" line="+945"/>
         <location line="+34"/>
         <source>Falta el nombre.</source>
         <translation>The name is missing.</translation>
@@ -107023,18 +107159,18 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>ffmpeg did not start.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Nombres.cpp" line="-574"/>
+        <location filename="../src/app/oficio/Nombres.cpp" line="-593"/>
         <source>No encontré nombres. Pegá uno por renglón, o las columnas de la planilla.</source>
         <translation>No names found. Paste one per line, or the columns from the spreadsheet.</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+515"/>
+        <location line="+534"/>
         <source>Ese grupo ya no está.</source>
         <translation>That group is no longer there.</translation>
     </message>
     <message>
-        <location line="-204"/>
+        <location line="-223"/>
         <source>EN PANTALLA</source>
         <translation>ON SCREEN</translation>
     </message>
@@ -107054,7 +107190,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Nobody left to call.</translation>
     </message>
     <message>
-        <location line="+185"/>
+        <location line="+204"/>
         <source>Esa persona ya no está en la lista.</source>
         <translation>That person is no longer on the list.</translation>
     </message>
@@ -107089,7 +107225,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>publicar: nada, inicial or completo.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+14"/>
+        <source>tema: igual, patio, otono, primavera o gala.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Ese grupo no está.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <location line="+16"/>
         <location line="+21"/>
         <source>Grupo</source>
@@ -107162,7 +107308,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Each family&apos;s link</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+44"/>
         <source>Los nombres</source>
         <translation>The names</translation>
     </message>
@@ -116914,7 +117060,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The ceremony, live</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Para ver el acto y los nombres, entrá con el enlace completo que mandó la escuela.</source>
         <translation>To see the ceremony and the names, open the full link the school sent you.</translation>
     </message>
@@ -116924,12 +117070,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The programme</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-4"/>
         <source>Los egresados</source>
         <translation>The graduates</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>Las fotos</source>
         <translation>The photos</translation>
     </message>
