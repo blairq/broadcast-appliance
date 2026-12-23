@@ -49,6 +49,7 @@
 #include "medios/Playlist.hpp"
 #include "modulos/Modulos.hpp"
 #include "oficio/Cortador.hpp"
+#include "oficio/ProgramaChat.hpp"
 #include "platform/Herramientas.hpp"
 #include "platform/Paths.hpp"
 #include "programa/Programa.hpp"
@@ -579,6 +580,15 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     chatOverlay_ = std::make_unique<ChatOverlayRenderer>(cuentas_->youtube(), *conference_, cuentas_->twitch(),
                                                          cuentas_->facebook());
     marca("chatOverlay");
+    // El chat vota y se anota en los sorteos (oficio/ProgramaChat.hpp). Lo escrito antes de abrir no cuenta.
+    connect(oficio_.get(), &OficioViewModel::cambioDatos, this, [this](const QString& accion) {
+        if (accion == "votacion" || accion == "sorteo") pasarChatAlOficio(false);
+    });
+    connect(chatOverlay_.get(), &ChatOverlayRenderer::mensajesCambio, this, [this]() {
+        if (chatPendiente_ || !oficio::chat::escucha(oficio_->datos())) return;
+        chatPendiente_ = true; // de a medio segundo: un chat rápido no guarda el evento en cada mensaje
+        QTimer::singleShot(500, this, [this]() { chatPendiente_ = false, pasarChatAlOficio(true); });
+    });
     // El corte de luz (F1-11): la energía, la alarma «en batería» y la política.
     energia_ = std::make_unique<EnergiaAire>(EnergiaAire::Acciones{[&rt]() { return rt.cerrarGrabacionesPorEnergia(); },
                                                                    [&rt]() { rt.retomarGrabacionesPorEnergia(); },
@@ -1465,6 +1475,18 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
         return d.isValid() ? QDateTime(d, QTime(0, 0), huso).toMSecsSinceEpoch() : 0;
     };
     return m;
+}
+void StudioViewModel::pasarChatAlOficio(bool contar) {
+    QSet<QString> hay;
+    nlohmann::json nuevos = nlohmann::json::array();
+    for (const auto& m : chatOverlay_->collect()) {
+        hay.insert(m.key);
+        if (!chatVisto_.contains(m.key))
+            nuevos.push_back({{"source", m.source.toStdString()}, {"author", m.author.toStdString()},
+                              {"text", m.text.toStdString()}, {"role", m.role.toStdString()}});
+    }
+    chatVisto_ = std::move(hay);
+    if (contar && !nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
 }
 QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
 QObject* StudioViewModel::cortadorQml() const { return cortador_.get(); }

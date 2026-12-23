@@ -423,7 +423,8 @@ if(BA_APP_QT_OK)
         DEPENDE ba_app_comun ba_core Qt6::Core
         FUENTES oficio/Acreditacion.cpp oficio/Acuerdos.cpp oficio/Agenda.cpp oficio/Cancionero.cpp
                 oficio/Cartelera.cpp oficio/Clase.cpp oficio/Cortador.cpp oficio/Nombres.cpp
-                oficio/Oficio.cpp oficio/Programa.cpp oficio/Torneo.cpp)
+                oficio/Oficio.cpp oficio/Programa.cpp oficio/ProgramaChat.cpp
+                oficio/Torneo.cpp)
     ba_biblioteca_completa(ba_app_oficio oficio)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_oficio)
 

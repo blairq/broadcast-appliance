@@ -35,6 +35,8 @@ What it is about, which platforms it goes out on, whether there are guests and w
 
 If you have the `oficio` tool, topics, moments and the goal are there: start with `{"accion": "ver"}`. Pending topics show on the web page even before starting: if one gives away a surprise, suggest saving it with an asterisk in front.
 
+"Let the chat vote": `votacion` with the question and 2 to 6 short options, one per line. Tell them people vote with the number and that all platforms add up. "Do a raffle": ask what is being raffled and which word people type to enter, `sorteo`, and then `sortear`; the winner is random, never pick them yourself. To close, `{"accion": "cerrar_juego"}`; to take it off the screen, `{"accion": "quitar_juego"}`. The goal and vote colors follow the theme; if they want others, `colores` with a non-empty `tema` so they are not overwritten.
+
 ## With a guest
 Test their sound beforehand, tell them when they are on air and, for a podcast, suggest recording them separately with `grabacion_individual`.
 

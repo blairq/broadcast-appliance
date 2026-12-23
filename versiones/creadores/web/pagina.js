@@ -56,6 +56,25 @@
       sigue && h("p.despues", h("span", t("Sigue") + " "), limpio(sigue.titulo)),
     ];
   }
+  /// La votación o el sorteo del chat: lo mismo que está en la escena.
+  function juego(e, d) {
+    const j = d.juego;
+    if (!enVivo(e) || !j || !j.titulo) return null;
+    const abierto = j.estado === "abierto", falta = abierto && j.hastaMs > BAEvento.ahora();
+    const cierra = falta && h("p.queda", t("Cierra en") + " ", reloj(j.hastaMs, "0:00"));
+    if (j.tipo === "sorteo") return [
+      h("p.ceja", t("Sorteo")), h("p.meta-titulo", limpio(j.titulo)),
+      j.ganador ? [h("p.tema-ahora", limpio(j.ganador)), h("p.nota", llenar(t("Ganó entre %1 anotados"), j.total))]
+        : abierto ? [h("p.nota", t("Para participar, escribí en el chat:")), h("p.tema-ahora", limpio(j.palabra)), h("p.nota", llenar(t("Anotados: %1"), j.total)), cierra]
+        : h("p.nota", llenar(t("Anotados: %1"), j.total) + ". " + t("Ya no se anota nadie más.")),
+    ];
+    return [
+      h("p.ceja", abierto ? t("Votación abierta") : t("Así votaron")), h("p.meta-titulo", limpio(j.titulo)),
+      h("ol.votos", (j.opciones || []).map((o) => h("li" + (!abierto && o.gana ? ".gana" : ""),
+        h("span.barra-voto", { estilo: { width: o.parte + "%" }, "aria-hidden": "true" }), h("span.que", limpio(o.titulo)), h("b.num", o.parte + "%")))),
+      h("p.nota", abierto ? t("Votá escribiendo el número en el chat del video.") : llenar(t("Votos: %1"), j.total)), cierra,
+    ];
+  }
   function meta(e, d) {
     const m = d.meta;
     if (!m || !m.titulo) return null;
@@ -96,7 +115,7 @@
   }
 
   Oficio.pagina({
-    estado, espera, ahora, meta, mejor, noche,
+    estado, espera, ahora, juego, meta, mejor, noche,
     proximos: ficha.proximos, avisos: ficha.avisos, anteriores: ficha.anteriores, enlaces: ficha.enlaces,
     colaborar: ficha.colaborar, auspiciantes: ficha.auspiciantes,
     compartir: (e) => compartir(e, enVivo(e) ? llenar(t("Estoy mirando %1"), limpio(e.nombre)) : limpio(e.nombre)),

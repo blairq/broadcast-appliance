@@ -29,6 +29,24 @@
       "titulo": "Color de acento",
       "tipo": "color",
       "porDefecto": "#ff4d8d"
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Fondo",
+      "tipo": "color",
+      "porDefecto": "#101218"
+    },
+    {
+      "clave": "tinta",
+      "titulo": "Letra",
+      "tipo": "color",
+      "porDefecto": "#ffffff"
+    },
+    {
+      "clave": "redondeo",
+      "titulo": "Esquinas",
+      "tipo": "texto",
+      "porDefecto": "14"
     }
   ]
 }
