@@ -96541,7 +96541,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+1"/>
         <location filename="../src/app/oficio/Nombres.cpp" line="+71"/>
         <source>Falta el nombre.</source>
-        <translation type="unfinished"></translation>
+        <translation>The name is missing.</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -104775,7 +104775,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+1664"/>
+        <location line="+1670"/>
         <source>Usar el control web clásico</source>
         <translation>Use the classic web control</translation>
     </message>
@@ -104828,7 +104828,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-1680"/>
+        <location line="-1686"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -106001,6 +106001,11 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
     <message>
         <location line="+2"/>
+        <source>Próximas fechas</source>
+        <translation>Upcoming dates</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Partidos para volver a ver</source>
         <translation>Matches to watch again</translation>
     </message>
@@ -106063,6 +106068,16 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+2"/>
         <source>Hiciste %1 de %2. Lo que tildás queda solo en este aparato.</source>
         <translation>You did %1 of %2. What you check stays on this device only.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>¿Te perdiste algo? Tocá un tema para ver el video desde ahí.</source>
+        <translation>Missed something? Tap a topic to watch the video from there.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ver el video desde «%1»</source>
+        <translation>Watch the video from “%1”</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -106130,7 +106145,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-1604"/>
+        <location line="-1610"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>

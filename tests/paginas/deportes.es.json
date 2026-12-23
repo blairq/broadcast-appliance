@@ -28,6 +28,14 @@
     "texto": "Se juega igual. Si hay tormenta eléctrica, avisamos acá."
    }
   ],
+  "proximos": [
+   {
+    "titulo": "Entrega de premios",
+    "detalle": "En el salón del club",
+    "dia": "@hoy+7",
+    "hora": "20:00"
+   }
+  ],
   "anteriores": [
    {
     "titulo": "Unión del Sur 3, Juventud Alem 1",
