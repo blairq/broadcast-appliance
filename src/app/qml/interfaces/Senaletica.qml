@@ -1,8 +1,35 @@
 // La ventana de quien maneja las pantallas y los carteles de un lugar.
-// Solo los pasos: la ventana es Guiada.qml.
+// Los pasos y qué piezas van en el trabajo: la ventana es Guiada.qml. Además, mira si las teles contestan
+// y avisa cuando una se cae, se esté mirando lo que se esté mirando.
 import QtQuick
+import BA
 
 Guiada {
+    id: lugar
+    /// Desde dónde se llaman los turnos (trabajo/Turnos.qml), para el botón de abajo.
+    property string puesto: ""
+    /// Las teles que contestan, por nombre (null = todavía no se sabe), y cuándo contestó cada una por última vez.
+    property var vivas: null
+    property var vistas: ({})
+    readonly property var cartelera: Studio.oficio && Studio.oficio.vista && Studio.oficio.vista.privado ? Studio.oficio.vista : null
+    readonly property var puestoActual: cartelera ? Array.from(cartelera.puestos).find(p => p.id === puesto) || (cartelera.puestos.length === 1 ? cartelera.puestos[0] : null) : null
+
+    function hacer(accion, datos) { const e = Studio.oficio.hacer(accion, datos); if (e) Studio.notify(e, "error") }
+    function mirarTeles(superficies) {
+        const ahora = {}, nombres = cartelera ? Array.from(cartelera.pantallas).map(p => p.nombre) : []
+        for (const s of Array.from(superficies)) if (nombres.includes(s.que)) { ahora[s.que] = true; vistas[s.que] = Date.now() }
+        // Dos vueltas sin contestar: una que recién se está recargando no es una tele caída.
+        for (const n of nombres) {
+            if (ahora[n]) faltas[n] = 0
+            else if (vistas[n] && (faltas[n] = (faltas[n] || 0) + 1) === 2) Studio.notify(qsTr("La tele «%1» dejó de contestar. Fijate si está prendida y conectada.").arg(n), "error")
+            else if (vistas[n] && faltas[n] < 2) ahora[n] = true
+        }
+        vivas = ahora
+    }
+    property var faltas: ({})
+    Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: Studio.pantallas.pedirSuperficies() }
+    Connections { target: Studio.pantallas; function onSuperficiesCambio() { lugar.mirarTeles(Studio.pantallas.superficies) } }
+
     inicio: ({
         arte: "Senaletica", ancha: true, letra: "Overpass-Bold", texto: "Overpass",
         temas: [
@@ -30,8 +57,15 @@ Guiada {
         }
     })
     trabajo: ({
-        centro: ["Televisores", "Programa"], abajo: "Escenas",
-        empezar: qsTr("Mostrar los carteles"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        izquierda: ["Turnos"], centro: ["Precios", "Teles", "Instalacion", "Programa"], derecha: ["Avisos"],
+        titulos: { Precios: qsTr("Precios"), Teles: qsTr("Teles"), Instalacion: qsTr("Puesta en marcha"), Programa: qsTr("Escenas"), Turnos: qsTr("Turnos"), Avisos: qsTr("Avisos") },
+        enVivo: false,
+        empezar: qsTr("Mostrar los carteles"), seguir: qsTr("Siguiente"),
+        // Con turnos, el botón llama al que sigue; sin turnos, pasa el cartel.
+        principal: () => lugar.cartelera && lugar.cartelera.puestos.length > 0
+            ? { texto: lugar.puestoActual ? qsTr("Llamar al siguiente: %1").arg(lugar.puestoActual.nombre) : qsTr("Elegí desde dónde llamás"), icono: "→", activo: lugar.puestoActual !== null,
+                confirmar: "", hace: () => lugar.hacer("turno_siguiente", { puesto: lugar.puestoActual.id }) }
+            : { texto: qsTr("Siguiente"), icono: "→", activo: true, confirmar: "", hace: () => lugar.avanzar() },
         pedido: qsTr("Subí todos los precios un 5 por ciento")
     })
     pasos: [

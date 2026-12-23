@@ -85,6 +85,15 @@ void precios() {
     CHECK(c.hacer("importar", {{"texto", "# Desayuno\nMedialuna $ 1.300\nBudín $ 2.600"}}, m) && c.datos["listas"][0]["items"].size() == 5 &&
               c.precio("Medialuna", a(25, 9, 0)) == "$ 1.300",
           "pegarla de nuevo cambia el precio y no duplica");
+    // Lo que se escribe apurado en el teléfono: solo el número.
+    CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "1400"}}, m) && c.precio("Medialuna", m) == "$ 1.400", "el número solo toma la forma del que tenía");
+    CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "2x1"}}, m) && c.precio("Medialuna", m) == "2x1", "lo que no es un precio queda como se escribió");
+    CHECK(c.hacer("precio", {{"id", "Agua"}, {"precio", "US$ 2"}}, m) && c.precio("Agua", m) == "US$ 2", "con su signo, manda lo escrito");
+    CHECK(c.hacer("item", {{"lista", "Bebidas"}, {"nombre", "Soda"}, {"precio", "1500"}}, m) && c.precio("Soda", m) == "$ 1.500", "uno nuevo sale como sus vecinos");
+    Local e;
+    CHECK(e.hacer("importar", {{"texto", "# Menu\nLatte | €3.50\nCake | €4.00"}}, m) && e.hacer("precio", {{"id", "Latte"}, {"precio", "4"}}, m) && e.precio("Latte", m) == "€4.00" &&
+              e.hacer("precio", {{"id", "Latte"}, {"precio", "3,8"}}, m) && e.precio("Latte", m) == "€3.80",
+          "con centavos, y con la coma o el punto del teclado");
 }
 
 void aumento() {

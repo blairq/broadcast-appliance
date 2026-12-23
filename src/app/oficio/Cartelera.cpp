@@ -138,6 +138,25 @@ std::string escribirPrecio(const Precio& p, std::int64_t centavos) {
     }
     return p.antes + e + p.despues;
 }
+/// Quien atiende escribe «3500» en el teléfono: sale «$ 3.500», como los demás precios. Un texto que ya
+/// trae su signo, o que no es un precio («2x1»), queda como se escribió. `como`: el que tenía, o uno de la lista.
+std::string conLaForma(const std::string& nuevo, const std::string& como, char miles) {
+    auto n = leerPrecio(nuevo);
+    const auto c = leerPrecio(como);
+    if (!n || !c || !n->antes.empty() || !n->despues.empty()) return nuevo;
+    // «3.5» en una lista con centavos es 3,50: el punto del teclado del teléfono vale por el separador de la lista.
+    n->antes = c->antes;
+    n->despues = c->despues;
+    if (n->miles == 0) n->miles = c->miles != 0 ? c->miles : miles;
+    if (c->decimales > 0 || n->decimales > 0) {
+        n->decimales = 2;
+        if (c->decimal != 0) n->decimal = c->decimal;
+        else if (n->decimal == 0) n->decimal = ',';
+        if (n->miles == n->decimal) n->miles = n->decimal == ',' ? '.' : ',';
+    }
+    return escribirPrecio(*n, n->centavos);
+}
+
 /// El precio con el porcentaje, redondeado al múltiplo de `paso` centavos más cercano (nunca a cero).
 std::int64_t ajustado(std::int64_t centavos, double porcentaje, std::int64_t paso) {
     const double x = static_cast<double>(centavos) * (100.0 + porcentaje) / 100.0;
@@ -226,6 +245,20 @@ json* buscarItem(json& d, const std::string& cual) {
     return cuantos == 1 ? hallado : nullptr;
 }
 
+/// El precio escrito con la forma del que tenía o, si es nuevo, la de sus vecinos.
+std::string precioParecido(const json& d, const json& item, const std::string& nuevo) {
+    std::string como = leerPrecio(texto(item, "precio")) ? texto(item, "precio") : "";
+    char miles = 0;
+    for (const json& l : d["listas"])
+        for (const json& i : l["items"]) {
+            const auto p = leerPrecio(texto(i, "precio"));
+            if (!p) continue;
+            if (como.empty()) como = texto(i, "precio");
+            if (miles == 0) miles = p->miles;
+        }
+    return conLaForma(nuevo, como, miles);
+}
+
 std::string noEsta(const std::string& cual) { return llenar(traducir("oficio", "No encontré «%1», o hay más de uno con ese nombre."), {cual}); }
 
 bool vigente(const json& horario, int dia, int min) {
@@ -311,13 +344,14 @@ json turnos(json d, const std::string& accion, const json& args, const Momento& 
         if (texto(t, "numero").empty()) return falla(traducir("oficio", "Todavía no se llamó ningún turno."));
         t["llamadoMs"] = std::max(m.ahoraMs, numero(t, "llamadoMs") + 1);
     } else if (accion == "turno_anterior") {
-        if (t["ultimos"].empty()) return falla(traducir("oficio", "No hay un turno anterior."));
+        if (texto(t, "numero").empty()) return falla(traducir("oficio", "No hay un turno anterior."));
         // Fue un llamado de más: el que se deshace vuelve a ser el próximo de su serie.
         if (const auto x = leerTurno(texto(t, "numero"))) t["cuentas"][x->first] = std::max(0, x->second - 1);
-        t["numero"] = t["ultimos"][0]["numero"];
-        t["puesto"] = t["ultimos"][0]["puesto"];
+        const bool habia = !t["ultimos"].empty(); // si era el primero del día, no queda ninguno a la vista
+        t["numero"] = habia ? t["ultimos"][0]["numero"] : json("");
+        t["puesto"] = habia ? t["ultimos"][0]["puesto"] : json("");
         t["llamadoMs"] = m.ahoraMs;
-        t["ultimos"].erase(t["ultimos"].begin());
+        if (habia) t["ultimos"].erase(t["ultimos"].begin());
     } else { // turnos_reiniciar
         t = turnoVacio();
     }
@@ -482,14 +516,17 @@ json resolver(const json& datos, const std::string& accion, const json& argument
         }
         if (args.contains("nombre") && texto(args, "nombre").empty()) return falla(traducir("oficio", "Poné el nombre del producto."));
         if (args.contains("precio")) (*i)["proximo"] = nullptr;
-        escribirTextos(*i, args, {"nombre", "detalle", "precio", "precioAntes"});
+        const std::string precio = precioParecido(d, *i, texto(args, "precio")), antes = precioParecido(d, *i, texto(args, "precioAntes"));
+        escribirTextos(*i, args, {"nombre", "detalle"});
+        if (args.contains("precio")) (*i)["precio"] = precio;
+        if (args.contains("precioAntes")) (*i)["precioAntes"] = antes;
         if (args.contains("destacado")) (*i)["destacado"] = logico(args, "destacado");
         return listo((*i)["id"]);
     }
     if (accion == "precio") {
         json* i = buscarItem(d, id);
         if (i == nullptr) return falla(noEsta(id));
-        const std::string precio = texto(args, "precio");
+        const std::string precio = precioParecido(d, *i, texto(args, "precio"));
         if (precio.empty()) return falla(traducir("oficio", "Poné el precio nuevo."));
         if (args.contains("dia") || args.contains("hora")) {
             const auto desde = instante(texto(args, "dia"), texto(args, "hora"), m);

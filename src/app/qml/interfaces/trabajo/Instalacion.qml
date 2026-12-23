@@ -1,0 +1,71 @@
+// La puesta en marcha: lo que se hace una vez, para que después ande solo. Cada punto dice si está
+// hecho mirando el programa, no una tilde que se olvida; lo que el programa no puede mirar, lo dice.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import BA
+import "../../controls"
+
+BloqueCartelera {
+    id: raiz
+    readonly property var sis: Studio.system
+    readonly property var arranque: sis.inicio || ({})
+    readonly property var aparatos: Studio.controlWeb ? Studio.controlWeb.aparatos : []
+    readonly property var vivas: ventana && ventana.vivas !== undefined ? ventana.vivas : null
+    readonly property var teles: v ? Array.from(v.pantallas) : []
+    readonly property string carta: Studio.direcciones && Studio.direcciones.porId.evento ? Studio.direcciones.porId.evento.remoto || "" : ""
+    readonly property bool hayPrecios: !!v && Array.from(v.listas).some(l => l.items.length > 0)
+    readonly property bool todasAndan: teles.length > 0 && !!vivas && teles.every(t => vivas[t.nombre])
+    readonly property var puntos: [
+        { id: "datos", hecho: hayPrecios || (!!v && v.puestos.length > 0), titulo: qsTr("Los precios o los turnos, cargados"),
+          detalle: v && v.privado.faltan.length > 0 ? Array.from(v.privado.faltan).slice(0, 3).map(f => f.texto).join(" ") : "" },
+        { id: "teles", hecho: todasAndan, titulo: qsTr("Todas las teles andando"),
+          detalle: teles.length === 0 ? qsTr("Agregalas en «Teles», una por pantalla.") : todasAndan ? "" : qsTr("Sin contestar: %1.").arg(teles.filter(t => !vivas || !vivas[t.nombre]).map(t => t.nombre).join(", ")) },
+        { id: "arranque", hecho: arranque.activo === true, titulo: qsTr("Que el programa se abra solo al prender la computadora"),
+          detalle: "", accion: arranque.activo === true ? "" : qsTr("Prenderlo"), hace: () => { const e = sis.inicioPoner(true); if (e) Studio.notify(e, "error") } },
+        { id: "corte", hecho: null, titulo: qsTr("Que todo vuelva después de un corte de luz"),
+          detalle: Array.from(arranque.notas || []).join(" ") || qsTr("La computadora tiene que prenderse sola cuando vuelve la luz y entrar sin pedir la clave.") },
+        { id: "celular", hecho: aparatos.length > 0, titulo: qsTr("El teléfono de quien atiende, emparejado"),
+          detalle: aparatos.length > 0 ? aparatos.map(a => a.nombre).join(", ") : qsTr("Se escanea una vez y queda. Dale solo el permiso «oficio» y cambia precios, avisos y turnos, nada más.") ,
+          accion: qsTr("Emparejar un teléfono"), hace: () => ventana.sacar("pagina:enlaces") },
+        { id: "carta", hecho: carta !== "" ? true : null, titulo: qsTr("El código QR de la carta, si lo vas a usar"),
+          detalle: carta !== "" ? qsTr("Imprimilo solo si la dirección es fija: con una que cambia, el papel deja de andar.") : qsTr("Hace falta el acceso desde internet, así el cliente la abre con sus datos."),
+          accion: carta !== "" ? qsTr("Ver el código") : "", hace: () => Studio.mostrarQr(carta, qsTr("La carta"), "", "verde") }
+    ]
+    dato: qsTr("%1 de %2").arg(puntos.filter(p => p.hecho === true).length).arg(puntos.length)
+
+    ListView {
+        Layout.fillWidth: true; Layout.fillHeight: true
+        clip: true
+        spacing: 10
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {}
+        model: raiz.puntos
+        delegate: Rectangle {
+            id: punto
+            required property var modelData
+            width: ListView.view.width
+            height: fila.implicitHeight + 28
+            radius: 14
+            color: Theme.panel
+            RowLayout {
+                id: fila
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 16 }
+                spacing: 14
+                Rectangle {
+                    implicitWidth: 32; implicitHeight: 32; radius: 16
+                    color: punto.modelData.hecho === true ? Theme.ok : "transparent"
+                    border { width: punto.modelData.hecho === true ? 0 : 2; color: Theme.textDim }
+                    Text { anchors.centerIn: parent; text: punto.modelData.hecho === true ? "✓" : punto.modelData.hecho === null ? "?" : ""; color: punto.modelData.hecho === true ? "#ffffff" : Theme.textDim; font { pixelSize: 17; weight: Font.Bold } }
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: punto.modelData.titulo; color: Theme.text; font { family: Theme.font; pixelSize: 17; weight: Font.Bold } }
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: text !== ""; text: punto.modelData.detalle; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+                }
+                GlassButton { visible: !!punto.modelData.accion; implicitHeight: 42; letra: 14; text: punto.modelData.accion || ""; onClicked: punto.modelData.hace() }
+            }
+        }
+    }
+}

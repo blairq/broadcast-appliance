@@ -1,0 +1,89 @@
+/* El mostrador: letra grande, botones para el pulgar y los colores del tema del lugar. Los mismos
+   cuatro temas de la ventana (Senaletica.qml; tests/test_version_senaletica.py los compara), dichos como
+   materiales de /comun/neuro/temas.css para que las capas de emparejar y confirmar combinen. */
+body[data-local="aeropuerto"] { --fondo: #ffffff; --texto: #17181a; --texto-suave: #56585d; --principal: #ffcb05; --sobre: #17181a; --acento: #17181a; --acento-texto: #ffcb05; --superficie: #f4f4f2; --borde: #dddcd6; color-scheme: light; }
+body[data-local="clinica"] { --fondo: #ffffff; --texto: #0d2b2a; --texto-suave: #4d6665; --principal: #0f7a74; --sobre: #f1fdfc; --acento: #0d3b39; --acento-texto: #f1fdfc; --superficie: #eff7f6; --borde: #cfe5e3; color-scheme: light; }
+body[data-local="cafe"] { --fondo: #fdf8f1; --texto: #2d1b11; --texto-suave: #6b574a; --principal: #5a3a28; --sobre: #fff3e2; --acento: #e09a45; --acento-texto: #2d1b11; --superficie: #f6ecdf; --borde: #e6d5c1; color-scheme: light; }
+body[data-local="pantalla"] { --fondo: #111214; --texto: #f5f5f3; --texto-suave: #aeb0b4; --principal: #26282d; --sobre: #f5f5f3; --acento: #ffcb05; --acento-texto: #17181a; --superficie: #1b1d20; --borde: #383b41; color-scheme: dark; }
+body {
+  --superficie-plana: var(--superficie); --superficie-hundida: var(--fondo); --texto-tenue: var(--texto-suave);
+  --relieve: none; --relieve-alto: 0 8px 30px rgba(0, 0, 0, .25); --hundido: inset 0 0 0 2px var(--borde); --hundido-suave: inset 0 0 0 1px var(--borde);
+  --foco: var(--texto); --radio: 14px; --radio-chico: 10px; --fuente: "Texto", system-ui, sans-serif;
+  margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--fondo); color: var(--texto);
+  font: 17px/1.35 "Texto", system-ui, sans-serif; padding-bottom: 0;
+}
+[hidden] { display: none !important; }
+h1, h2 { font-family: "Titulo", system-ui, sans-serif; margin: 0; line-height: 1.15; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { min-height: 48px; padding: 10px 16px; border: 1px solid var(--borde); border-radius: var(--radio-chico); background: var(--superficie); font-weight: 700; cursor: pointer; }
+button.si { background: var(--acento); color: var(--acento-texto); border-color: transparent; }
+button:disabled { opacity: .45; }
+:is(button, input, select, textarea, a):focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+/* 16 px o más: con menos, el iPhone agranda la página al escribir. */
+input, select, textarea { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--texto) 45%, transparent); border-radius: var(--radio-chico); background: var(--fondo); }
+textarea { min-height: 92px; resize: vertical; }
+label { display: block; font-weight: 700; }
+label > input, label > select, label > textarea { margin-top: 6px; font-weight: 400; }
+label.tilde { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 400; }
+label.tilde input { width: 26px; height: 26px; min-height: 0; margin: 0; accent-color: var(--acento); flex: none; }
+
+.arriba { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: var(--principal); color: var(--sobre); }
+.arriba h1 { flex: 1; min-width: 0; font-size: 21px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arriba ba-chip { color: var(--texto); }
+.alerta { margin: 0; padding: 12px 16px; background: #a81e14; color: #fff; font-weight: 700; }
+main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; box-sizing: border-box; padding: 16px 16px 90px; }
+.vacio { padding: 36px 0; text-align: center; color: var(--texto-suave); font-size: 17px; }
+
+.abajo { position: sticky; bottom: 0; display: flex; background: var(--superficie); border-top: 1px solid var(--borde); padding-bottom: env(safe-area-inset-bottom); }
+.abajo button { flex: 1; min-width: 0; min-height: 58px; padding: 8px 4px; border: 0; border-top: 4px solid transparent; border-radius: 0; background: none; color: var(--texto-suave); }
+.abajo button[aria-current] { border-top-color: var(--acento); color: var(--texto); }
+
+.herramientas { display: flex; gap: 10px; margin-bottom: 8px; }
+.herramientas input { flex: 1; min-width: 0; }
+.herramientas button { flex: none; }
+.lista { margin-top: 22px; }
+main > .lista:first-child { margin-top: 0; }
+.lista > header { display: flex; align-items: baseline; gap: 10px; border-bottom: 3px solid var(--acento); padding-bottom: 6px; }
+.lista h2 { font-size: 21px; flex: 1; }
+.lista header span { font-size: 15px; color: var(--texto-suave); }
+.lista header .ahora { background: var(--acento); color: var(--acento-texto); border-radius: 6px; padding: 2px 8px; font-weight: 700; }
+.renglon { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--borde); border-radius: 0; background: none; text-align: left; font-weight: 400; }
+.renglon .que { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.renglon small { display: block; font-size: 15px; color: var(--texto-suave); }
+.renglon .cuanto { font-weight: 700; font-size: 19px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.renglon strong.cuanto { display: block; font-size: 16px; white-space: normal; }
+.fila .chico { flex: none; align-self: center; }
+.renglon.no .que > span { text-decoration: line-through; }
+.renglon.no .cuanto { font-size: 16px; }
+.renglon.falta .cuanto { color: #a81e14; }
+body[data-local="pantalla"] .renglon.falta .cuanto { color: #ff9d92; }
+.mas { width: 100%; margin-top: 12px; }
+
+.puestos { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.puestos button[aria-pressed="true"] { background: var(--texto); color: var(--fondo); }
+.numero-turno { text-align: center; padding: 18px 10px; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); font-family: inherit; }
+.numero-turno b { display: block; font: 700 88px/1 "Titulo", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.numero-turno span { font-size: 18px; color: var(--texto-suave); }
+.siguiente { width: 100%; min-height: 104px; margin: 14px 0 10px; font-size: 27px; border-radius: var(--radio); }
+.fila { display: flex; gap: 10px; }
+.fila > * { flex: 1; min-width: 0; }
+
+dialog { box-sizing: border-box; width: min(560px, 100%); max-width: none; max-height: 92dvh; margin: auto auto 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 18px 18px 0 0; background: var(--fondo); color: var(--texto); overflow: auto; }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+@media (min-width: 600px) { dialog { margin: auto; border-radius: 18px; padding: 24px; } }
+dialog form { display: flex; flex-direction: column; gap: 14px; }
+dialog h2 { font-size: 23px; }
+dialog p { margin: 0; }
+dialog .grande { font-size: 30px; font-weight: 700; min-height: 64px; }
+dialog .error { color: #a81e14; font-weight: 700; }
+body[data-local="pantalla"] dialog .error { color: #ff9d92; }
+.cambios { border-top: 1px solid var(--borde); max-height: 42dvh; overflow: auto; }
+.cambios div { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--borde); }
+.cambios span { flex: 1; min-width: 0; }
+.cambios s { color: var(--texto-suave); }
+.opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.opciones button { flex: 1 1 auto; font-weight: 400; }
+
+.hecho { position: fixed; z-index: 6; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100% - 24px)); box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--texto); color: var(--fondo); box-shadow: var(--relieve-alto); }
+.hecho span { flex: 1; min-width: 0; }
+.hecho button { background: none; border-color: currentColor; }

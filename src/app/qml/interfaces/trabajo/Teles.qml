@@ -1,0 +1,230 @@
+// Las teles del lugar: qué muestra cada una, si contesta, y cómo se pone una nueva.
+//
+// Cada tele abre su página (versiones/senaletica/web/pantalla.html) y dice cada pocos segundos que está
+// viva. Para no escribir una dirección larga con el control remoto, la tele abre la corta (/pantalla) y
+// desde acá se le dice cuál es: la página corta queda esperando y el programa la manda a la suya.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import BA
+import "../../controls"
+
+BloqueCartelera {
+    id: raiz
+    readonly property var p: Studio.pantallas
+    readonly property var teles: v ? Array.from(v.pantallas) : []
+    readonly property var vivas: ventana && ventana.vivas !== undefined ? ventana.vivas : null
+    readonly property int andan: vivas ? teles.filter(t => vivas[t.nombre]).length : 0
+    dato: vivas && teles.length > 0 ? qsTr("%1 de %2 andando").arg(andan).arg(teles.length) : ""
+
+    readonly property var direcciones: Studio.direcciones ? Studio.direcciones.porId : ({})
+    /// http://192.168.0.10:8787, sin nada más: por la red del local va sin certificado, que es lo que un televisor acepta.
+    readonly property string casa: direcciones.pantalla && direcciones.pantalla.local ? direcciones.pantalla.local.replace(/\/pantalla\/$/, "") : ""
+    readonly property string afuera: direcciones.evento && direcciones.evento.remoto ? direcciones.evento.remoto.replace(/\/$/, "") : ""
+    readonly property string sinPagina: direcciones.evento && !direcciones.evento.local ? direcciones.evento.motivo_local || "" : ""
+    function pagina(id) { return "/evento/_/propio/pantalla.html?p=" + encodeURIComponent(id) }
+    /// Los televisores que abrieron la dirección corta y todavía no saben cuál son.
+    readonly property var esperan: Array.from(p.superficies).filter(s => s.tipo === "pantalla" && s.que === "mensaje")
+    readonly property var muestras: [{ id: "listas", t: qsTr("Las listas de precios") }, { id: "turnos", t: qsTr("Los turnos") },
+                                     { id: "avisos", t: qsTr("Solo los avisos") }, { id: "vivo", t: qsTr("Un video o un vivo de YouTube") }]
+    /// Lo que se está viendo en esa tele, en pocas palabras.
+    function seVe(t) {
+        if (!v) return ""
+        const avisos = Array.from(v.avisos).filter(a => !a.desdeMs || a.desdeMs <= Date.now())
+        if (t.muestra === "turnos") return v.turno ? v.turno.numero : qsTr("Turnos")
+        if (t.muestra === "vivo") return qsTr("Video")
+        if (t.muestra === "avisos") return avisos.length ? avisos[0].texto : qsTr("Sin avisos")
+        const ids = Array.from(t.listas), van = Array.from(v.listas).filter(l => (!ids.length || ids.includes(l.id)) && Array.from(v.privado.ahora).includes(l.id))
+        return van.length ? van.map(l => l.titulo).join("\n") : qsTr("Cerrado")
+    }
+
+    // --- Una tele que espera -----------------------------------------------------------------------
+    Repeater {
+        model: raiz.esperan
+        delegate: Rectangle {
+            id: espera
+            required property var modelData
+            Layout.fillWidth: true
+            implicitHeight: filaEspera.implicitHeight + 24
+            radius: 14
+            color: Theme.destacado
+            RowLayout {
+                id: filaEspera
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 16 }
+                spacing: 10
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Hay una tele esperando (%1). ¿Cuál es?").arg(espera.modelData.ip); color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
+                Repeater {
+                    model: raiz.teles.filter(t => !raiz.vivas || !raiz.vivas[t.nombre])
+                    delegate: GlassButton {
+                        required property var modelData
+                        implicitHeight: 40; letra: 14; active: true; activeColor: Theme.bg
+                        text: modelData.nombre
+                        onClicked: raiz.p.empujar(espera.modelData.id, "pantalla", raiz.pagina(modelData.id))
+                    }
+                }
+                GlassButton { implicitHeight: 40; letra: 14; active: true; activeColor: Theme.bg; text: qsTr("Una nueva"); icon: "+"; onClicked: que.abrir(null) }
+            }
+        }
+    }
+    Vacio {
+        visible: raiz.sinPagina !== "" && raiz.v !== null
+        texto: raiz.sinPagina
+        accion: qsTr("Preparar la página de las teles")
+        onPedido: { const r = Studio.evento.webVm.generarWeb(false); if (r.error) Studio.notify(r.error, "error") }
+    }
+
+    GridView {
+        id: grilla
+        readonly property int columnas: Math.max(1, Math.floor(width / 260))
+        Layout.fillWidth: true; Layout.fillHeight: true
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        cellWidth: Math.floor(width / columnas); cellHeight: Math.round((cellWidth - 16) * 0.5625) + 108
+        model: raiz.teles.concat([{ nueva: true }])
+        delegate: Item {
+            id: tele
+            required property var modelData
+            readonly property bool nueva: modelData.nueva === true
+            readonly property bool anda: !nueva && !!raiz.vivas && !!raiz.vivas[modelData.nombre]
+            readonly property bool caida: !nueva && !!raiz.vivas && !anda
+            width: GridView.view.cellWidth; height: GridView.view.cellHeight
+            ColumnLayout {
+                visible: !tele.nueva
+                anchors { fill: parent; rightMargin: 16; bottomMargin: 16 }
+                spacing: 8
+                Rectangle { // la pantalla, con los colores con que se ve
+                    Layout.fillWidth: true; Layout.fillHeight: true
+                    radius: 10
+                    color: tele.caida ? "#17181a" : Theme.c ? Theme.c.principal : "#17181a"
+                    border { width: tele.caida ? 3 : 0; color: Theme.live }
+                    Text {
+                        anchors { fill: parent; margins: 14 }
+                        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                        wrapMode: Text.WordWrap; elide: Text.ElideRight; maximumLineCount: 4
+                        fontSizeMode: Text.Fit; minimumPixelSize: 14
+                        text: tele.caida ? qsTr("No contesta") : raiz.seVe(tele.modelData)
+                        color: tele.caida ? "#f5f5f3" : Theme.c ? Theme.c.sobrePrincipal : "#f5f5f3"
+                        font { family: Theme.letraTitulo; pixelSize: 30; weight: Font.Bold }
+                    }
+                }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: tele.modelData.nombre || ""; color: Theme.text; font { family: Theme.font; pixelSize: 17; weight: Font.Bold } }
+                Text {
+                    Layout.fillWidth: true; elide: Text.ElideRight
+                    readonly property double ultima: raiz.ventana && raiz.ventana.vistas ? raiz.ventana.vistas[tele.modelData.nombre] || 0 : 0
+                    text: tele.nueva ? "" : tele.anda || !raiz.vivas ? raiz.muestras.find(m => m.id === tele.modelData.muestra).t
+                        : ultima ? qsTr("Última vez: %1").arg(raiz.cuando(ultima)) : qsTr("Todavía no abrió su página")
+                    color: tele.caida ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+                }
+                RowLayout {
+                    spacing: 6
+                    GlassButton { Layout.fillWidth: true; text: qsTr("Qué muestra"); onClicked: que.abrir(tele.modelData) }
+                    GlassButton { Layout.fillWidth: true; active: tele.caida; text: qsTr("Ponerla"); onClicked: poner.abrir(tele.modelData) }
+                }
+            }
+            Rectangle {
+                visible: tele.nueva
+                anchors { left: parent.left; right: parent.right; top: parent.top; rightMargin: 16 }
+                height: Math.round(width * 0.5625)
+                radius: 10
+                color: zona.containsMouse ? Theme.panel : "transparent"
+                border { width: 2; color: Theme.glassBorder }
+                Text { anchors.centerIn: parent; text: qsTr("+ Agregar una tele"); color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
+                MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: que.abrir(null) }
+                activeFocusOnTab: tele.nueva
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Agregar una tele")
+                Accessible.onPressAction: que.abrir(null)
+                Keys.onReturnPressed: que.abrir(null)
+            }
+        }
+    }
+
+    // --- Qué muestra --------------------------------------------------------------------------------
+    HojaCartelera {
+        id: que
+        property var t: null
+        property string muestra: "listas"
+        property var listas: []
+        function abrir(x) {
+            t = x
+            nombreTele.text = x ? x.nombre : ""; muestra = x ? x.muestra : "listas"
+            listas = x ? Array.from(x.listas) : []; vivo.text = x ? x.vivo : ""; segundos.text = String(x ? x.segundos : 12)
+            open(); if (!x) nombreTele.enfocar()
+        }
+        titulo: t ? t.nombre : qsTr("Una tele nueva")
+        hace: () => {
+            const era = t, e = raiz.hacer("pantalla", Object.assign(t ? { id: t.id } : {}, { nombre: nombreTele.text, muestra: muestra, segundos: Number(segundos.text) || 12 },
+                                     muestra === "listas" ? { listas: listas } : {}, muestra === "vivo" ? { vivo: vivo.text.trim() } : {}))
+            // Recién agregada, lo que sigue es ponerla.
+            if (e === "" && !era) Qt.callLater(() => { const ts = raiz.teles; if (ts.length) poner.abrir(ts[ts.length - 1]) })
+            return e
+        }
+        CampoCartelera { id: nombreTele; nombre: qsTr("¿Dónde está?"); placeholderText: qsTr("Vidriera") }
+        Text { text: qsTr("¿Qué muestra?"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 6
+            Repeater {
+                model: raiz.muestras
+                delegate: GlassButton { required property var modelData; height: 42; letra: 14; text: modelData.t; active: que.muestra === modelData.id; onClicked: que.muestra = modelData.id }
+            }
+        }
+        Text { visible: que.muestra === "listas"; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+               text: que.listas.length === 0 ? qsTr("Muestra todas, cada una a su hora. Tocá las que quieras para mostrar solo esas.") : qsTr("Muestra solo las marcadas, cada una a su hora.") }
+        Flow {
+            visible: que.muestra === "listas"
+            Layout.fillWidth: true
+            spacing: 6
+            Repeater {
+                model: raiz.v ? raiz.v.listas : []
+                delegate: GlassButton {
+                    required property var modelData
+                    height: 38; letra: 14; text: modelData.titulo; active: que.listas.includes(modelData.id)
+                    onClicked: que.listas = active ? que.listas.filter(x => x !== modelData.id) : que.listas.concat([modelData.id])
+                }
+            }
+        }
+        CampoCartelera { id: vivo; visible: que.muestra === "vivo"; nombre: qsTr("Enlace"); placeholderText: "https://www.youtube.com/watch?v=…"
+                         ayuda: qsTr("De un video o un vivo de YouTube. Arranca sin sonido. Necesita internet: si se corta, la tele vuelve a los precios.") }
+        CampoCartelera { id: segundos; visible: que.muestra !== "vivo"; nombre: qsTr("Segundos que queda cada hoja") }
+        GlassButton { visible: que.t !== null; text: qsTr("Quitar esta tele"); onClicked: { raiz.hacer("quitar", { id: que.t.id }); que.close() } }
+    }
+
+    // --- Ponerla en el aparato --------------------------------------------------------------------------
+    HojaCartelera {
+        id: poner
+        property var t: null
+        function abrir(x) { t = x; open() }
+        titulo: t ? qsTr("Poner «%1» en su tele").arg(t.nombre) : ""
+        aceptar: qsTr("Listo")
+        component Titulo: Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
+        component Dice: Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+
+        Titulo { text: qsTr("Una tele con navegador") }
+        Dice { text: raiz.casa ? qsTr("En la misma red, abrí el navegador de la tele y escribí esta dirección. Cuando aparezca acá arriba, tocá «%1».").arg(poner.t ? poner.t.nombre : "")
+                               : qsTr("Esta computadora no está en ninguna red. Conectala a la del local.") }
+        Rectangle {
+            visible: raiz.casa !== ""
+            Layout.fillWidth: true
+            implicitHeight: 62; radius: 12; color: Theme.panel; border.color: Theme.glassBorder
+            TextEdit { anchors.centerIn: parent; readOnly: true; selectByMouse: true; text: raiz.casa + "/pantalla"; color: Theme.text; font { family: Theme.font; pixelSize: 23; weight: Font.Bold } }
+        }
+        Titulo { text: qsTr("Una tele enchufada a esta computadora") }
+        RowLayout {
+            Dice { text: qsTr("Se abre en el navegador. Pasala a esa pantalla y apretá F11.") }
+            GlassButton { text: qsTr("Abrirla acá"); enabled: raiz.casa !== ""; onClicked: Qt.openUrlExternally(raiz.casa + raiz.pagina(poner.t.id)) }
+        }
+        Titulo { text: qsTr("Un Chromecast") }
+        Dice { text: raiz.afuera ? qsTr("Vuelve sola cuando el aparato se prende. Depende de internet.") : qsTr("Hace falta el acceso desde internet prendido (Avanzado, Configuración). Sin eso, usá el navegador de la tele.") }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 6
+            visible: raiz.afuera !== ""
+            Repeater {
+                model: raiz.p.pantallas
+                delegate: GlassButton { required property var modelData; height: 38; letra: 14; text: modelData.nombre; onClicked: { raiz.p.fijar(modelData.id, "url", { url: raiz.afuera + raiz.pagina(poner.t.id) }); poner.close() } }
+            }
+            GlassButton { height: 38; letra: 14; text: raiz.p.buscando ? qsTr("Buscando…") : qsTr("Buscar"); enabled: !raiz.p.buscando; onClicked: raiz.p.buscar() }
+        }
+    }
+}
