@@ -169,7 +169,9 @@ def procesar(v: dict, op: argparse.Namespace) -> str:
         _correr("git", "add", "-A", en=carpeta)
         if _correr("git", "status", "--porcelain", en=carpeta):
             base = (carpeta / "BASE").read_text(encoding="utf-8").strip()
-            _correr("git", "commit", "-q", "-m", op.mensaje or f"Al día con la base ({base[:12]})", en=carpeta)
+            # Con el autor de este repositorio, no el que tenga la máquina donde se corre.
+            quien = [x for c in ("user.name", "user.email") for x in ("-c", f"{c}={_correr('git', 'config', c, en=RAIZ)}")]
+            _correr("git", *quien, "commit", "-q", "-m", op.mensaje or f"Al día con la base ({base[:12]})", en=carpeta)
             _correr("git", "push", "-q", "-u", "origin", "main", en=carpeta)
             hecho = "subido"
         else:
