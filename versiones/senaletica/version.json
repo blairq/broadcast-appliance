@@ -3,7 +3,7 @@
   "nombre": "OurSigns",
   "identificador": "io.github.broadcast-appliance.oursigns",
   "paquete": "OurSigns",
-  "repositorio": "broadcast-appliance/oursigns",
+  "repositorio": "broadcast-appliance/senaletica",
   "interfaz": "Senaletica",
   "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch", "youtube"],
   "asistente": "elegir",

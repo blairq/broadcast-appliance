@@ -29,7 +29,7 @@ del operador, arranque/Configuraciones). Para sacar las de un idioma nuevo:
   3. `--idioma <c>` genera assets/demo/<c>/.
 Los nombres de escenas y fuentes se traducen con la misma tabla en todos lados (las escenas,
 las cues que las nombran), así que la plantilla queda coherente. La Demo parlamentaria está
-hecha a mano y es solo en español; los gráficos de fábrica (assets/graficos) se copian tal
+hecha a mano: en otro idioma la arma demo_parlamentaria.py, ANTES que este; los gráficos de fábrica (assets/graficos) se copian tal
 como están.
 """
 import json
@@ -1021,9 +1021,9 @@ def retocar_demo(meta):
     la marca de asamblea). Lo demás de ella queda como está."""
     global EST, PROPIOS
     EST, PROPIOS = ESTILOS["sesion-deliberativa"], dict(GRAFICOS_BASE)
-    dest = os.path.join(DEMOS, "Demo parlamentaria")
+    dest = os.path.join(DEMOS, "Demo parlamentaria" if IDIOMA == "es" else meta["titulo"])
     if not os.path.isfile(os.path.join(dest, "Config", "app.json")):
-        # Está hecha a mano, en español: en otro idioma no hay (salvo que alguien la haga).
+        # Está hecha a mano, en español: en otro idioma la arma demo_parlamentaria.py.
         print("FALTA la Demo parlamentaria (%s)" % os.path.relpath(dest, RAIZ), file=sys.stderr)
         return
     for cual, g in PROPIOS.items():

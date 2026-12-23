@@ -3,7 +3,7 @@
   "nombre": "OurSummit",
   "identificador": "io.github.broadcast-appliance.oursummit",
   "paquete": "OurSummit",
-  "repositorio": "broadcast-appliance/oursummit",
+  "repositorio": "broadcast-appliance/conferencias",
   "interfaz": "Conferencias",
   "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "totems", "twitch"],
   "asistente": "elegir",

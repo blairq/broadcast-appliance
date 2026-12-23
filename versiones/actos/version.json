@@ -3,7 +3,7 @@
   "nombre": "OurCeremony",
   "identificador": "io.github.broadcast-appliance.ourceremony",
   "paquete": "OurCeremony",
-  "repositorio": "broadcast-appliance/ourceremony",
+  "repositorio": "broadcast-appliance/actos",
   "interfaz": "Actos",
   "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
   "asistente": "elegir",

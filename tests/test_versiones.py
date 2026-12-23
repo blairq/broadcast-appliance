@@ -105,7 +105,7 @@ def test_todas_traen_el_asistente_y_se_elige_con_que_anda():
 @pytest.mark.parametrize("ident", DERIVADOS)
 def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
     v = DERIVADOS[ident]
-    assert v["id"] == ident and v["repositorio"] == f"broadcast-appliance/{v['nombre'].lower()}"
+    assert v["id"] == ident and v["repositorio"] == f"broadcast-appliance/{ident}"
     faltan = {f for m in _afuera(v) for f in TABLA[m]["VISTAS"]}
     tarjetas = {t for m, texto in _tarjetas_de_modulo().items() if m in _afuera(v) for t in texto}
     paginas = _paginas()

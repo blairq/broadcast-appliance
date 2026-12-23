@@ -1,0 +1,150 @@
+{
+ "grupos": {
+  "asamblea": {
+   "activo": true,
+   "terminos": [
+    {
+     "termino": "Chamber",
+     "variantes": []
+    },
+    {
+     "termino": "quorum",
+     "variantes": []
+    },
+    {
+     "termino": "recess",
+     "variantes": []
+    },
+    {
+     "termino": "agenda",
+     "variantes": []
+    },
+    {
+     "termino": "case file",
+     "variantes": []
+    },
+    {
+     "termino": "committee report",
+     "variantes": []
+    },
+    {
+     "termino": "motion",
+     "variantes": []
+    },
+    {
+     "termino": "regular sitting",
+     "variantes": []
+    },
+    {
+     "termino": "special sitting",
+     "variantes": []
+    },
+    {
+     "termino": "committee",
+     "variantes": []
+    },
+    {
+     "termino": "chair",
+     "variantes": []
+    },
+    {
+     "termino": "vice chair",
+     "variantes": []
+    },
+    {
+     "termino": "caucus",
+     "variantes": []
+    },
+    {
+     "termino": "opinion",
+     "variantes": []
+    },
+    {
+     "termino": "resolution",
+     "variantes": []
+    },
+    {
+     "termino": "declaration",
+     "variantes": []
+    },
+    {
+     "termino": "roll-call vote",
+     "variantes": []
+    },
+    {
+     "termino": "show of hands",
+     "variantes": []
+    },
+    {
+     "termino": "unanimity",
+     "variantes": []
+    }
+   ]
+  },
+  "cuerpo": {
+   "activo": true,
+   "terminos": []
+  },
+  "localidades": {
+   "activo": true,
+   "terminos": [
+    {
+     "termino": "Port Example",
+     "variantes": []
+    },
+    {
+     "termino": "Stillwater",
+     "variantes": []
+    },
+    {
+     "termino": "Quiet Bay",
+     "variantes": []
+    },
+    {
+     "termino": "High Hill",
+     "variantes": []
+    },
+    {
+     "termino": "Clear Lake",
+     "variantes": []
+    },
+    {
+     "termino": "Millbrook",
+     "variantes": []
+    },
+    {
+     "termino": "Gentle Creek",
+     "variantes": []
+    },
+    {
+     "termino": "Rough Point",
+     "variantes": []
+    },
+    {
+     "termino": "Deep Valley",
+     "variantes": []
+    },
+    {
+     "termino": "South Haven",
+     "variantes": []
+    },
+    {
+     "termino": "Harborside",
+     "variantes": []
+    },
+    {
+     "termino": "Northside",
+     "variantes": []
+    },
+    {
+     "termino": "Waterfront",
+     "variantes": []
+    }
+   ]
+  },
+  "operador": {
+   "activo": true,
+   "terminos": []
+  }
+ }
+}

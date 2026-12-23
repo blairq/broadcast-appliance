@@ -3,7 +3,7 @@
   "nombre": "OurMatch",
   "identificador": "io.github.broadcast-appliance.ourmatch",
   "paquete": "OurMatch",
-  "repositorio": "broadcast-appliance/ourmatch",
+  "repositorio": "broadcast-appliance/deportes",
   "interfaz": "Deportes",
   "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch"],
   "asistente": "elegir",

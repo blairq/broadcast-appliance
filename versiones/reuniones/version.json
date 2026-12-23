@@ -3,7 +3,7 @@
   "nombre": "OurMeet",
   "identificador": "io.github.broadcast-appliance.ourmeet",
   "paquete": "OurMeet",
-  "repositorio": "broadcast-appliance/ourmeet",
+  "repositorio": "broadcast-appliance/reuniones",
   "interfaz": "Reuniones",
   "excluir": ["agentes", "asamblea", "atencion", "botonera", "carruseles", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "totems", "twitch", "youtube"],
   "asistente": "elegir",

@@ -126,8 +126,8 @@ Que estén todas lo revisa `tests/test_versiones.py`.
 
 ## Las versiones que hay
 
-Los nombres son una familia: «Our» y lo que se hace, en inglés y en una palabra. El repositorio lleva el
-mismo nombre en minúsculas. La carpeta `versiones/<id>` y el código siguen con el oficio en español.
+Los nombres son una familia: «Our» y lo que se hace, en inglés y en una palabra. La carpeta
+`versiones/<id>`, el repositorio y el código siguen con el oficio en español.
 
 | Versión | Nombre | Para | Plantillas |
 |---|---|---|---|
