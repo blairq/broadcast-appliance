@@ -1435,6 +1435,7 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     if (m.grabaDesdeMs != 0)
         if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
     m.azar = QRandomGenerator::global()->generate();
+    m.tema = uiValor("equipo.tema").toString().toStdString();
     m.medianoche = [huso](const std::string& dia) -> std::int64_t {
         const QDate d = QDate::fromString(QString::fromStdString(dia), QStringLiteral("yyyy-MM-dd"));
         return d.isValid() ? QDateTime(d, QTime(0, 0), huso).toMSecsSinceEpoch() : 0;

@@ -49,6 +49,13 @@ QtObject {
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
+    property QtObject plugins: QtObject {
+        property var lista: []
+        property var valores: ({})
+        function copiarEjemplo(ejemplo, id) { studio.anotar("plugin:copiar:" + id); return true }
+        function prender(id, si) { studio.anotar("plugin:" + id + ":" + si) }
+        function controlUi(id, control, args) { studio.anotar("plugin:" + id + ":" + control + ":" + args) }
+    }
     property QtObject cortador: QtObject {
         property var trabajos: ({})
         property bool ocupado: false
