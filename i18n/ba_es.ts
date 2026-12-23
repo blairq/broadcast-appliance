@@ -342,7 +342,7 @@
 <context>
     <name>ClaseListo</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseListo.qml" line="+33"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseListo.qml" line="+34"/>
         <source>La lista tiene %n alumno</source>
         <translation>
             <numerusform>La lista tiene %n alumno</numerusform>
@@ -369,7 +369,7 @@
 <context>
     <name>ClaseMando</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseMando.qml" line="+103"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseMando.qml" line="+160"/>
         <source>%n min</source>
         <translation>
             <numerusform>%n min</numerusform>
