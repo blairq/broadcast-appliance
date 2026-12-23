@@ -3,7 +3,7 @@
 // ni quién habla, ni quién pregunta, ni quién vino (reglas.json).
 "use strict";
 (function () {
-  const { h, t, llenar, dia, hoy, mayuscula, guardado, guardar, repintar, reloj, documento, alCalendario, ficha } = Oficio;
+  const { h, t, llenar, dia, hoy, mayuscula, guardado, guardar, repintar, reloj, documento, alCalendario, ficha, enElMinuto } = Oficio;
   const enClase = (e) => e.estado === "en_vivo" || e.estado === "pausa";
 
   function tema(e, d) { return h("span", d.tema || e.nombre); }
@@ -79,8 +79,16 @@
   function plan(e, d) {
     const l = d.momentos || [];
     if (!l.length) return null;
-    return h("ol.plan", l.map((x) => h("li" + (enClase(e) || e.estado === "terminado" ? "." + x.estado : ""), { "aria-current": x.estado === "actual" && enClase(e) ? "step" : null },
-      h("span", x.titulo), x.minutos > 0 && h("small", llenar(t("%1 min"), x.minutos)))));
+    const videos = l.map((x) => (x.estado === "pendiente" ? null : enElMinuto(e, x)));
+    return [
+      videos.some(Boolean) && h("p.nota", t("¿Te perdiste algo? Tocá un tema para ver el video desde ahí.")),
+      h("ol.plan", l.map((x, i) => {
+        const v = videos[i];
+        return h("li" + (enClase(e) || e.estado === "terminado" ? "." + x.estado : "") + (v ? ".con-video" : ""), { "aria-current": x.estado === "actual" && enClase(e) ? "step" : null },
+          v ? h("a", { href: v.url, "aria-label": llenar(t("Ver el video desde «%1»"), x.titulo) }, h("span", x.titulo), h("b", BAEvento.duracion(v.seg))) : h("span", x.titulo),
+          !v && x.minutos > 0 && h("small", llenar(t("%1 min"), x.minutos)));
+      })),
+    ];
   }
 
   Oficio.pagina({ tema, datos, ahora, documentos, tareas, plan, avisos: ficha.avisos, anteriores: ficha.anteriores, proximas: ficha.proximos, enlaces: ficha.enlaces });

@@ -95,8 +95,12 @@ PadronViewModel::PadronViewModel(EventoAbierto& abierto, ConferenceViewModel* sa
     if (sala_ != nullptr) {
         connect(&sala_->client(), &ConferenceClient::acreditacionEvento, this, &PadronViewModel::recogerAcreditaciones);
         connect(&sala_->client(), &ConferenceClient::onlineChanged, this, [this](bool on) {
-            if (on) recogerAcreditaciones();
+            if (on) {
+                recogerAcreditaciones();
+                recogerInscripciones();
+            }
         });
+        connect(&sala_->client(), &ConferenceClient::inscripcionEvento, this, &PadronViewModel::recogerInscripciones);
     }
 }
 
@@ -133,6 +137,7 @@ void PadronViewModel::cargar() {
     if (!ok) emit notify(QCoreApplication::translate("EventoViewModel", "El padron de este evento no se pudo leer: %1").arg(qs(err)), "error");
     emit padronChanged();
     recogerAcreditaciones(); // las que esperaban en la sala (las demás llegan solas)
+    recogerInscripciones();
 }
 
 bool PadronViewModel::guardarAhora() {
@@ -238,6 +243,21 @@ void PadronViewModel::recogerAcreditaciones() {
             emit notify(QCoreApplication::translate("EventoViewModel", "Escanearon códigos que no están en el padrón: %1. Si corresponde, anotalos con el padrón.")
                             .arg(desconocidos.join(", ")),
                         "warn");
+    });
+}
+
+void PadronViewModel::recogerInscripciones() {
+    if (!ab_.hay() || sala_ == nullptr) return;
+    QPointer<PadronViewModel> yo(this);
+    sala_->control().inscripciones([this, yo](const std::string& err, const nlohmann::json& rj) {
+        if (!yo || !err.empty() || !ab_.hay()) return;
+        const nlohmann::json l = rj.value("inscripciones", nlohmann::json::array());
+        int nuevos = 0;
+        for (const auto& i : l)
+            if (i.is_object() && !padron_.inscribir(i.value("nombre", std::string()), i.value("correo", std::string())).empty()) ++nuevos;
+        if (nuevos == 0) return;
+        guardarAhora();
+        emit notify(QCoreApplication::translate("EventoViewModel", "%n persona se inscribió desde la página.", "", nuevos), "info");
     });
 }
 

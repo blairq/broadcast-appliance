@@ -285,6 +285,8 @@ class SignalingServer {
     /// una llamada directa a un proceso que no esta se pierde, y el que se
     /// acredito ya guardo el telefono.
     std::vector<std::string> tomarAcreditaciones();
+    /// Los que se inscribieron desde la página del evento: [{nombre, correo}]. Vacía el buzón.
+    nlohmann::json tomarInscripciones();
 
     /// La imagen de fondo, en memoria. Se guarda ACA y no se manda a cada
     /// telefono dentro del JSON: son doscientos telefonos pidiendo cada tres
@@ -728,6 +730,8 @@ class SignalingServer {
     /// Hay sitio del evento para mostrar (activo y su carpeta existe).
     bool eventoWebActivo(std::string* dir = nullptr) const;
     std::vector<std::string> acreditaciones_;
+    std::vector<nlohmann::json> inscripciones_;
+    std::map<std::uint32_t, std::pair<int, std::int64_t>> inscripcionesPorIp_; ///< cuántas y desde cuándo
     std::string fondoBytes_;
     std::string fondoTipo_;
     ShareStore& shares_;

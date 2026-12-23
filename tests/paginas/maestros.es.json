@@ -8,6 +8,7 @@
  "vivos": [
   {
    "plataforma": "youtube",
+   "enVivo": true,
    "titulo": "YouTube",
    "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
    "embed": ""
@@ -115,13 +116,17 @@
      "id": "m1",
      "titulo": "Qué sabemos",
      "minutos": 10,
-     "estado": "hecho"
+     "estado": "hecho",
+     "videoSeg": 30,
+     "vivoSeg": 95
     },
     {
      "id": "m2",
      "titulo": "Experimento",
      "minutos": 20,
-     "estado": "actual"
+     "estado": "actual",
+     "videoSeg": 640,
+     "vivoSeg": 705
     },
     {
      "id": "m3",

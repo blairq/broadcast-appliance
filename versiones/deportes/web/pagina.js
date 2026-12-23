@@ -177,6 +177,6 @@
     // Recién creado: se dice qué va a haber acá, así quien entra sabe que es la página correcta.
     pronto: (e, d) => (todos(d).length || (e.vivos || []).length ? null : h("p", t("Cuando se carguen los partidos, vas a ver acá la llave, las posiciones y los resultados."))),
     tablero, seguir, llave, posiciones, partidos, goleadores,
-    avisos: ficha.avisos, sede: ficha.lugar, anteriores: ficha.anteriores, auspiciantes: ficha.auspiciantes,
+    avisos: ficha.avisos, proximos: ficha.proximos, sede: ficha.lugar, anteriores: ficha.anteriores, auspiciantes: ficha.auspiciantes,
   });
 })();
