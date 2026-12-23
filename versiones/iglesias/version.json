@@ -7,5 +7,5 @@
   "interfaz": "Iglesias",
   "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
   "asistente": "elegir",
-  "plantillas": ["misa", "culto", "casamiento", "ceremonia"]
+  "plantillas": ["ceremonia", "culto", "misa", "casamiento"]
 }

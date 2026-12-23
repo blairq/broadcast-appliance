@@ -22,13 +22,13 @@ Guiada {
         ],
         titulo: qsTr("¿Qué van a celebrar?"), bajada: qsTr("La música, las lecturas y las cámaras, listas en un lugar."),
         empezar: qsTr("Empezar una celebración"), guardados: qsTr("Celebraciones guardadas"), enBlanco: qsTr("Celebración en blanco"),
-        pedido: qsTr("Buscá las lecturas del domingo y ponelas en orden"),
-        sugeridos: [qsTr("Repetí la celebración del domingo"), qsTr("Agregá un canto de entrada")],
+        pedido: qsTr("Buscá las lecturas de esta semana y ponelas en orden"),
+        sugeridos: [qsTr("Repetí la celebración anterior"), qsTr("Agregá un canto para empezar")],
         plantillas: {
-            "misa": [qsTr("Misa"), qsTr("Lecturas, cantos y homilía")],
+            "ceremonia": [qsTr("Celebración"), qsTr("Cantos, lecturas y mensaje, en el orden de tu comunidad")],
             "culto": [qsTr("Culto con alabanza"), qsTr("Letras en pantalla y mensaje")],
-            "casamiento": [qsTr("Casamiento"), qsTr("Entrada, votos y familia lejos")],
-            "ceremonia": [qsTr("Otra celebración"), qsTr("Bautismo, oración o fiesta patronal")]
+            "misa": [qsTr("Misa"), qsTr("Lecturas, cantos y homilía")],
+            "casamiento": [qsTr("Casamiento"), qsTr("Entrada, votos y familia lejos")]
         }
     })
     // El vivo de todas las semanas se arma solo si la persona lo dejó dicho en «El vivo».
