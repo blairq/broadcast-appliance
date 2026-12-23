@@ -109,58 +109,12 @@ case "${VERSIONES:-}" in *[!a-z0-9,-]*) morir "VERSIONES: ids de versiones/ sepa
 # sola. BA_DOCKER_CANDADOS cambia dónde viven. CPU: la reparte el árbitro (turno compilar).
 MODO=capa
 [ "${BA_DOCKER_BASE:-0}" = 1 ] && MODO=base
-CANDADOS="${BA_DOCKER_CANDADOS:-$HOME/.cache/broadcast-appliance/docker}"
-mkdir -p "$CANDADOS/corridas"
+# shellcheck source=tools/ci/candados-docker.sh
+. "$ROOT/tools/ci/candados-docker.sh"
 # El nombre de la capa: el worktree (su carpeta) y la plataforma. BA_DOCKER_CAPA lo fija.
 CAPA="${BA_DOCKER_CAPA:-$(basename "$ROOT")-$QUE$SUF_ARQ}"
 CAPA="$(printf '%s' "$CAPA" | tr -c 'A-Za-z0-9._-' '_')"
 
-vivo() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
-# tomar <carpeta> <qué es>: espera a que esté libre y la toma.
-tomar() {
-    local c="$1" que="$2" otro avisado=0
-    while ! mkdir "$c" 2>/dev/null; do
-        otro="$(cat "$c/pid" 2>/dev/null || true)"
-        if [ -n "$otro" ] && ! vivo "$otro"; then
-            log "$que: era de una corrida que ya no está (pid $otro): lo saco"
-            rm -rf "$c"; continue
-        fi
-        if [ "$avisado" = 0 ]; then
-            log "$que: lo tiene otra corrida (pid ${otro:-?}, $(cat "$c/quien" 2>/dev/null || echo '?')): espero"
-            avisado=1
-        fi
-        sleep 5
-    done
-    echo $$ >"$c/pid"
-    echo "$ROOT $QUE $MODO" >"$c/quien"
-}
-soltar() { [ "$(cat "$1/pid" 2>/dev/null)" = "$$" ] && rm -rf "$1"; return 0; }
-# Las otras corridas vivas (las que anotaron su pid en corridas/).
-otras_corridas() {
-    local f p n=0
-    for f in "$CANDADOS"/corridas/*; do
-        [ -e "$f" ] || continue
-        p="$(basename "$f")"
-        [ "$p" = "$$" ] && continue
-        if vivo "$p"; then n=$((n + 1)); else rm -f "$f"; fi
-    done
-    echo "$n"
-}
-
-TOMADOS=()
-al_salir() {
-    rm -f "$CANDADOS/corridas/$$"
-    local c
-    for c in "${TOMADOS[@]:-}"; do [ -n "$c" ] && soltar "$c"; done
-    # Colima: la apaga la última corrida, si la prendió alguna (y no se pidió dejarla).
-    tomar "$CANDADOS/colima" "colima"
-    if [ -f "$CANDADOS/colima-prendida" ] && [ "$(otras_corridas)" = 0 ]; then
-        log "apagando colima (la prendió una corrida y no queda ninguna)"
-        colima stop >/dev/null 2>&1 || true
-        rm -f "$CANDADOS/colima-prendida"
-    fi
-    soltar "$CANDADOS/colima"
-}
 trap al_salir EXIT
 
 if [ "$MODO" = base ]; then
@@ -188,19 +142,7 @@ else
     done
 fi
 
-# Colima: si está instalada y apagada, se prende para compilar y se APAGA al terminar la
-# última corrida (bien o mal). La VM reserva mucha memoria: dejarla prendida tras un armado
-# ayudó a agotar la memoria de la Mac en una prueba de carga (kernel panic del 2026-11-01).
-# Si ya estaba prendida, se la deja como estaba. COLIMA_DEJAR=1 no la apaga.
-if command -v colima >/dev/null 2>&1; then
-    tomar "$CANDADOS/colima" "colima"
-    if ! colima status >/dev/null 2>&1; then
-        log "prendiendo colima para compilar (se apaga al terminar la última corrida)"
-        colima start >/dev/null 2>&1 || { soltar "$CANDADOS/colima"; morir "no se pudo prender colima"; }
-        [ "${COLIMA_DEJAR:-0}" = 1 ] || touch "$CANDADOS/colima-prendida"
-    fi
-    soltar "$CANDADOS/colima"
-fi
+prender_colima
 cd "$ROOT"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || morir "hay cambios sin commitear: se compila un commit, no el arbol de trabajo"
 SHA="$(git rev-parse HEAD)"

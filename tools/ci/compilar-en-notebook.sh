@@ -82,6 +82,9 @@ compilar)
     # compilar <sha> <carpeta> <diag> <perfilar> <sondas> [versiones]
     vivo && { echo "ya hay una compilación en curso (parar)" >&2; exit 1; }
     cd "$BA"
+    # Recién copiado, el índice no reconoce los archivos (otros inodos) y checkout -f los
+    # reescribiría a todos con fecha nueva: ninja compilaría de cero.
+    git update-index -q --refresh || true
     git checkout -q -f "$2"
     mkdir -p /salida
     export SHA="$2" QUE=win LLEVAR_A="$3" DIAG_ACOPLES="$4" PERFILAR="$5" SONDAS="$6" VERSIONES="${7:-}"
@@ -121,9 +124,21 @@ sembrar() {
     local capa="$1"
     if [ -z "${DOCKER:-}" ]; then
         if command -v docker >/dev/null 2>&1; then DOCKER=docker
+        elif command -v limactl >/dev/null 2>&1; then
+            export LIMA_HOME="${LIMA_HOME:-$HOME/.colima/_lima}"
+            DOCKER="limactl shell colima sudo docker"
         else morir "no hay docker en esta máquina: sembrar copia de su volumen ba-trabajo"; fi
     fi
     simple "$capa" "la capa"
+    # Nadie escribe la capa mientras se copia (y la base tampoco: `make docker-base` espera).
+    MODO=sembrar
+    # shellcheck source=tools/ci/candados-docker.sh
+    . "$ROOT/tools/ci/candados-docker.sh"
+    trap al_salir EXIT
+    tomar "$CANDADOS/capa-$capa" "la capa $capa"; TOMADOS+=("$CANDADOS/capa-$capa")
+    echo $$ >"$CANDADOS/corridas/$$"
+    vivo "$(cat "$CANDADOS/base/pid" 2>/dev/null || true)" && morir "se está rehaciendo la base de Docker: probá después"
+    prender_colima
     # shellcheck disable=SC2016
     $DOCKER run --rm -v ba-trabajo:/trabajo:ro ba-compilar test -f "/trabajo/capas/$capa/upper/build/win/build.ninja" \
         || morir "la capa «$capa» no tiene Windows compilado (make docker-capas lista las que hay)"
