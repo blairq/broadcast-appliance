@@ -157,11 +157,12 @@ Rectangle {
                 onTocado: Studio.emision.toggleRecording()
             }
             EnCabecera {
-                texto: tr.aire.transmitiendo ? qsTr("En vivo %1").arg(Theme.cronometro(tr.aire.transmiteDesdeMs, Reloj.ahora)) : qsTr("Salir en vivo")
+                texto: !tr.aire.transmitiendo ? qsTr("Salir en vivo") : tr.ventana.reconectando ? qsTr("Reconectando")
+                       : qsTr("En vivo %1").arg(Theme.cronometro(tr.aire.enVivoDesdeMs, Reloj.ahora))
                 punto: tr.aire.transmitiendo; late: tr.aire.transmitiendo
-                fondo: tr.aire.transmitiendo ? "#c81e2b" : tr.c.sobrePrincipal
-                letra: tr.aire.transmitiendo ? "#ffffff" : tr.c.principal
-                onTocado: tr.aire.transmitiendo ? tr.ventana.confirmStopStream() : tr.ventana.openStreamDialog()
+                fondo: !tr.aire.transmitiendo ? tr.c.sobrePrincipal : tr.ventana.reconectando ? "#ffc107" : "#c81e2b"
+                letra: !tr.aire.transmitiendo ? tr.c.principal : tr.ventana.reconectando ? "#2b2100" : "#ffffff"
+                onTocado: tr.ventana.openStreamDialog()
             }
         }
     }

@@ -122,20 +122,27 @@ ApplicationWindow {
     function pedirAlAsistente(texto) {
         if (Studio.modulos.prendidos.asistente && Studio.agent) Studio.agent.send(texto)
     }
-    function openStreamDialog() {
-        if (Studio.streamServer && Studio.streamKeyAvailable) Studio.emision.startStreaming("", "")
-        else streamDlg.open()
-    }
+    /// Cómo transmite el oficio (los datos que pide controls/DialogoTransmitir.qml).
+    property var transmision: ({})
+    /// Algún destino se cortó y está volviendo a conectar.
+    readonly property bool reconectando: Studio.aire.reconnecting || Array.from(Studio.emision.destinos).some(d => d.activo && d.reconectando)
+    /// La ventana «Salir en vivo»: para empezar y, ya en vivo, para ver cómo va y terminar.
+    function openStreamDialog() { streamDlg.open() }
     function confirm(opts) { confirmDlg.ask(opts) }
     /// La cola de descargas (controls/PanelDescargas.qml).
     function abrirDescargas() { descargasDlg.open() }
     function confirmStopStream() {
         confirm({
-            title: qsTr("¿Cortar la transmisión?"),
-            text: qsTr("La emisión en vivo se va a detener."),
-            accept: qsTr("Cortar"),
+            title: qsTr("¿Terminar la transmisión?"),
+            text: qsTr("Se corta en todos los destinos y los vivos quedan cerrados: no se pueden retomar.")
+                  + (Studio.aire.recording ? " " + qsTr("La grabación sigue.") : ""),
+            accept: qsTr("Terminar"),
             reject: qsTr("Cancelar"),
-            action: function() { Studio.emision.stopStreaming() }
+            action: function() {
+                if (Studio.aire.streaming || Studio.aire.reconnecting) Studio.emision.stopStreaming()
+                Studio.cuentas.vivos.cortarUi("todos")
+                streamDlg.close()
+            }
         })
     }
 
@@ -469,25 +476,7 @@ ApplicationWindow {
     }
 
     // --- Dialogos globales -----------------------------------------------------------
-    Dialog {
-        id: streamDlg
-        title: qsTr("Salir al aire")
-        anchors.centerIn: parent
-        modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
-        onOpened: { srvField.text = Studio.streamServer; keyField.text = "" }
-        onAccepted: Studio.emision.startStreaming(srvField.text, keyField.text)
-        ColumnLayout {
-            spacing: 10
-            Label { text: qsTr("Servidor RTMP") }
-            TextField { id: srvField; Layout.preferredWidth: 420; placeholderText: "rtmp://a.rtmp.youtube.com/live2" }
-            Label { text: qsTr("Clave de transmisión (se guarda cifrada en %1)").arg("Credenciales/") }
-            TextField {
-                id: keyField; Layout.preferredWidth: 420; echoMode: TextInput.Password
-                placeholderText: Studio.streamKeySaved ? qsTr("Vacío = la clave de la última vez") : ""
-            }
-        }
-    }
+    DialogoTransmitir { id: streamDlg; datos: win.transmision }
     ConfirmDialog { id: confirmDlg }
     // La app está por cerrarse para que el launcher la reabra (otro evento, actualización):
     // el aviso con la cuenta regresiva, encima de todo y sin poder cerrarlo (Studio.app.reinicio).
