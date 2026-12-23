@@ -22,6 +22,7 @@
 #include "asamblea/CuerpoViewModel.hpp"
 #include "asamblea/OrdenDelDia.hpp"
 #include "asamblea/SesionRemota.hpp"
+#include "control/Acciones.hpp"
 #include "control/BusEventos.hpp"
 #include "control/ControlWeb.hpp"
 #include "control/ControlWebGateway.hpp"
