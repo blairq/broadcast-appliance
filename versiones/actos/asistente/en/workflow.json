@@ -110,6 +110,19 @@
           "comprueba": "\"No image permission\" shows the same number as the missing consent forms."
         },
         {
+          "id": "mural",
+          "nombre": "Prepare the graduate wall",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Names",
+          "que": "Decide whether the names build up on a wall, in a scene, on the hall screen and on the page. Choose title, theme and whether only those already called show.",
+          "toca": "\"Options\", \"Title of the wall\" and \"Theme of the wall\".",
+          "resultado": "The \"Mural\" scene, with the data from the list. No name is typed twice.",
+          "comprueba": "With \"Rehearsal\" on, two people are called and both appear in the \"Mural\" scene."
+        },
+        {
           "id": "musica",
           "nombre": "Prepare the anthem and the music",
           "quien": [
@@ -545,6 +558,19 @@
       "nombre": "Closing",
       "pasos": [
         {
+          "id": "mural_final",
+          "nombre": "Show the whole wall",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "If the wall was prepared: once the diplomas are done, leave it on for a while with the whole class, as everyone gathers for the photo.",
+          "toca": "The \"Mural\" scene, below.",
+          "resultado": "All the names together, in the hall and on the stream.",
+          "comprueba": "Everyone who went up is there. If a latecomer is missing, call them from \"Diplomas\" and they are added on their own."
+        },
+        {
           "id": "despedida",
           "nombre": "Say goodbye and play the closing music",
           "quien": [
@@ -623,6 +649,19 @@
           "toca": "\"Split one video per graduate\".",
           "resultado": "A short video per family, in a folder next to the recording.",
           "comprueba": "They all say \"Done\". Open three at random and each shows the person named."
+        },
+        {
+          "id": "fotos",
+          "nombre": "Get the best photos from the recording",
+          "quien": [
+            "operador",
+            "escuela"
+          ],
+          "pantalla": "Finish",
+          "que": "With the recording closed, save the sharpest frames of each person's moment. It adds to the photographer's work, it does not replace it. Choose them by hand: the program does not check for closed eyes. Anyone without image permission is left out.",
+          "toca": "\"Get the best photos\".",
+          "resultado": "Up to three photos per person, with their name, in a folder next to the recording.",
+          "comprueba": "Look at all of them before sending any. None shows someone without permission close up."
         },
         {
           "id": "compartir",

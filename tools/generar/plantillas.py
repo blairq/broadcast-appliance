@@ -423,6 +423,11 @@ def p(titulo, extra_escenas, bloques, padron=None, discursos=None, oficio=None):
             "discursos": {k: T(v) for k, v in (discursos or {}).items()}}
 
 
+def mural():
+    """La escena del mural de nombres (assets/graficos/mural-egresados): lo llena la lista del acto."""
+    return escena("Mural", [fondo(), grafico("Mural", "mural-egresados")])
+
+
 def nombres_del_acto():
     """La lista de nombres vacía (src/app/oficio/Nombres.cpp), con las escenas de la entrega ya elegidas."""
     return {"nombres": {"grupos": [], "opciones": {"escenaEntrega": T("Egresados"), "escenaSinImagen": T("Plano general")}}}
@@ -559,7 +564,8 @@ def escenarios():
         escena("Escenario", [camara(), zocalo(),
                              fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
         escena("Egresados", [camara(), zocalo()]),
-        escena("Plano general", [camara(), zocalo()])], [
+        escena("Plano general", [camara(), zocalo()]),
+        mural()], [
         apertura("‹Acto›"),
         bloque("Himno y banderas", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
         bloque("Palabras de autoridades", [c_zocalo("‹Autoridad 1›", "‹Cargo›"), c_nota("Discurso", 600),
@@ -714,6 +720,7 @@ def escenarios():
         escena("Escenario", [camara(), zocalo(), fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
         escena("Egresados", [camara(), zocalo()]),
         escena("Plano general", [camara(), zocalo()]),  # para quien no tiene permiso de imagen
+        mural(),
         escena("Fotos", [fondo(), pdf()])], [
         apertura("‹Colación de grado›"),
         bloque("Banderas e Himno", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),

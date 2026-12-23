@@ -20,7 +20,10 @@ pone todo el programa en orden. Apretás «Siguiente» y el acto avanza.
 - **Elegir qué se ve en cada pantalla del salón.** El escenario, los nombres o el título del acto.
 - **Acompañar a las familias que no pudieron ir.** Programás el vivo de YouTube días antes. La página del acto les
   dice cuántos nombres faltan para el suyo y puede avisarles con un sonido.
-- **Darle a cada familia su momento.** Al terminar, separás un video por egresado o les pasás el minuto exacto.
+- **Sumar los nombres a un mural.** Quien recibe su diploma aparece junto a los que ya pasaron, en el salón, en el vivo
+  y en la página.
+- **Darle a cada familia su momento.** Al terminar, separás un video por egresado, sacás las fotos más nítidas de la
+  grabación o les pasás el minuto exacto.
 - **Pedir lo que necesitás con tus palabras.** «Armá la colación con la lista de egresados», «Escribí las palabras
   de cierre». El asistente incluido lo arma.
 

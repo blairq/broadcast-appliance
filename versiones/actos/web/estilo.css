@@ -56,7 +56,7 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
 /* Los egresados, por curso, en columnas como en un programa impreso. */
 .cursos { display: grid; gap: 40px; }
 .curso h3 { padding-bottom: 10px; }
-.curso ul { columns: 4 230px; column-gap: 36px; }
+.curso ul { columns: var(--columnas, 4) 230px; column-gap: 36px; }
 .curso li { break-inside: avoid; }
 .curso li > * { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 44px; padding: 9px 0; text-decoration: none; }
 .curso small { color: var(--t2); font-size: 15px; flex-basis: 100%; order: 3; }
@@ -64,3 +64,6 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
 .curso a:hover .nombre { text-decoration: underline; text-underline-offset: 4px; }
 .curso .ahora .nombre { font-weight: 700; padding: 0 8px; margin-left: -8px; border-radius: 6px; background: var(--a); color: var(--sa); }
 .curso .mio .nombre { font-weight: 700; }
+.faltan li:not(.hecho, .ahora) .nombre { opacity: 0.7; }
+/* El mural con un tema propio (pagina.js, vestir): los mismos nombres cortos, con los colores del otro. */
+#egresados[style*="--fondo"] { --f: var(--fondo); --t: var(--tinta); --t2: var(--tenue); --c: var(--tarjeta); --l: var(--linea); --k: var(--fuerte); --a: var(--acento); --sa: var(--sobre-acento); --p: var(--principal); --sp: var(--sobre-principal); background: var(--f); color: var(--t); }

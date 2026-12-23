@@ -27,6 +27,8 @@ They are in the `oficio` tool; start with `{"accion": "ver"}`, which says whose 
 ## What else you will be asked
 - "Repeat July's ceremony": `evento_nuevo` copying that one; change date, speakers and names, and check that none is left over.
 - "Write the closing words": one minute, restrained, based on what they tell you about the institution. Into the teleprompter with `prompter_escribir`.
+- "Show everyone who has gone up": the "Mural" scene. Its look is changed with `oficio`, action `mural` (title, theme, who shows, class, columns), and applies to the page too. Do not type the names into the graphic: they come from the list.
+- "Get everyone's photos": once the recording is finished, the `fotos-egresados` plugin (`plugin_desde_ejemplo` and `plugin_activar`, if it is not there) and its `sacar` control with `plugin_control`. It leaves out anyone without permission. Ask someone to look at them before they are sent.
 - "Play the anthem": have it loaded with `playlist_crear` and tested in the hall. Ask which version, because some last twice as long.
 - "It's moved because of rain" or "we're starting late": the notice on the page with `evento_web`, and remind them to use the school's channel too. The live event's date is changed in YouTube Studio; the link stays the same.
 - "Each person's video": once the video is published, `oficio` with `video` and its address. If the minutes are shifted, ask at what second one person appears and pass their `id` and that second: all of them are corrected. The spreadsheet is saved in "Names", "Options".

@@ -14,6 +14,21 @@ Bloque {
     readonly property var pendientes: separables.filter(c => !["listo", "espera", "cortando"].includes(trabajo(c.id).estado))
     readonly property int listos: separables.filter(c => trabajo(c.id).estado === "listo").length
     property string error: ""
+    readonly property Complemento fotos: Complemento { plugin: "fotos-egresados"; onAndandoChanged: if (andando && raiz.pedidas) raiz.sacar() }
+    property bool pedidas: false
+    function porQue(f) {
+        return f.problema === "rapido" ? qsTr("%1 pasó muy rápido para sacarle una foto sin mostrar a otra persona.").arg(f.quien)
+             : f.problema === "oscuro" ? qsTr("El momento de %1 está oscuro.").arg(f.quien)
+             : f.problema === "grabando" ? qsTr("Dejá de grabar para sacar las fotos.")
+             : qsTr("No se pudo con %1: %2").arg(f.quien || "").arg(f.problema)
+    }
+    readonly property bool sacando: fotos.dice.fase === "sacando"
+    /// El plugin se prende recién acá, la primera vez que se piden.
+    function sacar() {
+        pedidas = !fotos.andando
+        if (pedidas) fotos.prender(true)
+        else fotos.pedir("sacar", { carpeta: qsTr("Fotos de egresados") })
+    }
     function trabajo(id) { return cortador.trabajos[id] || ({ estado: "", ruta: "", error: "" }) }
     function separar(c) {
         error = cortador.cortar(c.id, c.archivo, c.desde, c.hasta, c.grupo ? c.grupo + " - " + c.nombre : c.nombre, qsTr("Egresados"))
@@ -38,6 +53,26 @@ Bloque {
         GlassButton { text: qsTr("Separar un video por egresado"); active: enabled; enabled: !Studio.aire.recording && raiz.pendientes.length > 0
                       onClicked: { for (const c of raiz.pendientes) if (!raiz.separar(c)) break } }
         GlassButton { visible: raiz.cortador.ocupado; text: qsTr("Cancelar"); onClicked: raiz.cortador.cancelar() }
+    }
+    RowLayout {
+        visible: raiz.cortes.length > 0
+        Layout.fillWidth: true
+        spacing: 8
+        GlassButton { text: qsTr("Sacar las mejores fotos"); enabled: !Studio.aire.recording && !raiz.sacando && (!raiz.pedidas || raiz.fotos.error !== "") && raiz.separables.length > 0
+                      onClicked: raiz.sacar() }
+        GlassButton { visible: raiz.sacando; text: qsTr("Cancelar"); onClicked: raiz.fotos.pedir("cancelar") }
+        Text {
+            Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+            readonly property var f: raiz.fotos.dice
+            text: raiz.fotos.error !== "" ? raiz.fotos.error
+                  : raiz.pedidas ? qsTr("Preparando…")
+                  : raiz.sacando ? qsTr("Fotos de %1 de %2").arg(f.hechas || 0).arg(f.total || 0)
+                  : f.problema ? qsTr("Fotos de %1 de %2").arg(f.hechas || 0).arg(f.total || 0) + ". " + raiz.porQue(f)
+                  : f.fase === "listo" ? qsTr("Fotos de %1 de %2").arg(f.hechas || 0).arg(f.total || 0) + ". " + qsTr("Están en %1").arg(f.carpeta || "")
+                  : qsTr("Hasta tres por persona, las más nítidas de su momento. Elegí vos: no mira si alguien cerró los ojos.")
+            color: raiz.fotos.error !== "" || (!raiz.sacando && f.problema) ? Theme.live : Theme.textDim
+            font { family: Theme.font; pixelSize: 14 }
+        }
     }
     Text {
         visible: raiz.error !== ""

@@ -117,10 +117,28 @@
         h("time", ms ? hora(ms) : ""), h("span", limpio(s.nombre)), ahora && h("b", t("Ahora")));
     }));
   }
+  // El mural puede llevar otro tema que la página: los colores salen de tema.css.
+  function vestir(caja, tema) {
+    if (!caja || caja.dataset.tema === (tema || "igual")) return;
+    caja.dataset.tema = tema || "igual";
+    caja.removeAttribute("style");
+    if (!tema || tema === "igual") return;
+    for (const hoja of document.styleSheets) {
+      let reglas = [];
+      try { reglas = hoja.cssRules; } catch (err) { continue; }
+      for (const r of reglas) if ((r.selectorText || "").includes('data-tema="' + tema + '"'))
+        for (const k of r.style) if (k.startsWith("--")) caja.style.setProperty(k, r.style.getPropertyValue(k));
+    }
+  }
   function egresados(e, d) {
-    const l = grupos(d).map((g) => Object.assign(g, { personas: g.personas.filter((p) => p.nombre) })).filter((g) => g.personas.length);
+    const m = d.mural || {}, col = Math.min(6, m.columnas || 0);
+    // Se van sumando mientras se entrega. Al terminar están todos: quién faltó no se cuenta acá.
+    const sumando = m.quienes !== "todos" && e.estado !== "terminado";
+    const l = grupos(d).filter((g) => !m.grupo || g.id === m.grupo)
+      .map((g) => Object.assign(g, { personas: g.personas.filter((p) => p.nombre && (!sumando || p.estado === "llamado")) })).filter((g) => g.personas.length);
+    vestir(document.getElementById("egresados"), m.tema);
     if (!l.length) return null;
-    return h("div.cursos", l.map((g) => h("div.curso", limpio(g.titulo) && h("h3", limpio(g.titulo)), h("ul", g.personas.map((p) => {
+    return h("div.cursos" + (sumando || e.estado === "terminado" ? "" : ".faltan"), { style: col ? "--columnas:" + col : null }, l.map((g) => h("div.curso", limpio(g.titulo) && h("h3", limpio(g.titulo)), h("ul", g.personas.map((p) => {
       const ver = alMinuto(d, p), texto = [h("span.nombre", limpio(p.nombre)), limpio(p.mencion) && h("small", limpio(p.mencion))];
       return h("li" + (d.actual === p.id ? ".ahora" : p.estado === "llamado" ? ".hecho" : "") + (p.id === elegido ? ".mio" : ""),
         ver ? h("a", { href: ver, "aria-label": llenar(t("Ver el momento de %1"), limpio(p.nombre)) }, texto, h("b.num", BAEvento.duracion(p.seg))) : h("p", texto));
@@ -131,6 +149,7 @@
     invita: (e) => { const x = limpio((e.info || {}).presenta || (e.info || {}).detalle); return x ? h("span", x) : null; },
     video: (e) => !(e.vivos || []).length ? null : h("span", e.estado === "terminado" ? t("El video del acto") : t("El acto en vivo")),
     cuando, tuyo, programa, egresados,
+    mural: (e, d) => h("span", limpio((d.mural || {}).titulo) || t("Los egresados")),
     fotos: ficha.fotos, avisos: ficha.avisos, lugar: ficha.lugar, anteriores: ficha.anteriores,
   }, avisar);
 })();
