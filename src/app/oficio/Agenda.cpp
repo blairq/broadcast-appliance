@@ -211,6 +211,32 @@ bool mover(json& charlas, const std::string& id, int64_t pasos) {
     return true;
 }
 
+/// El programa pegado de una planilla: una charla por línea, «09:30; 30; Quién habla; Título; Cargo; Sala».
+/// Una línea que es solo una fecha dice el día de las que siguen. Sin quién habla y sin preguntas, es una pausa.
+std::string leerPrograma(const std::string& pegado, std::string dia, json* lista) {
+    *lista = json::array();
+    int n = 0;
+    for (const std::string& linea : ba::app::oficio::lineas(pegado)) {
+        ++n;
+        const std::string sola = ba::app::oficio::recortar(linea);
+        if (diaValido(sola)) {
+            dia = sola;
+            continue;
+        }
+        const std::vector<std::string> c = ba::app::oficio::columnas(linea);
+        int minutos = 0;
+        char sobra = 0;
+        if (c.size() < 4 || minutosDe(c[0]) < 0 || std::sscanf(c[1].c_str(), "%d%c", &minutos, &sobra) != 1)
+            return llenar(traducir("oficio", "Línea %1: va como «09:30; 30; Quién habla; Título; Cargo; Sala»."), {std::to_string(n)});
+        if (dia.empty()) return traducir("oficio", "Falta el día: escribilo arriba de todo, como 2026-05-14.");
+        json una = {{"dia", dia}, {"hora", c[0]}, {"minutos", minutos}, {"quien", c[2]}, {"titulo", c[3]}, {"tipo", c[2].empty() ? "pausa" : "charla"}};
+        if (c.size() > 4) una["cargo"] = c[4];
+        if (c.size() > 5) una["sala"] = c[5];
+        lista->push_back(std::move(una));
+    }
+    return {};
+}
+
 /// Lo que ocupa la imagen un auspiciante hasta ahora, si está puesto.
 void cerrarAuspicio(json& a, int64_t ahora) {
     const int64_t desde = numero(a, "desdeMs");
@@ -267,7 +293,7 @@ json calcular(const json& datos, const Momento& m) {
         const int64_t finAnunciado = anunciada + numero(c, "minutos") * kMinuto;
         int64_t inicio = anunciada, fin = anunciada + duraMs(c), faltan = 0;
         if (f.resumen.is_null())
-            f.resumen = {{"dia", dia}, {"sala", sala}, {"atrasoMin", 0}, {"sigue", ""}, {"finAnunciadoMs", 0}, {"finMs", 0}};
+            f.resumen = {{"dia", dia}, {"sala", sala}, {"atrasoMin", 0}, {"actual", ""}, {"sigue", ""}, {"finAnunciadoMs", 0}, {"finMs", 0}};
 
         if (estado == "hecho" || estado == "actual") {
             inicio = numero(c, "empezoMs", anunciada);
@@ -277,6 +303,7 @@ json calcular(const json& datos, const Momento& m) {
             if (estado == "hecho") fin = numero(c, "terminoMs", fin);
             else {
                 actuales.push_back(c["id"]);
+                f.resumen["actual"] = c["id"];
                 fin = std::max(fin, ahora); // se pasó: lo que sigue se corre
             }
         } else if (estado == "pendiente") {
@@ -314,6 +341,16 @@ json calcular(const json& datos, const Momento& m) {
 
     d["filas"] = json::array();
     for (auto& [clave, f] : filas) d["filas"].push_back(std::move(f.resumen));
+    // La fila que lleva la ventana: la de la sala que se transmite, con una charla en curso o, si
+    // no, la primera de hoy en adelante a la que le quede algo.
+    d["enCurso"] = nullptr;
+    const std::string alAire = texto(d, "salaAlAire");
+    for (const bool conCharla : {true, false})
+        for (const json& f : d["filas"]) {
+            if (!d["enCurso"].is_null() || (!alAire.empty() && texto(f, "sala") != alAire)) continue;
+            const bool paso = m.medianoche && m.medianoche(texto(f, "dia")) + kDia <= m.ahoraMs;
+            if (conCharla ? !texto(f, "actual").empty() : !texto(f, "sigue").empty() && !paso) d["enCurso"] = f;
+        }
     d["actual"] = actuales.empty() ? json(nullptr) : actuales.front();
     d["actuales"] = std::move(actuales);
     for (json& a : d["auspiciantes"]) {
@@ -351,7 +388,10 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
     if (accion == "agregar") {
         if (const std::string e = agregar(charlas, args, &id); !e.empty()) return error(e);
     } else if (accion == "cargar") {
-        const json lista = args.value("charlas", json::array());
+        json lista = args.value("charlas", json::array());
+        if (const std::string pegado = texto(args, "texto"); !pegado.empty()) {
+            if (const std::string e = leerPrograma(pegado, texto(args, "dia"), &lista); !e.empty()) return error(e);
+        }
         if (!lista.is_array() || lista.empty()) return error(traducir("oficio", "Falta la lista de charlas."));
         if (cierto(args, "reemplazar")) {
             if (std::any_of(charlas.begin(), charlas.end(), [](const json& c) { return texto(c, "estado") == "actual"; }))
@@ -539,7 +579,8 @@ json acciones() {
     return json::array({
         una("agregar", traducir("oficio", "Suma una charla o una pausa. Sin hora, va después de la última de su sala."), ficha),
         una("cargar", traducir("oficio", "Carga el programa entero de una vez."),
-            {{"charlas", traducir("oficio", "una lista con los campos de agregar")}, {"reemplazar", traducir("oficio", "true borra el programa de antes")}}),
+            {{"charlas", traducir("oficio", "una lista con los campos de agregar")},
+             {"texto", traducir("oficio", "o una por línea: hora; minutos; quién habla; título; cargo; sala. Una línea con la fecha dice el día")}, {"dia", "YYYY-MM-DD"}, {"reemplazar", traducir("oficio", "true borra el programa de antes")}}),
         una("cambiar", traducir("oficio", "Cambia algo de una charla."), conId),
         una("quitar", traducir("oficio", "La saca del programa."), {{"id", charla}}),
         una("mover", traducir("oficio", "La cambia de lugar con la de al lado."), {{"id", charla}, {"pasos", "-1 | 1"}}),

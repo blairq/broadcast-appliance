@@ -207,12 +207,18 @@ void enElPrograma() {
     CHECK(efectos().empty(), "antes de empezar no toca el gráfico");
     CHECK(o.vista(d, m)["charlas"][0].contains("contacto") == false && o.vista(d, m)["privado"]["charlas"][0]["contacto"] == "x", "lo privado, aparte");
 
+    const auto enCurso = [&] { return o.vista(d, m)["privado"]["enCurso"]; };
+    CHECK(enCurso()["sala"] == "A" && enCurso()["sigue"] == "c1" && enCurso()["actual"] == "", "la primera de hoy");
+    alas(33, 0); // al otro día
+    CHECK(enCurso().is_null(), "un día que ya pasó no se lleva más");
+
     m.grabaDesdeMs = a(14, 8, 50).ahoraMs;
     m.grabaArchivo = "dia1.mkv";
     alas(9, 0);
     CHECK(hacer("empezar", {{"sala", "A"}}).empty() && efectos()[0]["valores"]["nombre"] == "Ana", "el nombre de quien habla");
     CHECK(hacer("empezar", {{"sala", "B"}}).empty() && efectos()[0].contains("ocultar"), "dos salas y no se sabe cuál: ninguno");
     CHECK(hacer("al_aire", {{"sala", "B"}}).empty() && efectos()[0]["valores"]["nombre"] == "Carla", "el de la sala que se transmite");
+    CHECK(enCurso()["sala"] == "B" && enCurso()["actual"] == "c4", "y la ventana la sigue");
     CHECK(efectos()[0]["valores"]["cargo"] == "Taller", "sin cargo, la charla");
 
     alas(9, 30);
@@ -226,6 +232,14 @@ void enElPrograma() {
     CHECK(cortes.find("00:40:00\tfinal\tDos\tBruno\tdia1.mkv") != std::string::npos, "se cortó la grabación: hasta el final de ese archivo");
     CHECK(cortes.find("Café") == std::string::npos, "la pausa no se corta");
     CHECK(o.archivo(d, "auspiciantes", m).is_null(), "sin auspiciantes no hay nada que guardar");
+
+    json otro = o.vacio();
+    std::swap(d, otro);
+    CHECK(hacer("cargar", {{"texto", "2026-05-14\n09:00; 30; Ana; Una; Arquitecta; A\n09:30; 20; ; Café\n\n2026-05-15\n9:00\t45\tBruno\tDos"}}).empty(), "pegado de una planilla");
+    const json pegadas = o.vista(d, m)["privado"]["charlas"];
+    CHECK(pegadas.size() == 3 && pegadas[0]["sala"] == "A" && pegadas[1]["tipo"] == "pausa" && pegadas[2]["dia"] == "2026-05-15" && pegadas[2]["hora"] == "09:00", "cada una en su lugar");
+    CHECK(hacer("cargar", {{"texto", "2026-05-14\n09:00; media hora; Ana; Una"}}).find("Línea 2") != std::string::npos, "dice qué línea está mal");
+    std::swap(d, otro);
 
     // Con un atraso, la página no cambia a cada segundo: solo cuando pasa un minuto.
     const auto publica = [&] { return ba::app::oficio::publico(o.vista(d, m)); };

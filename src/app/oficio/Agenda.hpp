@@ -40,7 +40,8 @@ struct Momento {
 nlohmann::json aplicar(const nlohmann::json& datos, const std::string& accion, const nlohmann::json& args, const Momento& m);
 
 /// Todo lo que muestra la ventana: las charlas en orden con lo calculado (inicioMs, finMs,
-/// preguntasMs, horaEstimada, atrasoMin, faltanMin), `filas`, `actual` y `actuales`.
+/// preguntasMs, horaEstimada, atrasoMin, faltanMin), `filas`, `enCurso` (la fila que lleva la ventana),
+/// `actual` y `actuales`.
 nlohmann::json calcular(const nlohmann::json& datos, const Momento& m);
 
 /// Lo mismo, solo con lo que puede ver cualquiera: sin contactos, notas, pruebas ni cuentas
