@@ -1,0 +1,326 @@
+{
+ "nombre": "‹Board meeting›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Previous minutes, management report, matters to decide and owners.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b525-g",
+   "nombre": "Opening",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c518-g",
+     "tipo": "escena",
+     "texto": "Standby slate with the start time",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c519-g",
+     "tipo": "espera",
+     "texto": "Confirm everything is ready to start",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c520-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c521-g",
+     "tipo": "grafico",
+     "texto": "Slate: ‹Board meeting›",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Board meeting›",
+       "bajada": "‹Subtitle›",
+       "acento": "#0f766e"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c522-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the opening",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c523-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Host name›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Host name›",
+       "cargo": "‹Title or role›",
+       "acento": "#0f766e",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c524-g",
+     "tipo": "nota",
+     "texto": "Welcome and introduction of the event",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b528-g",
+   "nombre": "Previous minutes",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c526-g",
+     "tipo": "escena",
+     "texto": "The previous minutes on screen",
+     "datos": {
+      "escena": "PDF"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c527-g",
+     "tipo": "nota",
+     "texto": "Approval of the previous minutes",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b533-g",
+   "nombre": "Management report",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c529-g",
+     "tipo": "escena",
+     "texto": "On air: Head table",
+     "datos": {
+      "escena": "Head table"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c530-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Management›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Management›",
+       "cargo": "Management report",
+       "acento": "#0f766e",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c531-g",
+     "tipo": "escena",
+     "texto": "The figures for the period",
+     "datos": {
+      "escena": "Presentation"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c532-g",
+     "tipo": "nota",
+     "texto": "Questions",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b539-g",
+   "nombre": "Matters to decide",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c534-g",
+     "tipo": "escena",
+     "texto": "On air: Head table",
+     "datos": {
+      "escena": "Head table"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c535-g",
+     "tipo": "grafico",
+     "texto": "Slate: ‹Topic 1›",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Topic 1›",
+       "bajada": "‹Subtitle›",
+       "acento": "#0f766e"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c536-g",
+     "tipo": "nota",
+     "texto": "‹Topic 1›: discussion and decision",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    },
+    {
+     "id": "c537-g",
+     "tipo": "grafico",
+     "texto": "Slate: ‹Topic 2›",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Topic 2›",
+       "bajada": "‹Subtitle›",
+       "acento": "#0f766e"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c538-g",
+     "tipo": "nota",
+     "texto": "‹Topic 2›: discussion and decision",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b542-g",
+   "nombre": "Owners and dates",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c540-g",
+     "tipo": "escena",
+     "texto": "On air: Grid",
+     "datos": {
+      "escena": "Grid"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c541-g",
+     "tipo": "nota",
+     "texto": "Who does what and by when (goes in the minutes)",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b548-g",
+   "nombre": "Closing",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c543-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c544-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the closing",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c545-g",
+     "tipo": "nota",
+     "texto": "Thanks and closing",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c546-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c547-g",
+     "tipo": "grafico",
+     "texto": "Closing slate: where to watch the recording",
+     "datos": {
+      "fuente": "Closing slate",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "Thanks for joining us!",
+       "bajada": "‹Where the recording will be›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

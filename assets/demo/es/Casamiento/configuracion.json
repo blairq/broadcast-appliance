@@ -1,0 +1,10 @@
+{
+ "descripcion": "Entrada, votos y anillos, con la familia que mira o saluda desde lejos.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "casamiento",
+  "icono": "♥",
+  "orden": 23
+ }
+}

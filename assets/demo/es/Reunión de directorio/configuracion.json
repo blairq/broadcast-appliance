@@ -1,0 +1,10 @@
+{
+ "descripcion": "Acta anterior, informe de gestión, temas a decidir y responsables.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "directorio",
+  "icono": "▤",
+  "orden": 24
+ }
+}

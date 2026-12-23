@@ -1,0 +1,147 @@
+{
+ "nombre": "‹Live chat›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "You and the messages from your viewers, no game.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b580-g",
+   "nombre": "Start",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c576-g",
+     "tipo": "escena",
+     "texto": "On air: Standby",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c577-g",
+     "tipo": "espera",
+     "texto": "Start the stream",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c578-g",
+     "tipo": "escena",
+     "texto": "On air: Camera only",
+     "datos": {
+      "escena": "Camera only"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c579-g",
+     "tipo": "nota",
+     "texto": "Say hello and tell them what today is about",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b584-g",
+   "nombre": "Just chatting",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c581-g",
+     "tipo": "escena",
+     "texto": "On air: Just chatting",
+     "datos": {
+      "escena": "Just chatting"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c582-g",
+     "tipo": "nota",
+     "texto": "‹Topic 1›",
+     "datos": {},
+     "duracionSeg": 1200,
+     "automatico": false
+    },
+    {
+     "id": "c583-g",
+     "tipo": "nota",
+     "texto": "Questions from the chat",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b587-g",
+   "nombre": "Let's watch something",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c585-g",
+     "tipo": "escena",
+     "texto": "On air: Watching something",
+     "datos": {
+      "escena": "Watching something"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c586-g",
+     "tipo": "nota",
+     "texto": "‹Video or page›",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b591-g",
+   "nombre": "Closing",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c588-g",
+     "tipo": "escena",
+     "texto": "On air: Just chatting",
+     "datos": {
+      "escena": "Just chatting"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c589-g",
+     "tipo": "nota",
+     "texto": "Say thanks and tell them when the next one is",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    },
+    {
+     "id": "c590-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

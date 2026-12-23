@@ -1,0 +1,10 @@
+{
+ "descripcion": "One teacher and their slides, no students: record it and it is ready to share.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "clase-grabada",
+  "icono": "●",
+  "orden": 19
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "descripcion": "Banda con letras en pantalla, anuncios y mensaje.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "culto",
+  "icono": "♫",
+  "orden": 22
+ }
+}

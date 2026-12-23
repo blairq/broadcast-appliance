@@ -1,0 +1,204 @@
+{
+ "nombre": "‹Nombre› y ‹Nombre›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Entrada, votos y anillos, con la familia que mira o saluda desde lejos.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b499-g",
+   "nombre": "Antes de empezar",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c497-g",
+     "tipo": "escena",
+     "texto": "Placa de espera con la hora de inicio",
+     "datos": {
+      "escena": "Espera"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c498-g",
+     "tipo": "espera",
+     "texto": "Confirmá que está todo listo para empezar",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b503-g",
+   "nombre": "Entrada",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c500-g",
+     "tipo": "escena",
+     "texto": "Al aire: Entrada",
+     "datos": {
+      "escena": "Entrada"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c501-g",
+     "tipo": "grafico",
+     "texto": "Placa: ‹Nombre› y ‹Nombre›",
+     "datos": {
+      "fuente": "Placa",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Nombre› y ‹Nombre›",
+       "bajada": "‹Fecha y lugar›",
+       "acento": "#b76e79"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c502-g",
+     "tipo": "nota",
+     "texto": "Música de entrada (cargala en Medios)",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b507-g",
+   "nombre": "Ceremonia",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c504-g",
+     "tipo": "escena",
+     "texto": "Al aire: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c505-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Quien celebra›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Quien celebra›",
+       "cargo": "",
+       "acento": "#b76e79",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c506-g",
+     "tipo": "nota",
+     "texto": "Bienvenida y lecturas",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b510-g",
+   "nombre": "Votos y anillos",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c508-g",
+     "tipo": "escena",
+     "texto": "Al aire: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c509-g",
+     "tipo": "nota",
+     "texto": "Votos y anillos: no cambies de cámara en este momento",
+     "datos": {},
+     "duracionSeg": 420,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b513-g",
+   "nombre": "Saludos de lejos",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c511-g",
+     "tipo": "escena",
+     "texto": "Al aire: Familia lejos",
+     "datos": {
+      "escena": "Familia lejos"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c512-g",
+     "tipo": "nota",
+     "texto": "Quienes no pudieron venir",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b517-g",
+   "nombre": "Salida",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c514-g",
+     "tipo": "escena",
+     "texto": "Al aire: Entrada",
+     "datos": {
+      "escena": "Entrada"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c515-g",
+     "tipo": "nota",
+     "texto": "Música de salida",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c516-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

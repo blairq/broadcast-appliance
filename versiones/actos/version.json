@@ -7,5 +7,5 @@
   "interfaz": "Actos",
   "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
   "asistente": "elegir",
-  "plantillas": ["acto"]
+  "plantillas": ["acto", "colacion"]
 }

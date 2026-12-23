@@ -25,6 +25,8 @@ Guiada {
         sugeridos: [qsTr("Repetí la clase de ayer"), qsTr("Preparame un repaso")],
         plantillas: {
             "clase-hibrida": [qsTr("Clase híbrida"), qsTr("Alumnos en el aula y en su casa")],
+            "clase-grabada": [qsTr("Clase grabada"), qsTr("Vos y tus láminas, sin alumnos")],
+            "taller": [qsTr("Taller"), qsTr("Todos se ven y participan")],
             "webinar": [qsTr("Clase o charla online"), qsTr("Con inscriptos, preguntas y material")]
         }
     })

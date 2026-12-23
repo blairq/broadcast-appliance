@@ -1,0 +1,10 @@
+{
+ "descripcion": "Varios partidos en un día: marcador, fixture y tabla de posiciones.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "torneo",
+  "icono": "⚑",
+  "orden": 28
+ }
+}
