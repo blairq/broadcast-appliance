@@ -1,0 +1,67 @@
+// ============================================================================
+// src/app/oficio/Cortador.hpp — separar una parte de una grabación en su propio archivo
+//
+// El video de cada charla, sacado de la grabación del día: la agenda anota en qué segundo empieza y
+// termina cada una (Agenda.hpp) y esto corta con el ffmpeg del programa. Copia sin volver a
+// comprimir, así que una hora sale en segundos y con la misma calidad; por eso el corte cae en el
+// cuadro clave anterior y se deja un margen a cada lado.
+//
+// De a uno por vez y en otro proceso. La grabación original no se toca y nada se pisa: se escribe
+// con otro nombre y recién al terminar bien queda con el suyo, en la carpeta «Charlas» de al lado.
+// ============================================================================
+#pragma once
+
+#include <QObject>
+#include <QPointer>
+#include <QProcess>
+#include <QStringList>
+#include <QVariantMap>
+
+#include <deque>
+
+namespace ba::app::oficio {
+
+/// El título como nombre de archivo: sin lo que un disco no acepta y de un largo razonable.
+QString nombreDeArchivo(const QString& titulo);
+/// Lo que se le pide a ffmpeg. `hastaSeg` 0 = hasta el final.
+QStringList argumentosDeCorte(const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& salida);
+
+class Cortador : public QObject {
+    Q_OBJECT
+    /// {id: {estado: «espera» | «cortando» | «listo» | «error», ruta, error}}
+    Q_PROPERTY(QVariantMap trabajos READ trabajos NOTIFY cambio)
+    Q_PROPERTY(bool ocupado READ ocupado NOTIFY cambio)
+   public:
+    static constexpr int kMargenSeg = 3;
+
+    explicit Cortador(QString ffmpeg, QObject* parent = nullptr);
+    ~Cortador() override;
+
+    QVariantMap trabajos() const { return trabajos_; }
+    bool ocupado() const { return !cola_.empty(); }
+
+    /// Pone un corte en la cola. "" o el error. `id` es de quien llama (el de la charla).
+    Q_INVOKABLE QString cortar(const QString& id, const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& titulo);
+    /// Para lo que se está cortando y vacía la cola; lo ya cortado queda.
+    Q_INVOKABLE void cancelar();
+
+   signals:
+    void cambio();
+    void listo(const QString& id, const QString& ruta);
+
+   private:
+    struct Pedido {
+        QString id, archivo, salida;
+        qint64 desde = 0, hasta = 0;
+    };
+    void seguir();
+    void terminar(const QString& error);
+    void anotar(const QString& id, const QString& estado, const QString& ruta = {}, const QString& error = {});
+
+    QString ffmpeg_;
+    std::deque<Pedido> cola_; ///< el primero es el que se está cortando
+    QPointer<QProcess> proceso_;
+    QVariantMap trabajos_;
+};
+
+} // namespace ba::app::oficio
