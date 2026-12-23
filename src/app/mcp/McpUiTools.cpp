@@ -219,6 +219,36 @@ void McpService::registerUiTools() {
         core_.addTool(std::move(t));
     }
     {
+        Tool t;
+        t.name = "ui_ir";
+        t.title = ba::i18n::traducir("mcp", "Ir a una pantalla de la interfaz por pasos");
+        t.category = "interfaz";
+        t.clase = Clase::Ui;
+        t.description = QT_TRANSLATE_NOOP("mcp", "En las versiones con interfaz por pasos (clases, iglesias, deportes…), lleva la ventana al "
+                        "inicio, a la pantalla de trabajo o a un paso de la preparacion.");
+        t.inputSchema = {{"type", "object"},
+                         {"properties",
+                          {{"donde",
+                            {{"type", "string"},
+                             {"description", QT_TRANSLATE_NOOP("mcp", "`inicio`, `trabajo`, `preparar` o el numero del paso, desde 1. Con uno que "
+                                             "no existe, contesta cuales hay.")}}}}},
+                         {"required", json::array({"donde"})}};
+        t.run = [self](const json& a, Done done) {
+            QQuickWindow* w = self->mainWindow_ ? self->mainWindow_() : nullptr;
+            if (w == nullptr) return done(ToolResult::error(ba::i18n::traducir("mcp", "La interfaz grafica no esta abierta.")));
+            const std::string donde = a.value("donde", std::string());
+            QVariant hay;
+            if (w->metaObject()->indexOfMethod("irA(QVariant)") < 0 ||
+                !QMetaObject::invokeMethod(w, "irA", Q_RETURN_ARG(QVariant, hay), Q_ARG(QVariant, QString::fromStdString(donde))))
+                return done(ToolResult::error(ba::i18n::traducir("mcp", "Esta version no tiene la interfaz por pasos: usa `ui_show_page`.")));
+            if (!hay.toString().isEmpty())
+                return done(ToolResult::error(ba::i18n::llenar(ba::i18n::traducir("mcp", "No hay una pantalla \"%1\". Las que hay: %2"),
+                                                               {donde, hay.toString().toStdString()})));
+            done(ToolResult::ok(ba::i18n::llenar(ba::i18n::traducir("mcp", "Pagina: %1"), {donde})));
+        };
+        core_.addTool(std::move(t));
+    }
+    {
         // Los paneles y diálogos que se abren con un botón: sin esto no había
         // forma de mostrarlos (ni de verlos con capture_ui) sin tocar la pantalla.
         static const std::map<std::string, std::vector<std::string>> kPaneles{
