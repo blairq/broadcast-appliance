@@ -45,7 +45,7 @@ def test_nombre_en_las_propiedades_del_exe(tmp_path):
     for d in ("assets", "cmake", "src", "versiones"):
         (tmp_path / d).symlink_to(RAIZ / d)
     (tmp_path / "CMakeLists.txt").write_text(
-        "cmake_minimum_required(VERSION 3.22)\nproject(v NONE)\n"
+        "cmake_minimum_required(VERSION 3.22)\nproject(v VERSION 1.2.3 LANGUAGES NONE)\n"
         f'set(BA_VERSION_ARCHIVO "{RAIZ}/versiones/senaletica/version.json")\n'
         "include(cmake/BaVersion.cmake)\n"
         'ba_version_rc("${CMAKE_SOURCE_DIR}/src/launcher/BroadcastAppliance.rc" _a)\n'
@@ -62,6 +62,8 @@ def test_nombre_en_las_propiedades_del_exe(tmp_path):
         assert codigo.isascii(), rc
         producto = re.search(r'"ProductName",\s*L"([^"]*)"', codigo).group(1)
         assert re.sub(r"\\x([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), producto) == nombre
+        assert codigo.count("VERSION 1, 2, 3, 0") == 2, rc  # FILEVERSION y PRODUCTVERSION
+        assert re.findall(r'"(?:File|Product)Version",\s*"([^"]*)"', codigo) == ["1.2.3.0"] * 2, rc
 
 
 @pytest.mark.parametrize("nombre", TODAS)
