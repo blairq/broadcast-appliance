@@ -319,6 +319,97 @@
    "uso": "Un mosaico de cámaras o una imagen en imagen. En el grafo es el nodo «Compositor» del estudio.",
    "tarjeta": false
   },
+  "d3d11compositor": {
+   "titulo": "Compositor (Direct3D 11)",
+   "categoria": "Mezcla y composición",
+   "para": "Como el compositor, en la GPU con Direct3D 11: varias entradas con posición, tamaño, opacidad y orden.",
+   "uso": "En placas de video viejas de Windows; si no, mejor el de Direct3D 12.",
+   "tarjeta": false
+  },
+  "d3d11convert": {
+   "titulo": "Convertir y escalar (Direct3D 11)",
+   "categoria": "Internos (no van como tarjeta)",
+   "para": "Convierte el color, escala y gira en la GPU.",
+   "uso": "Interno.",
+   "tarjeta": false
+  },
+  "d3d11deinterlace": {
+   "titulo": "Desentrelazar (Direct3D 11)",
+   "categoria": "Formato y entrelazado",
+   "para": "Saca el entrelazado de una señal 1080i/576i en la GPU, con Direct3D 11.",
+   "uso": "Como el de Direct3D 12, en placas de video viejas.",
+   "tarjeta": true
+  },
+  "d3d11deinterlaceelement": {
+   "titulo": "Desentrelazar (Direct3D 11, interno)",
+   "categoria": "Internos (no van como tarjeta)",
+   "para": "La pieza de adentro de d3d11deinterlace.",
+   "uso": "Interno.",
+   "tarjeta": false
+  },
+  "d3d11download": {
+   "titulo": "Bajar de Direct3D 11",
+   "categoria": "Internos (no van como tarjeta)",
+   "para": "Baja cuadros de la GPU (Direct3D 11) a memoria.",
+   "uso": "Interno.",
+   "tarjeta": false
+  },
+  "d3d11ipcsink": {
+   "titulo": "Salida a otro proceso (Direct3D 11)",
+   "categoria": "Salidas",
+   "para": "Manda el video a otro programa de la misma máquina (d3d11ipcsrc) sin sacarlo de la GPU.",
+   "uso": "Conectar dos programas con GStreamer en Windows.",
+   "tarjeta": false
+  },
+  "d3d11ipcsrc": {
+   "titulo": "Entrada de otro proceso (Direct3D 11)",
+   "categoria": "Fuentes",
+   "para": "Recibe el video que manda otro programa de la misma máquina con d3d11ipcsink, sin copiarlo de la GPU.",
+   "uso": "Conectar dos programas con GStreamer en Windows.",
+   "tarjeta": false
+  },
+  "d3d11overlay": {
+   "titulo": "Dibujar encima (Direct3D 11)",
+   "categoria": "Internos (no van como tarjeta)",
+   "para": "Deja que un programa dibuje sobre cada cuadro en la GPU. Solo, no cambia nada.",
+   "uso": "Interno.",
+   "tarjeta": false
+  },
+  "d3d11scale": {
+   "titulo": "Escalar (Direct3D 11)",
+   "categoria": "Internos (no van como tarjeta)",
+   "para": "Escala en la GPU.",
+   "uso": "Interno.",
+   "tarjeta": false
+  },
+  "d3d11screencapturesrc": {
+   "titulo": "Captura de pantalla (Direct3D 11)",
+   "categoria": "Fuentes",
+   "para": "Captura una pantalla o una ventana de Windows directo a la GPU con Direct3D 11.",
+   "uso": "Cuando la placa no puede con la de Direct3D 12.",
+   "tarjeta": false
+  },
+  "d3d11testsrc": {
+   "titulo": "Señal de prueba (Direct3D 11)",
+   "categoria": "Fuentes",
+   "para": "Patrones de prueba generados en la GPU con Direct3D 11.",
+   "uso": "Igual que «Señal de prueba».",
+   "tarjeta": false
+  },
+  "d3d11upload": {
+   "titulo": "Subir a Direct3D 11",
+   "categoria": "Internos (no van como tarjeta)",
+   "para": "Sube cuadros a la GPU (Direct3D 11).",
+   "uso": "Interno.",
+   "tarjeta": false
+  },
+  "d3d11videosink": {
+   "titulo": "Ventana Direct3D 11",
+   "categoria": "Salidas",
+   "para": "Muestra el video en una ventana de Windows con Direct3D 11.",
+   "uso": "Pruebas.",
+   "tarjeta": false
+  },
   "d3d12colorconvert": {
    "titulo": "Convertir color (Direct3D 12)",
    "categoria": "Internos (no van como tarjeta)",
