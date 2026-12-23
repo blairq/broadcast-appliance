@@ -76,6 +76,16 @@ def test_van_todos_los_que_se_sacan_al_arrancar():
     assert sacados and set(sacados) <= set(_lista())
 
 
+def test_lo_que_no_se_compila_en_linux_esta_en_la_lista():
+    """Un plugin apagado en la compilación de Linux tiene que faltar también en Windows y Mac."""
+    t = (RAIZ / "tools/deps/gstreamer-linux.sh").read_text(encoding="utf-8")
+    apagados = re.search(r"^AFUERA=\((.*?)^\)", t, re.S | re.M)[1]
+    r = subprocess.run(["bash", "-c", f"printf '%s\\n' {' '.join(apagados.split())}"], capture_output=True, text=True, check=True)
+    nombres = re.findall(r"^-D[\w-]+:(\w+)=disabled$", r.stdout, re.M)
+    assert len(nombres) == len(r.stdout.split()) and nombres
+    assert set(nombres) <= set(_lista())
+
+
 @pytest.mark.parametrize("prefijo,ext", [("gst", ".dll"), ("libgst", ".so"), ("libgst", ".dylib")])
 def test_la_instalacion_los_saltea(tmp_path, prefijo, ext):
     """Se instala de verdad una carpeta con uno de afuera y dos que se quedan."""

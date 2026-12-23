@@ -37,7 +37,7 @@ JOBS="${1:-$(nproc)}"
 VER=1.28.7
 COMMIT=070125524a8422e29d3b69a372ed4f62fd343ffa
 # Subir RECETA al cambiar opciones: si no, «ya está» y no recompila.
-RECETA=8
+RECETA=9
 URL=https://gitlab.freedesktop.org/gstreamer/gstreamer.git
 SRC="$ROOT/extern/.build-gstreamer"
 PREFIX="$ROOT/extern/gstreamer-linux"
@@ -120,6 +120,14 @@ export LIBRARY_PATH="$LADO/lib"
 # El plugin pango (textoverlay) usa Pango, HarfBuzz y FriBiDi de extern/terceros-linux (Pango
 # 1.52: el de los subproyectos del monorepo pide una glib más nueva que la de la base).
 B="$SRC/b"
+# Los plugins que no van en el programa (cmake/gst-plugins-afuera.txt) tampoco se compilan: los
+# de esa lista que son de estos repositorios (los demás son de Rust, de Windows o ya no salían).
+AFUERA=(
+    -Dgst-plugins-good:{goom,goom2k1,jack,xingmux}=disabled
+    -Dgst-plugins-bad:{asfmux,audiolatency,audiovisualizers,dvbsubenc,insertbin,ipcpipeline,mse,netsim}=disabled
+    -Dgst-plugins-bad:{proxy,sctp,siren,switchbin,transcode,webrtcdsp}=disabled
+    -Dgst-rtsp-server:rtspclientsink=disabled
+)
 rm -rf "$PREFIX"
 log "configurando $VER ($COMMIT)"
 # Si ya hay una carpeta de compilación, se reconfigura (solo se recompila lo que cambia).
@@ -140,6 +148,7 @@ meson setup $RECONF "$B" "$SRC" --prefix="$PREFIX" --libdir=lib --libexecdir=lib
     -Dgst-plugins-good:pulse=enabled -Dgst-plugins-good:v4l2=enabled \
     -Dgst-plugins-bad:srt=enabled -Dgst-plugins-bad:va=enabled \
     -Dgst-plugins-ugly:x264=enabled \
+    "${AFUERA[@]}" \
     2>&1 | tee "$SRC/configurar.log" | tail -60
 log "compilando ($JOBS hilos)"
 ninja -C "$B" -j"$JOBS" >"$SRC/compilar.log" 2>&1 || { tail -40 "$SRC/compilar.log"; exit 1; }
