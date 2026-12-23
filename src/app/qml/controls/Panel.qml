@@ -22,7 +22,7 @@ Rectangle {
         anchors { left: parent.left; top: parent.top; leftMargin: 18; topMargin: 14 }
         text: panel.title
         color: Theme.text
-        font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
+        font { family: Theme.letraTitulo; pixelSize: 15; weight: Font.DemiBold }
     }
     // El contenido, nunca con ancho o alto negativos: un panel que todavía no tiene lugar
     // (una pestaña oculta que el layout no midió: ancho 0) le daba -2×padding, y un

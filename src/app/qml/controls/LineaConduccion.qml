@@ -59,8 +59,8 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: aireCol.implicitHeight + 16
         visible: !!cond.aire
-        radius: 6
-        color: Qt.rgba(1, 0.23, 0.19, 0.14)
+        radius: Theme.redondeo(6)
+        color: Qt.alpha(Theme.live, 0.14)
         border.color: Theme.live
         ColumnLayout {
             id: aireCol
@@ -158,8 +158,8 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 62
         visible: !!cond.prox
-        radius: 6
-        color: Qt.rgba(0.96, 0.72, 0.24, 0.10)
+        radius: Theme.redondeo(6)
+        color: Qt.alpha(Theme.amber, 0.10)
         border.color: Theme.amber
         RowLayout {
             anchors { fill: parent; margins: 6 }
@@ -226,8 +226,8 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             Layout.preferredHeight: propCol.implicitHeight + 12
-            radius: 6
-            color: Qt.rgba(0.96, 0.72, 0.24, 0.08)
+            radius: Theme.redondeo(6)
+            color: Qt.alpha(Theme.amber, 0.08)
             border.color: Theme.amber
             ColumnLayout {
                 id: propCol
@@ -281,7 +281,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: aManoFila.implicitHeight + 10
         visible: !cond.parado && !!cond.c.aMano
-        radius: 6
+        radius: Theme.redondeo(6)
         color: Theme.velo(0.05)
         border.color: Theme.amber
         RowLayout {
@@ -520,7 +520,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: grabCol.implicitHeight + 12
         visible: !!(g.pasos && g.pasos.length > 0)
-        radius: 6
+        radius: Theme.redondeo(6)
         color: Theme.velo(0.05)
         border.color: Theme.accent
         ColumnLayout {

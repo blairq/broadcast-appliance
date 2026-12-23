@@ -33,6 +33,7 @@ ScrollView {
         spacing: 12
 
         Text {
+            visible: !Theme.tema // en la ventana de un oficio alcanza con la ayuda del paso
             Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
             text: qsTr("La página que ve el público en la dirección del evento: la de la sección que se está tratando, que cambia sola "
                        + "cuando avanza el guion, con una franja «en vivo» arriba. Son archivos HTML en la carpeta Web/ del evento (quedan "
@@ -200,7 +201,7 @@ ScrollView {
                 RowLayout {
                     spacing: 6
                     Repeater {
-                        model: ["#ff4d2e", "#e53935", "#43a047", "#1e88e5", "#8e24aa", "#fbc02d", "#00acc1", "#ffffff"]
+                        model: ["#ff4d2e", "#e53935", "#43a047", "#1e88e5", "#8e24aa", "#fbc02d", "#00acc1", "#ffffff"] // color fijo: los que se ofrecen para la página
                         delegate: Rectangle {
                             required property string modelData
                             implicitWidth: 26; implicitHeight: 26; radius: 13; color: modelData

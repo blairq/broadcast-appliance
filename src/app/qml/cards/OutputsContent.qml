@@ -22,9 +22,9 @@ Item {
             signal triggered()
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 14
-            color: on ? Qt.rgba(tone.r, tone.g, tone.b, 0.22) : Theme.velo(0.05)
-            border.color: on ? Qt.rgba(tone.r, tone.g, tone.b, 0.6) : Theme.velo(0.08)
+            radius: Theme.redondeo(14)
+            color: on ? Qt.alpha(tone, 0.22) : Theme.velo(0.05)
+            border.color: on ? Qt.alpha(tone, 0.6) : Theme.velo(0.08)
             Behavior on color { ColorAnimation { duration: 200 } }
             RowLayout {
                 anchors { fill: parent; leftMargin: 12; rightMargin: 10 }
@@ -115,7 +115,7 @@ Item {
                         ctx.reset()
                         if (datos.length < 2) return
                         const max = Math.max(1, ...datos)
-                        ctx.strokeStyle = modelData.congestion > 0.3 ? "#ffb300" : "#2ecc71"
+                        ctx.strokeStyle = modelData.congestion > 0.3 ? Theme.amber : Theme.ok
                         ctx.lineWidth = 1.5
                         ctx.beginPath()
                         for (let i = 0; i < datos.length; ++i) {

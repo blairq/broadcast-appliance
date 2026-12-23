@@ -39,8 +39,8 @@ Item {
             visible: !!q.configurado
             Layout.fillWidth: true
             implicitHeight: 46
-            radius: 10
-            color: q.hay_quorum ? Qt.rgba(0.18, 0.8, 0.44, 0.18) : Qt.rgba(1, 0.23, 0.19, 0.18)
+            radius: Theme.redondeo(10)
+            color: q.hay_quorum ? Qt.alpha(Theme.ok, 0.18) : Qt.alpha(Theme.live, 0.18)
             border.color: q.hay_quorum ? Theme.ok : Theme.live
             Text {
                 anchors.centerIn: parent

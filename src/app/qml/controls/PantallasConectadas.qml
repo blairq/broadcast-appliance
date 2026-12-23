@@ -87,7 +87,7 @@ Panel {
                     y: lienzo.ay + dibujo.y * lienzo.ah + 2
                     width: Math.max(8, dibujo.width * lienzo.aw - 4)
                     height: Math.max(8, dibujo.height * lienzo.ah - 4)
-                    radius: 6
+                    radius: Theme.redondeo(6)
                     color: titulo !== "" ? Qt.alpha(Theme.accent, 0.18) : Theme.velo(0.06)
                     border.color: sec.elegido === monitorId ? Theme.accent : Theme.velo(0.22)
                     border.width: sec.elegido === monitorId ? 2 : 1
@@ -142,7 +142,7 @@ Panel {
                 required property bool esperando
                 width: lista.width
                 height: 104
-                radius: 10
+                radius: Theme.redondeo(10)
                 color: sec.elegido === monitorId ? Theme.velo(0.07) : Theme.velo(0.025)
                 border.color: sec.elegido === monitorId ? Theme.accent : "transparent"
                 MouseArea { anchors.fill: parent; onClicked: sec.elegido = fila.monitorId }

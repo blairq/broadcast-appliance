@@ -31,7 +31,7 @@ ColumnLayout {
         property string detalle: ""
         signal tocado()
         Layout.fillWidth: true
-        implicitHeight: 66; radius: 16
+        implicitHeight: 66; radius: Theme.redondeo(16)
         color: zona.containsMouse ? Theme.velo(0.1) : Theme.panel
         border { width: activeFocus ? 3 : 1; color: activeFocus || zona.containsMouse ? Theme.text : Theme.glassBorder }
         activeFocusOnTab: true
@@ -79,7 +79,7 @@ ColumnLayout {
         width: Math.min(520, parent ? parent.width - 60 : 520)
         modal: true
         padding: 24
-        background: Rectangle { radius: 20; color: Theme.bg; border.color: Theme.glassBorder }
+        background: Rectangle { radius: Theme.redondeo(20); color: Theme.bg; border.color: Theme.glassBorder }
         ColumnLayout {
             width: parent.width
             spacing: 12

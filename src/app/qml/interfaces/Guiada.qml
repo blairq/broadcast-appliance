@@ -33,10 +33,14 @@ Marco {
     property var inicio: null
     /// El tema del oficio: el que eligió la persona (queda para todos sus proyectos) o el primero.
     readonly property var temas: inicio ? inicio.temas : []
+    /// Cuánto se redondean las esquinas de toda la ventana en este oficio: de 0 (rectas) a 1. Un tema puede
+    /// traer la suya ({id, nombre, forma, color}).
+    property real forma: 1
     property string temaElegido: ""
     readonly property var tema: temas.find(t => t.id === temaElegido) || temas[0] || null
     function elegirTema(id) { temaElegido = id; Studio.uiGuardar("equipo.tema", id) }
     Binding { target: Theme; property: "tema"; value: win.tema }
+    Binding { target: Theme; property: "forma"; value: win.tema && win.tema.forma !== undefined ? win.tema.forma : win.forma }
     Binding { target: Theme; property: "letra"; value: letraTexto.status === FontLoader.Ready ? letraTexto.name : "" }
     Binding { target: Theme; property: "letraGrande"; value: letraTitulo.status === FontLoader.Ready ? letraTitulo.name : "" }
     FontLoader { id: letraTitulo; source: win.inicio ? "inicio/" + win.inicio.letra + ".ttf" : "" }
@@ -121,7 +125,7 @@ Marco {
                         required property string modelData
                         Layout.fillWidth: true
                         implicitHeight: 48
-                        radius: 10
+                        radius: Theme.redondeo(10)
                         clip: true
                         text: modelData
                         active: modelData === Studio.currentScene
@@ -234,7 +238,7 @@ Marco {
                     readonly property bool actual: index === win.paso
                     Layout.fillWidth: true
                     implicitHeight: 52
-                    radius: 12
+                    radius: Theme.redondeo(12)
                     color: actual ? Qt.alpha(Theme.accent, 0.22) : raton.containsMouse ? Theme.velo(0.08) : "transparent"
                     border.color: actual ? Theme.accent : "transparent"
                     activeFocusOnTab: true
@@ -401,11 +405,16 @@ Marco {
             GlassButton {
                 implicitHeight: 50
                 implicitWidth: 190
-                text: win.conGuion && !win.enMarcha ? qsTr("Empezar") : qsTr("Siguiente")
+                objectName: "preparar:principal"
+                // Con pantalla de trabajo, acá se prepara: el botón pasa de paso y no toca lo que se ve.
+                // Sin ella los pasos son el trabajo, y avanza el guion o la escena.
+                readonly property bool ultimo: win.paso >= win.pasos.length - 1
+                text: win.trabajo !== null ? (ultimo ? qsTr("Volver a trabajar") : qsTr("Paso siguiente"))
+                    : win.conGuion && !win.enMarcha ? qsTr("Empezar") : win.conGuion ? qsTr("Siguiente") : qsTr("Siguiente escena")
                 icon: "▶"
                 active: true
-                enabled: win.conGuion || win.escenas.length > 1
-                onClicked: win.avanzar()
+                enabled: win.trabajo !== null || win.conGuion || win.escenas.length > 1
+                onClicked: win.trabajo === null ? win.avanzar() : ultimo ? win.preparando = false : ++win.paso
             }
         }
     }

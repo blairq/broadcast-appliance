@@ -102,7 +102,7 @@ Rectangle {
         property bool punto: false
         property bool late: false
         signal tocado()
-        implicitWidth: fila.implicitWidth + 30; implicitHeight: 42; radius: 21
+        implicitWidth: fila.implicitWidth + 30; implicitHeight: 42; radius: Theme.redondeo(21)
         color: fondo
         border { width: activeFocus ? 2 : 0; color: letra }
         activeFocusOnTab: true
@@ -258,15 +258,15 @@ Rectangle {
     Component {
         id: programa
         Rectangle {
-            radius: 18
-            color: "#000000"
+            radius: Theme.redondeo(18)
+            color: Theme.cajaDeVideo
             VideoItem { anchors { fill: parent; margins: 6 } source: Studio.salidas.claveProgramaActiva || "program" }
         }
     }
     Component {
         id: recinto
         Rectangle {
-            radius: 18
+            radius: Theme.redondeo(18)
             color: Theme.panel
             border.color: Theme.glassBorder
             Flickable {
@@ -299,7 +299,7 @@ Rectangle {
             Rectangle {
                 visible: !!tr.agente
                 Layout.fillWidth: true
-                implicitHeight: 54; radius: 16
+                implicitHeight: 54; radius: Theme.redondeo(16)
                 color: Theme.panel
                 border { width: pedido.activeFocus ? 2 : 1; color: pedido.activeFocus ? Theme.text : Theme.glassBorder }
                 RowLayout {
@@ -323,14 +323,14 @@ Rectangle {
             GlassButton {
                 objectName: "trabajo:anterior"
                 visible: !!tr.principal.anterior
-                implicitHeight: 54; radius: 16; letra: 15
+                implicitHeight: 54; radius: Theme.redondeo(16); letra: 15
                 icon: "←"; text: tr.principal.anterior ? tr.principal.anterior.texto : ""
                 onClicked: tr.principal.anterior.hace()
             }
             GlassButton {
                 objectName: "trabajo:principal"
                 enabled: tr.principal.activo !== false
-                implicitHeight: 54; radius: 16; letra: 17; aire: 56
+                implicitHeight: 54; radius: Theme.redondeo(16); letra: 17; aire: 56
                 Layout.minimumWidth: 200
                 active: true
                 activeColor: tr.c.acento
