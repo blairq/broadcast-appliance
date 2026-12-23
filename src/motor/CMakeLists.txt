@@ -287,6 +287,16 @@ if(BUILD_TESTING OR TRUE)
     add_test(NAME test_motor_sin_esperas COMMAND test_motor_sin_esperas)
     set_tests_properties(test_motor_sin_esperas PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 180)
 
+    # Cerrar el programa con cámaras de red: sin hilos de SRT vivos al salir del proceso.
+    add_executable(test_cierre_camaras_red tests/test_cierre_camaras_red.cpp)
+    target_link_libraries(test_cierre_camaras_red PRIVATE ba_motor)
+    ba_gst_rpath(test_cierre_camaras_red "")
+    target_compile_definitions(test_cierre_camaras_red PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}"
+        BA_TEST_GST_PLUGINS="${CMAKE_BINARY_DIR}/src/gst-plugins")
+    add_dependencies(test_cierre_camaras_red gstbaaudio gstbaipc)
+    add_test(NAME test_cierre_camaras_red COMMAND test_cierre_camaras_red)
+    set_tests_properties(test_cierre_camaras_red PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
     # F3-08: los buses de la Matriz en el motor (niveles, pan, mute, placa, entrada virtual).
     add_executable(test_motor_matriz tests/test_motor_matriz.cpp)
     target_link_libraries(test_motor_matriz PRIVATE ba_motor)
