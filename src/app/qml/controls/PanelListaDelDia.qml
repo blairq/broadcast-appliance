@@ -119,7 +119,7 @@ Flickable {
                     color: punto.bien ? Theme.ok : "transparent"
                     border { width: 2; color: punto.bien ? Theme.ok : punto.p.mano ? Theme.textDim : Theme.warn }
                     Text { anchors.centerIn: parent; text: punto.bien ? "✓" : punto.p.mano ? "" : "!"
-                           color: punto.bien ? "#ffffff" : Theme.warn; font { pixelSize: 15; weight: Font.Bold } }
+                           color: punto.bien ? Theme.sobre(Theme.ok) : Theme.warn; font { pixelSize: 15; weight: Font.Bold } }
                 }
                 ColumnLayout {
                     id: cuerpo

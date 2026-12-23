@@ -21,6 +21,10 @@ Item {
         acceso.conectar(id) // el «conectando» o el error los avisa el modelo
     }
     DialogoQrSala { id: qrDlg }
+    AbrePanel {
+        pieza: tarjeta
+        paneles: ({ qr_invitados: { open: () => qrDlg.show(tarjeta.dirInvitados.local ? "local" : "remote"), close: () => qrDlg.close() } })
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -151,7 +155,7 @@ Item {
                     id: caja
                     anchors { fill: parent; margins: grilla.margen }
                     radius: lugar.chica ? 10 : 12
-                    color: "#000000"
+                    color: Theme.cajaDeVideo
                     // Sin clip: el video se ajusta a la caja y el nombre se corta solo.
                     // Tocarla abre sus acciones donde se tocó (debajo de todo: el «⋯» y los
                     // avisos se quedan con lo suyo).
@@ -170,8 +174,8 @@ Item {
                     }
                     Rectangle {
                         anchors { left: parent.left; bottom: parent.bottom; margins: 5 }
-                        radius: 8; height: 20; width: Math.min(gl.implicitWidth + 14, parent.width - 10)
-                        color: Qt.rgba(0, 0, 0, 0.6)
+                        radius: Theme.redondeo(8); height: 20; width: Math.min(gl.implicitWidth + 14, parent.width - 10)
+                        color: Theme.sobreVideo(0.6)
                         Text { id: gl; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 14); elide: Text.ElideRight
                                text: lugar.nombre || qsTr("Invitado %1").arg(lugar.index + 1)
                                color: lugar.pid !== "" ? Theme.textoEnVideo : Qt.alpha(Theme.textoEnVideo, 0.6); font.pixelSize: lugar.chica ? 10 : 11 }
@@ -181,9 +185,9 @@ Item {
                     Rectangle {
                         visible: lugar.sinRetorno
                         anchors { left: parent.left; top: parent.top; margins: 5 }
-                        radius: 10; height: 20; width: lugar.chica ? 20 : sinRet.implicitWidth + 14
+                        radius: Theme.redondeo(10); height: 20; width: lugar.chica ? 20 : sinRet.implicitWidth + 14
                         color: Theme.live
-                        Text { id: sinRet; anchors.centerIn: parent; text: lugar.chica ? "🎧" : qsTr("Retorno apagado"); color: "white"; font.pixelSize: 10 }
+                        Text { id: sinRet; anchors.centerIn: parent; text: lugar.chica ? "🎧" : qsTr("Retorno apagado"); color: Theme.textoEnVideo; font.pixelSize: 10 }
                         HoverHandler { id: sinRetHov }
                         ToolTip.visible: sinRetHov.hovered; ToolTip.delay: 400
                         ToolTip.text: qsTr("Este invitado no escucha nada: su mezcla sin su voz (mix-minus) no llega a la conferencia. No se le manda el programa entero porque se oiría a sí mismo con demora.")
@@ -195,7 +199,7 @@ Item {
                         anchors { right: parent.right; top: parent.top; margins: 6 }
                         width: 12; height: 12; radius: 6
                         color: lugar.semaforo === "rojo" ? Theme.live : lugar.semaforo === "ambar" ? Theme.amber : lugar.semaforo === "verde" ? Theme.ok : Theme.textFaint
-                        border.color: "white"; border.width: 1
+                        border.color: Theme.textoEnVideo; border.width: 1
                     }
                     // El «⋯», solo al pasar el mouse o con su menú abierto (se crea ahí).
                     Loader {

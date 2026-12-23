@@ -15,7 +15,7 @@ Rectangle {
     /// El `dibujo` de la cosa del catálogo: {proporcion, piezas:[{cosas, disposicion, x, y, ancho, alto}]}.
     property var dibujo: null
     property var principal: null
-    color: "black"
+    color: Theme.cajaDeVideo
 
     readonly property real prop: Math.max(0.2, vd.dibujo && vd.dibujo.proporcion ? vd.dibujo.proporcion : 16 / 9)
     readonly property real aw: Math.min(vd.width, vd.height * vd.prop)

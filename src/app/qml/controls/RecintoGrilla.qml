@@ -258,17 +258,17 @@ ColumnLayout {
         readonly property bool esperando: !!l && !!l.esperando
         readonly property bool habilitado: !!l && !!l.habilitado
         readonly property string fotoCara: l && l.fotoCara ? l.fotoCara : ""
-        radius: 8
+        radius: Theme.redondeo(8)
         color: l === null ? "transparent"
-               : micAbierto ? Qt.rgba(0.78, 0.16, 0.16, 0.85)
-               : (alAire ? Qt.rgba(0.9, 0.15, 0.15, 0.35) : turnoCcu > 0 ? Qt.rgba(1, 0.7, 0.1, 0.18) : Theme.velo(0.06))
+               : micAbierto ? Qt.alpha(Theme.live, 0.85)
+               : (alAire ? Qt.alpha(Theme.live, 0.35) : turnoCcu > 0 ? Qt.alpha(Theme.amber, 0.18) : Theme.velo(0.06))
         // Apagada si no tiene unidad en la central y tampoco está conectada por el navegador.
         opacity: sinUnidad && !conectado ? 0.45 : 1
         border.width: leToca || alAire || presidente || esperando || (l && rec.elegida === l.banca) ? 2 : 1
         border.color: leToca ? (rec.fase ? Theme.live : "transparent")
                       : esperando ? (rec.fase ? Theme.amber : "transparent")
                       : alAire ? Theme.live : (l && rec.elegida === l.banca) ? Theme.accent
-                      : presidente ? "#d4af37" : turnoCcu > 0 ? Theme.amber
+                      : presidente ? Theme.amber : turnoCcu > 0 ? Theme.amber
                       : l === null ? (rec.editando ? Theme.velo(0.15) : "transparent") : Theme.velo(0.1)
         clip: true
         Rectangle { anchors { left: parent.left; top: parent.top; bottom: parent.bottom } width: 4
@@ -303,7 +303,7 @@ ColumnLayout {
                     Text { visible: celda.ancha && celda.i !== null; Layout.fillWidth: true; elide: Text.ElideRight
                            text: celda.i ? celda.i.nombre + (celda.i.bloque ? " · " + celda.i.bloque : "") : ""; color: Theme.text; font.pixelSize: 12 }
                     Item { Layout.fillWidth: !celda.ancha }
-                    Text { visible: celda.micAbierto; text: qsTr("● AIRE"); color: "white"; font { pixelSize: 10; weight: Font.Black } }
+                    Text { visible: celda.micAbierto; text: qsTr("● AIRE"); color: Theme.sobre(Theme.live); font { pixelSize: 10; weight: Font.Black } }
                     Text { visible: celda.turnoCcu > 0 && !celda.micAbierto; text: qsTr("pidió %1").arg(celda.turnoCcu); color: Theme.amber; font { pixelSize: 10; weight: Font.DemiBold } }
                     Text { visible: celda.conectado
                            text: celda.esperando ? qsTr("ESPERA") : (celda.rem && celda.rem.lugar === "sala" ? qsTr("CEL") : qsTr("REMOTO"))
@@ -361,7 +361,7 @@ ColumnLayout {
                 height: 14
                 horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                 text: celda.loQuePasa !== "" ? celda.loQuePasa : celda.i ? celda.i.nombre.trim().split(" ").pop() : ""
-                color: celda.micAbierto ? "white" : celda.loQuePasa !== "" ? Theme.amber : celda.conectado ? Theme.ok : Theme.textDim
+                color: celda.micAbierto ? Theme.sobre(Theme.live) : celda.loQuePasa !== "" ? Theme.amber : celda.conectado ? Theme.ok : Theme.textDim
                 font { pixelSize: 10; weight: celda.loQuePasa !== "" ? Font.Black : Font.Normal }
             }
         }
@@ -391,7 +391,7 @@ ColumnLayout {
         property real anchoBanca: 150
         property real altoBanca: 74
         implicitHeight: rec.pres ? altoBanca + 26 : 26
-        radius: 6
+        radius: Theme.redondeo(6)
         color: Theme.velo(0.05)
         border.width: rec.editando && rec.elegida !== "" ? 1 : 0
         border.color: Theme.accent
@@ -568,7 +568,7 @@ ColumnLayout {
         modal: true
         anchors.centerIn: Overlay.overlay
         padding: 18
-        background: Rectangle { color: Theme.panel; radius: 14; border.color: Theme.glassBorder }
+        background: Rectangle { color: Theme.panel; radius: Theme.redondeo(14); border.color: Theme.glassBorder }
         contentItem: ColumnLayout {
             spacing: 12
             Text { text: ptt.i ? qsTr("Hablarle a %1").arg(ptt.i.nombre) : ""; color: Theme.text; font { pixelSize: 15; weight: Font.DemiBold } }
@@ -576,8 +576,8 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignHCenter
                 width: 200; height: 200; radius: 100
                 color: ptt.hablando ? Theme.live : Theme.velo(0.08)
-                border.color: ptt.hablando ? "white" : Theme.glassBorder; border.width: 3
-                Text { anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter; color: "white"
+                border.color: ptt.hablando ? Theme.sobre(Theme.live) : Theme.glassBorder; border.width: 3
+                Text { anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter; color: Theme.sobre(Theme.live)
                        font { pixelSize: 16; weight: Font.Bold }
                        text: ptt.hablando ? qsTr("🎙\nTE ESTÁ\nESCUCHANDO") : qsTr("🎙\nMANTENÉ\nAPRETADO") }
                 MouseArea {
@@ -640,7 +640,7 @@ ColumnLayout {
         anchors.centerIn: Overlay.overlay
         modal: true
         padding: 16
-        background: Rectangle { radius: 12; color: Theme.panel; border.color: Theme.velo(0.12) }
+        background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border.color: Theme.velo(0.12) }
         ColumnLayout {
             spacing: 10
             Text {

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es" data-ev="publico" data-todo-con-clave>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="same-origin" />
+  <title data-i18n="Reunión privada">Reunión privada</title>
+  <link rel="stylesheet" href="/evento/_/oficio.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="/evento/_/propio/estilo.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <!-- La hoja de la reunión: qué se va a tratar, qué se está tratando y quién quedó con qué. Es la
+       misma antes, durante y después; lo que no tiene datos no se ve. Nada de la reunión va escrito
+       acá, ni el título: sin la clave del enlace se ve solo «Reunión privada» (reglas.json). -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/vivo.js" defer></script>
+  <script src="/evento/_/oficio.js" defer></script>
+  <script src="/evento/_/propio/pagina.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido" data-i18n="Saltar al contenido">Saltar al contenido</a>
+  <div class="aviso" data-vivo-si="aviso" data-vivo="aviso" hidden></div>
+
+  <main id="contenido">
+    <section class="sin-clave privada" data-sin-clave hidden>
+      <div class="privada-texto">
+        <h1 data-i18n="Reunión privada">Reunión privada</h1>
+        <p data-i18n="Los temas y los acuerdos los ve solo quien tiene el enlace completo. Abrilo desde la invitación, sin recortarlo.">Los temas y los acuerdos los ve solo quien tiene el enlace completo. Abrilo desde la invitación, sin recortarlo.</p>
+        <p class="clave-mal" data-clave-mal hidden data-i18n="Este enlace ya no sirve. Pedile uno nuevo a quien te invitó.">Este enlace ya no sirve. Pedile uno nuevo a quien te invitó.</p>
+      </div>
+    </section>
+
+    <section class="encabezado">
+      <div class="encabezado-datos">
+        <div data-parte><div data-caja="graba"></div></div>
+        <h1 data-vivo="nombre"></h1>
+        <div data-parte><div data-caja="cabeza"></div></div>
+        <div data-parte><div class="botones" data-caja="botones"></div></div>
+      </div>
+      <div class="encabezado-ahora" data-parte hidden><div data-caja="ahora"></div></div>
+    </section>
+
+    <section id="lo-tuyo" class="lo-tuyo" hidden>
+      <h2 data-i18n="Lo tuyo">Lo tuyo</h2>
+      <div data-caja="tuyo"></div>
+    </section>
+
+    <section id="decidimos" hidden>
+      <h2 data-i18n="Qué se decidió">Qué se decidió</h2>
+      <div data-caja="decisiones"></div>
+    </section>
+
+    <section id="tareas" hidden>
+      <div class="con-accion">
+        <h2 data-i18n="Quién hace qué">Quién hace qué</h2>
+        <div data-caja="copiar"></div>
+      </div>
+      <div class="personas" data-caja="tareas"></div>
+    </section>
+
+    <section id="abiertos" hidden>
+      <h2 data-i18n="Quedó sin resolver">Quedó sin resolver</h2>
+      <div data-caja="abiertos"></div>
+    </section>
+
+    <section id="temas" hidden>
+      <h2 data-i18n="Los temas">Los temas</h2>
+      <div data-caja="temas"></div>
+    </section>
+
+    <section id="documentos" hidden>
+      <h2 data-i18n="Documentos">Documentos</h2>
+      <div data-caja="documentos"></div>
+    </section>
+
+    <section id="proxima" hidden>
+      <h2 data-i18n="La próxima">La próxima</h2>
+      <div data-caja="proxima"></div>
+    </section>
+
+    <section id="lugar" hidden>
+      <h2 data-i18n="Si venís a la sala">Si venís a la sala</h2>
+      <div data-caja="lugar"></div>
+    </section>
+  </main>
+
+  <footer class="pie"><p data-i18n="Esta página es solo para los invitados. No la reenvíes sin preguntar.">Esta página es solo para los invitados. No la reenvíes sin preguntar.</p></footer>
+</body>
+</html>
