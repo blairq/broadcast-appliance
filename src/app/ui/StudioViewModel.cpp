@@ -94,6 +94,7 @@
 #include "ui/PersonasViewModel.hpp"
 #include "ui/VideoViewModel.hpp"
 #include "ui/OficioViewModel.hpp"
+#include "ui/EnlaceAsamblea.hpp"
 #include "ui/PrompterViewModel.hpp"
 #include "ui/PropertiesModel.hpp"
 #include "ui/PublicoViewModel.hpp"
@@ -530,6 +531,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
         .rotulador = rotulador_.get()});
     marca("oficio");
+    enlaceAsamblea_ = std::make_unique<EnlaceAsamblea>(*oficio_, *evento_, sala_->votacion());
     // Quien entra a la sala tiene que saber enseguida que se graba o se transmite.
     connect(aire_.get(), &EstadoAireViewModel::aireChanged, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     // Lo que sabe el resto del sistema y es público, para la página del evento. Cada cosa

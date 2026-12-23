@@ -1,6 +1,7 @@
 // La ventana de una asamblea con quórum y votación: sindicatos, clubes, cooperativas y consorcios.
 // Solo los pasos: la ventana es Guiada.qml.
 import QtQuick
+import BA
 
 Guiada {
     id: win
@@ -52,13 +53,12 @@ Guiada {
         case "votar": return { texto: qsTr("Abrir la votación"), icono: "▶", activo: ((asamblea.urna || {}).presentes || 0) > 0,
                                hace: () => Studio.publico.abrirVotacion(a.titulo, a.opciones, "formal", a.secreta === true, false, a.regla) }
         case "cerrar": return { texto: qsTr("Terminar la asamblea"), icono: "✓", confirmar: qsTr("Queda la hora de cierre en el acta."), hace: () => win.hacer("cerrar") }
-        case "acta": return { texto: qsTr("Ir al acta"), icono: "→", hace: () => win.irA(6) }
+        case "acta": return { texto: qsTr("Ir al acta"), icono: "→", hace: () => win.irA("7") }
         }
-        return { texto: qsTr("Cargar la lista"), icono: "→", hace: () => win.irA(1) }
+        return { texto: qsTr("Cargar la lista"), icono: "→", hace: () => win.irA("2") }
     }
-    function irA(n) { paso = n; preparando = true }
     trabajo: ({
-        izquierda: ["AsambleaQuorum", "AsambleaLista"], centro: ["AsambleaSala", "AsambleaPuerta", "Programa"], derecha: ["Palabra", "Remotos"],
+        izquierda: ["AsambleaCostado"], centro: ["AsambleaSala", "AsambleaPuerta", "Programa"], derecha: ["Palabra", "Remotos"],
         titulos: { AsambleaSala: qsTr("La asamblea"), AsambleaPuerta: qsTr("La puerta"), Remotos: qsTr("A distancia") },
         empezar: qsTr("Empezar la asamblea"), seguir: qsTr("Siguiente"), principal: win.loQueToca,
         pedido: qsTr("¿Quiénes no votaron todavía?")
@@ -101,6 +101,6 @@ Guiada {
           ayuda: qsTr("Completá quién presidió y quién firma, y hacé el acta. Se abre para imprimir o en Word."),
           piezas: [
             { que: "trabajo:AsambleaActa", titulo: qsTr("El acta"), ancho: 3 },
-            { que: "control:PanelInformes", titulo: qsTr("Otros informes"), ancho: 2 } ] }
+            { que: "trabajo:AsambleaLista", titulo: qsTr("Cómo salió cada asunto"), ancho: 2 } ] }
     ]
 }

@@ -191,6 +191,7 @@ class PersonasViewModel;
 class Seguidor;
 class PublicoViewModel;
 class OficioViewModel;
+class EnlaceAsamblea;
 namespace oficio {
 struct Momento;
 }
@@ -903,6 +904,7 @@ class StudioViewModel : public QObject {
     std::unique_ptr<PersonasViewModel> personas_;
     std::unique_ptr<PublicoViewModel> publico_;
     std::unique_ptr<OficioViewModel> oficio_; ///< usa rotulador_, conference_ y evento_: va después
+    std::unique_ptr<EnlaceAsamblea> enlaceAsamblea_; ///< usa oficio_, evento_ y conference_: va después
     bool publicoPorWeb_ = false; ///< la cola del público se consulta porque el evento tiene página
     std::unique_ptr<MediosViewModel> medios_;
     std::unique_ptr<medios::Playlist> playlist_;

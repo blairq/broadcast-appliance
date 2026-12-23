@@ -28,7 +28,7 @@ std::string VotacionSala::abrir(const std::string& pregunta, const std::vector<s
                           {"modo", modo},      {"secreta", secreta},   {"enVivo", enVivo}};
     if (evento_) cuerpo["evento"] = evento_();
     if (modo == "formal") {
-        const auto v = votantes_ ? votantes_() : std::nullopt;
+        const auto v = votantes();
         if (!v) return ba::i18n::traducir("sala", "Una votación formal necesita el padrón, y el padrón vive en el evento: abrí uno.");
         if (v->value("habilitados", nlohmann::json::array()).empty())
             return ba::i18n::traducir("sala", "No hay nadie con derecho a voto y presente en el padrón (hace falta «vota» y "
@@ -40,6 +40,12 @@ std::string VotacionSala::abrir(const std::string& pregunta, const std::vector<s
     }
     pedir(sala_, "POST", "/api/v1/votacion", cuerpo, mirando(std::move(listo)));
     return {};
+}
+
+std::optional<nlohmann::json> VotacionSala::votantes() const {
+    if (miembros_)
+        if (auto m = miembros_()) return m;
+    return votantes_ ? votantes_() : std::nullopt;
 }
 
 VotacionSala::Listo VotacionSala::mirando(Listo listo) {
@@ -57,7 +63,7 @@ VotacionSala::Listo VotacionSala::mirando(Listo listo) {
 
 void VotacionSala::padronCambio(Listo listo) {
     if (!*formalAbierta_) return;
-    const auto v = votantes_ ? votantes_() : std::nullopt;
+    const auto v = votantes();
     if (!v) return;
     nlohmann::json cuerpo = *v;
     cuerpo["accion"] = "habilitados";
