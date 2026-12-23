@@ -22,6 +22,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QTimeZone>
 
 #include "evento/Evento.hpp"
 #include "evento/EventoStore.hpp"
@@ -54,6 +55,8 @@ class EventoAbierto : public QObject {
     /// El arranque como instante absoluto, ISO-8601 con desfasaje ("2026-09-24T19:00:00-03:00").
     /// Vacío si falta la fecha o la hora. Es lo único que le sirve al que está en otro huso.
     QString cuando() const;
+    /// El huso del evento; sin uno guardado, el del aparato. Puede no ser válido (escrito a mano).
+    QTimeZone huso() const;
     /// El nombre para mostrar (el del guion o, sin, la carpeta).
     QString nombre() const { return e_.nombre.empty() ? abierto_ : QString::fromStdString(e_.nombre); }
 
