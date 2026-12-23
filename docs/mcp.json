@@ -8,12 +8,12 @@
     "«hay acople» llegue a audio_set sin que nadie nombre la herramienta."
   ],
   "fuente": "codigo",
-  "cuantas": 864,
+  "cuantas": 866,
   "por_clase": {
     "lectura": 289,
-    "escritura": 507,
+    "escritura": 508,
     "aire": 50,
-    "ui": 18
+    "ui": 19
   },
   "categorias": [
     {
@@ -636,6 +636,7 @@
         "output_window",
         "ui_abrir_panel",
         "ui_barra",
+        "ui_ir",
         "ui_notify",
         "ui_page_window",
         "ui_panel_window",
@@ -705,6 +706,13 @@
         "medio_poner",
         "playlist_control",
         "playlist_crear"
+      ]
+    },
+    {
+      "id": "oficio",
+      "titulo": "La herramienta de esta versión",
+      "herramientas": [
+        "oficio"
       ]
     },
     {
@@ -1255,6 +1263,7 @@
       "laminas",
       "linea",
       "medios",
+      "oficio",
       "operador",
       "oradores",
       "padron",
@@ -1294,6 +1303,7 @@
       "graficos",
       "laminas",
       "medios",
+      "oficio",
       "operador",
       "padron",
       "preguntas",
@@ -14072,7 +14082,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1236
+        "linea": 1238
       },
       "roles": [
         "asistente",
@@ -14156,7 +14166,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1256
+        "linea": 1258
       },
       "roles": [
         "asistente",
@@ -14951,7 +14961,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1271
+        "linea": 1273
       },
       "roles": [
         "asistente",
@@ -15017,7 +15027,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1201
+        "linea": 1203
       },
       "roles": [
         "asistente",
@@ -15101,7 +15111,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1292
+        "linea": 1294
       },
       "roles": [
         "asistente",
@@ -15544,7 +15554,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1473
+        "linea": 1476
       },
       "roles": [
         "asistente",
@@ -15610,7 +15620,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 390
+        "linea": 393
       },
       "roles": [
         "asistente",
@@ -15637,7 +15647,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1642
+        "linea": 1645
       },
       "roles": [
         "asistente",
@@ -15682,7 +15692,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1208
+        "linea": 1211
       },
       "roles": [
         "asistente",
@@ -15709,7 +15719,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1234
+        "linea": 1237
       },
       "roles": [
         "asistente",
@@ -15756,7 +15766,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 444
+        "linea": 447
       },
       "roles": [
         "asistente",
@@ -15820,7 +15830,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1319
+        "linea": 1322
       },
       "roles": [
         "asistente",
@@ -15847,7 +15857,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 361
+        "linea": 364
       },
       "roles": [
         "asistente",
@@ -15874,7 +15884,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1255
+        "linea": 1258
       },
       "roles": [
         "asistente",
@@ -15905,7 +15915,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1445
+        "linea": 1448
       },
       "roles": [
         "asistente",
@@ -15932,7 +15942,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1426
+        "linea": 1429
       },
       "roles": [
         "asistente",
@@ -15976,7 +15986,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 840
+        "linea": 843
       },
       "roles": [
         "asistente",
@@ -16008,7 +16018,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 494
+        "linea": 497
       },
       "roles": [
         "asistente",
@@ -16039,7 +16049,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1286
+        "linea": 1289
       },
       "roles": [
         "asistente",
@@ -16074,7 +16084,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 750
+        "linea": 753
       },
       "roles": [
         "asistente",
@@ -16157,7 +16167,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1158
+        "linea": 1161
       },
       "roles": [
         "asistente",
@@ -16192,7 +16202,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 519
+        "linea": 522
       },
       "roles": [
         "asistente",
@@ -16228,7 +16238,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 771
+        "linea": 774
       },
       "roles": [
         "asistente",
@@ -16327,6 +16337,14 @@
             "type": "boolean",
             "description": "la página ofrece preguntar y votar (/publico/)"
           },
+          "inscripcion": {
+            "type": "boolean",
+            "description": "la página deja inscribirse con nombre y correo; van al padrón"
+          },
+          "cupo": {
+            "type": "integer",
+            "description": "cuánto público entra; 0 = sin límite"
+          },
           "info": {
             "type": "object",
             "description": "la ficha de la página: solo los campos que cambian"
@@ -16408,7 +16426,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 313
+        "linea": 316
       },
       "roles": [
         "asistente",
@@ -16455,7 +16473,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 890
+        "linea": 893
       },
       "roles": [
         "asistente",
@@ -16498,7 +16516,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 806
+        "linea": 809
       },
       "roles": [
         "asistente",
@@ -16584,7 +16602,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 926
+        "linea": 929
       },
       "roles": [
         "asistente",
@@ -16649,7 +16667,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1089
+        "linea": 1092
       },
       "roles": [
         "asistente",
@@ -16714,7 +16732,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 285
+        "linea": 288
       },
       "roles": [
         "asistente",
@@ -19204,7 +19222,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 721
+        "linea": 724
       },
       "roles": [
         "asistente"
@@ -19243,7 +19261,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 551
+        "linea": 554
       },
       "roles": [
         "asistente"
@@ -19284,7 +19302,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 687
+        "linea": 690
       },
       "roles": [
         "asistente"
@@ -19331,7 +19349,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 579
+        "linea": 582
       },
       "roles": [
         "asistente"
@@ -19361,7 +19379,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 658
+        "linea": 661
       },
       "roles": [
         "asistente"
@@ -19403,7 +19421,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 628
+        "linea": 631
       },
       "roles": [
         "asistente"
@@ -20191,7 +20209,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 498
+        "linea": 528
       },
       "roles": [
         "asistente"
@@ -20231,7 +20249,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 470
+        "linea": 500
       },
       "roles": [
         "asistente"
@@ -20257,7 +20275,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 427
+        "linea": 457
       },
       "roles": [
         "asistente"
@@ -20443,7 +20461,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 543
+        "linea": 573
       },
       "roles": [
         "asistente"
@@ -20486,7 +20504,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 229
+        "linea": 259
       },
       "roles": [
         "asistente"
@@ -20559,7 +20577,41 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 647
+        "linea": 677
+      },
+      "roles": [
+        "asistente"
+      ]
+    },
+    {
+      "nombre": "ui_ir",
+      "titulo": "Ir a una pantalla de la interfaz por pasos",
+      "categoria": "interfaz",
+      "descripcion": "En las versiones con interfaz por pasos (clases, iglesias, deportes…), lleva la ventana al inicio, a la pantalla de trabajo o a un paso de la preparacion.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "donde": {
+            "type": "string",
+            "description": "`inicio`, `trabajo`, `preparar` o el numero del paso, desde 1. Con uno que no existe, contesta cuales hay."
+          }
+        },
+        "required": [
+          "donde"
+        ]
+      },
+      "clase": "ui",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "volver al inicio ir a preparar pantalla de trabajo ir al paso cambiar de paso",
+        "porPrefijo": "interfaz pantalla ventana app vista pestaña navegar"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpUiTools.cpp",
+        "linea": 223
       },
       "roles": [
         "asistente"
@@ -20602,7 +20654,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 406
+        "linea": 436
       },
       "roles": [
         "asistente"
@@ -20663,7 +20715,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 280
+        "linea": 310
       },
       "roles": [
         "asistente"
@@ -20712,7 +20764,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 327
+        "linea": 357
       },
       "roles": [
         "asistente"
@@ -22696,6 +22748,45 @@
       ]
     },
     {
+      "nombre": "oficio",
+      "titulo": "La herramienta de esta versión",
+      "categoria": "oficio",
+      "descripcion": "Ver y manejar los datos propios de esta version: el torneo y sus resultados, los cantos, la agenda de charlas, los temas y las tareas, los precios y los turnos, los nombres del acto.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "accion": {
+            "type": "string",
+            "description": "`ver`, `deshacer` o una de las que devuelve `ver`"
+          },
+          "datos": {
+            "type": "object",
+            "description": "los campos de esa accion"
+          }
+        },
+        "required": [
+          "accion"
+        ]
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "torneo partido resultado gol tabla posiciones llave fixture canto estrofa cancionero agenda charla tema tarea acuerdo consigna precio turno cartelera acreditacion poder egresado deshacer lo ultimo",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpOficioTools.cpp",
+        "linea": 25
+      },
+      "roles": [
+        "asistente",
+        "organizador"
+      ]
+    },
+    {
       "nombre": "guest_chat_pending",
       "titulo": "Mensajes de invitados sin responder",
       "categoria": "operador",
@@ -24117,7 +24208,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1966
+        "linea": 1969
       },
       "roles": [
         "asistente",
@@ -24169,7 +24260,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1910
+        "linea": 1913
       },
       "roles": [
         "asistente",
@@ -24250,7 +24341,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1817
+        "linea": 1820
       },
       "roles": [
         "asistente",
@@ -24331,7 +24422,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1867
+        "linea": 1870
       },
       "roles": [
         "asistente",
@@ -24402,7 +24493,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 2032
+        "linea": 2035
       },
       "roles": [
         "asistente",
@@ -24462,7 +24553,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1761
+        "linea": 1764
       },
       "roles": [
         "asistente",
@@ -32394,7 +32485,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 762
+        "linea": 792
       },
       "roles": [
         "asistente"
@@ -32800,7 +32891,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 608
+        "linea": 638
       },
       "roles": [
         "asistente"
@@ -32904,7 +32995,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 724
+        "linea": 754
       },
       "roles": [
         "asistente"
