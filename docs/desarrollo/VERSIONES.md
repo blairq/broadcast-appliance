@@ -127,18 +127,21 @@ lo revisa `tests/test_versiones.py`.
 
 | Versión | Para | Plantillas |
 |---|---|---|
-| `maestros` | clases en el aula y a distancia | clase híbrida, webinar |
-| `iglesias` | misas, cultos, celebraciones | ceremonia |
+| `maestros` | clases en el aula y a distancia | clase híbrida, clase grabada, taller, webinar |
+| `iglesias` | misas, cultos, celebraciones | misa, culto, casamiento, ceremonia |
 | `gobierno` | sesiones, comisiones, audiencias, actos de gobierno | sesión deliberativa, comisión, audiencia pública, acto |
-| `reuniones` | reuniones de trabajo | reunión chica, reunión híbrida |
+| `reuniones` | reuniones de trabajo | reunión chica, reunión híbrida, directorio, presentación a un cliente |
 | `asambleas` | sindicatos, clubes, cooperativas, consorcios | asamblea con votación, asamblea remota, consorcio |
 | `conferencias` | charlas, paneles, webinars, lanzamientos | conferencia, panel, webinar, lanzamiento |
-| `actos` | colaciones, aniversarios, actos escolares | acto |
-| `creadores` | juegos y podcasts | juegos, entrevista |
-| `deportes` | partidos y torneos | deportivo |
-| `senaletica` | pantallas y carteles de un lugar | señalética |
+| `actos` | colaciones, aniversarios, actos escolares | acto, colación |
+| `creadores` | juegos y podcasts | juegos, entrevista, charla con el chat |
+| `deportes` | partidos y torneos | deportivo, torneo |
+| `senaletica` | pantallas y carteles de un lugar | señalética, menú, sala de espera |
 
 ## El repositorio de una versión
+
+Su README muestra las capturas de `versiones/<id>/capturas/` (`inicio`, `trabajo`, `preparar` y `temas`,
+en `.png`; las que haya). Son del programa andando, no dibujos.
 
 `versiones/plantilla/` es el repositorio entero, para copiar:
 
