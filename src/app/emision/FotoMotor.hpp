@@ -152,7 +152,7 @@ struct FotoMotor {
         bool grabacionPendiente = false, transmisionPendiente = false;
         std::int64_t grabaDesdeMs = 0, transmiteDesdeMs = 0; ///< como en EstadoAire (0 = no)
         nlohmann::json destinos = nlohmann::json::array(); ///< los suyos: [{id, nombre, activo, reconectando, respaldo}]
-        nlohmann::json placa = nlohmann::json::object();   ///< {ftb, ftb_audio, placa, placa_texto, placa_imagen}
+        nlohmann::json placa = nlohmann::json::object();   ///< {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}
         std::vector<std::string> afv;  ///< las fuentes que siguen al video en ella
         std::vector<std::string> dsk;  ///< las fuentes de sus capas DSK
         double tbar = 0;               ///< por dónde va la T-bar (0 = quieta)

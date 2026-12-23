@@ -443,7 +443,7 @@ if(BA_APP_QT_OK)
         FUENTES asamblea/Bancas.cpp asamblea/ConferenciaDcn.cpp asamblea/CuerpoViewModel.cpp
                 asamblea/Debate.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
                 asamblea/Presidencia.cpp asamblea/PruebaAsambleaReglas.cpp asamblea/Quorum.cpp
-                asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/SesionRemota.cpp
+                asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/Sesion.cpp asamblea/SesionRemota.cpp
                 asamblea/Votaciones.cpp asamblea/VotacionUnificada.cpp)
     # El QR de los links personales (SesionRemota): qrcodegen.cpp lo compila quien enlaza.
     target_include_directories(ba_app_asamblea PRIVATE "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")
@@ -2108,6 +2108,13 @@ endif()
     target_link_libraries(test_quorum PRIVATE ba_app_asamblea ba_core Qt6::Core)
     set_target_properties(test_quorum PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_quorum COMMAND test_quorum)
+
+    # La sesión del cuerpo: abrir, asistencia, votación voto por voto, cuarto intermedio, reservada
+    add_executable(test_sesion tests/test_sesion.cpp)
+    target_include_directories(test_sesion PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_sesion PRIVATE ba_app_asamblea ba_core Qt6::Core)
+    set_target_properties(test_sesion PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_sesion COMMAND test_sesion)
     add_executable(test_correccion tests/test_correccion.cpp)
     target_include_directories(test_correccion PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_correccion PRIVATE ba_app_emision ba_app_agente ba_core Qt6::Core)

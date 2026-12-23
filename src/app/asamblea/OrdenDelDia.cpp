@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "asamblea/OrdenDelDia.hpp"
+#include "asamblea/Quorum.hpp"
 #include "arranque/ArchivoConfig.hpp"
 #include "i18n/I18nTexto.hpp"
 
@@ -44,7 +45,8 @@ std::string mmss(std::int64_t seg) {
     return b;
 }
 
-const std::set<std::string> kEstados{"pendiente", "en_tratamiento", "votado", "comision", "retirado"};
+const std::set<std::string> kEstados{"pendiente", "en_tratamiento", "tratado", "votado", "comision", "retirado"};
+constexpr const char* kDatos[] = {"titulo", "expediente", "autor", "comision", "mayoria", "resumen"};
 } // namespace
 
 OrdenDelDia::OrdenDelDia(const fs::path& datos, control::BusEventos& bus, QObject* parent)
@@ -112,6 +114,7 @@ std::string OrdenDelDia::cargar(const std::string& texto, int* cuantos) {
         if (l.empty()) continue;
         int n = 0;
         std::string expediente, titulo;
+        json extra = json::object();
         if (l.find(';') != std::string::npos) {
             std::vector<std::string> c;
             std::string x;
@@ -121,6 +124,10 @@ std::string OrdenDelDia::cargar(const std::string& texto, int* cuantos) {
                 n = std::stoi(c[0]);
                 expediente = c.size() > 2 ? c[1] : "";
                 titulo = c.size() > 2 ? c[2] : (c.size() > 1 ? c[1] : "");
+                if (c.size() > 3) extra["autor"] = c[3];
+                if (c.size() > 4) extra["comision"] = c[4];
+                if (c.size() > 5 && Quorum::existeMayoria(c[5])) extra["mayoria"] = c[5];
+                if (c.size() > 6) extra["resumen"] = c[6];
             } else {
                 // Encabezado de un CSV («n;expediente;titulo»): se saltea.
                 continue;
@@ -143,8 +150,16 @@ std::string OrdenDelDia::cargar(const std::string& texto, int* cuantos) {
         if (titulo.empty()) continue;
         if (n == 0) n = auto_n + 1;
         auto_n = n;
-        nuevos.push_back({{"n", n}, {"expediente", expediente}, {"titulo", titulo}, {"estado", "pendiente"},
-                          {"inicio_ms", 0}, {"fin_ms", 0}, {"resultado", ""}});
+        json p{{"n", n}, {"expediente", expediente}, {"titulo", titulo}, {"estado", "pendiente"},
+               {"inicio_ms", 0}, {"fin_ms", 0}, {"resultado", ""}};
+        // Volver a cargar la lista en plena sesión no borra lo que ya se trató.
+        for (const auto& v : puntos_)
+            if (v.value("n", 0) == n && v.value("titulo", std::string()) == titulo) {
+                p = v;
+                p["expediente"] = expediente;
+            }
+        p.update(extra);
+        nuevos.push_back(p);
     }
     if (nuevos.empty())
         return ba::i18n::traducir("asamblea", "no encontré puntos en el texto (una línea por punto: «1. Expte. 123/24 – Título»)");
@@ -161,17 +176,17 @@ json OrdenDelDia::actual() const {
 }
 
 std::string OrdenDelDia::punto(int n, const std::string& estado, const std::string& resultado) {
-    if (!kEstados.count(estado)) return ba::i18n::traducir("asamblea", "estado: pendiente, en_tratamiento, votado, comision o retirado");
+    if (!kEstados.count(estado)) return ba::i18n::traducir("asamblea", "estado: pendiente, en_tratamiento, tratado, votado, comision o retirado");
     json* p = nullptr;
     for (auto& x : puntos_)
         if (x.value("n", 0) == n) p = &x;
     if (p == nullptr) return ba::i18n::llenar(ba::i18n::traducir("asamblea", "no hay un punto %1"), {std::to_string(n)});
     const std::int64_t ahora = ahoraMs();
     if (estado == "en_tratamiento") {
-        // Uno solo a la vez: el que estaba en tratamiento pasa a «votado» si nadie dijo otra cosa.
+        // Uno solo a la vez: el que estaba en tratamiento queda votado solo si hay un resultado.
         for (auto& x : puntos_)
             if (&x != p && x.value("estado", std::string()) == "en_tratamiento") {
-                x["estado"] = "votado";
+                x["estado"] = x.value("resultado", std::string()).empty() ? "tratado" : "votado";
                 x["fin_ms"] = ahora;
             }
         if (p->value("inicio_ms", 0LL) == 0) (*p)["inicio_ms"] = ahora;
@@ -196,6 +211,49 @@ std::string OrdenDelDia::siguiente() {
     for (const auto& p : puntos_)
         if (p.value("estado", std::string()) == "pendiente") return punto(p.value("n", 0), "en_tratamiento", "");
     return ba::i18n::traducir("asamblea", "no quedan puntos pendientes");
+}
+
+std::string OrdenDelDia::editar(int n, const json& datos) {
+    if (const std::string m = datos.value("mayoria", std::string()); !m.empty() && !Quorum::existeMayoria(m))
+        return ba::i18n::traducir("asamblea", "mayoría desconocida");
+    json* p = nullptr;
+    int ultimo = 0;
+    for (auto& x : puntos_) {
+        ultimo = std::max(ultimo, x.value("n", 0));
+        if (x.value("n", 0) == n) p = &x;
+    }
+    if (n != 0 && p == nullptr) return ba::i18n::llenar(ba::i18n::traducir("asamblea", "no hay un punto %1"), {std::to_string(n)});
+    const std::string titulo = datos.value("titulo", p != nullptr ? p->value("titulo", std::string()) : std::string());
+    if (titulo.empty()) return ba::i18n::traducir("asamblea", "Falta el título del punto.");
+    if (p == nullptr) {
+        puntos_.push_back({{"n", ultimo + 1}, {"expediente", ""}, {"titulo", titulo}, {"estado", "pendiente"},
+                           {"inicio_ms", 0}, {"fin_ms", 0}, {"resultado", ""}});
+        p = &puntos_.back();
+    }
+    for (const char* k : kDatos)
+        if (datos.contains(k) && datos[k].is_string()) (*p)[k] = datos[k];
+    publicar();
+    return {};
+}
+
+void OrdenDelDia::resultados(const std::map<int, std::string>& porPunto) {
+    bool cambio = false;
+    for (auto& p : puntos_) {
+        const auto r = porPunto.find(p.value("n", 0));
+        const std::string antes = p.value("resultado", std::string());
+        if (r != porPunto.end() && (antes != r->second || !p.value("por_votacion", false))) {
+            p["resultado"] = r->second;
+            p["por_votacion"] = true;
+            if (p.value("estado", std::string()) == "tratado") p["estado"] = "votado";
+            cambio = true;
+        } else if (r == porPunto.end() && p.value("por_votacion", false)) {
+            p["resultado"] = "";
+            p.erase("por_votacion");
+            if (p.value("estado", std::string()) == "votado") p["estado"] = "tratado";
+            cambio = true;
+        }
+    }
+    if (cambio) publicar();
 }
 
 json OrdenDelDia::tiemposPalabra(const json& remotos) const {
@@ -269,6 +327,7 @@ std::string OrdenDelDia::anexoActa(const json& remotos) const {
             std::string est = p.value("estado", std::string());
             if (est == "pendiente") est = traducirEvento("asamblea", "pendiente");
             else if (est == "en_tratamiento") est = traducirEvento("asamblea", "en tratamiento");
+            else if (est == "tratado") est = traducirEvento("asamblea", "tratado");
             else if (est == "votado") est = traducirEvento("asamblea", "votado");
             else if (est == "comision") est = traducirEvento("asamblea", "a comisión");
             else if (est == "retirado") est = traducirEvento("asamblea", "retirado");
@@ -309,6 +368,10 @@ bool OrdenDelDia::cargarUi(const QString& texto) {
     int n = 0;
     const std::string e = cargar(texto.toStdString(), &n);
     return sinError(QString::fromStdString(e));
+}
+bool OrdenDelDia::editarUi(int n, const QVariantMap& datos) {
+    return sinError(QString::fromStdString(editar(
+        n, json::parse(QJsonDocument(QJsonObject::fromVariantMap(datos)).toJson(QJsonDocument::Compact).toStdString(), nullptr, false))));
 }
 QString OrdenDelDia::puntoUi(int n, const QString& estado, const QString& resultado) {
     return QString::fromStdString(punto(n, estado.toStdString(), resultado.toStdString()));

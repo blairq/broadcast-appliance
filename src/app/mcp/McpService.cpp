@@ -1093,8 +1093,9 @@ MandoDeAire McpService::mandoDeAire() {
     m.ftb = [&seg](const std::string& salida, bool activar, int ms, const std::string& audio) {
         return seg.ftb(activar, ms, audio, salida);
     };
-    m.placa = [&seg](const std::string& salida, bool activar, const std::string& texto, const std::string& imagen, int ms) {
-        return seg.placa(activar, texto, imagen, ms, salida);
+    m.placa = [&seg](const std::string& salida, bool activar, const std::string& texto, const std::string& imagen, int ms,
+                     const std::string& audio) {
+        return seg.placa(activar, texto, imagen, ms, salida, audio);
     };
     m.estadoPlaca = [&seg](const std::string& salida) { return seg.estado(salida); };
     // Lo que pasó llega en el dueño (AppRuntime::alResultado), que es el hilo de la herramienta.

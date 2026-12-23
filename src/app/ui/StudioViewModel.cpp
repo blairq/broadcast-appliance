@@ -799,7 +799,8 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .camaras = imagen_->camaras(),
         .plugins = [this]() { return plugins_.get(); },
         .evento = evento_.get(),
-        .archivosDeSesion = [this]() { return asistente_->flujos().archivosDeSesion(); }});
+        .archivosDeSesion = [this]() { return asistente_->flujos().archivosDeSesion(); },
+        .pausarTranscripcion = [this](bool si) { asistente_->flujos().pausar(si); }});
     connect(asamblea_.get(), &AsambleaViewModel::notify, this, &StudioViewModel::notify);
     connect(asamblea_->sesionRemota(), &asamblea::SesionRemota::cambio, app_.get(), &AppViewModel::revisar);
     bus_->suscribir("#", [this](const std::string& t, const nlohmann::json& d) {

@@ -110,6 +110,7 @@ const std::vector<EsquemaConfig>& esquemasConfig() {
         {"salidas.json"},
         {"seguir-microfono.json"},
         {"seguridad.json"},
+        {"sesion-cuerpo.json"},
         {"sesion-remota.json"},
         {"superres-banco.json"},
         {"superres-programador.json"},
