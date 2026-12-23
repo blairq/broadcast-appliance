@@ -14,6 +14,8 @@ Popup {
     property string titulo: ""
     property string aceptar: qsTr("Guardar")
     property var hace: () => ""
+    /// Una que solo se lee: no hay nada que cancelar.
+    property bool soloLee: false
     default property alias campos: cuerpo.data
     function probar() { if (hace() === "") close() }
 
@@ -41,7 +43,7 @@ Popup {
             Layout.fillWidth: true
             spacing: 10
             Item { Layout.fillWidth: true }
-            GlassButton { implicitHeight: 44; letra: 15; text: qsTr("Cancelar"); onClicked: hoja.close() }
+            GlassButton { visible: !hoja.soloLee; implicitHeight: 44; letra: 15; text: qsTr("Cancelar"); onClicked: hoja.close() }
             GlassButton { implicitHeight: 44; letra: 15; active: true; text: hoja.aceptar; onClicked: hoja.probar() }
         }
     }

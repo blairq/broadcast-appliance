@@ -38,8 +38,8 @@ BloqueCartelera {
     }
     Rectangle {
         visible: raiz.puestos.length > 0
-        Layout.fillWidth: true; Layout.fillHeight: true
-        Layout.minimumHeight: 120; Layout.maximumHeight: 220
+        Layout.fillWidth: true
+        implicitHeight: 200
         radius: 16
         color: raiz.turno ? Theme.destacado : Theme.panel
         ColumnLayout {
@@ -74,7 +74,7 @@ BloqueCartelera {
             MenuItem { text: qsTr("Cambiar este lugar…"); enabled: raiz.puesto !== ""; onTriggered: hoja.abrir(raiz.puestos.find(p => p.id === raiz.puesto) || null) }
         }
     }
-    Item { Layout.fillHeight: true; visible: raiz.puestos.length === 0 }
+    Item { Layout.fillHeight: true }
 
     HojaCartelera {
         id: numero
@@ -87,7 +87,7 @@ BloqueCartelera {
     HojaCartelera {
         id: hoja
         property var p: null
-        function abrir(x) { p = x; nombre.text = x ? x.nombre : ""; serie.text = x ? x.serie : ""; open(); nombre.enfocar() }
+        function abrir(x) { p = x; nombre.text = x ? x.nombre : ""; serie.text = x ? x.serie || "" : ""; open(); nombre.enfocar() }
         titulo: p ? p.nombre : qsTr("¿Desde dónde se llama?")
         hace: () => raiz.hacer("puesto", Object.assign(p ? { id: p.id } : {}, { nombre: nombre.text, serie: serie.text.toUpperCase() }))
         CampoCartelera { id: nombre; nombre: qsTr("Nombre"); placeholderText: qsTr("Consultorio 2"); onAceptado: hoja.probar() }

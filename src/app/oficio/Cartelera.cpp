@@ -186,6 +186,10 @@ json base(const json& datos, const Momento& m) {
     for (const auto& [k, v] : {std::pair{"prueba", json(nullptr)}, std::pair{"programacion", json(false)}})
         if (!d.contains(k)) d[k] = v;
     d["turno"] = conTodo(turnoVacio(), d.value("turno", json()));
+    for (json& p : d["puestos"]) p = conTodo({{"id", ""}, {"nombre", ""}, {"serie", ""}}, p);
+    for (json& a : d["avisos"]) a = conTodo({{"id", ""}, {"texto", ""}, {"desdeMs", 0}, {"hastaMs", 0}, {"urgente", false}}, a);
+    for (json& p : d["pantallas"])
+        p = conTodo({{"id", ""}, {"nombre", ""}, {"muestra", "listas"}, {"listas", json::array()}, {"vivo", ""}, {"segundos", 12}}, p);
     for (json& l : d["listas"]) {
         l = conTodo({{"id", ""}, {"titulo", ""}, {"horario", nullptr}, {"items", json::array()}}, l);
         for (json& i : l["items"]) {

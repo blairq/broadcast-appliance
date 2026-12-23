@@ -29,7 +29,7 @@ BloqueCartelera {
                                      { id: "avisos", t: qsTr("Solo los avisos") }, { id: "vivo", t: qsTr("Un video o un vivo de YouTube") }]
     /// Lo que se está viendo en esa tele, en pocas palabras.
     function seVe(t) {
-        if (!v) return ""
+        if (!v || !t.muestra) return ""
         const avisos = Array.from(v.avisos).filter(a => !a.desdeMs || a.desdeMs <= Date.now())
         if (t.muestra === "turnos") return v.turno ? v.turno.numero : qsTr("Turnos")
         if (t.muestra === "vivo") return qsTr("Video")
@@ -75,7 +75,7 @@ BloqueCartelera {
 
     GridView {
         id: grilla
-        readonly property int columnas: Math.max(1, Math.floor(width / 260))
+        readonly property int columnas: Math.max(1, Math.floor(width / 210))
         Layout.fillWidth: true; Layout.fillHeight: true
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -197,6 +197,7 @@ BloqueCartelera {
         function abrir(x) { t = x; open() }
         titulo: t ? qsTr("Poner «%1» en su tele").arg(t.nombre) : ""
         aceptar: qsTr("Listo")
+        soloLee: true
         component Titulo: Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
         component Dice: Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
 

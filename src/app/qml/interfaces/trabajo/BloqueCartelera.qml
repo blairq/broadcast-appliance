@@ -22,6 +22,13 @@ Bloque {
         const f = new Date(ms), hoy = new Date()
         return f.toLocaleString(Qt.locale(), f.toDateString() === hoy.toDateString() ? "HH:mm" : "ddd d, HH:mm")
     }
+    /// Un final a la medianoche es el del día anterior: así lo piensa la gente.
+    function hasta(ms) {
+        const f = new Date(ms)
+        if (f.getHours() + f.getMinutes() > 0) return cuando(ms)
+        const d = new Date(ms - 1)
+        return d.toDateString() === new Date().toDateString() ? qsTr("al terminar el día") : d.toLocaleDateString(Qt.locale(), "dddd d")
+    }
     function dia(f) { return Qt.formatDate(f, "yyyy-MM-dd") }
     function horario(h) {
         if (!h) return ""

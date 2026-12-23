@@ -12,7 +12,7 @@ BloqueCartelera {
     property string firma: ""
     property bool escribiendo: false
     readonly property var prueba: v ? v.privado.prueba : null
-    dato: v && v.privado.faltan.length > 0 ? qsTr("%n cosa por completar", "", v.privado.faltan.length) : ""
+    dato: v && v.privado.faltan.length > 0 ? qsTr("Falta completar: %1").arg(v.privado.faltan.length) : ""
 
     /// Las listas y sus productos, un renglón cada uno. No se rehace mientras alguien escribe un precio.
     function armar() {
@@ -68,7 +68,7 @@ BloqueCartelera {
             spacing: 12
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: raiz.prueba ? qsTr("Así quedarían %n precio. Todavía no cambió nada.", "", raiz.prueba.cambios.length) : ""
+                text: qsTr("Así quedarían. Todavía no cambió nada.")
                 color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 19; weight: Font.Bold }
             }
             ListView {
@@ -312,12 +312,12 @@ BloqueCartelera {
             spacing: 12
             ColumnLayout {
                 Text { text: qsTr("Redondear a"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
-                ComboBox { id: redondeo; Layout.fillWidth: true; textRole: "t"; valueRole: "v"; currentIndex: 2
+                ComboBox { id: redondeo; Layout.fillWidth: true; implicitHeight: 42; font.pixelSize: 15; textRole: "t"; valueRole: "v"; currentIndex: 2
                            model: [{ t: qsTr("Sin redondear"), v: 0 }, { t: "10", v: 10 }, { t: "50", v: 50 }, { t: "100", v: 100 }, { t: "0,50", v: 0.5 }] }
             }
             ColumnLayout {
                 Text { text: qsTr("En"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
-                ComboBox { id: cual; Layout.fillWidth: true; model: [qsTr("Todas las listas")].concat(raiz.v ? Array.from(raiz.v.listas).map(l => l.titulo) : []) }
+                ComboBox { id: cual; Layout.fillWidth: true; implicitHeight: 42; font.pixelSize: 15; model: [qsTr("Todas las listas")].concat(raiz.v ? Array.from(raiz.v.listas).map(l => l.titulo) : []) }
             }
         }
     }

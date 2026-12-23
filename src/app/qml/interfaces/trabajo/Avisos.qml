@@ -9,7 +9,7 @@ BloqueCartelera {
     id: raiz
     readonly property var avisos: v ? Array.from(v.privado.avisos) : []
     readonly property int viendose: avisos.filter(a => a.estado === "ahora").length
-    dato: viendose > 0 ? qsTr("%n a la vista", "", viendose) : ""
+    dato: viendose > 0 ? qsTr("A la vista: %1").arg(viendose) : ""
 
     GlassButton { Layout.fillWidth: true; implicitHeight: 44; letra: 15; text: qsTr("Escribir un aviso"); icon: "+"; enabled: raiz.v !== null; onClicked: hoja.abrir(null) }
     Vacio { visible: raiz.avisos.length === 0; texto: qsTr("Por ejemplo: «Hoy cerramos a las 14». Se saca solo cuando vos digas.") }
@@ -39,13 +39,13 @@ BloqueCartelera {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
                     text: fila.modelData.estado === "vencido" ? qsTr("Ya terminó")
                         : !fila.ahora ? qsTr("Empieza: %1").arg(raiz.cuando(fila.modelData.desdeMs))
-                        : fila.modelData.hastaMs > 0 ? qsTr("Se saca solo: %1").arg(raiz.cuando(fila.modelData.hastaMs)) : qsTr("Hasta que lo saques")
+                        : fila.modelData.hastaMs > 0 ? qsTr("Se saca solo: %1").arg(raiz.hasta(fila.modelData.hastaMs)) : qsTr("Hasta que lo saques")
                     color: fila.letra; opacity: 0.8; font { family: Theme.font; pixelSize: 13 }
                 }
                 RowLayout {
                     spacing: 6
-                    GlassButton { compact: true; text: qsTr("Cambiar"); onClicked: hoja.abrir(fila.modelData) }
-                    GlassButton { compact: true; text: qsTr("Sacar"); onClicked: raiz.hacer("quitar", { id: fila.modelData.id }) }
+                    GlassButton { compact: true; active: fila.urge; activeColor: Theme.bg; text: qsTr("Cambiar"); onClicked: hoja.abrir(fila.modelData) }
+                    GlassButton { compact: true; active: fila.urge; activeColor: Theme.bg; text: qsTr("Sacar"); onClicked: raiz.hacer("quitar", { id: fila.modelData.id }) }
                 }
             }
         }
@@ -76,7 +76,7 @@ BloqueCartelera {
         }
         CampoCartelera { id: texto; nombre: qsTr("¿Qué querés avisar?"); placeholderText: qsTr("Hoy cerramos a las 14"); ayuda: texto.text.length > 60 ? qsTr("Es largo para leerlo de lejos. Si podés, hacelo más corto.") : ""; onAceptado: hoja.probar() }
         Text { text: qsTr("Se saca solo"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
-        ComboBox { id: hasta; Layout.fillWidth: true; textRole: "t"; valueRole: "v"
+        ComboBox { id: hasta; Layout.fillWidth: true; implicitHeight: 42; font.pixelSize: 15; textRole: "t"; valueRole: "v"
                    model: [{ t: hoja.a ? qsTr("Como estaba") : qsTr("Nunca, lo saco yo"), v: hoja.a ? "igual" : "nunca" }, { t: qsTr("Al terminar el día"), v: "dia" }, { t: qsTr("En una hora"), v: "hora" }, { t: qsTr("Otro día u hora"), v: "otra" }] }
         RowLayout {
             visible: hasta.currentValue === "otra"
