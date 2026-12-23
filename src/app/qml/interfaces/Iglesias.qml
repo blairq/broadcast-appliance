@@ -47,11 +47,11 @@ Guiada {
     /// El botón grande pasa las letras de hoy y dice qué viene. Sin cantos cargados, sigue el guion.
     /// En un silencio no hace nada: lo termina a propósito quien lo empezó, con su botón.
     function pasarLetras() {
-        const o = Studio.oficio, v = o && o.vista ? o.vista.privado || ({}) : ({}), viene = v.viene || ({ que: "fin" })
+        const o = Studio.oficio, v = o && o.vista ? o.vista.privado || ({}) : ({}), viene = v.viene || null
         if (!v.orden || v.orden.length === 0) return null
         if (v.silencio === true) return { texto: qsTr("En silencio"), icono: "", activo: false }
         const volver = v.actual && v.actual.parte ? { texto: qsTr("Anterior"), hace: () => o.hacer("anterior", {}) } : null
-        if (viene.que === "fin") return { texto: qsTr("No queda nada por mostrar"), icono: "", activo: false, anterior: volver }
+        if (!viene || viene.que === "fin") return { texto: qsTr("No queda nada por mostrar"), icono: "", activo: false, anterior: volver }
         return { texto: viene.que === "limpiar" ? qsTr("Sacar la letra") : viene.otro ? qsTr("Sigue: %1").arg(viene.titulo) : qsTr("Sigue la letra"),
                  icono: viene.que === "limpiar" ? "" : "→", anterior: volver, hace: () => o.hacer("siguiente", {}) }
     }
