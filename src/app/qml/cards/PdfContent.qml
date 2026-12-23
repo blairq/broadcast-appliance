@@ -125,6 +125,8 @@ Item {
                                 text: tarjeta.f && tarjeta.f.paginas > 0 ? qsTr("Página %1 de %2").arg(tarjeta.f.pagina).arg(tarjeta.f.paginas) : "—"
                                 color: Theme.text
                                 font { family: Theme.mono; pixelSize: 16; weight: Font.DemiBold }
+                                // En una tarjeta angosta se achica: si no, queda debajo del botón.
+                                fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9
                             }
                             GlassButton { text: "▶"; active: true; onClicked: tarjeta.pe.paso(tarjeta.f.nombre, 1) }
                             GlassButton { compact: true; text: "⏭"; onClicked: tarjeta.pe.irA(tarjeta.f.nombre, 100000) }

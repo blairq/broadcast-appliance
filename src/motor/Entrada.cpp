@@ -23,6 +23,7 @@
 #include <map>
 #include <mutex>
 #include <thread>
+#include <utility>
 
 namespace ba::motor {
 
@@ -433,8 +434,18 @@ void Entrada::armarSalida() {
 // La placa puede salir al aire: en el idioma del evento. Se dibuja al armar la salida
 // (armarSalida/rotularPlaca); una ya armada sigue como estaba y la próxima vez que se
 // arme (se rearma al volver a usarse tras el reposo, o con la entrada) sale en el nuevo.
+// Los nombres que pone el programa también: adentro siguen en español, que es como se los busca.
 std::string Entrada::textoPlaca() const {
-    return llenar(ba::i18n::traducirEvento("motor", "%1 — sin señal"), {nombre_.empty() ? id_ : nombre_});
+    std::string visible = nombre_.empty() ? id_ : nombre_;
+    for (const auto& [original, traducido] :
+         {std::pair<std::string, std::string>{"Remoto con la palabra", ba::i18n::traducirEvento("motor", "Remoto con la palabra")},
+          std::pair<std::string, std::string>{"Invitado ", ba::i18n::traducirEvento("motor", "Invitado ")}}) {
+        if (visible.starts_with(original)) {
+            visible.replace(0, original.size(), traducido);
+            break;
+        }
+    }
+    return llenar(ba::i18n::traducirEvento("motor", "%1 — sin señal"), {visible});
 }
 
 void Entrada::rotularPlaca() {

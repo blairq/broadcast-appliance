@@ -15680,7 +15680,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
 <context>
     <name>Inicio</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Inicio.qml" line="+264"/>
+        <location filename="../src/app/qml/interfaces/Inicio.qml" line="+283"/>
         <source>%n en total</source>
         <comment>proyectos guardados</comment>
         <translation>
@@ -15689,7 +15689,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         </translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+36"/>
         <source>Seguir donde quedó</source>
         <translation>Pick up where you left off</translation>
     </message>
@@ -19444,7 +19444,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Assistant</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+32"/>
         <source>ACCIÓN DE AIRE · Enter confirma · Esc rechaza</source>
         <translation>ON-AIR ACTION · Enter confirms · Esc rejects</translation>
     </message>
@@ -29634,7 +29634,7 @@ Add images from the Files tab.</translation>
         <translation>Page %1 of %2</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+16"/>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
@@ -94031,7 +94031,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     <message>
         <location line="+30"/>
         <location filename="../src/motor/Composicion.cpp" line="+1632"/>
-        <location filename="../src/motor/Entrada.cpp" line="+1782"/>
+        <location filename="../src/motor/Entrada.cpp" line="+1793"/>
         <location line="+226"/>
         <location filename="../src/motor/Mezcla.cpp" line="+451"/>
         <location filename="../src/motor/OrigenRed.cpp" line="+332"/>
@@ -94210,12 +94210,22 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>composition %1 (%2): %3</translation>
     </message>
     <message>
-        <location filename="../src/motor/Entrada.cpp" line="-1011"/>
+        <location filename="../src/motor/Entrada.cpp" line="-1021"/>
         <source>%1: la placa no se pudo armar (%2): sin placa</source>
         <translation>%1: the slate could not be built (%2): no slate</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+99"/>
+        <source>Remoto con la palabra</source>
+        <translation>Remote speaker</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Invitado </source>
+        <translation>Guest </translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>%1 — sin señal</source>
         <translation>%1 — no signal</translation>
     </message>

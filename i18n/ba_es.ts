@@ -586,7 +586,7 @@
 <context>
     <name>Inicio</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Inicio.qml" line="+264"/>
+        <location filename="../src/app/qml/interfaces/Inicio.qml" line="+283"/>
         <source>%n en total</source>
         <comment>proyectos guardados</comment>
         <translation>
