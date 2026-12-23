@@ -1,0 +1,10 @@
+{
+ "descripcion": "Lecturas, cantos con la letra en pantalla y homilía, en su orden.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "misa",
+  "icono": "✝",
+  "orden": 21
+ }
+}

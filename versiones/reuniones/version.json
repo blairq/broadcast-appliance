@@ -7,5 +7,5 @@
   "interfaz": "Reuniones",
   "excluir": ["agentes", "asamblea", "atencion", "botonera", "carruseles", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "totems", "twitch", "youtube"],
   "asistente": "elegir",
-  "plantillas": ["reunion-chica", "reunion-hibrida"]
+  "plantillas": ["reunion-chica", "reunion-hibrida", "directorio", "presentacion-cliente"]
 }

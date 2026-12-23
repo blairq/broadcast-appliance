@@ -112,5 +112,77 @@
   "titulo": "Écrans dans la salle et signalétique",
   "icono": "⊞",
   "resumen": "Téléviseurs sur place, QR imprimés ou à l'écran, affichage qui change pendant l'événement."
+ },
+ {
+  "id": "clase-grabada",
+  "titulo": "Cours enregistré",
+  "icono": "●",
+  "resumen": "Un enseignant et ses diapositives, sans élèves : enregistré et prêt à partager."
+ },
+ {
+  "id": "taller",
+  "titulo": "Atelier",
+  "icono": "✂",
+  "resumen": "Tout le monde se voit et participe : démonstration, pratique et mise en commun."
+ },
+ {
+  "id": "misa",
+  "titulo": "Messe",
+  "icono": "✝",
+  "resumen": "Lectures, chants avec les paroles à l'écran et homélie, dans l'ordre."
+ },
+ {
+  "id": "culto",
+  "titulo": "Culte avec louange",
+  "icono": "♫",
+  "resumen": "Groupe avec paroles à l'écran, annonces et message."
+ },
+ {
+  "id": "casamiento",
+  "titulo": "Mariage",
+  "icono": "♥",
+  "resumen": "Entrée, vœux et alliances, avec la famille qui regarde ou salue de loin."
+ },
+ {
+  "id": "directorio",
+  "titulo": "Conseil d'administration",
+  "icono": "▤",
+  "resumen": "Procès-verbal précédent, rapport de gestion, décisions et responsables."
+ },
+ {
+  "id": "presentacion-cliente",
+  "titulo": "Présentation à un client",
+  "icono": "◪",
+  "resumen": "Votre écran et votre caméra pour montrer une proposition et répondre aux questions."
+ },
+ {
+  "id": "charla-chat",
+  "titulo": "Discussion avec le chat",
+  "icono": "❝",
+  "resumen": "Vous et les messages de ceux qui regardent, sans jeu."
+ },
+ {
+  "id": "colacion",
+  "titulo": "Remise de diplômes",
+  "icono": "♛",
+  "resumen": "Drapeaux, discours et chaque diplômé avec son nom à l'écran."
+ },
+ {
+  "id": "torneo",
+  "titulo": "Tournoi",
+  "icono": "⚑",
+  "resumen": "Plusieurs matchs dans la journée : score, programme et classement."
+ },
+ {
+  "id": "menu",
+  "titulo": "Menu et prix",
+  "icono": "☕",
+  "resumen": "La carte sur les téléviseurs : un prix changé et c'est prêt."
+ },
+ {
+  "id": "sala-espera",
+  "titulo": "Salle d'attente",
+  "icono": "⌛",
+  "resumen": "Le numéro appelé, des avis et des vidéos sur le téléviseur."
  }
 ]

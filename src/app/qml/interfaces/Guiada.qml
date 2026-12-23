@@ -32,7 +32,7 @@ Marco {
     property var inicio: null
     /// El tema del oficio: el que eligió la persona (queda para todos sus proyectos) o el primero.
     readonly property var temas: inicio ? inicio.temas : []
-    property string temaElegido: String(Studio.uiValor("equipo.tema") || "")
+    property string temaElegido: ""
     readonly property var tema: temas.find(t => t.id === temaElegido) || temas[0] || null
     function elegirTema(id) { temaElegido = id; Studio.uiGuardar("equipo.tema", id) }
     Binding { target: Theme; property: "tema"; value: win.tema }
@@ -51,6 +51,7 @@ Marco {
     /// Con el proyecto elegido, derecho a trabajar.
     function alTrabajo() { enInicio = false; preparando = trabajo === null; if (paso === 0 && pasos.length > 1) paso = 1 }
     Component.onCompleted: {
+        temaElegido = String(Studio.uiValor("equipo.tema") || "")
         const entra = enInicio // de acá en más lo cambian los botones, no lo que pase al aire
         enInicio = entra
         if (inicio !== null && !entra) alTrabajo()

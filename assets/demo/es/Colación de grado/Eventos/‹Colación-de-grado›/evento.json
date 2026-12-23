@@ -1,0 +1,434 @@
+{
+ "nombre": "‹Colación de grado›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Banderas, palabras y cada egresado con su nombre en pantalla.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b599-g",
+   "nombre": "Apertura",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c592-g",
+     "tipo": "escena",
+     "texto": "Placa de espera con la hora de inicio",
+     "datos": {
+      "escena": "Espera"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c593-g",
+     "tipo": "espera",
+     "texto": "Confirmá que está todo listo para empezar",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c594-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c595-g",
+     "tipo": "grafico",
+     "texto": "Placa: ‹Colación de grado›",
+     "datos": {
+      "fuente": "Placa",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Colación de grado›",
+       "bajada": "‹Bajada›",
+       "acento": "#0369a1"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c596-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: la apertura",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c597-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Quien conduce›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Quien conduce›",
+       "cargo": "‹Cargo o rol›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c598-g",
+     "tipo": "nota",
+     "texto": "Bienvenida y presentación del evento",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b602-g",
+   "nombre": "Banderas e Himno",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c600-g",
+     "tipo": "escena",
+     "texto": "Al aire: Escenario",
+     "datos": {
+      "escena": "Escenario"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c601-g",
+     "tipo": "nota",
+     "texto": "Ingreso de banderas e Himno Nacional",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b608-g",
+   "nombre": "Palabras",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c603-g",
+     "tipo": "escena",
+     "texto": "Al aire: Escenario",
+     "datos": {
+      "escena": "Escenario"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c604-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Directora o director›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Directora o director›",
+       "cargo": "‹Cargo›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c605-g",
+     "tipo": "nota",
+     "texto": "Discurso",
+     "datos": {},
+     "duracionSeg": 420,
+     "automatico": false
+    },
+    {
+     "id": "c606-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Egresado que habla›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Egresado que habla›",
+       "cargo": "‹Curso›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c607-g",
+     "tipo": "nota",
+     "texto": "Palabras de los egresados",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b621-g",
+   "nombre": "Entrega de diplomas",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c609-g",
+     "tipo": "escena",
+     "texto": "Al aire: Egresados",
+     "datos": {
+      "escena": "Egresados"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c610-g",
+     "tipo": "grafico",
+     "texto": "Placa: Entrega de diplomas",
+     "datos": {
+      "fuente": "Placa",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "Entrega de diplomas",
+       "bajada": "‹Curso y año›",
+       "acento": "#0369a1"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c611-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Egresado 1›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Egresado 1›",
+       "cargo": "‹Curso›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c612-g",
+     "tipo": "nota",
+     "texto": "Entrega y foto",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c613-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Egresado 2›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Egresado 2›",
+       "cargo": "‹Curso›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c614-g",
+     "tipo": "nota",
+     "texto": "Entrega y foto",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c615-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Egresado 3›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Egresado 3›",
+       "cargo": "‹Curso›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c616-g",
+     "tipo": "nota",
+     "texto": "Entrega y foto",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c617-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Egresado 4›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Egresado 4›",
+       "cargo": "‹Curso›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c618-g",
+     "tipo": "nota",
+     "texto": "Entrega y foto",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c619-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Egresado 5›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Egresado 5›",
+       "cargo": "‹Curso›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c620-g",
+     "tipo": "nota",
+     "texto": "Entrega y foto",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b624-g",
+   "nombre": "Recuerdos",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c622-g",
+     "tipo": "escena",
+     "texto": "Las fotos del curso",
+     "datos": {
+      "escena": "Fotos"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c623-g",
+     "tipo": "nota",
+     "texto": "Pasar las fotos con música",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b630-g",
+   "nombre": "Cierre",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c625-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c626-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: el cierre",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c627-g",
+     "tipo": "nota",
+     "texto": "Agradecimientos y cierre",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c628-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c629-g",
+     "tipo": "grafico",
+     "texto": "Placa de cierre: dónde ver la grabación",
+     "datos": {
+      "fuente": "Placa de cierre",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "¡Gracias por acompañarnos!",
+       "bajada": "‹Dónde queda la grabación›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

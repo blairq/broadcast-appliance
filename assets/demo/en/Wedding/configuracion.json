@@ -1,0 +1,10 @@
+{
+ "descripcion": "Entrance, vows and rings, with family watching or greeting from afar.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "casamiento",
+  "icono": "♥",
+  "orden": 23
+ }
+}

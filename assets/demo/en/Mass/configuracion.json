@@ -1,0 +1,10 @@
+{
+ "descripcion": "Readings, hymns with lyrics on screen and homily, in order.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "misa",
+  "icono": "✝",
+  "orden": 21
+ }
+}

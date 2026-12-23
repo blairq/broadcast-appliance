@@ -1,0 +1,204 @@
+{
+ "nombre": "‹Name› and ‹Name›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Entrance, vows and rings, with family watching or greeting from afar.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b499-g",
+   "nombre": "Before starting",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c497-g",
+     "tipo": "escena",
+     "texto": "Standby slate with the start time",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c498-g",
+     "tipo": "espera",
+     "texto": "Confirm everything is ready to start",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b503-g",
+   "nombre": "Entrance",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c500-g",
+     "tipo": "escena",
+     "texto": "On air: Entrance",
+     "datos": {
+      "escena": "Entrance"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c501-g",
+     "tipo": "grafico",
+     "texto": "Slate: ‹Name› and ‹Name›",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Name› and ‹Name›",
+       "bajada": "‹Date and place›",
+       "acento": "#b76e79"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c502-g",
+     "tipo": "nota",
+     "texto": "Entrance music (load it in Media)",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b507-g",
+   "nombre": "Ceremony",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c504-g",
+     "tipo": "escena",
+     "texto": "On air: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c505-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Officiant›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Officiant›",
+       "cargo": "",
+       "acento": "#b76e79",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c506-g",
+     "tipo": "nota",
+     "texto": "Welcome and readings",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b510-g",
+   "nombre": "Vows and rings",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c508-g",
+     "tipo": "escena",
+     "texto": "On air: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c509-g",
+     "tipo": "nota",
+     "texto": "Vows and rings: do not change cameras during this moment",
+     "datos": {},
+     "duracionSeg": 420,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b513-g",
+   "nombre": "Greetings from afar",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c511-g",
+     "tipo": "escena",
+     "texto": "On air: Family far away",
+     "datos": {
+      "escena": "Family far away"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c512-g",
+     "tipo": "nota",
+     "texto": "Those who could not come",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b517-g",
+   "nombre": "Exit",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c514-g",
+     "tipo": "escena",
+     "texto": "On air: Entrance",
+     "datos": {
+      "escena": "Entrance"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c515-g",
+     "tipo": "nota",
+     "texto": "Recessional music",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c516-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,275 @@
+{
+ "nombre": "‹Workshop›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Everyone sees each other and takes part: demonstration, practice and sharing.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b415-g",
+   "nombre": "Opening",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c408-g",
+     "tipo": "escena",
+     "texto": "Standby slate with the start time",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c409-g",
+     "tipo": "espera",
+     "texto": "Confirm everything is ready to start",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c410-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c411-g",
+     "tipo": "grafico",
+     "texto": "Slate: ‹Workshop›",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Workshop›",
+       "bajada": "‹Subtitle›",
+       "acento": "#ea580c"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c412-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the opening",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c413-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Host name›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Host name›",
+       "cargo": "‹Title or role›",
+       "acento": "#ea580c",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c414-g",
+     "tipo": "nota",
+     "texto": "Welcome and introduction of the event",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b418-g",
+   "nombre": "Introductions",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c416-g",
+     "tipo": "escena",
+     "texto": "On air: Everyone",
+     "datos": {
+      "escena": "Everyone"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c417-g",
+     "tipo": "nota",
+     "texto": "Round: name and what each one expects from the workshop",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b422-g",
+   "nombre": "Demonstration",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c419-g",
+     "tipo": "escena",
+     "texto": "On air: Workbench",
+     "datos": {
+      "escena": "Workbench"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c420-g",
+     "tipo": "grafico",
+     "texto": "Slate: Demonstration",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "Demonstration",
+       "bajada": "‹Subtitle›",
+       "acento": "#ea580c"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c421-g",
+     "tipo": "nota",
+     "texto": "Show it step by step",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b425-g",
+   "nombre": "Let's practise",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c423-g",
+     "tipo": "escena",
+     "texto": "On air: Everyone",
+     "datos": {
+      "escena": "Everyone"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c424-g",
+     "tipo": "nota",
+     "texto": "Everyone does it; questions are answered",
+     "datos": {},
+     "duracionSeg": 1500,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b428-g",
+   "nombre": "Sharing",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c426-g",
+     "tipo": "escena",
+     "texto": "On air: Everyone",
+     "datos": {
+      "escena": "Everyone"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c427-g",
+     "tipo": "nota",
+     "texto": "Two or three people show what they made",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b434-g",
+   "nombre": "Closing",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c429-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c430-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the closing",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c431-g",
+     "tipo": "nota",
+     "texto": "Thanks and closing",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c432-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c433-g",
+     "tipo": "grafico",
+     "texto": "Closing slate: where to watch the recording",
+     "datos": {
+      "fuente": "Closing slate",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "Thanks for joining us!",
+       "bajada": "‹Where the recording will be›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

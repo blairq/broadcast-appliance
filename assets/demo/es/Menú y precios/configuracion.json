@@ -1,0 +1,10 @@
+{
+ "descripcion": "La carta en los televisores del local: se cambia un precio y listo.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "menu",
+  "icono": "☕",
+  "orden": 29
+ }
+}

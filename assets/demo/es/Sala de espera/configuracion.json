@@ -1,0 +1,10 @@
+{
+ "descripcion": "El turno que se llama, avisos y videos en el televisor.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "sala-espera",
+  "icono": "⌛",
+  "orden": 30
+ }
+}

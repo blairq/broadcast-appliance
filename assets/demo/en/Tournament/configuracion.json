@@ -1,0 +1,10 @@
+{
+ "descripcion": "Several matches in a day: scoreboard, fixtures and standings.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "torneo",
+  "icono": "⚑",
+  "orden": 28
+ }
+}

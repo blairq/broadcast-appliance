@@ -1,0 +1,296 @@
+{
+ "nombre": "‹Misa›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Lecturas, cantos con la letra en pantalla y homilía, en su orden.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b437-g",
+   "nombre": "Antes de empezar",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c435-g",
+     "tipo": "escena",
+     "texto": "Placa de espera con la hora de inicio",
+     "datos": {
+      "escena": "Espera"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c436-g",
+     "tipo": "espera",
+     "texto": "Confirmá que está todo listo para empezar",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b441-g",
+   "nombre": "Ritos iniciales",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c438-g",
+     "tipo": "escena",
+     "texto": "Al aire: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c439-g",
+     "tipo": "grafico",
+     "texto": "Letra: Canto de entrada",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c440-g",
+     "tipo": "nota",
+     "texto": "Saludo y acto penitencial",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b452-g",
+   "nombre": "Liturgia de la Palabra",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c442-g",
+     "tipo": "escena",
+     "texto": "Al aire: Ambón",
+     "datos": {
+      "escena": "Ambón"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c443-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Lector›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Lector›",
+       "cargo": "Primera lectura",
+       "acento": "#8f2a4f",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c444-g",
+     "tipo": "nota",
+     "texto": "Primera lectura",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c445-g",
+     "tipo": "grafico",
+     "texto": "Letra: Salmo",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c446-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Lector›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Lector›",
+       "cargo": "Segunda lectura",
+       "acento": "#8f2a4f",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c447-g",
+     "tipo": "nota",
+     "texto": "Segunda lectura",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c448-g",
+     "tipo": "grafico",
+     "texto": "Letra: Aleluya",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c449-g",
+     "tipo": "nota",
+     "texto": "Evangelio",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c450-g",
+     "tipo": "escena",
+     "texto": "Al aire: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c451-g",
+     "tipo": "nota",
+     "texto": "Homilía",
+     "datos": {},
+     "duracionSeg": 720,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b458-g",
+   "nombre": "Liturgia eucarística",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c453-g",
+     "tipo": "escena",
+     "texto": "Al aire: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c454-g",
+     "tipo": "grafico",
+     "texto": "Letra: Canto de ofertorio",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c455-g",
+     "tipo": "nota",
+     "texto": "Consagración",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    },
+    {
+     "id": "c456-g",
+     "tipo": "grafico",
+     "texto": "Letra: Canto de comunión",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c457-g",
+     "tipo": "nota",
+     "texto": "Comunión",
+     "datos": {},
+     "duracionSeg": 480,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b462-g",
+   "nombre": "Despedida",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c459-g",
+     "tipo": "nota",
+     "texto": "Avisos parroquiales y bendición",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c460-g",
+     "tipo": "grafico",
+     "texto": "Letra: Canto de salida",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c461-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "descripcion": "Band with lyrics on screen, announcements and message.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "culto",
+  "icono": "♫",
+  "orden": 22
+ }
+}

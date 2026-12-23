@@ -24,7 +24,9 @@ Guiada {
         pedido: qsTr("Poné el menú de verano desde mañana a las 8"),
         sugeridos: [qsTr("Avisá que cerramos a las 14"), qsTr("Apagá el pasillo")],
         plantillas: {
-            "senaletica": [qsTr("Pantallas del lugar"), qsTr("Carteles, avisos y QR en los televisores")]
+            "senaletica": [qsTr("Pantallas del lugar"), qsTr("Carteles, avisos y QR en los televisores")],
+            "menu": [qsTr("Menú y precios"), qsTr("Se cambia un precio y listo")],
+            "sala-espera": [qsTr("Sala de espera"), qsTr("Turnos, avisos y videos")]
         }
     })
     trabajo: ({

@@ -1,0 +1,275 @@
+{
+ "nombre": "‹Proposal for ...›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Your screen and your camera to show a proposal and answer questions.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b556-g",
+   "nombre": "Opening",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c549-g",
+     "tipo": "escena",
+     "texto": "Standby slate with the start time",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c550-g",
+     "tipo": "espera",
+     "texto": "Confirm everything is ready to start",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c551-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c552-g",
+     "tipo": "grafico",
+     "texto": "Slate: ‹Proposal for ...›",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Proposal for ...›",
+       "bajada": "‹Subtitle›",
+       "acento": "#e11d48"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c553-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the opening",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c554-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Host name›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Host name›",
+       "cargo": "‹Title or role›",
+       "acento": "#e11d48",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c555-g",
+     "tipo": "nota",
+     "texto": "Welcome and introduction of the event",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b559-g",
+   "nombre": "The need",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c557-g",
+     "tipo": "escena",
+     "texto": "On air: You",
+     "datos": {
+      "escena": "You"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c558-g",
+     "tipo": "nota",
+     "texto": "Repeat in your own words what they asked for",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b562-g",
+   "nombre": "The proposal",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c560-g",
+     "tipo": "escena",
+     "texto": "On air: Your screen",
+     "datos": {
+      "escena": "Your screen"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c561-g",
+     "tipo": "nota",
+     "texto": "Show the proposal",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b565-g",
+   "nombre": "Questions",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c563-g",
+     "tipo": "escena",
+     "texto": "On air: Grid",
+     "datos": {
+      "escena": "Grid"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c564-g",
+     "tipo": "nota",
+     "texto": "Questions from the client",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b569-g",
+   "nombre": "Next step",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c566-g",
+     "tipo": "escena",
+     "texto": "On air: You",
+     "datos": {
+      "escena": "You"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c567-g",
+     "tipo": "grafico",
+     "texto": "Slate: Next step",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "Next step",
+       "bajada": "‹What comes next and when›",
+       "acento": "#e11d48"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c568-g",
+     "tipo": "nota",
+     "texto": "Agree on a date",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b575-g",
+   "nombre": "Closing",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c570-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c571-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the closing",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c572-g",
+     "tipo": "nota",
+     "texto": "Thanks and closing",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c573-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c574-g",
+     "tipo": "grafico",
+     "texto": "Closing slate: where to watch the recording",
+     "datos": {
+      "fuente": "Closing slate",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "Thanks for joining us!",
+       "bajada": "‹Where the recording will be›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

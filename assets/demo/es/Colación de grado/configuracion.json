@@ -1,0 +1,10 @@
+{
+ "descripcion": "Banderas, palabras y cada egresado con su nombre en pantalla.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "colacion",
+  "icono": "♛",
+  "orden": 27
+ }
+}

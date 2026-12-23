@@ -112,5 +112,77 @@
   "titulo": "Pantallas en sala y señalética",
   "icono": "⊞",
   "resumen": "Televisores en el lugar, QR impresos o en pantalla, cartelería que cambia durante el evento."
+ },
+ {
+  "id": "clase-grabada",
+  "titulo": "Clase grabada",
+  "icono": "●",
+  "resumen": "Un docente y sus láminas, sin alumnos: se graba y queda lista para compartir."
+ },
+ {
+  "id": "taller",
+  "titulo": "Taller",
+  "icono": "✂",
+  "resumen": "Todos se ven y participan: demostración, práctica y puesta en común."
+ },
+ {
+  "id": "misa",
+  "titulo": "Misa",
+  "icono": "✝",
+  "resumen": "Lecturas, cantos con la letra en pantalla y homilía, en su orden."
+ },
+ {
+  "id": "culto",
+  "titulo": "Culto con alabanza",
+  "icono": "♫",
+  "resumen": "Banda con letras en pantalla, anuncios y mensaje."
+ },
+ {
+  "id": "casamiento",
+  "titulo": "Casamiento",
+  "icono": "♥",
+  "resumen": "Entrada, votos y anillos, con la familia que mira o saluda desde lejos."
+ },
+ {
+  "id": "directorio",
+  "titulo": "Reunión de directorio",
+  "icono": "▤",
+  "resumen": "Acta anterior, informe de gestión, temas a decidir y responsables."
+ },
+ {
+  "id": "presentacion-cliente",
+  "titulo": "Presentación a un cliente",
+  "icono": "◪",
+  "resumen": "Tu pantalla y tu cámara para mostrar una propuesta y responder preguntas."
+ },
+ {
+  "id": "charla-chat",
+  "titulo": "Charla con el chat",
+  "icono": "❝",
+  "resumen": "Vos y los mensajes de quienes miran, sin juego."
+ },
+ {
+  "id": "colacion",
+  "titulo": "Colación de grado",
+  "icono": "♛",
+  "resumen": "Banderas, palabras y cada egresado con su nombre en pantalla."
+ },
+ {
+  "id": "torneo",
+  "titulo": "Torneo",
+  "icono": "⚑",
+  "resumen": "Varios partidos en un día: marcador, fixture y tabla de posiciones."
+ },
+ {
+  "id": "menu",
+  "titulo": "Menú y precios",
+  "icono": "☕",
+  "resumen": "La carta en los televisores del local: se cambia un precio y listo."
+ },
+ {
+  "id": "sala-espera",
+  "titulo": "Sala de espera",
+  "icono": "⌛",
+  "resumen": "El turno que se llama, avisos y videos en el televisor."
  }
 ]

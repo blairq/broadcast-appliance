@@ -1,0 +1,65 @@
+{
+ "nombre": "‹Nombre del local›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "La carta en los televisores del local: se cambia un precio y listo.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b658-g",
+   "nombre": "Abierto",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c655-g",
+     "tipo": "escena",
+     "texto": "Al aire: Menú",
+     "datos": {
+      "escena": "Menú"
+     },
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c656-g",
+     "tipo": "escena",
+     "texto": "Al aire: Promoción",
+     "datos": {
+      "escena": "Promoción"
+     },
+     "duracionSeg": 12,
+     "automatico": false
+    },
+    {
+     "id": "c657-g",
+     "tipo": "escena",
+     "texto": "Al aire: Pedí con el celular",
+     "datos": {
+      "escena": "Pedí con el celular"
+     },
+     "duracionSeg": 12,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b660-g",
+   "nombre": "Cerrado",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c659-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}
