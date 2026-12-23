@@ -126,6 +126,7 @@ main > section { padding: clamp(40px, 7vw, 80px) var(--lado); }
 .preguntas .tenue { color: var(--t2); font-size: 16px; }
 .preguntas + .botones { margin-top: 20px; }
 
+.sin-conexion { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; max-width: none; padding: 12px var(--lado) calc(12px + env(safe-area-inset-bottom)); background: #7a1f12; color: #fff; font-weight: 700; text-align: center; }
 .sin-clave { padding: 14vh var(--lado); max-width: 60ch; }
 .cerrada main > section:not([data-sin-clave]), .cerrada .indice, .cerrada .portada-datos { display: none !important; }
 .pie { padding: 32px var(--lado) 48px; color: var(--t2); font-size: 16px; border-top: 1px solid var(--l); }

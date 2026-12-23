@@ -47,13 +47,14 @@ Cortador::~Cortador() {
     fondo_.waitForDone();
 }
 
-QString Cortador::cortar(const QString& id, const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& titulo) {
+QString Cortador::cortar(const QString& id, const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& titulo,
+                         const QString& carpeta) {
     if (ffmpeg_.isEmpty()) return decir(traducir("oficio", "Falta ffmpeg en esta instalación."));
     if (archivo.isEmpty()) return decir(traducir("oficio", "Esa charla no se grabó."));
     if (desdeSeg < 0 || (hastaSeg > 0 && hastaSeg <= desdeSeg)) return decir(traducir("oficio", "El final va después del principio."));
     if (std::any_of(cola_.begin(), cola_.end(), [&](const Pedido& p) { return p.id == id; }))
         return decir(traducir("oficio", "Ese video ya se está separando."));
-    cola_.push_back({id, archivo, titulo, {}, desdeSeg, hastaSeg});
+    cola_.push_back({id, archivo, titulo, carpeta, {}, desdeSeg, hastaSeg});
     anotar(id, "espera");
     if (cola_.size() == 1) seguir();
     return {};
@@ -75,9 +76,9 @@ void Cortador::seguir() {
     if (cola_.empty()) return;
     cancelado_ = false;
     anotar(cola_.front().id, "cortando");
-    fondo_.start([this, archivo = cola_.front().archivo, titulo = cola_.front().titulo] {
+    fondo_.start([this, archivo = cola_.front().archivo, titulo = cola_.front().titulo, sub = cola_.front().carpeta] {
         const QFileInfo f(archivo);
-        const QDir carpeta(f.dir().filePath(decir(traducir("oficio", "Charlas"))));
+        const QDir carpeta(f.dir().filePath(sub.isEmpty() ? decir(traducir("oficio", "Charlas")) : nombreDeArchivo(sub)));
         QString salida, error;
         if (!f.isFile()) error = decir(traducir("oficio", "No está la grabación de esa charla: fijate si se movió o si el disco está conectado."));
         else if (!carpeta.mkpath(".")) error = decir(traducir("oficio", "No se puede escribir en la carpeta de la grabación."));

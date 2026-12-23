@@ -84,6 +84,10 @@ QtObject {
         }
         property QtObject webVm: QtObject {
             property var web: ({ hay: false })
+            signal webExportada(var r)
+            signal imagenWebLista(var imagen)
+            function exportarWeb(destino) { webExportada({ carpeta: "/Páginas/ejemplo", error: "", reservado: true, sinVideo: true, bytes: 1, grandes: ["Láminas"] }) }
+            function subirImagenWeb(archivo, nombre, lado) { imagenWebLista({ nombre: nombre, archivo: nombre + "-prueba.png", error: "" }) }
         }
     }
     property QtObject publico: QtObject {

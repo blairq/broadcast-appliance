@@ -1,5 +1,5 @@
 // Los auspiciantes: cuántas veces y cuánto tiempo se vio cada uno. Se toca cuando su logo entra en
-// pantalla y otra vez cuando sale: el programa no reconoce el logo solo.
+// pantalla y otra vez cuando sale; con la escena donde se ve, se cuenta solo (Conferencias.qml).
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
@@ -17,18 +17,7 @@ Bloque {
     }
 
     Vacio { visible: raiz.lista.length === 0; texto: qsTr("Sumá a cada auspiciante para contar cuánto se ve su logo y mostrarlo en la página.") }
-    property bool conEnlaces: false
-    FileDialog {
-        id: elegirLogo
-        property string para: ""
-        title: qsTr("El logo del auspiciante")
-        nameFilters: [qsTr("Imágenes (*.svg *.png *.webp)")]
-        onAccepted: {
-            const r = Studio.oficio.subirImagen(selectedFile.toString())
-            if (r.error) Studio.notify(r.error, "error")
-            else if (raiz.hacer("auspiciante", { id: para, logo: r.archivo })) Studio.notify(qsTr("Logo puesto en la página"), "ok")
-        }
-    }
+    property bool conDatos: false
     Repeater {
         model: raiz.lista
         delegate: RowLayout {
@@ -45,11 +34,11 @@ Bloque {
                 Text { text: qsTr("%n vez", "", uno.modelData.veces) + ", " + Theme.mmss(uno.modelData.total)
                        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
             }
-            GlassButton { compact: true; active: uno.modelData.desdeMs > 0; activeColor: Theme.live
+            Text { visible: !!uno.modelData.escena && uno.modelData.desdeMs > 0; text: qsTr("Se está viendo"); color: Theme.ok
+                   font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+            GlassButton { visible: !uno.modelData.escena; compact: true; active: uno.modelData.desdeMs > 0; activeColor: Theme.live
                           text: active ? qsTr("Se está viendo") : qsTr("Entró en pantalla")
                           onClicked: raiz.hacer("auspicio", { id: uno.modelData.id }) }
-            GlassButton { compact: true; text: uno.modelData.logo ? qsTr("Cambiar logo") : qsTr("Elegir logo")
-                          onClicked: { elegirLogo.para = uno.modelData.id; elegirLogo.open() } }
             GlassButton { compact: true; icon: "✕"; Accessible.name: qsTr("Quitar"); onClicked: raiz.hacer("auspiciante_quitar", { id: uno.modelData.id }) }
         }
     }
@@ -63,28 +52,98 @@ Bloque {
             Layout.fillWidth: true
             placeholderText: qsTr("Nombre del auspiciante")
             color: Theme.text; placeholderTextColor: Theme.textDim
-            background: Rectangle { implicitHeight: 38; radius: 10; color: Theme.field; border.color: nombre.activeFocus ? Theme.text : Theme.glassBorder }
             onAccepted: sumar.clicked()
         }
         GlassButton { id: sumar; text: qsTr("Sumar"); enabled: nombre.text.trim() !== ""
                       onClicked: if (enabled && raiz.hacer("auspiciante", { nombre: nombre.text.trim() })) nombre.clear() }
     }
-    Repeater {
-        model: raiz.conEnlaces ? raiz.lista : []
-        delegate: TextField {
-            id: enlace
-            font { family: Theme.font; pixelSize: 14 }
-            required property var modelData
-            Layout.fillWidth: true
-            text: modelData.enlace
-            placeholderText: qsTr("La página de %1").arg(modelData.nombre)
-            color: Theme.text; placeholderTextColor: Theme.textDim
-            background: Rectangle { implicitHeight: 34; radius: 10; color: Theme.field; border.color: enlace.activeFocus ? Theme.text : Theme.glassBorder }
-            Accessible.name: placeholderText
-            onEditingFinished: if (text.trim() !== modelData.enlace) raiz.hacer("auspiciante", { id: modelData.id, enlace: text.trim() })
+    // Los datos de cada uno: la página, el logo y la escena donde se ve.
+    readonly property var webVm: Studio.evento.webVm
+    readonly property string carpetaWeb: (webVm.web || {}).carpeta || ""
+    readonly property var escenas: Array.from(Studio.escenas.nombres)
+    property string paraQuien: ""
+    FileDialog {
+        id: elegirLogo
+        title: qsTr("El logo del auspiciante")
+        nameFilters: [qsTr("Imágenes (*.svg *.png *.webp *.jpg *.jpeg)")]
+        onAccepted: raiz.webVm.subirImagenWeb(selectedFile.toString(), "auspiciante-" + raiz.paraQuien)
+    }
+    Connections {
+        target: raiz.webVm
+        ignoreUnknownSignals: true
+        function onImagenWebLista(r) {
+            const a = raiz.lista.find(x => "auspiciante-" + x.id === r.nombre)
+            if (r.error) Studio.notify(r.error, "error")
+            else if (a && raiz.visible) raiz.hacer("auspiciante", { id: a.id, logo: r.archivo })
         }
     }
-    GlassButton { visible: raiz.lista.length > 0; compact: true; text: raiz.conEnlaces ? qsTr("Ocultar los enlaces") : qsTr("Poner sus enlaces"); onClicked: raiz.conEnlaces = !raiz.conEnlaces }
+    Repeater {
+        model: raiz.conDatos ? raiz.lista : []
+        delegate: Rectangle {
+            id: datos
+            required property var modelData
+            Layout.fillWidth: true
+            implicitHeight: hoja.implicitHeight + 24
+            radius: Theme.redondeo(14)
+            color: Theme.velo(0.04)
+            border.color: Theme.glassBorder
+            ColumnLayout {
+                id: hoja
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+                spacing: 8
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: datos.modelData.nombre; textFormat: Text.PlainText
+                       color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Rectangle {
+                        visible: datos.modelData.logo !== "" && raiz.carpetaWeb !== ""
+                        Layout.preferredWidth: 72; Layout.preferredHeight: 40
+                        radius: Theme.redondeo(8); color: "white" // color fijo: un logo oscuro se pierde sobre un tema oscuro
+                        Image { anchors { fill: parent; margins: 4 } fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize.height: 80
+                                source: parent.visible ? "file:///" + (raiz.carpetaWeb + "/" + datos.modelData.logo).replace(/^\/+/, "") : "" }
+                    }
+                    GlassButton { compact: true; enabled: !!(raiz.webVm.web || {}).hay
+                                  text: datos.modelData.logo !== "" ? qsTr("Cambiar el logo") : qsTr("Elegir el logo")
+                                  onClicked: { raiz.paraQuien = datos.modelData.id; elegirLogo.open() } }
+                    GlassButton { compact: true; visible: datos.modelData.logo !== ""; icon: "✕"; Accessible.name: qsTr("Quitar el logo")
+                                  onClicked: raiz.hacer("auspiciante", { id: datos.modelData.id, logo: "" }) }
+                    Item { Layout.fillWidth: true }
+                }
+                TextField {
+                    Layout.fillWidth: true
+                    text: datos.modelData.enlace
+                    placeholderText: qsTr("La página de %1").arg(datos.modelData.nombre)
+                    Accessible.name: placeholderText
+                    onEditingFinished: if (text.trim() !== datos.modelData.enlace) raiz.hacer("auspiciante", { id: datos.modelData.id, enlace: text.trim() })
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Text { text: qsTr("Su logo se ve en"); color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
+                    ComboBox {
+                        Layout.fillWidth: true
+                        readonly property string puesta: datos.modelData.escena || ""
+                        // Una escena que se borró o cambió de nombre se sigue mostrando: si no, se dejaría de contar sin que se note.
+                        model: [qsTr("Lo marco a mano")].concat(raiz.escenas, puesta !== "" && !raiz.escenas.includes(puesta) ? [puesta] : [])
+                        currentIndex: Math.max(0, model.indexOf(puesta, 1))
+                        Accessible.name: qsTr("La escena donde se ve el logo de %1").arg(datos.modelData.nombre)
+                        onActivated: (i) => raiz.hacer("auspiciante", { id: datos.modelData.id, escena: i > 0 ? model[i] : "" })
+                    }
+                }
+                Text {
+                    visible: !!datos.modelData.escena
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap
+                    text: raiz.escenas.includes(datos.modelData.escena) ? qsTr("Se cuenta solo cuando esa escena sale al aire o se graba.")
+                                                                        : qsTr("Esa escena ya no está: elegí otra o no se va a contar.")
+                    color: raiz.escenas.includes(datos.modelData.escena) ? Theme.textDim : Theme.warn; font { family: Theme.font; pixelSize: 13 }
+                }
+            }
+        }
+    }
+    Text { visible: raiz.conDatos && !(raiz.webVm.web || {}).hay; Layout.fillWidth: true; wrapMode: Text.WordWrap
+           text: qsTr("Para poner los logos, primero generá la página del evento."); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+    GlassButton { visible: raiz.lista.length > 0; compact: true; text: raiz.conDatos ? qsTr("Cerrar sus datos") : qsTr("Logo, enlace y escena"); onClicked: raiz.conDatos = !raiz.conDatos }
     GlassButton {
         visible: raiz.lista.length > 0
         text: qsTr("Guardar la cuenta para mandársela")
