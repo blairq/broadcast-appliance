@@ -19,8 +19,8 @@ Item {
     Rectangle {
         anchors { fill: parent; margins: tarjeta.margen }
         radius: tarjeta.radio
-        color: hov.containsMouse ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.035)
-        border.color: hov.containsMouse ? tarjeta.col : Qt.rgba(1, 1, 1, 0.08)
+        color: hov.containsMouse ? Theme.velo(0.07) : Theme.velo(0.035)
+        border.color: hov.containsMouse ? tarjeta.col : Theme.velo(0.08)
         Behavior on border.color { ColorAnimation { duration: 120 } }
         clip: true
         Item { id: interior; anchors.fill: parent }

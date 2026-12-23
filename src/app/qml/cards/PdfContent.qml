@@ -93,7 +93,7 @@ Item {
                     Layout.fillWidth: true
                     implicitHeight: 92
                     radius: 10
-                    color: Qt.rgba(1, 1, 1, 0.05)
+                    color: Theme.velo(0.05)
                     border.color: Theme.glassBorder
                     ColumnLayout {
                         anchors { fill: parent; margins: 10 }
@@ -213,7 +213,7 @@ Item {
                 width: Math.min(130, lista.height * 0.72)
                 height: lista.height
                 radius: 8
-                color: actual ? Qt.rgba(1, 0.42, 0.17, 0.18) : (dma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04))
+                color: actual ? Qt.alpha(Theme.accent, 0.18) : (dma.containsMouse ? Theme.velo(0.08) : Theme.velo(0.04))
                 border.color: actual ? Theme.accent : Theme.glassBorder
                 ColumnLayout {
                     anchors { fill: parent; margins: 6 }

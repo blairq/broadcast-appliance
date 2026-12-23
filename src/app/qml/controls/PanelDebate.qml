@@ -70,7 +70,7 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: 70
             radius: 12
-            color: habla ? Qt.rgba(0.18, 0.8, 0.44, 0.2) : Qt.rgba(1, 1, 1, 0.05)
+            color: habla ? Qt.rgba(0.18, 0.8, 0.44, 0.2) : Theme.velo(0.05)
             border.color: habla ? Theme.ok : Theme.glassBorder; border.width: habla ? 2 : 1
             ColumnLayout {
                 anchors { fill: parent; margins: 10 }

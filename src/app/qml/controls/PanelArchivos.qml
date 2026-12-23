@@ -48,7 +48,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: Theme.radiusSmall
-            color: Qt.rgba(1, 0.42, 0.17, 0.92)
+            color: Qt.alpha(Theme.accent, 0.92)
             Text {
                 anchors.centerIn: parent
                 text: qsTr("%n archivo", "", raiz.m.cuantosElegidos)
@@ -107,9 +107,9 @@ Item {
                         anchors.leftMargin: fila.modelData.nivel * 14
                         radius: 6
                         readonly property bool encima: zona.containsDrag
-                        color: fila.modelData.elegida ? Qt.rgba(1, 0.42, 0.17, 0.22)
+                        color: fila.modelData.elegida ? Qt.alpha(Theme.accent, 0.22)
                              : encima ? Qt.rgba(0.2, 0.8, 0.4, 0.28)
-                             : (fma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent")
+                             : (fma.containsMouse ? Theme.velo(0.08) : "transparent")
                         border.color: encima ? Theme.ok
                                     : (fila.modelData.elegida ? Theme.accentSoft : "transparent")
 
@@ -329,8 +329,8 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             radius: Theme.radiusSmall
-                            color: celda.elegido ? Qt.rgba(1, 0.42, 0.17, 0.20)
-                                 : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.04))
+                            color: celda.elegido ? Qt.alpha(Theme.accent, 0.20)
+                                 : (ma.containsMouse ? Theme.velo(0.09) : Theme.velo(0.04))
                             border.width: celda.elegido ? 2 : 1
                             border.color: celda.elegido ? Theme.accent : Theme.glassBorder
                             Behavior on color { ColorAnimation { duration: 120 } }

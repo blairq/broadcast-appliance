@@ -172,8 +172,8 @@ Item {
                             Rectangle {
                                 anchors { fill: parent; margins: 3; bottomMargin: 6 }
                                 radius: 10
-                                color: cab.lit ? Qt.rgba(cab.col.r, cab.col.g, cab.col.b, 0.22) : Qt.rgba(1, 1, 1, 0.04)
-                                border.color: cab.lit ? cab.col : Qt.rgba(1, 1, 1, 0.08)
+                                color: cab.lit ? Qt.rgba(cab.col.r, cab.col.g, cab.col.b, 0.22) : Theme.velo(0.04)
+                                border.color: cab.lit ? cab.col : Theme.velo(0.08)
                                 Behavior on color { ColorAnimation { duration: 140 } }
                                 // Franja de color arriba, como la tira de un canal.
                                 Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 } height: 4; radius: 2; color: cab.col }
@@ -288,8 +288,8 @@ Item {
                                 Rectangle {
                                     anchors { fill: parent; margins: 3; rightMargin: 8 }
                                     radius: 10
-                                    color: fila.lit ? Qt.rgba(1, 0.42, 0.17, 0.16) : Qt.rgba(1, 1, 1, 0.035)
-                                    border.color: fila.lit ? Theme.accent : Qt.rgba(1, 1, 1, 0.07)
+                                    color: fila.lit ? Qt.alpha(Theme.accent, 0.16) : Theme.velo(0.035)
+                                    border.color: fila.lit ? Theme.accent : Theme.velo(0.07)
                                     Behavior on color { ColorAnimation { duration: 140 } }
                                     RowLayout {
                                         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
@@ -355,7 +355,7 @@ Item {
                                         visible: x0.hTramo
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: parent.width; height: 8
-                                        color: Qt.rgba(1, 0.42, 0.17, 0.18)
+                                        color: Qt.alpha(Theme.accent, 0.18)
                                         Rectangle { anchors.centerIn: parent; width: parent.width; height: 2; color: Theme.accent }
                                     }
                                     Rectangle {
@@ -382,7 +382,7 @@ Item {
                                         Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
                                         color: x0.activo ? x0.col : "#15151a"
                                         border.width: x0.activo ? 0 : 1
-                                        border.color: ma.containsMouse ? x0.col : Qt.rgba(1, 1, 1, 0.16)
+                                        border.color: ma.containsMouse ? x0.col : Theme.velo(0.16)
                                         opacity: mx.hayHover && !(fila.lit && mx.colLit(x0.b)) && !ma.containsMouse ? 0.4 : 1
                                         Behavior on opacity { NumberAnimation { duration: 140 } }
                                         // Brillo de LED encendido.
@@ -398,7 +398,7 @@ Item {
                                             visible: x0.activo
                                             x: parent.width * 0.22; y: parent.height * 0.18
                                             width: parent.width * 0.32; height: width; radius: width / 2
-                                            color: Qt.rgba(1, 1, 1, 0.35)
+                                            color: Theme.velo(0.35)
                                         }
                                         Text {
                                             visible: x0.activo && !!x0.c.ajustes

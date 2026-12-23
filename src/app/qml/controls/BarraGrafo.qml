@@ -43,7 +43,7 @@ Item {
     readonly property bool dosRenglones: grupoVer.implicitWidth + grupoHacer.implicitWidth + grupoMirar.implicitWidth + 3 * 12 > width
     implicitHeight: grilla.implicitHeight
 
-    component Separador: Rectangle { width: 1; height: 20; color: Qt.rgba(1, 1, 1, 0.12); Layout.alignment: Qt.AlignVCenter }
+    component Separador: Rectangle { width: 1; height: 20; color: Theme.velo(0.12); Layout.alignment: Qt.AlignVCenter }
 
     // Los tres grupos FLUYEN: si no entran en un renglón, el que no entra baja al
     // siguiente (con el panel de la derecha ancho, la barra nunca se sale de lugar).

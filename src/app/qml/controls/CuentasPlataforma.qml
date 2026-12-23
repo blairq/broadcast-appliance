@@ -19,7 +19,7 @@ Rectangle {
 
     implicitHeight: cuerpo.implicitHeight + 24
     radius: Theme.radiusSmall
-    color: Qt.rgba(1, 1, 1, 0.03)
+    color: Theme.velo(0.03)
     border.color: Theme.glassBorder
 
     ColumnLayout {

@@ -175,7 +175,7 @@ ColumnLayout {
                         text: fila.modelData.rotulo || ""
                         placeholderText: qsTr("nombre de la fuente de texto")
                         color: Theme.text; font.pixelSize: 11
-                        background: Rectangle { color: Qt.rgba(1, 1, 1, 0.05); radius: 6 }
+                        background: Rectangle { color: Theme.velo(0.05); radius: 6 }
                         onEditingFinished: if (text !== (fila.modelData.rotulo || "")) panel.tr.ajustarUi(fila.modelData.id, { rotulo: text })
                     }
                     Text { text: qsTr("Archivo (.txt y .srt)"); color: Theme.textDim; font.pixelSize: 11 }

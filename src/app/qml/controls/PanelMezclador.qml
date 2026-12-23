@@ -146,8 +146,8 @@ Item {
         width: 92
         height: parent ? parent.height : 400
         radius: 12
-        color: elegida ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.035)
-        border.color: elegida ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
+        color: elegida ? Theme.velo(0.09) : Theme.velo(0.035)
+        border.color: elegida ? Theme.accent : Theme.velo(0.08)
 
         ColumnLayout {
             anchors { fill: parent; margins: 6 }
@@ -316,13 +316,13 @@ Item {
             anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; bottom: parent.bottom
                       topMargin: perilla.height / 2; bottomMargin: perilla.height / 2 }
             width: 4; radius: 2
-            color: Qt.rgba(0, 0, 0, 0.6)
-            border.color: Qt.rgba(1, 1, 1, 0.08)
+            color: Theme.hueco(0.6)
+            border.color: Theme.velo(0.08)
         }
         Rectangle { // la marca de 0 dB
             x: 2; width: parent.width - 4; height: 1
             y: fd.aY(0) + perilla.height / 2
-            color: Qt.rgba(1, 1, 1, 0.35)
+            color: Theme.velo(0.35)
         }
         Rectangle {
             id: perilla
@@ -373,8 +373,8 @@ Item {
         property var alTocar: null
         Layout.fillWidth: true
         height: 20; radius: 5
-        color: on ? colorOn : Qt.rgba(1, 1, 1, 0.07)
-        border.color: on ? Qt.lighter(colorOn, 1.3) : Qt.rgba(1, 1, 1, 0.12)
+        color: on ? colorOn : Theme.velo(0.07)
+        border.color: on ? Qt.lighter(colorOn, 1.3) : Theme.velo(0.12)
         Text { anchors.centerIn: parent; text: b.texto; color: b.on ? b.textoOn : Theme.textDim
                font { family: Theme.font; pixelSize: 9; weight: Font.Bold } }
         HoverHandler { id: bHov; cursorShape: Qt.PointingHandCursor }
@@ -393,8 +393,8 @@ Item {
         width: 64
         height: parent ? parent.height : 400
         radius: 12
-        color: Qt.rgba(1, 0.42, 0.17, 0.06)
-        border.color: Qt.rgba(1, 0.42, 0.17, 0.35)
+        color: Qt.alpha(Theme.accent, 0.06)
+        border.color: Qt.alpha(Theme.accent, 0.35)
         ColumnLayout {
             anchors { fill: parent; margins: 6 }
             spacing: 5
@@ -451,8 +451,8 @@ Item {
         width: Math.max(110, 12 + 24 + Math.ceil(miembros.length / filas) * 38) // márgenes + el VCA parado + las casillas
         height: parent ? parent.height : 400
         radius: 12
-        color: Qt.rgba(1, 1, 1, 0.035)
-        border.color: Qt.rgba(1, 0.42, 0.17, 0.35)
+        color: Theme.velo(0.035)
+        border.color: Qt.alpha(Theme.accent, 0.35)
         ColumnLayout {
             anchors { fill: parent; margins: 6 }
             spacing: 5
@@ -555,7 +555,7 @@ Item {
         readonly property real ret: Math.max(m.nv(m.nS, i, 4), m.nv(m.nS, i, 5))
         width: 62
         radius: 12
-        color: Qt.rgba(1, 1, 1, 0.035)
+        color: Theme.velo(0.035)
         border.color: Qt.alpha(m.colorDestino(modelData), 0.6)
         ColumnLayout {
             anchors { fill: parent; margins: 6 }
@@ -603,7 +603,7 @@ Item {
                 ToolTip.visible: hovered; ToolTip.delay: 400
                 ToolTip.text: qsTr("Medir la sala con barridos (varios puntos, micrófonos sin calibrar incluidos), ver modos y reverberación, y ecualizar.")
             }
-            Rectangle { width: 1; height: 22; color: Qt.rgba(1, 1, 1, 0.12); visible: m.pestana === "consola" }
+            Rectangle { width: 1; height: 22; color: Theme.velo(0.12); visible: m.pestana === "consola" }
             Text {
                 visible: m.pestana === "consola"
                 text: qsTr("%n entrada", "", m.entradas.length) + " · " + qsTr("%n salida", "", m.salidas.length)
@@ -781,7 +781,7 @@ Item {
                     color: Theme.textFaint
                 }
             }
-            Rectangle { Layout.fillHeight: true; width: 1; color: Qt.rgba(1, 1, 1, 0.1) }
+            Rectangle { Layout.fillHeight: true; width: 1; color: Theme.velo(0.1) }
 
             // Programa: la salida que importa, ancha y con su loudness.
             Rectangle {
@@ -791,7 +791,7 @@ Item {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 196
                 radius: 12
-                color: Qt.rgba(1, 1, 1, 0.045)
+                color: Theme.velo(0.045)
                 border.color: "#ef4444"
                 ColumnLayout {
                     anchors { fill: parent; margins: 8 }
@@ -859,8 +859,8 @@ Item {
             Layout.preferredHeight: m.matrizAbierta ? Math.max(300, m.height * 0.5) : 0
             visible: m.matrizAbierta && m.pestana === "consola"
             radius: 12
-            color: Qt.rgba(1, 1, 1, 0.03)
-            border.color: Qt.rgba(1, 1, 1, 0.08)
+            color: Theme.velo(0.03)
+            border.color: Theme.velo(0.08)
             clip: true
             Behavior on Layout.preferredHeight { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             MatrizAudio {

@@ -4,13 +4,14 @@
 // la letra y la ilustración del oficio. Tocar una plantilla crea el proyecto y lo abre; tocar uno
 // guardado lo abre. Lo que cambia de un oficio a otro lo dice su archivo (ver Maestros.qml):
 //
-//   inicio: ({ arte: "Maestros", ancha: false,        // inicio/<arte>.png: al costado o arriba
+//   inicio: ({ arte: "Maestros", ancha: false,        // inicio/<arte>/<tema>.png: al costado o arriba
 //              letra: "Baloo2-Bold", texto: "Nunito", // inicio/<letra>.ttf y <texto>-{Regular,Bold}.ttf
-//              color: { fondo, tinta, tenue, principal, sobrePrincipal, acento, sobreAcento, tarjeta, linea },
+//              temas: [{ id, nombre, color: { fondo, tinta, tenue, principal, sobrePrincipal,
+//                                             acento, sobreAcento, tarjeta, linea } }],  // el primero, el de fábrica
 //              titulo, bajada, empezar, guardados, enBlanco, pedido, sugeridos: [],
 //              plantillas: { "<escenario>": [qsTr("Nombre"), qsTr("De qué se trata")] } })
 //
-// La imagen de cada plantilla es inicio/<arte>-<escenario>.png (y <arte>-blanco.png). Las imágenes
+// La imagen de cada plantilla es inicio/<arte>/<tema>-<escenario>.png (y <tema>-blanco.png). Las imágenes
 // se dibujan al doble de tamaño desde los SVG de docs/desarrollo/inicio. Acá no hay reglas del
 // programa: los proyectos son Studio.configuraciones y el asistente, Studio.agent.
 import QtQuick
@@ -21,10 +22,13 @@ import BA
 Rectangle {
     id: ini
     required property var dato
+    /// El tema puesto, uno de dato.temas.
+    required property var tema
     /// Se eligió seguir con el proyecto que ya está abierto.
     signal seguir()
+    signal elegirTema(string id)
 
-    readonly property var c: dato.color
+    readonly property var c: tema.color
     readonly property var cf: Studio.configuraciones
     readonly property var agente: Studio.modulos.prendidos.asistente ? Studio.agent : null
     /// Abriendo un proyecto: la copia de la plantilla y, después, el reinicio.
@@ -33,17 +37,15 @@ Rectangle {
     readonly property var guardados: Array.from(cf.lista).filter(p => !p.plantilla)
         .sort((a, b) => (b.activa ? 1 : 0) - (a.activa ? 1 : 0) || (b.creada_ms || 0) - (a.creada_ms || 0))
     readonly property real margen: width < 1150 ? 26 : 40
-    readonly property string letra: letraTexto.status === FontLoader.Ready ? letraTexto.name : Theme.font
+    readonly property string letra: Theme.font
     readonly property string letraGrande: letraTitulo.status === FontLoader.Ready ? letraTitulo.name : letra
 
     color: c.fondo
 
     FontLoader { id: letraTitulo; source: "inicio/" + ini.dato.letra + ".ttf" }
-    FontLoader { id: letraTexto; source: "inicio/" + ini.dato.texto + "-Regular.ttf" }
-    FontLoader { source: "inicio/" + ini.dato.texto + "-Bold.ttf" }
 
     function arte(escenario) {
-        return "inicio/" + dato.arte + "-" + (dato.plantillas[escenario] ? escenario : "blanco") + ".png"
+        return "inicio/" + dato.arte + "/" + tema.id + "-" + (dato.plantillas[escenario] ? escenario : "blanco") + ".png"
     }
     /// «Clase híbrida 23-12», y si ya hay uno, «Clase híbrida 23-12 (2)».
     function nombreLibre(base) {
@@ -106,7 +108,7 @@ Rectangle {
         Image {
             // Llena la tapa y se apoya abajo: si sobra, se pierde el cielo y no el piso.
             readonly property real escala: Math.max(parent.width / (ini.dato.ancha ? 1280 : 520), parent.height / (ini.dato.ancha ? 330 : 800))
-            source: "inicio/" + ini.dato.arte + ".png"
+            source: "inicio/" + ini.dato.arte + "/" + ini.tema.id + ".png"
             width: (ini.dato.ancha ? 1280 : 520) * escala
             height: (ini.dato.ancha ? 330 : 800) * escala
             anchors { bottom: parent.bottom; right: ini.dato.ancha ? parent.right : undefined
@@ -129,6 +131,22 @@ Rectangle {
                 font.pixelSize: ini.width < 1150 ? 38 : 50
             }
             Letra { Layout.fillWidth: true; text: ini.dato.bajada; color: ini.c.sobrePrincipal; wrapMode: Text.WordWrap; font.pixelSize: 18 }
+        }
+    }
+
+    Rectangle { // sobre la ilustración: con su fondo se ve en cualquier tema
+        x: ini.dato.ancha ? ini.width - width - ini.margen : ini.margen
+        y: ini.dato.ancha ? 18 : ini.height - height - 20
+        z: 2
+        width: elegirTema.width + 20; height: elegirTema.height + 16; radius: height / 2
+        color: Qt.rgba(0, 0, 0, 0.42)
+        ElegirTema {
+            id: elegirTema
+            anchors.centerIn: parent
+            lado: 28
+            temas: ini.dato.temas
+            actual: ini.tema.id
+            onElegido: (id) => ini.elegirTema(id)
         }
     }
 

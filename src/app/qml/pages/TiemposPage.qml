@@ -316,7 +316,7 @@ Rectangle {
                             width: ListView.view.width
                             height: 26
                             radius: 7
-                            color: hv.hovered ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
+                            color: hv.hovered ? Theme.velo(0.06) : "transparent"
                             HoverHandler { id: hv }
                             RowLayout {
                                 anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
@@ -591,7 +591,7 @@ Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: col.implicitHeight + 16
                             radius: 10
-                            color: page.elegido === modelData.id ? Qt.rgba(1, 0.42, 0.17, 0.14) : Qt.rgba(1, 1, 1, 0.04)
+                            color: page.elegido === modelData.id ? Qt.alpha(Theme.accent, 0.14) : Theme.velo(0.04)
                             border.color: page.elegido === modelData.id ? Theme.accent : Theme.glassBorder
                             Column {
                                 id: col
@@ -639,7 +639,7 @@ Rectangle {
                             height: 22
                             width: fila.implicitWidth + 14
                             radius: 11
-                            color: Qt.rgba(1, 1, 1, 0.06)
+                            color: Theme.velo(0.06)
                             border.color: page.paleta[index % page.paleta.length]
                             Row {
                                 id: fila
@@ -744,7 +744,7 @@ Rectangle {
                         width: 260
                         height: ListView.view.height
                         radius: 10
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         border.color: modelData.estado === "fallo" ? Theme.live : modelData.estado === "midiendo" ? Theme.amber : Theme.glassBorder
                         Column {
                             anchors { fill: parent; margins: 8 }
@@ -765,7 +765,7 @@ Rectangle {
                             }
                             Rectangle {
                                 visible: an.modelData.estado === "midiendo"
-                                width: parent.width; height: 3; radius: 1.5; color: Qt.rgba(1, 1, 1, 0.08)
+                                width: parent.width; height: 3; radius: 1.5; color: Theme.velo(0.08)
                                 Rectangle { width: parent.width * (an.modelData.progreso || 0); height: 3; radius: 1.5; color: Theme.amber }
                             }
                             Text {

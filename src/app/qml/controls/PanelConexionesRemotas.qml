@@ -75,7 +75,7 @@ ColumnLayout {
                 delegate: Rectangle {
                     required property var modelData
                     implicitWidth: filaC.implicitWidth + 20; implicitHeight: 30; radius: 15
-                    color: Qt.rgba(1, 1, 1, 0.05); border.color: modelData.conectada ? Theme.ok : Qt.rgba(1, 1, 1, 0.12)
+                    color: Theme.velo(0.05); border.color: modelData.conectada ? Theme.ok : Theme.velo(0.12)
                     RowLayout {
                         id: filaC
                         anchors.centerIn: parent
@@ -281,7 +281,7 @@ ColumnLayout {
           width: ListView.view.width
           implicitHeight: filaI.implicitHeight + 8
           radius: 6
-          color: index % 2 ? Qt.rgba(1, 1, 1, 0.025) : "transparent"
+          color: index % 2 ? Theme.velo(0.025) : "transparent"
           RowLayout {
             id: filaI
             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 8 }

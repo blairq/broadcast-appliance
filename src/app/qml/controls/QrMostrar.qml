@@ -74,7 +74,7 @@ Dialog {
                     Layout.fillWidth: true
                     text: dlg.descripcion
                     placeholderText: qsTr("Descripción: qué es este QR (p. ej. «Enlace para los invitados»)")
-                    placeholderTextColor: Qt.rgba(1, 1, 1, 0.7)
+                    placeholderTextColor: Theme.velo(0.7)
                     color: "white"
                     font { pixelSize: 20; weight: Font.DemiBold }
                     background: Rectangle { color: "transparent"; border.color: descCampo.activeFocus ? "white" : "transparent"; radius: 6 }

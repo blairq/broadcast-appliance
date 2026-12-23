@@ -23,8 +23,8 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: 14
-            color: on ? Qt.rgba(tone.r, tone.g, tone.b, 0.22) : Qt.rgba(1, 1, 1, 0.05)
-            border.color: on ? Qt.rgba(tone.r, tone.g, tone.b, 0.6) : Qt.rgba(1, 1, 1, 0.08)
+            color: on ? Qt.rgba(tone.r, tone.g, tone.b, 0.22) : Theme.velo(0.05)
+            border.color: on ? Qt.rgba(tone.r, tone.g, tone.b, 0.6) : Theme.velo(0.08)
             Behavior on color { ColorAnimation { duration: 200 } }
             RowLayout {
                 anchors { fill: parent; leftMargin: 12; rightMargin: 10 }

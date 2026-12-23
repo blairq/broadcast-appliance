@@ -134,7 +134,7 @@ Item {
                     width: ListView.view.width
                     height: 46
                     radius: Theme.radiusSmall
-                    color: Qt.rgba(1, 1, 1, 0.04)
+                    color: Theme.velo(0.04)
                     border.color: fila.modelData.estado === "llego" ? Theme.ok : Theme.glassBorder
 
                     RowLayout {

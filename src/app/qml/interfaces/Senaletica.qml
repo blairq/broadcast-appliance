@@ -5,8 +5,20 @@ import QtQuick
 Guiada {
     inicio: ({
         arte: "Senaletica", ancha: true, letra: "Overpass-Bold", texto: "Overpass",
-        color: { fondo: "#ffffff", tinta: "#17181a", tenue: "#56585d", principal: "#ffcb05", sobrePrincipal: "#17181a",
-                 acento: "#17181a", sobreAcento: "#ffcb05", tarjeta: "#f4f4f2", linea: "#dddcd6" },
+        temas: [
+            { id: "aeropuerto", nombre: qsTr("Aeropuerto"),
+              color: { fondo: "#ffffff", tinta: "#17181a", tenue: "#56585d", principal: "#ffcb05", sobrePrincipal: "#17181a",
+                       acento: "#17181a", sobreAcento: "#ffcb05", tarjeta: "#f4f4f2", linea: "#dddcd6" } },
+            { id: "clinica", nombre: qsTr("Clínica"),
+              color: { fondo: "#ffffff", tinta: "#0d2b2a", tenue: "#4d6665", principal: "#0f7a74", sobrePrincipal: "#f1fdfc",
+                       acento: "#0d3b39", sobreAcento: "#f1fdfc", tarjeta: "#eff7f6", linea: "#cfe5e3" } },
+            { id: "cafe", nombre: qsTr("Café"),
+              color: { fondo: "#fdf8f1", tinta: "#2d1b11", tenue: "#6b574a", principal: "#5a3a28", sobrePrincipal: "#fff3e2",
+                       acento: "#e09a45", sobreAcento: "#2d1b11", tarjeta: "#f6ecdf", linea: "#e6d5c1" } },
+            { id: "pantalla", nombre: qsTr("Pantalla"),
+              color: { fondo: "#111214", tinta: "#f5f5f3", tenue: "#aeb0b4", principal: "#26282d", sobrePrincipal: "#f5f5f3",
+                       acento: "#ffcb05", sobreAcento: "#17181a", tarjeta: "#1b1d20", linea: "#383b41" } }
+        ],
         titulo: qsTr("¿Qué muestran tus pantallas?"), bajada: qsTr("Cambiá un cartel en todos los televisores a la vez."),
         empezar: qsTr("Armar carteles"), guardados: qsTr("Tus lugares"), enBlanco: qsTr("Cartel en blanco"),
         pedido: qsTr("Poné el menú de verano desde mañana a las 8"),

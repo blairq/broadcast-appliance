@@ -69,8 +69,8 @@ Dialog {
         background: Rectangle {
             radius: height / 2
             color: b.risky ? (b.hovered ? Qt.lighter(Theme.live, 1.12) : Theme.live)
-                           : (b.hovered ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.07))
-            border.color: b.activeFocus ? "white" : (b.risky ? Qt.lighter(Theme.live, 1.3) : Qt.rgba(1, 1, 1, 0.14))
+                           : (b.hovered ? Theme.velo(0.14) : Theme.velo(0.07))
+            border.color: b.activeFocus ? "white" : (b.risky ? Qt.lighter(Theme.live, 1.3) : Theme.velo(0.14))
             border.width: b.activeFocus ? 2 : 1
             Behavior on color { ColorAnimation { duration: 140 } }
         }

@@ -117,8 +117,8 @@ Rectangle {
                     width: lista.width
                     height: 76
                     radius: 12
-                    color: modelData.entrada === page.sel ? Qt.rgba(1, 0.42, 0.17, 0.16) : Qt.rgba(1, 1, 1, 0.04)
-                    border.color: modelData.entrada === page.sel ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
+                    color: modelData.entrada === page.sel ? Qt.alpha(Theme.accent, 0.16) : Theme.velo(0.04)
+                    border.color: modelData.entrada === page.sel ? Theme.accent : Theme.velo(0.08)
                     RowLayout {
                         anchors { fill: parent; margins: 8 }
                         spacing: 8
@@ -186,8 +186,8 @@ Rectangle {
                             ayuda: page.mueveDigital ? qsTr("Clic: apuntar · arrastrar: encuadrar ese cuadro · rueda: zoom · doble clic: cuadro completo")
                                                      : qsTr("Clic: apuntar · arrastrar: encuadrar ese cuadro")
                             // La mira en el centro: ahí va lo que se toque.
-                            Rectangle { anchors.centerIn: parent; width: 18; height: 1; color: Qt.rgba(1, 1, 1, 0.35) }
-                            Rectangle { anchors.centerIn: parent; width: 1; height: 18; color: Qt.rgba(1, 1, 1, 0.35) }
+                            Rectangle { anchors.centerIn: parent; width: 18; height: 1; color: Theme.velo(0.35) }
+                            Rectangle { anchors.centerIn: parent; width: 1; height: 18; color: Theme.velo(0.35) }
                             StatusPill { anchors { left: parent.left; top: parent.top; margins: 8 }
                                          text: page.mueveDigital ? qsTr("DIGITAL") : qsTr("ÓPTICO"); dot: page.cam && page.cam.listo ? Theme.ok : Theme.warn }
                             onClic: (u, v) => page.siNoAlAire(function() { page.cc.apuntar(page.sel, u, v, 0, 0) })
@@ -209,13 +209,13 @@ Rectangle {
                             Rectangle {
                                 id: mapa
                                 Layout.preferredWidth: 200; Layout.preferredHeight: 112
-                                color: Qt.rgba(1, 1, 1, 0.05); border.color: Qt.rgba(1, 1, 1, 0.2); radius: 4
+                                color: Theme.velo(0.05); border.color: Theme.velo(0.2); radius: 4
                                 readonly property real zoomActual: page.pos.zoom || 1
                                 Rectangle {
                                     width: mapa.width / mapa.zoomActual; height: mapa.height / mapa.zoomActual
                                     x: ((page.pos.x || 0.5) - 0.5 / mapa.zoomActual) * mapa.width
                                     y: ((page.pos.y || 0.5) - 0.5 / mapa.zoomActual) * mapa.height
-                                    color: Qt.rgba(1, 0.42, 0.17, 0.18); border.color: Theme.accent; border.width: 2
+                                    color: Qt.alpha(Theme.accent, 0.18); border.color: Theme.accent; border.width: 2
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -423,8 +423,8 @@ Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: Math.max(filaCol.implicitHeight, 72) + 16
                                 radius: 10
-                                color: Qt.rgba(1, 1, 1, 0.04)
-                                border.color: Qt.rgba(1, 1, 1, 0.08)
+                                color: Theme.velo(0.04)
+                                border.color: Theme.velo(0.08)
                                 // La foto de cómo se veía: tocarla = ir.
                                 Rectangle {
                                     id: miniPos
@@ -593,7 +593,7 @@ Rectangle {
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true
-                                height: 40; radius: 8; color: Qt.rgba(1, 1, 1, 0.05)
+                                height: 40; radius: 8; color: Theme.velo(0.05)
                                 RowLayout {
                                     anchors { fill: parent; margins: 8 }
                                     Text { text: (modelData.nombre || qsTr("Cámara")) + (modelData.modelo ? " · " + modelData.modelo : "")

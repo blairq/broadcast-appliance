@@ -135,7 +135,7 @@ Item {
                 visible: bar.cur !== null && bar.cur.kind === "reply"
                 implicitHeight: guestCol.implicitHeight + 16
                 radius: 12
-                color: Qt.rgba(1, 1, 1, 0.06)
+                color: Theme.velo(0.06)
                 ColumnLayout {
                     id: guestCol
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
@@ -204,7 +204,7 @@ Item {
                             Layout.fillWidth: true
                             implicitHeight: sugText.implicitHeight + 14
                             radius: 10
-                            color: sugMa.containsMouse ? Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, 0.35) : Qt.rgba(1, 1, 1, 0.07)
+                            color: sugMa.containsMouse ? Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, 0.35) : Theme.velo(0.07)
                             border.color: Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, 0.7)
                             Text {
                                 id: sugText

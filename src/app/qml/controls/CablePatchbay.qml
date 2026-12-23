@@ -46,7 +46,7 @@ Item {
         y: cable.mid.y - 10
         width: 20; height: 20; radius: 10
         color: xMa.containsMouse ? Theme.live : Qt.rgba(0.1, 0.12, 0.18, 0.9)
-        border.color: Qt.rgba(1, 1, 1, 0.3)
+        border.color: Theme.velo(0.3)
         Text { anchors.centerIn: parent; text: "✕"; color: "white"; font.pixelSize: 10 }
         Text {
             anchors { bottom: parent.top; horizontalCenter: parent.horizontalCenter }

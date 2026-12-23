@@ -17,8 +17,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: t.checked ? Theme.accent : Qt.rgba(1, 1, 1, 0.12)
-        border.color: t.checked ? Theme.accentSoft : Qt.rgba(1, 1, 1, 0.18)
+        color: t.checked ? Theme.accent : Theme.velo(0.12)
+        border.color: t.checked ? Theme.accentSoft : Theme.velo(0.18)
         Behavior on color { ColorAnimation { duration: 150 } }
         Rectangle {
             width: parent.height - 6

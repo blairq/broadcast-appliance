@@ -63,7 +63,7 @@ Rectangle {
                     width: lista.width
                     height: filaCol.implicitHeight + 16
                     radius: 10
-                    color: Qt.rgba(1, 1, 1, 0.04)
+                    color: Theme.velo(0.04)
                     border.color: ausente ? Qt.rgba(1, 0.23, 0.19, 0.5) : "transparent"
                     RowLayout {
                         id: filaCol

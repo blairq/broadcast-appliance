@@ -103,8 +103,8 @@ Rectangle {
                             width: lista.width
                             implicitHeight: 58
                             radius: 8
-                            color: page.q.abierto === fila.modelData.id ? Qt.rgba(1, 1, 1, 0.07)
-                                 : (raton.containsMouse ? Qt.rgba(1, 1, 1, 0.035) : "transparent")
+                            color: page.q.abierto === fila.modelData.id ? Theme.velo(0.07)
+                                 : (raton.containsMouse ? Theme.velo(0.035) : "transparent")
                             MouseArea {
                                 id: raton
                                 anchors.fill: parent
@@ -277,7 +277,7 @@ Rectangle {
                                 Layout.preferredWidth: Math.min(330, parent.width)
                                 Layout.preferredHeight: Layout.preferredWidth
                                 radius: 14
-                                color: page.q.aviso === "" ? "white" : Qt.rgba(1, 1, 1, 0.05)
+                                color: page.q.aviso === "" ? "white" : Theme.velo(0.05)
                                 Image {
                                     anchors { fill: parent; margins: 10 }
                                     visible: page.q.aviso === ""

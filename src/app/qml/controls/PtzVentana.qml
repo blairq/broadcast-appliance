@@ -113,7 +113,7 @@ ColumnLayout {
                     height: modelData.alto * grande.ih
                     color: "transparent"
                     border.width: index === v.t.elegida ? 3 : 2
-                    border.color: index === v.t.elegida ? Theme.accent : (modelData.nombre ? "#4fc3f7" : Qt.rgba(1, 1, 1, 0.7))
+                    border.color: index === v.t.elegida ? Theme.accent : (modelData.nombre ? "#4fc3f7" : Theme.velo(0.7))
                     Text {
                         anchors { left: parent.left; bottom: parent.top; bottomMargin: 2 }
                         text: v.t.nombreCara(modelData, index)
@@ -243,8 +243,8 @@ ColumnLayout {
             required property var modelData
             width: 150; height: 104
             radius: 10
-            color: Qt.rgba(1, 1, 1, 0.06)
-            border.color: ma.containsMouse ? Theme.accent : Qt.rgba(1, 1, 1, 0.14)
+            color: Theme.velo(0.06)
+            border.color: ma.containsMouse ? Theme.accent : Theme.velo(0.14)
             border.width: ma.containsMouse ? 2 : 1
             // Al aire, apagada: tocarla pregunta (se vería el movimiento).
             opacity: v.t.alAire ? 0.7 : 1
@@ -338,8 +338,8 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: conf.implicitHeight + 20
         radius: 10
-        color: Qt.rgba(1, 1, 1, 0.04)
-        border.color: Qt.rgba(1, 1, 1, 0.1)
+        color: Theme.velo(0.04)
+        border.color: Theme.velo(0.1)
         ColumnLayout {
             id: conf
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }

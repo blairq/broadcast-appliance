@@ -282,7 +282,7 @@ ColumnLayout {
         Layout.preferredHeight: aManoFila.implicitHeight + 10
         visible: !cond.parado && !!cond.c.aMano
         radius: 6
-        color: Qt.rgba(1, 1, 1, 0.05)
+        color: Theme.velo(0.05)
         border.color: Theme.amber
         RowLayout {
             id: aManoFila
@@ -445,7 +445,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 44
                 radius: 5
-                color: tap.pressed ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.06)
+                color: tap.pressed ? Theme.velo(0.16) : Theme.velo(0.06)
                 border.color: modelData.color !== "" ? modelData.color : Theme.colorDeTipo(modelData.tipo)
                 opacity: cond.parado ? 0.5 : 1
                 ColumnLayout {
@@ -521,7 +521,7 @@ ColumnLayout {
         Layout.preferredHeight: grabCol.implicitHeight + 12
         visible: !!(g.pasos && g.pasos.length > 0)
         radius: 6
-        color: Qt.rgba(1, 1, 1, 0.05)
+        color: Theme.velo(0.05)
         border.color: Theme.accent
         ColumnLayout {
             id: grabCol

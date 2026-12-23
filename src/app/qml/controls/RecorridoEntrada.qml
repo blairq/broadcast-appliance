@@ -118,7 +118,7 @@ Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 44
                 radius: 6
-                color: suya ? Qt.rgba(1, 0.42, 0.17, 0.14) : Qt.rgba(1, 1, 1, 0.03)
+                color: suya ? Qt.alpha(Theme.accent, 0.14) : Theme.velo(0.03)
                 border.color: suya ? Theme.accent : "transparent"
                 // La barra de lo que agrega (proporcional al más lento).
                 Rectangle {
@@ -171,7 +171,7 @@ Rectangle {
                         readonly property string mem: fila.modelData.memoria_salida || fila.modelData.memoria_entrada || ""
                         visible: mem !== ""
                         width: chipMem.implicitWidth + 8; height: 13; radius: 6.5
-                        color: r.esGpu(mem) ? Qt.rgba(0.2, 0.77, 0.42, 0.18) : Qt.rgba(1, 1, 1, 0.08)
+                        color: r.esGpu(mem) ? Qt.rgba(0.2, 0.77, 0.42, 0.18) : Theme.velo(0.08)
                         Text {
                             id: chipMem
                             anchors.centerIn: parent

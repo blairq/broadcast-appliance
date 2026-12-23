@@ -100,7 +100,7 @@ Popup {
                 width: ListView.view.width
                 height: 40
                 radius: 8
-                color: dlg.vivo === v.uid && dlg.vivoTitulo === v.titulo ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.04)
+                color: dlg.vivo === v.uid && dlg.vivoTitulo === v.titulo ? Theme.velo(0.12) : Theme.velo(0.04)
                 RowLayout {
                     anchors { fill: parent; margins: 8 }
                     spacing: 8

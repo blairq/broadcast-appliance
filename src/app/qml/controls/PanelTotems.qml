@@ -105,8 +105,8 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: 46
                         radius: 10
-                        color: raiz.elegido === filaT.clave ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.04)
-                        border.color: raiz.elegido === filaT.clave ? Theme.accentSoft : Qt.rgba(1, 1, 1, 0.08)
+                        color: raiz.elegido === filaT.clave ? Theme.velo(0.09) : Theme.velo(0.04)
+                        border.color: raiz.elegido === filaT.clave ? Theme.accentSoft : Theme.velo(0.08)
                         MouseArea { anchors.fill: parent; onClicked: raiz.elegido = filaT.clave }
                         RowLayout {
                             anchors { fill: parent; margins: 8 }
@@ -132,7 +132,7 @@ Item {
                 }
 
                 // --- La atención remota: alguien del equipo, por web, mira, atiende y completa ---
-                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.08); visible: raiz.tv.totems.length > 0 }
+                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.velo(0.08); visible: raiz.tv.totems.length > 0 }
                 RowLayout {
                     Layout.fillWidth: true
                     visible: raiz.tv.totems.length > 0
@@ -176,7 +176,7 @@ Item {
                           : qsTr("Atendiendo: %1").arg(raiz.tv.atienden.map(a => a.atiende ? qsTr("%1 (con una persona)").arg(a.nombre) : a.nombre).join(", "))
                 }
 
-                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.velo(0.08) }
                 Text { text: qsTr("Registrándose ahora"); color: Theme.textDim; font { pixelSize: 12; weight: Font.DemiBold } }
                 Text {
                     Layout.fillWidth: true
@@ -209,7 +209,7 @@ Item {
                                 Layout.fillWidth: true
                                 implicitHeight: colC.implicitHeight + 14
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.04)
+                                color: Theme.velo(0.04)
                                 ColumnLayout {
                                     id: colC
                                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 7 }
@@ -497,8 +497,8 @@ Item {
                             Layout.fillWidth: true
                             implicitHeight: gridCampo.implicitHeight + 16
                             radius: 10
-                            color: Qt.rgba(1, 1, 1, 0.04)
-                            border.color: Qt.rgba(1, 1, 1, 0.08)
+                            color: Theme.velo(0.04)
+                            border.color: Theme.velo(0.08)
                             GridLayout {
                                 id: gridCampo
                                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
@@ -650,7 +650,7 @@ Item {
                                 Layout.fillWidth: true
                                 implicitHeight: colR.implicitHeight + 14
                                 radius: 8
-                                color: Qt.rgba(1, 1, 1, 0.04)
+                                color: Theme.velo(0.04)
                                 ColumnLayout {
                                     id: colR
                                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 7 }

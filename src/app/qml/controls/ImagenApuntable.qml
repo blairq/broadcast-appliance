@@ -76,7 +76,7 @@ Rectangle {
         id: marco
         visible: false
         z: 3
-        color: Qt.rgba(1, 0.42, 0.17, 0.15)
+        color: Qt.alpha(Theme.accent, 0.15)
         border { color: Theme.accent; width: 2 }
     }
     Text {
@@ -94,7 +94,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         text: im.ayuda
-        color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 10
+        color: Theme.velo(0.6); font.pixelSize: 10
         style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, 0.7)
     }
 

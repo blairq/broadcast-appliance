@@ -82,7 +82,7 @@ Popup {
                     radius: 10
                     readonly property bool esVideo: modelData.tipo === "cámara" || String(modelData.tipo).startsWith("grabador")
                     opacity: esVideo ? 1 : 0.55
-                    color: bus.sel === modelData.ip ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.04)
+                    color: bus.sel === modelData.ip ? Theme.velo(0.12) : Theme.velo(0.04)
                     border.color: bus.sel === modelData.ip ? Theme.accent : "transparent"
                     RowLayout {
                         anchors { fill: parent; margins: 10 }

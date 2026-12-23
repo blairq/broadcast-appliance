@@ -26,8 +26,8 @@ Item {
         visible: !Theme.web // la ventana se abriría en la máquina de la app
         anchors { right: selector.left; top: parent.top; margins: 8 }
         radius: 10; height: 26; width: 30
-        color: popMa.containsMouse ? Qt.rgba(1, 0.42, 0.17, 0.8) : Qt.rgba(0, 0, 0, 0.55)
-        border.color: Qt.rgba(1, 1, 1, 0.15)
+        color: popMa.containsMouse ? Qt.alpha(Theme.accent, 0.8) : Qt.rgba(0, 0, 0, 0.55)
+        border.color: Theme.velo(0.15)
         Text { anchors.centerIn: parent; text: "⧉"; color: Theme.text; font.pixelSize: 13 }
         MouseArea { id: popMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: Studio.ventanas.abrirVideo([mon.source], "grid") }
@@ -40,7 +40,7 @@ Item {
         anchors { right: parent.right; top: parent.top; margins: 8 }
         radius: 10; height: 26; width: srcLabel.implicitWidth + 30
         color: Qt.rgba(0, 0, 0, 0.55)
-        border.color: Qt.rgba(1, 1, 1, 0.15)
+        border.color: Theme.velo(0.15)
         Text { id: srcLabel; anchors.centerIn: parent; text: (Studio.frames.rotulos[mon.source] || mon.source) + "  ▾"; color: Theme.text; font.pixelSize: 11 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: menuFuentes.popup() }
         Menu {

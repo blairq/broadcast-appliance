@@ -126,7 +126,7 @@ Rectangle {
                                 implicitHeight: cuerpo.implicitHeight + 24
                                 radius: 12
                                 color: Theme.panel
-                                border.color: Qt.rgba(1, 1, 1, 0.06)
+                                border.color: Theme.velo(0.06)
 
                                 ColumnLayout {
                                     id: cuerpo

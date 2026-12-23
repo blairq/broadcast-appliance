@@ -121,8 +121,8 @@ Item {
     }
     component Caja: Rectangle {
         radius: 12
-        color: Qt.rgba(1, 1, 1, 0.035)
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        color: Theme.velo(0.035)
+        border.color: Theme.velo(0.08)
     }
     component Numero: SpinBox {
         id: nb
@@ -175,7 +175,7 @@ Item {
             const yDe = (db) => arr + (aba - arr) * (top - db) / (top - bot)
             // Lo de abajo de fs: modos (corrección fina posible).
             if (fs > 20) {
-                g.fillStyle = Qt.rgba(1, 0.42, 0.17, 0.06)
+                g.fillStyle = Qt.alpha(Theme.accent, 0.06)
                 g.fillRect(izq, arr, xDe(fs) - izq, aba - arr)
                 g.fillStyle = Theme.textFaint
                 g.font = "10px sans-serif"
@@ -185,14 +185,14 @@ Item {
             g.font = "10px sans-serif"
             for (const f of [31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]) {
                 const x = xDe(f)
-                g.strokeStyle = Qt.rgba(1, 1, 1, 0.08)
+                g.strokeStyle = Theme.velo(0.08)
                 g.beginPath(); g.moveTo(x, arr); g.lineTo(x, aba); g.stroke()
                 g.fillStyle = Theme.textFaint
                 g.fillText(f >= 1000 ? (f / 1000) + "k" : String(f), x - 8, height - 6)
             }
             for (let db = bot; db <= top; db += (r > 42 ? 12 : 6)) {
                 const y = yDe(db)
-                g.strokeStyle = Qt.rgba(1, 1, 1, 0.07)
+                g.strokeStyle = Theme.velo(0.07)
                 g.beginPath(); g.moveTo(izq, y); g.lineTo(der, y); g.stroke()
                 g.fillStyle = Theme.textFaint
                 g.fillText(db.toFixed(0) + " dB", 4, y + 3)
@@ -302,7 +302,7 @@ Item {
                                 required property var modelData
                                 Layout.fillWidth: true
                                 height: 34; radius: 8
-                                color: c.parlante === modelData.id ? Qt.rgba(1, 0.42, 0.17, 0.16) : Qt.rgba(1, 1, 1, 0.04)
+                                color: c.parlante === modelData.id ? Qt.alpha(Theme.accent, 0.16) : Theme.velo(0.04)
                                 border.color: c.parlante === modelData.id ? Theme.accent : "transparent"
                                 RowLayout {
                                     anchors { fill: parent; leftMargin: 10; rightMargin: 4 }
@@ -344,7 +344,7 @@ Item {
                                 Layout.fillWidth: true
                                 implicitHeight: micCol.implicitHeight + 10
                                 radius: 8
-                                color: c.microfono === modelData.id ? Qt.rgba(1, 0.42, 0.17, 0.16) : Qt.rgba(1, 1, 1, 0.04)
+                                color: c.microfono === modelData.id ? Qt.alpha(Theme.accent, 0.16) : Theme.velo(0.04)
                                 border.color: c.microfono === modelData.id ? Theme.accent : "transparent"
                                 ColumnLayout {
                                     id: micCol
@@ -468,19 +468,19 @@ Item {
                                 width: c.sala.ancho * plano.esc
                                 height: c.sala.largo * plano.esc
                                 anchors.centerIn: parent
-                                color: Qt.rgba(1, 1, 1, 0.03)
-                                border.color: Qt.rgba(1, 1, 1, 0.25)
+                                color: Theme.velo(0.03)
+                                border.color: Theme.velo(0.25)
                                 visible: c.hay
                                 Text { anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 2 }
                                        text: qsTr("frente"); color: Theme.textFaint; font { family: Theme.font; pixelSize: 9 } }
                                 // Cuadrícula de 1 m.
                                 Repeater {
                                     model: Math.floor(c.sala.largo)
-                                    Rectangle { required property int index; x: 0; y: (index + 1) * plano.esc; width: sala.width; height: 1; color: Qt.rgba(1, 1, 1, 0.04) }
+                                    Rectangle { required property int index; x: 0; y: (index + 1) * plano.esc; width: sala.width; height: 1; color: Theme.velo(0.04) }
                                 }
                                 Repeater {
                                     model: Math.floor(c.sala.ancho)
-                                    Rectangle { required property int index; y: 0; x: (index + 1) * plano.esc; height: sala.height; width: 1; color: Qt.rgba(1, 1, 1, 0.04) }
+                                    Rectangle { required property int index; y: 0; x: (index + 1) * plano.esc; height: sala.height; width: 1; color: Theme.velo(0.04) }
                                 }
                                 // ¿Hay algo a menos de `r` píxeles? Un clic ahí no crea un punto nuevo
                                 // (era fácil errarle a uno y sembrar otro al lado).
@@ -501,9 +501,9 @@ Item {
                                     x: salaHov.point.position.x - width / 2
                                     y: salaHov.point.position.y - height / 2
                                     color: "transparent"
-                                    border.color: Qt.rgba(1, 1, 1, 0.35)
+                                    border.color: Theme.velo(0.35)
                                     border.width: 1
-                                    Text { anchors.centerIn: parent; text: "+"; color: Qt.rgba(1, 1, 1, 0.5); font.pixelSize: 14 }
+                                    Text { anchors.centerIn: parent; text: "+"; color: Theme.velo(0.5); font.pixelSize: 14 }
                                 }
                                 TapHandler {
                                     enabled: c.hay
@@ -533,7 +533,7 @@ Item {
                                             visible: pt.encima
                                             width: marca.width + 14; height: width; radius: marca.radius > 4 ? width / 2 : 8
                                             color: Qt.rgba(0, 0, 0, 0.45)
-                                            border.color: Qt.rgba(1, 1, 1, 0.25)
+                                            border.color: Theme.velo(0.25)
                                         }
                                         Rectangle {
                                             id: marca
@@ -541,9 +541,9 @@ Item {
                                             width: pt.encima ? 30 : 26; height: width
                                             radius: pt.modelData.tipo === "pared" ? 4 : width / 2
                                             Behavior on width { NumberAnimation { duration: 100 } }
-                                            color: pt.hecho ? Qt.rgba(0.21, 0.77, 0.42, 0.85) : Qt.rgba(1, 1, 1, pt.encima ? 0.22 : 0.12)
+                                            color: pt.hecho ? Qt.rgba(0.21, 0.77, 0.42, 0.85) : Theme.velo(pt.encima ? 0.22 : 0.12)
                                             border.width: c.punto === pt.modelData.id ? 3 : 1
-                                            border.color: c.punto === pt.modelData.id ? Theme.accent : Qt.rgba(1, 1, 1, pt.encima ? 0.9 : 0.5)
+                                            border.color: c.punto === pt.modelData.id ? Theme.accent : Theme.velo(pt.encima ? 0.9 : 0.5)
                                             Text { anchors.centerIn: parent; text: pt.modelData.id.substring(2); color: "white"
                                                    font { family: Theme.font; pixelSize: 11; weight: Font.Bold } }
                                         }
@@ -576,7 +576,7 @@ Item {
                                             visible: pa.encima
                                             width: caja.width + 14; height: caja.height + 14; radius: 8
                                             color: Qt.rgba(0, 0, 0, 0.45)
-                                            border.color: Qt.rgba(1, 1, 1, 0.25)
+                                            border.color: Theme.velo(0.25)
                                         }
                                         Rectangle {
                                             id: caja
@@ -793,7 +793,7 @@ Item {
                                 g.fillStyle = Theme.textFaint; g.font = "10px sans-serif"
                                 g.fillText(qsTr("respuesta impulsiva (primeros 100 ms; el primer pico es el directo)"), 8, 12)
                                 const mid = height / 2
-                                g.strokeStyle = Qt.rgba(1, 1, 1, 0.1); g.beginPath(); g.moveTo(0, mid); g.lineTo(width, mid); g.stroke()
+                                g.strokeStyle = Theme.velo(0.1); g.beginPath(); g.moveTo(0, mid); g.lineTo(width, mid); g.stroke()
                                 for (let t = 0; t <= 100; t += 10) { const x = width * t / 100; g.fillText(t + " ms", x + 2, height - 4) }
                                 g.strokeStyle = "#ff9a5c"; g.lineWidth = 1; g.beginPath()
                                 for (let i = 0; i < d.length; ++i) {
@@ -816,7 +816,7 @@ Item {
                                 g.fillText(qsTr("energía-tiempo (dB, 300 ms): de qué pared vienen las reflexiones, por el retardo"), 8, 12)
                                 for (let db = 0; db >= -60; db -= 20) {
                                     const y = 20 + (height - 36) * (-db / 60)
-                                    g.strokeStyle = Qt.rgba(1, 1, 1, 0.08); g.beginPath(); g.moveTo(0, y); g.lineTo(width, y); g.stroke()
+                                    g.strokeStyle = Theme.velo(0.08); g.beginPath(); g.moveTo(0, y); g.lineTo(width, y); g.stroke()
                                     g.fillText(db + " dB", width - 40, y - 3)
                                 }
                                 for (let t = 0; t <= 300; t += 50) g.fillText(t + " ms", width * t / 300 + 2, height - 2)
@@ -861,7 +861,7 @@ Item {
                                 g.font = "10px sans-serif"
                                 for (let s = 0; s <= max; s += 0.5) {
                                     const y = aba - (aba - 10) * s / max
-                                    g.strokeStyle = Qt.rgba(1, 1, 1, 0.08); g.beginPath(); g.moveTo(izq, y); g.lineTo(width, y); g.stroke()
+                                    g.strokeStyle = Theme.velo(0.08); g.beginPath(); g.moveTo(izq, y); g.lineTo(width, y); g.stroke()
                                     g.fillStyle = Theme.textFaint; g.fillText(s.toFixed(1) + " s", 2, y + 3)
                                 }
                                 for (let i = 0; i < n; ++i) {
@@ -907,7 +907,7 @@ Item {
                                     Layout.fillWidth: true
                                     implicitHeight: fCol.implicitHeight + 12
                                     radius: 8
-                                    color: Qt.rgba(1, 1, 1, 0.04)
+                                    color: Theme.velo(0.04)
                                     ColumnLayout {
                                         id: fCol
                                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }

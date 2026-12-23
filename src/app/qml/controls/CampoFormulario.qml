@@ -139,7 +139,7 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             radius: 8; height: 18; width: textoInsignia.implicitWidth + 12
-            color: Qt.rgba(1, 1, 1, 0.08)
+            color: Theme.velo(0.08)
             Text {
                 id: textoInsignia
                 anchors.centerIn: parent

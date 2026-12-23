@@ -48,7 +48,7 @@ Rectangle {
             Layout.fillHeight: true
             radius: 18
             color: page.termBg
-            border.color: term.activeFocus ? Qt.rgba(1, 0.42, 0.17, 0.55) : Theme.glassBorder
+            border.color: term.activeFocus ? Qt.alpha(Theme.accent, 0.55) : Theme.glassBorder
             clip: true
 
             // Barra superior, EN DOS NIVELES: arriba, qué asistente (las pestañas, cuál es y cómo
@@ -58,7 +58,7 @@ Rectangle {
                 id: bar
                 anchors { left: parent.left; right: parent.right; top: parent.top }
                 height: niveles.implicitHeight + 14
-                color: Qt.rgba(1, 1, 1, 0.035)
+                color: Theme.velo(0.035)
                 radius: 18
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 18; color: parent.color }
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Theme.glassBorder }
