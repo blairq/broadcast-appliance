@@ -9,3 +9,4 @@ MenuItem 1.0 MenuItem.qml
 ToolTip 1.0 ToolTip.qml
 Popup 1.0 Popup.qml
 Dialog 1.0 Dialog.qml
+DialogButtonBox 1.0 DialogButtonBox.qml
