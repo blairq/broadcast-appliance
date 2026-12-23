@@ -24,6 +24,7 @@
 // existe en Windows y el backend de alla es otro (CreateFileMappingW), que se
 // valida en Windows.
 
+#include "NombreDeTest.hpp"
 #include "ipc/HealthBlock.hpp"
 #include "ipc/SharedAudioRing.hpp"
 
@@ -62,8 +63,8 @@ int g_failures = 0;
         }                                                                                                    \
     } while (0)
 
-constexpr const wchar_t* kRingName = L"BA.Test.Xproc.Ring";
-constexpr const wchar_t* kHealthName = L"BA.Test.Xproc.Health";
+const wchar_t* const kRingName = nombreDeTest(L"BA.Test.Xproc.Ring");
+const wchar_t* const kHealthName = nombreDeTest(L"BA.Test.Xproc.Health");
 constexpr uint32_t kChannels = 2;
 constexpr uint64_t kCapBlocks = 16;
 constexpr uint64_t kTotalBlocks = 64;
