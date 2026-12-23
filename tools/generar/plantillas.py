@@ -888,6 +888,9 @@ ORDEN_DEL_DIA = {
                           "Cierre y próximos pasos"],
 }
 ASAMBLEAS = {"comision", "asamblea-votacion", "asamblea-remota", "consorcio"}
+# Las que son para pantallas: sin cámara ni invitados (abrir un cartel no prende la cámara), y
+# arrancan en su propia escena, no en la placa de espera.
+DE_PANTALLA = {"senaletica", "menu", "sala-espera"}
 
 
 # --- Escritura -----------------------------------------------------------------------
@@ -901,6 +904,10 @@ def escribir(dest, meta, esc):
     os.makedirs(os.path.join(dest, "Config"))
     titulo = esc["titulo_evento"]  # ya traducido (p)
     escenas = escenas_base(titulo)
+    primera = T("Espera")
+    if meta["id"] in DE_PANTALLA:
+        escenas = [e for e in escenas if e["name"] in {T("Espera"), T("PDF"), T("Cierre")}]
+        primera = esc["escenas"][0]["name"]
     nombres = {e["name"] for e in escenas}
     for e in esc["escenas"]:
         if e["name"] in nombres:
@@ -910,7 +917,7 @@ def escribir(dest, meta, esc):
     for m in revisar_guion(meta["titulo"], escenas, esc["bloques"]):
         print("OJO", m, file=sys.stderr)
         PROBLEMAS.append(m)
-    json.dump({"scenes": escenas, "currentScene": T("Espera")}, open(os.path.join(dest, "Config", "app.json"), "w"),
+    json.dump({"scenes": escenas, "currentScene": primera}, open(os.path.join(dest, "Config", "app.json"), "w"),
               ensure_ascii=False, indent=1)
     escribir_graficos(dest, meta)
     copiar_medios(dest)
