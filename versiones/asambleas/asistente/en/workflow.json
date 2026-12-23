@@ -214,6 +214,19 @@
           "comprueba": "There is one slip per person, not per unit, and nobody sees someone else's."
         },
         {
+          "id": "telefono_puerta",
+          "nombre": "Add a phone at the door",
+          "quien": [
+            "secretaria",
+            "puerta"
+          ],
+          "pantalla": "Members",
+          "que": "If someone else is at the door, give them the list on their phone: they search, mark arrivals and see the code, but don't open or close anything. With eighty people, have two at the door.",
+          "toca": "\"Add a phone at the door\", scan the QR code and \"Approve\".",
+          "resultado": "The door and the desk work on the same list.",
+          "comprueba": "What is marked on the phone shows on the computer within two seconds."
+        },
+        {
           "id": "transmision_prueba",
           "nombre": "Test before there is an audience",
           "quien": [
@@ -233,7 +246,7 @@
             "socio"
           ],
           "pantalla": "Work",
-          "que": "Search by surname or unit, mark the arrival, take the proxies they bring and give them their code. If they owed and paid at the door, fix it there. Whoever isn't listed waits for the secretary to decide.",
+          "que": "Search by surname or unit, mark the arrival, take the proxies they bring and give them their code. If they owed and paid at the door, fix it there. If you marked the wrong one, \"It wasn't this person\" undoes it. Whoever isn't listed waits for the secretary to decide.",
           "toca": "Type in the search box and tap \"Arrived\". \"⋯\" for a proxy or a debt.",
           "resultado": "The quorum goes up by itself, and each person knows the code they vote with.",
           "comprueba": "The code shows in large type at the top, with who they vote for. On the left, how many are here and how many are needed."

@@ -655,6 +655,7 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
             if (presente(*x)) return {}; // en la puerta se marca de nuevo por las dudas: la hora es la primera
             (*x)["como"] = texto(a, "como") == "remoto" ? "remoto" : "sala";
             if (largo(*x, "llegoMs") == 0) (*x)["llegoMs"] = m.ahoraMs;
+            (*x)["poderAntes"] = (*x)["apoderado"];
             (*x)["apoderado"] = "";
         }
         (*x)["presente"] = accion == "llego";
@@ -761,8 +762,31 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
     return noConozco(accion);
 }
 
+/// Se marcó a otro: nunca llegó, y no queda como que entró y salió. Si ya se contó con su llegada
+/// (se empezó o se votó), no se borra: se marca que se fue.
+std::string noLlego(json& d, const json& a) {
+    std::string e;
+    json* x = pedirPorId(d["miembros"], a, e);
+    if (x == nullptr) return e;
+    x = porId(d["miembros"], texto(Cuenta(d).persona(*x), "id"));
+    if (!presente(*x)) return {};
+    const std::int64_t desde = largo(*x, "llegoMs");
+    bool contado = !d["constituida"].is_null() && largo(d["constituida"], "ms") >= desde;
+    for (const json& s : d["asuntos"]) contado = contado || (s["votacion"].is_object() && largo(s["votacion"], "hastaMs") >= desde);
+    if (contado) return traducir("oficio", "Ya se contó con su llegada. Marcá que se fue.");
+    const std::string id = texto(*x, "id");
+    std::erase_if(d["movimientos"].get_ref<json::array_t&>(), [&](const json& y) { return texto(y, "id") == id && largo(y, "ms") >= desde; });
+    // El poder que había dado vuelve, si quien lo tenía sigue sin dárselo a otro.
+    const std::string poder = texto(*x, "poderAntes");
+    const json* r = porId(d["miembros"], poder);
+    (*x)["presente"] = false, (*x)["llegoMs"] = 0, (*x)["seFueMs"] = 0, (*x)["como"] = "";
+    if (r != nullptr && texto(*r, "apoderado").empty()) (*x)["apoderado"] = poder;
+    return {};
+}
+
 /// Cada acción, y después lo que cambió en la sala: quién entró o salió y cómo quedó el quórum.
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
+    if (accion == "se_fue" && logico(a, "error")) return noLlego(d, a);
     std::map<std::string, std::pair<bool, std::string>> antes;
     for (const json& x : d["miembros"]) antes[texto(x, "id")] = {presente(x), texto(x, "apoderado")};
     if (const std::string e = aplicarUna(d, accion, a, m); !e.empty()) return e;
@@ -1196,7 +1220,7 @@ json acciones() {
             {"agregar", "nombre, unidad, coeficiente, contacto; invitado: true si solo viene a representar a otros"},
             {"corregir", "id, y lo que cambie: nombre, unidad, coeficiente, contacto, debe, invitado"},
             {"llego", "id, como: sala | remoto"},
-            {"se_fue", "id"},
+            {"se_fue", "id; error: true si se marcó a otro por equivocación (no queda en el acta)"},
             {"poder", "id (quien no viene), a (id de quien lo representa; vacío lo saca)"},
             {"misma_persona", "id (otra unidad), de (id de su dueño; vacío: son personas distintas)"},
             {"reglas", "voto y quorum: persona | unidad | coeficiente | doble; deudor: vota | cuenta (para el quórum, sin votar) | "

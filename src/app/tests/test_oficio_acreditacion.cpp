@@ -158,9 +158,21 @@ void actaYPrivacidad() {
           "después del ensayo queda la lista");
     CHECK(s("votacion", {{"votacion", v}}) && s.v()["asuntos"][0]["estado"] == "pendiente", "la votación del ensayo no vuelve");
 }
+void equivocaciones() {
+    Sesion s("acreditacion");
+    s("cargar", {{"texto", "1A; Zulma Ríos; 40\n1B; Yamila Paz; 30\n1C; Ximena Sol; 30"}});
+    s("poder", {{"id", "m2"}, {"a", "m1"}});
+    s("llego", {{"id", "m1"}});
+    s("llego", {{"id", "m2"}}); // era otra
+    CHECK(s("se_fue", {{"id", "m2"}, {"error", true}}), "se deshace");
+    CHECK(s.d["movimientos"].size() == 1 && s.v()["presentes"] == 1 && s.v()["representados"] == 1, "no queda rastro y el poder vuelve");
+    s("constituir");
+    CHECK(!s("se_fue", {{"id", "m1"}, {"error", true}}), "si ya se contó con ella, no se borra");
+}
 } // namespace
 
 int main() {
+    equivocaciones();
     consorcio();
     planilla();
     poderes();
