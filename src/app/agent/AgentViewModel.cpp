@@ -9,6 +9,7 @@
 #include "agent/ServidorModeloLocal.hpp"
 #include "agent/ServidorOpencode.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "diag/Registro.hpp"
 #include "modulos/Modulos.hpp"
 #include "programa/Programa.hpp"
 #include "persist/ColaEscritura.hpp"
@@ -1548,6 +1549,10 @@ term::Pty::Options AgentViewModel::baseLaunch(const QString& proveedor, const QS
         // OpenCode 2 arranca un servicio de fondo que queda corriendo; con --standalone usa
         // un servidor propio que muere con él (nada del agente queda andando en el sistema).
         o.args << "--standalone";
+        // Y lo que se lance sin pasar por acá (un `opencode …` en la consola del agente), tampoco.
+        // Si no se puede escribir, arranca igual: lo de acá ya va sin servicio.
+        if (!ServidorOpencode::sinServicioDeFondo(profile + "/config"))
+            ba::diag::registro().aviso("opencode: no se pudo apagar su servicio de fondo en " + profile.toStdString());
     } else if (error != nullptr) {
         *error = tr("Proveedor desconocido: %1").arg(proveedor);
     }
