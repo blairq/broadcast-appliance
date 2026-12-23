@@ -13,6 +13,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPointer>
+#include <QRandomGenerator>
 #include <QTimeZone>
 
 #include "ajustes/Ajustes.hpp"
@@ -177,6 +178,9 @@ void WebEventoViewModel::setWebSitio(const QVariantMap& campos) {
         s.privada = campos.value("privada").toBool();
         if (s.privada && !evento::hayPaginaPropia())
             return avisarError(QCoreApplication::translate("EventoViewModel", "La página de este programa no se puede hacer privada."));
+        // La dirección de fábrica es el nombre del evento («bodadeanayluis»): lo contaría igual.
+        if (s.privada && s.subdominio == evento::subdominioDe(ab_.evento().nombre))
+            s.subdominio = "pagina" + QString::number(QRandomGenerator::system()->generate(), 16).rightJustified(8, '0').toStdString();
     }
     if (!s.guardar(dir)) return avisarError(QCoreApplication::translate("EventoViewModel", "No se pudo guardar sitio.json."));
     if (cambiaPrivada) {
