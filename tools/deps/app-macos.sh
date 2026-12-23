@@ -216,8 +216,32 @@ app (not inside it: that way the app stays sealed and macOS doesn't verify it
 again or ask for the permissions again). The full instructions are in
 Contents/Resources/README.txt (in Spanish: Contents/Resources/LEEME.txt).
 TXT
+# Los dos Léeme, con el nombre de esta versión (el de la .app: de ahí sale también el de sus datos).
+python3 -I - "$(basename "$APP" .app)" "$NOMBRE" "$STAGE/Leeme primero.txt" "$STAGE/Read me first.txt" <<'PY'
+import sys
+
+app, nombre, *archivos = sys.argv[1:]
+for a in archivos:
+    with open(a, encoding="utf-8") as f:
+        titulo, raya, *resto = f.read().replace("BroadcastAppliance", app).split("\n")
+    titulo = titulo.replace("BROADCAST APPLIANCE", nombre.upper())
+    with open(a, "w", encoding="utf-8") as f:
+        f.write("\n".join([titulo, "=" * len(titulo), *resto]))
+PY
 rm -f "$DMG"
 log "armando $(basename "$DMG")"
-hdiutil create -quiet -volname "$NOMBRE" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" ||
+# APFS y no HFS+: HFS+ guarda los nombres con tilde de otra forma («Clase híbrida»), y la firma
+# daba esos archivos por faltantes y sobrantes: adentro del .dmg la .app ya no verificaba.
+hdiutil create -quiet -volname "$NOMBRE" -srcfolder "$STAGE" -fs APFS -format UDZO -ov "$DMG" ||
     morir "hdiutil no pudo armar el .dmg"
+# La firma, en lo que se entrega: la .app de adentro del .dmg.
+MONTADO="$STAGE.montado"
+mkdir -p "$MONTADO"
+trap 'hdiutil detach -quiet -force "$MONTADO" 2>/dev/null || true; rmdir "$MONTADO" 2>/dev/null || true; rm -rf "$STAGE"' EXIT
+hdiutil attach -quiet -readonly -nobrowse -mountpoint "$MONTADO" "$DMG" || morir "el .dmg no se puede abrir"
+if ! codesign --verify --strict "$MONTADO/$(basename "$APP")"; then
+    hdiutil detach -quiet -force "$MONTADO" || true
+    rm -f "$DMG"
+    morir "la firma de la .app no verifica adentro del .dmg"
+fi
 log "listo: $DMG ($(du -sh "$DMG" | cut -f1))"
