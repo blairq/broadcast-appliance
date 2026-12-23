@@ -252,3 +252,5 @@ QString OficioViewModel::guardarArchivo(const QString& cual) {
 }
 
 } // namespace ba::app
+
+#include "moc_OficioViewModel.cpp"
