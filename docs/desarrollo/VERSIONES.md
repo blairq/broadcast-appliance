@@ -99,3 +99,13 @@ Para probar en la máquina propia, con el repositorio de la versión al lado de 
 ```bash
 make app VERSION_ARCHIVO=../mi-version/version.json BUILD_DIR=build/mi-version
 ```
+
+Para Windows, desde la Mac o en la PC de pruebas, sin GitHub
+([compilacion.rst](compilacion.rst)):
+
+```bash
+make versiones-windows VERSIONES=minima                      # Docker: dist/…-windows-x64-prueba.zip
+BA_NOTEBOOK=usuario@ip tools/ci/compilar-en-notebook.sh versiones minima
+```
+
+Todas van en el mismo build: de una versión a la otra se vuelve a compilar solo lo que cambia.

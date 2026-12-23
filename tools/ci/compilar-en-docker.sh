@@ -59,6 +59,8 @@
 # SIN_CACHE=1 lo hace todo de cero (`make publicar` lo pone solo).
 # TESTS_SIN_CACHE=1, TESTS_SIN_LENTOS=1, TESTS_JOBS, TESTS_WIN_JOBS y PYTEST_ARGS también llegan adentro.
 # SONDAS=1: el build de diagnóstico (sondas de los cuadros) en build/win-sondas y …-windows-x64-sondas.zip.
+# VERSION_ARCHIVO=versiones/<id>/version.json: esa versión y no la completa. VERSIONES=a,b,c:
+# varias de versiones/, solo Windows, reusando lo común (`make versiones-windows`).
 # SOLO_PROGRAMA=1: ni siquiera se compilan los tests (…-prueba.zip). Con TESTS_WIN=0 es `make
 # paquete-windows-rapido`: lo más corto para llevar un arreglo a la PC de pruebas.
 # TESTS_WIN=0: sin los tests de Windows bajo Wine (un paquete para probar a mano en la PC).
@@ -84,6 +86,17 @@ if [ -z "${DOCKER:-}" ]; then
     else morir "no hay docker (ni limactl para usar el de Colima)"; fi
 fi
 d() { $DOCKER "$@"; }
+
+# La versión sale del commit que se compila: tiene que estar en este repositorio (la de un
+# repositorio derivado, en versiones/<id>).
+VERSION_ARCHIVO="${VERSION_ARCHIVO:-}"
+if [ -n "$VERSION_ARCHIVO" ]; then
+    VERSION_ARCHIVO="${VERSION_ARCHIVO#"$ROOT"/}"
+    git -C "$ROOT" cat-file -e "HEAD:$VERSION_ARCHIVO" 2>/dev/null ||
+        morir "VERSION_ARCHIVO: $VERSION_ARCHIVO no está en el commit actual"
+fi
+case "${VERSIONES:-}" in *[!a-z0-9,-]*) morir "VERSIONES: ids de versiones/ separados por comas" ;; esac
+[ -z "${VERSIONES:-}" ] || [ "$QUE" = win ] || morir "VERSIONES es solo para Windows (win)"
 
 # CAPAS (tools/ci/capa-docker.sh). Cada worktree y plataforma compila en SU capa, encima de
 # la base de master (overlayfs): no pisa a nadie, así que dos corridas de distintos
@@ -260,6 +273,7 @@ correr() {
     -e MODO="$MODO" -e CAPA="$CAPA" -e VALIDAR="$VALIDAR" -e ETAPA="$3" -e INCOMPLETO="$VALIDAR" \
     -e SHA="$SHA" -e QUE="$QUE" -e CORRIDA="$CORRIDA" -e PERFILAR="${PERFILAR:-0}" -e DIAG_ACOPLES="${DIAG_ACOPLES:-1}" \
     -e SONDAS="${SONDAS:-0}" -e TESTS_WIN="${TESTS_WIN:-1}" -e SOLO_PROGRAMA="${SOLO_PROGRAMA:-0}" \
+    -e VERSION_ARCHIVO="$VERSION_ARCHIVO" -e VERSIONES="${VERSIONES:-}" \
     -e SIN_CACHE="${SIN_CACHE:-0}" -e SIMBOLOS="${SIMBOLOS:-0}" -e TESTS_SIN_CACHE="${TESTS_SIN_CACHE:-0}" \
     -e TESTS_SIN_LENTOS="${TESTS_SIN_LENTOS:-0}" ${TESTS_WIN_JOBS:+-e TESTS_WIN_JOBS="$TESTS_WIN_JOBS"} ${TESTS_JOBS:+-e TESTS_JOBS="$TESTS_JOBS"} \
     ${PYTEST_ARGS:+-e PYTEST_ARGS="$PYTEST_ARGS"} \

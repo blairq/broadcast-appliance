@@ -156,7 +156,7 @@ EXTERNS_DIR ?= extern
 DL_DIR      := $(EXTERNS_DIR)/.downloads
 
 .PHONY: help ayuda pasos compilar compilar-mac compilar-linux compilar-windows probar probar-rapido \
-        probar-todo app app-mac app-mac-de-cero app-linux paquete-mac paquete-linux paquete-windows paquete-windows-rapido \
+        probar-todo app app-mac app-mac-de-cero app-linux paquete-mac paquete-linux paquete-windows paquete-windows-rapido versiones-windows \
         paquetes deps-mac deps-windows limpiar limpiar-todo idiomas documentacion
 
 # --- Ayuda (lo que hace `make` a secas) -----------------------------------------
@@ -173,6 +173,7 @@ ayuda:
 	@echo "  make paquete-linux    dist/…-linux-x64.tar.gz   ┐ en Docker si esto es una Mac"
 	@echo "  make paquete-windows  dist/…-windows-x64.zip    ┘ (tools/ci/compilar-en-docker.sh)"
 	@echo "  make paquete-windows-rapido  el .zip de Windows para probar ya: ni compila ni corre los tests"
+	@echo "  make versiones-windows  lo mismo de cada versión especializada (VERSIONES=maestros,iglesias)"
 	@echo "  make publicar         TODO: los tres paquetes de cero, con todos los tests, y los sube a GitHub"
 	@echo "  make deps             lo de terceros para compilar acá, en extern/ (una vez por máquina)"
 	@echo ""
@@ -239,6 +240,12 @@ paquete-windows-rapido: export TESTS_WIN = 0
 paquete-windows-rapido:
 	@if [ "$$(uname -s)" = Linux ]; then $(MAKE) dist-win BA_ACCEPT_MSVC_LICENSE=1; \
 	  else $(MAKE) dist-win-docker; fi
+# Las versiones especializadas (versiones/<id>), un .zip de prueba de cada una, reusando lo
+# común: make versiones-windows VERSIONES=maestros,iglesias (de fábrica, todas menos la completa).
+VERSIONES ?= $(shell ls versiones/*/version.json | cut -d/ -f2 | grep -vx -e completa -e plantilla | paste -sd, -)
+versiones-windows:
+	@[ "$$(uname -s)" = Darwin ] || { echo "versiones-windows: con Docker, desde la Mac (en la PC: tools/ci/compilar-en-notebook.sh versiones)" >&2; exit 1; }
+	VERSIONES="$(VERSIONES)" SOLO_PROGRAMA=1 TESTS_WIN=0 tools/ci/compilar-en-docker.sh win
 # Uno detrás del otro (Docker y la Mac compiten por la máquina). En Linux, sin el .dmg.
 paquetes:
 	$(MAKE) paquete-linux
