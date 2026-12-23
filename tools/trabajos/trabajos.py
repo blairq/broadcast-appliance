@@ -6,6 +6,8 @@ Cada trabajo corre bajo un vigilante propio, separado de la terminal, que:
   - guarda la salida y anota si avanza (salida nueva o CPU);
   - si se cuelga, guarda un volcado de pilas y lo reinicia o lo para según su política;
   - lo para si pasa su tiempo máximo.
+En la M1 además toma y suelta el turno del árbitro (~/.claude/arbitro), así se respeta
+con quien pide turnos a mano: quien usa este script no tiene que pedirlo aparte.
 Solo toca procesos que lanzó él mismo, o adoptados con --permitir-parar.
 
   trabajos.py correr --nombre "Tests del motor" --hilo derivados --maquina m1 --tipo test -- ctest ...
@@ -34,6 +36,7 @@ FICHAS, LOGS = BASE / "fichas", BASE / "logs"
 PASO = float(os.environ.get("BA_TRABAJOS_PASO", "5"))
 ACTIVOS = ("esperando", "corriendo")
 DIAS_GUARDADOS = 14
+TURNO = Path(os.environ.get("BA_TURNO", Path.home() / ".claude/arbitro/bin/turno"))
 # Trabajos no exclusivos que pueden compartir cada máquina.
 CUPO = {"m1": 2, "notebook": 1}
 # tipo: (minutos sin avance, minutos en total, reinicios si se cuelga, exclusivo)
@@ -123,6 +126,8 @@ def todos():
             if t["tipo"] == "reserva":
                 if time.time() > t["vence"]:
                     t.update(estado="terminado", fin=t["vence"], nota="La reserva venció")
+                    soltar_arbitro(t)
+                    guardar(t)
             elif not vive(t.get("vigilante"), t.get("vigilante_desde")):
                 if time.time() - t["creado"] > 10:  # recién creada: el vigilante está arrancando
                     if vive(t.get("pid"), t.get("pid_desde")):
@@ -130,6 +135,8 @@ def todos():
                     else:
                         t.update(estado="perdido", fin=t.get("latido") or t["creado"],
                                  nota="Se cortó junto con su vigilante (¿se reinició la máquina?)")
+                        soltar_arbitro(t)
+                        guardar(t)
         lista.append(t)
     return sorted(lista, key=lambda t: t["orden"])
 
@@ -162,6 +169,48 @@ def estorban(t, lista):
         if len(otros) >= CUPO.get(m, 1):
             culpables.update({o["id"]: o for o in otros})
     return list(culpables.values())
+
+
+# --- Árbitro de la M1 --------------------------------------------------------------
+
+def turno(*args):
+    r = subprocess.run([str(TURNO), *args], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30)
+    return r.returncode == 0, (r.stderr or r.stdout).strip()
+
+
+def tomar_arbitro(t, lista):
+    """None si el turno de la M1 es nuestro o no hace falta; si no, por qué hay que esperar."""
+    if "m1" not in t["maquinas"] or not TURNO.exists():
+        return None
+    if any(r["tipo"] == "reserva" and r["estado"] == "corriendo" and r["hilo"] == t["hilo"]
+           and r["id"] != t["id"] and r.get("arbitro") and "m1" in r["maquinas"] for r in lista):
+        return None  # lo cubre el uso total que ya tiene su reserva
+    nombre = t.get("turno_como") or f"trabajo-{t['id']}"
+    if t["tipo"] == "reserva" or t["exclusivo"]:
+        # Queda anotado antes de pedirlo: si algo se corta, el pedido se retira igual.
+        t["arbitro"] = ["total", nombre]
+        guardar(t)
+        turno("total", "pedir", nombre, re.sub(r"\s+", " ", t["nombre"]),
+              str(round(t.get("max_min") or (t["vence"] - time.time()) / 60)))
+        tomado, motivo = turno("total", "esperar", nombre, "0")
+        if not tomado:  # el primer llamado puede haberlo otorgado recién al final
+            tomado, motivo = turno("total", "esperar", nombre, "0")
+    else:
+        tomado, motivo = turno("compilar", "tomar", nombre)
+        if tomado:
+            t["arbitro"] = ["compilar", nombre]
+    return None if tomado else f"el turno de la M1 ({motivo[:120]})"
+
+
+def soltar_arbitro(t):
+    if not t.get("arbitro"):
+        return
+    clase, nombre = t.pop("arbitro")
+    if clase == "total":  # el árbitro no tiene orden para retirar un pedido propio en fila
+        for f in (TURNO.parent.parent / "estado" / "pedidos").glob(f"*-{nombre}"):
+            if re.fullmatch(r"\d+-" + re.escape(nombre), f.name):
+                f.unlink(missing_ok=True)
+    turno(clase, "soltar", nombre)
 
 
 # --- Vigilante -----------------------------------------------------------------
@@ -216,20 +265,21 @@ def volcar_pilas(t, pids):
 
 def matar(t, proceso):
     """Termina el trabajo y sus descendientes; después corre --al-parar."""
-    raiz = t["pid"]
-    if vive(raiz, t["pid_desde"]):
-        propio = proceso is not None
-        for señal, espera in ((signal.SIGTERM, 15), (signal.SIGKILL, 5)):
-            for pid in familia(raiz, procesos(), propio):
-                with contextlib.suppress(ProcessLookupError, PermissionError):
-                    os.kill(pid, señal)
-            limite = time.time() + espera
-            while time.time() < limite:
-                if proceso is not None:
-                    proceso.poll()
-                if not vive(raiz, t["pid_desde"]):
-                    break
-                time.sleep(0.2)
+    raiz, propio = t["pid"], proceso is not None
+    # Se sigue a cada uno por pid y nacimiento: un hijo puede sobrevivir a la raíz.
+    quedan = {}
+    if propio or vive(raiz, t["pid_desde"]):
+        quedan = {p: nacimiento(p) for p in familia(raiz, procesos(), propio)}
+    for señal, espera in ((signal.SIGTERM, 15), (signal.SIGKILL, 5)):
+        for pid in quedan:
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.kill(pid, señal)
+        limite = time.time() + espera
+        while quedan and time.time() < limite:
+            if propio:
+                proceso.poll()
+            quedan = {p: d for p, d in quedan.items() if vive(p, d)}
+            time.sleep(0.2)
     if t.get("al_parar"):
         with open(t["log"], "ab") as log, contextlib.suppress(subprocess.TimeoutExpired):
             subprocess.run(t["al_parar"], shell=True, cwd=t["cwd"], stdin=subprocess.DEVNULL,
@@ -249,12 +299,16 @@ def esperar_turno(t):
     """True cuando le toca; False si lo pararon mientras esperaba."""
     while True:
         if tomar_orden(t) == "parar":
-            t.update(estado="parado", fin=time.time(), nota="Parado antes de empezar")
+            soltar_arbitro(t)
+            t.update(estado="parado", fin=time.time(), nota="Parado antes de empezar", espera_a=[])
             guardar(t)
             return False
         with candado():
-            culpables = estorban(t, todos())
-            t["espera_a"] = [o["nombre"] for o in culpables]
+            lista = todos()
+            culpables = [o["nombre"] for o in estorban(t, lista)]
+            if not culpables and (motivo := tomar_arbitro(t, lista)):
+                culpables = [motivo]
+            t["espera_a"] = culpables
             t["latido"] = time.time()
             if not culpables:
                 t.update(estado="corriendo", inicio=time.time())
@@ -349,6 +403,8 @@ def vigilar(id_):
         if motivo == "termino":
             codigo = t["codigo"]
             t["estado"] = "fallo" if codigo else "terminado" if codigo == 0 else "termino_sin_codigo"
+            if codigo == 0 and t["avance"] is not None:
+                t["avance"] = 100
         else:
             t["estado"] = {"colgado": "colgado", "vencido": "vencido"}.get(motivo, "parado")
             t["nota"] = {
@@ -356,6 +412,7 @@ def vigilar(id_):
                 "vencido": f"Pasó su máximo de {t['max_min']} min. Lo paré",
             }.get(motivo, "Parado a pedido")
         t["fin"] = time.time()
+        soltar_arbitro(t)
         evento(t, t.get("nota") or f"Terminó con código {t['codigo']}")
         guardar(t)
         return
@@ -420,14 +477,16 @@ def cmd_adoptar(a):
 
 
 def cmd_reservar(a):
-    t = ficha(a, tipo="reserva", estado="corriendo", inicio=time.time(), vence=time.time() + 60 * a.minutos)
+    t = ficha(a, tipo="reserva", estado="corriendo", inicio=time.time(), vence=time.time() + 60 * a.minutos,
+              turno_como=a.turno_como)
     with candado():
         choque = [o for o in todos() if o["estado"] == "corriendo" and o["hilo"] != a.hilo
                   and set(o["maquinas"]) & set(t["maquinas"])]
         if choque:
             sys.exit("Ocupada por: " + ", ".join(f"{o['nombre']} ({o['id']})" for o in choque))
+        espera = tomar_arbitro(t, todos())
         guardar(t)
-    print(t["id"])
+    print(t["id"], f"(reservada acá; falta {espera})" if espera else "")
 
 
 def buscar(id_):
@@ -442,6 +501,7 @@ def cmd_liberar(a):
             sys.exit("No es una reserva; usá «parar»")
         if t["estado"] in ACTIVOS:
             t.update(estado="terminado", fin=time.time(), nota="Liberada")
+            soltar_arbitro(t)
             guardar(t)
     print("liberada")
 
@@ -523,6 +583,7 @@ def main():
     s.add_argument("--permitir-parar", action="store_true")
     s.set_defaults(f=cmd_adoptar)
     s = sub.add_parser("reservar"); comunes(s)
+    s.add_argument("--turno-como", help="nombre con el que ese hilo ya pide turnos al árbitro de la M1")
     s.add_argument("--minutos", type=float, required=True); s.set_defaults(f=cmd_reservar)
     s = sub.add_parser("liberar"); s.add_argument("id"); s.set_defaults(f=cmd_liberar)
     for accion in ("parar", "reiniciar"):
