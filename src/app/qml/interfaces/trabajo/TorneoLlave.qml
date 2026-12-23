@@ -1,0 +1,164 @@
+// El árbol del torneo: una columna por ronda, cada partido unido con el que sigue y el campeón al final. Se
+// acomoda al lugar que haya. El partido que se juega late en rojo; tocar uno no hace nada: se cargan en
+// «Resultados». «Mostrar al público» lo pone en la imagen.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import BA
+import "../../controls"
+
+Bloque {
+    id: raiz
+    TorneoDatos { id: d }
+    readonly property var rondas: d.rondas
+    readonly property int filas: rondas.length > 0 ? Math.max(1, Array.from(rondas[0].partidos).length) : 1
+    readonly property string escena: qsTr("Llave", "escena")
+
+    Vacio {
+        visible: raiz.rondas.length === 0
+        texto: d.t ? qsTr("Este torneo no tiene llave: se define por la tabla. Si después de los grupos hay eliminatorias, elegilo en «Preparar».")
+                   : qsTr("Todavía no hay partidos. Cargá los equipos en «Preparar» y el programa arma el fixture.")
+    }
+    RowLayout {
+        visible: raiz.rondas.length > 0
+        Layout.fillWidth: true
+        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: d.t ? d.t.nombre : ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
+        GlassButton {
+            visible: Array.from(Studio.escenas.nombres).includes(raiz.escena)
+            active: Studio.currentScene === raiz.escena; activeColor: Theme.live
+            text: active ? qsTr("La ve el público") : qsTr("Mostrar al público")
+            onClicked: Studio.escenas.takeScene(raiz.escena)
+        }
+    }
+
+    Flickable {
+        id: hoja
+        visible: raiz.rondas.length > 0
+        Layout.fillWidth: true; Layout.fillHeight: true
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        contentWidth: arbol.width; contentHeight: arbol.height
+        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.horizontal: ScrollBar {}
+        Item {
+            id: arbol
+            readonly property int columnas: raiz.rondas.length + 1 // y el campeón
+            readonly property real paso: Math.max(190, hoja.width / columnas)
+            readonly property real caja: paso - 34
+            readonly property real cabeza: 30
+            readonly property real altoCaja: 74
+            /// El alto de una fila de la primera ronda. Las demás van al medio de las dos de las que vienen.
+            readonly property real fila: Math.max(altoCaja + 12, (hoja.height - cabeza) / raiz.filas)
+            width: paso * columnas; height: cabeza + fila * raiz.filas
+            function centro(ronda, i) {
+                const cuantos = Array.from(raiz.rondas[ronda].partidos).length
+                return cabeza + (height - cabeza) * (i + 0.5) / cuantos
+            }
+
+            // Las uniones, dibujadas de una vez.
+            Canvas {
+                id: lineas
+                anchors.fill: parent
+                property var datos: [raiz.rondas, width, height, Theme.text]
+                onDatosChanged: requestPaint()
+                onPaint: {
+                    const c = getContext("2d")
+                    c.reset()
+                    const a = arbol
+                    for (let r = 0; r < raiz.rondas.length; ++r) {
+                        const ps = Array.from(raiz.rondas[r].partidos)
+                        for (let i = 0; i < ps.length; ++i) {
+                            let y2 = 0
+                            if (r < raiz.rondas.length - 1) {
+                                const sig = Array.from(raiz.rondas[r + 1].partidos), j = ps[i].sigue ? sig.findIndex(x => x.id === ps[i].sigue.partido) : -1
+                                if (j < 0) continue
+                                y2 = a.centro(r + 1, j) + (ps[i].sigue.lado === "local" ? -13 : 13)
+                            } else y2 = a.centro(r, i)
+                            const jugado = ps[i].estado === "final", x1 = a.paso * r + a.caja, x2 = a.paso * (r + 1), y1 = a.centro(r, i), xm = (x1 + x2) / 2
+                            c.beginPath()
+                            c.lineWidth = jugado ? 3 : 1.5
+                            c.strokeStyle = jugado ? Theme.destacado : Theme.textDim
+                            c.globalAlpha = jugado ? 1 : 0.55
+                            c.moveTo(x1, y1); c.lineTo(xm, y1); c.lineTo(xm, y2); c.lineTo(x2, y2)
+                            c.stroke()
+                        }
+                    }
+                }
+            }
+            Repeater {
+                model: raiz.rondas.length
+                delegate: Item {
+                    id: columna
+                    required property int index
+                    readonly property var ronda: raiz.rondas[index] || ({ nombre: "", partidos: [] })
+                    Text {
+                        x: arbol.paso * columna.index; width: arbol.caja; height: arbol.cabeza
+                        text: columna.ronda.nombre; elide: Text.ElideRight
+                        color: Theme.textDim; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+                    }
+                    Repeater {
+                        model: Array.from(columna.ronda.partidos).length
+                        delegate: Rectangle {
+                            id: caja
+                            required property int index
+                            readonly property var p: columna.ronda.partidos[index] || ({})
+                            readonly property bool enJuego: p.estado === "en_juego"
+                            x: arbol.paso * columna.index; y: arbol.centro(columna.index, index) - height / 2
+                            width: arbol.caja; height: arbol.altoCaja
+                            radius: 12
+                            color: Theme.panel
+                            border { width: enJuego ? 2 : 1; color: enJuego ? Theme.live : Theme.glassBorder }
+                            component Renglon: Item {
+                                id: rg
+                                property string lado: ""
+                                readonly property bool gano: caja.p.ganador === lado
+                                width: parent.width; height: 28
+                                Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; visible: !!caja.p[rg.lado]
+                                            color: caja.p.id ? d.color(caja.p, rg.lado) : "transparent"; border { width: 1; color: Theme.glassBorder } }
+                                Text {
+                                    anchors { left: parent.left; right: tantos.left; leftMargin: caja.p[rg.lado] ? 30 : 10; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                    elide: Text.ElideRight
+                                    text: caja.p.libre && !caja.p[rg.lado] ? qsTr("Libre") : d.nombre(caja.p, rg.lado)
+                                    color: caja.p[rg.lado] && (rg.gano || caja.p.estado !== "final") ? Theme.text : Theme.textDim
+                                    font { family: Theme.font; pixelSize: 14; weight: rg.gano ? Font.Bold : Font.Normal }
+                                }
+                                Text {
+                                    id: tantos
+                                    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                                    text: caja.p.estado === "pendiente" || caja.p.libre ? "" : d.tantos(caja.p, rg.lado) + (caja.p.penales ? " (" + caja.p.penales[rg.lado] + ")" : "")
+                                    color: caja.enJuego ? Theme.live : Theme.text; font { family: Theme.letraTitulo; pixelSize: 19; weight: Font.Bold }
+                                }
+                            }
+                            Column {
+                                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                                Renglon { lado: "local" }
+                                Renglon { lado: "visitante" }
+                                Text {
+                                    visible: caja.p.estado === "pendiente" && !!caja.p.hora
+                                    x: 10; text: caja.p.hora || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 11 }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // El campeón.
+            Rectangle {
+                readonly property var campeon: d.t && d.t.campeon ? d.equipo(d.t.campeon) : null
+                x: arbol.paso * raiz.rondas.length; y: arbol.cabeza + (arbol.height - arbol.cabeza - height) / 2
+                width: arbol.caja; height: 92; radius: 16
+                color: campeon ? (Theme.c ? Theme.c.acento : Theme.accent) : "transparent"
+                border { width: campeon ? 0 : 2; color: Theme.glassBorder }
+                Column {
+                    anchors { left: parent.left; right: parent.right; margins: 12; verticalCenter: parent.verticalCenter }
+                    spacing: 4
+                    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Campeón")
+                           color: parent.parent.campeon ? Theme.sobre(parent.parent.color) : Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+                    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                           text: parent.parent.campeon ? parent.parent.campeon.nombre : "?"
+                           color: parent.parent.campeon ? Theme.sobre(parent.parent.color) : Theme.textDim; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
+                }
+            }
+        }
+    }
+}

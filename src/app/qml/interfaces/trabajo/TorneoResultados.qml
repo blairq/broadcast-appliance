@@ -1,0 +1,178 @@
+// Todos los partidos, en orden, con su resultado. Tocar uno lo abre para cargarlo o corregirlo: los tantos,
+// los penales si hacen falta, y nada más. Al guardar, la base rehace la tabla y la llave. Arriba, lo que se
+// pasa por mensaje: los resultados y el enlace de la página.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import BA
+import "../../controls"
+
+Bloque {
+    id: raiz
+    TorneoDatos { id: d }
+    /// El partido abierto para cargar.
+    property string abierto: ""
+    readonly property var direccion: Studio.direcciones && Studio.direcciones.porId ? Studio.direcciones.porId.evento : null
+    readonly property string enlace: direccion ? direccion.remoto || "" : ""
+    function copiar(texto, aviso) { Studio.copiar(texto); Studio.notify(aviso, "ok") }
+
+    Vacio { visible: !d.t; texto: qsTr("Todavía no hay partidos. Cargá los equipos en «Preparar» y el programa arma el fixture.") }
+
+    RowLayout {
+        visible: !!d.t
+        Layout.fillWidth: true
+        spacing: 8
+        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: d.t ? d.t.nombre : ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
+        GlassButton { text: qsTr("Copiar el enlace"); visible: raiz.enlace !== ""; onClicked: raiz.copiar(raiz.enlace, qsTr("Enlace copiado: pegalo en WhatsApp.")) }
+        GlassButton { text: qsTr("QR"); visible: raiz.enlace !== ""; onClicked: Studio.mostrarQr(raiz.enlace, d.t.nombre, "", "verde") }
+        GlassButton { active: true; activeColor: Theme.destacado; enabled: d.jugados > 0
+                      text: qsTr("Copiar resultados"); onClicked: raiz.copiar(d.resumen(false), qsTr("Resultados copiados: pegalos en WhatsApp.")) }
+    }
+    // Un sábado siempre se atrasa: se corre todo lo que falta, y la página y la placa lo dicen solas.
+    RowLayout {
+        visible: d.faltanHoy > 0
+        Layout.fillWidth: true
+        spacing: 8
+        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: qsTr("¿Vienen atrasados? Corré lo que falta jugar hoy."); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+        GlassButton { compact: true; text: qsTr("−5 min"); onClicked: d.pedir("correr", { minutos: -5 }) }
+        GlassButton { compact: true; text: qsTr("+5 min"); onClicked: d.pedir("correr", { minutos: 5 }) }
+        GlassButton { compact: true; text: qsTr("+15 min"); onClicked: d.pedir("correr", { minutos: 15 }) }
+    }
+
+    ListView {
+        id: lista
+        visible: !!d.t
+        Layout.fillWidth: true; Layout.fillHeight: true
+        clip: true
+        spacing: 6
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar {}
+        // La cantidad y no la lista: un gol no tiene que rearmar las filas ni cerrar la abierta.
+        model: d.partidos.length
+        // Con varias fechas cargadas, se abre donde va el torneo.
+        Component.onCompleted: { const p = d.enMarcador, i = p ? d.partidos.findIndex(x => x.id === p.id) : -1; if (i > 3) positionViewAtIndex(i, ListView.Center) }
+        delegate: Column {
+          id: renglon
+          required property int index
+          readonly property var este: d.partidos[index] || ({})
+          readonly property bool abreDia: d.variosDias && (index === 0 || (d.partidos[index - 1] || {}).dia !== este.dia)
+          width: lista.width - 12
+          Text { visible: renglon.abreDia; topPadding: renglon.index > 0 ? 12 : 0; bottomPadding: 6; text: d.dia(renglon.este.dia) || qsTr("Sin día"); color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
+          Rectangle {
+            id: fila
+            readonly property int index: renglon.index
+            readonly property var p: d.partidos[index] || ({ id: "", estado: "", tantos: [] })
+            readonly property bool enJuego: p.estado === "en_juego"
+            readonly property bool abierta: raiz.abierto === p.id && !!p.id
+            readonly property bool cargable: !!p.local && !!p.visitante
+            readonly property bool pidePenales: abierta && !p.deGrupo && gl.value === gv.value
+            function abrir() {
+                if (!cargable) return Studio.notify(qsTr("Falta saber quién juega: depende de otro partido."), "aviso")
+                gl.value = d.tantos(p, "local"); gv.value = d.tantos(p, "visitante")
+                pl.value = p.penales ? p.penales.local : 0; pv.value = p.penales ? p.penales.visitante : 0
+                raiz.abierto = abierta ? "" : p.id
+            }
+            function guardar() {
+                const r = { id: p.id, tantosLocal: gl.value, tantosVisitante: gv.value }
+                if (pidePenales) Object.assign(r, { penalesLocal: pl.value, penalesVisitante: pv.value })
+                if (d.pedir("resultado", r)) raiz.abierto = ""
+            }
+            width: parent.width
+            height: contenido.implicitHeight + 20
+            radius: 14
+            color: abierta || raton.containsMouse ? Theme.velo(0.08) : Theme.panel
+            border { width: enJuego || activeFocus ? 2 : 1; color: enJuego ? Theme.live : activeFocus ? Theme.text : Theme.glassBorder }
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: d.nombre(p, "local") + " " + d.cuenta(p) + " " + d.nombre(p, "visitante")
+            Accessible.onPressAction: abrir()
+            Keys.onReturnPressed: abrir()
+            MouseArea { id: raton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: fila.abrir() }
+
+            component Nombre: Row {
+                id: nm
+                property string lado: ""
+                readonly property bool gano: fila.p.ganador === lado
+                spacing: 10
+                layoutDirection: lado === "local" ? Qt.RightToLeft : Qt.LeftToRight
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; radius: 7; visible: !!fila.p[nm.lado]
+                            color: fila.p.id ? d.color(fila.p, nm.lado) : "transparent"; border { width: 1; color: Theme.glassBorder } }
+                Text {
+                    width: Math.min(implicitWidth, nm.width - 24); elide: Text.ElideRight
+                    text: d.nombre(fila.p, nm.lado)
+                    color: fila.p[nm.lado] ? Theme.text : Theme.textDim
+                    font { family: Theme.font; pixelSize: 16; weight: nm.gano ? Font.Bold : Font.Medium }
+                }
+            }
+            ColumnLayout {
+                id: contenido
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10; leftMargin: 14; rightMargin: 14 }
+                spacing: 10
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Text { Layout.preferredWidth: 46; text: fila.p.motivo && fila.p.estado === "pendiente" ? "" : fila.p.hora || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+                    Nombre { Layout.fillWidth: true; Layout.preferredWidth: 100; lado: "local" }
+                    Text {
+                        Layout.preferredWidth: 104; horizontalAlignment: Text.AlignHCenter
+                        text: fila.p.estado === "pendiente" ? qsTr("vs.") : d.tantos(fila.p, "local") + " - " + d.tantos(fila.p, "visitante")
+                        color: fila.enJuego ? Theme.live : fila.p.estado === "pendiente" ? Theme.textDim : Theme.text
+                        font { family: Theme.letraTitulo; pixelSize: 24; weight: Font.Bold }
+                    }
+                    Nombre { Layout.fillWidth: true; Layout.preferredWidth: 100; lado: "visitante" }
+                    Text {
+                        Layout.preferredWidth: 118; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
+                        text: fila.enJuego ? qsTr("Ahora · %1").arg(fila.p.tiempo || "") : fila.p.penales ? qsTr("%1 - %2 en penales").arg(fila.p.penales.local).arg(fila.p.penales.visitante) : fila.p.motivo || fila.p.donde || ""
+                        color: fila.enJuego ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 13; weight: fila.enJuego ? Font.Bold : Font.Normal }
+                    }
+                }
+                RowLayout {
+                    visible: fila.abierta
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Item { Layout.fillWidth: true }
+                    SpinBox { id: gl; from: 0; to: 199; editable: true; Accessible.name: qsTr("Tantos de %1").arg(d.nombre(fila.p, "local")) }
+                    Text { text: "-"; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22 } }
+                    SpinBox { id: gv; from: 0; to: 199; editable: true; Accessible.name: qsTr("Tantos de %1").arg(d.nombre(fila.p, "visitante")) }
+                    Item { Layout.fillWidth: true }
+                }
+                RowLayout {
+                    visible: fila.pidePenales
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Item { Layout.fillWidth: true }
+                    Text { text: qsTr("Penales"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
+                    SpinBox { id: pl; from: 0; to: 30; editable: true }
+                    SpinBox { id: pv; from: 0; to: 30; editable: true }
+                    Item { Layout.fillWidth: true }
+                }
+                // Cuándo se juega, o dónde quedó el video.
+                RowLayout {
+                    visible: fila.abierta
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Item { Layout.fillWidth: true }
+                    TextField { id: elDia; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 112; text: fila.p.dia || ""; placeholderText: qsTr("2026-10-31", "ejemplo de día"); Accessible.name: qsTr("Día") }
+                    TextField { id: laHora; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 66; text: fila.p.hora || ""; placeholderText: "15:30"; Accessible.name: qsTr("Hora") }
+                    GlassButton { visible: fila.p.estado === "pendiente"; compact: true; text: qsTr("Cambiar el horario"); onClicked: { if (d.pedir("partido", { id: fila.p.id, dia: elDia.text.trim(), hora: laHora.text.trim() })) raiz.abierto = "" } }
+                    TextField { id: elVideo; visible: fila.p.estado === "final"; Layout.preferredWidth: 300; text: fila.p.video || ""; placeholderText: qsTr("Enlace del video, para la página"); Accessible.name: qsTr("Enlace del video") }
+                    GlassButton { visible: fila.p.estado === "final"; compact: true; text: qsTr("Guardar el enlace"); onClicked: { if (d.pedir("partido", { id: fila.p.id, video: elVideo.text.trim() })) raiz.abierto = "" } }
+                    Item { Layout.fillWidth: true }
+                }
+                RowLayout {
+                    visible: fila.abierta
+                    Layout.fillWidth: true
+                    spacing: 8
+                    GlassButton { visible: fila.p.estado === "pendiente" && !fila.p.motivo; text: qsTr("Suspender"); onClicked: { if (d.pedir("suspender", { id: fila.p.id })) raiz.abierto = "" } }
+                    GlassButton { visible: fila.p.estado === "pendiente" && !d.actual; text: qsTr("Jugar este ahora"); onClicked: { if (d.pedir("jugar", { id: fila.p.id, arranca: true })) raiz.abierto = "" } }
+                    GlassButton { visible: fila.p.estado === "final"; text: qsTr("No se jugó: borrar el resultado"); onClicked: { if (d.pedir("borrar_resultado", { id: fila.p.id })) raiz.abierto = "" } }
+                    Item { Layout.fillWidth: true }
+                    GlassButton { text: qsTr("Cancelar"); onClicked: raiz.abierto = "" }
+                    GlassButton { active: true; activeColor: Theme.destacado; enabled: !fila.pidePenales || pl.value !== pv.value
+                                  text: fila.p.estado === "final" ? qsTr("Corregir el resultado") : qsTr("Guardar el resultado"); onClicked: fila.guardar() }
+                }
+            }
+          }
+        }
+    }
+}
