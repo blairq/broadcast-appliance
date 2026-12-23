@@ -1,0 +1,1018 @@
+{
+ "scenes": [
+  {
+   "name": "Espera",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Fondo",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279896600,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa de espera",
+     "rect": [
+      0.08333333333333331,
+      0.21296296296296297,
+      0.8333333333333334,
+      0.5740740740740741
+     ],
+     "settings": {
+      "grafico": "espera",
+      "ancho": 1600,
+      "alto": 620,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {
+       "titulo": "‹Charla en vivo›",
+       "bajada": "Empezamos a las ‹hora›"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Conducción",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_gst_fuente",
+     "name": "Cámara",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Zócalo",
+     "rect": [
+      0.04,
+      0.7162962962962963,
+      0.46875,
+      0.2037037037037037
+     ],
+     "settings": {
+      "grafico": "zocalo",
+      "ancho": 900,
+      "alto": 220
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Invitado remoto",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Fondo",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279896600,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Remoto con la palabra",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "remoto",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Remoto.1",
+      "pipeline_audio": "",
+      "slot": 1,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Zócalo",
+     "rect": [
+      0.04,
+      0.7162962962962963,
+      0.46875,
+      0.2037037037037037
+     ],
+     "settings": {
+      "grafico": "zocalo",
+      "ancho": 900,
+      "alto": 220
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Presentación",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Fondo",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279896600,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Remoto con la palabra — contenido",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "remoto_contenido",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.RemotoContenido.1",
+      "pipeline_audio": "",
+      "slot": 1,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Cámara",
+     "rect": [
+      0.74,
+      0.7,
+      0.24,
+      0.27
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Mosaico",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Fondo",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279896600,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Invitado 1",
+     "rect": [
+      0,
+      0,
+      0.5,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.1",
+      "pipeline_audio": "",
+      "slot": 1,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Invitado 2",
+     "rect": [
+      0.5,
+      0,
+      0.5,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.2",
+      "pipeline_audio": "",
+      "slot": 2,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Invitado 3",
+     "rect": [
+      0,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.3",
+      "pipeline_audio": "",
+      "slot": 3,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Invitado 4",
+     "rect": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.4",
+      "pipeline_audio": "",
+      "slot": 4,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "PDF",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Fondo",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4278190080,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_pdf",
+     "name": "PDF",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "documento": "",
+      "pagina": 1
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Placa",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_gst_fuente",
+     "name": "Cámara",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa",
+     "rect": [
+      0.0,
+      0.33333333333333337,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cierre",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Fondo",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279896600,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa de cierre",
+     "rect": [
+      0.08333333333333331,
+      0.21296296296296297,
+      0.8333333333333334,
+      0.5740740740740741
+     ],
+     "settings": {
+      "grafico": "cierre",
+      "ancho": 1600,
+      "alto": 620,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Charla",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_gst_fuente",
+     "name": "Cámara",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_chat_overlay",
+     "name": "Chat",
+     "rect": [
+      0.7,
+      0.1,
+      0.28,
+      0.8
+     ],
+     "settings": {},
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Solo cámara",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_gst_fuente",
+     "name": "Cámara",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Zócalo",
+     "rect": [
+      0.04,
+      0.7162962962962963,
+      0.46875,
+      0.2037037037037037
+     ],
+     "settings": {
+      "grafico": "zocalo",
+      "ancho": 900,
+      "alto": 220
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Mirando algo",
+   "folder": "",
+   "sources": [
+    {
+     "id": "screen_capture",
+     "name": "Pantalla",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "show_cursor": false
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Cámara",
+     "rect": [
+      0.74,
+      0.7,
+      0.24,
+      0.27
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Placa",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Pausa",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Fondo",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279896600,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Ya volvemos",
+     "rect": [
+      0.08333333333333331,
+      0.21296296296296297,
+      0.8333333333333334,
+      0.5740740740740741
+     ],
+     "settings": {
+      "grafico": "pausa",
+      "ancho": 1600,
+      "alto": 620,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Bandera",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  }
+ ],
+ "currentScene": "Espera"
+}

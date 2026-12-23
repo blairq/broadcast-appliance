@@ -25,7 +25,8 @@ Guiada {
         sugeridos: [qsTr("Buscá los mejores momentos"), qsTr("Escribí el título")],
         plantillas: {
             "streaming-juegos": [qsTr("Juego"), qsTr("Partida, cámara y chat")],
-            "entrevista": [qsTr("Podcast con invitado"), qsTr("Charla con buen audio y video para redes")]
+            "entrevista": [qsTr("Podcast con invitado"), qsTr("Charla con buen audio y video para redes")],
+            "charla-chat": [qsTr("Charla con el chat"), qsTr("Vos y los mensajes")]
         }
     })
     trabajo: ({

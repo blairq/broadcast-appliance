@@ -7,5 +7,5 @@
   "interfaz": "Maestros",
   "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "totems", "twitch"],
   "asistente": "elegir",
-  "plantillas": ["clase-hibrida", "webinar"]
+  "plantillas": ["clase-hibrida", "clase-grabada", "taller", "webinar"]
 }

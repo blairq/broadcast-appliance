@@ -1,0 +1,10 @@
+{
+ "descripcion": "The number being called, notices and videos on the TV.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "sala-espera",
+  "icono": "⌛",
+  "orden": 30
+ }
+}

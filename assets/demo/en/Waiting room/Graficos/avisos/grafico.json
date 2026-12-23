@@ -1,0 +1,47 @@
+{
+  "nombre": "Notices",
+  "descripcion": "What to know while waiting. “Waiting room” style.",
+  "categoria": "From the template",
+  "ancho": 1600,
+  "alto": 900,
+  "duracionMs": 2000,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "While you wait",
+      "ayuda": ""
+    },
+    {
+      "clave": "renglones",
+      "titulo": "Lines",
+      "tipo": "texto",
+      "porDefecto": "Have your ID ready\n‹Notice 2›\n‹Notice 3›",
+      "ayuda": "One per line, up to eight: \"text | value\"."
+    },
+    {
+      "clave": "bajada",
+      "titulo": "Subtitle",
+      "tipo": "texto",
+      "porDefecto": "‹Opening hours›",
+      "ayuda": ""
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "ayuda": "The event's color.",
+      "porDefecto": "#0f7a74"
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Milliseconds since it appeared. 0 = stays until taken off."
+    }
+  ]
+}

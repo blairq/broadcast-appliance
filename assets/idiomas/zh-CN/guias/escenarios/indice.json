@@ -112,5 +112,77 @@
   "titulo": "现场屏幕和标识",
   "icono": "⊞",
   "resumen": "现场的电视、打印的或屏幕上的二维码、活动中会变化的标牌。"
+ },
+ {
+  "id": "clase-grabada",
+  "titulo": "录播课",
+  "icono": "●",
+  "resumen": "一位老师和课件，没有学生：录好即可分享。"
+ },
+ {
+  "id": "taller",
+  "titulo": "工作坊",
+  "icono": "✂",
+  "resumen": "大家互相看得见并参与：示范、练习和分享。"
+ },
+ {
+  "id": "misa",
+  "titulo": "弥撒",
+  "icono": "✝",
+  "resumen": "读经、屏幕显示歌词的圣歌和讲道，依次进行。"
+ },
+ {
+  "id": "culto",
+  "titulo": "敬拜聚会",
+  "icono": "♫",
+  "resumen": "乐队与屏幕歌词、通知和信息分享。"
+ },
+ {
+  "id": "casamiento",
+  "titulo": "婚礼",
+  "icono": "♥",
+  "resumen": "入场、誓言和戒指，远方的家人可以观看或致意。"
+ },
+ {
+  "id": "directorio",
+  "titulo": "董事会会议",
+  "icono": "▤",
+  "resumen": "上次纪要、管理报告、待决事项和负责人。"
+ },
+ {
+  "id": "presentacion-cliente",
+  "titulo": "客户演示",
+  "icono": "◪",
+  "resumen": "用你的屏幕和摄像头展示方案并回答问题。"
+ },
+ {
+  "id": "charla-chat",
+  "titulo": "与聊天室聊天",
+  "icono": "❝",
+  "resumen": "你和观众的消息，不玩游戏。"
+ },
+ {
+  "id": "colacion",
+  "titulo": "毕业典礼",
+  "icono": "♛",
+  "resumen": "旗帜、致辞，每位毕业生的名字都显示在屏幕上。"
+ },
+ {
+  "id": "torneo",
+  "titulo": "锦标赛",
+  "icono": "⚑",
+  "resumen": "一天多场比赛：比分、赛程和积分榜。"
+ },
+ {
+  "id": "menu",
+  "titulo": "菜单和价格",
+  "icono": "☕",
+  "resumen": "店内电视上的菜单：改个价格就行。"
+ },
+ {
+  "id": "sala-espera",
+  "titulo": "候诊室",
+  "icono": "⌛",
+  "resumen": "正在叫的号码、通知和视频，都在电视上。"
  }
 ]

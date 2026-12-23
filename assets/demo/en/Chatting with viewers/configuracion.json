@@ -1,0 +1,10 @@
+{
+ "descripcion": "You and the messages from your viewers, no game.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "charla-chat",
+  "icono": "❝",
+  "orden": 26
+ }
+}

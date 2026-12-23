@@ -1,0 +1,10 @@
+{
+ "descripcion": "Tu pantalla y tu cámara para mostrar una propuesta y responder preguntas.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "presentacion-cliente",
+  "icono": "◪",
+  "orden": 25
+ }
+}

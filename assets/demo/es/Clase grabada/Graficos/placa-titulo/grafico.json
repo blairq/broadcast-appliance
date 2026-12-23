@@ -1,0 +1,41 @@
+{
+  "nombre": "Placa de título",
+  "descripcion": "La apertura de un bloque: una banda a media altura con el título y una bajada. Estilo «Cuaderno».",
+  "seVa": "al-avanzar",
+  "categoria": "De la plantilla",
+  "ancho": 1920,
+  "alto": 360,
+  "duracionMs": 2000,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Título",
+      "tipo": "texto",
+      "porDefecto": "‹Título›",
+      "ayuda": "Más de 34 caracteres se recorta."
+    },
+    {
+      "clave": "bajada",
+      "titulo": "Bajada",
+      "tipo": "texto",
+      "porDefecto": "‹Bajada›",
+      "ayuda": ""
+    },
+    {
+      "clave": "acento",
+      "titulo": "Color de acento",
+      "tipo": "color",
+      "ayuda": "El color del evento.",
+      "porDefecto": "#2563eb"
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "Cuándo se va",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Milisegundos desde que apareció. 0 = se queda hasta que lo saquen."
+    }
+  ]
+}

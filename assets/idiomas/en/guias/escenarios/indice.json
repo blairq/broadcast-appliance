@@ -112,5 +112,77 @@
   "titulo": "Room screens and signage",
   "icono": "⊞",
   "resumen": "TVs at the venue, printed or on-screen QR codes, signage that changes during the event."
+ },
+ {
+  "id": "clase-grabada",
+  "titulo": "Recorded class",
+  "icono": "●",
+  "resumen": "One teacher and their slides, no students: record it and it is ready to share."
+ },
+ {
+  "id": "taller",
+  "titulo": "Workshop",
+  "icono": "✂",
+  "resumen": "Everyone sees each other and takes part: demonstration, practice and sharing."
+ },
+ {
+  "id": "misa",
+  "titulo": "Mass",
+  "icono": "✝",
+  "resumen": "Readings, hymns with lyrics on screen and homily, in order."
+ },
+ {
+  "id": "culto",
+  "titulo": "Worship service",
+  "icono": "♫",
+  "resumen": "Band with lyrics on screen, announcements and message."
+ },
+ {
+  "id": "casamiento",
+  "titulo": "Wedding",
+  "icono": "♥",
+  "resumen": "Entrance, vows and rings, with family watching or greeting from afar."
+ },
+ {
+  "id": "directorio",
+  "titulo": "Board meeting",
+  "icono": "▤",
+  "resumen": "Previous minutes, management report, matters to decide and owners."
+ },
+ {
+  "id": "presentacion-cliente",
+  "titulo": "Client presentation",
+  "icono": "◪",
+  "resumen": "Your screen and your camera to show a proposal and answer questions."
+ },
+ {
+  "id": "charla-chat",
+  "titulo": "Chatting with viewers",
+  "icono": "❝",
+  "resumen": "You and the messages from your viewers, no game."
+ },
+ {
+  "id": "colacion",
+  "titulo": "Graduation ceremony",
+  "icono": "♛",
+  "resumen": "Flags, speeches and every graduate with their name on screen."
+ },
+ {
+  "id": "torneo",
+  "titulo": "Tournament",
+  "icono": "⚑",
+  "resumen": "Several matches in a day: scoreboard, fixtures and standings."
+ },
+ {
+  "id": "menu",
+  "titulo": "Menu and prices",
+  "icono": "☕",
+  "resumen": "The menu on your TVs: change a price and you are done."
+ },
+ {
+  "id": "sala-espera",
+  "titulo": "Waiting room",
+  "icono": "⌛",
+  "resumen": "The number being called, notices and videos on the TV."
  }
 ]
