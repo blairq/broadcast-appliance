@@ -1,0 +1,1115 @@
+{
+ "_comentario": "Los plugins de GStreamer que van en el programa pero GStreamer no revisa al arrancar: se cargan cuando algo pide uno de sus elementos (motor/APedido). Los nombres y las descripciones son los de gst-inspect-1.0. `necesita`: otros de esta lista que el plugin usa por dentro. `esquemas`: las direcciones que abre.",
+ "plugins": {
+  "aes": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "aesdec": {
+     "nombre": "aesdec",
+     "clase": "Generic/Filter",
+     "descripcion": "AES buffer decryption"
+    },
+    "aesenc": {
+     "nombre": "aesenc",
+     "clase": "Generic/Filter",
+     "descripcion": "AES buffer encryption"
+    }
+   }
+  },
+  "asfmux": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "asfmux": {
+     "nombre": "ASF muxer",
+     "clase": "Codec/Muxer",
+     "descripcion": "Muxes audio and video into an ASF stream"
+    },
+    "asfparse": {
+     "nombre": "ASF parser",
+     "clase": "Parser",
+     "descripcion": "Parses ASF"
+    },
+    "rtpasfpay": {
+     "nombre": "RTP ASF payloader",
+     "clase": "Codec/Payloader/Network",
+     "descripcion": "Payload-encodes ASF into RTP packets (MS_RTSP)"
+    }
+   }
+  },
+  "asio": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "asiosink": {
+     "nombre": "AsioSink",
+     "clase": "Source/Audio/Hardware",
+     "descripcion": "Stream audio from an audio capture device through ASIO"
+    },
+    "asiosrc": {
+     "nombre": "AsioSrc",
+     "clase": "Source/Audio/Hardware",
+     "descripcion": "Stream audio from an audio capture device through ASIO"
+    }
+   }
+  },
+  "audiolatency": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "audiolatency": {
+     "nombre": "AudioLatency",
+     "clase": "Audio/Util",
+     "descripcion": "Measures the audio latency between the source and the sink"
+    }
+   }
+  },
+  "audiovisualizers": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "spacescope": {
+     "nombre": "Stereo visualizer",
+     "clase": "Visualization",
+     "descripcion": "Simple stereo visualizer"
+    },
+    "spectrascope": {
+     "nombre": "Frequency spectrum scope",
+     "clase": "Visualization",
+     "descripcion": "Simple frequency spectrum scope"
+    },
+    "synaescope": {
+     "nombre": "Synaescope",
+     "clase": "Visualization",
+     "descripcion": "Creates video visualizations of audio input, using stereo and pitch information"
+    },
+    "wavescope": {
+     "nombre": "Waveform oscilloscope",
+     "clase": "Visualization",
+     "descripcion": "Simple waveform oscilloscope"
+    }
+   }
+  },
+  "aws": {
+   "paquete": "gst-plugin-aws",
+   "licencia": "MPL",
+   "necesita": [
+    "hlssink3",
+    "fmp4"
+   ],
+   "esquemas": [
+    "s3"
+   ],
+   "elementos": {
+    "awspolly": {
+     "nombre": "Polly",
+     "clase": "Audio/Text/Filter",
+     "descripcion": "Text to Speech filter, using AWS polly"
+    },
+    "awss3hlssink": {
+     "nombre": "S3 HLS Sink",
+     "clase": "Generic",
+     "descripcion": "Streams HLS data to S3"
+    },
+    "awss3putobjectsink": {
+     "nombre": "Amazon S3 PutObject sink",
+     "clase": "Source/Network",
+     "descripcion": "Writes an object to Amazon S3 using PutObject (mostly useful for small files)"
+    },
+    "awss3sink": {
+     "nombre": "Amazon S3 sink",
+     "clase": "Source/Network",
+     "descripcion": "Writes an object to Amazon S3"
+    },
+    "awss3src": {
+     "nombre": "Amazon S3 source",
+     "clase": "Source/Network",
+     "descripcion": "Reads an object from Amazon S3"
+    },
+    "awstranscribeparse": {
+     "nombre": "AWS transcript parser",
+     "clase": "Text/Subtitle",
+     "descripcion": "Parses AWS transcripts into timed text buffers"
+    },
+    "awstranscriber": {
+     "nombre": "Transcriber",
+     "clase": "Audio/Text/Filter",
+     "descripcion": "Speech to Text filter, using AWS transcribe"
+    },
+    "awstranscriber2": {
+     "nombre": "Transcriber",
+     "clase": "Audio/Text/Filter",
+     "descripcion": "Speech to Text filter, using AWS transcribe"
+    },
+    "awstranslate": {
+     "nombre": "Aws Translator",
+     "clase": "Text/Filter",
+     "descripcion": "Translates text"
+    },
+    "rusotos3sink": {
+     "nombre": "Amazon S3 sink",
+     "clase": "Source/Network",
+     "descripcion": "Writes an object to Amazon S3"
+    },
+    "rusotos3src": {
+     "nombre": "Amazon S3 source",
+     "clase": "Source/Network",
+     "descripcion": "Reads an object from Amazon S3"
+    }
+   }
+  },
+  "closedcaption": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "cc708overlay": {
+     "nombre": "Closed Caption overlay",
+     "clase": "Mixer/Video/Overlay/Subtitle",
+     "descripcion": "Decode cea608/cea708 data and overlay on proper position of a video buffer",
+     "entradas": [
+      "video_sink"
+     ]
+    },
+    "cccombiner": {
+     "nombre": "Closed Caption Combiner",
+     "clase": "Filter",
+     "descripcion": "Combines GstVideoCaptionMeta with video input stream"
+    },
+    "ccconverter": {
+     "nombre": "Closed Caption Converter",
+     "clase": "Filter/ClosedCaption",
+     "descripcion": "Converts Closed Captions between different formats"
+    },
+    "ccextractor": {
+     "nombre": "Closed Caption Extractor",
+     "clase": "Filter",
+     "descripcion": "Extract GstVideoCaptionMeta from input stream"
+    },
+    "cea608mux": {
+     "nombre": "Closed Caption Muxer",
+     "clase": "Aggregator",
+     "descripcion": "Combines raw 608 streams"
+    },
+    "h264ccextractor": {
+     "nombre": "H.264 Closed Caption Extractor",
+     "clase": "Codec/Video/Filter",
+     "descripcion": "Extract GstVideoCaptionMeta from input H.264 stream"
+    },
+    "h264ccinserter": {
+     "nombre": "H.264 Closed Caption Inserter",
+     "clase": "Codec/Video/Filter",
+     "descripcion": "Insert closed caption data to H.264 streams"
+    },
+    "h265ccextractor": {
+     "nombre": "H.265 Closed Caption Extractor",
+     "clase": "Codec/Video/Filter",
+     "descripcion": "Extract GstVideoCaptionMeta from input H.265 stream"
+    },
+    "h265ccinserter": {
+     "nombre": "H.265 Closed Caption Inserter",
+     "clase": "Codec/Video/Filter",
+     "descripcion": "Insert closed caption data to H.265 streams"
+    },
+    "line21decoder": {
+     "nombre": "Line 21 CC Decoder",
+     "clase": "Filter/Video/ClosedCaption",
+     "descripcion": "Extract line21 CC from SD video streams"
+    },
+    "line21encoder": {
+     "nombre": "Line 21 CC Encoder",
+     "clase": "Filter/Video/ClosedCaption",
+     "descripcion": "Inject line21 CC in SD video streams"
+    }
+   }
+  },
+  "dtls": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "BSD",
+   "elementos": {
+    "dtlsdec": {
+     "nombre": "DTLS Decoder",
+     "clase": "Decoder/Network/DTLS",
+     "descripcion": "Decodes DTLS packets"
+    },
+    "dtlsenc": {
+     "nombre": "DTLS Encoder",
+     "clase": "Encoder/Network/DTLS",
+     "descripcion": "Encodes packets with DTLS"
+    },
+    "dtlssrtpdec": {
+     "nombre": "DTLS-SRTP Decoder",
+     "clase": "Decoder/Network/DTLS/SRTP",
+     "descripcion": "Decodes SRTP packets with a key received from DTLS"
+    },
+    "dtlssrtpdemux": {
+     "nombre": "DTLS SRTP Demultiplexer",
+     "clase": "DTLS/SRTP/Demux",
+     "descripcion": "Demultiplexes DTLS and SRTP packets"
+    },
+    "dtlssrtpenc": {
+     "nombre": "DTLS-SRTP Encoder",
+     "clase": "Encoder/Network/DTLS/SRTP",
+     "descripcion": "Encodes SRTP packets with a key received from DTLS"
+    }
+   }
+  },
+  "dvbsubenc": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "dvbsubenc": {
+     "nombre": "DVB subtitle encoder",
+     "clase": "Codec/Decoder/Video",
+     "descripcion": "Encodes AYUV video frames streams into DVB subtitles"
+    }
+   }
+  },
+  "elevenlabs": {
+   "paquete": "gst-plugin-elevenlabs",
+   "licencia": "MPL",
+   "elementos": {
+    "elevenlabssynthesizer": {
+     "nombre": "Synthesizer",
+     "clase": "Audio/Text/Filter",
+     "descripcion": "Text to Speech filter, using ElevenLabs"
+    }
+   }
+  },
+  "fmp4": {
+   "paquete": "gst-plugin-fmp4",
+   "licencia": "MPL",
+   "elementos": {
+    "cmafmux": {
+     "nombre": "CMAFMux",
+     "clase": "Codec/Muxer",
+     "descripcion": "CMAF fragmented MP4 muxer"
+    },
+    "dashmp4mux": {
+     "nombre": "DASHMP4Mux",
+     "clase": "Codec/Muxer",
+     "descripcion": "DASH fragmented MP4 muxer"
+    },
+    "isofmp4mux": {
+     "nombre": "ISOFMP4Mux",
+     "clase": "Codec/Muxer",
+     "descripcion": "ISO fragmented MP4 muxer"
+    },
+    "onviffmp4mux": {
+     "nombre": "ONVIFFMP4Mux",
+     "clase": "Codec/Muxer",
+     "descripcion": "ONVIF fragmented MP4 muxer"
+    }
+   }
+  },
+  "ges": {
+   "paquete": "gst-editing-services",
+   "licencia": "LGPL",
+   "necesita": [
+    "nle"
+   ],
+   "esquemas": [
+    "ges"
+   ],
+   "elementos": {
+    "gesdemux": {
+     "nombre": "GStreamer Editing Services based 'demuxer'",
+     "clase": "Codec/Demux/Editing",
+     "descripcion": "Demuxer for complex timeline file formats using GES."
+    },
+    "gessrc": {
+     "nombre": "GStreamer Editing Services based 'source'",
+     "clase": "Codec/Source/Editing",
+     "descripcion": "Source for GESTimeline."
+    }
+   }
+  },
+  "gif": {
+   "paquete": "gst-plugin-gif",
+   "licencia": "MIT/X11",
+   "elementos": {
+    "gifenc": {
+     "nombre": "GIF encoder",
+     "clase": "Encoder/Video",
+     "descripcion": "GIF encoder"
+    }
+   }
+  },
+  "goom": {
+   "paquete": "gst-plugins-good",
+   "licencia": "LGPL",
+   "elementos": {
+    "goom": {
+     "nombre": "GOOM: what a GOOM!",
+     "clase": "Visualization",
+     "descripcion": "Takes frames of data and outputs video frames using the GOOM filter"
+    }
+   }
+  },
+  "goom2k1": {
+   "paquete": "gst-plugins-good",
+   "licencia": "LGPL",
+   "elementos": {
+    "goom2k1": {
+     "nombre": "GOOM: what a GOOM! 2k1 edition",
+     "clase": "Visualization",
+     "descripcion": "Takes frames of data and outputs video frames using the GOOM 2k1 filter"
+    }
+   }
+  },
+  "hlsmultivariantsink": {
+   "paquete": "gst-plugin-hlsmultivariantsink",
+   "licencia": "MPL",
+   "necesita": [
+    "hlssink3",
+    "fmp4"
+   ],
+   "elementos": {
+    "hlsmultivariantsink": {
+     "nombre": "HTTP Live Streaming sink",
+     "clase": "Sink/Muxer",
+     "descripcion": "HTTP Live Streaming sink"
+    }
+   }
+  },
+  "hlssink3": {
+   "paquete": "gst-plugin-hlssink3",
+   "licencia": "MPL",
+   "necesita": [
+    "fmp4"
+   ],
+   "elementos": {
+    "hlscmafsink": {
+     "nombre": "HTTP Live Streaming CMAF Sink",
+     "clase": "Sink/Muxer",
+     "descripcion": "HTTP Live Streaming CMAF Sink"
+    },
+    "hlssink3": {
+     "nombre": "HTTP Live Streaming sink",
+     "clase": "Sink/Muxer",
+     "descripcion": "HTTP Live Streaming sink"
+    }
+   }
+  },
+  "insertbin": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "insertbin": {
+     "nombre": "Insert Bin",
+     "clase": "Generic/Bin/Filter",
+     "descripcion": "Auto-links filter style elements insertally"
+    }
+   }
+  },
+  "ipcpipeline": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "ipcpipelinesink": {
+     "nombre": "Inter-process Pipeline Sink",
+     "clase": "Sink",
+     "descripcion": "Allows splitting and continuing a pipeline in another process"
+    },
+    "ipcpipelinesrc": {
+     "nombre": "Inter-process Pipeline Source",
+     "clase": "Source",
+     "descripcion": "Continues a split pipeline from another process"
+    },
+    "ipcslavepipeline": {
+     "nombre": "Inter-process slave pipeline",
+     "clase": "Generic/Bin/Slave",
+     "descripcion": "Contains the slave part of an inter-process pipeline"
+    }
+   }
+  },
+  "jack": {
+   "paquete": "gst-plugins-good",
+   "licencia": "LGPL",
+   "elementos": {
+    "jackaudiosink": {
+     "nombre": "Audio Sink (Jack)",
+     "clase": "Sink/Audio",
+     "descripcion": "Output audio to a JACK server"
+    },
+    "jackaudiosrc": {
+     "nombre": "Audio Source (Jack)",
+     "clase": "Source/Audio",
+     "descripcion": "Captures audio from a JACK server"
+    }
+   }
+  },
+  "json": {
+   "paquete": "gst-plugin-json",
+   "licencia": "MPL",
+   "elementos": {
+    "jsongstenc": {
+     "nombre": "GStreamer buffers to JSON",
+     "clase": "Encoder/JSON",
+     "descripcion": "Wraps buffers containing any valid top-level JSON structures into higher level JSON objects, and outputs those as ndjson"
+    },
+    "jsongstparse": {
+     "nombre": "JSON GStreamer parser",
+     "clase": "Parser/JSON",
+     "descripcion": "Parses ndjson as output by jsongstenc"
+    }
+   }
+  },
+  "mp4": {
+   "paquete": "gst-plugin-mp4",
+   "licencia": "MPL",
+   "elementos": {
+    "isomp4mux": {
+     "nombre": "ISOMP4Mux",
+     "clase": "Codec/Muxer",
+     "descripcion": "ISO MP4 muxer"
+    },
+    "onvifmp4mux": {
+     "nombre": "ONVIFMP4Mux",
+     "clase": "Codec/Muxer",
+     "descripcion": "ONVIF MP4 muxer"
+    }
+   }
+  },
+  "mpegtslive": {
+   "paquete": "gst-plugin-mpegtslive",
+   "licencia": "MPL",
+   "elementos": {
+    "mpegtslivesrc": {
+     "nombre": "MpegTsLiveSource",
+     "clase": "Network",
+     "descripcion": "Wrap MPEG-TS sources and provide a live clock"
+    }
+   }
+  },
+  "mse": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "esquemas": [
+    "mse"
+   ],
+   "elementos": {
+    "msesrc": {
+     "nombre": "MseSrc",
+     "clase": "Generic/Source",
+     "descripcion": "Implements a GStreamer Source for the gstreamer-mse API"
+    }
+   }
+  },
+  "ndi": {
+   "paquete": "gst-plugin-ndi",
+   "licencia": "MPL",
+   "elementos": {
+    "ndisink": {
+     "nombre": "NewTek NDI Sink",
+     "clase": "Sink/Audio/Video",
+     "descripcion": "NewTek NDI Sink"
+    },
+    "ndisinkcombiner": {
+     "nombre": "NewTek NDI Sink Combiner",
+     "clase": "Combiner/Audio/Video",
+     "descripcion": "NewTek NDI sink audio/video combiner"
+    },
+    "ndisrc": {
+     "nombre": "NewTek NDI Source",
+     "clase": "Source/Audio/Video/Network",
+     "descripcion": "NewTek NDI Source"
+    },
+    "ndisrcdemux": {
+     "nombre": "NewTek NDI Source Demuxer",
+     "clase": "Demuxer/Audio/Video",
+     "descripcion": "NewTek NDI source demuxer"
+    }
+   }
+  },
+  "netsim": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "netsim": {
+     "nombre": "Network Simulator",
+     "clase": "Filter/Network",
+     "descripcion": "An element that simulates network jitter, packet loss and packet duplication"
+    }
+   }
+  },
+  "nice": {
+   "paquete": "libnice",
+   "licencia": "LGPL",
+   "elementos": {
+    "nicesink": {
+     "nombre": "ICE sink",
+     "clase": "Sink",
+     "descripcion": "Interactive UDP connectivity establishment"
+    },
+    "nicesrc": {
+     "nombre": "ICE source",
+     "clase": "Source",
+     "descripcion": "Interactive UDP connectivity establishment"
+    }
+   }
+  },
+  "nle": {
+   "paquete": "gst-editing-services",
+   "licencia": "LGPL",
+   "elementos": {
+    "nlecomposition": {
+     "nombre": "GNonLin Composition",
+     "clase": "Filter/Editor",
+     "descripcion": "Combines NLE objects"
+    },
+    "nleoperation": {
+     "nombre": "GNonLin Operation",
+     "clase": "Filter/Editor",
+     "descripcion": "Encapsulates filters/effects for use with NLE Objects"
+    },
+    "nlesource": {
+     "nombre": "GNonLin Source",
+     "clase": "Filter/Editor",
+     "descripcion": "Manages source elements"
+    },
+    "nleurisource": {
+     "nombre": "GNonLin URI Source",
+     "clase": "Filter/Editor",
+     "descripcion": "High-level URI Source element"
+    }
+   }
+  },
+  "originalbuffer": {
+   "paquete": "gst-plugin-originalbuffer",
+   "licencia": "MPL",
+   "elementos": {
+    "originalbufferrestore": {
+     "nombre": "Original Buffer Restore",
+     "clase": "Generic",
+     "descripcion": "Restores a reference to the buffer in a meta"
+    },
+    "originalbuffersave": {
+     "nombre": "Original Buffer Save",
+     "clase": "Generic",
+     "descripcion": "Saves a reference to the buffer in a meta"
+    }
+   }
+  },
+  "proxy": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "proxysink": {
+     "nombre": "Proxy Sink",
+     "clase": "Sink",
+     "descripcion": "Proxy source for internal process communication"
+    },
+    "proxysrc": {
+     "nombre": "Proxy source",
+     "clase": "Source",
+     "descripcion": "Proxy source for internal process communication"
+    }
+   }
+  },
+  "quinn": {
+   "paquete": "gst-plugin-quinn",
+   "licencia": "MPL",
+   "elementos": {
+    "quinnquicdemux": {
+     "nombre": "Quinn QUIC De-multiplexer",
+     "clase": "Source/Network/QUIC",
+     "descripcion": "Demultiplexes multiple streams and datagram for QUIC"
+    },
+    "quinnquicmux": {
+     "nombre": "Quinn QUIC Multiplexer",
+     "clase": "Source/Network/QUIC",
+     "descripcion": "Multiplexes multiple streams and datagram for QUIC"
+    },
+    "quinnquicsink": {
+     "nombre": "Quinn QUIC Sink",
+     "clase": "Source/Network/QUIC",
+     "descripcion": "Send data over the network via QUIC"
+    },
+    "quinnquicsrc": {
+     "nombre": "Quinn QUIC Source",
+     "clase": "Source/Network/QUIC",
+     "descripcion": "Receive data over the network via QUIC"
+    },
+    "quinnroqdemux": {
+     "nombre": "Quinn RTP over QUIC Demultiplexer",
+     "clase": "Source/Network/QUIC",
+     "descripcion": "Demultiplexes multiple RTP streams over QUIC"
+    },
+    "quinnroqmux": {
+     "nombre": "Quinn RTP over QUIC Multiplexer",
+     "clase": "Source/Network/QUIC",
+     "descripcion": "Multiplexes multiple RTP streams over QUIC"
+    },
+    "quinnwtclientsrc": {
+     "nombre": "Quinn WebTransport Client Source",
+     "clase": "Source/Network/QUIC",
+     "descripcion": "Receive data over the network via WebTransport"
+    },
+    "quinnwtserversink": {
+     "nombre": "Quinn WebTransport Server Sink",
+     "clase": "Source/Network/WebTransport",
+     "descripcion": "Send data over the network via WebTransport"
+    }
+   }
+  },
+  "raptorq": {
+   "paquete": "gst-plugin-raptorq",
+   "licencia": "MPL",
+   "elementos": {
+    "raptorqdec": {
+     "nombre": "RTP RaptorQ FEC Decoder",
+     "clase": "RTP RaptorQ FEC Decoding",
+     "descripcion": "Performs FEC using RaptorQ (RFC6681, RFC6682)"
+    },
+    "raptorqenc": {
+     "nombre": "RTP RaptorQ FEC Encoder",
+     "clase": "RTP RaptorQ FEC Encoding",
+     "descripcion": "Performs FEC using RaptorQ (RFC6681, RFC6682)"
+    }
+   }
+  },
+  "rav1e": {
+   "paquete": "gst-plugin-rav1e",
+   "licencia": "MIT/X11",
+   "elementos": {
+    "rav1enc": {
+     "nombre": "rav1e AV1 encoder",
+     "clase": "Encoder/Video",
+     "descripcion": "rav1e AV1 encoder"
+    }
+   }
+  },
+  "regex": {
+   "paquete": "gst-plugin-regex",
+   "licencia": "MPL",
+   "elementos": {
+    "regex": {
+     "nombre": "Regular Expression processor",
+     "clase": "Text/Filter",
+     "descripcion": "Applies operations according to regular expressions"
+    }
+   }
+  },
+  "rsanalytics": {
+   "paquete": "gst-plugin-analytics",
+   "licencia": "MPL-2.0",
+   "elementos": {
+    "onvifmeta2relationmeta": {
+     "nombre": "ONVIF metadata to relation metadata",
+     "clase": "Metadata",
+     "descripcion": "Convert ONVIF metadata to relation metadata"
+    },
+    "relationmeta2onvifmeta": {
+     "nombre": "Relation metadata to ONVIF metadata",
+     "clase": "Metadata",
+     "descripcion": "Convert relation metadata to ONVIF metadata"
+    }
+   }
+  },
+  "rstracers": {
+   "paquete": "gst-plugin-tracers",
+   "licencia": "MPL",
+   "elementos": {
+    "buffer-lateness": {
+     "nombre": "Buffer lateness",
+     "clase": "Tracer",
+     "descripcion": "Records how late each buffer reaches the sinks (GST_TRACERS)"
+    },
+    "pad-push-timings": {
+     "nombre": "Pad push timings",
+     "clase": "Tracer",
+     "descripcion": "Records how long each pad push takes (GST_TRACERS)"
+    },
+    "pcap-writer": {
+     "nombre": "PCAP writer",
+     "clase": "Tracer",
+     "descripcion": "Writes the RTP buffers of a pipeline to a pcap file (GST_TRACERS)"
+    },
+    "queue-levels": {
+     "nombre": "Queue levels",
+     "clase": "Tracer",
+     "descripcion": "Records the fill level of every queue (GST_TRACERS)"
+    }
+   }
+  },
+  "rswebrtc": {
+   "paquete": "gst-plugin-webrtc",
+   "licencia": "MPL-2.0",
+   "necesita": [
+    "webrtc",
+    "nice",
+    "dtls",
+    "sctp"
+   ],
+   "esquemas": [
+    "gstjanusvr",
+    "gstjanusvrs",
+    "gstwebrtc",
+    "gstwebrtcs"
+   ],
+   "elementos": {
+    "awskvswebrtcsink": {
+     "nombre": "AwsKvsWebRTCSink",
+     "clase": "Sink/Network/WebRTC",
+     "descripcion": "WebRTC sink with kinesis video streams signaller"
+    },
+    "janusvrwebrtcsink": {
+     "nombre": "JanusVRWebRTCSink",
+     "clase": "Sink/Network/WebRTC",
+     "descripcion": "WebRTC sink with Janus Video Room signaller"
+    },
+    "janusvrwebrtcsrc": {
+     "nombre": "JanusVRWebRTCSrc",
+     "clase": "Source/Network/WebRTC",
+     "descripcion": "WebRTC source with Janus Video Room signaller"
+    },
+    "livekitwebrtcsink": {
+     "nombre": "LiveKitWebRTCSink",
+     "clase": "Sink/Network/WebRTC",
+     "descripcion": "WebRTC sink with LiveKit signaller"
+    },
+    "livekitwebrtcsrc": {
+     "nombre": "LiveKitWebRTCSrc",
+     "clase": "Source/Network/WebRTC",
+     "descripcion": "WebRTC source with LiveKit signaller"
+    },
+    "webrtcsink": {
+     "nombre": "WebRTCSink",
+     "clase": "Sink/Network/WebRTC",
+     "descripcion": "WebRTC sink with custom protocol signaller"
+    },
+    "webrtcsrc": {
+     "nombre": "WebRTCSrc",
+     "clase": "Source/Network/WebRTC",
+     "descripcion": "WebRTC src"
+    },
+    "whipclientsink": {
+     "nombre": "WhipWebRTCSink",
+     "clase": "Sink/Network/WebRTC",
+     "descripcion": "WebRTC sink with WHIP client signaller"
+    },
+    "whipserversrc": {
+     "nombre": "WhipServerSrc",
+     "clase": "Source/Network/WebRTC",
+     "descripcion": "WebRTC source element using WHIP Server as the signaller"
+    }
+   }
+  },
+  "rtspclientsink": {
+   "paquete": "gst-rtsp-server",
+   "licencia": "LGPL",
+   "elementos": {
+    "rtspclientsink": {
+     "nombre": "RTSP RECORD client",
+     "clase": "Sink/Network",
+     "descripcion": "Send data over the network via RTSP RECORD(RFC 2326)"
+    }
+   }
+  },
+  "sbc": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "sbcdec": {
+     "nombre": "Bluetooth SBC audio decoder",
+     "clase": "Codec/Decoder/Audio",
+     "descripcion": "Decode an SBC audio stream"
+    },
+    "sbcenc": {
+     "nombre": "Bluetooth SBC audio encoder",
+     "clase": "Codec/Encoder/Audio",
+     "descripcion": "Encode an SBC audio stream"
+    }
+   }
+  },
+  "sctp": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "BSD",
+   "elementos": {
+    "sctpdec": {
+     "nombre": "SCTP Decoder",
+     "clase": "Decoder/Network/SCTP",
+     "descripcion": "Decodes packets with SCTP"
+    },
+    "sctpenc": {
+     "nombre": "SCTP Encoder",
+     "clase": "Encoder/Network/SCTP",
+     "descripcion": "Encodes packets with SCTP"
+    }
+   }
+  },
+  "siren": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "sirendec": {
+     "nombre": "Siren Decoder element",
+     "clase": "Codec/Decoder/Audio",
+     "descripcion": "Decode streams encoded with the Siren7 codec into 16bit PCM"
+    },
+    "sirenenc": {
+     "nombre": "Siren Encoder element",
+     "clase": "Codec/Encoder/Audio",
+     "descripcion": "Encode 16bit PCM streams into the Siren7 codec"
+    }
+   }
+  },
+  "streamgrouper": {
+   "paquete": "gst-plugin-streamgrouper",
+   "licencia": "MPL",
+   "elementos": {
+    "streamgrouper": {
+     "nombre": "Stream Grouping Filter",
+     "clase": "Generic",
+     "descripcion": "Modifies all input streams to use the same group-id"
+    }
+   }
+  },
+  "svtav1": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "svtav1enc": {
+     "nombre": "SvtAv1Enc",
+     "clase": "Codec/Encoder/Video",
+     "descripcion": "Scalable Video Technology for AV1 Encoder (SVT-AV1 Encoder)"
+    }
+   }
+  },
+  "switchbin": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "switchbin": {
+     "nombre": "switchbin",
+     "clase": "Generic/Bin",
+     "descripcion": "Switch between sub-pipelines (paths) based on input caps"
+    }
+   }
+  },
+  "textahead": {
+   "paquete": "gst-plugin-textahead",
+   "licencia": "MPL",
+   "elementos": {
+    "textahead": {
+     "nombre": "Text Ahead",
+     "clase": "Text/Filter",
+     "descripcion": "Display upcoming text buffers ahead"
+    }
+   }
+  },
+  "textwrap": {
+   "paquete": "gst-plugin-textwrap",
+   "licencia": "MPL",
+   "elementos": {
+    "textwrap": {
+     "nombre": "Text Wrapper",
+     "clase": "Text/Filter",
+     "descripcion": "Breaks text into fixed-size lines, with optional hyphenation"
+    }
+   }
+  },
+  "threadshare": {
+   "paquete": "gst-plugin-threadshare",
+   "licencia": "LGPL",
+   "elementos": {
+    "ts-appsrc": {
+     "nombre": "Thread-sharing app source",
+     "clase": "Source/Generic",
+     "descripcion": "Thread-sharing app source"
+    },
+    "ts-audiotestsrc": {
+     "nombre": "Thread-sharing audio test source",
+     "clase": "Source/Test",
+     "descripcion": "Thread-sharing audio test source"
+    },
+    "ts-blocking-adapter": {
+     "nombre": "Thread-sharing blocking adapter",
+     "clase": "Generic",
+     "descripcion": "Converts a blocking downstream branch into an async backpressure"
+    },
+    "ts-input-selector": {
+     "nombre": "Thread-sharing input selector",
+     "clase": "Generic",
+     "descripcion": "Simple input selector element"
+    },
+    "ts-intersink": {
+     "nombre": "Thread-sharing inter sink",
+     "clase": "Sink/Generic",
+     "descripcion": "Thread-sharing inter-pipelines sink"
+    },
+    "ts-intersrc": {
+     "nombre": "Thread-sharing inter source",
+     "clase": "Source/Generic",
+     "descripcion": "Thread-sharing inter-pipelines source"
+    },
+    "ts-jitterbuffer": {
+     "nombre": "Thread-sharing jitterbuffer",
+     "clase": "Generic",
+     "descripcion": "Simple jitterbuffer"
+    },
+    "ts-proxysink": {
+     "nombre": "Thread-sharing proxy sink",
+     "clase": "Sink/Generic",
+     "descripcion": "Thread-sharing proxy sink"
+    },
+    "ts-proxysrc": {
+     "nombre": "Thread-sharing proxy source",
+     "clase": "Source/Generic",
+     "descripcion": "Thread-sharing proxy source"
+    },
+    "ts-queue": {
+     "nombre": "Thread-sharing queue",
+     "clase": "Generic",
+     "descripcion": "Simple data queue"
+    },
+    "ts-rtpdtmfsrc": {
+     "nombre": "Thread-sharing RTP DTMF source",
+     "clase": "Source/Network/RTP",
+     "descripcion": "Thread-sharing RTP DTMF packet (RFC2833) source"
+    },
+    "ts-tcpclientsrc": {
+     "nombre": "Thread-sharing TCP client source",
+     "clase": "Source/Network",
+     "descripcion": "Receives data over the network via TCP"
+    },
+    "ts-udpsink": {
+     "nombre": "Thread-sharing UDP sink",
+     "clase": "Sink/Network",
+     "descripcion": "Thread-sharing UDP sink"
+    },
+    "ts-udpsrc": {
+     "nombre": "Thread-sharing UDP source",
+     "clase": "Source/Network",
+     "descripcion": "Receives data over the network via UDP"
+    }
+   }
+  },
+  "togglerecord": {
+   "paquete": "gst-plugin-togglerecord",
+   "licencia": "MPL",
+   "elementos": {
+    "togglerecord": {
+     "nombre": "Toggle Record",
+     "clase": "Generic",
+     "descripcion": "Valve that ensures multiple streams start/end at the same time. If the input comes from a live stream, when not recording it will be dropped. If it comes from a non-live stream, when not recording it will be blocked."
+    }
+   }
+  },
+  "transcode": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "transcodebin": {
+     "nombre": "Transcode Bin",
+     "clase": "Generic/Bin/Encoding",
+     "descripcion": "Autoplug and transcoder a stream"
+    },
+    "uritranscodebin": {
+     "nombre": "URITranscode Bin",
+     "clase": "Generic/Bin/Encoding",
+     "descripcion": "Autoplug and transcoder media from uris"
+    }
+   }
+  },
+  "uriplaylistbin": {
+   "paquete": "gst-plugin-uriplaylistbin",
+   "licencia": "MPL",
+   "elementos": {
+    "uriplaylistbin": {
+     "nombre": "Playlist Source",
+     "clase": "Generic/Source",
+     "descripcion": "Sequentially play uri streams"
+    }
+   }
+  },
+  "webrtc": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "necesita": [
+    "nice",
+    "dtls",
+    "sctp"
+   ],
+   "elementos": {
+    "webrtcbin": {
+     "nombre": "WebRTC Bin",
+     "clase": "Filter/Network/WebRTC",
+     "descripcion": "A bin for webrtc connections"
+    }
+   }
+  },
+  "webrtcdsp": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "LGPL",
+   "elementos": {
+    "webrtcdsp": {
+     "nombre": "Voice Processor (AGC, AEC, filters, etc.)",
+     "clase": "Generic/Audio",
+     "descripcion": "Pre-processes voice with WebRTC Audio Processing Library"
+    },
+    "webrtcechoprobe": {
+     "nombre": "Acoustic Echo Canceller probe",
+     "clase": "Generic/Audio",
+     "descripcion": "Gathers playback buffers for webrtcdsp"
+    }
+   }
+  },
+  "webrtchttp": {
+   "paquete": "gst-plugin-webrtchttp",
+   "licencia": "MPL",
+   "necesita": [
+    "webrtc",
+    "nice",
+    "dtls",
+    "sctp"
+   ],
+   "elementos": {
+    "whepsrc": {
+     "nombre": "WHEP Source Bin",
+     "clase": "Source/Network/WebRTC",
+     "descripcion": "A bin to stream media using the WebRTC HTTP Egress Protocol (WHEP)"
+    },
+    "whipsink": {
+     "nombre": "WHIP Sink Bin",
+     "clase": "Sink/Network/WebRTC",
+     "descripcion": "A bin to stream RTP media using the WebRTC HTTP Ingestion Protocol (WHIP)"
+    }
+   }
+  },
+  "x265": {
+   "paquete": "gst-plugins-bad",
+   "licencia": "GPL",
+   "elementos": {
+    "x265enc": {
+     "nombre": "x265enc",
+     "clase": "Codec/Encoder/Video",
+     "descripcion": "H265 Encoder"
+    }
+   }
+  },
+  "xingmux": {
+   "paquete": "gst-plugins-good",
+   "licencia": "LGPL",
+   "elementos": {
+    "xingmux": {
+     "nombre": "MP3 Xing muxer",
+     "clase": "Formatter/Muxer/Metadata",
+     "descripcion": "Adds a Xing header to the beginning of a VBR MP3 file"
+    }
+   }
+  },
+  "y4menc": {
+   "paquete": "gst-plugins-good",
+   "licencia": "LGPL",
+   "elementos": {
+    "y4menc": {
+     "nombre": "YUV4MPEG video encoder",
+     "clase": "Codec/Encoder/Video",
+     "descripcion": "Encodes a YUV frame into the yuv4mpeg format (mjpegtools)"
+    }
+   }
+  }
+ }
+}

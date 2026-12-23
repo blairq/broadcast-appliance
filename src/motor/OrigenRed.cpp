@@ -2,6 +2,7 @@
 // src/motor/OrigenRed.cpp — ver OrigenRed.hpp
 // ============================================================================
 #include "OrigenRed.hpp"
+#include "APedido.hpp"
 #include "diag/Utf8.hpp"
 #include "i18n/I18nTexto.hpp"
 
@@ -208,6 +209,7 @@ void armar(Origen& o) {
         " ba_dec.audio_0 ! queue ! audioconvert ! intersink producer-name=" + conComillasGst(o.prefijo + ":audio") +
         " sync=false event-types=\"<>\"";
     GError* e = nullptr;
+    asegurarCadena(o.uri); // la dirección puede ser de un plugin a pedido (s3://…)
     GstElement* p = gst_parse_launch(d.c_str(), &e);
     if (e != nullptr) {
         registrar(Nivel::Aviso, llenar(traducir("motor", "origen %1: %2"), {o.uri, ba::diag::utf8Valido(e->message)}));

@@ -16,6 +16,8 @@
 
 #if defined(BA_HAVE_GST)
 #include <gst/gst.h>
+
+#include "APedido.hpp"
 #endif
 
 namespace ba::app::video {
@@ -51,7 +53,9 @@ const Elemento kElementos[] = {
     {"audiomixer", QT_TRANSLATE_NOOP("gstreamer", "motor: mezcla de audio"), false},
     {"compositor", QT_TRANSLATE_NOOP("gstreamer", "motor: composición (CPU)"), false},
     {"glvideomixer", QT_TRANSLATE_NOOP("gstreamer", "motor: composición (placa)"), false},
+    {"cccombiner", QT_TRANSLATE_NOOP("gstreamer", "subtítulos 608/708"), false},
     {"tttocea608", QT_TRANSLATE_NOOP("gstreamer", "subtítulos 608"), false},
+    {"h264ccinserter", QT_TRANSLATE_NOOP("gstreamer", "subtítulos en H.264"), false},
     {"rtmp2sink", QT_TRANSLATE_NOOP("gstreamer", "transmitir (RTMP)"), false},
     {"srtsink", QT_TRANSLATE_NOOP("gstreamer", "transmitir por SRT"), false},
     {"splitmuxsink", QT_TRANSLATE_NOOP("gstreamer", "grabación en tramos"), false},
@@ -63,7 +67,9 @@ nlohmann::json revisarElementosGst() {
 #if defined(BA_HAVE_GST)
     for (const auto& e : kElementos) {
         GstElementFactory* f = gst_is_initialized() ? gst_element_factory_find(e.nombre) : nullptr;
-        out.push_back({{"elemento", e.nombre}, {"para", ba::i18n::traducir("gstreamer", e.para)}, {"esta", f != nullptr}, {"imprescindible", e.imprescindible}});
+        // Los que se cargan a pedido están, aunque todavía no estén en el registro.
+        const bool esta = f != nullptr || (gst_is_initialized() && motor::elementosAPedido().count(e.nombre) != 0);
+        out.push_back({{"elemento", e.nombre}, {"para", ba::i18n::traducir("gstreamer", e.para)}, {"esta", esta}, {"imprescindible", e.imprescindible}});
         if (f != nullptr) gst_object_unref(f);
     }
 #endif

@@ -80778,8 +80778,8 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
     </message>
     <message>
         <location line="+4"/>
-        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas.</source>
-        <translation>程序自带的 GStreamer 视频模块目录，附带中文文档（用途以及在直播中的用法）。不带参数：按类别汇总。`buscar`：按关键词（中文或英文，匹配名称、标题或描述）。`categoria`：某一类别的模块。`elemento`：单个模块的全部信息（类、许可证、包）及其属性。`tarjeta` 表示是否可作为滤镜卡片（video_tarjeta_agregar，类型 gst）；`mezcla` 表示是否合并多个输入（`entradas`：其 pad 模板，按需或固定）：作为工作室的 GStreamer 混合使用（video_tarjeta_agregar，类型 mezcla，带 `elemento`）。其余为来源或输出。</translation>
+        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas. `todos`: busca en TODO GStreamer, no solo en video (voz a texto y texto a voz en la nube, WebRTC, WHIP, SRT, QUIC, HLS, contenedores…), para usarlo en un pipeline; sin `buscar`, lista los que se cargan recién cuando se piden.</source>
+        <translation>程序自带的 GStreamer 视频模块目录，附带中文文档（用途以及在直播中的用法）。不带参数：按类别汇总。`buscar`：按关键词（中文或英文，匹配名称、标题或描述）。`categoria`：某一类别的模块。`elemento`：单个模块的全部信息（类、许可证、包）及其属性。`tarjeta` 表示是否可作为滤镜卡片（video_tarjeta_agregar，类型 gst）；`mezcla` 表示是否合并多个输入（`entradas`：其 pad 模板，按需或固定）：作为工作室的 GStreamer 混合使用（video_tarjeta_agregar，类型 mezcla，带 `elemento`）。其余为来源或输出。`todos`：在整个 GStreamer 中搜索，而不仅限于视频（云端语音转文字和文字转语音、WebRTC、WHIP、SRT、QUIC、HLS、封装格式…），以便在管道中使用；不带 `buscar` 时，列出仅在被请求时才加载的元素。</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -80790,6 +80790,10 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
         <location line="+1"/>
         <source>solo los de varias entradas (van como mezcla)</source>
         <translation>仅限多输入模块（作为混合使用）</translation>
+    </message>
+    <message>
+        <source>cualquier elemento de GStreamer, no solo los de video</source>
+        <translation>任意 GStreamer 元素，不仅限于视频</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -91094,6 +91098,14 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <location line="+95"/>
         <source>no está el elemento «%1» (filtro %2): pasa sin él</source>
         <translation>元素「%1」不可用（滤镜 %2）：跳过该元素直接通过</translation>
+    </message>
+    <message>
+        <source>GStreamer: el plugin «%1» no se pudo cargar: %2</source>
+        <translation>GStreamer：无法加载插件“%1”：%2</translation>
+    </message>
+    <message>
+        <source>GStreamer: plugin «%1» cargado a pedido (%2 ms)</source>
+        <translation>GStreamer：已按需加载插件“%1”（%2 毫秒）</translation>
     </message>
     <message>
         <location line="+35"/>

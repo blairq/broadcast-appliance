@@ -2,6 +2,7 @@
 // src/motor/BancoSr.cpp — ver BancoSr.hpp
 // ============================================================================
 #include "BancoSr.hpp"
+#include "APedido.hpp"
 #include "diag/Utf8.hpp"
 #include "i18n/I18nTexto.hpp"
 
@@ -99,12 +100,10 @@ std::string conComillas(const std::string& v) {
 MedidaSr medirSuperRes(const CandidatoSr& c, int ancho, int alto, int fpsN, int fpsD, double segundos, double esperaMax,
                        const std::atomic<bool>* cancelar) {
     MedidaSr m;
-    GstElementFactory* f = gst_element_factory_find(c.elemento.c_str());
-    if (f == nullptr) {
+    if (!asegurarElemento(c.elemento)) {
         m.error = llenar(traducir("motor", "GStreamer no tiene el elemento «%1»"), {c.elemento});
         return m;
     }
-    gst_object_unref(f);
     std::string props;
     for (const auto& [k, v] : c.propiedades) props += " " + k + "=" + conComillas(v);
     const std::string desc = "videotestsrc is-live=true pattern=ball ! video/x-raw,format=NV12,width=" +

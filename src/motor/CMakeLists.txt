@@ -6,7 +6,7 @@
 # y salidas. Ver docs/planes/PLAN-TODO-EN-UNO.md, bloque M.
 # ============================================================================
 
-add_library(ba_motor STATIC Piezas.cpp BancoSr.cpp Reloj.cpp OrigenRed.cpp Trabajos.cpp Memoria.cpp Entrada.cpp Mezcla.cpp Escucha.cpp Composicion.cpp Salidas.cpp Vistas.cpp Motor.cpp Mapa.cpp Candado.cpp Capturas.cpp Sondas.cpp ModosVideo.cpp Edad.cpp MedidorCeldas.cpp Prioridad.cpp Fallas.cpp GpuPerdida.cpp)
+add_library(ba_motor STATIC Piezas.cpp APedido.cpp BancoSr.cpp Reloj.cpp OrigenRed.cpp Trabajos.cpp Memoria.cpp Entrada.cpp Mezcla.cpp Escucha.cpp Composicion.cpp Salidas.cpp Vistas.cpp Motor.cpp Mapa.cpp Candado.cpp Capturas.cpp Sondas.cpp ModosVideo.cpp Edad.cpp MedidorCeldas.cpp Prioridad.cpp Fallas.cpp GpuPerdida.cpp)
 target_include_directories(ba_motor PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(ba_motor PUBLIC ba_core ba::gstreamer)
 # Su header precompilado lleva además <gst/gst.h> (lo incluyen casi todos sus .cpp).
@@ -36,6 +36,15 @@ if(BUILD_TESTING OR TRUE)
         add_test(NAME test_motor_cpu COMMAND test_motor)
         set_tests_properties(test_motor_cpu PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120 ENVIRONMENT "BA_MOTOR_CPU=1")
     endif()
+
+    # Los plugins de GStreamer que se cargan recién cuando algo los pide.
+    add_executable(test_a_pedido tests/test_a_pedido.cpp)
+    target_link_libraries(test_a_pedido PRIVATE ba_motor)
+    ba_gst_rpath(test_a_pedido "")
+    target_compile_definitions(test_a_pedido PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}"
+        BA_TEST_A_PEDIDO="${CMAKE_SOURCE_DIR}/datos/gst-a-pedido.json")
+    add_test(NAME test_a_pedido COMMAND test_a_pedido)
+    set_tests_properties(test_a_pedido PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60)
 
     # F1-14: las fallas que inyecta el banco de caos (diag_falla, solo --test).
     add_executable(test_fallas tests/test_fallas.cpp)
