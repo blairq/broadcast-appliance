@@ -72,7 +72,7 @@ nueva)
     mkdir -p "$BA"
     ;;
 recibir) zstd -dc | tar -xpf - -C "$BA" ;;
-tablero) mkdir -p /tablero-web && tar -xpf - -C /tablero-web ;;
+tablero) mkdir -p /tablero-web && tar -xpf - -C /tablero-web --exclude='._*' ;;
 commit) git -C "$BA" rev-parse HEAD 2>/dev/null || true ;;
 traer)
     cat >/trabajo/commit.bundle
@@ -165,7 +165,8 @@ mandar_tablero() {
     t="$ROOT/build-tablero-web/salida"
     [ -f "$t/ba-tablero.wasm" ] || t="$(cd "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/.." && pwd)/build-tablero-web/salida"
     [ -f "$t/ba-tablero.wasm" ] || morir "falta el tablero web ($t): make tablero-web"
-    tar -C "$t" -cf - . | en_wsl tablero
+    # Sin los ._* que el tar de macOS agrega con los atributos de cada archivo: irían al programa.
+    COPYFILE_DISABLE=1 tar -C "$t" -cf - . | en_wsl tablero
 }
 
 compilar() {
