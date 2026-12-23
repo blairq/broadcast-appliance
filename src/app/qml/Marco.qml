@@ -459,7 +459,8 @@ ApplicationWindow {
             Text {
                 id: tt
                 anchors { fill: parent; margins: 13 }
-                text: t.message; color: Theme.text; wrapMode: Text.WordWrap; font.pixelSize: 12
+                text: t.message; color: Theme.textoEnVideo; // el fondo es oscuro con cualquier tema
+                wrapMode: Text.WordWrap; font.pixelSize: 12
             }
             Timer { id: life; interval: t.level === "error" ? 7000 : 3500; onTriggered: { t.opacity = 0; die.start() } }
             Timer { id: die; interval: 250; onTriggered: t.destroy() }

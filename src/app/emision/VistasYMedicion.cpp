@@ -284,8 +284,9 @@ void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, Broa
 std::string VistasYMedicion::prepararCaptura(const std::string& name, int maxWidth, std::string& clave, int& w, int& h,
                                              bool& esEscena) const {
     if (!m_.started_) return ba::i18n::traducir("emision", "el motor no arranco");
+    // Las escenas, por su id: así las conoce el motor (con el nombre, las de una plantilla no se veían).
     const std::string base = name.empty()                 ? std::string("programa")
-                             : m_.escenas_->escena(name) != nullptr    ? "escena:" + name
+                             : m_.escenas_->escena(name) != nullptr    ? "escena:" + m_.escenas_->idDe(name)
                              : m_.escenas_->sourceExists(name)   ? "entrada:" + name
                                                           : std::string();
     if (base.empty()) return ba::i18n::llenar(ba::i18n::traducir("emision", "no existe la fuente o escena '%1'"), {name});
