@@ -6,6 +6,7 @@
 #include "persist/ArchivoConfig.hpp"
 #include "persist/Escritor.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <map>
 #include <system_error>
@@ -149,6 +150,21 @@ Recorte recortar(const json& estado, const json& reglas) {
         *it = vacioComo(*it);
     }
     return r;
+}
+
+void sacarSinPermiso(json& estado, json& archivos) {
+    if (!estado.is_object() || !estado.contains("oficio") || !estado["oficio"].is_object()) return;
+    json& oficio = estado["oficio"];
+    if (!oficio.contains("datos") || !oficio["datos"].is_object() || !oficio["datos"].contains("sinPublicar")) return;
+    const json ids = oficio["datos"]["sinPublicar"];
+    oficio["datos"].erase("sinPublicar");
+    if (!ids.is_array()) return;
+    json quedan = json::array();
+    for (const json& d : estado.value("documentos", json::array()))
+        if (std::find(ids.begin(), ids.end(), d.value("id", json())) == ids.end()) quedan.push_back(d);
+    estado["documentos"] = std::move(quedan);
+    for (const json& id : ids)
+        if (id.is_string() && archivos.is_object()) archivos.erase(id.get<std::string>());
 }
 
 json limpiarFicha(const json& ficha) {
