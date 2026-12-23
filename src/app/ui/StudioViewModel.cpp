@@ -802,7 +802,22 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .plugins = [this]() { return plugins_.get(); },
         .evento = evento_.get(),
         .archivosDeSesion = [this]() { return asistente_->flujos().archivosDeSesion(); },
-        .pausarTranscripcion = [this](bool si) { asistente_->flujos().pausar(si); }});
+        .pausarTranscripcion = [this](bool si) { asistente_->flujos().pausar(si); },
+        .video = [this]() -> nlohmann::json {
+            const std::string id = cuentas_->paraLaWeb()["youtube"].value("liveId", std::string());
+            if (id.empty() || aire_->enVivoDesdeMs() <= 0) return nlohmann::json::object();
+            return {{"id", id}, {"desde_ms", static_cast<std::int64_t>(aire_->enVivoDesdeMs())}};
+        },
+        .carpetaWeb = [this]() {
+            const QVariantMap w = evento_->webVm().web();
+            return w.value("hay").toBool() ? w.value("carpeta").toString() : QString();
+        }});
+    connect(&evento_->webVm(), &WebEventoViewModel::webChanged, asamblea_.get(), &AsambleaViewModel::escribirDecisiones);
+    asamblea_->escribirDecisiones();
+    // La página cuenta la sesión en el momento (sin cambios en lo que se ve, no se reenvía).
+    connect(&asamblea_->sesion(), &asamblea::Sesion::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
+    connect(&asamblea_->ordenDelDia(), &asamblea::OrdenDelDia::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
+    connect(&asamblea_->quorum(), &asamblea::Quorum::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     connect(asamblea_.get(), &AsambleaViewModel::notify, this, &StudioViewModel::notify);
     connect(asamblea_->sesionRemota(), &asamblea::SesionRemota::cambio, app_.get(), &AppViewModel::revisar);
     bus_->suscribir("#", [this](const std::string& t, const nlohmann::json& d) {

@@ -451,7 +451,7 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_asamblea NIVEL 2
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Network
         FUENTES asamblea/Bancas.cpp asamblea/ConferenciaDcn.cpp asamblea/CuerpoViewModel.cpp
-                asamblea/Debate.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
+                asamblea/Debate.cpp asamblea/Decisiones.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
                 asamblea/Presidencia.cpp asamblea/PruebaAsambleaReglas.cpp asamblea/Quorum.cpp
                 asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/Sesion.cpp asamblea/SesionRemota.cpp
                 asamblea/Votaciones.cpp asamblea/VotacionUnificada.cpp)
@@ -2133,6 +2133,13 @@ endif()
     target_link_libraries(test_sesion PRIVATE ba_app_asamblea ba_core Qt6::Core)
     set_target_properties(test_sesion PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_sesion COMMAND test_sesion)
+
+    # Lo decidido en cada sesión, para la página: publicar, corregir, retirar y el momento del video
+    add_executable(test_decisiones tests/test_decisiones.cpp)
+    target_include_directories(test_decisiones PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_decisiones PRIVATE ba_app_asamblea ba_core Qt6::Core)
+    set_target_properties(test_decisiones PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_decisiones COMMAND test_decisiones)
     add_executable(test_correccion tests/test_correccion.cpp)
     target_include_directories(test_correccion PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_correccion PRIVATE ba_app_emision ba_app_agente ba_core Qt6::Core)

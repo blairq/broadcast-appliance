@@ -8,6 +8,7 @@
 #include "asamblea/Cuerpo.hpp"
 #include "asamblea/CuerpoViewModel.hpp"
 #include "asamblea/Debate.hpp"
+#include "asamblea/Decisiones.hpp"
 #include "asamblea/InformesResultado.hpp"
 #include "asamblea/OrdenDelDia.hpp"
 #include "asamblea/Presidencia.hpp"
@@ -22,6 +23,7 @@
 #include "emision/VentanillaMotor.hpp"
 #include "evento/APdf.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "persist/ArchivoConfig.hpp"
 #include "ptz/ControlCamaras.hpp"
 #include "asamblea/RecintoModel.hpp"
 #include "sala/Direcciones.hpp"
@@ -749,12 +751,14 @@ nlohmann::json AsambleaViewModel::expedientesPublico() const {
         const int n = p.value("n", 0);
         nlohmann::json e{{"id", "p" + std::to_string(n)}, {"numero", p.value("expediente", std::string())}, {"votos", nullptr}};
         for (const char* k : {"titulo", "autor", "comision", "mayoria", "resumen", "estado", "resultado"}) e[k] = p.value(k, std::string());
+        e["inicio_ms"] = p.value("inicio_ms", 0LL); // conVideo lo cambia por el momento del video
         // Reservada: de qué se habla ahora no se publica.
         if (sesion_->reservada() && e["estado"] == "en_tratamiento") e["estado"] = "pendiente";
         // La última votación que vale de este punto (en particular, después de en general).
         for (const auto& o : oficiales) {
             if (o.value("punto", 0) != n) continue;
             e["votos"] = {{"si", o.value("afirmativos", 0)}, {"no", o.value("negativos", 0)}, {"abstenciones", o.value("abstenciones", 0)}};
+            e["aprobado"] = o.value("aprobado", false);
             e["mayoria"] = o.value("mayoria", std::string());
             e.erase("nominal");
             // Solo la votación nominal es pública voto por voto (no una planilla ni los celulares).
@@ -770,7 +774,45 @@ nlohmann::json AsambleaViewModel::expedientesPublico() const {
         }
         l.push_back(e);
     }
-    return {{"expedientes", l}};
+    return {{"expedientes", decisiones_->conVideo(sesionAbrioMs(), std::move(l))}};
+}
+
+std::int64_t AsambleaViewModel::sesionAbrioMs() const { return sesion_->estado().value("abrio_ms", 0LL); }
+
+bool AsambleaViewModel::decisionesPublicadas() const { return decisiones_->publicada(sesionAbrioMs()); }
+
+void AsambleaViewModel::guardarDecisiones() {
+    const std::int64_t abrio = sesionAbrioMs();
+    const QString nombre = p_.evento ? p_.evento->guionVm().guion().value("nombre").toString() : QString();
+    decisiones_->publicar(abrio, QDateTime::fromMSecsSinceEpoch(abrio).toString("yyyy-MM-dd").toStdString(), nombre.toStdString(),
+                          expedientesPublico().value("expedientes", nlohmann::json::array()));
+}
+
+std::string AsambleaViewModel::publicarDecisiones(bool si) {
+    if (sesion_->situacion() != "levantada")
+        return ba::i18n::traducir("asamblea", "Lo decidido se publica cuando la presidencia levanta la sesión.");
+    if (si) guardarDecisiones();
+    else decisiones_->retirar(sesionAbrioMs());
+    escribirDecisiones();
+    emit decisionesCambio();
+    return {};
+}
+
+bool AsambleaViewModel::publicarDecisionesUi(bool si) {
+    const std::string e = publicarDecisiones(si);
+    if (!e.empty()) emit notify(QString::fromStdString(e), "warn");
+    return e.empty();
+}
+
+void AsambleaViewModel::escribirDecisiones() {
+    const QString dir = p_.carpetaWeb ? p_.carpetaWeb() : QString();
+    if (dir.isEmpty()) return;
+    // La sesión de hoy ya está en la página: acá van las otras.
+    const nlohmann::json j = decisiones_->paraLaWeb(sesionAbrioMs());
+    const std::string firma = dir.toStdString() + "\n" + j.dump();
+    if (firma == decisionesEscritas_) return;
+    decisionesEscritas_ = firma;
+    ba::persist::guardarJsonEnCola(std::filesystem::path(dir.toStdWString()) / "decisiones.json", j, -1);
 }
 
 // --- La sesión del cuerpo (asamblea/Sesion) ---------------------------------------------
@@ -837,6 +879,16 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
         ordenDia_->resultados(r);
     };
     connect(quorum_.get(), &asamblea::Quorum::oficialesCambio, this, resultados);
+    decisiones_ = std::make_unique<asamblea::Decisiones>(p_.rt.dataRoot());
+    // Se corrigió algo de una sesión ya publicada (una votación anulada): la página también.
+    connect(ordenDia_.get(), &asamblea::OrdenDelDia::cambio, this, [this]() {
+        if (p_.video && sesion_->situacion() != "sin_abrir") decisiones_->anotarVideo(sesionAbrioMs(), p_.video());
+        if (sesion_->situacion() == "levantada" && decisionesPublicadas()) guardarDecisiones();
+    });
+    connect(sesion_.get(), &asamblea::Sesion::cambio, this, [this]() {
+        escribirDecisiones(); // con otra sesión, la anterior pasa a las ya decididas
+        emit decisionesCambio();
+    });
     // El programa se cerró en plena sesión reservada: lo primero es volver a cerrar todo.
     if (sesion_->reservada()) QTimer::singleShot(0, this, [this]() {
             taparSalidas(true, ba::i18n::traducirEvento("asamblea", "Sesión reservada"));

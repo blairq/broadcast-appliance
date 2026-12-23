@@ -592,12 +592,13 @@ void McpService::registerTransmisionTools() {
         t.description = QT_TRANSLATE_NOOP("mcp", "Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en "
                         "minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas; `minutos` pone la hora "
                         "de vuelta), `reservar` (ademas frena grabaciones y transcripcion; pide `motivo`), `reanudar` (vuelve "
-                        "a salir al aire), `levantar`, `nueva`. `presente` y `ausente` marcan a `integrante` (su id, de "
+                        "a salir al aire), `levantar`, `nueva`. Con la sesion levantada, `publicar` deja lo decidido en la "
+                        "pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de "
                         "sesion_ver) en su banca.");
         t.inputSchema = {{"type", "object"},
                          {"required", {"accion"}},
                          {"properties",
-                          {{"accion", {{"type", "string"}, {"enum", {"abrir", "cuarto_intermedio", "reservar", "reanudar", "levantar", "nueva", "presente", "ausente"}}}},
+                          {{"accion", {{"type", "string"}, {"enum", {"abrir", "cuarto_intermedio", "reservar", "reanudar", "levantar", "nueva", "publicar", "retirar", "presente", "ausente"}}}},
                            {"motivo", {{"type", "string"}}},
                            {"minutos", {{"type", "integer"}, {"minimum", 0}, {"maximum", 600}}},
                            {"integrante", {{"type", "string"}}}}}};
@@ -611,6 +612,7 @@ void McpService::registerTransmisionTools() {
             else if (acc == "reanudar") e = s.reanudar();
             else if (acc == "levantar") e = s.levantar();
             else if (acc == "nueva") e = s.nueva();
+            else if (acc == "publicar" || acc == "retirar") e = vm.asamblea().publicarDecisiones(acc == "publicar");
             else e = s.presente(a.value("integrante", std::string()), acc == "presente");
             if (!e.empty()) return done(ToolResult::error(e));
             done(ToolResult().data({{"estado", s.situacion()}, {"quorum", vm.quorum().estado()}}));

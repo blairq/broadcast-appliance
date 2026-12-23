@@ -69,6 +69,7 @@ const std::vector<EsquemaConfig>& esquemasConfig() {
         {"correccion-subtitulos.json"},
         {"cuerpo.json"},
         {"debate.json"},
+        {"decisiones.json"},
         {"destinos.json", 2, {listaEn("destinos")}},
         {"disco.json"},
         {"dispositivos.json"},
