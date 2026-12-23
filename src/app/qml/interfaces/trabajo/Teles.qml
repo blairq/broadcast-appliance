@@ -187,7 +187,7 @@ BloqueCartelera {
             }
         }
         CampoCartelera { id: vivo; visible: que.muestra === "vivo"; nombre: qsTr("Enlace"); placeholderText: "https://www.youtube.com/watch?v=…"
-                         ayuda: qsTr("De un video o un vivo de YouTube. Arranca sin sonido. Necesita internet: si se corta, la tele vuelve a los precios.") }
+                         ayuda: qsTr("De un video o un vivo de YouTube. Arranca sin sonido. Necesita internet: si se corta, la tele vuelve a los precios. El enlace queda a la vista de quien abra la página: no pongas uno oculto.") }
         CampoCartelera { id: segundos; visible: que.muestra !== "vivo"; nombre: qsTr("Segundos que queda cada hoja") }
         GlassButton { visible: que.t !== null; text: qsTr("Quitar esta tele"); onClicked: { raiz.hacer("quitar", { id: que.t.id }); que.close() } }
     }

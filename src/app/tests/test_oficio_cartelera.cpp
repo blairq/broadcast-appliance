@@ -96,6 +96,21 @@ void precios() {
           "con centavos, y con la coma o el punto del teclado");
 }
 
+void pegado() {
+    Local c;
+    const auto m = a(23, 9, 0);
+    CHECK(c.hacer("importar", {{"texto", "Desayuno:\n- Medialuna $ 900\n• Tostado $ 5.900\n# Kiosco\nProducto\tDetalle\tPrecio\nAgua\t500 ml\t$ 1.900\n# Agenda\nYoga 18:00\nBiblioteca\nTorneo\tsábado 9 h"}}, m), "de un mensaje y de una planilla");
+    const json& l = c.datos["listas"];
+    CHECK(l.size() == 3 && l[0]["titulo"] == "Desayuno" && l[0]["items"].size() == 2 && l[0]["items"][1]["nombre"] == "Tostado", "títulos con dos puntos y viñetas");
+    CHECK(l[1]["items"].size() == 1 && l[1]["items"][0]["detalle"] == "500 ml" && l[1]["items"][0]["precio"] == "$ 1.900", "tres columnas, sin el encabezado");
+    CHECK(l[2]["items"][0]["nombre"] == "Yoga" && l[2]["items"][0]["precio"] == "18:00", "una agenda, con su hora");
+    CHECK(c.hacer("lista", {{"id", "Kiosco"}, {"guardada", true}}, m), "una lista se guarda sin mostrarla");
+    const json v = buscar("cartelera")->vista(c.datos, m);
+    CHECK(v["listas"].size() == 2 && v["privado"]["guardadas"][0]["titulo"] == "Kiosco" && v.dump().find("«Kiosco»") == std::string::npos, "guardada, solo la ve la ventana");
+    CHECK(c.hacer("precio", {{"id", "Agua"}, {"precio", "2000"}}, m) && c.hacer("lista", {{"id", "Kiosco"}, {"guardada", false}}, m) && buscar("cartelera")->vista(c.datos, m)["listas"].size() == 3, "se corrige guardada y después se muestra");
+    CHECK(c.hacer("ajustar", {{"porcentaje", 10}}, m) && c.precio("Torneo", m) == "sábado 9 h" && c.precio("Yoga", m) == "18:00", "un aumento no toca las horas");
+}
+
 void aumento() {
     Local c = cafe();
     const auto m = a(23, 9, 0);
@@ -198,6 +213,7 @@ void pantallas() {
 
 int main() {
     precios();
+    pegado();
     aumento();
     horarios();
     agotadosYAvisos();

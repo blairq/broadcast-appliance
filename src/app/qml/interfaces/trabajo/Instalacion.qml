@@ -80,24 +80,33 @@ BloqueCartelera {
             height: fila.implicitHeight + 28
             radius: Theme.redondeo(14)
             color: Theme.panel
-            RowLayout {
+            GridLayout {
                 id: fila
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 16 }
-                spacing: 14
+                // En una columna angosta los botones van abajo, no aplastan el texto.
+                readonly property bool angosta: punto.width < 620
+                columnSpacing: 14; rowSpacing: 10
                 Rectangle {
+                    Layout.row: 0; Layout.column: 0
                     implicitWidth: 32; implicitHeight: 32; radius: Theme.redondeo(16)
                     color: punto.modelData.hecho === true ? Theme.ok : "transparent"
                     border { width: punto.modelData.hecho === true ? 0 : 2; color: Theme.textDim }
                     Text { anchors.centerIn: parent; text: punto.modelData.hecho === true ? "✓" : punto.modelData.hecho === null ? "?" : ""; color: punto.modelData.hecho === true ? Theme.sobre(Theme.ok) : Theme.textDim; font { pixelSize: 17; weight: Font.Bold } }
                 }
                 ColumnLayout {
+                    Layout.row: 0; Layout.column: 1
                     Layout.fillWidth: true
                     spacing: 2
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: punto.modelData.titulo; color: Theme.text; font { family: Theme.font; pixelSize: 17; weight: Font.Bold } }
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: text !== ""; text: punto.modelData.detalle; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
                 }
-                GlassButton { visible: !!punto.modelData.otra; implicitHeight: 42; letra: 14; text: punto.modelData.otra || ""; onClicked: punto.modelData.haceOtra() }
-                GlassButton { visible: !!punto.modelData.accion; implicitHeight: 42; letra: 14; text: punto.modelData.accion || ""; onClicked: punto.modelData.hace() }
+                RowLayout {
+                    Layout.row: fila.angosta ? 1 : 0; Layout.column: fila.angosta ? 1 : 2
+                    visible: !!punto.modelData.accion || !!punto.modelData.otra
+                    spacing: 8
+                    GlassButton { visible: !!punto.modelData.otra; implicitHeight: 42; letra: 14; text: punto.modelData.otra || ""; onClicked: punto.modelData.haceOtra() }
+                    GlassButton { visible: !!punto.modelData.accion; implicitHeight: 42; letra: 14; text: punto.modelData.accion || ""; onClicked: punto.modelData.hace() }
+                }
             }
         }
     }
