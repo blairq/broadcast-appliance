@@ -31,6 +31,20 @@ Guiada {
     })
     /// El torneo cargado: de acá salen el título del vivo y lo que hace el botón grande.
     readonly property TorneoDatos torneo: TorneoDatos {}
+    // La imagen acompaña al partido (TorneoDatos.mostrar), lo muevan desde esta ventana, desde la planilla
+    // del celular o pidiéndoselo al asistente.
+    readonly property string momento: torneo.actual ? torneo.actual.id + " " + torneo.actual.tiempo : ""
+    property var antes: null
+    onMomentoChanged: Qt.callLater(acompanar)
+    Component.onCompleted: acompanar()
+    function acompanar() {
+        const a = antes, p = torneo.actual
+        antes = torneo.t ? { torneo: torneo.t.nombre + " " + torneo.partidos.length, id: p ? p.id : "", tiempo: p ? p.tiempo : "" } : null
+        // Recién abierto, o es otro torneo: nadie movió el partido.
+        if (!a || !antes || a.torneo !== antes.torneo || (a.id === antes.id && a.tiempo === antes.tiempo)) return
+        if (p) { if (p.tiempo) torneo.mostrar(p.tiempo === "ET" ? "entretiempo" : "cancha") }
+        else if ((torneo.partido(a.id) || {}).estado === "final") torneo.mostrar("resultado")
+    }
     function prepararEn(n) { paso = n; preparando = true }
     transmision: ({
         // Uno para toda la jornada, o el del partido que se juega o el que sigue.

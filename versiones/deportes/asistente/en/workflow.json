@@ -166,6 +166,19 @@
           "comprueba": "Every name is clear in a one-minute recording. Without a commentator, the crowd is enough."
         },
         {
+          "id": "planilla",
+          "nombre": "Hand the scoreboard to a phone",
+          "quien": [
+            "operador",
+            "planillero"
+          ],
+          "pantalla": "Cameras",
+          "que": "If someone is standing by the pitch, let them keep the goals and cards from their phone, on the same network as the laptop. From there they cannot touch the stream, the cameras or the sound.",
+          "toca": "\"Prepare\", \"Cameras\" and \"Keep score from a phone\". That person scans the QR code and you accept on the laptop.",
+          "comprueba": "The phone shows the next two teams and says \"Connected\".",
+          "resultado": "The operator watches the picture and someone else keeps score."
+        },
+        {
           "id": "transmision_prueba",
           "nombre": "Test picture, sound and internet",
           "quien": [
@@ -232,6 +245,19 @@
           "toca": "\"Goal\" on the team's side and, if known, the number. Cards have their own coloured button.",
           "resultado": "Scoreboard, page and top scorers up to date.",
           "comprueba": "The number changed on the picture the audience sees."
+        },
+        {
+          "id": "otra_cancha",
+          "nombre": "Enter what happened on another pitch",
+          "quien": [
+            "planillero",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "The match that is not streamed counts too: enter its result when they tell you. It does not change the scoreboard on screen.",
+          "toca": "\"Results\", the match and each team's goals. On the phone it is the same.",
+          "comprueba": "The standings or the bracket already count that result.",
+          "resultado": "The standings and the bracket are complete, with every pitch."
         },
         {
           "id": "repeticion",
@@ -352,6 +378,19 @@
           "toca": "\"Suspended\". Later, \"Results\", the match and \"Change the time\".",
           "resultado": "Nothing that was played is lost and the next match can start.",
           "comprueba": "The match says \"Suspended\" on the page and the big button offers the next one."
+        },
+        {
+          "id": "lesion",
+          "nombre": "A player gets hurt",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone stays down and medical help comes on.",
+          "que": "Do not show it, least of all if it is a minor: switch to the commentators or to a slate. Do not use the replay. Stop the clock if the referee does.",
+          "toca": "\"Commentators\" or \"Slate\" in the strip below, and \"Stop\" next to the clock. To go on, \"Pitch\" and \"Resume\".",
+          "comprueba": "The top says \"Commentators\" or \"Slate\" is showing.",
+          "resultado": "The stream goes on and nobody sees the injury."
         },
         {
           "id": "transmision_corte",

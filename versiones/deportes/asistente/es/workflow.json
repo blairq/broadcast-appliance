@@ -166,6 +166,19 @@
           "comprueba": "En un minuto grabado se entiende cada nombre. Sin relator, se oye el ambiente y alcanza."
         },
         {
+          "id": "planilla",
+          "nombre": "Pasarle el marcador a un celular",
+          "quien": [
+            "operador",
+            "planillero"
+          ],
+          "pantalla": "Cámaras",
+          "que": "Si hay alguien al lado de la cancha, que lleve los goles y las tarjetas desde su teléfono, en la misma red que la notebook. Desde ahí no puede tocar el vivo, las cámaras ni el sonido.",
+          "toca": "«Preparar», «Cámaras» y «Llevar el marcador desde un celular». Esa persona lee el QR y en la notebook se acepta.",
+          "comprueba": "El celular muestra los dos equipos que siguen y dice «Conectado».",
+          "resultado": "El operador mira la imagen y otra persona anota."
+        },
+        {
           "id": "transmision_prueba",
           "nombre": "Probar imagen, sonido e internet",
           "quien": [
@@ -232,6 +245,19 @@
           "toca": "«Gol» del lado del equipo y, si se sabe, el número. Las tarjetas tienen su botón de color.",
           "resultado": "El marcador, la página y los goleadores al día.",
           "comprueba": "El número cambió en la imagen que ve el público."
+        },
+        {
+          "id": "otra_cancha",
+          "nombre": "Anotar lo que pasó en otra cancha",
+          "quien": [
+            "planillero",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "El partido que no se transmite también cuenta: cargar su resultado cuando avisan. No cambia el marcador del que está en pantalla.",
+          "toca": "«Resultados», el partido y los goles de cada equipo. En el celular es igual.",
+          "comprueba": "La tabla o la llave ya cuentan ese resultado.",
+          "resultado": "La tabla y la llave están completas, con todas las canchas."
         },
         {
           "id": "repeticion",
@@ -352,6 +378,19 @@
           "toca": "«Se suspendió». Después, «Resultados», el partido y «Cambiar el horario».",
           "resultado": "Nada de lo jugado se pierde y el que sigue puede empezar.",
           "comprueba": "El partido dice «Suspendido» en la página y el botón grande ofrece el siguiente."
+        },
+        {
+          "id": "lesion",
+          "nombre": "Se lastima un jugador",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Alguien queda en el piso y entra la asistencia.",
+          "que": "No mostrarlo, y menos si es menor: pasar a los relatores o a una placa. No usar la repetición. Parar el reloj si el árbitro lo para.",
+          "toca": "«Relatores» o «Placa» en la tira de abajo, y «Parar» al lado del reloj. Para seguir, «Cancha» y «Seguir».",
+          "comprueba": "Arriba dice «Se ve: Relatores» o «Se ve: Placa».",
+          "resultado": "El vivo sigue y nadie ve la lesión."
         },
         {
           "id": "transmision_corte",

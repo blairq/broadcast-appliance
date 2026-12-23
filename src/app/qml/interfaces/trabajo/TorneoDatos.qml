@@ -78,18 +78,17 @@ QtObject {
     readonly property var sigue: {
         if (!t) return null
         if (!actual) return proximo ? { texto: qsTr("Empezar %1 - %2").arg(corto(proximo, "local")).arg(corto(proximo, "visitante")), icono: "▶", confirmar: "",
-                                        hace: () => { if (pedir("siguiente", { arranca: true })) mostrar("cancha") } } : null
+                                        hace: () => pedir("siguiente", { arranca: true }) } : null
         if (tramo < tramos.length - 1) {
             const corta = esDescanso(tramo + 1), cual = tramos[tramo + 1]
             return { texto: nombreDelTramo(tramo + 1), icono: corta ? "❚❚" : "▶", confirmar: "",
-                     hace: () => { if (pedir("tiempo", { tiempo: cual })) mostrar(corta ? "entretiempo" : "cancha") } }
+                     hace: () => pedir("tiempo", { tiempo: cual }) }
         }
         if (empatadoEnLlave) return { texto: qsTr("Terminar el partido"), icono: "✓", confirmar: "", hace: () => Studio.notify(qsTr("Empataron y uno tiene que pasar: cargá los penales a la derecha."), "aviso") }
         return { texto: qsTr("Terminar el partido"), icono: "✓", confirmar: qsTr("¿Terminó %1?").arg(corto(actual, "local") + " " + cuenta(actual) + " " + corto(actual, "visitante")), hace: () => terminar(null) }
     }
     function terminar(penales) {
         if (!pedir("terminar", penales || {})) return false
-        mostrar("resultado")
         if (porPartido && Studio.aire.transmitiendo) Studio.notify(qsTr("Este vivo es de un solo partido: terminalo en «En vivo» y salí con uno nuevo para el que sigue."), "aviso")
         return true
     }
