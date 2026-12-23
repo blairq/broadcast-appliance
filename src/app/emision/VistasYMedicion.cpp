@@ -280,15 +280,29 @@ void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, Broa
         listo("captura: " + e, {}, 0, 0);
         return;
     }
+    // Para una foto suelta, la composición de la línea de tiempo (kMiniFps cuadros por segundo): la
+    // entera, a 30, llevaba la placa de video al 99 % mientras se armaba y daba su primer cuadro.
+    static const std::string kEscena = "escena:";
+    if (soltarla && clave.rfind(kEscena, 0) == 0) clave = "mini:" + clave.substr(kEscena.size());
     ++capturasEnCurso_;
     std::thread([this, clave, w, h, esEscena, soltarla, listo = std::move(listo)]() {
         std::vector<std::uint8_t> rgba;
         int ancho = 0, alto = 0;
-        const std::string err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
-        // Negra puede ser una escena que todavía arranca: esa sigue viva para el próximo intento.
-        if (soltarla && err.empty() && seVeAlgo(rgba)) {
+        const std::int64_t desde = g_get_monotonic_time();
+        std::string err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
+        if (soltarla) {
+            // Negra puede ser una escena que todavía arranca (en Windows, más de lo que espera
+            // capturarVista): se la mira un poco más y se suelta SIEMPRE. Si quedaba viva para otro
+            // intento, se juntaban varias componiéndose a la vez.
+            for (int i = 0; i < 6 && err.empty() && !seVeAlgo(rgba); ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(250));
+                err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
+            }
             std::lock_guard<std::mutex> lc(capturaMu_);
             if (m_.motor_ && capturas_.erase(clave) > 0) m_.motor_->verSoltar(clave);
+            if (const char* medir = std::getenv("BA_MEDIR_PREVIEW"); medir != nullptr && std::string(medir) == "1")
+                ba::diag::registro().info("foto " + clave + ": " + std::to_string((g_get_monotonic_time() - desde) / 1000) + " ms, " +
+                                          (!err.empty() ? err : seVeAlgo(rgba) ? "con imagen" : "negra"));
         }
         listo(err.empty() ? std::string() : "captura: " + err, std::move(rgba), ancho, alto);
         --capturasEnCurso_;

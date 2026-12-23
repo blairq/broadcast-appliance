@@ -427,7 +427,7 @@ void LineaViewModel::tomarFoto(const std::string& escena) {
                     if (!yo) return;
                     yo->fotoEnCurso_ = false;
                     // Recién abierta puede no haber imagen, o salir negra porque las capas de la escena
-                    // todavía arrancan: otra vez en un rato (la vista sigue armada) y mientras queda la
+                    // todavía arrancan: otra vez en un rato y mientras queda la
                     // que había. Si sigue negra, es que es así.
                     int& negras = yo->fotosNegras_[escena];
                     negras = negra ? negras + 1 : 0;
