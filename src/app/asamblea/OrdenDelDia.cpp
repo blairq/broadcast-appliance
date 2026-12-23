@@ -72,6 +72,8 @@ OrdenDelDia::OrdenDelDia(const fs::path& datos, control::BusEventos& bus, QObjec
     });
 }
 
+OrdenDelDia::~OrdenDelDia() { bus_.desuscribir(sub_); }
+
 void OrdenDelDia::cerrarTramo(std::int64_t ahora) {
     if (!enCurso_.is_object()) return;
     json t = enCurso_;

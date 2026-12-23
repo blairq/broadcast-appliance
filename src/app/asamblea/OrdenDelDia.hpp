@@ -53,6 +53,7 @@ class OrdenDelDia : public QObject {
    public:
     using json = nlohmann::json;
     OrdenDelDia(const std::filesystem::path& datos, control::BusEventos& bus, QObject* parent = nullptr);
+    ~OrdenDelDia() override;
 
     /// Carga los puntos de `texto` (reemplaza los que había). Devuelve cuántos o el error.
     std::string cargar(const std::string& texto, int* cuantos);
