@@ -566,6 +566,9 @@ def cmd_orden(a):
         (FICHAS / f"{t['id']}.orden").write_text(a.accion)
         print(f"{a.accion}: pedido, tarda unos segundos")
     elif a.accion == "reiniciar" and not t["adoptado"]:
+        # Pedirlo a mano es aceptar que lo que falló antes no va a estar; lo que sigue en curso se espera igual.
+        rotos = {o["id"] for o in pendientes(t, todos()) if o["estado"] not in ACTIVOS}
+        t["despues_de"] = [i for i in t.get("despues_de") or [] if i not in rotos]
         t.update(estado="esperando", intento=t["intento"] + 1, reinicios=0, orden=time.time_ns(), creado=time.time(),
                  inicio=None, fin=None, codigo=None, avance=None, nota="", vigilante=None, pid=None)
         evento(t, "Vuelto a lanzar a pedido")
