@@ -231,11 +231,18 @@ Rectangle {
             color: Theme.panel
             border.color: Theme.glassBorder
             Flickable {
+                id: hojaRecinto
                 anchors { fill: parent; margins: 14 }
                 clip: true
                 contentHeight: grillaRecinto.height
                 boundsBehavior: Flickable.StopAtBounds
-                Loader { id: grillaRecinto; width: parent.width; source: Qt.resolvedUrl("../controls/RecintoGrilla.qml") }
+                Loader {
+                    id: grillaRecinto
+                    width: parent.width
+                    y: Math.max(0, (hojaRecinto.height - height) / 2)
+                    source: Qt.resolvedUrl("../controls/RecintoGrilla.qml")
+                    onLoaded: { item.simple = true; item.altoMaximo = Qt.binding(() => hojaRecinto.height) }
+                }
             }
         }
     }
