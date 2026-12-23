@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b499-g",
+   "id": "b506-g",
    "nombre": "Before starting",
    "nota": "",
    "cues": [
     {
-     "id": "c497-g",
+     "id": "c504-g",
      "tipo": "escena",
      "texto": "Standby slate with the start time",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c498-g",
+     "id": "c505-g",
      "tipo": "espera",
      "texto": "Confirm everything is ready to start",
      "datos": {},
@@ -33,12 +33,12 @@
    ]
   },
   {
-   "id": "b503-g",
+   "id": "b510-g",
    "nombre": "Entrance",
    "nota": "",
    "cues": [
     {
-     "id": "c500-g",
+     "id": "c507-g",
      "tipo": "escena",
      "texto": "On air: Entrance",
      "datos": {
@@ -48,7 +48,7 @@
      "automatico": false
     },
     {
-     "id": "c501-g",
+     "id": "c508-g",
      "tipo": "grafico",
      "texto": "Slate: ‹Name› and ‹Name›",
      "datos": {
@@ -64,7 +64,7 @@
      "automatico": false
     },
     {
-     "id": "c502-g",
+     "id": "c509-g",
      "tipo": "nota",
      "texto": "Entrance music (load it in Media)",
      "datos": {},
@@ -74,22 +74,22 @@
    ]
   },
   {
-   "id": "b507-g",
+   "id": "b514-g",
    "nombre": "Ceremony",
    "nota": "",
    "cues": [
     {
-     "id": "c504-g",
+     "id": "c511-g",
      "tipo": "escena",
-     "texto": "On air: Altar",
+     "texto": "On air: At the front",
      "datos": {
-      "escena": "Altar"
+      "escena": "At the front"
      },
      "duracionSeg": 0,
      "automatico": false
     },
     {
-     "id": "c505-g",
+     "id": "c512-g",
      "tipo": "grafico",
      "texto": "Lower third: ‹Officiant›",
      "datos": {
@@ -106,7 +106,7 @@
      "automatico": false
     },
     {
-     "id": "c506-g",
+     "id": "c513-g",
      "tipo": "nota",
      "texto": "Welcome and readings",
      "datos": {},
@@ -116,22 +116,22 @@
    ]
   },
   {
-   "id": "b510-g",
+   "id": "b517-g",
    "nombre": "Vows and rings",
    "nota": "",
    "cues": [
     {
-     "id": "c508-g",
+     "id": "c515-g",
      "tipo": "escena",
-     "texto": "On air: Altar",
+     "texto": "On air: At the front",
      "datos": {
-      "escena": "Altar"
+      "escena": "At the front"
      },
      "duracionSeg": 0,
      "automatico": false
     },
     {
-     "id": "c509-g",
+     "id": "c516-g",
      "tipo": "nota",
      "texto": "Vows and rings: do not change cameras during this moment",
      "datos": {},
@@ -141,12 +141,12 @@
    ]
   },
   {
-   "id": "b513-g",
+   "id": "b520-g",
    "nombre": "Greetings from afar",
    "nota": "",
    "cues": [
     {
-     "id": "c511-g",
+     "id": "c518-g",
      "tipo": "escena",
      "texto": "On air: Family far away",
      "datos": {
@@ -156,7 +156,7 @@
      "automatico": false
     },
     {
-     "id": "c512-g",
+     "id": "c519-g",
      "tipo": "nota",
      "texto": "Those who could not come",
      "datos": {},
@@ -166,12 +166,12 @@
    ]
   },
   {
-   "id": "b517-g",
+   "id": "b524-g",
    "nombre": "Exit",
    "nota": "",
    "cues": [
     {
-     "id": "c514-g",
+     "id": "c521-g",
      "tipo": "escena",
      "texto": "On air: Entrance",
      "datos": {
@@ -181,7 +181,7 @@
      "automatico": false
     },
     {
-     "id": "c515-g",
+     "id": "c522-g",
      "tipo": "nota",
      "texto": "Recessional music",
      "datos": {},
@@ -189,7 +189,7 @@
      "automatico": false
     },
     {
-     "id": "c516-g",
+     "id": "c523-g",
      "tipo": "escena",
      "texto": "On air: Closing",
      "datos": {

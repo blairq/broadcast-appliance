@@ -560,14 +560,22 @@ def escenarios():
         bloque("Entrega", [c_escena("Egresados"), c_zocalo("‹Egresado 1›", "‹Carrera›"),
                            c_zocalo("‹Egresado 2›", "‹Carrera›"), c_nota("Entrega de diplomas", 1800)]),
         cierre()], gente(20, "egresado", prefijo="Egresado"))
-    E["ceremonia"] = p("‹Ceremonia›", [
-        escena("Altar", [camara()]),
-        escena("Letra", [camara(), grafico("Letra", "letra", (0.05, 0.70))])], [
-        apertura("‹Ceremonia›"),
-        bloque("Celebración", [c_escena("Altar"), c_nota("‹Momento 1›", 900), c_escena("Letra", "Canto con la letra"),
-                               c_grafico("Letra", "letra", {"estrofa": "‹Primer verso›\n‹Segundo verso›"}, "Letra: ‹canto›"),
-                               c_nota("‹Momento 2›", 900)]),
-        cierre()])
+    # Sin suponer ninguna religión ni un orden fijo: cada comunidad le pone sus nombres.
+    E["ceremonia"] = p("‹Celebración›", [
+        escena("Al frente", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
+        escena("Lectura", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
+        escena("Plano general", [camara(), grafico("Letra", "letra", (0.05, 0.70))])], [
+        bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
+                                    c_espera("Confirmá que está todo listo para empezar")]),
+        bloque("Bienvenida", [c_escena("Plano general"), c_canto("‹Canto para empezar›"),
+                              c_escena("Al frente"), c_nota("Saludo de quien preside", 180)]),
+        bloque("Lecturas", [c_escena("Lectura"), c_zocalo("‹Quien lee›", "‹Qué se lee›"), c_nota("Lectura", 180),
+                            c_escena("Plano general"), c_canto("‹Canto›")]),
+        bloque("Mensaje", [c_escena("Al frente"), c_zocalo("‹Quien habla›", ""), c_nota("El mensaje", 900)]),
+        bloque("Silencio", [c_escena("Plano general"),
+                            c_nota("Silencio u oración: cámara quieta y nada en pantalla", 120)]),
+        bloque("Para terminar", [c_escena("Al frente"), c_nota("Avisos de la comunidad", 120), c_escena("Plano general"),
+                             c_canto("‹Canto para terminar›"), c_escena("Cierre", seg=15)])])
     E["audiencia-publica"] = p("‹Audiencia pública›", [
         escena("Presidencia", [camara(), zocalo()]),
         escena("Orador", [camara(), zocalo(), grafico("Próximo", "proximo-orador", (0.57, 0.04))])], [
@@ -649,7 +657,7 @@ def escenarios():
         bloque("Despedida", [c_nota("Avisos parroquiales y bendición", 180), c_canto("Canto de salida"), c_escena("Cierre", seg=15)])])
     E["culto"] = p("‹Culto›", [
         escena("Banda", [camara(), grafico("Letra", "letra", (0.05, 0.70))]),
-        escena("Mensaje", [camara(), zocalo()])], [
+        escena("Mensaje", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])], [
         apertura("‹Culto›"),
         bloque("Alabanza", [c_escena("Banda"), c_canto("‹Canción 1›"), c_nota("‹Canción 1›", 300), c_canto("‹Canción 2›"),
                             c_nota("‹Canción 2›", 300)]),
@@ -659,7 +667,7 @@ def escenarios():
         bloque("Oración final", [c_escena("Banda"), c_canto("‹Canción final›"), c_nota("Oración", 300)]),
         cierre()])
     E["casamiento"] = p("‹Nombre› y ‹Nombre›", [
-        escena("Altar", [camara(), zocalo()]),
+        escena("Al frente", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
         escena("Entrada", [camara("Cámara")]),
         escena("Familia lejos", [fondo(), sala("guest", 1, "Invitado 1", (0, 0, 0.5, 1)),
                                  sala("guest", 2, "Invitado 2", (0.5, 0, 0.5, 1))])], [
@@ -667,8 +675,8 @@ def escenarios():
                                     c_espera("Confirmá que está todo listo para empezar")]),
         bloque("Entrada", [c_escena("Entrada"), c_placa("‹Nombre› y ‹Nombre›", "‹Fecha y lugar›"),
                            c_nota("Música de entrada (cargala en Medios)", 300)]),
-        bloque("Ceremonia", [c_escena("Altar"), c_zocalo("‹Quien celebra›", ""), c_nota("Bienvenida y lecturas", 900)]),
-        bloque("Votos y anillos", [c_escena("Altar"), c_nota("Votos y anillos: no cambies de cámara en este momento", 420)]),
+        bloque("Ceremonia", [c_escena("Al frente"), c_zocalo("‹Quien celebra›", ""), c_nota("Bienvenida y lecturas", 900)]),
+        bloque("Votos y anillos", [c_escena("Al frente"), c_nota("Votos y anillos: no cambies de cámara en este momento", 420)]),
         bloque("Saludos de lejos", [c_escena("Familia lejos"), c_nota("Quienes no pudieron venir", 300)]),
         bloque("Salida", [c_escena("Entrada"), c_nota("Música de salida", 180), c_escena("Cierre", seg=15)])],
         discursos={})
@@ -817,6 +825,7 @@ GRAFICOS_DE = {
 GRAFICOS_DE.update({
     "misa": GRAFICOS_DE["ceremonia"],
     "culto": GRAFICOS_DE["ceremonia"],
+    "casamiento": GRAFICOS_DE["ceremonia"],
     "charla-chat": GRAFICOS_DE["streaming-juegos"],
     "torneo": {
         "marcador": GRAFICOS_DE["deportivo"]["marcador"],

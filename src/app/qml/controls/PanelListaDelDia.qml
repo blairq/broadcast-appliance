@@ -102,7 +102,7 @@ Flickable {
                 readonly property bool bien: pl.estaBien(p)
                 Layout.fillWidth: true
                 implicitHeight: cuerpo.implicitHeight + 24
-                radius: 12
+                radius: Theme.redondeo(12)
                 color: Theme.velo(bien ? 0.03 : 0.07)
                 activeFocusOnTab: p.mano === true
                 border { width: activeFocus ? 2 : 0; color: Theme.text }

@@ -1,6 +1,7 @@
 // La ventana de quien transmite una misa, un culto o una celebración.
 // Solo los pasos: la ventana es Guiada.qml.
 import QtQuick
+import BA
 import "../controls"
 
 Guiada {
@@ -22,17 +23,18 @@ Guiada {
         ],
         titulo: qsTr("¿Qué van a celebrar?"), bajada: qsTr("La música, las lecturas y las cámaras, listas en un lugar."),
         empezar: qsTr("Empezar una celebración"), guardados: qsTr("Celebraciones guardadas"), enBlanco: qsTr("Celebración en blanco"),
-        pedido: qsTr("Buscá las lecturas del domingo y ponelas en orden"),
-        sugeridos: [qsTr("Repetí la celebración del domingo"), qsTr("Agregá un canto de entrada")],
+        pedido: qsTr("Buscá las lecturas de esta semana y ponelas en orden"),
+        sugeridos: [qsTr("Repetí la celebración anterior"), qsTr("Agregá un canto para empezar")],
         plantillas: {
-            "misa": [qsTr("Misa"), qsTr("Lecturas, cantos y homilía")],
+            "ceremonia": [qsTr("Celebración"), qsTr("Cantos, lecturas y mensaje, en el orden de tu comunidad")],
             "culto": [qsTr("Culto con alabanza"), qsTr("Letras en pantalla y mensaje")],
-            "casamiento": [qsTr("Casamiento"), qsTr("Entrada, votos y familia lejos")],
-            "ceremonia": [qsTr("Otra celebración"), qsTr("Bautismo, oración o fiesta patronal")]
+            "misa": [qsTr("Misa"), qsTr("Lecturas, cantos y homilía")],
+            "casamiento": [qsTr("Casamiento"), qsTr("Entrada, votos y familia lejos")]
         }
     })
     // El vivo de todas las semanas se arma solo si la persona lo dejó dicho en «El vivo».
     VivoSemanal { id: semanal; solo: true }
+    CelebracionEnCurso { }
     function cambioElVivo() { semanal.leer() }
     transmision: ({
         plataformas: ["youtube", "facebook"], privacidad: "unlisted",
@@ -42,18 +44,28 @@ Guiada {
         espera: qsTr("Ya empezamos"), conEspera: true, grabar: true
     })
 
+    /// El botón grande pasa las letras de hoy y dice qué viene. Sin cantos cargados, sigue el guion.
+    /// En un silencio no hace nada: lo termina a propósito quien lo empezó, con su botón.
+    function pasarLetras() {
+        const o = Studio.oficio, v = o && o.vista ? o.vista.privado || ({}) : ({}), viene = v.viene || null
+        if (!v.orden || v.orden.length === 0) return null
+        if (v.silencio === true) return { texto: qsTr("En silencio"), icono: "", activo: false }
+        const volver = v.actual && v.actual.parte ? { texto: qsTr("Anterior"), hace: () => o.hacer("anterior", {}) } : null
+        if (!viene || viene.que === "fin") return { texto: qsTr("No queda nada por mostrar"), icono: "", activo: false, anterior: volver }
+        return { texto: viene.que === "limpiar" ? qsTr("Sacar la letra") : viene.otro ? qsTr("Sigue: %1").arg(viene.titulo) : qsTr("Sigue la letra"),
+                 icono: viene.que === "limpiar" ? "" : "→", anterior: volver, hace: () => o.hacer("siguiente", {}) }
+    }
     trabajo: ({
         izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],
         titulos: { Momentos: qsTr("La celebración"), Letras: qsTr("Letras y lecturas") },
-        empezar: qsTr("Empezar la celebración"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        empezar: qsTr("Empezar la celebración"), seguir: qsTr("Siguiente"), principal: pasarLetras,
         pedido: qsTr("Cambiá la primera lectura por la que te pego")
     })
     pasos: [
         { titulo: qsTr("Preparar"),
-          ayuda: qsTr("Abrí la celebración de la semana pasada y duplicala, o empezá una desde una plantilla."),
+          ayuda: qsTr("Repetí la de la semana pasada con la fecha nueva, o abrí otra. Para empezar con una plantilla, volvé al inicio."),
           piezas: [
-            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus celebraciones"), ancho: 1 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Textos y avisos"), ancho: 1 } ] ] },
+            { que: "control:PanelCelebraciones", titulo: qsTr("Tus celebraciones"), ancho: 1 } ] },
         { titulo: qsTr("Música"),
           ayuda: qsTr("Poné en orden los cantos y las lecturas de hoy. Las letras quedan guardadas para otras semanas."),
           piezas: [
@@ -77,9 +89,9 @@ Guiada {
             [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
               { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la transmisión y la grabación, y compartí el enlace con las familias."),
+          ayuda: qsTr("Seguí los pasos en orden y después compartí el video con las familias."),
           piezas: [
-            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "control:PanelPaginaComunidad", titulo: qsTr("Página para compartir"), ancho: 2 } ] }
+            { que: "control:PanelCierre", titulo: qsTr("Terminar bien"), ancho: 1 },
+            { que: "control:PanelPaginaComunidad", titulo: qsTr("Página para compartir"), ancho: 1 } ] }
     ]
 }

@@ -55,6 +55,7 @@ QtObject {
         property var destinos: []
         property var grabacion: ({ replay: { activa: true, segundos: 15 } })
         property var apurosDisco: ({})
+        property var disco: ({ horas: 12 })
         function toggleRecording() { studio.anotar("grabar") }
         function startStreaming(s, c) { studio.anotar("transmitir") }
         function stopStreaming() {}
@@ -80,6 +81,9 @@ QtObject {
         }
         property QtObject webVm: QtObject {
             property var web: ({ hay: false })
+            function generarWeb(si) { studio.anotar("web:generar"); return ({}) }
+            function setWebSitio(c) { studio.anotar("web:sitio:" + JSON.stringify(c)) }
+            function setAvisoWeb(t) { studio.anotar("web:aviso:" + t) }
         }
     }
     property QtObject publico: QtObject {
@@ -142,6 +146,12 @@ QtObject {
         property bool hayTunel: true
         function activar(id, si) { studio.anotar("enlaces:" + id); return "" }
     }
+    property var sinSenal: []
+    property real programPeakL: -60
+    property real programPeakR: -60
+    property QtObject niveles: QtObject { function usar(v, si, que) {} }
+    property var direcciones: ({ porId: ({}) })
+    property var historico: ({ enCurso: "hoy", abrirCarpeta: (c, s) => studio.anotar("carpeta:" + s) })
     property var messages: ({ count: 0 })
     property var riel: ({ paginaPorId: ({}), idPorPagina: ({}), tituloPorPagina: ({}), paginasApagadas: [] })
     property var catalogo: ({ porId: ({}) })
