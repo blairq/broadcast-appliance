@@ -319,6 +319,13 @@
    "uso": "Un mosaico de cámaras o una imagen en imagen. En el grafo es el nodo «Compositor» del estudio.",
    "tarjeta": false
   },
+  "d3d11colorconvert": {
+   "titulo": "Convertir color (Direct3D 11)",
+   "categoria": "Internos (no van como tarjeta)",
+   "para": "Convierte formatos de color en la GPU.",
+   "uso": "Interno.",
+   "tarjeta": false
+  },
   "d3d11compositor": {
    "titulo": "Compositor (Direct3D 11)",
    "categoria": "Mezcla y composición",

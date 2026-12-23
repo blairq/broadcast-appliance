@@ -549,6 +549,8 @@ M = {
     "d3d11download": ("Bajar de Direct3D 11", IN, "Baja cuadros de la GPU (Direct3D 11) a memoria.", "Interno.", False),
     "d3d11convert": ("Convertir y escalar (Direct3D 11)", IN, "Convierte el color, escala y gira en la GPU.",
         "Interno.", False),
+    "d3d11colorconvert": ("Convertir color (Direct3D 11)", IN, "Convierte formatos de color en la GPU.", "Interno.",
+        False),
     "d3d11scale": ("Escalar (Direct3D 11)", IN, "Escala en la GPU.", "Interno.", False),
     "d3d11deinterlaceelement": ("Desentrelazar (Direct3D 11, interno)", IN, "La pieza de adentro de d3d11deinterlace.",
         "Interno.", False),
