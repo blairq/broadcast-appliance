@@ -42,7 +42,7 @@ Guiada {
         return { texto: conGuion && !enMarcha ? qsTr("Empezar el evento") : qsTr("Siguiente"), icono: "→", activo: true, confirmar: "", hace: () => avanzar() }
     }
     transmision: ({
-        titulo: { const a = Array.from(Studio.configuraciones.lista).find(p => p.activa); return a ? a.nombre : "" },
+        titulo: (Array.from(Studio.configuraciones.lista).find(p => p.activa) || { nombre: "" }).nombre,
         espera: qsTr("Ya empezamos"), conEspera: true, grabar: true
     })
     inicio: ({

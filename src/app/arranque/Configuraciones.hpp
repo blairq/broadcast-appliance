@@ -101,7 +101,7 @@ class Configuraciones : public QObject {
     /// nuevoEventoListo y `listo(error)` en el hilo principal; con `abrir`, pasa a él
     /// (reinicia). "" si arrancó, o el error de entrada.
     QString nuevoEventoAparte(const QString& nombre, const QString& desde, bool abrir,
-                              std::function<void(QString)> listo, const QString& cps = {});
+                              std::function<void(QString)> listo, const QString& cps = {}, bool repetir = false);
     QVariantMap copia() const {
         QVariantMap c = copia_;
         if (!c.isEmpty() && copiaContador_) c["hechos"] = static_cast<double>(copiaContador_->load());
@@ -173,6 +173,9 @@ class Configuraciones : public QObject {
     Q_INVOKABLE QString crearUi(const QString& nombre, const QString& desde, const QString& descripcion);
     /// Evento nuevo y, si `abrir`, pasar a él (reinicia).
     Q_INVOKABLE bool nuevoEventoUi(const QString& nombre, const QString& desde, bool abrir, const QString& cps = {});
+    /// El mismo evento otra vez (la clase o la celebración de cada semana): se copia como
+    /// nuevoEventoUi y se abre, pero sin lo grabado, lo exportado ni lo compartido.
+    Q_INVOKABLE bool repetirUi(const QString& nombre, const QString& desde);
     Q_INVOKABLE void marcarPlantillaUi(const QString& nombre, bool plantilla);
     QVariantList plantillasUi() const;
     QVariantList plantillasAdminUi() const;
@@ -227,7 +230,7 @@ class Configuraciones : public QObject {
                                bool conGrabaciones = false);
     /// El trabajo de nuevoEvento, sin avisar (se puede llamar desde otro hilo).
     std::string crearEvento(const std::string& nombre, const std::string& desde, const std::string& descripcion,
-                            std::atomic<std::uintmax_t>* hechos, const std::string& cps = {});
+                            std::atomic<std::uintmax_t>* hechos, const std::string& cps = {}, bool repetir = false);
     /// La carpeta de donde se copia `desde` ("" en `de` si no se copia nada). "" o el error.
     std::string origenDe(const std::string& desde, std::filesystem::path* de) const;
     QVariantMap copia_;

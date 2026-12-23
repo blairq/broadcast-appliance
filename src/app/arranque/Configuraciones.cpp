@@ -154,8 +154,10 @@ void sembrar(const fs::path& a) {
 /// votaciones, historial, grabaciones, lo compartido…). Solo quedan afuera lo de la app
 /// andando (Logs/, Runtime/), su ficha (configuracion.json: la nueva tiene la suya) y el
 /// estado al aire (al-aire.json: una copia no sale al aire sola al abrirla). Va sumando
-/// en `hechos` los bytes copiados (el progreso que ve el operador).
-std::string copiarTodo(const fs::path& de, const fs::path& a, std::atomic<std::uintmax_t>* hechos) {
+/// en `hechos` los bytes copiados (el progreso que ve el operador). `repetir`: es el mismo evento
+/// otra vez (la clase, la celebración de cada semana), así que lo grabado, lo exportado y lo que
+/// compartieron los invitados se queda en el de antes.
+std::string copiarTodo(const fs::path& de, const fs::path& a, std::atomic<std::uintmax_t>* hechos, bool repetir) {
     ba::persist::cola().vaciar(); // lo encolado (el guion, el padrón…), en el disco antes de copiar
     std::error_code ec;
     fs::create_directories(a, ec);
@@ -167,7 +169,9 @@ std::string copiarTodo(const fs::path& de, const fs::path& a, std::atomic<std::u
         const std::string arriba = aU8(*rel.begin());
         if (arriba == "configuracion.json" || arriba == "Logs" || arriba == "Runtime" ||
             (it.depth() == 1 && arriba == "Config" && aU8(rel.filename()) == "al-aire.json") ||
-            (arriba == "Config" && rel.string().find(".restaurar") != std::string::npos)) {
+            (arriba == "Config" && rel.string().find(".restaurar") != std::string::npos) ||
+            (repetir && (arriba == "Recordings" || arriba == "Exportado" || arriba == "Shares" ||
+                         (it.depth() == 2 && arriba == "Eventos" && aU8(rel.filename()) == "Grabaciones")))) {
             if (it->is_directory(ec)) it.disable_recursion_pending();
             continue;
         }
@@ -403,7 +407,7 @@ std::string Configuraciones::origenDe(const std::string& desde, std::filesystem:
 
 std::string Configuraciones::crearEvento(const std::string& nombre, const std::string& desde,
                                          const std::string& descripcion, std::atomic<std::uintmax_t>* hechos,
-                                         const std::string& cps) {
+                                         const std::string& cps, bool repetir) {
     if (const std::string e = nombreValido(nombre); !e.empty()) return e;
     if (!cpsValido(cps))
         return ba::i18n::llenar(ba::i18n::traducir("configuraciones", "«%1» no son cuadros por segundo (25, 50, 30000/1001…)"), {cps});
@@ -427,7 +431,7 @@ std::string Configuraciones::crearEvento(const std::string& nombre, const std::s
     } else {
         // Copiando el actual, otro evento o una plantilla: COPIA TOTAL.
         if (const std::string e = origenDe(origen, &de); !e.empty()) return e;
-        err = copiarTodo(de, dst, hechos);
+        err = copiarTodo(de, dst, hechos, repetir);
     }
     if (!err.empty()) {
         fs::remove_all(dst, ec);
@@ -475,7 +479,8 @@ std::string Configuraciones::crearEvento(const std::string& nombre, const std::s
 }
 
 QString Configuraciones::nuevoEventoAparte(const QString& nombre, const QString& desde, bool abrir,
-                                           std::function<void(QString)> listo, const QString& cpsQ) {
+                                           std::function<void(QString)> listo, const QString& cpsQ,
+                                           bool repetir) {
     const std::string n = nombre.toStdString(), d = desde.toStdString(), cps = cpsQ.toStdString();
     if (!cpsValido(cps))
         return QString::fromStdString(ba::i18n::llenar(ba::i18n::traducir("configuraciones", "«%1» no son cuadros por segundo (25, 50, 30000/1001…)"), {cps}));
@@ -490,7 +495,7 @@ QString Configuraciones::nuevoEventoAparte(const QString& nombre, const QString&
     if (!de.empty()) {
         std::lock_guard<std::mutex> l(tamanosM_);
         const auto it = tamanos_.find(aU8(de.filename()));
-        if (it != tamanos_.end()) total = it->second.total;
+        if (it != tamanos_.end()) total = it->second.total - (repetir ? it->second.grabaciones : 0);
     }
     // `origen`: el evento del que se copia (si es uno de la lista): no se borra ni se renombra mientras tanto.
     const std::string origen = !de.empty() && de.parent_path() == datos() / "Configuraciones" ? aU8(de.filename()) : std::string();
@@ -501,13 +506,13 @@ QString Configuraciones::nuevoEventoAparte(const QString& nombre, const QString&
     QPointer<Configuraciones> yo(this);
     auto hechos = std::make_shared<std::atomic<std::uintmax_t>>(0);
     copiaContador_ = hechos;
-    QThreadPool::globalInstance()->start([yo, n, d, cps, abrir, hechos, listo = std::move(listo), total, de]() mutable {
+    QThreadPool::globalInstance()->start([yo, n, d, cps, abrir, repetir, hechos, listo = std::move(listo), total, de]() mutable {
         std::uintmax_t t = total;
         if (t == 0 && !de.empty()) t = bytesDe(de);
         QMetaObject::invokeMethod(
             QCoreApplication::instance(), [yo, t]() { if (yo && !yo->copia_.isEmpty()) yo->copia_["total"] = static_cast<double>(t); },
             Qt::QueuedConnection);
-        const std::string e = yo ? yo->crearEvento(n, d, {}, hechos.get(), cps) : ba::i18n::traducir("configuraciones", "se cerró la app");
+        const std::string e = yo ? yo->crearEvento(n, d, {}, hechos.get(), cps, repetir) : ba::i18n::traducir("configuraciones", "se cerró la app");
         QMetaObject::invokeMethod(
             QCoreApplication::instance(),
             [yo, n, e, abrir0 = abrir, listo = std::move(listo)]() {
@@ -953,6 +958,10 @@ bool Configuraciones::nuevoEventoUi(const QString& n, const QString& desde, bool
     // Una copia puede ser de varios GB (grabaciones): en otro hilo, con progreso (`copia`).
     if (n.toStdString() == activa() && abrir) return sinError(tr("ya es el evento abierto"));
     return sinError(nuevoEventoAparte(n, desde, abrir, {}, cps));
+}
+bool Configuraciones::repetirUi(const QString& n, const QString& desde) {
+    if (n.toStdString() == activa()) return sinError(tr("ya es el evento abierto"));
+    return sinError(nuevoEventoAparte(n, desde, true, {}, {}, true));
 }
 void Configuraciones::marcarPlantillaUi(const QString& n, bool p) {
     avisarError(QString::fromStdString(marcarPlantilla(n.toStdString(), p)));

@@ -17,17 +17,17 @@
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+19"/>
         <source>%n min tarde</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n min tarde</numerusform>
+            <numerusform>%n min tarde</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+132"/>
         <source>No se puede correr y faltan %n min</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>No se puede correr y falta %n min</numerusform>
+            <numerusform>No se puede correr y faltan %n min</numerusform>
         </translation>
     </message>
 </context>
@@ -36,7 +36,7 @@
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+171"/>
         <source>%n min</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n min</numerusform>
             <numerusform>%n min</numerusform>
         </translation>
@@ -192,9 +192,9 @@
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/Auspiciantes.qml" line="+32"/>
         <source>%n vez</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n vez</numerusform>
+            <numerusform>%n veces</numerusform>
         </translation>
     </message>
 </context>
@@ -303,6 +303,17 @@
         <translation>
             <numerusform>%n variante</numerusform>
             <numerusform>%n variantes</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ChatJunto</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+125"/>
+        <source>%n mensaje(s) nuevo(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
         </translation>
     </message>
 </context>
@@ -709,9 +720,9 @@
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/Inscripcion.qml" line="+14"/>
         <source>%n en la lista</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n en la lista</numerusform>
+            <numerusform>%n en la lista</numerusform>
         </translation>
     </message>
 </context>
@@ -884,9 +895,9 @@
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/Oradores.qml" line="+14"/>
         <source>Falta revisar a %n</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Falta revisar a %n</numerusform>
+            <numerusform>Falta revisar a %n</numerusform>
         </translation>
     </message>
 </context>
@@ -1696,6 +1707,44 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         <translation>
             <numerusform>%n tramo medido (sin salidas andando)</numerusform>
             <numerusform>%n tramos medidos (sin salidas andando)</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>TorneoArmar</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoArmar.qml" line="+102"/>
+        <source>%n jugador</source>
+        <translation>
+            <numerusform>%n jugador</numerusform>
+            <numerusform>%n jugadores</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+78"/>
+        <source>%n partido armado. Los ves en «Resultados».</source>
+        <translation>
+            <numerusform>%n partido armado. Los ves en «Resultados».</numerusform>
+            <numerusform>%n partidos armados. Los ves en «Resultados».</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n equipo</source>
+        <translation>
+            <numerusform>%n equipo</numerusform>
+            <numerusform>%n equipos</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>TorneoCierre</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoCierre.qml" line="+49"/>
+        <source>Hay %n partido sin resultado</source>
+        <translation>
+            <numerusform>Hay %n partido sin resultado</numerusform>
+            <numerusform>Hay %n partidos sin resultado</numerusform>
         </translation>
     </message>
 </context>

@@ -199,91 +199,175 @@ Que cada orador llegue probado, que un atraso no arrastre el día y que quien mi
 - **Preparar al intérprete:** Un canal de audio por idioma en la página. Hoy la interpretación va en un vivo aparte o en la sala.
 - **Elegir y responder preguntas:** Que «Mostrarla» ponga la pregunta en la imagen. Hoy solo la marca; el cartel se lo pedís al asistente.
 
-## OurShow: un programa, de la idea a los recortes
+## OurShow: una noche en vivo, de la idea a los recortes
 
-Salir en vivo con buena imagen y buen sonido, y sacar del vivo material para después. [El prompt](../../versiones/creadores/asistente/es/prompt.md).
+Salir a la vez en Twitch y YouTube con buena imagen y buen sonido, y terminar la noche con los recortes hechos. [El prompt](../../versiones/creadores/asistente/es/prompt.md).
 
-- **Conductor:** Es la cara del programa y casi siempre lo maneja a la vez.
-- **Moderador:** Si hay: cuida el chat y elige los mensajes que salen.
-- **Invitado:** Entra con su enlace desde el navegador.
+- **Conductor:** Es la cara del programa y casi siempre lo maneja solo, desde la misma computadora donde juega.
+- **Moderador:** Si hay: cuida los chats y avisa si algo no se ve o no se oye.
+- **Invitado:** Entra con su enlace, desde el navegador del teléfono o de la computadora.
+- **Editor:** Elige los recortes y los deja listos para las redes. A veces es el mismo conductor.
+- **Marca:** Paga una mención: aprueba el texto y espera la prueba de que salió.
 
-### Antes
+### Días antes
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 1. Elegir el programa | Conductor | Inicio | Elegir juego, podcast o charla con el chat, o repetir el último, y decir de qué se trata. | Un proyecto con sus escenas. |
-| 2. Conectar todo | Conductor | Preparar | Sumar la cámara, el juego o la ventana y el micrófono. | Todo se ve en su escena. |
-| 3. Preparar el canal | Conductor | Canal | Conectar la cuenta y poner título, descripción y si es público. | El vivo creado, con su enlace. |
-| 4. Probar el sonido | Conductor, Invitado | Invitados | Escuchar la voz, el juego y al invitado, y nivelarlos. | La voz siempre se entiende. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 1. Elegir el programa | Conductor | Inicio | Elegir juego, podcast o charla con el chat. Desde la segunda noche, repetir el último: queda todo como estaba. | Un programa con sus escenas: espera, juego o charla, invitado, pausa y cierre. | «Empezar el programa» con la plantilla elegida, o el programa anterior en «Tus programas». | Arriba se lee el nombre del programa y abajo están las escenas. |
+| 2. Conectar cámara, juego y micrófono | Conductor | Preparar | Sumar la cámara, el juego y el micrófono, y acomodarlos en su escena. Si se captura la pantalla entera, cerrar mensajes, correo y claves: se ve todo. | Cada escena muestra lo que tiene que mostrar. | «Cámaras y fuentes» y «+». | Al tocar cada escena se ve la imagen, y al hablar se mueve el medidor del micrófono. |
+| 3. Conectar Twitch y YouTube | Conductor | Salir en vivo | Conectar cada cuenta una sola vez. En YouTube, además, pedir la habilitación para transmitir en youtube.com/features. | El programa puede salir en las dos plataformas a la vez. | «Salir en vivo», «+ Twitch» o «+ YouTube», y «Conectar». Se abre el navegador y ahí se acepta. | Al lado de cada cuenta se lee el nombre del canal. En YouTube, la primera habilitación puede tardar hasta 24 horas: por eso se hace días antes. |
+| 4. Programar el vivo y avisar | Conductor | Salir en vivo | Crear el vivo de YouTube con título, día, hora y quién lo ve, y publicar el enlace en las redes. Twitch no se programa: sale siempre en la dirección del canal. | Los seguidores ya pueden pedir el aviso en YouTube. | «Salir en vivo», «+ YouTube», «Crear uno nuevo…» y «Crear y asignar». Después, «Copiar enlace». | El vivo está en la lista con su título y dice «público». El enlace se abre en un teléfono con otra cuenta. |
+| 5. Poner título y categoría | Conductor | Canal | Escribir un solo título para todos lados y elegir el juego o la categoría de Twitch. | El mismo título en todas las plataformas, sin copiar y pegar. | «Título de hoy», «Juego o categoría en Twitch» y «Cambiar en Twitch». | Dice «Twitch está al día», y el vivo de YouTube se propone con ese título al crearlo. |
+| 6. Escribir los temas y la meta | Conductor | Canal | Anotar de qué se va a hablar, un tema por línea, y la meta de la noche. | La lista a mano durante el programa, la meta en pantalla y los capítulos del video casi hechos. | «Escribir los temas», «Guardar los temas» y «Meta del día». | Los temas aparecen en orden y la meta se ve en la escena de juego y en la página web. |
+| 7. Acordar la mención paga | Conductor, Marca | Canal | Acordar qué se dice, cuánto dura y qué se muestra, y anotarla como un tema con su nombre. En Twitch y YouTube hay que avisar que es publicidad. | La mención no se olvida y queda registrado en qué minuto fue. | «Cambiar los temas» y una línea con la marca. El aviso de publicidad se activa en la página de cada plataforma. | La marca aprobó el texto y la mención está en la lista de temas. |
+| 8. Mandar el enlace al invitado | Conductor, Invitado | Invitados | Mandarle su enlace con el día, la hora y tres pedidos: auriculares, wifi cerca y el teléfono acostado. | El invitado entra desde el navegador, sin instalar nada. | «Enlace para invitados» y copiarlo. | El invitado contesta que el enlace le abre. |
 
-### Durante
+### Una hora antes
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 5. Salir en vivo | Conductor | Trabajo | Empezar con la grabación encendida y cambiar de escena según lo que pasa. | El programa al aire y grabándose. |
-| 6. Hablar con el chat | Conductor, Moderador | Trabajo | Leer los mensajes y mostrar en pantalla los que valen. | La gente participa. |
-| 7. Guardar los mejores momentos | Conductor | Trabajo | Tocar «Repetir la jugada» o pedirle al asistente que guarde lo último. | Las repeticiones guardadas. |
-
-### Después
-
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 8. Terminar | Conductor | Terminar | Despedirse, cortar la transmisión y comprobar la grabación. | El vivo cerrado y el archivo guardado. |
-| 9. Publicar y recortar | Conductor | Canal | Corregir título y descripción, sumar los capítulos y pedir los recortes. | El programa fácil de encontrar y material para redes. |
-
-**Al final queda:** El vivo publicado, la grabación y los momentos para recortar.
-
-**Lo que la ventana todavía no hace:**
-
-- **Guardar los mejores momentos:** Marcar un momento con un nombre y ver la lista al terminar.
-
-## OurMatch: una fecha, del fixture a la tabla
-
-Que quien no pudo ir a la cancha sepa quién juega, cómo van y cómo fue cada gol. [El prompt](../../versiones/deportes/asistente/es/prompt.md).
-
-- **Operador:** Maneja cámaras, marcador y repeticiones. Muchas veces está solo.
-- **Relator:** Relata en la cancha o a distancia, con su enlace.
-- **Planillero:** Anota goles, tarjetas y cambios. Si no hay, lo hace el operador.
-- **Organizador:** Define los equipos, el fixture y cómo se puntúa.
-
-### Antes
-
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 1. Elegir partido o torneo | Organizador, Operador | Inicio | Elegir un partido suelto o una jornada con varios, y decir deporte, lugar y horarios. | Un proyecto con cada partido en orden. |
-| 2. Cargar los equipos | Organizador | Marcador | Poner nombre corto, colores y escudo de cada equipo, y la lista de jugadores con su número. | El marcador y los rótulos con los nombres correctos. |
-| 3. Armar el fixture | Organizador | Marcador | Cargar quién juega con quién y a qué hora, y cómo se puntúa. | El cartel con los partidos del día. |
-| 4. Poner las cámaras | Operador | Preparar | Conectar las cámaras y mirar que ninguna quede de frente al sol. | Cada cámara en su escena. |
-| 5. Probar el relato | Relator, Operador | Relato | Pasar el enlace al relator y nivelar su voz con el ambiente. | El relato se entiende sobre la tribuna. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 9. Probar imagen, sonido y destinos | Conductor | Salir en vivo | Usar internet por cable si se puede, mirar que estén tildadas las plataformas de hoy y grabar un minuto con el juego y la voz a la vez. Escucharlo con auriculares. | Imagen, sonido y destinos correctos antes de salir. | «Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba. | En la prueba la voz se entiende por encima del juego, y en la lista están tildados solo los vivos de hoy. |
+| 10. Comprobar que alcanza el internet | Conductor | Salir en vivo | Cada plataforma suma su propia subida: dos a 6 Mb/s piden 12, y conviene que sobre la mitad. Si no alcanza, bajar la calidad o salir en una sola. | La transmisión no se corta por falta de internet. | Una medición de velocidad en el navegador, y «Pedir» al asistente que diga si alcanza. | La subida medida es por lo menos una vez y media lo que se va a mandar. |
+| 11. Elegir música que se pueda usar | Conductor | Preparar | Usar solo música propia o con permiso para transmitir. Una canción conocida puede silenciar el video o traer un reclamo, aunque suene de fondo o dentro del juego. | El video queda publicado con sonido. | El sonido del juego: apagar su música en las opciones del propio juego. | Cada canción de la lista tiene permiso para Twitch y YouTube. |
+| 12. Probar al invitado | Conductor, Invitado | Invitados | Hacerlo entrar 20 minutos antes, escuchar cómo suena y contarle cómo sabe que está al aire. Mientras espera no sale. | El invitado suena parecido al conductor y no hay eco. | «Quién espera», hacerlo pasar, y «Sonido» para nivelarlo. | El conductor lo oye bien, y el invitado se ve y se escucha sin repetirse. |
+| 13. Repartir el chat | Conductor, Moderador | Trabajo | Acordar qué se borra, qué se contesta y qué se le pasa al conductor. Quien modera entra desde la página de cada plataforma, con su propia cuenta. | El conductor habla y otro cuida el chat. | Los permisos de moderador se dan en Twitch y en YouTube. | El moderador borra un mensaje de prueba y desaparece. |
+| 14. Salir con la cuenta regresiva | Conductor | Salir en vivo | Entre 5 y 10 minutos antes, poner la escena «Espera» y empezar la señal. La cuenta de cinco minutos arranca al poner la escena. Con la placa puesta se tapa la imagen y no el sonido: el micrófono queda cerrado. | El vivo está abierto en todas las plataformas y la gente va llegando. | «Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal». Para que se vea la cuenta, sin la placa y con la escena «Espera». | Cada destino dice «en vivo» y «recibe la señal». En el teléfono se ve la espera, con unos segundos de atraso. |
 
 ### Durante
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 6. Mostrar la previa | Operador | Trabajo | Salir al aire con los partidos del día y los equipos. | El público sabe qué va a ver. |
-| 7. Llevar el partido | Operador, Planillero | Trabajo | Empezar, cambiar de cámara, sumar cada gol y marcar el tiempo de juego. | El marcador siempre al día. |
-| 8. Repetir la jugada | Operador | Trabajo | Tocar «Repetición» cuando la pelota está parada. | El gol se ve de nuevo sin perder juego. |
-| 9. Cubrir el entretiempo | Operador | Entretiempo | Pasar los patrocinadores, la música y las repeticiones, y volver antes de que empiece el segundo. | Un entretiempo sin pantalla vacía. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 15. Empezar de verdad | Conductor | Salir en vivo | Pasar a la escena de charla, abrir el micrófono y sacar la placa. Grabar siempre: sin grabación no hay recortes. | El público ve y oye el programa, y queda grabado. | «Salir en vivo» y «Empezar de verdad», con «Grabar también» tildado. | El botón de arriba cuenta el tiempo en rojo y al lado dice que graba. Alguien del chat confirma que se escucha. |
+| 16. Mirar que siga saliendo en todos lados | Conductor, Moderador | Salir en vivo | De reojo, mirar «Dónde sale». El moderador mira cada plataforma en el teléfono. | Si se cae una sola plataforma, se ve enseguida. | «Dónde sale», en la pantalla de trabajo, o el botón «En vivo». | Dice que están todas en vivo y no aparece «No estás saliendo en todos lados.» |
+| 17. Cambiar de escena | Conductor | Trabajo | Pasar de charla a juego, o al invitado, sin dejar de hablar. | El público ve lo que corresponde a cada momento. | La escena, en la tira de abajo del programa. | La escena queda marcada y arriba dice cuál está en pantalla. |
+| 18. Hablar con el chat | Conductor, Moderador | Trabajo | Leer juntos los mensajes de Twitch y YouTube. Mostrar en pantalla el que vale y contestar a los dos a la vez. | La gente de cada plataforma se siente leída. | «★» para mostrarlo, «?» para guardarlo como pregunta, y «Escribir en los dos chats». | El mensaje queda resaltado mientras está en pantalla, y la respuesta aparece en los dos chats. |
+| 19. Leer a los suscriptores | Conductor, Moderador | Trabajo | Agradecer por su nombre las suscripciones y donaciones, mostrar el mensaje y sumar a la meta. | Quien aportó se escucha nombrado y la meta avanza. | «★» en el mensaje, y «+1» en «Temas y meta». | La meta cambia en pantalla. |
+| 20. Seguir los temas | Conductor | Trabajo | Al cambiar de tema, tocarlo. La hora queda anotada y de ahí salen los capítulos. | Los capítulos del video se arman solos. | «Temas y meta» y «Pasar a…». | El tema que se habla queda resaltado y el anterior, tachado. |
+| 21. Hacer la mención paga | Conductor | Trabajo | Decir que es publicidad, contar lo acordado y marcar el momento para mandárselo a la marca. | La marca recibe la prueba de que salió y cuándo. | El tema de la marca en «Temas y meta», y «Marcar momento». | El momento está en la lista y se le puso el nombre de la marca. |
+| 22. Marcar los mejores momentos | Conductor, Moderador | Trabajo | Apenas pasa algo bueno, marcarlo. Guarda desde 25 segundos antes: no hace falta adelantarse. El nombre se pone después. | Cada marca va a ser un recorte vertical. | «Marcar momento», o Ctrl+M. | El momento aparece en «Momentos» con su minuto. |
+| 23. Repetir la jugada | Conductor | Trabajo | Volver a mostrar los últimos segundos y comentarlos. Después vuelve sola a la escena anterior. | El público ve de nuevo lo que se perdió. | «Repetir». | Se ve la repetición y, al terminar, vuelve la escena. |
+| 24. Conversar con el invitado | Conductor, Invitado | Trabajo | Presentarlo, pasar a la escena con los dos y dejarlo hablar. Si es un podcast, pedir que se grabe aparte. | La charla se ve con los dos en pantalla. | La escena «Con invitado» o «Dos planos». | Los dos se ven y se oyen al mismo volumen. |
+| 25. Hacer una pausa | Conductor | Trabajo | Ir a buscar agua sin cortar: pone la escena de pausa y cierra el micrófono. Al volver, abre el micrófono y vuelve a la escena. | El público ve que ya volvés y no se oye la pieza. | «Pausa», y «Volver» al regresar. | El botón queda marcado y debajo dice «Volver». Al regresar, «Micrófono» dice «Abierto». |
+
+### Imprevistos
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué se ve | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|---|
+| 26. Aparece algo privado en pantalla | Conductor | Trabajo | Tapar primero y pensar después: corta la imagen y el sonido de una vez. Cerrar lo que apareció y recién ahí destapar. La grabación y el video publicado tienen lo que salió antes de tapar: después se recorta en YouTube Studio. | Nadie ve ni oye nada más hasta destapar. | Se abrió un mensaje, una clave o la dirección, o entró alguien a la pieza. | «Privacidad». La misma tecla destapa. | El botón queda rojo y dice «Nadie ve ni oye». |
+| 27. Se corta la transmisión | Conductor | Salir en vivo | No cortar: el programa vuelve a conectar solo y la grabación sigue en la computadora. Cerrar descargas y revisar el cable. Si pasan unos minutos, usar el internet del teléfono y avisar en las redes. | La transmisión vuelve al mismo enlace y no se pierde nada de la grabación. | El botón «En vivo» se pone amarillo y dice «Reconectando», o el chat avisa que no se ve. | Nada al principio. Si hay que explicar, la placa «Dificultades técnicas» en «Salir en vivo». | El botón vuelve a rojo y en el teléfono se ve otra vez. |
+| 28. Se cae una sola plataforma | Conductor | Trabajo | Seguir: la otra no se entera. Decirle a la gente de la que anda que la otra está volviendo. Si no vuelve, cortarla sola y salir de nuevo. | Una plataforma se arregla sin tocar la otra. | Aparece «No estás saliendo en todos lados.» y una plataforma en amarillo. | «Cortar» en esa plataforma y después «Salir acá». | «Dónde sale» vuelve a decir que están todas en vivo. |
+| 29. No se escucha la voz | Conductor, Moderador | Trabajo | Mirar si el micrófono está cerrado: es lo más común. Si está abierto, revisar que sea el correcto y desenchufarlo y enchufarlo. | La voz vuelve sin cortar el programa. | El chat escribe que no se oye. | «Micrófono», y «Sonido» en «En vivo». | «Micrófono» dice «Abierto» y el chat confirma. |
+| 30. Se va el invitado | Conductor, Invitado | Trabajo | Pasar a la escena de charla y seguir con el chat. El invitado vuelve a entrar con el mismo enlace. | El programa sigue sin un cuadro vacío. | El cuadro del invitado se congela o queda negro. | La escena de charla, y «Quién espera» cuando vuelve. | El invitado está de nuevo en la lista y se oye. |
+| 31. Llega una ola de insultos | Moderador | Trabajo | No leerlos en voz alta. El moderador activa el modo solo seguidores y borra. El conductor sigue con el programa. | El ataque se queda sin público. | Entran muchos mensajes seguidos de cuentas desconocidas. | En la página de Twitch o YouTube, el modo solo seguidores o suscriptores. | Dejan de entrar mensajes de cuentas nuevas. |
+| 32. Está al aire y no graba | Conductor | Trabajo | Empezar a grabar ya: lo que sigue se salva. Lo anterior se baja después de la plataforma. Si falta lugar, borrar grabaciones viejas. | Desde ahí hay copia propia y recortes. | Arriba se lee «Grabar» en vez del tiempo de grabación. | «Grabar», arriba. | Arriba dice que graba y el tiempo corre. |
+
+### Cierre
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 33. Despedirse | Conductor | Trabajo | Agradecer, decir cuándo es el próximo y recordar dónde ver los recortes. | El público sabe cuándo volver. | La escena «Cierre». | Se ve la escena de cierre. |
+| 34. Terminar el vivo | Conductor | Salir en vivo | Esperar unos 15 segundos por el atraso y recién ahí terminar en todas las plataformas. Parar la grabación al final. | El vivo queda cerrado en todas las plataformas y la grabación, guardada. | «Salir en vivo» y «Terminar». Por último, el botón «Graba», que para la grabación. | El botón vuelve a decir «Salir en vivo» y en el teléfono las plataformas muestran que terminó. |
+| 35. Hacer los recortes verticales | Conductor | Terminar | Ponerles nombre a los momentos, sacar los que no valen y hacer los recortes de una vez. | Un video vertical por momento, con la cámara arriba y el juego abajo. | «Momentos y recortes» y «Hacer los recortes verticales». | Dice cuántos recortes están listos y «Abrir la carpeta de recortes» los muestra. |
 
 ### Después
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 10. Cargar el resultado | Planillero, Operador | Marcador | Marcar «Final» y confirmar el resultado con la planilla del árbitro. | El resultado oficial del partido. |
-| 11. Actualizar la tabla y las llaves | Organizador, Operador | Marcador | Sumar los puntos y pasar a los ganadores a la ronda siguiente. | Las posiciones al día en pantalla. |
-| 12. Terminar la transmisión | Operador | Terminar | Mostrar el resultado final y cortar la transmisión y la grabación. | El partido completo guardado. |
-| 13. Compartir la fecha | Operador | Terminar | Pasar el enlace de la página y las repeticiones de los goles. | El club tiene qué compartir. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 36. Revisar lo que quedó publicado | Conductor | Salir en vivo | Abrir el video en cada plataforma: mirar los avisos por música, recortar el principio de espera y cualquier cosa privada. En Twitch los videos se borran solos después de un tiempo: bajar lo que valga. | El video queda publicado, con sonido y sin nada privado. | El enlace del vivo, en el navegador. Los avisos por música se ven en YouTube Studio y en el panel de Twitch. | El enlace se abre desde otra cuenta y se oye entero. |
+| 37. Poner los capítulos | Conductor, Editor | Terminar | Copiar los capítulos que salieron de los temas y pegarlos en la descripción del video. | Quien llega tarde encuentra lo que busca. | «Copiar los capítulos». | En YouTube la barra del video aparece dividida por temas. |
+| 38. Elegir y retocar los recortes | Editor | Terminar | Mirar los recortes, elegir tres o cuatro, ajustar el corte y sumar subtítulos en su programa de edición. | Los recortes de los próximos días. | «Abrir la carpeta de recortes». | Cada uno se entiende sin sonido y engancha en los dos primeros segundos. |
+| 39. Publicar los recortes | Conductor, Editor | Terminar | Subirlos uno por día a TikTok, Reels y Shorts, con el enlace al próximo vivo. Mandarle a la marca el recorte de su mención. | Gente nueva que llega al canal. | Arrastrar cada archivo de la carpeta a la página de cada red. | Cada recorte publicado lleva al canal, y la marca confirmó que recibió el suyo. |
+| 40. Dejar momentos para quien no llegó | Conductor | Trabajo | Elegir qué momentos se ven en la página web, para que quien llega tarde vaya directo. | La página muestra lo mejor de la noche con su minuto. | «◉» al lado de cada momento. | El momento aparece en la página web. |
+| 41. Dejar listo el próximo | Conductor | Trabajo | Vaciar la lista de momentos y dejar los temas para otra vez. La grabación y los recortes no se tocan. | La próxima noche empieza en dos minutos. | «Temas y meta», «Otra noche» y «Empezar otra». | Los temas están pendientes y no hay momentos. |
 
-**Al final queda:** El partido transmitido y grabado, el resultado cargado y la tabla al día.
+**Al final queda:** El vivo publicado en cada plataforma, la grabación, los capítulos y un video vertical de cada momento marcado.
 
 **Lo que la ventana todavía no hace:**
 
-- **Cargar los equipos:** Una ficha por equipo, con jugadores, colores y escudo. Hoy la lista se la pasás al asistente.
-- **Armar el fixture:** El fixture como dato, con fase de grupos y llaves. Hoy es un cartel que se escribe a mano.
-- **Llevar el partido:** El reloj de juego y la planilla con goleadores, tarjetas y cambios.
-- **Cargar el resultado:** Guardar el resultado del partido. Hoy queda solo en el marcador y en la grabación.
-- **Actualizar la tabla y las llaves:** La tabla que se calcula sola y el árbol de llaves. Hoy el asistente hace la cuenta y escribe el cartel.
-- **Compartir la fecha:** Resultados, tabla y árbol de llaves en la página.
+- **Programar el vivo y avisar:** Repetir solo el vivo de cada semana.
+- **Poner título y categoría:** Cambiar el título de un vivo de YouTube que ya se creó, y usar una imagen y una descripción distintas en cada plataforma.
+- **Elegir música que se pueda usar:** Avisar cuando suena una canción con derechos.
+- **Repartir el chat:** Borrar mensajes o silenciar a alguien desde el chat junto.
+- **Leer a los suscriptores:** Sumar solas a la meta las suscripciones y donaciones.
+- **Marcar los mejores momentos:** Marcar con una tecla mientras el juego ocupa toda la pantalla.
+- **Aparece algo privado en pantalla:** Un retardo propio, para tapar antes de que llegue al público.
+- **Hacer los recortes verticales:** Ponerle subtítulos al recorte.
+- **Publicar los recortes:** Subir los recortes a las redes desde el programa.
+
+## OurMatch: una jornada, de la lista de equipos al campeón
+
+Que quien no pudo ir a la cancha vea el partido, sepa cómo van y entienda cómo sigue la llave, con una sola persona a cargo. [El prompt](../../versiones/deportes/asistente/es/prompt.md).
+
+- **Operador:** Transmite desde el borde de la cancha con una notebook. Casi siempre está solo y tiene diez minutos entre partido y partido.
+- **Delegado de la liga:** Trae los equipos y el reglamento, y a la noche necesita los resultados.
+- **Planillero:** Lleva los goles y las tarjetas al lado de la cancha. Si no hay, lo hace el operador.
+- **Árbitro:** Tiene la última palabra: confirma el resultado y corrige un gol mal anotado.
+- **Relator:** Relata en la cancha o a distancia, con un enlace. Puede ser su primera vez con un micrófono.
+
+### Días antes
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 1. Elegir partido o torneo | Operador, Delegado de la liga | Inicio | Elegir «Torneo» para una jornada con varios partidos o «Partido» para uno solo. Si es otra fecha del mismo torneo, abrir el proyecto de la vez pasada: ya tiene los equipos y los resultados. | Un proyecto con sus escenas, su marcador y su página. | La tarjeta «Torneo» o el proyecto guardado, en el inicio. | Se abre la pantalla de trabajo con el nombre del torneo arriba. |
+| 2. Cargar los equipos | Delegado de la liga, Operador | Equipos | Pegar la lista de equipos, uno por renglón. Después, revisar el nombre corto y el color de cada uno, y si se tienen, los números de los jugadores. | El marcador, la llave y la página con los nombres y los colores de cada club. | «Preparar», «Equipos», y pegar. Al armar los partidos, cada equipo aparece con su círculo de color y «Números» para su lista. | La cantidad de equipos es la de la lista de la liga y no hay dos nombres cortos iguales. |
+| 3. Armar los partidos | Delegado de la liga, Operador | Equipos | Decir cómo se juega (el que pierde queda afuera, todos contra todos, o grupos y después llave), cuánto dura cada tiempo, a qué hora es el primer partido, cada cuánto y en cuántas canchas. Si se juega todos los sábados, «Una fecha por semana». El programa hace los cruces y los horarios, y evita que un equipo juegue dos seguidos. | Todos los partidos en orden, con su hora y su cancha, y la llave dibujada. | El formato, la hora y «Armar los partidos». En una liga, abajo, los puntos y el desempate del reglamento. | En «Resultados» están todos los partidos y en «Llave» se ve el camino hasta la final. El delegado lo compara con su planilla. |
+| 4. Decidir si se ven los nombres | Delegado de la liga, Operador | Equipos | En divisiones menores, dejar apagados los nombres: el público ve «Nº 9» en la imagen y en la página. Prenderlos solo si las familias lo autorizaron. | Ningún nombre de un menor sale sin permiso. | «Preparar», «Equipos», y el botón de «¿Se muestran los nombres?». | Se anota un gol de prueba, se mira la página en un teléfono y se deshace. |
+| 5. Sumar a los patrocinadores | Operador | Entretiempo | Cargar los carteles y los videos de quienes ponen plata. Salen en el entretiempo, con la pelota parada. | Una vuelta de carteles lista para el entretiempo. | «Preparar», «Entretiempo», y sumar las imágenes en «Patrocinadores» y los videos en «Música y videos». | Se pasa la lista una vez y se lee cada marca desde lejos. |
+| 6. Dejar lista la página | Operador | Página | Prender la página del torneo y mandar el enlace antes del sábado. Las familias ven la hora de su partido, la llave y la tabla, y el día del partido, el vivo. | Un solo enlace que sirve todo el torneo. | «Preparar», «Página», y copiar el enlace. | Se abre en un teléfono con datos y están los partidos con su hora. |
+| 7. Conectar la cuenta del club | Operador | Salir en vivo | Conectar la cuenta de YouTube o Facebook del club, una sola vez. En YouTube, además, pedir la habilitación para transmitir en youtube.com/features. | El programa puede crear los vivos del club. | «Salir en vivo», «+ YouTube» y «Conectar». Se abre el navegador y ahí se acepta. | Al lado de la cuenta se lee el nombre del canal. En YouTube, la primera habilitación puede tardar hasta 24 horas: por eso no se deja para el sábado. |
+| 8. Crear un vivo para toda la jornada | Operador | Salir en vivo | Crear un solo vivo para todos los partidos: es un solo enlace para mandar y no hay que cortar entre uno y otro. Un vivo por partido conviene solo si cada club quiere el suyo. En divisiones menores, «No listado». | El vivo creado y el enlace en el grupo de WhatsApp antes del sábado. | «Salir en vivo», «+ YouTube», «Crear uno nuevo…» y «Crear y asignar». Después, «Copiar enlace». | El vivo aparece con su título y quién lo ve. El enlace se abre en un teléfono con otra cuenta. |
+
+### Una hora antes
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 9. Poner la cámara | Operador | Cámaras | Conectar la cámara, o usar un celular: abre el enlace de invitado en su navegador y elige la cámara de atrás. Ponerla en la mitad de la cancha, en alto, con el sol a la espalda. | La cancha entera en la imagen, con el marcador arriba. | «Preparar» y «Cámaras». Al celular, «Aceptar» en «Quién espera». | En las escenas se ven los dos arcos y el celular está enchufado a un cargador. |
+| 10. Probar el relato | Relator, Operador | Relato | Pasarle el enlace al relator, o ponerle un micrófono en la cancha. Que diga la formación de los dos equipos mientras se nivela su voz con el ruido de la tribuna. | Se entiende el relato por encima de la tribuna. | «Preparar», «Relato», y mover los niveles en «Sonido». | En un minuto grabado se entiende cada nombre. Sin relator, se oye el ambiente y alcanza. |
+| 11. Probar imagen, sonido e internet | Operador | Salir en vivo | Revisar que el vivo tildado sea el de hoy y grabar un minuto. Con datos móviles, compartir internet desde un celular que no sea el que filma. | Imagen, sonido y destino correctos antes de que llegue la gente. | «Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba. | La grabación se ve y se oye bien, y en la lista está tildado solo el vivo de hoy. |
+| 12. Empezar la señal con la espera | Operador | Salir en vivo | Diez minutos antes del primer partido, empezar a transmitir con la placa puesta. Los padres entran y ven que están en el lugar correcto. La placa tapa la imagen, no el sonido. | El vivo abierto, con la placa del torneo. | «Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal». | El destino dice «en vivo» y «recibe la señal». En el teléfono se ve la placa, con unos segundos de atraso. |
+
+### Durante la jornada
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 13. Salir de verdad | Operador | Salir en vivo | Sacar la placa y mostrar los partidos de hoy o la cancha. Grabar también: es la copia propia del club. | El público ve la cancha y queda grabado. | «Salir en vivo» y «Empezar de verdad». | El botón de arriba cuenta el tiempo en rojo y al lado dice que graba. |
+| 14. Empezar el partido | Operador, Planillero | Trabajo | Con el pitazo, tocar el botón grande de abajo, que ya dice quiénes juegan. Pone los dos equipos en el marcador, arranca el reloj y muestra la cancha. | El partido en juego en la imagen, en la página y en la llave. | El botón grande, «Empezar» con los dos equipos. | El marcador dice 0 a 0, con los nombres correctos, y el reloj corre. |
+| 15. Anotar un gol o una tarjeta | Planillero, Operador | Trabajo | Tocar «Gol» en el equipo que lo hizo. Quién lo hizo se puede decir después, tocando su número, o no decirse. Una tarjeta es igual: el color y el número. | El marcador, la página y los goleadores al día. | «Gol» del lado del equipo y, si se sabe, el número. Las tarjetas tienen su botón de color. | El número cambió en la imagen que ve el público. |
+| 16. Repetir la jugada | Operador | Trabajo | Con la pelota parada, tocar una vez para preparar la jugada y otra para mostrarla. El mismo botón vuelve al partido. | El gol se ve de nuevo. | «Repetición», «Mostrar la repetición» y «Volver al partido». | Antes de que se reanude el juego, la imagen volvió a la cancha. |
+| 17. Pasar el entretiempo | Operador | Trabajo | Cortar el primer tiempo: el reloj para y salen el resultado y los patrocinadores. Al volver los equipos, empezar el segundo. | Un entretiempo sin pantalla vacía y con cada marca a la vista. | El botón grande: «Entretiempo» y, al volver los equipos, «Segundo tiempo». | Pasaron todos los carteles y, al volver, la imagen es la cancha. |
+| 18. Terminar y confirmar el resultado | Operador, Árbitro | Trabajo | Con el pitazo final, terminar el partido y leer el resultado al árbitro antes de aceptar. Si empataron en una llave, los penales se cargan ahí mismo, a la derecha. | El resultado oficial, la tabla recalculada y el ganador ya puesto en la ronda siguiente. | El botón grande, «Terminar el partido», y confirmar. Con penales, «Sí, terminó». | En «Resultados» el partido quedó con su número y en «Llave» el ganador avanzó. |
+| 19. Encadenar el partido que sigue | Operador | Trabajo | Sin cortar el vivo ni armar nada: mientras entran los equipos, mostrar la llave o la tabla. Los dos que siguen ya están en el marcador. | El público sabe quién pasó y quién juega ahora. | «Llave» o «Posiciones», arriba de la imagen, y «Mostrar al público». Con el pitazo, otra vez el botón grande. | Arriba del marcador dice «Sigue» con la hora y la cancha del partido que viene. |
+| 20. Pasar el enlace a los padres | Operador | Trabajo | Copiar el enlace de la página: ahí están el vivo, el resultado y la llave. Para los que están en la cancha, el código QR. | Una sola respuesta para el grupo, igual para todos los partidos. | «Resultados» y «Copiar el enlace», o «QR». | El enlace se abre en un teléfono con datos y muestra el partido que se juega. |
+| 21. Mirar que siga saliendo | Operador | Salir en vivo | En cada pelota parada larga, mirar el botón de arriba y, una vez por partido, el teléfono. | Un problema se ve antes de que lo avisen por WhatsApp. | El botón «En vivo», que muestra cada destino. | El botón está rojo, no amarillo, y el destino dice «en vivo». |
+
+### Imprevistos
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué se ve | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|---|
+| 22. Corregir un gol | Operador, Árbitro | Trabajo | Si fue recién, deshacer. Si el partido ya terminó, abrirlo en los resultados y corregirlo: la tabla y la llave se rehacen solas. | El resultado que dice la planilla del árbitro. | El árbitro anula un gol, se tocó el equipo equivocado o la liga avisa de un error a la noche. | «Deshacer lo último», o «Resultados», el partido y «Corregir el resultado». | El marcador y la llave coinciden con la planilla. |
+| 23. Se atrasa la jornada | Operador | Trabajo | Correr de una vez la hora de todo lo que falta jugar hoy. La página y la placa del fixture cambian solas. | Los padres saben a qué hora venir sin preguntar. | Un partido terminó tarde, o falta el árbitro del que sigue. | «Resultados» y «+5 min» o «+15 min». | El próximo partido muestra la hora nueva en la página. |
+| 24. Se suspende un partido | Operador, Árbitro | Trabajo | Suspenderlo: el resultado y el minuto quedan guardados. Cuando la liga dé la fecha, ponerle día y hora, y ese día se sigue desde ahí. Si un equipo no se presenta, se carga el resultado que diga el reglamento. | Nada de lo jugado se pierde y el que sigue puede empezar. | El árbitro para el partido por lluvia, por un lesionado o por la luz. | «Se suspendió». Después, «Resultados», el partido y «Cambiar el horario». | El partido dice «Suspendido» en la página y el botón grande ofrece el siguiente. |
+| 25. Se corta la transmisión | Operador | Salir en vivo | No cortar: el programa vuelve a conectar solo y la grabación sigue en la notebook. Seguir llevando el partido. Si pasan más de unos minutos, compartir internet desde otro celular y avisar en el grupo. | El vivo vuelve en el mismo enlace y el partido queda entero en la grabación. | El botón «En vivo» se pone amarillo y dice «Reconectando», o los padres avisan que no se ve. | Nada al principio. Si dura, la placa «Dificultades técnicas» en «Salir en vivo». | El botón vuelve a rojo y en el teléfono se ve otra vez. |
+| 26. Se apaga el celular que filma | Operador | Trabajo | Pasar a otra cámara o a una placa mientras vuelve. El marcador se sigue llevando y la página lo muestra. | El público ve algo mejor que una imagen congelada. | La imagen de la cancha queda quieta o en negro. | Otra escena de la tira de abajo. Al volver a entrar el celular, «Aceptar». | La cámara volvió y está enchufada. |
+
+### Cierre
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 27. Mostrar al campeón | Operador | Trabajo | Después de la final, poner la llave completa con el campeón y volver a la cancha para la entrega de premios. | El cierre que las familias van a guardar. | «Llave» y «Mostrar al público». | El último casillero de la llave tiene el nombre del campeón. |
+| 28. Leer los premios | Operador, Delegado de la liga | Terminar | Pasarle a quien entrega los premios el goleador y la valla menos vencida: ya están contados. En la imagen, la escena «Goleadores». | La entrega sale sin buscar en papeles. | «Preparar», «Terminar», y mirar «Para los premios». | El delegado coincide con el goleador antes de anunciarlo. |
+| 29. Despedir y terminar el vivo | Operador | Salir en vivo | Poner la placa, esperar unos 15 segundos por el atraso y recién ahí terminar. Dejar de grabar al final. | El vivo cerrado y la jornada entera grabada. | «Salir en vivo», «Poner la placa» y después «Terminar». Por último, «Dejar de grabar». | El botón vuelve a decir «Salir en vivo» y en el teléfono la plataforma muestra que terminó. |
+
+### Esa noche y los días siguientes
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 30. Mandar los resultados a la liga | Operador, Delegado de la liga | Terminar | Copiar la planilla: resultados, goles, tarjetas y goleadores, con los nombres cargados. Va al correo de la liga y no a un grupo. | La liga tiene los resultados esa misma noche. | «Preparar», «Terminar» y «Copiar la planilla». | El delegado los compara con las planillas firmadas y contesta que están bien. |
+| 31. Mandar los resultados a las familias | Operador | Terminar | Copiar los resultados sin nombres, con el enlace de la página, y pegarlos en el grupo. | El grupo sabe cómo salió cada partido y cómo sigue la llave. | «Preparar», «Terminar» y «Copiar resultados». | El mensaje no lleva el nombre de ningún jugador. |
+| 32. Dejar el video para buscar cada partido | Operador | Salir en vivo | Abrir el video, mirar quién lo puede ver y si hay avisos por música. En la descripción, pegar los minutos en que empieza cada partido. | Cada familia encuentra su partido sin mirar toda la jornada. | El enlace del vivo, en el navegador. Los minutos se copian con «Copiar los minutos», en «Terminar». | En YouTube, la barra del video muestra un tramo por partido. |
+| 33. Dejar lista la próxima fecha | Operador, Delegado de la liga | Inicio | No armar otro torneo: el sábado que viene se abre el mismo proyecto y sigue por el partido que toca. | La tabla y la llave siguen donde quedaron. | El proyecto guardado, en el inicio. | Al abrirlo, el marcador dice «Sigue» con el primer partido de la fecha nueva. |
+
+**Al final queda:** Los partidos transmitidos y grabados, los resultados en manos de la liga, y la tabla y la llave al día en la página.
 
 ## OurCouncil: una sesión, del orden del día al acta
 
