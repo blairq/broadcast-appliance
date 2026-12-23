@@ -35812,13 +35812,13 @@ For the base scene the others come from.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <source>Empezar</source>
-        <translation>Start</translation>
+        <source>Siguiente</source>
+        <translation>Next</translation>
     </message>
     <message>
         <location line="+0"/>
-        <source>Siguiente</source>
-        <translation>Next</translation>
+        <source>Mostrar los carteles</source>
+        <translation>Show the signs</translation>
     </message>
     <message>
         <location line="+1"/>

@@ -31,7 +31,7 @@ Guiada {
     })
     trabajo: ({
         centro: ["Televisores", "Programa"], abajo: "Escenas",
-        empezar: qsTr("Empezar"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        empezar: qsTr("Mostrar los carteles"), seguir: qsTr("Siguiente"), principal: "avanzar",
         pedido: qsTr("Subí todos los precios un 5 por ciento")
     })
     pasos: [
