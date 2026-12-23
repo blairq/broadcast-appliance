@@ -24,56 +24,13 @@ Bloque {
     readonly property bool bajando: faltan.some(m => Array.from(Studio.modelos.enCola).indexOf(m.repo) >= 0)
     function bajar() { for (const m of faltan) Studio.modelos.descargar(m.repo) } // cómo va, en la cola de descargas
 
-    // --- El cuadro, en cada escena ------------------------------------------------------------------
-    // La lista de fuentes es la de una escena por vez: se recorre una, se espera a que aparezca el
-    // cuadro, se lo pone abajo y se pasa a la que sigue. Al final vuelve a la que estaba.
-    property var porPoner: []
-    property string volverA: ""
-    property string cuadro: ""
-    property string flujo: ""
-    function filaDelCuadro() { for (let i = 0; i < capas.count; ++i) { const o = capas.objectAt(i); if (o && o.typeId === "ba_subtitulos") return o } return null }
-    Instantiator {
-        id: capas
-        model: Studio.sources
-        delegate: QtObject { required property string name; required property string typeId }
-        onObjectAdded: if (raiz.porPoner.length > 0) espera.restart()
-    }
-    Timer { id: espera; interval: 250; onTriggered: raiz.seguir(false) }
-    Timer { id: tope; interval: 4000; onTriggered: raiz.seguir(true) }
-    function ponerCuadros() {
-        volverA = Studio.sources.scene
-        // La que se ve, primero: es la que se comprueba.
-        porPoner = [Studio.currentScene].concat(Array.from(Studio.escenas.nombres).filter(n => n !== Studio.currentScene))
-        entrar()
-    }
-    function entrar() {
-        if (porPoner.length === 0) { tope.stop(); if (volverA !== "") Studio.sources.scene = volverA; return }
-        Studio.sources.scene = porPoner[0]
-        tope.restart(); espera.restart()
-        pedido = false
-    }
-    property bool pedido: false
-    function seguir(vencido) {
-        if (porPoner.length === 0) return
-        const c = filaDelCuadro()
-        if (!c && !pedido && !vencido) {
-            pedido = true
-            if (cuadro === "") cuadro = Studio.sources.addConAjustes("ba_subtitulos", qsTr("Subtítulos"), { flujo: flujo, caracteres: 42, lineas: 2 })
-            else Studio.sources.addExisting(cuadro)
-            return
-        }
-        if (!c && !vencido) return
-        if (c) { cuadro = c.name; if (pedido) Studio.sources.setRect(c.name, 0.1, 0.8, 0.8, 0.16) }
-        porPoner = porPoner.slice(1)
-        entrar()
-    }
+    EnCadaEscena { id: cuadro; tipo: "ba_subtitulos" }
 
     function prender() {
         const error = voz.setTexto(fuente, "continuo")
         if (error) { Studio.notify(error, "error"); return }
         const f = Array.from(voz.fuentesTexto).find(x => x.fuente === fuente && x.modo === "continuo")
-        flujo = f ? f.flujo : fuente
-        ponerCuadros()
+        cuadro.poner(qsTr("Subtítulos"), { flujo: f ? f.flujo : fuente, caracteres: 42, lineas: 2 }, Qt.rect(0.1, 0.8, 0.8, 0.16))
     }
     function apagar() { if (prendida) voz.setTexto(prendida.fuente, "") }
 

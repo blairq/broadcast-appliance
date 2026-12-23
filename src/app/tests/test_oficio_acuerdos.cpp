@@ -91,11 +91,40 @@ void losAcuerdos() {
               v["privado"]["titulo"] == "Lunes de operaciones" && v["privado"]["anteriores"] == 1,
           "la hoja empieza limpia y la anterior queda");
 }
+
+void elTablero() {
+    seccion("el tablero de la escena");
+    Sesion s("acuerdos");
+    s.m.dia = "2026-10-24", s.m.ahoraMs = 36'000'000; // las 10:00
+    s.m.medianoche = [](const std::string&) { return std::int64_t{0}; };
+    const auto valores = [&s] {
+        const json r = s.o->rotulos(s.v());
+        return r[0]["valores"];
+    };
+    CHECK(s.o->rotulos(s.v())[0]["grafico"] == "tablero-reunion" && valores()["ahora"].empty(),
+          "sin tema, no hay nada que mostrar");
+    CHECK(s("temas", {{"texto", "Obra - 10 min - Laura\nVentas"}}) && s("siguiente"), "arranca");
+    json v = valores();
+    CHECK(v["ahora"]["titulo"] == "Obra" && v["ahora"]["quien"] == "Laura" && v["ahora"]["hasta"] == "Hasta las 10:10" &&
+              v["ahora"]["sigue"] == "Sigue: Ventas",
+          "el tema, hasta qué hora y lo que sigue");
+    CHECK(v["temas"]["filas"].size() == 2 && v["temas"]["filas"][0]["estado"] == "actual" &&
+              v["temas"]["filas"][0]["detalle"] == "Laura, 10 min",
+          "los temas");
+    s.m.ahoraMs += 11 * 60000;
+    CHECK(valores()["ahora"]["hasta"] == "Se pasó del tiempo", "se pasó");
+    CHECK(s("tarea", {{"texto", "Avisar"}}) && s("decision", {{"texto", "Se hace"}}), "lo acordado");
+    v = valores();
+    CHECK(v["tareas"]["filas"][0]["detalle"] == "Falta quién, sin fecha" && v["decisiones"]["filas"][0]["titulo"] == "Se hace",
+          "tareas y decisiones");
+    CHECK(publico(s.v()).dump().find("tablero") == std::string::npos, "no va dos veces en la página");
+}
 } // namespace
 
 int main() {
     lasLineas();
     elTiempo();
     losAcuerdos();
+    elTablero();
     return fin();
 }
