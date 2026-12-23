@@ -28,6 +28,7 @@ Sin eso se compila `versiones/completa`, el programa de siempre.
 | `interfaz` | `operador`, una de `src/app/qml/interfaces/` (`Minima`) o un `.qml` al lado del archivo (`interfaz/Clase.qml`) |
 | `excluir` | ids de [módulos](../funciones/MODULOS.md) que no trae. Opcional |
 | `plantillas` | ids de escenario (`assets/idiomas/es/guias/escenarios`) de las plantillas que ofrece. Opcional: todas |
+| `asistente` | el motor con el que arranca el asistente (`local`, `claude-cuenta`… de `agent/AgentViewModel.cpp`). La primera vez se instala y se prende solo; `local` además baja su modelo (2,6 GB). Lo que elija el operador le gana. Opcional: lo prende uno |
 | `iconos` | carpeta con los mismos nombres que `assets/icons`; lo que falte sale de ahí. Opcional |
 
 Las plantillas propias van en `plantillas/<idioma>/<nombre>/`, al lado del archivo, con la forma
@@ -89,6 +90,20 @@ Guiada {
 
 `que` es una pieza que ya existe: `control:<Panel>`, `tarjeta:<Nombre>`, `pagina:<id>`, `programa` o
 `escenas`. `tests/test_versiones.py` revisa que cada versión traiga las que muestra.
+
+### El inicio
+
+Con `inicio` en la interfaz, la versión abre en una pantalla propia (`qml/interfaces/Inicio.qml`):
+las plantillas de su `version.json`, los proyectos guardados y el asistente, con los colores, la
+letra y la ilustración del oficio. Elegir una plantilla crea el proyecto y lo abre; la app se
+reinicia con él (`--evento-elegido`) y va derecho al segundo paso. No aparece si hay algo al aire o
+si se vuelve de una caída. «Volver al inicio» la trae de nuevo.
+
+Los archivos están en `qml/interfaces/inicio/` y al programa van solo los de su oficio:
+`<Interfaz>.png` (520×800 al costado, o 1280×330 arriba con `ancha: true`), una
+`<Interfaz>-<escenario>.png` por plantilla más `<Interfaz>-blanco.png`, y las letras (OFL). Las
+imágenes se exportan al doble de tamaño desde los SVG de `docs/desarrollo/inicio/`. Que estén todas
+lo revisa `tests/test_versiones.py`.
 
 ## Las versiones que hay
 

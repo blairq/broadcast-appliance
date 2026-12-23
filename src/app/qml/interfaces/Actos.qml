@@ -3,6 +3,18 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Actos", ancha: false, letra: "Lora-Bold", texto: "Mulish",
+        color: { fondo: "#ffffff", tinta: "#12304a", tenue: "#4b657b", principal: "#8accf2", sobrePrincipal: "#0d2a42",
+                 acento: "#f3b61f", sobreAcento: "#12304a", tarjeta: "#eef7fd", linea: "#cfe5f4" },
+        titulo: qsTr("¿Qué acto toca?"), bajada: qsTr("El himno, la bandera y cada nombre, en su momento."),
+        empezar: qsTr("Preparar un acto"), guardados: qsTr("Tus actos"), enBlanco: qsTr("Acto en blanco"),
+        pedido: qsTr("Armá la colación con la lista de egresados"),
+        sugeridos: [qsTr("Repetí el acto de julio"), qsTr("Escribí las palabras de cierre")],
+        plantillas: {
+            "acto": [qsTr("Acto o colación"), qsTr("Himno, bandera, discursos y nombres en pantalla")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá el acto desde la plantilla y cargá los discursos y documentos."),

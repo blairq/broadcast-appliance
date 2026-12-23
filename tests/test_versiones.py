@@ -66,6 +66,13 @@ def test_entre_todas_estan_todas_las_plantillas():
     assert {p for v in DERIVADOS.values() for p in v["plantillas"]} == {e["id"] for e in indice}
 
 
+def test_todas_traen_el_asistente_y_se_prende_solo():
+    assert [i for i, v in DERIVADOS.items() if "asistente" in _afuera(v)] == []
+    motores = (RAIZ / "src/app/agent/AgentViewModel.cpp").read_text(encoding="utf-8")
+    for v in DERIVADOS.values():
+        assert f'{{"{v["asistente"]}",\n' in motores, v["id"]
+
+
 @pytest.mark.parametrize("ident", DERIVADOS)
 def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
     v = DERIVADOS[ident]
@@ -84,6 +91,20 @@ def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
         assert (QML / archivo).is_file(), q
         assert archivo not in faltan, f"{ident} no trae {q}"
         assert nombre.lower() not in tarjetas or clase != "tarjeta", f"{ident} tiene apagada la tarjeta {nombre}"
+
+
+@pytest.mark.parametrize("ident", DERIVADOS)
+def test_el_inicio_trae_su_arte_y_sus_plantillas(ident):
+    """El inicio del oficio (Inicio.qml) nombra archivos que están y las plantillas de su version.json."""
+    v, carpeta = DERIVADOS[ident], INTERFACES / "inicio"
+    t = (INTERFACES / f"{v['interfaz']}.qml").read_text(encoding="utf-8")
+    arte = re.search(r'arte: "(\w+)"', t).group(1)
+    letra, texto = re.search(r'letra: "([A-Za-z0-9-]+)", texto: "([A-Za-z0-9-]+)"', t).groups()
+    assert arte == v["interfaz"]  # así lo busca src/app/CMakeLists.txt
+    assert re.findall(r'"([a-z-]+)": \[qsTr', t) == v["plantillas"]
+    archivos = [f"{arte}.png", f"{arte}-blanco.png", *(f"{arte}-{p}.png" for p in v["plantillas"])]
+    archivos += [f"{letra}.ttf", f"{texto}-Regular.ttf", f"{texto}-Bold.ttf"]
+    assert [a for a in archivos if not (carpeta / a).is_file()] == []
 
 
 def _tarjetas_de_modulo():

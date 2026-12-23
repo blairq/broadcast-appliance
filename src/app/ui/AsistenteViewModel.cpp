@@ -137,6 +137,7 @@ void AsistenteViewModel::armarAsistentes() {
         a->setModeloChat(
             [m = modelos_.get()](const QString& pedido, QString* falta, QString* repo) { return m->ggufParaChat(pedido, falta, repo); },
             [m = modelos_.get()](const QString& repo) { m->descargar(repo); });
+    connect(modelos_.get(), &agent::ModelosLocales::cambio, agent_.get(), &agent::AgentViewModel::modeloBajado);
     // El llama-server carga la visión del modelo (--mmproj) si está bajada: la usan
     // el chat y el tótem (el dorso de un documento). Quién va con qué, ModelosLocales.
     agent::ServidorModeloLocal::el().setMmprojPara([m = modelos_.get()](const QString& gguf) { return m->mmprojPara(gguf); });

@@ -5,6 +5,7 @@
   "paquete": "BroadcastAppliance-Deportes",
   "repositorio": "broadcast-appliance/deportes",
   "interfaz": "Deportes",
-  "excluir": ["agentes", "asamblea", "asistente", "atencion", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch"],
+  "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch"],
+  "asistente": "local",
   "plantillas": ["deportivo"]
 }

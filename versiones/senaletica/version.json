@@ -5,6 +5,7 @@
   "paquete": "BroadcastAppliance-Senaletica",
   "repositorio": "broadcast-appliance/senaletica",
   "interfaz": "Senaletica",
-  "excluir": ["agentes", "asamblea", "asistente", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch", "youtube"],
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch", "youtube"],
+  "asistente": "local",
   "plantillas": ["senaletica"]
 }
