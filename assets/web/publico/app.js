@@ -358,15 +358,18 @@
     if (formal && v.abierta && !codigo)
       decirUrna(t('Escribí tu código para poder votar.'));
     else if (formal && codigo && v.puedeVotar === false)
-      decirUrna(t('Ese código no figura entre los que pueden votar.'), 'mal');
+      decirUrna(t('Con ese código todavía no se puede votar. Fijate que esté bien escrito y que en la mesa hayan marcado tu llegada.'), 'mal');
     else if (!v.abierta) decirUrna(t('La votación está cerrada.'));
+    else if (v.yaVoto && !(v.comprobantes || []).length)
+      decirUrna(t('Con este código ya se votó desde otro teléfono. Si no fuiste vos, avisá en la mesa.'), 'mal');
     else if (bs.length && bs.some((b) => b.voto) && !bs.every((b) => b.voto))
       decirUrna(BAi18n.llenar(t('Te falta votar por: %1'), bs.filter((b) => !b.voto).map((b) => b.nombre).join(', ')));
     else if (marcado >= 0 || (bs.length && bs.every((b) => b.voto)))
       decirUrna(t('Tu voto quedó registrado. Podés cambiarlo hasta que cierre.'), 'bien');
-    else if (v.yaVoto) decirUrna(t('Con este código ya se votó desde otro teléfono. Si no fuiste vos, avisá en la mesa.'), 'mal');
     else decirUrna('');
     const cs = (formal && v.comprobantes) || [];
+    // Cerrada, los botones ya no sirven: queda el resultado.
+    cont.classList.toggle('hidden', !v.abierta && !!v.resultado);
     $('urnaComprobante').classList.toggle('hidden', !cs.length);
     $('urnaComprobantes').textContent = cs.join('\n');
 
@@ -376,7 +379,10 @@
     caja2.textContent = '';
     if (!v.resultado) { caja2.classList.add('hidden'); return; }
     caja2.classList.remove('hidden');
-    const total = v.resultado.reduce((a, o) => a + o.votos, 0) || 1;
+    // Por coeficiente, lo que decide es el peso: la barra va con él y se dicen los dos números.
+    const pesa = v.resultado.some((o) => o.peso !== undefined);
+    const cuanto = (o) => (pesa ? o.peso || 0 : o.votos);
+    const total = v.resultado.reduce((a, o) => a + cuanto(o), 0) || 1;
     v.resultado.forEach((o) => {
       const fila = document.createElement('div');
       fila.className = 'barra-voto';
@@ -385,13 +391,13 @@
       const n = document.createElement('span');
       n.textContent = o.opcion;
       const c = document.createElement('span');
-      c.textContent = t('%n voto', { n: o.votos });
+      c.textContent = t('%n voto', { n: o.votos }) + (pesa ? ' · ' + (o.peso || 0).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + ' %' : '');
       arriba.append(n, c);
       const riel = document.createElement('div');
       riel.className = 'riel';
       const lleno = document.createElement('div');
       lleno.className = 'lleno';
-      lleno.style.width = Math.round((o.votos / total) * 100) + '%';
+      lleno.style.width = Math.round((cuanto(o) / total) * 100) + '%';
       riel.appendChild(lleno);
       fila.append(arriba, riel);
       caja2.appendChild(fila);
@@ -402,7 +408,7 @@
   function pintarBoletas(bs, v) {
     const caja = $('urnaBoletas');
     caja.textContent = '';
-    caja.classList.toggle('hidden', bs.length < 2);
+    caja.classList.toggle('hidden', bs.length < 2 || !v.abierta);
     if (bs.length < 2) { boleta = -1; return; }
     if (boleta >= bs.length) boleta = -1;
     const titulo = document.createElement('p');

@@ -8,7 +8,9 @@ import "../../controls"
 Rectangle {
     id: raiz
     readonly property var v: Studio.publico.votacion || ({})
-    readonly property var opciones: v.resultado || []
+    /// Una secreta abierta no trae cuentas: se muestran las opciones sin números.
+    readonly property bool sinCuentas: (v.resultado || []).length === 0
+    readonly property var opciones: sinCuentas ? Array.from(v.opciones || []).map(o => ({ opcion: o, votos: 0 })) : v.resultado
     readonly property int total: Math.max(1, opciones.reduce((n, o) => n + o.votos, 0))
     readonly property var colores: [Theme.destacado, Theme.accent, Theme.textDim, Theme.ok, Theme.amber]
     radius: 18
@@ -43,7 +45,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Text { Layout.fillWidth: true; elide: Text.ElideRight; text: opcion.modelData.opcion; textFormat: Text.PlainText
                            color: Theme.text; font { family: Theme.font; pixelSize: 19; weight: Font.DemiBold } }
-                    Text { text: opcion.modelData.votos; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 28; weight: Font.Bold } }
+                    Text { visible: !raiz.sinCuentas; text: opcion.modelData.votos; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 28; weight: Font.Bold } }
                 }
                 Rectangle {
                     Layout.fillWidth: true
