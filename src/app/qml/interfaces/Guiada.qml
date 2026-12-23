@@ -37,14 +37,19 @@ Marco {
     function elegirTema(id) { temaElegido = id; Studio.uiGuardar("equipo.tema", id) }
     Binding { target: Theme; property: "tema"; value: win.tema }
     Binding { target: Theme; property: "letra"; value: letraTexto.status === FontLoader.Ready ? letraTexto.name : "" }
+    Binding { target: Theme; property: "letraGrande"; value: letraTitulo.status === FontLoader.Ready ? letraTitulo.name : "" }
+    FontLoader { id: letraTitulo; source: win.inicio ? "inicio/" + win.inicio.letra + ".ttf" : "" }
     FontLoader { id: letraTexto; source: win.inicio ? "inicio/" + win.inicio.texto + "-Regular.ttf" : "" }
     FontLoader { source: win.inicio ? "inicio/" + win.inicio.texto + "-Bold.ttf" : "" }
     /// Se abre en el inicio, salvo que se venga de elegir un proyecto ahí mismo, o de una caída
     /// o con algo al aire: entonces, derecho a trabajar.
     property bool enInicio: inicio !== null && !Studio.app.eventoElegido && !Studio.aire.transmitiendo
                             && !Studio.aire.recording && !Studio.app.caidaReciente.causa
-    /// Con el proyecto elegido, lo primero ya está hecho: al paso que sigue.
-    function alTrabajo() { enInicio = false; if (paso === 0 && pasos.length > 1) paso = 1 }
+    /// La pantalla de trabajo (los datos que pide Trabajo.qml). Sin ella, los pasos son el trabajo.
+    property var trabajo: null
+    property bool preparando: trabajo === null
+    /// Con el proyecto elegido, derecho a trabajar.
+    function alTrabajo() { enInicio = false; preparando = trabajo === null; if (paso === 0 && pasos.length > 1) paso = 1 }
     Component.onCompleted: {
         const entra = enInicio // de acá en más lo cambian los botones, no lo que pase al aire
         enInicio = entra
@@ -172,8 +177,19 @@ Marco {
         sourceComponent: Inicio { dato: win.inicio; tema: win.tema; onSeguir: win.alTrabajo(); onElegirTema: (id) => win.elegirTema(id) }
     }
 
+    Loader {
+        anchors { fill: parent; topMargin: win.libreAlarma }
+        z: 39
+        active: !win.enInicio && !win.preparando
+        sourceComponent: Trabajo {
+            dato: win.trabajo; ventana: win
+            onIrInicio: win.enInicio = true
+            onIrPreparar: { win.paso = 0; win.preparando = true }
+        }
+    }
+
     RowLayout {
-        visible: !win.enInicio
+        visible: !win.enInicio && win.preparando
         anchors { fill: parent; margins: 16; topMargin: 16 + win.libreAlarma; bottomMargin: barra.height + 12 }
         spacing: 16
 
@@ -227,8 +243,15 @@ Marco {
                 }
             }
             Item { Layout.fillHeight: true }
+            GlassButton {
+                Layout.fillWidth: true
+                visible: win.trabajo !== null
+                active: true
+                text: qsTr("Volver a trabajar")
+                onClicked: win.preparando = false
+            }
             ElegirTema {
-                Layout.alignment: Qt.AlignHCenter; Layout.bottomMargin: 8
+                Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 6; Layout.bottomMargin: 8
                 lado: 28
                 temas: win.temas; actual: win.tema ? win.tema.id : ""
                 onElegido: (id) => win.elegirTema(id)
@@ -314,7 +337,7 @@ Marco {
     // --- Siempre a mano --------------------------------------------------------------------
     Rectangle {
         id: barra
-        visible: !win.enInicio
+        visible: !win.enInicio && win.preparando
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 72
         color: Theme.panel

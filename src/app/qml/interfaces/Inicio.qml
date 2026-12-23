@@ -38,11 +38,9 @@ Rectangle {
         .sort((a, b) => (b.activa ? 1 : 0) - (a.activa ? 1 : 0) || (b.creada_ms || 0) - (a.creada_ms || 0))
     readonly property real margen: width < 1150 ? 26 : 40
     readonly property string letra: Theme.font
-    readonly property string letraGrande: letraTitulo.status === FontLoader.Ready ? letraTitulo.name : letra
+    readonly property string letraGrande: Theme.letraTitulo
 
     color: c.fondo
-
-    FontLoader { id: letraTitulo; source: "inicio/" + ini.dato.letra + ".ttf" }
 
     function arte(escenario) {
         return "inicio/" + dato.arte + "/" + tema.id + "-" + (dato.plantillas[escenario] ? escenario : "blanco") + ".png"
@@ -303,12 +301,22 @@ Rectangle {
 
                 // El asistente: se le escribe y arma lo que haga falta.
                 ColumnLayout {
+                    id: asistente
                     visible: !!ini.agente
                     Layout.fillWidth: true
                     Layout.preferredWidth: 4
                     Layout.alignment: Qt.AlignTop
                     spacing: 8
+                    readonly property bool porElegir: !!ini.agente && (ini.agente.porElegir || cambiando)
+                    property bool cambiando: false
+                    Loader {
+                        Layout.fillWidth: true
+                        active: asistente.porElegir; visible: active
+                        sourceComponent: ElegirAsistente { agente: ini.agente }
+                        Connections { target: ini.agente; function onPideVerse() { asistente.cambiando = false } }
+                    }
                     RowLayout {
+                        visible: !asistente.porElegir
                         Layout.fillWidth: true
                         spacing: 8
                         Rectangle { implicitWidth: 9; implicitHeight: 9; radius: 5
@@ -328,8 +336,16 @@ Rectangle {
                             Letra { id: instalar; anchors.centerIn: parent; text: parent.nombre; font { pixelSize: 14; weight: Font.Bold } }
                             onTocado: ini.agente.install()
                         }
+                        Tocable {
+                            nombre: qsTr("Cambiar")
+                            color: "transparent"
+                            implicitWidth: cambiar.implicitWidth + 24; implicitHeight: 32; radius: 16
+                            Letra { id: cambiar; anchors.centerIn: parent; text: parent.nombre; font.pixelSize: 14 }
+                            onTocado: asistente.cambiando = true
+                        }
                     }
                     Rectangle {
+                        visible: !asistente.porElegir
                         Layout.fillWidth: true
                         implicitHeight: 58
                         radius: 16
@@ -365,6 +381,7 @@ Rectangle {
                         }
                     }
                     Flow {
+                        visible: !asistente.porElegir
                         Layout.fillWidth: true
                         spacing: 8
                         enabled: pedido.enabled

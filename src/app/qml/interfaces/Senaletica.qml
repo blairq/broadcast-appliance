@@ -27,6 +27,11 @@ Guiada {
             "senaletica": [qsTr("Pantallas del lugar"), qsTr("Carteles, avisos y QR en los televisores")]
         }
     })
+    trabajo: ({
+        centro: ["Televisores", "Programa"], abajo: "Escenas",
+        empezar: qsTr("Empezar"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        pedido: qsTr("Subí todos los precios un 5 por ciento")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la señalética desde la plantilla y cargá las imágenes y los videos."),

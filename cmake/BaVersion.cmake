@@ -18,7 +18,8 @@
 #   excluir        ids de módulos que no trae (cmake/BaModulos.cmake). Opcional
 #   plantillas     ids de escenario (assets/idiomas/es/guias/escenarios). Opcional: todas
 #   asistente      con qué motor arranca el asistente (ids de agent/AgentViewModel.cpp: «local»,
-#                  «claude-cuenta»…): se instala y se prende solo al abrir. Opcional: lo prende uno
+#                  «claude-cuenta»…) o «elegir»: lo elige la persona la primera vez. Se instala y se
+#                  prende solo al abrir. Opcional: lo prende uno
 #   iconos         carpeta al lado del archivo, con los mismos nombres que assets/icons. Opcional
 #
 # Las plantillas propias van en plantillas/<idioma>/<nombre>/, al lado del archivo, con la

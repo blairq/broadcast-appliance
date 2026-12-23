@@ -28,6 +28,11 @@ Guiada {
             "entrevista": [qsTr("Podcast con invitado"), qsTr("Charla con buen audio y video para redes")]
         }
     })
+    trabajo: ({
+        centro: ["Programa"], abajo: "Escenas", derecha: ["Chat"],
+        empezar: qsTr("Empezar"), seguir: qsTr("Repetir la jugada"), principal: "repetir",
+        pedido: qsTr("Marcá los momentos graciosos")
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá el programa desde una plantilla y conectá las cámaras, el juego y los micrófonos."),

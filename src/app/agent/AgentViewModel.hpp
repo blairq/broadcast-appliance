@@ -97,6 +97,8 @@ class AgentViewModel : public QObject {
     Q_PROPERTY(QVariantMap current READ current NOTIFY configChanged)
     Q_PROPERTY(QString model READ model NOTIFY configChanged)
     Q_PROPERTY(bool hasKey READ hasKey NOTIFY configChanged)
+    /// Todavía no se eligió con qué anda (version.json: «asistente»: «elegir»).
+    Q_PROPERTY(bool porElegir READ porElegir NOTIFY configChanged)
     Q_PROPERTY(bool alertsToChat READ alertsToChat NOTIFY configChanged)
     Q_PROPERTY(bool autoStart READ autoStart NOTIFY configChanged)
     Q_PROPERTY(int fontSize READ fontSize NOTIFY configChanged)
@@ -179,6 +181,7 @@ class AgentViewModel : public QObject {
     QVariantMap current() const;
     QString model() const { return model_; }
     bool hasKey() const;
+    bool porElegir() const { return porElegir_; }
     bool alertsToChat() const { return alertsToChat_; }
     bool autoStart() const { return autoStart_; }
     int fontSize() const { return fontSize_; }
@@ -226,6 +229,9 @@ class AgentViewModel : public QObject {
     QVariantList events() const;
 
     Q_INVOKABLE void setProvider(const QString& id);
+    /// La elección de la primera vez en una versión de un oficio: queda para todos los eventos
+    /// de la instalación, se instala lo que falte y se prende. "" o por qué no se pudo.
+    Q_INVOKABLE QString elegir(const QString& id, const QString& clave = {});
     Q_INVOKABLE void setModel(const QString& model);
     Q_INVOKABLE QString saveKey(const QString& key);
 
@@ -500,7 +506,10 @@ class AgentViewModel : public QObject {
     QString instancia_ = "evento";
     /// Config/asistente.json (evento, el de siempre) o Config/asistente-<instancia>.json.
     std::filesystem::path archivoConfig() const;
+    /// Lo elegido para toda la instalación (Config/asistente-equipo.json, en la raíz).
+    std::filesystem::path archivoDelEquipo() const;
     bool autoStart_ = false;
+    bool porElegir_ = false;
     /// Se está preparando para prenderse apenas pueda: instalándose o bajando su modelo.
     bool prenderAlTener_ = false;
     int fontSize_ = 15;

@@ -28,7 +28,7 @@ Sin eso se compila `versiones/completa`, el programa de siempre.
 | `interfaz` | `operador`, una de `src/app/qml/interfaces/` (`Minima`) o un `.qml` al lado del archivo (`interfaz/Clase.qml`) |
 | `excluir` | ids de [módulos](../funciones/MODULOS.md) que no trae. Opcional |
 | `plantillas` | ids de escenario (`assets/idiomas/es/guias/escenarios`) de las plantillas que ofrece. Opcional: todas |
-| `asistente` | el motor con el que arranca el asistente (`local`, `claude-cuenta`… de `agent/AgentViewModel.cpp`). La primera vez se instala y se prende solo; `local` además baja su modelo (2,6 GB). Lo que elija el operador le gana. Opcional: lo prende uno |
+| `asistente` | con qué anda el asistente: `elegir` (la persona elige la primera vez, en el inicio) o un motor de `agent/AgentViewModel.cpp` (`local`, `claude-cuenta`…). Se instala y se prende solo; la elección vale para todos los proyectos de la instalación. Opcional: lo prende uno |
 | `iconos` | carpeta con los mismos nombres que `assets/icons`; lo que falte sale de ahí. Opcional |
 
 Las plantillas propias van en `plantillas/<idioma>/<nombre>/`, al lado del archivo, con la forma
@@ -96,7 +96,7 @@ Guiada {
 Con `inicio` en la interfaz, la versión abre en una pantalla propia (`qml/interfaces/Inicio.qml`):
 las plantillas de su `version.json`, los proyectos guardados y el asistente, con los colores, la
 letra y la ilustración del oficio. Elegir una plantilla crea el proyecto y lo abre; la app se
-reinicia con él (`--evento-elegido`) y va derecho al segundo paso. No aparece si hay algo al aire o
+reinicia con él (`--evento-elegido`) y va derecho a la pantalla de trabajo. No aparece si hay algo al aire o
 si se vuelve de una caída. «Volver al inicio» la trae de nuevo.
 
 Cada oficio trae sus `temas` (el primero es el de fábrica): nueve colores y su propia ilustración. Se
@@ -104,6 +104,18 @@ elige con los círculos del inicio o de los pasos, pinta la ventana entera (`The
 guardado para todos los proyectos de esa instalación (`Config/interfaz-equipo.json`). La versión
 completa no tiene tema: sigue con el oscuro de siempre. Por eso, en lo que comparten, un velo claro
 va con `Theme.velo(…)` y la letra sobre un color con `Theme.sobre(…)`, nunca blanco a mano.
+
+La primera vez, el inicio pide elegir con qué anda el asistente: Claude o Antigravity, cada uno con la
+cuenta de la persona, y en «Avanzado» OpenCode o una clave de API. El programa instala y corre el
+programa oficial de cada servicio sin modificarlo y la persona inicia sesión ahí: nunca se le piden ni
+se le guardan las credenciales de su cuenta.
+
+### La pantalla de trabajo
+
+`trabajo` dice qué ve ese oficio mientras trabaja (`qml/interfaces/Trabajo.qml`): el programa en grande,
+las piezas de los costados (`qml/interfaces/trabajo/`), el pedido al asistente y un botón principal que
+hace lo que toca (empezar, pasar la lámina, repetir, cerrar la votación). Los `pasos` quedan en
+«Preparar». Una pieza nueva es un archivo de esa carpeta, que solo dibuja lo de `Studio`.
 
 Los archivos están en `qml/interfaces/inicio/` y al programa van solo los de su oficio:
 `<Interfaz>/<tema>.png` (520×800 al costado, o 1280×330 arriba con `ancha: true`), una
