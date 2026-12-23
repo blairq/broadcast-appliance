@@ -107,6 +107,7 @@ void WebEventoViewModel::leerSitio() {
                 const bool antes = yo->hayPortada_;
                 yo->hayPortada_ = hay;
                 yo->web_ = QVariantMap{{"hay", hay},
+                                       {"propia", evento::hayPaginaPropia()},
                                        {"carpeta", dir},
                                        {"paginas", QJsonDocument::fromJson(QByteArray::fromStdString(paginas.dump())).array().toVariantList()},
                                        {"sitio", aMapa(sitio)},

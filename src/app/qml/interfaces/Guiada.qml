@@ -184,6 +184,11 @@ Marco {
                 onLoaded: {
                     if (columna) seEstira = Array.from(item.children).some(c => c.Layout.fillHeight)
                     if (item.leftInset !== undefined) item.leftInset = 14
+                    // Los botones «que lo haga el asistente» de los paneles de la página del evento.
+                    if (item.pedirAsistente !== undefined && item.pedirAsistente.connect) item.pedirAsistente.connect((t) => {
+                        if (Studio.agent.porElegir) win.toast(qsTr("Primero elegí con qué funciona el asistente, en el inicio."), "warn")
+                        else { Studio.agent.encargar(t); win.toast(qsTr("Pedido al asistente"), "ok") }
+                    })
                     // El título ya está en el marco de la pieza.
                     if (pieza.que.startsWith("trabajo:") && item.titulo !== undefined) item.titulo = ""
                     // Los documentos se relacionan con las partes del guion abierto.

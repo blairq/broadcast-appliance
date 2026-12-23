@@ -38,7 +38,7 @@ class WebEventoViewModel : public QObject {
         if (!e.isEmpty() && !::ba::app::CapturaError::tomar(e)) emit notify(e, "error");
     }
     void avisarError(const std::string& e) { avisarError(QString::fromStdString(e)); }
-    /// {hay, carpeta, paginas:[{pagina, nombre, existe}], sitio:{titulo, bajada, color, fondo,
+    /// {hay, propia (esta versión trae su página: es una sola), carpeta, paginas:[{pagina, nombre, existe}], sitio:{titulo, bajada, color, fondo,
     /// subdominio, barra, direccion_al_iniciar}, aviso}.
     Q_PROPERTY(QVariantMap web READ web NOTIFY webChanged)
 

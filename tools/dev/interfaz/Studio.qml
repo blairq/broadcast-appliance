@@ -137,6 +137,11 @@ QtObject {
         property string guestUrl: "https://sala.ejemplo/abc"
         function usar(v, si, que) {}
     }
+    property QtObject enlaces: QtObject {
+        property var servicios: [{ id: "web", remoto: "https://ejemplo.a.pinggy.link/#k=abc123", local: "http://192.168.0.10:8080/evento/" }]
+        property bool hayTunel: true
+        function activar(id, si) { studio.anotar("enlaces:" + id); return "" }
+    }
     property var messages: ({ count: 0 })
     property var riel: ({ paginaPorId: ({}), idPorPagina: ({}), tituloPorPagina: ({}), paginasApagadas: [] })
     property var catalogo: ({ porId: ({}) })

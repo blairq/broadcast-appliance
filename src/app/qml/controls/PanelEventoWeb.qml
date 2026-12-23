@@ -15,10 +15,15 @@ ScrollView {
     readonly property var webVm: Studio.evento.webVm
     readonly property var w: webVm.web || ({})
     readonly property var sitio: w.sitio || ({})
+    /// El sitio por secciones. Una versión con su propia página muestra PaginaDelEvento.
+    readonly property bool general: !!w.hay && !w.propia
+    readonly property var servicio: Studio.enlaces ? Array.from(Studio.enlaces.servicios).find(s => s.id === "web") || ({}) : ({})
     readonly property var ar: Studio.accesoRemoto
     // La dirección pública la decide la sala (sala/Direcciones): el túnel que esté listo.
     readonly property var dirEventoSala: Studio.direcciones && Studio.direcciones.porId.evento ? Studio.direcciones.porId.evento : ({})
     readonly property string urlPublica: dirEventoSala.remoto || ""
+    /// La que se comparte: con la clave, si la página reserva algo.
+    readonly property string enlace: servicio.remoto || ""
     readonly property string dirEvento: sitio.subdominio ? sitio.subdominio + ".a.pinggy.link" : ""
     readonly property bool esLaDelEvento: dirEvento !== "" && urlPublica.indexOf("//" + dirEvento) >= 0
     /// Lo pide la página (EventoPage.pedirAsistente).
@@ -40,25 +45,27 @@ ScrollView {
                        + "en el historial). Se genera una plantilla básica sola; el asistente la personaliza (textos, imágenes, diseño).")
         }
 
+        PaginaDelEvento { visible: !!pw.w.hay && !!pw.w.propia; Layout.fillWidth: true; onPedirAsistente: (texto) => pw.pedirAsistente(texto) }
+
         EstadoVacio {
             Layout.fillWidth: true
             Layout.topMargin: 20
             visible: !pw.w.hay
             icono: "◍"
             titulo: qsTr("Este evento todavía no tiene página web")
-            texto: qsTr("Se genera una página por sección del guion, más una portada y un cierre. Después las personaliza el asistente o las editás a mano.")
+            texto: pw.w.propia ? qsTr("Se arma sola con lo que cargás en el programa, y se actualiza mientras transmitís.") : qsTr("Se genera una página por sección del guion, más una portada y un cierre. Después las personaliza el asistente o las editás a mano.")
             accion: qsTr("Generar la página web")
             onActivado: { const r = pw.webVm.generarWeb(false); if (r.error) Studio.notify(r.error, "error") }
         }
 
         // --- La dirección -------------------------------------------------------------
         Seccion {
-            visible: !!pw.w.hay
+            visible: pw.general
             titulo: qsTr("La dirección del evento")
             subtitulo: qsTr("Con la API key de pinggy, la dirección pública pasa a ser la del evento: la raíz muestra esta página y los invitados entran por /invitados/.")
             extra: GlassButton {
-                compact: true; text: "QR"; enabled: pw.urlPublica !== ""
-                onClicked: Studio.mostrarQr(pw.urlPublica, qsTr("La página del evento en vivo"), "", "verde")
+                compact: true; text: "QR"; enabled: pw.enlace !== ""
+                onClicked: Studio.mostrarQr(pw.enlace, qsTr("La página del evento en vivo"), "", "verde")
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -69,7 +76,7 @@ ScrollView {
                     color: pw.urlPublica !== "" ? Theme.text : Theme.textFaint
                     text: pw.urlPublica !== "" ? pw.urlPublica : (pw.dirEventoSala.motivo_remoto || qsTr("sin dirección pública (prendé el acceso remoto en Configuración)"))
                 }
-                GlassButton { compact: true; text: qsTr("Abrir"); enabled: pw.urlPublica !== ""; onClicked: Qt.openUrlExternally(pw.urlPublica) }
+                GlassButton { compact: true; text: qsTr("Abrir"); enabled: pw.enlace !== ""; onClicked: Qt.openUrlExternally(pw.enlace) }
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -112,7 +119,7 @@ ScrollView {
 
         // --- En el momento: el aviso y la participación ---------------------------------------
         Seccion {
-            visible: !!pw.w.hay
+            visible: pw.general
             titulo: qsTr("En el momento")
             subtitulo: qsTr("Un aviso arriba de la página (se ve ya, en todas las secciones) y lo que usa este evento.")
             RowLayout {
@@ -152,7 +159,7 @@ ScrollView {
 
         // --- Dónde se ve en vivo ----------------------------------------------------------------
         Seccion {
-            visible: !!pw.w.hay
+            visible: pw.general
             titulo: qsTr("Dónde se ve en vivo")
             subtitulo: qsTr("La página muestra el vivo embebido (YouTube primero) y botones para abrirlo en cada plataforma. Se toman solos de las cuentas "
                             + "conectadas (el vivo que transmite la app, el canal de Twitch, el vivo de la página de Facebook); acá se pueden fijar para este evento, "
@@ -184,7 +191,7 @@ ScrollView {
 
         // --- Cómo se ve -------------------------------------------------------------------
         Seccion {
-            visible: !!pw.w.hay
+            visible: pw.general
             titulo: qsTr("Cómo se ve")
             subtitulo: qsTr("El título y la bajada de la plantilla. El acento es el del tema del evento, que vale para todas sus páginas (el resto, en Servicios → Aspecto de las páginas web).")
             GridLayout {
@@ -232,7 +239,7 @@ ScrollView {
 
         // --- Las páginas ---------------------------------------------------------------------
         Seccion {
-            visible: !!pw.w.hay
+            visible: pw.general
             titulo: qsTr("Las páginas")
             subtitulo: qsTr("Una por sección del guion. Al agregar secciones se crean solas; lo editado no se pisa.")
             extra: [
