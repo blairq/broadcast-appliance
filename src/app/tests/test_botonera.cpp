@@ -14,6 +14,7 @@
 
 #include <cstdio>
 
+#include "control/Acciones.hpp"
 #include "control/Botonera.hpp"
 #include "control/BusEventos.hpp"
 #include "control/MonitorBus.hpp"
@@ -677,6 +678,22 @@ int main(int argc, char** argv) {
         bool hay = false;
         for (const auto& p : otra.perfiles()) if (p["id"] == pid) hay = true;
         CHECK(hay, "el perfil queda guardado");
+    }
+
+    // Marcar un momento con una tecla: solo en la versión cuyo oficio sabe hacerlo.
+    {
+        ba::app::control::Acciones ac(dir.path().toStdString());
+        std::string herramienta;
+        json args;
+        ac.ganchos().ejecutar = [&](const std::string& h, const json& a, const std::string&, ba::app::control::Acciones::Listo) {
+            herramienta = h, args = a;
+        };
+        CHECK(ac.resolver("oficio_marcar").contains("error"), "sin oficio no hay qué marcar");
+        ac.ganchos().oficioTiene = [](const std::string& a) { return a == "marcar"; };
+        CHECK(ac.resolver("oficio_siguiente").contains("error"), "lo que ese oficio no hace no se ofrece");
+        CHECK(ac.asignar("Ctrl+Shift+F8", "oficio_marcar", false).empty() && ac.tecla("Ctrl+Shift+F8").empty() &&
+                  herramienta == "oficio" && args == json{{"accion", "marcar"}},
+              "la tecla marca el momento");
     }
 
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);

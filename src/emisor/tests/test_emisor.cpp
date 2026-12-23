@@ -189,7 +189,9 @@ void sinProcesos() {
     p.remux = "mp4";
     ba::motor::Transmision::Config x;
     x.url = "srt://otro:9000?passphrase=secreta";
+    x.retardoS = 15;
     p.extras["yt"] = x;
+    p.tapado = true, p.tapadoMs = 300;
     ba::emisor::PedidoRepeticion rep;
     rep.segundos = 20;
     rep.carpeta = "/tmp/r";
@@ -203,6 +205,7 @@ void sinProcesos() {
     p.limpio = lim;
     const ba::emisor::Pedido q = ba::emisor::pedidoDe(ba::emisor::aJson(p));
     CHECK(ba::emisor::aJson(q) == ba::emisor::aJson(p), "el pedido ida y vuelta");
+    CHECK(q.tapado && q.tapadoMs == 300 && q.extras.at("yt").retardoS == 15, "el retardo y el negro");
     CHECK(q.transmision && q.transmision->control == ba::motor::ControlTasa::VBR, "el control de tasa");
     CHECK(!q.copia && q.hayAire(), "sin copia, con aire");
     CHECK(q.pistas == std::vector<int>({2, 4}) && q.remux == "mp4", "las pistas y el remux");

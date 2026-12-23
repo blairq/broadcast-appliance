@@ -77,7 +77,7 @@
             "conductor"
           ],
           "pantalla": "Go live",
-          "que": "Create the YouTube live event with title, day, time and who can see it, and post the link on social media. Twitch is not scheduled: it always goes out at the channel's address.",
+          "que": "Create the YouTube live event with title, image, day, time and who can see it, and post the link on social media. Twitch is not scheduled: it always goes out at the channel's address.",
           "toca": "\"Go live\", \"+ YouTube\", \"Create a new one…\" and \"Create and assign\". Then \"Copy link\".",
           "resultado": "Followers can already ask YouTube to remind them.",
           "comprueba": "The event is in the list with its title and says \"public\". The link opens on a phone with another account.",
@@ -94,7 +94,7 @@
           "toca": "\"Today's title\", \"Game or category on Twitch\" and \"Change on Twitch\".",
           "resultado": "The same title on every platform, with no copying and pasting.",
           "comprueba": "It says \"Twitch is up to date\", and the YouTube live event is offered with that title when you create it.",
-          "falta": "Changing the title of a YouTube live event already created, and using a different image and description on each platform."
+          "falta": "Changing the title of a YouTube live event already created, and using a different description on each platform. Only YouTube accepts an image of your own."
         },
         {
           "id": "temas",
@@ -165,17 +165,28 @@
           "comprueba": "The measured upload is at least one and a half times what will be sent."
         },
         {
+          "id": "retardo",
+          "nombre": "Set a delay, if you need one",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "It helps in two cases: so nobody uses the stream to beat you in the game, and to have time to cover something before it is seen. In exchange, chat answers that many seconds later. To talk with people, go without a delay.",
+          "toca": "In \"Where it goes out\": \"5 s\", \"15 s\" or \"30 s\". Choose it before going live.",
+          "resultado": "Viewers see everything a few seconds later. The recording is not delayed.",
+          "comprueba": "It says \"They see you 15 seconds later\", and the phone shows the difference. At the start, the first seconds repeat until the delay has built up."
+        },
+        {
           "id": "musica",
           "nombre": "Choose music you can use",
           "quien": [
             "conductor"
           ],
           "pantalla": "Prepare",
-          "que": "Use only your own music or music cleared for streaming. A known song can mute the video or bring a claim, even in the background or inside the game.",
+          "que": "Use only your own music or music cleared for streaming. A known song can mute the video or bring a claim, even in the background or inside the game. The program cannot tell what is playing: check it here, before going out.",
           "toca": "The game's sound: turn its music off in the game's own options.",
           "resultado": "The video stays published with its sound.",
-          "comprueba": "Every song on the list is cleared for Twitch and YouTube.",
-          "falta": "Warning when a copyrighted song is playing."
+          "comprueba": "Every song on the list is cleared for Twitch and YouTube."
         },
         {
           "id": "prueba_invitado",
@@ -328,10 +339,9 @@
           ],
           "pantalla": "Work",
           "que": "As soon as something good happens, mark it. It keeps from 25 seconds before: no need to anticipate. You name it later.",
-          "toca": "\"Mark moment\", or Ctrl+M.",
+          "toca": "\"Mark moment\", or Ctrl+M. With the game in front, Ctrl+Shift+F8.",
           "resultado": "Each mark will be a vertical clip.",
-          "comprueba": "The moment appears in \"Moments\" with its minute.",
-          "falta": "Marking with a key while the game fills the screen."
+          "comprueba": "The moment appears in \"Moments\" with its minute."
         },
         {
           "id": "cambiar_juego",
@@ -396,11 +406,10 @@
           ],
           "pantalla": "Work",
           "cuando": "A message, a password or your address opened up, or someone walked into the room.",
-          "que": "Cover first and think later: it cuts picture and sound at once. Close what appeared and only then uncover. The recording and the published video hold what went out before covering: trim it later in YouTube Studio.",
-          "toca": "\"Privacy\". The same button uncovers.",
+          "que": "Cover first and think later: it cuts picture and sound at once. Close what appeared and only then uncover. With a delay, the last few seconds are erased and nobody sees them. What already went out stays in the published video: trim it later in YouTube Studio. The recording holds it either way.",
+          "toca": "\"Privacy\", or Ctrl+Shift+F9 with the game in front. To uncover, the same button or Ctrl+Shift+F10.",
           "resultado": "Nobody sees or hears anything else until you uncover.",
-          "comprueba": "The button is red and says \"Nobody sees or hears\".",
-          "falta": "A delay of its own, to cover before it reaches the audience."
+          "comprueba": "The button is red and says \"Nobody sees or hears\"."
         },
         {
           "id": "transmision_corte",
@@ -533,7 +542,7 @@
             "conductor"
           ],
           "pantalla": "Go live",
-          "que": "Wait about 15 seconds because of the delay and only then end it on every platform. Stop recording last.",
+          "que": "Wait about 15 seconds because of the platforms, plus your own delay if you set one, and only then end it on every platform. Stop recording last.",
           "toca": "\"Go live\" and \"End\". Last, the \"Rec\" button, which stops recording.",
           "resultado": "The live event is closed on every platform and the recording is saved.",
           "comprueba": "The button says \"Go live\" again and the phone shows that the platforms ended it."
