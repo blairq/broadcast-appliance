@@ -15286,21 +15286,21 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location filename="../src/app/ui/EventoAbierto.cpp" line="+110"/>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+31"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+35"/>
         <location line="+12"/>
         <location line="+70"/>
         <location line="+16"/>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>No hay ningún evento abierto.</source>
         <translation>No event is open.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-160"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-165"/>
         <source>La página del evento</source>
         <translation>The event page</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+51"/>
         <source>Página web del evento: %1 archivos generados</source>
         <translation>Event website: %1 files generated</translation>
     </message>
@@ -15330,7 +15330,7 @@ Turn it on from the Log.</translation>
         <translation>Unknown page “%1”: cover, closing, a section or your own .html.</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+64"/>
         <source>Aviso en la página del evento: %1</source>
         <translation>Notice on the event page: %1</translation>
     </message>
@@ -24299,7 +24299,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>OficioViewModel</name>
     <message>
-        <location filename="../src/app/ui/OficioViewModel.cpp" line="+157"/>
+        <location filename="../src/app/ui/OficioViewModel.cpp" line="+154"/>
         <source>Eso no se maneja desde acá.</source>
         <translation>That cannot be managed from here.</translation>
     </message>
@@ -24307,11 +24307,6 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <location line="+82"/>
         <source>La escena que se ve no tiene el gráfico «%1»: sumalo en «Escenas» o pedíselo al asistente.</source>
         <translation>The scene on screen does not have the &quot;%1&quot; graphic: add it in &quot;Scenes&quot; or ask the assistant.</translation>
-    </message>
-    <message>
-        <location line="+22"/>
-        <source>No hay ningún evento abierto.</source>
-        <translation>There is no event open.</translation>
     </message>
 </context>
 <context>
@@ -24993,7 +24988,12 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>PaginaDelEvento</name>
     <message>
-        <location filename="../src/app/qml/controls/PaginaDelEvento.qml" line="+41"/>
+        <location filename="../src/app/qml/controls/PaginaDelEvento.qml" line="+25"/>
+        <source>Dónde guardar la página</source>
+        <translation>Where to save the page</translation>
+    </message>
+    <message>
+        <location line="+29"/>
         <source>Esta es la página que ve la gente. Se arma sola con lo que cargás en el programa y se actualiza mientras transmitís. Si querés cambiar algo, pedíselo al asistente.</source>
         <translation>This is the page people see. It builds itself from what you enter in the program and updates while you stream. If you want to change something, ask the assistant.</translation>
     </message>
@@ -25118,7 +25118,52 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Live stream link: if left empty, the one from your account</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
+        <source>Guardar la página</source>
+        <translation>Save the page</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Con el programa cerrado, esta página no se ve. Guardala en una carpeta para subirla a tu sitio web y que quede.</source>
+        <translation>This page cannot be seen while the program is closed. Save it to a folder to upload it to your website and keep it available.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Guardando…</source>
+        <translation>Saving…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Guardar en una carpeta</source>
+        <translation>Save to a folder</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>La página quedó lista.</source>
+        <translation>The page is ready.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lo que pide la clave no se incluyó.</source>
+        <translation>What requires the key was not included.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Falta el video: poné su enlace de YouTube acá arriba y volvé a guardarla.</source>
+        <translation>The video is missing: add its YouTube link above and save the page again.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Estos documentos pesan más de 25 MB y algunos sitios no los aceptan: %1.</source>
+        <translation>These documents are larger than 25 MB and some sites do not accept them: %1.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Abrir la carpeta</source>
+        <translation>Open the folder</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Cambiar algo más con el asistente</source>
         <translation>Change something else with the assistant</translation>
     </message>
@@ -67438,7 +67483,7 @@ Data (from %2): %3</translation>
         <translation>the roll is broken (invalid JSON): %1</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/ImagenWeb.cpp" line="+94"/>
+        <location filename="../src/app/evento/ImagenWeb.cpp" line="+95"/>
         <source>Ese nombre no sirve para un archivo.</source>
         <translation>That name cannot be used for a file.</translation>
     </message>
@@ -67459,13 +67504,14 @@ Data (from %2): %3</translation>
         <translation>That WebP contains camera data. Save it as PNG or JPG and try again.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>No se pudo abrir la imagen. Tiene que ser PNG, JPG, WebP o SVG.</source>
         <translation>The image could not be opened. It must be PNG, JPG, WebP or SVG.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+5"/>
+        <location line="+8"/>
+        <location line="+6"/>
         <source>No se pudo guardar la imagen.</source>
         <translation>The image could not be saved.</translation>
     </message>
@@ -67485,13 +67531,8 @@ Data (from %2): %3</translation>
         <translation>The font has to be WOFF2, WOFF, TTF or OTF.</translation>
     </message>
     <message>
-        <location line="+53"/>
-        <source>No se pudo copiar el archivo.</source>
-        <translation>The file could not be copied.</translation>
-    </message>
-    <message>
-        <location filename="../src/app/evento/ImagenWeb.cpp" line="-37"/>
-        <location filename="../src/app/evento/TemaEvento.cpp" line="-51"/>
+        <location filename="../src/app/evento/ImagenWeb.cpp" line="-47"/>
+        <location filename="../src/app/evento/TemaEvento.cpp" line="+2"/>
         <source>El archivo está vacío.</source>
         <translation>The file is empty.</translation>
     </message>
@@ -95977,7 +96018,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location filename="../src/app/mcp/McpOficioTools.cpp" line="+20"/>
         <location line="+6"/>
         <source>La herramienta de esta versión</source>
-        <translation type="unfinished"></translation>
+        <translation>This version&apos;s tool</translation>
     </message>
     <message>
         <location line="-5"/>
