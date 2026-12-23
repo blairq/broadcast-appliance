@@ -2,7 +2,7 @@
 """Registro y vigilante de trabajos largos (tests, compilaciones, mediciones).
 
 Cada trabajo corre bajo un vigilante propio, separado de la terminal, que:
-  - espera el turno de las máquinas que usa (una medición las quiere para ella sola);
+  - espera el turno de las máquinas que usa (una medición las quiere para ella sola, y va al final de la fila);
   - guarda la salida y anota si avanza (salida nueva o CPU);
   - si se cuelga, guarda un volcado de pilas y lo reinicia o lo para según su política;
   - lo para si pasa su tiempo máximo.
@@ -39,6 +39,8 @@ DIAS_GUARDADOS = 14
 TURNO = Path(os.environ.get("BA_TURNO", Path.home() / ".claude/arbitro/bin/turno"))
 # Trabajos no exclusivos que pueden compartir cada máquina.
 CUPO = {"m1": 2, "notebook": 1}
+# Acá las pruebas livianas (--liviano) tienen un lugar propio, además del cupo.
+CON_LIVIANOS = ("notebook",)
 # tipo: (minutos sin avance, minutos en total, reinicios si se cuelga, exclusivo)
 TIPOS = {
     "test": (10, 90, 1, False),
@@ -144,8 +146,8 @@ def todos():
 # --- Turnos ----------------------------------------------------------------------
 
 def turno_en_fila(t):
-    """Primero medir (es corto y otros esperan el dato); después, por orden de llegada."""
-    return (0 if t["tipo"] in ("medicion", "reserva") else 1, t["orden"])
+    """Las reservas primero; lo que quiere la máquina para él solo, cuando no queda otra cosa en fila."""
+    return (0 if t["tipo"] == "reserva" else 2 if t["exclusivo"] else 1, t["orden"])
 
 
 def pendientes(t, lista):
@@ -179,6 +181,8 @@ def estorban(t, lista):
             culpables[o["id"]] = o
         else:
             for m in comunes:
+                if m in CON_LIVIANOS and bool(o.get("liviano")) != bool(t.get("liviano")):
+                    continue
                 juntos.setdefault(m, []).append(o)
     for m, otros in juntos.items():
         if len(otros) >= CUPO.get(m, 1):
@@ -474,8 +478,10 @@ def cmd_correr(a):
     limpiar_viejos()
     for id_ in a.despues_de:
         buscar(id_)
+    if a.liviano and (exclusivo or a.exclusivo or a.tipo != "test"):
+        sys.exit("--liviano es solo para tests que comparten la máquina")
     t = ficha(a, tipo=a.tipo, cmd=cmd, cwd=os.path.abspath(a.carpeta), puede_parar=True,
-              exclusivo=exclusivo or a.exclusivo, al_parar=a.al_parar, despues_de=a.despues_de,
+              exclusivo=exclusivo or a.exclusivo, al_parar=a.al_parar, despues_de=a.despues_de, liviano=a.liviano,
               sin_avance_min=a.sin_avance_min or sin_avance, max_min=a.max_min or maximo,
               reintentos=reintentos if a.reintentos is None else a.reintentos)
     t["log"] = str(LOGS / f"{t['id']}.log")
@@ -581,7 +587,7 @@ def cmd_orden(a):
         sys.exit(f"Ya no está corriendo ({t['estado']})")
 
 
-PUBLICO = ("id", "nombre", "hilo", "maquinas", "tipo", "exclusivo", "estado", "creado", "inicio", "fin", "vence",
+PUBLICO = ("id", "nombre", "hilo", "maquinas", "tipo", "exclusivo", "liviano", "estado", "creado", "inicio", "fin", "vence",
            "codigo", "intento", "reinicios", "avance", "cpu", "ultima_linea", "ultima_salida", "ultimo_avance",
            "latido", "sin_avance_min", "max_min", "espera_a", "nota", "eventos", "log")
 
@@ -624,6 +630,9 @@ def main():
 
     s = sub.add_parser("correr"); comunes(s); limites(s)
     s.add_argument("--exclusivo", action="store_true", help="quiere la máquina para él solo")
+    s.add_argument("--liviano", action="store_true",
+                   help="test que casi no usa CPU: en la notebook corre a la vez que una compilación "
+                        "(no puede usar la carpeta donde se compila)")
     s.add_argument("--despues-de", action="append", default=[], metavar="ID",
                    help="correr solo cuando ese trabajo termine bien (repetible)")
     s.add_argument("--reintentos", type=int, help="reinicios si se cuelga")
