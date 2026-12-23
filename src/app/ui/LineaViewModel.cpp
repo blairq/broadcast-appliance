@@ -395,7 +395,10 @@ void LineaViewModel::tomarFoto(const std::string& escena) {
                 [yo, escena, img]() {
                     if (!yo) return;
                     yo->fotoEnCurso_ = false;
-                    if (img.isNull()) return;
+                    if (img.isNull()) { // recién abierto puede no haber imagen todavía: otra vez en un rato
+                        yo->fotoMs_[escena] = ahoraMs() - kFotoCadaMs + kFotoReintentoMs;
+                        return;
+                    }
                     yo->fotos_[QString::fromStdString(escena)] = img;
                     emit yo->fotosChanged();
                 },
