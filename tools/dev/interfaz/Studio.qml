@@ -53,6 +53,7 @@ QtObject {
         signal pedirCambioDestino(string actual, string nuevoServer, string nuevoKey)
         property var destinos: []
         property var apurosDisco: ({})
+        property var disco: ({ horas: 12 })
         function toggleRecording() { studio.anotar("grabar") }
         function startStreaming(s, c) { studio.anotar("transmitir") }
         function stopStreaming() {}
@@ -76,6 +77,9 @@ QtObject {
         }
         property QtObject webVm: QtObject {
             property var web: ({ hay: false })
+            function generarWeb(si) { studio.anotar("web:generar"); return ({}) }
+            function setWebSitio(c) { studio.anotar("web:sitio:" + JSON.stringify(c)) }
+            function setAvisoWeb(t) { studio.anotar("web:aviso:" + t) }
         }
     }
     property QtObject publico: QtObject {
@@ -133,6 +137,13 @@ QtObject {
         property string guestUrl: "https://sala.ejemplo/abc"
         function usar(v, si, que) {}
     }
+    property var sinSenal: []
+    property real programPeakL: -60
+    property real programPeakR: -60
+    property QtObject niveles: QtObject { function usar(v, si, que) {} }
+    property var direcciones: ({ porId: ({}) })
+    property var enlaces: ({ servicios: [] })
+    property var historico: ({ enCurso: "hoy", abrirCarpeta: (c, s) => studio.anotar("carpeta:" + s) })
     property var messages: ({ count: 0 })
     property var riel: ({ paginaPorId: ({}), idPorPagina: ({}), tituloPorPagina: ({}), paginasApagadas: [] })
     property var catalogo: ({ porId: ({}) })

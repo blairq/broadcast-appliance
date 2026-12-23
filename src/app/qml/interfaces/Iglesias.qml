@@ -34,6 +34,7 @@ Guiada {
     })
     // El vivo de todas las semanas se arma solo si la persona lo dejó dicho en «El vivo».
     VivoSemanal { id: semanal; solo: true }
+    CelebracionEnCurso { }
     function cambioElVivo() { semanal.leer() }
     transmision: ({
         plataformas: ["youtube", "facebook"], privacidad: "unlisted",
@@ -62,10 +63,9 @@ Guiada {
     })
     pasos: [
         { titulo: qsTr("Preparar"),
-          ayuda: qsTr("Abrí la celebración de la semana pasada y duplicala, o empezá una desde una plantilla."),
+          ayuda: qsTr("Repetí la de la semana pasada con la fecha nueva, o abrí otra. Para empezar con una plantilla, volvé al inicio."),
           piezas: [
-            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus celebraciones"), ancho: 1 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Textos y avisos"), ancho: 1 } ] ] },
+            { que: "control:PanelCelebraciones", titulo: qsTr("Tus celebraciones"), ancho: 1 } ] },
         { titulo: qsTr("Música"),
           ayuda: qsTr("Poné en orden los cantos y las lecturas de hoy. Las letras quedan guardadas para otras semanas."),
           piezas: [
@@ -89,9 +89,9 @@ Guiada {
             [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
               { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la transmisión y la grabación, y compartí el enlace con las familias."),
+          ayuda: qsTr("Seguí los pasos en orden y después compartí el video con las familias."),
           piezas: [
-            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "control:PanelPaginaComunidad", titulo: qsTr("Página para compartir"), ancho: 2 } ] }
+            { que: "control:PanelCierre", titulo: qsTr("Terminar bien"), ancho: 1 },
+            { que: "control:PanelPaginaComunidad", titulo: qsTr("Página para compartir"), ancho: 1 } ] }
     ]
 }

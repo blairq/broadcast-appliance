@@ -58,7 +58,7 @@
           ],
           "pantalla": "Start",
           "que": "Choose a template the first time, or repeat last week's. Say what you call it: Mass, worship, meeting, service.",
-          "toca": "\"Start a service\". To repeat: \"Prepare\", \"Duplicate\" on last week's and give it the new date.",
+          "toca": "\"Start a service\". To repeat: \"Prepare\" and \"Repeat and open\". The name already has the next date.",
           "resultado": "A project with its cameras, moments and lyrics.",
           "comprueba": "The top of the work screen shows the name with this week's date."
         },
@@ -148,8 +148,8 @@
             "familia"
           ],
           "pantalla": "The stream",
-          "que": "Talk to the family: who can watch, whether the recording stays and for how long. It is set up with a private link, on YouTube: Facebook has none.",
-          "toca": "\"A single date\", the name, the day and the time. In \"Who can watch\", \"Only with the link\". \"Set up the live event\" and \"Copy the link\".",
+          "que": "Talk to the family: who can watch, whether the recording stays and for how long. It is set up with a private link, on YouTube: Facebook has none. The page is closed too: without the full link not even the name shows.",
+          "toca": "\"A single date\", the name, the day and the time. In \"Who can watch\", \"Only with the link\". \"Set up the live event\" and \"Copy the link\". In \"Who can open it\", \"Only people with the link\".",
           "resultado": "A live event that does not appear on the channel, and the family has the link.",
           "comprueba": "The link opens on another phone, and the event cannot be seen by visiting the channel."
         },
@@ -164,6 +164,19 @@
           "toca": "\"Add\" on each list. A field is saved when you leave it. \"Copy the link\" or \"Show the QR\" for the notice board.",
           "resultado": "One page with the live video, what is being sung, the notices and the schedule.",
           "comprueba": "\"View it\" opens it in the browser with what you added."
+        },
+        {
+          "id": "acompanar",
+          "nombre": "Help someone who follows from home",
+          "quien": [
+            "secretaria",
+            "lejos"
+          ],
+          "pantalla": "The stream",
+          "que": "Call whoever is ill or lives far away and open the link together once. They save it and come in alone: it is the same every week.",
+          "toca": "\"Copy the link\" of the page and send it in a message. On the page, \"A+\" makes the text larger, and it stays that way on that phone.",
+          "resultado": "People who cannot attend know how to get in before it starts.",
+          "comprueba": "The person told you what the page says, without having it read to them."
         },
         {
           "id": "relevo",
@@ -289,7 +302,7 @@
           ],
           "pantalla": "Work",
           "que": "Show the verse just before it is sung. When the song ends, the same button clears the screen: it never jumps to the next song by itself.",
-          "toca": "\"Next\", which says what is coming, or the Page Down key of a slide clicker.",
+          "toca": "The large button at the bottom right, which says what is coming. The space bar or a slide clicker also work. \"Previous\" goes back and \"Undo\" corrects an extra tap.",
           "resultado": "Everyone can sing without looking for the sheet.",
           "comprueba": "The verse on screen is marked in the list."
         },
@@ -302,7 +315,7 @@
           ],
           "pantalla": "Work",
           "que": "First the reader's name and the reference, with the camera on that person. Then the text, a few sentences at a time, at the reader's pace.",
-          "toca": "\"Next\", once per part.",
+          "toca": "The large button, once per part.",
           "resultado": "People can read and listen at the same time.",
           "comprueba": "The text on screen does not get ahead of the voice."
         },
@@ -318,7 +331,7 @@
           "que": "Steady camera, clean screen and hands off the keyboard. The leader of the service ends the silence, not the program.",
           "toca": "\"Silence\". The same button ends it. A silence marked in the order starts when you reach it.",
           "resultado": "Nothing appears on screen and the computer's alerts make no sound.",
-          "comprueba": "The button is filled in and says \"In silence\". The lyrics stay dimmed until it ends."
+          "comprueba": "The button is filled in and says \"In silence\". The large button does nothing until it ends, even if touched by accident."
         },
         {
           "id": "camaras_vivo",
@@ -487,10 +500,10 @@
             "reemplazo"
           ],
           "pantalla": "Go live",
-          "que": "Let the last song finish. Close the microphones first: people stay and talk. Put the card on, wait fifteen seconds and only then end it. Stop recording last.",
-          "toca": "\"Go live\", \"Put the card on\" and then \"End\". Last, the \"Rec\" button, which stops recording.",
+          "que": "Let the last song finish. Cover the picture and the sound first: people stay and talk. Only then end the live event and, last, the recording.",
+          "toca": "\"Prepare\", \"Finish\" and the steps in order: \"Cover\", \"End the live event\" and \"Stop recording\". You can also end it from \"Go live\".",
           "resultado": "The live event closed, the recording saved and no private chat published.",
-          "comprueba": "The button says \"Go live\" again and the phone shows it has ended."
+          "comprueba": "It says \"Nothing is going out any more\", and the phone shows it has ended. Picture and sound come back by themselves for next time."
         },
         {
           "id": "guardar",
@@ -501,7 +514,7 @@
           ],
           "pantalla": "Finish",
           "que": "Open the video and look at the beginning and the end. Leave batteries charging, cables in place and a line for the next person if something went wrong.",
-          "toca": "\"Finish\" and, in \"Recording and streaming\", the recordings folder.",
+          "toca": "\"Finish\" and, in \"Check the recording\", \"Open the folder\".",
           "resultado": "Your own copy is sound before switching off.",
           "comprueba": "The video opens, has sound and lasts as long as the service did."
         }
@@ -533,7 +546,7 @@
           ],
           "pantalla": "Finish",
           "que": "Send the link to whoever asked for it. If they want to keep it, give them the recording file. Ask whether it may stay published and until when.",
-          "toca": "The live event's link or the file in the recordings folder.",
+          "toca": "In \"Finish\", \"Copy the link\", or the file in \"Open the folder\".",
           "resultado": "The family has it, and only what they want stays published.",
           "comprueba": "The family replied that they could open it.",
           "falta": "Cutting out a part, such as the vows or the baptism, from this screen. Today it takes a video editor."
@@ -560,7 +573,7 @@
           ],
           "pantalla": "Prepare",
           "que": "Talk for five minutes: which verse was missing, where a silence was not marked, what was hard. Fix it now, in the project you will repeat.",
-          "toca": "\"Prepare\" and \"Duplicate\", for next week. \"Edit\" on the song that had a mistake.",
+          "toca": "\"Prepare\" and \"Repeat and open\", for next week. \"Edit\" on the song that had a mistake.",
           "resultado": "Next week starts better than this one.",
           "comprueba": "The new project already has the date and the corrections."
         }
