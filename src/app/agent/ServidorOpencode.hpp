@@ -46,6 +46,14 @@ class ServidorOpencode : public QObject {
     void pedir(QObject* quien, const Pedido& p, std::function<void(QString, QString, QString)> listo);
     void soltar(QObject* quien);
 
+    /// Apaga el servicio de fondo de OpenCode 2 en ESE perfil (`configDir`, su
+    /// XDG_CONFIG_HOME). --standalone y --server solo cubren lo que lanza la app: cualquier
+    /// otro `opencode …` con el mismo entorno (p. ej. uno que corra el agente en su consola)
+    /// dejaba un `opencode serve --service` suelto, sin padre, que seguía después de cerrar.
+    /// Es lo que escribe `opencode service set disabled true`; lo demás del archivo se
+    /// conserva. Probado con 2.0.32 y 2.6.7. Devuelve false si no se pudo escribir.
+    static bool sinServicioDeFondo(const QString& configDir);
+
    private:
     ServidorOpencode() = default;
     void arrancar(const Pedido& p);

@@ -3,6 +3,7 @@
 // ============================================================================
 #include "agent/ServidorOpencode.hpp"
 #include "agent/HijosDeLaApp.hpp"
+#include "persist/Escritor.hpp"
 
 #include <QCoreApplication>
 #include <QHostAddress>
@@ -16,7 +17,11 @@
 #include <QTimer>
 #include <QUrl>
 
+#include <filesystem>
 #include <memory>
+#include <string>
+
+#include <nlohmann/json.hpp>
 
 namespace ba::app::agent {
 
@@ -27,6 +32,20 @@ ServidorOpencode& ServidorOpencode::el() {
         return x;
     }();
     return *s;
+}
+
+bool ServidorOpencode::sinServicioDeFondo(const QString& configDir) {
+    const std::filesystem::path ruta =
+        std::filesystem::path(configDir.toStdU16String()) / "opencode" / "service.json";
+    std::string texto;
+    nlohmann::json j;
+    if (ba::persist::leerArchivo(ruta, texto)) j = nlohmann::json::parse(texto, nullptr, false);
+    if (!j.is_object()) j = nlohmann::json::object(); // no está, o roto (opencode tampoco lo entendería)
+    if (const auto d = j.find("disabled"); d != j.end() && *d == true) return true;
+    j["disabled"] = true;
+    // Privado: puede traer la clave del servicio.
+    return ba::persist::escribir(ruta, j.dump(2, ' ', false, nlohmann::json::error_handler_t::replace),
+                                 ba::persist::Durabilidad::Normal, ba::persist::Permisos::Privados);
 }
 
 void ServidorOpencode::pedir(QObject* quien, const Pedido& p, std::function<void(QString, QString, QString)> listo) {

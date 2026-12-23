@@ -2225,6 +2225,13 @@ endif()
     target_link_libraries(test_sesion_evento PRIVATE ba_app_agente ba_core Qt6::Core Qt6::Network)
     set_target_properties(test_sesion_evento PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_sesion_evento COMMAND test_sesion_evento)
+    # OpenCode sin servicio de fondo, y su servidor que se apaga con quien lo usa
+    # (agent/ServidorOpencode, con un opencode de mentira).
+    add_executable(test_servidor_opencode tests/test_servidor_opencode.cpp)
+    target_include_directories(test_servidor_opencode PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_servidor_opencode PRIVATE ba_app_agente ba_core Qt6::Core Qt6::Network)
+    set_target_properties(test_servidor_opencode PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_servidor_opencode COMMAND test_servidor_opencode)
     # Los discursos del teleprompter: carpetas, nombres y que nada salga de la raiz.
     add_executable(test_captura_web tests/test_captura_web.cpp)
     target_include_directories(test_captura_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
