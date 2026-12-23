@@ -860,6 +860,21 @@ json siguiente(const json& d, const EstadoQuorum& q, bool tocaSegunda) {
     return {{"que", "cerrar"}};
 }
 
+std::string T(const char* s) { return traducirEvento("oficio", s); }
+std::string T(const char* s, std::initializer_list<std::string> v) { return llenar(traducirEvento("oficio", s), v); }
+
+std::string mayoriaTexto(const std::string& s) {
+    if (s == "absoluta") return T("más de la mitad de los presentes");
+    if (s == "absoluta_miembros") return T("más de la mitad de todos los miembros");
+    if (s == "dos_tercios_presentes") return T("dos tercios de los presentes");
+    if (s == "dos_tercios_miembros") return T("dos tercios de todos los miembros");
+    if (s == "tres_cuartos_presentes") return T("tres cuartos de los presentes");
+    if (s == "tres_cuartos_miembros") return T("tres cuartos de todos los miembros");
+    if (s == "unanimidad_presentes") return T("unanimidad de los presentes");
+    if (s == "unanimidad_miembros") return T("unanimidad de todos los miembros");
+    return T("más votos a favor que en contra");
+}
+
 json vista(const json& d, const Momento& m) {
     const Cuenta c(d);
     const bool segunda = logico(d, "enSegunda");
@@ -883,9 +898,13 @@ json vista(const json& d, const Momento& m) {
     }
     json publicos = json::array(), privados = json::array();
     for (json x : d["asuntos"]) {
-        publicos.push_back({{"id", x["id"]}, {"titulo", x["titulo"]}, {"estado", x["estado"]}, {"veredicto", x["veredicto"]},
-                            {"resultado", resultadoTexto(x, false)}, {"votos", x["votos"]}});
         const std::string may = texto(x, "mayoria").empty() ? texto(d["estatuto"], "mayoria") : texto(x, "mayoria");
+        // De la votación salen los comprobantes, sin a quién son: con eso cada uno busca el suyo.
+        const json& vot = x["votacion"];
+        publicos.push_back({{"id", x["id"]}, {"titulo", x["titulo"]}, {"estado", x["estado"]}, {"veredicto", x["veredicto"]},
+                            {"tipo", x["tipo"]}, {"secreta", logico(x, "secreta")}, {"aprueba", texto(x, "tipo") == "propuesta" ? mayoriaTexto(may) : std::string()},
+                            {"resultado", resultadoTexto(x, false)}, {"votos", x["votos"]},
+                            {"comprobantes", vot.is_object() ? vot.value("comprobantes", json::array()) : json::array()}});
         const bool eleccion = texto(x, "tipo") == "eleccion";
         x["resultado"] = resultadoTexto(x, true);
         x["mayoria"] = may;
@@ -903,6 +922,7 @@ json vista(const json& d, const Momento& m) {
             {"representados", q.representados},
             {"porcentaje", q.porcentaje},
             {"necesario", q.necesario},
+            {"masUno", d[segunda ? "segunda" : "primera"]["masUno"]},
             {"hayQuorum", q.hay},
             {"porUnidad", c.quorum != "persona"},
             {"primeraHora", texto(d["primera"], "hora")},
@@ -911,6 +931,7 @@ json vista(const json& d, const Momento& m) {
             {"constituida", constituida},
             {"cerrada", !d["cerrada"].is_null()},
             {"asuntos", publicos},
+            {"lugar", texto(d["mesa"], "lugar")},
             {"privado",
              {{"miembros", miembros},
               {"asuntos", privados},
@@ -956,8 +977,6 @@ std::string h(const std::string& s) {
     }
     return o;
 }
-std::string T(const char* s) { return traducirEvento("oficio", s); }
-std::string T(const char* s, std::initializer_list<std::string> v) { return llenar(traducirEvento("oficio", s), v); }
 std::string num(double x) {
     std::string s = json(redondear(x)).dump();
     if (s.size() > 2 && s.compare(s.size() - 2, 2, ".0") == 0) s.resize(s.size() - 2);
@@ -977,17 +996,6 @@ std::string fila(std::initializer_list<std::string> cs, const char* celda = "td"
     return o + "</tr>\n";
 }
 
-std::string mayoriaTexto(const std::string& s) {
-    if (s == "absoluta") return T("más de la mitad de los presentes");
-    if (s == "absoluta_miembros") return T("más de la mitad de todos los miembros");
-    if (s == "dos_tercios_presentes") return T("dos tercios de los presentes");
-    if (s == "dos_tercios_miembros") return T("dos tercios de todos los miembros");
-    if (s == "tres_cuartos_presentes") return T("tres cuartos de los presentes");
-    if (s == "tres_cuartos_miembros") return T("tres cuartos de todos los miembros");
-    if (s == "unanimidad_presentes") return T("unanimidad de los presentes");
-    if (s == "unanimidad_miembros") return T("unanimidad de todos los miembros");
-    return T("más votos a favor que en contra");
-}
 std::string votoTexto(const std::string& s) {
     if (s == "unidad") return T("un voto por unidad");
     if (s == "coeficiente") return T("por coeficiente");

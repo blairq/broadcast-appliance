@@ -151,6 +151,7 @@ void actaYPrivacidad() {
     const json papelitos = s.o->archivo(s.d, "codigos", s.m);
     CHECK(papelitos.is_object() && papelitos["texto"].get<std::string>().find("<span>K7QM3T</span>") != std::string::npos, "un papelito por persona");
     const std::string publica = publico(s.v()).dump();
+    CHECK(s.v()["asuntos"][0]["aprueba"] == "más votos a favor que en contra" && s.v()["lugar"] == "SUM", "la página dice con qué se aprueba y dónde es");
     for (const char* x : {"Zulma", "Yamila", "Ximena", "miembros", "quienes"})
         CHECK(publica.find(x) == std::string::npos, "la página no lleva nombres");
     CHECK(s("todos_afuera") && s.v()["presentes"] == 0 && s.v()["privado"]["miembros"].size() == 3 && s.v()["asuntos"][0]["estado"] == "pendiente",
