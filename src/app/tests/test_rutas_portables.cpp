@@ -9,7 +9,8 @@
 //     found» en cada arranque);
 //   - lo que ya quedó guardado así (Manuales/… relativo) se arregla al leer si el archivo
 //     existe; un texto que parece una ruta y no es un archivo («sí/no») queda tal cual;
-//   - lo de afuera de los datos, tal cual.
+//   - lo de afuera de los datos, tal cual;
+//   - adentro de un pipeline («filesrc location=…»), con «/» también en Windows.
 
 #include "arranque/RutasPortables.hpp"
 
@@ -84,6 +85,18 @@ int main() {
         std::printf("leído: %s\n", l.dump().c_str());
         CHECK(fs::path(l["local_file"].get<std::string>()) == manual, "Manuales relativa de antes: al leer, el archivo de los datos");
         CHECK(l["texto"] == "sí/no", "un texto con barra que no es un archivo queda tal cual");
+    }
+    // Adentro de un pipeline: con «/» también en Windows (para GStreamer la «\» escapa).
+    for (const char* comillas : {"\"", ""}) {
+        const std::string c = comillas;
+        const json l = ba::app::rutasAbsolutas(json{{"pipeline", "filesrc location=" + c + "Media/logo.png" + c + " ! decodebin"}});
+        const std::string p = l["pipeline"].get<std::string>();
+        std::printf("pipeline: %s\n", p.c_str());
+        CHECK(p.find(texto(medio)) != std::string::npos, "pipeline: la ruta de ahora, con /");
+        CHECK(p.find('\\') == std::string::npos, "pipeline: sin \\");
+        CHECK(ba::app::rutasRelativas(l)["pipeline"].get<std::string>().find("=\"Media/logo.png\"") != std::string::npos ||
+                  ba::app::rutasRelativas(l)["pipeline"].get<std::string>().find("=Media/logo.png") != std::string::npos,
+              "pipeline: se vuelve a guardar relativa");
     }
     // De afuera de los datos: tal cual, ida y vuelta.
     {

@@ -6,6 +6,7 @@
 
 #include <QUrl>
 
+#include <algorithm>
 #include <cctype>
 #include <filesystem>
 #include <string>
@@ -80,8 +81,16 @@ std::string absoluta(const std::string& s) {
 }
 
 /// Adentro de un pipeline de GStreamer («filesrc location=/…/Media/x.png ! …»): cada
-/// valor de location= pasa por `f` (con o sin comillas).
+/// valor de location= pasa por `f` (con o sin comillas). En Windows la ruta va con «/»: para
+/// GStreamer la «\» escapa, y «D:\datos\x.png» le llegaba como «D:datosx.png».
 std::string enPipeline(const std::string& s, std::string (*f)(const std::string&)) {
+    const auto ruta = [f](const std::string& v) {
+        std::string r = f(v);
+#if defined(_WIN32)
+        if (pareceRutaAbsoluta(r)) std::replace(r.begin(), r.end(), '\\', '/');
+#endif
+        return r;
+    };
     if (s.find("location=") == std::string::npos || s.find('!') == std::string::npos) return s;
     std::string out;
     std::size_t i = 0;
@@ -99,12 +108,12 @@ std::string enPipeline(const std::string& s, std::string (*f)(const std::string&
                 out += s.substr(v);
                 break;
             }
-            out += '"' + f(s.substr(v + 1, fin - v - 1)) + '"';
+            out += '"' + ruta(s.substr(v + 1, fin - v - 1)) + '"';
             i = fin + 1;
         } else {
             std::size_t fin = v;
             while (fin < s.size() && s[fin] != ' ' && s[fin] != '!') ++fin;
-            const std::string r = f(s.substr(v, fin - v));
+            const std::string r = ruta(s.substr(v, fin - v));
             out += r.find(' ') != std::string::npos ? '"' + r + '"' : r; // la carpeta de datos tiene espacios
             i = fin;
         }
