@@ -1,0 +1,9 @@
+{
+  "id": "credenciales",
+  "nombre": "Credenciales y certificados / Badges and certificates",
+  "descripcion": "Arma en PDF las credenciales para imprimir y los certificados de quienes entraron, con la lista de personas del evento. Trabaja en esta computadora y no envía nada. / Makes printable badges and attendance certificates as PDF from the event's people list. It works on this computer and sends nothing.",
+  "version": "1.0",
+  "principal": "plugin.py",
+  "dependencias": [],
+  "herramientas": ["padron_ver"]
+}
