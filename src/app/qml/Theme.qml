@@ -34,7 +34,8 @@ QtObject {
     readonly property color textoEnVideo: "#f4f4f6"
 
     /// El fondo de lo que está pasando ahora (el momento, la escena, el tema en curso).
-    readonly property color destacado: c ? c.principal : accent
+    /// El principal del oficio o, si se confunde con las tarjetas de al lado (los temas oscuros), el acento.
+    readonly property color destacado: c && contraste(c.principal, c.tarjeta) >= 1.8 ? c.principal : accent
 
     readonly property color bg: c ? c.fondo : "#0a0a0c"
     readonly property color panel: c ? c.tarjeta : "#141417"
