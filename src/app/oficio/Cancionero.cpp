@@ -1,4 +1,5 @@
 #include "oficio/Cancionero.hpp"
+#include "oficio/Oficio.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -6,7 +7,7 @@
 
 #include "i18n/I18nTexto.hpp"
 
-namespace ba::app::oficio::cancionero {
+namespace ba::app::oficio::letras {
 
 namespace {
 
@@ -114,10 +115,23 @@ int lugarDe(const json& lista, const std::string& id) {
     return -1;
 }
 
+/// La biblioteca es de la instalación y `serie` del proyecto: un proyecto nuevo empieza de cero y
+/// encuentra cantos ya guardados, así que el número se busca hasta dar con uno libre.
 std::string idNuevo(json& d, const char* letra) {
-    const std::int64_t n = d.value("serie", std::int64_t{0}) + 1;
+    std::int64_t n = d.value("serie", std::int64_t{0});
+    std::string id;
+    const auto usado = [&d, &id]() {
+        for (const json& c : d["biblioteca"])
+            if (c["id"] == id) return true;
+        for (const json& it : d["orden"])
+            if (it["id"] == id || it["canto"] == id) return true;
+        return false;
+    };
+    do
+        id = letra + std::to_string(++n);
+    while (usado());
     d["serie"] = n;
-    return letra + std::to_string(n);
+    return id;
 }
 
 /// Los datos con todas sus claves y tipos: un archivo viejo o editado a mano no rompe nada.
@@ -639,4 +653,59 @@ json publico(const json& datos) {
     return {{"orden", std::move(orden)}, {"actual", std::move(actual)}};
 }
 
-} // namespace ba::app::oficio::cancionero
+} // namespace ba::app::oficio::letras
+
+namespace ba::app::oficio {
+namespace {
+
+/// Arriba, lo que sale en la página; en `privado`, lo que ve la ventana.
+json vistaDelOficio(const json& d, const Momento&) {
+    json v = letras::publico(d);
+    v["privado"] = letras::vista(d);
+    return v;
+}
+json rotulosDelOficio(const json& v) {
+    json r = json::array();
+    for (const json& e : v["privado"]["efectos"])
+        if (e["que"] == "grafico")
+            r.push_back({{"grafico", e["grafico"]}, {"valores", e["valores"]}});
+        else
+            r.push_back({{"ocultar", e["grafico"]}});
+    return r;
+}
+json accionesDelOficio() {
+    return {{"ponerCanto",
+             "guarda un canto para todas las semanas: titulo, autor, licencia, letra (un renglón vacío entre "
+             "estrofas; «Estribillo:» arriba del estribillo), estribilloSiempre, publicarLetra; id para "
+             "cambiarlo; agregar: true lo suma también a hoy"},
+            {"quitarCanto", "id del canto guardado"},
+            {"agregar",
+             "al orden de hoy: canto (id del guardado), o tipo: lectura | momento con titulo, cita, fuente, "
+             "quien, texto, quieto (un momento de silencio); antes: id del que queda después"},
+            {"cambiar",
+             "id del orden y lo que cambia: titulo, cita, fuente, quien, texto, quieto, publicarLetra"},
+            {"mover", "id del orden, antes: id del que queda después (vacío = al final)"},
+            {"quitar", "id del orden"},
+            {"mostrar", "item: id del orden, parte: id de la estrofa (vacío = la primera). Sale en pantalla"},
+            {"siguiente", "la estrofa que sigue; al final del canto limpia la pantalla. Sale en pantalla"},
+            {"anterior", ""},
+            {"repetir", "vuelve al principio de la estrofa"},
+            {"estribillo", "va al estribillo y después sigue donde estaba"},
+            {"quitarLetra", "limpia la pantalla sin perder el lugar"},
+            {"silencio", "si: true | false. Mientras dura no sale ninguna letra"},
+            {"reiniciar", "vuelve al principio del orden"}};
+}
+} // namespace
+
+Oficio cancionero() {
+    return {"cancionero",
+            letras::vacio,
+            [](json& d, const std::string& accion, const json& a, const Momento&) {
+                return letras::aplicar(d, accion, a);
+            },
+            vistaDelOficio,
+            rotulosDelOficio,
+            accionesDelOficio,
+            "biblioteca"};
+}
+} // namespace ba::app::oficio

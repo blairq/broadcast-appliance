@@ -11,7 +11,7 @@ Bloque {
     id: raiz
     property bool tira: false
     readonly property var oficio: Studio.oficio || null
-    readonly property var vista: oficio && oficio.vista ? oficio.vista : ({})
+    readonly property var vista: oficio && oficio.vista ? oficio.vista.privado || ({}) : ({})
     readonly property var orden: vista.orden || []
     readonly property var actual: vista.actual || null
     readonly property int lugar: actual ? orden.findIndex(x => x.id === actual.item) : -1
@@ -77,7 +77,7 @@ Bloque {
         }
         GlassButton {
             Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 44; letra: 14; aire: 12
-            text: qsTr("Anterior"); enabled: raiz.lugar >= 0
+            text: qsTr("Anterior"); enabled: raiz.lugar >= 0 && !!raiz.actual.parte
             onClicked: raiz.hacer("anterior")
         }
         GlassButton {

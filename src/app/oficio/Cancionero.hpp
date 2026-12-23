@@ -23,7 +23,7 @@
 //     que no entra se perdería sin aviso.
 //   - La letra sale en la página solo si el canto dice `publicarLetra`: suele tener dueño.
 //
-// Puro, sin Qt y sin reloj: se prueba en tests/test_cancionero.cpp.
+// Puro, sin Qt y sin reloj: se prueba en tests/test_oficio_cancionero.cpp.
 // ============================================================================
 #pragma once
 
@@ -32,7 +32,7 @@
 
 #include <nlohmann/json.hpp>
 
-namespace ba::app::oficio::cancionero {
+namespace ba::app::oficio::letras {
 
 using json = nlohmann::json;
 
@@ -55,4 +55,4 @@ json vista(const json& datos);
 /// Lo que sale en la página ({orden, actual}): sin quién lee, sin licencias y sin letras con dueño.
 json publico(const json& datos);
 
-} // namespace ba::app::oficio::cancionero
+} // namespace ba::app::oficio::letras

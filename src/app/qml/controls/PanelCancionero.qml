@@ -9,7 +9,7 @@ import BA
 Item {
     id: pc
     readonly property var oficio: Studio.oficio || null
-    readonly property var vista: oficio && oficio.vista ? oficio.vista : ({})
+    readonly property var vista: oficio && oficio.vista ? oficio.vista.privado || ({}) : ({})
     readonly property var biblioteca: vista.biblioteca || []
     readonly property var orden: vista.orden || []
     readonly property var avisos: vista.avisos || ({ sinLetra: [], sinLicencia: [] })

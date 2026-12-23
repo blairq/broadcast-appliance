@@ -1,11 +1,12 @@
 // Las letras y las lecturas de una celebración (oficio/Cancionero.hpp): cómo se corta una
 // letra pegada, el orden, repetir y saltear en vivo, el silencio y lo que sale en la página.
 #include "oficio/Cancionero.hpp"
+#include "oficio/Oficio.hpp"
 
 #include <cstdio>
 #include <string>
 
-using namespace ba::app::oficio::cancionero;
+using namespace ba::app::oficio::letras;
 
 static int fallas = 0;
 #define CHECK(c, m)                                                                                          \
@@ -183,6 +184,23 @@ int main() {
     CHECK(vista(roto)["orden"].empty() && aplicar(roto, "silencio", {{"si", true}}).empty(),
           "un archivo roto no rompe nada");
     CHECK(vista(json())["viene"]["que"] == "fin", "sin datos tampoco");
+
+    // --- Como oficio: la biblioteca de otro proyecto, y lo que se publica ---
+    const ba::app::oficio::Oficio o = ba::app::oficio::cancionero();
+    json otro = o.vacio();
+    otro["biblioteca"] = w["biblioteca"];
+    const std::string viejo = otro["biblioteca"][0]["id"];
+    CHECK(
+        o.aplicar(otro, "ponerCanto", {{"titulo", "Nuevo"}, {"letra", "n"}, {"agregar", true}}, {}).empty() &&
+            otro["biblioteca"].size() == 3 && otro["biblioteca"][2]["id"] != viejo,
+        "un proyecto nuevo no pisa los cantos guardados");
+    o.aplicar(otro, "siguiente", {}, {});
+    json v = o.vista(otro, {});
+    const json r = o.rotulos(v);
+    CHECK(r[0]["grafico"] == "letra" && r[0]["valores"]["estrofa"] == "n" && r[1]["ocultar"] == "zocalo",
+          "los gráficos, en la forma del motor");
+    v.erase("privado");
+    CHECK(v.size() == 2 && v.dump().find("\"n\"") == std::string::npos, "sin lo privado, la letra no sale");
 
     std::printf(fallas ? "\n%d fallas\n" : "\ntodo bien\n", fallas);
     return fallas ? 1 : 0;
