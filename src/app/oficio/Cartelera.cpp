@@ -451,7 +451,9 @@ json importar(json d, const json& args) {
         if (precio == "Precio" || precio == "precio" || precio == "PRECIO" || precio == "Price" || precio == "price") continue; // el encabezado de la planilla
         // Pegar de nuevo la planilla cambia los precios, no duplica la carta.
         if (json* i = buscar((*lista)["items"], nombre, "nombre")) {
-            if (!precio.empty() && texto(*i, "precio") != precio) (*i)["precio"] = precio, (*i)["proximo"] = nullptr;
+            // «1300» solo, como sale de una planilla, toma la forma de los demás: «$ 1.300».
+            if (const std::string p = precio.empty() ? "" : precioParecido(d, *i, precio); !p.empty() && texto(*i, "precio") != p)
+                (*i)["precio"] = p, (*i)["proximo"] = nullptr;
             if (!detalle.empty()) (*i)["detalle"] = detalle;
             algo = true;
             continue;
@@ -460,7 +462,7 @@ json importar(json d, const json& args) {
         i["id"] = idLibre(d, 'i');
         i["nombre"] = nombre;
         i["detalle"] = detalle;
-        i["precio"] = precio;
+        i["precio"] = precio.empty() ? "" : precioParecido(d, i, precio);
         (*lista)["items"].push_back(std::move(i));
         algo = true;
     }

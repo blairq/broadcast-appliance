@@ -91,6 +91,9 @@ void precios() {
     CHECK(c.hacer("precio", {{"id", "Agua"}, {"precio", "US$ 2"}}, m) && c.precio("Agua", m) == "US$ 2", "con su signo, manda lo escrito");
     CHECK(c.hacer("item", {{"lista", "Bebidas"}, {"nombre", "Soda"}, {"precio", "1500"}}, m) && c.precio("Soda", m) == "$ 1.500", "uno nuevo sale como sus vecinos");
     Local e;
+    CHECK(c.hacer("importar", {{"texto", "# Desayuno\nMedialuna\t1350\nAlfajor\t1500"}}, m) && c.precio("Medialuna", m) == "$ 1.350" && c.precio("Alfajor", m) == "$ 1.500",
+          "un número solo, como sale de una planilla, toma la forma de los demás");
+    CHECK(c.hacer("quitar", {{"id", c.datos["listas"][0]["items"].back()["id"]}}, m) && c.hacer("importar", {{"texto", "# Desayuno\nMedialuna $ 1.300"}}, m), "y como estaba");
     CHECK(e.hacer("importar", {{"texto", "# Menu\nLatte | €3.50\nCake | €4.00"}}, m) && e.hacer("precio", {{"id", "Latte"}, {"precio", "4"}}, m) && e.precio("Latte", m) == "€4.00" &&
               e.hacer("precio", {{"id", "Latte"}, {"precio", "3,8"}}, m) && e.precio("Latte", m) == "€3.80",
           "con centavos, y con la coma o el punto del teclado");

@@ -150,15 +150,18 @@ BloqueCartelera {
         property var listas: []
         property var fotos: []
         property bool voz: false
+        /// Las fotos que se están preparando para la tele (se achican en segundo plano).
+        property var subiendo: []
         function abrir(x) {
             t = x
-            fotos = x ? Array.from(x.fotos || []) : []; voz = !!x && x.voz === true
+            subiendo = []; fotos = x ? Array.from(x.fotos || []) : []; voz = !!x && x.voz === true
             nombreTele.text = x ? x.nombre : ""; muestra = x ? x.muestra : "listas"
             listas = x ? Array.from(x.listas) : []; vivo.text = x ? x.vivo : ""; segundos.text = String(x ? x.segundos : 12)
             open(); if (!x) nombreTele.enfocar()
         }
         titulo: t ? t.nombre : qsTr("Una tele nueva")
         hace: () => {
+            if (subiendo.length) { Studio.notify(qsTr("Esperá un momento: se están preparando las fotos."), "error"); return "fotos" }
             const era = t, e = raiz.hacer("pantalla", Object.assign(t ? { id: t.id } : {}, { nombre: nombreTele.text, muestra: muestra, segundos: Number(segundos.text) || 12, fotos: fotos, voz: voz },
                                      muestra === "listas" ? { listas: listas } : {}, muestra === "vivo" ? { vivo: vivo.text.trim() } : {}))
             // Recién agregada, lo que sigue es ponerla.
@@ -195,7 +198,7 @@ BloqueCartelera {
             Layout.fillWidth: true
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
                    text: que.fotos.length === 0 ? qsTr("Tus fotos pueden pasar entre una hoja y otra.") : qsTr("Estas fotos pasan entre una hoja y otra. Tocá una para sacarla.") }
-            GlassButton { implicitHeight: 38; letra: 14; icon: "+"; text: qsTr("Agregar fotos"); enabled: que.fotos.length < 30; onClicked: elegirFotos.open() }
+            GlassButton { implicitHeight: 38; letra: 14; icon: "+"; text: que.subiendo.length ? qsTr("Preparando…") : qsTr("Agregar fotos"); enabled: que.fotos.length < 30 && que.subiendo.length === 0; onClicked: elegirFotos.open() }
         }
         Flow {
             visible: que.fotos.length > 0 && (que.muestra === "listas" || que.muestra === "avisos")
@@ -211,7 +214,7 @@ BloqueCartelera {
                     color: Theme.panel
                     border { width: activeFocus || sobre.containsMouse ? 3 : 1; color: activeFocus || sobre.containsMouse ? Theme.live : Theme.glassBorder }
                     Image { anchors { fill: parent; margins: 3 } asynchronous: true; fillMode: Image.PreserveAspectFit; sourceSize.width: 248
-                            source: raiz.casa ? raiz.casa + "/evento/" + encodeURIComponent(foto.modelData) : "" }
+                            source: raiz.carpetaWeb ? "file:///" + raiz.carpetaWeb.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/").replace("%3A", ":") + "/" + encodeURIComponent(foto.modelData) : "" }
                     function sacar() { que.fotos = que.fotos.filter((_, n) => n !== index) }
                     MouseArea { id: sobre; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: foto.sacar() }
                     activeFocusOnTab: true
@@ -234,21 +237,30 @@ BloqueCartelera {
         GlassButton { visible: que.t !== null; text: qsTr("Quitar esta tele"); onClicked: { raiz.hacer("quitar", { id: que.t.id }); que.close() } }
     }
 
+    readonly property var webVm: Studio.evento.webVm
+    readonly property string carpetaWeb: (webVm && webVm.web || {}).carpeta || ""
     FileDialog {
         id: elegirFotos
-        /// Con subirFoto entra también lo que saca un teléfono (JPG, grande, girado).
-        readonly property bool cualquiera: typeof Studio.oficio.subirFoto === "function"
         title: qsTr("Las fotos para esta tele")
         fileMode: FileDialog.OpenFiles
-        nameFilters: [cualquiera ? qsTr("Imágenes (*.jpg *.jpeg *.png *.webp)") : qsTr("Imágenes (*.png *.webp)")]
+        nameFilters: [qsTr("Imágenes (*.jpg *.jpeg *.png *.webp)")]
         onAccepted: {
-            const suben = []
-            for (const f of Array.from(selectedFiles).slice(0, 30 - que.fotos.length)) {
-                const r = cualquiera ? Studio.oficio.subirFoto(f.toString()) : Studio.oficio.subirImagen(f.toString())
-                if (r.error) Studio.notify(r.error, "error")
-                else if (!que.fotos.includes(r.archivo) && !suben.includes(r.archivo)) suben.push(r.archivo)
-            }
-            que.fotos = que.fotos.concat(suben)
+            // Un nombre por foto: con el mismo, la nueva reemplazaría a la anterior.
+            const lote = "tele-" + Date.now().toString(36) + "-"
+            Array.from(selectedFiles).slice(0, 30 - que.fotos.length).forEach((f, n) => {
+                que.subiendo = que.subiendo.concat([lote + n])
+                raiz.webVm.subirImagenWeb(f.toString(), lote + n, 1920)
+            })
+        }
+    }
+    Connections {
+        target: raiz.webVm
+        ignoreUnknownSignals: true
+        function onImagenWebLista(i) {
+            if (!que.subiendo.includes(i.nombre)) return
+            que.subiendo = que.subiendo.filter(x => x !== i.nombre)
+            if (i.error) Studio.notify(i.error, "error")
+            else que.fotos = que.fotos.concat([i.archivo])
         }
     }
 

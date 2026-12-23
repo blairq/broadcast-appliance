@@ -26,7 +26,7 @@ Qué lugar es, cuántas teles y dónde está cada una, qué va en cada una y a q
 - «¿Andan todas las teles?»: `superficie_listar` dice cuáles contestan, por nombre. Una que no está ahí no se está viendo, aunque parezca prendida.
 - «Poné el partido en la tele del fondo»: esa tele, `muestra: "vivo"` y el enlace de YouTube. Avisá que hace falta internet, que arranca sin sonido y que algunos partidos no dejan verse fuera de YouTube. De Twitch o Facebook no se puede.
 - «Que diga el turno en voz alta»: `pantalla` con el `id` de esa tele y `voz: true`. Algunos televisores no saben hablar: que lo prueben.
-- «Tengo varios locales»: que conecten una planilla compartida en «Puesta en marcha», «Conectar una planilla». Con `plugin_control` en `precios-planilla`, `leer_ahora` la lee sin esperar.
+- «Tengo varios locales»: que conecten una planilla compartida en «Puesta en marcha», «Conectar una planilla». Con `plugin_control`, `{"id": "precios-planilla", "control": "leer_ahora"}` la lee sin esperar.
 - «Haceme un QR del menú»: `qr_generar` con la dirección de la carta, y que lo prueben con un celular antes de imprimir. Si la dirección no es fija, el impreso va a dejar de andar: avisalo.
 
 ## Si piden salir en vivo
