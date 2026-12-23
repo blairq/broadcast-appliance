@@ -6,6 +6,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import BA
 
 Popup {
@@ -21,7 +22,7 @@ Popup {
     property bool nuevo: false
     /// Lo que se ofrece: las que trae esta versión, o las que deja el oficio.
     property var plataformas: ["youtube", "twitch", "facebook"].filter(p => Studio.modulos.prendidos[p] === true)
-    /// Lo del oficio (DialogoTransmitir): {privacidad, avisoPublico, titulo}.
+    /// Lo del oficio (DialogoTransmitir): {privacidad, avisoPublico, titulo, descripcion}.
     property var datos: ({})
     readonly property bool esFacebook: plataforma === "facebook"
     readonly property var privacidades: esFacebook
@@ -40,15 +41,20 @@ Popup {
         f.setHours(Number(h[0]), Number(h[1]), 0, 0)
         return f.toISOString()
     }
-    /// Hace lo pedido; si el oficio lo pide, antes pregunta si de verdad va público.
+    /// Lo que se advierte antes de ir público. El oficio donde lo normal es transmitir para todos
+    /// lo saca con `avisoPublico: ""`.
+    readonly property string avisoPublico: datos.avisoPublico ?? qsTr("Este vivo es público: cualquiera lo puede encontrar y mirar, sin el enlace.")
+    /// Hace lo pedido; si va público, antes pregunta.
     function conCuidado(privacidad, hacer) {
-        if (privacidad !== "public" || !dlg.datos.avisoPublico) { hacer(); return }
-        ApplicationWindow.window.confirm({ title: qsTr("¿Lo va a poder ver cualquiera?"), text: dlg.datos.avisoPublico,
+        if (privacidad !== "public" || dlg.avisoPublico === "") { hacer(); return }
+        ApplicationWindow.window.confirm({ title: qsTr("¿Lo va a poder ver cualquiera?"), text: dlg.avisoPublico,
                                            accept: qsTr("Sí, público"), reject: qsTr("Cancelar"), action: hacer })
     }
     function cargar() {
         dlg.vivo = ""; dlg.vivoTitulo = ""; dlg.vivoPrivacidad = ""
-        privacidad.currentIndex = Math.max(0, dlg.privacidades.findIndex(p => p.value === (dlg.datos.privacidad || "unlisted")))
+        // Lo que la plataforma no tiene (Facebook, «solo con el enlace») va a lo más cerrado, nunca a público.
+        const i = dlg.privacidades.findIndex(p => p.value === (dlg.datos.privacidad || "unlisted"))
+        privacidad.currentIndex = i >= 0 ? i : dlg.privacidades.findIndex(p => p.value === "private")
         dlg.vivos.cargarVivos(dlg.plataforma, dlg.cuenta)
     }
     onOpened: {
@@ -57,6 +63,8 @@ Popup {
         dlg.plataforma = dlg.plataformas[platCombo.currentIndex] || "youtube"
         cuentaCombo.currentIndex = 0; dlg.cuenta = "principal"
         titulo.text = dlg.datos.titulo || ""
+        descripcion.text = dlg.datos.descripcion || ""
+        imagen.ruta = ""
         dia.currentIndex = 0
         cargar()
     }
@@ -75,6 +83,12 @@ Popup {
             error.text = e
             if (e === "") dlg.close()
         }
+    }
+
+    FileDialog {
+        id: elegirImagen
+        nameFilters: [qsTr("Imágenes (*.jpg *.jpeg *.png)")]
+        onAccepted: imagen.ruta = selectedFile.toString()
     }
 
     ColumnLayout {
@@ -177,6 +191,28 @@ Popup {
             columns: 2; columnSpacing: 8; rowSpacing: 6
             Text { text: qsTr("Título"); color: Theme.textDim; font.pixelSize: 12 }
             TextField { id: titulo; Layout.fillWidth: true; placeholderText: qsTr("p. ej. «Sesión ordinaria — audio original»") }
+            Text { visible: dlg.aparte; Layout.alignment: Qt.AlignTop; text: qsTr("Descripción"); color: Theme.textDim; font.pixelSize: 12 }
+            ScrollView {
+                visible: dlg.aparte
+                Layout.fillWidth: true; Layout.preferredHeight: 72
+                TextArea { id: descripcion; wrapMode: TextEdit.Wrap; background: Rectangle { color: Theme.paletaBase }
+                           Accessible.name: qsTr("Descripción")
+                           placeholderText: qsTr("De qué se trata, quiénes participan, dónde escribir") }
+            }
+            Text { visible: dlg.plataforma === "youtube"; text: qsTr("Imagen"); color: Theme.textDim; font.pixelSize: 12 }
+            RowLayout {
+                id: imagen
+                property string ruta: ""
+                visible: dlg.plataforma === "youtube"
+                Layout.fillWidth: true
+                Image { visible: imagen.ruta !== ""; source: imagen.ruta; fillMode: Image.PreserveAspectCrop; sourceSize.width: 256
+                        Layout.preferredWidth: 96; Layout.preferredHeight: 54 }
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
+                       text: imagen.ruta === "" ? qsTr("La que se ve antes de entrar: apaisada, 1280 × 720.")
+                             : decodeURIComponent(imagen.ruta.split("/").pop()) }
+                GlassButton { compact: true; visible: imagen.ruta !== ""; text: qsTr("Quitar"); onClicked: imagen.ruta = "" }
+                GlassButton { compact: true; text: qsTr("Elegir…"); onClicked: elegirImagen.open() }
+            }
             Text { visible: dlg.aparte; text: qsTr("Quién lo ve"); color: Theme.textDim; font.pixelSize: 12 }
             ComboBox {
                 id: privacidad
@@ -211,7 +247,7 @@ Popup {
         Text {
             visible: dlg.nuevo && dlg.esFacebook
             Layout.fillWidth: true; wrapMode: Text.WordWrap
-            text: qsTr("Facebook no tiene vivos «solo con el enlace», y desde acá no se programan: se crea para salir ahora.")
+            text: qsTr("Facebook no tiene vivos «solo con el enlace», ni imagen propia, y desde acá no se programan: se crea para salir ahora.")
             color: Theme.textDim; font.pixelSize: 12
         }
         Text { id: error; visible: text !== ""; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.live; font.pixelSize: 12 }
@@ -233,7 +269,8 @@ Popup {
                     // En Twitch el canal es siempre público: no hay nada que confirmar al elegirlo.
                     if (dlg.nuevo)
                         dlg.conCuidado(dlg.aparte ? privacidad.currentValue : "", () => dlg.vivos.crearVivoUi(
-                            dlg.salida, dlg.plataforma, dlg.cuenta, titulo.text, privacidad.currentValue, dlg.inicioIso()))
+                            dlg.salida, dlg.plataforma, dlg.cuenta, titulo.text, privacidad.currentValue, dlg.inicioIso(),
+                            { descripcion: descripcion.text, imagen: dlg.plataforma === "youtube" ? imagen.ruta : "" }))
                     else
                         dlg.conCuidado(dlg.aparte ? dlg.vivoPrivacidad : "", () => dlg.vivos.asignarVivoUi(
                             dlg.salida, dlg.plataforma, dlg.cuenta, dlg.vivo, dlg.vivoTitulo, dlg.vivoPrivacidad))

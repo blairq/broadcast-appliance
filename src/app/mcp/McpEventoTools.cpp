@@ -215,6 +215,8 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
                            {"barra", {{"type", "boolean"}}},
                            {"direccion_al_iniciar", {{"type", "boolean"}}},
                            {"participacion", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "la página ofrece preguntar y votar (/publico/)")}}},
+                           {"inscripcion", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "la página deja inscribirse con nombre y correo; van al padrón")}}},
+                           {"cupo", {{"type", "integer"}, {"description", QT_TRANSLATE_NOOP("mcp", "cuánto público entra; 0 = sin límite")}}},
                            {"info", {{"type", "object"}, {"description", QT_TRANSLATE_NOOP("mcp", "la ficha de la página: solo los campos que cambian")}}},
                            {"texto", {{"type", "string"}}},
                            {"nivel", {{"type", "string"}, {"enum", {"info", "urgente"}}}},
@@ -244,7 +246,7 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
                 QVariantMap c;
                 for (const char* k : {"titulo", "bajada", "color", "fondo", "subdominio"})
                     if (a.contains(k) && a[k].is_string()) c[k] = QString::fromStdString(a[k].get<std::string>());
-                for (const char* k : {"barra", "direccion_al_iniciar", "participacion"})
+                for (const char* k : {"barra", "direccion_al_iniciar", "participacion", "inscripcion"})
                     if (a.contains(k) && a[k].is_boolean()) c[k] = a[k].get<bool>();
                 if (a.contains("vivos") && a["vivos"].is_object()) {
                     QVariantMap v;
@@ -252,6 +254,7 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
                         if (it.value().is_string()) v[QString::fromStdString(it.key())] = QString::fromStdString(it.value().get<std::string>());
                     c["vivos"] = v;
                 }
+                if (a.contains("cupo") && a["cupo"].is_number_integer()) c["cupo"] = a["cupo"].get<int>();
                 if (a.contains("info") && a["info"].is_object())
                     c["info"] = QJsonDocument::fromJson(QByteArray::fromStdString(a["info"].dump())).object().toVariantMap();
                 const QString e = errorDe([&] { ev.webVm().setWebSitio(c); });

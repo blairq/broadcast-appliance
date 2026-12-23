@@ -8,6 +8,7 @@
 //   4. El resumen contesta "quienes estan" y el quorum.
 //   5. Ida y vuelta por JSON, y que una palabra desconocida no tire la fila.
 //   6. Disco: sin archivo es un padron vacio, no un error.
+//   7. Inscribirse desde la pagina: publico, sin permisos, y sin pisar a nadie.
 // ============================================================================
 #include <cstdio>
 #include <filesystem>
@@ -390,6 +391,16 @@ void miembros_de_la_asamblea() {
 
 } // namespace
 
+void inscribirse() {
+    Padron p;
+    const std::string id = p.inscribir("Ana Gómez", "ana@ejemplo.org");
+    CHECK(!id.empty() && p.gente().size() == 1, "queda anotada");
+    const Asistente& a = p.gente().front();
+    CHECK(a.papel == Papel::Publico && a.estado == Estado::Confirmo && !a.vota && !a.dejarPasarSolo, "público, sin ningún permiso");
+    CHECK(p.inscribir("Otra", "ANA@ejemplo.org").empty() && p.gente().front().nombre == "Ana Gómez", "el mismo correo no pisa a nadie");
+    CHECK(p.inscribir("", "x@y.org").empty() && p.inscribir("Sin correo", "").empty(), "sin nombre o sin correo, no");
+}
+
 int main() {
     alta_y_busqueda();
     codigo_de_votante();
@@ -400,6 +411,7 @@ int main() {
     disco();
     datos_del_registro();
     miembros_de_la_asamblea();
+    inscribirse();
     if (g_fallos == 0) std::printf("test_padron: OK\n");
     return g_fallos == 0 ? 0 : 1;
 }
