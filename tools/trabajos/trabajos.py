@@ -144,8 +144,13 @@ def todos():
 # --- Turnos ----------------------------------------------------------------------
 
 def turno_en_fila(t):
-    """Primero quien quiere la máquina para sí (medir es corto y no admite compañía); después, por llegada."""
-    return (0 if t["exclusivo"] or t["tipo"] == "reserva" else 1, t["orden"])
+    """Primero medir (es corto y otros esperan el dato); después, por orden de llegada."""
+    return (0 if t["tipo"] in ("medicion", "reserva") else 1, t["orden"])
+
+
+def pendientes(t, lista):
+    """De los trabajos que `t` tiene que esperar (--despues-de), los que no terminaron bien."""
+    return [o for o in lista if o["id"] in (t.get("despues_de") or []) and o["estado"] != "terminado"]
 
 
 def frenado_por_reserva(o, lista):
@@ -162,8 +167,9 @@ def estorban(t, lista):
         comunes = set(o["maquinas"]) & set(t["maquinas"])
         if not comunes:
             continue
-        # A quien espera detrás, o no puede arrancar por una reserva ajena, no se le guarda el lugar.
-        if o["estado"] == "esperando" and (turno_en_fila(o) > turno_en_fila(t) or frenado_por_reserva(o, lista)):
+        # A quien espera detrás, o todavía no puede arrancar por otra cosa, no se le guarda el lugar.
+        if o["estado"] == "esperando" and (turno_en_fila(o) > turno_en_fila(t) or frenado_por_reserva(o, lista)
+                                           or pendientes(o, lista)):
             continue
         if "reserva" in (o["tipo"], t["tipo"]):
             # La reserva guarda la máquina para su hilo, no contra él.
@@ -314,7 +320,15 @@ def esperar_turno(t):
             return False
         with candado():
             lista = todos()
-            culpables = [o["nombre"] for o in estorban(t, lista)]
+            faltan = pendientes(t, lista)
+            rotos = [o["nombre"] for o in faltan if o["estado"] not in ACTIVOS]
+            if rotos:
+                soltar_arbitro(t)
+                t.update(estado="parado", fin=time.time(), espera_a=[],
+                         nota="No corrió: no terminó bien " + ", ".join(rotos))
+                guardar(t)
+                return False
+            culpables = [o["nombre"] for o in faltan] or [o["nombre"] for o in estorban(t, lista)]
             if not culpables and (motivo := tomar_arbitro(t, lista)):
                 culpables = [motivo]
             t["espera_a"] = culpables
@@ -458,8 +472,10 @@ def cmd_correr(a):
         sys.exit("Falta el comando, después de --")
     sin_avance, maximo, reintentos, exclusivo = TIPOS[a.tipo]
     limpiar_viejos()
+    for id_ in a.despues_de:
+        buscar(id_)
     t = ficha(a, tipo=a.tipo, cmd=cmd, cwd=os.path.abspath(a.carpeta), puede_parar=True,
-              exclusivo=exclusivo or a.exclusivo, al_parar=a.al_parar,
+              exclusivo=exclusivo or a.exclusivo, al_parar=a.al_parar, despues_de=a.despues_de,
               sin_avance_min=a.sin_avance_min or sin_avance, max_min=a.max_min or maximo,
               reintentos=reintentos if a.reintentos is None else a.reintentos)
     t["log"] = str(LOGS / f"{t['id']}.log")
@@ -602,6 +618,8 @@ def main():
 
     s = sub.add_parser("correr"); comunes(s); limites(s)
     s.add_argument("--exclusivo", action="store_true", help="quiere la máquina para él solo")
+    s.add_argument("--despues-de", action="append", default=[], metavar="ID",
+                   help="correr solo cuando ese trabajo termine bien (repetible)")
     s.add_argument("--reintentos", type=int, help="reinicios si se cuelga")
     s.add_argument("--carpeta", default=".")
     s.add_argument("--al-parar", help="comando de limpieza, p. ej. cerrar lo que quedó del otro lado del SSH")
