@@ -217,6 +217,9 @@ void Motor::detener() {
     directo_.reset();
     seleccion_.reset();
     afl_.reset();
+    // Las cámaras de red, cuando ya no las usa nadie: sin esto seguían recibiendo hasta que el
+    // proceso salía, y se caía ahí.
+    origen_red::cerrar(*reloj_);
 }
 
 // ============================================================================

@@ -59,6 +59,10 @@
 # SIN_CACHE=1 lo hace todo de cero (`make publicar` lo pone solo).
 # TESTS_SIN_CACHE=1, TESTS_SIN_LENTOS=1, TESTS_JOBS, TESTS_WIN_JOBS y PYTEST_ARGS también llegan adentro.
 # SONDAS=1: el build de diagnóstico (sondas de los cuadros) en build/win-sondas y …-windows-x64-sondas.zip.
+# VERSION_ARCHIVO=versiones/<id>/version.json: esa versión y no la completa. VERSIONES=a,b,c:
+# varias de versiones/, solo Windows, reusando lo común (`make versiones-windows`).
+# SOLO_PROGRAMA=1: ni siquiera se compilan los tests (…-prueba.zip). Con TESTS_WIN=0 es `make
+# paquete-windows-rapido`: lo más corto para llevar un arreglo a la PC de pruebas.
 # TESTS_WIN=0: sin los tests de Windows bajo Wine (un paquete para probar a mano en la PC).
 # ============================================================================
 set -euo pipefail
@@ -83,6 +87,17 @@ if [ -z "${DOCKER:-}" ]; then
 fi
 d() { $DOCKER "$@"; }
 
+# La versión sale del commit que se compila: tiene que estar en este repositorio (la de un
+# repositorio derivado, en versiones/<id>).
+VERSION_ARCHIVO="${VERSION_ARCHIVO:-}"
+if [ -n "$VERSION_ARCHIVO" ]; then
+    VERSION_ARCHIVO="${VERSION_ARCHIVO#"$ROOT"/}"
+    git -C "$ROOT" cat-file -e "HEAD:$VERSION_ARCHIVO" 2>/dev/null ||
+        morir "VERSION_ARCHIVO: $VERSION_ARCHIVO no está en el commit actual"
+fi
+case "${VERSIONES:-}" in *[!a-z0-9,-]*) morir "VERSIONES: ids de versiones/ separados por comas" ;; esac
+[ -z "${VERSIONES:-}" ] || [ "$QUE" = win ] || morir "VERSIONES es solo para Windows (win)"
+
 # CAPAS (tools/ci/capa-docker.sh). Cada worktree y plataforma compila en SU capa, encima de
 # la base de master (overlayfs): no pisa a nadie, así que dos corridas de distintos
 # worktrees (o Linux y Windows del mismo) andan a la vez. Lo que sí se comparte:
@@ -94,58 +109,12 @@ d() { $DOCKER "$@"; }
 # sola. BA_DOCKER_CANDADOS cambia dónde viven. CPU: la reparte el árbitro (turno compilar).
 MODO=capa
 [ "${BA_DOCKER_BASE:-0}" = 1 ] && MODO=base
-CANDADOS="${BA_DOCKER_CANDADOS:-$HOME/.cache/broadcast-appliance/docker}"
-mkdir -p "$CANDADOS/corridas"
+# shellcheck source=tools/ci/candados-docker.sh
+. "$ROOT/tools/ci/candados-docker.sh"
 # El nombre de la capa: el worktree (su carpeta) y la plataforma. BA_DOCKER_CAPA lo fija.
 CAPA="${BA_DOCKER_CAPA:-$(basename "$ROOT")-$QUE$SUF_ARQ}"
 CAPA="$(printf '%s' "$CAPA" | tr -c 'A-Za-z0-9._-' '_')"
 
-vivo() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
-# tomar <carpeta> <qué es>: espera a que esté libre y la toma.
-tomar() {
-    local c="$1" que="$2" otro avisado=0
-    while ! mkdir "$c" 2>/dev/null; do
-        otro="$(cat "$c/pid" 2>/dev/null || true)"
-        if [ -n "$otro" ] && ! vivo "$otro"; then
-            log "$que: era de una corrida que ya no está (pid $otro): lo saco"
-            rm -rf "$c"; continue
-        fi
-        if [ "$avisado" = 0 ]; then
-            log "$que: lo tiene otra corrida (pid ${otro:-?}, $(cat "$c/quien" 2>/dev/null || echo '?')): espero"
-            avisado=1
-        fi
-        sleep 5
-    done
-    echo $$ >"$c/pid"
-    echo "$ROOT $QUE $MODO" >"$c/quien"
-}
-soltar() { [ "$(cat "$1/pid" 2>/dev/null)" = "$$" ] && rm -rf "$1"; return 0; }
-# Las otras corridas vivas (las que anotaron su pid en corridas/).
-otras_corridas() {
-    local f p n=0
-    for f in "$CANDADOS"/corridas/*; do
-        [ -e "$f" ] || continue
-        p="$(basename "$f")"
-        [ "$p" = "$$" ] && continue
-        if vivo "$p"; then n=$((n + 1)); else rm -f "$f"; fi
-    done
-    echo "$n"
-}
-
-TOMADOS=()
-al_salir() {
-    rm -f "$CANDADOS/corridas/$$"
-    local c
-    for c in "${TOMADOS[@]:-}"; do [ -n "$c" ] && soltar "$c"; done
-    # Colima: la apaga la última corrida, si la prendió alguna (y no se pidió dejarla).
-    tomar "$CANDADOS/colima" "colima"
-    if [ -f "$CANDADOS/colima-prendida" ] && [ "$(otras_corridas)" = 0 ]; then
-        log "apagando colima (la prendió una corrida y no queda ninguna)"
-        colima stop >/dev/null 2>&1 || true
-        rm -f "$CANDADOS/colima-prendida"
-    fi
-    soltar "$CANDADOS/colima"
-}
 trap al_salir EXIT
 
 if [ "$MODO" = base ]; then
@@ -173,19 +142,7 @@ else
     done
 fi
 
-# Colima: si está instalada y apagada, se prende para compilar y se APAGA al terminar la
-# última corrida (bien o mal). La VM reserva mucha memoria: dejarla prendida tras un armado
-# ayudó a agotar la memoria de la Mac en una prueba de carga (kernel panic del 2026-11-01).
-# Si ya estaba prendida, se la deja como estaba. COLIMA_DEJAR=1 no la apaga.
-if command -v colima >/dev/null 2>&1; then
-    tomar "$CANDADOS/colima" "colima"
-    if ! colima status >/dev/null 2>&1; then
-        log "prendiendo colima para compilar (se apaga al terminar la última corrida)"
-        colima start >/dev/null 2>&1 || { soltar "$CANDADOS/colima"; morir "no se pudo prender colima"; }
-        [ "${COLIMA_DEJAR:-0}" = 1 ] || touch "$CANDADOS/colima-prendida"
-    fi
-    soltar "$CANDADOS/colima"
-fi
+prender_colima
 cd "$ROOT"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || morir "hay cambios sin commitear: se compila un commit, no el arbol de trabajo"
 SHA="$(git rev-parse HEAD)"
@@ -218,7 +175,9 @@ fi
 # El tablero web (WebAssembly, /control/app/) se arma en la Mac (make tablero-web) y no está
 # en git: se monta de solo lectura y cmake lo toma de BA_TABLERO_WEB_DIR. Sin esto el .zip
 # de Windows y el .tar.gz de Linux salían sin /control/app/.
-TABLERO_HOST="$(cd "$GITDIR/.." && pwd)/build-tablero-web/salida"
+# El de este worktree si lo armó; si no, el del árbol principal.
+TABLERO_HOST="$ROOT/build-tablero-web/salida"
+[ -f "$TABLERO_HOST/ba-tablero.wasm" ] || TABLERO_HOST="$(cd "$GITDIR/.." && pwd)/build-tablero-web/salida"
 [ -f "$TABLERO_HOST/ba-tablero.wasm" ] || morir "falta el tablero web ($TABLERO_HOST): make tablero-web"
 case "$TABLERO_HOST" in *" "*) morir "la ruta del tablero web no puede tener espacios: $TABLERO_HOST" ;; esac
 MONTAR_TABLERO="-v $TABLERO_HOST:/tablero-web:ro -e BA_TABLERO_WEB_DIR=/tablero-web"
@@ -257,7 +216,8 @@ correr() {
     -v "$CCACHE_VOL:/ccache" -e CCACHE_DIR=/ccache -e CCACHE_MAXSIZE=30G \
     -e MODO="$MODO" -e CAPA="$CAPA" -e VALIDAR="$VALIDAR" -e ETAPA="$3" -e INCOMPLETO="$VALIDAR" \
     -e SHA="$SHA" -e QUE="$QUE" -e CORRIDA="$CORRIDA" -e PERFILAR="${PERFILAR:-0}" -e DIAG_ACOPLES="${DIAG_ACOPLES:-1}" \
-    -e SONDAS="${SONDAS:-0}" -e TESTS_WIN="${TESTS_WIN:-1}" \
+    -e SONDAS="${SONDAS:-0}" -e TESTS_WIN="${TESTS_WIN:-1}" -e SOLO_PROGRAMA="${SOLO_PROGRAMA:-0}" \
+    -e VERSION_ARCHIVO="$VERSION_ARCHIVO" -e VERSIONES="${VERSIONES:-}" \
     -e SIN_CACHE="${SIN_CACHE:-0}" -e SIMBOLOS="${SIMBOLOS:-0}" -e TESTS_SIN_CACHE="${TESTS_SIN_CACHE:-0}" \
     -e TESTS_SIN_LENTOS="${TESTS_SIN_LENTOS:-0}" ${TESTS_WIN_JOBS:+-e TESTS_WIN_JOBS="$TESTS_WIN_JOBS"} ${TESTS_JOBS:+-e TESTS_JOBS="$TESTS_JOBS"} \
     ${PYTEST_ARGS:+-e PYTEST_ARGS="$PYTEST_ARGS"} \

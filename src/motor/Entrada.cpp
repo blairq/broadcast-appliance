@@ -1192,6 +1192,15 @@ void Entrada::armar() {
         programarReintento();
         return;
     }
+    // La toma entera es una rama de más: no frena el arranque. Parada en su precarga trababa el
+    // tee si la señal se renegociaba tras el primer cuadro (el pedido de ALLOCATION espera a las
+    // dos ramas) y la de siempre nunca recibía el segundo, el que la entrada necesita para pasar
+    // a PLAYING: 0 cuadros para siempre (las cámaras de red en Windows; test_entrada_renegocia).
+    if (hayEntera_)
+        if (GstElement* e = gst_bin_get_by_name(GST_BIN(p), "ba_f_ptz_antes_sale")) {
+            sinPrecarga(e);
+            gst_object_unref(e);
+        }
     // El micrófono o la línea del sistema con su buffer explícito e informado (F2-04): la
     // descripción guardada no lo trae, y el de fábrica es de 200 ms.
     {

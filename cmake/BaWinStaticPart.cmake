@@ -26,6 +26,8 @@ set(_ba_mt_args
     -DBA_PERFILAR=${BA_PERFILAR}
     -DBA_SONDAS_CUADROS=${BA_SONDAS_CUADROS}
     -DBA_DIAG_ACOPLES=${BA_DIAG_ACOPLES}
+    -DBA_DEPURACION=${BA_DEPURACION}
+    -DBA_SOLO_PROGRAMA=${BA_SOLO_PROGRAMA}
     -DBA_PERMITIR_INCOMPLETO=${BA_PERMITIR_INCOMPLETO}
     -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
     # Las estáticas de terceros en /MT: extern/estaticas/win-mt-<huella> (cmake/BaEstaticas.cmake).

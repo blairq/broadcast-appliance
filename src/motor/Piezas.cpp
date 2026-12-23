@@ -15,6 +15,7 @@
 
 #include <gst/pbutils/pbutils.h>
 #include <gst/audio/audio.h>
+#include <gst/base/gstbasesink.h>
 #include <gst/video/video.h>
 
 #include <algorithm>
@@ -810,6 +811,18 @@ json describirCaps(GstCaps* c) {
                       : k.range == GST_VIDEO_COLOR_RANGE_16_235 ? "limitado"
                                                                 : "sin declarar"},
             {"hdr", k.transfer == GST_VIDEO_TRANSFER_SMPTE2084 || k.transfer == GST_VIDEO_TRANSFER_ARIB_STD_B67}};
+}
+
+void sinPrecarga(GstElement* sale) {
+    if (!GST_IS_BIN(sale)) return;
+    GstIterator* it = gst_bin_iterate_sinks(GST_BIN(sale));
+    GValue v = G_VALUE_INIT;
+    while (gst_iterator_next(it, &v) == GST_ITERATOR_OK) {
+        if (auto* el = GST_ELEMENT(g_value_get_object(&v)); GST_IS_BASE_SINK(el)) gst_base_sink_set_async_enabled(GST_BASE_SINK(el), FALSE);
+        g_value_reset(&v);
+    }
+    g_value_unset(&v);
+    gst_iterator_free(it);
 }
 
 void sinRelojPropio(GstElement* pipeline) {

@@ -83,6 +83,10 @@ endif()
 # Docker que no guardan símbolos (DEPURACION=0, tools/ci/receta-docker.sh sin SIMBOLOS=1): con
 # ella los builds de Linux y Windows ocupaban 31 y 17 GB del disco de colima. No cambia el código.
 option(BA_DEPURACION "Información de depuración (-g, /Zi): los símbolos para leer los volcados" ON)
+# BA_SOLO_PROGRAMA: compilar solo lo que va en el bundle, sin los tests ni los bancos de
+# medición (cmake/BaTestsCache.cmake): en Windows, 371 de los 1418 objetos y todos sus enlaces.
+# Para llevar un arreglo a la PC de pruebas (`make paquete-windows-rapido`), nunca para publicar.
+option(BA_SOLO_PROGRAMA "Sin compilar los tests (un paquete rápido para probar a mano)" OFF)
 if(NOT BA_DIAG_ACOPLES)
     message(STATUS "BA_DIAG_ACOPLES: sin el detector de acoples (paquete para publicar)")
 endif()
