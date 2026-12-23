@@ -15,6 +15,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <thread>
 
 namespace ba::app::graficos {
@@ -134,6 +135,13 @@ std::vector<InstanciaInfo> instancias() {
         out.push_back(info);
     }
     return out;
+}
+
+std::set<std::string> enPantalla() {
+    std::set<std::string> si;
+    for (const auto& f : fuentes::de(kSourceId))
+        if (const auto r = reproduccion(f.id, false); r && r->vivo.load()) si.insert(f.nombre);
+    return si;
 }
 
 bool setGrafico(std::uint64_t id, const std::string& grafico) {

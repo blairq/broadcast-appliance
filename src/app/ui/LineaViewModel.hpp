@@ -266,6 +266,8 @@ class LineaViewModel : public QObject {
     std::map<std::string, std::string> fotoFirma_; ///< lo que mostraba la escena en su última foto
     /// Lo último que se le vio cambiar y cuándo (se espera a que se asiente, ver fotoVieja).
     std::map<std::string, std::pair<std::string, int64_t>> fotoCambio_;
+    /// Las escenas con su segunda foto pedida: la primera puede ser de antes de que un gráfico terminara de entrar.
+    std::set<std::string> fotoConfirmada_;
     std::map<std::string, int> fotosNegras_; ///< cuántas seguidas salieron negras
     bool fotoEnCurso_ = false;
     // «Con gráficos»: cada gráfico dibujado una vez por (gráfico, fuente, valores), la firma de
@@ -283,6 +285,8 @@ class LineaViewModel : public QObject {
     static constexpr int64_t kFotoCadaMs = 300'000;    ///< la de una escena que no cambió
     static constexpr int64_t kFotoSiCambioMs = 20'000; ///< la de una que sí (se la está editando)
     static constexpr int64_t kFotoAsientaMs = 6'000;   ///< quieta después de un cambio (un gráfico se dibuja y entra)
+    static constexpr int64_t kFotoConfirmaMs = 12'000; ///< la segunda, después de la primera
+    static constexpr int64_t kFotoSeguidasMs = 3'000;  ///< entre una segunda foto y otra (pasa una sola vez)
     static constexpr int64_t kFotoPorEscenaMs = 8'000; ///< entre una renovación y otra, para no juntarlas
     int64_t ultimaFotoMs_ = 0;
     static constexpr int64_t kFotoReintentoMs = 4'000; // si no hubo imagen o salió negra

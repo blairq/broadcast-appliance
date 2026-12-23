@@ -12,6 +12,7 @@
 #include "evento/Corrida.hpp"
 #include "evento/LineaEdicion.hpp"
 #include "graficos/Emisor.hpp"
+#include "graficos/GraficoSource.hpp"
 #include "ui/EventoViewModel.hpp"
 #include "ui/FrameService.hpp"
 
@@ -380,10 +381,12 @@ std::string LineaViewModel::firmaDeEscena(const std::string& escena) const {
     const FotoMotor::Escena* e = foto.escena(escena);
     if (e == nullptr) return {};
     json f = json::array();
+    const std::set<std::string> graficosPuestos = graficos::enPantalla();
     for (const FotoMotor::Fuente& x : e->fuentes) {
         const auto v = foto.fuentesVideo.get().find(x.nombre);
         f.push_back({x.nombre, x.visible, x.lugar.x, x.lugar.y, x.lugar.w, x.lugar.h, x.efectos,
-                     v != foto.fuentesVideo.get().end() && v->is_object() ? v->value("ajustes", json()) : json()});
+                     v != foto.fuentesVideo.get().end() && v->is_object() ? v->value("ajustes", json()) : json(),
+                     graficosPuestos.count(x.nombre) > 0});
     }
     return f.dump(-1, ' ', false, json::error_handler_t::replace);
 }
@@ -391,6 +394,7 @@ std::string LineaViewModel::firmaDeEscena(const std::string& escena) const {
 bool LineaViewModel::fotoVieja(const std::string& escena, int64_t ahora) {
     const auto ya = fotoMs_.find(escena);
     if (ya == fotoMs_.end() || ahora - ya->second >= kFotoCadaMs) return true;
+    if (fotoConfirmada_.count(escena) == 0 && ahora - ya->second >= kFotoConfirmaMs) return true;
     if (ahora - ya->second < kFotoSiCambioMs) return false;
     const auto antes = fotoFirma_.find(escena);
     if (antes == fotoFirma_.end()) return false;
@@ -417,7 +421,8 @@ void LineaViewModel::fotosPedidas(int64_t ahora) {
         if (!que.startsWith(kFoto)) continue;
         const std::string escena = que.mid(kFoto.size()).toStdString();
         if (escena.empty()) continue;
-        if (ahora - ultimaFotoMs_ < kFotoPorEscenaMs && fotos_.contains(QString::fromStdString(escena))) continue;
+        const int64_t entreFotos = fotoConfirmada_.count(escena) > 0 ? kFotoPorEscenaMs : kFotoSeguidasMs;
+        if (ahora - ultimaFotoMs_ < entreFotos && fotos_.contains(QString::fromStdString(escena))) continue;
         if (!fotoVieja(escena, ahora)) continue;
         const auto ya = fotoMs_.find(escena);
         const int64_t de = ya != fotoMs_.end() ? ya->second : 0;
@@ -444,6 +449,7 @@ bool todaNegra(const QImage& img) {
 void LineaViewModel::tomarFoto(const std::string& escena) {
     fotoEnCurso_ = true;
     ultimaFotoMs_ = fotoMs_[escena] = ahoraMs();
+    if (fotos_.contains(QString::fromStdString(escena))) fotoConfirmada_.insert(escena);
     fotoFirma_[escena] = firmaDeEscena(escena);
     fotoCambio_.erase(escena);
     QPointer<LineaViewModel> yo(this);
