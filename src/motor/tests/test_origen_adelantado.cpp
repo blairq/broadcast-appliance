@@ -296,8 +296,5 @@ int main() {
     std::error_code ec;
     std::filesystem::remove_all(dir, ec);
     if (g_fallos == 0) std::printf("test_origen_adelantado: OK\n");
-    std::fflush(stdout);
-    // Sin los destructores de salida: un origen SRT se desarma 5 s después de soltarlo, y libsrt se
-    // cae si el proceso termina con sus hilos andando (la caída al cerrar, que se arregla aparte).
-    std::_Exit(g_fallos == 0 ? 0 : 1);
+    return g_fallos == 0 ? 0 : 1; // con los destructores de salida: el motor ya cerró los orígenes
 }
