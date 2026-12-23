@@ -89,7 +89,7 @@ Flickable {
                 required property var modelData
                 required property int index
                 Layout.fillWidth: true
-                implicitHeight: Math.max(44, t.implicitHeight + 16); radius: 10
+                implicitHeight: Math.max(44, t.implicitHeight + 16); radius: Theme.redondeo(10)
                 color: Theme.velo(0.05)
                 Text { id: t; anchors { left: parent.left; right: x.left; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 8 }
                        wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: filas.renglon(una.modelData); color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
@@ -114,7 +114,7 @@ Flickable {
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: enlace.implicitHeight + 28; radius: 14
+            implicitHeight: enlace.implicitHeight + 28; radius: Theme.redondeo(14)
             color: Theme.velo(0.06)
             ColumnLayout {
                 id: enlace

@@ -40,12 +40,12 @@ Flickable {
         property bool toca: false
         signal tocado()
         Layout.fillWidth: true
-        implicitHeight: cuerpo.implicitHeight + 28; radius: 14
+        implicitHeight: cuerpo.implicitHeight + 28; radius: Theme.redondeo(14)
         color: Theme.velo(toca ? 0.10 : 0.04)
         border { width: toca ? 2 : 0; color: Theme.accent }
         Rectangle {
             id: marca
-            x: 14; y: 14; width: 28; height: 28; radius: 14
+            x: 14; y: 14; width: 28; height: 28; radius: Theme.redondeo(14)
             color: paso.hecho ? Theme.ok : "transparent"
             border { width: 2; color: paso.hecho ? Theme.ok : paso.toca ? Theme.accent : Theme.textDim }
             Text { anchors.centerIn: parent; text: paso.hecho ? "✓" : paso.numero; color: paso.hecho ? Theme.sobre(Theme.ok) : Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }

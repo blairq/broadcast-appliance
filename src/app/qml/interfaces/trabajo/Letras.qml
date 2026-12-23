@@ -53,7 +53,9 @@ Bloque {
 
     Vacio {
         visible: raiz.orden.length === 0
-        texto: qsTr("Todavía no hay cantos ni lecturas para hoy. Cargalos en «Preparar», en el paso «Música».")
+        texto: qsTr("Todavía no hay cantos ni lecturas para hoy.")
+        accion: qsTr("Cargar los cantos")
+        onPedido: ApplicationWindow.window.irA("2") // el paso «Música»
     }
 
     // --- Lo que hace falta sin buscarlo ---------------------------------------------------------
@@ -108,7 +110,7 @@ Bloque {
             width: lista.width
             spacing: 4
             Rectangle {
-                width: parent.width; height: Math.max(48, titulo.implicitHeight + 16); radius: 12
+                width: parent.width; height: Math.max(48, titulo.implicitHeight + 16); radius: Theme.redondeo(12)
                 color: fila.ahora ? Theme.velo(0.12) : ratonTitulo.containsMouse ? Theme.velo(0.08) : "transparent"
                 activeFocusOnTab: true
                 border { width: activeFocus ? 2 : 0; color: Theme.text }
@@ -156,7 +158,7 @@ Bloque {
                     x: 8
                     width: fila.width - 8
                     height: cuerpo.implicitHeight + 16
-                    radius: 10
+                    radius: Theme.redondeo(10)
                     color: seVe && raiz.vista.visible ? Theme.destacado : raton.containsMouse ? Theme.velo(0.10) : Theme.velo(0.04)
                     border { width: activeFocus || (seVe && !raiz.vista.visible) ? 2 : 0; color: activeFocus ? Theme.text : Theme.destacado }
                     activeFocusOnTab: true
@@ -184,6 +186,7 @@ Bloque {
         }
     }
 
+    Item { visible: raiz.orden.length === 0; Layout.fillHeight: true }
     // --- Lo que hay que saber ahora, y el silencio ------------------------------------------------
     Text {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
@@ -203,7 +206,7 @@ Bloque {
         id: silencio
         visible: !!raiz.oficio
         Layout.fillWidth: true
-        implicitHeight: textos.implicitHeight + 24; radius: 16
+        implicitHeight: textos.implicitHeight + 24; radius: Theme.redondeo(16)
         color: raiz.quieto ? Theme.text : "transparent"
         border { width: 2; color: Theme.text }
         activeFocusOnTab: true

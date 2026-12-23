@@ -59,7 +59,7 @@ Flickable {
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: repite.implicitHeight + 32; radius: 14
+            implicitHeight: repite.implicitHeight + 32; radius: Theme.redondeo(14)
             color: Theme.velo(0.06)
             ColumnLayout {
                 id: repite
@@ -103,7 +103,7 @@ Flickable {
                 id: una
                 required property var modelData
                 Layout.fillWidth: true
-                implicitHeight: 56; radius: 12
+                implicitHeight: 56; radius: Theme.redondeo(12)
                 color: Theme.velo(modelData.activa ? 0.10 : 0.04)
                 RowLayout {
                     anchors { fill: parent; leftMargin: 14; rightMargin: 10 }

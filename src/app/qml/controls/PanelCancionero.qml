@@ -108,7 +108,7 @@ Item {
                 delegate: Rectangle {
                     id: canto
                     required property var modelData
-                    width: guardados.width; height: 52; radius: 10
+                    width: guardados.width; height: 52; radius: Theme.redondeo(10)
                     color: Theme.velo(0.05)
                     RowLayout {
                         anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
@@ -156,7 +156,7 @@ Item {
                     id: fila
                     required property var modelData
                     required property int index
-                    width: hoy.width; height: 52; radius: 10
+                    width: hoy.width; height: 52; radius: Theme.redondeo(10)
                     color: Theme.velo(0.05)
                     RowLayout {
                         anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
