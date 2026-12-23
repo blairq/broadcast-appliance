@@ -23,7 +23,7 @@ Item {
     Rectangle {
         x: e.ax; y: e.ay; width: e.aw; height: e.ah
         color: "black"
-        border.color: Qt.rgba(1, 1, 1, 0.22)
+        border.color: Theme.velo(0.22)
         radius: 3
     }
     Repeater {
@@ -37,7 +37,7 @@ Item {
             width: Math.max(4, modelData.ancho * e.aw - 2)
             height: Math.max(4, modelData.alto * e.ah - 2)
             radius: 2
-            color: Qt.rgba(1, 0.42, 0.17, 0.22)
+            color: Qt.alpha(Theme.accent, 0.22)
             border.color: Theme.accent
             border.width: 1
             Text {

@@ -38,7 +38,7 @@ Rectangle {
     width: 210
     height: col.implicitHeight + 20
     radius: 16
-    color: over ? Qt.rgba(1, 0.23, 0.19, 0.14) : onAir ? Qt.rgba(0.21, 0.77, 0.42, 0.12) : Qt.rgba(1, 1, 1, 0.05)
+    color: over ? Qt.rgba(1, 0.23, 0.19, 0.14) : onAir ? Qt.rgba(0.21, 0.77, 0.42, 0.12) : Theme.velo(0.05)
     border.color: onAir ? Theme.colorDeEstado(estadoTiempo, Theme.ok) : Theme.glassBorder
     border.width: onAir ? 2 : 1
     opacity: speaker === "done" ? 0.6 : (connected ? 1 : 0.75)

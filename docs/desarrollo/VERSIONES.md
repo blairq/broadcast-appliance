@@ -99,9 +99,15 @@ letra y la ilustración del oficio. Elegir una plantilla crea el proyecto y lo a
 reinicia con él (`--evento-elegido`) y va derecho al segundo paso. No aparece si hay algo al aire o
 si se vuelve de una caída. «Volver al inicio» la trae de nuevo.
 
+Cada oficio trae sus `temas` (el primero es el de fábrica): nueve colores y su propia ilustración. Se
+elige con los círculos del inicio o de los pasos, pinta la ventana entera (`Theme.tema`) y queda
+guardado para todos los proyectos de esa instalación (`Config/interfaz-equipo.json`). La versión
+completa no tiene tema: sigue con el oscuro de siempre. Por eso, en lo que comparten, un velo claro
+va con `Theme.velo(…)` y la letra sobre un color con `Theme.sobre(…)`, nunca blanco a mano.
+
 Los archivos están en `qml/interfaces/inicio/` y al programa van solo los de su oficio:
-`<Interfaz>.png` (520×800 al costado, o 1280×330 arriba con `ancha: true`), una
-`<Interfaz>-<escenario>.png` por plantilla más `<Interfaz>-blanco.png`, y las letras (OFL). Las
+`<Interfaz>/<tema>.png` (520×800 al costado, o 1280×330 arriba con `ancha: true`), una
+`<Interfaz>/<tema>-<escenario>.png` por plantilla más `<tema>-blanco.png`, y las letras (OFL). Las
 imágenes se exportan al doble de tamaño desde los SVG de `docs/desarrollo/inicio/`. Que estén todas
 lo revisa `tests/test_versiones.py`.
 

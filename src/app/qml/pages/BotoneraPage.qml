@@ -341,7 +341,7 @@ Rectangle {
                             radius: 10
                             color: modelData.fondo || "#2b2f3a"
                             readonly property bool bordeVisible: !!modelData.borde && (!modelData.borde_titilar || !page.visible || Reloj.ahoraFino % 1000 >= 500)
-                            border.color: sel ? Theme.accent : bordeVisible ? modelData.borde : (modelData.activo ? "white" : Qt.rgba(1, 1, 1, 0.12))
+                            border.color: sel ? Theme.accent : bordeVisible ? modelData.borde : (modelData.activo ? "white" : Theme.velo(0.12))
                             border.width: sel || modelData.activo || bordeVisible ? 3 : 1
                             opacity: modelData.atenuar ? 0.4 : (modelData.titilar && page.visible && Reloj.ahoraFino % 1000 < 500 ? 0.45 : 1)
                             clip: true
@@ -375,7 +375,7 @@ Rectangle {
                             Text {
                                 anchors { left: parent.left; top: parent.top; margins: 4 }
                                 text: modelData.tipo === "boton" ? "" : modelData.tipo
-                                color: Qt.rgba(1, 1, 1, 0.5); font.pixelSize: 9
+                                color: Theme.velo(0.5); font.pixelSize: 9
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -454,7 +454,7 @@ Rectangle {
                             Layout.fillWidth: true
                             spacing: 6
                             Rectangle {
-                                width: 40; height: 40; radius: 6; color: Qt.rgba(1, 1, 1, 0.05); clip: true
+                                width: 40; height: 40; radius: 6; color: Theme.velo(0.05); clip: true
                                 border.color: Theme.glassBorder
                                 Image { anchors.fill: parent; anchors.margins: 1; fillMode: Image.PreserveAspectCrop
                                         source: editor.caraInfo.url || ""; visible: !!editor.caraInfo.url }
@@ -920,7 +920,7 @@ Rectangle {
                         Layout.preferredWidth: 160
                         Layout.preferredHeight: 30
                         radius: 8
-                        color: atajosTab.capturando === modelData.id ? Qt.rgba(1, 0.6, 0.2, 0.25) : Qt.rgba(1, 1, 1, 0.06)
+                        color: atajosTab.capturando === modelData.id ? Qt.rgba(1, 0.6, 0.2, 0.25) : Theme.velo(0.06)
                         border.color: atajosTab.capturando === modelData.id ? Theme.amber : Theme.glassBorder
                         focus: atajosTab.capturando === modelData.id
                         Text {

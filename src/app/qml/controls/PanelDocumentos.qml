@@ -67,7 +67,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: 10
-                color: soltar.containsDrag ? Qt.rgba(1, 0.42, 0.17, 0.12) : Qt.rgba(1, 1, 1, 0.03)
+                color: soltar.containsDrag ? Qt.alpha(Theme.accent, 0.12) : Theme.velo(0.03)
                 border.color: soltar.containsDrag ? Theme.accent : Theme.glassBorder
                 DropArea {
                     id: soltar
@@ -99,7 +99,7 @@ Item {
                         Rectangle {
                             anchors { fill: parent; margins: 6 }
                             radius: 10
-                            color: pd.elegido === modelData.id ? Qt.rgba(1, 0.42, 0.17, 0.16) : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.04))
+                            color: pd.elegido === modelData.id ? Qt.alpha(Theme.accent, 0.16) : (ma.containsMouse ? Theme.velo(0.07) : Theme.velo(0.04))
                             border.color: pd.elegido === modelData.id ? Theme.accent : Theme.glassBorder
                             ColumnLayout {
                                 anchors { fill: parent; margins: 8 }
@@ -155,7 +155,7 @@ Item {
             Layout.preferredWidth: 330
             Layout.fillHeight: true
             radius: 10
-            color: Qt.rgba(1, 1, 1, 0.03)
+            color: Theme.velo(0.03)
             border.color: Theme.glassBorder
             Text {
                 anchors.centerIn: parent

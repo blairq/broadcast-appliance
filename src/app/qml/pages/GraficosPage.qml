@@ -88,8 +88,8 @@ Rectangle {
                             width: parent.width
                             height: 44
                             radius: 5
-                            color: modelData.nombre === page.g.abierto ? Qt.rgba(1, 1, 1, 0.10)
-                                 : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.05) : "transparent")
+                            color: modelData.nombre === page.g.abierto ? Theme.velo(0.10)
+                                 : (ma.containsMouse ? Theme.velo(0.05) : "transparent")
                             ColumnLayout {
                                 anchors { fill: parent; leftMargin: 10; rightMargin: 8 }
                                 spacing: 0

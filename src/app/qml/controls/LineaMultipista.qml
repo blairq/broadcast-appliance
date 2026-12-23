@@ -295,7 +295,7 @@ Item {
         Rectangle {
             id: area
             anchors { fill: parent; leftMargin: c.raiz.etiquetas }
-            color: Qt.rgba(1, 1, 1, 0.03)
+            color: Theme.velo(0.03)
             radius: 3
             clip: true
             Repeater {
@@ -339,10 +339,10 @@ Item {
                     radius: 4
                     color: caja.p.estado === "alAire" ? Qt.rgba(1, 0.23, 0.19, 0.30)
                          : caja.p.estado === "proximo" ? Qt.rgba(0.96, 0.72, 0.24, 0.22)
-                         : caja.p.emitido ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.07)
+                         : caja.p.emitido ? Theme.velo(0.14) : Theme.velo(0.07)
                     border.width: caja.p.conflicto || caja.p.pendiente || caja.p.estado === "alAire" || caja.p.estado === "proximo" ? 1.5 : 1
                     border.color: caja.p.conflicto ? Theme.live : caja.p.pendiente ? Theme.accentSoft
-                                : caja.p.estado === "alAire" ? Theme.live : caja.p.estado === "proximo" ? Theme.amber : Qt.rgba(1, 1, 1, 0.18)
+                                : caja.p.estado === "alAire" ? Theme.live : caja.p.estado === "proximo" ? Theme.amber : Theme.velo(0.18)
                     clip: true
                     RowLayout {
                         anchors { fill: parent; margins: 3 }
@@ -387,7 +387,7 @@ Item {
                                 delegate: Rectangle {
                                     required property var modelData
                                     width: 46; height: 13; radius: 3
-                                    color: modelData.disparada ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.12)
+                                    color: modelData.disparada ? Theme.velo(0.05) : Theme.velo(0.12)
                                     border.color: Theme.colorDeTipo(modelData.tipo)
                                     Text {
                                         anchors.centerIn: parent
@@ -421,7 +421,7 @@ Item {
                     anchors { right: parent.right; top: parent.top; bottom: parent.bottom; bottomMargin: 8 }
                     width: 6
                     visible: caja.arrastrable
-                    color: bordeHover.hovered || borde.active ? Qt.rgba(1, 1, 1, 0.3) : "transparent"
+                    color: bordeHover.hovered || borde.active ? Theme.velo(0.3) : "transparent"
                     HoverHandler { id: bordeHover; cursorShape: Qt.SizeHorCursor }
                     DragHandler {
                         id: borde

@@ -72,7 +72,7 @@ Item {
                 id: marco
                 anchors { fill: parent; margins: v.conMarco ? 12 : 0 }
                 title: v.conMarco && v.cosa ? v.cosa.titulo : ""
-                color: v.conMarco ? Qt.rgba(1, 1, 1, 0.04) : "transparent"
+                color: v.conMarco ? Theme.velo(0.04) : "transparent"
                 border.width: v.conMarco ? 1 : 0
                 Loader {
                     anchors.fill: parent

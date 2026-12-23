@@ -80,7 +80,7 @@ Item {
         property bool conAyuda: false
         implicitWidth: 20; implicitHeight: 20; radius: 10
         color: fondo
-        border.color: Qt.rgba(1, 1, 1, 0.25)
+        border.color: Theme.velo(0.25)
         Text { anchors.centerIn: parent; text: ins.glifo; color: "white"; font.pixelSize: 11 }
         Loader {
             anchors.fill: parent
@@ -229,7 +229,7 @@ Item {
                     id: numero
                     anchors { left: parent.left; bottom: parent.bottom; margins: celda.m }
                     width: celda.chica ? 18 : 22; height: width; radius: 6
-                    color: celda.slot > 0 ? Theme.accent : Qt.rgba(1, 1, 1, 0.18)
+                    color: celda.slot > 0 ? Theme.accent : Theme.velo(0.18)
                     Text { anchors.centerIn: parent; text: celda.slot > 0 ? celda.slot : "–"; color: celda.slot > 0 ? "#140a04" : "white"
                            font { pixelSize: celda.chica ? 10 : 12; weight: Font.Bold } }
                 }
@@ -319,7 +319,7 @@ Item {
             width: ListView.view.width - 10
             height: 52
             radius: 10
-            color: sala.elegido === uid ? Qt.rgba(1, 0.42, 0.17, 0.12) : filaHov.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03)
+            color: sala.elegido === uid ? Qt.alpha(Theme.accent, 0.12) : filaHov.hovered ? Theme.velo(0.07) : Theme.velo(0.03)
             border.color: sala.elegido === uid ? Theme.accent : presenter ? "#a78bfa" : hand ? Theme.amber : Theme.glassBorder
             HoverHandler { id: filaHov }
             // El botón derecho sobre la fila abre sus acciones (debajo de los botones).
@@ -345,7 +345,7 @@ Item {
                 }
                 Rectangle {
                     implicitWidth: 22; implicitHeight: 22; radius: 6
-                    color: fila.slot > 0 ? Theme.accent : Qt.rgba(1, 1, 1, 0.18)
+                    color: fila.slot > 0 ? Theme.accent : Theme.velo(0.18)
                     Text { anchors.centerIn: parent; text: fila.slot > 0 ? fila.slot : "–"; color: fila.slot > 0 ? "#140a04" : "white"
                            font { pixelSize: 11; weight: Font.Bold } }
                 }

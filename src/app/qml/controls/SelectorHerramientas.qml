@@ -151,7 +151,7 @@ Popup {
                     readonly property bool activa: sel.seccion === modelData.id
                     // Buscando, las secciones sin coincidencias quedan apagadas.
                     opacity: buscar.text.trim() !== "" && modelData.id !== "" && sel.cuantasEn(modelData.id) === 0 ? 0.4 : 1
-                    color: activa ? Qt.rgba(1, 0.42, 0.17, 0.22) : maSec.containsMouse ? Theme.glassHighlight : "transparent"
+                    color: activa ? Qt.alpha(Theme.accent, 0.22) : maSec.containsMouse ? Theme.glassHighlight : "transparent"
                     RowLayout {
                         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                         Text {
@@ -252,8 +252,8 @@ Popup {
                     height: col.implicitHeight + 16
                     radius: 8
                     readonly property bool puesta: datos.nombre === sel.actual
-                    color: lista.currentIndex === index ? Qt.rgba(1, 0.42, 0.17, 0.16)
-                         : maFila.containsMouse ? Theme.glassHighlight : Qt.rgba(1, 1, 1, 0.03)
+                    color: lista.currentIndex === index ? Qt.alpha(Theme.accent, 0.16)
+                         : maFila.containsMouse ? Theme.glassHighlight : Theme.velo(0.03)
                     border.color: puesta ? Theme.accent : "transparent"
                     ColumnLayout {
                         id: col

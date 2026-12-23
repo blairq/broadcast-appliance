@@ -254,7 +254,7 @@ Item {
                 const c = getContext("2d")
                 c.reset()
                 // fillRect y no stroke(): las líneas trazadas en Retina son caras (ver AudioPage).
-                c.fillStyle = Qt.rgba(1, 1, 1, 0.10)
+                c.fillStyle = Theme.velo(0.10)
                 const cols = Studio.dashboard.gridCols, rows = Studio.dashboard.gridRows
                 for (let i = 1; i < cols; ++i) c.fillRect(Math.round(width * i / cols), 0, 1, height)
                 for (let j = 1; j < rows; ++j) c.fillRect(0, Math.round(height * j / rows), width, 1)
@@ -266,7 +266,7 @@ Item {
             id: snapGuide
             visible: false
             radius: Theme.radius
-            color: Qt.rgba(1, 0.42, 0.17, 0.10)
+            color: Qt.alpha(Theme.accent, 0.10)
             border { color: Qt.rgba(1, 0.6, 0.35, 0.8); width: 2 }
             Behavior on x { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
             Behavior on y { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }

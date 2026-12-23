@@ -242,7 +242,7 @@ ColumnLayout {
                 required property var modelData
                 width: 20; height: 20; radius: 4
                 color: modelData.t
-                border.color: Number(p360.p.guia_color) === modelData.c ? Theme.text : Qt.rgba(1, 1, 1, 0.25)
+                border.color: Number(p360.p.guia_color) === modelData.c ? Theme.text : Theme.velo(0.25)
                 border.width: Number(p360.p.guia_color) === modelData.c ? 2 : 1
                 MouseArea { anchors.fill: parent; onClicked: p360.ajustar("guia_color", modelData.c) }
             }

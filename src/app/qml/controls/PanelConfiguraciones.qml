@@ -27,7 +27,7 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: fila.implicitHeight + 16
             radius: 10
-            color: modelData.activa ? Qt.rgba(1, 0.42, 0.17, 0.12) : Qt.rgba(1, 1, 1, 0.04)
+            color: modelData.activa ? Qt.alpha(Theme.accent, 0.12) : Theme.velo(0.04)
             border.color: modelData.activa ? Theme.accent : Theme.glassBorder
             RowLayout {
                 id: fila

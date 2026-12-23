@@ -109,7 +109,7 @@ Popup {
                 }
                 Rectangle {
                     Layout.preferredWidth: 36; Layout.preferredHeight: 36; radius: 6; clip: true
-                    color: Qt.rgba(1, 1, 1, 0.06)
+                    color: Theme.velo(0.06)
                     visible: !fila.modelData.nuevo
                     Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true
                             source: fila.modelData.foto_url || "" }

@@ -83,7 +83,7 @@ Window {
         height: 40
         radius: 20
         color: Qt.rgba(0.07, 0.07, 0.08, 0.86)
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+        border.color: Theme.velo(0.14)
         opacity: 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 250 } }

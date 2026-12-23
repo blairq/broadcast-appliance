@@ -22,7 +22,7 @@ Rectangle {
     readonly property real perilla: Math.max(26, width * 0.3)
     implicitWidth: 120; implicitHeight: 120
     radius: width / 2
-    color: Qt.rgba(1, 1, 1, 0.05); border.color: Qt.rgba(1, 1, 1, 0.18)
+    color: Theme.velo(0.05); border.color: Theme.velo(0.18)
     Repeater {
         model: pad.flechas ? [["▲", 0, -1], ["▼", 0, 1], ["◀", -1, 0], ["▶", 1, 0]] : []
         delegate: Text {
@@ -34,7 +34,7 @@ Rectangle {
     }
     Rectangle {
         width: pad.perilla; height: pad.perilla; radius: width / 2
-        color: area.pressed ? Theme.accent : Qt.rgba(1, 1, 1, 0.22)
+        color: area.pressed ? Theme.accent : Theme.velo(0.22)
         x: pad.width / 2 - width / 2 + pad.px * (pad.width / 2 - width / 2)
         y: pad.height / 2 - height / 2 - pad.py * (pad.height / 2 - height / 2)
     }

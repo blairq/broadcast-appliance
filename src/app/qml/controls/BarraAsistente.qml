@@ -81,8 +81,8 @@ Panel {
             Layout.fillWidth: true
             implicitHeight: filaPropuesta.implicitHeight + 16
             radius: 10
-            color: Qt.rgba(1, 0.42, 0.17, 0.10)
-            border.color: Qt.rgba(1, 0.42, 0.17, 0.45)
+            color: Qt.alpha(Theme.accent, 0.10)
+            border.color: Qt.alpha(Theme.accent, 0.45)
             ColumnLayout {
                 id: filaPropuesta
                 anchors { fill: parent; margins: 8 }
@@ -207,7 +207,7 @@ Panel {
                 Layout.fillWidth: true
                 implicitHeight: respuesta.implicitHeight + 12
                 radius: 6
-                color: Qt.rgba(0, 0, 0, 0.45)
+                color: Theme.hueco(0.45)
                 Text {
                     id: respuesta
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }

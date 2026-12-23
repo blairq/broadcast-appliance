@@ -5,8 +5,20 @@ import QtQuick
 Guiada {
     inicio: ({
         arte: "Iglesias", ancha: false, letra: "Marcellus-Regular", texto: "SourceSans3",
-        color: { fondo: "#fffdfa", tinta: "#2b0d1f", tenue: "#6b4f60", principal: "#5a1537", sobrePrincipal: "#fff3e2",
-                 acento: "#e8a62b", sobreAcento: "#2b0d1f", tarjeta: "#f8eef1", linea: "#e8d3db" },
+        temas: [
+            { id: "vitral", nombre: qsTr("Vitral"),
+              color: { fondo: "#fffdfa", tinta: "#2b0d1f", tenue: "#6b4f60", principal: "#5a1537", sobrePrincipal: "#fff3e2",
+                       acento: "#e8a62b", sobreAcento: "#2b0d1f", tarjeta: "#f8eef1", linea: "#e8d3db" } },
+            { id: "adviento", nombre: qsTr("Adviento"),
+              color: { fondo: "#fcfbfe", tinta: "#221539", tenue: "#5d5273", principal: "#41276b", sobrePrincipal: "#f7f0ff",
+                       acento: "#d9ad4f", sobreAcento: "#221539", tarjeta: "#f3effa", linea: "#ddd3ec" } },
+            { id: "piedra", nombre: qsTr("Piedra"),
+              color: { fondo: "#faf9f5", tinta: "#23291f", tenue: "#5c6556", principal: "#55674f", sobrePrincipal: "#fbfbf4",
+                       acento: "#b98a35", sobreAcento: "#1d1706", tarjeta: "#f0f0e8", linea: "#dadccf" } },
+            { id: "vigilia", nombre: qsTr("Vigilia"),
+              color: { fondo: "#150c12", tinta: "#f8eee6", tenue: "#c0a9b0", principal: "#331226", sobrePrincipal: "#fbeee0",
+                       acento: "#f0b94a", sobreAcento: "#2b0d1f", tarjeta: "#24141d", linea: "#46283a" } }
+        ],
         titulo: qsTr("¿Qué van a celebrar?"), bajada: qsTr("La música, las lecturas y las cámaras, listas en un lugar."),
         empezar: qsTr("Empezar una celebración"), guardados: qsTr("Celebraciones guardadas"), enBlanco: qsTr("Celebración en blanco"),
         pedido: qsTr("Buscá las lecturas del domingo y ponelas en orden"),

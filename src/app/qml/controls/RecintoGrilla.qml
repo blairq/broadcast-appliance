@@ -76,7 +76,7 @@ ColumnLayout {
     function lugar(f, c) { return rec.rm.porLugar[f + "," + c] || null }
     // Un color estable por bloque (sin tabla que mantener).
     function colorBloque(bloque) {
-        if (!bloque) return Qt.rgba(1, 1, 1, 0.25)
+        if (!bloque) return Theme.velo(0.25)
         let h = 0
         for (let i = 0; i < bloque.length; ++i) h = (h * 31 + bloque.charCodeAt(i)) % 360
         return Qt.hsla(h / 360, 0.55, 0.55, 1)
@@ -254,7 +254,7 @@ ColumnLayout {
         radius: 8
         color: l === null ? "transparent"
                : micAbierto ? Qt.rgba(0.78, 0.16, 0.16, 0.85)
-               : (alAire ? Qt.rgba(0.9, 0.15, 0.15, 0.35) : turnoCcu > 0 ? Qt.rgba(1, 0.7, 0.1, 0.18) : Qt.rgba(1, 1, 1, 0.06))
+               : (alAire ? Qt.rgba(0.9, 0.15, 0.15, 0.35) : turnoCcu > 0 ? Qt.rgba(1, 0.7, 0.1, 0.18) : Theme.velo(0.06))
         // Apagada si no tiene unidad en la central y tampoco está conectada por el navegador.
         opacity: sinUnidad && !conectado ? 0.45 : 1
         border.width: leToca || alAire || presidente || esperando || (l && rec.elegida === l.banca) ? 2 : 1
@@ -262,7 +262,7 @@ ColumnLayout {
                       : esperando ? (rec.fase ? Theme.amber : "transparent")
                       : alAire ? Theme.live : (l && rec.elegida === l.banca) ? Theme.accent
                       : presidente ? "#d4af37" : turnoCcu > 0 ? Theme.amber
-                      : l === null ? (rec.editando ? Qt.rgba(1, 1, 1, 0.15) : "transparent") : Qt.rgba(1, 1, 1, 0.1)
+                      : l === null ? (rec.editando ? Theme.velo(0.15) : "transparent") : Theme.velo(0.1)
         clip: true
         Rectangle { anchors { left: parent.left; top: parent.top; bottom: parent.bottom } width: 4
                     visible: celda.i !== null; color: rec.colorBloque(celda.i ? celda.i.bloque : "") }
@@ -276,7 +276,7 @@ ColumnLayout {
                 Layout.preferredHeight: Layout.preferredWidth
                 Layout.alignment: Qt.AlignVCenter
                 radius: width / 2
-                color: Qt.rgba(1, 1, 1, 0.08)
+                color: Theme.velo(0.08)
                 clip: true
                 visible: celda.i !== null
                 border.width: celda.conectado ? 2 : 0
@@ -354,7 +354,7 @@ ColumnLayout {
         property real altoBanca: 74
         implicitHeight: rec.pres ? altoBanca + 26 : 26
         radius: 6
-        color: Qt.rgba(1, 1, 1, 0.05)
+        color: Theme.velo(0.05)
         border.width: rec.editando && rec.elegida !== "" ? 1 : 0
         border.color: Theme.accent
         // Con su alto natural (no uno atado a su propio implicitHeight: era un binding loop);
@@ -430,7 +430,7 @@ ColumnLayout {
                     required property int index
                     readonly property int k: index - Math.floor(hemi.cx / hemi.paso4)
                     x: hemi.cx + k * hemi.paso4; width: 1; height: hemi.height
-                    color: k % 4 === 0 ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.06)
+                    color: k % 4 === 0 ? Theme.velo(0.16) : Theme.velo(0.06)
                 }
             }
             Repeater {
@@ -439,7 +439,7 @@ ColumnLayout {
                     required property int index
                     readonly property int k: index - Math.floor(hemi.cy / hemi.paso4)
                     y: hemi.cy + k * hemi.paso4; height: 1; width: hemi.width
-                    color: k % 4 === 0 ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.06)
+                    color: k % 4 === 0 ? Theme.velo(0.16) : Theme.velo(0.06)
                 }
             }
         }
@@ -535,7 +535,7 @@ ColumnLayout {
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 width: 200; height: 200; radius: 100
-                color: ptt.hablando ? Theme.live : Qt.rgba(1, 1, 1, 0.08)
+                color: ptt.hablando ? Theme.live : Theme.velo(0.08)
                 border.color: ptt.hablando ? "white" : Theme.glassBorder; border.width: 3
                 Text { anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter; color: "white"
                        font { pixelSize: 16; weight: Font.Bold }
@@ -600,7 +600,7 @@ ColumnLayout {
         anchors.centerIn: Overlay.overlay
         modal: true
         padding: 16
-        background: Rectangle { radius: 12; color: Theme.panel; border.color: Qt.rgba(1, 1, 1, 0.12) }
+        background: Rectangle { radius: 12; color: Theme.panel; border.color: Theme.velo(0.12) }
         ColumnLayout {
             spacing: 10
             Text {

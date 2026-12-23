@@ -127,11 +127,11 @@ Item {
                 Layout.fillWidth: true; Layout.preferredWidth: 1
                 implicitHeight: 46
                 radius: 10
-                color: Qt.rgba(1, 0.42, 0.17, 0.85)
+                color: Qt.alpha(Theme.accent, 0.85)
                 ColumnLayout {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10; topMargin: 5; bottomMargin: 5 }
                     spacing: 0
-                    Text { text: qsTr("AL AIRE"); color: Qt.rgba(1, 1, 1, 0.75)
+                    Text { text: qsTr("AL AIRE"); color: Theme.velo(0.75)
                            font { family: Theme.font; pixelSize: 10; weight: Font.DemiBold; letterSpacing: 1 } }
                     Text { Layout.fillWidth: true; text: Studio.currentScene || "—"; color: Theme.text
                            elide: Text.ElideRight
@@ -142,8 +142,8 @@ Item {
                 Layout.fillWidth: true; Layout.preferredWidth: 1
                 implicitHeight: 46
                 radius: 10
-                color: Qt.rgba(1, 1, 1, 0.06)
-                border.color: Studio.escenaArmada !== "" ? Theme.ok : Qt.rgba(1, 1, 1, 0.1)
+                color: Theme.velo(0.06)
+                border.color: Studio.escenaArmada !== "" ? Theme.ok : Theme.velo(0.1)
                 ColumnLayout {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10; topMargin: 5; bottomMargin: 5 }
                     spacing: 0

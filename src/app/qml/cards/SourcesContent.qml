@@ -58,7 +58,7 @@ Item {
                 width: ListView.view.width
                 height: 36
                 radius: 10
-                color: Qt.rgba(1, 1, 1, shown ? 0.07 : 0.03)
+                color: Theme.velo(shown ? 0.07 : 0.03)
                 // La elegida por el teclado se marca: mover un interruptor a
                 // ciegas en una escena al aire no es una opcion.
                 border.width: tarjeta.activeFocus && index === tarjeta.elegido ? 2 : 0

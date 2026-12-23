@@ -98,7 +98,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 height: 28; radius: 10
-                color: Qt.rgba(0, 0, 0, 0.35); border.color: Qt.rgba(1, 1, 1, 0.15)
+                color: Theme.hueco(0.35); border.color: Theme.velo(0.15)
                 Text {
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
                     text: (t.entrada !== "" ? t.entrada : qsTr("Sin cámaras")) + (t.enVentana ? "" : "  ▾")

@@ -10,8 +10,8 @@ Rectangle {
     signal soltado()
     implicitWidth: 96; implicitHeight: 30
     radius: 10
-    color: area.pressed ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
-    border.color: Qt.rgba(1, 1, 1, 0.16)
+    color: area.pressed ? Theme.accent : Theme.velo(0.08)
+    border.color: Theme.velo(0.16)
     Text { anchors.centerIn: parent; text: b.text; color: Theme.text; font.pixelSize: 12 }
     MouseArea {
         id: area

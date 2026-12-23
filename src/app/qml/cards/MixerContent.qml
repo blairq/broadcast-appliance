@@ -121,7 +121,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 height: 16; radius: 5
-                color: Qt.rgba(1, 1, 1, 0.06)
+                color: Theme.velo(0.06)
                 // La clave («pico», «ppm», «vu») no se traduce: solo su etiqueta.
                 Text { anchors.centerIn: parent; text: Studio.mezcla.balistica === "pico" ? qsTr("PICO") : Studio.mezcla.balistica.toUpperCase(); color: Theme.textDim; font { pixelSize: 9; weight: Font.Bold } }
                 MouseArea {
@@ -168,7 +168,7 @@ Item {
             GlassButton { compact: true; text: qsTr("Reset"); onClicked: Studio.emision.resetLoudnessUi(Studio.salidas.activa)
                           ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Vuelve a cero el integrado y el LRA (arranca solo al transmitir o grabar)") }
         }
-        Rectangle { width: 1; Layout.fillHeight: true; color: Qt.rgba(1, 1, 1, 0.1) }
+        Rectangle { width: 1; Layout.fillHeight: true; color: Theme.velo(0.1) }
 
         ListView {
             id: canales
@@ -326,7 +326,7 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         height: 22; radius: 8
-                        color: muted ? Theme.canalMute : Qt.rgba(1, 1, 1, 0.08)
+                        color: muted ? Theme.canalMute : Theme.velo(0.08)
                         Text { anchors.centerIn: parent; text: muted ? qsTr("MUDO") : qsTr("M", "botón de silenciar un canal"); color: Theme.text; font { pixelSize: 10; weight: Font.Bold } }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Studio.mixer.setMuted(name, !muted) }
                     }
@@ -336,7 +336,7 @@ Item {
                         readonly property bool on: Studio.mezcla.pfl === name && Studio.mezcla.pflModo === "pfl"
                         Layout.fillWidth: true
                         height: 18; radius: 6
-                        color: on ? Theme.canalPfl : Qt.rgba(1, 1, 1, 0.05)
+                        color: on ? Theme.canalPfl : Theme.velo(0.05)
                         Text { anchors.centerIn: parent; text: "PFL"; color: parent.on ? "#1a1a1a" : Theme.textFaint; font { pixelSize: 9; weight: Font.Bold } }
                         MouseArea {
                             id: pflMa
@@ -351,7 +351,7 @@ Item {
                         readonly property bool on: Studio.escenas.afvFuentes.indexOf(name) >= 0
                         Layout.fillWidth: true
                         height: 18; radius: 6
-                        color: on ? Theme.canalAfv : Qt.rgba(1, 1, 1, 0.05)
+                        color: on ? Theme.canalAfv : Theme.velo(0.05)
                         Text { anchors.centerIn: parent; text: "AFV"; color: parent.on ? Theme.text : Theme.textFaint; font { pixelSize: 9; weight: Font.Bold } }
                         MouseArea {
                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -367,7 +367,7 @@ Item {
                         readonly property int ms: retardoMs
                         Layout.fillWidth: true
                         height: 18; radius: 6
-                        color: ms !== 0 ? Theme.canalSinc : Qt.rgba(1, 1, 1, 0.05)
+                        color: ms !== 0 ? Theme.canalSinc : Theme.velo(0.05)
                         Text { anchors.centerIn: parent; text: sincBtn.ms !== 0 ? (sincBtn.ms > 0 ? "+" : "") + sincBtn.ms + " ms" : qsTr("SINC")
                                color: sincBtn.ms !== 0 ? Theme.text : Theme.textFaint; font { pixelSize: 9; weight: Font.Bold } }
                         MouseArea { id: sincMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; hoverEnabled: true
@@ -426,7 +426,7 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         height: 22; radius: 8
-                        color: Qt.rgba(1, 1, 1, 0.08)
+                        color: Theme.velo(0.08)
                         Text { anchors.centerIn: parent; text: qsTr("M todos"); color: Theme.text; font { pixelSize: 10; weight: Font.Bold } }
                         MouseArea {
                             id: todosMa

@@ -178,7 +178,7 @@ Rectangle {
                         visible: modelData.fila === "fuente"
                         radius: 12
                         readonly property var s: modelData.src || ({})
-                        color: page.au && page.au.source === s.nombre ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.04)
+                        color: page.au && page.au.source === s.nombre ? Theme.velo(0.12) : Theme.velo(0.04)
                         border.color: page.au && page.au.source === s.nombre ? Theme.accent : "transparent"
                         ColumnLayout {
                             anchors { fill: parent; margins: 8 }
@@ -686,7 +686,7 @@ Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: bandCol.implicitHeight + 14
                             radius: 10
-                            color: Qt.rgba(1, 1, 1, 0.04)
+                            color: Theme.velo(0.04)
                             readonly property var opts: page.au.detail.parametros.opcionesBandas || ({})
                             ColumnLayout {
                                 id: bandCol
@@ -855,7 +855,7 @@ Rectangle {
                         visible: modelData.fila === "salida"
                         anchors { fill: parent; leftMargin: 12 }
                         radius: 8
-                        color: outMa.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+                        color: outMa.containsMouse ? Theme.velo(0.10) : "transparent"
                         Text {
                             anchors { left: parent.left; leftMargin: 8; right: parent.right; verticalCenter: parent.verticalCenter }
                             text: modelData.nombre || ""

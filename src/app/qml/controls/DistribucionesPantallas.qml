@@ -123,7 +123,7 @@ Panel {
                     width: lista.width
                     height: 46
                     radius: 8
-                    color: sec.elegida === distribucionId ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.025)
+                    color: sec.elegida === distribucionId ? Theme.velo(0.07) : Theme.velo(0.025)
                     border.color: sec.elegida === distribucionId ? Theme.accent : "transparent"
                     MouseArea { anchors.fill: parent; onClicked: sec.elegida = fila.distribucionId; onDoubleClicked: sec.d.aplicar(fila.distribucionId) }
                     Column {
@@ -229,8 +229,8 @@ Panel {
                         width: Math.max(8, modelData.dibujo.width * esquema.aw - 2)
                         height: Math.max(8, modelData.dibujo.height * esquema.ah - 2)
                         radius: 4
-                        color: Qt.rgba(1, 1, 1, 0.04)
-                        border.color: Qt.rgba(1, 1, 1, 0.22)
+                        color: Theme.velo(0.04)
+                        border.color: Theme.velo(0.22)
                         Text {
                             anchors { left: parent.left; bottom: parent.bottom; margins: 4 }
                             text: modelData.orden + (modelData.principal ? " ★" : "") + "  " + modelData.ancho + "×" + modelData.alto
@@ -256,7 +256,7 @@ Panel {
                         width: Math.max(10, (dib ? dib.width : 0) * esquema.aw + dw)
                         height: Math.max(10, (dib ? dib.height : 0) * esquema.ah + dh)
                         radius: 3
-                        color: modelData.faltaMonitor ? Qt.rgba(1, 0.7, 0.2, 0.25) : Qt.rgba(1, 0.42, 0.17, 0.25)
+                        color: modelData.faltaMonitor ? Qt.rgba(1, 0.7, 0.2, 0.25) : Qt.alpha(Theme.accent, 0.25)
                         border.color: Theme.accent
                         border.width: 1
                         function soltar() {
@@ -319,7 +319,7 @@ Panel {
                     width: ventanasLista.width
                     height: 40
                     radius: 6
-                    color: Qt.rgba(1, 1, 1, 0.025)
+                    color: Theme.velo(0.025)
                     Row {
                         anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: 8 }
                         spacing: 6

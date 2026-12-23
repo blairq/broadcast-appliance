@@ -173,8 +173,8 @@ Rectangle {
                                     width: lista.width
                                     implicitHeight: 62
                                     radius: 10
-                                    color: page.elegida === fila.modelData.id ? Qt.rgba(1, 1, 1, 0.07)
-                                         : (raton.containsMouse ? Qt.rgba(1, 1, 1, 0.035) : "transparent")
+                                    color: page.elegida === fila.modelData.id ? Theme.velo(0.07)
+                                         : (raton.containsMouse ? Theme.velo(0.035) : "transparent")
                                     MouseArea {
                                         id: raton
                                         anchors.fill: parent
@@ -379,7 +379,7 @@ Rectangle {
                                         width: pasos.width
                                         implicitHeight: 40
                                         radius: 7
-                                        color: pasoRaton.containsMouse ? Qt.rgba(1, 1, 1, 0.04) : "transparent"
+                                        color: pasoRaton.containsMouse ? Theme.velo(0.04) : "transparent"
                                         MouseArea { id: pasoRaton; anchors.fill: parent; hoverEnabled: true }
                                         RowLayout {
                                             anchors { fill: parent; leftMargin: 8; rightMargin: 6 }

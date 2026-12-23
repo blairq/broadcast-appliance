@@ -51,7 +51,7 @@ ColumnLayout {
                             Rectangle {
                                 width: 74; height: 44; radius: 12
                                 color: tarjeta.modelData.superficie
-                                border.color: Qt.rgba(1, 1, 1, 0.12)
+                                border.color: Theme.velo(0.12)
                                 Text {
                                     anchors.centerIn: parent
                                     text: qsTr("Escena")

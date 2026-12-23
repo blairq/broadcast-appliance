@@ -41,7 +41,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Math.min(width, height) / 2
-        color: Qt.rgba(1, 1, 1, 0.08)
+        color: Theme.velo(0.08)
     }
     Rectangle {
         radius: Math.min(width, height) / 2

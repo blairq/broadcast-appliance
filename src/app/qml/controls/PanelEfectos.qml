@@ -115,7 +115,7 @@ ColumnLayout {
                     width: 20; height: 20; radius: 4
                     color: modelData
                     border.width: (p.sombra.color || "").toUpperCase().endsWith(modelData.substring(1)) ? 2 : 1
-                    border.color: border.width > 1 ? Theme.accent : Qt.rgba(1, 1, 1, 0.3)
+                    border.color: border.width > 1 ? Theme.accent : Theme.velo(0.3)
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: p.ponerSombra({ color: parent.modelData }) }
                 }
             }

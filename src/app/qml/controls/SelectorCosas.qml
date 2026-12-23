@@ -164,7 +164,7 @@ Popup {
                     height: 36
                     radius: 6
                     readonly property bool elegida: buscador.elegido === fila.itemId
-                    color: elegida ? Qt.rgba(1, 0.42, 0.17, 0.18) : (raton.containsMouse ? Qt.rgba(1, 1, 1, 0.04) : "transparent")
+                    color: elegida ? Qt.alpha(Theme.accent, 0.18) : (raton.containsMouse ? Theme.velo(0.04) : "transparent")
                     border.color: elegida ? Theme.accent : "transparent"
                     MouseArea {
                         id: raton

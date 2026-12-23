@@ -130,7 +130,7 @@ Item {
         // Abierta se despega del fondo: más sólida, para poder leer los nombres
         // sobre lo que sea que esté debajo.
         color: Qt.rgba(0.06, 0.06, 0.07, riel.abierta ? 0.94 : 0.72)
-        border.color: riel.abierta ? Qt.rgba(1, 1, 1, 0.20) : Theme.glassBorder
+        border.color: riel.abierta ? Theme.velo(0.20) : Theme.glassBorder
         Behavior on color { ColorAnimation { duration: 170 } }
         Behavior on radius { NumberAnimation { duration: 170 } }
     }
@@ -261,7 +261,7 @@ Item {
                                 visible: !riel.abierta && grupo.index !== 0 && riel.cfg.separadores
                                 width: riel.vert ? 22 : 1
                                 height: riel.vert ? 1 : 22
-                                color: Qt.rgba(1, 1, 1, 0.14)
+                                color: Theme.velo(0.14)
                             }
 
                             Row {
@@ -321,8 +321,8 @@ Item {
                                             anchors.rightMargin: -4
                                             visible: riel.abierta
                                             radius: Theme.radiusSmall
-                                            color: celda.actual ? Qt.rgba(1, 1, 1, 0.13)
-                                                 : (navMa.containsMouse ? Qt.rgba(1, 1, 1, 0.07) : "transparent")
+                                            color: celda.actual ? Theme.velo(0.13)
+                                                 : (navMa.containsMouse ? Theme.velo(0.07) : "transparent")
                                             Behavior on color { ColorAnimation { duration: 140 } }
                                         }
 
@@ -339,10 +339,10 @@ Item {
                                             Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                                             radius: width / 2
                                             color: celda.actual ? "white"
-                                                 : (!riel.abierta && navMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12)
+                                                 : (!riel.abierta && navMa.containsMouse ? Theme.velo(0.12)
                                                                                          : "transparent")
                                             border.color: riel.abierta && !celda.actual ? "transparent"
-                                                                                        : Qt.rgba(1, 1, 1, 0.16)
+                                                                                        : Theme.velo(0.16)
                                             Behavior on color { ColorAnimation { duration: 150 } }
                                             // Candado: en vivo, esta página pide confirmar para entrar.
                                             Text {
@@ -456,7 +456,7 @@ Item {
                     GradientStop { position: 0; color: riel.paginaActual === 7 ? "#ffffff" : "#ff8a3d" }
                     GradientStop { position: 1; color: riel.paginaActual === 7 ? "#ffe2cf" : "#c2410c" }
                 }
-                border.color: Qt.rgba(1, 1, 1, 0.3)
+                border.color: Theme.velo(0.3)
                 Text {
                     anchors.centerIn: parent
                     text: "✦"
