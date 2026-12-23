@@ -1,0 +1,10 @@
+{
+  "id": "asambleas",
+  "nombre": "Broadcast Appliance Asambleas",
+  "identificador": "io.github.broadcast-appliance.asambleas",
+  "paquete": "BroadcastAppliance-Asambleas",
+  "repositorio": "broadcast-appliance/asambleas",
+  "interfaz": "Asambleas",
+  "excluir": ["agentes", "atencion", "carruseles", "facebook", "historico", "multiview", "plugins", "pruebas", "totems", "twitch"],
+  "plantillas": ["asamblea-votacion", "asamblea-remota", "consorcio"]
+}

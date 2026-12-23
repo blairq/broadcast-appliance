@@ -72,6 +72,39 @@ Marco {
 
 Todos los `.qml` de la carpeta de la interfaz van en el programa, en `qrc:/qml/interfaces/`.
 
+### Por pasos
+
+La interfaz de cada oficio es `qml/interfaces/Guiada.qml` con sus pasos: a la izquierda lo que hay
+que hacer, en orden; en el medio, solo lo de ese paso; abajo, siempre a mano, avanzar, grabar y
+transmitir. Lo demás del programa queda en «Avanzado». Un oficio nuevo es un archivo corto:
+
+```qml
+Guiada {
+    pasos: [
+        { titulo: qsTr("Preparar"), ayuda: qsTr("Sumá los materiales."),
+          piezas: [ { que: "control:PanelDocumentos", titulo: qsTr("Materiales") } ] }
+    ]
+}
+```
+
+`que` es una pieza que ya existe: `control:<Panel>`, `tarjeta:<Nombre>`, `pagina:<id>`, `programa` o
+`escenas`. `tests/test_versiones.py` revisa que cada versión traiga las que muestra.
+
+## Las versiones que hay
+
+| Versión | Para | Plantillas |
+|---|---|---|
+| `maestros` | clases en el aula y a distancia | clase híbrida, webinar |
+| `iglesias` | misas, cultos, celebraciones | ceremonia |
+| `gobierno` | sesiones, comisiones, audiencias, actos de gobierno | sesión deliberativa, comisión, audiencia pública, acto |
+| `reuniones` | reuniones de trabajo | reunión chica, reunión híbrida |
+| `asambleas` | sindicatos, clubes, cooperativas, consorcios | asamblea con votación, asamblea remota, consorcio |
+| `conferencias` | charlas, paneles, webinars, lanzamientos | conferencia, panel, webinar, lanzamiento |
+| `actos` | colaciones, aniversarios, actos escolares | acto |
+| `creadores` | juegos y podcasts | juegos, entrevista |
+| `deportes` | partidos y torneos | deportivo |
+| `senaletica` | pantallas y carteles de un lugar | señalética |
+
 ## El repositorio de una versión
 
 `versiones/plantilla/` es el repositorio entero, para copiar:
@@ -85,6 +118,18 @@ Todos los `.qml` de la carpeta de la interfaz van en el programa, en `qrc:/qml/i
 El workflow corre todos los días. Si la base publicó una versión nueva, compila y prueba con ella y,
 **solo si todo pasa**, la anota en `BASE`. Si falla, la versión sigue con la de antes. Publicar es
 siempre a mano (Actions → Compilar → Run workflow → «publicar»).
+
+Los de la tabla los arma y los pone al día `tools/derivados.py` a partir de `versiones/<id>/`, todos
+juntos. La carpeta de la base manda: lo que se edite en el derivado se pisa, salvo `BASE`.
+
+```bash
+tools/derivados.py --lista
+tools/derivados.py --destino ../derivados --subir              # cambió versiones/<id>/ o la plantilla
+tools/derivados.py --destino ../derivados --base v2.3.0 --ci v2.3.0 --subir --compilar
+```
+
+Un cambio en el código de la base no necesita nada de esto: cada repositorio lo toma solo con el
+próximo release.
 
 La base es pública, así que no hacen falta claves entre repositorios.
 **Lo que no sea libre no va en estos repositorios ni en el paquete**: son públicos y GPL-3.0.
