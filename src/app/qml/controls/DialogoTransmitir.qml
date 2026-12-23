@@ -1,0 +1,217 @@
+// La ventana «Salir en vivo»: adónde sale, con qué empieza, cómo va y cómo se termina.
+//
+// La abre Marco (openStreamDialog) en cualquier interfaz. Tres momentos, según lo que pasa:
+//   antes         los destinos con su tilde, la placa de espera y «Empezar la señal»
+//   con la placa  el estado de cada destino y «Empezar de verdad», que la saca
+//   en vivo       el estado de cada destino, «Poner la placa» y «Terminar»
+//
+// Los destinos son los de las cuentas (Studio.cuentas.vivos) y los de servidor y clave. Cada
+// oficio dice lo suyo con `transmision` en su ventana (`datos`): qué plataformas ofrece, quién ve
+// el vivo de fábrica, el título propuesto y el texto de la placa. Todo es optativo.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import BA
+
+Popup {
+    id: dlg
+    /// {plataformas, privacidad, avisoPublico, titulo, espera, conEspera, grabar}
+    property var datos: ({})
+    readonly property var vivos: Studio.cuentas.vivos
+    readonly property bool enVivo: Studio.aire.transmitiendo
+    readonly property bool conPlaca: !!Studio.salidas.placa.placa
+    /// Los que la persona destildó o tildó a mano (por id); los demás, según `sugerido`.
+    property var elegidos: ({})
+    readonly property var nombres: ({ youtube: "YouTube", twitch: "Twitch", facebook: "Facebook" })
+    readonly property var plataformas: ["youtube", "twitch", "facebook"].filter(p => Studio.modulos.prendidos[p] === true
+                                                                                     && (!datos.plataformas || datos.plataformas.includes(p)))
+    /// Todos los destinos, de todas las salidas.
+    readonly property var filas: { const s = vivos.porSalida; return Object.keys(s).reduce((l, k) => l.concat(Array.from(s[k])), []) }
+    /// El servidor de siempre (Configuración, o el de la última vez): solo si tiene clave.
+    readonly property bool hayPrincipal: Studio.streamServer !== "" && (Studio.streamKeyAvailable || Studio.streamKeySaved)
+    readonly property bool vaPrincipal: hayPrincipal && (elegidos["_principal"] ?? filas.length === 0)
+    readonly property var van: filas.filter(d => tildado(d))
+
+    function tildado(d) { return !d.terminado && d.choque === "" && (elegidos[d.uid] ?? !d.respaldo) }
+    function elegir(id, si) { const e = Object.assign({}, elegidos); e[id] = si; elegidos = e }
+    function quienLoVe(p) {
+        return p === "public" ? qsTr("público: lo ve cualquiera") : p === "unlisted" ? qsTr("no listado: solo con el enlace")
+             : p === "private" ? qsTr("privado: con el enlace no se entra") : ""
+    }
+    /// La placa la puso esta ventana: al dejar de salir se saca, que no tape lo que se grabe después.
+    property bool placaPropia: false
+    onEnVivoChanged: if (!enVivo && placaPropia) placa(false)
+    function placa(si, texto) { placaPropia = si; Studio.salidas.placaUi(si, texto || "", "", 600) }
+    function empezar() {
+        if (espera.checked) placa(true, textoEspera.text)
+        else if (conPlaca) placa(false)
+        if (vaPrincipal) Studio.emision.startStreaming("", "")
+        for (const d of van) if (!d.activo) Studio.emision.iniciarDestinoUi(d.uid)
+        if (grabar.checked && !Studio.aire.recording) Studio.emision.toggleRecording()
+    }
+
+    parent: Overlay.overlay
+    anchors.centerIn: parent
+    modal: true
+    padding: 20
+    width: Math.min(640, parent ? parent.width - 40 : 640)
+    height: Math.min(implicitHeight, parent ? parent.height - 40 : implicitHeight)
+    background: Rectangle { color: Theme.panel; radius: Theme.radiusSmall; border.color: Theme.glassBorder }
+    onOpened: {
+        elegidos = ({})
+        espera.checked = datos.conEspera !== false
+        textoEspera.text = datos.espera || qsTr("Ya empezamos")
+        grabar.checked = datos.grabar === true
+        vivos.revisarUi() // quién ve cada vivo y cuál ya terminó
+    }
+
+    DialogoVivo { id: nuevoVivo; salida: "principal"; datos: dlg.datos; plataformas: dlg.plataformas }
+    DialogoDestino { id: nuevoDestino }
+
+    component Nota: Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12 }
+
+    contentItem: ScrollView {
+        id: rollo
+        contentWidth: availableWidth
+        implicitHeight: cuerpo.implicitHeight
+        clip: true
+        ColumnLayout {
+            id: cuerpo
+            width: rollo.availableWidth
+            spacing: 12
+
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    Layout.fillWidth: true; elide: Text.ElideRight
+                    text: !dlg.enVivo ? qsTr("Salir en vivo")
+                          : dlg.conPlaca ? qsTr("En vivo, con la placa puesta")
+                          : qsTr("En vivo hace %1").arg(Theme.cronometro(Studio.aire.enVivoDesdeMs, Reloj.ahora))
+                    color: Theme.text; font { family: Theme.font; pixelSize: 19; weight: Font.DemiBold }
+                }
+                GlassButton { compact: true; text: qsTr("Cerrar"); onClicked: dlg.close() }
+            }
+
+            // --- Adónde sale ---------------------------------------------------------------
+            Repeater {
+                model: dlg.filas
+                delegate: RowLayout {
+                    id: fila
+                    required property var modelData
+                    readonly property var d: modelData
+                    Layout.fillWidth: true
+                    spacing: 8
+                    CheckBox {
+                        visible: !fila.d.activo && !fila.d.terminado
+                        enabled: fila.d.choque === ""
+                        checked: dlg.tildado(fila.d)
+                        onToggled: dlg.elegir(fila.d.uid, checked)
+                        Accessible.name: fila.d.nombre
+                    }
+                    Rectangle {
+                        visible: fila.d.activo
+                        Layout.leftMargin: 8; Layout.rightMargin: 8
+                        width: 12; height: 12; radius: 6
+                        color: fila.d.estado === "en_vivo" ? Theme.live : Theme.amber
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 1
+                        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: fila.d.nombre
+                               color: fila.d.terminado ? Theme.textFaint : Theme.text; font.pixelSize: 14 }
+                        Text {
+                            Layout.fillWidth: true; wrapMode: Text.WordWrap
+                            text: fila.d.choque !== "" ? fila.d.choque
+                                  : fila.d.terminado ? qsTr("Ya terminó: agregá el de hoy.")
+                                  : [fila.d.cuentaNombre, fila.d.activo ? fila.d.estadoTexto : "", fila.d.activo ? fila.d.saludTexto : "",
+                                     dlg.quienLoVe(fila.d.privacidad)].filter(t => t !== "").join(" · ")
+                            visible: text !== ""
+                            color: fila.d.choque !== "" || fila.d.reconectando ? Theme.amber : Theme.textDim; font.pixelSize: 12
+                        }
+                    }
+                    GlassButton { compact: true; visible: fila.d.enlace !== "" && !fila.d.terminado; text: qsTr("Copiar enlace")
+                                  onClicked: { Studio.copiar(fila.d.enlace); Studio.notify(qsTr("Enlace copiado"), "ok") } }
+                    GlassButton { compact: true; visible: dlg.enVivo && !fila.d.activo && !fila.d.terminado; text: qsTr("Sumar")
+                                  onClicked: Studio.emision.iniciarDestinoUi(fila.d.uid) }
+                    GlassButton { compact: true; visible: !fila.d.activo; text: qsTr("Quitar"); onClicked: Studio.emision.borrarDestinoUi(fila.d.uid) }
+                }
+            }
+            RowLayout {
+                visible: dlg.hayPrincipal && !dlg.enVivo || Studio.aire.streaming
+                Layout.fillWidth: true
+                CheckBox { visible: !Studio.aire.streaming; checked: dlg.vaPrincipal; onToggled: dlg.elegir("_principal", checked)
+                           Accessible.name: qsTr("El servidor de siempre") }
+                Rectangle { visible: Studio.aire.streaming; Layout.leftMargin: 8; Layout.rightMargin: 8; width: 12; height: 12; radius: 6
+                            color: Studio.aire.reconnecting ? Theme.amber : Theme.live }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: qsTr("El servidor de siempre · %1").arg(Studio.streamServer); color: Theme.text; font.pixelSize: 14 }
+            }
+            Nota {
+                visible: dlg.filas.length === 0 && !dlg.hayPrincipal
+                text: dlg.plataformas.length > 0 ? qsTr("Todavía no hay adónde salir. Agregá el vivo de una cuenta, o un servidor con su clave.")
+                                                 : qsTr("Todavía no hay adónde salir. Agregá un servidor con su clave.")
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: dlg.plataformas
+                    delegate: GlassButton {
+                        required property string modelData
+                        compact: true; text: qsTr("+ %1").arg(dlg.nombres[modelData])
+                        onClicked: { nuevoVivo.plataforma = modelData; nuevoVivo.cuenta = "principal"; nuevoVivo.open() }
+                    }
+                }
+                GlassButton { compact: true; text: qsTr("+ Otro (servidor y clave)"); onClicked: nuevoDestino.open() }
+            }
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.glassBorder }
+
+            // --- Antes: con qué empieza ------------------------------------------------------
+            ColumnLayout {
+                visible: !dlg.enVivo
+                Layout.fillWidth: true
+                spacing: 6
+                RowLayout {
+                    Layout.fillWidth: true
+                    CheckBox { id: espera; text: qsTr("Empezar con la placa de espera") }
+                    TextField { id: textoEspera; Layout.fillWidth: true; enabled: espera.checked; Accessible.name: qsTr("Texto de la placa") }
+                }
+                CheckBox { id: grabar; visible: !Studio.aire.recording; text: qsTr("Grabar también") }
+                Nota { text: espera.checked ? qsTr("La placa tapa la imagen, no el sonido: dejá los micrófonos cerrados hasta empezar de verdad.")
+                                            : qsTr("Se va a ver enseguida: %1").arg(Studio.currentScene) }
+                GlassButton {
+                    Layout.fillWidth: true; implicitHeight: 50
+                    active: true; activeColor: Theme.live
+                    enabled: dlg.van.length > 0 || dlg.vaPrincipal
+                    text: espera.checked ? qsTr("Empezar la señal") : qsTr("Salir en vivo ahora")
+                    onClicked: dlg.empezar()
+                }
+            }
+
+            // --- En vivo ---------------------------------------------------------------------
+            ColumnLayout {
+                visible: dlg.enVivo
+                Layout.fillWidth: true
+                spacing: 8
+                Nota {
+                    text: dlg.conPlaca ? qsTr("El público ve la placa, con unos segundos de atraso. Cuando esté todo listo, empezá de verdad.")
+                                       : qsTr("Si algo se pone amarillo, no cortes: vuelve a conectar solo.")
+                }
+                GlassButton {
+                    visible: dlg.conPlaca
+                    Layout.fillWidth: true; implicitHeight: 50
+                    active: true; activeColor: Theme.live
+                    text: qsTr("Empezar de verdad")
+                    onClicked: { dlg.placa(false); dlg.close() }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    ComboBox { id: otraPlaca; Layout.fillWidth: true; visible: !dlg.conPlaca; editable: true; model: Studio.salidas.textosPlaca
+                               Accessible.name: qsTr("Texto de la placa") }
+                    GlassButton { visible: !dlg.conPlaca; text: qsTr("Poner la placa"); onClicked: dlg.placa(true, otraPlaca.editText) }
+                    Item { Layout.fillWidth: true; visible: dlg.conPlaca }
+                    GlassButton { text: qsTr("Terminar"); onClicked: ApplicationWindow.window.confirmStopStream() }
+                }
+            }
+        }
+    }
+}

@@ -124,7 +124,7 @@ VivosViewModel::VivosViewModel(Partes p, QObject* parent) : QObject(parent), p_(
     vivos_ = std::make_unique<ListaObjetos>(QStringLiteral("uid"), QStringList{"titulo", "estado", "privacidad", "inicio", "url"});
     destinos_ = std::make_unique<ListaObjetos>(
         QStringLiteral("uid"),
-        QStringList{"nombre", "salida", "plataforma", "plataformaNombre", "cuenta", "cuentaNombre", "vivo", "vivoTitulo", "estado",
+        QStringList{"nombre", "salida", "plataforma", "plataformaNombre", "cuenta", "cuentaNombre", "vivo", "vivoTitulo", "enlace", "privacidad", "terminado", "estado",
                     "estadoTexto", "kbps", "activo", "reconectando", "respaldo", "salud", "saludTexto", "choque"});
 
     for (vivos::PlataformaVivo* pl : {youtube_.get(), twitch_.get(), facebook_.get()})
@@ -393,7 +393,8 @@ void VivosViewModel::crearVivoUi(const QString& salida, const QString& plataform
             emit self->asignado({});
             return;
         }
-        self->asignarVivoUi(salida, plataforma, cuenta, qs(v.value("id", std::string())), qs(v.value("titulo", std::string())));
+        self->asignarVivoUi(salida, plataforma, cuenta, qs(v.value("id", std::string())), qs(v.value("titulo", std::string())),
+                             qs(v.value("privacidad", std::string())));
     });
 }
 
@@ -416,20 +417,29 @@ void VivosViewModel::asignar(vivos::Asignacion a, AlAsignar listo) {
 }
 
 void VivosViewModel::asignarVivoUi(const QString& salida, const QString& plataforma, const QString& cuenta, const QString& vivo,
-                                   const QString& titulo) {
+                                   const QString& titulo, const QString& privacidad) {
     vivos::Asignacion a;
     a.salida = salida.toStdString();
     a.plataforma = plataforma.toStdString();
     a.cuenta = cuenta.toStdString();
     a.vivo = vivo.toStdString();
     a.vivoTitulo = titulo.toStdString();
+    a.privacidad = privacidad.toStdString();
     QPointer<VivosViewModel> self(this);
     asignar(std::move(a), [self](const std::string& e, const std::string&) {
         if (!self) return;
         self->avisarError(e);
-        if (e.empty()) emit self->notify(qs(ba::i18n::traducir("vivos", "Destino asignado: arrancalo desde la tarjeta de la salida.")), "ok");
+        if (e.empty()) emit self->notify(qs(ba::i18n::traducir("vivos", "Listo: sale cuando empieces la señal.")), "ok");
         emit self->asignado(qs(e));
     });
+}
+
+void VivosViewModel::revisarUi() {
+    servicio_->revisar(p_.ventanilla.foto().destinos, [this]() { rehacerDestinos(); });
+}
+
+void VivosViewModel::cortarUi(const QString& destino) {
+    p_.ventanilla.pedir("destino_detener", [&rt = p_.rt, id = destino.toStdString()]() { rt.detenerDestino(id); });
 }
 
 // --- El estado de los destinos -------------------------------------------------------------
@@ -463,6 +473,9 @@ void VivosViewModel::rehacerDestinos() {
                             {"cuentaNombre", qs(f.value("cuenta_nombre", std::string()))},
                             {"vivo", qs(f.value("vivo", std::string()))},
                             {"vivoTitulo", qs(f.value("vivo_titulo", std::string()))},
+                            {"enlace", qs(f.value("enlace", std::string()))},
+                            {"privacidad", qs(f.value("privacidad", std::string()))},
+                            {"terminado", f.value("terminado", false)},
                             {"estado", qs(f.value("estado", std::string()))},
                             {"estadoTexto", qs(f.value("estado_texto", std::string()))},
                             {"kbps", f.value("kbps", 0)},
@@ -484,6 +497,8 @@ void VivosViewModel::rehacerDestinos() {
         porSalida_ = por;
         emit porSalidaCambio();
     }
+    servicio_->cerrarCortados(guardados, [this](const std::string& e) { avisarError(e); });
+    prenderChat(filas);
     // La salud se pide solo mientras algo sale a una plataforma (cuota de las APIs).
     if (algunoSale && !sondeo_.isActive()) {
         sondeo_.start();
@@ -494,6 +509,24 @@ void VivosViewModel::rehacerDestinos() {
         sondeo_.stop();
         servicio_->sondearSalud(json::array(), {}); // olvida la de los que ya no salen
     }
+}
+
+void VivosViewModel::prenderChat(const json& destinos) {
+    std::string ahora;
+    std::string vivo;
+    bool twitch = false;
+    for (const json& d : destinos) {
+        if (!d.value("activo", false) || d.value("cuenta", std::string()) != vivos::kPrincipal) continue;
+        const std::string p = d.value("plataforma", std::string());
+        if (p == "youtube" && vivo.empty()) vivo = d.value("vivo", std::string());
+        if (p == "twitch") twitch = true;
+    }
+    ahora = vivo + (twitch ? "/twitch" : "");
+    if (ahora == chatDe_) return;
+    // Al cortar no se apaga: los últimos mensajes se siguen leyendo.
+    if (!vivo.empty() && chatDe_.rfind(vivo, 0) != 0) p_.youtube.setChatBroadcast(qs(vivo));
+    if (twitch && chatDe_.find("/twitch") == std::string::npos) p_.twitch.setChatOn(true);
+    chatDe_ = ahora;
 }
 
 } // namespace ba::app

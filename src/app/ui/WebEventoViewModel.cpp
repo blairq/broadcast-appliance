@@ -237,7 +237,11 @@ std::string WebEventoViewModel::subdominioAlIniciar(const std::string& carpeta) 
 void WebEventoViewModel::publicarWeb() {
     if (sala_ == nullptr) return;
     if (!ab_.hay() || !hayPortada_) {
-        publicarCuerpo(json{{"activo", false}});
+        // Sin página del evento igual se dice si se graba o se transmite: se lo avisa la entrada
+        // de los invitados a quien está por hablar (assets/web/guest, mirarAire).
+        json cuerpo{{"activo", false}};
+        if (datosSala_) cuerpo["estado"]["aire"] = datosSala_().value("aire", json(nullptr));
+        publicarCuerpo(cuerpo);
         return;
     }
     // Uno a la vez: lo que se pide mientras se arma sale cuando termina (con lo de ese momento).
@@ -309,7 +313,7 @@ void WebEventoViewModel::armarEnElFondo(const QString& dir) {
         const json reglas = evento::reglasPropias(&sinReglas);
         evento::Recorte corte = evento::recortar(estado, reglas);
         if (!sinReglas.empty()) { // sin saber qué esconder, no sale nada
-            corte.publico = json{{"estado", est}, {"pagina", "portada.html"}, {"barra", false}, {"idioma", estado["idioma"]}};
+            corte.publico = json{{"estado", est}, {"pagina", "portada.html"}, {"barra", false}, {"idioma", estado["idioma"]}, {"aire", estado["aire"]}};
             docsArchivos = json::object();
             QMetaObject::invokeMethod(this, [this, sinReglas]() {
                 if (!std::exchange(avisoReglas_, true)) avisarError(sinReglas);

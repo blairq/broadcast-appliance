@@ -249,6 +249,7 @@ void PublicadorFoto::armarFoto(FotoMotor& f, unsigned p) {
         e.corteTransmisionPedido = rt_.streamStopWanted();
         e.grabaDesdeMs = desdeMs(e.graba, e.grabacionCaida, e.grabaDesdeMs);
         e.transmiteDesdeMs = desdeMs(e.transmite, e.reconectando, e.transmiteDesdeMs);
+        e.enVivoDesdeMs = desdeMs(e.hayTransmision, e.reconectando, e.enVivoDesdeMs);
     }
 
     // --- La emisión ----------------------------------------------------------------------
