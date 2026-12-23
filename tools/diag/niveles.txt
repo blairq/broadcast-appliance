@@ -83,6 +83,7 @@ componente app/graficos     2  app/graficos/
 componente app/mcp          2  app/mcp/
 componente app/medios       2  app/medios/
 componente app/net          2  app/net/
+componente app/oficio       2  app/oficio/
 componente app/pantallas    2  app/pantallas/
 componente app/plugins      2  app/plugins/
 componente app/resolucion   2  app/resolucion/

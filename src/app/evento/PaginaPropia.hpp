@@ -39,6 +39,8 @@ bool hayPaginaPropia();
 /// Las reglas de la página propia ({} si no hay). Si reglas.json está roto, `*error` lo dice y
 /// quien publica no publica nada: sin reglas no se sabe qué hay que esconder.
 nlohmann::json reglasPropias(std::string* error = nullptr);
+/// ¿La página de esta versión muestra algo solo con la clave del enlace? (se lee una vez)
+bool reservaConClave();
 
 /// El estado partido en lo que ve cualquiera y lo que pide la clave.
 struct Recorte {
@@ -46,6 +48,10 @@ struct Recorte {
     nlohmann::json reservado = nlohmann::json::object(); ///< vacío = no hay nada con clave
 };
 Recorte recortar(const nlohmann::json& estado, const nlohmann::json& reglas);
+/// Los documentos que el oficio no deja publicar (oficio.datos.sinPublicar: [id], por ejemplo las
+/// láminas de un orador que no dio permiso) salen del estado y de los archivos que sirve la sala
+/// ({id: archivo}), aunque en los documentos del evento figuren como públicos.
+void sacarSinPermiso(nlohmann::json& estado, nlohmann::json& archivos);
 
 /// La ficha de la página (<evento>/pagina.json), con solo los campos conocidos y bien formados.
 nlohmann::json leerFicha(const std::filesystem::path& carpetaEvento);

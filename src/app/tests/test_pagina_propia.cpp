@@ -81,6 +81,7 @@ int main() {
         CHECK(dice(r.publico, "¿Y mañana?") && dice(r.publico, "Balance secreto"), "la pregunta y los documentos, sí");
         CHECK(r.publico["pagina"] == "portada.html" && r.publico["barra"] == false, "una sola página, sin la franja");
         CHECK(r.publico["tema"] == "noche", "el tema del oficio");
+        CHECK(!reservaConClave(), "su enlace va sin clave");
     }
     // 3. La reunión: sin la clave no se sabe de qué se trata.
     {
@@ -90,6 +91,7 @@ int main() {
         CHECK(dice(r.reservado, "Cerrar la sucursal") && dice(r.reservado, "Balance secreto") && dice(r.reservado, "Marta"),
               "con la clave, todo");
         CHECK(r.publico["estado"] == "en_vivo", "el estado se ve");
+        CHECK(reservaConClave(), "su enlace va con la clave");
     }
     // 4. La asamblea: el quórum sí, los nombres de los consorcistas nunca.
     {
@@ -146,6 +148,35 @@ int main() {
         CHECK(cambiarFicha(ev, {{"lugar", ""}}).empty() && !leerFicha(ev).contains("lugar") && leerFicha(ev).contains("enlaces"), "vacío lo saca, lo demás queda");
         const json l = limpiarFicha({{"fotos", json::array({{{"foto", "../../clave.png"}}, {{"foto", "acto.jpg"}}})}, {"dni", "1"}});
         CHECK(l["fotos"].size() == 1 && !l.contains("dni"), "un archivo de otra carpeta no entra");
+    }
+
+    // 10. Las láminas sin permiso del orador no salen, ni en la lista ni como archivo.
+    {
+        json est = {{"documentos", json::array({{{"id", "a1"}}, {{"id", "b2"}}})},
+                    {"oficio", {{"tipo", "agenda"}, {"datos", {{"charlas", json::array()}, {"sinPublicar", {"b2"}}}}}}};
+        json arch = {{"a1", "uno.pdf"}, {"b2", "dos.pdf"}};
+        sacarSinPermiso(est, arch);
+        CHECK(est["documentos"].size() == 1 && est["documentos"][0]["id"] == "a1", "afuera de la lista");
+        CHECK(!arch.contains("b2") && arch.contains("a1"), "y del disco");
+        CHECK(!est["oficio"]["datos"].contains("sinPublicar"), "ni se cuenta cuál es");
+        json sin = {{"oficio", nullptr}, {"documentos", json::array({{{"id", "a1"}}})}};
+        sacarSinPermiso(sin, arch);
+        CHECK(sin["documentos"].size() == 1, "sin oficio, igual");
+    }
+    // 11. La inscripción: abierta o completa, cuánto queda, y nada si no se prendió o ya terminó.
+    {
+        SitioWeb s;
+        ExtrasVivo y;
+        y.publico = 8;
+        const auto ins = [&](const char* est) { return estadoPublico(e, s, est, 0, 0, 0, 0, y)["inscripcion"]; };
+        CHECK(ins("proximo").is_null(), "de fábrica, no");
+        s.inscripcion = true;
+        CHECK(ins("proximo")["abierta"] == true && ins("proximo")["quedan"].is_null(), "sin cupo");
+        s.cupo = 10;
+        CHECK(ins("proximo")["quedan"] == 2, "quedan dos");
+        y.publico = 12;
+        CHECK(ins("proximo")["abierta"] == false && ins("proximo")["quedan"] == 0, "completa");
+        CHECK(ins("terminado").is_null(), "terminado, no");
     }
 
     fs::remove_all(ev);

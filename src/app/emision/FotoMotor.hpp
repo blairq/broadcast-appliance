@@ -182,6 +182,7 @@ struct FotoMotor {
         /// que empezó, así que no miente con la interfaz trabada ni al rehacerse la vista;
         /// una grabación caída que el motor rearma (grabacionCaida) sigue con su inicio.
         std::int64_t grabaDesdeMs = 0, transmiteDesdeMs = 0;
+        std::int64_t enVivoDesdeMs = 0; ///< lo mismo para `hayTransmision`: la principal o cualquier destino
         bool operator==(const EstadoAire&) const = default;
     };
     EstadoAire estado;

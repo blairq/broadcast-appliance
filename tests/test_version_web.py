@@ -16,7 +16,7 @@ import vista  # noqa: E402
 CON_PAGINA = [v for v in sorted(DERIVADOS) if (RAIZ / "versiones" / v / "web/portada.html").is_file()]
 # Lo que publica el programa (evento/EventoWeb.cpp): una regla sobre otra clave no taparía nada.
 CLAVES = {"nombre", "bajada", "seccion", "siguiente", "secciones", "habla", "oradores", "preguntas", "votacion", "vivos", "aviso",
-          "documentos", "ordenDelDia", "quorum", "asistencia", "asamblea", "oficio", "info", "enLaSala"}
+          "documentos", "ordenDelDia", "quorum", "asistencia", "asamblea", "oficio", "info", "enLaSala", "inscripcion"}
 
 
 def _web(ident, archivo):
@@ -40,7 +40,7 @@ def test_colores_al_dia():
 def test_archivos_de_la_pagina(ident):
     html = _web(ident, "portada.html")
     # Todo sale de la sala: nada de otro sitio (anda sin internet y no le avisa a nadie quién mira).
-    for url in re.findall(r'(?:src|href)="([^"]+)"', html):
+    for url in re.findall(r'(?<![\w-])(?:src|href)="([^"]+)"', html):
         assert url.startswith(("/", "#")) and not url.startswith("//"), url
         if m := re.match(r"/evento/_/propio/(.+)", url):
             assert (RAIZ / "versiones" / ident / "web" / m[1]).is_file(), url

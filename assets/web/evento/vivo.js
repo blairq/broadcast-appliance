@@ -367,6 +367,7 @@
     }
     for (const caja of $$('[data-vivo="reproductor"]')) pintarReproductor(caja, vivos);
   }
+  let tocado = false;
   function pintarReproductor(caja, vivos) {
     const pref = elegida || caja.dataset.plataforma;
     const v = vivos.find((x) => x.plataforma === pref) || vivos.find((x) => x.enVivo) || vivos[0];
@@ -400,13 +401,24 @@
     }
     const marco = document.createElement("div");
     marco.className = "reproductor";
+    caja.appendChild(marco);
+    // data-al-tocar: el video de la plataforma se pide recién al tocar (con poca señal, lo demás
+    // de la página carga primero; y la plataforma no se entera de quien no lo quiso ver).
+    if ("alTocar" in caja.dataset && !tocado) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "reproductor-tocar";
+      b.textContent = t("Ver el video acá");
+      b.addEventListener("click", () => { tocado = true; caja.dataset.firma = ""; pintarReproductor(caja, vivos); });
+      marco.appendChild(b);
+      return;
+    }
     const f = document.createElement("iframe");
     f.src = embedDe(v);
     f.title = llenar(t("En vivo por %1"), v.nombre || v.plataforma);
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     f.allowFullscreen = true;
     marco.appendChild(f);
-    caja.appendChild(marco);
   }
 
   // --- Lo que sabe el resto del sistema ------------------------------------------------------
@@ -810,7 +822,18 @@
   else { traer(); setInterval(traer, 3000); }
   setInterval(relojes, 1000);
 
+  // Inscribirse: "" si salió bien; si no, por qué (nombre, correo, cerrada, despues, clave, red).
+  async function inscribir(datos) {
+    try {
+      const r = await fetch("/api/v1/evento/inscripcion", { method: "POST", cache: "no-store",
+        headers: Object.assign({ "Content-Type": "application/json" }, clave ? { "X-BA-Pagina": clave } : {}), body: JSON.stringify(datos) });
+      if (r.ok) return "";
+      return (await r.json()).error_codigo || "red";
+    } catch (err) { return "red"; }
+  }
+
   window.BAEvento = {
+    inscribir,
     on(fn) { oyentes.add(fn); if (ultimo) { try { fn(ultimo); } catch (err) { console.error(err); } } return fn; },
     off(fn) { oyentes.delete(fn); },
     estado: () => ultimo,

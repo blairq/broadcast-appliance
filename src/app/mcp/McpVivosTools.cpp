@@ -229,6 +229,7 @@ void McpService::registerVivosTools() {
                 x.cuenta = c;
                 x.vivo = vivo.value("id", std::string());
                 x.vivoTitulo = vivo.value("titulo", std::string());
+                x.privacidad = vivo.value("privacidad", std::string());
                 v->asignar(std::move(x), [v, vivo, salida, done](const std::string& e, const std::string& id) {
                     if (!e.empty()) {
                         ToolResult res;
