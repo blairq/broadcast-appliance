@@ -1,0 +1,9 @@
+/* Lo escribe tools/web/temas.py con los temas de Senaletica.qml: no se edita. */
+@font-face { font-family: "Titulo"; src: url("letras/Overpass-Bold.ttf"); font-weight: 1 999; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Overpass-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Overpass-Bold.ttf"); font-weight: 700; font-display: swap; }
+:root { --peso-titulo: 700; }
+:root, html[data-tema="aeropuerto"] { --fondo: #ffffff; --tinta: #17181a; --tenue: #56585d; --principal: #ffcb05; --sobre-principal: #17181a; --acento: #17181a; --sobre-acento: #ffcb05; --tarjeta: #f4f4f2; --linea: #dddcd6; --fuerte: #17181a; --ilustracion: url("img/aeropuerto.jpg"); color-scheme: light; }
+html[data-tema="clinica"] { --fondo: #ffffff; --tinta: #0d2b2a; --tenue: #4d6665; --principal: #0f7a74; --sobre-principal: #f1fdfc; --acento: #0d3b39; --sobre-acento: #f1fdfc; --tarjeta: #eff7f6; --linea: #cfe5e3; --fuerte: #0f7a74; --ilustracion: url("img/clinica.jpg"); color-scheme: light; }
+html[data-tema="cafe"] { --fondo: #fdf8f1; --tinta: #2d1b11; --tenue: #6b574a; --principal: #5a3a28; --sobre-principal: #fff3e2; --acento: #e09a45; --sobre-acento: #2d1b11; --tarjeta: #f6ecdf; --linea: #e6d5c1; --fuerte: #5a3a28; --ilustracion: url("img/cafe.jpg"); color-scheme: light; }
+html[data-tema="pantalla"] { --fondo: #111214; --tinta: #f5f5f3; --tenue: #aeb0b4; --principal: #26282d; --sobre-principal: #f5f5f3; --acento: #ffcb05; --sobre-acento: #17181a; --tarjeta: #1b1d20; --linea: #383b41; --fuerte: #ffcb05; --ilustracion: url("img/pantalla.jpg"); color-scheme: dark; }
