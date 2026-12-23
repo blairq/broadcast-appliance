@@ -557,6 +557,8 @@ def cmd_orden(a):
     if t["tipo"] == "reserva":
         sys.exit("Es una reserva; usá «liberar»")
     if t["estado"] in ACTIVOS:
+        if a.accion == "reiniciar" and a.detras_de:
+            sys.exit("Para cambiarlo de lugar, primero paralo")
         if not t["puede_parar"]:
             sys.exit("Es un trabajo adoptado sin --permitir-parar: no lo toco")
         if a.accion == "reiniciar" and t["adoptado"]:
@@ -569,7 +571,8 @@ def cmd_orden(a):
         # Pedirlo a mano es aceptar que lo que falló antes no va a estar; lo que sigue en curso se espera igual.
         rotos = {o["id"] for o in pendientes(t, todos()) if o["estado"] not in ACTIVOS}
         t["despues_de"] = [i for i in t.get("despues_de") or [] if i not in rotos]
-        t.update(estado="esperando", intento=t["intento"] + 1, reinicios=0, orden=time.time_ns(), creado=time.time(),
+        t.update(estado="esperando", intento=t["intento"] + 1, reinicios=0, creado=time.time(),
+                 orden=buscar(a.detras_de)["orden"] + 1 if a.detras_de else time.time_ns(),
                  inicio=None, fin=None, codigo=None, avance=None, nota="", vigilante=None, pid=None)
         evento(t, "Vuelto a lanzar a pedido")
         lanzar_vigilante(t)
@@ -641,6 +644,7 @@ def main():
     s = sub.add_parser("liberar"); s.add_argument("id"); s.set_defaults(f=cmd_liberar)
     for accion in ("parar", "reiniciar"):
         s = sub.add_parser(accion); s.add_argument("id"); s.set_defaults(f=cmd_orden, accion=accion)
+    s.add_argument("--detras-de", metavar="ID", help="volver a la fila justo después de ese trabajo")
     s = sub.add_parser("listar"); s.add_argument("--json", action="store_true")
     s.add_argument("--horas", type=float, default=24); s.set_defaults(f=cmd_listar)
     s = sub.add_parser("ver"); s.add_argument("id"); s.add_argument("--lineas", type=int, default=30)
