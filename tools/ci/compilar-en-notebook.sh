@@ -15,6 +15,8 @@
 #              sin mandarlo por la red y sin descomprimir. Sin tests (SOLO_PROGRAMA=1).
 #   versiones  lo mismo con varias versiones especializadas (ids separados por comas): cada
 #              una queda en su carpeta, al lado de la de prueba.
+#   cortafuegos  permite en el Firewall de Windows los programas de D:\ba-prueba-rendimiento
+#              (tools/ci/cortafuegos-notebook.ps1). Lo hacen solas compilar y versiones, al final.
 #   parar      corta la compilación en curso. No se pierde nada: `compilar` sigue de ahí.
 #   estado     qué hay compilado y si está compilando.
 #
@@ -178,8 +180,16 @@ mandar_tablero() {
     COPYFILE_DISABLE=1 tar -C "$t" -cf - . | en_wsl tablero
 }
 
+# Para que Windows no pregunte por cada programa nuevo. Pedido por el dueño de la PC, y solo para
+# esa carpeta.
+cortafuegos() {
+    en_windows "wsl -d $DISTRO -u root -- tee /mnt/d/ba-prueba-rendimiento/cortafuegos-notebook.ps1" \
+        <"$ROOT/tools/ci/cortafuegos-notebook.ps1" >/dev/null &&
+        en_windows 'powershell -NoProfile -ExecutionPolicy Bypass -File D:\ba-prueba-rendimiento\cortafuegos-notebook.ps1' </dev/null
+}
+
 compilar() {
-    local sha alla t0 versiones="${1:-}"
+    local sha alla t0 rc=0 versiones="${1:-}"
     simple "$CARPETA" "BA_NOTEBOOK_CARPETA"
     [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] || morir "hay cambios sin commitear: se compila un commit"
     sha="$(git -C "$ROOT" rev-parse HEAD)"
@@ -198,15 +208,20 @@ compilar() {
     fi
     mandar_tablero
     log "compilando $(git -C "$ROOT" rev-parse --short HEAD) en la PC, a $CARPETA"
-    en_wsl compilar "$sha" "$CARPETA" "${DIAG_ACOPLES:-1}" "${PERFILAR:-0}" "${SONDAS:-0}" "$versiones" </dev/null
+    en_wsl compilar "$sha" "$CARPETA" "${DIAG_ACOPLES:-1}" "${PERFILAR:-0}" "${SONDAS:-0}" "$versiones" </dev/null || rc=$?
+    # Aunque una versión haya fallado: las otras ya están en su carpeta.
+    case "$CARPETA" in
+    /mnt/d/ba-prueba-rendimiento/*) cortafuegos || log "no se pudieron poner las reglas del Firewall de Windows" ;;
+    esac
+    [ "$rc" = 0 ] || return "$rc"
     log "listo en $(($(date +%s) - t0)) s"
 }
 
 QUE="${1:-}"
 case "$QUE" in
-sembrar | compilar | versiones | parar | estado) ;;
+sembrar | compilar | versiones | cortafuegos | parar | estado) ;;
 ayudante) ayudante; exit 0 ;; # para revisarlo
-*) morir "uso: BA_NOTEBOOK=usuario@ip $0 sembrar [capa] | compilar | versiones <id,id> | parar | estado" ;;
+*) morir "uso: BA_NOTEBOOK=usuario@ip $0 sembrar [capa] | compilar | versiones <id,id> | cortafuegos | parar | estado" ;;
 esac
 : "${BA_NOTEBOOK:?falta BA_NOTEBOOK=usuario@ip (el SSH de Windows de la PC de pruebas)}"
 simple "$BA_NOTEBOOK" BA_NOTEBOOK
@@ -215,6 +230,7 @@ instalar_ayudante
 case "$QUE" in
 sembrar) sembrar "${2:-$(basename "$ROOT")-win}" ;;
 compilar) compilar ;;
+cortafuegos) cortafuegos ;;
 versiones) simple "${2:-}" "los ids de las versiones"; compilar "$2" ;;
 *) en_wsl "$QUE" </dev/null ;;
 esac
