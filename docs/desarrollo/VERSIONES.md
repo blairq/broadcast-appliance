@@ -140,8 +140,12 @@ lo revisa `tests/test_versiones.py`.
 
 ## El repositorio de una versión
 
-Su README muestra las capturas de `versiones/<id>/capturas/` (`inicio`, `trabajo`, `preparar` y `temas`,
-en `.png`; las que haya). Son del programa andando, no dibujos.
+Tiene README en inglés (`README.md`) y en español (`README.es.md`). El marco común está en
+`versiones/plantilla/lectura.<idioma>.md` y lo propio, en `versiones/<id>/lectura.<idioma>.md`: el lema, la
+bajada y el cuerpo. El nombre no se escribe: `{{nombre}}` y `{{corto}}` salen de `version.json`.
+
+Las capturas son del programa andando, no dibujos: `versiones/<id>/capturas/` (`inicio`, `trabajo` y `temas`,
+en `.png`) en español y `capturas/en/` en inglés. La que falta en inglés sale en español.
 
 `versiones/plantilla/` es el repositorio entero, para copiar:
 

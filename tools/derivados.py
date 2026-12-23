@@ -44,72 +44,52 @@ def derivados() -> dict:
     return out
 
 
-def _titulos() -> dict:
-    indice = RAIZ / "assets/idiomas/es/guias/escenarios/indice.json"
-    return {e["id"]: e["titulo"] for e in json.loads(indice.read_text(encoding="utf-8"))}
-
-
-def _para_que(v: dict) -> str:
-    """La primera línea de su interfaz: para quién es."""
-    f = RAIZ / "src/app/qml/interfaces" / f"{v['interfaz']}.qml"
-    return f.read_text(encoding="utf-8").splitlines()[0].removeprefix("// ")
-
-
-# Las capturas del programa andando: versiones/<id>/capturas/<archivo>.png (las que haya, en este orden).
+# El README de cada versión, por idioma: (archivo del repositorio, carpeta de capturas en ese idioma).
+IDIOMAS = {"en": ("README.md", "capturas/en"), "es": ("README.es.md", "capturas")}
+# Las capturas del programa andando (versiones/<id>/capturas/<archivo>.png) y qué se ve en cada una.
 CAPTURAS = {
-    "inicio": "Al abrir: elegís una plantilla o seguís con lo guardado.",
-    "trabajo": "Trabajando: lo que se ve y lo propio del oficio, en una pantalla.",
-    "preparar": "Preparar, paso a paso.",
-    "temas": "Los temas: se cambian con un toque.",
+    "inicio": {"en": "The start screen: templates, saved work and the assistant",
+               "es": "La pantalla de inicio: plantillas, lo guardado y el asistente"},
+    "trabajo": {"en": "At work: what the audience sees, the scenes below and the tools for the job on the sides",
+                "es": "Trabajando: lo que ve el público, las escenas abajo y lo propio del oficio a los costados"},
+    "temas": {"en": "The same start screen in another theme", "es": "La misma pantalla de inicio con otro tema"},
 }
 
 
-INTERFACES = RAIZ / "src/app/qml/interfaces"
+def _corto(v: dict) -> str:
+    """El nombre sin el del programa: «Broadcast Appliance Maestros» → «Maestros»."""
+    return v["nombre"].removeprefix("Broadcast Appliance ").strip()
 
 
-def _temas(v: dict) -> list[str]:
-    """Los nombres de los temas de su ventana (los de una interfaz propia, si los tiene)."""
-    propia = VERSIONES / v["id"] / f"{v['interfaz']}.qml"
-    qml = propia if propia.is_file() else INTERFACES / f"{v['interfaz']}.qml"
-    return re.findall(r'\{ id: "\w+", nombre: qsTr\("([^"]+)"\)', qml.read_text(encoding="utf-8")) if qml.is_file() else []
+def _captura(v: dict, cual: str, idioma: str) -> str:
+    """La imagen centrada: la de ese idioma o, si no está, la que haya. Vacío si no hay ninguna."""
+    for carpeta in (IDIOMAS[idioma][1], "capturas"):
+        if (VERSIONES / v["id"] / carpeta / f"{cual}.png").is_file():
+            return (f'<p align="center">\n  <img alt="{CAPTURAS[cual][idioma]}" src="{carpeta}/{cual}.png" width="860">\n</p>\n')
+    return ""
 
 
-def _capturas(v: dict) -> str:
-    hay = [(n, que) for n, que in CAPTURAS.items() if (VERSIONES / v["id"] / "capturas" / f"{n}.png").is_file()]
-    return "".join(f"\n![{que}](capturas/{n}.png)\n\n*{que}*\n" for n, que in hay)
+def readme(v: dict, idioma: str = "en") -> str:
+    """El marco común (plantilla/lectura.<idioma>.md) con lo propio (<id>/lectura.<idioma>.md).
 
-
-def readme(v: dict) -> str:
-    titulos = _titulos()
-    lista = "\n".join(f"- {titulos[p]}" for p in v["plantillas"])
-    temas = _temas(v)
-    detalle = f"\nTemas para elegir con un toque: {', '.join(temas[:-1])} y {temas[-1]}.\n" if len(temas) > 1 else ""
-    if v.get("asistente") == "elegir":
-        detalle += ("\nTrae un asistente al que se le pide en palabras. La primera vez se elige con qué anda: Claude o\n"
-                    "Antigravity con la cuenta de cada persona o, en «Avanzado», OpenCode o una clave de API.\n")
-    return f"""# {v["nombre"]}
-
-{_para_que(v)}
-{_capturas(v)}
-Es una versión de [Broadcast Appliance](https://github.com/blairq/broadcast-appliance): el mismo motor,
-con una ventana hecha para ese trabajo y solo lo que hace falta. Trae las plantillas de:
-
-{lista}
-{detalle}
-## Este repositorio
-
-No tiene el código del programa: dice cómo se arma esta versión. Lo genera `tools/derivados.py` del
-repositorio base a partir de `versiones/{v["id"]}/`, así que **los cambios se hacen allá**: lo que se
-edite acá se pisa.
-
-| Archivo | Qué es |
-|---|---|
-| `version.json` | el nombre, la ventana, qué módulos no trae y qué plantillas ofrece |
-| `BASE` | con qué versión de la base se compila; se actualiza sola cuando sale una nueva y pasa las pruebas |
-| `{WORKFLOW}` | compila y prueba para Windows y Linux; publicar es a mano |
-
-Software libre, GPL-3.0, como la base.
-"""
+    En lo propio, la primera línea es el lema y la segunda la bajada; el resto, el cuerpo. El nombre
+    nunca va escrito: sale de version.json ({{nombre}} y {{corto}}), así cambiarlo es cambiar un dato.
+    Arriba va la captura de trabajo si está sacada en los dos idiomas; si no, la de inicio.
+    """
+    lema, bajada, cuerpo = (VERSIONES / v["id"] / f"lectura.{idioma}.md").read_text(encoding="utf-8").split("\n", 2)
+    trabajo = (VERSIONES / v["id"] / "capturas/en/trabajo.png").is_file()
+    datos = {
+        "lema": lema, "bajada": bajada, "cuerpo": cuerpo.strip("\n") + "\n",
+        "portada": _captura(v, "trabajo" if trabajo else "inicio", idioma),
+        "inicio": _captura(v, "inicio", idioma) if trabajo else "",
+        "temas": _captura(v, "temas", idioma),
+        "nombre": v["nombre"], "corto": _corto(v), "repositorio": v["repositorio"],
+        "carpeta": v["repositorio"].split("/")[1],
+    }
+    t = (PLANTILLA / f"lectura.{idioma}.md").read_text(encoding="utf-8")
+    for _ in range(2):  # el cuerpo trae sus propias marcas
+        t = re.sub(r"\{\{(\w+)\}\}", lambda m: datos[m[1]], t)
+    return re.sub(r"\n{3,}", "\n\n", t)
 
 
 def workflow(v: dict, ci: str) -> str:
@@ -135,9 +115,10 @@ def armar(v: dict, carpeta: pathlib.Path, base: str = "", ci: str = "") -> None:
         for x in carpeta.iterdir():
             if x.name != ".git":
                 shutil.rmtree(x) if x.is_dir() else x.unlink()
-    shutil.copytree(VERSIONES / v["id"], carpeta, dirs_exist_ok=True)
+    shutil.copytree(VERSIONES / v["id"], carpeta, dirs_exist_ok=True, ignore=shutil.ignore_patterns("lectura.*.md"))
     shutil.copy(RAIZ / "LICENSE", carpeta / "LICENSE")
-    (carpeta / "README.md").write_text(readme(v), encoding="utf-8")
+    for idioma, (archivo, _) in IDIOMAS.items():
+        (carpeta / archivo).write_text(readme(v, idioma), encoding="utf-8")
     (carpeta / "BASE").write_text(fijada + "\n", encoding="utf-8")
     viejo.parent.mkdir(parents=True, exist_ok=True)
     viejo.write_text(workflow(v, ci), encoding="utf-8")

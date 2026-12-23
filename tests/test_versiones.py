@@ -190,7 +190,21 @@ def test_el_repositorio_se_arma_y_conserva_la_base(ident, tmp_path):
     assert json.loads((d / "version.json").read_text(encoding="utf-8")) == v
     flujo = (d / derivados.WORKFLOW).read_text(encoding="utf-8")
     assert "ci.yml@abc123" in flujo
-    assert (d / "LICENSE").is_file() and v["nombre"] in (d / "README.md").read_text(encoding="utf-8")
+    assert (d / "LICENSE").is_file() and not list(d.glob("lectura.*"))
+    for archivo, _ in derivados.IDIOMAS.values():
+        texto = (d / archivo).read_text(encoding="utf-8")
+        assert v["nombre"] in texto and "{{" not in texto
+        for ruta in re.findall(r'(?:src=|href=|\]\()"?((?!http|#)[^")\s]+)', texto):
+            assert (d / ruta).is_file(), f"{archivo}: {ruta}"
+
+
+@pytest.mark.parametrize("ident", DERIVADOS)
+def test_el_nombre_sale_de_version_json(ident):
+    """Lo propio del README usa las marcas: cambiar el nombre es cambiar version.json y nada más."""
+    v = DERIVADOS[ident]
+    for idioma in derivados.IDIOMAS:
+        assert v["nombre"] not in (derivados.VERSIONES / ident / f"lectura.{idioma}.md").read_text(encoding="utf-8")
+        assert "Tiza Nueva" in derivados.readme({**v, "nombre": "Tiza Nueva"}, idioma)
 
 
 def test_no_compilan_todos_a_la_misma_hora():

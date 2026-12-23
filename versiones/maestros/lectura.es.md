@@ -1,0 +1,38 @@
+Dales clase a los que están en el aula y a los que están en su casa, al mismo tiempo.
+Tu cámara, tus láminas y las preguntas de tus alumnos en una sola ventana, hecha para docentes.
+
+Dar una clase híbrida suele ser tener abiertos a la vez una videollamada, un visor de láminas, un grabador y
+un chat, con treinta personas esperándote. {{corto}} los junta. Elegís el tipo de clase, pasás un enlace y das
+la clase.
+
+## Qué podés hacer
+
+- **Sumar a los que están en su casa.** Abren un enlace en el navegador y entran con cámara y micrófono. No
+  instalan nada, y vos decidís quién pasa desde la sala de espera.
+- **Cambiar lo que ven todos con un clic.** Vos, tu PDF, el grupo entero o el alumno que pregunta. Cada vista
+  es una miniatura, así sabés qué vas a mostrar.
+- **Recibir preguntas sin perder el hilo.** Los alumnos las mandan y votan las que comparten. Vos las mostrás
+  en pantalla o las descartás.
+- **Grabar la clase para el que faltó.** La grabación queda en tu computadora. También podés transmitir en
+  vivo por YouTube.
+- **Pedir lo que necesitás con tus palabras.** «Armá una clase de 40 minutos sobre la célula», «Preparame un
+  repaso», «Mostrá otro ejemplo con una torta». El asistente incluido lo arma.
+
+## Arrancá con una clase armada, no con una pantalla vacía
+
+{{inicio}}
+
+| Plantilla | Para cuándo |
+|---|---|
+| **Clase híbrida** | Hay alumnos en el aula y otros en su casa |
+| **Clase grabada** | Vos y tus láminas, para compartir después |
+| **Taller** | Todos se ven y participan |
+| **Clase o charla online** | Con inscriptos, preguntas y material |
+
+Las clases que guardás aparecen en el inicio, listas para volver a abrirlas. Para preparar una, seis pasos te
+llevan desde los materiales hasta la grabación: preparar, probar, asistencia, dar la clase, preguntas y
+terminar.
+
+Cuatro temas cambian todo el aspecto con un clic: Recreo, Pizarrón, Cuaderno y Noche.
+
+{{temas}}
