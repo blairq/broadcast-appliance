@@ -734,7 +734,7 @@
 <context>
     <name>Marco</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/Marco.qml" line="+154"/>
+        <location filename="../src/app/qml/Marco.qml" line="+157"/>
         <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
         <translation>
             <numerusform>Alcanza para ~%n minuto de grabación a este bitrate. ¿Grabar igual?</numerusform>
@@ -1278,7 +1278,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>Preguntas</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Preguntas.qml" line="+45"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Preguntas.qml" line="+65"/>
         <source>%n voto</source>
         <translation>
             <numerusform>%n voto</numerusform>

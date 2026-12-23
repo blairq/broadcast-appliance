@@ -120,6 +120,7 @@ def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
         assert (QML / archivo).is_file(), q
         assert archivo not in faltan, f"{ident} no trae {q}"
         assert nombre.lower() not in tarjetas or clase != "tarjeta", f"{ident} tiene apagada la tarjeta {nombre}"
+        assert clase != "trabajo" or not PIEZAS_DE_TRABAJO.get(nombre, {""}) <= _afuera(v), f"{ident} no llena {q}"
 
 
 # Los módulos que llenan cada pieza de la pantalla de trabajo: hace falta alguno prendido.
