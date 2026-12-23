@@ -15,7 +15,8 @@ import BA
 
 Popup {
     id: dlg
-    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, grabar}
+    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, grabar, caras}
+    /// `caras`: ofrece tapar las caras acá mismo (interfaces/trabajo/Rostros.qml), antes de salir y en vivo.
     property var datos: ({})
     readonly property var vivos: Studio.cuentas.vivos
     readonly property bool enVivo: Studio.aire.transmitiendo
@@ -180,6 +181,12 @@ Popup {
                 GlassButton { compact: true; text: qsTr("+ Otro (servidor y clave)"); onClicked: nuevoDestino.open() }
             }
             Rectangle { Layout.fillWidth: true; height: 1; color: Theme.glassBorder }
+            Loader {
+                active: dlg.datos.caras === true
+                visible: active
+                Layout.fillWidth: true
+                Component.onCompleted: if (active) setSource("../interfaces/trabajo/Rostros.qml", { compacto: true })
+            }
 
             // --- Antes: con qué empieza ------------------------------------------------------
             ColumnLayout {

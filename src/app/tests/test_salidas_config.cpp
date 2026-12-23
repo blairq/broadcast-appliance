@@ -171,6 +171,23 @@ int main() {
         CHECK(salidas::leerAlAire(json{{"salidas", {{"b", {{"streaming", true}}}}}}).de("b").destinos.empty(),
               "sin `destinos` (de antes): ninguno");
     }
+    {
+        // Ocultar rostros en una salida: se cambia de a poco, y un dato malo no toca lo guardado.
+        salidas::Lista l = salidas::leer(json::object());
+        CHECK(l.salidas.front().cuidado.empty(), "caras: de fábrica, sin tocar");
+        CHECK(salidas::editar(l, "principal", json{{"cuidado", {{"modo", "tapar"}, {"ver", {"Docente"}}, {"detalle", 2}}}}).empty(),
+              "caras: se prende en la por omisión");
+        CHECK(salidas::editar(l, "principal", json{{"cuidado", {{"grabacion", true}}}}).empty(), "caras: y después la grabación");
+        json c = salidas::leer(salidas::aJson(l)).salidas.front().cuidado;
+        CHECK(c.value("modo", "") == "tapar" && c.value("grabacion", false) && c["ver"] == json::array({"Docente"}) && c.value("detalle", 0) == 2,
+              "caras: se guarda y vuelve todo");
+        for (const json& malo : {json{{"modo", "quizas"}}, json{{"color", "rojo"}}, json("tapar")})
+            CHECK(!salidas::editar(l, "principal", json{{"cuidado", malo}}).empty() && l.salidas.front().cuidado == c,
+                  "caras: un dato malo avisa y sigue tapando como estaba");
+        // Lo escrito a mano con un error no deja la salida destapada por sorpresa.
+        const json raro = salidas::cuidadoDeJson(json::object(), json{{"modo", "tapar"}, {"estilo", "nada"}});
+        CHECK(raro.value("modo", "") == "tapar", "caras: un estilo que no existe no apaga nada");
+    }
     std::printf(fallas == 0 ? "TODO OK\n" : "%d FALLAS\n", fallas);
     return fallas == 0 ? 0 : 1;
 }

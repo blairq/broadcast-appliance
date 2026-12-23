@@ -39,7 +39,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 
 <!-- registro: lo genera tools/docs/mcp-inventario.py --desde-codigo; no se edita a mano -->
 
-**866 herramientas** en 57 categorías: 289 de lectura, 508 de escritura, 50 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
+**867 herramientas** en 57 categorías: 289 de lectura, 508 de escritura, 51 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
 
 | Categoría | Herramientas | Lectura | Escritura | Aire | Interfaz |
 |---|---:|---:|---:|---:|---:|
@@ -90,7 +90,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 | Registro (`registro`) | 5 | 2 | 3 | 0 | 0 |
 | Personas y rostros (`rostros`) | 10 | 5 | 5 | 0 | 0 |
 | Conferencia (videollamada con invitados) (`sala`) | 56 | 23 | 29 | 4 | 0 |
-| Salidas (`salidas`) | 24 | 6 | 13 | 5 | 0 |
+| Salidas (`salidas`) | 25 | 6 | 13 | 6 | 0 |
 | Banca virtual (sesión remota) (`sesion`) | 19 | 5 | 14 | 0 | 0 |
 | Sistema (`sistema`) | 14 | 5 | 8 | 1 | 0 |
 | Tiempos del pipeline (`tiempos`) | 10 | 6 | 4 | 0 | 0 |
@@ -131,6 +131,7 @@ Las de **aire** (con la transmisión o la grabación andando, si las pide algo a
 | `linea_reenganchar` | siempre | vuelve a poner al aire la escena del paso |
 | `linea_repetir` | siempre | vuelve a entrar el paso al aire |
 | `linea_soltar` | siempre | suelta el HOLD tras un corte: lo que se pasó de hora entra solo |
+| `ocultar_rostros` | siempre | cambia qué caras se ven en lo que se transmite |
 | `participant_kick` | siempre | saca a un invitado de la conferencia |
 | `participant_talk` | siempre | abre o cierra el micrófono de un invitado |
 | `preview_al_aire` | siempre | pasa el preview al aire |
@@ -258,6 +259,9 @@ DSK (`dsk_*`), `banca_al_aire`, `foto_programa`, y las de escenas que toman «la
 escena al aire» cuando no se les dice `scene` (pasales `scene`). Las de audio
 que ya usaban `salida` para otra cosa (`audio_patch`, `audio_output_set`,
 `video_cable`) no cambian.
+
+`ocultar_rostros` tapa las caras en lo que se transmite por una salida
+([OCULTAR-ROSTROS](OCULTAR-ROSTROS.md)).
 
 ## Conectar las cuentas (YouTube, Twitch, Facebook)
 

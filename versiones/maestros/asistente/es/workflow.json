@@ -106,7 +106,7 @@
             "docente"
           ],
           "pantalla": "Preparar",
-          "que": "La dirección confirma qué familias autorizaron la imagen de sus hijos y si la clase se puede grabar o transmitir. Si falta un permiso, la cámara toma solo al docente y al pizarrón, y al alumno que pregunta no se lo muestra.",
+          "que": "La dirección confirma qué familias autorizaron la imagen de sus hijos y si la clase se puede grabar o transmitir. Si falta un permiso, la cámara toma solo al docente y al pizarrón, y al alumno que pregunta no se lo muestra. Si la clase sale por YouTube, además se pueden tapar las caras.",
           "toca": "Nada en el programa: es un acuerdo escrito de la escuela.",
           "resultado": "El docente sabe, antes de empezar, a quién no puede mostrar.",
           "comprueba": "La dirección lo dejó por escrito. El programa no pide ni controla permisos."
@@ -165,6 +165,18 @@
           "toca": "«Copiar el enlace» en «¿Está todo listo?».",
           "resultado": "El alumno toca el enlace y entra desde el navegador del celular, sin instalar nada.",
           "comprueba": "Probalo con tu celular, con los datos y sin el wifi de la escuela: aparecés en «En casa»."
+        },
+        {
+          "id": "caras",
+          "nombre": "Tapar las caras, si la clase se transmite",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Si transmitís",
+          "que": "Solo si se transmite y falta algún permiso. El programa tapa todas las caras en lo que sale por YouTube y vos elegís qué cámara queda sin tapar, por ejemplo la que te muestra solo a vos. En el aula y para los que entran por el enlace se ve igual que siempre.",
+          "toca": "«Tapar las caras en la transmisión» y, abajo, tu cámara. Si querés, «Taparlas también en la grabación».",
+          "resultado": "YouTube recibe la clase con las caras de los chicos tapadas.",
+          "comprueba": "En «Así se ve afuera», las caras están tapadas: pedile a uno que se pare al fondo y a otro que se ponga de costado. No es infalible y no reemplaza el permiso. Si una cara lejana queda a la vista, prendé «Buscar también caras lejanas»; si sigue, mostrá solo al docente y el pizarrón."
         },
         {
           "id": "transmision_prueba",
@@ -234,6 +246,18 @@
           "toca": "«Siguiente lámina», o la miniatura de la escena.",
           "resultado": "El curso sigue el tema y el docente ve cuál viene.",
           "comprueba": "El tema en curso está marcado en «Temas». Preguntale a uno de los que están en su casa si se lee la letra más chica."
+        },
+        {
+          "id": "pizarron",
+          "nombre": "Guardar lo que quedó en el pizarrón",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Antes de borrar, sacarle una foto con la cámara del aula. Tarda unos cinco segundos: quien se mueve por delante no sale. La primera vez se marcan las esquinas y queda para las próximas.",
+          "toca": "«Foto del pizarrón», «Sacar la foto» y, si se lee bien, «Sumarla a la clase».",
+          "resultado": "El pizarrón, derecho y con la luz pareja, en el tema que se está dando. El que faltó lo ve en la página.",
+          "comprueba": "Dice que el curso ya la ve y en qué tema quedó. Mirá que no se vea ningún alumno: el que se queda quieto sí sale."
         },
         {
           "id": "palabra",
@@ -325,7 +349,7 @@
           ],
           "pantalla": "Salir en vivo",
           "que": "Solo si se transmite. Mirar el botón al cambiar de tema. Si hay ayudante, mira el celular. El docente no lee el chat de YouTube: las preguntas entran por la clase.",
-          "toca": "El botón «En vivo», que muestra el destino.",
+          "toca": "El botón «En vivo», que muestra el destino. Ahí mismo está «Tapar las caras en la transmisión».",
           "resultado": "Un problema se ve antes de que lo avise una familia.",
           "comprueba": "El botón está rojo, no amarillo, y el destino dice «en vivo»."
         }

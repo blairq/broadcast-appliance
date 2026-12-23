@@ -141,6 +141,7 @@ void Cuidado::tic() {
 json Cuidado::foto() const {
     json j = ultimo_;
     if (pipeline_ == nullptr) j["estado"] = "caido", j["motivo"] = error_;
+    if (j.value("motivo", std::string()) == "el detector no da abasto") j["motivo"] = traducir("motor", "la computadora no llega a mirar a tiempo");
     if (!j.contains("estado")) j["estado"] = "entero", j["motivo"] = traducir("motor", "está arrancando");
     j["tapar"] = ajustes_.value("tapar", true);
     j["productor"] = productor();

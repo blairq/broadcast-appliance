@@ -150,7 +150,9 @@ QtObject {
     }
     property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }],
         plantillas: [], papelera: [], copia: {} })
-    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [] })
+    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [], filasLista: [{ id: "principal", porOmision: true, cuidado: {} }],
+                             cuidar: (id, c) => studio.anotar("caras:" + JSON.stringify(c)) })
+    property var inputs: ({ videoInputs: [] })
     property var cuentas: ({ vivos: { porSalida: {}, revisarUi: () => {} } })
     property QtObject linea: QtObject {
         property var escaleta: []
