@@ -825,7 +825,28 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .camaras = imagen_->camaras(),
         .plugins = [this]() { return plugins_.get(); },
         .evento = evento_.get(),
-        .archivosDeSesion = [this]() { return asistente_->flujos().archivosDeSesion(); }});
+        .archivosDeSesion = [this]() { return asistente_->flujos().archivosDeSesion(); },
+        .pausarTranscripcion = [this](bool si) { asistente_->flujos().pausar(si); },
+        .video = [this]() -> nlohmann::json {
+            const std::string id = cuentas_->paraLaWeb()["youtube"].value("liveId", std::string());
+            if (id.empty() || aire_->enVivoDesdeMs() <= 0) return nlohmann::json::object();
+            return {{"id", id}, {"desde_ms", static_cast<std::int64_t>(aire_->enVivoDesdeMs())}};
+        },
+        .carpetaWeb = [this]() {
+            const QVariantMap w = evento_->webVm().web();
+            return w.value("hay").toBool() ? w.value("carpeta").toString() : QString();
+        }});
+    connect(&evento_->webVm(), &WebEventoViewModel::webChanged, asamblea_.get(), &AsambleaViewModel::escribirDecisiones);
+    asamblea_->escribirDecisiones();
+    oficio_->ponerExterno("expedientes", [this]() {
+        nlohmann::json v = asamblea_->expedientesPublico();
+        v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString());
+        return v;
+    });
+    // La página cuenta la sesión en el momento (sin cambios en lo que se ve, no se reenvía).
+    connect(&asamblea_->sesion(), &asamblea::Sesion::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
+    connect(&asamblea_->ordenDelDia(), &asamblea::OrdenDelDia::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
+    connect(&asamblea_->quorum(), &asamblea::Quorum::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     connect(asamblea_.get(), &AsambleaViewModel::notify, this, &StudioViewModel::notify);
     connect(asamblea_->sesionRemota(), &asamblea::SesionRemota::cambio, app_.get(), &AppViewModel::revisar);
     bus_->suscribir("#", [this](const std::string& t, const nlohmann::json& d) {
@@ -1430,6 +1451,7 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     if (m.grabaDesdeMs != 0)
         if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
     m.azar = QRandomGenerator::global()->generate();
+    m.tema = uiValor("equipo.tema").toString().toStdString();
     m.medianoche = [huso](const std::string& dia) -> std::int64_t {
         const QDate d = QDate::fromString(QString::fromStdString(dia), QStringLiteral("yyyy-MM-dd"));
         return d.isValid() ? QDateTime(d, QTime(0, 0), huso).toMSecsSinceEpoch() : 0;

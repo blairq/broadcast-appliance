@@ -59,6 +59,7 @@ json vacio() {
             {"constituida", nullptr},
             {"cerrada", nullptr},
             {"movimientos", json::array()},
+            {"votando", nullptr}, // la que está abierta en la urna: {asunto, votaron, presentes}
             {"ensayoHastaMs", 0},
             {"asuntos", json::array()}};
 }
@@ -587,6 +588,7 @@ std::string asunto(json& d, const json& a) { // lo que se trata: antes se carga,
 /// La urna cerró: el resultado va a su asunto (el de `regla.asunto`; si no lo dice, uno nuevo).
 std::string votacion(json& d, const json& a, const Momento& m) {
     const json v = a.value("votacion", json::object());
+    d["votando"] = nullptr;
     if (!v.is_object() || texto(v, "modo") != "formal" || logico(v, "abierta") || !logico(v, "vinculante", true))
         return traducir("oficio", "Solo va al acta una votación formal ya cerrada.");
     if (largo(v, "desdeMs") > 0 && largo(v, "desdeMs") <= largo(d, "ensayoHastaMs")) return {}; // la del ensayo
@@ -720,6 +722,13 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         return {};
     }
     if (accion == "votacion") return votacion(d, a, m);
+    if (accion == "votando") { // cuántos van, nunca qué: eso no lo dice nadie hasta que cierra
+        if (texto(a, "asunto").empty())
+            d["votando"] = nullptr;
+        else
+            d["votando"] = {{"asunto", texto(a, "asunto")}, {"votaron", std::max(0, entero(a, "votaron"))}, {"presentes", std::max(0, entero(a, "presentes"))}};
+        return {};
+    }
     if (accion == "desempatar") {
         json* x = pedirPorId(d["asuntos"], a, e);
         if (x == nullptr) return e;
@@ -764,7 +773,7 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         for (json& x : d["asuntos"])
             x["estado"] = "pendiente", x["resultado"] = "", x["veredicto"] = "", x["elegido"] = "", x["votos"] = nullptr,
             x["votacion"] = nullptr, x["anteriores"] = json::array();
-        d["enSegunda"] = false, d["constituida"] = nullptr, d["cerrada"] = nullptr, d["movimientos"] = json::array();
+        d["enSegunda"] = false, d["constituida"] = nullptr, d["cerrada"] = nullptr, d["movimientos"] = json::array(), d["votando"] = nullptr;
         d["ensayoHastaMs"] = m.ahoraMs;
         return {};
     }
@@ -969,10 +978,12 @@ json vista(const json& d, const Momento& m) {
             {"enSegunda", segunda},
             {"constituida", constituida},
             {"cerrada", !d["cerrada"].is_null()},
+            {"votando", d["votando"]},
             {"asuntos", publicos},
             {"lugar", texto(d["mesa"], "lugar")},
             {"privado",
              {{"miembros", miembros},
+              {"tema", m.tema},
               {"asuntos", privados},
               {"estatuto", d["estatuto"]},
               {"voto", c.voto},
@@ -991,6 +1002,51 @@ json vista(const json& d, const Momento& m) {
               {"avisos", avisos(c, q)},
               {"siguiente", siguiente(d, q, tocaSegunda)},
               {"urna", urna(c)}}}};
+}
+
+/// Los colores del tablero, de los temas de la ventana (qml/interfaces/Asambleas.qml): tests/test_tablero_asambleas.py
+/// comprueba que sigan siendo los mismos.
+json coloresDelTablero(const std::string& tema) {
+    const auto son = [](const char* fondo, const char* tinta, const char* tenue, const char* linea, const char* acento, const char* si, const char* no) {
+        return json{{"fondo", fondo}, {"tinta", tinta}, {"tenue", tenue}, {"linea", linea}, {"acento", acento}, {"si", si}, {"no", no}, {"abstencion", tenue}};
+    };
+    if (tema == "barrio") return son("#ffffff", "#12292c", "#4d6467", "#d0e3e4", "#1b6d75", "#1d7a3e", "#b3261e");
+    if (tema == "cooperativa") return son("#fdfdf9", "#1b2a17", "#566650", "#d6e3cf", "#2f6b35", "#2f6b35", "#b3261e");
+    if (tema == "noche") return son("#171212", "#f8efed", "#bcaaa7", "#453130", "#ff8a6b", "#6fd08c", "#ff7a6b");
+    return son("#ffffff", "#241414", "#6a5252", "#e6d8d6", "#1b2a49", "#1d7a3e", "#c22f1d");
+}
+
+/// El tablero de la votación (assets/graficos/tablero-votacion): la que está abierta, o la última que cerró.
+/// Los nombres de quién votó qué no van: un vecino no es un funcionario.
+json tablero(const json& v) {
+    const json& priv = v["privado"];
+    const json& votando = v["votando"];
+    const std::string abierto = votando.is_object() ? texto(votando, "asunto") : std::string();
+    const json* x = nullptr;
+    for (const json& a : priv["asuntos"]) {
+        if (!abierto.empty() ? texto(a, "id") == abierto : a["votacion"].is_object() && (x == nullptr || largo(a["votacion"], "desdeMs") > largo((*x)["votacion"], "desdeMs"))) x = &a;
+    }
+    if (x == nullptr) return {{"ocultar", "tablero-votacion"}};
+    const bool propuesta = texto(*x, "tipo") != "eleccion";
+    json t{{"asunto", (*x)["titulo"]}, {"mayoria", propuesta ? llenar(traducirEvento("oficio", "Para aprobar: %1"), {mayoriaTexto(texto(*x, "mayoria"))}) : std::string()},
+           {"resultado", ""}, {"aprobado", ""}, {"afirmativos", ""}, {"negativos", ""}, {"abstenciones", ""}, {"opciones", ""}, {"votos", ""},
+           {"votaron", abierto.empty() ? 0 : entero(votando, "votaron")}, {"habilitados", abierto.empty() ? 0 : entero(votando, "presentes")},
+           {"temaVersion", texto(priv, "tema")}, {"colores", coloresDelTablero(texto(priv, "tema"))},
+           {"textos", {{"votacion", traducirEvento("oficio", "Votación")}, {"si", traducirEvento("oficio", "A favor")}, {"no", traducirEvento("oficio", "En contra")},
+                       {"abstencion", traducirEvento("oficio", "Abstenciones")}, {"votaron", traducirEvento("oficio", "Votaron %1 de %2")},
+                       {"votos", traducirEvento("oficio", "%1 votos")}, {"decimal", T("1,5").substr(1, 1)}}}};
+    if (abierto.empty()) {
+        const json& cerrada = (*x)["votacion"];
+        const std::string veredicto = texto(*x, "veredicto");
+        t["resultado"] = texto(*x, "resultado");
+        t["aprobado"] = veredicto == "aprobado" ? "si" : veredicto == "rechazado" ? "no" : "";
+        t["votaron"] = entero(cerrada, "votaron"), t["habilitados"] = entero(cerrada, "presentes");
+        if (propuesta && !logico(cerrada, "ponderada") && (*x)["votos"].is_object())
+            t["afirmativos"] = (*x)["votos"]["si"], t["negativos"] = (*x)["votos"]["no"], t["abstenciones"] = (*x)["votos"]["abstenciones"];
+        else // con el peso, que es lo que decide; sin él si diría quién votó (elPesoDelata)
+            t["opciones"] = cerrada.value("resultado", json::array());
+    }
+    return {{"grafico", "tablero-votacion"}, {"valores", t}};
 }
 
 // Los gráficos se vuelven a mostrar cuando cambia un valor. Por eso el de quórum no lleva la cuenta al
@@ -1012,6 +1068,7 @@ json rotulos(const json& v) {
         if (texto(x, "estado") == "actual")
             salen.push_back({{"grafico", "punto-orden-del-dia"}, {"valores", {{"n", std::to_string(n)}, {"titulo", x["titulo"]}}}});
     }
+    salen.push_back(tablero(v));
     return salen;
 }
 
@@ -1271,6 +1328,7 @@ json acciones() {
             {"votacion", "votacion: la votación formal cerrada, como la devuelve votacion_recuento"},
             {"desempatar", "id, aFavor (o elegido, en una elección), como: quién y por qué regla"},
             {"anular", "id del asunto, motivo: va al acta"},
+            {"votando", "asunto, votaron, presentes: la votación abierta (lo manda el programa)"},
             {"cerrar", "termina la asamblea"},
             {"quitar", "id"},
             {"todos_afuera", "después del ensayo: borra llegadas y resultados; quedan la lista, los poderes, las reglas y los asuntos"},

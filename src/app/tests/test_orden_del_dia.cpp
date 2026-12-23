@@ -51,7 +51,14 @@ int main(int argc, char** argv) {
     bus.publicar("oradores/al_aire", {{"nombre", "Ana Pérez"}, {"banca", "3"}});
     esperar(1300);
     CHECK(od.punto(2, "en_tratamiento", "").empty(), "el 2 en tratamiento");
-    CHECK(od.puntos()[0]["estado"] == "votado", "el anterior pasa a votado");
+    CHECK(od.puntos()[0]["estado"] == "tratado", "el anterior, sin votación, queda tratado (no votado)");
+    od.resultados({{1, "Aprobado, 8 a 3"}});
+    CHECK(od.puntos()[0]["estado"] == "votado" && od.puntos()[0]["resultado"] == "Aprobado, 8 a 3", "con su resultado, votado");
+    od.resultados({});
+    CHECK(od.puntos()[0]["estado"] == "tratado" && od.puntos()[0]["resultado"] == "", "se anuló: vuelve a tratado");
+    CHECK(od.editar(2, {{"autor", "Bloque A"}, {"mayoria", "tres_cuartos_miembros"}}).empty() &&
+              od.puntos()[1]["autor"] == "Bloque A", "los datos de un punto");
+    CHECK(!od.editar(2, {{"mayoria", "rara"}}).empty(), "una mayoría que no existe, no");
     esperar(1200);
     bus.publicar("oradores/al_aire", json::object());
     const json tp = od.tiemposPalabra(json::array({{{"nombre", "Remoto"}, {"segundos", 40}}}));
@@ -80,6 +87,10 @@ int main(int argc, char** argv) {
         asamblea::OrdenDelDia otra(dir.path().toStdString(), bus);
         CHECK(otra.puntos().size() == 2, "queda guardado");
     }
+    od.volverAlComienzo();
+    CHECK(od.puntos().size() == 2 && od.puntos()[1]["estado"] == "pendiente" && od.puntos()[0]["inicio_ms"] == 0 &&
+              od.puntos()[1]["resultado"] == "" && od.actual().empty() && od.anexoActa(json::array()).find("Uso de la palabra") == std::string::npos,
+          "después de un ensayo, los mismos puntos sin tratar");
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);
     return g_fallas ? 1 : 0;
 }

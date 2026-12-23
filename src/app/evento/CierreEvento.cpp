@@ -89,7 +89,7 @@ std::string shaDeArchivo(const fs::path& p, const std::atomic<bool>* cancelar, b
 const std::vector<std::string>& CierreEvento::archivosAsamblea() {
     static const std::vector<std::string> a{"orden-del-dia.json", "quorum.json",       "votaciones-oficiales.json",
                                             "cuerpo.json",        "sesion-remota.json", "conferencia.json",
-                                            "seguir-microfono.json"};
+                                            "seguir-microfono.json", "sesion-cuerpo.json"};
     return a;
 }
 

@@ -224,7 +224,7 @@ bool AireDurable::restaurarPlacas(const salidas::AlAire& aire) {
     for (const auto& [id, s] : aire.salidas) {
         if (!s.placa.puesta() || !rt_.motorPropio().existeSalida(id)) continue;
         const std::string salida = id == salidas::kPorOmision ? std::string() : id;
-        if (s.placa.placa && !rt_.motorPropio().placa(true, s.placa.texto, s.placa.imagen, 0, salida))
+        if (s.placa.placa && !rt_.motorPropio().placa(true, s.placa.texto, s.placa.imagen, 0, salida, s.placa.placaAudio))
             ba::diag::registro().linea(ba::diag::Nivel::Error, "arranque", 0,
                                        ba::i18n::llenar(ba::i18n::traducir("arranque", "la placa de la salida «%1» no volvió: %2"),
                                                         {id, rt_.motorPropio().lastError()}));

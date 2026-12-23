@@ -151,7 +151,7 @@ void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos
     Sesion s("acreditacion");
     const auto valores = [&](const std::string& grafico) {
         for (const json& r : s.o->rotulos(s.v()))
-            if (r["grafico"] == grafico) return r["valores"];
+            if (r.value("grafico", std::string()) == grafico) return r["valores"];
         return json();
     };
     CHECK(s.o->rotulos(s.v()).empty(), "sin lista, nada en la escena");
@@ -168,6 +168,17 @@ void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos
     CHECK(valores("quorum") == con, "el que llega tarde no hace entrar el gráfico de nuevo");
     s("tratar", {{"id", "a2"}});
     CHECK(valores("punto-orden-del-dia")["n"] == "2" && valores("punto-orden-del-dia")["titulo"] == "Arreglo del techo", "el asunto que se trata");
+    CHECK(valores("tablero-votacion").is_null(), "sin ninguna votación, el tablero no sale");
+    s("votando", {{"asunto", "a2"}, {"votaron", 2}, {"presentes", 3}});
+    const json va = valores("tablero-votacion");
+    CHECK(va["asunto"] == "Arreglo del techo" && va["votaron"] == 2 && va["habilitados"] == 3 && va["resultado"] == "" && va["opciones"] == "", "abierta: cuántos van, no qué");
+    CHECK(s.v()["votando"]["votaron"] == 2, "lo mismo en la página");
+    json v = cerrada(70, 2, 1, 0, 3, 3, s.v()["privado"]["asuntos"][1]["regla"]);
+    v["ponderada"] = true, v["presentesPeso"] = 100, v["podianPeso"] = 100;
+    v["resultado"][0]["peso"] = 70, v["resultado"][1]["peso"] = 30, v["resultado"][2]["peso"] = 0;
+    CHECK(s("votacion", {{"votacion", v}}) && s.v()["votando"].is_null(), "cerró");
+    const json ya = valores("tablero-votacion");
+    CHECK(ya["resultado"] == "Aprobado" && ya["aprobado"] == "si" && ya["opciones"][0]["peso"] == 70 && ya["votos"] == "", "el resultado con su peso y sin nombres");
 }
 
 void actaYPrivacidad() {

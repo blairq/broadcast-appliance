@@ -60,7 +60,8 @@
       h("b.num", String(f[1] || 0), pesa && h("small", numero(f[2]) + " %")))),
       a.pesoReservado && h("p.tenue", t("Se decidió por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.")));
   }
-  function pendiente(a, fin) {
+  function pendiente(a, fin, d) {
+    if (d.votando && d.votando.asunto === a.id && !fin) return llenar(t("Se está votando: votaron %1 de %2."), d.votando.votaron, d.votando.presentes);
     if (a.estado === "actual") return t("Ahora");
     if (fin) return t("No se trató");
     if (a.tipo === "informe") return t("Se informa, no se vota");
@@ -71,7 +72,7 @@
     const fin = termino(e, d);
     return asuntos(d).length ? h("ol.asuntos", asuntos(d).map((a) => h("li" + (a.estado === "actual" && !fin ? ".actual" : ""),
       h("div.asunto", h("h3", a.titulo),
-        a.resultado ? h("p.veredicto" + (/^(aprobado|rechazado|empate)$/.test(a.veredicto) ? "." + a.veredicto : ""), a.resultado) : h("p.tenue", pendiente(a, fin)),
+        a.resultado ? h("p.veredicto" + (/^(aprobado|rechazado|empate)$/.test(a.veredicto) ? "." + a.veredicto : ""), a.resultado) : h("p.tenue", pendiente(a, fin, d)),
         cuenta(a))))) : null;
   }
 

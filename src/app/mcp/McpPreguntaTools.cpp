@@ -176,12 +176,14 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
         t.clase = Clase::Escritura;
         t.description = QT_TRANSLATE_NOOP("mcp", "Las reglas del cuerpo: `miembros` (cuantos lo integran; 0 = los del padron con voto), `minimo` para sesionar "
                         "(\"mitad_mas_uno\" o un numero) y la `mayoria` de fabrica para aprobar (simple, absoluta, "
-                        "dos_tercios_presentes, dos_tercios_miembros). Sin argumentos, las muestra.");
+                        "absoluta_miembros, dos_tercios_presentes, dos_tercios_miembros, tres_cuartos_presentes, "
+                        "tres_cuartos_miembros). Sin argumentos, las muestra.");
         t.inputSchema = {{"type", "object"},
                          {"properties",
                           {{"miembros", {{"type", "integer"}, {"minimum", 0}}},
                            {"minimo", {{"description", QT_TRANSLATE_NOOP("mcp", "\"mitad_mas_uno\" o un numero")}}},
-                           {"mayoria", {{"type", "string"}, {"enum", {"simple", "absoluta", "dos_tercios_presentes", "dos_tercios_miembros"}}}}}}};
+                           {"mayoria", {{"type", "string"}, {"enum", {"simple", "absoluta", "absoluta_miembros", "dos_tercios_presentes",
+                                                                 "dos_tercios_miembros", "tres_cuartos_presentes", "tres_cuartos_miembros"}}}}}}};
         t.run = [&vm](const json& a, Done done) {
             if (!a.empty())
                 if (const std::string e = vm.quorum().setRegla(a); !e.empty()) return done(ToolResult::error(e));
@@ -208,21 +210,32 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
         t.description = QT_TRANSLATE_NOOP("mcp", "El resultado OFICIAL (el del tablero del recinto o el que lee Secretaria), que es el que va al "
                         "acta: `asunto`, `afirmativos`, `negativos`, `abstenciones` (o `csv` nominal «nombre;voto» por "
                         "linea), `mayoria` (si no, la de quorum_regla) y `punto` del orden del dia. Calcula si se aprobo "
-                        "y lo publica en el bus (sesion/votacion). La urna del publico es otra cosa (consulta).");
+                        "y lo publica en el bus (sesion/votacion). `desempate`: el voto de quien preside si empato. Con "
+                        "`anular` (1 = la primera) y `motivo` deja sin efecto una mal cargada: queda en el acta "
+                        "con su motivo. La urna del publico es otra cosa (consulta).");
         t.inputSchema = {{"type", "object"},
-                         {"required", {"asunto"}},
                          {"properties",
                           {{"asunto", {{"type", "string"}}},
+                           {"anular", {{"type", "integer"}, {"minimum", 1}}},
+                           {"motivo", {{"type", "string"}}},
+                           {"desempate", {{"type", "string"}, {"enum", {"afirmativo", "negativo"}}}},
                            {"afirmativos", {{"type", "integer"}, {"minimum", 0}}},
                            {"negativos", {{"type", "integer"}, {"minimum", 0}}},
                            {"abstenciones", {{"type", "integer"}, {"minimum", 0}}},
                            {"presentes", {{"type", "integer"}, {"minimum", 0}}},
                            {"csv", {{"type", "string"}}},
-                           {"mayoria", {{"type", "string"}, {"enum", {"simple", "absoluta", "dos_tercios_presentes", "dos_tercios_miembros"}}}},
+                           {"mayoria", {{"type", "string"}, {"enum", {"simple", "absoluta", "absoluta_miembros", "dos_tercios_presentes",
+                                                                 "dos_tercios_miembros", "tres_cuartos_presentes", "tres_cuartos_miembros"}}}},
                            {"punto", {{"type", "integer"}, {"minimum", 1}}}}}};
         t.run = [&vm](const json& a, Done done) {
             // Por el modelo de votaciones: a Quórum y al bus, como la central y los celulares.
             if (vm.votaciones() == nullptr) return done(ToolResult::error(ba::i18n::traducir("mcp", "Las votaciones de la asamblea no están disponibles.")));
+            if (a.contains("anular")) {
+                const std::string e = vm.quorum().anular(a.value("anular", 0), a.value("motivo", std::string()));
+                if (!e.empty()) return done(ToolResult::error(e));
+                return done(ToolResult().data({{"votaciones", vm.quorum().oficiales()}}));
+            }
+            if (a.value("asunto", std::string()).empty()) return done(ToolResult::error(ba::i18n::traducir("mcp", "Falta el asunto que se voto.")));
             const json r = vm.votaciones()->cargarOficial(a);
             if (r.contains("error")) return done(ToolResult::error(r.value("error", std::string())));
             done(ToolResult().text(ba::i18n::llenar(r.value("aprobado", false) ? ba::i18n::traducir("mcp", "APROBADO: %1 a %2") : ba::i18n::traducir("mcp", "RECHAZADO: %1 a %2"),
