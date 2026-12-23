@@ -24,6 +24,9 @@ Item {
     property int minuto: 0
     property string fecha: ""               ///< «2026-10-24», solo con tipo «fecha»
     property bool automatico: false
+    property string descripcion: ""         ///< lo que se lee debajo del video
+    /// La persona dijo que este proyecto es el de todas las semanas (no solo que nadie dijo nada).
+    property bool deSiempre: false
 
     property string url: ""
     property string cuando: ""              ///< el inicio (ISO) del vivo que quedó armado
@@ -33,6 +36,7 @@ Item {
     property string paso: ""
     property string error: ""
     signal listo()
+    signal guardado()
 
     readonly property bool facebookCerrado: plataforma === "facebook" && privacidad !== "public"
 
@@ -40,7 +44,9 @@ Item {
         const de = (k, x) => Studio.uiValor(k, x)
         tipo = String(de("vivo.tipo", "semana"))
         const p = tipo === "semana" ? "equipo.vivo." : "vivo."
+        deSiempre = de("vivo.tipo", "") === "semana"
         nombre = String(de(p + "nombre", ""))
+        descripcion = String(de(p + "descripcion", ""))
         plataforma = String(de(p + "plataforma", "youtube"))
         cuenta = String(de(p + "cuenta", "principal"))
         privacidad = String(de(p + "privacidad", tipo === "semana" ? "public" : "unlisted"))
@@ -55,6 +61,7 @@ Item {
         const p = tipo === "semana" ? "equipo.vivo." : "vivo."
         Studio.uiGuardar("vivo.tipo", tipo)
         Studio.uiGuardar(p + "nombre", nombre)
+        Studio.uiGuardar(p + "descripcion", descripcion)
         Studio.uiGuardar(p + "plataforma", plataforma)
         Studio.uiGuardar(p + "cuenta", cuenta)
         Studio.uiGuardar(p + "privacidad", privacidad)
@@ -66,6 +73,8 @@ Item {
         } else {
             Studio.uiGuardar("vivo.fecha", fecha)
         }
+        deSiempre = tipo === "semana"
+        guardado()
     }
 
     /// Cuándo es la próxima. Hasta tres horas después de empezada sigue siendo la de hoy.
@@ -99,6 +108,7 @@ Item {
     readonly property bool hecho: idVivo !== "" && cuando !== ""
     function alDia() {
         const d = proxima()
+        if (vivos && Array.from(vivos.porSalida["principal"] || []).some(x => x.vivo === idVivo && x.terminado === true)) return false
         return hecho && d !== null && Math.abs(new Date(cuando).getTime() - d.getTime()) < 600000
     }
 
@@ -151,9 +161,10 @@ Item {
             vs.paso = "armando"
             const ya = (vs.vivos.porSalida["principal"] || []).some(x => f && x.vivo === f.uid)
             if (ya) vs.terminar(f)
-            else if (f) vs.vivos.asignarVivoUi("principal", vs.plataforma, vs.cuenta, f.uid, f.titulo)
+            else if (f) vs.vivos.asignarVivoUi("principal", vs.plataforma, vs.cuenta, f.uid, f.titulo, f.privacidad || "")
             else vs.vivos.crearVivoUi("principal", vs.plataforma, vs.cuenta, vs.pedido.titulo, vs.privacidad,
-                                      vs.pedido.cuando.getTime() > Date.now() + 60000 ? vs.iso(vs.pedido.cuando) : "")
+                                      vs.pedido.cuando.getTime() > Date.now() + 60000 ? vs.iso(vs.pedido.cuando) : "",
+                                      vs.descripcion.trim() === "" ? ({}) : ({ descripcion: vs.descripcion.trim() }))
         }
         function onAsignado(e) {
             if (vs.paso !== "armando") return
@@ -170,7 +181,7 @@ Item {
         onTriggered: {
             interval = 1800000
             vs.leer()
-            if (vs.automatico && vs.tipo === "semana" && Studio.uiValor("vivo.tipo", "") === "semana" && vs.nombre !== ""
+            if (vs.automatico && vs.deSiempre && vs.nombre !== ""
                 && vs.paso === "" && !vs.alDia() && !Studio.aire.transmitiendo) vs.armar()
         }
     }

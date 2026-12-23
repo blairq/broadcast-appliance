@@ -32,7 +32,15 @@ Guiada {
         }
     })
     // El vivo de todas las semanas se arma solo si la persona lo dejó dicho en «El vivo».
-    VivoSemanal { solo: true }
+    VivoSemanal { id: semanal; solo: true }
+    function cambioElVivo() { semanal.leer() }
+    transmision: ({
+        plataformas: ["youtube", "facebook"], privacidad: "unlisted",
+        // Lo de todas las semanas suele ser público y no hace falta preguntar cada domingo.
+        avisoPublico: semanal.deSiempre ? "" : qsTr("Cualquiera va a poder ver la celebración. Si es un casamiento o una despedida, preguntale antes a la familia."),
+        titulo: semanal.nombre, descripcion: semanal.descripcion,
+        espera: qsTr("Ya empezamos"), conEspera: true, grabar: true
+    })
 
     trabajo: ({
         izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],

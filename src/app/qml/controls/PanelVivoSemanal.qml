@@ -14,7 +14,7 @@ Flickable {
 
     readonly property bool semanal: vivo.tipo === "semana"
     readonly property var proxima: { vivo.diaSemana; vivo.hora; vivo.minuto; vivo.fecha; vivo.tipo; return vivo.proxima() }
-    readonly property bool alDia: { proxima; vivo.cuando; vivo.idVivo; return vivo.alDia() }
+    readonly property bool alDia: { proxima; vivo.cuando; vivo.idVivo; if (vivo.vivos) vivo.vivos.porSalida; return vivo.alDia() }
     readonly property var cuentas: vivo.vivos ? vivo.vivos.cuentasPor[vivo.plataforma] : null
     readonly property bool conectada: {
         if (!cuentas) return false
@@ -29,11 +29,13 @@ Flickable {
         vivo.guardar()
         Studio.uiGuardar("vivo.tipo", t)
         vivo.leer()
+        vivo.guardar()
         vivo.error = ""
         ponerCampos()
     }
     function ponerCampos() {
         nombre.text = vivo.nombre
+        descripcion.text = vivo.descripcion
         const f = pv.semanal ? null : vivo.proxima()
         const d = f || new Date()
         dia.currentIndex = d.getDate() - 1; mes.currentIndex = d.getMonth()
@@ -49,7 +51,12 @@ Flickable {
         vivo.fecha = a + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0")
     }
 
-    VivoSemanal { id: vivo; Component.onCompleted: pv.ponerCampos() }
+    VivoSemanal {
+        id: vivo
+        Component.onCompleted: pv.ponerCampos()
+        // La ventana pregunta antes de salir en público según de qué celebración se trata.
+        onGuardado: { const w = ApplicationWindow.window; if (w && w.cambioElVivo) w.cambioElVivo() }
+    }
 
     component Rotulo: Text { Layout.fillWidth: true; color: Theme.textDim; wrapMode: Text.WordWrap; font { family: Theme.font; pixelSize: 13 } }
     component Aviso: Text { Layout.fillWidth: true; color: Theme.warn; wrapMode: Text.WordWrap; font { family: Theme.font; pixelSize: 14 } }
@@ -150,6 +157,16 @@ Flickable {
             Accessible.name: qsTr("Cuenta")
             model: pv.cuentas; textRole: "nombre"; valueRole: "cuenta"
             onActivated: { vivo.cuenta = currentValue; vivo.guardar() }
+        }
+        Rotulo { text: qsTr("Texto debajo del video (se puede dejar vacío)") }
+        TextField {
+            id: descripcion
+            Layout.fillWidth: true
+            font { family: Theme.font; pixelSize: 15 }
+            Accessible.name: qsTr("Texto debajo del video")
+            placeholderText: qsTr("Horarios, dirección, cómo comunicarse")
+            onTextEdited: vivo.descripcion = text
+            onEditingFinished: vivo.guardar()
         }
         Aviso {
             visible: vivo.facebookCerrado
