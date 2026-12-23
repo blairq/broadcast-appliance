@@ -92,6 +92,49 @@ GstElement* camara(int puerto) {
     return p;
 }
 
+/// El proceso de las cámaras de prueba: emiten hasta que se cierra su entrada (o se va quien lo abrió).
+int procesoCamaras(int base) {
+    GstElement* camaras[] = {camara(base), camara(base + 1)};
+    std::printf("listo\n");
+    std::fflush(stdout);
+    while (std::getchar() != EOF) {
+    }
+    for (GstElement* p : camaras)
+        if (p != nullptr) {
+            gst_element_set_state(p, GST_STATE_NULL);
+            gst_object_unref(p);
+        }
+    return 0;
+}
+
+/// Las cámaras, en OTRO proceso y antes que nada: con SRT andando en este, fork() (el de
+/// g_subprocess_newv) corre en el hijo la limpieza de libsrt (cleanupAtFork), que a veces espera
+/// un candado que tenía un hilo que ahí no existe, y el test quedaba colgado sin llegar a probar.
+GSubprocess* abrirCamaras(const char* yo, int base) {
+    const std::string sBase = std::to_string(base);
+    GError* e = nullptr;
+    GSubprocess* p = g_subprocess_new(
+        static_cast<GSubprocessFlags>(G_SUBPROCESS_FLAGS_STDIN_PIPE | G_SUBPROCESS_FLAGS_STDOUT_PIPE), &e, yo, "camaras",
+        sBase.c_str(), nullptr);
+    if (p == nullptr) {
+        std::printf("las cámaras de prueba: %s\n", e != nullptr ? e->message : "?");
+        if (e != nullptr) g_error_free(e);
+        return nullptr;
+    }
+    // Hasta que las dos emiten (lo que diga antes, de la carga de GStreamer, se saltea).
+    GDataInputStream* sale = g_data_input_stream_new(g_subprocess_get_stdout_pipe(p));
+    g_filter_input_stream_set_close_base_stream(G_FILTER_INPUT_STREAM(sale), FALSE); // si no, un aviso suyo la mata (SIGPIPE)
+    bool listas = false;
+    while (char* linea = g_data_input_stream_read_line(sale, nullptr, nullptr, nullptr)) {
+        listas = std::string(linea) == "listo";
+        g_free(linea);
+        if (listas) break;
+    }
+    g_object_unref(sale);
+    CHECK(listas, "las cámaras de prueba arrancan");
+    return p;
+}
+
 /// Corre un caso en su proceso. No tiene que caerse ni quedar vivo.
 void caso(const char* yo, const char* nombre, int ms, const std::vector<std::string>& uris) {
     const std::string sMs = std::to_string(ms);
@@ -159,10 +202,12 @@ int main(int argc, char** argv) {
         }
     if (argc > 3 && std::string(argv[1]) == "hijo")
         return hijo(std::atoi(argv[2]), std::vector<std::string>(argv + 3, argv + argc));
+    if (argc > 2 && std::string(argv[1]) == "camaras") return procesoCamaras(std::atoi(argv[2]));
 
     const int base = 21000 + static_cast<int>(g_get_real_time() / 1000 % 15000);
     const auto srt = [&](int n) { return "srt://127.0.0.1:" + std::to_string(base + n) + "?mode=caller"; };
-    GstElement* camaras[] = {camara(base), camara(base + 1)};
+    GSubprocess* camaras = abrirCamaras(argv[0], base);
+    CHECK(camaras != nullptr, "el proceso de las cámaras");
     caso(argv[0], "dos cámaras SRT andando", 4000, {srt(0), srt(1)});
     // Nadie escucha en esos puertos: el origen vuelve a llamar una y otra vez.
     caso(argv[0], "dos cámaras SRT que no contestan", 4000, {srt(2), srt(3)});
@@ -177,11 +222,11 @@ int main(int argc, char** argv) {
         caso(argv[0], "una cámara RTSP que no contesta", 1500,
              {"rtsp://127.0.0.1:" + std::to_string(puertoMuda) + "/nada"});
     g_object_unref(muda);
-    for (GstElement* p : camaras)
-        if (p != nullptr) {
-            gst_element_set_state(p, GST_STATE_NULL);
-            gst_object_unref(p);
-        }
+    if (camaras != nullptr) {
+        g_subprocess_force_exit(camaras);
+        g_subprocess_wait(camaras, nullptr, nullptr);
+        g_object_unref(camaras);
+    }
     if (fallos == 0) std::printf("test_cierre_camaras_red: OK\n");
     return fallos == 0 ? 0 : 1;
 }
