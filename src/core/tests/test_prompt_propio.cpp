@@ -30,12 +30,15 @@ int main() {
                        {"id": "a", "nombre": "Cargar", "quien": ["op"], "pantalla": "Inicio", "que": "Cargar todo.", "resultado": "Listo."}]},
                    {"id": "despues", "nombre": "Después", "pasos": [
                        {"id": "b", "nombre": "Sumar", "quien": ["op"], "pantalla": "Marcador", "que": "Sumar al 100%.", "resultado": "Tabla.",
-                        "falta": "Que se calcule sola."}]}]})";
+                        "falta": "Que se calcule sola."},
+                       {"id": "c", "nombre": "Corte", "quien": ["op"], "pantalla": "Trabajo", "que": "Avisar.", "resultado": "Vuelve.",
+                        "cuando": "Se ve amarillo.", "toca": "«Placa».", "comprueba": "Queda verde."}]}]})";
     const string f = flujoEnTexto(w);
     CHECK(f.find("- **Operador**: Maneja\n") != string::npos, "1: los roles");
     CHECK(f.find("### Antes\n1. **Cargar** (Operador, «Inicio»): Cargar todo. → Listo.\n") != string::npos, "1: un paso");
     CHECK(f.find("### Después\n2. **Sumar** (Operador, «Marcador»)") != string::npos, "1: sigue la cuenta");
     CHECK(f.find("⚠ Que se calcule sola.") != string::npos, "1: lo que falta");
+    CHECK(f.find("Avisar. ⚡ Se ve amarillo. ☞ «Placa». → Vuelve. ✓ Queda verde.\n") != string::npos, "1: cuándo, qué toca y cómo se sabe");
 
     const string t = promptPropio("[%1] [%2] [%1] [%3] [%4]", "OurX", "Sos X", w, {"Plugins", "Twitch"});
     CHECK(t.rfind("[OurX] [Sos X] [OurX] [Jugar", 0) == 0, "2: el nombre y el prompt");

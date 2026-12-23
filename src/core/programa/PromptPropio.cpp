@@ -8,6 +8,7 @@
 #include <nlohmann/json.hpp>
 
 #include <map>
+#include <utility>
 
 namespace ba::programa {
 
@@ -48,9 +49,10 @@ std::string flujoEnTexto(const std::string& workflowJson) {
             if (const auto q = p.find("quien"); q != p.end() && q->is_array())
                 for (const json& id : *q)
                     if (id.is_string()) quien += roles[id.get<std::string>()] + ", ";
-            t += std::to_string(++n) + ". **" + texto(p, "nombre") + "** (" + quien + "«" + texto(p, "pantalla") + "»): " +
-                 texto(p, "que") + " → " + texto(p, "resultado");
-            if (const std::string f = texto(p, "falta"); !f.empty()) t += " ⚠ " + f;
+            t += std::to_string(++n) + ". **" + texto(p, "nombre") + "** (" + quien + "«" + texto(p, "pantalla") + "»): " + texto(p, "que");
+            // Sin palabras, que el flujo está en el idioma de la persona: los signos los explica el marco.
+            for (const auto& [clave, signo] : {std::pair{"cuando", "⚡"}, {"toca", "☞"}, {"resultado", "→"}, {"comprueba", "✓"}, {"falta", "⚠"}})
+                if (const std::string x = texto(p, clave); !x.empty()) t += std::string(" ") + signo + " " + x;
             t += "\n";
         }
     }

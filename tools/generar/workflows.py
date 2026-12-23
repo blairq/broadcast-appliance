@@ -32,6 +32,10 @@ que esa versión no trae (`src/core/programa/PromptPropio.cpp`).
 
 En el flujo, `pantalla` es «Inicio», «Trabajo» o el título de un paso de la ventana del oficio, y `falta` es lo que la
 ventana todavía no hace en ese paso: cuando se hace, se borra el campo en los dos idiomas. Los `id` no cambian.
+
+`toca` es lo que la persona toca, con el texto que ve; `comprueba`, cómo sabe que salió bien; y `cuando`, solo en los
+imprevistos, lo que se ve cuando pasa. Las etapas son «días antes», «una hora antes», «durante», «imprevistos», «cierre» y
+«después». Los pasos `transmision_*` están en todos los sistemas que traen YouTube, adaptados a su oficio.
 """
 
 
@@ -45,10 +49,14 @@ def documento() -> str:
         t += [f"- **{r['nombre']}:** {r['que']}" for r in w["roles"]] + [""]
         faltan, n = [], 0
         for e in w["etapas"]:
-            t += [f"### {e['nombre']}", "", "| Paso | Quién | Pantalla | Qué se hace | Qué queda |", "|---|---|---|---|---|"]
+            nuevas = [(c, x) for c, x in (("cuando", "Qué se ve"), ("toca", "Qué toca"), ("comprueba", "Cómo sabe que salió bien"))
+                      if any(c in p for p in e["pasos"])]
+            cabeza = ["Paso", "Quién", "Pantalla", "Qué se hace", "Qué queda"] + [x for _, x in nuevas]
+            t += [f"### {e['nombre']}", "", f"| {' | '.join(cabeza)} |", "|---" * len(cabeza) + "|"]
             for p in e["pasos"]:
                 n += 1
-                t.append(f"| {n}. {p['nombre']} | {', '.join(roles[q] for q in p['quien'])} | {p['pantalla']} | {p['que']} | {p['resultado']} |")
+                celdas = [f"{n}. {p['nombre']}", ", ".join(roles[q] for q in p["quien"]), p["pantalla"], p["que"], p["resultado"]]
+                t.append(f"| {' | '.join(celdas + [p.get(c, '—') for c, _ in nuevas])} |")
                 if "falta" in p:
                     faltan.append(f"- **{p['nombre']}:** {p['falta']}")
             t.append("")
