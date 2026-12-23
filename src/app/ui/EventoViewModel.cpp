@@ -60,6 +60,8 @@ EventoViewModel::EventoViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, Co
     // EL EVENTO EN CURSO: el que quedó anotado sigue (un corte de luz no lo corta); si no
     // hay ninguno y está prendido el automático, el del día. Cada minuto se mira de nuevo:
     // a la medianoche el automático pasa al de hoy (sin ir al disco si no hace falta).
+    // Con algo saliendo o grabándose espera a que se corte.
+    lista_->setHayAire([&rt]() { return rt.haySalida(); });
     lista_->asegurarEnCurso();
     // Tras un corte de luz, la línea que estaba corriendo vuelve en HOLD y pregunta qué
     // está pasando (docs/planes/PLAN-LINEA-DE-TIEMPO.md 3.8). Un rato después, como la

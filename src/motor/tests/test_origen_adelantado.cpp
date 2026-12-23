@@ -170,6 +170,12 @@ long tirados(Motor& m) {
     return n;
 }
 
+/// Los de la cámara en el último minuto, como los ve el operador (cuadros_perdidos_60s).
+long perdidos60s(Motor& m) {
+    const json programa = m.estado().value("video", json::object()).value("programa", json::object());
+    return programa.value("cuadros_perdidos_60s", json::object()).value("cam", 0L);
+}
+
 /// Lo más que la entrada estuvo sin un cuadro nuevo durante `ms`.
 int peorHueco(Motor& m, const char* entrada, int ms) {
     int antes = cuadros(m, entrada), quieta = 0, peor = 0;
@@ -244,6 +250,11 @@ int main() {
             const long t = tirados(m) - antes;
             std::printf("cuadros tirados por la composición, según el motor: %ld\n", t);
             CHECK(t <= 6, "la composición no tira cuadros");
+            esperar(700); // se anotan cada medio segundo
+            const long minuto = perdidos60s(m);
+            std::printf("perdidos en el último minuto, según el motor: %ld\n", minuto);
+            CHECK(minuto >= t, "los perdidos del último minuto incluyen los de la grabación");
+            CHECK(minuto <= tirados(m), "y no cuentan de más");
             g.parar();
         }
         std::string archivo;

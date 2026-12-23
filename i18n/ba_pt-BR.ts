@@ -39179,6 +39179,11 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>%1 atrasado</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>%1 perdidos</source>
+        <translation>%1 perdidos</translation>
+    </message>
+    <message>
         <location line="+9"/>
         <source>Sala</source>
         <translation>Sala</translation>
@@ -39249,6 +39254,19 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>
             <numerusform>%n quadro atrasado no último minuto</numerusform>
             <numerusform>%n quadros atrasados no último minuto</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ningún cuadro perdido (último minuto)</source>
+        <translation>Nenhum quadro perdido (último minuto)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n cuadro perdido en el último minuto</source>
+        <translation>
+            <numerusform>%n quadro perdido no último minuto</numerusform>
+            <numerusform>%n quadros perdidos no último minuto</numerusform>
         </translation>
     </message>
     <message>
@@ -81473,6 +81491,7 @@ Fechar uma aba levada para fora não perde nada: a página continua na janela pr
 - `margen_ms` (lo que suma el compositor de video arriba: 5 ms de fábrica, video.margenComposicionMs; el temblor de cada entrada ya va en lo que pide) y `tope_ms` (más que esto no arrastra: va con su propia demora). `tope_ms` lo cambia (-1 = automático, 250 ms); se guarda con el evento. `baja_latencia: true` es el modo baja latencia del evento: el tope en `baja_latencia_ms` (110 de fábrica, estudio.bajaLatenciaMs); las que lo pasan (una cámara IP) quedan con su propia demora, informada en `retraso_propio_ms`.
 - `oido`: los buses de oído (retornos de los invitados, escucha en vivo) esperan `latencia_ms` fijos, no la del estudio; `no_entran` son las entradas cuyo audio llega más tarde (no se oyen ahí). Cada entrada trae `entra_al_oido`.
 - `cuadros_tarde_60s`: los cuadros que llegaron al compositor después de su plazo en el último minuto (y por entrada). Tiene que ser 0: si aparecen, esa entrada tiembla más de lo que pide (se nota como un tironcito); la latencia sube sola si lo sostiene, o subí video.margenComposicionMs.
+- `cuadros_perdidos_60s`: los que la composición del programa descartó sin mostrar en el último minuto, en total y por entrada. Tiene que ser 0: si aparecen, esa entrada se ve a los saltos.
 Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el desfase entre dos cámaras de verdad: video_sincronia.</source>
         <translation>O estado da sincronia. Todas as entradas SINCRONIZADAS (classe “sala”: câmeras, placas de captura, microfones da sala) saem alinhadas entre si e com o áudio: o estúdio espera a mais lenta. Retorna:
 - `latencia_ms`: a FIXADA, a que todas as saídas usam. Ao vivo só sobe (se pedirem por 2 s sustentados); desce sozinha sem nada no ar ou com `bajar: true` (descê-la no ar move a linha do tempo das saídas: um salto). `objetivo_ms` é o que pedem agora; `puede_bajarse` se há uma descida esperando.
@@ -81481,6 +81500,7 @@ Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el 
 - `margen_ms` (o que o compositor de vídeo soma por cima: 5 ms por padrão, video.margenComposicionMs; o jitter de cada entrada já vai no que ela pede) e `tope_ms` (além disto não arrasta: vai com seu próprio atraso). `tope_ms` o altera (-1 = automático, 250 ms); é salvo com o evento. `baja_latencia: true` é o modo baixa latência do evento: o limite em `baja_latencia_ms` (110 por padrão, estudio.bajaLatenciaMs); as que passam dele (uma câmera IP) ficam com seu próprio atraso, informado em `retraso_propio_ms`.
 - `oido`: os buses de escuta (retornos dos convidados, escuta ao vivo) esperam `latencia_ms` fixos, não a do estúdio; `no_entran` são as entradas cujo áudio chega mais tarde (não se ouvem ali). Cada entrada traz `entra_al_oido`.
 - `cuadros_tarde_60s`: os quadros que chegaram ao compositor depois do prazo no último minuto (e por entrada). Precisa ser 0: se aparecerem, essa entrada oscila mais do que pede (nota-se como um pequeno tranco); a latência sobe sozinha se isso se sustentar, ou aumente video.margenComposicionMs.
+- `cuadros_perdidos_60s`: os quadros que a composição do programa descartou sem mostrar no último minuto, no total e por entrada. Precisa ser 0: se aparecerem, essa entrada fica aos saltos.
 Para ver onde vai o tempo de uma entrada: tiempos_pipeline. Para medir a defasagem entre duas câmeras de verdade: video_sincronia.</translation>
     </message>
     <message>

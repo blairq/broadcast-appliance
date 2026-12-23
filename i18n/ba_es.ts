@@ -1597,6 +1597,14 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
+        <location line="+6"/>
+        <source>%n cuadro perdido en el último minuto</source>
+        <translation>
+            <numerusform>%n cuadro perdido en el último minuto</numerusform>
+            <numerusform>%n cuadros perdidos en el último minuto</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <location line="+45"/>
         <source>%n entrada más sin video ni señal ahora (audio, invitados sin conectar): no marcan la latencia</source>
         <translation>
