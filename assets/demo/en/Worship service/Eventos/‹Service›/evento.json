@@ -1,0 +1,362 @@
+{
+ "nombre": "‹Service›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Band with lyrics on screen, announcements and message.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b470-g",
+   "nombre": "Opening",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c463-g",
+     "tipo": "escena",
+     "texto": "Standby slate with the start time",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c464-g",
+     "tipo": "espera",
+     "texto": "Confirm everything is ready to start",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c465-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c466-g",
+     "tipo": "grafico",
+     "texto": "Slate: ‹Service›",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Service›",
+       "bajada": "‹Subtitle›",
+       "acento": "#7c3aed"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c467-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the opening",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c468-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Host name›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Host name›",
+       "cargo": "‹Title or role›",
+       "acento": "#7c3aed",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c469-g",
+     "tipo": "nota",
+     "texto": "Welcome and introduction of the event",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b476-g",
+   "nombre": "Worship",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c471-g",
+     "tipo": "escena",
+     "texto": "On air: Band",
+     "datos": {
+      "escena": "Band"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c472-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: ‹Song 1›",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c473-g",
+     "tipo": "nota",
+     "texto": "‹Song 1›",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    },
+    {
+     "id": "c474-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: ‹Song 2›",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c475-g",
+     "tipo": "nota",
+     "texto": "‹Song 2›",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b480-g",
+   "nombre": "Announcements",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c477-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c478-g",
+     "tipo": "grafico",
+     "texto": "Slate: Announcements",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "Announcements",
+       "bajada": "‹This week at church›",
+       "acento": "#7c3aed"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c479-g",
+     "tipo": "nota",
+     "texto": "Announcements",
+     "datos": {},
+     "duracionSeg": 240,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b486-g",
+   "nombre": "Message",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c481-g",
+     "tipo": "escena",
+     "texto": "On air: Message",
+     "datos": {
+      "escena": "Message"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c482-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Pastor›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Pastor›",
+       "cargo": "‹Title of the message›",
+       "acento": "#7c3aed",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c483-g",
+     "tipo": "escena",
+     "texto": "The passage on screen",
+     "datos": {
+      "escena": "PDF"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c484-g",
+     "tipo": "escena",
+     "texto": "On air: Message",
+     "datos": {
+      "escena": "Message"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c485-g",
+     "tipo": "nota",
+     "texto": "The message",
+     "datos": {},
+     "duracionSeg": 2100,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b490-g",
+   "nombre": "Closing prayer",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c487-g",
+     "tipo": "escena",
+     "texto": "On air: Band",
+     "datos": {
+      "escena": "Band"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c488-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: ‹Closing song›",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c489-g",
+     "tipo": "nota",
+     "texto": "Prayer",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b496-g",
+   "nombre": "Closing",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c491-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c492-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the closing",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c493-g",
+     "tipo": "nota",
+     "texto": "Thanks and closing",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c494-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c495-g",
+     "tipo": "grafico",
+     "texto": "Closing slate: where to watch the recording",
+     "datos": {
+      "fuente": "Closing slate",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "Thanks for joining us!",
+       "bajada": "‹Where the recording will be›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

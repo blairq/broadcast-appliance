@@ -1,0 +1,65 @@
+{
+ "nombre": "‹Name of the place›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "The menu on your TVs: change a price and you are done.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b658-g",
+   "nombre": "Open",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c655-g",
+     "tipo": "escena",
+     "texto": "On air: Menu",
+     "datos": {
+      "escena": "Menu"
+     },
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c656-g",
+     "tipo": "escena",
+     "texto": "On air: Special offer",
+     "datos": {
+      "escena": "Special offer"
+     },
+     "duracionSeg": 12,
+     "automatico": false
+    },
+    {
+     "id": "c657-g",
+     "tipo": "escena",
+     "texto": "On air: Order from your phone",
+     "datos": {
+      "escena": "Order from your phone"
+     },
+     "duracionSeg": 12,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b660-g",
+   "nombre": "Closed",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c659-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

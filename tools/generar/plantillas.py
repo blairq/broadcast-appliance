@@ -150,7 +150,36 @@ ESTILOS = {
                         radio=0, entrada_ms=450, texto2="#bbf7d0"),
     "senaletica": estilo("Señalética", "barra", "sube", "#0ea5e9", "#7dd3fc", "#0f172a", 0xFF2A170F,
                          peso="Font.Bold", radio=8, texto2="#e0f2fe"),
+    # Las de un oficio que tienen más de una: el estilo de la suya, con su color.
+    "clase-grabada": estilo("Cuaderno", "barra", "sube", "#2563eb", "#fde68a", "#172554", 0xFF3B2314,
+                            familia="Rubik", radio=10, texto2="#dbeafe"),
+    "taller": estilo("Taller", "pildora", "sube", "#ea580c", "#fed7aa", "#3b1d0c", 0xFF1C2A3B,
+                     radio=12, texto2="#ffedd5"),
+    "directorio": estilo("Directorio", "barra", "revela", "#0f766e", "#99f6e4", "#0c1f1e", 0xFF25200F,
+                         familia="Noto Sans", radio=2, texto2="#ccfbf1"),
+    "presentacion-cliente": estilo("Propuesta", "diagonal", "desliza", "#e11d48", "#fecdd3", "#1c1917", 0xFF1F1A18,
+                                   familia="Noto Sans", titulo=SANS, radio=4, texto2="#e7e5e4"),
+    "charla-chat": estilo("En vivo", "neon", "crece", "#ec4899", "#fde047", "#14060f", 0xFF1A0A18,
+                          peso="Font.Bold", radio=14, entrada_ms=500, texto2="#fbcfe8"),
+    "colacion": estilo("Colación", "filete", "revela", "#0369a1", "#fcd34d", "#082f49", 0xFF3A2208,
+                       familia="Linux Biolinum G", titulo=SERIF, peso="Font.Normal", radio=0,
+                       entrada_ms=900, texto2="#fef3c7"),
+    "torneo": estilo("Torneo", "diagonal", "desliza", "#2563eb", "#facc15", "#0a1a3a", 0xFF3A1A0A,
+                     familia="Liberation Sans Narrow", titulo="Rubik", peso="Font.Black",
+                     radio=0, entrada_ms=450, texto2="#dbeafe"),
+    "menu": estilo("Pizarra de café", "barra", "sube", "#e09a45", "#ffd9a0", "#2d1b11", 0xFF0D151F,
+                   peso="Font.Bold", radio=12, texto2="#f6ecdf"),
+    "sala-espera": estilo("Sala de espera", "barra", "sube", "#0f7a74", "#99f6e4", "#0d2b2a", 0xFF2A2B0D,
+                          peso="Font.Bold", radio=12, texto2="#d5efed"),
 }
+ESTILOS.update({
+    "misa": dict(ESTILOS["ceremonia"], estilo="Sereno bordó", acento="#8f2a4f", acento2="#e6c36a", panel="#2b0d1f",
+                 fondo=0xFF1F0D2B),
+    "culto": estilo("Alabanza", "pildora", "sube", "#7c3aed", "#fcd34d", "#1e1038", 0xFF38101E, radio=16,
+                    peso="Font.Bold", entrada_ms=700, texto2="#ede9fe"),
+    "casamiento": dict(ESTILOS["ceremonia"], estilo="Sereno rosado", acento="#b76e79", acento2="#f3d5c8", panel="#3a2226",
+                       fondo=0xFF26223A, texto2="#f9e8e2"),
+})
 EST = ESTILOS["reunion-chica"]  # el de la plantilla que se está armando (lo pone main)
 
 FILTRO_PTZ = json.dumps({"alfa": False, "video": [{"elemento": "baptz", "id": "ptz"}]}, separators=(",", ":"))
@@ -358,6 +387,12 @@ def c_nota(txt, seg=0):
 
 def c_espera(txt):
     return cue("espera", T(txt))
+
+
+def c_canto(nombre):
+    """La letra de un canto, en la escena que tenga la fuente «Letra»."""
+    return cue("grafico", T("Letra: %s") % T(nombre), {"fuente": T("Letra"), "grafico": "letra",
+                                                       "valores": {"estrofa": T("‹Primer verso›\n‹Segundo verso›")}})
 
 
 def bloque(nombre, cues):
@@ -576,6 +611,143 @@ def escenarios():
                                                       {"qr": "aparato:publico", "fondo": True, "tamano": 1080})])], [
         bloque("Durante el evento", [c_escena("Pantalla de sala"),
                                      c_nota("Mandar la escena a cada televisor (pantalla_mostrar)", 0)])])
+
+    # --- Las que piden los oficios (versiones/): lo mismo que su plantilla madre, ya cortado a medida ---
+    E["clase-grabada"] = p("‹Clase grabada›", [
+        escena("Docente", [camara(), zocalo()]),
+        escena("Lámina y docente", [fondo(), fuente("ba_pdf", "PDF", (0, 0, 0.74, 1), {"documento": "", "pagina": 1}),
+                                    camara("Cámara", (0.75, 0.62, 0.24, 0.27))])], [
+        bloque("Presentación", [c_escena("Docente"), c_placa("‹Clase grabada›", "‹Materia y curso›"),
+                                c_prompter("0-apertura.txt", "Teleprompter: la presentación"),
+                                c_nota("Saludo y qué vamos a ver", 60)]),
+        bloque("‹Tema 1›", [c_escena("Lámina y docente"), c_nota("Explicación", 480)]),
+        bloque("‹Tema 2›", [c_escena("Lámina y docente"), c_nota("Explicación", 480)]),
+        bloque("Repaso y tarea", [c_escena("Docente"), c_placa("Para practicar", "‹La tarea›"),
+                                  c_nota("Repaso en tres ideas", 120), c_escena("Cierre", seg=10)])])
+    E["taller"] = p("‹Taller›", [
+        escena("Mesa de trabajo", [camara(), zocalo()]),
+        escena("Todos", [fondo()] + [sala("guest", i + 1, "Invitado %d" % (i + 1), (i % 3 / 3, i // 3 / 2, 1 / 3, 0.5))
+                                     for i in range(6)])], [
+        apertura("‹Taller›"),
+        bloque("Presentación de cada uno", [c_escena("Todos"), c_nota("Ronda: nombre y qué espera del taller", 600)]),
+        bloque("Demostración", [c_escena("Mesa de trabajo"), c_placa("Demostración"), c_nota("Mostrar el paso a paso", 900)]),
+        bloque("A practicar", [c_escena("Todos"), c_nota("Cada uno lo hace; se responden dudas", 1500)]),
+        bloque("Puesta en común", [c_escena("Todos"), c_nota("Dos o tres muestran lo que hicieron", 600)]),
+        cierre()], gente(12, "alumno", prefijo="Alumno"))
+    E["misa"] = p("‹Misa›", [
+        escena("Altar", [camara(), grafico("Letra", "letra", (0.05, 0.70))]),
+        escena("Ambón", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])], [
+        bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
+                                    c_espera("Confirmá que está todo listo para empezar")]),
+        bloque("Ritos iniciales", [c_escena("Altar"), c_canto("Canto de entrada"), c_nota("Saludo y acto penitencial", 300)]),
+        bloque("Liturgia de la Palabra", [c_escena("Ambón"), c_zocalo("‹Lector›", "Primera lectura"), c_nota("Primera lectura", 180),
+                                          c_canto("Salmo"), c_zocalo("‹Lector›", "Segunda lectura"), c_nota("Segunda lectura", 180),
+                                          c_canto("Aleluya"), c_nota("Evangelio", 180), c_escena("Altar"),
+                                          c_nota("Homilía", 720)]),
+        bloque("Liturgia eucarística", [c_escena("Altar"), c_canto("Canto de ofertorio"), c_nota("Consagración", 600),
+                                        c_canto("Canto de comunión"), c_nota("Comunión", 480)]),
+        bloque("Despedida", [c_nota("Avisos parroquiales y bendición", 180), c_canto("Canto de salida"), c_escena("Cierre", seg=15)])])
+    E["culto"] = p("‹Culto›", [
+        escena("Banda", [camara(), grafico("Letra", "letra", (0.05, 0.70))]),
+        escena("Mensaje", [camara(), zocalo()])], [
+        apertura("‹Culto›"),
+        bloque("Alabanza", [c_escena("Banda"), c_canto("‹Canción 1›"), c_nota("‹Canción 1›", 300), c_canto("‹Canción 2›"),
+                            c_nota("‹Canción 2›", 300)]),
+        bloque("Anuncios", [c_escena("Conducción"), c_placa("Anuncios", "‹La semana en la iglesia›"), c_nota("Anuncios", 240)]),
+        bloque("Mensaje", [c_escena("Mensaje"), c_zocalo("‹Pastor o pastora›", "‹Título del mensaje›"),
+                           c_escena("PDF", "El pasaje en pantalla"), c_escena("Mensaje"), c_nota("El mensaje", 2100)]),
+        bloque("Oración final", [c_escena("Banda"), c_canto("‹Canción final›"), c_nota("Oración", 300)]),
+        cierre()])
+    E["casamiento"] = p("‹Nombre› y ‹Nombre›", [
+        escena("Altar", [camara(), zocalo()]),
+        escena("Entrada", [camara("Cámara")]),
+        escena("Familia lejos", [fondo(), sala("guest", 1, "Invitado 1", (0, 0, 0.5, 1)),
+                                 sala("guest", 2, "Invitado 2", (0.5, 0, 0.5, 1))])], [
+        bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
+                                    c_espera("Confirmá que está todo listo para empezar")]),
+        bloque("Entrada", [c_escena("Entrada"), c_placa("‹Nombre› y ‹Nombre›", "‹Fecha y lugar›"),
+                           c_nota("Música de entrada (cargala en Medios)", 300)]),
+        bloque("Ceremonia", [c_escena("Altar"), c_zocalo("‹Quien celebra›", ""), c_nota("Bienvenida y lecturas", 900)]),
+        bloque("Votos y anillos", [c_escena("Altar"), c_nota("Votos y anillos: no cambies de cámara en este momento", 420)]),
+        bloque("Saludos de lejos", [c_escena("Familia lejos"), c_nota("Quienes no pudieron venir", 300)]),
+        bloque("Salida", [c_escena("Entrada"), c_nota("Música de salida", 180), c_escena("Cierre", seg=15)])],
+        discursos={})
+    E["directorio"] = p("‹Reunión de directorio›", [
+        escena("Mesa", [camara(), zocalo()])], [
+        apertura("‹Reunión de directorio›"),
+        bloque("Acta anterior", [c_escena("PDF", "El acta anterior en pantalla"), c_nota("Aprobación del acta anterior", 300)]),
+        bloque("Informe de gestión", [c_escena("Mesa"), c_zocalo("‹Gerencia›", "Informe de gestión"),
+                                      c_escena("Presentación", "Los números del período"), c_nota("Preguntas", 900)]),
+        bloque("Temas a decidir", [c_escena("Mesa"), c_placa("‹Tema 1›"), c_nota("‹Tema 1›: discusión y decisión", 900),
+                                   c_placa("‹Tema 2›"), c_nota("‹Tema 2›: discusión y decisión", 900)]),
+        bloque("Responsables y fechas", [c_escena("Mosaico"), c_nota("Quién hace qué y para cuándo (va a la minuta)", 300)]),
+        cierre()], gente(8, "participante", prefijo="Participante"))
+    E["presentacion-cliente"] = p("‹Propuesta para ...›", [
+        escena("Vos", [camara(), zocalo()]),
+        escena("Tu pantalla", [fuente("screen_capture", "Pantalla", (0, 0, 1, 1), {"show_cursor": True}),
+                               camara("Cámara", (0.77, 0.70, 0.21, 0.24))])], [
+        apertura("‹Propuesta para ...›"),
+        bloque("La necesidad", [c_escena("Vos"), c_nota("Repetí con tus palabras lo que te pidieron", 180)]),
+        bloque("La propuesta", [c_escena("Tu pantalla"), c_nota("Mostrar la propuesta", 900)]),
+        bloque("Preguntas", [c_escena("Mosaico"), c_nota("Preguntas del cliente", 600)]),
+        bloque("Próximo paso", [c_escena("Vos"), c_placa("Próximo paso", "‹Qué sigue y cuándo›"), c_nota("Acordar una fecha", 120)]),
+        cierre()], gente(4, "participante", prefijo="Participante"))
+    E["charla-chat"] = p("‹Charla en vivo›", [
+        escena("Charla", [camara(), fuente("ba_chat_overlay", "Chat", (0.7, 0.1, 0.28, 0.8), {})]),
+        escena("Solo cámara", [camara(), zocalo()]),
+        escena("Mirando algo", [fuente("screen_capture", "Pantalla", (0, 0, 1, 1), {"show_cursor": False}),
+                                camara("Cámara", (0.74, 0.70, 0.24, 0.27))]),
+        escena("Pausa", [fondo(), grafico("Ya volvemos", "pausa", al_abrir=True)])], [
+        bloque("Inicio", [c_escena("Espera"), c_espera("Arrancá la transmisión"), c_escena("Solo cámara"),
+                          c_nota("Saludá y contá de qué va hoy", 180)]),
+        bloque("Charla", [c_escena("Charla"), c_nota("‹Tema 1›", 1200), c_nota("Preguntas del chat", 900)]),
+        bloque("Miramos algo", [c_escena("Mirando algo"), c_nota("‹Video o página›", 900)]),
+        bloque("Cierre", [c_escena("Charla"), c_nota("Agradecé y avisá cuándo es la próxima", 120), c_escena("Cierre", seg=15)])])
+    E["colacion"] = p("‹Colación de grado›", [
+        escena("Escenario", [camara(), zocalo(), fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
+        escena("Egresados", [camara(), zocalo()]),
+        escena("Fotos", [fondo(), pdf()])], [
+        apertura("‹Colación de grado›"),
+        bloque("Banderas e Himno", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
+        bloque("Palabras", [c_escena("Escenario"), c_zocalo("‹Directora o director›", "‹Cargo›"), c_nota("Discurso", 420),
+                            c_zocalo("‹Egresado que habla›", "‹Curso›"), c_nota("Palabras de los egresados", 300)]),
+        bloque("Entrega de diplomas", [c_escena("Egresados"), c_placa("Entrega de diplomas", "‹Curso y año›")] +
+               [c for i in range(1, 6) for c in (c_zocalo("‹Egresado %d›" % i, "‹Curso›"), c_nota("Entrega y foto", 40))]),
+        bloque("Recuerdos", [c_escena("Fotos", "Las fotos del curso"), c_nota("Pasar las fotos con música", 300)]),
+        cierre()], gente(5, "egresado", prefijo="Egresado"))
+    E["torneo"] = p("‹Torneo›", [
+        escena("Cancha", [camara(), grafico("Marcador", "marcador", (0.02, 0.03), al_abrir=True,
+                                            valores={"local": "‹LOC›", "visitante": "‹VIS›", "tiempo": "1T"})]),
+        escena("Relatores", [fondo(), sala("remoto", 1, "Remoto con la palabra", (0, 0, 0.5, 1)),
+                             sala("remoto", 2, "Remoto con la palabra 2", (0.5, 0, 0.5, 1))]),
+        escena("Posiciones", [fondo(), grafico("Posiciones", "posiciones", al_abrir=True)]),
+        escena("Fixture", [fondo(), grafico("Fixture", "fixture", al_abrir=True)])], [
+        bloque("Previa", [c_escena("Espera"), c_escena("Fixture", "Los partidos de hoy", seg=60), c_escena("Relatores", seg=300)])] +
+        [bloque("‹Partido %d›" % i, [c_escena("Cancha"),
+                                     c_grafico("Marcador", "marcador", {"local": "‹LOC›", "visitante": "‹VIS›", "golesLocal": 0,
+                                                                        "golesVisitante": 0, "tiempo": "1T"},
+                                               "Marcador: arranca el partido"),
+                                     c_nota("El partido", 2400), c_escena("Posiciones", "La tabla actualizada", seg=60)])
+         for i in (1, 2, 3)] +
+        [bloque("Premiación", [c_escena("Conducción"), c_zocalo("‹Equipo campeón›", "‹Torneo›"), c_nota("Entrega de premios", 600),
+                               c_escena("Cierre", seg=15)])])
+    E["menu"] = p("‹Nombre del local›", [
+        escena("Menú", [fondo(), grafico("Menú", "menu", al_abrir=True)]),
+        escena("Promoción", [fondo(), grafico("Promoción", "promo", al_abrir=True)]),
+        escena("Pedí con el celular", [fondo(), texto("Pedí", "Mirá la carta en tu celular", (0.06, 0.4, 0.5, 0.1), 60),
+                                       fuente("ba_qr", "QR", (0.62, 0.2, 0.32, 0.57),
+                                              {"qr": "aparato:publico", "fondo": True, "tamano": 720})])], [
+        bloque("Abierto", [c_escena("Menú", seg=40), c_escena("Promoción", seg=12), c_escena("Pedí con el celular", seg=12)]),
+        bloque("Cerrado", [c_escena("Cierre")])])
+    E["sala-espera"] = p("‹Sala de espera›", [
+        escena("Turno", [fondo(), grafico("Turno", "turno", al_abrir=True)]),
+        escena("Avisos", [fondo(), grafico("Avisos", "avisos", al_abrir=True)]),
+        escena("Video", [fondo(0xFF000000)])], [
+        bloque("Atendiendo", [c_escena("Turno"),
+                              c_grafico("Turno", "turno", {"etiqueta": "Turno", "titulo": "A 01", "bajada": "‹Consultorio 1›"},
+                                        "Llamar: ‹turno›"),
+                              c_escena("Avisos", seg=20), c_nota("Entre turnos, un video (cargalo en la escena Video)")]),
+        bloque("Cerrado", [c_escena("Cierre")])])
     return E
 
 
@@ -598,6 +770,14 @@ def tarjeta(nombre, descripcion, etiqueta, titulo, bajada):
             "duracionMs": 2000, "tokens": {"etiqueta": etiqueta, "titulo": titulo, "bajada": bajada, "nombreGrafico": nombre},
             "parametros": [p_texto("etiqueta", "Etiqueta", etiqueta, "El renglón chico de arriba, en mayúsculas."),
                            p_texto("titulo", "Título", titulo), p_texto("bajada", "Bajada", bajada), P_ACENTO, P_SALIDA]}
+
+
+def lista(nombre, descripcion, titulo, renglones, bajada):
+    return {"molde": "lista", "nombre": nombre, "descripcion": descripcion, "ancho": 1600, "alto": 900,
+            "duracionMs": 2000, "tokens": {"titulo": titulo, "renglones": renglones, "bajada": bajada, "nombreGrafico": nombre},
+            "parametros": [p_texto("titulo", "Título", titulo),
+                           p_texto("renglones", "Renglones", renglones, "Uno por línea, hasta ocho: «texto | valor»."),
+                           p_texto("bajada", "Bajada", bajada), P_ACENTO, P_SALIDA]}
 
 
 GRAFICOS_BASE = {
@@ -634,6 +814,25 @@ GRAFICOS_DE = {
                   "parametros": [p_texto("estrofa", "Estrofa", "‹Primer verso›\n‹Segundo verso›",
                                          "Hasta tres renglones (separados con un salto de línea)."), P_ACENTO, P_SALIDA]}},
 }
+GRAFICOS_DE.update({
+    "misa": GRAFICOS_DE["ceremonia"],
+    "culto": GRAFICOS_DE["ceremonia"],
+    "charla-chat": GRAFICOS_DE["streaming-juegos"],
+    "torneo": {
+        "marcador": GRAFICOS_DE["deportivo"]["marcador"],
+        "posiciones": lista("Posiciones", "La tabla del torneo.", "Posiciones",
+                            "\n".join("‹Equipo %d› | 0" % i for i in range(1, 7)), "Puntos"),
+        "fixture": lista("Fixture", "Los partidos del día con su hora.", "Hoy se juega",
+                         "\n".join("‹Local› - ‹Visitante› | ‹%d:00›" % h for h in (15, 16, 17)), "‹Dónde se juega›")},
+    "menu": {
+        "menu": lista("Menú", "Lo que se ofrece y su precio.", "Menú",
+                      "\n".join("‹Producto %d› | $ ‹precio›" % i for i in range(1, 7)), "‹Horario›"),
+        "promo": tarjeta("Promoción", "La oferta del día.", "Hoy", "‹La promoción›", "‹Hasta cuándo vale›")},
+    "sala-espera": {
+        "turno": tarjeta("Turno", "El turno que se llama y adónde va.", "Turno", "A 01", "‹Consultorio 1›"),
+        "avisos": lista("Avisos", "Lo que hay que saber mientras se espera.", "Mientras esperás",
+                        "Tené a mano tu documento\n‹Aviso 2›\n‹Aviso 3›", "‹Horario de atención›")},
+})
 PROPIOS = {}  # los de la plantilla que se está armando (lo pone main)
 # Los textos por defecto de los moldes (graficos-plantilla/*.qml), que se traducen al escribirlos.
 MOLDES_TEXTOS = ("‹Título›", "‹Bajada›", "‹LOC›", "‹VIS›", "‹Nombre›", "‹Cargo›", "‹Primer verso›", "‹Segundo verso›")
@@ -649,7 +848,7 @@ def escribir_graficos(dest, meta):
         if os.path.isdir(d):
             shutil.rmtree(d)
         os.makedirs(d)
-        tokens = dict(EST, plantilla=meta["titulo"], **{k: T(v) for k, v in g.get("tokens", {}).items()})
+        tokens = dict(EST, plantilla=meta["titulo"], **{k: T(v).replace("\n", "\\n") for k, v in g.get("tokens", {}).items()})
         qml = string.Template(open(os.path.join(MOLDES, g["molde"] + ".qml")).read()).substitute(tokens)
         for ph in MOLDES_TEXTOS:  # los ‹…› por defecto de los moldes
             qml = qml.replace(ph, T(ph).replace('"', '\\"'))
@@ -682,6 +881,7 @@ ORDEN_DEL_DIA = {
     "asamblea-votacion": ["Designación de dos asociados para firmar el acta", "Consideración de la memoria y el balance",
                           "‹Punto 3›", "Elección de autoridades"],
     "asamblea-remota": ["Verificación de presentes y remotos", "‹Punto 1›", "‹Punto 2›"],
+    "directorio": ["Acta anterior", "Informe de gestión", "‹Tema 1›", "‹Tema 2›"],
     "consorcio": ["Designación de quien preside la asamblea", "Rendición de cuentas y balance del ejercicio",
                   "Presupuesto y expensas", "‹Otros puntos›"],
     "audiencia-publica": ["Lectura del objeto de la audiencia y de las reglas", "Exposición de los inscriptos",

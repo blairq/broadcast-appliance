@@ -7,5 +7,5 @@
   "interfaz": "Deportes",
   "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch"],
   "asistente": "elegir",
-  "plantillas": ["deportivo"]
+  "plantillas": ["deportivo", "torneo"]
 }

@@ -25,7 +25,9 @@ Guiada {
         sugeridos: [qsTr("Resumime la de ayer"), qsTr("Mandá el enlace a todos")],
         plantillas: {
             "reunion-chica": [qsTr("Reunión chica"), qsTr("Hasta diez personas")],
-            "reunion-hibrida": [qsTr("Sala y remotos"), qsTr("Unos en la mesa, otros en su casa")]
+            "reunion-hibrida": [qsTr("Sala y remotos"), qsTr("Unos en la mesa, otros en su casa")],
+            "directorio": [qsTr("Directorio"), qsTr("Temas, documentos y minuta")],
+            "presentacion-cliente": [qsTr("Presentar a un cliente"), qsTr("Tu pantalla y tu cámara")]
         }
     })
     trabajo: ({

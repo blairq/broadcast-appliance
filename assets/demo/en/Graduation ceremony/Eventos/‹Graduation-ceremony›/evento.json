@@ -1,0 +1,434 @@
+{
+ "nombre": "‹Graduation ceremony›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Flags, speeches and every graduate with their name on screen.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b599-g",
+   "nombre": "Opening",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c592-g",
+     "tipo": "escena",
+     "texto": "Standby slate with the start time",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c593-g",
+     "tipo": "espera",
+     "texto": "Confirm everything is ready to start",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c594-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c595-g",
+     "tipo": "grafico",
+     "texto": "Slate: ‹Graduation ceremony›",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Graduation ceremony›",
+       "bajada": "‹Subtitle›",
+       "acento": "#0369a1"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c596-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the opening",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c597-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Host name›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Host name›",
+       "cargo": "‹Title or role›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c598-g",
+     "tipo": "nota",
+     "texto": "Welcome and introduction of the event",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b602-g",
+   "nombre": "Flags and anthem",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c600-g",
+     "tipo": "escena",
+     "texto": "On air: Stage",
+     "datos": {
+      "escena": "Stage"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c601-g",
+     "tipo": "nota",
+     "texto": "Entrance of the flags and National Anthem",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b608-g",
+   "nombre": "Speeches",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c603-g",
+     "tipo": "escena",
+     "texto": "On air: Stage",
+     "datos": {
+      "escena": "Stage"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c604-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Principal›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Principal›",
+       "cargo": "‹Title›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c605-g",
+     "tipo": "nota",
+     "texto": "Speech",
+     "datos": {},
+     "duracionSeg": 420,
+     "automatico": false
+    },
+    {
+     "id": "c606-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Graduate who speaks›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Graduate who speaks›",
+       "cargo": "‹Class›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c607-g",
+     "tipo": "nota",
+     "texto": "Words from the graduates",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b621-g",
+   "nombre": "Presentation of diplomas",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c609-g",
+     "tipo": "escena",
+     "texto": "On air: Graduates",
+     "datos": {
+      "escena": "Graduates"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c610-g",
+     "tipo": "grafico",
+     "texto": "Slate: Presentation of diplomas",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "Presentation of diplomas",
+       "bajada": "‹Class and year›",
+       "acento": "#0369a1"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c611-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Graduate 1›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Graduate 1›",
+       "cargo": "‹Class›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c612-g",
+     "tipo": "nota",
+     "texto": "Handover and photo",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c613-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Graduate 2›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Graduate 2›",
+       "cargo": "‹Class›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c614-g",
+     "tipo": "nota",
+     "texto": "Handover and photo",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c615-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Graduate 3›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Graduate 3›",
+       "cargo": "‹Class›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c616-g",
+     "tipo": "nota",
+     "texto": "Handover and photo",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c617-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Graduate 4›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Graduate 4›",
+       "cargo": "‹Class›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c618-g",
+     "tipo": "nota",
+     "texto": "Handover and photo",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    },
+    {
+     "id": "c619-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Graduate 5›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Graduate 5›",
+       "cargo": "‹Class›",
+       "acento": "#0369a1",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c620-g",
+     "tipo": "nota",
+     "texto": "Handover and photo",
+     "datos": {},
+     "duracionSeg": 40,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b624-g",
+   "nombre": "Memories",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c622-g",
+     "tipo": "escena",
+     "texto": "The class photos",
+     "datos": {
+      "escena": "Photos"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c623-g",
+     "tipo": "nota",
+     "texto": "Show the photos with music",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b630-g",
+   "nombre": "Closing",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c625-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c626-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the closing",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c627-g",
+     "tipo": "nota",
+     "texto": "Thanks and closing",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c628-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c629-g",
+     "tipo": "grafico",
+     "texto": "Closing slate: where to watch the recording",
+     "datos": {
+      "fuente": "Closing slate",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "Thanks for joining us!",
+       "bajada": "‹Where the recording will be›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

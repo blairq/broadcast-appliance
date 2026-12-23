@@ -1,0 +1,259 @@
+{
+ "nombre": "‹Torneo›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Varios partidos en un día: marcador, fixture y tabla de posiciones.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b634-g",
+   "nombre": "Previa",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c631-g",
+     "tipo": "escena",
+     "texto": "Al aire: Espera",
+     "datos": {
+      "escena": "Espera"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c632-g",
+     "tipo": "escena",
+     "texto": "Los partidos de hoy",
+     "datos": {
+      "escena": "Fixture"
+     },
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c633-g",
+     "tipo": "escena",
+     "texto": "Al aire: Relatores",
+     "datos": {
+      "escena": "Relatores"
+     },
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b639-g",
+   "nombre": "‹Partido 1›",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c635-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cancha",
+     "datos": {
+      "escena": "Cancha"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c636-g",
+     "tipo": "grafico",
+     "texto": "Marcador: arranca el partido",
+     "datos": {
+      "fuente": "Marcador",
+      "grafico": "marcador",
+      "valores": {
+       "local": "‹LOC›",
+       "visitante": "‹VIS›",
+       "golesLocal": 0,
+       "golesVisitante": 0,
+       "tiempo": "1T"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c637-g",
+     "tipo": "nota",
+     "texto": "El partido",
+     "datos": {},
+     "duracionSeg": 2400,
+     "automatico": false
+    },
+    {
+     "id": "c638-g",
+     "tipo": "escena",
+     "texto": "La tabla actualizada",
+     "datos": {
+      "escena": "Posiciones"
+     },
+     "duracionSeg": 60,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b644-g",
+   "nombre": "‹Partido 2›",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c640-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cancha",
+     "datos": {
+      "escena": "Cancha"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c641-g",
+     "tipo": "grafico",
+     "texto": "Marcador: arranca el partido",
+     "datos": {
+      "fuente": "Marcador",
+      "grafico": "marcador",
+      "valores": {
+       "local": "‹LOC›",
+       "visitante": "‹VIS›",
+       "golesLocal": 0,
+       "golesVisitante": 0,
+       "tiempo": "1T"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c642-g",
+     "tipo": "nota",
+     "texto": "El partido",
+     "datos": {},
+     "duracionSeg": 2400,
+     "automatico": false
+    },
+    {
+     "id": "c643-g",
+     "tipo": "escena",
+     "texto": "La tabla actualizada",
+     "datos": {
+      "escena": "Posiciones"
+     },
+     "duracionSeg": 60,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b649-g",
+   "nombre": "‹Partido 3›",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c645-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cancha",
+     "datos": {
+      "escena": "Cancha"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c646-g",
+     "tipo": "grafico",
+     "texto": "Marcador: arranca el partido",
+     "datos": {
+      "fuente": "Marcador",
+      "grafico": "marcador",
+      "valores": {
+       "local": "‹LOC›",
+       "visitante": "‹VIS›",
+       "golesLocal": 0,
+       "golesVisitante": 0,
+       "tiempo": "1T"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c647-g",
+     "tipo": "nota",
+     "texto": "El partido",
+     "datos": {},
+     "duracionSeg": 2400,
+     "automatico": false
+    },
+    {
+     "id": "c648-g",
+     "tipo": "escena",
+     "texto": "La tabla actualizada",
+     "datos": {
+      "escena": "Posiciones"
+     },
+     "duracionSeg": 60,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b654-g",
+   "nombre": "Premiación",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c650-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c651-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Equipo campeón›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Equipo campeón›",
+       "cargo": "‹Torneo›",
+       "acento": "#2563eb",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c652-g",
+     "tipo": "nota",
+     "texto": "Entrega de premios",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    },
+    {
+     "id": "c653-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

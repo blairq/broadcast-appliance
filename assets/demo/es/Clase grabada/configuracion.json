@@ -1,0 +1,10 @@
+{
+ "descripcion": "Un docente y sus láminas, sin alumnos: se graba y queda lista para compartir.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "clase-grabada",
+  "icono": "●",
+  "orden": 19
+ }
+}

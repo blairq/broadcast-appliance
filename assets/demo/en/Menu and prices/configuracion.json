@@ -1,0 +1,10 @@
+{
+ "descripcion": "The menu on your TVs: change a price and you are done.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "menu",
+  "icono": "☕",
+  "orden": 29
+ }
+}

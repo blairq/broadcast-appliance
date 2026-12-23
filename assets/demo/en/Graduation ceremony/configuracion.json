@@ -1,0 +1,10 @@
+{
+ "descripcion": "Flags, speeches and every graduate with their name on screen.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "colacion",
+  "icono": "♛",
+  "orden": 27
+ }
+}

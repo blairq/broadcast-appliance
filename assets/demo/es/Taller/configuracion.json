@@ -1,0 +1,10 @@
+{
+ "descripcion": "Todos se ven y participan: demostración, práctica y puesta en común.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "taller",
+  "icono": "✂",
+  "orden": 20
+ }
+}

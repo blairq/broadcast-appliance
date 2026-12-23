@@ -112,5 +112,77 @@
   "titulo": "Telas no local e sinalização",
   "icono": "⊞",
   "resumen": "Televisores no local, QR impressos ou na tela, sinalização que muda durante o evento."
+ },
+ {
+  "id": "clase-grabada",
+  "titulo": "Aula gravada",
+  "icono": "●",
+  "resumen": "Um professor e seus slides, sem alunos: grava e fica pronta para compartilhar."
+ },
+ {
+  "id": "taller",
+  "titulo": "Oficina",
+  "icono": "✂",
+  "resumen": "Todos se veem e participam: demonstração, prática e troca."
+ },
+ {
+  "id": "misa",
+  "titulo": "Missa",
+  "icono": "✝",
+  "resumen": "Leituras, cantos com a letra na tela e homilia, na ordem."
+ },
+ {
+  "id": "culto",
+  "titulo": "Culto com louvor",
+  "icono": "♫",
+  "resumen": "Banda com letras na tela, avisos e mensagem."
+ },
+ {
+  "id": "casamiento",
+  "titulo": "Casamento",
+  "icono": "♥",
+  "resumen": "Entrada, votos e alianças, com a família que assiste ou cumprimenta de longe."
+ },
+ {
+  "id": "directorio",
+  "titulo": "Reunião de diretoria",
+  "icono": "▤",
+  "resumen": "Ata anterior, relatório de gestão, temas a decidir e responsáveis."
+ },
+ {
+  "id": "presentacion-cliente",
+  "titulo": "Apresentação a um cliente",
+  "icono": "◪",
+  "resumen": "Sua tela e sua câmera para mostrar uma proposta e responder perguntas."
+ },
+ {
+  "id": "charla-chat",
+  "titulo": "Conversa com o chat",
+  "icono": "❝",
+  "resumen": "Você e as mensagens de quem assiste, sem jogo."
+ },
+ {
+  "id": "colacion",
+  "titulo": "Formatura",
+  "icono": "♛",
+  "resumen": "Bandeiras, discursos e cada formando com seu nome na tela."
+ },
+ {
+  "id": "torneo",
+  "titulo": "Torneio",
+  "icono": "⚑",
+  "resumen": "Vários jogos em um dia: placar, tabela de jogos e classificação."
+ },
+ {
+  "id": "menu",
+  "titulo": "Cardápio e preços",
+  "icono": "☕",
+  "resumen": "O cardápio nas TVs do local: muda um preço e pronto."
+ },
+ {
+  "id": "sala-espera",
+  "titulo": "Sala de espera",
+  "icono": "⌛",
+  "resumen": "A senha chamada, avisos e vídeos na TV."
  }
 ]

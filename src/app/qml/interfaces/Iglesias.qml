@@ -24,7 +24,10 @@ Guiada {
         pedido: qsTr("Buscá las lecturas del domingo y ponelas en orden"),
         sugeridos: [qsTr("Repetí la misa del domingo"), qsTr("Agregá un canto de entrada")],
         plantillas: {
-            "ceremonia": [qsTr("Celebración"), qsTr("Misa, culto o casamiento: música, letras y lecturas")]
+            "misa": [qsTr("Misa"), qsTr("Lecturas, cantos y homilía")],
+            "culto": [qsTr("Culto con alabanza"), qsTr("Letras en pantalla y mensaje")],
+            "casamiento": [qsTr("Casamiento"), qsTr("Entrada, votos y familia lejos")],
+            "ceremonia": [qsTr("Otra celebración"), qsTr("Bautismo, oración o fiesta patronal")]
         }
     })
     trabajo: ({

@@ -24,7 +24,8 @@ Guiada {
         pedido: qsTr("Armá la colación con la lista de egresados"),
         sugeridos: [qsTr("Repetí el acto de julio"), qsTr("Escribí las palabras de cierre")],
         plantillas: {
-            "acto": [qsTr("Acto o colación"), qsTr("Himno, bandera, discursos y nombres en pantalla")]
+            "acto": [qsTr("Acto patrio o aniversario"), qsTr("Himno, bandera y discursos")],
+            "colacion": [qsTr("Colación de grado"), qsTr("Cada egresado, con su nombre en pantalla")]
         }
     })
     trabajo: ({

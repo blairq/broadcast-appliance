@@ -24,7 +24,8 @@ Guiada {
         pedido: qsTr("Cargá los equipos y los números de las camisetas"),
         sugeridos: [qsTr("Repetí el del domingo"), qsTr("Armá la tabla")],
         plantillas: {
-            "deportivo": [qsTr("Partido"), qsTr("Marcador, tiempo, relato y repeticiones")]
+            "deportivo": [qsTr("Partido"), qsTr("Marcador, tiempo, relato y repeticiones")],
+            "torneo": [qsTr("Torneo"), qsTr("Varios partidos y tabla de posiciones")]
         }
     })
     trabajo: ({

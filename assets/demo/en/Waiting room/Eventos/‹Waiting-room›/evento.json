@@ -1,0 +1,79 @@
+{
+ "nombre": "‹Waiting room›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "The number being called, notices and videos on the TV.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b665-g",
+   "nombre": "Now serving",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c661-g",
+     "tipo": "escena",
+     "texto": "On air: Number",
+     "datos": {
+      "escena": "Number"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c662-g",
+     "tipo": "grafico",
+     "texto": "Call: ‹number›",
+     "datos": {
+      "fuente": "Number",
+      "grafico": "turno",
+      "valores": {
+       "etiqueta": "Number",
+       "titulo": "A 01",
+       "bajada": "‹Room 1›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c663-g",
+     "tipo": "escena",
+     "texto": "On air: Notices",
+     "datos": {
+      "escena": "Notices"
+     },
+     "duracionSeg": 20,
+     "automatico": false
+    },
+    {
+     "id": "c664-g",
+     "tipo": "nota",
+     "texto": "Between numbers, a video (load it in the Video scene)",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b667-g",
+   "nombre": "Closed",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c666-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}
