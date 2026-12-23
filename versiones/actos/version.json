@@ -5,6 +5,6 @@
   "paquete": "BroadcastAppliance-Actos",
   "repositorio": "broadcast-appliance/actos",
   "interfaz": "Actos",
-  "excluir": ["agentes", "asamblea", "asistente", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
   "plantillas": ["acto"]
 }

@@ -66,6 +66,10 @@ def test_entre_todas_estan_todas_las_plantillas():
     assert {p for v in DERIVADOS.values() for p in v["plantillas"]} == {e["id"] for e in indice}
 
 
+def test_todas_traen_el_asistente():
+    assert [i for i, v in DERIVADOS.items() if "asistente" in _afuera(v)] == []
+
+
 @pytest.mark.parametrize("ident", DERIVADOS)
 def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
     v = DERIVADOS[ident]
