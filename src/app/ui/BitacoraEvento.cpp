@@ -239,14 +239,6 @@ void BitacoraEvento::cerrarEnHistorico(const std::string& carpeta) {
     std::int64_t desde = d.iniciadoMs;
     if (desde == 0) desde = QDateTime(QDate::currentDate(), QTime(0, 0)).toMSecsSinceEpoch();
     const int asamblea = evento::CierreEvento::copiarAsamblea(rt_.dataRoot() / "Config", dir);
-    const nlohmann::json registro =
-        evento::CierreEvento::recortarRegistros(ba::platform::dataRoot() / "Logs", desde, ahora, dir / "registro");
-    {
-        evento::Bitacora b;
-        b.setArchivo(dir / "bitacora.jsonl");
-        b.anotar("evento", "historico", "cerrado", {{"asamblea", asamblea}, {"registro", registro}}, ahora);
-        b.vaciar();
-    }
     // Ya terminados los hilos viejos, se limpian.
     for (auto it = selladores_.begin(); it != selladores_.end();) {
         if (it->listo->load()) {
@@ -257,8 +249,18 @@ void BitacoraEvento::cerrarEnHistorico(const std::string& carpeta) {
         }
     }
     auto listo = std::make_shared<std::atomic<bool>>(false);
-    selladores_.push_back({std::thread([this, dir, ahora, listo]() {
+    selladores_.push_back({std::thread([this, dir, desde, ahora, asamblea, listo]() {
         ba::platform::nombrarHilo("sellador");
+        // Recortar los registros lee todos los logs del día: en la interfaz la trababa casi 4 s,
+        // justo al cambiar de día con el aire andando.
+        const nlohmann::json registro =
+            evento::CierreEvento::recortarRegistros(ba::platform::dataRoot() / "Logs", desde, ahora, dir / "registro");
+        {
+            evento::Bitacora b;
+            b.setArchivo(dir / "bitacora.jsonl");
+            b.anotar("evento", "historico", "cerrado", {{"asamblea", asamblea}, {"registro", registro}}, ahora);
+            b.vaciar();
+        }
         const nlohmann::json s = evento::CierreEvento::sellar(dir, ahora, &cancelarSellos_);
         listo->store(true);
         if (!s.is_null())
