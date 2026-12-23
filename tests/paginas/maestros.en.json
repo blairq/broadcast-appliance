@@ -1,0 +1,184 @@
+{
+ "nombre": "Science, Grade 5B",
+ "bajada": "The class, its documents and the homework.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-25m",
+ "arrancoMs": "@-25m",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "titulo": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": ""
+  }
+ ],
+ "habla": "Sample student",
+ "preguntas": [
+  {
+   "texto": "Why doesn't all the sea water evaporate?",
+   "nombre": "Another sample student",
+   "estado": "al_aire",
+   "votos": 6
+  },
+  {
+   "texto": "Is snow part of the cycle too?",
+   "nombre": "",
+   "estado": "respondida",
+   "votos": 3
+  }
+ ],
+ "documentos": [
+  {
+   "id": "a1",
+   "titulo": "The water cycle, poster",
+   "descripcion": "To look at while we explain",
+   "paginas": 1,
+   "bytes": 840000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/a1.pdf",
+   "miniatura": "/evento/docs/a1.jpg"
+  },
+  {
+   "id": "b2",
+   "titulo": "Experiment guide",
+   "descripcion": "A glass, a plate and warm water",
+   "paginas": 2,
+   "bytes": 310000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/b2.pdf",
+   "miniatura": "/evento/docs/b2.jpg"
+  },
+  {
+   "id": "c3",
+   "titulo": "Worksheet",
+   "descripcion": "Print it or copy it into your folder",
+   "paginas": 1,
+   "bytes": 120000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/c3.pdf",
+   "miniatura": "/evento/docs/c3.jpg"
+  },
+  {
+   "id": "d4",
+   "titulo": "Term program",
+   "descripcion": "",
+   "paginas": 4,
+   "bytes": 260000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/d4.pdf",
+   "miniatura": "/evento/docs/d4.jpg"
+  }
+ ],
+ "info": {
+  "avisos": [
+   {
+    "titulo": "For Friday",
+    "texto": "Bring a clear glass and some cling film."
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "States of matter",
+    "detalle": "Solid, liquid and gas",
+    "dia": "@hoy-7",
+    "enlace": "https://www.youtube.com/"
+   },
+   {
+    "titulo": "What is a mixture",
+    "detalle": "",
+    "dia": "@hoy-14",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "proximos": [
+   {
+    "titulo": "Soil and plants",
+    "detalle": "",
+    "dia": "@hoy+7",
+    "hora": "10:00"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "clase",
+  "v": 1,
+  "datos": {
+   "tema": "The water cycle",
+   "objetivo": "Explain in your own words where the water goes when a puddle dries up.",
+   "momentos": [
+    {
+     "id": "m1",
+     "titulo": "What we know",
+     "minutos": 10,
+     "estado": "hecho"
+    },
+    {
+     "id": "m2",
+     "titulo": "Experiment",
+     "minutos": 20,
+     "estado": "actual"
+    },
+    {
+     "id": "m3",
+     "titulo": "Sharing results",
+     "minutos": 15,
+     "estado": "pendiente"
+    }
+   ],
+   "consigna": {
+    "titulo": "Set up the experiment in groups",
+    "detalle": "Follow the guide up to step 4 and write down what you see in the glass.",
+    "hastaMs": "@+494s"
+   },
+   "tareas": [
+    {
+     "id": "t1",
+     "titulo": "Fill in the worksheet",
+     "detalle": "With the four stages of the cycle",
+     "entrega": "@hoy+2"
+    },
+    {
+     "id": "t2",
+     "titulo": "Take a photo of a cloud and name it",
+     "detalle": "",
+     "entrega": "@hoy+7"
+    }
+   ],
+   "materiales": [
+    {
+     "id": "x1",
+     "titulo": "",
+     "documento": "a1",
+     "enlace": "",
+     "momento": "m1"
+    },
+    {
+     "id": "x2",
+     "titulo": "",
+     "documento": "b2",
+     "enlace": "",
+     "momento": "m2"
+    },
+    {
+     "id": "x3",
+     "titulo": "",
+     "documento": "c3",
+     "enlace": "",
+     "momento": "m2"
+    },
+    {
+     "id": "x4",
+     "titulo": "Rainfall map",
+     "documento": "",
+     "enlace": "https://www.smn.gob.ar/",
+     "momento": "m3"
+    }
+   ]
+  }
+ }
+}

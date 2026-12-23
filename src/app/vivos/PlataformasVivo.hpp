@@ -92,6 +92,7 @@ class YouTubeVivo final : public PlataformaVivo {
     void crearVivo(const std::string& cuenta, const json& datos, Listo listo) override;
     void ingesta(const std::string& cuenta, const std::string& vivo, Listo listo) override;
     void salud(const std::string& cuenta, const std::string& vivo, Listo listo) override;
+    void terminar(const std::string& cuenta, const std::string& vivo, Listo listo) override;
 
    private:
     YouTubeClient& cli(const std::string& cuenta) const;
@@ -119,6 +120,7 @@ class TwitchVivo final : public PlataformaVivo {
     void crearVivo(const std::string& cuenta, const json& datos, Listo listo) override;
     void ingesta(const std::string& cuenta, const std::string& vivo, Listo listo) override;
     void salud(const std::string& cuenta, const std::string& vivo, Listo listo) override;
+    void terminar(const std::string& cuenta, const std::string& vivo, Listo listo) override;
 
    private:
     TwitchClient& cli(const std::string& cuenta) const;
@@ -146,6 +148,7 @@ class FacebookVivo final : public PlataformaVivo {
     void crearVivo(const std::string& cuenta, const json& datos, Listo listo) override;
     void ingesta(const std::string& cuenta, const std::string& vivo, Listo listo) override;
     void salud(const std::string& cuenta, const std::string& vivo, Listo listo) override;
+    void terminar(const std::string& cuenta, const std::string& vivo, Listo listo) override;
 
    private:
     FacebookClient& cli(const std::string& cuenta) const;
