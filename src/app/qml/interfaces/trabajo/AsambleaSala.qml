@@ -15,12 +15,21 @@ Item {
     readonly property bool votando: urna.abierta === true && urna.modo === "formal"
     /// El que se trata; si no hay, el último que se votó.
     readonly property var actual: asuntos.find(a => a.estado === "actual") || (votando ? asuntos.find(a => urna.regla && a.id === urna.regla.asunto) : null) || null
-    readonly property var ultimo: { const x = asuntos.filter(a => a.estado === "votado"); return x.length > 0 ? x.reduce((m, a) => ((a.votacion || {}).desdeMs || 0) >= ((m.votacion || {}).desdeMs || 0) ? a : m) : null }
+    readonly property var ultimo: { const x = asuntos.filter(a => a.estado === "votado"); return x.length > 0 ? x.reduce((m, a) => (a.votadoMs || 0) >= (m.votadoMs || 0) ? a : m) : null }
     readonly property var a: actual || ultimo
     readonly property bool empezo: !!p.constituida
     property string error: ""
     property bool aMano: false
     property bool anulando: false
+    /// La escena que tiene el tablero de la votación (assets/graficos/tablero-votacion): se llena solo.
+    readonly property var tablero: Array.from(Studio.rotulador ? Studio.rotulador.fuentes : []).find(f => f.grafico === "tablero-votacion") || null
+    readonly property bool tableroSeVe: !!tablero && Studio.currentScene === tablero.escena
+    property string volverA: ""
+    function mostrarTablero() {
+        if (tableroSeVe) { if (volverA !== "") Studio.escenas.takeScene(volverA); return }
+        volverA = Studio.currentScene
+        Studio.escenas.takeScene(tablero.escena)
+    }
     function hacer(que, datos) { error = Studio.oficio.hacer(que, datos); return error === "" }
     Suscripcion { objetivo: Studio.publico; activa: raiz.visible }
 
@@ -154,5 +163,13 @@ Item {
             }
         }
         Item { Layout.fillHeight: true }
+        RowLayout {
+            visible: !!raiz.tablero && (raiz.votando || !!raiz.ultimo) && (!raiz.tableroSeVe || raiz.volverA !== "")
+            Layout.fillWidth: true
+            spacing: 12
+            GlassButton { implicitHeight: 42; active: raiz.tableroSeVe; text: raiz.tableroSeVe ? qsTr("Volver a la sala") : qsTr("Mostrar el tablero"); onClicked: raiz.mostrarTablero() }
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: raiz.votando ? qsTr("En lo que se ve sale cuántos votaron, no qué votaron.") : qsTr("En lo que se ve sale el resultado, sin nombres.")
+                   color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+        }
     }
 }

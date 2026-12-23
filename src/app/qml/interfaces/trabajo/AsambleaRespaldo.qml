@@ -100,7 +100,7 @@ ColumnLayout {
         spacing: 8
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 15 }
                text: qsTr("Código del respaldo. Está en la constancia: que quede escrito en el papel que firman.") }
-        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: raiz.armado ? raiz.armado.codigo : ""; color: Theme.text; font { family: "monospace"; pixelSize: 22; weight: Font.Bold } }
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: raiz.armado ? raiz.armado.codigo : ""; color: Theme.text; font { family: Theme.mono; pixelSize: 22; weight: Font.Bold } }
         Text { visible: !!raiz.armado && raiz.armado.faltaron.length > 0; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.amber; font { family: Theme.font; pixelSize: 15 }
                text: raiz.armado ? qsTr("No se encontró: %1").arg(raiz.armado.faltaron.join(", ")) : "" }
         Flow {

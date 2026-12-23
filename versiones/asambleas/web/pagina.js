@@ -15,7 +15,7 @@
   function ahora(e, d) {
     if (abierta(e)) {
       return h("div.votando", h("p", t("Se está votando")), h("h2", e.votacion.pregunta),
-        h("p", llenar(t("Votaron %1 de %2."), e.votacion.votaron || 0, e.votacion.podian || 0)),
+        h("p", llenar(t("Votaron %1 de %2."), e.votacion.votaron || 0, (d.votando && d.votando.presentes) || e.votacion.podian || 0)),
         e.publicoUrl && h("a.boton", { href: e.publicoUrl }, t("Votar")));
     }
     const actual = asuntos(d).find((a) => a.estado === "actual");
@@ -60,8 +60,7 @@
       h("b.num", String(f[1] || 0), pesa && h("small", numero(f[2]) + " %")))),
       a.pesoReservado && h("p.tenue", t("Se decidió por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.")));
   }
-  function pendiente(a, fin, d) {
-    if (d.votando && d.votando.asunto === a.id && !fin) return llenar(t("Se está votando: votaron %1 de %2."), d.votando.votaron, d.votando.presentes);
+  function pendiente(a, fin) {
     if (a.estado === "actual") return t("Ahora");
     if (fin) return t("No se trató");
     if (a.tipo === "informe") return t("Se informa, no se vota");
@@ -72,7 +71,7 @@
     const fin = termino(e, d);
     return asuntos(d).length ? h("ol.asuntos", asuntos(d).map((a) => h("li" + (a.estado === "actual" && !fin ? ".actual" : ""),
       h("div.asunto", h("h3", a.titulo),
-        a.resultado ? h("p.veredicto" + (/^(aprobado|rechazado|empate)$/.test(a.veredicto) ? "." + a.veredicto : ""), a.resultado) : h("p.tenue", pendiente(a, fin, d)),
+        a.resultado ? h("p.veredicto" + (/^(aprobado|rechazado|empate)$/.test(a.veredicto) ? "." + a.veredicto : ""), a.resultado) : h("p.tenue", pendiente(a, fin)),
         cuenta(a))))) : null;
   }
 

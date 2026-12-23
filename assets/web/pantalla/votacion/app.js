@@ -68,8 +68,9 @@
     }
 
     // El quórum con sus dos números, que es como se lee desde la sala.
-    $("cuenta").textContent = v.podian > 0
-      ? BAi18n.llenar(t("votaron %1 de %2"), v.votaron, v.podian)
+    const de = v.presentes || v.podian || 0; // en una formal, los que están o están representados
+    $("cuenta").textContent = de > 0
+      ? BAi18n.llenar(t("votaron %1 de %2"), v.votaron, de)
       : BAi18n.llenar(t("votaron %1"), v.votaron);
     // El QR no hace falta una vez cerrada: ya no se puede votar.
     $("como").classList.toggle("oculto", !entrada || !v.abierta);

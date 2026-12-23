@@ -543,7 +543,7 @@ std::string constituir(json& d, const Momento& m) {
     return {};
 }
 
-std::string asunto(json& d, const json& a) { // lo que se trata: antes se carga, después trae el resultado
+std::string asunto(json& d, const json& a, const Momento& m) { // lo que se trata: antes se carga, después trae el resultado
     std::string e;
     if (a.contains("mayoria") && !texto(a, "mayoria").empty() && !esMayoria(texto(a, "mayoria")))
         return traducir("oficio", "Esa mayoría no existe.");
@@ -567,6 +567,7 @@ std::string asunto(json& d, const json& a) { // lo que se trata: antes se carga,
         (*x)["opciones"] = os;
     }
     if (a.contains("si") || a.contains("no")) { // contado a mano (a mano alzada)
+        (*x)["votadoMs"] = m.ahoraMs;
         (*x)["votos"] = {{"si", std::max(0, entero(a, "si"))},
                          {"no", std::max(0, entero(a, "no"))},
                          {"abstenciones", std::max(0, entero(a, "abstenciones"))}};
@@ -600,7 +601,7 @@ std::string votacion(json& d, const json& a, const Momento& m) {
     const json r = v.value("regla", json::object());
     json* x = r.is_object() ? porId(d["asuntos"], texto(r, "asunto")) : nullptr;
     if (x == nullptr) {
-        if (const std::string e = asunto(d, {{"titulo", texto(v, "pregunta").empty() ? "—" : texto(v, "pregunta")}}); !e.empty()) return e;
+        if (const std::string e = asunto(d, {{"titulo", texto(v, "pregunta").empty() ? "—" : texto(v, "pregunta")}}, m); !e.empty()) return e;
         x = &d["asuntos"].back();
     }
     if (r.is_object() && !texto(r, "tipo").empty()) (*x)["tipo"] = texto(r, "tipo");
@@ -616,6 +617,7 @@ std::string votacion(json& d, const json& a, const Momento& m) {
     guardada["hayQuorum"] = quorumDe(d).hay;
     if ((*x)["votacion"].is_object()) (*x)["anteriores"].push_back((*x)["votacion"]);
     (*x)["votacion"] = guardada;
+    (*x)["votadoMs"] = m.ahoraMs;
     (*x)["estado"] = "votado", (*x)["resultado"] = "", (*x)["mayoria"] = may;
     (*x)["secreta"] = logico(v, "secreta");
     const json res = evaluar(may, voto, eleccion, v);
@@ -707,7 +709,7 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         d["cerrada"] = {{"ms", m.ahoraMs}, {"hora", m.hora}};
         return {};
     }
-    if (accion == "asunto") return asunto(d, a);
+    if (accion == "asunto") return asunto(d, a, m);
     if (accion == "mover") {
         if (pedirPorId(d["asuntos"], a, e) == nullptr) return e;
         mover(d["asuntos"], texto(a, "id"), entero(a, "lugares"));
@@ -882,7 +884,7 @@ json avisos(const Cuenta& c, const EstadoQuorum& q) {
     if (c.voto == "coeficiente" || c.voto == "doble")
         for (const json& x : c.d["asuntos"])
             if (logico(x, "secreta") && texto(x, "estado") != "votado") {
-                decir("secreta", traducir("oficio", "Con voto secreto por coeficiente, un coeficiente único puede delatar qué votó su dueño."));
+                decir("secreta", traducir("oficio", "Con voto secreto por coeficiente, si una opción saca menos de cinco votos no se dice cuánto sumó: se sabría quién votó."));
                 break;
             }
     if (!c.d["constituida"].is_null() && c.d["cerrada"].is_null() && !q.hay)
@@ -1024,7 +1026,9 @@ json tablero(const json& v) {
     const std::string abierto = votando.is_object() ? texto(votando, "asunto") : std::string();
     const json* x = nullptr;
     for (const json& a : priv["asuntos"]) {
-        if (!abierto.empty() ? texto(a, "id") == abierto : a["votacion"].is_object() && (x == nullptr || largo(a["votacion"], "desdeMs") > largo((*x)["votacion"], "desdeMs"))) x = &a;
+        if (!abierto.empty() ? texto(a, "id") == abierto
+                             : texto(a, "estado") == "votado" && !texto(a, "resultado").empty() && (x == nullptr || largo(a, "votadoMs") >= largo(*x, "votadoMs")))
+            x = &a;
     }
     if (x == nullptr) return {{"ocultar", "tablero-votacion"}};
     const bool propuesta = texto(*x, "tipo") != "eleccion";
@@ -1036,11 +1040,11 @@ json tablero(const json& v) {
                        {"abstencion", traducirEvento("oficio", "Abstenciones")}, {"votaron", traducirEvento("oficio", "Votaron %1 de %2")},
                        {"votos", traducirEvento("oficio", "%1 votos")}, {"decimal", T("1,5").substr(1, 1)}}}};
     if (abierto.empty()) {
-        const json& cerrada = (*x)["votacion"];
+        const json cerrada = (*x)["votacion"].is_object() ? (*x)["votacion"] : json::object(); // a mano alzada no hay urna
         const std::string veredicto = texto(*x, "veredicto");
         t["resultado"] = texto(*x, "resultado");
         t["aprobado"] = veredicto == "aprobado" ? "si" : veredicto == "rechazado" ? "no" : "";
-        t["votaron"] = entero(cerrada, "votaron"), t["habilitados"] = entero(cerrada, "presentes");
+        t["habilitados"] = entero(cerrada, "presentes"), t["votaron"] = entero(cerrada, "votaron");
         if (propuesta && !logico(cerrada, "ponderada") && (*x)["votos"].is_object())
             t["afirmativos"] = (*x)["votos"]["si"], t["negativos"] = (*x)["votos"]["no"], t["abstenciones"] = (*x)["votos"]["abstenciones"];
         else // con el peso, que es lo que decide; sin él si diría quién votó (elPesoDelata)

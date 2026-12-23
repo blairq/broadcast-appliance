@@ -355,8 +355,8 @@
             "observador"
           ],
           "pantalla": "Trabajo",
-          "que": "Nombrar a los que faltan, avisar que se cierra, cerrar y leer el resultado con los números. Si hay empate, decide quien preside, si el estatuto se lo permite. El veedor puede mirar la cuenta en la pantalla.",
-          "toca": "«Cerrar la votación». En un empate, «Se aprueba» o «Se rechaza».",
+          "que": "Nombrar a los que faltan, avisar que se cierra, cerrar y leer el resultado con los números. Si hay empate, decide quien preside, si el estatuto se lo permite. El veedor puede mirar la cuenta en la pantalla. En una secreta por coeficiente, si una opción sacó menos de cinco votos no se dice cuánto sumó: se sabría quién votó.",
+          "toca": "«Cerrar la votación». «Mostrar el tablero» si hay quienes la siguen por el vivo, y después «Volver a la sala». En un empate, «Se aprueba» o «Se rechaza».",
           "resultado": "El resultado calculado con la regla del asunto, en la pantalla, en la página y en el acta.",
           "comprueba": "Se lee «Aprobado» o «Rechazado» en grande, y «Votaron… de…» con la hora."
         },
@@ -554,15 +554,16 @@
         },
         {
           "id": "archivar",
-          "nombre": "Guardar las pruebas",
+          "nombre": "Guardar las pruebas en una carpeta",
           "quien": [
-            "secretaria"
+            "secretaria",
+            "observador"
           ],
           "pantalla": "Acta",
-          "que": "Guardar juntos el acta firmada, el registro de asistencia, los poderes en papel, la constancia de la convocatoria y la grabación, con copia en otro lugar.",
-          "toca": "«Registro de asistencia», y la carpeta de la asamblea.",
-          "resultado": "Si alguien impugna en seis meses, está todo.",
-          "comprueba": "Abrir cada archivo desde la copia."
+          "que": "Con el acta ya corregida y las firmas escaneadas en la misma carpeta, armar el respaldo: junta el acta, la asistencia, el resumen y las grabaciones, y le saca una huella a cada archivo. Imprimir la constancia y firmarla junto con el acta. Los poderes en papel y la prueba de la convocatoria van con ella.",
+          "toca": "En «Por si alguien la discute», «Armar la carpeta de respaldo» y «Abrir la constancia». Después, copiar la carpeta a otro lugar.",
+          "resultado": "Si alguien impugna en seis meses, está todo, y se puede probar que es lo de ese día.",
+          "comprueba": "«Comprobar que nada cambió» dice que todo está igual. En otra computadora, comprobar.html dice lo mismo. Si algo cambió, volver a la copia que coincide con el código firmado."
         },
         {
           "id": "transmision_revisar",

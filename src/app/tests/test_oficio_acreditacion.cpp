@@ -179,6 +179,10 @@ void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos
     CHECK(s("votacion", {{"votacion", v}}) && s.v()["votando"].is_null(), "cerró");
     const json ya = valores("tablero-votacion");
     CHECK(ya["resultado"] == "Aprobado" && ya["aprobado"] == "si" && ya["opciones"][0]["peso"] == 70 && ya["votos"] == "", "el resultado con su peso y sin nombres");
+    s.m.ahoraMs += 60000;
+    s("reglas", {{"voto", "persona"}});
+    CHECK(s("asunto", {{"id", "a1"}, {"si", 1}, {"no", 2}, {"abstenciones", 0}}), "a mano alzada");
+    CHECK(valores("tablero-votacion")["asunto"] == "Balance" && valores("tablero-votacion")["negativos"] == 2, "también sale el que se contó a mano");
 }
 
 void actaYPrivacidad() {
