@@ -9,6 +9,7 @@
 #include "escenas/Conmutador.hpp"
 #include "graficos/GraficoSource.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "platform/Paths.hpp"
 #include "ui/ListaObjetos.hpp"
 #include "ui/ListModels.hpp"
 #include "ui/SalidasViewModel.hpp"
