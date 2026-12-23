@@ -18,6 +18,7 @@ Bloque {
     readonly property real nivel: Studio.programPeakL
     onNivelChanged: if (nivel > -40) seEscucho = true
     Suscripcion { objetivo: raiz.acceso; activa: raiz.visible }
+    Suscripcion { objetivo: Studio.niveles; activa: raiz.visible && !raiz.seEscucho }
 
     /// {bien, que, como, boton, hace}: `como` es lo que se lee cuando todavía no está.
     readonly property var puntos: [
@@ -34,12 +35,14 @@ Bloque {
           como: qsTr("Está vacía. Pegala en «Asistencia» y no la escribís nunca más.") },
         { bien: Studio.documentos.lista.length > 0,
           que: Studio.documentos.lista.length > 0 ? qsTr("Hay %n material cargado", "", Studio.documentos.lista.length) : qsTr("Los materiales"),
-          como: qsTr("Todavía no hay ninguno. Si tenés un PDF o una presentación, sumalo en «Preparar».") },
+          como: qsTr("Todavía no hay ninguno. Si tenés un PDF o una presentación, sumalo en «Materiales».") },
         { bien: horas < 0 || horas >= 2, que: qsTr("Hay lugar para grabar"),
           como: qsTr("Queda lugar para %n minuto. Borrá clases viejas en «Preparar».", "", Math.max(0, Math.round(horas * 60))) }
     ]
     dato: qsTr("%1 de %2").arg(puntos.filter(p => p.bien).length).arg(puntos.length)
 
+    // En un paso, el título lo pone la ventana y la cuenta va acá.
+    Text { visible: raiz.titulo === "" && raiz.dato !== ""; text: raiz.dato; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 20; weight: Font.Bold } }
     Flickable {
         Layout.fillWidth: true; Layout.fillHeight: true
         Layout.minimumHeight: 200
@@ -58,7 +61,7 @@ Bloque {
                     readonly property var p: raiz.puntos[index]
                     width: lista.width
                     height: cuerpo.implicitHeight + 18
-                    radius: 12
+                    radius: Theme.redondeo(12)
                     color: Theme.velo(0.05)
                     Accessible.role: Accessible.StaticText
                     Accessible.name: p.que + ". " + (p.bien ? qsTr("Listo") : p.como)

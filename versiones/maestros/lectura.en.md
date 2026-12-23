@@ -34,8 +34,8 @@ while thirty people wait for you. {{corto}} puts them together. Pick the kind of
 | **Workshop** | Everyone sees each other and takes part |
 | **Online class or talk** | With registration, questions and handouts |
 
-Classes you save appear on the start screen, ready to open again. To get one ready, six steps take you from
-your materials to the recording: prepare, test, attendance, teach, questions, finish.
+Classes you save appear on the start screen, ready to open again. To get one ready, seven steps take you from
+the homework to the recording: prepare, materials, test, attendance, teach, questions, finish.
 
 Four themes change the whole look with one click: Playground, Chalkboard, Notebook and Night.
 
