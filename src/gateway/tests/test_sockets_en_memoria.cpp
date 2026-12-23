@@ -6,14 +6,13 @@
 //   1. Mismo hilo: se entrega ahí mismo, en orden; lo que un receptor manda mientras recibe
 //      NO se anida: sale al terminar (nunca hay dos entregas en la pila).
 //   2. Ida y vuelta (TURN ↔ WebRTC) en el mismo hilo: llega, contesta, vuelve.
-//   3. Otro hilo: 20 000 paquetes de A a B llegan todos y en orden, con muchas menos
-//      despertadas que paquetes (en lote: se despierta solo si no estaba avisado).
+//   3. Otro hilo: 20 000 paquetes de A a B llegan todos y en orden; con B
+//      ocupado, mil paquetes son una sola despertada (se avisa solo si no estaba avisado).
 //   4. Un punto cerrado no recibe nada más (ni lo que estaba en camino).
 //   5. El productor de afuera (el túnel): una despertada por hilo y por tanda.
 //   6. Buscar: por ip:puerto, por 0.0.0.0:puerto y el puerto de 127.0.0.1 (túnel); la
 //      generación sube con cada punto nuevo.
 #include "rtc/Conmutador.hpp"
-#include "tests/Puntualidad.hpp" // bajoWine
 
 #include <atomic>
 #include <chrono>
@@ -200,13 +199,43 @@ int main() {
     const int despertadas = posteos.load() - posteosAntes;
     std::printf("a otro hilo: %zu de %d, %d despertadas\n", webrtc1.recibidos.size(), kN, despertadas);
     CHECK(enOrden, "a otro hilo: llegan todos y en orden");
-    // Cuánto se junta depende de lo rápido que escribe uno y despierta el otro: bajo Wine (sobre
-    // Rosetta) escribir es lento y el lector alcanza a despertarse casi por paquete (5174 de
-    // 20000). Ahí no se exige; en la PC con Windows, en la Mac y en Linux, sí.
-    if (ba::pruebas::bajoWine())
-        std::printf("a otro hilo, en lote: no se exige bajo Wine (escribir va por el traductor)\n");
-    else
-        CHECK(despertadas > 0 && despertadas < kN / 4, "a otro hilo: en lote (muchas menos despertadas que paquetes)");
+    // Cuánto se junta ahí depende de cómo reparte el sistema los dos hilos (de 41 a 5764
+    // despertadas en la misma Mac), así que se cuenta con el otro hilo ocupado: todo lo que se
+    // manda mientras tanto entra en una sola despertada.
+    {
+        constexpr int kLote = 1000;
+        const size_t antes = webrtc1.recibidos.size();
+        std::mutex m;
+        std::condition_variable cv;
+        bool ocupado = false, soltar = false;
+        h1.postear([&] {
+            std::unique_lock<std::mutex> l(m);
+            ocupado = true;
+            cv.notify_all();
+            cv.wait(l, [&] { return soltar; });
+        });
+        {
+            std::unique_lock<std::mutex> l(m);
+            cv.wait(l, [&] { return ocupado; });
+        }
+        const int posteosLote = posteos.load();
+        int aceptados = 0;
+        h0.esperando([&] {
+            mem::Conmutador::Ambito a(c);
+            const auto b = bytes("lote");
+            for (int i = 0; i < kLote; ++i) aceptados += c.mandar(0, pW1, b.data(), b.size(), kLan, 50000);
+        });
+        const int delLote = posteos.load() - posteosLote;
+        {
+            std::lock_guard<std::mutex> l(m);
+            soltar = true;
+        }
+        cv.notify_all();
+        h1.vaciar();
+        CHECK(aceptados == kLote, "a otro hilo: un lote entra en la cola");
+        CHECK(delLote == 1, "a otro hilo: en lote, una sola despertada");
+        CHECK(webrtc1.recibidos.size() - antes == size_t(kLote), "a otro hilo: el lote llega entero");
+    }
     CHECK(!webrtc1.anidado, "a otro hilo: sin anidar");
 
     // 4. Cerrado: lo que estaba en camino se descarta y lo nuevo no sale.
