@@ -21,6 +21,8 @@
 #include "asamblea/Bancas.hpp"
 #include "asamblea/CuerpoViewModel.hpp"
 #include "asamblea/OrdenDelDia.hpp"
+#include "asamblea/Quorum.hpp"
+#include "asamblea/Sesion.hpp"
 #include "asamblea/SesionRemota.hpp"
 #include "control/Acciones.hpp"
 #include "control/BusEventos.hpp"
