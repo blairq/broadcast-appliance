@@ -417,11 +417,12 @@ if(BA_APP_QT_OK)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_evento)
 
     # Los oficios: la herramienta central de cada versión (el torneo, el cancionero, la
-    # agenda…). Documentos JSON y funciones puras, sin Qt.
+    # agenda…). Documentos JSON y funciones puras, sin Qt; solo el Cortador (separar una parte
+    # de la grabación) usa QProcess.
     ba_biblioteca(ba_app_oficio NIVEL 2
-        DEPENDE ba_app_comun ba_core
+        DEPENDE ba_app_comun ba_core Qt6::Core
         FUENTES oficio/Acreditacion.cpp oficio/Acuerdos.cpp oficio/Agenda.cpp oficio/Cancionero.cpp
-                oficio/Cartelera.cpp oficio/Clase.cpp oficio/Nombres.cpp
+                oficio/Cartelera.cpp oficio/Clase.cpp oficio/Cortador.cpp oficio/Nombres.cpp
                 oficio/Oficio.cpp oficio/Programa.cpp oficio/Torneo.cpp)
     ba_biblioteca_completa(ba_app_oficio oficio)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_oficio)
@@ -2111,6 +2112,12 @@ endif()
         target_link_libraries(${_oficio} PRIVATE ba_app_oficio ba_core)
         add_test(NAME ${_oficio} COMMAND ${_oficio})
     endforeach()
+    # Con la ruta de ffmpeg como argumento corta un video de verdad; sin ella prueba el resto.
+    add_executable(test_oficio_cortador tests/test_oficio_cortador.cpp)
+    target_include_directories(test_oficio_cortador PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_oficio_cortador PRIVATE ba_app_oficio ba_core Qt6::Core)
+    set_target_properties(test_oficio_cortador PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_oficio_cortador COMMAND test_oficio_cortador)
     # Studio.oficio sin motor ni sala: guardar, deshacer, publicar.
     add_executable(test_oficio_vm tests/test_oficio_vm.cpp)
     target_include_directories(test_oficio_vm PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
