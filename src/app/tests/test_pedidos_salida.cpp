@@ -117,6 +117,11 @@ int main() {
           "un destino sale con una sola salida");
     p.sacarDestino("todos");
     CHECK(p.de("sala-2").destinos.empty(), "«todos» los saca a todos");
+    CHECK(p.cortado("destino-1") && !p.cortado("destino-2"), "lo cortó alguien; el que nunca salió, no");
+    p.ponerDestino("sala-2", "destino-1");
+    CHECK(!p.cortado("destino-1"), "volvió a salir: ya no está cortado");
+    p.rearmar();
+    CHECK(!p.cortado("destino-1"), "el rearme del motor no lo corta");
     p.olvidar("sala-2");
     CHECK(!p.de("sala-2").grabaPedida(), "una salida borrada no vuelve");
     std::printf(fallas == 0 ? "test_pedidos_salida: OK\n" : "test_pedidos_salida: %d fallas\n", fallas);

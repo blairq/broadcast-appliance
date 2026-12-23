@@ -66,8 +66,9 @@ class VivosViewModel : public QObject {
     /// aparte: YouTube y Facebook; Twitch no)}.
     Q_PROPERTY(QVariantMap vivosDe READ vivosDe NOTIFY vivosDeCambio)
     /// Todos los destinos con su estado: roles uid, nombre, salida, plataforma,
-    /// plataformaNombre, cuenta, cuentaNombre, vivo, vivoTitulo, estado, estadoTexto, kbps,
-    /// activo, reconectando, respaldo, salud, saludTexto, choque.
+    /// plataformaNombre, cuenta, cuentaNombre, vivo, vivoTitulo, enlace, privacidad (public,
+    /// unlisted, private o "" si no se sabe), terminado (ya se cerró: no se puede usar), estado, estadoTexto, kbps, activo, reconectando,
+    /// respaldo, salud, saludTexto, choque.
     Q_PROPERTY(QObject* destinos READ destinosQml CONSTANT)
     /// {salida: [filas de `destinos`]}: los de cada salida.
     Q_PROPERTY(QVariantMap porSalida READ porSalida NOTIFY porSalidaCambio)
@@ -110,7 +111,12 @@ class VivosViewModel : public QObject {
                                  const QString& privacidad, const QString& inicio);
     /// Asigna un vivo existente de la cuenta a la salida. El resultado, con `asignado`.
     Q_INVOKABLE void asignarVivoUi(const QString& salida, const QString& plataforma, const QString& cuenta, const QString& vivo,
-                                   const QString& titulo);
+                                   const QString& titulo, const QString& privacidad = {});
+    /// Pregunta a las plataformas cómo están los vivos que todavía no salen (quién los ve, si
+    /// ya terminaron): lo pide la ventana «Salir en vivo» al abrirse.
+    Q_INVOKABLE void revisarUi();
+    /// Corta un destino ("todos": todos). Al dejar de salir se cierra su vivo en la plataforma.
+    Q_INVOKABLE void cortarUi(const QString& destino);
 
     // --- Con el resultado (el MCP) --------------------------------------------------------
     using AlAsignar = std::function<void(const std::string& error, const std::string& id)>;
@@ -136,6 +142,8 @@ class VivosViewModel : public QObject {
     PlataformaViewModel* paginaDe(const std::string& id) const;
     void rehacerCuentas();
     void rehacerDestinos();
+    /// El chat del vivo que empezó a salir con la cuenta principal (la de la página).
+    void prenderChat(const nlohmann::json& destinos);
     /// La huella de la clave guardada de un destino (cacheada: descifrar cuesta).
     std::string huellaDe(const std::string& destino) const;
     nlohmann::json kbps() const;
@@ -149,6 +157,7 @@ class VivosViewModel : public QObject {
     std::map<std::string, std::unique_ptr<ListaObjetos>> cuentasPor_;
     QVariantMap vivosDe_;
     QVariantMap porSalida_;
+    std::string chatDe_; ///< los vivos a los que ya se les prendió el chat (para no pisar lo que elijan)
     QTimer sondeo_; ///< la salud que informa cada plataforma (cada 30 s, si algo sale)
     mutable std::map<std::string, std::string> huellas_;
     nlohmann::json listaAntes_; ///< los destinos guardados (para olvidar las huellas si cambian)

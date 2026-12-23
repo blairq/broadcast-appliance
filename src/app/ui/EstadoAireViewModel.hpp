@@ -52,6 +52,8 @@ class EstadoAireViewModel : public QObject {
     /// Reloj de las vistas (Theme.cronometro). La marca la pone el dueño en la foto.
     Q_PROPERTY(double grabaDesdeMs READ grabaDesdeMs NOTIFY aireChanged)
     Q_PROPERTY(double transmiteDesdeMs READ transmiteDesdeMs NOTIFY aireChanged)
+    /// Desde cuándo sale algo en vivo, por la transmisión principal o por cualquier destino.
+    Q_PROPERTY(double enVivoDesdeMs READ enVivoDesdeMs NOTIFY aireChanged)
     Q_PROPERTY(double fps READ fps NOTIFY estadisticasChanged)
     Q_PROPERTY(QString encoder READ encoder NOTIFY estadisticasChanged)
     Q_PROPERTY(int droppedFrames READ droppedFrames NOTIFY estadisticasChanged)
@@ -80,6 +82,7 @@ class EstadoAireViewModel : public QObject {
     QString streamTime() const;
     double grabaDesdeMs() const { return static_cast<double>(recordStartMs()); }
     double transmiteDesdeMs() const { return e().transmite ? static_cast<double>(e().transmiteDesdeMs) : 0.0; }
+    double enVivoDesdeMs() const { return e().hayTransmision ? static_cast<double>(e().enVivoDesdeMs) : 0.0; }
     double fps() const { return e().fps; }
     QString encoder() const { return QString::fromStdString(e().codificador); }
     int droppedFrames() const { return e().descartados; }

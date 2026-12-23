@@ -340,6 +340,7 @@ std::string armarDestino(const Asignacion& a, json& out) {
         out["cuenta"] = cuenta;
         out["vivo"] = p == "twitch" ? std::string() : a.vivo;
         out["vivo_titulo"] = a.vivoTitulo;
+        out["vivo_privacidad"] = p == "twitch" ? std::string("public") : a.privacidad;
         std::string nombre = a.nombre;
         if (nombre.empty()) {
             nombre = nombrePlataforma(p);
@@ -357,6 +358,19 @@ std::string armarDestino(const Asignacion& a, json& out) {
     out["plataforma"] = plataformaDe(json{{"url", u}});
     out["nombre"] = a.nombre.empty() ? sinBarraFinal(u) : a.nombre;
     return {};
+}
+
+std::string enlaceDe(const std::string& plataforma, const std::string& vivo, const std::string& canal) {
+    if (plataforma == "youtube" && !vivo.empty()) return "https://youtu.be/" + vivo;
+    if (plataforma != "twitch" || canal.empty()) return {};
+    // El nombre a la vista es el usuario con mayúsculas a gusto; con otro alfabeto no sirve de dirección.
+    std::string usuario;
+    for (const char c : canal) {
+        const auto u = static_cast<unsigned char>(c);
+        if (u >= 128 || (std::isalnum(u) == 0 && c != '_')) return {};
+        usuario += static_cast<char>(std::tolower(u));
+    }
+    return "https://www.twitch.tv/" + usuario;
 }
 
 // --- ServicioVivos -------------------------------------------------------------------------
@@ -474,6 +488,9 @@ json ServicioVivos::estado(const json& conEstado, const json& kbps, const std::s
                   {"cuenta_nombre", std::string()},
                   {"vivo", str(d, "vivo")},
                   {"vivo_titulo", str(d, "vivo_titulo")},
+                  {"enlace", std::string()},
+                  {"privacidad", str(d, "vivo_privacidad")},
+                  {"terminado", false},
                   {"estado", e},
                   {"estado_texto", textoEstadoDestino(e)},
                   {"kbps", static_cast<int>(k + 0.5)},
@@ -482,8 +499,19 @@ json ServicioVivos::estado(const json& conEstado, const json& kbps, const std::s
                   {"respaldo", d.value("respaldo", false)},
                   {"salud", activo ? saludDe(id) : json::object()},
                   {"choque", choqueDe.count(id) != 0 ? choqueDe[id] : std::string()}};
-        if (esPlataforma(p))
-            if (const Cuenta* c = p_.cuentas.buscar(p, cuentaDe(d))) fila["cuenta_nombre"] = c->nombre;
+        if (esPlataforma(p)) {
+            const Cuenta* c = p_.cuentas.buscar(p, cuentaDe(d));
+            if (c != nullptr) fila["cuenta_nombre"] = c->nombre;
+            fila["enlace"] = enlaceDe(p, str(d, "vivo"), c != nullptr ? c->canal : std::string());
+            // La que dice la plataforma ahora manda: la pudieron cambiar desde su página.
+            const auto r = revisado_.find(id + "/" + str(d, "vivo"));
+            for (const json& dijo : {r != revisado_.end() ? r->second : json::object(), json(fila["salud"])})
+                if (const std::string v = str(dijo, "privacidad"); !v.empty()) fila["privacidad"] = v;
+            if (!activo && r != revisado_.end()) {
+                const std::string ev = str(r->second, "estado_vivo");
+                fila["terminado"] = ev == "complete" || ev == "revoked" || ev == "vod";
+            }
+        }
         out.push_back(std::move(fila));
     }
     return out;
@@ -518,6 +546,51 @@ void ServicioVivos::sondearSalud(const json& conEstado, std::function<void()> al
             ++it;
         }
     if (olvido && alCambiar) alCambiar();
+}
+
+void ServicioVivos::revisar(const json& conEstado, std::function<void()> alCambiar) {
+    if (!conEstado.is_array()) return;
+    for (const json& d : conEstado) {
+        const std::string p = plataformaDe(d);
+        Plataforma* pl = esPlataforma(p) && p_.plataforma ? p_.plataforma(p) : nullptr;
+        if (d.value("activo", false) || pl == nullptr || !pl->vivosAparte() || !pl->conectada(cuentaDe(d))) continue;
+        std::weak_ptr<int> vida = vida_;
+        pl->salud(cuentaDe(d), str(d, "vivo"), [this, vida, clave = str(d, "id") + "/" + str(d, "vivo"), alCambiar](const Resultado& r) {
+            if (vida.expired() || !r.ok || revisado_[clave] == r.datos) return;
+            revisado_[clave] = r.datos;
+            if (alCambiar) alCambiar();
+        });
+    }
+}
+
+void ServicioVivos::cerrarCortados(const json& conEstado, const std::function<void(const std::string&)>& alFallar) {
+    std::set<std::string> salen;
+    if (conEstado.is_array())
+        for (const json& d : conEstado) {
+            const std::string id = str(d, "id");
+            if (d.value("activo", false)) {
+                salen.insert(id);
+                continue;
+            }
+            if (salian_.count(id) == 0) continue;
+            if (!d.value("cortado", false)) {
+                salen.insert(id); // se cayó sola: se la sigue mirando, por si después la cortan
+                continue;
+            }
+            const std::string p = plataformaDe(d);
+            Plataforma* pl = esPlataforma(p) && p_.plataforma ? p_.plataforma(p) : nullptr;
+            if (pl == nullptr || !pl->vivosAparte()) continue;
+            const auto contar = [alFallar, p](const Resultado& r) {
+                if (!r.ok && alFallar)
+                    alFallar(ba::i18n::llenar(ba::i18n::traducir("vivos", "La señal se cortó, pero el vivo sigue abierto en %1: cerralo desde su página. (%2)"),
+                                              {nombrePlataforma(p), r.error}));
+            };
+            if (std::string e = cuentaLista(p, cuentaDe(d)); !e.empty())
+                contar(Resultado::mal(std::move(e)));
+            else
+                pl->terminar(cuentaDe(d), str(d, "vivo"), contar);
+        }
+    salian_ = std::move(salen);
 }
 
 } // namespace ba::app::vivos
