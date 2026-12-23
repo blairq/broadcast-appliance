@@ -120,13 +120,18 @@ void armar(Origen& o) {
     // cada entrada a subir el cuadro de nuevo: medido con 8 entradas de una
     // cámara, 270 % de CPU y el programa a 10 cuadros/s, contra 170 % y 30.
     // Sin GPU, memoria de sistema. El EOS no pasa (event-types vacío).
+    // CADA CUADRO A SU HORA (sync=true, con la latencia del pipeline en 0: ver abajo). MPEG-TS
+    // (SRT, UDP, HTTP) manda lo suyo adelantado (ffmpeg, ~0,4-0,7 s entre el PCR y la hora del
+    // cuadro). Publicado apenas llegaba, la composición, que guarda los últimos 3 de cada capa,
+    // tiraba los demás antes de que les tocara: 7 de cada 10 cuadros (medido el 2026-12-22, tres
+    // cámaras SRT 1080p30). Lo que se espera acá espera comprimido, antes del decodificador.
     const std::string video = gpuVideo() ? subirGpu() + " ! " + texturaGpu() : std::string("video/x-raw");
     const std::string d =
         "uridecodebin3 name=ba_dec uri=" + conComillasGst(o.uri) +
         " ba_dec.video_0 ! queue max-size-buffers=4 max-size-time=0 max-size-bytes=0 ! " + video + " ! intersink producer-name=" +
-        conComillasGst(o.prefijo + ":video") + " sync=false event-types=\"<>\"" +
+        conComillasGst(o.prefijo + ":video") + " sync=true event-types=\"<>\"" +
         " ba_dec.audio_0 ! queue ! audioconvert ! intersink producer-name=" + conComillasGst(o.prefijo + ":audio") +
-        " sync=false event-types=\"<>\"";
+        " sync=true event-types=\"<>\"";
     GError* e = nullptr;
     GstElement* p = gst_parse_launch(d.c_str(), &e);
     if (e != nullptr) {
@@ -165,6 +170,9 @@ void armar(Origen& o) {
     }
     sinRelojPropio(p);
     o.reloj->adoptar(p);
+    // La espera es hasta la hora del cuadro, sin sumarle la latencia de esta parte: esa ya la
+    // pone el estudio. Lo que llega con su hora pasada (RTSP, RTMP) sale enseguida, como antes.
+    gst_pipeline_set_latency(GST_PIPELINE(p), 0);
     o.pipeline = p;
     o.reintentoEn = 0;
     if (gst_element_set_state(p, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
