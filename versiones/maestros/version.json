@@ -1,0 +1,10 @@
+{
+  "id": "maestros",
+  "nombre": "Broadcast Appliance Maestros",
+  "identificador": "io.github.broadcast-appliance.maestros",
+  "paquete": "BroadcastAppliance-Maestros",
+  "repositorio": "broadcast-appliance/maestros",
+  "interfaz": "Maestros",
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "totems", "twitch"],
+  "plantillas": ["clase-hibrida", "webinar"]
+}

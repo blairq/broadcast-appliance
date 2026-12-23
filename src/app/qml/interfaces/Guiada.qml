@@ -1,0 +1,324 @@
+// La interfaz por pasos: la base de la ventana de cada oficio (Maestros, Iglesias, Gobierno…).
+//
+// A la izquierda, lo que hay que hacer, en orden; en el medio, solo lo de ese paso; abajo, siempre
+// a mano, qué está saliendo, avanzar, grabar y transmitir. Lo demás del programa sigue estando en
+// «Avanzado», cada página en su ventana.
+//
+// Una interfaz nueva es un archivo que dice sus pasos (ver Maestros.qml y VERSIONES.md):
+//
+//   Guiada {
+//       pasos: [ { titulo: qsTr("Preparar"), ayuda: qsTr("…"),
+//                  piezas: [ { que: "control:PanelDocumentos", titulo: qsTr("Materiales"), ancho: 2 },
+//                            [ { que: "programa" }, { que: "escenas" } ] ] } ]   // una lista: apiladas
+//   }
+//
+// `que` es una pieza que ya existe: «control:<Panel>» (controls/), «tarjeta:<Nombre>» (cards/),
+// «pagina:<id>» (la página entera), «programa» o «escenas». Va por nombre: la que falta en una
+// versión se avisa en su lugar y el resto anda. Que cada versión traiga las suyas lo revisa
+// tests/test_versiones.py. Acá no hay reglas del programa: todo sale de Studio.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import BA
+import ".."
+import "../controls"
+
+Marco {
+    id: win
+    /// Los pasos, en orden: {titulo, ayuda, piezas}.
+    property var pasos: []
+    property int paso: 0
+    /// Lo que abre «Avanzado» (ids de RielConfig). Lo que esta versión no trae no aparece.
+    property var avanzado: ["guion", "escenas", "entradas", "entradas_audio", "audio", "camaras", "medios", "graficos",
+                            "rotulos", "salidas", "pantallas", "youtube", "twitch", "facebook", "botonera", "asistente",
+                            "enlaces", "registro", "configuracion"]
+
+    minimumWidth: 960
+    minimumHeight: 620
+    width: 1360
+    height: 820
+    libreAba: barra.height
+
+    readonly property var corridaVm: Studio.evento.corridaVm
+    readonly property var escenas: Studio.escenas.nombres
+    /// Hay un evento abierto: se avanza por su guion. Si no, de escena en escena.
+    readonly property bool conGuion: Studio.evento.guionVm.abierto !== ""
+    readonly property bool enMarcha: corridaVm.estado === "corriendo" || corridaVm.estado === "pausado"
+
+    function avanzar() {
+        if (conGuion) { corridaVm.go(); return }
+        if (escenas.length > 0) Studio.escenas.takeScene(escenas[(escenas.indexOf(Studio.currentScene) + 1) % escenas.length])
+    }
+    function origen(que) {
+        const i = que.indexOf(":")
+        const clase = que.slice(0, i), nombre = que.slice(i + 1)
+        return clase === "control" ? Qt.resolvedUrl("../controls/" + nombre + ".qml")
+             : clase === "tarjeta" ? Qt.resolvedUrl("../cards/" + nombre + "Content.qml") : ""
+    }
+
+    Component {
+        id: cmpPrograma
+        VideoItem { source: Studio.salidas.claveProgramaActiva || "program" }
+    }
+    Component {
+        id: cmpEscenas
+        Flickable {
+            contentHeight: grilla.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            GridLayout {
+                id: grilla
+                width: parent.width
+                columns: Math.max(1, Math.floor(width / 170))
+                columnSpacing: 8
+                rowSpacing: 8
+                Repeater {
+                    model: win.escenas
+                    delegate: GlassButton {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        implicitHeight: 48
+                        radius: 10
+                        clip: true
+                        text: modelData
+                        active: modelData === Studio.currentScene
+                        activeColor: Theme.live
+                        onClicked: Studio.escenas.takeScene(modelData)
+                    }
+                }
+            }
+        }
+    }
+
+    // Una pieza, con su título. Las que son una columna de cosas (PanelOrdenDelDia…) se deslizan;
+    // las que se acomodan solas a su lugar ocupan todo.
+    component Pieza: Panel {
+        id: pieza
+        required property var dato
+        readonly property string que: dato.que || ""
+        readonly property bool esPagina: que.startsWith("pagina:")
+        title: dato.titulo || ""
+        padding: que === "programa" ? 8 : 14
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.preferredWidth: dato.ancho || 1
+        Layout.preferredHeight: dato.alto || 1
+        Flickable {
+            id: hoja
+            anchors.fill: parent
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentWidth: width
+            contentHeight: cosa.height
+            interactive: contentHeight > height
+            ScrollBar.vertical: ScrollBar { policy: hoja.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+            Loader {
+                id: cosa
+                width: hoja.width
+                // Una columna dice cuánto necesita (y solo se estira si algo suyo sabe estirarse);
+                // lo demás se acomoda al lugar que le den.
+                readonly property bool columna: item instanceof ColumnLayout
+                property bool seEstira: true
+                height: !columna ? hoja.height : seEstira ? Math.max(hoja.height, item.implicitHeight) : item.implicitHeight
+                // De una vez: la pieza no cambia, y un Loader no lleva las dos propiedades enlazadas.
+                Component.onCompleted: {
+                    if (pieza.que === "programa") sourceComponent = cmpPrograma
+                    else if (pieza.que === "escenas") sourceComponent = cmpEscenas
+                    else if (pieza.esPagina) sourceComponent = win.componenteDePagina(Studio.riel.paginaPorId[pieza.que.slice(7)] ?? -1)
+                    else source = win.origen(pieza.que)
+                }
+                onLoaded: {
+                    if (columna) seEstira = Array.from(item.children).some(c => c.Layout.fillHeight)
+                    if (item.leftInset !== undefined) item.leftInset = 14
+                    // Los documentos se relacionan con las partes del guion abierto.
+                    if (item.bloques !== undefined) item.bloques = Qt.binding(() => Studio.evento.guionVm.guion.bloques || [])
+                }
+            }
+        }
+        Text {
+            anchors.centerIn: parent
+            visible: cosa.status === Loader.Error || (pieza.esPagina && cosa.status === Loader.Null)
+            text: qsTr("Esta parte no está en esta versión.")
+            color: Theme.textDim; font.pixelSize: 13
+        }
+    }
+
+    RowLayout {
+        anchors { fill: parent; margins: 16; topMargin: 16 + win.libreAlarma; bottomMargin: barra.height + 12 }
+        spacing: 16
+
+        // --- Los pasos -------------------------------------------------------------------
+        ColumnLayout {
+            Layout.preferredWidth: 220
+            Layout.maximumWidth: 220
+            Layout.fillHeight: true
+            spacing: 6
+            Text {
+                Layout.fillWidth: true; Layout.bottomMargin: 8
+                text: Qt.application.name
+                wrapMode: Text.WordWrap
+                color: Theme.text; font { family: Theme.font; pixelSize: 17; weight: Font.DemiBold }
+            }
+            Repeater {
+                model: win.pasos
+                delegate: Rectangle {
+                    id: boton
+                    required property var modelData
+                    required property int index
+                    readonly property bool actual: index === win.paso
+                    Layout.fillWidth: true
+                    implicitHeight: 52
+                    radius: 12
+                    color: actual ? Qt.alpha(Theme.accent, 0.22) : raton.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                    border.color: actual ? Theme.accent : "transparent"
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: modelData.titulo
+                    Accessible.onPressAction: win.paso = index
+                    Keys.onReturnPressed: win.paso = index
+                    RowLayout {
+                        anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                        spacing: 10
+                        Rectangle {
+                            implicitWidth: 28; implicitHeight: 28; radius: 14
+                            color: boton.actual ? Theme.accent : Qt.rgba(1, 1, 1, 0.10)
+                            Text { anchors.centerIn: parent; text: boton.index + 1; color: Theme.text
+                                   font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+                        }
+                        Text {
+                            Layout.fillWidth: true; elide: Text.ElideRight
+                            text: boton.modelData.titulo
+                            color: boton.actual ? Theme.text : Theme.textDim
+                            font { family: Theme.font; pixelSize: 15; weight: boton.actual ? Font.DemiBold : Font.Normal }
+                        }
+                    }
+                    MouseArea { id: raton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: win.paso = boton.index }
+                }
+            }
+            Item { Layout.fillHeight: true }
+            GlassButton {
+                Layout.fillWidth: true
+                compact: true
+                text: qsTr("Avanzado…")
+                onClicked: menuAvanzado.popup()
+                Menu {
+                    id: menuAvanzado
+                    ItemsDeMenu {
+                        menu: menuAvanzado
+                        model: win.avanzado.filter(id => Studio.riel.paginaPorId[id] !== undefined)
+                        delegate: MenuItem {
+                            required property string modelData
+                            text: Studio.riel.tituloPorPagina[Studio.riel.paginaPorId[modelData]] ?? modelData
+                            onTriggered: win.sacar("pagina:" + modelData)
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- Lo del paso -------------------------------------------------------------------
+        StackLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: win.paso
+            Repeater {
+                model: win.pasos
+                // Se arma al abrirlo y queda: volver a un paso no pierde lo escrito.
+                delegate: Loader {
+                    id: hojaPaso
+                    required property var modelData
+                    required property int index
+                    property bool pedida: index === win.paso
+                    Connections { target: win; function onPasoChanged() { if (hojaPaso.index === win.paso) hojaPaso.pedida = true } }
+                    active: pedida
+                    sourceComponent: ColumnLayout {
+                        spacing: 12
+                        Text {
+                            Layout.fillWidth: true
+                            text: hojaPaso.modelData.ayuda || ""
+                            visible: text !== ""
+                            wrapMode: Text.WordWrap
+                            color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            spacing: 12
+                            Repeater {
+                                model: hojaPaso.modelData.piezas
+                                delegate: ColumnLayout {
+                                    id: columna
+                                    required property var modelData
+                                    readonly property var apiladas: modelData.que === undefined ? modelData : [modelData]
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    Layout.preferredWidth: apiladas[0].ancho || 1
+                                    spacing: 12
+                                    Repeater {
+                                        model: columna.apiladas
+                                        delegate: Pieza { required property var modelData; dato: modelData }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // --- Siempre a mano --------------------------------------------------------------------
+    Rectangle {
+        id: barra
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: 72
+        color: Theme.panel
+        RowLayout {
+            anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
+            spacing: 10
+            StatusPill {
+                text: Studio.aire.transmitiendo ? qsTr("AL AIRE") : qsTr("FUERA DEL AIRE")
+                dot: Theme.live; on: Studio.aire.transmitiendo; pulse: true
+            }
+            StatusPill {
+                visible: Studio.aire.recording
+                text: qsTr("GRABANDO  %1").arg(Theme.cronometro(Studio.aire.grabaDesdeMs, Reloj.ahora))
+                dot: Theme.accent; pulse: true
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 80
+                spacing: 0
+                Text {
+                    Layout.fillWidth: true; elide: Text.ElideRight
+                    text: qsTr("Escena: %1").arg(Studio.currentScene)
+                    color: Theme.text; font { family: Theme.font; pixelSize: 14 }
+                }
+                Text {
+                    Layout.fillWidth: true; elide: Text.ElideRight
+                    visible: text !== ""
+                    text: win.enMarcha && win.corridaVm.siguiente.texto ? qsTr("Sigue: %1").arg(win.corridaVm.siguiente.texto) : ""
+                    color: Theme.textDim; font { family: Theme.font; pixelSize: 12 }
+                }
+            }
+            GlassButton {
+                text: Studio.aire.recording ? qsTr("Dejar de grabar") : qsTr("Grabar")
+                onClicked: Studio.emision.toggleRecording()
+            }
+            GlassButton {
+                text: Studio.aire.transmitiendo ? qsTr("Cortar") : qsTr("Transmitir")
+                onClicked: Studio.aire.transmitiendo ? win.confirmStopStream() : win.openStreamDialog()
+            }
+            GlassButton {
+                implicitHeight: 50
+                implicitWidth: 190
+                text: win.conGuion && !win.enMarcha ? qsTr("Empezar") : qsTr("Siguiente")
+                icon: "▶"
+                active: true
+                enabled: win.conGuion || win.escenas.length > 1
+                onClicked: win.avanzar()
+            }
+        }
+    }
+}

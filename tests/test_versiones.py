@@ -1,0 +1,116 @@
+"""Las versiones especializadas (versiones/) se pueden armar y cada una trae lo que muestra su ventana."""
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from test_modulos_tabla import CATALOGO, TABLA, _con_dependientes
+
+RAIZ = Path(__file__).resolve().parent.parent
+QML = RAIZ / "src/app/qml"
+INTERFACES = QML / "interfaces"
+sys.path.insert(0, str(RAIZ / "tools"))
+import derivados  # noqa: E402
+
+TODAS = sorted(p.parent.name for p in (RAIZ / "versiones").glob("*/version.json"))
+DERIVADOS = derivados.derivados()
+
+
+def _version(nombre):
+    return json.loads((RAIZ / "versiones" / nombre / "version.json").read_text(encoding="utf-8"))
+
+
+def _afuera(v):
+    return set().union(*(_con_dependientes(m) for m in v.get("excluir", [])), set())
+
+
+def _paginas():
+    """{id de RielConfig: archivo de la página}"""
+    t = (RAIZ / "src/app/ui/RielConfig.cpp").read_text(encoding="utf-8")
+    lista = re.search(r"paginas: \[(.*?)\]", (QML / "Marco.qml").read_text(encoding="utf-8"), re.S).group(1)
+    nombres = re.findall(r'"([A-Za-z]*)"', lista)
+    return {i: f"pages/{nombres[int(n)]}Page.qml" for n, i in re.findall(r'\{(\d+), "([a-z_]+)", "', t)}
+
+
+def _piezas(interfaz):
+    return re.findall(r'que: "([^"]+)"', (INTERFACES / f"{interfaz}.qml").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("nombre", TODAS)
+def test_cmake_la_acepta(nombre, tmp_path):
+    """BaVersion.cmake valida las claves, la interfaz, las plantillas y los módulos."""
+    for d in ("assets", "cmake", "src", "versiones"):
+        (tmp_path / d).symlink_to(RAIZ / d)
+    (tmp_path / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.22)\nproject(v NONE)\n"
+        f'set(BA_VERSION_ARCHIVO "versiones/{nombre}/version.json")\n'
+        "include(cmake/BaVersion.cmake)\ninclude(cmake/BaModulos.cmake)\n",
+        encoding="utf-8",
+    )
+    r = subprocess.run(["cmake", "-S", tmp_path, "-B", tmp_path / "b"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+
+def test_no_se_pisan_en_la_maquina():
+    for clave in ("id", "nombre", "identificador", "paquete"):
+        valores = [_version(n)[clave] for n in TODAS]
+        assert len(set(valores)) == len(valores), f"«{clave}» repetido: {valores}"
+
+
+def test_entre_todas_estan_todas_las_plantillas():
+    indice = json.loads((RAIZ / "assets/idiomas/es/guias/escenarios/indice.json").read_text(encoding="utf-8"))
+    assert {p for v in DERIVADOS.values() for p in v["plantillas"]} == {e["id"] for e in indice}
+
+
+@pytest.mark.parametrize("ident", DERIVADOS)
+def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
+    v = DERIVADOS[ident]
+    assert v["id"] == ident and v["repositorio"] == f"broadcast-appliance/{ident}"
+    faltan = {f for m in _afuera(v) for f in TABLA[m]["VISTAS"]}
+    tarjetas = {t for m, texto in _tarjetas_de_modulo().items() if m in _afuera(v) for t in texto}
+    paginas = _paginas()
+    piezas = _piezas(v["interfaz"])
+    assert piezas
+    for q in piezas:
+        clase, _, nombre = q.partition(":")
+        if q in ("programa", "escenas"):
+            continue
+        assert clase in ("control", "tarjeta", "pagina"), q
+        archivo = {"control": f"controls/{nombre}.qml", "tarjeta": f"cards/{nombre}Content.qml"}.get(clase) or paginas[nombre]
+        assert (QML / archivo).is_file(), q
+        assert archivo not in faltan, f"{ident} no trae {q}"
+        assert nombre.lower() not in tarjetas or clase != "tarjeta", f"{ident} tiene apagada la tarjeta {nombre}"
+
+
+def _tarjetas_de_modulo():
+    t = (RAIZ / "src/core/modulos/Modulos.cpp").read_text(encoding="utf-8")
+    t = t[t.index("c = {") : t.index("return c;")]
+    out = {}
+    for m in re.split(r'\n        \{"', t)[1:]:
+        listas = [re.findall(r'"([a-z_]+)"', x) for x in re.findall(r'\{((?:"[a-z_]+"(?:,\s*)?)*)\}', m)]
+        out[m.split('"')[0]] = listas[2]
+    assert set(out) == set(CATALOGO)
+    return out
+
+
+@pytest.mark.parametrize("ident", DERIVADOS)
+def test_el_repositorio_se_arma_y_conserva_la_base(ident, tmp_path):
+    v, d = DERIVADOS[ident], tmp_path / ident
+    derivados.armar(v, d, "v9.9.9", "abc123")
+    (d / "sobra.txt").write_text("x", encoding="utf-8")
+    derivados.armar(v, d)
+    assert not (d / "sobra.txt").exists()
+    assert (d / "BASE").read_text(encoding="utf-8") == "v9.9.9\n"
+    assert json.loads((d / "version.json").read_text(encoding="utf-8")) == v
+    flujo = (d / derivados.WORKFLOW).read_text(encoding="utf-8")
+    assert "ci.yml@abc123" in flujo
+    assert (d / "LICENSE").is_file() and v["nombre"] in (d / "README.md").read_text(encoding="utf-8")
+
+
+def test_no_compilan_todos_a_la_misma_hora():
+    horas = [re.search(r'cron: "([^"]+)"', derivados.workflow(v, "master")).group(1) for v in DERIVADOS.values()]
+    assert len(set(horas)) == len(horas)

@@ -1,0 +1,10 @@
+{
+  "id": "senaletica",
+  "nombre": "Broadcast Appliance Señalética",
+  "identificador": "io.github.broadcast-appliance.senaletica",
+  "paquete": "BroadcastAppliance-Senaletica",
+  "repositorio": "broadcast-appliance/senaletica",
+  "interfaz": "Senaletica",
+  "excluir": ["agentes", "asamblea", "asistente", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "prompter", "pruebas", "publico", "totems", "twitch", "youtube"],
+  "plantillas": ["senaletica"]
+}
