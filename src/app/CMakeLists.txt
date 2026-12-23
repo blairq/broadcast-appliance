@@ -995,6 +995,21 @@ endif()
         NO_LINT
         NO_IMPORT_SCAN
         QML_FILES ${BA_APP_QML})
+    # El inicio del oficio (qml/interfaces/Inicio.qml): la ilustración y las plantillas de la
+    # interfaz de esta versión, y sus letras. Las de los demás oficios no viajan.
+    get_filename_component(_ba_oficio "${BA_VERSION_QML}" NAME_WE)
+    set(_ba_oficio_qml "${CMAKE_CURRENT_SOURCE_DIR}/qml/interfaces/${_ba_oficio}.qml")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/qml/interfaces/inicio/${_ba_oficio}.png" AND EXISTS "${_ba_oficio_qml}")
+        file(READ "${_ba_oficio_qml}" _t)
+        string(REGEX MATCH "letra: \"([A-Za-z0-9-]+)\", texto: \"([A-Za-z0-9-]+)\"" _ "${_t}")
+        file(GLOB _ba_inicio RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS
+             "${CMAKE_CURRENT_SOURCE_DIR}/qml/interfaces/inicio/${_ba_oficio}.png"
+             "${CMAKE_CURRENT_SOURCE_DIR}/qml/interfaces/inicio/${_ba_oficio}-*.png")
+        qt_add_resources(ba-app "ba_inicio" PREFIX "/" FILES ${_ba_inicio} qml/interfaces/inicio/OFL.txt
+            "qml/interfaces/inicio/${CMAKE_MATCH_1}.ttf" "qml/interfaces/inicio/${CMAKE_MATCH_2}-Regular.ttf"
+            "qml/interfaces/inicio/${CMAKE_MATCH_2}-Bold.ttf")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_ba_oficio_qml}")
+    endif()
     # Versiones fijadas de los agentes de IA (pestaña Asistente). Los prompts no: son archivos
     # de cada idioma (assets/idiomas/<código>/prompts/, ba::i18n::leer).
     qt_add_resources(ba-app "ba_agent" PREFIX "/" FILES agent/agentes.json agent/pi-guarda.mjs)

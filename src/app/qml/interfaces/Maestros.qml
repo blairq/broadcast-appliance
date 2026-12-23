@@ -3,6 +3,19 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Maestros", ancha: false, letra: "Baloo2-Bold", texto: "Nunito",
+        color: { fondo: "#ffffff", tinta: "#14213d", tenue: "#51607d", principal: "#1d56c9", sobrePrincipal: "#ffffff",
+                 acento: "#ffc93c", sobreAcento: "#14213d", tarjeta: "#eef3fd", linea: "#d3def5" },
+        titulo: qsTr("¿Qué clase vas a dar hoy?"), bajada: qsTr("Elegí una y arrancá. Lo demás ya está armado."),
+        empezar: qsTr("Empezar una clase"), guardados: qsTr("Tus clases"), enBlanco: qsTr("Clase en blanco"),
+        pedido: qsTr("Armá una clase de 40 minutos sobre la célula"),
+        sugeridos: [qsTr("Repetí la clase de ayer"), qsTr("Preparame un repaso")],
+        plantillas: {
+            "clase-hibrida": [qsTr("Clase híbrida"), qsTr("Alumnos en el aula y en su casa")],
+            "webinar": [qsTr("Clase o charla online"), qsTr("Con inscriptos, preguntas y material")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la clase desde una plantilla o abrí una anterior, y sumá los materiales."),

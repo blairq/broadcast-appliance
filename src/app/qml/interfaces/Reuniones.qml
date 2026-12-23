@@ -3,6 +3,19 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Reuniones", ancha: false, letra: "Figtree-Bold", texto: "Figtree",
+        color: { fondo: "#ffffff", tinta: "#1c2326", tenue: "#566166", principal: "#ff7657", sobrePrincipal: "#1c1210",
+                 acento: "#0f5c63", sobreAcento: "#ffffff", tarjeta: "#f3f5f5", linea: "#dde3e4" },
+        titulo: qsTr("¿Con quién te reunís?"), bajada: qsTr("Un enlace, una sala, y queda grabada."),
+        empezar: qsTr("Empezar una reunión"), guardados: qsTr("Tus reuniones"), enBlanco: qsTr("Reunión en blanco"),
+        pedido: qsTr("Armá la reunión del lunes con los temas pendientes"),
+        sugeridos: [qsTr("Resumime la de ayer"), qsTr("Mandá el enlace a todos")],
+        plantillas: {
+            "reunion-chica": [qsTr("Reunión chica"), qsTr("Hasta diez personas")],
+            "reunion-hibrida": [qsTr("Sala y remotos"), qsTr("Unos en la mesa, otros en su casa")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la reunión desde una plantilla o abrí una anterior, y sumá los documentos."),

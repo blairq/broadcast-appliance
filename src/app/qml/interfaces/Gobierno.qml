@@ -3,6 +3,21 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Gobierno", ancha: true, letra: "LibreFranklin-Bold", texto: "LibreFranklin",
+        color: { fondo: "#f7f9fb", tinta: "#0d2238", tenue: "#4c6075", principal: "#134a7c", sobrePrincipal: "#ffffff",
+                 acento: "#75c3ef", sobreAcento: "#0d2238", tarjeta: "#ffffff", linea: "#d2dde7" },
+        titulo: qsTr("¿Qué se sesiona hoy?"), bajada: qsTr("Orden del día, bancas, votos y acta, en una sola mesa."),
+        empezar: qsTr("Abrir una sesión"), guardados: qsTr("Sesiones guardadas"), enBlanco: qsTr("Sesión en blanco"),
+        pedido: qsTr("Cargá el orden del día de la sesión"),
+        sugeridos: [qsTr("Repetí la última sesión"), qsTr("Generá el acta de ayer")],
+        plantillas: {
+            "sesion-deliberativa": [qsTr("Sesión ordinaria"), qsTr("Bancas, quórum y votación nominal")],
+            "comision": [qsTr("Reunión de comisión"), qsTr("Expedientes y dictámenes")],
+            "audiencia-publica": [qsTr("Audiencia pública"), qsTr("Oradores inscriptos, por turno")],
+            "acto": [qsTr("Acto de gobierno"), qsTr("Himno, discursos y prensa")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá la sesión, la audiencia o el acto desde una plantilla, y cargá los expedientes."),

@@ -5,6 +5,7 @@
   "paquete": "BroadcastAppliance-Iglesias",
   "repositorio": "broadcast-appliance/iglesias",
   "interfaz": "Iglesias",
-  "excluir": ["agentes", "asamblea", "asistente", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
+  "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
+  "asistente": "local",
   "plantillas": ["ceremonia"]
 }

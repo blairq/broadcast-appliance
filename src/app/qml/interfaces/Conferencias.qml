@@ -3,6 +3,21 @@
 import QtQuick
 
 Guiada {
+    inicio: ({
+        arte: "Conferencias", ancha: false, letra: "Sora-Bold", texto: "Sora",
+        color: { fondo: "#05262c", tinta: "#eefafa", tenue: "#a5c6ca", principal: "#0a3d46", sobrePrincipal: "#eefafa",
+                 acento: "#ff8fb1", sobreAcento: "#2a0714", tarjeta: "#0c3a42", linea: "#1e535c" },
+        titulo: qsTr("¿Qué vas a presentar?"), bajada: qsTr("Oradores, láminas y preguntas del público, en orden."),
+        empezar: qsTr("Empezar un evento"), guardados: qsTr("Tus eventos"), enBlanco: qsTr("Evento en blanco"),
+        pedido: qsTr("Prepará un panel con tres invitados y 15 minutos de preguntas"),
+        sugeridos: [qsTr("Repetí el último webinar"), qsTr("Escribí la bienvenida")],
+        plantillas: {
+            "conferencia": [qsTr("Charla con público"), qsTr("Oradores, láminas y preguntas")],
+            "panel": [qsTr("Panel"), qsTr("Moderador, invitados y turnos")],
+            "webinar": [qsTr("Webinar"), qsTr("Online, con inscriptos")],
+            "lanzamiento": [qsTr("Lanzamiento"), qsTr("Video, anuncio y prensa")]
+        }
+    })
     pasos: [
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Creá el evento desde una plantilla y sumá las presentaciones."),

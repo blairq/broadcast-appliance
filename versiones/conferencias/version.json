@@ -6,5 +6,6 @@
   "repositorio": "broadcast-appliance/conferencias",
   "interfaz": "Conferencias",
   "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "plugins", "pruebas", "totems", "twitch"],
+  "asistente": "local",
   "plantillas": ["conferencia", "panel", "webinar", "lanzamiento"]
 }
