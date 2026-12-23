@@ -27,8 +27,6 @@
 #include "asamblea/Bancas.hpp"
 #include "asamblea/SeguirMicrofono.hpp"
 #include "asamblea/OrdenDelDia.hpp"
-#include "asamblea/Quorum.hpp"
-#include "asamblea/Sesion.hpp"
 #include "asamblea/CuerpoViewModel.hpp"
 #include "ui/AppViewModel.hpp"
 #include "ui/AsambleaViewModel.hpp"
@@ -505,7 +503,7 @@ void McpService::registerTransmisionTools() {
                          {"properties", {{"texto", {{"type", "string"}}}, {"limpiar", {{"type", "boolean"}}}}}};
         t.run = [&vm](const json& a, Done done) {
             // Otro orden del día es otra sesión: las votaciones de la anterior no van a esta.
-            if (vm.asamblea().sesion().situacion() == "levantada") vm.asamblea().sesion().nueva();
+            vm.asamblea().otraSesionSiTermino();
             if (a.value("limpiar", false)) vm.ordenDelDia().limpiar();
             if (!a.contains("texto")) return done(ToolResult::ok(ba::i18n::traducir("mcp", "Sesion nueva.")));
             int n = 0;
@@ -581,7 +579,7 @@ void McpService::registerTransmisionTools() {
         t.description = QT_TRANSLATE_NOOP("mcp", "La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; "
                         "quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que "
                         "fue pasando, con su hora.");
-        t.run = [&vm](const json&, Done done) { done(ToolResult().data(vm.asamblea().sesion().estado())); };
+        t.run = [&vm](const json&, Done done) { done(ToolResult().data(vm.asamblea().sesionEstado())); };
         core_.addTool(std::move(t));
     }
     {
@@ -605,19 +603,9 @@ void McpService::registerTransmisionTools() {
                            {"minutos", {{"type", "integer"}, {"minimum", 0}, {"maximum", 600}}},
                            {"integrante", {{"type", "string"}}}}}};
         t.run = [&vm](const json& a, Done done) {
-            auto& s = vm.asamblea().sesion();
-            const std::string acc = a.value("accion", std::string()), motivo = a.value("motivo", std::string());
-            std::string e;
-            if (acc == "abrir") e = s.abrir(motivo);
-            else if (acc == "cuarto_intermedio") e = s.intermedio(a.value("minutos", 0));
-            else if (acc == "reservar") e = s.reservar(motivo);
-            else if (acc == "reanudar") e = s.reanudar();
-            else if (acc == "levantar") e = s.levantar();
-            else if (acc == "nueva") e = s.nueva();
-            else if (acc == "publicar" || acc == "retirar") e = vm.asamblea().publicarDecisiones(acc == "publicar");
-            else e = s.presente(a.value("integrante", std::string()), acc == "presente");
-            if (!e.empty()) return done(ToolResult::error(e));
-            done(ToolResult().data({{"estado", s.situacion()}, {"quorum", vm.quorum().estado()}}));
+            if (const std::string e = vm.asamblea().sesionAccion(a); !e.empty()) return done(ToolResult::error(e));
+            const json s = vm.asamblea().sesionEstado();
+            done(ToolResult().data({{"estado", s["estado"]}, {"presentes", s["presentes"]}, {"quorum", vm.asamblea().quorumEstado()}}));
         };
         core_.addTool(std::move(t));
     }
@@ -649,17 +637,8 @@ void McpService::registerTransmisionTools() {
                            {"desempate", {{"type", "string"}, {"enum", {"afirmativo", "negativo"}}}},
                            {"motivo", {{"type", "string"}}}}}};
         t.run = [&vm](const json& a, Done done) {
-            auto& s = vm.asamblea().sesion();
-            const std::string acc = a.value("accion", std::string());
-            std::string e;
-            if (acc == "abrir") e = s.votacionAbrir(a);
-            else if (acc == "votar") e = s.votar(a.value("integrante", std::string()), a.value("voto", std::string()));
-            else if (acc == "contar") e = s.contar(a);
-            else if (acc == "proclamar") e = s.proclamar(a.value("desempate", std::string()));
-            else e = s.votacionAnular(a.value("motivo", std::string()));
-            if (!e.empty()) return done(ToolResult::error(e));
-            json r{{"votacion", s.estado()["votacion"]}};
-            if (acc == "proclamar") r["resultado"] = vm.quorum().oficiales().back();
+            json r;
+            if (const std::string e = vm.asamblea().sesionVotacion(a, r); !e.empty()) return done(ToolResult::error(e));
             done(ToolResult().data(r));
         };
         core_.addTool(std::move(t));

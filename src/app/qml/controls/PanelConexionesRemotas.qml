@@ -364,7 +364,7 @@ ColumnLayout {
                             : qsTr("Pasale el link (o el QR) y el PIN por un canal seguro, por separado si se puede.")) }
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 260; Layout.preferredHeight: 260; radius: 10; color: "white"
+                Layout.preferredWidth: 260; Layout.preferredHeight: 260; radius: 10; color: Theme.papel
                 ImagenQr {
                     anchors { fill: parent; margins: 10 }
                     texto: credencial.datos.qr_texto || ""

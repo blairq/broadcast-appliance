@@ -777,6 +777,39 @@ nlohmann::json AsambleaViewModel::expedientesPublico() const {
     return {{"expedientes", decisiones_->conVideo(sesionAbrioMs(), std::move(l))}};
 }
 
+nlohmann::json AsambleaViewModel::sesionEstado() const { return sesion_->estado(); }
+nlohmann::json AsambleaViewModel::quorumEstado() const { return quorum_->estado(); }
+
+void AsambleaViewModel::otraSesionSiTermino() {
+    if (sesion_->situacion() == "levantada") sesion_->nueva();
+}
+
+std::string AsambleaViewModel::sesionAccion(const nlohmann::json& a) {
+    const std::string acc = a.value("accion", std::string()), motivo = a.value("motivo", std::string());
+    if (acc == "abrir") return sesion_->abrir(motivo);
+    if (acc == "cuarto_intermedio") return sesion_->intermedio(a.value("minutos", 0));
+    if (acc == "reservar") return sesion_->reservar(motivo);
+    if (acc == "reanudar") return sesion_->reanudar();
+    if (acc == "levantar") return sesion_->levantar();
+    if (acc == "nueva") return sesion_->nueva();
+    if (acc == "publicar" || acc == "retirar") return publicarDecisiones(acc == "publicar");
+    return sesion_->presente(a.value("integrante", std::string()), acc == "presente");
+}
+
+std::string AsambleaViewModel::sesionVotacion(const nlohmann::json& a, nlohmann::json& queda) {
+    const std::string acc = a.value("accion", std::string());
+    std::string e;
+    if (acc == "abrir") e = sesion_->votacionAbrir(a);
+    else if (acc == "votar") e = sesion_->votar(a.value("integrante", std::string()), a.value("voto", std::string()));
+    else if (acc == "contar") e = sesion_->contar(a);
+    else if (acc == "proclamar") e = sesion_->proclamar(a.value("desempate", std::string()));
+    else e = sesion_->votacionAnular(a.value("motivo", std::string()));
+    if (!e.empty()) return e;
+    queda = {{"votacion", sesion_->estado()["votacion"]}};
+    if (acc == "proclamar") queda["resultado"] = quorum_->oficiales().back();
+    return {};
+}
+
 std::int64_t AsambleaViewModel::sesionAbrioMs() const { return sesion_->estado().value("abrio_ms", 0LL); }
 
 bool AsambleaViewModel::decisionesPublicadas() const { return decisiones_->publicada(sesionAbrioMs()); }

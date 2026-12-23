@@ -180,6 +180,13 @@ class AsambleaViewModel : public QObject {
     /// orador presencial (manda sobre el de la sala) con su cronómetro, el quórum y la
     /// última votación oficial. `ctx` ya trae lo de la sala.
     void completarVinculos(QJsonObject& ctx) const;
+    // La sesión por el asistente (herramientas sesion_*): lo mismo que la mesa. "" o por qué no.
+    nlohmann::json sesionEstado() const;
+    nlohmann::json quorumEstado() const;
+    std::string sesionAccion(const nlohmann::json& a);
+    std::string sesionVotacion(const nlohmann::json& a, nlohmann::json& queda);
+    /// Con la sesión levantada, empieza otra: otro orden del día no lleva las votaciones de la anterior.
+    void otraSesionSiTermino();
     bool decisionesPublicadas() const;
     /// Publica lo decidido en esta sesión para que se encuentre en la página también cuando haya
     /// otras, o lo retira. "" o por qué no.
