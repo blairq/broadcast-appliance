@@ -7,6 +7,7 @@
 //   4. Empezar, terminar, volver, sumar, recuperar, mover y cancelar.
 //   5. Lo público no trae nada privado.
 //   6. Los auspiciantes: veces y tiempo en pantalla.
+//   7. Lo que ve el programa: la vista, el nombre en pantalla y dónde quedó cada charla en la grabación.
 //
 // Puro: el reloj es un número.
 // ============================================================================
@@ -14,6 +15,7 @@
 #include <string>
 
 #include "oficio/Agenda.hpp"
+#include "oficio/Oficio.hpp"
 
 using namespace ba::oficio;
 using json = nlohmann::json;
@@ -34,7 +36,10 @@ constexpr int64_t DIA = 24 * 60 * M;
 
 /// La medianoche del 14 es 100 días; la del 15, 101.
 agenda::Momento a(int dia, int hora, int minuto) {
-    return {(100 + dia - 14) * DIA + (hora * 60 + minuto) * M, [](const std::string& d) { return (100 + std::stoll(d.substr(8)) - 14) * DIA; }};
+    agenda::Momento m;
+    m.ahoraMs = (100 + dia - 14) * DIA + (hora * 60 + minuto) * M;
+    m.medianoche = [](const std::string& d) { return (100 + std::stoll(d.substr(8)) - 14) * DIA; };
+    return m;
 }
 
 struct Agenda {
@@ -184,6 +189,54 @@ void auspiciantes() {
     CHECK(s["veces"] == 2 && s["segundos"] == 240, "dos veces, cuatro minutos");
 }
 
+void enElPrograma() {
+    const ba::app::oficio::Oficio& o = *ba::app::oficio::buscar("agenda");
+    json d = o.vacio();
+    ba::app::oficio::Momento m;
+    m.medianoche = a(14, 0, 0).medianoche;
+    const auto alas = [&](int hora, int minuto) { m.ahoraMs = a(14, hora, minuto).ahoraMs; };
+    const auto hacer = [&](const char* accion, const json& args) { return ba::app::oficio::hacer(o, d, accion, args, m); };
+    const auto efectos = [&] { return o.rotulos(o.vista(d, m)); };
+    alas(8, 0);
+    CHECK(hacer("cargar", {{"charlas", json::array({
+        {{"titulo", "Una"}, {"quien", "Ana"}, {"cargo", "Arquitecta"}, {"sala", "A"}, {"dia", "2026-05-14"}, {"hora", "09:00"}, {"contacto", "x"}},
+        {{"titulo", "Dos"}, {"quien", "Bruno"}, {"sala", "A"}, {"dia", "2026-05-14"}, {"hora", "09:30"}},
+        {{"titulo", "Café"}, {"tipo", "pausa"}, {"sala", "A"}, {"dia", "2026-05-14"}, {"hora", "10:00"}},
+        {{"titulo", "Taller"}, {"quien", "Carla"}, {"sala", "B"}, {"dia", "2026-05-14"}, {"hora", "09:00"}},
+    })}}).empty(), "carga");
+    CHECK(efectos().empty(), "antes de empezar no toca el gráfico");
+    CHECK(o.vista(d, m)["charlas"][0].contains("contacto") == false && o.vista(d, m)["privado"]["charlas"][0]["contacto"] == "x", "lo privado, aparte");
+
+    m.grabaDesdeMs = a(14, 8, 50).ahoraMs;
+    m.grabaArchivo = "dia1.mkv";
+    alas(9, 0);
+    CHECK(hacer("empezar", {{"sala", "A"}}).empty() && efectos()[0]["valores"]["nombre"] == "Ana", "el nombre de quien habla");
+    CHECK(hacer("empezar", {{"sala", "B"}}).empty() && efectos()[0].contains("ocultar"), "dos salas y no se sabe cuál: ninguno");
+    CHECK(hacer("al_aire", {{"sala", "B"}}).empty() && efectos()[0]["valores"]["nombre"] == "Carla", "el de la sala que se transmite");
+    CHECK(efectos()[0]["valores"]["cargo"] == "Taller", "sin cargo, la charla");
+
+    alas(9, 30);
+    CHECK(hacer("empezar", {{"sala", "A"}}).empty(), "la que sigue");
+    m.grabaArchivo = "dia1-2.mkv"; // se volvió a grabar en otro archivo
+    m.grabaDesdeMs = a(14, 9, 40).ahoraMs;
+    alas(10, 0);
+    CHECK(hacer("empezar", {{"sala", "A"}}).empty(), "la pausa");
+    const std::string cortes = o.archivo(d, "cortes", m)["texto"];
+    CHECK(cortes.find("00:10:00\t00:40:00\tUna\tAna\tdia1.mkv") != std::string::npos, "dónde quedó la primera");
+    CHECK(cortes.find("00:40:00\tfinal\tDos\tBruno\tdia1.mkv") != std::string::npos, "se cortó la grabación: hasta el final de ese archivo");
+    CHECK(cortes.find("Café") == std::string::npos, "la pausa no se corta");
+    CHECK(o.archivo(d, "auspiciantes", m).is_null(), "sin auspiciantes no hay nada que guardar");
+
+    // Con un atraso, la página no cambia a cada segundo: solo cuando pasa un minuto.
+    const auto publica = [&] { return ba::app::oficio::publico(o.vista(d, m)); };
+    m.ahoraMs = a(14, 11, 0).ahoraMs + 1000;
+    const json antes = publica();
+    m.ahoraMs += 50 * 1000;
+    CHECK(publica() == antes, "el mismo minuto, la misma página");
+    m.ahoraMs += 10 * 1000;
+    CHECK(publica() != antes, "al minuto siguiente, la hora nueva");
+}
+
 } // namespace
 
 int main() {
@@ -192,6 +245,7 @@ int main() {
     acciones();
     loPublico();
     auspiciantes();
+    enElPrograma();
     std::printf(g_fallos == 0 ? "OK\n" : "%d fallos\n", g_fallos);
     return g_fallos == 0 ? 0 : 1;
 }

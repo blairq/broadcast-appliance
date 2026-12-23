@@ -12,6 +12,10 @@
 //   3. Una pausa se achica hasta su mínimo antes de correr lo que sigue.
 //   4. Una charla fija no se corre: si no se llega, se dice cuántos minutos faltan.
 //   5. Empezar una charla termina la que estaba en esa sala.
+//
+// Al empezar y al terminar queda anotado en qué segundo de qué grabación está cada charla
+// (grabaArchivo, grabaDesdeSeg, grabaHastaSeg): con eso se corta su video después.
+// Lo que usa el programa es `ba::app::oficio::agenda()` (Oficio.hpp), al final de Agenda.cpp.
 // ============================================================================
 #pragma once
 
@@ -27,6 +31,8 @@ struct Momento {
     int64_t ahoraMs = 0;
     /// La medianoche de un día «YYYY-MM-DD» en el huso del evento, en ms de época.
     std::function<int64_t(const std::string& dia)> medianoche;
+    int64_t grabaDesdeMs = 0; ///< cuándo empezó la grabación; 0 = no se graba
+    std::string grabaArchivo; ///< el archivo que se está grabando, o ""
 };
 
 /// Hace una acción sobre `datos` (vacío = una agenda nueva): {ok: true, datos, id?, nota?} o
@@ -40,6 +46,10 @@ nlohmann::json calcular(const nlohmann::json& datos, const Momento& m);
 /// Lo mismo, solo con lo que puede ver cualquiera: sin contactos, notas, pruebas ni cuentas
 /// de auspiciantes, y con el documento solo si hay permiso.
 nlohmann::json publico(const nlohmann::json& datos, const Momento& m);
+
+/// Un texto para llevar: {nombre, texto}. `cual`: «auspiciantes» (las veces y el tiempo de cada logo)
+/// o «cortes» (dónde empieza y termina cada charla en la grabación). null si no hay nada.
+nlohmann::json archivo(const nlohmann::json& datos, const std::string& cual, const Momento& m);
 
 /// [{accion, que, datos: {campo: qué es}}], para la ayuda del asistente.
 nlohmann::json acciones();

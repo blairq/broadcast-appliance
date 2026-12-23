@@ -2,6 +2,7 @@
 // src/app/oficio/Agenda.cpp — ver Agenda.hpp
 // ============================================================================
 #include "oficio/Agenda.hpp"
+#include "oficio/Oficio.hpp"
 
 #include "i18n/I18nTexto.hpp"
 
@@ -67,7 +68,8 @@ const std::vector<const char*> kBanderas = {"fija", "distancia", "publicarDocume
 
 json charlaNueva() {
     json c = {{"id", ""}, {"tipo", "charla"}, {"minutos", 30}, {"preguntasMin", 0}, {"minimo", 0}, {"estado", "pendiente"},
-              {"empezoMs", 0}, {"terminoMs", 0}, {"sumadoMin", 0}, {"recorteMin", 0}, {"prueba", "pendiente"}, {"pruebaNota", ""}};
+              {"empezoMs", 0}, {"terminoMs", 0}, {"sumadoMin", 0}, {"recorteMin", 0}, {"prueba", "pendiente"}, {"pruebaNota", ""},
+              {"grabaArchivo", ""}, {"grabaDesdeSeg", 0}, {"grabaHastaSeg", 0}};
     for (const char* k : kTextos)
         if (!c.contains(k)) c[k] = "";
     c["laminas"] = "falta";
@@ -216,10 +218,36 @@ void cerrarAuspicio(json& a, int64_t ahora) {
     a["desdeMs"] = 0;
 }
 
+/// En qué segundo de la grabación arranca la charla.
+void anotarComienzo(json& c, const Momento& m) {
+    const bool graba = m.grabaDesdeMs > 0 && !m.grabaArchivo.empty();
+    c["grabaArchivo"] = graba ? m.grabaArchivo : std::string();
+    c["grabaDesdeSeg"] = graba ? std::max<int64_t>(0, m.ahoraMs - m.grabaDesdeMs) / 1000 : 0;
+    c["grabaHastaSeg"] = 0;
+}
+void cerrar(json& c, const Momento& m) {
+    c["estado"] = "hecho";
+    c["terminoMs"] = m.ahoraMs;
+    if (m.grabaDesdeMs <= 0 || m.grabaArchivo.empty()) return; // se cortó la grabación: va hasta el final del archivo
+    if (texto(c, "grabaArchivo").empty()) {                    // se empezó a grabar con la charla en curso
+        c["grabaArchivo"] = m.grabaArchivo;
+        c["grabaDesdeSeg"] = 0;
+    }
+    if (texto(c, "grabaArchivo") == m.grabaArchivo) c["grabaHastaSeg"] = std::max<int64_t>(0, m.ahoraMs - m.grabaDesdeMs) / 1000;
+}
+
+std::string reloj(int64_t seg) {
+    char b[24];
+    std::snprintf(b, sizeof b, "%02d:%02d:%02d", static_cast<int>(seg / 3600), static_cast<int>(seg / 60 % 60), static_cast<int>(seg % 60));
+    return b;
+}
+
 } // namespace
 
 json calcular(const json& datos, const Momento& m) {
     json d = base(datos);
+    // De a minutos enteros: si no, con un atraso cambiaría (y se publicaría) a cada segundo.
+    const int64_t ahora = m.ahoraMs / kMinuto * kMinuto;
     json& charlas = d["charlas"];
     ordenar(charlas);
 
@@ -249,12 +277,12 @@ json calcular(const json& datos, const Momento& m) {
             if (estado == "hecho") fin = numero(c, "terminoMs", fin);
             else {
                 actuales.push_back(c["id"]);
-                fin = std::max(fin, m.ahoraMs); // se pasó: lo que sigue se corre
+                fin = std::max(fin, ahora); // se pasó: lo que sigue se corre
             }
         } else if (estado == "pendiente") {
             int64_t desde = std::max(anunciada, f.libreMs);
             // Ya es la hora y nadie la empezó: a esta altura, es desde ahora (solo en su día).
-            if (!f.esperando && m.ahoraMs > desde && m.ahoraMs < medianoche + kDia) desde = m.ahoraMs;
+            if (!f.esperando && ahora > desde && m.ahoraMs < medianoche + kDia) desde = ahora;
             inicio = desde;
             fin = inicio + duraMs(c);
             if (esPausa(c)) {
@@ -355,20 +383,18 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         if (c == nullptr) return noEsta();
         if (texto(*c, "estado") == "actual") return error(traducir("oficio", "Esa charla ya empezó."));
         for (json& otra : charlas)
-            if (texto(otra, "estado") == "actual" && texto(otra, "sala") == texto(*c, "sala")) {
-                otra["estado"] = "hecho";
-                otra["terminoMs"] = m.ahoraMs;
-            }
+            if (texto(otra, "estado") == "actual" && texto(otra, "sala") == texto(*c, "sala"))
+                cerrar(otra, m);
         id = texto(*c, "id");
         (*c)["estado"] = "actual";
         (*c)["empezoMs"] = m.ahoraMs;
         (*c)["terminoMs"] = 0;
+        anotarComienzo(*c, m);
     } else if (accion == "terminar") {
         json* c = cual(charlas, args, "actual");
         if (c == nullptr || texto(*c, "estado") != "actual") return error(traducir("oficio", "No hay ninguna charla en curso."));
         id = texto(*c, "id");
-        (*c)["estado"] = "hecho";
-        (*c)["terminoMs"] = m.ahoraMs;
+        cerrar(*c, m);
     } else if (accion == "volver") { // se tocó por error
         json* c = buscar(charlas, texto(args, "id"));
         if (c == nullptr) return noEsta();
@@ -426,6 +452,8 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
     } else if (accion == "soltar") {
         for (json& c : charlas)
             if (texto(c, "estado") == "pendiente") c["recorteMin"] = 0;
+    } else if (accion == "al_aire") { // la sala que se transmite: de ahí sale el nombre en pantalla
+        d["salaAlAire"] = texto(args, "sala");
     } else if (accion == "prueba") {
         json* c = buscar(charlas, texto(args, "id"));
         if (c == nullptr) return noEsta();
@@ -472,6 +500,27 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
     return r;
 }
 
+json archivo(const json& datos, const std::string& cual, const Momento& m) {
+    const json d = calcular(datos, m);
+    std::string t;
+    if (cual == "auspiciantes") {
+        for (const json& a : d["auspiciantes"])
+            t += llenar(traducir("oficio", "%1: %2 veces, %3 en pantalla"),
+                        {texto(a, "nombre"), std::to_string(numero(a, "veces")), reloj(numero(a, "total"))}) + "\n";
+        return t.empty() ? json(nullptr) : json{{"nombre", "auspiciantes.txt"}, {"texto", t}};
+    }
+    if (cual == "cortes") {
+        for (const json& c : d["charlas"]) {
+            if (esPausa(c) || texto(c, "estado") != "hecho" || texto(c, "grabaArchivo").empty()) continue;
+            const int64_t hasta = numero(c, "grabaHastaSeg");
+            t += reloj(numero(c, "grabaDesdeSeg")) + "\t" + (hasta > 0 ? reloj(hasta) : traducir("oficio", "final")) + "\t" +
+                 texto(c, "titulo") + "\t" + texto(c, "quien") + "\t" + texto(c, "grabaArchivo") + "\n";
+        }
+        return t.empty() ? json(nullptr) : json{{"nombre", "cortes.txt"}, {"texto", t}};
+    }
+    return nullptr;
+}
+
 json acciones() {
     const auto una = [](const char* accion, std::string que, json campos) { return json{{"accion", accion}, {"que", std::move(que)}, {"datos", std::move(campos)}}; };
     const std::string charla = traducir("oficio", "el id de la charla"), sala = traducir("oficio", "la sala; vacía si hay una sola");
@@ -502,6 +551,7 @@ json acciones() {
         una("recuperar", traducir("oficio", "Acorta las preguntas de las que vienen para recuperar el atraso."),
             {{"sala", sala}, {"dia", "YYYY-MM-DD"}, {"minutos", traducir("oficio", "sin esto, todo el atraso")}}),
         una("soltar", traducir("oficio", "Devuelve los minutos que sacó recuperar."), json::object()),
+        una("al_aire", traducir("oficio", "Con dos salas a la vez, cuál se transmite: de ahí sale el nombre en pantalla."), {{"sala", sala}}),
         una("prueba", traducir("oficio", "Anota cómo salió la prueba con un orador."), {{"id", charla}, {"prueba", "ok | problema | pendiente"}, {"nota", traducir("oficio", "privado")}}),
         una("auspiciante", traducir("oficio", "Suma o cambia un auspiciante."), {{"id", traducir("oficio", "solo para cambiarlo")}, {"nombre", ""}, {"enlace", ""}, {"logo", ""}}),
         una("auspiciante_quitar", traducir("oficio", "Saca un auspiciante."), {{"id", ""}}),
@@ -510,3 +560,59 @@ json acciones() {
 }
 
 } // namespace ba::oficio::agenda
+
+// --- Lo que ve el programa ------------------------------------------------------------------
+namespace ba::app::oficio {
+namespace {
+namespace ag = ba::oficio::agenda;
+
+ag::Momento momento(const Momento& m) { return {m.ahoraMs, m.medianoche, m.grabaDesdeMs, m.grabaArchivo}; }
+
+json vacio() { return {{"charlas", json::array()}, {"auspiciantes", json::array()}, {"salaAlAire", ""}, {"nota", ""}}; }
+
+std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
+    json r = ag::aplicar(d, accion, a, momento(m));
+    if (!r["ok"].get<bool>()) return r["error"].get<std::string>();
+    d = std::move(r["datos"]);
+    d["nota"] = r.value("nota", std::string()); // lo que hay que contar de la última acción
+    return {};
+}
+
+json vista(const json& d, const Momento& m) {
+    json v = ag::publico(d, momento(m));
+    v["privado"] = ag::calcular(d, momento(m));
+    return v;
+}
+
+/// El nombre de quien habla. Con dos salas a la vez y sin decir cuál se transmite no se pone
+/// ninguno: un nombre equivocado es peor que ninguno.
+json rotulos(const json& v) {
+    const json *habla = nullptr, &p = v["privado"];
+    bool hubo = false;
+    const std::string sala = texto(p, "salaAlAire");
+    for (const json& c : p["charlas"]) {
+        const std::string estado = texto(c, "estado");
+        hubo = hubo || estado == "hecho" || estado == "actual";
+        if (estado == "actual" && (v["actuales"].size() == 1 || texto(c, "sala") == sala)) habla = &c;
+    }
+    if (!hubo) return json::array(); // todavía no empezó: el gráfico es de quien lo esté usando
+    if (habla == nullptr || texto(*habla, "quien").empty()) return json::array({{{"ocultar", "zocalo"}}});
+    const std::string cargo = texto(*habla, "cargo");
+    return json::array({{{"grafico", "zocalo"}, {"valores", {{"nombre", texto(*habla, "quien")}, {"cargo", cargo.empty() ? texto(*habla, "titulo") : cargo}}}}});
+}
+
+json acciones() {
+    json r = json::object();
+    for (const json& a : ag::acciones()) {
+        std::string t = texto(a, "que");
+        for (const auto& [campo, que] : a["datos"].items()) t += "\n  " + campo + (que.get<std::string>().empty() ? "" : ": " + que.get<std::string>());
+        r[texto(a, "accion")] = t;
+    }
+    return r;
+}
+
+json archivo(const json& d, const std::string& cual, const Momento& m) { return ag::archivo(d, cual, momento(m)); }
+
+} // namespace
+Oficio agenda() { return {"agenda", vacio, aplicar, vista, rotulos, acciones, "", archivo}; }
+} // namespace ba::app::oficio
