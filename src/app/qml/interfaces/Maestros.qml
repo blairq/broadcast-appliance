@@ -147,7 +147,7 @@ Guiada {
             { que: "trabajo:ClaseAsistencia", titulo: qsTr("Alumnos"), ancho: 2 },
             { que: "trabajo:ClaseEnCasa", titulo: qsTr("En casa"), ancho: 1 } ] },
         { titulo: qsTr("Dar la clase"),
-          ayuda: qsTr("Con «Siguiente» se pasa de tema. También podés tocar una escena o pasar las páginas del PDF."),
+          ayuda: qsTr("Tocá una escena o pasá las páginas del PDF. Los temas se dan desde «Volver a trabajar»."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
