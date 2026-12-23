@@ -4,6 +4,7 @@
 #include "ui/Animaciones.hpp"
 
 #include <QGuiApplication>
+#include <QMetaProperty>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -37,6 +38,17 @@ bool seVe(const QObject* o) {
     return true;
 }
 
+/// Una propiedad de una animación de QML. Su clase es privada de Qt: no hay método tipado al
+/// que llamar. Si Qt la renombra, avisa (no devuelve un vacío en silencio).
+QVariant deLaAnimacion(const QObject* o, const char* nombre) {
+    const int i = o->metaObject()->indexOfProperty(nombre);
+    if (i < 0) {
+        qWarning("Animaciones: %s ya no tiene «%s»", o->metaObject()->className(), nombre);
+        return {};
+    }
+    return o->metaObject()->property(i).read(o);
+}
+
 } // namespace
 
 json animacionesCorriendo() {
@@ -53,8 +65,8 @@ json animacionesCorriendo() {
             pila.pop_back();
             if (o == nullptr || vistos.contains(o)) continue;
             vistos.insert(o);
-            if (o->inherits("QQuickAbstractAnimation") && o->property("running").toBool())
-                ++cuenta[{archivoDe(o), o->metaObject()->className(), seVe(o), o->property("loops").toInt() < 0}];
+            if (o->inherits("QQuickAbstractAnimation") && deLaAnimacion(o, "running").toBool())
+                ++cuenta[{archivoDe(o), o->metaObject()->className(), seVe(o), deLaAnimacion(o, "loops").toInt() < 0}];
             for (QObject* h : o->children())
                 if (qobject_cast<QQuickWindow*>(h) == nullptr) pila.push_back(h); // las otras ventanas, aparte
             if (const auto* i = qobject_cast<QQuickItem*>(o))

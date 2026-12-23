@@ -13,6 +13,7 @@
 #include <QQuickWindow>
 #include <QSet>
 
+#include <algorithm>
 #include <string>
 
 #if defined(_WIN32)
@@ -44,7 +45,10 @@ VigiaInterfaz::VigiaInterfaz(QObject* app) : QObject(app) {
     o.dir = ba::platform::dataRoot() / "Logs" / "dumps";
     o.proceso = "A";
     o.edadMs = [&v]() { return v.edadMs(); };
-    o.umbralMs = []() { return ba::ajustes::entero("diag.trabaInterfazMs", 2000); };
+    o.umbralMs = []() {
+        const int ms = ba::ajustes::entero("diag.trabaInterfazMs", 2000);
+        return ms > 0 && diag::VigiaTraba::conAire() ? std::max(ms, diag::VigiaTraba::kUmbralConAireMs) : ms;
+    };
     o.cadaS = []() { return ba::ajustes::entero("diag.trabaInterfazCadaS", 60); };
     o.corria = [&v]() {
         v.fijarCulpable();
