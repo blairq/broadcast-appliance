@@ -163,6 +163,29 @@ int main() {
         sacarSinPermiso(sin, arch);
         CHECK(sin["documentos"].size() == 1, "sin oficio, igual");
     }
+    // 12. Un evento privado: sin la clave no se sabe de quién es, y el archivo tampoco lo dice.
+    {
+        const fs::path dir = ev / "propia/iglesias", web = ev / "Priv/Web";
+        usar("iglesias");
+        std::ofstream(dir / "portada.html") << "<title>{{titulo}}</title><h1>{{titulo}}</h1><p>{{descripcion}}</p>";
+        json est = estadoDe();
+        est["info"] = {{"lugar", "Quinta de los Vecino"}};
+        est["dato_nuevo"] = "Marta";
+        const Recorte r = recortar(est, reglasPropias(), true);
+        for (const char* t : {"Marta", "Vecino", "Despidos", "Balance secreto", "Cerrar", "Y mañana"}) CHECK(!dice(r.publico, t), t);
+        CHECK(dice(r.reservado, "Marta") && dice(r.reservado, "Quinta") && !dice(r.reservado, "Tomás"), "con la clave, todo menos lo oculto");
+        CHECK(r.publico["privada"] == true && r.publico["estado"] == "en_vivo", "y se sabe que es privada");
+        CHECK(!recortar(est, reglasPropias()).publico.contains("privada"), "sin elegirlo, como siempre");
+        const auto portada = [&]() { std::ifstream f(web / "portada.html"); return std::string(std::istreambuf_iterator<char>(f), {}); };
+        generar(e, web, false);
+        CHECK(portada().find("Marta") != std::string::npos, "la pública lleva el nombre");
+        SitioWeb s = SitioWeb::leer(web, e);
+        s.privada = true;
+        s.guardar(web);
+        const ResultadoWeb g = generar(e, web, false);
+        CHECK(g.salteadas.empty() && portada().find("Marta") == std::string::npos, "la privada, no");
+        CHECK(SitioWeb::leer(web, e).privada, "y queda guardado");
+    }
     // 11. La inscripción: abierta o completa, cuánto queda, y nada si no se prendió o ya terminó.
     {
         SitioWeb s;
