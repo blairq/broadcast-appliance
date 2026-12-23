@@ -297,6 +297,14 @@ if(BUILD_TESTING OR TRUE)
     add_test(NAME test_cierre_camaras_red COMMAND test_cierre_camaras_red)
     set_tests_properties(test_cierre_camaras_red PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
 
+    # Abrir procesos con SRT andando (macOS): la limpieza de libsrt en cada fork() los colgaba.
+    add_executable(test_abrir_con_srt tests/test_abrir_con_srt.cpp)
+    target_link_libraries(test_abrir_con_srt PRIVATE ba_motor)
+    ba_gst_rpath(test_abrir_con_srt "")
+    target_compile_definitions(test_abrir_con_srt PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}")
+    add_test(NAME test_abrir_con_srt COMMAND test_abrir_con_srt)
+    set_tests_properties(test_abrir_con_srt PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
     # F3-08: los buses de la Matriz en el motor (niveles, pan, mute, placa, entrada virtual).
     add_executable(test_motor_matriz tests/test_motor_matriz.cpp)
     target_link_libraries(test_motor_matriz PRIVATE ba_motor)
