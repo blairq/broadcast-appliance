@@ -166,7 +166,7 @@
           ],
           "pantalla": "Pantallas",
           "que": "Generar la página con la invitación, el lugar y qué pasa si llueve. Mostrársela a la dirección antes de mandarla. Se ve mientras el programa está abierto y con el acceso remoto prendido.",
-          "toca": "«Página de las familias» y «Abrir». El lugar y los avisos se los dictás al asistente.",
+          "toca": "«Generar la página web», «Que entren desde afuera» y «Abrir». El lugar y qué pasa si llueve se los dictás al asistente.",
           "resultado": "Una sola dirección con la hora, el lugar y, el día del acto, el vivo.",
           "comprueba": "Se abre en un teléfono sin wifi de la escuela. Sin el enlace completo no se ven ni el video ni los nombres."
         },
@@ -411,7 +411,7 @@
           "pantalla": "Pantallas",
           "cuando": "El pronóstico cambió, o la dirección decide hacerlo adentro u otro día.",
           "que": "Decidir con la dirección y avisar a las familias por el canal de siempre. Si solo cambia el lugar, el enlace sirve igual. Si cambia el día, corregir la fecha del vivo en YouTube Studio: el enlace se conserva.",
-          "toca": "El aviso «En el momento» de la página: escribirlo y «Publicar».",
+          "toca": "En «Página de las familias», «Un aviso arriba de la página»: escribirlo y «Publicar».",
           "resultado": "Todos saben el cambio, con el mismo enlace.",
           "comprueba": "En el teléfono, el aviso se lee arriba de todo y el vivo muestra la fecha nueva.",
           "falta": "Cambiar la fecha del vivo desde el programa."
@@ -426,7 +426,7 @@
           "pantalla": "Pantallas",
           "cuando": "Es la hora y faltan las autoridades o las familias siguen entrando.",
           "que": "Dejar la placa y los micrófonos cerrados, y decir la hora nueva.",
-          "toca": "En la página, el aviso «En el momento» y «Publicar». No tocar «Terminar».",
+          "toca": "En «Página de las familias», «Un aviso arriba de la página» y «Publicar». No tocar «Terminar».",
           "resultado": "Quien mira de lejos sabe que no se perdió nada.",
           "comprueba": "El vivo sigue con la placa y el aviso se lee en el teléfono."
         },

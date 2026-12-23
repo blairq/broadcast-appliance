@@ -78,7 +78,7 @@ Guiada {
             { que: "control:PantallasConectadas", ancho: 1 },
             { que: "control:PanelEventoWeb", titulo: qsTr("Página de las familias"), ancho: 1 } ] },
         { titulo: qsTr("El acto"),
-          ayuda: qsTr("Con «Siguiente» avanza el protocolo."),
+          ayuda: qsTr("Mirá el orden del acto y ubicá las cámaras. El día del acto, todo se maneja desde «Volver a trabajar»."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],

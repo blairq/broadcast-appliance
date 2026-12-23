@@ -40,7 +40,7 @@ Bloque {
         readonly property color letra: grande ? Theme.sobre(color) : Theme.text
         Layout.fillWidth: true
         implicitHeight: dentro.implicitHeight + 28
-        radius: 18
+        radius: Theme.redondeo(18)
         color: grande ? Theme.destacado : Theme.panel
         ColumnLayout {
             id: dentro
@@ -68,7 +68,7 @@ Bloque {
             Rectangle {
                 visible: !!alguien.p && alguien.p.imagen === "no"
                 Layout.fillWidth: true; Layout.topMargin: 5
-                implicitHeight: permiso.implicitHeight + 14; radius: 10
+                implicitHeight: permiso.implicitHeight + 14; radius: Theme.redondeo(10)
                 color: alguien.letra // al revés de su tarjeta: se ve en todos los temas
                 Text {
                     id: permiso
@@ -110,7 +110,7 @@ Bloque {
                 implicitHeight: 46; leftPadding: 12
                 color: Theme.text; selectByMouse: true
                 font { family: Theme.font; pixelSize: 17 }
-                background: Rectangle { radius: 12; color: Theme.field; border { width: 2; color: Theme.text } }
+                background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: 2; color: Theme.text } }
                 Accessible.name: qsTr("El nombre bien escrito. ENTER lo cambia en pantalla")
                 onAccepted: { if (text.trim() !== "") raiz.hacer("editar", { id: de, nombre: text }); de = "" }
                 Keys.onEscapePressed: de = ""

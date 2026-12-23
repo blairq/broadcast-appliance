@@ -82,7 +82,7 @@ Item {
             color: Theme.text; placeholderText: campo.ejemplo; placeholderTextColor: Theme.textFaint
             selectByMouse: true
             font { family: Theme.font; pixelSize: 16 }
-            background: Rectangle { radius: 12; color: Theme.field; border { width: caja.activeFocus ? 2 : 1; color: caja.activeFocus ? Theme.text : Theme.glassBorder } }
+            background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: caja.activeFocus ? 2 : 1; color: caja.activeFocus ? Theme.text : Theme.glassBorder } }
             Accessible.name: campo.etiqueta
             onEditingFinished: if (text !== campo.valor) { campo.listo(text); text = Qt.binding(() => campo.valor) }
         }
@@ -125,7 +125,7 @@ Item {
                     implicitHeight: 42; leftPadding: 12
                     color: Theme.text; placeholderText: qsTr("Buscar un nombre"); placeholderTextColor: Theme.textDim
                     font { family: Theme.font; pixelSize: 15 }
-                    background: Rectangle { radius: 12; color: Theme.field; border { width: busca.activeFocus ? 2 : 1; color: busca.activeFocus ? Theme.text : Theme.glassBorder } }
+                    background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: busca.activeFocus ? 2 : 1; color: busca.activeFocus ? Theme.text : Theme.glassBorder } }
                     Accessible.name: placeholderText
                 }
                 GlassButton { text: qsTr("Pegar la lista"); active: raiz.modo === "pegar"; onClicked: raiz.modo = "pegar" }
@@ -158,7 +158,7 @@ Item {
                     function elegir() { if (!f.esGrupo) { raiz.elegido = f.id; raiz.modo = "persona" } }
                     width: ListView.view.width - 10
                     height: f.esGrupo ? 50 : 46
-                    radius: 12
+                    radius: Theme.redondeo(12)
                     color: puesta ? Theme.destacado : !f.esGrupo && raton.containsMouse ? Theme.velo(0.08) : "transparent"
                     border { width: activeFocus ? 2 : 0; color: Theme.text }
                     activeFocusOnTab: !f.esGrupo
@@ -231,7 +231,7 @@ Item {
                             id: aviso
                             required property var modelData
                             Layout.fillWidth: true
-                            implicitHeight: textoAviso.implicitHeight + 24; radius: 12
+                            implicitHeight: textoAviso.implicitHeight + 24; radius: Theme.redondeo(12)
                             color: "transparent"; border { width: 2; color: Theme.amber }
                             ColumnLayout {
                                 id: textoAviso
@@ -290,7 +290,7 @@ Item {
                             placeholderText: qsTr("6.º A:\nAbril Acosta\nBautista Arce")
                             wrapMode: TextEdit.NoWrap; selectByMouse: true; padding: 12
                             font { family: Theme.font; pixelSize: 15 }
-                            background: Rectangle { radius: 12; color: Theme.field; border { width: texto.activeFocus ? 2 : 1; color: texto.activeFocus ? Theme.text : Theme.glassBorder } }
+                            background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: texto.activeFocus ? 2 : 1; color: texto.activeFocus ? Theme.text : Theme.glassBorder } }
                             Accessible.name: qsTr("La lista de nombres")
                             onTextChanged: pegar.comparado = false
                         }

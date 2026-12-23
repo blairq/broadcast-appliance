@@ -166,7 +166,7 @@
           ],
           "pantalla": "Screens",
           "que": "Generate the page with the invitation, the place and what happens if it rains. Show it to the head before sending it. It can be seen while the program is open with remote access on.",
-          "toca": "\"Families' page\" and \"Open\". Tell the assistant the place and the notices.",
+          "toca": "In \"Families' page\", generate the page, turn on access from outside and open it. Tell the assistant the place and what happens if it rains.",
           "resultado": "One single address with the time, the place and, on the day, the live video.",
           "comprueba": "It opens on a phone that is not on the school's wifi. Without the full link, neither the video nor the names are shown."
         },
@@ -411,7 +411,7 @@
           "pantalla": "Screens",
           "cuando": "The forecast changed, or the head decides to hold it indoors or on another day.",
           "que": "Decide with the head and tell the families through the usual channel. If only the place changes, the link still works. If the day changes, correct the live event's date in YouTube Studio: the link stays the same.",
-          "toca": "The \"Right now\" notice on the page: write it and \"Publish\".",
+          "toca": "In \"Families' page\", the notice at the top of the page: write it and \"Publish\".",
           "resultado": "Everyone knows about the change, with the same link.",
           "comprueba": "On the phone, the notice is at the very top and the live event shows the new date.",
           "falta": "Changing the live event's date from the program."
@@ -426,7 +426,7 @@
           "pantalla": "Screens",
           "cuando": "It is time and the officials are missing or families are still coming in.",
           "que": "Leave the card on and the microphones closed, and give the new time.",
-          "toca": "On the page, the \"Right now\" notice and \"Publish\". Do not press \"End\".",
+          "toca": "In \"Families' page\", the notice at the top of the page and \"Publish\". Do not press \"End\".",
           "resultado": "Those watching from afar know they have not missed anything.",
           "comprueba": "The live event still shows the card and the notice can be read on the phone."
         },
