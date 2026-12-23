@@ -64,6 +64,16 @@ CAPTURAS = {
 }
 
 
+INTERFACES = RAIZ / "src/app/qml/interfaces"
+
+
+def _temas(v: dict) -> list[str]:
+    """Los nombres de los temas de su ventana (los de una interfaz propia, si los tiene)."""
+    propia = VERSIONES / v["id"] / f"{v['interfaz']}.qml"
+    qml = propia if propia.is_file() else INTERFACES / f"{v['interfaz']}.qml"
+    return re.findall(r'\{ id: "\w+", nombre: qsTr\("([^"]+)"\)', qml.read_text(encoding="utf-8")) if qml.is_file() else []
+
+
 def _capturas(v: dict) -> str:
     hay = [(n, que) for n, que in CAPTURAS.items() if (VERSIONES / v["id"] / "capturas" / f"{n}.png").is_file()]
     return "".join(f"\n![{que}](capturas/{n}.png)\n\n*{que}*\n" for n, que in hay)
@@ -72,15 +82,20 @@ def _capturas(v: dict) -> str:
 def readme(v: dict) -> str:
     titulos = _titulos()
     lista = "\n".join(f"- {titulos[p]}" for p in v["plantillas"])
+    temas = _temas(v)
+    detalle = f"\nTemas para elegir con un toque: {', '.join(temas[:-1])} y {temas[-1]}.\n" if len(temas) > 1 else ""
+    if v.get("asistente") == "elegir":
+        detalle += ("\nTrae un asistente al que se le pide en palabras. La primera vez se elige con qué anda: Claude o\n"
+                    "Antigravity con la cuenta de cada persona o, en «Avanzado», OpenCode o una clave de API.\n")
     return f"""# {v["nombre"]}
 
 {_para_que(v)}
 {_capturas(v)}
 Es una versión de [Broadcast Appliance](https://github.com/blairq/broadcast-appliance): el mismo motor,
-con una ventana ordenada por pasos y solo lo que hace falta. Trae las plantillas de:
+con una ventana hecha para ese trabajo y solo lo que hace falta. Trae las plantillas de:
 
 {lista}
-
+{detalle}
 ## Este repositorio
 
 No tiene el código del programa: dice cómo se arma esta versión. Lo genera `tools/derivados.py` del
