@@ -237,7 +237,7 @@ def grafico(nombre, cual, pos=None, al_abrir=False, bucle=False, valores=None):
     x, y = pos if pos else ((1 - w) / 2, (1 - h) / 2)
     aj = {"grafico": cual, "ancho": ancho, "alto": alto}
     if al_abrir:
-        aj.update({"alAbrir": True, "bucle": bucle, "valores": valores or {}})
+        aj.update({"alAbrir": True, "bucle": bucle, "valores": {k: T(v) for k, v in (valores or {}).items()}})
     return fuente("ba_grafico", nombre, (x, y, w, h), aj)
 
 

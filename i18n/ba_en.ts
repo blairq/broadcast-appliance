@@ -7459,13 +7459,13 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <source>Empezar</source>
-        <translation>Start</translation>
+        <source>Repetir la jugada</source>
+        <translation>Replay that play</translation>
     </message>
     <message>
         <location line="+0"/>
-        <source>Repetir la jugada</source>
-        <translation>Replay that play</translation>
+        <source>Empezar el programa</source>
+        <translation>Start the show</translation>
     </message>
     <message>
         <location line="+1"/>

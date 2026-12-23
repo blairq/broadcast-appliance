@@ -748,9 +748,9 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "local": "‹LOC›",
-       "visitante": "‹VIS›",
-       "tiempo": "1T"
+       "local": "‹HOM›",
+       "visitante": "‹AWY›",
+       "tiempo": "1H"
       }
      },
      "visible": true,

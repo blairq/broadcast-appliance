@@ -31,7 +31,7 @@ Guiada {
     })
     trabajo: ({
         centro: ["Programa"], abajo: "Escenas", derecha: ["Chat"],
-        empezar: qsTr("Empezar"), seguir: qsTr("Repetir la jugada"), principal: "repetir",
+        empezar: qsTr("Empezar el programa"), seguir: qsTr("Repetir la jugada"), principal: "repetir",
         pedido: qsTr("Marcá los momentos graciosos")
     })
     pasos: [
