@@ -762,7 +762,7 @@ Rectangle {
                             Text { text: qsTr("Copiá el token ahora: no se vuelve a mostrar."); color: Theme.amber; font.pixelSize: 12 }
                             RowLayout {
                                 Layout.fillWidth: true
-                                TextField { Layout.fillWidth: true; readOnly: true; text: apiPanel.nuevo.token || ""; font.family: "Menlo"; color: Theme.text }
+                                TextField { Layout.fillWidth: true; readOnly: true; text: apiPanel.nuevo.token || ""; font.family: Theme.mono; color: Theme.text }
                                 GlassButton { compact: true; text: qsTr("Copiar token"); onClicked: { Studio.copiar(apiPanel.nuevo.token); Studio.notify(qsTr("Token copiado"), "ok") } }
                             }
                             RowLayout {

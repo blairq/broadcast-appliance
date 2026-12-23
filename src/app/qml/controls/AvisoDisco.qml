@@ -15,8 +15,8 @@ Rectangle {
     readonly property bool prioridad: !!d.prioridad
     visible: apuros || prioridad
     implicitHeight: visible ? col.implicitHeight + 16 : 0
-    radius: 8
-    color: Qt.tint(Theme.panel, Qt.rgba(Theme.live.r, Theme.live.g, Theme.live.b, 0.18)) // opaco: flota sobre la página
+    radius: Theme.redondeo(8)
+    color: Qt.tint(Theme.panel, Qt.alpha(Theme.live, 0.18)) // opaco: flota sobre la página
     border.color: Theme.live
     border.width: 1
 

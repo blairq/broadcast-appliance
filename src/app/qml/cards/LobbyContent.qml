@@ -83,7 +83,7 @@ Item {
                 required property bool connected
                 width: ListView.view.width
                 height: 40
-                radius: 10
+                radius: Theme.redondeo(10)
                 color: Theme.velo(0.06)
                 opacity: connected ? 1 : 0.55
                 // Admitir a la persona equivocada se arregla echandola, con la
