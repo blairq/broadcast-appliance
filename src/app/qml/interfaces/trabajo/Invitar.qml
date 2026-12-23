@@ -19,14 +19,14 @@ Bloque {
     readonly property var correos: invitados.map(a => datos.correoDe(a.nombre)).filter(c => c !== "")
 
     // --- El enlace para entrar: el de afuera si hay acceso por internet; si no, el de esta red. Con el PIN adentro.
-    readonly property bool internet: !!Studio.enlaces && Studio.enlaces.hayTunel
+    readonly property bool internet: datos.internet
     readonly property string donde: internet ? "remote" : "local"
     property string enlace: ""
     property string problema: ""
     property bool conectando: false
     function pedirEnlace() { enlace = ""; problema = ""; conf.requestQr(donde, true) }
     onDondeChanged: { conectando = false; pedirEnlace() }
-    Component.onCompleted: pedirEnlace()
+    Component.onCompleted: { pedirEnlace(); datos.asegurarPagina() }
     Connections {
         target: raiz.conf
         function onQrReady(t, url, modules, message) {
@@ -36,12 +36,7 @@ Bloque {
         }
         function onSalaChanged() { if (raiz.enlace === "") raiz.pedirEnlace() }
     }
-    /// La página de la reunión (temas y acuerdos), si tiene su clave: sin ella no muestra nada.
-    readonly property string pagina: {
-        const w = Studio.enlaces ? Array.from(Studio.enlaces.servicios).find(s => s.id === "web") : null
-        const u = w ? String(w[internet ? "remoto" : "local"] || "") : ""
-        return u.indexOf("#k=") > 0 ? u : ""
-    }
+    readonly property string pagina: datos.pagina
 
     readonly property string cuando: [guion.fecha ? datos.fecha(guion.fecha).toLocaleDateString(Qt.locale(), Locale.LongFormat) : "", guion.inicio || ""].filter(x => x !== "").join(", ")
     readonly property string mensaje: {
@@ -52,6 +47,18 @@ Bloque {
         if (pagina !== "") l.push("", qsTr("Los temas, los documentos y lo que se acuerde quedan acá:"), pagina)
         l.push("", qsTr("La reunión puede grabarse. Si se graba, lo vas a ver arriba de la pantalla."))
         return l.join("\n")
+    }
+
+    /// Los que hay en un texto pegado del correo: [{nombre, correo}]. Vacío si no es una lista ni trae un correo.
+    function leerLista(texto) {
+        const partes = texto.split(/[,;\r\n\t\u2028]+/).map(p => p.trim()).filter(p => p !== "")
+        if (partes.length < 2 && texto.indexOf("@") < 0) return []
+        return partes.map(p => {
+            const m = /^(.*?)<?([^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)>?$/.exec(p)
+            if (!m) return { nombre: p, correo: "" }
+            const n = m[1].replace(/["']/g, "").trim()
+            return { nombre: n !== "" ? n : m[2].split("@")[0], correo: m[2] }
+        })
     }
 
     component Campo: TextField {
@@ -133,14 +140,19 @@ Bloque {
         function sumar() {
             const n = quien.text.trim(), c = correo.text.trim()
             if (n === "") { quien.forceActiveFocus(); return }
+            // Una lista pegada: «Sofía <sofia@…>, martin@…», separada por comas, punto y coma o renglones.
+            const varios = raiz.leerLista(n)
+            if (varios.length > 0) { for (const v of varios) guardar(v.nombre, v.correo); quien.clear(); quien.forceActiveFocus(); return }
+            if (guardar(n, c)) { quien.clear(); correo.clear(); quien.forceActiveFocus() }
+        }
+        function guardar(n, c) {
             // El que ya estaba sin correo se completa, no se repite.
             const ya = raiz.invitados.find(a => a.nombre.toLowerCase() === n.toLowerCase())
-            if (ya ? raiz.padronVm.cambiarAsistente(ya.id, { contacto: c }) : raiz.padronVm.anotar({ nombre: n, contacto: c, canal: "remoto" }) !== "") {
-                quien.clear(); correo.clear(); quien.forceActiveFocus()
-            }
+            return ya ? c === "" || raiz.padronVm.cambiarAsistente(ya.id, { contacto: c }) : raiz.padronVm.anotar({ nombre: n, contacto: c, canal: "remoto" }) !== ""
         }
         id: alta
-        Campo { id: quien; Layout.fillWidth: true; placeholderText: qsTr("Nombre"); Accessible.name: placeholderText; onAccepted: correo.forceActiveFocus() }
+        Campo { id: quien; Layout.fillWidth: true; placeholderText: qsTr("Nombre, o pegá la lista"); Accessible.name: placeholderText
+                onAccepted: raiz.leerLista(text).length > 0 ? alta.sumar() : correo.forceActiveFocus() }
         Campo { id: correo; Layout.fillWidth: true; placeholderText: qsTr("Correo (si lo tenés)"); Accessible.name: placeholderText
                 inputMethodHints: Qt.ImhEmailCharactersOnly; onAccepted: alta.sumar() }
         GlassButton { text: qsTr("Sumar"); enabled: quien.text.trim() !== ""; onClicked: alta.sumar() }

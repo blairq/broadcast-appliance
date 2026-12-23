@@ -141,7 +141,11 @@ Bloque {
                 title: qsTr("¿Cerrar esta reunión y preparar la próxima?"),
                 text: qsTr("Se guarda la minuta de esta y la hoja queda lista para la que viene."),
                 accept: qsTr("Preparar la próxima"), reject: qsTr("Todavía no"),
-                action: function() { if (raiz.hay) Studio.oficio.guardarArchivo("minuta"); datos.hacer("nueva") }
+                action: function() {
+                    // Sin la minuta guardada no se empieza de nuevo: es lo único que queda de esta reunión.
+                    if (raiz.hay && !Studio.oficio.guardarArchivo("minuta")) { Studio.notify(qsTr("No se pudo guardar la minuta. Copiala antes de seguir."), "error"); return }
+                    datos.hacer("nueva")
+                }
             })
         }
     }

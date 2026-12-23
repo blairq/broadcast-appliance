@@ -14,6 +14,13 @@ Bloque {
     property string vence: ""
     /// La tarea que se está completando ("" = una nueva).
     property string editando: ""
+    /// Lo último que se quitó, para volver atrás: un toque de más no puede perder un acuerdo.
+    property string quitado: ""
+    Timer { id: olvidar; interval: 10000; onTriggered: raiz.quitado = "" }
+    function quitar(f) {
+        if (editando === f.id) limpiar()
+        if (datos.hacer("quitar", { id: f.id })) { quitado = f.texto; olvidar.restart() }
+    }
     readonly property var clases: [ { id: "tarea", texto: qsTr("Tarea") }, { id: "decision", texto: qsTr("Decisión") },
                                     { id: "abierto", texto: qsTr("Sin resolver") } ]
     /// Todo junto, lo último arriba.
@@ -32,7 +39,7 @@ Bloque {
         if (clase === "tarea" && otroDia.text.trim() !== "" && vence === "") { Studio.notify(qsTr("Esa fecha no se entiende. Escribila así: 26/12."), "error"); otroDia.forceActiveFocus(); return }
         if (clase === "tarea") { x.quien = quien.text.trim(); x.vence = vence }
         if (editando !== "") x.id = editando
-        if (datos.hacer(clase, x)) { limpiar(); texto.forceActiveFocus() }
+        if (datos.hacer(clase, x)) { quitado = ""; limpiar(); texto.forceActiveFocus() }
     }
     function completar(f) {
         clase = f.clase; editando = f.id; texto.text = f.texto
@@ -150,6 +157,14 @@ Bloque {
     }
 
     // --- Lo anotado --------------------------------------------------------------------------
+    RowLayout {
+        visible: raiz.quitado !== "" && Studio.oficio.puedeDeshacer
+        Layout.fillWidth: true
+        spacing: 8
+        Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: qsTr("Se quitó «%1»").arg(raiz.quitado)
+               color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+        GlassButton { compact: true; text: qsTr("Deshacer"); onClicked: { raiz.quitado = ""; Studio.oficio.deshacer() } }
+    }
     Vacio { visible: raiz.filas.length === 0; texto: qsTr("Todavía no hay nada anotado. Lo que anotes acá arma la minuta.") }
     Item { visible: raiz.filas.length === 0; Layout.fillHeight: true }
     ListView {
@@ -215,7 +230,7 @@ Bloque {
                     Text { visible: fila.falta.length > 0; text: "⚠ " + fila.falta.join(", "); color: Theme.warn; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
                 }
                 GlassButton { compact: true; text: "✕"; Accessible.name: qsTr("Quitar «%1»").arg(fila.modelData.texto)
-                              onClicked: { if (raiz.editando === fila.modelData.id) raiz.limpiar(); datos.hacer("quitar", { id: fila.modelData.id }) } }
+                              onClicked: raiz.quitar(fila.modelData) }
             }
         }
     }

@@ -16,6 +16,9 @@ speaking, the document and the topic, and keeps the recording for whoever could 
   meeting starts with what is still pending.
 - **Show the document, the group or whoever is speaking.** You switch with one click.
 - **Keep turns in order.** A speakers' list for when everyone wants to talk at once.
+- **Add captions with one button.** What is said in the room appears as text for anyone who needs to read it.
+- **Know before you start that all is ready.** Microphone, camera, link and room to record, with what to do if
+  something is missing.
 - **Keep the recording on your own computer.** People who joined with the link can see it is being recorded.
 - **Give each meeting its own page.** Topics with their times, documents, decisions and everyone's tasks, only for
   people with the link. Whoever missed it catches up there.
