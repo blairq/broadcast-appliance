@@ -166,6 +166,6 @@
       return x ? h("span", x) : null;
     },
     ahora, filtros, programa, videos, oradores, auspiciantes,
-    avisos: ficha.avisos, enlaces: ficha.enlaces, sede: ficha.lugar,
+    inscripcion: ficha.inscripcion, avisos: ficha.avisos, enlaces: ficha.enlaces, sede: ficha.lugar,
   });
 })();

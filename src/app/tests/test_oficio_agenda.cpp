@@ -167,11 +167,14 @@ void loPublico() {
     g.hacer("prueba", {{"id", "c2"}, {"prueba", "problema"}, {"nota", "eco"}}, a(14, 8, 0));
     g.hacer("auspiciante", {{"nombre", "Molino Sur"}}, a(14, 8, 0));
     json p = agenda::publico(g.datos, a(14, 8, 0));
+    CHECK(p["sinPublicar"] == json::array({"doc-1"}), "las láminas sin permiso, para que la base las saque");
+    p.erase("sinPublicar"); // no la publica (PaginaPropia)
     for (const char* secreto : {"ana@ejemplo.org", "nerviosa", "doc-1", "eco", "prueba", "contacto", "veces", "segundos"})
         CHECK(p.dump().find(secreto) == std::string::npos, secreto);
     g.hacer("cambiar", {{"id", "c2"}, {"publicarDocumento", true}}, a(14, 8, 0));
     p = agenda::publico(g.datos, a(14, 8, 0));
     CHECK(charla(p, "c2")["documento"] == "doc-1", "con permiso, sí");
+    CHECK(p["sinPublicar"].empty(), "y no se saca");
     CHECK(p["auspiciantes"][0]["nombre"] == "Molino Sur", "el auspiciante sale");
 }
 

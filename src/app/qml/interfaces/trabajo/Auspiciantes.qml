@@ -29,7 +29,7 @@ Bloque {
                 Text { Layout.fillWidth: true; elide: Text.ElideRight; text: uno.modelData.nombre; textFormat: Text.PlainText
                        color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
                 Text { text: qsTr("%n vez", "", uno.modelData.veces) + ", " + Theme.mmss(uno.modelData.total)
-                       color: Theme.textDim; font { family: Theme.font; pixelSize: 13; features: { "tnum": 1 } } }
+                       color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
             }
             GlassButton { compact: true; active: uno.modelData.desdeMs > 0; activeColor: Theme.live
                           text: active ? qsTr("Se está viendo") : qsTr("Entró en pantalla")

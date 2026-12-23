@@ -372,6 +372,13 @@ json publico(const json& datos, const Momento& m) {
         p["documento"] = cierto(c, "publicarDocumento") ? texto(c, "documento") : std::string();
         out["charlas"].push_back(std::move(p));
     }
+    // Los documentos del evento son públicos: las láminas de quien no dio permiso se nombran para que
+    // la base las saque (y borre esta clave).
+    std::set<std::string> conPermiso, sinPermiso;
+    for (const json& c : d["charlas"]) (cierto(c, "publicarDocumento") ? conPermiso : sinPermiso).insert(texto(c, "documento"));
+    out["sinPublicar"] = json::array();
+    for (const std::string& doc : sinPermiso)
+        if (!doc.empty() && conPermiso.count(doc) == 0) out["sinPublicar"].push_back(doc);
     for (const json& a : d["auspiciantes"])
         out["auspiciantes"].push_back({{"id", texto(a, "id")}, {"nombre", texto(a, "nombre")}, {"enlace", texto(a, "enlace")}, {"logo", texto(a, "logo")}});
     return out;

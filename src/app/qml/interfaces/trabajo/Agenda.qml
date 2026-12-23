@@ -64,7 +64,7 @@ Bloque {
             Text { text: raiz.quedan < 0 ? qsTr("Se pasó") : raiz.preguntando ? qsTr("Preguntas, le quedan") : qsTr("Le quedan")
                    color: ahora.letra; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
             Text { text: Theme.mmss(Math.abs(raiz.quedan)); color: ahora.letra
-                   font { family: Theme.letraTitulo; pixelSize: 44; weight: Font.Bold; features: { "tnum": 1 } } }
+                   font { family: Theme.letraTitulo; pixelSize: 44; weight: Font.Bold } }
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
