@@ -249,6 +249,8 @@ Oficio.pagina({
   `guardado`/`guardar` (lo que cada persona marca queda en su celular).
 - `Oficio.enElMinuto(e, {vivoSeg, videoSeg})` da el enlace de YouTube en el momento en que pasó algo: con el vivo del
   programa cuenta desde que se salió al aire; con un video fijado a mano (la grabación subida), desde que se empezó a grabar.
+- `Oficio.compartir(e, texto)` es el botón de WhatsApp; en una página con clave no sale, para no repartirla.
+- Si pasan 25 s sin noticias de la sala, la página dice «Sin conexión» y de qué hora es lo que se ve. Sale sola.
 - Los `data-vivo` del sitio general (el reproductor, las preguntas, el estado) también andan.
   Con `data-al-tocar`, el reproductor pide el video recién cuando la persona lo toca.
 - Otra página de la misma carpeta se abre en `/evento/_/propio/<archivo>.html`, sola y sin marco. Las de quien
