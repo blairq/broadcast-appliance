@@ -13,6 +13,7 @@
 //     espera en la cola de su batoma, no en el pad del mezclador: adelantado.hpp, entrega.cpp).
 
 #include "adelantado.hpp"
+#include "../../core/tests/NombreDeTest.hpp"
 #include "ipc/SharedAudioRing.hpp"
 
 #include <gst/gst.h>
@@ -195,7 +196,7 @@ int main() {
     }
     constexpr int kCadenas = 24;
     std::vector<std::string> nombres;
-    for (int i = 1; i <= kCadenas; ++i) nombres.push_back("BA.Audio.PruebaComun." + std::to_string(i));
+    for (int i = 1; i <= kCadenas; ++i) nombres.push_back("BA.Audio.PruebaComun." + std::to_string(pidDeTest()) + "." + std::to_string(i));
     std::thread g([&]() { gateway(nombres); });
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
