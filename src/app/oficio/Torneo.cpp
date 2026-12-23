@@ -1400,6 +1400,24 @@ json dibujoDeLaLlave(const json& v) {
     return valores;
 }
 
+/// Cada partido de la última grabación, para sacar un video de cada uno: {titulo, desdeSeg, hastaSeg}, con
+/// medio minuto más al final (el saludo, los que festejan).
+json partesDeLaGrabacion(const json& d, const Calculo& c, std::int64_t ultimoVivo) {
+    json out = json::array();
+    for (const auto& p : d["partidos"]) {
+        const std::int64_t empezo = p.value("empezoMs", std::int64_t{0}),
+                           termino = p.value("terminoMs", std::int64_t{0});
+        if (!p.contains("videoSeg") || !p["videoSeg"].is_number() || termino <= empezo ||
+            p.value("vivoDesdeMs", std::int64_t{0}) != ultimoVivo)
+            continue;
+        const auto desde = p["videoSeg"].get<std::int64_t>();
+        out.push_back({{"titulo", c.escrito(p["local"]) + " - " + c.escrito(p["visitante"])},
+                       {"desdeSeg", desde},
+                       {"hastaSeg", desde + (termino - empezo) / 1000 + 30}});
+    }
+    return out;
+}
+
 json vista(const json& d, const Momento& m) {
     const Calculo c(d);
     const Deporte& dep = deporteDe(d);
@@ -1641,6 +1659,7 @@ json vista(const json& d, const Momento& m) {
           {"coloresDelArbol", coloresDelArbol(ar, m.tema)},
           {"carpetaWeb", m.carpetaWeb},
           {"capitulos", capitulos(d, c)},
+          {"partes", partesDeLaGrabacion(d, c, ultimoVivo)},
           {"grupoEnPantalla", d["grupoEnPantalla"]},
           {"dia", m.dia}}}};
     v["privado"]["dibujo"] = dibujoDeLaLlave(v);

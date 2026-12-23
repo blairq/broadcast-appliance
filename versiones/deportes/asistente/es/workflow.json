@@ -55,8 +55,8 @@
             "operador"
           ],
           "pantalla": "Equipos",
-          "que": "Pegar la lista de equipos, uno por renglón. Después, revisar el nombre corto y el color de cada uno, y si se tienen, los números de los jugadores.",
-          "toca": "«Preparar», «Equipos», y pegar. Al armar los partidos, cada equipo aparece con su círculo de color y «Números» para su lista.",
+          "que": "Pegar la lista de equipos, uno por renglón. Después, revisar el nombre corto y el color de cada uno, el escudo si lo hay, y si se tienen, los números de los jugadores.",
+          "toca": "«Preparar», «Equipos», y pegar. Al armar los partidos, cada equipo aparece con su círculo, donde se cambian el color y el escudo, y «Números» para su lista.",
           "resultado": "El marcador, la llave y la página con los nombres y los colores de cada club.",
           "comprueba": "La cantidad de equipos es la de la lista de la liga y no hay dos nombres cortos iguales."
         },
@@ -68,10 +68,23 @@
             "operador"
           ],
           "pantalla": "Equipos",
-          "que": "Decir cómo se juega (el que pierde queda afuera, todos contra todos, o grupos y después llave), cuánto dura cada tiempo, a qué hora es el primer partido, cada cuánto y en cuántas canchas. Si se juega todos los sábados, «Una fecha por semana». El programa hace los cruces y los horarios, y evita que un equipo juegue dos seguidos.",
+          "que": "Decir cómo se juega (el que pierde queda afuera, todos contra todos, o grupos y después llave), cuánto dura cada tiempo, a qué hora es el primer partido, cada cuánto y en cuántas canchas. En una llave, si es a ida y vuelta y si hay partido por el tercer puesto. Si se juega todos los sábados, «Una fecha por semana». El programa hace los cruces y los horarios, y evita que un equipo juegue dos seguidos.",
           "toca": "El formato, la hora y «Armar los partidos». En una liga, abajo, los puntos y el desempate del reglamento.",
           "resultado": "Todos los partidos en orden, con su hora y su cancha, y la llave dibujada.",
           "comprueba": "En «Resultados» están todos los partidos y en «Llave» se ve el camino hasta la final. El delegado lo compara con su planilla."
+        },
+        {
+          "id": "arbol",
+          "nombre": "Elegir cómo se ve la llave",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Elegir los colores del árbol de resultados (los de la ventana, otro tema o los del club), si va de corrido o con la final en el medio, y si lleva escudos, horarios y tercer puesto. Vale para la escena y para la página, sin cargar nada dos veces.",
+          "toca": "«Llave» y «Cómo se ve». La muestra de al lado es lo que va a salir.",
+          "resultado": "La llave con la cara del torneo, igual en la imagen, en la página y en la foto que se manda por WhatsApp.",
+          "comprueba": "Los nombres se leen desde el fondo de la cancha, o en el celular con el brillo bajo."
         },
         {
           "id": "nombres",
@@ -431,8 +444,8 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Después de la final, poner la llave completa con el campeón y volver a la cancha para la entrega de premios.",
-          "toca": "«Llave» y «Mostrar al público».",
+          "que": "Después de la final, poner la llave completa con el campeón y volver a la cancha para la entrega de premios. Mandar la llave como imagen al grupo.",
+          "toca": "«Llave» y «Mostrar al público». Para la imagen, «Cómo se ve» y «Guardar como imagen».",
           "resultado": "El cierre que las familias van a guardar.",
           "comprueba": "El último casillero de la llave tiene el nombre del campeón."
         },

@@ -55,8 +55,8 @@
             "operador"
           ],
           "pantalla": "Teams",
-          "que": "Paste the list of teams, one per line. Then check each one's short name and colour and, if you have them, the players' numbers.",
-          "toca": "\"Prepare\", \"Teams\", and paste. Once the matches are built, each team shows its colour circle and \"Numbers\" for its list.",
+          "que": "Paste the list of teams, one per line. Then check each one's short name and colour the crest if there is one and, if you have them, the players' numbers.",
+          "toca": "\"Prepare\", \"Teams\", and paste. Once the matches are built, each team shows its circle, where the colour and the crest are changed, and \"Numbers\" for its list.",
           "resultado": "Scoreboard, bracket and page with each club's names and colours.",
           "comprueba": "The number of teams matches the league's list and no two short names are the same."
         },
@@ -68,10 +68,23 @@
             "operador"
           ],
           "pantalla": "Teams",
-          "que": "Say how it is played (knockout, everyone plays everyone, or groups then knockout), how long each period is, when the first match starts, how often and on how many pitches. If you play every Saturday, \"One round per week\". The program makes the pairings and the times, and avoids a team playing twice in a row.",
+          "que": "Say how it is played (knockout, everyone plays everyone, or groups then knockout), how long each period is, when the first match starts, how often and on how many pitches. For a knockout, whether ties are two-legged and whether there is a third-place match. If you play every Saturday, \"One round per week\". The program makes the pairings and the times, and avoids a team playing twice in a row.",
           "toca": "The format, the time and \"Build the matches\". In a league, below, the points and the tiebreak from the rules.",
           "resultado": "Every match in order, with its time and pitch, and the bracket drawn.",
           "comprueba": "\"Results\" lists every match and \"Bracket\" shows the way to the final. The delegate compares it with their own sheet."
+        },
+        {
+          "id": "arbol",
+          "nombre": "Choose how the bracket looks",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Work",
+          "que": "Choose the bracket's colours (the window's, another theme or the club's own), left to right or with the final in the middle, and whether it shows crests, times and third place. It applies to the scene and the page, with nothing entered twice.",
+          "toca": "\"Bracket\" and \"How it looks\". The preview beside it is what will go out.",
+          "resultado": "A bracket with the tournament's own look, the same in the picture, on the page and in the image sent on WhatsApp.",
+          "comprueba": "The names can be read from the far side of the pitch, or on a phone with the brightness down."
         },
         {
           "id": "nombres",
@@ -431,8 +444,8 @@
             "operador"
           ],
           "pantalla": "Work",
-          "que": "After the final, show the whole bracket with the champion and go back to the pitch for the trophy.",
-          "toca": "\"Bracket\" and \"Show to the audience\".",
+          "que": "After the final, show the whole bracket with the champion and go back to the pitch for the trophy. Send the bracket to the group as an image.",
+          "toca": "\"Bracket\" and \"Show to the audience\". For the image, \"How it looks\" and \"Save as image\".",
           "resultado": "The ending families will keep.",
           "comprueba": "The last box of the bracket has the champion's name."
         },

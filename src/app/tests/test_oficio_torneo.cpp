@@ -243,6 +243,18 @@ void sabadoDeInferiores() {
     CHECK(partidoN(s.v(), 1)["vivoSeg"] == 65 && partidoN(s.v(), 1)["tantos"][0]["vivoSeg"] == 65 &&
               partidoN(s.v(), 1)["videoSeg"].is_null(),
           "la página abre el video en el partido o en el gol; sin grabación, no inventa");
+    {
+        Sesion g("torneo");
+        g("armar", {{"equipos", json::array({"Norte", "Sur"})}});
+        g.m.grabaDesdeMs = g.m.ahoraMs - 40000;
+        g("siguiente", {{"arranca", true}});
+        g.m.ahoraMs += 600000;
+        g("resultado", {{"id", g.v()["enJuego"]}, {"tantosLocal", 1}, {"tantosVisitante", 0}});
+        const json x = g.v()["privado"]["partes"];
+        CHECK(x.size() == 1 && x[0]["titulo"] == "Norte - Sur" && x[0]["desdeSeg"] == 40 &&
+                  x[0]["hastaSeg"] == 670,
+              "de dónde a dónde va cada partido en la grabación");
+    }
     CHECK(s.v()["privado"]["capitulos"] ==
               "0:00 Comienzo\n1:05 Unión Sur - Villa Luro\n1:11:05 Norte - Racing",
           "los minutos para la descripción de YouTube");

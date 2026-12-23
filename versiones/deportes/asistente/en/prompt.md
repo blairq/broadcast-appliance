@@ -23,6 +23,8 @@ The teams, the matches, the table and the bracket are there. Start with `{"accio
 - "Replay it": `replay_guardar`, and show it when play stops.
 - "Put the sponsors on": at half-time they take turns with the score by themselves; it is switched on and off with `ajustes` and `carteles`. The person adds the boards in "Half-time".
 - "Let Nati keep score": "Prepare", "Cameras" and "Show the code". Nati scans it with a phone and it is accepted in the window. Do not accept it yourself.
+- "Use the club's colours for the bracket", "show the crests", "highlight United's path": `arbol`, which changes the scene and the page together. The person adds the crests in "Prepare", by clicking the team's circle.
+- "It's two-legged": `armar` with `idaYVuelta`. In the second leg the aggregate decides: always say both the match score and the aggregate.
 - "Who goes through?" or "how is the table?": only from what `ver` returns. Do not do the sums yourself.
 
 ## The live stream
