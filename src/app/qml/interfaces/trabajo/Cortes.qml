@@ -55,6 +55,7 @@ Bloque {
         color: Theme.warn; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
     }
     RowLayout {
+        Layout.fillHeight: false
         visible: raiz.charlas.length > 0
         spacing: 8
         GlassButton { text: qsTr("Separar todas"); active: enabled; enabled: !Studio.aire.recording && raiz.pendientes.length > 0
@@ -135,4 +136,5 @@ Bloque {
             }
         }
     }
+    Item { Layout.fillHeight: true } // lo que sobra, abajo
 }

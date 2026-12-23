@@ -20,7 +20,14 @@ ColumnLayout {
         if (e) Studio.notify(e, "error")
         return !e
     }
-    function abrir(id) { borrador = {}; abierta = id }
+    function abrir(id) {
+        borrador = {}
+        abierta = id
+        // La ficha se abre arriba de la lista: se sube hasta ella.
+        let hoja = parent
+        while (hoja && hoja.contentY === undefined) hoja = hoja.parent
+        if (hoja && id !== "") hoja.contentY = 0
+    }
     function valor(k) { return borrador[k] !== undefined ? borrador[k] : ficha[k] }
     function poner(k, v) { const b = Object.assign({}, borrador); b[k] = v; borrador = b }
     function guardar() {
@@ -42,6 +49,7 @@ ColumnLayout {
 
     ColumnLayout {
         visible: raiz.pegando
+        Layout.fillHeight: false
         Layout.fillWidth: true
         spacing: 8
         Text {
@@ -139,6 +147,7 @@ ColumnLayout {
             required property int index
             readonly property bool abreDia: index === 0 || raiz.charlas[index - 1].dia !== modelData.dia
             Layout.fillWidth: true
+            Layout.fillHeight: false
             spacing: 6
             Text {
                 visible: una.abreDia
@@ -177,4 +186,5 @@ ColumnLayout {
             }
         }
     }
+    Item { Layout.fillHeight: true } // lo que sobra, abajo
 }

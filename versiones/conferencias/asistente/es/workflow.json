@@ -34,6 +34,11 @@
       "que": "Traduce en vivo las charlas en otro idioma."
     },
     {
+      "id": "recepcion",
+      "nombre": "Recepción",
+      "que": "Está en la puerta: busca a cada uno en la lista y anota al que llega sin inscribirse."
+    },
+    {
       "id": "publico",
       "nombre": "Público",
       "que": "Está en la sala o mira desde su casa, y pregunta desde el teléfono."
@@ -253,6 +258,20 @@
           "falta": "Un canal de audio por idioma en la página. Hoy la interpretación va en un vivo aparte o en la sala."
         },
         {
+          "id": "recibir",
+          "nombre": "Recibir a la gente",
+          "quien": [
+            "recepcion",
+            "publico"
+          ],
+          "pantalla": "Recibir",
+          "que": "Abrir la puerta con tiempo. Escribir las primeras letras del nombre y marcar que entró: con acentos o sin ellos, lo encuentra. Al que no está en la lista, anotarlo si queda lugar.",
+          "toca": "«Entró» o, si no está, «Anotar y que pase». Si se marcó a otra persona, «Todavía no».",
+          "resultado": "Se sabe cuántos hay en la sala y quién faltó.",
+          "comprueba": "Arriba, el número de adentro sube con cada uno.",
+          "falta": "Marcar a la gente desde un teléfono en la puerta. Hoy se hace en la computadora del programa."
+        },
+        {
           "id": "transmision_prueba",
           "nombre": "Probar antes de que haya público",
           "quien": [
@@ -336,6 +355,20 @@
           "comprueba": "Las horas de lo que sigue se corrigen solas y la anterior queda tachada."
         },
         {
+          "id": "avisar_orador",
+          "nombre": "Decirle algo al orador sin interrumpirlo",
+          "quien": [
+            "moderador",
+            "operador",
+            "orador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Mandarle un mensaje corto a su reloj: que se acerque al micrófono, que hable más despacio o que pase a las preguntas. Nada que dé vergüenza: el reloj lo lee cualquiera que lo tenga abierto.",
+          "toca": "«Mensaje en su reloj» y uno de los mensajes, o escribir otro. Para borrarlo, «Sacarlo».",
+          "resultado": "El orador se entera y el público no.",
+          "comprueba": "El botón dice «En su reloj:» y el mensaje. Al terminar la charla se borra solo."
+        },
+        {
           "id": "preguntar",
           "nombre": "Preguntar desde la sala o desde casa",
           "quien": [
@@ -358,8 +391,7 @@
           "que": "Juntar las repetidas, descartar los insultos y elegir tres. Leerlas en voz alta: en la sala no todos ven la pantalla. Empezar por una de quien mira desde su casa.",
           "toca": "«Mostrarla» y, contestada, «Respondida».",
           "resultado": "Preguntas de la sala y de afuera, sin repetir.",
-          "comprueba": "La pregunta en curso está resaltada y las contestadas salen de la lista.",
-          "falta": "Que «Mostrarla» ponga la pregunta en la imagen. Hoy solo la marca; el cartel se lo pedís al asistente."
+          "comprueba": "La pregunta se lee en la imagen. Si arriba de la lista dice en qué escena está, poner esa escena. Las contestadas salen de la lista."
         },
         {
           "id": "terminar_charla",
@@ -490,6 +522,21 @@
           "comprueba": "El botón principal ofrece otra vez la charla correcta y el nombre en pantalla cambia."
         },
         {
+          "id": "sala_llena",
+          "nombre": "Se llenó la sala",
+          "quien": [
+            "recepcion",
+            "productor",
+            "moderador"
+          ],
+          "pantalla": "Recibir",
+          "cuando": "El número de adentro llega a la capacidad de la sala y sigue llegando gente.",
+          "que": "No dejar pasar a nadie más: es por seguridad. Ofrecer verlo en otra sala con una pantalla o desde el teléfono, con la dirección de la página. Las preguntas se mandan igual desde ahí.",
+          "toca": "En «Difundir», apagar «Recibir inscripciones en la página».",
+          "resultado": "Nadie se queda sin verlo y la sala sigue segura.",
+          "comprueba": "La página ya no ofrece inscribirse y el vivo se ve en el teléfono de quien quedó afuera."
+        },
+        {
           "id": "sin_sonido",
           "nombre": "No se oye al orador",
           "quien": [
@@ -558,6 +605,19 @@
           "toca": "La carpeta de grabaciones, en «Grabación y transmisión».",
           "resultado": "Dos copias en dos lugares.",
           "comprueba": "La copia abre y dura lo mismo que el original."
+        },
+        {
+          "id": "dia_siguiente",
+          "nombre": "Dejar listo el día siguiente",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Si el congreso sigue, con la grabación ya copiada: elegir el vivo de mañana y destildar el de hoy, mirar qué oradores de mañana no están probados y pedirles las láminas que faltan esta misma noche.",
+          "toca": "«Salir en vivo» para el destino y «Oradores» para la lista.",
+          "resultado": "Mañana se abre y se empieza.",
+          "comprueba": "En la lista de destinos está tildado solo el vivo de mañana."
         }
       ]
     },
@@ -612,7 +672,7 @@
           ],
           "pantalla": "Preparar",
           "que": "Publicar solo las que tienen permiso escrito. Las otras no aparecen en la página ni en la lista de documentos.",
-          "toca": "En la charla, «Dio permiso para publicarla»; el resto, en «Material para el público».",
+          "toca": "En la charla, «Dio permiso para publicarla»; lo demás, en «Presentaciones y documentos».",
           "resultado": "El material queda junto a su charla.",
           "comprueba": "Desde un teléfono se bajan las que tienen permiso y no se ve ninguna otra."
         },

@@ -244,6 +244,15 @@ void enElPrograma() {
     CHECK(hacer("cargar", {{"texto", "2026-05-14\n09:00; media hora; Ana; Una"}}).find("Línea 2") != std::string::npos, "dice qué línea está mal");
     std::swap(d, otro);
 
+    // El mensaje en el reloj: en la sala que se lleva, y no le queda al que sigue.
+    alas(10, 40);
+    CHECK(hacer("avisar", {{"texto", " Más cerca del micrófono "}, {"sala", "A"}}).empty(), "el mensaje");
+    CHECK(ba::app::oficio::publico(o.vista(d, m))["avisos"]["A"] == "Más cerca del micrófono", "lo lee el reloj");
+    CHECK(!hacer("avisar", {{"texto", std::string(200, 'x')}, {"sala", "A"}}).empty(), "uno largo no se lee de lejos");
+    CHECK(hacer("avisar", {{"texto", "Hola"}}).empty() && o.vista(d, m)["avisos"]["B"] == "Hola", "sin sala, la que se transmite");
+    CHECK(hacer("avisar", {{"texto", ""}, {"sala", "B"}}).empty() && !o.vista(d, m)["avisos"].contains("B"), "vacío, lo saca");
+    CHECK(hacer("terminar", {{"sala", "A"}}).empty() && o.vista(d, m)["avisos"].empty(), "al terminar se va");
+
     // Con un atraso, la página no cambia a cada segundo: solo cuando pasa un minuto.
     const auto publica = [&] { return ba::app::oficio::publico(o.vista(d, m)); };
     m.ahoraMs = a(14, 11, 0).ahoraMs + 1000;

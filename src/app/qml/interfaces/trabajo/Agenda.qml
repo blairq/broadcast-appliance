@@ -15,6 +15,8 @@ Bloque {
     readonly property var actual: fila && fila.actual ? lista.find(c => c.id === fila.actual) || null : null
     readonly property var salas: [...new Set(charlas.filter(c => !fila || c.dia === fila.dia).map(c => c.sala))]
     readonly property int quedan: actual ? Math.round((actual.terminaMs - Reloj.ahora) / 1000) : 0
+    readonly property string aviso: raiz.fila ? (p.avisos || {})[raiz.fila.sala] || "" : ""
+    property bool escribiendo: false
     readonly property bool preguntando: !!actual && actual.preguntasMs > 0 && Reloj.ahora >= actual.preguntasMs
     dato: fila && fila.atrasoMin > 0 ? qsTr("%n min tarde", "", fila.atrasoMin) : ""
 
@@ -28,6 +30,8 @@ Bloque {
         visible: !raiz.fila
         texto: raiz.charlas.length === 0 ? qsTr("Todavía no hay programa. Pegalo en «Preparar» o pedíselo al asistente.")
                                          : qsTr("No queda ninguna charla por delante.")
+        accion: raiz.charlas.length === 0 ? qsTr("Cargar el programa") : ""
+        onPedido: ApplicationWindow.window.irA("1")
     }
     Item { visible: !raiz.fila; Layout.fillHeight: true }
 
@@ -85,6 +89,41 @@ Bloque {
         spacing: 6
         GlassButton { Layout.fillWidth: true; compact: true; text: qsTr("+5 min"); onClicked: raiz.hacer("sumar", { id: raiz.actual.id, minutos: 5 }) }
         GlassButton { Layout.fillWidth: true; compact: true; text: qsTr("Tocada por error"); onClicked: raiz.hacer("volver", { id: raiz.actual.id }) }
+    }
+    // El mensaje en el reloj del orador, sin que lo oiga el público.
+    GlassButton {
+        visible: !!raiz.actual && raiz.actual.tipo !== "pausa"
+        Layout.fillWidth: true; compact: true
+        text: raiz.aviso !== "" ? qsTr("En su reloj: %1").arg(raiz.aviso) : qsTr("Mensaje en su reloj")
+        active: raiz.aviso !== ""; activeColor: Theme.destacado
+        onClicked: raiz.escribiendo = !raiz.escribiendo
+    }
+    ColumnLayout {
+        visible: !!raiz.actual && raiz.escribiendo
+        Layout.fillWidth: true
+        spacing: 6
+        function mandar(texto) { raiz.hacer("avisar", { sala: raiz.fila.sala, texto: texto }); raiz.escribiendo = false; propio.text = "" }
+        id: mensajes
+        Flow {
+            Layout.fillWidth: true
+            spacing: 6
+            Repeater {
+                model: [qsTr("Más cerca del micrófono"), qsTr("Más despacio"), qsTr("Pasemos a las preguntas"), qsTr("Hay que cerrar")]
+                delegate: GlassButton { required property string modelData; compact: true; text: modelData; onClicked: mensajes.mandar(modelData) }
+            }
+            GlassButton { visible: raiz.aviso !== ""; compact: true; text: qsTr("Sacarlo"); onClicked: mensajes.mandar("") }
+        }
+        TextField {
+            id: propio
+            Layout.fillWidth: true
+            maximumLength: 60
+            placeholderText: qsTr("Otro mensaje, y Enter")
+            color: Theme.text; placeholderTextColor: Theme.textDim
+            font { family: Theme.font; pixelSize: 14 }
+            background: Rectangle { implicitHeight: 34; radius: 10; color: Theme.field; border.color: propio.activeFocus ? Theme.text : Theme.glassBorder }
+            Accessible.name: qsTr("Mensaje en su reloj")
+            onAccepted: if (text.trim() !== "") mensajes.mandar(text.trim())
+        }
     }
     GlassButton {
         // Si la pausa alcanza para absorber el atraso, no hay nada que recuperar.

@@ -29,6 +29,7 @@ Bloque {
             required property string modelData
             visible: !!raiz.dir.local || !!raiz.dir.remoto
             Layout.fillWidth: true
+            Layout.fillHeight: false
             spacing: 6
             Text { Layout.fillWidth: true; elide: Text.ElideRight; text: sala.modelData || qsTr("Reloj"); textFormat: Text.PlainText
                    color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
@@ -42,4 +43,5 @@ Bloque {
             }
         }
     }
+    Item { Layout.fillHeight: true } // lo que sobra, abajo
 }

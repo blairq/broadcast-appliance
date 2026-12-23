@@ -82,9 +82,8 @@ Guiada {
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Cargá el programa y las presentaciones. Los horarios se corren solos cuando algo se atrasa."),
           piezas: [
-            { que: "trabajo:AgendaArmar", titulo: qsTr("Programa"), ancho: 3 },
-            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus eventos"), ancho: 2 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Presentaciones y documentos"), ancho: 2, alto: 2 } ] ] },
+            [ { que: "trabajo:AgendaArmar", titulo: qsTr("Programa"), alto: 3 },
+              { que: "control:PanelDocumentos", titulo: qsTr("Presentaciones y documentos"), alto: 2 } ] ] },
         { titulo: qsTr("Difundir"),
           ayuda: qsTr("Generá la página del evento, abrí la inscripción y pasá el enlace."),
           piezas: [
@@ -94,12 +93,15 @@ Guiada {
         { titulo: qsTr("Oradores"),
           ayuda: qsTr("Probá a cada uno antes de que le toque: cámara, sonido y láminas. Los que hablan a distancia entran con el enlace."),
           piezas: [
-            { que: "trabajo:Oradores", titulo: qsTr("Quién está listo"), ancho: 3 },
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 } ],
-            [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 2 },
-              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 2 },
-              { que: "trabajo:RelojOrador", titulo: qsTr("Reloj del orador"), ancho: 2 } ] ] },
+            { que: "trabajo:Oradores", titulo: qsTr("Quién está listo"), ancho: 6 },
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 4 },
+              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 4 } ],
+            [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 6 },
+              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 6 },
+              { que: "trabajo:RelojOrador", titulo: qsTr("Reloj del orador"), ancho: 6, alto: 2 } ] ] },
+        { titulo: qsTr("Recibir"),
+          ayuda: qsTr("Marcá a quien llega. Al que no está en la lista lo podés anotar en el momento."),
+          piezas: [ { que: "trabajo:Puerta", titulo: qsTr("La puerta") } ] },
         { titulo: qsTr("En vivo"),
           ayuda: qsTr("Empezá y terminá cada charla en la agenda: el reloj, la página y el nombre en pantalla la siguen."),
           piezas: [
@@ -112,13 +114,12 @@ Guiada {
           ayuda: qsTr("Elegí qué pregunta se responde y mostrala en pantalla."),
           piezas: [
             { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-            { que: "control:PanelPreguntas", titulo: qsTr("Preguntas del público"), ancho: 2 } ] },
+            { que: "trabajo:Preguntas", titulo: qsTr("Preguntas del público"), ancho: 2 } ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la transmisión y la grabación, separá el video de cada charla y publicá el material."),
+          ayuda: qsTr("Cortá la transmisión y la grabación, separá el video de cada charla y publicalo."),
           piezas: [
             [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 },
               { que: "trabajo:Auspiciantes", titulo: qsTr("Cuánto se vio cada auspiciante"), ancho: 2 } ],
-            { que: "trabajo:Cortes", titulo: qsTr("El video de cada charla"), ancho: 3 },
-            { que: "control:PanelDocumentos", titulo: qsTr("Material para el público"), ancho: 2 } ] }
+            { que: "trabajo:Cortes", titulo: qsTr("El video de cada charla"), ancho: 3 } ] }
     ]
 }

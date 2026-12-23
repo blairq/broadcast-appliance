@@ -78,4 +78,5 @@ Bloque {
             }
         }
     }
+    Item { Layout.fillHeight: true } // lo que sobra, abajo
 }

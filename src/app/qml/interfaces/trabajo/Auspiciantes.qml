@@ -23,6 +23,7 @@ Bloque {
             id: uno
             required property var modelData
             Layout.fillWidth: true
+            Layout.fillHeight: false
             spacing: 8
             ColumnLayout {
                 Layout.fillWidth: true
@@ -39,10 +40,12 @@ Bloque {
         }
     }
     RowLayout {
+        Layout.fillHeight: false
         Layout.fillWidth: true
         spacing: 8
         TextField {
             id: nombre
+            font { family: Theme.font; pixelSize: 14 }
             Layout.fillWidth: true
             placeholderText: qsTr("Nombre del auspiciante")
             color: Theme.text; placeholderTextColor: Theme.textDim
@@ -56,6 +59,7 @@ Bloque {
         model: raiz.conEnlaces ? raiz.lista : []
         delegate: TextField {
             id: enlace
+            font { family: Theme.font; pixelSize: 14 }
             required property var modelData
             Layout.fillWidth: true
             text: modelData.enlace
@@ -72,4 +76,5 @@ Bloque {
         text: qsTr("Guardar la cuenta para mandársela")
         onClicked: { const r = Studio.oficio.guardarArchivo("auspiciantes"); Studio.notify(r ? qsTr("Guardada en %1").arg(r) : qsTr("No se pudo guardar"), r ? "ok" : "error") }
     }
+    Item { Layout.fillHeight: true } // lo que sobra, abajo
 }

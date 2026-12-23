@@ -45,7 +45,8 @@ nlohmann::json aplicar(const nlohmann::json& datos, const std::string& accion, c
 nlohmann::json calcular(const nlohmann::json& datos, const Momento& m);
 
 /// Lo mismo, solo con lo que puede ver cualquiera: sin contactos, notas, pruebas ni cuentas
-/// de auspiciantes, y con el documento solo si hay permiso.
+/// de auspiciantes, y con el documento solo si hay permiso. `avisos` ({sala: texto}) es lo que muestra
+/// el reloj del orador, que abre cualquiera con la dirección.
 nlohmann::json publico(const nlohmann::json& datos, const Momento& m);
 
 /// Un texto para llevar: {nombre, texto}. `cual`: «auspiciantes» (las veces y el tiempo de cada logo)
