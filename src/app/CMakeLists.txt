@@ -2452,6 +2452,12 @@ endif()
 if(IS_DIRECTORY "${BA_VERSION_DIR}/plantillas")
     install(DIRECTORY "${BA_VERSION_DIR}/plantillas/" DESTINATION Demos COMPONENT bundle)
 endif()
+# Lo demás propio de la versión (su página web, su asistente…): cada tema en su archivo, que
+# mira en BA_VERSION_DIR. Ver «Lo propio de cada versión» en docs/desarrollo/VERSIONES.md.
+file(GLOB _ba_ver_temas CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/cmake/version/*.cmake")
+foreach(_f IN LISTS _ba_ver_temas)
+    include("${_f}")
+endforeach()
 
 # --- Extensiones de ejemplo -------------------------------------------------
 # Tarjetas del dashboard que viven en el DISCO, no adentro del binario (ver

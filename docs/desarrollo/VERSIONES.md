@@ -37,6 +37,26 @@ de `assets/demo`. Una clave mal escrita o un id que no existe frena la configura
 En el código y en las traducciones el programa se llama siempre «Broadcast Appliance»:
 `ba::i18n::traducir` pone el nombre de la versión al entregar cada texto.
 
+## Lo propio de cada versión
+
+Cada tema tiene su lugar, así se trabajan en paralelo sin pisarse. Una función nueva va en la base; lo de acá
+dice cómo la usa cada oficio.
+
+| Tema | Dónde |
+|---|---|
+| El flujo de trabajo y los prompts del asistente | `versiones/<id>/asistente/<idioma>/` y `cmake/version/asistente.cmake` |
+| La página web del evento | `versiones/<id>/web/` y `cmake/version/web.cmake` |
+| La ventana, el inicio y los pasos | `src/app/qml/interfaces/<Oficio>.qml`, `interfaces/trabajo/` e `interfaces/inicio/<Oficio>/` |
+| Los plugins propios | `versiones/<id>/plugins/<plugin>/` y `cmake/version/plugins.cmake` |
+| Las plantillas propias | `versiones/<id>/plantillas/<idioma>/<nombre>/` |
+| El README y las capturas públicas | `versiones/<id>/lectura.<idioma>.md` y `versiones/<id>/docs/screenshots/` |
+
+`src/app/CMakeLists.txt` incluye solo todo lo que haya en `cmake/version/`: ese archivo mira si la carpeta existe en
+`BA_VERSION_DIR` y la instala. Sin la carpeta, la versión usa lo de la base. Las pruebas de cada tema van en
+`tests/test_version_<tema>.py`.
+
+`versiones/<id>/` se copia **entera** al repositorio de esa versión, que va a ser público: ahí no va nada que no sea libre.
+
 ## La interfaz
 
 La ventana se arma con dos piezas:
