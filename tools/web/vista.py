@@ -112,7 +112,7 @@ def catalogo(idioma, extra=()):
     mensajes = out.setdefault("mensajes", {})
     for archivo in extra:
         for x in json.loads(pathlib.Path(archivo).read_text(encoding="utf-8")):
-            if x.get(idioma):
+            if isinstance(x.get(idioma), str):  # los plurales (listas) no son de la página
                 mensajes.setdefault(x["contexto"], {})[x["es"]] = x[idioma]
     return out
 
