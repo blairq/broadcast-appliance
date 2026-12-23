@@ -20,6 +20,7 @@
 
 #include <cstddef>
 #include <cstdio>
+#include <filesystem>
 #include <mutex>
 #include <string>
 
@@ -32,11 +33,11 @@ class Log {
     /// Nivel de severidad del mensaje.
     enum class Level { Info = 0, Warn = 1, Error = 2 };
 
-    /// Abre (o crea) el archivo de log.
+    /// Abre (o crea) el archivo de log, y su carpeta si no está (con datos nuevos).
     ///
-    /// :param path: ruta UTF-8 del archivo de log. Si no se puede abrir, el
+    /// :param path: el archivo de log. Si no se puede abrir, el
     ///              logger queda en modo "solo stderr" (no lanza).
-    static void init(const std::string& path);
+    static void init(const std::filesystem::path& path);
 
     /// Cierra el archivo de log. Idempotente.
     static void close();

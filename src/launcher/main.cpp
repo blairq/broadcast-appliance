@@ -89,7 +89,7 @@ int runLauncher(const std::vector<std::string>& args) {
     // actualización y el registro. Antes del registro, para que todo salga en él.
     ba::i18n::usar(ba::i18n::idiomaDeLaMaquina(datos));
     const std::filesystem::path bin = root / "bin" / "64bit";
-    ba::launcher::Log::init((datos / "Logs" / "launcher.log").string());
+    ba::launcher::Log::init(datos / "Logs" / "launcher.log");
     for (const std::string& m : mudados)
         ba::launcher::Log::write(ba::launcher::Log::Level::Info, "datos", 0, m);
 
