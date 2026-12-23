@@ -63,7 +63,7 @@ def main():
     from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication
     from PySide6 import QtQuick  # noqa: F401  (así la ventana llega con grabWindow)
     from PySide6.QtQuickControls2 import QQuickStyle
-    from PySide6.QtQml import QQmlApplicationEngine, QQmlExpression, qmlRegisterSingletonType, qmlRegisterType
+    from PySide6.QtQml import QJSValue, QQmlApplicationEngine, QQmlExpression, qmlRegisterSingletonType, qmlRegisterType
 
     avisos = {}
     qInstallMessageHandler(lambda tipo, ctx, texto: avisos.setdefault(texto, len(avisos)))
@@ -121,7 +121,7 @@ def main():
         *camino, ultima = clave.split(".")
         for c in camino:
             o = o.property(c)
-        o.setProperty(ultima, valor)
+        o.setProperty(ultima, engine.toScriptValue(valor) if isinstance(valor, (list, dict)) and isinstance(o, QJSValue) else valor)
     pasos = win.property("pasos").toVariant() if hasattr(win.property("pasos"), "toVariant") else win.property("pasos")
     pantallas = [a.pantalla] if a.pantalla else ["inicio", "trabajo", *(str(i + 1) for i in range(len(pasos or [])))]
     for tema in temas:

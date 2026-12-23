@@ -1,5 +1,5 @@
 // La playlist de medios (T46): los clips en orden, con in/out, el que suena y
-// cuánto le queda, play / siguiente / parar, auto-next, loop y «Armar en PVW».
+// cuánto le queda, play / siguiente / parar, auto-next, loop y «Dejarla lista para salir».
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -14,16 +14,15 @@ Item {
         anchors.fill: parent
         anchors.margins: 12
         spacing: 10
-        RowLayout {
+        Flow {
             Layout.fillWidth: true
             spacing: 8
             GlassButton { text: pp.est.reproduciendo ? qsTr("▶ Desde el elegido") : qsTr("▶ Play"); active: !pp.est.reproduciendo
                           onClicked: { pp.pl.controlUi("play", lista.currentIndex) } }
             GlassButton { text: qsTr("⏭ Siguiente"); enabled: !!pp.est.reproduciendo; onClicked: pp.pl.controlUi("next") }
             GlassButton { text: qsTr("⏹ Parar"); enabled: !!pp.est.reproduciendo; onClicked: pp.pl.controlUi("stop") }
-            GlassButton { text: qsTr("Armar en PVW"); onClicked: pp.pl.armarUi()
-                          ToolTip.visible: hovered; ToolTip.text: qsTr("Deja la escena «Playlist» armada para el take") }
-            Item { Layout.fillWidth: true }
+            GlassButton { text: qsTr("Dejarla lista para salir"); onClicked: pp.pl.armarUi()
+                          ToolTip.visible: hovered; ToolTip.text: qsTr("Prepara la escena «Playlist» sin mostrarla: sale cuando la elijas") }
             CheckBox { text: qsTr("Pasar solo al siguiente"); checked: !!pp.est.auto_next; onToggled: pp.pl.autoNextUi(checked) }
             CheckBox { text: qsTr("Repetir la lista"); checked: !!pp.est.loop; onToggled: pp.pl.loopUi(checked) }
         }

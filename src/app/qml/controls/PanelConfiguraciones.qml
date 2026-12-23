@@ -31,10 +31,11 @@ ColumnLayout {
             radius: Theme.redondeo(10)
             color: modelData.activa ? Qt.alpha(Theme.accent, 0.12) : Theme.velo(0.04)
             border.color: modelData.activa ? Theme.accent : Theme.glassBorder
-            RowLayout {
+            GridLayout {
                 id: fila
-                anchors { fill: parent; margins: 8 }
-                spacing: 10
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+                columns: width < 560 ? 1 : 2 // angosto: los botones, abajo
+                rowSpacing: 6; columnSpacing: 10
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
@@ -47,33 +48,40 @@ ColumnLayout {
                                   : qsTr("ocupa %1").arg(Theme.tamano(modelData.bytes))) +
                                  (modelData.desde ? qsTr(" · desde %1").arg(modelData.desde) : "") }
                 }
-                GlassButton { compact: true; text: qsTr("Abrir"); visible: !modelData.activa; active: true
-                              onClicked: ApplicationWindow.window.confirm({
-                                  title: qsTr("¿Abrir «%1»?").arg(modelData.nombre),
-                                  text: qsTr("La app se reinicia con ese evento: se corta lo que esté andando (transmisión, grabación, conferencia)."),
-                                  accept: qsTr("Abrir"), reject: qsTr("Cancelar"),
-                                  action: function() { pc.cf.cambiarUi(modelData.nombre) } }) }
-                GlassButton { compact: true; text: qsTr("Duplicar")
-                              onClicked: { nuevo.desde = modelData.activa ? "actual" : modelData.nombre; nombreNuevo.text = qsTr("%1 (copia)").arg(modelData.nombre) } }
-                GlassButton { compact: true; text: modelData.plantilla ? qsTr("Quitar de plantillas") : qsTr("Plantilla")
-                              onClicked: pc.cf.marcarPlantillaUi(modelData.nombre, !modelData.plantilla)
-                              ToolTip.visible: hovered; ToolTip.delay: 400
-                              ToolTip.text: qsTr("Que aparezca en «Evento nuevo › desde una plantilla»") }
-                GlassButton { compact: true; text: qsTr("Renombrar…"); visible: !modelData.activa
-                              onClicked: { renombrar.de = modelData.nombre; renombrarCampo.text = modelData.nombre; renombrar.open() } }
-                GlassButton { compact: true; text: "✕"; visible: !modelData.activa
-                              onClicked: ApplicationWindow.window.confirm({
-                                  title: qsTr("¿Borrar «%1»?").arg(modelData.nombre),
-                                  text: qsTr("Va a la papelera con todo lo suyo: se puede recuperar desde «Papelera», abajo, durante un mes.") +
-                                        (modelData.plantilla ? "\n\n" + qsTr("Es una plantilla: deja de aparecer en «Evento nuevo › desde una plantilla».") : ""),
-                                  accept: qsTr("Borrar"), reject: qsTr("Cancelar"),
-                                  action: function() { pc.cf.borrarUi(modelData.nombre) } }) }
+                Flow {
+                    Layout.fillWidth: fila.columns === 1
+                    Layout.preferredWidth: fila.columns === 1 ? -1 : botones
+                    // Todos en un renglón si hay lugar.
+                    readonly property real botones: { let w = 0; for (const b of children) if (b.visible) w += b.implicitWidth + spacing; return w }
+                    spacing: 6
+                    GlassButton { compact: true; text: qsTr("Abrir"); visible: !modelData.activa; active: true
+                                  onClicked: ApplicationWindow.window.confirm({
+                                      title: qsTr("¿Abrir «%1»?").arg(modelData.nombre),
+                                      text: qsTr("La app se reinicia con ese evento: se corta lo que esté andando (transmisión, grabación, conferencia)."),
+                                      accept: qsTr("Abrir"), reject: qsTr("Cancelar"),
+                                      action: function() { pc.cf.cambiarUi(modelData.nombre) } }) }
+                    GlassButton { compact: true; text: qsTr("Duplicar")
+                                  onClicked: { nuevo.desde = modelData.activa ? "actual" : modelData.nombre; nombreNuevo.text = qsTr("%1 (copia)").arg(modelData.nombre) } }
+                    GlassButton { compact: true; text: modelData.plantilla ? qsTr("Quitar de plantillas") : qsTr("Plantilla")
+                                  onClicked: pc.cf.marcarPlantillaUi(modelData.nombre, !modelData.plantilla)
+                                  ToolTip.visible: hovered; ToolTip.delay: 400
+                                  ToolTip.text: qsTr("Que aparezca en «Evento nuevo › desde una plantilla»") }
+                    GlassButton { compact: true; text: qsTr("Renombrar…"); visible: !modelData.activa
+                                  onClicked: { renombrar.de = modelData.nombre; renombrarCampo.text = modelData.nombre; renombrar.open() } }
+                    GlassButton { compact: true; text: "✕"; visible: !modelData.activa
+                                  onClicked: ApplicationWindow.window.confirm({
+                                      title: qsTr("¿Borrar «%1»?").arg(modelData.nombre),
+                                      text: qsTr("Va a la papelera con todo lo suyo: se puede recuperar desde «Papelera», abajo, durante un mes.") +
+                                            (modelData.plantilla ? "\n\n" + qsTr("Es una plantilla: deja de aparecer en «Evento nuevo › desde una plantilla».") : ""),
+                                      accept: qsTr("Borrar"), reject: qsTr("Cancelar"),
+                                      action: function() { pc.cf.borrarUi(modelData.nombre) } }) }
+                }
             }
         }
     }
 
     // --- Una nueva -----------------------------------------------------------------------
-    RowLayout {
+    Flow {
         id: nuevo
         Layout.fillWidth: true
         spacing: 8
@@ -84,9 +92,9 @@ ColumnLayout {
             for (const c of (pc.cf ? pc.cf.lista : [])) if (!c.activa) l.push({ t: qsTr("Copia total de %1").arg(c.nombre), v: c.nombre })
             return l
         }
-        TextField { id: nombreNuevo; Layout.preferredWidth: 220; color: Theme.text; placeholderText: qsTr("Nombre del evento nuevo") }
+        TextField { id: nombreNuevo; width: Math.min(220, nuevo.width); color: Theme.text; placeholderText: qsTr("Nombre del evento nuevo") }
         ComboBox {
-            Layout.preferredWidth: 260
+            width: Math.min(260, nuevo.width)
             model: nuevo.opciones
             textRole: "t"
             currentIndex: Math.max(0, nuevo.opciones.findIndex(o => o.v === nuevo.desde))
@@ -98,7 +106,6 @@ ColumnLayout {
                 if (pc.cf.nuevoEventoUi(nombreNuevo.text.trim(), nuevo.desde, false)) nombreNuevo.text = ""
             }
         }
-        Item { Layout.fillWidth: true }
     }
 
     // La copia en curso (en otro hilo) y su aviso al terminar.

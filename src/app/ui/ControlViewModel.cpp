@@ -366,10 +366,14 @@ void ControlViewModel::emparejarControlWebUi() {
     });
 }
 
-void ControlViewModel::emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar) {
+void ControlViewModel::emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar, const QString& permiso) {
+    if (permiso != "oficio" && permiso != "padron") { // una página no pide más que eso
+        emit paginaEmparejada({{"pagina", pagina}, {"error", tr("Una página puede usar «oficio» o «padron».")}});
+        return;
+    }
     QPointer<ControlViewModel> yo(this);
     controlWebGw_->emparejar(
-        nlohmann::json::array({mirar ? "oficio:ver" : "oficio"}), nombre.toStdString(),
+        nlohmann::json::array({permiso.toStdString() + (mirar ? ":ver" : "")}), nombre.toStdString(),
         [yo, pagina](const nlohmann::json& r) {
             if (!yo) return;
             const QJsonDocument d = QJsonDocument::fromJson(

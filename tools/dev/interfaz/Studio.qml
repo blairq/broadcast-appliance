@@ -92,6 +92,10 @@ QtObject {
             property var siguiente: ({ texto: "" })
             function go() { studio.anotar("go") }
         }
+        property QtObject padronVm: QtObject {
+            property var padron: []
+            property var resumenPadron: ({ total: 0, presentes: 0, enSala: 0, remotos: 0 })
+        }
         property QtObject webVm: QtObject {
             property var web: ({ hay: false })
         }
@@ -141,7 +145,8 @@ QtObject {
         function encargar(t) { studio.anotar("asistente:" + t) }
         function send(t) {}
     }
-    property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }] })
+    property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }],
+        plantillas: [], papelera: [], copia: {} })
     property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [] })
     property var cuentas: ({ vivos: { porSalida: {}, revisarUi: () => {} } })
     property QtObject linea: QtObject {
@@ -170,7 +175,7 @@ QtObject {
     property var descargas: ({ activas: 0, lista: [] })
     property var modelos: ({ descargando: false })
     property var acciones: ({ atajos: [] })
-    property var pantallas: ({ pantallas: [] })
+    property var pantallas: ({ pantallas: [], pedirSuperficies: () => {} })
     property var pantallasConectadas: ({ activos: [] })
     property var quorum: ({ estado: {} })
     property var ventanas: []

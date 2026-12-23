@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Reloj del orador</title>
+  <link rel="stylesheet" href="/evento/_/propio/reloj.css" />
+  <!-- El reloj que mira quien habla: una tablet al pie del escenario, o el celular de quien está a
+       distancia. Se abre en /evento/_/propio/reloj.html?sala=Auditorio y no se toca más. -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/propio/reloj.js" defer></script>
+</head>
+<body data-fase="espera">
+  <p id="arriba"></p>
+  <main>
+    <p id="fase"></p>
+    <p id="tiempo" role="timer"></p>
+    <h1 id="charla"></h1>
+    <p id="aviso" role="alert" hidden></p>
+  </main>
+  <p id="sigue"></p>
+  <p id="corte" role="alert" hidden></p>
+  <nav id="salas" hidden></nav>
+</body>
+</html>
