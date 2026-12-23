@@ -2,6 +2,7 @@
 // Los pasos y qué piezas van en el trabajo: la ventana es Guiada.qml. Además, mira si las teles contestan
 // y avisa cuando una se cae, se esté mirando lo que se esté mirando.
 import QtQuick
+import QtQuick.Controls
 import BA
 
 Guiada {
@@ -27,6 +28,15 @@ Guiada {
         vivas = ahora
     }
     property var faltas: ({})
+    Menu {
+        id: desdeDonde
+        Instantiator {
+            model: lugar.cartelera ? lugar.cartelera.puestos : []
+            delegate: MenuItem { required property var modelData; text: modelData.nombre; onTriggered: lugar.puesto = modelData.id }
+            onObjectAdded: (i, o) => desdeDonde.insertItem(i, o)
+            onObjectRemoved: (i, o) => desdeDonde.removeItem(o)
+        }
+    }
     Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: Studio.pantallas.pedirSuperficies() }
     Connections { target: Studio.pantallas; function onSuperficiesCambio() { lugar.mirarTeles(Studio.pantallas.superficies) } }
 
@@ -58,34 +68,37 @@ Guiada {
     })
     trabajo: ({
         izquierda: ["Turnos"], centro: ["Precios", "Teles", "Instalacion", "Programa"], derecha: ["Avisos"],
-        titulos: { Precios: qsTr("Precios"), Teles: qsTr("Teles"), Instalacion: qsTr("Puesta en marcha"), Programa: qsTr("Escenas"), Turnos: qsTr("Turnos"), Avisos: qsTr("Avisos") },
+        titulos: { Precios: qsTr("Precios"), Teles: qsTr("Teles"), Instalacion: qsTr("Puesta en marcha"), Turnos: qsTr("Turnos"), Avisos: qsTr("Avisos") },
         enVivo: false,
         empezar: qsTr("Mostrar los carteles"), seguir: qsTr("Siguiente"),
-        // Con turnos, el botón llama al que sigue; sin turnos, pasa el cartel.
+        // Con turnos, el botón llama al que sigue; sin turnos, pasa el cartel, como siempre.
         principal: () => lugar.cartelera && lugar.cartelera.puestos.length > 0
-            ? { texto: lugar.puestoActual ? qsTr("Llamar al siguiente: %1").arg(lugar.puestoActual.nombre) : qsTr("Elegí desde dónde llamás"), icono: "→", activo: lugar.puestoActual !== null,
-                confirmar: "", hace: () => lugar.hacer("turno_siguiente", { puesto: lugar.puestoActual.id }) }
-            : { texto: qsTr("Siguiente"), icono: "→", activo: true, confirmar: "", hace: () => lugar.avanzar() },
+            ? { texto: lugar.puestoActual ? qsTr("Llamar al siguiente: %1").arg(lugar.puestoActual.nombre) : qsTr("Elegí desde dónde llamás"), icono: "→", activo: true,
+                confirmar: "", hace: () => lugar.puestoActual ? lugar.hacer("turno_siguiente", { puesto: lugar.puestoActual.id }) : desdeDonde.popup(),
+                anterior: lugar.cartelera.turno ? { texto: qsTr("Uno atrás"), hace: () => lugar.hacer("turno_anterior", {}) } : null }
+            : null,
         pedido: qsTr("Subí todos los precios un 5 por ciento")
     })
     pasos: [
         { titulo: qsTr("Preparar"),
-          ayuda: qsTr("Creá la señalética desde la plantilla y cargá las imágenes y los videos."),
+          ayuda: qsTr("Lo que se hace una sola vez, para que después ande solo."),
           piezas: [
-            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus lugares"), ancho: 1 },
-              { que: "control:PanelPlaylist", titulo: qsTr("Videos e imágenes"), ancho: 1 } ] ] },
+            { que: "trabajo:Instalacion", titulo: qsTr("Puesta en marcha"), ancho: 3 },
+            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus lugares"), ancho: 2 },
+              { que: "control:PanelPlaylist", titulo: qsTr("Videos e imágenes"), ancho: 2 } ] ] },
         { titulo: qsTr("Pantallas"),
-          ayuda: qsTr("Elegí qué se ve en cada monitor de esta máquina y en cada televisor de la red."),
+          ayuda: qsTr("Una por cada televisor del lugar. Elegí qué muestra y ponela en su tele."),
           piezas: [
-            { que: "pagina:pantallas", ancho: 1 } ] },
+            { que: "trabajo:Teles", ancho: 1 } ] },
         { titulo: qsTr("Códigos QR"),
           ayuda: qsTr("Armá los códigos. Antes de imprimirlos, probalos con un celular."),
           piezas: [
             { que: "pagina:qr", ancho: 1 } ] },
         { titulo: qsTr("Carteles"),
-          ayuda: qsTr("Cambiá los textos de lo que está en pantalla."),
+          ayuda: qsTr("Pegá tus precios una vez y decí a qué hora va cada lista. De ahí en más, cada tele cambia sola."),
           piezas: [
-            { que: "pagina:rotulos", ancho: 1 } ] },
+            { que: "trabajo:Precios", ancho: 5 },
+            { que: "trabajo:Avisos", titulo: qsTr("Avisos"), ancho: 2 } ] },
         { titulo: qsTr("Funcionando"),
           ayuda: qsTr("Con «Siguiente» pasa el cartel que sigue. También podés tocar una escena."),
           piezas: [

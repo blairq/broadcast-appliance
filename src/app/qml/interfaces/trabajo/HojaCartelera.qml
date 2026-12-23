@@ -27,7 +27,7 @@ Popup {
     focus: true
     padding: 24
     background: Rectangle { radius: 18; color: Theme.bg; border.color: Theme.glassBorder }
-    Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.5) }
+    Overlay.modal: Rectangle { color: Qt.alpha(Theme.paletaOscura, 0.6) }
     contentItem: ColumnLayout {
         spacing: 16
         Text { Layout.fillWidth: true; text: hoja.titulo; wrapMode: Text.WordWrap; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 23; weight: Font.Bold } }

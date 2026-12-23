@@ -105,11 +105,12 @@ void aumento() {
     CHECK(c.hacer("ajustar_confirmar", json::object(), m) && c.datos["prueba"].is_null() && !c.hacer("ajustar_confirmar", json::object(), m), "confirmar, una sola vez");
     CHECK(c.precio("Café con leche", m) == "$ 3.350" && c.precio("Medialuna", m) == "$ 950" && c.precio("Tostado", m) == "$ 6.250" && c.precio("Agua", m) == "$1.900",
           "redondea y respeta cada forma");
+    CHECK(!c.hacer("ajustar", {{"porcentaje", 5}, {"redondeo", 5000}}, m) && c.precio("Medialuna", m) == "$ 950", "un redondeo más grande que un precio no pasa");
     CHECK(c.hacer("ajustar", {{"porcentaje", 10}, {"listas", json::array({"Bebidas"})}, {"dia", "2026-12-28"}}, m), "una sola lista, desde el lunes");
-    CHECK(c.precio("Agua", a(27, 23, 59)) == "$1.900" && c.precio("Agua", a(28, 0, 0)) == "$2.090" && c.precio("Medialuna", a(28, 0, 0)) == "$ 950", "solo esa lista, a su día");
+    CHECK(c.precio("Agua", a(27, 23, 59)) == "$1.900" && c.precio("Agua", a(28, 0, 0)) == "$2.100" && c.precio("Medialuna", a(28, 0, 0)) == "$ 950", "solo esa lista, a su día");
     Local e;
     e.hacer("importar", {{"texto", "Latte €2.50\nBig menu | $1,250.00\nPromo | 2x1 $ 300\nTe | €2,5\nRaro | 1.2.3"}}, m);
-    CHECK(e.hacer("ajustar", {{"porcentaje", 10}}, m), "otras monedas");
+    CHECK(e.hacer("ajustar", {{"porcentaje", 10}, {"redondeo", 0}}, m), "otras monedas, sin redondear");
     CHECK(e.precio("Latte", m) == "€2.75" && e.precio("Big menu", m) == "$1,375.00" && e.precio("Promo", m) == "2x1 $ 300" && e.precio("Te", m) == "€2,75" && e.precio("Raro", m) == "1.2.3",
           "centavos, miles con coma, y lo que no se entiende queda igual");
     for (const json& p : {json(0), json(-95), json(900), json("5"), json(nullptr)}) CHECK(!e.hacer("ajustar", {{"porcentaje", p}}, m), "porcentajes sin sentido");

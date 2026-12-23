@@ -182,15 +182,15 @@
     pc.campo.classList.add("grande");
     const baja = tilde(t("Es una rebaja"));
     const red = campo(t("Redondear a"), {}, "select");
-    for (const [v, x] of [["0", t("Sin redondear")], ["10", "10"], ["50", "50"], ["100", "100"], ["0.5", "0,50"]]) red.campo.append(Object.assign(el("option", "", x), { value: v }));
-    red.campo.value = "50";
+    for (const [v, x] of [["", t("Como están ahora")], ["0", t("Sin redondear")], ["0.5", (0.5).toLocaleString(document.documentElement.lang || undefined, { minimumFractionDigits: 2 })], ["1", "1"], ["10", "10"], ["50", "50"], ["100", "100"]]) red.campo.append(Object.assign(el("option", "", x), { value: v }));
     const de = campo(t("En"), {}, "select");
     de.campo.append(Object.assign(el("option", "", t("Todas las listas")), { value: "" }));
     for (const l of datos.listas) de.campo.append(Object.assign(el("option", "", l.titulo), { value: l.id }));
     abrir(t("Cambiar todos los precios"), [pc, baja, red, de], {
       texto: t("Ver cómo queda"),
       hace: async () => {
-        const args = { porcentaje: Math.abs(+pc.campo.value) * (baja.campo.checked ? -1 : 1), redondeo: +red.campo.value, probar: true };
+        const args = { porcentaje: Math.abs(+pc.campo.value) * (baja.campo.checked ? -1 : 1), probar: true };
+        if (red.campo.value !== "") args.redondeo = +red.campo.value;
         if (de.campo.value) args.listas = [de.campo.value];
         const e = await hacer("ajustar", args);
         if (e) return e;

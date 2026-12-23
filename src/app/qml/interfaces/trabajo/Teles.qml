@@ -95,15 +95,15 @@ BloqueCartelera {
                 Rectangle { // la pantalla, con los colores con que se ve
                     Layout.fillWidth: true; Layout.fillHeight: true
                     radius: 10
-                    color: tele.caida ? "#17181a" : Theme.c ? Theme.c.principal : "#17181a"
-                    border { width: tele.caida ? 3 : 0; color: Theme.live }
+                    color: tele.caida ? Theme.live : Theme.destacado
+                    border { width: 1; color: Theme.glassBorder }
                     Text {
                         anchors { fill: parent; margins: 14 }
                         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                         wrapMode: Text.WordWrap; elide: Text.ElideRight; maximumLineCount: 4
                         fontSizeMode: Text.Fit; minimumPixelSize: 14
                         text: tele.caida ? qsTr("No contesta") : raiz.seVe(tele.modelData)
-                        color: tele.caida ? "#f5f5f3" : Theme.c ? Theme.c.sobrePrincipal : "#f5f5f3"
+                        color: Theme.sobre(tele.caida ? Theme.live : Theme.destacado)
                         font { family: Theme.letraTitulo; pixelSize: 30; weight: Font.Bold }
                     }
                 }

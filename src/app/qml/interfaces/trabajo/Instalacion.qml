@@ -13,6 +13,7 @@ BloqueCartelera {
     readonly property var aparatos: Studio.controlWeb ? Studio.controlWeb.aparatos : []
     readonly property var vivas: ventana && ventana.vivas !== undefined ? ventana.vivas : null
     readonly property var teles: v ? Array.from(v.pantallas) : []
+    readonly property string mostrador: Studio.direcciones && Studio.direcciones.porId.control ? (Studio.direcciones.porId.control.local || "") : ""
     readonly property string carta: Studio.direcciones && Studio.direcciones.porId.evento ? Studio.direcciones.porId.evento.remoto || "" : ""
     readonly property bool hayPrecios: !!v && Array.from(v.listas).some(l => l.items.length > 0)
     readonly property bool todasAndan: teles.length > 0 && !!vivas && teles.every(t => vivas[t.nombre])
@@ -27,7 +28,8 @@ BloqueCartelera {
           detalle: Array.from(arranque.notas || []).join(" ") || qsTr("La computadora tiene que prenderse sola cuando vuelve la luz y entrar sin pedir la clave.") },
         { id: "celular", hecho: aparatos.length > 0, titulo: qsTr("El teléfono de quien atiende, emparejado"),
           detalle: aparatos.length > 0 ? aparatos.map(a => a.nombre).join(", ") : qsTr("Se escanea una vez y queda. Dale solo el permiso «oficio» y cambia precios, avisos y turnos, nada más.") ,
-          accion: qsTr("Emparejar un teléfono"), hace: () => ventana.sacar("pagina:enlaces") },
+          accion: qsTr("Emparejar un teléfono"), hace: () => ventana.sacar("pagina:enlaces"),
+          otra: aparatos.length > 0 && mostrador !== "" ? qsTr("Abrir el mostrador") : "", haceOtra: () => Studio.mostrarQr(mostrador + "mostrador/", qsTr("El mostrador"), "", "verde") },
         { id: "carta", hecho: carta !== "" ? true : null, titulo: qsTr("El código QR de la carta, si lo vas a usar"),
           detalle: carta !== "" ? qsTr("Imprimilo solo si la dirección es fija: con una que cambia, el papel deja de andar.") : qsTr("Hace falta el acceso desde internet, así el cliente la abre con sus datos."),
           accion: carta !== "" ? qsTr("Ver el código") : "", hace: () => Studio.mostrarQr(carta, qsTr("La carta"), "", "verde") }
@@ -56,7 +58,7 @@ BloqueCartelera {
                     implicitWidth: 32; implicitHeight: 32; radius: 16
                     color: punto.modelData.hecho === true ? Theme.ok : "transparent"
                     border { width: punto.modelData.hecho === true ? 0 : 2; color: Theme.textDim }
-                    Text { anchors.centerIn: parent; text: punto.modelData.hecho === true ? "✓" : punto.modelData.hecho === null ? "?" : ""; color: punto.modelData.hecho === true ? "#ffffff" : Theme.textDim; font { pixelSize: 17; weight: Font.Bold } }
+                    Text { anchors.centerIn: parent; text: punto.modelData.hecho === true ? "✓" : punto.modelData.hecho === null ? "?" : ""; color: punto.modelData.hecho === true ? Theme.sobre(Theme.ok) : Theme.textDim; font { pixelSize: 17; weight: Font.Bold } }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -64,6 +66,7 @@ BloqueCartelera {
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: punto.modelData.titulo; color: Theme.text; font { family: Theme.font; pixelSize: 17; weight: Font.Bold } }
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: text !== ""; text: punto.modelData.detalle; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
                 }
+                GlassButton { visible: !!punto.modelData.otra; implicitHeight: 42; letra: 14; active: true; text: punto.modelData.otra || ""; onClicked: punto.modelData.haceOtra() }
                 GlassButton { visible: !!punto.modelData.accion; implicitHeight: 42; letra: 14; text: punto.modelData.accion || ""; onClicked: punto.modelData.hace() }
             }
         }

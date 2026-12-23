@@ -302,7 +302,8 @@ BloqueCartelera {
         onOpened: porciento.enfocar()
         hace: () => {
             const n = Number(porciento.text.replace(",", ".").replace("%", ""))
-            const a = { porcentaje: n * (rebaja.checked ? -1 : 1), redondeo: Number(redondeo.currentValue), probar: true }
+            const a = { porcentaje: n * (rebaja.checked ? -1 : 1), probar: true }
+            if (redondeo.currentValue !== "") a.redondeo = Number(redondeo.currentValue)
             if (cual.currentIndex > 0) a.listas = [raiz.v.listas[cual.currentIndex - 1].id]
             return raiz.hacer("ajustar", a)
         }
@@ -312,8 +313,8 @@ BloqueCartelera {
             spacing: 12
             ColumnLayout {
                 Text { text: qsTr("Redondear a"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
-                ComboBox { id: redondeo; Layout.fillWidth: true; implicitHeight: 42; font.pixelSize: 15; textRole: "t"; valueRole: "v"; currentIndex: 2
-                           model: [{ t: qsTr("Sin redondear"), v: 0 }, { t: "10", v: 10 }, { t: "50", v: 50 }, { t: "100", v: 100 }, { t: "0,50", v: 0.5 }] }
+                ComboBox { id: redondeo; Layout.fillWidth: true; implicitHeight: 42; font.pixelSize: 15; textRole: "t"; valueRole: "v"; currentIndex: 0
+                           model: [{ t: qsTr("Como están ahora"), v: "" }, { t: qsTr("Sin redondear"), v: 0 }, { t: Number(0.5).toLocaleString(Qt.locale(), "f", 2), v: 0.5 }, { t: "1", v: 1 }, { t: "10", v: 10 }, { t: "50", v: 50 }, { t: "100", v: 100 }] }
             }
             ColumnLayout {
                 Text { text: qsTr("En"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }

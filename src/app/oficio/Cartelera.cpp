@@ -22,6 +22,7 @@
 #include <set>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace ba::app::oficio {
 
@@ -157,6 +158,15 @@ std::string conLaForma(const std::string& nuevo, const std::string& como, char m
     return escribirPrecio(*n, n->centavos);
 }
 
+/// Los centavos a los que ya van redondeados estos precios: «$ 3.200» y «$ 900» van de a 50; «$3.20», de a 0,05.
+/// Nunca más que la décima parte del más barato, así un aumento chico no se pierde.
+std::int64_t pasoDeSiempre(const std::vector<std::int64_t>& precios) {
+    if (precios.empty()) return 1;
+    const auto barato = *std::min_element(precios.begin(), precios.end());
+    for (std::int64_t paso : {100000, 50000, 10000, 5000, 1000, 500, 100, 50, 10, 5})
+        if (paso * 10 <= barato && std::all_of(precios.begin(), precios.end(), [&](std::int64_t c) { return c % paso == 0; })) return paso;
+    return 1;
+}
 /// El precio con el porcentaje, redondeado al múltiplo de `paso` centavos más cercano (nunca a cero).
 std::int64_t ajustado(std::int64_t centavos, double porcentaje, std::int64_t paso) {
     const double x = static_cast<double>(centavos) * (100.0 + porcentaje) / 100.0;
@@ -435,7 +445,9 @@ json ajustar(json d, const json& args, const Momento& m) {
     const double pc = it != args.end() && it->is_number() ? it->get<double>() : 0;
     if (!std::isfinite(pc) || pc == 0 || pc <= -90 || pc > 500) return falla(traducir("oficio", "Decí cuánto: un porcentaje entre -90 y 500."));
     const auto r = args.find("redondeo");
-    const double paso = r != args.end() && r->is_number() ? r->get<double>() : 0;
+    const bool dicho = r != args.end() && r->is_number();
+    const double paso = dicho ? r->get<double>() : 0;
+    if (!std::isfinite(paso) || paso < 0 || paso > 1e9) return falla(traducir("oficio", "Ese redondeo no sirve: es un número, como 50 o 0,50."));
     std::optional<std::int64_t> desde;
     if (args.contains("dia") || args.contains("hora")) {
         desde = instante(texto(args, "dia"), texto(args, "hora"), m);
@@ -447,6 +459,18 @@ json ajustar(json d, const json& args, const Momento& m) {
         if (l == nullptr) return falla(noEsta(x.is_string() ? x.get<std::string>() : x.dump()));
         cuales.insert(texto(*l, "id"));
     }
+    std::vector<std::int64_t> precios;
+    for (const json& l : d["listas"]) {
+        if (!cuales.empty() && cuales.count(texto(l, "id")) == 0) continue;
+        for (const json& i : l["items"]) {
+            const auto p = leerPrecio(texto(i, "precio"));
+            if (!p || p->centavos == 0) continue;
+            // Redondear $ 3,20 de a 50 lo llevaría a $ 50.
+            if (std::llround(paso * 100) > p->centavos) return falla(llenar(traducir("oficio", "Ese redondeo es más grande que el precio de «%1»."), {texto(i, "nombre")}));
+            precios.push_back(p->centavos);
+        }
+    }
+    const std::int64_t redondeo = dicho ? std::llround(paso * 100) : pasoDeSiempre(precios);
     json cambios = json::array(), sin = json::array(), original = d;
     for (json& l : d["listas"]) {
         if (!cuales.empty() && cuales.count(texto(l, "id")) == 0) continue;
@@ -457,9 +481,9 @@ json ajustar(json d, const json& args, const Momento& m) {
                 sin.push_back({{"id", i["id"]}, {"nombre", i["nombre"]}, {"precio", antes}});
                 continue;
             }
-            // Sin redondeo dicho, al centavo si la lista usa centavos; si no, al entero.
+            // Lo más fino, al centavo si la lista usa centavos; si no, al entero.
             const std::int64_t minimo = p->decimales > 0 ? 1 : 100;
-            const std::int64_t centavos = std::max(minimo, static_cast<std::int64_t>(std::llround(paso * 100)));
+            const std::int64_t centavos = std::max(minimo, redondeo);
             const std::string ahora = escribirPrecio(*p, ajustado(p->centavos, pc, centavos));
             if (ahora == antes) continue;
             cambios.push_back({{"id", i["id"]}, {"nombre", i["nombre"]}, {"antes", antes}, {"ahora", ahora}});
@@ -757,7 +781,7 @@ json vacio() {
 json acciones() {
     return {
         {"precio", "id (o el nombre exacto), precio (como se lee: «$ 3.200»); para después, dia (AAAA-MM-DD) y hora (HH:MM)"},
-        {"ajustar", "porcentaje (negativo baja), redondeo (a múltiplos de), listas: [ids] (sin ellas, todas), dia y hora para después. Primero con probar: true: deja en privado.prueba cada precio, antes y después, sin cambiar nada"},
+        {"ajustar", "porcentaje (negativo baja), redondeo (a múltiplos de; sin él, como ya van los precios; 0, sin redondear), listas: [ids] (sin ellas, todas), dia y hora para después. Primero con probar: true: deja en privado.prueba cada precio, antes y después, sin cambiar nada"},
         {"ajustar_confirmar", "hace el aumento que se probó"},
         {"ajustar_cancelar", "lo descarta"},
         {"agotado", "id, agotado: false si volvió a haber; vuelve solo mañana, salvo siempre: true"},

@@ -1,0 +1,118 @@
+"""Los carteles (versiones/senaletica): las reglas que cada tele cumple sola, y que el teléfono se vea como la ventana.
+
+Las reglas (web/cartelera.js) corren en Node, con horas fijas de Buenos Aires.
+"""
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parent.parent
+VERSION = RAIZ / "versiones" / "senaletica"
+
+PRUEBA = r"""
+const C = require(process.argv[2]);
+const H = "America/Argentina/Buenos_Aires";
+const a = (dia, hora) => Date.parse("2026-12-" + dia + "T" + hora + ":00-03:00");
+const va = (h, dia, hora) => C.vigente(h, C.reloj(a(dia, hora), H));
+const manana = { dias: [], desde: "08:00", hasta: "12:00" };
+const noche = { dias: [5], desde: "20:00", hasta: "02:00" };   // el viernes, hasta la madrugada
+const listas = [{ id: "l1", titulo: "Desayuno", horario: manana }, { id: "l2", titulo: "Noche", horario: noche }, { id: "l3", titulo: "Bebidas", horario: null }];
+const renglones = (n) => Array.from({ length: n }, (_, i) => ({ nombre: "p" + i }));
+const r = {};
+r.reloj = C.reloj(a(23, "00:30"), H);
+r.manana = [va(manana, 23, "07:59"), va(manana, 23, "08:00"), va(manana, 23, "11:59"), va(manana, 23, "12:00")];
+r.noche = [va(noche, 25, "19:59"), va(noche, 25, "20:00"), va(noche, 26, "01:59"), va(noche, 26, "02:00"), va(noche, 24, "21:00")];
+r.siempre = va(null, 23, "03:00");
+r.proxima = C.proxima(listas, C.reloj(a(23, "13:00"), H));
+r.sinProxima = C.proxima([listas[2]], C.reloj(a(23, "13:00"), H));
+const cafe = { precio: "$ 3.200", precioAntes: "$ 3.500", proximo: { precio: "$ 3.500", desdeMs: a(24, "08:00") } };
+r.precio = [C.precio(cafe, a(24, "07:59")), C.precio(cafe, a(24, "08:00"))];
+const tarta = { agotado: true, agotadoHastaMs: a(24, "00:00") };
+r.agotado = [C.agotado(tarta, a(23, "23:59")), C.agotado(tarta, a(24, "00:00")), C.agotado({ agotado: true }, a(24, "00:00"))];
+const datos = { listas, avisos: [{ texto: "hoy", hastaMs: a(24, "00:00") }, { texto: "ya", urgente: true }, { texto: "despues", desdeMs: a(25, "08:00") }, { texto: "" }],
+                pantallas: [{ id: "p1", nombre: "Mostrador", muestra: "listas", listas: ["l3", "borrada", "l1"] }] };
+r.avisos = [C.avisos(datos, a(23, "10:00")).map((x) => x.texto), C.avisos(datos, a(25, "09:00")).map((x) => x.texto)];
+r.pantalla = [C.pantalla(datos, "p1").nombre, C.pantalla(datos, "Mostrador").id, C.pantalla(datos, "").id, C.pantalla(datos, "otra").nombre];
+r.deLaPantalla = C.listasDe(datos, datos.pantallas[0]).map((l) => l.id);
+r.hojas = C.hojas([{ items: renglones(9) }, { items: [] }, { items: renglones(8) }], 8).map((h) => h.items.length);
+r.vivo = ["https://www.youtube.com/watch?v=jfKfPfyJRdk", "https://youtu.be/jfKfPfyJRdk", "https://www.youtube.com/live/jfKfPfyJRdk?si=x", "https://sala.example/video.mp4",
+          "https://www.twitch.tv/canal", "javascript:alert(1)", "https://youtube.com.example/watch?v=jfKfPfyJRdk", "https://youtu.be/\"><script>", ""].map(C.vivo);
+console.log(JSON.stringify(r));
+"""
+
+
+@pytest.fixture(scope="module")
+def reglas(tmp_path_factory):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("sin Node")
+    js = tmp_path_factory.mktemp("carteles") / "prueba.js"
+    js.write_text(PRUEBA, encoding="utf-8")
+    out = subprocess.run([node, str(js), str(VERSION / "web" / "cartelera.js")], capture_output=True, text=True, encoding="utf-8", check=True)
+    return json.loads(out.stdout)
+
+
+def test_cada_lista_va_a_su_hora(reglas):
+    assert reglas["reloj"] == {"dia": 3, "min": 30}
+    assert reglas["manana"] == [False, True, True, False]
+    assert reglas["siempre"]
+
+
+def test_un_horario_que_cruza_la_medianoche_es_del_dia_en_que_empieza(reglas):
+    assert reglas["noche"] == [False, True, True, False, False]
+
+
+def test_cerrado_dice_cuando_vuelve(reglas):
+    assert reglas["proxima"] == {"enMin": 19 * 60, "desde": "08:00", "dia": 4, "hoy": False}
+    assert reglas["sinProxima"] is None
+
+
+def test_el_precio_programado_vale_desde_su_minuto(reglas):
+    assert reglas["precio"] == [{"precio": "$ 3.200", "antes": "$ 3.500"}, {"precio": "$ 3.500", "antes": ""}]
+
+
+def test_lo_agotado_vuelve_solo_al_otro_dia(reglas):
+    assert reglas["agotado"] == [True, False, True]
+
+
+def test_los_avisos_vencen_y_el_urgente_va_primero(reglas):
+    assert reglas["avisos"] == [["ya", "hoy"], ["ya", "despues"]]
+
+
+def test_que_muestra_cada_tele(reglas):
+    assert reglas["pantalla"] == ["Mostrador", "p1", "p1", ""]
+    assert reglas["deLaPantalla"] == ["l3", "l1"]
+
+
+def test_lo_que_no_entra_pasa_a_otra_hoja_pareja(reglas):
+    assert reglas["hojas"] == [5, 4, 8]
+
+
+def test_solo_se_muestra_un_vivo_que_se_puede(reglas):
+    yt, corto, live, archivo, *no = reglas["vivo"]
+    assert yt == corto == live and yt["url"].startswith("https://www.youtube.com/embed/jfKfPfyJRdk?")
+    assert archivo == {"tipo": "video", "url": "https://sala.example/video.mp4"}
+    assert no == [None] * 5
+
+
+# --- El teléfono de quien atiende usa los colores de la ventana ---------------------------------
+
+VARIABLES = {"fondo": "fondo", "tinta": "texto", "tenue": "texto-suave", "principal": "principal", "sobrePrincipal": "sobre",
+             "acento": "acento", "sobreAcento": "acento-texto", "tarjeta": "superficie", "linea": "borde"}
+
+
+def test_el_mostrador_tiene_los_temas_de_la_ventana():
+    qml = (RAIZ / "src/app/qml/interfaces/Senaletica.qml").read_text(encoding="utf-8")
+    css = (VERSION / "control/mostrador/mostrador.css").read_text(encoding="utf-8")
+    temas = re.findall(r'id: "(\w+)", nombre: qsTr\([^)]*\),\s*color: \{(.*?)\}', qml, re.S)
+    assert len(temas) == 4
+    for tema, colores in temas:
+        ventana = dict(re.findall(r'(\w+): "(#\w+)"', colores))
+        bloque = re.search(r'body\[data-local="%s"\] \{(.*?)\}' % tema, css)
+        assert bloque, tema
+        telefono = dict(re.findall(r"--([\w-]+): (#\w+)", bloque[1]))
+        assert {k: telefono.get(v) for k, v in VARIABLES.items()} == ventana, tema
