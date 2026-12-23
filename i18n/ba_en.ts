@@ -15286,21 +15286,21 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location filename="../src/app/ui/EventoAbierto.cpp" line="+110"/>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+31"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+35"/>
         <location line="+12"/>
         <location line="+70"/>
         <location line="+16"/>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>No hay ningún evento abierto.</source>
         <translation>No event is open.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-160"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-165"/>
         <source>La página del evento</source>
         <translation>The event page</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+51"/>
         <source>Página web del evento: %1 archivos generados</source>
         <translation>Event website: %1 files generated</translation>
     </message>
@@ -15330,7 +15330,7 @@ Turn it on from the Log.</translation>
         <translation>Unknown page “%1”: cover, closing, a section or your own .html.</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+64"/>
         <source>Aviso en la página del evento: %1</source>
         <translation>Notice on the event page: %1</translation>
     </message>
@@ -24299,7 +24299,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>OficioViewModel</name>
     <message>
-        <location filename="../src/app/ui/OficioViewModel.cpp" line="+157"/>
+        <location filename="../src/app/ui/OficioViewModel.cpp" line="+154"/>
         <source>Eso no se maneja desde acá.</source>
         <translation>That cannot be managed from here.</translation>
     </message>
@@ -24307,11 +24307,6 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <location line="+82"/>
         <source>La escena que se ve no tiene el gráfico «%1»: sumalo en «Escenas» o pedíselo al asistente.</source>
         <translation>The scene on screen does not have the &quot;%1&quot; graphic: add it in &quot;Scenes&quot; or ask the assistant.</translation>
-    </message>
-    <message>
-        <location line="+22"/>
-        <source>No hay ningún evento abierto.</source>
-        <translation>There is no event open.</translation>
     </message>
 </context>
 <context>
@@ -24993,7 +24988,12 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>PaginaDelEvento</name>
     <message>
-        <location filename="../src/app/qml/controls/PaginaDelEvento.qml" line="+41"/>
+        <location filename="../src/app/qml/controls/PaginaDelEvento.qml" line="+25"/>
+        <source>Dónde guardar la página</source>
+        <translation>Where to save the page</translation>
+    </message>
+    <message>
+        <location line="+29"/>
         <source>Esta es la página que ve la gente. Se arma sola con lo que cargás en el programa y se actualiza mientras transmitís. Si querés cambiar algo, pedíselo al asistente.</source>
         <translation>This is the page people see. It builds itself from what you enter in the program and updates while you stream. If you want to change something, ask the assistant.</translation>
     </message>
@@ -25118,7 +25118,52 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Live stream link: if left empty, the one from your account</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
+        <source>Guardar la página</source>
+        <translation>Save the page</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Con el programa cerrado, esta página no se ve. Guardala en una carpeta para subirla a tu sitio web y que quede.</source>
+        <translation>This page cannot be seen while the program is closed. Save it to a folder to upload it to your website and keep it available.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Guardando…</source>
+        <translation>Saving…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Guardar en una carpeta</source>
+        <translation>Save to a folder</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>La página quedó lista.</source>
+        <translation>The page is ready.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lo que pide la clave no se incluyó.</source>
+        <translation>What requires the key was not included.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Falta el video: poné su enlace de YouTube acá arriba y volvé a guardarla.</source>
+        <translation>The video is missing: add its YouTube link above and save the page again.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Estos documentos pesan más de 25 MB y algunos sitios no los aceptan: %1.</source>
+        <translation>These documents are larger than 25 MB and some sites do not accept them: %1.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Abrir la carpeta</source>
+        <translation>Open the folder</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Cambiar algo más con el asistente</source>
         <translation>Change something else with the assistant</translation>
     </message>
@@ -67438,7 +67483,7 @@ Data (from %2): %3</translation>
         <translation>the roll is broken (invalid JSON): %1</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/ImagenWeb.cpp" line="+94"/>
+        <location filename="../src/app/evento/ImagenWeb.cpp" line="+95"/>
         <source>Ese nombre no sirve para un archivo.</source>
         <translation>That name cannot be used for a file.</translation>
     </message>
@@ -67459,13 +67504,14 @@ Data (from %2): %3</translation>
         <translation>That WebP contains camera data. Save it as PNG or JPG and try again.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>No se pudo abrir la imagen. Tiene que ser PNG, JPG, WebP o SVG.</source>
         <translation>The image could not be opened. It must be PNG, JPG, WebP or SVG.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+5"/>
+        <location line="+8"/>
+        <location line="+6"/>
         <source>No se pudo guardar la imagen.</source>
         <translation>The image could not be saved.</translation>
     </message>
@@ -67485,13 +67531,8 @@ Data (from %2): %3</translation>
         <translation>The font has to be WOFF2, WOFF, TTF or OTF.</translation>
     </message>
     <message>
-        <location line="+53"/>
-        <source>No se pudo copiar el archivo.</source>
-        <translation>The file could not be copied.</translation>
-    </message>
-    <message>
-        <location filename="../src/app/evento/ImagenWeb.cpp" line="-37"/>
-        <location filename="../src/app/evento/TemaEvento.cpp" line="-51"/>
+        <location filename="../src/app/evento/ImagenWeb.cpp" line="-47"/>
+        <location filename="../src/app/evento/TemaEvento.cpp" line="+2"/>
         <source>El archivo está vacío.</source>
         <translation>The file is empty.</translation>
     </message>
@@ -95977,7 +96018,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location filename="../src/app/mcp/McpOficioTools.cpp" line="+20"/>
         <location line="+6"/>
         <source>La herramienta de esta versión</source>
-        <translation type="unfinished"></translation>
+        <translation>This version&apos;s tool</translation>
     </message>
     <message>
         <location line="-5"/>
@@ -113988,7 +114029,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2194"/>
+        <location line="+2208"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -114636,7 +114677,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-2448"/>
+        <location line="-2462"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -114895,6 +114936,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+2"/>
         <source>Compartir por WhatsApp</source>
         <translation>Share on WhatsApp</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ver la página completa</source>
+        <translation>See the full page</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -116345,6 +116391,16 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
+        <source>%1, ida</source>
+        <translation>%1, first leg</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1, vuelta</source>
+        <translation>%1, second leg</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Tercer puesto</source>
         <translation>Third place</translation>
     </message>
@@ -116424,7 +116480,27 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1, champion of %2</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+10"/>
+        <source>Global: %1 a %2</source>
+        <translation>Aggregate: %1 to %2</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ida %1, vuelta %2</source>
+        <translation>First leg %1, second leg %2</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ida %1</source>
+        <translation>First leg %1</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Abrir la llave sola</source>
+        <translation>Open just the bracket</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>Suspendido</source>
         <translation>Suspended</translation>
     </message>
@@ -116589,7 +116665,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Where we are</translation>
     </message>
     <message>
-        <location line="-328"/>
+        <location line="-336"/>
         <source>En juego</source>
         <translation>In play</translation>
     </message>
@@ -116599,7 +116675,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Champion</translation>
     </message>
     <message>
-        <location line="-84"/>
+        <location line="-88"/>
         <source>Hoy</source>
         <translation>Today</translation>
     </message>
@@ -116609,7 +116685,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Starts in</translation>
     </message>
     <message>
-        <location line="+350"/>
+        <location line="+354"/>
         <source>Final</source>
         <translation>Final</translation>
     </message>
@@ -116619,12 +116695,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>vs.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Penales: %1 a %2</source>
         <translation>Penalties: %1 to %2</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>%1 en penales</source>
         <translation>%1 on penalties</translation>
     </message>
@@ -116644,7 +116720,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Tournament bracket</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Puesto</source>
         <translation>Position</translation>
     </message>
@@ -116854,12 +116930,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The service</translation>
     </message>
     <message>
-        <location line="-294"/>
+        <location line="-306"/>
         <source>Avisos</source>
         <translation>Notices</translation>
     </message>
     <message>
-        <location line="+296"/>
+        <location line="+308"/>
         <source>Horarios</source>
         <translation>Schedule</translation>
     </message>
@@ -116869,7 +116945,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch again</translation>
     </message>
     <message>
-        <location line="-398"/>
+        <location line="-410"/>
         <source>Dónde es</source>
         <translation>Where it is</translation>
     </message>
@@ -116879,7 +116955,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The video</translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+184"/>
         <source>El orden de la celebración</source>
         <translation>The order of the service</translation>
     </message>
@@ -116894,12 +116970,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>How to give</translation>
     </message>
     <message>
-        <location line="-240"/>
+        <location line="-252"/>
         <source>Para volver a ver</source>
         <translation>Services to watch again</translation>
     </message>
     <message>
-        <location line="+242"/>
+        <location line="+254"/>
         <source>Esta página se actualiza sola. No hace falta volver a cargarla.</source>
         <translation>This page updates by itself. There is no need to reload it.</translation>
     </message>
@@ -116964,12 +117040,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch the video from “%1”</translation>
     </message>
     <message>
-        <location line="-324"/>
+        <location line="-336"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
     <message>
-        <location line="+326"/>
+        <location line="+338"/>
         <source>Tareas</source>
         <translation>Homework</translation>
     </message>
@@ -116994,12 +117070,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Previous classes</translation>
     </message>
     <message>
-        <location line="-442"/>
+        <location line="-454"/>
         <source>Para tener en cuenta</source>
         <translation>Keep in mind</translation>
     </message>
     <message>
-        <location line="+282"/>
+        <location line="+286"/>
         <source>(en contra)</source>
         <translation>(own goal)</translation>
     </message>
@@ -117024,7 +117100,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Next: %1</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+64"/>
         <source>Ver el partido: %1</source>
         <translation>Watch the match: %1</translation>
     </message>
@@ -117144,12 +117220,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>You&apos;re presenting: %1.</translation>
     </message>
     <message>
-        <location line="-414"/>
+        <location line="-426"/>
         <source>Qué se decidió</source>
         <translation>What was decided</translation>
     </message>
     <message>
-        <location line="+416"/>
+        <location line="+428"/>
         <source>Quién hace qué</source>
         <translation>Who does what</translation>
     </message>
@@ -117209,22 +117285,22 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>This page is for invited people only. Please ask before forwarding it.</translation>
     </message>
     <message>
-        <location line="-422"/>
+        <location line="-434"/>
         <source>Verla en cada plataforma</source>
         <translation>Watch it on each platform</translation>
     </message>
     <message>
-        <location line="+350"/>
+        <location line="+362"/>
         <source>Las preguntas se muestran sin el nombre de quien las hizo.</source>
         <translation>Questions are shown without the name of the person who asked.</translation>
     </message>
     <message>
-        <location line="-278"/>
+        <location line="-290"/>
         <source>Hacer una pregunta</source>
         <translation>Ask a question</translation>
     </message>
     <message>
-        <location line="+280"/>
+        <location line="+292"/>
         <source>Próximas clases</source>
         <translation>Upcoming classes</translation>
     </message>
@@ -117234,7 +117310,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-2002"/>
+        <location line="-2016"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
@@ -117242,7 +117318,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         </translation>
     </message>
     <message>
-        <location line="+332"/>
+        <location line="+334"/>
         <source>Descargar</source>
         <translation>Download</translation>
     </message>
