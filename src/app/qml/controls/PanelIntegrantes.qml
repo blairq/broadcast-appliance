@@ -23,6 +23,7 @@ ColumnLayout {
         spacing: 12
         GlassButton { implicitHeight: 44; active: raiz.cu.integrantes.length === 0; text: raiz.cu.integrantes.length === 0 ? qsTr("Cargar integrantes…") : qsTr("Integrantes (%1)…").arg(raiz.cu.integrantes.length)
                       onClicked: cuerpo.open() }
+        GlassButton { implicitHeight: 44; visible: raiz.cu.integrantes.length > 0; text: qsTr("Entrar a distancia…"); onClicked: remotas.open() }
         Column {
             Text { text: qsTr("Mayoría de siempre"); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
             ComboBox {
@@ -63,4 +64,29 @@ ColumnLayout {
         RecintoGrilla { width: parent.width; onPedirCuerpo: cuerpo.open() }
     }
     PanelCuerpo { id: cuerpo }
+    // El enlace y el PIN de quien participa a distancia, y la pantalla de la presidencia.
+    Popup {
+        id: remotas
+        modal: true
+        padding: 20
+        width: Math.min(1000, Overlay.overlay ? Overlay.overlay.width - 60 : 1000)
+        height: Math.min(760, Overlay.overlay ? Overlay.overlay.height - 60 : 760)
+        anchors.centerIn: Overlay.overlay
+        background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: 16 }
+        contentItem: ColumnLayout {
+            spacing: 14
+            RowLayout {
+                Text { Layout.fillWidth: true; text: qsTr("Entrar a distancia"); color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 20; weight: Font.Bold } }
+                GlassButton { text: qsTr("Cerrar"); onClicked: remotas.close() }
+            }
+            ScrollView {
+                id: vista
+                Layout.fillWidth: true; Layout.fillHeight: true
+                clip: true
+                contentWidth: availableWidth
+                Loader { width: vista.availableWidth - 16; active: remotas.opened
+                         sourceComponent: PanelConexionesRemotas { altoVista: vista.height; onIrAlRecinto: remotas.close() } }
+            }
+        }
+    }
 }

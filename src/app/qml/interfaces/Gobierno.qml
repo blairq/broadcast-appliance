@@ -72,7 +72,8 @@ Guiada {
         { titulo: qsTr("Integrantes"),
           ayuda: qsTr("Quién ocupa cada banca, cuántos hacen falta para sesionar y con qué mayoría se aprueba. Se carga una vez y queda."),
           piezas: [
-            { que: "control:PanelIntegrantes", titulo: qsTr("Integrantes, bancas y mayorías"), ancho: 1 } ] },
+            { que: "control:PanelIntegrantes", titulo: qsTr("Integrantes, bancas y mayorías"), ancho: 3 },
+            { que: "control:PanelSubtitulosSesion", titulo: qsTr("Subtítulos"), ancho: 1 } ] },
         { titulo: qsTr("Orden del día"),
           ayuda: qsTr("Pegá los puntos a tratar. El que está en tratamiento sale en los rótulos, en la página y en el acta."),
           piezas: [

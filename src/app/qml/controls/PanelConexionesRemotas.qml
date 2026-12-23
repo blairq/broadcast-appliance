@@ -139,6 +139,7 @@ ColumnLayout {
     // --- La prueba de asamblea (integrantes simulados por este mismo camino): en Pruebas ----------
     RowLayout {
         spacing: 8
+        visible: Studio.riel.paginaPorId["pruebas"] !== undefined // no todas las versiones la traen
         Text { color: Theme.textFaint; font.pixelSize: 12; text: qsTr("La prueba de asamblea (integrantes simulados) está en Pruebas.") }
         GlassButton { compact: true; text: qsTr("Pruebas"); onClicked: ApplicationWindow.window.showPage((Studio.riel.paginaPorId["pruebas"] ?? -1)) }
     }
