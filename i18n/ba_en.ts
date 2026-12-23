@@ -95405,6 +95405,431 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
 </context>
 <context>
+    <name>oficio</name>
+    <message>
+        <location filename="../src/app/oficio/Acreditacion.cpp" line="+79"/>
+        <source>Escribí uno por línea: «1.º A; Marta García; 4,25».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <location filename="../src/app/oficio/Cartelera.cpp" line="+124"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="+151"/>
+        <source>No encontré «%1» en la lista.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Nadie puede representarse a sí mismo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Está presente: no necesita que lo representen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Esa persona ya le dio su poder a otra.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Esa persona representa a otras: su poder no se puede pasar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ya representa a %1, que es el máximo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <location filename="../src/app/oficio/Cancionero.cpp" line="+118"/>
+        <location filename="../src/app/oficio/Cartelera.cpp" line="-26"/>
+        <location filename="../src/app/oficio/Clase.cpp" line="+49"/>
+        <location line="+45"/>
+        <location line="+13"/>
+        <location filename="../src/app/oficio/Programa.cpp" line="+30"/>
+        <source>Falta el título.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/oficio/Acuerdos.cpp" line="+45"/>
+        <location filename="../src/app/oficio/Programa.cpp" line="-5"/>
+        <source>Escribí al menos un tema, uno por línea.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location filename="../src/app/oficio/Programa.cpp" line="+27"/>
+        <source>No quedan temas.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Escribí qué se decidió.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location filename="../src/app/oficio/Torneo.cpp" line="+684"/>
+        <source>El día va así: 2026-10-25.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Escribí qué hay que hacer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+47"/>
+        <source>Reunión</source>
+        <translation type="unfinished">Meeting</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Decidimos:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Queda para hacer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/oficio/Agenda.cpp" line="+47"/>
+        <location line="+10"/>
+        <source>Escribí una charla por línea: «10:00; 20; Quién habla; Título; Cargo».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location filename="../src/app/oficio/Torneo.cpp" line="-2"/>
+        <source>La hora va así: 15:30.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Falta el título o quién habla.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>No quedan charlas.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../src/app/oficio/Cancionero.cpp" line="+52"/>
+        <location filename="../src/app/oficio/Clase.cpp" line="-40"/>
+        <source>Ya estás en el primero.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+8"/>
+        <source>No hay ninguna charla en curso.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/oficio/Cancionero.cpp" line="-81"/>
+        <source>El canto necesita título y letra.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Ese canto no está en el cancionero.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>El orden está vacío: sumá un canto o una lectura.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Ya es lo último del orden.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/oficio/Cartelera.cpp" line="+28"/>
+        <source>Falta en qué lista va.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location filename="../src/app/oficio/Nombres.cpp" line="+71"/>
+        <source>Falta el nombre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Decime cuánto suben o bajan, en porcentaje.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>No hay ningún precio para cambiar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <location filename="../src/app/oficio/Nombres.cpp" line="+39"/>
+        <source>Todavía no se llamó a nadie.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Falta qué cartel se muestra.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Faltan la hora de inicio y la de fin: «08:00» y «12:00».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+67"/>
+        <source>Agotado</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/oficio/Clase.cpp" line="-24"/>
+        <source>Escribí al menos un momento, uno por línea: «Explicación; 15».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>No quedan momentos en el plan.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Escribí la consigna.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>No hay ninguna consigna en pantalla.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+78"/>
+        <source>Cargá primero los nombres de los alumnos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/oficio/Nombres.cpp" line="-45"/>
+        <source>Escribí un nombre por línea. Con «# 5.º A» empieza un grupo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <location line="+10"/>
+        <location line="+26"/>
+        <source>Esa persona no está en la lista.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-30"/>
+        <source>Ya se llamó a todos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/oficio/Oficio.cpp" line="-119"/>
+        <source>Los datos no tienen la forma que pide esa acción.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>No hay nada para deshacer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+177"/>
+        <source>No conozco la acción «%1». Con «ver» salen las que hay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/oficio/Programa.cpp" line="+16"/>
+        <source>Momento %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Poné primero la meta.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/oficio/Torneo.cpp" line="-562"/>
+        <source>Libre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Ganador del partido %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Perdedor del partido %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1.º del grupo %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+332"/>
+        <location line="+338"/>
+        <source>Este torneo ya tiene resultados. Para armarlo de nuevo hay que confirmar que se borran.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-334"/>
+        <source>Hacen falta al menos dos equipos, uno por línea.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Entran hasta 64 equipos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>El formato es «eliminacion», «liga» o «grupos».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>No alcanzan los equipos: cada grupo necesita al menos dos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>Faltan el día (2026-10-25), la hora del primero (15:00) o los minutos entre partidos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+100"/>
+        <location line="+39"/>
+        <source>Todavía no se sabe quiénes juegan ese partido.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-33"/>
+        <source>Empataron y alguien tiene que pasar: cargá el desempate por penales.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>No hay ningún partido en juego. Elegí uno con «Jugar».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ese lugar pasa libre: no se juega.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Ese partido ya terminó. Para volver a jugarlo, borrá primero el resultado.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Faltan los tantos de los dos equipos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Ese partido no tiene tantos cargados.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ese partido no está en juego.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Falta el lado: «local» o «visitante».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>La tarjeta es amarilla, roja, verde o azul.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Ese equipo no tiene tantos para quitar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Ese tiempo no es de este deporte.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+46"/>
+        <source>El equipo necesita un nombre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Con ese cambio, el partido %1 lo habrían jugado otros equipos, y ya se jugó. Borrá primero el resultado de ese.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Final</source>
+        <translation>Final</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Semifinales</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cuartos de final</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Octavos de final</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dieciseisavos de final</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Primera ronda</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+67"/>
+        <source>Posiciones</source>
+        <translation>Standings</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grupo %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+102"/>
+        <source>Puntos</source>
+        <translation>Points</translation>
+    </message>
+</context>
+<context>
     <name>pantallas</name>
     <message>
         <location filename="../src/app/emision/RetornoGateway.cpp" line="+10"/>
