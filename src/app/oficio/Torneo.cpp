@@ -1297,6 +1297,21 @@ json vista(const json& d, const Momento& m) {
               {"dia", m.dia}}}};
 }
 
+/// El tiempo, como se escribe en el marcador en el idioma del evento.
+std::string tiempoEscrito(const std::string& t) {
+    static const char* const kTiempos[] = {
+        QT_TRANSLATE_NOOP("oficio", "1T"),   QT_TRANSLATE_NOOP("oficio", "2T"),
+        QT_TRANSLATE_NOOP("oficio", "ET"),   QT_TRANSLATE_NOOP("oficio", "1C"),
+        QT_TRANSLATE_NOOP("oficio", "2C"),   QT_TRANSLATE_NOOP("oficio", "3C"),
+        QT_TRANSLATE_NOOP("oficio", "4C"),   QT_TRANSLATE_NOOP("oficio", "1S"),
+        QT_TRANSLATE_NOOP("oficio", "2S"),   QT_TRANSLATE_NOOP("oficio", "3S"),
+        QT_TRANSLATE_NOOP("oficio", "4S"),   QT_TRANSLATE_NOOP("oficio", "5S"),
+        QT_TRANSLATE_NOOP("oficio", "Final")};
+    for (const char* k : kTiempos)
+        if (t == k) return traducirEvento("oficio", k);
+    return t;
+}
+
 json rotulos(const json& v) {
     json out = json::array();
     if (v["equipos"].empty()) return out;
@@ -1325,7 +1340,7 @@ json rotulos(const json& v) {
     // El marcador, con el partido en juego (o el que recién terminó, hasta elegir otro).
     for (const auto& p : todos) {
         if (texto(p, "id") != texto(pr, "ultimo")) continue;
-        std::string t = texto(p, "tiempo");
+        std::string t = tiempoEscrito(texto(p, "tiempo"));
         if (pr["reloj"].is_object() && logico(pr["reloj"], "corre"))
             t += " " + std::to_string(pr["reloj"]["jugadoMs"].get<std::int64_t>() / 60000 + 1) + "'";
         out.push_back({{"grafico", "marcador"},

@@ -56,7 +56,7 @@
           ],
           "pantalla": "Teams",
           "que": "Paste the list of teams, one per line. Then check each one's short name and colour and, if you have them, the players' numbers.",
-          "toca": "\"Prepare\", \"Teams\", and paste. In each team, the circle changes the colour and \"Numbers\" opens the list.",
+          "toca": "\"Prepare\", \"Teams\", and paste. Once the matches are built, each team shows its colour circle and \"Numbers\" for its list.",
           "resultado": "Scoreboard, bracket and page with each club's names and colours.",
           "comprueba": "The number of teams matches the league's list and no two short names are the same."
         },
@@ -68,10 +68,23 @@
             "operador"
           ],
           "pantalla": "Teams",
-          "que": "Say how it is played (knockout, all against all, or groups and then a bracket), the time of the first match, how often and on how many pitches. The program makes the pairings and the times.",
-          "toca": "The format, the time and \"Build the matches\".",
+          "que": "Say how it is played (knockout, everyone plays everyone, or groups then knockout), how long each period is, when the first match starts, how often and on how many pitches. If you play every Saturday, \"One round per week\". The program makes the pairings and the times, and avoids a team playing twice in a row.",
+          "toca": "The format, the time and \"Build the matches\". In a league, below, the points and the tiebreak from the rules.",
           "resultado": "Every match in order, with its time and pitch, and the bracket drawn.",
           "comprueba": "\"Results\" lists every match and \"Bracket\" shows the way to the final. The delegate compares it with their own sheet."
+        },
+        {
+          "id": "nombres",
+          "nombre": "Decide whether names are shown",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Teams",
+          "que": "In youth divisions, leave names off: the audience sees \"No. 9\" in the picture and on the page. Turn them on only if the families have agreed.",
+          "toca": "\"Prepare\", \"Teams\", and the switch under \"Are names shown?\".",
+          "resultado": "No minor's name goes out without permission.",
+          "comprueba": "Enter a test goal, look at the page on a phone and undo it."
         },
         {
           "id": "patrocinadores",
@@ -81,9 +94,21 @@
           ],
           "pantalla": "Half-time",
           "que": "Load the boards and videos of whoever pays. They go out at half-time, with the ball out of play.",
-          "toca": "\"Prepare\", \"Half-time\", and add the images in \"Slides\" and the videos in \"Music and videos\".",
+          "toca": "\"Prepare\", \"Half-time\", and add the images in \"Sponsors\" and the videos in \"Music and videos\".",
           "resultado": "A loop of boards ready for half-time.",
           "comprueba": "Run through the list once and every brand can be read from a distance."
+        },
+        {
+          "id": "pagina",
+          "nombre": "Get the page ready",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Page",
+          "que": "Turn on the tournament page and send the link before Saturday. Families see the time of their match, the bracket and the standings and, on match day, the live stream.",
+          "toca": "\"Prepare\", \"Page\", and copy the link.",
+          "resultado": "A single link that works for the whole tournament.",
+          "comprueba": "It opens on a phone using mobile data and shows the matches with their times."
         },
         {
           "id": "transmision_cuenta",
@@ -190,8 +215,8 @@
             "planillero"
           ],
           "pantalla": "Work",
-          "que": "On the whistle, press the button that says what comes next. It puts both teams on the scoreboard, starts the clock and shows the pitch.",
-          "toca": "\"Start the match\".",
+          "que": "At the whistle, tap the big button at the bottom, which already says who plays. It puts both teams on the scoreboard, starts the clock and shows the pitch.",
+          "toca": "The big button, \"Start\" with both teams.",
           "resultado": "The match in play on the picture, the page and the bracket.",
           "comprueba": "The scoreboard says 0-0, with the right names, and the clock runs."
         },
@@ -203,7 +228,7 @@
             "operador"
           ],
           "pantalla": "Work",
-          "que": "Press \"Goal\" on the team that scored. Who scored can be added afterwards by pressing their number, or left out.",
+          "que": "Tap \"Goal\" on the team that scored. Who scored can be added afterwards by tapping their number, or left out. A card works the same way: the colour and the number.",
           "toca": "\"Goal\" on the team's side and, if known, the number. Cards have their own coloured button.",
           "resultado": "Scoreboard, page and top scorers up to date.",
           "comprueba": "The number changed on the picture the audience sees."
@@ -228,7 +253,7 @@
           ],
           "pantalla": "Work",
           "que": "End the first half: the clock stops and the score and sponsors go out. When the teams are back, start the second half.",
-          "toca": "The what-comes-next button: \"Stop: HT\" and then \"Start 2H\".",
+          "toca": "The big button: \"Half-time\" and, when the teams come back, \"Second half\".",
           "resultado": "A half-time with no empty screen and every brand in view.",
           "comprueba": "Every board was shown and, on restart, the picture is the pitch."
         },
@@ -240,8 +265,8 @@
             "arbitro"
           ],
           "pantalla": "Work",
-          "que": "On the final whistle, finish the match and read the score to the referee before accepting. If it is a draw in a bracket, the program asks for the penalties.",
-          "toca": "\"Finish the match\" and \"Yes, it is over\".",
+          "que": "At the final whistle, end the match and read the result to the referee before accepting. If a knockout match is level, the penalties are entered right there, on the right.",
+          "toca": "The big button, \"End the match\", and confirm. With penalties, \"Yes, it's over\".",
           "resultado": "The official result, the table recalculated and the winner already in the next round.",
           "comprueba": "In \"Results\" the match has its score and in \"Bracket\" the winner moved on."
         },
@@ -253,7 +278,7 @@
           ],
           "pantalla": "Work",
           "que": "Without stopping the stream or setting anything up: while the teams come on, show the bracket or the table. The next two are already on the scoreboard.",
-          "toca": "\"Bracket\" or \"Standings\" and \"Show the audience\". On the whistle, \"Start the match\" again.",
+          "toca": "\"Bracket\" or \"Standings\", above the picture, and \"Show to the audience\". At the whistle, the big button again.",
           "resultado": "The audience knows who went through and who plays now.",
           "comprueba": "Above the scoreboard it says \"Next\" with the time and pitch of the coming match."
         },
@@ -297,9 +322,36 @@
           "pantalla": "Work",
           "cuando": "The referee disallows a goal, the wrong team was pressed or the league reports a mistake that night.",
           "que": "If it just happened, undo it. If the match is over, open it in the results and correct it: the table and bracket are rebuilt.",
-          "toca": "\"Undo\", or \"Results\", the match and \"Correct the result\".",
+          "toca": "\"Undo the last thing\", or \"Results\", the match and \"Correct the result\".",
           "resultado": "The result on the referee's sheet.",
           "comprueba": "The scoreboard and the bracket match the sheet."
+        },
+        {
+          "id": "atraso",
+          "nombre": "The day runs late",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "A match ended late, or the referee for the next one is missing.",
+          "que": "Move everything left to play today in one go. The page and the fixtures graphic change by themselves.",
+          "toca": "\"Results\" and \"+5 min\" or \"+15 min\".",
+          "resultado": "Parents know when to come without asking.",
+          "comprueba": "The next match shows the new time on the page."
+        },
+        {
+          "id": "suspendido",
+          "nombre": "A match is suspended",
+          "quien": [
+            "operador",
+            "arbitro"
+          ],
+          "pantalla": "Work",
+          "cuando": "The referee stops the match because of rain, an injury or the light.",
+          "que": "Suspend it: the score and the minute are saved. When the league sets the date, give it a day and time, and that day it resumes from there. If a team doesn't show up, enter the result the rules call for.",
+          "toca": "\"Suspended\". Later, \"Results\", the match and \"Change the time\".",
+          "resultado": "Nothing that was played is lost and the next match can start.",
+          "comprueba": "The match says \"Suspended\" on the page and the big button offers the next one."
         },
         {
           "id": "transmision_corte",
@@ -341,9 +393,22 @@
           ],
           "pantalla": "Work",
           "que": "After the final, show the whole bracket with the champion and go back to the pitch for the trophy.",
-          "toca": "\"Bracket\" and \"Show the audience\".",
+          "toca": "\"Bracket\" and \"Show to the audience\".",
           "resultado": "The ending families will keep.",
           "comprueba": "The last box of the bracket has the champion's name."
+        },
+        {
+          "id": "premios",
+          "nombre": "Read out the awards",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Finish",
+          "que": "Give whoever hands out the awards the top scorer and the best defense: they are already counted. In the picture, the \"Top scorers\" scene.",
+          "toca": "\"Prepare\", \"Finish\", and look at \"For the awards\".",
+          "resultado": "The ceremony runs without digging through papers.",
+          "comprueba": "The league delegate agrees on the top scorer before it is announced."
         },
         {
           "id": "transmision_fin",
@@ -371,10 +436,22 @@
             "organizador"
           ],
           "pantalla": "Finish",
-          "que": "Copy the results, with the goals and the table, and paste them in the message or email to the league.",
-          "toca": "\"Prepare\", \"Finish\" and \"Copy results\".",
+          "que": "Copy the match report: results, goals, cards and top scorers, with the names you entered. It goes to the league's email, not to a group.",
+          "toca": "\"Prepare\", \"Finish\" and \"Copy the match report\".",
           "resultado": "The league has the results that same night.",
           "comprueba": "The delegate checks them against the signed sheets and replies that they are right."
+        },
+        {
+          "id": "familias",
+          "nombre": "Send the results to the families",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Copy the results without names, with the link to the page, and paste them into the group.",
+          "toca": "\"Prepare\", \"Finish\" and \"Copy results\".",
+          "resultado": "The group knows how each match ended and how the bracket goes on.",
+          "comprueba": "The message carries no player's name."
         },
         {
           "id": "transmision_revisar",

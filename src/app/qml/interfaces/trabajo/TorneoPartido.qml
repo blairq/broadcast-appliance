@@ -86,7 +86,7 @@ Bloque {
         visible: !!raiz.p
         Layout.fillWidth: true; Layout.topMargin: -6
         elide: Text.ElideRight
-        text: raiz.p ? [raiz.juega ? "" : qsTr("Sigue"), raiz.p.donde, raiz.p.hora, raiz.p.lugar].filter(x => x).join(" · ") : ""
+        text: raiz.p ? (raiz.juega ? [d.conReloj && !raiz.descanso ? d.nombreDelTramo(d.tramo) : "", raiz.p.donde, raiz.p.lugar] : [qsTr("Sigue"), raiz.p.donde, d.variosDias ? d.dia(raiz.p.dia) : "", raiz.p.hora, raiz.p.lugar]).filter(x => x).join(" · ") : ""
         color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
     }
     RowLayout {
@@ -102,7 +102,6 @@ Bloque {
         visible: raiz.juega && !raiz.terminoAntes
         Layout.fillWidth: true
         spacing: 8
-        Text { visible: d.conReloj && !raiz.descanso; text: d.tramos[d.tramo] || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
         Text {
             Layout.fillWidth: true
             text: raiz.descanso || !d.conReloj ? d.nombreDelTramo(d.tramo) : Theme.mmss(d.segundos(raiz.visible ? Reloj.ahora : 0))
