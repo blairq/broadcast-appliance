@@ -76,7 +76,7 @@ void OrdenDelDia::cerrarTramo(std::int64_t ahora) {
     if (!enCurso_.is_object()) return;
     json t = enCurso_;
     t["hasta_ms"] = ahora;
-    if (ahora - t.value("desde_ms", ahora) >= 1000) tramos_.push_back(t);
+    if (!reserva_ && ahora - t.value("desde_ms", ahora) >= 1000) tramos_.push_back(t);
     enCurso_ = nullptr;
     guardar();
 }
@@ -171,6 +171,14 @@ std::string OrdenDelDia::cargar(const std::string& texto, int* cuantos) {
 
 void OrdenDelDia::reservar(bool reservada) {
     if (reservada == reserva_) return;
+    // Quién habló y cuánto, durante la reserva, no va al acta: se corta ahí el tiempo del que hablaba.
+    if (enCurso_.is_object()) {
+        json sigue = enCurso_;
+        const std::int64_t ahora = ahoraMs();
+        cerrarTramo(ahora);
+        sigue["desde_ms"] = ahora;
+        enCurso_ = sigue;
+    }
     reserva_ = reservada;
     for (auto& p : puntos_) {
         if (p.value("estado", std::string()) != "en_tratamiento") continue;
@@ -210,6 +218,11 @@ json OrdenDelDia::actual() const {
     for (const auto& p : puntos_)
         if (p.value("estado", std::string()) == "en_tratamiento") return p;
     return json::object();
+}
+
+json OrdenDelDia::actualPublico() const {
+    const json a = actual();
+    return a.value("reservado", false) ? json::object() : a;
 }
 
 std::string OrdenDelDia::punto(int n, const std::string& estado, const std::string& resultado) {
@@ -329,7 +342,7 @@ json OrdenDelDia::tiemposPalabra(const json& remotos) const {
         }
     };
     json todos = tramos_;
-    if (enCurso_.is_object()) {
+    if (enCurso_.is_object() && !reserva_) {
         json t = enCurso_;
         t["hasta_ms"] = ahoraMs();
         todos.push_back(t);
@@ -394,8 +407,15 @@ std::string OrdenDelDia::anexoActa(const json& remotos) const {
             else if (est == "votado") est = traducirEvento("asamblea", "votado");
             else if (est == "comision") est = traducirEvento("asamblea", "a comisión");
             else if (est == "retirado") est = traducirEvento("asamblea", "retirado");
+            std::string res = p.value("resultado", std::string());
+            // El acta es pública: de lo tratado en reserva va que se trató así, y el motivo ya está entre los hechos.
+            if (p.value("reservado", false) && !p.value("por_votacion", false)) {
+                est = traducirEvento("asamblea", "en sesión reservada");
+                dur = "—";
+                res.clear();
+            }
             t += "| " + std::to_string(p.value("n", 0)) + " | " + p.value("expediente", std::string()) + " | " +
-                 p.value("titulo", std::string()) + " | " + est + " | " + dur + " | " + p.value("resultado", std::string()) + " |\n";
+                 p.value("titulo", std::string()) + " | " + est + " | " + dur + " | " + res + " |\n";
         }
         t += "\n";
     }

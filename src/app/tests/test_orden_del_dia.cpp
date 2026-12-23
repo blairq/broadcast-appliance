@@ -106,6 +106,11 @@ int main(int argc, char** argv) {
     od.punto(2, "en_tratamiento", "Se acordó el pago");
     od.punto(3, "en_tratamiento", "");
     od.punto(4, "retirado", "Por acuerdo");
+    CHECK(od.actual()["n"] == 3 && od.actualPublico().empty(), "si se levanta en reserva, lo que quedó puesto no va a la página ni a los rótulos");
+    bus.publicar("oradores/al_aire", {{"nombre", "En reserva"}, {"banca", "3"}});
+    esperar(1100);
+    bus.publicar("oradores/al_aire", json::object());
+    CHECK(od.tiemposPalabra(json::array()).dump().find("En reserva") == std::string::npos, "ni quién habló");
     q = od.publicos(false);
     CHECK(q[1]["resultado"] == "" && q[2]["estado"] == "pendiente" && q[3]["estado"] == "pendiente" && q[3]["resultado"] == "",
           "ni el resultado escrito a mano ni lo decidido sobre otro punto");
@@ -120,7 +125,9 @@ int main(int argc, char** argv) {
           "levantada: del reservado no se dice nada, ni que quedó sin tratar");
     CHECK(od.capitulosTexto(1).find("Reservado") == std::string::npos && od.capitulosTexto(1).find("Público") != std::string::npos,
           "ni en los capítulos del video");
-    CHECK(od.anexoActa(json::array()).find("Se acordó el pago") != std::string::npos, "el acta sí lo tiene");
+    CHECK(od.anexoActa(json::array()).find("Se acordó el pago") == std::string::npos &&
+              od.anexoActa(json::array()).find("en sesión reservada") != std::string::npos && od.puntos()[1]["resultado"] == "Se acordó el pago",
+          "el acta dice solo que se trató en reserva; la Secretaría lo sigue viendo en su lista");
     od.resultados({{2, "Aprobado"}});
     CHECK(od.publicos(true)[1]["estado"] == "votado" && od.publicos(true)[1]["resultado"] == "Aprobado" && od.publicos(true)[1]["inicio_ms"] == 0,
           "lo votado en público sí, sin el momento del video");

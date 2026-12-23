@@ -65,6 +65,8 @@ class OrdenDelDia : public QObject {
     void reservar(bool reservada);
     /// El punto en tratamiento ({} si ninguno).
     json actual() const;
+    /// Lo mismo para lo que sale (la página, los rótulos): {} si se trata, o se trató, en reserva.
+    json actualPublico() const;
     /// Cambia el estado (y el resultado). "" o el error.
     std::string punto(int n, const std::string& estado, const std::string& resultado);
     /// El próximo pendiente pasa a «en tratamiento» (el actual queda votado si tiene resultado; si no, tratado).

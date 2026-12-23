@@ -445,13 +445,15 @@ void AsambleaViewModel::armarInformes() {
                 const std::map<std::string, std::string> estados{{"pendiente", T(QT_TRANSLATE_NOOP("asamblea", "pendiente"))}, {"en_tratamiento", T(QT_TRANSLATE_NOOP("asamblea", "en tratamiento"))},
                                                                  {"tratado", T(QT_TRANSLATE_NOOP("asamblea", "tratado"))},
                                                                  {"votado", T(QT_TRANSLATE_NOOP("asamblea", "votado"))}, {"comision", T(QT_TRANSLATE_NOOP("asamblea", "a comisión"))},
-                                                                 {"retirado", T(QT_TRANSLATE_NOOP("asamblea", "retirado"))}};
+                                                                 {"retirado", T(QT_TRANSLATE_NOOP("asamblea", "retirado"))},
+                                                                 {"reservado", T(QT_TRANSLATE_NOOP("asamblea", "en sesión reservada"))}};
                 json ps = json::array();
                 for (const auto& pt : ordenDia_->puntos()) {
-                    const std::string e = pt.value("estado", std::string());
+                    const bool callar = pt.value("reservado", false) && !pt.value("por_votacion", false);
+                    const std::string e = callar ? "reservado" : pt.value("estado", std::string());
                     ps.push_back({{"n", pt.value("n", 0)}, {"expediente", pt.value("expediente", std::string())},
                                   {"titulo", pt.value("titulo", std::string())},
-                                  {"estado", estados.count(e) ? estados.at(e) : e}, {"resultado", pt.value("resultado", std::string())}});
+                                  {"estado", estados.count(e) ? estados.at(e) : e}, {"resultado", callar ? std::string() : pt.value("resultado", std::string())}});
                 }
                 d["puntos"] = ps;
                 json pal = json::array();
@@ -618,8 +620,9 @@ nlohmann::json AsambleaViewModel::paraLaWeb() const {
             if (i.contains(k) && i[k].is_string() && !i[k].get<std::string>().empty()) pu[k] = i[k];
         return pu;
     };
-    // Reservada: la página no dice quién habla ni de qué se habla.
-    const bool reservada = sesion_->reservada();
+    // Reservada: la página no dice quién habla ni de qué se habla. Levantada tampoco: nadie habla ya, y
+    // si se levantó en reserva, lo último que quedó puesto es reservado.
+    const bool reservada = sesion_->reservada() || sesion_->situacion() == "levantada";
     if (!reservada) {
         const nlohmann::json b = bancas_->estadoJson();
         nlohmann::json fila = nlohmann::json::array();
@@ -729,7 +732,7 @@ nlohmann::json AsambleaViewModel::paraLaWeb() const {
         asam["votaciones"] = vots;
     }
     {
-        const nlohmann::json a = ordenDia_->actual();
+        const nlohmann::json a = ordenDia_->actualPublico();
         if (!reservada && a.is_object() && a.value("n", 0) > 0)
             asam["punto"] = {{"n", a.value("n", 0)}, {"titulo", a.value("titulo", std::string())},
                              {"expediente", a.value("expediente", std::string())}};
@@ -780,7 +783,7 @@ nlohmann::json AsambleaViewModel::expedientesPublico() const {
 nlohmann::json AsambleaViewModel::sesionEstado() const { return sesion_->estado(); }
 nlohmann::json AsambleaViewModel::quorumEstado() const { return quorum_->estado(); }
 nlohmann::json AsambleaViewModel::rotulos(const std::string& tema) const {
-    return asamblea::rotulosDeSesion(sesion_->estado(), quorum_->publicos(), ordenDia_->actual(), tema);
+    return asamblea::rotulosDeSesion(sesion_->estado(), quorum_->publicos(), ordenDia_->actualPublico(), tema);
 }
 
 void AsambleaViewModel::otraSesionSiTermino() {
@@ -1044,7 +1047,7 @@ void AsambleaViewModel::reservarSesion(bool reservar) {
 void AsambleaViewModel::completarVinculos(QJsonObject& ctx) const {
     // El punto del orden del día que se está tratando: {punto.texto}, {punto.n}…
     {
-        const nlohmann::json pt = ordenDia_->actual();
+        const nlohmann::json pt = ordenDia_->actualPublico();
         if (!pt.empty())
             ctx["punto"] = QJsonObject{{"n", pt.value("n", 0)},
                                        {"titulo", QString::fromStdString(pt.value("titulo", std::string()))},
