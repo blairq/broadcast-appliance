@@ -229,7 +229,8 @@
     raiz.lang = idioma().split("-")[0];
     // Una página con clave, abierta sin ella: solo lo que explica cómo entrar.
     const cerrada = !!e.conClave && !e.abierta;
-    raiz.classList.toggle("cerrada", cerrada && raiz.hasAttribute("data-todo-con-clave"));
+    raiz.classList.toggle("cerrada", cerrada && raiz.hasAttribute("data-todo-con-clave") || cerrada && !!e.privada);
+    avisoPrivada(cerrada && e.privada);
     for (const x of document.querySelectorAll("[data-sin-clave]")) x.hidden = !cerrada;
     for (const x of document.querySelectorAll("[data-clave-mal]")) x.hidden = !(cerrada && e.claveMal);
     const d = (e.oficio && e.oficio.datos) || {};
@@ -258,7 +259,39 @@
     quedan(e);
     relojes();
   }
+  /// Un evento privado (sitio.json → privada) en una página que no trae su propio cartel.
+  function avisoPrivada(si) {
+    let x = document.getElementById("pagina-privada");
+    if (si && !x && !document.querySelector("[data-sin-clave]")) {
+      x = h("section.sin-clave", { id: "pagina-privada", "data-sin-clave": "" }, h("h2", t("Esta página es privada")),
+        h("p", t("Para verla, abrila con el enlace completo que te mandaron.")));
+      (document.querySelector("main") || document.body).prepend(x);
+    }
+    if (x) x.hidden = !si;
+  }
   const repintar = () => { if (ultimo) pintar(ultimo); };
+
+  // Sin noticias de la sala (se cortó internet, acá o allá): se dice, y de qué hora es lo que se ve.
+  // Se consulta cada 3 s; se espera bastante más para no avisar por un pedido lento.
+  let llego = 0;
+  const kSinNoticiasMs = 25000;
+  function conexion() {
+    const mal = llego > 0 && Date.now() - llego > kSinNoticiasMs && !document.hidden;
+    let x = document.getElementById("sin-conexion");
+    if (mal && !x) {
+      const hora = new Intl.DateTimeFormat(idioma(), { hour: "2-digit", minute: "2-digit", hour12: idioma().startsWith("en") }).format(new Date(llego));
+      x = h("p.sin-conexion", { id: "sin-conexion", role: "status" }, llenar(t("Sin conexión. Lo que ves es de las %1."), hora));
+      document.body.append(x);
+    } else if (!mal && x) x.remove();
+  }
+
+  /// El botón que abre WhatsApp con `texto` y la dirección de la página. En una página con clave no
+  /// sale: compartirla sería repartir la clave, y sin ella el enlace no sirve.
+  function compartir(e, texto) {
+    if (e.conClave) return null;
+    const limpio = String(texto || e.nombre || "").trim();
+    return h("a.boton.segundo.compartir", { href: "https://wa.me/?text=" + encodeURIComponent(limpio + "\n" + location.origin + "/") }, t("Compartir por WhatsApp"));
+  }
 
   /// El video de YouTube del evento en el momento en que pasó algo, o "" si no se sabe.
   /// `x`: {vivoSeg: el segundo de la transmisión, videoSeg: el de la grabación}. El vivo del
@@ -274,10 +307,13 @@
   }
 
   window.Oficio = {
-    h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma, enElMinuto,
+    h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma, enElMinuto, compartir,
     pagina(que, alPintar) {
       cajas = que; al = alPintar || null;
-      BAEvento.on(pintar);
+      BAEvento.on((e) => { llego = Date.now(); pintar(e); conexion(); });
+      setInterval(conexion, 5000);
+      // Un celular que vuelve de estar bloqueado: se le da tiempo a preguntar de nuevo.
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && llego) llego = Math.max(llego, Date.now() - kSinNoticiasMs + 8000); });
       setInterval(relojes, 1000);
       setInterval(repintar, 60000); // lo que cambia con la hora (qué fecha ya pasó)
       window.addEventListener("ba-idioma", repintar);

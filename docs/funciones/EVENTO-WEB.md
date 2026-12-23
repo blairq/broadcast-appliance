@@ -249,6 +249,8 @@ Oficio.pagina({
   `guardado`/`guardar` (lo que cada persona marca queda en su celular).
 - `Oficio.enElMinuto(e, {vivoSeg, videoSeg})` da el enlace de YouTube en el momento en que pasó algo: con el vivo del
   programa cuenta desde que se salió al aire; con un video fijado a mano (la grabación subida), desde que se empezó a grabar.
+- `Oficio.compartir(e, texto)` es el botón de WhatsApp; en una página con clave no sale, para no repartirla.
+- Si pasan 25 s sin noticias de la sala, la página dice «Sin conexión» y de qué hora es lo que se ve. Sale sola.
 - Los `data-vivo` del sitio general (el reproductor, las preguntas, el estado) también andan.
   Con `data-al-tocar`, el reproductor pide el video recién cuando la persona lo toca.
 - Otra página de la misma carpeta se abre en `/evento/_/propio/<archivo>.html`, sola y sin marco. Las de quien
@@ -275,6 +277,15 @@ sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre.
 La página sabe cómo está con `e.conClave` y `e.abierta`. `[data-sin-clave]` se ve solo cuando falta la clave y
 `[data-clave-mal]` cuando la que vino no sirve. Con `<html data-todo-con-clave>`, sin la clave no se ve nada más.
 Si `reglas.json` no se puede leer, no se publica nada.
+
+### Un evento privado
+
+Un casamiento o una despedida en una versión cuya página es pública: `evento_web {"accion": "sitio", "privada": true}`.
+Con la clave va todo menos lo técnico (en qué estado está, el idioma, los colores), también lo que se agregue al estado más
+adelante, y la portada se rehace sin el nombre. La página trae sola el cartel de que falta el enlace completo, si no
+tiene uno propio (`data-sin-clave`). Solo en versiones con página propia. Lo que no cubre: el subdominio, que sale del
+nombre del evento si no se cambia; los archivos sueltos de `Web/`, como las fotos, para quien sepa su nombre; y el video en
+YouTube, que tiene su propia privacidad. En la vista previa: `?privada=1`.
 
 ### Inscribirse desde la página
 
