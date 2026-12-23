@@ -1,0 +1,9 @@
+/* Lo escribe tools/web/temas.py con los temas de Creadores.qml: no se edita. */
+@font-face { font-family: "Titulo"; src: url("letras/Rubik-Bold.ttf"); font-weight: 1 999; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Rubik-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Rubik-Bold.ttf"); font-weight: 700; font-display: swap; }
+:root { --peso-titulo: 700; }
+:root, html[data-tema="estudio"] { --fondo: #101218; --tinta: #f5f6fa; --tenue: #a9afc0; --principal: #1b1f2a; --sobre-principal: #f5f6fa; --acento: #ff4d8d; --sobre-acento: #1a0410; --tarjeta: #1b1f2a; --linea: #31374a; --fuerte: #ff4d8d; --ilustracion: url("img/estudio.jpg"); color-scheme: dark; }
+html[data-tema="arcade"] { --fondo: #120c26; --tinta: #f4f0ff; --tenue: #afa5cf; --principal: #2a1a5e; --sobre-principal: #f6f2ff; --acento: #3df0d0; --sobre-acento: #04231d; --tarjeta: #1d1439; --linea: #3c2c6b; --fuerte: #3df0d0; --ilustracion: url("img/arcade.jpg"); color-scheme: dark; }
+html[data-tema="claro"] { --fondo: #ffffff; --tinta: #17181f; --tenue: #5d606c; --principal: #f0eef6; --sobre-principal: #17181f; --acento: #d6246a; --sobre-acento: #ffffff; --tarjeta: #f6f5fa; --linea: #dfdde8; --fuerte: #17181f; --ilustracion: url("img/claro.jpg"); color-scheme: light; }
+html[data-tema="lava"] { --fondo: #180d0a; --tinta: #fff2ec; --tenue: #cbaba0; --principal: #3d1a10; --sobre-principal: #fff2ec; --acento: #ff7a2f; --sobre-acento: #230c02; --tarjeta: #27150f; --linea: #51291c; --fuerte: #ff7a2f; --ilustracion: url("img/lava.jpg"); color-scheme: dark; }

@@ -4,7 +4,9 @@
 
 #include "evento/EventoStore.hpp"
 #include "evento/FotosConfig.hpp"
+#include "evento/Padron.hpp"
 #include "i18n/I18nPerfiles.hpp"
+#include "oficio/Oficio.hpp"
 #include "persist/ArchivoConfig.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "platform/Paths.hpp"
@@ -150,6 +152,72 @@ void sembrar(const fs::path& a) {
             fs::copy(de, a / d, fs::copy_options::recursive | fs::copy_options::skip_existing, ec);
     }
 }
+/// «repetir:<evento>» y «repetir-lista:<evento>»: el evento de donde sale; vacío si no es eso.
+std::string aRepetir(const std::string& desde, bool* conLista = nullptr) {
+    for (const char* p : {"repetir:", "repetir-lista:"})
+        if (desde.rfind(p, 0) == 0) {
+            if (conLista != nullptr) *conLista = std::string(p) == "repetir-lista:";
+            return desde.substr(std::string(p).size());
+        }
+    return {};
+}
+
+/// Lo preparado para darlo otra vez con otra gente (la misma clase, otro curso): ajustes, medios,
+/// documentos, guion, textos y página. Lo que pasó y quiénes estaban no va: de la carpeta del evento
+/// se lleva solo lo nombrado acá, así un archivo nuevo no se copia sin querer. `conLista`: la gente
+/// también, sin marcar que vino.
+std::string copiarParaRepetir(const fs::path& de, const fs::path& a, bool conLista) {
+    if (const std::string e = copiar(de, a, false, true); !e.empty()) return e;
+    std::error_code ec;
+    // Los datos de la herramienta de la versión: los que saben empezar de nuevo; los demás, vacíos.
+    if (const json doc = leerJson(a / "Config" / "oficio.json"); doc.is_object()) {
+        json nuevo = json::object();
+        for (const auto& [tipo, datos] : doc.items()) {
+            const oficio::Oficio* o = oficio::buscar(tipo);
+            if (o == nullptr || !o->acciones().contains("reiniciar")) continue;
+            json d = oficio::completar(*o, datos);
+            if (!oficio::hacer(*o, d, "reiniciar", json::object(), {}).empty()) continue;
+            // La lista del curso, sin las marcas de a quién ya le tocó.
+            if (conLista && o->acciones().contains("alumnos")) {
+                json nombres = json::array();
+                for (const auto& x : datos.value("alumnos", json::array()))
+                    if (x.is_object()) nombres.push_back(x.value("nombre", std::string()));
+                oficio::hacer(*o, d, "alumnos", {{"nombres", nombres}}, {});
+            }
+            nuevo[tipo] = d;
+        }
+        ba::persist::guardarConfigYa(a / "Config" / "oficio.json", nuevo);
+    }
+    evento::EventoStore viejo(de / "Eventos");
+    std::string ruta = viejo.enCurso();
+    if (ruta.empty()) ruta = viejo.ultimoTocado();
+    if (ruta.empty()) return {};
+    const fs::path origen = de / "Eventos" / deU8(ruta), destino = a / "Eventos" / deU8(ruta);
+    fs::create_directories(destino, ec);
+    for (const char* n : {"evento.json", "tema.json", "Medios", "Discursos", "Web"}) {
+        if (!fs::exists(origen / n, ec)) continue;
+        fs::copy(origen / n, destino / n, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
+        if (ec) return ba::i18n::llenar(ba::i18n::traducir("configuraciones", "no se pudo copiar %1: %2"), {n, ec.message()});
+    }
+    // El vivo de aquella vez no es el de esta.
+    if (json sitio = leerJson(destino / "Web" / "sitio.json"); sitio.is_object() && sitio.erase("vivos") > 0)
+        escribirJson(destino / "Web" / "sitio.json", sitio);
+    if (conLista) {
+        json p = leerJson(origen / "padron.json");
+        json gente = json::array();
+        for (const auto& x : p.is_object() ? p.value("gente", json::array()) : json::array()) {
+            evento::Asistente q = evento::Asistente::deJson(x);
+            q.estado = evento::Asistente{}.estado;
+            q.llegoMs = 0;
+            q.porDonde.clear();
+            q.registro.clear();
+            gente.push_back(q.aJson());
+        }
+        if (!gente.empty()) escribirJson(destino / "padron.json", {{"gente", gente}});
+    }
+    return {};
+}
+
 /// Copia TOTAL de un evento (copia es copia: web, guion, padrón, medios, orden del día,
 /// votaciones, historial, grabaciones, lo compartido…). Solo quedan afuera lo de la app
 /// andando (Logs/, Runtime/), su ficha (configuracion.json: la nueva tiene la suya) y el
@@ -389,6 +457,7 @@ std::string Configuraciones::origenDe(const std::string& desde, std::filesystem:
     std::error_code ec;
     const std::string origen = desde.empty() ? std::string("cero") : desde;
     if (origen == "cero" || origen.rfind("evento:", 0) == 0) return {};
+    if (const std::string r = aRepetir(origen); !r.empty()) return origenDe(r, de);
     if (origen.rfind("plantilla:", 0) == 0 || origen.rfind("demo:", 0) == 0) {
         const std::string n = origen.substr(origen.find(':') + 1);
         const fs::path demo = demoPorNombre(n);
@@ -427,7 +496,8 @@ std::string Configuraciones::crearEvento(const std::string& nombre, const std::s
     } else {
         // Copiando el actual, otro evento o una plantilla: COPIA TOTAL.
         if (const std::string e = origenDe(origen, &de); !e.empty()) return e;
-        err = copiarTodo(de, dst, hechos);
+        bool conLista = false;
+        err = aRepetir(origen, &conLista).empty() ? copiarTodo(de, dst, hechos) : copiarParaRepetir(de, dst, conLista);
     }
     if (!err.empty()) {
         fs::remove_all(dst, ec);
@@ -445,7 +515,7 @@ std::string Configuraciones::crearEvento(const std::string& nombre, const std::s
         // El guion de una plantilla se llama como ella («‹Asamblea General›», un texto
         // para completar): toma el nombre del evento nuevo, y su carpeta también (con
         // ese nombre salen la web, el padrón y las grabaciones).
-        if (!ruta.empty() && !de.empty() && leerJson(de / "configuracion.json").value("plantilla", false))
+        if (!ruta.empty() && !de.empty() && (!aRepetir(origen).empty() || leerJson(de / "configuracion.json").value("plantilla", false)))
             ruta = renombrarGuion(store, dst / "Eventos", ruta, nombre);
         std::string e2;
         if (!ruta.empty()) store.iniciar(ruta, QDateTime::currentMSecsSinceEpoch(), &e2);
@@ -948,6 +1018,9 @@ void Configuraciones::recuperarUi(const QString& id) { return avisarError(QStrin
 void Configuraciones::vaciarPapeleraUi(const QString& id) { return avisarError(QString::fromStdString(vaciarPapelera(id.toStdString()))); }
 QString Configuraciones::crearUi(const QString& n, const QString& d, const QString& desc) {
     return QString::fromStdString(crear(n.toStdString(), d.toStdString(), desc.toStdString()));
+}
+bool Configuraciones::repetirUi(const QString& nombre, const QString& desde, bool conLista, bool abrir) {
+    return nuevoEventoUi(nombre, (conLista ? "repetir-lista:" : "repetir:") + (desde.isEmpty() ? QStringLiteral("actual") : desde), abrir);
 }
 bool Configuraciones::nuevoEventoUi(const QString& n, const QString& desde, bool abrir, const QString& cps) {
     // Una copia puede ser de varios GB (grabaciones): en otro hilo, con progreso (`copia`).

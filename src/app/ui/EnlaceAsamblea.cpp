@@ -1,0 +1,80 @@
+// src/app/ui/EnlaceAsamblea.cpp — ver EnlaceAsamblea.hpp
+#include "ui/EnlaceAsamblea.hpp"
+
+#include <QScopedValueRollback>
+
+#include <optional>
+
+#include "evento/Padron.hpp"
+#include "sala/VotacionSala.hpp"
+#include "ui/EventoAbierto.hpp"
+#include "ui/EventoViewModel.hpp"
+#include "ui/OficioViewModel.hpp"
+#include "ui/PadronViewModel.hpp"
+
+namespace ba::app {
+using json = nlohmann::json;
+
+EnlaceAsamblea::EnlaceAsamblea(OficioViewModel& oficio, EventoViewModel& evento, sala::VotacionSala& urna, QObject* parent)
+    : QObject(parent), oficio_(oficio), evento_(evento), urna_(urna) {
+    connect(&oficio_, &OficioViewModel::cambioDatos, this, [this](const QString& accion) {
+        if (accion != QLatin1String("padron")) deLaAsamblea();
+    });
+    connect(&evento_.padronVm(), &PadronViewModel::padronChanged, this, &EnlaceAsamblea::delPadron);
+    urna_.setMiembros([this]() -> std::optional<json> {
+        if (!hayMiembros()) return std::nullopt;
+        return oficio_.vistaJson().value(json::json_pointer("/privado/urna"), json::object());
+    });
+    urna_.setAlCerrar([this](const json& votacion) {
+        if (oficio_.tipo() == QLatin1String("acreditacion")) oficio_.aplicar("votacion", {{"votacion", votacion}});
+    });
+    delPadron();
+}
+
+EnlaceAsamblea::~EnlaceAsamblea() {
+    urna_.setMiembros({});
+    urna_.setAlCerrar({});
+}
+
+bool EnlaceAsamblea::hayMiembros() const {
+    return oficio_.tipo() == QLatin1String("acreditacion") && !oficio_.datos().value("miembros", json::array()).empty();
+}
+
+void EnlaceAsamblea::deLaAsamblea() {
+    if (copiando_ || oficio_.tipo() != QLatin1String("acreditacion")) return;
+    const QScopedValueRollback<bool> no(copiando_, true);
+    const json miembros = oficio_.datos().value("miembros", json::array());
+    de_ = evento_.eventoAbierto().dir();
+    // Los códigos los da el padrón. Sin un evento abierto, uno de paso.
+    json gente;
+    if (evento_.eventoAbierto().hay()) {
+        evento_.padronVm().tomarMiembros(miembros);
+        gente = evento_.padronVm().modelo().aJson()["gente"];
+    } else {
+        evento::Padron p;
+        p.tomarMiembros(miembros, 0);
+        gente = p.aJson()["gente"];
+    }
+    oficio_.aplicar("padron", {{"gente", gente}});
+    urna_.padronCambio({});
+}
+
+void EnlaceAsamblea::delPadron() {
+    if (copiando_ || oficio_.tipo() != QLatin1String("acreditacion")) return;
+    // Otro evento (o recién se abre): manda la lista de la asamblea, si la hay. Y sin evento no hay
+    // padrón: una lista vacía no quiere decir que no haya nadie.
+    if (!evento_.eventoAbierto().hay() || evento_.eventoAbierto().dir() != de_) {
+        if (hayMiembros()) return deLaAsamblea();
+        if (!evento_.eventoAbierto().hay()) return;
+        de_ = evento_.eventoAbierto().dir();
+    }
+    {
+        const QScopedValueRollback<bool> no(copiando_, true);
+        oficio_.aplicar("padron", {{"gente", evento_.padronVm().modelo().aJson()["gente"]}});
+    }
+    urna_.padronCambio({});
+}
+
+} // namespace ba::app
+
+#include "moc_EnlaceAsamblea.cpp"

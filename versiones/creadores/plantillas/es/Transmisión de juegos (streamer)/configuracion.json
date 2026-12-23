@@ -1,0 +1,9 @@
+{
+ "descripcion": "Partida, cámara, chat y meta. Con cuenta regresiva, pausa y repetición.",
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "streaming-juegos",
+  "icono": "▶",
+  "orden": 12
+ }
+}

@@ -5,6 +5,7 @@
 #include "ui/StudioViewModel.hpp"
 #include "ui/AreasStudio.hpp"
 #include "agent/AgentViewModel.hpp"
+#include "ajustes/Ajustes.hpp"
 #include "audio/Calibracion.hpp"
 #include "audio/Mezclador.hpp"
 #include "agent/Despachador.hpp"
@@ -46,6 +47,8 @@
 #include "graficos/Vinculos.hpp"
 #include "medios/Playlist.hpp"
 #include "modulos/Modulos.hpp"
+#include "oficio/Cortador.hpp"
+#include "platform/Herramientas.hpp"
 #include "platform/Paths.hpp"
 #include "programa/Programa.hpp"
 #include "sala/Teleprompter.hpp"
@@ -94,6 +97,7 @@
 #include "ui/PersonasViewModel.hpp"
 #include "ui/VideoViewModel.hpp"
 #include "ui/OficioViewModel.hpp"
+#include "ui/EnlaceAsamblea.hpp"
 #include "ui/PrompterViewModel.hpp"
 #include "ui/PropertiesModel.hpp"
 #include "ui/PublicoViewModel.hpp"
@@ -530,6 +534,8 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
         .rotulador = rotulador_.get()});
     marca("oficio");
+    cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()));
+    enlaceAsamblea_ = std::make_unique<EnlaceAsamblea>(*oficio_, *evento_, sala_->votacion());
     // Quien entra a la sala tiene que saber enseguida que se graba o se transmite.
     connect(aire_.get(), &EstadoAireViewModel::aireChanged, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     // Lo que sabe el resto del sistema y es público, para la página del evento. Cada cosa
@@ -906,6 +912,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         cw.ganchos().cerrada = [this](const std::string& cid) { replica_->cerrada(cid); };
         replica_->publicarSolo("agent", {"running", "send", "pantalla"});
     }
+    control_->acciones().ganchos().oficioTiene = [this](const std::string& a) { return oficio_ && oficio_->acciones().contains(a); };
     linea_ = std::make_unique<LineaViewModel>(*evento_, rt_, ventanilla_, frames_.get(), &control_->acciones(), bus_.get());
     connect(linea_.get(), &LineaViewModel::notify, this, &StudioViewModel::notify);
     // La grilla de personas (fuentes ba_grilla): la gente de la sala y de la asamblea,
@@ -1443,9 +1450,13 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     m.diaSemana = ahora.date().dayOfWeek();
     m.grabaDesdeMs = static_cast<std::int64_t>(aire_->grabaDesdeMs());
     m.transmiteDesdeMs = static_cast<std::int64_t>(aire_->transmiteDesdeMs());
+    // Con retardo, lo que pasa ahora queda esos segundos más adelante en el video del vivo.
+    if (m.transmiteDesdeMs != 0) m.transmiteDesdeMs -= ba::ajustes::entero64("stream.retardoS", 0) * 1000;
+    m.escena = currentScene().toStdString();
     if (m.grabaDesdeMs != 0)
         if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
     m.azar = QRandomGenerator::global()->generate();
+    m.tema = uiValor("equipo.tema").toString().toStdString();
     m.medianoche = [huso](const std::string& dia) -> std::int64_t {
         const QDate d = QDate::fromString(QString::fromStdString(dia), QStringLiteral("yyyy-MM-dd"));
         return d.isValid() ? QDateTime(d, QTime(0, 0), huso).toMSecsSinceEpoch() : 0;
@@ -1453,6 +1464,7 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     return m;
 }
 QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
+QObject* StudioViewModel::cortadorQml() const { return cortador_.get(); }
 QObject* StudioViewModel::medios() const { return medios_.get(); }
 QObject* StudioViewModel::carruseles() const { return carruseles_.get(); }
 QObject* StudioViewModel::registro() const { return registro_.get(); }

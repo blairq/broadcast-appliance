@@ -10,7 +10,8 @@
    "plataforma": "youtube",
    "titulo": "YouTube",
    "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
-   "embed": ""
+   "embed": "",
+   "enVivo": true
   }
  ],
  "info": {
@@ -149,28 +150,44 @@
         {
          "lado": "local",
          "quien": "M. Sosa",
-         "minuto": 12
+         "minuto": 12,
+         "tipo": "",
+         "vivoSeg": 25620,
+         "videoSeg": 25560
         },
         {
          "lado": "visitante",
          "quien": "L. Paz",
-         "minuto": 30
+         "minuto": 30,
+         "tipo": "",
+         "vivoSeg": 26700,
+         "videoSeg": 26640
         },
         {
          "lado": "local",
          "quien": "M. Sosa",
-         "minuto": 51
+         "minuto": 51,
+         "tipo": "",
+         "vivoSeg": 27960,
+         "videoSeg": 27900
         },
         {
          "lado": "local",
          "quien": "D. Vera",
-         "minuto": 70
+         "minuto": 70,
+         "tipo": "",
+         "vivoSeg": 29100,
+         "videoSeg": 29040
         }
        ],
        "sigue": {
         "partido": "s1",
         "lado": "local"
-       }
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 24900,
+       "videoSeg": 24840
       },
       {
        "id": "c2",
@@ -196,18 +213,28 @@
         {
          "lado": "local",
          "quien": "R. Lima",
-         "minuto": 22
+         "minuto": 22,
+         "tipo": "",
+         "vivoSeg": 32220,
+         "videoSeg": 32160
         },
         {
          "lado": "visitante",
          "quien": "J. Ponce",
-         "minuto": 80
+         "minuto": 80,
+         "tipo": "",
+         "vivoSeg": 35700,
+         "videoSeg": 35640
         }
        ],
        "sigue": {
         "partido": "s1",
         "lado": "visitante"
-       }
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 30900,
+       "videoSeg": 30840
       },
       {
        "id": "c3",
@@ -230,18 +257,28 @@
         {
          "lado": "local",
          "quien": "A. Ruiz",
-         "minuto": 40
+         "minuto": 40,
+         "tipo": "",
+         "vivoSeg": 39300,
+         "videoSeg": 39240
         },
         {
          "lado": "local",
          "quien": "N. Gil",
-         "minuto": 77
+         "minuto": 77,
+         "tipo": "",
+         "vivoSeg": 41520,
+         "videoSeg": 41460
         }
        ],
        "sigue": {
         "partido": "s2",
         "lado": "local"
-       }
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 36900,
+       "videoSeg": 36840
       },
       {
        "id": "c4",
@@ -264,18 +301,28 @@
         {
          "lado": "visitante",
          "quien": "F. Ibarra",
-         "minuto": 15
+         "minuto": 15,
+         "tipo": "",
+         "vivoSeg": 43800,
+         "videoSeg": 43740
         },
         {
          "lado": "visitante",
          "quien": "F. Ibarra",
-         "minuto": 66
+         "minuto": 66,
+         "tipo": "",
+         "vivoSeg": 46860,
+         "videoSeg": 46800
         }
        ],
        "sigue": {
         "partido": "s2",
         "lado": "visitante"
-       }
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 42900,
+       "videoSeg": 42840
       }
      ]
     },
@@ -299,28 +346,41 @@
        "dia": "@hoy",
        "hora": "10:00",
        "lugar": "Cancha 1",
-       "tiempo": "Segundo tiempo",
+       "tiempo": "2T",
        "tantos": [
         {
          "lado": "local",
          "quien": "M. Sosa",
-         "minuto": 9
+         "minuto": 9,
+         "tipo": "",
+         "vivoSeg": 49440,
+         "videoSeg": 49380
         },
         {
          "lado": "visitante",
          "quien": "J. Ponce",
-         "minuto": 33
+         "minuto": 33,
+         "tipo": "",
+         "vivoSeg": 50880,
+         "videoSeg": 50820
         },
         {
          "lado": "local",
          "quien": "D. Vera",
-         "minuto": 58
+         "minuto": 58,
+         "tipo": "",
+         "vivoSeg": 52380,
+         "videoSeg": 52320
         }
        ],
        "sigue": {
         "partido": "f",
         "lado": "local"
-       }
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 48900,
+       "videoSeg": 48840
       },
       {
        "id": "s2",
@@ -343,7 +403,11 @@
        "sigue": {
         "partido": "f",
         "lado": "visitante"
-       }
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
       }
      ]
     },
@@ -369,7 +433,11 @@
        "lugar": "Cancha 1",
        "tiempo": "",
        "tantos": [],
-       "sigue": null
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
       }
      ]
     }
@@ -465,7 +533,11 @@
        "lugar": "Cancha 1",
        "tiempo": "",
        "tantos": [],
-       "sigue": null
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
       },
       {
        "id": "g2",
@@ -485,7 +557,11 @@
        "lugar": "Cancha 1",
        "tiempo": "",
        "tantos": [],
-       "sigue": null
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
       }
      ]
     },
@@ -578,7 +654,11 @@
        "lugar": "Cancha 2",
        "tiempo": "",
        "tantos": [],
-       "sigue": null
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
       },
       {
        "id": "g4",
@@ -598,13 +678,59 @@
        "lugar": "Cancha 2",
        "tiempo": "",
        "tantos": [],
-       "sigue": null
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
       }
      ]
     }
    ],
    "enJuego": "s1",
-   "campeon": ""
+   "campeon": "",
+   "goleadores": [
+    {
+     "equipo": "un",
+     "quien": "M. Sosa",
+     "goles": 3
+    },
+    {
+     "equipo": "un",
+     "quien": "D. Vera",
+     "goles": 2
+    },
+    {
+     "equipo": "in",
+     "quien": "J. Ponce",
+     "goles": 2
+    },
+    {
+     "equipo": "sp",
+     "quien": "F. Ibarra",
+     "goles": 2
+    },
+    {
+     "equipo": "ju",
+     "quien": "L. Paz",
+     "goles": 1
+    },
+    {
+     "equipo": "at",
+     "quien": "R. Lima",
+     "goles": 1
+    },
+    {
+     "equipo": "fe",
+     "quien": "A. Ruiz",
+     "goles": 1
+    },
+    {
+     "equipo": "fe",
+     "quien": "N. Gil",
+     "goles": 1
+    }
+   ]
   }
  }
 }

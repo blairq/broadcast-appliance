@@ -1,0 +1,128 @@
+{
+  "nombre": "‹Torneo›",
+  "fecha": "",
+  "inicio": "",
+  "huso": "",
+  "nota": "Marcador, resultados, tabla y llave, de un partido o de todo el torneo.",
+  "asamblea": false,
+  "autoAceptar": [],
+  "bloques": [
+    {
+      "id": "b801-g",
+      "nombre": "Previa",
+      "nota": "",
+      "cues": [
+        {
+          "id": "c701-g",
+          "tipo": "escena",
+          "texto": "Al aire: Espera",
+          "datos": {
+            "escena": "Espera"
+          },
+          "duracionSeg": 0,
+          "automatico": false
+        },
+        {
+          "id": "c702-g",
+          "tipo": "escena",
+          "texto": "Los partidos de hoy",
+          "datos": {
+            "escena": "Fixture"
+          },
+          "duracionSeg": 60,
+          "automatico": false
+        },
+        {
+          "id": "c703-g",
+          "tipo": "escena",
+          "texto": "Al aire: Relatores",
+          "datos": {
+            "escena": "Relatores"
+          },
+          "duracionSeg": 300,
+          "automatico": false
+        }
+      ]
+    },
+    {
+      "id": "b802-g",
+      "nombre": "Los partidos",
+      "nota": "El botón grande lleva cada partido: empezar, entretiempo, terminar y el que sigue.",
+      "cues": [
+        {
+          "id": "c704-g",
+          "tipo": "escena",
+          "texto": "Al aire: Cancha",
+          "datos": {
+            "escena": "Cancha"
+          },
+          "duracionSeg": 0,
+          "automatico": false
+        },
+        {
+          "id": "c705-g",
+          "tipo": "nota",
+          "texto": "Toda la jornada",
+          "datos": {},
+          "duracionSeg": 21600,
+          "automatico": false
+        }
+      ]
+    },
+    {
+      "id": "b803-g",
+      "nombre": "Premiación",
+      "nota": "",
+      "cues": [
+        {
+          "id": "c706-g",
+          "tipo": "escena",
+          "texto": "Al aire: Llave",
+          "datos": {
+            "escena": "Llave"
+          },
+          "duracionSeg": 60,
+          "automatico": false
+        },
+        {
+          "id": "c707-g",
+          "tipo": "escena",
+          "texto": "Al aire: Goleadores",
+          "datos": {
+            "escena": "Goleadores"
+          },
+          "duracionSeg": 60,
+          "automatico": false
+        },
+        {
+          "id": "c708-g",
+          "tipo": "escena",
+          "texto": "Al aire: Conducción",
+          "datos": {
+            "escena": "Conducción"
+          },
+          "duracionSeg": 0,
+          "automatico": false
+        },
+        {
+          "id": "c709-g",
+          "tipo": "nota",
+          "texto": "Entrega de premios",
+          "datos": {},
+          "duracionSeg": 600,
+          "automatico": false
+        },
+        {
+          "id": "c710-g",
+          "tipo": "escena",
+          "texto": "Al aire: Cierre",
+          "datos": {
+            "escena": "Cierre"
+          },
+          "duracionSeg": 15,
+          "automatico": false
+        }
+      ]
+    }
+  ]
+}

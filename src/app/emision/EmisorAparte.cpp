@@ -200,6 +200,7 @@ std::string EmisorAparte::pedir(SalidaEmision& s, const std::function<void(emiso
     s.estadoEmisorMs = 0;
     leer(s);
     emisor::Pedido p = *s.pedidoEmisor;
+    p.tapado = s.tapada;
     cambio(p);
     // El siguiente de lo que vio el emisor también (si el pedido se perdió, uno con un
     // `seq` viejo podría ser el que cerró en orden y lo ignoraría).

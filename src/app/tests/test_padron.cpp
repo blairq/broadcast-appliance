@@ -98,7 +98,7 @@ void codigo_de_votante() {
     // son la misma letra.
     for (int i = 0; i < 200; ++i) {
         const std::string c = nuevoCodigo();
-        CHECK(c.size() == 4, "cuatro simbolos");
+        CHECK(c.size() == 6, "seis simbolos");
         for (char ch : c)
             CHECK(ch != 'O' && ch != '0' && ch != 'I' && ch != '1', "sin los que se confunden al dictarlos");
     }
@@ -366,6 +366,29 @@ void datos_del_registro() {
     CHECK(p.porId(id)->porDonde == "registro", "y dice por dónde");
 }
 
+// La gente de la asamblea (oficio/Acreditacion) y la de la puerta son la misma.
+void miembros_de_la_asamblea() {
+    using nlohmann::json;
+    Padron p;
+    p.agregar(alguien("Canal 7", Papel::Prensa, Canal::Presencial));
+    json ms = json::array({{{"id", "m1"}, {"nombre", "Juan"}, {"unidad", "1A"}, {"presente", false}, {"llegoMs", 0}},
+                           {{"id", "m2"}, {"nombre", "Eva"}, {"presente", true}, {"como", "remoto"}, {"llegoMs", 500}},
+                           {{"id", "m3"}, {"nombre", "Juan"}, {"titular", "m1"}},
+                           {{"id", "m4"}, {"nombre", "La abogada"}, {"invitado", true}}});
+    CHECK(p.tomarMiembros(ms, 900), "entraron");
+    CHECK(p.gente().size() == 4 && p.porId("m3") == nullptr, "Juan una vez, aunque tenga dos unidades; la prensa sigue");
+    CHECK(p.porId("m2")->estado == Estado::Llego && p.porId("m2")->llegoMs == 500 && p.porId("m2")->canal == Canal::Online, "Eva, a distancia");
+    CHECK(p.votantes().podian == 2 && p.votantes().aJson()["habilitados"].size() == 1, "la abogada no vota por sí");
+    CHECK(p.porId("m1")->codigo.size() == 6 && !p.tomarMiembros(ms, 901), "con código; repetir no cambia nada");
+    const std::string codigo = p.porId("m1")->codigo;
+    ms[0]["presente"] = true;
+    ms.erase(3);
+    CHECK(p.tomarMiembros(ms, 1000) && p.porId("m1")->llegoMs == 1000 && p.porId("m1")->codigo == codigo && p.gente().size() == 3, "llega Juan, sale la abogada");
+    ms[0]["presente"] = false, ms[0]["llegoMs"] = 0;
+    p.tomarMiembros(ms, 2000);
+    CHECK(p.porId("m1")->estado == Estado::Invitado && p.porId("m1")->llegoMs == 0, "después del ensayo, falta de nuevo");
+}
+
 } // namespace
 
 void inscribirse() {
@@ -387,6 +410,7 @@ int main() {
     ida_y_vuelta();
     disco();
     datos_del_registro();
+    miembros_de_la_asamblea();
     inscribirse();
     if (g_fallos == 0) std::printf("test_padron: OK\n");
     return g_fallos == 0 ? 0 : 1;

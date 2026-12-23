@@ -1,0 +1,75 @@
+/* OurShow: el video manda; al lado, de qué se habla y la meta. Antes de empezar, la cuenta. */
+.oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.espera:not([hidden]) + .mirar { padding-top: clamp(24px, 4vw, 48px); }
+main > section { padding-block: clamp(28px, 4.5vw, 56px); }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); }
+
+.cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; padding: clamp(20px, 3vw, 36px) var(--lado) 20px; }
+.cabeza h1 { font-size: clamp(1.9rem, 4.6vw, 3.2rem); }
+.cabeza p { font-size: 1.1rem; }
+
+.boton { background: var(--a); border-color: var(--a); color: var(--sa); }
+
+/* La espera: la cuenta, sobre la ilustración del oficio. */
+.espera { position: relative; isolation: isolate; color: #fff; background: #101218 var(--ilustracion) right center / cover no-repeat; min-height: min(66vh, 560px); display: grid; align-content: end; }
+.espera::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(10 11 16 / 0.88) 35%, rgb(10 11 16 / 0.35)); }
+.cuanto > span:first-child { display: block; font-size: 1.25rem; font-weight: 700; }
+.cuanto .num { display: block; font: var(--peso-titulo) clamp(3.6rem, 15vw, 9rem)/1 "Titulo", system-ui, sans-serif; }
+.cuando { font-size: 1.25rem; font-weight: 700; margin-top: 10px; }
+.bajada { margin-top: 8px; font-size: 1.1rem; }
+.de-que-va { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 6px; }
+.de-que-va li { padding: 8px 14px; border: 2px solid rgb(255 255 255 / 0.55); border-radius: var(--r); font-weight: 700; }
+.espera .enlace-boton { color: #fff; }
+.espera :focus-visible { outline-color: #fff; }
+
+/* El video y lo que pasa. */
+.mirar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 24px clamp(24px, 3vw, 48px); padding: 0 var(--lado) clamp(24px, 4vw, 48px); }
+.mirar.sin-video { grid-template-columns: minmax(0, 720px); padding-top: 32px; }
+.al-lado { display: flex; flex-direction: column; gap: 32px; }
+.al-lado .ceja { font-weight: 700; color: var(--k); }
+.tema-ahora { font: var(--peso-titulo) clamp(1.7rem, 3vw, 2.4rem)/1.1 "Titulo", system-ui, sans-serif; text-wrap: balance; }
+.despues { margin-top: 14px; }
+.despues span { color: var(--t2); }
+.meta-titulo { font-weight: 700; }
+.meta-cuenta { color: var(--t2); }
+.meta-cuenta b { font: var(--peso-titulo) 2.6rem/1.1 "Titulo", system-ui, sans-serif; color: var(--t); }
+.barra { height: 14px; margin-top: 8px; border-radius: 7px; background: var(--l); overflow: hidden; }
+.barra span { display: block; height: 100%; border-radius: 7px; background: var(--a); transition: width 0.6s ease-out; }
+.llegamos { margin-top: 10px; font-weight: 700; color: var(--k); }
+
+/* Lo mejor: entradas grandes al video. */
+.mejor { background: var(--c); }
+.momentos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+.momentos li > * { display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 44px; padding: 18px 20px; border-radius: var(--r); background: var(--f); border: 2px solid var(--l); text-decoration: none; }
+.momentos .num { font: var(--peso-titulo) 2rem/1.1 "Titulo", system-ui, sans-serif; color: var(--k); }
+.momentos b { font-size: 1.15rem; line-height: 1.3; }
+.momentos small { margin-top: auto; padding-top: 8px; font-size: 16px; color: var(--t2); }
+.momentos a:hover { border-color: var(--k); }
+.momentos a:hover small { text-decoration: underline; text-underline-offset: 4px; }
+
+/* La noche: una línea de tiempo. */
+.temas { max-width: 760px; }
+.temas li { position: relative; display: grid; grid-template-columns: 4.6em 1fr auto; gap: 0 28px; align-items: center; min-height: 52px; }
+.temas li::before { content: ""; position: absolute; left: calc(4.6em + 13px); top: 0; bottom: 0; width: 3px; background: var(--l); }
+.temas li:first-child::before { top: 50%; }
+.temas li:last-child::before { bottom: 50%; }
+.temas li::after { content: ""; position: absolute; left: calc(4.6em + 8px); top: calc(50% - 6.5px); width: 13px; height: 13px; border-radius: 50%; background: var(--t); box-sizing: border-box; }
+.temas .num { text-align: right; color: var(--t2); }
+.temas a, .temas li > span:last-of-type { padding: 12px 0; font-weight: 700; }
+.temas a { text-underline-offset: 4px; }
+.temas .falta { color: var(--t2); }
+.temas .falta::after { background: var(--f); border: 3px solid var(--l); }
+.temas .va::after { background: var(--vivo); box-shadow: 0 0 0 5px color-mix(in srgb, var(--vivo) 25%, transparent); }
+.temas .va a, .temas .va > span:last-of-type { font-size: 1.25rem; }
+.temas small { font-size: 16px; font-weight: 700; color: var(--k); }
+
+.charla .preguntas { max-width: 760px; }
+@media (max-width: 859px) {
+  .mirar { grid-template-columns: minmax(0, 1fr); }
+  .mirar .pantalla { margin: 0 calc(-1 * var(--lado)); }
+  .mirar .reproductor { border-radius: 0; }
+  .mirar .pestanas, .mirar .plataformas { padding: 0 var(--lado); }
+  .espera { min-height: 62vh; background-position: 75% center; }
+  .espera::before { background: linear-gradient(0deg, rgb(10 11 16 / 0.92) 45%, rgb(10 11 16 / 0.35)); }
+}
+@media (max-width: 519px) { .temas li { grid-template-columns: 3.9em 1fr auto; gap: 0 26px; } .temas li::before { left: calc(3.9em + 12px); } .temas li::after { left: calc(3.9em + 7px); } }

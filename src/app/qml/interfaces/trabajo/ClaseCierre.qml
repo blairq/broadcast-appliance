@@ -25,7 +25,7 @@ Bloque {
         signal tocado()
         Layout.fillWidth: true
         implicitHeight: cuerpo.implicitHeight + 24
-        radius: 14
+        radius: Theme.redondeo(14)
         color: Theme.velo(0.05)
         ColumnLayout {
             id: cuerpo

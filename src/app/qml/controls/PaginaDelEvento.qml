@@ -3,6 +3,7 @@
 // ve el vivo. El resto (subdominio, archivos, secciones) es de la versión completa: PanelEventoWeb.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import BA
 
@@ -15,7 +16,19 @@ ColumnLayout {
     /// El de internet, con su clave si la página reserva algo; sin él, el de esta red.
     readonly property string enlace: servicio.remoto || servicio.local || ""
     readonly property bool soloAca: !servicio.remoto && !!servicio.local
+    /// Lo que contestó el último «Guardar en una carpeta» (WebEventoViewModel::webExportada).
+    property var guardada: ({})
+    property bool guardando: false
     signal pedirAsistente(string texto)
+    FolderDialog {
+        id: dondeGuardar
+        title: qsTr("Dónde guardar la página")
+        onAccepted: { pag.guardada = ({}); pag.guardando = true; pag.webVm.exportarWeb(selectedFolder.toString()) }
+    }
+    Connections {
+        target: pag.webVm
+        function onWebExportada(r) { pag.guardando = false; pag.guardada = r }
+    }
     spacing: 14
 
     // Los interruptores muestran siempre lo que dice el modelo: lo que no se pudo prender, no se prende.
@@ -71,7 +84,7 @@ ColumnLayout {
         titulo: qsTr("Quién puede entrar")
         Opcion {
             texto: qsTr("Solo con el enlace")
-            ayuda: qsTr("Para algo familiar o privado: quien no tiene el enlace completo ve que es una página privada, y nada más.")
+            ayuda: qsTr("Para algo familiar o privado: quien no tiene el enlace completo ve que es una página privada, y nada más. Prendelo antes de mandar el enlace.")
             puesto: pag.sitio.privada === true
             onPedido: (si) => pag.webVm.setWebSitio({ privada: si })
         }
@@ -128,8 +141,30 @@ ColumnLayout {
             inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoPredictiveText
             onEditingFinished: if (text !== ((pag.sitio.vivos || {}).youtube || "")) pag.webVm.setWebSitio({ vivos: { youtube: text } })
         }
+    }
+
+    Seccion {
+        visible: pag.web.exportable === true
+        titulo: qsTr("Guardar la página")
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 13
+               text: qsTr("Con el programa cerrado, esta página no se ve. Guardala en una carpeta para subirla a tu sitio web y que quede.") }
+        GlassButton { objectName: "pagina:guardar"; text: pag.guardando ? qsTr("Guardando…") : qsTr("Guardar en una carpeta"); enabled: !pag.guardando
+                      onClicked: dondeGuardar.open() }
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: text !== ""; color: pag.guardada.error ? Theme.live : Theme.text; font.pixelSize: 13
+               text: pag.guardada.error || (!pag.guardada.carpeta ? "" : [
+                   qsTr("La página quedó lista."),
+                   pag.guardada.reservado ? qsTr("Lo que pide la clave no se incluyó.") : "",
+                   pag.guardada.sinVideo ? qsTr("Falta el video: poné su enlace de YouTube acá arriba y volvé a guardarla.") : "",
+                   (pag.guardada.grandes || []).length > 0 ? qsTr("Estos documentos pesan más de 25 MB y algunos sitios no los aceptan: %1.").arg(Array.from(pag.guardada.grandes).join(", ")) : ""
+               ].filter(t => t !== "").join("\n")) }
+        // En Windows la ruta empieza con la letra del disco: le falta la barra.
+        GlassButton { visible: !!pag.guardada.carpeta; text: qsTr("Abrir la carpeta")
+                      onClicked: Qt.openUrlExternally("file://" + (pag.guardada.carpeta.startsWith("/") ? "" : "/") + encodeURI(pag.guardada.carpeta).replace(/#/g, "%23")) }
+    }
+
+    Seccion {
+        visible: Studio.modulos.prendidos.asistente === true
         GlassButton {
-            visible: Studio.modulos.prendidos.asistente === true
             text: qsTr("Cambiar algo más con el asistente")
             onClicked: pag.pedirAsistente(qsTr("Quiero cambiar algo de la página de este evento. Leé cómo está con `evento_web` y preguntame qué cambio."))
         }

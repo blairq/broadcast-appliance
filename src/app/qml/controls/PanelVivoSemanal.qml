@@ -197,7 +197,7 @@ Flickable {
 
         Rectangle {
             Layout.fillWidth: true; Layout.topMargin: 6
-            implicitHeight: estado.implicitHeight + 28; radius: 14
+            implicitHeight: estado.implicitHeight + 28; radius: Theme.redondeo(14)
             color: Theme.velo(0.06)
             border { width: pv.alDia ? 2 : 0; color: Theme.ok }
             ColumnLayout {

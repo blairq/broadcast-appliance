@@ -7,6 +7,7 @@
 //               empezar: qsTr("Empezar la clase"), seguir: qsTr("Siguiente"),
 //               principal: "avanzar",                       // o "lamina" o "repetir", o una función
 //               enVivo: false,                              // sin «Salir en vivo» en la cabecera
+//               grabar: false,                              // sin «Grabar», mientras no se esté grabando
 //               pedido: qsTr("Mostrá otro ejemplo") })      // el ejemplo del asistente
 //
 // `principal` puede ser una función que devuelve {texto, icono, activo, confirmar, hace, anterior}: qué dice
@@ -162,6 +163,9 @@ Rectangle {
             delegate: Hueco { required property string modelData; pieza: modelData; Layout.fillHeight: modelData !== "Quorum"; Layout.preferredHeight: modelData === "Quorum" ? -1 : 100 * (item && item.peso || 1) }
         }
     }
+    /// Si el público no está viendo la escena: qué ve.
+    readonly property string tapado: Studio.salidas.placa.placa ? qsTr("El público ve la placa, no la escena")
+                                   : Studio.salidas.placa.ftb ? qsTr("El público ve la pantalla en negro") : ""
     readonly property var titulos: Object.assign({
         Momentos: qsTr("Momentos"), Escenas: qsTr("Escenas"), Remotos: qsTr("A distancia"), Preguntas: qsTr("Preguntas"),
         Orden: qsTr("Orden del día"), Palabra: qsTr("Piden la palabra"), Marcador: qsTr("Marcador"), Laminas: qsTr("Láminas"),
@@ -189,7 +193,8 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true; elide: Text.ElideRight
                     visible: text !== ""
-                    text: tr.ventana.enMarcha && tr.ventana.corridaVm.siguiente.texto ? qsTr("Sigue: %1").arg(tr.ventana.corridaVm.siguiente.texto)
+                    text: tr.tapado !== "" ? tr.tapado
+                          : tr.ventana.enMarcha && tr.ventana.corridaVm.siguiente.texto ? qsTr("Sigue: %1").arg(tr.ventana.corridaVm.siguiente.texto)
                           : Studio.currentScene !== "" ? qsTr("Se ve: %1").arg(Studio.currentScene) : ""
                     color: tr.c.sobrePrincipal; opacity: 0.85; font { family: Theme.font; pixelSize: 14 }
                 }
@@ -197,6 +202,7 @@ Rectangle {
             EnCabecera { objectName: "trabajo:preparar"; texto: qsTr("Preparar"); onTocado: tr.irPreparar() }
             EnCabecera {
                 objectName: "trabajo:grabar"
+                visible: tr.dato.grabar !== false || tr.aire.recording
                 texto: tr.aire.recording ? qsTr("Graba %1").arg(Theme.cronometro(tr.aire.grabaDesdeMs, Reloj.ahora)) : qsTr("Grabar")
                 punto: true; late: tr.aire.recording
                 onTocado: tr.ventana.pedirGrabar()

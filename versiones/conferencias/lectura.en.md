@@ -6,15 +6,24 @@ When an event has remote speakers, slides and an audience that asks, someone end
 
 ## What you can do
 
-- **Bring in speakers from anywhere.** They open a link in their browser and join with camera and microphone.
-  You check how they look and sound before they go on.
-- **Move through slides and scenes with one click.** The speaker, the presentation, the remote guest or the
-  questions. Each scene is a thumbnail, so you know what you are about to show.
-- **Take questions from the audience.** People send them and vote. You choose which one goes on screen.
-- **Give the event its own page.** The programme, the link and, afterwards, the handouts.
-- **Record it and stream it live.** The recording is saved on your computer, and you can stream to YouTube.
-- **Ask for what you need in plain words.** "Prepare a panel with three guests and 15 minutes of questions",
-  "Tell the speaker they have 5 minutes left". The built-in assistant does it.
+- **Keep a delay from dragging the day down.** Paste the programme from your spreadsheet and start and end each talk with
+  one button. If something runs late, what follows moves by itself, breaks absorb what they can and the page shows the
+  real time.
+- **Give the speaker a clock.** A page for the tablet or TV in front of the stage: how long is left, when questions
+  start and whether they are over time.
+- **Bring in speakers from anywhere.** They open a link in the browser and join with camera and microphone. You test each
+  one beforehand, and the list tells you who is missing something.
+- **Change slides and scenes with one click.** The speaker, the slides, the remote guest or the questions. Every scene
+  is a thumbnail, so you know what you are about to show.
+- **Give the event its own page.** The programme by room, what is on now, registration with a capacity, questions and,
+  afterwards, the video and slides of each talk. Each person picks the ones they like.
+- **Take questions from the audience.** People send them and vote for them. The moderator chooses which one is answered.
+- **Record it and stream it live.** With a waiting card and breaks that do not cut the stream. When it ends, you separate
+  the video of each talk from the recording of the day.
+- **Report to your sponsors.** Mark when each logo goes on and off, and you get how many times and for how long it was
+  shown.
+- **Ask for what you need in your own words.** "Load this programme", "Prepare a panel with three guests and 15 minutes
+  of questions". The assistant that comes with it does it.
 
 {{trabajo}}
 
