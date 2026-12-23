@@ -228,14 +228,14 @@
         },
         {
           "id": "atril",
-          "nombre": "Check what the announcer reads",
+          "nombre": "Give the announcer the names",
           "quien": [
             "locutor",
             "operador"
           ],
           "pantalla": "Work",
-          "que": "Open the teleprompter and check that it shows who is next and how to say it. Bring the printed list anyway, in case it goes off.",
-          "toca": "In \"Names\", \"Options\": the switch \"The announcer reads the names on the teleprompter\".",
+          "que": "Once the announcer has gone over the opening, test that the teleprompter shows who starts, who is next and how to say it. Bring the printed list anyway, in case it goes off.",
+          "toca": "\"Give the announcer the names\", on the right. For the opening, the rundown puts their words back.",
           "resultado": "The announcer reads exactly what will be on screen.",
           "comprueba": "The first name on the teleprompter is the one under \"Starts with\"."
         },

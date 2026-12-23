@@ -107,6 +107,12 @@ Bloque {
             }
             GlassButton {
                 Layout.fillWidth: true; implicitHeight: 46; letra: 15
+                visible: !!raiz.sigue && !(raiz.v.van > 0) && !raiz.actual && raiz.v.atril !== true && !!raiz.v.opciones && raiz.v.opciones.locutor !== false
+                text: qsTr("Pasarle los nombres al locutor")
+                onClicked: raiz.hacer("atril")
+            }
+            GlassButton {
+                Layout.fillWidth: true; implicitHeight: 46; letra: 15
                 visible: !!raiz.sigue
                 text: qsTr("No vino: saltear a quien sigue")
                 onClicked: raiz.hacer("ausente", { id: raiz.sigue.id })

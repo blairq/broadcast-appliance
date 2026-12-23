@@ -380,7 +380,7 @@ json pegar(json& d, const json& a, std::string& error) {
                     {"total", leidos.size()}};
     if (leidos.empty()) {
         error =
-            traducir("nombres", "No encontré nombres. Pegá uno por renglón, o las columnas de la planilla.");
+            traducir("oficio", "No encontré nombres. Pegá uno por renglón, o las columnas de la planilla.");
         return cambios;
     }
     // Cada lista con su grupo, en el orden en que aparecen.
@@ -388,7 +388,7 @@ json pegar(json& d, const json& a, std::string& error) {
     for (const Leido& l : leidos) {
         json* g = l.grupo.empty() ? grupoParaPegar(d, a) : grupoTitulado(d, l.grupo);
         if (!g && l.grupo.empty()) {
-            error = traducir("nombres", "Ese grupo ya no está.");
+            error = traducir("oficio", "Ese grupo ya no está.");
             return cambios;
         }
         if (!g) g = &nuevoGrupo(d, l.grupo, txt(a, "clase"));
@@ -699,13 +699,13 @@ std::string lectura(const json& d) {
     };
     std::string t;
     const Visto x = ver(d, txt(d, "actual"));
-    if (x) t += traducir("nombres", "EN PANTALLA") + "\n" + renglon(*x.persona, true) + "\n\n";
+    if (x) t += traducir("oficio", "EN PANTALLA") + "\n" + renglon(*x.persona, true) + "\n\n";
     const auto ps = pendientes(d);
     std::string grupo;
     for (std::size_t i = 0; i < ps.size() && i < 4; ++i) {
         const Visto p = ver(d, txt(*ps[i], "id"));
-        if (i == 0) t += traducir("nombres", "SIGUE") + "\n";
-        if (i == 1) t += traducir("nombres", "DESPUÉS") + "\n";
+        if (i == 0) t += traducir("oficio", "SIGUE") + "\n";
+        if (i == 1) t += traducir("oficio", "DESPUÉS") + "\n";
         // Cambia el curso: el locutor lo tiene que anunciar.
         const std::string g = txt(*p.grupo, "id");
         const std::string antes = i == 0 ? [&] {
@@ -717,7 +717,7 @@ std::string lectura(const json& d) {
         grupo = g;
         t += renglon(*ps[i], i == 0) + "\n" + (i == 0 ? "\n" : "");
     }
-    if (ps.empty() && !fila(d).empty()) t += traducir("nombres", "No queda nadie por nombrar.") + "\n";
+    if (ps.empty() && !fila(d).empty()) t += traducir("oficio", "No queda nadie por nombrar.") + "\n";
     while (!t.empty() && t.back() == '\n')
         t.pop_back();
     return t;
@@ -734,6 +734,7 @@ json delOperador(const json& d) {
                    {"opciones", d["opciones"]},
                    {"video", d["video"]},
                    {"ensayo", !d["ensayo"].is_null()},
+                   {"atril", si(d, "atril")},
                    {"cambios", d["cambios"]}};
     std::map<std::string, json> porId;
     for (const json& g : d["grupos"]) {
@@ -854,6 +855,7 @@ json vacio() {
             {"actual", ""},
             {"ultimo", ""},
             {"ensayo", nullptr},
+            {"atril", false},
             {"cambios", nullptr},
             {"video", {{"url", ""}, {"corre", 0}}},
             {"opciones",
@@ -867,8 +869,8 @@ json vacio() {
 }
 
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
-    const auto noEsta = [] { return traducir("nombres", "Esa persona ya no está en la lista."); };
-    const auto sinGrupo = [] { return traducir("nombres", "Ese grupo ya no está."); };
+    const auto noEsta = [] { return traducir("oficio", "Esa persona ya no está en la lista."); };
+    const auto sinGrupo = [] { return traducir("oficio", "Ese grupo ya no está."); };
     const Lugar l = buscar(d, txt(a, "id"));
     d["cambios"] = nullptr; // lo que dijo la acción de antes
 
@@ -885,7 +887,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         n.nombre = prolijo(txt(a, "nombre"));
         n.mencion = prolijo(txt(a, "mencion"));
         n.pronunciacion = prolijo(txt(a, "pronunciacion"));
-        if (n.nombre.empty()) return traducir("nombres", "Falta el nombre.");
+        if (n.nombre.empty()) return traducir("oficio", "Falta el nombre.");
         const std::string vecino = txt(a, a.contains("antesDe") ? "antesDe" : "despuesDe");
         const std::string vecinoGrupo = [&] {
             const Lugar v = buscar(d, vecino);
@@ -915,11 +917,11 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             cambios = json::object();
             for (const Aviso& av : avisosDe(txt(p, "nombre")))
                 if (!av.propone.empty()) cambios["nombre"] = av.propone;
-            if (cambios.empty()) return traducir("nombres", "Ese nombre no tiene ninguna propuesta.");
+            if (cambios.empty()) return traducir("oficio", "Ese nombre no tiene ninguna propuesta.");
         }
         if (cambios.contains("nombre")) {
             const std::string n = prolijo(txt(cambios, "nombre"));
-            if (n.empty()) return traducir("nombres", "Falta el nombre.");
+            if (n.empty()) return traducir("oficio", "Falta el nombre.");
             // Quien lo corrige lo está leyendo; aceptar una propuesta no alcanza para darlo por leído.
             if (n != txt(p, "nombre")) p["revisado"] = false;
             p["nombre"] = n;
@@ -1014,12 +1016,15 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
                 break;
             }
         d["grupos"].erase(static_cast<std::size_t>(g - &d["grupos"][0]));
+    } else if (accion == "atril") {
+        d["atril"] = si(a, "si", true);
     } else if (accion == "siguiente") {
+        d["atril"] = true;
         const auto ps = pendientes(d);
         if (!ps.empty())
             llamar(d, buscar(d, txt(*ps[0], "id")), m);
         else if (txt(d, "actual").empty())
-            return traducir("nombres", "Ya se nombró a todos.");
+            return traducir("oficio", "Ya se nombró a todos.");
         else
             d["actual"] = "";
     } else if (accion == "llamar") {
@@ -1028,7 +1033,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     } else if (accion == "anterior") {
         // Se apretó de más: el que está vuelve a estar pendiente y se muestra al de antes.
         const Lugar x = buscar(d, txt(d, "ultimo"));
-        if (!x) return traducir("nombres", "Todavía no se nombró a nadie.");
+        if (!x) return traducir("oficio", "Todavía no se nombró a nadie.");
         const std::int64_t este = num(x.persona(), "llamadoMs");
         std::string antes;
         std::int64_t cuando = -1;
@@ -1051,7 +1056,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         d["actual"] = "";
     } else if (accion == "ausente") {
         const Lugar x = a.contains("id") ? l : buscar(d, txt(d, "actual"));
-        if (!x) return a.contains("id") ? noEsta() : traducir("nombres", "No hay ningún nombre en pantalla.");
+        if (!x) return a.contains("id") ? noEsta() : traducir("oficio", "No hay ningún nombre en pantalla.");
         json& p = x.persona();
         sinLlamar(p);
         p["estado"] = "ausente";
@@ -1109,6 +1114,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         d["ultimo"] = "";
         d["ensayo"] = nullptr;
         d["actual"] = "";
+        d["atril"] = false;
     } else if (accion == "video") {
         if (a.contains("url")) d["video"]["url"] = prolijo(txt(a, "url"));
         if (a.contains("id")) {
@@ -1116,7 +1122,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             const json& p = l.persona();
             const std::int64_t base = num(p, "vivoSeg", -1) >= 0 ? num(p, "vivoSeg") : num(p, "grabaSeg", -1);
             if (base < 0)
-                return traducir("nombres",
+                return traducir("oficio",
                                 "De esa persona no quedó el minuto: no se estaba grabando ni transmitiendo.");
             d["video"]["corre"] = num(a, "seg") - base;
         }
@@ -1125,7 +1131,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         if (a.contains("publicar")) {
             const std::string v = txt(a, "publicar");
             if (v != "nada" && v != "inicial" && v != "completo")
-                return traducir("nombres", "publicar: nada, inicial o completo.");
+                return traducir("oficio", "publicar: nada, inicial o completo.");
             o["publicar"] = v;
         }
         for (const char* k : {"escenaEntrega", "escenaSinImagen", "pagina"})
@@ -1144,9 +1150,9 @@ json archivo(const json& d, const std::string& cual, const Momento&) {
     if (cual == "planilla") {
         std::string t = "\xEF\xBB\xBF";
         for (const std::string& x :
-             {traducir("nombres", "Grupo"), traducir("nombres", "Nº"),
-              traducir("nombres", "Nombre como va a salir en pantalla"), traducir("nombres", "Cómo se dice"),
-              traducir("nombres", "Mención"), traducir("nombres", "¿Está bien escrito? Firma")})
+             {traducir("oficio", "Grupo"), traducir("oficio", "Nº"),
+              traducir("oficio", "Nombre como va a salir en pantalla"), traducir("oficio", "Cómo se dice"),
+              traducir("oficio", "Mención"), traducir("oficio", "¿Está bien escrito? Firma")})
             t += celda(x) + ";";
         t += "\r\n";
         for (const json& g : d["grupos"]) {
@@ -1155,14 +1161,14 @@ json archivo(const json& d, const std::string& cual, const Momento&) {
                 t += celda(txt(g, "titulo")) + ";" + std::to_string(++n) + ";" + celda(txt(p, "nombre")) +
                      ";" + celda(txt(p, "pronunciacion")) + ";" + celda(txt(p, "mencion")) + ";;\r\n";
         }
-        return {{"nombre", traducir("nombres", "Nombres para revisar") + ".csv"}, {"texto", t}};
+        return {{"nombre", traducir("oficio", "Nombres para revisar") + ".csv"}, {"texto", t}};
     }
     if (cual == "minutos") {
         std::string t = "\xEF\xBB\xBF";
         for (const std::string& x :
-             {traducir("nombres", "Grupo"), traducir("nombres", "Nombre"),
-              traducir("nombres", "Minuto en la grabación"), traducir("nombres", "Minuto en el video"),
-              traducir("nombres", "Enlace")})
+             {traducir("oficio", "Grupo"), traducir("oficio", "Nombre"),
+              traducir("oficio", "Minuto en la grabación"), traducir("oficio", "Minuto en el video"),
+              traducir("oficio", "Enlace")})
             t += celda(x) + ";";
         t += "\r\n";
         int n = 0;
@@ -1175,14 +1181,14 @@ json archivo(const json& d, const std::string& cual, const Momento&) {
                      ";" + (v < 0 ? "" : hms(v)) + ";" + celda(enlace(d, p)) + ";\r\n";
             }
         if (n == 0) return nullptr;
-        return {{"nombre", traducir("nombres", "Minuto de cada egresado") + ".csv"}, {"texto", t}};
+        return {{"nombre", traducir("oficio", "Minuto de cada egresado") + ".csv"}, {"texto", t}};
     }
     if (cual == "enlaces") {
         const std::string pagina = txt(d["opciones"], "pagina");
         if (pagina.empty()) return nullptr;
         std::string t = "\xEF\xBB\xBF";
-        for (const std::string& x : {traducir("nombres", "Grupo"), traducir("nombres", "Nombre"),
-                                     traducir("nombres", "Enlace para su familia")})
+        for (const std::string& x : {traducir("oficio", "Grupo"), traducir("oficio", "Nombre"),
+                                     traducir("oficio", "Enlace para su familia")})
             t += celda(x) + ";";
         t += "\r\n";
         for (const json& g : d["grupos"])
@@ -1192,7 +1198,7 @@ json archivo(const json& d, const std::string& cual, const Momento&) {
                          celda(pagina + (pagina.find('#') == std::string::npos ? "#p=" : "&p=") +
                                txt(p, "id")) +
                          ";\r\n";
-        return {{"nombre", traducir("nombres", "Enlace de cada familia") + ".csv"}, {"texto", t}};
+        return {{"nombre", traducir("oficio", "Enlace de cada familia") + ".csv"}, {"texto", t}};
     }
     return nullptr;
 }
@@ -1218,9 +1224,9 @@ json rotulos(const json& v) {
     } else {
         r.push_back({{"ocultar", "zocalo"}});
     }
-    // El locutor lee siempre lo mismo que se ve.
-    if (si(pr["opciones"], "locutor", true) && num(pr, "total") > 0)
-        r.push_back({{"prompter", pr["lectura"]}});
+    // El locutor lee siempre lo mismo que se ve. Hasta que se lo pasan, el atril tiene sus palabras de apertura.
+    if (si(pr["opciones"], "locutor", true) && si(pr, "atril") && num(pr, "total") > 0)
+        r.push_back({{"prompter", pr["lectura"]}, {"titulo", traducir("oficio", "Los nombres")}});
     return r;
 }
 
@@ -1244,6 +1250,7 @@ json acciones() {
         {"ordenar", "grupo: por apellido. En `cambios.supuestos`, de quiénes no se sabía cuál es"},
         {"grupo", "titulo, clase; con id lo cambia, con lugar lo mueve"},
         {"quitar_grupo", "id"},
+        {"atril", "si: pasa los nombres al teleprompter del locutor antes del primero (después van solos)"},
         {"siguiente", "nombra al que toca y lo pone en pantalla"},
         {"anterior", "se apretó de más: vuelve al de antes"},
         {"ocultar", "saca el nombre de la pantalla"},

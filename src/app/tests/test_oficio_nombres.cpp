@@ -228,6 +228,8 @@ void orden() {
 void el_locutor() {
     json d = tres();
     hacer(d, "editar", {{"id", id(d, "Bruno Sosa")}, {"pronunciacion", "SO-sa"}, {"mencion", "Escolta"}});
+    CHECK(rotulo(hacer(d, "revisar"), "prompter") == "", "preparar la lista no le pisa el discurso de apertura");
+    CHECK(rotulo(hacer(d, "atril"), "prompter") == lectura(d), "se le pasan los nombres antes del primero");
     Resultado r = hacer(d, "siguiente");
     const std::string t = rotulo(r, "prompter");
     CHECK(t == lectura(d), "le llega lo que hay");
@@ -243,6 +245,16 @@ void el_locutor() {
           "si no le cambia nada, no se le mueve el texto");
     hacer(d, "opciones", {{"locutor", false}});
     CHECK(rotulo(hacer(d, "siguiente"), "prompter") == "", "se puede apagar");
+}
+
+/// Lo que trae la plantilla: solo las escenas elegidas; lo demás sale de fábrica.
+void una_plantilla() {
+    json d = completar(nombres(), {{"grupos", json::array()},
+                                   {"opciones", {{"escenaEntrega", "Egresados"}, {"escenaSinImagen", "Plano general"}}}});
+    hacer(d, "pegar", {{"texto", "Ana Paz\nBruno Sosa"}});
+    CHECK(rotulo(hacer(d, "siguiente"), "escena") == "Egresados", "va a la escena de la entrega");
+    hacer(d, "editar", {{"id", id(d, "Bruno Sosa")}, {"imagen", "no"}});
+    CHECK(rotulo(hacer(d, "siguiente"), "escena") == "Plano general", "sin permiso, de lejos");
 }
 
 void el_minuto() {
@@ -332,6 +344,7 @@ int main() {
     llamar_y_faltar();
     orden();
     el_locutor();
+    una_plantilla();
     el_minuto();
     lo_publico();
     el_ensayo();

@@ -228,14 +228,14 @@
         },
         {
           "id": "atril",
-          "nombre": "Mirar lo que lee el locutor",
+          "nombre": "Darle los nombres al locutor",
           "quien": [
             "locutor",
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Abrir el teleprompter y ver que muestre a quien sigue y cómo se dice. Llevar igual la lista impresa, por si se apaga.",
-          "toca": "En «Nombres», «Opciones»: la llave «El locutor lee los nombres en el teleprompter».",
+          "que": "Cuando el locutor termina de repasar la apertura, probar que el teleprompter muestre a quien empieza, quién sigue y cómo se dice. Llevar igual la lista impresa, por si se apaga.",
+          "toca": "«Pasarle los nombres al locutor», a la derecha. Para la apertura, el guion vuelve a poner sus palabras.",
           "resultado": "El locutor lee lo mismo que va a salir en pantalla.",
           "comprueba": "El primer nombre del teleprompter es el que dice «Empieza por»."
         },

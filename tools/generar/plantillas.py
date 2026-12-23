@@ -417,9 +417,15 @@ def cierre():
 
 
 # --- Escenarios ----------------------------------------------------------------------
-def p(titulo, extra_escenas, bloques, padron=None, discursos=None):
+def p(titulo, extra_escenas, bloques, padron=None, discursos=None, oficio=None):
     return {"titulo_evento": T(titulo), "escenas": extra_escenas, "bloques": bloques, "padron": padron or [],
+            "oficio": oficio,
             "discursos": {k: T(v) for k, v in (discursos or {}).items()}}
+
+
+def nombres_del_acto():
+    """La lista de nombres vacía (src/app/oficio/Nombres.cpp), con las escenas de la entrega ya elegidas."""
+    return {"nombres": {"grupos": [], "opciones": {"escenaEntrega": T("Egresados"), "escenaSinImagen": T("Plano general")}}}
 
 
 # Los papeles del padrón (evento/Padron): orador, panelista, publico, prensa, staff.
@@ -552,14 +558,15 @@ def escenarios():
     E["acto"] = p("‹Acto›", [
         escena("Escenario", [camara(), zocalo(),
                              fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
-        escena("Egresados", [camara(), zocalo()])], [
+        escena("Egresados", [camara(), zocalo()]),
+        escena("Plano general", [camara(), zocalo()])], [
         apertura("‹Acto›"),
         bloque("Himno y banderas", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
         bloque("Palabras de autoridades", [c_zocalo("‹Autoridad 1›", "‹Cargo›"), c_nota("Discurso", 600),
                                            c_zocalo("‹Autoridad 2›", "‹Cargo›"), c_nota("Discurso", 600)]),
-        bloque("Entrega", [c_escena("Egresados"), c_zocalo("‹Egresado 1›", "‹Carrera›"),
-                           c_zocalo("‹Egresado 2›", "‹Carrera›"), c_nota("Entrega de diplomas", 1800)]),
-        cierre()], gente(20, "egresado", prefijo="Egresado"))
+        bloque("Entrega", [c_escena("Egresados"),
+                           c_nota("A la derecha, «Empezar la entrega»: cada nombre sale de la lista", 1800)]),
+        cierre()], oficio=nombres_del_acto())
     E["ceremonia"] = p("‹Ceremonia›", [
         escena("Altar", [camara()]),
         escena("Letra", [camara(), grafico("Letra", "letra", (0.05, 0.70))])], [
@@ -706,15 +713,17 @@ def escenarios():
     E["colacion"] = p("‹Colación de grado›", [
         escena("Escenario", [camara(), zocalo(), fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
         escena("Egresados", [camara(), zocalo()]),
+        escena("Plano general", [camara(), zocalo()]),  # para quien no tiene permiso de imagen
         escena("Fotos", [fondo(), pdf()])], [
         apertura("‹Colación de grado›"),
         bloque("Banderas e Himno", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
         bloque("Palabras", [c_escena("Escenario"), c_zocalo("‹Directora o director›", "‹Cargo›"), c_nota("Discurso", 420),
                             c_zocalo("‹Egresado que habla›", "‹Curso›"), c_nota("Palabras de los egresados", 300)]),
-        bloque("Entrega de diplomas", [c_escena("Egresados"), c_placa("Entrega de diplomas", "‹Curso y año›")] +
-               [c for i in range(1, 6) for c in (c_zocalo("‹Egresado %d›" % i, "‹Curso›"), c_nota("Entrega y foto", 40))]),
+        # Un solo momento: los nombres salen de la lista (Studio.oficio, tipo «nombres»), no del guion.
+        bloque("Entrega de diplomas", [c_escena("Egresados"), c_placa("Entrega de diplomas", "‹Curso y año›"),
+                                       c_nota("A la derecha, «Empezar la entrega»: cada nombre sale de la lista", 1500)]),
         bloque("Recuerdos", [c_escena("Fotos", "Las fotos del curso"), c_nota("Pasar las fotos con música", 300)]),
-        cierre()], gente(5, "egresado", prefijo="Egresado"))
+        cierre()], oficio=nombres_del_acto())
     E["torneo"] = p("‹Torneo›", [
         escena("Cancha", [camara(), grafico("Marcador", "marcador", (0.02, 0.03), al_abrir=True,
                                             valores={"local": "‹LOC›", "visitante": "‹VIS›", "tiempo": "1T"})]),
@@ -926,6 +935,8 @@ def escribir(dest, meta, esc):
                    "titulo": T(t)} for i, t in enumerate(ORDEN_DEL_DIA[meta["id"]])]
         json.dump({"puntos": puntos, "tramos": []}, open(os.path.join(dest, "Config", "orden-del-dia.json"), "w"),
                   ensure_ascii=False, indent=1)
+    if esc["oficio"]:
+        json.dump(esc["oficio"], open(os.path.join(dest, "Config", "oficio.json"), "w"), ensure_ascii=False, indent=1)
     if os.path.isdir(EXTENSIONES):
         shutil.copytree(EXTENSIONES, os.path.join(dest, "Extensiones"))
     ev = os.path.join(dest, "Eventos", carpeta_evento(titulo))

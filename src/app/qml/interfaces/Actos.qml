@@ -12,7 +12,8 @@ Guiada {
         const e = entrega
         if (e.van > 0 && e.siguiente) {
             const n = e.siguiente.nombre
-            return { texto: qsTr("Nombrar a %1").arg(n.length > 28 ? n.slice(0, 27) + "…" : n), icono: "→", activo: true, hace: () => Studio.oficio.hacer("siguiente", {}) }
+            return { texto: qsTr("Nombrar a %1").arg(n.length > 28 ? n.slice(0, 27) + "…" : n), icono: "→", activo: true, hace: () => Studio.oficio.hacer("siguiente", {}),
+                     anterior: () => Studio.oficio.hacer("anterior", {}) }
         }
         if (e.van > 0 && e.actual)
             return { texto: qsTr("Terminar la entrega"), icono: "✓", activo: true,
