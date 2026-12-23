@@ -26,7 +26,7 @@ Bloque {
             required property real volumeDb
             width: lista.width
             height: cuerpo.implicitHeight + 18
-            radius: 12
+            radius: Theme.redondeo(12)
             color: Theme.velo(0.05)
             ColumnLayout {
                 id: cuerpo

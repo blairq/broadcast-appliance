@@ -61,7 +61,7 @@ Bloque {
                     readonly property var p: raiz.puntos[index]
                     width: lista.width
                     height: cuerpo.implicitHeight + 18
-                    radius: 12
+                    radius: Theme.redondeo(12)
                     color: Theme.velo(0.05)
                     Accessible.role: Accessible.StaticText
                     Accessible.name: p.que + ". " + (p.bien ? qsTr("Listo") : p.como)

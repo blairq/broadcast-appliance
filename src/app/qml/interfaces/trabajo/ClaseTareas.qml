@@ -38,7 +38,7 @@ Bloque {
         leftPadding: 12; rightPadding: 12
         color: Theme.text; placeholderTextColor: Theme.textDim
         font { family: Theme.font; pixelSize: 14 }
-        background: Rectangle { radius: 12; color: Theme.hueco(0.3); border.color: parent.activeFocus ? Theme.accent : Theme.glassBorder }
+        background: Rectangle { radius: Theme.redondeo(12); color: Theme.hueco(0.3); border.color: parent.activeFocus ? Theme.accent : Theme.glassBorder }
         Accessible.name: placeholderText
     }
     // Lo que se está escribiendo no se pisa si llega un dato nuevo.
@@ -73,7 +73,7 @@ Bloque {
                     required property var modelData
                     width: lista.width
                     height: cuerpo.implicitHeight + 16
-                    radius: 12
+                    radius: Theme.redondeo(12)
                     color: Theme.velo(0.05)
                     RowLayout {
                         id: cuerpo

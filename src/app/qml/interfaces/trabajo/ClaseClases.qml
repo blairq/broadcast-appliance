@@ -48,7 +48,7 @@ Bloque {
             readonly property bool copiando: raiz.copiar === modelData.nombre
             width: lista.width
             height: cuerpo.implicitHeight + 22
-            radius: 14
+            radius: Theme.redondeo(14)
             color: modelData.activa ? Qt.alpha(Theme.accent, 0.12) : Theme.velo(0.05)
             border.color: modelData.activa ? Theme.accent : "transparent"
             ColumnLayout {
@@ -77,7 +77,7 @@ Bloque {
                         id: nombre
                         Layout.fillWidth: true
                         color: Theme.text; font { family: Theme.font; pixelSize: 15 }
-                        background: Rectangle { radius: 12; color: Theme.hueco(0.3); border.color: nombre.activeFocus ? Theme.accent : Theme.glassBorder }
+                        background: Rectangle { radius: Theme.redondeo(12); color: Theme.hueco(0.3); border.color: nombre.activeFocus ? Theme.accent : Theme.glassBorder }
                         leftPadding: 12; rightPadding: 12; implicitHeight: 38
                         Accessible.name: qsTr("El nombre de la copia")
                         onAccepted: raiz.crear(fila.modelData, text)

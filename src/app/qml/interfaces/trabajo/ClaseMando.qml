@@ -98,8 +98,8 @@ Bloque {
                             Text { text: opcion.modelData.votos; color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
                         }
                         Rectangle {
-                            Layout.fillWidth: true; implicitHeight: 8; radius: 4; color: Theme.velo(0.12)
-                            Rectangle { width: parent.width * opcion.modelData.votos / raiz.total; height: 8; radius: 4; color: Theme.accent }
+                            Layout.fillWidth: true; implicitHeight: 8; radius: Theme.redondeo(4); color: Theme.velo(0.12)
+                            Rectangle { width: parent.width * opcion.modelData.votos / raiz.total; height: 8; radius: Theme.redondeo(4); color: Theme.accent }
                         }
                     }
                 }

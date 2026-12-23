@@ -84,7 +84,7 @@ Bloque {
                 color: Theme.text; placeholderTextColor: Theme.textFaint
                 placeholderText: qsTr("Acosta, Lucía\nBenítez, Tomás\n…")
                 font { family: Theme.font; pixelSize: 15 }
-                background: Rectangle { radius: 12; color: Theme.hueco(0.3); border.color: pegado.activeFocus ? Theme.accent : Theme.glassBorder }
+                background: Rectangle { radius: Theme.redondeo(12); color: Theme.hueco(0.3); border.color: pegado.activeFocus ? Theme.accent : Theme.glassBorder }
                 Accessible.name: qsTr("La lista del curso")
             }
         }
@@ -110,7 +110,7 @@ Bloque {
             required property string modelData
             Layout.fillWidth: true
             implicitHeight: 50
-            radius: 12
+            radius: Theme.redondeo(12)
             color: Qt.alpha(Theme.amber, 0.16)
             RowLayout {
                 anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
@@ -145,7 +145,7 @@ Bloque {
             readonly property bool casa: vino && raiz.deCasa(modelData)
             width: ListView.view.width
             height: 48
-            radius: 12
+            radius: Theme.redondeo(12)
             color: vino ? Qt.alpha(Theme.ok, 0.14) : Theme.velo(0.04)
             RowLayout {
                 anchors { fill: parent; leftMargin: 14; rightMargin: 12 }
