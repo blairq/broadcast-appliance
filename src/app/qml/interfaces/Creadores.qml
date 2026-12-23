@@ -5,8 +5,20 @@ import QtQuick
 Guiada {
     inicio: ({
         arte: "Creadores", ancha: true, letra: "Rubik-Bold", texto: "Rubik",
-        color: { fondo: "#101218", tinta: "#f5f6fa", tenue: "#a9afc0", principal: "#1b1f2a", sobrePrincipal: "#f5f6fa",
-                 acento: "#ff4d8d", sobreAcento: "#1a0410", tarjeta: "#1b1f2a", linea: "#31374a" },
+        temas: [
+            { id: "estudio", nombre: qsTr("Estudio"),
+              color: { fondo: "#101218", tinta: "#f5f6fa", tenue: "#a9afc0", principal: "#1b1f2a", sobrePrincipal: "#f5f6fa",
+                       acento: "#ff4d8d", sobreAcento: "#1a0410", tarjeta: "#1b1f2a", linea: "#31374a" } },
+            { id: "arcade", nombre: qsTr("Arcade"),
+              color: { fondo: "#120c26", tinta: "#f4f0ff", tenue: "#afa5cf", principal: "#2a1a5e", sobrePrincipal: "#f6f2ff",
+                       acento: "#3df0d0", sobreAcento: "#04231d", tarjeta: "#1d1439", linea: "#3c2c6b" } },
+            { id: "claro", nombre: qsTr("Claro"),
+              color: { fondo: "#ffffff", tinta: "#17181f", tenue: "#5d606c", principal: "#f0eef6", sobrePrincipal: "#17181f",
+                       acento: "#d6246a", sobreAcento: "#ffffff", tarjeta: "#f6f5fa", linea: "#dfdde8" } },
+            { id: "lava", nombre: qsTr("Lava"),
+              color: { fondo: "#180d0a", tinta: "#fff2ec", tenue: "#cbaba0", principal: "#3d1a10", sobrePrincipal: "#fff2ec",
+                       acento: "#ff7a2f", sobreAcento: "#230c02", tarjeta: "#27150f", linea: "#51291c" } }
+        ],
         titulo: qsTr("¿Qué sale hoy?"), bajada: qsTr("Elegí, probá y salí en vivo."),
         empezar: qsTr("Salir en vivo"), guardados: qsTr("Tus programas"), enBlanco: qsTr("Programa en blanco"),
         pedido: qsTr("Armá el próximo capítulo igual que el último"),
@@ -15,6 +27,11 @@ Guiada {
             "streaming-juegos": [qsTr("Juego"), qsTr("Partida, cámara y chat")],
             "entrevista": [qsTr("Podcast con invitado"), qsTr("Charla con buen audio y video para redes")]
         }
+    })
+    trabajo: ({
+        centro: ["Programa"], abajo: "Escenas", derecha: ["Chat"],
+        empezar: qsTr("Empezar"), seguir: qsTr("Repetir la jugada"), principal: "repetir",
+        pedido: qsTr("Marcá los momentos graciosos")
     })
     pasos: [
         { titulo: qsTr("Preparar"),

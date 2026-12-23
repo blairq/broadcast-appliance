@@ -171,7 +171,7 @@ Item {
                         required property string modelData
                         implicitWidth: 24; implicitHeight: 24; radius: 12; color: modelData
                         border.width: (raiz.col.acento || "") === modelData ? 3 : 1
-                        border.color: (raiz.col.acento || "") === modelData ? Theme.text : Qt.rgba(1, 1, 1, 0.2)
+                        border.color: (raiz.col.acento || "") === modelData ? Theme.text : Theme.velo(0.2)
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: raiz.colores("acento", parent.modelData) }
                     }
                 }
@@ -196,7 +196,7 @@ Item {
                         Rectangle {
                             implicitWidth: 20; implicitHeight: 20; radius: 4
                             color: raiz.col[parent.modelData.clave] || "transparent"
-                            border.color: Qt.rgba(1, 1, 1, 0.25)
+                            border.color: Theme.velo(0.25)
                         }
                         Text { text: parent.modelData.nombre; color: Theme.textDim; font.pixelSize: 12; Layout.preferredWidth: 120 }
                         TextField {

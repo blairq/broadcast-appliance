@@ -53,7 +53,7 @@ Item {
                 height: 40
                 radius: 8
                 color: index === pp.est.indice && pp.est.reproduciendo ? Qt.rgba(1, 0.23, 0.19, 0.18)
-                       : ListView.isCurrentItem ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.03)
+                       : ListView.isCurrentItem ? Theme.velo(0.08) : Theme.velo(0.03)
                 MouseArea { anchors.fill: parent; onClicked: lista.currentIndex = index; onDoubleClicked: pp.pl.controlUi("play", index) }
                 RowLayout {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 6 }

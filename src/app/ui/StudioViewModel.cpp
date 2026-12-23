@@ -169,6 +169,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     }
     // La configuración chica que se guarda (modelo): se lee una vez, acá.
     interfaz_ = std::make_unique<config::InterfazConfig>(rt.dataRoot());
+    interfazEquipo_ = std::make_unique<config::InterfazConfig>(ba::platform::dataRoot(), "interfaz-equipo.json");
     // El arranque, medido: cada etapa que tarde más de 150 ms queda en el registro
     // (la interfaz tardaba ~12 s en aparecer y no se sabía en qué).
     QElapsedTimer relojArranque;
@@ -1162,7 +1163,7 @@ StudioViewModel::~StudioViewModel() {
 
 QVariant StudioViewModel::uiValor(const QString& clave, const QVariant& porDefecto) const {
     // El archivo es del modelo (config::InterfazConfig); acá solo se convierte a QVariant.
-    const nlohmann::json v = interfaz_->valor(clave.toStdString());
+    const nlohmann::json v = interfazDe(clave).valor(clave.toStdString());
     if (v.is_number_integer()) return QVariant::fromValue(v.get<long long>());
     if (v.is_number()) return v.get<double>();
     if (v.is_boolean()) return v.get<bool>();
@@ -1179,7 +1180,7 @@ void StudioViewModel::uiGuardar(const QString& clave, const QVariant& valor) {
         case QMetaType::Double: v = valor.toDouble(); break;
         default: v = valor.toString().toStdString(); break;
     }
-    interfaz_->guardar(clave.toStdString(), v);
+    interfazDe(clave).guardar(clave.toStdString(), v);
 }
 
 double StudioViewModel::programPeakL() const { return rt_.niveles().programa({}).first; }

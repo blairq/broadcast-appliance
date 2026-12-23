@@ -207,7 +207,7 @@ ScrollView {
                             // El acento del TEMA del evento (TemaEventoViewModel): uno solo para todas las páginas.
                             readonly property bool elegido: ((Studio.temaEvento.resuelto.colores || {}).acento || "") === modelData
                             border.width: elegido ? 3 : 1
-                            border.color: elegido ? Theme.text : Qt.rgba(1, 1, 1, 0.2)
+                            border.color: elegido ? Theme.text : Theme.velo(0.2)
                             MouseArea {
                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                 onClicked: {

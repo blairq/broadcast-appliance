@@ -47,7 +47,7 @@ ScrollView {
         Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 70
-            Rectangle { anchors.fill: parent; radius: 4; color: Qt.rgba(1, 1, 1, 0.03) }
+            Rectangle { anchors.fill: parent; radius: 4; color: Theme.velo(0.03) }
             Row {
                 anchors { fill: parent; margins: 4 }
                 spacing: 4

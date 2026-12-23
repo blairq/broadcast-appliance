@@ -138,7 +138,7 @@ Item {
                     width: 86; height: 50; radius: 8
                     readonly property bool hablando: !!root.bst.al_aire && root.bst.al_aire.id === modelData.id
                     readonly property bool enFila: (root.bst.cola || []).some(x => x.id === modelData.id)
-                    color: hablando ? Qt.rgba(0.94, 0.27, 0.27, 0.35) : enFila ? Qt.rgba(1, 0.6, 0.1, 0.25) : Qt.rgba(1, 1, 1, 0.06)
+                    color: hablando ? Qt.rgba(0.94, 0.27, 0.27, 0.35) : enFila ? Qt.rgba(1, 0.6, 0.1, 0.25) : Theme.velo(0.06)
                     border.color: hablando ? Theme.live : !modelData.validado_por ? Theme.warn : "transparent"
                     ColumnLayout {
                         anchors.centerIn: parent

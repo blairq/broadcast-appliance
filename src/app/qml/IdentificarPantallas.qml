@@ -65,7 +65,7 @@ Item {
                 width: Math.min(parent.width * 0.5, 520)
                 height: width * 0.62
                 radius: 28
-                color: Qt.rgba(1, 0.42, 0.17, 0.92)
+                color: Qt.alpha(Theme.accent, 0.92)
                 Column {
                     anchors.centerIn: parent
                     spacing: 6
@@ -87,7 +87,7 @@ Item {
                         text: cartel.modelData.principal
                               ? qsTr("%1 × %2   ·   principal").arg(cartel.modelData.ancho).arg(cartel.modelData.alto)
                               : cartel.modelData.ancho + " × " + cartel.modelData.alto
-                        color: Qt.rgba(1, 1, 1, 0.8)
+                        color: Theme.velo(0.8)
                         font { family: Theme.font; pixelSize: 15 }
                     }
                 }

@@ -5,8 +5,20 @@ import QtQuick
 Guiada {
     inicio: ({
         arte: "Deportes", ancha: true, letra: "SairaCondensed-Bold", texto: "Saira",
-        color: { fondo: "#ffffff", tinta: "#0c2416", tenue: "#48604f", principal: "#137a3e", sobrePrincipal: "#ffffff",
-                 acento: "#ffe14a", sobreAcento: "#0c2416", tarjeta: "#eff7f1", linea: "#cfe3d5" },
+        temas: [
+            { id: "cancha", nombre: qsTr("Cancha"),
+              color: { fondo: "#ffffff", tinta: "#0c2416", tenue: "#48604f", principal: "#137a3e", sobrePrincipal: "#ffffff",
+                       acento: "#ffe14a", sobreAcento: "#0c2416", tarjeta: "#eff7f1", linea: "#cfe3d5" } },
+            { id: "ladrillo", nombre: qsTr("Polvo de ladrillo"),
+              color: { fondo: "#fffcfa", tinta: "#2e160c", tenue: "#6d5347", principal: "#b5502a", sobrePrincipal: "#fff5ef",
+                       acento: "#ffd84d", sobreAcento: "#2e1f02", tarjeta: "#faf0ea", linea: "#ecd6ca" } },
+            { id: "azul", nombre: qsTr("Cancha azul"),
+              color: { fondo: "#fbfdff", tinta: "#0c2136", tenue: "#4a6076", principal: "#0f62a8", sobrePrincipal: "#f2f9ff",
+                       acento: "#ffd23f", sobreAcento: "#1f1902", tarjeta: "#edf5fc", linea: "#cbdff0" } },
+            { id: "estadio", nombre: qsTr("Estadio de noche"),
+              color: { fondo: "#0a1410", tinta: "#eef7f1", tenue: "#9db8a9", principal: "#14402b", sobrePrincipal: "#effaf3",
+                       acento: "#c8f542", sobreAcento: "#131c02", tarjeta: "#11211a", linea: "#264536" } }
+        ],
         titulo: qsTr("¿Quién juega hoy?"), bajada: qsTr("Marcador, tiempo y cámaras, a mano."),
         empezar: qsTr("Transmitir"), guardados: qsTr("Tus partidos"), enBlanco: qsTr("Partido en blanco"),
         pedido: qsTr("Cargá los equipos y los números de las camisetas"),
@@ -14,6 +26,12 @@ Guiada {
         plantillas: {
             "deportivo": [qsTr("Partido"), qsTr("Marcador, tiempo, relato y repeticiones")]
         }
+    })
+    trabajo: ({
+        centro: ["Programa"], abajo: "Escenas", derecha: ["Marcador", "Momentos"],
+        titulos: { Momentos: qsTr("El partido") },
+        empezar: qsTr("Empezar el partido"), seguir: qsTr("Repetición"), principal: "repetir",
+        pedido: qsTr("Entró el 14 por el 9 en Unión Sur")
     })
     pasos: [
         { titulo: qsTr("Preparar"),

@@ -5,8 +5,20 @@ import QtQuick
 Guiada {
     inicio: ({
         arte: "Actos", ancha: false, letra: "Lora-Bold", texto: "Mulish",
-        color: { fondo: "#ffffff", tinta: "#12304a", tenue: "#4b657b", principal: "#8accf2", sobrePrincipal: "#0d2a42",
-                 acento: "#f3b61f", sobreAcento: "#12304a", tarjeta: "#eef7fd", linea: "#cfe5f4" },
+        temas: [
+            { id: "patio", nombre: qsTr("Patio"),
+              color: { fondo: "#ffffff", tinta: "#12304a", tenue: "#4b657b", principal: "#8accf2", sobrePrincipal: "#0d2a42",
+                       acento: "#f3b61f", sobreAcento: "#12304a", tarjeta: "#eef7fd", linea: "#cfe5f4" } },
+            { id: "otono", nombre: qsTr("Otoño"),
+              color: { fondo: "#fffbf6", tinta: "#33200f", tenue: "#6f5a49", principal: "#e2a35c", sobrePrincipal: "#331d08",
+                       acento: "#2f5d50", sobreAcento: "#f7fdfa", tarjeta: "#fbf1e4", linea: "#ebd7bd" } },
+            { id: "primavera", nombre: qsTr("Primavera"),
+              color: { fondo: "#fdfefb", tinta: "#1d3320", tenue: "#55694f", principal: "#a5d49a", sobrePrincipal: "#17301b",
+                       acento: "#d9518a", sobreAcento: "#1f0511", tarjeta: "#f0f8ec", linea: "#d3e7ca" } },
+            { id: "gala", nombre: qsTr("Gala"),
+              color: { fondo: "#101a2b", tinta: "#f2f5fa", tenue: "#a9b6ca", principal: "#1e365f", sobrePrincipal: "#f4f7fc",
+                       acento: "#e7c56a", sobreAcento: "#201804", tarjeta: "#18253a", linea: "#2f4263" } }
+        ],
         titulo: qsTr("¿Qué acto toca?"), bajada: qsTr("El himno, la bandera y cada nombre, en su momento."),
         empezar: qsTr("Preparar un acto"), guardados: qsTr("Tus actos"), enBlanco: qsTr("Acto en blanco"),
         pedido: qsTr("Armá la colación con la lista de egresados"),
@@ -14,6 +26,12 @@ Guiada {
         plantillas: {
             "acto": [qsTr("Acto o colación"), qsTr("Himno, bandera, discursos y nombres en pantalla")]
         }
+    })
+    trabajo: ({
+        izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Laminas"],
+        titulos: { Momentos: qsTr("El acto"), Laminas: qsTr("Nombres y fotos") },
+        empezar: qsTr("Empezar el acto"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        pedido: qsTr("Agregá a un egresado que falta en la lista")
     })
     pasos: [
         { titulo: qsTr("Preparar"),

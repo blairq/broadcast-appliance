@@ -23,8 +23,8 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: col.implicitHeight + 24
     radius: Theme.radiusSmall
-    color: Qt.rgba(1, 1, 1, 0.03)
-    border.color: sec.resaltado.a > 0 ? sec.resaltado : Qt.rgba(1, 1, 1, 0.08)
+    color: Theme.velo(0.03)
+    border.color: sec.resaltado.a > 0 ? sec.resaltado : Theme.velo(0.08)
     border.width: sec.resaltado.a > 0 ? 2 : 1
 
     ColumnLayout {

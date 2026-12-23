@@ -5,8 +5,20 @@ import QtQuick
 Guiada {
     inicio: ({
         arte: "Conferencias", ancha: false, letra: "Sora-Bold", texto: "Sora",
-        color: { fondo: "#05262c", tinta: "#eefafa", tenue: "#a5c6ca", principal: "#0a3d46", sobrePrincipal: "#eefafa",
-                 acento: "#ff8fb1", sobreAcento: "#2a0714", tarjeta: "#0c3a42", linea: "#1e535c" },
+        temas: [
+            { id: "escenario", nombre: qsTr("Escenario"),
+              color: { fondo: "#05262c", tinta: "#eefafa", tenue: "#a5c6ca", principal: "#0a3d46", sobrePrincipal: "#eefafa",
+                       acento: "#ff8fb1", sobreAcento: "#2a0714", tarjeta: "#0c3a42", linea: "#1e535c" } },
+            { id: "auditorio", nombre: qsTr("Auditorio"),
+              color: { fondo: "#fbfbfd", tinta: "#171c38", tenue: "#575d7a", principal: "#243170", sobrePrincipal: "#f3f5ff",
+                       acento: "#ff8261", sobreAcento: "#2a0d05", tarjeta: "#f0f2fa", linea: "#d8dcee" } },
+            { id: "neon", nombre: qsTr("Neón"),
+              color: { fondo: "#0c0a16", tinta: "#f3f0ff", tenue: "#aaa3c8", principal: "#251a4d", sobrePrincipal: "#f4f0ff",
+                       acento: "#5ef0c0", sobreAcento: "#05241a", tarjeta: "#171230", linea: "#332957" } },
+            { id: "papel", nombre: qsTr("Papel"),
+              color: { fondo: "#fdf8f0", tinta: "#22333b", tenue: "#5d6a70", principal: "#c4481f", sobrePrincipal: "#fff9f3",
+                       acento: "#22333b", sobreAcento: "#fdf8f0", tarjeta: "#f7eddd", linea: "#e6d6bf" } }
+        ],
         titulo: qsTr("¿Qué vas a presentar?"), bajada: qsTr("Oradores, láminas y preguntas del público, en orden."),
         empezar: qsTr("Empezar un evento"), guardados: qsTr("Tus eventos"), enBlanco: qsTr("Evento en blanco"),
         pedido: qsTr("Prepará un panel con tres invitados y 15 minutos de preguntas"),
@@ -17,6 +29,12 @@ Guiada {
             "webinar": [qsTr("Webinar"), qsTr("Online, con inscriptos")],
             "lanzamiento": [qsTr("Lanzamiento"), qsTr("Video, anuncio y prensa")]
         }
+    })
+    trabajo: ({
+        centro: ["Programa"], abajo: "Escenas", derecha: ["Preguntas", "Laminas"],
+        titulos: { Preguntas: qsTr("Preguntas del público") },
+        empezar: qsTr("Empezar el evento"), seguir: qsTr("Siguiente lámina"), principal: "lamina",
+        pedido: qsTr("Avisale al orador que le quedan 5 minutos")
     })
     pasos: [
         { titulo: qsTr("Preparar"),

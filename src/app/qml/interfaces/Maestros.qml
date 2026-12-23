@@ -5,8 +5,20 @@ import QtQuick
 Guiada {
     inicio: ({
         arte: "Maestros", ancha: false, letra: "Baloo2-Bold", texto: "Nunito",
-        color: { fondo: "#ffffff", tinta: "#14213d", tenue: "#51607d", principal: "#1d56c9", sobrePrincipal: "#ffffff",
-                 acento: "#ffc93c", sobreAcento: "#14213d", tarjeta: "#eef3fd", linea: "#d3def5" },
+        temas: [
+            { id: "recreo", nombre: qsTr("Recreo"),
+              color: { fondo: "#ffffff", tinta: "#14213d", tenue: "#51607d", principal: "#1d56c9", sobrePrincipal: "#ffffff",
+                       acento: "#ffc93c", sobreAcento: "#14213d", tarjeta: "#eef3fd", linea: "#d3def5" } },
+            { id: "pizarron", nombre: qsTr("Pizarrón"),
+              color: { fondo: "#0f221d", tinta: "#f1f7f3", tenue: "#a9c2b7", principal: "#17493d", sobrePrincipal: "#f4fbf7",
+                       acento: "#ffd166", sobreAcento: "#1c1a0c", tarjeta: "#17332b", linea: "#2a5145" } },
+            { id: "cuaderno", nombre: qsTr("Cuaderno"),
+              color: { fondo: "#fffaf0", tinta: "#2a2320", tenue: "#6b5d55", principal: "#c8452f", sobrePrincipal: "#fff8ef",
+                       acento: "#1d4e89", sobreAcento: "#ffffff", tarjeta: "#fbf0df", linea: "#ead9c0" } },
+            { id: "noche", nombre: qsTr("Noche"),
+              color: { fondo: "#0e1424", tinta: "#eef2fb", tenue: "#a6b1ca", principal: "#1d2f5e", sobrePrincipal: "#f2f5fd",
+                       acento: "#ffc93c", sobreAcento: "#14213d", tarjeta: "#182138", linea: "#2c3a5e" } }
+        ],
         titulo: qsTr("¿Qué clase vas a dar hoy?"), bajada: qsTr("Elegí una y arrancá. Lo demás ya está armado."),
         empezar: qsTr("Empezar una clase"), guardados: qsTr("Tus clases"), enBlanco: qsTr("Clase en blanco"),
         pedido: qsTr("Armá una clase de 40 minutos sobre la célula"),
@@ -15,6 +27,12 @@ Guiada {
             "clase-hibrida": [qsTr("Clase híbrida"), qsTr("Alumnos en el aula y en su casa")],
             "webinar": [qsTr("Clase o charla online"), qsTr("Con inscriptos, preguntas y material")]
         }
+    })
+    trabajo: ({
+        centro: ["Programa"], abajo: "Escenas", derecha: ["Remotos", "Preguntas"],
+        titulos: { Remotos: qsTr("En casa") },
+        empezar: qsTr("Empezar la clase"), seguir: qsTr("Siguiente lámina"), principal: "lamina",
+        pedido: qsTr("Mostrá otro ejemplo con una torta")
     })
     pasos: [
         { titulo: qsTr("Preparar"),

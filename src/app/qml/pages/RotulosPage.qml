@@ -33,7 +33,7 @@ Rectangle {
             }
             Rectangle {
                 radius: 4
-                color: Qt.rgba(1, 1, 1, 0.07)
+                color: Theme.velo(0.07)
                 implicitWidth: esc.implicitWidth + 16
                 implicitHeight: 22
                 Text {
@@ -110,7 +110,7 @@ Rectangle {
                                     Layout.preferredWidth: 8
                                     Layout.preferredHeight: 8
                                     radius: 4
-                                    color: tarjeta.modelData.enAire ? Theme.live : Qt.rgba(1, 1, 1, 0.2)
+                                    color: tarjeta.modelData.enAire ? Theme.live : Theme.velo(0.2)
                                 }
                                 Text {
                                     text: tarjeta.modelData.fuente
@@ -282,7 +282,7 @@ Rectangle {
                                         Layout.preferredWidth: 8
                                         Layout.preferredHeight: 8
                                         radius: 4
-                                        color: !vin.modelData.activo ? Qt.rgba(1, 1, 1, 0.2)
+                                        color: !vin.modelData.activo ? Theme.velo(0.2)
                                              : vin.modelData.problema !== "" ? Theme.live
                                              : vin.modelData.fuenteExiste ? Theme.ok : Theme.textDim
                                     }
@@ -380,7 +380,7 @@ Rectangle {
                 Layout.preferredWidth: 300
                 Layout.preferredHeight: 300
                 radius: 12
-                color: qrDlg.url !== "" ? "white" : Qt.rgba(1, 1, 1, 0.05)
+                color: qrDlg.url !== "" ? "white" : Theme.velo(0.05)
                 ImagenQr {
                     anchors.fill: parent
                     anchors.margins: 12

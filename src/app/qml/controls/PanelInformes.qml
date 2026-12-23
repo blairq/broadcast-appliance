@@ -89,7 +89,7 @@ ColumnLayout {
                     wrapMode: TextEdit.Wrap
                     color: Theme.text
                     text: inf.m && inf.elegida !== "" ? (inf.m.vistas[inf.elegida] || "") : ""
-                    background: Rectangle { color: Qt.rgba(1, 1, 1, 0.03); radius: 8; border.color: Theme.glassBorder }
+                    background: Rectangle { color: Theme.velo(0.03); radius: 8; border.color: Theme.glassBorder }
                 }
             }
         }
@@ -161,7 +161,7 @@ ColumnLayout {
                         wrapMode: TextEdit.Wrap
                         color: Theme.text
                         selectByMouse: true
-                        background: Rectangle { color: Qt.rgba(1, 1, 1, 0.03); radius: 8; border.color: Theme.glassBorder }
+                        background: Rectangle { color: Theme.velo(0.03); radius: 8; border.color: Theme.glassBorder }
                         // Lo guardado de la elegida; al cambiar de plantilla (o si la cambió el asistente) se recarga.
                         function cargar() { guardado = inf.m && inf.elegida !== "" ? inf.m.textoUi(inf.elegida) : ""; text = guardado }
                         Component.onCompleted: cargar()

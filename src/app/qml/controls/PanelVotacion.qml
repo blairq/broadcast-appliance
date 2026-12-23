@@ -70,7 +70,7 @@ Item {
             Layout.preferredHeight: enCurso.implicitHeight + 24
             visible: raiz.hay
             radius: Theme.radiusSmall
-            color: Qt.rgba(1, 1, 1, 0.04)
+            color: Theme.velo(0.04)
             border.color: raiz.abierta ? Theme.live : Theme.glassBorder
 
             ColumnLayout {
@@ -136,7 +136,7 @@ Item {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 8
                             radius: 4
-                            color: Qt.rgba(0, 0, 0, 0.35)
+                            color: Theme.hueco(0.35)
                             Rectangle {
                                 width: parent.width * (barra.modelData.votos / barra.total)
                                 height: parent.height
@@ -208,7 +208,7 @@ Item {
             Layout.fillWidth: true
             implicitHeight: nueva.implicitHeight + 28
             radius: Theme.radiusSmall
-            color: Qt.rgba(1, 1, 1, 0.03)
+            color: Theme.velo(0.03)
             border.color: Theme.glassBorder
 
             ColumnLayout {

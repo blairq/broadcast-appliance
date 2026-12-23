@@ -44,7 +44,7 @@ Dialog {
             Layout.preferredWidth: 300
             Layout.preferredHeight: 300
             radius: 12
-            color: qrDlg.url !== "" ? "white" : Qt.rgba(1, 1, 1, 0.05)
+            color: qrDlg.url !== "" ? "white" : Theme.velo(0.05)
             ImagenQr {
                 anchors.fill: parent
                 anchors.margins: 12

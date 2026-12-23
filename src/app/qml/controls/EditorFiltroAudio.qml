@@ -198,7 +198,7 @@ Popup {
                 font.family: Theme.mono
                 wrapMode: TextEdit.Wrap
                 onEditingFinished: ed.parametros = text
-                background: Rectangle { color: Qt.rgba(1, 1, 1, 0.05); radius: 4 }
+                background: Rectangle { color: Theme.velo(0.05); radius: 4 }
             }
             RowLayout {
                 spacing: 8

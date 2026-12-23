@@ -183,8 +183,8 @@ Rectangle {
                             width: docs.width
                             implicitHeight: 46
                             radius: 8
-                            color: page.p.abierto === doc.modelData.rel ? Qt.rgba(1, 1, 1, 0.07)
-                                 : (raton.containsMouse ? Qt.rgba(1, 1, 1, 0.035) : "transparent")
+                            color: page.p.abierto === doc.modelData.rel ? Theme.velo(0.07)
+                                 : (raton.containsMouse ? Theme.velo(0.035) : "transparent")
                             MouseArea {
                                 id: raton
                                 anchors.fill: parent

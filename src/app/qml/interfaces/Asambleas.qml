@@ -5,8 +5,20 @@ import QtQuick
 Guiada {
     inicio: ({
         arte: "Asambleas", ancha: true, letra: "BarlowCondensed-Bold", texto: "Barlow",
-        color: { fondo: "#ffffff", tinta: "#241414", tenue: "#6a5252", principal: "#c22f1d", sobrePrincipal: "#ffffff",
-                 acento: "#1b2a49", sobreAcento: "#ffffff", tarjeta: "#f7f1f0", linea: "#e6d8d6" },
+        temas: [
+            { id: "voto", nombre: qsTr("Voto"),
+              color: { fondo: "#ffffff", tinta: "#241414", tenue: "#6a5252", principal: "#c22f1d", sobrePrincipal: "#ffffff",
+                       acento: "#1b2a49", sobreAcento: "#ffffff", tarjeta: "#f7f1f0", linea: "#e6d8d6" } },
+            { id: "barrio", nombre: qsTr("Barrio"),
+              color: { fondo: "#ffffff", tinta: "#12292c", tenue: "#4d6467", principal: "#1b6d75", sobrePrincipal: "#f1fcfd",
+                       acento: "#f2a93b", sobreAcento: "#241703", tarjeta: "#eff6f6", linea: "#d0e3e4" } },
+            { id: "cooperativa", nombre: qsTr("Cooperativa"),
+              color: { fondo: "#fdfdf9", tinta: "#1b2a17", tenue: "#566650", principal: "#2f6b35", sobrePrincipal: "#f6fdf3",
+                       acento: "#f0c43a", sobreAcento: "#1f1a04", tarjeta: "#f1f6ec", linea: "#d6e3cf" } },
+            { id: "noche", nombre: qsTr("Noche"),
+              color: { fondo: "#171212", tinta: "#f8efed", tenue: "#bcaaa7", principal: "#4d1712", sobrePrincipal: "#fff1ee",
+                       acento: "#ff8a6b", sobreAcento: "#2a0b05", tarjeta: "#231b1a", linea: "#453130" } }
+        ],
         titulo: qsTr("¿Qué se decide hoy?"), bajada: qsTr("Quién vino, si hay quórum y cómo salió cada voto."),
         empezar: qsTr("Convocar una asamblea"), guardados: qsTr("Asambleas guardadas"), enBlanco: qsTr("Asamblea en blanco"),
         pedido: qsTr("Cargá el padrón de socios"),
@@ -16,6 +28,12 @@ Guiada {
             "asamblea-remota": [qsTr("Asamblea a distancia"), qsTr("Votan desde su casa")],
             "consorcio": [qsTr("Consorcio o club"), qsTr("Propietarios o socios, por mayoría o porcentaje")]
         }
+    })
+    trabajo: ({
+        izquierda: ["Quorum", "Remotos"], centro: ["Programa", "Votacion"], abajo: "Escenas", derecha: ["Orden", "Palabra"],
+        titulos: { Remotos: qsTr("Van llegando") },
+        empezar: qsTr("Empezar la asamblea"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        pedido: qsTr("¿Quiénes no votaron todavía?")
     })
     pasos: [
         { titulo: qsTr("Preparar"),

@@ -116,8 +116,8 @@ CatalogoBuscable {
                 Layout.fillWidth: true; Layout.leftMargin: 22; Layout.rightMargin: 22
                 implicitHeight: usoTxt.implicitHeight + 18
                 radius: 10
-                color: Qt.rgba(1, 0.42, 0.17, 0.1)
-                border.color: Qt.rgba(1, 0.42, 0.17, 0.4)
+                color: Qt.alpha(Theme.accent, 0.1)
+                border.color: Qt.alpha(Theme.accent, 0.4)
                 Text { id: usoTxt; anchors { fill: parent; margins: 9 } wrapMode: Text.WordWrap; textFormat: Text.MarkdownText; text: qsTr("**En vivo:** %1").arg(det.d.uso || ""); color: Theme.text; font.pixelSize: 12 }
             }
             Text {

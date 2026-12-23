@@ -200,7 +200,7 @@ Rectangle {
                         width: Math.max(360, Math.min(520, (lista.availableWidth - 16) / 2))
                         height: cuerpo.implicitHeight + 32
                         radius: Theme.radius
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         border { color: tarjeta.elegida ? tarjeta.model.color : Theme.glassBorder; width: tarjeta.elegida ? 2 : 1 }
 
                         ColumnLayout {
@@ -253,7 +253,7 @@ Rectangle {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                Rectangle { width: 9; height: 9; radius: 5; color: tarjeta.model.grabando ? Theme.live : Qt.rgba(1, 1, 1, 0.2) }
+                                Rectangle { width: 9; height: 9; radius: 5; color: tarjeta.model.grabando ? Theme.live : Theme.velo(0.2) }
                                 Text {
                                     Layout.fillWidth: true; elide: Text.ElideLeft
                                     text: tarjeta.model.grabando ? qsTr("Grabando · %1").arg(tarjeta.model.archivo || "")

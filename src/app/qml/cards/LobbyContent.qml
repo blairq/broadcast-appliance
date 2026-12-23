@@ -84,7 +84,7 @@ Item {
                 width: ListView.view.width
                 height: 40
                 radius: 10
-                color: Qt.rgba(1, 1, 1, 0.06)
+                color: Theme.velo(0.06)
                 opacity: connected ? 1 : 0.55
                 // Admitir a la persona equivocada se arregla echandola, con la
                 // sala mirando: por eso se marca a quien apunta el teclado.

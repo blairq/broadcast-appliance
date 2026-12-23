@@ -90,7 +90,7 @@ Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: stepCol.implicitHeight + 24
                         radius: 14
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         border.color: Theme.glassBorder
                         RowLayout {
                             id: stepCol
@@ -126,8 +126,8 @@ Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: pasteCol.implicitHeight + 28
                     radius: 14
-                    color: Qt.rgba(1, 0.42, 0.17, 0.08)
-                    border.color: Qt.rgba(1, 0.42, 0.17, 0.45)
+                    color: Qt.alpha(Theme.accent, 0.08)
+                    border.color: Qt.alpha(Theme.accent, 0.45)
                     ColumnLayout {
                         id: pasteCol
                         anchors { fill: parent; margins: 14 }
@@ -247,7 +247,7 @@ Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 48
                 radius: 12
-                color: Qt.rgba(1, 1, 1, 0.05)
+                color: Theme.velo(0.05)
                 RowLayout {
                     anchors { fill: parent; margins: 10 }
                     Text { text: qsTr("Subiendo «%1»").arg(yt.upload.title || ""); color: Theme.text; font.pixelSize: 13 }
@@ -283,7 +283,7 @@ Rectangle {
                         width: ListView.view.width
                         height: 96
                         radius: 12
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         RowLayout {
                             anchors { fill: parent; margins: 8 }
                             spacing: 12
@@ -355,7 +355,7 @@ Rectangle {
                             width: ListView.view.width
                             height: 84
                             radius: 12
-                            color: status === "live" ? Qt.rgba(1, 0.2, 0.2, 0.10) : Qt.rgba(1, 1, 1, 0.04)
+                            color: status === "live" ? Qt.rgba(1, 0.2, 0.2, 0.10) : Theme.velo(0.04)
                             border.color: fromHere ? Theme.live : "transparent"
                             RowLayout {
                                 anchors { fill: parent; margins: 8 }
@@ -436,7 +436,7 @@ Rectangle {
                             width: ListView.view.width
                             height: 50
                             radius: 10
-                            color: Qt.rgba(1, 1, 1, 0.04)
+                            color: Theme.velo(0.04)
                             RowLayout {
                                 anchors { fill: parent; margins: 10 }
                                 Text { text: name; color: Theme.text; font.pixelSize: 13; elide: Text.ElideMiddle; Layout.fillWidth: true }

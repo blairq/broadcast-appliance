@@ -174,7 +174,7 @@ Item {
                         color: Qt.rgba(0, 0, 0, 0.6)
                         Text { id: gl; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 14); elide: Text.ElideRight
                                text: lugar.nombre || qsTr("Invitado %1").arg(lugar.index + 1)
-                               color: lugar.pid !== "" ? Theme.text : Theme.textFaint; font.pixelSize: lugar.chica ? 10 : 11 }
+                               color: lugar.pid !== "" ? Theme.textoEnVideo : Qt.alpha(Theme.textoEnVideo, 0.6); font.pixelSize: lugar.chica ? 10 : 11 }
                     }
                     // Sin retorno: su mezcla sin su voz no llega al gateway, y el programa entero no
                     // se le manda (se oiría a sí mismo con demora). Lo publica la sala.

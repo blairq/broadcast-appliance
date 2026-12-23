@@ -106,7 +106,7 @@ Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: fbStep.implicitHeight + 24
                         radius: 14
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         border.color: Theme.glassBorder
                         RowLayout {
                             id: fbStep
@@ -193,7 +193,7 @@ Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: goRow.implicitHeight + 28
                 radius: 14
-                color: Qt.rgba(1, 1, 1, 0.04)
+                color: Theme.velo(0.04)
                 border.color: Theme.glassBorder
                 RowLayout {
                     id: goRow
@@ -221,7 +221,7 @@ Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 48
                 radius: 12
-                color: Qt.rgba(1, 1, 1, 0.05)
+                color: Theme.velo(0.05)
                 RowLayout {
                     anchors { fill: parent; margins: 10 }
                     Text { text: qsTr("Subiendo «%1»").arg(fb.upload.title || ""); color: Theme.text; font.pixelSize: 13 }
@@ -256,7 +256,7 @@ Rectangle {
                         width: ListView.view.width
                         height: 64
                         radius: 12
-                        color: status === "LIVE" ? Qt.rgba(1, 0.2, 0.2, 0.10) : Qt.rgba(1, 1, 1, 0.04)
+                        color: status === "LIVE" ? Qt.rgba(1, 0.2, 0.2, 0.10) : Theme.velo(0.04)
                         border.color: fb.liveId === uid ? Theme.live : "transparent"
                         RowLayout {
                             anchors { fill: parent; margins: 10 }
@@ -287,7 +287,7 @@ Rectangle {
                         width: ListView.view.width
                         height: 64
                         radius: 12
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         RowLayout {
                             anchors { fill: parent; margins: 10 }
                             ColumnLayout {
@@ -315,7 +315,7 @@ Rectangle {
                         width: ListView.view.width
                         height: 50
                         radius: 10
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         RowLayout {
                             anchors { fill: parent; margins: 10 }
                             Text { text: name; color: Theme.text; font.pixelSize: 13; elide: Text.ElideMiddle; Layout.fillWidth: true }

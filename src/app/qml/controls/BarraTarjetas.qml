@@ -24,7 +24,7 @@ Rectangle {
     Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     radius: 14
     color: Qt.rgba(0.07, 0.07, 0.09, desplegada ? 0.94 : 0.72)
-    border.color: Qt.rgba(1, 1, 1, 0.10)
+    border.color: Theme.velo(0.10)
     clip: true
 
     function abrirVentana(t) {
@@ -92,9 +92,9 @@ Rectangle {
                         radius: 9
                         readonly property bool encima: ma.containsMouse
                         // En el tablero: en verde (clic la oculta).
-                        color: encima ? Qt.rgba(1, 0.42, 0.17, 0.32)
-                                      : fila.modelData.abierta ? Qt.rgba(0.21, 0.77, 0.42, 0.20) : Qt.rgba(1, 1, 1, 0.07)
-                        border.color: encima ? Theme.accent : fila.modelData.abierta ? Theme.ok : Qt.rgba(1, 1, 1, 0.12)
+                        color: encima ? Qt.alpha(Theme.accent, 0.32)
+                                      : fila.modelData.abierta ? Qt.rgba(0.21, 0.77, 0.42, 0.20) : Theme.velo(0.07)
+                        border.color: encima ? Theme.accent : fila.modelData.abierta ? Theme.ok : Theme.velo(0.12)
                         border.width: encima || fila.modelData.abierta ? 2 : 1
                         scale: encima ? 1.08 : 1
                         Behavior on scale { NumberAnimation { duration: 110 } }
@@ -104,7 +104,7 @@ Rectangle {
                             anchors { fill: parent; margins: -4 }
                             radius: parent.radius + 4
                             color: "transparent"
-                            border { color: Qt.rgba(1, 0.42, 0.17, 0.35); width: 3 }
+                            border { color: Qt.alpha(Theme.accent, 0.35); width: 3 }
                             visible: boton.encima
                         }
                         Text {

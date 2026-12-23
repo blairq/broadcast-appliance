@@ -151,7 +151,7 @@ ColumnLayout {
                     RecintoGrilla { width: parent.width; tocarAbreMicrofono: true; onPedirCuerpo: panelCuerpo.open() }
                 }
             }
-            Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+            Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Theme.velo(0.08) }
             ColumnLayout {
                 Layout.preferredWidth: 300
                 Layout.maximumWidth: 300
@@ -194,7 +194,7 @@ ColumnLayout {
                         required property var modelData
                         required property int index
                         width: ListView.view.width; height: 40; radius: 8
-                        color: index === 0 ? Qt.rgba(0.9, 0.2, 0.2, 0.18) : Qt.rgba(1, 1, 1, 0.05)
+                        color: index === 0 ? Qt.rgba(0.9, 0.2, 0.2, 0.18) : Theme.velo(0.05)
                         RowLayout {
                             anchors { fill: parent; leftMargin: 8; rightMargin: 4 }
                             Text { text: modelData.turno; color: Theme.amber; font { pixelSize: 14; weight: Font.Black } }
@@ -209,7 +209,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.velo(0.08) }
                 RowLayout {
                     Layout.fillWidth: true
                     Text { text: qsTr("Hablando"); color: Theme.text; font { pixelSize: 13; weight: Font.DemiBold } }
@@ -229,7 +229,7 @@ ColumnLayout {
                     delegate: Rectangle {
                         required property var modelData
                         width: ListView.view.width; height: 40; radius: 8
-                        color: modelData.microfono ? Qt.rgba(0.78, 0.16, 0.16, 0.6) : Qt.rgba(1, 1, 1, 0.05)
+                        color: modelData.microfono ? Qt.rgba(0.78, 0.16, 0.16, 0.6) : Theme.velo(0.05)
                         RowLayout {
                             anchors { fill: parent; leftMargin: 8; rightMargin: 4 }
                             Text { text: modelData.microfono ? "●" : "○"; color: "white"; font.pixelSize: 13 }
@@ -303,7 +303,7 @@ ColumnLayout {
                   width: ListView.view.width
                   implicitHeight: filaU.implicitHeight + 6
                   radius: 6
-                  color: index % 2 ? Qt.rgba(1, 1, 1, 0.025) : "transparent"
+                  color: index % 2 ? Theme.velo(0.025) : "transparent"
                   RowLayout {
                     id: filaU
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 8 }
@@ -662,7 +662,7 @@ ColumnLayout {
                         required property var modelData
                         required property int index
                         width: ListView.view.width; height: 34; radius: 6
-                        color: ListView.isCurrentItem ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.04)
+                        color: ListView.isCurrentItem ? Theme.velo(0.14) : Theme.velo(0.04)
                         RowLayout {
                             anchors { fill: parent; leftMargin: 8; rightMargin: 6 }
                             Text { text: modelData.codigo; color: Theme.textFaint; font { family: Theme.mono; pixelSize: 11 } }

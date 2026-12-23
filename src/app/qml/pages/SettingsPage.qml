@@ -158,7 +158,7 @@ Rectangle {
                         visible: !parent.esGrupo
                         anchors.fill: parent
                         radius: 10
-                        color: modelData.seccion === page.section ? Qt.rgba(1, 0.42, 0.17, 0.25) : (sectMa.containsMouse ? Qt.rgba(1, 1, 1, 0.07) : "transparent")
+                        color: modelData.seccion === page.section ? Qt.alpha(Theme.accent, 0.25) : (sectMa.containsMouse ? Theme.velo(0.07) : "transparent")
                         Text { anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                                text: Studio.settings.titulosSecciones[modelData.seccion || ""] || (modelData.seccion || ""); color: Theme.text; font.pixelSize: 13 }
                         MouseArea { id: sectMa; anchors.fill: parent; hoverEnabled: true; onClicked: Studio.seccionConfig = modelData.seccion }
@@ -486,7 +486,7 @@ Rectangle {
                             Layout.alignment: Qt.AlignTop
                             Layout.preferredHeight: col.implicitHeight + 20
                             radius: 10
-                            color: Qt.rgba(1, 1, 1, 0.03)
+                            color: Theme.velo(0.03)
                             border.color: modelData.color
                             border.width: 1
                             ColumnLayout {
@@ -1007,7 +1007,7 @@ Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: fila.implicitHeight + 20
                         radius: Theme.radiusSmall
-                        color: modelData.activo ? Qt.rgba(1, 0.42, 0.17, 0.12) : Theme.field
+                        color: modelData.activo ? Qt.alpha(Theme.accent, 0.12) : Theme.field
                         border.color: modelData.activo ? Theme.accent : "transparent"
                         RowLayout {
                             id: fila
@@ -1646,7 +1646,7 @@ Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: filaVoz.implicitHeight + 16
                         radius: Theme.radiusSmall
-                        color: modelData.elegida ? Qt.rgba(1, 0.42, 0.17, 0.12) : Theme.field
+                        color: modelData.elegida ? Qt.alpha(Theme.accent, 0.12) : Theme.field
                         border.color: modelData.elegida ? Theme.accent : "transparent"
                         RowLayout {
                             id: filaVoz
@@ -2227,7 +2227,7 @@ Rectangle {
         visible: opacity > 0
         opacity: Studio.settings.dirty ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 160 } }
-        color: Qt.rgba(1, 0.42, 0.17, 0.16)
+        color: Qt.alpha(Theme.accent, 0.16)
         border.color: Qt.rgba(1, 0.6, 0.35, 0.6)
         RowLayout {
             anchors { fill: parent; leftMargin: 18; rightMargin: 12 }

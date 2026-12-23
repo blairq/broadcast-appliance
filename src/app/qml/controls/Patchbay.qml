@@ -99,7 +99,7 @@ Rectangle {
 
     radius: 16
     color: Qt.rgba(0, 0, 0, 0.25)
-    border.color: Qt.rgba(1, 1, 1, 0.06)
+    border.color: Theme.velo(0.06)
     clip: true
 
     readonly property color colorControl: "#fbbf24"
@@ -201,8 +201,8 @@ Rectangle {
                     y: modelData.y
                     width: Math.max(pb.anchoGrafo, flick.width / pb.escala)
                     height: modelData.alto
-                    color: modelData.color || Qt.rgba(1, 1, 1, 0.025)
-                    border.color: Qt.rgba(1, 1, 1, 0.06)
+                    color: modelData.color || Theme.velo(0.025)
+                    border.color: Theme.velo(0.06)
                     Text {
                         anchors { left: parent.left; top: parent.top; leftMargin: 10; topMargin: 6 }
                         text: modelData.titulo
@@ -295,7 +295,7 @@ Rectangle {
                     border.color: pb.seleccionado === modelData.id ? Theme.accent
                                 : (pb.wireTarget && pb.wireTarget.node === modelData.id) ? Theme.ok
                                 : nd.alarma ? Theme.colorAlarma(nd.alarma.nivel)
-                                : nd.externo ? Qt.rgba(0.78, 0.6, 1, 0.6) : Qt.rgba(1, 1, 1, 0.14)
+                                : nd.externo ? Qt.rgba(0.78, 0.6, 1, 0.6) : Theme.velo(0.14)
                     onXChanged: pb.geo.mover(modelData.id, x, y)
                     onYChanged: pb.geo.mover(modelData.id, x, y)
 
@@ -308,7 +308,7 @@ Rectangle {
                         width: parent.width
                         height: pb.headH
                         radius: 12
-                        color: Qt.rgba(1, 1, 1, 0.06)
+                        color: Theme.velo(0.06)
                         Rectangle { width: 6; height: parent.height - 12; radius: 3; x: 8; anchors.verticalCenter: parent.verticalCenter; color: pb.colorDe(nd.modelData.tipo) }
                         Text {
                             x: 22
@@ -343,7 +343,7 @@ Rectangle {
                             visible: pb.expandibles
                             anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                             width: 22; height: 22; radius: 11
-                            color: detMa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+                            color: detMa.containsMouse ? Theme.velo(0.16) : "transparent"
                             Text {
                                 anchors.centerIn: parent
                                 text: nd.grande ? "⌃" : "⌄"
@@ -370,7 +370,7 @@ Rectangle {
                         width: nd.width; height: nd.height
                         z: -1
                         radius: 12
-                        color: Qt.rgba(1, 1, 1, 0.05)
+                        color: Theme.velo(0.05)
                         border { color: Theme.accent; width: 2 }
                     }
                     // La alarma: un «!» del color del nivel; los motivos al pasar por encima.

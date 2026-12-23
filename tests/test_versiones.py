@@ -66,11 +66,14 @@ def test_entre_todas_estan_todas_las_plantillas():
     assert {p for v in DERIVADOS.values() for p in v["plantillas"]} == {e["id"] for e in indice}
 
 
-def test_todas_traen_el_asistente_y_se_prende_solo():
+def test_todas_traen_el_asistente_y_se_elige_con_que_anda():
     assert [i for i, v in DERIVADOS.items() if "asistente" in _afuera(v)] == []
     motores = (RAIZ / "src/app/agent/AgentViewModel.cpp").read_text(encoding="utf-8")
     for v in DERIVADOS.values():
-        assert f'{{"{v["asistente"]}",\n' in motores, v["id"]
+        assert v["asistente"] == "elegir" or f'{{"{v["asistente"]}",\n' in motores, v["id"]
+    ofrecidos = re.findall(r'(?:motor: |elegir\()"([a-z-]+)"', (INTERFACES / "ElegirAsistente.qml").read_text(encoding="utf-8"))
+    assert {"claude-cuenta", "gemini-cuenta", "opencode-go"} <= set(ofrecidos)
+    assert [m for m in ofrecidos if f'{{"{m}",\n' not in motores] == []
 
 
 @pytest.mark.parametrize("ident", DERIVADOS)
@@ -93,6 +96,34 @@ def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
         assert nombre.lower() not in tarjetas or clase != "tarjeta", f"{ident} tiene apagada la tarjeta {nombre}"
 
 
+# Los módulos que llenan cada pieza de la pantalla de trabajo: hace falta alguno prendido.
+PIEZAS_DE_TRABAJO = {
+    "Chat": {"youtube", "twitch"},
+    "Laminas": {"carruseles"},
+    "Preguntas": {"publico"},
+    "Quorum": {"asamblea"},
+    "Recinto": {"asamblea"},
+    "Televisores": {"pantallas_red"},
+    "Votacion": {"publico"},
+}
+
+
+@pytest.mark.parametrize("ident", DERIVADOS)
+def test_la_pantalla_de_trabajo_usa_piezas_que_andan(ident):
+    v = DERIVADOS[ident]
+    t = (INTERFACES / f"{v['interfaz']}.qml").read_text(encoding="utf-8")
+    t = t[t.index("trabajo: ({") : t.index("    })\n    pasos:")]
+    piezas = [p for lista in re.findall(r"(?:izquierda|centro|derecha): \[([^\]]*)\]", t) for p in re.findall(r'"(\w+)"', lista)]
+    piezas += re.findall(r'abajo: "(\w+)"', t)
+    assert "Programa" in piezas
+    for p in set(piezas) - {"Programa", "Recinto"}:
+        assert (INTERFACES / "trabajo" / f"{p}.qml").is_file(), p
+    assert [p for p in piezas if p in PIEZAS_DE_TRABAJO and PIEZAS_DE_TRABAJO[p] <= _afuera(v)] == []
+
+
+COLORES = {"fondo", "tinta", "tenue", "principal", "sobrePrincipal", "acento", "sobreAcento", "tarjeta", "linea"}
+
+
 @pytest.mark.parametrize("ident", DERIVADOS)
 def test_el_inicio_trae_su_arte_y_sus_plantillas(ident):
     """El inicio del oficio (Inicio.qml) nombra archivos que están y las plantillas de su version.json."""
@@ -102,7 +133,11 @@ def test_el_inicio_trae_su_arte_y_sus_plantillas(ident):
     letra, texto = re.search(r'letra: "([A-Za-z0-9-]+)", texto: "([A-Za-z0-9-]+)"', t).groups()
     assert arte == v["interfaz"]  # así lo busca src/app/CMakeLists.txt
     assert re.findall(r'"([a-z-]+)": \[qsTr', t) == v["plantillas"]
-    archivos = [f"{arte}.png", f"{arte}-blanco.png", *(f"{arte}-{p}.png" for p in v["plantillas"])]
+    temas = re.findall(r'\{ id: "(\w+)", nombre: qsTr', t)
+    assert len(temas) == len(set(temas)) >= 2
+    for claves in re.findall(r"color: \{([^}]*)\}", t):
+        assert set(re.findall(r"(\w+):", claves)) == COLORES
+    archivos = [f"{arte}/{tema}{p}.png" for tema in temas for p in ("", "-blanco", *(f"-{p}" for p in v["plantillas"]))]
     archivos += [f"{letra}.ttf", f"{texto}-Regular.ttf", f"{texto}-Bold.ttf"]
     assert [a for a in archivos if not (carpeta / a).is_file()] == []
 

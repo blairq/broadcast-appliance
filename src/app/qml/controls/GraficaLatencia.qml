@@ -80,9 +80,9 @@ Item {
                 const techo = g.techos[i] || 1
                 for (let k = 0; k <= 2; ++k) {
                     const v = techo * k / 2, y = g.yDe(v, i)
-                    c.strokeStyle = Qt.rgba(1, 1, 1, k === 0 ? 0.16 : 0.05)
+                    c.strokeStyle = Theme.velo(k === 0 ? 0.16 : 0.05)
                     c.beginPath(); c.moveTo(g.izq, y); c.lineTo(width - g.der, y); c.stroke()
-                    c.fillStyle = Qt.rgba(1, 1, 1, 0.42)
+                    c.fillStyle = Theme.velo(0.42)
                     c.textAlign = "right"
                     c.fillText(v >= 1000 ? (v / 1000).toFixed(1) + " s" : Math.round(v) + " ms", g.izq - 6, y + 3)
                 }
@@ -98,9 +98,9 @@ Item {
             for (let k = 0; k <= pasos; ++k) {
                 const x = g.izq + k / pasos * g.anchoPlot
                 const s = Math.round((1 - k / pasos) * g.ventanaMs / 1000)
-                c.strokeStyle = Qt.rgba(1, 1, 1, 0.05)
+                c.strokeStyle = Theme.velo(0.05)
                 c.beginPath(); c.moveTo(x, 0); c.lineTo(x, g.altoPlot); c.stroke()
-                c.fillStyle = Qt.rgba(1, 1, 1, 0.4)
+                c.fillStyle = Theme.velo(0.4)
                 c.fillText(s === 0 ? qsTr("fin") : "−" + (s >= 120 ? Math.round(s / 60) + " min" : s + " s"), x, g.altoPlot + 12)
             }
             // La referencia del estudio (lo que espera la mezcla), con lo acumulado.
@@ -146,16 +146,16 @@ Item {
                 }
             })
             if (!g.series.length) {
-                c.fillStyle = Qt.rgba(1, 1, 1, 0.35)
+                c.fillStyle = Theme.velo(0.35)
                 c.textAlign = "center"
                 c.font = "11px sans-serif"
                 c.fillText(qsTr("Tocá tarjetas del mapa para sumarlas a la línea de tiempo"), width / 2, g.altoPlot / 2)
             }
             // La franja de eventos.
             const y0 = g.altoPlot + g.altoEje
-            c.fillStyle = Qt.rgba(1, 1, 1, 0.03)
+            c.fillStyle = Theme.velo(0.03)
             c.fillRect(g.izq, y0, g.anchoPlot, g.altoEventos - 4)
-            c.fillStyle = Qt.rgba(1, 1, 1, 0.4)
+            c.fillStyle = Theme.velo(0.4)
             c.textAlign = "right"
             c.fillText(qsTr("eventos"), g.izq - 6, y0 + 15)
         }
@@ -221,7 +221,7 @@ Item {
         y: 0
         width: 1
         height: g.altoPlot
-        color: Qt.rgba(1, 1, 1, 0.3)
+        color: Theme.velo(0.3)
     }
     Repeater {
         model: g.tCursor >= 0 && hv.point.position.y < g.altoPlot ? g.lectura : []
@@ -242,7 +242,7 @@ Item {
         height: col.implicitHeight + 10
         radius: 6
         color: Qt.rgba(0.08, 0.08, 0.1, 0.94)
-        border.color: Qt.rgba(1, 1, 1, 0.15)
+        border.color: Theme.velo(0.15)
         Column {
             id: col
             anchors.centerIn: parent
