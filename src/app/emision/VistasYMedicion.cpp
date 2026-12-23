@@ -291,6 +291,15 @@ void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, Broa
         const std::int64_t desde = g_get_monotonic_time();
         std::string err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
         if (soltarla) {
+            // Lo fijo (colores, imágenes, textos) da un cuadro por segundo: una composición recién armada
+            // puede tener ya un gráfico y todavía no su fondo. Se le da tiempo a que llegue todo, sin
+            // tener tomadas las capturas (capturarVista espera con su candado).
+            constexpr std::int64_t kTodasLasCapasMs = 1600;
+            const std::int64_t falta = kTodasLasCapasMs - (g_get_monotonic_time() - desde) / 1000;
+            if (err.empty() && falta > 0) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(falta));
+                err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
+            }
             // Negra puede ser una escena que todavía arranca (en Windows, más de lo que espera
             // capturarVista): se la mira un poco más y se suelta SIEMPRE. Si quedaba viva para otro
             // intento, se juntaban varias componiéndose a la vez.

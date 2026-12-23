@@ -388,12 +388,24 @@ std::string LineaViewModel::firmaDeEscena(const std::string& escena) const {
     return f.dump(-1, ' ', false, json::error_handler_t::replace);
 }
 
-bool LineaViewModel::fotoVieja(const std::string& escena, int64_t ahora) const {
+bool LineaViewModel::fotoVieja(const std::string& escena, int64_t ahora) {
     const auto ya = fotoMs_.find(escena);
     if (ya == fotoMs_.end() || ahora - ya->second >= kFotoCadaMs) return true;
     if (ahora - ya->second < kFotoSiCambioMs) return false;
     const auto antes = fotoFirma_.find(escena);
-    return antes != fotoFirma_.end() && antes->second != firmaDeEscena(escena);
+    if (antes == fotoFirma_.end()) return false;
+    std::string firma = firmaDeEscena(escena);
+    if (antes->second == firma) {
+        fotoCambio_.erase(escena);
+        return false;
+    }
+    // Con el cambio recién hecho, un gráfico todavía se está dibujando o entrando: salía a medio aparecer.
+    auto& [vista, desde] = fotoCambio_[escena];
+    if (vista != firma) {
+        vista = std::move(firma);
+        desde = ahora;
+    }
+    return ahora - desde >= kFotoAsientaMs;
 }
 
 void LineaViewModel::fotosPedidas(int64_t ahora) {
@@ -433,6 +445,7 @@ void LineaViewModel::tomarFoto(const std::string& escena) {
     fotoEnCurso_ = true;
     ultimaFotoMs_ = fotoMs_[escena] = ahoraMs();
     fotoFirma_[escena] = firmaDeEscena(escena);
+    fotoCambio_.erase(escena);
     QPointer<LineaViewModel> yo(this);
     // La captura se pide al dueño del motor, espera el cuadro en otro hilo y contesta desde
     // ahí: se vuelve a este.
