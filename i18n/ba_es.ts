@@ -388,7 +388,7 @@
 <context>
     <name>EnlacesViewModel</name>
     <message numerus="yes">
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+210"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+217"/>
         <source>%n aparato conectado</source>
         <translation>
             <numerusform>%n aparato conectado</numerusform>
@@ -481,11 +481,19 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="+236"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="+241"/>
         <source>%n persona llegó (escanearon su invitación).</source>
         <translation>
             <numerusform>%n persona llegó (escaneó su invitación).</numerusform>
             <numerusform>%n personas llegaron (escanearon su invitación).</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+19"/>
+        <source>%n persona se inscribió desde la página.</source>
+        <translation>
+            <numerusform>%n persona se inscribió desde la página.</numerusform>
+            <numerusform>%n personas se inscribieron desde la página.</numerusform>
         </translation>
     </message>
 </context>
@@ -1718,7 +1726,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>evento</name>
     <message numerus="yes">
-        <location filename="../src/app/evento/EventoWeb.cpp" line="+227"/>
+        <location filename="../src/app/evento/EventoWeb.cpp" line="+231"/>
         <source>%n sección</source>
         <translation>
             <numerusform>%n sección</numerusform>
@@ -1777,7 +1785,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/mcp/McpEventoTools.cpp" line="+1375"/>
+        <location filename="../src/app/mcp/McpEventoTools.cpp" line="+1378"/>
         <source>La revisión encontró %n problema grave: mirá evento_revisar (o evento_verificar) y corregilo, o repetí con `forzar`: true.</source>
         <translation>
             <numerusform>La revisión encontró %n problema grave: mirá evento_revisar (o evento_verificar) y corregilo, o repetí con `forzar`: true.</numerusform>
@@ -2127,7 +2135,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/evento</name>
     <message numerus="yes">
-        <location line="+264"/>
+        <location line="+290"/>
         <source>%n día %1 h</source>
         <translation>
             <numerusform>%n día %1 h</numerusform>
@@ -2143,7 +2151,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-254"/>
+        <location line="-280"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n página</numerusform>
@@ -2151,7 +2159,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+336"/>
+        <location line="+362"/>
         <source>%1 de %n integrante presente</source>
         <translation>
             <numerusform>%1 de %n integrante presente</numerusform>

@@ -10378,18 +10378,18 @@ Turn it on from the Log.</translation>
 <context>
     <name>EnlacesViewModel</name>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+148"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+155"/>
         <location line="+24"/>
         <location line="+23"/>
         <location line="+13"/>
-        <location line="+52"/>
+        <location line="+56"/>
         <location line="+3"/>
         <location line="+2"/>
         <source>El servidor no responde</source>
         <translation>The server isn&apos;t responding</translation>
     </message>
     <message>
-        <location line="-89"/>
+        <location line="-93"/>
         <source>Andando, en la red local y desde afuera</source>
         <translation>Running, on the local network and from outside</translation>
     </message>
@@ -10497,7 +10497,7 @@ Turn it on from the Log.</translation>
         <translation>Nobody gets in without a credential: they&apos;re issued in Assembly → Remote connections.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+15"/>
         <source>No hay un evento abierto</source>
         <translation>No event is open</translation>
     </message>
@@ -10557,7 +10557,7 @@ Turn it on from the Log.</translation>
         <translation>Off: outside links don&apos;t work</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+113"/>
         <source>No hay un servicio «%1».</source>
         <translation>There&apos;s no service “%1”.</translation>
     </message>
@@ -12059,7 +12059,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>EventoViewModel</name>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+88"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+90"/>
         <source>Portada (antes de empezar)</source>
         <translation>Cover page (before it starts)</translation>
     </message>
@@ -12072,12 +12072,12 @@ Turn it on from the Log.</translation>
         <location filename="../src/app/ui/EventoAbierto.cpp" line="+106"/>
         <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+30"/>
         <location line="+12"/>
-        <location line="+46"/>
+        <location line="+48"/>
         <source>No hay ningún evento abierto.</source>
         <translation>No event is open.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-97"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-99"/>
         <source>La página del evento</source>
         <translation>The event page</translation>
     </message>
@@ -12087,7 +12087,7 @@ Turn it on from the Log.</translation>
         <translation>Event website: %1 files generated</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+30"/>
         <source>El subdominio va solo con letras minúsculas y números.</source>
         <translation>The subdomain takes only lowercase letters and digits.</translation>
     </message>
@@ -12142,7 +12142,7 @@ Turn it on from the Log.</translation>
         <translation>Couldn&apos;t save the rundown moved to the timeline: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="+133"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="+137"/>
         <source>El padron de este evento no se pudo leer: %1</source>
         <translation>This event&apos;s roll couldn&apos;t be read: %1</translation>
     </message>
@@ -12331,7 +12331,7 @@ Turn it on from the Log.</translation>
         <translation>YouTube ignores lists with fewer than three chapters: %1 left.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="+212"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="+228"/>
         <source>El servidor no está disponible.</source>
         <translation>The server isn&apos;t available.</translation>
     </message>
@@ -13138,7 +13138,7 @@ Turn it on from the Log.</translation>
         <translation>I don&apos;t know how to run a cue of type &quot;%1&quot; yet: %2</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="-219"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="-234"/>
         <source>No se pudo guardar el padron: %1</source>
         <translation>Couldn&apos;t save the roll: %1</translation>
     </message>
@@ -13160,8 +13160,16 @@ Turn it on from the Log.</translation>
         <source>Escanearon códigos que no están en el padrón: %1. Si corresponde, anotalos con el padrón.</source>
         <translation>Codes not on the roll were scanned: %1. If appropriate, add them to the roll.</translation>
     </message>
+    <message numerus="yes">
+        <location line="+17"/>
+        <source>%n persona se inscribió desde la página.</source>
+        <translation>
+            <numerusform>%n person signed up from the page.</numerusform>
+            <numerusform>%n people signed up from the page.</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+35"/>
+        <location line="+33"/>
         <source>%1 de la lista de auto-aceptar pasaron al padrón del evento.</source>
         <translation>%1 from the auto-accept list moved to the event roll.</translation>
     </message>
@@ -38385,7 +38393,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>The events disk is %1 % full (%2 GB left)</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+309"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+310"/>
         <source>La interfaz estuvo trabada %1 s; el aire siguió</source>
         <translation>The interface froze for %1 s; the broadcast kept going</translation>
     </message>
@@ -49391,7 +49399,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="-57"/>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-949"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-950"/>
         <source>arranque: %1 tardó %2 ms</source>
         <translation>startup: %1 took %2 ms</translation>
     </message>
@@ -56752,7 +56760,7 @@ Data (from %2): %3</translation>
 <context>
     <name>enlaces</name>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="-341"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="-380"/>
         <location line="+2"/>
         <location line="+2"/>
         <location line="+3"/>
@@ -56980,7 +56988,7 @@ Data (from %2): %3</translation>
         <translation>What makes the “outside” links work from anywhere.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.hpp" line="+92"/>
+        <location filename="../src/app/ui/EnlacesViewModel.hpp" line="+93"/>
         <source>Un pedido esperando: aprobalo acá abajo</source>
         <translation>One request waiting: approve it below</translation>
     </message>
@@ -58331,7 +58339,7 @@ Data (from %2): %3</translation>
     <message>
         <location filename="../src/app/evento/APdf.cpp" line="-117"/>
         <location line="+24"/>
-        <location filename="../src/app/evento/EventoWeb.cpp" line="+190"/>
+        <location filename="../src/app/evento/EventoWeb.cpp" line="+194"/>
         <source>no se pudo escribir %1</source>
         <translation>couldn&apos;t write %1</translation>
     </message>
@@ -58610,12 +58618,12 @@ Data (from %2): %3</translation>
         <translation>Created automatically: there was no event in progress.</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/EventoWeb.cpp" line="-117"/>
+        <location filename="../src/app/evento/EventoWeb.cpp" line="-121"/>
         <source>Sección %1</source>
         <translation>Section %1</translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+98"/>
         <source>no se pudo crear %1</source>
         <translation>couldn&apos;t create %1</translation>
     </message>
@@ -58678,7 +58686,7 @@ Data (from %2): %3</translation>
         <translation>couldn&apos;t copy %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/Padron.cpp" line="+134"/>
+        <location filename="../src/app/evento/Padron.cpp" line="+135"/>
         <source>orador</source>
         <translation>speaker</translation>
     </message>
@@ -58722,7 +58730,7 @@ Data (from %2): %3</translation>
         <translation>online</translation>
     </message>
     <message>
-        <location line="+271"/>
+        <location line="+290"/>
         <source>no se pudo abrir %1</source>
         <translation>couldn&apos;t open %1</translation>
     </message>
@@ -58787,12 +58795,12 @@ Data (from %2): %3</translation>
         <translation>Couldn&apos;t copy to the event&apos;s Tema/ folder.</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/PaginaPropia.cpp" line="+134"/>
+        <location filename="../src/app/evento/PaginaPropia.cpp" line="+150"/>
         <source>no se pudieron leer las reglas de la página (reglas.json)</source>
         <translation>the page rules could not be read (reglas.json)</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+64"/>
         <source>la ficha de la página va como un objeto</source>
         <translation>the page details must be an object</translation>
     </message>
@@ -59223,7 +59231,7 @@ Data (from %2): %3</translation>
         <translation>no WireGuard tunnel is configured</translation>
     </message>
     <message>
-        <location line="+526"/>
+        <location line="+532"/>
         <source>salida inválida</source>
         <translation>invalid output</translation>
     </message>
@@ -59322,7 +59330,7 @@ Data (from %2): %3</translation>
         <location line="+7"/>
         <location filename="../src/gateway/Botonera.cpp" line="+90"/>
         <location line="+2"/>
-        <location filename="../src/gateway/SignalingServer.cpp" line="+688"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="+700"/>
         <location line="+9"/>
         <location line="+354"/>
         <location line="+109"/>
@@ -59334,7 +59342,7 @@ Data (from %2): %3</translation>
         <location line="+122"/>
         <location line="+151"/>
         <location line="+65"/>
-        <location line="+268"/>
+        <location line="+309"/>
         <location line="+16"/>
         <location line="+228"/>
         <source>no encontrado</source>
@@ -60214,7 +60222,7 @@ Data (from %2): %3</translation>
         <translation>nobody</translation>
     </message>
     <message>
-        <location filename="../src/gateway/SignalingServer.cpp" line="-1691"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="-1744"/>
         <source>pantalla %1 sale: %2</source>
         <translation>screen %1 out: %2</translation>
     </message>
@@ -60274,7 +60282,7 @@ Data (from %2): %3</translation>
         <translation>tunnel: pinggy listener on 127.0.0.1:%1 (all external)</translation>
     </message>
     <message>
-        <location line="+330"/>
+        <location line="+342"/>
         <source>señalización: %1 conexiones sin cerrar tras %2 ms</source>
         <translation>signaling: %1 connections still open after %2 ms</translation>
     </message>
@@ -60299,7 +60307,7 @@ Data (from %2): %3</translation>
         <translation>connection: exception %1</translation>
     </message>
     <message>
-        <location line="+1053"/>
+        <location line="+1094"/>
         <source>archivos: subida fallida de %1 (código %2)</source>
         <translation>files: upload of %1 failed (code %2)</translation>
     </message>
@@ -60484,7 +60492,7 @@ Data (from %2): %3</translation>
         <translation>video: video engine load %1; low-layer fps go from step %2 to %3 (of %4)</translation>
     </message>
     <message>
-        <location line="-3412"/>
+        <location line="-3457"/>
         <source>direcciones: red %1, afuera %2</source>
         <translation>addresses: network %1, outside %2</translation>
     </message>
@@ -60501,7 +60509,7 @@ Data (from %2): %3</translation>
         <translation>(no)</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+274"/>
         <location line="+140"/>
         <location line="+8"/>
         <source>servidor saturado</source>
@@ -60528,7 +60536,7 @@ Data (from %2): %3</translation>
         <translation>no background</translation>
     </message>
     <message>
-        <location line="+351"/>
+        <location line="+392"/>
         <source>archivos: %1 compartio &apos;%2&apos; (%3, %4 bytes)</source>
         <translation>files: %1 shared &apos;%2&apos; (%3, %4 bytes)</translation>
     </message>
@@ -61515,7 +61523,7 @@ Data (from %2): %3</translation>
         <translation>each layer of “escena” must be an object</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+984"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+985"/>
         <source>«%1» no arrancó al abrir: %2</source>
         <translation>“%1” didn&apos;t start on open: %2</translation>
     </message>
@@ -69723,7 +69731,7 @@ Events are organized in folders (`grupo`, e.g. &quot;2026/Octubre&quot;); `carpe
         <translation>the page offers asking questions and voting (/publico/)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <location filename="../src/app/mcp/McpTemaTools.cpp" line="+86"/>
         <source>No hay ningún evento abierto: guion_abrir.</source>
         <translation>No event is open: guion_abrir.</translation>
@@ -69739,7 +69747,7 @@ Events are organized in folders (`grupo`, e.g. &quot;2026/Octubre&quot;); `carpe
         <translation>Page saved: it&apos;s visible live.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Aviso sacado.</source>
         <translation>Notice removed.</translation>
     </message>
@@ -70461,7 +70469,7 @@ While the rundown runs without rehearsal, the system enters EVENT MODE: the app 
         <translation>Which cue in the block (0-based).</translation>
     </message>
     <message>
-        <location line="-832"/>
+        <location line="-835"/>
         <source>El sitio del evento abierto: una página por sección (bloque) del guion, una portada (antes de empezar) y un cierre, en la carpeta Web/ del evento (queda en el historial). La raíz de la dirección pública muestra la página de la sección que se está tratando y cambia sola cuando el guion avanza; los invitados entran por /invitados/. `accion`: ver | generar {sobrescribir} | leer {pagina} | escribir {pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion, info} | aviso {texto, nivel: info|urgente} (el cartel de arriba de la página; texto vacío lo saca) | direccion {subdominio?} (pasa la dirección pública a &lt;subdominio&gt;.a.pinggy.link con la API key; reinicia la conferencia).</source>
         <translation>The open event&apos;s site: one page per rundown section (block), a cover page (before starting) and a closing page, in the event&apos;s Web/ folder (kept in the history). The root of the public address shows the page of the section being covered and changes automatically as the rundown advances; guests come in through /invitados/. `accion`: ver | generar {sobrescribir} | leer {pagina} | escribir {pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion, info} | aviso {texto, nivel: info|urgente} (the banner at the top of the page; empty text removes it) | direccion {subdominio?} (switches the public address to &lt;subdominio&gt;.a.pinggy.link with the API key; restarts the Conference).</translation>
     </message>
@@ -70472,11 +70480,21 @@ While the rundown runs without rehearsal, the system enters EVENT MODE: the app 
     </message>
     <message>
         <location line="+43"/>
+        <source>la página deja inscribirse con nombre y correo; van al padrón</source>
+        <translation>the page lets people sign up with name and email; they go to the attendee list</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>cuánto público entra; 0 = sin límite</source>
+        <translation>how many attendees fit; 0 = no limit</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>la ficha de la página: solo los campos que cambian</source>
         <translation>the page details: only the fields that change</translation>
     </message>
     <message>
-        <location line="+715"/>
+        <location line="+716"/>
         <source>Un cue es una cosa concreta que pasa. Los tipos y lo que necesita cada uno en `datos`:
 
   escena        {escena}              pone esa escena al aire
@@ -71102,7 +71120,7 @@ YouTube&apos;s rules are taken into account: the first one must be 0:00 (if the 
         <translation>No event is open: open one with guion_abrir.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="-219"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="-234"/>
         <source>Para que alguien entre solo hace falta su ficha de rostro (`personaId`): sin cara no hay con que reconocerlo, y entraria por haber ESCRITO un nombre, que es lo que no se quiere. `rostro_listar` da las fichas.</source>
         <translation>For someone to get in on their own, all it takes is their face profile (`personaId`): without a face there is nothing to recognize them by, and they would get in for having TYPED a name, which is exactly what we do not want. `rostro_listar` gives the profiles.</translation>
     </message>
@@ -99850,7 +99868,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>Couldn&apos;t add the source: %1</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+72"/>
         <source>Falta la dirección del servidor (host:puerto)</source>
         <translation>The server address is missing (host:port)</translation>
     </message>
@@ -100132,7 +100150,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>the conference speaks version %1 of the contract and the program %2 (a mixed package?)</translation>
     </message>
     <message>
-        <location line="+231"/>
+        <location line="+233"/>
         <source>conferencia nueva (%1): se le vuelve a decir %2</source>
         <translation>new conference (%1): telling it %2 again</translation>
     </message>
@@ -102978,7 +102996,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>The chair disconnected you.</translation>
     </message>
     <message>
-        <location filename="../src/gateway/SignalingServer.cpp" line="-769"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="-810"/>
         <source>no existe ese carrusel</source>
         <translation>that carousel does not exist</translation>
     </message>
@@ -102993,7 +103011,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>no code</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+107"/>
         <source>la pregunta está vacía</source>
         <translation>the question is empty</translation>
     </message>
@@ -104096,7 +104114,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+1638"/>
+        <location line="+1664"/>
         <source>Usar el control web clásico</source>
         <translation>Use the classic web control</translation>
     </message>
@@ -104149,7 +104167,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-1654"/>
+        <location line="-1680"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -104313,6 +104331,71 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+2"/>
         <source>Colaborar</source>
         <translation>Give</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ya estás en la lista. Te esperamos.</source>
+        <translation>You are on the list. See you there.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se completó el cupo.</source>
+        <translation>Registration is full.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Escribí tu nombre.</source>
+        <translation>Enter your name.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Revisá el correo: falta algo.</source>
+        <translation>Check the email: something is missing.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>La inscripción se cerró.</source>
+        <translation>Registration is closed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hay muchas inscripciones juntas. Probá de nuevo en unos minutos.</source>
+        <translation>Too many sign-ups at once. Try again in a few minutes.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Abrí el enlace completo de la invitación.</source>
+        <translation>Open the full link from the invitation.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Inscribirme</source>
+        <translation>Sign up</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No se pudo enviar. Probá de nuevo.</source>
+        <translation>It could not be sent. Try again.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Nombre y apellido</source>
+        <translation>Full name</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tus datos los ve solo quien organiza.</source>
+        <translation>Only the organizer sees your details.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lugares que quedan: %1</source>
+        <translation>Places left: %1</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -105386,7 +105469,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-1578"/>
+        <location line="-1604"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
@@ -105394,7 +105477,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         </translation>
     </message>
     <message>
-        <location line="+298"/>
+        <location line="+324"/>
         <source>Descargar</source>
         <translation>Download</translation>
     </message>

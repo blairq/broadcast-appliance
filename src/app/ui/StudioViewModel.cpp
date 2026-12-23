@@ -39,6 +39,7 @@
 #include "escenas/ControlGrillas.hpp"
 #include "sala/LugaresConGente.hpp"
 #include "escenas/RespaldoEntradas.hpp"
+#include "evento/PaginaPropia.hpp"
 #include "graficos/Emisor.hpp"
 #include "emision/FuentesApp.hpp"
 #include "graficos/GraficoSource.hpp"
