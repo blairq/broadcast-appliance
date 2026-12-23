@@ -416,6 +416,16 @@ if(BA_APP_QT_OK)
     ba_biblioteca_completa(ba_app_evento evento)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_evento)
 
+    # Los oficios: la herramienta central de cada versión (el torneo, el cancionero, la
+    # agenda…). Documentos JSON y funciones puras, sin Qt.
+    ba_biblioteca(ba_app_oficio NIVEL 2
+        DEPENDE ba_app_comun ba_core
+        FUENTES oficio/Acreditacion.cpp oficio/Acuerdos.cpp oficio/Agenda.cpp oficio/Cancionero.cpp
+                oficio/Cartelera.cpp oficio/Clase.cpp oficio/Nombres.cpp oficio/Oficio.cpp oficio/Programa.cpp
+                oficio/Torneo.cpp)
+    ba_biblioteca_completa(ba_app_oficio oficio)
+    list(PREPEND BA_APP_BIBLIOTECAS ba_app_oficio)
+
     # La sala remota (lo que se ve y se maneja de los que se conectan por la web). Usa
     # ui/ConferenceClient y lo de emision/ y arranque/ que sigue en ba-app, y evento/Padron:
     # lo resuelve quien enlaza (deuda de test_niveles).
@@ -2086,6 +2096,14 @@ endif()
     target_link_libraries(test_debate PRIVATE ba_app_asamblea ba_core Qt6::Core)
     set_target_properties(test_debate PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_debate COMMAND test_debate)
+    # Los oficios: lo común y una prueba por tipo.
+    foreach(_oficio test_oficio test_oficio_acreditacion test_oficio_acuerdos test_oficio_agenda test_oficio_cancionero
+                    test_oficio_cartelera test_oficio_clase test_oficio_nombres test_oficio_programa test_oficio_torneo)
+        add_executable(${_oficio} tests/${_oficio}.cpp)
+        target_include_directories(${_oficio} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+        target_link_libraries(${_oficio} PRIVATE ba_app_oficio ba_core)
+        add_test(NAME ${_oficio} COMMAND ${_oficio})
+    endforeach()
     add_executable(test_orden_del_dia tests/test_orden_del_dia.cpp)
     target_include_directories(test_orden_del_dia PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_orden_del_dia PRIVATE ba_app_control ba_app_asamblea ba_core Qt6::Core)
