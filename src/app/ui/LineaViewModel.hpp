@@ -204,6 +204,7 @@ class LineaViewModel : public QObject {
     void publicarBus(const nlohmann::json& estado);
     /// Las vistas vivas y las fotos según el presupuesto.
     void miniaturas(const std::map<std::string, evento::linea::FuenteMini>& presupuesto, int64_t ahora);
+    void fotosPedidas(int64_t ahora);
     void tomarFoto(const std::string& escena);
     /// Las miniaturas «con gráficos» del próximo y los que siguen (ver conGraficos).
     void miniaturasConGraficos(const evento::linea::SalidaResuelta& sr, int64_t ahora);
@@ -258,6 +259,7 @@ class LineaViewModel : public QObject {
     // falta), las cajas con foto a la vista (cuántas) y cuándo se sacó cada foto.
     std::map<std::string, int64_t> vivas_;
     std::map<std::string, int64_t> fotoMs_;
+    std::map<std::string, int> fotosNegras_; ///< cuántas seguidas salieron negras
     bool fotoEnCurso_ = false;
     // «Con gráficos»: cada gráfico dibujado una vez por (gráfico, fuente, valores), la firma de
     // cada compuesta (escena, foto y gráficos) y cuándo se dibujó el último.
@@ -272,7 +274,8 @@ class LineaViewModel : public QObject {
     std::vector<std::string> pulsos_;
     static constexpr int64_t kSoltarVivaMs = 10'000;
     static constexpr int64_t kFotoCadaMs = 20'000;
-    static constexpr int64_t kFotoReintentoMs = 4'000; // si no hubo imagen
+    static constexpr int64_t kFotoReintentoMs = 4'000; // si no hubo imagen o salió negra
+    static constexpr int kFotoNegras = 4;               // seguidas, antes de creerle
 };
 
 } // namespace ba::app
