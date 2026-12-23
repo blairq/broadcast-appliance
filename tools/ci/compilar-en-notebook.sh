@@ -72,7 +72,11 @@ nueva)
     mkdir -p "$BA"
     ;;
 recibir) zstd -dc | tar -xpf - -C "$BA" ;;
-tablero) mkdir -p /tablero-web && tar -xpf - -C /tablero-web --exclude='._*' ;;
+tablero)
+    # Vacía antes: el tar no borra lo que quedó de una copia anterior, y eso iba al programa.
+    mkdir -p /tablero-web && find /tablero-web -mindepth 1 -delete
+    tar -xpf - -C /tablero-web --exclude='._*'
+    ;;
 commit) git -C "$BA" rev-parse HEAD 2>/dev/null || true ;;
 traer)
     cat >/trabajo/commit.bundle
@@ -86,6 +90,11 @@ compilar)
     # reescribiría a todos con fecha nueva: ninja compilaría de cero.
     git update-index -q --refresh || true
     git checkout -q -f "$2"
+    # Los ._* de macOS que hayan llegado antes con el tablero: en el manifest, traban el lanzador
+    # (Windows no puede guardar uno que se llama «._.»).
+    for d in build/win release-win; do
+        [ ! -d "$d" ] || find "$d" -name '._*' -type f -print -delete
+    done
     mkdir -p /salida
     export SHA="$2" QUE=win LLEVAR_A="$3" DIAG_ACOPLES="$4" PERFILAR="$5" SONDAS="$6" VERSIONES="${7:-}"
     export SOLO_PROGRAMA=1 SIN_CACHE=0 SIMBOLOS=0 CORRIDA="notebook-${2:0:7}" BA_TABLERO_WEB_DIR=/tablero-web
