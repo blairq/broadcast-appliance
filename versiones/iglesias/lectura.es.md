@@ -7,6 +7,8 @@ antes, y durante la celebración solo apretás «Siguiente».
 ## Qué podés hacer
 
 - **Mostrar la letra por estrofa.** Repetís el estribillo, salteás una estrofa o dejás la pantalla limpia con un botón.
+- **Llevar la letra al proyector.** El mismo botón la pasa en el templo y en la transmisión, o solo en uno de los dos. Elegís
+  los colores y el tamaño, y mientras la gente entra se puede ver el orden de hoy.
 - **Guardar los cantos una sola vez.** Quedan para todas las semanas; el orden de hoy se arma eligiendo.
 - **Cuidar los silencios.** Marcás los momentos de oración: la pantalla queda limpia y no sale nada por error.
 - **Dejar resuelto el vivo de cada semana.** Cargás el día y la hora una vez, y el de la próxima celebración queda

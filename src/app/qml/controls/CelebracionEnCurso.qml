@@ -3,6 +3,7 @@
 //    del orden (la pide PanelCelebraciones, que la deja anotada en equipo.iglesias.repetida).
 //  - La imagen y el sonido que se taparon para terminar vuelven solos cuando ya no sale ni se graba nada:
 //    si no, la semana que viene arrancaría en negro (los tapa PanelCierre, celebracion.tapada).
+//  - La letra de la sala con el tema «Como el programa» toma los colores de la ventana, también al cambiarlos.
 import QtQuick
 import BA
 
@@ -34,6 +35,16 @@ Item {
         Studio.uiGuardar("celebracion.tapada", false)
         Studio.salidas.ftbUi(false, 200, "bajar")
     }
+    readonly property var sala: Studio.oficio && Studio.oficio.vista && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.sala || null : null
+    readonly property string temaDeSala: sala ? sala.tema : ""
+    readonly property var colores: Theme.c ? { fondo: String(Theme.c.principal), letra: String(Theme.c.sobrePrincipal), acento: String(Theme.c.acento) } : null
+    function vestirSala() {
+        if (temaDeSala !== "programa" || !colores) return
+        if (["fondo", "letra", "acento"].every(k => String(sala[k]) === colores[k])) return
+        Studio.oficio.hacer("sala", Object.assign({ tema: "programa" }, colores))
+    }
+    onTemaDeSalaChanged: Qt.callLater(vestirSala)
+    onColoresChanged: Qt.callLater(vestirSala)
     // Después de que todos se enteren de que se abrió: estrenar le cambia el nombre.
     onAbiertoChanged: Qt.callLater(estrenar)
     onSaleAlgoChanged: destapar()

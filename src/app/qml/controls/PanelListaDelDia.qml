@@ -16,7 +16,7 @@ Flickable {
     property var tildes: ({})
     function leer() {
         const t = {}
-        for (const id of ["silencio", "caras", "computadora", "celular"]) t[id] = Studio.uiValor("lista." + id, "") === hoy
+        for (const id of ["sala", "silencio", "caras", "computadora", "celular"]) t[id] = Studio.uiValor("lista." + id, "") === hoy
         tildes = t
     }
     function tildar(id, si) {
@@ -24,7 +24,7 @@ Flickable {
         tildes = Object.assign({}, tildes, { [id]: si })
     }
     onHoyChanged: leer()
-    Component.onCompleted: leer()
+    Component.onCompleted: { leer(); buscarSala() }
 
     // --- Lo que el programa comprueba solo ------------------------------------------------------
     Suscripcion { objetivo: Studio.niveles; activa: pl.visible }
@@ -35,6 +35,11 @@ Flickable {
     readonly property var cancion: Studio.oficio && Studio.oficio.vista ? Studio.oficio.vista.privado || ({}) : ({})
     readonly property var destinos: Studio.cuentas && Studio.cuentas.vivos ? Studio.cuentas.vivos.porSalida["principal"] || [] : []
     readonly property var disco: Studio.emision.disco || ({})
+
+    /// Solo si el proyecto tiene la escena para el proyector (PanelPantallaSala).
+    property bool conSala: false
+    function buscarSala() { conSala = Array.from(Studio.rotulador.fuentes || []).some(f => f.grafico === "letra-sala") }
+    Connections { target: Studio.rotulador; function onCambio() { pl.buscarSala() } }
 
     /// {id, titulo, que, falla, mano: se tilda | bien: lo dice el programa, dato, enVivo: recién cuando se transmite}
     readonly property var puntos: [
@@ -73,7 +78,10 @@ Flickable {
         { id: "celular", titulo: qsTr("Lo viste en un celular"), mano: true, enVivo: true,
           que: qsTr("Cuando ya estés en vivo, abrí el enlace en un celular con auriculares y sin el wifi. Tiene que verse y oírse con unos segundos de atraso."),
           falla: qsTr("Si no se ve, mirá que diga «En vivo» arriba. Si se ve y no se oye, revisá «Sonido».") }
-    ]
+    ].concat(conSala ? [
+        { id: "sala", titulo: qsTr("La letra se lee desde el último banco"), mano: true,
+          que: qsTr("Prendé el proyector, pasá una estrofa y andá a leerla al fondo. Después tocá «Volver al principio» en «Música»."),
+          falla: qsTr("En «La sala» se elige el proyector, el tamaño y los colores. Si no aparece, revisá el cable y que la computadora esté en «Extender» y no en «Duplicar».") }] : [])
     function estaBien(p) { return p.mano ? tildes[p.id] === true : p.bien === true }
     readonly property int faltan: puntos.filter(p => !estaBien(p) && !(p.enVivo && !Studio.aire.transmitiendo)).length
 

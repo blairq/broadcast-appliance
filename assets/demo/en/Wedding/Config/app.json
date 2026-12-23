@@ -980,6 +980,54 @@
      }
     }
    ]
+  },
+  {
+   "name": "For the room",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_grafico",
+     "name": "Room lyrics",
+     "rect": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "settings": {
+      "grafico": "letra-sala",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Today's order",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_grafico",
+     "name": "Today's order (graphic)",
+     "rect": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "settings": {
+      "grafico": "orden-celebracion",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
   }
  ],
  "currentScene": "Standby"

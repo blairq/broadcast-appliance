@@ -990,6 +990,54 @@
      }
     }
    ]
+  },
+  {
+   "name": "Para la sala",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_grafico",
+     "name": "Letra en la sala",
+     "rect": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "settings": {
+      "grafico": "letra-sala",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "El orden de hoy",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_grafico",
+     "name": "Orden de hoy",
+     "rect": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "settings": {
+      "grafico": "orden-celebracion",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
   }
  ],
  "currentScene": "Espera"

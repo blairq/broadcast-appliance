@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b313-g",
+   "id": "b311-g",
    "nombre": "Before starting",
    "nota": "",
    "cues": [
     {
-     "id": "c311-g",
+     "id": "c309-g",
      "tipo": "escena",
      "texto": "Standby slate with the start time",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c312-g",
+     "id": "c310-g",
      "tipo": "espera",
      "texto": "Confirm everything is ready to start",
      "datos": {},
@@ -33,12 +33,12 @@
    ]
   },
   {
-   "id": "b318-g",
+   "id": "b316-g",
    "nombre": "Welcome",
    "nota": "",
    "cues": [
     {
-     "id": "c314-g",
+     "id": "c312-g",
      "tipo": "escena",
      "texto": "On air: Wide shot",
      "datos": {
@@ -48,7 +48,7 @@
      "automatico": false
     },
     {
-     "id": "c315-g",
+     "id": "c313-g",
      "tipo": "grafico",
      "texto": "Lyrics: ‹Opening song›",
      "datos": {
@@ -62,7 +62,7 @@
      "automatico": false
     },
     {
-     "id": "c316-g",
+     "id": "c314-g",
      "tipo": "escena",
      "texto": "On air: At the front",
      "datos": {
@@ -72,7 +72,7 @@
      "automatico": false
     },
     {
-     "id": "c317-g",
+     "id": "c315-g",
      "tipo": "nota",
      "texto": "Greeting from whoever is leading",
      "datos": {},
@@ -82,12 +82,12 @@
    ]
   },
   {
-   "id": "b324-g",
+   "id": "b322-g",
    "nombre": "Readings",
    "nota": "",
    "cues": [
     {
-     "id": "c319-g",
+     "id": "c317-g",
      "tipo": "escena",
      "texto": "On air: Reading",
      "datos": {
@@ -97,7 +97,7 @@
      "automatico": false
     },
     {
-     "id": "c320-g",
+     "id": "c318-g",
      "tipo": "grafico",
      "texto": "Lower third: ‹Reader's name›",
      "datos": {
@@ -114,7 +114,7 @@
      "automatico": false
     },
     {
-     "id": "c321-g",
+     "id": "c319-g",
      "tipo": "nota",
      "texto": "Reading",
      "datos": {},
@@ -122,7 +122,7 @@
      "automatico": false
     },
     {
-     "id": "c322-g",
+     "id": "c320-g",
      "tipo": "escena",
      "texto": "On air: Wide shot",
      "datos": {
@@ -132,7 +132,7 @@
      "automatico": false
     },
     {
-     "id": "c323-g",
+     "id": "c321-g",
      "tipo": "grafico",
      "texto": "Lyrics: ‹Song›",
      "datos": {
@@ -148,12 +148,12 @@
    ]
   },
   {
-   "id": "b328-g",
+   "id": "b326-g",
    "nombre": "Message",
    "nota": "",
    "cues": [
     {
-     "id": "c325-g",
+     "id": "c323-g",
      "tipo": "escena",
      "texto": "On air: At the front",
      "datos": {
@@ -163,7 +163,7 @@
      "automatico": false
     },
     {
-     "id": "c326-g",
+     "id": "c324-g",
      "tipo": "grafico",
      "texto": "Lower third: ‹Speaker's name›",
      "datos": {
@@ -180,7 +180,7 @@
      "automatico": false
     },
     {
-     "id": "c327-g",
+     "id": "c325-g",
      "tipo": "nota",
      "texto": "The message",
      "datos": {},
@@ -190,12 +190,12 @@
    ]
   },
   {
-   "id": "b331-g",
+   "id": "b329-g",
    "nombre": "Silence",
    "nota": "",
    "cues": [
     {
-     "id": "c329-g",
+     "id": "c327-g",
      "tipo": "escena",
      "texto": "On air: Wide shot",
      "datos": {
@@ -205,7 +205,7 @@
      "automatico": false
     },
     {
-     "id": "c330-g",
+     "id": "c328-g",
      "tipo": "nota",
      "texto": "Silence or prayer: keep the camera still and nothing on screen",
      "datos": {},
@@ -215,12 +215,12 @@
    ]
   },
   {
-   "id": "b337-g",
+   "id": "b335-g",
    "nombre": "To close",
    "nota": "",
    "cues": [
     {
-     "id": "c332-g",
+     "id": "c330-g",
      "tipo": "escena",
      "texto": "On air: At the front",
      "datos": {
@@ -230,7 +230,7 @@
      "automatico": false
     },
     {
-     "id": "c333-g",
+     "id": "c331-g",
      "tipo": "nota",
      "texto": "Community notices",
      "datos": {},
@@ -238,7 +238,7 @@
      "automatico": false
     },
     {
-     "id": "c334-g",
+     "id": "c332-g",
      "tipo": "escena",
      "texto": "On air: Wide shot",
      "datos": {
@@ -248,7 +248,7 @@
      "automatico": false
     },
     {
-     "id": "c335-g",
+     "id": "c333-g",
      "tipo": "grafico",
      "texto": "Lyrics: ‹Closing song›",
      "datos": {
@@ -262,7 +262,7 @@
      "automatico": false
     },
     {
-     "id": "c336-g",
+     "id": "c334-g",
      "tipo": "escena",
      "texto": "On air: Closing",
      "datos": {
