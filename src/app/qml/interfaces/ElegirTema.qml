@@ -24,6 +24,7 @@ Row {
             Accessible.name: qsTr("Tema %1").arg(modelData.nombre)
             Accessible.checked: puesto
             Accessible.onPressAction: fila.elegido(modelData.id)
+            Accessible.onToggleAction: fila.elegido(modelData.id)
             Keys.onReturnPressed: fila.elegido(modelData.id)
             Keys.onSpacePressed: fila.elegido(modelData.id)
             // El borde blanco no se ve sobre un fondo claro: por fuera, un aro oscuro.

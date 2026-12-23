@@ -22,6 +22,10 @@ Rectangle {
     signal released2()
     signal canceled2()
 
+    Accessible.role: Accessible.Button
+    Accessible.name: text || icon
+    Accessible.onPressAction: if (enabled) clicked()
+
     implicitHeight: compact ? 30 : 38
     implicitWidth: row.implicitWidth + aire
     radius: height / 2
