@@ -55,6 +55,9 @@ struct SitioWeb {
     /// La página ofrece preguntar y votar (/publico/, con su clave): la sala agrega el
     /// enlace y si hay una votación abierta.
     bool participacion = false;
+    /// Solo la ve quien entra con el enlace completo (evento/PaginaPropia.hpp, recortar). Pide una
+    /// versión con página propia: las del sitio general llevan los títulos escritos.
+    bool privada = false;
     /// La página deja inscribirse (nombre y correo, al padrón). El cupo, contra todo el público
     /// del padrón; 0 = sin límite.
     bool inscripcion = false;

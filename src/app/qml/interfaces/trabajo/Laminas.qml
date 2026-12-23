@@ -42,7 +42,7 @@ Bloque {
             readonly property bool puesta: modelData.indice === raiz.cc.posicion
             width: ListView.view.width
             height: 74
-            radius: 14
+            radius: Theme.redondeo(14)
             color: puesta ? Theme.destacado : raton.containsMouse ? Theme.velo(0.08) : Theme.panel
             Accessible.role: Accessible.Button
             Accessible.name: modelData.titulo

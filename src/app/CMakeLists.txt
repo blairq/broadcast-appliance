@@ -996,6 +996,11 @@ endif()
         list(APPEND BA_APP_QML "${_v}")
     endforeach()
     set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+    # El estilo de los controles de Qt (qml/estilo/Forma): un módulo aparte, con su qmldir a mano.
+    # Los suyos no van en el de la vista: ahí taparían a los TextField, Menu… de Qt.
+    file(GLOB _ba_estilo RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/qml/estilo/Forma/*.qml")
+    set_source_files_properties(${_ba_estilo} PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE)
+    qt_add_resources(ba-app "ba_estilo" PREFIX "/" FILES qml/estilo/Forma/qmldir)
     set_target_properties(ba-app PROPERTIES QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode")
     qt_add_qml_module(ba-app
         URI BroadcastAppliance.Vista

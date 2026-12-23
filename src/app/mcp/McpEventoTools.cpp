@@ -215,6 +215,7 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
                            {"barra", {{"type", "boolean"}}},
                            {"direccion_al_iniciar", {{"type", "boolean"}}},
                            {"participacion", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "la página ofrece preguntar y votar (/publico/)")}}},
+                           {"privada", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "la página se ve solo con el enlace completo (un casamiento, una despedida)")}}},
                            {"inscripcion", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "la página deja inscribirse con nombre y correo; van al padrón")}}},
                            {"cupo", {{"type", "integer"}, {"description", QT_TRANSLATE_NOOP("mcp", "cuánto público entra; 0 = sin límite")}}},
                            {"info", {{"type", "object"}, {"description", QT_TRANSLATE_NOOP("mcp", "la ficha de la página: solo los campos que cambian")}}},
@@ -246,7 +247,7 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
                 QVariantMap c;
                 for (const char* k : {"titulo", "bajada", "color", "fondo", "subdominio"})
                     if (a.contains(k) && a[k].is_string()) c[k] = QString::fromStdString(a[k].get<std::string>());
-                for (const char* k : {"barra", "direccion_al_iniciar", "participacion", "inscripcion"})
+                for (const char* k : {"barra", "direccion_al_iniciar", "participacion", "privada", "inscripcion"})
                     if (a.contains(k) && a[k].is_boolean()) c[k] = a[k].get<bool>();
                 if (a.contains("vivos") && a["vivos"].is_object()) {
                     QVariantMap v;

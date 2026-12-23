@@ -13,6 +13,7 @@ Rectangle {
     color: Theme.bg
     property real leftInset: 92
     readonly property var yt: Studio.youtube
+    AbrePanel { pagina: "youtube"; pieza: page; paneles: ({ nuevo_evento: newDlg }) }
 
     function day(iso) { return iso ? new Date(iso).toLocaleString(Qt.locale(), "dd/MM/yyyy HH:mm") : "" }
     readonly property var privacyNames: ({ "public": qsTr("Público"), "unlisted": qsTr("No listado"), "private": qsTr("Privado") })

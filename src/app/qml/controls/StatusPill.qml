@@ -22,9 +22,9 @@ Rectangle {
 
     implicitHeight: 30
     implicitWidth: Math.max(label.implicitWidth, medida.implicitWidth) + 36
-    radius: height / 2
-    color: on ? Qt.rgba(dot.r, dot.g, dot.b, 0.18) : Theme.velo(0.06)
-    border.color: on ? Qt.rgba(dot.r, dot.g, dot.b, 0.55) : Theme.velo(0.12)
+    radius: Theme.redondeo(height / 2)
+    color: on ? Qt.alpha(dot, 0.18) : Theme.velo(0.06)
+    border.color: on ? Qt.alpha(dot, 0.55) : Theme.velo(0.12)
 
     Rectangle {
         id: d
