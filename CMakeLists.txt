@@ -269,6 +269,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/BaPch.cmake)
 # configura en ambas plataformas.
 # Qué versión se compila (la completa o una especializada): también la parte /MT.
 include(${CMAKE_SOURCE_DIR}/cmake/BaVersion.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/BaUtf8.cmake)
 
 if(BA_WIN_STATIC_PART)
     add_subdirectory(src/core)

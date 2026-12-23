@@ -14,6 +14,7 @@
 #include "dispositivos/SondaReal.hpp"
 
 #include "i18n/I18nTexto.hpp"
+#include "platform/Paths.hpp"
 
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -67,9 +68,9 @@ std::wstring ancho(const std::string& s) {
 }
 /// El texto local de un driver (los mensajes de los drivers vienen en la página de códigos del sistema).
 std::string local(const char* s) {
-    const int n = MultiByteToWideChar(CP_ACP, 0, s, -1, nullptr, 0);
+    const int n = MultiByteToWideChar(ba::platform::paginaDelSistema(), 0, s, -1, nullptr, 0);
     std::wstring w(n > 0 ? static_cast<std::size_t>(n - 1) : 0, L'\0');
-    if (n > 1) MultiByteToWideChar(CP_ACP, 0, s, -1, w.data(), n);
+    if (n > 1) MultiByteToWideChar(ba::platform::paginaDelSistema(), 0, s, -1, w.data(), n);
     return utf8(w);
 }
 

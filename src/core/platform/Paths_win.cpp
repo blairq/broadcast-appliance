@@ -39,6 +39,15 @@ std::filesystem::path runtimeDir() {
     return stateDir();
 }
 
+unsigned paginaDelSistema() {
+    DWORD cp = 0;
+    if (GetLocaleInfoEx(LOCALE_NAME_SYSTEM_DEFAULT, LOCALE_IDEFAULTANSICODEPAGE | LOCALE_RETURN_NUMBER,
+                        reinterpret_cast<wchar_t*>(&cp), sizeof cp / sizeof(wchar_t)) == 0 ||
+        cp == 0)
+        return CP_ACP;
+    return cp;
+}
+
 std::filesystem::path runtimeDirComun() { return runtimeDir(); }
 
 } // namespace ba::platform

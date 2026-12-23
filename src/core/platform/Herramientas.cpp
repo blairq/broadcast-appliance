@@ -26,19 +26,12 @@ std::string texto(const fs::path& p) {
     const std::u8string s = p.u8string();
     return {s.begin(), s.end()};
 }
-void poner(const char* k, const std::string& v) {
-#ifdef _WIN32
-    _putenv_s(k, v.c_str());
-#else
-    setenv(k, v.c_str(), 1);
-#endif
-}
+void poner(const char* k, const std::string& v) { ponerEntorno(k, v); }
 } // namespace
 
 fs::path herramientasDir() {
     std::error_code ec;
-    if (const char* e = std::getenv("BA_HERRAMIENTAS_RAIZ"); e != nullptr && *e != '\0')
-        if (fs::is_directory(e, ec)) return fs::path(e);
+    if (const fs::path e = rutaDelEntorno("BA_HERRAMIENTAS_RAIZ"); !e.empty() && fs::is_directory(e, ec)) return e;
     const fs::path p = bundleRoot() / "herramientas";
     return fs::is_directory(p, ec) ? p : fs::path{};
 }
@@ -65,8 +58,7 @@ bool prepararHerramientas(const fs::path& extra) {
     if (!dir.empty()) antes += texto(dir) + kSep;
     if (gst) antes += texto(gstRaiz() / "bin") + kSep;
     if (antes.empty()) return false;
-    const char* path = std::getenv("PATH");
-    std::string actual = path != nullptr ? path : "";
+    const std::string actual = leerEntorno("PATH");
     // Una sola vez (si el proceso se relanza a sí mismo, no se acumula).
     if (actual.rfind(antes, 0) != 0) poner("PATH", antes + actual);
     if (!dir.empty()) poner("BA_HERRAMIENTAS", texto(dir));
