@@ -1,0 +1,9 @@
+{
+ "descripcion": "A talk with a guest: two shots, good audio and clips for social media.",
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "entrevista",
+  "icono": "🎙",
+  "orden": 10
+ }
+}

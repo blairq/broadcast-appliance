@@ -53,7 +53,7 @@ Bloque {
                 color: Theme.text; placeholderTextColor: Theme.textDim
                 placeholderText: qsTr("Presupuesto - 10 min - Laura\nFecha de entrega - 15 min\nVacaciones - 5 min - Diego")
                 font { family: Theme.font; pixelSize: 14 }
-                background: Rectangle { color: Theme.field; radius: 10; border { width: pegado.activeFocus ? 2 : 0; color: Theme.text } }
+                background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: pegado.activeFocus ? 2 : 0; color: Theme.text } }
                 Accessible.name: qsTr("Los temas, uno por línea")
             }
         }
@@ -88,7 +88,7 @@ Bloque {
             // Lo ya tratado ocupa un renglón: en la reunión importa lo que falta.
             readonly property bool chico: hecho && !raiz.editar
             height: Math.max(chico ? 38 : 54, cuerpo.implicitHeight + (chico ? 8 : 20))
-            radius: 12
+            radius: Theme.redondeo(12)
             color: resalta && pasado ? Theme.live : resalta ? Theme.destacado : Theme.panel
             border { width: resalta ? 0 : 1; color: Theme.glassBorder }
             ColumnLayout {
@@ -140,20 +140,8 @@ Bloque {
                                                 : qsTr("Se pasó %1").arg(Theme.mmss(-raiz.queda))
                         color: tema.letra; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold }
                     }
-                    Rectangle {
-                        id: mas
-                        visible: tema.t.minutos > 0
-                        implicitWidth: masTexto.implicitWidth + 24; implicitHeight: 32; radius: 16
-                        color: Qt.alpha(tema.letra, masRaton.containsMouse ? 0.28 : 0.16)
-                        activeFocusOnTab: true
-                        border { width: activeFocus ? 2 : 0; color: tema.letra }
-                        function sumar() { datos.hacer("sumar_minutos", { id: tema.t.id, minutos: 5 }) }
-                        Accessible.role: Accessible.Button; Accessible.name: masTexto.text; Accessible.onPressAction: sumar()
-                        Keys.onReturnPressed: sumar()
-                        Keys.onSpacePressed: sumar()
-                        Text { id: masTexto; anchors.centerIn: parent; text: qsTr("+5 min"); color: tema.letra; font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
-                        MouseArea { id: masRaton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mas.sumar() }
-                    }
+                    BotonSobre { visible: tema.t.minutos > 0; texto: qsTr("+5 min"); tinta: tema.letra
+                                 onTocado: datos.hacer("sumar_minutos", { id: tema.t.id, minutos: 5 }) }
                 }
             }
         }
@@ -173,7 +161,7 @@ Bloque {
             color: Theme.text; placeholderTextColor: Theme.textDim
             placeholderText: qsTr("Otro tema - 10 min - quién")
             font { family: Theme.font; pixelSize: 14 }
-            background: Rectangle { color: Theme.field; radius: 10; border { width: nuevo.activeFocus ? 2 : 0; color: Theme.text } }
+            background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: nuevo.activeFocus ? 2 : 0; color: Theme.text } }
             onAccepted: raiz.agregar()
         }
         GlassButton { visible: nuevo.text.trim() !== ""; text: qsTr("Sumar"); onClicked: raiz.agregar() }

@@ -17,7 +17,25 @@ Flickable {
     readonly property var w: web.web || ({})
     readonly property var ficha: (w.sitio || {}).info || ({})
     readonly property var direccion: Studio.direcciones && Studio.direcciones.porId.evento ? Studio.direcciones.porId.evento : ({})
-    readonly property string url: direccion.remoto || ""
+    /// Solo entra quien recibió el enlace completo, que lleva la clave (evento/PaginaPropia).
+    readonly property bool privada: (w.sitio || {}).privada === true
+    readonly property var conClave: Array.from(Studio.enlaces ? Studio.enlaces.servicios : []).find(s => s.id === "web") || ({})
+    readonly property string url: (privada ? conClave.remoto : direccion.remoto) || ""
+    /// Esta celebración es de una fecha única: un casamiento, una despedida.
+    property bool deFamilia: false
+    function leer() { deFamilia = Studio.uiValor("vivo.tipo", "semana") === "fecha" }
+    onVisibleChanged: if (visible) leer()
+
+    /// Privada, la dirección tampoco dice de quién es: la de fábrica sale del nombre de la celebración.
+    function hacerPrivada(si) {
+        web.setWebSitio(si ? { privada: true, subdominio: "celebracion" + Math.floor(100000 + Math.random() * 900000) } : { privada: false })
+    }
+    function crear() {
+        const r = web.generarWeb(false)
+        if (r.error) { Studio.notify(r.error, "error"); return }
+        leer()
+        if (deFamilia) hacerPrivada(true)
+    }
 
     /// Cambia un campo de la ficha y deja los demás como están.
     function poner(clave, valor) {
@@ -71,7 +89,7 @@ Flickable {
                 required property var modelData
                 required property int index
                 Layout.fillWidth: true
-                implicitHeight: Math.max(44, t.implicitHeight + 16); radius: 10
+                implicitHeight: Math.max(44, t.implicitHeight + 16); radius: Theme.redondeo(10)
                 color: Theme.velo(0.05)
                 Text { id: t; anchors { left: parent.left; right: x.left; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 8 }
                        wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: filas.renglon(una.modelData); color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
@@ -83,6 +101,7 @@ Flickable {
 
     // La que se acaba de transmitir ya viene escrita: falta tocar «Sumar».
     Component.onCompleted: {
+        leer()
         gTitulo.text = String(Studio.uiValor("vivo.titulo", ""))
         gEnlace.text = String(Studio.uiValor("vivo.url", ""))
     }
@@ -95,7 +114,7 @@ Flickable {
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: enlace.implicitHeight + 28; radius: 14
+            implicitHeight: enlace.implicitHeight + 28; radius: Theme.redondeo(14)
             color: Theme.velo(0.06)
             ColumnLayout {
                 id: enlace
@@ -113,12 +132,26 @@ Flickable {
                 }
                 Flow {
                     Layout.fillWidth: true; spacing: 8
-                    GlassButton { visible: !pp.w.hay; active: true; text: qsTr("Crear la página"); onClicked: { const r = pp.web.generarWeb(false); if (r.error) Studio.notify(r.error, "error") } }
+                    GlassButton { visible: !pp.w.hay; active: true; text: qsTr("Crear la página"); onClicked: pp.crear() }
                     GlassButton { visible: pp.url !== ""; active: true; text: qsTr("Copiar el enlace"); onClicked: { Studio.copiar(pp.url); Studio.notify(qsTr("Enlace copiado"), "ok") } }
                     GlassButton { visible: pp.url !== ""; text: qsTr("Mostrar el QR"); onClicked: Studio.mostrarQr(pp.url, qsTr("Seguí la celebración"), "", "verde") }
                     GlassButton { visible: pp.url !== ""; text: qsTr("Verla"); onClicked: Qt.openUrlExternally(pp.url) }
                 }
             }
+        }
+
+        Subtitulo { visible: !!pp.w.hay; text: qsTr("Quién la puede abrir") }
+        Flow {
+            visible: !!pp.w.hay
+            Layout.fillWidth: true; spacing: 8
+            GlassButton { active: !pp.privada; text: qsTr("Cualquiera"); onClicked: if (pp.privada) pp.hacerPrivada(false) }
+            GlassButton { active: pp.privada; text: qsTr("Solo quien recibe el enlace"); onClicked: if (!pp.privada) pp.hacerPrivada(true) }
+        }
+        Rotulo {
+            visible: !!pp.w.hay && (pp.privada || pp.deFamilia)
+            color: pp.privada ? Theme.textDim : Theme.warn
+            text: pp.privada ? qsTr("Sin el enlace completo no se ve ni el nombre. El video tiene su propio permiso: se elige en «El vivo».")
+                             : qsTr("El vivo es para la familia, pero esta página la puede abrir cualquiera.")
         }
 
         Subtitulo { text: qsTr("Un aviso para ahora") }
@@ -145,8 +178,8 @@ Flickable {
         RowLayout {
             Layout.fillWidth: true
             Escrito { id: pTitulo; Layout.preferredWidth: 3; placeholderText: qsTr("Qué se celebra") }
-            Escrito { id: pDia; Layout.preferredWidth: 1; placeholderText: qsTr("Día (24/12)") }
-            Escrito { id: pHora; Layout.preferredWidth: 1; placeholderText: qsTr("Hora (20:00)") }
+            Escrito { id: pDia; Layout.fillWidth: false; Layout.preferredWidth: 106; placeholderText: qsTr("Día (24/12)") }
+            Escrito { id: pHora; Layout.fillWidth: false; Layout.preferredWidth: 118; placeholderText: qsTr("Hora (20:00)") }
             GlassButton {
                 text: qsTr("Sumar")
                 enabled: pTitulo.text.trim() !== "" && pp.dia(pDia.text) !== "" && /^([01]?\d|2[0-3]):[0-5]\d$/.test(pHora.text.trim())
@@ -176,6 +209,6 @@ Flickable {
             GlassButton { text: qsTr("Sumar"); enabled: gTitulo.text.trim() !== "" && /^https?:\/\//.test(gEnlace.text.trim())
                           onClicked: { pp.sumar("anteriores", { titulo: gTitulo.text.trim(), dia: pp.hoy(), enlace: gEnlace.text.trim() }); gTitulo.clear(); gEnlace.clear() } }
         }
-        Rotulo { text: qsTr("No sumes acá un casamiento ni una despedida: esta página la puede abrir cualquiera que tenga el enlace.") }
+        Rotulo { text: qsTr("No sumes acá un casamiento ni una despedida, salvo que la familia lo pida.") }
     }
 }

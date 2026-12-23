@@ -887,6 +887,168 @@
      }
     }
    ]
+  },
+  {
+   "name": "Wide shot",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_gst_fuente",
+     "name": "Camera",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lower third",
+     "rect": [
+      0.04,
+      0.7162962962962963,
+      0.46875,
+      0.2037037037037037
+     ],
+     "settings": {
+      "grafico": "zocalo",
+      "ancho": 900,
+      "alto": 220
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Slate",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Flag",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Mural",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4281211405,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Mural",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "grafico": "mural-egresados",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Slate",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Flag",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
   }
  ],
  "currentScene": "Standby"

@@ -1,0 +1,14 @@
+{
+  "id": "precios-planilla",
+  "nombre": "Precios de una planilla",
+  "descripcion": "Lee los precios de una planilla compartida (Google Sheets o cualquier CSV por https) y cambia los que se tocaron ahí. No borra productos ni pisa lo que se cambió desde el teléfono.",
+  "version": "1.0",
+  "categoria": "datos",
+  "principal": "plugin.py",
+  "dependencias": [],
+  "herramientas": ["oficio"],
+  "config": {
+    "enlace": "",
+    "cada_minutos": 2
+  }
+}

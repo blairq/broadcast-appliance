@@ -13,6 +13,7 @@
 | [`bosch/`](bosch/README.md) | La central de conferencias Bosch DCN (Open Interface, DDI). |
 | [`lsp-matrix-mixer/`](lsp-matrix-mixer/PR.md) | Parches propios a LSP Plugins. |
 | [`prompts/`](prompts/) | Prompts de referencia. |
+| [`IMAGE-PROMPTS.es.md`](IMAGE-PROMPTS.es.md) · [en inglés](IMAGE-PROMPTS.md) | Los prompts con que se hicieron las ilustraciones de los diez sistemas. |
 | [`modules/`](modules/) | Páginas Sphinx de los módulos de `src/`. |
 
 En la raíz quedan la entrada de Sphinx (`index.rst`, `conf.py`,

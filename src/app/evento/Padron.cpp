@@ -85,16 +85,14 @@ std::string aplanar(const std::string& s) {
 } // namespace
 
 std::string nuevoCodigo() {
-    // Sin O ni 0, sin I ni 1: al dictarlos en voz alta son la misma letra, y
-    // este codigo se dicta. Con 32 simbolos y cuatro posiciones hay un millon
-    // de combinaciones, de sobra para cualquier sala y corto de leer.
+    // Sin O ni 0, sin I ni 1: al dictarlos en voz alta son la misma letra, y este código se
+    // dicta. Con 32 símbolos y seis lugares son mil millones: probar al azar no encuentra ninguno.
     static const char* kAlfabeto = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    static std::mt19937 rng(
-        static_cast<unsigned>(std::chrono::steady_clock::now().time_since_epoch().count()));
+    std::random_device azar; // del sistema: uno sembrado con el reloj se puede adivinar
     std::uniform_int_distribution<int> d(0, 31);
     std::string c;
-    for (int i = 0; i < 4; ++i)
-        c.push_back(kAlfabeto[d(rng)]);
+    for (int i = 0; i < 6; ++i)
+        c.push_back(kAlfabeto[d(azar)]);
     return c;
 }
 
@@ -370,6 +368,62 @@ Padron::Votantes Padron::votantes() const {
         if (a.estado == Estado::Llego) v.habilitados.push_back({a.codigo, a.nombre});
     }
     return v;
+}
+
+json Padron::Votantes::aJson() const {
+    json hs = json::array();
+    for (const Votante& h : habilitados) hs.push_back({{"codigo", h.codigo}, {"nombre", h.nombre}});
+    return {{"habilitados", hs}, {"podian", podian}};
+}
+
+bool Padron::tomarMiembros(const json& miembros, std::int64_t ahoraMs) {
+    if (!miembros.is_array()) return false;
+    const json antes = aJson();
+    std::vector<std::string> estan;
+    for (const json& m : miembros) {
+        const std::string id = textoDe(m, "id");
+        if (id.empty()) continue;
+        estan.push_back(id);
+        // Otra unidad de alguien que ya figura: acá la persona va una sola vez.
+        const bool otraUnidad = !textoDe(m, "titular").empty();
+        if (otraUnidad) {
+            quitar(id);
+            continue;
+        }
+        Asistente* a = buscar(id);
+        if (a == nullptr) {
+            Asistente n;
+            n.id = id;
+            n.nombre = textoDe(m, "nombre");
+            n.codigo = textoDe(m, "codigo");
+            agregar(std::move(n));
+            a = buscar(id);
+        }
+        a->nombre = textoDe(m, "nombre");
+        a->vota = !boolDe(m, "invitado"); // un tercero que trae poderes no vota por sí
+        a->datos["miembro"] = true;
+        if (const std::string c = textoDe(m, "contacto"); !c.empty()) a->contacto = c;
+        if (const std::string u = textoDe(m, "unidad"); !u.empty()) a->datos["unidad"] = u;
+        const bool esta = boolDe(m, "presente");
+        const bool remoto = textoDe(m, "como") == "remoto";
+        if (esta && a->estado != Estado::Llego) {
+            const std::int64_t cuando = m.contains("llegoMs") && m["llegoMs"].is_number_integer() ? m["llegoMs"].get<std::int64_t>() : 0;
+            acreditar(id, remoto ? "lobby" : "mostrador", cuando > 0 ? cuando : ahoraMs);
+            if (remoto) a->canal = Canal::Online;
+        } else if (!esta && a->estado == Estado::Llego) {
+            despedir(id);
+        }
+        // «Después del ensayo» borra las llegadas: vuelve a faltar.
+        if (!esta && m.contains("llegoMs") && m["llegoMs"] == 0 && a->estado == Estado::SeFue) {
+            a->estado = Estado::Invitado;
+            a->llegoMs = 0;
+            a->porDonde.clear();
+        }
+    }
+    std::erase_if(gente_, [&estan](const Asistente& a) {
+        return a.datos.is_object() && a.datos.contains("miembro") && std::find(estan.begin(), estan.end(), a.id) == estan.end();
+    });
+    return aJson() != antes;
 }
 
 Resumen Padron::resumen() const {

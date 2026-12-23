@@ -6,7 +6,7 @@
 # y salidas. Ver docs/planes/PLAN-TODO-EN-UNO.md, bloque M.
 # ============================================================================
 
-add_library(ba_motor STATIC Piezas.cpp APedido.cpp BancoSr.cpp Reloj.cpp OrigenRed.cpp Trabajos.cpp Memoria.cpp Entrada.cpp Mezcla.cpp Escucha.cpp Composicion.cpp Cuidado.cpp Salidas.cpp Vistas.cpp Motor.cpp Mapa.cpp Candado.cpp Capturas.cpp Sondas.cpp ModosVideo.cpp Edad.cpp MedidorCeldas.cpp Prioridad.cpp Fallas.cpp GpuPerdida.cpp)
+add_library(ba_motor STATIC Piezas.cpp APedido.cpp BancoSr.cpp Reloj.cpp OrigenRed.cpp Trabajos.cpp Memoria.cpp Entrada.cpp Mezcla.cpp Escucha.cpp Composicion.cpp Cuidado.cpp Salidas.cpp RetardoSalida.cpp Vistas.cpp Motor.cpp Mapa.cpp Candado.cpp Capturas.cpp Sondas.cpp ModosVideo.cpp Edad.cpp MedidorCeldas.cpp Prioridad.cpp Fallas.cpp GpuPerdida.cpp)
 target_include_directories(ba_motor PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(ba_motor PUBLIC ba_core ba::gstreamer)
 # Su header precompilado lleva además <gst/gst.h> (lo incluyen casi todos sus .cpp).
@@ -237,6 +237,12 @@ if(BUILD_TESTING OR TRUE)
     add_dependencies(test_salidas gstbaaudio gstbaipc)
     add_test(NAME test_salidas COMMAND test_salidas)
     set_tests_properties(test_salidas PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
+    # El retardo de una transmisión: qué sale y cuándo (sin GStreamer).
+    add_executable(test_retardo tests/test_retardo.cpp)
+    target_include_directories(test_retardo PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME test_retardo COMMAND test_retardo)
+    set_tests_properties(test_retardo PROPERTIES TIMEOUT 30)
 
     # Las salidas que se rearman solas: el tee (un codificador para todas), el
     # codificador que falla en el aire, el disco que falla, el respaldo de ingest.

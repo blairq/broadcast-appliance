@@ -60,6 +60,9 @@ Bloque {
         spacing: 8
         GlassButton { text: qsTr("Separar todas"); active: enabled; enabled: !Studio.aire.recording && raiz.pendientes.length > 0
                       onClicked: { for (const c of raiz.pendientes) if (!raiz.separar(c)) break } }
+        GlassButton { visible: !!(Studio.oficio.vista.privado || {}).capitulos; text: qsTr("Copiar los capítulos del día")
+                      onClicked: { Studio.copiar(Studio.oficio.vista.privado.capitulos)
+                                   Studio.notify(qsTr("Copiados: pegalos en la descripción del video del día."), "ok") } }
         GlassButton { visible: raiz.cortador.ocupado; text: qsTr("Cancelar"); onClicked: raiz.cortador.cancelar() }
     }
     Flow {
@@ -129,7 +132,6 @@ Bloque {
                     placeholderText: qsTr("Pegá acá el enlace cuando lo subas: sale en la página")
                     color: Theme.text; placeholderTextColor: Theme.textDim
                     font { family: Theme.font; pixelSize: 13 }
-                    background: Rectangle { implicitHeight: 34; radius: 10; color: Theme.field; border.color: enlace.activeFocus ? Theme.text : Theme.glassBorder }
                     Accessible.name: qsTr("Enlace al video de %1").arg(una.modelData.titulo)
                     onEditingFinished: if (text.trim() !== una.modelData.video) { const e = Studio.oficio.hacer("cambiar", { id: una.modelData.id, video: text.trim() }); if (e) Studio.notify(e, "error") }
                 }

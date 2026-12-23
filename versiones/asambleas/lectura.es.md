@@ -1,18 +1,24 @@
-Quién vino, si hay quórum y cómo salió cada voto.
-Llevá la asamblea de un club, una cooperativa, un sindicato o un consorcio, con gente en el salón y en su casa.
+Quién vino, si hay quórum y cómo salió cada voto. Y al terminar, el acta para firmar.
+Para la asamblea de un consorcio, una cooperativa, un club o un sindicato, con gente en el salón y en su casa.
 
-Una asamblea se traba siempre en lo mismo: si alcanzan los presentes, a quién le toca hablar, cuántos votaron a
-favor. {{corto}} tiene esas respuestas a la vista, desde que llega el primero hasta el informe para el acta.
+Una asamblea se traba siempre en lo mismo: si alcanzan los presentes, cuántos poderes trajo cada uno, si puede
+votar el que debe, cuántos votaron a favor. {{corto}} tiene esas respuestas a la vista, desde que llega el primero
+hasta la firma del acta.
 
 ## Qué podés hacer
 
-- **Ver el quórum mientras la gente llega.** Cargás el padrón, acreditás en la puerta o a distancia, y el contador
-  dice cuántos faltan.
-- **Sumar a los que están en su casa.** Abren un enlace en el navegador. Pueden pedir la palabra, hablar y votar.
-- **Avanzar con el orden del día.** Todos los puntos están a la vista, con el que se trata marcado. La lista de
-  oradores ordena la palabra.
-- **Abrir y cerrar cada votación con un clic.** El resultado aparece en pantalla apenas la cerrás.
-- **Terminar con el informe hecho.** Generás un PDF con los resultados, listo para acompañar el acta. La grabación
+- **Pegar la lista y recibir en la puerta.** Copiás tu planilla una vez. Cuando llega alguien, lo buscás por
+  apellido o unidad, lo marcás y le das su código para votar.
+- **Contar como dice tu estatuto.** Por persona, por unidad o por coeficiente; primera y segunda convocatoria; tope
+  de poderes; deudores que votan o no; mayoría simple, dos tercios o la que pida cada asunto.
+- **Ver el quórum en vivo.** Sube con cada uno que llega y baja con cada uno que se va. Si se pierde, te avisa.
+- **Votar con el teléfono, una sola vez cada uno.** Un código QR y un código personal. Quien trae poderes vota por
+  cada uno. Quien está lejos vota desde su casa, y el que no tiene teléfono, a mano alzada o en la mesa.
+- **Guardar el secreto y poder probarlo.** En una votación secreta nadie ve qué votó otro, y la cuenta no aparece
+  hasta cerrar. Cada votante recibe un comprobante y puede buscarlo después en la página o en el acta.
+- **Terminar con el acta hecha.** Las horas, los presentes, los poderes, el quórum, cada votación y lo que alguien
+  pidió que conste. La abrís para imprimir o en Word.
+- **Transmitirla solo para los miembros.** Por YouTube, con un enlace que no aparece en las búsquedas. La grabación
   queda en tu computadora.
 - **Pedir lo que necesitás con tus palabras.** «Cargá el padrón de socios», «¿Quiénes no votaron todavía?». El
   asistente incluido contesta y lo hace.
@@ -27,8 +33,13 @@ favor. {{corto}} tiene esas respuestas a la vista, desde que llega el primero ha
 | **Asamblea a distancia** | Los socios votan desde su casa |
 | **Consorcio o club** | Propietarios o socios que deciden sobre lo común |
 
-Seis pasos te llevan desde la convocatoria hasta el informe: preparar, convocar, acreditar, tratar, votar y
-terminar.
+Siete pasos te llevan de la convocatoria al acta: preparar, miembros, reglas, asuntos, convocar, vivo y acta. Durante
+la asamblea, un solo botón grande va diciendo lo que toca.
+
+## Una página para los miembros
+
+La convocatoria, los documentos, el quórum y cómo salió cada asunto, con una clave en el enlace. No muestra ningún
+nombre.
 
 Cuatro temas cambian todo el aspecto con un clic: Voto, Barrio, Cooperativa y Noche.
 

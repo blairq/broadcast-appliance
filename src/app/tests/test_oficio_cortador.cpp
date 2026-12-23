@@ -87,6 +87,12 @@ void deVerdad(const QString& ffmpeg) {
     esperar(c);
     CHECK(estado(c, "c3") == "error" && estado(c, "c4").isEmpty(), "cancelar para una y saca la otra");
     CHECK(QDir(QFileInfo(una).path()).entryList(QDir::Files).size() == 2, "y no deja nada a medio hacer");
+    CHECK(QFileInfo(una).dir().dirName() == "Charlas", "la carpeta de siempre");
+    CHECK(c.cortar("e1", grabacion, 5, 9, "Ana", "Egre/sados").isEmpty(), "con otra carpeta");
+    esperar(c);
+    const QFileInfo ana(c.trabajos()["e1"].toMap()["ruta"].toString());
+    CHECK(estado(c, "e1") == "listo" && ana.dir().dirName() == nombreDeArchivo("Egre/sados") && ana.dir().dirName() != "Charlas", "va a la suya");
+    CHECK(QFileInfo(ana.dir().absolutePath()).dir() == QFileInfo(grabacion).dir(), "al lado de la grabación");
 }
 } // namespace
 

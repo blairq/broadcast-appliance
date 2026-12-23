@@ -409,7 +409,7 @@ if(BA_APP_QT_OK)
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Svg
         FUENTES evento/APdf.cpp evento/Bitacora.cpp evento/CierreEvento.cpp evento/Condicion.cpp evento/Corrida.cpp
                 evento/Documentos.cpp evento/Evento.cpp evento/EventoStore.cpp evento/EventoWeb.cpp
-                evento/FotosConfig.cpp evento/Historico.cpp evento/Linea.cpp evento/LineaEdicion.cpp
+                evento/ExportarWeb.cpp evento/FotosConfig.cpp evento/Historico.cpp evento/ImagenWeb.cpp evento/Linea.cpp evento/LineaEdicion.cpp
                 evento/LineaIntercambio.cpp evento/LineaPlantillas.cpp evento/LineaProductor.cpp
                 evento/LineaVista.cpp evento/PaginaPropia.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
                 evento/TiposDeCue.cpp)
@@ -790,7 +790,7 @@ if(BA_APP_QT_OK)
                 ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
                 ui/MultiviewViewModel.cpp ui/OperatorMessages.cpp ui/PadronViewModel.cpp
                 ui/PantallasViewModel.cpp ui/PdfEscena.cpp ui/PersonasViewModel.cpp ui/PlataformaViewModel.cpp
-                ui/OficioViewModel.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
+                ui/OficioViewModel.cpp ui/EnlaceAsamblea.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
                 ui/PruebaAsambleaViewModel.cpp ui/PruebaSalaViewModel.cpp ui/PublicoViewModel.cpp
                 ui/PuestoCorreccion.cpp ui/QrViewModel.cpp ui/Reconocedor.cpp ui/RecursosViewModel.cpp
                 ui/RegistroViewModel.cpp ui/Reloj.cpp ui/RelojNiveles.cpp ui/ResumenNodo.cpp ui/RielConfig.cpp
@@ -1655,6 +1655,20 @@ endif()
     set_target_properties(test_tema_logo_png PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_tema_logo_png COMMAND test_tema_logo_png)
     set_tests_properties(test_tema_logo_png PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # La página guardada en una carpeta: sale lo público y nada más, con direcciones relativas.
+    add_executable(test_exportar_web tests/test_exportar_web.cpp)
+    target_include_directories(test_exportar_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_exportar_web PRIVATE ba_app_evento ba_core nlohmann_json::nlohmann_json)
+    target_compile_definitions(test_exportar_web PRIVATE BA_VERSIONES="${CMAKE_SOURCE_DIR}/versiones"
+                               BA_WEB="${CMAKE_SOURCE_DIR}/assets/web")
+    add_test(NAME test_exportar_web COMMAND test_exportar_web)
+    # Las imágenes de la página del evento: sin los datos de la foto, el SVG dibujado, la anterior afuera.
+    add_executable(test_imagen_web tests/test_imagen_web.cpp)
+    target_include_directories(test_imagen_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_imagen_web PRIVATE ba_app_evento Qt6::Core Qt6::Gui Qt6::Svg nlohmann_json::nlohmann_json)
+    set_target_properties(test_imagen_web PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_imagen_web COMMAND test_imagen_web)
+    set_tests_properties(test_imagen_web PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # Cada evento a su carpeta: la migración de las carpetas con varios eventos.
     add_executable(test_eventos_separar tests/test_eventos_separar.cpp)
     target_include_directories(test_eventos_separar PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")

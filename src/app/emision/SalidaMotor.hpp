@@ -168,6 +168,7 @@ struct SalidaEmision {
 
     std::string id;
     bool emisor = false;
+    bool tapada = false; ///< su programa está en negro (EmisionSalidas::tapar)
     std::unique_ptr<motor::Transmision> stream;
     /// Con qué se pidió y qué lee, para volver a sacarla tapada (EmisionSalidas::cuidar).
     StreamConfig streamPedido;

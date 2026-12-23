@@ -1,0 +1,19 @@
+{
+ "atajos": [
+  {
+   "tecla": "Ctrl+Shift+F9",
+   "accion": "ftb",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F10",
+   "accion": "ftb_sacar",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F8",
+   "accion": "oficio_marcar",
+   "global": true
+  }
+ ]
+}

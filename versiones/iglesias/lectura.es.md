@@ -6,15 +6,23 @@ antes, y durante la celebración solo apretás «Siguiente».
 
 ## Qué podés hacer
 
-- **Mostrar letras y lecturas en su momento.** Las cargás como láminas y las pasás con un botón.
-- **Seguir la celebración momento por momento.** Cada parte figura con lo que dura, así el que ayuda ese día sabe
-  qué sigue.
-- **Ordenar las canciones de antemano.** Con el volumen a mano.
-- **Pasar del altar al ambón con un clic.** Cada cámara es una miniatura.
-- **Llegar a los que no pudieron ir.** Transmitís por YouTube o Facebook, grabás la celebración y compartís una
-  página con las familias.
-- **Pedir lo que necesitás con tus palabras.** «Buscá las lecturas del domingo y ponelas en orden», «Poné el salmo
-  en letra más grande». El asistente incluido lo hace.
+- **Mostrar la letra por estrofa.** Repetís el estribillo, salteás una estrofa o dejás la pantalla limpia con un botón.
+- **Llevar la letra al proyector.** El mismo botón la pasa en el templo y en la transmisión, o solo en uno de los dos. Elegís
+  los colores y el tamaño, y mientras la gente entra se puede ver el orden de hoy.
+- **Guardar los cantos una sola vez.** Quedan para todas las semanas; el orden de hoy se arma eligiendo.
+- **Cuidar los silencios.** Marcás los momentos de oración: la pantalla queda limpia y no sale nada por error.
+- **Dejar resuelto el vivo de cada semana.** Cargás el día y la hora una vez, y el de la próxima celebración queda
+  armado en YouTube o en Facebook. Salir en vivo lo decidís vos.
+- **Repetir la semana anterior.** Con un toque queda lista para la próxima fecha, desde el principio.
+- **Terminar sin apuro.** Se tapan la imagen y el sonido antes de cortar: nadie escucha lo que se conversa después.
+- **Transmitir en privado.** Un casamiento o una despedida va por YouTube con un enlace que solo ve quien lo recibe, y su página
+  también se cierra.
+- **Dar una página para seguir la celebración.** El video, el orden, los avisos y los horarios, con letra que se
+  puede agrandar. La secretaría la carga desde una hoja simple.
+- **Dejarle el lugar a otro.** Una lista de nueve puntos dice qué falta antes de empezar, para quien lo hace por
+  primera vez.
+- **Pedir lo que necesitás con tus palabras.** «Buscá las lecturas de esta semana y ponelas en orden», «Agregá un
+  canto para empezar». El asistente incluido lo hace.
 
 {{trabajo}}
 
@@ -22,12 +30,12 @@ antes, y durante la celebración solo apretás «Siguiente».
 
 | Plantilla | Para cuándo |
 |---|---|
-| **Misa** | Lecturas, cantos y homilía |
+| **Celebración** | Cantos, lecturas y mensaje, en el orden de tu comunidad |
 | **Culto con alabanza** | Letras en pantalla y mensaje |
+| **Misa** | Lecturas, cantos y homilía |
 | **Casamiento** | Entrada, votos y familia lejos |
-| **Otra celebración** | Bautismo, oración o fiesta patronal |
 
-Cinco pasos te llevan desde las lecturas hasta la grabación: preparar, música, probar, celebrar y terminar.
+Seis pasos te llevan desde los cantos hasta la grabación: preparar, música, el vivo, probar, celebrar y terminar.
 
 Cuatro temas cambian todo el aspecto con un clic: Vitral, Adviento, Piedra y Vigilia.
 
