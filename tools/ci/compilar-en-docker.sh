@@ -59,6 +59,8 @@
 # SIN_CACHE=1 lo hace todo de cero (`make publicar` lo pone solo).
 # TESTS_SIN_CACHE=1, TESTS_SIN_LENTOS=1, TESTS_JOBS, TESTS_WIN_JOBS y PYTEST_ARGS también llegan adentro.
 # SONDAS=1: el build de diagnóstico (sondas de los cuadros) en build/win-sondas y …-windows-x64-sondas.zip.
+# SOLO_PROGRAMA=1: ni siquiera se compilan los tests (…-prueba.zip). Con TESTS_WIN=0 es `make
+# paquete-windows-rapido`: lo más corto para llevar un arreglo a la PC de pruebas.
 # TESTS_WIN=0: sin los tests de Windows bajo Wine (un paquete para probar a mano en la PC).
 # ============================================================================
 set -euo pipefail
@@ -257,7 +259,7 @@ correr() {
     -v "$CCACHE_VOL:/ccache" -e CCACHE_DIR=/ccache -e CCACHE_MAXSIZE=30G \
     -e MODO="$MODO" -e CAPA="$CAPA" -e VALIDAR="$VALIDAR" -e ETAPA="$3" -e INCOMPLETO="$VALIDAR" \
     -e SHA="$SHA" -e QUE="$QUE" -e CORRIDA="$CORRIDA" -e PERFILAR="${PERFILAR:-0}" -e DIAG_ACOPLES="${DIAG_ACOPLES:-1}" \
-    -e SONDAS="${SONDAS:-0}" -e TESTS_WIN="${TESTS_WIN:-1}" \
+    -e SONDAS="${SONDAS:-0}" -e TESTS_WIN="${TESTS_WIN:-1}" -e SOLO_PROGRAMA="${SOLO_PROGRAMA:-0}" \
     -e SIN_CACHE="${SIN_CACHE:-0}" -e SIMBOLOS="${SIMBOLOS:-0}" -e TESTS_SIN_CACHE="${TESTS_SIN_CACHE:-0}" \
     -e TESTS_SIN_LENTOS="${TESTS_SIN_LENTOS:-0}" ${TESTS_WIN_JOBS:+-e TESTS_WIN_JOBS="$TESTS_WIN_JOBS"} ${TESTS_JOBS:+-e TESTS_JOBS="$TESTS_JOBS"} \
     ${PYTEST_ARGS:+-e PYTEST_ARGS="$PYTEST_ARGS"} \

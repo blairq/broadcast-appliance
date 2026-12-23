@@ -25,6 +25,14 @@
 # en cada PR (el repo es privado: cada corrida gasta minutos del cupo). Sin
 # "publicar", compila y prueba; con "publicar", ademas sale el release.
 #
+# SOLO_WINDOWS (la casilla de «Run workflow»): el .zip para probar en una PC, lo antes posible.
+# Corren el tablero, windows (sin compilar ni correr los tests: SOLO_PROGRAMA=1, …-prueba.zip)
+# y el humo en Windows real. No publica.
+#
+# CACHÉS: GitHub guarda 10 GB por repositorio y una rama solo ve las suyas y las de master.
+# extern/ parte de lo último que haya aunque los pins hayan cambiado (los make deps-* son
+# idempotentes: bajan o compilan solo lo que cambió; al publicar, no) y ccache guarda los objetos entre corridas.
+#
 # VERSIONES DERIVADAS (docs/desarrollo/VERSIONES.md): el repositorio de una version
 # especializada llama a ESTE archivo (workflow_call) con su version.json y contra que commit
 # de la base compilar. Corren los mismos jobs sobre la base, con su archivo al lado en
@@ -53,6 +61,10 @@ on:
         description: "Otra version de este arbol (p. ej. versiones/minima/version.json). Vacio: la completa"
         type: string
         default: ""
+      solo_windows:
+        description: "Solo el .zip de Windows para probar, sin tests (lo más rápido; no publica)"
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       base:
@@ -76,7 +88,8 @@ permissions:
 
 # Un push nuevo a la misma rama cancela la corrida anterior (ahorra minutos).
 concurrency:
-  group: ci-${{ github.repository }}-${{ github.ref }}
+  # La rapida (solo_windows) y la completa no se cancelan entre si.
+  group: ci-${{ github.repository }}-${{ github.ref }}-${{ inputs.solo_windows && 'solo-windows' || 'completa' }}
   cancel-in-progress: true
 
 env:
@@ -86,13 +99,18 @@ env:
   DIAG_ACOPLES: ${{ inputs.publicar && '0' || '1' }}
   # El Makefile lo lee del entorno (cmake/BaVersion.cmake). `inputs.base` solo viene en
   # workflow_call: ahi el archivo es del que llama, que se baja en derivada/.
+  # Los símbolos no se guardan en el CI: sin ellos compila y enlaza más rápido, y ccache ocupa
+  # menos. Lo que se publica sale con ellos, como en make publicar.
+  DEPURACION: ${{ inputs.publicar && '1' || '0' }}
+  SIN_PDB_GST: 1
+  SOLO_PROGRAMA: ${{ inputs.solo_windows && !inputs.publicar && '1' || '0' }}
   VERSION_ARCHIVO: ${{ inputs.base && format('derivada/{0}', inputs.version_archivo) || inputs.version_archivo }}
 
 jobs:
   # ==========================================================================
   lint:
     name: "Lint (clang-format)"
-    if: ${{ !inputs.base }}
+    if: ${{ !inputs.base && !inputs.solo_windows }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -127,16 +145,27 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      # El mismo de una corrida anterior si no cambió nada de lo que lleva (src/tablero-web/
+      # CMakeLists.txt): la QML, los íconos y el C++ de la app que usa, con todos los headers.
+      - name: El tablero ya armado
+        id: tablero
+        uses: actions/cache@v5
+        with:
+          path: build-tablero-web/salida
+          key: tablero-web-${{ hashFiles('src/tablero-web/**', 'src/app/qml/**', 'src/app/ui/*.cpp', 'src/app/pantallas/*.cpp', 'src/app/**/*.hpp', 'src/core/**/*.hpp', 'assets/icons/**', 'mk/versiones.mk', 'mk/tablero-web.mk', 'versions.cmake', 'tools/deps/tablero-web.sh', 'tools/deps/fuentes-texto.sh') }}
       - name: Install tools (apt)
+        if: steps.tablero.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build curl ca-certificates unzip xz-utils brotli libgl1-mesa-dev libegl1-mesa-dev
       - name: Restaurar extern/ (tablero)
+        if: steps.tablero.outputs.cache-hit != 'true'
         uses: actions/cache@v5
         with:
           path: extern
           key: extern-tablero-${{ hashFiles('mk/versiones.mk', 'mk/tablero-web.mk', 'versions.cmake', 'tools/deps/fuentes-texto.sh') }}
       - name: Tablero web (make tablero-web)
+        if: steps.tablero.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
           make deps-src deps-fonts deps-fuentes-texto
@@ -151,6 +180,7 @@ jobs:
   # ==========================================================================
   linux:
     name: "Linux: deps + build + tests + bundle"
+    if: ${{ !inputs.solo_windows }}
     needs: tablero
     runs-on: ubuntu-24.04
     steps:
@@ -209,7 +239,10 @@ jobs:
             !extern/.build-*
           key: extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/hinchada.sh', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
           # Con otro version.json cambia poco (lo que solo usa un módulo): se parte de lo que haya.
-          restore-keys: extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/hinchada.sh', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}-
+          # Y con otros pins, de la última que haya: make deps-linux rehace solo lo que cambió.
+          restore-keys: |
+            extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/hinchada.sh', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}-
+            ${{ !inputs.publicar && 'extern-linux-' || '' }}
 
       - name: Dependencias (make deps-linux)
         run: |
@@ -231,8 +264,28 @@ jobs:
           name: tablero-web
           path: build-tablero-web/salida
 
+      # Lo compilado en corridas anteriores: solo se vuelve a compilar lo que cambió.
+      - name: Restaurar ccache (linux)
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-linux-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-linux-
+
       - name: Build
-        run: make build JOBS=$(nproc)
+        env:
+          CCACHE_MAXSIZE: 700M
+        run: |
+          ccache -z
+          make build JOBS=$(nproc)
+          ccache -s
+
+      - name: Guardar ccache (linux)
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-linux-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Los tests que necesitan GPU/sesion grafica devuelven 77 (saltados).
       # Antes que ctest: los test_py_* (cmake/BaTestsPy.cmake) corren con este pytest.
@@ -331,7 +384,10 @@ jobs:
             !extern/.build-*
           key: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/hinchada.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
           # Con otro version.json cambia poco (lo que solo usa un módulo): se parte de lo que haya.
-          restore-keys: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/hinchada.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-
+          # Y con otros pins, de la última que haya: make deps-win rehace solo lo que cambió.
+          restore-keys: |
+            extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/hinchada.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-
+            ${{ !inputs.publicar && 'extern-win-' || '' }}
 
       # deps-win incluye el Qt del host (moc/rcc/qmlcachegen corren en Linux).
       - name: Dependencias (make deps-win)
@@ -364,8 +420,11 @@ jobs:
 
       - name: Build (make win)
         env:
-          CCACHE_MAXSIZE: 1500M
-        run: make win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
+          CCACHE_MAXSIZE: 700M
+        run: |
+          ccache -z
+          make win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
+          ccache -s
 
       - name: Guardar ccache (win)
         if: always()
@@ -389,6 +448,7 @@ jobs:
 
       # Después de subir el bundle: así ya se puede bajar para probarlo mientras corren.
       - name: Tests de Windows bajo Wine (make test-win)
+        if: ${{ !inputs.solo_windows }}
         run: make test-win BA_ACCEPT_MSVC_LICENSE=1
 
   # ==========================================================================
@@ -398,7 +458,7 @@ jobs:
   # BA_PERMITIR_INCOMPLETO.
   sanitizers:
     name: "Sanitizers (${{ matrix.name }})"
-    if: ${{ !inputs.base }}
+    if: ${{ !inputs.base && !inputs.solo_windows }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -462,7 +522,7 @@ jobs:
 
       - name: Verificar el .sha256 publicado
         run: |
-          $zip = (Get-ChildItem dist/*-windows-x64.zip)[0]
+          $zip = (Get-ChildItem dist/*-windows-x64*.zip)[0]
           $want = ((Get-Content "$($zip.FullName).sha256") -split '\s+')[0]
           $got  = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower()
           if ($want -ne $got) { throw "sha256 no coincide: $want != $got" }
@@ -521,7 +581,7 @@ jobs:
     needs: [lint, linux, windows, windows-smoke, sanitizers]
     # !failure() y no success(): en una derivada, lint y sanitizers se saltean.
     if: >-
-      ${{ !failure() && !cancelled() && inputs.publicar && needs.linux.result == 'success'
+      ${{ !failure() && !cancelled() && inputs.publicar && !inputs.solo_windows && needs.linux.result == 'success'
       && needs.windows-smoke.result == 'success'
       && github.ref == format('refs/heads/{0}', inputs.base && github.event.repository.default_branch || 'master') }}
     permissions:

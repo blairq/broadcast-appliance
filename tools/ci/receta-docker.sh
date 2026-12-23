@@ -13,6 +13,8 @@
 #
 # Variables (las pone compilar-en-docker.sh): SHA QUE CORRIDA PERFILAR SIN_CACHE T0
 # PYTEST_ARGS (argumentos de más para pytest, p. ej. un --deselect para medir).
+# LLEVAR_A=<carpeta> (tools/ci/compilar-en-notebook.sh): el Windows armado se copia ahí y no se
+# hace el .zip.
 # VALIDAR=1 (la validación nativa arm64): compilar y probar, sin paquetes (ni .tar.gz, ni .zip,
 # ni release/), con INCOMPLETO=1 (lo que no tiene par arm64 queda en la lista de faltantes).
 # ETAPA=tests-win: solo los tests de Windows bajo Wine (el contenedor x86_64 de la validación
@@ -53,6 +55,9 @@ SUF=""; [ "$PERFILAR" = 1 ] && SUF="-perfil"   # PERFILAR=1: un build que mide (
 export SONDAS="${SONDAS:-0}"
 WINB=build/win; WINR=release-win
 [ "$SONDAS" = 1 ] && SUF="$SUF-sondas" && WINB=build/win-sondas && WINR=release-win-sondas
+# SOLO_PROGRAMA=1: los tests ni se compilan (BA_SOLO_PROGRAMA); el .zip sale como …-prueba.
+export SOLO_PROGRAMA="${SOLO_PROGRAMA:-0}"
+[ "$SOLO_PROGRAMA" = 1 ] && SUF="$SUF-prueba" && TESTS_WIN=0
 # TESTS_WIN=0: sin los tests de Windows bajo Wine (un paquete para probar a mano en una PC).
 TESTS_WIN="${TESTS_WIN:-1}"
 [ "$SIN_CACHE" != 0 ] && echo "[compilar-en-docker] SIN_CACHE=1: todo de cero (sin caché de tests ni atajos)"
@@ -84,7 +89,7 @@ compilar_si_cambio() {
     local nombre="$1" dir="$2"; shift 2
     mkdir -p "$dir/atajos"
     python3 tools/ci/huellas.py atajo --nombre "$nombre" --clave-en "$dir/atajos/compilado.json" \
-        --texto "árbol $(git rev-parse "$SHA^{tree}")" --texto "make $* DIAG_ACOPLES=${DIAG_ACOPLES:-} DEPURACION=${DEPURACION:-1}" --centinelas extern \
+        --texto "árbol $(git rev-parse "$SHA^{tree}")" --texto "make $* DIAG_ACOPLES=${DIAG_ACOPLES:-} DEPURACION=${DEPURACION:-1} SOLO_PROGRAMA=$SOLO_PROGRAMA" --centinelas extern \
         --salida "$dir/CMakeCache.txt" -- make "$@"
 }
 
@@ -168,7 +173,7 @@ if [ "$QUE" != linux ]; then
     tests_win=0
     touch /tmp/inicio-de-etapa
     if [ "$TESTS_WIN" = 0 ]; then
-        echo "[compilar-en-docker] TESTS_WIN=0: sin los tests de Windows bajo Wine"
+        echo "[compilar-en-docker] sin los tests de Windows bajo Wine (TESTS_WIN=0 o SOLO_PROGRAMA=1)"
     else
         make -o deps-win -o win test-win BA_ACCEPT_MSVC_LICENSE=1 PERFILAR=$PERFILAR || tests_win=$?
     fi
@@ -182,6 +187,12 @@ if [ "$QUE" != linux ]; then
     etapa "tests bajo Wine (con caché)"
     make -o deps-win -o win release-win JOBS=$J BA_ACCEPT_MSVC_LICENSE=1 PERFILAR=$PERFILAR
     etapa "release-win (instalar, chequeo, manifest)"
+    # Compilando en la PC misma: el programa va derecho a su carpeta, sin .zip.
+    if [ -n "${LLEVAR_A:-}" ]; then
+        tools/ci/llevar-a-carpeta.sh "$WINR" "$LLEVAR_A"
+        etapa "copia a la carpeta de prueba"
+        exit 0
+    fi
     make -o release-win dist-win JOBS=$J BA_ACCEPT_MSVC_LICENSE=1 PERFILAR=$PERFILAR
     etapa "zip (7z)"
     for f in dist/*-$VER-windows-x64$SUF.zip; do llevar "$f"; done

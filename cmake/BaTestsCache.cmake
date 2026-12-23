@@ -165,8 +165,30 @@ function(_ba_tests_carpetas dir salida)
     set(${salida} "${_todas}" PARENT_SCOPE)
 endfunction()
 
+# BA_SOLO_PROGRAMA: los ejecutables de prueba (test_*, bench_*) quedan fuera de «all». Los
+# targets siguen estando (cmake --build … --target test_x) y las banderas de lo demás no
+# cambian: prenderla y apagarla no recompila el programa.
+function(_ba_tests_fuera_de_all)
+    _ba_tests_carpetas("${CMAKE_SOURCE_DIR}" _dirs)
+    set(_n 0)
+    foreach(_d IN LISTS _dirs)
+        get_property(_ts DIRECTORY "${_d}" PROPERTY BUILDSYSTEM_TARGETS)
+        foreach(_t IN LISTS _ts)
+            get_target_property(_tipo "${_t}" TYPE)
+            if(_tipo STREQUAL "EXECUTABLE" AND _t MATCHES "^(test|bench)_")
+                set_target_properties("${_t}" PROPERTIES EXCLUDE_FROM_ALL ON)
+                math(EXPR _n "${_n} + 1")
+            endif()
+        endforeach()
+    endforeach()
+    message(STATUS "BA_SOLO_PROGRAMA: ${_n} ejecutables de prueba no se compilan")
+endfunction()
+
 # Al final del CMakeLists raíz, cuando ya están todos los tests.
 function(ba_tests_registrar)
+    if(BA_SOLO_PROGRAMA)
+        _ba_tests_fuera_de_all()
+    endif()
     if(CMAKE_VERSION VERSION_LESS 3.28)
         # set_property(TEST ... DIRECTORY) es de 3.28: sin eso no hay etiquetas
         # (el json igual se escribe y el corredor de Wine las lee de ahí).
