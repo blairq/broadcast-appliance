@@ -81,3 +81,10 @@ directshow: dshowvdec dshowadec
 
 # Necesitan otro programa instalado en la PC
 jack: jackaudiosink jackaudiosrc
+
+# Subtítulos de TV (CEA-608/708) dentro del video. Es el que más tarda en revisarse en Windows: arma la
+# lista de letras de la PC (2,7 s de 12 en la notebook, la primera vez). Con él se van las tarjetas
+# «Mostrar CC 708 (DirectWrite)», «Leer CC de la línea 21» y «Escribir CC en la línea 21»; «Mostrar CC
+# 608» y «Mostrar CC 708» son de rsclosedcaption y se quedan. Cuando el motor mande subtítulos 608 en
+# la transmisión (cccombiner, h264ccinserter), tiene que volver.
+closedcaption: cc708overlay cccombiner ccconverter ccextractor cea608mux h264ccextractor h264ccinserter h265ccextractor h265ccinserter line21decoder line21encoder
