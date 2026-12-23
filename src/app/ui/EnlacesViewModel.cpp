@@ -3,6 +3,7 @@
 // ============================================================================
 #include "ui/EnlacesViewModel.hpp"
 
+#include <algorithm>
 #include <vector>
 
 #include <QCoreApplication>
@@ -82,6 +83,10 @@ const ServicioEnlace* buscar(const QString& id) {
     return nullptr;
 }
 
+/// Cuánto se espera para pedir (o volver a pedir) el enlace con clave de la página del evento.
+constexpr int kReintentoWebMs = 2000;
+constexpr int kEsperaWebMaxMs = 60000;
+
 QVariantMap estado(const char* led, const QString& texto) { return {{"led", led}, {"estado", texto}}; }
 
 /// Un texto del catálogo (marcado con QT_TRANSLATE_NOOP) en el idioma del operador.
@@ -91,6 +96,8 @@ QString te(const char* s) { return *s ? QCoreApplication::translate("enlaces", s
 } // namespace
 
 EnlacesViewModel::EnlacesViewModel(Fuentes f, QObject* parent) : QObject(parent), f_(std::move(f)) {
+    pedirWeb_.setSingleShot(true);
+    connect(&pedirWeb_, &QTimer::timeout, this, &EnlacesViewModel::pedirWeb);
     releerAprobaciones();
 }
 
@@ -239,9 +246,13 @@ QVariantMap EnlacesViewModel::fila(const ServicioEnlace& s) const {
         poner(segunEnlaces());
     } else if (id == "web") {
         const QVariantMap w = f_.webEvento ? f_.webEvento() : QVariantMap();
-        m["local"] = w.value("hay").toBool() ? dir("evento", false) : QVariant();
-        m["remoto"] = w.value("hay").toBool() ? dir("evento", true) : QVariant();
-        if (m.value("local").isNull()) m["nota"] = porQue("evento");
+        // Si la página reserva algo, el enlace lleva la clave (lo da la sala): con la dirección
+        // pelada el invitado vería solo que es privada.
+        if (!w.value("conClave").toBool()) {
+            m["local"] = w.value("hay").toBool() ? dir("evento", false) : QVariant();
+            m["remoto"] = w.value("hay").toBool() ? dir("evento", true) : QVariant();
+        }
+        if (m.value("local").isNull() && m.value("nota").toString().isEmpty() && dir("evento", false).isNull()) m["nota"] = porQue("evento");
         // ba-web es quien la sirve: si se cae una y otra vez o es de otra versión, no está bien.
         const QVariantMap bw = f_.baWeb ? f_.baWeb() : QVariantMap();
         if (!w.value("hay").toBool())
@@ -301,6 +312,17 @@ void EnlacesViewModel::pedir(const std::string& id, bool remoto) {
         if (!yo) return;
         QVariantMap& u = yo->urls_[id];
         const char* campo = remoto ? "remoto" : "local";
+        // La página del evento, siempre con su clave: si la sala todavía no recibió lo reservado
+        // contesta la dirección pelada, que no sirve para invitar. Se vuelve a pedir, cada vez
+        // más espaciado (puede que no haya nada reservado hasta que alguien lo cargue).
+        if (id == "web" && r.ok && r.url.find("#k=") == std::string::npos) {
+            u[campo] = QVariant();
+            if (!yo->pedirWeb_.isActive()) {
+                yo->pedirWeb_.start(yo->esperaWebMs_);
+                yo->esperaWebMs_ = std::min(yo->esperaWebMs_ * 2, kEsperaWebMaxMs);
+            }
+            return;
+        }
         u[campo] = r.ok ? QVariant(QString::fromStdString(r.url)) : QVariant();
         if (!remoto) u["nota"] = QString::fromStdString(r.mensaje);
         yo->avisar();
@@ -312,10 +334,20 @@ void EnlacesViewModel::pedir(const std::string& id, bool remoto) {
     else if (id == "prompter-orador") e->prompter(remoto, "orador", false, listo);
     else if (id == "rotulos") e->rotulos(remoto, true, listo);
     else if (id == "correccion") e->correccion(remoto, listo);
+    else if (id == "web") e->evento(remoto, listo);
+}
+
+void EnlacesViewModel::pedirWeb() {
+    const QVariantMap w = f_.webEvento ? f_.webEvento() : QVariantMap();
+    if (!w.value("hay").toBool() || !w.value("conClave").toBool() || !(f_.salaEnLinea && f_.salaEnLinea())) return;
+    pedir("web", false);
+    if (hayTunel()) pedir("web", true);
+    else urls_["web"].remove("remoto");
 }
 
 void EnlacesViewModel::refrescar() {
     const bool tunel = hayTunel();
+    pedirWeb();
     for (const ServicioEnlace& s : catalogo()) {
         if (std::string(s.sala).empty()) continue;
         pedir(s.id, false);
@@ -341,6 +373,14 @@ void EnlacesViewModel::avisarCambio() {
     if (sala != tuvoSala_ || hayTunel() != tuvoTunel_) {
         refrescar();
         return;
+    }
+    // Otro evento: el enlace con clave de antes no sirve. Se pide el nuevo cuando la sala ya
+    // recibió la página y las claves de este.
+    if (const QVariantMap w = f_.webEvento ? f_.webEvento() : QVariantMap(); w != webDe_) {
+        webDe_ = w;
+        urls_.erase("web");
+        esperaWebMs_ = kReintentoWebMs;
+        pedirWeb_.start(esperaWebMs_);
     }
     releerAprobaciones();
     // La foto de la sala llega varias veces por segundo y casi nunca cambia un enlace: solo

@@ -115,8 +115,8 @@ def test_la_ventana_solo_usa_lo_que_la_version_trae(ident):
         clase, _, nombre = q.partition(":")
         if q in ("programa", "escenas"):
             continue
-        assert clase in ("control", "tarjeta", "trabajo", "pagina"), q
-        archivo = {"control": f"controls/{nombre}.qml", "tarjeta": f"cards/{nombre}Content.qml", "trabajo": f"interfaces/trabajo/{nombre}.qml"}.get(clase) or paginas[nombre]
+        assert clase in ("control", "trabajo", "tarjeta", "pagina"), q
+        archivo = {"control": f"controls/{nombre}.qml", "trabajo": f"interfaces/trabajo/{nombre}.qml", "tarjeta": f"cards/{nombre}Content.qml"}.get(clase) or paginas[nombre]
         assert (QML / archivo).is_file(), q
         assert archivo not in faltan, f"{ident} no trae {q}"
         assert nombre.lower() not in tarjetas or clase != "tarjeta", f"{ident} tiene apagada la tarjeta {nombre}"

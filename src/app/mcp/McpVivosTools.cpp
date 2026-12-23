@@ -204,6 +204,7 @@ void McpService::registerVivosTools() {
                            {"privacidad", {{"type", "string"}, {"enum", {"private", "unlisted", "public"}}, {"default", "private"}}},
                            {"inicio", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "ISO 8601 (por omisión, ahora).")}}},
                            {"latencia", {{"type", "string"}, {"enum", {"normal", "low", "ultraLow"}}}},
+                           {"imagen", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "Ruta de un JPG o PNG para la miniatura (solo YouTube).")}}},
                            {"salida", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "Id o nombre de la salida a la que asignarlo.")}}}}}};
         t.examples = {R"({"plataforma": "youtube", "cuenta": "cuenta-2", "titulo": "Sesión en inglés", "privacidad": "unlisted", "salida": "ingles"})"};
         t.run = [this, v](const json& a, Done done) {
@@ -217,7 +218,7 @@ void McpService::registerVivosTools() {
                 if (!err.empty()) return done(ToolResult::error(err));
             }
             json datos = json::object();
-            for (const char* k : {"titulo", "descripcion", "privacidad", "inicio", "latencia"})
+            for (const char* k : {"titulo", "descripcion", "privacidad", "inicio", "latencia", "imagen"})
                 if (a.contains(k)) datos[k] = a[k];
             v->crearVivo(p, c, datos, [v, p, c, asignar, salida, done](const vivos::Resultado& r) {
                 if (!r.ok) return done(ToolResult::error(r.error));

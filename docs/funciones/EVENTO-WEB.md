@@ -247,6 +247,8 @@ Oficio.pagina({
   `evento_web {"accion": "sitio", "info": {…}}`).
 - `Oficio` también trae `documentos`, `reloj` (cuenta regresiva), `alCalendario` (baja un `.ics`), `copiable` y
   `guardado`/`guardar` (lo que cada persona marca queda en su celular).
+- `Oficio.enElMinuto(e, {vivoSeg, videoSeg})` da el enlace de YouTube en el momento en que pasó algo: con el vivo del
+  programa cuenta desde que se salió al aire; con un video fijado a mano (la grabación subida), desde que se empezó a grabar.
 - Los `data-vivo` del sitio general (el reproductor, las preguntas, el estado) también andan.
   Con `data-al-tocar`, el reproductor pide el video recién cuando la persona lo toca.
 - Otra página de la misma carpeta se abre en `/evento/_/propio/<archivo>.html`, sola y sin marco. Las de quien
@@ -264,9 +266,24 @@ Oficio.pagina({
 - `con_clave`: claves de arriba del estado que solo ve quien entra con el enlace completo (`/#k=…`), el mismo del QR.
   La página las pide en `/api/v1/evento/reservado`; los documentos reservados tampoco se bajan sin la clave.
 
+Un documento que el evento tiene como público pero el oficio no (las láminas de un orador que no dio permiso) se
+nombra en `oficio.datos.sinPublicar: [id]`: sale de la lista y la sala no lo entrega. Esa clave no se publica.
+
+Si las reglas tienen `con_clave`, el servicio `web` de `Studio.enlaces.servicios` da el enlace con `#k=`; mientras la
+sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre.
+
 La página sabe cómo está con `e.conClave` y `e.abierta`. `[data-sin-clave]` se ve solo cuando falta la clave y
 `[data-clave-mal]` cuando la que vino no sirve. Con `<html data-todo-con-clave>`, sin la clave no se ve nada más.
 Si `reglas.json` no se puede leer, no se publica nada.
+
+### Inscribirse desde la página
+
+Con `evento_web {"accion": "sitio", "inscripcion": true, "cupo": 120}` el estado trae `e.inscripcion`
+(`{abierta, cupo, quedan}`; `null` si está apagada o el evento terminó) y `ficha.inscripcion` arma el formulario: nombre
+y correo. Va a `POST /api/v1/evento/inscripcion`, y el programa anota a la persona en el padrón como público, sin ningún
+permiso. La lista no se publica nunca y la sala no dice si un correo ya estaba. El cupo cuenta todo el público del padrón;
+`0` es sin límite. Quien justo se anote mientras se completa entra igual en el padrón. Hay un tope de 60 por conexión
+cada 10 minutos. Los datos llegan cuando el programa está abierto: con la computadora apagada la página no se ve.
 
 ### Verla sin abrir el programa
 

@@ -39,6 +39,7 @@
 #include "escenas/ControlGrillas.hpp"
 #include "sala/LugaresConGente.hpp"
 #include "escenas/RespaldoEntradas.hpp"
+#include "evento/PaginaPropia.hpp"
 #include "graficos/Emisor.hpp"
 #include "emision/FuentesApp.hpp"
 #include "graficos/GraficoSource.hpp"
@@ -1027,7 +1028,8 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         sala_->alimentarEnlaces(f);
         f.webEvento = [this]() -> QVariantMap {
             if (!evento_) return {};
-            return {{"hay", evento_->webVm().web().value("hay").toBool()}, {"evento", evento_->eventoAbierto().carpeta()}};
+            return {{"hay", evento_->webVm().web().value("hay").toBool()}, {"evento", evento_->eventoAbierto().carpeta()},
+                    {"conClave", evento::reservaConClave()}};
         };
         f.baWeb = [this]() { return conference_->baWeb(); };
         // La API remota, el Satellite, el control web y los pedidos de cada aparato.

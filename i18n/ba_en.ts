@@ -5760,6 +5760,626 @@ Scrolling the strip doesn&apos;t change what&apos;s shown.</translation>
     </message>
 </context>
 <context>
+    <name>ClaseAsistencia</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseAsistencia.qml" line="+20"/>
+        <source>%1 de %2 · %3 en su casa</source>
+        <translation>%1 of %2 · %3 at home</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 de %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+24"/>
+        <source>Se sumaron %n alumno a la lista</source>
+        <translation>
+            <numerusform>%n student was added to the list</numerusform>
+            <numerusform>%n students were added to the list</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Ausente</source>
+        <translation>Absent</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Presente (en su casa)</source>
+        <translation>Present (at home)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Presente</source>
+        <translation>Present</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Pegá la lista del curso, un nombre por renglón. Sirve copiada de una planilla. Los nombres quedan en esta computadora: no salen en la página.</source>
+        <translation>Paste the class list, one name per line. You can copy it from a spreadsheet. The names stay on this computer: they are not shown on the page.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Acosta, Lucía
+Benítez, Tomás
+…</source>
+        <translation>Adams, Lucy
+Bennett, Thomas
+…</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>La lista del curso</source>
+        <translation>The class list</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Usar esta lista (%1)</source>
+        <translation>Use this list (%1)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Usar esta lista</source>
+        <translation>Use this list</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+74"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="-55"/>
+        <source>«%1» entró desde su casa. ¿Quién es?</source>
+        <translation>&quot;%1&quot; joined from home. Who is it?</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Elegir de la lista</source>
+        <translation>Choose from the list</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>En el aula</source>
+        <translation>In the room</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>En su casa</source>
+        <translation>At home</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Los demás están en el aula</source>
+        <translation>The rest are in the room</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copiar para preceptoría</source>
+        <translation>Copy for the office</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Asistencia copiada: pegala en la planilla o en un mensaje</source>
+        <translation>Attendance copied: paste it into the spreadsheet or a message</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sumar alumnos</source>
+        <translation>Add students</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+3"/>
+        <source>Empezar de cero</source>
+        <translation>Start over</translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>¿Tomar la asistencia de nuevo?</source>
+        <translation>Take attendance again?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La lista queda igual, todos vuelven a figurar ausentes y los temas empiezan desde el primero. Si necesitás la asistencia de hoy, copiala antes.</source>
+        <translation>The list stays the same, everyone goes back to absent and the topics start from the first one. If you need today&apos;s attendance, copy it first.</translation>
+    </message>
+</context>
+<context>
+    <name>ClaseCierre</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseCierre.qml" line="+52"/>
+        <source>Todavía se está grabando: %1</source>
+        <translation>Still recording: %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La grabación</source>
+        <translation>The recording</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cuando termines de hablar, dejá de grabar. El video queda en esta computadora.</source>
+        <translation>When you finish speaking, stop recording. The video stays on this computer.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No se está grabando. Los videos de esta clase quedan en su carpeta, en esta computadora.</source>
+        <translation>Not recording. The videos of this class are in its folder, on this computer.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dejar de grabar</source>
+        <translation>Stop recording</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Para el que faltó</source>
+        <translation>For whoever missed it</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>La página tiene los temas y %n material. Funciona mientras esta computadora esté prendida y conectada.</source>
+        <translation>
+            <numerusform>The page has the topics and %n item. It works while this computer is on and connected.</numerusform>
+            <numerusform>The page has the topics and %n items. It works while this computer is on and connected.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La página todavía no se puede abrir desde afuera. Conectala en «Probar», en «Alumnos a distancia».</source>
+        <translation>The page cannot be opened from outside yet. Connect it in &quot;Test&quot;, under &quot;Remote students&quot;.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copiar el enlace de la clase</source>
+        <translation>Copy the class link</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Enlace copiado: pegalo en el grupo del curso</source>
+        <translation>Link copied: paste it into the class group</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>El video, por temas</source>
+        <translation>The video, by topic</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copiar los minutos de cada tema</source>
+        <translation>Copy the minutes of each topic</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Minutos copiados: pegalos en la descripción del video</source>
+        <translation>Minutes copied: paste them into the video description</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Si subís el video a YouTube</source>
+        <translation>If you upload the video to YouTube</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Subilo como «No listado»: lo ve solo quien tenga el enlace. Fijate antes que no se vean ni se nombren alumnos sin permiso de la familia.</source>
+        <translation>Upload it as &quot;Unlisted&quot;: only people with the link can see it. First check that no student appears or is named without their family&apos;s permission.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Abrir YouTube</source>
+        <translation>Open YouTube</translation>
+    </message>
+</context>
+<context>
+    <name>ClaseEnCasa</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseEnCasa.qml" line="+37"/>
+        <source>%1 espera</source>
+        <translation>%1 is waiting</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Dejar pasar</source>
+        <translation>Let in</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Dejar pasar a los %1</source>
+        <translation>Let all %1 in</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>A %1 se le cortó</source>
+        <translation>%1 dropped out</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Habla %1</source>
+        <translation>%1 is speaking</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>✋ %1</source>
+        <translation>✋ %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Terminó</source>
+        <translation>Finished</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Dar la palabra</source>
+        <translation>Let them speak</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Todavía no entró nadie. Pasales el enlace: entran desde el navegador, sin instalar nada.</source>
+        <translation>Nobody has joined yet. Send them the link: they join from the browser, without installing anything.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copiar el enlace</source>
+        <translation>Copy the link</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Enlace copiado: pegalo en el grupo del curso</source>
+        <translation>Link copied: paste it into the class group</translation>
+    </message>
+</context>
+<context>
+    <name>ClaseListo</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseListo.qml" line="+24"/>
+        <source>Te escuchamos</source>
+        <translation>We can hear you</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hablá como si dieras clase. Si no cambia, fijate que el micrófono esté enchufado y sin silenciar en «Sonido».</source>
+        <translation>Speak as you do in class. If this does not change, check that the microphone is plugged in and not muted under &quot;Sound&quot;.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La cámara tiene imagen</source>
+        <translation>The camera has a picture</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sin imagen: %1. Desenchufala y volvé a enchufarla.</source>
+        <translation>No picture: %1. Unplug it and plug it back in.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pueden entrar desde su casa</source>
+        <translation>They can join from home</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El enlace anda solo adentro de la escuela. Conectalo en «Alumnos a distancia».</source>
+        <translation>The link only works inside the school. Connect it under &quot;Remote students&quot;.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Todavía no hay enlace. Esperá un momento o revisá internet.</source>
+        <translation>There is no link yet. Wait a moment or check the internet.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copiar el enlace</source>
+        <translation>Copy the link</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Enlace copiado: pegalo en el grupo del curso</source>
+        <translation>Link copied: paste it into the class group</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>La lista tiene %n alumno</source>
+        <translation>
+            <numerusform>The list has %n student</numerusform>
+            <numerusform>The list has %n students</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La lista del curso</source>
+        <translation>The class list</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Está vacía. Pegala en «Asistencia» y no la escribís nunca más.</source>
+        <translation>It is empty. Paste it in &quot;Attendance&quot; and never type it again.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>Hay %n material cargado</source>
+        <translation>
+            <numerusform>%n item added</numerusform>
+            <numerusform>%n items added</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Los materiales</source>
+        <translation>The materials</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Todavía no hay ninguno. Si tenés un PDF o una presentación, sumalo en «Preparar».</source>
+        <translation>There are none yet. If you have a PDF or slides, add them in &quot;Prepare&quot;.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hay lugar para grabar</source>
+        <translation>There is room to record</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Queda lugar para %n minuto. Borrá clases viejas en «Preparar».</source>
+        <translation>
+            <numerusform>There is room for %n minute. Delete old classes in &quot;Prepare&quot;.</numerusform>
+            <numerusform>There is room for %n minutes. Delete old classes in &quot;Prepare&quot;.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 de %2</source>
+        <translation>%1 of %2</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Grabar sola al empezar la clase</source>
+        <translation>Record by itself when the class starts</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Grabar sola al empezar la clase. Queda en esta computadora.</source>
+        <translation>Record by itself when the class starts. It stays on this computer.</translation>
+    </message>
+</context>
+<context>
+    <name>ClaseMando</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseMando.qml" line="+32"/>
+        <source>Tomá asistencia primero: se elige entre los presentes</source>
+        <translation>Take attendance first: the choice is among those present</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <location line="+1"/>
+        <source>¿Se entendió?</source>
+        <translation>Did you get it?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sí</source>
+        <translation>Yes</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Más o menos</source>
+        <translation>More or less</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No</source>
+        <translation>No</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A, B, C o D</source>
+        <translation>A, B, C or D</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>¿Cuál es la correcta?</source>
+        <translation>Which one is right?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Otra…</source>
+        <translation>Another…</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>¿Dónde está el ADN?</source>
+        <translation>Where is the DNA?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La pregunta</source>
+        <translation>The question</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Núcleo, Membrana, Citoplasma</source>
+        <translation>Nucleus, Membrane, Cytoplasm</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Las respuestas, separadas por comas</source>
+        <translation>The answers, separated by commas</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Preguntar</source>
+        <translation>Ask</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+27"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="-18"/>
+        <source>Consigna…</source>
+        <translation>Activity…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¿Quién contesta?</source>
+        <translation>Who answers?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Le toca a %1</source>
+        <translation>%1 is next</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Dibujen una célula en la carpeta</source>
+        <translation>Draw a cell in your notebook</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Qué tienen que hacer</source>
+        <translation>What they have to do</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>%n min</source>
+        <translation>
+            <numerusform>%n min</numerusform>
+            <numerusform>%n min</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Quedan %1</source>
+        <translation>%1 left</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Se terminó el tiempo</source>
+        <translation>Time is up</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>2 minutos más</source>
+        <translation>2 more minutes</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Contestaron %1</source>
+        <comment>alumnos que contestaron</comment>
+        <translation>%1 answered</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cerrar y ver</source>
+        <translation>Close and see</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copiar el enlace para contestar</source>
+        <translation>Copy the link to answer</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Enlace copiado: pegalo en el grupo del curso</source>
+        <translation>Link copied: paste it into the class group</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>No contestó nadie. Fijate que tengan el enlace.</source>
+        <translation>Nobody answered. Check that they have the link.</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Volver a mostrar</source>
+        <translation>Show again</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Tapar la clase</source>
+        <translation>Cover the class</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>La transmisión y la grabación están en negro y sin sonido.</source>
+        <translation>The stream and the recording are black and silent.</translation>
+    </message>
+</context>
+<context>
+    <name>ClaseTareas</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseTareas.qml" line="+16"/>
+        <source>Sin fecha</source>
+        <translation>No date</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Tema: la célula</source>
+        <translation>Topic: the cell</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Qué van a saber al terminar</source>
+        <translation>What they will know by the end</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tarea</source>
+        <translation>Homework</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>No hay tarea. Lo que agregues lo ve el curso en la página de la clase.</source>
+        <translation>There is no homework. Whatever you add, the group sees on the class page.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Para el %1</source>
+        <translation>For %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Dibujar una célula y poner los nombres</source>
+        <translation>Draw a cell and label its parts</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Qué hay que llevar, páginas… (si hace falta)</source>
+        <translation>What to bring, pages… (if needed)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Para el</source>
+        <translation>For</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Fecha de entrega</source>
+        <translation>Due date</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Agregar</source>
+        <translation>Add</translation>
+    </message>
+</context>
+<context>
     <name>ClienteOnvif</name>
     <message>
         <location filename="../src/app/dispositivos/Onvif.cpp" line="+41"/>
@@ -8651,7 +9271,32 @@ Turn it on from the Log.</translation>
         <translation>private: the link does not let people in</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+18"/>
+        <source>¿Salir en público?</source>
+        <translation>Go out in public?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>¿Salir sin saber quién lo ve?</source>
+        <translation>Go out without knowing who can see it?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La plataforma no dijo quién puede ver el vivo: podría ser público.</source>
+        <translation>The platform did not say who can see the live event: it could be public.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Salir igual</source>
+        <translation>Go out anyway</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="+20"/>
         <source>Ya empezamos</source>
         <translation>Starting soon</translation>
     </message>
@@ -8795,7 +9440,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>DialogoVivo</name>
     <message>
-        <location filename="../src/app/qml/controls/DialogoVivo.qml" line="+83"/>
+        <location filename="../src/app/qml/controls/DialogoVivo.qml" line="+97"/>
         <source>Vivo de una cuenta</source>
         <translation>Live stream from an account</translation>
     </message>
@@ -8820,7 +9465,12 @@ Turn it on from the Log.</translation>
         <translation>e.g. “Regular session — original audio”</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+57"/>
+        <source>Facebook no tiene vivos «solo con el enlace», ni imagen propia, y desde acá no se programan: se crea para salir ahora.</source>
+        <translation>Facebook has no &quot;link only&quot; live events and no custom image, and they cannot be scheduled from here: it is created to go out now.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Elegir uno existente</source>
         <translation>Choose an existing one</translation>
     </message>
@@ -8835,14 +9485,14 @@ Turn it on from the Log.</translation>
         <translation>Change the title…</translation>
     </message>
     <message>
-        <location line="-175"/>
-        <location line="+72"/>
-        <location line="+107"/>
+        <location line="-207"/>
+        <location line="+82"/>
+        <location line="+129"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-198"/>
+        <location line="-233"/>
         <source>Público: se publica al empezar</source>
         <translation>Public: published when you start</translation>
     </message>
@@ -8867,7 +9517,12 @@ Turn it on from the Log.</translation>
         <translation>Private: the link does not let people in</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+15"/>
+        <source>Este vivo es público: cualquiera lo puede encontrar y mirar, sin el enlace.</source>
+        <translation>This live event is public: anyone can find it and watch it, without the link.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>¿Lo va a poder ver cualquiera?</source>
         <translation>Will anyone be able to see it?</translation>
     </message>
@@ -8877,7 +9532,12 @@ Turn it on from the Log.</translation>
         <translation>Yes, public</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+39"/>
+        <source>Imágenes (*.jpg *.jpeg *.png)</source>
+        <translation>Images (*.jpg *.jpeg *.png)</translation>
+    </message>
+    <message>
+        <location line="+43"/>
         <source>Prepararla por primera vez…</source>
         <translation>Set it up for the first time…</translation>
     </message>
@@ -8903,6 +9563,37 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location line="+14"/>
+        <location line="+5"/>
+        <source>Descripción</source>
+        <translation>Description</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>De qué se trata, quiénes participan, dónde escribir</source>
+        <translation>What it is about, who takes part, where to write</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Imagen</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>La que se ve antes de entrar: apaisada, 1280 × 720.</source>
+        <translation>The one people see before coming in: landscape, 1280 × 720.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quitar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Elegir…</source>
+        <translation>Choose…</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Quién lo ve</source>
         <translation>Who can see it</translation>
     </message>
@@ -8932,12 +9623,7 @@ Turn it on from the Log.</translation>
         <translation>Start time</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Facebook no tiene vivos «solo con el enlace», y desde acá no se programan: se crea para salir ahora.</source>
-        <translation>Facebook has no &quot;link only&quot; live events, and they cannot be scheduled from here: it is created to go out now.</translation>
-    </message>
-    <message>
-        <location line="+15"/>
+        <location line="+21"/>
         <source>Crear y asignar</source>
         <translation>Create and assign</translation>
     </message>
@@ -10312,18 +10998,18 @@ Turn it on from the Log.</translation>
 <context>
     <name>EnlacesViewModel</name>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+148"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+155"/>
         <location line="+24"/>
         <location line="+23"/>
         <location line="+13"/>
-        <location line="+52"/>
+        <location line="+56"/>
         <location line="+3"/>
         <location line="+2"/>
         <source>El servidor no responde</source>
         <translation>The server isn&apos;t responding</translation>
     </message>
     <message>
-        <location line="-89"/>
+        <location line="-93"/>
         <source>Andando, en la red local y desde afuera</source>
         <translation>Running, on the local network and from outside</translation>
     </message>
@@ -10431,7 +11117,7 @@ Turn it on from the Log.</translation>
         <translation>Nobody gets in without a credential: they&apos;re issued in Assembly → Remote connections.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+15"/>
         <source>No hay un evento abierto</source>
         <translation>No event is open</translation>
     </message>
@@ -10491,7 +11177,7 @@ Turn it on from the Log.</translation>
         <translation>Off: outside links don&apos;t work</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+113"/>
         <source>No hay un servicio «%1».</source>
         <translation>There&apos;s no service “%1”.</translation>
     </message>
@@ -11993,7 +12679,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>EventoViewModel</name>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+88"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+90"/>
         <source>Portada (antes de empezar)</source>
         <translation>Cover page (before it starts)</translation>
     </message>
@@ -12006,12 +12692,12 @@ Turn it on from the Log.</translation>
         <location filename="../src/app/ui/EventoAbierto.cpp" line="+106"/>
         <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+30"/>
         <location line="+12"/>
-        <location line="+46"/>
+        <location line="+48"/>
         <source>No hay ningún evento abierto.</source>
         <translation>No event is open.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-97"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-99"/>
         <source>La página del evento</source>
         <translation>The event page</translation>
     </message>
@@ -12021,7 +12707,7 @@ Turn it on from the Log.</translation>
         <translation>Event website: %1 files generated</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+30"/>
         <source>El subdominio va solo con letras minúsculas y números.</source>
         <translation>The subdomain takes only lowercase letters and digits.</translation>
     </message>
@@ -12076,7 +12762,7 @@ Turn it on from the Log.</translation>
         <translation>Couldn&apos;t save the rundown moved to the timeline: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="+133"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="+137"/>
         <source>El padron de este evento no se pudo leer: %1</source>
         <translation>This event&apos;s roll couldn&apos;t be read: %1</translation>
     </message>
@@ -12265,7 +12951,7 @@ Turn it on from the Log.</translation>
         <translation>YouTube ignores lists with fewer than three chapters: %1 left.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="+212"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="+228"/>
         <source>El servidor no está disponible.</source>
         <translation>The server isn&apos;t available.</translation>
     </message>
@@ -13072,7 +13758,7 @@ Turn it on from the Log.</translation>
         <translation>I don&apos;t know how to run a cue of type &quot;%1&quot; yet: %2</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="-219"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="-234"/>
         <source>No se pudo guardar el padron: %1</source>
         <translation>Couldn&apos;t save the roll: %1</translation>
     </message>
@@ -13094,8 +13780,16 @@ Turn it on from the Log.</translation>
         <source>Escanearon códigos que no están en el padrón: %1. Si corresponde, anotalos con el padrón.</source>
         <translation>Codes not on the roll were scanned: %1. If appropriate, add them to the roll.</translation>
     </message>
+    <message numerus="yes">
+        <location line="+17"/>
+        <source>%n persona se inscribió desde la página.</source>
+        <translation>
+            <numerusform>%n person signed up from the page.</numerusform>
+            <numerusform>%n people signed up from the page.</numerusform>
+        </translation>
+    </message>
     <message>
-        <location line="+35"/>
+        <location line="+33"/>
         <source>%1 de la lista de auto-aceptar pasaron al padrón del evento.</source>
         <translation>%1 from the auto-accept list moved to the event roll.</translation>
     </message>
@@ -14698,7 +15392,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
 <context>
     <name>Guiada</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Guiada.qml" line="+169"/>
+        <location filename="../src/app/qml/interfaces/Guiada.qml" line="+171"/>
         <source>Esta parte no está en esta versión.</source>
         <translation>This part is not included in this edition.</translation>
     </message>
@@ -17159,7 +17853,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
 <context>
     <name>Maestros</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+9"/>
+        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+95"/>
         <source>Recreo</source>
         <translation>Playground</translation>
     </message>
@@ -17270,6 +17964,16 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>At home</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>Temas</source>
+        <translation>Topics</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Preguntale al curso</source>
+        <translation>Ask the class</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Empezar la clase</source>
         <translation>Start the class</translation>
@@ -17290,12 +17994,27 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Prepare</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Creá la clase desde una plantilla o abrí una anterior, y sumá los materiales.</source>
-        <translation>Create the class from a template or open an earlier one, and add the materials.</translation>
+        <location line="+15"/>
+        <source>Los que entran desde su casa con su nombre se marcan solos. A los del aula, con un toque.</source>
+        <translation>Students who join from home with their name are marked by themselves. The ones in the room, with one tap.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+17"/>
+        <source>Dejá de grabar y mandá lo que haga falta. Lo demás ya quedó guardado.</source>
+        <translation>Stop recording and send what is needed. Everything else is already saved.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Para cerrar</source>
+        <translation>To finish</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lo que ven en la página</source>
+        <translation>What they see on the page</translation>
+    </message>
+    <message>
+        <location line="-31"/>
         <source>Materiales</source>
         <translation>Materials</translation>
     </message>
@@ -17305,44 +18024,75 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Test</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Fijate que se vea y se escuche bien, y pasá el enlace a los alumnos que están en su casa.</source>
-        <translation>Check that everything looks and sounds right, and send the link to the students at home.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <location line="+12"/>
         <location line="+7"/>
         <source>Lo que se ve</source>
         <translation>On screen</translation>
     </message>
     <message>
-        <location line="-18"/>
+        <location line="-16"/>
         <source>Cámaras y fuentes</source>
         <translation>Cameras and sources</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-2"/>
         <source>Sonido</source>
         <translation>Sound</translation>
     </message>
     <message>
+        <location line="-122"/>
+        <source>La clase se está grabando en esta computadora</source>
+        <translation>The class is being recorded on this computer</translation>
+    </message>
+    <message>
+        <location line="+73"/>
+        <source>Cualquiera va a poder ver a tus alumnos, y también encontrar el video buscando.</source>
+        <translation>Anyone will be able to see your students, and also find the video by searching.</translation>
+    </message>
+    <message>
         <location line="+1"/>
+        <source>Clase de hoy</source>
+        <translation>Today&apos;s class</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La clase ya empieza</source>
+        <translation>The class is about to start</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Abrí una clase o creá una. Sumá los materiales y decí qué hay de tarea.</source>
+        <translation>Open a class or create one. Add the materials and say what the homework is.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+31"/>
+        <source>La clase y la tarea</source>
+        <translation>The class and the homework</translation>
+    </message>
+    <message>
+        <location line="-28"/>
+        <source>Hablá y mirá la lista: lo que tiene ✓ ya está. Lo demás dice qué hacer.</source>
+        <translation>Speak and look at the list: anything with ✓ is done. The rest tells you what to do.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>¿Está todo listo?</source>
+        <translation>Is everything ready?</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Alumnos a distancia</source>
         <translation>Remote students</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Asistencia</source>
         <translation>Attendance</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Dejá pasar a los que esperan y marcá quién vino.</source>
-        <translation>Let in the students who are waiting and mark who came.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Alumnos</source>
         <translation>Students</translation>
     </message>
@@ -17395,21 +18145,6 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <location line="+1"/>
         <source>Terminar</source>
         <translation>Finish</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cortá la grabación y dejá los materiales para el que faltó.</source>
-        <translation>Stop the recording and leave the materials for whoever missed the class.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Grabación y transmisión</source>
-        <translation>Recording and streaming</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Página para compartir</source>
-        <translation>Page to share</translation>
     </message>
 </context>
 <context>
@@ -38264,7 +38999,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
 <context>
     <name>StudioViewModel</name>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+156"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+157"/>
         <source>%1 (no se pudo: %2)</source>
         <translation>%1 (failed: %2)</translation>
     </message>
@@ -38319,7 +39054,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>The events disk is %1 % full (%2 GB left)</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+309"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+310"/>
         <source>La interfaz estuvo trabada %1 s; el aire siguió</source>
         <translation>The interface froze for %1 s; the broadcast kept going</translation>
     </message>
@@ -49325,7 +50060,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="-57"/>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-949"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-950"/>
         <source>arranque: %1 tardó %2 ms</source>
         <translation>startup: %1 took %2 ms</translation>
     </message>
@@ -56686,7 +57421,7 @@ Data (from %2): %3</translation>
 <context>
     <name>enlaces</name>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="-341"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="-380"/>
         <location line="+2"/>
         <location line="+2"/>
         <location line="+3"/>
@@ -56914,7 +57649,7 @@ Data (from %2): %3</translation>
         <translation>What makes the “outside” links work from anywhere.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.hpp" line="+92"/>
+        <location filename="../src/app/ui/EnlacesViewModel.hpp" line="+93"/>
         <source>Un pedido esperando: aprobalo acá abajo</source>
         <translation>One request waiting: approve it below</translation>
     </message>
@@ -58265,7 +59000,7 @@ Data (from %2): %3</translation>
     <message>
         <location filename="../src/app/evento/APdf.cpp" line="-117"/>
         <location line="+24"/>
-        <location filename="../src/app/evento/EventoWeb.cpp" line="+190"/>
+        <location filename="../src/app/evento/EventoWeb.cpp" line="+194"/>
         <source>no se pudo escribir %1</source>
         <translation>couldn&apos;t write %1</translation>
     </message>
@@ -58544,12 +59279,12 @@ Data (from %2): %3</translation>
         <translation>Created automatically: there was no event in progress.</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/EventoWeb.cpp" line="-117"/>
+        <location filename="../src/app/evento/EventoWeb.cpp" line="-121"/>
         <source>Sección %1</source>
         <translation>Section %1</translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+98"/>
         <source>no se pudo crear %1</source>
         <translation>couldn&apos;t create %1</translation>
     </message>
@@ -58612,7 +59347,7 @@ Data (from %2): %3</translation>
         <translation>couldn&apos;t copy %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/Padron.cpp" line="+134"/>
+        <location filename="../src/app/evento/Padron.cpp" line="+135"/>
         <source>orador</source>
         <translation>speaker</translation>
     </message>
@@ -58656,7 +59391,7 @@ Data (from %2): %3</translation>
         <translation>online</translation>
     </message>
     <message>
-        <location line="+271"/>
+        <location line="+290"/>
         <source>no se pudo abrir %1</source>
         <translation>couldn&apos;t open %1</translation>
     </message>
@@ -58721,12 +59456,12 @@ Data (from %2): %3</translation>
         <translation>Couldn&apos;t copy to the event&apos;s Tema/ folder.</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/PaginaPropia.cpp" line="+134"/>
+        <location filename="../src/app/evento/PaginaPropia.cpp" line="+150"/>
         <source>no se pudieron leer las reglas de la página (reglas.json)</source>
         <translation>the page rules could not be read (reglas.json)</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+64"/>
         <source>la ficha de la página va como un objeto</source>
         <translation>the page details must be an object</translation>
     </message>
@@ -59157,7 +59892,7 @@ Data (from %2): %3</translation>
         <translation>no WireGuard tunnel is configured</translation>
     </message>
     <message>
-        <location line="+526"/>
+        <location line="+532"/>
         <source>salida inválida</source>
         <translation>invalid output</translation>
     </message>
@@ -59256,7 +59991,7 @@ Data (from %2): %3</translation>
         <location line="+7"/>
         <location filename="../src/gateway/Botonera.cpp" line="+90"/>
         <location line="+2"/>
-        <location filename="../src/gateway/SignalingServer.cpp" line="+688"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="+700"/>
         <location line="+9"/>
         <location line="+354"/>
         <location line="+109"/>
@@ -59268,7 +60003,7 @@ Data (from %2): %3</translation>
         <location line="+122"/>
         <location line="+151"/>
         <location line="+65"/>
-        <location line="+268"/>
+        <location line="+309"/>
         <location line="+16"/>
         <location line="+228"/>
         <source>no encontrado</source>
@@ -60148,7 +60883,7 @@ Data (from %2): %3</translation>
         <translation>nobody</translation>
     </message>
     <message>
-        <location filename="../src/gateway/SignalingServer.cpp" line="-1691"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="-1744"/>
         <source>pantalla %1 sale: %2</source>
         <translation>screen %1 out: %2</translation>
     </message>
@@ -60208,7 +60943,7 @@ Data (from %2): %3</translation>
         <translation>tunnel: pinggy listener on 127.0.0.1:%1 (all external)</translation>
     </message>
     <message>
-        <location line="+330"/>
+        <location line="+342"/>
         <source>señalización: %1 conexiones sin cerrar tras %2 ms</source>
         <translation>signaling: %1 connections still open after %2 ms</translation>
     </message>
@@ -60233,7 +60968,7 @@ Data (from %2): %3</translation>
         <translation>connection: exception %1</translation>
     </message>
     <message>
-        <location line="+1053"/>
+        <location line="+1094"/>
         <source>archivos: subida fallida de %1 (código %2)</source>
         <translation>files: upload of %1 failed (code %2)</translation>
     </message>
@@ -60418,7 +61153,7 @@ Data (from %2): %3</translation>
         <translation>video: video engine load %1; low-layer fps go from step %2 to %3 (of %4)</translation>
     </message>
     <message>
-        <location line="-3412"/>
+        <location line="-3457"/>
         <source>direcciones: red %1, afuera %2</source>
         <translation>addresses: network %1, outside %2</translation>
     </message>
@@ -60435,7 +61170,7 @@ Data (from %2): %3</translation>
         <translation>(no)</translation>
     </message>
     <message>
-        <location line="+270"/>
+        <location line="+274"/>
         <location line="+140"/>
         <location line="+8"/>
         <source>servidor saturado</source>
@@ -60462,7 +61197,7 @@ Data (from %2): %3</translation>
         <translation>no background</translation>
     </message>
     <message>
-        <location line="+351"/>
+        <location line="+392"/>
         <source>archivos: %1 compartio &apos;%2&apos; (%3, %4 bytes)</source>
         <translation>files: %1 shared &apos;%2&apos; (%3, %4 bytes)</translation>
     </message>
@@ -61449,7 +62184,7 @@ Data (from %2): %3</translation>
         <translation>each layer of “escena” must be an object</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+984"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+985"/>
         <source>«%1» no arrancó al abrir: %2</source>
         <translation>“%1” didn&apos;t start on open: %2</translation>
     </message>
@@ -69657,7 +70392,7 @@ Events are organized in folders (`grupo`, e.g. &quot;2026/Octubre&quot;); `carpe
         <translation>the page offers asking questions and voting (/publico/)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <location filename="../src/app/mcp/McpTemaTools.cpp" line="+86"/>
         <source>No hay ningún evento abierto: guion_abrir.</source>
         <translation>No event is open: guion_abrir.</translation>
@@ -69673,7 +70408,7 @@ Events are organized in folders (`grupo`, e.g. &quot;2026/Octubre&quot;); `carpe
         <translation>Page saved: it&apos;s visible live.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Aviso sacado.</source>
         <translation>Notice removed.</translation>
     </message>
@@ -70395,7 +71130,7 @@ While the rundown runs without rehearsal, the system enters EVENT MODE: the app 
         <translation>Which cue in the block (0-based).</translation>
     </message>
     <message>
-        <location line="-832"/>
+        <location line="-835"/>
         <source>El sitio del evento abierto: una página por sección (bloque) del guion, una portada (antes de empezar) y un cierre, en la carpeta Web/ del evento (queda en el historial). La raíz de la dirección pública muestra la página de la sección que se está tratando y cambia sola cuando el guion avanza; los invitados entran por /invitados/. `accion`: ver | generar {sobrescribir} | leer {pagina} | escribir {pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion, info} | aviso {texto, nivel: info|urgente} (el cartel de arriba de la página; texto vacío lo saca) | direccion {subdominio?} (pasa la dirección pública a &lt;subdominio&gt;.a.pinggy.link con la API key; reinicia la conferencia).</source>
         <translation>The open event&apos;s site: one page per rundown section (block), a cover page (before starting) and a closing page, in the event&apos;s Web/ folder (kept in the history). The root of the public address shows the page of the section being covered and changes automatically as the rundown advances; guests come in through /invitados/. `accion`: ver | generar {sobrescribir} | leer {pagina} | escribir {pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion, info} | aviso {texto, nivel: info|urgente} (the banner at the top of the page; empty text removes it) | direccion {subdominio?} (switches the public address to &lt;subdominio&gt;.a.pinggy.link with the API key; restarts the Conference).</translation>
     </message>
@@ -70406,11 +71141,21 @@ While the rundown runs without rehearsal, the system enters EVENT MODE: the app 
     </message>
     <message>
         <location line="+43"/>
+        <source>la página deja inscribirse con nombre y correo; van al padrón</source>
+        <translation>the page lets people sign up with name and email; they go to the attendee list</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>cuánto público entra; 0 = sin límite</source>
+        <translation>how many attendees fit; 0 = no limit</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>la ficha de la página: solo los campos que cambian</source>
         <translation>the page details: only the fields that change</translation>
     </message>
     <message>
-        <location line="+715"/>
+        <location line="+716"/>
         <source>Un cue es una cosa concreta que pasa. Los tipos y lo que necesita cada uno en `datos`:
 
   escena        {escena}              pone esa escena al aire
@@ -71036,7 +71781,7 @@ YouTube&apos;s rules are taken into account: the first one must be 0:00 (if the 
         <translation>No event is open: open one with guion_abrir.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="-219"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="-234"/>
         <source>Para que alguien entre solo hace falta su ficha de rostro (`personaId`): sin cara no hay con que reconocerlo, y entraria por haber ESCRITO un nombre, que es lo que no se quiere. `rostro_listar` da las fichas.</source>
         <translation>For someone to get in on their own, all it takes is their face profile (`personaId`): without a face there is nothing to recognize them by, and they would get in for having TYPED a name, which is exactly what we do not want. `rostro_listar` gives the profiles.</translation>
     </message>
@@ -86412,7 +87157,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../src/app/mcp/McpVivosTools.cpp" line="+307"/>
+        <location filename="../src/app/mcp/McpVivosTools.cpp" line="+308"/>
         <source>Id o nombre de la salida (salidas_listar).</source>
         <translation>Id or name of the output (salidas_listar).</translation>
     </message>
@@ -86898,7 +87643,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>No result of that kind yet (capacidad_arrancar).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpVivosTools.cpp" line="-271"/>
+        <location filename="../src/app/mcp/McpVivosTools.cpp" line="-272"/>
         <source>La plataforma.</source>
         <translation>The platform.</translation>
     </message>
@@ -86989,6 +87734,11 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
     <message>
         <location line="+2"/>
+        <source>Ruta de un JPG o PNG para la miniatura (solo YouTube).</source>
+        <translation>Path of a JPG or PNG for the thumbnail (YouTube only).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Id o nombre de la salida a la que asignarlo.</source>
         <translation>Id or name of the output to assign it to.</translation>
     </message>
@@ -95677,8 +96427,8 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+27"/>
         <location filename="../src/app/oficio/Cancionero.cpp" line="+118"/>
         <location filename="../src/app/oficio/Cartelera.cpp" line="-26"/>
-        <location filename="../src/app/oficio/Clase.cpp" line="+49"/>
-        <location line="+45"/>
+        <location filename="../src/app/oficio/Clase.cpp" line="+113"/>
+        <location line="+52"/>
         <location line="+13"/>
         <location filename="../src/app/oficio/Programa.cpp" line="+30"/>
         <source>Falta el título.</source>
@@ -95752,7 +96502,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     <message>
         <location line="+2"/>
         <location filename="../src/app/oficio/Cancionero.cpp" line="+52"/>
-        <location filename="../src/app/oficio/Clase.cpp" line="-40"/>
+        <location filename="../src/app/oficio/Clase.cpp" line="-44"/>
         <source>Ya estás en el primero.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -95791,7 +96541,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+1"/>
         <location filename="../src/app/oficio/Nombres.cpp" line="+71"/>
         <source>Falta el nombre.</source>
-        <translation type="unfinished"></translation>
+        <translation>The name is missing.</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -95825,7 +96575,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Clase.cpp" line="-24"/>
+        <location filename="../src/app/oficio/Clase.cpp" line="-27"/>
         <source>Escribí al menos un momento, uno por línea: «Explicación; 15».</source>
         <translation type="unfinished"></translation>
     </message>
@@ -95835,7 +96585,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+17"/>
         <source>Escribí la consigna.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -99779,7 +100529,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>Couldn&apos;t add the source: %1</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+72"/>
         <source>Falta la dirección del servidor (host:puerto)</source>
         <translation>The server address is missing (host:port)</translation>
     </message>
@@ -100061,7 +100811,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>the conference speaks version %1 of the contract and the program %2 (a mixed package?)</translation>
     </message>
     <message>
-        <location line="+231"/>
+        <location line="+233"/>
         <source>conferencia nueva (%1): se le vuelve a decir %2</source>
         <translation>new conference (%1): telling it %2 again</translation>
     </message>
@@ -102030,7 +102780,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
 <context>
     <name>vivos</name>
     <message>
-        <location filename="../src/app/ui/VivosViewModel.cpp" line="+56"/>
+        <location filename="../src/app/ui/VivosViewModel.cpp" line="+57"/>
         <source>recibe la señal</source>
         <translation>receiving the signal</translation>
     </message>
@@ -102114,7 +102864,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>Account connected: %1</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+82"/>
         <source>Vivo creado: %1</source>
         <translation>Live stream created: %1</translation>
     </message>
@@ -102129,7 +102879,17 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>Done: it goes out when you start the signal.</translation>
     </message>
     <message>
-        <location filename="../src/app/vivos/PlataformasVivo.cpp" line="+168"/>
+        <location filename="../src/app/vivos/PlataformasVivo.cpp" line="+126"/>
+        <source>La imagen del vivo tiene que ser un archivo JPG o PNG.</source>
+        <translation>The live event image must be a JPG or PNG file.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>El vivo se creó, pero YouTube no aceptó la imagen: %1</source>
+        <translation>The live event was created, but YouTube did not accept the image: %1</translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>Ese vivo ya no existe en YouTube.</source>
         <translation>That live stream no longer exists on YouTube.</translation>
     </message>
@@ -102897,7 +103657,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>The chair disconnected you.</translation>
     </message>
     <message>
-        <location filename="../src/gateway/SignalingServer.cpp" line="-769"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="-810"/>
         <source>no existe ese carrusel</source>
         <translation>that carousel does not exist</translation>
     </message>
@@ -102912,7 +103672,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>no code</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+107"/>
         <source>la pregunta está vacía</source>
         <translation>the question is empty</translation>
     </message>
@@ -104015,7 +104775,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+1638"/>
+        <location line="+1670"/>
         <source>Usar el control web clásico</source>
         <translation>Use the classic web control</translation>
     </message>
@@ -104068,7 +104828,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-1654"/>
+        <location line="-1686"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -104232,6 +104992,71 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+2"/>
         <source>Colaborar</source>
         <translation>Give</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ya estás en la lista. Te esperamos.</source>
+        <translation>You are on the list. See you there.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se completó el cupo.</source>
+        <translation>Registration is full.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Escribí tu nombre.</source>
+        <translation>Enter your name.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Revisá el correo: falta algo.</source>
+        <translation>Check the email: something is missing.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>La inscripción se cerró.</source>
+        <translation>Registration is closed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hay muchas inscripciones juntas. Probá de nuevo en unos minutos.</source>
+        <translation>Too many sign-ups at once. Try again in a few minutes.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Abrí el enlace completo de la invitación.</source>
+        <translation>Open the full link from the invitation.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Inscribirme</source>
+        <translation>Sign up</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No se pudo enviar. Probá de nuevo.</source>
+        <translation>It could not be sent. Try again.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Nombre y apellido</source>
+        <translation>Full name</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Correo</source>
+        <translation>Email</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tus datos los ve solo quien organiza.</source>
+        <translation>Only the organizer sees your details.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lugares que quedan: %1</source>
+        <translation>Places left: %1</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -105176,6 +106001,11 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
     <message>
         <location line="+2"/>
+        <source>Próximas fechas</source>
+        <translation>Upcoming dates</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Partidos para volver a ver</source>
         <translation>Matches to watch again</translation>
     </message>
@@ -105238,6 +106068,16 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+2"/>
         <source>Hiciste %1 de %2. Lo que tildás queda solo en este aparato.</source>
         <translation>You did %1 of %2. What you check stays on this device only.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>¿Te perdiste algo? Tocá un tema para ver el video desde ahí.</source>
+        <translation>Missed something? Tap a topic to watch the video from there.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ver el video desde «%1»</source>
+        <translation>Watch the video from “%1”</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -105305,7 +106145,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-1578"/>
+        <location line="-1610"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
@@ -105313,7 +106153,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         </translation>
     </message>
     <message>
-        <location line="+298"/>
+        <location line="+324"/>
         <source>Descargar</source>
         <translation>Download</translation>
     </message>

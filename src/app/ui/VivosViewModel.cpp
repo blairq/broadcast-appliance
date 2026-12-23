@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QPointer>
 #include <QQmlEngine>
+#include <QUrl>
 
 #include <utility>
 
@@ -374,9 +375,12 @@ void VivosViewModel::crearVivo(const std::string& plataforma, const std::string&
 }
 
 void VivosViewModel::crearVivoUi(const QString& salida, const QString& plataforma, const QString& cuenta, const QString& titulo,
-                                 const QString& privacidad, const QString& inicio) {
+                                 const QString& privacidad, const QString& inicio, const QVariantMap& mas) {
     json datos{{"titulo", titulo.trimmed().toStdString()}, {"privacidad", privacidad.isEmpty() ? std::string("private") : privacidad.toStdString()}};
     if (!inicio.trimmed().isEmpty()) datos["inicio"] = inicio.trimmed().toStdString();
+    if (const QString d = mas.value("descripcion").toString().trimmed(); !d.isEmpty()) datos["descripcion"] = d.toStdString();
+    if (const QString i = mas.value("imagen").toString(); !i.isEmpty())
+        datos["imagen"] = (i.startsWith("file:") ? QUrl(i).toLocalFile() : i).toStdString();
     QPointer<VivosViewModel> self(this);
     crearVivo(plataforma.toStdString(), cuenta.toStdString(), datos, [self, salida, plataforma, cuenta](const vivos::Resultado& r) {
         if (!self) return;
@@ -386,6 +390,7 @@ void VivosViewModel::crearVivoUi(const QString& salida, const QString& plataform
             return;
         }
         const json v = r.datos.value("vivo", json::object());
+        if (const std::string a = v.value("aviso", std::string()); !a.empty()) emit self->notify(qs(a), "warn");
         if (self->vivosDe_.value("plataforma").toString() == plataforma && self->vivosDe_.value("cuenta").toString() == cuenta)
             self->cargarVivos(plataforma, cuenta);
         if (salida.isEmpty()) {

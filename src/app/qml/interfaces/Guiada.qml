@@ -13,7 +13,8 @@
 //   }
 //
 // `que` es una pieza que ya existe: «control:<Panel>» (controls/), «tarjeta:<Nombre>» (cards/),
-// «trabajo:<Pieza>» (interfaces/trabajo/, la misma de la pantalla de trabajo), «pagina:<id>» (la página entera), «programa» o «escenas». Va por nombre: la que falta en una
+// «trabajo:<Nombre>» (interfaces/trabajo/, la misma que en la pantalla de trabajo),
+// «pagina:<id>» (la página entera), «programa» o «escenas». Va por nombre: la que falta en una
 // versión se avisa en su lugar y el resto anda. Que cada versión traiga las suyas lo revisa
 // tests/test_versiones.py. Acá no hay reglas del programa: todo sale de Studio.
 import QtQuick
