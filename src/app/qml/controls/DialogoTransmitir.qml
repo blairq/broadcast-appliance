@@ -103,7 +103,7 @@ Popup {
                     text: !dlg.enVivo ? qsTr("Salir en vivo")
                           : dlg.conPlaca ? qsTr("En vivo, con la placa puesta")
                           : qsTr("En vivo hace %1").arg(Theme.cronometro(Studio.aire.enVivoDesdeMs, Reloj.ahora))
-                    color: Theme.text; font { family: Theme.font; pixelSize: 19; weight: Font.DemiBold }
+                    color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.DemiBold }
                 }
                 GlassButton { compact: true; text: qsTr("Cerrar"); onClicked: dlg.close() }
             }

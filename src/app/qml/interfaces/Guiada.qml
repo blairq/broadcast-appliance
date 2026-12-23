@@ -33,10 +33,20 @@ Marco {
     property var inicio: null
     /// El tema del oficio: el que eligió la persona (queda para todos sus proyectos) o el primero.
     readonly property var temas: inicio ? inicio.temas : []
+    /// Cuánto se redondean las esquinas de toda la ventana en este oficio: de 0 (rectas) a 1. Un tema puede
+    /// traer la suya ({id, nombre, forma, color}).
+    property real forma: 1
     property string temaElegido: ""
     readonly property var tema: temas.find(t => t.id === temaElegido) || temas[0] || null
+    /// Lo mismo, por su id, para el asistente (ui_ir): "" o cuáles hay.
+    function ponerTema(id) {
+        if (!temas.some(t => t.id === id)) return temas.map(t => t.id).join(", ")
+        elegirTema(id)
+        return ""
+    }
     function elegirTema(id) { temaElegido = id; Studio.uiGuardar("equipo.tema", id) }
     Binding { target: Theme; property: "tema"; value: win.tema }
+    Binding { target: Theme; property: "forma"; value: win.tema && win.tema.forma !== undefined ? win.tema.forma : win.forma }
     Binding { target: Theme; property: "letra"; value: letraTexto.status === FontLoader.Ready ? letraTexto.name : "" }
     Binding { target: Theme; property: "letraGrande"; value: letraTitulo.status === FontLoader.Ready ? letraTitulo.name : "" }
     FontLoader { id: letraTitulo; source: win.inicio ? "inicio/" + win.inicio.letra + ".ttf" : "" }
@@ -82,8 +92,21 @@ Marco {
         const i = que.indexOf(":")
         const clase = que.slice(0, i), nombre = que.slice(i + 1)
         return clase === "control" ? Qt.resolvedUrl("../controls/" + nombre + ".qml")
-             : clase === "trabajo" ? Qt.resolvedUrl("trabajo/" + nombre + ".qml")
-             : clase === "tarjeta" ? Qt.resolvedUrl("../cards/" + nombre + "Content.qml") : ""
+             : clase === "tarjeta" ? Qt.resolvedUrl("../cards/" + nombre + "Content.qml")
+             : clase === "trabajo" ? Qt.resolvedUrl("trabajo/" + nombre + ".qml") : ""
+    }
+    /// Ir a una pantalla: «inicio», «trabajo», «preparar» o el número de un paso (desde 1). Lo usa
+    /// también el asistente (ui_ir). "" o qué pantallas hay.
+    function irA(donde) {
+        const n = parseInt(donde)
+        if (donde === "inicio" && inicio !== null) { enInicio = true; return "" }
+        if (donde === "trabajo" && trabajo !== null) { enInicio = false; preparando = false; return "" }
+        if (donde === "preparar" || (n >= 1 && n <= pasos.length)) {
+            enInicio = false; preparando = true
+            if (n >= 1) paso = n - 1
+            return ""
+        }
+        return ["inicio", "trabajo", "preparar"].concat(pasos.map((p, i) => (i + 1) + ": " + p.titulo)).join(", ")
     }
 
     Component {
@@ -108,7 +131,7 @@ Marco {
                         required property string modelData
                         Layout.fillWidth: true
                         implicitHeight: 48
-                        radius: 10
+                        radius: Theme.redondeo(10)
                         clip: true
                         text: modelData
                         active: modelData === Studio.currentScene
@@ -127,6 +150,7 @@ Marco {
         required property var dato
         readonly property string que: dato.que || ""
         readonly property bool esPagina: que.startsWith("pagina:")
+        objectName: que
         title: dato.titulo || ""
         padding: que === "programa" ? 8 : 14
         Layout.fillWidth: true
@@ -160,6 +184,13 @@ Marco {
                 onLoaded: {
                     if (columna) seEstira = Array.from(item.children).some(c => c.Layout.fillHeight)
                     if (item.leftInset !== undefined) item.leftInset = 14
+                    // Los botones «que lo haga el asistente» de los paneles de la página del evento.
+                    if (item.pedirAsistente !== undefined && item.pedirAsistente.connect) item.pedirAsistente.connect((t) => {
+                        if (Studio.agent.porElegir) win.toast(qsTr("Primero elegí con qué funciona el asistente, en el inicio."), "warn")
+                        else { Studio.agent.encargar(t); win.toast(qsTr("Pedido al asistente"), "ok") }
+                    })
+                    // El título ya está en el marco de la pieza.
+                    if (pieza.que.startsWith("trabajo:") && item.titulo !== undefined) item.titulo = ""
                     // Los documentos se relacionan con las partes del guion abierto.
                     if (item.bloques !== undefined) item.bloques = Qt.binding(() => Studio.evento.guionVm.guion.bloques || [])
                 }
@@ -214,10 +245,11 @@ Marco {
                     id: boton
                     required property var modelData
                     required property int index
+                    objectName: "paso:" + (index + 1)
                     readonly property bool actual: index === win.paso
                     Layout.fillWidth: true
                     implicitHeight: 52
-                    radius: 12
+                    radius: Theme.redondeo(12)
                     color: actual ? Qt.alpha(Theme.accent, 0.22) : raton.containsMouse ? Theme.velo(0.08) : "transparent"
                     border.color: actual ? Theme.accent : "transparent"
                     activeFocusOnTab: true
@@ -271,6 +303,7 @@ Marco {
                 compact: true
                 text: qsTr("Avanzado…")
                 onClicked: menuAvanzado.popup()
+                AbrePanel { paneles: ({ avanzado: menuAvanzado }) }
                 Menu {
                     id: menuAvanzado
                     ItemsDeMenu {
@@ -374,20 +407,26 @@ Marco {
             }
             GlassButton {
                 text: Studio.aire.recording ? qsTr("Dejar de grabar") : qsTr("Grabar")
-                onClicked: Studio.emision.toggleRecording()
+                onClicked: win.pedirGrabar()
             }
             GlassButton {
+                visible: !win.trabajo || win.trabajo.enVivo !== false || Studio.aire.transmitiendo
                 text: Studio.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir en vivo")
                 onClicked: win.openStreamDialog()
             }
             GlassButton {
                 implicitHeight: 50
                 implicitWidth: 190
-                text: win.conGuion && !win.enMarcha ? qsTr("Empezar") : qsTr("Siguiente")
+                objectName: "preparar:principal"
+                // Con pantalla de trabajo, acá se prepara: el botón pasa de paso y no toca lo que se ve.
+                // Sin ella los pasos son el trabajo, y avanza el guion o la escena.
+                readonly property bool ultimo: win.paso >= win.pasos.length - 1
+                text: win.trabajo !== null ? (ultimo ? qsTr("Volver a trabajar") : qsTr("Paso siguiente"))
+                    : win.conGuion && !win.enMarcha ? qsTr("Empezar") : win.conGuion ? qsTr("Siguiente") : qsTr("Siguiente escena")
                 icon: "▶"
                 active: true
-                enabled: win.conGuion || win.escenas.length > 1
-                onClicked: win.avanzar()
+                enabled: win.trabajo !== null || win.conGuion || win.escenas.length > 1
+                onClicked: win.trabajo === null ? win.avanzar() : ultimo ? win.preparando = false : ++win.paso
             }
         }
     }

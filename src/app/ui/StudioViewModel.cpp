@@ -47,6 +47,8 @@
 #include "medios/Playlist.hpp"
 #include "modulos/Modulos.hpp"
 #include "platform/Paths.hpp"
+#include "programa/Programa.hpp"
+#include "sala/Teleprompter.hpp"
 #include "plugins/Plugins.hpp"
 #include "sala/ClavesEvento.hpp"
 #include "sala/GuardadoEnEvento.hpp"
@@ -91,6 +93,7 @@
 #include "ui/PdfEscena.hpp"
 #include "ui/PersonasViewModel.hpp"
 #include "ui/VideoViewModel.hpp"
+#include "ui/OficioViewModel.hpp"
 #include "ui/PrompterViewModel.hpp"
 #include "ui/PropertiesModel.hpp"
 #include "ui/PublicoViewModel.hpp"
@@ -115,6 +118,8 @@
 #include <optional>
 #include <QGuiApplication>
 #include <QPointer>
+#include <QRandomGenerator>
+#include <QTimeZone>
 #include <QJsonDocument>
 
 namespace ba::app {
@@ -514,6 +519,17 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     // evento tiene página, la cola se consulta (como si la página Público estuviera abierta).
     evento_->webVm().setPublico([this]() { return publico_->preguntasParaLaWeb(); }, [this]() { return personasConectadas(); });
     connect(publico_.get(), &PublicoViewModel::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
+    // La herramienta central de esta versión (el torneo, el cancionero, la agenda…).
+    oficio_ = std::make_unique<OficioViewModel>(OficioViewModel::Partes{
+        .datos = rt.dataRoot(),
+        .equipo = ba::platform::dataRoot(),
+        .tipo = OficioViewModel::tipoDe(ba::programa::id()),
+        .momento = [this]() { return momentoDelOficio(); },
+        .carpetaEvento = [this]() { return evento_->carpetaEvento(); },
+        .prompter = [this](const std::string& titulo, const std::string& texto) { sala::Teleprompter(conference_->client()).cargarTexto(titulo, texto); },
+        .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
+        .rotulador = rotulador_.get()});
+    marca("oficio");
     // Quien entra a la sala tiene que saber enseguida que se graba o se transmite.
     connect(aire_.get(), &EstadoAireViewModel::aireChanged, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     // Lo que sabe el resto del sistema y es público, para la página del evento. Cada cosa
@@ -525,9 +541,11 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         // Lo de la asamblea (oradores, orden del día, quórum, el cuerpo y el recinto).
         if (asamblea_) sala.update(asamblea_->paraLaWeb());
         if (nlohmann::json v = publico_->votacionParaLaWeb(); !v.is_null()) sala["votacion"] = std::move(v);
+        if (nlohmann::json o = oficio_->paraLaWeb(); !o.is_null()) sala["oficio"] = std::move(o);
         sala["tema"] = uiValor("equipo.tema").toString().toStdString(); // el del oficio: la página sale igual
         return sala;
     });
+    connect(oficio_.get(), &OficioViewModel::cambioPublico, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     connect(&evento_->webVm(), &WebEventoViewModel::webChanged, this, [this]() {
         const bool hay = evento_->webVm().web().value("hay").toBool();
         if (hay == publicoPorWeb_) return;
@@ -1011,7 +1029,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         f.webEvento = [this]() -> QVariantMap {
             if (!evento_) return {};
             return {{"hay", evento_->webVm().web().value("hay").toBool()}, {"evento", evento_->eventoAbierto().carpeta()},
-                    {"conClave", evento::reservaConClave()}};
+                    {"conClave", evento::reservaConClave() || evento_->webVm().web().value("sitio").toMap().value("privada").toBool()}};
         };
         f.baWeb = [this]() { return conference_->baWeb(); };
         // La API remota, el Satellite, el control web y los pedidos de cada aparato.
@@ -1393,6 +1411,27 @@ TotemsViewModel* StudioViewModel::totemsVm() const {
 #endif
 }
 QObject* StudioViewModel::publico() const { return publico_.get(); }
+oficio::Momento StudioViewModel::momentoDelOficio() const {
+    oficio::Momento m;
+    QTimeZone huso = evento_->eventoAbierto().huso();
+    if (!huso.isValid()) huso = QTimeZone::systemTimeZone();
+    const QDateTime ahora = QDateTime::currentDateTime().toTimeZone(huso);
+    m.ahoraMs = ahora.toMSecsSinceEpoch();
+    m.dia = ahora.date().toString(QStringLiteral("yyyy-MM-dd")).toStdString();
+    m.hora = ahora.time().toString(QStringLiteral("HH:mm")).toStdString();
+    m.diaSemana = ahora.date().dayOfWeek();
+    m.grabaDesdeMs = static_cast<std::int64_t>(aire_->grabaDesdeMs());
+    m.transmiteDesdeMs = static_cast<std::int64_t>(aire_->transmiteDesdeMs());
+    if (m.grabaDesdeMs != 0)
+        if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
+    m.azar = QRandomGenerator::global()->generate();
+    m.medianoche = [huso](const std::string& dia) -> std::int64_t {
+        const QDate d = QDate::fromString(QString::fromStdString(dia), QStringLiteral("yyyy-MM-dd"));
+        return d.isValid() ? QDateTime(d, QTime(0, 0), huso).toMSecsSinceEpoch() : 0;
+    };
+    return m;
+}
+QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
 QObject* StudioViewModel::medios() const { return medios_.get(); }
 QObject* StudioViewModel::carruseles() const { return carruseles_.get(); }
 QObject* StudioViewModel::registro() const { return registro_.get(); }

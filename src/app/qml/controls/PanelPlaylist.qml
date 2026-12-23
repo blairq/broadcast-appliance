@@ -35,7 +35,7 @@ Item {
             Text { Layout.fillWidth: true; elide: Text.ElideRight; color: Theme.text; font.pixelSize: 15
                    text: pp.est.indice >= 0 && pp.pl.items[pp.est.indice] ? (pp.est.indice + 1) + ". " + pp.pl.items[pp.est.indice].nombre : "" }
             Text { text: "−" + Theme.mmss(pp.est.restante_s); color: Theme.colorDeEstado(pp.est.estado_restante, Theme.text)
-                   font.pixelSize: 22; font.weight: Font.DemiBold; font.family: "Menlo" }
+                   font.pixelSize: 22; font.weight: Font.DemiBold; font.family: Theme.mono }
         }
         Text { visible: !pp.pl || pp.pl.items.length === 0; color: Theme.textFaint; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap
                text: qsTr("Vacía. En «Archivos», elegí videos o audios y «Sumar a la playlist» (o pedile al asistente que la arme).") }
@@ -51,8 +51,8 @@ Item {
                 required property int index
                 width: ListView.view.width
                 height: 40
-                radius: 8
-                color: index === pp.est.indice && pp.est.reproduciendo ? Qt.rgba(1, 0.23, 0.19, 0.18)
+                radius: Theme.redondeo(8)
+                color: index === pp.est.indice && pp.est.reproduciendo ? Qt.alpha(Theme.live, 0.18)
                        : ListView.isCurrentItem ? Theme.velo(0.08) : Theme.velo(0.03)
                 MouseArea { anchors.fill: parent; onClicked: lista.currentIndex = index; onDoubleClicked: pp.pl.controlUi("play", index) }
                 RowLayout {

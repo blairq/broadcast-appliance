@@ -9,7 +9,7 @@ Rectangle {
     signal presionado()
     signal soltado()
     implicitWidth: 96; implicitHeight: 30
-    radius: 10
+    radius: Theme.redondeo(10)
     color: area.pressed ? Theme.accent : Theme.velo(0.08)
     border.color: Theme.velo(0.16)
     Text { anchors.centerIn: parent; text: b.text; color: Theme.text; font.pixelSize: 12 }

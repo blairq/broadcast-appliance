@@ -55,7 +55,7 @@ Window {
               : "ba:salida:" + ventanaId
 
     title: Qt.application.name + " — " + titulo
-    color: deVideo ? "black" : Theme.bg
+    color: deVideo ? Theme.cajaDeVideo : Theme.bg
 
     // Los controles de Qt, en oscuro. Los colores salen de Theme porque esta
     // misma paleta la necesitan todas las ventanas (ver Theme.qml).
@@ -68,10 +68,11 @@ Window {
         button: Theme.paletaBoton
         buttonText: Theme.text
         highlight: Theme.accent
-        highlightedText: "#ffffff"
+        highlightedText: Theme.sobre(Theme.accent)
         mid: Theme.paletaMedio
         dark: Theme.paletaOscura
         light: Theme.paletaClara
+        midlight: Theme.paletaResaltada
         placeholderText: Theme.textFaint
         toolTipBase: Theme.paletaBoton
         toolTipText: Theme.text

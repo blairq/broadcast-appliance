@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         x: e.ax; y: e.ay; width: e.aw; height: e.ah
-        color: "black"
+        color: Theme.cajaDeVideo
         border.color: Theme.velo(0.22)
         radius: 3
     }

@@ -27,7 +27,7 @@ Window {
     // Para ventana_listar / ventana_captura (MCP).
     objectName: "ba:monitor:" + monitorId
     title: qsTr("Broadcast Appliance — Monitor %1: %2").arg(orden).arg(titulo)
-    color: "black"
+    color: Theme.cajaDeVideo
     visibility: Window.Hidden
 
     /// El QScreen de este monitor, o null si (todavía) no está: el modelo dice qué nombre
@@ -81,8 +81,8 @@ Window {
         anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 18 }
         width: fila.implicitWidth + 24
         height: 40
-        radius: 20
-        color: Qt.rgba(0.07, 0.07, 0.08, 0.86)
+        radius: Theme.redondeo(20)
+        color: Theme.controlSobreVideo
         border.color: Theme.velo(0.14)
         opacity: 0
         visible: opacity > 0
