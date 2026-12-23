@@ -148,6 +148,13 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
         const json salidas = fo.value("salidas", json::object()); // con nombre: UB si no
         for (const auto& [id, x] : salidas.items())
             if (x.value("grabacion", json::object()).value("caida", false)) a.grabacionesCaidas.push_back(id);
+        if (const std::shared_ptr<const FotoMotor> f = rt.ultimaFoto()) {
+            const json extras = fo.value("extras", json::object());
+            for (const json& d : f->destinos) {
+                const std::string id = d.value("id", std::string());
+                if (extras.contains(id) && extras[id].value("reconectando", false)) a.destinosCaidos.push_back(d.value("nombre", id));
+            }
+        }
         return a;
     };
     directas.recursos = [recursos = f.recursos]() {
