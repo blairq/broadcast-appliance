@@ -25,7 +25,9 @@
 
 #include <nlohmann/json.hpp>
 
+#include <filesystem>
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 #include "ui/CapturaError.hpp"
@@ -72,6 +74,8 @@ class Bancas : public QObject {
         std::function<std::string(int ranura)> escenaDeRanura;
         /// Las posiciones con ese nombre en todas las cámaras: [{camara, posicion}].
         std::function<std::vector<std::pair<std::string, std::string>>(const std::string& nombre)> posicionesConNombre;
+        /// Dónde se guarda el tiempo de cada turno (vacío: no se guarda).
+        std::filesystem::path archivo;
     };
     Bancas(Cuerpo& cuerpo, Ganchos g, QObject* parent = nullptr);
 
@@ -82,6 +86,9 @@ class Bancas : public QObject {
 
     /// Suma a la fila (por banca, id o nombre). El error va por la señal del modelo.
     Q_INVOKABLE void agregar(const QString& clave);
+    /// A la fila alguien que no ocupa una banca: un inscripto en una audiencia pública, un invitado.
+    /// Tiene su turno y su rótulo; cámara y micrófono, los que estén puestos. No cuenta para el quórum ni vota.
+    Q_INVOKABLE bool agregarPersona(const QString& nombre, const QString& cargo = {});
     Q_INVOKABLE void quitar(const QString& clave);
     /// La pone al aire: `modo` "armar" (de fábrica) o "directo". Devuelve "" o el
     /// error; los avisos (cámara al aire, sin preset) van en `aviso`.
@@ -144,6 +151,9 @@ class Bancas : public QObject {
     int asignadoS_ = 180;     ///< el de fábrica de cada turno
     int asignadoTurnoS_ = 180; ///< el de este turno (con lo que se le sumó)
     void avisarFila();
+    /// El integrante del cuerpo o la persona anotada; {} si no está.
+    nlohmann::json quien(const std::string& clave) const;
+    std::map<std::string, nlohmann::json> personas_; ///< las anotadas en la fila que no tienen banca, por id
     std::string aviso_;
 };
 

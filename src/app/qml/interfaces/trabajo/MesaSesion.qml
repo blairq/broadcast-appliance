@@ -129,9 +129,34 @@ Bloque {
     GlassButton {
         visible: raiz.s.estado === "levantada"
         text: qsTr("Preparar otra sesión")
-        onClicked: raiz.ordenar(qsTr("¿Empezar otra sesión?"), qsTr("La asistencia, las votaciones y los puntos vuelven a cero. Generá antes el acta de esta. Sirve también después de un ensayo."), qsTr("Empezar otra"), () => raiz.sesion.nuevaUi(), true)
+        onClicked: otra.open()
     }
     PedirMotivo { id: motivo }
+    Popup {
+        id: otra
+        readonly property int pendientes: Array.from(Studio.ordenDelDia.puntos).filter(p => p.estado === "pendiente" || p.estado === "en_tratamiento").length
+        function empezar(conPendientes) { if (raiz.sesion.nuevaUi(conPendientes)) close() }
+        modal: true
+        padding: 20
+        width: 460
+        anchors.centerIn: Overlay.overlay
+        background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: Theme.redondeo(16) }
+        contentItem: ColumnLayout {
+            spacing: 14
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("¿Empezar otra sesión?")
+                   color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 20; weight: Font.Bold } }
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("La asistencia y las votaciones vuelven a cero. Generá antes el acta de esta.")
+                   color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+            GlassButton {
+                Layout.fillWidth: true; implicitHeight: 48
+                active: true; activeColor: Theme.destacado
+                text: otra.pendientes > 0 ? qsTr("La próxima, con lo que quedó sin tratar (%1)").arg(otra.pendientes) : qsTr("La próxima, sin temas")
+                onClicked: otra.empezar(true)
+            }
+            GlassButton { Layout.fillWidth: true; implicitHeight: 48; text: qsTr("Fue un ensayo: los mismos temas, sin tratar"); onClicked: otra.empezar(false) }
+            GlassButton { Layout.alignment: Qt.AlignRight; text: qsTr("Todavía no"); onClicked: otra.close() }
+        }
+    }
     Popup {
         id: pausa
         modal: true

@@ -12,6 +12,7 @@
   /// `fin`: la sesión ya terminó, así que nada «se trata ahora».
   function comoQuedo(x, fin) {
     let r = resuelto(x);
+    if (r === "sin_decir") return ""; // se trató en sesión reservada
     if (fin && r === "pendiente") return t("Quedó sin tratar");
     if (fin && r === "en_tratamiento") r = "tratado";
     return { si: t("Aprobado"), no: t("Rechazado"), en_tratamiento: t("Se trata ahora"), comision: t("A comisión"), retirado: t("Retirado"),
@@ -102,7 +103,7 @@
       x.numero && enlace(x),
     ].flat(Infinity).filter(Boolean);
     const cabeza = [
-      h("span.quedo.q-" + r, comoQuedo(x, fin), yaSeVoto && h("span.num", llenar(t("%1 a %2"), x.votos.si, x.votos.no))),
+      r !== "sin_decir" && h("span.quedo.q-" + r, comoQuedo(x, fin), yaSeVoto && h("span.num", llenar(t("%1 a %2"), x.votos.si, x.votos.no))),
       h("span.que", h("b", x.titulo), x.resumen && h("span", x.resumen),
         // Más a favor que en contra y rechazado: se explica sin tener que abrirlo.
         yaSeVoto && r === "no" && x.votos.si > x.votos.no && MAYORIAS()[x.mayoria] && h("span", h("b.no-alcanzo", t("No alcanzó.") + " "), MAYORIAS()[x.mayoria]), x.numero && h("small", llenar(t("Expediente %1"), x.numero))),

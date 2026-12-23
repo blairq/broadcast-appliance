@@ -375,12 +375,19 @@ void McpService::registerTransmisionTools() {
         t.category = "oradores";
         t.clase = Clase::Escritura;
         t.description = QT_TRANSLATE_NOOP("mcp", "Suma (`agregar`) o saca (`quitar`) una banca de la fila de oradores presenciales: por número de banca, id "
-                                                 "o nombre del integrante.");
+                                                 "o nombre del integrante. Con `persona`, a alguien sin banca (un inscripto en una audiencia); "
+                                                 "`cargo`: a quien representa, para el rotulo.");
         t.inputSchema = {{"type", "object"},
-                         {"properties", {{"agregar", {{"type", "string"}}}, {"quitar", {{"type", "string"}}}}}};
+                         {"properties", {{"agregar", {{"type", "string"}}}, {"persona", {{"type", "string"}}}, {"cargo", {{"type", "string"}}}, {"quitar", {{"type", "string"}}}}}};
         t.run = [&vm](const json& a, Done done) {
             if (a.contains("agregar")) {
                 const QString e = errorDe([&] { vm.bancas().agregar(QString::fromStdString(a.value("agregar", std::string()))); });
+                if (!e.isEmpty()) return done(ToolResult::error(e.toStdString()));
+            }
+            if (a.contains("persona")) {
+                const QString e = errorDe([&] {
+                    vm.bancas().agregarPersona(QString::fromStdString(a.value("persona", std::string())), QString::fromStdString(a.value("cargo", std::string())));
+                });
                 if (!e.isEmpty()) return done(ToolResult::error(e.toStdString()));
             }
             if (a.contains("quitar")) vm.bancas().quitar(QString::fromStdString(a.value("quitar", std::string())));
@@ -592,7 +599,7 @@ void McpService::registerTransmisionTools() {
         t.description = QT_TRANSLATE_NOOP("mcp", "Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en "
                         "minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas; `minutos` pone la hora "
                         "de vuelta), `reservar` (ademas frena grabaciones y transcripcion; pide `motivo`), `reanudar` (vuelve "
-                        "a salir al aire), `levantar`, `nueva`. Con la sesion levantada, `publicar` deja lo decidido en la "
+                        "a salir al aire), `levantar`, `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la "
                         "pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de "
                         "sesion_ver) en su banca.");
         t.inputSchema = {{"type", "object"},
@@ -601,6 +608,7 @@ void McpService::registerTransmisionTools() {
                           {{"accion", {{"type", "string"}, {"enum", {"abrir", "cuarto_intermedio", "reservar", "reanudar", "levantar", "nueva", "publicar", "retirar", "presente", "ausente"}}}},
                            {"motivo", {{"type", "string"}}},
                            {"minutos", {{"type", "integer"}, {"minimum", 0}, {"maximum", 600}}},
+                           {"con_pendientes", {{"type", "boolean"}}},
                            {"integrante", {{"type", "string"}}}}}};
         t.run = [&vm](const json& a, Done done) {
             if (const std::string e = vm.asamblea().sesionAccion(a); !e.empty()) return done(ToolResult::error(e));

@@ -53,18 +53,27 @@ class OrdenDelDia : public QObject {
    public:
     using json = nlohmann::json;
     OrdenDelDia(const std::filesystem::path& datos, control::BusEventos& bus, QObject* parent = nullptr);
+    ~OrdenDelDia() override;
 
     /// Carga los puntos de `texto` (reemplaza los que había). Devuelve cuántos o el error.
     std::string cargar(const std::string& texto, int* cuantos);
     json puntos() const { return puntos_; }
+    /// Los puntos como los puede ver el público. De lo tratado en sesión reservada no sale nada: durante la
+    /// sesión figura pendiente; ya `terminada`, «sin_decir» (ni «quedó sin tratar», que sería falso). Lo que
+    /// se votó en público sale siempre.
+    json publicos(bool terminada) const;
+    /// La sesión pasa a ser reservada, o vuelve a ser pública. Marca los puntos que se tratan en reserva.
+    void reservar(bool reservada);
     /// El punto en tratamiento ({} si ninguno).
     json actual() const;
+    /// Lo mismo para lo que sale (la página, los rótulos): {} si se trata, o se trató, en reserva.
+    json actualPublico() const;
     /// Cambia el estado (y el resultado). "" o el error.
     std::string punto(int n, const std::string& estado, const std::string& resultado);
     /// El próximo pendiente pasa a «en tratamiento» (el actual queda votado si tiene resultado; si no, tratado).
     std::string siguiente();
     /// Cambia los datos del punto `n`: {titulo, expediente, autor, comision, mayoria, resumen}, los que
-    /// vengan. Con `n` 0 agrega uno al final (un asunto que entra sobre tablas). "" o el error.
+    /// vengan. `reservado` (sí o no) decide si la página calla cómo quedó. Con `n` 0 agrega uno al final (un asunto que entra sobre tablas). "" o el error.
     std::string editar(int n, const json& datos);
     /// El resultado de cada punto según las votaciones oficiales ({n: texto}). Al que ya no está
     /// (se anuló la votación) se le saca.
@@ -82,6 +91,8 @@ class OrdenDelDia : public QObject {
     void limpiar();
     /// Los mismos puntos, como recién cargados: después de un ensayo.
     void volverAlComienzo();
+    /// Para la sesión que sigue: solo lo que quedó sin tratar, numerado de nuevo.
+    void dejarSinTratar();
 
     QVariantList puntosUi() const;
     QVariantMap actualUi() const;
@@ -100,11 +111,14 @@ class OrdenDelDia : public QObject {
     void guardar() const;
     void publicar();
     void cerrarTramo(std::int64_t ahora);
+    /// El punto deja de tratarse: se anota hasta cuándo. Uno puede tratarse en dos ratos (`veces`).
+    static void dejar(json& p, std::int64_t ahora);
     std::filesystem::path archivo_;
     control::BusEventos& bus_;
     json puntos_ = json::array();
     json tramos_ = json::array();  ///< [{nombre, banca, desde_ms, hasta_ms, punto}]
     json enCurso_;                 ///< el tramo abierto (orador presencial al aire)
+    bool reserva_ = false;         ///< la sesión es reservada ahora
     int sub_ = 0;
 };
 
