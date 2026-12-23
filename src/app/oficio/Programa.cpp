@@ -103,6 +103,8 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             if (t.empty())
                 t = llenar(traducir("oficio", "Momento %1"), {std::to_string(d["momentos"].size() + 1)});
         }
+        // Desde un atajo o el celular no viene la escena: es la que está al aire.
+        const std::string escena = texto(a, "escena");
         // No sale en la página hasta que alguien lo diga: un apunte rápido puede ser para uno solo.
         d["momentos"].push_back({{"id", idNuevo(d["momentos"], "k")},
                                  {"titulo", t},
@@ -111,7 +113,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
                                  {"dura", atras + kDespues},
                                  {"vivoSeg", vivo},
                                  {"archivo", m.grabaArchivo},
-                                 {"escena", texto(a, "escena")},
+                                 {"escena", escena.empty() ? m.escena : escena},
                                  {"publico", logico(a, "publico", false)}});
         return {};
     }

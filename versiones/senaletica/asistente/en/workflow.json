@@ -49,7 +49,7 @@
           ],
           "pantalla": "Signs",
           "que": "Copy the list from the spreadsheet or the message where you already have it, and paste it. No need to type it again.",
-          "toca": "“Paste a list”, paste, “Load it”. A line starting with # is the title of a list.",
+          "toca": "“Paste a list”, paste, “Load it”. The title of each list goes on its own line, with # in front or a colon at the end.",
           "comprueba": "Every product has its price and nothing at the top says “Still to fill in”.",
           "resultado": "The price lists loaded, just once."
         },
@@ -86,7 +86,7 @@
           "pantalla": "Screens",
           "que": "On the same network, open the short address the program gives in the TV’s browser. The program says a TV is waiting: tap which one it is. Set that page as the browser’s home page. A TV plugged into the computer opens from the same place.",
           "toca": "“Set it up” on the TV’s card; then the name of the TV in the strip that appears.",
-          "comprueba": "The card no longer says “Not answering” and the TV shows its content, readable from where the customer stands.",
+          "comprueba": "The card no longer says “Not set up yet” and the TV shows its content, readable from where the customer stands.",
           "resultado": "Every TV running from a single program."
         },
         {
@@ -109,10 +109,46 @@
             "mostrador"
           ],
           "pantalla": "Prepare",
-          "que": "A code is scanned just once, and the phone gets only the “oficio” permission: it can change prices, notices and numbers, and nothing else. Save the page to the phone’s home screen.",
+          "que": "A code is scanned just once, and the phone gets only the “oficio” permission: it can change prices, notices, numbers and what each TV shows, and nothing else. Save the page to the phone’s home screen.",
           "toca": "“Pair a phone”, scan with the phone and “Approve” right there.",
           "comprueba": "The phone says “Connected” and shows the lists of the place.",
           "resultado": "A price gets changed without walking to the computer."
+        },
+        {
+          "id": "empleado",
+          "nombre": "Teach whoever opens",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "que": "Five minutes and one real change are enough: they change a price on their phone, see it on the TV and undo it. That way they know nothing breaks.",
+          "toca": "The product, any price, “Change the price” and then “Undo”.",
+          "comprueba": "The TV changed and went back to its price. The new person did it alone.",
+          "resultado": "Whoever opens does not have to call the owner."
+        },
+        {
+          "id": "agenda",
+          "nombre": "Load a schedule instead of prices",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Signs",
+          "que": "A club or cultural centre pastes its activities with the day or time where the price would go. A price rise does not touch them.",
+          "toca": "“Paste a list”: “Schedule:” on one line and below it “Yoga 18:00”, one per line.",
+          "comprueba": "The TV at the entrance shows each activity with its time.",
+          "resultado": "The week’s activities, in plain sight."
+        },
+        {
+          "id": "fotos",
+          "nombre": "Show your own photos or videos",
+          "quien": [
+            "instalador"
+          ],
+          "pantalla": "Work",
+          "que": "On a TV with a browser, your photos appear between one page of prices and the next. Saved videos show on a screen plugged into the computer, in the order you choose.",
+          "toca": "In “TVs”, “What it shows” and “Add photos”. For videos, “Videos and images” in “Prepare” and then “Images and videos” at work.",
+          "comprueba": "The whole photo shows, with no cut edges, and the price is back right after.",
+          "resultado": "Your own cakes, between the prices in the window."
         },
         {
           "id": "arranque",
@@ -229,7 +265,7 @@
             "encargado"
           ],
           "pantalla": "Work",
-          "que": "Enter the percentage and how to round, and read the before and after list. Nothing changes until you confirm.",
+          "que": "Enter the percentage and read the before and after list. The new prices are rounded the way they are now; you can choose another rounding. Nothing changes until you confirm.",
           "toca": "“Change all”, “See the result”, read, “Change them”.",
           "comprueba": "The list has the new prices. The ones that are not a number, such as “2 for 1”, stayed the same and the program names them.",
           "resultado": "A price rise without mistakes in a minute."
@@ -255,7 +291,7 @@
           "pantalla": "Work",
           "que": "Choose once where you call from and then always use the same button. The screen shows numbers, never names.",
           "toca": "“Call the next one”. If nobody comes, “Again”.",
-          "comprueba": "It chimes and the TV shows the number and where to go.",
+          "comprueba": "It chimes and the TV shows the number and where to go. With “Say the number out loud” turned on for that TV, it also says it.",
           "resultado": "Everyone knows when and where."
         },
         {
@@ -404,7 +440,7 @@
             "encargado"
           ],
           "pantalla": "Work",
-          "que": "A price that changes tomorrow at 8 or a notice for the holiday is left ready today. Each TV applies it at that time.",
+          "que": "A price that changes tomorrow at 8 or a notice for the holiday is left ready today. Each TV applies it at that time. For that, the data already travels to the TVs: do not schedule anything nobody should know beforehand.",
           "toca": "“⋯”, “Another price from…”, the price, the day and the time. For notices, “From the day”.",
           "comprueba": "Below the product it says what it changes to and when.",
           "resultado": "The change happens on time, without an early start."
@@ -415,6 +451,18 @@
       "id": "despues",
       "nombre": "Afterwards",
       "pasos": [
+        {
+          "id": "feriado",
+          "nombre": "Leave a holiday announced",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Work",
+          "que": "Write it today and it appears that day. Mark it urgent so it fills the whole screen, and set the day it comes down.",
+          "toca": "“Write a notice”, “From the day”, “Another day or time” and “Urgent”, “Show it”.",
+          "comprueba": "The list of notices says when it starts and when it comes down.",
+          "resultado": "Nobody travels to put up a closed sign."
+        },
         {
           "id": "semana",
           "nombre": "Go over it once a week",
@@ -434,8 +482,8 @@
             "encargado"
           ],
           "pantalla": "Signs",
-          "que": "Paste the new list with its title. Products already there change price and are not repeated; the ones that go are removed.",
-          "toca": "“Paste a list”; on the old one, “Title and hours” and “Remove this list and its products”.",
+          "que": "Build the new list ahead of time, hidden, without anyone seeing it. On the day, show the new one and hide the old one, which stays for next year.",
+          "toca": "“New list” with “Keep it hidden” ticked, and “Paste a list” with that title. On the day, “Title and hours” on each one and untick or tick it.",
           "comprueba": "The TV shows the new menu and nothing from the old one is left.",
           "resultado": "A new menu without starting from scratch."
         },
@@ -446,11 +494,10 @@
             "encargado"
           ],
           "pantalla": "Work",
-          "que": "Each place has its own computer and works by itself even without internet. From home, open the counter page of each one on your phone, with access from the internet turned on.",
-          "toca": "The counter page of each place: prices, notices and TVs.",
-          "comprueba": "Each page shows the name of its place at the top and whether a TV is not answering.",
-          "resultado": "All four places up to date without travelling.",
-          "falta": "A change made once that reaches every place: today it is repeated in each one."
+          "que": "Each place has its own computer and works by itself even without internet. From home, open the counter page of each one on your phone, with access from the internet turned on. To change a price in all of them at once, the places read the same shared sheet.",
+          "toca": "The shared sheet for everyone's prices (“Setup”, “Connect a sheet”, once per place). The counter page of each place for what belongs only to it.",
+          "comprueba": "After two minutes, the new price is on the TVs of all four. Each page shows the name of its place at the top and whether a TV is not answering.",
+          "resultado": "All four places up to date with a single change and without travelling."
         }
       ]
     }

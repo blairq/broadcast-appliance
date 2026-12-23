@@ -353,9 +353,49 @@ void sin_efectos_raros() {
           "la planilla no ejecuta un nombre");
 }
 
+void el_mural() {
+    json d = vacio();
+    hacer(d, "pegar", {{"texto", "6.º A:\nAna Paz\nLuis Sosa\n6.º B:\nEva Ruiz"}});
+    Momento m;
+    m.tema = "gala";
+    const auto valores = [&] {
+        for (const json& r : nombres().rotulos(nombres().vista(d, m)))
+            if (r.value("grafico", "") == "mural-egresados") return r["valores"];
+        return json();
+    };
+    json v = valores();
+    CHECK(v["tema"] == "gala" && v["quienes"] == "nombrados" && v["actual"] == "", "sigue el tema elegido");
+    CHECK(json::parse(v["personas"].get<std::string>()).size() == 3, "van todos los que se nombran");
+    hacer(d, "mural", {{"tema", "patio"}, {"titulo", " Promoción 2026 "}, {"quienes", "todos"}, {"columnas", 99}});
+    hacer(d, "siguiente");
+    v = valores();
+    CHECK(v["tema"] == "patio" && v["titulo"] == "Promoción 2026" && v["columnas"] == "8", "con su propio tema");
+    CHECK(json::parse(v["personas"].get<std::string>())[0]["ya"] == true && v["actual"] == id(d, "Ana Paz"),
+          "a quien se nombró, se lo suma");
+    CHECK(afuera(d)["mural"]["titulo"] == "Promoción 2026", "la página usa lo mismo");
+    CHECK(niega(d, "mural", {{"tema", "otro"}}), "un tema que no existe, no");
+    CHECK(niega(d, "mural", {{"grupo", "nada"}}), "un grupo que no existe, no");
+}
+
+void el_video_no_muestra_a_quien_no_quiere() {
+    json d = vacio();
+    hacer(d, "pegar", {{"texto", "Ana Paz\nLuis Sosa\nEva Ruiz"}});
+    hacer(d, "editar", {{"id", id(d, "Ana Paz")}, {"imagen", "no"}});
+    Momento m;
+    m.ahoraMs = 100000, m.grabaDesdeMs = 1, m.grabaArchivo = "acto.mkv";
+    for (int i = 0; i < 3; ++i, m.ahoraMs += 40000)
+        nombres().aplicar(d, "siguiente", json::object(), m);
+    const json c = nombres().vista(d, m)["privado"]["cortes"];
+    CHECK(c.size() == 3, "los tres quedaron");
+    CHECK(c[1]["desde"] == c[0]["hasta"], "el video de Luis empieza cuando Ana ya pasó");
+    CHECK(c[2]["desde"] < c[1]["hasta"], "el de Eva puede empezar un poco antes");
+}
+
 } // namespace
 
 int main() {
+    el_mural();
+    el_video_no_muestra_a_quien_no_quiere();
     leer_planillas();
     los_avisos_proponen();
     volver_a_pegar();

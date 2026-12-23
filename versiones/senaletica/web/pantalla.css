@@ -52,6 +52,8 @@ body { display: flex; flex-direction: column; background: var(--f); color: var(-
 .cartel span { font-size: 6vh; margin-top: 3vh; }
 .cartel.urgente { background: var(--a); color: var(--sa); margin: -5vh -5vw -2vh; padding: 5vh 5vw; }
 .marco { flex: 1; min-height: 0; margin: -5vh -5vw -2vh; border: 0; background: #000; }
+/* Entera, sin cortarla: puede ser un afiche con letras. */
+.foto { flex: 1; min-height: 0; margin: -5vh -5vw 0; width: 100vw; object-fit: contain; }
 video.marco { width: 100vw; height: 100%; object-fit: contain; }
 
 #pie { display: flex; align-items: center; min-height: 9vh; padding: 0 5vw 2vh; font-size: 4.4vh; }
@@ -60,7 +62,8 @@ video.marco { width: 100vw; height: 100%; object-fit: contain; }
 #hora { margin-left: 2vw; font-variant-numeric: tabular-nums; }
 /* Para quien atiende, no para el cliente: chico y en un rincón. */
 #corte { position: fixed; right: 1vw; top: 1vh; font-size: 2vh; }
-#sonido { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); font: inherit; font-size: 4vh; padding: 2vh 3vw;
+/* Abajo a la derecha: no tapa el número que se está llamando. */
+#sonido { position: fixed; right: 5vw; bottom: 11vh; font: inherit; font-size: 4vh; padding: 2vh 3vw;
   border: 0; border-radius: 2vh; background: var(--t); color: var(--f); }
 
 /* Un televisor parado (vertical). */

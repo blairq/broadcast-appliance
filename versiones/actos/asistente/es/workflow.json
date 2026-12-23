@@ -110,6 +110,19 @@
           "comprueba": "«Sin permiso de imagen» dice la misma cantidad que las autorizaciones que faltan."
         },
         {
+          "id": "mural",
+          "nombre": "Preparar el mural de egresados",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Nombres",
+          "que": "Decidir si los nombres se van sumando a un mural, en una escena, en la pantalla del salón y en la página. Elegir título, tema y si se ven solo quienes ya pasaron.",
+          "toca": "«Opciones», «Título del mural» y «Tema del mural».",
+          "resultado": "La escena «Mural», con los datos de la lista. No se escribe ningún nombre dos veces.",
+          "comprueba": "Con «Ensayo» prendido se nombra a dos personas y aparecen las dos en la escena «Mural»."
+        },
+        {
           "id": "musica",
           "nombre": "Preparar el himno y la música",
           "quien": [
@@ -545,6 +558,19 @@
       "nombre": "Cierre",
       "pasos": [
         {
+          "id": "mural_final",
+          "nombre": "Mostrar el mural completo",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Si se preparó el mural: con la entrega terminada, dejarlo un rato con toda la promoción, mientras se acomodan para la foto.",
+          "toca": "La escena «Mural», abajo.",
+          "resultado": "Todos los nombres juntos, en el salón y en el vivo.",
+          "comprueba": "Están los que subieron. Si falta alguien que llegó tarde, se lo nombra desde «La entrega» y se suma solo."
+        },
+        {
           "id": "despedida",
           "nombre": "Despedir y poner la música de cierre",
           "quien": [
@@ -623,6 +649,19 @@
           "toca": "«Separar un video por egresado».",
           "resultado": "Un video corto por familia, en una carpeta al lado de la grabación.",
           "comprueba": "Todos dicen «Listo». Se abren tres al azar y en cada uno está la persona del nombre."
+        },
+        {
+          "id": "fotos",
+          "nombre": "Sacar las mejores fotos de la grabación",
+          "quien": [
+            "operador",
+            "escuela"
+          ],
+          "pantalla": "Terminar",
+          "que": "Con la grabación cerrada, guardar los cuadros más nítidos del momento de cada persona. Suma a lo del fotógrafo, no lo reemplaza. Se eligen a mano: el programa no mira si alguien cerró los ojos. Quien no tiene permiso de imagen queda afuera.",
+          "toca": "«Sacar las mejores fotos».",
+          "resultado": "Hasta tres fotos por persona, con su nombre, en una carpeta al lado de la grabación.",
+          "comprueba": "Se miran todas antes de mandar una. En ninguna se ve de cerca a alguien sin permiso."
         },
         {
           "id": "compartir",

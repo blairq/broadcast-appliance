@@ -77,7 +77,7 @@
             "conductor"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Crear el vivo de YouTube con título, día, hora y quién lo ve, y publicar el enlace en las redes. Twitch no se programa: sale siempre en la dirección del canal.",
+          "que": "Crear el vivo de YouTube con título, imagen, día, hora y quién lo ve, y publicar el enlace en las redes. Twitch no se programa: sale siempre en la dirección del canal.",
           "toca": "«Salir en vivo», «+ YouTube», «Crear uno nuevo…» y «Crear y asignar». Después, «Copiar enlace».",
           "resultado": "Los seguidores ya pueden pedir el aviso en YouTube.",
           "comprueba": "El vivo está en la lista con su título y dice «público». El enlace se abre en un teléfono con otra cuenta.",
@@ -94,7 +94,7 @@
           "toca": "«Título de hoy», «Juego o categoría en Twitch» y «Cambiar en Twitch».",
           "resultado": "El mismo título en todas las plataformas, sin copiar y pegar.",
           "comprueba": "Dice «Twitch está al día», y el vivo de YouTube se propone con ese título al crearlo.",
-          "falta": "Cambiar el título de un vivo de YouTube que ya se creó, y usar una imagen y una descripción distintas en cada plataforma."
+          "falta": "Cambiar el título de un vivo de YouTube que ya se creó, y usar una descripción distinta en cada plataforma. Imagen propia solo acepta YouTube."
         },
         {
           "id": "temas",
@@ -165,17 +165,28 @@
           "comprueba": "La subida medida es por lo menos una vez y media lo que se va a mandar."
         },
         {
+          "id": "retardo",
+          "nombre": "Poner un retardo, si hace falta",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Sirve en dos casos: para que nadie use el vivo para ganarte la partida, y para alcanzar a tapar algo antes de que se vea. A cambio, el chat contesta esos segundos más tarde. Para charlar con la gente, mejor sin retardo.",
+          "toca": "En «Dónde sale»: «5 s», «15 s» o «30 s». Se elige antes de salir en vivo.",
+          "resultado": "Quien mira ve todo unos segundos después. La grabación no se demora.",
+          "comprueba": "Dice «Te ven 15 segundos después», y en el teléfono se nota la diferencia. Al empezar, los primeros segundos se repiten hasta juntar el retardo."
+        },
+        {
           "id": "musica",
           "nombre": "Elegir música que se pueda usar",
           "quien": [
             "conductor"
           ],
           "pantalla": "Preparar",
-          "que": "Usar solo música propia o con permiso para transmitir. Una canción conocida puede silenciar el video o traer un reclamo, aunque suene de fondo o dentro del juego.",
+          "que": "Usar solo música propia o con permiso para transmitir. Una canción conocida puede silenciar el video o traer un reclamo, aunque suene de fondo o dentro del juego. El programa no se da cuenta de qué suena: hay que mirarlo acá, antes de salir.",
           "toca": "El sonido del juego: apagar su música en las opciones del propio juego.",
           "resultado": "El video queda publicado con sonido.",
-          "comprueba": "Cada canción de la lista tiene permiso para Twitch y YouTube.",
-          "falta": "Avisar cuando suena una canción con derechos."
+          "comprueba": "Cada canción de la lista tiene permiso para Twitch y YouTube."
         },
         {
           "id": "prueba_invitado",
@@ -328,10 +339,9 @@
           ],
           "pantalla": "Trabajo",
           "que": "Apenas pasa algo bueno, marcarlo. Guarda desde 25 segundos antes: no hace falta adelantarse. El nombre se pone después.",
-          "toca": "«Marcar momento», o Ctrl+M.",
+          "toca": "«Marcar momento», o Ctrl+M. Con el juego adelante, Ctrl+Shift+F8.",
           "resultado": "Cada marca va a ser un recorte vertical.",
-          "comprueba": "El momento aparece en «Momentos» con su minuto.",
-          "falta": "Marcar con una tecla mientras el juego ocupa toda la pantalla."
+          "comprueba": "El momento aparece en «Momentos» con su minuto."
         },
         {
           "id": "cambiar_juego",
@@ -396,11 +406,10 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "Se abrió un mensaje, una clave o la dirección, o entró alguien a la pieza.",
-          "que": "Tapar primero y pensar después: corta la imagen y el sonido de una vez. Cerrar lo que apareció y recién ahí destapar. La grabación y el video publicado tienen lo que salió antes de tapar: después se recorta en YouTube Studio.",
-          "toca": "«Privacidad». La misma tecla destapa.",
+          "que": "Tapar primero y pensar después: corta la imagen y el sonido de una vez. Cerrar lo que apareció y recién ahí destapar. Con retardo, lo de los últimos segundos se borra y no lo ve nadie. Lo que ya salió queda en el video publicado: después se recorta en YouTube Studio. La grabación lo tiene igual.",
+          "toca": "«Privacidad», o Ctrl+Shift+F9 con el juego adelante. Para destapar, el mismo botón o Ctrl+Shift+F10.",
           "resultado": "Nadie ve ni oye nada más hasta destapar.",
-          "comprueba": "El botón queda rojo y dice «Nadie ve ni oye».",
-          "falta": "Un retardo propio, para tapar antes de que llegue al público."
+          "comprueba": "El botón queda rojo y dice «Nadie ve ni oye»."
         },
         {
           "id": "transmision_corte",
@@ -533,7 +542,7 @@
             "conductor"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Esperar unos 15 segundos por el atraso y recién ahí terminar en todas las plataformas. Parar la grabación al final.",
+          "que": "Esperar unos 15 segundos por el atraso, más el retardo si se puso, y recién ahí terminar en todas las plataformas. Parar la grabación al final.",
           "toca": "«Salir en vivo» y «Terminar». Por último, el botón «Graba», que para la grabación.",
           "resultado": "El vivo queda cerrado en todas las plataformas y la grabación, guardada.",
           "comprueba": "El botón vuelve a decir «Salir en vivo» y en el teléfono las plataformas muestran que terminó."

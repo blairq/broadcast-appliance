@@ -16,6 +16,9 @@ muestra quién habla, el documento y el tema, y guarda la grabación para el que
   lo que quedó pendiente.
 - **Mostrar el documento, el grupo o al que habla.** Cambiás con un clic.
 - **Ordenar la palabra.** Una lista de oradores para cuando todos quieren hablar a la vez.
+- **Tener a la vista de qué se habla.** El tema, hasta qué hora y qué sigue, adentro de la imagen, con el tema y la letra
+  que elijas.
+- **Tapar lo que no tiene que salir.** Los avisos de la computadora o una columna de precios, arrastrando sobre la imagen.
 - **Poner subtítulos con un botón.** Lo que se dice en la sala sale escrito para quien necesita leerlo.
 - **Saber antes de empezar si está todo.** Micrófono, cámara, enlace y lugar para grabar, con qué hacer si algo falta.
 - **Quedarte con la grabación en tu computadora.** Los que entraron por el enlace ven que se está grabando.
@@ -36,8 +39,8 @@ muestra quién habla, el documento y el tema, y guarda la grabación para el que
 | **Directorio** | Temas, documentos y minuta |
 | **Presentar a un cliente** | Tu pantalla y tu cámara |
 
-Tus reuniones aparecen en el inicio, listas para repetirlas. Cinco pasos te llevan desde los temas hasta la
-minuta: preparar, invitar, probar, reunión y terminar.
+Tus reuniones aparecen en el inicio, listas para repetirlas. Seis pasos te llevan desde los temas hasta la
+minuta: preparar, invitar, probar, mostrar, reunión y terminar.
 
 Cuatro temas cambian todo el aspecto con un clic: Coral, Bosque, Ciruela y Noche.
 

@@ -19,6 +19,13 @@ Bloque {
         accion: qsTr("Marcar momento")
         onPedido: raiz.ventana.marcar("")
     }
+    Text {
+        Layout.fillWidth: true
+        visible: raiz.momentos.length === 0 && raiz.ventana.teclaMarcar !== ""
+        wrapMode: Text.WordWrap
+        text: qsTr("Con el juego adelante: %1").arg(raiz.ventana.teclaMarcar)
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+    }
     Item { visible: raiz.momentos.length === 0; Layout.fillHeight: true }
     ListView {
         id: lista

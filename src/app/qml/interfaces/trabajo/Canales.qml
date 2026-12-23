@@ -8,6 +8,7 @@ import "../../controls"
 
 Bloque {
     id: raiz
+    readonly property var ventana: ApplicationWindow.window
     readonly property var vivos: Studio.cuentas.vivos
     readonly property var filas: {
         const l = []
@@ -119,6 +120,30 @@ Bloque {
                     text: [Studio.aire.transmitiendo ? "" : canal.modelData.vivoTitulo, canal.modelData.estadoTexto].filter(x => x).join("\n")
                     color: canal.mal ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 13 }
                 }
+            }
+        }
+    }
+    // El retardo: contra quien mira el vivo para ganarte la partida, y para alcanzar a tapar algo.
+    Text {
+        Layout.fillWidth: true
+        visible: raiz.filas.length > 0 && raiz.ventana.retardo > 0
+        wrapMode: Text.WordWrap
+        text: qsTr("Te ven %1 segundos después. El chat también te llega tarde.").arg(raiz.ventana.retardo)
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        visible: raiz.filas.length > 0 && !Studio.aire.transmitiendo
+        spacing: 6
+        Repeater {
+            model: [0, 5, 15, 30]
+            delegate: GlassButton {
+                required property int modelData
+                Layout.fillWidth: modelData === 0
+                compact: true; active: raiz.ventana.retardo === modelData
+                text: modelData === 0 ? qsTr("Sin retardo") : qsTr("%1 s").arg(modelData)
+                Accessible.name: modelData === 0 ? qsTr("Sin retardo") : qsTr("Retardo de %1 segundos").arg(modelData)
+                onClicked: raiz.ventana.ponerRetardo(modelData)
             }
         }
     }
