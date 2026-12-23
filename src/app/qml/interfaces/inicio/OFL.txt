@@ -15,6 +15,7 @@ Rubik: Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/
 Saira Condensed: Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira".
 Saira: Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)
 Overpass: Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)
+(Barlow Condensed y Saira Condensed van acá con otro nombre de familia, «Oficio Angosta» y «Tablero Angosta»: Windows junta las angostas con la letra común y mostraba la ancha.)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
