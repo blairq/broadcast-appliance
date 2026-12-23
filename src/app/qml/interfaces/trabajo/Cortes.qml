@@ -9,12 +9,37 @@ import "../../controls"
 Bloque {
     id: raiz
     readonly property var cortador: Studio.cortador
+    readonly property var yt: Studio.modulos.prendidos.youtube && Studio.youtube.loggedIn ? Studio.youtube : null
+    readonly property bool subiendo: !!yt && yt.upload.path !== undefined
+    property string quienLoVe: "unlisted"
+    property var porSubir: []  ///< ids, en orden: YouTube recibe de a uno
+    property string subida: "" ///< la que se está subiendo
+    readonly property var subibles: charlas.filter(c => c.publicarVideo && c.video === "" && c.id !== subida
+                                                        && !porSubir.includes(c.id) && trabajo(c.id).estado === "listo")
+    function titulo(c) { return c.quien ? c.titulo + " - " + c.quien : c.titulo }
+    function subir(ids) { porSubir = porSubir.concat(ids); seguirSubiendo() }
+    function seguirSubiendo() {
+        if (!yt || subiendo) return
+        const c = charlas.find(x => x.id === porSubir[0])
+        porSubir = porSubir.slice(1)
+        subida = c ? c.id : ""
+        if (c) yt.uploadRecording(trabajo(c.id).ruta, titulo(c).slice(0, 100), c.resumen, quienLoVe)
+    }
+    Connections {
+        target: raiz.yt
+        ignoreUnknownSignals: true
+        function onVideoSubido(ruta, enlace) {
+            const c = raiz.charlas.find(x => raiz.trabajo(x.id).ruta === ruta)
+            if (c) Studio.oficio.hacer("cambiar", { id: c.id, video: enlace })
+        }
+        function onUploadChanged() { if (!raiz.subiendo) Qt.callLater(raiz.seguirSubiendo) }
+    }
     readonly property var charlas: ((Studio.oficio.vista.privado || {}).charlas || []).filter(c => c.estado === "hecho" && c.tipo !== "pausa")
     readonly property var separables: charlas.filter(c => c.grabaArchivo !== "")
     readonly property var pendientes: separables.filter(c => !["listo", "espera", "cortando"].includes(trabajo(c.id).estado))
     function trabajo(id) { return cortador.trabajos[id] || ({ estado: "", ruta: "", error: "" }) }
     function separar(c) {
-        const e = cortador.cortar(c.id, c.grabaArchivo, c.grabaDesdeSeg, c.grabaHastaSeg, c.quien ? c.titulo + " - " + c.quien : c.titulo)
+        const e = cortador.cortar(c.id, c.grabaArchivo, c.grabaDesdeSeg, c.grabaHastaSeg, titulo(c))
         if (e) Studio.notify(e, "error")
         return !e
     }
@@ -35,6 +60,18 @@ Bloque {
         GlassButton { text: qsTr("Separar todas"); active: enabled; enabled: !Studio.aire.recording && raiz.pendientes.length > 0
                       onClicked: { for (const c of raiz.pendientes) if (!raiz.separar(c)) break } }
         GlassButton { visible: raiz.cortador.ocupado; text: qsTr("Cancelar"); onClicked: raiz.cortador.cancelar() }
+    }
+    Flow {
+        visible: !!raiz.yt && raiz.charlas.some(c => raiz.trabajo(c.id).estado === "listo")
+        Layout.fillWidth: true
+        spacing: 6
+        GlassButton { compact: true; text: qsTr("Subir a YouTube las que tienen permiso"); active: enabled; enabled: raiz.subibles.length > 0
+                      onClicked: raiz.subir(raiz.subibles.map(c => c.id)) }
+        Repeater {
+            model: [ { v: "private", t: qsTr("Privado") }, { v: "unlisted", t: qsTr("Solo con el enlace") }, { v: "public", t: qsTr("Público") } ]
+            delegate: GlassButton { required property var modelData; compact: true; text: modelData.t
+                                    active: raiz.quienLoVe === modelData.v; activeColor: Theme.destacado; onClicked: raiz.quienLoVe = modelData.v }
+        }
     }
     Repeater {
         model: raiz.charlas
@@ -65,6 +102,10 @@ Bloque {
                                   : una.t.estado === "error" ? una.t.error
                                   : una.t.estado === "espera" ? qsTr("En la fila")
                                   : una.t.estado === "cortando" ? qsTr("Separando…")
+                                  : una.modelData.id === raiz.subida && raiz.subiendo
+                                    ? qsTr("Subiendo, %1 %").arg(Math.round(100 * (raiz.yt.upload.sent || 0) / Math.max(1, raiz.yt.upload.total || 1)))
+                                  : raiz.porSubir.includes(una.modelData.id) ? qsTr("En la fila para subir")
+                                  : una.t.estado === "listo" && !una.modelData.publicarVideo ? qsTr("Listo, sin permiso para publicarlo: %1").arg(una.t.ruta.split("/").pop())
                                   : una.t.estado === "listo" ? qsTr("Listo: %1").arg(una.t.ruta.split("/").pop())
                                   : una.modelData.grabaHastaSeg > 0 ? qsTr("De %1 a %2 de la grabación").arg(Theme.mmss(una.modelData.grabaDesdeSeg)).arg(Theme.mmss(una.modelData.grabaHastaSeg))
                                   : qsTr("Desde %1 hasta el final de la grabación").arg(Theme.mmss(una.modelData.grabaDesdeSeg))

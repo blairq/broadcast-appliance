@@ -16,6 +16,7 @@ Bloque {
     }
 
     Vacio { visible: raiz.lista.length === 0; texto: qsTr("Sumá a cada auspiciante para contar cuánto se ve su logo y mostrarlo en la página.") }
+    property bool conEnlaces: false
     Repeater {
         model: raiz.lista
         delegate: RowLayout {
@@ -51,6 +52,21 @@ Bloque {
         GlassButton { id: sumar; text: qsTr("Sumar"); enabled: nombre.text.trim() !== ""
                       onClicked: if (enabled && raiz.hacer("auspiciante", { nombre: nombre.text.trim() })) nombre.clear() }
     }
+    Repeater {
+        model: raiz.conEnlaces ? raiz.lista : []
+        delegate: TextField {
+            id: enlace
+            required property var modelData
+            Layout.fillWidth: true
+            text: modelData.enlace
+            placeholderText: qsTr("La página de %1").arg(modelData.nombre)
+            color: Theme.text; placeholderTextColor: Theme.textDim
+            background: Rectangle { implicitHeight: 34; radius: 10; color: Theme.field; border.color: enlace.activeFocus ? Theme.text : Theme.glassBorder }
+            Accessible.name: placeholderText
+            onEditingFinished: if (text.trim() !== modelData.enlace) raiz.hacer("auspiciante", { id: modelData.id, enlace: text.trim() })
+        }
+    }
+    GlassButton { visible: raiz.lista.length > 0; compact: true; text: raiz.conEnlaces ? qsTr("Ocultar los enlaces") : qsTr("Poner sus enlaces"); onClicked: raiz.conEnlaces = !raiz.conEnlaces }
     GlassButton {
         visible: raiz.lista.length > 0
         text: qsTr("Guardar la cuenta para mandársela")

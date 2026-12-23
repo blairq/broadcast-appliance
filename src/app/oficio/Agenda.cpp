@@ -64,7 +64,7 @@ const std::set<std::string> kTipos = {"charla", "panel", "pausa", "apertura", "c
 const std::vector<const char*> kTextos = {"titulo", "quien", "cargo", "sala", "dia", "hora", "tipo", "resumen", "idioma",
                                           "foto", "documento", "video", "laminas", "contacto", "nota"};
 const std::vector<const char*> kNumeros = {"minutos", "preguntasMin", "minimo"};
-const std::vector<const char*> kBanderas = {"fija", "distancia", "publicarDocumento"};
+const std::vector<const char*> kBanderas = {"fija", "distancia", "publicarDocumento", "publicarVideo"};
 
 json charlaNueva() {
     json c = {{"id", ""}, {"tipo", "charla"}, {"minutos", 30}, {"preguntasMin", 0}, {"minimo", 0}, {"estado", "pendiente"},
@@ -579,7 +579,7 @@ json acciones() {
         {"minimo", traducir("oficio", "hasta cuánto se achica una pausa")}, {"distancia", traducir("oficio", "true si habla desde otro lado")},
         {"resumen", traducir("oficio", "lo que lee el público")}, {"idioma", traducir("oficio", "en qué idioma habla")},
         {"documento", traducir("oficio", "el id de su presentación")}, {"publicarDocumento", traducir("oficio", "true solo con el permiso del orador")},
-        {"laminas", "falta | recibida | probada | sin"}, {"video", traducir("oficio", "el enlace al video de la charla")},
+        {"publicarVideo", traducir("oficio", "true solo con el permiso del orador")}, {"laminas", "falta | recibida | probada | sin"}, {"video", traducir("oficio", "el enlace al video de la charla")},
         {"contacto", traducir("oficio", "privado")}, {"nota", traducir("oficio", "privado")}};
     json conId = ficha;
     conId["id"] = charla;

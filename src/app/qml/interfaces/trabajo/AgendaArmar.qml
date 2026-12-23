@@ -104,6 +104,7 @@ ColumnLayout {
                     { name: "documento", label: qsTr("Presentación"), kind: "list", options: [{ value: "", label: qsTr("Ninguna") }]
                         .concat(Array.from(Studio.documentos ? Studio.documentos.lista : []).map(d => ({ value: d.id, label: d.titulo }))) },
                     { name: "publicarDocumento", label: qsTr("Dio permiso para publicarla"), kind: "bool" },
+                    { name: "publicarVideo", label: qsTr("Dio permiso para publicar su video"), kind: "bool" },
                     { name: "resumen", label: qsTr("De qué trata"), kind: "textarea" },
                     { name: "video", label: qsTr("Enlace a su video"), kind: "text" }
                 ]

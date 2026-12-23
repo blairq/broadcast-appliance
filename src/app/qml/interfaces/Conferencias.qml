@@ -12,6 +12,17 @@ Guiada {
         const e = Studio.oficio.hacer(accion, datos)
         if (e) Studio.notify(e, "error")
     }
+    /// Con el vivo andando, la placa acompaña a la agenda: se pone en la pausa, con la hora de volver,
+    /// y se saca al empezar una charla. Nadie habla diez minutos detrás de una placa.
+    function empezarLa(c) {
+        hacer("empezar", { id: c.id })
+        if (!Studio.aire.transmitiendo) return
+        if (c.tipo !== "pausa") { if (Studio.salidas.placa.placa) Studio.salidas.placaUi(false, "", "", 600); return }
+        const fila = (agenda.charlas || []).filter(x => x.dia === c.dia && x.sala === c.sala && x.estado !== "cancelada")
+        const despues = fila[fila.findIndex(x => x.id === c.id) + 1]
+        Studio.salidas.placaUi(true, despues ? qsTr("Volvemos a las %1").arg(despues.horaEstimada) : qsTr("Pausa"), "", 600)
+        Studio.notify(qsTr("La placa tapa la imagen, no el sonido: cerrá los micrófonos."), "info")
+    }
     /// Empezar la que sigue o terminar la que está. Terminar antes de tiempo se pregunta: la barra
     /// espaciadora hace lo mismo que el botón.
     function botonPrincipal() {
@@ -26,7 +37,7 @@ Guiada {
         if (sigue)
             return { texto: sigue.tipo === "pausa" ? qsTr("Empezar la pausa") : qsTr("Empezar la charla que sigue"), icono: "▶", activo: true,
                      confirmar: sigue.inicioMs - Reloj.ahora > 15 * 60000 ? qsTr("«%1» está anunciada a las %2. ¿Empezarla ahora?").arg(sigue.titulo).arg(sigue.hora) : "",
-                     hace: () => hacer("empezar", { id: sigue.id }) }
+                     hace: () => empezarLa(sigue) }
         // Sin programa cargado (un webinar de una sola persona), el guion.
         return { texto: conGuion && !enMarcha ? qsTr("Empezar el evento") : qsTr("Siguiente"), icono: "→", activo: true, confirmar: "", hace: () => avanzar() }
     }

@@ -149,10 +149,10 @@
           ],
           "pantalla": "Difundir",
           "que": "Sumar a cada auspiciante y acordar por escrito cuántas veces y cuánto tiempo se ve su logo.",
-          "toca": "«Nombre del auspiciante» y «Sumar».",
+          "toca": "«Nombre del auspiciante», «Sumar» y «Poner sus enlaces».",
           "resultado": "Cada uno sale en la página y tiene su cuenta en cero.",
           "comprueba": "La página muestra a todos en «Con el apoyo de».",
-          "falta": "Cargar el logo y el enlace desde la ventana. Hoy se lo pedís al asistente."
+          "falta": "Cargar el logo desde la ventana. Hoy se lo pedís al asistente."
         },
         {
           "id": "transmision_cuenta",
@@ -395,8 +395,8 @@
             "moderador"
           ],
           "pantalla": "Salir en vivo",
-          "que": "El moderador dice a qué hora se vuelve. Empezar la pausa en la agenda, cerrar los micrófonos y poner la placa. La transmisión y la grabación siguen.",
-          "toca": "«Empezar la pausa» en la agenda; después, «En vivo» y «Poner la placa».",
+          "que": "El moderador dice a qué hora se vuelve. Al empezar la pausa en la agenda, la placa sale sola con la hora de volver; cerrar los micrófonos, porque la placa no tapa el sonido. La transmisión y la grabación siguen. Al empezar la charla siguiente, la placa se va sola.",
+          "toca": "«Empezar la pausa». Para otro texto, «En vivo» y «Poner la placa».",
           "resultado": "Quien mira de lejos sabe que es una pausa y cuándo se vuelve.",
           "comprueba": "En el teléfono se ve la placa y no se oye la sala. La página muestra la hora de la próxima charla."
         },
@@ -598,11 +598,10 @@
             "operador"
           ],
           "pantalla": "Terminar",
-          "que": "Subir solo los de quienes dieron permiso, con el título de la charla y el nombre del orador. Pegar el enlace de cada uno: la página lo muestra al lado de la charla.",
-          "toca": "El campo del enlace debajo de cada charla.",
+          "que": "Marcar el permiso en la ficha de cada charla: solo esas se suben, de a una, con su título y el nombre del orador. Conviene subirlas para ver solo con el enlace, mirarlas y recién ahí hacerlas públicas en YouTube Studio. Pegar el enlace de cada una: la página lo muestra al lado de la charla.",
+          "toca": "«Dio permiso para publicar su video» en la charla. Después, «Subir a YouTube las que tienen permiso» y el campo del enlace.",
           "resultado": "Quien quería una sola charla la encuentra sin buscar en ocho horas de video.",
-          "comprueba": "En la página, «Para volver a ver» muestra cada video y se abre.",
-          "falta": "Subir todos juntos desde esta lista. Hoy se suben de a uno, o se lo pedís al asistente."
+          "comprueba": "En la página, «Para volver a ver» muestra cada video y se abre."
         },
         {
           "id": "material",

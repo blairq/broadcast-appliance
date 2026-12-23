@@ -149,10 +149,10 @@
           ],
           "pantalla": "Promote",
           "que": "Add each sponsor and agree in writing how many times and for how long the logo is shown.",
-          "toca": "\"Sponsor name\" and \"Add\".",
+          "toca": "\"Sponsor name\", \"Add\" and \"Add their links\".",
           "resultado": "Each one is on the page, with a count at zero.",
           "comprueba": "The page lists all of them under \"With support from\".",
-          "falta": "Adding the logo and link from the window. Today you ask the assistant."
+          "falta": "Adding the logo from the window. Today you ask the assistant."
         },
         {
           "id": "transmision_cuenta",
@@ -395,8 +395,8 @@
             "moderador"
           ],
           "pantalla": "Go live",
-          "que": "The moderator says when it resumes. Start the break in the agenda, close the microphones and put the card on. Streaming and recording go on.",
-          "toca": "\"Start the break\" in the agenda; then \"Live\" and \"Put the card on\".",
+          "que": "The moderator says when it resumes. When the break starts in the agenda, the card goes on by itself with the time you resume; close the microphones, because the card does not cover the sound. Streaming and recording go on. When the next talk starts, the card comes off by itself.",
+          "toca": "\"Start the break\". For another text, \"Live\" and \"Put the card on\".",
           "resultado": "People watching from afar know it is a break and when it ends.",
           "comprueba": "The phone shows the card and the room is not heard. The page shows the time of the next talk."
         },
@@ -598,11 +598,10 @@
             "operador"
           ],
           "pantalla": "Finish",
-          "que": "Upload only those of people who gave permission, with the title of the talk and the name of the speaker. Paste each link: the page shows it next to the talk.",
-          "toca": "The link field under each talk.",
+          "que": "Mark permission on each talk: only those are uploaded, one at a time, with the title and the name of the speaker. It is best to upload them for people with the link only, watch them and only then make them public in YouTube Studio. Paste each link: the page shows it next to the talk.",
+          "toca": "\"Gave permission to publish the video\" on the talk. Then \"Upload to YouTube those with permission\" and the link field.",
           "resultado": "Someone who wanted one talk finds it without searching eight hours of video.",
-          "comprueba": "On the page, \"Watch again\" shows each video and it opens.",
-          "falta": "Uploading them all from this list. Today they go up one at a time, or you ask the assistant."
+          "comprueba": "On the page, \"Watch again\" shows each video and it opens."
         },
         {
           "id": "material",
