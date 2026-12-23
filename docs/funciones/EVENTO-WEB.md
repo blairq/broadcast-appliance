@@ -292,6 +292,27 @@ tiene uno propio (`data-sin-clave`). Solo en versiones con página propia. El su
 sale del nombre del evento, pasa a ser uno al azar; uno elegido a mano queda. Lo que no cubre: los archivos sueltos de `Web/`, como las fotos, para quien sepa su nombre; y el video en
 YouTube, que tiene su propia privacidad. En la vista previa: `?privada=1`.
 
+### Guardarla para subirla a un hosting
+
+La página la sirve esta máquina: con el programa cerrado no se ve. `webVm.exportarWeb(destino)` (o
+`evento_web {"accion": "exportar", "destino": …}`) la deja quieta en una carpeta que se sube tal cual a cualquier
+hosting, también en una subcarpeta, y que se abre con doble clic. Contesta `webExportada({carpeta, error, reservado,
+sinVideo, bytes, grandes})`.
+
+- **Sale lo mismo que ve cualquiera sin la clave** (se parte del estado ya recortado): los documentos públicos con su
+  tapa, las fotos que la página nombra y los enlaces a los videos. Lo que pide clave no sale de ninguna forma, y con
+  `reservado` se avisa. Una página privada, o una que pide la clave hasta para el nombre (OurMeet), no se exporta.
+- Si se estaba transmitiendo, queda como terminada. Un canal de YouTube o de Twitch no muestra este evento cuando
+  terminó, así que solo queda el enlace a su video; si no hay ninguno, `sinVideo`: hay que fijarlo antes
+  (`sitio {vivos: {youtube: …}}`).
+- `grandes`: los documentos de más de 25 MB, que varios hostings gratuitos no aceptan.
+- Volver a exportar reemplaza la carpeta anterior. Una carpeta con ese nombre que no salió de acá no se toca.
+
+Cómo está hecha: las direcciones pasan a relativas, y lo que la página le pide a la sala está en `datos.js`;
+`evento/_/estatico.js` se lo contesta sin red. Una página propia no tiene que hacer nada especial, salvo escribir las
+rutas enteras entre comillas («"/evento/" + archivo»), que es lo que se reemplaza. Código: `evento/ExportarWeb.cpp`;
+prueba: `test_exportar_web`.
+
 ### Inscribirse desde la página
 
 Con `evento_web {"accion": "sitio", "inscripcion": true, "cupo": 120}` el estado trae `e.inscripcion`

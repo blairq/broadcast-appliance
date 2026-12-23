@@ -288,11 +288,13 @@
   }
 
   /// El botón que abre WhatsApp con `texto` y la dirección de la página. En una página con clave no
-  /// sale: compartirla sería repartir la clave, y sin ella el enlace no sirve.
+  /// sale: compartirla sería repartir la clave, y sin ella el enlace no sirve. Guardada en una carpeta
+  /// (estatico.js), la dirección es la de esa carpeta; abierta con doble clic no tiene.
   function compartir(e, texto) {
-    if (e.conClave) return null;
+    if (e.conClave || !/^http/.test(location.protocol)) return null;
+    const pagina = window.BAEstatico ? location.href.split(/[?#]/)[0].replace(/index\.html$/, "") : location.origin + "/";
     const limpio = String(texto || e.nombre || "").trim();
-    return h("a.boton.segundo.compartir", { href: "https://wa.me/?text=" + encodeURIComponent(limpio + "\n" + location.origin + "/") }, t("Compartir por WhatsApp"));
+    return h("a.boton.segundo.compartir", { href: "https://wa.me/?text=" + encodeURIComponent(limpio + "\n" + pagina) }, t("Compartir por WhatsApp"));
   }
 
   /// El video de YouTube del evento en el momento en que pasó algo, o "" si no se sabe.
@@ -303,7 +305,7 @@
     const yt = (e.vivos || []).find((v) => v.plataforma === "youtube" && /[?&]v=/.test(v.url || ""));
     const hay = (n) => typeof n === "number" && n >= 0;
     if (!yt) return null;
-    const seg = yt.enVivo ? x.vivoSeg : hay(x.videoSeg) ? x.videoSeg : x.vivoSeg;
+    const seg = yt.enVivo || yt.delVivo ? x.vivoSeg : hay(x.videoSeg) ? x.videoSeg : x.vivoSeg;
     // Unos segundos antes: mejor escuchar el final de lo anterior que perderse el comienzo.
     return hay(seg) ? { url: yt.url + "&t=" + Math.max(0, Math.floor(seg) - 5) + "s", seg: Math.floor(seg) } : null;
   }
