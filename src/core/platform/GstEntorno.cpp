@@ -37,6 +37,13 @@ constexpr char kSepRuta = ';';
 constexpr char kSepRuta = ':';
 #endif
 void ponerTexto(const char* k, const std::string& v) { ponerEntorno(k, v); }
+int idProceso() {
+#ifdef _WIN32
+    return _getpid();
+#else
+    return getpid();
+#endif
+}
 } // namespace
 
 fs::path gstRaiz() {
@@ -61,6 +68,14 @@ std::string rutaPlugins(const fs::path& raiz) {
     return ruta;
 }
 } // namespace
+
+fs::path gstAPedido() {
+    const fs::path raiz = gstRaiz();
+    if (raiz.empty()) return {};
+    const fs::path p = raiz / "lib" / "gstreamer-1.0-a-pedido";
+    std::error_code ec;
+    return fs::is_directory(p, ec) ? p : fs::path();
+}
 
 bool prepararGst() {
     const fs::path raiz = gstRaiz();
@@ -161,6 +176,29 @@ fs::path archivoRutaRegistro() {
     const fs::path r = archivoRegistro();
     return r.empty() ? fs::path() : fs::path(r).replace_extension(".ruta");
 }
+/// Los procesos hijos sí tienen que ver los plugins a pedido. Con el registro de la app se
+/// pisarían (cada uno sacaría o agregaría esos plugins): usan otro, que empieza como copia del
+/// de la app para que el primer hijo revise solo los que faltan.
+void mostrarAPedidoALosHijos() {
+    const fs::path dir = gstAPedido(), propio = archivoRegistro();
+    if (dir.empty() || propio.empty()) return;
+    const fs::path hijos = propio.parent_path() / "gstreamer-1.0-registry-hijos.bin";
+    std::error_code e1, e2;
+    const auto tPropio = fs::last_write_time(propio, e1), tHijos = fs::last_write_time(hijos, e2);
+    if (e1) return; // sin el de la app no hay de dónde partir
+    if (e2 || tHijos < tPropio) {
+        // Con otro nombre y después el definitivo: la app y el emisor pueden hacerlo a la vez.
+        const fs::path nuevo = fs::path(hijos).concat("." + std::to_string(idProceso()));
+        std::error_code ec;
+        fs::copy_file(propio, nuevo, fs::copy_options::overwrite_existing, ec);
+        if (!ec) fs::rename(nuevo, hijos, ec);
+        if (ec) fs::remove(nuevo, ec); // en uso: el hijo parte del que hay
+    }
+    poner("GST_PLUGIN_PATH_1_0", dir);
+    poner("GST_PLUGIN_PATH", dir);
+    poner("GST_REGISTRY_1_0", hijos);
+}
+
 constexpr const char* kPrefijoDiag = "gst-plugins-";
 bool g_diagnostico = false;
 
@@ -236,11 +274,7 @@ bool empezarRegistro() {
 std::vector<fs::path> archivosDeEscaneres() {
     std::vector<fs::path> v;
     if (!g_diagnostico) return v;
-#ifdef _WIN32
-    const std::string propio = std::string(kPrefijoDiag) + std::to_string(_getpid()) + ".log";
-#else
-    const std::string propio = std::string(kPrefijoDiag) + std::to_string(getpid()) + ".log";
-#endif
+    const std::string propio = std::string(kPrefijoDiag) + std::to_string(idProceso()) + ".log";
     std::error_code ec;
     for (const auto& e : fs::directory_iterator(dataRoot() / "Logs", ec)) {
         const std::string n = texto(e.path().filename());
@@ -254,6 +288,7 @@ void registroTerminado(bool ok) {
     if (ok && !archivoRutaRegistro().empty()) {
         ba::persist::escribir(archivoRutaRegistro(), rutaPlugins(gstRaiz()));
     }
+    if (ok) mostrarAPedidoALosHijos();
     if (!g_diagnostico) return;
     g_diagnostico = false;
     // Que no lo hereden los procesos que la app lance después.

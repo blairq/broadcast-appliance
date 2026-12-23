@@ -2,6 +2,7 @@
 // src/motor/Piezas.cpp — ver Piezas.hpp
 // ============================================================================
 #include "Piezas.hpp"
+#include "APedido.hpp"
 #include "ModosVideo.hpp"
 #include "Capturas.hpp" // indiceCamaraMac
 #include "diag/Utf8.hpp"
@@ -198,6 +199,7 @@ void nombresUnicos(std::vector<Filtro>& v) {
 namespace {
 /// La especificación de una propiedad del elemento (sin instanciarlo).
 GParamSpec* especDe(const std::string& elemento, const std::string& prop) {
+    asegurarElemento(elemento);
     GstElementFactory* fac = gst_element_factory_find(elemento.c_str());
     if (fac == nullptr) return nullptr;
     GType t = gst_element_factory_get_element_type(fac);
@@ -262,12 +264,7 @@ bool ponerEnVivo(GstElement* pipeline, const std::vector<Filtro>& v, const char*
     return todas;
 }
 
-bool hayFabrica(const std::string& elemento) {
-    GstElementFactory* fac = gst_element_factory_find(elemento.c_str());
-    if (fac == nullptr) return false;
-    gst_object_unref(fac);
-    return true;
-}
+bool hayFabrica(const std::string& elemento) { return asegurarElemento(elemento); }
 
 namespace {
 /// ¿La fábrica tiene todas esas propiedades? (para cambiar un filtro por su par de GL)

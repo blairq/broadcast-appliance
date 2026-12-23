@@ -80975,8 +80975,8 @@ Fermer un onglet détaché ne fait rien perdre&#xa0;: la page reste dans la fen�
     </message>
     <message>
         <location line="+4"/>
-        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas.</source>
-        <translation>Le catalogue des modules vidéo GStreamer fournis avec le programme, avec leur documentation (à quoi ils servent et comment les utiliser en direct). Sans arguments&#xa0;: un résumé par catégorie. `buscar`&#xa0;: par mot (en espagnol ou en anglais, dans le nom, le titre ou la description). `categoria`&#xa0;: ceux d&apos;une catégorie. `elemento`&#xa0;: un seul avec tout (classe, licence, paquet) et ses propriétés. `tarjeta` indique s&apos;il s&apos;utilise comme carte de filtre (video_tarjeta_agregar type gst)&#xa0;; `mezcla`, s&apos;il combine plusieurs entrées (`entradas`&#xa0;: ses modèles de pads, à la demande ou fixes)&#xa0;: il s&apos;utilise comme Mixage GStreamer du studio (video_tarjeta_agregar type mezcla avec `elemento`). Les autres sont des sources ou des sorties.</translation>
+        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas. `todos`: busca en TODO GStreamer, no solo en video (voz a texto y texto a voz en la nube, WebRTC, WHIP, SRT, QUIC, HLS, contenedores…), para usarlo en un pipeline; sin `buscar`, lista los que se cargan recién cuando se piden.</source>
+        <translation>Le catalogue des modules vidéo GStreamer fournis avec le programme, avec leur documentation (à quoi ils servent et comment les utiliser en direct). Sans arguments&#xa0;: un résumé par catégorie. `buscar`&#xa0;: par mot (en espagnol ou en anglais, dans le nom, le titre ou la description). `categoria`&#xa0;: ceux d&apos;une catégorie. `elemento`&#xa0;: un seul avec tout (classe, licence, paquet) et ses propriétés. `tarjeta` indique s&apos;il s&apos;utilise comme carte de filtre (video_tarjeta_agregar type gst)&#xa0;; `mezcla`, s&apos;il combine plusieurs entrées (`entradas`&#xa0;: ses modèles de pads, à la demande ou fixes)&#xa0;: il s&apos;utilise comme Mixage GStreamer du studio (video_tarjeta_agregar type mezcla avec `elemento`). Les autres sont des sources ou des sorties. `todos`&#xa0;: cherche dans TOUT GStreamer, pas seulement la vidéo (transcription et synthèse vocale dans le cloud, WebRTC, WHIP, SRT, QUIC, HLS, conteneurs…), pour l&apos;utiliser dans un pipeline&#xa0;; sans `buscar`, liste ceux qui ne sont chargés que lorsqu&apos;on les demande.</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -80987,6 +80987,10 @@ Fermer un onglet détaché ne fait rien perdre&#xa0;: la page reste dans la fen�
         <location line="+1"/>
         <source>solo los de varias entradas (van como mezcla)</source>
         <translation>seulement ceux à plusieurs entrées (ils s&apos;utilisent comme mixage)</translation>
+    </message>
+    <message>
+        <source>cualquier elemento de GStreamer, no solo los de video</source>
+        <translation>n&apos;importe quel élément de GStreamer, pas seulement ceux de vidéo</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -91291,6 +91295,14 @@ PROPOSEZ, N&apos;APPLIQUEZ PAS&#xa0;: montrez à la personne ce qui change et ap
         <location line="+95"/>
         <source>no está el elemento «%1» (filtro %2): pasa sin él</source>
         <translation>élément «&#xa0;%1&#xa0;» indisponible (filtre %2)&#xa0;: passe sans lui</translation>
+    </message>
+    <message>
+        <source>GStreamer: el plugin «%1» no se pudo cargar: %2</source>
+        <translation>GStreamer&#xa0;: le plugin «&#xa0;%1&#xa0;» n&apos;a pas pu être chargé&#xa0;: %2</translation>
+    </message>
+    <message>
+        <source>GStreamer: plugin «%1» cargado a pedido (%2 ms)</source>
+        <translation>GStreamer&#xa0;: plugin «&#xa0;%1&#xa0;» chargé à la demande (%2 ms)</translation>
     </message>
     <message>
         <location line="+35"/>

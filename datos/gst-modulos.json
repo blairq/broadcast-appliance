@@ -235,6 +235,13 @@
    "uso": "Interno.",
    "tarjeta": false
   },
+  "cc708overlay": {
+   "titulo": "Mostrar CC 708 (DirectWrite)",
+   "categoria": "Subtítulos (closed captions)",
+   "para": "Dibuja los closed captions CEA-708 que trae el video, con las letras de Windows (DirectWrite).",
+   "uso": "Ver los subtítulos de una señal digital en una máquina con Windows.",
+   "tarjeta": true
+  },
   "ccdetect": {
    "titulo": "Detectar subtítulos CC",
    "categoria": "Subtítulos (closed captions)",
@@ -942,10 +949,38 @@
    "uso": "Plugins de Python con ventana propia en GTK.",
    "tarjeta": false
   },
+  "h264ccextractor": {
+   "titulo": "Extraer CC de H.264",
+   "categoria": "Subtítulos (closed captions)",
+   "para": "Saca los subtítulos de un flujo H.264.",
+   "uso": "Trabaja sobre video comprimido, no como tarjeta.",
+   "tarjeta": false
+  },
+  "h264ccinserter": {
+   "titulo": "Insertar CC en H.264",
+   "categoria": "Subtítulos (closed captions)",
+   "para": "Mete subtítulos en un flujo H.264.",
+   "uso": "Trabaja sobre video comprimido.",
+   "tarjeta": false
+  },
   "h264timestamper": {
    "titulo": "Tiempos de H.264",
    "categoria": "Internos (no van como tarjeta)",
    "para": "Corrige los tiempos de un flujo H.264.",
+   "uso": "Video comprimido.",
+   "tarjeta": false
+  },
+  "h265ccextractor": {
+   "titulo": "Extraer CC de H.265",
+   "categoria": "Subtítulos (closed captions)",
+   "para": "Saca subtítulos de H.265.",
+   "uso": "Video comprimido.",
+   "tarjeta": false
+  },
+  "h265ccinserter": {
+   "titulo": "Insertar CC en H.265",
+   "categoria": "Subtítulos (closed captions)",
+   "para": "Mete subtítulos en H.265.",
    "uso": "Video comprimido.",
    "tarjeta": false
   },
@@ -1053,6 +1088,20 @@
    "para": "Captura una cámara con la interfaz vieja de Windows (Kernel Streaming / DirectShow).",
    "uso": "Placas de captura viejas que no aparecen en Media Foundation; si no, mejor «Cámara de Windows».",
    "tarjeta": false
+  },
+  "line21decoder": {
+   "titulo": "Leer CC de la línea 21",
+   "categoria": "Subtítulos (closed captions)",
+   "para": "Extrae los subtítulos de la línea 21 de video SD.",
+   "uso": "Señal analógica NTSC con CC.",
+   "tarjeta": true
+  },
+  "line21encoder": {
+   "titulo": "Escribir CC en la línea 21",
+   "categoria": "Subtítulos (closed captions)",
+   "para": "Inserta subtítulos en la línea 21.",
+   "uso": "Entregar CC a un equipo analógico.",
+   "tarjeta": true
   },
   "marble": {
    "titulo": "Mármol",

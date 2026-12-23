@@ -84207,8 +84207,8 @@ Closing a popped-out tab loses nothing: the page is still in the main window.</t
     </message>
     <message>
         <location line="+4"/>
-        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas.</source>
-        <translation>The catalog of GStreamer video modules included in the program, with its documentation (what they&apos;re for and how to use them live). Without arguments: a summary by category. `buscar`: by word (in Spanish or English, in the name, title or description). `categoria`: those in one category. `elemento`: a single one with everything (class, license, package) and its properties. `tarjeta` says whether it works as a filter card (video_tarjeta_agregar type gst); `mezcla`, whether it combines several inputs (`entradas`: its pad templates, request or always): it goes as a studio GStreamer Mix (video_tarjeta_agregar type mezcla with `elemento`). The rest are sources or outputs.</translation>
+        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas. `todos`: busca en TODO GStreamer, no solo en video (voz a texto y texto a voz en la nube, WebRTC, WHIP, SRT, QUIC, HLS, contenedores…), para usarlo en un pipeline; sin `buscar`, lista los que se cargan recién cuando se piden.</source>
+        <translation>The catalog of GStreamer video modules included in the program, with its documentation (what they&apos;re for and how to use them live). Without arguments: a summary by category. `buscar`: by word (in Spanish or English, in the name, title or description). `categoria`: those in one category. `elemento`: a single one with everything (class, license, package) and its properties. `tarjeta` says whether it works as a filter card (video_tarjeta_agregar type gst); `mezcla`, whether it combines several inputs (`entradas`: its pad templates, request or always): it goes as a studio GStreamer Mix (video_tarjeta_agregar type mezcla with `elemento`). The rest are sources or outputs. `todos`: searches ALL of GStreamer, not just video (cloud speech-to-text and text-to-speech, WebRTC, WHIP, SRT, QUIC, HLS, containers…), to use it in a pipeline; without `buscar`, it lists the ones that are loaded only when something asks for them.</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -84219,6 +84219,10 @@ Closing a popped-out tab loses nothing: the page is still in the main window.</t
         <location line="+1"/>
         <source>solo los de varias entradas (van como mezcla)</source>
         <translation>only multi-input ones (they go as a mix)</translation>
+    </message>
+    <message>
+        <source>cualquier elemento de GStreamer, no solo los de video</source>
+        <translation>any GStreamer element, not just the video ones</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -94834,6 +94838,14 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+95"/>
         <source>no está el elemento «%1» (filtro %2): pasa sin él</source>
         <translation>element “%1” not available (filter %2): passing through without it</translation>
+    </message>
+    <message>
+        <source>GStreamer: el plugin «%1» no se pudo cargar: %2</source>
+        <translation>GStreamer: plugin “%1” could not be loaded: %2</translation>
+    </message>
+    <message>
+        <source>GStreamer: plugin «%1» cargado a pedido (%2 ms)</source>
+        <translation>GStreamer: plugin “%1” loaded on demand (%2 ms)</translation>
     </message>
     <message>
         <location line="+35"/>

@@ -2,6 +2,7 @@
 // src/motor/Entrada.cpp — ver Entrada.hpp
 // ============================================================================
 #include "Entrada.hpp"
+#include "APedido.hpp"
 #include "GpuPerdida.hpp"
 #include "BuffersAudio.hpp"
 #include "Candado.hpp" // Tramo
@@ -1194,6 +1195,7 @@ void Entrada::armar() {
         registrar(Nivel::Info, llenar(traducir("motor", "%1: cadena: %2"), {id_, completo}));
     }
     GError* err = nullptr;
+    asegurarCadena(completo); // un pipeline escrito a mano puede nombrar cualquiera
     GstElement* p = gst_parse_launch(completo.c_str(), &err);
     if (err != nullptr) {
         error_ = ba::diag::utf8Valido(err->message);

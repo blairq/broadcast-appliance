@@ -35,6 +35,8 @@
 
 **GStreamer 模块**：`video_modulos`（附有说明的目录，说明用西班牙语编写；`buscar`、`categoria`、`elemento` 及其属性）。只有 `tarjeta: true` 的能放在输入上；`mezcla: true` 的作为 GStreamer 混合使用。4:2:0 或带延迟的模块会由诊断提示。属性用其 GStreamer 名称传递（enum 用其 nick）。
 
+**任何其他 GStreamer 元素**（云端文字转语音和转写、WebRTC、WHIP/WHEP、QUIC、HLS、x265、封装格式…）：`video_modulos {"todos": true, "buscar": "speech"}` 可找到它，`video_modulos {"elemento": "awspolly"}` 给出其属性。它们可用于输入的管道（`video_entrada_virtual`），也可在终端中用 `gst-launch-1.0`。不带 `buscar` 时，`todos` 列出 GStreamer 仅在被请求时才加载的元素：第一次使用时，该卡片或输入会稍慢一些。云端元素需要用户在该服务的账户。
+
 **“一切正常吗？”（全面检查）**：不带参数的 `video_estado`（所有输入及其诊断）-> 应用严重程度为 `aviso` 或 `error` 的修复（每条都附带确切的调用；`info` 只是供参考）-> 如果改动过偏移或时钟，在应该一致的输入之间运行不带 aplicar 的 `video_sincronia`（应约为 0）-> `status`（fps、丢帧、CPU）-> `mixer_list`（它们带了什么音频：在拼贴中被隐藏的输入，如果带音频，在该场景中仍会发声）。“llegaron tarde”（迟到）配合“recien conectada”（刚连接）是启动时的突发：不要调大缓冲，10 秒后再看。
 
 **查看画面**：对场景或来源使用 `imagen_preguntar`，提一个具体问题（“有没有被拉伸或黑掉的部分？”、“每个小框里的钟显示几点？”）。适用于构图、黑场、拉伸和读取文字；**不**适用于比较各小框之间细微的亮度或色彩：那要看数值（`video_grafo`，实际生效的值）。
