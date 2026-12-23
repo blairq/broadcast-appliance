@@ -49,6 +49,8 @@ class EnlacesSala {
     void correccion(bool remoto, Listo listo);
     /// El de la página del público, con la clave adentro (se proyecta o se imprime).
     void publico(bool remoto, Listo listo);
+    /// La página del evento (la raíz). Con la clave adentro si esa página reserva algo.
+    void evento(bool remoto, Listo listo);
     /// `vista`: "control" u "orador".
     /// `id`: cuál teleprompter ("" = el principal).
     void prompter(bool remoto, const std::string& vista, bool conClave, Listo listo, const std::string& id = {});

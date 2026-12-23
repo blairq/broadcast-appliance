@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// La página propia de una versión (evento/PaginaPropia.hpp): lo que no sale al público, lo que
+// pide la clave, la ficha, y una sola página para todo el evento. Con las reglas de verdad de
+// cada versión (versiones/<id>/web/reglas.json).
+#include "evento/EventoWeb.hpp"
+#include "evento/PaginaPropia.hpp"
+#include "persist/ColaEscritura.hpp"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <string>
+
+using namespace ba::evento;
+using nlohmann::json;
+namespace fs = std::filesystem;
+
+static int g_fallos = 0;
+#define CHECK(c, m)                                             \
+    do {                                                        \
+        if (!(c)) {                                             \
+            std::printf("FALLO %s:%d: %s\n", __FILE__, __LINE__, m); \
+            ++g_fallos;                                         \
+        }                                                       \
+    } while (0)
+
+static bool dice(const json& j, const char* t) { return j.dump().find(t) != std::string::npos; }
+
+int main() {
+    const fs::path versiones = BA_VERSIONES;
+    const fs::path ev = fs::temp_directory_path() / "ba-test-pagina-propia";
+    fs::remove_all(ev);
+    fs::create_directories(ev / "Web");
+
+    Evento e;
+    e.nombre = "Reunión con Marta";
+    e.asamblea = true;
+    Bloque b;
+    b.id = "b1";
+    b.nombre = "Despidos";
+    e.bloques.push_back(b);
+
+    ExtrasVivo x;
+    x.habla = "Sofía Alumna";
+    x.preguntas = json::array({{{"texto", "¿Y mañana?"}, {"nombre", "Tomás Alumno"}, {"estado", "al_aire"}, {"votos", 2}}});
+    x.sala = {{"oficio", {{"tipo", "acuerdos"}, {"v", 1}, {"datos", {{"decisiones", json::array({{{"texto", "Cerrar la sucursal"}}})}}}}},
+              {"tema", "noche"},
+              {"oradores", {{"habla", {{"nombre", "Sofía Alumna"}}}, {"fila", json::array()}}},
+              {"asamblea", {{"cuerpo", "Consorcio"}, {"presentes", 1}, {"total", 2},
+                            {"integrantes", json::array({{{"nombre", "Juan Vecino"}, {"presente", false}}})},
+                            {"recinto", {{"bancas", json::array({{{"nombre", "Juan Vecino"}}})}}}}}};
+    const auto estadoDe = [&]() {
+        json est = estadoPublico(e, SitioWeb::leer(ev / "Web", e), "en_vivo", 0, 0, 0, 0, x);
+        est["documentos"] = json::array({{{"id", "ab"}, {"titulo", "Balance secreto"}}});
+        return est;
+    };
+    // Las reglas de la versión con una portada cualquiera: así vale también para una que todavía
+    // no tiene su página.
+    const auto usar = [&](const char* id) {
+        const fs::path dir = ev / "propia" / id;
+        fs::create_directories(dir);
+        fs::copy_file(versiones / id / "web/reglas.json", dir / "reglas.json", fs::copy_options::overwrite_existing);
+        std::ofstream(dir / "portada.html") << "x";
+        setCarpetaPropia(dir);
+        CHECK(hayPaginaPropia(), id);
+        std::string error;
+        const json r = reglasPropias(&error);
+        CHECK(error.empty(), "reglas.json se lee");
+        return recortar(estadoDe(), r);
+    };
+
+    // 1. Sin página propia todo sigue como estaba.
+    setCarpetaPropia({});
+    CHECK(!hayPaginaPropia() && estadoDe()["pagina"] == "seccion-b1.html", "sin página propia, la de la sección");
+    CHECK(recortar(estadoDe(), reglasPropias()).reservado.empty(), "y nada reservado");
+
+    // 2. La clase: ni quién habla ni quién preguntó; la pregunta sí.
+    {
+        const Recorte r = usar("maestros");
+        CHECK(!dice(r.publico, "Alumn") && !dice(r.reservado, "Alumn"), "ningún nombre de alumno, ni con la clave");
+        CHECK(dice(r.publico, "¿Y mañana?") && dice(r.publico, "Balance secreto"), "la pregunta y los documentos, sí");
+        CHECK(r.publico["pagina"] == "portada.html" && r.publico["barra"] == false, "una sola página, sin la franja");
+        CHECK(r.publico["tema"] == "noche", "el tema del oficio");
+    }
+    // 3. La reunión: sin la clave no se sabe de qué se trata.
+    {
+        const Recorte r = usar("reuniones");
+        for (const char* t : {"Cerrar la sucursal", "Balance secreto", "Despidos", "Marta", "Sofía", "Tomás"})
+            CHECK(!dice(r.publico, t), t);
+        CHECK(dice(r.reservado, "Cerrar la sucursal") && dice(r.reservado, "Balance secreto") && dice(r.reservado, "Marta"),
+              "con la clave, todo");
+        CHECK(r.publico["estado"] == "en_vivo", "el estado se ve");
+    }
+    // 4. La asamblea: el quórum sí, los nombres de los consorcistas nunca.
+    {
+        const Recorte r = usar("asambleas");
+        CHECK(!dice(r.publico, "Vecino") && !dice(r.reservado, "Vecino"), "sin nombres de consorcistas");
+        CHECK(r.publico["asamblea"]["total"] == 2, "los totales, sí");
+        CHECK(!dice(r.publico, "Balance secreto") && dice(r.reservado, "Balance secreto"), "los documentos, con la clave");
+    }
+    // 5. El acto: los nombres de los egresados, solo para las familias (el enlace con la clave).
+    {
+        const Recorte r = usar("actos");
+        CHECK(r.publico["oficio"].is_null() && r.reservado["oficio"].is_object(), "los nombres, con la clave");
+    }
+    // 6. El concejo: es público de verdad.
+    CHECK(dice(usar("gobierno").publico, "Juan Vecino") && usar("gobierno").reservado.empty(), "las bancas se ven");
+
+    // 7. Unas reglas rotas se dicen (y quien publica no publica).
+    {
+        const fs::path rota = ev / "rota";
+        fs::create_directories(rota);
+        std::ofstream(rota / "portada.html") << "x";
+        std::ofstream(rota / "reglas.json") << "{\"ocultar\": [";
+        setCarpetaPropia(rota);
+        std::string error;
+        reglasPropias(&error);
+        CHECK(!error.empty(), "reglas.json roto: error");
+    }
+
+    // 8. Generar: una sola página; las del sitio general que nadie tocó se van, las editadas quedan.
+    {
+        setCarpetaPropia({});
+        setCarpetaPlantillas(BA_PLANTILLAS_EVENTO);
+        CHECK(generar(e, ev / "Web", false).error.empty() && fs::exists(ev / "Web/seccion-b1.html"), "el sitio general");
+        std::ofstream(ev / "Web/cierre.html", std::ios::app) << "<!-- mío -->";
+        setCarpetaPropia(versiones / "deportes" / "web");
+        CHECK(generar(e, ev / "Web", false).error.empty(), "generar la propia");
+        std::ifstream f(ev / "Web/portada.html");
+        const std::string html((std::istreambuf_iterator<char>(f)), {});
+        CHECK(html.find("/evento/_/propio/pagina.js") != std::string::npos, "la portada es la propia");
+        CHECK(!fs::exists(ev / "Web/seccion-b1.html"), "la sección que nadie tocó se sacó");
+        CHECK(fs::exists(ev / "Web/cierre.html"), "la que se editó queda");
+        const SitioWeb s = SitioWeb::leer(ev / "Web", e);
+        CHECK(s.color.empty() && s.fondo.empty(), "los colores de fábrica del sitio general no pisan los del oficio");
+    }
+
+    // 9. La ficha: lo conocido entra, lo demás no; vive afuera de Web/.
+    {
+        CHECK(cambiarFicha(ev, {{"lugar", "Club Unión"}, {"enlaces", json::array({{{"titulo", "Mapa"}, {"enlace", "https://x.org"}}})}}).empty(), "guardar");
+        ba::persist::cola().vaciar();
+        CHECK(fs::exists(ev / "pagina.json") && !fs::exists(ev / "Web/pagina.json"), "afuera de Web/");
+        CHECK(!cambiarFicha(ev, {{"telefonoDeJuan", "1"}}).empty(), "un campo desconocido: error");
+        CHECK(!cambiarFicha(ev, {{"mapa", "javascript:alert(1)"}}).empty(), "un enlace que no es http: error");
+        CHECK(!cambiarFicha(ev, {{"personas", json::array({{{"nombre", "Ana"}}, {{"cargo", "sin nombre"}}})}}).empty(), "una persona sin nombre: error");
+        CHECK(cambiarFicha(ev, {{"lugar", ""}}).empty() && !leerFicha(ev).contains("lugar") && leerFicha(ev).contains("enlaces"), "vacío lo saca, lo demás queda");
+        const json l = limpiarFicha({{"fotos", json::array({{{"foto", "../../clave.png"}}, {{"foto", "acto.jpg"}}})}, {"dni", "1"}});
+        CHECK(l["fotos"].size() == 1 && !l.contains("dni"), "un archivo de otra carpeta no entra");
+    }
+
+    fs::remove_all(ev);
+    std::printf(g_fallos ? "test_pagina_propia: %d fallos\n" : "test_pagina_propia: OK\n", g_fallos);
+    return g_fallos ? 1 : 0;
+}
