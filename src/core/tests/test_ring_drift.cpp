@@ -26,6 +26,7 @@
 // devuelve 0 en exito y 1 en fallo. El build agent ya cablea tests/test_*.cpp
 // a CTest (GLOB en src/core/CMakeLists.txt).
 
+#include "NombreDeTest.hpp"
 #include "ipc/SharedAudioRing.hpp"
 #include "ipc/SharedMemoryRegion.hpp"
 
@@ -88,12 +89,12 @@ static void testRingDrift() {
     const size_t blockFloats = audio_ring::kBlockFrames * kChannels;
 
     SharedAudioRing ring;
-    Status s = SharedAudioRing::init(L"BA.Test.Drift", kChannels, kCapBlocks, 777, 1, ring);
+    Status s = SharedAudioRing::init(nombreDeTest(L"BA.Test.Drift"), kChannels, kCapBlocks, 777, 1, ring);
     CHECK(s.ok, "init(drift)");
     if (!s.ok) return;
 
     SharedAudioRing reader;
-    s = SharedAudioRing::openReader(L"BA.Test.Drift", reader);
+    s = SharedAudioRing::openReader(nombreDeTest(L"BA.Test.Drift"), reader);
     CHECK(s.ok, "openReader(drift)");
     if (!s.ok) return;
 

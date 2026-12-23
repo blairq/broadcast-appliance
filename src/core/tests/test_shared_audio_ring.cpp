@@ -16,6 +16,7 @@
 //      vuelta. Sacando uno y durmiendo 10 ms se pierden bloques (el retorno de
 //      audio del gateway, antes); con leerPendientes no se pierde ninguno.
 
+#include "NombreDeTest.hpp"
 #include "ipc/SharedAudioRing.hpp"
 #include "ipc/SharedMemoryRegion.hpp"
 
@@ -80,12 +81,12 @@ static void testConcurrency() {
     const size_t blockFloats = audio_ring::kBlockFrames * channels;
 
     SharedAudioRing ring;
-    Status s = SharedAudioRing::init(L"BA.Test.Concurrency", channels, capBlocks, 111, 1, ring);
+    Status s = SharedAudioRing::init(nombreDeTest(L"BA.Test.Concurrency"), channels, capBlocks, 111, 1, ring);
     CHECK(s.ok, "init(concurrency)");
     if (!s.ok) return;
 
     SharedAudioRing reader;
-    s = SharedAudioRing::openReader(L"BA.Test.Concurrency", reader);
+    s = SharedAudioRing::openReader(nombreDeTest(L"BA.Test.Concurrency"), reader);
     CHECK(s.ok, "openReader(concurrency)");
     if (!s.ok) return;
 
@@ -160,12 +161,12 @@ static void testWraparound() {
     constexpr uint64_t total = capBlocks * 3; // 3 vueltas completas
 
     SharedAudioRing ring;
-    Status s = SharedAudioRing::init(L"BA.Test.Wrap", channels, capBlocks, 222, 1, ring);
+    Status s = SharedAudioRing::init(nombreDeTest(L"BA.Test.Wrap"), channels, capBlocks, 222, 1, ring);
     CHECK(s.ok, "init(wrap)");
     if (!s.ok) return;
 
     SharedAudioRing reader;
-    s = SharedAudioRing::openReader(L"BA.Test.Wrap", reader);
+    s = SharedAudioRing::openReader(nombreDeTest(L"BA.Test.Wrap"), reader);
     CHECK(s.ok, "openReader(wrap)");
     if (!s.ok) return;
 
@@ -211,12 +212,12 @@ static void testWriterRestart() {
     const size_t blockFloats = audio_ring::kBlockFrames * channels;
 
     SharedAudioRing ring;
-    Status s = SharedAudioRing::init(L"BA.Test.Restart", channels, capBlocks, 333, 1, ring);
+    Status s = SharedAudioRing::init(nombreDeTest(L"BA.Test.Restart"), channels, capBlocks, 333, 1, ring);
     CHECK(s.ok, "init(restart)");
     if (!s.ok) return;
 
     SharedAudioRing reader;
-    s = SharedAudioRing::openReader(L"BA.Test.Restart", reader);
+    s = SharedAudioRing::openReader(nombreDeTest(L"BA.Test.Restart"), reader);
     CHECK(s.ok, "openReader(restart)");
     if (!s.ok) return;
 
@@ -240,7 +241,7 @@ static void testWriterRestart() {
     // Fase 2: simular reinicio del writer -> nueva generacion (y nuevo PID).
     // Se reabre como writer con generation 2.
     SharedAudioRing ring2;
-    s = SharedAudioRing::openWriter(L"BA.Test.Restart", 444, 2, ring2);
+    s = SharedAudioRing::openWriter(nombreDeTest(L"BA.Test.Restart"), 444, 2, ring2);
     CHECK(s.ok, "openWriter(gen 2)");
     if (!s.ok) return;
 
@@ -277,7 +278,7 @@ static void testDescartarPendientes() {
     constexpr uint32_t channels = 2;
     const size_t blockFloats = audio_ring::kBlockFrames * channels;
     SharedAudioRing ring;
-    Status s = SharedAudioRing::init(L"BA.Test.Descartar", channels, capBlocks, 555, 1, ring);
+    Status s = SharedAudioRing::init(nombreDeTest(L"BA.Test.Descartar"), channels, capBlocks, 555, 1, ring);
     CHECK(s.ok, "init(descartar)");
     if (!s.ok) return;
     std::vector<float> block(blockFloats);
@@ -287,7 +288,7 @@ static void testDescartarPendientes() {
         ring.push(block.data(), nowNs());
     }
     SharedAudioRing reader;
-    s = SharedAudioRing::openReader(L"BA.Test.Descartar", reader);
+    s = SharedAudioRing::openReader(nombreDeTest(L"BA.Test.Descartar"), reader);
     CHECK(s.ok, "openReader(descartar)");
     if (!s.ok) return;
     CHECK(reader.pendientes() == capBlocks, "lo viejo espera en el anillo");
@@ -311,7 +312,7 @@ static void testCounters() {
         constexpr uint32_t channels = 1;
         const size_t blockFloats = audio_ring::kBlockFrames * channels;
         SharedAudioRing ring;
-        Status s = SharedAudioRing::init(L"BA.Test.Overrun", channels, capBlocks, 1, 1, ring);
+        Status s = SharedAudioRing::init(nombreDeTest(L"BA.Test.Overrun"), channels, capBlocks, 1, 1, ring);
         CHECK(s.ok, "init(overrun)");
         if (!s.ok) return;
         std::vector<float> block(blockFloats, 0.0f);
@@ -329,11 +330,11 @@ static void testCounters() {
         constexpr uint64_t capBlocks = 4;
         constexpr uint32_t channels = 1;
         SharedAudioRing ring;
-        Status s = SharedAudioRing::init(L"BA.Test.Underrun", channels, capBlocks, 1, 1, ring);
+        Status s = SharedAudioRing::init(nombreDeTest(L"BA.Test.Underrun"), channels, capBlocks, 1, 1, ring);
         CHECK(s.ok, "init(underrun)");
         if (!s.ok) return;
         SharedAudioRing reader;
-        s = SharedAudioRing::openReader(L"BA.Test.Underrun", reader);
+        s = SharedAudioRing::openReader(nombreDeTest(L"BA.Test.Underrun"), reader);
         CHECK(s.ok, "openReader(underrun)");
         if (!s.ok) return;
         int silenceCount = 0;
@@ -378,7 +379,7 @@ static void testAlRitmo() {
     uint64_t leidos = 0;
     // El trabajo de cada vuelta (repartir a los invitados), ~3 ms.
     const auto trabajo = [] { std::this_thread::sleep_for(3ms); };
-    const uint64_t antes = alRitmo(L"BA.Test.RitmoViejo", 3000, [&](SharedAudioRing& r) {
+    const uint64_t antes = alRitmo(nombreDeTest(L"BA.Test.RitmoViejo"), 3000, [&](SharedAudioRing& r) {
         if (buf.size() < r.blockFloats()) buf.resize(r.blockFloats());
         PoppedBlock pb;
         r.pop(buf.data(), pb);
@@ -386,7 +387,7 @@ static void testAlRitmo() {
         std::this_thread::sleep_for(10ms);
     });
     CHECK(antes > 0, "un bloque por vuelta y dormir 10 ms: el lector no llega y se pierden bloques");
-    const uint64_t ahora = alRitmo(L"BA.Test.RitmoNuevo", 3000, [&](SharedAudioRing& r) {
+    const uint64_t ahora = alRitmo(nombreDeTest(L"BA.Test.RitmoNuevo"), 3000, [&](SharedAudioRing& r) {
         leerPendientes(r, buf, [&](const PoppedBlock& pb, size_t) {
             if (!pb.isSilence) ++leidos;
         });
