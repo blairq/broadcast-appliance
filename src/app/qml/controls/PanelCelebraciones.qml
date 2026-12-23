@@ -67,7 +67,7 @@ Flickable {
                 spacing: 8
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: qsTr("Repetir para el %1").arg(pc.cuando.toLocaleDateString(Qt.locale(), "dddd d MMMM"))
+                    text: qsTr("Repetir para el %1").arg(pc.cuando.toLocaleDateString(Qt.locale(), qsTr("dddd d 'de' MMMM")))
                     color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.Bold }
                 }
                 Dicho { text: qsTr("Quedan los cantos, las cámaras y el orden de «%1», desde el principio. Después cambiás las lecturas.").arg(pc.origen) }
