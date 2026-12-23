@@ -346,8 +346,8 @@ Marco {
             anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
             spacing: 10
             StatusPill {
-                text: Studio.aire.transmitiendo ? qsTr("AL AIRE") : qsTr("FUERA DEL AIRE")
-                dot: Theme.live; on: Studio.aire.transmitiendo; pulse: true
+                text: !Studio.aire.transmitiendo ? qsTr("FUERA DEL AIRE") : win.reconectando ? qsTr("RECONECTANDO") : qsTr("AL AIRE")
+                dot: win.reconectando ? Theme.amber : Theme.live; on: Studio.aire.transmitiendo; pulse: true
             }
             StatusPill {
                 visible: Studio.aire.recording
@@ -375,8 +375,8 @@ Marco {
                 onClicked: Studio.emision.toggleRecording()
             }
             GlassButton {
-                text: Studio.aire.transmitiendo ? qsTr("Cortar") : qsTr("Transmitir")
-                onClicked: Studio.aire.transmitiendo ? win.confirmStopStream() : win.openStreamDialog()
+                text: Studio.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir en vivo")
+                onClicked: win.openStreamDialog()
             }
             GlassButton {
                 implicitHeight: 50

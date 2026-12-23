@@ -58,6 +58,9 @@ main > section { padding: clamp(40px, 7vw, 80px) var(--lado); }
 .reproductor, .reproductor-vacio { aspect-ratio: 16 / 9; background: #000; border-radius: var(--r); overflow: hidden; }
 .reproductor iframe { width: 100%; height: 100%; border: 0; display: block; }
 .reproductor-vacio { display: none; }
+.reproductor-tocar { width: 100%; height: 100%; border: 0; background: #12161c; color: #fff; font: 700 1.25rem/1.2 "Texto", system-ui, sans-serif; cursor: pointer; }
+.reproductor-tocar::before { content: ""; display: block; width: 0; margin: 0 auto 16px; border: solid transparent; border-width: 22px 0 22px 36px; border-left-color: #fff; }
+.reproductor-tocar:hover { background: #1e242d; }
 .pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .pestanas button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--l); border-radius: var(--r); background: none; color: var(--t);
   font: 700 16px/1.2 "Texto", system-ui, sans-serif; cursor: pointer; }
@@ -104,6 +107,16 @@ main > section { padding: clamp(40px, 7vw, 80px) var(--lado); }
 .fotos figcaption { color: var(--t2); font-size: 15px; padding-top: 6px; }
 .copiable { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 16px 0; }
 .copiable code { font: 700 1.3rem/1.2 "Texto", system-ui, sans-serif; }
+
+.inscripcion { display: grid; gap: 16px; max-width: 460px; }
+.inscripcion label { display: grid; gap: 6px; font-weight: 700; }
+.inscripcion input { min-height: 48px; padding: 10px 14px; border: 2px solid var(--l); border-radius: var(--r); background: var(--f); color: var(--t); font: 400 17px/1.3 "Texto", system-ui, sans-serif; }
+.inscripcion .boton { justify-self: start; }
+.inscripcion .boton:disabled { opacity: 0.6; cursor: wait; }
+.inscripcion-mal { font-weight: 700; }
+.inscripcion-mal:empty, .nota-inscripcion:empty { display: none; }
+.nota-inscripcion { color: var(--t2); font-size: 16px; }
+.inscripto { font-weight: 700; font-size: 1.15rem; }
 
 /* Las preguntas de la gente (vivo.js: solo las que eligió quien modera). */
 .preguntas li { padding: 16px 0; border-top: 1px solid var(--l); }

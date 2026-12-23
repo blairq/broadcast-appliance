@@ -92,15 +92,23 @@ class Pedidos {
         const std::lock_guard<std::mutex> l(mu_);
         for (auto& [sid, p] : salidas_) p.destinos.erase(destino);
         salidas_[id].destinos.insert(destino);
+        cortados_.erase(destino);
     }
     /// El destino ya no sale ("todos": ninguno).
     void sacarDestino(const std::string& destino) {
         const std::lock_guard<std::mutex> l(mu_);
         for (auto& [sid, p] : salidas_)
-            if (destino == "todos")
+            if (destino == "todos") {
+                cortados_.insert(p.destinos.begin(), p.destinos.end());
                 p.destinos.clear();
-            else
-                p.destinos.erase(destino);
+            } else if (p.destinos.erase(destino) != 0) {
+                cortados_.insert(destino);
+            }
+    }
+    /// Alguien lo cortó y nadie lo volvió a pedir (lo que se cae solo no cuenta).
+    bool cortado(const std::string& destino) const {
+        const std::lock_guard<std::mutex> l(mu_);
+        return cortados_.count(destino) != 0;
     }
     /// El corte de luz cierra su grabación: deja de grabar pero SIGUE PEDIDA hasta que
     /// vuelva la energía, en un solo paso (nadie lee «no graba» en el medio: el documento
@@ -155,6 +163,7 @@ class Pedidos {
    private:
     mutable std::mutex mu_;
     std::map<std::string, DeSalida> salidas_;
+    std::set<std::string> cortados_; ///< los destinos que cortó alguien (ver `cortado`)
     std::uint64_t proxima_ = 0;
 };
 

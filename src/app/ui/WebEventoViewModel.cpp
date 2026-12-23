@@ -51,6 +51,8 @@ WebEventoViewModel::WebEventoViewModel(EventoAbierto& abierto, CorridaViewModel&
         publicarWeb();
     });
     connect(&corrida_, &CorridaViewModel::correChanged, this, &WebEventoViewModel::publicarWeb);
+    // Lo que queda de cupo (y la asistencia) salen del padrón. Sin cambios en lo que se ve no se reenvía.
+    connect(&padron_, &PadronViewModel::padronChanged, this, &WebEventoViewModel::publicarWeb);
     // Una sala que arrancó de nuevo (otro «epoch») no sabe lo del evento: se le vuelve a dar.
     if (sala_ != nullptr) sala_->client().registrarRepublicador("evento-web", this, [this]() { salaReiniciada(); });
     leerSitio();
@@ -145,6 +147,8 @@ void WebEventoViewModel::setWebSitio(const QVariantMap& campos) {
     if (campos.contains("barra")) s.barra = campos.value("barra").toBool();
     if (campos.contains("direccion_al_iniciar")) s.direccionAlIniciar = campos.value("direccion_al_iniciar").toBool();
     if (campos.contains("participacion")) s.participacion = campos.value("participacion").toBool();
+    if (campos.contains("inscripcion")) s.inscripcion = campos.value("inscripcion").toBool();
+    if (campos.contains("cupo")) s.cupo = std::max(0, campos.value("cupo").toInt());
     if (campos.contains("vivos")) {
         const QVariantMap v = campos.value("vivos").toMap();
         for (auto it = v.begin(); it != v.end(); ++it) {
@@ -233,7 +237,11 @@ std::string WebEventoViewModel::subdominioAlIniciar(const std::string& carpeta) 
 void WebEventoViewModel::publicarWeb() {
     if (sala_ == nullptr) return;
     if (!ab_.hay() || !hayPortada_) {
-        publicarCuerpo(json{{"activo", false}});
+        // Sin página del evento igual se dice si se graba o se transmite: se lo avisa la entrada
+        // de los invitados a quien está por hablar (assets/web/guest, mirarAire).
+        json cuerpo{{"activo", false}};
+        if (datosSala_) cuerpo["estado"]["aire"] = datosSala_().value("aire", json(nullptr));
+        publicarCuerpo(cuerpo);
         return;
     }
     // Uno a la vez: lo que se pide mientras se arma sale cuando termina (con lo de ese momento).
@@ -269,6 +277,7 @@ void WebEventoViewModel::armarEnElFondo(const QString& dir) {
     {
         // La asistencia sale del padrón del evento (cuántos se anotaron y cuántos llegaron).
         const QVariantMap r = padron_.resumenPadron();
+        for (const evento::Asistente& a : padron_.modelo().gente()) x.publico += a.papel == evento::Papel::Publico ? 1 : 0;
         if (r.value("total").toInt() > 0)
             x.sala["asistencia"] = {{"total", r.value("total").toInt()}, {"presentes", r.value("presentes").toInt()}};
     }
@@ -296,6 +305,7 @@ void WebEventoViewModel::armarEnElFondo(const QString& dir) {
         json docsArchivos = json::object();
         for (const auto& d : docs.lista())
             if (d.value("publico", true)) docsArchivos[d.value("id", std::string())] = d.value("archivo", std::string());
+        evento::sacarSinPermiso(estado, docsArchivos);
         const std::u8string u = docs.carpeta().u8string();
         // Lo propio de la versión: la ficha, y afuera lo que su página no tiene que mostrar.
         estado["info"] = evento::leerFicha(std::filesystem::path(dir.toStdWString()).parent_path());
@@ -303,7 +313,7 @@ void WebEventoViewModel::armarEnElFondo(const QString& dir) {
         const json reglas = evento::reglasPropias(&sinReglas);
         evento::Recorte corte = evento::recortar(estado, reglas);
         if (!sinReglas.empty()) { // sin saber qué esconder, no sale nada
-            corte.publico = json{{"estado", est}, {"pagina", "portada.html"}, {"barra", false}, {"idioma", estado["idioma"]}};
+            corte.publico = json{{"estado", est}, {"pagina", "portada.html"}, {"barra", false}, {"idioma", estado["idioma"]}, {"aire", estado["aire"]}};
             docsArchivos = json::object();
             QMetaObject::invokeMethod(this, [this, sinReglas]() {
                 if (!std::exchange(avisoReglas_, true)) avisarError(sinReglas);

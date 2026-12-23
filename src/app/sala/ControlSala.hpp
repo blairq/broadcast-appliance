@@ -124,6 +124,8 @@ class ControlSala {
     void publicarEventoWeb(const nlohmann::json& estado);
     /// Los códigos de votante acreditados en la puerta desde la última vez ({codigos: […]}).
     void acreditaciones(Listo listo);
+    /// Los que se inscribieron desde la página del evento ({inscripciones: [{nombre, correo}]}).
+    void inscripciones(Listo listo);
     /// El nivel de registro del gateway (otro proceso): verlo y cambiarlo.
     void nivelLog(Listo listo);
     void setNivelLog(const std::string& nivel, Listo listo);

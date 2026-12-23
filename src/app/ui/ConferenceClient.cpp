@@ -344,6 +344,8 @@ void ConferenceClient::dispatch(const QByteArray& event, const QJsonObject& obj)
         emit webEvento(obj);
     } else if (event == "acreditacion") {
         emit acreditacionEvento();
+    } else if (event == "inscripcion") {
+        emit inscripcionEvento();
     } else if (event == "red") {
         emit redEvento(obj);
     } else if (event == "avatar") {
