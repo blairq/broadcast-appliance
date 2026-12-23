@@ -154,6 +154,14 @@ button[disabled] { opacity: 0.5; cursor: default; }
 .opciones button.mio::before { content: "✓ "; color: var(--acento); font-weight: 700; }
 
 .resultado { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.boletas { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.boletas .boleta { min-height: 44px; padding: 10px 14px; font-size: 16px; text-align: left; border-radius: 10px;
+  border: 1px solid var(--linea, rgba(127, 127, 127, 0.4)); background: transparent; color: inherit; }
+.boletas .elegida { border: 2px solid var(--acento); font-weight: 700; }
+.boletas .votada::after { content: " ✓"; color: var(--acento); }
+.comprobante { margin-top: 12px; font-size: 14px; }
+.comprobante summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.comprobante code { display: block; white-space: pre-line; word-break: break-all; font-size: 15px; }
 .barra-voto { display: flex; flex-direction: column; gap: 4px; }
 .barra-voto .fila-voto { display: flex; justify-content: space-between; font-size: 14px; }
 .barra-voto .riel { height: 8px; border-radius: 4px; background: #0f1319; overflow: hidden; }

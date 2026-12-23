@@ -1,0 +1,34 @@
+{
+  "nombre": "Meta",
+  "descripcion": "La meta y cuánto falta. Se actualiza sola desde la pauta.",
+  "categoria": "De la plantilla",
+  "ancho": 518,
+  "alto": 100,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Meta",
+      "tipo": "texto",
+      "porDefecto": "Meta de la noche"
+    },
+    {
+      "clave": "van",
+      "titulo": "Van",
+      "tipo": "texto",
+      "porDefecto": "0"
+    },
+    {
+      "clave": "objetivo",
+      "titulo": "Objetivo",
+      "tipo": "texto",
+      "porDefecto": "100"
+    },
+    {
+      "clave": "acento",
+      "titulo": "Color de acento",
+      "tipo": "color",
+      "porDefecto": "#ff4d8d"
+    }
+  ]
+}

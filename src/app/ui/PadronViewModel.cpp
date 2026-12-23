@@ -361,6 +361,10 @@ QString PadronViewModel::buscarEnPadron(const QString& personaId, const QString&
     return a == nullptr ? QString() : qs(a->id);
 }
 
+void PadronViewModel::tomarMiembros(const nlohmann::json& miembros) {
+    if (ab_.hay() && padron_.tomarMiembros(miembros, ahoraMs())) guardarAhora();
+}
+
 void PadronViewModel::pedirInvitacion(const QVariantMap& quien, bool remoto, std::function<void(const QVariantMap&)> luego) {
     if (sala_ == nullptr) return luego(QVariantMap{{"ok", false}, {"motivo", QCoreApplication::translate("EventoViewModel", "El servidor no está disponible.")}});
     const QString codigo = quien.value("codigo").toString();

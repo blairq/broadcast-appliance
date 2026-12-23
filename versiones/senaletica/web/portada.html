@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es" data-ev="publico">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{titulo}}</title>
+  <meta name="description" content="{{descripcion}}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{titulo}}" />
+  <meta property="og:description" content="{{descripcion}}" />
+  <link rel="stylesheet" href="/evento/_/oficio.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="/evento/_/propio/estilo.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <!-- La carta en el celular del cliente: a donde lleva el QR. Muestra lo mismo que las teles, con
+       los mismos precios, y el turno que se está llamando. No tiene antes ni después: está siempre.
+       Las reglas de horarios y precios (cartelera.js) son las mismas de las teles. -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/vivo.js" defer></script>
+  <script src="/evento/_/oficio.js" defer></script>
+  <script src="/evento/_/propio/cartelera.js" defer></script>
+  <script src="/evento/_/propio/pagina.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#listas" data-i18n="Saltar al contenido">Saltar al contenido</a>
+  <div class="aviso" data-vivo-si="aviso" data-vivo="aviso" hidden></div>
+  <div data-parte hidden><div class="avisos-locales" data-caja="avisosDelLocal"></div></div>
+
+  <header class="carta-cabeza">
+    <h1 data-vivo="nombre">{{titulo}}</h1>
+    <div data-parte hidden><div data-caja="corte"></div></div>
+  </header>
+  <section id="turno" class="turno" aria-live="polite" hidden><div data-caja="turno"></div></section>
+  <nav data-parte class="indice" aria-label="Listas" data-i18n-aria-label="Listas" hidden><div data-caja="indice"></div></nav>
+
+  <main id="listas">
+    <div data-parte hidden><div data-caja="listas"></div></div>
+    <section id="fechas" hidden><h2 data-i18n="Próximas fechas">Próximas fechas</h2><div data-caja="fechas"></div></section>
+    <section id="enlaces" hidden><h2 data-i18n="Pedidos y redes">Pedidos y redes</h2><div data-caja="enlaces"></div></section>
+    <section id="lugar" hidden><h2 data-i18n="Dónde estamos">Dónde estamos</h2><div data-caja="lugar"></div></section>
+  </main>
+</body>
+</html>

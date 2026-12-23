@@ -49,6 +49,12 @@ QtObject {
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
+    property QtObject cortador: QtObject {
+        property var trabajos: ({})
+        property bool ocupado: false
+        function cortar(id, archivo, desde, hasta, titulo, carpeta) { return studio.anotar("cortar:" + id) || "" }
+        function cancelar() { studio.anotar("cortar:cancelar") }
+    }
     property QtObject emision: QtObject {
         signal pedirConfirmarGrabacion(real horas)
         signal pedirCambioDestino(string actual, string nuevoServer, string nuevoKey)
@@ -80,6 +86,10 @@ QtObject {
             property var siguiente: ({ texto: "" })
             function go() { studio.anotar("go") }
         }
+        property QtObject padronVm: QtObject {
+            property var padron: []
+            property var resumenPadron: ({ total: 0, presentes: 0, enSala: 0, remotos: 0 })
+        }
         property QtObject webVm: QtObject {
             property var web: ({ hay: false })
             function generarWeb(si) { studio.anotar("web:generar"); return ({}) }
@@ -93,6 +103,9 @@ QtObject {
             { id: "p2", texto: "¿Dónde bajo el material?", nombre: "", votos: 2, estado: "nueva" }]
         property var votacion: ({ hubo: false, abierta: false })
         property var recuento: ({})
+        property var enlace: ({ ok: true, url: "https://evento.ejemplo.ar/publico/#k=demo" })
+        function pedirEnlace(remoto) {}
+        function abrirVotacion(pregunta, opciones, modo, secreta, enVivo, regla) { studio.anotar("abrirVotacion") }
         function usar(v, si, que) {}
         function moderar(accion, id) { studio.anotar("moderar:" + accion + ":" + id) }
         function cerrarVotacion() { studio.anotar("cerrarVotacion") }
@@ -124,7 +137,8 @@ QtObject {
         function encargar(t) { studio.anotar("asistente:" + t) }
         function send(t) {}
     }
-    property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }] })
+    property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }],
+        plantillas: [], papelera: [], copia: {} })
     property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [] })
     property var cuentas: ({ vivos: { porSalida: {}, revisarUi: () => {} } })
     property QtObject linea: QtObject {
@@ -159,7 +173,7 @@ QtObject {
     property var descargas: ({ activas: 0, lista: [] })
     property var modelos: ({ descargando: false })
     property var acciones: ({ atajos: [] })
-    property var pantallas: ({ pantallas: [] })
+    property var pantallas: ({ pantallas: [], pedirSuperficies: () => {} })
     property QtObject pantallasConectadas: QtObject {
         property var activos: []
         property ListModel presentes: ListModel {

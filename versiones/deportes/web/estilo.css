@@ -23,6 +23,10 @@ h3 { font-size: 1.5rem; }
 .penales, .falta { font-size: 1.35rem; margin-top: 12px; }
 .autores { display: flex; justify-content: space-between; gap: 32px; margin-top: 14px; font: 400 17px/1.4 "Texto", sans-serif; }
 .autores p + p { text-align: right; }
+.autores a { color: inherit; }
+.despues { margin-top: 14px; font: 700 1.1rem/1.35 "Texto", sans-serif; }
+.compartir-linea { margin-top: 18px; font-family: "Texto", sans-serif; }
+.portada .compartir { color: #fff; border-color: #fff; background: rgb(6 10 8 / 0.5); }
 .campeon p { font: 700 1.3rem/1 "Texto", sans-serif; margin-bottom: 8px; }
 .campeon strong { display: flex; align-items: center; gap: 0.25em; font: 700 clamp(3.4rem, 11vw, 8rem)/0.95 "Titulo", sans-serif; color: #fff; }
 @media (max-width: 719px) {
@@ -116,3 +120,7 @@ tr.seguido .eq > span { text-decoration: underline; text-underline-offset: 4px; 
 .goleadores span { font-weight: 700; }
 .goleadores small { margin-left: auto; color: var(--t2); font-size: 16px; }
 #avisos { background: var(--c); }
+/* Los que acompañan: una franja debajo del video, no una sección más. */
+#auspiciantes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 40px; padding-top: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--l); }
+#auspiciantes[hidden] { display: none; }
+#auspiciantes h2 { margin: 0; font: 700 1rem/1.3 "Texto", sans-serif; color: var(--t2); }

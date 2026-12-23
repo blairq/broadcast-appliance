@@ -8,12 +8,19 @@ pone todo el programa en orden. Apretás «Siguiente» y el acto avanza.
 
 - **Seguir el programa paso a paso.** Apertura, himno, discursos, entrega y cierre. Cada momento dice cuánto
   debería durar, y un solo botón lleva al que sigue.
-- **Mostrar el nombre y la foto de cada egresado.** Los cargás como láminas y las vas pasando a medida que suben.
+- **Nombrar a cada egresado sin errores.** Pegás la lista de la secretaría y el programa te marca lo que conviene
+  mirar, como una tilde que falta. Anotás cómo se dice cada apellido difícil. Si la lista cambia esa mañana, la
+  pegás de nuevo y no se pierde nada.
+- **Resolver lo que pasa en el momento.** Si alguien no vino, lo salteás. Si llega tarde, vuelve a la fila. Si un
+  nombre salió mal, lo corregís y cambia en la pantalla.
+- **Que el locutor lea lo mismo que se ve.** El teleprompter muestra a quién le toca, quién sigue y cómo se dice.
+- **Cuidar a quien no tiene permiso de imagen.** Se lo nombra igual, con un plano general.
 - **Tener listos el himno y la música.** Los ponés en orden antes de empezar, así nadie busca un archivo delante
   del público.
 - **Elegir qué se ve en cada pantalla del salón.** El escenario, los nombres o el título del acto.
-- **Compartirlo con las familias que no pudieron ir.** Grabás el acto, lo transmitís por YouTube y les pasás una
-  página con el enlace.
+- **Acompañar a las familias que no pudieron ir.** Programás el vivo de YouTube días antes. La página del acto les
+  dice cuántos nombres faltan para el suyo y puede avisarles con un sonido.
+- **Darle a cada familia su momento.** Al terminar, separás un video por egresado o les pasás el minuto exacto.
 - **Pedir lo que necesitás con tus palabras.** «Armá la colación con la lista de egresados», «Escribí las palabras
   de cierre». El asistente incluido lo arma.
 

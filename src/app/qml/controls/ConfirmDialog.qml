@@ -108,7 +108,8 @@ Dialog {
                 wrapMode: Text.WordWrap
                 color: Theme.text
                 font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold }
-                text: qsTr("● EN VIVO — se está transmitiendo o grabando. Lo que hagas ahora sale al aire.")
+                text: Studio.aire.streaming || !Studio.aire.recording ? qsTr("● EN VIVO. Lo que hagas ahora lo ve el público.")
+                                            : qsTr("● Se está grabando. Lo que hagas ahora queda en la grabación.")
             }
         }
 

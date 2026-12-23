@@ -1,15 +1,155 @@
-// La ventana de quien transmite juegos o graba un podcast.
-// Solo los pasos: la ventana es Guiada.qml.
+// La ventana de quien transmite juegos o graba un podcast, casi siempre solo: conduce, opera y lee el
+// chat a la vez. La ventana es Guiada.qml; acá están los pasos y lo que comparten sus piezas
+// (interfaces/trabajo/): taparse, marcar un momento, repetir la jugada y los recortes.
 import QtQuick
+import BA
 
 Guiada {
+    id: win
+
+    // --- Taparse ------------------------------------------------------------------------------
+    // El negro con el sonido abajo, sin preguntar y sin fundido: es para cuando entra alguien a la
+    // pieza o aparece una dirección en la pantalla. Volver tarda un poco, así no asusta.
+    readonly property bool tapado: Studio.salidas.placa.ftb === true
+    function taparse() { Studio.salidas.ftbUi(!tapado, tapado ? 300 : 0, "bajar") }
+
+    // --- La pausa ---------------------------------------------------------------------------------
+    // Pone la escena de pausa y cierra el micrófono; volver deshace las dos cosas. Sin una escena de
+    // pausa usa la placa. Si se elige otra escena a mano, la pausa se terminó igual.
+    property string dePausa: ""
+    property var cerrados: []
+    readonly property bool enPausa: dePausa !== ""
+    readonly property string escenaDePausa: escenas.find(e => /pausa|break/i.test(e)) || ""
+    function pausar(micros, yaCallado) {
+        if (enPausa) { terminarPausa(true); return }
+        cerrados = yaCallado ? [] : micros
+        for (const n of cerrados) Studio.mixer.setMuted(n, true)
+        dePausa = Studio.currentScene
+        if (escenaDePausa !== "") Studio.escenas.takeScene(escenaDePausa)
+        else Studio.salidas.placaUi(true, qsTr("Ya vuelvo"), "", 300)
+    }
+    function terminarPausa(volver) {
+        const a = dePausa
+        dePausa = ""
+        if (escenaDePausa === "") Studio.salidas.placaUi(false, "", "", 300)
+        else if (volver) Studio.escenas.takeScene(a)
+        for (const n of cerrados) Studio.mixer.setMuted(n, false)
+        if (cerrados.length > 0 && !volver) toast(qsTr("Terminó la pausa: el micrófono está abierto."), "warn")
+        cerrados = []
+    }
+
+    // --- Los datos del programa: temas, momentos y meta (Studio.oficio) --------------------------
+    /// Hace una acción y dice si salió bien; el error se muestra.
+    function anotar(accion, datos) {
+        const e = Studio.oficio ? Studio.oficio.hacer(accion, datos) : qsTr("Abrí primero un programa.")
+        if (e) toast(e, "error")
+        return !e
+    }
+    function marcar(texto) {
+        if (!anotar("marcar", { titulo: texto, escena: Studio.currentScene })) return
+        toast(Studio.aire.recording ? qsTr("Momento marcado") : qsTr("Momento anotado. Sin grabar no se puede recortar."),
+              Studio.aire.recording ? "ok" : "warn")
+    }
+    Shortcut { sequence: "Ctrl+M"; enabled: !win.enInicio; onActivated: win.marcar("") }
+
+    property string tituloDeHoy: ""
+    function ponerTitulo(t) { tituloDeHoy = t; Studio.uiGuardar("creadores.titulo", t) }
+
+    // --- Repetir la jugada -------------------------------------------------------------------------
+    // El programa guarda los últimos segundos y los arma en la escena «Repetición». Acá se mandan al
+    // aire y, cuando terminan, se vuelve a la escena de antes; si alguien cambió de escena, se queda ahí.
+    readonly property var repeticion: Studio.emision.grabacion.replay || ({})
+    readonly property int segundosRepeticion: repeticion.segundos > 0 ? repeticion.segundos : 15
+    property string volverA: ""
+    property bool pidiendo: false
+    readonly property bool repitiendo: volverA !== "" && !pidiendo
+    readonly property string armada: Studio.escenaArmada
+    readonly property string escenaAhora: Studio.currentScene
+    function repetir() {
+        if (repitiendo) { Studio.escenas.takeScene(volverA); return }
+        if (pidiendo) return
+        if (repeticion.activa !== true) {
+            Studio.settings.setValue("record.replay", segundosRepeticion)
+            Studio.settings.apply()
+            toast(qsTr("Repetición prendida. Desde ahora se guardan los últimos %1 segundos.").arg(segundosRepeticion), "info")
+            return
+        }
+        volverA = Studio.currentScene
+        pidiendo = true
+        noLlego.restart()
+        Studio.escenas.repetirUi()
+    }
+    onArmadaChanged: if (pidiendo && armada === win.nombreRepeticion) Qt.callLater(Studio.escenas.take)
+    /// El nombre lo pone el programa (EscenasViewModel.cpp), igual en todos los idiomas.
+    readonly property string nombreRepeticion: "Repetición"
+    onEscenaAhoraChanged: {
+        if (enPausa && escenaDePausa !== "" && escenaAhora !== escenaDePausa && escenaAhora !== dePausa) terminarPausa(false)
+        if (escenaAhora === nombreRepeticion && pidiendo) { pidiendo = false; noLlego.stop(); vuelve.restart() }
+        else if (repitiendo && escenaAhora !== nombreRepeticion) { volverA = ""; vuelve.stop() }
+    }
+    Timer { id: vuelve; interval: win.segundosRepeticion * 1000 + 300; onTriggered: if (win.repitiendo) Studio.escenas.takeScene(win.volverA) }
+    Timer { id: noLlego; interval: 10000; onTriggered: { win.pidiendo = false; win.volverA = "" } }
+
+    // --- Los recortes verticales (plugin «recortes») ---------------------------------------------------
+    readonly property var plugins: Studio.modulos.prendidos.plugins ? Studio.plugins : null
+    readonly property var recortador: plugins ? Array.from(plugins.lista).find(p => p.id === "recortes") || null : null
+    readonly property bool hayRecortes: !!recortador
+    readonly property var avance: plugins && plugins.valores.recortes ? plugins.valores.recortes : ({})
+    readonly property bool recortando: porCortar.length > 0 || avance.estado === "cortando"
+    readonly property string carpetaRecortes: {
+        const c = String(avance.carpeta || "").split("\\").join("/")
+        return c === "" ? "" : (c[0] === "/" ? "file://" : "file:///") + c
+    }
+    readonly property string recorteTexto: porCortar.length > 0 ? qsTr("Preparando los recortes…")
+        : avance.estado === "cortando" ? qsTr("Cortando: %1 de %2").arg(avance.hechos).arg(avance.total)
+        : avance.estado === "listo" && avance.error ? qsTr("Listos %1 de %2. Uno no salió: %3").arg(avance.hechos).arg(avance.total).arg(avance.error)
+        : avance.estado === "listo" ? qsTr("Listos: %1 recortes para subir.").arg(avance.hechos)
+        : avance.estado === "error" ? qsTr("No salieron los recortes: %1").arg(avance.error) : ""
+    property var porCortar: []
+    /// Lo que ya se cortó, con sus nombres: si no cambió nada, no se ofrece hacerlo de nuevo.
+    property string cortado: ""
+    readonly property string porHacer: JSON.stringify(Studio.oficio.vista.privado ? Studio.oficio.vista.privado.momentos.filter(m => m.desdeSeg >= 0).map(m => [m.id, m.titulo]) : [])
+    readonly property bool alDia: avance.estado === "listo" && !avance.error && cortado === porHacer
+    function recortar() {
+        const l = Studio.oficio.vista.privado.momentos.filter(m => m.desdeSeg >= 0)
+        if (l.length === 0 || !recortador) return
+        porCortar = l
+        cortado = porHacer
+        if (recortador.estado === "corriendo") mandarRecortes()
+        else plugins.prender("recortes", true) // sigue abajo, cuando arranque
+    }
+    function mandarRecortes() {
+        if (porCortar.length === 0) return
+        plugins.controlUi("recortes", "recortar", JSON.stringify({ momentos: porCortar }))
+        porCortar = []
+    }
+    onRecortadorChanged: if (recortador && recortador.estado === "corriendo") mandarRecortes()
+    Connections {
+        target: win.plugins
+        ignoreUnknownSignals: true
+        function onRespuesta(id, control, texto, ok) { if (id === "recortes" && !ok) win.toast(texto, "error") }
+    }
+
+    // --- Dónde sale --------------------------------------------------------------------------------------
+    function irAlPaso(i) { paso = i; preparando = true }
+    /// Corta un solo destino; los demás siguen.
+    function cortarUno(d) {
+        confirm({ title: qsTr("¿Cortar solo %1?").arg(d.plataformaNombre || d.nombre), text: qsTr("Los demás siguen en vivo."),
+                  accept: qsTr("Cortar"), reject: qsTr("Cancelar"),
+                  action: function() { Studio.cuentas.vivos.cortarUi(d.uid) } })
+    }
+    Component.onCompleted: { tituloDeHoy = String(Studio.uiValor("creadores.titulo") || "") }
+
+    transmision: ({
+        privacidad: "public", titulo: tituloDeHoy, espera: qsTr("Ya empezamos"), conEspera: true, grabar: true
+    })
     inicio: ({
         arte: "Creadores", ancha: true, letra: "Rubik-Bold", texto: "Rubik",
         temas: [
             { id: "estudio", nombre: qsTr("Estudio"),
               color: { fondo: "#101218", tinta: "#f5f6fa", tenue: "#a9afc0", principal: "#1b1f2a", sobrePrincipal: "#f5f6fa",
                        acento: "#ff4d8d", sobreAcento: "#1a0410", tarjeta: "#1b1f2a", linea: "#31374a" } },
-            { id: "arcade", nombre: qsTr("Arcade"),
+            { id: "arcade", forma: 0.35, nombre: qsTr("Arcade"),
               color: { fondo: "#120c26", tinta: "#f4f0ff", tenue: "#afa5cf", principal: "#2a1a5e", sobrePrincipal: "#f6f2ff",
                        acento: "#3df0d0", sobreAcento: "#04231d", tarjeta: "#1d1439", linea: "#3c2c6b" } },
             { id: "claro", nombre: qsTr("Claro"),
@@ -30,8 +170,12 @@ Guiada {
         }
     })
     trabajo: ({
-        centro: ["Programa"], abajo: "Escenas", derecha: ["Chat"],
-        empezar: qsTr("Empezar el programa"), seguir: qsTr("Repetir la jugada"), principal: "repetir",
+        izquierda: ["Canales", "Marcados"], centro: ["Programa", "Pauta"], abajo: "Mando", derecha: ["ChatJunto"],
+        titulos: { Canales: qsTr("Dónde sale"), Marcados: qsTr("Momentos"), ChatJunto: qsTr("Chat de todos"), Pauta: qsTr("Temas y meta") },
+        empezar: qsTr("Empezar el programa"),
+        principal: () => !Studio.aire.transmitiendo
+            ? { texto: qsTr("Salir en vivo"), icono: "▶", activo: true, confirmar: "", hace: () => win.openStreamDialog() }
+            : { texto: qsTr("Marcar momento"), icono: "★", activo: true, confirmar: "", hace: () => win.marcar("") },
         pedido: qsTr("Marcá los momentos graciosos")
     })
     pasos: [
@@ -41,9 +185,11 @@ Guiada {
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus programas"), ancho: 1 },
               { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 } ] ] },
         { titulo: qsTr("Canal"),
-          ayuda: qsTr("Conectá tu cuenta y poné el título del vivo. Twitch y Facebook están en «Avanzado»."),
+          ayuda: qsTr("Un título para todos lados, la categoría y dónde vas a salir. Conectá cada cuenta una sola vez."),
           piezas: [
-            { que: "pagina:youtube", ancho: 1 } ] },
+            [ { que: "trabajo:Titulo", titulo: qsTr("Cómo se llama hoy"), ancho: 1 },
+              { que: "trabajo:Pauta", titulo: qsTr("Temas y meta"), ancho: 1 } ],
+            { que: "trabajo:Canales", titulo: qsTr("Dónde sale"), ancho: 1 } ] },
         { titulo: qsTr("Invitados"),
           ayuda: qsTr("Pasá el enlace a tus invitados y probá cómo se escuchan."),
           piezas: [
@@ -51,16 +197,16 @@ Guiada {
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ],
             { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
         { titulo: qsTr("En vivo"),
-          ayuda: qsTr("Tocá una escena para cambiar lo que se ve."),
+          ayuda: qsTr("Todo junto, por si preferís esta vista. Para conducir es más cómoda la pantalla de trabajo."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
             [ { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 },
               { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la transmisión y la grabación."),
+          ayuda: qsTr("Despedite, cortá la transmisión y la grabación, y hacé los recortes de lo que marcaste."),
           piezas: [
-            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "control:PanelPlaylist", titulo: qsTr("Música y videos"), ancho: 2 } ] }
+            { que: "trabajo:Canales", titulo: qsTr("Dónde sale"), ancho: 1 },
+            { que: "trabajo:Marcados", titulo: qsTr("Momentos y recortes"), ancho: 1 } ] }
     ]
 }

@@ -145,7 +145,7 @@ QString InformeEventoViewModel::acta(const QJsonArray& votaciones) const {
          "\n";
     if (r.conVoto > 0)
         t += "- " +
-             T(QT_TRANSLATE_NOOP("evento", "Con derecho a voto presentes: **%1** de %2 — **quórum**"))
+             T(QT_TRANSLATE_NOOP("evento", "Con derecho a voto presentes: **%1** de %2"))
                  .arg(r.votoPresente)
                  .arg(r.conVoto) +
              "\n";

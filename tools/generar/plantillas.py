@@ -321,6 +321,12 @@ def escena(nombre, fuentes, carpeta=""):
     return {"name": T(nombre), "folder": carpeta, "sources": fuentes}
 
 
+def escenas_de_sala():
+    """Para el proyector del templo: la letra y el orden de hoy (los llena el cancionero)."""
+    return [escena("Para la sala", [grafico("Letra en la sala", "letra-sala")]),
+            escena("El orden de hoy", [grafico("Orden de hoy", "orden-celebracion")])]
+
+
 def escenas_base(titulo):
     """Las que tiene todo evento."""
     return [
@@ -417,9 +423,15 @@ def cierre():
 
 
 # --- Escenarios ----------------------------------------------------------------------
-def p(titulo, extra_escenas, bloques, padron=None, discursos=None):
+def p(titulo, extra_escenas, bloques, padron=None, discursos=None, oficio=None):
     return {"titulo_evento": T(titulo), "escenas": extra_escenas, "bloques": bloques, "padron": padron or [],
+            "oficio": oficio,
             "discursos": {k: T(v) for k, v in (discursos or {}).items()}}
+
+
+def nombres_del_acto():
+    """La lista de nombres vacía (src/app/oficio/Nombres.cpp), con las escenas de la entrega ya elegidas."""
+    return {"nombres": {"grupos": [], "opciones": {"escenaEntrega": T("Egresados"), "escenaSinImagen": T("Plano general")}}}
 
 
 # Los papeles del padrón (evento/Padron): orador, panelista, publico, prensa, staff.
@@ -552,19 +564,20 @@ def escenarios():
     E["acto"] = p("‹Acto›", [
         escena("Escenario", [camara(), zocalo(),
                              fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
-        escena("Egresados", [camara(), zocalo()])], [
+        escena("Egresados", [camara(), zocalo()]),
+        escena("Plano general", [camara(), zocalo()])], [
         apertura("‹Acto›"),
         bloque("Himno y banderas", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
         bloque("Palabras de autoridades", [c_zocalo("‹Autoridad 1›", "‹Cargo›"), c_nota("Discurso", 600),
                                            c_zocalo("‹Autoridad 2›", "‹Cargo›"), c_nota("Discurso", 600)]),
-        bloque("Entrega", [c_escena("Egresados"), c_zocalo("‹Egresado 1›", "‹Carrera›"),
-                           c_zocalo("‹Egresado 2›", "‹Carrera›"), c_nota("Entrega de diplomas", 1800)]),
-        cierre()], gente(20, "egresado", prefijo="Egresado"))
+        bloque("Entrega", [c_escena("Egresados"),
+                           c_nota("A la derecha, «Empezar la entrega»: cada nombre sale de la lista", 1800)]),
+        cierre()], oficio=nombres_del_acto())
     # Sin suponer ninguna religión ni un orden fijo: cada comunidad le pone sus nombres.
     E["ceremonia"] = p("‹Celebración›", [
         escena("Al frente", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
         escena("Lectura", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
-        escena("Plano general", [camara(), grafico("Letra", "letra", (0.05, 0.70))])], [
+        escena("Plano general", [camara(), grafico("Letra", "letra", (0.05, 0.70))])] + escenas_de_sala(), [
         bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
                                     c_espera("Confirmá que está todo listo para empezar")]),
         bloque("Bienvenida", [c_escena("Plano general"), c_canto("‹Canto para empezar›"),
@@ -644,7 +657,7 @@ def escenarios():
         cierre()], gente(12, "alumno", prefijo="Alumno"))
     E["misa"] = p("‹Misa›", [
         escena("Altar", [camara(), grafico("Letra", "letra", (0.05, 0.70))]),
-        escena("Ambón", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])], [
+        escena("Ambón", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])] + escenas_de_sala(), [
         bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
                                     c_espera("Confirmá que está todo listo para empezar")]),
         bloque("Ritos iniciales", [c_escena("Altar"), c_canto("Canto de entrada"), c_nota("Saludo y acto penitencial", 300)]),
@@ -657,7 +670,7 @@ def escenarios():
         bloque("Despedida", [c_nota("Avisos parroquiales y bendición", 180), c_canto("Canto de salida"), c_escena("Cierre", seg=15)])])
     E["culto"] = p("‹Culto›", [
         escena("Banda", [camara(), grafico("Letra", "letra", (0.05, 0.70))]),
-        escena("Mensaje", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])], [
+        escena("Mensaje", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])] + escenas_de_sala(), [
         apertura("‹Culto›"),
         bloque("Alabanza", [c_escena("Banda"), c_canto("‹Canción 1›"), c_nota("‹Canción 1›", 300), c_canto("‹Canción 2›"),
                             c_nota("‹Canción 2›", 300)]),
@@ -670,7 +683,7 @@ def escenarios():
         escena("Al frente", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
         escena("Entrada", [camara("Cámara")]),
         escena("Familia lejos", [fondo(), sala("guest", 1, "Invitado 1", (0, 0, 0.5, 1)),
-                                 sala("guest", 2, "Invitado 2", (0.5, 0, 0.5, 1))])], [
+                                 sala("guest", 2, "Invitado 2", (0.5, 0, 0.5, 1))])] + escenas_de_sala(), [
         bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
                                     c_espera("Confirmá que está todo listo para empezar")]),
         bloque("Entrada", [c_escena("Entrada"), c_placa("‹Nombre› y ‹Nombre›", "‹Fecha y lugar›"),
@@ -714,15 +727,17 @@ def escenarios():
     E["colacion"] = p("‹Colación de grado›", [
         escena("Escenario", [camara(), zocalo(), fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
         escena("Egresados", [camara(), zocalo()]),
+        escena("Plano general", [camara(), zocalo()]),  # para quien no tiene permiso de imagen
         escena("Fotos", [fondo(), pdf()])], [
         apertura("‹Colación de grado›"),
         bloque("Banderas e Himno", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
         bloque("Palabras", [c_escena("Escenario"), c_zocalo("‹Directora o director›", "‹Cargo›"), c_nota("Discurso", 420),
                             c_zocalo("‹Egresado que habla›", "‹Curso›"), c_nota("Palabras de los egresados", 300)]),
-        bloque("Entrega de diplomas", [c_escena("Egresados"), c_placa("Entrega de diplomas", "‹Curso y año›")] +
-               [c for i in range(1, 6) for c in (c_zocalo("‹Egresado %d›" % i, "‹Curso›"), c_nota("Entrega y foto", 40))]),
+        # Un solo momento: los nombres salen de la lista (Studio.oficio, tipo «nombres»), no del guion.
+        bloque("Entrega de diplomas", [c_escena("Egresados"), c_placa("Entrega de diplomas", "‹Curso y año›"),
+                                       c_nota("A la derecha, «Empezar la entrega»: cada nombre sale de la lista", 1500)]),
         bloque("Recuerdos", [c_escena("Fotos", "Las fotos del curso"), c_nota("Pasar las fotos con música", 300)]),
-        cierre()], gente(5, "egresado", prefijo="Egresado"))
+        cierre()], oficio=nombres_del_acto())
     E["torneo"] = p("‹Torneo›", [
         escena("Cancha", [camara(), grafico("Marcador", "marcador", (0.02, 0.03), al_abrir=True,
                                             valores={"local": "‹LOC›", "visitante": "‹VIS›", "tiempo": "1T"})]),
@@ -935,6 +950,8 @@ def escribir(dest, meta, esc):
                    "titulo": T(t)} for i, t in enumerate(ORDEN_DEL_DIA[meta["id"]])]
         json.dump({"puntos": puntos, "tramos": []}, open(os.path.join(dest, "Config", "orden-del-dia.json"), "w"),
                   ensure_ascii=False, indent=1)
+    if esc["oficio"]:
+        json.dump(esc["oficio"], open(os.path.join(dest, "Config", "oficio.json"), "w"), ensure_ascii=False, indent=1)
     if os.path.isdir(EXTENSIONES):
         shutil.copytree(EXTENSIONES, os.path.join(dest, "Extensiones"))
     ev = os.path.join(dest, "Eventos", carpeta_evento(titulo))

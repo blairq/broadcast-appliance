@@ -64,6 +64,14 @@ class WebEventoViewModel : public QObject {
     /// .html/.css propio). Leer es del MCP (evento_web).
     QString leerPaginaWeb(const QString& pagina) const;
     Q_INVOKABLE QString escribirPaginaWeb(const QString& pagina, const QString& contenido);
+    /// Deja una imagen en Web/ para la página (el logo de un auspiciante, una foto), en el fondo.
+    /// `archivo`: la URL del FileDialog o una ruta; `nombre`: la base, sin extensión
+    /// («auspiciante-a1»), que reemplaza a la anterior. Contesta con imagenWebLista.
+    Q_INVOKABLE void subirImagenWeb(const QString& archivo, const QString& nombre);
+    /// Guarda la página en una carpeta nueva adentro de `destino` (la URL del FolderDialog o una
+    /// ruta), para subirla a cualquier hosting: lo que ve cualquiera, nunca lo que pide la clave
+    /// (evento/ExportarWeb.hpp). En el fondo; contesta con webExportada.
+    Q_INVOKABLE void exportarWeb(const QString& destino);
     /// Le manda a la sala lo de la página del evento (si cambió).
     Q_INVOKABLE void publicarWeb();
     /// El aviso que se ve arriba de la página («Arrancamos en 5 minutos»). `nivel`: info |
@@ -80,6 +88,11 @@ class WebEventoViewModel : public QObject {
 
    signals:
     void webChanged();
+    /// {nombre: el pedido, archivo: cómo quedó en Web/ («auspiciante-a1-<huella>.png») o "", error}.
+    void imagenWebLista(const QVariantMap& imagen);
+    /// {carpeta: dónde quedó o "", error, reservado: hay cosas con clave que no salieron, sinVideo:
+    /// terminó y falta el enlace de su video, bytes, grandes: [título de los documentos de más de 25 MB]}.
+    void webExportada(const QVariantMap& resultado);
     void notify(const QString& texto, const QString& tipo);
 
    private:
