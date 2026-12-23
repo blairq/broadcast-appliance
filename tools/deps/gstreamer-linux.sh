@@ -124,7 +124,7 @@ B="$SRC/b"
 # de esa lista que son de estos repositorios (los demás son de Rust, de Windows o ya no salían).
 AFUERA=(
     -Dgst-plugins-good:{goom,goom2k1,jack,xingmux}=disabled
-    -Dgst-plugins-bad:{asfmux,audiolatency,audiovisualizers,dvbsubenc,insertbin,ipcpipeline,mse,netsim}=disabled
+    -Dgst-plugins-bad:{asfmux,audiolatency,audiovisualizers,closedcaption,dvbsubenc,insertbin,ipcpipeline,mse,netsim}=disabled
     -Dgst-plugins-bad:{proxy,sctp,siren,switchbin,transcode,webrtcdsp}=disabled
     -Dgst-rtsp-server:rtspclientsink=disabled
 )

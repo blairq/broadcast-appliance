@@ -393,16 +393,6 @@ M = {
     # --- Subtítulos (closed captions) ----------------------------------------------
     "cea608overlay": ("Mostrar CC 608", CC, "Dibuja los closed captions CEA-608 que trae el video.", "Ver los subtítulos que trae una señal de TV.", True),
     "cea708overlay": ("Mostrar CC 708", CC, "Dibuja los closed captions CEA-708.", "Ver los subtítulos de una señal digital.", True),
-    # Las de Windows (no están en la Mac ni en Linux).
-    "cc708overlay": ("Mostrar CC 708 (DirectWrite)", CC,
-        "Dibuja los closed captions CEA-708 que trae el video, con las letras de Windows (DirectWrite).",
-        "Ver los subtítulos de una señal digital en una máquina con Windows.", True),
-    "line21decoder": ("Leer CC de la línea 21", CC, "Extrae los subtítulos de la línea 21 de video SD.", "Señal analógica NTSC con CC.", True),
-    "line21encoder": ("Escribir CC en la línea 21", CC, "Inserta subtítulos en la línea 21.", "Entregar CC a un equipo analógico.", True),
-    "h264ccextractor": ("Extraer CC de H.264", CC, "Saca los subtítulos de un flujo H.264.", "Trabaja sobre video comprimido, no como tarjeta.", False),
-    "h264ccinserter": ("Insertar CC en H.264", CC, "Mete subtítulos en un flujo H.264.", "Trabaja sobre video comprimido.", False),
-    "h265ccextractor": ("Extraer CC de H.265", CC, "Saca subtítulos de H.265.", "Video comprimido.", False),
-    "h265ccinserter": ("Insertar CC en H.265", CC, "Mete subtítulos en H.265.", "Video comprimido.", False),
     "h264timestamper": ("Tiempos de H.264", IN, "Corrige los tiempos de un flujo H.264.", "Video comprimido.", False),
     "h265timestamper": ("Tiempos de H.265", IN, "Corrige los tiempos de H.265.", "Video comprimido.", False),
     # --- Fuentes -----------------------------------------------------------------------
