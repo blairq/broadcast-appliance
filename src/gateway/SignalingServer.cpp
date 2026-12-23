@@ -1733,7 +1733,11 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             const int opcion = req.is_object() && req.contains("opcion") && req["opcion"].is_number_integer()
                                    ? req["opcion"].get<int>()
                                    : -1;
-            const std::string motivo = votacion_.votar(quien, codigo, opcion);
+            // Cuál de sus boletas, si trae poderes; sin decirlo, todas iguales.
+            const int boleta = req.is_object() && req.contains("boleta") && req["boleta"].is_number_integer()
+                                   ? req["boleta"].get<int>()
+                                   : -1;
+            const std::string motivo = votacion_.votar(quien, codigo, opcion, boleta);
             if (motivo.empty()) avisarVotacion(); // a A, que guarda la urna
             http::sendResponse(fd, 200, "application/json",
                                json{{"ok", motivo.empty()},
