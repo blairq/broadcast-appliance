@@ -1,0 +1,2 @@
+// El manifiesto de los .exe de src/ (ver BaUtf8.cmake). 24 = RT_MANIFEST, 1 = el del programa.
+1 24 "BaUtf8.manifest"
