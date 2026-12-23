@@ -267,6 +267,9 @@ Oficio.pagina({
 Un documento que el evento tiene como público pero el oficio no (las láminas de un orador que no dio permiso) se
 nombra en `oficio.datos.sinPublicar: [id]`: sale de la lista y la sala no lo entrega. Esa clave no se publica.
 
+Si las reglas tienen `con_clave`, el servicio `web` de `Studio.enlaces.servicios` da el enlace con `#k=`; mientras la
+sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre.
+
 La página sabe cómo está con `e.conClave` y `e.abierta`. `[data-sin-clave]` se ve solo cuando falta la clave y
 `[data-clave-mal]` cuando la que vino no sirve. Con `<html data-todo-con-clave>`, sin la clave no se ve nada más.
 Si `reglas.json` no se puede leer, no se publica nada.
