@@ -280,7 +280,9 @@ Rectangle {
                             // La plantilla de la que salió dice qué imagen le toca.
                             readonly property var origen: Array.from(ini.cf.plantillas).find(p => (modelData.desde || "").endsWith(":" + p.carpeta))
                             nombre: modelData.nombre
-                            width: Math.max(200, (tira.width - 20) / 3)
+                            // Con lugar para leer el nombre: si no entran todas, la tira se corre.
+                            readonly property int juntas: Math.min(3, tira.count)
+                            width: Math.max(264, Math.min(340, (tira.width - tira.spacing * (juntas - 1)) / juntas))
                             height: 56
                             radius: 14
                             color: modelData.activa ? ini.c.tarjeta : "transparent"
