@@ -1018,7 +1018,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>PanelCuerpo</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/controls/PanelCuerpo.qml" line="+51"/>
+        <location filename="../src/app/qml/controls/PanelCuerpo.qml" line="+59"/>
         <source>%n integrante</source>
         <translation>
             <numerusform>%n integrante</numerusform>
