@@ -21,6 +21,9 @@
 // usuario: se generan una vez y después se editan a mano o con el asistente
 // (`generar` no pisa lo que ya existe salvo que se lo pida).
 //
+// Una versión puede traer su página propia (PaginaPropia.hpp): ahí es una sola, portada.html,
+// para antes, durante y después.
+//
 // Lo que se publica del estado en vivo (`estadoPublico`) es SOLO lo que puede
 // ver cualquiera: nombres de las secciones, en cuál se está, horarios. Nunca el
 // texto de los cues ni las notas (son instrucciones para el operador).
@@ -122,7 +125,8 @@ struct ExtrasVivo {
     /// hay}, votacion {pregunta, abierta, modo, votaron, podian, resultado?}, asistencia
     /// {total, presentes}, asamblea {cuerpo, integrantes [{nombre, bloque, cargo, banca,
     /// presente, lugar: sala|remoto, habla}], presentes, total, quorum, punto {n, titulo,
-    /// expediente}, votaciones [{asunto, afirmativos, negativos, abstenciones, aprobado}]}.
+    /// expediente}, votaciones [{asunto, afirmativos, negativos, abstenciones, aprobado}]},
+    /// oficio {tipo, v, datos} (lo propio de la versión), tema (el id del tema elegido).
     nlohmann::json sala = nlohmann::json::object();
 };
 

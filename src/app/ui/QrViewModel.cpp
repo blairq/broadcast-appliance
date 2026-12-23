@@ -119,6 +119,11 @@ const std::vector<Tipo>& catalogo() {
          QT_TRANSLATE_NOOP("qr", "La página para preguntar y votar desde la butaca, con su clave."),
          {},
          true},
+        {"evento",
+         QT_TRANSLATE_NOOP("qr", "Página del evento"),
+         QT_TRANSLATE_NOOP("qr", "Lo que ve la gente. Si la página reserva algo para los invitados, el enlace lleva la clave."),
+         {},
+         true},
     };
     return t;
 }
@@ -466,6 +471,7 @@ void QrViewModel::resolver() {
     enlaces.prompter(false, "orador", true, guardar("prompter"));
     enlaces.rotulos(false, true, guardar("rotulos"));
     enlaces.publico(false, guardar("publico"));
+    enlaces.evento(false, guardar("evento"));
 }
 
 namespace {
@@ -738,7 +744,8 @@ struct DelAparato {
     const char* tipo;
     const char* etiqueta;
 };
-const DelAparato kDelAparato[] = {{"publico", QT_TRANSLATE_NOOP("qr", "Público: preguntar y votar (con la clave adentro)")},
+const DelAparato kDelAparato[] = {{"evento", QT_TRANSLATE_NOOP("qr", "Página del evento: lo que ve la gente (con la clave adentro, si hace falta)")},
+                                  {"publico", QT_TRANSLATE_NOOP("qr", "Público: preguntar y votar (con la clave adentro)")},
                                   {"sala", QT_TRANSLATE_NOOP("qr", "Conferencia: entrar como invitado (con el PIN adentro)")},
                                   {"prompter", QT_TRANSLATE_NOOP("qr", "Prompter: la vista del orador")},
                                   {"rotulos", QT_TRANSLATE_NOOP("qr", "Rótulos: cargarlos desde el teléfono")}};

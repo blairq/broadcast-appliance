@@ -5,6 +5,7 @@ lupdate lee C++ y QML. Lo demás se marca así y sale de acá:
   - la web (assets/web/<interfaz>/): `t("texto")` en el JS y, en el HTML,
     `data-i18n="texto"` (el contenido), `data-i18n-placeholder`, `data-i18n-title`,
     `data-i18n-aria-label`, `data-i18n-alt`. El contexto es `web/<interfaz>` (`web/comun` lo de todas).
+  - la página propia de cada versión (versiones/<id>/web/), igual, con el contexto `web/evento`.
   - la página del tablero web (src/tablero-web/web: puente.js), con el contexto `web/control`.
 
 Cada texto sale como QT_TRANSLATE_NOOP("<contexto>", "<texto>") (QT_TRANSLATE_N_NOOP si
@@ -56,10 +57,12 @@ def de_html(attr: str) -> str:
 
 
 def archivos_web():
-    """(archivo, contexto): assets/web/<interfaz>/ con web/<interfaz>, y la página del tablero
-    web (src/tablero-web/web: puente.js) con web/control, el contexto que usa al traducir."""
+    """(archivo, contexto): assets/web/<interfaz>/ con web/<interfaz>, la página propia de cada
+    versión con web/evento (usa el mismo vivo.js) y la página del tablero web (src/tablero-web/web: puente.js) con web/control, el contexto que usa al traducir."""
     for f in sorted(WEB.rglob("*")):
         yield f, f"web/{f.relative_to(WEB).parts[0]}" if f.is_file() else ""
+    for f in sorted(RAIZ.glob("versiones/*/web/**/*")):
+        yield f, "web/evento"
     for f in sorted(TABLERO_WEB.rglob("*")):
         yield f, "web/control"
 

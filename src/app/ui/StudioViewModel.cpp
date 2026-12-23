@@ -522,6 +522,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         // Lo de la asamblea (oradores, orden del día, quórum, el cuerpo y el recinto).
         if (asamblea_) sala.update(asamblea_->paraLaWeb());
         if (nlohmann::json v = publico_->votacionParaLaWeb(); !v.is_null()) sala["votacion"] = std::move(v);
+        sala["tema"] = uiValor("equipo.tema").toString().toStdString(); // el del oficio: la página sale igual
         return sala;
     });
     connect(&evento_->webVm(), &WebEventoViewModel::webChanged, this, [this]() {
@@ -1204,6 +1205,7 @@ void StudioViewModel::uiGuardar(const QString& clave, const QVariant& valor) {
         default: v = valor.toString().toStdString(); break;
     }
     interfazDe(clave).guardar(clave.toStdString(), v);
+    if (clave == "equipo.tema" && evento_) evento_->webVm().publicarWeb(); // la página del evento usa el mismo
 }
 
 double StudioViewModel::programPeakL() const { return rt_.niveles().programa({}).first; }

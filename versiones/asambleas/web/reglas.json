@@ -1,0 +1,13 @@
+{
+  "ocultar": [
+    "habla",
+    "oradores",
+    "preguntas.*.nombre",
+    "asamblea.integrantes",
+    "asamblea.bloques",
+    "asamblea.recinto"
+  ],
+  "con_clave": [
+    "documentos"
+  ]
+}
