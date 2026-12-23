@@ -14,7 +14,7 @@ acá: lo que se cambia a mano en el derivado se pisa en la próxima vuelta.
   … maestros iglesias                                          # solo esos
 
 Los repositorios tienen que existir en GitHub. --subir y --compilar usan `git` y `gh` con la cuenta
-de quien lo corre. Publicar un release sigue siendo a mano (Actions → Compilar → «publicar»).
+de quien lo corre. Publicar un release sigue siendo a mano (Actions → Build → «publicar»).
 """
 
 import argparse
@@ -31,7 +31,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 VERSIONES = RAIZ / "versiones"
 PLANTILLA = VERSIONES / "plantilla"
 ORGANIZACION = "broadcast-appliance"
-WORKFLOW = ".github/workflows/compilar.yml"
+WORKFLOW = ".github/workflows/build.yml"
 
 
 def derivados() -> dict:
@@ -44,15 +44,15 @@ def derivados() -> dict:
     return out
 
 
-# El README de cada versión, por idioma: (archivo del repositorio, carpeta de capturas en ese idioma).
-IDIOMAS = {"en": ("README.md", "capturas/en"), "es": ("README.es.md", "capturas")}
-# Las capturas del programa andando (versiones/<id>/capturas/<archivo>.jpg) y qué se ve en cada una.
+# El README de cada versión, por idioma: (archivo del repositorio, sus capturas).
+IDIOMAS = {"en": ("README.md", "docs/screenshots/en"), "es": ("README.es.md", "docs/screenshots/es")}
+# Las capturas del programa andando (versiones/<id>/docs/screenshots/<idioma>/<archivo>.jpg) y qué se ve en cada una.
 CAPTURAS = {
-    "inicio": {"en": "The start screen: templates, saved work and the assistant",
+    "start": {"en": "The start screen: templates, saved work and the assistant",
                "es": "La pantalla de inicio: plantillas, lo guardado y el asistente"},
-    "trabajo": {"en": "At work: what the audience sees, the scenes below and the tools for the job on the sides",
+    "work": {"en": "At work: what the audience sees, the scenes below and the tools for the job on the sides",
                 "es": "Trabajando: lo que ve el público, las escenas abajo y lo propio del oficio a los costados"},
-    "temas": {"en": "The same start screen in another theme", "es": "La misma pantalla de inicio con otro tema"},
+    "themes": {"en": "The same start screen in another theme", "es": "La misma pantalla de inicio con otro tema"},
 }
 
 
@@ -63,7 +63,7 @@ def _corto(v: dict) -> str:
 
 def _captura(v: dict, cual: str, idioma: str) -> str:
     """La imagen centrada: la de ese idioma o, si no está, la que haya. Vacío si no hay ninguna."""
-    for carpeta in (IDIOMAS[idioma][1], "capturas"):
+    for carpeta in (IDIOMAS[idioma][1], IDIOMAS["es"][1]):
         if (VERSIONES / v["id"] / carpeta / f"{cual}.jpg").is_file():
             return (f'<p align="center">\n  <img alt="{CAPTURAS[cual][idioma]}" src="{carpeta}/{cual}.jpg" width="860">\n</p>\n')
     return ""
@@ -74,15 +74,14 @@ def readme(v: dict, idioma: str = "en") -> str:
 
     En lo propio, la primera línea es el lema y la segunda la bajada; el resto, el cuerpo. El nombre
     nunca va escrito: sale de version.json ({{nombre}} y {{corto}}), así cambiarlo es cambiar un dato.
-    Arriba va la captura de trabajo si está sacada en los dos idiomas; si no, la de inicio.
+    Arriba va el inicio; el trabajo y los temas, donde el cuerpo los pide.
     """
     lema, bajada, cuerpo = (VERSIONES / v["id"] / f"lectura.{idioma}.md").read_text(encoding="utf-8").split("\n", 2)
-    trabajo = (VERSIONES / v["id"] / "capturas/en/trabajo.jpg").is_file()
     datos = {
         "lema": lema, "bajada": bajada, "cuerpo": cuerpo.strip("\n") + "\n",
-        "portada": _captura(v, "trabajo" if trabajo else "inicio", idioma),
-        "inicio": _captura(v, "inicio", idioma) if trabajo else "",
-        "temas": _captura(v, "temas", idioma),
+        "portada": _captura(v, "start", idioma),
+        "trabajo": _captura(v, "work", idioma),
+        "temas": _captura(v, "themes", idioma),
         "nombre": v["nombre"], "corto": _corto(v), "repositorio": v["repositorio"],
         "carpeta": v["repositorio"].split("/")[1],
     }
@@ -158,7 +157,7 @@ def procesar(v: dict, op: argparse.Namespace) -> str:
         else:
             hecho = "ya estaba al día"
     if op.compilar:
-        _correr("gh", "api", "-X", "POST", f"repos/{v['repositorio']}/actions/workflows/compilar.yml/dispatches", "-f", "ref=main")
+        _correr("gh", "api", "-X", "POST", f"repos/{v['repositorio']}/actions/workflows/build.yml/dispatches", "-f", "ref=main")
         hecho += ", compilando"
     return hecho
 

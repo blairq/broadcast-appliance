@@ -17,9 +17,9 @@ pone todo el programa en orden. Apretás «Siguiente» y el acto avanza.
 - **Pedir lo que necesitás con tus palabras.** «Armá la colación con la lista de egresados», «Escribí las palabras
   de cierre». El asistente incluido lo arma.
 
-## Arrancá con un acto armado, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con un acto armado, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

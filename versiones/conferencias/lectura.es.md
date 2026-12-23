@@ -16,9 +16,9 @@ con cinco ventanas. {{corto}} las junta en una, y el guion te dice qué sigue.
 - **Pedir lo que necesitás con tus palabras.** «Prepará un panel con tres invitados y 15 minutos de preguntas»,
   «Avisale al orador que le quedan 5 minutos». El asistente incluido lo hace.
 
-## Arrancá con un evento armado, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con un evento armado, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

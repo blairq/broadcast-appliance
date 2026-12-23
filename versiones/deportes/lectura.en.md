@@ -17,9 +17,9 @@ that goal looked like. {{corto}} puts all three on screen, with one person at th
 - **Ask for what you need in plain words.** "Load the teams and the shirt numbers", "Make the league table". The
   built-in assistant does it.
 
-## Start from a match, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from a match, not from a blank screen
 
 | Template | When to use it |
 |---|---|

@@ -16,9 +16,9 @@ antes, y durante la celebración solo apretás «Siguiente».
 - **Pedir lo que necesitás con tus palabras.** «Buscá las lecturas del domingo y ponelas en orden», «Poné el salmo
   en letra más grande». El asistente incluido lo hace.
 
-## Arrancá con una celebración armada, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con una celebración armada, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

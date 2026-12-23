@@ -1007,6 +1007,24 @@ endif()
         qt_add_resources(ba-app "ba_inicio" PREFIX "/" FILES ${_ba_inicio} qml/interfaces/inicio/OFL.txt
             "qml/interfaces/inicio/${CMAKE_MATCH_1}.ttf" "qml/interfaces/inicio/${CMAKE_MATCH_2}-Regular.ttf"
             "qml/interfaces/inicio/${CMAKE_MATCH_2}-Bold.ttf")
+        # La pantalla de carga (arranque/CartelDeCarga.hpp) se pinta antes de que haya QML: el color
+        # del primer tema, las letras y el lema se le dejan aparte, sacados de ese mismo .qml.
+        set(_ba_carga "{\"oficio\": \"${_ba_oficio}\", \"letra\": \"${CMAKE_MATCH_1}\", \"texto\": \"${CMAKE_MATCH_2}\"")
+        foreach(_par "fondo=principal" "tinta=sobrePrincipal" "acento=acento")
+            string(REGEX REPLACE "=.*" "" _k "${_par}")
+            string(REGEX REPLACE ".*=" "" _c "${_par}")
+            string(REGEX MATCH "[ {]${_c}: \"(#[0-9a-f]+)\"" _ "${_t}")
+            string(APPEND _ba_carga ", \"${_k}\": \"${CMAKE_MATCH_1}\"")
+        endforeach()
+        # `lema`, si el oficio lo trae; si no, la bajada del inicio.
+        if(NOT _t MATCHES "[ {]lema: qsTr\\(\"([^\"]+)\"")
+            string(REGEX MATCH "[ {]bajada: qsTr\\(\"([^\"]+)\"" _ "${_t}")
+        endif()
+        file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generado/carga.json"
+             CONTENT "${_ba_carga}, \"lema\": \"${CMAKE_MATCH_1}\"}\n")
+        set_source_files_properties("${CMAKE_BINARY_DIR}/generado/carga.json" PROPERTIES
+                                    QT_RESOURCE_ALIAS "qml/interfaces/inicio/carga.json")
+        qt_add_resources(ba-app "ba_carga" PREFIX "/" FILES "${CMAKE_BINARY_DIR}/generado/carga.json")
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_ba_oficio_qml}")
     endif()
     # Versiones fijadas de los agentes de IA (pestaña Asistente). Los prompts no: son archivos

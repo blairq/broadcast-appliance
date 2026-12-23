@@ -17,9 +17,9 @@ cada uno. {{corto}} tiene el recinto, el orden del día y la transmisión en la 
 - **Pedir lo que necesitás con tus palabras.** «Cargá el orden del día de la sesión», «¿Qué mayoría necesita este
   punto?». El asistente incluido contesta y lo hace.
 
-## Arrancá con una sesión armada, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con una sesión armada, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

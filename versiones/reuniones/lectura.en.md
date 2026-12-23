@@ -15,9 +15,9 @@ speaking, the document and the topic, and keeps the recording for whoever could 
 - **Ask for what you need in plain words.** "Set up Monday's meeting with the pending topics", "What was left
   pending from last Monday?". The built-in assistant does it.
 
-## Start from a meeting, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from a meeting, not from a blank screen
 
 | Template | When to use it |
 |---|---|

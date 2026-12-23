@@ -16954,6 +16954,11 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+1"/>
+        <source>Los que están en el aula y los que están en casa, en la misma clase.</source>
+        <translation>The students in the room and the ones at home, in the same class.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Empezar una clase</source>
         <translation>Start a class</translation>
     </message>
@@ -48859,7 +48864,7 @@ Choose something else in Outputs → Screens.</translation>
 <context>
     <name>arranque</name>
     <message>
-        <location filename="../src/app/arranque/GuiMode.cpp" line="+172"/>
+        <location filename="../src/app/arranque/GuiMode.cpp" line="+173"/>
         <source>arranque: el audio del sistema (Qt Multimedia, en su hilo), %1 ms</source>
         <translation>startup: the system audio (Qt Multimedia, on its own thread), %1 ms</translation>
     </message>
@@ -48874,12 +48879,12 @@ Choose something else in Outputs → Screens.</translation>
         <translation>startup: COM of the system audio thread: %1</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location filename="../src/app/arranque/CartelDeCarga.hpp" line="+132"/>
         <source>arranque: el cartel de carga ya se ve</source>
         <translation>startup: the splash screen is showing</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+116"/>
         <source>estudio de transmisión todo en uno</source>
         <translation>all-in-one broadcast studio</translation>
     </message>
@@ -48889,22 +48894,25 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Version %1 · %2</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-63"/>
+        <location line="+71"/>
         <source>Cargando…</source>
         <translation>Loading…</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="-52"/>
+        <location line="+82"/>
         <source>Hecho por %1</source>
         <translation>Made by %1</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="-67"/>
+        <location line="+78"/>
         <source>Software libre (GPL-3.0) · GStreamer, Qt y ONNX Runtime</source>
         <translation>Free software (GPL-3.0) · GStreamer, Qt and ONNX Runtime</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location filename="../src/app/arranque/GuiMode.cpp" line="+34"/>
         <source>arranque: COM del hilo de la interfaz: %1 (antes de Qt: %2)</source>
         <translation>startup: COM of the interface thread: %1 (before Qt: %2)</translation>
     </message>

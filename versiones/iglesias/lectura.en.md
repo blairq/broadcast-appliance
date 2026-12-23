@@ -16,9 +16,9 @@ beforehand, and during the service you only press "Next".
 - **Ask for what you need in plain words.** "Find Sunday's readings and put them in order", "Make the psalm's text
   larger". The built-in assistant does it.
 
-## Start from a service, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from a service, not from a blank screen
 
 | Template | When to use it |
 |---|---|

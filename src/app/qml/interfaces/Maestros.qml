@@ -20,6 +20,7 @@ Guiada {
                        acento: "#ffc93c", sobreAcento: "#14213d", tarjeta: "#182138", linea: "#2c3a5e" } }
         ],
         titulo: qsTr("¿Qué clase vas a dar hoy?"), bajada: qsTr("Elegí una y arrancá. Lo demás ya está armado."),
+        lema: qsTr("Los que están en el aula y los que están en casa, en la misma clase."), // la pantalla de carga
         empezar: qsTr("Empezar una clase"), guardados: qsTr("Tus clases"), enBlanco: qsTr("Clase en blanco"),
         pedido: qsTr("Armá una clase de 40 minutos sobre la célula"),
         sugeridos: [qsTr("Repetí la clase de ayer"), qsTr("Preparame un repaso")],

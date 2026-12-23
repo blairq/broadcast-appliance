@@ -16,9 +16,9 @@ screens follow.
 - **Ask for what you need in plain words.** "Raise all prices by 5 percent", "Announce that we close at 2 pm". The
   built-in assistant does it.
 
-## Start from a sign, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from a sign, not from a blank screen
 
 | Template | When to use it |
 |---|---|

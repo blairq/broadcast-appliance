@@ -15,9 +15,9 @@ muestra quién habla, el documento y el tema, y guarda la grabación para el que
 - **Pedir lo que necesitás con tus palabras.** «Armá la reunión del lunes con los temas pendientes», «¿Qué quedó
   pendiente del lunes pasado?». El asistente incluido lo hace.
 
-## Arrancá con una reunión armada, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con una reunión armada, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

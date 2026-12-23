@@ -17,9 +17,9 @@ while thirty people wait for you. {{corto}} puts them together. Pick the kind of
 - **Ask for what you need in plain words.** "Build a 40-minute class on the cell", "Prepare a review", "Show
   another example with a cake". The built-in assistant sets it up.
 
-## Start from a class, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from a class, not from a blank screen
 
 | Template | When to use it |
 |---|---|

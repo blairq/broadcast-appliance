@@ -17,9 +17,9 @@ At a school ceremony, the same person usually plays the anthem, looks for the ne
 - **Ask for what you need in plain words.** "Set up the graduation with the list of graduates", "Write the
   closing words". The built-in assistant sets it up.
 
-## Start from a ceremony, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from a ceremony, not from a blank screen
 
 | Template | When to use it |
 |---|---|

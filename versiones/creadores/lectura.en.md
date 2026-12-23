@@ -15,9 +15,9 @@ and your channel, and the scenes are already there.
 - **Ask for what you need in plain words.** "Set up the next episode just like the last one", "Write the title".
   The built-in assistant does it.
 
-## Start from a show, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from a show, not from a blank screen
 
 | Template | When to use it |
 |---|---|

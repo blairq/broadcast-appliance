@@ -16,9 +16,9 @@ When an event has remote speakers, slides and an audience that asks, someone end
 - **Ask for what you need in plain words.** "Prepare a panel with three guests and 15 minutes of questions",
   "Tell the speaker they have 5 minutes left". The built-in assistant does it.
 
-## Start from an event, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from an event, not from a blank screen
 
 | Template | When to use it |
 |---|---|

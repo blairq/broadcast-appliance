@@ -1,0 +1,78 @@
+# Builds this edition on top of blairq/broadcast-appliance, with the same CI as the main repository.
+#
+#   Every day   checks whether the main repository published a new release. If it did, builds and
+#               tests with it and, only if everything passes, pins it in the BASE file. If something
+#               fails, the edition stays on the previous one and GitHub sends an email.
+#   By hand     Actions → Build → Run workflow. "publicar" makes the release: nothing is
+#               published on its own.
+#
+# BASE is one line: the tag, commit or branch of the main repository to build with.
+name: Build
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Tag, commit or branch of the main repository (empty: the one in BASE)"
+        type: string
+        default: ""
+      publicar:
+        description: "Publish the release"
+        type: boolean
+        default: false
+
+# The called workflow does the publishing: this one has to grant the permission.
+permissions:
+  contents: write
+
+jobs:
+  choose:
+    runs-on: ubuntu-24.04
+    outputs:
+      base: ${{ steps.e.outputs.base }}
+      pinned: ${{ steps.e.outputs.pinned }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: e
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.base }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          pinned="$(tr -d '[:space:]' < BASE)"
+          if [ "$EVENT" = schedule ]; then
+            base="$(gh api repos/blairq/broadcast-appliance/releases/latest --jq .tag_name)"
+            # Releases older than the editions cannot build a version.json.
+            gh api --silent "repos/blairq/broadcast-appliance/contents/cmake/BaVersion.cmake?ref=$base" || base="$pinned"
+          else
+            base="${REQUESTED:-$pinned}"
+          fi
+          echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "Pinned base: $pinned. Building with: $base" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: choose
+    if: github.event_name != 'schedule' || needs.choose.outputs.base != needs.choose.outputs.pinned
+    uses: blairq/broadcast-appliance/.github/workflows/ci.yml@master
+    with:
+      base: ${{ needs.choose.outputs.base }}
+      version_archivo: version.json
+      publicar: ${{ inputs.publicar || false }}
+
+  pin:
+    needs: [choose, build]
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          BASE: ${{ needs.choose.outputs.base }}
+        run: |
+          echo "$BASE" > BASE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Base: $BASE" BASE
+          git push

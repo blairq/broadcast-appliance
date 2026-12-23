@@ -15,9 +15,9 @@ conectás la cámara y tu canal, y las escenas ya están.
 - **Pedir lo que necesitás con tus palabras.** «Armá el próximo capítulo igual que el último», «Escribí el
   título». El asistente incluido lo hace.
 
-## Arrancá con un programa armado, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con un programa armado, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

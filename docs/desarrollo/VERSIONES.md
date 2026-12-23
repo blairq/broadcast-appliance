@@ -148,8 +148,13 @@ Tiene README en inglés (`README.md`) y en español (`README.es.md`). El marco c
 `versiones/plantilla/lectura.<idioma>.md` y lo propio, en `versiones/<id>/lectura.<idioma>.md`: el lema, la
 bajada y el cuerpo. El nombre no se escribe: `{{nombre}}` y `{{corto}}` salen de `version.json`.
 
-Las capturas son del programa andando, no dibujos: `versiones/<id>/capturas/` (`inicio`, `trabajo` y `temas`,
-en `.jpg`) en español y `capturas/en/` en inglés. La que falta en inglés sale en español.
+Las capturas son del programa andando, no dibujos: `versiones/<id>/docs/screenshots/<idioma>/`, con `splash`
+(la pantalla de carga), `start` (el inicio), `work` (trabajando) y `themes` (otro tema), en `.jpg`. La que falta
+en inglés sale en español. En el README, `{{trabajo}}` y `{{temas}}` dicen dónde van; el inicio va siempre arriba.
+
+La pantalla de carga de cada versión sale sola: la imagen es `src/app/qml/interfaces/inicio/<Oficio>/carga.jpg`
+(640 × 840), y los colores, las letras y el lema, los de `<Oficio>.qml` (`lema`, o si no `bajada`). Para mirarla
+sin captura de pantalla: `BA_CARTEL_PNG=archivo.png`.
 
 `versiones/plantilla/` es el repositorio entero, para copiar:
 
@@ -157,11 +162,11 @@ en `.jpg`) en español y `capturas/en/` en inglés. La que falta en inglés sale
 |---|---|
 | `version.json`, `interfaz/` | lo de arriba |
 | `BASE` | una línea: el tag, el commit o la rama de la base con la que se compila |
-| `.github/workflows/compilar.yml` | llama al CI de la base (`ci.yml`, `workflow_call`): los mismos pasos, sobre la base, con este `version.json` |
+| `.github/workflows/build.yml` | llama al CI de la base (`ci.yml`, `workflow_call`): los mismos pasos, sobre la base, con este `version.json` |
 
 El workflow corre todos los días. Si la base publicó una versión nueva, compila y prueba con ella y,
 **solo si todo pasa**, la anota en `BASE`. Si falla, la versión sigue con la de antes. Publicar es
-siempre a mano (Actions → Compilar → Run workflow → «publicar»).
+siempre a mano (Actions → Build → Run workflow → «publicar»).
 
 Los de la tabla los arma y los pone al día `tools/derivados.py` a partir de `versiones/<id>/`, todos
 juntos. La carpeta de la base manda: lo que se edite en el derivado se pisa, salvo `BASE`.

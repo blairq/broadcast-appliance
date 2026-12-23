@@ -17,9 +17,9 @@ favor. {{corto}} tiene esas respuestas a la vista, desde que llega el primero ha
 - **Pedir lo que necesitás con tus palabras.** «Cargá el padrón de socios», «¿Quiénes no votaron todavía?». El
   asistente incluido contesta y lo hace.
 
-## Arrancá con una asamblea armada, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con una asamblea armada, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

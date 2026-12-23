@@ -163,7 +163,7 @@ def test_el_inicio_trae_su_arte_y_sus_plantillas(ident):
     assert len(temas) == len(set(temas)) >= 2
     for claves in re.findall(r"color: \{([^}]*)\}", t):
         assert set(re.findall(r"(\w+):", claves)) == COLORES
-    archivos = [f"{arte}/{a}.jpg" for a in (*temas, "plantilla-blanco", *(f"plantilla-{p}" for p in v["plantillas"]))]
+    archivos = [f"{arte}/{a}.jpg" for a in (*temas, "carga", "plantilla-blanco", *(f"plantilla-{p}" for p in v["plantillas"]))]
     archivos += [f"{letra}.ttf", f"{texto}-Regular.ttf", f"{texto}-Bold.ttf"]
     assert [a for a in archivos if not (carpeta / a).is_file()] == []
 

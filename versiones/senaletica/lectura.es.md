@@ -16,9 +16,9 @@ pantallas lo siguen.
 - **Pedir lo que necesitás con tus palabras.** «Subí todos los precios un 5 por ciento», «Avisá que cerramos a las
   14». El asistente incluido lo hace.
 
-## Arrancá con un cartel armado, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con un cartel armado, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

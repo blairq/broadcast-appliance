@@ -18,9 +18,9 @@ An assembly gets stuck on the same questions: are we enough, whose turn is it, h
 - **Ask for what you need in plain words.** "Load the member roll", "Who has not voted yet?". The built-in
   assistant answers and does it.
 
-## Start from an assembly, not from a blank screen
+{{trabajo}}
 
-{{inicio}}
+## Start from an assembly, not from a blank screen
 
 | Template | When to use it |
 |---|---|

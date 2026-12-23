@@ -18,9 +18,9 @@ la clase.
 - **Pedir lo que necesitás con tus palabras.** «Armá una clase de 40 minutos sobre la célula», «Preparame un
   repaso», «Mostrá otro ejemplo con una torta». El asistente incluido lo arma.
 
-## Arrancá con una clase armada, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con una clase armada, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|

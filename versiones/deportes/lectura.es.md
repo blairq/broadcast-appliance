@@ -17,9 +17,9 @@ tres en pantalla, con una sola persona a cargo.
 - **Pedir lo que necesitás con tus palabras.** «Cargá los equipos y los números de las camisetas», «Armá la
   tabla». El asistente incluido lo hace.
 
-## Arrancá con un partido armado, no con una pantalla vacía
+{{trabajo}}
 
-{{inicio}}
+## Arrancá con un partido armado, no con una pantalla vacía
 
 | Plantilla | Para cuándo |
 |---|---|
