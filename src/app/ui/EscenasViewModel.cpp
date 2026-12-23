@@ -17,6 +17,7 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <filesystem>
 
 namespace ba::app {
 
@@ -225,6 +226,13 @@ void EscenasViewModel::addScene(const QString& name) {
 
 void EscenasViewModel::crearConGrafico(const QString& nombre, const QString& grafico) {
     pedir("escena_con_grafico", [esc = nombre.trimmed().toStdString(), g = grafico.toStdString()](AppRuntime& rt) {
+        namespace fs = std::filesystem;
+        // Un proyecto de una versión anterior no tiene los gráficos nuevos de fábrica.
+        std::error_code ec;
+        const fs::path fabrica = ba::platform::bundleRoot() / "Graficos" / g;
+        if (fs::is_directory(fabrica, ec))
+            fs::copy(fabrica, rt.dataRoot() / "Graficos" / g,
+                     fs::copy_options::recursive | fs::copy_options::skip_existing, ec);
         ApiMotor& e = rt.engine();
         const auto escenas = e.sceneNames();
         if (std::find(escenas.begin(), escenas.end(), esc) == escenas.end() && !rt.addScene(esc))

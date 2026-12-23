@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b437-g",
+   "id": "b442-g",
    "nombre": "Before starting",
    "nota": "",
    "cues": [
     {
-     "id": "c435-g",
+     "id": "c440-g",
      "tipo": "escena",
      "texto": "Standby slate with the start time",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c436-g",
+     "id": "c441-g",
      "tipo": "espera",
      "texto": "Confirm everything is ready to start",
      "datos": {},
@@ -33,12 +33,12 @@
    ]
   },
   {
-   "id": "b441-g",
+   "id": "b446-g",
    "nombre": "Introductory rites",
    "nota": "",
    "cues": [
     {
-     "id": "c438-g",
+     "id": "c443-g",
      "tipo": "escena",
      "texto": "On air: Altar",
      "datos": {
@@ -48,7 +48,7 @@
      "automatico": false
     },
     {
-     "id": "c439-g",
+     "id": "c444-g",
      "tipo": "grafico",
      "texto": "Lyrics: Entrance hymn",
      "datos": {
@@ -62,7 +62,7 @@
      "automatico": false
     },
     {
-     "id": "c440-g",
+     "id": "c445-g",
      "tipo": "nota",
      "texto": "Greeting and penitential act",
      "datos": {},
@@ -72,12 +72,12 @@
    ]
   },
   {
-   "id": "b452-g",
+   "id": "b457-g",
    "nombre": "Liturgy of the Word",
    "nota": "",
    "cues": [
     {
-     "id": "c442-g",
+     "id": "c447-g",
      "tipo": "escena",
      "texto": "On air: Lectern",
      "datos": {
@@ -87,7 +87,7 @@
      "automatico": false
     },
     {
-     "id": "c443-g",
+     "id": "c448-g",
      "tipo": "grafico",
      "texto": "Lower third: ‹Reader›",
      "datos": {
@@ -104,7 +104,7 @@
      "automatico": false
     },
     {
-     "id": "c444-g",
+     "id": "c449-g",
      "tipo": "nota",
      "texto": "First reading",
      "datos": {},
@@ -112,7 +112,7 @@
      "automatico": false
     },
     {
-     "id": "c445-g",
+     "id": "c450-g",
      "tipo": "grafico",
      "texto": "Lyrics: Psalm",
      "datos": {
@@ -126,7 +126,7 @@
      "automatico": false
     },
     {
-     "id": "c446-g",
+     "id": "c451-g",
      "tipo": "grafico",
      "texto": "Lower third: ‹Reader›",
      "datos": {
@@ -143,7 +143,7 @@
      "automatico": false
     },
     {
-     "id": "c447-g",
+     "id": "c452-g",
      "tipo": "nota",
      "texto": "Second reading",
      "datos": {},
@@ -151,7 +151,7 @@
      "automatico": false
     },
     {
-     "id": "c448-g",
+     "id": "c453-g",
      "tipo": "grafico",
      "texto": "Lyrics: Alleluia",
      "datos": {
@@ -165,7 +165,7 @@
      "automatico": false
     },
     {
-     "id": "c449-g",
+     "id": "c454-g",
      "tipo": "nota",
      "texto": "Gospel",
      "datos": {},
@@ -173,7 +173,7 @@
      "automatico": false
     },
     {
-     "id": "c450-g",
+     "id": "c455-g",
      "tipo": "escena",
      "texto": "On air: Altar",
      "datos": {
@@ -183,7 +183,7 @@
      "automatico": false
     },
     {
-     "id": "c451-g",
+     "id": "c456-g",
      "tipo": "nota",
      "texto": "Homily",
      "datos": {},
@@ -193,12 +193,12 @@
    ]
   },
   {
-   "id": "b458-g",
+   "id": "b463-g",
    "nombre": "Liturgy of the Eucharist",
    "nota": "",
    "cues": [
     {
-     "id": "c453-g",
+     "id": "c458-g",
      "tipo": "escena",
      "texto": "On air: Altar",
      "datos": {
@@ -208,7 +208,7 @@
      "automatico": false
     },
     {
-     "id": "c454-g",
+     "id": "c459-g",
      "tipo": "grafico",
      "texto": "Lyrics: Offertory hymn",
      "datos": {
@@ -222,7 +222,7 @@
      "automatico": false
     },
     {
-     "id": "c455-g",
+     "id": "c460-g",
      "tipo": "nota",
      "texto": "Consecration",
      "datos": {},
@@ -230,7 +230,7 @@
      "automatico": false
     },
     {
-     "id": "c456-g",
+     "id": "c461-g",
      "tipo": "grafico",
      "texto": "Lyrics: Communion hymn",
      "datos": {
@@ -244,7 +244,7 @@
      "automatico": false
     },
     {
-     "id": "c457-g",
+     "id": "c462-g",
      "tipo": "nota",
      "texto": "Communion",
      "datos": {},
@@ -254,12 +254,12 @@
    ]
   },
   {
-   "id": "b462-g",
+   "id": "b467-g",
    "nombre": "Dismissal",
    "nota": "",
    "cues": [
     {
-     "id": "c459-g",
+     "id": "c464-g",
      "tipo": "nota",
      "texto": "Parish announcements and blessing",
      "datos": {},
@@ -267,7 +267,7 @@
      "automatico": false
     },
     {
-     "id": "c460-g",
+     "id": "c465-g",
      "tipo": "grafico",
      "texto": "Lyrics: Recessional hymn",
      "datos": {
@@ -281,7 +281,7 @@
      "automatico": false
     },
     {
-     "id": "c461-g",
+     "id": "c466-g",
      "tipo": "escena",
      "texto": "On air: Closing",
      "datos": {

@@ -266,7 +266,7 @@ def copiar_medios(dest):
         shutil.copy(os.path.join(MEDIOS, f), os.path.join(dest, "Media", f))
 
 
-SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa")  # en español: T al comparar
+SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa", "Para la sala", "El orden de hoy")  # en español: T al comparar
 
 
 def con_placa(escenas):
@@ -302,7 +302,10 @@ def con_bandera(escenas):
     """La bandera arriba de todo en cada escena. Es UNA fuente compartida (mismo nombre):
     se carga una vez. No va en una capa DSK: una escena o fuente en el DSK se compone
     sobre negro opaco (Composicion: background=black) y tapaba el programa."""
+    de_sala = {T(x) for x in ("Para la sala", "El orden de hoy")}  # van solas al proyector
     for e in escenas:
+        if e["name"] in de_sala:
+            continue
         e["sources"] = [x for x in e["sources"] if x.get("name") != T("Bandera")] + [bandera()]
     return escenas
 
