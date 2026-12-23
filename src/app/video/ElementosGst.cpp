@@ -16,6 +16,8 @@
 
 #if defined(BA_HAVE_GST)
 #include <gst/gst.h>
+
+#include "APedido.hpp"
 #endif
 
 namespace ba::app::video {
@@ -65,7 +67,9 @@ nlohmann::json revisarElementosGst() {
 #if defined(BA_HAVE_GST)
     for (const auto& e : kElementos) {
         GstElementFactory* f = gst_is_initialized() ? gst_element_factory_find(e.nombre) : nullptr;
-        out.push_back({{"elemento", e.nombre}, {"para", ba::i18n::traducir("gstreamer", e.para)}, {"esta", f != nullptr}, {"imprescindible", e.imprescindible}});
+        // Los que se cargan a pedido están, aunque todavía no estén en el registro.
+        const bool esta = f != nullptr || (gst_is_initialized() && motor::elementosAPedido().count(e.nombre) != 0);
+        out.push_back({{"elemento", e.nombre}, {"para", ba::i18n::traducir("gstreamer", e.para)}, {"esta", esta}, {"imprescindible", e.imprescindible}});
         if (f != nullptr) gst_object_unref(f);
     }
 #endif

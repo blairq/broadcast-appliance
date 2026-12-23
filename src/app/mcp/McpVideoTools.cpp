@@ -171,7 +171,9 @@ void McpService::registerVideoTools() {
                         "como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias "
                         "entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de "
                         "GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son "
-                        "fuentes o salidas.");
+                        "fuentes o salidas. `todos`: busca en TODO GStreamer, no solo en video (voz a texto y "
+                        "texto a voz en la nube, WebRTC, WHIP, SRT, QUIC, HLS, contenedores…), para usarlo en un "
+                        "pipeline; sin `buscar`, lista los que se cargan recién cuando se piden.");
         t.inputSchema = {
             {"type", "object"},
             {"properties",
@@ -179,9 +181,11 @@ void McpService::registerVideoTools() {
               {"categoria", {{"type", "string"}}},
               {"elemento", {{"type", "string"}}},
               {"soloTarjetas", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "solo los que van como tarjeta")}}},
-              {"soloMezclas", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "solo los de varias entradas (van como mezcla)")}}}}}};
+              {"soloMezclas", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "solo los de varias entradas (van como mezcla)")}}},
+              {"todos", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "cualquier elemento de GStreamer, no solo los de video")}}}}}};
         t.examples = {R"({"buscar": "croma"})", R"({"elemento": "deinterlace"})",
-                      R"({"categoria": "Color"})", R"({"soloMezclas": true})"};
+                      R"({"categoria": "Color"})", R"({"soloMezclas": true})",
+                      R"({"todos": true, "buscar": "speech"})"};
         t.run = [v](const json& a, Done done) {
             if (!v) return done(ToolResult::error(ba::i18n::traducir("mcp", "el video no está disponible")));
             const video::CatalogoGst& c = v->gst();
@@ -189,6 +193,14 @@ void McpService::registerVideoTools() {
             const std::string el = a.value("elemento", std::string());
             if (!el.empty()) {
                 json m = c.modulo(el);
+                if (m.empty()) { // no es de video: igual sirve en un pipeline
+                    json x = c.interior(el);
+                    if (x.value("existe", false)) {
+                        x.erase("existe");
+                        x["elemento"] = el;
+                        m = std::move(x);
+                    }
+                }
                 if (m.empty())
                     return done(
                         ToolResult::error(ba::i18n::llenar(ba::i18n::traducir("mcp", "no existe el módulo «%1» (video_modulos con buscar)"), {el})));
@@ -202,6 +214,7 @@ void McpService::registerVideoTools() {
             };
             const std::string buscar = minus(a.value("buscar", std::string())),
                               cat = a.value("categoria", std::string());
+            if (a.value("todos", false)) return done(ToolResult().data(c.elementos(buscar)));
             const bool solo = a.value("soloTarjetas", false), soloMezclas = a.value("soloMezclas", false);
             if (buscar.empty() && cat.empty() && !solo && !soloMezclas) {
                 json cats = json::object();

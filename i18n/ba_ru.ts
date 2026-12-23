@@ -81172,8 +81172,8 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
     </message>
     <message>
         <location line="+4"/>
-        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas.</source>
-        <translation>Каталог видеомодулей GStreamer, входящих в программу, с документацией (для чего они и как использовать их в прямом эфире). Без аргументов: сводка по категориям. `buscar`: по слову (на испанском или английском, в имени, заголовке или описании). `categoria`: модули одной категории. `elemento`: один модуль полностью (класс, лицензия, пакет) и его свойства. `tarjeta` говорит, ставится ли он как карточка фильтра (video_tarjeta_agregar тип gst); `mezcla` — объединяет ли он несколько входов (`entradas`: его шаблоны падов, по запросу или постоянные): ставится как микс GStreamer студии (video_tarjeta_agregar тип mezcla с `elemento`). Остальные — источники или выходы.</translation>
+        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas. `todos`: busca en TODO GStreamer, no solo en video (voz a texto y texto a voz en la nube, WebRTC, WHIP, SRT, QUIC, HLS, contenedores…), para usarlo en un pipeline; sin `buscar`, lista los que se cargan recién cuando se piden.</source>
+        <translation>Каталог видеомодулей GStreamer, входящих в программу, с документацией (для чего они и как использовать их в прямом эфире). Без аргументов: сводка по категориям. `buscar`: по слову (на испанском или английском, в имени, заголовке или описании). `categoria`: модули одной категории. `elemento`: один модуль полностью (класс, лицензия, пакет) и его свойства. `tarjeta` говорит, ставится ли он как карточка фильтра (video_tarjeta_agregar тип gst); `mezcla` — объединяет ли он несколько входов (`entradas`: его шаблоны падов, по запросу или постоянные): ставится как микс GStreamer студии (video_tarjeta_agregar тип mezcla с `elemento`). Остальные — источники или выходы. `todos`: ищет по ВСЕМУ GStreamer, а не только по видео (облачные распознавание и синтез речи, WebRTC, WHIP, SRT, QUIC, HLS, контейнеры…), чтобы использовать в конвейере; без `buscar` перечисляет те, что загружаются только по запросу.</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -81184,6 +81184,10 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
         <location line="+1"/>
         <source>solo los de varias entradas (van como mezcla)</source>
         <translation>только многовходовые (ставятся как микс)</translation>
+    </message>
+    <message>
+        <source>cualquier elemento de GStreamer, no solo los de video</source>
+        <translation>любой элемент GStreamer, а не только видео</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -91488,6 +91492,14 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <location line="+95"/>
         <source>no está el elemento «%1» (filtro %2): pasa sin él</source>
         <translation>элемента «%1» нет (фильтр %2): проходит без него</translation>
+    </message>
+    <message>
+        <source>GStreamer: el plugin «%1» no se pudo cargar: %2</source>
+        <translation>GStreamer: не удалось загрузить плагин «%1»: %2</translation>
+    </message>
+    <message>
+        <source>GStreamer: plugin «%1» cargado a pedido (%2 ms)</source>
+        <translation>GStreamer: плагин «%1» загружен по запросу (%2 мс)</translation>
     </message>
     <message>
         <location line="+35"/>

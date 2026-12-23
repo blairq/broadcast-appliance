@@ -10,6 +10,8 @@
 
 #if defined(BA_HAVE_GST)
 #include <gst/gst.h>
+
+#include "APedido.hpp"
 #endif
 
 #include <QCryptographicHash>
@@ -886,12 +888,10 @@ json SuperRes::resolverPlugin(const std::string& id, std::string* error) const {
 #if defined(BA_HAVE_GST)
         std::error_code e3;
         if (fs::is_directory(dir / "gst", e3)) gst_registry_scan_path(gst_registry_get(), (dir / "gst").string().c_str());
-        GstElementFactory* fac = gst_element_factory_find(el.c_str());
-        if (fac == nullptr)
+        if (!motor::asegurarElemento(el))
             return fallar(tr("GStreamer no tiene el elemento «%1» (¿falta su biblioteca en %2?)")
                               .arg(q(el), q((dir / "gst").string()))
                               .toStdString());
-        gst_object_unref(fac);
 #endif
         json props = json::object();
         for (const auto obj_ = p.value("propiedades", json::object()); const auto& [k, v] : obj_.items()) {
