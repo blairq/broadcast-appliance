@@ -13,6 +13,7 @@
 // ============================================================================
 #pragma once
 
+#include "evento/TemaEvento.hpp"
 #include "oficio/Oficio.hpp"
 
 #include <QObject>
@@ -77,6 +78,9 @@ class OficioViewModel : public QObject {
     /// Copia una imagen (SVG, PNG o WebP: el logo de un auspiciante) a la página del evento: {archivo,
     /// error}. `archivo` es lo que se guarda en el documento; la página la ve en /evento/<archivo>.
     Q_INVOKABLE QVariantMap subirImagen(const QString& origen);
+    /// Lo mismo con una foto de un teléfono o una cámara (JPG, PNG o WebP): la endereza, la achica a 1920
+    /// y le saca los datos de la cámara (evento/FotoWeb).
+    Q_INVOKABLE QVariantMap subirFoto(const QString& origen);
 
     // --- Desde C++ (el asistente, la página del evento, la asamblea) ---------------------------
     std::string aplicar(const std::string& accion, const nlohmann::json& datos);
@@ -104,6 +108,8 @@ class OficioViewModel : public QObject {
     void avisoCambio();
 
    private:
+    using Copiar = evento::RecursoCopiado (*)(const std::filesystem::path& carpetaEvento, const std::filesystem::path& origen);
+    QVariantMap subirALaWeb(const QString& origen, Copiar copiar);
     void cargar();
     void guardar();
     void calcular();

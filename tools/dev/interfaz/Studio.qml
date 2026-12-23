@@ -46,6 +46,8 @@ QtObject {
         property string aviso: ""
         function hacer(accion, datos) { return studio.anotar("oficio:" + accion + ":" + JSON.stringify(datos || {})) }
         function deshacer() { return studio.anotar("oficio:deshacer") }
+        function subirImagen(origen) { studio.anotar("oficio:imagen:" + origen); return { archivo: "logo-prueba.png", error: "" } }
+        function subirFoto(origen) { studio.anotar("oficio:foto:" + origen); return { archivo: "foto-prueba.jpg", error: "" } }
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
