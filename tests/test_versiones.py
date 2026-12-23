@@ -46,7 +46,7 @@ def test_nombre_en_las_propiedades_del_exe(tmp_path):
         (tmp_path / d).symlink_to(RAIZ / d)
     (tmp_path / "CMakeLists.txt").write_text(
         "cmake_minimum_required(VERSION 3.22)\nproject(v VERSION 1.2.3 LANGUAGES NONE)\n"
-        f'set(BA_VERSION_ARCHIVO "{RAIZ}/versiones/senaletica/version.json")\n'
+        f'set(BA_VERSION_ARCHIVO "{RAIZ}/versiones/minima/version.json")\n'
         "include(cmake/BaVersion.cmake)\n"
         'ba_version_rc("${CMAKE_SOURCE_DIR}/src/launcher/BroadcastAppliance.rc" _a)\n'
         'ba_version_rc("${CMAKE_SOURCE_DIR}/src/app/ba-app.rc" _b)\n',
@@ -54,7 +54,7 @@ def test_nombre_en_las_propiedades_del_exe(tmp_path):
     )
     r = subprocess.run(["cmake", "-S", tmp_path, "-B", tmp_path / "b"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
-    nombre = json.loads((RAIZ / "versiones/senaletica/version.json").read_text(encoding="utf-8"))["nombre"]
+    nombre = json.loads((RAIZ / "versiones/minima/version.json").read_text(encoding="utf-8"))["nombre"]
     assert not nombre.isascii()
     for rc in ("BroadcastAppliance.rc", "ba-app.rc"):
         lineas = (tmp_path / "b/generado" / rc).read_text(encoding="utf-8").splitlines()
