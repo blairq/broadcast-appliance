@@ -72,7 +72,7 @@ Guiada {
     trabajo: ({
         izquierda: ["Turnos"], centro: ["Precios", "Teles", "Instalacion", "Programa"], derecha: ["Avisos"],
         titulos: { Programa: qsTr("Imágenes y videos"), Precios: qsTr("Precios"), Teles: qsTr("Teles"), Instalacion: qsTr("Puesta en marcha"), Turnos: qsTr("Turnos"), Avisos: qsTr("Avisos") },
-        enVivo: false,
+        enVivo: false, grabar: false,
         empezar: qsTr("Mostrar los carteles"), seguir: qsTr("Siguiente"),
         // Con turnos, el botón llama al que sigue; sin turnos, escribe un aviso, que va a todas las teles.
         principal: () => lugar.cartelera && lugar.cartelera.puestos.length > 0

@@ -19,6 +19,7 @@
 #include <cmath>
 #include <cstdio>
 #include <optional>
+#include <regex>
 #include <set>
 #include <string_view>
 #include <utility>
@@ -201,7 +202,7 @@ json base(const json& datos, const Momento& m) {
     for (json& p : d["puestos"]) p = conTodo({{"id", ""}, {"nombre", ""}, {"serie", ""}}, p);
     for (json& a : d["avisos"]) a = conTodo({{"id", ""}, {"texto", ""}, {"desdeMs", 0}, {"hastaMs", 0}, {"urgente", false}}, a);
     for (json& p : d["pantallas"])
-        p = conTodo({{"id", ""}, {"nombre", ""}, {"muestra", "listas"}, {"listas", json::array()}, {"vivo", ""}, {"segundos", 12}}, p);
+        p = conTodo({{"id", ""}, {"nombre", ""}, {"muestra", "listas"}, {"listas", json::array()}, {"vivo", ""}, {"segundos", 12}, {"fotos", json::array()}, {"voz", false}}, p);
     for (json& l : d["listas"]) {
         l = conTodo({{"id", ""}, {"titulo", ""}, {"horario", nullptr}, {"items", json::array()}}, l);
         for (json& i : l["items"]) {
@@ -634,7 +635,7 @@ json resolver(const json& datos, const std::string& accion, const json& argument
         return listo((*p)["id"]);
     }
     if (accion == "pantalla") {
-        json* p = elegir(d["pantallas"], {{"id", ""}, {"nombre", ""}, {"muestra", "listas"}, {"listas", json::array()}, {"vivo", ""}, {"segundos", 12}},
+        json* p = elegir(d["pantallas"], {{"id", ""}, {"nombre", ""}, {"muestra", "listas"}, {"listas", json::array()}, {"vivo", ""}, {"segundos", 12}, {"fotos", json::array()}, {"voz", false}},
                          'p', "nombre");
         if (p == nullptr) return falla(noEsta(id));
         escribirTextos(*p, args, {"nombre", "vivo"});
@@ -653,6 +654,18 @@ json resolver(const json& datos, const std::string& accion, const json& argument
             }
             (*p)["listas"] = ids;
         }
+        if (args.contains("fotos")) {
+            // El nombre que dio subirImagen: un archivo suelto de la página, nunca una ruta ni otra dirección.
+            static const std::regex kFoto(R"([A-Za-z0-9][A-Za-z0-9_-]{0,100}\.(png|webp|jpg|jpeg|svg))");
+            json fotos = json::array();
+            for (const json& x : args["fotos"]) {
+                if (!x.is_string() || !std::regex_match(x.get<std::string>(), kFoto)) return falla(traducir("oficio", "Esa foto no está en la página."));
+                fotos.push_back(x);
+            }
+            if (fotos.size() > 30) return falla(traducir("oficio", "Hasta 30 fotos por pantalla."));
+            (*p)["fotos"] = fotos;
+        }
+        if (args.contains("voz")) (*p)["voz"] = args["voz"].is_boolean() && args["voz"].get<bool>();
         if (args.contains("segundos")) (*p)["segundos"] = std::clamp<std::int64_t>(numero(args, "segundos", 12), 5, 600);
         if (texto(*p, "muestra") == "vivo" && texto(*p, "vivo").rfind("https://", 0) != 0)
             return falla(traducir("oficio", "Para un vivo hace falta su enlace, que empieza con https://."));
@@ -823,7 +836,7 @@ json acciones() {
         {"lista", "id (para cambiarla), titulo, horario: {dias: [1=lunes … 7=domingo], desde, hasta} o null (siempre), guardada: true para armarla sin que se vea en ningún lado (queda en privado.guardadas) y false para mostrarla"},
         {"importar", "texto: un producto por renglón con su precio al final, «# Título» empieza otra lista; lista (dónde). Pegarlo de nuevo cambia los precios"},
         {"aviso", "id (para cambiarlo), texto, urgente (ocupa la pantalla), desdeDia, desdeHora, hastaDia, hastaHora"},
-        {"pantalla", "id (para cambiarla), nombre (el lugar), muestra: listas | turnos | avisos | vivo, listas: [ids] (sin ellas, todas), vivo (enlace https de YouTube o de un video), segundos (cada hoja)"},
+        {"pantalla", "id (para cambiarla), nombre (el lugar), muestra: listas | turnos | avisos | vivo, listas: [ids] (sin ellas, todas), vivo (enlace https de YouTube o de un video), segundos (cada hoja), fotos: [archivos de la página] que pasan entre las listas o los avisos, voz: true para que diga el turno"},
         {"puesto", "id (para cambiarlo), nombre (Caja, Consultorio 2), serie (la letra de sus turnos)"},
         {"turno_siguiente", "puesto; llama al que sigue y suena"},
         {"turno_repetir", "vuelve a sonar"},

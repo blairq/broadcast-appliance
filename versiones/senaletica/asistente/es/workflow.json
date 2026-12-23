@@ -140,16 +140,15 @@
         },
         {
           "id": "fotos",
-          "nombre": "Mostrar fotos o videos propios en una pantalla enchufada",
+          "nombre": "Mostrar fotos o videos propios",
           "quien": [
             "instalador"
           ],
-          "pantalla": "Pantallas",
-          "que": "Las fotos y los videos guardados en la computadora se ven en una pantalla enchufada a ella, en el orden que se elija. Las teles con navegador muestran listas, turnos, avisos o un video de YouTube.",
-          "toca": "En «Preparar», «Videos e imágenes» para sumarlos; en el trabajo, «Imágenes y videos» para pasarlos.",
-          "comprueba": "La pantalla enchufada muestra la foto entera, sin bordes cortados.",
-          "resultado": "Las fotos de la casa, en la pantalla de la entrada.",
-          "falta": "Mezclar una foto o un video guardado en la computadora con las listas, en una tele con navegador."
+          "pantalla": "Trabajo",
+          "que": "En una tele con navegador, las fotos del local pasan entre una hoja de precios y la siguiente. Los videos guardados se ven en una pantalla enchufada a la computadora, en el orden que se elija.",
+          "toca": "En «Teles», «Qué muestra» y «Agregar fotos». Para los videos, «Videos e imágenes» en «Preparar» y después «Imágenes y videos» en el trabajo.",
+          "comprueba": "La foto se ve entera, sin bordes cortados, y el precio vuelve enseguida.",
+          "resultado": "Las tartas de la casa, entre los precios de la vidriera."
         },
         {
           "id": "arranque",
@@ -292,7 +291,7 @@
           "pantalla": "Trabajo",
           "que": "Elegir una vez desde dónde se llama y después usar siempre el mismo botón. En la pantalla van números, nunca nombres.",
           "toca": "«Llamar al siguiente». Si no vino, «Otra vez».",
-          "comprueba": "Suena y la tele muestra el número y a dónde ir.",
+          "comprueba": "Suena y la tele muestra el número y a dónde ir. Con «Decir el turno en voz alta» prendido en esa tele, además lo dice.",
           "resultado": "Cada persona sabe cuándo y a dónde."
         },
         {
@@ -495,11 +494,10 @@
             "encargado"
           ],
           "pantalla": "Trabajo",
-          "que": "Cada local tiene su computadora y anda solo aunque se corte internet. Desde casa se abre el mostrador de cada uno en el teléfono, con el acceso desde internet prendido.",
-          "toca": "El mostrador de cada local: precios, avisos y teles.",
-          "comprueba": "Cada mostrador muestra arriba el nombre de su local y si alguna tele no contesta.",
-          "resultado": "Los cuatro locales al día sin viajar.",
-          "falta": "Un cambio que se haga una vez y llegue a todos los locales: hoy se repite en cada uno."
+          "que": "Cada local tiene su computadora y anda solo aunque se corte internet. Desde casa se abre el mostrador de cada uno en el teléfono, con el acceso desde internet prendido. Para cambiar un precio en todos a la vez, los locales leen una misma planilla compartida.",
+          "toca": "La planilla compartida para los precios de todos («Puesta en marcha», «Conectar una planilla», una vez por local). El mostrador de cada local para lo que es solo de ese.",
+          "comprueba": "A los dos minutos, el precio nuevo está en las teles de los cuatro. Cada mostrador muestra arriba el nombre de su local y si alguna tele no contesta.",
+          "resultado": "Los cuatro locales al día con un solo cambio y sin viajar."
         }
       ]
     }

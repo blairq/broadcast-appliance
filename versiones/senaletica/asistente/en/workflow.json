@@ -140,16 +140,15 @@
         },
         {
           "id": "fotos",
-          "nombre": "Show your own photos or videos on a plugged-in screen",
+          "nombre": "Show your own photos or videos",
           "quien": [
             "instalador"
           ],
-          "pantalla": "Screens",
-          "que": "Photos and videos saved on the computer show on a screen plugged into it, in the order you choose. TVs with a browser show lists, numbers, notices or a YouTube video.",
-          "toca": "In “Prepare”, “Videos and images” to add them; at work, “Images and videos” to play them.",
-          "comprueba": "The plugged-in screen shows the whole photo, with no cut edges.",
-          "resultado": "Your own photos, on the screen at the entrance.",
-          "falta": "Mixing a photo or video saved on the computer with the lists, on a TV with a browser."
+          "pantalla": "Work",
+          "que": "On a TV with a browser, your photos appear between one page of prices and the next. Saved videos show on a screen plugged into the computer, in the order you choose.",
+          "toca": "In “TVs”, “What it shows” and “Add photos”. For videos, “Videos and images” in “Prepare” and then “Images and videos” at work.",
+          "comprueba": "The whole photo shows, with no cut edges, and the price is back right after.",
+          "resultado": "Your own cakes, between the prices in the window."
         },
         {
           "id": "arranque",
@@ -292,7 +291,7 @@
           "pantalla": "Work",
           "que": "Choose once where you call from and then always use the same button. The screen shows numbers, never names.",
           "toca": "“Call the next one”. If nobody comes, “Again”.",
-          "comprueba": "It chimes and the TV shows the number and where to go.",
+          "comprueba": "It chimes and the TV shows the number and where to go. With “Say the number out loud” turned on for that TV, it also says it.",
           "resultado": "Everyone knows when and where."
         },
         {
@@ -495,11 +494,10 @@
             "encargado"
           ],
           "pantalla": "Work",
-          "que": "Each place has its own computer and works by itself even without internet. From home, open the counter page of each one on your phone, with access from the internet turned on.",
-          "toca": "The counter page of each place: prices, notices and TVs.",
-          "comprueba": "Each page shows the name of its place at the top and whether a TV is not answering.",
-          "resultado": "All four places up to date without travelling.",
-          "falta": "A change made once that reaches every place: today it is repeated in each one."
+          "que": "Each place has its own computer and works by itself even without internet. From home, open the counter page of each one on your phone, with access from the internet turned on. To change a price in all of them at once, the places read the same shared sheet.",
+          "toca": "The shared sheet for everyone's prices (“Setup”, “Connect a sheet”, once per place). The counter page of each place for what belongs only to it.",
+          "comprueba": "After two minutes, the new price is on the TVs of all four. Each page shows the name of its place at the top and whether a TV is not answering.",
+          "resultado": "All four places up to date with a single change and without travelling."
         }
       ]
     }

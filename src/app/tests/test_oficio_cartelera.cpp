@@ -193,6 +193,12 @@ void pantallas() {
     CHECK(c.vista(m)["privado"]["faltan"].size() == 2, "Bebidas no está en ninguna tele");
     CHECK(!c.hacer("pantalla", {{"nombre", "Fondo"}, {"muestra", "vivo"}, {"vivo", "youtube"}}, m), "un vivo sin enlace");
     CHECK(!c.hacer("pantalla", {{"nombre", "Fondo"}, {"listas", {"Cena"}}}, m), "una lista que no está");
+    const std::string tele = c.datos["pantallas"][0]["id"];
+    CHECK(c.hacer("pantalla", {{"id", tele}, {"fotos", {"logo-a1b2.webp", "logo-c3.png"}}, {"voz", true}}, m), "fotos del local y el turno hablado");
+    CHECK(c.datos["pantallas"][0]["fotos"].size() == 2 && c.datos["pantallas"][0]["voz"] == true, "quedan en esa tele");
+    for (const char* mala : {"../clave.png", "https://x.com/a.png", "a.html", "", "a/b.png"})
+        CHECK(!c.hacer("pantalla", {{"id", tele}, {"fotos", {mala}}}, m), "una foto es un archivo de la página, nada más");
+    CHECK(c.hacer("pantalla", {{"id", tele}, {"segundos", 20}}, m) && c.datos["pantallas"][0]["fotos"].size() == 2, "cambiar otra cosa no las saca");
     CHECK(c.hacer("quitar", {{"id", "l1"}}, m) && c.datos["pantallas"][0]["listas"].empty(), "quitar una lista la saca de las teles");
     CHECK(c.hacer("mover", {{"id", c.datos["listas"][0]["items"][0]["id"]}, {"lugar", 99}}, m), "mover más allá del final no rompe nada");
     CHECK(!c.hacer("quitar", {{"id", ""}}, m) && !c.hacer("volar", json::object(), m), "lo que no existe se dice");
