@@ -276,45 +276,92 @@ Llevar una sesión, una comisión, una audiencia o un acto de gobierno según su
 - **Votar:** El voto de cada banca sobre el dibujo del recinto.
 - **Publicar:** Cómo votó cada banca, punto por punto, en la página.
 
-## OurWorship: una celebración, de las lecturas al enlace para las familias
+## OurWorship: una celebración, de los días antes al video para las familias
 
-Acompañar la celebración con las letras, las lecturas y las cámaras, sin distraer a nadie. [El prompt](../../versiones/iglesias/asistente/es/prompt.md).
+Acompañar la celebración con las letras, las lecturas y las cámaras, sin distraer a nadie ni interrumpir un silencio. [El prompt](../../versiones/iglesias/asistente/es/prompt.md).
 
-- **Quien preside:** Decide el orden y las lecturas. Durante la celebración no mira el programa.
-- **Música:** Elige las canciones y pasa las letras.
-- **Voluntario:** Maneja el programa. Muchas veces es otra persona cada semana.
+- **Voluntario:** Llega veinte minutos antes y maneja solo las letras, las cámaras y la transmisión.
+- **Reemplazante:** Viene cuando falta el voluntario, a veces por primera vez. Sigue la lista de «Probar».
+- **Quien preside:** Decide el orden, las lecturas y los silencios. Durante la celebración no mira el programa.
+- **Quien dirige la música:** Elige los cantos y puede repetir una estrofa sin avisar.
+- **Quien lee:** Lee en público. Necesita saber qué lee y cuándo.
+- **Secretaría:** Carga los avisos, los horarios y cómo colaborar.
+- **La familia:** Pide el enlace de un casamiento, un bautismo o una despedida, y después el video.
+- **Quien la sigue desde su casa:** Mira y reza desde el celular o la tele, a veces desde la cama.
 
-### Antes
+### Días antes
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 1. Elegir la celebración | Voluntario, Quien preside | Inicio | Elegir misa, culto, casamiento u otra, o repetir la de la semana pasada, y decir el día y la hora. | Un proyecto con los momentos en orden. |
-| 2. Cargar las lecturas | Quien preside, Voluntario | Preparar | Sumar las lecturas del día y comprobarlas con quien preside. | Las lecturas correctas, en orden. |
-| 3. Ordenar las canciones | Música, Voluntario | Música | Poner las canciones en orden y revisar cada letra, estrofa por estrofa. | Las letras listas, sin errores. |
-| 4. Probar cámaras y sonido | Voluntario | Probar | Escuchar el ambón, el coro y la música, y mirar cada cámara. | Se entiende lo que se lee y la música no satura. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 1. Empezar o repetir una celebración | Voluntario, Quien preside | Inicio | Elegir una plantilla la primera vez, o repetir la de la semana pasada. Decir cómo le dicen ustedes: misa, culto, reunión, servicio. | Un proyecto con sus cámaras, sus momentos y sus letras. | «Empezar una celebración». Para repetir: «Preparar», «Duplicar» en la de la semana pasada y ponerle la fecha nueva. | Arriba de la pantalla de trabajo se lee el nombre con la fecha de esta semana. |
+| 2. Acordar el orden y los silencios | Quien preside, Voluntario | Música | Preguntar qué va primero, dónde hay un silencio y qué parte no se transmite. Cargarlo en ese orden. | El orden de hoy completo, con los silencios marcados. | «Sumar un momento». En los silencios, tildar «Es un momento de silencio». Las flechas cambian el orden. | Leído de arriba abajo con quien preside, no falta nada. |
+| 3. Cargar las lecturas y quién lee | Quien preside, Quien lee | Música | Copiar cada texto del libro o la traducción que usan. Escribir la cita y quién lee. Pasarle la lectura a esa persona. | En pantalla sale primero quién lee y después el texto, de a poco. | «Sumar una lectura», pegar el texto y «Guardar». | Quien preside leyó la cita y el comienzo en la pantalla, y son los que eligió. |
+| 4. Poner los cantos | Quien dirige la música, Voluntario | Música | Sumar los que ya están guardados. Los nuevos se pegan una sola vez y quedan para todas las semanas. | Las letras cortadas por estrofa, en el orden en que se cantan. | «Sumar a hoy» en un canto guardado, o «Canto nuevo», pegar la letra con un renglón vacío entre estrofas y «Guardar y sumar a hoy». | No aparece ningún «Sin letra cargada», y quien dirige la música leyó la letra: es la versión que cantan ellos. |
+| 5. Anotar los permisos de la música | Quien dirige la música, Secretaría | Música | Ver qué cantos tienen dueño y si la comunidad tiene licencia para cantarlos, mostrarlos y transmitirlos: son tres permisos distintos. También una grabación que suena de fondo tiene dueño. | Se sabe antes qué canto puede hacer que la plataforma silencie o corte el video. | «Editar» en el canto y «Permiso para cantarlo y transmitirlo». «Mostrar la letra en la página», solo con permiso. | No queda ningún «Sin permiso anotado», o decidieron juntos qué hacer con ese canto. |
+| 6. Conectar el canal de la comunidad | Voluntario, Secretaría | Salir en vivo | Se hace una sola vez, con la cuenta de la comunidad y no con la de una persona. En YouTube hay que pedir antes la habilitación para transmitir en youtube.com/features. | El programa puede armar los vivos en el canal. | «Salir en vivo», «+ YouTube» y «Conectar». También «Conectar» en «El vivo». Se abre el navegador y ahí se acepta. | Al lado de la cuenta se lee el nombre del canal. La primera habilitación de YouTube puede tardar hasta 24 horas: por eso se hace días antes. |
+| 7. Armar el vivo de esta semana | Voluntario | Salir en vivo | La primera vez se cargan el nombre, el día y la hora de siempre. Después, cada semana se arma con la fecha que toca. Armarlo no transmite nada. | El vivo existe en el canal con la fecha de esta semana y el enlace se puede mandar. | En «El vivo»: «La de todas las semanas», «Armar el vivo» y «Copiar el enlace». Con «Armarlo solo cada semana» no hace falta volver. Desde «Salir en vivo» se elige otro o se crea uno suelto. | Dice «El vivo está listo» con el día y la hora. En «Salir en vivo» aparece tildado. |
+| 8. Un casamiento, un bautismo o una despedida | Voluntario, La familia | El vivo | Hablar con la familia: quién lo puede ver, si queda grabado y cuánto tiempo. Se arma con enlace privado, en YouTube: Facebook no tiene. | Un vivo que no aparece en el canal, y la familia tiene el enlace. | «Una fecha única», el nombre, el día y la hora. En «Quién puede verlo», «Solo con el enlace». «Armar el vivo» y «Copiar el enlace». | El enlace abre en otro celular, y el vivo no se ve entrando al canal. |
+| 9. Cargar los avisos y los horarios | Secretaría | El vivo | Poner al día la página que siguen desde su casa: avisos, próximas celebraciones, dirección y cómo colaborar. | Una sola página con el vivo, lo que se canta, los avisos y los horarios. | «Sumar» en cada lista. Al salir de un campo queda guardado. «Copiar el enlace» o «Mostrar el QR» para la cartelera. | «Verla» la abre en el navegador con lo que se cargó. |
+| 10. Dejar todo listo para el reemplazante | Voluntario, Reemplazante | Probar | Escribir a quién llamar. Mostrarle una vez dónde se enchufa y por dónde se prende. El resto está en la lista. | Quien venga puede hacerlo sin ayuda. | «Probar», abajo de todo: «A quién llamar». | El reemplazante contó en voz alta la lista, sin preguntar. |
+
+### La hora antes
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 11. Seguir la lista de antes de empezar | Reemplazante, Voluntario | Probar | Ir de arriba abajo. Lo del círculo lo revisa el programa; lo del cuadrado se tilda a mano. Cada punto dice qué hacer si falla. | No queda nada para adivinar cuando empieza. | «Probar» y cada cuadrado de la lista. | Arriba dice «Está todo. Podés empezar.». |
+| 12. Probar el sonido mientras ensaya el coro | Voluntario, Quien dirige la música | Probar | Escuchar a quien preside, a quien lee y al coro, uno por vez. El coro ensayando es la prueba: después no hay otra. | Se entiende lo que se lee y el canto no satura. | En «Sonido», la barra de cada micrófono. Que suba y no llegue al rojo. | Con auriculares se entiende cada palabra. |
+| 13. Acomodar las dos cámaras | Voluntario | Probar | Una general, que sirva siempre, y otra más cerca. Preguntar a quién no mostrar. | Dos tomas quietas y una a la que volver cuando hay duda. | Tocar cada escena y mirar «Lo que se ve». | Cada escena muestra la cámara que dice, sin nadie de los que pidieron no salir. |
+| 14. Confirmar los cambios de último momento | Quien preside, Voluntario | Música | Preguntarle a quien preside si cambió algo: una lectura, quien lee, un canto menos. | El orden de la pantalla es el que va a pasar. | «Editar» para cambiar, «✕» para quitar, las flechas para mover. | Quien preside lo confirmó. |
+| 15. Probar antes de que haya público | Voluntario, Reemplazante | Salir en vivo | Mirar que el vivo sea el de hoy y que haya internet, por cable si se puede. Grabar un minuto del ensayo y escucharlo. | Imagen, sonido y vivo correctos antes de salir. | «Salir en vivo» para ver adónde sale, y «Grabar» para el minuto de prueba. | La grabación se ve y se oye bien, y está tildado solo el vivo de hoy. |
+| 16. Empezar la señal con la placa de espera | Voluntario, Reemplazante | Salir en vivo | Diez minutos antes. Quien la sigue desde su casa entra y ve que está en el lugar correcto. Cerrar los micrófonos: la placa tapa la imagen, no el sonido, y se oiría lo que se habla. | El vivo está abierto y muestra «Ya empezamos». | «Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal». | En el celular se ve la placa y no se oye nada. Llega con unos segundos de atraso: es normal. |
 
 ### Durante
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 5. Empezar | Voluntario | Trabajo | Salir al aire unos minutos antes, con música o una imagen quieta. | Los que miran desde su casa llegan a tiempo. |
-| 6. Pasar letras y lecturas | Voluntario | Trabajo | Mostrar cada estrofa un instante antes de que se cante y cada lectura con quien la lee. | Todos pueden seguir y cantar. |
-| 7. Acompañar con las cámaras | Voluntario | Trabajo | Cambiar de cámara despacio. En la consagración, la oración o los votos, dejar una sola, quieta y sin rótulos. | Una transmisión que no distrae. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 17. Empezar de verdad | Voluntario, Reemplazante | Salir en vivo | Cuando quien preside se acerca: cámara general, micrófonos abiertos y sacar la placa. Tiene que quedar grabando. | En las casas se ve y se oye desde la primera palabra. | «Salir en vivo» y «Empezar de verdad». | Arriba, el botón cuenta el tiempo en rojo y el de al lado dice que graba. En el celular, con auriculares, se oye. |
+| 18. Pasar las letras | Voluntario, Quien dirige la música | Trabajo | Mostrar la estrofa un instante antes de que se cante. Al terminar el canto, el mismo botón limpia la pantalla: nunca salta solo al canto siguiente. | Todos pueden cantar sin buscar el papel. | «Sigue», que dice qué viene, o la tecla AvPág de un pasador de láminas. | La estrofa que se ve queda marcada en la lista. |
+| 19. Acompañar una lectura | Quien lee, Voluntario | Trabajo | Primero sale quién lee y la cita, con la cámara en esa persona. Después el texto, de a unas frases, al ritmo de quien lee. | Se puede leer y escuchar a la vez. | «Sigue», una vez por parte. | El texto en pantalla no se adelanta a la voz. |
+| 20. Cuidar un silencio | Voluntario, Reemplazante, Quien preside | Trabajo | Cámara quieta, pantalla limpia y las manos lejos del teclado. El silencio lo termina quien preside, no el programa. | No aparece nada en pantalla y los avisos de la computadora no suenan. | «Silencio». Para terminarlo, el mismo botón. Un silencio marcado en el orden empieza al llegar. | El botón queda lleno y dice «En silencio». Las letras quedan apagadas hasta terminarlo. |
+| 21. Cambiar de cámara despacio | Voluntario | Trabajo | Pocas veces y en un cambio de momento. Nunca de cerca a quien llora, a quien reza ni a un chico. | Una transmisión que no distrae. | La escena, abajo del programa. | «Se ve» dice, arriba, la escena que elegiste. |
+| 22. Seguirla desde casa | Quien la sigue desde su casa | El vivo | Abrir el enlace, sin instalar nada ni tener cuenta. Agrandar la letra si hace falta y seguir lo que se lee y se canta. | Quien está enfermo o lejos reza a la par. | El enlace que llegó por mensaje, o el QR. | En la página se ve el video y, abajo, el momento en que van. |
+| 23. Mirar que siga saliendo | Voluntario | Salir en vivo | Entre un momento y otro, nunca en un silencio: mirar el color del botón de arriba y el celular. | Un problema se ve antes de que llame alguien. | El botón «En vivo», que muestra cómo va cada lugar. | El botón está rojo, no amarillo. |
 
-### Después
+### Si algo se complica
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 8. Terminar | Voluntario | Terminar | Dejar la despedida unos segundos y cortar la transmisión y la grabación. | La grabación completa. |
-| 9. Compartir con las familias | Voluntario | Terminar | Pasar el enlace de la grabación. En un casamiento o un bautismo, solo a los invitados. | Quien no pudo ir la puede ver. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué se ve | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|---|
+| 24. Repiten una estrofa sin avisar | Voluntario, Quien dirige la música | Trabajo | Volver a ella con un toque y seguir. Si vuelven al estribillo, después el programa sigue en la estrofa que tocaba. Si te perdiste, sacá la letra: es mejor que una equivocada. | La letra vuelve a ir con el canto. | Cantan otra vez lo mismo, o se saltean una estrofa. | «Repetir estrofa», «Estribillo», o la estrofa en la lista. «Quitar la letra» si hay duda. | Lo marcado en la lista es lo que se está cantando. |
+| 25. Cambian una lectura o un canto en el momento | Quien preside, Voluntario | Trabajo | No buscar el texto apurado. Dejar la pantalla limpia y la cámara en quien lee: se escucha igual. Después seguir con lo que venga, tocándolo en la lista. | La celebración no espera al programa. | Quien lee empieza con otro texto que el cargado. | «Quitar la letra» y, después, la parte que sigue en la lista. | En pantalla no queda el texto que ya no va. |
+| 26. Un silencio que nadie avisó | Reemplazante, Voluntario | Trabajo | Tocar «Silencio» y nada más. No cambiar de cámara ni arreglar otra cosa hasta que vuelvan a hablar. | Nada lo interrumpe. | Todos callan y no sabés por qué. | «Silencio». | El botón dice «En silencio». |
+| 27. Se ve pero no se oye | Voluntario, Reemplazante | Probar | Mirar si se mueve la barra del micrófono. Si no se mueve, es el micrófono: pila o cable. Si se mueve, está callado en «Sonido» o el celular está en silencio. | Vuelve el sonido sin cortar el vivo. | Alguien escribe que no escucha. | «Preparar», «Probar» y, en «Sonido», el parlante del micrófono. | En el celular, con auriculares, se entiende. |
+| 28. Una cámara se queda sin imagen | Voluntario, Reemplazante | Trabajo | Pasar a la otra y quedarse ahí. Arreglar la que falló en un canto, no en una oración. | La transmisión sigue con una sola cámara. | La imagen queda negra o congelada. | La escena de la otra cámara. Después, el cable y el botón de encendido de la que falló. | En «Lo que se ve» hay imagen. |
+| 29. Se corta la transmisión | Voluntario, Reemplazante | Salir en vivo | No cortar ni volver a empezar: el programa se conecta solo y la grabación sigue en la computadora. Revisar el cable. Si pasan unos minutos, usar el internet del celular y avisar por el grupo de la comunidad. | Vuelve en el mismo enlace, y la celebración queda completa en la grabación. | El botón «En vivo» se pone amarillo y dice «Reconectando», o avisan que no se ve. | Nada al principio. Si hay que explicar, la placa «Dificultades técnicas» en «Salir en vivo». | El botón vuelve a rojo y en el celular se ve otra vez. |
+| 30. La plataforma silencia o corta por la música | Voluntario, Quien dirige la música | Salir en vivo | El programa no puede saberlo: se ve en YouTube Studio o en el celular. Si silencia un canto, seguir. Si corta el vivo, seguir grabando y subir el video después sin ese canto. No abrir otro vivo con la misma música. | La celebración queda grabada aunque la plataforma la corte. | En el celular no se oye un canto, o dice que el video no está disponible, y acá todo parece normal. | El celular. En YouTube Studio, «Derechos de autor». | Arriba sigue diciendo que graba. |
+| 31. Tocaste algo y no sabés qué pasó | Reemplazante | Trabajo | Respirar: nada de lo que hay en esta pantalla borra la celebración. Volver a la cámara general y tocar «Silencio» para limpiar la pantalla. Después, llamar a quien figura en «Probar». | En las casas se ve la imagen general, sin nada raro. | Apareció algo que no esperabas. | La escena general y «Silencio». | En «Lo que se ve» está la cámara general, limpia. |
 
-**Al final queda:** La celebración transmitida y grabada, y un enlace para quien no pudo ir.
+### El cierre
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 32. Despedir y terminar el vivo | Voluntario, Reemplazante | Salir en vivo | Dejar que termine el último canto. Cerrar los micrófonos antes que nada: la gente se queda conversando. Poner la placa, esperar quince segundos y recién ahí terminar. Parar la grabación al final. | El vivo cerrado, la grabación guardada y ninguna conversación publicada. | «Salir en vivo», «Poner la placa» y después «Terminar». Por último, el botón «Graba», que para la grabación. | El botón vuelve a decir «Salir en vivo» y el celular muestra que terminó. |
+| 33. Comprobar la grabación y dejar todo como estaba | Voluntario, Reemplazante | Terminar | Abrir el video y mirar el principio y el final. Dejar pilas cargando, cables en su lugar y una línea para el próximo si algo anduvo mal. | La copia propia está sana antes de apagar. | «Terminar» y, en «Grabación y transmisión», la carpeta de grabaciones. | El video se abre, se oye y dura lo que duró la celebración. |
+
+### Días después
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 34. Revisar lo que quedó publicado | Voluntario, Secretaría | Salir en vivo | Abrir el video en el canal: quién lo puede ver, si hay un aviso por la música y si quedó una conversación al principio o al final. | El video queda como corresponde, o se retira. | El enlace del vivo, en el navegador. Los avisos por música están en YouTube Studio. | El enlace se abre desde otra cuenta. Uno privado no aparece en el canal. |
+| 35. Darle el video a la familia | La familia, Voluntario | Terminar | Mandar el enlace a quien lo pidió. Si quieren guardarlo, pasarles el archivo de la grabación. Preguntar si lo dejan publicado y hasta cuándo. | La familia lo tiene, y queda publicado solo lo que ella quiere. | El enlace del vivo o el archivo de la carpeta de grabaciones. | La familia contestó que lo pudo abrir. |
+| 36. Sumarla a la página | Secretaría | Terminar | Agregar el video a las celebraciones para volver a ver, sacar los avisos viejos y cargar las próximas fechas. Un casamiento o una despedida no va acá. | Quien no pudo conectarse la encuentra en el mismo enlace de siempre. | En «Página para compartir», «Celebraciones para volver a ver»: ya trae el nombre y el enlace. «Sumar». | En la página aparece con su fecha y se abre. |
+| 37. Guardar lo aprendido | Voluntario, Reemplazante, Quien dirige la música | Preparar | Hablar cinco minutos: qué estrofa faltó, dónde hubo un silencio sin marcar, qué costó. Corregirlo ahora, en el proyecto que se va a repetir. | La semana que viene empieza mejor que esta. | «Preparar» y «Duplicar», para la semana que viene. «Editar» en el canto que tenía un error. | El proyecto nuevo ya tiene la fecha y las correcciones. |
+
+**Al final queda:** La celebración transmitida y grabada, con su página para seguirla, y el video en manos de quien no pudo ir.
 
 **Lo que la ventana todavía no hace:**
 
-- **Cargar las lecturas:** Un panel de lecturas del día por fecha. Hoy se las pedís al asistente, que dice de dónde salieron.
-- **Ordenar las canciones:** Un cancionero guardado, para no cargar la misma letra cada semana.
-- **Compartir con las familias:** La hoja de la celebración, con letras y lecturas, en la página.
+- **Cargar las lecturas y quién lee:** Las lecturas del día no vienen incluidas: cada comunidad usa su calendario y su traducción. El asistente las busca y dice de dónde salieron.
+- **Darle el video a la familia:** Cortar un pedazo, como los votos o el bautismo, desde esta pantalla. Hoy se hace con un programa de edición.
 
 ## OurClass: una clase, de la planificación al que faltó
 
@@ -400,43 +447,95 @@ Dar una clase a los que están en el aula y a los que están en su casa, sin mos
 - **Dejarle la clase al que faltó:** La página publicada con la computadora apagada: hoy funciona mientras la del docente esté prendida. Y un archivo de video por tema: hoy es uno solo, con el minuto de cada uno.
 - **Repetir la clase para otro curso:** Una copia para otro curso que deje afuera sola las grabaciones, las preguntas y la lista: «Duplicar» copia todo.
 
-## OurMeet: una reunión, de la invitación a los acuerdos
+## OurMeet: una reunión, de la invitación a quién hace qué
 
-Que los de la mesa y los que están lejos trabajen juntos, y que lo acordado no se pierda. [El prompt](../../versiones/reuniones/asistente/es/prompt.md).
+Que los de la mesa y los que están lejos trabajen juntos, que se termine a hora y que nadie se vaya sin saber qué le toca. [El prompt](../../versiones/reuniones/asistente/es/prompt.md).
 
-- **Organizador:** Convoca, comparte el enlace y maneja el programa.
-- **Participante:** Está en la mesa o entra con el enlace.
+- **Quien organiza:** Coordina el equipo, convoca, lleva los temas y maneja el programa.
+- **Quien toma nota:** Escribe en el momento qué se decidió, quién lo hace y para cuándo. En una reunión chica es la misma persona que organiza.
+- **Quien se conecta a distancia:** Entra con el enlace desde su casa, la calle o el auto detenido.
+- **Quien viene diez minutos:** Entra para un solo tema y se va.
+- **Invitado de afuera:** Un cliente o proveedor. No instala nada y no conoce el programa.
+- **Quien necesita leer lo que se dice:** Una persona sorda o en un lugar donde no puede escuchar.
+- **Quien no pudo venir:** Quiere saber en dos minutos qué se decidió y qué le toca.
 
-### Antes
+### Días antes
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 1. Elegir la reunión | Organizador | Inicio | Elegir reunión chica, sala y remotos, directorio o presentación a un cliente, y decir fecha, hora y temas. | Un proyecto con los temas y su tiempo. |
-| 2. Sumar los documentos | Organizador | Preparar | Cargar la minuta anterior, los números y lo que se va a mostrar. | Los documentos a mano, cada uno en su tema. |
-| 3. Pasar el enlace | Organizador | Invitar | Mandar el enlace a cada persona con el día y la hora. | Todos saben cuándo es y por dónde entrar. |
-| 4. Probar la sala | Organizador | Probar | Mirar la cámara y comprobar que los remotos no se escuchen con eco. | La sala lista antes de que llegue la gente. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 1. Elegir la reunión | Quien organiza | Inicio | Abrir la de la última vez si es la misma reunión, o empezar una con la plantilla que se parece: chica, sala y remotos, directorio o presentar a un cliente. | La reunión abierta, con sus escenas armadas. | La reunión en «Tus reuniones», o una plantilla. | Arriba se lee el nombre de la reunión de hoy, no el de otra. |
+| 2. Arrancar con lo que quedó | Quien organiza, Quien toma nota | Terminar | Si la reunión se repite, cerrar la anterior. Las tareas sin hacer pasan solas y lo que quedó sin resolver vuelve como tema. | Nadie tiene que buscar la minuta de la semana pasada. | «Terminar» y «Preparar la próxima». | En «Lo que se acuerda» están las tareas sin hacer, y en «Temas», lo que no se resolvió. |
+| 3. Escribir los temas con su tiempo | Quien organiza | Preparar | Un tema por línea, con los minutos y quién lo lleva: «Presupuesto - 10 min - Laura». Primero lo que necesita una decisión. Dejar cinco minutos para el cierre. | La lista ordenada, con su tiempo y su responsable. | El cuadro de «Temas», «Usar estos temas» y las flechas para ordenar. | El total de minutos entra en la hora que pediste. |
+| 4. Sumar lo que hay que leer antes | Quien organiza | Preparar | Cargar los números, la propuesta o el contrato. Lo que no tiene que ver todo el que recibe el enlace, no se carga. | Los documentos quedan en la página de la reunión y listos para mostrar. | «Documentos». | El documento se abre y es la última versión. |
+| 5. Abrir la entrada desde afuera | Quien organiza | Invitar | Si alguien se conecta desde otro lugar, prender el acceso por internet. Se hace antes de mandar el enlace, porque el enlace cambia. | El enlace anda desde cualquier lugar. | «Que entren desde afuera». | Desaparece el aviso de que anda solo en tu red. Abrilo en un teléfono con los datos móviles, sin el wifi. |
+| 6. Mandar un solo enlace | Quien organiza, Invitado de afuera | Invitar | Poner el día y la hora, sumar a cada persona con su correo y mandar la invitación. Ya dice los temas, que no hay que instalar nada y que puede grabarse. | Cada uno tiene en un mensaje cuándo es, por dónde entra y qué se va a tratar. | «Sumar» por cada persona. Después, «Escribir el correo» o «Copiar la invitación». | Mandátela a vos y abrila en el teléfono: tiene que pedir tu nombre y nada más. |
+| 7. Mirar los temas y agendar | Quien se conecta a distancia, Quien viene diez minutos, Invitado de afuera | Invitar | Abrir la página de la reunión, leer lo marcado y ver a qué hora es cada tema. El que viene para uno solo ya sabe cuándo entrar. | Llegan sabiendo de qué se habla. | El segundo enlace de la invitación y «Agendar la reunión». | La página muestra la lista de temas con su hora. Si dice «Reunión privada», el enlace se cortó al copiarlo. |
+| 8. Preparar los subtítulos | Quien organiza, Quien necesita leer lo que se dice | Trabajo | Si alguien necesita leer, pedirle al asistente que ponga subtítulos y probarlos con el micrófono de la sala. Mandar también los documentos antes. | Lo que se dice aparece escrito en la imagen, para todos. | El cuadro de abajo: «Poné subtítulos de lo que se dice en la sala». | Hablá desde la punta de la mesa: la frase tiene que aparecer completa. Preguntale a quien los usa si el tamaño le sirve. |
+| 9. Solo si se transmite: decidirlo y avisar | Quien organiza | Transmitir | Una reunión no sale a internet. Si hace falta (una presentación abierta, un anuncio a toda la empresa), decidir quién la va a ver, avisar a todos los que participan y pedir en la plataforma el servidor y la clave. | Todos aceptaron salir, y el destino está cargado. | «Transmitir», «Salir en vivo» y «+ Otro (servidor y clave)». | El destino aparece en la lista. En la plataforma, el vivo no está en público si no lo decidieron así. |
+
+### Una hora antes
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 10. Preparar la sala | Quien organiza | Probar | Encender la tele, elegir la cámara y el micrófono de la mesa y sentarse en el lugar más lejano a hablar. Dejar un solo micrófono y un solo parlante abiertos en la sala: dos hacen eco. | Los de afuera ven a toda la mesa y la escuchan. | «Cámaras y fuentes» y «Sonido». | En la imagen entran todas las sillas, y el nivel de sonido se mueve cuando hablás desde la punta. |
+| 11. Probar con alguien de afuera | Quien organiza, Quien se conecta a distancia | Invitar | Entrar con el teléfono, o pedirle a uno de los que están lejos que entre cinco minutos antes, y hablar con él. | Se sabe antes de empezar si alguien no escucha. | El enlace de la invitación y «Admitir». | Vos lo escuchás, él te escucha, y no se oye a sí mismo repetido. |
+| 12. Dejar listo lo que se va a mostrar | Quien organiza | Reunión | Abrir el documento en la página que hace falta y cerrar en la computadora lo que no tiene que verse. | El documento aparece con un toque. | «PDF» y «Escenas». | Desde la otra punta de la mesa se leen los números. |
+| 13. Solo si se transmite: empezar con la placa | Quien organiza | Salir en vivo | Diez minutos antes, empezar la señal con la placa de espera y los micrófonos cerrados. La placa tapa la imagen, no el sonido. | El público ve la placa y nadie escucha la charla previa. | «Empezar con la placa de espera» y «Empezar la señal». | En un teléfono se ve la placa y no se oye nada. |
 
 ### Durante
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 5. Dejar entrar | Organizador | Invitar | Aceptar a los que esperan. En una reunión reservada, comprobar quién es cada uno. | Está quien tiene que estar. |
-| 6. Tratar los temas | Organizador, Participante | Trabajo | Empezar, pasar de tema y mostrar a quien habla, el documento o la pantalla compartida. | Cada tema tratado, en su tiempo. |
-| 7. Anotar los acuerdos | Organizador | Trabajo | Decir en cada tema qué se decidió, quién lo hace y para cuándo. | La lista de acuerdos. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 14. Dejar entrar | Quien organiza, Quien se conecta a distancia, Invitado de afuera | Trabajo | Admitir a los que esperan mirando el nombre. Si hay alguien que no reconocés, preguntar antes. Saludar al de afuera y decirle quiénes están. | Está quien tiene que estar, y nadie más. | «Admitir», en «A distancia». | Los nombres de «A distancia» son los que invitaste. |
+| 15. Avisar y grabar | Quien organiza, Quien se conecta a distancia, Invitado de afuera | Trabajo | Preguntar en voz alta si alguien no quiere que se grabe. Recién entonces, grabar. Si alguien no quiere, no se graba: la minuta alcanza. | Todos saben que se graba, los de la sala y los de afuera. | «Grabar». | El botón cuenta el tiempo. El que entró por el enlace ve arriba «Se está grabando». |
+| 16. Empezar con el primer tema | Quien organiza | Trabajo | Decir a qué hora se termina y arrancar. | El primer tema queda marcado y corre su tiempo. | «Empezar la reunión». | Arriba de los temas se lee «Termina a las…». |
+| 17. Llevar cada tema a tiempo | Quien organiza | Trabajo | Cuando faltan dos minutos, pedir la decisión. Si hace falta más, sumar cinco y decir de qué tema salen. Si no se puede decidir hoy, anotarlo sin resolver. | Los temas importantes no se quedan sin tiempo. | «Siguiente tema» o «+5 min». | La hora de «Termina a las…» sigue siendo la que prometiste. |
+| 18. Anotar en el momento | Quien toma nota, Quien organiza | Trabajo | Antes de pasar de tema, leer en voz alta lo acordado: qué, quién y para cuándo. Si nadie dice «yo», todavía no hay acuerdo. | Cada tarea con una persona y una fecha. | «Tarea», «Decisión» o «Sin resolver», el nombre, la fecha y «Anotar». | Ninguna línea dice «falta quién» ni «falta fecha». |
+| 19. Dar la palabra a los de lejos | Quien organiza, Quien se conecta a distancia | Reunión | En cada tema, preguntar primero a los que están a distancia: son los que no pueden interrumpir. Si todos quieren hablar, usar la lista. | Los de lejos opinan tanto como los de la mesa. | «Uso de la palabra». El que está lejos levanta la mano en su pantalla. | Al cerrar cada tema habló al menos una persona de afuera. |
+| 20. Mostrar de qué se habla | Quien organiza, Quien se conecta a distancia, Quien necesita leer lo que se dice | Trabajo | Pasar al documento cuando se habla de un número y volver a las caras cuando se discute. Decir en voz alta qué se está mostrando. | Todos miran lo mismo. | La escena, en la tira de abajo. | La escena marcada es la que querías, y el de lejos confirma que la lee. |
+| 21. Tratar el tema de quien se va | Quien viene diez minutos, Quien organiza | Trabajo | Cuando llega, saltar a su tema, contarle en una frase dónde están y anotar su decisión antes de que se vaya. | Decide en diez minutos y la reunión sigue donde estaba. | «Tratar» en su tema. Al terminar, «Volver» en el que quedó a medias. | Su decisión quedó anotada, y el otro tema retomó con el tiempo que le quedaba. |
+| 22. Hablar algo sin el invitado de afuera | Quien organiza | Trabajo | Despedir al cliente antes de hablar de precios o de personas, y dejar de grabar. | Lo reservado queda entre los que corresponden. | El cuadro de abajo: «Sacá de la reunión a» y el nombre. Para cortar la grabación, el mismo botón de «Grabar». | En «A distancia» ya no está su cara, y el botón vuelve a decir «Grabar». |
+| 23. Solo si se transmite: empezar de verdad | Quien organiza, Quien se conecta a distancia, Invitado de afuera | Salir en vivo | Decir «estamos saliendo», poner la escena, abrir los micrófonos y sacar la placa. Si aparece algo reservado, volver a poner la placa y cerrar los micrófonos. | Se ve lo que decidieron mostrar. | «Empezar de verdad». Para tapar, «Poner la placa». | Los que entraron por el enlace leen arriba que se transmite en vivo. |
+
+### Imprevistos
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué se ve | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|---|
+| 24. Alguien no puede entrar | Quien se conecta a distancia, Invitado de afuera, Quien organiza | Invitar | Pedirle que abra el enlace completo en Chrome, Edge, Firefox o Safari, y no dentro de otra aplicación. Si el enlace no abre nada, mirar si está prendido el acceso desde afuera. Mientras tanto, que llame por teléfono. | Entra, o al menos escucha. | Avisa que el enlace no abre o que le pide un PIN. | «Copiar solo el enlace» para mandárselo otra vez. | Su nombre aparece en «Quién espera». |
+| 25. No se escucha a alguien | Quien organiza, Quien se conecta a distancia | Probar | Mirar si su nivel se mueve. Si no se mueve, el problema es su micrófono: que lo prenda en la barra de abajo o dé permiso en el navegador. Si se mueve, está cerrado en «Sonido». | Se lo escucha sin parar la reunión. | Mueve la boca y no se oye. | «Sonido». | Dice una frase y la mesa la repite. |
+| 26. Hay eco o un chillido | Quien organiza, Quien se conecta a distancia | Probar | Bajar el parlante de la sala. Si en la mesa hay otra computadora o un teléfono conectado a la reunión, cerrarle el micrófono y el sonido. A los de lejos, pedirles auriculares. | Se escucha una sola vez. | Alguien se escucha a sí mismo. | «Sonido». | El de lejos habla y no se oye repetido. |
+| 27. Se corta uno que está lejos | Quien se conecta a distancia, Quien organiza | Trabajo | No cerrar la página: vuelve sola a su lugar. En la calle, apagar la cámara y seguir solo con voz. Si no vuelve, tratar otro tema y dejar el suyo para después. | No se pierde su tema ni su lugar. | Su imagen se congela o desaparece. | Él, el botón de la cámara. Vos, «Tratar» en otro tema. | Vuelve a aparecer en «A distancia». |
+| 28. Espera alguien que no invitaste | Quien organiza | Invitar | No admitirlo. Preguntar en la mesa si alguien reenvió el enlace. Si nadie lo conoce, rechazarlo. | Nadie escucha lo que no le toca. | Aparece en la espera un nombre que no está en tu lista. | «Rechazar», en «Quién espera». | No está en «A distancia». |
+| 29. Se anotó algo mal | Quien toma nota, Quien organiza | Trabajo | Tocar la línea, corregirla y guardar. Si se borró un acuerdo sin querer, pedirle al asistente que deshaga lo último. | La minuta dice lo que se acordó de verdad. | Alguien dice «eso no fue lo que dijimos». | La línea y «Guardar». | Se lee en voz alta y nadie corrige. |
+| 30. Salió en vivo sin querer | Quien organiza | Salir en vivo | Terminar la transmisión enseguida, no solo poner la placa. Después, entrar a la plataforma y borrar o poner en privado lo que quedó. Avisar a los que estaban. | Deja de verse afuera. | Alguien ve la reunión en internet, o arriba dice «En vivo» y nadie lo decidió. | «Terminar». | El enlace del vivo, abierto en otro teléfono, ya no muestra la reunión. |
+
+### Cierre
+
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 31. Leer lo acordado antes de levantarse | Quien toma nota, Quien organiza, Quien se conecta a distancia | Trabajo | En los últimos cinco minutos, leer cada tarea con su nombre y su fecha. Cada uno dice «sí» o la corrige ahí. | Nadie se va sin saber quién hace qué. | La lista «Lo que se acuerda». | No queda ningún «sin completar» arriba de la lista. |
+| 32. Terminar | Quien organiza | Trabajo | Agradecer, cerrar el último tema y terminar. La grabación se corta y se abre la minuta. | La grabación guardada y la minuta a la vista. | «Cerrar el tema» y después «Terminar». | El botón vuelve a decir «Grabar». |
+| 33. Mandar la minuta antes de salir de la sala | Quien toma nota, Quien organiza | Terminar | Completar lo que falte y mandarla en caliente: a todos la entera y, a cada uno, lo suyo. | A cada uno le llega lo que le toca, con su fecha. | «Copiar la minuta» o «Escribir el correo». Abajo, «Correo» en cada persona. | No aparece el recuadro «Antes de mandarla, completá…». El correo está en tus enviados. |
+| 34. Solo si se transmite: cortar antes de seguir hablando | Quien organiza | Salir en vivo | Despedirse, poner la placa, cerrar los micrófonos, esperar quince segundos y terminar. Recién entonces seguir conversando. | Nadie de afuera escucha lo que se habla después. | «Poner la placa» y «Terminar». | El teléfono muestra que el vivo terminó. |
 
 ### Después
 
-| Paso | Quién | Pantalla | Qué se hace | Qué queda |
-|---|---|---|---|---|
-| 8. Cortar la grabación | Organizador | Terminar | Terminar y comprobar que el archivo se guardó. | La grabación, si se decidió grabar. |
-| 9. Repartir la minuta | Organizador | Terminar | Pedirle la minuta al asistente, corregirla y mandarla con los documentos. | Todos tienen lo acordado por escrito. |
+| Paso | Quién | Pantalla | Qué se hace | Qué queda | Qué toca | Cómo sabe que salió bien |
+|---|---|---|---|---|---|---|
+| 35. Ponerse al día en dos minutos | Quien no pudo venir | Terminar | Abrir la página de la reunión y tocar su nombre. Ve lo suyo, lo que se decidió y lo que quedó sin resolver. | Sabe qué le toca sin llamar a nadie. | El enlace de la página, en la invitación o en la minuta. | Puede decir su tarea y su fecha. |
+| 36. Escuchar solo la parte que hace falta | Quien no pudo venir, Quien organiza | Terminar | Si se grabó, la minuta dice en qué minuto de la grabación se anotó cada cosa. Ir un poco antes de ese minuto. | No hay que mirar una hora de video para entender una decisión. | El minuto entre corchetes, en la minuta. | En ese minuto se está hablando de ese tema. |
+| 37. Seguir las tareas | Quien organiza, Quien toma nota | Trabajo | A mitad de semana, abrir la reunión, tildar lo hecho y preguntar por lo que vence. | A la próxima reunión llega solo lo que falta. | El cuadrito de cada tarea. | La página de la reunión muestra tachado lo hecho. |
+| 38. Decidir qué se guarda | Quien organiza | Terminar | Acordar quién puede ver la grabación y hasta cuándo se guarda. Una charla con un cliente o de personal no se deja para siempre. | No queda dando vueltas un video que nadie necesita. | La carpeta de grabaciones, en la computadora. | En la carpeta están solo las grabaciones que decidieron guardar. |
 
-**Al final queda:** La reunión grabada, si se quiere, y una minuta con acuerdos, responsables y fechas.
+**Al final queda:** Una minuta con decisiones, tareas con persona y fecha, y lo que quedó sin resolver, en manos de cada uno. La grabación, solo si todos estuvieron de acuerdo.
 
 **Lo que la ventana todavía no hace:**
 
-- **Tratar los temas:** Cargar la lista de temas en la ventana: hoy los temas son los bloques del guion que arma el asistente.
-- **Anotar los acuerdos:** Una pieza para anotar acuerdos con responsable y fecha. Hoy se los dictás al asistente, que los suma a la minuta.
+- **Mandar un solo enlace:** El programa no manda los correos solo: abre tu programa de correo con el mensaje escrito.
+- **Preparar los subtítulos:** Un botón propio para prender y apagar los subtítulos: hoy se piden al asistente.
+- **Solo si se transmite: decidirlo y avisar:** Crear el vivo desde acá con la cuenta de YouTube, Twitch o Facebook: esta versión no trae esas cuentas.
+- **Mandar la minuta antes de salir de la sala:** El envío automático a cada persona: hoy se abre tu programa de correo con cada mensaje escrito.
+- **Escuchar solo la parte que hace falta:** Compartir la grabación desde el programa: hoy el archivo queda en tu computadora y lo compartís vos.
 
 ## OurSigns: las pantallas de un lugar, del cartel al cambio de todos los días
 
