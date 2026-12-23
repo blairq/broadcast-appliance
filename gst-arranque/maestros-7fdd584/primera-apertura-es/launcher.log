@@ -1,0 +1,12 @@
+2026-12-23T16:26:53.402 INFO | datos | code=0 | Config -> Configuraciones/Principal
+2026-12-23T16:26:53.404 INFO | launcher | code=0 | raíz del bundle: D:\ba-prueba-rendimiento\our\maestros
+2026-12-23T16:26:53.404 INFO | energia | code=0 | sin suspender el sistema, sin apagar la pantalla (powercfg /requests)
+2026-12-23T16:26:53.521 INFO | integrity | code=0 | integridad OK antes de arrancar (10442 archivos, 0 leídos, 10442 para leer en el fondo)
+2026-12-23T16:26:53.521 INFO | health | code=0 | BA.Health listo con 4 slots
+2026-12-23T16:26:53.623 INFO | child | code=0 | lanzado 'B' pid=27480
+2026-12-23T16:26:53.680 INFO | child | code=0 | lanzado 'A' pid=25528
+2026-12-23T16:27:27.021 INFO | sup | code=0 | A salió limpiamente (código 0); cierre ordenado
+2026-12-23T16:27:27.022 INFO | sup | code=0 | cierre ordenado: A primero (corta la emisión), después los emisores y B
+2026-12-23T16:27:27.023 INFO | control | code=0 | shutdown enviado por 'control.gateway' [orden=***]
+2026-12-23T16:27:28.685 INFO | sup | code=0 | B cerró por el canal de control
+2026-12-23T16:27:28.685 INFO | sup | code=0 | clean_shutdown marcado

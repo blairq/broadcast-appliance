@@ -1,0 +1,12 @@
+2026-12-23T16:27:51.977 INFO | datos | code=0 | Config -> Configuraciones/Principal
+2026-12-23T16:27:51.980 INFO | launcher | code=0 | bundle root: D:\ba-prueba-rendimiento\our\maestros
+2026-12-23T16:27:51.980 INFO | energia | code=0 | no system suspend, screen stays on (powercfg /requests)
+2026-12-23T16:27:52.037 INFO | integrity | code=0 | integrity OK before starting (10442 files, 0 read, 10442 to read in the background)
+2026-12-23T16:27:52.037 INFO | health | code=0 | BA.Health ready with 4 slots
+2026-12-23T16:27:52.045 INFO | child | code=0 | launched 'B' pid=10236
+2026-12-23T16:27:52.057 INFO | child | code=0 | launched 'A' pid=25088
+2026-12-23T16:28:13.236 INFO | sup | code=0 | A exited cleanly (code 0); orderly shutdown
+2026-12-23T16:28:13.237 INFO | sup | code=0 | orderly shutdown: A first (cuts the output), then the emitters and B
+2026-12-23T16:28:13.239 INFO | control | code=0 | shutdown sent via 'control.gateway' [orden=***]
+2026-12-23T16:28:14.834 INFO | sup | code=0 | B closed via the control channel
+2026-12-23T16:28:14.834 INFO | sup | code=0 | clean_shutdown marked
