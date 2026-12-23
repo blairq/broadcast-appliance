@@ -5,6 +5,7 @@
 // desde acá se le dice cuál es: la página corta queda esperando y el programa la manda a la suya.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -147,15 +148,21 @@ BloqueCartelera {
         property var t: null
         property string muestra: "listas"
         property var listas: []
+        property var fotos: []
+        property bool voz: false
+        /// Las fotos que se están preparando para la tele (se achican en segundo plano).
+        property var subiendo: []
         function abrir(x) {
             t = x
+            subiendo = []; fotos = x ? Array.from(x.fotos || []) : []; voz = !!x && x.voz === true
             nombreTele.text = x ? x.nombre : ""; muestra = x ? x.muestra : "listas"
             listas = x ? Array.from(x.listas) : []; vivo.text = x ? x.vivo : ""; segundos.text = String(x ? x.segundos : 12)
             open(); if (!x) nombreTele.enfocar()
         }
         titulo: t ? t.nombre : qsTr("Una tele nueva")
         hace: () => {
-            const era = t, e = raiz.hacer("pantalla", Object.assign(t ? { id: t.id } : {}, { nombre: nombreTele.text, muestra: muestra, segundos: Number(segundos.text) || 12 },
+            if (subiendo.length) { Studio.notify(qsTr("Esperá un momento: se están preparando las fotos."), "error"); return "fotos" }
+            const era = t, e = raiz.hacer("pantalla", Object.assign(t ? { id: t.id } : {}, { nombre: nombreTele.text, muestra: muestra, segundos: Number(segundos.text) || 12, fotos: fotos, voz: voz },
                                      muestra === "listas" ? { listas: listas } : {}, muestra === "vivo" ? { vivo: vivo.text.trim() } : {}))
             // Recién agregada, lo que sigue es ponerla.
             if (e === "" && !era) Qt.callLater(() => { const ts = raiz.teles; if (ts.length) poner.abrir(ts[ts.length - 1]) })
@@ -186,10 +193,75 @@ BloqueCartelera {
                 }
             }
         }
+        RowLayout {
+            visible: que.muestra === "listas" || que.muestra === "avisos"
+            Layout.fillWidth: true
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+                   text: que.fotos.length === 0 ? qsTr("Tus fotos pueden pasar entre una hoja y otra.") : qsTr("Estas fotos pasan entre una hoja y otra. Tocá una para sacarla.") }
+            GlassButton { implicitHeight: 38; letra: 14; icon: "+"; text: que.subiendo.length ? qsTr("Preparando…") : qsTr("Agregar fotos"); enabled: que.fotos.length < 30 && que.subiendo.length === 0; onClicked: elegirFotos.open() }
+        }
+        Flow {
+            visible: que.fotos.length > 0 && (que.muestra === "listas" || que.muestra === "avisos")
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: que.fotos
+                delegate: Rectangle {
+                    id: foto
+                    required property string modelData
+                    required property int index
+                    width: 124; height: 70; radius: Theme.redondeo(8); clip: true
+                    color: Theme.panel
+                    border { width: activeFocus || sobre.containsMouse ? 3 : 1; color: activeFocus || sobre.containsMouse ? Theme.live : Theme.glassBorder }
+                    Image { anchors { fill: parent; margins: 3 } asynchronous: true; fillMode: Image.PreserveAspectFit; sourceSize.width: 248
+                            source: raiz.carpetaWeb ? "file:///" + raiz.carpetaWeb.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/").replace("%3A", ":") + "/" + encodeURIComponent(foto.modelData) : "" }
+                    function sacar() { que.fotos = que.fotos.filter((_, n) => n !== index) }
+                    MouseArea { id: sobre; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: foto.sacar() }
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Sacar la foto %1").arg(index + 1)
+                    Accessible.onPressAction: sacar()
+                    Keys.onReturnPressed: sacar()
+                }
+            }
+        }
+        CheckBox {
+            visible: que.muestra === "turnos"
+            text: qsTr("Decir el turno en voz alta"); font { family: Theme.font; pixelSize: 15 } checked: que.voz; onToggled: que.voz = checked
+        }
+        Text { visible: que.muestra === "turnos" && que.voz; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+               text: qsTr("Después del timbre, la tele dice el número y a dónde ir. Algunos televisores no saben hablar: en esos suena solo el timbre.") }
         CampoCartelera { id: vivo; visible: que.muestra === "vivo"; nombre: qsTr("Enlace"); placeholderText: "https://www.youtube.com/watch?v=…"
-                         ayuda: qsTr("De un video o un vivo de YouTube. Arranca sin sonido. Necesita internet: si se corta, la tele vuelve a los precios.") }
+                         ayuda: qsTr("De un video o un vivo de YouTube. Arranca sin sonido. Necesita internet: si se corta, la tele vuelve a los precios. El enlace queda a la vista de quien abra la página: no pongas uno oculto.") }
         CampoCartelera { id: segundos; visible: que.muestra !== "vivo"; nombre: qsTr("Segundos que queda cada hoja") }
         GlassButton { visible: que.t !== null; text: qsTr("Quitar esta tele"); onClicked: { raiz.hacer("quitar", { id: que.t.id }); que.close() } }
+    }
+
+    readonly property var webVm: Studio.evento.webVm
+    readonly property string carpetaWeb: (webVm && webVm.web || {}).carpeta || ""
+    FileDialog {
+        id: elegirFotos
+        title: qsTr("Las fotos para esta tele")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Imágenes (*.jpg *.jpeg *.png *.webp)")]
+        onAccepted: {
+            // Un nombre por foto: con el mismo, la nueva reemplazaría a la anterior.
+            const lote = "tele-" + Date.now().toString(36) + "-"
+            Array.from(selectedFiles).slice(0, 30 - que.fotos.length).forEach((f, n) => {
+                que.subiendo = que.subiendo.concat([lote + n])
+                raiz.webVm.subirImagenWeb(f.toString(), lote + n, 1920)
+            })
+        }
+    }
+    Connections {
+        target: raiz.webVm
+        ignoreUnknownSignals: true
+        function onImagenWebLista(i) {
+            if (!que.subiendo.includes(i.nombre)) return
+            que.subiendo = que.subiendo.filter(x => x !== i.nombre)
+            if (i.error) Studio.notify(i.error, "error")
+            else que.fotos = que.fotos.concat([i.archivo])
+        }
     }
 
     // --- Ponerla en el aparato --------------------------------------------------------------------------

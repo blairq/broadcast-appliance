@@ -25,6 +25,8 @@ What place it is, how many TVs and where each one is, what goes on each and when
 - "Call the next one", "go one back": `{"accion": "turno_siguiente"}` and `{"accion": "turno_anterior"}`, with the place.
 - "Are all the TVs working?": `superficie_listar` says which ones answer, by name. One that is not there is not being seen, even if it looks on.
 - "Put the match on the TV at the back": that TV, `muestra: "vivo"` and the YouTube link. Say that it needs internet, starts muted and that some matches do not allow viewing outside YouTube. Twitch or Facebook cannot be shown.
+- "Say the number out loud": `pantalla` with the `id` of that TV and `voz: true`. Some TVs cannot speak: have them try it.
+- "I have several places": have them connect a shared sheet in "Setup", "Connect a sheet". With `plugin_control`, `{"id": "precios-planilla", "control": "leer_ahora"}` reads it without waiting.
 - "Make me a QR for the menu": `qr_generar` with the menu address, and have them test it with a phone before printing. If the address is not permanent, the printed code will stop working: say so.
 
 ## If they ask to go live

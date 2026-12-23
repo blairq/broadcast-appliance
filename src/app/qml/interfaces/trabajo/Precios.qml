@@ -12,16 +12,18 @@ BloqueCartelera {
     property string firma: ""
     property bool escribiendo: false
     readonly property var prueba: v ? v.privado.prueba : null
+    /// Las que se ven y, al final, las guardadas (se arman sin que salgan en ningún lado).
+    readonly property var listas: v ? Array.from(v.listas).concat(Array.from(v.privado.guardadas || [])) : []
     dato: v && v.privado.faltan.length > 0 ? qsTr("Falta completar: %1").arg(v.privado.faltan.length) : ""
 
     /// Las listas y sus productos, un renglón cada uno. No se rehace mientras alguien escribe un precio.
     function armar() {
         if (escribiendo) return
         const f = [], q = busca.text.trim().toLowerCase()
-        for (const l of v ? Array.from(v.listas) : []) {
+        for (const l of listas) {
             const items = Array.from(l.items).filter(i => i.nombre.toLowerCase().includes(q))
             if (q !== "" && items.length === 0) continue
-            f.push({ lista: true, id: l.id, titulo: l.titulo, horario: l.horario, ahora: Array.from(v.privado.ahora).includes(l.id) })
+            f.push({ lista: true, id: l.id, titulo: l.titulo, horario: l.horario, guardada: l.guardada === true, ahora: Array.from(v.privado.ahora).includes(l.id) })
             items.forEach((i, n) => f.push(Object.assign({ lugar: n }, i)))
         }
         const t = JSON.stringify(f)
@@ -31,7 +33,7 @@ BloqueCartelera {
         filas = f
         tabla.contentY = Math.min(y, Math.max(0, tabla.contentHeight - tabla.height))
     }
-    onVChanged: armar()
+    onListasChanged: armar()
     onEscribiendoChanged: Qt.callLater(armar)
     Component.onCompleted: armar()
 
@@ -39,7 +41,7 @@ BloqueCartelera {
         id: herramientas
         Layout.fillWidth: true
         spacing: 8
-        visible: raiz.v !== null && raiz.v.listas.length > 0
+        visible: raiz.listas.length > 0
         TextField {
             id: busca
             /// Lo que dejan los botones; en una ventana chica, un renglón para él.
@@ -126,10 +128,10 @@ BloqueCartelera {
                 spacing: 10
                 Text { text: fila.d.titulo || ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.Bold } }
                 Rectangle {
-                    visible: fila.d.ahora === true && !!fila.d.horario
+                    visible: fila.d.guardada === true || (fila.d.ahora === true && !!fila.d.horario)
                     implicitWidth: ya.implicitWidth + 16; implicitHeight: 24; radius: Theme.redondeo(7)
                     color: Theme.destacado
-                    Text { id: ya; anchors.centerIn: parent; text: qsTr("Se ve ahora"); color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
+                    Text { id: ya; anchors.centerIn: parent; text: fila.d.guardada ? qsTr("Guardada, no se ve") : qsTr("Se ve ahora"); color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
                 }
                 Text { Layout.fillWidth: true; elide: Text.ElideRight; text: raiz.horario(fila.d.horario) || qsTr("Todo el día"); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
                 GlassButton { text: qsTr("Agregar"); icon: "+"; onClicked: hojaItem.abrir(null, fila.d.id) }
@@ -222,12 +224,12 @@ BloqueCartelera {
         hace: () => { const e = raiz.hacer("importar", { texto: pegado.text }); if (e === "") pegado.clear(); return e }
         onOpened: pegado.forceActiveFocus()
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
-               text: qsTr("Un producto por renglón, con el precio al final. Un renglón que empieza con # es el título de una lista. Si la pegás otra vez, cambia los precios y no repite nada.") }
+               text: qsTr("Un producto por renglón, con el precio al final. El título de una lista va en su renglón, con dos puntos al final. Si la pegás otra vez, cambia los precios y no repite nada.") }
         ScrollView {
             Layout.fillWidth: true; Layout.preferredHeight: 260
             TextArea {
                 id: pegado
-                placeholderText: qsTr("# Desayuno\nCafé con leche $ 3.200\nMedialuna $ 900")
+                placeholderText: qsTr("Desayuno:\nCafé con leche $ 3.200\nMedialuna $ 900")
                 color: Theme.text; placeholderTextColor: Theme.textDim
                 font { family: Theme.font; pixelSize: 15 }
                 background: Rectangle { radius: Theme.redondeo(10); color: Theme.panel; border.color: Theme.glassBorder }
@@ -243,10 +245,11 @@ BloqueCartelera {
             const h = l ? l.horario : null
             desdeLista.text = h ? h.desde : ""; hastaLista.text = h ? h.hasta : ""
             diasLista.elegidos = h ? Array.from(h.dias) : []
+            guardada.checked = l ? l.guardada === true : false
             open(); tituloLista.enfocar()
         }
         titulo: lista ? qsTr("Título y horario") : qsTr("Lista nueva")
-        hace: () => raiz.hacer("lista", Object.assign(lista ? { id: lista.id } : {}, { titulo: tituloLista.text,
+        hace: () => raiz.hacer("lista", Object.assign(lista ? { id: lista.id } : {}, { titulo: tituloLista.text, guardada: guardada.checked,
             horario: desdeLista.text || hastaLista.text || diasLista.elegidos.length ? { dias: diasLista.elegidos, desde: desdeLista.text.trim(), hasta: hastaLista.text.trim() } : null }))
         CampoCartelera { id: tituloLista; nombre: qsTr("Título"); placeholderText: qsTr("Desayuno"); onAceptado: hojaLista.probar() }
         RowLayout {
@@ -256,7 +259,8 @@ BloqueCartelera {
         }
         ElegirDias { id: diasLista }
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
-               text: qsTr("Aparece y se va sola a esa hora en cada tele. Sin horas, se ve todo el día.") }
+               text: qsTr("Aparece y se va sola a esa hora en cada tele. Sin horas, se ve todo el día. La carta del cliente las muestra todas.") }
+        CheckBox { id: guardada; text: qsTr("Guardarla sin mostrarla, para terminar de armarla"); font { family: Theme.font; pixelSize: 15 } }
         GlassButton { visible: hojaLista.lista !== null; text: qsTr("Quitar esta lista y sus productos"); onClicked: { raiz.hacer("quitar", { id: hojaLista.lista.id }); hojaLista.close() } }
     }
     HojaCartelera {
@@ -310,7 +314,7 @@ BloqueCartelera {
             const n = Number(porciento.text.replace(",", ".").replace("%", ""))
             const a = { porcentaje: n * (rebaja.checked ? -1 : 1), probar: true }
             if (redondeo.currentValue !== "") a.redondeo = Number(redondeo.currentValue)
-            if (cual.currentIndex > 0) a.listas = [raiz.v.listas[cual.currentIndex - 1].id]
+            if (cual.currentIndex > 0) a.listas = [raiz.listas[cual.currentIndex - 1].id]
             return raiz.hacer("ajustar", a)
         }
         CampoCartelera { id: porciento; nombre: qsTr("¿Cuánto por ciento?"); text: "5"; onAceptado: ajuste.probar() }
@@ -324,7 +328,7 @@ BloqueCartelera {
             }
             ColumnLayout {
                 Text { text: qsTr("En"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
-                ComboBox { id: cual; Layout.fillWidth: true; implicitHeight: 42; font.pixelSize: 15; model: [qsTr("Todas las listas")].concat(raiz.v ? Array.from(raiz.v.listas).map(l => l.titulo) : []) }
+                ComboBox { id: cual; Layout.fillWidth: true; implicitHeight: 42; font.pixelSize: 15; model: [qsTr("Todas las listas")].concat(raiz.listas.map(l => l.titulo)) }
             }
         }
     }

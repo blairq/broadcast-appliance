@@ -8,12 +8,14 @@ mientras atendés, y las pantallas lo siguen en segundos.
 
 - **Cargar tus precios una sola vez.** Pegás la lista como la tengas. Después cambiás uno, o subís todos un
   porcentaje y ves cómo quedan antes de confirmar.
+- **Cambiar los precios de todos tus locales de una vez.** Los tenés en una planilla compartida y cada local los toma
+  solo.
 - **Dejar que los horarios vayan solos.** El desayuno se va a las 12 y entra el almuerzo. Un precio nuevo puede
   empezar mañana a las 8.
 - **Marcar lo que se terminó.** Figura agotado hoy y mañana vuelve solo.
 - **Avisar algo en todas las pantallas.** «Hoy cerramos a las 14». Se saca solo cuando vos digas.
-- **Llamar turnos con sonido.** Un número y a dónde ir, bien grande. Nunca un nombre.
-- **Mostrar algo distinto en cada pantalla.** Las listas en el mostrador, los turnos en la espera, un video o un
+- **Llamar turnos con sonido.** Un número y a dónde ir, bien grande, y también en voz alta. Nunca un nombre.
+- **Mostrar algo distinto en cada pantalla.** Las listas y tus fotos en el mostrador, los turnos en la espera, un video o un
   vivo de YouTube en el salón.
 - **Enterarte si una tele no contesta.** Aparece en rojo en la computadora y en el teléfono.
 - **Usar los televisores que ya tenés.** Con su navegador, con un Chromecast o enchufados a la computadora.
