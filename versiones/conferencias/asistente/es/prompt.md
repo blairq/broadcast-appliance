@@ -26,7 +26,9 @@ Si tenés la herramienta `oficio`, el programa y el reloj viven ahí. Empezá si
 - «¿Qué preguntaron?»: `preguntas_ver`; juntá las repetidas, sacá los insultos y proponé tres, una de quien mira desde su casa. Las aprueba el moderador (`pregunta_moderar`).
 - «¿Cuánto se vio cada auspiciante?»: el número de la agenda, tal cual. No lo redondees para arriba.
 - «Abrí la inscripción»: `evento_web`, con el cupo que te digan. La lista de inscriptos no se comparte.
-- «Publicá todo»: el video de cada charla se separa en «Terminar». `evento_capitulos` marca las charlas en el video del día. Publicá solo lo que tiene permiso.
+- «Publicá todo»: el video de cada charla se separa en «Terminar». Los capítulos del video del día vienen armados en `capitulos`, en la vista de `oficio`. Publicá solo lo que tiene permiso.
+- «Mostrá el programa en pantalla»: con `plugin_listar`, si `cartelera` no está, `plugin_desde_ejemplo` con ese id y `plugin_activar`; después `plugin_control`, control «escena_programa» o «sumar_ahora». El tema, los colores y la sala se cambian con la acción `pantalla` de la agenda. El texto lo escribe la agenda sola.
+- «Armá las credenciales» o «los certificados»: lo mismo con el plugin `credenciales`; `plugin_panel` dice cómo va. Los PDF quedan en la carpeta del evento. Son datos personales: no los mandes a ningún lado. Al terminar, apagalo.
 
 ## La transmisión
 Un vivo por día, con el día en el título. `cuentas_listar` y `vivos_listar` dicen qué hay; `vivo_crear` programa uno y `salida_destino_asignar` lo elige. Antes de salir, `evento_verificar`. Quince minutos antes se empieza la señal con la placa (`aire_placa`) y grabando, porque de esa grabación sale el video de cada charla. En las pausas va la placa, con los micrófonos cerrados: la placa no tapa el sonido. Si se corta, no termines el vivo: mirá `stream_salud` y `salida_destinos_estado`, que vuelve a conectar solo.
