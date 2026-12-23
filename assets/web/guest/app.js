@@ -57,6 +57,38 @@
     setTimeout(() => el.remove(), 4000);
   }
 
+  // --- Se está grabando o transmitiendo -------------------------------------
+  // Quien entra tiene que saberlo antes de hablar y mientras dure. Lo dice el estado del evento
+  // (`aire`); si la sala no lo informa no se muestra nada, y si no contesta queda lo último.
+  const aire = { grabando: false, transmitiendo: false };
+  const textoAire = (a) => a.grabando && a.transmitiendo ? t("Se graba y sale en vivo")
+    : a.grabando ? t("Se está grabando")
+    : a.transmitiendo ? t("Se está transmitiendo en vivo") : "";
+  function pintarAire(nuevo) {
+    const el = $("aviso-aire");
+    const texto = textoAire(nuevo);
+    if (el.textContent !== texto) el.textContent = texto;
+    el.classList.toggle("hidden", !texto);
+    if (state.admitted) {
+      if (nuevo.grabando && !aire.grabando) toast(t("Empezó la grabación"), "bad");
+      if (nuevo.transmitiendo && !aire.transmitiendo) toast(t("Empezó la transmisión en vivo"), "bad");
+      if (aire.grabando && !nuevo.grabando) toast(t("Terminó la grabación"));
+      if (aire.transmitiendo && !nuevo.transmitiendo) toast(t("Terminó la transmisión en vivo"));
+    }
+    Object.assign(aire, nuevo);
+  }
+  async function mirarAire() {
+    try {
+      const r = await fetch("/api/v1/evento", { cache: "no-store" });
+      if (!r.ok) return;
+      const a = (await r.json()).aire || {};
+      pintarAire({ grabando: a.grabando === true, transmitiendo: a.transmitiendo === true });
+    } catch (e) { /* sin red: queda lo último que se supo */ }
+  }
+  mirarAire();
+  setInterval(mirarAire, 3000);
+  window.addEventListener("ba-idioma", () => pintarAire(Object.assign({}, aire)));
+
   /// Cuanto retener antes de mostrar el retorno (ver ../comun/retardo.js).
   /// 0 = lo menos que el navegador acepte.
   const BUFFER_MS = Math.max(

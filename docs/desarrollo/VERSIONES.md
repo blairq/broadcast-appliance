@@ -45,7 +45,7 @@ dice cómo la usa cada oficio.
 | Tema | Dónde |
 |---|---|
 | El flujo de trabajo y los prompts del asistente | `versiones/<id>/asistente/<idioma>/` y `cmake/version/asistente.cmake` |
-| La página web del evento | `versiones/<id>/web/` y `cmake/version/web.cmake` |
+| La página web del evento ([cómo se hace](../funciones/EVENTO-WEB.md#la-página-propia-de-una-versión)) | `versiones/<id>/web/` y `cmake/version/web.cmake` |
 | La ventana, el inicio y los pasos | `src/app/qml/interfaces/<Oficio>.qml`, `interfaces/trabajo/` e `interfaces/inicio/<Oficio>/` |
 | Los plugins propios | `versiones/<id>/plugins/<plugin>/` y `cmake/version/plugins.cmake` |
 | Las plantillas propias | `versiones/<id>/plantillas/<idioma>/<nombre>/` |

@@ -943,6 +943,18 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
         sendJson(fd, 200, out);
         return;
     }
+    // La página del evento, para mandar o imprimir. Con clave=1 lleva la clave en el fragmento (no
+    // llega a ningún registro): hace falta si la página reserva algo (los acuerdos de una reunión).
+    if (path == "/api/v1/evento-link" && method == "GET") {
+        const auto q = http::parseQuery(query);
+        const bool reservado = eventoTieneReservado(eventoWeb());
+        const bool conClave = reservado && (!q.count("conClave") || http::urlDecode(q.at("conClave")) != "0");
+        json out = enlaceConQr("publico", q.count("target") ? http::urlDecode(q.at("target")) : "local",
+                               conClave ? "/#k=" + claves().publico : std::string("/"));
+        if (out.value("ok", false)) out["conClave"] = conClave;
+        sendJson(fd, 200, out);
+        return;
+    }
     // Lo que no es letra, numero o guion va porcentado: el nombre lo escribe
     // una persona ("TV del hall") y va en una URL.
     const auto porcentar = [](const std::string& s) {

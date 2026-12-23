@@ -1,0 +1,9 @@
+/* Lo escribe tools/web/temas.py con los temas de Maestros.qml: no se edita. */
+@font-face { font-family: "Titulo"; src: url("letras/Baloo2-Bold.ttf"); font-weight: 1 999; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Nunito-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Nunito-Bold.ttf"); font-weight: 700; font-display: swap; }
+:root { --peso-titulo: 700; }
+:root, html[data-tema="recreo"] { --fondo: #ffffff; --tinta: #14213d; --tenue: #51607d; --principal: #1d56c9; --sobre-principal: #ffffff; --acento: #ffc93c; --sobre-acento: #14213d; --tarjeta: #eef3fd; --linea: #d3def5; --fuerte: #1d56c9; --ilustracion: url("img/recreo.jpg"); color-scheme: light; }
+html[data-tema="pizarron"] { --fondo: #0f221d; --tinta: #f1f7f3; --tenue: #a9c2b7; --principal: #17493d; --sobre-principal: #f4fbf7; --acento: #ffd166; --sobre-acento: #1c1a0c; --tarjeta: #17332b; --linea: #2a5145; --fuerte: #ffd166; --ilustracion: url("img/pizarron.jpg"); color-scheme: dark; }
+html[data-tema="cuaderno"] { --fondo: #fffaf0; --tinta: #2a2320; --tenue: #6b5d55; --principal: #c8452f; --sobre-principal: #fff8ef; --acento: #1d4e89; --sobre-acento: #ffffff; --tarjeta: #fbf0df; --linea: #ead9c0; --fuerte: #1d4e89; --ilustracion: url("img/cuaderno.jpg"); color-scheme: light; }
+html[data-tema="noche"] { --fondo: #0e1424; --tinta: #eef2fb; --tenue: #a6b1ca; --principal: #1d2f5e; --sobre-principal: #f2f5fd; --acento: #ffc93c; --sobre-acento: #14213d; --tarjeta: #182138; --linea: #2c3a5e; --fuerte: #ffc93c; --ilustracion: url("img/noche.jpg"); color-scheme: dark; }

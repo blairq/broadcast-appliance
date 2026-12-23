@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es" data-ev="publico">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{titulo}}</title>
+  <meta name="description" content="{{descripcion}}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{titulo}}" />
+  <meta property="og:description" content="{{descripcion}}" />
+  <link rel="stylesheet" href="/evento/_/oficio.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="/evento/_/propio/estilo.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <!-- La página del partido o del torneo: una sola para antes, durante y después. Las secciones se
+       llenan solas con lo que se carga en el programa (pagina.js) y las que no tienen nada no se
+       ven. Se puede agregar contenido propio; lo que lleva data-caja o data-vivo se completa solo. -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/vivo.js" defer></script>
+  <script src="/evento/_/oficio.js" defer></script>
+  <script src="/evento/_/propio/pagina.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido" data-i18n="Saltar al contenido">Saltar al contenido</a>
+  <div class="aviso" data-vivo-si="aviso" data-vivo="aviso" hidden></div>
+
+  <header class="portada">
+    <div class="portada-cabeza">
+      <h1 data-vivo="nombre">{{titulo}}</h1>
+      <p data-parte><span data-caja="cabeza"></span></p>
+    </div>
+    <div class="tablero" data-parte hidden><div data-caja="tablero"></div></div>
+  </header>
+
+  <nav class="indice" aria-label="Secciones" data-i18n-aria-label="Secciones">
+    <a href="#vivo" data-i18n="Ver el partido">Ver el partido</a>
+    <a href="#llave" data-i18n="Llave">Llave</a>
+    <a href="#posiciones" data-i18n="Posiciones">Posiciones</a>
+    <a href="#partidos" data-i18n="Partidos">Partidos</a>
+    <a href="#goleadores" data-i18n="Goleadores">Goleadores</a>
+    <a href="#sede" data-i18n="La cancha">La cancha</a>
+  </nav>
+
+  <main id="contenido">
+    <section id="pronto" hidden><div data-caja="pronto"></div></section>
+
+    <section id="vivo" class="vivo" data-vivo-si="vivos" hidden>
+      <h2 data-i18n="Ver el partido">Ver el partido</h2>
+      <div data-vivo="reproductor"></div>
+      <nav class="plataformas" data-vivo="vivos" aria-label="Verlo en cada plataforma" data-i18n-aria-label="Verlo en cada plataforma"></nav>
+    </section>
+
+    <section id="llave" class="llave" hidden>
+      <div class="con-seguir">
+        <h2 data-i18n="Camino a la final">Camino a la final</h2>
+        <div data-caja="seguir"></div>
+      </div>
+      <div data-caja="llave"></div>
+    </section>
+
+    <section id="posiciones" hidden>
+      <h2 data-i18n="Posiciones">Posiciones</h2>
+      <div class="zonas" data-caja="posiciones"></div>
+    </section>
+
+    <section id="partidos" hidden>
+      <h2 data-i18n="Partidos">Partidos</h2>
+      <div class="jornadas" data-caja="partidos"></div>
+    </section>
+
+    <section id="goleadores" hidden>
+      <h2 data-i18n="Goleadores">Goleadores</h2>
+      <div data-caja="goleadores"></div>
+    </section>
+
+    <section id="avisos" hidden>
+      <h2 data-i18n="Avisos del torneo">Avisos del torneo</h2>
+      <div data-caja="avisos"></div>
+    </section>
+
+    <section id="sede" hidden>
+      <h2 data-i18n="La cancha">La cancha</h2>
+      <div data-caja="sede"></div>
+    </section>
+
+    <section id="anteriores" hidden>
+      <h2 data-i18n="Partidos para volver a ver">Partidos para volver a ver</h2>
+      <div data-caja="anteriores"></div>
+    </section>
+
+    <section id="auspiciantes" hidden>
+      <h2 data-i18n="Nos acompañan">Nos acompañan</h2>
+      <div data-caja="auspiciantes"></div>
+    </section>
+  </main>
+
+  <footer class="pie"><p data-i18n="Los resultados se actualizan solos.">Los resultados se actualizan solos.</p></footer>
+</body>
+</html>

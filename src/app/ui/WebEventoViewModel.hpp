@@ -57,7 +57,8 @@ class WebEventoViewModel : public QObject {
     QVariantMap web() const { return web_; }
     /// Genera el sitio en Web/. No pisa lo que ya existe salvo `sobrescribir`. {escritas, salteadas, error}.
     Q_INVOKABLE QVariantMap generarWeb(bool sobrescribir = false);
-    /// Cambia sitio.json (título, bajada, color, fondo, subdominio, barra…). El error va por la señal del modelo.
+    /// Cambia sitio.json (título, bajada, color, fondo, subdominio, barra…) y, con `info`, la ficha de
+    /// la página (evento/PaginaPropia.hpp: el lugar, los avisos, las próximas fechas…). El error va por la señal del modelo.
     Q_INVOKABLE void setWebSitio(const QVariantMap& campos);
     /// Una página por nombre («portada», «cierre», el id/nombre/número de una sección, o un
     /// .html/.css propio). Leer es del MCP (evento_web).
@@ -103,6 +104,7 @@ class WebEventoViewModel : public QObject {
     int genSitio_ = 0;
     qint64 arranqueMs_ = 0;
     int version_ = 1;
+    bool avisoReglas_ = false; ///< ya se dijo que reglas.json no se puede leer
     QByteArray ultimo_;
     bool armando_ = false, otraVez_ = false; ///< se arma en el fondo, de a uno
     QThreadPool fondo_;                      ///< un hilo; se espera al irse
