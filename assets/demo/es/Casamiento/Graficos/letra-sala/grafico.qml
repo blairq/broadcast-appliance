@@ -88,13 +88,14 @@ Item {
         }
     }
 
+    // Primero se va la de antes: dos letras encimadas no se leen.
     Lamina {
         texto: raiz.otroTexto ? String(raiz.anteriores.texto || "") : ""
         titulo: raiz.otroTexto ? String(raiz.anteriores.titulo || "") : ""
         sigue: raiz.otroTexto ? String(raiz.anteriores.sigue || "") : ""
         visible: raiz.otroTexto
         opacity: 0
-        NumberAnimation on opacity { running: raiz.otroTexto; from: 1; to: 0; duration: 200; easing.type: Easing.InQuad }
+        NumberAnimation on opacity { running: raiz.otroTexto; from: 1; to: 0; duration: 140; easing.type: Easing.InQuad }
     }
     Lamina {
         texto: raiz.texto
@@ -104,7 +105,7 @@ Item {
         opacity: entra ? 0 : 1
         SequentialAnimation on opacity {
             running: raiz.otroTexto || !raiz.cambia
-            PauseAnimation { duration: raiz.otroTexto ? 100 : 200 }
+            PauseAnimation { duration: raiz.otroTexto ? 140 : 200 }
             NumberAnimation { from: 0; to: 1; duration: 250; easing.type: Easing.OutQuad }
         }
     }
