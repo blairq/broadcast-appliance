@@ -224,6 +224,18 @@ button.icon { background: none; border: none; padding: 4px 8px; color: var(--mut
 .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
 
 /* --- Avisos -------------------------------------------------------------- */
+/* Se graba o sale en vivo: arriba de todo, en cualquier paso, y no se puede cerrar. */
+.aviso-aire { position: fixed; inset: 0 0 auto; z-index: 15; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  display: flex; align-items: center; justify-content: center; gap: 9px; background: #b3180e; color: #fff; font-size: 16px; font-weight: 600; line-height: 20px; }
+.aviso-aire::before { content: ""; flex: none; width: 11px; height: 11px; border-radius: 50%; background: #fff; animation: aviso-latido 1.6s infinite; }
+@keyframes aviso-latido { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .aviso-aire::before { animation: none; } }
+/* Lo de abajo le deja su lugar (y los mensajes sueltos no lo tapan). */
+.aviso-aire:not(.hidden) ~ .screen { margin-top: 40px; }
+.aviso-aire:not(.hidden) ~ .screen.wide { min-height: calc(100vh - 72px); }
+.aviso-aire:not(.hidden) ~ .toasts { top: 52px; }
+.aviso-aire:not(.hidden) ~ .chat { max-height: calc(100vh - 88px); }
+
 .toasts { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 20; pointer-events: none; }
 .toast { padding: 10px 16px; border-radius: 12px; background: rgba(20, 20, 24, 0.92); border: 1px solid var(--line); font-size: 14px; box-shadow: var(--shadow); transition: opacity 0.4s, transform 0.4s; }
 .toast.ok { border-color: rgba(52, 211, 153, 0.5); }
