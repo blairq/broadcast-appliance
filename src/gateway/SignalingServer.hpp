@@ -719,6 +719,10 @@ class SignalingServer {
     std::mutex eventoCacheM_;
     std::string eventoCache_, eventoCacheVivos_;
     std::int64_t eventoCacheMs_ = 0;
+    /// ¿El evento publicado tiene algo que se ve solo con la clave del enlace?
+    static bool eventoTieneReservado(const nlohmann::json& evento);
+    /// La clave que trae el enlace de la página (/#k=…): la del público del evento.
+    bool claveDePaginaVale(const std::string& k) const;
     std::pair<std::string, std::string> eventoPublicoCacheado();
     nlohmann::json eventoWeb_ = nlohmann::json::object();
     /// Hay sitio del evento para mostrar (activo y su carpeta existe).
