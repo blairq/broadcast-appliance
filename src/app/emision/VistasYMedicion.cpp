@@ -602,7 +602,16 @@ void VistasYMedicion::ponerTopeEstudio(long long ms) {
 
 void VistasYMedicion::soltarVistasSinMirar(bool on) {
     vistasSinMirar_ = on;
-    if (m_.motor_) m_.motor_->vistasSinMirar(on);
+    aplicarSinMirar();
+}
+
+void VistasYMedicion::aplicarSinMirar() {
+    // Una vista que nadie mira igual se escala y se baja de la placa en cada cuadro: con la
+    // ventana minimizada eran todas, sin parar.
+    constexpr int kConCalorMs = 2000;
+    const char* siempre = std::getenv("BA_VISTAS_SIEMPRE");
+    const bool dormir = siempre == nullptr || std::string(siempre) != "1";
+    if (m_.motor_) m_.motor_->vistasSinMirar(dormir, vistasSinMirar_ ? kConCalorMs : motor::Motor::kSinMirarMs);
 }
 
 } // namespace ba::app

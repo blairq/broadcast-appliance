@@ -33,6 +33,13 @@ class ProveedorCuadros : public QObject {
         (void)clave;
         return 0;
     }
+    /// Una vista empieza (`si`) o deja de MOSTRAR `clave`: visible, en la parte que se ve y con
+    /// la ventana sin minimizar. Cuenta: cada `true` va con su `false`. El servicio puede dejar
+    /// de pedir lo que nadie muestra ni lee.
+    virtual void mirar(const QString& clave, bool si) {
+        (void)clave;
+        (void)si;
+    }
 
    signals:
     /// Llegó al menos un cuadro nuevo (de cualquier clave): una vez por vuelta, no por cuadro.

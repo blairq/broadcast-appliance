@@ -271,7 +271,7 @@ bool BroadcastEngine::startup(const EnginePaths& paths, const VideoConfig& video
     // Lo que se mide del programa de cada salida (las demás, al crearlas): loudness y
     // picos (audio), brillo y quietud (video).
     vistas_->medirSalida(porOmision());
-    if (vistas_->vistasSinMirar()) motor_->vistasSinMirar(true); // un motor rearmado sigue con el calor
+    vistas_->aplicarSinMirar(); // un motor rearmado sigue como estaba
     return true;
 }
 

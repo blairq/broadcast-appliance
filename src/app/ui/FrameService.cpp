@@ -270,7 +270,7 @@ FrameService::FrameService(ApiMotor& engine, Encargar encargar, int guests, QObj
     canales_ = std::make_unique<Canales>([d = despertador_]() { Despertador::tocar(d); });
     juntar_.setSingleShot(true);
     juntar_.setTimerType(Qt::PreciseTimer);
-    connect(&juntar_, &QTimer::timeout, this, [this]() { tomarTodo(true); });
+    connect(&juntar_, &QTimer::timeout, this, [this]() { tomarTodo(std::exchange(conPrograma_, false)); });
     motor::ponerTimbreVistas([d = despertador_]() { Despertador::tocar(d); });
 }
 
@@ -367,6 +367,7 @@ void FrameService::setArmada(const QString& escena) {
     // como renderizar 1080p de una escena que ni siquiera esta al aire.
     encargar_([e = escena.toStdString()](ApiMotor& m) { m.enableScenePreview("armada", e, 960); });
     if (escena.isEmpty()) slots_.erase("armada");
+    else slots_["armada"]; // quien la lea la despierta
 }
 
 namespace {
@@ -514,6 +515,8 @@ bool FrameService::ultimo(const QString& clave, QImage& out, std::uint64_t& seri
     if (it != slots_.end()) {
         const Slot& s = it->second; // lo que se toca es mutable
         s.pedidoUs = ahora; // alguien lo mira: a sus cuadros (al ritmo que pida)
+        miradas_.leida(key, ahora);
+        if (s.dormida) Despertador::tocar(despertador_); // ya, no en la próxima vuelta del temporizador
         // El intervalo del canal: el más corto de los que leen. Uno más largo lo reemplaza
         // recién cuando el más corto deja de leer un segundo.
         const std::int64_t pedido = std::max<std::int64_t>(0, intervaloUs);
@@ -543,6 +546,24 @@ std::int64_t FrameService::origenUs(const QString& key) const {
     return it != slots_.end() ? it->second.origenUs : 0;
 }
 
+void FrameService::mirar(const QString& clave, bool si) {
+    if (miradas_.mirar(clavePropia(clave), si, ahoraUs())) Despertador::tocar(despertador_);
+}
+
+bool FrameService::dormida(const QString& clave) const {
+    const auto it = slots_.find(clavePropia(clave));
+    return it != slots_.end() && it->second.dormida;
+}
+
+bool FrameService::quiere(const QString& key) {
+    if (miradas_.quiere(key, ahoraUs())) return true;
+    if (Slot& s = slots_[key]; !s.dormida) {
+        s.dormida = true;
+        s.image = QImage();
+    }
+    return false;
+}
+
 bool FrameService::mirado() const { return ahoraUs() - leidoUs_ <= 1'000'000; }
 
 void FrameService::pollDelTemporizador() {
@@ -556,25 +577,29 @@ void FrameService::poll() {
     // EL COMPÁS ES EL PROGRAMA. Cada vista (el programa, la armada, las entradas, los invitados)
     // llega en su fase; avisar por cada una era dibujar la ventana ENTERA por cada una, hasta en
     // todos los refrescos del monitor. Mientras el programa sale, las demás esperan su próximo
-    // cuadro y se dibujan juntas. Si el programa se queda callado, cada una avisa.
+    // cuadro y se dibujan juntas.
     //
     // Y se toman kJuntarMs DESPUÉS de que llegó: la armada y las entradas salen de la misma grilla
     // de cuadros, casi a la vez que él, un poco antes o un poco después. Tomándolas en el acto,
     // la que llegaba después esperaba una vuelta y la siguiente la pisaba (24 cuadros de 30).
     constexpr std::int64_t kCallado = 60'000;
     motor::Cuadro c;
-    if (engine_.latestPreview(c, slots_["program"].serieMotor)) {
+    if (quiere("program") && engine_.latestPreview(c, slots_["program"].serieMotor)) {
         ultimoProgramaUs_ = ultimoPollUs_;
         ponerCuadro("program", c);
+        conPrograma_ = true;
         juntar_.start(kJuntarMs);
     } else if (ultimoPollUs_ - ultimoProgramaUs_ >= kCallado) {
-        tomarTodo(false);
+        // Sin programa (nadie lo mira, o se calló) el compás es la primera que llega: las que
+        // salen de la misma grilla entran en su dibujo.
+        juntar_.start(kJuntarMs);
     }
 }
 
 void FrameService::ponerCuadro(const QString& key, const motor::Cuadro& c) {
     Slot& s = slots_[key];
     s.image = envolver(c);
+    s.dormida = false;
     s.origenUs = c.contenidoQpc != 0 ? static_cast<std::int64_t>(c.contenidoQpc / 1000) : ahoraUs();
     ++s.serial;
     BA_SONDA(s.ritmo->cuadro(ahoraUs()); if (!s.traza) s.traza = ba::diag::traza("ui:" + key.toStdString() + ":tomado");
@@ -594,12 +619,12 @@ void FrameService::tomarTodo(bool hayPrograma) {
     // aunque no este al aire. Canal propio del motor, aparte del editor: son
     // dos escenas distintas al mismo tiempo y con un solo canal se pisaban
     // —abrir el editor apagaba el monitor del director—.
-    if (!armada_.isEmpty() && engine_.renderScenePreview("armada", c, slots_["armada"].serieMotor)) {
+    if (!armada_.isEmpty() && quiere("armada") && engine_.renderScenePreview("armada", c, slots_["armada"].serieMotor)) {
         tomar("armada");
     }
     // Editor de escenas: la escena que se esta editando, renderizada aunque no
     // este al aire (la activa StudioViewModel::setScenePreview).
-    if (engine_.renderScenePreview("editor", c, slots_["scene"].serieMotor)) tomar("scene");
+    if (quiere("scene") && engine_.renderScenePreview("editor", c, slots_["scene"].serieMotor)) tomar("scene");
     ++vueltas_;
     // Entradas que pidió alguien (mirarEntrada). Si la entrada se borró y
     // volvió, el canal se vuelve a tomar.
@@ -611,7 +636,7 @@ void FrameService::tomarTodo(bool hayPrograma) {
         }
         // Las miniaturas de la línea ya vienen a 5 cuadros por segundo del motor: el
         // serial solo cambia cuando hay uno nuevo.
-        if (engine_.renderScenePreview(canal, c, slots_[key].serieMotor)) tomar(key);
+        if (quiere(key) && engine_.renderScenePreview(canal, c, slots_[key].serieMotor)) tomar(key);
     }
     // El programa y el preview de las demás salidas: mientras alguien los lea; a los
     // 3 s sin que nadie los mire se sueltan (cada uno es una vista más en la GPU).

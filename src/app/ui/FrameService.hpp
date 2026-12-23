@@ -57,6 +57,7 @@
 #include <string>
 #include <vector>
 
+#include "comun/ClavesMiradas.hpp"
 #include "comun/UsoPorVistas.hpp"
 #include "diag/RitmoCuadros.hpp"
 #include "diag/SondasCuadros.hpp"
@@ -115,6 +116,15 @@ class FrameService : public ProveedorCuadros {
     /// quiera de los que lo leyeron en el último segundo.
     bool ultimo(const QString& key, QImage& out, std::uint64_t& serial, std::int64_t intervaloUs) const override;
     std::int64_t origenUs(const QString& key) const override;
+    /// Una vista de video muestra `clave` (o dejó de mostrarla): VideoItem. LO QUE NADIE MIRA NO
+    /// SE LE LEE AL MOTOR: leer una vista es lo que la mantiene andando (motor/Vistas.hpp), y
+    /// poll las leía todas aunque la ventana estuviera minimizada o en Configuración. Sin una
+    /// vista que la muestre ni alguien que la haya leído hace poco (comun/ClavesMiradas), la
+    /// clave queda dormida: el motor desarma su vista y vuelve sola al mirarla.
+    void mirar(const QString& clave, bool si) override;
+    /// Si `clave` es una vista del motor sin cuadro PORQUE nadie la miraba: leerla (ultimo) la
+    /// despierta y el cuadro llega enseguida.
+    bool dormida(const QString& clave) const;
     /// Si alguien pidió un cuadro en el último segundo (una vista abierta): sin nadie, el
     /// que llama a poll lo puede espaciar.
     bool mirado() const;
@@ -175,6 +185,7 @@ class FrameService : public ProveedorCuadros {
         std::uint64_t serial = 0;
         std::uint64_t serieMotor = 0; ///< el último cuadro del motor que se tomó
         std::int64_t origenUs = 0;    ///< la hora de lo que muestra `image` (ProveedorCuadros::origenUs)
+        bool dormida = false;         ///< nadie la mira: sin imagen hasta el próximo cuadro (mirar)
         mutable std::int64_t pedidoUs = 0; ///< la última vez que alguien lo leyó (latest)
         /// Cada cuánto lo quiere el que más lo quiere (0: todos los cuadros) y cuándo lo
         /// renovó: el que pide más espaciado no lo pisa hasta que el otro deja de leer 1 s.
@@ -224,13 +235,17 @@ class FrameService : public ProveedorCuadros {
     static QString clavePropia(const QString& key);
     /// Las vistas de salidas que alguien leyó (latest) y cuándo: poll las pide y las suelta.
     mutable std::map<QString, std::int64_t> salidasPedidas_;
+    mutable ClavesMiradas miradas_; ///< quién mira cada clave del motor (mirar, ultimo)
+    /// Si hay que leerle `key` al motor; si no, la duerme (suelta su imagen: sería vieja).
+    bool quiere(const QString& key);
     mutable std::int64_t leidoUs_ = 0; ///< el último latest(), de cualquier clave (mirado)
     QJsonArray salidas_;
     QVariantMap colores_;
     std::uint64_t vueltas_ = 0;
     std::int64_t ultimoPollUs_ = 0;
     std::int64_t ultimoProgramaUs_ = 0; ///< el último cuadro del programa que se tomó (el compás de poll)
-    QTimer juntar_;            ///< desde el cuadro del programa hasta tomar las demás vistas
+    QTimer juntar_;            ///< desde el primer cuadro (el del programa, si se mira) hasta tomar las demás vistas
+    bool conPrograma_ = false; ///< lo que espera juntar_ incluye un cuadro del programa
     static constexpr int kJuntarMs = 8;
     void tomarTodo(bool hayPrograma);
     void ponerCuadro(const QString& key, const motor::Cuadro& c);

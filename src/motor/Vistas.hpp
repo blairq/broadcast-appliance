@@ -30,7 +30,7 @@
 // reloj de los sellos entre procesos (contenidoQpc: el gateway alinea con eso el
 // video del programa con su audio, F2-11).
 //
-// LAS QUE NADIE MIRA (F4-05, la política térmica «priorizar programa»): con
+// LAS QUE NADIE MIRA (la app lo prende siempre; con calor, F4-05, espera menos): con
 // `soltarSinMirar(true)`, una vista sin aviso que nadie leyó (`ultimo`) en un
 // rato (kSinMirarUs de fábrica) se desarma («dormida»: sigue pedida, sin pipeline) y se vuelve a armar
 // sola en el tic siguiente a que alguien la lea. Las que tienen aviso (el retorno, las

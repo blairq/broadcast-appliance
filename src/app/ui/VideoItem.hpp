@@ -147,6 +147,8 @@ class VideoItem : public QQuickItem {
     bool diminuto() const { return diminuto(size()); }
     /// Con la ventana minimizada no hay nada que ver: ni copia cuadros ni pide dibujar.
     bool minimizada() const;
+    /// Le dice al servicio si esta vista muestra su fuente ahora (ProveedorCuadros::mirar).
+    void avisarMirada();
     /// Cada cuánto toma un cuadro (µs; 0: todos), según topeCps y el tamaño.
     std::int64_t intervaloUs() const;
     /// Trae lo último que haya, sin esperar a que le toque (al cambiar de fuente, volver a la vista…).
@@ -162,6 +164,7 @@ class VideoItem : public QQuickItem {
     std::shared_ptr<Ritmo> ritmo_;
     bool dirty_ = false;
     bool enVista_ = true;
+    QString mirando_; ///< la fuente que se le avisó al servicio que se muestra ("" = ninguna)
     QMetaObject::Connection alMinimizar_; ///< al volver de minimizada, el último cuadro
     static QPointer<ProveedorCuadros> service_;
 };
