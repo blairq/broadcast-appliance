@@ -16,6 +16,8 @@ muestra quién habla, el documento y el tema, y guarda la grabación para el que
   lo que quedó pendiente.
 - **Mostrar el documento, el grupo o al que habla.** Cambiás con un clic.
 - **Ordenar la palabra.** Una lista de oradores para cuando todos quieren hablar a la vez.
+- **Poner subtítulos con un botón.** Lo que se dice en la sala sale escrito para quien necesita leerlo.
+- **Saber antes de empezar si está todo.** Micrófono, cámara, enlace y lugar para grabar, con qué hacer si algo falta.
 - **Quedarte con la grabación en tu computadora.** Los que entraron por el enlace ven que se está grabando.
 - **Darle a cada reunión su página.** Temas con su hora, documentos, decisiones y las tareas de cada uno, solo para
   quien tiene el enlace. El que faltó se pone al día ahí.
