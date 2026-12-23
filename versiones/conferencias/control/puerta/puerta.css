@@ -1,0 +1,30 @@
+/* La puerta: se usa parado, con una mano y con gente esperando. Los colores son los de la página del
+   evento (tema.css); los de las piezas comunes del control salen de ahí. */
+html { --superficie: var(--tarjeta); --superficie-plana: var(--tarjeta); --superficie-hundida: var(--fondo); --borde: var(--linea);
+  --texto: var(--tinta); --texto-suave: var(--tenue); --texto-tenue: var(--tenue); --acento-texto: var(--sobre-acento);
+  --relieve: none; --relieve-alto: none; --hundido: none; --hundido-suave: none; --filtro: none;
+  --aire: #c62828; --ok: #1b8a4b; --aviso: #b26a00; --foco: var(--fuerte); --radio: 16px; --radio-chico: 12px; --radio-redondo: 999px;
+  --fuente: "Texto", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: var(--fondo); color: var(--tinta); font: 400 17px/1.35 "Texto", system-ui, sans-serif; overflow-wrap: anywhere; }
+header { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 14px; background: var(--principal); color: var(--sobre-principal); }
+header h1 { margin: 0; font: 700 26px/1.15 "Titulo", system-ui, sans-serif; }
+#buscar { grid-column: 1 / -1; width: 100%; height: 54px; padding: 0 16px; border: 2px solid var(--linea); border-radius: 14px;
+  background: var(--fondo); color: var(--tinta); font: inherit; font-size: 18px; }
+#buscar::placeholder { color: var(--tenue); opacity: 1; }
+main { max-width: 760px; margin: 0 auto; padding: 14px 16px calc(28px + env(safe-area-inset-bottom)); }
+#lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#lista li { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 10px 10px 16px; border: 1px solid var(--linea); border-radius: 16px; background: var(--tarjeta); }
+.quien { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.quien span { color: var(--tenue); font-size: 15px; }
+.quien .adentro { color: var(--tinta); }
+.quien .adentro::before { content: "✓ "; }
+button { min-height: 48px; padding: 0 18px; border: 2px solid var(--linea); border-radius: 999px; background: transparent; color: var(--tinta); font: 700 16px/1 "Texto", system-ui, sans-serif; cursor: pointer; flex: none; }
+button.principal { border-color: transparent; background: var(--acento); color: var(--sobre-acento); }
+button:active { transform: scale(.97); }
+:is(button, input):focus-visible { outline: 3px solid var(--fuerte); outline-offset: 2px; }
+#anotar { width: 100%; min-height: 58px; font-size: 18px; margin-bottom: 14px; }
+#nota, #mas { margin: 10px 4px 16px; color: var(--tenue); }
+.cubre { background: var(--fondo); }

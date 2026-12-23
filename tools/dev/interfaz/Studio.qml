@@ -52,7 +52,7 @@ QtObject {
     property QtObject cortador: QtObject {
         property var trabajos: ({})
         property bool ocupado: false
-        function cortar(id, archivo, desde, hasta, titulo) { return studio.anotar("cortar:" + id) || "" }
+        function cortar(id, archivo, desde, hasta, titulo, carpeta) { return studio.anotar("cortar:" + id) || "" }
         function cancelar() { studio.anotar("cortar:cancelar") }
     }
     property QtObject emision: QtObject {

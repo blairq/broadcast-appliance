@@ -15,11 +15,13 @@
 #include <QPointer>
 #include <QRandomGenerator>
 #include <QTimeZone>
+#include <QUrl>
 
 #include "ajustes/Ajustes.hpp"
 #include "arranque/RuntimeAire.hpp"
 #include "evento/Documentos.hpp"
 #include "evento/EventoWeb.hpp"
+#include "evento/ImagenWeb.hpp"
 #include "evento/PaginaPropia.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "sala/ControlSala.hpp"
@@ -220,6 +222,19 @@ QString WebEventoViewModel::escribirPaginaWeb(const QString& pagina, const QStri
                                  contenido.toUtf8().toStdString());
     cambio();
     return {};
+}
+
+void WebEventoViewModel::subirImagenWeb(const QString& archivo, const QString& nombre) {
+    const auto contestar = [this, nombre](const QString& queda, const QString& error) {
+        emit imagenWebLista({{"nombre", nombre}, {"archivo", queda}, {"error", error}});
+    };
+    if (!ab_.hay()) return contestar({}, QCoreApplication::translate("EventoViewModel", "No hay ningún evento abierto."));
+    const QString ruta = archivo.startsWith("file:") ? QUrl(archivo).toLocalFile() : archivo;
+    fondo_.start([this, contestar, ruta, nombre, dir = carpetaWebAbs()]() {
+        const evento::ImagenWeb r = evento::guardarImagenWeb(ruta.toStdWString(), dir.toStdWString(), nombre.toStdString());
+        QMetaObject::invokeMethod(this, [contestar, r]() { contestar(QString::fromStdString(r.archivo), QString::fromStdString(r.error)); },
+                                  Qt::QueuedConnection);
+    });
 }
 
 void WebEventoViewModel::setAvisoWeb(const QString& texto, const QString& nivel) {

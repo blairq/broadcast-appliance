@@ -44,7 +44,9 @@ class Cortador : public QObject {
 
     /// Pone un corte en la cola. "" o el error del pedido; lo que falle después (que no esté el
     /// archivo, por ejemplo) queda en `trabajos`. `id` es de quien llama (el de la charla).
-    Q_INVOKABLE QString cortar(const QString& id, const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& titulo);
+    /// `carpeta`: la que se crea al lado de la grabación; vacía, «Charlas».
+    Q_INVOKABLE QString cortar(const QString& id, const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& titulo,
+                               const QString& carpeta = {});
     /// Para lo que se está cortando y vacía la cola; lo ya cortado queda.
     Q_INVOKABLE void cancelar();
 
@@ -54,7 +56,7 @@ class Cortador : public QObject {
 
    private:
     struct Pedido {
-        QString id, archivo, titulo, salida;
+        QString id, archivo, titulo, carpeta, salida;
         qint64 desde = 0, hasta = 0;
     };
     void seguir();
