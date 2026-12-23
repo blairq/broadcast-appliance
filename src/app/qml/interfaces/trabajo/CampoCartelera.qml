@@ -23,7 +23,7 @@ ColumnLayout {
         color: Theme.text; placeholderTextColor: Theme.textDim
         font { family: Theme.font; pixelSize: 15 }
         Accessible.name: campo.nombre
-        background: Rectangle { radius: 10; color: Theme.panel; border { width: entrada.activeFocus ? 2 : 1; color: entrada.activeFocus ? Theme.text : Theme.glassBorder } }
+        background: Rectangle { radius: Theme.redondeo(10); color: Theme.panel; border { width: entrada.activeFocus ? 2 : 1; color: entrada.activeFocus ? Theme.text : Theme.glassBorder } }
         onAccepted: campo.aceptado()
     }
     Text { Layout.fillWidth: true; visible: campo.ayuda !== ""; text: campo.ayuda; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }

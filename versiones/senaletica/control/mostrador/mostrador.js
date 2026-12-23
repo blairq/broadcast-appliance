@@ -232,7 +232,7 @@
       hay++;
       const s = el("section", "lista"), c = el("header");
       c.append(el("h2", "", l.titulo));
-      if (l.horario && l.horario.desde) c.append(el("span", "", l.horario.desde + " a " + l.horario.hasta));
+      if (l.horario && l.horario.desde) c.append(el("span", "", llenar(t("%1 a %2"), l.horario.desde, l.horario.hasta)));
       if (l.horario && datos.privado.ahora.includes(l.id)) c.append(el("span", "ahora", t("Ahora")));
       s.append(c);
       for (const i of items) {

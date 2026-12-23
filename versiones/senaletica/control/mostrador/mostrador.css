@@ -8,10 +8,12 @@ body[data-local="pantalla"] { --fondo: #111214; --texto: #f5f5f3; --texto-suave:
 body {
   --superficie-plana: var(--superficie); --superficie-hundida: var(--fondo); --texto-tenue: var(--texto-suave);
   --relieve: none; --relieve-alto: 0 8px 30px rgba(0, 0, 0, .25); --hundido: inset 0 0 0 2px var(--borde); --hundido-suave: inset 0 0 0 1px var(--borde);
-  --foco: var(--texto); --radio: 14px; --radio-chico: 10px; --fuente: "Texto", system-ui, sans-serif;
+  --foco: var(--texto); --radio: 14px; --radio-chico: 10px; --radio-hoja: 18px; --fuente: "Texto", system-ui, sans-serif;
   margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--fondo); color: var(--texto);
   font: 17px/1.35 "Texto", system-ui, sans-serif; padding-bottom: 0;
 }
+/* Los carteles de aeropuerto y de pantalla llevan esquinas casi rectas, como en la ventana. */
+body:is([data-local="aeropuerto"], [data-local="pantalla"]) { --radio: 6px; --radio-chico: 4px; --radio-hoja: 7px; }
 [hidden] { display: none !important; }
 h1, h2 { font-family: "Titulo", system-ui, sans-serif; margin: 0; line-height: 1.15; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -68,9 +70,9 @@ body[data-local="pantalla"] .renglon.falta .cuanto { color: #ff9d92; }
 .fila { display: flex; gap: 10px; }
 .fila > * { flex: 1; min-width: 0; }
 
-dialog { box-sizing: border-box; width: min(560px, 100%); max-width: none; max-height: 92dvh; margin: auto auto 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 18px 18px 0 0; background: var(--fondo); color: var(--texto); overflow: auto; }
+dialog { box-sizing: border-box; width: min(560px, 100%); max-width: none; max-height: 92dvh; margin: auto auto 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: var(--radio-hoja) var(--radio-hoja) 0 0; background: var(--fondo); color: var(--texto); overflow: auto; }
 dialog::backdrop { background: rgba(0, 0, 0, .55); }
-@media (min-width: 600px) { dialog { margin: auto; border-radius: 18px; padding: 24px; } }
+@media (min-width: 600px) { dialog { margin: auto; border-radius: var(--radio-hoja); padding: 24px; } }
 dialog form { display: flex; flex-direction: column; gap: 14px; }
 dialog h2 { font-size: 23px; }
 dialog p { margin: 0; }
@@ -84,6 +86,6 @@ body[data-local="pantalla"] dialog .error { color: #ff9d92; }
 .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .opciones button { flex: 1 1 auto; font-weight: 400; }
 
-.hecho { position: fixed; z-index: 6; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100% - 24px)); box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--texto); color: var(--fondo); box-shadow: var(--relieve-alto); }
+.hecho { position: fixed; z-index: 6; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100% - 24px)); box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: var(--radio-chico); background: var(--texto); color: var(--fondo); box-shadow: var(--relieve-alto); }
 .hecho span { flex: 1; min-width: 0; }
 .hecho button { background: none; border-color: currentColor; }

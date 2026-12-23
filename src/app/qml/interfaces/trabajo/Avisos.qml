@@ -27,7 +27,7 @@ BloqueCartelera {
             readonly property color letra: urge ? Theme.sobre(Theme.destacado) : Theme.text
             width: ListView.view.width
             height: cuerpo.implicitHeight + 22
-            radius: 14
+            radius: Theme.redondeo(14)
             color: urge ? Theme.destacado : Theme.panel
             opacity: modelData.estado === "vencido" ? 0.65 : 1
             ColumnLayout {

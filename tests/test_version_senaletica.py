@@ -108,7 +108,7 @@ VARIABLES = {"fondo": "fondo", "tinta": "texto", "tenue": "texto-suave", "princi
 def test_el_mostrador_tiene_los_temas_de_la_ventana():
     qml = (RAIZ / "src/app/qml/interfaces/Senaletica.qml").read_text(encoding="utf-8")
     css = (VERSION / "control/mostrador/mostrador.css").read_text(encoding="utf-8")
-    temas = re.findall(r'id: "(\w+)", nombre: qsTr\([^)]*\),\s*color: \{(.*?)\}', qml, re.S)
+    temas = re.findall(r'id: "(\w+)", nombre: qsTr\([^)]*\),(?: forma: [\d.]+,)?\s*color: \{(.*?)\}', qml, re.S)
     assert len(temas) == 4
     for tema, colores in temas:
         ventana = dict(re.findall(r'(\w+): "(#\w+)"', colores))

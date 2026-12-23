@@ -46,7 +46,7 @@ BloqueCartelera {
             required property var modelData
             Layout.fillWidth: true
             implicitHeight: filaEspera.implicitHeight + 24
-            radius: 14
+            radius: Theme.redondeo(14)
             color: Theme.destacado
             RowLayout {
                 id: filaEspera
@@ -87,6 +87,9 @@ BloqueCartelera {
             readonly property bool nueva: modelData.nueva === true
             readonly property bool anda: !nueva && !!raiz.vivas && !!raiz.vivas[modelData.nombre]
             readonly property bool caida: !nueva && !!raiz.vivas && !anda
+            /// Cuándo contestó por última vez (0 = no contestó desde que se abrió el programa: falta ponerla).
+            readonly property double ultima: !nueva && raiz.vivas && raiz.ventana && raiz.ventana.vistas ? raiz.ventana.vistas[modelData.nombre] || 0 : 0
+            readonly property color fondo: !caida ? Theme.destacado : ultima ? Theme.live : Theme.panel
             width: GridView.view.cellWidth; height: GridView.view.cellHeight
             ColumnLayout {
                 visible: !tele.nueva
@@ -94,25 +97,24 @@ BloqueCartelera {
                 spacing: 8
                 Rectangle { // la pantalla, con los colores con que se ve
                     Layout.fillWidth: true; Layout.fillHeight: true
-                    radius: 10
-                    color: tele.caida ? Theme.live : Theme.destacado
-                    border { width: 1; color: Theme.glassBorder }
+                    radius: Theme.redondeo(10)
+                    color: tele.fondo
+                    border { width: tele.caida ? 2 : 1; color: tele.caida ? Theme.live : Theme.glassBorder }
                     Text {
                         anchors { fill: parent; margins: 14 }
                         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                         wrapMode: Text.WordWrap; elide: Text.ElideRight; maximumLineCount: 4
                         fontSizeMode: Text.Fit; minimumPixelSize: 14
-                        text: tele.caida ? qsTr("No contesta") : raiz.seVe(tele.modelData)
-                        color: Theme.sobre(tele.caida ? Theme.live : Theme.destacado)
+                        text: tele.caida ? tele.ultima ? qsTr("No contesta") : qsTr("Falta ponerla") : raiz.seVe(tele.modelData)
+                        color: tele.caida && !tele.ultima ? Theme.text : Theme.sobre(tele.fondo)
                         font { family: Theme.letraTitulo; pixelSize: 30; weight: Font.Bold }
                     }
                 }
                 Text { Layout.fillWidth: true; elide: Text.ElideRight; text: tele.modelData.nombre || ""; color: Theme.text; font { family: Theme.font; pixelSize: 17; weight: Font.Bold } }
                 Text {
                     Layout.fillWidth: true; elide: Text.ElideRight
-                    readonly property double ultima: raiz.ventana && raiz.ventana.vistas ? raiz.ventana.vistas[tele.modelData.nombre] || 0 : 0
                     text: tele.nueva ? "" : tele.anda || !raiz.vivas ? raiz.muestras.find(m => m.id === tele.modelData.muestra).t
-                        : ultima ? qsTr("Última vez: %1").arg(raiz.cuando(ultima)) : qsTr("Todavía no abrió su página")
+                        : tele.ultima ? qsTr("Última vez: %1").arg(raiz.cuando(tele.ultima)) : qsTr("Todavía no abrió su página")
                     color: tele.caida ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 14 }
                 }
                 RowLayout {
@@ -125,7 +127,7 @@ BloqueCartelera {
                 visible: tele.nueva
                 anchors { left: parent.left; right: parent.right; top: parent.top; rightMargin: 16 }
                 height: Math.round(width * 0.5625)
-                radius: 10
+                radius: Theme.redondeo(10)
                 color: zona.containsMouse ? Theme.panel : "transparent"
                 border { width: 2; color: Theme.glassBorder }
                 Text { anchors.centerIn: parent; text: qsTr("+ Agregar una tele"); color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
@@ -207,7 +209,7 @@ BloqueCartelera {
         Rectangle {
             visible: raiz.casa !== ""
             Layout.fillWidth: true
-            implicitHeight: 62; radius: 12; color: Theme.panel; border.color: Theme.glassBorder
+            implicitHeight: 62; radius: Theme.redondeo(12); color: Theme.panel; border.color: Theme.glassBorder
             TextEdit { anchors.centerIn: parent; readOnly: true; selectByMouse: true; text: raiz.casa + "/pantalla"; color: Theme.text; font { family: Theme.font; pixelSize: 23; weight: Font.Bold } }
         }
         Titulo { text: qsTr("Una tele enchufada a esta computadora") }

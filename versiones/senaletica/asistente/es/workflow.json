@@ -110,7 +110,7 @@
           ],
           "pantalla": "Preparar",
           "que": "Se escanea un código una sola vez y se le da solo el permiso «oficio»: puede cambiar precios, avisos y turnos, y nada más. Guardar la página en la pantalla de inicio del teléfono.",
-          "toca": "«Emparejar un teléfono», escanear y aprobar en la computadora; después, «Abrir el mostrador» y escanear el otro código.",
+          "toca": "«Emparejar un teléfono», escanear con el teléfono y «Aprobar» ahí mismo.",
           "comprueba": "El teléfono dice «Conectado» y muestra las listas del local.",
           "resultado": "Se cambia un precio sin ir hasta la computadora."
         },
@@ -362,7 +362,7 @@
           "pantalla": "Preparar",
           "cuando": "Falta un teléfono emparejado, o alguien dejó de trabajar ahí.",
           "que": "Quitarle el permiso en la computadora. Desde ese momento no puede cambiar nada.",
-          "toca": "«Emparejar un teléfono» abre la lista de los emparejados: quitar ese.",
+          "toca": "«Ver los emparejados» y quitar ese.",
           "comprueba": "En el teléfono dice que ya no está habilitado.",
           "resultado": "Solo cambia precios quien corresponde."
         },

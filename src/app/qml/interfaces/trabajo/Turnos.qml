@@ -40,7 +40,7 @@ BloqueCartelera {
         visible: raiz.puestos.length > 0
         Layout.fillWidth: true
         implicitHeight: 200
-        radius: 16
+        radius: Theme.redondeo(16)
         color: raiz.turno ? Theme.destacado : Theme.panel
         ColumnLayout {
             anchors { fill: parent; margins: 12 }

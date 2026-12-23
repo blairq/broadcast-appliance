@@ -43,7 +43,7 @@ Guiada {
     inicio: ({
         arte: "Senaletica", ancha: true, letra: "Overpass-Bold", texto: "Overpass",
         temas: [
-            { id: "aeropuerto", nombre: qsTr("Aeropuerto"),
+            { id: "aeropuerto", nombre: qsTr("Aeropuerto"), forma: 0.4,
               color: { fondo: "#ffffff", tinta: "#17181a", tenue: "#56585d", principal: "#ffcb05", sobrePrincipal: "#17181a",
                        acento: "#17181a", sobreAcento: "#ffcb05", tarjeta: "#f4f4f2", linea: "#dddcd6" } },
             { id: "clinica", nombre: qsTr("Clínica"),
@@ -52,14 +52,14 @@ Guiada {
             { id: "cafe", nombre: qsTr("Café"),
               color: { fondo: "#fdf8f1", tinta: "#2d1b11", tenue: "#6b574a", principal: "#5a3a28", sobrePrincipal: "#fff3e2",
                        acento: "#e09a45", sobreAcento: "#2d1b11", tarjeta: "#f6ecdf", linea: "#e6d5c1" } },
-            { id: "pantalla", nombre: qsTr("Pantalla"),
+            { id: "pantalla", nombre: qsTr("Pantalla"), forma: 0.4,
               color: { fondo: "#111214", tinta: "#f5f5f3", tenue: "#aeb0b4", principal: "#26282d", sobrePrincipal: "#f5f5f3",
                        acento: "#ffcb05", sobreAcento: "#17181a", tarjeta: "#1b1d20", linea: "#383b41" } }
         ],
         titulo: qsTr("¿Qué muestran tus pantallas?"), bajada: qsTr("Cambiá un cartel en todos los televisores a la vez."),
         empezar: qsTr("Armar carteles"), guardados: qsTr("Tus lugares"), enBlanco: qsTr("Cartel en blanco"),
         pedido: qsTr("Poné el menú de verano desde mañana a las 8"),
-        sugeridos: [qsTr("Avisá que cerramos a las 14"), qsTr("Apagá el pasillo")],
+        sugeridos: [qsTr("Avisá que cerramos a las 14"), qsTr("No hay más tarta")],
         plantillas: {
             "senaletica": [qsTr("Pantallas del lugar"), qsTr("Carteles, avisos y QR en los televisores")],
             "menu": [qsTr("Menú y precios"), qsTr("Se cambia un precio y listo")],
@@ -68,7 +68,7 @@ Guiada {
     })
     trabajo: ({
         izquierda: ["Turnos"], centro: ["Precios", "Teles", "Instalacion", "Programa"], derecha: ["Avisos"],
-        titulos: { Precios: qsTr("Precios"), Teles: qsTr("Teles"), Instalacion: qsTr("Puesta en marcha"), Turnos: qsTr("Turnos"), Avisos: qsTr("Avisos") },
+        titulos: { Programa: qsTr("Imágenes y videos"), Precios: qsTr("Precios"), Teles: qsTr("Teles"), Instalacion: qsTr("Puesta en marcha"), Turnos: qsTr("Turnos"), Avisos: qsTr("Avisos") },
         enVivo: false,
         empezar: qsTr("Mostrar los carteles"), seguir: qsTr("Siguiente"),
         // Con turnos, el botón llama al que sigue; sin turnos, pasa el cartel, como siempre.

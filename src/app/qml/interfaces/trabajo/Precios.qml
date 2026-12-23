@@ -35,19 +35,22 @@ BloqueCartelera {
     onEscribiendoChanged: Qt.callLater(armar)
     Component.onCompleted: armar()
 
-    RowLayout {
+    Flow {
+        id: herramientas
         Layout.fillWidth: true
         spacing: 8
         visible: raiz.v !== null && raiz.v.listas.length > 0
         TextField {
             id: busca
-            Layout.fillWidth: true
-            implicitHeight: 40
+            /// Lo que dejan los botones; en una ventana chica, un renglón para él.
+            readonly property real queda: herramientas.width - Array.from(herramientas.children).reduce((n, x) => x === busca ? n : n + x.implicitWidth + 8, 0)
+            width: queda >= 130 ? queda : herramientas.width
+            height: 40
             leftPadding: 14
             placeholderText: qsTr("Buscar un producto")
             color: Theme.text; placeholderTextColor: Theme.textDim
             font { family: Theme.font; pixelSize: 15 }
-            background: Rectangle { radius: 20; color: Theme.panel; border { width: busca.activeFocus ? 2 : 1; color: busca.activeFocus ? Theme.text : Theme.glassBorder } }
+            background: Rectangle { radius: Theme.redondeo(20); color: Theme.panel; border { width: busca.activeFocus ? 2 : 1; color: busca.activeFocus ? Theme.text : Theme.glassBorder } }
             onTextChanged: raiz.armar()
         }
         GlassButton { implicitHeight: 40; letra: 14; text: qsTr("Cambiar todos"); icon: "%"; onClicked: ajuste.open() }
@@ -60,7 +63,7 @@ BloqueCartelera {
     Rectangle {
         visible: !!raiz.prueba
         Layout.fillWidth: true; Layout.fillHeight: visible
-        radius: 16
+        radius: Theme.redondeo(16)
         color: Theme.panel
         border { width: 2; color: Theme.destacado }
         ColumnLayout {
@@ -124,7 +127,7 @@ BloqueCartelera {
                 Text { text: fila.d.titulo || ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.Bold } }
                 Rectangle {
                     visible: fila.d.ahora === true && !!fila.d.horario
-                    implicitWidth: ya.implicitWidth + 16; implicitHeight: 24; radius: 7
+                    implicitWidth: ya.implicitWidth + 16; implicitHeight: 24; radius: Theme.redondeo(7)
                     color: Theme.destacado
                     Text { id: ya; anchors.centerIn: parent; text: qsTr("Se ve ahora"); color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 13; weight: Font.Bold } }
                 }
@@ -136,13 +139,16 @@ BloqueCartelera {
 
             RowLayout { // un producto
                 visible: !fila.d.lista
+                id: producto
+                /// En una ventana chica se achican los botones, no el nombre.
+                readonly property bool angosta: fila.width < 500
                 anchors { fill: parent; leftMargin: 2 }
-                spacing: 12
+                spacing: angosta ? 6 : 12
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
                     Text {
-                        Layout.fillWidth: true; elide: Text.ElideRight
+                        Layout.fillWidth: true; elide: Text.ElideRight; wrapMode: Text.WordWrap; maximumLineCount: fila.d.detalle || fila.d.proximo ? 1 : 2
                         text: (fila.d.destacado ? "★ " : "") + (fila.d.nombre || "")
                         color: Theme.text; opacity: fila.d.agotado ? 0.6 : 1
                         font { family: Theme.font; pixelSize: 16; strikeout: fila.d.agotado === true }
@@ -156,7 +162,7 @@ BloqueCartelera {
                 Text { visible: !!fila.d.precioAntes; text: fila.d.precioAntes || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 14; strikeout: true } }
                 TextField {
                     id: precio
-                    Layout.preferredWidth: 126
+                    Layout.preferredWidth: producto.angosta ? 94 : 126
                     implicitHeight: 40
                     horizontalAlignment: Text.AlignRight
                     rightPadding: 12
@@ -165,7 +171,7 @@ BloqueCartelera {
                     color: Theme.text; placeholderTextColor: Theme.live
                     font { family: Theme.font; pixelSize: 17; weight: Font.Bold }
                     Accessible.name: qsTr("Precio de %1").arg(fila.d.nombre || "")
-                    background: Rectangle { radius: 10; color: precio.activeFocus ? Theme.bg : Theme.panel; border { width: precio.activeFocus ? 2 : 1; color: precio.activeFocus ? Theme.text : Theme.glassBorder } }
+                    background: Rectangle { radius: Theme.redondeo(10); color: precio.activeFocus ? Theme.bg : Theme.panel; border { width: precio.activeFocus ? 2 : 1; color: precio.activeFocus ? Theme.text : Theme.glassBorder } }
                     // Enter o salir del campo lo cambia; Escape lo deja como estaba.
                     onActiveFocusChanged: {
                         raiz.escribiendo = activeFocus
@@ -176,7 +182,7 @@ BloqueCartelera {
                     onEditingFinished: if (text.trim() !== "" && text.trim() !== fila.d.precio) { if (raiz.hacer("precio", { id: fila.d.id, precio: text.trim() }) !== "") text = fila.d.precio }
                 }
                 GlassButton {
-                    Layout.preferredWidth: 118
+                    Layout.preferredWidth: producto.angosta ? 92 : 118
                     text: fila.d.agotado ? qsTr("Ya hay") : qsTr("Se terminó")
                     active: fila.d.agotado === true
                     onClicked: raiz.hacer("agotado", { id: fila.d.id, agotado: !fila.d.agotado })
@@ -224,7 +230,7 @@ BloqueCartelera {
                 placeholderText: qsTr("# Desayuno\nCafé con leche $ 3.200\nMedialuna $ 900")
                 color: Theme.text; placeholderTextColor: Theme.textDim
                 font { family: Theme.font; pixelSize: 15 }
-                background: Rectangle { radius: 10; color: Theme.panel; border.color: Theme.glassBorder }
+                background: Rectangle { radius: Theme.redondeo(10); color: Theme.panel; border.color: Theme.glassBorder }
             }
         }
     }

@@ -110,7 +110,7 @@
           ],
           "pantalla": "Prepare",
           "que": "A code is scanned just once, and the phone gets only the “oficio” permission: it can change prices, notices and numbers, and nothing else. Save the page to the phone’s home screen.",
-          "toca": "“Pair a phone”, scan and approve on the computer; then “Open the counter page” and scan the other code.",
+          "toca": "“Pair a phone”, scan with the phone and “Approve” right there.",
           "comprueba": "The phone says “Connected” and shows the lists of the place.",
           "resultado": "A price gets changed without walking to the computer."
         },
@@ -362,7 +362,7 @@
           "pantalla": "Prepare",
           "cuando": "A paired phone is missing, or someone stopped working there.",
           "que": "Remove its permission on the computer. From then on it cannot change anything.",
-          "toca": "“Pair a phone” opens the list of paired ones: remove that one.",
+          "toca": "“See paired phones” and remove that one.",
           "comprueba": "The phone says it is no longer allowed.",
           "resultado": "Only the right people change prices."
         },

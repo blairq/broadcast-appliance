@@ -26,7 +26,7 @@ Popup {
     modal: true
     focus: true
     padding: 24
-    background: Rectangle { radius: 18; color: Theme.bg; border.color: Theme.glassBorder }
+    background: Rectangle { radius: Theme.redondeo(18); color: Theme.bg; border.color: Theme.glassBorder }
     Overlay.modal: Rectangle { color: Qt.alpha(Theme.paletaOscura, 0.6) }
     contentItem: ColumnLayout {
         spacing: 16
