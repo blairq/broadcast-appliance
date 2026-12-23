@@ -112,7 +112,8 @@ Guiada {
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Terminá el vivo y la grabación, y pasá los resultados."),
           piezas: [
-            { que: "trabajo:TorneoCierre", titulo: qsTr("Para pasar"), ancho: 3 },
+            [ { que: "trabajo:TorneoCierre", titulo: qsTr("Para pasar"), ancho: 3, alto: 3 },
+              { que: "trabajo:TorneoVideos", titulo: qsTr("Un video por partido"), ancho: 3, alto: 2 } ],
             { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 } ] }
     ]
 }

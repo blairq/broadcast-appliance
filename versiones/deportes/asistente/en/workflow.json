@@ -506,6 +506,18 @@
           "comprueba": "The message carries no player's name."
         },
         {
+          "id": "videos",
+          "nombre": "Give each club the video of its match",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Get one file per match out of the recording, named after the teams. It does not compress again, so it is quick, and the full recording is left untouched. In youth categories the file goes to the club, which decides with the families.",
+          "toca": "\"Prepare\", \"Finish\" and \"Split the videos\". Then \"Open the folder\".",
+          "resultado": "A folder with one video per match.",
+          "comprueba": "Open one: it starts with the match and ends with the handshakes. If a match is missing, nothing was being recorded at that moment."
+        },
+        {
           "id": "transmision_revisar",
           "nombre": "Leave the video ready to find each match",
           "quien": [

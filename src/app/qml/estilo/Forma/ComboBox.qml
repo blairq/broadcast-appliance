@@ -4,6 +4,7 @@ import BA
 
 Basico.ComboBox {
     id: control
+    palette.dark: palette.buttonText // las flechitas
     background: Rectangle {
         implicitWidth: 140; implicitHeight: 38
         radius: Theme.redondeo(10)

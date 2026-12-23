@@ -326,7 +326,7 @@ void BroadcastEngine::shutdown() {
     p.alAire.clear();
     p.armada.clear();
     for (auto& d : p.dsk) d = DskSalida{};
-    p.ftb = p.placa = p.ftbAudio = false;
+    p.ftb = p.placa = p.ftbAudio = p.placaAudio = false;
 }
 
 bool BroadcastEngine::resetVideo(const VideoConfig& video, const std::function<VideoConfig()>& conElMotorApagado) {
@@ -349,7 +349,7 @@ bool BroadcastEngine::resetVideo(const VideoConfig& video, const std::function<V
         std::map<std::string, float> gananciaGrupo;
         audio::LoudnessPrograma::Objetivo objetivo;
         DskSalida dsk[4];
-        bool ftb = false, ftbAudio = false, placa = false;
+        bool ftb = false, ftbAudio = false, placa = false, placaAudio = false;
         std::string placaTexto, placaImagen;
     };
     std::vector<Antes> salidas;
@@ -359,6 +359,7 @@ bool BroadcastEngine::resetVideo(const VideoConfig& video, const std::function<V
         a.ftb = s->ftb;
         a.ftbAudio = s->ftbAudio;
         a.placa = s->placa;
+        a.placaAudio = s->placaAudio;
         a.placaTexto = s->placaTexto;
         a.placaImagen = s->placaImagen;
         salidas.push_back(std::move(a));
@@ -397,7 +398,7 @@ bool BroadcastEngine::resetVideo(const VideoConfig& video, const std::function<V
             if (!d.contenido.empty()) escenas_->dskArmar(i + 1, d.contenido, d.recuadro, a.id);
             if (d.visible && !d.contenido.empty()) escenas_->dskMostrar(i + 1, true, 0, a.id);
         }
-        if (a.placa) escenas_->placa(true, a.placaTexto, a.placaImagen, 0, a.id);
+        if (a.placa) escenas_->placa(true, a.placaTexto, a.placaImagen, 0, a.id, a.placaAudio);
         if (a.ftb) escenas_->ftb(true, 0, a.ftbAudio, a.id);
         escenas_->publicarCapas(*laSalida(a.id), 0);
     }
@@ -761,9 +762,10 @@ std::string BroadcastEngine::manualHacia(const std::string& salida) const { BA_T
 bool BroadcastEngine::armar(const std::string& name, const std::string& salida) { BA_TURNO; return escenas_->armar(name, salida); }
 bool BroadcastEngine::buildScene() { BA_TURNO; return escenas_->buildScene(); }
 bool BroadcastEngine::ftb(bool activar, int ms, bool bajarAudio, const std::string& salida) { BA_TURNO; return escenas_->ftb(activar, ms, bajarAudio, salida); }
-bool BroadcastEngine::placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida) {
+bool BroadcastEngine::placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida,
+                            bool bajarAudio) {
     BA_TURNO;
-    return escenas_->placa(activar, texto, imagen, ms, salida);
+    return escenas_->placa(activar, texto, imagen, ms, salida, bajarAudio);
 }
 nlohmann::json BroadcastEngine::estadoPlaca(const std::string& salida) const { BA_TURNO; return escenas_->estadoPlaca(salida); }
 bool BroadcastEngine::dskArmar(int capa, const std::vector<std::string>& contenido, const nlohmann::json& recuadro,

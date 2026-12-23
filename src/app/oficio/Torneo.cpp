@@ -1400,21 +1400,28 @@ json dibujoDeLaLlave(const json& v) {
     return valores;
 }
 
-/// Cada partido de la última grabación, para sacar un video de cada uno: {titulo, desdeSeg, hastaSeg}, con
-/// medio minuto más al final (el saludo, los que festejan).
-json partesDeLaGrabacion(const json& d, const Calculo& c, std::int64_t ultimoVivo) {
-    json out = json::array();
+/// Los partidos grabados de la última jornada, para sacar un video de cada uno: {titulo, desde_ms, hasta_ms},
+/// lo que espera el plugin «videos-por-parte». Con medio minuto más al final, por los que festejan.
+json partesDeLaGrabacion(const json& d, const Calculo& c) {
+    constexpr std::int64_t kJornada = 18LL * 3600 * 1000;
+    std::vector<const json*> grabados;
+    std::int64_t ultimo = 0;
     for (const auto& p : d["partidos"]) {
-        const std::int64_t empezo = p.value("empezoMs", std::int64_t{0}),
-                           termino = p.value("terminoMs", std::int64_t{0});
-        if (!p.contains("videoSeg") || !p["videoSeg"].is_number() || termino <= empezo ||
-            p.value("vivoDesdeMs", std::int64_t{0}) != ultimoVivo)
+        const std::int64_t empezo = p.value("empezoMs", std::int64_t{0});
+        if (!p.contains("videoSeg") || !p["videoSeg"].is_number() ||
+            p.value("terminoMs", std::int64_t{0}) <= empezo)
             continue;
-        const auto desde = p["videoSeg"].get<std::int64_t>();
-        out.push_back({{"titulo", c.escrito(p["local"]) + " - " + c.escrito(p["visitante"])},
-                       {"desdeSeg", desde},
-                       {"hastaSeg", desde + (termino - empezo) / 1000 + 30}});
+        grabados.push_back(&p);
+        ultimo = std::max(ultimo, empezo);
     }
+    std::erase_if(grabados,
+                  [&](const json* p) { return (*p)["empezoMs"].get<std::int64_t>() < ultimo - kJornada; });
+    std::ranges::sort(grabados, {}, [](const json* p) { return (*p)["empezoMs"].get<std::int64_t>(); });
+    json out = json::array();
+    for (const json* p : grabados)
+        out.push_back({{"titulo", c.escrito((*p)["local"]) + " - " + c.escrito((*p)["visitante"])},
+                       {"desde_ms", (*p)["empezoMs"]},
+                       {"hasta_ms", (*p)["terminoMs"].get<std::int64_t>() + 30000}});
     return out;
 }
 
@@ -1659,7 +1666,7 @@ json vista(const json& d, const Momento& m) {
           {"coloresDelArbol", coloresDelArbol(ar, m.tema)},
           {"carpetaWeb", m.carpetaWeb},
           {"capitulos", capitulos(d, c)},
-          {"partes", partesDeLaGrabacion(d, c, ultimoVivo)},
+          {"partes", partesDeLaGrabacion(d, c)},
           {"grupoEnPantalla", d["grupoEnPantalla"]},
           {"dia", m.dia}}}};
     v["privado"]["dibujo"] = dibujoDeLaLlave(v);

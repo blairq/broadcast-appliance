@@ -112,7 +112,7 @@ class SalidasViewModel : public QObject {
     /// transmiteDesdeMs, grabaDesdeMs} (el tiempo lo cuenta la vista). Con la por omisión, lo de
     /// sus pastillas.
     Q_PROPERTY(QVariantMap aire READ aire NOTIFY aireCambio)
-    /// El FTB y la placa de la activa: {ftb, ftb_audio, placa, placa_texto, placa_imagen}.
+    /// El FTB y la placa de la activa: {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}.
     Q_PROPERTY(QVariantMap placa READ placa NOTIFY placaCambio)
     /// El tally para el multiview, el de la activa: {aire: [fuentes en el programa (con las
     /// capas DSK)], armada: [las del preview], borde: {fuente: color}, salidas: {fuente:
@@ -219,8 +219,10 @@ class SalidasViewModel : public QObject {
     // Los dos son de la activa (cada salida tiene su negro y su placa).
     /// Fundido a negro; `audio`: "bajar" (de fábrica) o "mantener". El error va por la señal del modelo.
     Q_INVOKABLE void ftbUi(bool activar, int ms = 800, const QString& audio = "bajar");
-    /// La placa con `texto` (y una imagen opcional). El error va por la señal del modelo.
-    Q_INVOKABLE void placaUi(bool activar, const QString& texto = {}, const QString& imagen = {}, int ms = 600);
+    /// La placa con `texto` (y una imagen opcional); `audio`: "mantener" (de fábrica) o "bajar".
+    /// El error va por la señal del modelo.
+    Q_INVOKABLE void placaUi(bool activar, const QString& texto = {}, const QString& imagen = {}, int ms = 600,
+                             const QString& audio = "mantener");
     QStringList textosPlaca() const { return textosPlaca_; }
     /// Rearma los textos de placa (cambió el idioma del evento o la placa usada) y avisa si cambiaron.
     void revisarTextosPlaca();

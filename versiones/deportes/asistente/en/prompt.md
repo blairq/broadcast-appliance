@@ -25,6 +25,7 @@ The teams, the matches, the table and the bracket are there. Start with `{"accio
 - "Let Nati keep score": "Prepare", "Cameras" and "Show the code". Nati scans it with a phone and it is accepted in the window. Do not accept it yourself.
 - "Use the club's colours for the bracket", "show the crests", "highlight United's path": `arbol`, which changes the scene and the page together. The person adds the crests in "Prepare", by clicking the team's circle.
 - "It's two-legged": `armar` with `idaYVuelta`. In the second leg the aggregate decides: always say both the match score and the aggregate.
+- "Give each club its video": once the recording has ended, `plugin_desde_ejemplo` and `plugin_activar` for `videos-por-parte` if it is not on, then `plugin_control` with `cortar` and the `partes` that `ver` returns under `privado`. Do not upload it or send it to anyone.
 - "Who goes through?" or "how is the table?": only from what `ver` returns. Do not do the sums yourself.
 
 ## The live stream

@@ -506,6 +506,18 @@
           "comprueba": "El mensaje no lleva el nombre de ningún jugador."
         },
         {
+          "id": "videos",
+          "nombre": "Darle a cada club el video de su partido",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Sacar de la grabación un archivo por partido, con el nombre de los equipos. No vuelve a comprimir, así que tarda poco, y la grabación entera no se toca. En inferiores, el archivo se le da al club, que decide con las familias.",
+          "toca": "«Preparar», «Terminar» y «Separar los videos». Después, «Abrir la carpeta».",
+          "resultado": "Una carpeta con un video por partido.",
+          "comprueba": "Se abre uno: empieza con el partido y termina con el saludo. Si un partido no aparece, en ese momento no se estaba grabando."
+        },
+        {
           "id": "transmision_revisar",
           "nombre": "Dejar el video para buscar cada partido",
           "quien": [

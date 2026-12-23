@@ -9,7 +9,6 @@
 #include <QJsonObject>
 #include <QVariant>
 
-#include <cmath>
 #include <fstream>
 #include <set>
 #include <sstream>
@@ -23,7 +22,8 @@ namespace {
 QVariant aQv(const json& j) {
     return QJsonDocument::fromJson(QByteArray::fromStdString(json{{"v", j}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace))).object().value("v").toVariant();
 }
-const std::set<std::string> kMayorias{"simple", "absoluta", "dos_tercios_presentes", "dos_tercios_miembros"};
+const std::set<std::string> kMayorias{"simple", "absoluta", "absoluta_miembros", "dos_tercios_presentes",
+                                       "dos_tercios_miembros", "tres_cuartos_presentes", "tres_cuartos_miembros"};
 
 std::string minus(std::string s) {
     // Minúsculas sin tildes (las de los votos: abstención).
@@ -46,10 +46,16 @@ std::string minus(std::string s) {
 // Va al acta: en el idioma del evento.
 std::string Quorum::nombreMayoria(const std::string& m) {
     if (m == "absoluta") return ba::i18n::traducirEvento("asamblea", "mayoría absoluta");
+    if (m == "absoluta_miembros") return ba::i18n::traducirEvento("asamblea", "mayoría absoluta de los miembros");
+    if (m == "tres_cuartos_presentes") return ba::i18n::traducirEvento("asamblea", "tres cuartos de los presentes");
+    if (m == "tres_cuartos_miembros") return ba::i18n::traducirEvento("asamblea", "tres cuartos de los miembros");
     if (m == "dos_tercios_presentes") return ba::i18n::traducirEvento("asamblea", "dos tercios de los presentes");
     if (m == "dos_tercios_miembros") return ba::i18n::traducirEvento("asamblea", "dos tercios de los miembros");
     return ba::i18n::traducirEvento("asamblea", "mayoría simple");
 }
+
+bool Quorum::existeMayoria(const std::string& m) { return kMayorias.count(m) > 0; }
+bool Quorum::deLosMiembros(const std::string& m) { return m.size() > 9 && m.compare(m.size() - 9, 9, "_miembros") == 0; }
 
 Quorum::Quorum(const fs::path& datos, std::function<int()> presentes, std::function<int()> miembrosDelPadron, QObject* parent)
     : QObject(parent),
@@ -89,7 +95,8 @@ std::string Quorum::setRegla(const json& r) {
     if (r.contains("mayoria")) {
         const std::string m = r.value("mayoria", std::string());
         if (!kMayorias.count(m))
-            return ba::i18n::traducir("asamblea", "mayoría: simple, absoluta, dos_tercios_presentes o dos_tercios_miembros");
+            return ba::i18n::traducir("asamblea", "mayoría: simple, absoluta, absoluta_miembros, dos_tercios_presentes, "
+                                                 "dos_tercios_miembros, tres_cuartos_presentes o tres_cuartos_miembros");
         mayoria_ = m;
     }
     guardar();
@@ -122,8 +129,12 @@ int Quorum::necesarios(const std::string& m, int votantes, int presentes, int mi
     // Simple: más afirmativos que negativos (las abstenciones no cuentan) -> se
     // expresa como «más de la mitad de los votos emitidos por sí o por no».
     if (m == "absoluta") return presentes / 2 + 1;
-    if (m == "dos_tercios_presentes") return static_cast<int>(std::ceil(presentes * 2.0 / 3.0));
-    if (m == "dos_tercios_miembros") return static_cast<int>(std::ceil(miembros * 2.0 / 3.0));
+    if (m == "absoluta_miembros") return miembros / 2 + 1;
+    // Para arriba y en enteros: dos tercios de 25 son 17.
+    if (m == "dos_tercios_presentes") return (presentes * 2 + 2) / 3;
+    if (m == "dos_tercios_miembros") return (miembros * 2 + 2) / 3;
+    if (m == "tres_cuartos_presentes") return (presentes * 3 + 3) / 4;
+    if (m == "tres_cuartos_miembros") return (miembros * 3 + 3) / 4;
     return votantes / 2 + 1;
 }
 
@@ -161,28 +172,56 @@ json Quorum::cargarOficial(const json& r) {
     if (!kMayorias.count(may)) return {{"error", ba::i18n::traducir("asamblea", "mayoría desconocida")}};
     const int presentes = r.value("presentes", std::max(af + ne + ab, presentes_ ? presentes_() : 0));
     const int nec = necesarios(may, af + ne, presentes, miembros());
+    // El voto de quien preside solo decide un empate a mayoría simple.
+    const std::string desempate = r.value("desempate", std::string());
+    const bool porDesempate = may == "simple" && af == ne && af > 0 && (desempate == "afirmativo" || desempate == "negativo");
     res.update({{"afirmativos", af},
                 {"negativos", ne},
                 {"abstenciones", ab},
                 {"presentes", presentes},
                 {"mayoria", may},
                 {"necesarios", nec},
-                {"aprobado", af >= nec && (may != "simple" || af > ne)},
+                {"aprobado", porDesempate ? desempate == "afirmativo" : af >= nec && (may != "simple" || af > ne)},
                 {"nominal", nominal},
                 {"ms", QDateTime::currentMSecsSinceEpoch()}});
-    if (may == "dos_tercios_miembros" && miembros() <= 0)
-        res["aviso"] = ba::i18n::traducir("asamblea", "falta la cantidad de miembros del cuerpo (quorum_regla) para los dos "
-                                                      "tercios de los miembros");
+    if (porDesempate) res["desempate"] = desempate;
+    for (const char* k : {"metodo", "abrio_ms", "reservada", "origen"})
+        if (r.contains(k)) res[k] = r[k];
+    if (deLosMiembros(may) && miembros() <= 0)
+        res["aviso"] = ba::i18n::traducir("asamblea", "falta la cantidad de miembros del cuerpo (quorum_regla): esta mayoría se "
+                                                      "cuenta sobre todos");
     oficiales_.push_back(res);
     guardar();
     emit cambio();
+    emit oficialesCambio();
     return res;
+}
+
+json Quorum::publicos() const {
+    json out = json::array();
+    for (const auto& o : oficiales_)
+        if (!o.contains("anulada") && !o.value("reservada", false)) out.push_back(o);
+    return out;
+}
+
+std::string Quorum::anular(int cual, const std::string& motivo) {
+    if (cual < 1 || cual > static_cast<int>(oficiales_.size()))
+        return ba::i18n::llenar(ba::i18n::traducir("asamblea", "no hay una votación %1"), {std::to_string(cual)});
+    if (motivo.empty()) return ba::i18n::traducir("asamblea", "Falta el motivo: va al acta.");
+    json& o = oficiales_[static_cast<std::size_t>(cual - 1)];
+    if (o.contains("anulada")) return ba::i18n::traducir("asamblea", "Esa votación ya estaba anulada.");
+    o["anulada"] = motivo;
+    guardar();
+    emit cambio();
+    emit oficialesCambio();
+    return {};
 }
 
 void Quorum::limpiarOficiales() {
     oficiales_ = json::array();
     guardar();
     emit cambio();
+    emit oficialesCambio();
 }
 
 std::string Quorum::anexoActa() const {
@@ -208,6 +247,8 @@ std::string Quorum::anexoActa() const {
             ++n;
             const std::string asunto = v.value("asunto", std::string());
             t += "### " + std::to_string(n) + ". " + (asunto.empty() ? traducirEvento("asamblea", "(sin asunto)") : asunto) + "\n\n";
+            if (v.contains("anulada"))
+                t += "**" + llenar(traducirEvento("asamblea", "SIN EFECTO: %1"), {v.value("anulada", std::string())}) + "**\n\n";
             t += llenar(traducirEvento("asamblea", "Afirmativos **%1**, negativos **%2**, abstenciones **%3** (presentes %4). "
                                                    "Requería %5 (%6 votos): **%7**."),
                         {std::to_string(v.value("afirmativos", 0)), std::to_string(v.value("negativos", 0)),
@@ -216,6 +257,12 @@ std::string Quorum::anexoActa() const {
                          v.value("aprobado", false) ? traducirEvento("asamblea", "APROBADO")
                                                     : traducirEvento("asamblea", "RECHAZADO")}) +
                  "\n\n";
+            if (v.contains("desempate"))
+                t += llenar(traducirEvento("asamblea", "Hubo empate: decidió el voto de la presidencia (%1)."),
+                            {etiquetaDeVoto(v.value("desempate", std::string()))}) + "\n\n";
+            const std::string metodo = v.value("metodo", std::string());
+            if (metodo == "mano") t += traducirEvento("asamblea", "Votación a mano alzada.") + "\n\n";
+            if (metodo == "secreta") t += traducirEvento("asamblea", "Votación secreta: se registran solo los totales.") + "\n\n";
             const json nom = v.value("nominal", json::array());
             if (!nom.empty()) {
                 t += "| " + traducirEvento("asamblea", "Integrante") + " | " + traducirEvento("asamblea", "Voto") +

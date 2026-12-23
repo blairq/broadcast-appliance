@@ -251,8 +251,8 @@ void sabadoDeInferiores() {
         g.m.ahoraMs += 600000;
         g("resultado", {{"id", g.v()["enJuego"]}, {"tantosLocal", 1}, {"tantosVisitante", 0}});
         const json x = g.v()["privado"]["partes"];
-        CHECK(x.size() == 1 && x[0]["titulo"] == "Norte - Sur" && x[0]["desdeSeg"] == 40 &&
-                  x[0]["hastaSeg"] == 670,
+        CHECK(x.size() == 1 && x[0]["titulo"] == "Norte - Sur" && x[0]["desde_ms"] == g.m.ahoraMs - 600000 &&
+                  x[0]["hasta_ms"] == g.m.ahoraMs + 30000,
               "de dónde a dónde va cada partido en la grabación");
     }
     CHECK(s.v()["privado"]["capitulos"] ==

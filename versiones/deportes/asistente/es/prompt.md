@@ -25,6 +25,7 @@ Ahí están los equipos, los partidos, la tabla y la llave. Empezá con `{"accio
 - «Que Nati lleve el marcador»: «Preparar», «Cámaras» y «Mostrar el código». Lo lee con su celular y se acepta en la ventana. No lo aceptes vos.
 - «Poné la llave con los colores del club», «que se vean los escudos», «marcá el camino de Unión»: `arbol`, que cambia a la vez la escena y la página. Los escudos los carga la persona en «Preparar», tocando el círculo del equipo.
 - «Es a ida y vuelta»: `armar` con `idaYVuelta`. En la vuelta pasa el que gana la suma: decí siempre el resultado del partido y el global.
+- «Dale a cada club su video»: con la grabación terminada, `plugin_desde_ejemplo` y `plugin_activar` de `videos-por-parte` si no está prendido, y `plugin_control` con `cortar` y las `partes` que devuelve `ver` en `privado`. No lo subas ni lo mandes a nadie.
 - «¿Quién pasa?» o «¿cómo va la tabla?»: solo con lo que devuelve `ver`. No hagas la cuenta vos.
 
 ## El vivo
