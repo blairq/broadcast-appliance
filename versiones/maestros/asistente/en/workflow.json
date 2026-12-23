@@ -474,11 +474,11 @@
             "falto"
           ],
           "pantalla": "Finish",
-          "que": "Check which materials are visible and send the link. The student who missed it opens the page on the phone, reads the topics, downloads the worksheet and sees the homework. If you send the video, send the minutes of each topic too: that way they watch only what they missed. If the class went out on YouTube, they tap a topic on the page and the video opens at that minute.",
-          "toca": "\"Copy the class link\" and \"Copy the minutes of each topic\".",
+          "que": "Check which materials are visible and send the link. The student who missed it opens the page on the phone, reads the topics, downloads the worksheet and sees the homework. If you send the video, split it by topic and send only the one they missed. If the class went out on YouTube, they tap a topic on the page and the video opens at that minute.",
+          "toca": "\"Copy the class link\" and, for the video, \"Split the videos\".",
           "resultado": "The student who missed it has the topics, the materials and the homework in one place.",
           "comprueba": "Open the link on your phone, on mobile data: the topics show and the materials download. No student's name appears. Whatever you wrote yourself in a title or a file does show.",
-          "falta": "The page online with the computer off: today it works while the teacher's computer is on. And one video file per topic: today it is a single file, with the minute of each one."
+          "falta": "The page online with the computer off: today it works while the teacher's computer is on."
         },
         {
           "id": "familia",
@@ -513,11 +513,10 @@
             "docente"
           ],
           "pantalla": "Prepare",
-          "que": "Copy the class, open the copy and change the list. Before sending the link, delete what belongs to the other group from the copy: recordings, questions and attendance.",
-          "toca": "\"Repeat for another group\" and \"Create the copy\". In the copy, \"Attendance\" and \"Start over\".",
+          "que": "Copy the class and open the copy. Topics, materials and homework go along; recordings, questions and who attended stay in the original. For another group choose \"No students\"; for the same one, \"With the same list\".",
+          "toca": "\"Repeat for another group\" and \"Create the copy\". In the copy, paste the group's list in \"Attendance\".",
           "resultado": "The same class, with its topics and materials, ready for the other group.",
-          "comprueba": "In the copy, attendance says \"0 of…\", the topics go back to the first one and the page shows no old questions.",
-          "falta": "A copy for another group that leaves out the recordings, the questions and the list by itself: today everything is copied."
+          "comprueba": "In the copy, \"Attendance\" asks for the list, the topics go back to the first one and the page shows no old questions."
         }
       ]
     }

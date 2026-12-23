@@ -474,11 +474,11 @@
             "falto"
           ],
           "pantalla": "Terminar",
-          "que": "Revisar qué materiales se ven y pasar el enlace. El que faltó abre la página en el celular, lee los temas, baja la guía y ve la tarea. Si se le manda el video, van también los minutos de cada tema: así mira solo lo que se perdió. Si la clase salió por YouTube, en la página toca un tema y el video se abre en ese minuto.",
-          "toca": "«Copiar el enlace de la clase» y «Copiar los minutos de cada tema».",
+          "que": "Revisar qué materiales se ven y pasar el enlace. El que faltó abre la página en el celular, lee los temas, baja la guía y ve la tarea. Si le mandás el video, separalo por tema y pasale solo el que se perdió. Si la clase salió por YouTube, en la página toca un tema y el video se abre en ese minuto.",
+          "toca": "«Copiar el enlace de la clase» y, para el video, «Separar los videos».",
           "resultado": "El que faltó tiene los temas, los materiales y la tarea en un solo lugar.",
           "comprueba": "Abrí el enlace en tu celular, con los datos: se ven los temas y se bajan los materiales. No aparece ningún nombre de alumno. Lo que escribiste vos en un título o en un archivo sí se ve.",
-          "falta": "La página publicada con la computadora apagada: hoy funciona mientras la del docente esté prendida. Y un archivo de video por tema: hoy es uno solo, con el minuto de cada uno."
+          "falta": "La página publicada con la computadora apagada: hoy funciona mientras la del docente esté prendida."
         },
         {
           "id": "familia",
@@ -513,11 +513,10 @@
             "docente"
           ],
           "pantalla": "Preparar",
-          "que": "Copiar la clase, abrir la copia y cambiar la lista. Antes de pasar el enlace, borrar en la copia lo del otro curso: las grabaciones, las preguntas y la asistencia.",
-          "toca": "«Repetir para otro curso» y «Crear la copia». En la copia, «Asistencia» y «Empezar de cero».",
+          "que": "Copiar la clase y abrir la copia. Pasan los temas, los materiales y la tarea; las grabaciones, las preguntas y quién estuvo quedan en la original. Con otro curso va «Sin alumnos»; con el mismo, «Con la misma lista».",
+          "toca": "«Repetir para otro curso» y «Crear la copia». En la copia, pegar la lista del curso en «Asistencia».",
           "resultado": "La misma clase, con sus temas y materiales, lista para el otro curso.",
-          "comprueba": "En la copia, la asistencia dice «0 de…», los temas vuelven al primero y la página no muestra preguntas viejas.",
-          "falta": "Una copia para otro curso que deje afuera sola las grabaciones, las preguntas y la lista: hoy se copia todo."
+          "comprueba": "En la copia, «Asistencia» pide la lista, los temas vuelven al primero y la página no muestra preguntas viejas."
         }
       ]
     }
