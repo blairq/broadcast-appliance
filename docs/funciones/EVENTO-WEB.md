@@ -276,6 +276,15 @@ La página sabe cómo está con `e.conClave` y `e.abierta`. `[data-sin-clave]` s
 `[data-clave-mal]` cuando la que vino no sirve. Con `<html data-todo-con-clave>`, sin la clave no se ve nada más.
 Si `reglas.json` no se puede leer, no se publica nada.
 
+### Un evento privado
+
+Un casamiento o una despedida en una versión cuya página es pública: `evento_web {"accion": "sitio", "privada": true}`.
+Con la clave va todo menos lo técnico (en qué estado está, el idioma, los colores), también lo que se agregue al estado más
+adelante, y la portada se rehace sin el nombre. La página trae sola el cartel de que falta el enlace completo, si no
+tiene uno propio (`data-sin-clave`). Solo en versiones con página propia. Lo que no cubre: el subdominio, que sale del
+nombre del evento si no se cambia; los archivos sueltos de `Web/`, como las fotos, para quien sepa su nombre; y el video en
+YouTube, que tiene su propia privacidad. En la vista previa: `?privada=1`.
+
 ### Inscribirse desde la página
 
 Con `evento_web {"accion": "sitio", "inscripcion": true, "cupo": 120}` el estado trae `e.inscripcion`
