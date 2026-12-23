@@ -19,6 +19,7 @@
 
 #include "control/ControlWeb.hpp"
 #include "mcp/McpCore.hpp"
+#include "modulos/Modulos.hpp"
 
 using ba::app::control::ControlWeb;
 using namespace ba::app::mcp;
@@ -305,7 +306,11 @@ int main(int argc, char** argv) {
         const std::string ap2 = cw.resolverSolicitud("s3", true, nullptr, true).value("aparato", "");
         cw.conexion("c3", ap2, true, "192.168.1.11", "sala");
         CHECK(ultimo("auth")["salidas"].size() == 2, "el auth trae las salidas");
-        CHECK(ultimo("auth").value("tarjetas_apagadas", json()) == json::array(), "con todo prendido, ninguna tarjeta apagada");
+        json ausentes = json::array(); // una versión especializada no trae todos los módulos
+        for (const auto& mod : ba::modulos::catalogo())
+            if (ba::modulos::excluidos().count(mod.id))
+                for (const auto& t : mod.tarjetas) ausentes.push_back(t);
+        CHECK(ultimo("auth").value("tarjetas_apagadas", json()) == ausentes, "con todo prendido, solo faltan las tarjetas de lo que esta versión no trae");
         CHECK(!cw.setSalida(ap2, "no-hay").empty(), "una salida que no existe: error");
         CHECK(cw.setSalida(ap2, "Segunda").empty() && cw.salidaDe(ap2) == "cam2", "elegir por nombre");
         CHECK(cw.setSalida(ap, "principal").empty() && cw.salidaDe(ap).empty(), "la por omisión se guarda como \"\"");
