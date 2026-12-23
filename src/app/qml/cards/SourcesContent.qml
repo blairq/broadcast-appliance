@@ -57,7 +57,7 @@ Item {
                 required property bool shown
                 width: ListView.view.width
                 height: 36
-                radius: 10
+                radius: Theme.redondeo(10)
                 color: Theme.velo(shown ? 0.07 : 0.03)
                 // La elegida por el teclado se marca: mover un interruptor a
                 // ciegas en una escena al aire no es una opcion.

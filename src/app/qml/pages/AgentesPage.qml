@@ -285,7 +285,7 @@ Rectangle {
                                 TextArea {
                                     id: promptTexto
                                     wrapMode: TextEdit.Wrap
-                                    color: Theme.text; font { pixelSize: 12; family: "Menlo" }
+                                    color: Theme.text; font { pixelSize: 12; family: Theme.mono }
                                     placeholderText: qsTr("Sin instrucciones propias: solo las reglas comunes.")
                                     background: Rectangle { color: Theme.field; radius: 8 }
                                 }

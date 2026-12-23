@@ -366,6 +366,21 @@ void ControlViewModel::emparejarControlWebUi() {
     });
 }
 
+void ControlViewModel::emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar) {
+    QPointer<ControlViewModel> yo(this);
+    controlWebGw_->emparejar(
+        nlohmann::json::array({mirar ? "oficio:ver" : "oficio"}), nombre.toStdString(),
+        [yo, pagina](const nlohmann::json& r) {
+            if (!yo) return;
+            const QJsonDocument d = QJsonDocument::fromJson(
+                QByteArray::fromStdString(r.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
+            QVariantMap m = d.object().toVariantMap();
+            m["pagina"] = pagina;
+            emit yo->paginaEmparejada(m);
+        },
+        pagina.toStdString());
+}
+
 void ControlViewModel::emparejarTabletUi(const QString& perfil, const QString& nombre, int venceDias) {
     QPointer<ControlViewModel> yo(this);
     botoneraGw_->emparejar(perfil.toStdString(), nombre.toStdString(), venceDias, [yo](const nlohmann::json& r) {

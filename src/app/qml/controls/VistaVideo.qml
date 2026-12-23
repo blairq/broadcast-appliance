@@ -25,7 +25,7 @@ Item {
     /// marcas de operador. Con varias es un multiview de control.
     property bool operador: clavesVivas.length > 1
 
-    Rectangle { anchors.fill: parent; color: "black"; visible: vv.esMultiview }
+    Rectangle { anchors.fill: parent; color: Theme.cajaDeVideo; visible: vv.esMultiview }
     VideoWall {
         // 16:9 centrado en la multivista (como en la página); lo demás, entero.
         readonly property real ancho16: Math.min(parent.width, parent.height * 16 / 9)
@@ -39,7 +39,7 @@ Item {
         gap: vv.esMultiview ? (vv.mv.separacion || 0) : 0
         fondo: vv.esMultiview ? (vv.mv.fondo || "transparent") : "transparent"
         borde: vv.esMultiview ? (vv.mv.borde || 0) : 0
-        colorBorde: vv.esMultiview ? (vv.mv.colorBorde || "white") : "white"
+        colorBorde: vv.esMultiview ? (vv.mv.colorBorde || Theme.textoEnVideo) : Theme.textoEnVideo
         labels: vv.esMultiview && vv.mv.nombres === true
         tamEtiqueta: vv.esMultiview ? (vv.mv.tamNombres || 18) : 11
         tally: vv.esMultiview ? vv.mv.tally !== false : vv.operador

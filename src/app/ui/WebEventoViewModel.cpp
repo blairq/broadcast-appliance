@@ -4,6 +4,7 @@
 #include "ui/WebEventoViewModel.hpp"
 #include "ui/ConferenceClient.hpp"
 
+#include <algorithm>
 #include <utility>
 
 #include <QDateTime>
@@ -106,6 +107,7 @@ void WebEventoViewModel::leerSitio() {
                 const bool antes = yo->hayPortada_;
                 yo->hayPortada_ = hay;
                 yo->web_ = QVariantMap{{"hay", hay},
+                                       {"propia", evento::hayPaginaPropia()},
                                        {"carpeta", dir},
                                        {"paginas", QJsonDocument::fromJson(QByteArray::fromStdString(paginas.dump())).array().toVariantList()},
                                        {"sitio", aMapa(sitio)},
@@ -170,7 +172,26 @@ void WebEventoViewModel::setWebSitio(const QVariantMap& campos) {
         const json info = json::parse(QJsonDocument(QJsonObject::fromVariantMap(campos.value("info").toMap())).toJson().toStdString(), nullptr, false);
         if (const std::string err = evento::cambiarFicha(dir.parent_path(), info); !err.empty()) return avisarError(err);
     }
+    const bool cambiaPrivada = campos.contains("privada") && campos.value("privada").toBool() != s.privada;
+    if (cambiaPrivada) {
+        s.privada = campos.value("privada").toBool();
+        if (s.privada && !evento::hayPaginaPropia())
+            return avisarError(QCoreApplication::translate("EventoViewModel", "La página de este programa no se puede hacer privada."));
+    }
     if (!s.guardar(dir)) return avisarError(QCoreApplication::translate("EventoViewModel", "No se pudo guardar sitio.json."));
+    if (cambiaPrivada) {
+        // El nombre del evento está escrito en la portada: se rehace sin él (o con él, al sacarla).
+        const evento::ResultadoWeb r = evento::generar(ab_.evento(), dir, false);
+        const bool quedoVieja = !r.error.empty() || std::find(r.salteadas.begin(), r.salteadas.end(), "portada.html") != r.salteadas.end();
+        if (s.privada && quedoVieja) {
+            s = evento::SitioWeb::leer(dir, ab_.evento());
+            s.privada = false;
+            s.guardar(dir);
+            cambio();
+            return avisarError(!r.error.empty() ? QString::fromStdString(r.error)
+                                                : QCoreApplication::translate("EventoViewModel", "La página está cambiada a mano y puede tener el nombre escrito. Volvé a generarla y probá de nuevo."));
+        }
+    }
     cambio();
 }
 
@@ -311,7 +332,7 @@ void WebEventoViewModel::armarEnElFondo(const QString& dir) {
         estado["info"] = evento::leerFicha(std::filesystem::path(dir.toStdWString()).parent_path());
         std::string sinReglas;
         const json reglas = evento::reglasPropias(&sinReglas);
-        evento::Recorte corte = evento::recortar(estado, reglas);
+        evento::Recorte corte = evento::recortar(estado, reglas, s.privada);
         if (!sinReglas.empty()) { // sin saber qué esconder, no sale nada
             corte.publico = json{{"estado", est}, {"pagina", "portada.html"}, {"barra", false}, {"idioma", estado["idioma"]}, {"aire", estado["aire"]}};
             docsArchivos = json::object();

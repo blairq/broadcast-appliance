@@ -59,14 +59,16 @@ def main():
     a = p.parse_args()
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     os.environ.setdefault("QT_QUICK_BACKEND", "software")
-    os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
     from PySide6.QtCore import QElapsedTimer, QObject, QUrl, qInstallMessageHandler
-    from PySide6.QtGui import QFontDatabase, QGuiApplication
+    from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication
     from PySide6 import QtQuick  # noqa: F401  (así la ventana llega con grabWindow)
+    from PySide6.QtQuickControls2 import QQuickStyle
     from PySide6.QtQml import QQmlApplicationEngine, QQmlExpression, qmlRegisterSingletonType, qmlRegisterType
 
     avisos = {}
     qInstallMessageHandler(lambda tipo, ctx, texto: avisos.setdefault(texto, len(avisos)))
+    QQuickStyle.setStyle("Forma")
+    QQuickStyle.setFallbackStyle("Basic")
     app = QGuiApplication(sys.argv[:1])
     for f in (RAIZ / "data/fonts").rglob("*.?tf"):
         QFontDatabase.addApplicationFont(str(f))
@@ -94,6 +96,10 @@ def main():
     temas = re.findall(r'\{ id: "(\w+)", nombre:', texto)
     temas = temas if a.tema == "todos" else [a.tema or temas[0]]
     engine = QQmlApplicationEngine()
+    engine.addImportPath(str(QML / "estilo"))
+    letra = QML / "interfaces/inicio" / (re.search(r'texto: "([\w-]+)"', texto)[1] + "-Regular.ttf")
+    if (n := QFontDatabase.addApplicationFont(str(letra))) >= 0:  # como arranque/CartelDeCarga
+        app.setFont(QFont(QFontDatabase.applicationFontFamilies(n)[0]))
     engine.load(QUrl.fromLocalFile(str(QML / f"interfaces/{a.interfaz}.qml")))
     if not engine.rootObjects():
         print("\n".join(avisos), file=sys.stderr)
