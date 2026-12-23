@@ -780,7 +780,12 @@
     }
   }
 
-  const enMarco = window.parent !== window;
+  // Adentro del marco (index.html), que ya consulta a la sala y pasa el estado. Metida en la página
+  // de otro (el club que muestra la llave en su sitio) o guardada en una carpeta, se arregla sola.
+  const enMarco = (() => {
+    if (window.parent === window || window.BAEstatico) return false;
+    try { return window.parent.location.origin === location.origin; } catch (err) { return false; }
+  })();
   // --- Lo que se ve solo con la clave del enlace (/#k=…) -----------------------------------
   // La página de una reunión no dice nada a quien no tiene el enlace (e.conClave): la sala da lo
   // demás en /api/v1/evento/reservado. e.abierta: la clave sirve; e.claveMal: vino una y no sirve.

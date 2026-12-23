@@ -132,3 +132,8 @@ main > section { padding: clamp(40px, 7vw, 80px) var(--lado); }
 .pie { padding: 32px var(--lado) 48px; color: var(--t2); font-size: 16px; border-top: 1px solid var(--l); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { .indice, .botones, .enlace-boton, #vivo, .pie { display: none !important; } body { color: #000; background: #fff; } }
+/* Una sección sola (?solo=…), aparte o adentro de otro sitio. */
+.sola .fuera { display: none !important; }
+.sola main > section { padding-top: 24px; padding-bottom: 12px; border: 0; }
+.toda { padding: 0 var(--lado) 24px; }
+.toda a { color: var(--k); font-weight: 700; }
