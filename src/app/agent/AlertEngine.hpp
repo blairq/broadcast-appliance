@@ -85,6 +85,8 @@ struct AlertInputs {
         /// por su cuenta (motor/Salidas); lo que no hace es avisar cuando lleva un rato sin
         /// lograrlo, que es justo el momento en el que hay que hacer algo.
         bool reconnecting = false;
+        /// Los destinos (sus nombres) que se cortaron y están reintentando, aparte de la principal.
+        std::vector<std::string> destinosCaidos;
         bool grabacionPedida = false; ///< alguien la puso a grabar (y no la paró): si no graba, se cortó sola
         /// Las salidas (ids) con la grabación pedida y cortada: el motor la está rearmando en otra parte.
         std::vector<std::string> grabacionesCaidas;

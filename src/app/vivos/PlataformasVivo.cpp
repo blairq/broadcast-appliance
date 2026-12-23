@@ -115,6 +115,9 @@ void YouTubeVivo::crearVivo(const std::string& cuenta, const json& datos, Listo 
     p.insert("privacy", QString::fromStdString(datos.value("privacidad", std::string("private"))));
     if (const std::string ini = datos.value("inicio", std::string()); !ini.empty()) p.insert("scheduledStart", QString::fromStdString(ini));
     if (const std::string lat = datos.value("latencia", std::string()); !lat.empty()) p.insert("latency", QString::fromStdString(lat));
+    // Sin detención automática: YouTube cerraría el vivo al minuto de un corte de internet, y uno
+    // cerrado no se retoma. Lo cierra `terminar`, cuando alguien corta.
+    p.insert("autoStop", false);
     cli(cuenta).createBroadcast(p, alListo(std::move(listo), [](const QJsonObject& d) {
         const QJsonObject b = d.value("broadcast").toObject();
         return json{{"vivo",
@@ -137,6 +140,21 @@ void YouTubeVivo::ingesta(const std::string& cuenta, const std::string& vivo, Li
     }));
 }
 
+void YouTubeVivo::terminar(const std::string& cuenta, const std::string& vivo, Listo listo) {
+    YouTubeClient& c = cli(cuenta);
+    QPointer<YouTubeClient> cp(&c);
+    QUrlQuery q;
+    q.addQueryItem("part", "status");
+    q.addQueryItem("id", QString::fromStdString(vivo));
+    c.api("GET", "/liveBroadcasts", q, {}, [cp, vivo, listo](bool ok, const QJsonObject& d, const QString& e) {
+        if (!ok) return listo(Resultado::mal(e.toStdString()));
+        const QString vida = d.value("items").toArray().at(0).toObject().value("status").toObject().value("lifeCycleStatus").toString();
+        // Uno que no llegó a salir queda programado (una prueba no gasta el vivo del día).
+        if (!cp || (vida != "live" && vida != "liveStarting")) return listo(Resultado::bien());
+        cp->transition(QString::fromStdString(vivo), "complete", alListo(listo, [](const QJsonObject&) { return json::object(); }));
+    });
+}
+
 void YouTubeVivo::salud(const std::string& cuenta, const std::string& vivo, Listo listo) {
     // Solo lectura (ingestion crearía un stream si no hay): el vivo y su stream enlazado.
     YouTubeClient& c = cli(cuenta);
@@ -149,13 +167,14 @@ void YouTubeVivo::salud(const std::string& cuenta, const std::string& vivo, List
         const QJsonObject b = d.value("items").toArray().at(0).toObject();
         if (b.isEmpty()) return listo(Resultado::mal(ba::i18n::traducir("vivos", "Ese vivo ya no existe en YouTube.")));
         const QString vida = b.value("status").toObject().value("lifeCycleStatus").toString();
+        const std::string privacidad = s(b.value("status").toObject().value("privacyStatus"));
         const bool autoStart = b.value("contentDetails").toObject().value("enableAutoStart").toBool(true);
         const QString sid = b.value("contentDetails").toObject().value("boundStreamId").toString();
-        if (sid.isEmpty() || !cp) return listo(Resultado::bien({{"estado_vivo", vida.toStdString()}}));
+        if (sid.isEmpty() || !cp) return listo(Resultado::bien({{"estado_vivo", vida.toStdString()}, {"privacidad", privacidad}}));
         QUrlQuery sq;
         sq.addQueryItem("part", "status");
         sq.addQueryItem("id", sid);
-        cp->api("GET", "/liveStreams", sq, {}, [cp, vivo, vida, autoStart, listo](bool ok2, const QJsonObject& sd, const QString& e2) {
+        cp->api("GET", "/liveStreams", sq, {}, [cp, vivo, vida, privacidad, autoStart, listo](bool ok2, const QJsonObject& sd, const QString& e2) {
             if (!ok2) return listo(Resultado::mal(e2.toStdString()));
             const QJsonObject st = sd.value("items").toArray().at(0).toObject().value("status").toObject();
             const QString estado = st.value("streamStatus").toString();
@@ -165,7 +184,7 @@ void YouTubeVivo::salud(const std::string& cuenta, const std::string& vivo, List
             if (cp && !autoStart && estado == "active" && (vida == "ready" || vida == "testing"))
                 cp->transition(QString::fromStdString(vivo), "live", [](bool, const QJsonObject&, const QString&) {});
             listo(Resultado::bien(
-                {{"estado_vivo", vida.toStdString()}, {"estado_stream", estado.toStdString()}, {"salud", salud.toStdString()}}));
+                {{"estado_vivo", vida.toStdString()}, {"estado_stream", estado.toStdString()}, {"salud", salud.toStdString()}, {"privacidad", privacidad}}));
         });
     });
 }
@@ -259,6 +278,8 @@ void TwitchVivo::salud(const std::string& cuenta, const std::string&, Listo list
     }));
 }
 
+void TwitchVivo::terminar(const std::string&, const std::string&, Listo listo) { listo(Resultado::bien()); }
+
 // --- Facebook ------------------------------------------------------------------------------
 
 FacebookVivo::FacebookVivo(FacebookClient& principal, const QString& dir, QObject* parent)
@@ -350,8 +371,10 @@ void FacebookVivo::crearVivo(const std::string& cuenta, const json& datos, Listo
     // Sin «publico» explícito queda en prueba (no publicado): se publica desde la página.
     p.insert("status", datos.value("privacidad", std::string()) == "public" ? "LIVE_NOW" : "UNPUBLISHED");
     const std::string titulo = datos.value("titulo", std::string());
-    cli(cuenta).createLive(p, alListo(std::move(listo), [titulo](const QJsonObject& d) {
-        return json{{"vivo", {{"id", s(d.value("id"))}, {"titulo", titulo}, {"estado", "unpublished"}}}};
+    const bool publico = datos.value("privacidad", std::string()) == "public";
+    cli(cuenta).createLive(p, alListo(std::move(listo), [titulo, publico](const QJsonObject& d) {
+        return json{{"vivo", {{"id", s(d.value("id"))}, {"titulo", titulo}, {"estado", publico ? "live" : "unpublished"},
+                              {"privacidad", publico ? "public" : "private"}}}};
     }));
 }
 
@@ -363,6 +386,10 @@ void FacebookVivo::ingesta(const std::string& cuenta, const std::string& vivo, L
             return listo(Resultado::mal(ba::i18n::traducir("vivos", "Facebook no da la ingesta de ese vivo (¿ya terminó?).")));
         listo(Resultado::bien({{"url", s(ing.value("url"))}, {"clave", s(ing.value("key"))}, {"estado_stream", s(d.value("status"))}}));
     });
+}
+
+void FacebookVivo::terminar(const std::string& cuenta, const std::string& vivo, Listo listo) {
+    cli(cuenta).endLive(QString::fromStdString(vivo), alListo(std::move(listo), [](const QJsonObject&) { return json::object(); }));
 }
 
 void FacebookVivo::salud(const std::string& cuenta, const std::string& vivo, Listo listo) {
