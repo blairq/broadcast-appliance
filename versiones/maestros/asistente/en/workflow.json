@@ -1,0 +1,149 @@
+{
+  "titulo": "A class, from the plan to the student who missed it",
+  "objetivo": "Teach the people in the room and the people at home, and let whoever missed it watch it later.",
+  "resultado": "The class recorded by topic, attendance taken and the materials on a page for the group.",
+  "roles": [
+    {
+      "id": "docente",
+      "nombre": "Teacher",
+      "que": "Plans the class, teaches it and usually runs the program alone."
+    },
+    {
+      "id": "ayudante",
+      "nombre": "Helper",
+      "que": "If there is one: lets people in and picks the questions."
+    },
+    {
+      "id": "alumno",
+      "nombre": "Student",
+      "que": "Sits in the room or joins from a browser with the link."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose the class",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Start",
+          "que": "Pick hybrid class, recorded class, workshop or online talk, or repeat an earlier one, and give subject, topic, group and length.",
+          "resultado": "A project with the topics in order and their time."
+        },
+        {
+          "id": "materiales",
+          "nombre": "Add the materials",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Prepare",
+          "que": "Load the PDF, slides and readings, and say which topic each belongs to.",
+          "resultado": "Each topic with its material ready to show and share."
+        },
+        {
+          "id": "lista",
+          "nombre": "Load the class list",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Attendance",
+          "que": "Paste the students' names and, if they will be invited, their contact.",
+          "resultado": "The list used to take attendance."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Test picture, sound and link",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Test",
+          "que": "Look at the camera, talk for a minute and open the link on a phone.",
+          "resultado": "It can be seen and heard, and the link works before it is sent."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "asistencia",
+          "nombre": "Take attendance",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Attendance",
+          "que": "Let in those who are waiting and mark who came, in the room and at home.",
+          "resultado": "The day's attendance.",
+          "falta": "Marking students on the list as present automatically when they join with the link."
+        },
+        {
+          "id": "clase",
+          "nombre": "Teach",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Work",
+          "que": "Start the class, move through the slides and switch between teacher, slide and whiteboard.",
+          "resultado": "The class live and being recorded."
+        },
+        {
+          "id": "preguntas",
+          "nombre": "Answer questions",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Work",
+          "que": "Pick a question from the queue and show it on screen while answering.",
+          "resultado": "The question and its answer stay in the recording."
+        },
+        {
+          "id": "ejercicio",
+          "nombre": "Do an exercise",
+          "quien": [
+            "docente",
+            "alumno"
+          ],
+          "pantalla": "Work",
+          "que": "Set an exercise or a multiple-choice question and show how the group answered.",
+          "resultado": "It shows what was understood and what needs review.",
+          "falta": "A panel to launch the exercise and see the answers. Today you ask the assistant, which opens a vote."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Stop recording",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Finish",
+          "que": "End the class and check that the file was saved.",
+          "resultado": "The full recording on the computer."
+        },
+        {
+          "id": "compartir",
+          "nombre": "Leave everything for whoever missed it",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Finish",
+          "que": "Check the class page and send the link to the group.",
+          "resultado": "A page with the topics and materials.",
+          "falta": "The recording split by topic inside the class page."
+        }
+      ]
+    }
+  ]
+}

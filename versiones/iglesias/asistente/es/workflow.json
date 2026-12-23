@@ -1,0 +1,138 @@
+{
+  "titulo": "Una celebración, de las lecturas al enlace para las familias",
+  "objetivo": "Acompañar la celebración con las letras, las lecturas y las cámaras, sin distraer a nadie.",
+  "resultado": "La celebración transmitida y grabada, y un enlace para quien no pudo ir.",
+  "roles": [
+    {
+      "id": "celebrante",
+      "nombre": "Quien preside",
+      "que": "Decide el orden y las lecturas. Durante la celebración no mira el programa."
+    },
+    {
+      "id": "musica",
+      "nombre": "Música",
+      "que": "Elige las canciones y pasa las letras."
+    },
+    {
+      "id": "operador",
+      "nombre": "Voluntario",
+      "que": "Maneja el programa. Muchas veces es otra persona cada semana."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir la celebración",
+          "quien": [
+            "operador",
+            "celebrante"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir misa, culto, casamiento u otra, o repetir la de la semana pasada, y decir el día y la hora.",
+          "resultado": "Un proyecto con los momentos en orden."
+        },
+        {
+          "id": "lecturas",
+          "nombre": "Cargar las lecturas",
+          "quien": [
+            "celebrante",
+            "operador"
+          ],
+          "pantalla": "Preparar",
+          "que": "Sumar las lecturas del día y comprobarlas con quien preside.",
+          "resultado": "Las lecturas correctas, en orden.",
+          "falta": "Un panel de lecturas del día por fecha. Hoy se las pedís al asistente, que dice de dónde salieron."
+        },
+        {
+          "id": "canciones",
+          "nombre": "Ordenar las canciones",
+          "quien": [
+            "musica",
+            "operador"
+          ],
+          "pantalla": "Música",
+          "que": "Poner las canciones en orden y revisar cada letra, estrofa por estrofa.",
+          "resultado": "Las letras listas, sin errores.",
+          "falta": "Un cancionero guardado, para no cargar la misma letra cada semana."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Probar cámaras y sonido",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Probar",
+          "que": "Escuchar el ambón, el coro y la música, y mirar cada cámara.",
+          "resultado": "Se entiende lo que se lee y la música no satura."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "empezar",
+          "nombre": "Empezar",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Salir al aire unos minutos antes, con música o una imagen quieta.",
+          "resultado": "Los que miran desde su casa llegan a tiempo."
+        },
+        {
+          "id": "letras",
+          "nombre": "Pasar letras y lecturas",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Mostrar cada estrofa un instante antes de que se cante y cada lectura con quien la lee.",
+          "resultado": "Todos pueden seguir y cantar."
+        },
+        {
+          "id": "camaras",
+          "nombre": "Acompañar con las cámaras",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Cambiar de cámara despacio. En la consagración, la oración o los votos, dejar una sola, quieta y sin rótulos.",
+          "resultado": "Una transmisión que no distrae."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Terminar",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Dejar la despedida unos segundos y cortar la transmisión y la grabación.",
+          "resultado": "La grabación completa."
+        },
+        {
+          "id": "compartir",
+          "nombre": "Compartir con las familias",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Pasar el enlace de la grabación. En un casamiento o un bautismo, solo a los invitados.",
+          "resultado": "Quien no pudo ir la puede ver.",
+          "falta": "La hoja de la celebración, con letras y lecturas, en la página."
+        }
+      ]
+    }
+  ]
+}

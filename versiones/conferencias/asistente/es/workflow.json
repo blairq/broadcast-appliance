@@ -1,0 +1,145 @@
+{
+  "titulo": "Un evento, del programa a las charlas publicadas",
+  "objetivo": "Que cada orador llegue probado y a horario, y que el público pueda preguntar.",
+  "resultado": "Las charlas grabadas, el material para el público y las preguntas respondidas.",
+  "roles": [
+    {
+      "id": "productor",
+      "nombre": "Productor",
+      "que": "Arma el programa, cita a los oradores y difunde."
+    },
+    {
+      "id": "moderador",
+      "nombre": "Moderador",
+      "que": "Presenta, cuida los tiempos y elige las preguntas."
+    },
+    {
+      "id": "operador",
+      "nombre": "Operador",
+      "que": "Maneja escenas, láminas, grabación y transmisión."
+    },
+    {
+      "id": "orador",
+      "nombre": "Orador",
+      "que": "Está en la sala o entra con su enlace."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir el evento",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir charla, panel, webinar o lanzamiento, y decir oradores, orden, tiempos y fecha.",
+          "resultado": "Un proyecto con el programa armado."
+        },
+        {
+          "id": "presentaciones",
+          "nombre": "Sumar las presentaciones",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Preparar",
+          "que": "Cargar la presentación de cada orador y comprobar que se lea.",
+          "resultado": "Cada charla con sus láminas.",
+          "falta": "Una ficha por orador, con foto, cargo y charla."
+        },
+        {
+          "id": "difundir",
+          "nombre": "Difundir",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Difundir",
+          "que": "Revisar la página con el programa y pasar el enlace.",
+          "resultado": "El público sabe qué hay, a qué hora y por dónde entrar.",
+          "falta": "La inscripción del público en la página."
+        },
+        {
+          "id": "probar",
+          "nombre": "Probar a cada orador",
+          "quien": [
+            "operador",
+            "orador"
+          ],
+          "pantalla": "Oradores",
+          "que": "Citar a cada uno antes, y probar su cámara, su micrófono y sus láminas.",
+          "resultado": "Ningún orador se prueba al aire."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "bienvenida",
+          "nombre": "Dar la bienvenida",
+          "quien": [
+            "operador",
+            "moderador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Salir al aire con la espera y pasar al moderador a la hora anunciada.",
+          "resultado": "El evento empieza a horario."
+        },
+        {
+          "id": "charla",
+          "nombre": "Llevar cada charla",
+          "quien": [
+            "orador",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Mostrar al orador con su nombre, pasar las láminas y avisarle cuánto le queda.",
+          "resultado": "Cada charla en su tiempo.",
+          "falta": "Un reloj a la vista con lo que le queda al orador. Hoy el aviso se lo manda el asistente."
+        },
+        {
+          "id": "preguntas",
+          "nombre": "Responder al público",
+          "quien": [
+            "moderador",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Elegir las preguntas, mostrarlas de a una y dar la palabra a quien responde.",
+          "resultado": "Preguntas respondidas, sin repetir."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Terminar",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Mostrar el cierre y cortar la transmisión y la grabación.",
+          "resultado": "La grabación completa."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Publicar el material",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Difundir",
+          "que": "Dejar las presentaciones en la página y agradecer al público y a los oradores.",
+          "resultado": "El material al alcance de todos.",
+          "falta": "El video de cada charla por separado en la página."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "titulo": "A ceremony, from the protocol to a keepsake for families",
+  "objetivo": "Have every moment happen in order and every name spelled right.",
+  "resultado": "The ceremony streamed and recorded, and a link for families.",
+  "roles": [
+    {
+      "id": "organizador",
+      "nombre": "Organiser",
+      "que": "Prepares the protocol and the list of names. Often the head teacher or the office."
+    },
+    {
+      "id": "locutor",
+      "nombre": "Announcer",
+      "que": "Hosts the ceremony and reads the names."
+    },
+    {
+      "id": "operador",
+      "nombre": "Operator",
+      "que": "Runs music, cameras, names on screen and streaming."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose the ceremony",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Start",
+          "que": "Pick national day or anniversary, or graduation, or repeat an earlier one, and give date, time and place.",
+          "resultado": "A project with the protocol in order."
+        },
+        {
+          "id": "nombres",
+          "nombre": "Load the names",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Names",
+          "que": "Paste the list of graduates, officials and speakers in the order they come up.",
+          "resultado": "The full list.",
+          "falta": "Each graduate's photo next to the name."
+        },
+        {
+          "id": "revisar",
+          "nombre": "Check every name",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Names",
+          "que": "Have someone from the institution read the whole list, accents and surnames included.",
+          "resultado": "No misspelled name on air."
+        },
+        {
+          "id": "musica",
+          "nombre": "Prepare the anthem and music",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Anthem and music",
+          "que": "Order the anthem, the entrances and the closing, and play each one in the hall.",
+          "resultado": "The right music at the right volume."
+        },
+        {
+          "id": "pantallas",
+          "nombre": "Prepare the hall",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Screens",
+          "que": "Choose what each screen shows.",
+          "resultado": "People at the back can see too."
+        },
+        {
+          "id": "ensayo",
+          "nombre": "Rehearse the order",
+          "quien": [
+            "locutor",
+            "operador"
+          ],
+          "pantalla": "The ceremony",
+          "que": "Go through the whole protocol with the announcer, off air.",
+          "resultado": "Both know what comes next."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "empezar",
+          "nombre": "Start the ceremony",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Go on air before the entrance and start on the announcer's cue.",
+          "resultado": "The entrance is in the recording."
+        },
+        {
+          "id": "himno",
+          "nombre": "Flags and anthem",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Hold one still camera with no captions, and do not cut until it ends.",
+          "resultado": "The most formal moment, uninterrupted."
+        },
+        {
+          "id": "entrega",
+          "nombre": "Show each name",
+          "quien": [
+            "locutor",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Move to the next when the person comes up. If someone is absent, skip them.",
+          "resultado": "Everyone with their name, at their moment.",
+          "falta": "Buttons to skip someone and to go back."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Finish",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Leave the closing music on, then stop streaming and recording.",
+          "resultado": "The complete recording."
+        },
+        {
+          "id": "compartir",
+          "nombre": "Share with families",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Finish",
+          "que": "Send the link. If minors appear, unlisted and with the school's permission.",
+          "resultado": "Families have their keepsake.",
+          "falta": "Photos and the list of graduates on the page."
+        }
+      ]
+    }
+  ]
+}

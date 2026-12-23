@@ -1,0 +1,188 @@
+{
+  "titulo": "Una fecha, del fixture a la tabla",
+  "objetivo": "Que quien no pudo ir a la cancha sepa quién juega, cómo van y cómo fue cada gol.",
+  "resultado": "El partido transmitido y grabado, el resultado cargado y la tabla al día.",
+  "roles": [
+    {
+      "id": "operador",
+      "nombre": "Operador",
+      "que": "Maneja cámaras, marcador y repeticiones. Muchas veces está solo."
+    },
+    {
+      "id": "relator",
+      "nombre": "Relator",
+      "que": "Relata en la cancha o a distancia, con su enlace."
+    },
+    {
+      "id": "planillero",
+      "nombre": "Planillero",
+      "que": "Anota goles, tarjetas y cambios. Si no hay, lo hace el operador."
+    },
+    {
+      "id": "organizador",
+      "nombre": "Organizador",
+      "que": "Define los equipos, el fixture y cómo se puntúa."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir partido o torneo",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir un partido suelto o una jornada con varios, y decir deporte, lugar y horarios.",
+          "resultado": "Un proyecto con cada partido en orden."
+        },
+        {
+          "id": "equipos",
+          "nombre": "Cargar los equipos",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Marcador",
+          "que": "Poner nombre corto, colores y escudo de cada equipo, y la lista de jugadores con su número.",
+          "resultado": "El marcador y los rótulos con los nombres correctos.",
+          "falta": "Una ficha por equipo, con jugadores, colores y escudo. Hoy la lista se la pasás al asistente."
+        },
+        {
+          "id": "fixture",
+          "nombre": "Armar el fixture",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Marcador",
+          "que": "Cargar quién juega con quién y a qué hora, y cómo se puntúa.",
+          "resultado": "El cartel con los partidos del día.",
+          "falta": "El fixture como dato, con fase de grupos y llaves. Hoy es un cartel que se escribe a mano."
+        },
+        {
+          "id": "camaras",
+          "nombre": "Poner las cámaras",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Preparar",
+          "que": "Conectar las cámaras y mirar que ninguna quede de frente al sol.",
+          "resultado": "Cada cámara en su escena."
+        },
+        {
+          "id": "relato",
+          "nombre": "Probar el relato",
+          "quien": [
+            "relator",
+            "operador"
+          ],
+          "pantalla": "Relato",
+          "que": "Pasar el enlace al relator y nivelar su voz con el ambiente.",
+          "resultado": "El relato se entiende sobre la tribuna."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "previa",
+          "nombre": "Mostrar la previa",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Salir al aire con los partidos del día y los equipos.",
+          "resultado": "El público sabe qué va a ver."
+        },
+        {
+          "id": "partido",
+          "nombre": "Llevar el partido",
+          "quien": [
+            "operador",
+            "planillero"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Empezar, cambiar de cámara, sumar cada gol y marcar el tiempo de juego.",
+          "resultado": "El marcador siempre al día.",
+          "falta": "El reloj de juego y la planilla con goleadores, tarjetas y cambios."
+        },
+        {
+          "id": "repeticion",
+          "nombre": "Repetir la jugada",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Tocar «Repetición» cuando la pelota está parada.",
+          "resultado": "El gol se ve de nuevo sin perder juego."
+        },
+        {
+          "id": "entretiempo",
+          "nombre": "Cubrir el entretiempo",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Entretiempo",
+          "que": "Pasar los patrocinadores, la música y las repeticiones, y volver antes de que empiece el segundo.",
+          "resultado": "Un entretiempo sin pantalla vacía."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "resultado",
+          "nombre": "Cargar el resultado",
+          "quien": [
+            "planillero",
+            "operador"
+          ],
+          "pantalla": "Marcador",
+          "que": "Marcar «Final» y confirmar el resultado con la planilla del árbitro.",
+          "resultado": "El resultado oficial del partido.",
+          "falta": "Guardar el resultado del partido. Hoy queda solo en el marcador y en la grabación."
+        },
+        {
+          "id": "tabla",
+          "nombre": "Actualizar la tabla y las llaves",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Marcador",
+          "que": "Sumar los puntos y pasar a los ganadores a la ronda siguiente.",
+          "resultado": "Las posiciones al día en pantalla.",
+          "falta": "La tabla que se calcula sola y el árbol de llaves. Hoy el asistente hace la cuenta y escribe el cartel."
+        },
+        {
+          "id": "cerrar",
+          "nombre": "Terminar la transmisión",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Mostrar el resultado final y cortar la transmisión y la grabación.",
+          "resultado": "El partido completo guardado."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Compartir la fecha",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Pasar el enlace de la página y las repeticiones de los goles.",
+          "resultado": "El club tiene qué compartir.",
+          "falta": "Resultados, tabla y árbol de llaves en la página."
+        }
+      ]
+    }
+  ]
+}

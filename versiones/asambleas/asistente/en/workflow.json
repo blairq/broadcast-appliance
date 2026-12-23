@@ -1,0 +1,164 @@
+{
+  "titulo": "An assembly, from the notice to the minutes",
+  "objetivo": "Let every member or owner know what is being decided, cast a vote and trust the result.",
+  "resultado": "Minutes with attendance, quorum, votes and results, and the documents for those who did not attend.",
+  "roles": [
+    {
+      "id": "secretaria",
+      "nombre": "Secretary",
+      "que": "Loads the roll and the items, checks people in and writes the minutes."
+    },
+    {
+      "id": "presidencia",
+      "nombre": "Chair",
+      "que": "Opens the assembly, gives the floor and declares the results."
+    },
+    {
+      "id": "operador",
+      "nombre": "Operator",
+      "que": "Runs the screen, the recording and the remote members. In a small association it is often the secretary."
+    },
+    {
+      "id": "socio",
+      "nombre": "Member or owner",
+      "que": "Checks in, asks for the floor and votes."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose the assembly",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Start",
+          "que": "Pick assembly with voting, remote assembly, or condominium or club, and give date, time and place.",
+          "resultado": "A project with the parts of the assembly."
+        },
+        {
+          "id": "padron",
+          "nombre": "Load the roll",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Check in",
+          "que": "Paste the spreadsheet with each person, whether they can vote and the weight of their vote.",
+          "resultado": "The roll used to count the quorum and the votes.",
+          "falta": "Recording who represents whom, with their proxy."
+        },
+        {
+          "id": "puntos",
+          "nombre": "Load the items",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Call",
+          "que": "Write each item and the majority the bylaws require.",
+          "resultado": "The agenda for the notice."
+        },
+        {
+          "id": "convocar",
+          "nombre": "Send the notice",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Call",
+          "que": "Check the page with the accounts and documents, and send the notice as early as the bylaws require.",
+          "resultado": "Everyone notified, with the documents at hand.",
+          "falta": "First and second call, each with its own time and quorum."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Test a vote",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Vote from a phone, see the result on screen and cancel the test.",
+          "resultado": "You know voting works before people arrive."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "acreditar",
+          "nombre": "Check in",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Check in",
+          "que": "Mark each person on arrival, at the door or remotely.",
+          "resultado": "Who is here and how many are missing for the quorum."
+        },
+        {
+          "id": "tratar",
+          "nombre": "Deal with each item",
+          "quien": [
+            "presidencia",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Open once there is a quorum, move to the item, show the document and give the floor in order.",
+          "resultado": "Each item discussed with its documents in view."
+        },
+        {
+          "id": "votar",
+          "nombre": "Vote",
+          "quien": [
+            "presidencia",
+            "socio",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Open the vote, remind those who have not voted, close it and show the result.",
+          "resultado": "The result of each item, in view of everyone."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Stop recording",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "End the assembly and check that the file was saved.",
+          "resultado": "The recording, as backup for the minutes."
+        },
+        {
+          "id": "acta",
+          "nombre": "Write the minutes",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Finish",
+          "que": "Generate the report, check attendance, quorum and votes, and pass it on for signature.",
+          "resultado": "Minutes ready to sign."
+        },
+        {
+          "id": "repartir",
+          "nombre": "Tell those who did not attend",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Call",
+          "que": "Send the link to the page with the documents.",
+          "resultado": "Nobody is left out.",
+          "falta": "The result of each item on the page."
+        }
+      ]
+    }
+  ]
+}

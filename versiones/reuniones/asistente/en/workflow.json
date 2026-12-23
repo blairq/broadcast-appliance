@@ -1,0 +1,130 @@
+{
+  "titulo": "A meeting, from the invitation to the agreements",
+  "objetivo": "Let the people at the table and those far away work together without losing what was agreed.",
+  "resultado": "The meeting recorded, if wanted, and minutes with agreements, owners and dates.",
+  "roles": [
+    {
+      "id": "organizador",
+      "nombre": "Organiser",
+      "que": "Calls the meeting, shares the link and runs the program."
+    },
+    {
+      "id": "participante",
+      "nombre": "Participant",
+      "que": "Sits at the table or joins with the link."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose the meeting",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Start",
+          "que": "Pick small meeting, room and remote, board or client presentation, and give date, time and topics.",
+          "resultado": "A project with the topics and their time."
+        },
+        {
+          "id": "documentos",
+          "nombre": "Add the documents",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Prepare",
+          "que": "Load the last minutes, the figures and anything to be shown.",
+          "resultado": "The documents at hand, each under its topic."
+        },
+        {
+          "id": "invitar",
+          "nombre": "Send the link",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Invite",
+          "que": "Send each person the link with the day and time.",
+          "resultado": "Everyone knows when it is and how to join."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Test the room",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Test",
+          "que": "Check the camera and make sure remote people have no echo.",
+          "resultado": "The room is ready before people arrive."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "entrada",
+          "nombre": "Let people in",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Invite",
+          "que": "Admit those who are waiting. In a private meeting, check who each person is.",
+          "resultado": "The right people are in."
+        },
+        {
+          "id": "temas",
+          "nombre": "Go through the topics",
+          "quien": [
+            "organizador",
+            "participante"
+          ],
+          "pantalla": "Work",
+          "que": "Start, move from topic to topic and show whoever is speaking, the document or the shared screen.",
+          "resultado": "Each topic covered, on time.",
+          "falta": "Loading the list of topics in the window: today the topics are the blocks of the running order that the assistant builds."
+        },
+        {
+          "id": "acuerdos",
+          "nombre": "Write down the agreements",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Work",
+          "que": "For each topic, say what was decided, who does it and by when.",
+          "resultado": "The list of agreements.",
+          "falta": "A panel to record agreements with owner and date. Today you dictate them to the assistant, which adds them to the minutes."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Stop recording",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Finish",
+          "que": "End the meeting and check that the file was saved.",
+          "resultado": "The recording, if it was agreed to record."
+        },
+        {
+          "id": "minuta",
+          "nombre": "Share the minutes",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Finish",
+          "que": "Ask the assistant for the minutes, correct them and send them with the documents.",
+          "resultado": "Everyone has the agreements in writing."
+        }
+      ]
+    }
+  ]
+}

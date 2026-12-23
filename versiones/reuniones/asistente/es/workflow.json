@@ -1,0 +1,130 @@
+{
+  "titulo": "Una reunión, de la invitación a los acuerdos",
+  "objetivo": "Que los de la mesa y los que están lejos trabajen juntos, y que lo acordado no se pierda.",
+  "resultado": "La reunión grabada, si se quiere, y una minuta con acuerdos, responsables y fechas.",
+  "roles": [
+    {
+      "id": "organizador",
+      "nombre": "Organizador",
+      "que": "Convoca, comparte el enlace y maneja el programa."
+    },
+    {
+      "id": "participante",
+      "nombre": "Participante",
+      "que": "Está en la mesa o entra con el enlace."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir la reunión",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir reunión chica, sala y remotos, directorio o presentación a un cliente, y decir fecha, hora y temas.",
+          "resultado": "Un proyecto con los temas y su tiempo."
+        },
+        {
+          "id": "documentos",
+          "nombre": "Sumar los documentos",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Preparar",
+          "que": "Cargar la minuta anterior, los números y lo que se va a mostrar.",
+          "resultado": "Los documentos a mano, cada uno en su tema."
+        },
+        {
+          "id": "invitar",
+          "nombre": "Pasar el enlace",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Invitar",
+          "que": "Mandar el enlace a cada persona con el día y la hora.",
+          "resultado": "Todos saben cuándo es y por dónde entrar."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Probar la sala",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Probar",
+          "que": "Mirar la cámara y comprobar que los remotos no se escuchen con eco.",
+          "resultado": "La sala lista antes de que llegue la gente."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "entrada",
+          "nombre": "Dejar entrar",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Invitar",
+          "que": "Aceptar a los que esperan. En una reunión reservada, comprobar quién es cada uno.",
+          "resultado": "Está quien tiene que estar."
+        },
+        {
+          "id": "temas",
+          "nombre": "Tratar los temas",
+          "quien": [
+            "organizador",
+            "participante"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Empezar, pasar de tema y mostrar a quien habla, el documento o la pantalla compartida.",
+          "resultado": "Cada tema tratado, en su tiempo.",
+          "falta": "Cargar la lista de temas en la ventana: hoy los temas son los bloques del guion que arma el asistente."
+        },
+        {
+          "id": "acuerdos",
+          "nombre": "Anotar los acuerdos",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Decir en cada tema qué se decidió, quién lo hace y para cuándo.",
+          "resultado": "La lista de acuerdos.",
+          "falta": "Una pieza para anotar acuerdos con responsable y fecha. Hoy se los dictás al asistente, que los suma a la minuta."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Cortar la grabación",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Terminar y comprobar que el archivo se guardó.",
+          "resultado": "La grabación, si se decidió grabar."
+        },
+        {
+          "id": "minuta",
+          "nombre": "Repartir la minuta",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Pedirle la minuta al asistente, corregirla y mandarla con los documentos.",
+          "resultado": "Todos tienen lo acordado por escrito."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "titulo": "Una clase, de la planificación al que faltó",
+  "objetivo": "Dar una clase a los que están en el aula y a los que están en su casa, y que el que faltó la pueda ver después.",
+  "resultado": "La clase grabada por temas, la asistencia tomada y los materiales en una página para el curso.",
+  "roles": [
+    {
+      "id": "docente",
+      "nombre": "Docente",
+      "que": "Prepara la clase, la da y casi siempre maneja el programa sin ayuda."
+    },
+    {
+      "id": "ayudante",
+      "nombre": "Ayudante",
+      "que": "Si hay: deja pasar a los que llegan y elige las preguntas."
+    },
+    {
+      "id": "alumno",
+      "nombre": "Alumno",
+      "que": "Está en el aula o entra con el enlace desde el navegador."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir la clase",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir clase híbrida, grabada, taller o charla online, o repetir una anterior, y decir materia, tema, curso y duración.",
+          "resultado": "Un proyecto con los temas en orden y su tiempo."
+        },
+        {
+          "id": "materiales",
+          "nombre": "Sumar los materiales",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Preparar",
+          "que": "Cargar el PDF, las láminas y las lecturas, y decir a qué tema va cada uno.",
+          "resultado": "Cada tema con su material listo para mostrar y para compartir."
+        },
+        {
+          "id": "lista",
+          "nombre": "Cargar la lista del curso",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Asistencia",
+          "que": "Pegar los nombres de los alumnos y, si se los invita, su contacto.",
+          "resultado": "La lista para tomar asistencia."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Probar imagen, sonido y enlace",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Probar",
+          "que": "Mirar la cámara, hablar un minuto y abrir el enlace desde un celular.",
+          "resultado": "Se ve, se escucha y el enlace anda antes de mandarlo."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "asistencia",
+          "nombre": "Tomar asistencia",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Asistencia",
+          "que": "Dejar pasar a los que esperan y marcar quién vino, en el aula y en su casa.",
+          "resultado": "La asistencia del día.",
+          "falta": "Marcar presentes solos a los alumnos de la lista que entran con el enlace."
+        },
+        {
+          "id": "clase",
+          "nombre": "Dar la clase",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Empezar la clase, pasar las láminas y cambiar de escena entre el docente, la lámina y el pizarrón.",
+          "resultado": "La clase en vivo y grabándose."
+        },
+        {
+          "id": "preguntas",
+          "nombre": "Responder preguntas",
+          "quien": [
+            "docente",
+            "ayudante"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Elegir una pregunta de la cola y mostrarla en pantalla mientras se responde.",
+          "resultado": "La pregunta y su respuesta quedan en la grabación."
+        },
+        {
+          "id": "ejercicio",
+          "nombre": "Hacer un ejercicio",
+          "quien": [
+            "docente",
+            "alumno"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Proponer un ejercicio o una pregunta con opciones y mostrar cómo respondió el curso.",
+          "resultado": "Se ve qué se entendió y qué hay que repasar.",
+          "falta": "Una pieza para lanzar el ejercicio y ver las respuestas. Hoy se le pide al asistente, que abre una votación."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Cortar la grabación",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Terminar",
+          "que": "Terminar la clase y comprobar que el archivo se guardó.",
+          "resultado": "La grabación completa en la computadora."
+        },
+        {
+          "id": "compartir",
+          "nombre": "Dejar todo para el que faltó",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Terminar",
+          "que": "Revisar la página de la clase y pasar el enlace al curso.",
+          "resultado": "Una página con los temas y los materiales.",
+          "falta": "La grabación separada por tema dentro de la página de la clase."
+        }
+      ]
+    }
+  ]
+}

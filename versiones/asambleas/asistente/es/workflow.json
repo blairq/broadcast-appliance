@@ -1,0 +1,164 @@
+{
+  "titulo": "Una asamblea, de la convocatoria al acta",
+  "objetivo": "Que cada socio, propietario o afiliado sepa qué se decide, pueda votar y confíe en el resultado.",
+  "resultado": "El acta con presentes, quórum, votos y resultados, y los documentos para los que no fueron.",
+  "roles": [
+    {
+      "id": "secretaria",
+      "nombre": "Secretaría",
+      "que": "Carga el padrón y los puntos, acredita y hace el acta."
+    },
+    {
+      "id": "presidencia",
+      "nombre": "Quien preside",
+      "que": "Abre la asamblea, da la palabra y proclama los resultados."
+    },
+    {
+      "id": "operador",
+      "nombre": "Operador",
+      "que": "Maneja la pantalla, la grabación y a los que están a distancia. En un consorcio suele ser la misma secretaría."
+    },
+    {
+      "id": "socio",
+      "nombre": "Socio o propietario",
+      "que": "Se acredita, pide la palabra y vota."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir la asamblea",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir asamblea con votación, a distancia, o consorcio o club, y decir fecha, hora y lugar.",
+          "resultado": "Un proyecto con las partes de la asamblea."
+        },
+        {
+          "id": "padron",
+          "nombre": "Cargar el padrón",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Acreditar",
+          "que": "Pegar la planilla con cada persona, si puede votar y cuánto pesa su voto.",
+          "resultado": "El padrón con el que se cuentan el quórum y los votos.",
+          "falta": "Anotar quién representa a quién, con su poder."
+        },
+        {
+          "id": "puntos",
+          "nombre": "Cargar los puntos",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Convocar",
+          "que": "Escribir cada punto a tratar y la mayoría que pide el estatuto.",
+          "resultado": "El orden del día de la convocatoria."
+        },
+        {
+          "id": "convocar",
+          "nombre": "Convocar",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Convocar",
+          "que": "Revisar la página con el balance y los documentos, y mandar la convocatoria con la anticipación del estatuto.",
+          "resultado": "Todos avisados, con los documentos a mano.",
+          "falta": "La primera y la segunda convocatoria, cada una con su hora y su quórum."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Probar un voto",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Votar desde un celular, ver el resultado en la pantalla y anular la prueba.",
+          "resultado": "Se sabe que el voto anda antes de que llegue la gente."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "acreditar",
+          "nombre": "Acreditar",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Acreditar",
+          "que": "Marcar a cada uno cuando llega, en la puerta o a distancia.",
+          "resultado": "Quién está y cuánto falta para el quórum."
+        },
+        {
+          "id": "tratar",
+          "nombre": "Tratar cada punto",
+          "quien": [
+            "presidencia",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Abrir con quórum, pasar al punto, mostrar el documento y dar la palabra en orden.",
+          "resultado": "Cada punto discutido con sus documentos a la vista."
+        },
+        {
+          "id": "votar",
+          "nombre": "Votar",
+          "quien": [
+            "presidencia",
+            "socio",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Abrir la votación, avisar a los que faltan, cerrarla y mostrar el resultado.",
+          "resultado": "El resultado de cada punto, a la vista de todos."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Cortar la grabación",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Terminar y comprobar que el archivo se guardó.",
+          "resultado": "La grabación, como respaldo del acta."
+        },
+        {
+          "id": "acta",
+          "nombre": "Hacer el acta",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Terminar",
+          "que": "Generar el informe, controlar presentes, quórum y votos, y pasarlo a la firma.",
+          "resultado": "El acta lista para firmar."
+        },
+        {
+          "id": "repartir",
+          "nombre": "Avisar a los que no fueron",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Convocar",
+          "que": "Pasar el enlace de la página con los documentos.",
+          "resultado": "Nadie queda sin enterarse.",
+          "falta": "Los resultados de cada punto en la página."
+        }
+      ]
+    }
+  ]
+}

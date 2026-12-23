@@ -377,7 +377,8 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_base NIVEL 1.5
         DEPENDE ba_app_comun ba_core Qt6::Core
         FUENTES comun/Duracion.hpp comun/FotoEntreHilos.hpp comun/HoraMonotonica.hpp comun/JsonSignals.hpp
-                comun/ModulosViewModel.hpp comun/ModulosViewModel.cpp comun/Restante.hpp comun/UsoCpu.hpp comun/UsoPorVistas.hpp
+                comun/ModulosViewModel.hpp comun/ModulosViewModel.cpp comun/PromptDeVersion.hpp comun/PromptDeVersion.cpp
+                comun/Restante.hpp comun/UsoCpu.hpp comun/UsoPorVistas.hpp
                 ui/CapturaError.hpp ui/ListaConClave.hpp ui/ListaObjetos.hpp ui/ListaObjetos.cpp
                 ui/JsonListModel.hpp ui/JsonListModel.cpp ui/FiltroCatalogo.hpp ui/FiltroCatalogo.cpp
                 arranque/ArchivoConfig.hpp

@@ -1,0 +1,188 @@
+{
+  "titulo": "A match day, from the fixtures to the table",
+  "objetivo": "Let anyone who could not be there know who is playing, the score and how each goal happened.",
+  "resultado": "The match streamed and recorded, the result entered and the table up to date.",
+  "roles": [
+    {
+      "id": "operador",
+      "nombre": "Operator",
+      "que": "Runs cameras, scoreboard and replays. Often alone."
+    },
+    {
+      "id": "relator",
+      "nombre": "Commentator",
+      "que": "Commentates from the ground or remotely, with a link."
+    },
+    {
+      "id": "planillero",
+      "nombre": "Scorer",
+      "que": "Records goals, cards and substitutions. If there is none, the operator does it."
+    },
+    {
+      "id": "organizador",
+      "nombre": "Organiser",
+      "que": "Sets the teams, the fixtures and the points system."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose match or tournament",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Start",
+          "que": "Pick a single match or a day with several, and give the sport, venue and times.",
+          "resultado": "A project with every match in order."
+        },
+        {
+          "id": "equipos",
+          "nombre": "Load the teams",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Scoreboard",
+          "que": "Set each team's short name, colours and badge, and the players with their numbers.",
+          "resultado": "Scoreboard and captions with the right names.",
+          "falta": "A profile for each team, with players, colours and badge. Today you give the list to the assistant."
+        },
+        {
+          "id": "fixture",
+          "nombre": "Build the fixtures",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Scoreboard",
+          "que": "Enter who plays whom and when, and the points system.",
+          "resultado": "The board with the day's matches.",
+          "falta": "Fixtures as data, with group stage and knockout bracket. Today it is a board written by hand."
+        },
+        {
+          "id": "camaras",
+          "nombre": "Set up the cameras",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Prepare",
+          "que": "Connect the cameras and check that none faces the sun.",
+          "resultado": "Each camera in its scene."
+        },
+        {
+          "id": "relato",
+          "nombre": "Test the commentary",
+          "quien": [
+            "relator",
+            "operador"
+          ],
+          "pantalla": "Commentary",
+          "que": "Send the commentator the link and level the voice against the crowd.",
+          "resultado": "The commentary is clear over the crowd."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "previa",
+          "nombre": "Show the build-up",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Go on air with the day's matches and the teams.",
+          "resultado": "The audience knows what is coming."
+        },
+        {
+          "id": "partido",
+          "nombre": "Run the match",
+          "quien": [
+            "operador",
+            "planillero"
+          ],
+          "pantalla": "Work",
+          "que": "Start, switch cameras, add each goal and mark the period.",
+          "resultado": "The score always up to date.",
+          "falta": "The match clock and the match sheet with scorers, cards and substitutions."
+        },
+        {
+          "id": "repeticion",
+          "nombre": "Replay the action",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Press “Replay” while the ball is out of play.",
+          "resultado": "The goal is seen again without missing play."
+        },
+        {
+          "id": "entretiempo",
+          "nombre": "Fill half-time",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Half-time",
+          "que": "Show the sponsors, music and replays, and be back before the second half.",
+          "resultado": "A half-time with no empty screen."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "resultado",
+          "nombre": "Enter the result",
+          "quien": [
+            "planillero",
+            "operador"
+          ],
+          "pantalla": "Scoreboard",
+          "que": "Mark full time and confirm the score against the referee's sheet.",
+          "resultado": "The official result.",
+          "falta": "Saving the match result. Today it only stays on the scoreboard and in the recording."
+        },
+        {
+          "id": "tabla",
+          "nombre": "Update the table and bracket",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Scoreboard",
+          "que": "Add the points and move the winners to the next round.",
+          "resultado": "The standings up to date on screen.",
+          "falta": "A table that calculates itself and the knockout bracket. Today the assistant does the sums and writes the board."
+        },
+        {
+          "id": "cerrar",
+          "nombre": "End the stream",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Show the final score, then stop streaming and recording.",
+          "resultado": "The full match saved."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Share the match day",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Send the link to the page and the goal replays.",
+          "resultado": "The club has something to share.",
+          "falta": "Results, table and knockout bracket on the page."
+        }
+      ]
+    }
+  ]
+}

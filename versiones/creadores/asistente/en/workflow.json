@@ -1,0 +1,135 @@
+{
+  "titulo": "A show, from the idea to the clips",
+  "objetivo": "Go live with good picture and sound, and get material from the stream for later.",
+  "resultado": "The stream published, the recording and the moments to clip.",
+  "roles": [
+    {
+      "id": "conductor",
+      "nombre": "Host",
+      "que": "The face of the show, and usually the one running it too."
+    },
+    {
+      "id": "moderador",
+      "nombre": "Moderator",
+      "que": "If there is one: looks after chat and picks the messages to show."
+    },
+    {
+      "id": "invitado",
+      "nombre": "Guest",
+      "que": "Joins from a browser with a personal link."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose the show",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Start",
+          "que": "Pick game, podcast or chat show, or repeat the last one, and say what it is about.",
+          "resultado": "A project with its scenes."
+        },
+        {
+          "id": "equipo",
+          "nombre": "Connect everything",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Prepare",
+          "que": "Add the camera, the game or window and the microphone.",
+          "resultado": "Everything appears in its scene."
+        },
+        {
+          "id": "canal",
+          "nombre": "Set up the channel",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Channel",
+          "que": "Connect the account and set title, description and visibility.",
+          "resultado": "The stream created, with its link."
+        },
+        {
+          "id": "probar",
+          "nombre": "Test the sound",
+          "quien": [
+            "conductor",
+            "invitado"
+          ],
+          "pantalla": "Guests",
+          "que": "Listen to the voice, the game and the guest, and level them.",
+          "resultado": "The voice is always clear."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "vivo",
+          "nombre": "Go live",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Start with recording on and switch scenes as things happen.",
+          "resultado": "The show on air and being recorded."
+        },
+        {
+          "id": "chat",
+          "nombre": "Talk with chat",
+          "quien": [
+            "conductor",
+            "moderador"
+          ],
+          "pantalla": "Work",
+          "que": "Read the messages and show the good ones on screen.",
+          "resultado": "People take part."
+        },
+        {
+          "id": "momentos",
+          "nombre": "Save the best moments",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Press “Replay” or ask the assistant to save the last few seconds.",
+          "resultado": "The replays saved.",
+          "falta": "Marking a moment with a name and seeing the list at the end."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Finish",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Finish",
+          "que": "Say goodbye, stop streaming and check the recording.",
+          "resultado": "The stream ended and the file saved."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Publish and clip",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Channel",
+          "que": "Fix the title and description, add chapters and ask for the clips.",
+          "resultado": "A show that is easy to find, and material for social media."
+        }
+      ]
+    }
+  ]
+}

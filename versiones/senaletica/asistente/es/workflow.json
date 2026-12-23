@@ -1,0 +1,146 @@
+{
+  "titulo": "Las pantallas de un lugar, del cartel al cambio de todos los días",
+  "objetivo": "Que cada televisor muestre lo correcto sin que nadie tenga que estar pendiente.",
+  "resultado": "Todas las pantallas al día, y cada cambio hecho en un minuto.",
+  "roles": [
+    {
+      "id": "encargado",
+      "nombre": "Encargado",
+      "que": "Decide qué se muestra y avisa los cambios."
+    },
+    {
+      "id": "instalador",
+      "nombre": "Quien instala",
+      "que": "Conecta los televisores y la red. Interviene al principio."
+    },
+    {
+      "id": "mostrador",
+      "nombre": "Mostrador",
+      "que": "Cambia un precio, un aviso o el turno durante el día."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir qué se muestra",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir carteles, menú y precios o sala de espera, y contar cuántas pantallas hay y dónde.",
+          "resultado": "Un proyecto con sus carteles."
+        },
+        {
+          "id": "contenido",
+          "nombre": "Sumar imágenes y videos",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Preparar",
+          "que": "Cargar las fotos, los videos y el logo.",
+          "resultado": "El material listo."
+        },
+        {
+          "id": "carteles",
+          "nombre": "Escribir los carteles",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Carteles",
+          "que": "Poner productos y precios, avisos u horarios, y leerlos de nuevo antes de mostrarlos.",
+          "resultado": "Textos y precios sin errores.",
+          "falta": "Una lista de precios que se edita como una planilla."
+        },
+        {
+          "id": "pantallas",
+          "nombre": "Conectar los televisores",
+          "quien": [
+            "instalador"
+          ],
+          "pantalla": "Pantallas",
+          "que": "Buscar los televisores, ponerles nombre por el lugar y elegir qué muestra cada uno.",
+          "resultado": "Cada televisor con su cartel."
+        },
+        {
+          "id": "qr",
+          "nombre": "Preparar los QR",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Códigos QR",
+          "que": "Armar los códigos y probarlos con un celular antes de imprimirlos.",
+          "resultado": "Códigos que andan, impresos o en pantalla."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "mostrar",
+          "nombre": "Mostrar los carteles",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Tocar «Mostrar los carteles» y recorrer el lugar para ver que se lean de lejos.",
+          "resultado": "Las pantallas funcionando."
+        },
+        {
+          "id": "cambiar",
+          "nombre": "Cambiar algo",
+          "quien": [
+            "mostrador",
+            "encargado"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Pedirle el cambio al asistente o tocar la escena, y mirar cómo quedó.",
+          "resultado": "El cambio en todas las pantallas.",
+          "falta": "Programar cambios por día y hora desde la ventana."
+        },
+        {
+          "id": "turnos",
+          "nombre": "Llamar un turno",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "En una sala de espera, mostrar el número y a dónde va. Nunca nombres completos ni motivos.",
+          "resultado": "La gente sabe cuándo pasar y a dónde.",
+          "falta": "Un botón para llamar al siguiente. Hoy se le pide al asistente."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "controlar",
+          "nombre": "Mirar que todo ande",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Al abrir y al cerrar, revisar que no haya un televisor apagado.",
+          "resultado": "Ninguna pantalla en negro."
+        },
+        {
+          "id": "renovar",
+          "nombre": "Renovar los carteles",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Carteles",
+          "que": "Sacar lo vencido y repetir un cartel de otra temporada.",
+          "resultado": "Nada viejo en pantalla."
+        }
+      ]
+    }
+  ]
+}

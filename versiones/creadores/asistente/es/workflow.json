@@ -1,0 +1,135 @@
+{
+  "titulo": "Un programa, de la idea a los recortes",
+  "objetivo": "Salir en vivo con buena imagen y buen sonido, y sacar del vivo material para después.",
+  "resultado": "El vivo publicado, la grabación y los momentos para recortar.",
+  "roles": [
+    {
+      "id": "conductor",
+      "nombre": "Conductor",
+      "que": "Es la cara del programa y casi siempre lo maneja a la vez."
+    },
+    {
+      "id": "moderador",
+      "nombre": "Moderador",
+      "que": "Si hay: cuida el chat y elige los mensajes que salen."
+    },
+    {
+      "id": "invitado",
+      "nombre": "Invitado",
+      "que": "Entra con su enlace desde el navegador."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir el programa",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir juego, podcast o charla con el chat, o repetir el último, y decir de qué se trata.",
+          "resultado": "Un proyecto con sus escenas."
+        },
+        {
+          "id": "equipo",
+          "nombre": "Conectar todo",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Preparar",
+          "que": "Sumar la cámara, el juego o la ventana y el micrófono.",
+          "resultado": "Todo se ve en su escena."
+        },
+        {
+          "id": "canal",
+          "nombre": "Preparar el canal",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Canal",
+          "que": "Conectar la cuenta y poner título, descripción y si es público.",
+          "resultado": "El vivo creado, con su enlace."
+        },
+        {
+          "id": "probar",
+          "nombre": "Probar el sonido",
+          "quien": [
+            "conductor",
+            "invitado"
+          ],
+          "pantalla": "Invitados",
+          "que": "Escuchar la voz, el juego y al invitado, y nivelarlos.",
+          "resultado": "La voz siempre se entiende."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "vivo",
+          "nombre": "Salir en vivo",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Empezar con la grabación encendida y cambiar de escena según lo que pasa.",
+          "resultado": "El programa al aire y grabándose."
+        },
+        {
+          "id": "chat",
+          "nombre": "Hablar con el chat",
+          "quien": [
+            "conductor",
+            "moderador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Leer los mensajes y mostrar en pantalla los que valen.",
+          "resultado": "La gente participa."
+        },
+        {
+          "id": "momentos",
+          "nombre": "Guardar los mejores momentos",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Tocar «Repetir la jugada» o pedirle al asistente que guarde lo último.",
+          "resultado": "Las repeticiones guardadas.",
+          "falta": "Marcar un momento con un nombre y ver la lista al terminar."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Terminar",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Terminar",
+          "que": "Despedirse, cortar la transmisión y comprobar la grabación.",
+          "resultado": "El vivo cerrado y el archivo guardado."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Publicar y recortar",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Canal",
+          "que": "Corregir título y descripción, sumar los capítulos y pedir los recortes.",
+          "resultado": "El programa fácil de encontrar y material para redes."
+        }
+      ]
+    }
+  ]
+}

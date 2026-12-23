@@ -5,6 +5,7 @@
 #include "agent/AgentViewModel.hpp"
 #include "agent/EnvioOpencode.hpp"
 #include "arranque/ArchivoConfig.hpp"
+#include "comun/PromptDeVersion.hpp"
 #include "fault/ModoSeguro.hpp"
 #include "agent/ServidorModeloLocal.hpp"
 #include "agent/ServidorOpencode.hpp"
@@ -1521,7 +1522,8 @@ term::Pty::Options AgentViewModel::baseLaunch(const QString& proveedor, const QS
         // (las suyas: read, bash, edit, write; un modelo chico con consola instaló
         // paquetes del sistema), y del MCP solo lo nuestro más tool_search.
         // El prompt es un archivo del idioma del operador (prompts/modelo-local.md).
-        const QString prompt = QString::fromStdString(ba::i18n::leer("prompts/modelo-local.md"));
+        const std::string propio = promptDeVersion(); // el oficio de esta versión
+        const QString prompt = QString::fromStdString(ba::i18n::leer("prompts/modelo-local.md") + (propio.empty() ? "" : "\n\n" + propio));
         // La guarda (agent/pi-guarda.mjs): confirma cada cambio en la terminal, corta
         // las llamadas repetidas y los bucles. Se deja en el perfil en cada arranque.
         const QString guarda = profile + "/guarda.mjs";

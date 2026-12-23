@@ -1,0 +1,176 @@
+{
+  "titulo": "A sitting, from the agenda to the minutes",
+  "objetivo": "Run a sitting, a committee, a public hearing or a government ceremony by its rules, in view of the public.",
+  "resultado": "Minutes with attendance, votes and results, the video and the published files.",
+  "roles": [
+    {
+      "id": "secretaria",
+      "nombre": "Clerk",
+      "que": "Loads the agenda and files, checks people in and prepares the minutes."
+    },
+    {
+      "id": "presidencia",
+      "nombre": "Chair",
+      "que": "Opens the sitting, gives the floor and announces votes. The chair decides."
+    },
+    {
+      "id": "operador",
+      "nombre": "Operator",
+      "que": "Runs cameras, captions, recording and streaming."
+    },
+    {
+      "id": "integrante",
+      "nombre": "Member",
+      "que": "Holds a seat, asks for the floor and votes."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose what is being called",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Start",
+          "que": "Pick sitting, committee, public hearing or ceremony, or repeat the last one, and give date, time and place.",
+          "resultado": "A project with the parts the rules require."
+        },
+        {
+          "id": "orden",
+          "nombre": "Load the agenda",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Agenda",
+          "que": "Paste the items in order, with the majority each one needs.",
+          "resultado": "The items ready for captions, votes and minutes."
+        },
+        {
+          "id": "expedientes",
+          "nombre": "Add the files",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Prepare",
+          "que": "Load each file or committee report and link it to its item.",
+          "resultado": "Each item with its documents.",
+          "falta": "The status of each file: in committee, reported or dealt with."
+        },
+        {
+          "id": "bancas",
+          "nombre": "Check the seats",
+          "quien": [
+            "secretaria",
+            "operador"
+          ],
+          "pantalla": "Check in",
+          "que": "Load the members with their party and seat, and aim a camera at each one.",
+          "resultado": "The chamber as it really is."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Rehearse",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Test microphones, cameras, one remote member and one trial vote, then cancel it.",
+          "resultado": "Everything tested, with nothing left over from the test."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "acreditar",
+          "nombre": "Check in and count the quorum",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Check in",
+          "que": "Mark who has arrived, let in remote members and tell the chair whether there is a quorum.",
+          "resultado": "Those present and the quorum, with the time."
+        },
+        {
+          "id": "abrir",
+          "nombre": "Open the sitting",
+          "quien": [
+            "presidencia",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "On the chair's order, start streaming and recording, and open.",
+          "resultado": "The sitting open, on air and being recorded."
+        },
+        {
+          "id": "tratar",
+          "nombre": "Deal with each item",
+          "quien": [
+            "presidencia",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Move to the item, give the floor in order and show each speaker with name and party.",
+          "resultado": "Each item with its speakers and their time."
+        },
+        {
+          "id": "votar",
+          "nombre": "Vote",
+          "quien": [
+            "presidencia",
+            "integrante",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Open the vote when the chair announces it, close it and show the result the chair declares.",
+          "resultado": "The result of each item, with the majority it needed.",
+          "falta": "Each seat's vote drawn on the chamber map."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Stop streaming",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "When the chair adjourns, stop streaming and recording.",
+          "resultado": "The complete video."
+        },
+        {
+          "id": "acta",
+          "nombre": "Write the minutes",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Finish",
+          "que": "Generate the draft, check attendance, votes and majorities, and pass it on for signature.",
+          "resultado": "Minutes ready to sign."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Publish",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Finish",
+          "que": "Put the agenda, files and video on the page.",
+          "resultado": "Any resident can see what was dealt with.",
+          "falta": "How each seat voted, item by item, on the page."
+        }
+      ]
+    }
+  ]
+}

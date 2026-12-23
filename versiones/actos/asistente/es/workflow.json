@@ -1,0 +1,157 @@
+{
+  "titulo": "Un acto, del protocolo al recuerdo para las familias",
+  "objetivo": "Que cada momento salga en su orden y cada nombre esté bien escrito.",
+  "resultado": "El acto transmitido y grabado, y un enlace para las familias.",
+  "roles": [
+    {
+      "id": "organizador",
+      "nombre": "Organizador",
+      "que": "Arma el protocolo y la lista de nombres. Suele ser la dirección o la secretaría."
+    },
+    {
+      "id": "locutor",
+      "nombre": "Locutor",
+      "que": "Conduce el acto y lee los nombres."
+    },
+    {
+      "id": "operador",
+      "nombre": "Operador",
+      "que": "Maneja la música, las cámaras, los nombres en pantalla y la transmisión."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Elegir el acto",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir acto patrio o aniversario, o colación, o repetir el anterior, y decir fecha, hora y lugar.",
+          "resultado": "Un proyecto con el protocolo en orden."
+        },
+        {
+          "id": "nombres",
+          "nombre": "Cargar los nombres",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Nombres",
+          "que": "Pegar la lista de egresados, autoridades y oradores en el orden en que pasan.",
+          "resultado": "La lista completa.",
+          "falta": "La foto de cada egresado junto a su nombre."
+        },
+        {
+          "id": "revisar",
+          "nombre": "Revisar cada nombre",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Nombres",
+          "que": "Que alguien de la institución lea la lista entera, con tildes y apellidos.",
+          "resultado": "Ningún nombre mal escrito al aire."
+        },
+        {
+          "id": "musica",
+          "nombre": "Preparar el himno y la música",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Himno y música",
+          "que": "Poner en orden el himno, los ingresos y el cierre, y escuchar cada uno en el salón.",
+          "resultado": "La música correcta, a buen volumen."
+        },
+        {
+          "id": "pantallas",
+          "nombre": "Preparar el salón",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Pantallas",
+          "que": "Elegir qué se ve en cada pantalla.",
+          "resultado": "Los de atrás también ven."
+        },
+        {
+          "id": "ensayo",
+          "nombre": "Ensayar el orden",
+          "quien": [
+            "locutor",
+            "operador"
+          ],
+          "pantalla": "El acto",
+          "que": "Recorrer todo el protocolo con el locutor, sin salir al aire.",
+          "resultado": "Los dos saben qué viene después."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "empezar",
+          "nombre": "Empezar el acto",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Salir al aire antes del ingreso y empezar cuando el locutor lo indica.",
+          "resultado": "El ingreso queda en la grabación."
+        },
+        {
+          "id": "himno",
+          "nombre": "Banderas e himno",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Dejar una cámara quieta, sin rótulos, y no cortar hasta que termine.",
+          "resultado": "El momento más formal, sin interrupciones."
+        },
+        {
+          "id": "entrega",
+          "nombre": "Mostrar cada nombre",
+          "quien": [
+            "locutor",
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Pasar al siguiente cuando la persona sube. Si alguien falta, saltearlo.",
+          "resultado": "Cada uno con su nombre, en su momento.",
+          "falta": "Botones para saltear a alguien y para volver al anterior."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Terminar",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Dejar la música de cierre y cortar la transmisión y la grabación.",
+          "resultado": "La grabación completa."
+        },
+        {
+          "id": "compartir",
+          "nombre": "Compartir con las familias",
+          "quien": [
+            "organizador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Pasar el enlace. Si hay menores, no listado y con permiso de la escuela.",
+          "resultado": "Las familias tienen su recuerdo.",
+          "falta": "Las fotos y la lista de egresados en la página."
+        }
+      ]
+    }
+  ]
+}

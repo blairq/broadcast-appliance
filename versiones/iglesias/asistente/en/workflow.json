@@ -1,0 +1,138 @@
+{
+  "titulo": "A service, from the readings to the link for families",
+  "objetivo": "Support the service with lyrics, readings and cameras without distracting anyone.",
+  "resultado": "The service streamed and recorded, and a link for those who could not come.",
+  "roles": [
+    {
+      "id": "celebrante",
+      "nombre": "Celebrant",
+      "que": "Decides the order and the readings. Does not look at the program during the service."
+    },
+    {
+      "id": "musica",
+      "nombre": "Music",
+      "que": "Chooses the songs and provides the lyrics."
+    },
+    {
+      "id": "operador",
+      "nombre": "Volunteer",
+      "que": "Runs the program. Often a different person each week."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose the service",
+          "quien": [
+            "operador",
+            "celebrante"
+          ],
+          "pantalla": "Start",
+          "que": "Pick Mass, worship service, wedding or other, or repeat last week's, and give the day and time.",
+          "resultado": "A project with the moments in order."
+        },
+        {
+          "id": "lecturas",
+          "nombre": "Load the readings",
+          "quien": [
+            "celebrante",
+            "operador"
+          ],
+          "pantalla": "Prepare",
+          "que": "Add the day's readings and check them with the celebrant.",
+          "resultado": "The right readings, in order.",
+          "falta": "A panel with the day's readings by date. Today you ask the assistant, which says where they came from."
+        },
+        {
+          "id": "canciones",
+          "nombre": "Put the songs in order",
+          "quien": [
+            "musica",
+            "operador"
+          ],
+          "pantalla": "Music",
+          "que": "Order the songs and check every lyric, verse by verse.",
+          "resultado": "Lyrics ready and free of mistakes.",
+          "falta": "A saved songbook, so the same lyrics are not loaded every week."
+        },
+        {
+          "id": "prueba",
+          "nombre": "Test cameras and sound",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Test",
+          "que": "Listen to the lectern, the choir and the music, and look at each camera.",
+          "resultado": "Readings are clear and the music does not distort."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "empezar",
+          "nombre": "Start",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Go on air a few minutes early, with music or a still image.",
+          "resultado": "People watching at home arrive in time."
+        },
+        {
+          "id": "letras",
+          "nombre": "Move through lyrics and readings",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Show each verse just before it is sung, and each reading with its reader.",
+          "resultado": "Everyone can follow and sing along."
+        },
+        {
+          "id": "camaras",
+          "nombre": "Follow with the cameras",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Switch cameras slowly. During consecration, prayer or vows, keep a single still shot with no captions.",
+          "resultado": "A stream that does not distract."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Finish",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Hold the farewell for a few seconds, then stop streaming and recording.",
+          "resultado": "The complete recording."
+        },
+        {
+          "id": "compartir",
+          "nombre": "Share with families",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Send the link to the recording. For a wedding or baptism, only to the guests.",
+          "resultado": "Those who could not come can watch it.",
+          "falta": "The order of service, with lyrics and readings, on the page."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "titulo": "An event, from the programme to the published talks",
+  "objetivo": "Get every speaker tested and on time, and let the audience ask questions.",
+  "resultado": "The talks recorded, material for the audience and the questions answered.",
+  "roles": [
+    {
+      "id": "productor",
+      "nombre": "Producer",
+      "que": "Builds the programme, books the speakers and promotes the event."
+    },
+    {
+      "id": "moderador",
+      "nombre": "Moderator",
+      "que": "Introduces, keeps time and picks the questions."
+    },
+    {
+      "id": "operador",
+      "nombre": "Operator",
+      "que": "Runs scenes, slides, recording and streaming."
+    },
+    {
+      "id": "orador",
+      "nombre": "Speaker",
+      "que": "Is in the room or joins with a personal link."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose the event",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Start",
+          "que": "Pick talk, panel, webinar or launch, and give the speakers, order, times and date.",
+          "resultado": "A project with the programme in place."
+        },
+        {
+          "id": "presentaciones",
+          "nombre": "Add the presentations",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Prepare",
+          "que": "Load each speaker's presentation and check that it can be read.",
+          "resultado": "Each talk with its slides.",
+          "falta": "A profile for each speaker, with photo, job title and talk."
+        },
+        {
+          "id": "difundir",
+          "nombre": "Promote",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Promote",
+          "que": "Check the page with the programme and share the link.",
+          "resultado": "The audience knows what is on, when and how to join.",
+          "falta": "Audience registration on the page."
+        },
+        {
+          "id": "probar",
+          "nombre": "Test every speaker",
+          "quien": [
+            "operador",
+            "orador"
+          ],
+          "pantalla": "Speakers",
+          "que": "Meet each one beforehand and test camera, microphone and slides.",
+          "resultado": "No speaker is tested on air."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "bienvenida",
+          "nombre": "Welcome the audience",
+          "quien": [
+            "operador",
+            "moderador"
+          ],
+          "pantalla": "Work",
+          "que": "Go on air with the holding screen and switch to the moderator at the announced time.",
+          "resultado": "The event starts on time."
+        },
+        {
+          "id": "charla",
+          "nombre": "Run each talk",
+          "quien": [
+            "orador",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Show the speaker with their name, move the slides and tell them how long is left.",
+          "resultado": "Each talk on time.",
+          "falta": "A visible clock with the speaker's remaining time. Today the assistant sends the warning."
+        },
+        {
+          "id": "preguntas",
+          "nombre": "Take audience questions",
+          "quien": [
+            "moderador",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Choose the questions, show them one at a time and give the floor to whoever answers.",
+          "resultado": "Questions answered, with no repeats."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "cerrar",
+          "nombre": "Finish",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Show the closing screen, then stop streaming and recording.",
+          "resultado": "The complete recording."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Publish the material",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Promote",
+          "que": "Put the presentations on the page and thank the audience and speakers.",
+          "resultado": "The material within everyone's reach.",
+          "falta": "Each talk's video separately on the page."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "titulo": "A venue's screens, from the sign to the daily change",
+  "objetivo": "Have every TV show the right thing without anyone having to watch over it.",
+  "resultado": "Every screen up to date, and each change made in a minute.",
+  "roles": [
+    {
+      "id": "encargado",
+      "nombre": "Manager",
+      "que": "Decides what is shown and gives the changes."
+    },
+    {
+      "id": "instalador",
+      "nombre": "Installer",
+      "que": "Connects the TVs and the network. Needed at the beginning."
+    },
+    {
+      "id": "mostrador",
+      "nombre": "Front desk",
+      "que": "Changes a price, a notice or the ticket number during the day."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "antes",
+      "nombre": "Before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Choose what is shown",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Start",
+          "que": "Pick signs, menu and prices or waiting room, and say how many screens there are and where.",
+          "resultado": "A project with its signs."
+        },
+        {
+          "id": "contenido",
+          "nombre": "Add images and videos",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Prepare",
+          "que": "Load the photos, videos and logo.",
+          "resultado": "The material ready."
+        },
+        {
+          "id": "carteles",
+          "nombre": "Write the signs",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Signs",
+          "que": "Enter products and prices, notices or opening hours, and read them again before showing them.",
+          "resultado": "Text and prices with no mistakes.",
+          "falta": "A price list that is edited like a spreadsheet."
+        },
+        {
+          "id": "pantallas",
+          "nombre": "Connect the TVs",
+          "quien": [
+            "instalador"
+          ],
+          "pantalla": "Screens",
+          "que": "Find the TVs, name them after their place and choose what each one shows.",
+          "resultado": "Each TV with its sign."
+        },
+        {
+          "id": "qr",
+          "nombre": "Prepare the QR codes",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "QR codes",
+          "que": "Make the codes and test them with a phone before printing.",
+          "resultado": "Codes that work, printed or on screen."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "mostrar",
+          "nombre": "Show the signs",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Work",
+          "que": "Press “Show the signs” and walk the venue to check they can be read from afar.",
+          "resultado": "The screens running."
+        },
+        {
+          "id": "cambiar",
+          "nombre": "Change something",
+          "quien": [
+            "mostrador",
+            "encargado"
+          ],
+          "pantalla": "Work",
+          "que": "Ask the assistant for the change or press the scene, and check the result.",
+          "resultado": "The change on every screen.",
+          "falta": "Scheduling changes by day and time from the window."
+        },
+        {
+          "id": "turnos",
+          "nombre": "Call the next ticket",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "que": "In a waiting room, show the number and where to go. Never full names or reasons.",
+          "resultado": "People know when to go and where.",
+          "falta": "A button to call the next ticket. Today you ask the assistant."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "After",
+      "pasos": [
+        {
+          "id": "controlar",
+          "nombre": "Check that all is well",
+          "quien": [
+            "mostrador"
+          ],
+          "pantalla": "Work",
+          "que": "At opening and closing time, make sure no TV is off.",
+          "resultado": "No black screens."
+        },
+        {
+          "id": "renovar",
+          "nombre": "Refresh the signs",
+          "quien": [
+            "encargado"
+          ],
+          "pantalla": "Signs",
+          "que": "Remove what has expired and reuse a sign from another season.",
+          "resultado": "Nothing out of date on screen."
+        }
+      ]
+    }
+  ]
+}
