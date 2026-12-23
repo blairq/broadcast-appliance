@@ -3,7 +3,7 @@
   "nombre": "OurWorship",
   "identificador": "io.github.broadcast-appliance.ourworship",
   "paquete": "OurWorship",
-  "repositorio": "broadcast-appliance/iglesias",
+  "repositorio": "broadcast-appliance/ourworship",
   "interfaz": "Iglesias",
   "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
   "asistente": "elegir",
