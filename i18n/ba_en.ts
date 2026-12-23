@@ -94031,7 +94031,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     <message>
         <location line="+30"/>
         <location filename="../src/motor/Composicion.cpp" line="+1632"/>
-        <location filename="../src/motor/Entrada.cpp" line="+1793"/>
+        <location filename="../src/motor/Entrada.cpp" line="+1801"/>
         <location line="+226"/>
         <location filename="../src/motor/Mezcla.cpp" line="+451"/>
         <location filename="../src/motor/OrigenRed.cpp" line="+332"/>
@@ -94210,7 +94210,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>composition %1 (%2): %3</translation>
     </message>
     <message>
-        <location filename="../src/motor/Entrada.cpp" line="-1021"/>
+        <location filename="../src/motor/Entrada.cpp" line="-1029"/>
         <source>%1: la placa no se pudo armar (%2): sin placa</source>
         <translation>%1: the slate could not be built (%2): no slate</translation>
     </message>
@@ -94223,6 +94223,16 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+1"/>
         <source>Invitado </source>
         <translation>Guest </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source> — contenido</source>
+        <translation> — content</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source> — pantalla</source>
+        <translation> — screen</translation>
     </message>
     <message>
         <location line="+6"/>

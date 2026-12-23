@@ -445,6 +445,14 @@ std::string Entrada::textoPlaca() const {
             break;
         }
     }
+    for (const auto& [original, traducido] :
+         {std::pair<std::string, std::string>{" — contenido", ba::i18n::traducirEvento("motor", " — contenido")},
+          std::pair<std::string, std::string>{" — pantalla", ba::i18n::traducirEvento("motor", " — pantalla")}}) {
+        if (visible.ends_with(original)) {
+            visible.replace(visible.size() - original.size(), original.size(), traducido);
+            break;
+        }
+    }
     return llenar(ba::i18n::traducirEvento("motor", "%1 — sin señal"), {visible});
 }
 
