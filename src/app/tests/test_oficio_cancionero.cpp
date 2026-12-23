@@ -231,6 +231,35 @@ int main() {
     CHECK(enSala("letra-sala")["lugar"] == "centro" && enSala("letra-sala")["fondo"] == "#5a1537",
           "una opción rota no arrastra a las otras");
 
+    // --- El minuto de cada parte en la grabación ---
+    json boda = o.vacio();
+    ba::app::oficio::Momento m;
+    m.ahoraMs = 1000000;
+    const auto hace = [&](const char* accion, const json& a = json::object()) {
+        return o.aplicar(boda, accion, a, m);
+    };
+    const auto cortes = [&]() { return o.vista(boda, {})["privado"]["cortes"]; };
+    for (const char* t : {"Entrada", "Votos", "Firma"})
+        hace("agregar", {{"tipo", "momento"}, {"titulo", t}});
+    hace("siguiente");
+    CHECK(cortes().empty(), "sin grabar no se anota nada");
+    m.grabaDesdeMs = 1000000, m.grabaArchivo = "/g/boda.mkv", m.ahoraMs += 60000;
+    hace("siguiente");
+    m.ahoraMs += 2000, hace("silencio");
+    m.ahoraMs += 88000, hace("siguiente");
+    hace("siguiente");
+    const json c = cortes();
+    CHECK(c.size() == 3 && c[0]["titulo"] == "Entrada" && c[0]["desde"] == 0 && c[0]["hasta"] == 60,
+          "lo que ya pasaba al empezar a grabar va desde el principio");
+    CHECK(c[1]["titulo"] == "Votos" && c[1]["desde"] == 60 && c[1]["hasta"] == 150 && c[2]["hasta"] == 0,
+          "cada parte va hasta la que sigue, y la última hasta el final");
+    CHECK(!o.vista(boda, {}).contains("cortes") &&
+              o.vista(boda, {}).dump().find("boda.mkv") != std::string::npos &&
+              publico(boda).dump().find("boda.mkv") == std::string::npos,
+          "la grabación no sale en la página");
+    hace("reiniciar");
+    CHECK(cortes().empty(), "una celebración repetida no trae los minutos de la anterior");
+
     v.erase("privado");
     CHECK(v.size() == 2 && v.dump().find("\"n\"") == std::string::npos, "sin lo privado, la letra no sale");
 

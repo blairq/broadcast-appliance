@@ -25,6 +25,7 @@ El orden de hoy, las letras por estrofa y el silencio se manejan con `oficio`, s
 - «No se lee desde el fondo»: `sala` con un `tamano` mayor (hasta 140) y, si hace falta, `tema: oscuro`.
 - «Están repitiendo»: `repetir` o `estribillo`, sin preguntar.
 - «Pasame el enlace para la familia»: el del vivo o el de la página, con `qr_mostrar` si lo quieren en una hoja.
+- «Quiero solo los votos»: cada momento del orden queda anotado con su minuto mientras se graba (`privado.cortes` en `oficio`). Se separa en «Terminar», con «Elegir el momento».
 - «Cargá los avisos y los horarios»: `evento_web` con `accion: sitio` y la ficha en `info` (`avisos`, `proximos`, `lugar`, `colaborarTexto`).
 
 ## Transmitir

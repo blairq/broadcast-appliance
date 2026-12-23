@@ -215,6 +215,11 @@ json sanos(const json& d) {
                 if (x.is_object() && !texto(x, "id").empty()) s[k].push_back(x);
     for (json& it : s["orden"])
         if (!it.contains("partes") || !it["partes"].is_array()) it["partes"] = json::array();
+    if (d.contains("marcas") && d["marcas"].is_array())
+        for (const json& m : d["marcas"])
+            if (m.is_object() && !texto(m, "item").empty() && !texto(m, "archivo").empty() &&
+                m.contains("seg") && m["seg"].is_number_integer())
+                s["marcas"].push_back(m);
     if (d.contains("serie") && d["serie"].is_number_integer()) s["serie"] = d["serie"];
     s["silencio"] = si(d, "silencio");
     if (d.contains("actual") && d["actual"].is_object()) {
@@ -445,6 +450,7 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
         d["actual"] = nullptr;
         d["vuelve"] = "";
         d["visible"] = d["silencio"] = d["empezado"] = false;
+        d["marcas"] = json::array();
         return {};
     }
     if (accion == "siguiente") {
@@ -650,6 +656,7 @@ json partesDeLectura(const std::string& entrada) {
 json vacio() {
     return {{"biblioteca", json::array()},
             {"orden", json::array()},
+            {"marcas", json::array()},
             {"actual", nullptr},
             {"vuelve", ""},
             {"visible", false},
@@ -682,6 +689,26 @@ std::string aplicar(json& datos, const std::string& accion, const json& args) {
     return {};
 }
 
+void anotarMinuto(json& d, const json& antes, std::int64_t seg, const std::string& archivo) {
+    if (archivo.empty() || seg < 0 || !d["orden"].is_array()) return;
+    const auto enCurso = [](const json& x) {
+        const Lugar l = lugar(x);
+        return l.item >= 0 && (si(x, "visible") || si(x, "empezado")) ? x["orden"][l.item] : json();
+    };
+    json& marcas = d["marcas"];
+    const auto marcar = [&marcas, &archivo](const json& it, std::int64_t cuando) {
+        if (!it.is_object()) return;
+        if (!marcas.empty() && texto(marcas.back(), "archivo") == archivo &&
+            texto(marcas.back(), "item") == texto(it, "id"))
+            return;
+        marcas.push_back(
+            {{"item", it["id"]}, {"titulo", texto(it, "titulo")}, {"seg", cuando}, {"archivo", archivo}});
+    };
+    // Se empezó a grabar con una parte ya en curso: el video arranca con ella.
+    if (marcas.empty() || texto(marcas.back(), "archivo") != archivo) marcar(enCurso(sanos(antes)), 0);
+    marcar(enCurso(d), seg);
+}
+
 json vista(const json& datos) {
     json v = sanos(datos);
     const Lugar l = lugar(v);
@@ -697,6 +724,24 @@ json vista(const json& datos) {
         viene["otro"] = p.item != l.item || l.parte < 0;
     }
     v["viene"] = std::move(viene);
+
+    // Cada parte va hasta que empieza la que sigue en la misma grabación (0 = hasta el final).
+    json cortes = json::array();
+    for (std::size_t i = 0; i < v["marcas"].size(); ++i) {
+        const json& m = v["marcas"][i];
+        const bool sigue = i + 1 < v["marcas"].size() && v["marcas"][i + 1]["archivo"] == m["archivo"];
+        const std::int64_t desde = m["seg"],
+                           hasta = sigue ? v["marcas"][i + 1]["seg"].get<std::int64_t>() : 0;
+        // Tocar dos veces seguidas no es un momento.
+        if (sigue && hasta - desde < 5) continue;
+        const int en = lugarDe(v["orden"], texto(m, "item"));
+        cortes.push_back({{"id", texto(m, "item") + "@" + std::to_string(desde) + "@" + texto(m, "archivo")},
+                          {"titulo", en >= 0 ? texto(v["orden"][en], "titulo") : texto(m, "titulo")},
+                          {"desde", desde},
+                          {"hasta", hasta},
+                          {"archivo", m["archivo"]}});
+    }
+    v["cortes"] = std::move(cortes);
 
     json sinLetra = json::array(), sinLicencia = json::array();
     for (const json& it : v["orden"]) {
@@ -841,8 +886,12 @@ json accionesDelOficio() {
 Oficio cancionero() {
     return {"cancionero",
             letras::vacio,
-            [](json& d, const std::string& accion, const json& a, const Momento&) {
-                return letras::aplicar(d, accion, a);
+            [](json& d, const std::string& accion, const json& a, const Momento& m) {
+                const json antes = d;
+                std::string e = letras::aplicar(d, accion, a);
+                if (e.empty() && m.grabaDesdeMs > 0 && accion != "reiniciar")
+                    letras::anotarMinuto(d, antes, (m.ahoraMs - m.grabaDesdeMs) / 1000, m.grabaArchivo);
+                return e;
             },
             vistaDelOficio,
             rotulosDelOficio,
