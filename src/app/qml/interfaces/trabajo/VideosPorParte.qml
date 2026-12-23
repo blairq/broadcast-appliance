@@ -10,6 +10,10 @@ Bloque {
     readonly property string plugin: "videos-por-parte"
     /// Los temas, si no son los del orden del día: [{titulo, expediente, desde_ms, hasta_ms}].
     property var partes: null
+    /// Lo que se lee antes de separar, si las partes no son temas de una sesión.
+    property string alGrabar: qsTr("Cuando dejes de grabar, acá se separa la grabación en un video por tema.")
+    property string sinPartes: qsTr("Todavía no se trató ningún tema. Cada uno queda con su hora al ponerlo en tratamiento.")
+    property string explicacion: qsTr("Un archivo por cada tema tratado, con su número y su título. Lo reservado y los cuartos intermedios quedan afuera, y la grabación entera no se toca.")
     readonly property var pl: Studio.plugins
     readonly property var mio: pl ? Array.from(pl.lista).find(p => p.id === plugin) || null : null
     readonly property var trabajo: (pl && pl.valores[plugin] || {}).trabajo || ({ fase: "nada", videos: [], descartadas: [] })
@@ -55,11 +59,11 @@ Bloque {
 
     Text {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
-        text: Studio.aire.recording ? qsTr("Cuando dejes de grabar, acá se separa la grabación en un video por tema.")
+        text: Studio.aire.recording ? raiz.alGrabar
             : raiz.separando ? (raiz.trabajo.texto || qsTr("Preparando…"))
             : raiz.trabajo.fase === "listo" || raiz.trabajo.fase === "cancelado" ? raiz.trabajo.texto
-            : raiz.temas === 0 ? qsTr("Todavía no se trató ningún tema. Cada uno queda con su hora al ponerlo en tratamiento.")
-            : qsTr("Un archivo por cada tema tratado, con su número y su título. Lo reservado y los cuartos intermedios quedan afuera, y la grabación entera no se toca.")
+            : raiz.temas === 0 ? raiz.sinPartes
+            : raiz.explicacion
         color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
     }
     Text {

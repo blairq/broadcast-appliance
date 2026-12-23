@@ -44,7 +44,7 @@ Bloque {
         Layout.fillWidth: true
         Layout.preferredWidth: 100
         implicitHeight: raiz.height < 560 ? 158 : 196
-        radius: 18
+        radius: Theme.redondeo(18)
         color: raiz.p ? d.color(raiz.p, lado) : "transparent"
         border { width: 1; color: Theme.glassBorder }
         ColumnLayout {
@@ -69,7 +69,7 @@ Bloque {
                     model: d.sumas
                     delegate: GlassButton {
                         required property int modelData
-                        Layout.fillWidth: true; implicitHeight: 46; radius: 14; letra: 17; aire: 8
+                        Layout.fillWidth: true; implicitHeight: 46; radius: Theme.redondeo(14); letra: 17; aire: 8
                         active: true; activeColor: eq.letra // se lee sobre cualquier camiseta
                         enabled: raiz.juega
                         text: d.sumas.length > 1 ? "+" + modelData : qsTr("Gol")
@@ -81,6 +81,7 @@ Bloque {
         }
     }
 
+    TorneoPedido { Layout.fillWidth: true }
     // En una pantalla baja se desliza: los goles quedan arriba y nada se corta.
     Flickable {
         id: hoja
@@ -158,14 +159,14 @@ Bloque {
                         model: quien.jugadores
                         delegate: GlassButton {
                             required property var modelData
-                            implicitWidth: 42; implicitHeight: 36; radius: 10; letra: 15; aire: 4
+                            implicitWidth: 42; implicitHeight: 36; radius: Theme.redondeo(10); letra: 15; aire: 4
                             text: String(modelData.numero || "?")
                             Accessible.name: modelData.nombre || text
                             ToolTip.visible: hovered && !!modelData.nombre; ToolTip.text: modelData.nombre || ""
                             onClicked: quien.es({ quien: String(modelData.numero || modelData.nombre) })
                         }
                     }
-                    GlassButton { implicitHeight: 36; radius: 10; aire: 18; visible: !quien.tarjeta && d.sumas.length === 1; text: qsTr("En contra"); onClicked: quien.es({ tipo: "en_contra" }) }
+                    GlassButton { implicitHeight: 36; radius: Theme.redondeo(10); aire: 18; visible: !quien.tarjeta && d.sumas.length === 1; text: qsTr("En contra"); onClicked: quien.es({ tipo: "en_contra" }) }
                 }
                 TextField {
                     visible: quien.jugadores.length === 0
@@ -186,7 +187,7 @@ Bloque {
                     property string tono: ""
                     readonly property int cuantas: raiz.p ? Array.from(raiz.p.tarjetas || []).filter(x => x.lado === lado && x.color === tono).length : 0
                     implicitWidth: 34; implicitHeight: 40; radius: 6
-                    color: tono === "amarilla" ? "#ffd23f" : "#d4212c" // color fijo: las tarjetas
+                    color: tono === "amarilla" ? "#ffd23f" : "#d4212c" // color fijo: la tarjeta
                     border { width: activeFocus || zona.containsMouse ? 2 : 0; color: Theme.text }
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
@@ -194,7 +195,7 @@ Bloque {
                     Accessible.onPressAction: poner()
                     Keys.onReturnPressed: poner()
                     function poner() { raiz.porTarjeta = { lado: lado, color: tono } }
-                    Text { anchors.centerIn: parent; text: tj.cuantas > 0 ? tj.cuantas : "+"; color: tj.tono === "amarilla" ? "#1d1a05" : "#ffffff"; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } } // color fijo: las tarjetas
+                    Text { anchors.centerIn: parent; text: tj.cuantas > 0 ? tj.cuantas : "+"; color: tj.tono === "amarilla" ? "#1d1a05" : "#ffffff"; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } } // color fijo: sobre la tarjeta
                     MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tj.poner() }
                 }
                 Tarjeta { lado: "local"; tono: "amarilla" }
@@ -216,7 +217,7 @@ Bloque {
                 visible: raiz.porTerminar && raiz.juega
                 Layout.fillWidth: true
                 implicitHeight: final_.implicitHeight + 28
-                radius: 16
+                radius: Theme.redondeo(16)
                 color: Theme.panel
                 border.color: Theme.glassBorder
                 ColumnLayout {

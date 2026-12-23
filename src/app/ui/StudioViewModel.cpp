@@ -40,6 +40,7 @@
 #include "escenas/ControlGrillas.hpp"
 #include "sala/LugaresConGente.hpp"
 #include "escenas/RespaldoEntradas.hpp"
+#include "evento/EventoWeb.hpp"
 #include "evento/PaginaPropia.hpp"
 #include "graficos/Emisor.hpp"
 #include "emision/FuentesApp.hpp"
@@ -1457,6 +1458,8 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
         if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
     m.azar = QRandomGenerator::global()->generate();
     m.tema = uiValor("equipo.tema").toString().toStdString();
+    if (const EventoAbierto& e = evento_->eventoAbierto(); e.hay())
+        m.carpetaWeb = QString::fromStdWString(evento::carpetaWeb(e.dir()).generic_wstring()).toStdString();
     m.medianoche = [huso](const std::string& dia) -> std::int64_t {
         const QDate d = QDate::fromString(QString::fromStdString(dia), QStringLiteral("yyyy-MM-dd"));
         return d.isValid() ? QDateTime(d, QTime(0, 0), huso).toMSecsSinceEpoch() : 0;
