@@ -44,6 +44,7 @@
    "miniatura": "/evento/docs/plaza.jpg"
   }
  ],
+ "inscripcion": {"abierta": true, "cupo": 180, "quedan": 34},
  "info": {
   "lugar": "Harbour Cultural Centre",
   "direccion": "450 North Promenade",

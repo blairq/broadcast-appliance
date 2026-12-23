@@ -28,6 +28,8 @@ Bloque {
         visible: !raiz.fila
         texto: raiz.charlas.length === 0 ? qsTr("Todavía no hay programa. Pegalo en «Preparar» o pedíselo al asistente.")
                                          : qsTr("No queda ninguna charla por delante.")
+        accion: raiz.charlas.length === 0 ? qsTr("Cargar el programa") : ""
+        onPedido: ApplicationWindow.window.irA("1")
     }
     Item { visible: !raiz.fila; Layout.fillHeight: true }
 

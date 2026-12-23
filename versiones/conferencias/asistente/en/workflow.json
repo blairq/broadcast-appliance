@@ -612,7 +612,7 @@
           ],
           "pantalla": "Prepare",
           "que": "Publish only those with written permission. The others do not appear on the page or in the list of documents.",
-          "toca": "In the talk, \"Gave permission to publish them\"; anything else, in \"Handouts for the audience\".",
+          "toca": "In the talk, \"Gave permission to publish them\"; anything else, in \"Presentations and documents\".",
           "resultado": "The material sits next to its talk.",
           "comprueba": "On a phone, those with permission download and no others are visible."
         },

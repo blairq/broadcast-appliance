@@ -612,7 +612,7 @@
           ],
           "pantalla": "Preparar",
           "que": "Publicar solo las que tienen permiso escrito. Las otras no aparecen en la página ni en la lista de documentos.",
-          "toca": "En la charla, «Dio permiso para publicarla»; el resto, en «Material para el público».",
+          "toca": "En la charla, «Dio permiso para publicarla»; lo demás, en «Presentaciones y documentos».",
           "resultado": "El material queda junto a su charla.",
           "comprueba": "Desde un teléfono se bajan las que tienen permiso y no se ve ninguna otra."
         },
