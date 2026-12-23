@@ -1,0 +1,147 @@
+// El chat de todas las plataformas en una sola lista, en el orden en que llegó. Cada mensaje dice de
+// dónde vino; se puede mostrar en pantalla o pasar a la cola de preguntas. Se contesta en todas juntas.
+//
+// La lista la junta el programa (Studio.sala.chatRecientesUi) y no avisa cuando cambia: se vuelve a
+// pedir cada segundo mientras esto se ve.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import BA
+import "../../controls"
+
+Bloque {
+    id: raiz
+    readonly property var yt: Studio.modulos.prendidos.youtube ? Studio.youtube : null
+    readonly property var tw: Studio.modulos.prendidos.twitch ? Studio.twitch : null
+    readonly property bool deYoutube: !!yt && yt.chatBroadcastId !== ""
+    readonly property bool deTwitch: !!tw && tw.chatOn
+    readonly property var nombres: ({ youtube: "YouTube", twitch: "Twitch", facebook: "Facebook", room: qsTr("Sala") })
+    readonly property var colores: ({ youtube: "#ff4e45", twitch: "#a970ff", facebook: "#4e8df5" })
+    /// Subió la lista para leer algo: no se la mueve hasta que vuelva al final.
+    property bool leyendo: false
+    property int nuevos: 0
+    property string ultima: ""
+    property bool primera: true
+    dato: [deYoutube ? "YouTube" : "", deTwitch ? "Twitch" : ""].filter(x => x).join(" + ")
+
+    function traer() {
+        const l = Array.from(Studio.sala.chatRecientesUi())
+        // Solo lo que cambió: rearmar todo cada segundo haría saltar la lista.
+        const claves = l.map(m => m.key)
+        while (mensajes.count > 0 && !claves.includes(mensajes.get(0).key)) mensajes.remove(0)
+        for (let i = 0; i < l.length; ++i) {
+            const m = l[i], x = { key: m.key, source: m.source, author: m.author, texto: m.text, destacado: m.destacado }
+            if (i < mensajes.count && mensajes.get(i).key === m.key) {
+                if (mensajes.get(i).destacado !== m.destacado) mensajes.setProperty(i, "destacado", m.destacado)
+            } else if (i < mensajes.count) mensajes.set(i, x)
+            else { mensajes.append(x); if (leyendo) nuevos++ }
+        }
+        while (mensajes.count > l.length) mensajes.remove(mensajes.count - 1)
+        const fin = claves.length ? claves[claves.length - 1] : ""
+        if (fin !== ultima && !leyendo) Qt.callLater(lista.positionViewAtEnd)
+        ultima = fin
+    }
+    function mandar() {
+        const t = respuesta.text.trim()
+        if (t === "") return
+        if (deTwitch) tw.sendChat(t)
+        if (deYoutube) yt.sendChat(t)
+        respuesta.clear()
+    }
+
+    ListModel { id: mensajes }
+    Timer { interval: 1000; repeat: true; triggeredOnStart: true; running: raiz.visible; onTriggered: raiz.traer() }
+
+    Vacio {
+        visible: !raiz.deYoutube && !raiz.deTwitch && mensajes.count === 0
+        texto: qsTr("Acá se juntan los mensajes de todas tus plataformas. Aparecen cuando salís en vivo.")
+        accion: raiz.tw && raiz.tw.loggedIn ? qsTr("Prender el chat de Twitch") : qsTr("Conectar tus canales")
+        onPedido: if (raiz.tw && raiz.tw.loggedIn) raiz.tw.setChatOn(true); else ApplicationWindow.window.irAlPaso(1)
+    }
+    Item {
+        Layout.fillWidth: true; Layout.fillHeight: true
+        ListView {
+            id: lista
+            anchors.fill: parent
+            clip: true
+            spacing: 4
+            boundsBehavior: Flickable.StopAtBounds
+            model: mensajes
+            onMovementEnded: { raiz.leyendo = !atYEnd; if (!raiz.leyendo) raiz.nuevos = 0 }
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            delegate: Rectangle {
+                id: msj
+                required property string key
+                required property string source
+                required property string author
+                required property string texto
+                required property bool destacado
+                width: ListView.view.width
+                height: Math.max(40, renglon.implicitHeight + 14)
+                radius: 10
+                color: destacado ? Qt.alpha(Theme.accent, 0.2) : sobre.hovered ? Theme.velo(0.07) : "transparent"
+                HoverHandler { id: sobre }
+                Rectangle {
+                    anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 7 }
+                    width: 4; radius: 2
+                    color: raiz.colores[msj.source] || Theme.textDim
+                }
+                Text {
+                    id: renglon
+                    anchors { left: parent.left; leftMargin: 19; right: botones.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                    wrapMode: Text.Wrap
+                    textFormat: Text.PlainText // lo escribe cualquiera
+                    text: msj.author + ": " + msj.texto
+                    color: Theme.text; font { family: Theme.font; pixelSize: 14 }
+                    Accessible.name: (raiz.nombres[msj.source] || "") + ". " + text
+                }
+                Row {
+                    id: botones
+                    anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 5 }
+                    spacing: 4
+                    GlassButton {
+                        compact: true; text: "?"
+                        Accessible.name: qsTr("Pasar a las preguntas")
+                        ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
+                        onClicked: Studio.sala.preguntaDesdeChatUi(msj.key)
+                    }
+                    GlassButton {
+                        compact: true; active: msj.destacado; text: msj.destacado ? "★" : "☆"
+                        Accessible.name: msj.destacado ? qsTr("Sacar de la pantalla") : qsTr("Mostrar en pantalla")
+                        ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
+                        onClicked: {
+                            if (msj.destacado) Studio.sala.quitarDestacadoChatUi(msj.key)
+                            else Studio.sala.destacarChatUi(msj.key)
+                            raiz.traer()
+                        }
+                    }
+                }
+            }
+        }
+        GlassButton {
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 }
+            visible: raiz.leyendo && raiz.nuevos > 0
+            compact: true; active: true
+            text: qsTr("%n mensaje(s) nuevo(s)", "", raiz.nuevos)
+            onClicked: { raiz.leyendo = false; raiz.nuevos = 0; lista.positionViewAtEnd() }
+        }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        visible: raiz.deYoutube || raiz.deTwitch
+        spacing: 8
+        TextField {
+            id: respuesta
+            Layout.fillWidth: true
+            implicitHeight: 40
+            leftPadding: 12
+            background: Rectangle { radius: 12; color: Theme.panel; border.color: respuesta.activeFocus ? Theme.text : Theme.glassBorder }
+            color: Theme.text; placeholderTextColor: Theme.textDim
+            placeholderText: raiz.deYoutube && raiz.deTwitch ? qsTr("Escribir en los dos chats") : qsTr("Escribir en el chat")
+            font { family: Theme.font; pixelSize: 14 }
+            Accessible.name: placeholderText
+            onAccepted: raiz.mandar()
+        }
+        GlassButton { text: qsTr("Mandar"); enabled: respuesta.text.trim() !== ""; onClicked: raiz.mandar() }
+    }
+}

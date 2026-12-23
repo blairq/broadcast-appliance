@@ -1,19 +1,35 @@
 // src/app/oficio/Programa.cpp — los temas del programa, los momentos marcados para recortar y la meta
+//
+// Un momento tiene dos minutos distintos: `desdeSeg`, en la grabación de esta máquina (de ahí se
+// corta), y `vivoSeg`, en el video de la plataforma (de ahí salen los capítulos y los enlaces de la
+// página). Se graba y se transmite desde momentos distintos, así que casi nunca coinciden.
 #include "oficio/Oficio.hpp"
 
 #include "i18n/I18nTexto.hpp"
 
 #include <algorithm>
+#include <utility>
 
 namespace ba::app::oficio {
 namespace {
 using ba::i18n::llenar;
 using ba::i18n::traducir;
 
-json vacio() { return {{"temas", json::array()}, {"momentos", json::array()}, {"meta", nullptr}}; }
+constexpr int kDespues = 8; ///< el recorte sigue hasta un rato después de marcarlo
+
+json vacio() {
+    return {{"temas", json::array()}, {"momentos", json::array()}, {"meta", nullptr}, {"vivoDesdeMs", 0}};
+}
+
+/// En qué segundo del vivo cae una hora; -1 si no se estaba transmitiendo.
+std::int64_t enElVivo(std::int64_t ms, std::int64_t vivoDesdeMs) {
+    return ms > 0 && vivoDesdeMs > 0 && ms >= vivoDesdeMs ? (ms - vivoDesdeMs) / 1000 : -1;
+}
 
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
     std::string e;
+    // Queda anotado: los capítulos se arman después de cortar, cuando ya no se transmite.
+    if (m.transmiteDesdeMs > 0) d["vivoDesdeMs"] = m.transmiteDesdeMs;
     if (accion == "temas") {
         json n = json::array();
         for (const std::string& l : lineas(texto(a, "texto")))
@@ -57,9 +73,11 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     }
     if (accion == "marcar") {
         // Lo gracioso ya pasó cuando uno lo marca: el recorte arranca `atras` segundos antes.
-        const int atras = std::clamp(entero(a, "atras", 30), 0, 600);
-        const std::int64_t seg =
-            m.grabaDesdeMs > 0 ? std::max<std::int64_t>(0, (m.ahoraMs - m.grabaDesdeMs) / 1000 - atras) : -1;
+        const int atras = std::clamp(entero(a, "atras", 25), 0, 600);
+        const std::int64_t desde = m.ahoraMs - atras * 1000LL;
+        const std::int64_t seg = m.grabaDesdeMs > 0 ? std::max<std::int64_t>(0, (desde - m.grabaDesdeMs) / 1000) : -1;
+        const std::int64_t vivo =
+            m.transmiteDesdeMs > 0 ? enElVivo(std::max(desde, m.transmiteDesdeMs), m.transmiteDesdeMs) : -1;
         std::string t = texto(a, "titulo");
         if (t.empty()) {
             for (const auto& o : d["temas"])
@@ -67,11 +85,16 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             if (t.empty())
                 t = llenar(traducir("oficio", "Momento %1"), {std::to_string(d["momentos"].size() + 1)});
         }
+        // No sale en la página hasta que alguien lo diga: un apunte rápido puede ser para uno solo.
         d["momentos"].push_back({{"id", idNuevo(d["momentos"], "k")},
                                  {"titulo", t},
                                  {"ms", m.ahoraMs},
                                  {"desdeSeg", seg},
-                                 {"publico", logico(a, "publico", true)}});
+                                 {"dura", atras + kDespues},
+                                 {"vivoSeg", vivo},
+                                 {"archivo", m.grabaArchivo},
+                                 {"escena", texto(a, "escena")},
+                                 {"publico", logico(a, "publico", false)}});
         return {};
     }
     if (accion == "momento") {
@@ -79,11 +102,25 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         if (x == nullptr) return e;
         copiarTextos(*x, a, {"titulo"});
         if (a.contains("publico")) (*x)["publico"] = logico(a, "publico");
-        if (a.contains("desdeSeg")) (*x)["desdeSeg"] = std::max(0, entero(a, "desdeSeg"));
+        if (a.contains("dura")) (*x)["dura"] = std::clamp(entero(a, "dura", 33), 3, 600);
+        if (a.contains("desdeSeg")) {
+            // Correr el principio corre también el minuto del vivo.
+            const int nuevo = std::max(0, entero(a, "desdeSeg"));
+            const std::int64_t corre = nuevo - x->value("desdeSeg", std::int64_t{nuevo});
+            (*x)["desdeSeg"] = nuevo;
+            if (x->value("vivoSeg", -1LL) >= 0) (*x)["vivoSeg"] = std::max<std::int64_t>(0, x->value("vivoSeg", 0LL) + corre);
+        }
         return {};
     }
     if (accion == "borrar_momentos") {
         d["momentos"] = json::array();
+        return {};
+    }
+    if (accion == "nuevo") {
+        for (auto& o : d["temas"])
+            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
+        d["momentos"] = json::array();
+        d["vivoDesdeMs"] = m.transmiteDesdeMs;
         return {};
     }
     if (accion == "meta") {
@@ -112,28 +149,52 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     return noConozco(accion);
 }
 
+/// Las marcas de tiempo para la descripción del video. YouTube arma los capítulos si la primera es
+/// 0:00, hay tres o más y ninguna dura menos de diez segundos: las que no llegan no se ponen.
+std::string capitulos(const json& d) {
+    const std::int64_t vivo = d.value("vivoDesdeMs", 0LL);
+    std::vector<std::pair<std::int64_t, std::string>> marcas;
+    for (const auto& t : d["temas"])
+        if (const std::int64_t s = enElVivo(t.value("empezoMs", 0LL), vivo); s >= 0) marcas.emplace_back(s, texto(t, "titulo"));
+    std::sort(marcas.begin(), marcas.end());
+    if (marcas.empty()) return {};
+    std::string out;
+    std::int64_t antes = -10;
+    if (marcas.front().first >= 10) out = "0:00 " + traducir("oficio", "Empezamos"), antes = 0;
+    else marcas.front().first = 0;
+    for (const auto& [s, titulo] : marcas) {
+        if (s - antes < 10) continue;
+        out += (out.empty() ? "" : "\n") + mmss(s) + " " + titulo;
+        antes = s;
+    }
+    return out;
+}
+
 json vista(const json& d, const Momento& m) {
     json temas = json::array(), momentos = json::array(), empezo = json::object();
+    const std::int64_t vivo = d.value("vivoDesdeMs", 0LL);
     for (const auto& t : d["temas"]) {
-        temas.push_back({{"id", t["id"]}, {"titulo", t["titulo"]}, {"estado", t["estado"]}});
+        temas.push_back({{"id", t["id"]},
+                         {"titulo", t["titulo"]},
+                         {"estado", t["estado"]},
+                         {"vivoSeg", enElVivo(t.value("empezoMs", 0LL), vivo)}});
         empezo[texto(t, "id")] = t["empezoMs"];
     }
-    std::string capitulos;
-    for (const auto& k : d["momentos"]) {
-        if (logico(k, "publico", true))
-            momentos.push_back(
-                {{"id", k["id"]}, {"titulo", k["titulo"]}, {"ms", k["ms"]}, {"desdeSeg", k["desdeSeg"]}});
-        if (k.value("desdeSeg", -1LL) >= 0)
-            capitulos +=
-                (capitulos.empty() ? "" : "\n") + mmss(k.value("desdeSeg", 0LL)) + " " + texto(k, "titulo");
-    }
+    // El nombre del archivo y la escena son de esta máquina: no salen.
+    for (const auto& k : d["momentos"])
+        if (logico(k, "publico", false))
+            momentos.push_back({{"id", k["id"]},
+                                {"titulo", k["titulo"]},
+                                {"ms", k["ms"]},
+                                {"desdeSeg", k["desdeSeg"]},
+                                {"vivoSeg", k.value("vivoSeg", -1LL)}});
     return {{"temas", temas},
             {"momentos", momentos},
             {"meta", d["meta"]},
             {"privado",
              {{"momentos", d["momentos"]},
               {"empezo", empezo},
-              {"capitulos", capitulos},
+              {"capitulos", capitulos(d)},
               {"graba", m.grabaDesdeMs > 0}}}};
 }
 
@@ -153,10 +214,11 @@ json acciones() {
             {"tema", "id (para cambiarlo), titulo"},
             {"hablar", "id: el tema del que se habla ahora"},
             {"siguiente", ""},
-            {"marcar", "titulo, atras (segundos antes de ahora, 30), publico: marca el momento en la "
-                       "grabación para recortarlo"},
-            {"momento", "id, titulo, desdeSeg, publico"},
+            {"marcar", "titulo, atras (segundos antes de ahora, 25), escena, publico (false): marca el momento "
+                       "en la grabación para recortarlo"},
+            {"momento", "id, titulo, desdeSeg, dura (segundos), publico (sale en la página)"},
             {"borrar_momentos", ""},
+            {"nuevo", "otro programa: los temas vuelven a empezar y se van los momentos; la meta queda"},
             {"meta", "titulo, van, objetivo (titulo vacío la saca)"},
             {"sumar_meta", "cuanto"},
             {"reiniciar", ""},
