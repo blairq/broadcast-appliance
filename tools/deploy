@@ -290,6 +290,9 @@ MTMP="$(mktemp -d)"
   # Nunca se incluye a sí mismo.
   [ "$rel" = "manifest.json" ] && continue
   case "$rel" in
+    # Lo que macOS agrega al copiar o empaquetar: no es del programa y puede no llegar a destino
+    # (un ausente deja al launcher en el cartel de integridad).
+    ._*|*/._*|.DS_Store|*/.DS_Store) continue ;;
     Config/*|Logs/*|Recordings/*|Runtime/*|Credenciales/*|Eventos/*|Extensiones/*) continue ;;
     Modelos/*|Agentes/*|Cache/*|Respaldos/*|Shares/*|Exportado/*|Media/*|Graficos/*) continue ;;
   esac

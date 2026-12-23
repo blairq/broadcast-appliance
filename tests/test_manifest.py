@@ -26,6 +26,8 @@ def bundle(tmp_path_factory, repo_root: Path) -> dict:
     (raiz / "bin" / "64bit" / "ba-app").write_text("binario", encoding="utf-8")
     (raiz / "Web" / "guest").mkdir(parents=True)
     (raiz / "Web" / "guest" / "app.js").write_text("// codigo", encoding="utf-8")
+    for basura in ("._.", "._app.js", ".DS_Store"):
+        (raiz / "Web" / "guest" / basura).write_text("macOS", encoding="utf-8")
     for d in CAMBIANTES:
         (raiz / d).mkdir()
         (raiz / d / "algo.json").write_text("{}", encoding="utf-8")
@@ -65,6 +67,12 @@ def test_no_cubre_lo_que_cambia_al_usarlo(bundle: dict) -> None:
     rutas = [e["path"] for e in bundle["files"]]
     metidos = [r for r in rutas if r.split("/")[0] in CAMBIANTES]
     assert not metidos, f"no deberían estar en el manifest: {metidos}"
+
+
+def test_no_cubre_lo_que_agrega_macos(bundle: dict) -> None:
+    """Un «._algo» que no llega a destino deja al launcher en el cartel de integridad."""
+    nombres = [e["path"].rsplit("/", 1)[-1] for e in bundle["files"]]
+    assert not [n for n in nombres if n.startswith("._") or n == ".DS_Store"]
 
 
 def test_no_se_incluye_a_si_mismo(bundle: dict) -> None:
