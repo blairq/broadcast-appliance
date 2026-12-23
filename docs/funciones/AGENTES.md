@@ -44,6 +44,12 @@ Con **OpenCode** (OpenCode Go, OpenRouter):
 - los encargos de los roles (más abajo) también caen en la conversación del
   evento del asistente de automatización, salvo los roles que corren **aparte**.
 
+OpenCode corre **sin servicio**: el programa levanta su servidor al prender el
+asistente y lo apaga al detenerlo o al cerrar. En el perfil de OpenCode del
+programa (`Credenciales/agentes/opencode`) queda además apagado el servicio de
+fondo que OpenCode 2 arranca solo, así que tampoco lo deja un `opencode …` que el
+agente corra en su consola. No toca el OpenCode que tengas instalado aparte.
+
 Con **Claude Code**, la terminal retoma la conversación del evento
 (`--resume`) y los avisos se le escriben como antes (Claude los encola si está
 respondiendo). Los roles con Claude corren siempre aparte: una conversación no
