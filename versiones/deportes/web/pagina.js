@@ -8,7 +8,9 @@
   /// Todos los partidos, con dónde van: la ronda o el grupo.
   function todos(d) {
     const l = [];
-    for (const g of d.grupos || []) for (const p of g.partidos || []) l.push(Object.assign({ donde: g.nombre }, p));
+    // En una liga hay un solo grupo: su nombre no dice nada.
+    const grupos = d.grupos || [], unico = grupos.length === 1;
+    for (const g of grupos) for (const p of g.partidos || []) l.push(Object.assign({ donde: unico ? "" : g.nombre }, p));
     for (const r of d.rondas || []) for (const p of r.partidos || []) l.push(Object.assign({ donde: r.nombre }, p));
     if (d.tercero) l.push(Object.assign({ donde: t("Tercer puesto") }, d.tercero));
     return l;
@@ -67,7 +69,8 @@
     const campeon = equipoDe(d, d.campeon);
     const siguen = queSigue(l).filter((p) => !p.dia || p.dia >= hoy(e));
     if (enJuego) return marcador(e, d, enJuego, h("p.tiempo.en-juego", [tiempoDe(enJuego), enJuego.donde].filter(Boolean).join(" · ")), despues(e, d, siguen[0]));
-    if (campeon) return h("div.campeon", h("p", t("Campeón")), h("strong", camiseta(d, campeon.id), limpio(campeon.nombre)));
+    if (campeon) return h("div.campeon", h("p", t("Campeón")), h("strong", camiseta(d, campeon.id), limpio(campeon.nombre)),
+      h("p.compartir-linea", compartir(e, llenar(t("%1, campeón de %2"), limpio(campeon.nombre), limpio(e.nombre || d.nombre)))));
     // Atrasado también es el que sigue: en una jornada larga el horario se corre. Sin día, solo si
     // ya se está jugando el torneo.
     const enCurso = e.estado === "en_vivo" || e.estado === "pausa";
@@ -147,7 +150,7 @@
   // --- Las posiciones -----------------------------------------------------------------------------
   function posiciones(e, d) {
     return (d.grupos || []).filter((g) => (g.tabla || []).length).map((g) => h("table",
-      h("caption", limpio(g.nombre)),
+      h("caption" + (d.grupos.length === 1 ? ".oculto-visual" : ""), limpio(g.nombre)),
       h("thead", h("tr", h("th", { scope: "col" }, h("span.oculto-visual", t("Puesto"))), h("th.eq", { scope: "col" }, t("Equipo")),
         [["PJ", t("Partidos jugados")], ["G", t("Ganados")], ["E", t("Empatados")], ["P", t("Perdidos")], ["GF", t("Goles a favor")], ["GC", t("Goles en contra")],
           ["DIF", t("Diferencia de gol")], ["PTS", t("Puntos")]].map(([k, largo]) => h("th.c-" + k.toLowerCase(), { scope: "col" }, h("abbr", { title: largo }, sigla(k)))))),
@@ -172,7 +175,7 @@
       h("ul", dias[k].sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")).map((p) => h("li" + (p.estado === "en_juego" ? ".jugando" : ""),
         h("time", p.hora || "–"),
         h("p.versus", h("span" + (p.ganador === "local" ? ".gana" : ""), nombreDe(d, p, "local")),
-          h("b.num", jugado(p) ? p.tantosLocal + " – " + p.tantosVisitante : t("vs.")),
+          h("b.num", jugado(p) ? p.tantosLocal + " – " + p.tantosVisitante : p.motivo ? h("small", t("Suspendido")) : t("vs.")),
           h("span" + (p.ganador === "visitante" ? ".gana" : ""), nombreDe(d, p, "visitante"))),
         h("p.donde", [p.estado === "en_juego" ? tiempoDe(p) : limpio(p.motivo), limpio(p.donde), limpio(p.lugar)].filter(Boolean).join(", ")),
         verPartido(e, d, p) || (porJugar(p) && k) ? verPartido(e, d, p) || alCalendario(e, { titulo: nombreDe(d, p, "local") + " – " + nombreDe(d, p, "visitante"), dia: k, hora: p.hora, minutos: 90, lugar: limpio(p.lugar), detalle: e.nombre }) : h("span"))))));
