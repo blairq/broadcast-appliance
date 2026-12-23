@@ -90,7 +90,7 @@ void EstadoAireViewModel::alCambiar(unsigned partes) {
     }
     const auto aire = [](const FotoMotor::EstadoAire& x) {
         return std::tie(x.graba, x.transmite, x.haySalida, x.hayTransmision, x.reconectando, x.problema, x.grabacionCaida,
-                        x.grabaDesdeMs, x.transmiteDesdeMs);
+                        x.grabaDesdeMs, x.transmiteDesdeMs, x.enVivoDesdeMs);
     };
     if (aire(n) != aire(a)) {
         emit aireChanged(); // con las marcas de inicio: el reloj de la vista vuelve a 00:00:00 ya

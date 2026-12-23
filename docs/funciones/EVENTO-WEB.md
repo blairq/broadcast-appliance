@@ -248,6 +248,7 @@ Oficio.pagina({
 - `Oficio` también trae `documentos`, `reloj` (cuenta regresiva), `alCalendario` (baja un `.ics`), `copiable` y
   `guardado`/`guardar` (lo que cada persona marca queda en su celular).
 - Los `data-vivo` del sitio general (el reproductor, las preguntas, el estado) también andan.
+  Con `data-al-tocar`, el reproductor pide el video recién cuando la persona lo toca.
 - Otra página de la misma carpeta se abre en `/evento/_/propio/<archivo>.html`, sola y sin marco. Las de quien
   opera van en `versiones/<id>/control/<pagina>/` y se abren en `/control/<pagina>/`, con su emparejamiento.
 

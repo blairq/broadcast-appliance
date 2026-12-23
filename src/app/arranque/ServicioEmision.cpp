@@ -339,6 +339,7 @@ nlohmann::json ServicioEmision::destinosConEstado(const nlohmann::json& guardado
         const nlohmann::json e = est.value(id, nlohmann::json::object());
         d["activo"] = e.value("activo", false);
         d["reconectando"] = e.value("reconectando", false);
+        d["cortado"] = pedidos_.cortado(id);
         d["perdidos"] = e.value("perdidos", 0);
         d["cuadros"] = e.value("cuadros", 0);
         d["bytes"] = e.value("bytes", 0);

@@ -111,8 +111,8 @@ Item {
                      : t.aire.transmitiendo ? Studio.aire.streamKbps + " kbps" : (Studio.streamServer || qsTr("sin servidor configurado"))
             prendida: !!t.aire.transmitiendo
             tono: Theme.live
-            accion: !t.porOmision ? "" : t.aire.transmitiendo ? qsTr("Cortar") : qsTr("Salir al aire")
-            onTocar: t.aire.transmitiendo ? ApplicationWindow.window.confirmStopStream() : ApplicationWindow.window.openStreamDialog()
+            accion: !t.porOmision ? "" : t.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir al aire")
+            onTocar: ApplicationWindow.window.openStreamDialog()
         }
         Fila {
             id: filaGrabacion

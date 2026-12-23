@@ -666,7 +666,7 @@
 <context>
     <name>Marco</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/Marco.qml" line="+147"/>
+        <location filename="../src/app/qml/Marco.qml" line="+154"/>
         <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
         <translation>
             <numerusform>Alcanza para ~%n minuto de grabación a este bitrate. ¿Grabar igual?</numerusform>
@@ -1718,7 +1718,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>evento</name>
     <message numerus="yes">
-        <location filename="../src/app/evento/EventoWeb.cpp" line="+209"/>
+        <location filename="../src/app/evento/EventoWeb.cpp" line="+227"/>
         <source>%n sección</source>
         <translation>
             <numerusform>%n sección</numerusform>
@@ -1777,7 +1777,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/mcp/McpEventoTools.cpp" line="+1366"/>
+        <location filename="../src/app/mcp/McpEventoTools.cpp" line="+1375"/>
         <source>La revisión encontró %n problema grave: mirá evento_revisar (o evento_verificar) y corregilo, o repetí con `forzar`: true.</source>
         <translation>
             <numerusform>La revisión encontró %n problema grave: mirá evento_revisar (o evento_verificar) y corregilo, o repetí con `forzar`: true.</numerusform>
@@ -2127,7 +2127,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/evento</name>
     <message numerus="yes">
-        <location line="+246"/>
+        <location line="+264"/>
         <source>%n día %1 h</source>
         <translation>
             <numerusform>%n día %1 h</numerusform>
@@ -2143,7 +2143,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+42"/>
+        <location line="-254"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n página</numerusform>
@@ -2151,7 +2151,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+40"/>
+        <location line="+336"/>
         <source>%1 de %n integrante presente</source>
         <translation>
             <numerusform>%1 de %n integrante presente</numerusform>
@@ -2162,7 +2162,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/guest</name>
     <message numerus="yes">
-        <location line="+114"/>
+        <location line="+128"/>
         <source>Hay %n persona antes que vos.</source>
         <translation>
             <numerusform>Hay %n persona antes que vos.</numerusform>
