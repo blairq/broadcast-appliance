@@ -35,12 +35,44 @@ Bloque {
             placeholderText: qsTr("Nombre o correo de quien llega")
             color: Theme.text; placeholderTextColor: Theme.textDim
             font { family: Theme.font; pixelSize: 16 }
-            background: Rectangle { implicitHeight: 44; radius: 12; color: Theme.field; border.color: buscador.activeFocus ? Theme.text : Theme.glassBorder }
+            implicitHeight: 44
             Accessible.name: placeholderText
             // Enter hace pasar a la única que queda en la lista.
             onAccepted: if (raiz.lista.length === 1 && raiz.lista[0].estado !== "llego") raiz.entrar(raiz.lista[0].id)
         }
         GlassButton { text: qsTr("Anotar y que pase"); enabled: raiz.busca !== "" && raiz.lista.length === 0; active: enabled; onClicked: raiz.anotarYEntrar() }
+    }
+    // Los teléfonos de la puerta: se piden con un código y se aprueban acá mismo.
+    readonly property var telefonos: Studio.controlWeb ? Array.from(Studio.controlWeb.aparatos).filter(a => a.perfil === "padron") : []
+    readonly property var piden: Studio.controlWeb ? Array.from(Studio.controlWeb.solicitudes).filter(s => s.perfil === "padron") : []
+    Connections {
+        target: Studio.control
+        ignoreUnknownSignals: true
+        function onPaginaEmparejada(r) {
+            if (r.pagina !== "puerta" || !raiz.visible) return
+            if (r.url) Studio.mostrarQr(r.url, qsTr("La puerta en un teléfono"), "", "verde")
+            else Studio.notify(r.error || qsTr("No se pudo armar el código"), "error")
+        }
+    }
+    Flow {
+        Layout.fillWidth: true
+        spacing: 8
+        GlassButton { text: qsTr("Usar un teléfono en la puerta"); onClicked: Studio.control.emparejarPaginaUi("puerta", qsTr("Teléfono de la puerta"), false, "padron") }
+        Repeater {
+            model: raiz.telefonos
+            delegate: GlassButton {
+                required property var modelData
+                text: modelData.conectado ? qsTr("%1, conectado").arg(modelData.nombre) : qsTr("%1, sin conexión").arg(modelData.nombre)
+                Accessible.name: qsTr("Quitar %1").arg(modelData.nombre)
+                onClicked: ApplicationWindow.window.confirm({ title: qsTr("¿Quitar «%1»?").arg(modelData.nombre), text: qsTr("Ese teléfono deja de ver la lista en el acto."),
+                                                              accept: qsTr("Quitar"), reject: qsTr("Dejarlo"), action: () => Studio.controlWeb.quitarUi(modelData.id) })
+            }
+        }
+    }
+    SolicitudesPendientes {
+        Layout.fillWidth: true
+        solicitudes: raiz.piden
+        onResolver: (id, aprobar) => Studio.controlWeb.aprobarUi(id, aprobar, "")
     }
     Vacio {
         visible: raiz.lista.length === 0

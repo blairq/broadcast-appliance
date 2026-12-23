@@ -246,6 +246,14 @@ void cerrarAuspicio(json& a, int64_t ahora) {
     a["desdeMs"] = 0;
 }
 
+/// Su logo entra o sale de la imagen. Lo que ya está no se cuenta de nuevo.
+void ponerAuspicio(json& a, bool va, int64_t ahora) {
+    if (!va) return cerrarAuspicio(a, ahora);
+    if (numero(a, "desdeMs") > 0) return;
+    a["veces"] = numero(a, "veces") + 1;
+    a["desdeMs"] = ahora;
+}
+
 /// En qué segundo de la grabación arranca la charla.
 void anotarComienzo(json& c, const Momento& m) {
     const bool graba = m.grabaDesdeMs > 0 && !m.grabaArchivo.empty();
@@ -525,11 +533,11 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         json* a = buscar(auspiciantes, texto(args, "id"));
         if (a == nullptr) {
             if (!texto(args, "id").empty()) return error(traducir("oficio", "No encontré ese auspiciante."));
-            auspiciantes.push_back({{"id", idNuevo(auspiciantes, "a")}, {"nombre", ""}, {"enlace", ""}, {"logo", ""},
+            auspiciantes.push_back({{"id", idNuevo(auspiciantes, "a")}, {"nombre", ""}, {"enlace", ""}, {"logo", ""}, {"escena", ""},
                                     {"veces", 0}, {"segundos", 0}, {"desdeMs", 0}});
             a = &auspiciantes.back();
         }
-        for (const char* k : {"nombre", "enlace", "logo"})
+        for (const char* k : {"nombre", "enlace", "logo", "escena"})
             if (args.contains(k)) (*a)[k] = texto(args, k);
         if (texto(*a, "nombre").empty()) return error(traducir("oficio", "Falta el nombre."));
         id = texto(*a, "id");
@@ -541,13 +549,11 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         json* a = buscar(auspiciantes, texto(args, "id"));
         if (a == nullptr) return error(traducir("oficio", "No encontré ese auspiciante."));
         id = texto(*a, "id");
-        const bool estaba = numero(*a, "desdeMs") > 0, va = args.contains("puesto") ? cierto(args, "puesto") : !estaba;
-        if (va && !estaba) {
-            (*a)["veces"] = numero(*a, "veces") + 1;
-            (*a)["desdeMs"] = m.ahoraMs;
-        } else if (!va) {
-            cerrarAuspicio(*a, m.ahoraMs);
-        }
+        ponerAuspicio(*a, args.contains("puesto") ? cierto(args, "puesto") : numero(*a, "desdeMs") <= 0, m.ahoraMs);
+    } else if (accion == "auspicio_escena") { // la escena que ve el público; vacía, ninguna
+        const std::string escena = texto(args, "escena");
+        for (json& a : auspiciantes)
+            if (const std::string suya = texto(a, "escena"); !suya.empty()) ponerAuspicio(a, suya == escena, m.ahoraMs);
     } else {
         return error(llenar(traducir("oficio", "No conozco la acción «%1»."), {accion}));
     }
@@ -613,7 +619,8 @@ json acciones() {
         una("al_aire", traducir("oficio", "Con dos salas a la vez, cuál se transmite: de ahí sale el nombre en pantalla."), {{"sala", sala}}),
         una("avisar", traducir("oficio", "Muestra un mensaje corto en el reloj del orador. Lo puede leer cualquiera que abra el reloj. Vacío, lo saca."), {{"sala", sala}, {"texto", traducir("oficio", "pocas palabras")}}),
         una("prueba", traducir("oficio", "Anota cómo salió la prueba con un orador."), {{"id", charla}, {"prueba", "ok | problema | pendiente"}, {"nota", traducir("oficio", "privado")}}),
-        una("auspiciante", traducir("oficio", "Suma o cambia un auspiciante."), {{"id", traducir("oficio", "solo para cambiarlo")}, {"nombre", ""}, {"enlace", ""}, {"logo", ""}}),
+        una("auspiciante", traducir("oficio", "Suma o cambia un auspiciante."), {{"id", traducir("oficio", "solo para cambiarlo")}, {"nombre", ""}, {"enlace", ""}, {"logo", ""},
+             {"escena", traducir("oficio", "la escena donde se ve su logo: con eso se cuenta solo")}}),
         una("auspiciante_quitar", traducir("oficio", "Saca un auspiciante."), {{"id", ""}}),
         una("auspicio", traducir("oficio", "Anota que su logo entró o salió de pantalla, para contar veces y tiempo."), {{"id", ""}, {"puesto", "true | false"}}),
     });

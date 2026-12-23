@@ -43,8 +43,8 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: filaSol.implicitHeight + 16
             radius: 8
-            color: Qt.rgba(0.96, 0.72, 0.24, 0.08)
-            border.color: Qt.rgba(0.96, 0.72, 0.24, 0.35)
+            color: Qt.alpha(Theme.warn, 0.08)
+            border.color: Qt.alpha(Theme.warn, 0.35)
 
             RowLayout {
                 id: filaSol
