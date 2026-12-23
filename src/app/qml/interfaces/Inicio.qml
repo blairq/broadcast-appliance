@@ -36,6 +36,11 @@ Rectangle {
     readonly property bool abriendo: !!copia.nombre || !!Studio.app.reinicio.aviso
     readonly property var guardados: Array.from(cf.lista).filter(p => !p.plantilla && !p.sin_usar)
         .sort((a, b) => (b.activa ? 1 : 0) - (a.activa ? 1 : 0) || (b.creada_ms || 0) - (a.creada_ms || 0))
+    /// Las plantillas en el orden del oficio (el de `dato.plantillas`): lo más usado, primero.
+    readonly property var enOrden: {
+        const orden = Object.keys(dato.plantillas), lugar = p => { const i = orden.indexOf(p.escenario); return i < 0 ? orden.length : i }
+        return Array.from(cf.plantillas).sort((a, b) => lugar(a) - lugar(b))
+    }
     readonly property real margen: width < 1150 ? 26 : 40
     readonly property string letra: Theme.font
     readonly property string letraGrande: Theme.letraTitulo
@@ -193,7 +198,7 @@ Rectangle {
                 rowSpacing: 14
                 Repeater {
                     id: plantillas
-                    model: ini.cf.plantillas
+                    model: ini.enOrden
                     delegate: Tocable {
                         id: carta
                         required property var modelData
