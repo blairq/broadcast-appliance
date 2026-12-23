@@ -105,6 +105,36 @@ int main(int argc, char** argv) {
         CHECK(j.contains("registrar"), "lo demás del archivo se conserva");
     }
     CHECK(!v.carpetaEnCurso().empty(), "con el automático hay uno en curso (la jornada del día)");
+
+    // 5. El cambio de día con el aire andando (medianoche, o el reloj que se corrige para
+    // adelante o para atrás): el evento no cambia hasta que se corta el aire.
+    std::string dia = "2026-10-07";
+    bool aire = false;
+    v.setHoy([&dia]() { return dia; });
+    v.setHayAire([&aire]() { return aire; });
+    // La ficha de un evento recién creado llega en el fondo: hasta entonces no se sabe que es
+    // automático (en el programa se mira una vez por minuto).
+    const auto pasaA = [&v](const char* d) {
+        return esperar([&v, d]() {
+            v.asegurarEnCurso();
+            return v.carpetaEnCurso().find(d) != std::string::npos;
+        });
+    };
+    CHECK(pasaA("2026-10-07"), "la jornada del día");
+    const std::string jornada = v.carpetaEnCurso();
+    v.esperarLecturas();
+    CHECK(esperar([&v, &jornada]() { return v.datos(jornada).automatico; }), "su ficha llegó");
+    int cambios = 0;
+    QObject::connect(&v, &EventosListaViewModel::enCursoChanged, [&cambios]() { ++cambios; });
+    aire = true;
+    for (const char* d : {"2026-10-08", "2026-10-06", "2026-10-07", "2026-10-08"}) {
+        dia = d;
+        v.asegurarEnCurso();
+    }
+    CHECK(cambios == 0 && v.carpetaEnCurso() == jornada, "con algo al aire, el evento sigue");
+    aire = false;
+    v.asegurarEnCurso();
+    CHECK(cambios == 1 && v.carpetaEnCurso().find("2026-10-08") != std::string::npos, "al cortar el aire, la jornada nueva y una sola vez");
     v.esperarLecturas();
 
     if (g_fallos == 0) std::printf("test_eventos_lista: OK\n");

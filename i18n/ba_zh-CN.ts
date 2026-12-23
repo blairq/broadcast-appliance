@@ -39010,6 +39010,11 @@ Elegí otra cosa en Salidas → Pantallas.</source>
         <translation>晚 %1</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>%1 perdidos</source>
+        <translation>丢帧 %1</translation>
+    </message>
+    <message>
         <location line="+9"/>
         <source>Sala</source>
         <translation>会场</translation>
@@ -39079,6 +39084,18 @@ Elegí otra cosa en Salidas → Pantallas.</source>
         <source>%n cuadro tarde en el último minuto</source>
         <translation>
             <numerusform>最近一分钟有 %n 帧迟到</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ningún cuadro perdido (último minuto)</source>
+        <translation>没有丢帧（最近一分钟）</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n cuadro perdido en el último minuto</source>
+        <translation>
+            <numerusform>最近一分钟丢了 %n 帧</numerusform>
         </translation>
     </message>
     <message>
@@ -81243,6 +81260,7 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
 - `margen_ms` (lo que suma el compositor de video arriba: 5 ms de fábrica, video.margenComposicionMs; el temblor de cada entrada ya va en lo que pide) y `tope_ms` (más que esto no arrastra: va con su propia demora). `tope_ms` lo cambia (-1 = automático, 250 ms); se guarda con el evento. `baja_latencia: true` es el modo baja latencia del evento: el tope en `baja_latencia_ms` (110 de fábrica, estudio.bajaLatenciaMs); las que lo pasan (una cámara IP) quedan con su propia demora, informada en `retraso_propio_ms`.
 - `oido`: los buses de oído (retornos de los invitados, escucha en vivo) esperan `latencia_ms` fijos, no la del estudio; `no_entran` son las entradas cuyo audio llega más tarde (no se oyen ahí). Cada entrada trae `entra_al_oido`.
 - `cuadros_tarde_60s`: los cuadros que llegaron al compositor después de su plazo en el último minuto (y por entrada). Tiene que ser 0: si aparecen, esa entrada tiembla más de lo que pide (se nota como un tironcito); la latencia sube sola si lo sostiene, o subí video.margenComposicionMs.
+- `cuadros_perdidos_60s`: los que la composición del programa descartó sin mostrar en el último minuto, en total y por entrada. Tiene que ser 0: si aparecen, esa entrada se ve a los saltos.
 Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el desfase entre dos cámaras de verdad: video_sincronia.</source>
         <translation>同步状态。所有「同步」输入（「sala」类：摄像机、采集卡、会场麦克风）彼此对齐并与音频对齐：演播室会等待最慢的那个。返回：
 - `latencia_ms`：「固定」的延迟，所有输出都使用它。直播中只会升高（如果持续 2 秒有此需求）；在没有在播内容时或带 `bajar: true` 时自动降低（在播时降低会使各输出的时间线移动：出现跳变）。`objetivo_ms` 是当前所需的值；`puede_bajarse` 表示是否有一次降低在等待。
@@ -81251,6 +81269,7 @@ Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el 
 - `margen_ms`（视频合成器额外增加的时间：默认 5 ms，video.margenComposicionMs；每个输入的抖动已包含在其所需值中）和 `tope_ms`（超过此值的不再拖累整体：按其自身延迟处理）。`tope_ms` 可修改（-1 = 自动，250 ms）；随活动保存。`baja_latencia: true` 是活动的低延迟模式：上限为 `baja_latencia_ms`（默认 110，estudio.bajaLatenciaMs）；超过的输入（如 IP 摄像机）按其自身延迟处理，在 `retraso_propio_ms` 中报告。
 - `oido`：监听总线（嘉宾返送、实时监听）等待固定的 `latencia_ms`，而不是演播室的延迟；`no_entran` 是音频到达较晚的输入（在那里听不到）。每个输入含 `entra_al_oido`。
 - `cuadros_tarde_60s`：最近一分钟内在截止时间之后才到达合成器的帧（以及按输入统计）。必须为 0：如果出现，说明该输入的抖动超过其所需值（表现为轻微的顿挫）；如果持续，延迟会自动升高，或者提高 video.margenComposicionMs。
+- `cuadros_perdidos_60s`：最近一分钟内节目合成未显示就丢弃的帧数，包括总数和每个输入的数量。必须为 0：如果出现，该输入的画面会卡顿。
 要查看某个输入的时间花在哪里：tiempos_pipeline。要测量两台实际摄像机之间的偏差：video_sincronia。</translation>
     </message>
     <message>
