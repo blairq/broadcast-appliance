@@ -11288,7 +11288,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 227
+        "linea": 229
       },
       "roles": [
         "asistente"
@@ -11335,7 +11335,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 196
+        "linea": 198
       },
       "roles": [
         "asistente"
@@ -11378,7 +11378,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 247
+        "linea": 249
       },
       "roles": [
         "asistente"
@@ -11405,7 +11405,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 181
+        "linea": 183
       },
       "roles": [
         "asistente"
@@ -17107,7 +17107,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 117
+        "linea": 119
       },
       "roles": [
         "asistente"
@@ -17143,7 +17143,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 93
+        "linea": 95
       },
       "roles": [
         "asistente"
@@ -17157,7 +17157,7 @@
       "nombre": "evento_nuevo",
       "titulo": "Crear un evento nuevo (arrancar de cero o desde otro)",
       "categoria": "eventos",
-      "descripcion": "Crea un evento APARTE con todo lo suyo, sin tocar el abierto (antes de prepararlo: la guía de su tipo, evento_escenarios / evento_escenario). Es lo que corresponde cuando piden «arrancar de cero», «un evento nuevo» o «algo nuevo». `desde`: «cero» (de fábrica, vacío), «actual» (COPIA TOTAL del abierto: escenas, mezclador, medios, asamblea, página web, guion, padrón, orden del día, votaciones, historial y grabaciones), el nombre de otro evento (copia total de ese), «plantilla:<nombre>» (copia total de una plantilla; eventos_listar dice cuáles) o «evento:<carpeta>/<inicio|cierre|ultima>» (solo los ajustes con que se hizo un evento cerrado). Una copia puede tardar (grabaciones): la respuesta llega al terminar. Si no dijeron desde dónde, preguntá. `abrir: true` pasa a él (reinicia la app: no con algo al aire). `cps`: los cuadros por segundo de su lienzo («25», «50», «30000/1001»; sin esto, los que traiga): con una red eléctrica de 50 Hz el lienzo de fábrica (30) puede parpadear con luces LED; video_estado (lienzo) dice la red y sus cadencias. Ofrecelo, no lo elijas solo.",
+      "descripcion": "Crea un evento APARTE con todo lo suyo, sin tocar el abierto (antes de prepararlo: la guía de su tipo, evento_escenarios / evento_escenario). Es lo que corresponde cuando piden «arrancar de cero», «un evento nuevo» o «algo nuevo». `desde`: «cero» (de fábrica, vacío), «actual» (COPIA TOTAL del abierto: escenas, mezclador, medios, asamblea, página web, guion, padrón, orden del día, votaciones, historial y grabaciones), el nombre de otro evento (copia total de ese), «repetir:<evento>» (lo mismo para otra gente, por ejemplo la clase para otro curso: lo preparado, sin grabaciones, preguntas, votos ni quién estuvo; con «repetir-lista:<evento>» van también las personas, sin marcar), «plantilla:<nombre>» (copia total de una plantilla; eventos_listar dice cuáles) o «evento:<carpeta>/<inicio|cierre|ultima>» (solo los ajustes con que se hizo un evento cerrado). Una copia puede tardar (grabaciones): la respuesta llega al terminar. Si no dijeron desde dónde, preguntá. `abrir: true` pasa a él (reinicia la app: no con algo al aire). `cps`: los cuadros por segundo de su lienzo («25», «50», «30000/1001»; sin esto, los que traiga): con una red eléctrica de 50 Hz el lienzo de fábrica (30) puede parpadear con luces LED; video_estado (lienzo) dice la red y sus cadencias. Ofrecelo, no lo elijas solo.",
       "esquema": {
         "type": "object",
         "required": [
@@ -17224,7 +17224,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 164
+        "linea": 166
       },
       "roles": [
         "asistente"
@@ -17257,7 +17257,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 145
+        "linea": 147
       },
       "roles": [
         "asistente"
@@ -17333,7 +17333,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 289
+        "linea": 291
       },
       "roles": [
         "asistente"
@@ -17359,7 +17359,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpConfiguracionesTools.cpp",
-        "linea": 275
+        "linea": 277
       },
       "roles": [
         "asistente"
@@ -20213,7 +20213,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 546
+        "linea": 548
       },
       "roles": [
         "asistente"
@@ -20253,7 +20253,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 518
+        "linea": 520
       },
       "roles": [
         "asistente"
@@ -20279,7 +20279,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 475
+        "linea": 477
       },
       "roles": [
         "asistente"
@@ -20465,7 +20465,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 591
+        "linea": 593
       },
       "roles": [
         "asistente"
@@ -20581,7 +20581,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 695
+        "linea": 697
       },
       "roles": [
         "asistente"
@@ -20672,7 +20672,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 454
+        "linea": 456
       },
       "roles": [
         "asistente"
@@ -20782,7 +20782,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 375
+        "linea": 377
       },
       "roles": [
         "asistente"
@@ -32503,7 +32503,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 810
+        "linea": 812
       },
       "roles": [
         "asistente"
@@ -32909,7 +32909,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 656
+        "linea": 658
       },
       "roles": [
         "asistente"
@@ -33013,7 +33013,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 772
+        "linea": 774
       },
       "roles": [
         "asistente"

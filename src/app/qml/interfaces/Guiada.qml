@@ -135,7 +135,7 @@ Marco {
                         clip: true
                         text: modelData
                         active: modelData === Studio.currentScene
-                        activeColor: Theme.live
+                        activeColor: Studio.aire.transmitiendo ? Theme.live : Theme.destacado
                         onClicked: Studio.escenas.takeScene(modelData)
                     }
                 }
@@ -377,10 +377,13 @@ Marco {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 72
         color: Theme.panel
+        /// Un sistema que no transmite (carteles) no habla del aire, salvo que esté saliendo.
+        readonly property bool puedeSalir: !win.trabajo || win.trabajo.enVivo !== false || Studio.aire.transmitiendo
         RowLayout {
             anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
             spacing: 10
             StatusPill {
+                visible: barra.puedeSalir
                 text: !Studio.aire.transmitiendo ? qsTr("FUERA DEL AIRE") : win.reconectando ? qsTr("RECONECTANDO") : qsTr("AL AIRE")
                 dot: win.reconectando ? Theme.amber : Theme.live; on: Studio.aire.transmitiendo; pulse: true
             }
@@ -395,6 +398,7 @@ Marco {
                 spacing: 0
                 Text {
                     Layout.fillWidth: true; elide: Text.ElideRight
+                    visible: barra.puedeSalir
                     text: qsTr("Escena: %1").arg(Studio.currentScene)
                     color: Theme.text; font { family: Theme.font; pixelSize: 14 }
                 }
@@ -406,11 +410,12 @@ Marco {
                 }
             }
             GlassButton {
+                visible: !win.trabajo || win.trabajo.grabar !== false || Studio.aire.recording
                 text: Studio.aire.recording ? qsTr("Dejar de grabar") : qsTr("Grabar")
                 onClicked: win.pedirGrabar()
             }
             GlassButton {
-                visible: !win.trabajo || win.trabajo.enVivo !== false || Studio.aire.transmitiendo
+                visible: barra.puedeSalir
                 text: Studio.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir en vivo")
                 onClicked: win.openStreamDialog()
             }

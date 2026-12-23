@@ -30,7 +30,9 @@ Bloque {
         Layout.fillHeight: !raiz.tira
         Layout.preferredHeight: raiz.tira ? 104 : -1
         flow: raiz.tira ? GridView.FlowTopToBottom : GridView.FlowLeftToRight
-        cellWidth: raiz.tira ? 158 : Math.floor(width / columnas)
+        // En tira se reparten el ancho; si no entran todas, la última queda a medias: se ve que hay más.
+        readonly property real justas: width / Math.max(1, count)
+        cellWidth: raiz.tira ? (justas >= 112 ? Math.min(190, justas) : width / (Math.floor(width / 122) + 0.5)) : Math.floor(width / columnas)
         cellHeight: raiz.tira ? 104 : Math.round(cellWidth * 0.56) + 26
         clip: true
         boundsBehavior: Flickable.StopAtBounds
