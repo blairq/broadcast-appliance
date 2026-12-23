@@ -152,6 +152,28 @@
       placeholder: t("Tu calle, un tema o un número"), al: { input: (ev) => { busca = ev.target.value; repintar(); } } });
     return [h("label", { for: "buscar" }, t("¿Qué querés saber?")), i];
   }
+  // --- Los votos en una planilla, para quien los quiera contar ------------------------------------
+  /// Un renglón por banca y por expediente votado.
+  function planilla(sesiones) {
+    const VOTOS = { si: t("A favor"), no: t("En contra"), abstencion: t("Abstención"), ausente: t("Ausente") };
+    const filas = [[t("Día"), t("Expediente"), t("Título"), t("Resultado"), t("Integrante"), t("Bloque"), t("Voto")]];
+    for (const s of sesiones)
+      for (const x of s.expedientes)
+        for (const n of x.nominal || []) filas.push([s.dia, x.numero, x.titulo, comoQuedo(x, true), n.nombre, n.bloque, VOTOS[n.voto] || n.voto]);
+    return filas;
+  }
+  function bajarVotos(sesiones, nombre) {
+    const filas = planilla(sesiones);
+    if (filas.length < 2) return null;
+    return h("button.enlace-boton", { type: "button", al: { click: () => {
+      const celda = (v) => '"' + String(v == null ? "" : v).replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"';
+      // Un texto que empieza como fórmula no se ejecuta al abrir la planilla. El BOM: sin él, Excel abre mal los acentos.
+      const u = URL.createObjectURL(new Blob(["\ufeff" + filas.map((f) => f.map(celda).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+      const a = h("a", { href: u, download: nombre + ".csv" });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 10000);
+    } } }, t("Bajar los votos en una planilla"));
+  }
   const lista = (e, l, sesion) => h("ul.lista", l.map((x) => expediente(e, x, sesion)));
   const titulo = (s) => h("h3.de-sesion", s.nombre, s.dia && h("time", { datetime: s.dia }, mayuscula(conAnio(s.dia))));
 
@@ -159,9 +181,9 @@
     const ps = palabras(), hoy = deHoy(d);
     if (!ps.length) {
       const nota = anteriores.length ? h("p.nota", llenar(t("La búsqueda también mira las sesiones anteriores, desde el %1."), conAnio(anteriores[anteriores.length - 1].dia))) : null;
-      if (hoy.length) return [h("h2", termino(e) ? t("Lo que se decidió") : t("Lo que se decide")), lista(e, hoy), nota];
+      if (hoy.length) return [h("h2", termino(e) ? t("Lo que se decidió") : t("Lo que se decide")), lista(e, hoy), bajarVotos([{ dia: e.fecha, expedientes: hoy }], "votos-" + (e.fecha || "sesion")), nota];
       const s = anteriores[0];
-      return s ? [h("h2", t("La última sesión")), titulo(s), lista(e, s.expedientes, s), nota] : null;
+      return s ? [h("h2", t("La última sesión")), titulo(s), lista(e, s.expedientes, s), bajarVotos([s], "votos-" + (s.dia || "sesion")), nota] : null;
     }
     const deAhora = hoy.filter((x) => coincide(x, ps));
     const antes = anteriores.map((s) => ({ s, l: s.expedientes.filter((x) => coincide(x, ps)) })).filter((x) => x.l.length);
@@ -172,6 +194,7 @@
       !n && h("p", t("Probá con una sola palabra, por ejemplo el nombre de la calle sin «calle».")),
       deAhora.length ? [titulo({ nombre: t("Esta sesión"), dia: e.fecha }), lista(e, deAhora)] : null,
       antes.slice(0, 30).map((x) => [titulo(x.s), lista(e, x.l, x.s)]),
+      bajarVotos([{ dia: e.fecha, expedientes: deAhora }, ...antes.map((x) => ({ dia: x.s.dia, expedientes: x.l }))], "votos"),
     ];
   }
 
