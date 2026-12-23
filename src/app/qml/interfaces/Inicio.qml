@@ -34,7 +34,7 @@ Rectangle {
     /// Abriendo un proyecto: la copia de la plantilla y, después, el reinicio.
     readonly property var copia: cf.copia || ({})
     readonly property bool abriendo: !!copia.nombre || !!Studio.app.reinicio.aviso
-    readonly property var guardados: Array.from(cf.lista).filter(p => !p.plantilla)
+    readonly property var guardados: Array.from(cf.lista).filter(p => !p.plantilla && !p.sin_usar)
         .sort((a, b) => (b.activa ? 1 : 0) - (a.activa ? 1 : 0) || (b.creada_ms || 0) - (a.creada_ms || 0))
     readonly property real margen: width < 1150 ? 26 : 40
     readonly property string letra: Theme.font
@@ -185,7 +185,7 @@ Rectangle {
 
             GridLayout {
                 id: grilla
-                Layout.fillHeight: cuantas < 3
+                Layout.fillHeight: true
                 readonly property int cuantas: plantillas.count
                 Layout.fillWidth: true
                 columns: ini.dato.ancha ? Math.max(1, Math.min(4, cuantas)) : cuantas === 1 ? 1 : 2
@@ -204,8 +204,8 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         // Si son pocas, crecen con la ventana.
-                        Layout.fillHeight: grilla.cuantas < 3
-                        Layout.maximumHeight: grilla.cuantas < 3 ? 300 : implicitHeight
+                        Layout.fillHeight: true
+                        Layout.maximumHeight: grilla.cuantas < 3 ? 300 : implicitHeight * 1.5
                         implicitHeight: grilla.cuantas < 3 ? 176 : parada ? 200 : 136
                         onTocado: ini.crear(texto[0], "plantilla:" + (modelData.carpeta || modelData.nombre))
                         GridLayout {

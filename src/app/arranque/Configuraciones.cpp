@@ -270,7 +270,11 @@ json Configuraciones::listar() const {
         const std::string n = aU8(e.path().filename());
         if (!e.is_directory() || n.empty() || n[0] == '.') continue;
         const json meta = leerJson(e.path() / "configuracion.json");
+        // El que arma el programa la primera vez, mientras nadie le haya hecho un evento.
+        std::error_code ecEventos;
+        const bool sinUsar = !meta.contains("desde") && fs::is_empty(e.path() / "Eventos", ecEventos);
         out.push_back({{"nombre", n},
+                       {"sin_usar", sinUsar || (!meta.contains("desde") && ecEventos)},
                        {"activa", n == act},
                        {"descripcion", meta.value("descripcion", std::string())},
                        {"creada_ms", meta.value("creada_ms", 0LL)},

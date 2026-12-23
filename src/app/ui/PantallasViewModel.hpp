@@ -118,7 +118,7 @@ class PantallasViewModel : public QObject {
     int mostrando() const;
 
     /// Busca en la red. Las que aparezcan se suman a las que ya había.
-    Q_INVOKABLE void buscar();
+    Q_INVOKABLE void buscar(bool avisar = true);
     /// Agrega una a mano (cuando el mDNS no llega, que pasa entre VLANs).
     /// Devuelve el error, o vacío.
     Q_INVOKABLE void agregar(const QString& nombre, const QString& host, int puerto);
