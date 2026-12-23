@@ -278,7 +278,7 @@ class LineaViewModel : public QObject {
     int64_t ultimaFotoMs_ = 0;
     int64_t fotoCadaMs_ = kFotoCadaMs;
     static constexpr int64_t kFotoReintentoMs = 4'000; // si no hubo imagen o salió negra
-    static constexpr int kFotoNegras = 4;               // seguidas, antes de creerle
+    static constexpr int kFotoNegras = 2;               // seguidas, antes de creerle
 };
 
 } // namespace ba::app
