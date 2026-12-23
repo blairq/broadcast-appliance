@@ -121,7 +121,8 @@ bool EmisorAparte::publicarCanal(std::shared_ptr<CanalEmisor>& c, const std::str
     }
     if (!m_.motor_ || c->pedida) return true;
     const std::string sufijo = porOmision ? std::string() : ":" + id;
-    c->clave = (limpio ? "limpio" : "programa") + sufijo + "@emisor";
+    // «publico»: el programa, o el programa con las caras tapadas si está prendido (Motor::cuidar).
+    c->clave = (limpio ? "limpio" : "publico") + sufijo + "@emisor";
     if (const std::string e = m_.motor_->verPedir(c->clave, cfg.width, cfg.height, "NV12"); !e.empty()) {
         m_.setError(e);
         return false;

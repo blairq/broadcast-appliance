@@ -88,7 +88,8 @@ class SalidasViewModel : public QObject {
     /// Las salidas: filas con id, nombre, color, porOmision, alAire, armada,
     /// transmitiendo, grabando, archivo (lo que graba), destinos ([{id, nombre, activo,
     /// reconectando, respaldo}], los suyos), programa (la clave de FrameService de su
-    /// programa) y codificador (el que eligió; "" = el de la configuración).
+    /// programa), codificador (el que eligió; "" = el de la configuración) y cuidado (ocultar
+    /// rostros: {modo, grabacion, ver, estilo, color, detalle, ahora: {estado, motivo}}).
     Q_PROPERTY(QObject* lista READ lista CONSTANT)
     /// Las mismas filas como lista (para buscar en un binding sin pedirle fila por fila al
     /// modelo: el «Mute de» de la matriz). Avisa con `cambio`.
@@ -200,6 +201,9 @@ class SalidasViewModel : public QObject {
     /// El codificador de video de la salida ("" = el de la configuración): rige desde lo
     /// próximo que arranque en ella.
     Q_INVOKABLE void setCodificador(const QString& id, const QString& codificador);
+    /// Ocultar rostros en lo que se transmite por `id`: lo que traiga `cambios` (salidas::
+    /// cuidadoDeJson: modo, grabacion, ver, estilo, color, detalle). Rige en el acto.
+    Q_INVOKABLE void cuidar(const QString& id, const QVariantMap& cambios);
     /// `susDestinos`: "borrar" o el id de otra salida (con destinos guardados hay que decirlo).
     Q_INVOKABLE bool borrar(const QString& id, const QString& susDestinos = {});
     /// Lo mismo, para quien necesita el resultado (el MCP): `listo(error)` en este hilo, con
@@ -256,6 +260,7 @@ class SalidasViewModel : public QObject {
     void alCambiar(unsigned partes);
     /// Las filas de la foto; true si cambiaron (o el tope).
     bool rehacerFilas(QJsonArray* alGateway);
+    void avisarCuidado(const std::string& id, bool transmitiendo, const nlohmann::json& cuidado);
     /// Pide algo que devuelve "" o el error (que vuelve como `notify`).
     void pedir(const char* que, std::function<std::string(AppRuntime&)> orden, std::function<void()> alVolver = {});
     /// Con el error para quien llama (en vez de `notify`).
@@ -268,6 +273,7 @@ class SalidasViewModel : public QObject {
     Partes p_;
     std::unique_ptr<escenas::Conmutadores> conmutadores_; ///< el aire y la armada de cada salida (modelo)
     escenas::Conmutador* conmutador_ = nullptr;           ///< el de la por omisión (de conmutadores_)
+    std::map<std::string, std::string> cuidadoAntes_; ///< cómo iba ocultar rostros en cada salida (para avisar)
     std::unique_ptr<JsonListModel> lista_;
     std::unique_ptr<emision::SeguridadAire> seguridadAire_; ///< FTB y placa (modelo)
     /// La activa: "" = la por omisión.

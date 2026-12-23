@@ -2590,6 +2590,10 @@
    "consulta": "como van los destinos"
   },
   {
+   "herramienta": "ocultar_rostros",
+   "consulta": "que no se vean las caras de los chicos en youtube"
+  },
+  {
    "herramienta": "salida_editar",
    "consulta": "cambiar el color de la salida"
   },

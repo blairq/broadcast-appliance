@@ -156,6 +156,9 @@ class EscenasYFuentes {
     Fuente* fuente(const std::string& nombre);
     const Fuente* fuente(const std::string& nombre) const;
     const std::map<std::string, Fuente>& todasLasFuentes() const { return sources_; }
+    /// Un tipo que nunca muestra gente (gráficos, subtítulos): encima de una cámara que no se
+    /// tapa, no la hace tapar (Motor::cuidar, «sin_caras»).
+    static bool sinCaras(const std::string& tipo);
     /// El modelo de las fuentes para la mezcla (MezclaApp: el fader, la escucha, las pistas).
     std::map<std::string, Fuente>& todasLasFuentes() { return sources_; }
     /// Crea la fuente en el motor (si no existe). false + lastError si no se pudo.

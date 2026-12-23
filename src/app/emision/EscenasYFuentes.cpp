@@ -97,6 +97,10 @@ bool esDeApp(const std::string& id) {
 
 } // namespace
 
+bool EscenasYFuentes::sinCaras(const std::string& tipo) {
+    return tipo == "ba_subtitulos" || tipo == "ba_chat_overlay" || tipo == "ba_grafico" || tipo == "ba_qr";
+}
+
 // ============================================================================
 // Efectos de una capa (transparencia, borde difuso, sombra)
 // ============================================================================
@@ -654,6 +658,7 @@ bool EscenasYFuentes::crearFuente(const SourceSpec& pedida, bool global) {
     f.global = global;
     sources_[spec.name] = f;
     ordenFuentes_.push_back(spec.name);
+    if (sinCaras(spec.id)) m_.emision_->cuidarSinCaras();
     // En la mezcla de cada salida entra con el mismo volumen y mute (las opciones valen para
     // todas), con el VCA de su grupo en ESA salida.
     for (auto& [id, s] : m_.salidas_)
