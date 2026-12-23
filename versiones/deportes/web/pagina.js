@@ -2,7 +2,7 @@
 // Los datos son los del torneo del programa (e.oficio, tipo «torneo»).
 "use strict";
 (function () {
-  const { h, t, llenar, dia, mayuscula, hoy, guardado, guardar, ficha, alCalendario, repintar, reloj, instante } = Oficio;
+  const { h, t, llenar, dia, mayuscula, hoy, guardado, guardar, ficha, alCalendario, repintar, reloj, instante, enElMinuto, compartir } = Oficio;
   const limpio = (s) => String(s || "").replace(/[‹›]/g, "");
 
   /// Todos los partidos, con dónde van: la ronda o el grupo.
@@ -15,6 +15,18 @@
   }
   const equipoDe = (d, id) => (d.equipos || []).find((x) => x.id === id) || null;
   const nombreDe = (d, p, lado) => limpio((equipoDe(d, p[lado]) || {}).nombre || p[lado + "Texto"]);
+  /// El tiempo como se dice, no como se anota: «2T» es «Segundo tiempo».
+  function tiempoDe(p) {
+    const c = limpio(p.tiempo).trim(), m = /^([1-5])([TCS])$/.exec(c);
+    if (c === "ET") return t("Entretiempo");
+    if (!m) return c || t("En juego");
+    const nombres = { T: [t("Primer tiempo"), t("Segundo tiempo")], C: [t("Primer cuarto"), t("Segundo cuarto"), t("Tercer cuarto"), t("Último cuarto")],
+      S: [t("Primer set"), t("Segundo set"), t("Tercer set"), t("Cuarto set"), t("Quinto set")] };
+    return nombres[m[2]][m[1] - 1] || c;
+  }
+  const porJugar = (p) => !jugado(p) && !p.libre && !p.motivo;
+  /// Lo que falta, en el orden en que se juega (el motor numera los partidos así).
+  const queSigue = (l) => l.filter(porJugar).sort((a, b) => ((a.dia || "9") + (a.hora || "99")).localeCompare((b.dia || "9") + (b.hora || "99")) || (a.n || 0) - (b.n || 0));
   const jugado = (p) => p.estado === "final" || p.estado === "en_juego";
   const tantos = (p, lado) => (lado === "local" ? p.tantosLocal : p.tantosVisitante);
 
@@ -40,35 +52,47 @@
   function lado(d, p, l) {
     return h("div.lado." + l, camiseta(d, p[l]), h("span.lado-nombre", nombreDe(d, p, l)));
   }
-  function autores(p) {
-    const de = (l) => (p.tantos || []).filter((x) => x.lado === l && x.quien).map((x) => limpio(x.quien) + (x.minuto ? " " + x.minuto + "’" : ""));
+  function autores(e, p) {
+    const de = (l) => (p.tantos || []).filter((x) => x.lado === l && (x.quien || x.minuto)).map((x, i) => {
+      const texto = [limpio(x.quien), x.minuto ? x.minuto + "’" : "", x.tipo === "en_contra" ? t("(en contra)") : x.tipo === "penal" ? t("(de penal)") : ""].filter(Boolean).join(" ");
+      const v = enElMinuto(e, x);
+      return [i ? ", " : "", v ? h("a", { href: v.url, "aria-label": llenar(t("Ver el tanto: %1"), texto) }, texto) : texto];
+    });
     const a = de("local"), b = de("visitante");
-    return a.length || b.length ? h("div.autores", h("p", a.join(", ")), h("p", b.join(", "))) : null;
+    return a.length || b.length ? h("div.autores", h("p", a), h("p", b)) : null;
   }
   function tablero(e, d) {
     const l = todos(d);
     const enJuego = l.find((p) => p.id === d.enJuego) || l.find((p) => p.estado === "en_juego");
     const campeon = equipoDe(d, d.campeon);
-    if (enJuego) return marcador(d, enJuego, h("p.tiempo.en-juego", [limpio(enJuego.tiempo) || t("En juego"), enJuego.donde].filter(Boolean).join(" · ")));
+    const siguen = queSigue(l).filter((p) => !p.dia || p.dia >= hoy(e));
+    if (enJuego) return marcador(e, d, enJuego, h("p.tiempo.en-juego", [tiempoDe(enJuego), enJuego.donde].filter(Boolean).join(" · ")), despues(e, d, siguen[0]));
     if (campeon) return h("div.campeon", h("p", t("Campeón")), h("strong", camiseta(d, campeon.id), limpio(campeon.nombre)));
-    const conHora = l.filter((p) => !jugado(p) && !p.libre && p.dia).sort((a, b) => (a.dia + a.hora).localeCompare(b.dia + b.hora));
-    const prox = conHora.find((p) => (instante(p.dia, p.hora || "23:59", e.huso) || 0) > BAEvento.ahora() - 3600000);
+    // Atrasado también es el que sigue: en una jornada larga el horario se corre. Sin día, solo si
+    // ya se está jugando el torneo.
+    const enCurso = e.estado === "en_vivo" || e.estado === "pausa";
+    const prox = siguen.find((p) => p.dia ? p.dia > hoy(e) || enCurso || (instante(p.dia, p.hora || "23:59", e.huso) || 0) > BAEvento.ahora() - 3600000 : enCurso);
     if (prox) {
       const ms = instante(prox.dia, prox.hora, e.huso);
-      return marcador(d, prox, h("p.tiempo", mayuscula(prox.dia === hoy(e) ? t("Hoy") : dia(prox.dia, true)) + (prox.hora ? ", " + prox.hora : "")),
+      return marcador(e, d, prox, h("p.tiempo", [prox.dia === hoy(e) || !prox.dia ? t("El próximo partido") : mayuscula(dia(prox.dia, true)), prox.hora].filter(Boolean).join(", ")),
         ms > BAEvento.ahora() && ms - BAEvento.ahora() < 86400000 ? h("p.falta", t("Falta") + " ", reloj(ms, "0:00")) : null);
     }
     const fin = l.filter((p) => p.estado === "final" && !p.libre);
-    if (fin.length) { const u = fin[fin.length - 1]; return marcador(d, u, h("p.tiempo", [t("Final"), u.donde].filter(Boolean).join(" · "))); }
+    if (fin.length) { const u = fin[fin.length - 1]; return marcador(e, d, u, h("p.tiempo", [t("Final"), u.donde].filter(Boolean).join(" · "))); }
     return null;
   }
-  function marcador(d, p, arriba, abajo) {
+  const linea = (d, p) => nombreDe(d, p, "local") + (jugado(p) ? " " + p.tantosLocal + " – " + p.tantosVisitante + " " : " – ") + nombreDe(d, p, "visitante");
+  function despues(e, d, p) {
+    return p ? h("p.despues", llenar(t("Después: %1"), linea(d, p)), p.hora && ", " + (p.dia && p.dia !== hoy(e) ? dia(p.dia, true) + " " : "") + p.hora) : null;
+  }
+  function marcador(e, d, p, arriba, abajo) {
     const va = jugado(p);
     return h("div.marcador", { "aria-live": va ? "polite" : null }, arriba,
       h("div.resultado", lado(d, p, "local"),
         h("p.cuenta", va ? [h("b", String(p.tantosLocal)), h("span", { "aria-hidden": "true" }, "–"), h("b", String(p.tantosVisitante))] : h("span.contra", t("vs."))),
         lado(d, p, "visitante")),
-      p.penales && h("p.penales", llenar(t("Penales: %1 a %2"), p.penales.local, p.penales.visitante)), autores(p), abajo);
+      p.penales && h("p.penales", llenar(t("Penales: %1 a %2"), p.penales.local, p.penales.visitante)), autores(e, p), abajo,
+      h("p.compartir-linea", compartir(e, linea(d, p) + (limpio(e.nombre) ? ". " + limpio(e.nombre) : ""))));
   }
 
   // --- La llave ----------------------------------------------------------------------------------
@@ -102,7 +126,8 @@
     };
     return h("article.cruce" + (p.estado === "en_juego" ? ".jugando" : "") + (esDelSeguido(p) ? ".camino" : ""),
       fila("local"), p.libre ? h("div.cruce-equipo.a-definir", h("span.cruce-nombre", t("Pasa sin jugar"))) : fila("visitante"),
-      h("p.cruce-pie", p.estado === "en_juego" ? h("strong", limpio(p.tiempo) || t("En juego"))
+      h("p.cruce-pie", p.estado === "en_juego" ? h("strong", tiempoDe(p))
+        : p.motivo && p.estado !== "final" ? h("strong", limpio(p.motivo))
         : p.estado === "final" ? (p.libre ? "" : t("Final")) : [p.dia && mayuscula(dia(p.dia, true)), p.hora, limpio(p.lugar)].filter(Boolean).join(", ")));
   }
   function llave(e, d) {
@@ -149,23 +174,52 @@
         h("p.versus", h("span" + (p.ganador === "local" ? ".gana" : ""), nombreDe(d, p, "local")),
           h("b.num", jugado(p) ? p.tantosLocal + " – " + p.tantosVisitante : t("vs.")),
           h("span" + (p.ganador === "visitante" ? ".gana" : ""), nombreDe(d, p, "visitante"))),
-        h("p.donde", [p.estado === "en_juego" ? limpio(p.tiempo) || t("En juego") : "", limpio(p.donde), limpio(p.lugar)].filter(Boolean).join(", ")),
-        !jugado(p) && k ? alCalendario(e, { titulo: nombreDe(d, p, "local") + " – " + nombreDe(d, p, "visitante"), dia: k, hora: p.hora, minutos: 90, lugar: limpio(p.lugar), detalle: e.nombre }) : h("span"))))));
+        h("p.donde", [p.estado === "en_juego" ? tiempoDe(p) : limpio(p.motivo), limpio(p.donde), limpio(p.lugar)].filter(Boolean).join(", ")),
+        verPartido(e, d, p) || (porJugar(p) && k) ? verPartido(e, d, p) || alCalendario(e, { titulo: nombreDe(d, p, "local") + " – " + nombreDe(d, p, "visitante"), dia: k, hora: p.hora, minutos: 90, lugar: limpio(p.lugar), detalle: e.nombre }) : h("span"))))));
   }
 
+  /// El partido en el video: el suyo, si lo cargaron, o su minuto en el del evento.
+  function verPartido(e, d, p) {
+    if (!jugado(p)) return null;
+    const u = p.video || (enElMinuto(e, p) || {}).url;
+    return u ? h("a.enlace-boton", { href: u, "aria-label": llenar(t("Ver el partido: %1"), nombreDe(d, p, "local") + " – " + nombreDe(d, p, "visitante")) }, t("Ver el partido")) : null;
+  }
+
+  // Los calcula el programa (d.goleadores); con uno de antes, que no los manda, se cuentan acá.
   function goleadores(e, d) {
+    if (Array.isArray(d.goleadores)) return tabla(d, d.goleadores.map((x) => ({ quien: limpio(x.quien), equipo: x.equipo, n: x.goles })));
     const cuenta = new Map();
     for (const p of todos(d)) for (const g of p.tantos || []) {
       const quien = limpio(g.quien).trim();
-      if (!quien) continue;
+      if (!quien || g.tipo === "en_contra") continue;
       const k = quien.toLocaleLowerCase() + "|" + p[g.lado];
       const x = cuenta.get(k) || { quien, equipo: p[g.lado], n: 0 };
       x.n++;
       cuenta.set(k, x);
     }
-    const l = [...cuenta.values()].sort((a, b) => b.n - a.n || a.quien.localeCompare(b.quien)).slice(0, 10);
+    return tabla(d, [...cuenta.values()].sort((a, b) => b.n - a.n || a.quien.localeCompare(b.quien)));
+  }
+  function tabla(d, todos) {
+    const l = todos.slice(0, 10);
     if (!l.length) return null;
     return h("ol.goleadores", l.map((x) => h("li", h("b.num", String(x.n)), h("span", x.quien), h("small", limpio((equipoDe(d, x.equipo) || {}).nombre)))));
+  }
+
+  // La llave se abre en la ronda que se está jugando. Si la persona la movió, queda donde la dejó.
+  let arbol = null, donde = null;
+  function abrirLlave(e, d) {
+    const a = document.querySelector(".arbol");
+    if (!a || a === arbol || !a.clientWidth) return;
+    arbol = a;
+    const rondas = (d.rondas || []).filter((r) => (r.partidos || []).length);
+    let i = rondas.findIndex((r) => r.partidos.some((p) => p.estado === "en_juego"));
+    if (i < 0) i = rondas.findIndex((r) => r.partidos.some((p) => p.estado !== "final" && !p.libre));
+    const ronda = a.children[i < 0 ? a.children.length - 1 : i];
+    const lugar = () => (donde !== null ? donde : ronda ? ronda.getBoundingClientRect().left - a.getBoundingClientRect().left + a.scrollLeft - parseFloat(getComputedStyle(a).paddingLeft) : 0);
+    a.scrollLeft = lugar();
+    for (const ev of ["pointerdown", "wheel", "keydown", "touchstart"]) a.addEventListener(ev, () => { a.dataset.movida = "1"; }, { passive: true });
+    a.addEventListener("scroll", () => { if (a.dataset.movida) donde = a.scrollLeft; }, { passive: true });
+    if (donde !== null) a.dataset.movida = "1";
   }
 
   Oficio.pagina({
@@ -178,5 +232,5 @@
     pronto: (e, d) => (todos(d).length || (e.vivos || []).length ? null : h("p", t("Cuando se carguen los partidos, vas a ver acá la llave, las posiciones y los resultados."))),
     tablero, seguir, llave, posiciones, partidos, goleadores,
     avisos: ficha.avisos, proximos: ficha.proximos, sede: ficha.lugar, anteriores: ficha.anteriores, auspiciantes: ficha.auspiciantes,
-  });
+  }, abrirLlave);
 })();
