@@ -1602,6 +1602,24 @@ std::int64_t Composicion::latenciaSalidaNs() const {
     return std::max(salidaNs_, latenciaNs_);
 }
 
+namespace {
+/// Los cuadros que la cola de una capa tiró sin mostrar (el intersrc es un bin con un appsrc adentro).
+guint64 tiradosDe(GstElement* intersrc) {
+    guint64 n = 0;
+    if (intersrc == nullptr || !GST_IS_BIN(intersrc)) return n;
+    GstIterator* it = gst_bin_iterate_sources(GST_BIN(intersrc));
+    GValue v = G_VALUE_INIT;
+    while (gst_iterator_next(it, &v) == GST_ITERATOR_OK) {
+        GObject* o = G_OBJECT(g_value_get_object(&v));
+        if (g_object_class_find_property(G_OBJECT_GET_CLASS(o), "dropped") != nullptr) g_object_get(o, "dropped", &n, nullptr);
+        g_value_reset(&v);
+    }
+    g_value_unset(&v);
+    gst_iterator_free(it);
+    return n;
+}
+} // namespace
+
 json Composicion::estado() const {
     std::lock_guard<std::mutex> l(mu_);
     json capas = json::array();
@@ -1617,6 +1635,7 @@ json Composicion::estado() const {
                               return a;
                           }()},
                          {"edad_llega", r->llega.json()},
+                         {"tirados", tiradosDe(r->src)},
                          {"mostrado", mostradoJson(r->pad)}});
     return {{"bus", nombre_},
             {"anda", pipeline_ != nullptr},

@@ -70,6 +70,15 @@ class VigiaTraba {
     void iniciar(Opciones o, std::uint64_t hiloInterfaz);
     void detener();
 
+    /// Hay algo saliendo o grabándose. En Windows la captura congela TODOS los hilos mientras
+    /// escribe (661 ms medidos: se repitieron 9 cuadros al aire): con aire, solo una traba larga
+    /// de verdad la justifica (kUmbralConAireMs). La pone quien sabe si hay aire.
+    static std::atomic<bool>& conAire() {
+        static std::atomic<bool> v{false};
+        return v;
+    }
+    static constexpr int kUmbralConAireMs = 15000;
+
     /// {capturas, ultima: {archivo, ms, interfaz, render, error}}.
     nlohmann::json estado() const;
 
