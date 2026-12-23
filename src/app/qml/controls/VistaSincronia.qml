@@ -88,6 +88,7 @@ Item {
                     id: fila
                     required property var modelData
                     readonly property bool sala: modelData.clase === "sala"
+                    readonly property int perdidos: modelData.cuadros_perdidos_60s || 0
                     readonly property color tono: modelData.marca ? Theme.accent : modelData.llega_tarde ? Theme.live
                                                 : sala ? "#4fd8ff" : "#c38bff"
                     Layout.fillWidth: true
@@ -155,8 +156,9 @@ Item {
                                 text: ((fila.modelData.retraso_propio_ms || 0) > 0 ? qsTr("+%1 propios").arg(Theme.ms(fila.modelData.retraso_propio_ms))
                                                                                    : qsTr("tarda %1 · tiembla %2").arg(Theme.ms(fila.modelData.edad_p50_ms))
                                                                                                                    .arg(Theme.ms(fila.modelData.tiembla_ms))) +
-                                      ((fila.modelData.cuadros_tarde_60s || 0) > 0 ? " · " + qsTr("%1 tarde").arg(fila.modelData.cuadros_tarde_60s) : "")
-                                color: (fila.modelData.cuadros_tarde_60s || 0) > 0 ? Theme.live : Theme.textFaint
+                                      ((fila.modelData.cuadros_tarde_60s || 0) > 0 ? " · " + qsTr("%1 tarde").arg(fila.modelData.cuadros_tarde_60s) : "") +
+                                      (fila.perdidos > 0 ? " · " + qsTr("%1 perdidos").arg(fila.perdidos) : "")
+                                color: (fila.modelData.cuadros_tarde_60s || 0) > 0 || fila.perdidos > 0 ? Theme.live : Theme.textFaint
                                 font.pixelSize: 9
                             }
                         }
@@ -227,6 +229,12 @@ Item {
                             StatusPill {
                                 readonly property int n: latPanel.lat.cuadros_tarde_60s || 0
                                 text: n === 0 ? qsTr("Ningún cuadro tarde (último minuto)") : qsTr("%n cuadro tarde en el último minuto", "", n)
+                                dot: n === 0 ? Theme.ok : n < 10 ? Theme.amber : Theme.live
+                            }
+                            // Los que el programa tiró sin mostrar: esa cámara se ve a los saltos.
+                            StatusPill {
+                                readonly property int n: latPanel.lat.cuadros_perdidos_60s || 0
+                                text: n === 0 ? qsTr("Ningún cuadro perdido (último minuto)") : qsTr("%n cuadro perdido en el último minuto", "", n)
                                 dot: n === 0 ? Theme.ok : n < 10 ? Theme.amber : Theme.live
                             }
                             GlassButton {
