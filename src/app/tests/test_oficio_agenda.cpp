@@ -1,0 +1,197 @@
+// ============================================================================
+// src/app/tests/test_oficio_agenda.cpp — la agenda de charlas (oficio/Agenda.hpp)
+//
+//   1. Un día que se atrasa: lo que sigue se corre, la pausa absorbe y vuelve solo.
+//   2. Nada empieza antes de lo anunciado; lo fijo no se mueve y dice cuánto falta.
+//   3. Cada sala y cada día, por su lado.
+//   4. Empezar, terminar, volver, sumar, recuperar, mover y cancelar.
+//   5. Lo público no trae nada privado.
+//   6. Los auspiciantes: veces y tiempo en pantalla.
+//
+// Puro: el reloj es un número.
+// ============================================================================
+#include <cstdio>
+#include <string>
+
+#include "oficio/Agenda.hpp"
+
+using namespace ba::oficio;
+using json = nlohmann::json;
+
+namespace {
+
+int g_fallos = 0;
+#define CHECK(cond, msg)                                                                                     \
+    do {                                                                                                     \
+        if (!(cond)) {                                                                                       \
+            std::printf("FALLO: %s (%s, linea %d)\n", msg, #cond, __LINE__);                                 \
+            ++g_fallos;                                                                                      \
+        }                                                                                                    \
+    } while (0)
+
+constexpr int64_t M = 60 * 1000;
+constexpr int64_t DIA = 24 * 60 * M;
+
+/// La medianoche del 14 es 100 días; la del 15, 101.
+agenda::Momento a(int dia, int hora, int minuto) {
+    return {(100 + dia - 14) * DIA + (hora * 60 + minuto) * M, [](const std::string& d) { return (100 + std::stoll(d.substr(8)) - 14) * DIA; }};
+}
+
+struct Agenda {
+    json datos;
+    json ultimo;
+    bool hacer(const std::string& accion, const json& args, const agenda::Momento& m) {
+        ultimo = agenda::aplicar(datos, accion, args, m);
+        if (ultimo["ok"].get<bool>()) datos = ultimo["datos"];
+        return ultimo["ok"].get<bool>();
+    }
+};
+json charla(const json& vista, const std::string& id) {
+    for (const json& c : vista["charlas"])
+        if (c["id"] == id) return c;
+    return json::object();
+}
+
+Agenda unDia() {
+    Agenda g;
+    const bool ok = g.hacer("cargar", {{"charlas", json::array({
+        {{"titulo", "Apertura"}, {"tipo", "apertura"}, {"dia", "2026-05-14"}, {"hora", "09:00"}, {"minutos", 15}},                    // c1
+        {{"titulo", "Una"}, {"quien", "Ana"}, {"minutos", 45}, {"preguntasMin", 10}, {"contacto", "ana@ejemplo.org"}, {"nota", "nerviosa"}}, // c2 09:15
+        {{"titulo", "Café"}, {"tipo", "pausa"}, {"minutos", 30}, {"minimo", 15}},                                                     // c3 10:00
+        {{"titulo", "Dos"}, {"quien", "Bruno"}, {"minutos", 30}, {"preguntasMin", 10}},                                               // c4 10:30
+        {{"titulo", "Satélite"}, {"minutos", 30}, {"fija", true}},                                                                    // c5 11:00
+        {{"titulo", "Tres"}, {"minutos", 30}, {"preguntasMin", 8}},                                                                   // c6 11:30
+    })}}, a(14, 8, 0));
+    CHECK(ok, "carga el programa entero");
+    return g;
+}
+
+void elAtrasoSeCorre() {
+    Agenda g = unDia();
+    json v = agenda::calcular(g.datos, a(14, 8, 0));
+    CHECK(charla(v, "c2")["hora"] == "09:15", "sin hora, va después de la anterior");
+    CHECK(charla(v, "c6")["horaEstimada"] == "11:30", "a la hora anunciada");
+
+    // La apertura arranca 20 minutos tarde: la pausa de 30 absorbe 15 y quedan 5.
+    v = agenda::calcular(g.datos, a(14, 9, 20));
+    CHECK(charla(v, "c1")["atrasoMin"] == 20, "nadie la empezó: es desde ahora");
+    CHECK(g.hacer("empezar", json::object(), a(14, 9, 20)) && g.ultimo["id"] == "c1", "sin id, la que sigue");
+    v = agenda::calcular(g.datos, a(14, 9, 21));
+    CHECK(charla(v, "c2")["horaEstimada"] == "09:35", "se corre la que sigue");
+    CHECK(charla(v, "c3")["horaEstimada"] == "10:20", "y la pausa");
+    CHECK(charla(v, "c4")["horaEstimada"] == "10:35", "la pausa absorbió 15 minutos");
+    CHECK(charla(v, "c5")["horaEstimada"] == "11:00", "la fija no se mueve");
+    CHECK(charla(v, "c5")["faltanMin"] == 5, "pero dice que faltan 5");
+    CHECK(v["filas"][0]["atrasoMin"] == 20, "el atraso de la que sigue");
+
+    // La apertura se hace corta: se recupera solo, sin pasarse de lo anunciado.
+    CHECK(g.hacer("empezar", {{"id", "c2"}}, a(14, 9, 25)), "empieza la segunda");
+    v = agenda::calcular(g.datos, a(14, 9, 25));
+    CHECK(charla(v, "c1")["estado"] == "hecho" && charla(v, "c1")["terminoMs"] == a(14, 9, 25).ahoraMs, "terminó la que estaba");
+    CHECK(charla(v, "c4")["horaEstimada"] == "10:30", "la pausa alcanzó");
+    CHECK(charla(v, "c2")["preguntasMs"] == a(14, 10, 0).ahoraMs, "las preguntas, los últimos 10");
+    CHECK(charla(v, "c2")["terminaMs"] == a(14, 10, 10).ahoraMs, "el reloj del orador");
+
+    // Se pasa del tiempo: el reloj no se mueve, lo que sigue sí.
+    v = agenda::calcular(g.datos, a(14, 10, 40));
+    CHECK(charla(v, "c2")["terminaMs"] == a(14, 10, 10).ahoraMs, "se pasó: el reloj queda donde estaba");
+    CHECK(charla(v, "c3")["horaEstimada"] == "10:40" && charla(v, "c4")["horaEstimada"] == "10:55", "todo se corre");
+
+    // Termina temprano: nada se adelanta.
+    CHECK(g.hacer("terminar", json::object(), a(14, 9, 40)), "termina");
+    CHECK(charla(agenda::calcular(g.datos, a(14, 9, 40)), "c3")["horaEstimada"] == "10:00", "no se adelanta");
+    CHECK(!g.hacer("terminar", json::object(), a(14, 9, 41)), "ya no hay ninguna");
+}
+
+void salasYDias() {
+    Agenda g;
+    for (const char* sala : {"Auditorio", "Taller"})
+        for (const char* dia : {"2026-05-14", "2026-05-15"})
+            for (const char* hora : {"10:00", "10:30"})
+                CHECK(g.hacer("agregar", {{"titulo", std::string(sala) + dia + hora}, {"sala", sala}, {"dia", dia}, {"hora", hora}}, a(14, 9, 0)), "agrega");
+    json v = agenda::calcular(g.datos, a(14, 9, 0));
+    CHECK(v["charlas"][0]["sala"] == "Auditorio" && v["charlas"][1]["sala"] == "Taller", "por hora y después por sala");
+    CHECK(v["filas"].size() == 4, "una fila por día y sala");
+    CHECK(g.hacer("empezar", {{"sala", "Taller"}}, a(14, 10, 20)), "empieza el taller");
+    v = agenda::calcular(g.datos, a(14, 10, 5));
+    int corridas = 0;
+    for (const json& c : v["charlas"])
+        if (c["sala"] == "Taller" ? c["dia"] == "2026-05-15" : c["dia"] == "2026-05-15") corridas += c["atrasoMin"] != 0;
+    CHECK(corridas == 0, "el otro día no se entera");
+    CHECK(g.hacer("empezar", {{"sala", "Auditorio"}}, a(14, 10, 21)), "la otra sala empieza sin cortar a esta");
+    v = agenda::calcular(g.datos, a(14, 10, 22));
+    CHECK(v["actuales"].size() == 2, "dos a la vez");
+    // Un día viejo que quedó sin marcar no se corre hasta hoy.
+    CHECK(charla(agenda::calcular(unDia().datos, a(15, 10, 0)), "c1")["atrasoMin"] == 0, "ayer quedó como estaba");
+}
+
+void acciones() {
+    Agenda g = unDia();
+    CHECK(g.hacer("empezar", {{"id", "c1"}}, a(14, 9, 10)), "empieza");
+    CHECK(!g.hacer("empezar", {{"id", "c1"}}, a(14, 9, 11)), "no dos veces");
+    CHECK(!g.hacer("quitar", {{"id", "c1"}}, a(14, 9, 11)), "en curso no se quita");
+    CHECK(g.hacer("volver", {{"id", "c1"}}, a(14, 9, 11)), "deshace el empezar");
+    CHECK(charla(agenda::calcular(g.datos, a(14, 9, 0)), "c1")["empezoMs"] == 0, "como si nada");
+    CHECK(g.hacer("empezar", {{"id", "c1"}}, a(14, 9, 10)), "empieza de nuevo");
+    CHECK(g.hacer("sumar", {{"minutos", 5}}, a(14, 9, 12)), "cinco más");
+    CHECK(charla(agenda::calcular(g.datos, a(14, 9, 12)), "c1")["terminaMs"] == a(14, 9, 30).ahoraMs, "el reloj se estira");
+    CHECK(!g.hacer("sumar", {{"minutos", -60}}, a(14, 9, 12)), "no se le puede sacar más de lo que tiene");
+
+    // 09:30 en vez de 09:15: 15 de atraso. Las preguntas ceden hasta la mitad: 5 + 5 + 4.
+    CHECK(g.hacer("recuperar", json::object(), a(14, 9, 12)), "recupera");
+    json v = agenda::calcular(g.datos, a(14, 9, 12));
+    CHECK(charla(v, "c2")["recorteMin"] == 5 && charla(v, "c4")["recorteMin"] == 5 && charla(v, "c6")["recorteMin"] == 4, "de las preguntas");
+    CHECK(charla(v, "c2")["finMs"] == a(14, 10, 10).ahoraMs, "la charla termina antes");
+    CHECK(g.hacer("soltar", json::object(), a(14, 9, 13)) && charla(g.datos, "c2")["recorteMin"] == 0, "y se devuelven");
+
+    g = unDia();
+    CHECK(g.hacer("mover", {{"id", "c2"}, {"pasos", 1}}, a(14, 8, 0)), "la charla y el café cambian");
+    CHECK(charla(g.datos, "c3")["hora"] == "09:15" && charla(g.datos, "c2")["hora"] == "09:45", "cada una toma su turno");
+    CHECK(!g.hacer("mover", {{"id", "c4"}, {"pasos", 1}}, a(14, 8, 0)), "la fija no se mueve");
+    CHECK(!g.hacer("mover", {{"id", "c1"}, {"pasos", -1}}, a(14, 8, 0)), "es la primera");
+    CHECK(g.hacer("cancelar", {{"id", "c4"}}, a(14, 8, 0)), "cancela");
+    CHECK(!g.hacer("agregar", {{"titulo", "Mal"}, {"hora", "25:00"}}, a(14, 8, 0)), "una hora que no existe");
+    CHECK(!g.hacer("agregar", {{"titulo", "Mal"}, {"minutos", 10}, {"preguntasMin", 10}}, a(14, 8, 0)), "todo preguntas");
+    CHECK(!g.hacer("bailar", json::object(), a(14, 8, 0)), "una acción que no existe");
+    CHECK(agenda::calcular(json(), a(14, 8, 0))["actual"].is_null(), "sin datos, vacía");
+}
+
+void loPublico() {
+    Agenda g = unDia();
+    g.hacer("cambiar", {{"id", "c2"}, {"documento", "doc-1"}}, a(14, 8, 0));
+    g.hacer("prueba", {{"id", "c2"}, {"prueba", "problema"}, {"nota", "eco"}}, a(14, 8, 0));
+    g.hacer("auspiciante", {{"nombre", "Molino Sur"}}, a(14, 8, 0));
+    json p = agenda::publico(g.datos, a(14, 8, 0));
+    for (const char* secreto : {"ana@ejemplo.org", "nerviosa", "doc-1", "eco", "prueba", "contacto", "veces", "segundos"})
+        CHECK(p.dump().find(secreto) == std::string::npos, secreto);
+    g.hacer("cambiar", {{"id", "c2"}, {"publicarDocumento", true}}, a(14, 8, 0));
+    p = agenda::publico(g.datos, a(14, 8, 0));
+    CHECK(charla(p, "c2")["documento"] == "doc-1", "con permiso, sí");
+    CHECK(p["auspiciantes"][0]["nombre"] == "Molino Sur", "el auspiciante sale");
+}
+
+void auspiciantes() {
+    Agenda g = unDia();
+    CHECK(g.hacer("auspiciante", {{"nombre", "Molino Sur"}}, a(14, 8, 0)), "suma");
+    const std::string id = g.ultimo["id"];
+    g.hacer("auspicio", {{"id", id}, {"puesto", true}}, a(14, 9, 0));
+    g.hacer("auspicio", {{"id", id}, {"puesto", true}}, a(14, 9, 1)); // ya estaba: no cuenta de nuevo
+    CHECK(agenda::calcular(g.datos, a(14, 9, 2))["auspiciantes"][0]["total"] == 120, "mientras está puesto, corre");
+    g.hacer("auspicio", {{"id", id}, {"puesto", false}}, a(14, 9, 3));
+    g.hacer("auspicio", {{"id", id}}, a(14, 10, 0));
+    g.hacer("auspicio", {{"id", id}}, a(14, 10, 1));
+    const json s = g.datos["auspiciantes"][0];
+    CHECK(s["veces"] == 2 && s["segundos"] == 240, "dos veces, cuatro minutos");
+}
+
+} // namespace
+
+int main() {
+    elAtrasoSeCorre();
+    salasYDias();
+    acciones();
+    loPublico();
+    auspiciantes();
+    std::printf(g_fallos == 0 ? "OK\n" : "%d fallos\n", g_fallos);
+    return g_fallos == 0 ? 0 : 1;
+}
