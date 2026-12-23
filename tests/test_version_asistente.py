@@ -13,7 +13,22 @@ sys.path.insert(0, str(RAIZ / "tools/generar"))
 import workflows  # noqa: E402
 
 IDIOMAS = ("es", "en")
-FIJAS = {"es": {"Inicio", "Trabajo"}, "en": {"Start", "Work"}}
+FIJAS = {"es": {"Inicio", "Trabajo", "Salir en vivo"}, "en": {"Start", "Work", "Go live"}}
+ETAPAS = ["dias_antes", "una_hora_antes", "durante", "imprevistos", "cierre", "despues"]
+# Las de los flujos que su responsable todavía no reescribió: se borran cuando no quede ninguno.
+ETAPAS_VIEJAS = ["antes", "durante", "despues"]
+# Lo que tiene que decir de la transmisión todo sistema que trae YouTube, y en qué etapa.
+TRANSMISION = {
+    "transmision_cuenta": "dias_antes",
+    "transmision_vivo": "dias_antes",
+    "transmision_prueba": "una_hora_antes",
+    "transmision_senal": "una_hora_antes",
+    "transmision_aire": "durante",
+    "transmision_control": "durante",
+    "transmision_corte": "imprevistos",
+    "transmision_fin": "cierre",
+    "transmision_revisar": "despues",
+}
 # La hace el hilo de los datos de cada oficio (src/app/oficio): los prompts la nombran con un «si la tenés».
 OPCIONALES = {"oficio"}
 
@@ -65,14 +80,21 @@ HERRAMIENTAS = _herramientas()
 def test_el_flujo_esta_completo(ident, idioma):
     w = _flujo(ident, idioma)
     assert set(w) == {"titulo", "objetivo", "resultado", "roles", "etapas"}
-    assert [e["id"] for e in w["etapas"]] == ["antes", "durante", "despues"]
+    etapas = [e["id"] for e in w["etapas"]]
+    nuevo = etapas != ETAPAS_VIEJAS
+    assert not nuevo or etapas == ETAPAS
     roles, pasos = {r["id"] for r in w["roles"]}, _pasos(w)
     assert len({p["id"] for p in pasos}) == len(pasos)
+    de = {p["id"]: e["id"] for e in w["etapas"] for p in e["pasos"]}
     for p in pasos:
-        assert set(p) - {"falta"} == {"id", "nombre", "quien", "pantalla", "que", "resultado"}, p["id"]
+        campos = {"id", "nombre", "quien", "pantalla", "que", "resultado"} | ({"toca", "comprueba"} if nuevo else set())
+        campos |= {"cuando"} if de[p["id"]] == "imprevistos" else set()
+        assert set(p) - {"falta"} == campos, p["id"]
         assert p["quien"] and set(p["quien"]) <= roles, p["id"]
         assert all(p[c].strip() for c in set(p) - {"quien"}), p["id"]
     assert {q for p in pasos for q in p["quien"]} == roles, "un rol que no hace nada"
+    if nuevo and "youtube" not in _afuera(DERIVADOS[ident]):
+        assert {i: de.get(i) for i in TRANSMISION} == TRANSMISION, "los pasos de la transmisión"
 
 
 @pytest.mark.parametrize("idioma", IDIOMAS)
