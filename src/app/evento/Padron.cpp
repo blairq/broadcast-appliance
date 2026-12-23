@@ -8,6 +8,7 @@
 #include "persist/ColaEscritura.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <fstream>
 #include <random>
@@ -280,6 +281,25 @@ std::string Padron::agregar(Asistente a) {
     const std::string id = a.id;
     gente_.push_back(std::move(a));
     return id;
+}
+
+std::string Padron::inscribir(const std::string& nombre, const std::string& correo) {
+    if (nombre.empty() || correo.empty()) return {};
+    const auto igual = [](const std::string& a, const std::string& b) {
+        return std::equal(a.begin(), a.end(), b.begin(), b.end(),
+                          [](unsigned char x, unsigned char y) { return std::tolower(x) == std::tolower(y); });
+    };
+    for (const Asistente& o : gente_)
+        if (igual(o.contacto, correo) || (o.datos.is_object() && o.datos.contains("correo") && o.datos["correo"].is_string() &&
+                                          igual(o.datos["correo"].get_ref<const std::string&>(), correo)))
+            return {};
+    Asistente a;
+    a.nombre = nombre;
+    a.contacto = correo;
+    a.papel = Papel::Publico;
+    a.estado = Estado::Confirmo;
+    a.datos = {{"correo", correo}, {"inscripcion", "web"}};
+    return agregar(std::move(a));
 }
 
 bool Padron::cambiar(const std::string& id, const Asistente& campos,

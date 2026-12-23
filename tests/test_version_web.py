@@ -16,7 +16,7 @@ import vista  # noqa: E402
 CON_PAGINA = [v for v in sorted(DERIVADOS) if (RAIZ / "versiones" / v / "web/portada.html").is_file()]
 # Lo que publica el programa (evento/EventoWeb.cpp): una regla sobre otra clave no taparía nada.
 CLAVES = {"nombre", "bajada", "seccion", "siguiente", "secciones", "habla", "oradores", "preguntas", "votacion", "vivos", "aviso",
-          "documentos", "ordenDelDia", "quorum", "asistencia", "asamblea", "oficio", "info", "enLaSala"}
+          "documentos", "ordenDelDia", "quorum", "asistencia", "asamblea", "oficio", "info", "enLaSala", "inscripcion"}
 
 
 def _web(ident, archivo):

@@ -148,6 +148,10 @@ class Padron {
 
     /// Agrega a alguien y devuelve su id (se genera si viene vacío).
     std::string agregar(Asistente a);
+    /// Anota a quien se inscribió desde la página del evento: público, confirmado, con su correo.
+    /// Si ese correo ya estaba, no cambia nada y devuelve vacío: cualquiera puede escribir el
+    /// correo de otro, así que la página no pisa lo que ya hay.
+    std::string inscribir(const std::string& nombre, const std::string& correo);
     /// Cambia lo que venga con valor. Devuelve false si no existe ese id.
     bool cambiar(const std::string& id, const Asistente& campos, const std::vector<std::string>& queCampos);
     bool quitar(const std::string& id);
