@@ -262,10 +262,13 @@ void YouTubeViewModel::uploadRecording(const QString& path, const QJsonObject& m
                           {"sent", 0},
                           {"total", QFileInfo(path).size()}};
     emit uploadChanged();
-    client_->uploadVideo(path, meta, [this, done](bool ok, const QJsonObject& d, const QString& e) {
+    client_->uploadVideo(path, meta, [this, path, done](bool ok, const QJsonObject& d, const QString& e) {
         upload_.clear();
         emit uploadChanged();
-        if (ok) refresh();
+        if (ok) {
+            refresh();
+            emit videoSubido(path, d.value("url").toString());
+        }
         done(ok, d, e);
     });
 }

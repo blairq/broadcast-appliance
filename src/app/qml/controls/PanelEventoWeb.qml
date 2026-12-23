@@ -53,7 +53,7 @@ ScrollView {
             visible: !pw.w.hay
             icono: "◍"
             titulo: qsTr("Este evento todavía no tiene página web")
-            texto: pw.w.propia ? qsTr("Se arma sola con lo que cargás en el programa, y se actualiza mientras transmitís.") : qsTr("Se genera una página por sección del guion, más una portada y un cierre. Después las personaliza el asistente o las editás a mano.")
+            texto: pw.w.propia ? qsTr("Se arma sola con lo que cargás en el programa, y se actualiza mientras transmitís.") : qsTr("Se arma con lo que hay en el guion: una portada, una página para cada parte y un cierre. Después le podés pedir cambios al asistente.")
             accion: qsTr("Generar la página web")
             onActivado: { const r = pw.webVm.generarWeb(false); if (r.error) Studio.notify(r.error, "error") }
         }

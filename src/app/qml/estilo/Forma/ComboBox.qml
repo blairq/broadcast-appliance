@@ -12,5 +12,11 @@ Basico.ComboBox {
         border.width: control.visualFocus ? 2 : 1
         border.color: control.visualFocus ? control.palette.highlight : control.palette.mid
     }
+    indicator: Text {
+        x: control.mirrored ? 10 : control.width - width - 10
+        y: (control.height - height) / 2
+        text: "▾"; color: control.palette.buttonText; font.pixelSize: 14
+        opacity: control.enabled ? 0.8 : 0.4
+    }
     popup.background: Rectangle { color: control.palette.window; radius: Theme.redondeo(10); border.color: control.palette.mid }
 }

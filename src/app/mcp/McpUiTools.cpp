@@ -365,6 +365,8 @@ void McpService::registerUiTools() {
                     ba::i18n::traducir("mcp", "\"%1\" vuelve a la ventana principal."), {titulo.toStdString()})));
             }
             QMetaObject::invokeMethod(w, "sacarAVentana", Q_ARG(QVariant, idx), Q_ARG(QVariant, titulo));
+            if (a["page"] == "configuracion" && a.contains("seccion") && a["seccion"].is_string())
+                vm.setSeccionConfig(QString::fromStdString(a["seccion"].get<std::string>()));
             done(ToolResult::ok(ba::i18n::llenar(ba::i18n::traducir("mcp", "\"%1\" abierta en su propia ventana."),
                                                  {titulo.toStdString()})));
         };
