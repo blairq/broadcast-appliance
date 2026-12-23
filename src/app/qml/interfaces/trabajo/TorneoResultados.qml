@@ -79,7 +79,7 @@ Bloque {
             }
             width: parent.width
             height: contenido.implicitHeight + 20
-            radius: 14
+            radius: Theme.redondeo(14)
             color: abierta || raton.containsMouse ? Theme.velo(0.08) : Theme.panel
             border { width: enJuego || activeFocus ? 2 : 1; color: enJuego ? Theme.live : activeFocus ? Theme.text : Theme.glassBorder }
             activeFocusOnTab: true

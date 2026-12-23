@@ -66,6 +66,7 @@ json vacio() {
             {"vueltas", 1},
             {"mostrarNombres", false},
             {"acompana", true},
+            {"carteles", true},
             {"vivoPorPartido", false},
             {"puntos", nullptr},
             {"desempate", "diferencia"},
@@ -547,7 +548,7 @@ std::string armar(json& d, const json& a, const Momento& m) {
     n["minutos"] = std::clamp(entero(a, "minutos", deporteDe(n).minutos), 0, 120);
     n["formato"] = formato;
     n["vueltas"] = formato == "eliminacion" ? 1 : std::clamp(entero(a, "vueltas", 1), 1, 2);
-    for (const char* k : {"mostrarNombres", "acompana", "vivoPorPartido", "puntos", "desempate"})
+    for (const char* k : {"mostrarNombres", "acompana", "carteles", "vivoPorPartido", "puntos", "desempate"})
         n[k] = d[k];
     const bool tercero = logico(a, "tercerPuesto", true);
     const int total = static_cast<int>(eq.size());
@@ -991,7 +992,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     if (accion == "ajustes") {
         if (a.contains("nombre")) d["nombre"] = texto(a, "nombre");
         if (a.contains("minutos")) d["minutos"] = std::clamp(entero(a, "minutos"), 0, 120);
-        for (const char* k : {"mostrarNombres", "acompana", "vivoPorPartido"})
+        for (const char* k : {"mostrarNombres", "acompana", "carteles", "vivoPorPartido"})
             if (a.contains(k)) d[k] = logico(a, k);
         if (a.contains("puntos")) {
             const json x = a["puntos"];
@@ -1315,6 +1316,7 @@ json vista(const json& d, const Momento& m) {
               {"vallas", vallas},
               {"mostrarNombres", logico(d, "mostrarNombres")},
               {"acompana", logico(d, "acompana", true)},
+              {"carteles", logico(d, "carteles", true)},
               {"vivoPorPartido", logico(d, "vivoPorPartido")},
               {"puntos", d.value("puntos", json(nullptr))},
               {"desempate", d.value("desempate", "diferencia")},

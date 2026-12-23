@@ -93,8 +93,8 @@
             "operador"
           ],
           "pantalla": "Entretiempo",
-          "que": "Cargar los carteles y los videos de quienes ponen plata. Salen en el entretiempo, con la pelota parada.",
-          "toca": "«Preparar», «Entretiempo», y sumar las imágenes en «Patrocinadores» y los videos en «Música y videos».",
+          "que": "Cargar los carteles de quienes ponen plata. En el entretiempo salen solos, de a uno, y se turnan con el resultado. Los videos van aparte y se ponen a mano.",
+          "toca": "«Preparar», «Entretiempo», y arrastrar las imágenes a «Patrocinadores» o «Sumar carteles».",
           "resultado": "Una vuelta de carteles lista para el entretiempo.",
           "comprueba": "Se pasa la lista una vez y se lee cada marca desde lejos."
         },
@@ -278,7 +278,7 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Cortar el primer tiempo: el reloj para y salen el resultado y los patrocinadores. Al volver los equipos, empezar el segundo.",
+          "que": "Cortar el primer tiempo: el reloj para, sale el resultado y se turna con los patrocinadores. Al volver los equipos, empezar el segundo.",
           "toca": "El botón grande: «Entretiempo» y, al volver los equipos, «Segundo tiempo».",
           "resultado": "Un entretiempo sin pantalla vacía y con cada marca a la vista.",
           "comprueba": "Pasaron todos los carteles y, al volver, la imagen es la cancha."

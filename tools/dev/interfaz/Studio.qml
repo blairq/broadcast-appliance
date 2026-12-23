@@ -49,6 +49,20 @@ QtObject {
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
+    property QtObject control: QtObject {
+        signal paginaEmparejada(var r)
+        function emparejarPaginaUi(pagina, nombre, mirar) {
+            studio.anotar("emparejar:" + pagina)
+            paginaEmparejada({ pagina: pagina, url: "https://192.0.2.10/control/" + pagina + "/#p=ejemplo", vence_ms: Date.now() + 300000, huella: "", aviso: "", error: "" })
+        }
+    }
+    property QtObject controlWeb: QtObject {
+        property var aparatos: []
+        property var solicitudes: []
+        property var salidas: []
+        function aprobarUi(id, si, perfil) { studio.anotar("celular:" + id + ":" + si) }
+        function quitarUi(id) { return true }
+    }
     property QtObject emision: QtObject {
         signal pedirConfirmarGrabacion(real horas)
         signal pedirCambioDestino(string actual, string nuevoServer, string nuevoKey)
@@ -104,7 +118,15 @@ QtObject {
         property int posicion: 0
         property string enEscena: ""
         property string actual: ""
+        property var carruseles: []
         signal enEscenaCambio()
+        function existe(n) { return carruseles.some(c => c.nombre === n) }
+        function crear(n) { studio.anotar("carrusel:" + n); return true }
+        function agregar(a) { studio.anotar("cartel:" + a); return true }
+        function fuenteDe(n) { return "" }
+        function aplicarAEscena(n, e) { studio.anotar("carrusel:" + n + ":" + e); return true }
+        function mostrar(n, i) { studio.anotar("cartel:" + n + ":" + i) }
+        function quitar(i) { return true }
         function ir(i) { studio.anotar("lamina:" + i); posicion = i; return true }
     }
     property QtObject pdfEscena: QtObject {

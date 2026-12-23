@@ -40,7 +40,7 @@ QtObject {
     function equipo(id) { return equipos.find(e => e.id === id) || null }
     function nombre(p, lado) { return p[lado + "Texto"] || "" }
     function corto(p, lado) { const e = equipo(p[lado]); return e ? e.sigla || e.nombre : nombre(p, lado) }
-    function color(p, lado) { const e = equipo(p[lado]); return e && e.color ? e.color : lado === "local" ? String(Theme.destacado) : "#17202e" }
+    function color(p, lado) { const e = equipo(p[lado]); return e && e.color ? e.color : lado === "local" ? String(Theme.destacado) : "#17202e" } // color fijo: camiseta sin elegir
     function tantos(p, lado) { return Number(lado === "local" ? p.tantosLocal : p.tantosVisitante) || 0 }
     /// «2 - 1», «1 - 1 (4 - 3)» con penales, o la hora si todavía no se jugó.
     function cuenta(p) {
@@ -108,10 +108,15 @@ QtObject {
     /// que puede no ser el de quien opera.
     readonly property var escenas: Array.from(Studio.escenas.nombres)
     function escena(cual) {
-        const n = { cancha: ["Cancha", "Field"], entretiempo: ["Entretiempo", "Halftime"], resultado: ["Resultado", "Result"], llave: ["Llave", "Bracket"],
+        const n = { cancha: ["Cancha", "Field"], entretiempo: ["Entretiempo", "Halftime"], carteles: ["Patrocinadores", "Sponsors"], resultado: ["Resultado", "Result"], llave: ["Llave", "Bracket"],
                     posiciones: ["Posiciones", "Standings"], goleadores: ["Goleadores", "Top scorers"] }[cual]
         return n.find(x => escenas.includes(x)) || ""
     }
+
+    // --- Los patrocinadores -----------------------------------------------------------------------
+    /// Sus carteles son un carrusel que se llama como su escena.
+    readonly property string deCarteles: escena("carteles")
+    readonly property int carteles: { const c = Array.from(Studio.carruseles.carruseles || []).find(x => x.nombre === deCarteles); return c && deCarteles !== "" ? Number(c.laminas) || 0 : 0 }
 
     // --- Para pasar por mensaje -----------------------------------------------------------------
     function goles(p, lado) {

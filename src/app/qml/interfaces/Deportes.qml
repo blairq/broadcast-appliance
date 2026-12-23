@@ -1,6 +1,7 @@
 // La ventana de quien transmite un partido o un torneo.
 // Solo los pasos: la ventana es Guiada.qml.
 import QtQuick
+import BA
 import "trabajo"
 
 Guiada {
@@ -45,6 +46,26 @@ Guiada {
         if (p) { if (p.tiempo) torneo.mostrar(p.tiempo === "ET" ? "entretiempo" : "cancha") }
         else if ((torneo.partido(a.id) || {}).estado === "final") torneo.mostrar("resultado")
     }
+    // En el entretiempo se turnan solos: el resultado, cada cartel, y otra vez. Si alguien pone otra escena, paran.
+    Timer {
+        property int espera: 0
+        property int cartel: 0
+        readonly property string resultado: torneo.escena("entretiempo")
+        interval: 8000; repeat: true
+        running: torneo.carteles > 0 && torneo.acompana && torneo.mio.carteles !== false && torneo.esDescanso(torneo.tramo)
+                 && resultado !== "" && [resultado, torneo.deCarteles].includes(Studio.currentScene)
+        onRunningChanged: espera = 0
+        onTriggered: {
+            if (Studio.currentScene === resultado) {
+                if (++espera < 2) return // el resultado queda el doble
+                cartel = 0
+            }
+            espera = 0
+            if (++cartel > torneo.carteles) return Studio.escenas.takeScene(resultado)
+            Studio.carruseles.mostrar(torneo.deCarteles, cartel)
+            if (Studio.currentScene !== torneo.deCarteles) Studio.escenas.takeScene(torneo.deCarteles)
+        }
+    }
     function prepararEn(n) { paso = n; preparando = true }
     transmision: ({
         // Uno para toda la jornada, o el del partido que se juega o el que sigue.
@@ -70,7 +91,8 @@ Guiada {
         { titulo: qsTr("Cámaras"),
           ayuda: qsTr("Conectá las cámaras. Un celular entra con el enlace de invitado: ponelo de costado y con el cargador."),
           piezas: [
-            { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
+              { que: "trabajo:TorneoCelular", titulo: qsTr("Llevar el marcador desde un celular"), ancho: 2 } ],
             [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 },
               { que: "tarjeta:Guests", titulo: qsTr("Celulares a distancia"), ancho: 2 } ] ] },
         { titulo: qsTr("Relato"),
@@ -83,7 +105,7 @@ Guiada {
           ayuda: qsTr("Dejá lista la música, los videos y los patrocinadores."),
           piezas: [
             { que: "control:PanelPlaylist", titulo: qsTr("Música y videos"), ancho: 1 },
-            { que: "tarjeta:Carrusel", titulo: qsTr("Patrocinadores"), ancho: 1 } ] },
+            { que: "trabajo:TorneoCarteles", titulo: qsTr("Patrocinadores"), ancho: 1 } ] },
         { titulo: qsTr("Página"),
           ayuda: qsTr("Es la que miran las familias: el vivo, la llave, la tabla y los resultados. Copiá el enlace y pasalo por WhatsApp."),
           piezas: [ { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 1 } ] },

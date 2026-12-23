@@ -105,7 +105,7 @@ Bloque {
                             readonly property bool enJuego: p.estado === "en_juego"
                             x: arbol.paso * columna.index; y: arbol.centro(columna.index, index) - height / 2
                             width: arbol.caja; height: arbol.altoCaja
-                            radius: 12
+                            radius: Theme.redondeo(12)
                             color: Theme.panel
                             border { width: enJuego ? 2 : 1; color: enJuego ? Theme.live : Theme.glassBorder }
                             component Renglon: Item {
@@ -146,7 +146,7 @@ Bloque {
             Rectangle {
                 readonly property var campeon: d.t && d.t.campeon ? d.equipo(d.t.campeon) : null
                 x: arbol.paso * raiz.rondas.length; y: arbol.cabeza + (arbol.height - arbol.cabeza - height) / 2
-                width: arbol.caja; height: 92; radius: 16
+                width: arbol.caja; height: 92; radius: Theme.redondeo(16)
                 color: campeon ? (Theme.c ? Theme.c.acento : Theme.accent) : "transparent"
                 border { width: campeon ? 0 : 2; color: Theme.glassBorder }
                 Column {

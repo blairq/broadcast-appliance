@@ -22,7 +22,7 @@ ScrollView {
         default property alias botones: fila.data
         Layout.fillWidth: true
         implicitHeight: renglon.implicitHeight + 28
-        radius: 16
+        radius: Theme.redondeo(16)
         color: Theme.panel
         border { width: 1; color: Theme.glassBorder }
         RowLayout {

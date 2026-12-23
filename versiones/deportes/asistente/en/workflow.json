@@ -93,8 +93,8 @@
             "operador"
           ],
           "pantalla": "Half-time",
-          "que": "Load the boards and videos of whoever pays. They go out at half-time, with the ball out of play.",
-          "toca": "\"Prepare\", \"Half-time\", and add the images in \"Sponsors\" and the videos in \"Music and videos\".",
+          "que": "Load the boards of whoever pays. At half-time they show by themselves, one at a time, taking turns with the score. Videos go separately and are played by hand.",
+          "toca": "\"Prepare\", \"Half-time\", and drag the images to \"Sponsors\" or \"Add boards\".",
           "resultado": "A loop of boards ready for half-time.",
           "comprueba": "Run through the list once and every brand can be read from a distance."
         },
@@ -278,7 +278,7 @@
             "operador"
           ],
           "pantalla": "Work",
-          "que": "End the first half: the clock stops and the score and sponsors go out. When the teams are back, start the second half.",
+          "que": "End the first half: the clock stops, the score goes out and takes turns with the sponsors. When the teams are back, start the second half.",
           "toca": "The big button: \"Half-time\" and, when the teams come back, \"Second half\".",
           "resultado": "A half-time with no empty screen and every brand in view.",
           "comprueba": "Every board was shown and, on restart, the picture is the pitch."

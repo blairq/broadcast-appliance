@@ -19,7 +19,7 @@ ScrollView {
     /// El del evento abierto: el torneo se llama igual.
     readonly property string nombreDelTorneo: { const c = Array.from(Studio.configuraciones.lista || []).find(x => x.activa); return c ? c.nombre : "" }
     Component.onCompleted: if (d.t) formato = d.t.formato
-    readonly property var colores: ["#137a3e", "#0f62a8", "#c81e2b", "#ffcf33", "#17202e", "#f4f6f8", "#7a1fa2", "#e8671b", "#5ab4e6", "#7b1526"]
+    readonly property var colores: ["#137a3e", "#0f62a8", "#c81e2b", "#ffcf33", "#17202e", "#f4f6f8", "#7a1fa2", "#e8671b", "#5ab4e6", "#7b1526"] // color fijo: las camisetas
 
     component Campo: Row {
         property alias rotulo: r.text
@@ -47,7 +47,7 @@ ScrollView {
                 placeholderText: qsTr("Unión Sur\nNorte Fútbol\nDeportivo Racing\nVilla Luro")
                 color: Theme.text; placeholderTextColor: Theme.textFaint
                 font { family: Theme.font; pixelSize: 16 }
-                background: Rectangle { radius: 14; color: Theme.panel; border { width: lista.activeFocus ? 2 : 1; color: lista.activeFocus ? Theme.text : Theme.glassBorder } }
+                background: Rectangle { radius: Theme.redondeo(14); color: Theme.panel; border { width: lista.activeFocus ? 2 : 1; color: lista.activeFocus ? Theme.text : Theme.glassBorder } }
                 Accessible.name: qsTr("Los equipos, uno por renglón")
             }
         }
@@ -66,7 +66,7 @@ ScrollView {
                     readonly property bool abierta: raiz.abierto === e.id
                     function cambiar(datos) { d.pedir("equipo", Object.assign({ id: e.id }, datos)) }
                     Layout.fillWidth: true; Layout.alignment: Qt.AlignTop
-                    implicitHeight: cosas.implicitHeight + 16; radius: 14
+                    implicitHeight: cosas.implicitHeight + 16; radius: Theme.redondeo(14)
                     color: Theme.panel; border { width: 1; color: Theme.glassBorder }
                     ColumnLayout {
                         id: cosas
@@ -84,7 +84,7 @@ ScrollView {
                                 Popup {
                                     id: paleta
                                     y: 40; padding: 10
-                                    background: Rectangle { radius: 14; color: Theme.bg; border.color: Theme.glassBorder }
+                                    background: Rectangle { radius: Theme.redondeo(14); color: Theme.bg; border.color: Theme.glassBorder }
                                     Grid {
                                         columns: 5; spacing: 8
                                         Repeater {
@@ -109,7 +109,7 @@ ScrollView {
                             placeholderText: qsTr("Un jugador por renglón: 9 Martina")
                             text: eq.jugadores.map(j => ((j.numero || "") + " " + (j.nombre || "")).trim()).join("\n")
                             color: Theme.text; placeholderTextColor: Theme.textFaint; font { family: Theme.font; pixelSize: 15 }
-                            background: Rectangle { radius: 10; color: Theme.bg; border { width: 1; color: Theme.glassBorder } }
+                            background: Rectangle { radius: Theme.redondeo(10); color: Theme.bg; border { width: 1; color: Theme.glassBorder } }
                             Accessible.name: qsTr("Jugadores de %1").arg(eq.e.nombre)
                         }
                         GlassButton { visible: eq.abierta; Layout.alignment: Qt.AlignRight; compact: true; active: true; activeColor: Theme.destacado; text: qsTr("Guardar los números")
@@ -159,7 +159,7 @@ ScrollView {
             Layout.fillWidth: true
             spacing: 10
             GlassButton {
-                implicitHeight: 50; radius: 16; letra: 16; aire: 44
+                implicitHeight: 50; radius: Theme.redondeo(16); letra: 16; aire: 44
                 active: true; activeColor: Theme.destacado
                 enabled: raiz.cuantos >= 2 && !raiz.jugado
                 text: d.partidos.length > 0 ? qsTr("Armar los partidos de nuevo") : qsTr("Armar los partidos")
