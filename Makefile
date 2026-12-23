@@ -245,6 +245,9 @@ paquete-windows-rapido:
 VERSIONES ?= $(shell ls versiones/*/version.json | cut -d/ -f2 | grep -vx -e completa -e plantilla | paste -sd, -)
 versiones-windows:
 	@[ "$$(uname -s)" = Darwin ] || { echo "versiones-windows: con Docker, desde la Mac (en la PC: tools/ci/compilar-en-notebook.sh versiones)" >&2; exit 1; }
+	@# El tablero web del commit, y no el que haya quedado de antes: el viejo ofrece módulos apagados.
+	$(PREPARAR) enlaces
+	$(MAKE) tablero-web
 	VERSIONES="$(VERSIONES)" SOLO_PROGRAMA=1 TESTS_WIN=0 tools/ci/compilar-en-docker.sh win
 # Uno detrás del otro (Docker y la Mac compiten por la máquina). En Linux, sin el .dmg.
 paquetes:

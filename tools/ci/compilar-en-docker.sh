@@ -233,7 +233,9 @@ fi
 # El tablero web (WebAssembly, /control/app/) se arma en la Mac (make tablero-web) y no está
 # en git: se monta de solo lectura y cmake lo toma de BA_TABLERO_WEB_DIR. Sin esto el .zip
 # de Windows y el .tar.gz de Linux salían sin /control/app/.
-TABLERO_HOST="$(cd "$GITDIR/.." && pwd)/build-tablero-web/salida"
+# El de este worktree si lo armó; si no, el del árbol principal.
+TABLERO_HOST="$ROOT/build-tablero-web/salida"
+[ -f "$TABLERO_HOST/ba-tablero.wasm" ] || TABLERO_HOST="$(cd "$GITDIR/.." && pwd)/build-tablero-web/salida"
 [ -f "$TABLERO_HOST/ba-tablero.wasm" ] || morir "falta el tablero web ($TABLERO_HOST): make tablero-web"
 case "$TABLERO_HOST" in *" "*) morir "la ruta del tablero web no puede tener espacios: $TABLERO_HOST" ;; esac
 MONTAR_TABLERO="-v $TABLERO_HOST:/tablero-web:ro -e BA_TABLERO_WEB_DIR=/tablero-web"

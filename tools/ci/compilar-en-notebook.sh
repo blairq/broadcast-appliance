@@ -147,7 +147,8 @@ sembrar() {
 
 mandar_tablero() {
     local t
-    t="$(cd "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/.." && pwd)/build-tablero-web/salida"
+    t="$ROOT/build-tablero-web/salida"
+    [ -f "$t/ba-tablero.wasm" ] || t="$(cd "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/.." && pwd)/build-tablero-web/salida"
     [ -f "$t/ba-tablero.wasm" ] || morir "falta el tablero web ($t): make tablero-web"
     tar -C "$t" -cf - . | en_wsl tablero
 }
