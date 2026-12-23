@@ -21,10 +21,13 @@
 #include "arranque/RuntimeAire.hpp"
 #include "evento/Documentos.hpp"
 #include "evento/EventoWeb.hpp"
+#include "evento/ExportarWeb.hpp"
 #include "evento/ImagenWeb.hpp"
 #include "evento/PaginaPropia.hpp"
+#include "evento/TemaEvento.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "sala/ControlSala.hpp"
+#include "tema/TemaWeb.hpp"
 #include "ui/ConferenceViewModel.hpp"
 #include "ui/CorridaViewModel.hpp"
 #include "ui/EventoAbierto.hpp"
@@ -233,6 +236,41 @@ void WebEventoViewModel::subirImagenWeb(const QString& archivo, const QString& n
         const evento::ImagenWeb r = evento::guardarImagenWeb(ruta.toStdWString(), dir.toStdWString(), nombre.toStdString());
         QMetaObject::invokeMethod(this, [contestar, r]() { contestar(QString::fromStdString(r.archivo), QString::fromStdString(r.error)); },
                                   Qt::QueuedConnection);
+    });
+}
+
+void WebEventoViewModel::exportarWeb(const QString& destino) {
+    const auto contestar = [this](const evento::WebExportada& r) {
+        QStringList grandes;
+        for (const std::string& g : r.grandes) grandes << QString::fromStdString(g);
+        emit webExportada({{"carpeta", r.carpeta.empty() ? QString() : QDir::fromNativeSeparators(QString::fromStdWString(r.carpeta.wstring()))},
+                           {"error", QString::fromStdString(r.error)},
+                           {"reservado", r.reservado},
+                           {"sinVideo", r.sinVideo},
+                           {"bytes", static_cast<double>(r.bytes)},
+                           {"grandes", grandes}});
+    };
+    if (!ab_.hay()) {
+        evento::WebExportada r;
+        r.error = QCoreApplication::translate("EventoViewModel", "No hay ningún evento abierto.").toStdString();
+        return contestar(r);
+    }
+    const QString dir = carpetaWebAbs();
+    evento::PedidoExportar p;
+    p.destino = (destino.startsWith("file:") ? QUrl(destino).toLocalFile() : destino).toStdWString();
+    p.web = evento::carpetaPlantillas().parent_path().parent_path();
+    // Lo último que se mandó a la sala: ya sin lo oculto y con lo reservado aparte.
+    fondo_.start([this, contestar, p = std::move(p), dir, e = ab_.evento(), publicado = ultimo_]() mutable {
+        p.cuerpo = json::parse(publicado.toStdString(), nullptr, false);
+        // De otro evento (recién se abrió este) no sale nada.
+        if (!p.cuerpo.is_object() || p.cuerpo.value("dir", std::string()) != dir.toStdString()) p.cuerpo = json::object();
+        const std::filesystem::path carpeta = std::filesystem::path(dir.toStdWString()).parent_path();
+        const evento::TemaEvento tema = evento::TemaEvento::leer(carpeta);
+        if (tema.existe) p.tema = ba::tema::resolver(tema.paraPublicar(carpeta));
+        p.carpetaTema = evento::carpetaTema(carpeta);
+        p.nombre = evento::SitioWeb::leer(std::filesystem::path(dir.toStdWString()), e).subdominio;
+        const evento::WebExportada r = evento::exportarWeb(p);
+        QMetaObject::invokeMethod(this, [contestar, r]() { contestar(r); }, Qt::QueuedConnection);
     });
 }
 

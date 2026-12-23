@@ -821,7 +821,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", componentes);
   else componentes();
   if (enMarco) window.parent.postMessage({ tipo: "evento?" }, location.origin);
-  else { traer(); setInterval(traer, 3000); }
+  else { traer(); setInterval(traer, window.BAEstatico ? 20000 : 3000); } // guardada en una carpeta no cambia nunca
   setInterval(relojes, 1000);
 
   // Inscribirse: "" si salió bien; si no, por qué (nombre, correo, cerrada, despues, clave, red).
