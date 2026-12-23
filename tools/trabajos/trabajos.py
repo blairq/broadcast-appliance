@@ -123,7 +123,7 @@ def todos():
         if not t:
             continue
         if t["estado"] in ACTIVOS:
-            if t["tipo"] == "reserva":
+            if t["tipo"] == "reserva" and t["estado"] == "corriendo":
                 if time.time() > t["vence"]:
                     t.update(estado="terminado", fin=t["vence"], nota="La reserva venció")
                     soltar_arbitro(t)
@@ -143,6 +143,16 @@ def todos():
 
 # --- Turnos ----------------------------------------------------------------------
 
+def turno_en_fila(t):
+    """Primero quien quiere la máquina para sí (medir es corto y no admite compañía); después, por llegada."""
+    return (0 if t["exclusivo"] or t["tipo"] == "reserva" else 1, t["orden"])
+
+
+def frenado_por_reserva(o, lista):
+    return any(r["tipo"] == "reserva" and r["estado"] == "corriendo" and r["hilo"] != o["hilo"]
+               and set(r["maquinas"]) & set(o["maquinas"]) for r in lista)
+
+
 def estorban(t, lista):
     """Trabajos que impiden que `t` arranque ahora."""
     culpables, juntos = {}, {}
@@ -150,16 +160,15 @@ def estorban(t, lista):
         if o["id"] == t["id"] or o["estado"] not in ACTIVOS:
             continue
         comunes = set(o["maquinas"]) & set(t["maquinas"])
-        if not comunes or (o["estado"] == "esperando" and o["orden"] > t["orden"]):
+        if not comunes:
             continue
-        if o["tipo"] == "reserva":
+        # A quien espera detrás, o no puede arrancar por una reserva ajena, no se le guarda el lugar.
+        if o["estado"] == "esperando" and (turno_en_fila(o) > turno_en_fila(t) or frenado_por_reserva(o, lista)):
+            continue
+        if "reserva" in (o["tipo"], t["tipo"]):
             # La reserva guarda la máquina para su hilo, no contra él.
             if o["hilo"] != t["hilo"]:
                 culpables[o["id"]] = o
-        elif o["estado"] == "esperando" and any(
-                r["tipo"] == "reserva" and r["estado"] == "corriendo" and r["hilo"] == t["hilo"] != o["hilo"]
-                and set(r["maquinas"]) & set(o["maquinas"]) for r in lista):
-            continue  # está frenado por nuestra reserva: esperarlo sería un abrazo mortal
         elif o["exclusivo"] or t["exclusivo"]:
             culpables[o["id"]] = o
         else:
@@ -191,7 +200,7 @@ def tomar_arbitro(t, lista):
         t["arbitro"] = ["total", nombre]
         guardar(t)
         turno("total", "pedir", nombre, re.sub(r"\s+", " ", t["nombre"]),
-              str(round(t.get("max_min") or (t["vence"] - time.time()) / 60)))
+              str(round(t["max_min"])))
         tomado, motivo = turno("total", "esperar", nombre, "0")
         if not tomado:  # el primer llamado puede haberlo otorgado recién al final
             tomado, motivo = turno("total", "esperar", nombre, "0")
@@ -477,16 +486,37 @@ def cmd_adoptar(a):
 
 
 def cmd_reservar(a):
-    t = ficha(a, tipo="reserva", estado="corriendo", inicio=time.time(), vence=time.time() + 60 * a.minutos,
-              turno_como=a.turno_como)
+    yo = os.getpid()
+    t = ficha(a, tipo="reserva", max_min=a.minutos, turno_como=a.turno_como,
+              vigilante=yo, vigilante_desde=nacimiento(yo))
+    limite = time.time() + 60 * a.esperar
     with candado():
-        choque = [o for o in todos() if o["estado"] == "corriendo" and o["hilo"] != a.hilo
-                  and set(o["maquinas"]) & set(t["maquinas"])]
-        if choque:
-            sys.exit("Ocupada por: " + ", ".join(f"{o['nombre']} ({o['id']})" for o in choque))
-        espera = tomar_arbitro(t, todos())
         guardar(t)
-    print(t["id"], f"(reservada acá; falta {espera})" if espera else "")
+    try:
+        while True:
+            with candado():
+                if leer(t["id"])["estado"] not in ACTIVOS:
+                    sys.exit("La reserva se retiró")
+                lista = todos()
+                ocupan = [f"{o['nombre']} ({o['id']})" for o in estorban(t, lista)]
+                if not ocupan and (motivo := tomar_arbitro(t, lista)):
+                    ocupan = [motivo]
+                t.update(espera_a=ocupan, latido=time.time())
+                if not ocupan:
+                    t.update(estado="corriendo", inicio=time.time(), vence=time.time() + 60 * a.minutos)
+                guardar(t)
+            if not ocupan:
+                print(t["id"])
+                return
+            if time.time() >= limite:
+                sys.exit("Ocupada por: " + ", ".join(ocupan))
+            time.sleep(PASO)
+    finally:
+        if t["estado"] == "esperando":  # no se consiguió: no dejar el pedido en ninguna fila
+            with candado():
+                soltar_arbitro(t)
+                t.update(estado="parado", fin=time.time(), nota="No consiguió el turno", espera_a=[])
+                guardar(t)
 
 
 def buscar(id_):
@@ -584,6 +614,8 @@ def main():
     s.set_defaults(f=cmd_adoptar)
     s = sub.add_parser("reservar"); comunes(s)
     s.add_argument("--turno-como", help="nombre con el que ese hilo ya pide turnos al árbitro de la M1")
+    s.add_argument("--esperar", type=float, default=0, metavar="MIN",
+                   help="ponerse primero en la fila y esperar hasta MIN minutos; sin esto, falla si está ocupada")
     s.add_argument("--minutos", type=float, required=True); s.set_defaults(f=cmd_reservar)
     s = sub.add_parser("liberar"); s.add_argument("id"); s.set_defaults(f=cmd_liberar)
     for accion in ("parar", "reiniciar"):
