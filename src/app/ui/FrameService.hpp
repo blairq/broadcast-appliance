@@ -243,11 +243,15 @@ class FrameService : public ProveedorCuadros {
     QVariantMap colores_;
     std::uint64_t vueltas_ = 0;
     std::int64_t ultimoPollUs_ = 0;
-    std::int64_t ultimoProgramaUs_ = 0; ///< el último cuadro del programa que se tomó (el compás de poll)
-    QTimer juntar_;            ///< desde el primer cuadro (el del programa, si se mira) hasta tomar las demás vistas
-    bool conPrograma_ = false; ///< lo que espera juntar_ incluye un cuadro del programa
+    std::int64_t ultimoCompasUs_ = 0; ///< el último cuadro de la vista que marca el compás de poll
+    QString compas_;                  ///< la que marca si el programa no se mira o se calló
+    QTimer juntar_;                   ///< desde el cuadro del compás hasta tomar las demás vistas
     static constexpr int kJuntarMs = 8;
-    void tomarTodo(bool hayPrograma);
+    void tomarTodo(bool hayCompas);
+    /// El cuadro nuevo de una vista del motor (no el programa), si alguien la mira y lo hay.
+    bool tomarVista(const QString& key);
+    /// Toma la primera vista del motor con un cuadro nuevo y dice cuál fue ("" = ninguna).
+    QString primeraConCuadro();
     void ponerCuadro(const QString& key, const motor::Cuadro& c);
 };
 

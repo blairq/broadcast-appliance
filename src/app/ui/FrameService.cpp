@@ -270,7 +270,7 @@ FrameService::FrameService(ApiMotor& engine, Encargar encargar, int guests, QObj
     canales_ = std::make_unique<Canales>([d = despertador_]() { Despertador::tocar(d); });
     juntar_.setSingleShot(true);
     juntar_.setTimerType(Qt::PreciseTimer);
-    connect(&juntar_, &QTimer::timeout, this, [this]() { tomarTodo(std::exchange(conPrograma_, false)); });
+    connect(&juntar_, &QTimer::timeout, this, [this]() { tomarTodo(true); });
     motor::ponerTimbreVistas([d = despertador_]() { Despertador::tocar(d); });
 }
 
@@ -573,7 +573,7 @@ void FrameService::pollDelTemporizador() {
 
 void FrameService::poll() {
     ultimoPollUs_ = ahoraUs();
-    if (juntar_.isActive()) return; // ya hay un cuadro del programa esperando a las demás
+    if (juntar_.isActive()) return; // ya hay un cuadro del compás esperando a las demás
     // EL COMPÁS ES EL PROGRAMA. Cada vista (el programa, la armada, las entradas, los invitados)
     // llega en su fase; avisar por cada una era dibujar la ventana ENTERA por cada una, hasta en
     // todos los refrescos del monitor. Mientras el programa sale, las demás esperan su próximo
@@ -585,15 +585,39 @@ void FrameService::poll() {
     constexpr std::int64_t kCallado = 60'000;
     motor::Cuadro c;
     if (quiere("program") && engine_.latestPreview(c, slots_["program"].serieMotor)) {
-        ultimoProgramaUs_ = ultimoPollUs_;
         ponerCuadro("program", c);
-        conPrograma_ = true;
-        juntar_.start(kJuntarMs);
-    } else if (ultimoPollUs_ - ultimoProgramaUs_ >= kCallado) {
-        // Sin programa (nadie lo mira, o se calló) el compás es la primera que llega: las que
-        // salen de la misma grilla entran en su dibujo.
-        juntar_.start(kJuntarMs);
+        compas_.clear(); // marca él: la que marcaba antes, no
+    } else if (ultimoPollUs_ - ultimoCompasUs_ < kCallado) {
+        // Sin programa a la vista marca otra vista, siempre la misma: arrancar la espera con
+        // cualquier despertar (el temporizador, un invitado) la tomaba entre 0 y 8 ms después de
+        // llegar, a saltos.
+        if (compas_.isEmpty() || !tomarVista(compas_)) return;
+    } else {
+        compas_ = primeraConCuadro();
+        if (compas_.isEmpty()) { // ninguna vista del motor anda: lo demás, apenas llega
+            tomarTodo(false);
+            return;
+        }
     }
+    ultimoCompasUs_ = ultimoPollUs_;
+    juntar_.start(kJuntarMs);
+}
+
+bool FrameService::tomarVista(const QString& key) {
+    if (key == "armada" && armada_.isEmpty()) return false;
+    const std::string canal = key == "scene" ? std::string("editor") : key.toStdString();
+    motor::Cuadro c;
+    if (!quiere(key) || !engine_.renderScenePreview(canal, c, slots_[key].serieMotor)) return false;
+    ponerCuadro(key, c);
+    return true;
+}
+
+QString FrameService::primeraConCuadro() {
+    if (tomarVista("scene")) return QStringLiteral("scene");
+    if (tomarVista("armada")) return QStringLiteral("armada");
+    for (const auto& [key, n] : entradas_)
+        if (tomarVista(key)) return key;
+    return {};
 }
 
 void FrameService::ponerCuadro(const QString& key, const motor::Cuadro& c) {
@@ -606,9 +630,9 @@ void FrameService::ponerCuadro(const QString& key, const motor::Cuadro& c) {
              s.traza->anotar(ba::diag::TrazaCuadros::ahoraUs(), s.origenUs, static_cast<std::int64_t>(c.numero));)
 }
 
-void FrameService::tomarTodo(bool hayPrograma) {
+void FrameService::tomarTodo(bool hayCompas) {
     const std::int64_t t0 = ahoraUs();
-    bool any = hayPrograma;
+    bool any = hayCompas;
     motor::Cuadro c;
     // Un canal del motor: solo si trae un cuadro nuevo, y sin copiarlo (envolver).
     const auto tomar = [&](const QString& key) {
@@ -619,12 +643,10 @@ void FrameService::tomarTodo(bool hayPrograma) {
     // aunque no este al aire. Canal propio del motor, aparte del editor: son
     // dos escenas distintas al mismo tiempo y con un solo canal se pisaban
     // —abrir el editor apagaba el monitor del director—.
-    if (!armada_.isEmpty() && quiere("armada") && engine_.renderScenePreview("armada", c, slots_["armada"].serieMotor)) {
-        tomar("armada");
-    }
+    any = tomarVista("armada") || any;
     // Editor de escenas: la escena que se esta editando, renderizada aunque no
     // este al aire (la activa StudioViewModel::setScenePreview).
-    if (quiere("scene") && engine_.renderScenePreview("editor", c, slots_["scene"].serieMotor)) tomar("scene");
+    any = tomarVista("scene") || any;
     ++vueltas_;
     // Entradas que pidió alguien (mirarEntrada). Si la entrada se borró y
     // volvió, el canal se vuelve a tomar.
@@ -636,7 +658,7 @@ void FrameService::tomarTodo(bool hayPrograma) {
         }
         // Las miniaturas de la línea ya vienen a 5 cuadros por segundo del motor: el
         // serial solo cambia cuando hay uno nuevo.
-        if (quiere(key) && engine_.renderScenePreview(canal, c, slots_[key].serieMotor)) tomar(key);
+        any = tomarVista(key) || any;
     }
     // El programa y el preview de las demás salidas: mientras alguien los lea; a los
     // 3 s sin que nadie los mire se sueltan (cada uno es una vista más en la GPU).
