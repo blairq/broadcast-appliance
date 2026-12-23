@@ -51,6 +51,13 @@ en el registro, sin rearmar cada 2 s) y se arma apenas aparece; si se desenchufa
 (algunas capturadoras no dan error: dejan de mandar). En Linux las cámaras se guardan por `/dev/v4l/by-id/…`
 (el número de `/dev/videoN` cambia al reenchufar).
 
+## Qué plugins van en el programa
+
+La primera vez que se abre una instalación, GStreamer carga cada plugin para armar su lista. Los que
+no usa nada no se instalan: están en `cmake/gst-plugins-afuera.txt`, con sus elementos. Si algo
+empieza a usar uno, `tests/test_gst_plugins_afuera.py` falla y hay que sacarlo de esa lista. Un
+elemento que esté ahí tampoco se puede escribir en un pipeline a mano.
+
 ## Trampas conocidas
 
 - `uridecodebin3` con un `ba_dec.` suelto puede enganchar el audio de un archivo solo de audio en la rama del
