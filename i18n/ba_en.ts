@@ -875,7 +875,7 @@
 <context>
     <name>Agenda</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+19"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+21"/>
         <source>%n min tarde</source>
         <translation>
             <numerusform>%n min late</numerusform>
@@ -893,7 +893,12 @@
         <translation>There are no talks left.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+1"/>
+        <source>Cargar el programa</source>
+        <translation>Load the programme</translation>
+    </message>
+    <message>
+        <location line="+14"/>
         <source>Sin sala</source>
         <translation>No room</translation>
     </message>
@@ -924,6 +929,47 @@
     </message>
     <message>
         <location line="+6"/>
+        <source>En su reloj: %1</source>
+        <translation>On their clock: %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+27"/>
+        <source>Mensaje en su reloj</source>
+        <translation>Message on their clock</translation>
+    </message>
+    <message>
+        <location line="-13"/>
+        <source>Más cerca del micrófono</source>
+        <translation>Closer to the microphone</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Más despacio</source>
+        <translation>Slow down</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pasemos a las preguntas</source>
+        <translation>Let&apos;s go to questions</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Hay que cerrar</source>
+        <translation>Time to wrap up</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Sacarlo</source>
+        <translation>Remove it</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Otro mensaje, y Enter</source>
+        <translation>Another message, then Enter</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>Recuperar con las preguntas</source>
         <translation>Recover from questions</translation>
     </message>
@@ -949,23 +995,23 @@
 <context>
     <name>AgendaArmar</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+38"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+45"/>
         <source>Agregar una charla</source>
         <translation>Add a talk</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+23"/>
+        <location line="+24"/>
         <source>Pegar el programa</source>
         <translation>Paste the programme</translation>
     </message>
     <message>
-        <location line="-22"/>
+        <location line="-23"/>
         <source>Deshacer</source>
         <translation>Undo</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Copialo de tu planilla: hora, minutos, quién habla, título, cargo y sala. La fecha va sola en su línea, arriba de cada día. Sin quién habla, es una pausa.</source>
         <translation>Copy it from your spreadsheet: time, minutes, speaker, title, job title and room. The date goes on its own line, above each day. With no speaker, it is a break.</translation>
     </message>
@@ -1130,7 +1176,7 @@
         <translation>Remove</translation>
     </message>
     <message numerus="yes">
-        <location line="+42"/>
+        <location line="+43"/>
         <source>%n min</source>
         <translation>
             <numerusform>%n min</numerusform>
@@ -4044,7 +4090,7 @@ Add a microphone or a system input.</translation>
         <translation>Add each sponsor to count how long the logo is shown and list them on the page.</translation>
     </message>
     <message numerus="yes">
-        <location line="+14"/>
+        <location line="+15"/>
         <source>%n vez</source>
         <translation>
             <numerusform>%n time</numerusform>
@@ -4067,7 +4113,7 @@ Add a microphone or a system input.</translation>
         <translation>Remove</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>Nombre del auspiciante</source>
         <translation>Sponsor name</translation>
     </message>
@@ -4077,7 +4123,7 @@ Add a microphone or a system input.</translation>
         <translation>Add</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>La página de %1</source>
         <translation>%1&apos;s website</translation>
     </message>
@@ -6319,9 +6365,9 @@ Scrolling the strip doesn&apos;t change what&apos;s shown.</translation>
     <message numerus="yes">
         <location line="+15"/>
         <source>%n mensaje(s) nuevo(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n new message</numerusform>
+            <numerusform>%n new messages</numerusform>
         </translation>
     </message>
     <message>
@@ -8083,12 +8129,11 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+21"/>
         <source>Tus eventos</source>
         <translation>Your events</translation>
     </message>
     <message>
-        <location line="-21"/>
+        <location line="+0"/>
         <source>Evento en blanco</source>
         <translation>Blank event</translation>
     </message>
@@ -8149,18 +8194,18 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+29"/>
+        <location line="+31"/>
         <source>Agenda</source>
         <translation>Agenda</translation>
     </message>
     <message>
-        <location line="-29"/>
-        <location line="+38"/>
+        <location line="-31"/>
+        <location line="+40"/>
         <source>Preguntas del público</source>
         <translation>Audience questions</translation>
     </message>
     <message>
-        <location line="-36"/>
+        <location line="-38"/>
         <source>Avisale al orador que le quedan 5 minutos</source>
         <translation>Tell the speaker they have 5 minutes left</translation>
     </message>
@@ -8180,7 +8225,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Programme</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Presentaciones y documentos</source>
         <translation>Presentations and documents</translation>
     </message>
@@ -8226,13 +8271,13 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+9"/>
+        <location line="+12"/>
         <location line="+7"/>
         <source>Lo que se ve</source>
         <translation>On screen</translation>
     </message>
     <message>
-        <location line="-15"/>
+        <location line="-18"/>
         <source>Sonido</source>
         <translation>Sound</translation>
     </message>
@@ -8250,6 +8295,21 @@ The previous PIN stops working for joining.</translation>
         <location line="+1"/>
         <source>Reloj del orador</source>
         <translation>Speaker clock</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recibir</source>
+        <translation>Welcome</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Marcá a quien llega. Al que no está en la lista lo podés anotar en el momento.</source>
+        <translation>Mark each person who arrives. Anyone not on the list can be added on the spot.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La puerta</source>
+        <translation>The door</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8293,8 +8353,8 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Cortá la transmisión y la grabación, separá el video de cada charla y publicá el material.</source>
-        <translation type="unfinished"></translation>
+        <source>Cortá la transmisión y la grabación, separá el video de cada charla y publicalo.</source>
+        <translation>End the stream and the recording, separate the video of each talk and publish it.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -8310,11 +8370,6 @@ The previous PIN stops working for joining.</translation>
         <location line="+1"/>
         <source>El video de cada charla</source>
         <translation>The video of each talk</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Material para el público</source>
-        <translation>Handouts for the audience</translation>
     </message>
 </context>
 <context>
@@ -8366,12 +8421,12 @@ The previous PIN stops working for joining.</translation>
         <translation>No</translation>
     </message>
     <message>
-        <location line="+80"/>
+        <location line="+83"/>
         <source>● EN VIVO — se está transmitiendo o grabando. Lo que hagas ahora sale al aire.</source>
         <translation>● LIVE — streaming or recording. Whatever you do now goes on air.</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+28"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
@@ -8492,7 +8547,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Open it in the device&apos;s browser (on the local network; the code is valid for a few minutes and works once). Then approve it here, in Services → Web control.</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+57"/>
         <location line="+61"/>
         <source>Tablet emparejada.</source>
         <translation>Tablet paired.</translation>
@@ -8575,7 +8630,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Web control is turned off on this computer</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+56"/>
         <source>El gateway no está andando: el navegador no tendría a quién conectarse.</source>
         <translation>The gateway isn&apos;t running: the browser would have nothing to connect to.</translation>
     </message>
@@ -8672,7 +8727,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Stop recording to separate the videos.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Separar todas</source>
         <translation>Separate all</translation>
     </message>
@@ -11593,7 +11648,7 @@ Turn it on from the Log.</translation>
         <translation>Advanced…</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>Asistente: opciones avanzadas</source>
         <translation>Assistant: advanced options</translation>
     </message>
@@ -12518,12 +12573,17 @@ Turn it on from the Log.</translation>
         <translation>“%1” is no longer protected</translation>
     </message>
     <message>
-        <location line="+169"/>
+        <location line="+158"/>
+        <source>La repetición no quedó lista.</source>
+        <translation>The replay was not ready.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>La repetición no llegó a escribirse.</source>
         <translation>The replay wasn&apos;t written in time.</translation>
     </message>
     <message>
-        <location line="-18"/>
+        <location line="-25"/>
         <source>Repetición armada: dale TAKE.</source>
         <translation>Replay loaded: hit TAKE.</translation>
     </message>
@@ -13628,19 +13688,19 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location filename="../src/app/ui/EventoAbierto.cpp" line="+110"/>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+30"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+31"/>
         <location line="+12"/>
         <location line="+67"/>
         <source>No hay ningún evento abierto.</source>
         <translation>No event is open.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-118"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-119"/>
         <source>La página del evento</source>
         <translation>The event page</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+47"/>
         <source>Página web del evento: %1 archivos generados</source>
         <translation>Event website: %1 files generated</translation>
     </message>
@@ -16189,7 +16249,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Connecting the conference to the internet… (the conference restarts: guests reconnect by themselves)</translation>
     </message>
     <message>
-        <location filename="../src/app/qml/cards/GuestsContent.qml" line="+32"/>
+        <location filename="../src/app/qml/cards/GuestsContent.qml" line="+36"/>
         <source>Conferencia lista</source>
         <translation>Conference ready</translation>
     </message>
@@ -16340,17 +16400,28 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
 <context>
     <name>Guiada</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Guiada.qml" line="+187"/>
+        <location filename="../src/app/qml/interfaces/Guiada.qml" line="+189"/>
+        <source>Primero elegí con qué funciona el asistente, en el inicio.</source>
+        <translation>First choose what the assistant runs on, in the start screen.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pedido al asistente</source>
+        <translation>Sent to the assistant</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>Esta parte no está en esta versión.</source>
         <translation>This part is not included in this edition.</translation>
     </message>
     <message>
         <location line="+83"/>
+        <location line="+139"/>
         <source>Volver a trabajar</source>
         <translation>Back to work</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="-126"/>
         <source>Volver al inicio</source>
         <translation>Back to start</translation>
     </message>
@@ -16360,7 +16431,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Advanced…</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+80"/>
         <source>AL AIRE</source>
         <translation>ON AIR</translation>
     </message>
@@ -16410,7 +16481,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Go live</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+10"/>
+        <source>Paso siguiente</source>
+        <translation>Next step</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Empezar</source>
         <translation>Start</translation>
     </message>
@@ -16418,6 +16494,11 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <location line="+0"/>
         <source>Siguiente</source>
         <translation>Next</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Siguiente escena</source>
+        <translation>Next scene</translation>
     </message>
 </context>
 <context>
@@ -17951,14 +18032,14 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Generate the event page first.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <location line="+2"/>
         <source>Recibir inscripciones en la página</source>
         <translation>Take registrations on the page</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <location line="+9"/>
+        <location line="+8"/>
+        <location line="+10"/>
         <source>Cupo</source>
         <translation>Capacity</translation>
     </message>
@@ -19990,7 +20071,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>TEST MODE (--test): the assistant acts WITHOUT asking for approval, even on air</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+68"/>
         <source>¿Cerrar %1?</source>
         <translation>Close %1?</translation>
     </message>
@@ -20140,7 +20221,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Got it</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+85"/>
         <source>Vuelve a abrir sola en unos segundos.</source>
         <translation>Reopens by itself in a few seconds.</translation>
     </message>
@@ -22000,7 +22081,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Assistant</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+31"/>
         <source>ACCIÓN DE AIRE · Enter confirma · Esc rechaza</source>
         <translation>ON-AIR ACTION · Enter confirms · Esc rejects</translation>
     </message>
@@ -22512,6 +22593,144 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <location filename="../src/tablero-web/Pagina.cpp" line="+18"/>
         <source>No se pudo.</source>
         <translation>It could not be done.</translation>
+    </message>
+</context>
+<context>
+    <name>PaginaDelEvento</name>
+    <message>
+        <location filename="../src/app/qml/controls/PaginaDelEvento.qml" line="+41"/>
+        <source>Esta es la página que ve la gente. Se arma sola con lo que cargás en el programa y se actualiza mientras transmitís. Si querés cambiar algo, pedíselo al asistente.</source>
+        <translation>This is the page people see. It builds itself from what you enter in the program and updates while you stream. If you want to change something, ask the assistant.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>El enlace</source>
+        <translation>The link</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Preparando el enlace…</source>
+        <translation>Preparing the link…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Este enlace anda solo en la red de acá. Para que entren desde afuera, prendé el acceso por internet.</source>
+        <translation>This link only works on the local network. To let people in from outside, turn on internet access.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Copiar</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Enlace copiado</source>
+        <translation>Link copied</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>La página del evento</source>
+        <translation>The event page</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Abrir</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Que entren desde afuera</source>
+        <translation>Let people in from outside</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Quién puede entrar</source>
+        <translation>Who can get in</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Solo con el enlace</source>
+        <translation>Only with the link</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Para algo familiar o privado: quien no tiene el enlace completo ve que es una página privada, y nada más.</source>
+        <translation>For something private or family-only: anyone without the full link sees that the page is private, and nothing else.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Que se anoten desde la página</source>
+        <translation>Let people sign up from the page</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quien se anota queda en tu lista de personas.</source>
+        <translation>Whoever signs up is added to your list of people.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Lugares</source>
+        <translation>Places</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>sin límite</source>
+        <translation>no limit</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Un aviso arriba de la página</source>
+        <translation>A notice at the top of the page</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Arrancamos en 5 minutos</source>
+        <translation>We start in 5 minutes</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Urgente</source>
+        <translation>Urgent</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Sacar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Publicar</source>
+        <translation>Publish</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Lo que dice</source>
+        <translation>What it says</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Título: si lo dejás vacío, el nombre del evento</source>
+        <translation>Title: if left empty, the event name</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Una línea abajo del título</source>
+        <translation>A line below the title</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Enlace del vivo: si lo dejás vacío, el de tu cuenta</source>
+        <translation>Live stream link: if left empty, the one from your account</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Cambiar algo más con el asistente</source>
+        <translation>Change something else with the assistant</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quiero cambiar algo de la página de este evento. Leé cómo está con `evento_web` y preguntame qué cambio.</source>
+        <translation>I want to change something on this event&apos;s page. Read how it is with `evento_web` and ask me what to change.</translation>
     </message>
 </context>
 <context>
@@ -25913,7 +26132,7 @@ Add images from the Files tab.</translation>
         <translation>Events</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Cada evento tiene todo lo suyo: escenas, mezclador, medios, gráficos, plugins, asamblea, botonera, orden del día, página web, guion y grabaciones. Nada se comparte, así un cambio en uno no rompe otro. Abrir otro evento no copia nada: la app se reinicia con él. (Lo mismo que «Evento nuevo…» y «Abrir otro…» en la página del evento.)</source>
         <translation>Each event has everything of its own: scenes, mixer, media, graphics, plugins, assembly, control surface, agenda, web page, rundown and recordings. Nothing is shared, so a change in one doesn&apos;t break another. Opening another event copies nothing: the app restarts with it. (Same as “New event…” and “Open another…” on the event page.)</translation>
     </message>
@@ -26994,12 +27213,12 @@ Add images from the Files tab.</translation>
 <context>
     <name>PanelEventoWeb</name>
     <message>
-        <location filename="../src/app/qml/controls/PanelEventoWeb.qml" line="+37"/>
+        <location filename="../src/app/qml/controls/PanelEventoWeb.qml" line="+43"/>
         <source>La página que ve el público en la dirección del evento: la de la sección que se está tratando, que cambia sola cuando avanza el guion, con una franja «en vivo» arriba. Son archivos HTML en la carpeta Web/ del evento (quedan en el historial). Se genera una plantilla básica sola; el asistente la personaliza (textos, imágenes, diseño).</source>
         <translation>The page the audience sees at the event address: the one for the section under way, which changes on its own as the rundown advances, with a “live” bar at the top. They are HTML files in the event&apos;s Web/ folder (kept in the history). A basic template is generated automatically; the assistant customizes it (text, images, design).</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Este evento todavía no tiene página web</source>
         <translation>This event doesn&apos;t have a web page yet</translation>
     </message>
@@ -27007,6 +27226,11 @@ Add images from the Files tab.</translation>
         <location line="+1"/>
         <source>Se genera una página por sección del guion, más una portada y un cierre. Después las personaliza el asistente o las editás a mano.</source>
         <translation>One page is generated per rundown section, plus a home page and a closing page. Then the assistant customizes them or you edit them by hand.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Se arma sola con lo que cargás en el programa, y se actualiza mientras transmitís.</source>
+        <translation>It builds itself from what you enter in the program, and updates while you stream.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -28558,7 +28782,7 @@ Add images from the Files tab.</translation>
 <context>
     <name>PanelPadron</name>
     <message>
-        <location filename="../src/app/qml/controls/PanelPadron.qml" line="+25"/>
+        <location filename="../src/app/qml/controls/PanelPadron.qml" line="+26"/>
         <source>público</source>
         <translation>audience</translation>
     </message>
@@ -35968,6 +36192,54 @@ Front, side, with and without glasses: that&apos;s how they get recognized on th
     </message>
 </context>
 <context>
+    <name>Puerta</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/Puerta.qml" line="+30"/>
+        <source>%1 de %2 adentro</source>
+        <translation>%1 of %2 inside</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Nombre o correo de quien llega</source>
+        <translation>Name or email of who is arriving</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Anotar y que pase</source>
+        <translation>Add and let in</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>No está en la lista. Si puede pasar, tocá «Anotar y que pase».</source>
+        <translation>Not on the list. If they can come in, click “Add and let in”.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Todavía no hay nadie en la lista. Los que se inscriben en la página aparecen acá; al que llega sin inscribirse, escribilo arriba.</source>
+        <translation>There is nobody on the list yet. People who register on the page show up here; if someone arrives unregistered, type their name above.</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Entró a las %1</source>
+        <translation>Came in at %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Entró</source>
+        <translation>Arrived</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Entró %1</source>
+        <translation>%1 arrived</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Todavía no</source>
+        <translation>Not yet</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../src/app/agent/EnvioOpencode.cpp" line="-180"/>
@@ -37539,7 +37811,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>There is no address yet: generate the event page.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Reloj</source>
         <translation>Clock</translation>
     </message>
@@ -38471,7 +38743,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
 <context>
     <name>SalidasPage</name>
     <message>
-        <location filename="../src/app/qml/pages/SalidasPage.qml" line="+62"/>
+        <location filename="../src/app/qml/pages/SalidasPage.qml" line="+63"/>
         <source>Pasarlos a «%1»</source>
         <translation>Move them to “%1”</translation>
     </message>
@@ -42865,7 +43137,7 @@ Holidays - 5 min - Diego</translation>
 <context>
     <name>Theme</name>
     <message>
-        <location filename="../src/app/qml/Theme.qml" line="+60"/>
+        <location filename="../src/app/qml/Theme.qml" line="+77"/>
         <source>anda mal</source>
         <translation>broken</translation>
     </message>
@@ -42880,7 +43152,7 @@ Holidays - 5 min - Diego</translation>
         <translation>can be improved</translation>
     </message>
     <message numerus="yes">
-        <location line="+45"/>
+        <location line="+58"/>
         <source>%n s</source>
         <comment>segundos, abreviado</comment>
         <translation>
@@ -44516,7 +44788,7 @@ Oakfield</translation>
 <context>
     <name>Trabajo</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Trabajo.qml" line="+56"/>
+        <location filename="../src/app/qml/interfaces/Trabajo.qml" line="+69"/>
         <source>Cerrar la votación</source>
         <translation>Close the vote</translation>
     </message>
@@ -44526,12 +44798,33 @@ Oakfield</translation>
         <translation>Next</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-12"/>
+        <location line="+22"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="-29"/>
+        <source>Volver a %1</source>
+        <translation>Back to %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>¿Prender la repetición?</source>
+        <translation>Turn on replay?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Está apagada. Prendida, el programa guarda siempre los últimos 15 segundos para volver a mostrarlos. Sirve desde la próxima jugada.</source>
+        <translation>It is off. When on, the program always keeps the last 15 seconds so you can show them again. It works from the next play on.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Prender</source>
+        <translation>Turn on</translation>
+    </message>
+    <message>
+        <location line="+101"/>
         <source>Momentos</source>
         <translation>Moments</translation>
     </message>
@@ -44642,12 +44935,12 @@ Oakfield</translation>
         <translation>Go live</translation>
     </message>
     <message>
-        <location line="-141"/>
+        <location line="-154"/>
         <source>Lámina anterior</source>
         <translation>Previous slide</translation>
     </message>
     <message>
-        <location line="+261"/>
+        <location line="+274"/>
         <source>Elegí en el inicio con qué anda el asistente</source>
         <translation>Choose what the assistant runs on from the start screen</translation>
     </message>
@@ -45208,7 +45501,7 @@ Oakfield</translation>
 <context>
     <name>VentanaSuelta</name>
     <message>
-        <location filename="../src/app/qml/VentanaSuelta.qml" line="+210"/>
+        <location filename="../src/app/qml/VentanaSuelta.qml" line="+211"/>
         <source>«%1» quedó fijo en ese monitor (Salidas → Pantallas).</source>
         <translation>“%1” is now pinned to that monitor (Outputs → Screens).</translation>
     </message>
@@ -48117,7 +48410,7 @@ Choose something else in Outputs → Screens.</translation>
 <context>
     <name>YouTubePage</name>
     <message>
-        <location filename="../src/app/qml/pages/YouTubePage.qml" line="+18"/>
+        <location filename="../src/app/qml/pages/YouTubePage.qml" line="+19"/>
         <location line="+524"/>
         <location line="+19"/>
         <location line="+22"/>
@@ -53795,7 +54088,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>startup: COM of the system audio thread: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/arranque/CartelDeCarga.hpp" line="+132"/>
+        <location filename="../src/app/arranque/CartelDeCarga.hpp" line="+134"/>
         <source>arranque: el cartel de carga ya se ve</source>
         <translation>startup: the splash screen is showing</translation>
     </message>
@@ -53833,7 +54126,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>startup: COM of the interface thread: %1 (before Qt: %2)</translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+94"/>
         <source>arranque: la configuración, %1 ms</source>
         <translation>startup: configuration, %1 ms</translation>
     </message>
@@ -53858,7 +54151,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>startup: the app model, %1 ms</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+49"/>
         <source>Abriendo la interfaz…</source>
         <translation>Opening the interface…</translation>
     </message>
@@ -59664,7 +59957,7 @@ Data (from %2): %3</translation>
         <translation>the interface freeze lasted about %1 ms (stacks in %2)</translation>
     </message>
     <message>
-        <location filename="../src/app/arranque/GuiMode.cpp" line="-431"/>
+        <location filename="../src/app/arranque/GuiMode.cpp" line="-435"/>
         <source>--detectar-acoples solo anda con --test: no se enciende</source>
         <translation>--detectar-acoples only works with --test: not turned on</translation>
     </message>
@@ -68559,7 +68852,7 @@ Empty values leave no dangling separators: “{nombre} — {cargo}” with no ti
 <context>
     <name>mcp</name>
     <message>
-        <location filename="../src/app/arranque/GuiMode.cpp" line="+270"/>
+        <location filename="../src/app/arranque/GuiMode.cpp" line="+274"/>
         <source>MODO PRUEBA (--test): el MCP no pide aprobaciones, ni siquiera las de aire</source>
         <translation>TEST MODE (--test): the MCP doesn&apos;t ask for approvals, not even on-air ones</translation>
     </message>
@@ -69173,7 +69466,7 @@ Paths with variables (%USERPROFILE%\Desktop on Windows; ~/Desktop or $HOME on ma
         <location filename="../src/app/escritorio/control_linux.cpp" line="+11"/>
         <location line="+12"/>
         <location filename="../src/app/escritorio/control_mac.mm" line="+21"/>
-        <location filename="../src/app/mcp/McpUiTools.cpp" line="+451"/>
+        <location filename="../src/app/mcp/McpUiTools.cpp" line="+469"/>
         <source>Aviso mostrado.</source>
         <translation>Notification shown.</translation>
     </message>
@@ -71896,9 +72189,9 @@ THE `id` IT RETURNS IS USED AS IS in `audio_module_add`. The six in the catalog 
         <location line="+10"/>
         <location filename="../src/app/mcp/McpImageTools.cpp" line="+807"/>
         <location line="+40"/>
-        <location filename="../src/app/mcp/McpUiTools.cpp" line="-592"/>
-        <location line="+34"/>
-        <location line="+42"/>
+        <location filename="../src/app/mcp/McpUiTools.cpp" line="-610"/>
+        <location line="+41"/>
+        <location line="+53"/>
         <location line="+55"/>
         <location line="+65"/>
         <location line="+198"/>
@@ -88279,7 +88572,7 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
         <translation>Twitch chat: `on` turns it on/off (also used by the &quot;Chat en vivo&quot; source), `send` writes as the channel, and it returns the last `limit` messages (author, color, text, badges).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpUiTools.cpp" line="-654"/>
+        <location filename="../src/app/mcp/McpUiTools.cpp" line="-672"/>
         <source>Interfaz de la app</source>
         <translation>App interface</translation>
     </message>
@@ -88380,25 +88673,54 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
     </message>
     <message>
         <location line="+27"/>
-        <location line="+86"/>
+        <location line="+104"/>
         <location line="+45"/>
         <location line="+391"/>
         <source>No conozco la pagina &quot;%1&quot;.</source>
         <translation>I don&apos;t know the page &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location line="-512"/>
-        <location line="+30"/>
+        <location line="-530"/>
         <source>Pagina: %1</source>
         <translation>Page: %1</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+10"/>
+        <source>En las versiones con interfaz por pasos (clases, iglesias, deportes…), lleva la ventana al inicio, a la pantalla de trabajo o a un paso de la preparacion. Tambien cambia el tema y abre una de sus ventanas. Para mirarlo, capture_ui.</source>
+        <translation>In the versions with a step-by-step interface (classes, churches, sports…), takes the window to the start screen, the work screen or a preparation step. It also changes the theme and opens one of its dialogs. To look at it, capture_ui.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>El tema de colores, por su id. Con uno que no existe, contesta cuales hay.</source>
+        <translation>The colour theme, by its id. With one that does not exist, it answers which ones there are.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Una ventana de esa pantalla, sin apretar nada adentro: `vivo` (Salir en vivo), `avanzado` (el menu, en la preparacion), `qr_invitados` (donde estan los invitados), `anotar` (donde esta el padron), `asistente` (sus opciones, en el inicio), `salir` (la pregunta al cerrar). `cerrar` las cierra.</source>
+        <translation>A dialog of that screen, without pressing anything inside: `vivo` (Go live), `avanzado` (the menu, in the preparation), `qr_invitados` (where the guests are), `anotar` (where the register is), `asistente` (its options, in the start screen), `salir` (the question when closing). `cerrar` closes them.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>No hay un tema &quot;%1&quot;. Los que hay: %2</source>
+        <translation>There is no theme &quot;%1&quot;. Available: %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Listo. Miralo con capture_ui.</source>
+        <translation>Done. Look at it with capture_ui.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
         <source>Abrir un panel o diálogo de una página</source>
         <translation>Open a page&apos;s panel or dialog</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+3"/>
+        <source>Muestra la página `page` y abre su panel `panel` (el mismo que abre su botón), o lo cierra con panel=&quot;cerrar&quot;. Paneles: video → superresolucion (redes, placa, modelos, entrenar), entrada_virtual, catalogo (módulos de GStreamer); escenas → efectos (con `fuente`: la elige en el editor de la escena que se edita y muestra su transparencia, borde difuso y sombra); historico → registro (qué se anota en cada evento, disco y retención); youtube → nuevo_evento; salidas → destino (servidor y clave); guion → las pestañas de la página del evento (guion, padron, publico, orden, web, documentos, eventos). Para mirarlo, capture_ui.</source>
+        <translation>Shows the page `page` and opens its panel `panel` (the same one its button opens), or closes it with panel=&quot;cerrar&quot;. Panels: video → superresolucion (networks, GPU, models, training), entrada_virtual, catalogo (GStreamer modules); escenas → efectos (with `fuente`: selects it in the editor of the scene being edited and shows its transparency, soft edge and shadow); historico → registro (what is logged for each event, disk and retention); youtube → nuevo_evento; salidas → destino (server and key); guion → the tabs of the event page (guion, padron, publico, orden, web, documentos, eventos). To look at it, capture_ui.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>uno de los de esa página, o &quot;cerrar&quot;</source>
         <translation>one of that page&apos;s panels, or &quot;cerrar&quot;</translation>
     </message>
@@ -88433,7 +88755,7 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
         <translation>Opened: %1 → %2</translation>
     </message>
     <message>
-        <location line="-127"/>
+        <location line="-145"/>
         <source>Mostrar una página</source>
         <translation>Show a page</translation>
     </message>
@@ -88448,32 +88770,22 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>En las versiones con interfaz por pasos (clases, iglesias, deportes…), lleva la ventana al inicio, a la pantalla de trabajo o a un paso de la preparacion.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+6"/>
+        <location line="+10"/>
         <source>`inicio`, `trabajo`, `preparar` o el numero del paso, desde 1. Con uno que no existe, contesta cuales hay.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>Esta version no tiene la interfaz por pasos: usa `ui_show_page`.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+10"/>
         <source>No hay una pantalla &quot;%1&quot;. Las que hay: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
-        <source>Muestra la página `page` y abre su panel `panel` (el mismo que abre su botón), o lo cierra con panel=&quot;cerrar&quot;. Paneles: video → superresolucion (redes, placa, modelos, entrenar), entrada_virtual, catalogo (módulos de GStreamer); escenas → efectos (con `fuente`: la elige en el editor de la escena que se edita y muestra su transparencia, borde difuso y sombra); historico → registro (qué se anota en cada evento, disco y retención); guion → las pestañas de la página del evento (guion, padron, publico, orden, web, documentos, eventos). Para mirarlo, capture_ui.</source>
-        <translation>Shows page `page` and opens its panel `panel` (the same one its button opens), or closes it with panel=&quot;cerrar&quot;. Panels: video → superresolucion (models, GPU, model downloads, training), entrada_virtual, catalogo (GStreamer modules); escenas → efectos (with `fuente`: selects it in the editor of the scene being edited and shows its transparency, soft edge and shadow); historico → registro (what&apos;s logged for each event, disk and retention); guion → the event page tabs (guion, padron, publico, orden, web, documentos, eventos). To look at it, capture_ui.</translation>
-    </message>
-    <message>
-        <location line="+48"/>
+        <location line="+72"/>
         <source>Sacar una página a su ventana</source>
         <translation>Pop a page out to its own window</translation>
     </message>
@@ -100539,7 +100851,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+27"/>
-        <location filename="../src/app/oficio/Agenda.cpp" line="+150"/>
+        <location filename="../src/app/oficio/Agenda.cpp" line="+152"/>
         <location line="+259"/>
         <location filename="../src/app/oficio/Cartelera.cpp" line="-26"/>
         <location filename="../src/app/oficio/Clase.cpp" line="+113"/>
@@ -100735,12 +101047,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+11"/>
-        <location line="+41"/>
+        <location line="+43"/>
         <source>Está en curso: terminala primero.</source>
         <translation>It is in progress: end it first.</translation>
     </message>
     <message>
-        <location line="-35"/>
+        <location line="-37"/>
         <source>No se puede mover ahí: es la punta, ya pasó o es fija.</source>
         <translation>It cannot move there: it is the end of the list, already over or fixed.</translation>
     </message>
@@ -100750,8 +101062,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>That talk has already started.</translation>
     </message>
     <message>
-        <location line="+11"/>
-        <location line="+25"/>
+        <location line="+12"/>
+        <location line="+26"/>
         <source>No hay ninguna charla en curso.</source>
         <translation>There is no talk in progress.</translation>
     </message>
@@ -100791,7 +101103,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 minutes recovered from questions.</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
+        <source>Es muy largo para leerlo de lejos: que sean pocas palabras.</source>
+        <translation>It is too long to read from afar: keep it to a few words.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>La prueba va como ok, problema o pendiente.</source>
         <translation>The test is ok, problema or pendiente.</translation>
     </message>
@@ -100896,12 +101213,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+1"/>
         <location line="+0"/>
-        <location line="+20"/>
+        <location line="+21"/>
         <source>privado</source>
         <translation>private</translation>
     </message>
     <message>
-        <location line="-16"/>
+        <location line="-17"/>
         <source>Suma una charla o una pausa. Sin hora, va después de la última de su sala.</source>
         <translation>Adds a talk or a break. Without a time, it goes after the last one in its room.</translation>
     </message>
@@ -100987,6 +101304,16 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+1"/>
+        <source>Muestra un mensaje corto en el reloj del orador. Lo puede leer cualquiera que abra el reloj. Vacío, lo saca.</source>
+        <translation>Shows a short message on the speaker clock. Anyone who opens the clock can read it. Empty removes it.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>pocas palabras</source>
+        <translation>a few words</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Anota cómo salió la prueba con un orador.</source>
         <translation>Notes how the test with a speaker went.</translation>
     </message>
@@ -101016,7 +101343,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Agenda.cpp" line="-83"/>
+        <location filename="../src/app/oficio/Agenda.cpp" line="-84"/>
         <location filename="../src/app/oficio/Cartelera.cpp" line="+1"/>
         <location filename="../src/app/oficio/Nombres.cpp" line="+71"/>
         <source>Falta el nombre.</source>

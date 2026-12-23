@@ -15,7 +15,7 @@
 <context>
     <name>Agenda</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+19"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+21"/>
         <source>%n min tarde</source>
         <translation>
             <numerusform>%n min tarde</numerusform>
@@ -23,7 +23,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+132"/>
+        <location line="+169"/>
         <source>No se puede correr y faltan %n min</source>
         <translation>
             <numerusform>No se puede correr y falta %n min</numerusform>
@@ -34,7 +34,7 @@
 <context>
     <name>AgendaArmar</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+171"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+180"/>
         <source>%n min</source>
         <translation>
             <numerusform>%n min</numerusform>
@@ -190,7 +190,7 @@
 <context>
     <name>Auspiciantes</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Auspiciantes.qml" line="+32"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Auspiciantes.qml" line="+33"/>
         <source>%n vez</source>
         <translation>
             <numerusform>%n vez</numerusform>
@@ -311,9 +311,9 @@
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+125"/>
         <source>%n mensaje(s) nuevo(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n mensaje nuevo</numerusform>
+            <numerusform>%n mensajes nuevos</numerusform>
         </translation>
     </message>
 </context>
@@ -797,7 +797,7 @@
 <context>
     <name>Marco</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/Marco.qml" line="+157"/>
+        <location filename="../src/app/qml/Marco.qml" line="+158"/>
         <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
         <translation>
             <numerusform>Alcanza para ~%n minuto de grabación a este bitrate. ¿Grabar igual?</numerusform>
@@ -1059,7 +1059,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>PanelEventoWeb</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/controls/PanelEventoWeb.qml" line="+269"/>
+        <location filename="../src/app/qml/controls/PanelEventoWeb.qml" line="+277"/>
         <source>%n creada</source>
         <translation>
             <numerusform>%n creada</numerusform>
@@ -1520,7 +1520,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>SalidasPage</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/pages/SalidasPage.qml" line="+87"/>
+        <location filename="../src/app/qml/pages/SalidasPage.qml" line="+88"/>
         <source>Tiene %n destino guardado: ¿qué pasa con él?</source>
         <translation>
             <numerusform>Tiene %n destino guardado: ¿qué pasa con él?</numerusform>
@@ -1664,7 +1664,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>Theme</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/Theme.qml" line="+105"/>
+        <location filename="../src/app/qml/Theme.qml" line="+135"/>
         <source>%n s</source>
         <comment>segundos, abreviado</comment>
         <translation>
@@ -1830,7 +1830,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>YouTubePage</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/pages/YouTubePage.qml" line="+300"/>
+        <location filename="../src/app/qml/pages/YouTubePage.qml" line="+301"/>
         <source>%n vista</source>
         <translation>
             <numerusform>%n vista</numerusform>

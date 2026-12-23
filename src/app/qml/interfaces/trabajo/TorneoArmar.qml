@@ -19,7 +19,7 @@ ScrollView {
     /// El del evento abierto: el torneo se llama igual.
     readonly property string nombreDelTorneo: { const c = Array.from(Studio.configuraciones.lista || []).find(x => x.activa); return c ? c.nombre : "" }
     Component.onCompleted: if (d.t) formato = d.t.formato
-    readonly property var colores: ["#137a3e", "#0f62a8", "#c81e2b", "#ffcf33", "#17202e", "#f4f6f8", "#7a1fa2", "#e8671b", "#5ab4e6", "#7b1526"]
+    readonly property var colores: ["#137a3e", "#0f62a8", "#c81e2b", "#ffcf33", "#17202e", "#f4f6f8", "#7a1fa2", "#e8671b", "#5ab4e6", "#7b1526"] // color fijo: camisetas
 
     component Campo: Row {
         property alias rotulo: r.text

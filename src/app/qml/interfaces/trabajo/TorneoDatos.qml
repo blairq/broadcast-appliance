@@ -40,7 +40,7 @@ QtObject {
     function equipo(id) { return equipos.find(e => e.id === id) || null }
     function nombre(p, lado) { return p[lado + "Texto"] || "" }
     function corto(p, lado) { const e = equipo(p[lado]); return e ? e.sigla || e.nombre : nombre(p, lado) }
-    function color(p, lado) { const e = equipo(p[lado]); return e && e.color ? e.color : lado === "local" ? String(Theme.destacado) : "#17202e" }
+    function color(p, lado) { const e = equipo(p[lado]); return e && e.color ? e.color : lado === "local" ? String(Theme.destacado) : "#17202e" } // color fijo: camisetas
     function tantos(p, lado) { return Number(lado === "local" ? p.tantosLocal : p.tantosVisitante) || 0 }
     /// «2 - 1», «1 - 1 (4 - 3)» con penales, o la hora si todavía no se jugó.
     function cuenta(p) {

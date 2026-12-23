@@ -16,7 +16,7 @@ Bloque {
     readonly property bool deYoutube: !!yt && yt.chatBroadcastId !== ""
     readonly property bool deTwitch: !!tw && tw.chatOn
     readonly property var nombres: ({ youtube: "YouTube", twitch: "Twitch", facebook: "Facebook", room: qsTr("Sala") })
-    readonly property var colores: ({ youtube: "#ff4e45", twitch: "#a970ff", facebook: "#4e8df5" })
+    readonly property var colores: ({ youtube: "#ff4e45", twitch: "#a970ff", facebook: "#4e8df5" }) // color fijo: el de cada plataforma
     /// Subió la lista para leer algo: no se la mueve hasta que vuelva al final.
     property bool leyendo: false
     property int nuevos: 0

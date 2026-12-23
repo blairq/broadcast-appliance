@@ -186,7 +186,7 @@ Bloque {
                     property string tono: ""
                     readonly property int cuantas: raiz.p ? Array.from(raiz.p.tarjetas || []).filter(x => x.lado === lado && x.color === tono).length : 0
                     implicitWidth: 34; implicitHeight: 40; radius: 6
-                    color: tono === "amarilla" ? "#ffd23f" : "#d4212c"
+                    color: tono === "amarilla" ? "#ffd23f" : "#d4212c" // color fijo: las tarjetas
                     border { width: activeFocus || zona.containsMouse ? 2 : 0; color: Theme.text }
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
@@ -194,7 +194,7 @@ Bloque {
                     Accessible.onPressAction: poner()
                     Keys.onReturnPressed: poner()
                     function poner() { raiz.porTarjeta = { lado: lado, color: tono } }
-                    Text { anchors.centerIn: parent; text: tj.cuantas > 0 ? tj.cuantas : "+"; color: tj.tono === "amarilla" ? "#1d1a05" : "#ffffff"; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
+                    Text { anchors.centerIn: parent; text: tj.cuantas > 0 ? tj.cuantas : "+"; color: tj.tono === "amarilla" ? "#1d1a05" : "#ffffff"; font { family: Theme.font; pixelSize: 16; weight: Font.Bold } } // color fijo: las tarjetas
                     MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tj.poner() }
                 }
                 Tarjeta { lado: "local"; tono: "amarilla" }
