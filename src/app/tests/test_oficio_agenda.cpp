@@ -217,16 +217,12 @@ void enElPrograma() {
     m.medianoche = a(14, 0, 0).medianoche;
     const auto alas = [&](int hora, int minuto) { m.ahoraMs = a(14, hora, minuto).ahoraMs; };
     const auto hacer = [&](const char* accion, const json& args) { return ba::app::oficio::hacer(o, d, accion, args, m); };
-<<<<<<< HEAD
-    const auto efectos = [&] { return o.rotulos(o.vista(d, m)); };
-=======
     const auto efectos = [&] { // el nombre de quien habla; la cartelera tiene su prueba
         json r = json::array();
         for (const json& x : o.rotulos(o.vista(d, m)))
             if (x.value("grafico", "").rfind("plugin-", 0) != 0) r.push_back(x);
         return r;
     };
->>>>>>> origin/claude/project-thread-ef9bw1
     alas(8, 0);
     CHECK(hacer("cargar", {{"charlas", json::array({
         {{"titulo", "Una"}, {"quien", "Ana"}, {"cargo", "Arquitecta"}, {"sala", "A"}, {"dia", "2026-05-14"}, {"hora", "09:00"}, {"contacto", "x"}},
@@ -290,8 +286,6 @@ void enElPrograma() {
     CHECK(publica() != antes, "al minuto siguiente, la hora nueva");
 }
 
-<<<<<<< HEAD
-=======
 void enLaImagen() {
     Agenda g;
     CHECK(agenda::enPantalla(agenda::calcular(g.datos, a(14, 9, 0))).is_null(), "sin programa, nada");
@@ -330,7 +324,6 @@ void capitulosDelDia() {
     CHECK(g.hacer("empezar", json::object(), en(9, 30)) && g.hacer("empezar", json::object(), en(10, 0)), "todas");
     CHECK(caps() == "0:00:00 Inicio\n0:15:00 Uno - Ana\n0:45:00 Café\n1:15:00 Tres - Bruno\n", "como los lee YouTube");
 }
->>>>>>> origin/claude/project-thread-ef9bw1
 } // namespace
 
 int main() {
@@ -341,11 +334,8 @@ int main() {
     auspiciantes();
     auspiciantesPorEscena();
     enElPrograma();
-<<<<<<< HEAD
-=======
     enLaImagen();
     capitulosDelDia();
->>>>>>> origin/claude/project-thread-ef9bw1
     std::printf(g_fallos == 0 ? "OK\n" : "%d fallos\n", g_fallos);
     return g_fallos == 0 ? 0 : 1;
 }

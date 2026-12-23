@@ -324,10 +324,7 @@
   }
 
   window.Oficio = {
-<<<<<<< HEAD
-=======
     sola, enlaceSola,
->>>>>>> origin/claude/project-thread-ef9bw1
     h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma, enElMinuto, compartir,
     pagina(que, alPintar) {
       cajas = que; al = alPintar || null;

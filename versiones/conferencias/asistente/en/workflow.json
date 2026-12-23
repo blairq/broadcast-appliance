@@ -195,8 +195,6 @@
           "toca": "\"Link for speakers\", \"Admit\" and, on their card, \"Works well\" or \"Has a problem\".",
           "resultado": "You know who comes through well and who needs help.",
           "comprueba": "The speaker is seen and heard without echo, and their card says \"Ready ✓\"."
-<<<<<<< HEAD
-=======
         },
         {
           "id": "cartelera",
@@ -223,7 +221,6 @@
           "toca": "\"Choose the logo\" and \"Make the badges\".",
           "resultado": "A PDF in the event folder, in name order.",
           "comprueba": "The test sheet fits the badge holder and the name can be read from two metres away. If a name could not be written, the program says which."
->>>>>>> origin/claude/project-thread-ef9bw1
         }
       ]
     },
@@ -454,17 +451,10 @@
             "moderador"
           ],
           "pantalla": "Go live",
-<<<<<<< HEAD
-          "que": "The moderator says when it resumes. When the break starts in the agenda, the card goes on by itself with the time you resume; close the microphones, because the card does not cover the sound. Streaming and recording go on. When the next talk starts, the card comes off by itself.",
-          "toca": "\"Start the break\". For another text, \"Live\" and \"Put the card on\".",
-          "resultado": "People watching from afar know it is a break and when it ends.",
-          "comprueba": "The phone shows the card and the room is not heard. The page shows the time of the next talk."
-=======
           "que": "The moderator says when it resumes. When the break starts in the agenda, the programme scene goes on by itself or, if you did not create it, the card with the time you resume. Close the microphones: neither covers the sound. Streaming and recording go on. When the next talk starts, the earlier picture comes back.",
           "toca": "\"Start the break\". For another text, \"Live\" and \"Put the card on\".",
           "resultado": "People watching from afar know it is a break and when it ends.",
           "comprueba": "The phone shows when you resume and the room is not heard. The page shows the time of the next talk."
->>>>>>> origin/claude/project-thread-ef9bw1
         },
         {
           "id": "transmision_control",
@@ -687,8 +677,6 @@
         {
           "id": "videos",
           "nombre": "Publish each video",
-<<<<<<< HEAD
-=======
           "quien": [
             "productor",
             "operador"
@@ -728,37 +716,15 @@
         {
           "id": "certificados",
           "nombre": "Hand out the certificates",
->>>>>>> origin/claude/project-thread-ef9bw1
           "quien": [
-            "productor",
-            "operador"
+            "productor"
           ],
           "pantalla": "Finish",
-<<<<<<< HEAD
-          "que": "Mark permission on each talk: only those are uploaded, one at a time, with the title and the name of the speaker. It is best to upload them for people with the link only, watch them and only then make them public in YouTube Studio. Paste each link: the page shows it next to the talk.",
-          "toca": "\"Gave permission to publish the video\" on the talk. Then \"Upload to YouTube those with permission\" and the link field.",
-          "resultado": "Someone who wanted one talk finds it without searching eight hours of video.",
-          "comprueba": "On the page, \"Watch again\" shows each video and it opens."
-        },
-        {
-          "id": "material",
-          "nombre": "Publish the slides",
-          "quien": [
-            "productor",
-            "orador"
-          ],
-          "pantalla": "Prepare",
-          "que": "Publish only those with written permission. The others do not appear on the page or in the list of documents.",
-          "toca": "In the talk, \"Gave permission to publish them\"; anything else, in \"Presentations and documents\".",
-          "resultado": "The material sits next to its talk.",
-          "comprueba": "On a phone, those with permission download and no others are visible."
-=======
           "que": "Type who signs and make them: one per person who came in, and one with all of them to print. For speakers it says they gave a talk. Look at two before handing them out.",
           "toca": "\"Who signs the certificates\", \"Make the certificates\" and \"Open the folder\".",
           "resultado": "One PDF per person, ready to attach.",
           "comprueba": "There are as many as people who came in, and each name is written as on the list.",
           "falta": "Emailing them from the program: it needs the organiser's email account. Today they are attached by hand."
->>>>>>> origin/claude/project-thread-ef9bw1
         },
         {
           "id": "informe_auspicio",

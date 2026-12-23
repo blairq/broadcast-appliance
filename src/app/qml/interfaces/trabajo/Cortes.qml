@@ -60,12 +60,9 @@ Bloque {
         spacing: 8
         GlassButton { text: qsTr("Separar todas"); active: enabled; enabled: !Studio.aire.recording && raiz.pendientes.length > 0
                       onClicked: { for (const c of raiz.pendientes) if (!raiz.separar(c)) break } }
-<<<<<<< HEAD
-=======
         GlassButton { visible: !!(Studio.oficio.vista.privado || {}).capitulos; text: qsTr("Copiar los capítulos del día")
                       onClicked: { Studio.copiar(Studio.oficio.vista.privado.capitulos)
                                    Studio.notify(qsTr("Copiados: pegalos en la descripción del video del día."), "ok") } }
->>>>>>> origin/claude/project-thread-ef9bw1
         GlassButton { visible: raiz.cortador.ocupado; text: qsTr("Cancelar"); onClicked: raiz.cortador.cancelar() }
     }
     Flow {

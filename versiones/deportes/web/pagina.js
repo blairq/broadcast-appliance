@@ -11,14 +11,10 @@
     // En una liga hay un solo grupo: su nombre no dice nada.
     const grupos = d.grupos || [], unico = grupos.length === 1;
     for (const g of grupos) for (const p of g.partidos || []) l.push(Object.assign({ donde: unico ? "" : g.nombre }, p));
-<<<<<<< HEAD
-    for (const r of d.rondas || []) for (const p of r.partidos || []) l.push(Object.assign({ donde: r.nombre }, p));
-=======
     for (const r of d.rondas || []) {
       for (const p of r.idas || []) l.push(Object.assign({ donde: llenar(t("%1, ida"), limpio(r.nombre)) }, p));
       for (const p of r.partidos || []) l.push(Object.assign({ donde: p.ida ? llenar(t("%1, vuelta"), limpio(r.nombre)) : r.nombre }, p));
     }
->>>>>>> origin/claude/project-thread-ef9bw1
     if (d.tercero) l.push(Object.assign({ donde: t("Tercer puesto") }, d.tercero));
     return l;
   }
@@ -101,10 +97,7 @@
       h("div.resultado", lado(d, p, "local"),
         h("p.cuenta", va ? [h("b", String(p.tantosLocal)), h("span", { "aria-hidden": "true" }, "–"), h("b", String(p.tantosVisitante))] : h("span.contra", t("vs."))),
         lado(d, p, "visitante")),
-<<<<<<< HEAD
-=======
       p.global && h("p.penales", llenar(t("Global: %1 a %2"), p.global.local, p.global.visitante)),
->>>>>>> origin/claude/project-thread-ef9bw1
       p.penales && h("p.penales", llenar(t("Penales: %1 a %2"), p.penales.local, p.penales.visitante)), autores(e, p), abajo,
       h("p.compartir-linea", compartir(e, linea(d, p) + (limpio(e.nombre) ? ". " + limpio(e.nombre) : ""))));
   }
@@ -153,15 +146,9 @@
     const cuando = a.horarios ? [p.dia && mayuscula(dia(p.dia, true)), p.hora] : [];
     return h("article.cruce" + (p.estado === "en_juego" ? ".jugando" : "") + (esDelSeguido(p) ? ".camino" : "") + ((a.resaltados || []).includes(p.id) ? ".resaltado" : ""),
       fila("local"), p.libre ? h("div.cruce-equipo.a-definir", h("span.cruce-nombre", t("Pasa sin jugar"))) : fila("visitante"),
-<<<<<<< HEAD
-      h("p.cruce-pie", p.estado === "en_juego" ? h("strong", tiempoDe(p))
-        : p.motivo && p.estado !== "final" ? h("strong", limpio(p.motivo))
-        : p.estado === "final" ? (p.libre ? "" : t("Final")) : [p.dia && mayuscula(dia(p.dia, true)), p.hora, limpio(p.lugar)].filter(Boolean).join(", ")));
-=======
       h("p.cruce-pie", p.estado === "en_juego" ? [h("strong", tiempoDe(p)), partes && ". " + partes]
         : p.motivo && p.estado !== "final" ? h("strong", limpio(p.motivo))
         : p.estado === "final" ? (p.libre ? "" : partes || t("Final")) : [partes, ...cuando, limpio(p.lugar)].filter(Boolean).join(", ")));
->>>>>>> origin/claude/project-thread-ef9bw1
   }
 
   // «Centro»: media llave de cada lado y la final en el medio. Solo si es una llave pareja que
@@ -279,18 +266,11 @@
   // La llave se abre en la ronda que se está jugando. Si la persona la movió, queda donde la dejó.
   let arbol = null, donde = null;
   function abrirLlave(e, d) {
-<<<<<<< HEAD
-    const a = document.querySelector(".arbol");
-    if (!a || a === arbol || !a.clientWidth) return;
-    arbol = a;
-    const rondas = (d.rondas || []).filter((r) => (r.partidos || []).length);
-=======
     pintarLlave(d);
     const a = document.querySelector(".arbol");
     if (!a || a === arbol || !a.clientWidth || a.classList.contains("centro")) return;
     arbol = a;
     const rondas = (d.rondas || []).filter((r) => (r.partidos || []).length).slice(Math.max(0, arbolDe(d).desde | 0));
->>>>>>> origin/claude/project-thread-ef9bw1
     let i = rondas.findIndex((r) => r.partidos.some((p) => p.estado === "en_juego"));
     if (i < 0) i = rondas.findIndex((r) => r.partidos.some((p) => p.estado !== "final" && !p.libre));
     const ronda = a.children[i < 0 ? a.children.length - 1 : i];
@@ -301,12 +281,9 @@
     if (donde !== null) a.dataset.movida = "1";
   }
 
-<<<<<<< HEAD
-=======
   let ancho = 0; // al girar el aparato o agrandar la ventana puede entrar la otra forma
   window.addEventListener("resize", () => { clearTimeout(ancho); ancho = setTimeout(repintar, 200); });
 
->>>>>>> origin/claude/project-thread-ef9bw1
   Oficio.pagina({
     cabeza: (e, d) => {
       const de = (d.nombre && limpio(d.nombre) !== limpio(e.nombre)) ? limpio(d.nombre) : "";
