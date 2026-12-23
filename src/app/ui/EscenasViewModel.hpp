@@ -62,6 +62,8 @@ class EscenasViewModel : public QObject {
     }
     void avisarError(const std::string& e) { avisarError(QString::fromStdString(e)); }
     /// El botón de cada escena del editor corta directo (si no, la arma en preview).
+    /// La escena donde va la jugada que se repite (repetirUi).
+    Q_PROPERTY(QString escenaRepeticion READ escenaRepeticion CONSTANT)
     Q_PROPERTY(bool corteDirectoEditor READ corteDirectoEditor WRITE setCorteDirectoEditor NOTIFY ajustesCambio)
     /// Las fuentes con AFV en la salida activa, para enlazar en la vista (afv() es una
     /// llamada: no se reevalúa y el botón no se enteraba de un cambio hecho en otra vista o
@@ -158,6 +160,11 @@ class EscenasViewModel : public QObject {
     /// en la escena «Repetición» (lista para el take). "" (lo que pase después lo dice
     /// `notify`).
     Q_INVOKABLE void repetirUi();
+    /// Lo mismo, y la pone al aire apenas está: para la pantalla de una versión, que no tiene TAKE.
+    /// Volver es pasar a la escena que estaba.
+    Q_INVOKABLE void repetirAlAireUi();
+    static QString escenaRepeticion() { return QString::fromUtf8(kEscenaRepeticion); }
+    static constexpr const char* kEscenaRepeticion = "Repetición";
     /// Lo mismo, para quien necesita el resultado (el MCP: replay_guardar): de la `salida`,
     /// armándolo solo con `armar`. `listo(archivo, error, armada)` en este hilo: error del
     /// motor o «no llegó a escribirse» con archivo vacío; con archivo, el error es el de armar.

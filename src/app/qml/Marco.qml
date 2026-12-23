@@ -482,6 +482,7 @@ ApplicationWindow {
     // --- Dialogos globales -----------------------------------------------------------
     DialogoTransmitir { id: streamDlg; datos: win.transmision }
     ConfirmDialog { id: confirmDlg }
+    AbrePanel { paneles: ({ vivo: streamDlg, salir: { open: () => win.askClose(), close: () => confirmDlg.close() } }) }
     // La app está por cerrarse para que el launcher la reabra (otro evento, actualización):
     // el aviso con la cuenta regresiva, encima de todo y sin poder cerrarlo (Studio.app.reinicio).
     Popup {

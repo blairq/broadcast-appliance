@@ -13,7 +13,7 @@ Rectangle {
     property real padding: 16
     default property alias content: body.data
     radius: Theme.radius
-    color: Theme.velo(0.04)
+    color: Theme.c ? Theme.fondoTarjeta : Theme.velo(0.04)
     border.color: Theme.glassBorder
 
     Text {

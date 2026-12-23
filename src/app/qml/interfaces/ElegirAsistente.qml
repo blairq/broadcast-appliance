@@ -69,6 +69,7 @@ ColumnLayout {
         }
     }
     GlassButton { text: qsTr("Avanzado…"); onClicked: avanzado.open() }
+    AbrePanel { pieza: raiz; paneles: ({ asistente: avanzado }) }
 
     Dialog {
         id: avanzado

@@ -38,6 +38,12 @@ Marco {
     property real forma: 1
     property string temaElegido: ""
     readonly property var tema: temas.find(t => t.id === temaElegido) || temas[0] || null
+    /// Lo mismo, por su id, para el asistente (ui_ir): "" o cuáles hay.
+    function ponerTema(id) {
+        if (!temas.some(t => t.id === id)) return temas.map(t => t.id).join(", ")
+        elegirTema(id)
+        return ""
+    }
     function elegirTema(id) { temaElegido = id; Studio.uiGuardar("equipo.tema", id) }
     Binding { target: Theme; property: "tema"; value: win.tema }
     Binding { target: Theme; property: "forma"; value: win.tema && win.tema.forma !== undefined ? win.tema.forma : win.forma }
@@ -292,6 +298,7 @@ Marco {
                 compact: true
                 text: qsTr("Avanzado…")
                 onClicked: menuAvanzado.popup()
+                AbrePanel { paneles: ({ avanzado: menuAvanzado }) }
                 Menu {
                     id: menuAvanzado
                     ItemsDeMenu {

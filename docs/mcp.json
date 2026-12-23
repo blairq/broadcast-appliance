@@ -20209,7 +20209,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 528
+        "linea": 546
       },
       "roles": [
         "asistente"
@@ -20249,7 +20249,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 500
+        "linea": 518
       },
       "roles": [
         "asistente"
@@ -20275,7 +20275,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 457
+        "linea": 475
       },
       "roles": [
         "asistente"
@@ -20461,7 +20461,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 573
+        "linea": 591
       },
       "roles": [
         "asistente"
@@ -20471,7 +20471,7 @@
       "nombre": "ui_abrir_panel",
       "titulo": "Abrir un panel o diálogo de una página",
       "categoria": "interfaz",
-      "descripcion": "Muestra la página `page` y abre su panel `panel` (el mismo que abre su botón), o lo cierra con panel=\"cerrar\". Paneles: video → superresolucion (redes, placa, modelos, entrenar), entrada_virtual, catalogo (módulos de GStreamer); escenas → efectos (con `fuente`: la elige en el editor de la escena que se edita y muestra su transparencia, borde difuso y sombra); historico → registro (qué se anota en cada evento, disco y retención); guion → las pestañas de la página del evento (guion, padron, publico, orden, web, documentos, eventos). Para mirarlo, capture_ui.",
+      "descripcion": "Muestra la página `page` y abre su panel `panel` (el mismo que abre su botón), o lo cierra con panel=\"cerrar\". Paneles: video → superresolucion (redes, placa, modelos, entrenar), entrada_virtual, catalogo (módulos de GStreamer); escenas → efectos (con `fuente`: la elige en el editor de la escena que se edita y muestra su transparencia, borde difuso y sombra); historico → registro (qué se anota en cada evento, disco y retención); youtube → nuevo_evento; salidas → destino (servidor y clave); guion → las pestañas de la página del evento (guion, padron, publico, orden, web, documentos, eventos). Para mirarlo, capture_ui.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -20504,7 +20504,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 259
+        "linea": 277
       },
       "roles": [
         "asistente"
@@ -20577,7 +20577,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 677
+        "linea": 695
       },
       "roles": [
         "asistente"
@@ -20587,18 +20587,32 @@
       "nombre": "ui_ir",
       "titulo": "Ir a una pantalla de la interfaz por pasos",
       "categoria": "interfaz",
-      "descripcion": "En las versiones con interfaz por pasos (clases, iglesias, deportes…), lleva la ventana al inicio, a la pantalla de trabajo o a un paso de la preparacion.",
+      "descripcion": "En las versiones con interfaz por pasos (clases, iglesias, deportes…), lleva la ventana al inicio, a la pantalla de trabajo o a un paso de la preparacion. Tambien cambia el tema y abre una de sus ventanas. Para mirarlo, capture_ui.",
       "esquema": {
         "type": "object",
         "properties": {
           "donde": {
             "type": "string",
             "description": "`inicio`, `trabajo`, `preparar` o el numero del paso, desde 1. Con uno que no existe, contesta cuales hay."
+          },
+          "tema": {
+            "type": "string",
+            "description": "El tema de colores, por su id. Con uno que no existe, contesta cuales hay."
+          },
+          "abrir": {
+            "type": "string",
+            "enum": [
+              "vivo",
+              "avanzado",
+              "qr_invitados",
+              "anotar",
+              "asistente",
+              "salir",
+              "cerrar"
+            ],
+            "description": "Una ventana de esa pantalla, sin apretar nada adentro: `vivo` (Salir en vivo), `avanzado` (el menu, en la preparacion), `qr_invitados` (donde estan los invitados), `anotar` (donde esta el padron), `asistente` (sus opciones, en el inicio), `salir` (la pregunta al cerrar). `cerrar` las cierra."
           }
-        },
-        "required": [
-          "donde"
-        ]
+        }
       },
       "clase": "ui",
       "hilo": "interfaz",
@@ -20654,7 +20668,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 436
+        "linea": 454
       },
       "roles": [
         "asistente"
@@ -20715,7 +20729,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 310
+        "linea": 328
       },
       "roles": [
         "asistente"
@@ -20764,7 +20778,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 357
+        "linea": 375
       },
       "roles": [
         "asistente"
@@ -32485,7 +32499,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 792
+        "linea": 810
       },
       "roles": [
         "asistente"
@@ -32891,7 +32905,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 638
+        "linea": 656
       },
       "roles": [
         "asistente"
@@ -32995,7 +33009,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpUiTools.cpp",
-        "linea": 754
+        "linea": 772
       },
       "roles": [
         "asistente"

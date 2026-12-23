@@ -102,7 +102,8 @@ void InterfazMcp::notify(const QString& message, const QString& level) { emit st
 audio::ObjetivoLoudness& InterfazMcp::objetivoLoudness() { return studio_.objetivoLoudness(); }
 nlohmann::json InterfazMcp::oficioVer(bool conAcciones) const {
     const OficioViewModel& o = studio_.oficio();
-    nlohmann::json r{{"tipo", o.tipo().toStdString()}, {"vista", o.vistaJson()}};
+    nlohmann::json r{{"tipo", o.tipo().toStdString()}, {"vista", o.vistaJson()},
+                     {"ahoraMs", QDateTime::currentMSecsSinceEpoch()}}; // el reloj de quien mira puede andar corrido
     if (conAcciones) r["acciones"] = o.acciones();
     return r;
 }

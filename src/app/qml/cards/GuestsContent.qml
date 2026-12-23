@@ -21,6 +21,10 @@ Item {
         acceso.conectar(id) // el «conectando» o el error los avisa el modelo
     }
     DialogoQrSala { id: qrDlg }
+    AbrePanel {
+        pieza: tarjeta
+        paneles: ({ qr_invitados: { open: () => qrDlg.show(tarjeta.dirInvitados.local ? "local" : "remote"), close: () => qrDlg.close() } })
+    }
 
     ColumnLayout {
         anchors.fill: parent

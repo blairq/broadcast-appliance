@@ -15,6 +15,7 @@ import "."
 
 Item {
     id: raiz
+    AbrePanel { pieza: raiz; paneles: ({ anotar: altaDlg }) }
 
     readonly property var guionVm: Studio.evento.guionVm
     readonly property var padronVm: Studio.evento.padronVm

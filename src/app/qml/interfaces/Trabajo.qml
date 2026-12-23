@@ -51,6 +51,19 @@ Rectangle {
 
     readonly property var propio: typeof dato.principal === "function" ? dato.principal() : null
     readonly property var volverLamina: dato.principal === "lamina" && hayAnterior ? { texto: qsTr("Lámina anterior"), hace: () => pasarLamina(-1) } : null
+    /// La jugada de nuevo, y después el botón para volver a lo que se veía.
+    readonly property bool repitiendo: Studio.currentScene === Studio.escenas.escenaRepeticion
+    property string antesDeRepetir: ""
+    readonly property var repeticion: repitiendo && antesDeRepetir !== ""
+            ? { texto: qsTr("Volver a %1").arg(antesDeRepetir), icono: "↩", hace: () => Studio.escenas.takeScene(antesDeRepetir) }
+            : { texto: dato.seguir, icono: "↺", hace: repetir }
+    function repetir() {
+        const r = Studio.emision.grabacion.replay
+        if (r && r.activa) { antesDeRepetir = Studio.currentScene; Studio.escenas.repetirAlAireUi(); return }
+        ventana.confirm({ title: qsTr("¿Prender la repetición?"),
+                          text: qsTr("Está apagada. Prendida, el programa guarda siempre los últimos 15 segundos para volver a mostrarlos. Sirve desde la próxima jugada."),
+                          accept: qsTr("Prender"), reject: qsTr("Cancelar"), action: () => Studio.settings.setValue("record.replay", 15) })
+    }
     /// Lo que hace el botón principal ahora: {texto, icono, activo, confirmar, hace, anterior}.
     readonly property var principal: votando && centro === "Votacion"
             ? { texto: qsTr("Cerrar la votación"), icono: "✓", hace: () => Studio.publico.cerrarVotacion() }
@@ -58,7 +71,7 @@ Rectangle {
         : ventana.conGuion && !ventana.enMarcha
             ? { texto: dato.empezar, icono: "▶", hace: () => ventana.avanzar() }
         : dato.principal === "repetir"
-            ? { texto: dato.seguir, icono: "↺", hace: () => Studio.escenas.repetirUi() }
+            ? repeticion
         : dato.principal === "lamina" && faltaLamina
             ? { texto: dato.seguir, icono: "→", hace: () => pasarLamina(1), anterior: volverLamina }
             : { texto: qsTr("Siguiente"), icono: "→", hace: () => ventana.avanzar(), anterior: volverLamina,
