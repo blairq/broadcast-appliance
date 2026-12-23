@@ -116,11 +116,15 @@ std::uint64_t mandar(Par& p, int tareas, int porTarea, int pausaUs, bool* enOrde
         });
         esperar([&] { return p.d->durmiendo(); }, 200);
     }
+    // La última tarea puede seguir en su pausa con todo ya entregado, y usa lo de esta función:
+    // sin esperarla leía memoria que ya no era suya y a veces no terminaba nunca.
+    const auto desp = p.d->cuentas().despertadas - antes.despertadas;
+    p.red->BlockingCall([] {});
     std::lock_guard<std::mutex> l(m);
     bool ok = int(vistos.size()) == total;
     for (int i = 0; ok && i < total; ++i) ok = vistos[size_t(i)] == i;
     *enOrden = ok;
-    return p.d->cuentas().despertadas - antes.despertadas;
+    return desp;
 }
 
 void ordenYTandas() {
