@@ -1732,7 +1732,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>TorneoArmar</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/TorneoArmar.qml" line="+102"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoArmar.qml" line="+124"/>
         <source>%n jugador</source>
         <translation>
             <numerusform>%n jugador</numerusform>
@@ -1740,7 +1740,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+78"/>
+        <location line="+80"/>
         <source>%n partido armado. Los ves en «Resultados».</source>
         <translation>
             <numerusform>%n partido armado. Los ves en «Resultados».</numerusform>
@@ -1757,6 +1757,17 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
     </message>
 </context>
 <context>
+    <name>TorneoCelular</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoCelular.qml" line="+47"/>
+        <source>Que lo lea con la cámara, en el mismo wifi que esta computadora. Sirve una vez y vence en %n minuto.</source>
+        <translation>
+            <numerusform>Que lo lea con la cámara, en el mismo wifi que esta computadora. Sirve una vez y vence en %n minuto.</numerusform>
+            <numerusform>Que lo lea con la cámara, en el mismo wifi que esta computadora. Sirve una vez y vence en %n minutos.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>TorneoCierre</name>
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/TorneoCierre.qml" line="+49"/>
@@ -1764,6 +1775,14 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         <translation>
             <numerusform>Hay %n partido sin resultado</numerusform>
             <numerusform>Hay %n partidos sin resultado</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+29"/>
+        <source>Valla menos vencida: %1, %2 en %n partido</source>
+        <translation>
+            <numerusform>Valla menos vencida: %1, %2 en %n partido</numerusform>
+            <numerusform>Valla menos vencida: %1, %2 en %n partidos</numerusform>
         </translation>
     </message>
 </context>
@@ -2350,7 +2369,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+372"/>
+        <location line="+374"/>
         <source>%1 de %n integrante presente</source>
         <translation>
             <numerusform>%1 de %n integrante presente</numerusform>
