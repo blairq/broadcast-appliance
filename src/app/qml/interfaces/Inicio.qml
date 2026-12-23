@@ -205,7 +205,7 @@ Rectangle {
                         Layout.preferredWidth: 1
                         // Si son pocas, crecen con la ventana.
                         Layout.fillHeight: true
-                        Layout.maximumHeight: grilla.cuantas < 3 ? 300 : implicitHeight * 1.5
+                        Layout.maximumHeight: grilla.cuantas < 3 ? 300 : implicitHeight * (ini.guardados.length === 0 ? 1.8 : 1.5)
                         implicitHeight: grilla.cuantas < 3 ? 176 : parada ? 200 : 136
                         onTocado: ini.crear(texto[0], "plantilla:" + (modelData.carpeta || modelData.nombre))
                         GridLayout {
@@ -237,7 +237,8 @@ Rectangle {
                 }
             }
 
-            Item { Layout.fillHeight: true; Layout.maximumHeight: grilla.cuantas < 3 ? 40 : -1 }
+            // El aire que sobra: arriba de los guardados o, si todavía no hay, abajo de todo.
+            Item { Layout.fillHeight: true; Layout.maximumHeight: ini.guardados.length === 0 ? 16 : grilla.cuantas < 3 ? 40 : -1 }
 
             GridLayout {
                 Layout.fillWidth: true
@@ -400,6 +401,7 @@ Rectangle {
                     }
                 }
             }
+            Item { visible: ini.guardados.length === 0; Layout.fillHeight: true }
         }
     }
 
