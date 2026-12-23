@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es" data-ev="publico">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{titulo}}</title>
+  <meta name="description" content="{{descripcion}}" />
+  <!-- El acto de una escuela: que un buscador no lo muestre. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{titulo}}" />
+  <meta property="og:description" content="{{descripcion}}" />
+  <link rel="stylesheet" href="/evento/_/oficio.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="/evento/_/propio/estilo.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <!-- La página de las familias: la invitación antes, el vivo y cuánto falta para cada uno durante, y el
+       minuto de cada egresado después. Las secciones se llenan solas con lo que se carga en el programa
+       (pagina.js) y las que no tienen nada no se ven. -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/vivo.js" defer></script>
+  <script src="/evento/_/oficio.js" defer></script>
+  <script src="/evento/_/propio/pagina.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido" data-i18n="Saltar al contenido">Saltar al contenido</a>
+  <div class="aviso" data-vivo-si="aviso" data-vivo="aviso" hidden></div>
+
+  <header class="invitacion">
+    <div class="invitacion-texto">
+      <p class="invita" data-parte hidden><span data-caja="invita"></span></p>
+      <h1 data-vivo="nombre">{{titulo}}</h1>
+      <div data-parte hidden><div data-caja="cuando"></div></div>
+      <div class="sin-enlace" data-sin-clave hidden>
+        <p data-i18n="Para ver el acto y los nombres, entrá con el enlace completo que mandó la escuela.">Para ver el acto y los nombres, entrá con el enlace completo que mandó la escuela.</p>
+      </div>
+    </div>
+    <div class="invitacion-dibujo" aria-hidden="true"></div>
+  </header>
+
+  <main id="contenido">
+    <div class="mirar">
+      <section id="vivo" data-vivo-si="vivos" hidden>
+        <h2 data-caja="video"></h2>
+        <div data-vivo="reproductor"></div>
+        <nav class="plataformas" data-vivo="vivos" aria-label="Verlo en cada plataforma" data-i18n-aria-label="Verlo en cada plataforma"></nav>
+      </section>
+      <section id="tuyo" class="tuyo" hidden>
+        <h2 data-i18n="Tu egresado">Tu egresado</h2>
+        <div data-caja="tuyo" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section id="programa" hidden>
+      <h2 data-i18n="El programa">El programa</h2>
+      <div data-caja="programa"></div>
+    </section>
+
+    <section id="egresados" hidden>
+      <h2 data-i18n="Los egresados">Los egresados</h2>
+      <div data-caja="egresados"></div>
+    </section>
+
+    <section id="fotos" hidden>
+      <h2 data-i18n="Las fotos">Las fotos</h2>
+      <div data-caja="fotos"></div>
+    </section>
+
+    <section id="avisos" hidden>
+      <h2 data-i18n="Para tener en cuenta">Para tener en cuenta</h2>
+      <div data-caja="avisos"></div>
+    </section>
+
+    <section id="lugar" hidden>
+      <h2 data-i18n="Dónde es">Dónde es</h2>
+      <div data-caja="lugar"></div>
+    </section>
+
+    <section id="anteriores" hidden>
+      <h2 data-i18n="Actos anteriores">Actos anteriores</h2>
+      <div data-caja="anteriores"></div>
+    </section>
+  </main>
+
+  <footer class="pie"><p data-i18n="Este enlace es para las familias. No lo publiques en redes: hay menores.">Este enlace es para las familias. No lo publiques en redes: hay menores.</p></footer>
+</body>
+</html>
