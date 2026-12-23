@@ -259,42 +259,40 @@
    },
    {
     "banca": "10",
-    "columna": 0,
-    "fila": 1
-   },
-   {
-    "banca": "11",
     "columna": 1,
     "fila": 1
    },
    {
-    "banca": "12",
+    "banca": "11",
     "columna": 2,
     "fila": 1
    },
    {
-    "banca": "13",
+    "banca": "12",
     "columna": 3,
     "fila": 1
    },
    {
-    "banca": "14",
-    "columna": 4,
-    "fila": 1
-   },
-   {
-    "banca": "15",
+    "banca": "13",
     "columna": 5,
     "fila": 1
    },
    {
-    "banca": "P",
+    "banca": "14",
     "columna": 6,
+    "fila": 1
+   },
+   {
+    "banca": "15",
+    "columna": 7,
     "fila": 1
    }
   ],
   "columnas": 9,
   "distribucion": "hemiciclo",
-  "filas": 2
+  "filas": 2,
+  "presidencia": {
+   "banca": "P"
+  }
  }
 }

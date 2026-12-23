@@ -40,6 +40,10 @@ ColumnLayout {
     readonly property bool hayAMano: (r.bancas || []).some(l => l.x !== undefined)
     property bool editando: false
     property bool tocarAbreMicrofono: false
+    /// Solo las bancas, sin la fila de ajustes (la pantalla de trabajo: se acomodan en «Preparar»).
+    property bool simple: false
+    /// El alto que hay: el hemiciclo se achica hasta entrar (0 = el que le salga, con scroll).
+    property real altoMaximo: 0
     readonly property var d: Studio.dcn ? Studio.dcn.estado : ({})
     readonly property bool conCentral: !!(Studio.dcn && Studio.dcn.conectada)
     readonly property var sr: Studio.sesionRemota
@@ -125,7 +129,7 @@ ColumnLayout {
     // --- Cabecera --------------------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
-        visible: !rec.sinNadie
+        visible: !rec.sinNadie && !rec.simple
         spacing: 8
         ComboBox {
             id: dist
@@ -232,8 +236,11 @@ ColumnLayout {
         readonly property point corrido: arrastre.active ? arrastre.activeTranslation : Qt.point(0, 0)
         readonly property bool arrastrando: arrastre.active
         signal soltada()
-        // Chica (hemiciclo de una sala grande): la cara, el número y lo que pasa; sin nombre.
+        // Chica (hemiciclo de una sala grande): la cara si entra, el número y abajo el apellido o
+        // lo que pasa.
         readonly property bool chica: !ancha && width < 104
+        readonly property string loQuePasa: micAbierto ? qsTr("● AIRE") : esperando ? qsTr("ESPERA")
+            : turnoCcu > 0 ? qsTr("pidió %1").arg(turnoCcu) : turno > 0 ? "#" + turno : ""
         // Lo que pasa en la banca, ya cruzado por el modelo (asamblea/RecintoModel).
         readonly property var i: l && l.integrante ? l.integrante : null
         readonly property bool alAire: !!l && !!l.alAire
@@ -268,7 +275,7 @@ ColumnLayout {
                     visible: celda.i !== null; color: rec.colorBloque(celda.i ? celda.i.bloque : "") }
         RowLayout {
             anchors { fill: parent; leftMargin: 8; rightMargin: 5; topMargin: 4; bottomMargin: 4 }
-            visible: celda.l !== null
+            visible: celda.l !== null && !celda.chica
             spacing: 6
             // La cara.
             Rectangle {
@@ -325,6 +332,37 @@ ColumnLayout {
                        // La toma es de la banca (también de una vacía).
                        text: celda.l && celda.l.toma ? "🎥 " + celda.l.toma.posicion : qsTr("sin toma")
                        color: celda.l && celda.l.toma ? Theme.textDim : Theme.amber }
+            }
+        }
+        Item {
+            anchors { fill: parent; leftMargin: 7; rightMargin: 4; topMargin: 3; bottomMargin: 3 }
+            visible: celda.l !== null && celda.chica
+            readonly property bool conCara: celda.i !== null && celda.width >= 72
+            Rectangle {
+                id: caraChica
+                visible: parent.conCara
+                width: Math.min(parent.height - 16, parent.width - 26); height: width; radius: 5
+                color: Theme.velo(0.08); clip: true
+                border { width: celda.conectado ? 2 : 0; color: celda.habilitado ? Theme.ok : Theme.amber }
+                Image { anchors { fill: parent; margins: parent.border.width } source: parent.visible ? celda.fotoCara : ""
+                        fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false }
+                Text { anchors.centerIn: parent; visible: celda.fotoCara === ""; color: Theme.textFaint; font.pixelSize: 13
+                       text: celda.i ? celda.i.nombre.split(" ").map(p => p.charAt(0)).slice(0, 2).join("") : "" }
+            }
+            Text {
+                anchors { right: parent.right; left: parent.conCara ? caraChica.right : parent.left; top: parent.top; bottom: pieChica.top }
+                horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                text: celda.l ? celda.l.banca : ""
+                color: Theme.text; font { pixelSize: parent.conCara ? 14 : 17; weight: Font.Black }
+            }
+            Text {
+                id: pieChica
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: 14
+                horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+                text: celda.loQuePasa !== "" ? celda.loQuePasa : celda.i ? celda.i.nombre.trim().split(" ").pop() : ""
+                color: celda.micAbierto ? "white" : celda.loQuePasa !== "" ? Theme.amber : celda.conectado ? Theme.ok : Theme.textDim
+                font { pixelSize: 10; weight: celda.loQuePasa !== "" ? Font.Black : Font.Normal }
             }
         }
         MouseArea {
@@ -410,7 +448,9 @@ ColumnLayout {
         // menos la diagonal de una tarjeta, si no se pisan en las diagonales.
         readonly property real kCols: 1.4 * Math.max(1, rec.columnas) / Math.PI
         readonly property real kFila: 1.32
-        readonly property real cw: Math.max(52, Math.min(120, (width - 8) / (2 * (kCols + kFila * Math.max(0, rec.filas - 1)) + 1)))
+        readonly property real arcos: Math.max(kCols, 1.4) + kFila * Math.max(0, rec.filas - 1)
+        readonly property real cwAlto: rec.altoMaximo > 0 ? (rec.altoMaximo - 50) / (arcos + 0.45 + (rec.pres ? 0.9 : 0)) : 120
+        readonly property real cw: Math.max(rec.simple ? 42 : 52, Math.min(120, cwAlto, (width - 8) / (2 * (kCols + kFila * Math.max(0, rec.filas - 1)) + 1)))
         readonly property real ch: cw * 0.9
         readonly property real r0: Math.max(cw * kCols, cw * 1.4)
         readonly property real paso: cw * kFila
