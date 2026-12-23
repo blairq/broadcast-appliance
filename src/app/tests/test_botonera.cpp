@@ -692,7 +692,7 @@ int main(int argc, char** argv) {
         ac.ganchos().oficioTiene = [](const std::string& a) { return a == "marcar"; };
         CHECK(ac.resolver("oficio_siguiente").contains("error"), "lo que ese oficio no hace no se ofrece");
         CHECK(ac.asignar("Ctrl+Shift+F8", "oficio_marcar", false).empty() && ac.tecla("Ctrl+Shift+F8").empty() &&
-                  herramienta == "oficio" && args == json{{"accion", "marcar"}},
+                  herramienta == "oficio" && args.value("accion", "") == "marcar" && args.size() == 1,
               "la tecla marca el momento");
     }
 
