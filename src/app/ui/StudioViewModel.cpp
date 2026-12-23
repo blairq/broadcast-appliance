@@ -46,6 +46,8 @@
 #include "graficos/Vinculos.hpp"
 #include "medios/Playlist.hpp"
 #include "modulos/Modulos.hpp"
+#include "oficio/Cortador.hpp"
+#include "platform/Herramientas.hpp"
 #include "platform/Paths.hpp"
 #include "programa/Programa.hpp"
 #include "sala/Teleprompter.hpp"
@@ -530,6 +532,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
         .rotulador = rotulador_.get()});
     marca("oficio");
+    cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()));
     // Quien entra a la sala tiene que saber enseguida que se graba o se transmite.
     connect(aire_.get(), &EstadoAireViewModel::aireChanged, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     // Lo que sabe el resto del sistema y es público, para la página del evento. Cada cosa
@@ -1432,6 +1435,7 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     return m;
 }
 QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
+QObject* StudioViewModel::cortadorQml() const { return cortador_.get(); }
 QObject* StudioViewModel::medios() const { return medios_.get(); }
 QObject* StudioViewModel::carruseles() const { return carruseles_.get(); }
 QObject* StudioViewModel::registro() const { return registro_.get(); }
