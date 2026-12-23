@@ -262,6 +262,23 @@ std::string Configuraciones::nombreValido(const std::string& n) {
 
 std::string Configuraciones::activa() const { return ba::platform::configActiva(datos()); }
 
+namespace {
+/// La que arma el programa la primera vez, mientras nadie haya hecho nada en ella: ni un evento
+/// (la jornada del día la crea el programa solo) ni una grabación.
+bool nadieLaUso(const fs::path& conf) {
+    const auto conAlgo = [](const fs::path& d) {
+        std::error_code ec;
+        return fs::is_directory(d, ec) && !fs::is_empty(d, ec);
+    };
+    if (conAlgo(conf / "Recordings")) return false;
+    const fs::path eventos = conf / "Eventos";
+    if (!conAlgo(eventos)) return true;
+    for (const evento::Ficha& f : evento::EventoStore(eventos).listar())
+        if (!f.datos.automatico || f.bloques > 0 || conAlgo(eventos / deU8(f.carpeta) / "Grabaciones")) return false;
+    return true;
+}
+} // namespace
+
 json Configuraciones::listar() const {
     json out = json::array();
     std::error_code ec;
@@ -270,12 +287,7 @@ json Configuraciones::listar() const {
         const std::string n = aU8(e.path().filename());
         if (!e.is_directory() || n.empty() || n[0] == '.') continue;
         const json meta = leerJson(e.path() / "configuracion.json");
-        // El que arma el programa la primera vez, mientras nadie le haya hecho un evento (se
-        // cuentan los guiones: la carpeta puede tener ya lo interno, como .objetos).
-        std::error_code ecEventos;
-        const fs::path eventos = e.path() / "Eventos";
-        const bool sinUsar = !meta.contains("desde") &&
-                             (!fs::is_directory(eventos, ecEventos) || evento::EventoStore(eventos).listar().empty());
+        const bool sinUsar = !meta.contains("desde") && nadieLaUso(e.path());
         out.push_back({{"nombre", n},
                        {"sin_usar", sinUsar},
                        {"activa", n == act},
