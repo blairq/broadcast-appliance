@@ -1305,6 +1305,8 @@ void McpService::registerVideoTools() {
             "- `cuadros_tarde_60s`: los cuadros que llegaron al compositor después de su plazo en el último minuto (y por "
             "entrada). Tiene que ser 0: si aparecen, esa entrada tiembla más de lo que pide (se nota como un tironcito); "
             "la latencia sube sola si lo sostiene, o subí video.margenComposicionMs.\n"
+            "- `cuadros_perdidos_60s`: los que la composición del programa descartó sin mostrar en el último minuto, en total y "
+            "por entrada. Tiene que ser 0: si aparecen, esa entrada se ve a los saltos.\n"
             "Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el desfase entre dos "
             "cámaras de verdad: video_sincronia.");
         t.inputSchema = {{"type", "object"},

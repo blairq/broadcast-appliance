@@ -39348,6 +39348,11 @@ Elegí otra cosa en Salidas → Pantallas.</source>
         <translation>опоздание %1</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>%1 perdidos</source>
+        <translation>потеряно %1</translation>
+    </message>
+    <message>
         <location line="+9"/>
         <source>Sala</source>
         <translation>Зал</translation>
@@ -39419,6 +39424,20 @@ Elegí otra cosa en Salidas → Pantallas.</source>
             <numerusform>%n опоздавший кадр за последнюю минуту</numerusform>
             <numerusform>%n опоздавших кадра за последнюю минуту</numerusform>
             <numerusform>%n опоздавших кадров за последнюю минуту</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ningún cuadro perdido (último minuto)</source>
+        <translation>Потерянных кадров нет (последняя минута)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n cuadro perdido en el último minuto</source>
+        <translation>
+            <numerusform>%n потерянный кадр за последнюю минуту</numerusform>
+            <numerusform>%n потерянных кадра за последнюю минуту</numerusform>
+            <numerusform>%n потерянных кадров за последнюю минуту</numerusform>
         </translation>
     </message>
     <message>
@@ -81635,6 +81654,7 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
 - `margen_ms` (lo que suma el compositor de video arriba: 5 ms de fábrica, video.margenComposicionMs; el temblor de cada entrada ya va en lo que pide) y `tope_ms` (más que esto no arrastra: va con su propia demora). `tope_ms` lo cambia (-1 = automático, 250 ms); se guarda con el evento. `baja_latencia: true` es el modo baja latencia del evento: el tope en `baja_latencia_ms` (110 de fábrica, estudio.bajaLatenciaMs); las que lo pasan (una cámara IP) quedan con su propia demora, informada en `retraso_propio_ms`.
 - `oido`: los buses de oído (retornos de los invitados, escucha en vivo) esperan `latencia_ms` fijos, no la del estudio; `no_entran` son las entradas cuyo audio llega más tarde (no se oyen ahí). Cada entrada trae `entra_al_oido`.
 - `cuadros_tarde_60s`: los cuadros que llegaron al compositor después de su plazo en el último minuto (y por entrada). Tiene que ser 0: si aparecen, esa entrada tiembla más de lo que pide (se nota como un tironcito); la latencia sube sola si lo sostiene, o subí video.margenComposicionMs.
+- `cuadros_perdidos_60s`: los que la composición del programa descartó sin mostrar en el último minuto, en total y por entrada. Tiene que ser 0: si aparecen, esa entrada se ve a los saltos.
 Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el desfase entre dos cámaras de verdad: video_sincronia.</source>
         <translation>Состояние синхронизации. Все СИНХРОНИЗИРОВАННЫЕ входы (класс «sala»: камеры, карты захвата, микрофоны зала) выходят выровненными между собой и со звуком: студия ждёт самый медленный. Возвращает:
 - `latencia_ms`: ЗАФИКСИРОВАННАЯ задержка, которую используют все выходы. В эфире только растёт (если запрос держится 2 с); снижается сама, когда в эфире ничего нет, или с `bajar: true` (снижение в эфире сдвигает шкалу времени выходов: скачок). `objetivo_ms` — то, что запрашивается сейчас; `puede_bajarse` — есть ли ожидающее снижение.
@@ -81643,6 +81663,7 @@ Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el 
 - `margen_ms` (что добавляет видеокомпозитор сверху: 5 мс по умолчанию, video.margenComposicionMs; дрожание каждого входа уже учтено в его запросе) и `tope_ms` (больше этого не утягивает: идёт со своей задержкой). `tope_ms` меняет его (-1 = автоматически, 250 мс); сохраняется с мероприятием. `baja_latencia: true` — режим низкой задержки мероприятия: лимит в `baja_latencia_ms` (110 по умолчанию, estudio.bajaLatenciaMs); те, что его превышают (IP-камера), остаются со своей задержкой, указанной в `retraso_propio_ms`.
 - `oido`: шины прослушивания (контрольные выходы гостей, прослушивание в реальном времени) ждут фиксированные `latencia_ms`, а не задержку студии; `no_entran` — входы, звук которых приходит позже (там их не слышно). У каждого входа есть `entra_al_oido`.
 - `cuadros_tarde_60s`: кадры, пришедшие в композитор после своего срока за последнюю минуту (и по входам). Должно быть 0: если они появляются, этот вход дрожит больше, чем запрашивает (заметно как небольшой рывок); задержка сама растёт, если это продолжается, или поднимите video.margenComposicionMs.
+- `cuadros_perdidos_60s`: кадры, которые композиция программы отбросила, не показав, за последнюю минуту, всего и по входам. Должно быть 0: если они появляются, изображение этого входа дёргается.
 Чтобы увидеть, куда уходит время входа: tiempos_pipeline. Чтобы измерить расхождение двух реальных камер: video_sincronia.</translation>
     </message>
     <message>

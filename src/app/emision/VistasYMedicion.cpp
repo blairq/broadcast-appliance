@@ -587,8 +587,15 @@ json VistasYMedicion::latenciaEstudio() const {
         }
     out["cuadros_tarde_60s"] = tarde;
     out["cuadros_tarde_por_entrada"] = porEntrada;
+    // Los que la composición del programa tiró sin mostrar (llegaron de a muchos y su cola se llenó).
+    const json programa = foto ? foto->value("video", json::object()).value("programa", json::object()) : json::object();
+    const json perdidos = programa.value("cuadros_perdidos_60s", json::object());
+    int perdidosTotal = 0;
+    for (const auto& [id, n] : perdidos.items()) perdidosTotal += n.get<int>();
+    out["cuadros_perdidos_60s"] = perdidosTotal;
     for (auto& e : out["entradas"]) {
         e["cuadros_tarde_60s"] = porEntrada.value(e.value("entrada", std::string()), 0);
+        e["cuadros_perdidos_60s"] = perdidos.value(e.value("entrada", std::string()), 0);
         if (const auto i = mostrado.find(e.value("entrada", std::string())); i != mostrado.end()) e["mostrado"] = *i;
     }
     return out;
