@@ -8,6 +8,7 @@
 //
 // De a uno por vez y en otro proceso. La grabación original no se toca y nada se pisa: se escribe
 // con otro nombre y recién al terminar bien queda con el suyo, en la carpeta «Charlas» de al lado.
+// El disco (que puede ser uno USB dormido) se toca en un hilo aparte, nunca en el de la interfaz.
 // ============================================================================
 #pragma once
 
@@ -15,6 +16,7 @@
 #include <QPointer>
 #include <QProcess>
 #include <QStringList>
+#include <QThreadPool>
 #include <QVariantMap>
 
 #include <deque>
@@ -40,7 +42,8 @@ class Cortador : public QObject {
     QVariantMap trabajos() const { return trabajos_; }
     bool ocupado() const { return !cola_.empty(); }
 
-    /// Pone un corte en la cola. "" o el error. `id` es de quien llama (el de la charla).
+    /// Pone un corte en la cola. "" o el error del pedido; lo que falle después (que no esté el
+    /// archivo, por ejemplo) queda en `trabajos`. `id` es de quien llama (el de la charla).
     Q_INVOKABLE QString cortar(const QString& id, const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& titulo);
     /// Para lo que se está cortando y vacía la cola; lo ya cortado queda.
     Q_INVOKABLE void cancelar();
@@ -51,17 +54,21 @@ class Cortador : public QObject {
 
    private:
     struct Pedido {
-        QString id, archivo, salida;
+        QString id, archivo, titulo, salida;
         qint64 desde = 0, hasta = 0;
     };
     void seguir();
-    void terminar(const QString& error);
+    void arrancar();
+    void cerrar(const QString& error);
+    void terminar(const QString& ruta, const QString& error);
     void anotar(const QString& id, const QString& estado, const QString& ruta = {}, const QString& error = {});
 
     QString ffmpeg_;
     std::deque<Pedido> cola_; ///< el primero es el que se está cortando
     QPointer<QProcess> proceso_;
     QVariantMap trabajos_;
+    bool cancelado_ = false; ///< el que se está cortando ya no va
+    QThreadPool fondo_;      ///< un hilo: lo del disco, en orden; se espera al irse
 };
 
 } // namespace ba::app::oficio

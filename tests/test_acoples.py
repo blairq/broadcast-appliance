@@ -70,6 +70,8 @@ DEUDA_CPP = {
     "net/Descargas.cpp|bloqueante": 5,
     "net/Descargas.cpp|disco": 7,
     "net/Descargas.cpp|red": 2,
+    # El destructor espera a que se borre un video a medio cortar: solo al cerrar el programa.
+    "oficio/Cortador.cpp|bloqueante": 1,
     "plugins/Plugins.cpp|disco": 50,
     "plugins/Plugins.cpp|motor": 7,
     "plugins/Plugins.cpp|runtime": 2,

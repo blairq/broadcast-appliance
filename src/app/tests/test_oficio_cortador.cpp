@@ -52,7 +52,10 @@ void errores() {
     const QString grabacion = d.filePath("dia1.mkv");
     CHECK(!Cortador("").cortar("c1", grabacion, 0, 5, "Una").isEmpty(), "sin ffmpeg");
     Cortador c("/no/existe/ffmpeg");
-    CHECK(!c.cortar("c1", grabacion, 0, 5, "Una").isEmpty() && c.trabajos().isEmpty(), "sin la grabación");
+    CHECK(!c.cortar("c1", "", 0, 5, "Una").isEmpty() && c.trabajos().isEmpty(), "una charla que no se grabó");
+    CHECK(c.cortar("c1", grabacion, 0, 5, "Una").isEmpty(), "el archivo se busca aparte");
+    esperar(c);
+    CHECK(estado(c, "c1") == "error" && !c.trabajos()["c1"].toMap()["error"].toString().isEmpty(), "sin la grabación, lo dice");
     QFile f(grabacion);
     CHECK(f.open(QIODevice::WriteOnly) && f.write("x") == 1, "una grabación");
     f.close();
@@ -79,6 +82,11 @@ void deVerdad(const QString& ffmpeg) {
     CHECK(QFileInfo(una).size() > 0 && QFileInfo(una).size() < antes / 2, "solo su parte");
     CHECK(QDir(QFileInfo(una).path()).entryList(QDir::Files).size() == 2, "no queda nada a medio hacer");
     CHECK(QFileInfo(grabacion).size() == antes, "la grabación queda como estaba");
+    CHECK(c.cortar("c3", grabacion, 5, 9, "Tres").isEmpty() && c.cortar("c4", grabacion, 5, 9, "Cuatro").isEmpty(), "dos más");
+    c.cancelar();
+    esperar(c);
+    CHECK(estado(c, "c3") == "error" && estado(c, "c4").isEmpty(), "cancelar para una y saca la otra");
+    CHECK(QDir(QFileInfo(una).path()).entryList(QDir::Files).size() == 2, "y no deja nada a medio hacer");
 }
 } // namespace
 
