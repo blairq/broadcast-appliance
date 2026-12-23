@@ -391,6 +391,11 @@ void secreta_de_verdad() {
     misma.cerrar(3000);
     CHECK(votosDe(misma.estado()["resultado"], "En contra") == 1 && misma.estado()["resultado"][1]["peso"] == 30,
           "con la clave vuelve entero, con su peso");
+    // Los coeficientes los conocen todos: «en contra, 30» sería decir «fue Dino».
+    const json afuera = misma.estadoPublico("", "");
+    CHECK(votosDe(afuera["resultado"], "En contra") == 1 && !afuera["resultado"][1].contains("peso") && !afuera["resultado"][0].contains("peso"),
+          "con pocos votos, el peso no sale a los teléfonos ni a la pantalla");
+    CHECK(afuera["pesoReservado"] == true && misma.estado()["pesoReservado"] == true, "y se dice que está reservado");
     const json guardada = misma.historial()[0];
     for (const json& q : guardada["quienes"]) CHECK(!q.contains("opcion"), "el historial dice quién, no qué");
 }

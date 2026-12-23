@@ -49,15 +49,6 @@ QtObject {
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
-    property QtObject plugins: QtObject {
-        property var lista: []
-        property var valores: ({})
-        property var tarjetasVideo: []
-        signal respuesta(string id, string control, string texto, bool ok)
-        function copiarEjemplo(ejemplo, id) { studio.anotar("plugin:copiar:" + id); return true }
-        function prender(id, si) { studio.anotar("plugin:" + id + ":" + si) }
-        function controlUi(id, control, args) { studio.anotar("plugin:" + id + ":" + control + ":" + args) }
-    }
     property QtObject cortador: QtObject {
         property var trabajos: ({})
         property bool ocupado: false
@@ -143,6 +134,23 @@ QtObject {
         function setValor(f, c, v) { studio.anotar("valor:" + c + "=" + v) }
         function disparar(f, r) { studio.anotar("disparar:" + f); return "" }
         function ocultar(f) { studio.anotar("ocultar:" + f); return "" }
+    }
+    property QtObject plugins: QtObject {
+        signal cambio()
+        signal valoresCambio(string id)
+        signal respuesta(string id, string control, string texto, bool ok)
+        property var lista: []
+        property var valores: ({})
+        property var respuestas: ({}) ///< «id/control»: los valores con los que contesta
+        function copiarEjemplo(ejemplo, id) { lista = lista.concat([{ id: id, estado: "apagado" }]); cambio(); return true }
+        function prender(id, si) { lista = lista.map(x => x.id === id ? Object.assign({}, x, { estado: si ? "corriendo" : "apagado" }) : x); cambio() }
+        function controlUi(id, control, args) {
+            studio.anotar("plugin:" + id + ":" + control + ":" + args)
+            const v = respuestas[id + "/" + control]
+            if (!v) return
+            valores = Object.assign({}, valores, { [id]: v })
+            valoresCambio(id)
+        }
     }
     property QtObject carruseles: QtObject {
         property var laminas: []
