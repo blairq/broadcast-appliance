@@ -266,6 +266,66 @@
     </message>
 </context>
 <context>
+    <name>ClaseAsistencia</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseAsistencia.qml" line="+45"/>
+        <source>Se sumaron %n alumno a la lista</source>
+        <translation>
+            <numerusform>Se sumó %n alumno a la lista</numerusform>
+            <numerusform>Se sumaron %n alumnos a la lista</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ClaseCierre</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseCierre.qml" line="+61"/>
+        <source>La página tiene los temas y %n material. Funciona mientras esta computadora esté prendida y conectada.</source>
+        <translation>
+            <numerusform>La página tiene los temas y %n material. Funciona mientras esta computadora esté prendida y conectada.</numerusform>
+            <numerusform>La página tiene los temas y %n materiales. Funciona mientras esta computadora esté prendida y conectada.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ClaseListo</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseListo.qml" line="+33"/>
+        <source>La lista tiene %n alumno</source>
+        <translation>
+            <numerusform>La lista tiene %n alumno</numerusform>
+            <numerusform>La lista tiene %n alumnos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Hay %n material cargado</source>
+        <translation>
+            <numerusform>Hay %n material cargado</numerusform>
+            <numerusform>Hay %n materiales cargados</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Queda lugar para %n minuto. Borrá clases viejas en «Preparar».</source>
+        <translation>
+            <numerusform>Queda lugar para %n minuto. Borrá clases viejas en «Preparar».</numerusform>
+            <numerusform>Queda lugar para %n minutos. Borrá clases viejas en «Preparar».</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ClaseMando</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseMando.qml" line="+103"/>
+        <source>%n min</source>
+        <translation>
+            <numerusform>%n min</numerusform>
+            <numerusform>%n min</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ConferencePage</name>
     <message numerus="yes">
         <location filename="../src/app/qml/pages/ConferencePage.qml" line="+237"/>
