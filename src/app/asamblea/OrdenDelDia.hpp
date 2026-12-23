@@ -111,6 +111,8 @@ class OrdenDelDia : public QObject {
     void guardar() const;
     void publicar();
     void cerrarTramo(std::int64_t ahora);
+    /// El punto deja de tratarse: se anota hasta cuándo. Uno puede tratarse en dos ratos (`veces`).
+    static void dejar(json& p, std::int64_t ahora);
     std::filesystem::path archivo_;
     control::BusEventos& bus_;
     json puntos_ = json::array();

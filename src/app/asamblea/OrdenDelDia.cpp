@@ -210,7 +210,7 @@ json OrdenDelDia::publicos(bool terminada) const {
         } else if (p.value("resultado_reservado", false)) {
             p["resultado"] = "";
         }
-        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "fin_ms"}) p.erase(k);
+        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "fin_ms", "veces"}) p.erase(k);
         l.push_back(std::move(p));
     }
     return l;
@@ -227,6 +227,11 @@ json OrdenDelDia::actualPublico() const {
     return a.value("reservado", false) ? json::object() : a;
 }
 
+void OrdenDelDia::dejar(json& p, std::int64_t ahora) {
+    p["fin_ms"] = ahora;
+    if (p.contains("veces") && !p["veces"].empty()) p["veces"].back()["hasta"] = ahora;
+}
+
 std::string OrdenDelDia::punto(int n, const std::string& estado, const std::string& resultado) {
     if (!kEstados.count(estado)) return ba::i18n::traducir("asamblea", "estado: pendiente, en_tratamiento, tratado, votado, comision o retirado");
     json* p = nullptr;
@@ -239,8 +244,12 @@ std::string OrdenDelDia::punto(int n, const std::string& estado, const std::stri
         for (auto& x : puntos_)
             if (&x != p && x.value("estado", std::string()) == "en_tratamiento") {
                 x["estado"] = x.value("resultado", std::string()).empty() ? "tratado" : "votado";
-                x["fin_ms"] = ahora;
+                dejar(x, ahora);
             }
+        if (p->value("estado", std::string()) != "en_tratamiento") {
+            (*p)["veces"].push_back({{"desde", ahora}, {"hasta", 0}});
+            (*p)["fin_ms"] = 0;
+        }
         const bool primera = p->value("inicio_ms", 0LL) == 0;
         if (primera) (*p)["inicio_ms"] = ahora;
         if (reserva_) {
@@ -260,7 +269,7 @@ std::string OrdenDelDia::punto(int n, const std::string& estado, const std::stri
             enCurso_ = sigue;
         }
     } else if (p->value("estado", std::string()) == "en_tratamiento") {
-        (*p)["fin_ms"] = ahora;
+        dejar(*p, ahora);
     }
     (*p)["estado"] = estado;
     // Lo que se decide en reserva sobre otro punto tampoco es público.
@@ -398,8 +407,12 @@ std::string OrdenDelDia::anexoActa(const json& remotos) const {
             std::string dur = "—";
             const std::int64_t ini = p.value("inicio_ms", 0LL), fin = p.value("fin_ms", 0LL);
             if (ini > 0) {
-                const std::int64_t hasta = fin > 0 ? fin : ahoraMs();
-                dur = QDateTime::fromMSecsSinceEpoch(ini).toString("HH:mm").toStdString() + " (" + mmss((hasta - ini) / 1000) + ")";
+                std::int64_t total = 0;
+                for (const auto& v : p.value("veces", json::array({{{"desde", ini}, {"hasta", fin}}}))) {
+                    const std::int64_t hasta = v.value("hasta", 0LL);
+                    total += (hasta > 0 ? hasta : ahoraMs()) - v.value("desde", 0LL);
+                }
+                dur = QDateTime::fromMSecsSinceEpoch(ini).toString("HH:mm").toStdString() + " (" + mmss(total / 1000) + ")";
             }
             // El estado se guarda como clave; al acta va su etiqueta.
             std::string est = p.value("estado", std::string());
@@ -452,7 +465,7 @@ void OrdenDelDia::volverAlComienzo() {
         p["estado"] = "pendiente";
         p["inicio_ms"] = p["fin_ms"] = 0;
         p["resultado"] = "";
-        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion"}) p.erase(k);
+        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "veces"}) p.erase(k);
     }
     reserva_ = false;
     tramos_ = json::array();

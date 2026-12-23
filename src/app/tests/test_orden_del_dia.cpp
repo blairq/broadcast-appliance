@@ -96,6 +96,14 @@ int main(int argc, char** argv) {
     od.dejarSinTratar();
     CHECK(od.puntos().size() == 1 && od.puntos()[0]["titulo"] == "Dos" && od.puntos()[0]["n"] == 1 && od.puntos()[0]["estado"] == "pendiente",
           "para la próxima, solo lo que quedó sin tratar, desde el 1");
+    // Un punto que se deja y se retoma: cada rato con su hora.
+    od.cargar("1. A\n2. B", &n);
+    od.punto(1, "en_tratamiento", "");
+    od.punto(2, "en_tratamiento", "");
+    od.punto(1, "en_tratamiento", "");
+    CHECK(od.puntos()[0]["veces"].size() == 2 && od.puntos()[0]["veces"][0].value("hasta", 0LL) > 0 && od.puntos()[0]["veces"][1]["hasta"] == 0 &&
+              od.puntos()[0]["fin_ms"] == 0 && !od.publicos(false)[0].contains("veces"),
+          "retomado: dos ratos, el segundo abierto");
     // Sesión reservada: de lo que se trató no sale nada, ni durante ni después.
     od.cargar("1. Público\n2. Reservado\n3. Empieza en reserva\n4. Otro", &n);
     od.punto(2, "en_tratamiento", "");
