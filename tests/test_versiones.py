@@ -40,6 +40,30 @@ def _piezas(interfaz):
     return re.findall(r'que: "([^"]+)"', (INTERFACES / f"{interfaz}.qml").read_text(encoding="utf-8"))
 
 
+def test_nombre_en_las_propiedades_del_exe(tmp_path):
+    """Los .rc salen solo con ASCII afuera de los comentarios: llvm-rc corta con una ñ en UTF-8."""
+    for d in ("assets", "cmake", "src", "versiones"):
+        (tmp_path / d).symlink_to(RAIZ / d)
+    (tmp_path / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.22)\nproject(v NONE)\n"
+        f'set(BA_VERSION_ARCHIVO "{RAIZ}/versiones/senaletica/version.json")\n'
+        "include(cmake/BaVersion.cmake)\n"
+        'ba_version_rc("${CMAKE_SOURCE_DIR}/src/launcher/BroadcastAppliance.rc" _a)\n'
+        'ba_version_rc("${CMAKE_SOURCE_DIR}/src/app/ba-app.rc" _b)\n',
+        encoding="utf-8",
+    )
+    r = subprocess.run(["cmake", "-S", tmp_path, "-B", tmp_path / "b"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    nombre = json.loads((RAIZ / "versiones/senaletica/version.json").read_text(encoding="utf-8"))["nombre"]
+    assert not nombre.isascii()
+    for rc in ("BroadcastAppliance.rc", "ba-app.rc"):
+        lineas = (tmp_path / "b/generado" / rc).read_text(encoding="utf-8").splitlines()
+        codigo = "\n".join(l.split("//")[0] for l in lineas)
+        assert codigo.isascii(), rc
+        producto = re.search(r'"ProductName",\s*L"([^"]*)"', codigo).group(1)
+        assert re.sub(r"\\x([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), producto) == nombre
+
+
 @pytest.mark.parametrize("nombre", TODAS)
 def test_cmake_la_acepta(nombre, tmp_path):
     """BaVersion.cmake valida las claves, la interfaz, las plantillas y los módulos."""
