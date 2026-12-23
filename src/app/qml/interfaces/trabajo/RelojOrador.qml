@@ -24,18 +24,22 @@ Bloque {
     }
     Repeater {
         model: raiz.salas.length > 0 ? raiz.salas : [""]
-        delegate: RowLayout {
+        delegate: ColumnLayout {
             id: sala
             required property string modelData
             visible: !!raiz.dir.local || !!raiz.dir.remoto
             Layout.fillWidth: true
-            spacing: 8
+            spacing: 6
             Text { Layout.fillWidth: true; elide: Text.ElideRight; text: sala.modelData || qsTr("Reloj"); textFormat: Text.PlainText
                    color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
-            GlassButton { visible: !!raiz.dir.local; compact: true; text: qsTr("QR para la sala")
-                          onClicked: Studio.mostrarQr(raiz.url(raiz.dir.local, sala.modelData), qsTr("Reloj del orador"), "", "verde") }
-            GlassButton { visible: !!raiz.dir.remoto; compact: true; text: qsTr("Copiar para quien está lejos")
-                          onClicked: { Studio.copiar(raiz.url(raiz.dir.remoto, sala.modelData)); Studio.notify(qsTr("Enlace copiado"), "ok") } }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                GlassButton { visible: !!raiz.dir.local; compact: true; text: qsTr("QR para la sala")
+                              onClicked: Studio.mostrarQr(raiz.url(raiz.dir.local, sala.modelData), qsTr("Reloj del orador"), "", "verde") }
+                GlassButton { visible: !!raiz.dir.remoto; compact: true; text: qsTr("Copiar para quien está lejos")
+                              onClicked: { Studio.copiar(raiz.url(raiz.dir.remoto, sala.modelData)); Studio.notify(qsTr("Enlace copiado"), "ok") } }
+            }
         }
     }
 }

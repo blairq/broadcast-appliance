@@ -32,12 +32,11 @@ ColumnLayout {
         return isNaN(d) ? dia : d.toLocaleDateString(Qt.locale(), Locale.LongFormat)
     }
 
-    RowLayout {
+    Flow {
         Layout.fillWidth: true
         spacing: 8
         GlassButton { text: qsTr("Agregar una charla"); active: raiz.charlas.length > 0 && raiz.abierta === ""; onClicked: { raiz.pegando = false; raiz.abrir("+") } }
         GlassButton { text: qsTr("Pegar el programa"); active: raiz.charlas.length === 0 && !raiz.pegando; onClicked: { raiz.abrir(""); raiz.pegando = !raiz.pegando } }
-        Item { Layout.fillWidth: true }
         GlassButton { visible: Studio.oficio.puedeDeshacer; text: qsTr("Deshacer"); onClicked: Studio.oficio.deshacer() }
     }
 
@@ -102,6 +101,9 @@ ColumnLayout {
                     { name: "contacto", label: qsTr("Contacto (no se publica)"), kind: "text" },
                     { name: "fija", label: qsTr("No se puede correr de hora"), kind: "bool" },
                     { name: "distancia", label: qsTr("Habla a distancia"), kind: "bool" },
+                    { name: "documento", label: qsTr("Presentación"), kind: "list", options: [{ value: "", label: qsTr("Ninguna") }]
+                        .concat(Array.from(Studio.documentos ? Studio.documentos.lista : []).map(d => ({ value: d.id, label: d.titulo }))) },
+                    { name: "publicarDocumento", label: qsTr("Dio permiso para publicarla"), kind: "bool" },
                     { name: "resumen", label: qsTr("De qué trata"), kind: "textarea" },
                     { name: "video", label: qsTr("Enlace a su video"), kind: "text" }
                 ]
@@ -158,7 +160,7 @@ ColumnLayout {
                 RowLayout {
                     anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
                     spacing: 12
-                    Text { text: una.modelData.hora; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
+                    Text { Layout.preferredWidth: 48; text: una.modelData.hora; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 0

@@ -41,7 +41,7 @@ Bloque {
                 required property string modelData
                 compact: true
                 text: modelData || qsTr("Sin sala")
-                active: !!raiz.fila && raiz.fila.sala === modelData
+                active: !!raiz.fila && raiz.fila.sala === modelData; activeColor: Theme.destacado
                 onClicked: raiz.hacer("al_aire", { sala: modelData })
             }
         }
@@ -87,7 +87,8 @@ Bloque {
         GlassButton { Layout.fillWidth: true; compact: true; text: qsTr("Tocada por error"); onClicked: raiz.hacer("volver", { id: raiz.actual.id }) }
     }
     GlassButton {
-        visible: !!raiz.fila && raiz.fila.atrasoMin > 0
+        // Si la pausa alcanza para absorber el atraso, no hay nada que recuperar.
+        visible: raiz.lista.some(c => c.estado === "pendiente" && c.tipo !== "pausa" && c.atrasoMin > 0)
         Layout.fillWidth: true
         text: qsTr("Recuperar con las preguntas")
         onClicked: raiz.hacer("recuperar", { sala: raiz.fila.sala, dia: raiz.fila.dia })
@@ -109,7 +110,7 @@ Bloque {
             readonly property bool esActual: modelData.estado === "actual"
             readonly property bool falta: modelData.estado === "pendiente"
             width: ListView.view.width
-            height: textos.implicitHeight + 16
+            height: Math.max(textos.implicitHeight, horas.implicitHeight) + 16
             radius: 12
             color: Theme.panel
             opacity: falta || esActual ? 1 : 0.55
@@ -118,6 +119,7 @@ Bloque {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
                 spacing: 10
                 ColumnLayout {
+                    id: horas
                     Layout.preferredWidth: 46
                     Layout.alignment: Qt.AlignTop
                     spacing: 0

@@ -20,7 +20,7 @@ Bloque {
         spacing: 10
         Toggle { checked: raiz.sitio.inscripcion === true; Accessible.name: qsTr("Recibir inscripciones en la página")
                  onToggled: (v) => raiz.webVm.setWebSitio({ inscripcion: v }) }
-        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Recibir inscripciones en la página")
+        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: qsTr("Recibir inscripciones en la página")
                color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
     }
     RowLayout {
