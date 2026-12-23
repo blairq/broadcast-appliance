@@ -15,7 +15,7 @@ import BA
 
 Popup {
     id: dlg
-    /// {plataformas, privacidad, avisoPublico, titulo, espera, conEspera, grabar}
+    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, grabar}
     property var datos: ({})
     readonly property var vivos: Studio.cuentas.vivos
     readonly property bool enVivo: Studio.aire.transmitiendo
@@ -42,6 +42,22 @@ Popup {
     property bool placaPropia: false
     onEnVivoChanged: if (!enVivo && placaPropia) placa(false)
     function placa(si, texto) { placaPropia = si; Studio.salidas.placaUi(si, texto || "", "", 600) }
+    /// Los que se van a ver sin que nadie lo haya decidido acá: públicos, o de los que no se sabe
+    /// (los pudieron crear o cambiar en la página de la plataforma, o el asistente).
+    function aLaVistaDe(lista) {
+        return lista.filter(d => !d.activo && (d.plataforma === "youtube" || d.plataforma === "facebook") && (d.privacidad === "public" || d.privacidad === ""))
+    }
+    /// Hace salir a los de `lista`; si alguno sale público, antes pregunta (salvo que en este oficio
+    /// sea lo normal).
+    function conCuidado(lista, hacer) {
+        const aLaVista = aLaVistaDe(lista)
+        if (nuevoVivo.avisoPublico === "" || aLaVista.length === 0) { hacer(); return }
+        const publicos = aLaVista.every(d => d.privacidad === "public")
+        ApplicationWindow.window.confirm({
+            title: publicos ? qsTr("¿Salir en público?") : qsTr("¿Salir sin saber quién lo ve?"),
+            text: aLaVista.map(d => d.nombre).join(", ") + ". " + (publicos ? nuevoVivo.avisoPublico : qsTr("La plataforma no dijo quién puede ver el vivo: podría ser público.")),
+            accept: qsTr("Salir igual"), reject: qsTr("Cancelar"), action: hacer })
+    }
     function empezar() {
         if (espera.checked) placa(true, textoEspera.text)
         else if (conPlaca) placa(false)
@@ -132,7 +148,7 @@ Popup {
                     GlassButton { compact: true; visible: fila.d.enlace !== "" && !fila.d.terminado; text: qsTr("Copiar enlace")
                                   onClicked: { Studio.copiar(fila.d.enlace); Studio.notify(qsTr("Enlace copiado"), "ok") } }
                     GlassButton { compact: true; visible: dlg.enVivo && !fila.d.activo && !fila.d.terminado; text: qsTr("Sumar")
-                                  onClicked: Studio.emision.iniciarDestinoUi(fila.d.uid) }
+                                  onClicked: { const id = fila.d.uid; dlg.conCuidado([fila.d], () => Studio.emision.iniciarDestinoUi(id)) } }
                     GlassButton { compact: true; visible: !fila.d.activo; text: qsTr("Quitar"); onClicked: Studio.emision.borrarDestinoUi(fila.d.uid) }
                 }
             }
@@ -183,7 +199,7 @@ Popup {
                     active: true; activeColor: Theme.live
                     enabled: dlg.van.length > 0 || dlg.vaPrincipal
                     text: espera.checked ? qsTr("Empezar la señal") : qsTr("Salir en vivo ahora")
-                    onClicked: dlg.empezar()
+                    onClicked: dlg.conCuidado(dlg.van, dlg.empezar)
                 }
             }
 

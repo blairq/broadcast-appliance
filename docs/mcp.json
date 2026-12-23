@@ -1253,6 +1253,7 @@
       "imagenes",
       "interfaz",
       "laminas",
+      "linea",
       "medios",
       "operador",
       "oradores",
@@ -1529,7 +1530,7 @@
       "id": "video",
       "titulo": "Grafo de video",
       "resumen": "Armar pipelines de video: correccion compartida entre camaras, modulos de GStreamer, compositor, unir camaras (panoramica, 360), entradas de red, relojes y sincronia.",
-      "texto": "Un solo grafo para todo el video del estudio, como un pipeline de GStreamer. Cada entrada (camara, red, virtual) es un sub-grafo: `<entrada>.entrada` -> tarjetas -> `<entrada>.escena` (lo que ven las escenas). Las tarjetas de imagen corren en la cadena de GStreamer de cada entrada; las que el motor todavia no corre (salida, toma, compositor) lo dicen en su estado. Todas las entradas marchan con el reloj de video del estudio (`status`: lienzo y fps).\n\n## Como trabajar (siempre en este orden)\n1. **Mirar**: `video_estado` (todas, con su diagnostico) y `video_estado {\"entrada\": ...}` antes de tocar nada: tamaño, fps, formato, color (BT.601/709, rango), si llega entrelazada, reloj, colchon de red. `video_grafo` muestra las tarjetas.\n2. **Armar** con `video_pipeline` (UNA llamada por entrada, valida todo y no cambia nada si algo falla). Las herramientas sueltas (`video_tarjeta_agregar`, `_ajustar`, `_quitar`, `video_cable`) son para retoques.\n3. **Verificar**: `video_estado {\"entrada\": ...}` otra vez (el `diagnostico` tiene que quedar sin errores) y `foto_fuente {\"name\": ...}` para ver la imagen.\n\n## Recetas\n**La misma correccion de color en varias camaras** (que cambiando una vez cambie en todas), en UNA llamada:\n`video_pipeline {\"entradas\": [\"Sony\", \"Pelco\", \"Panasonic\"], \"tarjetas\": [{\"tipo\": \"gst\", \"elemento\": \"videobalance\", \"propiedades\": {\"contrast\": 1.1, \"saturation\": 0.9}, \"compartida\": \"Color camaras\"}], \"local_por_entrada\": {\"Pelco\": {\"propiedades\": {\"hue\": 0.04}}}}`. El controlador queda como `estudio.color-camaras`. `modo: \"agregar\"` si la entrada ya tiene tarjetas que hay que conservar (de fabrica las reemplaza). Despues, ajustar la comun: `video_tarjeta_ajustar` sobre cualquiera de las manejadas (va al controlador) o sobre el controlador. `video_controlador` para hacerlo a partir de una tarjeta que ya existe.\n\n**Corregir una camara** (SIEMPRE primero GStreamer): tarjeta `gst` con `videobalance` (brillo, contraste, saturacion, matiz) y `gamma`; una dominante (verde, magenta): `hue` chico (±0.02 a ±0.08). Solo si GStreamer no alcanza: la tarjeta `color` propia.\n\n**Entrelazada / mal declarada** (`video_estado` lo dice): `{\"tipo\": \"normalizar\", \"params\": {\"desentrelazar\": \"yadif\"}}` (desentrelaza en la fuente, donde estan los campos); colores corridos en HD que declara 601: `{\"matriz_declarada\": \"601\", \"matriz_real\": \"709\"}`. Los cuadros por segundo distintos al lienzo los convierte la entrada sola (repite o salta cuadros): no hace falta tarjeta.\n\n**Mosaico / imagen en imagen / lado a lado**: `video_mosaico {\"escena\", \"entradas\": [...], \"disposicion\": \"mosaico|pip|lado\", \"nombre\"}` en UNA llamada (toma cada entrada con sus tarjetas y oculta las sueltas en esa escena: el mosaico las sigue recibiendo). Para retocar: `video_tarjeta_ajustar` sobre el compositor con `capas.in_N` {x, y, ancho, alto 0..1, opacidad, orden}.\n\n**Unir cámaras: panorámica o 360** (todo en la placa de video): `video_panoramica {\"camaras\": [...], \"preset\": \"fila\"|\"360\", \"campo\", \"escena\", \"nombre\"}` en UNA llamada. Une hasta 8 cámaras (un stream cada una; la primera es la lente 1) lado a lado en su lienzo y corrige la deformación de cada una y cómo encajan. `preset: \"fila\"`: cámaras comunes de `campo` grados repartidas con un 10% que se pisa; sale la **tira** (panorámica cilíndrica) del tamaño de la suma de las resoluciones (4 de 1080p = 7680x1080; máximo 16384 de ancho). `preset: \"360\"`: dos ojos de pez de 190° espalda con espalda; sale la **vista**, una cámara común que es un PTZ virtual (`yaw`, `pitch`, `fov` = pan, tilt, zoom). Una 360 que manda todo en UN stream (equirectangular o los dos círculos juntos): tarjeta `vista360` en su cadena (`modo`).\nCalibrar a mano con `video_tarjeta_ajustar` sobre la tarjeta (`estudio.panoramica`), mirando con `foto_fuente`:\n1. `ver: \"entrada\"`: lo crudo con los círculos de los ojos de pez y los límites de cada cámara; mover `lenteN_x`, `lenteN_y`, `lenteN_radio` hasta que los círculos encajen.\n2. `ver: \"tira\"` (o `\"panorama\"`) con `guia: \"esfera\"` (paralelos y meridianos cada 15°): cómo encaja cada una (`lenteN_yaw`, `_pitch`, `_roll`) y su `_campo`, hasta que el horizonte quede derecho y no se noten las costuras (`mezcla`: el ancho de la unión, en grados).\n3. Una guía `rectangulo` o `circulo` (`guia_x`, `guia_y`, `guia_ancho`, `guia_alto` en fracciones de la salida) encima de algo que lo sea (una puerta, un reloj): la deformación (`lenteN_k1`, `_k2`; barril < 0 < cojín) hasta que coincida. `lenteN_tipo`: `ojo` (ojo de pez) o `normal`.\nLos parámetros, uno por uno: `video_tarjeta_ayuda {\"tipo\": \"panoramica\"}`. En la interfaz: página Video, la tarjeta, con atajos para cada paso.\n\n**Streams de red** (SRT, RTMP, RTSP): `video_entrada_red {\"nombre\", \"uri\", \"escena\", \"latencia_ms\"}` (nunca `network_input_add` para esto: esa no se sincroniza). Cada cuadro sale a su hora de captura + latencia (un colchon propio). Mas latencia = mas tolerancia a la red y mas retraso.\n\n**Sincronizar entradas**: `video_sincronia {\"a\": ..., \"b\": ..., \"aplicar\": true}` mide cuanto atrasa una de otra comparando lo que se ve (necesita algo en comun que cambie: la misma imagen, movimiento, un aplauso) y lo corrige; volver a medir debe dar ~0. A mano: `video_desfase {\"entrada\", \"ms\"}`.\n- RTSP trae la hora de captura del que manda (RTCP/NTP): con el mismo reloj se alinea solo.\n- SRT y RTMP no la traen: se mide con `video_sincronia`.\n- Camaras locales: solo se pueden atrasar (retardo); para alinear con una de red, se atrasa la local o se adelanta la de red (su desfase acepta negativos).\n\n**Relojes**: `video_reloj` sin nada dice el reloj del estudio y como esta en cada entrada de red. `{\"tipo\": \"ntp\", \"servidor\": ...}` (todos contra el mismo NTP), `{\"tipo\": \"ptp\", \"dominio\": 0}` (IEEE 1588), `{\"tipo\": \"red\", \"servidor\": ip, \"puerto\": 8554}` (el reloj de OTRO aparato), `{\"publicar_puerto\": 8554}` (publicar el de este para que otros lo usen), `{\"latencia_ms\": ...}` (el colchon de todas las de red).\n\n**Mezcla de GStreamer** (cualquier modulo de varias entradas: `compositor`, `glvideomixer`, `d3d12compositor`, `glmosaic`, `smpte`, `shapewipe`, `glstereomix`; `video_modulos {\"soloMezclas\": true}` lista los de este sistema): `video_tarjeta_agregar {\"tipo\": \"mezcla\", \"elemento\": \"smpte\", \"params\": {\"propiedades\": {\"type\": \"bar-wipe-lr\"}, \"nombre\": \"Cortina\"}}`. Sus puertos son los del modulo (`sink_0`, `sink_1`… a pedido, siempre uno libre; `sink1`/`sink2` en smpte; `video_sink`/`mask_sink` en shapewipe): `video_cable` desde cada entrada a su puerto. Las propiedades de cada entrada (xpos, ypos, width, height, alpha, zorder…): `video_filtros {\"id\", \"puerto\"}` las lista y `video_tarjeta_ajustar {\"id\", \"params\": {\"pads\": {\"sink_1\": {\"xpos\": 960}}}}` las cambia. Sale como fuente con `nombre` (`video_salida_a_escena`). Corre en la placa si el modulo puede (D3D12 en Windows, GL en Mac/Linux).\n\n**Modulos de GStreamer**: `video_modulos` (catalogo documentado en castellano; `buscar`, `categoria`, `elemento` con sus propiedades). Solo los `tarjeta: true` van en una entrada; los `mezcla: true`, como Mezcla de GStreamer. Un modulo en 4:2:0 o con latencia lo avisa el diagnostico. Las propiedades se pasan con su nombre de GStreamer (los enum por su nick).\n\n**\"¿Esta todo bien?\" (revisar todo)**: `video_estado` sin nada (todas las entradas con su diagnostico) -> aplicar los arreglos de gravedad `aviso` o `error` (cada uno trae la llamada exacta; los `info` son solo para contar) -> si se tocaron desfases o relojes, `video_sincronia` sin aplicar entre las que tienen que coincidir (debe dar ~0) -> `status` (fps, cuadros perdidos, CPU) -> `mixer_list` (que audio traen: las entradas ocultas en un mosaico siguen sonando en esa escena si traen audio). Un «llegaron tarde» con «recien conectada» es la rafaga del arranque: no subas el colchon, volve a mirar en 10 s.\n\n**Ver la imagen**: `imagen_preguntar` sobre una escena o fuente, con una pregunta concreta («¿hay algo estirado o en negro?», «¿que hora marcan los relojes de cada recuadro?»). Sirve para encuadre, negros, estirados y leer texto; NO para comparar brillo o color fino entre recuadros: para eso estan los numeros (`video_grafo`, valores efectivos).\n\n**Rostros**: la tarjeta `rostros` la pone Personas sola al usar `entrada:<camara>`; `marcar` dibuja las caras.\n\n**Lo que ningun modulo hace** (un efecto propio, un filtro raro, un analisis: contar, detectar movimiento, leer algo de la imagen): NO digas que no se puede. Se programa en Python como tarjeta de plugin (`baplugin`), con numpy o con GStreamer adentro (cadenas y elementos propios escritos en Python): `help {\"topic\": \"plugins\"}`, seccion «Video», y el molde `ejemplo-video-gst`.\n\n## Cosas a saber\n- Las tarjetas `gst` agregan 1 cuadro de latencia (no frenan el video). Si dos entradas se comparan y solo una tiene `gst`, eso es un cuadro de diferencia: tenelo en cuenta o medilo con `video_sincronia`.\n- `video_grafo_limpiar {\"entrada\"}` deja una entrada como vino.\n- Entradas virtuales de prueba (barras, placa de zonas, pelota): `video_entrada_virtual {\"nombre\", \"preset\", \"escena\"}`."
+      "texto": "Un solo grafo para todo el video del estudio, como un pipeline de GStreamer. Cada entrada (camara, red, virtual) es un sub-grafo: `<entrada>.entrada` -> tarjetas -> `<entrada>.escena` (lo que ven las escenas). Las tarjetas de imagen corren en la cadena de GStreamer de cada entrada; las que el motor todavia no corre (salida, toma, compositor) lo dicen en su estado. Todas las entradas marchan con el reloj de video del estudio (`status`: lienzo y fps).\n\n## Como trabajar (siempre en este orden)\n1. **Mirar**: `video_estado` (todas, con su diagnostico) y `video_estado {\"entrada\": ...}` antes de tocar nada: tamaño, fps, formato, color (BT.601/709, rango), si llega entrelazada, reloj, colchon de red. `video_grafo` muestra las tarjetas.\n2. **Armar** con `video_pipeline` (UNA llamada por entrada, valida todo y no cambia nada si algo falla). Las herramientas sueltas (`video_tarjeta_agregar`, `_ajustar`, `_quitar`, `video_cable`) son para retoques.\n3. **Verificar**: `video_estado {\"entrada\": ...}` otra vez (el `diagnostico` tiene que quedar sin errores) y `foto_fuente {\"name\": ...}` para ver la imagen.\n\n## Recetas\n**La misma correccion de color en varias camaras** (que cambiando una vez cambie en todas), en UNA llamada:\n`video_pipeline {\"entradas\": [\"Sony\", \"Pelco\", \"Panasonic\"], \"tarjetas\": [{\"tipo\": \"gst\", \"elemento\": \"videobalance\", \"propiedades\": {\"contrast\": 1.1, \"saturation\": 0.9}, \"compartida\": \"Color camaras\"}], \"local_por_entrada\": {\"Pelco\": {\"propiedades\": {\"hue\": 0.04}}}}`. El controlador queda como `estudio.color-camaras`. `modo: \"agregar\"` si la entrada ya tiene tarjetas que hay que conservar (de fabrica las reemplaza). Despues, ajustar la comun: `video_tarjeta_ajustar` sobre cualquiera de las manejadas (va al controlador) o sobre el controlador. `video_controlador` para hacerlo a partir de una tarjeta que ya existe.\n\n**Corregir una camara** (SIEMPRE primero GStreamer): tarjeta `gst` con `videobalance` (brillo, contraste, saturacion, matiz) y `gamma`; una dominante (verde, magenta): `hue` chico (±0.02 a ±0.08). Solo si GStreamer no alcanza: la tarjeta `color` propia.\n\n**Entrelazada / mal declarada** (`video_estado` lo dice): `{\"tipo\": \"normalizar\", \"params\": {\"desentrelazar\": \"yadif\"}}` (desentrelaza en la fuente, donde estan los campos); colores corridos en HD que declara 601: `{\"matriz_declarada\": \"601\", \"matriz_real\": \"709\"}`. Los cuadros por segundo distintos al lienzo los convierte la entrada sola (repite o salta cuadros): no hace falta tarjeta.\n\n**Mosaico / imagen en imagen / lado a lado**: `video_mosaico {\"escena\", \"entradas\": [...], \"disposicion\": \"mosaico|pip|lado\", \"nombre\"}` en UNA llamada (toma cada entrada con sus tarjetas y oculta las sueltas en esa escena: el mosaico las sigue recibiendo). Para retocar: `video_tarjeta_ajustar` sobre el compositor con `capas.in_N` {x, y, ancho, alto 0..1, opacidad, orden}.\n\n**Unir cámaras: panorámica o 360** (todo en la placa de video): `video_panoramica {\"camaras\": [...], \"preset\": \"fila\"|\"360\", \"campo\", \"escena\", \"nombre\"}` en UNA llamada. Une hasta 8 cámaras (un stream cada una; la primera es la lente 1) lado a lado en su lienzo y corrige la deformación de cada una y cómo encajan. `preset: \"fila\"`: cámaras comunes de `campo` grados repartidas con un 10% que se pisa; sale la **tira** (panorámica cilíndrica) del tamaño de la suma de las resoluciones (4 de 1080p = 7680x1080; máximo 16384 de ancho). `preset: \"360\"`: dos ojos de pez de 190° espalda con espalda; sale la **vista**, una cámara común que es un PTZ virtual (`yaw`, `pitch`, `fov` = pan, tilt, zoom). Una 360 que manda todo en UN stream (equirectangular o los dos círculos juntos): tarjeta `vista360` en su cadena (`modo`).\nCalibrar a mano con `video_tarjeta_ajustar` sobre la tarjeta (`estudio.panoramica`), mirando con `foto_fuente`:\n1. `ver: \"entrada\"`: lo crudo con los círculos de los ojos de pez y los límites de cada cámara; mover `lenteN_x`, `lenteN_y`, `lenteN_radio` hasta que los círculos encajen.\n2. `ver: \"tira\"` (o `\"panorama\"`) con `guia: \"esfera\"` (paralelos y meridianos cada 15°): cómo encaja cada una (`lenteN_yaw`, `_pitch`, `_roll`) y su `_campo`, hasta que el horizonte quede derecho y no se noten las costuras (`mezcla`: el ancho de la unión, en grados).\n3. Una guía `rectangulo` o `circulo` (`guia_x`, `guia_y`, `guia_ancho`, `guia_alto` en fracciones de la salida) encima de algo que lo sea (una puerta, un reloj): la deformación (`lenteN_k1`, `_k2`; barril < 0 < cojín) hasta que coincida. `lenteN_tipo`: `ojo` (ojo de pez) o `normal`.\nLos parámetros, uno por uno: `video_tarjeta_ayuda {\"tipo\": \"panoramica\"}`. En la interfaz: página Video, la tarjeta, con atajos para cada paso.\n\n**Streams de red** (SRT, RTMP, RTSP): `video_entrada_red {\"nombre\", \"uri\", \"escena\", \"latencia_ms\"}` (nunca `network_input_add` para esto: esa no se sincroniza). Cada cuadro sale a su hora de captura + latencia (un colchon propio). Mas latencia = mas tolerancia a la red y mas retraso.\n\n**Sincronizar entradas**: `video_sincronia {\"a\": ..., \"b\": ..., \"aplicar\": true}` mide cuanto atrasa una de otra comparando lo que se ve (necesita algo en comun que cambie: la misma imagen, movimiento, un aplauso) y lo corrige; volver a medir debe dar ~0. A mano: `video_desfase {\"entrada\", \"ms\"}`.\n- RTSP trae la hora de captura del que manda (RTCP/NTP): con el mismo reloj se alinea solo.\n- SRT y RTMP no la traen: se mide con `video_sincronia`.\n- Camaras locales: solo se pueden atrasar (retardo); para alinear con una de red, se atrasa la local o se adelanta la de red (su desfase acepta negativos).\n\n**Relojes**: `video_reloj` sin nada dice el reloj del estudio y como esta en cada entrada de red. `{\"tipo\": \"ntp\", \"servidor\": ...}` (todos contra el mismo NTP), `{\"tipo\": \"ptp\", \"dominio\": 0}` (IEEE 1588), `{\"tipo\": \"red\", \"servidor\": ip, \"puerto\": 8554}` (el reloj de OTRO aparato), `{\"publicar_puerto\": 8554}` (publicar el de este para que otros lo usen), `{\"latencia_ms\": ...}` (el colchon de todas las de red).\n\n**Mezcla de GStreamer** (cualquier modulo de varias entradas: `compositor`, `glvideomixer`, `d3d12compositor`, `glmosaic`, `smpte`, `shapewipe`, `glstereomix`; `video_modulos {\"soloMezclas\": true}` lista los de este sistema): `video_tarjeta_agregar {\"tipo\": \"mezcla\", \"elemento\": \"smpte\", \"params\": {\"propiedades\": {\"type\": \"bar-wipe-lr\"}, \"nombre\": \"Cortina\"}}`. Sus puertos son los del modulo (`sink_0`, `sink_1`… a pedido, siempre uno libre; `sink1`/`sink2` en smpte; `video_sink`/`mask_sink` en shapewipe): `video_cable` desde cada entrada a su puerto. Las propiedades de cada entrada (xpos, ypos, width, height, alpha, zorder…): `video_filtros {\"id\", \"puerto\"}` las lista y `video_tarjeta_ajustar {\"id\", \"params\": {\"pads\": {\"sink_1\": {\"xpos\": 960}}}}` las cambia. Sale como fuente con `nombre` (`video_salida_a_escena`). Corre en la placa si el modulo puede (D3D12 en Windows, GL en Mac/Linux).\n\n**Modulos de GStreamer**: `video_modulos` (catalogo documentado en castellano; `buscar`, `categoria`, `elemento` con sus propiedades). Solo los `tarjeta: true` van en una entrada; los `mezcla: true`, como Mezcla de GStreamer. Un modulo en 4:2:0 o con latencia lo avisa el diagnostico. Las propiedades se pasan con su nombre de GStreamer (los enum por su nick).\n\n**Cualquier otro elemento de GStreamer** (texto a voz y transcripcion en la nube, WebRTC, WHIP/WHEP, QUIC, HLS, x265, contenedores…): `video_modulos {\"todos\": true, \"buscar\": \"speech\"}` lo encuentra y `video_modulos {\"elemento\": \"awspolly\"}` da sus propiedades. Sirven en el pipeline de una entrada (`video_entrada_virtual`) y con `gst-launch-1.0` en la terminal. Sin `buscar`, `todos` lista los que GStreamer carga recien cuando algo los pide: la primera vez, esa tarjeta o entrada tarda un poco mas. Los de la nube necesitan la cuenta del usuario en ese servicio.\n\n**\"¿Esta todo bien?\" (revisar todo)**: `video_estado` sin nada (todas las entradas con su diagnostico) -> aplicar los arreglos de gravedad `aviso` o `error` (cada uno trae la llamada exacta; los `info` son solo para contar) -> si se tocaron desfases o relojes, `video_sincronia` sin aplicar entre las que tienen que coincidir (debe dar ~0) -> `status` (fps, cuadros perdidos, CPU) -> `mixer_list` (que audio traen: las entradas ocultas en un mosaico siguen sonando en esa escena si traen audio). Un «llegaron tarde» con «recien conectada» es la rafaga del arranque: no subas el colchon, volve a mirar en 10 s.\n\n**Ver la imagen**: `imagen_preguntar` sobre una escena o fuente, con una pregunta concreta («¿hay algo estirado o en negro?», «¿que hora marcan los relojes de cada recuadro?»). Sirve para encuadre, negros, estirados y leer texto; NO para comparar brillo o color fino entre recuadros: para eso estan los numeros (`video_grafo`, valores efectivos).\n\n**Rostros**: la tarjeta `rostros` la pone Personas sola al usar `entrada:<camara>`; `marcar` dibuja las caras.\n\n**Lo que ningun modulo hace** (un efecto propio, un filtro raro, un analisis: contar, detectar movimiento, leer algo de la imagen): NO digas que no se puede. Se programa en Python como tarjeta de plugin (`baplugin`), con numpy o con GStreamer adentro (cadenas y elementos propios escritos en Python): `help {\"topic\": \"plugins\"}`, seccion «Video», y el molde `ejemplo-video-gst`.\n\n## Cosas a saber\n- Las tarjetas `gst` agregan 1 cuadro de latencia (no frenan el video). Si dos entradas se comparan y solo una tiene `gst`, eso es un cuadro de diferencia: tenelo en cuenta o medilo con `video_sincronia`.\n- `video_grafo_limpiar {\"entrada\"}` deja una entrada como vino.\n- Entradas virtuales de prueba (barras, placa de zonas, pelota): `video_entrada_virtual {\"nombre\", \"preset\", \"escena\"}`."
     },
     {
       "id": "equipos",
@@ -4814,7 +4815,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1367
+        "linea": 1382
       },
       "roles": [
         "asistente",
@@ -12111,6 +12112,10 @@
               "ultraLow"
             ]
           },
+          "imagen": {
+            "type": "string",
+            "description": "Ruta de un JPG o PNG para la miniatura (solo YouTube)."
+          },
           "salida": {
             "type": "string",
             "description": "Id o nombre de la salida a la que asignarlo."
@@ -12542,7 +12547,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpDocumentosTools.cpp",
-        "linea": 290
+        "linea": 293
       },
       "roles": [
         "asistente"
@@ -15539,7 +15544,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1464
+        "linea": 1473
       },
       "roles": [
         "asistente",
@@ -15605,7 +15610,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 381
+        "linea": 390
       },
       "roles": [
         "asistente",
@@ -15632,7 +15637,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1633
+        "linea": 1642
       },
       "roles": [
         "asistente",
@@ -15677,7 +15682,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1199
+        "linea": 1208
       },
       "roles": [
         "asistente",
@@ -15704,7 +15709,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1225
+        "linea": 1234
       },
       "roles": [
         "asistente",
@@ -15751,7 +15756,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 435
+        "linea": 444
       },
       "roles": [
         "asistente",
@@ -15815,7 +15820,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1310
+        "linea": 1319
       },
       "roles": [
         "asistente",
@@ -15842,7 +15847,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 352
+        "linea": 361
       },
       "roles": [
         "asistente",
@@ -15869,7 +15874,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1246
+        "linea": 1255
       },
       "roles": [
         "asistente",
@@ -15900,7 +15905,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1436
+        "linea": 1445
       },
       "roles": [
         "asistente",
@@ -15927,7 +15932,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1417
+        "linea": 1426
       },
       "roles": [
         "asistente",
@@ -15971,7 +15976,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 831
+        "linea": 840
       },
       "roles": [
         "asistente",
@@ -16003,7 +16008,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 485
+        "linea": 494
       },
       "roles": [
         "asistente",
@@ -16034,7 +16039,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1277
+        "linea": 1286
       },
       "roles": [
         "asistente",
@@ -16069,7 +16074,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 741
+        "linea": 750
       },
       "roles": [
         "asistente",
@@ -16152,7 +16157,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1149
+        "linea": 1158
       },
       "roles": [
         "asistente",
@@ -16187,7 +16192,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 510
+        "linea": 519
       },
       "roles": [
         "asistente",
@@ -16223,7 +16228,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 762
+        "linea": 771
       },
       "roles": [
         "asistente",
@@ -16269,7 +16274,7 @@
       "nombre": "evento_web",
       "titulo": "La página web del evento en vivo",
       "categoria": "evento",
-      "descripcion": "El sitio del evento abierto: una página por sección (bloque) del guion, una portada (antes de empezar) y un cierre, en la carpeta Web/ del evento (queda en el historial). La raíz de la dirección pública muestra la página de la sección que se está tratando y cambia sola cuando el guion avanza; los invitados entran por /invitados/. `accion`: ver | generar {sobrescribir} | leer {pagina} | escribir {pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion} | aviso {texto, nivel: info|urgente} (el cartel de arriba de la página; texto vacío lo saca) | direccion {subdominio?} (pasa la dirección pública a <subdominio>.a.pinggy.link con la API key; reinicia la conferencia).",
+      "descripcion": "El sitio del evento abierto: una página por sección (bloque) del guion, una portada (antes de empezar) y un cierre, en la carpeta Web/ del evento (queda en el historial). La raíz de la dirección pública muestra la página de la sección que se está tratando y cambia sola cuando el guion avanza; los invitados entran por /invitados/. `accion`: ver | generar {sobrescribir} | leer {pagina} | escribir {pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion, info} | aviso {texto, nivel: info|urgente} (el cartel de arriba de la página; texto vacío lo saca) | direccion {subdominio?} (pasa la dirección pública a <subdominio>.a.pinggy.link con la API key; reinicia la conferencia).",
       "esquema": {
         "type": "object",
         "required": [
@@ -16321,6 +16326,10 @@
           "participacion": {
             "type": "boolean",
             "description": "la página ofrece preguntar y votar (/publico/)"
+          },
+          "info": {
+            "type": "object",
+            "description": "la ficha de la página: solo los campos que cambian"
           },
           "texto": {
             "type": "string"
@@ -16399,7 +16408,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 304
+        "linea": 313
       },
       "roles": [
         "asistente",
@@ -16446,7 +16455,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 881
+        "linea": 890
       },
       "roles": [
         "asistente",
@@ -16489,7 +16498,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 797
+        "linea": 806
       },
       "roles": [
         "asistente",
@@ -16575,7 +16584,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 917
+        "linea": 926
       },
       "roles": [
         "asistente",
@@ -16640,7 +16649,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1080
+        "linea": 1089
       },
       "roles": [
         "asistente",
@@ -16705,7 +16714,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 276
+        "linea": 285
       },
       "roles": [
         "asistente",
@@ -19195,7 +19204,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 712
+        "linea": 721
       },
       "roles": [
         "asistente"
@@ -19234,7 +19243,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 542
+        "linea": 551
       },
       "roles": [
         "asistente"
@@ -19275,7 +19284,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 678
+        "linea": 687
       },
       "roles": [
         "asistente"
@@ -19322,7 +19331,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 570
+        "linea": 579
       },
       "roles": [
         "asistente"
@@ -19352,7 +19361,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 649
+        "linea": 658
       },
       "roles": [
         "asistente"
@@ -19394,7 +19403,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 619
+        "linea": 628
       },
       "roles": [
         "asistente"
@@ -21344,7 +21353,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 439
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "dispara una pieza de la línea (escena, gráfico, música)"
@@ -21381,7 +21392,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 256
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "porSalida": true
     },
     {
@@ -21415,7 +21428,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 413
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "porSalida": true
     },
     {
@@ -21444,7 +21459,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 351
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_desde_plantilla",
@@ -21507,7 +21524,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 291
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "porSalida": true
     },
     {
@@ -21532,7 +21551,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 241
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_editar",
@@ -21570,7 +21591,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 175
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_estado",
@@ -21594,7 +21617,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 113
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_exportar",
@@ -21630,7 +21655,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 470
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_go",
@@ -21659,7 +21686,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 393
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "entra el próximo paso de la línea de tiempo"
@@ -21702,7 +21731,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 539
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_hold",
@@ -21734,7 +21765,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 399
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "porSalida": true
     },
     {
@@ -21780,7 +21813,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 500
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_insertar",
@@ -21818,7 +21853,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 432
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "mete un paso del estante en la línea (al aire, si se pide)"
@@ -21858,7 +21895,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 421
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "entra otro paso de la línea de tiempo"
@@ -21907,7 +21946,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 458
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "puede mover una cámara que está al aire"
@@ -21947,7 +21988,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 446
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "un pulso puede hacer entrar un paso (un disparador o un paso «cuando»)"
@@ -21981,7 +22024,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 137
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_reenganchar",
@@ -22010,7 +22055,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 453
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "vuelve a poner al aire la escena del paso"
@@ -22044,7 +22091,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 428
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "vuelve a entrar el paso al aire"
@@ -22081,7 +22130,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 576
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_revisar",
@@ -22105,7 +22156,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 156
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "linea_saltar",
@@ -22134,7 +22187,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 418
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "porSalida": true
     },
     {
@@ -22168,7 +22223,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 408
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "porSalida": true
     },
     {
@@ -22201,7 +22258,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 600
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "suelta el HOLD tras un corte: lo que se pasó de hora entra solo"
@@ -22249,7 +22308,9 @@
         "archivo": "src/app/mcp/McpLineaTools.cpp",
         "linea": 74
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "porSalida": true
     },
     {
@@ -24056,7 +24117,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1957
+        "linea": 1966
       },
       "roles": [
         "asistente",
@@ -24108,7 +24169,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1901
+        "linea": 1910
       },
       "roles": [
         "asistente",
@@ -24189,7 +24250,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1808
+        "linea": 1817
       },
       "roles": [
         "asistente",
@@ -24270,7 +24331,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1858
+        "linea": 1867
       },
       "roles": [
         "asistente",
@@ -24341,7 +24402,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 2023
+        "linea": 2032
       },
       "roles": [
         "asistente",
@@ -24401,7 +24462,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpEventoTools.cpp",
-        "linea": 1752
+        "linea": 1761
       },
       "roles": [
         "asistente",
@@ -31149,7 +31210,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVivosTools.cpp",
-        "linea": 248
+        "linea": 250
       },
       "roles": [
         "asistente"
@@ -31181,7 +31242,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVivosTools.cpp",
-        "linea": 296
+        "linea": 298
       },
       "roles": [
         "asistente"
@@ -35331,7 +35392,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1173
+        "linea": 1186
       },
       "roles": [
         "asistente"
@@ -35378,7 +35439,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1245
+        "linea": 1258
       },
       "roles": [
         "asistente"
@@ -35464,7 +35525,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1281
+        "linea": 1294
       },
       "roles": [
         "asistente"
@@ -35499,7 +35560,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 966
+        "linea": 979
       },
       "roles": [
         "asistente"
@@ -35541,7 +35602,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1333
+        "linea": 1348
       },
       "roles": [
         "asistente"
@@ -35587,7 +35648,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1857
+        "linea": 1872
       },
       "roles": [
         "asistente"
@@ -35643,7 +35704,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1764
+        "linea": 1779
       },
       "roles": [
         "asistente"
@@ -35688,7 +35749,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1715
+        "linea": 1730
       },
       "roles": [
         "asistente"
@@ -35732,7 +35793,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 2031
+        "linea": 2046
       },
       "roles": [
         "asistente"
@@ -35758,7 +35819,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1413
+        "linea": 1428
       },
       "roles": [
         "asistente"
@@ -35791,7 +35852,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1838
+        "linea": 1853
       },
       "roles": [
         "asistente"
@@ -35826,7 +35887,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1916
+        "linea": 1931
       },
       "roles": [
         "asistente"
@@ -35864,7 +35925,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1893
+        "linea": 1908
       },
       "roles": [
         "asistente"
@@ -35897,7 +35958,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1956
+        "linea": 1971
       },
       "roles": [
         "asistente"
@@ -35930,7 +35991,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1565
+        "linea": 1580
       },
       "roles": [
         "asistente"
@@ -35992,7 +36053,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1531
+        "linea": 1546
       },
       "roles": [
         "asistente"
@@ -36018,7 +36079,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1513
+        "linea": 1528
       },
       "roles": [
         "asistente"
@@ -36086,7 +36147,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1199
+        "linea": 1212
       },
       "roles": [
         "asistente"
@@ -36112,7 +36173,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1746
+        "linea": 1761
       },
       "roles": [
         "asistente"
@@ -36151,7 +36212,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1815
+        "linea": 1830
       },
       "roles": [
         "asistente"
@@ -36225,7 +36286,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1445
+        "linea": 1460
       },
       "roles": [
         "asistente"
@@ -36265,7 +36326,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1983
+        "linea": 1998
       },
       "roles": [
         "asistente"
@@ -36302,7 +36363,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1696
+        "linea": 1711
       },
       "roles": [
         "asistente"
@@ -36371,7 +36432,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1607
+        "linea": 1622
       },
       "roles": [
         "asistente"
@@ -36417,7 +36478,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1672
+        "linea": 1687
       },
       "roles": [
         "asistente"
@@ -36448,7 +36509,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1583
+        "linea": 1598
       },
       "roles": [
         "asistente"
@@ -36497,7 +36558,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 531
+        "linea": 544
       },
       "roles": [
         "asistente"
@@ -36544,7 +36605,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 573
+        "linea": 586
       },
       "roles": [
         "asistente"
@@ -36585,7 +36646,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 2180
+        "linea": 2195
       },
       "roles": [
         "asistente"
@@ -36657,7 +36718,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1096
+        "linea": 1109
       },
       "roles": [
         "asistente"
@@ -36699,7 +36760,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 245
+        "linea": 258
       },
       "roles": [
         "asistente"
@@ -36730,7 +36791,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 1011
+        "linea": 1024
       },
       "roles": [
         "asistente"
@@ -36876,7 +36937,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 655
+        "linea": 668
       },
       "roles": [
         "asistente"
@@ -36886,7 +36947,7 @@
       "nombre": "video_modulos",
       "titulo": "Los módulos de video de GStreamer (catálogo documentado)",
       "categoria": "video",
-      "descripcion": "El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas.",
+      "descripcion": "El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas. `todos`: busca en TODO GStreamer, no solo en video (voz a texto y texto a voz en la nube, WebRTC, WHIP, SRT, QUIC, HLS, contenedores…), para usarlo en un pipeline; sin `buscar`, lista los que se cargan recién cuando se piden.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -36906,6 +36967,10 @@
           "soloMezclas": {
             "type": "boolean",
             "description": "solo los de varias entradas (van como mezcla)"
+          },
+          "todos": {
+            "type": "boolean",
+            "description": "cualquier elemento de GStreamer, no solo los de video"
           }
         }
       },
@@ -36975,7 +37040,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 834
+        "linea": 847
       },
       "roles": [
         "asistente"
@@ -37001,7 +37066,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 948
+        "linea": 961
       },
       "roles": [
         "asistente"
@@ -37059,7 +37124,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 898
+        "linea": 911
       },
       "roles": [
         "asistente"
@@ -37160,7 +37225,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 681
+        "linea": 694
       },
       "roles": [
         "asistente"
@@ -37211,7 +37276,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 2068
+        "linea": 2083
       },
       "roles": [
         "asistente"
@@ -37256,7 +37321,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 629
+        "linea": 642
       },
       "roles": [
         "asistente"
@@ -37301,7 +37366,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 2142
+        "linea": 2157
       },
       "roles": [
         "asistente"
@@ -37378,7 +37443,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 289
+        "linea": 302
       },
       "roles": [
         "asistente"
@@ -37420,7 +37485,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 497
+        "linea": 510
       },
       "roles": [
         "asistente"
@@ -37451,7 +37516,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 411
+        "linea": 424
       },
       "roles": [
         "asistente"
@@ -37500,7 +37565,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 438
+        "linea": 451
       },
       "roles": [
         "asistente"
@@ -37538,7 +37603,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVideoTools.cpp",
-        "linea": 473
+        "linea": 486
       },
       "roles": [
         "asistente"
