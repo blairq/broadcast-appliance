@@ -8,6 +8,7 @@
 #include <nlohmann/json.hpp>
 
 #include <map>
+#include <utility>
 
 namespace ba::programa {
 
@@ -29,6 +30,10 @@ json lista(const json& o, const char* clave) {
     return l;
 }
 
+/// Los campos de un paso que van después de lo que se hace, en ese orden, y su signo.
+constexpr std::pair<const char*, const char*> kSignos[] = {
+    {"cuando", "⚡"}, {"toca", "☞"}, {"resultado", "→"}, {"comprueba", "✓"}, {"falta", "⚠"}};
+
 } // namespace
 
 std::string flujoEnTexto(const std::string& workflowJson) {
@@ -48,9 +53,10 @@ std::string flujoEnTexto(const std::string& workflowJson) {
             if (const auto q = p.find("quien"); q != p.end() && q->is_array())
                 for (const json& id : *q)
                     if (id.is_string()) quien += roles[id.get<std::string>()] + ", ";
-            t += std::to_string(++n) + ". **" + texto(p, "nombre") + "** (" + quien + "«" + texto(p, "pantalla") + "»): " +
-                 texto(p, "que") + " → " + texto(p, "resultado");
-            if (const std::string f = texto(p, "falta"); !f.empty()) t += " ⚠ " + f;
+            t += std::to_string(++n) + ". **" + texto(p, "nombre") + "** (" + quien + "«" + texto(p, "pantalla") + "»): " + texto(p, "que");
+            // Sin palabras, que el flujo está en el idioma de la persona: los signos los explica el marco.
+            for (const auto& [clave, signo] : kSignos)
+                if (const std::string x = texto(p, clave); !x.empty()) t += std::string(" ") + signo + " " + x;
             t += "\n";
         }
     }

@@ -15,6 +15,10 @@ que esa versión no trae (`src/core/programa/PromptPropio.cpp`).
 En el flujo, `pantalla` es «Inicio», «Trabajo» o el título de un paso de la ventana del oficio, y `falta` es lo que la
 ventana todavía no hace en ese paso: cuando se hace, se borra el campo en los dos idiomas. Los `id` no cambian.
 
+`toca` es lo que la persona toca, con el texto que ve; `comprueba`, cómo sabe que salió bien; y `cuando`, solo en los
+imprevistos, lo que se ve cuando pasa. Las etapas son «días antes», «una hora antes», «durante», «imprevistos», «cierre» y
+«después». Los pasos `transmision_*` están en todos los sistemas que traen YouTube, adaptados a su oficio.
+
 ## OurCeremony: un acto, del protocolo al recuerdo para las familias
 
 Que cada momento salga en su orden y cada nombre esté bien escrito. [El prompt](../../versiones/actos/asistente/es/prompt.md).
