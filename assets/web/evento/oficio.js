@@ -1,0 +1,242 @@
+// oficio.js — las piezas de la página propia de cada versión (versiones/<id>/web/).
+//
+// Se carga después de vivo.js. La página trae en el HTML sus secciones con una caja adentro:
+//
+//   <section id="llave" hidden><h2 data-i18n="Llave">Llave</h2><div data-caja="llave"></div></section>
+//
+// y su pagina.js dice con qué se llena cada una:
+//
+//   Oficio.pagina({
+//     llave: (e, d) => d.rondas.length ? [ …nodos… ] : null,   // null o []: la sección no se ve
+//   });
+//
+// `e` es el estado del evento (/api/v1/evento) y `d` lo propio del oficio (e.oficio.datos, {} si
+// no hay nada cargado). Una caja se rehace solo si cambió lo que muestra, así no se pierde dónde
+// iba leyendo la persona ni parpadea cada dos segundos. Un enlace del menú a una sección que no
+// se ve se esconde con ella.
+//
+// Los nodos se arman con h(): el texto va siempre como texto (nunca como HTML) y un enlace solo
+// puede ser http(s) o de este sitio, porque lo que se muestra lo escribió una persona.
+"use strict";
+(function () {
+  const t = (s, op) => (window.BAi18n ? window.BAi18n.t(s, op) : op && typeof op.n === "number" ? s.replace(/%L?n/g, String(op.n)) : s);
+  const llenar = (s, ...v) => s.replace(/%([1-9])/g, (m, k) => (k - 1 < v.length ? String(v[k - 1]) : m));
+  const SVG = "http://www.w3.org/2000/svg";
+
+  function enlaceSeguro(u) {
+    u = String(u || "");
+    return /^(https?:\/\/|\/(?!\/)|#|blob:|[\w-]+\.html)/.test(u) ? u : "";
+  }
+
+  /// h("a.boton", { href }, "texto", otroNodo, [más nodos], null) → el elemento.
+  function h(que, at, ...hijos) {
+    if (at instanceof Node || typeof at !== "object" || at === null || Array.isArray(at)) { hijos.unshift(at); at = {}; }
+    const [etiqueta, ...clases] = que.split(".");
+    const svg = /^(svg|path|circle|g|line|text|rect)$/.test(etiqueta);
+    const el = svg ? document.createElementNS(SVG, etiqueta) : document.createElement(etiqueta || "div");
+    if (clases.length) el.setAttribute("class", clases.join(" "));
+    for (const k in at) {
+      const v = at[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "al") for (const ev in v) el.addEventListener(ev, v[ev]);
+      else if (k === "href" || k === "src") {
+        const u = enlaceSeguro(v);
+        if (!u) continue;
+        el.setAttribute(k, u);
+        if (k === "href" && /^https?:/.test(u)) { el.target = "_blank"; el.rel = "noopener"; }
+      } else if (k === "estilo") for (const p in v) el.style.setProperty(p, v[p]);
+      else el.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const x of hijos.flat(Infinity)) if (x !== null && x !== undefined && x !== false && x !== "") el.append(x);
+    return el;
+  }
+
+  // --- Días y horas ------------------------------------------------------------------------
+  const idioma = () => (window.BAi18n && window.BAi18n.idioma && !(window.BAi18n.perfil && window.BAi18n.perfil.fuente) ? window.BAi18n.idioma : "es-AR");
+  function diaDe(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+  }
+  /// «sábado 14 de marzo»; con `corta`, «sáb 14 mar».
+  function dia(s, corta) {
+    const d = diaDe(s);
+    if (!d) return s || "";
+    const f = corta ? { weekday: "short", day: "numeric", month: "short" } : { weekday: "long", day: "numeric", month: "long" };
+    return new Intl.DateTimeFormat(idioma(), Object.assign({ timeZone: "UTC" }, f)).format(d);
+  }
+  const cuando = (x, corta) => [dia(x.dia, corta), x.hora].filter(Boolean).join(", ");
+  /// Hoy en el huso del evento, «AAAA-MM-DD».
+  function hoy(e) {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: (e && e.huso) || undefined }).format(new Date(BAEvento.ahora())); }
+    catch (err) { return new Date(BAEvento.ahora()).toISOString().slice(0, 10); }
+  }
+  const mayuscula = (s) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s);
+
+  /// El instante de «AAAA-MM-DD» y «HH:MM» en un huso (ms). El desfasaje se busca para ESE día.
+  function instante(d, hora, huso) {
+    const f = diaDe(d), m = /^(\d{1,2}):(\d{2})$/.exec(hora || "");
+    if (!f || !m) return 0;
+    const como = f.getTime() + (+m[1] * 60 + +m[2]) * 60000;
+    if (!huso) return new Date(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate(), +m[1], +m[2]).getTime();
+    const enHuso = (ms) => {
+      const p = {};
+      for (const x of new Intl.DateTimeFormat("en-US", { timeZone: huso, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(ms))) p[x.type] = +x.value;
+      return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+    };
+    try {
+      const uno = como - (enHuso(como) - como);
+      return uno - (enHuso(uno) - como);
+    } catch (err) { return 0; }
+  }
+  /// El botón que baja una cita para el calendario del celular. `c`: {titulo, dia, hora, minutos, lugar, detalle}.
+  function alCalendario(e, c, texto) {
+    const ini = instante(c.dia, c.hora, e.huso);
+    if (!ini && !diaDe(c.dia)) return null;
+    const z = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
+    const esc = (s) => String(s || "").replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+    const solo = String(c.dia || "").replace(/-/g, "");
+    const siguiente = diaDe(c.dia) ? new Date(diaDe(c.dia).getTime() + 86400000).toISOString().slice(0, 10).replace(/-/g, "") : "";
+    const lineas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Broadcast Appliance//evento//ES", "BEGIN:VEVENT",
+      "UID:" + solo + "-" + Array.from(c.titulo || "").reduce((a, x) => (a * 31 + x.codePointAt(0)) >>> 0, 7).toString(36) + "@evento",
+      "DTSTAMP:" + z(Date.now()),
+      ini ? "DTSTART:" + z(ini) : "DTSTART;VALUE=DATE:" + solo,
+      ini ? "DTEND:" + z(ini + (c.minutos || 60) * 60000) : "DTEND;VALUE=DATE:" + siguiente,
+      "SUMMARY:" + esc(c.titulo), c.lugar ? "LOCATION:" + esc(c.lugar) : "", c.detalle ? "DESCRIPTION:" + esc(c.detalle) : "",
+      "END:VEVENT", "END:VCALENDAR"].filter(Boolean);
+    return h("button.enlace-boton", { type: "button", "aria-label": llenar(t("Agendar %1"), c.titulo || ""), al: { click: () => {
+      const u = URL.createObjectURL(new Blob([lineas.join("\r\n") + "\r\n"], { type: "text/calendar" }));
+      const a = document.createElement("a");
+      a.href = u; a.download = (c.titulo || "evento").replace(/[^\p{L}\p{N} -]/gu, "").trim().slice(0, 60) + ".ics";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 10000);
+    } } }, texto || t("Agendar"));
+  }
+
+  // --- Lo que cada persona guarda en su celular ----------------------------------------------
+  // Queda en ese navegador: a la sala no va nada.
+  const llave = (e, que) => "ba-oficio-" + que + "-" + (e.nombre || "") + "-" + (e.fecha || "");
+  function guardado(e, que, def) {
+    try { const v = JSON.parse(localStorage.getItem(llave(e, que))); return v === null ? def : v; } catch (err) { return def; }
+  }
+  function guardar(e, que, v) { try { localStorage.setItem(llave(e, que), JSON.stringify(v)); } catch (err) { /* sin guardar */ } }
+
+  // --- Piezas que usan varias páginas ----------------------------------------------------------
+  const peso = (b) => (b > 1e6 ? (b / 1e6).toLocaleString(idioma(), { maximumFractionDigits: 1 }) + " MB" : Math.max(1, Math.round((b || 0) / 1e3)) + " kB");
+  function documento(d) {
+    return h("a.papel", { href: d.pdf, target: "_blank" },
+      h("span.papel-tapa", d.miniatura ? h("img", { src: d.miniatura, alt: "", loading: "lazy" }) : h("span", "PDF")),
+      h("span.papel-texto", h("b", d.titulo), d.descripcion && h("span", d.descripcion),
+        h("small", [d.paginas ? t("%n página", { n: d.paginas }) : "", peso(d.bytes)].filter(Boolean).join(", "))));
+  }
+  const documentos = (lista) => (lista.length ? h("div.papeles", lista.map(documento)) : null);
+
+  /// Lo fijo de la página (e.info): las mismas listas en las diez, cada una con su nombre.
+  const ficha = {
+    avisos: (e) => { const l = (e.info || {}).avisos || []; return l.length ? h("ul.avisos", l.map((a) => h("li", h("b", a.titulo), a.texto && h("p", a.texto)))) : null; },
+    proximos: (e) => {
+      const l = ((e.info || {}).proximos || []).filter((x) => !x.dia || x.dia >= hoy(e));
+      return l.length ? h("ul.fechas", l.map((x) => h("li",
+        h("time", { datetime: x.dia }, mayuscula(cuando(x, true))), h("div", h("b", x.titulo), x.detalle && h("span", x.detalle)),
+        alCalendario(e, x)))) : null;
+    },
+    anteriores: (e) => {
+      const l = (e.info || {}).anteriores || [];
+      return l.length ? h("ul.fechas", l.map((x) => h("li",
+        h("time", { datetime: x.dia }, mayuscula(dia(x.dia, true))), h("div", h("b", x.titulo), x.detalle && h("span", x.detalle)),
+        x.enlace && h("a.enlace-boton", { href: x.enlace, "aria-label": llenar(t("Ver el video de %1"), x.titulo || "") }, t("Ver el video"))))) : null;
+    },
+    enlaces: (e) => { const l = (e.info || {}).enlaces || []; return l.length ? h("ul.enlaces", l.map((x) => h("li", h("a", { href: x.enlace }, h("b", x.titulo), x.detalle && h("span", x.detalle))))) : null; },
+    lugar: (e) => {
+      const i = e.info || {};
+      return i.lugar || i.direccion ? [h("p.lugar", i.lugar && h("b", i.lugar), i.direccion && h("span", i.direccion)),
+        i.mapa && h("a.boton.segundo", { href: i.mapa }, t("Cómo llegar"))] : null;
+    },
+    auspiciantes: (e) => {
+      const l = (e.info || {}).auspiciantes || [];
+      return l.length ? h("ul.auspiciantes", l.map((x) => h("li", h(x.enlace ? "a" : "span", { href: x.enlace },
+        x.foto ? h("img", { src: "/evento/" + encodeURIComponent(x.foto), alt: x.nombre || "", loading: "lazy" }) : x.nombre)))) : null;
+    },
+    fotos: (e) => {
+      const l = (e.info || {}).fotos || [];
+      return l.length ? h("div.fotos", l.map((x) => h("figure", h("img", { src: "/evento/" + encodeURIComponent(x.foto), alt: x.texto || "", loading: "lazy" }),
+        x.texto && h("figcaption", x.texto)))) : null;
+    },
+    colaborar: (e) => {
+      const i = e.info || {};
+      if (!i.colaborarTexto && !i.colaborarDato && !i.colaborarEnlace) return null;
+      return [i.colaborarTexto && h("p", i.colaborarTexto), i.colaborarDato && copiable(i.colaborarDato),
+        i.colaborarEnlace && h("a.boton", { href: i.colaborarEnlace }, t("Colaborar"))];
+    },
+  };
+  /// Un dato para copiar con un toque (un alias, una dirección).
+  function copiable(texto) {
+    const b = h("button.boton.segundo", { type: "button", al: { click: async () => {
+      try { await navigator.clipboard.writeText(texto); b.textContent = t("Copiado"); setTimeout(() => { b.textContent = t("Copiar"); }, 2000); } catch (err) { /* se copia a mano */ }
+    } } }, t("Copiar"));
+    return h("p.copiable", h("code", texto), b);
+  }
+
+  /// Una cuenta regresiva («12:05», «2 días 3 h»). El texto lo pone el reloj de abajo, así la
+  /// caja no se rehace cada segundo.
+  const reloj = (ms, alFin) => h("span.num", { "data-hasta": ms, "data-fin": alFin || "" });
+  function relojes() {
+    for (const el of document.querySelectorAll("[data-hasta]")) {
+      const falta = (+el.dataset.hasta - BAEvento.ahora()) / 1000;
+      const x = falta > 0 ? BAEvento.duracion(falta) : el.dataset.fin;
+      if (el.textContent !== x) el.textContent = x;
+    }
+  }
+
+  // --- La página ----------------------------------------------------------------------------
+  let cajas = null, al = null, ultimo = null;
+  const firmas = {};
+  function pintar(e) {
+    ultimo = e;
+    const raiz = document.documentElement;
+    if (e.tema) raiz.dataset.tema = e.tema; else delete raiz.dataset.tema;
+    raiz.dataset.estado = e.estado || "";
+    raiz.lang = idioma().split("-")[0];
+    // Una página con clave, abierta sin ella: solo lo que explica cómo entrar.
+    const cerrada = !!e.conClave && !e.abierta;
+    raiz.classList.toggle("cerrada", cerrada && raiz.hasAttribute("data-todo-con-clave"));
+    for (const x of document.querySelectorAll("[data-sin-clave]")) x.hidden = !cerrada;
+    for (const x of document.querySelectorAll("[data-clave-mal]")) x.hidden = !(cerrada && e.claveMal);
+    const d = (e.oficio && e.oficio.datos) || {};
+    for (const nombre in cajas) {
+      const caja = document.querySelector('[data-caja="' + nombre + '"]');
+      if (!caja) continue;
+      let nodos = null;
+      try { nodos = cajas[nombre](e, d); } catch (err) { console.error(nombre, err); }
+      nodos = [nodos].flat(Infinity).filter(Boolean);
+      const seccion = caja.closest("section, [data-parte]");
+      if (seccion) seccion.hidden = !nodos.length;
+      const molde = document.createElement("div");
+      molde.append(...nodos);
+      if (firmas[nombre] === molde.innerHTML) continue;
+      firmas[nombre] = molde.innerHTML;
+      // El foco no se pierde si la caja se rehace mientras alguien la usa con el teclado.
+      const foco = caja.contains(document.activeElement) ? document.activeElement.dataset.foco : "";
+      caja.replaceChildren(...molde.childNodes);
+      if (foco) { const x = caja.querySelector('[data-foco="' + CSS.escape(foco) + '"]'); if (x) x.focus({ preventScroll: true }); }
+    }
+    for (const a of document.querySelectorAll('.indice a[href^="#"]')) {
+      const s = document.getElementById(a.getAttribute("href").slice(1));
+      a.hidden = !s || s.hidden || !!s.closest("[hidden]");
+    }
+    if (al) al(e, d);
+    relojes();
+  }
+  const repintar = () => { if (ultimo) pintar(ultimo); };
+
+  window.Oficio = {
+    h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma,
+    pagina(que, alPintar) {
+      cajas = que; al = alPintar || null;
+      BAEvento.on(pintar);
+      setInterval(relojes, 1000);
+      setInterval(repintar, 60000); // lo que cambia con la hora (qué fecha ya pasó)
+      window.addEventListener("ba-idioma", repintar);
+    },
+  };
+})();

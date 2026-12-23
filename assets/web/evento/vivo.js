@@ -60,6 +60,8 @@
 //   mismo («documentos», «documentos-seccion», «documentos-punto»). En el orden del día,
 //   cada punto lleva los suyos. Los datos: e.documentos [{id, titulo, descripcion,
 //   paginas, bytes, puntos, secciones, pdf, miniatura}] (y GET /api/v1/evento/documentos).
+// Lo reservado: si la página pide la clave del enlace (e.conClave), con la clave el estado llega
+// completo (e.abierta) y sin ella no.
 // Enlaces: data-vivo-href="primera | anterior | proxima | publico".
 // Componentes: [data-acordeon] (preguntas), [data-menu] (menú del celular).
 //
@@ -765,9 +767,34 @@
   }
 
   const enMarco = window.parent !== window;
-  // Cada estado pasa por acá: primero el idioma (si cambió), después se aplica. En orden.
+  // --- Lo que se ve solo con la clave del enlace (/#k=…) -----------------------------------
+  // La página de una reunión no dice nada a quien no tiene el enlace (e.conClave): la sala da lo
+  // demás en /api/v1/evento/reservado. e.abierta: la clave sirve; e.claveMal: vino una y no sirve.
+  const clave = (() => {
+    for (const w of [window, window.parent]) {
+      try {
+        const m = /[#&]k=([0-9a-f]+)/i.exec(w.location.hash);
+        if (m) return m[1];
+      } catch (err) { /* el marco es de otro origen */ }
+    }
+    return "";
+  })();
+  async function conReservado(e) {
+    if (!e || !e.conClave) return e;
+    if (!clave) return Object.assign({}, e, { abierta: false });
+    const r = await fetch("/api/v1/evento/reservado", { cache: "no-store", headers: { "X-BA-Pagina": clave } });
+    if (r.status === 403) return Object.assign({}, e, { abierta: false, claveMal: true });
+    if (!r.ok) throw new Error("reservado: " + r.status); // se reintenta: queda lo que se veía
+    const todo = Object.assign({}, e, await r.json(), { abierta: true });
+    const k = (u) => u && u + (u.includes("?") ? "&" : "?") + "k=" + clave;
+    todo.documentos = (todo.documentos || []).map((d) => Object.assign({}, d, { pdf: k(d.pdf), miniatura: k(d.miniatura) }));
+    return todo;
+  }
+  // Cada estado pasa por acá: primero lo reservado y el idioma (si cambió), después se aplica. En orden.
   let cola = Promise.resolve();
-  const recibir = (e) => { cola = cola.then(() => idioma(e)).catch(() => {}).then(() => aplicar(e)); };
+  const recibir = (e) => {
+    cola = cola.then(() => conReservado(e)).then((x) => idioma(x).catch(() => {}).then(() => aplicar(x))).catch(() => {});
+  };
   window.addEventListener("message", (ev) => {
     if (ev.origin === location.origin && ev.data && ev.data.tipo === "evento") recibir(ev.data.estado);
   });

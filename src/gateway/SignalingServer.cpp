@@ -479,6 +479,16 @@ void SignalingServer::setEventoWeb(const nlohmann::json& e) {
     eventoCacheMs_ = 0;
 }
 
+bool SignalingServer::eventoTieneReservado(const nlohmann::json& e) {
+    const auto r = e.find("reservado");
+    return r != e.end() && r->is_object() && !r->empty();
+}
+
+bool SignalingServer::claveDePaginaVale(const std::string& k) const {
+    const std::string kp = claves().publico;
+    return !kp.empty() && ba::security::igualesEnTiempoConstante(k, kp);
+}
+
 std::pair<std::string, std::string> SignalingServer::eventoPublicoCacheado() {
     // EL CACHÉ DE /api/v1/evento. Con cientos de navegadores preguntando cada 2 s, armar la
     // respuesta cada vez es consultar cientos de veces por segundo la sala (la lista de
@@ -505,10 +515,15 @@ std::pair<std::string, std::string> SignalingServer::eventoPublicoCacheado() {
         if (p.value("state", std::string()) == "admitted") ++enSala;
     if (sesion_) enSala += sesion_->conectados();
     out["enLaSala"] = enSala;
+    // Lo que esta página muestra solo con la clave del enlace (lo decide la versión, ver
+    // evento/PaginaPropia.hpp): acá va que lo hay, no qué es. Se pide en /api/v1/evento/reservado.
+    const bool conClave = eventoTieneReservado(e);
+    out["conClave"] = conClave;
     // Participar (preguntar y votar en /publico/): solo si el evento lo prendió
-    // (sitio.json → participacion). La clave del público va en el enlace, como en su QR.
+    // (sitio.json → participacion). La clave del público va en el enlace, como en su QR; con
+    // algo reservado es la misma que lo abre, así que ese enlace también va en lo reservado.
     if (const std::string kp = claves().publico; out.value("participacion", false) && !kp.empty()) {
-        out["publicoUrl"] = "/publico/#k=" + kp;
+        if (!conClave) out["publicoUrl"] = "/publico/#k=" + kp;
         out["votacionAbierta"] = votacion_.hayAbierta();
     } else {
         out.erase("publicoUrl");
@@ -1145,6 +1160,15 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             http::sendResponse(fd, 404, "text/plain", traducir("gateway", "no encontrado") + "\n");
             return;
         }
+        // Si los documentos van con la clave del enlace, el archivo también (?k=): un 404, igual
+        // que si no estuviera.
+        if (eventoTieneReservado(e) && e["reservado"].contains("documentos")) {
+            const auto q = http::parseQuery(query);
+            if (!q.count("k") || !claveDePaginaVale(http::urlDecode(q.at("k")))) {
+                http::sendResponse(fd, 404, "text/plain", traducir("gateway", "no encontrado") + "\n");
+                return;
+            }
+        }
         if (ext == "jpg") {
             if (!serveStatic(fd, docs, "miniaturas/" + id + ".jpg")) http::sendResponse(fd, 404, "text/plain", traducir("gateway", "sin carátula") + "\n");
             return;
@@ -1157,6 +1181,21 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             return;
         }
         http::sendResponse(fd, 404, "text/plain", traducir("gateway", "no encontrado") + "\n");
+        return;
+    }
+    if (path == "/api/v1/evento/reservado" && method == "GET") {
+        // Lo que la página muestra solo a quien tiene el enlace con la clave (/#k=…). La clave
+        // viaja en una cabecera: en la dirección quedaría en los registros del camino.
+        const json e = eventoWeb();
+        if (!eventoWebActivo() || !eventoTieneReservado(e) || !claveDePaginaVale(http::getHeader(headers, "X-BA-Pagina"))) {
+            http::sendResponse(fd, 403, "application/json", json{{"ok", false}}.dump(), "Cache-Control: no-store\r\n");
+            return;
+        }
+        json r = e["reservado"];
+        r["ok"] = true;
+        if (e.value("estado", json::object()).value("participacion", false)) r["publicoUrl"] = "/publico/#k=" + claves().publico;
+        http::sendResponse(fd, 200, "application/json", r.dump(-1, ' ', false, json::error_handler_t::replace),
+                           "Cache-Control: no-store\r\n");
         return;
     }
     if (path == "/api/v1/evento/documentos" && method == "GET") {
@@ -1193,6 +1232,13 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         }
         std::string rel = path.substr(8);
         if (rel.empty()) rel = "portada.html";
+        // La configuración del sitio no es una página (en mayúsculas tampoco: hay discos que no distinguen).
+        std::string enMinuscula = rel;
+        for (char& c : enMinuscula) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        if (enMinuscula.find("sitio.json") != std::string::npos) {
+            http::sendResponse(fd, 404, "text/plain", traducir("gateway", "no encontrado") + "\n");
+            return;
+        }
         // Una sección recién agregada al guion todavía no tiene su página en el disco (se
         // escribe al guardar): se sirve la plantilla con su id, y vivo.js la completa.
         {

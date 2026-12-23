@@ -411,7 +411,7 @@ if(BA_APP_QT_OK)
                 evento/Documentos.cpp evento/Evento.cpp evento/EventoStore.cpp evento/EventoWeb.cpp
                 evento/FotosConfig.cpp evento/Historico.cpp evento/Linea.cpp evento/LineaEdicion.cpp
                 evento/LineaIntercambio.cpp evento/LineaPlantillas.cpp evento/LineaProductor.cpp
-                evento/LineaVista.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
+                evento/LineaVista.cpp evento/PaginaPropia.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
                 evento/TiposDeCue.cpp)
     ba_biblioteca_completa(ba_app_evento evento)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_evento)
@@ -1619,6 +1619,13 @@ endif()
     target_link_libraries(test_evento_web PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
     target_compile_definitions(test_evento_web PRIVATE BA_PLANTILLAS_EVENTO="${CMAKE_SOURCE_DIR}/assets/web/evento/plantilla")
     add_test(NAME test_evento_web COMMAND test_evento_web)
+    # La página propia de una versión: qué sale al público, qué pide la clave y la ficha.
+    add_executable(test_pagina_propia tests/test_pagina_propia.cpp)
+    target_include_directories(test_pagina_propia PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_pagina_propia PRIVATE ba_app_evento ba_core nlohmann_json::nlohmann_json)
+    target_compile_definitions(test_pagina_propia PRIVATE BA_VERSIONES="${CMAKE_SOURCE_DIR}/versiones"
+                               BA_PLANTILLAS_EVENTO="${CMAKE_SOURCE_DIR}/assets/web/evento/plantilla")
+    add_test(NAME test_pagina_propia COMMAND test_pagina_propia)
     # El tema del evento (tema.json, Tema/ y la migración del sitio). La cuenta de colores
     # es del núcleo (tema/TemaWeb.cpp, en ba_core).
     add_executable(test_tema_evento tests/test_tema_evento.cpp)
