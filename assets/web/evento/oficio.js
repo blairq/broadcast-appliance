@@ -260,8 +260,21 @@
   }
   const repintar = () => { if (ultimo) pintar(ultimo); };
 
+  /// El video de YouTube del evento en el momento en que pasó algo, o "" si no se sabe.
+  /// `x`: {vivoSeg: el segundo de la transmisión, videoSeg: el de la grabación}. El vivo del
+  /// programa se cuenta desde que se salió al aire; un video fijado por la persona (la grabación
+  /// que subió después), desde que se empezó a grabar.
+  function enElMinuto(e, x) {
+    const yt = (e.vivos || []).find((v) => v.plataforma === "youtube" && /[?&]v=/.test(v.url || ""));
+    const hay = (n) => typeof n === "number" && n >= 0;
+    if (!yt) return null;
+    const seg = yt.enVivo ? x.vivoSeg : hay(x.videoSeg) ? x.videoSeg : x.vivoSeg;
+    // Unos segundos antes: mejor escuchar el final de lo anterior que perderse el comienzo.
+    return hay(seg) ? { url: yt.url + "&t=" + Math.max(0, Math.floor(seg) - 5) + "s", seg: Math.floor(seg) } : null;
+  }
+
   window.Oficio = {
-    h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma,
+    h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma, enElMinuto,
     pagina(que, alPintar) {
       cajas = que; al = alPintar || null;
       BAEvento.on(pintar);
