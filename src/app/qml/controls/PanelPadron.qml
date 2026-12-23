@@ -67,7 +67,9 @@ Item {
                 id: qMayoria
                 implicitWidth: 200
                 model: [ { t: qsTr("Mayoría simple"), v: "simple" }, { t: qsTr("Mayoría absoluta"), v: "absoluta" },
-                         { t: qsTr("2/3 de presentes"), v: "dos_tercios_presentes" }, { t: qsTr("2/3 de miembros"), v: "dos_tercios_miembros" } ]
+                         { t: qsTr("2/3 de presentes"), v: "dos_tercios_presentes" }, { t: qsTr("2/3 de miembros"), v: "dos_tercios_miembros" },
+                         { t: qsTr("Mayoría absoluta de los miembros"), v: "absoluta_miembros" },
+                         { t: qsTr("3/4 de presentes"), v: "tres_cuartos_presentes" }, { t: qsTr("3/4 de miembros"), v: "tres_cuartos_miembros" } ]
                 textRole: "t"
                 currentIndex: Math.max(0, model.findIndex(o => o.v === Studio.quorum.estado.mayoria))
             }

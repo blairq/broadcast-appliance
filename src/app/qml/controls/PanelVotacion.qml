@@ -404,7 +404,9 @@ Item {
                 Layout.fillWidth: true
                 model: [ { t: qsTr("Mayoría de las reglas del cuerpo"), v: "" }, { t: qsTr("Mayoría simple"), v: "simple" },
                          { t: qsTr("Mayoría absoluta"), v: "absoluta" }, { t: qsTr("2/3 de presentes"), v: "dos_tercios_presentes" },
-                         { t: qsTr("2/3 de miembros"), v: "dos_tercios_miembros" } ]
+                         { t: qsTr("2/3 de miembros"), v: "dos_tercios_miembros" },
+                         { t: qsTr("Mayoría absoluta de los miembros"), v: "absoluta_miembros" },
+                         { t: qsTr("3/4 de presentes"), v: "tres_cuartos_presentes" }, { t: qsTr("3/4 de miembros"), v: "tres_cuartos_miembros" } ]
                 textRole: "t"
             }
             Text { text: qsTr("O la votación nominal (CSV «nombre;voto», un integrante por línea):"); color: Theme.textDim; font.pixelSize: 11 }

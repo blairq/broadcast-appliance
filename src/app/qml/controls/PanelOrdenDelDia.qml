@@ -72,7 +72,7 @@ ColumnLayout {
             id: fila
             required property var modelData
             readonly property var estados: [ { t: qsTr("Pendiente"), v: "pendiente" }, { t: qsTr("En tratamiento"), v: "en_tratamiento" },
-                                             { t: qsTr("Votado"), v: "votado" }, { t: qsTr("A comisión"), v: "comision" },
+                                             { t: qsTr("Tratado"), v: "tratado" }, { t: qsTr("Votado"), v: "votado" }, { t: qsTr("A comisión"), v: "comision" },
                                              { t: qsTr("Retirado"), v: "retirado" } ]
             width: ListView.view.width
             height: cuerpoFila.implicitHeight + 20
