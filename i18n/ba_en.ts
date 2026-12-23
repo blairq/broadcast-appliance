@@ -12832,7 +12832,7 @@ Turn it on from the Log.</translation>
         <translation>Closing page (when it ends)</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/EventoAbierto.cpp" line="+106"/>
+        <location filename="../src/app/ui/EventoAbierto.cpp" line="+110"/>
         <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+30"/>
         <location line="+12"/>
         <location line="+48"/>
@@ -15535,12 +15535,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
 <context>
     <name>Guiada</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Guiada.qml" line="+171"/>
+        <location filename="../src/app/qml/interfaces/Guiada.qml" line="+187"/>
         <source>Esta parte no está en esta versión.</source>
         <translation>This part is not included in this edition.</translation>
     </message>
     <message>
-        <location line="+82"/>
+        <location line="+83"/>
         <source>Volver a trabajar</source>
         <translation>Back to work</translation>
     </message>
@@ -15595,7 +15595,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Record</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>En vivo…</source>
         <translation>Live…</translation>
     </message>
@@ -19007,7 +19007,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+1"/>
-        <location line="+30"/>
+        <location line="+33"/>
         <location line="+15"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
@@ -20824,6 +20824,19 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <location line="+1"/>
         <source>Si te llegó esto, los avisos funcionan.</source>
         <translation>If you got this, notifications work.</translation>
+    </message>
+</context>
+<context>
+    <name>OficioViewModel</name>
+    <message>
+        <location filename="../src/app/ui/OficioViewModel.cpp" line="+154"/>
+        <source>Eso no se maneja desde acá.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+82"/>
+        <source>La escena que se ve no tiene el gráfico «%1»: sumalo en «Escenas» o pedíselo al asistente.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -33077,17 +33090,28 @@ Front, side, with and without glasses: that&apos;s how they get recognized on th
 <context>
     <name>Preguntas</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Preguntas.qml" line="+16"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Preguntas.qml" line="+36"/>
         <source>Cuando alguien pregunte, aparece acá.</source>
         <translation>When someone asks a question, it appears here.</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="-12"/>
+        <location line="+41"/>
         <source>Anónimo</source>
         <translation>Anonymous</translation>
     </message>
+    <message>
+        <location line="-31"/>
+        <source>La pregunta se ve en la escena «%1».</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Para que se vea en la imagen, sumá el gráfico «Pregunta» a una escena.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
-        <location line="+0"/>
+        <location line="+30"/>
         <source>%n voto</source>
         <translation>
             <numerusform>%n vote</numerusform>
@@ -40488,7 +40512,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
 <context>
     <name>StudioViewModel</name>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+157"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+162"/>
         <source>%1 (no se pudo: %2)</source>
         <translation>%1 (failed: %2)</translation>
     </message>
@@ -40523,7 +40547,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>An automatic lower third didn&apos;t go out: %1</translation>
     </message>
     <message>
-        <location line="+288"/>
+        <location line="+301"/>
         <source>no contestó</source>
         <translation>didn&apos;t respond</translation>
     </message>
@@ -40548,7 +40572,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>The interface froze for %1 s; the broadcast kept going</translation>
     </message>
     <message>
-        <location line="+217"/>
+        <location line="+238"/>
         <source>Guardado</source>
         <translation>Saved</translation>
     </message>
@@ -40558,7 +40582,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>Couldn&apos;t save: %1</translation>
     </message>
     <message>
-        <location line="-347"/>
+        <location line="-368"/>
         <source>Se restauró lo que estaba al aire antes del corte (placa o negro)</source>
         <translation>What was on air before the outage was restored (slate or black)</translation>
     </message>
@@ -42199,17 +42223,22 @@ Holidays - 5 min - Diego</translation>
 <context>
     <name>Trabajo</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Trabajo.qml" line="+42"/>
+        <location filename="../src/app/qml/interfaces/Trabajo.qml" line="+56"/>
         <source>Cerrar la votación</source>
         <translation>Close the vote</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Siguiente</source>
         <translation>Next</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+10"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="+79"/>
         <source>Momentos</source>
         <translation>Moments</translation>
     </message>
@@ -42275,7 +42304,7 @@ Holidays - 5 min - Diego</translation>
         <translation>Chamber</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>‹ Inicio</source>
         <translation>‹ Start</translation>
     </message>
@@ -42295,7 +42324,7 @@ Holidays - 5 min - Diego</translation>
         <translation>Prepare</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Graba %1</source>
         <translation>Rec %1</translation>
     </message>
@@ -42305,7 +42334,7 @@ Holidays - 5 min - Diego</translation>
         <translation>Record</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+7"/>
         <source>Reconectando</source>
         <translation>Reconnecting</translation>
     </message>
@@ -42320,7 +42349,12 @@ Holidays - 5 min - Diego</translation>
         <translation>Go live</translation>
     </message>
     <message>
-        <location line="+118"/>
+        <location line="-141"/>
+        <source>Lámina anterior</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+261"/>
         <source>Elegí en el inicio con qué anda el asistente</source>
         <translation>Choose what the assistant runs on from the start screen</translation>
     </message>
@@ -51679,7 +51713,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="-57"/>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-950"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-963"/>
         <source>arranque: %1 tardó %2 ms</source>
         <translation>startup: %1 took %2 ms</translation>
     </message>
@@ -54263,7 +54297,7 @@ Data (from %2): %3</translation>
         <translation>Just fades out.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+508"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+521"/>
         <source>Terminó la medición «%1». Mirala (calibracion_medicion {&quot;id&quot;: &quot;%1&quot;}) y el análisis (calibracion_ver) y contale al operador, corto y en criollo, qué se nota de la sala y qué conviene hacer después. No apliques nada ni midas de nuevo sin que te lo pida.</source>
         <translation>Measurement «%1» finished. Look at it (calibracion_medicion {&quot;id&quot;: &quot;%1&quot;}) and at the analysis (calibracion_ver) and tell the operator, briefly and in plain words, what the room shows and what to do next. Do not apply anything or measure again unless asked.</translation>
     </message>
@@ -56348,7 +56382,7 @@ Data (from %2): %3</translation>
         <translation>%1: schema %2 → %3</translation>
     </message>
     <message>
-        <location filename="../src/core/persist/ArchivoConfig.cpp" line="+218"/>
+        <location filename="../src/core/persist/ArchivoConfig.cpp" line="+220"/>
         <source>%1: lo escribió una versión más nueva (esta escribe el esquema %2): no se pisa, el cambio queda sin guardar</source>
         <translation>%1: written by a newer version (this one writes schema %2): it isn&apos;t overwritten, the change stays unsaved</translation>
     </message>
@@ -61182,7 +61216,7 @@ Data (from %2): %3</translation>
 <context>
     <name>eventos</name>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-765"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-778"/>
         <source>cada evento a su carpeta: %1</source>
         <translation>each event to its folder: %1</translation>
     </message>
@@ -63887,7 +63921,7 @@ Data (from %2): %3</translation>
         <translation>each layer of “escena” must be an object</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+985"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+998"/>
         <source>«%1» no arrancó al abrir: %2</source>
         <translation>“%1” didn&apos;t start on open: %2</translation>
     </message>
@@ -66841,7 +66875,7 @@ Paths with variables (%USERPROFILE%\Desktop on Windows; ~/Desktop or $HOME on ma
         <location filename="../src/app/escritorio/control_linux.cpp" line="+11"/>
         <location line="+12"/>
         <location filename="../src/app/escritorio/control_mac.mm" line="+21"/>
-        <location filename="../src/app/mcp/McpUiTools.cpp" line="+421"/>
+        <location filename="../src/app/mcp/McpUiTools.cpp" line="+451"/>
         <source>Aviso mostrado.</source>
         <translation>Notification shown.</translation>
     </message>
@@ -67941,7 +67975,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>A slate on top of everything going out (&quot;Recess&quot;, &quot;Be right back&quot;, &quot;Minute of silence&quot;…), with `texto`, an optional `imagen` (path) and `ms` of fade (600). It doesn&apos;t depend on the scenes. Turning it on while on air asks for confirmation if something automatic requests it; turning it off doesn&apos;t. It survives an app crash. Each output has its own slate (`salida`).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpService.cpp" line="+1298"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="+1300"/>
         <source>El supervisor relanza la app si deja de latir. El latido sale de la interfaz Y de un hilo que mira los cuadros del motor: si la interfaz se traba y el motor sigue, el aire NO se corta. Con la interfaz trabada más de `espera_ui_s` (10 a 3600, de fábrica 60) y `matar_si_ui_trabada_sin_aire` (de fábrica true), se relanza solo si no hay transmisión ni grabación. La interfaz trabada CON aire es una alarma que sale sin la interfaz, al control web y a los notificadores de `notificar` («todos», de fábrica, o una lista de ids de notificador_listar; [] = ninguno). Sin argumentos, la muestra (con el estado: motor_vivo, ui_viva, ui_trabada_ms, ultima_traba_ms).</source>
         <translation>The watchdog relaunches the app if it stops beating. The heartbeat comes from the UI AND from a thread that watches the engine&apos;s frames: if the UI hangs and the engine keeps going, on air is NOT cut. With the UI stuck for more than `espera_ui_s` (10 to 3600, default 60) and `matar_si_ui_trabada_sin_aire` (default true), it relaunches only if there&apos;s no stream or recording. A stuck UI WITH on air is an alarm that goes out without the UI, to web control and to the notifiers in `notificar` (“todos”, default, or a list of ids from notificador_listar; [] = none). With no arguments, it shows it (with the state: motor_vivo, ui_viva, ui_trabada_ms, ultima_traba_ms).</translation>
     </message>
@@ -69564,8 +69598,9 @@ THE `id` IT RETURNS IS USED AS IS in `audio_module_add`. The six in the catalog 
         <location line="+10"/>
         <location filename="../src/app/mcp/McpImageTools.cpp" line="+807"/>
         <location line="+40"/>
-        <location filename="../src/app/mcp/McpUiTools.cpp" line="-562"/>
-        <location line="+46"/>
+        <location filename="../src/app/mcp/McpUiTools.cpp" line="-592"/>
+        <location line="+34"/>
+        <location line="+42"/>
         <location line="+55"/>
         <location line="+65"/>
         <location line="+198"/>
@@ -71159,7 +71194,7 @@ You&apos;re the `%1` role: this is your WHOLE toolset. What isn&apos;t here you 
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../src/app/mcp/McpService.cpp" line="-904"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="-905"/>
         <source>La herramienta fallo: %1</source>
         <translation>The tool failed: %1</translation>
     </message>
@@ -82467,7 +82502,7 @@ When it reaches 500 profiles it turns itself off and says so. Without `activo` i
         <translation>Placement: preset (full, left, right, top, bottom, center, top-left, top-right, bottom-left, bottom-right, pip-tl, pip-tr, pip-bl, pip-br, lower-third, third-1..3, grid-&lt;n&gt;-&lt;i&gt;) or an {x,y,w,h} object in fractions of the canvas (0..1).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpService.cpp" line="+56"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="+57"/>
         <source>Dónde se va la CPU y la GPU (build de diagnóstico)</source>
         <translation>Where the CPU and GPU go (diagnostic build)</translation>
     </message>
@@ -84017,7 +84052,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Set up the chamber grid</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpService.cpp" line="-1210"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="-1211"/>
         <source>OJO: REINICIA EL MOTOR. Por unos segundos se corta TODO lo que sale (el programa, la sala, las pantallas, lo que ven los invitados) y las cámaras se vuelven a abrir. Con una transmisión o una grabación andando no se aplica. No lo uses para arreglar una cámara: decíselo antes al operador y pedile que confirme.</source>
         <translation>WARNING: RESTARTS THE ENGINE. For a few seconds EVERYTHING going out is cut (the program, the room, the screens, what guests see) and the cameras are reopened. With a stream or a recording running it is not applied. Don&apos;t use it to fix a camera: tell the operator first and ask them to confirm.</translation>
     </message>
@@ -85941,7 +85976,7 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
         <translation>Twitch chat: `on` turns it on/off (also used by the &quot;Chat en vivo&quot; source), `send` writes as the channel, and it returns the last `limit` messages (author, color, text, badges).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpUiTools.cpp" line="-624"/>
+        <location filename="../src/app/mcp/McpUiTools.cpp" line="-654"/>
         <source>Interfaz de la app</source>
         <translation>App interface</translation>
     </message>
@@ -86042,14 +86077,15 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
     </message>
     <message>
         <location line="+27"/>
-        <location line="+56"/>
+        <location line="+86"/>
         <location line="+45"/>
         <location line="+391"/>
         <source>No conozco la pagina &quot;%1&quot;.</source>
         <translation>I don&apos;t know the page &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location line="-482"/>
+        <location line="-512"/>
+        <location line="+30"/>
         <source>Pagina: %1</source>
         <translation>Page: %1</translation>
     </message>
@@ -86094,7 +86130,7 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
         <translation>Opened: %1 → %2</translation>
     </message>
     <message>
-        <location line="-97"/>
+        <location line="-127"/>
         <source>Mostrar una página</source>
         <translation>Show a page</translation>
     </message>
@@ -86104,7 +86140,32 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
         <translation>With page=configuracion: which section to go to (the name as the list shows it, e.g. &quot;Video&quot;, &quot;Red de la conferencia&quot;, &quot;Apariencia&quot;). With page=camaras: &quot;recinto&quot; (the seat grid) or the name of an input. With page=audio: &quot;estudio&quot; (all the audio, each source with its chain), &quot;racks&quot;, &quot;matriz&quot;, &quot;mesa&quot; (automixer) or the name of a source (opens its rack). With page=video: &quot;&lt;input&gt;[/&lt;card&gt;]&quot;. With page=historico: &quot;&lt;event&gt;[/&lt;tab&gt;]&quot; (resumen, tiempo, grabaciones, config, archivos). With page=asamblea: conferencia[/sala|unidades|votacion|conexion|avanzado], recinto, orden, informes, votacion, conexiones or debate. With page=personas: &quot;libreta&quot; or &quot;registro&quot; (the registration totems). With page=latencias: &quot;mapa&quot; (the times from each input to each output) or &quot;sincronia&quot; (the studio latency, who sets it, the class of each input, clock and network: the single synchronization view). With page=pruebas: &quot;sala&quot;, &quot;capacidad&quot;, &quot;asamblea&quot;, &quot;enlace&quot; or &quot;historial&quot;. Without this, it stays where it was.</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+35"/>
+        <source>Ir a una pantalla de la interfaz por pasos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>En las versiones con interfaz por pasos (clases, iglesias, deportes…), lleva la ventana al inicio, a la pantalla de trabajo o a un paso de la preparacion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>`inicio`, `trabajo`, `preparar` o el numero del paso, desde 1. Con uno que no existe, contesta cuales hay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Esta version no tiene la interfaz por pasos: usa `ui_show_page`.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No hay una pantalla &quot;%1&quot;. Las que hay: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>Muestra la página `page` y abre su panel `panel` (el mismo que abre su botón), o lo cierra con panel=&quot;cerrar&quot;. Paneles: video → superresolucion (redes, placa, modelos, entrenar), entrada_virtual, catalogo (módulos de GStreamer); escenas → efectos (con `fuente`: la elige en el editor de la escena que se edita y muestra su transparencia, borde difuso y sombra); historico → registro (qué se anota en cada evento, disco y retención); guion → las pestañas de la página del evento (guion, padron, publico, orden, web, documentos, eventos). Para mirarlo, capture_ui.</source>
         <translation>Shows page `page` and opens its panel `panel` (the same one its button opens), or closes it with panel=&quot;cerrar&quot;. Panels: video → superresolucion (models, GPU, model downloads, training), entrada_virtual, catalogo (GStreamer modules); escenas → efectos (with `fuente`: selects it in the editor of the scene being edited and shows its transparency, soft edge and shadow); historico → registro (what&apos;s logged for each event, disk and retention); guion → the event page tabs (guion, padron, publico, orden, web, documentos, eventos). To look at it, capture_ui.</translation>
     </message>
@@ -89529,6 +89590,41 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <location line="+1"/>
         <source>Guardado. Es lo que ya está andando: no hace falta reiniciar.</source>
         <translation>Saved. This is what is already running: no restart needed.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/mcp/McpOficioTools.cpp" line="+20"/>
+        <location line="+6"/>
+        <source>La herramienta de esta versión</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-5"/>
+        <source>El torneo, el cancionero, la agenda, la lista de precios… según la versión del programa.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Ver y manejar los datos propios de esta version: el torneo y sus resultados, los cantos, la agenda de charlas, los temas y las tareas, los precios y los turnos, los nombres del acto.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Empeza con `{&quot;accion&quot;: &quot;ver&quot;}`: devuelve `tipo`, `vista` (lo que hay, ya calculado) y `acciones` (cada una con lo que hace y los campos que lleva en `datos`).
+
+Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot;: {…}}` y devuelven la vista nueva. Son las mismas que usa la ventana: recalculan solas las tablas, las llaves y los totales, y escriben los graficos de la escena. No escribas esos graficos a mano: la proxima accion los pisa.
+
+`deshacer` vuelve a como estaba antes de la ultima accion. Lo de `vista.privado` no sale en la pagina del evento; el resto si.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>`ver`, `deshacer` o una de las que devuelve `ver`</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>los campos de esa accion</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -93119,6 +93215,12 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
     <message>
         <location line="+2"/>
+        <source>volver al inicio ir a preparar pantalla de trabajo ir al paso cambiar de paso</source>
+        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>sacar el padron o las preguntas o la urna a su ventana panel en otro monitor ventana dedicada para moderar</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>pop out the roll or questions or ballot box to its own window panel on another monitor dedicated window for moderating</translation>
@@ -94853,6 +94955,12 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
     <message>
         <location line="+7"/>
+        <source>torneo partido resultado gol tabla posiciones llave fixture canto estrofa cancionero agenda charla tema tarea acuerdo consigna precio turno cartelera acreditacion poder egresado deshacer lo ultimo</source>
+        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>preguntas del publico que pregunto la gente cola de preguntas ver las preguntas que mandaron moderar cual sigue cual es la proxima pregunta</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>audience questions what people asked question queue view submitted questions moderate which is next next question</translation>
@@ -98097,7 +98205,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     <message>
         <location line="+24"/>
         <location filename="../src/app/oficio/Cartelera.cpp" line="+124"/>
-        <location filename="../src/app/oficio/Oficio.cpp" line="+151"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="+169"/>
         <source>No encontré «%1» en la lista.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -98354,7 +98462,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Oficio.cpp" line="-119"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="-136"/>
         <source>Los datos no tienen la forma que pide esa acción.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -98364,7 +98472,7 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+177"/>
+        <location line="+194"/>
         <source>No conozco la acción «%1». Con «ver» salen las que hay.</source>
         <translation type="unfinished"></translation>
     </message>
