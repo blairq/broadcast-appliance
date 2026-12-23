@@ -1,0 +1,23 @@
+{
+  "ocultar": [],
+  "con_clave": [
+    "nombre",
+    "bajada",
+    "seccion",
+    "siguiente",
+    "secciones",
+    "habla",
+    "oradores",
+    "preguntas",
+    "votacion",
+    "vivos",
+    "aviso",
+    "documentos",
+    "ordenDelDia",
+    "quorum",
+    "asistencia",
+    "asamblea",
+    "oficio",
+    "info"
+  ]
+}
