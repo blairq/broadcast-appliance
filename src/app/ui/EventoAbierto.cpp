@@ -39,6 +39,10 @@ QString EventoAbierto::dentro(const QString& sub, const QString& rel) const {
     return abs;
 }
 
+QTimeZone EventoAbierto::huso() const {
+    return e_.huso.empty() ? QTimeZone::systemTimeZone() : QTimeZone(QByteArray::fromStdString(e_.huso));
+}
+
 QString EventoAbierto::cuando() const {
     if (e_.fecha.empty() || e_.inicio.empty()) return {};
     if (!evento::fechaValida(e_.fecha) || !evento::horaValida(e_.inicio)) return {};
@@ -47,7 +51,7 @@ QString EventoAbierto::cuando() const {
     // Sin huso guardado corre el del aparato, que es lo que el operador ve en
     // la pared. Es un valor por defecto razonable, no una adivinanza: el que
     // arma el evento está en el lugar del evento casi siempre.
-    const QTimeZone z = e_.huso.empty() ? QTimeZone::systemTimeZone() : QTimeZone(QByteArray::fromStdString(e_.huso));
+    const QTimeZone z = huso();
     if (!z.isValid()) return {};
     const QDateTime dt(d, h, z);
     if (!dt.isValid()) return {};

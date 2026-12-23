@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cctype>
 #include <map>
+#include <optional>
 #include <system_error>
 #include <vector>
 
@@ -110,9 +111,23 @@ bool valido(Campo t, const std::string& s) {
 
 fs::path archivoDe(const fs::path& carpetaEvento) { return carpetaEvento / "pagina.json"; }
 
+/// Si las reglas guardan algo con clave; se olvida al cambiar de carpeta (reservaConClave).
+std::optional<bool>& reservaRef() {
+    static std::optional<bool> r;
+    return r;
+}
+
 } // namespace
 
-void setCarpetaPropia(const fs::path& dir) { carpetaRef() = dir; }
+void setCarpetaPropia(const fs::path& dir) {
+    carpetaRef() = dir;
+    reservaRef().reset();
+}
+
+bool reservaConClave() {
+    if (!reservaRef()) reservaRef() = !reglasPropias().value("con_clave", json::array()).empty();
+    return *reservaRef();
+}
 fs::path carpetaPropia() { return carpetaRef(); }
 
 bool hayPaginaPropia() {

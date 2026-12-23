@@ -81,6 +81,7 @@ int main() {
         CHECK(dice(r.publico, "¿Y mañana?") && dice(r.publico, "Balance secreto"), "la pregunta y los documentos, sí");
         CHECK(r.publico["pagina"] == "portada.html" && r.publico["barra"] == false, "una sola página, sin la franja");
         CHECK(r.publico["tema"] == "noche", "el tema del oficio");
+        CHECK(!reservaConClave(), "su enlace va sin clave");
     }
     // 3. La reunión: sin la clave no se sabe de qué se trata.
     {
@@ -90,6 +91,7 @@ int main() {
         CHECK(dice(r.reservado, "Cerrar la sucursal") && dice(r.reservado, "Balance secreto") && dice(r.reservado, "Marta"),
               "con la clave, todo");
         CHECK(r.publico["estado"] == "en_vivo", "el estado se ve");
+        CHECK(reservaConClave(), "su enlace va con la clave");
     }
     // 4. La asamblea: el quórum sí, los nombres de los consorcistas nunca.
     {

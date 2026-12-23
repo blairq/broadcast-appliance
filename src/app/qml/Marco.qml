@@ -129,6 +129,9 @@ ApplicationWindow {
     /// La ventana «Salir en vivo»: para empezar y, ya en vivo, para ver cómo va y terminar.
     function openStreamDialog() { streamDlg.open() }
     function confirm(opts) { confirmDlg.ask(opts) }
+    /// Grabar o dejar de grabar, desde los botones de la interfaz. La que tiene que avisar antes a la
+    /// gente lo redefine.
+    function pedirGrabar() { Studio.emision.toggleRecording() }
     /// La cola de descargas (controls/PanelDescargas.qml).
     function abrirDescargas() { descargasDlg.open() }
     function confirmStopStream() {

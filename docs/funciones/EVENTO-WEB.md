@@ -247,6 +247,8 @@ Oficio.pagina({
   `evento_web {"accion": "sitio", "info": {…}}`).
 - `Oficio` también trae `documentos`, `reloj` (cuenta regresiva), `alCalendario` (baja un `.ics`), `copiable` y
   `guardado`/`guardar` (lo que cada persona marca queda en su celular).
+- `Oficio.enElMinuto(e, {vivoSeg, videoSeg})` da el enlace de YouTube en el momento en que pasó algo: con el vivo del
+  programa cuenta desde que se salió al aire; con un video fijado a mano (la grabación subida), desde que se empezó a grabar.
 - Los `data-vivo` del sitio general (el reproductor, las preguntas, el estado) también andan.
   Con `data-al-tocar`, el reproductor pide el video recién cuando la persona lo toca.
 - Otra página de la misma carpeta se abre en `/evento/_/propio/<archivo>.html`, sola y sin marco. Las de quien
@@ -266,6 +268,9 @@ Oficio.pagina({
 
 Un documento que el evento tiene como público pero el oficio no (las láminas de un orador que no dio permiso) se
 nombra en `oficio.datos.sinPublicar: [id]`: sale de la lista y la sala no lo entrega. Esa clave no se publica.
+
+Si las reglas tienen `con_clave`, el servicio `web` de `Studio.enlaces.servicios` da el enlace con `#k=`; mientras la
+sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre.
 
 La página sabe cómo está con `e.conClave` y `e.abierta`. `[data-sin-clave]` se ve solo cuando falta la clave y
 `[data-clave-mal]` cuando la que vino no sirve. Con `<html data-todo-con-clave>`, sin la clave no se ve nada más.

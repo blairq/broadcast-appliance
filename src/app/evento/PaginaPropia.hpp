@@ -39,6 +39,8 @@ bool hayPaginaPropia();
 /// Las reglas de la página propia ({} si no hay). Si reglas.json está roto, `*error` lo dice y
 /// quien publica no publica nada: sin reglas no se sabe qué hay que esconder.
 nlohmann::json reglasPropias(std::string* error = nullptr);
+/// ¿La página de esta versión muestra algo solo con la clave del enlace? (se lee una vez)
+bool reservaConClave();
 
 /// El estado partido en lo que ve cualquiera y lo que pide la clave.
 struct Recorte {
