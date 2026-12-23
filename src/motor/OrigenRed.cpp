@@ -14,12 +14,15 @@
 #include "platform/Hilo.hpp"
 
 #include <algorithm>
-#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <cstdint>
 #include <cstdlib>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <thread>
+#include <vector>
 
 namespace ba::motor::origen_red {
 
@@ -27,6 +30,13 @@ using ba::i18n::llenar;
 using ba::i18n::traducir;
 
 namespace {
+
+/// Un pipeline que se está desarmando en su hilo.
+struct Desarme {
+    std::string uri;
+    const Reloj* reloj = nullptr; ///< solo para saber de qué motor es (no se usa: puede no existir más)
+    bool listo = false;           ///< con el candado de desarmes()
+};
 
 struct Origen {
     std::string uri;
@@ -40,7 +50,7 @@ struct Origen {
     gint64 esperaMs = 1000;   ///< arranca en op.reconectarMs y crece con cada caída seguida (hasta 10 s)
     /// El pipeline anterior se está desarmando aparte (ver desarmar): hasta que
     /// termine no se arma otro (los productores inter llevan el mismo nombre).
-    std::shared_ptr<std::atomic<bool>> desarmando;
+    std::shared_ptr<Desarme> desarmando;
 };
 
 // Nunca se destruyen: un estático que se destruye al salir con otro hilo usándolo mata el proceso.
@@ -52,6 +62,22 @@ std::map<std::string, Origen>& origenes() { // clave: la uri y las Opciones
     static auto* m = new std::map<std::string, Origen>;
     return *m;
 }
+/// Los que se están desarmando, también los de un origen que ya salió del mapa: `cerrar` los
+/// espera. Con su propio candado: se esperan sin tomar el de los orígenes. Tampoco se destruye.
+struct Desarmes {
+    std::mutex m;
+    std::condition_variable cv;
+    std::vector<std::shared_ptr<Desarme>> enCurso;
+};
+Desarmes& desarmes() {
+    static auto* d = new Desarmes;
+    return *d;
+}
+bool termino(const Desarme& d) {
+    std::lock_guard<std::mutex> l(desarmes().m);
+    return d.listo;
+}
+
 int& contador() {
     static int n = 0;
     return n;
@@ -89,24 +115,34 @@ GTlsDatabase* raices(const std::string& ca) {
 // SE DESARMA APARTE. Pasar a NULL un RTSP que no contesta tarda lo que tarde la
 // conexión en rendirse (decenas de segundos): con el candado de los orígenes
 // tomado, y en el bucle del motor, trababa el motor entero. Un hilo suelto (no
-// std::async: su futuro espera al destruirse) y una bandera de «terminó».
+// std::async: su futuro espera al destruirse), anotado en desarmes() hasta que termina:
+// al apagarse el motor, `cerrar` lo espera.
 void desarmar(Origen& o) {
     if (o.pipeline == nullptr) return;
     GstElement* p = o.pipeline;
     o.pipeline = nullptr;
-    auto listo = std::make_shared<std::atomic<bool>>(false);
-    o.desarmando = listo;
-    std::thread([p, listo]() {
+    auto d = std::make_shared<Desarme>();
+    d->uri = o.uri;
+    d->reloj = o.reloj;
+    o.desarmando = d;
+    {
+        std::lock_guard<std::mutex> l(desarmes().m);
+        desarmes().enCurso.push_back(d);
+    }
+    std::thread([p, d]() {
         ba::platform::nombrarHilo("red-desarmar");
         gst_element_set_state(p, GST_STATE_NULL);
         gst_object_unref(p);
-        listo->store(true);
+        std::lock_guard<std::mutex> l(desarmes().m);
+        d->listo = true;
+        std::erase(desarmes().enCurso, d);
+        desarmes().cv.notify_all();
     }).detach();
 }
 
 void armar(Origen& o) {
     desarmar(o);
-    if (o.desarmando && !o.desarmando->load()) {
+    if (o.desarmando && !termino(*o.desarmando)) {
         // El anterior todavía se está desarmando: se arma en un rato (sin esperar acá).
         o.reintentoEn = g_get_monotonic_time() + 300'000;
         return;
@@ -139,9 +175,11 @@ void armar(Origen& o) {
     if (GstElement* dec = gst_bin_get_by_name(GST_BIN(p), "ba_dec")) {
         // RTSP y SRT: la latencia de su colchón y, en RTSP, la hora de captura del que manda
         // y el transporte elegido; con TLS, las raíces con las que se verifica al servidor.
-        g_signal_connect(dec, "source-setup",
+        // Con una COPIA de las opciones (la suelta la señal): el Origen puede salir del mapa
+        // mientras su pipeline se desarma en el otro hilo.
+        g_signal_connect_data(dec, "source-setup",
                          G_CALLBACK(+[](GstElement*, GstElement* fuente, gpointer d) {
-                             const Opciones& op = static_cast<const Origen*>(d)->op;
+                             const Opciones& op = *static_cast<const Opciones*>(d);
                              GObjectClass* k = G_OBJECT_GET_CLASS(fuente);
                              const std::string lat = std::to_string(std::max(op.latenciaMs, 20));
                              if (g_object_class_find_property(k, "latency") != nullptr)
@@ -160,7 +198,7 @@ void armar(Origen& o) {
                                  }
                              }
                          }),
-                         &o);
+                         new Opciones(o.op), +[](gpointer d, GClosure*) { delete static_cast<Opciones*>(d); }, GConnectFlags(0));
         gst_object_unref(dec);
     }
     sinRelojPropio(p);
@@ -187,7 +225,9 @@ bool esDeRed(const std::string& uri) {
 
 std::string usar(const Reloj& reloj, const std::string& uri, const Opciones& op) {
     std::lock_guard<std::mutex> l(mu());
-    const std::string clave = uri + "|" + std::to_string(op.latenciaMs) + "|" + (op.ntp ? "1" : "0") + "|" +
+    // El motor (su reloj) es parte de la clave: al apagarse cierra los suyos, no los de otro.
+    const std::string clave = std::to_string(reinterpret_cast<std::uintptr_t>(&reloj)) + "|" + uri + "|" +
+                              std::to_string(op.latenciaMs) + "|" + (op.ntp ? "1" : "0") + "|" +
                               op.transporteRtsp + "|" + op.ca + "|" + std::to_string(op.reconectarMs);
     Origen& o = origenes()[clave];
     if (o.prefijo.empty()) {
@@ -259,6 +299,38 @@ void tic() {
         }
         ++it;
     }
+}
+
+void cerrar(const Reloj& reloj, int topeMs) {
+    {
+        std::lock_guard<std::mutex> l(mu());
+        std::erase_if(origenes(), [&](auto& par) {
+            if (par.second.reloj != &reloj) return false;
+            desarmar(par.second);
+            return true;
+        });
+    }
+    const auto esDeEste = [&](const std::shared_ptr<Desarme>& d) { return d->reloj == &reloj; };
+    std::vector<std::string> quedan;
+    {
+        std::unique_lock<std::mutex> l(desarmes().m);
+        auto& v = desarmes().enCurso;
+        desarmes().cv.wait_for(l, std::chrono::milliseconds(topeMs),
+                               [&]() { return std::none_of(v.begin(), v.end(), esDeEste); });
+        for (const auto& d : v)
+            if (esDeEste(d)) quedan.push_back(d->uri);
+    }
+    for (const auto& uri : quedan)
+        registrar(Nivel::Aviso, llenar(traducir("motor", "origen %1: no terminó de cerrarse en %2 ms"),
+                                       {uri, std::to_string(topeMs)}));
+}
+
+int vivos() {
+    std::lock_guard<std::mutex> l(mu());
+    const auto n = std::count_if(origenes().begin(), origenes().end(),
+                                 [](const auto& par) { return par.second.pipeline != nullptr; });
+    std::lock_guard<std::mutex> ld(desarmes().m);
+    return static_cast<int>(n + static_cast<std::ptrdiff_t>(desarmes().enCurso.size()));
 }
 
 } // namespace ba::motor::origen_red
