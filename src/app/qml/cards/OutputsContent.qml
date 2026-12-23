@@ -50,8 +50,8 @@ Item {
             detail: Studio.aire.streaming ? Studio.aire.streamKbps + " kbps" : (Studio.streamServer || qsTr("sin servidor"))
             on: Studio.aire.streaming
             tone: Theme.live
-            action: Studio.aire.streaming ? qsTr("Cortar") : qsTr("Salir al aire")
-            onTriggered: Studio.aire.streaming ? ApplicationWindow.window.confirmStopStream() : ApplicationWindow.window.openStreamDialog()
+            action: Studio.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir al aire")
+            onTriggered: ApplicationWindow.window.openStreamDialog()
         }
         // Destinos adicionales (respaldo, otras plataformas): mismos codificadores.
         ColumnLayout {

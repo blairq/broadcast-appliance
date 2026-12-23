@@ -1253,6 +1253,8 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"media_find", QT_TRANSLATE_NOOP("mcp-etiquetas", "buscar un archivo de medios encontrar el logo donde esta ese video")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"ui_ir", QT_TRANSLATE_NOOP("mcp-etiquetas", "volver al inicio ir a preparar pantalla de trabajo ir al paso cambiar de paso")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"ui_panel_window", QT_TRANSLATE_NOOP("mcp-etiquetas", "sacar el padron o las preguntas o la urna a su ventana panel en otro "
                         "monitor ventana dedicada para moderar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra

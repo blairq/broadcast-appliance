@@ -529,6 +529,8 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
         .rotulador = rotulador_.get()});
     marca("oficio");
+    // Quien entra a la sala tiene que saber enseguida que se graba o se transmite.
+    connect(aire_.get(), &EstadoAireViewModel::aireChanged, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     // Lo que sabe el resto del sistema y es público, para la página del evento. Cada cosa
     // puede no existir (la asamblea se arma después, o no hay): la página no muestra lo que
     // no viene.
@@ -539,6 +541,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         if (asamblea_) sala.update(asamblea_->paraLaWeb());
         if (nlohmann::json v = publico_->votacionParaLaWeb(); !v.is_null()) sala["votacion"] = std::move(v);
         if (nlohmann::json o = oficio_->paraLaWeb(); !o.is_null()) sala["oficio"] = std::move(o);
+        sala["tema"] = uiValor("equipo.tema").toString().toStdString(); // el del oficio: la página sale igual
         return sala;
     });
     connect(oficio_.get(), &OficioViewModel::cambioPublico, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
@@ -1222,6 +1225,7 @@ void StudioViewModel::uiGuardar(const QString& clave, const QVariant& valor) {
         default: v = valor.toString().toStdString(); break;
     }
     interfazDe(clave).guardar(clave.toStdString(), v);
+    if (clave == "equipo.tema" && evento_) evento_->webVm().publicarWeb(); // la página del evento usa el mismo
 }
 
 double StudioViewModel::programPeakL() const { return rt_.niveles().programa({}).first; }

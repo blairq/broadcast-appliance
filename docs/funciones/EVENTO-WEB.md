@@ -208,3 +208,73 @@ el DNS no acepta «_»). Con la API key de pinggy, «Usar esta dirección ahora�
 Con `direccion_al_iniciar`, se hace solo al poner el evento en curso (si no se está
 transmitiendo ni grabando). El plan Pro tiene un subdominio: la dirección es la del último
 evento que la tomó.
+
+## La página propia de una versión
+
+Una versión especializada ([VERSIONES](../desarrollo/VERSIONES.md)) puede traer su página en vez del sitio general:
+una sola, `portada.html`, para antes, durante y después, sin la franja de arriba. Está en `versiones/<id>/web/` y se
+instala en `Web/evento/propio/`. Si esa carpeta no tiene `portada.html`, la versión usa el sitio general.
+
+| Archivo | Qué es |
+|---|---|
+| `portada.html` | Las secciones, vacías y escondidas. Se escribe en la carpeta `Web/` del evento con el título puesto. |
+| `pagina.js` | Con qué se llena cada sección. |
+| `estilo.css` | Lo que hace distinta a esta página. |
+| `tema.css` | Los colores, la letra y la ilustración de la ventana del oficio. Lo escribe `tools/web/temas.py`: no se edita. |
+| `reglas.json` | Qué no se publica y qué pide la clave del enlace. |
+
+Lo que ya está hecho para todas es `assets/web/evento/oficio.css` y `oficio.js`. Una sección es una caja en el HTML:
+
+```html
+<section id="llave" hidden><h2 data-i18n="Llave">Llave</h2><div data-caja="llave"></div></section>
+```
+
+y una función en `pagina.js` que devuelve lo que va adentro, o `null` si no hay nada (la sección y su enlace del
+índice no se ven):
+
+```js
+const { h, t, ficha } = Oficio;
+Oficio.pagina({
+  llave: (e, d) => (d.rondas || []).length ? h("ol", d.rondas.map((r) => h("li", r.nombre))) : null,
+  avisos: ficha.avisos,
+});
+```
+
+- `e` es el estado (`/api/v1/evento`) y `d` lo del oficio (`e.oficio.datos`; `{}` sin nada cargado).
+- El texto va siempre con `h()`, que lo escribe como texto. Nunca `innerHTML`.
+- `ficha` tiene lo fijo de la página, que se carga una vez: `avisos`, `proximos`, `anteriores`, `enlaces`, `lugar`,
+  `auspiciantes`, `fotos` y `colaborar`. Sale de `e.info` (`<evento>/pagina.json`; se escribe con
+  `evento_web {"accion": "sitio", "info": {…}}`).
+- `Oficio` también trae `documentos`, `reloj` (cuenta regresiva), `alCalendario` (baja un `.ics`), `copiable` y
+  `guardado`/`guardar` (lo que cada persona marca queda en su celular).
+- Los `data-vivo` del sitio general (el reproductor, las preguntas, el estado) también andan.
+  Con `data-al-tocar`, el reproductor pide el video recién cuando la persona lo toca.
+- Otra página de la misma carpeta se abre en `/evento/_/propio/<archivo>.html`, sola y sin marco. Las de quien
+  opera van en `versiones/<id>/control/<pagina>/` y se abren en `/control/<pagina>/`, con su emparejamiento.
+
+### Lo que no sale y lo que pide la clave
+
+`reglas.json` se aplica en el programa, antes de mandarle nada a la sala:
+
+```json
+{"ocultar": ["habla", "preguntas.*.nombre"], "con_clave": ["oficio", "documentos"]}
+```
+
+- `ocultar`: rutas que no se publican nunca (`*` es cada elemento de una lista).
+- `con_clave`: claves de arriba del estado que solo ve quien entra con el enlace completo (`/#k=…`), el mismo del QR.
+  La página las pide en `/api/v1/evento/reservado`; los documentos reservados tampoco se bajan sin la clave.
+
+La página sabe cómo está con `e.conClave` y `e.abierta`. `[data-sin-clave]` se ve solo cuando falta la clave y
+`[data-clave-mal]` cuando la que vino no sirve. Con `<html data-todo-con-clave>`, sin la clave no se ve nada más.
+Si `reglas.json` no se puede leer, no se publica nada.
+
+### Verla sin abrir el programa
+
+```bash
+tools/web/temas.py              # tema.css, con los temas de la ventana
+tools/web/vista.py deportes     # http://127.0.0.1:8090/evento/portada.html
+```
+
+El evento de ejemplo es `tests/paginas/<id>.<idioma>.json`. En la dirección se elige qué mirar: `?idioma=en`,
+`?tema=…`, `?estado=proximo|en_vivo|terminado`, `?vacio=1`, y `#k=c0de` para entrar con la clave.
+`tests/test_version_web.py` revisa las diez.

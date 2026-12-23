@@ -5,8 +5,15 @@
 //               derecha: ["Remotos", "Preguntas"],          // piezas de interfaces/trabajo/
 //               titulos: { Orden: qsTr("Temas") },
 //               empezar: qsTr("Empezar la clase"), seguir: qsTr("Siguiente"),
-//               principal: "avanzar",                       // o "lamina" o "repetir"
+//               principal: "avanzar",                       // o "lamina" o "repetir", o una función
+//               enVivo: false,                              // sin «Salir en vivo» en la cabecera
 //               pedido: qsTr("Mostrá otro ejemplo") })      // el ejemplo del asistente
+//
+// `principal` puede ser una función que devuelve {texto, icono, activo, confirmar, hace, anterior}: qué dice
+// el botón, si se puede tocar, la pregunta antes de hacerlo (sin ella, lo hace), qué hace y, si hay a
+// dónde volver, {texto, hace} para el botón chico de al lado. Si devuelve null, se avanza como siempre.
+// La barra espaciadora y las flechas hacen lo mismo que el botón. `titulos` nombra también las vistas
+// del centro. Cada pieza y cada botón tienen su objectName («trabajo:Marcador», «trabajo:principal»).
 //
 // En el centro, si hay más de una vista, se elige arriba de ella; al abrirse una votación pasa sola a
 // «Votacion». Las piezas que un módulo apagado no puede llenar no van en esa versión (test_versiones.py).
@@ -35,22 +42,44 @@ Rectangle {
     onVotandoChanged: if (votando) centro = "Votacion"
     readonly property var laminas: Studio.modulos.prendidos.carruseles ? Studio.carruseles : null
     readonly property var pdf: Studio.pdfEscena && Studio.pdfEscena.fuentes.length > 0 ? Studio.pdfEscena.fuentes[0] : null
-    readonly property bool hayLaminas: (!!laminas && laminas.laminas.length > 0) || !!pdf
+    /// Queda una lámina por pasar (o hay una atrás). Sin nada cargado, o en la última, el botón sigue
+    /// con el guion: una fuente de PDF vacía no lo traba.
+    readonly property bool conCarrusel: !!laminas && laminas.enEscena !== "" && laminas.laminas.length > 0
+    readonly property bool conPdf: !conCarrusel && !!pdf && pdf.paginas > 0
+    readonly property bool faltaLamina: conCarrusel ? laminas.posicion < laminas.laminas.length - 1 : conPdf && pdf.pagina < pdf.paginas
+    readonly property bool hayAnterior: conCarrusel ? laminas.posicion > 0 : conPdf && pdf.pagina > 1
 
-    /// Lo que hace el botón principal ahora: {texto, icono, hace}.
+    readonly property var propio: typeof dato.principal === "function" ? dato.principal() : null
+    readonly property var volverLamina: dato.principal === "lamina" && hayAnterior ? { texto: qsTr("Lámina anterior"), hace: () => pasarLamina(-1) } : null
+    /// Lo que hace el botón principal ahora: {texto, icono, activo, confirmar, hace, anterior}.
     readonly property var principal: votando && centro === "Votacion"
             ? { texto: qsTr("Cerrar la votación"), icono: "✓", hace: () => Studio.publico.cerrarVotacion() }
+        : propio ? propio
         : ventana.conGuion && !ventana.enMarcha
             ? { texto: dato.empezar, icono: "▶", hace: () => ventana.avanzar() }
         : dato.principal === "repetir"
             ? { texto: dato.seguir, icono: "↺", hace: () => Studio.escenas.repetirUi() }
-        : dato.principal === "lamina" && hayLaminas
-            ? { texto: dato.seguir, icono: "→", hace: () => pasarLamina() }
-            : { texto: qsTr("Siguiente"), icono: "→", hace: () => ventana.avanzar() }
-    function pasarLamina() {
-        if (laminas && laminas.laminas.length > 0) laminas.ir(Math.min(laminas.laminas.length - 1, laminas.posicion + 1))
-        else if (pdf) Studio.pdfEscena.paso(pdf.nombre, 1)
+        : dato.principal === "lamina" && faltaLamina
+            ? { texto: dato.seguir, icono: "→", hace: () => pasarLamina(1), anterior: volverLamina }
+            : { texto: qsTr("Siguiente"), icono: "→", hace: () => ventana.avanzar(), anterior: volverLamina,
+                activo: ventana.conGuion || ventana.escenas.length > 1 }
+    function pasarLamina(d) {
+        if (conCarrusel) laminas.ir(Math.max(0, Math.min(laminas.laminas.length - 1, laminas.posicion + d)))
+        else if (conPdf) Studio.pdfEscena.paso(pdf.nombre, d)
     }
+    function hacerPrincipal() {
+        const p = principal
+        if (p.activo === false || !p.hace) return
+        if (!p.confirmar) { p.hace(); return }
+        ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace })
+    }
+    /// Con el foco en un campo o en un botón, las teclas son de ellos.
+    readonly property bool teclasLibres: {
+        const f = ventana.activeFocusItem
+        return visible && (!f || (f.cursorPosition === undefined && !f.activeFocusOnTab && f.checkable === undefined && f.currentIndex === undefined))
+    }
+    Shortcut { sequences: ["Space", "Right", "PgDown"]; enabled: tr.teclasLibres && !tr.votando; onActivated: tr.hacerPrincipal() }
+    Shortcut { sequences: ["Left", "PgUp"]; enabled: tr.teclasLibres && !!tr.principal.anterior; onActivated: tr.principal.anterior.hace() }
     function pedir() {
         if (agente.porElegir) { irInicio(); return } // ahí se elige con qué anda
         const t = pedido.text.trim()
@@ -101,6 +130,7 @@ Rectangle {
     component Hueco: Loader {
         id: hueco
         property string pieza: ""
+        objectName: "trabajo:" + pieza
         Layout.fillWidth: true
         // De una vez: la pieza no cambia, y con las propiedades de arranque no se arma dos veces.
         Component.onCompleted: {
@@ -123,7 +153,8 @@ Rectangle {
         Momentos: qsTr("Momentos"), Escenas: qsTr("Escenas"), Remotos: qsTr("A distancia"), Preguntas: qsTr("Preguntas"),
         Orden: qsTr("Orden del día"), Palabra: qsTr("Piden la palabra"), Marcador: qsTr("Marcador"), Laminas: qsTr("Láminas"),
         Chat: qsTr("Chat"), Televisores: qsTr("Televisores") }, dato.titulos || {})
-    readonly property var nombresDeCentro: ({ Programa: qsTr("Lo que se ve"), Votacion: qsTr("Votación"), Recinto: qsTr("Recinto"), Televisores: qsTr("Televisores") })
+    readonly property var nombresDeCentro: Object.assign({ Programa: qsTr("Lo que se ve"), Votacion: qsTr("Votación"), Recinto: qsTr("Recinto"), Televisores: qsTr("Televisores") },
+                                                         dato.titulos || {})
 
     // --- Arriba ----------------------------------------------------------------------------
     Rectangle {
@@ -133,7 +164,7 @@ Rectangle {
         RowLayout {
             anchors { fill: parent; leftMargin: 24; rightMargin: 24 }
             spacing: 12
-            EnCabecera { texto: qsTr("‹ Inicio"); onTocado: tr.irInicio() }
+            EnCabecera { objectName: "trabajo:inicio"; texto: qsTr("‹ Inicio"); onTocado: tr.irInicio() }
             ColumnLayout {
                 Layout.fillWidth: true; Layout.leftMargin: 6
                 spacing: 0
@@ -150,18 +181,22 @@ Rectangle {
                     color: tr.c.sobrePrincipal; opacity: 0.85; font { family: Theme.font; pixelSize: 14 }
                 }
             }
-            EnCabecera { texto: qsTr("Preparar"); onTocado: tr.irPreparar() }
+            EnCabecera { objectName: "trabajo:preparar"; texto: qsTr("Preparar"); onTocado: tr.irPreparar() }
             EnCabecera {
+                objectName: "trabajo:grabar"
                 texto: tr.aire.recording ? qsTr("Graba %1").arg(Theme.cronometro(tr.aire.grabaDesdeMs, Reloj.ahora)) : qsTr("Grabar")
                 punto: true; late: tr.aire.recording
-                onTocado: Studio.emision.toggleRecording()
+                onTocado: tr.ventana.pedirGrabar()
             }
             EnCabecera {
-                texto: tr.aire.transmitiendo ? qsTr("En vivo %1").arg(Theme.cronometro(tr.aire.transmiteDesdeMs, Reloj.ahora)) : qsTr("Salir en vivo")
+                objectName: "trabajo:enVivo"
+                visible: tr.dato.enVivo !== false || tr.aire.transmitiendo
+                texto: !tr.aire.transmitiendo ? qsTr("Salir en vivo") : tr.ventana.reconectando ? qsTr("Reconectando")
+                       : qsTr("En vivo %1").arg(Theme.cronometro(tr.aire.enVivoDesdeMs, Reloj.ahora))
                 punto: tr.aire.transmitiendo; late: tr.aire.transmitiendo
-                fondo: tr.aire.transmitiendo ? "#c81e2b" : tr.c.sobrePrincipal
-                letra: tr.aire.transmitiendo ? "#ffffff" : tr.c.principal
-                onTocado: tr.aire.transmitiendo ? tr.ventana.confirmStopStream() : tr.ventana.openStreamDialog()
+                fondo: !tr.aire.transmitiendo ? tr.c.sobrePrincipal : tr.ventana.reconectando ? Theme.amber : Theme.live
+                letra: !tr.aire.transmitiendo ? tr.c.principal : Theme.sobre(fondo)
+                onTocado: tr.ventana.openStreamDialog()
             }
         }
     }
@@ -185,7 +220,8 @@ Rectangle {
                     model: tr.centros
                     delegate: GlassButton {
                         required property string modelData
-                        text: tr.nombresDeCentro[modelData]
+                        objectName: "trabajo:ver:" + modelData
+                        text: tr.nombresDeCentro[modelData] || modelData
                         active: tr.centro === modelData
                         onClicked: tr.centro = modelData
                     }
@@ -198,6 +234,7 @@ Rectangle {
                     model: tr.centros
                     delegate: Loader {
                         required property string modelData
+                        objectName: "trabajo:" + modelData
                         Component.onCompleted: {
                             if (modelData === "Programa") sourceComponent = programa
                             else if (modelData === "Recinto") sourceComponent = recinto
@@ -284,12 +321,21 @@ Rectangle {
             }
             Item { visible: !tr.agente; Layout.fillWidth: true }
             GlassButton {
+                objectName: "trabajo:anterior"
+                visible: !!tr.principal.anterior
+                implicitHeight: 54; radius: 16; letra: 15
+                icon: "←"; text: tr.principal.anterior ? tr.principal.anterior.texto : ""
+                onClicked: tr.principal.anterior.hace()
+            }
+            GlassButton {
+                objectName: "trabajo:principal"
+                enabled: tr.principal.activo !== false
                 implicitHeight: 54; radius: 16; letra: 17; aire: 56
                 Layout.minimumWidth: 200
                 active: true
                 activeColor: tr.c.acento
-                text: tr.principal.texto; icon: tr.principal.icono
-                onClicked: tr.principal.hace()
+                text: tr.principal.texto; icon: tr.principal.icono || ""
+                onClicked: tr.hacerPrincipal()
             }
         }
     }

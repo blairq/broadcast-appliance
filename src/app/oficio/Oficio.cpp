@@ -45,7 +45,7 @@ std::string Mesa::hacer(const std::string& accion, const json& a, const Momento&
     }
     json antes = d_;
     std::string e = oficio::hacer(*o_, d_, accion, a, m);
-    if (!e.empty() || antes == d_) return e;
+    if (!e.empty() || antes == d_ || logico(a, "sinDeshacer")) return e;
     antes_.push_back(std::move(antes));
     if (antes_.size() > 30) antes_.erase(antes_.begin());
     return e;

@@ -13,7 +13,7 @@
 //   }
 //
 // `que` es una pieza que ya existe: «control:<Panel>» (controls/), «tarjeta:<Nombre>» (cards/),
-// «pagina:<id>» (la página entera), «programa» o «escenas». Va por nombre: la que falta en una
+// «trabajo:<Pieza>» (interfaces/trabajo/, la misma de la pantalla de trabajo), «pagina:<id>» (la página entera), «programa» o «escenas». Va por nombre: la que falta en una
 // versión se avisa en su lugar y el resto anda. Que cada versión traiga las suyas lo revisa
 // tests/test_versiones.py. Acá no hay reglas del programa: todo sale de Studio.
 import QtQuick
@@ -81,7 +81,21 @@ Marco {
         const i = que.indexOf(":")
         const clase = que.slice(0, i), nombre = que.slice(i + 1)
         return clase === "control" ? Qt.resolvedUrl("../controls/" + nombre + ".qml")
-             : clase === "tarjeta" ? Qt.resolvedUrl("../cards/" + nombre + "Content.qml") : ""
+             : clase === "tarjeta" ? Qt.resolvedUrl("../cards/" + nombre + "Content.qml")
+             : clase === "trabajo" ? Qt.resolvedUrl("trabajo/" + nombre + ".qml") : ""
+    }
+    /// Ir a una pantalla: «inicio», «trabajo», «preparar» o el número de un paso (desde 1). Lo usa
+    /// también el asistente (ui_ir). "" o qué pantallas hay.
+    function irA(donde) {
+        const n = parseInt(donde)
+        if (donde === "inicio" && inicio !== null) { enInicio = true; return "" }
+        if (donde === "trabajo" && trabajo !== null) { enInicio = false; preparando = false; return "" }
+        if (donde === "preparar" || (n >= 1 && n <= pasos.length)) {
+            enInicio = false; preparando = true
+            if (n >= 1) paso = n - 1
+            return ""
+        }
+        return ["inicio", "trabajo", "preparar"].concat(pasos.map((p, i) => (i + 1) + ": " + p.titulo)).join(", ")
     }
 
     Component {
@@ -125,6 +139,7 @@ Marco {
         required property var dato
         readonly property string que: dato.que || ""
         readonly property bool esPagina: que.startsWith("pagina:")
+        objectName: que
         title: dato.titulo || ""
         padding: que === "programa" ? 8 : 14
         Layout.fillWidth: true
@@ -158,6 +173,8 @@ Marco {
                 onLoaded: {
                     if (columna) seEstira = Array.from(item.children).some(c => c.Layout.fillHeight)
                     if (item.leftInset !== undefined) item.leftInset = 14
+                    // El título ya está en el marco de la pieza.
+                    if (pieza.que.startsWith("trabajo:") && item.titulo !== undefined) item.titulo = ""
                     // Los documentos se relacionan con las partes del guion abierto.
                     if (item.bloques !== undefined) item.bloques = Qt.binding(() => Studio.evento.guionVm.guion.bloques || [])
                 }
@@ -212,6 +229,7 @@ Marco {
                     id: boton
                     required property var modelData
                     required property int index
+                    objectName: "paso:" + (index + 1)
                     readonly property bool actual: index === win.paso
                     Layout.fillWidth: true
                     implicitHeight: 52
@@ -346,8 +364,8 @@ Marco {
             anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
             spacing: 10
             StatusPill {
-                text: Studio.aire.transmitiendo ? qsTr("AL AIRE") : qsTr("FUERA DEL AIRE")
-                dot: Theme.live; on: Studio.aire.transmitiendo; pulse: true
+                text: !Studio.aire.transmitiendo ? qsTr("FUERA DEL AIRE") : win.reconectando ? qsTr("RECONECTANDO") : qsTr("AL AIRE")
+                dot: win.reconectando ? Theme.amber : Theme.live; on: Studio.aire.transmitiendo; pulse: true
             }
             StatusPill {
                 visible: Studio.aire.recording
@@ -372,11 +390,12 @@ Marco {
             }
             GlassButton {
                 text: Studio.aire.recording ? qsTr("Dejar de grabar") : qsTr("Grabar")
-                onClicked: Studio.emision.toggleRecording()
+                onClicked: win.pedirGrabar()
             }
             GlassButton {
-                text: Studio.aire.transmitiendo ? qsTr("Cortar") : qsTr("Transmitir")
-                onClicked: Studio.aire.transmitiendo ? win.confirmStopStream() : win.openStreamDialog()
+                visible: !win.trabajo || win.trabajo.enVivo !== false || Studio.aire.transmitiendo
+                text: Studio.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir en vivo")
+                onClicked: win.openStreamDialog()
             }
             GlassButton {
                 implicitHeight: 50

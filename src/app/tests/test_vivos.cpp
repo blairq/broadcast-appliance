@@ -56,9 +56,16 @@ class DeMentira : public Plataforma {
         l(Resultado::bien({{"url", "rtmp://a.rtmp.youtube.com/live2"}, {"clave", c + "-" + v}, {"estado_stream", "ready"}}));
     }
     void salud(const std::string&, const std::string&, Listo l) override {
-        l(Resultado::bien({{"estado_stream", "active"}, {"salud", "good"}}));
+        l(Resultado::bien({{"estado_stream", "active"}, {"salud", "good"}, {"estado_vivo", vida}, {"privacidad", "public"}}));
+    }
+    void terminar(const std::string& c, const std::string& v, Listo l) override {
+        cerrados.push_back(c + "/" + v);
+        l(noCierra ? Resultado::mal("sin red") : Resultado::bien());
     }
 
+    std::vector<std::string> cerrados;
+    bool noCierra = false;
+    std::string vida = "live";
     bool app = true;
     std::map<std::string, std::string> conectadas;
     std::string sinPermisoDe;
@@ -290,6 +297,44 @@ int main() {
         s.sondearSalud(conEstado, {});
         CHECK(s.saludDe("destino-1").empty(), "lo que ya no sale no guarda salud");
     }
+    // --- Cortar cierra el vivo; que se caiga, no --------------------------------------------
+    {
+        json d = destinos;
+        std::string falla;
+        const auto vuelta = [&](bool activo, bool cortado) {
+            d[0]["activo"] = activo;
+            d[0]["cortado"] = cortado;
+            s.cerrarCortados(d, [&](const std::string& e) { falla = e; });
+        };
+        vuelta(false, true);
+        CHECK(yt.cerrados.empty(), "uno que nunca salió no se cierra");
+        vuelta(true, false);
+        vuelta(false, false);
+        CHECK(yt.cerrados.empty(), "se cayó sola: el vivo queda abierto para volver");
+        vuelta(false, true);
+        CHECK(yt.cerrados.size() == 1 && yt.cerrados[0] == "principal/" + d[0].value("vivo", std::string()), "lo cortaron: se cierra ese vivo");
+        vuelta(false, true);
+        CHECK(yt.cerrados.size() == 1, "una sola vez");
+        yt.noCierra = true;
+        vuelta(true, false);
+        vuelta(false, true);
+        CHECK(falla.find("YouTube") != std::string::npos && falla.find("sin red") != std::string::npos, "si no se pudo cerrar, lo dice");
+    }
+    // --- Antes de empezar: quién lo ve y si ya terminó ----------------------------------------
+    {
+        json d = destinos;
+        d[0]["activo"] = false;
+        yt.vida = "complete";
+        CHECK(s.estado(d, json::object())[0].value("terminado", true) == false, "sin preguntar, no se da por terminado");
+        s.revisar(d, {});
+        const json f = s.estado(d, json::object())[0];
+        CHECK(f.value("terminado", false) && f.value("privacidad", std::string()) == "public", "el vivo ya terminó, y quién lo ve según la plataforma");
+        d[0]["vivo"] = "otro";
+        CHECK(!s.estado(d, json::object())[0].value("terminado", true), "con otro vivo, lo del anterior no cuenta");
+    }
+    CHECK(enlaceDe("youtube", "abc", "") == "https://youtu.be/abc" && enlaceDe("twitch", "", "Mi_Canal") == "https://www.twitch.tv/mi_canal",
+          "el enlace para mirar");
+    CHECK(enlaceDe("twitch", "", "カナル").empty() && enlaceDe("facebook", "1", "x").empty() && enlaceDe("youtube", "", "x").empty(), "sin enlace seguro, ninguno");
     // --- Las cuentas con su estado -----------------------------------------------------------
     {
         yt.sinPermisoDe = "cuenta-2";

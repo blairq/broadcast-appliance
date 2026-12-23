@@ -39,7 +39,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 
 <!-- registro: lo genera tools/docs/mcp-inventario.py --desde-codigo; no se edita a mano -->
 
-**865 herramientas** en 57 categorías: 289 de lectura, 508 de escritura, 50 de aire y 18 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
+**866 herramientas** en 57 categorías: 289 de lectura, 508 de escritura, 50 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
 
 | Categoría | Herramientas | Lectura | Escritura | Aire | Interfaz |
 |---|---:|---:|---:|---:|---:|
@@ -72,7 +72,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 | Histórico (`historico`) | 6 | 1 | 5 | 0 | 0 |
 | Documentos de identidad (`identidad`) | 2 | 2 | 0 | 0 | 0 |
 | Imágenes y video (visión) (`imagenes`) | 11 | 10 | 1 | 0 | 0 |
-| Interfaz de la app (`interfaz`) | 14 | 3 | 2 | 0 | 9 |
+| Interfaz de la app (`interfaz`) | 15 | 3 | 2 | 0 | 10 |
 | Carruseles de láminas (`laminas`) | 10 | 4 | 6 | 0 | 0 |
 | Línea de tiempo del evento (`linea`) | 26 | 7 | 10 | 9 | 0 |
 | Medios (imágenes, videos, música) (`medios`) | 8 | 4 | 4 | 0 | 0 |

@@ -60,6 +60,7 @@ CLASIFICACION = {
     "/api/v1/capacidad/red": "orden",
     "/api/v1/gateway": "lectura",
     "/api/v1/publico-link": "lectura",
+    "/api/v1/evento-link": "lectura",
     "/api/v1/qr": "lectura",
     "/api/v1/remoto": "lectura",
     "/api/v1/room": "sala",

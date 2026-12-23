@@ -85,7 +85,8 @@ class Mesa {
     const Oficio& oficio() const { return *o_; }
     const json& datos() const { return d_; }
     /// Lo mismo que `oficio::hacer`, y además «deshacer», que vuelve a como estaba antes de la
-    /// última acción que cambió algo.
+    /// última acción que cambió algo. Con `sinDeshacer` en los datos, no cuenta para deshacer (lo que
+    /// la ventana hace sola).
     std::string hacer(const std::string& accion, const json& a, const Momento& m);
     bool puedeDeshacer() const { return !antes_.empty(); }
     json vista(const Momento& m) const;
