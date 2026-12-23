@@ -727,6 +727,11 @@ std::string Motor::actualizarEntradaYa(const std::string& id, const json& ajuste
         encolar("actualizarEntrada (aplicar)", [this, id]() {
             auto e = canales_.find(id);
             if (e == canales_.end()) return std::string();
+            {
+                // Si se rearmó, perdió lo que mostraba: un gráfico quieto se pinta una sola vez.
+                std::lock_guard<std::mutex> l(buzonesM_);
+                if (auto b = buzones_.find(id); b != buzones_.end() && !b->second.px.empty()) b->second.hay = true;
+            }
             indexarDeApp(id, e->second.entrada); // pudo dejar de ser (o pasar a ser) de la app
             aplicarLugar(*e->second.entrada);    // pudo pasar a leer otro canal
             aplicar(id, 0);                      // pudo pasar a tener (o dejar de tener) audio

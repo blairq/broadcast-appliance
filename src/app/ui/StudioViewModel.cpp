@@ -40,6 +40,7 @@
 #include "sala/LugaresConGente.hpp"
 #include "escenas/RespaldoEntradas.hpp"
 #include "graficos/Emisor.hpp"
+#include "emision/FuentesApp.hpp"
 #include "graficos/GraficoSource.hpp"
 #include "graficos/Vinculos.hpp"
 #include "medios/Playlist.hpp"
@@ -112,6 +113,7 @@
 #include <cmath>
 #include <optional>
 #include <QGuiApplication>
+#include <QPointer>
 #include <QJsonDocument>
 
 namespace ba::app {
@@ -1143,6 +1145,26 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
                                                             {g.nombre, e.toStdString()}));
             }
     });
+    // Un gráfico que se está viendo y al que le cambian los textos en los ajustes de su
+    // fuente (el asistente, el MCP) se vuelve a dibujar con los nuevos: si no, quedaba el
+    // de antes hasta la próxima vez que alguien lo disparara.
+    fuentes::ponerAvisoAjustes([yo = QPointer<StudioViewModel>(this)](const fuentes::Instancia& antes, const fuentes::Instancia& ahora) {
+        if (ahora.tipo != graficos::kSourceId) return;
+        const auto valores = [](const fuentes::Instancia& f) { return f.ajustes.value("valores", nlohmann::json::object()); };
+        if (valores(antes) == valores(ahora)) return;
+        QMetaObject::invokeMethod(
+            qApp,
+            [yo, id = ahora.id]() {
+                if (!yo || !yo->emisor_) return;
+                for (const auto& g : graficos::instancias()) {
+                    if (g.id != id || !g.reproduciendo) continue;
+                    const QJsonObject v = QJsonDocument::fromJson(QByteArray::fromStdString(g.valores.dump())).object();
+                    const QString e = yo->emisor_->mostrarOCambiar(QString::fromStdString(g.grafico), v, g.id, g.bucle);
+                    if (!e.isEmpty()) emit yo->notify(e, "error");
+                }
+            },
+            Qt::QueuedConnection);
+    });
     // La política del supervisor la cambia también el MCP (en el hilo de control): avisa
     // y la vista se entera por la propiedad, sin releerla con un reloj.
     rt_.latido().alCambiarPolitica(
@@ -1150,6 +1172,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
 }
 
 StudioViewModel::~StudioViewModel() {
+    fuentes::ponerAvisoAjustes(nullptr);
     rt_.latido().alCambiarPolitica(nullptr); // espera al aviso en curso: después no queda nadie que lo llame
     videoParaVigia_.store(nullptr); // el vigía sigue un rato; el grafo se va con la imagen
     rt_.alFallarMotor(nullptr);

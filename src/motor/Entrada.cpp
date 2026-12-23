@@ -237,6 +237,9 @@ Entrada::Entrada(Reloj& reloj, const Lienzo& lienzo, std::string id, const json&
     {
         std::lock_guard<std::timed_mutex> l(mu_);
         leer(ajustes);
+        // Desde que nace: sin esto el primer cambio de ajustes, fuera el que fuera, rearmaba la
+        // entrada (una cámara se cortaba un momento y un gráfico quieto desaparecía).
+        firma_ = firmaDeArmado();
         // Cómo nace (Inicio): sin uso, la placa no se arma; un lugar vacío, en READY.
         enUso_ = inicio.enUso;
         if (!inicio.enUso) sinUsoDesdeUs_ = g_get_monotonic_time();
@@ -780,20 +783,25 @@ void Entrada::actualizar(const json& ajustes, std::function<void()> despues) {
     });
 }
 
+std::string Entrada::firmaDeArmado() const {
+    return uri_ + "|" + descripcion_ + "|" + descripcionAudio_ + "|" + camara_ + "|" + ventanaApp_ + "/" +
+           ventanaTitulo_ + (ventanaCursor_ ? "+c" : "") + "|" +
+           camaraModo_ + "|" + microfono_ + "|" + rack_ + "|" + (normalizar_ ? "n" : "") +
+           colorReal_ + "/" + desentrelazar_ + "/" + campo_ + "|" +
+           (conAudio_ ? "a" : "") + (medio_ ? "m" : "") + "|" + std::to_string(latenciaMs_) + "|" +
+           transporteRtsp_ + "/" + tlsCa_ + "/" + std::to_string(reconectarMs_) + "|" +
+           superresMotor_ + superresModelo_ + (superres_ ? "s" : "") + "|" +
+           firmaDe(filtrosV_, filtrosA_, alfa_) + "|" +
+           // Lo que dice un rótulo no está en su descripción (se dibuja aparte, ver armar).
+           (rotulo_ ? rotulo_->clave() : std::string());
+}
+
 void Entrada::actualizarYa(const json& ajustes) {
     const std::string firmaAntes = firma_;
     const auto vAntes = filtrosV_;
     const auto aAntes = filtrosA_;
     leer(ajustes);
-    // La firma de lo que obliga a rearmar (todo menos las propiedades vivas de los filtros).
-    const std::string firma = uri_ + "|" + descripcion_ + "|" + descripcionAudio_ + "|" + camara_ + "|" + ventanaApp_ + "/" +
-                              ventanaTitulo_ + (ventanaCursor_ ? "+c" : "") + "|" +
-                              camaraModo_ + "|" + microfono_ + "|" + rack_ + "|" + (normalizar_ ? "n" : "") +
-                              colorReal_ + "/" + desentrelazar_ + "/" + campo_ + "|" +
-                              (conAudio_ ? "a" : "") + (medio_ ? "m" : "") + "|" + std::to_string(latenciaMs_) + "|" +
-                              transporteRtsp_ + "/" + tlsCa_ + "/" + std::to_string(reconectarMs_) + "|" +
-                              superresMotor_ + superresModelo_ + (superres_ ? "s" : "") + "|" +
-                              firmaDe(filtrosV_, filtrosA_, alfa_);
+    const std::string firma = firmaDeArmado();
     if (firma == firmaAntes && pipeline_ != nullptr) {
         // Lo mismo: solo las propiedades que se cambian andando, el desfase y el bucle.
         ponerEnVivo(pipeline_, filtrosV_, "ba_f_");

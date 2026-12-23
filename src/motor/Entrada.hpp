@@ -288,6 +288,8 @@ class Entrada {
     void controlYa(const nlohmann::json& campos);
     std::string propiedadYa(const std::string& elemento, const std::string& prop, const std::string& valor);
     void actualizarYa(const nlohmann::json& ajustes); ///< con mu_ tomado
+    /// Lo que obliga a rearmar (todo menos las propiedades vivas de los filtros). Con mu_ tomado.
+    std::string firmaDeArmado() const;
     mutable std::mutex anteriorM_;
     mutable nlohmann::json estadoAnterior_;  ///< bajo anteriorM_: el último estado (para cuando está ocupada)
     mutable std::string medioAnterior_ = "none";
