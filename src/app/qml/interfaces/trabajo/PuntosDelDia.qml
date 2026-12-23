@@ -30,7 +30,8 @@ Bloque {
         else seguir()
     }
 
-    Vacio { visible: raiz.puntos.length === 0; texto: qsTr("Todavía no hay temas. Pegalos en «Preparar» o pedíselos al asistente.") }
+    Vacio { visible: raiz.puntos.length === 0; texto: qsTr("Todavía no hay temas. Pegalos o pedíselos al asistente.")
+            accion: qsTr("Cargar el orden del día"); onPedido: ApplicationWindow.window.irA("3") }
     Item { visible: raiz.puntos.length === 0; Layout.fillHeight: true }
     ListView {
         id: lista

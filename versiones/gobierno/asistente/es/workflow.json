@@ -355,7 +355,7 @@
             "secretaria"
           ],
           "pantalla": "Trabajo",
-          "que": "Con la votación abierta, poner el tablero en lo que se ve. Hasta que se proclama muestra cuántos votaron, no qué votaron; al proclamar aparecen los votos y el resultado. No se ofrece en una votación secreta ni en una sesión reservada. Los colores y la forma se eligen una vez, en «Avanzado…», «Rótulos».",
+          "que": "Con la votación abierta, poner el tablero en lo que se ve. Hasta que se proclama muestra cuántos votaron, no qué votaron; al proclamar aparecen los votos y el resultado. De una votación secreta muestra solo los totales, y en una sesión reservada no se ofrece. Los colores y la forma se eligen una vez, en «Avanzado…», «Rótulos».",
           "toca": "«Mostrar el tablero», abajo de las bancas. Después, «Volver a la sala».",
           "resultado": "Quien mira desde afuera entiende qué se vota y cómo salió.",
           "comprueba": "El tablero dice el asunto y la mayoría que hace falta. Después de proclamar, se lo deja unos segundos y se vuelve a la sala."
@@ -405,7 +405,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "El vecino abre la página y ve qué se trata ahora, en palabras simples. El periodista mira cada resultado apenas se proclama, con el nombre de quién votó qué.",
-          "toca": "En la página, «Mirar en vivo», el buscador y cada expediente.",
+          "toca": "En la página, «Mirar en vivo», el buscador y cada expediente. Para contar votos, «Bajar los votos en una planilla».",
           "resultado": "Nadie tiene que llamar al concejo para saber qué se votó.",
           "comprueba": "El punto de la página es el mismo que marca la mesa. Si no lo es, avisar a Prensa."
         }

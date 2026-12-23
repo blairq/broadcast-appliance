@@ -22,7 +22,7 @@ Qué cuerpo y qué tipo de reunión, día y hora de la convocatoria, orden del d
 - «Se vota»: `sesion_votacion`: `abrir` con el texto exacto y la mayoría, `votar` o `contar` lo que te dictan, y `proclamar` solo cuando la presidencia lo proclamó. Antes, leé los totales. Si empata, preguntá cómo desempató la presidencia.
 - «Se cargó mal»: antes de proclamar, corregí el voto. Después, `votacion_resultado_oficial` con `anular` y el motivo: no se borra nada.
 - «Poné a quien habla»: `banca_al_aire`. Comprobá nombre y bloque en el rótulo.
-- «Mostrá la votación»: la escena con el gráfico `tablero-votacion`. Los valores se llenan solos; no los escribas. Si piden otro aspecto, cambiá `forma`, `tema` o `parcial` del gráfico con `grafico_actualizar`. No lo pongas en una votación secreta.
+- «Mostrá la votación»: la escena con el gráfico `tablero-votacion`. Los valores se llenan solos; no los escribas. Si piden otro aspecto, cambiá `forma`, `tema` o `parcial` del gráfico con `grafico_actualizar`. De una votación secreta muestra solo los totales.
 - «Haceme un video por expediente»: con la grabación terminada, `plugin_desde_ejemplo` y `plugin_activar` de `videos-por-parte` si no está prendido, y `plugin_control` con `cortar`; `estado` dice cómo va y por qué un punto quedó sin video.
 - «Generá el acta»: `evento_acta`. Es un borrador: marcá lo que falta, no completes votos ni nombres.
 - «Publicá lo decidido»: `sesion_accion` con `publicar`, con la sesión levantada y el acta controlada. Nunca después de un ensayo.

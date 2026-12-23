@@ -191,8 +191,8 @@ QtObject {
                 const sala = todos.filter(x => x.presente), cuantos = v => sala.filter(x => x.voto === v).length, faltan = sala.filter(x => !x.voto).map(x => x.nombre)
                 return { estado: situacion, abrio_ms: situacion === "sin_abrir" ? 0 : Date.now() - 4000000, vuelve_ms: situacion === "intermedio" ? Date.now() + 900000 : 0,
                          integrantes: todos, presentes: sala.length,
-                         votacion: !votando ? null : { asunto: studio.ordenDelDia.actual.titulo, punto: 3, metodo: metodo, afirmativos: cuantos("afirmativo"), negativos: cuantos("negativo"),
-                             abstenciones: cuantos("abstencion"), no_participan: 0, presentes: sala.length, faltan: faltan, listo: faltan.length === 0, empate: false,
+                         votacion: !votando ? null : { asunto: (studio.ordenDelDia.actual || {}).titulo || "", punto: 3, metodo: metodo, afirmativos: cuantos("afirmativo"), negativos: cuantos("negativo"),
+                             abstenciones: cuantos("abstencion"), no_participan: 0, presentes: sala.length, faltan: faltan, listo: faltan.length === 0, empate: faltan.length === 0 && cuantos("afirmativo") === cuantos("negativo"),
                              motivo: faltan.length ? "Faltan " + faltan.length + " votos." : "" } }
             }
             function votarUi(id, voto) { votos = Object.assign({}, votos, { [id]: voto }); return true }

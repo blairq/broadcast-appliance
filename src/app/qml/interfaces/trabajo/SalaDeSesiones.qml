@@ -100,7 +100,7 @@ Rectangle {
                        text: !sala.v ? qsTr("Tocá una banca cuando llega o cuando se va: la hora queda en el acta.")
                              : sala.v.motivo !== "" ? sala.v.motivo + (sala.nominal && sala.v.faltan.length > 0 && sala.v.faltan.length <= 4 ? " " + sala.v.faltan.join(", ") : "")
                              : sala.v.empate ? qsTr("Empate: falta el voto de la presidencia.") : qsTr("Están todos. Se puede proclamar.")
-                       color: sala.v && sala.v.listo ? Theme.ok : Theme.textDim; font { family: Theme.font; pixelSize: 15; weight: sala.v ? Font.DemiBold : Font.Normal } }
+                       color: sala.v && sala.v.empate ? Theme.amber : sala.v && sala.v.listo ? Theme.ok : Theme.textDim; font { family: Theme.font; pixelSize: 15; weight: sala.v ? Font.DemiBold : Font.Normal } }
             }
             Repeater {
                 model: sala.v ? [ [qsTr("A favor"), sala.v.afirmativos, Theme.ok], [qsTr("En contra"), sala.v.negativos, Theme.live],
@@ -137,7 +137,8 @@ Rectangle {
         }
 
         // --- Las bancas ------------------------------------------------------------------------
-        Vacio { visible: sala.todos.length === 0 && !sala.v; texto: qsTr("Todavía no hay integrantes con banca. Cargalos en «Preparar», en «Integrantes».") }
+        Vacio { visible: sala.todos.length === 0 && !sala.v; texto: qsTr("Todavía no hay integrantes con banca.")
+                accion: qsTr("Cargar los integrantes"); onPedido: ApplicationWindow.window.irA("2") }
         Flickable {
             id: hoja
             visible: !sala.v || sala.nominal
@@ -149,7 +150,7 @@ Rectangle {
             readonly property real aire: 10
             // Que se vean todas las bancas a la vez: si no entran, más columnas, hasta donde se lee el nombre.
             readonly property int columnas: {
-                const alto = sala.nominal ? 84 : 66, con = ancho => Math.max(1, Math.floor((width + aire) / (ancho + aire)))
+                const alto = sala.nominal ? 80 : 66, con = ancho => Math.max(1, Math.floor((width + aire) / (ancho + aire)))
                 let n = con(190)
                 while (n < con(150) && Math.ceil(sala.todos.length / n) * (alto + aire) - aire > height) ++n
                 return n
@@ -176,7 +177,7 @@ Rectangle {
                         readonly property bool toca: sala.nominal && sala.cual === index && modelData.presente
                         readonly property var elegida: sala.opcion(modelData.voto)
                         width: Math.floor((bancas.width - hoja.aire * (hoja.columnas - 1)) / hoja.columnas) - 1
-                        height: sala.nominal ? 84 : 66
+                        height: sala.nominal ? 80 : 66
                         radius: Theme.redondeo(12)
                         color: modelData.presente ? Theme.velo(0.05) : "transparent"
                         border { width: toca ? 3 : elegida ? 2 : 1
@@ -248,9 +249,9 @@ Rectangle {
             Layout.fillWidth: true
             visible: !!sala.v
             spacing: 10
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; visible: sala.nominal; text: qsTr("Con el teclado: 1 sí, 2 no, 3 se abstiene, 4 no vota.")
+            Text { Layout.fillWidth: true; elide: Text.ElideRight; visible: sala.nominal && !sala.v.empate; text: qsTr("Con el teclado: 1 sí, 2 no, 3 se abstiene, 4 no vota.")
                    color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
-            Item { visible: !sala.nominal; Layout.fillWidth: true }
+            Item { visible: !sala.nominal || sala.v.empate; Layout.fillWidth: true }
             Repeater {
                 model: sala.v && sala.v.empate ? [ { v: "afirmativo", t: qsTr("Desempata a favor") }, { v: "negativo", t: qsTr("Desempata en contra") } ] : []
                 delegate: GlassButton {

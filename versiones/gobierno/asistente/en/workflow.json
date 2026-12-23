@@ -355,7 +355,7 @@
             "secretaria"
           ],
           "pantalla": "Work",
-          "que": "With the vote open, put the board on screen. Until the result is announced it shows how many have voted, not how; once announced, the votes and the result appear. It is not offered in a secret ballot or a closed sitting. Colors and layout are chosen once, under \"Advanced…\", \"Lower thirds\".",
+          "que": "With the vote open, put the board on screen. Until the result is announced it shows how many have voted, not how; once announced, the votes and the result appear. For a secret ballot it shows only the totals, and in a closed sitting it is not offered. Colors and layout are chosen once, under \"Advanced…\", \"Lower thirds\".",
           "toca": "\"Show the vote board\", below the seats. Then \"Back to the chamber\".",
           "resultado": "People watching from outside understand what is being voted and how it ended.",
           "comprueba": "The board shows the matter and the majority it needs. After the announcement, leave it up a few seconds and go back to the chamber."
@@ -405,7 +405,7 @@
           ],
           "pantalla": "Work",
           "que": "Residents open the page and see what is being discussed now, in plain words. Reporters see each result as soon as it is announced, with who voted what.",
-          "toca": "On the page, \"Watch live\", the search box and each file.",
+          "toca": "On the page, \"Watch live\", the search box and each file. To count votes, \"Download the votes as a spreadsheet\".",
           "resultado": "Nobody has to call the council to know what was voted.",
           "comprueba": "The item on the page is the one marked at the desk. If it is not, tell the press office."
         }
