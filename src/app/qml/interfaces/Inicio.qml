@@ -299,6 +299,7 @@ Rectangle {
                             Layout.fillWidth: true; color: ini.c.tenue; font.pixelSize: 14
                             text: !ini.agente ? "" : ini.agente.running ? qsTr("Asistente listo")
                                 : ini.agente.installing ? ini.agente.installText
+                                : Studio.modelos.descargando ? qsTr("Preparando el asistente: %1").arg(Studio.modelos.textoDescarga)
                                 : ini.agente.lastError ? ini.agente.lastError
                                 : ini.agente.installed ? qsTr("El asistente arranca cuando le pidas algo") : qsTr("Falta instalar el asistente")
                         }

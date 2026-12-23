@@ -211,6 +211,8 @@ class AgentViewModel : public QObject {
     /// viene de un disparador (se dice en voz alta y nunca se hace solo).
     using Local = std::function<void(const QString& rol, const QString& texto, bool disparador)>;
     void setLocal(Local l) { local_ = std::move(l); }
+    /// Terminó de bajarse un modelo local: si lo estaba esperando para prenderse, se prende.
+    void modeloBajado();
     /// El chat del modelo local (pi): qué .gguf cargar en llama-server
     /// (ModelosLocales::ggufParaChat) y cómo pedir que se baje el que falta.
     void setModeloChat(std::function<QString(const QString& repo, QString* falta, QString* repoParaBajar)> gguf,
@@ -499,6 +501,8 @@ class AgentViewModel : public QObject {
     /// Config/asistente.json (evento, el de siempre) o Config/asistente-<instancia>.json.
     std::filesystem::path archivoConfig() const;
     bool autoStart_ = false;
+    /// Se está preparando para prenderse apenas pueda: instalándose o bajando su modelo.
+    bool prenderAlTener_ = false;
     int fontSize_ = 15;
     bool installing_ = false;
     double installProgress_ = 0;

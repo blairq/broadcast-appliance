@@ -66,8 +66,11 @@ def test_entre_todas_estan_todas_las_plantillas():
     assert {p for v in DERIVADOS.values() for p in v["plantillas"]} == {e["id"] for e in indice}
 
 
-def test_todas_traen_el_asistente():
+def test_todas_traen_el_asistente_y_se_prende_solo():
     assert [i for i, v in DERIVADOS.items() if "asistente" in _afuera(v)] == []
+    motores = (RAIZ / "src/app/agent/AgentViewModel.cpp").read_text(encoding="utf-8")
+    for v in DERIVADOS.values():
+        assert f'{{"{v["asistente"]}",\n' in motores, v["id"]
 
 
 @pytest.mark.parametrize("ident", DERIVADOS)
