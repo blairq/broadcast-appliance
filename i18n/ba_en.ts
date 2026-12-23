@@ -108390,7 +108390,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+14"/>
         <location filename="../src/app/oficio/Agenda.cpp" line="+161"/>
-        <location line="+346"/>
+        <location line="+347"/>
         <location filename="../src/app/oficio/Clase.cpp" line="+119"/>
         <location line="+52"/>
         <location line="+13"/>
@@ -108718,7 +108718,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../src/app/oficio/Agenda.cpp" line="-60"/>
+        <location filename="../src/app/oficio/Agenda.cpp" line="-61"/>
         <source>Ahora</source>
         <translation>Now</translation>
     </message>
@@ -108818,7 +108818,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Back at %1</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+42"/>
         <source>No encontré esa charla.</source>
         <translation>I could not find that talk.</translation>
     </message>
