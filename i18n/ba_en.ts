@@ -13677,7 +13677,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>EventoViewModel</name>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+91"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+92"/>
         <source>Portada (antes de empezar)</source>
         <translation>Cover page (before it starts)</translation>
     </message>
@@ -13690,12 +13690,12 @@ Turn it on from the Log.</translation>
         <location filename="../src/app/ui/EventoAbierto.cpp" line="+110"/>
         <location filename="../src/app/ui/WebEventoViewModel.cpp" line="+31"/>
         <location line="+12"/>
-        <location line="+67"/>
+        <location line="+70"/>
         <source>No hay ningún evento abierto.</source>
         <translation>No event is open.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-119"/>
+        <location filename="../src/app/ui/WebEventoViewModel.cpp" line="-122"/>
         <source>La página del evento</source>
         <translation>The event page</translation>
     </message>
@@ -13715,7 +13715,7 @@ Turn it on from the Log.</translation>
         <translation>This program&apos;s page cannot be made private.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+5"/>
         <source>No se pudo guardar sitio.json.</source>
         <translation>Couldn&apos;t save sitio.json.</translation>
     </message>
