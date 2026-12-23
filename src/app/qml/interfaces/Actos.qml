@@ -85,9 +85,9 @@ Guiada {
             [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
               { que: "tarjeta:Ptz", titulo: qsTr("Cámara"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la transmisión y compartí el enlace con las familias."),
+          ayuda: qsTr("Cortá la transmisión, dejá de grabar y separá el video de cada familia."),
           piezas: [
             { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 2 } ] }
+            { que: "trabajo:VideosNombres", titulo: qsTr("El video de cada egresado"), ancho: 2 } ] }
     ]
 }

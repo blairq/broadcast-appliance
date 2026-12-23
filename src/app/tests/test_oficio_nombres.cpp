@@ -247,6 +247,24 @@ void el_locutor() {
     CHECK(rotulo(hacer(d, "siguiente"), "prompter") == "", "se puede apagar");
 }
 
+void el_video_de_cada_uno() {
+    json d = tres();
+    Momento m;
+    m.grabaDesdeMs = 1000, m.grabaArchivo = "/actos/colacion.mkv";
+    for (const std::int64_t seg : {100, 130, 900}) {
+        m.ahoraMs = 1000 + seg * 1000;
+        CHECK(nombres().aplicar(d, "siguiente", json::object(), m).empty(), "se nombra");
+    }
+    const json c = nombres().vista(d, m)["privado"]["cortes"];
+    CHECK(c.size() == 3 && c[0]["archivo"] == "/actos/colacion.mkv", "uno por persona");
+    CHECK(c[0]["desde"] == 92 && c[0]["hasta"] == 130, "desde un poco antes hasta quien sigue");
+    CHECK(c[1]["hasta"] == 250, "una pausa larga no entra");
+    CHECK(c[2]["hasta"] == 960, "el último, un rato");
+    CHECK(publico(nombres().vista(d, m)).dump().find("colacion.mkv") == std::string::npos, "el archivo no sale en la página");
+    hacer(d, "reiniciar");
+    CHECK(nombres().vista(d, m)["privado"]["cortes"].empty(), "sin nombrar no hay nada");
+}
+
 /// Lo que trae la plantilla: solo las escenas elegidas; lo demás sale de fábrica.
 void una_plantilla() {
     json d = completar(nombres(), {{"grupos", json::array()},
@@ -345,6 +363,7 @@ int main() {
     orden();
     el_locutor();
     una_plantilla();
+    el_video_de_cada_uno();
     el_minuto();
     lo_publico();
     el_ensayo();

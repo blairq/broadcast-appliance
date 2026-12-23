@@ -1,7 +1,7 @@
 {
   "titulo": "Un acto, del protocolo al recuerdo para cada familia",
   "objetivo": "Que cada nombre salga bien escrito y bien dicho, cada momento en su orden, y que quien mira de lejos no se pierda el suyo.",
-  "resultado": "El acto transmitido y grabado, y para cada familia, el enlace al minuto de su egresado.",
+  "resultado": "El acto transmitido y grabado, y para cada familia, el minuto y el video de su egresado.",
   "roles": [
     {
       "id": "organizador",
@@ -610,8 +610,19 @@
           "que": "Pegar el enlace del video publicado y guardar la planilla: trae, por persona, el enlace que abre el video justo antes de su nombre. Si están todos corridos, decirle al asistente en qué minuto aparece uno.",
           "toca": "«Opciones», «Enlace del video publicado» y «El minuto de cada uno».",
           "resultado": "Un enlace para cada familia, sin cortar el video a mano.",
-          "comprueba": "Se abren el primero, uno del medio y el último, y cada uno empieza con su nombre.",
-          "falta": "Un video aparte por egresado, listo para bajar."
+          "comprueba": "Se abren el primero, uno del medio y el último, y cada uno empieza con su nombre."
+        },
+        {
+          "id": "videos",
+          "nombre": "Separar el video de cada egresado",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Con la grabación ya cerrada, separar un archivo por persona: desde un momento antes de su nombre hasta quien sigue. La grabación original no se toca. A quien no tiene permiso de imagen no se lo separa.",
+          "toca": "«Separar un video por egresado».",
+          "resultado": "Un video corto por familia, en una carpeta al lado de la grabación.",
+          "comprueba": "Todos dicen «Listo». Se abren tres al azar y en cada uno está la persona del nombre."
         },
         {
           "id": "compartir",
@@ -620,8 +631,8 @@
             "escuela"
           ],
           "pantalla": "Nombres",
-          "que": "Mandar a cada familia solo su enlace, por el canal de la escuela. No mandar la planilla entera: tiene los nombres de todos.",
-          "toca": "La planilla guardada, en la carpeta del evento.",
+          "que": "Mandar a cada familia solo su enlace o su video, por el canal de la escuela. No mandar la planilla entera: tiene los nombres de todos.",
+          "toca": "La planilla guardada, en la carpeta del evento, y los videos separados.",
           "resultado": "Cada familia guarda su momento y el abuelo lo ve cuando quiere.",
           "comprueba": "Una familia confirma que se abrió en el nombre correcto."
         },

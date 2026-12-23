@@ -1,7 +1,7 @@
 {
   "titulo": "A ceremony, from the protocol to a keepsake for each family",
   "objetivo": "Every name spelled and said right, every moment in order, and nobody watching from afar misses theirs.",
-  "resultado": "The ceremony streamed and recorded and, for each family, the link to their graduate's minute.",
+  "resultado": "The ceremony streamed and recorded and, for each family, their graduate's minute and video.",
   "roles": [
     {
       "id": "organizador",
@@ -610,8 +610,19 @@
           "que": "Paste the link to the published video and save the spreadsheet: for each person, it has the link that opens the video just before their name. If they are all shifted, tell the assistant at what minute one of them appears.",
           "toca": "\"Options\", \"Link to the published video\" and \"Each person's minute\".",
           "resultado": "A link for each family, without cutting the video by hand.",
-          "comprueba": "The first, a middle one and the last open, and each starts with their name.",
-          "falta": "A separate video per graduate, ready to download."
+          "comprueba": "The first, a middle one and the last open, and each starts with their name."
+        },
+        {
+          "id": "videos",
+          "nombre": "Split out each graduate's video",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Once the recording is closed, split one file per person: from just before their name until the next one. The original recording is not touched. Anyone without image permission is not split out.",
+          "toca": "\"Split one video per graduate\".",
+          "resultado": "A short video per family, in a folder next to the recording.",
+          "comprueba": "They all say \"Done\". Open three at random and each shows the person named."
         },
         {
           "id": "compartir",
@@ -620,8 +631,8 @@
             "escuela"
           ],
           "pantalla": "Names",
-          "que": "Send each family only their own link, through the school's channel. Do not send the whole spreadsheet: it has everyone's names.",
-          "toca": "The saved spreadsheet, in the event folder.",
+          "que": "Send each family only their own link or video, through the school's channel. Do not send the whole spreadsheet: it has everyone's names.",
+          "toca": "The saved spreadsheet, in the event folder, and the split videos.",
           "resultado": "Each family keeps their moment and the grandfather watches it whenever he likes.",
           "comprueba": "One family confirms it opened at the right name."
         },

@@ -271,7 +271,8 @@ json persona(json& d, const Leido& l) {
             {"revisado", false},
             {"llamadoMs", 0},
             {"grabaSeg", -1},
-            {"vivoSeg", -1}};
+            {"vivoSeg", -1},
+            {"grabaArchivo", ""}};
 }
 json& nuevoGrupo(json& d, const std::string& titulo, const std::string& clase) {
     const std::int64_t n = num(d, "proximoGrupo", 1);
@@ -318,6 +319,7 @@ void llamar(json& d, const Lugar& l, const Momento& m) {
             p["llamadoMs"] = m.ahoraMs;
             p["grabaSeg"] = m.grabaDesdeMs > 0 ? (m.ahoraMs - m.grabaDesdeMs) / 1000 : -1;
             p["vivoSeg"] = m.transmiteDesdeMs > 0 ? (m.ahoraMs - m.transmiteDesdeMs) / 1000 : -1;
+            p["grabaArchivo"] = m.grabaDesdeMs > 0 ? m.grabaArchivo : "";
         }
         p["estado"] = "llamado";
         d["ultimo"] = p["id"];
@@ -328,6 +330,7 @@ void sinLlamar(json& p) {
     p["estado"] = "pendiente";
     p["llamadoMs"] = 0;
     p["grabaSeg"] = p["vivoSeg"] = -1;
+    p["grabaArchivo"] = "";
 }
 
 // --- Pegar --------------------------------------------------------------------------
@@ -724,6 +727,38 @@ std::string lectura(const json& d) {
 }
 
 /// Lo que ve quien opera: cada persona con sus avisos, quién va y quiénes siguen.
+/// La parte de la grabación de cada uno, para separar su video: hasta que se nombra a quien sigue.
+json cortes(const json& d) {
+    const std::int64_t antes = num(d["opciones"], "antesSeg", 8);
+    const std::int64_t largo = num(d["opciones"], "segundosPorNombre", 40) + 20;
+    std::vector<std::pair<const json*, const json*>> l; // persona, grupo
+    for (const json& g : d["grupos"])
+        for (const json& p : g["personas"])
+            if (seLlaman(g) && !txt(p, "grabaArchivo").empty()) l.emplace_back(&p, &g);
+    std::stable_sort(l.begin(), l.end(), [](const auto& x, const auto& y) {
+        return num(*x.first, "llamadoMs") < num(*y.first, "llamadoMs");
+    });
+    json salida = json::array();
+    for (std::size_t i = 0; i < l.size(); ++i) {
+        const json& p = *l[i].first;
+        const std::int64_t desde = num(p, "grabaSeg");
+        // Con una pausa larga en el medio, o si es el último, un rato más y listo.
+        std::int64_t hasta = desde + 2 * largo;
+        if (i + 1 == l.size() || txt(*l[i + 1].first, "grabaArchivo") != txt(p, "grabaArchivo"))
+            hasta = desde + largo;
+        else
+            hasta = std::min(hasta, num(*l[i + 1].first, "grabaSeg"));
+        salida.push_back({{"id", p["id"]},
+                          {"nombre", p["nombre"]},
+                          {"grupo", (*l[i].second)["titulo"]},
+                          {"imagen", p["imagen"]},
+                          {"archivo", p["grabaArchivo"]},
+                          {"desde", std::max<std::int64_t>(0, desde - antes)},
+                          {"hasta", hasta}});
+    }
+    return salida;
+}
+
 json delOperador(const json& d) {
     std::map<std::string, int> veces;
     for (const json& g : d["grupos"])
@@ -785,6 +820,7 @@ json delOperador(const json& d) {
     salida["sinImagen"] = sinImagen;
     salida["faltanSeg"] = static_cast<std::int64_t>(ps.size()) * num(d["opciones"], "segundosPorNombre", 40);
     salida["lectura"] = lectura(d);
+    salida["cortes"] = cortes(d);
     return salida;
 }
 
@@ -1085,7 +1121,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
                 for (json& g : d["grupos"])
                     for (json& p : g["personas"]) {
                         antes["estados"][txt(p, "id")] = {p["estado"], p["llamadoMs"], p["grabaSeg"],
-                                                          p["vivoSeg"]};
+                                                          p["vivoSeg"], txt(p, "grabaArchivo")};
                         sinLlamar(p);
                     }
                 d["ultimo"] = "";
@@ -1102,6 +1138,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
                     p["llamadoMs"] = (*it)[1];
                     p["grabaSeg"] = (*it)[2];
                     p["vivoSeg"] = (*it)[3];
+                    p["grabaArchivo"] = it->size() > 4 ? (*it)[4] : json("");
                 }
             d["ultimo"] = antes["ultimo"];
             d["ensayo"] = nullptr;

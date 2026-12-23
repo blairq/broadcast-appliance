@@ -48,6 +48,12 @@ QtObject {
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
+    property QtObject cortador: QtObject {
+        property var trabajos: ({})
+        property bool ocupado: false
+        function cortar(id, archivo, desde, hasta, titulo) { return studio.anotar("cortar:" + id) || "" }
+        function cancelar() { studio.anotar("cortar:cancelar") }
+    }
     property QtObject emision: QtObject {
         signal pedirConfirmarGrabacion(real horas)
         signal pedirCambioDestino(string actual, string nuevoServer, string nuevoKey)
