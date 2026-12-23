@@ -13,6 +13,8 @@ Bloque {
     readonly property var rondas: d.rondas
     readonly property int filas: rondas.length > 0 ? Math.max(1, Array.from(rondas[0].partidos).length) : 1
     readonly property string escena: d.escena("llave")
+    /// Eligiendo cómo se ve para el público (TorneoArbol.qml).
+    property bool eligiendo: false
 
     Vacio {
         visible: raiz.rondas.length === 0
@@ -23,6 +25,7 @@ Bloque {
         visible: raiz.rondas.length > 0
         Layout.fillWidth: true
         Text { Layout.fillWidth: true; elide: Text.ElideRight; text: d.t ? d.t.nombre : ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
+        GlassButton { active: raiz.eligiendo; activeColor: Theme.destacado; text: raiz.eligiendo ? qsTr("Volver a la llave") : qsTr("Cómo se ve"); onClicked: raiz.eligiendo = !raiz.eligiendo }
         GlassButton {
             visible: raiz.escena !== ""
             active: Studio.currentScene === raiz.escena; activeColor: Theme.live
@@ -31,9 +34,14 @@ Bloque {
         }
     }
 
+    Loader {
+        active: raiz.eligiendo && raiz.rondas.length > 0; visible: active
+        Layout.fillWidth: true; Layout.fillHeight: true
+        source: active ? "TorneoArbol.qml" : ""
+    }
     Flickable {
         id: hoja
-        visible: raiz.rondas.length > 0
+        visible: raiz.rondas.length > 0 && !raiz.eligiendo
         Layout.fillWidth: true; Layout.fillHeight: true
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -103,6 +111,8 @@ Bloque {
                             required property int index
                             readonly property var p: columna.ronda.partidos[index] || ({})
                             readonly property bool enJuego: p.estado === "en_juego"
+                            /// A dos partidos, se ve la suma desde que se juega la ida.
+                            readonly property bool empezada: !!p.ida && (d.partido(p.ida) || {}).estado !== "pendiente"
                             x: arbol.paso * columna.index; y: arbol.centro(columna.index, index) - height / 2
                             width: arbol.caja; height: arbol.altoCaja
                             radius: Theme.redondeo(12)
@@ -125,7 +135,7 @@ Bloque {
                                 Text {
                                     id: tantos
                                     anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                                    text: caja.p.estado === "pendiente" || caja.p.libre ? "" : d.tantos(caja.p, rg.lado) + (caja.p.penales ? " (" + caja.p.penales[rg.lado] + ")" : "")
+                                    text: (caja.p.estado === "pendiente" && !caja.empezada) || caja.p.libre ? "" : (caja.p.global ? caja.p.global[rg.lado] : d.tantos(caja.p, rg.lado)) + (caja.p.penales ? " (" + caja.p.penales[rg.lado] + ")" : "")
                                     color: caja.enJuego ? Theme.live : Theme.text; font { family: Theme.letraTitulo; pixelSize: 19; weight: Font.Bold }
                                 }
                             }
@@ -134,7 +144,7 @@ Bloque {
                                 Renglon { lado: "local" }
                                 Renglon { lado: "visitante" }
                                 Text {
-                                    visible: caja.p.estado === "pendiente" && !!caja.p.hora
+                                    visible: caja.p.estado === "pendiente" && !caja.empezada && !!caja.p.hora
                                     x: 10; text: caja.p.hora || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 11 }
                                 }
                             }

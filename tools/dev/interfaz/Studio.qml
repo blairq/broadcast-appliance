@@ -97,6 +97,8 @@ QtObject {
             property var resumenPadron: ({ total: 0, presentes: 0, enSala: 0, remotos: 0 })
         }
         property QtObject webVm: QtObject {
+            signal imagenWebLista(var imagen)
+            function subirImagenWeb(archivo, nombre) { studio.anotar("imagen:" + nombre); imagenWebLista({ nombre: nombre, archivo: nombre + "-1.png", error: "" }) }
             property var web: ({ hay: false })
         }
     }

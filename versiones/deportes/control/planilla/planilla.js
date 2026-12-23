@@ -17,8 +17,11 @@
   function partidos() {
     if (!vista) return [];
     const l = [];
-    for (const g of vista.grupos || []) for (const p of g.partidos || []) l.push({ ...p, donde: vista.grupos.length > 1 ? g.nombre : "", deGrupo: true });
-    for (const r of vista.rondas || []) for (const p of r.partidos || []) l.push({ ...p, donde: r.nombre });
+    for (const g of vista.grupos || []) for (const p of g.partidos || []) l.push({ ...p, donde: vista.grupos.length > 1 ? g.nombre : "", puedeEmpatar: true });
+    for (const r of vista.rondas || []) {
+      for (const p of r.idas || []) l.push({ ...p, donde: llenar(t("%1, ida"), r.nombre), puedeEmpatar: true });
+      for (const p of r.partidos || []) l.push({ ...p, donde: p.ida ? llenar(t("%1, vuelta"), r.nombre) : r.nombre });
+    }
     if (vista.tercero) l.push({ ...vista.tercero, donde: t("Tercer puesto") });
     const clave = (p) => (p.dia || "9999") + " " + (p.hora || "99:99") + " " + String(p.n || 0).padStart(4, "0");
     return l.filter((p) => !p.libre).sort((a, b) => (clave(a) < clave(b) ? -1 : 1));
@@ -34,7 +37,10 @@
     if (/C$/.test(c)) return [t("Primer cuarto"), t("Segundo cuarto"), t("Tercer cuarto"), t("Último cuarto")][n] || c;
     return /S$/.test(c) ? llenar(t("Set %1"), n + 1) : c || "";
   }
-  const empateEnLlave = (p) => !p.deGrupo && tantos(p, "local") === tantos(p, "visitante");
+  // En la vuelta pasa el que gana la suma: lo que cada uno trae de la ida también cuenta.
+  const deLaIda = (p, lado) => (p.global ? p.global[lado] - tantos(p, lado) : 0);
+  const hayQueDesempatar = (p, l, v) => !p.puedeEmpatar && l + deLaIda(p, "local") === v + deLaIda(p, "visitante");
+  const global = (p) => (p.global ? llenar(t("Global: %1 a %2"), p.global.local, p.global.visitante) : "");
   function segundos() {
     const r = mio().reloj;
     return r ? Math.max(0, Math.floor(((r.acumuladoMs || 0) + (r.corre && r.desdeMs > 0 ? BAReloj.ahora() - r.desdeMs : 0)) / 1000)) : 0;
@@ -155,7 +161,7 @@
       if (empata()) Object.assign(datos, { penalesLocal: x.pl, penalesVisitante: x.pv });
       if (await pedir(carga ? "resultado" : "terminar", datos)) cerrar();
     });
-    const empata = () => (carga ? !p.deGrupo && x.l === x.v : empateEnLlave(p));
+    const empata = () => (carga ? hayQueDesempatar(p, x.l, x.v) : hayQueDesempatar(p, tantos(p, "local"), tantos(p, "visitante")));
     const pen = caja("pregunta", el("p", "suave", t("Empataron y uno tiene que pasar. ¿Cómo salieron los penales?")),
       contador(nombre(p, "local"), x.pl, (v) => { x.pl = v; revisar(); }), contador(nombre(p, "visitante"), x.pv, (v) => { x.pv = v; revisar(); }));
     const revisar = () => { pen.classList.toggle("oculto", !empata()); si.disabled = empata() && x.pl === x.pv; };
@@ -171,7 +177,7 @@
     const p = elDeAhora(), prox = !p && mio().proximo ? partidos().find((q) => q.id === mio().proximo) : null;
     if (!p && !prox) return [el("p", "nada", t("No quedan partidos por jugar.")), deshacer()];
     const q = p || prox, tr = tramos(), i = p ? tr.indexOf(p.tiempo) : -1, descanso = tr[i] === "ET";
-    const r = [el("p", "donde", (p ? [nombreDelTramo(p.tiempo), q.donde, q.lugar] : [t("Sigue"), q.donde, q.hora, q.lugar]).filter(Boolean).join(" · ")),
+    const r = [el("p", "donde", (p ? [nombreDelTramo(p.tiempo), q.donde, q.lugar] : [t("Sigue"), q.donde, q.hora, q.lugar]).concat(global(q)).filter(Boolean).join(" · ")),
                caja("lados", lado(q, "local", !!p), lado(q, "visitante", !!p))];
     if (!p) return [...r, boton(t("Empezar el partido"), "fuerte", () => pedir("siguiente", { arranca: true })), deshacer()];
     if (mio().minutos > 0 && i >= 0 && !descanso) {
@@ -207,10 +213,10 @@
       const b = boton("", ahora ? "ahora" : "", () => (ahora ? ir("partido")
         : preguntar({ tipo: "resultado", id: p.id, l: tantos(p, "local"), v: tantos(p, "visitante"), pl: (p.penales || {}).local || 0, pv: (p.penales || {}).visitante || 0 })));
       b.disabled = !p.local || !p.visitante;
-      b.append(el("span", "de" + (p.ganador && p.ganador === p.local ? " gano" : ""), nombre(p, "local")),
+      b.append(el("span", "de" + (p.ganador === "local" ? " gano" : ""), nombre(p, "local")),
                el("span", "va", jugado ? tantos(p, "local") + " - " + tantos(p, "visitante") : p.hora || t("vs.")),
-               el("span", "a" + (p.ganador && p.ganador === p.visitante ? " gano" : ""), nombre(p, "visitante")));
-      const mas = [ahora ? t("Ahora") : "", p.donde, p.penales ? llenar(t("Penales: %1 a %2"), p.penales.local, p.penales.visitante) : "", p.motivo, p.lugar].filter(Boolean).join(" · ");
+               el("span", "a" + (p.ganador === "visitante" ? " gano" : ""), nombre(p, "visitante")));
+      const mas = [ahora ? t("Ahora") : "", p.donde, jugado ? global(p) : "", p.penales ? llenar(t("Penales: %1 a %2"), p.penales.local, p.penales.visitante) : "", p.motivo, p.lugar].filter(Boolean).join(" · ");
       if (mas) b.append(el("span", "mas", mas));
       l.append(b);
     }

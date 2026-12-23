@@ -51,7 +51,8 @@ struct Momento {
     unsigned azar = 0;                 ///< para sortear
     /// La medianoche de un día «YYYY-MM-DD» en el huso del evento, en ms de época. Puede faltar.
     std::function<std::int64_t(const std::string& dia)> medianoche;
-    std::string tema; ///< el tema elegido para la interfaz de esta versión, o ""
+    std::string tema;       ///< el tema elegido para la interfaz de esta versión, o ""
+    std::string carpetaWeb; ///< la carpeta Web del evento abierto (UTF-8), o "": ahí quedan las imágenes
 };
 
 struct Oficio {

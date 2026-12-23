@@ -65,7 +65,7 @@ Bloque {
             readonly property bool enJuego: p.estado === "en_juego"
             readonly property bool abierta: raiz.abierto === p.id && !!p.id
             readonly property bool cargable: !!p.local && !!p.visitante
-            readonly property bool pidePenales: abierta && !p.deGrupo && gl.value === gv.value
+            readonly property bool pidePenales: abierta && d.hayQueDesempatar(p, gl.value, gv.value)
             function abrir() {
                 if (!cargable) return Studio.notify(qsTr("Falta saber quién juega: depende de otro partido."), "aviso")
                 gl.value = d.tantos(p, "local"); gv.value = d.tantos(p, "visitante")
@@ -129,7 +129,7 @@ Bloque {
                     Nombre { Layout.fillWidth: true; Layout.preferredWidth: 100; lado: "visitante" }
                     Text {
                         Layout.preferredWidth: 160; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
-                        text: fila.enJuego ? qsTr("Ahora · %1").arg(d.nombreDelTramo(d.tramos.indexOf(fila.p.tiempo))) : fila.p.penales ? qsTr("%1 - %2 en penales").arg(fila.p.penales.local).arg(fila.p.penales.visitante) : fila.p.motivo || fila.p.donde || ""
+                        text: fila.enJuego ? qsTr("Ahora · %1").arg(d.nombreDelTramo(d.tramos.indexOf(fila.p.tiempo))) : fila.p.penales ? qsTr("%1 - %2 en penales").arg(fila.p.penales.local).arg(fila.p.penales.visitante) : d.global(fila.p) || fila.p.motivo || fila.p.donde || ""
                         color: fila.enJuego ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 13; weight: fila.enJuego ? Font.Bold : Font.Normal }
                     }
                 }

@@ -17,7 +17,9 @@
 #include "i18n/I18nTexto.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
+#include <cmath>
 #include <map>
 #include <set>
 
@@ -70,6 +72,17 @@ json vacio() {
             {"vivoPorPartido", false},
             {"puntos", nullptr},
             {"desempate", "diferencia"},
+            // Cómo se ve la llave, en la imagen y en la página. tema: "" sigue al de la ventana.
+            {"arbol",
+             {{"tema", ""},
+              {"fondo", "#0a1a3a"},
+              {"acento", "#facc15"},
+              {"forma", "auto"},
+              {"desde", 0},
+              {"tercero", true},
+              {"escudos", true},
+              {"horarios", true},
+              {"resaltar", ""}}},
             {"equipos", json::array()},
             {"partidos", json::array()},
             {"enJuego", ""},
@@ -116,12 +129,24 @@ struct Calculo {
     static bool libre(const json& p) {
         return p["local"].contains("libre") || p["visitante"].contains("libre");
     }
-    /// «local», «visitante», «empate» o "" (no terminó).
-    static std::string ganador(const json& p) {
+    /// La ida de esa vuelta, o nullptr: ese cruce se define en un solo partido.
+    const json* ida(const json& vuelta) const {
+        const auto it = partidos.find(texto(vuelta, "ida"));
+        return it != partidos.end() ? it->second : nullptr;
+    }
+    /// Los tantos de la serie, desde el lado de `vuelta`. En la ida los lados están al revés.
+    std::pair<int, int> global(const json& vuelta) const {
+        const json* i = ida(vuelta);
+        return {entero(vuelta, "tantosLocal") + (i != nullptr ? entero(*i, "tantosVisitante") : 0),
+                entero(vuelta, "tantosVisitante") + (i != nullptr ? entero(*i, "tantosLocal") : 0)};
+    }
+    /// «local», «visitante», «empate» o "" (no terminó). En una vuelta, quién ganó la serie.
+    std::string ganador(const json& p) const {
         if (p["visitante"].contains("libre")) return "local";
         if (p["local"].contains("libre")) return "visitante";
         if (texto(p, "estado") != "final") return {};
-        const int l = entero(p, "tantosLocal"), v = entero(p, "tantosVisitante");
+        if (const json* i = ida(p); i != nullptr && texto(*i, "estado") != "final") return {};
+        const auto [l, v] = global(p);
         if (l != v) return l > v ? "local" : "visitante";
         if (p["penales"].is_object())
             return entero(p["penales"], "local") > entero(p["penales"], "visitante") ? "local" : "visitante";
@@ -400,7 +425,16 @@ int potencia(int n) {
     return t;
 }
 
-/// La llave con esos lados en orden de siembra. Los que sobran pasan libres.
+/// El partido de ida de `vuelta`: los mismos lados, en la otra cancha.
+void sumarIda(json& d, json& vuelta) {
+    json i = partidoNuevo(d, "ida", entero(vuelta, "ronda"), vuelta["visitante"], vuelta["local"]);
+    vuelta["ida"] = i["id"];
+    d["partidos"].push_back(std::move(i));
+    vuelta["id"] = idNuevo(d["partidos"], "p");
+}
+
+/// La llave con esos lados en orden de siembra. Los que sobran pasan libres. Con «idaYVuelta», cada
+/// cruce son dos partidos, salvo la final y el tercer puesto.
 void armarLlave(json& d, const std::vector<json>& lados, bool tercero) {
     const int tamano = potencia(static_cast<int>(lados.size()));
     const auto lado = [&](int s) {
@@ -411,6 +445,7 @@ void armarLlave(json& d, const std::vector<json>& lados, bool tercero) {
     std::vector<std::string> antes;
     for (std::size_t i = 0; i + 1 < orden.size(); i += 2) {
         json p = partidoNuevo(d, "llave", 0, lado(orden[i]), lado(orden[i + 1]));
+        if (logico(d, "idaYVuelta") && tamano > 2 && !Calculo::libre(p)) sumarIda(d, p);
         antes.push_back(texto(p, "id"));
         d["partidos"].push_back(std::move(p));
     }
@@ -423,6 +458,7 @@ void armarLlave(json& d, const std::vector<json>& lados, bool tercero) {
         }
         for (std::size_t i = 0; i + 1 < antes.size(); i += 2) {
             json p = partidoNuevo(d, "llave", ronda, {{"gana", antes[i]}}, {{"gana", antes[i + 1]}});
+            if (logico(d, "idaYVuelta") && !semis) sumarIda(d, p);
             ahora.push_back(texto(p, "id"));
             d["partidos"].push_back(std::move(p));
         }
@@ -498,7 +534,7 @@ void numerar(json& d) {
     const auto clave = [](const json* p) {
         const std::string dia = texto(*p, "dia");
         return std::make_tuple(dia.empty() ? "9999" : dia, texto(*p, "hora"), texto(*p, "fase") != "grupo",
-                               entero(*p, "ronda"), texto(*p, "fase") == "llave");
+                               entero(*p, "ronda"), texto(*p, "fase") != "ida", texto(*p, "fase") == "llave");
     };
     std::stable_sort(v.begin(), v.end(), [&](const json* a, const json* b) { return clave(a) < clave(b); });
     int n = 0;
@@ -522,8 +558,10 @@ std::string armar(json& d, const json& a, const Momento& m) {
         // La misma lista otra vez: el que sigue conserva sus jugadores.
         for (auto& e : eq)
             for (const auto& x : d["equipos"])
-                if (texto(x, "nombre") == texto(e, "nombre"))
+                if (texto(x, "nombre") == texto(e, "nombre")) {
                     e["jugadores"] = x.value("jugadores", json::array());
+                    e["escudo"] = texto(x, "escudo");
+                }
     } else { // cambiar cómo se juega, con los que ya están
         eq = d["equipos"];
         for (auto& e : eq)
@@ -548,8 +586,11 @@ std::string armar(json& d, const json& a, const Momento& m) {
     n["minutos"] = std::clamp(entero(a, "minutos", deporteDe(n).minutos), 0, 120);
     n["formato"] = formato;
     n["vueltas"] = formato == "eliminacion" ? 1 : std::clamp(entero(a, "vueltas", 1), 1, 2);
-    for (const char* k : {"mostrarNombres", "acompana", "carteles", "vivoPorPartido", "puntos", "desempate"})
+    n["idaYVuelta"] = formato != "liga" && logico(a, "idaYVuelta");
+    for (const char* k :
+         {"mostrarNombres", "acompana", "carteles", "vivoPorPartido", "puntos", "desempate", "arbol"})
         n[k] = d[k];
+    n["arbol"]["desde"] = 0, n["arbol"]["resaltar"] = ""; // eran de la llave anterior
     const bool tercero = logico(a, "tercerPuesto", true);
     const int total = static_cast<int>(eq.size());
     if (formato == "eliminacion") {
@@ -639,13 +680,18 @@ std::string horarios(json& d, const json& a, const Momento& m) {
         if (!Calculo::libre(p) && texto(p, "estado") == "pendiente") faltan.push_back(&p);
     std::stable_sort(faltan.begin(), faltan.end(),
                      [](const json* x, const json* y) { return entero(*x, "n") < entero(*y, "n"); });
+    const auto esSuIda = [](const json& p, const json& otro) {
+        return !texto(p, "ida").empty() && texto(p, "ida") == texto(otro, "id");
+    };
     const auto define = [&](const json& lado, const json& otro) { // ¿`otro` tiene que jugarse antes?
         return texto(lado, "gana") == texto(otro, "id") || texto(lado, "pierde") == texto(otro, "id") ||
                (lado.contains("grupo") && texto(otro, "fase") == "grupo" &&
                 texto(otro, "grupo") == texto(lado, "grupo"));
     };
     const auto fecha = [](const json* p) {
-        return std::make_pair(texto(*p, "fase") != "grupo", entero(*p, "ronda"));
+        // La ida y la vuelta de una ronda son dos fechas.
+        return std::make_pair(texto(*p, "fase") != "grupo",
+                              entero(*p, "ronda") * 2 + (texto(*p, "ida").empty() ? 0 : 1));
     };
     std::set<std::string> cansados; // los que jugaron en el turno anterior
     auto fechaDelDia = faltan.empty() ? std::make_pair(false, 0) : fecha(faltan.front());
@@ -676,7 +722,7 @@ std::string horarios(json& d, const json& a, const Momento& m) {
             const bool choca =
                 (!l.empty() && ocupados.count(l) != 0) || (!v.empty() && ocupados.count(v) != 0);
             const bool espera = std::any_of(faltan.begin(), faltan.end(), [&](const json* o) {
-                return define((*p)["local"], *o) || define((*p)["visitante"], *o);
+                return define((*p)["local"], *o) || define((*p)["visitante"], *o) || esSuIda(*p, *o);
             });
             if (lugar >= lugares.size() || choca || espera || (fechaPorDia && fecha(p) != fechaDelDia)) {
                 quedan.push_back(p);
@@ -730,10 +776,14 @@ std::string proximoDe(const json& d, const Calculo& c) {
     const auto cuando = [](const json& p) {
         return std::make_tuple(texto(p, "dia").empty(), texto(p, "dia"), texto(p, "hora"), entero(p, "n"));
     };
+    const auto faltaLaIda = [&c](const json& p) {
+        const json* i = c.ida(p);
+        return i != nullptr && texto(*i, "estado") != "final";
+    };
     const json* mejor = nullptr;
     for (const auto& p : d["partidos"])
         if (!Calculo::libre(p) && texto(p, "estado") == "pendiente" && texto(p, "motivo").empty() &&
-            !c.equipo(p["local"]).empty() && !c.equipo(p["visitante"]).empty() &&
+            !faltaLaIda(p) && !c.equipo(p["local"]).empty() && !c.equipo(p["visitante"]).empty() &&
             (mejor == nullptr || cuando(p) < cuando(*mejor)))
             mejor = &p;
     return mejor != nullptr ? texto(*mejor, "id") : std::string();
@@ -798,9 +848,19 @@ std::string terminar(const json& d, json& p, const json& a, std::int64_t ahora) 
     const Calculo c(d);
     if (c.equipo(p["local"]).empty() || c.equipo(p["visitante"]).empty())
         return traducir("oficio", "Todavía no se sabe quiénes juegan ese partido.");
-    const int l = entero(p, "tantosLocal"), v = entero(p, "tantosVisitante");
+    if (const json* i = c.ida(p); i != nullptr && texto(*i, "estado") != "final")
+        return traducir("oficio", "Primero cargá el partido de ida.");
+    const auto [l, v] = c.global(p);
+    const bool define = texto(p, "fase") != "grupo" && texto(p, "fase") != "ida";
+    // Corregir la ida no puede dejar empatada una serie que ya se definió.
+    if (texto(p, "fase") == "ida")
+        for (const auto& w : d["partidos"])
+            if (texto(w, "ida") == texto(p, "id") && texto(w, "estado") == "final" &&
+                !w["penales"].is_object() && c.global(w).first == c.global(w).second)
+                return traducir("oficio", "Con ese resultado la serie queda empatada y la vuelta ya se jugó. "
+                                          "Borrá primero el resultado de la vuelta.");
     p["penales"] = nullptr;
-    if (l == v && texto(p, "fase") != "grupo") {
+    if (l == v && define) {
         const int pl = entero(a, "penalesLocal", -1), pv = entero(a, "penalesVisitante", -1);
         if (pl < 0 || pv < 0 || pl == pv)
             return traducir("oficio", "Empataron y alguien tiene que pasar: cargá el desempate por penales.");
@@ -851,6 +911,8 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
         const Calculo c(d);
         if (c.equipo(p["local"]).empty() || c.equipo(p["visitante"]).empty())
             return traducir("oficio", "Todavía no se sabe quiénes juegan ese partido.");
+        if (const json* i = c.ida(p); i != nullptr && texto(*i, "estado") != "final")
+            return traducir("oficio", "Primero cargá el partido de ida.");
         if (texto(p, "estado") == "final")
             return traducir("oficio",
                             "Ese partido ya terminó. Para volver a jugarlo, borrá primero el resultado.");
@@ -895,6 +957,9 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
         return terminar(d, p, a, m.ahoraMs);
     }
     if (accion == "borrar_resultado") {
+        for (const auto& w : d["partidos"])
+            if (texto(w, "ida") == texto(p, "id") && texto(w, "estado") != "pendiente")
+                return traducir("oficio", "La vuelta de esa serie ya se jugó. Borrá primero su resultado.");
         const json limpio = partidoNuevo(d, "", 0, {}, {});
         for (const char* k :
              {"estado", "tantosLocal", "tantosVisitante", "penales", "motivo", "empezoMs", "terminoMs",
@@ -979,6 +1044,145 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
     return noConozco(accion);
 }
 
+// --- Cómo se ve la llave --------------------------------------------------------------------
+
+/// El nombre de un archivo que dejó `subirImagen` en la carpeta Web del evento, no una ruta.
+bool esImagenDeLaWeb(const std::string& n) {
+    if (n.size() > 160 || n.find_first_of("/\\:?#%\"<>|") != std::string::npos) return false;
+    const auto punto = n.rfind('.');
+    if (punto == std::string::npos || punto == 0) return false;
+    std::string e = n.substr(punto + 1);
+    for (char& c : e)
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return e == "png" || e == "jpg" || e == "jpeg" || e == "webp";
+}
+
+/// Los colores de la llave. Los primeros son los de la ventana (qml/interfaces/Deportes.qml);
+/// tests/test_arbol_de_resultados.py avisa si dejan de ser iguales.
+struct Tema {
+    const char *id, *fondo, *tinta, *tenue, *principal, *sobrePrincipal, *acento, *sobreAcento, *tarjeta,
+        *linea;
+};
+constexpr Tema kTemas[] = {
+    {"cancha", "#ffffff", "#0c2416", "#48604f", "#137a3e", "#ffffff", "#ffe14a", "#0c2416", "#eff7f1",
+     "#cfe3d5"},
+    {"ladrillo", "#fffcfa", "#2e160c", "#6d5347", "#b5502a", "#fff5ef", "#ffd84d", "#2e1f02", "#faf0ea",
+     "#ecd6ca"},
+    {"azul", "#fbfdff", "#0c2136", "#4a6076", "#0f62a8", "#f2f9ff", "#ffd23f", "#1f1902", "#edf5fc",
+     "#cbdff0"},
+    {"estadio", "#0a1410", "#eef7f1", "#9db8a9", "#14402b", "#effaf3", "#c8f542", "#131c02", "#11211a",
+     "#264536"},
+    {"noche", "#0a1a3a", "#ffffff", "#c3d3ee", "#2563eb", "#ffffff", "#facc15", "#1c1600", "#142a57",
+     "#2f4a80"},
+    {"pizarra", "#16181d", "#f5f5f2", "#b4b6bd", "#3a3f4b", "#ffffff", "#ff8a3d", "#241000", "#22252d",
+     "#434855"},
+};
+
+struct Rgb {
+    double r = 0, g = 0, b = 0;
+};
+bool esColor(const std::string& s) {
+    return s.size() == 7 && s[0] == '#' &&
+           s.find_first_not_of("0123456789abcdefABCDEF", 1) == std::string::npos;
+}
+Rgb aRgb(const std::string& s) {
+    const auto n = static_cast<unsigned>(std::stoul(s.substr(1), nullptr, 16));
+    return {static_cast<double>(n >> 16 & 255U), static_cast<double>(n >> 8 & 255U),
+            static_cast<double>(n & 255U)};
+}
+std::string mezcla(const std::string& a, const std::string& b, double cuanto) {
+    const Rgb x = aRgb(a), y = aRgb(b);
+    const auto c = [cuanto](double p, double q) {
+        return static_cast<unsigned>(std::lround(p + (q - p) * cuanto));
+    };
+    char t[8];
+    std::snprintf(t, sizeof t, "#%02x%02x%02x", c(x.r, y.r) & 255U, c(x.g, y.g) & 255U, c(x.b, y.b) & 255U);
+    return t;
+}
+double contraste(const std::string& a, const std::string& b) {
+    const auto luz = [](const std::string& s) {
+        const Rgb x = aRgb(s);
+        const auto c = [](double v) {
+            v /= 255.0;
+            return v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * c(x.r) + 0.7152 * c(x.g) + 0.0722 * c(x.b);
+    };
+    const double x = luz(a), y = luz(b);
+    return (std::max(x, y) + 0.05) / (std::min(x, y) + 0.05);
+}
+std::string encima(const std::string& fondo) {
+    return contraste(fondo, "#ffffff") >= contraste(fondo, "#111111") ? "#ffffff" : "#111111";
+}
+
+/// Los nueve colores de ese tema y «fuerte», el que se lee sobre las tarjetas (los tantos, las líneas).
+json coloresDelArbol(const json& arbol, const std::string& deLaVentana) {
+    const std::string id = texto(arbol, "tema").empty() ? deLaVentana : texto(arbol, "tema");
+    json c;
+    if (id == "propio" && esColor(texto(arbol, "fondo")) && esColor(texto(arbol, "acento"))) {
+        const std::string f = texto(arbol, "fondo"), a = texto(arbol, "acento"), t = encima(f);
+        c = {{"fondo", f},
+             {"tinta", t},
+             {"tenue", mezcla(f, t, 0.72)},
+             {"principal", a},
+             {"sobrePrincipal", encima(a)},
+             {"acento", a},
+             {"sobreAcento", encima(a)},
+             {"tarjeta", mezcla(f, t, 0.08)},
+             {"linea", mezcla(f, t, 0.26)}};
+    } else {
+        const Tema* t = &kTemas[4]; // sin ventana que seguir (el asistente solo, otra versión)
+        for (const Tema& x : kTemas)
+            if (id == x.id) t = &x;
+        c = {{"fondo", t->fondo},
+             {"tinta", t->tinta},
+             {"tenue", t->tenue},
+             {"principal", t->principal},
+             {"sobrePrincipal", t->sobrePrincipal},
+             {"acento", t->acento},
+             {"sobreAcento", t->sobreAcento},
+             {"tarjeta", t->tarjeta},
+             {"linea", t->linea}};
+    }
+    const std::string tarjeta = texto(c, "tarjeta");
+    c["fuerte"] = contraste(texto(c, "acento"), tarjeta) >= 3.0      ? c["acento"]
+                  : contraste(texto(c, "principal"), tarjeta) >= 3.0 ? c["principal"]
+                                                                     : c["tinta"];
+    return c;
+}
+
+std::string cambiarArbol(json& d, const json& a) {
+    json& x = d["arbol"];
+    if (a.contains("tema")) {
+        const std::string t = texto(a, "tema");
+        if (!t.empty() && t != "propio" &&
+            std::none_of(std::begin(kTemas), std::end(kTemas), [&](const Tema& k) { return t == k.id; }))
+            return traducir("oficio", "Ese tema del árbol no existe.");
+        x["tema"] = t;
+    }
+    for (const char* k : {"fondo", "acento"})
+        if (a.contains(k)) {
+            if (!esColor(texto(a, k))) return traducir("oficio", "El color va así: #137a3e.");
+            x[k] = texto(a, k);
+        }
+    if (a.contains("forma")) {
+        const std::string f = texto(a, "forma");
+        if (f != "auto" && f != "derecha" && f != "centro")
+            return traducir("oficio", "La forma del árbol es «auto», «derecha» o «centro».");
+        x["forma"] = f;
+    }
+    if (a.contains("desde")) x["desde"] = std::clamp(entero(a, "desde"), 0, 5);
+    for (const char* k : {"tercero", "escudos", "horarios"})
+        if (a.contains(k)) x[k] = logico(a, k);
+    if (a.contains("resaltar")) {
+        const std::string r = texto(a, "resaltar");
+        if (!r.empty() && porId(d["partidos"], r) == nullptr && porId(d["equipos"], r) == nullptr)
+            return traducir("oficio", "No encuentro ese partido ni ese equipo.");
+        x["resaltar"] = r;
+    }
+    return {};
+}
+
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
     if (accion == "armar") return armar(d, a, m);
     if (accion == "vaciar") {
@@ -1006,6 +1210,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             d["desempate"] = texto(a, "desempate") == "entre" ? "entre" : "diferencia";
         return {};
     }
+    if (accion == "arbol") return cambiarArbol(d, a);
     if (accion == "correr") return correr(d, a, m);
     if (accion == "jugadores") {
         std::string e;
@@ -1034,7 +1239,9 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         if (q == nullptr) return e;
         if (a.contains("nombre") && texto(a, "nombre").empty())
             return traducir("oficio", "El equipo necesita un nombre.");
-        copiarTextos(*q, a, {"nombre", "sigla", "color"});
+        if (a.contains("escudo") && !texto(a, "escudo").empty() && !esImagenDeLaWeb(texto(a, "escudo")))
+            return traducir("oficio", "El escudo es una imagen: PNG, JPG o WEBP.");
+        copiarTextos(*q, a, {"nombre", "sigla", "color", "escudo"});
         return {};
     }
     const auto antes = jugados(d);
@@ -1117,13 +1324,89 @@ std::string capitulos(const json& d, const Calculo& c) {
     return out;
 }
 
+/// Lo que lleva el dibujo del árbol (assets/plugins/arbol-resultados/arbol.qml), en la escena y en la
+/// ventana. null sin llave.
+json dibujoDeLaLlave(const json& v) {
+    if (v["rondas"].empty()) return nullptr;
+    const json& pr = v["privado"];
+    const auto delEquipo = [&v](const json& id, const char* clave) {
+        const json* e = id.is_string() ? porId(v["equipos"], id.get<std::string>()) : nullptr;
+        return e != nullptr ? texto(*e, clave) : std::string();
+    };
+    const auto sigla = [&](const json& id) { return delEquipo(id, "sigla"); };
+    const auto color = [&](const json& id) { return delEquipo(id, "color"); };
+    const json& ar = v["arbol"];
+    const auto escudo = [&](const json& id) {
+        return logico(ar, "escudos") ? delEquipo(id, "escudo") : std::string();
+    };
+    const auto cruce = [&](const json& p, bool primera) {
+        // Después de la primera ronda, el que falta queda en blanco: de dónde sale lo dice la línea.
+        const auto quien = [&](const char* lado, const char* escrito) {
+            return p[lado].is_null() && !primera ? json("") : p[escrito];
+        };
+        const json* ida = nullptr;
+        for (const auto& r : v["rondas"])
+            for (const auto& x : r["idas"])
+                if (p["ida"].is_string() && x["id"] == p["ida"]) ida = &x;
+        const bool empezo =
+            texto(p, "estado") != "pendiente" || (ida != nullptr && texto(*ida, "estado") != "pendiente");
+        const auto tantos = [&](const char* lado, const char* suyos) {
+            return !empezo ? json("") : p["global"].is_object() ? p["global"][lado] : p[suyos];
+        };
+        // La hora del que falta jugar: primero la ida.
+        const json& falta = ida != nullptr && texto(*ida, "estado") == "pendiente" ? *ida : p;
+        const auto esta = [&](const json& id) {
+            return std::find(ar["resaltados"].begin(), ar["resaltados"].end(), id) != ar["resaltados"].end();
+        };
+        return json{{"l", quien("local", "localTexto")},
+                    {"v", quien("visitante", "visitanteTexto")},
+                    {"sl", sigla(p["local"])},
+                    {"sv", sigla(p["visitante"])},
+                    {"tl", tantos("local", "tantosLocal")},
+                    {"tv", tantos("visitante", "tantosVisitante")},
+                    {"cl", color(p["local"])},
+                    {"cv", color(p["visitante"])},
+                    {"el", escudo(p["local"])},
+                    {"ev", escudo(p["visitante"])},
+                    {"pl", p["penales"].is_object() ? p["penales"]["local"] : json(nullptr)},
+                    {"pv", p["penales"].is_object() ? p["penales"]["visitante"] : json(nullptr)},
+                    {"h", logico(ar, "horarios") ? falta["hora"] : json("")},
+                    {"g", p["ganador"]},
+                    {"libre", p["libre"]},
+                    {"r", esta(p["id"])},
+                    {"juega", texto(p, "estado") == "en_juego" ||
+                                  (ida != nullptr && texto(*ida, "estado") == "en_juego")}};
+    };
+    json r = json::array();
+    for (auto i = static_cast<std::size_t>(entero(ar, "desde")); i < v["rondas"].size(); ++i) {
+        json ps = json::array();
+        for (const auto& p : v["rondas"][i]["partidos"])
+            ps.push_back(cruce(p, i == 0));
+        r.push_back({{"n", v["rondas"][i]["nombre"]}, {"p", ps}});
+    }
+    json valores = {{"titulo", v["nombre"]},
+                    {"llave", r.dump()},
+                    {"campeon", delEquipo(v["campeon"], "nombre")},
+                    {"escudoCampeon", escudo(v["campeon"])},
+                    {"tercero", logico(ar, "tercero") && v["tercero"].is_object()
+                                    ? cruce(v["tercero"], false).dump()
+                                    : ""},
+                    {"textoCampeon", traducirEvento("oficio", "Campeón")},
+                    {"textoTercero", traducirEvento("oficio", "Tercer puesto")},
+                    {"forma", ar["forma"]},
+                    {"carpeta", pr["carpetaWeb"]}};
+    for (const auto& [k, x] : pr["coloresDelArbol"].items())
+        valores[k] = x;
+    return valores;
+}
+
 json vista(const json& d, const Momento& m) {
     const Calculo c(d);
     const Deporte& dep = deporteDe(d);
     std::map<std::string, json> sigue;
     for (const auto& p : d["partidos"])
         for (const char* lado : {"local", "visitante"})
-            if (p[lado].contains("gana"))
+            if (p[lado].contains("gana") && texto(p, "fase") != "ida") // la que lo define es la vuelta
                 sigue[texto(p[lado], "gana")] = {{"partido", p["id"]}, {"lado", lado}};
     const auto oNulo = [](const std::string& s) { return s.empty() ? json(nullptr) : json(s); };
     json tarjetas = json::object(), anotados = json::object();
@@ -1169,7 +1452,11 @@ json vista(const json& d, const Momento& m) {
                     {"tantosLocal", p["tantosLocal"]},
                     {"tantosVisitante", p["tantosVisitante"]},
                     {"penales", p["penales"]},
-                    {"ganador", oNulo(Calculo::ganador(p))},
+                    {"ganador", oNulo(c.ganador(p))},
+                    {"ida", oNulo(texto(p, "ida"))},
+                    {"global", c.ida(p) == nullptr
+                                   ? json(nullptr)
+                                   : json{{"local", c.global(p).first}, {"visitante", c.global(p).second}}},
                     {"libre", Calculo::libre(p)},
                     {"dia", p["dia"]},
                     {"hora", p["hora"]},
@@ -1184,8 +1471,11 @@ json vista(const json& d, const Momento& m) {
     };
     json rondas = json::array(), grupos = json::array(), tercero = nullptr, equipos = json::array();
     for (const auto& e : d["equipos"])
-        equipos.push_back(
-            {{"id", e["id"]}, {"nombre", e["nombre"]}, {"sigla", e["sigla"]}, {"color", e["color"]}});
+        equipos.push_back({{"id", e["id"]},
+                           {"nombre", e["nombre"]},
+                           {"sigla", e["sigla"]},
+                           {"color", e["color"]},
+                           {"escudo", texto(e, "escudo")}});
     int jugadosN = 0, totalN = 0;
     std::vector<json> todos;
     for (const auto& p : d["partidos"]) {
@@ -1197,13 +1487,14 @@ json vista(const json& d, const Momento& m) {
         }
         const std::string fase = texto(p, "fase");
         if (fase == "tercero") tercero = x;
-        if (fase != "llave") continue;
+        if (fase != "llave" && fase != "ida") continue;
         const auto r = static_cast<std::size_t>(entero(p, "ronda"));
         while (rondas.size() <= r)
             rondas.push_back({{"id", "r" + std::to_string(rondas.size() + 1)},
                               {"nombre", ""},
-                              {"partidos", json::array()}});
-        rondas[r]["partidos"].push_back(x);
+                              {"partidos", json::array()},
+                              {"idas", json::array()}});
+        rondas[r][fase == "ida" ? "idas" : "partidos"].push_back(x);
     }
     for (auto& r : rondas)
         r["nombre"] = nombreDeRonda(r["partidos"].size());
@@ -1281,6 +1572,27 @@ json vista(const json& d, const Momento& m) {
     for (const auto& e : d["equipos"])
         planteles[texto(e, "id")] = e.value("jugadores", json::array());
 
+    // La llave como se eligió verla. A la página le va resuelta; `colores` es null si sigue su tema.
+    const json& ar = d["arbol"];
+    json arbol = {{"tema", texto(ar, "tema")},
+                  {"colores", texto(ar, "tema").empty() ? json(nullptr) : coloresDelArbol(ar, m.tema)},
+                  {"desde", rondas.empty()
+                                ? 0
+                                : std::clamp(entero(ar, "desde"), 0, static_cast<int>(rondas.size()) - 1)},
+                  {"tercero", logico(ar, "tercero", true)},
+                  {"escudos", logico(ar, "escudos", true)},
+                  {"horarios", logico(ar, "horarios", true)},
+                  {"resaltados", json::array()}};
+    const auto primera = static_cast<std::size_t>(entero(arbol, "desde"));
+    arbol["forma"] = texto(ar, "forma") != "auto"                                ? texto(ar, "forma")
+                     : !rondas.empty() && rondas[primera]["partidos"].size() > 4 ? "centro"
+                                                                                 : "derecha";
+    if (const std::string r = texto(ar, "resaltar"); !r.empty())
+        for (const auto& p : d["partidos"])
+            if (texto(p, "id") == r || texto(p, "ida") == r ||
+                (texto(p, "fase") == "llave" && (c.equipo(p["local"]) == r || c.equipo(p["visitante"]) == r)))
+                arbol["resaltados"].push_back(p["id"]);
+
     const std::string enJuego = texto(d, "enJuego");
     const json* pj = porId(d["partidos"], enJuego);
     json reloj = nullptr;
@@ -1289,42 +1601,50 @@ json vista(const json& d, const Momento& m) {
                  {"desdeMs", (*pj)["reloj"]["desdeMs"]},
                  {"acumuladoMs", (*pj)["reloj"]["acumuladoMs"]},
                  {"jugadoMs", jugadoMs(*pj, m.ahoraMs)}};
-    return {{"nombre", d["nombre"]},
-            {"formato", d["formato"]},
-            {"equipos", equipos},
-            {"rondas", rondas},
-            {"tercero", tercero},
-            {"grupos", grupos},
-            {"enJuego", pj != nullptr && texto(*pj, "estado") == "en_juego" ? json(enJuego) : json(nullptr)},
-            {"campeon", oNulo(campeon)},
-            {"goleadores", losQueSeVen},
-            {"privado",
-             {{"deporte", dep.id},
-              {"minutos", d["minutos"]},
-              {"tiempos", dep.tiempos},
-              {"vale", dep.vale},
-              {"jugados", jugadosN},
-              {"total", totalN},
-              {"proximo", proximoDe(d, c)},
-              {"ultimo", pj != nullptr ? enJuego : ""},
-              {"reloj", reloj},
-              {"tarjetas", tarjetas},
-              {"tantos", anotados},
-              {"jugadores", planteles},
-              {"goleadores", goleadores},
-              {"sanciones", sanciones},
-              {"vallas", vallas},
-              {"mostrarNombres", logico(d, "mostrarNombres")},
-              {"acompana", logico(d, "acompana", true)},
-              {"carteles", logico(d, "carteles", true)},
-              {"vivoPorPartido", logico(d, "vivoPorPartido")},
-              {"puntos", d.value("puntos", json(nullptr))},
-              {"desempate", d.value("desempate", "diferencia")},
-              {"vueltas", d.value("vueltas", 1)},
-              {"clasifican", d.value("clasifican", 2)},
-              {"capitulos", capitulos(d, c)},
-              {"grupoEnPantalla", d["grupoEnPantalla"]},
-              {"dia", m.dia}}}};
+    json v = {
+        {"nombre", d["nombre"]},
+        {"formato", d["formato"]},
+        {"equipos", equipos},
+        {"rondas", rondas},
+        {"tercero", tercero},
+        {"grupos", grupos},
+        {"enJuego", pj != nullptr && texto(*pj, "estado") == "en_juego" ? json(enJuego) : json(nullptr)},
+        {"campeon", oNulo(campeon)},
+        {"goleadores", losQueSeVen},
+        {"arbol", arbol},
+        {"privado",
+         {{"deporte", dep.id},
+          {"minutos", d["minutos"]},
+          {"tiempos", dep.tiempos},
+          {"vale", dep.vale},
+          {"jugados", jugadosN},
+          {"total", totalN},
+          {"proximo", proximoDe(d, c)},
+          {"ultimo", pj != nullptr ? enJuego : ""},
+          {"reloj", reloj},
+          {"tarjetas", tarjetas},
+          {"tantos", anotados},
+          {"jugadores", planteles},
+          {"goleadores", goleadores},
+          {"sanciones", sanciones},
+          {"vallas", vallas},
+          {"mostrarNombres", logico(d, "mostrarNombres")},
+          {"acompana", logico(d, "acompana", true)},
+          {"carteles", logico(d, "carteles", true)},
+          {"vivoPorPartido", logico(d, "vivoPorPartido")},
+          {"puntos", d.value("puntos", json(nullptr))},
+          {"desempate", d.value("desempate", "diferencia")},
+          {"vueltas", d.value("vueltas", 1)},
+          {"clasifican", d.value("clasifican", 2)},
+          {"idaYVuelta", logico(d, "idaYVuelta")},
+          {"arbol", ar},
+          {"coloresDelArbol", coloresDelArbol(ar, m.tema)},
+          {"carpetaWeb", m.carpetaWeb},
+          {"capitulos", capitulos(d, c)},
+          {"grupoEnPantalla", d["grupoEnPantalla"]},
+          {"dia", m.dia}}}};
+    v["privado"]["dibujo"] = dibujoDeLaLlave(v);
+    return v;
 }
 
 /// El tiempo, como se escribe en el marcador en el idioma del evento.
@@ -1363,8 +1683,9 @@ json rotulos(const json& v) {
         for (const auto& p : g["partidos"])
             sumar(p, v["grupos"].size() > 1 ? g["nombre"] : json(""));
     for (const auto& r : v["rondas"])
-        for (const auto& p : r["partidos"])
-            sumar(p, r["nombre"]);
+        for (const char* k : {"idas", "partidos"})
+            for (const auto& p : r[k])
+                sumar(p, r["nombre"]);
     if (v["tercero"].is_object()) sumar(v["tercero"], traducirEvento("oficio", "Tercer puesto"));
 
     // El marcador, con el partido en juego (o el que recién terminó, hasta elegir otro).
@@ -1395,6 +1716,18 @@ json rotulos(const json& v) {
             }
             return out;
         };
+        // Cómo va la serie, en la vuelta, y los penales.
+        const auto deLaSerie = [](const json& x) {
+            std::string s;
+            if (x["global"].is_object())
+                s = llenar(traducirEvento("oficio", "Global: %1 - %2"),
+                           {texto(x["global"], "local"), texto(x["global"], "visitante")});
+            if (x["penales"].is_object())
+                s += (s.empty() ? "" : " · ") +
+                     llenar(traducirEvento("oficio", "%1 - %2 en penales"),
+                            {texto(x["penales"], "local"), texto(x["penales"], "visitante")});
+            return s;
+        };
         std::string abajo = texto(p, "donde");
         for (const auto& x : todos)
             if (texto(p, "estado") == "final" && texto(x, "id") == texto(pr, "proximo"))
@@ -1413,10 +1746,7 @@ json rotulos(const json& v) {
                {"colorVisitante", color(p["visitante"])},
                {"golesLocal", p["tantosLocal"]},
                {"golesVisitante", p["tantosVisitante"]},
-               {"penales", p["penales"].is_object()
-                               ? llenar(traducirEvento("oficio", "%1 - %2 en penales"),
-                                        {texto(p["penales"], "local"), texto(p["penales"], "visitante")})
-                               : std::string()},
+               {"penales", deLaSerie(p)},
                {"autoresLocal", autores("local")},
                {"autoresVisitante", autores("visitante")},
                {"bajada", abajo}}}});
@@ -1478,37 +1808,10 @@ json rotulos(const json& v) {
         }
         out.push_back({{"grafico", "goleadores"}, {"valores", {{"renglones", r}}}});
     }
-    if (!v["rondas"].empty()) {
-        json r = json::array();
-        for (const auto& x : v["rondas"]) {
-            json ps = json::array();
-            for (const auto& p : x["partidos"]) {
-                // Después de la primera ronda, el que falta queda en blanco: de dónde sale lo dice la línea.
-                const auto quien = [&](const char* lado, const char* escrito) {
-                    return p[lado].is_null() && !r.empty() ? json("") : p[escrito];
-                };
-                ps.push_back({{"l", quien("local", "localTexto")},
-                              {"v", quien("visitante", "visitanteTexto")},
-                              {"tl", texto(p, "estado") == "pendiente" ? json("") : p["tantosLocal"]},
-                              {"tv", texto(p, "estado") == "pendiente" ? json("") : p["tantosVisitante"]},
-                              {"cl", color(p["local"])},
-                              {"cv", color(p["visitante"])},
-                              {"pl", p["penales"].is_object() ? p["penales"]["local"] : json(nullptr)},
-                              {"pv", p["penales"].is_object() ? p["penales"]["visitante"] : json(nullptr)},
-                              {"h", p["hora"]},
-                              {"g", p["ganador"]},
-                              {"libre", p["libre"]},
-                              {"juega", texto(p, "estado") == "en_juego"}});
-            }
-            r.push_back({{"n", x["nombre"]}, {"p", ps}});
-        }
-        const json* e =
-            v["campeon"].is_string() ? porId(v["equipos"], v["campeon"].get<std::string>()) : nullptr;
-        out.push_back({{"grafico", "llave"},
-                       {"valores",
-                        {{"titulo", v["nombre"]},
-                         {"llave", r.dump()},
-                         {"campeon", e != nullptr ? texto(*e, "nombre") : ""}}}});
+    if (pr["dibujo"].is_object()) {
+        out.push_back({{"grafico", "llave"}, {"valores", pr["dibujo"]}});
+        // El mismo dibujo, en un proyecto que lo tomó del plugin (assets/plugins/arbol-resultados).
+        out.push_back({{"grafico", "plugin-arbol-resultados-arbol"}, {"valores", pr["dibujo"]}});
     }
     return out;
 }
@@ -1519,7 +1822,8 @@ json acciones() {
          "equipos (lista de nombres o {nombre, sigla, color}), formato: eliminacion | liga | "
          "grupos, nombre, deporte: futbol | futsal | handbol | hockey | basquet | rugby | voley | "
          "otro, grupos, clasifican, vueltas (2: ida y vuelta), tercerPuesto, sortear, minutos (de cada "
-         "tiempo); sin equipos usa los que ya están; reemplazar: true si ya hay resultados (los borra)"},
+         "tiempo), idaYVuelta: true (cada cruce de la llave, a dos partidos; la final a uno); sin equipos "
+         "usa los que ya están; reemplazar: true si ya hay resultados (los borra)"},
         {"horarios",
          "dia (AAAA-MM-DD), desde (HH:MM), cadaMin, hasta, lugares: [canchas], fechaPorDia: true para una "
          "fecha por día, cadaDias (7: todas las semanas). Reparte lo que falta jugar"},
@@ -1527,7 +1831,14 @@ json acciones() {
         {"partido", "id, dia, hora, lugar, video (el enlace https del partido)"},
         {"suspender",
          "id (sin id, el que está en juego), motivo. Con un día nuevo en «partido» vuelve a la lista"},
-        {"equipo", "id, nombre, sigla, color"},
+        {"equipo", "id, nombre, sigla, color, escudo (una imagen de la carpeta Web del evento)"},
+        {"arbol",
+         "cómo se ve la llave en la imagen y en la página. tema: \"\" (sigue al de la ventana) | cancha | "
+         "ladrillo | azul | estadio | noche | pizarra | propio (con fondo y acento, «#137a3e»); forma: auto "
+         "| "
+         "derecha | centro (las dos mitades se juntan en la final); desde: la primera ronda que se muestra "
+         "(0 es la primera); tercero, escudos, horarios: true | false; resaltar: el id de un partido o de un "
+         "equipo (todo su camino), o \"\""},
         {"jugadores", "id del equipo, texto: uno por línea, «9 Martina». Es del operador"},
         {"jugar", "id: ese partido pasa al marcador; arranca: true para que empiece ya"},
         {"siguiente", "el próximo partido pasa al marcador; arranca: true para que empiece ya"},

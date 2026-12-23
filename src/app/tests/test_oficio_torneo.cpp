@@ -246,7 +246,7 @@ void sabadoDeInferiores() {
     CHECK(s.v()["privado"]["capitulos"] ==
               "0:00 Comienzo\n1:05 Unión Sur - Villa Luro\n1:11:05 Norte - Racing",
           "los minutos para la descripción de YouTube");
-    CHECK(s.o->rotulos(s.v()).size() == 4, "marcador, resultado, fixture y llave");
+    CHECK(s.o->rotulos(s.v()).size() == 5, "marcador, resultado, fixture y la llave, también la del plugin");
 }
 
 /// Los partidos de una liga (una copia: `v()` es un temporal).
@@ -323,9 +323,96 @@ void ligaDeSabados() {
           "ni pierde a los jugadores");
 }
 
+/// La llave a dos partidos: se suman, y la final es a uno.
+void idaYVuelta() {
+    Sesion s("torneo");
+    CHECK(s("armar", {{"equipos", nombresDe(4)}, {"idaYVuelta", true}, {"tercerPuesto", false}}), "se arma");
+    json v = s.v();
+    CHECK(v["privado"]["total"] == 5 && v["rondas"][0]["idas"].size() == 2 && v["rondas"][1]["idas"].empty(),
+          "dos semis a dos partidos y la final a uno");
+    const json vuelta = v["rondas"][0]["partidos"][0];
+    const std::string idVuelta = vuelta["id"], idIda = vuelta["ida"];
+    const json ida = v["rondas"][0]["idas"][0];
+    CHECK(ida["id"] == idIda && ida["local"] == vuelta["visitante"] && ida["visitante"] == vuelta["local"],
+          "la ida es en la otra cancha");
+    CHECK(v["privado"]["proximo"] == idIda && !s("jugar", {{"id", idVuelta}}), "la vuelta espera a la ida");
+    CHECK(s("horarios", {{"dia", "2026-10-24"}, {"desde", "15:00"}, {"fechaPorDia", true}, {"cadaDias", 7}}),
+          "se reparte");
+    v = s.v();
+    CHECK(v["rondas"][0]["idas"][0]["dia"] == "2026-10-24" &&
+              v["rondas"][0]["partidos"][0]["dia"] == "2026-10-31" &&
+              v["rondas"][1]["partidos"][0]["dia"] == "2026-11-07",
+          "ida, vuelta y final, cada una su sábado");
+    CHECK(s("resultado", {{"id", idIda}, {"tantosLocal", 2}, {"tantosVisitante", 1}}), "la ida, 2 a 1");
+    v = s.v();
+    CHECK(v["rondas"][0]["partidos"][0]["ganador"].is_null() &&
+              v["rondas"][0]["partidos"][0]["global"]["visitante"] == 2,
+          "todavía no pasó nadie; se ve cómo va la serie");
+    CHECK(!s("resultado", {{"id", idVuelta}, {"tantosLocal", 1}, {"tantosVisitante", 0}}),
+          "2 a 2 en la suma: faltan los penales");
+    CHECK(s("resultado", {{"id", idVuelta}, {"tantosLocal", 3}, {"tantosVisitante", 1}}), "la vuelta, 3 a 1");
+    v = s.v();
+    CHECK(v["rondas"][0]["partidos"][0]["ganador"] == "local" &&
+              v["rondas"][1]["partidos"][0]["local"] == vuelta["local"],
+          "4 a 3: pasa a la final");
+    CHECK(!s("resultado", {{"id", idIda}, {"tantosLocal", 3}, {"tantosVisitante", 1}}),
+          "corregir la ida no puede dejar la serie empatada");
+    CHECK(!s("borrar_resultado", {{"id", idIda}}), "ni borrarse con la vuelta jugada");
+    const json r = json::parse(s.rotulo("llave")["llave"].get<std::string>());
+    CHECK(r[0]["p"][0]["tl"] == 4 && r[0]["p"][0]["tv"] == 3, "el árbol muestra la suma");
+    Sesion libre("torneo");
+    libre("armar", {{"equipos", nombresDe(3)}, {"idaYVuelta", true}});
+    CHECK(libre.v()["rondas"][0]["idas"].size() == 1, "el que pasa libre no juega ida");
+}
+
+/// Cómo se ve la llave: un solo lugar para la imagen y la página.
+void arbol() {
+    Sesion s("torneo");
+    s("armar", {{"equipos", nombresDe(8)}});
+    s.m.tema = "ladrillo";
+    json v = s.v();
+    CHECK(v["arbol"]["colores"].is_null() && s.rotulo("llave")["fondo"] == "#fffcfa",
+          "de fábrica sigue el tema de la ventana");
+    CHECK(s("arbol", {{"tema", "pizarra"}}) && s.v()["arbol"]["colores"]["fondo"] == "#16181d" &&
+              s.rotulo("llave")["fondo"] == "#16181d",
+          "o el suyo, igual en la imagen y en la página");
+    CHECK(!s("arbol", {{"tema", "fucsia"}}) && !s("arbol", {{"fondo", "rojo"}}) &&
+              !s("arbol", {{"forma", "x"}}),
+          "lo que no existe se dice");
+    CHECK(s("arbol", {{"tema", "propio"}, {"fondo", "#ffffff"}, {"acento", "#ffff00"}}),
+          "los colores del club");
+    CHECK(s.rotulo("llave")["tinta"] == "#111111" && s.rotulo("llave")["fuerte"] == "#111111",
+          "amarillo sobre blanco no se lee: los tantos van en negro");
+    CHECK(s.v()["arbol"]["forma"] == "derecha", "ocho equipos entran de corrido");
+    CHECK(s("arbol", {{"desde", 1}, {"forma", "centro"}}) &&
+              json::parse(s.rotulo("llave")["llave"].get<std::string>()).size() == 2,
+          "desde las semifinales");
+    CHECK(s("arbol", {{"resaltar", "e1"}}) && s.v()["arbol"]["resaltados"].size() == 1,
+          "el camino de un equipo");
+    CHECK(!s("arbol", {{"resaltar", "p99"}}), "que exista");
+    CHECK(s("equipo", {{"id", "e1"}, {"escudo", "logo-1.png"}}) &&
+              s.v()["equipos"][0]["escudo"] == "logo-1.png",
+          "el escudo");
+    CHECK(!s("equipo", {{"id", "e1"}, {"escudo", "../clave.png"}}) &&
+              !s("equipo", {{"id", "e1"}, {"escudo", "a.exe"}}),
+          "es una imagen de la carpeta del evento");
+    s("arbol", {{"desde", 0}});
+    CHECK(json::parse(s.rotulo("llave")["llave"].get<std::string>())[0]["p"][0]["el"] == "logo-1.png",
+          "va en el árbol");
+    CHECK(s.rotulo("llave")["tercero"] != "" && s("arbol", {{"tercero", false}}) &&
+              s.rotulo("llave")["tercero"] == "",
+          "el tercer puesto se puede sacar");
+    Sesion g("torneo");
+    g("armar", {{"equipos", nombresDe(16)}});
+    CHECK(g.v()["arbol"]["forma"] == "centro", "dieciséis se ven mejor de los dos lados");
+    CHECK(completar(*g.o, {{"nombre", "Viejo"}}).contains("arbol"), "un archivo de antes no rompe nada");
+}
+
 } // namespace
 
 int main() {
+    idaYVuelta();
+    arbol();
     llaveDeOcho();
     llavesDeCualquierTamano();
     grupos();
