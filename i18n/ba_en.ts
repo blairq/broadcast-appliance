@@ -26103,7 +26103,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>The unconfirmed changes no longer fit the timeline: they were discarded (%1).</translation>
     </message>
     <message>
-        <location line="+473"/>
+        <location line="+483"/>
         <source>La línea no tiene una salida %1.</source>
         <translation>The timeline has no output %1.</translation>
     </message>
@@ -31934,7 +31934,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>That cannot be managed from here.</translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+123"/>
         <source>La escena que se ve no tiene el gráfico «%1»: sumalo en «Escenas» o pedíselo al asistente.</source>
         <translation>The scene on screen does not have the &quot;%1&quot; graphic: add it in &quot;Scenes&quot; or ask the assistant.</translation>
     </message>
@@ -84498,7 +84498,7 @@ Data (from %2): %3</translation>
 <context>
     <name>graficos</name>
     <message>
-        <location filename="../src/app/graficos/Catalogo.cpp" line="+49"/>
+        <location filename="../src/app/graficos/Catalogo.cpp" line="+76"/>
         <source>nombre de gráfico inválido</source>
         <translation>invalid graphic name</translation>
     </message>
@@ -84518,7 +84518,7 @@ Data (from %2): %3</translation>
         <translation>“%1” is drawn by plugin “%2”: request it with Emisor::resolver</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>la descripción no es JSON válido: %1</source>
         <translation>the description isn&apos;t valid JSON: %1</translation>
     </message>
@@ -84692,8 +84692,9 @@ Data (from %2): %3</translation>
         <translation>each layer of “escena” must be an object</translation>
     </message>
     <message>
+        <location filename="../src/app/graficos/Catalogo.cpp" line="-277"/>
         <source>«%1» no conoce «%2»: se dibuja sin eso</source>
-        <translation>“%1” doesn't know “%2”: it is drawn without it</translation>
+        <translation>“%1” doesn&apos;t know “%2”: it is drawn without it</translation>
     </message>
     <message>
         <location filename="../src/app/ui/StudioViewModel.cpp" line="+1071"/>
@@ -122070,7 +122071,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 - %2 on penalties</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+58"/>
         <source>Puntos</source>
         <translation>Points</translation>
     </message>
@@ -123354,7 +123355,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 in favor, %2 against, %3 abstentions</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/OficioViewModel.cpp" line="-243"/>
+        <location filename="../src/app/ui/OficioViewModel.cpp" line="-245"/>
         <source>faltan los datos del proyecto %1: %2, %3</source>
         <translation>project data missing for %1: %2, %3</translation>
     </message>
