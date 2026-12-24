@@ -1,0 +1,39 @@
+{
+  "nombre": "Pantalla del aula",
+  "versiones": ["maestros"],
+  "categoria": "Clase",
+  "descripcion": "Para el proyector: la pregunta con cuántos contestaron, los resultados, la consigna con lo que queda o la pregunta de un alumno. Se llena solo con lo que se hace en la clase y nunca lleva nombres.",
+  "ancho": 1920,
+  "alto": 1080,
+  "cambio": true,
+  "parametros": [
+    {
+      "clave": "datos",
+      "titulo": "Lo que muestra",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo llena sola la ventana de la clase: no hace falta escribirlo."
+    },
+    {
+      "clave": "tema",
+      "titulo": "Tema",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "recreo, pizarron, cuaderno o noche. Vacío: el mismo de la ventana."
+    },
+    {
+      "clave": "letra",
+      "titulo": "Tamaño de letra",
+      "tipo": "texto",
+      "porDefecto": "normal",
+      "ayuda": "normal o grande. Para un aula larga, grande."
+    },
+    {
+      "clave": "qr",
+      "titulo": "Lugar para el QR",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si: deja libre la derecha para el QR de la página. no: usa todo el ancho."
+    }
+  ]
+}

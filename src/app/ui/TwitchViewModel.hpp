@@ -70,6 +70,8 @@ class TwitchViewModel : public PlataformaViewModel {
     /// Twitch no tiene vivos con id: corta la transmisión de la app si iba a Twitch.
     void terminarVivo(const QString&, Done done) override { stopLive(std::move(done)); }
     const QJsonArray& chatMessages() const override { return client_->chatMessages(); }
+    void borrarMensaje(const QString& id, std::function<void(const QString&)> listo) override;
+    void suspender(const QString& cuenta, int segundos, std::function<void(const QString&)> listo) override;
 
     QString userCode() const { return client_->userCode(); }
     QString verificationUri() const { return client_->verificationUri(); }

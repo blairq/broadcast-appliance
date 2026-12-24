@@ -73,6 +73,12 @@ class RotuladorViewModel : public QObject {
     /// Cambia un campo. No sale al aire hasta que se dispara: en vivo, que un
     /// texto cambie mientras se escribe letra por letra sería un desastre.
     Q_INVOKABLE void setValor(qulonglong fuente, const QString& clave, const QString& valor);
+    /// Lo mismo, y queda guardado con la fuente: al volver a abrir el programa sigue así. Para lo que se
+    /// elige (dónde va, qué muestra, el tema), no para el nombre de quien habla.
+    Q_INVOKABLE void fijarValor(qulonglong fuente, const QString& clave, const QString& valor);
+    /// Lo que un oficio le pone a esa fuente: si otro la saca al aire sin decir esos campos, van estos
+    /// (Emisor::delOficio). Con `grafico` vacío, ya no la llena.
+    void delOficio(qulonglong fuente, const QString& grafico, const QVariantMap& valores);
     /// Lo tira al aire con los valores actuales. Devuelve "" si salió bien.
     Q_INVOKABLE QString disparar(qulonglong fuente, bool repetir = false);
     Q_INVOKABLE QString ocultar(qulonglong fuente);

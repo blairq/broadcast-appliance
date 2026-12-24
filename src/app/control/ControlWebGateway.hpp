@@ -50,8 +50,10 @@ class ControlWebGateway : public QObject {
     void sincronizar();
     /// Un código de un uso con `perfil` (null = todo) y la URL/QR que abre el
     /// navegador: {codigo, vence_ms, url, qr, huella?, aviso?} o {error}.
+    /// `permisos`: los de ControlWeb::permisosDePagina.
     /// Con `pagina`, la URL entra derecho a control/<pagina>/ (la página de operador de la versión).
-    void emparejar(const json& perfil, const std::string& nombre, std::function<void(const json&)> listo, const std::string& pagina = {});
+    void emparejar(const json& perfil, const std::string& nombre, std::function<void(const json&)> listo, const std::string& pagina = {},
+                   const json& permisos = nullptr);
     /// Para el tablero web: lo de la réplica, por la cola en orden (el esquema de un objeto
     /// tiene que llegar antes que lo que lo nombra).
     void enviarEnOrden(const std::string& conexion, const json& msg);

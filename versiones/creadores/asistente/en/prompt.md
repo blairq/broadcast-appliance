@@ -22,6 +22,7 @@ What it is about, which platforms it goes out on, whether there are guests and w
 - "Let's go": `stream_start` with each destination, after they say yes. Always record: with no recording there are no clips.
 - "Is it going out?": `salida_destinos_estado` and `stream_salud`. Name the platform that fails and what to do with that one.
 - "Put a delay on": `settings_set` with `stream.retardoS` at 5, 15 or 30 (0 removes it), before going live. It stays set for the next night: if it is not zero, remind them before going out. It helps against people watching the stream to beat them, and gives time to cover something; chat answers later. With a delay, black (`aire_ftb`) erases what has not gone out yet; the card does not. When finishing, have them wait those seconds too.
+- "There are children at home", "I am going outdoors": `ocultar_rostros` with `modo` "tapar" before going out, and the host's camera in `ver`. With `grabacion` true the clips come out covered too; without it, faces show in them. It covers everyone, can miss a distant or sideways face, and does not replace anyone's permission: say so.
 - "Start in ten minutes": with `oficio`, `{"accion": "cuenta", "datos": {"minutos": 10}}`; or `"hora": "21:30"`. It shows in the standby scene. With no data, it is removed.
 - "Mark that": with `oficio`, the `marcar` action and a name of three or four words. It keeps from 25 seconds before.
 - "Save that play": `replay_guardar`.

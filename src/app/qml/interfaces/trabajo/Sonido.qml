@@ -1,5 +1,5 @@
 // El sonido, para quien no es sonidista: cada micrófono con su barra, su volumen y un botón para
-// silenciarlo. Lo demás (grupos, sonoridad, escucha previa) está en el mezclador.
+// silenciarlo. La usan todas las versiones; lo demás (grupos, sonoridad, escucha previa) está en el mezclador.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -10,6 +10,7 @@ Bloque {
     id: raiz
     Suscripcion { objetivo: Studio.niveles; activa: raiz.visible }
 
+    Vacio { visible: lista.count === 0; texto: qsTr("No hay ningún micrófono. Enchufá uno y sumalo en «Avanzado…», «Entradas de audio».") }
     ListView {
         id: lista
         Layout.fillWidth: true; Layout.fillHeight: true
@@ -40,7 +41,21 @@ Bloque {
                 }
                 LevelMeter { Layout.fillWidth: true; vertical: false; db: canal.muted ? -100 : canal.peakDb }
                 Slider {
+                    id: volumen
                     Layout.fillWidth: true
+                    // La parte llena, en el color del tema: la de fábrica casi no se ve en los oscuros.
+                    background: Rectangle {
+                        x: volumen.leftPadding; y: volumen.topPadding + (volumen.availableHeight - height) / 2
+                        implicitWidth: 120; implicitHeight: 6; width: volumen.availableWidth; height: 6
+                        radius: Theme.redondeo(3); color: Theme.velo(0.16)
+                        Rectangle { width: volumen.visualPosition * parent.width; height: 6; radius: parent.radius; color: Theme.accent; opacity: volumen.enabled ? 1 : 0.4 }
+                    }
+                    handle: Rectangle {
+                        x: volumen.leftPadding + volumen.visualPosition * (volumen.availableWidth - width)
+                        y: volumen.topPadding + (volumen.availableHeight - height) / 2
+                        implicitWidth: 22; implicitHeight: 22; radius: 11
+                        color: Theme.text; border { width: volumen.visualFocus ? 3 : 1; color: volumen.visualFocus ? Theme.accent : Theme.glassBorder }
+                    }
                     from: -40; to: 12
                     value: canal.volumeDb
                     enabled: !canal.muted
@@ -49,6 +64,6 @@ Bloque {
                 }
             }
         }
-        Text { visible: lista.count === 0; width: parent.width; wrapMode: Text.WordWrap; text: qsTr("No hay ningún micrófono. Enchufá uno y sumalo en «Avanzado…», «Entradas de audio»."); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
     }
+    GlassButton { compact: true; letra: 13; text: qsTr("Mezclador completo"); onClicked: ApplicationWindow.window.sacar("mezclador") }
 }

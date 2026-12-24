@@ -16,8 +16,9 @@ cada uno. {{corto}} tiene el recinto, el orden del día y la transmisión en la 
   alcanza antes de proclamar, no deja seguir si falta un voto y registra quién desempató.
 - **Hacer una pausa sin sustos.** En el cuarto intermedio sale una placa con la hora de vuelta y se corta el sonido. En
   una sesión reservada, además, se frenan la grabación y la transcripción.
-- **Tener escrito lo que se dijo.** Con un botón, lo que se dice queda en un archivo. Con la dirección de subtítulos de
-  YouTube, además sale en el vivo.
+- **Tener escrito lo que se dijo.** Con un botón, lo que se dice queda en un archivo y sale como subtítulos en el vivo.
+- **Cuidar a quien visita la sala.** Si viene una escuela, podés tapar las caras del público en la transmisión y dejar a
+  la vista a quienes sesionan. No es infalible: puede escaparse alguna.
 - **Sumar a los que no están en la sala.** Entran desde el navegador con un enlace.
 - **Que cualquiera encuentre qué se decidió.** La página busca por calle, tema o expediente, en esta sesión y en las
   anteriores que publicaste. Muestra cómo votó cada banca y abre el video en ese momento.

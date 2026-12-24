@@ -208,6 +208,9 @@ class Plataforma {
     /// La ingesta del vivo (en YouTube, si no tiene stream, se crea y se enlaza):
     /// {url, clave, estado_stream?, salud?}. La clave solo para guardarla cifrada.
     virtual void ingesta(const std::string& cuenta, const std::string& vivo, Listo listo) = 0;
+    /// Que el vivo muestre los subtítulos que van dentro del video (CEA-608). Donde no hay nada
+    /// que elegir (los que lo hacen solos), bien.
+    virtual void subtitulosAdentro(const std::string& /*cuenta*/, const std::string& /*vivo*/, Listo listo) { listo(Resultado::bien()); }
     /// La salud que informa la plataforma: {estado_stream, salud, estado_vivo, espectadores?}.
     virtual void salud(const std::string& cuenta, const std::string& vivo, Listo listo) = 0;
     /// Cierra el vivo si está al aire en la plataforma (el que no llegó a salir queda para usarlo

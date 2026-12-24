@@ -29,6 +29,15 @@ Guiada {
         if (Studio.oficio && Studio.aire.recording) Studio.oficio.hacer("tapo", { sinDeshacer: true })
     }
 
+    // Las caras tapadas (chicos en casa, un vivo en la calle) lo están en el vivo y no en la grabación, salvo que
+    // se elija: los momentos de ese rato piden que alguien los mire antes de hacer el recorte.
+    readonly property bool carasSueltas: {
+        const s = Array.from(Studio.salidas.filasLista || []).find(x => x.porOmision) || ({}), c = s.cuidado || ({})
+        return c.modo === "tapar" && c.grabacion !== true
+    }
+    function anotarCaras() { if (!enInicio && Studio.oficio) Studio.oficio.hacer("caras", { tapadas: carasSueltas, sinDeshacer: true }) }
+    onCarasSueltasChanged: anotarCaras()
+
     // --- Los micrófonos ---------------------------------------------------------------------------
     // El sonido del juego también es una entrada de audio («Lo que suena en…»), pero no es la voz.
     readonly property var micros: Array.from(Studio.inputs.audioInputs).filter(e => !String(e.tecnico || "").startsWith("loopback:")).map(e => e.name)
@@ -166,10 +175,10 @@ Guiada {
             if (!teclas[a] && !usadas.includes(teclasDeFabrica[a])) Studio.acciones.asignarUi(teclasDeFabrica[a], a, true)
         toast(qsTr("Teclas puestas. Probalas con el juego abierto."), "ok")
     }
-    /// Al aire, un clic de más deja la noche sin recortes: se pregunta antes de dejar de grabar.
+    /// Un clic de más deja la noche sin recortes: se pregunta antes de dejar de grabar.
     function pedirGrabar() {
-        if (!Studio.aire.recording || !Studio.aire.transmitiendo) { Studio.emision.toggleRecording(); return }
-        confirm({ title: qsTr("¿Dejar de grabar?"), text: qsTr("El vivo sigue. De acá en más no va a haber recortes."),
+        if (!Studio.aire.recording) { Studio.emision.toggleRecording(); return }
+        confirm({ title: qsTr("¿Dejar de grabar?"), text: Studio.aire.transmitiendo ? qsTr("El vivo sigue. De acá en más no va a haber recortes.") : qsTr("Si después volvés a grabar, queda en otro video."),
                   accept: qsTr("Dejar de grabar"), reject: qsTr("Cancelar"),
                   action: function() { if (Studio.aire.recording) Studio.emision.toggleRecording() } })
     }
@@ -243,7 +252,7 @@ Guiada {
     Connections { target: Studio.rotulador; ignoreUnknownSignals: true; function onCambio() { pintar.restart() } }
     function seguirTema() { if (!enInicio && temaEnPantalla === "") pintarGraficos("") }
     onTemaChanged: Qt.callLater(seguirTema)
-    onEnInicioChanged: Qt.callLater(seguirTema)
+    onEnInicioChanged: { Qt.callLater(seguirTema); Qt.callLater(anotarCaras) }
 
     // --- La cuenta regresiva ------------------------------------------------------------------------
     // El gráfico de la escena de espera. Arranca sola al salir en vivo ahí, con los minutos de siempre, salvo
@@ -414,7 +423,7 @@ Guiada {
         privacidad: "public", titulo: tituloDeHoy, espera: qsTr("Ya empezamos"), grabar: true,
         // Con la escena de espera, que tiene la cuenta regresiva: la placa la taparía. Es un programa público: no
         // se pregunta cada noche.
-        conEspera: true, escenaEspera: escenaDeEspera, calla: true, avisoPublico: ""
+        conEspera: true, escenaEspera: escenaDeEspera, calla: true, avisoPublico: "", caras: true
     })
     inicio: ({
         arte: "Creadores", ancha: true, letra: "Rubik-Bold", texto: "Rubik",
@@ -470,13 +479,14 @@ Guiada {
           piezas: [
             [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para invitados"), ancho: 1 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ],
-            { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
+            [ { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 1 },
+              { que: "trabajo:Rostros", titulo: qsTr("Tapar caras"), ancho: 1 } ] ] },
         { titulo: qsTr("En vivo"),
           ayuda: qsTr("Todo junto, por si preferís esta vista. Para conducir es más cómoda la pantalla de trabajo."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 },
+            [ { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 2 },
               { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Despedite, cortá la transmisión y la grabación, y hacé los recortes de lo que marcaste."),

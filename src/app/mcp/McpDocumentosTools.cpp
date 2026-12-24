@@ -33,7 +33,7 @@ void McpService::registerDocumentosTools() {
         {"puntos", {{"type", "array"}, {"items", {{"type", "integer"}}}, {"description", QT_TRANSLATE_NOOP("mcp", "números de punto del orden del día")}}},
         {"secciones", {{"type", "array"}, {"items", {{"type", "string"}}},
                        {"description", QT_TRANSLATE_NOOP("mcp", "secciones del guion: el id del bloque (guion_ver) o su número")}}},
-        {"publico", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "si la web del evento lo muestra y deja bajar (por defecto sí)")}}},
+        {"publico", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "si la web del evento lo muestra y deja bajar (si no se dice, lo que diga el ajuste evento.documentosPublicos)")}}},
         {"pagina_tapa", {{"type", "integer"}, {"description", QT_TRANSLATE_NOOP("mcp", "la página del PDF que hace de carátula (1 = la primera); se rehace la miniatura")}}}};
     {
         Tool t;

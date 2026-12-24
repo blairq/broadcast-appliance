@@ -51,7 +51,7 @@ YouTubeViewModel::YouTubeViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, 
                       "url", "studioUrl", "liveChatId", "thumb", "autoStart"})),
       grabaciones_(grabaciones),
       chat_(std::make_unique<JsonListModel>(
-          QStringList{"uid", "author", "text", "publishedAt", "owner", "moderator", "member"})) {
+          QStringList{"uid", "author", "text", "publishedAt", "owner", "moderator", "member", "tipo", "cantidad", "monto"})) {
     connect(client_.get(), &YouTubeClient::stateChanged, this, [this]() {
         const QString url = client_->account().value("thumbnail").toString();
         if (!url.isEmpty() && !thumbs_.contains(url)) {
@@ -473,7 +473,8 @@ void YouTubeViewModel::pollChat() {
                 }
                 self->chatPageToken_ = d.value("nextPageToken").toString();
                 const QJsonArray fresh = d.value("items").toArray();
-                if (!fresh.isEmpty()) {
+                const bool saco = self->sacarDelChat(d.value("borrados").toArray(), d.value("suspendidos").toArray());
+                if (!fresh.isEmpty() || saco) {
                     for (const QJsonValue& v : fresh)
                         self->chatItems_.append(v);
                     while (self->chatItems_.size() > ba::ajustes::entero("chat.historial", 300))
@@ -518,6 +519,24 @@ void YouTubeViewModel::pollChat() {
                      }
                      fetch();
                  });
+}
+
+bool YouTubeViewModel::sacarDelChat(const QJsonArray& ids, const QJsonArray& cuentas) {
+    if (ids.isEmpty() && cuentas.isEmpty()) return false;
+    const qsizetype habia = chatItems_.size();
+    for (qsizetype i = chatItems_.size(); i-- > 0;) {
+        const QJsonObject m = chatItems_.at(i).toObject();
+        if (ids.contains(m.value("id")) || (!m.value("cuenta").toString().isEmpty() && cuentas.contains(m.value("cuenta")))) chatItems_.removeAt(i);
+    }
+    return chatItems_.size() != habia;
+}
+
+void YouTubeViewModel::borrarMensaje(const QString& id, std::function<void(const QString&)> listo) {
+    client_->chatBorrar(id, [listo](bool ok, const QJsonObject&, const QString& e) { listo(ok ? QString() : e); });
+}
+void YouTubeViewModel::suspender(const QString& cuenta, int segundos, std::function<void(const QString&)> listo) {
+    if (liveChatId_.isEmpty()) return listo(tr("El chat de YouTube no está abierto."));
+    client_->chatSuspender(liveChatId_, cuenta, segundos, [listo](bool ok, const QJsonObject&, const QString& e) { listo(ok ? QString() : e); });
 }
 
 void YouTubeViewModel::sendChat(const QString& text) {

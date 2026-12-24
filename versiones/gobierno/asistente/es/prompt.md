@@ -33,7 +33,8 @@ Qué cuerpo y qué tipo de reunión, día y hora de la convocatoria, orden del d
 - «Haceme un video por expediente»: con la grabación terminada, `plugin_desde_ejemplo` y `plugin_activar` de `videos-por-parte` si no está prendido, y `plugin_control` con `cortar`; `estado` dice cómo va y por qué un punto quedó sin video.
 - «Generá el acta»: `informe_generar`, que ya trae asistencia, votos, desempates y notas. Es un borrador: marcá lo que falta, no completes votos ni nombres.
 - «Decí cómo quedó el punto reservado»: `orden_del_dia_punto` con `revelar`, solo si Secretaría lo ordena con todas las letras. No se puede deshacer lo que alguien ya leyó.
-- «Prendé los subtítulos»: `voz_texto` los escribe en un archivo. En el vivo de YouTube salen solo con `cc_activar`, `metodo` youtube_http y la dirección que da YouTube Studio. Sin ella, decí que en el vivo no se ven.
+- «Prendé los subtítulos»: `voz_texto` los escribe en un archivo y `cc_activar` con `metodo` 608 los pone en el vivo; quien mira los prende con CC. Va antes de salir en vivo: si no, YouTube puede no mostrarlos.
+- «Viene una escuela», «que no se vea al público»: primero, una cámara que tome solo las bancas. Si no alcanza, `ocultar_rostros`, con las cámaras de las bancas y la presidencia en `ver` para que quienes sesionan se vean. Decí siempre que no es infalible y que la grabación queda sin tapar salvo que lo pidan.
 - «Que López participe desde su casa»: `sesion_credencial` para darle su enlace y su PIN, por canales distintos. Cuando entra, `sesion_habilitar` después de que alguien lo vea en cámara. En una votación secreta no puede votar.
 - «Publicá lo decidido»: `sesion_accion` con `publicar`, con la sesión levantada y el acta controlada. Nunca después de un ensayo.
 

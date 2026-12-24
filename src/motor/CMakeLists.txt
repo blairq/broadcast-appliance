@@ -243,6 +243,11 @@ if(BUILD_TESTING OR TRUE)
     target_include_directories(test_retardo PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME test_retardo COMMAND test_retardo)
     set_tests_properties(test_retardo PROPERTIES TIMEOUT 30)
+    # Los subtítulos dentro del video: lo que decodifica el otro lado (sin GStreamer).
+    add_executable(test_subtitulos608 tests/test_subtitulos608.cpp)
+    target_include_directories(test_subtitulos608 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME test_subtitulos608 COMMAND test_subtitulos608)
+    set_tests_properties(test_subtitulos608 PROPERTIES TIMEOUT 30)
     # Lo mismo con GStreamer: el corte que ve la red al tapar y destapar.
     add_executable(test_retardo_salida tests/test_retardo_salida.cpp)
     target_link_libraries(test_retardo_salida PRIVATE ba_motor)

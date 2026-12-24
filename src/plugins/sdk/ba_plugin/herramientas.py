@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
+import re
 import shutil
 import subprocess
 
@@ -47,3 +49,41 @@ def probar(archivo: str) -> dict:
     if r.returncode != 0:
         raise RuntimeError(r.stderr.strip() or f"ffprobe falló ({r.returncode})")
     return json.loads(r.stdout)
+
+
+def duracion(archivo: str) -> float:
+    """Cuánto dura, en segundos (0 si no lo dice)."""
+    return float(probar(str(archivo))["format"].get("duration") or 0)
+
+
+def tramos(archivo: str) -> list[tuple[str, float, float]]:
+    """La grabación de `archivo`, que el programa parte en varios: [(ruta, en qué segundo empieza, cuánto dura)].
+
+    Quien anota «esto pasó en el segundo 1500» cuenta desde el principio de la grabación y nombra uno
+    cualquiera de sus archivos. Si al terminar se pasó a MP4 y el .mkv ya no está, se usa el MP4. Vacía si no
+    está, o si falta uno del medio."""
+    ruta = pathlib.Path(archivo)
+    m = re.match(r"(.+)-(\d{5})$", ruta.stem)
+
+    def buscar(nombre):
+        hay = (ruta.with_name(nombre + e) for e in (ruta.suffix, ".mp4", ".mov", ".mkv"))
+        return next((str(f) for f in hay if f.is_file()), None)
+
+    if not m:
+        solo = buscar(ruta.stem)
+        return [(solo, 0.0, duracion(solo))] if solo else []
+    todos, desde = [], 0.0
+    while uno := buscar(f"{m[1]}-{len(todos):05d}"):
+        dura = duracion(uno)
+        todos.append((uno, desde, dura))
+        desde += dura
+    return todos if len(todos) > int(m[2]) else []
+
+
+def en_tramo(archivo: str, desde: float, hasta: float) -> tuple[str, float, float]:
+    """El archivo donde cae ese rato y los segundos contados ahí. Si cruza de uno a otro, el que tiene más."""
+    todos = tramos(archivo)
+    if not todos:
+        raise FileNotFoundError(archivo)
+    ruta, ini, dura = max(todos, key=lambda t: min(hasta, t[1] + t[2]) - max(desde, t[1]))
+    return ruta, max(0.0, desde - ini), min(dura, hasta - ini)
