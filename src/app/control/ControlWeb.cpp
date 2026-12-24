@@ -733,6 +733,12 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
     // que es un botón que cualquiera cambia. Lo hace cumplir la herramienta (oficio: `datos.acotado`).
     if (const json ac = a->value("acota", json::object()); ac.is_object() && ac.contains(h) && ac[h].is_object())
         args.merge_patch(ac[h]);
+    // Una página con permisos propios que puede deshacer (la planilla): solo lo que hizo un teléfono,
+    // no lo de la computadora (la pila de pasos es una sola).
+    if (a->contains("solo") && h == "oficio" && textoDe(args, "accion") == "deshacer") {
+        if (!args.contains("datos") || !args["datos"].is_object()) args["datos"] = json::object();
+        args["datos"]["soloDeAfuera"] = true;
+    }
     const mcp::Tool* tool = core_->findTool(h);
     if (tool == nullptr) {
         auditar(c.aparato, llenar(traducir("control-web", "pidió «%1», que no existe"), {pedida}));
