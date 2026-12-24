@@ -151,6 +151,7 @@ class SesionRemota;
 class Votaciones;
 class Presidencia;
 class SeguirMicrofono;
+class IMicrofonos;
 class OrdenDelDia;
 class InformesResultado;
 class Quorum;
@@ -310,6 +311,8 @@ class StudioViewModel : public QObject {
     Q_PROPERTY(QObject* grillas READ grillasQml CONSTANT)
     /// ¿Los videos se ven parejos? (ui/Fluidez: la app se mide sola, siempre).
     Q_PROPERTY(QObject* fluidez READ fluidezQml CONSTANT)
+    /// Los micrófonos de mesa (Bosch) para quien no sabe de equipos (asamblea/MicrofonosSala).
+    Q_PROPERTY(QObject* microfonos READ microfonosQml CONSTANT)
     /// Seguir al micrófono abierto: propone (o arma) la banca que pidió la palabra.
     Q_PROPERTY(QObject* seguirMicrofono READ seguirMicrofonoQml CONSTANT)
     /// El orden del día de la sesión y el uso de la palabra (asamblea/OrdenDelDia).
@@ -607,6 +610,8 @@ class StudioViewModel : public QObject {
     QObject* fluidezQml() const;
     Fluidez* fluidez() { return fluidez_.get(); }
     QObject* seguirMicrofonoQml() const;
+    QObject* microfonosQml() const;
+    asamblea::IMicrofonos& microfonos();
     asamblea::SeguirMicrofono& seguirMicrofono();
     QObject* ordenDelDiaQml() const;
     asamblea::OrdenDelDia& ordenDelDia();

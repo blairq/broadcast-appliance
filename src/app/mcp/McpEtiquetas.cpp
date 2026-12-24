@@ -169,6 +169,8 @@ const Fila kFamilias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"dcn_", QT_TRANSLATE_NOOP("mcp-etiquetas", "central de conferencia bosch dcn ccu microfonos de banca unidades consola delegados")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_", QT_TRANSLATE_NOOP("mcp-etiquetas", "microfonos de mesa bosch quien habla boton del microfono sala mesa")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"glosario_", QT_TRANSLATE_NOOP("mcp-etiquetas", "glosario terminos traduccion vocabulario palabras del evento como se dice")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"pantallas_distribucion", QT_TRANSLATE_NOOP("mcp-etiquetas", "distribucion de pantallas layout de ventanas acomodar ventanas en los monitores "
@@ -1899,6 +1901,18 @@ const Fila kPropias[] = {
     {"sesion_hablar", QT_TRANSLATE_NOOP("mcp-etiquetas", "hablarle a un remoto apretar para hablar talkback intercom")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"dcn_ajustes", QT_TRANSLATE_NOOP("mcp-etiquetas", "ajustes de la central prioridad cancela pedidos tono ambiente modo")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_estado", QT_TRANSLATE_NOOP("mcp-etiquetas", "estado de los microfonos de mesa de quien es cada microfono esta conectado el equipo quien abrio")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_conectar", QT_TRANSLATE_NOOP("mcp-etiquetas", "conectar los microfonos de la mesa equipo bosch por red por cable de ejemplo practicar")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_asignar", QT_TRANSLATE_NOOP("mcp-etiquetas", "asignar microfono a una persona de quien es el microfono apretar el boton camara de cada microfono")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_seguir", QT_TRANSLATE_NOOP("mcp-etiquetas", "que el microfono abierto de la palabra ponga el nombre elija la camara solo avisar a mano")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_probar", QT_TRANSLATE_NOOP("mcp-etiquetas", "probar los microfonos sin salir al aire prueba de microfonos de la mesa")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_palabra", QT_TRANSLATE_NOOP("mcp-etiquetas", "darle la palabra al que abrio el microfono aceptar descartar mostrar al que habla en la mesa")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"guion_cue", QT_TRANSLATE_NOOP("mcp-etiquetas", "cue paso accion del guion agregar editar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra

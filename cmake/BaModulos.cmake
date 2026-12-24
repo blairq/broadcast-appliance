@@ -78,6 +78,7 @@ ba_modulo(asamblea
 ba_modulo(publico VISTAS pages/PublicoPage.qml TESTS test_pantallas_catalogo)
 ba_modulo(prompter FUENTES mcp/McpPrompterTools.cpp VISTAS pages/PrompterPage.qml)
 ba_modulo(plugins VISTAS pages/PluginsPage.qml controls/PanelPlugin.qml)
+ba_modulo(microfonos DEPENDE plugins FUENTES mcp/McpMicrofonosTools.cpp)
 ba_modulo(carruseles FUENTES mcp/McpLaminaTools.cpp)
 ba_modulo(qr VISTAS pages/QrPage.qml)
 ba_modulo(botonera VISTAS pages/BotoneraPage.qml controls/EditorCara.qml controls/SelectorHerramientas.qml
