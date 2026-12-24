@@ -489,7 +489,7 @@
             "moderador"
           ],
           "pantalla": "Trabajo",
-          "que": "Con el aplauso, terminar la charla. Queda anotado dónde está en la grabación. El programa pregunta siempre antes: así un control de láminas no la termina sin querer.",
+          "que": "Con el aplauso, terminar la charla. Queda anotado dónde está en la grabación. El programa pregunta siempre antes, y el control de láminas del orador solo pasa láminas.",
           "toca": "«Terminar la charla».",
           "resultado": "La agenda pasa a lo que sigue y el video de la charla ya tiene principio y final.",
           "comprueba": "La charla queda apagada en la agenda y el botón ofrece la que sigue."

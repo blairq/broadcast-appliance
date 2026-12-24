@@ -100,7 +100,7 @@ json base(const json& datos) {
     if (!d.contains("avisos") || !d["avisos"].is_object()) d["avisos"] = json::object();
     json pantalla = {{"tema", ""}, {"temaVentana", ""}, {"destacado", ""}, {"fondo", ""}, {"sala", ""}, {"cuantas", 7},
                      {"escena", ""}, {"franja", false}, {"apoyo", false}, {"carpetaLogos", ""}};
-    json papeles = {{"evento", ""}, {"proyecto", ""}, {"firma", ""}, {"cargo", ""}, {"logo", ""}, {"detalle", ""}, {"medida", "mediana"}, {"hoja", "a4"}};
+    json papeles = {{"evento", ""}, {"proyecto", ""}, {"firma", ""}, {"cargo", ""}, {"logo", ""}, {"detalle", ""}, {"medida", "mediana"}, {"hoja", "a4"}, {"apoyo", false}};
     for (auto& [clave, de] : {std::pair<const char*, json&>{"pantalla", pantalla}, {"papeles", papeles}}) {
         if (d.contains(clave) && d[clave].is_object()) de.update(d[clave]);
         d[clave] = de;
@@ -882,6 +882,15 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         }
         if (accion == "pantalla" && !texto(de, "fondo").empty() && llana(texto(de, "fondo")) == llana(texto(de, "destacado")))
             return error(traducir("oficio", "El color destacado y el de fondo no pueden ser el mismo: la charla en curso no se distinguiría."));
+    } else if (accion == "pedir") { // lo que hace la ventana, pedido desde otro lado
+        const std::string que = texto(args, "que");
+        if (que != "separar_videos" && que != "guardar_cuenta") return error(traducir("oficio", "Eso no se puede pedir."));
+        if (que == "guardar_cuenta" && d["auspiciantes"].empty()) return error(traducir("oficio", "No hay auspiciantes."));
+        if (que == "separar_videos" && std::none_of(charlas.begin(), charlas.end(), [](const json& c) {
+                return texto(c, "estado") == "hecho" && texto(c, "tipo") != "pausa" && !texto(c, "grabaArchivo").empty() && texto(c, "separado").empty();
+            }))
+            return error(traducir("oficio", "No hay ninguna charla grabada para separar."));
+        d["pedido"] = {{"que", que}, {"ms", m.ahoraMs}};
     } else if (accion == "avisar") { // un mensaje en el reloj de quien habla
         const json hoy = calcular(d, m);
         const std::string sala = args.contains("sala") ? texto(args, "sala") : hoy["enCurso"].is_object() ? texto(hoy["enCurso"], "sala") : texto(d, "salaAlAire");
@@ -1032,7 +1041,9 @@ json acciones() {
              {"apoyo", traducir("oficio", "true para sumar abajo los logos de los auspiciantes")}, {"escena", traducir("oficio", "cuál es la escena del programa: sale sola en las pausas")}}),
         una("papeles", traducir("oficio", "Lo que dicen las credenciales y los certificados."),
             {{"evento", traducir("oficio", "el nombre del evento")}, {"firma", traducir("oficio", "quién firma los certificados")}, {"cargo", ""}, {"logo", traducir("oficio", "un PNG o JPG de esta computadora")},
-             {"detalle", traducir("oficio", "un renglón más en el certificado: horas o modalidad")}, {"medida", "chica | mediana | grande"}, {"hoja", "a4 | carta"}}),
+             {"detalle", traducir("oficio", "un renglón más en el certificado: horas o modalidad")}, {"medida", "chica | mediana | grande"}, {"hoja", "a4 | carta"},
+             {"apoyo", traducir("oficio", "true para sumar abajo los logos de los auspiciantes")}}),
+        una("pedir", traducir("oficio", "Le pide a la ventana que separe el video de cada charla grabada o que guarde la cuenta de los auspiciantes en la carpeta del evento."), {{"que", "separar_videos | guardar_cuenta"}}),
         una("avisar", traducir("oficio", "Muestra un mensaje corto en el reloj del orador. Lo puede leer cualquiera que abra el reloj. Vacío, lo saca."), {{"sala", sala}, {"texto", traducir("oficio", "pocas palabras")}}),
         una("prueba", traducir("oficio", "Anota cómo salió la prueba con un orador."), {{"id", charla}, {"prueba", "ok | problema | pendiente"}, {"nota", traducir("oficio", "privado")}}),
         una("auspiciante", traducir("oficio", "Suma o cambia un auspiciante."), {{"id", traducir("oficio", "solo para cambiarlo")}, {"nombre", ""}, {"enlace", ""}, {"logo", ""},

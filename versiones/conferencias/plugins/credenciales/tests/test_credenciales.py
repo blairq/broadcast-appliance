@@ -128,6 +128,31 @@ def test_lo_que_no_se_pasa_sale_de_la_agenda(plugin, monkeypatch):
     assert (d["evento"], d["firma"], d["fecha"], d["texto"]) == ("Congreso Sur", "Marta Ruiz", "14 May 2027 to 15 May 2027", "attended")
 
 
+def test_cada_uno_con_los_dias_en_que_vino(plugin, monkeypatch):
+    vistos = {}
+    monkeypatch.setattr(plugin.papeles, "hoja_certificado", lambda pdf, p, d: (vistos.__setitem__(p["nombre"], p.get("fecha")), pdf.pagina()))
+    ana, *_, otro = plugin.plugin.respuestas["padron_ver"]["gente"]
+    ana["datos"] = {"entradas": {"2027-05-15": 1, "2027-05-20": 1}}  # el 20 no es del programa
+    otro.update(estado="llego", datos={"entradas": {"2027-05-14": 1, "2027-05-15": 1}})
+    plugin.armar("certificados", {}, lambda *a: None)
+    assert vistos == {"Ana Prado": "15 de mayo de 2027", "No Vino": None}, "quien vino todos los días lleva la del evento"
+    assert plugin.con_sus_dias([ana], ["2027-05-14", "2027-05-15", "2027-05-20"], str.upper, "y")[0]["fecha"] == "2027-05-15 y 2027-05-20"
+
+
+def test_los_logos_de_los_auspiciantes(plugin, tmp_path):
+    from PIL import Image
+    Image.new("RGB", (40, 20), "red").save(tmp_path / "a.png")
+    privado = plugin.plugin.respuestas["oficio"]["vista"]["privado"]
+    privado.update(auspiciantes=[{"logo": "a.png"}, {"logo": "se-borro.png"}, {"logo": ""}], pantalla={"carpetaLogos": str(tmp_path)})
+
+    def imagenes(cual):
+        carpeta = Path(plugin.armar(cual, {"quienes": ["1"]}, lambda *a: None)["carpeta"])
+        return next(f for f in carpeta.glob("*Ana Prado*")).read_bytes().count(b"/DeviceRGB")
+    assert imagenes("credenciales") == imagenes("certificados") == 0, "sin elegirlo no van"
+    privado["papeles"]["apoyo"] = True
+    assert imagenes("credenciales") == imagenes("certificados") == 1
+
+
 def test_solo_las_que_se_piden_y_nunca_sin_evento(plugin):
     r = plugin.armar("credenciales", {"quienes": ["4"], "logo": "/no/esta.png"}, lambda *a: None)
     assert r["hechas"] == ["4"] and r["sinLogo"] and list(Path(r["carpeta"]).glob("*No Vino*"))
