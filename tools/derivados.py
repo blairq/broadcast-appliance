@@ -53,6 +53,8 @@ CAPTURAS = {
     "work": {"en": "At work: what the audience sees, the scenes below and the tools for the job on the sides",
                 "es": "Trabajando: lo que ve el público, las escenas abajo y lo propio del oficio a los costados"},
     "themes": {"en": "The same start screen in another theme", "es": "La misma pantalla de inicio con otro tema"},
+    "page": {"en": "The page the audience opens on their phone or computer",
+             "es": "La página que abre el público en su teléfono o su computadora"},
 }
 
 
@@ -65,7 +67,7 @@ def _captura(v: dict, cual: str, idioma: str) -> str:
     """La imagen centrada: la de ese idioma o, si no está, la que haya. Vacío si no hay ninguna."""
     for carpeta in (IDIOMAS[idioma][1], IDIOMAS["es"][1]):
         if (VERSIONES / v["id"] / carpeta / f"{cual}.jpg").is_file():
-            return (f'<p align="center">\n  <img alt="{CAPTURAS[cual][idioma]}" src="{carpeta}/{cual}.jpg" width="860">\n</p>\n')
+            return (f'<p align="center">\n  <img alt="{CAPTURAS[cual][idioma]}" src="{carpeta}/{cual}.jpg" width="{600 if cual == 'page' else 860}">\n</p>\n')
     return ""
 
 
@@ -74,13 +76,13 @@ def readme(v: dict, idioma: str = "en") -> str:
 
     En lo propio, la primera línea es el lema y la segunda la bajada; el resto, el cuerpo. El nombre
     nunca va escrito: sale de version.json ({{nombre}} y {{corto}}), así cambiarlo es cambiar un dato.
-    Arriba va el inicio; el trabajo y los temas, donde el cuerpo los pide.
+    Arriba va el inicio; el trabajo (con la página del público) y los temas, donde el cuerpo los pide.
     """
     lema, bajada, cuerpo = (VERSIONES / v["id"] / f"lectura.{idioma}.md").read_text(encoding="utf-8").split("\n", 2)
     datos = {
         "lema": lema, "bajada": bajada, "cuerpo": cuerpo.strip("\n") + "\n",
         "portada": _captura(v, "start", idioma),
-        "trabajo": _captura(v, "work", idioma),
+        "trabajo": _captura(v, "work", idioma) + "\n" + _captura(v, "page", idioma),
         "temas": _captura(v, "themes", idioma),
         "nombre": v["nombre"], "corto": _corto(v), "repositorio": v["repositorio"],
         "carpeta": v["repositorio"].split("/")[1],
