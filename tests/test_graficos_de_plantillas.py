@@ -26,3 +26,30 @@ def test_las_copias_son_las_de_ahora(repo_root: Path):
                 viejas.append(str(ficha.parent.relative_to(repo_root)))
     assert vistas > 100
     assert not viejas, "copias viejas (tools/generar/plantillas.py): " + ", ".join(sorted(viejas))
+
+
+def test_cada_escena_tiene_su_grafico(repo_root: Path):
+    """Un gráfico que la plantilla nombra y no trae sale vacío: solo se ve el fondo."""
+    def usados(x):
+        if isinstance(x, dict):
+            if x.get("id") == "ba_grafico":
+                yield x["settings"].get("grafico", "")
+            x = list(x.values())
+        if isinstance(x, list):
+            for y in x:
+                yield from usados(y)
+
+    de_fabrica = {f.parent.name for f in (repo_root / "assets/graficos").glob("*/grafico.json")}
+    faltan, vistos = [], 0
+    for raiz in [repo_root / "assets/demo", *(repo_root / "versiones").glob("*/plantillas")]:
+        for app in raiz.glob("*/*/Config/app.json"):
+            plantilla = app.parent.parent
+            comun = repo_root / "assets/demo" / plantilla.parent.name / plantilla.name
+            for g in set(usados(json.loads(app.read_text(encoding="utf-8")))):
+                vistos += 1
+                # «plugin-<id>-<gráfico>»: lo pone el plugin al instalarse.
+                if g and not g.startswith("plugin-") and g not in de_fabrica and not any(
+                        (p / "Graficos" / g / "grafico.json").exists() for p in (plantilla, comun)):
+                    faltan.append(f"{app.relative_to(repo_root)}: {g}")
+    assert vistos > 100
+    assert not faltan, "\n".join(sorted(faltan))
