@@ -180,6 +180,9 @@ class Grabacion {
     nlohmann::json estado() const;
     /// Los archivos (tramos de todas las partes) que se escribieron.
     std::vector<std::string> archivos() const;
+    /// Olvida los escritos hasta ahora, con el que se está escribiendo (siguen en disco hasta que
+    /// se reusa su nombre): `archivos` da solo los que se abran de acá en más.
+    void olvidarArchivos();
     /// Lo que espera al disco en el colchón, en segundos (el más atrasado).
     double atrasoS() const;
     /// Pausada no entra nada nuevo (una válvula al principio): el archivo sigue
@@ -218,6 +221,7 @@ class Grabacion {
     std::string error_, codificador_;
     mutable std::mutex arMu_; ///< archivos_ y la ruta en curso (las toca el hilo de datos de splitmuxsink)
     std::vector<std::string> archivos_;
+    std::int64_t olvidadoNs_ = 0; ///< cuándo se olvidaron (con arMu_); 0 = nunca
     std::string carpetaParte_, nombreParte_; ///< las de la parte en curso (con arMu_)
     std::int64_t desdeNs_ = 0;
     // El hilo que baja el archivo en curso al disco (F1-09).
@@ -313,8 +317,6 @@ class Repeticion {
     std::string carpeta_;
     int segundos_ = 30;
     std::unique_ptr<Grabacion> grab_;
-    std::mutex descartadosMu_;
-    std::set<std::string> descartados_; ///< tramos de antes de un tapado (bajo descartadosMu_)
 };
 
 } // namespace ba::motor

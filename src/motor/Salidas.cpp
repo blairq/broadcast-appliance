@@ -914,8 +914,9 @@ Repeticion::~Repeticion() {
 std::string Repeticion::iniciar(const Fuentes& f) { return grab_->iniciar(f); }
 
 void Repeticion::descartar() {
-    std::lock_guard<std::mutex> l(descartadosMu_);
-    for (const auto& a : grab_->archivos()) descartados_.insert(a);
+    // No por nombre: con max-files, splitmuxsink vuelve a usar los mismos, y los tramos nuevos
+    // quedaban descartados para siempre (no se repetía más hasta reabrir).
+    if (grab_) grab_->olvidarArchivos();
 }
 
 bool Repeticion::andando() const { return grab_ && grab_->grabando(); }
@@ -927,12 +928,9 @@ void Repeticion::tic() {
 std::string Repeticion::guardar(const std::string& destino) {
     // Los tramos que siguen en disco, menos el que se está escribiendo (el último).
     std::vector<std::string> hay;
-    {
-        std::lock_guard<std::mutex> l(descartadosMu_);
-        for (const auto& a : grab_->archivos()) {
-            std::error_code ec;
-            if (descartados_.count(a) == 0 && std::filesystem::exists(a, ec)) hay.push_back(a);
-        }
+    for (const auto& a : grab_->archivos()) {
+        std::error_code ec;
+        if (std::filesystem::exists(a, ec)) hay.push_back(a);
     }
     if (hay.size() < 2) return traducir("motor", "todavía no hay nada guardado (esperá unos segundos)");
     hay.pop_back();
@@ -1022,6 +1020,7 @@ std::string Grabacion::iniciar(const Fuentes& f) {
     {
         std::lock_guard<std::mutex> la(arMu_);
         archivos_.clear();
+        olvidadoNs_ = 0;
     }
     if (f.video.empty() && f.audios.empty()) return error_ = traducir("motor", "no hay qué grabar");
     fuentes_ = f;
@@ -1163,7 +1162,11 @@ std::string Grabacion::armar() {
                          std::snprintf(nom, sizeof nom, "-%05u.mkv", id);
                          std::lock_guard<std::mutex> la(g->arMu_); // (mu_ no: parar lo tiene mientras espera el EOS)
                          const std::string ruta = (std::filesystem::path(g->carpetaParte_) / (g->nombreParte_ + nom)).string();
-                         g->archivos_.push_back(ruta);
+                         // Con max-files los nombres dan la vuelta: el tramo nuevo pisa al viejo.
+                         if (g->cfg_.maxTramos > 0) std::erase(g->archivos_, ruta);
+                         // Recién olvidados: lo que todavía viene en camino es de antes.
+                         if (g->olvidadoNs_ == 0 || ahoraNs() - g->olvidadoNs_ > g->latenciaNs_.load() + 500'000'000)
+                             g->archivos_.push_back(ruta);
                          return g_strdup(ruta.c_str());
                      }),
                      this);
@@ -1417,6 +1420,12 @@ guint64 Grabacion::atrasoNs() const {
 std::vector<std::string> Grabacion::archivos() const {
     std::lock_guard<std::mutex> l(arMu_);
     return archivos_;
+}
+
+void Grabacion::olvidarArchivos() {
+    std::lock_guard<std::mutex> l(arMu_);
+    archivos_.clear();
+    olvidadoNs_ = ahoraNs();
 }
 
 // --- Transmisión ---------------------------------------------------------------------------
