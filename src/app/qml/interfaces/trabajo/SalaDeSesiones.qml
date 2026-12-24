@@ -71,7 +71,7 @@ Rectangle {
     property string vista: String(Studio.uiValor("gobierno.sala") || "")
     readonly property bool conPlano: todos.length > 0 && plano.completo
     /// (el alto que queda sin lo de arriba y lo de abajo: medirlo del plano mismo lo haría aparecer y desaparecer)
-    readonly property bool seLee: Math.min((width - 32) / plano.ancho, (height - 250) / plano.alto) >= 56
+    readonly property bool seLee: Math.min((width - 32) / plano.ancho, (height - 190) / plano.alto) >= 46
     readonly property bool enPlano: conPlano && (vista === "" ? !!Studio.cuerpo.recinto.forma && seLee : vista === "plano")
     property bool acomodando: false
     function verComo(v) { vista = v; acomodando = false; Studio.uiGuardar("gobierno.sala", v) }

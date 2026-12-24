@@ -11,6 +11,8 @@ Popup {
     readonly property var sesion: Studio.asamblea.sesion
     readonly property var q: Studio.quorum.estado
     property int punto: 0
+    /// El punto con el que se abrió: a él, o a ninguno, se le asigna el resultado.
+    property var actual: null
     property string metodo: "nominal"
     readonly property var mayorias: [
         { v: "simple", t: qsTr("Simple: más votos a favor que en contra") }, { v: "absoluta", t: qsTr("Absoluta: más de la mitad de los presentes") },
@@ -19,6 +21,8 @@ Popup {
         { v: "tres_cuartos_miembros", t: qsTr("Tres cuartos de los miembros") } ]
     function abrirCon(p) {
         punto = p ? p.n : 0
+        actual = p
+        metodo = "nominal"
         asunto.text = p ? (p.expediente ? qsTr("Expte. %1: %2").arg(p.expediente).arg(p.titulo) : p.titulo) : ""
         const m = p && p.mayoria ? p.mayoria : q.mayoria
         mayoria.currentIndex = Math.max(0, mayorias.findIndex(x => x.v === m))
@@ -38,6 +42,14 @@ Popup {
         spacing: 10
         Text { text: pop.punto > 0 ? qsTr("Poner a votación el punto %1").arg(pop.punto) : qsTr("Votar una moción")
                color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
+        RowLayout {
+            visible: !!pop.actual
+            spacing: 8
+            Rotulo { text: qsTr("El resultado es") }
+            GlassButton { compact: true; text: pop.actual ? qsTr("del punto %1").arg(pop.actual.n) : ""; active: pop.punto > 0; activeColor: Theme.destacado; onClicked: pop.punto = pop.actual.n }
+            GlassButton { compact: true; text: qsTr("de una moción, sin punto"); active: pop.punto === 0; activeColor: Theme.destacado
+                          onClicked: { pop.punto = 0; asunto.clear(); asunto.forceActiveFocus() } }
+        }
         Rotulo { text: qsTr("Qué se vota (así va al acta)") }
         TextField { id: asunto; Layout.fillWidth: true; color: Theme.text; placeholderText: qsTr("Moción de apartarse del reglamento"); placeholderTextColor: Theme.textDim
                     font { family: Theme.font; pixelSize: 16 } Accessible.name: qsTr("Qué se vota") }
@@ -51,7 +63,7 @@ Popup {
         }
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap
                text: pop.metodo === "nominal" ? qsTr("Cargás el voto de cada banca. Los que están a distancia votan desde su celular. Se publica cómo votó cada uno.")
-                     : pop.metodo === "mano" ? qsTr("Contás las manos y cargás los totales.") : qsTr("Cargás los totales de la urna. No queda registro de quién votó qué.")
+                     : pop.metodo === "mano" ? qsTr("Contás las manos y cargás los totales.") : qsTr("Cargás los totales de la urna. No queda registro de quién votó qué. Los que están a distancia no pueden votar en secreto.")
                color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
         Rotulo { Layout.topMargin: 6; text: qsTr("Mayoría que hace falta") }
         ComboBox { id: mayoria; Layout.fillWidth: true; textRole: "t"; model: pop.mayorias; font { family: Theme.font; pixelSize: 15 } }

@@ -16,7 +16,7 @@ Bloque {
     /// Tendría que estar tapada y callada, y no lo está.
     readonly property bool seVe: enPausa && !!s.destapada
     readonly property alias invitadosEsperan: invitados.count
-    peso: 1.6
+    peso: 2.6
     readonly property var esperan: Studio.sesionRemota ? Array.from(Studio.sesionRemota.participantes).filter(p => p.estado === "esperando" && raiz.s.estado !== "levantada") : []
     readonly property int faltan: Math.max(0, (q.necesarios || 0) - (q.presentes || 0))
     dato: s.estado === "abierta" || s.estado === "reservada" ? Theme.cronometro(s.abrio_ms, Reloj.ahora) : ""
@@ -76,7 +76,7 @@ Bloque {
             }
             GlassButton { visible: raiz.s.estado === "levantada" && !!raiz.s.tapada; Layout.fillWidth: true; text: qsTr("Sacar la placa")
                           onClicked: raiz.ordenar(qsTr("¿Sacar la placa?"), qsTr("Vuelven la imagen y el sonido de la sala a la transmisión, si sigue."), qsTr("Sacarla"), () => raiz.sesion.destaparUi()) }
-            GlassButton { visible: raiz.s.estado === "reservada" && !!raiz.s.falta_motivo; Layout.fillWidth: true; active: true; activeColor: Theme.destacado
+            GlassButton { visible: !!raiz.s.falta_motivo; Layout.fillWidth: true; active: true; activeColor: Theme.destacado
                           text: qsTr("Escribir el motivo"); onClicked: raiz.pedirMotivoDeReserva() }
 
             // El quórum, con sus dos números.
@@ -108,8 +108,8 @@ Bloque {
             }
             Repeater {
                 id: invitados
-                // En reserva no entra nadie de afuera.
-                model: raiz.s.estado !== "reservada" ? Studio.conference.waiting : null
+                // En reserva no entra nadie de afuera; terminada, tampoco.
+                model: raiz.s.estado !== "reservada" && raiz.s.estado !== "levantada" ? Studio.conference.waiting : null
                 delegate: Espera { required property string uid; required property string name; quien: name; que: qsTr("Invitado"); onPasa: Studio.conference.admit(uid) }
             }
 
@@ -189,7 +189,7 @@ Bloque {
     // Primero se tapa y se calla; el motivo se escribe después, ya sin nadie mirando.
     function reservar() { if (sesion.reservarUi("")) pedirMotivoDeReserva() }
     function pedirMotivoDeReserva() {
-        motivo.pedir(qsTr("La sesión ya es reservada"), qsTr("No sale nada desde ahora. Escribí el motivo para el acta, o hacelo después: hace falta antes de levantar."),
+        motivo.pedir(s.estado === "reservada" ? qsTr("La sesión ya es reservada") : qsTr("Por qué se pasó a reservada"), qsTr("Escribí el motivo para el acta, o hacelo después: el botón queda en la mesa."),
                      qsTr("Guardar"), t => sesion.motivoReservaUi(t), qsTr("Después"))
     }
     PedirMotivo { id: motivo }

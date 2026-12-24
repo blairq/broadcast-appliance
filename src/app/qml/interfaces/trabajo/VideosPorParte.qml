@@ -116,7 +116,7 @@ Bloque {
         GlassButton {
             visible: !raiz.separando
             enabled: raiz.temas > 0 && !Studio.aire.recording && !!raiz.pl
-            active: raiz.trabajo.fase !== "listo"
+            active: enabled && raiz.trabajo.fase !== "listo"
             text: raiz.trabajo.fase === "listo" ? qsTr("Separar otra vez") : raiz.temas > 1 ? qsTr("Separar en %1 videos").arg(raiz.temas) : qsTr("Separar los videos")
             onClicked: raiz.separar()
         }

@@ -992,14 +992,20 @@ void AsambleaViewModel::taparSalidas(bool tapar, const std::string& texto) {
     std::vector<std::string> salidas;
     for (const FotoMotor::Salida& s : p_.ventanilla.foto().salidas) salidas.push_back(s.porOmision ? std::string() : s.id);
     if (salidas.empty()) salidas.emplace_back();
+    // La placa es de la sesión: ni «Salir en vivo», ni los botones, ni el asistente la sacan. Con la
+    // sesión levantada queda puesta, pero la puede sacar cualquiera.
+    const std::string situacion = sesion_->situacion();
+    const std::string porque = situacion == "intermedio" ? tr("La sesión está en cuarto intermedio: se destapa con «Reanudar».").toStdString()
+                                                         : tr("La sesión está reservada: se destapa con «Volver a pública».").toStdString();
     p_.ventanilla.pedir(
         this, "sesion_placa",
-        [&rt = p_.rt, salidas, tapar, texto]() {
+        [&rt = p_.rt, salidas, tapar, texto, porque, suelta = situacion == "levantada"]() {
             emision::SeguridadAire aire(rt);
             std::string error;
             for (const std::string& s : salidas)
                 // Al tapar, de golpe: durante un fundido todavía se vería.
-                if (const std::string e = aire.placa(tapar, texto, {}, tapar ? 0 : 600, s, "bajar"); !e.empty()) error = e;
+                if (const std::string e = aire.placa(tapar, texto, {}, tapar ? 0 : 600, s, "bajar", {"sesion", porque}); !e.empty()) error = e;
+                else if (tapar && suelta) aire.soltarPlaca("sesion", s);
             return error;
         },
         [this](const std::string& e) {
