@@ -677,6 +677,31 @@ int main(int argc, char** argv) {
         v.audio[0].peakDb = -20;
         paso(6000);
         CHECK(bajadas.size() == 1 && e.resueltas().empty(), "volver: la reconocida no se anuncia al volver");
+        // Deja de importar: se calla a propósito (una pausa) o ya no sale nada. Se baja enseguida, sin decir que volvió.
+        const auto bajaSinVolver = [&](const char* que) {
+            CHECK(e.activas().empty() && bajadas.size() == 1 &&
+                      bajadas[0]["text"].get<std::string>().find("Volvió") == std::string::npos, que);
+            bajadas.clear();
+        };
+        bajadas.clear();
+        v.audio[0].peakDb = -80;
+        paso(5100);
+        CHECK(e.activas().size() == 1, "ya no: suena");
+        v.audio[0].muted = true;
+        paso(200);
+        bajaSinVolver("ya no: callado a propósito, se baja");
+        v.audio[0].muted = false;
+        paso(4900);
+        CHECK(e.activas().empty(), "ya no: al volver se cuenta de cero");
+        paso(300);
+        CHECK(e.activas().size() == 1, "ya no: y si sigue en silencio, avisa");
+        v.status.streaming = false;
+        paso(200);
+        bajaSinVolver("ya no: paró de salir, se baja");
+        v.status.streaming = true;
+        v.audio[0].peakDb = -20;
+        paso(100);
+        bajadas.resize(1); // las que siguen cuentan desde una
         e.clear();
 
         // Entrada sin señal: lo mismo.
