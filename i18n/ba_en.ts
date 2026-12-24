@@ -84692,6 +84692,10 @@ Data (from %2): %3</translation>
         <translation>each layer of “escena” must be an object</translation>
     </message>
     <message>
+        <source>«%1» no conoce «%2»: se dibuja sin eso</source>
+        <translation>“%1” doesn't know “%2”: it is drawn without it</translation>
+    </message>
+    <message>
         <location filename="../src/app/ui/StudioViewModel.cpp" line="+1071"/>
         <source>«%1» no arrancó al abrir: %2</source>
         <translation>“%1” didn&apos;t start on open: %2</translation>

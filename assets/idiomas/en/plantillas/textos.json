@@ -806,5 +806,15 @@
  "Hora": "Time",
  "La pone el programa.": "Set by the program.",
  "Para el coro": "For the choir",
- "Una estrofa para cantar, centrada abajo, sobre la cámara. Se llena sola con los cantos de hoy.": "One verse to sing, centred at the bottom, over the camera. It fills in by itself with today's songs."
+ "Una estrofa para cantar, centrada abajo, sobre la cámara. Se llena sola con los cantos de hoy.": "One verse to sing, centred at the bottom, over the camera. It fills in by itself with today's songs.",
+ "Reparto reservado": "Withheld results",
+ "Una votación secreta con muy pocos votos: en vez de las barras, este texto. Lo pone el programa solo.": "A secret vote with very few ballots: this text instead of the bars. The program sets it by itself.",
+ "Sobre cuánto": "Out of",
+ "Los votos, o el coeficiente, de todos los que podían votar: con eso se llena cada barra. Lo pone el programa solo, con la sesión o la urna.": "The votes, or the share, of everyone who could vote: it fills each bar. The program sets it by itself, from the session or the ballot box.",
+ "Qué tanda": "Which batch",
+ "Cuando no entran todas: 0 las primeras, 1 las que siguen, y así.": "When they don't all fit: 0 the first ones, 1 the next ones, and so on.",
+ "chica, normal, grande o telefono (todo el ancho y pocos renglones, para quien mira en el teléfono).": "chica (small), normal, grande (large) or telefono (full width and few lines, for people watching on a phone).",
+ "ahora, temas, tareas, decisiones o nada. En OurMeet se elige en «Mostrar» o con la herramienta de la reunión (oficio, acción tablero), que además lo guarda.": "ahora (now), temas (topics), tareas (tasks), decisiones (decisions) or nada (nothing). In OurMeet it is chosen under “Show” or with the meeting tool (oficio, action tablero), which also saves it.",
+ "Mostrá los temas de la reunión en el tablero (herramienta oficio, acción tablero, muestra: temas).": "Show the meeting's topics on the board (oficio tool, action tablero, muestra: temas).",
+ "Antes de cerrar, mostrá en el tablero quién hace qué (herramienta oficio, acción tablero, muestra: tareas), y decime si a alguna tarea le falta quién o para cuándo.": "Before closing, show who does what on the board (oficio tool, action tablero, muestra: tareas), and tell me if any task is missing an owner or a date."
 }

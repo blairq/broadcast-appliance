@@ -95,6 +95,13 @@
       "ayuda": "The votes, or the share, of everyone who could vote: it fills each bar. The program sets it by itself, from the session or the ballot box."
     },
     {
+      "clave": "reservado",
+      "titulo": "Withheld results",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "A secret vote with very few ballots: this text instead of the bars. The program sets it by itself."
+    },
+    {
       "clave": "votaron",
       "titulo": "How many voted",
       "tipo": "texto",
@@ -160,7 +167,7 @@
       "titulo": "Window colors",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "The app fills it in."
+      "ayuda": "The program fills this in."
     },
     {
       "clave": "colores",
