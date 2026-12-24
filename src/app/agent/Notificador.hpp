@@ -24,6 +24,7 @@
 #include <functional>
 #include <mutex>
 #include <string>
+#include <vector>
 #include "ui/CapturaError.hpp"
 
 namespace ba::app::agent {
@@ -54,6 +55,12 @@ class Notificador : public QObject {
     bool borrar(const std::string& id);
     /// Manda un aviso. `listo` dice si llegó (o por qué no).
     void enviar(const std::string& id, const std::string& titulo, const std::string& texto, Listo listo);
+    /// Igual, pero si no llegó lo vuelve a intentar con espera creciente (`esperasMs`, de fábrica
+    /// 5 s, 20 s y 1 min): sin internet un rato, el aviso sale igual. `listo` se llama UNA vez, con
+    /// el envío confirmado o con el último error («no llegó tras 4 intentos: …»). Lo que no se puede
+    /// arreglar insistiendo (no existe, sin secreto, URL inválida) no se reintenta.
+    void enviarInsistiendo(const std::string& id, const std::string& titulo, const std::string& texto, Listo listo,
+                           std::vector<int> esperasMs = {5000, 20000, 60000});
 
     QVariantList listaUi() const;
     Q_INVOKABLE bool agregarUi(const QVariantMap& def, const QString& secreto);

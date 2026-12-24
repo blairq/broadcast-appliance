@@ -508,6 +508,20 @@ void capturasDeAuspiciantes() {
 }
 } // namespace
 
+/// El teléfono del moderador de una sala: lo de la otra no lo toca, aunque cambie el botón de la página.
+void telefonoDeUnaSala() {
+    Agenda g;
+    g.hacer("cargar", {{"texto", "2026-05-14\n09:00; 60; Ana; Uno; ; Auditorio\n09:00; 60; Eva; Taller; ; Taller"}}, a(14, 8, 0));
+    const json soloTaller{{"sala", "Taller"}};
+    CHECK(!g.hacer("empezar", {{"sala", "Auditorio"}, {"acotado", soloTaller}}, a(14, 9, 0)), "la sala de la página no manda");
+    CHECK(!g.hacer("empezar", {{"id", "c1"}, {"acotado", soloTaller}}, a(14, 9, 0)), "ni el id de una charla de la otra sala");
+    CHECK(charla(g.datos, "c1")["estado"] == "pendiente", "la plenaria sigue sin tocar");
+    CHECK(g.hacer("empezar", {{"acotado", soloTaller}}, a(14, 9, 0)) && charla(g.datos, "c2")["estado"] == "actual",
+          "sin decir sala, empieza la que sigue en la suya");
+    CHECK(!g.hacer("quitar", {{"id", "c2"}, {"acotado", soloTaller}}, a(14, 9, 1)), "lo que no es de sala, en la computadora");
+    CHECK(g.hacer("terminar", {{"id", "c2"}, {"acotado", soloTaller}}, a(14, 9, 30)), "lo suyo, sí");
+}
+
 int main() {
     capturasDeAuspiciantes();
     loQueHaceLaVentana();
@@ -524,6 +538,7 @@ int main() {
     dosSalas();
     volverAtras();
     nombresDelPanel();
+    telefonoDeUnaSala();
     std::printf(g_fallos == 0 ? "OK\n" : "%d fallos\n", g_fallos);
     return g_fallos == 0 ? 0 : 1;
 }

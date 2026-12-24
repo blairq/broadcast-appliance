@@ -102,6 +102,48 @@ void McpService::registerAlertTools() {
     }
     {
         Tool t;
+        t.name = "notificador_enviar";
+        t.title = ba::i18n::traducir("mcp", "Mandar un aviso afuera y saber si llegó");
+        t.category = "alertas";
+        t.clase = Clase::Escritura;
+        t.description = QT_TRANSLATE_NOOP("mcp", "Manda `titulo` y `texto` por los notificadores `ids` (de notificador_listar; vacío = todos) y "
+                        "contesta cuando se sabe: `llegaron` (ids) y `fallaron` ([{id, detalle}]). Si no llega, insiste con "
+                        "espera creciente (5 s, 20 s, 1 min) antes de darlo por fallado: la respuesta puede tardar hasta un "
+                        "minuto y medio. Sirve para anotar «avisado» solo con el envío confirmado.");
+        t.inputSchema = {{"type", "object"},
+                         {"required", {"titulo", "texto"}},
+                         {"properties",
+                          {{"titulo", {{"type", "string"}}},
+                           {"texto", {{"type", "string"}}},
+                           {"ids", {{"type", "array"}, {"items", {{"type", "string"}}}}}}}};
+        t.run = [this](const json& a, Done done) {
+            auto& n = vm_.notificador();
+            std::vector<std::string> ids;
+            if (a.contains("ids") && a["ids"].is_array())
+                for (const json& i : a["ids"])
+                    if (i.is_string()) ids.push_back(i.get<std::string>());
+            if (ids.empty())
+                for (const json& x : n.lista())
+                    if (x.value("tiene_secreto", false)) ids.push_back(x.value("id", std::string()));
+            if (ids.empty()) return done(ToolResult::error(ba::i18n::traducir("mcp", "No hay ningún notificador con su secreto cargado.")));
+            struct Juntar {
+                std::size_t faltan;
+                json llegaron = json::array(), fallaron = json::array();
+            };
+            auto j = std::make_shared<Juntar>(Juntar{ids.size()});
+            for (const std::string& id : ids)
+                n.enviarInsistiendo(id, a.value("titulo", std::string()), a.value("texto", std::string()),
+                                    [j, id, done](bool ok, const std::string& detalle) {
+                                        if (ok) j->llegaron.push_back(id);
+                                        else j->fallaron.push_back({{"id", id}, {"detalle", detalle}});
+                                        if (--j->faltan > 0) return;
+                                        done(ToolResult().data(json{{"llegaron", j->llegaron}, {"fallaron", j->fallaron}}));
+                                    });
+        };
+        core_.addTool(std::move(t));
+    }
+    {
+        Tool t;
         t.name = "notificador_borrar";
         t.destructive = true;
         t.title = ba::i18n::traducir("mcp", "Borrar un notificador");

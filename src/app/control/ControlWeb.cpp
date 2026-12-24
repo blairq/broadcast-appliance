@@ -448,6 +448,7 @@ json ControlWeb::resolverSolicitud(const std::string& sol, bool aprobar, const j
         datos_["aparatos"].back()["solo"] = pagina.value("solo", json::object());
         datos_["aparatos"].back()["recibe"] = pagina.value("recibe", json::object());
         datos_["aparatos"].back()["vence"] = textoDe(pagina, "vence");
+        if (pagina.contains("acota") && pagina["acota"].is_object()) datos_["aparatos"].back()["acota"] = pagina["acota"];
     }
     guardar();
     auditar(id, llenar(traducir("control-web", "emparejado desde %1 con el perfil %2"), {s.ip, perfilTexto(p)}));
@@ -727,7 +728,11 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
 
     const std::string pedida = textoDe(msg, "herramienta");
     const std::string h = core_->nombreActual(pedida);
-    const json args = msg.contains("args") && msg["args"].is_object() ? msg["args"] : json::object();
+    json args = msg.contains("args") && msg["args"].is_object() ? msg["args"] : json::object();
+    // Un aparato acotado (el teléfono del moderador de UNA sala): lo suyo pisa lo que mande la página,
+    // que es un botón que cualquiera cambia. Lo hace cumplir la herramienta (oficio: `datos.acotado`).
+    if (const json ac = a->value("acota", json::object()); ac.is_object() && ac.contains(h) && ac[h].is_object())
+        args.merge_patch(ac[h]);
     const mcp::Tool* tool = core_->findTool(h);
     if (tool == nullptr) {
         auditar(c.aparato, llenar(traducir("control-web", "pidió «%1», que no existe"), {pedida}));
