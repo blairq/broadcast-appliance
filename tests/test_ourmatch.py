@@ -87,3 +87,18 @@ def test_cada_deporte_ofrece_lo_suyo():
     assert 'colores().includes(c)' in js
     for qml in ("TorneoPartido", "TorneoResultados"):
         assert 'd.usa(' in (RAIZ / f"src/app/qml/interfaces/trabajo/{qml}.qml").read_text(encoding="utf-8"), qml
+
+
+def test_la_llave_se_agrega_si_la_plantilla_no_la_trae():
+    """Con «Evento deportivo local» se elegía cómo se ve la llave, pero no había cómo mostrarla al público."""
+    ficha = json.loads((RAIZ / "assets/graficos/llave/grafico.json").read_text(encoding="utf-8"))
+    assert ficha["versiones"] == ["deportes"]
+    torneo = PLANTILLAS / "es/Torneo/Graficos/llave/grafico.qml"
+    assert (RAIZ / "assets/graficos/llave/grafico.qml").read_text(encoding="utf-8") == torneo.read_text(encoding="utf-8")
+    qml = (RAIZ / "src/app/qml/interfaces/trabajo/TorneoLlave.qml").read_text(encoding="utf-8")
+    assert 'crearConGrafico(qsTr("Llave"), "llave")' in qml
+    # La escena nueva se tiene que llamar como la que busca la ventana, en los dos idiomas.
+    datos = (RAIZ / "src/app/qml/interfaces/trabajo/TorneoDatos.qml").read_text(encoding="utf-8")
+    assert 'llave: ["Llave", "Bracket"]' in datos
+    sin = {e["name"] for e in json.loads((PLANTILLAS / "es/Evento deportivo local/Config/app.json").read_text(encoding="utf-8"))["scenes"]}
+    assert "Llave" not in sin  # si algún día la trae, el botón deja de aparecer solo
