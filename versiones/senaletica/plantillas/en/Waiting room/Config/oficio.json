@@ -1,0 +1,30 @@
+{
+ "cartelera": {
+  "puestos": [
+   {
+    "id": "p1",
+    "nombre": "Room 1",
+    "serie": "A"
+   },
+   {
+    "id": "p2",
+    "nombre": "Room 2",
+    "serie": "B"
+   }
+  ],
+  "avisos": [
+   {
+    "id": "a1",
+    "texto": "Please have your ID and insurance card ready"
+   }
+  ],
+  "pantallas": [
+   {
+    "id": "sala",
+    "nombre": "Waiting room",
+    "muestra": "turnos",
+    "voz": true
+   }
+  ]
+ }
+}
