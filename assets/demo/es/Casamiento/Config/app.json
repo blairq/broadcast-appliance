@@ -113,6 +113,24 @@
     },
     {
      "id": "ba_grafico",
+     "name": "Letra",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
      "name": "Placa",
      "rect": [
       0,
@@ -209,6 +227,24 @@
       "grafico": "zocalo",
       "ancho": 900,
       "alto": 220
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Letra",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
      },
      "visible": true,
      "volume": 1.0,
@@ -316,6 +352,24 @@
       "normalizar": true,
       "pipeline": "",
       "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Letra",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
      },
      "visible": true,
      "volume": 1.0,
@@ -480,6 +534,24 @@
     },
     {
      "id": "ba_grafico",
+     "name": "Letra",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
      "name": "Placa",
      "rect": [
       0,
@@ -616,6 +688,24 @@
       "grafico": "placa-titulo",
       "ancho": 1920,
       "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Letra",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
      },
      "visible": true,
      "volume": 1.0,
@@ -835,6 +925,24 @@
     },
     {
      "id": "ba_grafico",
+     "name": "Letra",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
      "name": "Placa",
      "rect": [
       0,
@@ -944,6 +1052,24 @@
     },
     {
      "id": "ba_grafico",
+     "name": "Letra",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
      "name": "Placa",
      "rect": [
       0,
@@ -1020,6 +1146,30 @@
      ],
      "settings": {
       "grafico": "orden-celebracion",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Para el coro",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_grafico",
+     "name": "Letra para el coro",
+     "rect": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "settings": {
+      "grafico": "letra-coro",
       "ancho": 1920,
       "alto": 1080
      },

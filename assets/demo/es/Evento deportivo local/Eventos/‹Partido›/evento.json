@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b374-g",
+   "id": "b378-g",
    "nombre": "Previa",
    "nota": "",
    "cues": [
     {
-     "id": "c372-g",
+     "id": "c376-g",
      "tipo": "escena",
      "texto": "Al aire: Espera",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c373-g",
+     "id": "c377-g",
      "tipo": "escena",
      "texto": "Al aire: Relatores",
      "datos": {
@@ -35,12 +35,12 @@
    ]
   },
   {
-   "id": "b379-g",
+   "id": "b383-g",
    "nombre": "Primer tiempo",
    "nota": "",
    "cues": [
     {
-     "id": "c375-g",
+     "id": "c379-g",
      "tipo": "escena",
      "texto": "Al aire: Cancha",
      "datos": {
@@ -50,7 +50,7 @@
      "automatico": false
     },
     {
-     "id": "c376-g",
+     "id": "c380-g",
      "tipo": "grafico",
      "texto": "Marcador: arranca el partido",
      "datos": {
@@ -68,7 +68,7 @@
      "automatico": false
     },
     {
-     "id": "c377-g",
+     "id": "c381-g",
      "tipo": "nota",
      "texto": "Primer tiempo (para un gol: la cue de abajo con los goles nuevos)",
      "datos": {},
@@ -76,7 +76,7 @@
      "automatico": false
     },
     {
-     "id": "c378-g",
+     "id": "c382-g",
      "tipo": "grafico",
      "texto": "Marcador: ‹gol›",
      "datos": {
@@ -96,12 +96,12 @@
    ]
   },
   {
-   "id": "b381-g",
+   "id": "b385-g",
    "nombre": "Entretiempo",
    "nota": "",
    "cues": [
     {
-     "id": "c380-g",
+     "id": "c384-g",
      "tipo": "escena",
      "texto": "Al aire: Entretiempo",
      "datos": {
@@ -113,12 +113,12 @@
    ]
   },
   {
-   "id": "b385-g",
+   "id": "b389-g",
    "nombre": "Segundo tiempo",
    "nota": "",
    "cues": [
     {
-     "id": "c382-g",
+     "id": "c386-g",
      "tipo": "escena",
      "texto": "Al aire: Cancha",
      "datos": {
@@ -128,7 +128,7 @@
      "automatico": false
     },
     {
-     "id": "c383-g",
+     "id": "c387-g",
      "tipo": "grafico",
      "texto": "Marcador: segundo tiempo",
      "datos": {
@@ -146,7 +146,7 @@
      "automatico": false
     },
     {
-     "id": "c384-g",
+     "id": "c388-g",
      "tipo": "nota",
      "texto": "Segundo tiempo",
      "datos": {},
@@ -156,12 +156,12 @@
    ]
   },
   {
-   "id": "b388-g",
+   "id": "b392-g",
    "nombre": "Cierre",
    "nota": "",
    "cues": [
     {
-     "id": "c386-g",
+     "id": "c390-g",
      "tipo": "escena",
      "texto": "Al aire: Relatores",
      "datos": {
@@ -171,7 +171,7 @@
      "automatico": false
     },
     {
-     "id": "c387-g",
+     "id": "c391-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {

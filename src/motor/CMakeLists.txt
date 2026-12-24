@@ -6,7 +6,7 @@
 # y salidas. Ver docs/planes/PLAN-TODO-EN-UNO.md, bloque M.
 # ============================================================================
 
-add_library(ba_motor STATIC Piezas.cpp APedido.cpp BancoSr.cpp Reloj.cpp OrigenRed.cpp Trabajos.cpp Memoria.cpp Entrada.cpp Mezcla.cpp Escucha.cpp Composicion.cpp Salidas.cpp RetardoSalida.cpp Vistas.cpp Motor.cpp Mapa.cpp Candado.cpp Capturas.cpp Sondas.cpp ModosVideo.cpp Edad.cpp MedidorCeldas.cpp Prioridad.cpp Fallas.cpp GpuPerdida.cpp)
+add_library(ba_motor STATIC Piezas.cpp APedido.cpp BancoSr.cpp Reloj.cpp OrigenRed.cpp Trabajos.cpp Memoria.cpp Entrada.cpp Mezcla.cpp Escucha.cpp Composicion.cpp Cuidado.cpp Salidas.cpp RetardoSalida.cpp Vistas.cpp Motor.cpp Mapa.cpp Candado.cpp Capturas.cpp Sondas.cpp ModosVideo.cpp Edad.cpp MedidorCeldas.cpp Prioridad.cpp Fallas.cpp GpuPerdida.cpp)
 target_include_directories(ba_motor PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(ba_motor PUBLIC ba_core ba::gstreamer)
 # Su header precompilado lleva además <gst/gst.h> (lo incluyen casi todos sus .cpp).
@@ -243,6 +243,13 @@ if(BUILD_TESTING OR TRUE)
     target_include_directories(test_retardo PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME test_retardo COMMAND test_retardo)
     set_tests_properties(test_retardo PROPERTIES TIMEOUT 30)
+    # Lo mismo con GStreamer: el corte que ve la red al tapar y destapar.
+    add_executable(test_retardo_salida tests/test_retardo_salida.cpp)
+    target_link_libraries(test_retardo_salida PRIVATE ba_motor)
+    ba_gst_rpath(test_retardo_salida "")
+    target_compile_definitions(test_retardo_salida PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}")
+    add_test(NAME test_retardo_salida COMMAND test_retardo_salida)
+    set_tests_properties(test_retardo_salida PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
 
     # Las salidas que se rearman solas: el tee (un codificador para todas), el
     # codificador que falla en el aire, el disco que falla, el respaldo de ingest.
@@ -281,6 +288,20 @@ if(BUILD_TESTING OR TRUE)
     add_dependencies(test_motor_salidas gstbaaudio gstbaipc)
     add_test(NAME test_motor_salidas COMMAND test_motor_salidas)
     set_tests_properties(test_motor_salidas PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120) # tiempo real con GPU (BA_TESTS_TIEMPO_REAL)
+
+    # Ocultar rostros en lo que se publica: nunca sale la cara limpia por una falla (Cuidado).
+    if(TARGET gstbarostros)
+        add_executable(test_motor_cuidado tests/test_motor_cuidado.cpp)
+        target_link_libraries(test_motor_cuidado PRIVATE ba_motor)
+        ba_gst_rpath(test_motor_cuidado "")
+        target_compile_definitions(test_motor_cuidado PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}"
+            BA_TEST_GST_PLUGINS="${CMAKE_BINARY_DIR}/src/gst-plugins"
+            BA_TEST_CARA="${CMAKE_CURRENT_SOURCE_DIR}/tests/datos/cara.jpg"
+            BA_TEST_MODELOS="${CMAKE_SOURCE_DIR}/extern/rostros/modelos")
+        add_dependencies(test_motor_cuidado gstbaaudio gstbaipc gstbarostros)
+        add_test(NAME test_motor_cuidado COMMAND test_motor_cuidado)
+        set_tests_properties(test_motor_cuidado PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+    endif()
 
     # Pasar de escena sin un cuadro negro, en la vista y en la grabación (Composicion::Corte).
     add_executable(test_motor_cortes tests/test_motor_cortes.cpp)

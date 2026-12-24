@@ -20,15 +20,16 @@ Item {
     property string autoresVisitante: ""
     property string bajada: ""
     property color acento: "#2563eb"
+    property color panel: "#0a1a3a"
+    property color texto: "#ffffff"
+    property color texto2: "#dbeafe"
+    property color acento2: "#facc15"
     property int salidaEn: 0
 
-    readonly property color panel: "#0a1a3a"
-    readonly property color acento2: "#facc15"
-    readonly property color texto2: "#dbeafe"
     readonly property string familia: "Liberation Sans Narrow"
     readonly property string familiaTitulo: "Rubik"
 
-    component Letra: Text { color: "#ffffff"; horizontalAlignment: Text.AlignHCenter; renderType: Text.QtRendering }
+    component Letra: Text { color: raiz.texto; horizontalAlignment: Text.AlignHCenter; renderType: Text.QtRendering }
     component Lado: Item {
         id: l
         property string nombre

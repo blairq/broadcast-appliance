@@ -1,46 +1,46 @@
 {
-  "nombre": "Fin de transmisión",
-  "descripcion": "La placa del cierre: gracias, el nombre del evento y dónde queda la grabación. Pantalla completa, se queda hasta que se corta la transmisión.",
+  "nombre": "End of broadcast",
+  "descripcion": "The closing card: thank you, the name of the event and where the recording will be. Full screen, stays until the broadcast ends.",
   "seVa": "al-avanzar",
   "ancho": 1920,
   "alto": 1080,
   "parametros": [
     {
       "clave": "titulo",
-      "titulo": "Título",
+      "titulo": "Title",
       "tipo": "texto",
-      "porDefecto": "Gracias por acompañarnos",
-      "ayuda": "El cartel grande."
+      "porDefecto": "Thank you for joining us",
+      "ayuda": "The large text."
     },
     {
       "clave": "evento",
-      "titulo": "Evento",
+      "titulo": "Event",
       "tipo": "texto",
-      "porDefecto": "Nombre del evento",
-      "ayuda": "El nombre del evento, abajo del título."
+      "porDefecto": "Event name",
+      "ayuda": "The name of the event, below the title."
     },
     {
       "clave": "bajada",
-      "titulo": "Bajada",
+      "titulo": "Subtitle",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "Dónde ver la grabación o el próximo encuentro. Puede ir vacía."
+      "ayuda": "Where to watch the recording, or the next gathering. Can be empty."
     },
     {
       "clave": "acento",
-      "titulo": "Color de acento",
+      "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#ff4d2e",
-      "ayuda": "La línea fina sobre el título."
+      "ayuda": "The thin line above the title."
     },
     {
       "clave": "salidaEn",
-      "titulo": "Cuándo se va",
+      "titulo": "When it leaves",
       "tipo": "ms",
       "porDefecto": 0,
       "minimo": 0,
       "maximo": 60000,
-      "ayuda": "0 = se queda hasta que se corta la transmisión."
+      "ayuda": "0 = stays until the broadcast ends."
     }
   ],
   "declarativo": {
@@ -111,8 +111,8 @@
   "acciones": [
     {
       "icono": "✓",
-      "titulo": "Con los datos del evento",
-      "prompt": "Mirá el evento abierto (guion_ver) y poné en esta placa su nombre; de bajada, dónde va a quedar la grabación si se sabe (por ejemplo el canal de YouTube). Dejala armada en el preview."
+      "titulo": "With the event's details",
+      "prompt": "Look at the open event (guion_ver) and put its name on this card; as the subtitle, where the recording will be if known (for example the YouTube channel). Leave it ready in preview."
     }
   ]
 }

@@ -1,7 +1,8 @@
 {
   "id": "arbol-resultados",
-  "nombre": "Árbol de resultados",
-  "descripcion": "La llave de un torneo, ronda por ronda, hasta el campeón: con el tema que se elija, de corrido o con la final en el medio, los escudos, el tercer puesto y un partido o un equipo destacado. En un proyecto con torneo cargado lo escribe el programa (el gráfico «plugin-arbol-resultados-arbol» se actualiza solo con cada resultado); si no, se pegan los partidos, uno por renglón: «Semifinales:» y abajo «Norte 2 - 1 Sur». OurMatch ya lo trae puesto en sus plantillas y no necesita este plugin.",
+  "nombre": "Árbol de resultados / Results bracket",
+  "versiones": ["deportes"],
+  "descripcion": "La llave de un torneo, ronda por ronda, hasta el campeón: con el tema que se elija, de corrido o con la final en el medio, los escudos, el tercer puesto y un partido o un equipo destacado. En un proyecto con torneo cargado lo escribe el programa (el gráfico «plugin-arbol-resultados-arbol» se actualiza solo con cada resultado); si no, se pegan los partidos, uno por renglón: «Semifinales:» y abajo «Norte 2 - 1 Sur». OurMatch ya lo trae puesto en sus plantillas y no necesita este plugin. · In English: a tournament bracket, round by round, up to the champion, with the theme you choose, team crests, third place and a highlighted team or match. In a project with a tournament loaded the program fills it in (graphic “plugin-arbol-resultados-arbol”); otherwise paste the matches, one per line: “Semifinals:” and below it “North 2 - 1 South”.",
   "version": "1.0",
   "categoria": "inicio",
   "principal": "plugin.py",

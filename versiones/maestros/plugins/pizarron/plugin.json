@@ -1,0 +1,9 @@
+{
+  "id": "pizarron",
+  "nombre": "Foto del pizarrón / Board photo",
+  "descripcion": "Saca una foto del pizarrón con la cámara de la clase, la endereza, le empareja la luz y la suma al tema en la página, para el que faltó. Borra a quien pasa por delante. Trabaja en esta computadora. / Takes a photo of the board with the class camera, straightens it, evens out the light and adds it to the topic on the class page, for the student who missed it. It removes whoever walks past. It works on this computer.",
+  "version": "1.0",
+  "principal": "plugin.py",
+  "dependencias": [],
+  "herramientas": ["foto_fuente", "oficio", "documento_agregar"]
+}

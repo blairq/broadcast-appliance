@@ -93,7 +93,7 @@ int main() {
         CHECK(r.publico["estado"] == "en_vivo", "el estado se ve");
         CHECK(reservaConClave(), "su enlace va con la clave");
     }
-    // 4. La asamblea: el quórum con la clave, los nombres de los consorcistas nunca.
+    // 4. La asamblea: el quórum, con la clave; los nombres de los consorcistas, nunca.
     {
         const Recorte r = usar("asambleas");
         CHECK(!dice(r.publico, "Vecino") && !dice(r.reservado, "Vecino"), "sin nombres de consorcistas");

@@ -1,5 +1,6 @@
 {
   "nombre": "Letra en la sala",
+  "versiones": ["iglesias"],
   "categoria": "Celebraciones",
   "descripcion": "Lo que se canta o se lee, a pantalla completa, para el proyector o la tele de la sala. Se llena solo con los cantos y las lecturas de hoy.",
   "ancho": 1920,
@@ -84,6 +85,27 @@
     {
       "clave": "mayusculas",
       "titulo": "Todo en mayúsculas",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si o no."
+    },
+    {
+      "clave": "credito",
+      "titulo": "Crédito",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Título, autor y licencia, chico, abajo de la primera estrofa."
+    },
+    {
+      "clave": "imagen",
+      "titulo": "Imagen de descanso",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "El archivo que se ve mientras no hay letra. Vacío deja el fondo."
+    },
+    {
+      "clave": "negro",
+      "titulo": "En negro",
       "tipo": "texto",
       "porDefecto": "no",
       "ayuda": "si o no."

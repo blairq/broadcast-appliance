@@ -11,6 +11,7 @@
 #include <iterator>
 #include <map>
 #include <set>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -43,9 +44,10 @@ json error(const std::string& e) { return {{"ok", false}, {"error", e}}; }
 
 /// «HH:MM» en minutos, o -1.
 int minutosDe(const std::string& hora) {
-    int h = 0, m = 0;
+    int h = 0, m = 0, s = 0;
     char sobra = 0;
-    if (std::sscanf(hora.c_str(), "%2d:%2d%c", &h, &m, &sobra) != 2 || h < 0 || h > 23 || m < 0 || m > 59) return -1;
+    const int n = std::sscanf(hora.c_str(), "%2d:%2d%c%2d%c", &h, &m, &sobra, &s, &sobra); // «09:30:00», como lo copia una planilla
+    if ((n != 2 && !(n == 4 && sobra == ':')) || h < 0 || h > 23 || m < 0 || m > 59) return -1;
     return h * 60 + m;
 }
 std::string horaDe(int64_t minutos) {
@@ -67,14 +69,15 @@ bool esColor(const std::string& c) {
 const std::set<std::string> kTipos = {"charla", "panel", "pausa", "apertura", "cierre"};
 /// Lo que se puede escribir de una charla. Los estados y las horas reales, solo con sus acciones.
 const std::vector<const char*> kTextos = {"titulo", "quien", "cargo", "sala", "dia", "hora", "tipo", "resumen", "idioma",
-                                          "foto", "documento", "video", "laminas", "contacto", "nota"};
+                                          "foto", "documento", "video", "laminas", "contacto", "nota", "separado"};
 const std::vector<const char*> kNumeros = {"minutos", "preguntasMin", "minimo"};
-const std::vector<const char*> kBanderas = {"fija", "distancia", "publicarDocumento", "publicarVideo"};
+const std::vector<const char*> kBanderas = {"fija", "distancia", "publicarDocumento", "publicarVideo", "llego"};
 
 json charlaNueva() {
     json c = {{"id", ""}, {"tipo", "charla"}, {"minutos", 30}, {"preguntasMin", 0}, {"minimo", 0}, {"estado", "pendiente"},
               {"empezoMs", 0}, {"terminoMs", 0}, {"sumadoMin", 0}, {"recorteMin", 0}, {"prueba", "pendiente"}, {"pruebaNota", ""},
-              {"grabaArchivo", ""}, {"grabaDesdeSeg", 0}, {"grabaHastaSeg", 0}};
+              {"cerroA", ""}, {"grabaArchivo", ""}, {"grabaInicioMs", 0}, {"grabaDesdeSeg", 0}, {"grabaHastaSeg", 0}, {"partida", false},
+              {"vivoInicioMs", 0}, {"vivoDesdeSeg", 0}};
     for (const char* k : kTextos)
         if (!c.contains(k)) c[k] = "";
     c["laminas"] = "falta";
@@ -95,7 +98,9 @@ json base(const json& datos) {
     }
     d["charlas"] = std::move(limpias);
     if (!d.contains("avisos") || !d["avisos"].is_object()) d["avisos"] = json::object();
-    json pantalla = {{"tema", ""}, {"temaVentana", ""}, {"destacado", ""}, {"fondo", ""}, {"sala", ""}}, papeles = {{"evento", ""}, {"firma", ""}, {"cargo", ""}, {"logo", ""}};
+    json pantalla = {{"tema", ""}, {"temaVentana", ""}, {"destacado", ""}, {"fondo", ""}, {"sala", ""}, {"cuantas", 7},
+                     {"escena", ""}, {"franja", false}, {"apoyo", false}, {"carpetaLogos", ""}};
+    json papeles = {{"evento", ""}, {"proyecto", ""}, {"firma", ""}, {"cargo", ""}, {"logo", ""}, {"detalle", ""}, {"medida", "mediana"}, {"hoja", "a4"}, {"apoyo", false}};
     for (auto& [clave, de] : {std::pair<const char*, json&>{"pantalla", pantalla}, {"papeles", papeles}}) {
         if (d.contains(clave) && d[clave].is_object()) de.update(d[clave]);
         d[clave] = de;
@@ -222,10 +227,66 @@ bool mover(json& charlas, const std::string& id, int64_t pasos) {
     return true;
 }
 
+/// Una palabra de la planilla para comparar: sin acentos, mayúsculas ni signos.
+std::string llana(const std::string& t) {
+    static const std::vector<std::pair<const char*, const char*>> kAcentos = {
+        {"á", "a"}, {"é", "e"}, {"í", "i"}, {"ó", "o"}, {"ú", "u"}, {"ü", "u"}, {"ñ", "n"}, {"Á", "a"}, {"É", "e"}, {"Í", "i"}, {"Ó", "o"}, {"Ú", "u"}, {"Ñ", "n"}};
+    std::string s = t, sale;
+    for (const auto& [con, sin] : kAcentos)
+        for (std::size_t p = 0; (p = s.find(con, p)) != std::string::npos;) s.replace(p, std::string(con).size(), sin);
+    for (const char x : s) {
+        const auto u = static_cast<unsigned char>(x);
+        if (u >= 'A' && u <= 'Z') sale += static_cast<char>(u + 32);
+        else if ((u >= 'a' && u <= 'z') || (u >= '0' && u <= '9') || u >= 128) sale += x;
+        else if (!sale.empty() && sale.back() != ' ') sale += ' ';
+    }
+    while (!sale.empty() && sale.back() == ' ') sale.pop_back();
+    return sale;
+}
+
+/// El campo que nombra un encabezado, en español o en inglés; "" si no se conoce.
+std::string campoDe(const std::string& encabezado) {
+    static const std::map<std::string, std::string> kCampos = {
+        {"hora", "hora"}, {"inicio", "hora"}, {"empieza", "hora"}, {"time", "hora"}, {"start", "hora"}, {"start time", "hora"},
+        {"minutos", "minutos"}, {"min", "minutos"}, {"duracion", "minutos"}, {"minutes", "minutos"}, {"duration", "minutos"}, {"length", "minutos"},
+        {"quien habla", "quien"}, {"quien", "quien"}, {"orador", "quien"}, {"oradora", "quien"}, {"oradores", "quien"}, {"ponente", "quien"}, {"speaker", "quien"}, {"speakers", "quien"}, {"who speaks", "quien"},
+        {"titulo", "titulo"}, {"charla", "titulo"}, {"tema", "titulo"}, {"title", "titulo"}, {"talk", "titulo"}, {"session", "titulo"},
+        {"cargo", "cargo"}, {"organizacion", "cargo"}, {"cargo y organizacion", "cargo"}, {"role", "cargo"}, {"organization", "cargo"}, {"organisation", "cargo"}, {"company", "cargo"},
+        {"sala", "sala"}, {"room", "sala"}, {"track", "sala"}, {"dia", "dia"}, {"fecha", "dia"}, {"day", "dia"}, {"date", "dia"},
+        {"preguntas", "preguntasMin"}, {"minutos de preguntas", "preguntasMin"}, {"questions", "preguntasMin"}, {"q a", "preguntasMin"}, {"qa", "preguntasMin"},
+        {"idioma", "idioma"}, {"language", "idioma"}, {"a distancia", "distancia"}, {"distancia", "distancia"}, {"remoto", "distancia"}, {"remote", "distancia"},
+        {"fija", "fija"}, {"fixed", "fija"}, {"contacto", "contacto"}, {"correo", "contacto"}, {"email", "contacto"}, {"e mail", "contacto"}, {"contact", "contacto"},
+        {"resumen", "resumen"}, {"de que trata", "resumen"}, {"abstract", "resumen"}, {"summary", "resumen"}, {"que es", "tipo"}, {"tipo", "tipo"}, {"type", "tipo"}, {"kind", "tipo"}};
+    const auto it = kCampos.find(llana(encabezado));
+    return it != kCampos.end() ? it->second : std::string();
+}
+
+/// Qué es un renglón que no lo dice. Que falte quién habla no alcanza para una pausa: la apertura, los
+/// premios o el cierre tampoco lo dicen, y a una pausa se le tapa la imagen.
+std::string tipoPorTitulo(const std::string& titulo, const std::string& quien) {
+    if (!quien.empty()) return "charla";
+    static const std::vector<std::pair<const char*, const char*>> kPalabras = {
+        {"cafe", "pausa"}, {"coffee", "pausa"}, {"almuerzo", "pausa"}, {"lunch", "pausa"}, {"receso", "pausa"}, {"recreo", "pausa"}, {"pausa", "pausa"},
+        {"break", "pausa"}, {"descanso", "pausa"}, {"intervalo", "pausa"}, {"cena", "pausa"}, {"dinner", "pausa"}, {"desayuno", "pausa"}, {"breakfast", "pausa"},
+        {"merienda", "pausa"}, {"refrigerio", "pausa"}, {"cuarto intermedio", "pausa"}, {"brunch", "pausa"},
+        {"apertura", "apertura"}, {"bienvenida", "apertura"}, {"opening", "apertura"}, {"welcome", "apertura"},
+        {"cierre", "cierre"}, {"clausura", "cierre"}, {"closing", "cierre"}};
+    const std::string t = " " + llana(titulo) + " ";
+    for (const auto& [palabra, tipo] : kPalabras)
+        if (t.find(" " + std::string(palabra) + " ") != std::string::npos) return tipo;
+    return "charla";
+}
+
 /// El programa pegado de una planilla: una charla por línea, «09:30; 30; Quién habla; Título; Cargo; Sala».
-/// Una línea que es solo una fecha dice el día de las que siguen. Sin quién habla y sin preguntas, es una pausa.
+/// Con una línea de encabezados, las columnas van en cualquier orden y puede haber más (preguntas, idioma,
+/// a distancia, fija, contacto, resumen, qué es). Una línea que es solo una fecha dice el día de las que siguen.
 std::string leerPrograma(const std::string& pegado, std::string dia, json* lista) {
+    static const std::map<std::string, std::string> kTipoDicho = {
+        {"charla", "charla"}, {"talk", "charla"}, {"panel", "panel"}, {"pausa", "pausa"}, {"break", "pausa"},
+        {"apertura", "apertura"}, {"opening", "apertura"}, {"cierre", "cierre"}, {"closing", "cierre"}};
+    static const std::set<std::string> kSi = {"si", "s", "x", "1", "true", "yes", "y"};
     *lista = json::array();
+    std::vector<std::string> campos = {"hora", "minutos", "quien", "titulo", "cargo", "sala"};
     int n = 0;
     for (const std::string& linea : ba::app::oficio::lineas(pegado)) {
         ++n;
@@ -235,17 +296,84 @@ std::string leerPrograma(const std::string& pegado, std::string dia, json* lista
             continue;
         }
         const std::vector<std::string> c = ba::app::oficio::columnas(linea);
-        int minutos = 0;
-        char sobra = 0;
-        if (c.size() < 4 || minutosDe(c[0]) < 0 || std::sscanf(c[1].c_str(), "%d%c", &minutos, &sobra) != 1)
+        std::vector<std::string> nombra;
+        for (const std::string& x : c) nombra.push_back(campoDe(x));
+        if (lista->empty() && std::count(nombra.begin(), nombra.end(), "hora") == 1 && std::count(nombra.begin(), nombra.end(), "titulo") == 1) {
+            campos = nombra;
+            continue;
+        }
+        std::map<std::string, std::string> v;
+        for (std::size_t i = 0; i < c.size() && i < campos.size(); ++i)
+            if (!campos[i].empty() && v[campos[i]].empty()) v[campos[i]] = c[i];
+        const auto entero = [](const std::string& t, int* sale) {
+            char sobra = 0;
+            return std::sscanf(t.c_str(), "%d%c", sale, &sobra) == 1;
+        };
+        int minutos = 0, preguntas = 0;
+        if (minutosDe(v["hora"]) < 0 || !entero(v["minutos"], &minutos) || v["titulo"].empty() || (!v["preguntasMin"].empty() && !entero(v["preguntasMin"], &preguntas)))
             return llenar(traducir("oficio", "Línea %1: va como «09:30; 30; Quién habla; Título; Cargo; Sala»."), {std::to_string(n)});
+        if (!v["dia"].empty()) {
+            if (!diaValido(v["dia"])) return llenar(traducir("oficio", "Línea %1: %2"), {std::to_string(n), traducir("oficio", "El día va como 2026-05-14.")});
+            dia = v["dia"];
+        }
         if (dia.empty()) return traducir("oficio", "Falta el día: escribilo arriba de todo, como 2026-05-14.");
-        json una = {{"dia", dia}, {"hora", c[0]}, {"minutos", minutos}, {"quien", c[2]}, {"titulo", c[3]}, {"tipo", c[2].empty() ? "pausa" : "charla"}};
-        if (c.size() > 4) una["cargo"] = c[4];
-        if (c.size() > 5) una["sala"] = c[5];
+        const auto dicho = kTipoDicho.find(llana(v["tipo"]));
+        json una = {{"dia", dia}, {"hora", v["hora"]}, {"minutos", minutos}, {"preguntasMin", preguntas},
+                    {"tipo", dicho != kTipoDicho.end() ? dicho->second : tipoPorTitulo(v["titulo"], v["quien"])}};
+        for (const char* k : {"quien", "titulo", "cargo", "sala", "idioma", "contacto", "resumen"}) una[k] = v[k];
+        for (const char* k : {"distancia", "fija"}) una[k] = kSi.count(llana(v[k])) > 0;
         lista->push_back(std::move(una));
     }
     return {};
+}
+
+/// Los de un panel, uno por uno: «Ana Prado, Luis Sosa y Eva Lin».
+std::vector<std::string> nombresDe(const json& c) {
+    std::vector<std::string> salen;
+    std::string resto = texto(c, "quien");
+    const bool varios = resto.find(',') != std::string::npos || texto(c, "tipo") == "panel";
+    if (varios)
+        for (const char* junta : {" y ", " e ", " and ", " & "})
+            if (const auto p = resto.rfind(junta); p != std::string::npos) resto.replace(p, std::string(junta).size(), ",");
+    std::size_t desde = 0;
+    while (varios && desde <= resto.size()) {
+        const auto hasta = std::min(resto.find(',', desde), resto.size());
+        if (std::string uno = ba::app::oficio::recortar(resto.substr(desde, hasta - desde)); !uno.empty()) salen.push_back(std::move(uno));
+        desde = hasta + 1;
+    }
+    if (salen.empty() && !resto.empty()) salen.push_back(resto);
+    return salen;
+}
+
+/// La sala que se transmite, si se dijo y sigue en el programa. "" = no se sabe (o hay una sola).
+std::string salaQueSale(const json& d) {
+    const std::string dicha = texto(d, "salaAlAire");
+    for (const json& c : d["charlas"])
+        if (texto(c, "sala") == dicha) return dicha;
+    return {};
+}
+/// Si lo que pasa en la sala de esta charla es lo que se transmite y se graba.
+bool saleDeAca(const json& d, const json& c) {
+    const std::string sale = salaQueSale(d);
+    return sale.empty() || texto(c, "sala") == sale;
+}
+
+/// El nombre del evento: el que se escribió o, si no, el del proyecto (los de plantilla, no).
+std::string nombreDelEvento(const json& d) {
+    for (const char* k : {"evento", "proyecto"})
+        if (const std::string n = texto(d["papeles"], k); !n.empty() && n.find("‹") == std::string::npos) return n;
+    return {};
+}
+
+/// «jueves 15».
+std::string diaDicho(const std::string& dia) {
+    int a = 0, m = 0, d = 0;
+    if (std::sscanf(dia.c_str(), "%4d-%2d-%2d", &a, &m, &d) != 3 || m < 1 || m > 12) return dia;
+    static const int kMes[] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};
+    const int y = m < 3 ? a - 1 : a;
+    const std::string nombres[] = {traducir("oficio", "domingo"), traducir("oficio", "lunes"), traducir("oficio", "martes"), traducir("oficio", "miércoles"),
+                                   traducir("oficio", "jueves"), traducir("oficio", "viernes"), traducir("oficio", "sábado")};
+    return nombres[(y + y / 4 - y / 100 + y / 400 + kMes[m - 1] + d) % 7] + " " + std::to_string(d);
 }
 
 /// Un renglón de la cartelera: «09:30 | Título | Quién habla | estado» (plugins/cartelera).
@@ -260,37 +388,78 @@ std::string renglon(const std::string& a, const json& c, const std::string& esta
     return t + estado;
 }
 
-/// Lo que ocupa la imagen un auspiciante hasta ahora, si está puesto.
-void cerrarAuspicio(json& a, int64_t ahora) {
+/// Suma lo que lleva en la imagen un auspiciante, si está puesto, y sigue contando desde acá: si el
+/// programa se cierra de golpe se pierde lo de después de la última vez, y nada más.
+void sumarAuspicio(json& a, int64_t ahora) {
     const int64_t desde = numero(a, "desdeMs");
-    if (desde > 0) a["segundos"] = numero(a, "segundos") + std::max<int64_t>(0, ahora - desde) / 1000;
+    if (desde <= 0) return;
+    const int64_t seg = std::max<int64_t>(0, ahora - desde) / 1000;
+    a["segundos"] = numero(a, "segundos") + seg;
+    a["esteSeg"] = numero(a, "esteSeg") + seg;
+    a["desdeMs"] = desde + seg * 1000;
+}
+void cerrarAuspicio(json& a, int64_t ahora) {
+    if (numero(a, "desdeMs") <= 0) return;
+    sumarAuspicio(a, ahora);
+    if (!a.contains("apariciones") || !a["apariciones"].is_array()) a["apariciones"] = json::array();
+    if (a["apariciones"].size() < 2000) a["apariciones"].push_back({{"desdeMs", numero(a, "inicioMs")}, {"segundos", numero(a, "esteSeg")}});
     a["desdeMs"] = 0;
+    a["solo"] = false;
 }
 
 /// Su logo entra o sale de la imagen. Lo que ya está no se cuenta de nuevo.
 void ponerAuspicio(json& a, bool va, int64_t ahora) {
     if (!va) return cerrarAuspicio(a, ahora);
-    if (numero(a, "desdeMs") > 0) return;
+    if (numero(a, "desdeMs") > 0) return sumarAuspicio(a, ahora);
     a["veces"] = numero(a, "veces") + 1;
-    a["desdeMs"] = ahora;
+    a["desdeMs"] = a["inicioMs"] = ahora;
+    a["esteSeg"] = 0;
 }
 
-/// En qué segundo de la grabación arranca la charla.
-void anotarComienzo(json& c, const Momento& m) {
-    const bool graba = m.grabaDesdeMs > 0 && !m.grabaArchivo.empty();
-    c["grabaArchivo"] = graba ? m.grabaArchivo : std::string();
-    c["grabaDesdeSeg"] = graba ? std::max<int64_t>(0, m.ahoraMs - m.grabaDesdeMs) / 1000 : 0;
-    c["grabaHastaSeg"] = 0;
+/// Lo que quedó anotado de su video, en blanco: se tocó por error o no se hace.
+void olvidarVideo(json& c) {
+    c["grabaArchivo"] = c["separado"] = "";
+    c["grabaInicioMs"] = c["grabaDesdeSeg"] = c["grabaHastaSeg"] = c["vivoInicioMs"] = c["vivoDesdeSeg"] = 0;
+    c["partida"] = false;
 }
-void cerrar(json& c, const Momento& m) {
-    c["estado"] = "hecho";
-    c["terminoMs"] = m.ahoraMs;
-    if (m.grabaDesdeMs <= 0 || m.grabaArchivo.empty()) return; // se cortó la grabación: va hasta el final del archivo
-    if (texto(c, "grabaArchivo").empty()) {                    // se empezó a grabar con la charla en curso
+/// En qué segundo de la grabación y del vivo arranca la charla. Solo si `sale`: lo de la otra sala no está ahí.
+void anotarComienzo(json& c, const Momento& m, bool sale) {
+    olvidarVideo(c);
+    if (sale && m.transmiteDesdeMs > 0) {
+        c["vivoInicioMs"] = m.transmiteDesdeMs;
+        c["vivoDesdeSeg"] = std::max<int64_t>(0, m.ahoraMs - m.transmiteDesdeMs) / 1000;
+    }
+    if (!sale || m.grabaDesdeMs <= 0 || m.grabaArchivo.empty()) return;
+    c["grabaArchivo"] = m.grabaArchivo;
+    c["grabaInicioMs"] = m.grabaDesdeMs;
+    c["grabaDesdeSeg"] = std::max<int64_t>(0, m.ahoraMs - m.grabaDesdeMs) / 1000;
+}
+void anotarFinal(json& c, const Momento& m) {
+    if (numero(c, "vivoInicioMs") == 0 && m.transmiteDesdeMs > 0) c["vivoInicioMs"] = m.transmiteDesdeMs; // se salió con la charla en curso
+    const bool graba = m.grabaDesdeMs > 0 && !m.grabaArchivo.empty();
+    if (graba && texto(c, "grabaArchivo").empty()) { // se empezó a grabar con la charla en curso
         c["grabaArchivo"] = m.grabaArchivo;
+        c["grabaInicioMs"] = m.grabaDesdeMs;
         c["grabaDesdeSeg"] = 0;
     }
-    if (texto(c, "grabaArchivo") == m.grabaArchivo) c["grabaHastaSeg"] = std::max<int64_t>(0, m.ahoraMs - m.grabaDesdeMs) / 1000;
+    if (texto(c, "grabaArchivo").empty()) return;
+    if (graba && texto(c, "grabaArchivo") == m.grabaArchivo) c["grabaHastaSeg"] = std::max<int64_t>(0, m.ahoraMs - m.grabaDesdeMs) / 1000;
+    // Otra grabación (o ninguna): su video llega hasta donde se cortó la primera.
+    else c["partida"] = !graba || numero(c, "grabaInicioMs") != m.grabaDesdeMs;
+}
+void cerrar(json& c, const Momento& m, bool sale) {
+    c["estado"] = "hecho";
+    c["terminoMs"] = m.ahoraMs;
+    if (sale) anotarFinal(c, m);
+}
+
+/// Una que quedó sin terminar y ya es otro día (con seis horas de gracia, por si se cruza la medianoche).
+void cerrarLasDeAyer(json& charlas, const Momento& m) {
+    for (json& c : charlas)
+        if (texto(c, "estado") == "actual" && m.medianoche && m.medianoche(texto(c, "dia")) + kDia + 6 * 60 * kMinuto <= m.ahoraMs) {
+            c["estado"] = "hecho";
+            c["terminoMs"] = numero(c, "empezoMs") + duraMs(c);
+        }
 }
 
 std::string reloj(int64_t seg) {
@@ -299,17 +468,9 @@ std::string reloj(int64_t seg) {
     return b;
 }
 
-/// Los capítulos del video del día, como los lee YouTube: «0:00 Inicio», y uno por charla. Del último
-/// archivo que se grabó. YouTube pide tres o más, cada uno de diez segundos por lo menos; si no, "".
-std::string capitulos(const json& charlas) {
-    std::string archivo;
-    for (const json& c : charlas)
-        if (!texto(c, "grabaArchivo").empty()) archivo = texto(c, "grabaArchivo");
-    if (archivo.empty()) return {};
-    std::map<int64_t, std::string> marcas;
-    for (const json& c : charlas)
-        if (texto(c, "grabaArchivo") == archivo)
-            marcas[numero(c, "grabaDesdeSeg")] = texto(c, "titulo") + (texto(c, "quien").empty() ? "" : " - " + texto(c, "quien"));
+/// Los capítulos de un video, como los lee YouTube: «0:00 Inicio», y uno por charla. YouTube pide tres o
+/// más, cada uno de diez segundos por lo menos; si no alcanzan, sin texto.
+json capitulosDe(std::map<int64_t, std::string> marcas) {
     if (marcas.begin()->first < 10) { // el primero tiene que ser 0:00
         auto primera = marcas.extract(marcas.begin());
         primera.key() = 0;
@@ -329,13 +490,38 @@ std::string capitulos(const json& charlas) {
         antes = seg;
         ++cuantos;
     }
-    return cuantos >= 3 ? t : std::string();
+    return {{"marcas", cuantos}, {"texto", cuantos >= 3 ? t : std::string()}};
+}
+
+/// Los de cada día: contados desde que empezó el vivo y desde que empezó cada grabación
+/// [{dia, de: «vivo» | «grabacion», n, marcas, texto}]. Quien no dio permiso para su video va sin su nombre.
+json capitulos(const json& charlas) {
+    std::map<std::tuple<std::string, int, int64_t, std::string>, std::map<int64_t, std::string>> videos;
+    for (const json& c : charlas) {
+        const std::string estado = texto(c, "estado"), archivo = texto(c, "grabaArchivo");
+        if (estado != "hecho" && estado != "actual") continue;
+        const std::string que = texto(c, "titulo") + (texto(c, "quien").empty() || !cierto(c, "publicarVideo") ? "" : " - " + texto(c, "quien"));
+        if (const int64_t vivo = numero(c, "vivoInicioMs"); vivo > 0) videos[{texto(c, "dia"), 0, vivo, ""}][numero(c, "vivoDesdeSeg")] = que;
+        // Una grabación puede quedar en varios archivos: la cuenta es desde que se empezó a grabar.
+        const int64_t inicio = numero(c, "grabaInicioMs");
+        if (!archivo.empty()) videos[{texto(c, "dia"), 1, inicio, inicio > 0 ? "" : archivo}][numero(c, "grabaDesdeSeg")] = que;
+    }
+    json salen = json::array();
+    for (const auto& [clave, marcas] : videos) {
+        json uno = capitulosDe(marcas);
+        uno["dia"] = std::get<0>(clave);
+        uno["de"] = std::get<1>(clave) == 0 ? "vivo" : "grabacion";
+        uno["n"] = !salen.empty() && salen.back()["dia"] == uno["dia"] && salen.back()["de"] == uno["de"] ? salen.back()["n"].get<int>() + 1 : 1;
+        salen.push_back(std::move(uno));
+    }
+    return salen;
 }
 
 } // namespace
 
 json calcular(const json& datos, const Momento& m) {
     json d = base(datos);
+    cerrarLasDeAyer(d["charlas"], m);
     // De a minutos enteros: si no, con un atraso cambiaría (y se publicaría) a cada segundo.
     const int64_t ahora = m.ahoraMs / kMinuto * kMinuto;
     json& charlas = d["charlas"];
@@ -348,6 +534,12 @@ json calcular(const json& datos, const Momento& m) {
     };
     std::map<std::pair<std::string, std::string>, Fila> filas;
     json actuales = json::array();
+    const auto paso = [&](const std::string& dia) { return m.medianoche && m.medianoche(dia) + kDia <= m.ahoraMs; };
+    for (json& c : charlas) {
+        if (texto(c, "estado") != "actual") continue;
+        int64_t& libre = filas[{texto(c, "dia"), texto(c, "sala")}].libreMs; // una que se salteó espera a que termine la que está
+        libre = std::max({libre, numero(c, "empezoMs") + duraMs(c), ahora});
+    }
 
     for (json& c : charlas) {
         const std::string dia = texto(c, "dia"), sala = texto(c, "sala"), estado = texto(c, "estado");
@@ -357,7 +549,8 @@ json calcular(const json& datos, const Momento& m) {
         const int64_t finAnunciado = anunciada + numero(c, "minutos") * kMinuto;
         int64_t inicio = anunciada, fin = anunciada + duraMs(c), faltan = 0;
         if (f.resumen.is_null())
-            f.resumen = {{"dia", dia}, {"sala", sala}, {"atrasoMin", 0}, {"actual", ""}, {"sigue", ""}, {"finAnunciadoMs", 0}, {"finMs", 0}};
+            f.resumen = {{"dia", dia}, {"sala", sala}, {"atrasoMin", 0}, {"actual", ""}, {"sigue", ""}, {"finAnunciadoMs", 0}, {"finMs", 0},
+                         {"paso", paso(dia)}, {"hoy", !paso(dia) && medianoche <= m.ahoraMs}};
 
         if (estado == "hecho" || estado == "actual") {
             inicio = numero(c, "empezoMs", anunciada);
@@ -392,6 +585,7 @@ json calcular(const json& datos, const Momento& m) {
             }
             f.esperando = true;
         }
+        c["nombres"] = nombresDe(c);
         c["inicioMs"] = inicio;
         c["finMs"] = fin;
         c["horaEstimada"] = horaDe((inicio - medianoche) / kMinuto);
@@ -405,15 +599,18 @@ json calcular(const json& datos, const Momento& m) {
 
     d["filas"] = json::array();
     for (auto& [clave, f] : filas) d["filas"].push_back(std::move(f.resumen));
-    // La fila que lleva la ventana: la de la sala que se transmite, con una charla en curso o, si
-    // no, la primera de hoy en adelante a la que le quede algo.
+    // De cada sala, la fila que toca: con una charla en curso o, si no, la primera de hoy en adelante a la
+    // que le quede algo. `enCurso`, la de la sala que se transmite (sin saber cuál, la primera).
+    const std::string alAire = salaQueSale(d);
+    d["salaAlAire"] = alAire;
+    d["porSala"] = json::object();
     d["enCurso"] = nullptr;
-    const std::string alAire = texto(d, "salaAlAire");
     for (const bool conCharla : {true, false})
         for (const json& f : d["filas"]) {
-            if (!d["enCurso"].is_null() || (!alAire.empty() && texto(f, "sala") != alAire)) continue;
-            const bool paso = m.medianoche && m.medianoche(texto(f, "dia")) + kDia <= m.ahoraMs;
-            if (conCharla ? !texto(f, "actual").empty() : !texto(f, "sigue").empty() && !paso) d["enCurso"] = f;
+            if (conCharla ? texto(f, "actual").empty() : texto(f, "sigue").empty() || cierto(f, "paso")) continue;
+            const std::string sala = texto(f, "sala");
+            if (!d["porSala"].contains(sala)) d["porSala"][sala] = f;
+            if (d["enCurso"].is_null() && (alAire.empty() || sala == alAire)) d["enCurso"] = f;
         }
     d["capitulos"] = capitulos(charlas);
     d["actual"] = actuales.empty() ? json(nullptr) : actuales.front();
@@ -425,17 +622,30 @@ json calcular(const json& datos, const Momento& m) {
     return d;
 }
 
+/// Los auspiciantes a pantalla entera: los logos que ya están y el nombre de los que no lo mandaron.
+json auspiciantesEnPantalla(const json& d) {
+    const json& como = d["pantalla"];
+    std::string logos, nombres;
+    for (const json& a : d["auspiciantes"]) {
+        if (!texto(a, "logo").empty() && !texto(como, "carpetaLogos").empty()) logos += texto(como, "carpetaLogos") + "/" + texto(a, "logo") + "\n";
+        else nombres += texto(a, "nombre") + "\n";
+    }
+    return {{"titulo", traducir("oficio", "Con el apoyo de")}, {"logos", logos}, {"nombres", nombres},
+            {"tema", texto(como, "tema").empty() ? texto(como, "temaVentana") : texto(como, "tema")},
+            {"destacado", texto(como, "destacado")}, {"fondo", texto(como, "fondo")}};
+}
+
 json enPantalla(const json& d) {
     const json& como = d["pantalla"];
     const json* fila = d["enCurso"].is_object() ? &d["enCurso"] : nullptr;
-    if (const std::string sala = texto(como, "sala"); !sala.empty()) {
-        fila = nullptr;
-        for (const json& f : d["filas"]) // la de hoy en esa sala; si no quedan, ninguna
-            if (fila == nullptr && texto(f, "sala") == sala && (!texto(f, "actual").empty() || !texto(f, "sigue").empty())) fila = &f;
-    }
+    if (const std::string sala = texto(como, "sala"); !sala.empty()) // la de hoy en esa sala; si no quedan, ninguna
+        fila = d["porSala"].contains(sala) ? &d["porSala"][sala] : nullptr;
     if (fila == nullptr) return nullptr;
     const std::string sala = texto(*fila, "sala");
     std::string programa, ahora, despues, titulo = sala.empty() ? traducir("oficio", "Programa") : sala;
+    // Terminado el día se ve el que sigue: que no parezca el de hoy.
+    const std::string dia = diaDicho(texto(*fila, "dia"));
+    if (!cierto(*fila, "hoy")) titulo += ", " + dia;
     bool enPausa = false;
     for (const json& c : d["charlas"]) {
         if (!mismaFila(c, *fila)) continue;
@@ -452,11 +662,20 @@ json enPantalla(const json& d) {
     }
     const std::string tema = texto(como, "tema").empty() ? texto(como, "temaVentana") : texto(como, "tema");
     const json aspecto = {{"tema", tema}, {"destacado", texto(como, "destacado")}, {"fondo", texto(como, "fondo")}};
-    json todo = {{"titulo", titulo}, {"programa", programa}}, franja = {{"ahora", ahora}, {"despues", despues}};
+    std::string logos;
+    if (cierto(como, "apoyo") && !texto(como, "carpetaLogos").empty())
+        for (const json& a : d["auspiciantes"])
+            if (!texto(a, "logo").empty()) logos += texto(como, "carpetaLogos") + "/" + texto(a, "logo") + "\n";
+    const std::string evento = nombreDelEvento(d);
+    json todo = {{"titulo", titulo}, {"programa", programa}, {"cuantas", numero(como, "cuantas", 7)}, {"evento", evento.empty() ? dia : evento + ", " + dia},
+                 {"mas", traducir("oficio", "y %1 más")}, {"logos", logos}, {"apoyo", logos.empty() ? "" : traducir("oficio", "Con el apoyo de")}};
+    json franja = {{"ahora", ahora}, {"despues", despues}};
     todo.update(aspecto);
     franja.update(aspecto);
     return {{"programa", std::move(todo)}, {"ahora", std::move(franja)}};
 }
+
+std::vector<std::string> cargosDe(const json& charla) { return ba::app::oficio::columnas(texto(charla, "cargo")); }
 
 json publico(const json& datos, const Momento& m) {
     const json d = calcular(datos, m);
@@ -486,6 +705,7 @@ json publico(const json& datos, const Momento& m) {
 json aplicar(const json& datos, const std::string& accion, const json& pedido, const Momento& m) {
     json d = base(datos);
     json& charlas = d["charlas"];
+    cerrarLasDeAyer(charlas, m);
     json& auspiciantes = d["auspiciantes"];
     const json args = pedido.is_object() ? pedido : json::object();
     std::string id, nota;
@@ -508,6 +728,10 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
             if (const std::string e = lista[i].is_object() ? agregar(charlas, lista[i], &id) : traducir("oficio", "Falta el título."); !e.empty())
                 return error(llenar(traducir("oficio", "Charla %1: %2"), {std::to_string(i + 1), e}));
         id.clear();
+        std::string pausas;
+        for (const json& c : lista)
+            if (esPausa(c)) pausas += (pausas.empty() ? "" : ", ") + texto(c, "titulo");
+        nota = pausas.empty() ? traducir("oficio", "Ningún renglón quedó como pausa.") : llenar(traducir("oficio", "Quedaron como pausa: %1."), {pausas});
     } else if (accion == "cambiar") {
         json* c = buscar(charlas, texto(args, "id"));
         if (c == nullptr) return noEsta();
@@ -528,20 +752,26 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         json* c = cual(charlas, args, "pendiente");
         if (c == nullptr) return noEsta();
         if (texto(*c, "estado") == "actual") return error(traducir("oficio", "Esa charla ya empezó."));
+        const bool sale = saleDeAca(d, *c);
+        (*c)["cerroA"] = "";
         for (json& otra : charlas)
-            if (texto(otra, "estado") == "actual" && texto(otra, "sala") == texto(*c, "sala"))
-                cerrar(otra, m);
+            if (texto(otra, "estado") == "actual" && texto(otra, "sala") == texto(*c, "sala")) {
+                cerrar(otra, m, sale);
+                (*c)["cerroA"] = otra["id"];
+            }
         id = texto(*c, "id");
         (*c)["estado"] = "actual";
         (*c)["empezoMs"] = m.ahoraMs;
         (*c)["terminoMs"] = 0;
-        anotarComienzo(*c, m);
+        anotarComienzo(*c, m, sale);
+        if (sale) d["habla"] = "";
         d["avisos"].erase(texto(*c, "sala")); // era para quien hablaba antes
     } else if (accion == "terminar") {
         json* c = cual(charlas, args, "actual");
         if (c == nullptr || texto(*c, "estado") != "actual") return error(traducir("oficio", "No hay ninguna charla en curso."));
         id = texto(*c, "id");
-        cerrar(*c, m);
+        cerrar(*c, m, saleDeAca(d, *c));
+        if (saleDeAca(d, *c)) d["habla"] = "";
         d["avisos"].erase(texto(*c, "sala"));
     } else if (accion == "volver") { // se tocó por error
         json* c = buscar(charlas, texto(args, "id"));
@@ -552,9 +782,19 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
                 if (texto(otra, "estado") == "actual" && texto(otra, "sala") == texto(*c, "sala"))
                     return error(traducir("oficio", "Hay otra charla en curso en esa sala."));
             (*c)["estado"] = "actual";
+            (*c)["grabaHastaSeg"] = 0;
+            (*c)["partida"] = false;
         } else {
+            // Al empezar terminó la que estaba en la sala: también vuelve.
+            if (json* antes = buscar(charlas, texto(*c, "cerroA")); antes != nullptr && texto(*c, "estado") == "actual" && texto(*antes, "estado") == "hecho" &&
+                                                                    numero(*antes, "terminoMs") == numero(*c, "empezoMs")) {
+                (*antes)["estado"] = "actual";
+                (*antes)["terminoMs"] = (*antes)["grabaHastaSeg"] = 0;
+                (*antes)["partida"] = false;
+            }
             (*c)["estado"] = "pendiente";
             (*c)["empezoMs"] = 0;
+            olvidarVideo(*c);
         }
         (*c)["terminoMs"] = 0;
     } else if (accion == "cancelar") {
@@ -563,6 +803,7 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         if (texto(*c, "estado") == "actual") return error(traducir("oficio", "Está en curso: terminala primero."));
         id = texto(*c, "id");
         (*c)["estado"] = "cancelada";
+        olvidarVideo(*c);
     } else if (accion == "sumar") {
         json* c = cual(charlas, args, "actual");
         if (c == nullptr) return error(traducir("oficio", "No hay ninguna charla en curso."));
@@ -601,15 +842,55 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         for (json& c : charlas)
             if (texto(c, "estado") == "pendiente") c["recorteMin"] = 0;
     } else if (accion == "al_aire") { // la sala que se transmite: de ahí sale el nombre en pantalla
+        const std::string antes = salaQueSale(d);
         d["salaAlAire"] = texto(args, "sala");
+        const std::string sale = salaQueSale(d);
+        if (sale != antes) {
+            d["habla"] = "";
+            for (json& c : charlas) { // lo que se graba pasa a ser de la otra sala
+                if (texto(c, "estado") != "actual" || sale.empty()) continue;
+                if (texto(c, "sala") != sale) {
+                    anotarFinal(c, m);
+                    if (!cierto(c, "partida") && numero(c, "grabaHastaSeg") <= numero(c, "grabaDesdeSeg")) olvidarVideo(c);
+                } else if (texto(c, "grabaArchivo").empty()) anotarComienzo(c, m, true);
+            }
+        }
+    } else if (accion == "habla") { // en un panel, de quién es el nombre en pantalla
+        const std::string quien = ba::app::oficio::recortar(texto(args, "nombre"));
+        bool esta = quien.empty();
+        for (const json& c : charlas) {
+            const auto nombres = nombresDe(c);
+            esta = esta || (texto(c, "estado") == "actual" && saleDeAca(d, c) && std::find(nombres.begin(), nombres.end(), quien) != nombres.end());
+        }
+        if (!esta) return error(traducir("oficio", "Esa persona no está en la charla en curso."));
+        d["habla"] = quien;
     } else if (accion == "pantalla" || accion == "papeles") { // cómo se ve la cartelera; quién firma los certificados
         json& de = d[accion];
         for (auto& [clave, valor] : de.items()) {
             if (!args.contains(clave)) continue;
+            if (valor.is_boolean()) {
+                valor = cierto(args, clave.c_str());
+                continue;
+            }
+            if (valor.is_number()) {
+                valor = std::clamp<int64_t>(numero(args, clave.c_str(), 7), 2, 10); // cuántas se ven
+                continue;
+            }
             const std::string v = ba::app::oficio::recortar(texto(args, clave.c_str()));
             if ((clave == "destacado" || clave == "fondo") && !v.empty() && !esColor(v)) return error(traducir("oficio", "El color va como #ff8261."));
             valor = v;
         }
+        if (accion == "pantalla" && !texto(de, "fondo").empty() && llana(texto(de, "fondo")) == llana(texto(de, "destacado")))
+            return error(traducir("oficio", "El color destacado y el de fondo no pueden ser el mismo: la charla en curso no se distinguiría."));
+    } else if (accion == "pedir") { // lo que hace la ventana, pedido desde otro lado
+        const std::string que = texto(args, "que");
+        if (que != "separar_videos" && que != "guardar_cuenta") return error(traducir("oficio", "Eso no se puede pedir."));
+        if (que == "guardar_cuenta" && d["auspiciantes"].empty()) return error(traducir("oficio", "No hay auspiciantes."));
+        if (que == "separar_videos" && std::none_of(charlas.begin(), charlas.end(), [](const json& c) {
+                return texto(c, "estado") == "hecho" && texto(c, "tipo") != "pausa" && !texto(c, "grabaArchivo").empty() && texto(c, "separado").empty();
+            }))
+            return error(traducir("oficio", "No hay ninguna charla grabada para separar."));
+        d["pedido"] = {{"que", que}, {"ms", m.ahoraMs}};
     } else if (accion == "avisar") { // un mensaje en el reloj de quien habla
         const json hoy = calcular(d, m);
         const std::string sala = args.contains("sala") ? texto(args, "sala") : hoy["enCurso"].is_object() ? texto(hoy["enCurso"], "sala") : texto(d, "salaAlAire");
@@ -647,10 +928,33 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         if (a == nullptr) return error(traducir("oficio", "No encontré ese auspiciante."));
         id = texto(*a, "id");
         ponerAuspicio(*a, args.contains("puesto") ? cierto(args, "puesto") : numero(*a, "desdeMs") <= 0, m.ahoraMs);
-    } else if (accion == "auspicio_escena") { // la escena que ve el público; vacía, ninguna
-        const std::string escena = texto(args, "escena");
+    } else if (accion == "auspicio_escena") { // la escena que ve el público; vacía, ninguna. Solo cuenta lo que sale en vivo
+        const std::string escena = m.transmiteDesdeMs > 0 ? texto(args, "escena") : std::string();
+        const bool programa = !escena.empty() && cierto(d["pantalla"], "apoyo") && escena == texto(d["pantalla"], "escena");
+        for (json& a : auspiciantes) {
+            const std::string suya = texto(a, "escena");
+            if (!escena.empty() && (suya == escena || (programa && !texto(a, "logo").empty()))) {
+                if (numero(a, "desdeMs") <= 0) a["solo"] = true;
+                ponerAuspicio(a, true, m.ahoraMs);
+            } else if (!suya.empty() || cierto(a, "solo")) {
+                cerrarAuspicio(a, m.ahoraMs);
+            } else {
+                sumarAuspicio(a, m.ahoraMs);
+            }
+        }
+    } else if (accion == "auspicio_corte") { // terminó el vivo o se abre el programa: no queda ninguno contando
+        for (json& a : auspiciantes) {
+            if (cierto(args, "alAbrir") && numero(a, "desdeMs") > 0) a["desdeMs"] = m.ahoraMs; // el rato apagado no se vio
+            cerrarAuspicio(a, m.ahoraMs);
+        }
+    } else if (accion == "auspicio_cero") {
+        id = texto(args, "id");
+        if (!id.empty() && buscar(auspiciantes, id) == nullptr) return error(traducir("oficio", "No encontré ese auspiciante."));
         for (json& a : auspiciantes)
-            if (const std::string suya = texto(a, "escena"); !suya.empty()) ponerAuspicio(a, suya == escena, m.ahoraMs);
+            if (id.empty() || texto(a, "id") == id) {
+                a["veces"] = a["segundos"] = a["desdeMs"] = 0;
+                a["apariciones"] = json::array();
+            }
     } else {
         return error(llenar(traducir("oficio", "No conozco la acción «%1»."), {accion}));
     }
@@ -665,10 +969,27 @@ json archivo(const json& datos, const std::string& cual, const Momento& m) {
     const json d = calcular(datos, m);
     std::string t;
     if (cual == "auspiciantes") {
-        for (const json& a : d["auspiciantes"])
-            t += llenar(traducir("oficio", "%1: %2 veces, %3 en pantalla"),
-                        {texto(a, "nombre"), std::to_string(numero(a, "veces")), reloj(numero(a, "total"))}) + "\n";
-        return t.empty() ? json(nullptr) : json{{"nombre", "auspiciantes.txt"}, {"texto", t}};
+        if (d["auspiciantes"].empty()) return nullptr;
+        std::set<std::string> dias;
+        for (const json& c : d["charlas"]) dias.insert(texto(c, "dia"));
+        const auto cuando = [&](int64_t ms) {
+            for (const std::string& dia : dias)
+                if (const int64_t desde = m.medianoche ? m.medianoche(dia) : 0; ms >= desde && ms < desde + kDia) return dia + "  " + horaDe((ms - desde) / kMinuto);
+            return std::string("-");
+        };
+        if (const std::string evento = nombreDelEvento(d); !evento.empty()) t += evento + "\n";
+        if (!dias.empty()) t += *dias.begin() + (dias.size() > 1 ? " / " + *dias.rbegin() : "") + "\n";
+        for (const json& a : d["auspiciantes"]) {
+            t += "\n" + llenar(traducir("oficio", "%1: %2 veces, %3 en pantalla"), {texto(a, "nombre"), std::to_string(numero(a, "veces")), reloj(numero(a, "total"))}) + "\n";
+            for (const json& v : a.value("apariciones", json::array())) t += "  " + cuando(numero(v, "desdeMs")) + "  " + reloj(numero(v, "segundos")) + "\n";
+        }
+        return {{"nombre", "auspiciantes.txt"}, {"texto", t}};
+    }
+    if (cual == "capitulos") {
+        for (const json& v : d["capitulos"])
+            if (!texto(v, "texto").empty())
+                t += texto(v, "dia") + ", " + (texto(v, "de") == "vivo" ? traducir("oficio", "el vivo") : llenar(traducir("oficio", "grabación %1"), {std::to_string(numero(v, "n"))})) + "\n" + texto(v, "texto") + "\n";
+        return t.empty() ? json(nullptr) : json{{"nombre", "capitulos.txt"}, {"texto", t}};
     }
     if (cual == "cortes") {
         for (const json& c : d["charlas"]) {
@@ -694,36 +1015,42 @@ json acciones() {
         {"resumen", traducir("oficio", "lo que lee el público")}, {"idioma", traducir("oficio", "en qué idioma habla")},
         {"documento", traducir("oficio", "el id de su presentación")}, {"publicarDocumento", traducir("oficio", "true solo con el permiso del orador")},
         {"publicarVideo", traducir("oficio", "true solo con el permiso del orador")}, {"laminas", "falta | recibida | probada | sin"}, {"video", traducir("oficio", "el enlace al video de la charla")},
-        {"contacto", traducir("oficio", "privado")}, {"nota", traducir("oficio", "privado")}};
+        {"llego", traducir("oficio", "true cuando ya está en la sala")}, {"contacto", traducir("oficio", "privado")}, {"nota", traducir("oficio", "privado")}};
     json conId = ficha;
     conId["id"] = charla;
     return json::array({
         una("agregar", traducir("oficio", "Suma una charla o una pausa. Sin hora, va después de la última de su sala."), ficha),
         una("cargar", traducir("oficio", "Carga el programa entero de una vez."),
             {{"charlas", traducir("oficio", "una lista con los campos de agregar")},
-             {"texto", traducir("oficio", "o una por línea: hora; minutos; quién habla; título; cargo; sala. Una línea con la fecha dice el día")}, {"dia", "YYYY-MM-DD"}, {"reemplazar", traducir("oficio", "true borra el programa de antes")}}),
+             {"texto", traducir("oficio", "o una por línea: hora; minutos; quién habla; título; cargo; sala. Una línea con la fecha dice el día. Con encabezados puede traer también preguntas, idioma, a distancia, fija, contacto, resumen y qué es")}, {"dia", "YYYY-MM-DD"}, {"reemplazar", traducir("oficio", "true borra el programa de antes")}}),
         una("cambiar", traducir("oficio", "Cambia algo de una charla."), conId),
         una("quitar", traducir("oficio", "La saca del programa."), {{"id", charla}}),
         una("mover", traducir("oficio", "La cambia de lugar con la de al lado."), {{"id", charla}, {"pasos", "-1 | 1"}}),
         una("empezar", traducir("oficio", "Arranca su reloj y termina la que estaba en esa sala. Sin id, la que sigue."), {{"id", charla}, {"sala", sala}}),
         una("terminar", traducir("oficio", "Termina la charla en curso."), {{"id", charla}, {"sala", sala}}),
-        una("volver", traducir("oficio", "Deshace un «empezar» o un «terminar» tocado por error."), {{"id", charla}}),
+        una("volver", traducir("oficio", "Deshace un «empezar», un «terminar» o un «cancelar» tocado por error."), {{"id", charla}}),
         una("cancelar", traducir("oficio", "La deja en el programa como cancelada."), {{"id", charla}}),
         una("sumar", traducir("oficio", "Le da minutos a la charla en curso, o le saca con un número negativo."), {{"id", charla}, {"minutos", "5"}}),
         una("recuperar", traducir("oficio", "Acorta las preguntas de las que vienen para recuperar el atraso."),
             {{"sala", sala}, {"dia", "YYYY-MM-DD"}, {"minutos", traducir("oficio", "sin esto, todo el atraso")}}),
         una("soltar", traducir("oficio", "Devuelve los minutos que sacó recuperar."), json::object()),
         una("al_aire", traducir("oficio", "Con dos salas a la vez, cuál se transmite: de ahí sale el nombre en pantalla."), {{"sala", sala}}),
+        una("habla", traducir("oficio", "En un panel, pone en pantalla el nombre de quien tiene la palabra. Vacío, lo saca."), {{"nombre", traducir("oficio", "como está en el programa")}}),
         una("pantalla", traducir("oficio", "Cómo se ve la cartelera (el programa en la imagen): su tema, sus colores y de qué sala es. Vacío, como la ventana."),
-            {{"tema", "escenario | auditorio | neon | papel"}, {"destacado", "#ff8261"}, {"fondo", "#05262c"}, {"sala", sala}}),
+            {{"tema", "escenario | auditorio | neon | papel"}, {"destacado", "#ff8261"}, {"fondo", "#05262c"}, {"sala", sala}, {"cuantas", "2 a 10"},
+             {"apoyo", traducir("oficio", "true para sumar abajo los logos de los auspiciantes")}, {"escena", traducir("oficio", "cuál es la escena del programa: sale sola en las pausas")}}),
         una("papeles", traducir("oficio", "Lo que dicen las credenciales y los certificados."),
-            {{"evento", traducir("oficio", "el nombre del evento")}, {"firma", traducir("oficio", "quién firma los certificados")}, {"cargo", ""}, {"logo", traducir("oficio", "un PNG o JPG de esta computadora")}}),
+            {{"evento", traducir("oficio", "el nombre del evento")}, {"firma", traducir("oficio", "quién firma los certificados")}, {"cargo", ""}, {"logo", traducir("oficio", "un PNG o JPG de esta computadora")},
+             {"detalle", traducir("oficio", "un renglón más en el certificado: horas o modalidad")}, {"medida", "chica | mediana | grande"}, {"hoja", "a4 | carta"},
+             {"apoyo", traducir("oficio", "true para sumar abajo los logos de los auspiciantes")}}),
+        una("pedir", traducir("oficio", "Le pide a la ventana que separe el video de cada charla grabada o que guarde la cuenta de los auspiciantes en la carpeta del evento."), {{"que", "separar_videos | guardar_cuenta"}}),
         una("avisar", traducir("oficio", "Muestra un mensaje corto en el reloj del orador. Lo puede leer cualquiera que abra el reloj. Vacío, lo saca."), {{"sala", sala}, {"texto", traducir("oficio", "pocas palabras")}}),
         una("prueba", traducir("oficio", "Anota cómo salió la prueba con un orador."), {{"id", charla}, {"prueba", "ok | problema | pendiente"}, {"nota", traducir("oficio", "privado")}}),
         una("auspiciante", traducir("oficio", "Suma o cambia un auspiciante."), {{"id", traducir("oficio", "solo para cambiarlo")}, {"nombre", ""}, {"enlace", ""}, {"logo", ""},
              {"escena", traducir("oficio", "la escena donde se ve su logo: con eso se cuenta solo")}}),
         una("auspiciante_quitar", traducir("oficio", "Saca un auspiciante."), {{"id", ""}}),
         una("auspicio", traducir("oficio", "Anota que su logo entró o salió de pantalla, para contar veces y tiempo."), {{"id", ""}, {"puesto", "true | false"}}),
+        una("auspicio_cero", traducir("oficio", "Pone su cuenta en cero, después de los ensayos. Sin id, la de todos."), {{"id", ""}}),
     });
 }
 
@@ -734,7 +1061,7 @@ namespace ba::app::oficio {
 namespace {
 namespace ag = ba::oficio::agenda;
 
-ag::Momento momento(const Momento& m) { return {m.ahoraMs, m.medianoche, m.grabaDesdeMs, m.grabaArchivo}; }
+ag::Momento momento(const Momento& m) { return {m.ahoraMs, m.medianoche, m.grabaDesdeMs, m.grabaArchivo, m.transmiteDesdeMs}; }
 
 json vacio() { return {{"charlas", json::array()}, {"auspiciantes", json::array()}, {"salaAlAire", ""}, {"nota", ""}}; }
 
@@ -765,6 +1092,15 @@ json nombreEnPantalla(const json& v) {
     }
     if (!hubo) return json::array(); // todavía no empezó: el gráfico es de quien lo esté usando
     if (habla == nullptr || texto(*habla, "quien").empty()) return json::array({{{"ocultar", "zocalo"}}});
+    const json& nombres = (*habla)["nombres"];
+    if (nombres.size() > 1) { // un panel: de a uno, y ninguno hasta que se elige
+        const std::string quien = texto(p, "habla");
+        const auto donde = std::find(nombres.begin(), nombres.end(), quien);
+        if (quien.empty() || donde == nombres.end()) return json::array({{{"ocultar", "zocalo"}}});
+        const std::vector<std::string> cargos = ag::cargosDe(*habla);
+        const auto i = static_cast<std::size_t>(donde - nombres.begin());
+        return json::array({{{"grafico", "zocalo"}, {"valores", {{"nombre", quien}, {"cargo", cargos.size() == nombres.size() ? cargos[i] : texto(*habla, "titulo")}}}}});
+    }
     const std::string cargo = texto(*habla, "cargo");
     return json::array({{{"grafico", "zocalo"}, {"valores", {{"nombre", texto(*habla, "quien")}, {"cargo", cargo.empty() ? texto(*habla, "titulo") : cargo}}}}});
 }
@@ -774,6 +1110,7 @@ json rotulos(const json& v) {
     json r = nombreEnPantalla(v);
     if (const json p = ag::enPantalla(v["privado"]); p.is_object())
         for (const char* k : {"programa", "ahora"}) r.push_back({{"grafico", std::string("plugin-cartelera-") + k}, {"valores", p[k]}});
+    if (!v["privado"]["auspiciantes"].empty()) r.push_back({{"grafico", "plugin-cartelera-auspiciantes"}, {"valores", ag::auspiciantesEnPantalla(v["privado"])}});
     return r;
 }
 

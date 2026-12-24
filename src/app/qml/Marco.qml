@@ -125,6 +125,10 @@ ApplicationWindow {
     }
     /// Cómo transmite el oficio (los datos que pide controls/DialogoTransmitir.qml).
     property var transmision: ({})
+    /// Lo que falta confirmar para transmitir: el programa no deja salir nada mientras tanto, se pida
+    /// desde esta ventana, desde «Salidas» o por el asistente.
+    readonly property string faltaParaSalir: transmision.falta || ""
+    onFaltaParaSalirChanged: Studio.emision.exigirParaSalirUi(faltaParaSalir)
     /// Algún destino se cortó y está volviendo a conectar.
     readonly property bool reconectando: Studio.aire.reconnecting || Array.from(Studio.emision.destinos).some(d => d.activo && d.reconectando)
     /// La ventana «Salir en vivo»: para empezar y, ya en vivo, para ver cómo va y terminar.
@@ -139,6 +143,7 @@ ApplicationWindow {
         confirm({
             title: qsTr("¿Terminar la transmisión?"),
             text: qsTr("Se corta en todos los destinos y los vivos quedan cerrados: no se pueden retomar.")
+                  + (streamDlg.retardo > 0 ? " " + qsTr("Lo de los últimos %1 s todavía no salió: si importa, esperá ese rato.").arg(streamDlg.retardo) : "")
                   + (Studio.aire.recording ? " " + qsTr("La grabación sigue.") : ""),
             accept: qsTr("Terminar"),
             reject: qsTr("Cancelar"),

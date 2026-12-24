@@ -36,8 +36,14 @@ con cinco ventanas. {{corto}} las junta en una, y el guion te dice qué sigue.
 | **Webinar** | Online, con inscriptos |
 | **Lanzamiento** | Video, anuncio y prensa |
 
-Seis pasos te llevan desde las presentaciones hasta la grabación: preparar, difundir, oradores, en vivo, preguntas
+Seis pasos te llevan desde las presentaciones hasta la grabación: preparar, difundir, oradores, recibir, preguntas
 y terminar.
+
+- **Pegás la planilla y tenés el programa.** Por día y por sala. Si algo se atrasa, las horas se corrigen solas en la
+  página, en el reloj del orador y en la pantalla.
+- **La puerta, desde un teléfono.** Se busca a cada uno por su nombre y se ve cuántos lugares quedan.
+- **Credenciales y certificados en PDF.** Para la lista, para los oradores y para quien miró a distancia.
+- **Un video por charla.** Separado de la grabación del día, y los capítulos listos para YouTube.
 
 Cuatro temas cambian todo el aspecto con un clic: Escenario, Auditorio, Neón y Papel.
 

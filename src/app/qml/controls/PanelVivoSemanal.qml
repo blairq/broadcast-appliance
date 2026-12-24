@@ -2,19 +2,20 @@
 // una fecha única con enlace privado (un casamiento, una despedida). La cuenta la hace VivoSemanal.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQml.Models
 import BA
 
 Flickable {
     id: pv
-    contentHeight: hoja.implicitHeight + 28
+    contentHeight: (vivo.elegido ? hoja.implicitHeight : 240) + 28
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar { }
 
     readonly property bool semanal: vivo.tipo === "semana"
-    readonly property var proxima: { vivo.diaSemana; vivo.hora; vivo.minuto; vivo.fecha; vivo.tipo; return vivo.proxima() }
+    readonly property var proxima: { vivo.horarios; vivo.hora; vivo.minuto; vivo.fecha; vivo.tipo; vivo.idVivo; if (vivo.vivos) vivo.vivos.porSalida; return vivo.proxima() }
     readonly property bool alDia: { proxima; vivo.cuando; vivo.idVivo; if (vivo.vivos) vivo.vivos.porSalida; return vivo.alDia() }
     readonly property var cuentas: vivo.vivos ? vivo.vivos.cuentasPor[vivo.plataforma] : null
     /// {cuenta: conectada}, al día con las filas del modelo.
@@ -32,20 +33,41 @@ Flickable {
         }
     }
 
+    /// La de hoy ya se transmitió y se cerró.
+    readonly property bool yaFue: { vivo.idVivo; if (vivo.vivos) vivo.vivos.porSalida; return vivo.yaFue() }
+
+    /// Lo que había al abrir el panel. Lo que se escribe creyendo que era de la otra clase pasa a ella y
+    /// no queda en esta: el nombre de un casamiento no puede ser el de todas las semanas.
+    property var antes: ({ nombre: "", descripcion: "" })
+    function recordar() { antes = { nombre: vivo.nombre, descripcion: vivo.descripcion } }
     function cambiarTipo(t) {
-        vivo.guardar()
+        const escrito = { nombre: nombre.text, descripcion: descripcion.text }, eran = antes
+        if (vivo.elegido) {
+            vivo.nombre = eran.nombre; vivo.descripcion = eran.descripcion
+            vivo.guardar()
+        }
         Studio.uiGuardar("vivo.tipo", t)
         vivo.leer()
-        vivo.guardar()
+        if (escrito.nombre !== eran.nombre) vivo.nombre = escrito.nombre
+        if (escrito.descripcion !== eran.descripcion) vivo.descripcion = escrito.descripcion
         vivo.error = ""
         ponerCampos()
+        vivo.guardar()
+        recordar()
     }
+    onVisibleChanged: if (visible) { vivo.leer(); ponerCampos(); recordar() }
     function ponerCampos() {
         nombre.text = vivo.nombre
         descripcion.text = vivo.descripcion
         const f = pv.semanal ? null : vivo.proxima()
         const d = f || new Date()
         dia.currentIndex = d.getDate() - 1; mes.currentIndex = d.getMonth()
+        // La fecha que se ve es la que vale, también si nadie la tocó.
+        if (!pv.semanal && vivo.fecha === "") ponerFecha()
+    }
+    function ponerHorario(i, cambios) {
+        vivo.horarios = vivo.horarios.map((h, k) => k === i ? Object.assign({}, h, cambios) : h)
+        vivo.guardar()
     }
     /// El día elegido, este año o el que viene.
     function ponerFecha() {
@@ -60,7 +82,7 @@ Flickable {
 
     VivoSemanal {
         id: vivo
-        Component.onCompleted: pv.ponerCampos()
+        Component.onCompleted: { pv.ponerCampos(); pv.recordar() }
         // La ventana pregunta antes de salir en público según de qué celebración se trata.
         onGuardado: { const w = ApplicationWindow.window; if (w && w.cambioElVivo) w.cambioElVivo() }
     }
@@ -68,8 +90,41 @@ Flickable {
     component Rotulo: Text { Layout.fillWidth: true; color: Theme.textDim; wrapMode: Text.WordWrap; font { family: Theme.font; pixelSize: 13 } }
     component Aviso: Text { Layout.fillWidth: true; color: Theme.warn; wrapMode: Text.WordWrap; font { family: Theme.font; pixelSize: 14 } }
 
+    FileDialog {
+        id: elegirImagen
+        title: qsTr("La imagen del video")
+        nameFilters: [qsTr("Imágenes") + " (*.png *.jpg *.jpeg)"]
+        onAccepted: { vivo.imagen = rutas.ruta(selectedFile); vivo.guardar() }
+    }
+    Rutas { id: rutas }
+
+    // Primero se dice de cuál se trata: hasta entonces no se guarda nada.
+    ColumnLayout {
+        visible: !vivo.elegido
+        x: 14; y: 14
+        width: pv.width - 28
+        spacing: 12
+        Text {
+            Layout.fillWidth: true; wrapMode: Text.WordWrap
+            text: qsTr("¿Qué celebración es esta?")
+            color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.Bold }
+        }
+        Repeater {
+            model: [["semana", qsTr("La de todas las semanas"), qsTr("El vivo se arma con la fecha que toca, en el canal de siempre.")],
+                    ["fecha", qsTr("Una fecha única"), qsTr("Un casamiento, una despedida o un bautismo. Entra solo quien recibe el enlace, también en la página.")]]
+            ColumnLayout {
+                id: clase
+                required property var modelData
+                Layout.fillWidth: true; spacing: 4
+                GlassButton { implicitHeight: 46; letra: 15; text: clase.modelData[1]; onClicked: pv.cambiarTipo(clase.modelData[0]) }
+                Rotulo { text: clase.modelData[2] }
+            }
+        }
+    }
+
     ColumnLayout {
         id: hoja
+        visible: vivo.elegido
         x: 14; y: 14
         width: pv.width - 28
         spacing: 10
@@ -90,26 +145,18 @@ Flickable {
             Layout.fillWidth: true
             font { family: Theme.font; pixelSize: 15 }
             Accessible.name: qsTr("Nombre")
-            placeholderText: pv.semanal ? qsTr("Celebración del domingo") : qsTr("Casamiento de Ana y Luis")
+            placeholderText: pv.semanal ? qsTr("Celebración de la semana") : qsTr("Casamiento de Ana y Luis")
             onTextEdited: vivo.nombre = text
             onEditingFinished: vivo.guardar()
         }
         GridLayout {
             Layout.fillWidth: true
             columns: 4; columnSpacing: 8; rowSpacing: 4
+            visible: !pv.semanal
             Rotulo { Layout.columnSpan: 2; text: qsTr("Día") }
             Rotulo { Layout.columnSpan: 2; text: qsTr("Hora en que empieza") }
             ComboBox {
-                visible: pv.semanal
-                Layout.columnSpan: 2; Layout.fillWidth: true
-                Accessible.name: qsTr("Día de la semana")
-                model: [0, 1, 2, 3, 4, 5, 6].map(i => Qt.locale().standaloneDayName(i, Locale.LongFormat))
-                currentIndex: vivo.diaSemana
-                onActivated: { vivo.diaSemana = currentIndex; vivo.guardar() }
-            }
-            ComboBox {
                 id: dia
-                visible: !pv.semanal
                 Layout.preferredWidth: 70
                 Accessible.name: qsTr("Día del mes")
                 model: Array.from({ length: 31 }, (_, i) => i + 1)
@@ -117,7 +164,6 @@ Flickable {
             }
             ComboBox {
                 id: mes
-                visible: !pv.semanal
                 Layout.fillWidth: true
                 Accessible.name: qsTr("Mes")
                 model: Array.from({ length: 12 }, (_, i) => Qt.locale().standaloneMonthName(i, Locale.LongFormat))
@@ -137,6 +183,44 @@ Flickable {
                 currentIndex: Math.round(vivo.minuto / 5) % 12
                 onActivated: { vivo.minuto = currentIndex * 5; vivo.guardar() }
             }
+        }
+        Rotulo { visible: pv.semanal; text: qsTr("Los horarios de siempre") }
+        Repeater {
+            model: pv.semanal ? vivo.horarios.length : 0
+            delegate: RowLayout {
+                id: horario
+                required property int index
+                readonly property var h: vivo.horarios[index] || ({ dia: 0, hora: 10, minuto: 0 })
+                Layout.fillWidth: true; spacing: 8
+                ComboBox {
+                    Layout.fillWidth: true
+                    Accessible.name: qsTr("Día de la semana")
+                    model: [0, 1, 2, 3, 4, 5, 6].map(i => Qt.locale().standaloneDayName(i, Locale.LongFormat))
+                    currentIndex: horario.h.dia
+                    onActivated: pv.ponerHorario(horario.index, { dia: currentIndex })
+                }
+                ComboBox {
+                    Layout.preferredWidth: 80
+                    Accessible.name: qsTr("Hora")
+                    model: Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"))
+                    currentIndex: horario.h.hora
+                    onActivated: pv.ponerHorario(horario.index, { hora: currentIndex })
+                }
+                ComboBox {
+                    Layout.preferredWidth: 80
+                    Accessible.name: qsTr("Minutos")
+                    model: Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0"))
+                    currentIndex: Math.round(horario.h.minuto / 5) % 12
+                    onActivated: pv.ponerHorario(horario.index, { minuto: currentIndex * 5 })
+                }
+                GlassButton { compact: true; visible: vivo.horarios.length > 1; text: "✕"; Accessible.name: qsTr("Sacar este horario")
+                              onClicked: { vivo.horarios = vivo.horarios.filter((_, k) => k !== horario.index); vivo.guardar() } }
+            }
+        }
+        GlassButton {
+            visible: pv.semanal && vivo.horarios.length < 14
+            text: qsTr("Sumar otro horario")
+            onClicked: { const u = vivo.horarios[vivo.horarios.length - 1]; vivo.horarios = vivo.horarios.concat([{ dia: (u.dia + 1) % 7, hora: u.hora, minuto: u.minuto }]); vivo.guardar() }
         }
         GridLayout {
             Layout.fillWidth: true
@@ -175,6 +259,20 @@ Flickable {
             onTextEdited: vivo.descripcion = text
             onEditingFinished: vivo.guardar()
         }
+        RowLayout {
+            visible: vivo.plataforma === "youtube"
+            Layout.fillWidth: true; spacing: 10
+            Image {
+                visible: vivo.imagen !== "" && status === Image.Ready
+                Layout.preferredWidth: 96; Layout.preferredHeight: 54
+                source: vivo.imagen !== "" ? rutas.url(vivo.imagen) : ""
+                sourceSize.width: 192; fillMode: Image.PreserveAspectCrop
+                Accessible.name: qsTr("La imagen del video")
+            }
+            Rotulo { text: vivo.imagen === "" ? qsTr("Sin una imagen elegida, YouTube pone un cuadro cualquiera del video.") : qsTr("La imagen que se ve antes de abrir el video.") }
+            GlassButton { text: vivo.imagen === "" ? qsTr("Elegir una imagen") : qsTr("Cambiarla"); onClicked: elegirImagen.open() }
+            GlassButton { visible: vivo.imagen !== ""; text: qsTr("Quitarla"); onClicked: { vivo.imagen = ""; vivo.guardar() } }
+        }
         Aviso {
             visible: vivo.facebookCerrado
             text: qsTr("Facebook no tiene vivos con enlace privado: o lo ve cualquiera o no lo ve nadie. Para que entre solo la familia, usá YouTube.")
@@ -187,6 +285,17 @@ Flickable {
             visible: vivo.plataforma === "facebook" && !vivo.facebookCerrado
             text: qsTr("Facebook no deja el vivo programado con la fecha: armalo el mismo día.")
         }
+
+        // Chicos, o alguien que pidió no salir. El renglón prende y dice cómo va; abierto, muestra cómo queda.
+        Loader {
+            id: caras
+            property bool abierto: false
+            Layout.fillWidth: true; Layout.topMargin: 6
+            Layout.preferredHeight: abierto ? 600 : item ? item.implicitHeight : 0
+            Component.onCompleted: setSource("../interfaces/trabajo/Rostros.qml", { compacto: true })
+            onAbiertoChanged: if (item) item.compacto = !abierto
+        }
+        GlassButton { text: caras.abierto ? qsTr("Listo") : qsTr("Ver cómo queda y elegir cámaras"); onClicked: caras.abierto = !caras.abierto }
 
         RowLayout {
             visible: !pv.conectada
@@ -206,7 +315,7 @@ Flickable {
                 spacing: 6
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: pv.alDia ? qsTr("El vivo está listo") : qsTr("Falta armar el vivo")
+                    text: pv.alDia ? qsTr("El vivo está listo") : pv.yaFue ? pv.semanal ? qsTr("El último ya se hizo. Falta armar el próximo") : qsTr("El vivo ya se hizo") : qsTr("Falta armar el vivo")
                     color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 19; weight: Font.Bold }
                 }
                 Text {
@@ -222,7 +331,7 @@ Flickable {
                 Flow {
                     Layout.fillWidth: true; Layout.topMargin: 4; spacing: 8
                     GlassButton {
-                        visible: !pv.alDia
+                        visible: !pv.alDia && (pv.semanal || !pv.yaFue)
                         active: true; enabled: vivo.paso === "" && pv.conectada && !vivo.facebookCerrado
                         text: vivo.paso !== "" ? qsTr("Armando…") : qsTr("Armar el vivo")
                         onClicked: vivo.armar()
@@ -253,7 +362,8 @@ Flickable {
             ColumnLayout {
                 Layout.fillWidth: true; spacing: 0
                 Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Armarlo solo cada semana"); color: Theme.text; font { family: Theme.font; pixelSize: 15 } }
-                Rotulo { text: qsTr("Al abrir el programa, si falta el de la próxima fecha, lo crea en tu canal. Salir en vivo lo sigue decidiendo una persona.") }
+                Rotulo { text: vivo.plataforma === "facebook" ? qsTr("Lo crea el mismo día de la celebración, al abrir el programa. Salir en vivo lo sigue decidiendo una persona.")
+                                                              : qsTr("Al abrir el programa, si falta el de la próxima fecha, lo crea en tu canal. Salir en vivo lo sigue decidiendo una persona.") }
             }
         }
     }

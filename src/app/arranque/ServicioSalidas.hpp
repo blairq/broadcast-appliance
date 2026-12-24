@@ -40,6 +40,9 @@ class ServicioSalidas {
     std::string setTopeSalidas(int tope);
     audio::ObjetivoLoudness objetivoLoudness();
 
+    /// Antes de arrancar el motor: «Ocultar rostros» de cada salida. Va primero para que ni un
+    /// emisor que siguió transmitiendo reciba un cuadro limpio.
+    void cuidarGuardadas();
     /// Al arrancar: las salidas guardadas que el motor todavía no tiene, con su mezcla.
     void crearSalidasGuardadas();
     /// Anota en Config/salidas.json el fader y el mute que tiene ahora `fuente` en la salida

@@ -40,6 +40,7 @@ QtObject {
     }
     property QtObject oficio: QtObject {
         signal cambio()
+        signal cambioDatos(string accion)
         property string tipo: ""
         property var vista: ({ privado: {} })
         property bool puedeDeshacer: false
@@ -73,7 +74,8 @@ QtObject {
         signal pedirConfirmarGrabacion(real horas)
         signal pedirCambioDestino(string actual, string nuevoServer, string nuevoKey)
         property var destinos: []
-        property var grabacion: ({ replay: { activa: true, segundos: 15 } })
+        property var grabacion: ({ replay: { activa: false, segundos: 15 }, archivo: "" })
+        property var remux: ({})
         property var apurosDisco: ({})
         property var disco: ({ horas: 12 })
         function toggleRecording() { studio.anotar("grabar") }
@@ -192,7 +194,9 @@ QtObject {
     }
     property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }],
         plantillas: ["sesion-deliberativa", "comision", "audiencia-publica", "acto"].map(e => ({ escenario: e, nombre: e, descripcion: "", carpeta: e })), papelera: [], copia: {} })
-    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [] })
+    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [], placaDelOficioUi: (si, texto) => studio.anotar("placa:" + si + ":" + (texto || "")), filasLista: [{ id: "principal", porOmision: true, cuidado: {} }],
+                             cuidar: (id, c) => studio.anotar("caras:" + JSON.stringify(c)) })
+    property var inputs: ({ videoInputs: [] })
     property var cuentas: ({ vivos: { porSalida: {}, revisarUi: () => {} } })
     property QtObject linea: QtObject {
         property var escaleta: []

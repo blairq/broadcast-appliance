@@ -320,6 +320,7 @@ int AppRuntime::start() {
     fuentespdf::registrar();
     grilla::registrarTipo();
     marca(ba::i18n::traducir("arranque", "el reloj y los tipos de fuente"));
+    servicioSalidas_->cuidarGuardadas();
     if (!engine_->startup(paths, cfg_.video, AudioConfig{})) {
         errorDelHilo() = engine_->lastError();
         std::printf("ba-app: %s\n",

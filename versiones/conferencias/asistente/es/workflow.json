@@ -73,10 +73,10 @@
             "productor"
           ],
           "pantalla": "Preparar",
-          "que": "Pegar la planilla con hora, minutos, quién habla, título, cargo y sala. Escribir cada nombre y cargo como los mandó el orador. Dejar cinco minutos entre charlas y cargar las pausas, que son las que absorben los atrasos.",
+          "que": "Pegar la planilla con hora, minutos, quién habla, título, cargo y sala; con una línea de encabezados se leen también preguntas, idioma, a distancia, fija y contacto. Escribir cada nombre y cargo como los mandó el orador. Dejar cinco minutos entre charlas y cargar las pausas, que son las que absorben los atrasos.",
           "toca": "«Pegar el programa» y «Cargar». Para corregir una, tocarla.",
           "resultado": "El programa entero, por día y por sala.",
-          "comprueba": "La última charla de cada día termina a la hora prevista y ningún nombre quedó cortado."
+          "comprueba": "La última charla de cada día termina a la hora prevista, ningún nombre quedó cortado y las únicas que dicen «Pausa» son las pausas."
         },
         {
           "id": "reglas",
@@ -114,10 +114,22 @@
             "operador"
           ],
           "pantalla": "Oradores",
-          "que": "Sumar cada archivo en PDF, abrirlo y mirar que las letras y las imágenes estén. Marcar cómo está cada uno. La página no muestra ninguna sin permiso.",
+          "que": "Sumar cada archivo en PDF, abrirlo y mirar que las letras y las imágenes estén. Elegirlo en la ficha de su charla: al empezarla, sus láminas se ponen solas. La página no muestra ninguna sin permiso.",
           "toca": "En «Preparar», «Presentaciones y documentos», y en la charla, «Presentación». Después, «Llegaron» o «Probadas» en la ficha del orador.",
           "resultado": "Cada charla con sus láminas revisadas.",
           "comprueba": "El título de la lista dice a cuántos falta revisar."
+        },
+        {
+          "id": "direccion_fija",
+          "nombre": "Dejar fija la dirección de internet",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Difundir",
+          "que": "Elegir una dirección propia antes de mandar el primer enlace a un orador o de imprimir el código de las preguntas. Sin eso, el enlace de afuera se corta a la hora y el siguiente es otro.",
+          "toca": "Configuración, «Acceso desde internet»: cargar la cuenta de Pinggy y elegir la dirección.",
+          "resultado": "El enlace que se manda hoy es el mismo los días del congreso.",
+          "comprueba": "Cerrar y volver a abrir el programa: el enlace es el mismo y se abre en un teléfono sin el wifi del lugar. La página se ve mientras el programa esté abierto."
         },
         {
           "id": "pagina",
@@ -153,9 +165,9 @@
             "auspiciante"
           ],
           "pantalla": "Difundir",
-          "que": "Sumar a cada auspiciante y acordar por escrito cuántas veces y cuánto tiempo se ve su logo. Elegir su logo y decir en qué escena se ve: con eso las veces y los minutos se cuentan solos.",
-          "toca": "«Nombre del auspiciante», «Sumar» y «Logo, enlace y escena».",
-          "resultado": "Cada uno sale en la página y tiene su cuenta en cero.",
+          "que": "Sumar a cada auspiciante y acordar por escrito cuántas veces y cuánto tiempo se ve su logo. Elegir su logo: aparece solo en la escena «Auspiciantes» y, si se prende, debajo del programa. Si se lo ve en otra escena, decir en cuál. Las veces y los minutos se cuentan solos mientras se transmite.",
+          "toca": "«Nombre del auspiciante», «Sumar» y «Logo, enlace y escena». Para verlos en las pausas, «Con los logos de los auspiciantes».",
+          "resultado": "Cada uno sale en la página y en su escena, con su cuenta en cero.",
           "comprueba": "La página muestra a todos en «Con el apoyo de»."
         },
         {
@@ -204,10 +216,10 @@
             "productor"
           ],
           "pantalla": "Difundir",
-          "que": "Crear la escena del programa y elegir si sigue el tema de la ventana o uno propio. Sale sola en las pausas, en lugar de la placa, y dice a qué hora se vuelve. La franja «ahora y después» se suma abajo de la escena que se use entre charlas.",
-          "toca": "«Crear la escena del programa» y «Sumar «ahora y después»». El aspecto, en «Tema», «Color destacado» y «Color de fondo».",
+          "que": "La escena «Programa» ya viene en la plantilla; si falta, crearla. Elegir si sigue el tema de la ventana o uno propio y cuántas charlas se ven. Sale sola en las pausas, en lugar de la placa, y dice a qué hora se vuelve. La franja «ahora y después» se suma abajo de la escena que se use entre charlas.",
+          "toca": "«Tema», «Color destacado», «Color de fondo» y «Cuántas charlas se ven». Para la franja, el botón que empieza con «Sumar».",
           "resultado": "Quien entra a mitad de la mañana sabe qué se está viendo y qué sigue.",
-          "comprueba": "La escena «Programa» muestra las charlas del día. Al sumar cinco minutos en la agenda, sus horas cambian solas."
+          "comprueba": "La vista de la escena muestra las charlas del día. Al sumar cinco minutos en la agenda, sus horas cambian solas."
         },
         {
           "id": "credenciales",
@@ -217,10 +229,10 @@
             "recepcion"
           ],
           "pantalla": "Recibir",
-          "que": "Con la lista casi cerrada, escribir el nombre del evento, elegir el logo y armarlas. Salen ocho por hoja A4, con las marcas para cortar. Imprimir una hoja de prueba antes que todas.",
-          "toca": "«Elegir el logo» y «Armar las credenciales».",
+          "que": "Con la lista casi cerrada, sumar a los oradores del programa, escribir el nombre del evento, elegir el logo y la medida del portacredencial y armarlas. Salen varias por hoja, A4 o carta, con las marcas para cortar. Imprimir una hoja de prueba antes que todas. Las de quienes se anoten después se arman aparte.",
+          "toca": "«Sumar a los oradores del programa», «Elegir el logo» y «Toda la lista». Después, «Las que faltan», o el nombre de una persona.",
           "resultado": "Un PDF en la carpeta del evento, por orden de nombre.",
-          "comprueba": "La hoja de prueba entra en el portacredencial y el nombre se lee a dos metros. Si algún nombre no se pudo escribir, el programa dice cuál."
+          "comprueba": "La hoja de prueba entra en el portacredencial, los nombres largos están enteros y se leen a dos metros. Si alguno no se pudo escribir o quedó muy chico, el programa lo dice."
         }
       ]
     },
@@ -236,7 +248,7 @@
           ],
           "pantalla": "Oradores",
           "que": "Micrófono por micrófono, la cámara, las láminas en la pantalla grande y el control para pasarlas. Con dos salas, repetirlo en cada una.",
-          "toca": "«Sonido» y las escenas.",
+          "toca": "«Sonido» y «Lo que se ve».",
           "resultado": "La sala lista antes de que entre gente.",
           "comprueba": "Cada micrófono mueve su medidor y se oye en la sala."
         },
@@ -255,6 +267,19 @@
           "comprueba": "El reloj dice qué charla sigue y a qué hora."
         },
         {
+          "id": "telefono_moderador",
+          "nombre": "Darle la agenda al moderador",
+          "quien": [
+            "operador",
+            "moderador"
+          ],
+          "pantalla": "Oradores",
+          "que": "En cada sala, el teléfono del moderador empieza y termina las charlas, suma minutos y le escribe al reloj del orador. Con dos salas, es la forma de llevar la que no se transmite.",
+          "toca": "«Teléfono para el moderador»: se lee el código y se toca «Aprobar». En el teléfono, el nombre de la sala.",
+          "resultado": "Cada sala tiene quién la lleve.",
+          "comprueba": "El teléfono muestra la charla que sigue en esa sala."
+        },
+        {
           "id": "oradores_listos",
           "nombre": "Probar a los oradores del día",
           "quien": [
@@ -263,8 +288,8 @@
             "orador"
           ],
           "pantalla": "Oradores",
-          "que": "Con cada uno: micrófono puesto, dos láminas para adelante y una para atrás, y cómo se pronuncia su nombre. Mostrarle el reloj y contarle que se pone amarillo a los cinco minutos.",
-          "toca": "«Probadas» y «Anda bien» en cada ficha.",
+          "que": "Con cada uno: marcar que llegó, micrófono puesto, dos láminas para adelante y una para atrás, y cómo se pronuncia su nombre. Mostrarle el reloj y contarle que se pone amarillo a los cinco minutos.",
+          "toca": "«Llegó», «Probadas» y «Anda bien» en cada ficha.",
           "resultado": "Nadie se prueba con público.",
           "comprueba": "La lista dice «Todos listos», o quedan arriba los que faltan."
         },
@@ -290,10 +315,10 @@
             "publico"
           ],
           "pantalla": "Recibir",
-          "que": "Abrir la puerta con tiempo. Escribir las primeras letras del nombre y marcar que entró: con acentos o sin ellos, lo encuentra. Al que no está en la lista, anotarlo si queda lugar.",
+          "que": "Abrir la puerta con tiempo. Escribir las primeras letras del nombre y marcar que entró: con acentos o sin ellos, lo encuentra. Al que no está en la lista, anotarlo si queda lugar. En un congreso de varios días, cada mañana se cuenta de nuevo.",
           "toca": "«Entró» o, si no está, «Anotar y que pase». Si se marcó a otra persona, «Todavía no». Para hacerlo en la puerta, «Usar un teléfono en la puerta»: se lee el código y se toca «Aprobar».",
           "resultado": "Se sabe cuántos hay en la sala y quién faltó.",
-          "comprueba": "Arriba, el número de adentro sube con cada uno."
+          "comprueba": "Arriba, el número sube con cada uno y dice cuántos lugares hay."
         },
         {
           "id": "transmision_prueba",
@@ -306,6 +331,18 @@
           "toca": "«Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba.",
           "resultado": "Imagen, sonido y destino correctos antes de salir.",
           "comprueba": "La grabación se ve y se oye bien, y en la lista está tildado solo el vivo de hoy."
+        },
+        {
+          "id": "auspicio_cero",
+          "nombre": "Poner en cero la cuenta de los auspiciantes",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Terminar",
+          "que": "Si se hizo una prueba transmitiendo, los logos ya sumaron. Empezar el congreso con la cuenta en cero.",
+          "toca": "«Poner todo en cero».",
+          "resultado": "La cuenta que se manda es la del congreso.",
+          "comprueba": "Cada auspiciante dice 0 veces."
         },
         {
           "id": "transmision_senal",
@@ -346,10 +383,23 @@
             "moderador"
           ],
           "pantalla": "Trabajo",
-          "que": "Cuando el moderador termina de presentar, empezar la charla. Arranca el reloj del orador, sale su nombre en pantalla y la página dice que habla. Con dos salas a la vez, elegir arriba de la agenda la que se transmite.",
-          "toca": "«Empezar la charla que sigue».",
+          "que": "Cuando el moderador termina de presentar, empezar la charla. Arranca el reloj del orador, salen su nombre y sus láminas y la página dice que habla. Con dos salas, arriba de la agenda se elige cuál se mira; la que se transmite lleva un punto y se cambia aparte. Si pasa otro orador antes, tocar su charla en la lista.",
+          "toca": "«Empezar la charla que sigue». Con otra sala, su nombre arriba de la agenda y, si es la que sale, «Transmitir esta sala».",
           "resultado": "El reloj, el nombre y la página siguen a la misma charla.",
           "comprueba": "La agenda muestra «Le quedan» y el nombre en pantalla es el correcto."
+        },
+        {
+          "id": "sin_permiso",
+          "nombre": "Transmitir la charla de quien no dio permiso",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Trabajo",
+          "que": "La agenda dice «Sin permiso de video». Decidirlo antes con el orador: que salga en vivo pero no quede publicada, o que durante su charla el vivo muestre una placa y se oiga solo su voz. Si no quiere ninguna de las dos, cerrar también el sonido.",
+          "toca": "«Sin permiso de video: poner la placa» y, al terminar, «Sacar la placa».",
+          "resultado": "El público de la sala la ve y afuera sale lo que el orador aceptó.",
+          "comprueba": "En el teléfono se ve lo acordado. Después, recortar esa parte del video del día en YouTube Studio."
         },
         {
           "id": "charla",
@@ -418,6 +468,20 @@
           "comprueba": "La pregunta se lee en la imagen. Si arriba de la lista dice en qué escena está, poner esa escena. Las contestadas salen de la lista."
         },
         {
+          "id": "encuesta",
+          "nombre": "Hacer una encuesta",
+          "quien": [
+            "moderador",
+            "operador",
+            "publico"
+          ],
+          "pantalla": "Preguntas",
+          "que": "Una pregunta corta con dos a cuatro opciones, para arrancar una charla o cerrar un panel. La gente contesta desde la página.",
+          "toca": "La pregunta, una opción por línea y «Abrir la encuesta». El resultado, en «Trabajo», «Encuesta».",
+          "resultado": "Se sabe qué piensa la sala en un minuto.",
+          "comprueba": "Desde un teléfono se contesta y el total sube."
+        },
+        {
           "id": "terminar_charla",
           "nombre": "Terminar la charla",
           "quien": [
@@ -425,7 +489,7 @@
             "moderador"
           ],
           "pantalla": "Trabajo",
-          "que": "Con el aplauso, terminar la charla. Queda anotado dónde está en la grabación. Si todavía le queda tiempo, el programa pregunta antes.",
+          "que": "Con el aplauso, terminar la charla. Queda anotado dónde está en la grabación. El programa pregunta siempre antes, y el control de láminas del orador solo pasa láminas.",
           "toca": "«Terminar la charla».",
           "resultado": "La agenda pasa a lo que sigue y el video de la charla ya tiene principio y final.",
           "comprueba": "La charla queda apagada en la agenda y el botón ofrece la que sigue."
@@ -437,9 +501,9 @@
             "operador",
             "auspiciante"
           ],
-          "pantalla": "Terminar",
-          "que": "Poner la escena de auspiciantes en las pausas y entre charlas. Se cuenta solo mientras esa escena sale al aire o se graba, y deja de contar si la tapa una placa. Al que no tiene escena se lo marca a mano.",
-          "toca": "Nada, si dijiste su escena. A mano, «Entró en pantalla» y, al sacarlo, «Se está viendo».",
+          "pantalla": "Trabajo",
+          "que": "Poner la escena «Auspiciantes» en las pausas y entre charlas. Se cuenta solo mientras esa escena sale en vivo, y deja de contar si la tapa una placa. Grabar sin transmitir no cuenta. Al que no tiene escena se lo marca a mano.",
+          "toca": "Nada, si tiene su escena. A mano, en «Auspiciantes», «Entró en pantalla» y, al sacarlo, «Se está viendo».",
           "resultado": "La cuenta de veces y minutos de cada uno.",
           "comprueba": "El tiempo de ese auspiciante corre mientras dice «Se está viendo»."
         },
@@ -450,11 +514,11 @@
             "operador",
             "moderador"
           ],
-          "pantalla": "Salir en vivo",
-          "que": "El moderador dice a qué hora se vuelve. Al empezar la pausa en la agenda, sale sola la escena del programa o, si no se la creó, la placa con la hora de volver. Cerrar los micrófonos: ninguna de las dos tapa el sonido. La transmisión y la grabación siguen. Al empezar la charla siguiente vuelve lo que se veía antes.",
-          "toca": "«Empezar la pausa». Para otro texto, «En vivo» y «Poner la placa».",
+          "pantalla": "Trabajo",
+          "que": "El moderador dice a qué hora se vuelve. Al empezar la pausa en la agenda sale sola la escena del programa, o la placa con la hora de volver si no hay escena, y se cierra el sonido. La transmisión y la grabación siguen. Al empezar la charla siguiente vuelven la imagen y los micrófonos que estaban abiertos.",
+          "toca": "«Empezar la pausa». Si hace falta el sonido, «Sonido cerrado: abrirlo».",
           "resultado": "Quien mira de lejos sabe que es una pausa y cuándo se vuelve.",
-          "comprueba": "En el teléfono se ve a qué hora se vuelve y no se oye la sala. La página muestra la hora de la próxima charla."
+          "comprueba": "En el teléfono se ve a qué hora se vuelve y no se oye la sala."
         },
         {
           "id": "transmision_control",
@@ -498,10 +562,10 @@
           ],
           "pantalla": "Preparar",
           "cuando": "Un orador aparece con un archivo nuevo antes de subir.",
-          "que": "Pedirlas en PDF. Sumarlas, pasar todas una vez en la vista previa y recién ahí usarlas. Si el PDF no abre, el orador empieza sin láminas y se suman cuando estén.",
-          "toca": "«Presentaciones y documentos» y, en la ficha del orador, «Probadas».",
+          "que": "Pedirlas en PDF. Sumarlas, elegirlas en la ficha de su charla, pasar todas una vez y recién ahí usarlas. Sin elegirlas ahí, el archivo queda público en la página aunque no haya permiso. Si el PDF no abre, el orador empieza sin láminas y se suman cuando estén.",
+          "toca": "«Presentaciones y documentos» y, en la charla, «Presentación». Con la charla ya empezada, elegirlas en «Láminas».",
           "resultado": "El orador sale con la versión correcta.",
-          "comprueba": "La primera lámina tiene el título que dice el orador, y el total coincide."
+          "comprueba": "En «Láminas» se lee su nombre, y la primera tiene el título que dice el orador."
         },
         {
           "id": "orador_falta",
@@ -510,10 +574,10 @@
             "moderador",
             "productor"
           ],
-          "pantalla": "Preparar",
+          "pantalla": "Trabajo",
           "cuando": "Faltan diez minutos y no contesta.",
-          "que": "Adelantar a otro que esté en la sala y probado, o abrir preguntas de la charla anterior. Avisar al público qué cambió.",
-          "toca": "Las flechas de la agenda para cambiar el orden, o «No se hace».",
+          "que": "Empezar otra charla de alguien que esté en la sala y probado, o abrir preguntas de la charla anterior. La salteada queda como la que sigue. Avisar al público qué cambió.",
+          "toca": "La charla en la lista de la agenda y «Empezarla». Si no viene, «No se hace» en su ficha; si al final llega, «Sí se hace».",
           "resultado": "El programa sigue sin un hueco.",
           "comprueba": "La página muestra el orden nuevo, y la suspendida aparece tachada."
         },
@@ -528,7 +592,7 @@
           "pantalla": "Trabajo",
           "cuando": "La imagen se congela o se oye entrecortado.",
           "que": "Volver a la escena del moderador, que cuenta lo que pasa y toma una pregunta. El orador entra de nuevo con el mismo enlace. Si en dos minutos no vuelve, sigue por teléfono sobre sus láminas.",
-          "toca": "La escena del moderador; después, «Admitir».",
+          "toca": "La escena del moderador; después, «Admitir» en la agenda.",
           "resultado": "El público no mira una imagen congelada.",
           "comprueba": "El orador se ve y se oye otra vez antes de volver a ponerlo."
         },
@@ -540,8 +604,8 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "El nombre en pantalla o el reloj son de otra charla.",
-          "que": "Volver atrás enseguida. Nada de lo cargado se pierde.",
-          "toca": "«Tocada por error».",
+          "que": "Volver atrás enseguida. Nada de lo cargado se pierde, y si era una pausa vuelven la imagen y el sonido.",
+          "toca": "«Tocada por error». Si se terminó una charla sin querer, «Volver a la anterior».",
           "resultado": "La agenda queda como antes.",
           "comprueba": "El botón principal ofrece otra vez la charla correcta y el nombre en pantalla cambia."
         },
@@ -554,7 +618,7 @@
             "moderador"
           ],
           "pantalla": "Recibir",
-          "cuando": "El número de adentro llega a la capacidad de la sala y sigue llegando gente.",
+          "cuando": "La puerta dice que no quedan lugares y sigue llegando gente.",
           "que": "No dejar pasar a nadie más: es por seguridad. Ofrecer verlo en otra sala con una pantalla o desde el teléfono, con la dirección de la página. Las preguntas se mandan igual desde ahí.",
           "toca": "En «Difundir», apagar «Que se anoten desde la página».",
           "resultado": "Nadie se queda sin verlo y la sala sigue segura.",
@@ -607,6 +671,19 @@
           "comprueba": "La agenda ya muestra la primera charla del día siguiente, o que no queda ninguna."
         },
         {
+          "id": "cerrar_telefonos",
+          "nombre": "Quitarles el permiso a los teléfonos",
+          "quien": [
+            "productor",
+            "recepcion"
+          ],
+          "pantalla": "Terminar",
+          "que": "El teléfono de la puerta ve la lista de inscriptos y el del moderador maneja la agenda hasta que alguien los quita. Si mañana sigue el congreso y son los mismos, pueden quedar.",
+          "toca": "En «Antes de irte», «Quitar» o «Quitar todos».",
+          "resultado": "Nadie se lleva la lista en el bolsillo.",
+          "comprueba": "Dice que no queda ningún teléfono con permiso."
+        },
+        {
           "id": "transmision_fin",
           "nombre": "Despedir y terminar el vivo del día",
           "quien": [
@@ -626,7 +703,7 @@
           ],
           "pantalla": "Terminar",
           "que": "Copiar la grabación del día a otro disco antes de apagar. Si hay un segundo día, mirar que quede lugar.",
-          "toca": "La carpeta de grabaciones, en «Grabación y transmisión».",
+          "toca": "«Abrir la carpeta», en «El video de cada charla».",
           "resultado": "Dos copias en dos lugares.",
           "comprueba": "La copia abre y dura lo mismo que el original."
         },
@@ -669,8 +746,8 @@
             "operador"
           ],
           "pantalla": "Terminar",
-          "que": "El programa ya sabe dónde empezó y terminó cada una. Separarlas, abrir cada archivo y escuchar los primeros y los últimos segundos. La grabación entera no se toca.",
-          "toca": "«Separar todas».",
+          "que": "El programa ya sabe dónde empezó y terminó cada una. Separarlas, abrir cada archivo y escuchar los primeros y los últimos segundos. La grabación entera no se toca, y lo separado queda anotado aunque se cierre el programa.",
+          "toca": "«Separar todas» y «Abrir la carpeta».",
           "resultado": "Un archivo por charla, con su título y su orador, en la carpeta «Charlas».",
           "comprueba": "Cada una dice «Listo» y su archivo empieza donde empieza la charla."
         },
@@ -708,8 +785,8 @@
             "productor"
           ],
           "pantalla": "Terminar",
-          "que": "Copiar los capítulos y pegarlos en la descripción del video en YouTube Studio. Se cuentan desde que se empezó a grabar: si el video es el del vivo y se empezó a transmitir antes, corregir la diferencia.",
-          "toca": "«Copiar los capítulos del día».",
+          "que": "Copiar los capítulos y pegarlos en la descripción de ese video en YouTube Studio. Hay una lista por día: la del vivo se cuenta desde que empezó la transmisión y la de la grabación, desde que se empezó a grabar.",
+          "toca": "«Copiar», al lado de los capítulos del vivo o de la grabación.",
           "resultado": "Quien abre el video de ocho horas salta a la charla que quería.",
           "comprueba": "En YouTube, la barra del video queda dividida y cada parte tiene el nombre de su charla."
         },
@@ -720,11 +797,23 @@
             "productor"
           ],
           "pantalla": "Terminar",
-          "que": "Escribir quién firma y armarlos: uno por persona que entró, y uno con todos para imprimir. A quien habló le dice que participó con una charla. Mirar dos antes de repartirlos.",
-          "toca": "«Quién firma los certificados», «Armar los certificados» y «Abrir la carpeta».",
+          "que": "Elegir a quiénes: los que entraron, los que miraron a distancia y los oradores del programa. Escribir quién firma y, si hace falta, las horas. Armarlos: uno por persona y uno con todos para imprimir. A quien habló le dice que participó con una charla. Mirar dos antes de repartirlos.",
+          "toca": "«Los que entraron», «A distancia», «Los oradores», «Armar los certificados» y «Abrir la carpeta».",
           "resultado": "Un PDF por persona, listo para adjuntar.",
-          "comprueba": "Hay tantos como gente entró, y el nombre está escrito como en la lista.",
+          "comprueba": "Hay uno por cada persona elegida, y el nombre está escrito como en la lista.",
           "falta": "Mandarlos por correo desde el programa: necesita la cuenta de correo del organizador. Hoy se adjuntan a mano."
+        },
+        {
+          "id": "repartir_certificados",
+          "nombre": "Repartir los certificados",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Terminar",
+          "que": "Mandar a cada persona el suyo y nunca la carpeta entera ni el que tiene a todos: son datos de otros. Avisar en la página cómo pedirlo. Borrar los PDF cuando ya no hagan falta.",
+          "toca": "«Abrir la carpeta» y el correo del organizador.",
+          "resultado": "Cada persona tiene el suyo.",
+          "comprueba": "Quien lo pidió contesta que le llegó con su nombre bien escrito."
         },
         {
           "id": "informe_auspicio",
