@@ -503,8 +503,13 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
         const double thr = p.value("belowDb", -55.0);
         const std::int64_t forMs = static_cast<std::int64_t>(p.value("forSec", 15.0) * 1000);
         for (const auto& a : in_.audio()) {
-            if (!matchName(p.value("source", "*"), a.name) || a.muted) continue;
+            if (!matchName(p.value("source", "*"), a.name)) continue;
             const std::string k = "quiet:" + a.name;
+            if (a.muted) { // lo callado a propósito no cuenta: al volver, se empieza de cero
+                st.since.erase(k);
+                st.seen.erase(k);
+                continue;
+            }
             if (a.peakDb < thr) {
                 if (!st.since.count(k)) st.since[k] = now;
                 if (now - st.since[k] >= forMs && st.seen[k] != "1" && cooled(a.name)) {

@@ -470,7 +470,7 @@
     lista('[data-vivo="documentos-punto"]', delPunto, tarjetaDoc);
   }
 
-  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), tratado: t("Tratado"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado") });
+  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), tratado: t("Tratado"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado"), sin_decir: "" });
   function datosDelSistema(e) {
     si("invitados", !!e.invitados);
     const aire = e.aire || {};
@@ -500,7 +500,7 @@
       const tx = document.createElement("div");
       const b = document.createElement("b"); b.textContent = p.titulo;
       const m = document.createElement("span"); m.className = "ceja";
-      m.textContent = [p.expediente ? llenar(t("Expte. %1"), p.expediente) : "", ESTADO_PUNTO()[p.estado] || p.estado, p.resultado].filter(Boolean).join(" · ");
+      m.textContent = [p.expediente ? llenar(t("Expte. %1"), p.expediente) : "", ESTADO_PUNTO()[p.estado] ?? p.estado, p.resultado].filter(Boolean).join(" · ");
       tx.append(b, m);
       // Los documentos del punto (si los hay).
       const docs = (e.documentos || []).filter((d) => (d.puntos || []).includes(p.n));

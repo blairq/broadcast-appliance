@@ -109,8 +109,8 @@ int main(int argc, char** argv) {
     od.punto(2, "en_tratamiento", "");
     od.reservar(true);
     json q = od.publicos(false);
-    CHECK(q[1]["estado"] == "pendiente" && q[1]["inicio_ms"] == 0 && od.puntos()[1]["estado"] == "en_tratamiento",
-          "en reserva, el punto que se trata figura pendiente");
+    CHECK(q[1]["estado"] == "sin_decir" && q[1]["inicio_ms"] == 0 && od.puntos()[1]["estado"] == "en_tratamiento",
+          "en reserva, del punto que se vio empezar no se dice nada: ni pendiente ni tratado");
     od.punto(2, "en_tratamiento", "Se acordó el pago");
     od.punto(3, "en_tratamiento", "");
     od.punto(4, "retirado", "Por acuerdo");
@@ -156,6 +156,19 @@ int main(int argc, char** argv) {
     od.siguiente();
     CHECK(od.publicos(true)[1]["estado"] == "sin_decir" && od.anexoActa(json::array()).find("Legajo | en sesión reservada |") != std::string::npos,
           "no queda como tratado, ni con su hora");
+    // Al levantar, nada sigue en tratamiento; al reabrir, vuelve; y si no se votó, pasa a la próxima.
+    od.cargar("1. Uno\n2. Dos", &n);
+    od.punto(1, "en_tratamiento", "");
+    od.levantar(true);
+    CHECK(od.actual().empty() && od.puntos()[0]["estado"] == "tratado" && !od.publicos(true)[0].contains("al_levantar"), "levantada: cerrado");
+    od.levantar(false);
+    CHECK(od.actual()["n"] == 1 && od.puntos()[0]["veces"].size() == 2, "reabierta: se sigue tratando");
+    od.levantar(true);
+    od.dejarSinTratar();
+    CHECK(od.puntos().size() == 2 && od.puntos()[0]["estado"] == "pendiente", "cortado sin votar: queda para la próxima");
+    od.cargar("1. Primero\n2. Legajo\n3. Tercero", &n);
+    od.reservar(true);
+    od.punto(2, "en_tratamiento", "");
     od.volverAlComienzo();
     CHECK(!od.puntos()[1].contains("reservado"), "la que sigue empieza limpia");
     using asamblea::adondeFueron;
