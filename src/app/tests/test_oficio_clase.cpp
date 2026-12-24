@@ -10,7 +10,7 @@ int main() {
     s.m.ahoraMs += 3 * 60000;
     CHECK(s.v()["privado"]["faltanMinutos"] == 37, "faltan 37 de los 40");
     CHECK(s("consigna", {{"titulo", "Dibujar una célula"}, {"minutos", 5}}) &&
-              s.rotulo("consigna")["hastaMs"] == s.m.ahoraMs + 300000,
+              s.v()["consigna"]["hastaMs"] == s.m.ahoraMs + 300000,
           "la consigna con su reloj");
     CHECK(s("alumnos", {{"nombres", {"Ana", "Beto", "Caro"}}}), "alumnos");
     std::set<std::string> salieron;
@@ -44,6 +44,11 @@ int main() {
     CHECK(va(1) && va(2) && va(1) && g.v()["momentos"][1]["videoSeg"] == 312,
           "al volver, vale la primera vez");
     CHECK(g.v()["privado"]["temas"] == "0:00 Repaso\n5:12 La célula\n6:12 Práctica\n", "los capítulos");
+    const json c = g.v()["privado"]["cortes"];
+    CHECK(c.size() == 3 && c[0]["hastaSeg"] == 312 && c[1]["desdeSeg"] == 312 && c[1]["hastaSeg"] == 372 && c[2]["hastaSeg"] == 0,
+          "cada tema va hasta que empieza el que sigue, y el último hasta el final");
+    CHECK(c[1]["archivo"] == "C:\\Videos\\clase.mp4", "el archivo entero, para separarlo");
+    CHECK(publico(g.v()).dump().find("Videos") == std::string::npos, "la carpeta no sale en la página");
     CHECK(g.v()["privado"]["tiempos"]["m1"]["video"] == "clase.mp4", "de qué video, sin la carpeta");
     CHECK(g.v()["momentos"][2]["vivoSeg"] == 90 && g.v()["momentos"][2]["videoSeg"] == 372,
           "el vivo empezó después que la grabación: cada uno con su minuto");
@@ -54,13 +59,21 @@ int main() {
     CHECK(dos("seguir", {{"momentos", largo}, {"actual", 3}}) &&
               dos.v()["momentos"][0]["videoSeg"].is_null() && dos.v()["momentos"][3]["videoSeg"] == 0,
           "con dos videos, solo los minutos del último");
+    CHECK(dos.v()["privado"]["cortes"].size() == 4 && dos.v()["privado"]["cortes"][2]["hastaSeg"] == 0 &&
+              dos.v()["privado"]["cortes"][3]["archivo"] == "otra.mp4",
+          "y se separa cada tema de su video");
     CHECK(va(-1) && g.v()["momentos"][1]["estado"] == "hecho", "terminó");
     CHECK(g("tarea", {{"titulo", "Leer"}, {"entrega", "2026-11-02"}}) &&
               g("alumnos", {{"nombres", {"Ana"}}}) && g("sortear") && g("reiniciar"),
           "para otro curso");
     CHECK(publico(g.v())["tareas"].size() == 1 && g.d["alumnos"].empty() && g.d["sorteado"] == "" &&
-              g.v()["momentos"][1]["videoSeg"].is_null() && g.v()["privado"]["temas"] == "",
+              g.v()["momentos"][1]["videoSeg"].is_null() && g.v()["privado"]["temas"] == "" &&
+              g.v()["privado"]["cortes"].empty(),
           "queda la tarea; no pasan los alumnos ni el video del otro curso");
     CHECK(publico(g.v()).dump().find("Ana") == std::string::npos, "ningún alumno en lo público");
+    CHECK(g("video_tapado", {{"si", true}}) && g.v()["privado"]["videoTapado"] == false, "tapar a mitad de la grabación no la vuelve tapada");
+    CHECK(g("video_tapado", {{"si", true}, {"empieza", true}}) && g.v()["privado"]["videoTapado"] == true, "tapado desde que empezó");
+    CHECK(g("video_tapado", {{"si", false}}) && g("video_tapado", {{"si", true}}) && g.v()["privado"]["videoTapado"] == false,
+          "si se destapó un momento, ya no");
     return fin();
 }

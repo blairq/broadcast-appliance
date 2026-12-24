@@ -181,7 +181,7 @@ bool VistasYMedicion::enableScenePreview(const std::string& canal, const std::st
 bool VistasYMedicion::enableSalidaPreview(const std::string& canal, const std::string& bus, const std::string& salida,
                                           int maxWidth) {
     const SalidaAire* s = m_.laSalida(salida);
-    if (s == nullptr || (bus != "programa" && bus != "preview")) {
+    if (s == nullptr || (bus != "programa" && bus != "preview" && bus != "publico")) {
         m_.setError(ba::i18n::llenar(ba::i18n::traducir("emision", "vista previa: no hay una salida '%1'"), {salida}));
         return false;
     }
@@ -195,7 +195,7 @@ bool VistasYMedicion::enableSalidaPreview(const std::string& canal, const std::s
     const int w = maxWidth > 0 ? std::min(maxWidth, m_.video_.baseWidth) : m_.video_.baseWidth;
     const int h = std::max(2, w * m_.video_.baseHeight / std::max(1, m_.video_.baseWidth));
     VistaPrevia v;
-    // «programa:<id>» y «preview:<id>» son las composiciones de esa salida (motor/Vistas.hpp).
+    // «programa:<id>», «preview:<id>» y «publico:<id>» (lo que se transmite) son las composiciones de esa salida (motor/Vistas.hpp).
     v.clave = nombre + "@" + canal;
     v.name = nombre;
     if (const std::string e = m_.motor_->verPedir(v.clave, w, h); !e.empty()) {

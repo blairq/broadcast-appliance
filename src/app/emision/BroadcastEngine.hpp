@@ -213,6 +213,8 @@ class BroadcastEngine final : public ApiMotor {
     audio::LoudnessPrograma& loudness(const std::string& salida = "") override;
     audio::LoudnessPrograma* loudnessDe(const std::string& salida) override;
     void aplicarLoudness() override;
+    void cuidarCaras(const std::string& salida, const nlohmann::json& cuidado) override;
+    nlohmann::json cuidadoEstado(const std::string& salida = "") const override;
     ProgramaVideo programaVideo(const std::string& salida = "") const override;
     /// Cuántos cuadros salieron del programa (el latido del aire: si no crece, algo se trabó).
     std::uint64_t cuadrosPrograma() const;
@@ -488,6 +490,7 @@ class BroadcastEngine final : public ApiMotor {
     std::unique_ptr<EmisorAparte> emisor_;
     std::unique_ptr<VigiaDisco> disco_;
     std::unique_ptr<EmisionSalidas> emision_;
+    std::map<std::string, nlohmann::json> cuidados_; ///< «Ocultar rostros» de cada salida (sobrevive al motor)
 };
 
 } // namespace ba::app
