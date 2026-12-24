@@ -124,10 +124,10 @@ Guiada {
         { titulo: qsTr("Vivo"),
           ayuda: qsTr("Solo si hay miembros que la siguen sin votar. Para votar a distancia hay que entrar a la sala."),
           piezas: [
-            { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 },
-              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera para entrar"), ancho: 2 },
-              { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 2 } ] ] },
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3, alto: 3 },
+              { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 3, alto: 1 } ],
+            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2, alto: 3 },
+              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera para entrar"), ancho: 2, alto: 2 } ] ] },
         { titulo: qsTr("Acta"),
           ayuda: qsTr("Completá quién presidió y quién firma, y hacé el acta. Se abre para imprimir o en Word."),
           piezas: [
