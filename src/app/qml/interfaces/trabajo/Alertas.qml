@@ -82,6 +82,14 @@ Bloque {
                           onClicked: raiz.ventana.anotar("quitar_aviso", { id: aviso.modelData.id }) }
         }
     }
+    // La lista guarda las últimas cien: las de antes se cuentan, para no hacer creer que no hubo más.
+    Text {
+        Layout.fillWidth: true
+        visible: (raiz.priv.avisosFuera || 0) > 0
+        wrapMode: Text.WordWrap
+        text: qsTr("Y %1 más, de antes: la lista guarda las últimas cien.").arg(raiz.priv.avisosFuera || 0)
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+    }
     Text {
         Layout.fillWidth: true
         visible: raiz.avisos.length === 0

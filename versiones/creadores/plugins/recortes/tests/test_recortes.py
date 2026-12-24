@@ -1,6 +1,8 @@
 """Los recortes de verdad, con ffmpeg: python3 -m pytest versiones/creadores/plugins/recortes/tests"""
 import json
 import shutil
+import os
+import signal
 import subprocess
 import sys
 import time
@@ -181,3 +183,54 @@ def test_lo_que_se_tapo_no_se_corta_aunque_se_lo_dicten(tmp_path):
         prog.pedir("recortar", {"momentos": [{"id": "k1"}]})
         prog.hasta(lambda v: v.get("estado") == "listo")
         assert videos() == ["00.00.01 Los chicos saludan.mp4", "00.00.05 El salto.mp4"]
+
+
+def test_lo_tapado_lo_dice_el_programa_no_el_pedido():
+    tapados = [{"desdeSeg": 100, "hastaSeg": 140, "archivo": "/v/ba-9-00000.mkv"}]
+    suyo = {"id": "k1", "ms": 1798000000000, "desdeSeg": 90, "dura": 33, "archivo": "/v/ba-9-00001.mkv", "cuidado": True, "revisado": False}
+    programa = {"momentos": [suyo], "tapados": tapados}
+    # Un momento del asistente, sin «cuidado», sobre lo tapado (en otro tramo de la misma grabación).
+    propio = {"id": "x", "titulo": "otro", "desdeSeg": 120, "dura": 10, "archivo": "/v/ba-9-00002.mkv"}
+    assert cortes.falta_mirarlo(propio, programa)
+    assert not cortes.falta_mirarlo({**propio, "desdeSeg": 200}, programa)
+    assert not cortes.falta_mirarlo({**propio, "archivo": "/v/ba-10-00000.mkv"}, programa), "otra grabación"
+    # El del programa, pedido sin el «cuidado» o con un «revisado» que no dio nadie.
+    assert cortes.falta_mirarlo({k: v for k, v in suyo.items() if k != "cuidado"}, programa)
+    assert cortes.falta_mirarlo({**suyo, "cuidado": False, "revisado": True}, programa)
+    # Lo aprobó una persona: sale; corrido después, se vuelve a comparar.
+    programa["momentos"][0] = {**suyo, "revisado": True}
+    assert not cortes.falta_mirarlo(suyo, programa)
+    assert cortes.falta_mirarlo({**suyo, "desdeSeg": 80}, programa)
+    # Sin poder preguntarle al programa, nada.
+    assert cortes.falta_mirarlo({**propio, "desdeSeg": 200}, None)
+
+
+def test_lo_que_ya_no_va_se_aparta(tmp_path):
+    for clave, nombre in (("1798000000000", "uno.mp4"), ("1798000005000", "quitado.mp4"), ("120.0", "a mano.mp4")):
+        (tmp_path / nombre).write_bytes(b"x")
+        cortes.anotar(tmp_path, clave, [0, 33, None], tmp_path / nombre)
+    assert cortes.apartar(tmp_path, {"1798000000000"}) == ["quitado.mp4"]
+    assert (tmp_path / "Apartados" / "quitado.mp4").is_file() and (tmp_path / "uno.mp4").is_file() and (tmp_path / "a mano.mp4").is_file()
+    assert cortes.apartar(tmp_path, {"1798000000000"}) == []
+
+
+@pytest.mark.skipif(not FF or os.name == "nt", reason="sin ffmpeg, o sin cortar de golpe")
+def test_el_tramo_que_corto_la_luz_se_lee_igual(tmp_path):
+    sys.path.insert(0, str(AQUI.parents[3] / "src/plugins/sdk"))
+    os.environ.setdefault("BA_PLUGIN_DATOS", str(tmp_path / "datos"))
+    import plugin as p  # noqa: E402
+    subprocess.run([FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=6", "-c:v", "libx264", "-preset", "ultrafast",
+                    str(tmp_path / "ba-1798063000-00000.mkv")], check=True)
+    # Como el programa cuando se corta la luz: escribe de a poco y nunca cierra el archivo.
+    vivo = subprocess.Popen([FF, "-y", "-loglevel", "error", "-re", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30", "-c:v", "libx264", "-preset", "ultrafast",
+                             "-g", "30", "-flush_packets", "1", "-cluster_time_limit", "500", str(tmp_path / "ba-1798063000-00001.mkv")])
+    time.sleep(5)
+    vivo.send_signal(signal.SIGKILL)
+    vivo.wait()
+    medido, _, cortado = p.medir(tmp_path / "ba-1798063000-00001.mkv")
+    assert cortado and medido > 2
+    m = {"desdeSeg": 7, "dura": 1, "archivo": str(tmp_path / "ba-1798063000-00000.mkv")}
+    assert p.donde_esta(m)[2] == [(1, 1.0, 2.0)]
+    with pytest.raises(p.NoSalio) as e:
+        p.donde_esta({**m, "desdeSeg": 60})
+    assert e.value.motivo == "cortada"

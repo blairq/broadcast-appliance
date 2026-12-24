@@ -11,7 +11,7 @@ Bloque {
     readonly property var ventana: ApplicationWindow.window
     /// Lo que ya tiene resultado queda guardado. Un sorteo sin ganador, no: habría que pedirle al chat que se anote de nuevo.
     function sacar() {
-        const listo = () => ventana.anotar("quitar_juego", {})
+        const listo = () => ventana.anotar("quitar_juego", { confirmar: true })
         if (!sorteo || salio || !(juego.total > 0)) { listo(); return }
         ventana.confirm({ title: qsTr("¿Sacar el sorteo sin sortear?"), text: qsTr("Se pierde la lista de anotados: %1.").arg(juego.total),
                           accept: qsTr("Sacar igual"), reject: qsTr("Cancelar"), action: listo })
@@ -32,12 +32,20 @@ Bloque {
     property int segundos: 0
 
     function abrir() {
-        const bien = armandoSorteo ? ventana.anotar("sorteo", { titulo: titulo.text, palabra: palabra.text, segundos: segundos, solo_miembros: soloMiembros.checked, solo_escena: soloEscena.checked })
-                                   : ventana.anotar("votacion", { titulo: titulo.text, opciones: opciones.text, segundos: segundos, solo_escena: soloEscena.checked })
-        if (!bien) return
-        titulo.text = ""
-        opciones.text = ""
+        const hacer = () => {
+            const bien = armandoSorteo ? ventana.anotar("sorteo", { titulo: titulo.text, palabra: palabra.text, segundos: segundos, solo_miembros: soloMiembros.checked, solo_escena: soloEscena.checked, confirmar: true })
+                                       : ventana.anotar("votacion", { titulo: titulo.text, opciones: opciones.text, segundos: segundos, solo_escena: soloEscena.checked, confirmar: true })
+            if (!bien) return
+            titulo.text = ""
+            opciones.text = ""
+        }
+        // Un sorteo sin ganador que se reemplaza pierde a los anotados: se pregunta.
+        if (!sorteo || salio || !(juego.total > 0)) { hacer(); return }
+        ventana.confirm({ title: qsTr("¿Reemplazar el sorteo sin sortear?"), text: qsTr("Se pierde la lista de anotados: %1.").arg(juego.total),
+                          accept: qsTr("Reemplazar"), reject: qsTr("Cancelar"), action: hacer })
     }
+    /// Cerrado, pero todavía llega lo que se escribió a tiempo: segundos.
+    readonly property int llegan: juego && juego.llegan > 0 ? juego.llegan : 0
 
     component Campo: TextField {
         Layout.fillWidth: true
@@ -98,7 +106,7 @@ Bloque {
             spacing: 10
             Elegir { id: que; nombres: [qsTr("Votación"), qsTr("Sorteo")] }
             Campo { id: titulo; maximumLength: 80; placeholderText: raiz.armandoSorteo ? qsTr("Qué se sortea") : qsTr("Qué se vota: ¿qué jugamos ahora?") }
-            Tilde { id: soloMiembros; visible: raiz.armandoSorteo; text: qsTr("Solo suscriptores y miembros") }
+            Tilde { id: soloMiembros; visible: raiz.armandoSorteo; text: qsTr("Solo suscriptores, miembros y moderadores") }
             Campo { id: palabra; visible: raiz.armandoSorteo; maximumLength: 30; text: qsTr("yo quiero"); placeholderText: qsTr("Qué hay que escribir para participar") }
             ScrollView {
                 Layout.fillWidth: true; Layout.fillHeight: true
@@ -127,8 +135,8 @@ Bloque {
                 onClicked: raiz.abrir()
             }
             Nota {
-                text: raiz.armandoSorteo ? qsTr("Se anota quien escriba eso en cualquiera de los chats. Vos no entrás. Fijate qué pide cada plataforma para hacer sorteos.")
-                                         : qsTr("Votan escribiendo el número o la opción en cualquiera de los chats. Si alguien vota dos veces, vale la última.")
+                text: raiz.armandoSorteo ? qsTr("Se anota quien escriba solo eso en cualquiera de los chats. Vos, la producción y los bots conocidos no entran. Fijate qué pide cada plataforma para hacer sorteos.")
+                                         : qsTr("Votan escribiendo solo el número (o «voto 2») o la opción entera, en cualquiera de los chats. Si alguien vota dos veces, vale la última.")
             }
             Nota {
                 visible: raiz.ventana.retardo > 0
@@ -277,9 +285,15 @@ Bloque {
             text: !raiz.juego ? ""
                 : raiz.salio && raiz.priv.mostrado ? qsTr("Está en pantalla. Ganó entre %1. Si no contesta, sorteá otra vez: no vuelve a salir.").arg(raiz.juego.total)
                 : raiz.salio ? qsTr("Todavía no lo ve nadie. Leé el nombre y mostralo.")
+                : raiz.llegan > 0 ? qsTr("Cerrado. Esperando los últimos que escribieron a tiempo: %1 s.").arg(raiz.llegan)
                 : raiz.sorteo ? (raiz.abierto ? qsTr("Anotados: %1. Se anotan escribiendo eso en el chat.").arg(raiz.juego.total) : qsTr("Anotados: %1. Ya no entra nadie más.").arg(raiz.juego.total))
-                : raiz.abierto ? qsTr("Votaron %1. Se vota escribiendo el número o la opción.").arg(raiz.juego.total)
+                : raiz.abierto ? qsTr("Votaron %1. Se vota escribiendo solo el número o la opción.").arg(raiz.juego.total)
                 : raiz.juego.empate ? qsTr("Empate. Votaron %1.").arg(raiz.juego.total) : qsTr("Cerrada. Votaron %1.").arg(raiz.juego.total)
+        }
+        Nota { visible: raiz.sorteo && raiz.priv.anotadosFuera > 0; text: qsTr("Se ven los últimos que se anotaron; hay %1 más.").arg(raiz.priv.anotadosFuera || 0) }
+        Nota {
+            visible: (raiz.priv.relojS || 0) !== 0
+            text: qsTr("El reloj de esta computadora está corrido %1 segundos con el de la plataforma. Los votos se cuentan igual; conviene ponerlo en hora.").arg(Math.abs(raiz.priv.relojS || 0))
         }
         Nota { visible: text !== ""; text: Studio.oficio && Studio.oficio.aviso ? qsTr("En esta escena no se ve: pasá a una que tenga el gráfico de la votación, como «Juego» o «Charla».") : "" }
         RowLayout {
@@ -291,12 +305,13 @@ Bloque {
                 text: qsTr("Mostrar en pantalla")
                 onClicked: raiz.ventana.anotar("mostrar_ganador", {})
             }
+            // Con la lista abierta, primero se cierra y se espera a los que se anotaron a tiempo.
             GlassButton {
                 visible: raiz.sorteo
                 active: !raiz.salio
-                enabled: raiz.priv.quedan > 0
-                text: raiz.salio ? qsTr("Sortear otra vez") : qsTr("Sortear")
-                onClicked: raiz.ventana.anotar("sortear", {})
+                enabled: raiz.priv.quedan > 0 && raiz.llegan === 0
+                text: raiz.abierto ? qsTr("Cerrar para sortear") : raiz.llegan > 0 ? qsTr("Llegan los últimos…") : raiz.salio ? qsTr("Sortear otra vez") : qsTr("Sortear")
+                onClicked: raiz.ventana.anotar(raiz.abierto ? "cerrar_juego" : "sortear", {})
             }
             GlassButton {
                 visible: raiz.abierto

@@ -1572,7 +1572,16 @@ void StudioViewModel::pasarChatAlOficio(bool contar) {
                               {"monto", m.monto.toStdString()}});
     }
     chatVisto_ = std::move(hay);
-    if (contar && !nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
+    // Al abrir un juego lo escrito antes no vota, pero una suscripción o un Super Chat que llegó en ese
+    // medio segundo sí se cuenta: si no, se perdía.
+    if (!contar) {
+        if (oficio_->tipo() != QLatin1String("programa")) return;
+        nlohmann::json avisos = nlohmann::json::array();
+        for (auto& x : nuevos)
+            if (!x["tipo"].get_ref<const std::string&>().empty()) avisos.push_back(std::move(x));
+        nuevos = std::move(avisos);
+    }
+    if (!nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
 }
 QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
 QObject* StudioViewModel::cortadorQml() const { return cortador_.get(); }
