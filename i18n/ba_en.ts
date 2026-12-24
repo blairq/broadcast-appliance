@@ -11366,12 +11366,18 @@ Bennett, Thomas
 <context>
     <name>ClasePreguntas</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/ClasePreguntas.qml" line="+18"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClasePreguntas.qml" line="+26"/>
+        <location line="+2"/>
+        <source>Las reviso antes de que las vea el curso</source>
+        <translation>I check them before the class sees them</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Cuando alguien escriba una pregunta en la página de la clase, aparece acá.</source>
         <translation>When someone writes a question on the class page, it shows up here.</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+31"/>
         <source>Sin nombre</source>
         <translation>No name</translation>
     </message>
@@ -11384,12 +11390,22 @@ Bennett, Thomas
         </translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>el curso no la ve</source>
+        <translation>the class cannot see it</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>Mostrarla</source>
         <translation>Show it</translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>Que la vean</source>
+        <translation>Let them see it</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Descartar</source>
         <translation>Dismiss</translation>
     </message>
@@ -27600,7 +27616,7 @@ Benjamin Archer</translation>
 <context>
     <name>Maestros</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+452"/>
+        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+463"/>
         <source>Recreo</source>
         <translation>Playground</translation>
     </message>
@@ -27794,7 +27810,7 @@ Benjamin Archer</translation>
         <translation>Sound</translation>
     </message>
     <message>
-        <location line="-450"/>
+        <location line="-461"/>
         <source>La clase se está grabando en esta computadora</source>
         <translation>The class is being recorded on this computer</translation>
     </message>
@@ -28019,7 +28035,7 @@ Benjamin Archer</translation>
         <translation>The scene &quot;Classroom screen&quot; was added. Tap again to show it.</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+42"/>
         <source>Cualquiera va a poder ver a tus alumnos, y también encontrar el video buscando.</source>
         <translation>Anyone will be able to see your students, and also find the video by searching.</translation>
     </message>
@@ -70980,7 +70996,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>the audio of “%1” didn&apos;t come in: %2</translation>
     </message>
     <message>
-        <location filename="../src/app/arranque/AppRuntime.cpp" line="+259"/>
+        <location filename="../src/app/arranque/AppRuntime.cpp" line="+260"/>
         <location line="+24"/>
         <source>Contando los plugins de video…</source>
         <translation>Counting video plugins…</translation>
@@ -79322,7 +79338,7 @@ Data (from %2): %3</translation>
         <translation>couldn&apos;t send the request to the emitter for “%1”: %2</translation>
     </message>
     <message>
-        <location filename="../src/app/emision/InputSpecs.cpp" line="+260"/>
+        <location filename="../src/app/emision/InputSpecs.cpp" line="+273"/>
         <source>fuente &apos;%1&apos;: sin efecto en el motor: %2</source>
         <translation>source &apos;%1&apos;: no effect on the engine: %2</translation>
     </message>
@@ -120954,7 +120970,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Add the students&apos; names first.</translation>
     </message>
     <message>
-        <location line="+117"/>
+        <location line="+118"/>
         <source>Eso lo confirma el docente en la ventana.</source>
         <translation>The teacher confirms that in the window.</translation>
     </message>

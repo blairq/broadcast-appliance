@@ -442,7 +442,7 @@
 <context>
     <name>ClasePreguntas</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ClasePreguntas.qml" line="+47"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClasePreguntas.qml" line="+62"/>
         <source>%n voto</source>
         <translation>
             <numerusform>%n voto</numerusform>
