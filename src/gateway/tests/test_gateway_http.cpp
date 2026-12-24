@@ -738,6 +738,36 @@ int main() {
               "también por la puerta de los aparatos");
     }
 
+    // --- 12c-bis) La página del evento con una parte reservada: es de todos, y la clave que la completa
+    // no es la del público, que va a la vista en el enlace para participar.
+    {
+        const json estado = {{"nombre", "Carta"}, {"participacion", true}, {"oficio", {{"datos", {{"proximo", nullptr}}}}}};
+        const json reservado = {{"oficio", {{"datos", {{"proximo", "$ 9"}}}}}};
+        json cuerpo = {{"activo", true}, {"dir", std::filesystem::temp_directory_path().string()}, {"estado", estado},
+                       {"reservado", reservado}, {"parte", true}};
+        const auto link = [&]() {
+            const std::string u = jsonBody(httpReq(aport, "GET", "/api/v1/evento-link?target=local", bearer)).value("url", std::string());
+            const auto p = u.find("#k=");
+            return p == std::string::npos ? std::string() : u.substr(p + 3);
+        };
+        const auto abre = [&](const std::string& k) {
+            return httpReq(port, "GET", "/api/v1/evento/reservado", "X-BA-Pagina: " + k + "\r\n").find("$ 9") != std::string::npos;
+        };
+        httpReq(aport, "POST", "/api/v1/evento-web", bearer, cuerpo.dump());
+        json e = jsonBody(httpReq(port, "GET", "/api/v1/evento", ""));
+        CHECK(e.value("parteConClave", false) && !e.value("conClave", true) && e.dump().find("$ 9") == std::string::npos,
+              "la página es de todos y dice que hay más");
+        const std::string kp = srv.claves().publico, k = link();
+        CHECK(!kp.empty() && e.value("publicoUrl", std::string()) == "/publico/#k=" + kp, "se participa sin la clave de la página");
+        CHECK(!k.empty() && k != kp && abre(k) && !abre(kp), "la clave del público no abre la parte reservada");
+        cuerpo["parte"] = false;
+        httpReq(aport, "POST", "/api/v1/evento-web", bearer, cuerpo.dump());
+        e = jsonBody(httpReq(port, "GET", "/api/v1/evento", ""));
+        CHECK(e.value("conClave", false) && !e.contains("publicoUrl"), "reservada entera: ni el enlace para participar");
+        CHECK(link() == kp && abre(kp), "y su clave es la del público");
+        httpReq(aport, "POST", "/api/v1/evento-web", bearer, "{}");
+    }
+
     // --- 12d) El tema del evento: la app lo manda, el gateway arma la hoja ------
     {
         const std::string vacia = httpReq(port, "GET", "/comun/tema.css", "");
