@@ -29,6 +29,12 @@ r.noche = [va(noche, 25, "19:59"), va(noche, 25, "20:00"), va(noche, 26, "01:59"
 r.siempre = va(null, 23, "03:00");
 r.proxima = C.proxima(listas, C.reloj(a(23, "13:00"), H));
 r.sinProxima = C.proxima([listas[2]], C.reloj(a(23, "13:00"), H));
+// Las fechas y los días sin horas (revisión adversarial, punto 12).
+const enero = Date.parse("2027-01-10T00:00:00-03:00");
+r.proximaVencida = C.proxima([{ horario: manana, hastaMs: a(23, "12:00") }], C.reloj(a(23, "13:00"), H), a(23, "13:00"));
+r.proximaTemporada = C.proxima([{ horario: manana, desdeMs: enero }], C.reloj(a(23, "13:00"), H), a(23, "13:00"));
+r.proximaSinHoras = C.proxima([{ horario: { dias: [2, 3], desde: "", hasta: "" } }], C.reloj(a(24, "13:00"), H), a(24, "13:00"));
+r.ninguna = C.listasDe({ listas }, { listas: [], ninguna: true }).length;
 const cafe = { precio: "$ 3.200", precioAntes: "$ 3.500", proximo: { precio: "$ 3.500", desdeMs: a(24, "08:00") } };
 r.precio = [C.precio(cafe, a(24, "07:59")), C.precio(cafe, a(24, "08:00"))];
 const tarta = { agotado: true, agotadoHastaMs: a(24, "00:00") };
@@ -70,8 +76,17 @@ def test_un_horario_que_cruza_la_medianoche_es_del_dia_en_que_empieza(reglas):
 
 
 def test_cerrado_dice_cuando_vuelve(reglas):
-    assert reglas["proxima"] == {"enMin": 19 * 60, "desde": "08:00", "dia": 4, "hoy": False}
+    assert reglas["proxima"] == {"enMin": 19 * 60, "desde": "08:00", "dia": 4, "hoy": False, "fecha": 0}
     assert reglas["sinProxima"] is None
+
+
+def test_fuera_de_hora_no_promete_lo_que_no_va(reglas):
+    """Una lista vencida no vuelve; una de temporada dice su fecha; una de días sin horas, el día."""
+    assert reglas["proximaVencida"] is None
+    t = reglas["proximaTemporada"]
+    assert t["desde"] == "08:00" and t["dia"] == 7 and t["fecha"] == 1799550000000 + 8 * 3600000
+    assert reglas["proximaSinHoras"]["dia"] == 2 and reglas["proximaSinHoras"]["desde"] == ""
+    assert reglas["ninguna"] == 0
 
 
 def test_el_precio_programado_vale_desde_su_minuto(reglas):
@@ -129,3 +144,69 @@ def test_el_mostrador_tiene_los_temas_de_la_ventana():
         assert bloque, tema
         telefono = dict(re.findall(r"--([\w-]+): (#\w+)", bloque[1]))
         assert {k: telefono.get(v) for k, v in VARIABLES.items()} == ventana, tema
+
+
+# --- La tele anda en televisores viejos (revisión adversarial, punto 1) ---------------------------------------------
+# La versión mínima es Chromium 63: el navegador de los Samsung de 2019 y los LG de 2020 (los de antes no sirven; lo dicen
+# el paso «conectar» del asistente y la ventana «Ponerla»). Se revisa todo lo que carga pantalla.html, también lo común.
+CHROMIUM_MINIMO = 63
+NUEVO_EN_JS = [
+    (r"\?\.(?!\d)", "?.", 80),
+    (r"\?\?", "??", 80),
+    (r"\breplaceChildren\b", "replaceChildren", 86),
+    (r"\.replaceAll\(", "replaceAll", 85),
+    (r"\.at\(", "Array.at", 92),
+    (r"\bstructuredClone\b", "structuredClone", 98),
+    (r"\bObject\.fromEntries\b", "Object.fromEntries", 73),
+    (r"\.flatMap\(|\.flat\(", "flat", 69),
+    (r"\ballSettled\b", "Promise.allSettled", 76),
+    (r"\bqueueMicrotask\b", "queueMicrotask", 71),
+    (r"\.matchAll\(", "matchAll", 73),
+    (r"\bcatch\s*\{", "catch sin variable", 66),
+    (r"(\|\||&&|\?\?)=", "asignación lógica", 85),
+    (r"\.trimStart\(|\.trimEnd\(", "trimStart", 66),
+    (r"\.findLast(Index)?\(", "findLast", 97),
+    (r"\bResizeObserver\b", "ResizeObserver", 64),
+    (r"\(\?<[A-Za-z]", "grupos con nombre", 64),
+    (r"\bstatic\s+\w+\s*=|\s#[A-Za-z_]\w*\s*[=;(]", "campos de clase", 72),
+]
+NUEVO_EN_CSS = [
+    (r"(?<![\w-])gap\s*:", "gap (en flex, 84)", 84),
+    (r"\baspect-ratio\b", "aspect-ratio", 88),
+    (r"(?<![\w-])inset\s*:", "inset", 87),
+    (r"\b(clamp|min|max)\(", "clamp, min y max", 79),
+    (r":(is|where)\(", ":is y :where", 88),
+]
+
+
+def _sin_comentarios(texto, css=False):
+    texto = re.sub(r"/\*.*?\*/", "", texto, flags=re.S)
+    return texto if css else re.sub(r"(^|\s)//[^\n]*", r"\1", texto)
+
+
+def _carga_la_tele():
+    html = (VERSION / "web" / "pantalla.html").read_text(encoding="utf-8")
+    for ref in re.findall(r'(?:src|href)="([^"]+\.(?:js|css))"', html):
+        yield (RAIZ / "assets" / "web" / ref.lstrip("/")) if ref.startswith("/") else (VERSION / "web" / ref)
+
+
+def test_la_tele_anda_en_televisores_viejos():
+    archivos = list(_carga_la_tele())
+    assert any(f.name == "pantalla.js" for f in archivos) and any(f.name == "canal.js" for f in archivos)
+    malos = []
+    for f in archivos:
+        texto = _sin_comentarios(f.read_text(encoding="utf-8"), css=f.suffix == ".css")
+        for patron, que, desde in NUEVO_EN_CSS if f.suffix == ".css" else NUEVO_EN_JS:
+            if desde > CHROMIUM_MINIMO and re.search(patron, texto, flags=re.M):
+                malos.append(f"{f.relative_to(RAIZ)}: {que} (Chromium {desde})")
+        if f.suffix == ".js":
+            # AbortController (66) solo después de preguntar si está; hourCycle (73) con hour12 al lado.
+            if re.search(r"new AbortController\(\)", texto) and not re.search(r'typeof AbortController === "function"', texto):
+                malos.append(f"{f.relative_to(RAIZ)}: AbortController sin preguntar (Chromium 66)")
+            for linea in texto.splitlines():
+                if "hourCycle" in linea and "hour12" not in linea:
+                    malos.append(f"{f.relative_to(RAIZ)}: hourCycle sin hour12 (Chromium 73)")
+            # globalThis (71) solo como respaldo fuera del navegador.
+            if re.search(r"\bglobalThis\b", texto.replace('typeof window !== "undefined" ? window : globalThis', "")):
+                malos.append(f"{f.relative_to(RAIZ)}: globalThis (Chromium 71)")
+    assert not malos, "La tele usa cosas que un televisor viejo no tiene:\n" + "\n".join(malos)

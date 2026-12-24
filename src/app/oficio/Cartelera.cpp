@@ -992,12 +992,13 @@ json teles(json d, const json& args, const Momento& m) {
         const auto a = b == std::string::npos || b == 0 ? std::string::npos : que.rfind(corte, b - 1);
         if (a == std::string::npos) continue;
         const std::string id = que.substr(a + corte.size(), b - a - corte.size()), como = que.substr(b + corte.size());
-        // «prueba»: una copia para mirar en la computadora. No es la tele.
-        if (como == "prueba" || como == "quitada" || porId(d["pantallas"], id) == nullptr) continue;
+        // «prueba»: una copia para mirar en la computadora. No es la tele. «no dibuja»: la página abrió pero algo no anda en
+        // ese navegador (un televisor viejo): para quien mira el local, es una tele caída.
+        if (como == "prueba" || como == "quitada" || como == "no dibuja" || porId(d["pantallas"], id) == nullptr) continue;
         Vista& v = ahora[id];
         ++v.copias;
         if (const std::string ip = texto(s, "ip"); !ip.empty()) v.desde.insert(ip);
-        // Con dos copias, alcanza con que una suene.
+        // Con dos copias, alcanza con que una suene. «sin video»: el video de esa tele no se ve, y muestra los precios.
         if (v.sonido.empty() || v.sonido == "sin sonido" || (v.sonido == "sin voz" && como != "sin sonido")) v.sonido = como;
     }
     const std::int64_t abrio = numero(args, "abrioMs");

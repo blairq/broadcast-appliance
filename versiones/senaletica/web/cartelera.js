@@ -3,7 +3,8 @@
 // (tests/test_version_senaletica.py). Cada tele las aplica con su propio reloj, así el desayuno
 // pasa a almuerzo aunque la computadora del local esté apagada.
 //
-// Los datos son los de estado.oficio (tipo «cartelera»). Navegadores de televisores viejos: sin «?.» ni «??».
+// Los datos son los de estado.oficio (tipo «cartelera»). Anda en el navegador de televisores viejos (Chromium 63, ver
+// pantalla.js): sin «?.», «??» ni nada más nuevo.
 (function (raiz) {
   "use strict";
   const DIA_MIN = 1440;
@@ -11,7 +12,8 @@
   /// {dia: 1 (lunes) … 7 (domingo), min: minutos desde las 0} de un instante en un huso.
   function reloj(ms, huso) {
     const f = new Date(ms);
-    const op = { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+    // hourCycle llega con Chromium 73: antes de eso, sin hour12 las 20 serían «08 PM» y el desayuno saldría a la noche.
+    const op = { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false, hourCycle: "h23" };
     let partes = null;
     if (huso) {
       try { partes = new Intl.DateTimeFormat("en-US", Object.assign({ timeZone: huso }, op)).formatToParts(f); } catch (e) { partes = null; }
@@ -40,17 +42,26 @@
   /// ¿Está en su fecha? La carta de verano empieza y termina un día; sin fechas, siempre.
   const enFecha = (x, ahora) => (!x.desdeMs || ahora >= x.desdeMs) && (!x.hastaMs || ahora < x.hastaMs);
 
-  /// Lo que falta para que empiece la primera de estas listas: {enMin, desde, dia}, o null.
-  function proxima(listas, r) {
+  /// Lo que falta para que empiece la primera de estas listas: {enMin, desde, dia, hoy, fecha}, o null. Mira las fechas de
+  /// cada lista (una vencida no vuelve; una de temporada empieza su día) y los días sin horas («martes y miércoles»):
+  /// ahí `desde` va vacío. `fecha` (el instante) va cuando falta más de una semana. Sin `ahora`, no mira fechas.
+  function proxima(listas, r, ahora) {
     let mejor = null;
     for (const l of listas) {
-      const h = l.horario;
-      if (!h || minutos(h.desde) < 0) continue;
-      for (let d = 0; d <= 7; d++) {
+      if (ahora && l.hastaMs && ahora >= l.hastaMs) continue;
+      const h = l.horario, desde = h ? minutos(h.desde) : -1;
+      if (!h && !(ahora && l.desdeMs > ahora)) continue;
+      const dias = h && h.dias && h.dias.length ? h.dias : [1, 2, 3, 4, 5, 6, 7];
+      // Desde el día en que empieza, si es más adelante.
+      const primero = ahora && l.desdeMs > ahora ? Math.floor((l.desdeMs - ahora) / 86400000) : 0;
+      for (let d = primero; d <= primero + 7; d++) {
         const dia = ((r.dia - 1 + d) % 7) + 1;
-        const en = d * DIA_MIN + minutos(h.desde) - r.min;
-        if (en <= 0 || (h.dias && h.dias.length && h.dias.indexOf(dia) < 0)) continue;
-        if (!mejor || en < mejor.enMin) mejor = { enMin: en, desde: h.desde, dia, hoy: d === 0 };
+        const en = d * DIA_MIN + Math.max(0, desde) - r.min;
+        const cuando = ahora ? ahora + en * 60000 : 0;
+        if (en <= 0 || dias.indexOf(dia) < 0) continue;
+        if (ahora && l.hastaMs && cuando >= l.hastaMs) break;
+        if (ahora && !enFecha(l, cuando)) continue;
+        if (!mejor || en < mejor.enMin) mejor = { enMin: en, desde: desde >= 0 ? h.desde : "", dia, hoy: d === 0, fecha: d >= 7 ? cuando : 0 };
         break;
       }
     }
@@ -80,9 +91,10 @@
     return todas[0] ||
            { id: "", nombre: "", muestra: (datos.listas || []).length || !datos.turno ? "listas" : "turnos", listas: [], vivo: "", segundos: 0 };
   }
-  /// Las listas de esa tele, en el orden en que se eligieron; sin elegir, todas.
+  /// Las listas de esa tele, en el orden en que se eligieron; sin elegir, todas. `ninguna`: se quitó la única que tenía.
   function listasDe(datos, p) {
     const todas = datos.listas || [];
+    if (p.ninguna) return [];
     if (!p.listas || !p.listas.length) return todas;
     return p.listas.map((id) => todas.find((l) => l.id === id)).filter(Boolean);
   }

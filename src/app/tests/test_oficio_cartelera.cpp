@@ -500,6 +500,15 @@ void revision() {
                   c.hacer("aviso", {{"texto", "x"}, {"hastaDia", "2028-02-29"}}, m),
               "el 31 de febrero no; el 29 de febrero, solo en un año bisiesto");
     }
+    {   // 1. Una tele que abrió la página pero no la puede dibujar (un navegador viejo) no cuenta como que anda.
+        Local c = cafe();
+        c.hacer("pantalla", {{"nombre", "Mostrador"}}, m);
+        const json mal{{{"que", "Mostrador · p1 · no dibuja"}, {"ip", "10.0.0.8"}}};
+        c.hacer("teles", {{"superficies", {{{"que", "Mostrador · p1 · ok"}}}}, {"abrioMs", a(23, 8, 0).ahoraMs}}, m);
+        c.hacer("teles", {{"superficies", mal}, {"abrioMs", a(23, 8, 0).ahoraMs}}, a(23, 9, 1));
+        c.hacer("teles", {{"superficies", mal}, {"abrioMs", a(23, 8, 0).ahoraMs}}, a(23, 9, 2));
+        CHECK(c.vista(m)["privado"]["teles"]["p1"]["estado"] == "caida", "«no dibuja» es una tele caída");
+    }
     {   // 21. El día que cambia la hora (Madrid, último domingo de marzo y de octubre).
         const auto madrid = [](const std::string& dia, int hora, int minuto, int64_t largoDelDia) {
             Momento x;

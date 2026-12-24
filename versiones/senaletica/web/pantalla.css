@@ -43,7 +43,8 @@ body { display: flex; flex-direction: column; background: var(--f); color: var(-
 .columnas .valor { font-size: 5.2vh; } .columnas .valor s { display: block; font-size: 3vh; margin: 0; } .columnas .agotado .valor { font-size: 3.6vh; }
 
 /* El turno que se llama, en una tele de precios. */
-#franja { margin: 0; display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 1.2vh 5vw; background: var(--a); color: var(--sa); font-size: 5vh; }
+#franja { margin: 0; display: flex; align-items: center; justify-content: center; padding: 1.2vh 5vw; background: var(--a); color: var(--sa); font-size: 5vh; }
+#franja > * { margin: 0 1vw; } /* sin «gap»: en flex llega recién con Chromium 84 */
 #franja b { font-size: 9vh; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #franja.suena { animation: suena 700ms ease-in-out 6; }
 
@@ -68,10 +69,15 @@ body { display: flex; flex-direction: column; background: var(--f); color: var(-
 .cartel.largo b { font-size: 7vh; }
 .cartel span { font-size: 6vh; margin-top: 3vh; }
 .cartel.urgente { background: var(--a); color: var(--sa); margin: -5vh -5vw -2vh; padding: 5vh 5vw; }
-.marco { flex: 1; min-height: 0; margin: -5vh -5vw -2vh; border: 0; background: #000; }
+/* El video carga acá detrás, transparente, y se ve recién cuando avanza (pantalla.js, hojaDeVivo). */
+#vivo { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; opacity: 0; pointer-events: none; z-index: -1; }
+#vivo.ve { opacity: 1; z-index: 5; background: #000; }
+#franja { position: relative; z-index: 6; } #corte, #sonido { z-index: 6; } /* el turno y los avisos de la tele, encima del video */
+.marco { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+#despierta { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0.01; pointer-events: none; }
 /* Entera, sin cortarla: puede ser un afiche con letras. */
 .foto { flex: 1; min-height: 0; margin: -5vh -5vw 0; width: 100vw; object-fit: contain; }
-video.marco { width: 100vw; height: 100%; object-fit: contain; }
+video.marco { object-fit: contain; }
 
 #pie { display: flex; align-items: center; min-height: 9vh; padding: 0 5vw 2vh; font-size: 4.4vh; }
 #pie img { height: 6vh; margin-right: 2vw; }
