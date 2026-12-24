@@ -2,6 +2,17 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es" sourcelanguage="es_AR">
 <context>
+    <name>ADistancia</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/ADistancia.qml" line="+37"/>
+        <source>A distancia: %n conectado(s).</source>
+        <translation>
+            <numerusform>A distancia: %n conectado.</numerusform>
+            <numerusform>A distancia: %n conectados.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>AccesoRemoto</name>
     <message numerus="yes">
         <location filename="../src/app/net/AccesoRemoto.cpp" line="+783"/>
@@ -15,7 +26,7 @@
 <context>
     <name>Agenda</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+21"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+28"/>
         <source>%n min tarde</source>
         <translation>
             <numerusform>%n min tarde</numerusform>
@@ -23,18 +34,26 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+168"/>
+        <location line="+266"/>
         <source>No se puede correr y faltan %n min</source>
         <translation>
             <numerusform>No se puede correr y falta %n min</numerusform>
             <numerusform>No se puede correr y faltan %n min</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location line="+9"/>
+        <source>%n min menos de preguntas</source>
+        <translation>
+            <numerusform>%n min menos de preguntas</numerusform>
+            <numerusform>%n min menos de preguntas</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>AgendaArmar</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+180"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+185"/>
         <source>%n min</source>
         <translation>
             <numerusform>%n min</numerusform>
@@ -303,6 +322,17 @@
         <translation>
             <numerusform>%n variante</numerusform>
             <numerusform>%n variantes</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>CerrarElDia</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/CerrarElDia.qml" line="+18"/>
+        <source>Un teléfono de la puerta todavía puede ver la lista, con %n correo(s) o teléfono(s). Quitalo si ya no se usa.</source>
+        <translation>
+            <numerusform>Un teléfono de la puerta todavía puede ver la lista, con %n correo o teléfono. Quitalo si ya no se usa.</numerusform>
+            <numerusform>Un teléfono de la puerta todavía puede ver la lista, con %n correos o teléfonos. Quitalo si ya no se usa.</numerusform>
         </translation>
     </message>
 </context>
@@ -901,7 +931,7 @@
 <context>
     <name>Oradores</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Oradores.qml" line="+14"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Oradores.qml" line="+22"/>
         <source>Falta revisar a %n</source>
         <translation>
             <numerusform>Falta revisar a %n</numerusform>
@@ -1279,7 +1309,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>Papeles</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Papeles.qml" line="+57"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Papeles.qml" line="+70"/>
         <source>%n credencial(es) en la carpeta del evento.</source>
         <translation>
             <numerusform>%n credencial en la carpeta del evento.</numerusform>
@@ -1292,6 +1322,14 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         <translation>
             <numerusform>%n certificado en la carpeta del evento.</numerusform>
             <numerusform>%n certificados en la carpeta del evento.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n nombre(s) muy largo(s) salieron con la letra más chica: miralos antes de imprimir.</source>
+        <translation>
+            <numerusform>%n nombre muy largo salieron con la letra más chica: miralos antes de imprimir.</numerusform>
+            <numerusform>%n nombres muy largos salieron con la letra más chica: miralos antes de imprimir.</numerusform>
         </translation>
     </message>
 </context>
