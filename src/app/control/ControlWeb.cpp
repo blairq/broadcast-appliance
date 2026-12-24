@@ -270,7 +270,25 @@ bool ControlWeb::puede(const json& aparato, const mcp::Tool& tool, const json& a
     const json& solo = aparato["solo"];
     if (!solo.is_object() || !solo.contains(tool.name)) return false;
     const json& acciones = solo[tool.name];
-    if (!acciones.is_array()) return acciones == true;
+    if (!acciones.is_array()) {
+        if (acciones != true) return false;
+        // Una herramienta entera puede ir con sus campos contados: {"padron_cambiar": ["id", "estado",
+        // "datos.entradas"]}. Cada argumento tiene que estar, o (si es un objeto) cada clave suya como
+        // «arg.clave». Sin «campos» para ella, todo.
+        const json campos = aparato.value("campos", json::object());
+        if (!campos.is_object() || !campos.contains(tool.name) || !campos[tool.name].is_array() || !args.is_object()) return true;
+        const json& deja = campos[tool.name];
+        const auto esta = [&](const std::string& r) { return std::find(deja.begin(), deja.end(), json(r)) != deja.end(); };
+        for (const auto& [k, v] : args.items()) {
+            if (esta(k)) continue;
+            if (!v.is_object()) return false;
+            for (const auto& [k2, v2] : v.items()) {
+                (void)v2;
+                if (!esta(k + "." + k2)) return false;
+            }
+        }
+        return true;
+    }
     if (args.is_null()) return !acciones.empty();
     const std::string pedida = textoDe(args, "accion");
     if (!std::any_of(acciones.begin(), acciones.end(), [&](const json& x) { return x == pedida; })) return false;
