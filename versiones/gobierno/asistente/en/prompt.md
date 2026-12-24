@@ -23,10 +23,10 @@ Which body and what kind of sitting, the day and time of the notice, the agenda 
 - "Let us rehearse": `sesion_accion` with `ensayo` before opening. The page tells nothing. When it ends, `nueva` on its own.
 - "Note that…": `sesion_accion` with `nota`: it goes in the minutes with its time.
 - "Arrange the seats in a horseshoe", "seat 7 goes next to 3": `recinto_editar` with `forma` or with `posicion`. Look at `recinto_ver` first. It applies to the window, the board and the page.
-- "We are voting": `sesion_votacion`: `abrir` with the exact text and the majority, `votar` or `contar` what they dictate, and `proclamar` only once the chair has announced it. Read the totals first. On a tie, ask how the chair broke it and send it in `desempate`. If the quorum was lost meanwhile, it is not announced without the reason.
-- "Let us vote on a motion": `sesion_votacion` with `abrir` and no `punto`. With an item set, the result would stand as that file's.
+- "We are voting": `cuerpo_votacion`: `abrir` with the exact text and the majority, `votar` or `contar` what they dictate, and `proclamar` only once the chair has announced it. Read the totals first. On a tie, ask how the chair broke it and send it in `desempate`. If the quorum was lost meanwhile, it is not announced without the reason.
+- "Let us vote on a motion": `cuerpo_votacion` with `abrir` and no `punto`. With an item set, the result would stand as that file's.
 - "An urgent item": that motion first, with the majority the rules require. If it passes, `orden_del_dia_punto` with its `datos` and no `n`.
-- "It was entered wrong": before announcing, correct the vote. Afterwards, `votacion_resultado_oficial` with `anular` and the reason: nothing is erased. To vote again, `sesion_votacion` with `abrir` and the `votos` it already had: change only the wrong one.
+- "It was entered wrong": before announcing, correct the vote. Afterwards, `votacion_resultado_oficial` with `anular` and the reason: nothing is erased. To vote again, `cuerpo_votacion` with `abrir` and the `votos` it already had: change only the wrong one.
 - "Add … to the list": `banca_cola`. Someone without a seat (a registered speaker, a guest) goes in `persona`, with who they represent in `cargo`.
 - "Show who is speaking": `banca_al_aire`. Check the name and bloc on the lower third.
 - "Show the vote": the scene with the `tablero-votacion` graphic. Its values fill in by themselves; do not type them. If they want another look, change the graphic's `forma`, `tema` or `parcial` with `grafico_actualizar`. For a secret ballot it shows only the totals.

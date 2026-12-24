@@ -26,7 +26,7 @@ FICHA = {
 TITULOS = {
     "titulo": ("Título", "Title"), "llave": ("Partidos", "Matches"), "campeon": ("Campeón", "Champion"),
     "escudoCampeon": ("Escudo del campeón", "Champion's crest"), "tercero": ("Tercer puesto", "Third place"),
-    "forma": ("Forma", "Layout"), "carpeta": ("Carpeta de los escudos", "Crest folder"),
+    "forma": ("Forma", "Layout"), "siglas": ("Nombres cortos: «si»", "Short names: “si”"), "carpeta": ("Carpeta de los escudos", "Crest folder"),
     "textoCampeon": ("Cómo se dice campeón", "Word for champion"), "textoTercero": ("Cómo se dice tercer puesto", "Words for third place"),
     "fondo": ("Color del fondo", "Background color"), "tinta": ("Color de los nombres", "Name color"), "tenue": ("Color de lo secundario", "Secondary color"),
     "principal": ("Color de la franja", "Header color"), "sobrePrincipal": ("Color del título", "Title color"), "acento": ("Color del campeón", "Champion color"),

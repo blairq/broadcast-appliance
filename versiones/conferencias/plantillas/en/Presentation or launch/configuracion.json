@@ -1,0 +1,9 @@
+{
+ "descripcion": "Launch of a product, book or project: video, presentation, guests and press.",
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "lanzamiento",
+  "icono": "✦",
+  "orden": 16
+ }
+}

@@ -1276,6 +1276,12 @@ void Plugins::recibir(const std::string& id, const json& m) {
                     }
                 res = json::parse(texto, nullptr, false);
                 if (res.is_discarded()) res = texto;
+                // Una foto (foto_fuente, foto_programa…): sin esto le llegaba solo su epígrafe.
+                for (const auto& c : r.value("content", json::array()))
+                    if (c.value("type", "") == "image") {
+                        res = {{"texto", texto}, {"imagen", c.value("data", std::string())}, {"tipo", c.value("mimeType", std::string())}};
+                        break;
+                    }
             }
             if (error) {
                 out["ok"] = false;

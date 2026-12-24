@@ -11,6 +11,12 @@ and your channel, and the scenes are already there.
 - **Replay the last play.** One button brings the moment back and then returns to the scene by itself.
 - **Cover everything with one tap.** "Privacy" cuts picture and sound at once. "Break" puts the break scene on and
   closes the microphone.
+- **Run everything without letting go of the game.** Mark, close the microphone, take a break, replay, cover up and
+  change scene each have a key, and it works with the game in front. Or use your phone as a control surface.
+- **Go out with a delay.** 5, 15 or 30 seconds: nobody uses the stream to beat you, and if you cover up in time,
+  whatever has not gone out yet is erased.
+- **Let the chat decide.** Votes and raffles adding up YouTube and Twitch. The result shows in the scene and on your
+  page, and you read the winning name before anyone else.
 - **Read the chats together.** YouTube and Twitch messages in a single list, next to the picture. Answer both at once
   and feature one on screen.
 - **Bring in guests with a link.** They join from their browser with camera and microphone. They install nothing.

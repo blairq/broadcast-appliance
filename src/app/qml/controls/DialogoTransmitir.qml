@@ -16,7 +16,8 @@ import BA
 
 Popup {
     id: dlg
-    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, escenaEspera, calla, grabar, falta}
+    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, escenaEspera, calla, grabar, falta, caras}
+    /// `caras`: ofrece tapar las caras acá mismo (interfaces/trabajo/Rostros.qml), antes de salir y en vivo.
     property var datos: ({})
     readonly property var vivos: Studio.cuentas.vivos
     readonly property bool enVivo: Studio.aire.transmitiendo
@@ -67,7 +68,8 @@ Popup {
         delegate: QtObject { required property string name; required property bool muted }
     }
     function esperar() {
-        const micros = calla.checked ? Array.from(Studio.inputs.audioInputs).map(e => e.name) : []
+        // «Lo que suena en…» (el juego, la música de la computadora) también es una entrada, pero no un micrófono.
+        const micros = calla.checked ? Array.from(Studio.inputs.audioInputs).filter(e => !String(e.tecnico || "").startsWith("loopback:")).map(e => e.name) : []
         const cerrados = []
         for (let i = 0; i < canales.count; ++i) {
             const c = canales.objectAt(i)
@@ -251,6 +253,12 @@ Popup {
                 GlassButton { compact: true; text: qsTr("+ Otro (servidor y clave)"); onClicked: nuevoDestino.open() }
             }
             Rectangle { Layout.fillWidth: true; height: 1; color: Theme.glassBorder }
+            Loader {
+                active: dlg.datos.caras === true
+                visible: active
+                Layout.fillWidth: true
+                Component.onCompleted: if (active) setSource("../interfaces/trabajo/Rostros.qml", { compacto: true })
+            }
 
             // --- Antes: con qué empieza ------------------------------------------------------
             ColumnLayout {

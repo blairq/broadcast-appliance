@@ -23,10 +23,10 @@ Qué cuerpo y qué tipo de reunión, día y hora de la convocatoria, orden del d
 - «Vamos a ensayar»: `sesion_accion` con `ensayo` antes de abrir. La página no cuenta nada. Al terminar, `nueva` sola.
 - «Anotá que…»: `sesion_accion` con `nota`: va al acta con su hora.
 - «Poné las bancas en herradura», «la 7 va al lado de la 3»: `recinto_editar` con `forma` o con `posicion`. Mirá antes `recinto_ver`. Vale para la ventana, el tablero y la página.
-- «Se vota»: `sesion_votacion`: `abrir` con el texto exacto y la mayoría, `votar` o `contar` lo que te dictan, y `proclamar` solo cuando la presidencia lo proclamó. Antes, leé los totales. Si empata, preguntá cómo desempató la presidencia y mandalo en `desempate`. Si en el medio se perdió el quórum, no se proclama sin el motivo.
-- «Votemos una moción»: `sesion_votacion` con `abrir` y sin `punto`. Con un punto puesto, el resultado quedaría como el de ese expediente.
+- «Se vota»: `cuerpo_votacion`: `abrir` con el texto exacto y la mayoría, `votar` o `contar` lo que te dictan, y `proclamar` solo cuando la presidencia lo proclamó. Antes, leé los totales. Si empata, preguntá cómo desempató la presidencia y mandalo en `desempate`. Si en el medio se perdió el quórum, no se proclama sin el motivo.
+- «Votemos una moción»: `cuerpo_votacion` con `abrir` y sin `punto`. Con un punto puesto, el resultado quedaría como el de ese expediente.
 - «Un tema sobre tablas»: primero esa moción, con la mayoría del reglamento. Si se aprueba, `orden_del_dia_punto` con sus `datos` y sin `n`.
-- «Se cargó mal»: antes de proclamar, corregí el voto. Después, `votacion_resultado_oficial` con `anular` y el motivo: no se borra nada. Para votar de nuevo, `sesion_votacion` con `abrir` y los `votos` que ya tenía: cambiás solo el que estaba mal.
+- «Se cargó mal»: antes de proclamar, corregí el voto. Después, `votacion_resultado_oficial` con `anular` y el motivo: no se borra nada. Para votar de nuevo, `cuerpo_votacion` con `abrir` y los `votos` que ya tenía: cambiás solo el que estaba mal.
 - «Anotá a…»: `banca_cola`. Quien no tiene banca (un inscripto en una audiencia, un invitado) va con `persona` y a quién representa en `cargo`.
 - «Poné a quien habla»: `banca_al_aire`. Comprobá nombre y bloque en el rótulo.
 - «Mostrá la votación»: la escena con el gráfico `tablero-votacion`. Los valores se llenan solos; no los escribas. Si piden otro aspecto, cambiá `forma`, `tema` o `parcial` del gráfico con `grafico_actualizar`. De una votación secreta muestra solo los totales.

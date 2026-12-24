@@ -238,6 +238,8 @@ struct Motor::Impl {
     std::unique_ptr<Ort::MemoryInfo> memoriaPtr;
     Ort::MemoryInfo& memoria() const { return *memoriaPtr; }
     mutable std::string error;
+    mutable bool fallo = false; ///< la última detección
+    bool soloDetectar = false;
     // Los nombres de las entradas/salidas los dice el modelo: preguntarlos
     // evita que un modelo nuevo con otros nombres rompa en silencio.
     std::string entradaDet, entradaDes;
@@ -266,15 +268,18 @@ Motor::Motor() : d_(std::make_unique<Impl>()) {
 }
 Motor::~Motor() = default;
 
-bool Motor::abierto() const { return d_->detector && d_->descriptor; }
+bool Motor::abierto() const { return d_->detector && (d_->descriptor || d_->soloDetectar); }
+bool Motor::falloAlDetectar() const { return d_->fallo; }
 const std::string& Motor::error() const { return d_->error; }
 
-bool Motor::abrir(const std::string& carpetaModelos) {
+bool Motor::abrir(const std::string& carpetaModelos, bool soloDetectar) {
     namespace fs = std::filesystem;
     if (!d_->env) return false; // sin ONNX Runtime usable: el error ya lo dice
     const fs::path yunet = fs::path(carpetaModelos) / "yunet.onnx";
     const fs::path sface = fs::path(carpetaModelos) / "sface.onnx";
+    d_->soloDetectar = soloDetectar;
     for (const fs::path& p : {yunet, sface}) {
+        if (soloDetectar && p == sface) continue;
         if (!fs::exists(p)) {
             d_->error = "falta el modelo " + p.string() + " (correr `make deps-rostros`)";
             return false;
@@ -282,11 +287,13 @@ bool Motor::abrir(const std::string& carpetaModelos) {
     }
     try {
         d_->detector = std::make_unique<Ort::Session>(*d_->env, yunet.c_str(), *d_->opciones);
-        d_->descriptor = std::make_unique<Ort::Session>(*d_->env, sface.c_str(), *d_->opciones);
+        if (!soloDetectar) d_->descriptor = std::make_unique<Ort::Session>(*d_->env, sface.c_str(), *d_->opciones);
         Ort::AllocatorWithDefaultOptions al;
         d_->entradaDet = d_->detector->GetInputNameAllocated(0, al).get();
-        d_->entradaDes = d_->descriptor->GetInputNameAllocated(0, al).get();
-        d_->salidaDes = d_->descriptor->GetOutputNameAllocated(0, al).get();
+        if (d_->descriptor) {
+            d_->entradaDes = d_->descriptor->GetInputNameAllocated(0, al).get();
+            d_->salidaDes = d_->descriptor->GetOutputNameAllocated(0, al).get();
+        }
         for (std::size_t i = 0; i < d_->detector->GetOutputCount(); ++i)
             d_->salidasDet.emplace_back(d_->detector->GetOutputNameAllocated(i, al).get());
     } catch (const Ort::Exception& e) {
@@ -301,6 +308,7 @@ bool Motor::abrir(const std::string& carpetaModelos) {
 
 std::vector<Cara> Motor::detectar(const std::uint8_t* bgra, int ancho, int alto, float minConfianza) const {
     std::vector<Cara> caras;
+    d_->fallo = true;
     if (!abierto() || bgra == nullptr || ancho <= 0 || alto <= 0) return caras;
     try {
         std::vector<float> entrada;
@@ -334,11 +342,12 @@ std::vector<Cara> Motor::detectar(const std::uint8_t* bgra, int ancho, int alto,
         d_->error = std::string("al detectar: ") + ba::diag::utf8Valido(e.what()); // ONNX Runtime da el mensaje en la página de códigos del sistema
         return {};
     }
+    d_->fallo = false;
     return caras;
 }
 
 std::vector<float> Motor::describir(const std::uint8_t* bgra, int ancho, int alto, const Cara& cara) const {
-    if (!abierto() || bgra == nullptr) return {};
+    if (!d_->descriptor || bgra == nullptr) return {};
     try {
         std::vector<std::uint8_t> recta;
         enderezar(bgra, ancho, alto, cara.puntos, recta);
