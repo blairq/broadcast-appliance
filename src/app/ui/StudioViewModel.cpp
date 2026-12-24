@@ -12,6 +12,7 @@
 #include "agent/FlujosTexto.hpp"
 #include "agent/Notificador.hpp"
 #include "agent/ServidorModeloLocal.hpp"
+#include "agent/SubtitulosCC.hpp"
 #include "agent/Traductor.hpp"
 #include "agent/Voz.hpp"
 #include "arranque/RuntimeMotor.hpp"
@@ -119,6 +120,7 @@
 #include "i18n/I18nTexto.hpp"
 #if BA_CON_TOTEMS
 #include "ui/TotemsViewModel.hpp"
+#include "ui/VivosViewModel.hpp"
 #endif
 #include "video/SuperRes.hpp"
 
