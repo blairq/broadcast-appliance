@@ -6,7 +6,8 @@
 // aire. Al proclamar, cada banca toma el color y la señal de su voto.
 //
 // «forma»: hemiciclo (una banca por voto), lista (con los nombres), totales
-// (barras) o franja (abajo, con la sala a la vista). «auto» elige sola.
+// (barras) o franja (abajo, con la sala a la vista). «auto» elige sola: si cada
+// banca trae su lugar (x, y), las dibuja como están en la sala.
 // «tema»: el de la versión, o uno propio; «colores» pisa cualquiera de sus tonos.
 import QtQuick
 
@@ -25,7 +26,8 @@ Item {
     property string negativos: "0"
     property string abstenciones: "0"
     property string noParticipan: "0"
-    /// [{nombre, grupo, banca, voto}]: afirmativo, negativo, abstencion, no_participa o vacío.
+    /// [{nombre, grupo, banca, voto, x, y}]: afirmativo, negativo, abstencion, no_participa o vacío.
+    /// `x`, `y`: dónde está, en anchos de banca desde la presidencia (y hacia arriba, negativo).
     property string votos: ""
     /// [{opcion, votos, peso}]: si viene, manda sobre los totales.
     property string opciones: ""
@@ -36,6 +38,8 @@ Item {
     property string tema: "version"
     /// El tema elegido en la ventana: lo pone el programa.
     property string temaVersion: "recinto"
+    /// Los colores de ese tema: {fondo, tinta, tenue, principal, acento, linea}. Lo pone el programa.
+    property string coloresVersion: ""
     property string colores: ""
     property string textos: ""
     property int salidaEn: 0
@@ -51,8 +55,18 @@ Item {
         nocturna: { fondo: "#0b1622", tinta: "#ecf3f9", tenue: "#9db2c4", linea: "#274055", acento: "#75c3ef", si: "#3ecf7a", no: "#ff6b5e", abstencion: "#f0b13c" },
         contraste: { fondo: "#000000", tinta: "#ffffff", tenue: "#d8d8d8", linea: "#6b6b6b", acento: "#ffd400", si: "#5cff9d", no: "#ff8a80", abstencion: "#ffd400" }
     })
+    function luz(color) { const q = Qt.color(color); return q.r * 0.299 + q.g * 0.587 + q.b * 0.114 }
     readonly property var c: {
-        const base = temas[tema === "version" ? temaVersion : tema] || temas.recinto
+        let base = temas[tema === "version" ? temaVersion : tema] || temas.recinto
+        const v = tema === "version" ? leer(coloresVersion, {}) : {}
+        if (v.fondo && v.tinta) {
+            const oscuro = luz(v.fondo) < 0.5
+            base = Object.assign({}, oscuro ? temas.nocturna : temas.recinto, { fondo: v.fondo, tinta: v.tinta })
+            if (v.tenue) base.tenue = v.tenue
+            if (v.linea) base.linea = v.linea
+            // El principal, si se distingue del fondo; si no, el acento.
+            base.acento = v.principal && Math.abs(luz(v.principal) - luz(v.fondo)) > 0.25 ? v.principal : v.acento || base.acento
+        }
         return Object.assign({}, base, leer(colores, {}))
     }
     readonly property var t: Object.assign({ votacion: "Votación", si: "A favor", no: "En contra", abstencion: "Abstenciones", noVotan: "No votan",
@@ -125,11 +139,13 @@ Item {
         readonly property bool voto: !!dato.voto
         readonly property color lleno: raiz.seVe ? raiz.tono(dato.voto) : raiz.c.acento
         radius: width / 2
-        color: voto && dato.voto !== "no_participa" ? lleno : "transparent"
+        // Mientras no se ve qué votó, el que no vota se dibuja como los demás.
+        readonly property bool hueca: !voto || (raiz.seVe && dato.voto === "no_participa")
+        color: hueca ? "transparent" : lleno
         border { width: Math.max(2, width * 0.05); color: voto ? lleno : raiz.c.linea }
         Senal { anchors.fill: parent; visible: raiz.seVe && banca.voto; voto: banca.dato.voto || ""; tinta: raiz.sobre(banca.color) }
         Letra { anchors.centerIn: parent; visible: !(raiz.seVe && banca.voto) && banca.width > 40; text: banca.dato.banca || ""
-                color: banca.voto && banca.dato.voto !== "no_participa" ? raiz.sobre(banca.color) : raiz.c.tenue
+                color: !banca.hueca ? raiz.sobre(banca.color) : raiz.c.tenue
                 font { pixelSize: Math.round(banca.width * 0.36); weight: Font.Bold } }
     }
     component Resultado: Rectangle {
@@ -195,11 +211,20 @@ Item {
             visible: raiz.cual === "hemiciclo"
             x: 110; y: 310; width: 1020; height: 660
             readonly property int n: raiz.lista.length
+            /// Como es la sala de verdad (asamblea/Cuerpo::lugares).
+            readonly property bool deVerdad: raiz.forma === "auto" && n > 0 && raiz.lista.every(b => typeof b.x === "number" && typeof b.y === "number")
+            readonly property real medio: deVerdad ? Math.max(1, ...raiz.lista.map(b => Math.abs(b.x))) : 1
+            readonly property real techo: deVerdad ? Math.min(...raiz.lista.map(b => b.y)) : 0
+            readonly property real piso: deVerdad ? Math.max(0, ...raiz.lista.map(b => b.y)) : 0
+            readonly property real unidad: Math.min(135, width / (2 * medio + 1), (height - 60) / (piso - techo + 1))
+            // Con pocas filas, al medio de la hoja.
+            readonly property real origen: (height - 40 + (piso - techo + 1) * unidad) / 2 - (piso + 0.5) * unidad
             readonly property int filas: n <= 13 ? 1 : n <= 30 ? 2 : n <= 60 ? 3 : n <= 90 ? 4 : 5
             readonly property real afuera: Math.min(width / 2, height * 0.88)
             readonly property real paso: filas === 1 ? 0 : afuera * 0.56 / (filas - 1 + 0.5)
             // Cada arco lleva bancas en proporción a su largo.
             readonly property var lugares: {
+                if (deVerdad) return raiz.lista.map(b => ({ x: b.x * unidad, y: height - 60 - origen - b.y * unidad }))
                 const radios = [], out = []
                 for (let f = 0; f < filas; ++f) radios.push(afuera - lado / 2 - f * paso)
                 const suma = radios.reduce((a, b) => a + b, 0)
@@ -213,7 +238,7 @@ Item {
                 // De izquierda a derecha, como se sientan: el orden de las bancas.
                 return out.sort((p, q) => q.a - p.a || p.f - q.f)
             }
-            readonly property real lado: Math.min(filas === 1 ? 118 : paso * 0.84, Math.PI * afuera * 0.8 / Math.max(1, Math.ceil(n / filas)))
+            readonly property real lado: deVerdad ? unidad * 0.86 : Math.min(filas === 1 ? 118 : paso * 0.84, Math.PI * afuera * 0.8 / Math.max(1, Math.ceil(n / filas)))
             Repeater {
                 model: arcos.n
                 delegate: Banca {
@@ -227,6 +252,7 @@ Item {
                 }
             }
             Letra { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: arcos.filas === 1 ? 110 : 20 }
+                    visible: !arcos.deVerdad // ahí lo dice el cartel del costado
                     text: !raiz.cerrada && raiz.cuantos > 0 ? raiz.yaVotaron + " / " + raiz.cuantos : ""; color: raiz.c.tenue; font { pixelSize: 44; weight: Font.Bold } }
         }
         // Los nombres, por columnas.
@@ -247,6 +273,7 @@ Item {
                     Banca { id: marca; dato: parent.modelData; width: nombres.alto * 0.72; height: width; anchors.verticalCenter: parent.verticalCenter }
                     Letra { anchors { left: marca.right; leftMargin: 16; right: parent.right; verticalCenter: parent.verticalCenter }
                             text: parent.modelData.nombre + (nombres.columnas < 3 && parent.modelData.grupo ? "  ·  " + parent.modelData.grupo : ""); elide: Text.ElideRight
+                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 20
                             font { pixelSize: Math.min(34, nombres.alto * 0.5); weight: Font.DemiBold } }
                 }
             }

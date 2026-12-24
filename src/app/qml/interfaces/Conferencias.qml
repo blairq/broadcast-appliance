@@ -1,6 +1,7 @@
 // La ventana de un congreso, una charla, un panel, un webinar o un lanzamiento con público.
 // Los pasos y el botón principal: la ventana es Guiada.qml y la agenda, oficio/Agenda.cpp.
 import QtQuick
+import QtQuick.Controls
 import BA
 
 Guiada {
@@ -11,63 +12,228 @@ Guiada {
     function hacer(accion, datos) {
         const e = Studio.oficio.hacer(accion, datos)
         if (e) Studio.notify(e, "error")
+        return !e
     }
+    /// La sala que se está mirando en «Trabajo»: la que se transmite, salvo que se elija otra. Mirarla no
+    /// cambia lo que sale.
+    property var salaMirada: null
+    readonly property var porSala: agenda.porSala || ({})
+    readonly property var fila: salaMirada !== null && porSala[salaMirada] ? porSala[salaMirada] : enCurso
+    readonly property bool variasSalas: Object.keys(porSala).length > 1
+    function sale(c) { return !agenda.salaAlAire || c.sala === agenda.salaAlAire }
+
+    // --- El sonido en las pausas --------------------------------------------------------------------
+    // La placa y la escena del programa tapan la imagen, no el sonido: al empezar una pausa se silencia lo
+    // que está abierto y al empezar la charla se abre eso mismo.
+    property var silenciados: []
+    readonly property bool mudo: {
+        let hay = false
+        for (let i = 0; i < tiras.count; ++i) {
+            const t = tiras.objectAt(i)
+            if (!t) continue
+            if (!t.muted) return false
+            hay = true
+        }
+        return hay
+    }
+    Instantiator { id: tiras; model: Studio.mixer; delegate: QtObject { required property string name; required property bool muted } }
+    function silenciar(si) {
+        if (!si) {
+            // Si el programa se cerró en la pausa ya no se sabe cuáles eran: se abren todas.
+            let cuales = silenciados
+            if (cuales.length === 0) for (let i = 0; i < tiras.count; ++i) cuales = cuales.concat(tiras.objectAt(i).name)
+            silenciados = []
+            for (const n of cuales) Studio.mixer.setMuted(n, false)
+            return
+        }
+        const abiertas = []
+        for (let i = 0; i < tiras.count; ++i) { const t = tiras.objectAt(i); if (!t.muted) abiertas.push(t.name) }
+        silenciados = abiertas
+        for (const n of abiertas) Studio.mixer.setMuted(n, true)
+    }
+
+    // --- La pausa y la charla -----------------------------------------------------------------------
     /// Con el vivo andando, la imagen acompaña a la agenda: en la pausa va la escena del programa, si
     /// se la creó, o la placa con la hora de volver; al empezar una charla se vuelve a lo de antes.
     /// Nadie habla diez minutos detrás de una placa.
-    readonly property string escenaPrograma: qsTr("Programa") // el nombre con que la crea trabajo/EnLaImagen
-    property string antesDeLaPausa: ""
-    function empezarLa(c) {
-        hacer("empezar", { id: c.id })
-        if (!Studio.aire.transmitiendo) return
-        if (c.tipo !== "pausa") {
-            if (Studio.salidas.placa.placa) Studio.salidas.placaUi(false, "", "", 600)
-            if (antesDeLaPausa !== "" && Studio.currentScene === escenaPrograma) Studio.escenas.takeScene(antesDeLaPausa)
-            antesDeLaPausa = ""
-            return
-        }
-        if (escenas.includes(escenaPrograma)) {
-            if (Studio.currentScene !== escenaPrograma) { antesDeLaPausa = Studio.currentScene; Studio.escenas.takeScene(escenaPrograma) }
-            Studio.notify(qsTr("El programa tapa la imagen, no el sonido: cerrá los micrófonos."), "info")
-            return
-        }
-        const fila = (agenda.charlas || []).filter(x => x.dia === c.dia && x.sala === c.sala && x.estado !== "cancelada")
-        const despues = fila[fila.findIndex(x => x.id === c.id) + 1]
-        Studio.salidas.placaUi(true, despues ? qsTr("Volvemos a las %1").arg(despues.horaEstimada) : qsTr("Pausa"), "", 600)
-        Studio.notify(qsTr("La placa tapa la imagen, no el sonido: cerrá los micrófonos."), "info")
+    readonly property string escenaPrograma: {
+        const e = (agenda.pantalla || {}).escena || ""
+        return escenas.includes(e) ? e : escenas.includes(qsTr("Programa")) ? qsTr("Programa") : ""
     }
-    // La cartelera (plugins/cartelera) toma el tema de la ventana, salvo que se le elija uno.
-    readonly property string temaDeLaCartelera: (agenda.pantalla || {}).temaVentana || ""
-    function avisarTema() { if (tema && (agenda.charlas || []).length > 0 && temaDeLaCartelera !== tema.id) hacer("pantalla", { temaVentana: tema.id, sinDeshacer: true }) }
-    onTemaChanged: avisarTema()
-    onAgendaChanged: avisarTema()
-    /// La escena que ve el público, para contar solo los logos: al aire o grabando, y sin una placa encima.
-    readonly property string escenaVista: (Studio.aire.transmitiendo || Studio.aire.recording) && !Studio.salidas.placa.placa ? Studio.currentScene : ""
-    readonly property string escenasConLogo: (agenda.auspiciantes || []).map(a => a.escena || "").join("|")
-    function contarLogos() { if (escenasConLogo.replace(/\|/g, "") !== "") hacer("auspicio_escena", { escena: escenaVista, sinDeshacer: true }) }
+    property string antesDeLaPausa: ""
+    function salirDeLaPausa() {
+        if (Studio.salidas.placa.placa) Studio.salidas.placaUi(false, "", "", 600)
+        if (antesDeLaPausa !== "" && Studio.currentScene === escenaPrograma) Studio.escenas.takeScene(antesDeLaPausa)
+        antesDeLaPausa = ""
+        if (silenciados.length > 0) silenciar(false)
+        else if (mudo) Studio.notify(qsTr("El sonido está cerrado: abrilo en la agenda."), "warn")
+    }
+    function empezarLa(c) { hacer("empezar", { id: c.id }) }
+    /// Deshace un «empezar» o un «terminar» tocado por error.
+    function volverLa(c) { hacer("volver", { id: c.id }) }
+
+    /// La que está en curso en la sala que se transmite, como la dejó la última vez que se miró. Se mira la
+    /// agenda y no el botón: la charla también se empieza desde el teléfono del moderador o el asistente.
+    property var acompanada: null
+    function acompanar() {
+        const id = agenda.enCurso ? agenda.enCurso.actual || "" : ""
+        const antes = acompanada
+        if (id === antes) return
+        acompanada = id
+        if (antes === null) return // recién abierto: la imagen queda como estaba
+        const c = id ? charla(id) : null
+        if (c) return alEmpezar(c)
+        // Una pausa empezada por error se deshizo: vuelve lo que tapaba.
+        const p = charla(antes)
+        if (p && p.tipo === "pausa" && p.estado === "pendiente" && enVivo) salirDeLaPausa()
+    }
+    function alEmpezar(c) {
+        // Sus láminas, desde la primera.
+        const pe = Studio.pdfEscena
+        if (c.documento && pe && Array.from(pe.documentos).some(d => d.id === c.documento)) {
+            if (pe.fuentes.length === 0) Studio.notify(qsTr("Sus láminas no se ven: falta una escena que las muestre. Creala en «Láminas»."), "warn")
+            else if (pe.fuentes[0].documento !== c.documento) pe.elegir("", c.documento, 1)
+        }
+        if (!enVivo) return
+        if (c.tipo !== "pausa") {
+            salirDeLaPausa()
+            if (!c.publicarVideo && c.quien !== "") Studio.notify(qsTr("%1 no tiene permiso de video y está saliendo en vivo. En la agenda podés poner la placa.").arg(c.quien), "warn")
+            return
+        }
+        silenciar(true)
+        if (escenaPrograma !== "") {
+            if (Studio.currentScene !== escenaPrograma) { antesDeLaPausa = Studio.currentScene; Studio.escenas.takeScene(escenaPrograma) }
+        } else {
+            const cola = (agenda.charlas || []).filter(x => x.dia === c.dia && x.sala === c.sala && x.estado !== "cancelada")
+            const despues = cola[cola.findIndex(x => x.id === c.id) + 1]
+            Studio.salidas.placaUi(true, despues ? qsTr("Volvemos a las %1").arg(despues.horaEstimada) : qsTr("Pausa"), "", 600)
+        }
+        Studio.notify(qsTr("En la pausa no sale ni la imagen ni el sonido. Vuelven al empezar la charla."), "ok")
+    }
+
+    // La cartelera (plugins/cartelera) toma el tema de la ventana, salvo que se le elija uno; y con el nombre
+    // del proyecto y la carpeta de la página, los papeles y los logos no se cargan dos veces.
+    readonly property string proyecto: (Array.from(Studio.configuraciones.lista).find(p => p.activa) || { nombre: "" }).nombre
+    readonly property string carpetaLogos: String((Studio.evento.webVm.web || {}).carpeta || "").split("\\").join("/")
+    function avisar() {
+        if ((agenda.charlas || []).length === 0) return
+        const p = agenda.pantalla || {}
+        if (tema && (p.temaVentana !== tema.id || p.carpetaLogos !== carpetaLogos)) hacer("pantalla", { temaVentana: tema.id, carpetaLogos: carpetaLogos, sinDeshacer: true })
+        if ((agenda.papeles || {}).proyecto !== proyecto) hacer("papeles", { proyecto: proyecto, sinDeshacer: true })
+    }
+    onTemaChanged: avisar()
+    onAgendaChanged: { avisar(); acompanar() }
+    onCarpetaLogosChanged: avisar()
+
+    // --- Los auspiciantes -----------------------------------------------------------------------------
+    /// La escena que ve el público, para contar solo los logos: en vivo y sin una placa encima.
+    readonly property bool enVivo: Studio.aire.transmitiendo
+    readonly property string escenaVista: enVivo && !Studio.salidas.placa.placa ? Studio.currentScene : ""
+    readonly property string escenasConLogo: (agenda.auspiciantes || []).map(a => (a.escena || "") + (a.logo ? "*" : "")).join("|") + (agenda.pantalla || {}).apoyo
+    readonly property bool cuentan: (agenda.auspiciantes || []).some(a => a.escena || a.desdeMs > 0 || (a.logo && (agenda.pantalla || {}).apoyo))
+    function contarLogos() { if (cuentan) hacer("auspicio_escena", { escena: escenaVista, sinDeshacer: true }) }
     onEscenaVistaChanged: contarLogos()
     onEscenasConLogoChanged: contarLogos()
-    /// Empezar la que sigue o terminar la que está. Terminar antes de tiempo se pregunta: la barra
-    /// espaciadora hace lo mismo que el botón.
+    onEnVivoChanged: if (!enVivo && cuentan) hacer("auspicio_corte", { sinDeshacer: true })
+    Component.onCompleted: if (!Studio.aire.transmitiendo && cuentan) hacer("auspicio_corte", { alAbrir: true, sinDeshacer: true })
+    Timer { interval: 60000; repeat: true; running: ventana.cuentan; onTriggered: ventana.contarLogos() }
+
+    // --- El pasador de láminas --------------------------------------------------------------------------
+    // Manda las mismas teclas que en otros oficios tocan el botón grande. Acá pasan la lámina y nunca tocan
+    // la agenda: el orador lo tiene en la mano en pleno vivo. Mientras no se escriba, el foco está en
+    // `teclado`, que tiene `checkable` para que Trabajo.qml sepa que las teclas son suyas (`teclasLibres`).
+    readonly property bool enTrabajo: !enInicio && !preparando
+    function pasarLamina(d) {
+        const cc = Studio.modulos.prendidos.carruseles ? Studio.carruseles : null
+        if (cc && cc.enEscena !== "" && cc.laminas.length > 0) return cc.ir(Math.max(0, Math.min(cc.laminas.length - 1, cc.posicion + d)))
+        const pdf = Studio.pdfEscena && Studio.pdfEscena.fuentes.length > 0 ? Studio.pdfEscena.fuentes[0] : null
+        if (pdf && pdf.pagina + d >= 1 && pdf.pagina + d <= pdf.paginas) Studio.pdfEscena.paso(pdf.nombre, d)
+    }
+    function tomarTeclas() {
+        const f = activeFocusItem
+        if (!enTrabajo || f === teclado) return
+        if (f && (f.cursorPosition !== undefined || f.activeFocusOnTab || f.checkable !== undefined || f.currentIndex !== undefined)) return
+        for (let p = f; p; p = p.parent) if (p === teclado.capa) return // una pregunta abierta
+        teclado.forceActiveFocus()
+    }
+    onActiveFocusItemChanged: Qt.callLater(tomarTeclas)
+    onEnTrabajoChanged: Qt.callLater(tomarTeclas)
+    Item {
+        id: teclado
+        readonly property bool checkable: false
+        readonly property Item capa: Overlay.overlay
+        Keys.onPressed: (e) => {
+            const d = [Qt.Key_Space, Qt.Key_Right, Qt.Key_Down].includes(e.key) ? 1 : [Qt.Key_Left, Qt.Key_Up].includes(e.key) ? -1 : 0
+            if (d === 0 || !ventana.enTrabajo) return
+            e.accepted = true
+            if (!e.isAutoRepeat) ventana.pasarLamina(d)
+        }
+    }
+    // Estas dos no escriben nada: andan también con el cursor en un campo.
+    Shortcut { sequence: "PgDown"; autoRepeat: false; enabled: ventana.enTrabajo; onActivated: ventana.pasarLamina(1) }
+    Shortcut { sequence: "PgUp"; autoRepeat: false; enabled: ventana.enTrabajo; onActivated: ventana.pasarLamina(-1) }
+
+    // --- Lo que se le pide desde el asistente ------------------------------------------------------------
+    property double pedidoVisto: Date.now()
+    readonly property var pedido: agenda.pedido || ({ que: "", ms: 0 })
+    onPedidoChanged: {
+        if (pedido.ms <= pedidoVisto) return
+        pedidoVisto = pedido.ms
+        if (pedido.que === "guardar_cuenta") {
+            const r = Studio.oficio.guardarArchivo("auspiciantes")
+            Studio.notify(r ? qsTr("La cuenta de los auspiciantes quedó en %1").arg(r) : qsTr("No se pudo guardar la cuenta de los auspiciantes."), r ? "ok" : "error")
+        } else if (Studio.aire.recording) Studio.notify(qsTr("Dejá de grabar para separar los videos."), "warn")
+        else separarVideos()
+    }
+    function separarVideos() {
+        const de = id => (Studio.cortador.trabajos[id] || {}).estado
+        const faltan = (agenda.charlas || []).filter(c => c.estado === "hecho" && c.tipo !== "pausa" && c.grabaArchivo && !c.separado && !["listo", "espera", "cortando"].includes(de(c.id)))
+        for (const c of faltan) {
+            const e = Studio.cortador.cortar(c.id, c.grabaArchivo, c.grabaDesdeSeg, c.grabaHastaSeg, c.quien ? c.titulo + " - " + c.quien : c.titulo)
+            if (e) { Studio.notify(e, "error"); return }
+        }
+        if (faltan.length > 0) Studio.notify(qsTr("Separando %n video(s). Se ven en «Terminar».", "", faltan.length), "ok")
+    }
+
+    /// Empezar la que sigue o terminar la que está. Terminar se pregunta siempre, y un segundo toque enseguida no cuenta.
+    property double ultimoToque: 0
+    function unaVez(f) {
+        if (Date.now() - ultimoToque < 2000) return
+        ultimoToque = Date.now()
+        f()
+    }
     function botonPrincipal() {
-        const actual = enCurso && enCurso.actual ? charla(enCurso.actual) : null
+        const pdf = Studio.pdfEscena && Studio.pdfEscena.fuentes.length > 0 ? Studio.pdfEscena.fuentes[0] : null
+        const atras = pdf && pdf.pagina > 1 ? { texto: qsTr("Lámina anterior"), hace: () => Studio.pdfEscena.paso(pdf.nombre, -1) } : null
+        const donde = variasSalas && fila ? "\n" + (fila.sala || qsTr("Sin sala")) : ""
+        const actual = fila && fila.actual ? charla(fila.actual) : null
         if (actual) {
             const quedan = Math.floor((actual.terminaMs - Reloj.ahora) / 60000)
-            return { texto: actual.tipo === "pausa" ? qsTr("Terminar la pausa") : qsTr("Terminar la charla"), icono: "■", activo: true,
-                     confirmar: quedan >= 2 ? qsTr("¿Terminar «%1»? Le quedan %2 minutos.").arg(actual.titulo).arg(quedan) : "",
-                     hace: () => hacer("terminar", { id: actual.id }) }
+            return { texto: actual.tipo === "pausa" ? qsTr("Terminar la pausa") : qsTr("Terminar la charla"), icono: "■", activo: true, anterior: atras,
+                     confirmar: (quedan >= 2 ? qsTr("¿Terminar «%1»? Le quedan %2 minutos.").arg(actual.titulo).arg(quedan) : qsTr("¿Terminar «%1»?").arg(actual.titulo)) + donde,
+                     hace: () => unaVez(() => hacer("terminar", { id: actual.id })) }
         }
-        const sigue = enCurso && enCurso.sigue ? charla(enCurso.sigue) : null
+        const sigue = fila && fila.sigue ? charla(fila.sigue) : null
         if (sigue)
-            return { texto: sigue.tipo === "pausa" ? qsTr("Empezar la pausa") : qsTr("Empezar la charla que sigue"), icono: "▶", activo: true,
-                     confirmar: sigue.inicioMs - Reloj.ahora > 15 * 60000 ? qsTr("«%1» está anunciada a las %2. ¿Empezarla ahora?").arg(sigue.titulo).arg(sigue.hora) : "",
-                     hace: () => empezarLa(sigue) }
-        // Sin programa cargado (un webinar de una sola persona), el guion.
+            return { texto: sigue.tipo === "pausa" ? qsTr("Empezar la pausa") : qsTr("Empezar la charla que sigue"), icono: "▶", activo: true, anterior: atras,
+                     confirmar: sigue.inicioMs - Reloj.ahora > 15 * 60000 ? qsTr("«%1» está anunciada a las %2. ¿Empezarla ahora?").arg(sigue.titulo).arg(sigue.hora) + donde
+                                : !sale(sigue) ? qsTr("¿Empezar «%1»? No es la sala que se transmite.").arg(sigue.titulo) + donde : "",
+                     hace: () => unaVez(() => empezarLa(sigue)) }
+        if (!conGuion) return { texto: qsTr("Cargar el programa"), icono: "→", activo: true, confirmar: "", hace: () => { paso = 0; preparando = true } }
+        // Sin programa cargado y con guion, el guion.
         return { texto: conGuion && !enMarcha ? qsTr("Empezar el evento") : qsTr("Siguiente"), icono: "→", activo: true, confirmar: "", hace: () => avanzar() }
     }
+    /// «Nombre, día 2, jueves 15 de mayo»: con dos días, dos vivos con el mismo título se confunden.
+    readonly property string tituloDelVivo: {
+        const dias = [...new Set((agenda.charlas || []).map(c => c.dia))].sort()
+        const base = (agenda.papeles || {}).evento || proyecto
+        const i = enCurso ? dias.indexOf(enCurso.dia) : -1
+        if (dias.length < 2 || i < 0) return base
+        return qsTr("%1, día %2, %3").arg(base).arg(i + 1).arg(new Date(dias[i] + "T12:00:00").toLocaleDateString(Qt.locale(), qsTr("dddd d 'de' MMMM")))
+    }
     transmision: ({
-        titulo: (Array.from(Studio.configuraciones.lista).find(p => p.activa) || { nombre: "" }).nombre,
-        espera: qsTr("Ya empezamos"), conEspera: true, grabar: true
+        titulo: tituloDelVivo,
+        espera: qsTr("Ya empezamos"), conEspera: true, grabar: true, calla: true
     })
     inicio: ({
         arte: "Conferencias", ancha: false, letra: "Sora-Bold", texto: "Sora",
@@ -97,8 +263,8 @@ Guiada {
         }
     })
     trabajo: ({
-        izquierda: ["Agenda"], centro: ["Programa"], abajo: "Escenas", derecha: ["Laminas", "Preguntas"],
-        titulos: { Agenda: qsTr("Agenda"), Preguntas: qsTr("Preguntas del público") },
+        izquierda: ["Agenda"], centro: ["Programa", "Votacion", "Auspiciantes"], abajo: "Escenas", derecha: ["LaminasCharla", "Preguntas"],
+        titulos: { Agenda: qsTr("Agenda"), LaminasCharla: qsTr("Láminas"), Votacion: qsTr("Encuesta"), Auspiciantes: qsTr("Auspiciantes"), Preguntas: qsTr("Preguntas del público") },
         empezar: qsTr("Empezar el evento"), seguir: qsTr("Siguiente"), principal: ventana.botonPrincipal,
         pedido: qsTr("Avisale al orador que le quedan 5 minutos")
     })
@@ -119,7 +285,7 @@ Guiada {
           piezas: [
             { que: "trabajo:Oradores", titulo: qsTr("Quién está listo"), ancho: 6 },
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 4 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 4 } ],
+              { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 4 } ],
             [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 6 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 6 },
               { que: "trabajo:RelojOrador", titulo: qsTr("Reloj del orador"), ancho: 6, alto: 2 } ] ] },
@@ -128,25 +294,19 @@ Guiada {
           piezas: [
             { que: "trabajo:Puerta", titulo: qsTr("La puerta"), ancho: 3 },
             { que: "trabajo:Papeles", titulo: qsTr("Credenciales y certificados"), ancho: 2 } ] },
-        { titulo: qsTr("En vivo"),
-          ayuda: qsTr("Empezá y terminá cada charla en la agenda: el reloj, la página y el nombre en pantalla la siguen."),
-          piezas: [
-            { que: "trabajo:Agenda", titulo: qsTr("Agenda"), ancho: 2 },
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-              { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
-              { que: "trabajo:Laminas", titulo: qsTr("Láminas"), ancho: 2 } ] ] },
         { titulo: qsTr("Preguntas"),
-          ayuda: qsTr("Elegí qué pregunta se responde y mostrala en pantalla."),
+          ayuda: qsTr("Elegí qué pregunta se responde y mostrala en pantalla. Una encuesta se abre acá y se ve en «Trabajo»."),
           piezas: [
             { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-            { que: "trabajo:Preguntas", titulo: qsTr("Preguntas del público"), ancho: 2 } ] },
+            [ { que: "trabajo:Preguntas", titulo: qsTr("Preguntas del público"), ancho: 2, alto: 3 },
+              { que: "trabajo:Encuesta", titulo: qsTr("Encuesta"), ancho: 2, alto: 2 } ] ] },
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Cortá la transmisión y la grabación, separá el video de cada charla y publicalo."),
           piezas: [
-            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 },
-              { que: "trabajo:Auspiciantes", titulo: qsTr("Cuánto se vio cada auspiciante"), ancho: 2 } ],
-            [ { que: "trabajo:Cortes", titulo: qsTr("El video de cada charla"), ancho: 3, alto: 3 },
-              { que: "trabajo:Papeles", titulo: qsTr("Credenciales y certificados"), ancho: 3, alto: 2 } ] ] }
+            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2, alto: 3 },
+              { que: "trabajo:Auspiciantes", titulo: qsTr("Cuánto se vio cada auspiciante"), ancho: 2, alto: 2 } ],
+            { que: "trabajo:Cortes", titulo: qsTr("El video de cada charla"), ancho: 2 },
+            [ { que: "trabajo:Papeles", titulo: qsTr("Credenciales y certificados"), ancho: 2, alto: 3 },
+              { que: "trabajo:CerrarElDia", titulo: qsTr("Antes de irte"), ancho: 2, alto: 2 } ] ] }
     ]
 }

@@ -8,6 +8,7 @@ Acá no se habla con el programa: ``plugin.py`` hace eso.
 """
 from __future__ import annotations
 
+import json
 import re
 import time
 from pathlib import Path
@@ -15,6 +16,8 @@ from pathlib import Path
 TRAMO = re.compile(r"^(?P<base>.+?)(?:-parte(?P<parte>\d+))?-(?P<n>\d{5})$")
 VIDEOS = {".mkv", ".mp4", ".mov", ".flv"}
 ANCHO, ALTO = 1080, 1920
+ENTERO = "entero"  # en vez de la cámara: la imagen completa, sin pasarla a vertical
+HECHOS = ".recortes.json"  # con qué se cortó cada uno, en la misma carpeta
 
 
 def tramos(archivo: Path) -> list[Path]:
@@ -57,24 +60,62 @@ def tramo_de(duraciones: list[float], desde: float, hasta: float) -> list[tuple[
     return r
 
 
-def nombre_de(n: int, titulo: str) -> str:
-    """«03 El salto imposible»: sirve de nombre de archivo en los tres sistemas."""
+def nombre_de(seg: float, titulo: str) -> str:
+    """«00.12.34 El salto imposible»: el minuto de la grabación ordena la carpeta y no cambia si se saca otro
+    momento. Sirve de nombre de archivo en los tres sistemas."""
     limpio = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", titulo or "")
     limpio = re.sub(r"\s+", " ", limpio).strip(" .")[:60].strip(" .")
-    return f"{n:02d} {limpio}".strip()
+    s = int(seg)
+    return f"{s // 3600:02d}.{s // 60 % 60:02d}.{s % 60:02d} {limpio}".strip()
 
 
-def filtro(camara: list[float] | None) -> str:
-    """La forma vertical. Con el lugar de la cámara: la cara arriba y el juego abajo. Sin eso: la imagen
+def _hechos(carpeta: Path) -> dict:
+    try:
+        return json.loads((carpeta / HECHOS).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def anotar(carpeta: Path, clave: str, forma: list, salida: Path) -> None:
+    """Deja anotado con qué se cortó. Si ese momento tenía otro recorte, lo reemplaza: se borra el viejo solo
+    si sigue como salió de acá, porque quien edita puede haber guardado encima."""
+    todo = _hechos(carpeta)
+    viejo = todo.get(clave)
+    if viejo and viejo["archivo"] != salida.name:
+        f = carpeta / viejo["archivo"]
+        if f.is_file() and f.stat().st_size == viejo["pesa"]:
+            f.unlink()
+    todo[clave] = {"archivo": salida.name, "forma": forma, "pesa": salida.stat().st_size}
+    (carpeta / HECHOS).write_text(json.dumps(todo, ensure_ascii=False), encoding="utf-8")
+
+
+def ya_estaba(carpeta: Path, clave: str, forma: list, salida: Path) -> bool:
+    """Ese pedazo ya está cortado así. Si cambió el nombre del momento, cambia el del archivo."""
+    x = _hechos(carpeta).get(clave)
+    if not x or x["forma"] != forma or not (carpeta / x["archivo"]).is_file():
+        return False
+    if x["archivo"] != salida.name:
+        (carpeta / x["archivo"]).replace(salida)
+        anotar(carpeta, clave, forma, salida)
+    return True
+
+
+def filtro(camara: list[float] | str | None) -> str:
+    """La forma vertical, salvo con ENTERO. Con el lugar de la cámara: la cara arriba y el juego abajo. Sin eso: la imagen
     entera en el medio, sobre ella misma desenfocada, así no se corta a nadie."""
+    if camara == ENTERO:
+        return "[v]setsar=1,format=yuv420p[fv]"
     if camara:
         x, y, w, h = (float(v) for v in camara)
         arriba = 608  # la cámara; lo demás, el juego
         abajo = ALTO - arriba
+        # El juego va centrado, corrido lo justo para que no asome la cámara en el borde.
+        medio = "(iw-ow)/2"
+        corre = f"min(iw-ow,max({medio},iw*{round(x + w, 4)}))" if x + w / 2 < 0.5 else f"max(0,min({medio},iw*{x}-ow))"
         return (
             "[v]split=2[a][b];"
             f"[a]crop=iw*{w}:ih*{h}:iw*{x}:ih*{y},scale={ANCHO}:{arriba}:force_original_aspect_ratio=increase,crop={ANCHO}:{arriba}[cara];"
-            f"[b]crop='min(iw,ih*{ANCHO}/{abajo})':ih,scale={ANCHO}:{abajo}:force_original_aspect_ratio=increase,crop={ANCHO}:{abajo}[juego];"
+            f"[b]crop='min(iw,ih*{ANCHO}/{abajo})':ih:'{corre}':0,scale={ANCHO}:{abajo}:force_original_aspect_ratio=increase,crop={ANCHO}:{abajo}[juego];"
             "[cara][juego]vstack,setsar=1,format=yuv420p[fv]"
         )
     return (

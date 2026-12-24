@@ -8,8 +8,12 @@ import "../../controls"
 
 Bloque {
     id: raiz
+    DatosReunion { id: datos }
+    readonly property string enTablero: (datos.privado.tablero || {}).muestra || "nada"
     readonly property bool enVivo: Studio.aire.transmitiendo
-    property var dichos: [false, false, false]
+    /// Las tres confirmaciones las guarda la ventana: sin ellas no arranca ninguna transmisión, venga de donde venga.
+    readonly property var ventana: ApplicationWindow.window
+    readonly property var dichos: ventana ? ventana.dichos : [false, false, false]
     readonly property bool listo: dichos.every(d => d)
     readonly property var puntos: [
         qsTr("Alguien decidió que la vea gente de afuera."),
@@ -38,7 +42,7 @@ Bloque {
                 required property int index
                 required property string modelData
                 readonly property bool dicho: raiz.dichos[index]
-                function cambiar() { raiz.dichos = raiz.dichos.map((d, i) => i === index ? !d : d) }
+                function cambiar() { raiz.ventana.dichos = raiz.dichos.map((d, i) => i === index ? !d : d) }
                 Layout.fillWidth: true
                 implicitHeight: Math.max(48, texto.implicitHeight + 24)
                 radius: Theme.redondeo(12)
@@ -61,6 +65,14 @@ Bloque {
                 MouseArea { id: raton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: punto.cambiar() }
             }
         }
+        Text {
+            visible: raiz.enTablero !== "nada" && !raiz.enVivo
+            Layout.fillWidth: true; wrapMode: Text.WordWrap
+            text: raiz.enTablero === "tareas" ? qsTr("El tablero está mostrando quién hace qué, con nombres y fechas. Al salir en vivo pasa solo al tema de ahora.")
+                  : raiz.enTablero === "decisiones" ? qsTr("El tablero está mostrando lo que se decidió. Al salir en vivo pasa solo al tema de ahora.")
+                  : qsTr("El tablero está en la imagen: los temas de la reunión también van a verse. Se saca en «Mostrar».")
+            color: Theme.legible(Theme.amber); font { family: Theme.font; pixelSize: 15 }
+        }
         Flow {
             Layout.fillWidth: true
             spacing: 8
@@ -76,6 +88,5 @@ Bloque {
             color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
         }
     }
-    onEnVivoChanged: dichos = [false, false, false] // la próxima vez se vuelve a confirmar
     Item { Layout.fillHeight: true }
 }

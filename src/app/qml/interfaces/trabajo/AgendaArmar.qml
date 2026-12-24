@@ -18,6 +18,7 @@ ColumnLayout {
     function hacer(accion, datos) {
         const e = Studio.oficio.hacer(accion, datos)
         if (e) Studio.notify(e, "error")
+        else if (Studio.oficio.vista.privado.nota) Studio.notify(Studio.oficio.vista.privado.nota, "ok")
         return !e
     }
     function abrir(id) {
@@ -44,7 +45,7 @@ ColumnLayout {
         spacing: 8
         GlassButton { text: qsTr("Agregar una charla"); active: raiz.charlas.length > 0 && raiz.abierta === ""; onClicked: { raiz.pegando = false; raiz.abrir("+") } }
         GlassButton { text: qsTr("Pegar el programa"); active: raiz.charlas.length === 0 && !raiz.pegando; onClicked: { raiz.abrir(""); raiz.pegando = !raiz.pegando } }
-        GlassButton { visible: Studio.oficio.puedeDeshacer; text: qsTr("Deshacer"); onClicked: Studio.oficio.deshacer() }
+        BotonDeshacer { visible: enabled }
     }
 
     ColumnLayout {
@@ -54,7 +55,7 @@ ColumnLayout {
         spacing: 8
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
-            text: qsTr("Copialo de tu planilla: hora, minutos, quién habla, título, cargo y sala. La fecha va sola en su línea, arriba de cada día. Sin quién habla, es una pausa.")
+            text: qsTr("Copialo de tu planilla: hora, minutos, quién habla, título, cargo y sala. La fecha va sola en su línea, arriba de cada día. Con una línea de encabezados las columnas van en cualquier orden, y también se leen preguntas, idioma, a distancia, fija, contacto, resumen y qué es. El café, el almuerzo y los recesos quedan como pausas.")
             color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
         }
         ScrollView {
@@ -66,7 +67,7 @@ ColumnLayout {
                 color: Theme.text; placeholderTextColor: Theme.textDim
                 font { family: Theme.mono; pixelSize: 13 }
                 placeholderText: "2027-05-14\n09:00; 30; Marta Ruiz; " + qsTr("Energía en el barrio") + "; Cooperativa Sur; Auditorio\n09:30; 20; ; " + qsTr("Café")
-                background: Rectangle { radius: 10; color: Theme.field; border.color: pegado.activeFocus ? Theme.text : Theme.glassBorder }
+                background: Rectangle { radius: Theme.redondeo(10); color: Theme.field; border.color: pegado.activeFocus ? Theme.text : Theme.glassBorder }
                 Accessible.name: qsTr("Pegar el programa")
             }
         }
@@ -84,7 +85,7 @@ ColumnLayout {
         visible: raiz.abierta !== ""
         Layout.fillWidth: true
         implicitHeight: campos.implicitHeight + 28
-        radius: 14
+        radius: Theme.redondeo(14)
         color: Theme.velo(0.05)
         border.color: Theme.glassBorder
         GridLayout {
@@ -105,6 +106,8 @@ ColumnLayout {
                     { name: "hora", label: qsTr("Hora"), kind: "text", placeholder: "09:30" },
                     { name: "minutos", label: qsTr("Minutos en total"), kind: "number" },
                     { name: "preguntasMin", label: qsTr("De esos, para preguntas"), kind: "number" },
+                    { name: "minimo", label: qsTr("Si es una pausa, lo menos que dura"), kind: "number" },
+                    { name: "idioma", label: qsTr("Idioma"), kind: "text" },
                     { name: "sala", label: qsTr("Sala"), kind: "text" },
                     { name: "contacto", label: qsTr("Contacto (no se publica)"), kind: "text" },
                     { name: "fija", label: qsTr("No se puede correr de hora"), kind: "bool" },
@@ -114,7 +117,8 @@ ColumnLayout {
                     { name: "publicarDocumento", label: qsTr("Dio permiso para publicarla"), kind: "bool" },
                     { name: "publicarVideo", label: qsTr("Dio permiso para publicar su video"), kind: "bool" },
                     { name: "resumen", label: qsTr("De qué trata"), kind: "textarea" },
-                    { name: "video", label: qsTr("Enlace a su video"), kind: "text" }
+                    { name: "nota", label: qsTr("Nota (no se publica)"), kind: "textarea" },
+                    { name: "video", label: raiz.valor("publicarVideo") ? qsTr("Enlace a su video") : qsTr("Enlace a su video. No sale en la página: falta su permiso"), kind: "text" }
                 ]
                 delegate: CampoFormulario {
                     required property var modelData
@@ -134,6 +138,7 @@ ColumnLayout {
                 GlassButton { text: qsTr("Cancelar"); onClicked: raiz.abrir("") }
                 Item { Layout.fillWidth: true }
                 GlassButton { visible: raiz.abierta !== "+" && raiz.ficha.estado === "pendiente"; text: qsTr("No se hace"); onClicked: if (raiz.hacer("cancelar", { id: raiz.abierta })) raiz.abrir("") }
+                GlassButton { visible: raiz.ficha.estado === "cancelada"; text: qsTr("Sí se hace"); onClicked: if (raiz.hacer("volver", { id: raiz.abierta })) raiz.abrir("") }
                 GlassButton { visible: raiz.abierta !== "+"; text: qsTr("Quitar"); onClicked: if (raiz.hacer("quitar", { id: raiz.abierta })) raiz.abrir("") }
             }
         }
@@ -158,7 +163,7 @@ ColumnLayout {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 52
-                radius: 12
+                radius: Theme.redondeo(12)
                 color: raiz.abierta === una.modelData.id ? Qt.alpha(Theme.accent, 0.22) : raton.containsMouse ? Theme.velo(0.08) : Theme.velo(0.03)
                 activeFocusOnTab: true
                 border { width: activeFocus ? 2 : 0; color: Theme.text }
@@ -177,7 +182,7 @@ ColumnLayout {
                         Text { Layout.fillWidth: true; elide: Text.ElideRight; text: una.modelData.titulo; textFormat: Text.PlainText
                                color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold; strikeout: una.modelData.estado === "cancelada" } }
                         Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
-                               text: [una.modelData.quien, qsTr("%n min", "", una.modelData.minutos), una.modelData.sala].filter(x => x).join(", ")
+                               text: [una.modelData.quien, qsTr("%n min", "", una.modelData.minutos), una.modelData.tipo === "pausa" ? qsTr("Pausa") : "", una.modelData.sala].filter(x => x).join(", ")
                                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
                     }
                     GlassButton { compact: true; icon: "↑"; Accessible.name: qsTr("Antes"); onClicked: raiz.hacer("mover", { id: una.modelData.id, pasos: -1 }) }

@@ -8,17 +8,21 @@ cada uno. {{corto}} tiene el recinto, el orden del día y la transmisión en la 
 
 - **Ver el recinto de un vistazo.** Cada banca con su integrante, quién está presente y quién habla, con el quórum
   ya calculado.
+- **Dibujar tu sala.** Hemiciclo, herradura, enfrentadas, filas o mesa, y después arrastrás cada banca a su lugar. La misma
+  sala se ve en la mesa, en el tablero de la votación y en la página.
 - **Avanzar con el orden del día.** El punto en tratamiento sale en los rótulos de la pantalla y en el informe.
 - **Llevar la lista de oradores.** Le das la palabra al que sigue con un clic.
-- **Votar banca por banca.** Nominal, a mano alzada o secreta, con la mayoría que pide cada punto. No deja proclamar
-  si falta un voto, y avisa si hay empate.
+- **Votar banca por banca.** Nominal, a mano alzada o secreta, con la mayoría que pide cada punto. Dice si
+  alcanza antes de proclamar, no deja seguir si falta un voto y registra quién desempató.
 - **Hacer una pausa sin sustos.** En el cuarto intermedio sale una placa con la hora de vuelta y se corta el sonido. En
   una sesión reservada, además, se frenan la grabación y la transcripción.
-- **Subtitular la sesión.** Con un botón, lo que se dice sale escrito en el vivo.
+- **Tener escrito lo que se dijo.** Con un botón, lo que se dice queda en un archivo y sale como subtítulos en el vivo.
+- **Cuidar a quien visita la sala.** Si viene una escuela, podés tapar las caras del público en la transmisión y dejar a
+  la vista a quienes sesionan. No es infalible: puede escaparse alguna.
 - **Sumar a los que no están en la sala.** Entran desde el navegador con un enlace.
 - **Que cualquiera encuentre qué se decidió.** La página busca por calle, tema o expediente, en esta sesión y en las
   anteriores que publicaste. Muestra cómo votó cada banca y abre el video en ese momento.
-- **Terminar con los documentos listos.** El informe en PDF y la grabación en tu computadora. Podés transmitir la sesión
+- **Terminar con los documentos listos.** El acta en PDF, con asistencia, horas y cómo votó cada uno, y la grabación en tu computadora. Podés transmitir la sesión
   por YouTube.
 - **Pedir lo que necesitás con tus palabras.** «Cargá el orden del día de la sesión», «¿Qué mayoría necesita este
   punto?». El asistente incluido contesta y lo hace.
@@ -34,7 +38,7 @@ cada uno. {{corto}} tiene el recinto, el orden del día y la transmisión en la 
 | **Audiencia pública** | Oradores inscriptos, por turno |
 | **Acto de gobierno** | Himno, discursos y prensa |
 
-Siete pasos te llevan desde los expedientes hasta el informe: preparar, integrantes, orden del día, acreditar,
+Siete pasos te llevan desde los expedientes hasta el acta: preparar, integrantes, orden del día, acreditar,
 sesionar, votar y terminar.
 
 Cuatro temas cambian todo el aspecto con un clic: Recinto, Bandera, Mármol y Nocturna.

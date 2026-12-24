@@ -267,7 +267,8 @@ def copiar_medios(dest):
         shutil.copy(os.path.join(MEDIOS, f), os.path.join(dest, "Media", f))
 
 
-SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa", "Para la sala", "El orden de hoy")  # en español: T al comparar
+SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa", "Para la sala", "El orden de hoy", "Para el coro",
+             "Mural", "Lámina")  # en español: T al comparar
 
 
 def con_placa(escenas):
@@ -299,11 +300,25 @@ def revisar_guion(titulo, escenas, bloques):
     return mal
 
 
+# Las que van solas a un proyector o a un monitor, nunca al aire.
+DE_SALA = ("Para la sala", "El orden de hoy", "Para el coro", "Mural", "Lámina")
+CELEBRACIONES = ("ceremonia", "culto", "misa", "casamiento")
+
+
+def con_letra(escenas):
+    """En una celebración se canta con cualquier cámara al aire: todas llevan la letra."""
+    for e in escenas:
+        con_imagen = any(x["id"] == "ba_gst_fuente" for x in e["sources"])
+        if con_imagen and not any(x.get("name") == T("Letra") for x in e["sources"]):
+            e["sources"] = e["sources"] + [grafico("Letra", "letra", (0.05, 0.70))]
+    return escenas
+
+
 def con_bandera(escenas):
     """La bandera arriba de todo en cada escena. Es UNA fuente compartida (mismo nombre):
     se carga una vez. No va en una capa DSK: una escena o fuente en el DSK se compone
     sobre negro opaco (Composicion: background=black) y tapaba el programa."""
-    de_sala = {T(x) for x in ("Para la sala", "El orden de hoy")}  # van solas al proyector
+    de_sala = {T(x) for x in DE_SALA}  # van solas al proyector
     for e in escenas:
         if e["name"] in de_sala:
             continue
@@ -326,16 +341,17 @@ def escena(nombre, fuentes, carpeta=""):
 
 
 def escenas_de_sala():
-    """Para el proyector del templo: la letra y el orden de hoy (los llena el cancionero)."""
+    """Para el proyector y el monitor del coro: la letra y el orden de hoy (los llena el cancionero)."""
     return [escena("Para la sala", [grafico("Letra en la sala", "letra-sala")]),
-            escena("El orden de hoy", [grafico("Orden de hoy", "orden-celebracion")])]
+            escena("El orden de hoy", [grafico("Orden de hoy", "orden-celebracion")]),
+            escena("Para el coro", [grafico("Letra para el coro", "letra-coro")])]
 
 
-def escenas_base(titulo):
+def escenas_base(titulo, bajada="Empezamos a las ‹hora›"):
     """Las que tiene todo evento."""
     return [
         escena("Espera", [fondo(), grafico("Placa de espera", "espera", al_abrir=True,
-                                           valores={"titulo": T(titulo), "bajada": T("Empezamos a las ‹hora›")})]),
+                                           valores={"titulo": T(titulo), "bajada": T(bajada)})]),
         escena("Conducción", [camara(), zocalo()]),
         escena("Invitado remoto", [fondo(), sala("remoto", 1, "Remoto con la palabra"), zocalo()]),
         escena("Presentación", [fondo(), sala("remoto_contenido", 1, "Remoto con la palabra — contenido"),
@@ -427,8 +443,9 @@ def cierre():
 
 
 # --- Escenarios ----------------------------------------------------------------------
-def p(titulo, extra_escenas, bloques, padron=None, discursos=None, oficio=None):
-    return {"titulo_evento": T(titulo), "escenas": extra_escenas, "bloques": bloques, "padron": padron or [],
+def p(titulo, extra_escenas, bloques, padron=None, discursos=None, oficio=None, sin=(), espera=None):
+    """`sin`: las escenas de todo evento que este no usa. `espera`: el título y la bajada de su placa de espera."""
+    return {"sin": {T(x) for x in sin}, "espera": espera, "titulo_evento": T(titulo), "escenas": extra_escenas, "bloques": bloques, "padron": padron or [],
             "oficio": oficio,
             "discursos": {k: T(v) for k, v in (discursos or {}).items()}}
 
@@ -436,6 +453,35 @@ def p(titulo, extra_escenas, bloques, padron=None, discursos=None, oficio=None):
 def mural():
     """La escena del mural de nombres (assets/graficos/mural-egresados): lo llena la lista del acto."""
     return escena("Mural", [fondo(), grafico("Mural", "mural-egresados")])
+
+
+def lamina():
+    """La lámina de quien recibe el diploma (assets/graficos/lamina-egresado): su foto, su nombre y una frase."""
+    return escena("Lámina", [fondo(), grafico("Lámina", "lamina-egresado")])
+
+
+# Un acto no trae invitados de afuera ni diapositivas: en un apuro, la escena que se busca tiene que estar a la vista.
+SIN_EN_UN_ACTO = ("Invitado remoto", "Presentación", "Mosaico", "PDF", "Placa")
+
+
+def apertura_del_acto():
+    """Sin nombres por completar: quien conduce sale de «Autoridades», y nada con «‹…›» llega a la pantalla."""
+    return bloque("Apertura", [c_escena("Espera", "Placa de espera"),
+                               c_espera("Confirmá que está todo listo para empezar"),
+                               c_escena("Conducción"), c_prompter("0-apertura.txt", "Teleprompter: la apertura"),
+                               c_nota("Bienvenida. Quien conduce, a la derecha: «Autoridades», «Mostrar»", 120)])
+
+
+def cierre_del_acto():
+    return bloque("Cierre", [c_escena("Conducción"), c_prompter("9-cierre.txt", "Teleprompter: el cierre"),
+                             c_nota("Agradecimientos y cierre", 60), c_escena("Cierre", seg=15),
+                             c_grafico("Placa de cierre", "cierre", {"titulo": "¡Gracias por acompañarnos!", "bajada": ""},
+                                       "Placa de cierre")])
+
+
+def mural_del_acto():
+    return bloque("Mural de egresados", [c_escena("Mural", "Todos los nombres, de a una hoja"),
+                                         c_nota("Con música. Las hojas pasan solas", 120)])
 
 
 def nombres_del_acto():
@@ -575,14 +621,16 @@ def escenarios():
                              fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
         escena("Egresados", [camara(), zocalo()]),
         escena("Plano general", [camara(), zocalo()]),
-        mural()], [
-        apertura("‹Acto›"),
+        mural(), lamina()], [
+        apertura_del_acto(),
         bloque("Himno y banderas", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
-        bloque("Palabras de autoridades", [c_zocalo("‹Autoridad 1›", "‹Cargo›"), c_nota("Discurso", 600),
-                                           c_zocalo("‹Autoridad 2›", "‹Cargo›"), c_nota("Discurso", 600)]),
+        bloque("Palabras de autoridades", [c_escena("Escenario"),
+                                           c_nota("Discursos. El nombre, a la derecha: «Autoridades», «Mostrar»", 1200)]),
         bloque("Entrega", [c_escena("Egresados"),
                            c_nota("A la derecha, «Empezar la entrega»: cada nombre sale de la lista", 1800)]),
-        cierre()], oficio=nombres_del_acto())
+        mural_del_acto(),
+        cierre_del_acto()], oficio=nombres_del_acto(), sin=SIN_EN_UN_ACTO,
+        espera=(T("Acto"), "Empezamos en un momento"))
     # Sin suponer ninguna religión ni un orden fijo: cada comunidad le pone sus nombres.
     E["ceremonia"] = p("‹Celebración›", [
         escena("Al frente", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
@@ -739,16 +787,19 @@ def escenarios():
         escena("Egresados", [camara(), zocalo()]),
         escena("Plano general", [camara(), zocalo()]),  # para quien no tiene permiso de imagen
         mural(),
-        escena("Fotos", [fondo(), pdf()])], [
-        apertura("‹Colación de grado›"),
+        escena("Fotos", [fondo(), pdf()]),
+        lamina()], [  # la última: es para el salón, y no corre de lugar a las que se buscan en un apuro
+        apertura_del_acto(),
         bloque("Banderas e Himno", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
-        bloque("Palabras", [c_escena("Escenario"), c_zocalo("‹Directora o director›", "‹Cargo›"), c_nota("Discurso", 420),
-                            c_zocalo("‹Egresado que habla›", "‹Curso›"), c_nota("Palabras de los egresados", 300)]),
+        bloque("Palabras", [c_escena("Escenario"), c_nota("Discursos. El nombre, a la derecha: «Autoridades», «Mostrar»", 420),
+                            c_nota("Palabras de los egresados", 300)]),
         # Un solo momento: los nombres salen de la lista (Studio.oficio, tipo «nombres»), no del guion.
-        bloque("Entrega de diplomas", [c_escena("Egresados"), c_placa("Entrega de diplomas", "‹Curso y año›"),
+        bloque("Entrega de diplomas", [c_escena("Egresados"), c_placa("Entrega de diplomas", ""),
                                        c_nota("A la derecha, «Empezar la entrega»: cada nombre sale de la lista", 1500)]),
         bloque("Recuerdos", [c_escena("Fotos", "Las fotos del curso"), c_nota("Pasar las fotos con música", 300)]),
-        cierre()], oficio=nombres_del_acto())
+        mural_del_acto(),
+        cierre_del_acto()], oficio=nombres_del_acto(), sin=SIN_EN_UN_ACTO,
+        espera=(T("Colación de grado"), "Empezamos en un momento"))
     E["torneo"] = p("‹Torneo›", [
         escena("Cancha", [camara(), grafico("Marcador", "marcador", (0.02, 0.03), al_abrir=True,
                                             valores={"local": "‹LOC›", "visitante": "‹VIS›", "tiempo": "1T"})]),
@@ -975,7 +1026,7 @@ def escribir(dest, meta, esc):
         shutil.rmtree(dest)
     os.makedirs(os.path.join(dest, "Config"))
     titulo = esc["titulo_evento"]  # ya traducido (p)
-    escenas = escenas_base(titulo)
+    escenas = [e for e in escenas_base(*(esc["espera"] or (titulo,))) if e["name"] not in esc["sin"]]
     primera = T("Espera")
     if meta["id"] in DE_PANTALLA:
         escenas = [e for e in escenas if e["name"] in {T("Espera"), T("PDF"), T("Cierre")}]
@@ -985,12 +1036,16 @@ def escribir(dest, meta, esc):
         if e["name"] in nombres:
             escenas = [x for x in escenas if x["name"] != e["name"]]
         escenas.append(e)
+    if meta["id"] in CELEBRACIONES:
+        escenas = con_letra(escenas)
     escenas = con_bandera(con_placa(escenas))
     for m in revisar_guion(meta["titulo"], escenas, esc["bloques"]):
         print("OJO", m, file=sys.stderr)
         PROBLEMAS.append(m)
     json.dump({"scenes": escenas, "currentScene": primera}, open(os.path.join(dest, "Config", "app.json"), "w"),
               ensure_ascii=False, indent=1)
+    if meta["id"] == "casamiento":  # una fecha única: «El vivo» abre con el enlace solo para la familia
+        json.dump({"vivo.tipo": "fecha"}, open(os.path.join(dest, "Config", "interfaz.json"), "w"), indent=1)
     escribir_graficos(dest, meta)
     copiar_medios(dest)
     if meta["id"] in ORDEN_DEL_DIA:

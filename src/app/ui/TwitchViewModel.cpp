@@ -36,7 +36,7 @@ TwitchViewModel::TwitchViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
       videos_(std::make_unique<JsonListModel>(
           QStringList{"uid", "title", "url", "thumb", "views", "created_at", "duration", "type"})),
       chat_(std::make_unique<JsonListModel>(
-          QStringList{"uid", "author", "color", "text", "broadcaster", "moderator", "subscriber"})),
+          QStringList{"uid", "author", "color", "text", "broadcaster", "moderator", "subscriber", "tipo", "cantidad", "monto"})),
       categories_(std::make_unique<JsonListModel>(QStringList{"uid", "name"})) {
     connect(client_.get(), &TwitchClient::stateChanged, this, [this]() {
         const QString url = client_->user().value("profile_image_url").toString();
@@ -357,6 +357,12 @@ void TwitchViewModel::setChatOn(bool on) {
     QTimer::singleShot(300, this, [this]() { emit chatChanged(); });
 }
 
+void TwitchViewModel::borrarMensaje(const QString& id, std::function<void(const QString&)> listo) {
+    client_->borrarMensaje(id, [listo](bool ok, const QJsonObject&, const QString& e) { listo(ok ? QString() : e); });
+}
+void TwitchViewModel::suspender(const QString& cuenta, int segundos, std::function<void(const QString&)> listo) {
+    client_->suspender(cuenta, segundos, [listo](bool ok, const QJsonObject&, const QString& e) { listo(ok ? QString() : e); });
+}
 void TwitchViewModel::sendChat(const QString& text) { client_->sendChat(text); }
 
 } // namespace ba::app

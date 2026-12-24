@@ -92,7 +92,6 @@ json vacio() {
               {"resaltar", ""}}},
             {"armado", json::object()},     // con qué se armó: el formulario abre con eso
             {"calendario", json::object()}, // lo último que se pidió en «horarios»
-            {"hecho", ""},                  // la última acción, dicha para el botón de deshacer
             {"equipos", json::array()},
             {"partidos", json::array()},
             {"enJuego", ""},
@@ -1446,7 +1445,7 @@ std::string cambiarArbol(json& d, const json& a) {
     return {};
 }
 
-std::string aplicarA(json& d, const std::string& accion, const json& a, const Momento& m) {
+std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
     if (accion == "sumar_equipos" || accion == "quitar_equipo") return cambiarEquipos(d, accion, a, m);
     if (accion == "armar") return armar(d, a, m);
     if (accion == "vaciar") {
@@ -1549,7 +1548,7 @@ std::string aplicarA(json& d, const std::string& accion, const json& a, const Mo
 }
 
 /// Lo que se acaba de hacer, para que «Deshacer» diga qué deshace. "" en lo que no hace falta nombrar.
-std::string loHecho(const json& d, const std::string& accion, const json& a) {
+std::string dice(const std::string& accion, const json& a, const json& /*antes*/, const json& d) {
     const std::string id = texto(a, "id").empty() ? texto(d, "enJuego") : texto(a, "id");
     if (const json* e = porId(d["equipos"], texto(a, "id")); e != nullptr) {
         if (accion == "retirar")
@@ -1588,13 +1587,6 @@ std::string loHecho(const json& d, const std::string& accion, const json& a) {
     if (accion == "suspender") return llenar(traducir("oficio", "la suspensión de %1"), {los});
     if (accion == "partido") return llenar(traducir("oficio", "el cambio en %1"), {los});
     return {};
-}
-
-std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
-    const json antes = d;
-    const std::string e = aplicarA(d, accion, a, m);
-    if (e.empty() && d != antes) d["hecho"] = loHecho(d, accion, a);
-    return e;
 }
 
 // --- Lo que se ve -------------------------------------------------------------------------
@@ -2034,7 +2026,6 @@ json vista(const json& d, const Momento& m) {
           {"tiempos", pj != nullptr ? tiemposDe(dep, *pj) : dep.tiempos},
           {"porSets", dep.sets},
           {"enVivo", enVivo},
-          {"hecho", texto(d, "hecho")},
           {"armado", d.value("armado", json::object())},
           {"calendario", d.value("calendario", json::object())},
           {"tocados", hayResultados(d) ? 0 : horariosTocados(d)},
@@ -2329,6 +2320,10 @@ json acciones() {
 
 } // namespace
 
-Oficio torneo() { return {"torneo", vacio, aplicar, vista, rotulos, acciones, ""}; }
+Oficio torneo() {
+    Oficio o{"torneo", vacio, aplicar, vista, rotulos, acciones, ""};
+    o.dice = dice;
+    return o;
+}
 
 } // namespace ba::app::oficio

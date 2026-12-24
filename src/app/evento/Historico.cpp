@@ -10,13 +10,16 @@
 #include <chrono>
 #include <cctype>
 #include <fstream>
+#include <map>
 #include <set>
 
+#include "comun/Tramos.hpp"
 #include "evento/Bitacora.hpp"
 
 namespace ba::evento {
 
 namespace fs = std::filesystem;
+namespace tramos = ba::app::tramos;
 
 namespace {
 
@@ -255,6 +258,10 @@ nlohmann::json Historico::traerDelDia(const fs::path& evento, const std::vector<
         donde.push_back({c / "limpia", "limpia"});
     }
     for (const auto& [c, sub] : donde) {
+        // El nombre dice cuándo empezó la grabación, no cada tramo: el segundo empieza donde termina el primero.
+        std::map<std::string, std::int64_t> fines;
+        for (const auto& e : fs::directory_iterator(c, ec))
+            if (e.is_regular_file()) fines[e.path().filename().string()] = msDeArchivo(e.path());
         for (const auto& e : fs::directory_iterator(c, ec)) {
             if (!e.is_regular_file() || !kVideo.count(e.path().extension().string())) continue;
             const std::string nombre = e.path().filename().string();
@@ -267,7 +274,13 @@ nlohmann::json Historico::traerDelDia(const fs::path& evento, const std::vector<
                 if (!fs::exists(destino, ec) && mudar(archivo, destino)) archivo = destino;
             }
             json g{{"archivo", archivo.string()}, {"hasta_ms", fin}, {"importada", true}, {"bytes", fs::file_size(archivo, ec)}};
-            const std::int64_t ini = inicioDelNombre(nombre);
+            std::int64_t ini = inicioDelNombre(nombre);
+            if (const int n = tramos::numero(nombre); n > 0) {
+                std::string anterior = std::to_string(n - 1);
+                anterior = tramos::base(nombre) + "-" + std::string(5 - anterior.size(), '0') + anterior + e.path().extension().string();
+                const auto f = fines.find(anterior);
+                if (f != fines.end()) ini = f->second;
+            }
             g["desde_ms"] = ini != 0 && ini <= fin ? ini : fin;
             if (!sub.empty()) g["tipo"] = sub;
             indice.push_back(g);

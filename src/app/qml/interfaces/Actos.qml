@@ -2,23 +2,35 @@
 // Solo los pasos: la ventana es Guiada.qml.
 import QtQuick
 import BA
+import "trabajo"
 
 Guiada {
     id: actos
     readonly property var entrega: Studio.oficio.vista.privado || ({})
+    /// Las láminas ocupan lugar en la pantalla de trabajo solo si el acto las tiene.
+    readonly property bool hayFotos: Studio.modulos.prendidos.carruseles === true && Studio.carruseles.laminas.length > 0
+    readonly property MomentoSolemne solemne: MomentoSolemne { }
+    readonly property CarasDelActo caras: CarasDelActo { }
     /// El botón principal: en la entrega, el nombre que sigue; el resto del acto, el momento que sigue.
-    /// La entrega va desde el primer nombre hasta el último; cuando no queda nadie, se saca el nombre y se sigue.
+    /// La entrega va desde el primer nombre hasta el último; en una pausa entre cursos, el botón es del guion.
     function loQueSigue() {
-        const e = entrega
+        const e = entrega, alGuion = { texto: conGuion && !enMarcha ? qsTr("Empezar el acto") : qsTr("Siguiente momento"), icono: conGuion && !enMarcha ? "▶" : "→",
+                                       activo: true, confirmar: "", peligro: false, hace: () => avanzar() }
+        if (solemne.ahora) {
+            if (solemne.termina) alGuion.confirmar = qsTr("Está pasando «%1». Seguí solo si ya terminó.").arg(solemne.nombre)
+            return alGuion
+        }
+        if (e.pausa) return alGuion
+        const nombrado = !!e.actual && e.actual.seLlama === true
+        const anterior = nombrado || (e.van > 0 && e.siguiente) ? { texto: qsTr("Anterior"), hace: () => Studio.oficio.hacer("anterior", {}) } : null
         if (e.van > 0 && e.siguiente) {
             const n = e.siguiente.nombre
-            return { texto: qsTr("Nombrar a %1").arg(n.length > 28 ? n.slice(0, 27) + "…" : n), icono: "→", activo: true, hace: () => Studio.oficio.hacer("siguiente", {}),
-                     anterior: { texto: qsTr("Anterior"), hace: () => Studio.oficio.hacer("anterior", {}) } }
+            return { texto: qsTr("Nombrar a %1").arg(n.length > 28 ? n.slice(0, 27) + "…" : n), icono: "→", activo: true, hace: () => Studio.oficio.hacer("siguiente", {}), anterior: anterior }
         }
-        if (e.van > 0 && e.actual)
-            return { texto: qsTr("Terminar la entrega"), icono: "✓", activo: true,
+        if (nombrado)
+            return { texto: qsTr("Terminar la entrega"), icono: "✓", activo: true, anterior: anterior,
                      hace: () => { Studio.oficio.hacer("ocultar", {}); if (enMarcha) avanzar() } }
-        return { texto: conGuion && !enMarcha ? qsTr("Empezar el acto") : qsTr("Siguiente momento"), icono: conGuion && !enMarcha ? "▶" : "→", activo: true, hace: () => avanzar() }
+        return alGuion
     }
     inicio: ({
         arte: "Actos", ancha: false, letra: "Lora-Bold", texto: "Mulish",
@@ -46,14 +58,14 @@ Guiada {
         }
     })
     trabajo: ({
-        izquierda: ["Momentos", "Laminas"], centro: ["Programa"], abajo: "Escenas", derecha: ["LlamarNombres"],
-        titulos: { Momentos: qsTr("El acto"), LlamarNombres: qsTr("La entrega"), Laminas: qsTr("Fotos") },
+        izquierda: actos.hayFotos ? ["Momentos", "MusicaActo", "Laminas"] : ["Momentos", "MusicaActo"], centro: ["Programa"], abajo: "Escenas", derecha: ["LlamarNombres"],
+        titulos: { Momentos: qsTr("El acto"), LlamarNombres: qsTr("La entrega"), MusicaActo: qsTr("Himno y música"), Laminas: qsTr("Fotos") },
         empezar: qsTr("Empezar el acto"), seguir: qsTr("Siguiente"), principal: () => actos.loQueSigue(),
         pedido: qsTr("Agregá a un egresado que falta en la lista")
     })
     // Por el enlace de las familias y nada más: hay menores. En Facebook no hay vivo «solo con el enlace».
     transmision: ({
-        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, grabar: true,
+        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, calla: true, caras: true, grabar: true,
         espera: qsTr("El acto empieza en un momento"),
         avisoPublico: qsTr("Cualquiera va a poder ver el acto, y hay menores. Para las familias alcanza con «No listado».")
     })
@@ -68,14 +80,16 @@ Guiada {
           piezas: [
             { que: "trabajo:ListaNombres", titulo: qsTr("Lista de nombres"), ancho: 1 } ] },
         { titulo: qsTr("Himno y música"),
-          ayuda: qsTr("Poné en orden el himno y la música de los ingresos."),
+          ayuda: qsTr("Cargá el himno y la música de los ingresos, ponelos en orden y escuchá cada tema entero."),
           piezas: [
-            { que: "control:PanelPlaylist", titulo: qsTr("Música"), ancho: 3 },
-            { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
+            [ { que: "trabajo:CargarMusica", titulo: qsTr("Cargar"), alto: 1 },
+              { que: "control:PanelPlaylist", titulo: qsTr("Música"), alto: 4 } ],
+            { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 1 } ] },
         { titulo: qsTr("Pantallas"),
           ayuda: qsTr("Elegí qué se ve en cada pantalla del salón y armá la página de las familias."),
           piezas: [
-            { que: "control:PantallasConectadas", ancho: 1 },
+            [ { que: "control:PantallasConectadas", ancho: 1, alto: 1 },
+              { que: "trabajo:FilaTelefono", titulo: qsTr("La fila, en un teléfono"), ancho: 1, alto: 1 } ],
             { que: "control:PanelEventoWeb", titulo: qsTr("Página de las familias"), ancho: 1 } ] },
         { titulo: qsTr("El acto"),
           ayuda: qsTr("Mirá el orden del acto y ubicá las cámaras. El día del acto, todo se maneja desde «Volver a trabajar»."),
@@ -85,9 +99,9 @@ Guiada {
             [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
               { que: "tarjeta:Ptz", titulo: qsTr("Cámara"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la transmisión, dejá de grabar y separá el video y las fotos de cada egresado."),
+          ayuda: qsTr("Cortá la transmisión, dejá de grabar y armá la carpeta de cada egresado, con su video y sus fotos."),
           piezas: [
             { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "trabajo:VideosNombres", titulo: qsTr("El video de cada egresado"), ancho: 2 } ] }
+            { que: "trabajo:VideosNombres", titulo: qsTr("La carpeta de cada egresado"), ancho: 2 } ] }
     ]
 }

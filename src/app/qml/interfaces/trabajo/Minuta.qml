@@ -9,10 +9,19 @@ import "../../controls"
 Bloque {
     id: raiz
     DatosReunion { id: datos }
-    readonly property bool hay: datos.decisiones.length + datos.tareas.length + datos.abiertos.length > 0
+    readonly property bool hay: datos.decisiones.length + datos.tareas.length + datos.abiertos.length + datos.notas.length > 0
     readonly property string minuta: datos.privado.minuta || ""
     readonly property string asunto: minuta.split("\n")[0]
     readonly property var personas: datos.privado.porPersona || []
+    readonly property var presentes: Array.from(datos.privado.presentes || [])
+    readonly property var anteriores: Array.from(datos.privado.reuniones || [])
+    /// Cuál de las anteriores está abierta para leerla.
+    property int abierta: -1
+    /// A quiénes de la lista no les llega el correo.
+    readonly property var sinCorreo: Array.from(Studio.evento.padronVm.padron).map(a => a.nombre).filter(n => !String(n).startsWith("‹") && datos.correoDe(n) === "")
+    function estuvo(nombre, si) {
+        datos.hacer("presentes", { nombres: (si ? presentes.concat([nombre]) : presentes.filter(n => n !== nombre)).join("\n") })
+    }
     readonly property var correos: Array.from(Studio.evento.padronVm.padron).map(a => datos.correoDe(a.nombre)).filter(c => c !== "")
 
     Vacio { visible: !raiz.hay; texto: qsTr("Todavía no se anotó nada. Las decisiones y las tareas se anotan en la pantalla de la reunión, y la minuta se escribe sola.") }
@@ -62,11 +71,36 @@ Bloque {
                         onEditingFinished: {
                             if (text.trim() === "") return
                             const f = datos.leerDia(text)
-                            if (f === "") { Studio.notify(qsTr("Esa fecha no se entiende. Escribila así: 26/12."), "error"); return }
+                            if (f === "") { Studio.notify(datos.fechaMal, "error"); return }
                             clear(); datos.hacer("tarea", { id: falta.t.id, vence: f })
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // --- Quiénes estuvieron: los que entraron con el enlace se anotan solos; los de la sala se tocan ----------
+    Text {
+        visible: raiz.hay && quienes.count > 0
+        Layout.fillWidth: true
+        text: qsTr("Quiénes estuvieron")
+        color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
+    }
+    Flow {
+        visible: raiz.hay && quienes.count > 0
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            id: quienes
+            model: raiz.presentes.concat(datos.gente.filter(n => !raiz.presentes.some(p => p.toLowerCase() === n.toLowerCase()))).slice(0, 30)
+            delegate: GlassButton {
+                required property string modelData
+                readonly property bool esta: raiz.presentes.includes(modelData)
+                compact: true; active: esta
+                text: esta ? "✓ " + modelData : modelData
+                Accessible.role: Accessible.CheckBox; Accessible.checked: esta; Accessible.name: qsTr("Estuvo %1").arg(modelData)
+                onClicked: raiz.estuvo(modelData, !esta)
             }
         }
     }
@@ -98,6 +132,13 @@ Bloque {
                       onClicked: { const r = Studio.oficio.guardarArchivo("minuta"); if (r) Studio.notify(qsTr("Guardada en %1").arg(r), "ok") } }
     }
 
+    Text {
+        visible: raiz.hay && raiz.correos.length > 0 && raiz.sinCorreo.length > 0
+        Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+        text: qsTr("No les llega, porque no tienen correo cargado: %1.").arg(raiz.sinCorreo.join(", "))
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+    }
+
     // --- A cada uno, lo suyo ---------------------------------------------------------------------------
     Text {
         visible: raiz.personas.length > 0
@@ -120,6 +161,41 @@ Bloque {
                           onClicked: { Studio.copiar(persona.modelData.texto); Studio.notify(qsTr("Copiado lo de %1").arg(persona.modelData.quien), "ok") } }
             GlassButton { compact: true; visible: persona.correo !== ""; text: qsTr("Correo"); Accessible.name: qsTr("Escribirle a %1").arg(persona.modelData.quien)
                           onClicked: datos.escribirCorreo([persona.correo], raiz.asunto, persona.modelData.texto) }
+        }
+    }
+
+    // --- Las anteriores ----------------------------------------------------------------------------------
+    Text {
+        visible: raiz.anteriores.length > 0
+        Layout.fillWidth: true; Layout.topMargin: 10
+        text: qsTr("Reuniones anteriores")
+        color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 18; weight: Font.Bold }
+    }
+    Repeater {
+        model: raiz.anteriores
+        delegate: ColumnLayout {
+            id: vieja
+            required property var modelData
+            required property int index
+            Layout.fillWidth: true
+            spacing: 6
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
+                       text: [vieja.modelData.titulo || qsTr("Reunión"), datos.dia(vieja.modelData.dia)].filter(x => x !== "").join(", "); color: Theme.text; font { family: Theme.font; pixelSize: 15 } }
+                GlassButton { compact: true; text: raiz.abierta === vieja.index ? qsTr("Cerrar") : qsTr("Leer"); onClicked: raiz.abierta = raiz.abierta === vieja.index ? -1 : vieja.index }
+                GlassButton { compact: true; text: qsTr("Copiar"); Accessible.name: qsTr("Copiar la minuta de «%1»").arg(vieja.modelData.titulo || "")
+                              onClicked: { Studio.copiar(vieja.modelData.minuta); Studio.notify(qsTr("Minuta copiada: pegala en un correo o en un chat."), "ok") } }
+            }
+            TextEdit {
+                visible: raiz.abierta === vieja.index
+                Layout.fillWidth: true; Layout.leftMargin: 12
+                readOnly: true; selectByMouse: true
+                wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText
+                text: vieja.modelData.minuta || ""
+                color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.sobre(Theme.accent); font { family: Theme.font; pixelSize: 14 }
+            }
         }
     }
 

@@ -57,10 +57,11 @@ BloqueCartelera {
         function abrir(x) {
             a = x
             texto.text = x ? x.texto : ""; urgente.checked = !!x && x.urgente
-            desdeDia.text = desdeHora.text = hastaHora.text = ""
+            desdeDia.text = desdeHora.text = hastaDia.text = hastaHora.text = ""
             hasta.currentIndex = x ? 0 : 1
             open(); texto.enfocar()
         }
+        // Los días se pueden escribir como se dicen («24/12», «mañana»): los entiende la cartelera, y dice cuál está mal.
         titulo: a ? qsTr("Cambiar el aviso") : qsTr("Escribir un aviso")
         aceptar: qsTr("Mostrarlo")
         hace: () => {
@@ -75,14 +76,14 @@ BloqueCartelera {
             }
             return raiz.hacer("aviso", d)
         }
-        CampoCartelera { id: texto; nombre: qsTr("¿Qué querés avisar?"); placeholderText: qsTr("Hoy cerramos a las 14"); ayuda: texto.text.length > 60 ? qsTr("Es largo para leerlo de lejos. Si podés, hacelo más corto.") : ""; onAceptado: hoja.probar() }
+        CampoCartelera { id: texto; nombre: qsTr("¿Qué querés avisar?"); placeholderText: qsTr("Hoy cerramos a las 14"); ayuda: texto.text.length > 105 ? qsTr("Es largo: abajo de los precios no entra, así que va a tener su propia hoja.") : texto.text.length > 60 ? qsTr("Es largo para leerlo de lejos. Si podés, hacelo más corto.") : ""; onAceptado: hoja.probar() }
         Text { text: qsTr("Se saca solo"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
         ComboBox { id: hasta; Layout.fillWidth: true; implicitHeight: 42; font.pixelSize: 15; textRole: "t"; valueRole: "v"
                    model: [{ t: hoja.a ? qsTr("Como estaba") : qsTr("Nunca, lo saco yo"), v: hoja.a ? "igual" : "nunca" }, { t: qsTr("Al terminar el día"), v: "dia" }, { t: qsTr("En una hora"), v: "hora" }, { t: qsTr("Otro día u hora"), v: "otra" }] }
         RowLayout {
             visible: hasta.currentValue === "otra"
             spacing: 12
-            CampoCartelera { id: hastaDia; nombre: qsTr("Hasta el día"); placeholderText: raiz.dia(new Date()) }
+            CampoCartelera { id: hastaDia; nombre: qsTr("Hasta el día"); placeholderText: qsTr("24/12") }
             CampoCartelera { id: hastaHora; nombre: qsTr("A las"); placeholderText: "18:00" }
         }
         CheckBox { id: urgente; text: qsTr("Urgente: ocupa toda la pantalla"); font { family: Theme.font; pixelSize: 15 } }

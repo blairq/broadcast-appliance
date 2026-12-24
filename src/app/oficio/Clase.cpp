@@ -177,7 +177,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         d["alumnos"] = json::array();
         d["sorteado"] = d["entrada"] = d["visto"] = "";
         // Quién es cada uno y a quién no se muestra son del curso: van con su lista o no van.
-        if (!logico(a, "conLista")) d["alias"] = json::object(), d["soloVoz"] = json::array(), d["permiso"] = false;
+        if (!logico(a, "lista")) d["alias"] = json::object(), d["soloVoz"] = json::array(), d["permiso"] = false;
         return {};
     }
     if (accion == "entrada") { // lo pone la ventana: la página del curso muestra «Entrar a la clase»
@@ -396,7 +396,7 @@ json acciones() {
             {"anterior", "vuelve"},
             {"reiniciar",
              "la clase para otro curso: el plan desde el principio, sin alumnos ni minutos del video. "
-             "conLista: se queda con quién es cada uno y a quién no se muestra"},
+             "lista: se queda con quién es cada uno y a quién no se muestra"},
             {"entrada", "la usa la ventana: el enlace para entrar, que la página muestra hasta que termina"},
             {"quien_es", "nombre (con el que entró), alumno (el de la lista, o vacío si no es un alumno)"},
             {"solo_voz", "alumno, si (true o false): a ese alumno no se lo muestra; al darle la palabra sale solo la voz"},

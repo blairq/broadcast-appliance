@@ -7,14 +7,22 @@ Rectangle {
     readonly property var c: d.colores
     /// La llena el programa al cambiar los datos con el gráfico puesto: no vuelve a entrar.
     property bool sinEntrada: false
-    readonly property real alto: Math.min(132, 780 / Math.max(1, d.renglones.length))
+    readonly property bool conLogos: (d.logos || []).length > 0
+    readonly property real alto: Math.min(132, (conLogos ? 640 : 780) / Math.max(1, d.renglones.length))
+    // La letra de la ventana, si esta computadora la tiene.
+    readonly property string letra: Qt.fontFamilies().includes("Sora") ? "Sora" : "Noto Sans"
     width: 1920; height: 1080
     color: c.fondo
 
     Text {
-        x: 110; y: 84; width: 1700; elide: Text.ElideRight
+        x: 110; y: raiz.d.evento ? 100 : 84; width: 1700; elide: Text.ElideRight
         text: raiz.d.titulo; textFormat: Text.PlainText; color: raiz.c.tinta; renderType: Text.QtRendering
-        font { family: "Noto Sans"; pixelSize: 68; weight: Font.Bold }
+        font { family: raiz.letra; pixelSize: 68; weight: Font.Bold }
+    }
+    Text {
+        x: 110; y: 58; width: 1700; elide: Text.ElideRight; visible: text !== ""
+        text: raiz.d.evento || ""; textFormat: Text.PlainText; color: raiz.c.tenue; renderType: Text.QtRendering
+        font { family: "Noto Sans"; pixelSize: 32; weight: Font.DemiBold }
     }
     Column {
         x: 110; y: 214; spacing: 0
@@ -47,7 +55,7 @@ Rectangle {
                     Text {
                         width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText
                         text: uno.modelData.titulo; color: uno.tinta; renderType: Text.QtRendering
-                        font { family: "Noto Sans"; pixelSize: Math.min(44, raiz.alto * 0.4); weight: Font.DemiBold; strikeout: uno.cancelada }
+                        font { family: raiz.letra; pixelSize: Math.min(44, raiz.alto * 0.4); weight: Font.DemiBold; strikeout: uno.cancelada }
                     }
                     Text {
                         visible: text !== ""; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText
@@ -59,7 +67,26 @@ Rectangle {
         }
     }
     Text {
-        x: 110; y: 1010; visible: raiz.d.faltan > 0; text: "+" + raiz.d.faltan; color: raiz.c.tenue; renderType: Text.QtRendering
+        x: 110; y: raiz.conLogos ? 868 : 1010; visible: raiz.d.faltan > 0; color: raiz.c.tenue; renderType: Text.QtRendering
+        text: (raiz.d.mas || "+%1").replace("%1", raiz.d.faltan); textFormat: Text.PlainText
         font { family: "Noto Sans"; pixelSize: 30; weight: Font.DemiBold }
+    }
+    // Quiénes apoyan, sobre blanco: hay logos hechos para fondo claro y no se sabe cuáles.
+    Row {
+        x: 110; y: 926; spacing: 18; visible: raiz.conLogos
+        Text {
+            width: Math.min(implicitWidth, 300); height: 104; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap; rightPadding: 14
+            text: raiz.d.apoyo || ""; textFormat: Text.PlainText; color: raiz.c.tenue; renderType: Text.QtRendering
+            font { family: "Noto Sans"; pixelSize: 28; weight: Font.DemiBold }
+        }
+        Repeater {
+            model: raiz.d.logos || []
+            delegate: Rectangle {
+                id: logo
+                required property string modelData
+                width: Math.min(220, (1700 - 318) / raiz.d.logos.length - 18); height: 104; radius: 16; color: "#ffffff"
+                Image { anchors { fill: parent; margins: 14 } source: logo.modelData; fillMode: Image.PreserveAspectFit; sourceSize { width: 400; height: 160 } }
+            }
+        }
     }
 }

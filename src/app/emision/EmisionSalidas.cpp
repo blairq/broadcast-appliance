@@ -646,6 +646,29 @@ void EmisionSalidas::tapar(const SalidaAire& salida, bool tapada, int ms) {
     });
 }
 
+void EmisionSalidas::subtitulo(const SalidaAire& salida, const std::string& texto, double segundos) {
+    // La hora: crece también si la app se cae y vuelve con un emisor que siguió andando.
+    static std::atomic<std::uint64_t> ultimo{0};
+    const auto ahora = static_cast<std::uint64_t>(
+        std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
+    std::uint64_t antes = ultimo.load(), orden = 0;
+    do orden = std::max(ahora, antes + 1);
+    while (!ultimo.compare_exchange_weak(antes, orden));
+    enSalidas("subtitulo", [this, e = salida.emision, texto, segundos, orden]() {
+        if (e->tapada) return std::string();
+        if (e->stream) e->stream->subtitulo(orden, texto, segundos);
+        for (auto& [id, x] : e->extras)
+            if (x.tx) x.tx->subtitulo(orden, texto, segundos);
+        if (!e->emisor) return std::string();
+        m_.emisor_->leer(*e);
+        if (!e->pedidoEmisor->transmision && e->pedidoEmisor->extras.empty()) return std::string();
+        return m_.emisor_->pedir(*e, [&](emisor::Pedido& q) {
+            q.subtitulos.push_back({orden, texto, segundos});
+            if (q.subtitulos.size() > emisor::Pedido::kSubtitulos) q.subtitulos.erase(q.subtitulos.begin());
+        });
+    });
+}
+
 bool EmisionSalidas::startExtra(const std::string& id, const std::string& server, const std::string& key, const EncoderConfig& enc,
                                 const std::string& salida, const std::string& serverRespaldo) {
     atenderBuzon();
@@ -750,6 +773,7 @@ nlohmann::json EmisionSalidas::saludSalidas() const {
                     {"bytes", st.value("bytes", std::uint64_t{0})},
                     {"perdidos", st.value("perdidos", 0)},
                     {"cuadros", st.value("cuadros", 0)},
+                    {"retardo", st.value("retardo", json())}, // {pedido_s, s, tapado}, o null
                     {"congestion", 0.0}};
     };
     const json f = fotoSalidas();

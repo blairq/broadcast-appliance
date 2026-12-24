@@ -42,7 +42,7 @@
           ],
           "pantalla": "Inicio",
           "que": "Elegir juego, podcast o charla con el chat. Desde la segunda noche, repetir el último: queda todo como estaba.",
-          "toca": "«Empezar el programa» con la plantilla elegida, o el programa anterior en «Tus programas».",
+          "toca": "Una plantilla de «Armar uno nuevo», o el programa anterior en «Tus programas».",
           "resultado": "Un programa con sus escenas: espera, juego o charla, invitado, pausa y cierre.",
           "comprueba": "Arriba se lee el nombre del programa y abajo están las escenas."
         },
@@ -53,10 +53,22 @@
             "conductor"
           ],
           "pantalla": "Preparar",
-          "que": "Sumar la cámara, el juego y el micrófono, y acomodarlos en su escena. Si se captura la pantalla entera, cerrar mensajes, correo y claves: se ve todo.",
+          "que": "Sumar la cámara, el juego y el micrófono, y acomodarlos en su escena. Conviene capturar solo la ventana del juego: así no se ve un mensaje ni una clave que aparezca. La plantilla trae la pantalla entera, que muestra todo: usarla si el juego no se deja capturar solo.",
           "toca": "«Cámaras y fuentes» y «+».",
           "resultado": "Cada escena muestra lo que tiene que mostrar.",
           "comprueba": "Al tocar cada escena se ve la imagen, y al hablar se mueve el medidor del micrófono."
+        },
+        {
+          "id": "sonido_juego",
+          "nombre": "Sumar el sonido del juego",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Preparar",
+          "que": "El juego se ve pero no se oye hasta sumar su sonido: es otra entrada, aparte del micrófono. En Mac, el sistema pide permiso la primera vez. «Micrófono» y «Pausa» cierran solo la voz.",
+          "toca": "«Cámaras y fuentes», «+», y entre las entradas de sonido la que dice «Lo que suena en» y el nombre del parlante o los auriculares.",
+          "resultado": "El público oye el juego y la voz, cada uno con su volumen.",
+          "comprueba": "Con el juego abierto se mueven dos medidores: el del juego y el del micrófono."
         },
         {
           "id": "transmision_cuenta",
@@ -71,6 +83,19 @@
           "comprueba": "Al lado de cada cuenta se lee el nombre del canal. En YouTube, la primera habilitación puede tardar hasta 24 horas: por eso se hace días antes."
         },
         {
+          "id": "titulo",
+          "nombre": "Poner título y categoría",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Canal",
+          "que": "Escribir el título antes de crear el vivo de YouTube, que lo toma de acá, y elegir el juego o la categoría de Twitch.",
+          "toca": "«Título de hoy», «Juego o categoría en Twitch» y «Cambiar en Twitch».",
+          "resultado": "El mismo título en todas las plataformas. Si el vivo de YouTube ya estaba creado, pedirle el cambio al asistente.",
+          "comprueba": "Dice «Twitch está al día», y el vivo de YouTube se propone con ese título al crearlo.",
+          "falta": "Cambiar desde esta ventana el título de un vivo de YouTube que ya se creó, y usar una descripción distinta en cada plataforma. Imagen propia solo acepta YouTube."
+        },
+        {
           "id": "transmision_vivo",
           "nombre": "Programar el vivo y avisar",
           "quien": [
@@ -82,19 +107,6 @@
           "resultado": "Los seguidores ya pueden pedir el aviso en YouTube.",
           "comprueba": "El vivo está en la lista con su título y dice «público». El enlace se abre en un teléfono con otra cuenta.",
           "falta": "Repetir solo el vivo de cada semana."
-        },
-        {
-          "id": "titulo",
-          "nombre": "Poner título y categoría",
-          "quien": [
-            "conductor"
-          ],
-          "pantalla": "Canal",
-          "que": "Escribir un solo título para todos lados y elegir el juego o la categoría de Twitch.",
-          "toca": "«Título de hoy», «Juego o categoría en Twitch» y «Cambiar en Twitch».",
-          "resultado": "El mismo título en todas las plataformas, sin copiar y pegar.",
-          "comprueba": "Dice «Twitch está al día», y el vivo de YouTube se propone con ese título al crearlo.",
-          "falta": "Cambiar el título de un vivo de YouTube que ya se creó, y usar una descripción distinta en cada plataforma. Imagen propia solo acepta YouTube."
         },
         {
           "id": "temas",
@@ -116,8 +128,8 @@
             "marca"
           ],
           "pantalla": "Canal",
-          "que": "Acordar qué se dice, cuánto dura y qué se muestra, y anotarla como un tema con su nombre. En Twitch y YouTube hay que avisar que es publicidad.",
-          "toca": "«Cambiar los temas» y una línea con la marca. El aviso de publicidad se activa en la página de cada plataforma.",
+          "que": "Acordar qué se dice, cuánto dura y qué se muestra, y anotarla como un tema con un signo $ adelante: al terminarla queda guardada entera. En Twitch y YouTube hay que avisar que es publicidad.",
+          "toca": "«Cambiar los temas» y una línea como «$ Auriculares Norte». El aviso de publicidad se activa en la página de cada plataforma.",
           "resultado": "La mención no se olvida y queda registrado en qué minuto fue.",
           "comprueba": "La marca aprobó el texto y la mención está en la lista de temas."
         },
@@ -140,6 +152,18 @@
       "id": "una_hora_antes",
       "nombre": "Una hora antes",
       "pasos": [
+        {
+          "id": "caras",
+          "nombre": "Tapar las caras de los demás",
+          "pantalla": "Invitados",
+          "que": "Si hay chicos en casa, o se sale a la calle, tapar las caras en lo que se transmite. La grabación queda sin tapar: los momentos de ese rato piden «Revisar». Puede escaparse una cara lejana o de costado: no reemplaza el permiso.",
+          "toca": "«Tapar caras»: prender «Tapar las caras en la transmisión» y tocar la cámara propia en «Cámaras que no se tapan». Para que los recortes también salgan tapados, «Taparlas también en la grabación». El interruptor está además en «Salir en vivo».",
+          "resultado": "En el vivo no se le ve la cara a nadie que no quiso salir.",
+          "comprueba": "Dice cuántas caras está tapando, y en el teléfono se ven tapadas.",
+          "quien": [
+            "conductor"
+          ]
+        },
         {
           "id": "transmision_prueba",
           "nombre": "Probar imagen, sonido y destinos",
@@ -173,8 +197,32 @@
           "pantalla": "Trabajo",
           "que": "Sirve en dos casos: para que nadie use el vivo para ganarte la partida, y para alcanzar a tapar algo antes de que se vea. A cambio, el chat contesta esos segundos más tarde. Para charlar con la gente, mejor sin retardo.",
           "toca": "En «Dónde sale»: «5 s», «15 s» o «30 s». Se elige antes de salir en vivo.",
-          "resultado": "Quien mira ve todo unos segundos después. La grabación no se demora.",
-          "comprueba": "Dice «Te ven 15 segundos después», y en el teléfono se nota la diferencia. Al empezar, los primeros segundos se repiten hasta juntar el retardo."
+          "resultado": "Quien mira ve todo unos segundos después. La grabación no se demora. Queda puesto para la próxima noche: mirarlo siempre antes de salir.",
+          "comprueba": "Antes de salir dice «Vas a salir con 15 segundos de retardo.» y al aire, cuánto tardan de verdad en verte. Al empezar, los primeros segundos se repiten hasta juntar el retardo."
+        },
+        {
+          "id": "teclas",
+          "nombre": "Probar las teclas con el juego abierto",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Abrir el juego a pantalla completa y tocar cada tecla. Con un solo monitor no se ve la ventana: mirar el resultado en un minuto grabado. Si en Windows el juego corre como administrador, las teclas pueden no llegar: abrir también el programa como administrador, o usar el teléfono. En la Mac, Comando en lugar de Ctrl.",
+          "toca": "Ctrl+Shift+F1 a F4 cambian de escena, F5 repite, F6 es el micrófono, F7 la pausa, F8 marca, F9 tapa y F10 muestra. Si faltan, «Ponerlas», debajo de los botones. Para oír que la tecla anduvo, «Que suene cuando una tecla anduvo», en «Preparar», y elegir los auriculares.",
+          "resultado": "Todo se maneja sin soltar el juego.",
+          "comprueba": "Cada botón de la ventana dice su tecla, y en el minuto grabado se ve lo que hizo cada una."
+        },
+        {
+          "id": "botonera",
+          "nombre": "Usar el teléfono como botonera",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Preparar",
+          "que": "Es opcional y sirve con cualquier juego. El programa trae un puesto «Conducir» con botones para marcar, repetir, pausar, cerrar el micrófono, tapar y cambiar de escena.",
+          "toca": "«Avanzado…», «Botonera», el puesto «Conducir» y emparejar. Se lee el código con el teléfono y se acepta en la computadora.",
+          "resultado": "El teléfono, al lado del teclado, maneja el programa.",
+          "comprueba": "Al tocar una escena en el teléfono, cambia en la ventana."
         },
         {
           "id": "musica",
@@ -234,10 +282,10 @@
             "conductor"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Entre 5 y 10 minutos antes, poner la escena «Espera» y empezar la señal. La cuenta de cinco minutos arranca al poner la escena. Con la placa puesta se tapa la imagen y no el sonido: el micrófono queda cerrado.",
-          "toca": "«Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal». Para que se vea la cuenta, sin la placa y con la escena «Espera».",
+          "que": "Unos 5 minutos antes, empezar la señal con la escena «Espera». La cuenta regresiva arranca sola al salir, con los minutos de la última vez: se puede cambiar, o escribir la hora en que empieza el programa, y los micrófonos se cierran solos hasta empezar de verdad. Si alguno queda abierto, el botón se pone amarillo y avisa «te oyen».",
+          "toca": "«Salir en vivo», con «Empezar con la escena «Espera»» y «Con los micrófonos cerrados» tildados, y «Empezar la señal». La cuenta se cambia debajo de las escenas: «10 min», o «21:30» y Enter.",
           "resultado": "El vivo está abierto en todas las plataformas y la gente va llegando.",
-          "comprueba": "Cada destino dice «en vivo» y «recibe la señal». En el teléfono se ve la espera, con unos segundos de atraso."
+          "comprueba": "«Micrófono» dice «Cerrado» y «Dónde sale» muestra todas en vivo. En el teléfono se ve la cuenta, con unos segundos de atraso."
         }
       ]
     },
@@ -252,10 +300,10 @@
             "conductor"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Pasar a la escena de charla, abrir el micrófono y sacar la placa. Grabar siempre: sin grabación no hay recortes.",
-          "toca": "«Salir en vivo» y «Empezar de verdad», con «Grabar también» tildado.",
+          "que": "Vuelve la escena de antes y se abren los micrófonos que se habían cerrado. Grabar siempre: sin grabación no hay recortes.",
+          "toca": "«Salir en vivo» y «Empezar de verdad», con «Grabar también» tildado desde el principio.",
           "resultado": "El público ve y oye el programa, y queda grabado.",
-          "comprueba": "El botón de arriba cuenta el tiempo en rojo y al lado dice que graba. Alguien del chat confirma que se escucha."
+          "comprueba": "«Micrófono» dice «Abierto», el botón de arriba cuenta el tiempo en rojo y al lado dice que graba. Alguien del chat confirma que se escucha."
         },
         {
           "id": "transmision_control",
@@ -268,7 +316,7 @@
           "que": "De reojo, mirar «Dónde sale». El moderador mira cada plataforma en el teléfono.",
           "toca": "«Dónde sale», en la pantalla de trabajo, o el botón «En vivo».",
           "resultado": "Si se cae una sola plataforma, se ve enseguida.",
-          "comprueba": "Dice que están todas en vivo y no aparece «No estás saliendo en todos lados.»"
+          "comprueba": "Dice que están todas en vivo y cuánta gente mira, y no aparece «No estás saliendo en todos lados.»"
         },
         {
           "id": "escenas",
@@ -289,8 +337,8 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Leer juntos los mensajes de Twitch y YouTube. Mostrar en pantalla el que vale y contestar a los dos a la vez.",
-          "toca": "«★» para mostrarlo, «?» para guardarlo como pregunta, y «Escribir en los dos chats».",
+          "que": "Leer juntos los mensajes de Twitch y YouTube. Mostrar en pantalla el que vale, que se saca solo a los 15 segundos, y contestar a los dos a la vez.",
+          "toca": "«★» para mostrarlo, «?» para guardarlo en «Preguntas», y «Escribir en los dos chats».",
           "resultado": "La gente de cada plataforma se siente leída.",
           "comprueba": "El mensaje queda resaltado mientras está en pantalla, y la respuesta aparece en los dos chats."
         },
@@ -301,10 +349,10 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Abrir una votación y contarla en voz alta: qué se elige y que se vota con el número. Suman Twitch y YouTube, una vez cada persona en cada plataforma. Con retardo, dar ese tiempo de más.",
-          "toca": "«El chat juega», «Votación», la pregunta, una opción por línea y «Abrir la votación». Después, «Cerrar la votación» y «Sacarlo de la pantalla».",
+          "que": "Abrir una votación y contarla en voz alta: qué se elige y que se vota con el número. Suman Twitch y YouTube, una vez cada persona en cada plataforma. Con retardo, el cierre espera solo a que lleguen los últimos. Abrir otra guarda el resultado y reemplaza la anterior.",
+          "toca": "«El chat juega», «Votación», la pregunta, una opción por línea y «Abrir la votación». Con «Que no salga en la página web», queda solo en la escena. Después, «Cerrar la votación» y «Terminar y sacar».",
           "resultado": "La gente participa desde donde mire y ve el resultado en la escena y en la página web.",
-          "comprueba": "Los porcentajes se mueven en pantalla cuando llegan los votos. Si avisa que la escena no tiene el gráfico, pasar a «Juego» o «Charla»."
+          "comprueba": "Los porcentajes se mueven en pantalla cuando llegan los votos. Si avisa que la escena no tiene el gráfico, pasar a una de juego o de charla."
         },
         {
           "id": "sorteo",
@@ -313,10 +361,10 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Decir qué se sortea y qué hay que escribir para participar. Antes, leer qué pide cada plataforma y las reglas del lugar donde se vive. Si quien ganó no contesta, sortear otra vez.",
-          "toca": "«El chat juega», «Sorteo», la palabra y «Abrir el sorteo». Después, «Cerrar la lista» y «Sortear».",
+          "que": "Decir qué se sortea y qué hay que escribir para participar. Antes, leer qué pide cada plataforma y las reglas del lugar donde se vive. Sacar de la lista a los bots. El nombre lo lee primero quien conduce y recién después se muestra. Si no contesta, sortear otra vez.",
+          "toca": "«El chat juega», «Sorteo», la palabra y «Abrir el sorteo». Después, «Cerrar la lista», «Sortear» y «Mostrar en pantalla».",
           "resultado": "Sale una persona al azar entre todas las que se anotaron, sin planillas ni otra página.",
-          "comprueba": "El nombre aparece en pantalla y esa persona contesta en el chat."
+          "comprueba": "El nombre aparece en pantalla con su plataforma, y sus mensajes quedan marcados con una copa en «Chat de todos»."
         },
         {
           "id": "suscriptores",
@@ -325,11 +373,11 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Agradecer por su nombre las suscripciones y donaciones, mostrar el mensaje y sumar a la meta.",
-          "toca": "«★» en el mensaje, y «+1» en «Temas y meta».",
+          "que": "Mirar las suscripciones y donaciones en el panel de cada plataforma, agradecerlas por su nombre y sumar a la meta.",
+          "toca": "El panel de Twitch y YouTube Studio, y «+1» en «Temas y meta».",
           "resultado": "Quien aportó se escucha nombrado y la meta avanza.",
           "comprueba": "La meta cambia en pantalla.",
-          "falta": "Sumar solas a la meta las suscripciones y donaciones."
+          "falta": "Recibir acá los avisos de suscripciones, regalos y raids, mostrarlos en pantalla y sumarlos solos a la meta."
         },
         {
           "id": "pasar_tema",
@@ -339,7 +387,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Al cambiar de tema, tocarlo. La hora queda anotada y de ahí salen los capítulos.",
-          "toca": "«Temas y meta» y «Pasar a…».",
+          "toca": "«Temas y meta» y tocar el tema.",
           "resultado": "Los capítulos del video se arman solos.",
           "comprueba": "El tema que se habla queda resaltado y el anterior, tachado."
         },
@@ -350,10 +398,10 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Decir que es publicidad, contar lo acordado y marcar el momento para mandárselo a la marca.",
-          "toca": "El tema de la marca en «Temas y meta», y «Marcar momento».",
+          "que": "Pasar al tema de la marca, decir que es publicidad y contar lo acordado. Mientras dura el tema se ve en la escena «Auspicia» con el nombre de la marca. Al terminarlo queda un momento con la mención entera.",
+          "toca": "El tema de la marca en «Temas y meta» y, al final, el tema que sigue o «Terminar este tema».",
           "resultado": "La marca recibe la prueba de que salió y cuándo.",
-          "comprueba": "El momento está en la lista y se le puso el nombre de la marca."
+          "comprueba": "«Auspicia» se ve al empezar el tema y se va al terminarlo. El momento está en la lista con el nombre de la marca."
         },
         {
           "id": "momentos",
@@ -373,9 +421,9 @@
           "quien": [
             "conductor"
           ],
-          "pantalla": "Canal",
+          "pantalla": "Trabajo",
           "que": "Al pasar a otro juego, cambiar la categoría de Twitch: quien busca ese juego lo encuentra. No corta nada.",
-          "toca": "«Preparar», «Canal», «Juego o categoría en Twitch» y «Cambiar en Twitch». Después, «Volver a trabajar».",
+          "toca": "«Título», arriba de la imagen, «Juego o categoría en Twitch» y «Cambiar en Twitch».",
           "resultado": "El canal aparece en el juego que se está jugando.",
           "comprueba": "Dice «Twitch está al día» y la página del canal muestra el juego nuevo."
         },
@@ -387,7 +435,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Volver a mostrar los últimos segundos y comentarlos. Después vuelve sola a la escena anterior.",
-          "toca": "«Repetir».",
+          "toca": "«Repetir», o Ctrl+Shift+F5.",
           "resultado": "El público ve de nuevo lo que se perdió.",
           "comprueba": "Se ve la repetición y, al terminar, vuelve la escena."
         },
@@ -411,8 +459,8 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Ir a buscar agua sin cortar: pone la escena de pausa y cierra el micrófono. Al volver, abre el micrófono y vuelve a la escena.",
-          "toca": "«Pausa», y «Volver» al regresar.",
+          "que": "Ir a buscar agua sin cortar: pone la escena de pausa y cierra el micrófono. El sonido del juego sigue. Al volver, abre el micrófono y vuelve a la escena.",
+          "toca": "«Pausa», o Ctrl+Shift+F7, y «Volver» al regresar. Elegir otra escena también termina la pausa.",
           "resultado": "El público ve que ya volvés y no se oye la pieza.",
           "comprueba": "El botón queda marcado y debajo dice «Volver». Al regresar, «Micrófono» dice «Abierto»."
         }
@@ -430,8 +478,8 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "Se abrió un mensaje, una clave o la dirección, o entró alguien a la pieza.",
-          "que": "Tapar primero y pensar después: corta la imagen y el sonido de una vez. Cerrar lo que apareció y recién ahí destapar. Con retardo, lo de los últimos segundos se borra y no lo ve nadie. Lo que ya salió queda en el video publicado: después se recorta en YouTube Studio. La grabación lo tiene igual.",
-          "toca": "«Privacidad», o Ctrl+Shift+F9 con el juego adelante. Para destapar, el mismo botón o Ctrl+Shift+F10.",
+          "que": "Tapar primero y pensar después: corta la imagen y el sonido de una vez. Cerrar lo que apareció y recién ahí destapar. Con retardo, lo de los últimos segundos se borra y no lo ve nadie. Lo que ya salió queda en el video publicado: después se recorta en YouTube Studio. La grabación lo tiene igual: los momentos que lo pisan quedan con «Revisar» y no se recortan solos.",
+          "toca": "«Privacidad», o Ctrl+Shift+F9 con el juego adelante. Un doble toque por los nervios lo deja tapado: para destapar, esperar un par de segundos y tocar el mismo botón o Ctrl+Shift+F10.",
           "resultado": "Nadie ve ni oye nada más hasta destapar.",
           "comprueba": "El botón queda rojo y dice «Nadie ve ni oye»."
         },
@@ -471,7 +519,7 @@
           "pantalla": "Trabajo",
           "cuando": "El chat escribe que no se oye.",
           "que": "Mirar si el micrófono está cerrado: es lo más común. Si está abierto, revisar que sea el correcto y desenchufarlo y enchufarlo.",
-          "toca": "«Micrófono», y «Sonido» en «En vivo».",
+          "toca": "«Micrófono», o Ctrl+Shift+F6, y «Sonido» en «En vivo».",
           "resultado": "La voz vuelve sin cortar el programa.",
           "comprueba": "«Micrófono» dice «Abierto» y el chat confirma."
         },
@@ -566,8 +614,8 @@
             "conductor"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Esperar unos 15 segundos por el atraso, más el retardo si se puso, y recién ahí terminar en todas las plataformas. Parar la grabación al final.",
-          "toca": "«Salir en vivo» y «Terminar». Por último, el botón «Graba», que para la grabación.",
+          "que": "Esperar unos 15 segundos por el atraso y recién ahí terminar en todas las plataformas. Con retardo hay un botón que espera solo, para que nadie se pierda la despedida. Parar la grabación al final.",
+          "toca": "«Salir en vivo» y «Terminar» o, con retardo, «Terminar cuando todos lo vean». Por último, el botón «Graba», que para la grabación.",
           "resultado": "El vivo queda cerrado en todas las plataformas y la grabación, guardada.",
           "comprueba": "El botón vuelve a decir «Salir en vivo» y en el teléfono las plataformas muestran que terminó."
         },
@@ -578,8 +626,8 @@
             "conductor"
           ],
           "pantalla": "Terminar",
-          "que": "Ponerles nombre a los momentos, sacar los que no valen y hacer los recortes de una vez.",
-          "toca": "«Momentos y recortes» y «Hacer los recortes verticales».",
+          "que": "Ponerles nombre a los momentos, sacar los que no valen y hacer los recortes de una vez. Los que dicen «Revisar» tienen algo que se tapó: se miran ahí mismo antes de aceptarlos. Volver a cortar rehace solo los que cambiaron.",
+          "toca": "«Momentos y recortes», «Ver» para mirar uno y correrle el principio o el final, y «Hacer los recortes verticales».",
           "resultado": "Un video vertical por momento, con la cámara arriba y el juego abajo.",
           "comprueba": "Dice cuántos recortes están listos y «Abrir la carpeta de recortes» los muestra.",
           "falta": "Ponerle subtítulos al recorte."
@@ -622,7 +670,7 @@
             "editor"
           ],
           "pantalla": "Terminar",
-          "que": "Mirar los recortes, elegir tres o cuatro, ajustar el corte y sumar subtítulos en su programa de edición.",
+          "que": "Mirar los recortes, elegir tres o cuatro, ajustar el corte y sumar subtítulos en su programa de edición. Si se usa la grabación entera, preguntar qué se tapó esa noche: ahí está todo.",
           "toca": "«Abrir la carpeta de recortes».",
           "resultado": "Los recortes de los próximos días.",
           "comprueba": "Cada uno se entiende sin sonido y engancha en los dos primeros segundos."
@@ -635,11 +683,11 @@
             "editor"
           ],
           "pantalla": "Terminar",
-          "que": "Subirlos uno por día a TikTok, Reels y Shorts, con el enlace al próximo vivo. Mandarle a la marca el recorte de su mención.",
-          "toca": "Arrastrar cada archivo de la carpeta a la página de cada red.",
+          "que": "Subirlos uno por día a TikTok, Reels y Shorts, con el enlace al próximo vivo. Antes, mirar cada uno entero: no tiene que mostrar nada privado. Mandarle a la marca su mención entera.",
+          "toca": "Arrastrar cada archivo de la carpeta a la página de cada red. A YouTube, «Ver» y «Subir a YouTube (privado)»: se revisa allá y se publica desde la página de YouTube. Para la marca, «Ver» y «Para la marca».",
           "resultado": "Gente nueva que llega al canal.",
           "comprueba": "Cada recorte publicado lleva al canal, y la marca confirmó que recibió el suyo.",
-          "falta": "Subir los recortes a las redes desde el programa."
+          "falta": "Subir los recortes a TikTok y a Reels desde el programa."
         },
         {
           "id": "ver_despues",
@@ -660,7 +708,7 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Vaciar la lista de momentos y dejar los temas para otra vez. La grabación y los recortes no se tocan.",
+          "que": "Vaciar la lista de momentos y dejar los temas para otra vez. También se van de la página web: hacerlo cuando los recortes estén listos. La grabación y los recortes no se tocan, y se puede deshacer.",
           "toca": "«Temas y meta», «Otra noche» y «Empezar otra».",
           "resultado": "La próxima noche empieza en dos minutos.",
           "comprueba": "Los temas están pendientes y no hay momentos."

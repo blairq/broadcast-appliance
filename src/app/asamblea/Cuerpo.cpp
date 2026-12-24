@@ -142,11 +142,163 @@ void Cuerpo::guardarArchivo() const {
     if (alCambiar_ && !importando_) alCambiar_();
 }
 
+// --- Las salas estándar ------------------------------------------------------------------
+// En anchos de banca desde el centro de la presidencia (y negativa hacia arriba), como lo que se
+// ubica a mano: así la ventana, la página y el tablero las dibujan igual, y se retocan arrastrando.
+namespace {
+using Punto = std::pair<double, double>;
+constexpr double kEntre = 1.2, kPaso = 1.32, kPi = 3.14159265358979;
+// En un arco, entre dos vecinas va más que la diagonal de una banca: si no, se pisan donde dobla.
+constexpr double kArco = 1.46, kRadial = 1.45;
+
+bool formaEstandar(const std::string& f) {
+    return f == "hemiciclo" || f == "herradura" || f == "enfrentadas" || f == "filas" || f == "mesa";
+}
+
+/// Reparte `n` en partes proporcionales a `largos` (todas suman n).
+std::vector<int> repartir(int n, const std::vector<double>& largos) {
+    double suma = 0;
+    for (double l : largos) suma += l;
+    std::vector<int> out;
+    int van = 0;
+    for (double l : largos) out.push_back(static_cast<int>(std::floor(n * l / suma))), van += out.back();
+    for (std::size_t k = out.size(); van < n; ++van) ++out[k = (k + out.size() - 1) % out.size()];
+    return out;
+}
+
+/// Arcos con dos tramos rectos de largo `recto` a cada lado (0: hemiciclo; si no, herradura).
+std::vector<Punto> arcos(int n, int filas, bool herradura) {
+    const double resto = kPi * kRadial * filas * (filas - 1) / 2;
+    const double r0 = std::max(herradura ? 1.6 : 1.9, (kArco * n - resto) / (filas * (herradura ? kPi + 2 : kPi)));
+    const double recto = herradura ? r0 : 0;
+    std::vector<double> largos;
+    for (int f = 0; f < filas; ++f) largos.push_back(kPi * (r0 + kRadial * f) + 2 * recto);
+    const std::vector<int> cuantas = repartir(n, largos);
+    std::vector<Punto> out;
+    for (int f = 0; f < filas; ++f) {
+        const double r = r0 + kRadial * f;
+        const std::size_t k = static_cast<std::size_t>(f);
+        for (int i = 0; i < cuantas[k]; ++i) {
+            const double d = (i + 0.5) / cuantas[k] * largos[k]; // de izquierda a derecha
+            const double base = herradura ? 0.9 : 0;
+            if (d < recto) out.emplace_back(-r, -base - d);
+            else if (d > largos[k] - recto) out.emplace_back(r, -base - (largos[k] - d));
+            else {
+                const double a = kPi - (d - recto) / r;
+                out.emplace_back(r * std::cos(a), -base - recto - r * std::sin(a));
+            }
+        }
+    }
+    return out;
+}
+
+std::vector<Punto> sala(const std::string& forma, int n) {
+    std::vector<Punto> out;
+    if (n <= 0) return out;
+    if (forma == "hemiciclo") return arcos(n, n <= 9 ? 1 : n <= 26 ? 2 : n <= 50 ? 3 : n <= 85 ? 4 : 5 + (n - 86) / 60, false);
+    if (forma == "herradura") return arcos(n, n <= 16 ? 1 : n <= 40 ? 2 : 3 + (n - 41) / 50, true);
+    if (forma == "enfrentadas") {
+        // Dos bloques que se miran, con el pasillo en el medio.
+        const int izquierda = (n + 1) / 2, lineas = std::max(1, (izquierda + 7) / 8), porLinea = (izquierda + lineas - 1) / lineas;
+        for (int k = 0; k < n; ++k) {
+            const int i = k < izquierda ? k : k - izquierda;
+            out.emplace_back((k < izquierda ? -1 : 1) * (1.5 + kEntre * (i / porLinea)), -1.4 - 1.1 * (i % porLinea));
+        }
+        return out;
+    }
+    if (forma == "filas") {
+        const int columnas = std::max(1, static_cast<int>(std::ceil(std::sqrt(n * 2.4))));
+        for (int k = 0; k < n; ++k) {
+            const int fila = k / columnas, enFila = std::min(columnas, n - fila * columnas);
+            out.emplace_back((k % columnas - (enFila - 1) / 2.0) * kEntre, -1.4 - kEntre * fila);
+        }
+        return out;
+    }
+    // Una mesa larga: la presidencia en una punta, los demás a los lados y, si sobra uno, enfrente.
+    const int lado = n / 2;
+    for (int k = 0; k < lado; ++k) out.emplace_back(-1.15, -1.2 - 1.1 * k);
+    if (n % 2 == 1) out.emplace_back(0, -1.2 - 1.1 * lado);
+    for (int k = lado - 1; k >= 0; --k) out.emplace_back(1.15, -1.2 - 1.1 * k);
+    return out;
+}
+
+/// Dónde va una banca sin ubicar a mano: en su arco, o en la grilla.
+Punto lugarDe(const json& b, const std::string& distribucion, int columnas) {
+    if (distribucion == "hemiciclo") {
+        if (b.contains("x") && b.contains("y")) return {b.value("x", 0.0), b.value("y", 0.0)};
+        const double radio = std::max(1.4 * columnas / kPi, 1.4) + kPaso * b.value("fila", 0);
+        const double a = kPi * (1 - (b.value("columna", 0) + 0.5) / std::max(1, columnas));
+        return {radio * std::cos(a), -radio * std::sin(a)};
+    }
+    // La fila de adelante es la primera, contra la presidencia.
+    return {(b.value("columna", 0) - (columnas - 1) / 2.0) * kEntre, -1.4 - kEntre * b.value("fila", 0)};
+}
+double aCentesimos(double v) { return std::round(v * 100) / 100; }
+} // namespace
+
+std::vector<std::string> Cuerpo::enOrden(const std::string& presidencia) const {
+    std::vector<std::string> bancas;
+    for (const auto& i : datos_["integrantes"])
+        if (const std::string b = i.value("banca", std::string()); !b.empty() && plano(b) != plano(presidencia)) bancas.push_back(b);
+    std::sort(bancas.begin(), bancas.end(), [](const std::string& a, const std::string& b) {
+        const bool na = !a.empty() && std::all_of(a.begin(), a.end(), ::isdigit), nb = !b.empty() && std::all_of(b.begin(), b.end(), ::isdigit);
+        if (na && nb) return std::stoll(a) < std::stoll(b);
+        if (na != nb) return na;
+        return a < b;
+    });
+    return bancas;
+}
+
+void Cuerpo::ubicarPorForma(json& r) const {
+    const std::string forma = r.value("forma", std::string());
+    if (!formaEstandar(forma)) return;
+    const std::string pres = r.contains("presidencia") ? r["presidencia"].value("banca", std::string()) : std::string();
+    const std::vector<std::string> bancas = enOrden(pres);
+    const int n = static_cast<int>(bancas.size());
+    // La grilla de atrás (para quien la mire así) alcanza para todas.
+    const int columnas = std::clamp(static_cast<int>(std::ceil(std::sqrt(n * 2.0))), 1, 60);
+    r["distribucion"] = "hemiciclo";
+    r["columnas"] = columnas;
+    r["filas"] = std::max(1, (n + columnas - 1) / columnas);
+    r["bancas"] = json::array();
+    const std::vector<Punto> p = sala(forma, n);
+    for (int k = 0; k < n; ++k)
+        r["bancas"].push_back({{"banca", bancas[static_cast<std::size_t>(k)]}, {"fila", k / columnas}, {"columna", k % columnas},
+                               {"x", aCentesimos(p[static_cast<std::size_t>(k)].first)}, {"y", aCentesimos(p[static_cast<std::size_t>(k)].second)}});
+}
+
+void Cuerpo::reacomodar() {
+    if (!datos_.contains("recinto") || !datos_["recinto"].is_object()) return;
+    json r = datos_["recinto"];
+    ubicarPorForma(r);
+    datos_["recinto"] = r;
+}
+
+json Cuerpo::lugares() const {
+    const json r = recinto(true);
+    json out = json::object();
+    for (const auto& b : r["bancas"])
+        if (b.contains("px")) out[b.value("banca", std::string())] = {b["px"], b["py"]};
+    if (!out.empty() && r.contains("presidencia")) out[r["presidencia"].value("banca", std::string())] = {0.0, 0.0};
+    return out;
+}
+
+void Cuerpo::vaciar() {
+    datos_["integrantes"] = json::array();
+    datos_.erase("ejemplo");
+    if (datos_.contains("recinto") && datos_["recinto"].is_object()) {
+        datos_["recinto"]["bancas"] = json::array();
+        datos_["recinto"].erase("presidencia");
+    }
+    guardarArchivo();
+}
+
 json Cuerpo::recinto(bool completo) const {
     json r = datos_.value("recinto", json::object());
     if (!r.is_object()) r = json::object();
     json out{{"filas", r.value("filas", 0)}, {"columnas", r.value("columnas", 0)}, {"bancas", json::array()},
              {"distribucion", r.value("distribucion", std::string("grilla"))}};
+    if (r.contains("forma")) out["forma"] = r["forma"];
     std::vector<std::string> ubicadas;
     // La banca con su toma y, con `completo`, quién se sienta.
     const auto conDatos = [&](json lugar) {
@@ -169,6 +321,11 @@ json Cuerpo::recinto(bool completo) const {
         if (b.contains("x") && b["x"].is_number() && b.contains("y") && b["y"].is_number()) {
             lugar["x"] = b["x"];
             lugar["y"] = b["y"];
+        }
+        if (completo && out["distribucion"] != "lista") {
+            const Punto p = lugarDe(lugar, out["distribucion"], r.value("columnas", 1));
+            lugar["px"] = aCentesimos(p.first);
+            lugar["py"] = aCentesimos(p.second);
         }
         out["bancas"].push_back(conDatos(lugar));
     }
@@ -196,12 +353,35 @@ std::string Cuerpo::setRecinto(const json& c) {
         const std::string d = c.value("distribucion", std::string());
         if (d != "grilla" && d != "hemiciclo" && d != "lista") return ba::i18n::traducir("asamblea", "distribucion: grilla, hemiciclo o lista");
         r["distribucion"] = d;
+        r.erase("forma");
         if (c.size() == 1) {
             datos_["recinto"] = r;
             guardarArchivo();
             return {};
         }
     }
+    if (c.contains("forma")) {
+        const std::string forma = c["forma"].is_string() ? c["forma"].get<std::string>() : std::string();
+        if (!formaEstandar(forma)) return ba::i18n::traducir("asamblea", "forma: hemiciclo, herradura, enfrentadas, filas o mesa");
+        // La primera vez, quien preside va a la mesa.
+        if (!r.contains("forma") && !r.contains("presidencia") && !c.contains("presidencia"))
+            for (const auto& i : datos_["integrantes"])
+                if (const std::string b = i.value("banca", std::string()); !b.empty() && plano(i.value("cargo_oficial", std::string())).rfind("president", 0) == 0) {
+                    r["presidencia"] = {{"banca", b}};
+                    break;
+                }
+        if (c.contains("presidencia") && c["presidencia"].is_string()) {
+            if (const std::string b = c["presidencia"]; plano(b).empty()) r.erase("presidencia");
+            else r["presidencia"] = {{"banca", b}};
+        }
+        r["forma"] = forma;
+        ubicarPorForma(r);
+        datos_["recinto"] = r;
+        guardarArchivo();
+        return {};
+    }
+    // Cualquier cambio a mano sobre una sala estándar: desde ahí manda lo que se puso.
+    if (r.contains("forma")) r["forma"] = "a_mano";
     const int filas = r.value("filas", 0), columnas = r.value("columnas", 0);
     if (filas < 1 || filas > 40 || columnas < 1 || columnas > 60)
         return ba::i18n::traducir("asamblea", "filas entre 1 y 40 y columnas entre 1 y 60");
@@ -238,16 +418,7 @@ std::string Cuerpo::setRecinto(const json& c) {
     if (c.value("auto", false)) {
         // Las bancas del cuerpo en orden (numérico si son números), de adelante
         // para atrás y de izquierda a derecha.
-        std::vector<std::string> bancas;
-        for (const auto& i : datos_["integrantes"])
-            if (!i.value("banca", std::string()).empty() && plano(i.value("banca", std::string())) != plano(presidencia()))
-                bancas.push_back(i.value("banca", std::string()));
-        std::sort(bancas.begin(), bancas.end(), [](const std::string& a, const std::string& b) {
-            const bool na = !a.empty() && std::all_of(a.begin(), a.end(), ::isdigit), nb = !b.empty() && std::all_of(b.begin(), b.end(), ::isdigit);
-            if (na && nb) return std::stoll(a) < std::stoll(b);
-            if (na != nb) return na;
-            return a < b;
-        });
+        const std::vector<std::string> bancas = enOrden(presidencia());
         if (static_cast<int>(bancas.size()) > filas * columnas)
             return ba::i18n::llenar(ba::i18n::traducir("asamblea", "no entran %1 bancas en %2×%3"),
                                     {std::to_string(bancas.size()), std::to_string(filas), std::to_string(columnas)});
@@ -396,6 +567,8 @@ std::string Cuerpo::guardar(const json& c, std::string* error) {
         x->erase("validado_por");
         x->erase("validado_en");
     }
+    datos_.erase("ejemplo");
+    reacomodar();
     guardarArchivo();
     return id;
 }
@@ -423,6 +596,7 @@ bool Cuerpo::borrar(const std::string& id) {
             break;
         }
     if (v.size() == antes) return false;
+    reacomodar();
     guardarArchivo();
     return true;
 }
@@ -463,7 +637,12 @@ json Cuerpo::importarCsv(const fs::path& archivo, bool reemplazar) {
         res["errores"].push_back(ba::i18n::traducir("asamblea", "la planilla no tiene la columna «nombre»"));
         return res;
     }
-    if (reemplazar) datos_["integrantes"] = json::array();
+    // Los inventados de la plantilla no se mezclan con los de verdad.
+    if (deEjemplo() && datos_.contains("recinto") && datos_["recinto"].is_object()) {
+        datos_["recinto"].erase("presidencia");
+        datos_["recinto"]["forma"] = "hemiciclo";
+    }
+    if (reemplazar || deEjemplo()) datos_["integrantes"] = json::array();
     importando_ = true;
     std::string linea;
     int nro = 1;

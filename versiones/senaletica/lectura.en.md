@@ -15,7 +15,8 @@ you serve, and the screens follow within seconds.
 - **Call numbers with a sound.** A number and where to go, nice and big, and out loud too. Never a name.
 - **Show something different on each screen.** The lists and your photos at the counter, the numbers in the waiting area, a YouTube
   video or live in the dining room.
-- **Find out if a TV is not answering.** It shows in red on the computer and on the phone.
+- **Find out if a TV is not answering.** It shows in red on the computer and on the phone, and you can get
+  a message too. With several places, you see them all from one.
 - **Use the TVs you already have.** With their browser, with a Chromecast or plugged into the computer.
 - **Ask for what you need in plain words.** "Raise all prices by 5 percent", "Announce that we close at 2 pm". The
   built-in assistant does it.
