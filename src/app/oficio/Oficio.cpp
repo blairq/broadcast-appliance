@@ -44,7 +44,8 @@ std::string hacer(const Oficio& o, json& d, const std::string& accion, const jso
 }
 
 std::string Mesa::hacer(const std::string& accion, const json& a, const Momento& m) {
-    if (accion == "deshacer") return deshacer(a.is_object() ? entero(a, "paso") : 0, m);
+    if (accion == "deshacer")
+        return deshacer(a.is_object() ? entero(a, "paso") : 0, m, a.is_object() && a.value("soloDeAfuera", false) == true);
     const json antes = d_;
     const std::string e = oficio::hacer(*o_, d_, accion, a, m);
     if (!e.empty()) return e;
@@ -56,7 +57,7 @@ std::string Mesa::hacer(const std::string& accion, const json& a, const Momento&
     const bool solo = a.is_object() && logico(a, "sinDeshacer");
     std::string que = solo || o_->dice == nullptr ? std::string() : o_->dice(accion, a, antes, d_);
     if (!solo && que.empty()) que = deQueHabla(antes, d_);
-    anotar({siguiente_++, accion, std::move(que), m.ahoraMs, json::diff(d_, antes), solo});
+    anotar({siguiente_++, accion, std::move(que), m.ahoraMs, json::diff(d_, antes), solo, m.deAfuera});
     return e;
 }
 
@@ -88,11 +89,15 @@ bool Mesa::puedeDeshacer(const Momento& m) const {
     return o_->noVuelve == nullptr || noVuelve(sinElUltimo(pasos_.begin() + (u - pasos_.data())), m).empty();
 }
 
-std::string Mesa::deshacer(int id, const Momento& m) {
+std::string Mesa::deshacer(int id, const Momento& m, bool soloDeAfuera) {
     const Paso* u = ultimo();
     if (u == nullptr) return ba::i18n::traducir("oficio", "No hay nada para deshacer.");
     const auto cual = std::find_if(pasos_.begin(), pasos_.end(), [&](const Paso& p) { return !p.solo && p.id == (id <= 0 ? u->id : id); });
     if (cual == pasos_.end()) return ba::i18n::traducir("oficio", "Eso ya no se puede deshacer.");
+    // Un teléfono no vuelve atrás lo que se hizo en la computadora: la pila es una sola (ControlWeb
+    // pone `soloDeAfuera` a las páginas con permisos propios; el asistente sí puede).
+    if (soloDeAfuera && !cual->deAfuera)
+        return ba::i18n::traducir("oficio", "Eso se hizo en la computadora: se deshace ahí.");
     if (cual->id == u->id) {
         // Lo que vino después lo hizo la ventana sola: queda, salvo lo que le puso a esto mismo.
         json queda = sinElUltimo(cual);

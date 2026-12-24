@@ -757,7 +757,11 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
                 ok = preguntas_.responder(id);
             else if (accion == "descartar")
                 ok = preguntas_.descartar(id);
-            else if (accion == "limpiar") {
+            else if (accion == "moderadas") {
+                // Que las ajenas lleguen a los teléfonos recién cuando alguien las elige.
+                preguntas_.setModeradas(req.value("si", false) == true);
+                ok = true;
+            } else if (accion == "limpiar") {
                 preguntas_.limpiar();
                 ok = true;
             } else if (accion == "vaciar") {

@@ -91,6 +91,12 @@ void deshacer() {
     CHECK(mesa.hacer("deshacer", {}, m).empty() && mesa.vista(m)["privado"]["actual"].is_null(),
           "vuelve al paso anterior");
     CHECK(mesa.vista(m)["privado"]["puedeDeshacer"] == true, "y queda uno");
+    // Un teléfono no deshace lo de la computadora; lo suyo, sí.
+    Momento tel;
+    tel.deAfuera = true;
+    const json pagina{{"soloDeAfuera", true}}; // lo pone ControlWeb a una página con permisos propios
+    CHECK(!mesa.hacer("deshacer", pagina, tel).empty(), "desde el teléfono, lo que se hizo en la computadora no vuelve");
+    CHECK(mesa.hacer("siguiente", {}, tel).empty() && mesa.hacer("deshacer", pagina, tel).empty(), "lo que hizo el teléfono, sí");
 }
 /// El precio equivocado, no el turno que se llamó después.
 void deshacerPorSeparado() {
