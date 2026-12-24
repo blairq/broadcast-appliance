@@ -1,6 +1,7 @@
 // El árbol del torneo: una columna por ronda, cada partido unido con el que sigue y el campeón al final. Se
 // acomoda al lugar que haya. El partido que se juega late en rojo; tocar uno no hace nada: se cargan en
-// «Resultados». «Mostrar al público» lo pone en la imagen.
+// «Resultados». «Mostrar al público» lo pone en la imagen. Si la plantilla no trae la escena (la de un partido
+// suelto), se ofrece agregarla: sale con el aspecto elegido en «Cómo se ve», que el oficio le escribe.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -31,6 +32,12 @@ Bloque {
             active: Studio.currentScene === raiz.escena; activeColor: Theme.live
             text: active ? qsTr("La ve el público") : qsTr("Mostrar al público")
             onClicked: Studio.escenas.takeScene(raiz.escena)
+        }
+        GlassButton {
+            visible: raiz.escena === "" && raiz.rondas.length > 0
+            text: qsTr("Agregar la escena de la llave")
+            ToolTip.visible: hovered; ToolTip.text: qsTr("Esta plantilla no la trae. Se agrega una escena «Llave» con el aspecto de «Cómo se ve», y después se muestra desde acá.")
+            onClicked: { Studio.escenas.crearConGrafico(qsTr("Llave"), "llave"); Studio.notify(qsTr("Se agregó la escena «Llave». Ya se puede mostrar al público."), "ok") }
         }
     }
 
