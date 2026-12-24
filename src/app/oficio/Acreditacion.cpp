@@ -376,6 +376,13 @@ json evaluar(const std::string& mayoria, const std::string& voto, bool eleccion,
     json r = json::object();
     if (!eleccion) {
         r["veredicto"] = dicho.contains("veredicto") ? texto(dicho, "veredicto") : ba::votos::decidir(mayoria, medidas);
+        // Solo abstenciones, con «más votos a favor que en contra»: la regla no decide nada. No se aprobó,
+        // pero tampoco se rechazó. Las otras mayorías sí lo resuelven (no alcanzan los votos a favor). Hace
+        // falta la cuenta: si el reparto se reservó, queda lo que dijo la urna.
+        const bool hayCuenta = opciones.size() >= 3 && std::all_of(opciones.begin(), opciones.end(), [](const json& o) { return o.is_object() && o.contains("votos"); });
+        if ((mayoria == "simple" || mayoria.empty()) && texto(r, "veredicto") != "aprobado" && hayCuenta && entero(opciones[0], "votos") == 0 &&
+            entero(opciones[1], "votos") == 0 && entero(opciones[2], "votos") > 0)
+            r["veredicto"] = "abstenciones";
         return r;
     }
     json primeros = dicho.value("primeros", json::array());
@@ -1381,6 +1388,9 @@ bool decideUnaPersona(const json& d, const std::string& accion, const json& a) {
     if (accion == "aviso_graba") return true; // lo sabe quien está en la sala
     // Cuánto pesa un voto, o si alguien vota, no se cambia desde un teléfono sin que lo vea la mesa.
     if (accion == "corregir" && empezada(d) && (a.contains("coeficiente") || a.contains("invitado"))) return true;
+    // Sumar a alguien con la asamblea empezada: cuenta y vota, así que lo confirma la ventana antes. Marcar
+    // la llegada de quien ya está en la lista, no.
+    if (accion == "agregar" && empezada(d)) return true;
     if (resuelve && !logico(d, "ensayo")) return hayGente(d) || empezada(d);
     return empezada(d) && empezada_.count(accion) > 0;
 }
@@ -1497,6 +1507,9 @@ std::string resultadoTexto(const json& x, bool conNombres) {
     if (v == "rechazado") return traducirEvento("oficio", "Rechazado");
     if (v == "empate") return traducirEvento("oficio", "Empate");
     if (v == "sin_votos") return traducirEvento("oficio", "Sin votos");
+    if (v == "abstenciones")
+        return llenar(traducirEvento("oficio", "No se aprobó: no hubo votos a favor ni en contra, y hubo %1 abstenciones."),
+                      {std::to_string(x["votos"].is_object() ? entero(x["votos"], "abstenciones") : 0)});
     if (v == "nadie") return traducirEvento("oficio", "Nadie resultó elegido");
     if (v == "elegido")
         return conNombres ? llenar(traducirEvento("oficio", "Resultó elegido: %1"), {texto(x, "elegido")}) : traducirEvento("oficio", "Elección hecha: el nombre está en el resumen para los miembros");
@@ -1623,6 +1636,7 @@ json pedidoTexto(const json& d) {
                             : accion == "reglas"         ? traducir("oficio", "cambiar las reglas")
                             : accion == "quitar"         ? llenar(traducir("oficio", "quitar «%1»"), {de})
                             : accion == "misma_persona"  ? llenar(traducir("oficio", "cambiar si «%1» es la misma persona que otra"), {de})
+                            : accion == "agregar"        ? llenar(logico(p["datos"], "invitado") ? traducir("oficio", "anotar a «%1», que solo trae poderes") : traducir("oficio", "sumar a «%1» a la lista, para que cuente y vote"), {texto(p["datos"], "nombre")})
                             : accion == "corregir" && p["datos"].contains("coeficiente")
                                 ? llenar(traducir("oficio", "cambiar el coeficiente de «%1» a %2"), {de, json(redondear(decimal(p["datos"], "coeficiente"))).dump()})
                             : accion == "corregir"       ? llenar(traducir("oficio", "cambiar si «%1» vota o solo trae poderes"), {de})
