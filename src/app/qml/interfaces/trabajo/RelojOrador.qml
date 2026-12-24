@@ -67,8 +67,24 @@ Bloque {
             else Studio.notify(r.error || qsTr("No se pudo armar el código"), "error")
         }
     }
-    GlassButton { visible: raiz.salas.length > 0; text: qsTr("Teléfono para el moderador")
-                  onClicked: Studio.control.emparejarPaginaUi("moderador", qsTr("Teléfono del moderador"), false, "oficio") }
+    // Con varias salas, un teléfono por sala: maneja solo la suya, aunque en la página toque otra (lo hace
+    // cumplir la agenda con `acotado`). Con una sola, uno para todo.
+    Flow {
+        visible: raiz.salas.length > 0
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: raiz.salas.length > 1 ? raiz.salas : [null]
+            delegate: GlassButton {
+                required property var modelData
+                text: modelData === null ? qsTr("Teléfono para el moderador") : qsTr("Moderador de «%1»").arg(modelData || qsTr("Sin sala"))
+                onClicked: modelData === null
+                           ? Studio.control.emparejarPaginaUi("moderador", qsTr("Teléfono del moderador"), false, "oficio")
+                           : Studio.control.emparejarPaginaUi("moderador", qsTr("Moderador de «%1»").arg(modelData || qsTr("Sin sala")), false, "oficio",
+                                                              { oficio: { datos: { acotado: { sala: modelData } } } })
+            }
+        }
+    }
     SolicitudesPendientes {
         Layout.fillWidth: true
         solicitudes: raiz.piden
