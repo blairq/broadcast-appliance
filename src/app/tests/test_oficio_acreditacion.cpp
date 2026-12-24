@@ -412,7 +412,8 @@ void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos
     CHECK(valores("quorum") == con, "el que llega tarde no hace entrar el gráfico de nuevo");
     s("tratar", {{"id", "a2"}});
     CHECK(valores("punto-orden-del-dia")["n"] == "2" && valores("punto-orden-del-dia")["titulo"] == "Arreglo del techo", "el asunto que se trata");
-    CHECK(valores("tablero-votacion").is_null(), "sin ninguna votación, el tablero no sale");
+    CHECK(valores("tablero-votacion")["asunto"] == "Arreglo del techo" && valores("tablero-votacion")["resultado"] == "Todavía no se votó.",
+          "sin ninguna votación, el tablero dice que no se votó: la escena no queda vacía");
     s("votando", {{"asunto", "a2"}, {"votaron", 2}, {"presentes", 3}});
     const json va = valores("tablero-votacion");
     CHECK(va["asunto"] == "Arreglo del techo" && va["votaron"] == 2 && va["habilitados"] == 3 && va["resultado"] == "" && va["opciones"] == "" && va["sobre"] == "" && va["textos"]["voto"] == "%1 voto", "abierta: cuántos van, no qué");
@@ -426,6 +427,14 @@ void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos
     s.m.ahoraMs += 60000;
     CHECK(s("a_mano", {{"id", "a1"}, {"conteo", {{{"votos", 1}, {"peso", 40}}, {{"votos", 2}, {"peso", 60}}}}}), "a mano alzada");
     CHECK(valores("tablero-votacion")["asunto"] == "Balance" && valores("tablero-votacion")["opciones"][1]["votos"] == 2, "también sale el que se contó a mano");
+    s("asunto", {{"titulo", "Pintura"}});
+    s.m.ahoraMs += 60000;
+    CHECK(s("votacion", {{"votacion", cerrada(80, 0, 0, 0, 3, 3, s.v()["privado"]["asuntos"][2]["regla"])}}), "nadie votó");
+    const json nadie = valores("tablero-votacion");
+    CHECK(nadie["asunto"] == "Pintura" && nadie["resultado"] == "Nadie votó." && nadie["votaron"] == 0 && nadie["habilitados"] == 3,
+          "el tablero sigue con la pregunta y dice que nadie votó, en vez de irse");
+    s.m.ahoraMs += 60000;
+    CHECK(s("a_mano", {{"id", "a3"}, {"conteo", {{{"votos", 3}, {"peso", 100}}, {{"votos", 0}, {"peso", 0}}}}}) && valores("tablero-votacion")["resultado"] == "Aprobado", "repetida, el resultado");
 }
 
 void actaYPrivacidad() {

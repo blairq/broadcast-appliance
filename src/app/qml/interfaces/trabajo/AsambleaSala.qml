@@ -49,10 +49,19 @@ Item {
 
     /// Mientras se trata algo que se vota, al lado queda cómo entrar a votar.
     readonly property bool conQr: empezo && !p.cerrada && width > 620 && (votando || (!!actual && actual.tipo !== "informe" && !aMano))
-    AsambleaComoVotar {
+    // Sin internet suman un aviso y un botón: en una ventana baja no entra todo, y se desliza en vez de
+    // quedar cortado abajo («Mostrar en un televisor» era el que no se veía).
+    Flickable {
+        id: comoVotar
         visible: raiz.conQr
-        anchors { right: parent.right; top: parent.top; margins: 26 }
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 26 }
         width: 210
+        clip: true
+        contentWidth: width; contentHeight: votar.implicitHeight
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar { policy: comoVotar.interactive ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+        AsambleaComoVotar { id: votar; width: comoVotar.width - (comoVotar.interactive ? 12 : 0) }
     }
     Flickable { // casi siempre entra; con un pedido del asistente o muchas opciones, se desliza
         id: hoja
