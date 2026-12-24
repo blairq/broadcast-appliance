@@ -2607,7 +2607,7 @@
 <context>
     <name>AlarmasViewModel</name>
     <message>
-        <location filename="../src/app/ui/AlarmasViewModel.cpp" line="+358"/>
+        <location filename="../src/app/ui/AlarmasViewModel.cpp" line="+362"/>
         <source>El aviso por «%1» no salió: %2</source>
         <translation>The alert for “%1” didn&apos;t go out: %2</translation>
     </message>
@@ -12705,7 +12705,7 @@ The previous PIN and the entries requested with it stop working.</translation>
 <context>
     <name>Conferencias</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+102"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+107"/>
         <source>Volvemos a las %1</source>
         <translation>Back at %1</translation>
     </message>
@@ -12985,9 +12985,9 @@ The previous PIN and the entries requested with it stop working.</translation>
         <translation>Before you leave</translation>
     </message>
     <message>
-        <location line="-338"/>
+        <location line="-343"/>
         <location line="+0"/>
-        <location line="+302"/>
+        <location line="+307"/>
         <source>Programa</source>
         <translation>Programme</translation>
     </message>
@@ -13048,8 +13048,8 @@ The previous PIN and the entries requested with it stop working.</translation>
         <translation>No room</translation>
     </message>
     <message>
-        <location line="-227"/>
-        <location line="+304"/>
+        <location line="-232"/>
+        <location line="+309"/>
         <source>El programa en la imagen</source>
         <translation>The programme on screen</translation>
     </message>
@@ -13668,7 +13668,7 @@ The previous PIN and the entries requested with it stop working.</translation>
 <context>
     <name>Creadores</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Creadores.qml" line="+112"/>
+        <location filename="../src/app/qml/interfaces/Creadores.qml" line="+115"/>
         <source>Ya vuelvo</source>
         <translation>I&apos;ll be back</translation>
     </message>
@@ -13884,13 +13884,13 @@ The previous PIN and the entries requested with it stop working.</translation>
         <translation>Start the show</translation>
     </message>
     <message>
-        <location line="-518"/>
+        <location line="-521"/>
         <source>Tapado. Tocá de nuevo para mostrar.</source>
         <translation>Covered. Tap again to show.</translation>
     </message>
     <message>
         <location line="+50"/>
-        <location line="+68"/>
+        <location line="+71"/>
         <source>En pausa el micrófono queda cerrado. Se abre al volver.</source>
         <translation>During the break the microphone stays closed. It opens when you come back.</translation>
     </message>
@@ -15424,7 +15424,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>DialogoTransmitir</name>
     <message>
-        <location filename="../src/app/qml/controls/DialogoTransmitir.qml" line="+56"/>
+        <location filename="../src/app/qml/controls/DialogoTransmitir.qml" line="+58"/>
         <source>público: lo ve cualquiera</source>
         <translation>public: anyone can see it</translation>
     </message>
@@ -28856,12 +28856,12 @@ Benjamin Archer</translation>
         <translation>Moved back one minute. Moments in that stretch ask for &quot;Review&quot;.</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Lo que tapaste se ve en la grabación, en %1. Cortalo antes de subirla entera.</source>
-        <translation>What you covered shows in the recording, at %1. Cut it out before uploading the whole thing.</translation>
+        <location line="+8"/>
+        <source>Lo que tapaste queda en la grabación: %1. Es desde un poco antes de tapar, por si ya se veía. Cortalo antes de subirla entera.</source>
+        <translation>What you covered stays in the recording: %1. It starts a little before you covered it, in case it was already showing. Cut it before uploading the whole recording.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Cortando…</source>
         <translation>Cutting…</translation>
     </message>
@@ -117923,7 +117923,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location filename="../src/motor/Salidas.cpp" line="+406"/>
         <location line="+363"/>
         <location line="+83"/>
-        <location line="+493"/>
+        <location line="+496"/>
         <source>error</source>
         <translation>error</translation>
     </message>
@@ -118962,7 +118962,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1: using the system clock</translation>
     </message>
     <message>
-        <location filename="../src/motor/Salidas.cpp" line="-498"/>
+        <location filename="../src/motor/Salidas.cpp" line="-501"/>
         <source>no terminó en 2 minutos</source>
         <translation>did not finish in 2 minutes</translation>
     </message>
@@ -118977,23 +118977,23 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>splitmuxsrc or matroskamux is missing</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+62"/>
         <source>todavía no hay nada guardado (esperá unos segundos)</source>
         <translation>nothing saved yet (wait a few seconds)</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+90"/>
         <source>no hay qué grabar</source>
         <translation>nothing to record</translation>
     </message>
     <message>
         <location line="+16"/>
-        <location line="+538"/>
+        <location line="+548"/>
         <source>no hay codificador de video (%1)</source>
         <translation>no video encoder (%1)</translation>
     </message>
     <message>
-        <location line="-1019"/>
+        <location line="-1028"/>
         <source>no se pudo enganchar el codificador %1</source>
         <translation>could not hook up encoder %1</translation>
     </message>
@@ -119033,7 +119033,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>the new file wasn&apos;t verified (size)</translation>
     </message>
     <message>
-        <location line="+394"/>
+        <location line="+397"/>
         <source>la grabación no arrancó (%1)</source>
         <translation>the recording didn&apos;t start (%1)</translation>
     </message>
@@ -119044,12 +119044,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+0"/>
-        <location line="+432"/>
+        <location line="+438"/>
         <source>solo audio</source>
         <translation>audio only</translation>
     </message>
     <message>
-        <location line="-391"/>
+        <location line="-397"/>
         <source>grabación: no cerró a tiempo (el último tramo puede quedar sin índice)</source>
         <translation>recording: did not close in time (the last segment may have no index)</translation>
     </message>
@@ -119089,7 +119089,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>recording %1: the encoder changed (%2); continues in part %3</translation>
     </message>
     <message>
-        <location line="+97"/>
+        <location line="+103"/>
         <location line="+88"/>
         <location line="+1"/>
         <source>la dirección tiene que empezar con rtmp://, rtmps:// o srt://</source>

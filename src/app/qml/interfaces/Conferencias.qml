@@ -84,6 +84,11 @@ Guiada {
         if (!cartelera.ficha && !cartelera.vm.copiarEjemplo("cartelera", "cartelera")) return
         cartelera.vm.prender("cartelera", true)
     }
+    /// La escena del programa, o la placa, está quieta a propósito: no es que se congeló la imagen. También
+    /// si la ventana se volvió a abrir con la pausa ya tapada.
+    readonly property bool pausaTapada: enVivo && !!tapaAhora() && !!enCurso && !!enCurso.actual && (charla(enCurso.actual) || {}).tipo === "pausa"
+    onPausaTapadaChanged: Studio.alarmas.quietoAProposito("pausa", pausaTapada)
+    Component.onDestruction: if (pausaTapada) Studio.alarmas.quietoAProposito("pausa", false)
     onCarteleraHaceChanged: Qt.callLater(prenderCartelera)
     /// Con varias salas y sin decir cuál se transmite, la pausa de una no le tapa ni le silencia el vivo a la otra.
     readonly property bool faltaSala: agenda.faltaSala === true

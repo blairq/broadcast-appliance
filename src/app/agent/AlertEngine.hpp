@@ -52,11 +52,13 @@
 
 #include "comun/JsonSignals.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <deque>
 #include <mutex>
 #include <functional>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -124,6 +126,45 @@ struct AlertInputs {
     /// La energía (arranque/EnergiaAire::estado): {en_bateria, porcentaje, minutos, fuente, accion}.
     std::function<json()> energia;
     std::function<std::int64_t()> nowMs; ///< reloj (inyectable en tests)
+};
+
+/// La imagen quieta a propósito: la pausa de un programa, el café de un congreso, la espera antes de
+/// empezar. Mientras alguno la pide no hay alarma de negro ni de congelado (como con la placa o el
+/// negro). Al terminar se vuelve a vigilar enseguida, contando lo quieto desde ese momento: si la
+/// imagen sigue igual 30 s más, eso sí es una falla. Lo piden y lo sueltan por su nombre, así una
+/// pausa que termina no suelta la espera de otro. Seguro entre hilos: lo pide la interfaz y lo
+/// aplica el vigía.
+class QuietoAProposito {
+   public:
+    void poner(const std::string& porque, bool si, std::int64_t ahoraMs) {
+        std::lock_guard<std::mutex> lk(m_);
+        const bool antes = !porque_.empty();
+        if (si) porque_.insert(porque);
+        else porque_.erase(porque);
+        if (antes && porque_.empty()) libreDesdeMs_ = ahoraMs;
+    }
+    bool activo() const {
+        std::lock_guard<std::mutex> lk(m_);
+        return !porque_.empty();
+    }
+    /// El programa en imagen ({valido, quieto_s, salidas: [{valido, quieto_s, …}]}) con eso aplicado.
+    nlohmann::json aplicar(nlohmann::json programa, std::int64_t ahoraMs) const {
+        std::lock_guard<std::mutex> lk(m_);
+        const auto una = [&](nlohmann::json& v) {
+            if (!porque_.empty()) v["valido"] = false;
+            else if (libreDesdeMs_ > 0 && v.contains("quieto_s"))
+                v["quieto_s"] = std::min(v.value("quieto_s", 0.0), std::max(0.0, (ahoraMs - libreDesdeMs_) / 1000.0));
+        };
+        una(programa);
+        if (programa.contains("salidas"))
+            for (auto& s : programa["salidas"]) una(s);
+        return programa;
+    }
+
+   private:
+    mutable std::mutex m_;
+    std::set<std::string> porque_;
+    std::int64_t libreDesdeMs_ = 0;
 };
 
 class AlertEngine : public QObject {

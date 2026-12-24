@@ -111,6 +111,9 @@ class AlarmasViewModel : public QObject {
     Q_INVOKABLE bool silenciar(const QString& disparador, bool silenciar);
     /// Silencia (o les devuelve el sonido a) todas las críticas por reconocer.
     Q_INVOKABLE void silenciarCriticas(bool silenciar);
+    /// La imagen queda quieta a propósito (`porque`: «pausa», «cafe», «espera»…): sin alarma de negro
+    /// ni de congelado hasta que se suelta. Ver agent::QuietoAProposito.
+    Q_INVOKABLE void quietoAProposito(const QString& porque, bool si);
 
    signals:
     void cambio();
@@ -125,11 +128,13 @@ class AlarmasViewModel : public QObject {
     /// Las entradas que se leen en el hilo de la interfaz (van como foto).
     static agent::AlertInputs deLaInterfaz(const Fuentes& f);
     /// Las seguras entre hilos (el motor, la foto de las salidas, la persistencia, los recursos).
-    static agent::AlertInputs directas(const Fuentes& f);
+    static agent::AlertInputs directas(const Fuentes& f, std::shared_ptr<agent::QuietoAProposito> quieto);
     /// Lo de la interfaz que también se le puede preguntar a su dueño (la sala, a B): el
     /// vigía lo usa solo si la interfaz está trabada (su latido, EntradasAlarmas).
     static agent::AlertInputs sinLaInterfaz();
 
+    /// Antes que las entradas: el programa en imagen lo lee.
+    std::shared_ptr<agent::QuietoAProposito> quieto_ = std::make_shared<agent::QuietoAProposito>();
     std::unique_ptr<agent::EntradasAlarmas> entradas_;
     std::unique_ptr<agent::AlertEngine> motor_;
     std::unique_ptr<agent::AlarmaSonora> sonido_;

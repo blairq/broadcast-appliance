@@ -90,6 +90,9 @@ Guiada {
     // Mientras dura, ningún micrófono se abre: ni con «Micrófono», ni porque la espera los devuelve.
     property string dePausa: ""
     property bool enPausa: false
+    // La escena de pausa es quieta a propósito: no es que se congeló el programa. Al terminar se vuelve a vigilar.
+    onEnPausaChanged: Studio.alarmas.quietoAProposito("pausa", enPausa)
+    Component.onDestruction: if (enPausa) Studio.alarmas.quietoAProposito("pausa", false)
     property var cerrados: []
     readonly property string escenaDeEspera: escenas.find(e => /^(espera|standby)$/i.test(e)) || ""
     readonly property string escenaDePausa: escenas.find(e => /pausa|break/i.test(e)) || ""

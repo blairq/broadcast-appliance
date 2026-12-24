@@ -37,7 +37,7 @@ using json = nlohmann::json;
 
 AlarmasViewModel::AlarmasViewModel(Fuentes f, QObject* parent)
     : QObject(parent),
-      entradas_(std::make_unique<agent::EntradasAlarmas>(deLaInterfaz(f), directas(f), sinLaInterfaz(),
+      entradas_(std::make_unique<agent::EntradasAlarmas>(deLaInterfaz(f), directas(f, quieto_), sinLaInterfaz(),
                                                          // El latido de la interfaz: el vigía de su bucle
                                                          // (ui/VigiaInterfaz) da una vuelta cada 50 ms.
                                                          []() { return diag::VigiaBucle::interfaz().edadMs(); })),
@@ -100,7 +100,7 @@ agent::AlertInputs AlarmasViewModel::deLaInterfaz(const Fuentes& f) {
     return in;
 }
 
-agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
+agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f, std::shared_ptr<agent::QuietoAProposito> quieto) {
     agent::AlertInputs directas;
     AppRuntime& rt = f.rt;
     // Lo que se lee del motor desde cualquier hilo (los picos, la foto de las salidas, el
@@ -173,7 +173,7 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
     directas.persistencia = [&rt]() { return rt.avisosPersistencia(); };
     // El programa de cada salida en imagen, con si sale (transmite o graba): cada una suena
     // por su lado. Arriba, el de la por omisión.
-    directas.programaVideo = [&rt, &motor]() {
+    directas.programaVideo = [&rt, &motor, quieto]() {
         const auto v = motor.programaVideo();
         json out{{"valido", v.valido}, {"luma", v.luma}, {"quieto_s", v.quietoSeg}, {"salidas", json::array()}};
         const json fo = motor.fotoSalidas().value("salidas", json::object());
@@ -198,7 +198,7 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
                                       {"quieto_s", pv.quietoSeg},
                                       {"sale", sale}});
         }
-        return out;
+        return quieto->aplicar(std::move(out), QDateTime::currentMSecsSinceEpoch());
     };
     // Señal de cada entrada de video (las de GStreamer: cuadros que llegan), directa del
     // grafo de video, que es del dueño del motor como este hilo: la alarma sale con la
@@ -336,6 +336,10 @@ bool AlarmasViewModel::silenciar(const QString& disparador, bool si) {
 }
 
 void AlarmasViewModel::silenciarCriticas(bool si) { motor_->silenciarCriticas(si); }
+
+void AlarmasViewModel::quietoAProposito(const QString& porque, bool si) {
+    quieto_->poner(porque.toStdString(), si, QDateTime::currentMSecsSinceEpoch());
+}
 
 void AlarmasViewModel::enHiloDelVigia(const json& ev) {
     AvisoFueraDeUi* aviso = aviso_.load();
