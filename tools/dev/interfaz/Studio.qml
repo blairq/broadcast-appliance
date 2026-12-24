@@ -326,6 +326,7 @@ QtObject {
         }
         function asignar(id, cosas, completa) { studio.anotar("monitor:" + id + ":" + cosas); return true }
         function quitar(id) { studio.anotar("monitor:" + id + ":") }
+        function monitor(id) { return { cosas: [] } }
     }
     property var ventanas: []
     property QtObject escritorio: QtObject {

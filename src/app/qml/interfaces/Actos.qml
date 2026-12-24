@@ -87,7 +87,8 @@ Guiada {
         { titulo: qsTr("Pantallas"),
           ayuda: qsTr("Elegí qué se ve en cada pantalla del salón y armá la página de las familias."),
           piezas: [
-            { que: "control:PantallasConectadas", ancho: 1 },
+            [ { que: "control:PantallasConectadas", ancho: 1, alto: 1 },
+              { que: "trabajo:FilaTelefono", titulo: qsTr("La fila, en un teléfono"), ancho: 1, alto: 1 } ],
             { que: "control:PanelEventoWeb", titulo: qsTr("Página de las familias"), ancho: 1 } ] },
         { titulo: qsTr("El acto"),
           ayuda: qsTr("Mirá el orden del acto y ubicá las cámaras. El día del acto, todo se maneja desde «Volver a trabajar»."),
