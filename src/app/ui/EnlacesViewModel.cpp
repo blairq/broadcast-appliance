@@ -99,6 +99,9 @@ EnlacesViewModel::EnlacesViewModel(Fuentes f, QObject* parent) : QObject(parent)
     pedirWeb_.setSingleShot(true);
     connect(&pedirWeb_, &QTimer::timeout, this, &EnlacesViewModel::pedirWeb);
     releerAprobaciones();
+    // Lo que lee la vista desde el principio, antes del primer aviso.
+    avisados_ = servicios();
+    avisadoTunel_ = delTunel();
 }
 
 QVariantList EnlacesViewModel::catalogoUi() const {
@@ -140,20 +143,20 @@ QVariantMap EnlacesViewModel::delTunel() const {
     const QVariantMap t = f_.tunel ? f_.tunel() : QVariantMap();
     return {{"provisorio", t.value("provisorio").toBool()}, {"aviso", t.value("aviso").toString()}, {"fija", t.value("fija").toBool()}};
 }
-bool EnlacesViewModel::provisorio() const { return delTunel().value("provisorio").toBool(); }
-QString EnlacesViewModel::avisoTunel() const { return delTunel().value("aviso").toString(); }
-bool EnlacesViewModel::direccionFija() const { return delTunel().value("fija").toBool(); }
+bool EnlacesViewModel::provisorio() const { return avisadoTunel_.value("provisorio").toBool(); }
+QString EnlacesViewModel::avisoTunel() const { return avisadoTunel_.value("aviso").toString(); }
+bool EnlacesViewModel::direccionFija() const { return avisadoTunel_.value("fija").toBool(); }
 
 QVariantList EnlacesViewModel::servicios() const {
     QVariantList out;
-    for (const ServicioEnlace& s : catalogo()) out << fila(s);
+    const QVariantMap t = f_.tunel ? f_.tunel() : QVariantMap();
+    for (const ServicioEnlace& s : catalogo()) out << fila(s, t);
     return out;
 }
 
-QVariantMap EnlacesViewModel::fila(const ServicioEnlace& s) const {
+QVariantMap EnlacesViewModel::fila(const ServicioEnlace& s, const QVariantMap& t) const {
     const QString id = QString::fromLatin1(s.id);
     const bool enLinea = f_.salaEnLinea && f_.salaEnLinea();
-    const QVariantMap t = f_.tunel ? f_.tunel() : QVariantMap();
     // Los enlaces salen de las direcciones (el gateway): la red local y, aparte, afuera.
     const sala::Direcciones* d = f_.direcciones ? f_.direcciones() : nullptr;
     const auto dir = [d](const char* servicio, bool afuera) -> QVariant {
