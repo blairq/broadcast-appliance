@@ -955,6 +955,7 @@ void Entrada::armar() {
     desarmar();
     controlEnviado_ = false; // la cadena nueva lo recibe apenas pasen cuadros
     segmentoListo_ = false;
+    medioQuietoNs_ = 0;
     avisos_.clear();
     error_.clear();
     if (uri_.empty() && descripcion_.empty() && descripcionAudio_.empty() && camara_.empty() && ventanaApp_.empty() &&
@@ -1909,6 +1910,7 @@ void Entrada::tic() {
             std::lock_guard<std::mutex> lm(medMu_);
             datos = cuadros_ + bloques_;
         }
+        vigilarMedio(datos);
         // Un salto pedido con la cadena quieta: apenas la rearmada pasa datos.
         if (buscarNs_ >= 0 && datos > 0) {
             irANs(buscarNs_);
@@ -2090,6 +2092,33 @@ bool Entrada::empujar(const std::uint8_t* bgra, int ancho, int alto, int stride)
 }
 
 // --- Medios ---------------------------------------------------------------------------
+
+void Entrada::vigilarMedio(std::uint64_t datos) {
+    if (estadoMedio_ != "playing") {
+        medioQuietoNs_ = 0;
+        return;
+    }
+    const std::uint64_t ahora = ahoraNs();
+    if (medioQuietoNs_ == 0 || datos != medioDatos_) {
+        if (medioAvisado_ && datos != medioDatos_)
+            registrar(Nivel::Info, llenar(traducir("motor", "%1: el archivo volvió a entregar"), {id_}));
+        medioDatos_ = datos;
+        medioQuietoNs_ = ahora;
+        medioAvisado_ = false;
+        return;
+    }
+    if (medioAvisado_ || ahora - medioQuietoNs_ < 3'000'000'000ULL) return;
+    medioAvisado_ = true;
+    GstState esta = GST_STATE_NULL, falta = GST_STATE_VOID_PENDING;
+    gst_element_get_state(pipeline_, &esta, &falta, 0);
+    gint64 pos = -1;
+    gst_element_query_position(pipeline_, GST_FORMAT_TIME, &pos);
+    registrar(Nivel::Aviso,
+              llenar(traducir("motor", "%1: el archivo dice que anda y no entrega hace 3 s (entregó %2, estado %3, posición %4 ms, salto de repetición: %5)"),
+                     {id_, std::to_string(datos),
+                      std::string(gst_element_state_get_name(esta)) + (falta == GST_STATE_VOID_PENDING ? "" : std::string("→") + gst_element_state_get_name(falta)),
+                      std::to_string(pos < 0 ? pos : pos / 1'000'000), !bucle_ ? "no" : segmentoListo_ ? "hecho" : "pendiente"}));
+}
 
 void Entrada::irANs(std::int64_t ns) {
     if (pipeline_ == nullptr) return;
