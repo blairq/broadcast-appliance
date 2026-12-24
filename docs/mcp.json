@@ -12268,7 +12268,7 @@
           },
           "publico": {
             "type": "boolean",
-            "description": "si la web del evento lo muestra y deja bajar (por defecto sí)"
+            "description": "si la web del evento lo muestra y deja bajar (si no se dice, lo que diga el ajuste evento.documentosPublicos)"
           },
           "pagina_tapa": {
             "type": "integer",
@@ -12329,7 +12329,7 @@
           },
           "publico": {
             "type": "boolean",
-            "description": "si la web del evento lo muestra y deja bajar (por defecto sí)"
+            "description": "si la web del evento lo muestra y deja bajar (si no se dice, lo que diga el ajuste evento.documentosPublicos)"
           },
           "pagina_tapa": {
             "type": "integer",
@@ -12494,7 +12494,7 @@
           },
           "publico": {
             "type": "boolean",
-            "description": "si la web del evento lo muestra y deja bajar (por defecto sí)"
+            "description": "si la web del evento lo muestra y deja bajar (si no se dice, lo que diga el ajuste evento.documentosPublicos)"
           },
           "pagina_tapa": {
             "type": "integer",

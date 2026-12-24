@@ -37,6 +37,9 @@ Guiada {
     readonly property var asamblea: (Studio.oficio.vista || {}).privado || ({})
     readonly property var urna: Studio.publico.votacion || ({})
     readonly property bool votando: urna.abierta === true && urna.modo === "formal"
+    // La página con la que se vota sale con los colores de esta ventana.
+    readonly property string coloresDelTema: JSON.stringify(Theme.tema ? Theme.tema.color : {})
+    onColoresDelTemaChanged: Studio.uiGuardar("equipo.tema.colores", coloresDelTema)
     function hacer(que, datos) { const e = Studio.oficio.hacer(que, datos || {}); if (e !== "") Studio.notify(e, "error"); return e === "" }
     // Quién está de verdad en la sala de video: si a uno que está lejos se le corta, la puerta lo dice.
     readonly property int lejos: (asamblea.miembros || []).filter(m => m.presente && m.como === "remoto").length

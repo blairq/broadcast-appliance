@@ -144,8 +144,10 @@ struct Calculo {
     /// el que sigue gana también el próximo.
     std::string seRetiro(const json& p) const {
         if (libre(p) || texto(p, "estado") != "pendiente") return {};
-        for (const char* lado : {"visitante", "local"})
-            if (retirado(equipo(p[lado]))) return lado;
+        const std::string local = equipo(p["local"]), visitante = equipo(p["visitante"]);
+        if (local.empty() || visitante.empty()) return {}; // sin rival todavía, no lo ganó nadie
+        if (retirado(visitante)) return "visitante";
+        if (retirado(local)) return "local";
         return {};
     }
     std::string estado(const json& p) const { return seRetiro(p).empty() ? texto(p, "estado") : "final"; }
@@ -280,12 +282,19 @@ struct Calculo {
             return a.orden < b.orden;
         });
         const bool pasan = texto(d, "formato") == "grupos";
+        // El que se bajó con el grupo sin terminar no pasa a la llave: va al final y entra el que sigue.
+        const auto fuera = [&](const Fila& x) {
+            const json* e = pasan ? porId(d["equipos"], x.equipo) : nullptr;
+            return e != nullptr && logico(*e, "retirado") && logico(*e, "sinLlave");
+        };
+        std::stable_partition(f.begin(), f.end(), [&](const Fila& x) { return !fuera(x); });
         const int clasifican = entero(d, "clasifican", 2);
         json out = json::array();
         for (std::size_t i = 0; i < f.size(); ++i) {
             const Fila& x = f[i];
             const auto iguala = [&](std::size_t j) {
-                return j < f.size() && igual(f[j], x) && f[j].entre == x.entre && f[j].sorteo == x.sorteo;
+                return j < f.size() && fuera(f[j]) == fuera(x) && igual(f[j], x) && f[j].entre == x.entre &&
+                       f[j].sorteo == x.sorteo;
             };
             out.push_back(
                 {{"pos", static_cast<int>(i) + 1},
@@ -298,7 +307,7 @@ struct Calculo {
                  {"gc", x.gc},
                  {"dif", x.gf - x.gc},
                  {"pts", x.pts},
-                 {"clasifica", pasan && static_cast<int>(i) < clasifican},
+                 {"clasifica", pasan && !fuera(x) && static_cast<int>(i) < clasifican},
                  // Nada los separa: el orden es el de carga hasta que se sortee.
                  {"empatado", completo && x.pj > 0 && ((i > 0 && iguala(i - 1)) || iguala(i + 1))}});
         }
@@ -611,11 +620,11 @@ std::string armar(json& d, const json& a, const Momento& m) {
                     e["escudo"] = texto(x, "escudo");
                 }
         for (auto& e : eq)
-            e.erase("retirado");
+            e.erase("retirado"), e.erase("sinLlave");
     } else { // cambiar cómo se juega, con los que ya están
         eq = d["equipos"];
         for (auto& e : eq)
-            e["grupo"] = "", e["sorteo"] = 0, e.erase("retirado");
+            e["grupo"] = "", e["sorteo"] = 0, e.erase("retirado"), e.erase("sinLlave");
     }
     if (eq.size() < 2) return traducir("oficio", "Hacen falta al menos dos equipos, uno por línea.");
     if (eq.size() > 64) return traducir("oficio", "Entran hasta 64 equipos.");
@@ -1516,7 +1525,14 @@ std::string aplicarA(json& d, const std::string& accion, const json& a, const Mo
             if (texto(p, "estado") == "en_juego" &&
                 (c.equipo(p["local"]) == texto(*q, "id") || c.equipo(p["visitante"]) == texto(*q, "id")))
                 return traducir("oficio", "Ese equipo está jugando: primero terminá el partido.");
-        (*q)["retirado"] = !logico(a, "vuelve");
+        const bool vuelve = logico(a, "vuelve");
+        if (vuelve)
+            q->erase("sinLlave");
+        else if (!logico(*q, "retirado")) {
+            const auto g = c.cerrado.find(texto(*q, "grupo"));
+            (*q)["sinLlave"] = g != c.cerrado.end() && !g->second;
+        }
+        (*q)["retirado"] = !vuelve;
     } else {
         e = enPartido(d, accion, a, m);
     }
@@ -1671,6 +1687,10 @@ json dibujoDeLaLlave(const json& v) {
         const auto esta = [&](const json& id) {
             return std::find(ar["resaltados"].begin(), ar["resaltados"].end(), id) != ar["resaltados"].end();
         };
+        // Un partido que no se jugó se nota: «Se retiró» va en el lugar de los tantos del que perdió.
+        const std::string noJugo = !p["retiro"].is_null()          ? traducirEvento("oficio", "Se retiró")
+                                   : texto(p, "estado") == "final" ? texto(p, "motivo")
+                                                                   : "";
         return json{{"l", quien("local", "localTexto")},
                     {"v", quien("visitante", "visitanteTexto")},
                     {"sl", sigla(p["local"])},
@@ -1686,6 +1706,7 @@ json dibujoDeLaLlave(const json& v) {
                     {"h", logico(ar, "horarios") ? falta["hora"] : json("")},
                     {"g", p["ganador"]},
                     {"libre", p["libre"]},
+                    {"m", noJugo},
                     {"r", esta(p["id"])},
                     {"juega", texto(p, "estado") == "en_juego" ||
                                   (ida != nullptr && texto(*ida, "estado") == "en_juego")}};
@@ -1829,6 +1850,7 @@ json vista(const json& d, const Momento& m) {
                     {"motivo", retiro.empty() ? texto(p, "motivo")
                                               : llenar(traducirEvento("oficio", "Se retiró %1"),
                                                        {c.escrito(p[retiro])})},
+                    {"retiro", oNulo(retiro)},
                     {"video", texto(p, "video")},
                     {"vivoSeg", delUltimoVivo(p) ? p.value("vivoSeg", json(nullptr)) : json(nullptr)},
                     {"videoSeg", delUltimoVivo(p) ? p.value("videoSeg", json(nullptr)) : json(nullptr)},

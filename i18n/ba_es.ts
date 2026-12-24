@@ -957,7 +957,7 @@
 <context>
     <name>Marco</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/Marco.qml" line="+163"/>
+        <location filename="../src/app/qml/Marco.qml" line="+176"/>
         <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
         <translation>
             <numerusform>Alcanza para ~%n minuto de grabación a este bitrate. ¿Grabar igual?</numerusform>
@@ -1031,7 +1031,7 @@
 <context>
     <name>Momentos</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Momentos.qml" line="+71"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Momentos.qml" line="+75"/>
         <source>%n min</source>
         <translation>
             <numerusform>%n min</numerusform>
@@ -1829,7 +1829,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>SolicitudesPendientes</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/controls/SolicitudesPendientes.qml" line="+118"/>
+        <location filename="../src/app/qml/controls/SolicitudesPendientes.qml" line="+124"/>
         <source>y %n más esperando</source>
         <translation>
             <numerusform>y %n más esperando</numerusform>
@@ -2017,7 +2017,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>VideosNombres</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/VideosNombres.qml" line="+139"/>
+        <location filename="../src/app/qml/interfaces/trabajo/VideosNombres.qml" line="+140"/>
         <source>%n foto</source>
         <translation>
             <numerusform>%n foto</numerusform>

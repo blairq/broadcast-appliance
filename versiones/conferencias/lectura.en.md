@@ -13,6 +13,8 @@ When an event has remote speakers, slides and an audience that asks, someone end
   start and whether they are over time.
 - **Bring in speakers from anywhere.** They open a link in the browser and join with camera and microphone. You test each
   one beforehand, and the list tells you who is missing something.
+- **Captions for viewers.** What is said goes out in writing with the stream, as spoken or translated on your computer. It
+  switches language with each talk. It is automatic: it can get names wrong.
 - **Use the Bosch microphones on the table.** If your room has them, opening one brings up the name and the camera of
   whoever is speaking, and you can always switch to manual. So far it is tested with simulated equipment.
 - **Change slides and scenes with one click.** The speaker, the slides, the remote guest or the questions. Every scene

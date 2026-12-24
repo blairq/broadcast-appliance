@@ -412,7 +412,11 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     connect(&evento_->eventoAbierto(), &EventoAbierto::abiertoCambio, preguntasEvento_.get(), &sala::GuardadoEnEvento::eventoCambio);
     // Cómo se ve la página del público, también del evento.
     conference_->paginaPublico().setCarpetaEvento([this]() { return evento_->eventoAbierto().dir(); });
-    connect(&evento_->eventoAbierto(), &EventoAbierto::abiertoCambio, this, [this]() { conference_->paginaPublico().eventoCambio(); });
+    connect(&evento_->eventoAbierto(), &EventoAbierto::abiertoCambio, this, [this]() {
+        conference_->paginaPublico().eventoCambio();
+        vestirPaginaPublico();
+    });
+    vestirPaginaPublico();
     // Despues de `frames_`: mira los mismos videos que el resto de la interfaz.
     personas_ = std::make_unique<PersonasViewModel>(rt, *this);
     marca("personas");
@@ -1310,6 +1314,17 @@ void StudioViewModel::uiGuardar(const QString& clave, const QVariant& valor) {
     }
     interfazDe(clave).guardar(clave.toStdString(), v);
     if (clave == "equipo.tema" && evento_) evento_->webVm().publicarWeb(); // la página del evento usa el mismo
+    if (clave == "equipo.tema.colores") vestirPaginaPublico();
+}
+
+void StudioViewModel::vestirPaginaPublico() {
+    if (!evento_ || !conference_) return;
+    nlohmann::json d = nlohmann::json::object();
+    const std::string nombre = evento_->eventoAbierto().hay() ? evento_->eventoAbierto().nombre().toStdString() : std::string();
+    if (!nombre.empty() && !nombre.starts_with("‹")) d["titulo"] = nombre;
+    const nlohmann::json c = nlohmann::json::parse(uiValor("equipo.tema.colores").toString().toStdString(), nullptr, false);
+    if (c.is_object() && !c.empty()) d["colores"] = c;
+    conference_->paginaPublico().setDeFabrica(d);
 }
 
 double StudioViewModel::programPeakL() const { return rt_.niveles().programa({}).first; }

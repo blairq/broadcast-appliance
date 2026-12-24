@@ -24,6 +24,7 @@ std::string PaginaPublico::armar(const nlohmann::json& pedido, nlohmann::json& c
     nlohmann::json info = nlohmann::json::object();
     if (pedido.contains("titulo")) info["evento"] = pedido["titulo"];
     if (pedido.contains("cuando")) info["cuando"] = pedido["cuando"];
+    if (pedido.contains("colores")) info["colores"] = pedido["colores"];
     cuerpo = {{"info", info}};
     if (!pedido.contains("fondo")) return {};
     const std::string fondo = pedido.value("fondo", std::string());
@@ -72,7 +73,16 @@ std::string PaginaPublico::cambiar(const std::optional<std::string>& titulo, con
     return {};
 }
 
-void PaginaPublico::enviar(const nlohmann::json& pedido, bool sinFondoSiFalla, Listo listo) {
+void PaginaPublico::setDeFabrica(const nlohmann::json& d) {
+    if (d == deFabrica_) return;
+    deFabrica_ = d;
+    mandarGuardado();
+}
+
+void PaginaPublico::enviar(const nlohmann::json& elegido, bool sinFondoSiFalla, Listo listo) {
+    nlohmann::json pedido = deFabrica_;
+    for (const auto& [k, v] : elegido.items())
+        if (k != "titulo" || v != "" || !pedido.contains(k)) pedido[k] = v;
     QPointer<QObject> vida(&vida_);
     QThreadPool::globalInstance()->start([this, vida, pedido, sinFondoSiFalla, listo = std::move(listo)]() {
         nlohmann::json cuerpo;

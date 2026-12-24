@@ -375,6 +375,7 @@ void miembros_de_la_asamblea() {
                            {{"id", "m2"}, {"nombre", "Eva"}, {"presente", true}, {"como", "remoto"}, {"llegoMs", 500}},
                            {{"id", "m3"}, {"nombre", "Juan"}, {"titular", "m1"}},
                            {{"id", "m4"}, {"nombre", "La abogada"}, {"invitado", true}}});
+    p.agregar(alguien("‹Asociado 1›", Papel::Publico, Canal::Presencial));
     CHECK(p.tomarMiembros(ms, 900), "entraron");
     CHECK(p.gente().size() == 4 && p.porId("m3") == nullptr, "Juan una vez, aunque tenga dos unidades; la prensa sigue");
     CHECK(p.porId("m2")->estado == Estado::Llego && p.porId("m2")->llegoMs == 500 && p.porId("m2")->canal == Canal::Online, "Eva, a distancia");
