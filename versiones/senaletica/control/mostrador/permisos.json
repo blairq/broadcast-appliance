@@ -20,8 +20,7 @@
       "duda_si",
       "duda_no",
       "sonido_probar"
-    ],
-    "superficie_listar": true
+    ]
   },
   "dice": {
     "es": "Cambia precios, avisos y turnos, y ve si las teles andan. Queda habilitado hasta que lo quites.",
