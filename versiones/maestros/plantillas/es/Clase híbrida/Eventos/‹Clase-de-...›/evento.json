@@ -1,0 +1,73 @@
+{
+ "nombre": "‹Clase de ...›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b2-g",
+   "nombre": "Repaso",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c1-g",
+     "tipo": "escena",
+     "texto": "Al aire: Yo",
+     "datos": {
+      "escena": "Yo"
+     },
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b4-g",
+   "nombre": "Tema 1",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c3-g",
+     "tipo": "nota",
+     "texto": "Tema 1",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b6-g",
+   "nombre": "Tema 2",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c5-g",
+     "tipo": "nota",
+     "texto": "Tema 2",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b8-g",
+   "nombre": "Preguntas",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c7-g",
+     "tipo": "nota",
+     "texto": "Preguntas",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}
