@@ -1726,7 +1726,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>Rostros</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+32"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+33"/>
         <source>Tapando %n cara.</source>
         <translation>
             <numerusform>Tapando %n cara.</numerusform>

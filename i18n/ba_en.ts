@@ -12763,7 +12763,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>Configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="+605"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="+606"/>
         <source>ya hay un evento «%1»</source>
         <translation>there&apos;s already an event “%1”</translation>
     </message>
@@ -50349,7 +50349,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
 <context>
     <name>Rostros</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+30"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+31"/>
         <source>Las caras se ven en la transmisión.</source>
         <translation>Faces are visible in the stream.</translation>
     </message>
@@ -50444,7 +50444,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Delete</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+76"/>
         <source>Tapar las caras en la transmisión</source>
         <translation>Cover the faces in the stream</translation>
     </message>
@@ -50459,12 +50459,12 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Everyone is covered: %1</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+35"/>
         <source>Así se ve afuera</source>
         <translation>This is what viewers see</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="-70"/>
         <source>A quién tapar</source>
         <translation>Who to cover</translation>
     </message>
@@ -50484,7 +50484,8 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Not reliable for protecting a child: age is worked out from the face, and sometimes one is left in view. It also covers many adults. If any child has no permission, choose &quot;Everyone&quot;.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+33"/>
+        <location line="+46"/>
         <source>Personas que no se tapan</source>
         <translation>People who stay uncovered</translation>
     </message>
@@ -50494,7 +50495,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>They are left in view when recognized from the front, up close and beyond doubt. Otherwise they are covered.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+8"/>
         <source>Nombre</source>
         <translation>Name</translation>
     </message>
@@ -50534,8 +50535,8 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Tap only the ones that never show anyone without permission.</translation>
     </message>
     <message>
-        <location line="-42"/>
-        <location line="+52"/>
+        <location line="-105"/>
+        <location line="+115"/>
         <source>%1: no se tapa</source>
         <translation>%1: not covered</translation>
     </message>
@@ -75158,8 +75159,8 @@ Data (from %2): %3</translation>
 <context>
     <name>configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="-975"/>
-        <location line="+82"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="-976"/>
+        <location line="+83"/>
         <location line="+53"/>
         <source>no se pudo copiar %1: %2</source>
         <translation>couldn&apos;t copy %1: %2</translation>
@@ -79861,7 +79862,7 @@ Data (from %2): %3</translation>
         <translation>nothing to restore</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/Historico.cpp" line="+335"/>
+        <location filename="../src/app/evento/Historico.cpp" line="+336"/>
         <source>no está la carpeta del evento</source>
         <translation>the event folder isn&apos;t there</translation>
     </message>
@@ -79872,6 +79873,7 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+12"/>
+        <location line="+23"/>
         <source>no se pudo copiar %1: %2</source>
         <translation>couldn&apos;t copy %1: %2</translation>
     </message>
