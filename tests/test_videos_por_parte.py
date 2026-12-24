@@ -122,6 +122,16 @@ def hay_tono(archivo):
     return max(abs(int.from_bytes(crudo[i:i + 2], "little", signed=True)) for i in range(0, len(crudo) - 1, 2)) > 200
 
 
+def test_el_que_siguio_en_reserva_lleva_su_rato_publico(plugin, grabacion, tmp_path):
+    g = [{"archivo": str(grabacion), "desde_ms": T0, "hasta_ms": T0 + 60_000}]
+    rato = {"desde": T0 + 5_000, "hasta": T0 + 25_000}
+    puntos = [{"n": 1, "titulo": "Obras", "estado": "reservado", "inicio_ms": rato["desde"], "fin_ms": rato["hasta"], "veces": [rato]}]
+    e = correr(plugin, g, puntos, reg(("abre", T0), ("reservada", T0 + 25_000), ("publica", T0 + 40_000)), carpeta=str(tmp_path / "sal"))
+    (uno,) = e["videos"]
+    assert uno["archivo"] == "01 - Obras.mp4" and 15 <= uno["segundos"] <= 21  # hasta el resguardo de antes de la reserva
+    assert not hay_rojo(tmp_path / "sal" / uno["archivo"]) and not hay_tono(tmp_path / "sal" / uno["archivo"])
+
+
 def test_corta_sin_dejar_pasar_lo_reservado(plugin, grabacion, tmp_path):
     g = [{"archivo": str(grabacion), "desde_ms": T0, "hasta_ms": T0 + 60_000}]
     puntos = [{"n": 1, "titulo": "Obras", "expediente": "118/26", "inicio_ms": T0 + 5_000, "fin_ms": T0 + 15_000},
