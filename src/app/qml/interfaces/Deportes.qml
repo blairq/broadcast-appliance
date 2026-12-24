@@ -37,7 +37,20 @@ Guiada {
     readonly property string momento: torneo.actual ? torneo.actual.id + " " + torneo.actual.tiempo : ""
     property var antes: null
     onMomentoChanged: Qt.callLater(acompanar)
-    Component.onCompleted: acompanar()
+    Component.onCompleted: { acompanar(); prenderRepeticion() }
+    // La repetición solo sirve si ya venía guardando cuando fue la jugada: con un torneo cargado se prende sola,
+    // una vez por vez que se abre. Quien la apaga, la deja apagada.
+    readonly property bool conPartidos: torneo.partidos.length > 0
+    property bool repeticionVista: false
+    onConPartidosChanged: prenderRepeticion()
+    function prenderRepeticion() {
+        if (!conPartidos || repeticionVista) return
+        repeticionVista = true
+        const r = Studio.emision.grabacion ? Studio.emision.grabacion.replay : null
+        if (r && r.activa) return
+        Studio.settings.setValue("record.replay", 15)
+        Studio.settings.apply()
+    }
     function acompanar() {
         const a = antes, p = torneo.actual
         antes = torneo.t ? { torneo: torneo.t.nombre + " " + torneo.partidos.length, id: p ? p.id : "", tiempo: p ? p.tiempo : "" } : null

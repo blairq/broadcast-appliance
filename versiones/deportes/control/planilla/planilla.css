@@ -63,3 +63,15 @@
   .planilla.juega .lados { grid-row: span 5; }
   .equipo .cuenta { font-size: 56px; }
 }
+
+/* Quitar uno, la tanda y las canchas. */
+.planilla .equipo .sumar .resta { flex: 0 0 46px; opacity: .8; }
+.canchas { display: flex; gap: 8px; overflow-x: auto; }
+.canchas button { flex: 1 0 auto; min-height: 44px; font-size: 15px; }
+.canchas .elegida { outline: 3px solid currentColor; outline-offset: -3px; font-weight: 700; }
+.tanda { display: grid; gap: 8px; }
+.tanda .quien { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tiros { display: flex; gap: 6px; }
+.tiros i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font: 700 12px/1 sans-serif; opacity: .45; }
+.tiros .gol { background: currentColor; opacity: 1; }
+.tiros .erro { opacity: 1; }
