@@ -51,3 +51,13 @@ def test_el_que_pregunta_la_pagina_y_el_cupo(repo_root):
         assert ["bavideoanillo canal=BA.Guest.1"] == [f["settings"]["pipeline"] for f in pregunta[0]["sources"] if f["settings"].get("pipeline")]
         assert evento["preguntas"] is True and evento["invitados"] is True, d.name
         assert app["guests"]["count"] >= 30, d.name
+
+
+def test_ninguna_plantilla_trae_una_clave_dos_veces(repo_root):
+    """Dos generadores escriben el cupo: al juntar ramas quedaba el de cada uno, y vale el que lea primero o último."""
+    def sin_repetir(pares):
+        claves = [k for k, _ in pares]
+        assert len(claves) == len(set(claves)), f"{archivo}: {claves}"
+        return dict(pares)
+    for archivo in [*repo_root.glob("versiones/*/plantillas/*/*/Config/*.json"), *repo_root.glob("assets/demo/*/*/Config/*.json")]:
+        json.loads(archivo.read_text(encoding="utf-8"), object_pairs_hook=sin_repetir)
