@@ -644,14 +644,20 @@ void EmisionSalidas::tapar(const SalidaAire& salida, bool tapada, int ms) {
             if (tapada) t->tapar(ms);
             else t->destapar();
         }
+        // La repetición tampoco vuelve a mostrar lo de antes del tapado (lo que se tapó).
+        if (tapada && e->replay && e->replay->rep) e->replay->rep->descartar();
         if (!e->emisor) return std::string();
-        // En su emisor: el pedido lo lleva solo si hay algo que retener.
+        // En su emisor: el pedido lo lleva solo si hay algo que retener o una repetición que descartar.
         m_.emisor_->leer(*e);
         const emisor::Pedido& p = *e->pedidoEmisor;
         bool conRetardo = p.transmision && p.transmision->retardoS > 0;
         for (const auto& [id, c] : p.extras) conRetardo = conRetardo || c.retardoS > 0;
-        if (!conRetardo) return std::string();
-        return m_.emisor_->pedir(*e, [&](emisor::Pedido& q) { q.tapadoMs = ms; });
+        const bool conRepeticion = tapada && p.repeticion.has_value();
+        if (!conRetardo && !conRepeticion) return std::string();
+        return m_.emisor_->pedir(*e, [&](emisor::Pedido& q) {
+            if (conRetardo) q.tapadoMs = ms;
+            if (conRepeticion && q.repeticion) ++q.repeticion->descartarSeq;
+        });
     });
 }
 

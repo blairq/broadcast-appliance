@@ -15,6 +15,8 @@
 #include "emision/PedidosSalida.hpp"
 #include "emision/ReglasAire.hpp"
 
+#include <nlohmann/json.hpp>
+
 #include <cstdio>
 
 using ba::app::salidas::Pedidos;
@@ -106,8 +108,48 @@ static void reglas() {
     CHECK(r.noGraba(true) == "Reservada", "la repetición, al arrancar o desde Ajustes, pregunta lo mismo");
 }
 
+/// La placa de espera («Ya empezamos», de nadie) tapada por un oficio y destapada: vuelve la
+/// espera con su texto y su sonido, no se apaga (antes salían la cámara y los micrófonos).
+static void loDeAbajo() {
+    using ba::app::salidas::ReglasAire;
+    struct MotorDePrueba {
+        bool puesta = false, calla = false;
+        std::string texto;
+        bool placa(bool a, const std::string& t, const std::string&, int, const std::string&, bool c) {
+            puesta = a;
+            texto = a ? t : "";
+            calla = a && c;
+            return true;
+        }
+        nlohmann::json estadoPlaca(const std::string&) const {
+            return {{"placa", puesta}, {"placa_texto", texto}, {"placa_imagen", ""}, {"placa_audio", calla}};
+        }
+        std::string lastError() const { return {}; }
+    } m;
+    ReglasAire r;
+    const ReglasAire::Dueno oficio{"oficio", "Lo tapó el oficio"};
+    using ba::app::salidas::ponerPlaca;
+    CHECK(ponerPlaca(m, r, "p", true, "Ya empezamos", "", 0, "", false, {}).empty() && m.puesta, "la espera, de nadie");
+    CHECK(ponerPlaca(m, r, "p", true, "Tapado", "", 0, "", true, oficio).empty() && m.texto == "Tapado" && m.calla,
+          "el oficio tapa encima");
+    CHECK(!ponerPlaca(m, r, "p", false, "", "", 0, "", false, {}).empty() && m.puesta, "mientras, nadie más la saca");
+    CHECK(ponerPlaca(m, r, "p", false, "", "", 0, "", true, oficio).empty(), "el oficio destapa");
+    CHECK(m.puesta && m.texto == "Ya empezamos" && !m.calla, "vuelve la espera, con su sonido");
+    CHECK(r.placaTomada("p", "").empty(), "y es de nadie otra vez: «Empezar de verdad» la saca");
+    CHECK(ponerPlaca(m, r, "p", false, "", "", 0, "", false, {}).empty() && !m.puesta, "empezar de verdad");
+    // Sin nada debajo, destapar saca la placa como siempre.
+    CHECK(ponerPlaca(m, r, "p", true, "Tapado", "", 0, "", true, oficio).empty() &&
+              ponerPlaca(m, r, "p", false, "", "", 0, "", true, oficio).empty() && !m.puesta,
+          "sin espera debajo, destapar la saca");
+    // Cambiar el texto de la propia no apila nada.
+    ponerPlaca(m, r, "p", true, "Uno", "", 0, "", true, oficio);
+    ponerPlaca(m, r, "p", true, "Dos", "", 0, "", true, oficio);
+    CHECK(ponerPlaca(m, r, "p", false, "", "", 0, "", true, oficio).empty() && !m.puesta, "cambiarle el texto no deja nada abajo");
+}
+
 int main() {
     reglas();
+    loDeAbajo();
     {
         Pedidos t;
         CHECK(!t.transmiteAlgo(), "nada pedido");

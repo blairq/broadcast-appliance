@@ -106,6 +106,10 @@ struct MediaRoute {
     /// las demás rutas no se usa (una Escena es siempre una escena, con el sonido de la
     /// por omisión).
     std::string salida{};
+    /// Se le pidió apagar la cámara («mute-cam»): lo que manda de su cámara no va a ningún lado,
+    /// obedezca o no su navegador. Si no, con una pestaña trabada o un navegador tocado, la
+    /// imagen de quien no se puede mostrar seguía saliendo.
+    bool sinCamara = false;
 
     static MediaRoute program(int slot, bool talk = false) { return {Kind::Program, slot, talk}; }
     static MediaRoute lobby(int slot, bool talk, bool atiende = false) { return {Kind::Lobby, slot, talk, atiende}; }
@@ -150,7 +154,8 @@ struct MediaRoute {
     /// de escena el de la por omisión (como siempre).
     bool oyeSalida(const std::string& id) const { return miraSalida(id) || (kind == Kind::Escena && id.empty()); }
     bool operator==(const MediaRoute& o) const {
-        return kind == o.kind && index == o.index && talk == o.talk && atiende == o.atiende && salida == o.salida;
+        return kind == o.kind && index == o.index && talk == o.talk && atiende == o.atiende && salida == o.salida &&
+               sinCamara == o.sinCamara;
     }
     bool operator!=(const MediaRoute& o) const { return !(*this == o); }
 };

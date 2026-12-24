@@ -1,4 +1,5 @@
 """Los recortes de verdad, con ffmpeg: python3 -m pytest versiones/creadores/plugins/recortes/tests"""
+import importlib.util
 import json
 import shutil
 import os
@@ -218,7 +219,10 @@ def test_lo_que_ya_no_va_se_aparta(tmp_path):
 def test_el_tramo_que_corto_la_luz_se_lee_igual(tmp_path):
     sys.path.insert(0, str(AQUI.parents[3] / "src/plugins/sdk"))
     os.environ.setdefault("BA_PLUGIN_DATOS", str(tmp_path / "datos"))
-    import plugin as p  # noqa: E402
+    # Por su ruta: hay otros plugin.py, y uno que arranca al importarse cierra las pruebas.
+    ficha = importlib.util.spec_from_file_location("recortes_plugin", AQUI / "plugin.py")
+    p = importlib.util.module_from_spec(ficha)
+    ficha.loader.exec_module(p)
     subprocess.run([FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=6", "-c:v", "libx264", "-preset", "ultrafast",
                     str(tmp_path / "ba-1798063000-00000.mkv")], check=True)
     # Como el programa cuando se corta la luz: escribe de a poco y nunca cierra el archivo.

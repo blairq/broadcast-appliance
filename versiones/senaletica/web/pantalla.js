@@ -360,6 +360,7 @@
     window.BACanal.abrir({
       tipo: "pantalla",
       idClave: "cartelera-" + (deMuestra ? "prueba-" : "") + yo,
+      clave, // la de su dirección (#k=): así el programa sabe que es ella y no otra que dice serlo
       extra: { p: yo },
       que: () => {
         const p = estado && C.pantalla(estado.datos, yo);
