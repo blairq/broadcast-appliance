@@ -431,6 +431,10 @@ class Entrada {
     };
     Realineo realineoV_, realineoA_;
     std::atomic<std::int64_t> ultimoPasoUs_{0}; ///< el último cuadro que pasó estando sin usar
+    /// Lo mismo para un archivo, que se cuenta por la hora de sus cuadros (ver la sonda en armar).
+    static constexpr int kLibresMedio = 30;
+    std::atomic<int> libresMedio_{kLibresMedio};      ///< los que pasan siempre: al armar y tras cada salto
+    std::atomic<std::uint64_t> ultimoPtsMedio_{0};    ///< la hora del último que pasó
     std::string origenRed_; ///< el origen de red compartido que usa («origen:<n>»; ver OrigenRed.hpp)
     VigiaDatos vigiaDatos_; ///< con mu_ tomado (ReglasEntrada.hpp)
     std::atomic<std::int64_t> pide_{0};

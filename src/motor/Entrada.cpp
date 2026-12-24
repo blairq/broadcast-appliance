@@ -1255,6 +1255,8 @@ void Entrada::armar() {
                 pad, GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM,
                 [](GstPad*, GstPadProbeInfo* info, gpointer d) -> GstPadProbeReturn {
                     GstEvent* ev = GST_PAD_PROBE_INFO_EVENT(info);
+                    // Tras un salto (o al empezar) la cadena vuelve a precargar: que no le falten cuadros.
+                    if (GST_EVENT_TYPE(ev) == GST_EVENT_SEGMENT) static_cast<Entrada*>(d)->libresMedio_ = kLibresMedio;
                     if (GST_EVENT_TYPE(ev) == GST_EVENT_CAPS) {
                         GstCaps* c = nullptr;
                         gst_event_parse_caps(ev, &c);
@@ -1284,12 +1286,29 @@ void Entrada::armar() {
     // trabajando para nadie atrasaban el programa (bajaba a 15-20 cuadros/s).
     // Como libobs, que solo dibuja lo que se ve. Dos por segundo alcanzan para la
     // miniatura y para saber que hay señal; en uso, todos.
+    // UN ARCHIVO, POR LA HORA DE SUS CUADROS y no por el reloj: su ritmo lo pone más abajo
+    // `ba_ritmo`, así que tirar acá por reloj lo dejaba correr. Y para precargar, videorate
+    // necesita dos cuadros: tirados los de la primera media con el audio ya lleno, el
+    // decodificador se quedaba esperando para siempre, y un video cargado en una escena que
+    // no estaba al aire salía en negro y sin sonido (test_medio_sin_uso).
     if (GstElement* q = gst_bin_get_by_name(GST_BIN(p), "ba_origen")) {
         if (GstPad* pad = gst_element_get_static_pad(q, "src")) {
             gst_pad_add_probe(
                 pad, GST_PAD_PROBE_TYPE_BUFFER,
-                [](GstPad*, GstPadProbeInfo*, gpointer d) -> GstPadProbeReturn {
+                [](GstPad*, GstPadProbeInfo* info, gpointer d) -> GstPadProbeReturn {
                     auto* e = static_cast<Entrada*>(d);
+                    if (e->medio_) {
+                        const GstBuffer* b = GST_PAD_PROBE_INFO_BUFFER(info);
+                        if (b == nullptr || !GST_BUFFER_PTS_IS_VALID(b)) return GST_PAD_PROBE_OK;
+                        const std::uint64_t pts = GST_BUFFER_PTS(b), antes = e->ultimoPtsMedio_.load(std::memory_order_relaxed);
+                        const bool libre = e->libresMedio_.load(std::memory_order_relaxed) > 0;
+                        if (libre) e->libresMedio_.fetch_sub(1, std::memory_order_relaxed);
+                        if (!libre && !e->enUso_.load(std::memory_order_relaxed) &&
+                            (pts > antes ? pts - antes : antes - pts) < 500 * GST_MSECOND)
+                            return GST_PAD_PROBE_DROP;
+                        e->ultimoPtsMedio_.store(pts, std::memory_order_relaxed);
+                        return GST_PAD_PROBE_OK;
+                    }
                     if (e->enUso_.load(std::memory_order_relaxed)) return GST_PAD_PROBE_OK;
                     const std::int64_t ahora = g_get_monotonic_time();
                     if (ahora - e->ultimoPasoUs_.load(std::memory_order_relaxed) < 500'000) return GST_PAD_PROBE_DROP;
