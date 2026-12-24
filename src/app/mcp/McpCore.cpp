@@ -1378,8 +1378,10 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
     const bool deAire = enAire && aire_.esDeAire(name, args);
     const bool automaticoEnVivo = enAire && !deAire && mutating(*tool) &&
                                   (ctx.origen == "voz" || ctx.origen == "disparador") && !tool->reversible;
+    // Lo que decide una persona (una votación formal) no lo hace solo el asistente, al aire o no.
+    const char* porUnaPersona = !ctx.humano && mutating(*tool) && tool->unaPersona ? tool->unaPersona(args) : nullptr;
     const bool needApproval =
-        deAire || automaticoEnVivo ||
+        deAire || automaticoEnVivo || porUnaPersona != nullptr ||
         (mutating(*tool) && !ctx.humano && // una persona apretando no es el asistente
          (policy_ == ApprovalPolicy::Always || (policy_ == ApprovalPolicy::Untrusted && tainted(session))) &&
          !intakeAllows(*tool, args));
@@ -1402,6 +1404,15 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
                                   : ctx.origen == "disparador"                    ? ba::i18n::traducir("mcp", "un disparador")
                                   : ctx.origen == "plugin"                        ? ba::i18n::traducir("mcp", "un plugin")
                                                                                   : ctx.origen;
+    if (!approver_ && porUnaPersona != nullptr && !deAire && !automaticoEnVivo) {
+        ToolResult r = ToolResult::error(ba::i18n::llenar(
+            ba::i18n::traducir("mcp", "%1, pedido por %2: %3, y lo confirma una persona. No hay a quién preguntarle: "
+                                      "pedile al operador que lo haga él."),
+            {name, quienPide, ba::i18n::traducir("mcp", porUnaPersona)}));
+        r.structured = json{{"necesita_confirmacion", true}, {"motivo", "una persona"}};
+        finish(r);
+        return;
+    }
     if (!approver_) {
         ToolResult r = ToolResult::error(
             deAire || automaticoEnVivo
@@ -1426,6 +1437,9 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
                                             {quienPide, ba::i18n::traducir("mcp", tool->porQueAire != nullptr
                                                                                       ? tool->porQueAire
                                                                                       : QT_TRANSLATE_NOOP("mcp", "cambia lo que sale"))})
+        : porUnaPersona != nullptr
+            ? ba::i18n::llenar(ba::i18n::traducir("mcp", "La pidió %1: %2, y eso lo confirma una persona."),
+                               {quienPide, ba::i18n::traducir("mcp", porUnaPersona)})
         : automaticoEnVivo
             ? kDeAire + ba::i18n::llenar(ba::i18n::traducir("mcp", "en vivo, %1 solo hace lo reversible sin "
                                                                    "preguntar; «%2» necesita tu confirmación."),

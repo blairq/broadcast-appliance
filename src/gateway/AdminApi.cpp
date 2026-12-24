@@ -968,6 +968,13 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
             // Abrir y decir de qué evento es, juntos (con publicoM_): un restaurar que llega
             // en el medio no la pisa (ver «restaurar»).
             std::unique_lock<std::mutex> deEvento(publicoM_);
+            // Encima de una formal abierta no se abre nada, la pida quien la pida: se archivaba sin
+            // que la asamblea recibiera su cierre (ver VotacionSala::abrir, que lo dice con palabras).
+            if (votacion_.formalAbierta()) {
+                deEvento.unlock();
+                sendErr(fd, 409, "formal_abierta");
+                return;
+            }
             const bool ok = votacion_.abrir(a);
             // Las reglas (cuántas opciones, el padrón) son de la app (sala::VotacionSala):
             // esto solo es la urna que no acepta lo que no puede contar.

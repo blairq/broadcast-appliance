@@ -1246,7 +1246,9 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
             for (const auto& g : graficos::instancias()) {
                 if (!g.alAbrir || g.reproduciendo) continue;
                 const QJsonObject v = QJsonDocument::fromJson(QByteArray::fromStdString(g.valores.dump())).object();
-                const QString e = emisor_->mostrar(QString::fromStdString(g.grafico), v, g.id, 0, g.bucle);
+                // Lo guardado en la escena puede ser el texto de ejemplo de la plantilla: si el oficio ya
+                // llena esa fuente, gana el dato real.
+                const QString e = emisor_->mostrar(QString::fromStdString(g.grafico), v, g.id, 0, g.bucle, true);
                 if (!e.isEmpty())
                     ba::diag::registro().linea(ba::diag::Nivel::Aviso, "graficos", 0,
                                            ba::i18n::llenar(ba::i18n::traducir("graficos", "«%1» no arrancó al abrir: %2"),

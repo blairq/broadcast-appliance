@@ -286,7 +286,8 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
                     "el quorum— y se deja de guardar QUE voto. Mientras esta abierta no se ven los numeros.\n\n"
                     "`enVivo` muestra el resultado mientras esta abierta. En una formal conviene que NO: ver "
                     "que va perdiendo cambia lo que vota el que todavia no voto.\n\n"
-                    "Hay UNA por vez: abrir otra reemplaza a la anterior y no arrastra sus votos.");
+                    "Hay UNA por vez. Con una formal abierta no se abre otra (tampoco una encuesta): primero se "
+                    "cierra. Abrir una formal lo confirma una persona en la ventana.");
         t.inputSchema = {
             {"type", "object"},
             {"required", {"pregunta", "opciones"}},
@@ -301,6 +302,10 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
               {"regla", {{"type", "object"}, {"description", QT_TRANSLATE_NOOP("mcp", "en una formal, con que se decide: la `regla` del asunto que da `oficio` con «ver» ({asunto, mayoria, tipo, voto}); va al acta. {vinculante: false} la deja como consulta")}}},
               {"enVivo",
                {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "mostrar el resultado mientras esta abierta")}}}}}};
+        t.unaPersona = [](const json& a) -> const char* {
+            return a.value("modo", std::string("encuesta")) == "formal" ? QT_TRANSLATE_NOOP("mcp", "abre una votación formal, que decide")
+                                                                         : nullptr;
+        };
         t.run = [&vm](const json& a, Done done) {
             // La operación es del modelo (reglas y padrón), la misma que usa la GUI.
             std::vector<std::string> opciones;
@@ -332,7 +337,8 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
         t.details = QT_TRANSLATE_NOOP("mcp", "`votaron` y `podian` juntos son el QUORUM: «votaron 12 de 40». En una formal viene "
                     "ademas `quienes` (con que voto cada uno, salvo que sea secreta) y `faltanVotar`, que es "
                     "con lo que se sale a buscar a los que faltan antes de cerrar.\n\n"
-                    "`cerrar` deja el resultado firme y lo muestra a todos los telefonos. Los votos NO se "
+                    "`cerrar` deja el resultado firme y lo muestra a todos los telefonos; pedido por el asistente, "
+                    "lo confirma una persona. Los votos NO se "
                     "borran al cerrar: el resultado se sigue mirando despues y es lo que va al acta.\n\n"
                     "`enVivo` prende o apaga que el resultado se vea mientras esta abierta, por si se abrio "
                     "con la decision equivocada.\n\n"
@@ -345,6 +351,10 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
               {"historial",
                {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "ademas, TODAS las que se cerraron en este evento")}}},
               {"enVivo", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "mostrar el resultado en vivo")}}}}}};
+        // Cerrar una formal decide el resultado: no lo hace el asistente solo (una encuesta, sí).
+        t.unaPersona = [&vm](const json& a) -> const char* {
+            return a.value("cerrar", false) && vm.votacion().formalAbierta() ? QT_TRANSLATE_NOOP("mcp", "cierra la votación y deja firme el resultado") : nullptr;
+        };
         t.run = [&vm](const json& a, Done done) {
             const auto contestar = [done](const std::string& texto) {
                 return [done, texto](const std::string& err, const json& r) {

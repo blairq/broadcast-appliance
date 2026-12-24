@@ -1768,7 +1768,9 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         // Sin un tope, los códigos se prueban de a miles hasta dar con el de otro.
         const bool probo = codigo.empty() || codigosProbados_.deja(clientIp, codigo, nowMs());
         if (method == "GET") {
-            const json e = votacion_.estadoPublico(quien, probo ? codigo : std::string());
+            json e = votacion_.estadoPublico(quien, probo ? codigo : std::string());
+            // Que el teléfono no diga «fijate que esté bien escrito»: el código no se miró.
+            if (!probo && e.is_object()) e["demasiados"] = true;
             // Solo gasta el que no es de nadie: quien ya votó, o no puede votar esto, no está probando.
             if (!codigo.empty() && probo && e.contains("puedeVotar") && e["puedeVotar"] == false && !votacion_.conoce(codigo) && !codigoDelPadron(codigo))
                 codigosProbados_.anotar(clientIp, codigo, nowMs());
@@ -1785,8 +1787,13 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             const int boleta = req.is_object() && req.contains("boleta") && req["boleta"].is_number_integer()
                                    ? req["boleta"].get<int>()
                                    : -1;
-            const std::string motivo = probo ? votacion_.votar(quien, codigo, opcion, boleta)
-                                             : std::string(QT_TRANSLATE_NOOP("web/comun", "Se probaron demasiados códigos. Esperá unos minutos o pedile ayuda a la mesa."));
+            // Mejor por su id que por su lugar en la lista: si llegó alguien, la lista se corre.
+            std::string boletaId = req.is_object() && req.contains("boletaId") && req["boletaId"].is_string()
+                                       ? req["boletaId"].get<std::string>()
+                                       : std::string();
+            if (boletaId.size() > 80) boletaId.clear();
+            const std::string motivo = probo ? votacion_.votar(quien, codigo, opcion, boleta, boletaId)
+                                             : std::string(QT_TRANSLATE_NOOP("web/comun", "Desde esta red se probaron demasiados códigos. Probá de nuevo en unos segundos; si sigue, pedile ayuda a la mesa."));
             if (probo && std::string(Votacion::codigoDeMotivo(motivo)) == "codigo_invalido" && !codigoDelPadron(codigo)) codigosProbados_.anotar(clientIp, codigo, nowMs());
             if (motivo.empty()) avisarVotacion(); // a A, que guarda la urna
             http::sendResponse(fd, 200, "application/json",
