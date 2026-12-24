@@ -1272,6 +1272,12 @@ bool EmisionSalidas::startCleanFeed(const std::string& destino, const std::strin
     std::shared_ptr<SalidaAire> s = m_.laSalidaCompartida(salida);
     if (!s) return false;
     if (s->limpio.si) return true;
+    // Se contesta ya, a quien la pidió (en el hilo de salidas se vuelve a mirar: startCleanFeedYa).
+    if (const auto c = m_.cuidados_.find(s->id); !destino.empty() && c != m_.cuidados_.end() && c->second.value("modo", std::string("apagado")) != "apagado") {
+        m_.setError(ba::i18n::llenar(ba::i18n::traducir("emision", "no arrancó la señal limpia: %1"),
+                                     {ba::i18n::traducir("emision", "sale sin tapar las caras, y esta salida las oculta; se puede grabar en el equipo")}));
+        return false;
+    }
     const std::uint64_t orden = s->limpio.poner(true, ordenes_);
     enSalidas("startCleanFeed", [this, e = s->emision, destino, clave, dir, enc, orden]() {
         std::string err = startCleanFeedYa(*e, destino, clave, dir, enc);
