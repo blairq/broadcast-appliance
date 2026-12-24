@@ -1,0 +1,73 @@
+{
+ "nombre": "‹Clase grabada›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b2-g",
+   "nombre": "Presentación",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c1-g",
+     "tipo": "escena",
+     "texto": "Al aire: Yo",
+     "datos": {
+      "escena": "Yo"
+     },
+     "duracionSeg": 60,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b4-g",
+   "nombre": "Tema 1",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c3-g",
+     "tipo": "nota",
+     "texto": "Tema 1",
+     "datos": {},
+     "duracionSeg": 480,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b6-g",
+   "nombre": "Tema 2",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c5-g",
+     "tipo": "nota",
+     "texto": "Tema 2",
+     "datos": {},
+     "duracionSeg": 480,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b8-g",
+   "nombre": "Cierre y tarea",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c7-g",
+     "tipo": "nota",
+     "texto": "Cierre y tarea",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

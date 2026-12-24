@@ -19,6 +19,11 @@ Bloque {
     /// «Ocultar rostros» de lo que se transmite: solo se revisa si está prendido.
     readonly property var caras: (Array.from(Studio.salidas.filasLista || []).find(s => s.porOmision) || {}).cuidado || ({})
     readonly property var ventana: Window.window
+    /// «Tema 1» es el lugar que deja la plantilla para escribirlo.
+    readonly property bool temasEscritos: {
+        const sinEscribir = /[‹›]|^(Tema|Topic) \d+$/
+        return ventana.bloques.length > 0 && !ventana.bloques.some(b => sinEscribir.test(b.nombre))
+    }
     readonly property var camaras: Array.from(Studio.inputs.videoInputs || []).filter(c => c.kind === "hardware")
     readonly property bool conProyector: proyectores.count > 1
     Instantiator { id: proyectores; model: Studio.pantallasConectadas ? Studio.pantallasConectadas.presentes : null
@@ -35,7 +40,7 @@ Bloque {
               : qsTr("Todavía no llega imagen. Fijate que otro programa, como Meet, no la esté usando.") },
         { bien: horas < 0 || horas >= 2, que: qsTr("Hay lugar para grabar"),
           como: qsTr("Queda lugar para %n minuto. Borrá clases viejas en «Preparar».", "", Math.max(0, Math.round(horas * 60))) },
-        { bien: !ventana.bloques.some(b => /[‹›]/.test(b.nombre)) && ventana.bloques.length > 0, opcional: true, que: qsTr("Los temas están escritos"),
+        { bien: temasEscritos, opcional: true, que: qsTr("Los temas están escritos"),
           como: qsTr("Escribilos en «Preparar»: salen en la página y separan el video.") }
     ].concat([
         { bien: ventana.enlaceCurso !== "" && ventana.enlaceEntrar !== "", opcional: !ventana.internet, que: qsTr("Pueden entrar desde su casa"),
