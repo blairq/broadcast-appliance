@@ -136,6 +136,13 @@ SourceSpec hardwareSpec(const std::string& device, const std::string& name, cons
 
 /// ¿Es una cámara del equipo? (la de GStreamer o una vieja de antes).
 bool esCamara(const std::string& type, const nlohmann::json& settings);
+
+/// ¿Es algo dibujado o un archivo, donde no se ve a nadie en vivo? Por el tipo solo: lo que no se sabe, no.
+inline bool esPlaca(const std::string& type) {
+    for (const char* t : {"color_source_v3", "image_source", "text_ft2_source_v2", "ba_app", "ba_grafico", "ba_chat_overlay", "ba_subtitulos", "ba_qr", "ba_pdf", "ba_gst_medio"})
+        if (type == t) return true;
+    return false;
+}
 /// El id de la cámara ("" si no es una).
 std::string camaraDe(const std::string& type, const nlohmann::json& settings);
 
