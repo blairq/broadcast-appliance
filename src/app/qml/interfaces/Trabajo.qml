@@ -325,9 +325,14 @@ Rectangle {
                 source: "trabajo/FranjaMicrofonos.qml"
             }
             StackLayout {
+                id: elCentro
                 Layout.fillWidth: true; Layout.fillHeight: true
                 currentIndex: tr.centros.indexOf(tr.centro)
+                /// Con poco alto, la vista puede pedir también el lugar de lo de abajo (`pideLugar`).
+                readonly property var puesta: vistas.count > 0 ? vistas.itemAt(currentIndex) : null
+                readonly property bool pideLugar: tr.height < 720 && !!puesta && !!puesta.item && puesta.item.pideLugar === true
                 Repeater {
+                    id: vistas
                     model: tr.centros
                     delegate: Loader {
                         required property string modelData
@@ -341,7 +346,7 @@ Rectangle {
                 }
             }
             Hueco {
-                visible: !!tr.dato.abajo
+                visible: !!tr.dato.abajo && !elCentro.pideLugar
                 pieza: tr.dato.abajo || "Momentos"
                 onLoaded: { item.tira = true; item.titulo = "" }
             }
