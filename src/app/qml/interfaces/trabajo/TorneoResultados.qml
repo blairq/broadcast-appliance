@@ -27,6 +27,8 @@ Bloque {
         Layout.fillWidth: true
         spacing: 8
         Text { Layout.fillWidth: true; elide: Text.ElideRight; text: d.t ? d.t.nombre : ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
+        // El fixture: los partidos del día, con su hora.
+        TorneoAlPublico { datos: d; cual: "fixture" }
         GlassButton { text: qsTr("Copiar el enlace"); visible: raiz.enlace !== ""; onClicked: raiz.copiar(raiz.enlace, qsTr("Enlace copiado: pegalo en WhatsApp.")) }
         GlassButton { text: qsTr("QR"); visible: raiz.enlace !== ""; onClicked: Studio.mostrarQr(raiz.enlace, d.t.nombre, "", "verde") }
         GlassButton { active: true; activeColor: Theme.destacado; enabled: d.jugados > 0
@@ -79,7 +81,7 @@ Bloque {
             property bool borrar: false
             /// Para la tarjeta que se agrega después del partido: de qué lado.
             property string ladoTarjeta: "local"
-            readonly property bool pidePenales: abierta && d.hayQueDesempatar(p, gl.value, gv.value)
+            readonly property bool pidePenales: abierta && d.hayQueDesempatar(p, gl.value, gv.value, toco || seguro)
             /// El resultado como estaba cuando se cargaron los casilleros.
             property string vio: ""
             readonly property string huella: JSON.stringify([p.estado || "", d.tantos(p, "local"), d.tantos(p, "visitante"), p.penales || null])
@@ -186,7 +188,7 @@ Bloque {
                 }
                 // Las tarjetas: se corrigen también después del partido. La planilla de la liga sale de acá.
                 Flow {
-                    visible: fila.abierta && (fila.p.estado === "final" || !!fila.p.empezado)
+                    visible: fila.abierta && (fila.p.estado === "final" || !!fila.p.empezado) && (d.usa("amarilla") || d.usa("roja"))
                     Layout.fillWidth: true
                     spacing: 6
                     Text { height: 34; verticalAlignment: Text.AlignVCenter; text: qsTr("Tarjetas:"); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
@@ -203,8 +205,8 @@ Bloque {
                     GlassButton { compact: true; text: d.corto(fila.p, fila.ladoTarjeta); Accessible.name: qsTr("De qué equipo es la tarjeta que se agrega")
                                   onClicked: fila.ladoTarjeta = fila.ladoTarjeta === "local" ? "visitante" : "local" }
                     TextField { id: deQuien; width: 120; maximumLength: 60; placeholderText: qsTr("Número o nombre"); Accessible.name: qsTr("Para quién es la tarjeta") }
-                    GlassButton { compact: true; text: qsTr("+ Amarilla"); onClicked: { if (d.pedir("tarjeta", { id: fila.p.id, lado: fila.ladoTarjeta, color: "amarilla", quien: deQuien.text.trim() })) deQuien.clear() } }
-                    GlassButton { compact: true; text: qsTr("+ Roja"); onClicked: { if (d.pedir("tarjeta", { id: fila.p.id, lado: fila.ladoTarjeta, color: "roja", quien: deQuien.text.trim() })) deQuien.clear() } }
+                    GlassButton { visible: d.usa("amarilla"); compact: true; text: qsTr("+ Amarilla"); onClicked: { if (d.pedir("tarjeta", { id: fila.p.id, lado: fila.ladoTarjeta, color: "amarilla", quien: deQuien.text.trim() })) deQuien.clear() } }
+                    GlassButton { visible: d.usa("roja"); compact: true; text: qsTr("+ Roja"); onClicked: { if (d.pedir("tarjeta", { id: fila.p.id, lado: fila.ladoTarjeta, color: "roja", quien: deQuien.text.trim() })) deQuien.clear() } }
                 }
                 // Cuándo se juega, o dónde quedó el video.
                 RowLayout {

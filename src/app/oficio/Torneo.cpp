@@ -975,6 +975,20 @@ int cualExtra(const std::string& t) {
     return t.size() == 2 && t[1] == 'E' && t[0] >= '1' && t[0] <= '9' ? t[0] - '0' : 0;
 }
 bool esBasquet(const json& d) { return std::string(deporteDe(d).id) == "basquet"; }
+/// Las tarjetas que usa cada deporte. En básquet no hay: se cobran faltas.
+std::vector<std::string> coloresDe(const Deporte& dep) {
+    const std::string id = dep.id;
+    if (id == "basquet") return {};
+    if (id == "hockey") return {"verde", "amarilla", "roja"};
+    if (id == "handbol") return {"amarilla", "roja", "azul"};
+    if (id == "otro") return {"amarilla", "roja", "verde", "azul"};
+    return {"amarilla", "roja"};
+}
+/// Cómo se define un empate que no puede quedar: «penales», «suplementario» (básquet) o «» (vóley: no empata).
+std::string desempateDe(const Deporte& dep) {
+    if (dep.sets) return {};
+    return std::string(dep.id) == "basquet" ? "suplementario" : "penales";
+}
 /// Ese partido no puede quedar empatado, y así como va, queda. En básquet no hay empate nunca: también en
 /// la liga y en los grupos se juega el suplementario.
 bool hayQueDefinir(const Calculo& c, const json& p) {
@@ -1363,10 +1377,14 @@ std::string enPartido(json& d, const std::string& accion, const json& a, const M
         a.contains("minuto") ? texto(a, "minuto") : andando ? minutoDe(d, p, m.ahoraMs) : std::string();
     // Las tarjetas se cargan, se cambian y se quitan también con el partido terminado: la planilla que va
     // a la liga tiene que decir la verdad.
-    const auto revisarColor = [](const std::string& c) {
-        return c == "amarilla" || c == "roja" || c == "verde" || c == "azul"
-                   ? std::string()
-                   : traducir("oficio", "La tarjeta es amarilla, roja, verde o azul.");
+    const std::vector<std::string> colores = coloresDe(deporteDe(d));
+    const auto revisarColor = [&](const std::string& c) {
+        if (colores.empty()) return traducir("oficio", "En este deporte no hay tarjetas.");
+        if (std::ranges::find(colores, c) != colores.end()) return std::string();
+        std::string lista;
+        for (std::size_t i = 0; i < colores.size(); ++i)
+            lista += (i == 0 ? "" : i + 1 == colores.size() ? " | " : ", ") + colores[i];
+        return llenar(traducir("oficio", "En este deporte la tarjeta es %1."), {lista});
     };
     if (accion == "tarjeta" || accion == "quitar_tarjeta" || accion == "cambiar_tarjeta") {
         if (!empezado(p)) return traducir("oficio", "Ese partido todavía no empezó.");
@@ -2410,7 +2428,7 @@ json vista(const json& d, const Momento& m) {
              dep.sets || (van >= 2 && std::string(dep.id) != "basquet") || texto(p, "tiempo") == "PEN"
                  ? ""
                  : std::to_string(van + 1) + "E"},
-            {"penales", !dep.sets && !esBasquet(d)}, // en básquet se define con otro suplementario
+            {"penales", desempateDe(dep) == "penales"}, // en básquet se define con otro suplementario
             {"tanda", p.value("tanda", json::array())},
             {"definida", t.definida},
             // Con el set que va ganando, ¿alguien ya llega? Entonces no hay otro set.
@@ -2443,6 +2461,8 @@ json vista(const json& d, const Momento& m) {
           {"tocados", hayResultados(d) ? 0 : horariosTocados(d)},
           {"vale", dep.vale},
           {"tiros", tirosDe(d)},
+          {"colores", coloresDe(dep)},
+          {"desempate", desempateDe(dep)},
           {"jugados", jugadosN},
           {"total", totalN},
           {"proximo", proximoDe(d, c, m.dia)},
@@ -2730,7 +2750,9 @@ json acciones() {
         {"quien", "tanto (el id del tanto) o cual (su lugar, desde 0), quien, minuto, tipo: de quién fue un tanto "
                   "ya cargado. Sin tanto ni cual, el último"},
         {"quitar_tanto", "lado. En vóley, con el set que se juega 0 a 0, vuelve al set anterior y le quita ahí"},
-        {"tarjeta", "lado, quien, color: amarilla | roja | verde | azul, minuto. También con el partido terminado"},
+        {"tarjeta", "lado, quien, color (los del deporte, en privado.colores: fútbol amarilla | roja; hockey verde | "
+                    "amarilla | roja; handbol amarilla | roja | azul; básquet no tiene), minuto. También con el "
+                    "partido terminado"},
         {"quitar_tarjeta", "id del partido, tarjeta (el id de la tarjeta) o cual (su lugar, desde 0)"},
         {"cambiar_tarjeta", "id del partido, tarjeta o cual, y lo que cambia: lado, quien, color, minuto"},
         {"reloj", "corre: true | false, minuto, sumaSeg"},

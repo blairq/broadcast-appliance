@@ -70,3 +70,50 @@ def test_lo_que_manda_el_telefono_esta_permitido():
     assert pide <= solo, f"el teléfono pide y no puede: {sorted(pide - solo)}"
     acciones = set(re.findall(r'accion == "(\w+)"', MOTOR)) | {"ver", "deshacer"}  # esas dos las atiende el oficio
     assert solo <= acciones, f"permitidas que el motor no conoce: {sorted(solo - acciones)}"
+
+
+def test_cada_deporte_ofrece_lo_suyo():
+    """En básquet, «Resultados» ofrecía penales y el marcador tarjetas: el motor dice qué usa cada deporte."""
+    for nombre in ("colores", "desempate"):
+        assert re.search(rf'\{{"{nombre}", (coloresDe|desempateDe)\(dep\)\}}', MOTOR), nombre
+    assert re.search(r'if \(id == "basquet"\) return \{\};', MOTOR)
+    recibe = json.loads((RAIZ / "versiones/deportes/control/planilla/permisos.json").read_text(encoding="utf-8"))["recibe"]["oficio"]
+    assert {"vista.privado.colores", "vista.privado.desempate"} <= set(recibe)
+    js = (RAIZ / "versiones/deportes/control/planilla/planilla.js").read_text(encoding="utf-8")
+    datos = (RAIZ / "src/app/qml/interfaces/trabajo/TorneoDatos.qml").read_text(encoding="utf-8")
+    for texto in (js, datos):
+        assert "desempate" in texto and "colores" in texto
+    # Las tarjetas que se ofrecen salen de la lista del deporte, no fijas.
+    assert 'colores().includes(c)' in js
+    for qml in ("TorneoPartido", "TorneoResultados"):
+        assert 'd.usa(' in (RAIZ / f"src/app/qml/interfaces/trabajo/{qml}.qml").read_text(encoding="utf-8"), qml
+
+
+def test_las_escenas_del_torneo_se_agregan_si_la_plantilla_no_las_trae():
+    """Con «Evento deportivo local» se elegía cómo se ve la llave, pero no había cómo mostrarla al público; lo
+    mismo las posiciones, los goleadores y el fixture."""
+    datos = (RAIZ / "src/app/qml/interfaces/trabajo/TorneoDatos.qml").read_text(encoding="utf-8")
+    boton = (RAIZ / "src/app/qml/interfaces/trabajo/TorneoAlPublico.qml").read_text(encoding="utf-8")
+    assert "crearConGrafico(nueva, cual)" in boton
+    sin = {e["name"] for e in json.loads((PLANTILLAS / "es/Evento deportivo local/Config/app.json").read_text(encoding="utf-8"))["scenes"]}
+    usa = {}
+    for f in ("TorneoLlave", "TorneoTabla", "TorneoResultados"):
+        for cual in re.findall(r'TorneoAlPublico \{ datos: d; cual: "(\w+)"', (RAIZ / f"src/app/qml/interfaces/trabajo/{f}.qml").read_text(encoding="utf-8")):
+            usa[cual] = f
+    assert set(usa) == {"llave", "posiciones", "goleadores", "fixture"}, usa
+    escenas = {"es": {}, "en": {}}
+    for idioma, torneo in (("es", "Torneo"), ("en", "Tournament")):
+        for e in json.loads((PLANTILLAS / idioma / torneo / "Config/app.json").read_text(encoding="utf-8"))["scenes"]:
+            for s in e["sources"]:
+                if s["id"] == "ba_grafico":
+                    escenas[idioma].setdefault(s["settings"]["grafico"], e["name"])
+    for cual in usa:
+        # El gráfico viaja de fábrica, solo en OurMatch, igual al de la plantilla «Torneo».
+        fabrica = RAIZ / "assets/graficos" / cual
+        assert json.loads((fabrica / "grafico.json").read_text(encoding="utf-8"))["versiones"] == ["deportes"], cual
+        assert (fabrica / "grafico.qml").read_text(encoding="utf-8") == (PLANTILLAS / "es/Torneo/Graficos" / cual / "grafico.qml").read_text(encoding="utf-8"), cual
+        # La escena nueva se llama como la que busca la ventana, en los dos idiomas, y la plantilla suelta no la trae.
+        busca = re.search(rf'{cual}: \["([^"]+)", "([^"]+)"\]', datos).groups()
+        assert busca == (escenas["es"][cual], escenas["en"][cual]), cual
+        assert f'{cual}: qsTr("{busca[0]}")' in datos, cual
+        assert busca[0] not in sin, cual  # si algún día la trae, el botón ya no ofrece agregarla

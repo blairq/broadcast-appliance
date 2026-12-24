@@ -149,7 +149,9 @@
       "vista.privado.enVivo.*.tanda",
       "vista.privado.enVivo.*.definida",
       "vista.privado.enVivo.*.ultimoSet",
-      "vista.privado.enVivo.*.penales"
+      "vista.privado.enVivo.*.penales",
+      "vista.privado.colores",
+      "vista.privado.desempate"
     ]
   },
   "dice": {

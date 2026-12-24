@@ -47,8 +47,15 @@ QtObject {
     function tantos(p, lado) { return Number(lado === "local" ? p.tantosLocal : p.tantosVisitante) || 0 }
     /// Lo que ese lado trae de la ida: en la vuelta pasa el que gana la suma.
     function deLaIda(p, lado) { return p.global ? p.global[lado] - tantos(p, lado) : 0 }
-    /// Con esos tantos, ¿hacen falta penales?
-    function hayQueDesempatar(p, local, visitante) { return !p.puedeEmpatar && local + deLaIda(p, "local") === visitante + deLaIda(p, "visitante") }
+    /// Con esos tantos, ¿se cargan penales? Solo en los deportes que se definen así (en básquet es otro
+    /// suplementario, el vóley no empata), y en uno sin jugar recién cuando se cargó algo.
+    function hayQueDesempatar(p, local, visitante, cargado) {
+        return (mio.desempate || "penales") === "penales" && !p.puedeEmpatar && (cargado || p.estado !== "pendiente" || p.empezado === true)
+            && local + deLaIda(p, "local") === visitante + deLaIda(p, "visitante")
+    }
+    /// Las tarjetas del deporte. En básquet no hay.
+    readonly property var tarjetasDelDeporte: mio.colores || ["amarilla", "roja"]
+    function usa(color) { return tarjetasDelDeporte.indexOf(color) >= 0 }
     /// «Global 3 - 2», en una vuelta que ya empezó.
     function global(p) { return p.global && p.estado !== "pendiente" ? qsTr("Global %1 - %2").arg(p.global.local).arg(p.global.visitante) : "" }
     /// «2 - 1», «1 - 1 (4 - 3)» con penales, o la hora si todavía no se jugó. Un suspendido con algo jugado,
@@ -140,8 +147,12 @@ QtObject {
     readonly property var escenas: Array.from(Studio.escenas.nombres)
     function escena(cual) {
         const n = { cancha: ["Cancha", "Field"], entretiempo: ["Entretiempo", "Halftime"], carteles: ["Patrocinadores", "Sponsors"], resultado: ["Resultado", "Result"], llave: ["Llave", "Bracket"],
-                    posiciones: ["Posiciones", "Standings"], goleadores: ["Goleadores", "Top scorers"] }[cual]
+                    posiciones: ["Posiciones", "Standings"], goleadores: ["Goleadores", "Top scorers"], fixture: ["Fixture", "Fixtures"] }[cual]
         return n.find(x => escenas.includes(x)) || ""
+    }
+    /// Cómo se llama la escena que se agrega cuando la plantilla no la trae: uno de los nombres que busca escena().
+    function nombreDeEscena(cual) {
+        return { llave: qsTr("Llave"), posiciones: qsTr("Posiciones"), goleadores: qsTr("Goleadores"), fixture: qsTr("Fixture") }[cual] || ""
     }
 
     // --- Los patrocinadores -----------------------------------------------------------------------

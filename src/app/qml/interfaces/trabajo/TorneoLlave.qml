@@ -1,6 +1,7 @@
 // El árbol del torneo: una columna por ronda, cada partido unido con el que sigue y el campeón al final. Se
 // acomoda al lugar que haya. El partido que se juega late en rojo; tocar uno no hace nada: se cargan en
-// «Resultados». «Mostrar al público» lo pone en la imagen.
+// «Resultados». «Mostrar al público» lo pone en la imagen; si la plantilla no trae la escena, se ofrece
+// agregarla (TorneoAlPublico.qml), con el aspecto elegido en «Cómo se ve».
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -12,7 +13,6 @@ Bloque {
     TorneoDatos { id: d }
     readonly property var rondas: d.rondas
     readonly property int filas: rondas.length > 0 ? Math.max(1, Array.from(rondas[0].partidos).length) : 1
-    readonly property string escena: d.escena("llave")
     /// Eligiendo cómo se ve para el público (TorneoArbol.qml).
     property bool eligiendo: false
 
@@ -26,12 +26,7 @@ Bloque {
         Layout.fillWidth: true
         Text { Layout.fillWidth: true; elide: Text.ElideRight; text: d.t ? d.t.nombre : ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
         GlassButton { active: raiz.eligiendo; activeColor: Theme.destacado; text: raiz.eligiendo ? qsTr("Volver a la llave") : qsTr("Cómo se ve"); onClicked: raiz.eligiendo = !raiz.eligiendo }
-        GlassButton {
-            visible: raiz.escena !== ""
-            active: Studio.currentScene === raiz.escena; activeColor: Theme.live
-            text: active ? qsTr("La ve el público") : qsTr("Mostrar al público")
-            onClicked: Studio.escenas.takeScene(raiz.escena)
-        }
+        TorneoAlPublico { datos: d; cual: "llave" }
     }
 
     Loader {

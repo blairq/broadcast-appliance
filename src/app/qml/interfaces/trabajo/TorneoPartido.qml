@@ -236,6 +236,7 @@ Bloque {
                     property string lado: ""
                     property string tono: ""
                     readonly property int cuantas: raiz.p ? Array.from(raiz.p.tarjetas || []).filter(x => x.lado === lado && x.color === tono).length : 0
+                    visible: d.usa(tono)
                     implicitWidth: 34; implicitHeight: 40; radius: 6
                     color: tono === "amarilla" ? "#ffd23f" : "#d4212c" // color fijo: la tarjeta
                     border { width: activeFocus || zona.containsMouse ? 2 : 0; color: Theme.text }
@@ -250,7 +251,7 @@ Bloque {
                 }
                 Tarjeta { lado: "local"; tono: "amarilla" }
                 Tarjeta { lado: "local"; tono: "roja" }
-                Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: qsTr("Tarjetas"); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+                Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: d.usa("amarilla") || d.usa("roja") ? qsTr("Tarjetas") : ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
                 Tarjeta { lado: "visitante"; tono: "amarilla" }
                 Tarjeta { lado: "visitante"; tono: "roja" }
             }

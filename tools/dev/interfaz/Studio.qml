@@ -217,7 +217,8 @@ QtObject {
         property var escaleta: []
         function usar(v, si, que) {}
     }
-    property var alarmas: ({ activas: [], hayCritica: false, criticasSilenciadas: false })
+    property var alarmas: ({ activas: [], hayCritica: false, criticasSilenciadas: false,
+                             quietoAProposito: (porque, si) => studio.anotar("alarmas:quieto:" + porque + ":" + si) })
     property string room: "sala"
     property bool gatewayAlive: true
     property QtObject conference: QtObject {

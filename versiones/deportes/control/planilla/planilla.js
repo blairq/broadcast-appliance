@@ -65,7 +65,12 @@
   }
   // En la vuelta pasa el que gana la suma: lo que cada uno trae de la ida también cuenta.
   const deLaIda = (p, lado) => (p.global ? p.global[lado] - tantos(p, lado) : 0);
-  const hayQueDesempatar = (p, l, v) => !p.puedeEmpatar && l + deLaIda(p, "local") === v + deLaIda(p, "visitante");
+  /// Con esos tantos, ¿se cargan penales? Solo en los deportes que se definen así (en básquet es otro
+  /// suplementario, el vóley no empata), y en uno sin jugar recién cuando se cargó algo.
+  const hayQueDesempatar = (p, l, v, cargado) => (mio().desempate || "penales") === "penales" && !p.puedeEmpatar
+    && (cargado || p.estado !== "pendiente" || p.empezado === true) && l + deLaIda(p, "local") === v + deLaIda(p, "visitante");
+  /// Las tarjetas del deporte. En básquet no hay.
+  const colores = () => mio().colores || ["amarilla", "roja"];
   const global = (p) => (p.global ? llenar(t("Global: %1 a %2"), p.global.local, p.global.visitante) : "");
   function segundos() {
     const r = vivo(elDeAhora()).reloj;
@@ -221,13 +226,14 @@
       if (carga && !x.seguro && (p.estado === "en_juego" || cambio || aCero())) {
         x.seguro = true;
         si.textContent = cambio ? t("Sí, guardar el mío") : p.estado === "en_juego" ? t("Sí, terminó") : t("Sí, salió 0 a 0");
+        revisar();
         return;
       }
       if (carga) Object.assign(datos, { tantosLocal: x.l, tantosVisitante: x.v });
       if (empata()) Object.assign(datos, { penalesLocal: x.pl, penalesVisitante: x.pv });
       if (carga ? await pedir("resultado", datos) : await pedir("terminar", datos)) cerrar();
     });
-    const empata = () => (carga ? hayQueDesempatar(p, x.l, x.v) : false);
+    const empata = () => (carga ? hayQueDesempatar(p, x.l, x.v, x.toco || x.seguro) : false);
     const pen = caja("pregunta", el("p", "suave", t("Empataron y uno tiene que pasar. ¿Cómo salieron los penales?")),
       contador(nombre(p, "local"), x.pl, (v) => { x.pl = v; x.toco = true; revisar(); }), contador(nombre(p, "visitante"), x.pv, (v) => { x.pv = v; x.toco = true; revisar(); }));
     const revisar = () => { pen.classList.toggle("oculto", !empata()); si.disabled = empata() && x.pl === x.pv; };
@@ -284,7 +290,8 @@
     const suyas = (mio().tarjetas || {})[p.id] || [];
     const tarjeta = (l, color) => boton(String(suyas.filter((x) => x.lado === l && x.color === color).length || "+"), color,
       () => preguntar({ tipo: "tarjeta", id: p.id, lado: l, color }), llenar(color === "roja" ? t("Roja para %1") : t("Amarilla para %1"), nombre(p, l)));
-    r.push(caja("tarjetas", caja("", tarjeta("local", "amarilla"), tarjeta("local", "roja")), caja("", tarjeta("visitante", "amarilla"), tarjeta("visitante", "roja"))));
+    const de = (l) => caja("", ...["amarilla", "roja"].filter((c) => colores().includes(c)).map((c) => tarjeta(l, c)));
+    if (colores().some((c) => c === "amarilla" || c === "roja")) r.push(caja("tarjetas", de("local"), de("visitante")));
     const sigue = sets && w.ultimoSet ? null : tr[i + 1];
     if (!sigue && w.define)
       return [...r, el("p", "donde", t("Van empatados y uno tiene que pasar. ¿Cómo se define?")),
