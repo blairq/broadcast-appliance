@@ -63,6 +63,8 @@ json vacio();
 std::string aplicar(json& datos, const std::string& accion, const json& args);
 /// Anota en qué archivo empezó la grabación `graba`.
 void anotarTramo(json& d, std::int64_t graba, const std::string& archivo);
+/// Anota desde y hasta qué segundo estuvo tapado lo que se graba. `antes`: ya estaba tapado.
+void anotarTapado(json& d, bool antes, std::int64_t graba, std::int64_t seg);
 /// Anota en qué segundo de la grabación empezó la parte en curso, si cambió. `antes`: los datos de antes.
 void anotarMinuto(json& datos, const json& antes, std::int64_t graba, std::int64_t seg);
 /// Un momento marcado a mano: la primera vez empieza y la segunda termina; con `desde`, ese pedazo.
@@ -73,8 +75,9 @@ void anotarCantado(json& datos, const std::string& dia);
 /// Un canto de un archivo de texto o de OpenLyrics: {titulo, autor, letra}.
 json cantoDeArchivo(const std::string& nombre, const std::string& contenido);
 /// Suma a la biblioteca los de `archivos` ([{nombre, texto}]) que no estén, o solo dice cuáles
-/// entrarían; el resumen queda en `traer`.
-std::string traer(json& datos, const json& archivos, const std::string& carpeta, bool guardar);
+/// entrarían; el resumen queda en `traer`. `soloSala`: la letra de todos queda solo en la sala.
+std::string traer(json& datos, const json& archivos, const std::string& carpeta, bool guardar,
+                  bool soloSala = false);
 /// El orden para imprimir o mandar, en HTML: quién lee, las citas, los silencios y, si se pide, las letras.
 std::string hojaDelDia(const json& datos, const std::string& titulo, bool conLetras);
 /// Una fila por canto y por día, para el informe de la licencia (CSV).
