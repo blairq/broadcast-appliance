@@ -13967,7 +13967,7 @@
       "nombre": "aire_ftb",
       "titulo": "Fundido a negro (FTB)",
       "categoria": "escenas",
-      "descripcion": "Fundido a negro de TODO lo que sale (encima del programa, sin tocar las escenas). `activar` true/false, `ms` de fundido (de fábrica 800), `audio`: bajar (de fábrica: el audio baja con el negro) o mantener. Activarlo al aire es una acción de aire (pide confirmación si lo pide algo automático); sacarlo, no. Cada salida tiene su negro (`salida`).",
+      "descripcion": "Fundido a negro de TODO lo que sale (encima del programa, sin tocar las escenas). `activar` true/false, `ms` de fundido (de fábrica 800), `audio`: bajar (de fábrica: el audio baja con el negro) o mantener. Activarlo al aire es una acción de aire (pide confirmación si lo pide algo automático); sacarlo, no. Cada salida tiene su negro (`salida`); con `todas` true, todas las salidas a la vez (la tecla de tapar: no depende de la salida elegida).",
       "esquema": {
         "type": "object",
         "required": [
@@ -13988,6 +13988,9 @@
               "bajar",
               "mantener"
             ]
+          },
+          "todas": {
+            "type": "boolean"
           },
           "salida": {
             "type": "string",
@@ -14068,7 +14071,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 62
+        "linea": 75
       },
       "roles": [
         "asistente",
@@ -14106,7 +14109,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1242
+        "linea": 1243
       },
       "roles": [
         "asistente",
@@ -14190,7 +14193,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1262
+        "linea": 1263
       },
       "roles": [
         "asistente",
@@ -14289,7 +14292,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 204
+        "linea": 217
       },
       "roles": [
         "asistente",
@@ -14406,7 +14409,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 160
+        "linea": 173
       },
       "roles": [
         "asistente",
@@ -14718,7 +14721,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 131
+        "linea": 144
       },
       "roles": [
         "asistente",
@@ -14837,7 +14840,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 99
+        "linea": 112
       },
       "roles": [
         "asistente",
@@ -14886,7 +14889,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 181
+        "linea": 194
       },
       "roles": [
         "asistente",
@@ -14985,7 +14988,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1277
+        "linea": 1278
       },
       "roles": [
         "asistente",
@@ -15051,7 +15054,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1207
+        "linea": 1208
       },
       "roles": [
         "asistente",
@@ -15135,7 +15138,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1298
+        "linea": 1299
       },
       "roles": [
         "asistente",
@@ -27063,7 +27066,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 475
+        "linea": 485
       },
       "roles": [
         "asistente",
@@ -27090,7 +27093,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 369
+        "linea": 379
       },
       "roles": [
         "asistente",
@@ -27257,7 +27260,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 534
+        "linea": 544
       },
       "roles": [
         "asistente",
@@ -27434,7 +27437,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 325
+        "linea": 330
       },
       "roles": [
         "asistente",
@@ -31691,7 +31694,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 328
+        "linea": 341
       },
       "roles": [
         "asistente"
@@ -31723,7 +31726,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 364
+        "linea": 377
       },
       "roles": [
         "asistente"
@@ -32379,7 +32382,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 237
+        "linea": 250
       },
       "roles": [
         "asistente"
@@ -32418,7 +32421,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 301
+        "linea": 314
       },
       "roles": [
         "asistente"

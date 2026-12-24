@@ -66,7 +66,6 @@ void repetirEsUnaDecision() {
     // Las que hoy empiezan vacías al repetir. Sacarla de acá cuando aprenda `reiniciar`.
     static const std::set<std::string> empiezanVacias{
         "acuerdos",  // OurMeet: «Preparar la próxima» hace lo suyo dentro del mismo evento
-        "agenda",    // OurSummit: pierde el programa al repetir (conferencias.md, 4): falta su reiniciar
         "cartelera", // OurSigns: no se repite un evento, se sigue con el mismo lugar
         "torneo",    // OurMatch: un torneo nuevo se arma de cero
     };

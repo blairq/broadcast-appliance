@@ -53,7 +53,15 @@
 <context>
     <name>AgendaArmar</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+185"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+31"/>
+        <source>Ya se hicieron %n charla(s). Las que siguen en el programa nuevo, con el mismo título y quién habla, conservan lo hecho; las otras pierden su grabación, sus permisos y sus contactos. Si te equivocás, queda «Deshacer».</source>
+        <translation>
+            <numerusform>Ya se hicieron %n charla. Las que siguen en el programa nuevo, con el mismo título y quién habla, conservan lo hecho; las otras pierden su grabación, sus permisos y sus contactos. Si te equivocás, queda «Deshacer».</numerusform>
+            <numerusform>Ya se hicieron %n charlas. Las que siguen en el programa nuevo, con el mismo título y quién habla, conservan lo hecho; las otras pierden su grabación, sus permisos y sus contactos. Si te equivocás, queda «Deshacer».</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+164"/>
         <source>%n min</source>
         <translation>
             <numerusform>%n min</numerusform>
@@ -508,7 +516,15 @@
 <context>
     <name>Conferencias</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+212"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+122"/>
+        <source>Lleva %n minuto(s). Si vuelve a pendiente, se pierde dónde empezó en la grabación y su reloj arranca de nuevo al empezarla.</source>
+        <translation>
+            <numerusform>Lleva %n minuto. Si vuelve a pendiente, se pierde dónde empezó en la grabación y su reloj arranca de nuevo al empezarla.</numerusform>
+            <numerusform>Lleva %n minutos. Si vuelve a pendiente, se pierde dónde empezó en la grabación y su reloj arranca de nuevo al empezarla.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+150"/>
         <source>Separando %n video(s). Se ven en «Terminar».</source>
         <translation>
             <numerusform>Separando %n video. Se ven en «Terminar».</numerusform>
@@ -948,7 +964,7 @@
 <context>
     <name>LlamarNombres</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/LlamarNombres.qml" line="+231"/>
+        <location filename="../src/app/qml/interfaces/trabajo/LlamarNombres.qml" line="+242"/>
         <source>La fila está abierta en %n teléfono.</source>
         <translation>
             <numerusform>La fila está abierta en %n teléfono.</numerusform>
@@ -2685,7 +2701,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1168"/>
+        <location line="+1178"/>
         <source>%n minuto, más o menos</source>
         <translation>
             <numerusform>%n minuto, más o menos</numerusform>
@@ -2704,7 +2720,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/guest</name>
     <message numerus="yes">
-        <location line="-1064"/>
+        <location line="-1074"/>
         <source>Hay %n persona antes que vos.</source>
         <translation>
             <numerusform>Hay %n persona antes que vos.</numerusform>
@@ -2723,7 +2739,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/publico</name>
     <message numerus="yes">
-        <location line="+636"/>
+        <location line="+646"/>
         <source>%n voto</source>
         <translation>
             <numerusform>%n voto</numerusform>

@@ -216,10 +216,11 @@ def test_lo_que_ya_no_va_se_aparta(tmp_path):
 
 
 @pytest.mark.skipif(not FF or os.name == "nt", reason="sin ffmpeg, o sin cortar de golpe")
-def test_el_tramo_que_corto_la_luz_se_lee_igual(tmp_path):
+def test_el_tramo_que_corto_la_luz_se_lee_igual(tmp_path, monkeypatch):
     sys.path.insert(0, str(AQUI.parents[3] / "src/plugins/sdk"))
     os.environ.setdefault("BA_PLUGIN_DATOS", str(tmp_path / "datos"))
     # Por su ruta: hay otros plugin.py, y uno que arranca al importarse cierra las pruebas.
+    monkeypatch.setitem(sys.modules, "cortes", cortes)  # y otro complemento con un cortes.py
     ficha = importlib.util.spec_from_file_location("recortes_plugin", AQUI / "plugin.py")
     p = importlib.util.module_from_spec(ficha)
     ficha.loader.exec_module(p)
