@@ -38,7 +38,7 @@ class WebEventoViewModel : public QObject {
         if (!e.isEmpty() && !::ba::app::CapturaError::tomar(e)) emit notify(e, "error");
     }
     void avisarError(const std::string& e) { avisarError(QString::fromStdString(e)); }
-    /// {hay, carpeta, paginas:[{pagina, nombre, existe}], sitio:{titulo, bajada, color, fondo,
+    /// {hay, propia (esta versión trae su página: es una sola), carpeta, paginas:[{pagina, nombre, existe}], sitio:{titulo, bajada, color, fondo,
     /// subdominio, barra, direccion_al_iniciar}, aviso}.
     Q_PROPERTY(QVariantMap web READ web NOTIFY webChanged)
 
@@ -67,7 +67,8 @@ class WebEventoViewModel : public QObject {
     /// Deja una imagen en Web/ para la página (el logo de un auspiciante, una foto), en el fondo.
     /// `archivo`: la URL del FileDialog o una ruta; `nombre`: la base, sin extensión
     /// («auspiciante-a1»), que reemplaza a la anterior. Contesta con imagenWebLista.
-    Q_INVOKABLE void subirImagenWeb(const QString& archivo, const QString& nombre);
+    /// `lado`: el mayor de la que queda; 0, el de la página (1200). Una foto para una tele, 1920.
+    Q_INVOKABLE void subirImagenWeb(const QString& archivo, const QString& nombre, int lado = 0);
     /// Guarda la página en una carpeta nueva adentro de `destino` (la URL del FolderDialog o una
     /// ruta), para subirla a cualquier hosting: lo que ve cualquiera, nunca lo que pide la clave
     /// (evento/ExportarWeb.hpp). En el fondo; contesta con webExportada.

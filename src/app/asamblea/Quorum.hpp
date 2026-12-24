@@ -6,9 +6,14 @@
 // (consulta, no vinculante).
 //
 //   quórum: {miembros, minimo: "mitad_mas_uno" | n}
-//   mayoría de fábrica: simple | absoluta | dos_tercios_presentes | dos_tercios_miembros
+//   mayoría de fábrica: simple | absoluta | absoluta_miembros |
+//            dos_tercios_presentes | dos_tercios_miembros | tres_cuartos_presentes |
+//            tres_cuartos_miembros
 //   resultado oficial: {punto?, asunto, afirmativos, negativos, abstenciones,
-//                       presentes, mayoria, aprobado, nominal?: [{nombre, voto}]}
+//                       presentes, mayoria, aprobado, nominal?: [{nombre, voto}],
+//                       metodo?, desempate?, reservada?, anulada?: motivo}
+//
+// Uno mal cargado no se borra: se ANULA con su motivo, y en el acta quedan los dos.
 //
 // Config/quorum.json (reglas) y Config/votaciones-oficiales.json (la sesión).
 #pragma once
@@ -57,12 +62,20 @@ class Quorum : public QObject {
     json estado() const;
     /// Cuántos votos afirmativos hacen falta con esta mayoría.
     static int necesarios(const std::string& mayoria, int votantes, int presentes, int miembros);
+    static bool existeMayoria(const std::string& mayoria);
+    /// ¿Se cuenta sobre todos los miembros del cuerpo? (hace falta saber cuántos son)
+    static bool deLosMiembros(const std::string& mayoria);
     /// El nombre de una mayoría, para el acta y los informes (en el idioma del evento).
     static std::string nombreMayoria(const std::string& mayoria);
-    /// Carga un resultado oficial: {asunto, afirmativos, negativos, abstenciones, presentes?, mayoria?, punto?, nominal?}
+    /// Carga un resultado oficial: {asunto, afirmativos, negativos, abstenciones, presentes?, mayoria?, punto?, nominal?,
+    /// metodo?, desempate? (afirmativo | negativo: el voto de quien preside en un empate), reservada?}
     /// o {csv}: «nombre;voto» por línea (afirmativo|negativo|abstención|ausente). Devuelve el resultado o {error}.
     json cargarOficial(const json& r);
     json oficiales() const { return oficiales_; }
+    /// Los que valen y se pueden mostrar: sin los anulados ni los de una sesión reservada.
+    json publicos() const;
+    /// Deja sin efecto el resultado `cual` (1 = el primero), con su motivo. "" o el error.
+    std::string anular(int cual, const std::string& motivo);
     void limpiarOficiales();
     /// El anexo del acta: quórum y votaciones oficiales (markdown).
     std::string anexoActa() const;
@@ -75,10 +88,14 @@ class Quorum : public QObject {
                                         const QString& mayoria);
     Q_INVOKABLE bool cargarCsvUi(const QString& asunto, const QString& csv, const QString& mayoria);
 
+    Q_INVOKABLE bool anularUi(int cual, const QString& motivo) { return sinError(anular(cual, motivo.toStdString())); }
+
    signals:
     /// Para el operador (ya traducido): los errores de las acciones de la interfaz.
     void notify(const QString& texto, const QString& tipo);
     void cambio();
+    /// Se cargó, se anuló o se limpió un resultado oficial.
+    void oficialesCambio();
 
    private:
     void guardar() const;

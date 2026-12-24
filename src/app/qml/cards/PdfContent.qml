@@ -55,7 +55,7 @@ Item {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("No hay ninguna fuente PDF en las escenas. Armá una escena para mostrar PDF: se elige el documento acá y se pasan las páginas.")
+            text: qsTr("Elegí un documento para mostrarlo: acá vas a pasar sus páginas.")
             color: Theme.textFaint; font.pixelSize: 12
         }
         GlassButton {
@@ -92,7 +92,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 92
-                    radius: 10
+                    radius: Theme.redondeo(10)
                     color: Theme.velo(0.05)
                     border.color: Theme.glassBorder
                     ColumnLayout {
@@ -206,7 +206,7 @@ Item {
                 width: parent.width - 20
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Sin PDF en la documentación del evento: agregalos en Guion del evento → Documentos, o usá «Otro PDF…».")
+                text: qsTr("Todavía no hay ningún PDF cargado en Documentos. Podés elegir uno ahora con «Otro PDF…».")
                 color: Theme.textFaint; font.pixelSize: 11
             }
             delegate: Rectangle {
@@ -214,7 +214,7 @@ Item {
                 readonly property bool actual: !!tarjeta.f && tarjeta.f.documento === modelData.id
                 width: Math.min(130, lista.height * 0.72)
                 height: lista.height
-                radius: 8
+                radius: Theme.redondeo(8)
                 color: actual ? Qt.alpha(Theme.accent, 0.18) : (dma.containsMouse ? Theme.velo(0.08) : Theme.velo(0.04))
                 border.color: actual ? Theme.accent : Theme.glassBorder
                 ColumnLayout {
@@ -224,7 +224,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 3
-                        color: "white"
+                        color: Theme.textoEnVideo
                         clip: true
                         Image {
                             anchors.fill: parent

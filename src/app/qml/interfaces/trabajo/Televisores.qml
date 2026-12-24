@@ -35,8 +35,8 @@ Bloque {
                 spacing: 8
                 Rectangle { // el televisor
                     Layout.fillWidth: true; Layout.fillHeight: true
-                    radius: 10
-                    color: "#17181a"
+                    radius: Theme.redondeo(10)
+                    color: Theme.cajaDeVideo
                     border { width: tele.prendida ? 3 : 0; color: Theme.destacado }
                     Text {
                         anchors { fill: parent; margins: 14 }

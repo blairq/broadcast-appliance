@@ -122,7 +122,9 @@ struct SalidaAire {
     std::string alAire;  ///< la escena al aire
     std::string armada;  ///< la escena en su PREVIEW (ver BroadcastEngine::armar)
     DskSalida dsk[4];
-    bool ftb = false, ftbAudio = false, placa = false;
+    bool ftb = false, ftbAudio = false, placa = false, placaAudio = false;
+    /// El negro o la placa bajaron el audio del programa.
+    bool callada() const { return ftbAudio || placaAudio; }
     std::string placaTexto, placaImagen;
     /// El volumen y el mute de cada fuente en su mezcla (la por omisión usa los de la fuente:
     /// estos quedan vacíos).
@@ -166,6 +168,7 @@ struct SalidaEmision {
 
     std::string id;
     bool emisor = false;
+    bool tapada = false; ///< su programa está en negro (EmisionSalidas::tapar)
     std::unique_ptr<motor::Transmision> stream;
     std::map<std::string, Extra> extras;
     std::unique_ptr<motor::Grabacion> rec, recCopia;

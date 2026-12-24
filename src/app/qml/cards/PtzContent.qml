@@ -97,7 +97,7 @@ Item {
             spacing: 6
             Rectangle {
                 Layout.fillWidth: true
-                height: 28; radius: 10
+                height: 28; radius: Theme.redondeo(10)
                 color: Theme.hueco(0.35); border.color: Theme.velo(0.15)
                 Text {
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }

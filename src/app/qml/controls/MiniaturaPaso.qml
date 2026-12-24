@@ -22,7 +22,7 @@ Rectangle {
     readonly property var conGraficos: mini && mini.paso && fuente !== "programa" && Studio.linea
                                        ? Studio.linea.conGraficos[mini.paso] : undefined
     radius: 4
-    color: "#000000"
+    color: Theme.cajaDeVideo
     clip: true
 
     VideoItem {
@@ -62,7 +62,7 @@ Rectangle {
         color: Theme.textoEnVideo
         font.pixelSize: 9
         style: Text.Outline
-        styleColor: "#000000"
+        styleColor: Theme.cajaDeVideo
     }
 
     // Solo se fotografía lo que se ve: el ListView crea y destruye las cajas al desplazar

@@ -126,7 +126,8 @@ GSubprocess* abrirCamaras(const char* yo, int base) {
     g_filter_input_stream_set_close_base_stream(G_FILTER_INPUT_STREAM(sale), FALSE); // si no, un aviso suyo la mata (SIGPIPE)
     bool listas = false;
     while (char* linea = g_data_input_stream_read_line(sale, nullptr, nullptr, nullptr)) {
-        listas = std::string(linea) == "listo";
+        // En Windows el fin de línea es \r\n: sin sacar el \r nunca era «listo» y esto esperaba para siempre.
+        listas = std::string(g_strchomp(linea)) == "listo";
         g_free(linea);
         if (listas) break;
     }

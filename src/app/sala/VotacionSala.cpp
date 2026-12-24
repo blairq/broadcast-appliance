@@ -11,7 +11,8 @@ VotacionSala::VotacionSala(ConferenceClient& sala, Votantes votantes, Evento eve
     : sala_(sala), votantes_(std::move(votantes)), evento_(std::move(evento)) {}
 
 std::string VotacionSala::abrir(const std::string& pregunta, const std::vector<std::string>& opcionesPedidas,
-                                const std::string& modo, bool secreta, bool enVivo, Listo listo) {
+                                const std::string& modo, bool secreta, bool enVivo, Listo listo,
+                                const nlohmann::json& regla) {
     nlohmann::json opciones = nlohmann::json::array();
     for (const std::string& o : opcionesPedidas) {
         std::string t = o;
@@ -27,29 +28,56 @@ std::string VotacionSala::abrir(const std::string& pregunta, const std::vector<s
                           {"modo", modo},      {"secreta", secreta},   {"enVivo", enVivo}};
     if (evento_) cuerpo["evento"] = evento_();
     if (modo == "formal") {
-        const auto v = votantes_ ? votantes_() : std::nullopt;
+        const auto v = votantes();
         if (!v) return ba::i18n::traducir("sala", "Una votación formal necesita el padrón, y el padrón vive en el evento: abrí uno.");
-        if (v->habilitados.empty())
+        if (v->value("habilitados", nlohmann::json::array()).empty())
             return ba::i18n::traducir("sala", "No hay nadie con derecho a voto y presente en el padrón (hace falta «vota» y "
                                               "estado «llegó»). Una votación formal donde nadie puede votar da un resultado "
                                               "que parece válido.");
-        nlohmann::json hs = nlohmann::json::array();
-        for (const auto& h : v->habilitados) hs.push_back({{"codigo", h.codigo}, {"nombre", h.nombre}});
-        cuerpo["habilitados"] = hs;
-        cuerpo["podian"] = v->podian;
+        cuerpo.update(*v);
+        cuerpo["vinculante"] = !regla.is_object() || regla.value("vinculante", true);
+        cuerpo["regla"] = regla.is_object() ? regla : nlohmann::json::object();
     }
-    pedir(sala_, "POST", "/api/v1/votacion", cuerpo, std::move(listo));
+    pedir(sala_, "POST", "/api/v1/votacion", cuerpo, mirando(std::move(listo)));
     return {};
 }
 
-void VotacionSala::cerrar(Listo listo) { pedir(sala_, "POST", "/api/v1/votacion", {{"accion", "cerrar"}}, std::move(listo)); }
+std::optional<nlohmann::json> VotacionSala::votantes() const {
+    if (miembros_)
+        if (auto m = miembros_()) return m;
+    return votantes_ ? votantes_() : std::nullopt;
+}
+
+VotacionSala::Listo VotacionSala::mirando(Listo listo) {
+    return [formal = formalAbierta_, alCerrar = alCerrar_, alVotar = alVotar_, listo = std::move(listo)](const std::string& err, const nlohmann::json& r) {
+        if (err.empty() && r.is_object() && r.contains("votacion") && r["votacion"].is_object()) {
+            const nlohmann::json& v = r["votacion"];
+            *formal = v.value("abierta", false) && v.value("modo", std::string()) == "formal";
+            if (v.value("hubo", false) && v.value("modo", std::string()) == "formal" && v.value("vinculante", false))
+                if (const auto& f = v.value("abierta", false) ? *alVotar : *alCerrar; f) f(v);
+        }
+        if (listo) listo(err, r);
+    };
+}
+
+void VotacionSala::padronCambio(Listo listo) {
+    if (!*formalAbierta_) return;
+    const auto v = votantes();
+    if (!v) return;
+    nlohmann::json cuerpo = *v;
+    cuerpo["accion"] = "habilitados";
+    if (evento_) cuerpo["evento"] = evento_();
+    pedir(sala_, "POST", "/api/v1/votacion", cuerpo, mirando(std::move(listo)));
+}
+
+void VotacionSala::cerrar(Listo listo) { pedir(sala_, "POST", "/api/v1/votacion", {{"accion", "cerrar"}}, mirando(std::move(listo))); }
 
 void VotacionSala::setEnVivo(bool si, Listo listo) {
-    pedir(sala_, "POST", "/api/v1/votacion", {{"accion", "en_vivo"}, {"si", si}}, std::move(listo));
+    pedir(sala_, "POST", "/api/v1/votacion", {{"accion", "en_vivo"}, {"si", si}}, mirando(std::move(listo)));
 }
 
 void VotacionSala::ver(bool historial, Listo listo) {
-    pedir(sala_, "GET", historial ? "/api/v1/votacion?historial=1" : "/api/v1/votacion", {}, std::move(listo));
+    pedir(sala_, "GET", historial ? "/api/v1/votacion?historial=1" : "/api/v1/votacion", {}, mirando(std::move(listo)));
 }
 
 } // namespace ba::app::sala

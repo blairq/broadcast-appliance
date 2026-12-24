@@ -83,9 +83,10 @@ class PublicoViewModel : public QObject {
     /// o dicha a viva voz).
     Q_INVOKABLE void sumar(const QString& texto, const QString& nombre, const QString& deDonde);
 
-    /// Abre una votación (las reglas y quién vota son del modelo: sala::VotacionSala).
+    /// Abre una votación (las reglas y quién vota son del modelo: sala::VotacionSala). `regla`:
+    /// con qué se decide, la del asunto de la asamblea (oficio/Acreditacion); va al acta.
     Q_INVOKABLE void abrirVotacion(const QString& pregunta, const QStringList& opciones, const QString& modo,
-                                   bool secreta, bool enVivo);
+                                   bool secreta, bool enVivo, const QVariantMap& regla = {});
     /// La votación de la sala (modelo); la pone quien arma los view models.
     void setVotacion(sala::VotacionSala* v) { votacionSala_ = v; }
     /// La cola de preguntas de la sala (modelo).

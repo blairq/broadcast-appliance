@@ -80,7 +80,7 @@ Panel {
             visible: !!p.herramienta && !Theme.web
             Layout.fillWidth: true
             implicitHeight: filaPropuesta.implicitHeight + 16
-            radius: 10
+            radius: Theme.redondeo(10)
             color: Qt.alpha(Theme.accent, 0.10)
             border.color: Qt.alpha(Theme.accent, 0.45)
             ColumnLayout {
@@ -99,7 +99,7 @@ Panel {
                     Layout.fillWidth: true
                     visible: text !== ""
                     wrapMode: Text.WordWrap
-                    color: Theme.text; font { pixelSize: 12; family: "Menlo" }
+                    color: Theme.text; font { pixelSize: 12; family: Theme.mono }
                     text: propuesta.p.resumen || ""
                 }
                 Text {
@@ -206,7 +206,7 @@ Panel {
                 visible: parent.abierta
                 Layout.fillWidth: true
                 implicitHeight: respuesta.implicitHeight + 12
-                radius: 6
+                radius: Theme.redondeo(6)
                 color: Theme.hueco(0.45)
                 Text {
                     id: respuesta

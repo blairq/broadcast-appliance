@@ -7,6 +7,7 @@
 //               empezar: qsTr("Empezar la clase"), seguir: qsTr("Siguiente"),
 //               principal: "avanzar",                       // o "lamina" o "repetir", o una función
 //               enVivo: false,                              // sin «Salir en vivo» en la cabecera
+//               grabar: false,                              // sin «Grabar», mientras no se esté grabando
 //               pedido: qsTr("Mostrá otro ejemplo") })      // el ejemplo del asistente
 //
 // `principal` puede ser una función que devuelve {texto, icono, activo, confirmar, hace, anterior}: qué dice
@@ -51,6 +52,19 @@ Rectangle {
 
     readonly property var propio: typeof dato.principal === "function" ? dato.principal() : null
     readonly property var volverLamina: dato.principal === "lamina" && hayAnterior ? { texto: qsTr("Lámina anterior"), hace: () => pasarLamina(-1) } : null
+    /// La jugada de nuevo, y después el botón para volver a lo que se veía.
+    readonly property bool repitiendo: Studio.currentScene === Studio.escenas.escenaRepeticion
+    property string antesDeRepetir: ""
+    readonly property var repeticion: repitiendo && antesDeRepetir !== ""
+            ? { texto: qsTr("Volver a %1").arg(antesDeRepetir), icono: "↩", hace: () => Studio.escenas.takeScene(antesDeRepetir) }
+            : { texto: dato.seguir, icono: "↺", hace: repetir }
+    function repetir() {
+        const r = Studio.emision.grabacion.replay
+        if (r && r.activa) { antesDeRepetir = Studio.currentScene; Studio.escenas.repetirAlAireUi(); return }
+        ventana.confirm({ title: qsTr("¿Prender la repetición?"),
+                          text: qsTr("Está apagada. Prendida, el programa guarda siempre los últimos 15 segundos para volver a mostrarlos. Sirve desde la próxima jugada."),
+                          accept: qsTr("Prender"), reject: qsTr("Cancelar"), action: () => Studio.settings.setValue("record.replay", 15) })
+    }
     /// Lo que hace el botón principal ahora: {texto, icono, activo, confirmar, hace, anterior}.
     readonly property var principal: votando && centro === "Votacion"
             ? { texto: qsTr("Cerrar la votación"), icono: "✓", hace: () => Studio.publico.cerrarVotacion() }
@@ -58,7 +72,7 @@ Rectangle {
         : ventana.conGuion && !ventana.enMarcha
             ? { texto: dato.empezar, icono: "▶", hace: () => ventana.avanzar() }
         : dato.principal === "repetir"
-            ? { texto: dato.seguir, icono: "↺", hace: () => Studio.escenas.repetirUi() }
+            ? repeticion
         : dato.principal === "lamina" && faltaLamina
             ? { texto: dato.seguir, icono: "→", hace: () => pasarLamina(1), anterior: volverLamina }
             : { texto: qsTr("Siguiente"), icono: "→", hace: () => ventana.avanzar(), anterior: volverLamina,
@@ -71,7 +85,7 @@ Rectangle {
         const p = principal
         if (p.activo === false || !p.hace) return
         if (!p.confirmar) { p.hace(); return }
-        ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace })
+        ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace, peligro: p.peligro !== false })
     }
     /// Con el foco en un campo o en un botón, las teclas son de ellos.
     readonly property bool teclasLibres: {
@@ -102,7 +116,7 @@ Rectangle {
         property bool punto: false
         property bool late: false
         signal tocado()
-        implicitWidth: fila.implicitWidth + 30; implicitHeight: 42; radius: 21
+        implicitWidth: fila.implicitWidth + 30; implicitHeight: 42; radius: Theme.redondeo(21)
         color: fondo
         border { width: activeFocus ? 2 : 0; color: letra }
         activeFocusOnTab: true
@@ -146,9 +160,12 @@ Rectangle {
         spacing: 18
         Repeater {
             model: costado.piezas
-            delegate: Hueco { required property string modelData; pieza: modelData; Layout.fillHeight: modelData !== "Quorum"; Layout.preferredHeight: modelData === "Quorum" ? -1 : 100 }
+            delegate: Hueco { required property string modelData; pieza: modelData; Layout.fillHeight: modelData !== "Quorum"; Layout.preferredHeight: modelData === "Quorum" ? -1 : 100 * (item && item.peso || 1) }
         }
     }
+    /// Si el público no está viendo la escena: qué ve.
+    readonly property string tapado: Studio.salidas.placa.placa ? qsTr("El público ve la placa, no la escena")
+                                   : Studio.salidas.placa.ftb ? qsTr("El público ve la pantalla en negro") : ""
     readonly property var titulos: Object.assign({
         Momentos: qsTr("Momentos"), Escenas: qsTr("Escenas"), Remotos: qsTr("A distancia"), Preguntas: qsTr("Preguntas"),
         Orden: qsTr("Orden del día"), Palabra: qsTr("Piden la palabra"), Marcador: qsTr("Marcador"), Laminas: qsTr("Láminas"),
@@ -176,7 +193,8 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true; elide: Text.ElideRight
                     visible: text !== ""
-                    text: tr.ventana.enMarcha && tr.ventana.corridaVm.siguiente.texto ? qsTr("Sigue: %1").arg(tr.ventana.corridaVm.siguiente.texto)
+                    text: tr.tapado !== "" ? tr.tapado
+                          : tr.ventana.enMarcha && tr.ventana.corridaVm.siguiente.texto ? qsTr("Sigue: %1").arg(tr.ventana.corridaVm.siguiente.texto)
                           : Studio.currentScene !== "" ? qsTr("Se ve: %1").arg(Studio.currentScene) : ""
                     color: tr.c.sobrePrincipal; opacity: 0.85; font { family: Theme.font; pixelSize: 14 }
                 }
@@ -184,6 +202,7 @@ Rectangle {
             EnCabecera { objectName: "trabajo:preparar"; texto: qsTr("Preparar"); onTocado: tr.irPreparar() }
             EnCabecera {
                 objectName: "trabajo:grabar"
+                visible: tr.dato.grabar !== false || tr.aire.recording
                 texto: tr.aire.recording ? qsTr("Graba %1").arg(Theme.cronometro(tr.aire.grabaDesdeMs, Reloj.ahora)) : qsTr("Grabar")
                 punto: true; late: tr.aire.recording
                 onTocado: tr.ventana.pedirGrabar()
@@ -258,15 +277,15 @@ Rectangle {
     Component {
         id: programa
         Rectangle {
-            radius: 18
-            color: "#000000"
+            radius: Theme.redondeo(18)
+            color: Theme.cajaDeVideo
             VideoItem { anchors { fill: parent; margins: 6 } source: Studio.salidas.claveProgramaActiva || "program" }
         }
     }
     Component {
         id: recinto
         Rectangle {
-            radius: 18
+            radius: Theme.redondeo(18)
             color: Theme.panel
             border.color: Theme.glassBorder
             Flickable {
@@ -299,7 +318,7 @@ Rectangle {
             Rectangle {
                 visible: !!tr.agente
                 Layout.fillWidth: true
-                implicitHeight: 54; radius: 16
+                implicitHeight: 54; radius: Theme.redondeo(16)
                 color: Theme.panel
                 border { width: pedido.activeFocus ? 2 : 1; color: pedido.activeFocus ? Theme.text : Theme.glassBorder }
                 RowLayout {
@@ -323,14 +342,14 @@ Rectangle {
             GlassButton {
                 objectName: "trabajo:anterior"
                 visible: !!tr.principal.anterior
-                implicitHeight: 54; radius: 16; letra: 15
+                implicitHeight: 54; radius: Theme.redondeo(16); letra: 15
                 icon: "←"; text: tr.principal.anterior ? tr.principal.anterior.texto : ""
                 onClicked: tr.principal.anterior.hace()
             }
             GlassButton {
                 objectName: "trabajo:principal"
                 enabled: tr.principal.activo !== false
-                implicitHeight: 54; radius: 16; letra: 17; aire: 56
+                implicitHeight: 54; radius: Theme.redondeo(16); letra: 17; aire: 56
                 Layout.minimumWidth: 200
                 active: true
                 activeColor: tr.c.acento

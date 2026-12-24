@@ -1,8 +1,74 @@
-// La ventana de una charla, un panel, un webinar o un lanzamiento con público.
-// Solo los pasos: la ventana es Guiada.qml.
+// La ventana de un congreso, una charla, un panel, un webinar o un lanzamiento con público.
+// Los pasos y el botón principal: la ventana es Guiada.qml y la agenda, oficio/Agenda.cpp.
 import QtQuick
+import BA
 
 Guiada {
+    id: ventana
+    readonly property var agenda: Studio.oficio.vista.privado || ({})
+    readonly property var enCurso: agenda.enCurso || null
+    function charla(id) { return (agenda.charlas || []).find(c => c.id === id) || null }
+    function hacer(accion, datos) {
+        const e = Studio.oficio.hacer(accion, datos)
+        if (e) Studio.notify(e, "error")
+    }
+    /// Con el vivo andando, la imagen acompaña a la agenda: en la pausa va la escena del programa, si
+    /// se la creó, o la placa con la hora de volver; al empezar una charla se vuelve a lo de antes.
+    /// Nadie habla diez minutos detrás de una placa.
+    readonly property string escenaPrograma: qsTr("Programa") // el nombre con que la crea trabajo/EnLaImagen
+    property string antesDeLaPausa: ""
+    function empezarLa(c) {
+        hacer("empezar", { id: c.id })
+        if (!Studio.aire.transmitiendo) return
+        if (c.tipo !== "pausa") {
+            if (Studio.salidas.placa.placa) Studio.salidas.placaUi(false, "", "", 600)
+            if (antesDeLaPausa !== "" && Studio.currentScene === escenaPrograma) Studio.escenas.takeScene(antesDeLaPausa)
+            antesDeLaPausa = ""
+            return
+        }
+        if (escenas.includes(escenaPrograma)) {
+            if (Studio.currentScene !== escenaPrograma) { antesDeLaPausa = Studio.currentScene; Studio.escenas.takeScene(escenaPrograma) }
+            Studio.notify(qsTr("El programa tapa la imagen, no el sonido: cerrá los micrófonos."), "info")
+            return
+        }
+        const fila = (agenda.charlas || []).filter(x => x.dia === c.dia && x.sala === c.sala && x.estado !== "cancelada")
+        const despues = fila[fila.findIndex(x => x.id === c.id) + 1]
+        Studio.salidas.placaUi(true, despues ? qsTr("Volvemos a las %1").arg(despues.horaEstimada) : qsTr("Pausa"), "", 600)
+        Studio.notify(qsTr("La placa tapa la imagen, no el sonido: cerrá los micrófonos."), "info")
+    }
+    // La cartelera (plugins/cartelera) toma el tema de la ventana, salvo que se le elija uno.
+    readonly property string temaDeLaCartelera: (agenda.pantalla || {}).temaVentana || ""
+    function avisarTema() { if (tema && (agenda.charlas || []).length > 0 && temaDeLaCartelera !== tema.id) hacer("pantalla", { temaVentana: tema.id, sinDeshacer: true }) }
+    onTemaChanged: avisarTema()
+    onAgendaChanged: avisarTema()
+    /// La escena que ve el público, para contar solo los logos: al aire o grabando, y sin una placa encima.
+    readonly property string escenaVista: (Studio.aire.transmitiendo || Studio.aire.recording) && !Studio.salidas.placa.placa ? Studio.currentScene : ""
+    readonly property string escenasConLogo: (agenda.auspiciantes || []).map(a => a.escena || "").join("|")
+    function contarLogos() { if (escenasConLogo.replace(/\|/g, "") !== "") hacer("auspicio_escena", { escena: escenaVista, sinDeshacer: true }) }
+    onEscenaVistaChanged: contarLogos()
+    onEscenasConLogoChanged: contarLogos()
+    /// Empezar la que sigue o terminar la que está. Terminar antes de tiempo se pregunta: la barra
+    /// espaciadora hace lo mismo que el botón.
+    function botonPrincipal() {
+        const actual = enCurso && enCurso.actual ? charla(enCurso.actual) : null
+        if (actual) {
+            const quedan = Math.floor((actual.terminaMs - Reloj.ahora) / 60000)
+            return { texto: actual.tipo === "pausa" ? qsTr("Terminar la pausa") : qsTr("Terminar la charla"), icono: "■", activo: true,
+                     confirmar: quedan >= 2 ? qsTr("¿Terminar «%1»? Le quedan %2 minutos.").arg(actual.titulo).arg(quedan) : "",
+                     hace: () => hacer("terminar", { id: actual.id }) }
+        }
+        const sigue = enCurso && enCurso.sigue ? charla(enCurso.sigue) : null
+        if (sigue)
+            return { texto: sigue.tipo === "pausa" ? qsTr("Empezar la pausa") : qsTr("Empezar la charla que sigue"), icono: "▶", activo: true,
+                     confirmar: sigue.inicioMs - Reloj.ahora > 15 * 60000 ? qsTr("«%1» está anunciada a las %2. ¿Empezarla ahora?").arg(sigue.titulo).arg(sigue.hora) : "",
+                     hace: () => empezarLa(sigue) }
+        // Sin programa cargado (un webinar de una sola persona), el guion.
+        return { texto: conGuion && !enMarcha ? qsTr("Empezar el evento") : qsTr("Siguiente"), icono: "→", activo: true, confirmar: "", hace: () => avanzar() }
+    }
+    transmision: ({
+        titulo: (Array.from(Studio.configuraciones.lista).find(p => p.activa) || { nombre: "" }).nombre,
+        espera: qsTr("Ya empezamos"), conEspera: true, grabar: true
+    })
     inicio: ({
         arte: "Conferencias", ancha: false, letra: "Sora-Bold", texto: "Sora",
         temas: [
@@ -31,44 +97,56 @@ Guiada {
         }
     })
     trabajo: ({
-        centro: ["Programa"], abajo: "Escenas", derecha: ["Preguntas", "Laminas"],
-        titulos: { Preguntas: qsTr("Preguntas del público") },
-        empezar: qsTr("Empezar el evento"), seguir: qsTr("Siguiente lámina"), principal: "lamina",
+        izquierda: ["Agenda"], centro: ["Programa"], abajo: "Escenas", derecha: ["Laminas", "Preguntas"],
+        titulos: { Agenda: qsTr("Agenda"), Preguntas: qsTr("Preguntas del público") },
+        empezar: qsTr("Empezar el evento"), seguir: qsTr("Siguiente"), principal: ventana.botonPrincipal,
         pedido: qsTr("Avisale al orador que le quedan 5 minutos")
     })
     pasos: [
         { titulo: qsTr("Preparar"),
-          ayuda: qsTr("Creá el evento desde una plantilla y sumá las presentaciones."),
+          ayuda: qsTr("Cargá el programa y las presentaciones. Los horarios se corren solos cuando algo se atrasa."),
           piezas: [
-            [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus eventos"), ancho: 1 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Presentaciones y documentos"), ancho: 1 } ] ] },
+            [ { que: "trabajo:AgendaArmar", titulo: qsTr("Programa"), alto: 3 },
+              { que: "control:PanelDocumentos", titulo: qsTr("Presentaciones y documentos"), alto: 2 } ] ] },
         { titulo: qsTr("Difundir"),
-          ayuda: qsTr("Armá la página del evento con el programa y el enlace."),
+          ayuda: qsTr("Generá la página del evento, abrí la inscripción y pasá el enlace."),
           piezas: [
-            { que: "control:PanelEventoWeb", titulo: qsTr("Página del evento"), ancho: 1 } ] },
+            { que: "control:PanelEventoWeb", titulo: qsTr("Página del evento"), ancho: 3 },
+            [ { que: "trabajo:Auspiciantes", titulo: qsTr("Auspiciantes"), ancho: 2, alto: 1 },
+              { que: "trabajo:EnLaImagen", titulo: qsTr("El programa en la imagen"), ancho: 2, alto: 1 } ] ] },
         { titulo: qsTr("Oradores"),
-          ayuda: qsTr("Pasá el enlace a los que hablan a distancia y probá cómo se ven y se escuchan."),
+          ayuda: qsTr("Probá a cada uno antes de que le toque: cámara, sonido y láminas. Los que hablan a distancia entran con el enlace."),
           piezas: [
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ],
-            [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 1 },
-              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ] ] },
+            { que: "trabajo:Oradores", titulo: qsTr("Quién está listo"), ancho: 6 },
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 4 },
+              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 4 } ],
+            [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 6 },
+              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 6 },
+              { que: "trabajo:RelojOrador", titulo: qsTr("Reloj del orador"), ancho: 6, alto: 2 } ] ] },
+        { titulo: qsTr("Recibir"),
+          ayuda: qsTr("Marcá a quien llega. Al que no está en la lista lo podés anotar en el momento."),
+          piezas: [
+            { que: "trabajo:Puerta", titulo: qsTr("La puerta"), ancho: 3 },
+            { que: "trabajo:Papeles", titulo: qsTr("Credenciales y certificados"), ancho: 2 } ] },
         { titulo: qsTr("En vivo"),
-          ayuda: qsTr("Con «Siguiente» avanza el guion. Las láminas se pasan a la derecha."),
+          ayuda: qsTr("Empezá y terminá cada charla en la agenda: el reloj, la página y el nombre en pantalla la siguen."),
           piezas: [
+            { que: "trabajo:Agenda", titulo: qsTr("Agenda"), ancho: 2 },
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
             [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
-              { que: "tarjeta:Carrusel", titulo: qsTr("Láminas"), ancho: 2 } ] ] },
+              { que: "trabajo:Laminas", titulo: qsTr("Láminas"), ancho: 2 } ] ] },
         { titulo: qsTr("Preguntas"),
           ayuda: qsTr("Elegí qué pregunta se responde y mostrala en pantalla."),
           piezas: [
             { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-            { que: "control:PanelPreguntas", titulo: qsTr("Preguntas del público"), ancho: 2 } ] },
+            { que: "trabajo:Preguntas", titulo: qsTr("Preguntas del público"), ancho: 2 } ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la transmisión y la grabación."),
+          ayuda: qsTr("Cortá la transmisión y la grabación, separá el video de cada charla y publicalo."),
           piezas: [
-            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 },
-            { que: "control:PanelDocumentos", titulo: qsTr("Material para el público"), ancho: 2 } ] }
+            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 },
+              { que: "trabajo:Auspiciantes", titulo: qsTr("Cuánto se vio cada auspiciante"), ancho: 2 } ],
+            [ { que: "trabajo:Cortes", titulo: qsTr("El video de cada charla"), ancho: 3, alto: 3 },
+              { que: "trabajo:Papeles", titulo: qsTr("Credenciales y certificados"), ancho: 3, alto: 2 } ] ] }
     ]
 }

@@ -106,13 +106,18 @@ void WebEventoViewModel::leerSitio() {
                                {"existe", std::filesystem::exists(d / "cierre.html", ec)}});
         json sitio = evento::SitioWeb::leer(d, e).aJson();
         sitio["info"] = evento::leerFicha(d.parent_path());
+        // Una página que pide la clave hasta para el nombre no se guarda en una carpeta (evento/ExportarWeb).
+        const json conClave = evento::reglasPropias().value("con_clave", json::array());
+        const bool exportable = !sitio.value("privada", false) && std::find(conClave.begin(), conClave.end(), "nombre") == conClave.end();
         QMetaObject::invokeMethod(
             yo,
-            [yo, gen, hay, paginas, sitio, dir]() {
+            [yo, gen, hay, paginas, sitio, dir, exportable]() {
                 if (!yo || gen != yo->genSitio_) return;
                 const bool antes = yo->hayPortada_;
                 yo->hayPortada_ = hay;
                 yo->web_ = QVariantMap{{"hay", hay},
+                                       {"propia", evento::hayPaginaPropia()},
+                                       {"exportable", exportable},
                                        {"carpeta", dir},
                                        {"paginas", QJsonDocument::fromJson(QByteArray::fromStdString(paginas.dump())).array().toVariantList()},
                                        {"sitio", aMapa(sitio)},
@@ -226,14 +231,15 @@ QString WebEventoViewModel::escribirPaginaWeb(const QString& pagina, const QStri
     return {};
 }
 
-void WebEventoViewModel::subirImagenWeb(const QString& archivo, const QString& nombre) {
+void WebEventoViewModel::subirImagenWeb(const QString& archivo, const QString& nombre, int lado) {
     const auto contestar = [this, nombre](const QString& queda, const QString& error) {
         emit imagenWebLista({{"nombre", nombre}, {"archivo", queda}, {"error", error}});
     };
     if (!ab_.hay()) return contestar({}, QCoreApplication::translate("EventoViewModel", "No hay ningún evento abierto."));
     const QString ruta = archivo.startsWith("file:") ? QUrl(archivo).toLocalFile() : archivo;
-    fondo_.start([this, contestar, ruta, nombre, dir = carpetaWebAbs()]() {
-        const evento::ImagenWeb r = evento::guardarImagenWeb(ruta.toStdWString(), dir.toStdWString(), nombre.toStdString());
+    fondo_.start([this, contestar, ruta, nombre, lado, dir = carpetaWebAbs()]() {
+        const evento::ImagenWeb r = evento::guardarImagenWeb(ruta.toStdWString(), dir.toStdWString(), nombre.toStdString(),
+                                                               lado > 0 ? lado : evento::kLadoImagenWeb);
         QMetaObject::invokeMethod(this, [contestar, r]() { contestar(QString::fromStdString(r.archivo), QString::fromStdString(r.error)); },
                                   Qt::QueuedConnection);
     });

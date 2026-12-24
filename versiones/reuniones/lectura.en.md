@@ -16,6 +16,12 @@ speaking, the document and the topic, and keeps the recording for whoever could 
   meeting starts with what is still pending.
 - **Show the document, the group or whoever is speaking.** You switch with one click.
 - **Keep turns in order.** A speakers' list for when everyone wants to talk at once.
+- **Keep the current topic in view.** The topic, until what time and what comes next, inside the picture, with the theme and
+  text size you choose.
+- **Cover what must not be seen.** Computer notifications or a column of prices, by dragging over the picture.
+- **Add captions with one button.** What is said in the room appears as text for anyone who needs to read it.
+- **Know before you start that all is ready.** Microphone, camera, link and room to record, with what to do if
+  something is missing.
 - **Keep the recording on your own computer.** People who joined with the link can see it is being recorded.
 - **Give each meeting its own page.** Topics with their times, documents, decisions and everyone's tasks, only for
   people with the link. Whoever missed it catches up there.
@@ -34,8 +40,8 @@ speaking, the document and the topic, and keeps the recording for whoever could 
 | **Board** | Topics, documents and minutes |
 | **Present to a client** | Your screen and your camera |
 
-Your meetings appear on the start screen, ready to repeat. Five steps take you from the topics to the
-minutes: prepare, invite, test, meeting, finish.
+Your meetings appear on the start screen, ready to repeat. Six steps take you from the topics to the
+minutes: prepare, invite, test, show, meeting, finish.
 
 Four themes change the whole look with one click: Coral, Forest, Plum and Night.
 

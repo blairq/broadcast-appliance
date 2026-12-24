@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es" data-ev="publico">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{titulo}}</title>
+  <meta name="description" content="{{descripcion}}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{titulo}}" />
+  <meta property="og:description" content="{{descripcion}}" />
+  <link rel="stylesheet" href="/evento/_/oficio.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="/evento/_/propio/estilo.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <!-- La página del canal: una sola para antes, durante y después del vivo. Las secciones se llenan
+       solas con lo que se carga en el programa (pagina.js) y las que no tienen nada no se ven. Se
+       puede agregar contenido propio; lo que lleva data-caja o data-vivo se completa solo. -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/vivo.js" defer></script>
+  <script src="/evento/_/oficio.js" defer></script>
+  <script src="/evento/_/propio/pagina.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido" data-i18n="Saltar al contenido">Saltar al contenido</a>
+  <div class="aviso" data-vivo-si="aviso" data-vivo="aviso" hidden></div>
+
+  <header class="cabeza">
+    <h1 data-vivo="nombre">{{titulo}}</h1>
+    <p data-parte hidden><span data-caja="estado"></span></p>
+  </header>
+
+  <main id="contenido">
+    <section id="espera" class="espera" hidden><div data-caja="espera"></div></section>
+
+    <div class="mirar">
+      <section id="vivo" class="pantalla" data-vivo-si="vivos" hidden>
+        <h2 class="oculto-visual" data-i18n="El video">El video</h2>
+        <div data-vivo="reproductor"></div>
+        <nav class="plataformas" data-vivo="vivos" aria-label="Verlo en cada plataforma" data-i18n-aria-label="Verlo en cada plataforma"></nav>
+      </section>
+      <div class="al-lado">
+        <section id="ahora" hidden><div data-caja="ahora" aria-live="polite"></div></section>
+        <section id="juego" hidden><div data-caja="juego"></div></section>
+        <section id="meta" hidden><div data-caja="meta"></div></section>
+        <div class="botones" data-parte hidden><span data-caja="compartir"></span></div>
+      </div>
+    </div>
+
+    <section id="mejor" class="mejor" hidden>
+      <h2 data-i18n="Lo mejor de la noche">Lo mejor de la noche</h2>
+      <div data-caja="mejor"></div>
+    </section>
+
+    <section id="noche" class="noche" hidden>
+      <div data-caja="noche"></div>
+    </section>
+
+    <section id="preguntas" class="charla" data-vivo-si="preguntas-o-participar" hidden>
+      <h2 data-i18n="Preguntas">Preguntas</h2>
+      <ul class="preguntas" data-vivo="preguntas"></ul>
+      <p class="botones"><a class="boton" data-vivo-href="publico" hidden data-i18n="Mandar una pregunta">Mandar una pregunta</a></p>
+    </section>
+
+    <section id="proximos" hidden>
+      <h2 data-i18n="Los próximos vivos">Los próximos vivos</h2>
+      <div data-caja="proximos"></div>
+    </section>
+
+    <section id="avisos" hidden>
+      <h2 data-i18n="Del canal">Del canal</h2>
+      <div data-caja="avisos"></div>
+    </section>
+
+    <section id="anteriores" hidden>
+      <h2 data-i18n="Si te perdiste alguno">Si te perdiste alguno</h2>
+      <div data-caja="anteriores"></div>
+    </section>
+
+    <section id="redes" hidden>
+      <h2 data-i18n="Dónde más estamos">Dónde más estamos</h2>
+      <div data-caja="enlaces"></div>
+    </section>
+
+    <section id="colaborar" hidden>
+      <h2 data-i18n="Bancá el programa">Bancá el programa</h2>
+      <div data-caja="colaborar"></div>
+    </section>
+
+    <section id="auspiciantes" hidden>
+      <h2 data-i18n="Publicidad">Publicidad</h2>
+      <div data-caja="auspiciantes"></div>
+    </section>
+  </main>
+
+  <footer class="pie"><p data-i18n="Esta página se actualiza sola.">Esta página se actualiza sola.</p></footer>
+</body>
+</html>

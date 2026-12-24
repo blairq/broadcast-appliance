@@ -7,6 +7,8 @@ ColumnLayout {
     id: bloque
     property string titulo: ""
     property string dato: ""
+    /// Cuánto alto le toca en la columna, contra los demás.
+    property real peso: 1
     spacing: 10
     Layout.fillWidth: true
     RowLayout {

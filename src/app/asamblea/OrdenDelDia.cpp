@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "asamblea/OrdenDelDia.hpp"
+#include "asamblea/Quorum.hpp"
 #include "arranque/ArchivoConfig.hpp"
 #include "i18n/I18nTexto.hpp"
 
@@ -44,7 +45,8 @@ std::string mmss(std::int64_t seg) {
     return b;
 }
 
-const std::set<std::string> kEstados{"pendiente", "en_tratamiento", "votado", "comision", "retirado"};
+const std::set<std::string> kEstados{"pendiente", "en_tratamiento", "tratado", "votado", "comision", "retirado"};
+constexpr const char* kDatos[] = {"titulo", "expediente", "autor", "comision", "mayoria", "resumen"};
 } // namespace
 
 OrdenDelDia::OrdenDelDia(const fs::path& datos, control::BusEventos& bus, QObject* parent)
@@ -70,11 +72,13 @@ OrdenDelDia::OrdenDelDia(const fs::path& datos, control::BusEventos& bus, QObjec
     });
 }
 
+OrdenDelDia::~OrdenDelDia() { bus_.desuscribir(sub_); }
+
 void OrdenDelDia::cerrarTramo(std::int64_t ahora) {
     if (!enCurso_.is_object()) return;
     json t = enCurso_;
     t["hasta_ms"] = ahora;
-    if (ahora - t.value("desde_ms", ahora) >= 1000) tramos_.push_back(t);
+    if (!reserva_ && ahora - t.value("desde_ms", ahora) >= 1000) tramos_.push_back(t);
     enCurso_ = nullptr;
     guardar();
 }
@@ -112,6 +116,7 @@ std::string OrdenDelDia::cargar(const std::string& texto, int* cuantos) {
         if (l.empty()) continue;
         int n = 0;
         std::string expediente, titulo;
+        json extra = json::object();
         if (l.find(';') != std::string::npos) {
             std::vector<std::string> c;
             std::string x;
@@ -121,6 +126,10 @@ std::string OrdenDelDia::cargar(const std::string& texto, int* cuantos) {
                 n = std::stoi(c[0]);
                 expediente = c.size() > 2 ? c[1] : "";
                 titulo = c.size() > 2 ? c[2] : (c.size() > 1 ? c[1] : "");
+                if (c.size() > 3) extra["autor"] = c[3];
+                if (c.size() > 4) extra["comision"] = c[4];
+                if (c.size() > 5 && Quorum::existeMayoria(c[5])) extra["mayoria"] = c[5];
+                if (c.size() > 6) extra["resumen"] = c[6];
             } else {
                 // Encabezado de un CSV («n;expediente;titulo»): se saltea.
                 continue;
@@ -143,8 +152,16 @@ std::string OrdenDelDia::cargar(const std::string& texto, int* cuantos) {
         if (titulo.empty()) continue;
         if (n == 0) n = auto_n + 1;
         auto_n = n;
-        nuevos.push_back({{"n", n}, {"expediente", expediente}, {"titulo", titulo}, {"estado", "pendiente"},
-                          {"inicio_ms", 0}, {"fin_ms", 0}, {"resultado", ""}});
+        json p{{"n", n}, {"expediente", expediente}, {"titulo", titulo}, {"estado", "pendiente"},
+               {"inicio_ms", 0}, {"fin_ms", 0}, {"resultado", ""}};
+        // Volver a cargar la lista en plena sesión no borra lo que ya se trató.
+        for (const auto& v : puntos_)
+            if (v.value("n", 0) == n && v.value("titulo", std::string()) == titulo) {
+                p = v;
+                p["expediente"] = expediente;
+            }
+        p.update(extra);
+        nuevos.push_back(p);
     }
     if (nuevos.empty())
         return ba::i18n::traducir("asamblea", "no encontré puntos en el texto (una línea por punto: «1. Expte. 123/24 – Título»)");
@@ -154,27 +171,95 @@ std::string OrdenDelDia::cargar(const std::string& texto, int* cuantos) {
     return {};
 }
 
+void OrdenDelDia::reservar(bool reservada) {
+    if (reservada == reserva_) return;
+    // Quién habló y cuánto, durante la reserva, no va al acta: se corta ahí el tiempo del que hablaba.
+    if (enCurso_.is_object()) {
+        json sigue = enCurso_;
+        const std::int64_t ahora = ahoraMs();
+        cerrarTramo(ahora);
+        sigue["desde_ms"] = ahora;
+        enCurso_ = sigue;
+    }
+    reserva_ = reservada;
+    for (auto& p : puntos_) {
+        if (p.value("estado", std::string()) != "en_tratamiento") continue;
+        if (reservada) {
+            p["reservado"] = true;
+        } else if (p.value("reservado", false)) {
+            // Se lo sigue tratando a la vista de todos: vuelve a ser público, desde ahora.
+            p.erase("reservado");
+            if (p.contains("publico_ms")) p["publico_ms"] = ahoraMs();
+        }
+    }
+    publicar();
+}
+
+json OrdenDelDia::publicos(bool terminada) const {
+    json l = json::array();
+    for (json p : puntos_) {
+        if (p.contains("publico_ms")) p["inicio_ms"] = p["publico_ms"];
+        if (p.value("reservado", false)) {
+            p["inicio_ms"] = 0;
+            if (p.value("por_votacion", false)) {
+                p["estado"] = "votado";
+            } else {
+                p["estado"] = terminada ? "sin_decir" : "pendiente";
+                p["resultado"] = "";
+            }
+        } else if (p.value("resultado_reservado", false)) {
+            p["resultado"] = "";
+        }
+        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "fin_ms", "veces"}) p.erase(k);
+        l.push_back(std::move(p));
+    }
+    return l;
+}
+
 json OrdenDelDia::actual() const {
     for (const auto& p : puntos_)
         if (p.value("estado", std::string()) == "en_tratamiento") return p;
     return json::object();
 }
 
+json OrdenDelDia::actualPublico() const {
+    const json a = actual();
+    return a.value("reservado", false) ? json::object() : a;
+}
+
+void OrdenDelDia::dejar(json& p, std::int64_t ahora) {
+    p["fin_ms"] = ahora;
+    if (p.contains("veces") && !p["veces"].empty()) p["veces"].back()["hasta"] = ahora;
+}
+
 std::string OrdenDelDia::punto(int n, const std::string& estado, const std::string& resultado) {
-    if (!kEstados.count(estado)) return ba::i18n::traducir("asamblea", "estado: pendiente, en_tratamiento, votado, comision o retirado");
+    if (!kEstados.count(estado)) return ba::i18n::traducir("asamblea", "estado: pendiente, en_tratamiento, tratado, votado, comision o retirado");
     json* p = nullptr;
     for (auto& x : puntos_)
         if (x.value("n", 0) == n) p = &x;
     if (p == nullptr) return ba::i18n::llenar(ba::i18n::traducir("asamblea", "no hay un punto %1"), {std::to_string(n)});
     const std::int64_t ahora = ahoraMs();
     if (estado == "en_tratamiento") {
-        // Uno solo a la vez: el que estaba en tratamiento pasa a «votado» si nadie dijo otra cosa.
+        // Uno solo a la vez: el que estaba en tratamiento queda votado solo si hay un resultado.
         for (auto& x : puntos_)
             if (&x != p && x.value("estado", std::string()) == "en_tratamiento") {
-                x["estado"] = "votado";
-                x["fin_ms"] = ahora;
+                x["estado"] = x.value("resultado", std::string()).empty() ? "tratado" : "votado";
+                dejar(x, ahora);
             }
-        if (p->value("inicio_ms", 0LL) == 0) (*p)["inicio_ms"] = ahora;
+        if (p->value("estado", std::string()) != "en_tratamiento") {
+            (*p)["veces"].push_back({{"desde", ahora}, {"hasta", 0}});
+            (*p)["fin_ms"] = 0;
+        }
+        const bool primera = p->value("inicio_ms", 0LL) == 0;
+        if (primera) (*p)["inicio_ms"] = ahora;
+        if (reserva_) {
+            (*p)["reservado"] = true;
+            // El momento del video es el de cuando se trate en público, si pasa.
+            if (primera) (*p)["publico_ms"] = 0;
+        } else if (p->value("reservado", false)) {
+            p->erase("reservado");
+            if (p->contains("publico_ms")) (*p)["publico_ms"] = ahora;
+        }
         // El orador que está hablando sigue, pero desde acá su tiempo cuenta para este punto.
         if (enCurso_.is_object()) {
             json sigue = enCurso_;
@@ -184,10 +269,16 @@ std::string OrdenDelDia::punto(int n, const std::string& estado, const std::stri
             enCurso_ = sigue;
         }
     } else if (p->value("estado", std::string()) == "en_tratamiento") {
-        (*p)["fin_ms"] = ahora;
+        dejar(*p, ahora);
     }
     (*p)["estado"] = estado;
-    if (!resultado.empty()) (*p)["resultado"] = resultado;
+    // Lo que se decide en reserva sobre otro punto tampoco es público.
+    if (reserva_ && estado != "pendiente") (*p)["reservado"] = true;
+    if (!resultado.empty()) {
+        (*p)["resultado"] = resultado;
+        if (reserva_) (*p)["resultado_reservado"] = true;
+        else p->erase("resultado_reservado");
+    }
     publicar();
     return {};
 }
@@ -196,6 +287,58 @@ std::string OrdenDelDia::siguiente() {
     for (const auto& p : puntos_)
         if (p.value("estado", std::string()) == "pendiente") return punto(p.value("n", 0), "en_tratamiento", "");
     return ba::i18n::traducir("asamblea", "no quedan puntos pendientes");
+}
+
+std::string OrdenDelDia::editar(int n, const json& datos) {
+    if (const std::string m = datos.value("mayoria", std::string()); !m.empty() && !Quorum::existeMayoria(m))
+        return ba::i18n::traducir("asamblea", "mayoría desconocida");
+    json* p = nullptr;
+    int ultimo = 0;
+    for (auto& x : puntos_) {
+        ultimo = std::max(ultimo, x.value("n", 0));
+        if (x.value("n", 0) == n) p = &x;
+    }
+    if (n != 0 && p == nullptr) return ba::i18n::llenar(ba::i18n::traducir("asamblea", "no hay un punto %1"), {std::to_string(n)});
+    const std::string titulo = datos.value("titulo", p != nullptr ? p->value("titulo", std::string()) : std::string());
+    if (titulo.empty()) return ba::i18n::traducir("asamblea", "Falta el título del punto.");
+    if (p == nullptr) {
+        puntos_.push_back({{"n", ultimo + 1}, {"expediente", ""}, {"titulo", titulo}, {"estado", "pendiente"},
+                           {"inicio_ms", 0}, {"fin_ms", 0}, {"resultado", ""}});
+        p = &puntos_.back();
+    }
+    for (const char* k : kDatos)
+        if (datos.contains(k) && datos[k].is_string()) (*p)[k] = datos[k];
+    if (datos.contains("reservado") && datos["reservado"].is_boolean()) {
+        if (datos["reservado"].get<bool>()) {
+            (*p)["reservado"] = true;
+        } else {
+            p->erase("reservado");
+            p->erase("resultado_reservado");
+        }
+    }
+    publicar();
+    return {};
+}
+
+void OrdenDelDia::resultados(const std::map<int, std::string>& porPunto) {
+    bool cambio = false;
+    for (auto& p : puntos_) {
+        const auto r = porPunto.find(p.value("n", 0));
+        const std::string antes = p.value("resultado", std::string());
+        if (r != porPunto.end() && (antes != r->second || !p.value("por_votacion", false))) {
+            p["resultado"] = r->second;
+            p["por_votacion"] = true;
+            p.erase("resultado_reservado");
+            if (p.value("estado", std::string()) == "tratado") p["estado"] = "votado";
+            cambio = true;
+        } else if (r == porPunto.end() && p.value("por_votacion", false)) {
+            p["resultado"] = "";
+            p.erase("por_votacion");
+            if (p.value("estado", std::string()) == "votado") p["estado"] = "tratado";
+            cambio = true;
+        }
+    }
+    if (cambio) publicar();
 }
 
 json OrdenDelDia::tiemposPalabra(const json& remotos) const {
@@ -210,7 +353,7 @@ json OrdenDelDia::tiemposPalabra(const json& remotos) const {
         }
     };
     json todos = tramos_;
-    if (enCurso_.is_object()) {
+    if (enCurso_.is_object() && !reserva_) {
         json t = enCurso_;
         t["hasta_ms"] = ahoraMs();
         todos.push_back(t);
@@ -230,7 +373,9 @@ json OrdenDelDia::tiemposPalabra(const json& remotos) const {
 json OrdenDelDia::capitulos(std::int64_t recInicioMs) const {
     json out = json::array();
     for (const auto& p : puntos_) {
-        const std::int64_t ini = p.value("inicio_ms", 0LL);
+        // Van a la descripción del video: lo tratado en reserva no se nombra.
+        if (p.value("reservado", false)) continue;
+        const std::int64_t ini = p.value("publico_ms", p.value("inicio_ms", 0LL));
         if (ini <= 0 || ini < recInicioMs) continue;
         const std::int64_t seg = (ini - recInicioMs) / 1000;
         out.push_back({{"seg", seg}, {"marca", mmss(seg)},
@@ -262,18 +407,30 @@ std::string OrdenDelDia::anexoActa(const json& remotos) const {
             std::string dur = "—";
             const std::int64_t ini = p.value("inicio_ms", 0LL), fin = p.value("fin_ms", 0LL);
             if (ini > 0) {
-                const std::int64_t hasta = fin > 0 ? fin : ahoraMs();
-                dur = QDateTime::fromMSecsSinceEpoch(ini).toString("HH:mm").toStdString() + " (" + mmss((hasta - ini) / 1000) + ")";
+                std::int64_t total = 0;
+                for (const auto& v : p.value("veces", json::array({{{"desde", ini}, {"hasta", fin}}}))) {
+                    const std::int64_t hasta = v.value("hasta", 0LL);
+                    total += (hasta > 0 ? hasta : ahoraMs()) - v.value("desde", 0LL);
+                }
+                dur = QDateTime::fromMSecsSinceEpoch(ini).toString("HH:mm").toStdString() + " (" + mmss(total / 1000) + ")";
             }
             // El estado se guarda como clave; al acta va su etiqueta.
             std::string est = p.value("estado", std::string());
             if (est == "pendiente") est = traducirEvento("asamblea", "pendiente");
             else if (est == "en_tratamiento") est = traducirEvento("asamblea", "en tratamiento");
+            else if (est == "tratado") est = traducirEvento("asamblea", "tratado");
             else if (est == "votado") est = traducirEvento("asamblea", "votado");
             else if (est == "comision") est = traducirEvento("asamblea", "a comisión");
             else if (est == "retirado") est = traducirEvento("asamblea", "retirado");
+            std::string res = p.value("resultado", std::string());
+            // El acta es pública: de lo tratado en reserva va que se trató así, y el motivo ya está entre los hechos.
+            if (p.value("reservado", false) && !p.value("por_votacion", false)) {
+                est = traducirEvento("asamblea", "en sesión reservada");
+                dur = "—";
+                res.clear();
+            }
             t += "| " + std::to_string(p.value("n", 0)) + " | " + p.value("expediente", std::string()) + " | " +
-                 p.value("titulo", std::string()) + " | " + est + " | " + dur + " | " + p.value("resultado", std::string()) + " |\n";
+                 p.value("titulo", std::string()) + " | " + est + " | " + dur + " | " + res + " |\n";
         }
         t += "\n";
     }
@@ -303,12 +460,41 @@ void OrdenDelDia::limpiar() {
     publicar();
 }
 
+void OrdenDelDia::volverAlComienzo() {
+    for (auto& p : puntos_) {
+        p["estado"] = "pendiente";
+        p["inicio_ms"] = p["fin_ms"] = 0;
+        p["resultado"] = "";
+        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "veces"}) p.erase(k);
+    }
+    reserva_ = false;
+    tramos_ = json::array();
+    enCurso_ = nullptr;
+    publicar();
+}
+
+void OrdenDelDia::dejarSinTratar() {
+    json quedan = json::array();
+    for (auto& p : puntos_) {
+        const std::string e = p.value("estado", std::string());
+        if (e != "pendiente" && e != "en_tratamiento") continue;
+        p["n"] = quedan.size() + 1;
+        quedan.push_back(p);
+    }
+    puntos_ = std::move(quedan);
+    volverAlComienzo();
+}
+
 QVariantList OrdenDelDia::puntosUi() const { return aQv(puntos_).toList(); }
 QVariantMap OrdenDelDia::actualUi() const { return aQv(actual()).toMap(); }
 bool OrdenDelDia::cargarUi(const QString& texto) {
     int n = 0;
     const std::string e = cargar(texto.toStdString(), &n);
     return sinError(QString::fromStdString(e));
+}
+bool OrdenDelDia::editarUi(int n, const QVariantMap& datos) {
+    return sinError(QString::fromStdString(editar(
+        n, json::parse(QJsonDocument(QJsonObject::fromVariantMap(datos)).toJson(QJsonDocument::Compact).toStdString(), nullptr, false))));
 }
 QString OrdenDelDia::puntoUi(int n, const QString& estado, const QString& resultado) {
     return QString::fromStdString(punto(n, estado.toStdString(), resultado.toStdString()));

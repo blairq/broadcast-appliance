@@ -58,7 +58,7 @@
           ],
           "pantalla": "Inicio",
           "que": "Elegir una plantilla la primera vez, o repetir la de la semana pasada. Decir cómo le dicen ustedes: misa, culto, reunión, servicio.",
-          "toca": "«Empezar una celebración». Para repetir: «Preparar», «Duplicar» en la de la semana pasada y ponerle la fecha nueva.",
+          "toca": "«Empezar una celebración». Para repetir: «Preparar» y «Repetir y abrir». El nombre ya trae la fecha que sigue.",
           "resultado": "Un proyecto con sus cámaras, sus momentos y sus letras.",
           "comprueba": "Arriba de la pantalla de trabajo se lee el nombre con la fecha de esta semana."
         },
@@ -70,7 +70,7 @@
             "voluntario"
           ],
           "pantalla": "Música",
-          "que": "Preguntar qué va primero, dónde hay un silencio y qué parte no se transmite. Cargarlo en ese orden.",
+          "que": "Preguntar qué va primero, dónde hay un silencio y qué parte no se transmite. Cargarlo en ese orden, con los votos o el bautismo como un momento aparte: después se puede separar su video.",
           "toca": "«Sumar un momento». En los silencios, tildar «Es un momento de silencio». Las flechas cambian el orden.",
           "resultado": "El orden de hoy completo, con los silencios marcados.",
           "comprueba": "Leído de arriba abajo con quien preside, no falta nada."
@@ -116,6 +116,19 @@
           "comprueba": "No queda ningún «Sin permiso anotado», o decidieron juntos qué hacer con ese canto."
         },
         {
+          "id": "sala",
+          "nombre": "Poner la letra en el proyector",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "La sala",
+          "que": "Conectar el proyector o la tele con su cable y poner la computadora en «Extender». Elegir los colores y el tamaño. Si un canto se puede mostrar pero no transmitir, dejar la letra solo en la sala.",
+          "toca": "«La sala», «La letra» en el proyector. «Colores», «Tamaño de la letra» y «La letra también sale en la transmisión».",
+          "resultado": "La misma letra que va a la transmisión se ve en el templo, sin cargarla dos veces ni usar otro programa.",
+          "comprueba": "En el proyector se ve el fondo liso, sin botones ni el escritorio de la computadora."
+        },
+        {
           "id": "transmision_cuenta",
           "nombre": "Conectar el canal de la comunidad",
           "quien": [
@@ -148,8 +161,8 @@
             "familia"
           ],
           "pantalla": "El vivo",
-          "que": "Hablar con la familia: quién lo puede ver, si queda grabado y cuánto tiempo. Se arma con enlace privado, en YouTube: Facebook no tiene.",
-          "toca": "«Una fecha única», el nombre, el día y la hora. En «Quién puede verlo», «Solo con el enlace». «Armar el vivo» y «Copiar el enlace».",
+          "que": "Hablar con la familia: quién lo puede ver, si queda grabado y cuánto tiempo. Se arma con enlace privado, en YouTube: Facebook no tiene. La página también se cierra: sin el enlace completo no se ve ni el nombre.",
+          "toca": "«Una fecha única», el nombre, el día y la hora. En «Quién puede verlo», «Solo con el enlace». «Armar el vivo» y «Copiar el enlace». En «Quién la puede abrir», «Solo quien recibe el enlace».",
           "resultado": "Un vivo que no aparece en el canal, y la familia tiene el enlace.",
           "comprueba": "El enlace abre en otro celular, y el vivo no se ve entrando al canal."
         },
@@ -164,6 +177,19 @@
           "toca": "«Sumar» en cada lista. Al salir de un campo queda guardado. «Copiar el enlace» o «Mostrar el QR» para la cartelera.",
           "resultado": "Una sola página con el vivo, lo que se canta, los avisos y los horarios.",
           "comprueba": "«Verla» la abre en el navegador con lo que se cargó."
+        },
+        {
+          "id": "acompanar",
+          "nombre": "Acompañar a quien la sigue desde su casa",
+          "quien": [
+            "secretaria",
+            "lejos"
+          ],
+          "pantalla": "El vivo",
+          "que": "Llamar a quien está enfermo o vive lejos y abrir juntos el enlace una vez. Después lo guarda y entra solo: es el mismo todas las semanas.",
+          "toca": "«Copiar el enlace» de la página y mandarlo por mensaje. En la página, «A+» agranda la letra y queda así en ese celular.",
+          "resultado": "Quien no puede ir sabe por dónde entrar antes de que empiece.",
+          "comprueba": "La persona contó qué dice la página, sin que se lo lean."
         },
         {
           "id": "relevo",
@@ -236,6 +262,19 @@
           "comprueba": "Quien preside lo confirmó."
         },
         {
+          "id": "sala_prueba",
+          "nombre": "Leer la letra desde el último banco",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "La sala",
+          "que": "Prender el proyector, pasar una estrofa y caminar hasta el fondo. Mirarla con las luces como van a estar. Mientras la gente entra, puede verse el orden de hoy.",
+          "toca": "El botón grande para pasar una estrofa, y «Volver al principio» en «Música». Para la espera, «El orden de hoy» en el proyector.",
+          "resultado": "Se puede cantar desde cualquier lugar, y quien llega sabe qué se va a cantar.",
+          "comprueba": "Desde el último banco se lee sin esfuerzo. Si no, agrandar la letra o elegir «Blanco sobre negro»."
+        },
+        {
           "id": "transmision_prueba",
           "nombre": "Probar antes de que haya público",
           "quien": [
@@ -289,7 +328,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Mostrar la estrofa un instante antes de que se cante. Al terminar el canto, el mismo botón limpia la pantalla: nunca salta solo al canto siguiente.",
-          "toca": "«Sigue», que dice qué viene, o la tecla AvPág de un pasador de láminas.",
+          "toca": "El botón grande, abajo a la derecha, que dice qué viene. También la barra espaciadora o un pasador de láminas. «Anterior» vuelve y «Deshacer» corrige un toque de más.",
           "resultado": "Todos pueden cantar sin buscar el papel.",
           "comprueba": "La estrofa que se ve queda marcada en la lista."
         },
@@ -302,7 +341,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Primero sale quién lee y la cita, con la cámara en esa persona. Después el texto, de a unas frases, al ritmo de quien lee.",
-          "toca": "«Sigue», una vez por parte.",
+          "toca": "El botón grande, una vez por parte.",
           "resultado": "Se puede leer y escuchar a la vez.",
           "comprueba": "El texto en pantalla no se adelanta a la voz."
         },
@@ -318,7 +357,7 @@
           "que": "Cámara quieta, pantalla limpia y las manos lejos del teclado. El silencio lo termina quien preside, no el programa.",
           "toca": "«Silencio». Para terminarlo, el mismo botón. Un silencio marcado en el orden empieza al llegar.",
           "resultado": "No aparece nada en pantalla y los avisos de la computadora no suenan.",
-          "comprueba": "El botón queda lleno y dice «En silencio». Las letras quedan apagadas hasta terminarlo."
+          "comprueba": "El botón queda lleno y dice «En silencio». El botón grande no hace nada hasta terminarlo, aunque se toque sin querer."
         },
         {
           "id": "camaras_vivo",
@@ -433,6 +472,20 @@
           "comprueba": "En «Lo que se ve» hay imagen."
         },
         {
+          "id": "proyector",
+          "nombre": "El proyector no muestra la letra",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "La sala",
+          "cuando": "En la pared se ve la misma estrofa que en «Letras y lecturas».",
+          "que": "En la pared aparece el escritorio, o nada, y en la transmisión la letra se ve bien.",
+          "toca": "No tocar las letras: siguen andando. Mirar el cable y que el proyector esté en esa entrada. Si muestra lo mismo que la computadora, pasar de «Duplicar» a «Extender». Hacerlo en una lectura, no en un silencio.",
+          "resultado": "«Preparar», «La sala» y «La letra» en el proyector.",
+          "comprueba": "La letra vuelve donde iba. Mientras tanto, quien dirige la música puede decir el verso antes de cantarlo."
+        },
+        {
           "id": "transmision_corte",
           "nombre": "Se corta la transmisión",
           "quien": [
@@ -487,10 +540,10 @@
             "reemplazo"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Dejar que termine el último canto. Cerrar los micrófonos antes que nada: la gente se queda conversando. Poner la placa, esperar quince segundos y recién ahí terminar. Parar la grabación al final.",
-          "toca": "«Salir en vivo», «Poner la placa» y después «Terminar». Por último, el botón «Graba», que para la grabación.",
+          "que": "Dejar que termine el último canto. Tapar la imagen y el sonido antes que nada: la gente se queda conversando. Recién ahí terminar el vivo y, al final, la grabación.",
+          "toca": "«Preparar», «Terminar» y los pasos en orden: «Tapar», «Terminar el vivo» y «Dejar de grabar». También se puede terminar desde «Salir en vivo».",
           "resultado": "El vivo cerrado, la grabación guardada y ninguna conversación publicada.",
-          "comprueba": "El botón vuelve a decir «Salir en vivo» y el celular muestra que terminó."
+          "comprueba": "Dice «Ya no sale nada», y el celular muestra que terminó. La imagen y el sonido vuelven solos para la próxima."
         },
         {
           "id": "guardar",
@@ -501,7 +554,7 @@
           ],
           "pantalla": "Terminar",
           "que": "Abrir el video y mirar el principio y el final. Dejar pilas cargando, cables en su lugar y una línea para el próximo si algo anduvo mal.",
-          "toca": "«Terminar» y, en «Grabación y transmisión», la carpeta de grabaciones.",
+          "toca": "«Terminar» y, en «Mirar la grabación», «Abrir la carpeta».",
           "resultado": "La copia propia está sana antes de apagar.",
           "comprueba": "El video se abre, se oye y dura lo que duró la celebración."
         }
@@ -533,10 +586,9 @@
           ],
           "pantalla": "Terminar",
           "que": "Mandar el enlace a quien lo pidió. Si quieren guardarlo, pasarles el archivo de la grabación. Preguntar si lo dejan publicado y hasta cuándo.",
-          "toca": "El enlace del vivo o el archivo de la carpeta de grabaciones.",
+          "toca": "En «Terminar», «Copiar el enlace». Para los votos o el bautismo solos: «Elegir el momento», correr el principio y el final si hace falta, y «Separar».",
           "resultado": "La familia lo tiene, y queda publicado solo lo que ella quiere.",
-          "comprueba": "La familia contestó que lo pudo abrir.",
-          "falta": "Cortar un pedazo, como los votos o el bautismo, desde esta pantalla. Hoy se hace con un programa de edición."
+          "comprueba": "El video del momento se abre y no le falta el principio. La familia contestó que lo pudo abrir."
         },
         {
           "id": "sumar_grabada",
@@ -560,7 +612,7 @@
           ],
           "pantalla": "Preparar",
           "que": "Hablar cinco minutos: qué estrofa faltó, dónde hubo un silencio sin marcar, qué costó. Corregirlo ahora, en el proyecto que se va a repetir.",
-          "toca": "«Preparar» y «Duplicar», para la semana que viene. «Editar» en el canto que tenía un error.",
+          "toca": "«Preparar» y «Repetir y abrir», para la semana que viene. «Editar» en el canto que tenía un error.",
           "resultado": "La semana que viene empieza mejor que esta.",
           "comprueba": "El proyecto nuevo ya tiene la fecha y las correcciones."
         }

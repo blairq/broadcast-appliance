@@ -7,6 +7,8 @@
 #include <QBuffer>
 #include <QGuiApplication>
 #include <QImage>
+#include <QImageWriter>
+#include <QRandomGenerator>
 
 #include <cstdio>
 #include <filesystem>
@@ -88,6 +90,27 @@ int main(int argc, char** argv) {
     escribir(raiz / "b.webp", webp("VP8 ") + "EXIF" + std::string("\x02\0\0\0", 4) + "xx");
     check(termina(guardarImagenWeb(raiz / "a.webp", web, "c3").archivo, ".webp"), "entra un WebP");
     check(!guardarImagenWeb(raiz / "b.webp", web, "c3").error.empty(), "con datos de la cámara, no");
+
+    // Una foto para una tele: girada como se sacó, a 1920 y liviana aunque sea puro ruido.
+    {
+        QImage cel(3000, 2000, QImage::Format_RGB32);
+        cel.fill(Qt::blue);
+        for (int y = 0; y < cel.height(); ++y)
+            for (int x = 0; x < cel.width() / 2; ++x) cel.setPixel(x, y, qRgb(255, 0, 0));
+        QImageWriter w(QString::fromStdString((raiz / "celu.jpg").string()), "jpeg");
+        w.setTransformation(QImageIOHandler::TransformationRotate90);
+        w.write(cel);
+        const auto tele = guardarImagenWeb(raiz / "celu.jpg", web, "tele", ba::evento::kLadoFotoPantalla);
+        const QImage t(QString::fromStdString((web / tele.archivo).string()));
+        check(t.size() == QSize(1280, 1920), "derecha y a 1920");
+        check(qRed(t.pixel(640, 200)) > 200 && qBlue(t.pixel(640, 1700)) > 200, "girada para el lado que va");
+        QImage ruido(1900, 1900, QImage::Format_RGB32);
+        for (int y = 0; y < ruido.height(); ++y)
+            QRandomGenerator::global()->fillRange(reinterpret_cast<quint32*>(ruido.scanLine(y)), ruido.width());
+        ruido.save(QString::fromStdString((raiz / "ruido.png").string()));
+        const auto pesada = guardarImagenWeb(raiz / "ruido.png", web, "tele", ba::evento::kLadoFotoPantalla);
+        check(termina(pesada.archivo, ".jpg") && fs::file_size(web / pesada.archivo) <= ba::evento::kTopeImagenGuardada, "por debajo del tope");
+    }
 
     // Lo que no.
     escribir(raiz / "trucho.png", "MZ un programa");

@@ -114,7 +114,10 @@ Item {
                 }
 
                 Repeater {
-                    model: raiz.v.resultado || []
+                    // Una secreta abierta no trae cuentas: se muestran las opciones sin números.
+                    readonly property bool sinCuentas: (raiz.v.resultado || []).length === 0
+                    id: cuentas
+                    model: sinCuentas ? Array.from(raiz.v.opciones || []).map(o => ({ opcion: o, votos: 0 })) : raiz.v.resultado
                     delegate: ColumnLayout {
                         id: barra
                         required property var modelData
@@ -130,7 +133,7 @@ Item {
                             Layout.fillWidth: true
                             Text { text: barra.modelData.opcion; color: Theme.text; font.pixelSize: 13 }
                             Item { Layout.fillWidth: true }
-                            Text { text: barra.modelData.votos; color: Theme.textDim; font.pixelSize: 13 }
+                            Text { visible: !cuentas.sinCuentas; text: barra.modelData.votos; color: Theme.textDim; font.pixelSize: 13 }
                         }
                         Rectangle {
                             Layout.fillWidth: true
@@ -380,7 +383,7 @@ Item {
         width: 460
         padding: 14
         anchors.centerIn: Overlay.overlay
-        background: Rectangle { color: Theme.bg; border.color: Theme.glassBorder; radius: 12 }
+        background: Rectangle { color: Theme.bg; border.color: Theme.glassBorder; radius: Theme.redondeo(12) }
         contentItem: ColumnLayout {
             spacing: 8
             Text {
@@ -404,7 +407,9 @@ Item {
                 Layout.fillWidth: true
                 model: [ { t: qsTr("Mayoría de las reglas del cuerpo"), v: "" }, { t: qsTr("Mayoría simple"), v: "simple" },
                          { t: qsTr("Mayoría absoluta"), v: "absoluta" }, { t: qsTr("2/3 de presentes"), v: "dos_tercios_presentes" },
-                         { t: qsTr("2/3 de miembros"), v: "dos_tercios_miembros" } ]
+                         { t: qsTr("2/3 de miembros"), v: "dos_tercios_miembros" },
+                         { t: qsTr("Mayoría absoluta de los miembros"), v: "absoluta_miembros" },
+                         { t: qsTr("3/4 de presentes"), v: "tres_cuartos_presentes" }, { t: qsTr("3/4 de miembros"), v: "tres_cuartos_miembros" } ]
                 textRole: "t"
             }
             Text { text: qsTr("O la votación nominal (CSV «nombre;voto», un integrante por línea):"); color: Theme.textDim; font.pixelSize: 11 }

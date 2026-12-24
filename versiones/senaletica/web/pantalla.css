@@ -1,0 +1,81 @@
+/* La tele, para leerse de lejos: todo se mide en vh, un renglón nunca baja de 5 vh y lo que no
+   entra pasa a otra hoja. Sin fuentes de afuera: anda sin internet. */
+/* Los colores son los del tema elegido en el programa (tema.css): el principal de fondo, que es como se
+   ve un cartel, y el acento para lo que hay que mirar. */
+:root { --f: var(--principal, #17181a); --t: var(--sobre-principal, #fff); --a: var(--acento, #ffcb05); --sa: var(--sobre-acento, #17181a); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; background: var(--f); color: var(--t); cursor: none;
+  font-family: "Texto", system-ui, sans-serif; font-size: 6vh; line-height: 1.15; }
+[hidden] { display: none !important; }
+#hoja { flex: 1; min-height: 0; padding: 5vh 5vw 2vh; display: flex; flex-direction: column; }
+#hoja.entra { animation: entra 500ms ease-out; }
+@keyframes entra { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #hoja.entra { animation: none; } }
+
+.cabeza { border-bottom: 0.8vh solid var(--a); padding-bottom: 1vh; display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 3vh; }
+.cabeza h1 { margin: 0; font-size: 10vh; line-height: 1; font-family: "Titulo", system-ui, sans-serif; }
+.cabeza span { font-size: 4.4vh; }
+.renglones { flex: 1; min-height: 0; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+/* Parejos, pero sin estirarse: tres productos no quedan perdidos en la pantalla. */
+.renglones li { flex: 0 1 15vh; min-height: 0; display: flex; align-items: center; border-top: 0.25vh solid rgba(128, 128, 128, 0.45); }
+.renglones li:first-child { border-top: 0; }
+.producto { flex: 1; min-width: 0; padding-right: 3vw; }
+/* Un nombre largo va en dos renglones antes que cortado. */
+.producto b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 6.4vh; line-height: 1; }
+.producto small { display: block; font-size: 3.6vh; margin-top: 0.4vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.valor { text-align: right; white-space: nowrap; font-weight: 700; font-size: 7.4vh; font-variant-numeric: tabular-nums; }
+.valor s { font-weight: 400; font-size: 4.4vh; margin-right: 1.4vw; }
+.destacado .valor b { background: var(--a); color: var(--sa); padding: 0.6vh 1.2vw 0; border-radius: 1vh; }
+.agotado .producto b { text-decoration: line-through; font-weight: 400; }
+.agotado .valor { font-size: 5vh; font-weight: 400; }
+
+.turno { flex: 1; min-height: 0; display: flex; }
+.llamado { flex: 1.7; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  background: var(--a); color: var(--sa); border-radius: 2vh; padding: 2vh 2vw; }
+.llamado span { font-size: 7vh; }
+.llamado b { font-size: 34vh; line-height: 1; white-space: nowrap; }
+.llamado b.largo { font-size: 22vh; }
+.llamado strong { font-size: 9vh; line-height: 1.05; }
+.llamado.suena { animation: suena 700ms ease-in-out 4; }
+@keyframes suena { 50% { background: var(--t); color: var(--f); } }
+.ultimos { flex: 1; padding-left: 3vw; display: flex; flex-direction: column; }
+.ultimos h2 { margin: 0 0 1vh; font-size: 5vh; font-weight: 400; }
+.ultimos p { margin: 0; padding: 1.6vh 0; border-top: 0.25vh solid rgba(128, 128, 128, 0.45); }
+.ultimos p b { display: block; font-size: 9vh; line-height: 1; }
+.ultimos p span { font-size: 4.4vh; }
+
+.cartel { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.cartel b { font-size: 14vh; line-height: 1.05; }
+.cartel.mediano b { font-size: 10vh; }
+.cartel.largo b { font-size: 7vh; }
+.cartel span { font-size: 6vh; margin-top: 3vh; }
+.cartel.urgente { background: var(--a); color: var(--sa); margin: -5vh -5vw -2vh; padding: 5vh 5vw; }
+.marco { flex: 1; min-height: 0; margin: -5vh -5vw -2vh; border: 0; background: #000; }
+/* Entera, sin cortarla: puede ser un afiche con letras. */
+.foto { flex: 1; min-height: 0; margin: -5vh -5vw 0; width: 100vw; object-fit: contain; }
+video.marco { width: 100vw; height: 100%; object-fit: contain; }
+
+#pie { display: flex; align-items: center; min-height: 9vh; padding: 0 5vw 2vh; font-size: 4.4vh; }
+#pie img { height: 6vh; margin-right: 2vw; }
+#aviso { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hora { margin-left: 2vw; font-variant-numeric: tabular-nums; }
+/* Para quien atiende, no para el cliente: chico y en un rincón. */
+#corte { position: fixed; right: 1vw; top: 1vh; font-size: 2vh; }
+/* Abajo a la derecha: no tapa el número que se está llamando. */
+#sonido { position: fixed; right: 5vw; bottom: 11vh; font: inherit; font-size: 4vh; padding: 2vh 3vw;
+  border: 0; border-radius: 2vh; background: var(--t); color: var(--f); }
+
+/* Un televisor parado (vertical). */
+@media (orientation: portrait) {
+  body { font-size: 3.4vh; }
+  .cabeza h1 { font-size: 6vh; }
+  .renglones li { flex-basis: 9vh; }
+  .producto b { font-size: 3.4vh; } .producto small { font-size: 2.1vh; }
+  .valor { font-size: 3.8vh; } .valor s { font-size: 2.6vh; } .agotado .valor { font-size: 2.8vh; }
+  .turno { flex-direction: column; } .ultimos { padding: 3vh 0 0; }
+  .llamado b { font-size: 17vh; } .llamado b.largo { font-size: 11vh; } .llamado span { font-size: 4vh; } .llamado strong { font-size: 5vh; }
+  .ultimos p b { font-size: 5vh; } .ultimos h2, .ultimos p span { font-size: 2.8vh; }
+  .cartel b { font-size: 7vh; } .cartel.mediano b { font-size: 5.4vh; } .cartel.largo b { font-size: 4vh; } .cartel span { font-size: 3.4vh; }
+  #pie { font-size: 2.4vh; min-height: 6vh; }
+}

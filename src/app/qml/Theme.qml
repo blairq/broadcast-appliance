@@ -23,7 +23,7 @@ QtObject {
     }
     /// El color de la letra arriba de `fondo` (un botón prendido, una etiqueta).
     function sobre(fondo) {
-        return !c ? text : contraste("#ffffff", fondo) >= 3 ? "#ffffff" : "#17181a"
+        return contraste("#ffffff", fondo) >= (c ? 3 : 1.9) ? "#ffffff" : "#17181a"
     }
     /// Un velo apenas marcado arriba del fondo: claro en lo oscuro y oscuro en lo claro.
     function velo(fuerza) { return !c || oscuro ? Qt.rgba(1, 1, 1, fuerza) : Qt.alpha(c.tinta, fuerza) }
@@ -32,6 +32,22 @@ QtObject {
     function hueco(fuerza) { return !c || oscuro ? Qt.rgba(0, 0, 0, fuerza) : Qt.alpha(c.tinta, fuerza * 0.25) }
     /// La letra arriba de un video o de una caja negra: clara en todos los temas.
     readonly property color textoEnVideo: "#f4f4f6"
+    /// Lo que hay detrás de un video, y el velo oscuro para escribir arriba de él: negros en todos los temas.
+    readonly property color papel: "#ffffff" ///< detrás de una hoja o de un QR
+    readonly property color controlSobreVideo: "#e6121214" ///< una barrita de botones que flota arriba de la imagen
+    readonly property color cajaDeVideo: "#000000"
+    function sobreVideo(fuerza) { return Qt.rgba(0, 0, 0, fuerza) }
+    /// Una tarjeta teñida, opaca: lo que está mal, a mirar, elegido.
+    function tenida(color, fuerza) { return Qt.tint(panel, Qt.alpha(color, fuerza)) }
+    /// `color` como letra o dibujo fino sobre el fondo: el mismo, o más oscuro si en un tema claro no se lee.
+    function legible(color) {
+        let q = Qt.color(color)
+        for (let i = 0; c && !oscuro && i < 12 && contraste(q, c.tarjeta) < 4.5; ++i) q = Qt.darker(q, 1.15)
+        return q
+    }
+    /// La forma del oficio: 1, las esquinas de siempre; 0, rectas. La pone su ventana (`forma`).
+    property real forma: 1
+    function redondeo(radio) { return radio * forma }
 
     /// El fondo de lo que está pasando ahora (el momento, la escena, el tema en curso).
     /// El principal del oficio o, si se confunde con las tarjetas de al lado (los temas oscuros), el acento.
@@ -48,6 +64,7 @@ QtObject {
     readonly property color live: oscuro ? "#ff3b30" : "#cf2318"
     readonly property color ok: oscuro ? "#35c46b" : "#187a41"
     readonly property color warn: amber
+    readonly property color info: c ? accent : "#3b82f6" ///< un aviso del asistente, ni bien ni mal
     // Las alarmas de las tarjetas (plan de resolución y latencias): se puede mejorar,
     // está mal armado, anda mal. Las mismas en el analizador de latencia y en el de Video.
     readonly property color alarmaMejorable: "#f5d33d"
@@ -74,6 +91,18 @@ QtObject {
     readonly property color canalPfl: "#facc15"
     readonly property color canalAfv: "#3b82f6"
     readonly property color canalSinc: "#8b5cf6"
+    /// Qué es cada canal de la matriz y del Mezclador ({tipo, id o indice}).
+    readonly property color canalPrograma: "#ef4444"
+    readonly property color canalPista: "#f59e0b"
+    readonly property color canalSalida: "#a78bfa"
+    readonly property color canalEscucha: "#22c55e"
+    readonly property color canalEquipo: "#38bdf8"
+    readonly property color canalEntrada: "#14b8a6"
+    // El metal de los faders (PanelMezclador), igual en todos los temas.
+    readonly property color perillaClara: "#d4d4d8"
+    readonly property color perillaMedia: "#a1a1aa"
+    readonly property color perillaBrillo: "#f4f4f5"
+    readonly property color perillaOscura: "#71717a"
     // La paleta de los controles de Qt (TextField, ComboBox, Menu...). Vive
     // ACA y no adentro de una ventana porque hay TRES que la necesitan: la
     // principal, la de una pagina suelta y la de un panel suelto. Estaba
@@ -84,9 +113,10 @@ QtObject {
     readonly property color paletaBoton: c ? c.tarjeta : "#26262b"
     readonly property color paletaMedio: c ? c.linea : "#3a3a40"
     readonly property color paletaOscura: c ? (oscuro ? Qt.darker(c.fondo, 1.4) : c.tenue) : "#101012"
+    readonly property color paletaResaltada: c ? Qt.tint(c.tarjeta, Qt.alpha(accent, 0.18)) : "#34343a"
     readonly property color paletaClara: c ? c.linea : "#44444b"
-    readonly property int radius: 22
-    readonly property int radiusSmall: 12
+    readonly property int radius: redondeo(22)
+    readonly property int radiusSmall: redondeo(12)
     readonly property int gap: 12
     // UN nombre (viene en data/fonts): font.family no acepta una lista con comas como
     // CSS; con «Inter, Noto Sans, …» caía a la letra del sistema, distinta en cada máquina.

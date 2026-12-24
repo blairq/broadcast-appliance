@@ -1,28 +1,38 @@
 {
-  "titulo": "A show, from the idea to the clips",
-  "objetivo": "Go live with good picture and sound, and get material from the stream for later.",
-  "resultado": "The stream published, the recording and the moments to clip.",
+  "titulo": "A live night, from the idea to the clips",
+  "objetivo": "Go out on Twitch and YouTube at once with good picture and good sound, and end the night with the clips made.",
+  "resultado": "The live event published on each platform, the recording, the chapters and a vertical video of every marked moment.",
   "roles": [
     {
       "id": "conductor",
       "nombre": "Host",
-      "que": "The face of the show, and usually the one running it too."
+      "que": "The face of the show, who almost always runs it alone, from the same computer they play on."
     },
     {
       "id": "moderador",
       "nombre": "Moderator",
-      "que": "If there is one: looks after chat and picks the messages to show."
+      "que": "If there is one: looks after the chats and says when something is not seen or heard."
     },
     {
       "id": "invitado",
       "nombre": "Guest",
-      "que": "Joins from a browser with a personal link."
+      "que": "Joins with their link, from the browser on a phone or computer."
+    },
+    {
+      "id": "editor",
+      "nombre": "Editor",
+      "que": "Chooses the clips and gets them ready for social media. Sometimes it is the host."
+    },
+    {
+      "id": "marca",
+      "nombre": "Brand",
+      "que": "Pays for a mention: approves the text and expects proof that it went out."
     }
   ],
   "etapas": [
     {
-      "id": "antes",
-      "nombre": "Before",
+      "id": "dias_antes",
+      "nombre": "Days before",
       "pasos": [
         {
           "id": "plan",
@@ -31,39 +41,203 @@
             "conductor"
           ],
           "pantalla": "Start",
-          "que": "Pick game, podcast or chat show, or repeat the last one, and say what it is about.",
-          "resultado": "A project with its scenes."
+          "que": "Choose game, podcast or chatting with viewers. From the second night on, repeat the last one: everything stays as it was.",
+          "toca": "\"Start the show\" with the chosen template, or the previous show in \"Your shows\".",
+          "resultado": "A show with its scenes: standby, game or chat, guest, break and closing.",
+          "comprueba": "The show's name is at the top and the scenes are at the bottom."
         },
         {
           "id": "equipo",
-          "nombre": "Connect everything",
+          "nombre": "Connect camera, game and microphone",
           "quien": [
             "conductor"
           ],
           "pantalla": "Prepare",
-          "que": "Add the camera, the game or window and the microphone.",
-          "resultado": "Everything appears in its scene."
+          "que": "Add the camera, the game and the microphone, and place them in their scene. If the whole screen is captured, close messages, mail and passwords: everything shows.",
+          "toca": "\"Cameras and sources\" and \"+\".",
+          "resultado": "Each scene shows what it should.",
+          "comprueba": "Tapping each scene shows the picture, and the microphone meter moves when you talk."
         },
         {
-          "id": "canal",
-          "nombre": "Set up the channel",
+          "id": "transmision_cuenta",
+          "nombre": "Connect Twitch and YouTube",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Go live",
+          "que": "Connect each account just once. On YouTube, also ask for live streaming to be enabled at youtube.com/features.",
+          "toca": "\"Go live\", \"+ Twitch\" or \"+ YouTube\", and \"Connect\". The browser opens and you accept there.",
+          "resultado": "The show can go out on both platforms at once.",
+          "comprueba": "The channel name shows next to each account. On YouTube, enabling it the first time can take up to 24 hours: that is why it is done days before."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Schedule the live event and tell people",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Go live",
+          "que": "Create the YouTube live event with title, image, day, time and who can see it, and post the link on social media. Twitch is not scheduled: it always goes out at the channel's address.",
+          "toca": "\"Go live\", \"+ YouTube\", \"Create a new one…\" and \"Create and assign\". Then \"Copy link\".",
+          "resultado": "Followers can already ask YouTube to remind them.",
+          "comprueba": "The event is in the list with its title and says \"public\". The link opens on a phone with another account.",
+          "falta": "Repeating the weekly live event by itself."
+        },
+        {
+          "id": "titulo",
+          "nombre": "Set title and category",
           "quien": [
             "conductor"
           ],
           "pantalla": "Channel",
-          "que": "Connect the account and set title, description and visibility.",
-          "resultado": "The stream created, with its link."
+          "que": "Write one title for everywhere and choose the game or category on Twitch.",
+          "toca": "\"Today's title\", \"Game or category on Twitch\" and \"Change on Twitch\".",
+          "resultado": "The same title on every platform, with no copying and pasting.",
+          "comprueba": "It says \"Twitch is up to date\", and the YouTube live event is offered with that title when you create it.",
+          "falta": "Changing the title of a YouTube live event already created, and using a different description on each platform. Only YouTube accepts an image of your own."
         },
         {
-          "id": "probar",
-          "nombre": "Test the sound",
+          "id": "temas",
+          "nombre": "Write the topics and the goal",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Channel",
+          "que": "Note what you will talk about, one topic per line, and tonight's goal. An asterisk in front keeps a surprise: it stays off the web page until you talk about it.",
+          "toca": "\"Write the topics\", \"Save the topics\" and \"Goal of the day\".",
+          "resultado": "The list at hand during the show, the goal on screen and the video chapters nearly done.",
+          "comprueba": "The topics appear in order and the goal shows in the game scene and on the web page."
+        },
+        {
+          "id": "marca_acuerdo",
+          "nombre": "Agree on the paid mention",
+          "quien": [
+            "conductor",
+            "marca"
+          ],
+          "pantalla": "Channel",
+          "que": "Agree on what is said, how long it takes and what is shown, and note it as a topic with its name. On Twitch and YouTube you must disclose that it is advertising.",
+          "toca": "\"Change the topics\" and a line with the brand. The advertising notice is turned on at each platform's page.",
+          "resultado": "The mention is not forgotten and the minute it happened is on record.",
+          "comprueba": "The brand approved the text and the mention is in the list of topics."
+        },
+        {
+          "id": "enlace_invitado",
+          "nombre": "Send the link to the guest",
           "quien": [
             "conductor",
             "invitado"
           ],
           "pantalla": "Guests",
-          "que": "Listen to the voice, the game and the guest, and level them.",
-          "resultado": "The voice is always clear."
+          "que": "Send them their link with the day, the time and three requests: headphones, nearby wifi and the phone sideways.",
+          "toca": "\"Link for guests\" and copy it.",
+          "resultado": "The guest joins from the browser, with nothing to install.",
+          "comprueba": "The guest replies that the link opens."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "One hour before",
+      "pasos": [
+        {
+          "id": "transmision_prueba",
+          "nombre": "Test picture, sound and destinations",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Go live",
+          "que": "Use wired internet if you can, check that today's platforms are ticked and record one minute with the game and your voice at once. Listen to it with headphones.",
+          "toca": "\"Go live\" to see the destinations, and \"Record\" for the one-minute test.",
+          "resultado": "Picture, sound and destinations are right before going out.",
+          "comprueba": "In the test your voice is clear above the game, and only today's live events are ticked in the list."
+        },
+        {
+          "id": "subida",
+          "nombre": "Check that the internet is enough",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Go live",
+          "que": "Each platform adds its own upload: two at 6 Mb/s need 12, and it is wise to have half as much to spare. If it is not enough, lower the quality or go out on just one.",
+          "toca": "A speed test in the browser, and \"Ask\" the assistant whether it is enough.",
+          "resultado": "The stream does not drop for lack of internet.",
+          "comprueba": "The measured upload is at least one and a half times what will be sent."
+        },
+        {
+          "id": "retardo",
+          "nombre": "Set a delay, if you need one",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "It helps in two cases: so nobody uses the stream to beat you in the game, and to have time to cover something before it is seen. In exchange, chat answers that many seconds later. To talk with people, go without a delay.",
+          "toca": "In \"Where it goes out\": \"5 s\", \"15 s\" or \"30 s\". Choose it before going live.",
+          "resultado": "Viewers see everything a few seconds later. The recording is not delayed.",
+          "comprueba": "It says \"They see you 15 seconds later\", and the phone shows the difference. At the start, the first seconds repeat until the delay has built up."
+        },
+        {
+          "id": "musica",
+          "nombre": "Choose music you can use",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Prepare",
+          "que": "Use only your own music or music cleared for streaming. A known song can mute the video or bring a claim, even in the background or inside the game. The program cannot tell what is playing: check it here, before going out.",
+          "toca": "The game's sound: turn its music off in the game's own options.",
+          "resultado": "The video stays published with its sound.",
+          "comprueba": "Every song on the list is cleared for Twitch and YouTube."
+        },
+        {
+          "id": "prueba_invitado",
+          "nombre": "Test the guest",
+          "quien": [
+            "conductor",
+            "invitado"
+          ],
+          "pantalla": "Guests",
+          "que": "Bring them in 20 minutes before, listen to how they sound and tell them how they know they are on air. While waiting they are not on screen.",
+          "toca": "\"Waiting\", let them in, and \"Sound\" to set their level.",
+          "resultado": "The guest sounds about as loud as the host and there is no echo.",
+          "comprueba": "The host hears them well, and the guest is seen and heard with no repetition."
+        },
+        {
+          "id": "reglas_chat",
+          "nombre": "Share out the chat",
+          "quien": [
+            "conductor",
+            "moderador"
+          ],
+          "pantalla": "Work",
+          "que": "Agree on what is deleted, what is answered and what is passed to the host. The moderator uses each platform's page, with their own account.",
+          "toca": "Moderator rights are given on Twitch and on YouTube.",
+          "resultado": "The host talks and someone else looks after the chat.",
+          "comprueba": "The moderator deletes a test message and it disappears.",
+          "falta": "Deleting messages or muting someone from the combined chat."
+        },
+        {
+          "id": "avisar",
+          "nombre": "Say it is about to start",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Go live",
+          "que": "Post the link on social media half an hour before. One story is enough: what time, where and what is being played.",
+          "toca": "\"Go live\" and \"Copy link\".",
+          "resultado": "People arrive before it starts.",
+          "comprueba": "The posted link opens from another phone."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Go out with the countdown",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Go live",
+          "que": "5 to 10 minutes before, put the \"Standby\" scene on and start the signal. The five-minute countdown starts when the scene goes on. The card covers the picture, not the sound: the microphone stays closed.",
+          "toca": "\"Go live\", \"Start with the waiting card\" and \"Start the signal\". To show the countdown, without the card and with the \"Standby\" scene.",
+          "resultado": "The live event is open on every platform and people are arriving.",
+          "comprueba": "Each destination says \"live\" and \"receiving the signal\". The phone shows the standby, a few seconds late."
         }
       ]
     },
@@ -72,62 +246,424 @@
       "nombre": "During",
       "pasos": [
         {
-          "id": "vivo",
-          "nombre": "Go live",
+          "id": "transmision_aire",
+          "nombre": "Start for real",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Go live",
+          "que": "Move to the chat scene, open the microphone and take the card off. Always record: with no recording there are no clips.",
+          "toca": "\"Go live\" and \"Start for real\", with \"Record too\" ticked.",
+          "resultado": "The audience sees and hears the show, and it is recorded.",
+          "comprueba": "The button at the top counts the time in red and next to it says it is recording. Someone in the chat confirms they can hear."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Check it is still going out everywhere",
+          "quien": [
+            "conductor",
+            "moderador"
+          ],
+          "pantalla": "Go live",
+          "que": "Out of the corner of your eye, look at \"Where it goes out\". The moderator watches each platform on the phone.",
+          "toca": "\"Where it goes out\", on the work screen, or the \"Live\" button.",
+          "resultado": "If a single platform drops, it shows at once.",
+          "comprueba": "It says they are all live and \"You are not going out everywhere.\" does not appear."
+        },
+        {
+          "id": "escenas",
+          "nombre": "Change scene",
           "quien": [
             "conductor"
           ],
           "pantalla": "Work",
-          "que": "Start with recording on and switch scenes as things happen.",
-          "resultado": "The show on air and being recorded."
+          "que": "Move from chat to game, or to the guest, without stopping talking.",
+          "toca": "The scene, in the strip under the show.",
+          "resultado": "The audience sees the right thing at each moment.",
+          "comprueba": "The scene is highlighted and the top says which one is on screen."
         },
         {
           "id": "chat",
-          "nombre": "Talk with chat",
+          "nombre": "Talk with the chat",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Read the Twitch and YouTube messages together. Show the good one on screen and answer both at once.",
+          "toca": "\"★\" to show it, \"?\" to keep it as a question, and \"Write in both chats\".",
+          "resultado": "People on each platform feel read.",
+          "comprueba": "The message stays highlighted while it is on screen, and the reply appears in both chats."
+        },
+        {
+          "id": "votar",
+          "nombre": "Let the chat decide",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Open a vote and explain it out loud: what is being chosen and that you vote with the number. Twitch and YouTube add up, once per person on each platform. With a delay, allow that extra time.",
+          "toca": "\"The chat plays\", \"Vote\", the question, one option per line and \"Open the vote\". Then \"Close the vote\" and \"Take it off the screen\".",
+          "resultado": "People take part from wherever they watch and see the result in the scene and on the web page.",
+          "comprueba": "The percentages move on screen as votes come in. If it says the scene does not have the graphic, switch to \"Game\" or \"Just chatting\"."
+        },
+        {
+          "id": "sorteo",
+          "nombre": "Raffle among the chat",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Say what is being raffled and what people must type to enter. Beforehand, read what each platform requires and the rules where you live. If the winner does not answer, draw again.",
+          "toca": "\"The chat plays\", \"Raffle\", the word and \"Open the raffle\". Then \"Close the list\" and \"Draw\".",
+          "resultado": "One person comes out at random among everyone who entered, with no spreadsheet or other site.",
+          "comprueba": "The name shows on screen and that person answers in the chat."
+        },
+        {
+          "id": "suscriptores",
+          "nombre": "Read the subscribers",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Thank subscriptions and donations by name, show the message and add to the goal.",
+          "toca": "\"★\" on the message, and \"+1\" in \"Topics and goal\".",
+          "resultado": "Whoever contributed hears their name and the goal moves.",
+          "comprueba": "The goal changes on screen.",
+          "falta": "Adding subscriptions and donations to the goal by itself."
+        },
+        {
+          "id": "pasar_tema",
+          "nombre": "Follow the topics",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "When you change topic, tap it. The time is noted and the chapters come from there.",
+          "toca": "\"Topics and goal\" and \"Move on to…\".",
+          "resultado": "The video chapters build themselves.",
+          "comprueba": "The current topic is highlighted and the previous one is crossed out."
+        },
+        {
+          "id": "mencion",
+          "nombre": "Do the paid mention",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Say it is advertising, tell what was agreed and mark the moment to send it to the brand.",
+          "toca": "The brand's topic in \"Topics and goal\", and \"Mark moment\".",
+          "resultado": "The brand gets proof that it went out and when.",
+          "comprueba": "The moment is in the list with the brand's name on it."
+        },
+        {
+          "id": "momentos",
+          "nombre": "Mark the best moments",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "As soon as something good happens, mark it. It keeps from 25 seconds before: no need to anticipate. You name it later.",
+          "toca": "\"Mark moment\", or Ctrl+M. With the game in front, Ctrl+Shift+F8.",
+          "resultado": "Each mark will be a vertical clip.",
+          "comprueba": "The moment appears in \"Moments\" with its minute."
+        },
+        {
+          "id": "cambiar_juego",
+          "nombre": "Change game halfway through the night",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Channel",
+          "que": "When moving to another game, change the category on Twitch: whoever looks for that game finds it. It does not cut anything.",
+          "toca": "\"Prepare\", \"Channel\", \"Game or category on Twitch\" and \"Change on Twitch\". Then \"Back to work\".",
+          "resultado": "The channel shows under the game being played.",
+          "comprueba": "It says \"Twitch is up to date\" and the channel page shows the new game."
+        },
+        {
+          "id": "repetir",
+          "nombre": "Replay the play",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Show the last few seconds again and talk over them. Then it goes back to the previous scene by itself.",
+          "toca": "\"Replay\".",
+          "resultado": "The audience sees again what they missed.",
+          "comprueba": "The replay shows and, when it ends, the scene comes back."
+        },
+        {
+          "id": "invitado_aire",
+          "nombre": "Talk with the guest",
+          "quien": [
+            "conductor",
+            "invitado"
+          ],
+          "pantalla": "Work",
+          "que": "Introduce them, move to the scene with both and let them talk. For a podcast, ask for them to be recorded separately.",
+          "toca": "The \"With guest\" or \"Two-shot\" scene.",
+          "resultado": "The conversation shows both on screen.",
+          "comprueba": "Both are seen and heard at the same volume."
+        },
+        {
+          "id": "pausa",
+          "nombre": "Take a break",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Go and get some water without stopping: it puts the break scene on and closes the microphone. When you return, it opens the microphone and goes back to the scene.",
+          "toca": "\"Break\", and \"Back\" when you return.",
+          "resultado": "The audience sees you are coming back and the room is not heard.",
+          "comprueba": "The button stays highlighted and says \"Back\". When you return, \"Microphone\" says \"Open\"."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "When something goes wrong",
+      "pasos": [
+        {
+          "id": "privacidad",
+          "nombre": "Something private shows on screen",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "cuando": "A message, a password or your address opened up, or someone walked into the room.",
+          "que": "Cover first and think later: it cuts picture and sound at once. Close what appeared and only then uncover. With a delay, the last few seconds are erased and nobody sees them. What already went out stays in the published video: trim it later in YouTube Studio. The recording holds it either way.",
+          "toca": "\"Privacy\", or Ctrl+Shift+F9 with the game in front. To uncover, the same button or Ctrl+Shift+F10.",
+          "resultado": "Nobody sees or hears anything else until you uncover.",
+          "comprueba": "The button is red and says \"Nobody sees or hears\"."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "The stream drops",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Go live",
+          "cuando": "The \"Live\" button turns yellow and says \"Reconnecting\", or the chat says they cannot see it.",
+          "que": "Do not stop: the program reconnects by itself and the recording goes on in the computer. Close downloads and check the cable. After a few minutes, use the phone's internet and tell people on social media.",
+          "toca": "Nothing at first. If you need to explain, the \"Technical difficulties\" card in \"Go live\".",
+          "resultado": "The stream comes back on the same link and nothing is lost from the recording.",
+          "comprueba": "The button is red again and the phone shows the picture."
+        },
+        {
+          "id": "una_caida",
+          "nombre": "A single platform drops",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "cuando": "\"You are not going out everywhere.\" appears, with one platform in yellow.",
+          "que": "Carry on: the other one does not notice. Tell the people on the working one that the other is coming back. If it does not return, stop just that one and go out again.",
+          "toca": "\"Stop\" on that platform and then \"Go out here\".",
+          "resultado": "One platform is fixed without touching the other.",
+          "comprueba": "\"Where it goes out\" says again that they are all live."
+        },
+        {
+          "id": "sin_voz",
+          "nombre": "Your voice is not heard",
           "quien": [
             "conductor",
             "moderador"
           ],
           "pantalla": "Work",
-          "que": "Read the messages and show the good ones on screen.",
-          "resultado": "People take part."
+          "cuando": "The chat writes that they cannot hear.",
+          "que": "See whether the microphone is closed: it is the most common cause. If it is open, check that it is the right one, and unplug it and plug it back in.",
+          "toca": "\"Microphone\", and \"Sound\" in \"Live\".",
+          "resultado": "The voice comes back without stopping the show.",
+          "comprueba": "\"Microphone\" says \"Open\" and the chat confirms."
         },
         {
-          "id": "momentos",
-          "nombre": "Save the best moments",
+          "id": "juego_negro",
+          "nombre": "The game shows black",
           "quien": [
             "conductor"
           ],
           "pantalla": "Work",
-          "que": "Press “Replay” or ask the assistant to save the last few seconds.",
-          "resultado": "The replays saved.",
-          "falta": "Marking a moment with a name and seeing the list at the end."
+          "cuando": "The thumbnail or the show has the game in black.",
+          "que": "Move to the chat scene and keep talking. Set the game to borderless window in its options, which is what fixes it most often, and go back to the scene.",
+          "toca": "The \"Just chatting\" scene and, once fixed, \"Game\".",
+          "resultado": "The audience does not stare at a black box while it is fixed.",
+          "comprueba": "The \"Game\" thumbnail shows the match."
+        },
+        {
+          "id": "compu_lenta",
+          "nombre": "The computer cannot keep up",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "cuando": "The game and the video stutter, or the chat says it is choppy.",
+          "que": "Close the browser and anything not in use, and set a frame limit in the game. If it goes on, stop one of the platforms: it sends half as much.",
+          "toca": "The game's options and, if needed, \"Stop\" on one platform.",
+          "resultado": "The live show looks smooth again.",
+          "comprueba": "The phone shows it without stutter for a minute."
+        },
+        {
+          "id": "invitado_cae",
+          "nombre": "The guest drops out",
+          "quien": [
+            "conductor",
+            "invitado"
+          ],
+          "pantalla": "Work",
+          "cuando": "The guest's box freezes or turns black.",
+          "que": "Move to the chat scene and carry on with the viewers. The guest comes back in with the same link.",
+          "toca": "The chat scene, and \"Waiting\" when they return.",
+          "resultado": "The show goes on with no empty box.",
+          "comprueba": "The guest is in the list again and can be heard."
+        },
+        {
+          "id": "chat_ataque",
+          "nombre": "A wave of insults arrives",
+          "quien": [
+            "moderador"
+          ],
+          "pantalla": "Work",
+          "cuando": "Many messages in a row arrive from unknown accounts.",
+          "que": "Do not read them out. The moderator turns on followers-only mode and deletes. The host carries on with the show.",
+          "toca": "On the Twitch or YouTube page, followers-only or subscribers-only mode.",
+          "resultado": "The attack is left with no audience.",
+          "comprueba": "Messages from new accounts stop coming in."
+        },
+        {
+          "id": "no_graba",
+          "nombre": "It is live but not recording",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "cuando": "\"Where it goes out\" shows \"You are not recording: without it there are no clips.\"",
+          "que": "Start recording now: whatever follows is saved. What came before is downloaded from the platform later. If space is short, delete old recordings.",
+          "toca": "\"Record now\".",
+          "resultado": "From then on you have your own copy and clips.",
+          "comprueba": "The top says it is recording and the time runs."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Closing",
+      "pasos": [
+        {
+          "id": "despedida",
+          "nombre": "Say goodbye",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Say thanks, tell them when the next one is and remind them where to see the clips.",
+          "toca": "The \"Closing\" scene.",
+          "resultado": "The audience knows when to come back.",
+          "comprueba": "The closing scene shows."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "End the live event",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Go live",
+          "que": "Wait about 15 seconds because of the platforms, plus your own delay if you set one, and only then end it on every platform. Stop recording last.",
+          "toca": "\"Go live\" and \"End\". Last, the \"Rec\" button, which stops recording.",
+          "resultado": "The live event is closed on every platform and the recording is saved.",
+          "comprueba": "The button says \"Go live\" again and the phone shows that the platforms ended it."
+        },
+        {
+          "id": "recortes",
+          "nombre": "Make the vertical clips",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Finish",
+          "que": "Name the moments, remove the ones not worth it and make all the clips at once.",
+          "toca": "\"Moments and clips\" and \"Make the vertical clips\".",
+          "resultado": "One vertical video per moment, with the camera on top and the game below.",
+          "comprueba": "It says how many clips are ready and \"Open the clips folder\" shows them.",
+          "falta": "Adding subtitles to the clip."
         }
       ]
     },
     {
       "id": "despues",
-      "nombre": "After",
+      "nombre": "Afterwards",
       "pasos": [
         {
-          "id": "cerrar",
-          "nombre": "Finish",
+          "id": "transmision_revisar",
+          "nombre": "Check what was published",
           "quien": [
             "conductor"
           ],
+          "pantalla": "Go live",
+          "que": "Open the video on each platform: look for music notices, and trim the standby at the start and anything private. Twitch deletes videos by itself after a while: download whatever is worth it.",
+          "toca": "The live event's link, in the browser. Music notices are in YouTube Studio and in the Twitch dashboard.",
+          "resultado": "The video is published, with sound and with nothing private.",
+          "comprueba": "The link opens from another account and the sound is there from start to end."
+        },
+        {
+          "id": "capitulos",
+          "nombre": "Add the chapters",
+          "quien": [
+            "conductor",
+            "editor"
+          ],
           "pantalla": "Finish",
-          "que": "Say goodbye, stop streaming and check the recording.",
-          "resultado": "The stream ended and the file saved."
+          "que": "Copy the chapters that came from the topics and paste them in the video description.",
+          "toca": "\"Copy the chapters\".",
+          "resultado": "Whoever arrives late finds what they want.",
+          "comprueba": "On YouTube the video bar appears split by topic."
+        },
+        {
+          "id": "editar",
+          "nombre": "Choose and polish the clips",
+          "quien": [
+            "editor"
+          ],
+          "pantalla": "Finish",
+          "que": "Watch the clips, choose three or four, adjust the cut and add subtitles in their editing program.",
+          "toca": "\"Open the clips folder\".",
+          "resultado": "The clips for the next few days.",
+          "comprueba": "Each one makes sense without sound and hooks in the first two seconds."
         },
         {
           "id": "publicar",
-          "nombre": "Publish and clip",
+          "nombre": "Publish the clips",
+          "quien": [
+            "conductor",
+            "editor"
+          ],
+          "pantalla": "Finish",
+          "que": "Upload one a day to TikTok, Reels and Shorts, with the link to the next live event. Send the brand the clip of its mention.",
+          "toca": "Drag each file from the folder to each network's page.",
+          "resultado": "New people reaching the channel.",
+          "comprueba": "Each published clip leads to the channel, and the brand confirmed it got theirs.",
+          "falta": "Uploading the clips to social media from the program."
+        },
+        {
+          "id": "ver_despues",
+          "nombre": "Leave moments for whoever missed it",
           "quien": [
             "conductor"
           ],
-          "pantalla": "Channel",
-          "que": "Fix the title and description, add chapters and ask for the clips.",
-          "resultado": "A show that is easy to find, and material for social media."
+          "pantalla": "Work",
+          "que": "Choose which moments show on the web page, so whoever arrives late goes straight to them.",
+          "toca": "\"◉\" next to each moment.",
+          "resultado": "The page shows the best of the night with its minute.",
+          "comprueba": "The moment appears on the web page."
+        },
+        {
+          "id": "otra_noche",
+          "nombre": "Get the next one ready",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Empty the list of moments and leave the topics for another time. The recording and the clips are not touched.",
+          "toca": "\"Topics and goal\", \"Another night\" and \"Start another\".",
+          "resultado": "The next night starts in two minutes.",
+          "comprueba": "The topics are pending and there are no moments."
         }
       ]
     }
