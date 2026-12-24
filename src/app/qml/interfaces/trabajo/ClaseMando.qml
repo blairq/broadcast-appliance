@@ -166,6 +166,15 @@ Bloque {
         }
     }
 
+    // --- El pizarrón, para el que faltó -------------------------------------------------------
+    Loader { id: pizarron; active: false; sourceComponent: ClasePizarron { onClosed: Qt.callLater(() => { pizarron.active = false }) } }
+    GlassButton {
+        Layout.fillWidth: true
+        visible: Studio.modulos.prendidos.plugins === true
+        text: qsTr("Foto del pizarrón")
+        onClicked: { pizarron.active = true; pizarron.item.open() }
+    }
+
     // --- Tapar -------------------------------------------------------------------------------
     // Sin preguntar: cuando hace falta, hace falta ya. Y volver es el mismo botón.
     GlassButton {

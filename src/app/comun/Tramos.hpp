@@ -1,5 +1,5 @@
 // ============================================================================
-// src/app/emision/Tramos.hpp — los archivos en que queda partida una grabación
+// src/app/comun/Tramos.hpp — los archivos en que queda partida una grabación
 //
 // Se graba de a tramos (record.tramoMin): <nombre>-00000.mkv, <nombre>-00001.mkv… Si se corta y vuelve,
 // la parte nueva empieza de cero con otro nombre: <nombre>-parte2-00000.mkv. Quien anota «esto pasó en el

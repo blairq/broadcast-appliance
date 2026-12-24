@@ -128,9 +128,10 @@ def test_cada_pagina_de_operador_declara_lo_que_usa():
         permisos = json.loads((p.parent / "permisos.json").read_text(encoding="utf-8"))
         assert permisos["vence"] in ("evento", "nunca") and all(permisos["dice"][i] for i in ("es", "en"))
         js = "\n".join(f.read_text(encoding="utf-8") for f in p.parent.glob("*.js"))
-        herramientas = set(re.findall(r'llamar\("(\w+)"', js))
+        herramientas = set(re.findall(r'\b(?:C|control)\.(?:llamar|hacer)\("(\w+)"', js))
         assert herramientas and herramientas <= set(permisos["solo"]), p
         acciones = permisos["solo"].get("oficio")
         if acciones:
             usa = set(re.findall(r'\b(?:hacer|tocar|pedir|enHoja)\("(\w+)"', js)) | set(re.findall(r'accion: "(\w+)"', js))
+            usa -= set(permisos["solo"])  # C.hacer("oficio", …): la herramienta, no una acción
             assert usa <= set(acciones), f"{p}: falta {usa - set(acciones)}"

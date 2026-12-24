@@ -791,7 +791,7 @@ if(BA_APP_QT_OK)
                 ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
                 ui/MultiviewViewModel.cpp ui/OperatorMessages.cpp ui/PadronViewModel.cpp
                 ui/PantallasViewModel.cpp ui/PdfEscena.cpp ui/PersonasViewModel.cpp ui/PlataformaViewModel.cpp
-                ui/OficioViewModel.cpp ui/EnlaceAsamblea.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
+                ui/OficioViewModel.cpp ui/EnlaceAsamblea.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp ui/ProveedorPaginas.cpp
                 ui/PruebaAsambleaViewModel.cpp ui/PruebaSalaViewModel.cpp ui/PublicoViewModel.cpp
                 ui/PuestoCorreccion.cpp ui/QrViewModel.cpp ui/Reconocedor.cpp ui/RecursosViewModel.cpp
                 ui/RegistroViewModel.cpp ui/Reloj.cpp ui/RelojNiveles.cpp ui/ResumenNodo.cpp ui/RielConfig.cpp

@@ -151,7 +151,7 @@ struct FotoMotor {
         /// Pedido y el motor todavía no dijo si arrancó (AppRuntime: lo pedido de cada salida).
         bool grabacionPendiente = false, transmisionPendiente = false;
         std::int64_t grabaDesdeMs = 0, transmiteDesdeMs = 0; ///< como en EstadoAire (0 = no)
-        /// Cuándo empezó la parte que se está grabando (emision/Tramos.hpp): igual a `grabaDesdeMs`,
+        /// Cuándo empezó la parte que se está grabando (comun/Tramos.hpp): igual a `grabaDesdeMs`,
         /// salvo que la grabación se haya cortado y vuelto. 0 = no se graba.
         std::int64_t parteDesdeMs = 0;
         nlohmann::json destinos = nlohmann::json::array(); ///< los suyos: [{id, nombre, activo, reconectando, respaldo}]
@@ -160,6 +160,7 @@ struct FotoMotor {
         std::vector<std::string> dsk;  ///< las fuentes de sus capas DSK
         double tbar = 0;               ///< por dónde va la T-bar (0 = quieta)
         std::string manualHacia;       ///< la escena hacia la que va la T-bar
+        nlohmann::json cuidado = nlohmann::json::object(); ///< ocultar rostros: lo elegido y `ahora` (cuidadoEstado)
         bool operator==(const Salida&) const = default;
     };
     std::vector<Salida> salidas; ///< la por omisión primera

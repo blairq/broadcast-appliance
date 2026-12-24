@@ -20,6 +20,8 @@ Bloque {
     Suscripcion { objetivo: raiz.acceso; activa: raiz.visible }
     Suscripcion { objetivo: Studio.niveles; activa: raiz.visible && !raiz.seEscucho }
 
+    /// «Ocultar rostros» de lo que se transmite: solo se revisa si está prendido.
+    readonly property var caras: (Array.from(Studio.salidas.filasLista || []).find(s => s.porOmision) || {}).cuidado || ({})
     /// {bien, que, como, boton, hace}: `como` es lo que se lee cuando todavía no está.
     readonly property var puntos: [
         { bien: seEscucho, que: qsTr("Te escuchamos"),
@@ -38,7 +40,8 @@ Bloque {
           como: qsTr("Todavía no hay ninguno. Si tenés un PDF o una presentación, sumalo en «Materiales».") },
         { bien: horas < 0 || horas >= 2, que: qsTr("Hay lugar para grabar"),
           como: qsTr("Queda lugar para %n minuto. Borrá clases viejas en «Preparar».", "", Math.max(0, Math.round(horas * 60))) }
-    ]
+    ].concat(caras.modo === "tapar" ? [{ bien: (caras.ahora || {}).estado === "tapando", que: qsTr("Las caras salen tapadas en la transmisión"),
+          como: qsTr("No se puede mirar la imagen, así que afuera sale todo tapado. Fijate en «Si transmitís».") }] : [])
     dato: qsTr("%1 de %2").arg(puntos.filter(p => p.bien).length).arg(puntos.length)
 
     // En un paso, el título lo pone la ventana y la cuenta va acá.

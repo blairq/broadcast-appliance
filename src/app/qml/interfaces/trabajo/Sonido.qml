@@ -1,5 +1,5 @@
 // El sonido, para quien no es sonidista: cada micrófono con su barra, su volumen y un botón para
-// silenciarlo. Lo demás (grupos, sonoridad, escucha previa) está en el mezclador.
+// silenciarlo. La usan todas las versiones; lo demás (grupos, sonoridad, escucha previa) está en el mezclador.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -48,6 +48,10 @@ Bloque {
                     Accessible.name: qsTr("Volumen de %1").arg(canal.name)
                 }
             }
+        }
+        footer: Item {
+            width: lista.width; height: 44
+            GlassButton { anchors { left: parent.left; bottom: parent.bottom } compact: true; letra: 13; text: qsTr("Mezclador completo"); onClicked: ApplicationWindow.window.sacar("mezclador") }
         }
         Text { visible: lista.count === 0; width: parent.width; wrapMode: Text.WordWrap; text: qsTr("No hay ningún micrófono. Enchufá uno y sumalo en «Avanzado…», «Entradas de audio»."); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
     }

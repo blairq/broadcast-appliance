@@ -86,13 +86,13 @@
   function charla(e, d, c, enColumna) {
     const elegida = mias(e).has(c.id), cruza = seCruza(e, d, c);
     const doc = c.documento && (e.documentos || []).find((x) => x.id === c.documento);
-    const estado = { actual: t("En vivo ahora"), hecho: c.video ? "" : t("Ya pasó"), cancelada: t("Cancelada") }[c.estado]
+    const estado = { actual: e.estado === "terminado" ? t("Ya pasó") : t("En vivo ahora"), hecho: c.video ? "" : t("Ya pasó"), cancelada: t("Cancelada") }[c.estado]
       || (c.atrasoMin >= 2 ? llenar(t("Se corrió %1 minutos"), c.atrasoMin) : "");
     if (vacia(c)) return h("li.pausa", { id: "charla-" + c.id }, h("div.hora", horario(e, c)), h("p", limpio(c.titulo), h("span", minutos(c.minutos))));
     return h("li.charla." + c.estado + (elegida ? ".elegida" : ""), { id: "charla-" + c.id },
       h("div.hora", horario(e, c), h("span", minutos(c.minutos + (c.sumadoMin || 0)))),
       h("div.que",
-        estado && h("p.como" + (c.estado === "actual" ? ".estado.en_vivo" : ""), estado),
+        estado && h("p.como" + (c.estado === "actual" && e.estado !== "terminado" ? ".estado.en_vivo" : ""), estado),
         h("h4", limpio(c.titulo)),
         c.quien && h("p.quien", h("b", limpio(c.quien)), c.cargo && h("span", limpio(c.cargo))),
         h("p.datos", [!enColumna && limpio(c.sala), c.distancia && t("A distancia"), c.idioma && limpio(c.idioma), c.preguntasMin ? llenar(t("%1 min de preguntas"), c.preguntasMin) : ""].filter(Boolean).join(", ")),

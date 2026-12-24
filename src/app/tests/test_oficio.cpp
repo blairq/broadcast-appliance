@@ -101,7 +101,7 @@ void deshacerPorSeparado() {
     vieja.retomar(g, m.ahoraMs + 24LL * 3600 * 1000);
     CHECK(!vieja.puedeDeshacer(), "de ayer, no");
     json roto = g;
-    roto["pasos"][0]["vuelta"] = json::parse(R"([{"op":"remove","path":"/no/hay"}])");
+    roto["pasos"][0]["vuelta"] = json::array({{{"op", "remove"}, {"path", "/no/hay"}}});
     Mesa conRoto(prueba, t.datos());
     conRoto.retomar(roto, m.ahoraMs);
     CHECK(!conRoto.puedeDeshacer(), "un archivo tocado a mano no rompe nada");

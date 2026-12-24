@@ -1,0 +1,9 @@
+{
+ "descripcion": "Uno o varios oradores, público en la sala y online, preguntas, transmisión.",
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "conferencia",
+  "icono": "◉",
+  "orden": 8
+ }
+}

@@ -170,6 +170,22 @@ void bordes() {
         }
     CHECK(b.siempreParaAdelante(), "sin saltos para atrás");
 
+    // Destapar apenas se puede (kTapadoMinimoNs): la conexión no se queda sin datos.
+    for (const std::int64_t retardo : {5 * kS, 15 * kS, 30 * kS})
+        for (const std::int64_t claveTarda : {50 * kMs, 200 * kMs}) {
+            Banco m(retardo);
+            m.hasta(retardo + 20 * kS);
+            const std::int64_t t0 = m.ahora;
+            m.r.tapar(t0);
+            m.claveExtra = t0 + Retardo<int>::kMargenNs + claveTarda;
+            m.hasta(t0 - kInicio + Retardo<int>::kTapadoMinimoNs);
+            m.r.destapar(m.ahora);
+            m.claveExtra = m.ahora + claveTarda;
+            m.hasta(m.ahora - kInicio + retardo + 10 * kS);
+            CHECK(m.hueco(true) < 1300 * kMs && m.hueco(false) < 1300 * kMs, "destapar enseguida no deja un hueco largo");
+            CHECK(!m.salioDe(t0 - retardo, t0) && m.siempreParaAdelante(), "y lo retenido no sale");
+        }
+
     // Tapado antes de juntar el retardo.
     Banco c(20 * kS);
     c.hasta(5 * kS);

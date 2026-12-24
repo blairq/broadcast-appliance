@@ -1,7 +1,7 @@
 // src/app/oficio/Cortador.cpp — ver Cortador.hpp
 #include "oficio/Cortador.hpp"
 
-#include "emision/Tramos.hpp"
+#include "comun/Tramos.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "persist/Escritor.hpp"
 
@@ -11,7 +11,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
-#include <QSaveFile>
 
 #include <algorithm>
 #include <filesystem>
@@ -115,6 +114,12 @@ QStringList argumentosDeCorte(const QString& archivo, qint64 desdeSeg, qint64 ha
              << "-movflags" << "+faststart" << "-f" << "mp4" << salida;
 }
 
+QStringList argumentosDeFoto(const QString& archivo, qint64 seg, const QString& salida, bool lista) {
+    QStringList a{"-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-ss", QString::number(std::max<qint64>(0, seg))};
+    if (lista) a << "-f" << "concat" << "-safe" << "0";
+    return a << "-i" << archivo << "-map" << "0:v:0" << "-frames:v" << "1" << "-q:v" << "2" << "-update" << "1" << salida;
+}
+
 Cortador::Cortador(QString ffmpeg, QObject* parent, QString memoria)
     : QObject(parent), ffmpeg_(std::move(ffmpeg)), memoria_(std::move(memoria)) { fondo_.setMaxThreadCount(1); }
 
@@ -132,12 +137,22 @@ Cortador::~Cortador() {
 
 QString Cortador::cortar(const QString& id, const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& titulo,
                          const QString& carpeta) {
-    if (ffmpeg_.isEmpty()) return decir(traducir("oficio", "Falta ffmpeg en esta instalación."));
     if (archivo.isEmpty()) return decir(traducir("oficio", "Esa parte no se grabó."));
     if (desdeSeg < 0 || (hastaSeg > 0 && hastaSeg <= desdeSeg)) return decir(traducir("oficio", "El final va después del principio."));
-    if (std::any_of(cola_.begin(), cola_.end(), [&](const Pedido& p) { return p.id == id; }))
+    return encolar({id, archivo, titulo, carpeta, {}, desdeSeg, hastaSeg, {}, false, false});
+}
+
+QString Cortador::foto(const QString& id, const QString& archivo, qint64 seg, const QString& titulo, const QString& carpeta) {
+    if (archivo.isEmpty() || seg < 0) return decir(traducir("oficio", "Ese momento no se grabó."));
+    return encolar({id, archivo, titulo, carpeta, {}, seg, seg + 1, {}, false, true});
+}
+
+QString Cortador::encolar(Pedido p) {
+    if (ffmpeg_.isEmpty()) return decir(traducir("oficio", "Falta ffmpeg en esta instalación."));
+    if (std::any_of(cola_.begin(), cola_.end(), [&](const Pedido& q) { return q.id == p.id; }))
         return decir(traducir("oficio", "Ese video ya se está separando."));
-    cola_.push_back({id, archivo, titulo, carpeta, {}, desdeSeg, hastaSeg, {}, false});
+    const QString id = p.id; // `anotar` mira la cola: primero va adentro
+    cola_.push_back(std::move(p));
     anotar(id, "espera");
     if (cola_.size() == 1) seguir();
     return {};
@@ -160,10 +175,11 @@ void Cortador::seguir() {
     cancelado_ = false;
     anotar(cola_.front().id, "cortando");
     fondo_.start([this, archivo = cola_.front().archivo, titulo = cola_.front().titulo, sub = cola_.front().carpeta,
-                  desde = cola_.front().desde, hasta = cola_.front().hasta, ffmpeg = ffmpeg_] {
+                  desde = cola_.front().desde, hasta = cola_.front().hasta, foto = cola_.front().foto, ffmpeg = ffmpeg_] {
         const QFileInfo f(archivo);
         const QDir carpeta(f.dir().filePath(sub.isEmpty() ? decir(traducir("oficio", "Charlas")) : nombreDeArchivo(sub)));
         QString salida, error;
+        bool ya = false;
         Entrada e;
         const QStringList tramos = tramosDe(archivo);
         if (tramos.isEmpty()) error = decir(traducir("oficio", "No está la grabación: fijate si se movió o si el disco está conectado."));
@@ -171,19 +187,21 @@ void Cortador::seguir() {
         else if (!carpeta.mkpath(".")) error = decir(traducir("oficio", "No se puede escribir en la carpeta de la grabación."));
         else {
             const QString nombre = nombreDeArchivo(titulo);
-            salida = carpeta.filePath(nombre + ".mp4");
-            for (int n = 2; QFileInfo::exists(salida); ++n) salida = carpeta.filePath(QStringLiteral("%1 (%2).mp4").arg(nombre).arg(n));
-            if (!e.lista.isEmpty()) {
+            salida = carpeta.filePath(nombre + (foto ? ".jpg" : ".mp4"));
+            ya = foto && QFileInfo(salida).size() > 0;
+            for (int n = 2; !foto && QFileInfo::exists(salida); ++n) salida = carpeta.filePath(QStringLiteral("%1 (%2).mp4").arg(nombre).arg(n));
+            if (!ya && !e.lista.isEmpty()) {
                 QFile l(parcial(salida) + ".txt");
                 if (l.open(QIODevice::WriteOnly) && l.write(e.lista.toUtf8()) > 0) e.archivo = l.fileName();
                 else error = decir(traducir("oficio", "No se puede escribir en la carpeta de la grabación."));
             }
         }
-        QMetaObject::invokeMethod(this, [this, salida, error, e] {
+        QMetaObject::invokeMethod(this, [this, salida, error, e, ya] {
             Pedido& p = cola_.front();
             p.salida = salida, p.entrada = e.archivo, p.lista = !e.lista.isEmpty(), p.desde = e.desde, p.hasta = e.hasta;
             if (!error.isEmpty()) terminar({}, error);
             else if (cancelado_) cerrar(decir(traducir("oficio", "Se canceló.")));
+            else if (ya) terminar(salida, {});
             else arrancar();
         }, Qt::QueuedConnection);
     });
@@ -201,7 +219,8 @@ void Cortador::arrancar() {
     connect(proceso_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart) cerrar(decir(traducir("oficio", "No arrancó ffmpeg."))); // lo demás termina por `finished`
     });
-    proceso_->start(ffmpeg_, argumentosDeCorte(p.entrada, p.desde, p.hasta, parcial(p.salida), p.lista));
+    proceso_->start(ffmpeg_, p.foto ? argumentosDeFoto(p.entrada, p.desde, parcial(p.salida), p.lista)
+                                    : argumentosDeCorte(p.entrada, p.desde, p.hasta, parcial(p.salida), p.lista));
 }
 
 /// ffmpeg terminó: si salió bien, el video toma su nombre; si no, no queda nada a medio hacer.
@@ -217,11 +236,7 @@ void Cortador::cerrar(const QString& error) {
             QJsonObject todo = leerMemoria(memoria), de = todo[claveDe(p.archivo)].toObject();
             de[p.id] = salida;
             todo[claveDe(p.archivo)] = de;
-            QDir().mkpath(QFileInfo(memoria).path());
-            if (QSaveFile f(memoria); f.open(QIODevice::WriteOnly)) {
-                f.write(QJsonDocument(todo).toJson());
-                f.commit();
-            }
+            ba::persist::escribir(std::filesystem::path(memoria.toStdU16String()), QJsonDocument(todo).toJson().toStdString());
         }
         const QString que = bien ? QString() : error.isEmpty() ? decir(traducir("oficio", "No se pudo separar el video.")) : error;
         QMetaObject::invokeMethod(this, [this, salida, que] { terminar(salida, que); }, Qt::QueuedConnection);

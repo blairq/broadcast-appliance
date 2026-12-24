@@ -145,6 +145,10 @@ const json& OficioViewModel::datos() const {
     return mesa_ ? mesa_->datos() : nada;
 }
 
+json OficioViewModel::teclas() const {
+    return mesa_ && mesa_->oficio().teclas != nullptr ? mesa_->oficio().teclas() : json::array();
+}
+
 json OficioViewModel::acciones() const {
     if (!mesa_) return json::object();
     json a = mesa_->oficio().acciones();

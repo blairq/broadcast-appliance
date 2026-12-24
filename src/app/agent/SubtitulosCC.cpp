@@ -43,7 +43,7 @@ void SubtitulosCC::guardar() const {
 QVariantMap SubtitulosCC::estado() const {
     QStringList u(ultimas_.begin(), ultimas_.end());
     return {{"activo", activo_}, {"flujo", flujo_},           {"metodo", metodo_},
-            {"url_youtube", !url_.isEmpty()}, {"enviadas", enviadas_}, {"ultimas", u}};
+            {"url_youtube", !url_.isEmpty()}, {"llega", metodo_ != "608" && !url_.isEmpty()}, {"enviadas", enviadas_}, {"ultimas", u}};
 }
 
 void SubtitulosCC::activar(const QVariantMap& cfg) {
@@ -103,7 +103,7 @@ void SubtitulosCC::probar(const QString& texto) {
     if (metodo_ != "youtube_http" && enviar608_ && metodo_ != "ambos") {
         // 608: si no hay ninguna salida transmitiendo, se avisa.
         if (enviar608_(texto, 3.0) == 0)
-            return avisarError(tr("no hay ninguna transmisión activa para recibir los subtítulos 608"));
+            return avisarError(tr("Los subtítulos dentro del video (608) todavía no salen. Usá la dirección de subtítulos de YouTube."));
         ++enviadas_;
         ultimas_.push_back(texto);
         emit cambio();

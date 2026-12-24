@@ -90,6 +90,27 @@
       "tipo": "texto",
       "porDefecto": "no",
       "ayuda": "si (yes) or no."
+    },
+    {
+      "clave": "credito",
+      "titulo": "Credit",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Title, author and licence, small, below the first verse."
+    },
+    {
+      "clave": "imagen",
+      "titulo": "Resting picture",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The file shown while there are no lyrics. Empty leaves the background."
+    },
+    {
+      "clave": "negro",
+      "titulo": "Black",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si (yes) or no."
     }
   ],
   "acciones": [

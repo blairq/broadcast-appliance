@@ -88,7 +88,7 @@ Guiada {
     transmision: ({
         plataformas: ["youtube"], privacidad: "unlisted",
         avisoPublico: qsTr("Cualquiera va a poder ver a tus alumnos, y también encontrar el video buscando."),
-        titulo: qsTr("Clase de hoy"), espera: qsTr("La clase ya empieza"), conEspera: true, grabar: true
+        titulo: qsTr("Clase de hoy"), espera: qsTr("La clase ya empieza"), conEspera: true, grabar: true, caras: true
     })
     inicio: ({
         arte: "Maestros", ancha: false, letra: "Baloo2-Bold", texto: "Nunito",
@@ -138,9 +138,12 @@ Guiada {
           piezas: [
             { que: "trabajo:ClaseListo", titulo: qsTr("¿Está todo listo?"), ancho: 2 },
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2 },
-              { que: "trabajo:ClaseSonido", titulo: qsTr("Sonido"), ancho: 2 } ],
+              { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 2 } ],
             [ { que: "tarjeta:Guests", titulo: qsTr("Alumnos a distancia"), ancho: 2 },
               { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 } ] ] },
+        { titulo: qsTr("Si transmitís"),
+          ayuda: qsTr("Solo si la clase sale por YouTube. Mirá cómo se ve afuera y elegí si se tapan las caras de los chicos."),
+          piezas: [ { que: "trabajo:Rostros", titulo: qsTr("Ocultar rostros"), ancho: 1 } ] },
         { titulo: qsTr("Asistencia"),
           ayuda: qsTr("Los que entran desde su casa con su nombre se marcan solos. A los del aula, con un toque."),
           piezas: [

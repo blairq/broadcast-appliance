@@ -2594,6 +2594,10 @@
    "consulta": "como van los destinos"
   },
   {
+   "herramienta": "ocultar_rostros",
+   "consulta": "que no se vean las caras de los chicos en youtube"
+  },
+  {
    "herramienta": "salida_editar",
    "consulta": "cambiar el color de la salida"
   },
@@ -2730,8 +2734,20 @@
    "consulta": "revocar el link de un integrante"
   },
   {
+   "herramienta": "sesion_accion",
+   "consulta": "cuarto intermedio o levantar la sesión del cuerpo"
+  },
+  {
+   "herramienta": "sesion_ver",
+   "consulta": "ver cómo va la sesión del cuerpo"
+  },
+  {
    "herramienta": "sesion_vistas",
    "consulta": "qué ven los remotos en celular"
+  },
+  {
+   "herramienta": "cuerpo_votacion",
+   "consulta": "proclamar la votación nominal del cuerpo"
   },
   {
    "herramienta": "sesion_votacion",

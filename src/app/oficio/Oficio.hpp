@@ -49,7 +49,7 @@ struct Momento {
     std::int64_t grabaDesdeMs = 0;     ///< cuándo empezó la grabación; 0 = no se graba
     std::int64_t transmiteDesdeMs = 0; ///< cuándo se salió en vivo; 0 = no se transmite
     std::int64_t retardoMs = 0;        ///< cuánto más tarde ve esto quien mira el vivo
-    std::string grabaArchivo;          ///< el primer tramo de lo que se está grabando (emision/Tramos.hpp), o ""
+    std::string grabaArchivo;          ///< el primer tramo de lo que se está grabando (comun/Tramos.hpp), o ""
     std::string escena;                ///< la que está al aire
     std::string dia;                   ///< hoy, «YYYY-MM-DD» (el de la máquina)
     std::string hora;                  ///< «HH:mm»
@@ -77,6 +77,11 @@ struct Oficio {
     /// (Opcional) Qué se hizo, en pocas palabras, para «Deshacer: …» («el gol de Pérez», «el precio de la
     /// milanesa»). Sin esto, o si da "", se nombra sola la cosa que cambió (Vuelta.hpp).
     std::string (*dice)(const std::string& accion, const json& a, const json& antes, const json& despues) = nullptr;
+    /// (Opcional) Lo que se puede hacer con una tecla o un pedal aunque el programa esté atrás:
+    /// [{accion, nombre, datos?, id?}]. `nombre` es lo que se lee al elegir la tecla y al apretarla («Tapar la
+    /// pantalla»); `id`, para que una misma acción tenga dos teclas con datos distintos. La tecla de fábrica
+    /// va en Config/atajos.json de cada plantilla, con la acción «oficio_<id o accion>».
+    json (*teclas)() = nullptr;
 };
 
 const std::vector<Oficio>& oficios();

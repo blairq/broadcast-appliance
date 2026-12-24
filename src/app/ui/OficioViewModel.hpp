@@ -87,6 +87,8 @@ class OficioViewModel : public QObject {
     const nlohmann::json& vistaJson() const { return vista_; }
     /// Lo que ofrece: {accion: qué hace y qué campos lleva}.
     nlohmann::json acciones() const;
+    /// Las que se hacen con una tecla aunque el programa esté atrás (oficio/Oficio.hpp).
+    nlohmann::json teclas() const;
     /// Para la página del evento: {tipo, v, datos}, o null si todavía no se cargó nada.
     nlohmann::json paraLaWeb() const;
     /// Un tipo que vive en otro módulo (los expedientes del concejo): de ahí se lee lo público y

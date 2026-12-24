@@ -89,7 +89,9 @@
        "mencion": "Abanderada",
        "estado": "llamado",
        "faltan": 0,
-       "seg": 1260
+       "seg": 1260,
+       "n": 0,
+       "mural": "Abril Acosta"
       },
       {
        "id": "p2",
@@ -97,7 +99,9 @@
        "mencion": "",
        "estado": "llamado",
        "faltan": 0,
-       "seg": 1302
+       "seg": 1302,
+       "n": 0,
+       "mural": "Bautista Arce"
       },
       {
        "id": "p3",
@@ -105,7 +109,9 @@
        "mencion": "",
        "estado": "llamado",
        "faltan": 0,
-       "seg": 1344
+       "seg": 1344,
+       "n": 0,
+       "mural": "Camila Benítez"
       },
       {
        "id": "p4",
@@ -113,7 +119,9 @@
        "mencion": "",
        "estado": "llamado",
        "faltan": 0,
-       "seg": 1386
+       "seg": 1386,
+       "n": 0,
+       "mural": "Dante Bravo"
       },
       {
        "id": "p5",
@@ -121,7 +129,9 @@
        "mencion": "",
        "estado": "llamado",
        "faltan": 0,
-       "seg": 1428
+       "seg": 1428,
+       "n": 0,
+       "mural": "Emilia Cáceres"
       },
       {
        "id": "p6",
@@ -129,7 +139,9 @@
        "mencion": "",
        "estado": "llamado",
        "faltan": 0,
-       "seg": 1470
+       "seg": 1470,
+       "n": 0,
+       "mural": "Facundo Correa"
       },
       {
        "id": "p7",
@@ -137,7 +149,9 @@
        "mencion": "",
        "estado": "llamado",
        "faltan": 0,
-       "seg": 1512
+       "seg": 1512,
+       "n": 0,
+       "mural": "Guadalupe Díaz"
       },
       {
        "id": "p8",
@@ -145,7 +159,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 1,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Ignacio Ferreyra"
       },
       {
        "id": "p9",
@@ -153,7 +169,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 2,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Juana Godoy"
       },
       {
        "id": "p10",
@@ -161,7 +179,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 3,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Lautaro Ibáñez"
       }
      ]
     },
@@ -175,7 +195,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 4,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Malena Juárez"
       },
       {
        "id": "p12",
@@ -183,7 +205,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 5,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Nahuel Ledesma"
       },
       {
        "id": "p13",
@@ -191,7 +215,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 6,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Olivia Maidana"
       },
       {
        "id": "p14",
@@ -199,7 +225,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 7,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Pedro Núñez"
       },
       {
        "id": "p15",
@@ -207,7 +235,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 8,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Renata Ojeda"
       },
       {
        "id": "p16",
@@ -215,7 +245,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 9,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Simón Paz"
       },
       {
        "id": "p17",
@@ -223,7 +255,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 10,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Tiziana Quiroga"
       },
       {
        "id": "p18",
@@ -231,7 +265,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 11,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Ulises Ríos"
       },
       {
        "id": "p19",
@@ -239,7 +275,9 @@
        "mencion": "Medalla al mejor promedio",
        "estado": "pendiente",
        "faltan": 12,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Valentina Wojciechowski"
       },
       {
        "id": "p20",
@@ -247,7 +285,9 @@
        "mencion": "",
        "estado": "pendiente",
        "faltan": 13,
-       "seg": -1
+       "seg": -1,
+       "n": 0,
+       "mural": "Zoe Zárate"
       }
      ]
     }
@@ -262,7 +302,8 @@
     "tema": "igual",
     "quienes": "nombrados",
     "grupo": "",
-    "columnas": 0
+    "columnas": 0,
+    "termino": false
    }
   }
  }

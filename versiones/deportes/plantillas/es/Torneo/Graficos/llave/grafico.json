@@ -49,6 +49,13 @@
       "ayuda": "Lo escribe el programa con el torneo cargado."
     },
     {
+      "clave": "siglas",
+      "titulo": "Nombres cortos: «si»",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo escribe el programa con el torneo cargado."
+    },
+    {
       "clave": "carpeta",
       "titulo": "Carpeta de los escudos",
       "tipo": "texto",

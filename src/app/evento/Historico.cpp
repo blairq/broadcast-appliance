@@ -13,7 +13,7 @@
 #include <map>
 #include <set>
 
-#include "emision/Tramos.hpp"
+#include "comun/Tramos.hpp"
 #include "evento/Bitacora.hpp"
 
 namespace ba::evento {

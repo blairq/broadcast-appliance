@@ -63,6 +63,34 @@
       "porDefecto": "#2563eb"
     },
     {
+      "clave": "panel",
+      "titulo": "Color del fondo",
+      "tipo": "color",
+      "porDefecto": "#0a1a3a",
+      "ayuda": "Lo pone el programa: los de la llave."
+    },
+    {
+      "clave": "texto",
+      "titulo": "Color de la letra",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "Lo pone el programa: los de la llave."
+    },
+    {
+      "clave": "acento2",
+      "titulo": "Color de los tantos",
+      "tipo": "color",
+      "porDefecto": "#facc15",
+      "ayuda": "Lo pone el programa: los de la llave."
+    },
+    {
+      "clave": "sobreAcento2",
+      "titulo": "Letra de los tantos",
+      "tipo": "color",
+      "porDefecto": "#111111",
+      "ayuda": "Lo pone el programa: los de la llave."
+    },
+    {
       "clave": "salidaEn",
       "titulo": "Cuándo se va",
       "tipo": "ms",

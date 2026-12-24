@@ -1,5 +1,6 @@
 // src/app/ui/PdfEscena.cpp — ver PdfEscena.hpp
 #include "ui/PdfEscena.hpp"
+#include "ui/ProveedorPaginas.hpp"
 
 #include "arranque/RuntimeMotor.hpp"
 #include "emision/FuentePdf.hpp"
@@ -123,6 +124,8 @@ QVariantList PdfEscena::fuentes() const {
                                          : x.is_number()         ? QVariant(x.get<double>())
                                          : x.is_string()         ? QVariant(QString::fromStdString(x.get<std::string>()))
                                                                  : QVariant();
+        const QString ruta = m.value("archivo").toString();
+        m["imagenes"] = ruta.isEmpty() || m.value("paginas").toInt() == 0 ? QString() : ProveedorPaginas::base(ruta);
         out << m;
     }
     return out;

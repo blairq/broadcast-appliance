@@ -38,7 +38,7 @@
 #include "dispositivos/Dispositivos.hpp"
 #include "dispositivos/Registro.hpp"
 #include "emision/AvisoFueraDeUi.hpp"
-#include "emision/Tramos.hpp"
+#include "comun/Tramos.hpp"
 #include "emision/VentanillaMotor.hpp"
 #include "escenas/Conmutador.hpp"
 #include "escenas/ControlGrillas.hpp"
@@ -930,6 +930,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         replica_->publicarSolo("agent", {"running", "send", "pantalla"});
     }
     control_->acciones().ganchos().oficioTiene = [this](const std::string& a) { return oficio_ && oficio_->acciones().contains(a); };
+    control_->acciones().ganchos().oficioTeclas = [this] { return oficio_ ? oficio_->teclas() : nlohmann::json::array(); };
     linea_ = std::make_unique<LineaViewModel>(*evento_, rt_, ventanilla_, frames_.get(), &control_->acciones(), bus_.get());
     connect(linea_.get(), &LineaViewModel::notify, this, &StudioViewModel::notify);
     // La grilla de personas (fuentes ba_grilla): la gente de la sala y de la asamblea,

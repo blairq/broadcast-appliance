@@ -286,8 +286,10 @@ json ControlWeb::permisosDePagina(const fs::path& archivo) {
         bien = bien && (acciones == true || (acciones.is_array() && std::all_of(acciones.begin(), acciones.end(), [](const json& x) { return x.is_string(); })));
     if (!bien) return {{"error", traducir("control-web", "Esta página no dice bien qué puede hacer el teléfono: no se empareja.")}};
     const json dice = p.value("dice", json::object());
-    const std::string idioma = ba::i18n::idiomaDelOperador();
-    return {{"solo", solo}, {"dice", textoDe(dice, dice.contains(idioma) ? idioma.c_str() : idioma == "es" || !dice.contains("en") ? "es" : "en")},
+    std::string lee; // en el idioma de la persona; si no está, el primero que haya
+    for (const std::string& i : {ba::i18n::idiomaDelOperador(), std::string("en"), std::string("es")})
+        if (lee.empty()) lee = textoDe(dice, i.c_str());
+    return {{"solo", solo}, {"dice", lee},
             {"vence", textoDe(p, "vence")}};
 }
 
