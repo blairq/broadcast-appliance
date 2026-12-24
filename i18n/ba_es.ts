@@ -26,7 +26,7 @@
 <context>
     <name>Agenda</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+28"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Agenda.qml" line="+29"/>
         <source>%n min tarde</source>
         <translation>
             <numerusform>%n min tarde</numerusform>
@@ -500,7 +500,7 @@
 <context>
     <name>Conferencias</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+205"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+208"/>
         <source>Separando %n video(s). Se ven en «Terminar».</source>
         <translation>
             <numerusform>Separando %n video. Se ven en «Terminar».</numerusform>
@@ -857,7 +857,7 @@
 <context>
     <name>ListaNombres</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ListaNombres.qml" line="+237"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ListaNombres.qml" line="+238"/>
         <source>Cambia el orden en que suben sus %n persona.</source>
         <translation>
             <numerusform>Cambia el orden en que suben sus %n persona.</numerusform>
@@ -916,7 +916,15 @@
 <context>
     <name>LlamarNombres</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/LlamarNombres.qml" line="+290"/>
+        <location filename="../src/app/qml/interfaces/trabajo/LlamarNombres.qml" line="+205"/>
+        <source>La fila está abierta en %n teléfono.</source>
+        <translation>
+            <numerusform>La fila está abierta en %n teléfono.</numerusform>
+            <numerusform>La fila está abierta en %n teléfonos.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+95"/>
         <source>Falta %n minuto de entrega, más o menos.</source>
         <translation>
             <numerusform>Falta %n minuto de entrega, más o menos.</numerusform>
@@ -1064,7 +1072,7 @@
 <context>
     <name>Oradores</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Oradores.qml" line="+22"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Oradores.qml" line="+23"/>
         <source>Falta revisar a %n</source>
         <translation>
             <numerusform>Falta revisar a %n</numerusform>
@@ -1834,6 +1842,17 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         <translation>
             <numerusform>%n escondida</numerusform>
             <numerusform>%n escondidas</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>SinDato</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/SinDato.qml" line="+24"/>
+        <source>De %n persona no hay dato del permiso de imagen. Si no elegís, se la muestra como si hubiera autorizado: de cerca, con video y fotos.</source>
+        <translation>
+            <numerusform>De %n persona no hay dato del permiso de imagen. Si no elegís, se la muestra como si hubiera autorizado: de cerca, con video y fotos.</numerusform>
+            <numerusform>De %n personas no hay dato del permiso de imagen. Si no elegís, se las muestra como si hubieran autorizado: de cerca, con video y fotos.</numerusform>
         </translation>
     </message>
 </context>
