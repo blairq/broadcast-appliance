@@ -4579,7 +4579,7 @@
 <context>
     <name>AsambleaSala</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/AsambleaSala.qml" line="+74"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AsambleaSala.qml" line="+83"/>
         <source>Terminó a las %1</source>
         <translation>Ended at %1</translation>
     </message>
@@ -119728,17 +119728,18 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Once people have been marked, &quot;Undo&quot; is tapped in the window.</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+62"/>
         <source>Para aprobar: %1</source>
         <translation>To pass: %1</translation>
     </message>
     <message>
         <location line="+4"/>
+        <location line="+4"/>
         <source>Votación</source>
         <translation>Vote</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-3"/>
         <source>Abstenciones</source>
         <translation>Abstentions</translation>
     </message>
@@ -119758,7 +119759,22 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 vote</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+3"/>
+        <source>Todavía no se votó.</source>
+        <translation>Nothing has been voted yet.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>No se pudo contar: se vuelve a votar.</source>
+        <translation>It couldn&apos;t be counted: it will be voted again.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Nadie votó.</source>
+        <translation>Nobody voted.</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <source>Todavía no alcanza para decidir</source>
         <translation>Not enough yet to decide</translation>
     </message>
@@ -119788,7 +119804,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>NO QUORUM</translation>
     </message>
     <message>
-        <location line="-271"/>
+        <location line="-298"/>
         <source>Se perdió el quórum: fijate si pueden seguir votando.</source>
         <translation>The quorum was lost: check whether you can go on voting.</translation>
     </message>
@@ -119804,18 +119820,18 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+296"/>
-        <location line="+970"/>
+        <location line="+990"/>
         <source>A favor</source>
         <translation>In favor</translation>
     </message>
     <message>
-        <location line="-970"/>
-        <location line="+970"/>
+        <location line="-990"/>
+        <location line="+990"/>
         <source>En contra</source>
         <translation>Against</translation>
     </message>
     <message>
-        <location line="-970"/>
+        <location line="-990"/>
         <source>Abstención</source>
         <translation>Abstain</translation>
     </message>
