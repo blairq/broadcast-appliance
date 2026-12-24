@@ -50764,7 +50764,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
 <context>
     <name>SalaDeSesiones</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/SalaDeSesiones.qml" line="+54"/>
+        <location filename="../src/app/qml/interfaces/trabajo/SalaDeSesiones.qml" line="+57"/>
         <source>Volver a la sala</source>
         <translation>Back to the chamber</translation>
     </message>
@@ -50835,22 +50835,22 @@ Add one in Scenes and sources: place it where you want the lower third to appear
     </message>
     <message>
         <location line="+9"/>
-        <location line="+78"/>
+        <location line="+79"/>
         <location line="+11"/>
         <location line="+15"/>
         <source>A favor</source>
         <translation>In favor</translation>
     </message>
     <message>
-        <location line="-104"/>
-        <location line="+78"/>
+        <location line="-105"/>
+        <location line="+79"/>
         <location line="+11"/>
         <location line="+15"/>
         <source>En contra</source>
         <translation>Against</translation>
     </message>
     <message>
-        <location line="-103"/>
+        <location line="-104"/>
         <source>Se abstiene</source>
         <translation>Abstains</translation>
     </message>
@@ -50878,6 +50878,11 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <location line="+1"/>
         <source>Tocá una banca cuando llega o cuando se va: la hora queda en el acta.</source>
         <translation>Tap a seat when its member arrives or leaves: the time goes in the minutes.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se perdió el quórum: hay %1 y hacen falta %2.</source>
+        <translation>Quorum lost: %1 present, %2 needed.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -50992,7 +50997,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+74"/>
         <source>Resultados (%1)…</source>
         <translation>Results (%1)…</translation>
     </message>
@@ -51052,7 +51057,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Close</translation>
     </message>
     <message>
-        <location line="-365"/>
+        <location line="-373"/>
         <source>Sí</source>
         <comment>voto</comment>
         <translation>Yes</translation>
@@ -51106,12 +51111,12 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Abst.</translation>
     </message>
     <message>
-        <location line="+271"/>
+        <location line="+272"/>
         <source>Con el teclado: 1 sí, 2 no, 3 se abstiene, 4 no vota.</source>
         <translation>Keyboard: 1 yes, 2 no, 3 abstains, 4 not voting.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+10"/>
         <source>Desempata a favor</source>
         <translation>Chair votes in favor</translation>
     </message>
@@ -51157,12 +51162,12 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>The votes entered are lost. The reason goes in the minutes.</translation>
     </message>
     <message>
-        <location line="-299"/>
+        <location line="-306"/>
         <source>Sin efecto: %1</source>
         <translation>Void: %1</translation>
     </message>
     <message>
-        <location line="+367"/>
+        <location line="+375"/>
         <source>En el acta quedan el resultado y el motivo. En la página y en los rótulos deja de salir.</source>
         <translation>The minutes keep the result and the reason. The page and the lower thirds stop showing it.</translation>
     </message>
@@ -59337,7 +59342,7 @@ Oakfield</translation>
         <translation>Previous slide</translation>
     </message>
     <message>
-        <location line="+347"/>
+        <location line="+352"/>
         <source>Elegí en el inicio con qué anda el asistente</source>
         <translation>Choose what the assistant runs on from the start screen</translation>
     </message>
