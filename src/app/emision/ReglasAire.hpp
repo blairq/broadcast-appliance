@@ -9,6 +9,10 @@
 //   LO QUE FALTA PARA SALIR, Y PARA GRABAR. Un texto para cada cosa: mientras no esté vacío, no
 //     empieza ninguna transmisión (o grabación), se pida desde donde se pida. Con algo ya
 //     saliendo (o grabándose) no se vuelve a preguntar.
+//   LO QUE QUEDA DEBAJO. Si un oficio tapa encima de otra placa (la de espera «Ya empezamos»,
+//     que no es de nadie, u otra con dueño), al destapar vuelve la de abajo, con su texto y su
+//     sonido: no se apaga. Si no, destapar durante la espera dejaba ver y oír la sala antes
+//     de empezar de verdad.
 //
 // No se guarda: tras un corte de luz la placa vuelve puesta y sin dueño (el oficio la vuelve a
 // tomar si le corresponde; si no, que alguien la pueda sacar), y lo que salía se retoma.
@@ -19,6 +23,7 @@
 
 #include <map>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -51,6 +56,34 @@ class ReglasAire {
             duenos_.erase(salida);
         else
             duenos_[salida] = std::move(d);
+    }
+
+    /// La placa que había antes de que `encima` tapara (para volver a ella al destapar).
+    struct Debajo {
+        std::string texto, imagen;
+        bool calla = false;
+        Dueno dueno;        ///< de quién era (quien "" = de nadie, la de espera)
+        std::string encima; ///< quién tapó encima
+    };
+    /// `encima` tapa una placa que ya estaba: se recuerda la de abajo (una sola por salida; si
+    /// ya hay una, queda la primera: es la que estaba antes de todo).
+    void guardarDebajo(const std::string& salida, Debajo d) {
+        const std::lock_guard<std::mutex> l(mu_);
+        debajo_.emplace(salida, std::move(d));
+    }
+    /// Lo que había debajo de lo que tapó `quien` en `salida`, y lo olvida; nullopt si nada.
+    std::optional<Debajo> sacarDebajo(const std::string& salida, const std::string& quien) {
+        const std::lock_guard<std::mutex> l(mu_);
+        const auto it = debajo_.find(salida);
+        if (it == debajo_.end() || it->second.encima != quien) return std::nullopt;
+        Debajo d = std::move(it->second);
+        debajo_.erase(it);
+        return d;
+    }
+    /// Se olvida lo de abajo de `salida` (la placa se sacó del todo, o se soltó).
+    void olvidarDebajo(const std::string& salida) {
+        const std::lock_guard<std::mutex> l(mu_);
+        debajo_.erase(salida);
     }
 
     /// La placa sigue puesta y es de `quien`, pero ya se puede volver a guardar y a sacar lo de aparte.
@@ -124,8 +157,38 @@ class ReglasAire {
 
     mutable std::mutex mu_;
     std::map<std::string, Dueno> duenos_; ///< por id de salida
+    std::map<std::string, Debajo> debajo_; ///< por id de salida
     std::string falta_, faltaGrabar_;
     int retoma_ = 0;
 };
+
+/// Pone o saca la placa de `salida` (id `id`) en `motor` con las reglas: el dueño, y lo que
+/// queda debajo. `M` es el motor de la app (o uno de prueba): placa(activar, texto, imagen, ms,
+/// salida, calla) → bool, estadoPlaca(salida) → json, lastError(). "" o el error.
+template <class M>
+std::string ponerPlaca(M& motor, ReglasAire& reglas, const std::string& id, bool activar, const std::string& texto,
+                       const std::string& imagen, int ms, const std::string& salida, bool calla, const ReglasAire::Dueno& dueno) {
+    if (std::string porque = reglas.placaTomada(id, dueno.quien); !porque.empty()) return porque;
+    if (!activar && !dueno.quien.empty()) {
+        // Destapa quien tapó encima de otra placa (la de espera): vuelve la de abajo, no se apaga.
+        if (std::optional<ReglasAire::Debajo> d = reglas.sacarDebajo(id, dueno.quien)) {
+            if (!motor.placa(true, d->texto, d->imagen, ms, salida, d->calla)) return motor.lastError();
+            d->dueno.calla = d->calla;
+            reglas.tomarPlaca(id, d->dueno);
+            return {};
+        }
+    }
+    const auto antes = motor.estadoPlaca(salida);
+    const ReglasAire::Dueno duenoAntes = reglas.duenoDePlaca(id);
+    if (!motor.placa(activar, texto, imagen, ms, salida, calla)) return motor.lastError();
+    if (activar && !dueno.quien.empty() && antes.value("placa", false) && duenoAntes.quien != dueno.quien)
+        reglas.guardarDebajo(id, {antes.value("placa_texto", std::string()), antes.value("placa_imagen", std::string()),
+                                  antes.value("placa_audio", false), duenoAntes, dueno.quien});
+    if (!activar) reglas.olvidarDebajo(id);
+    ReglasAire::Dueno d = activar ? dueno : ReglasAire::Dueno{};
+    d.calla = calla;
+    reglas.tomarPlaca(id, std::move(d));
+    return {};
+}
 
 } // namespace ba::app::salidas

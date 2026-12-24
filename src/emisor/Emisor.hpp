@@ -123,6 +123,7 @@ class Emisor {
         std::shared_ptr<motor::Repeticion> rep;
         nlohmann::json cfg;
         std::uint64_t guardadoSeq = 0; ///< el último `guardarSeq` atendido
+        std::uint64_t descartadoSeq = 0; ///< el último `descartarSeq` atendido
         std::thread guardando;
         std::shared_ptr<std::atomic<bool>> ocupada = std::make_shared<std::atomic<bool>>(false);
         std::shared_ptr<std::mutex> mu = std::make_shared<std::mutex>();

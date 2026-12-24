@@ -368,9 +368,12 @@ class SignalingServer {
     /// :returns: el PIN vigente, o vacio si no se pudo generar.
     std::string changePin(const std::string& pin);
     /// El PIN del día: el último PIN de la sala queda guardado (cifrado, en
-    /// Credenciales) con la fecha local. Los arranques del mismo día lo reusan;
-    /// con otro día se genera uno nuevo. Vacío si no hay o es de otro día.
+    /// Credenciales) con la fecha local. Vacío si no hay o es de otro día (lo usa
+    /// «si_cambio_el_dia»: cambiarlo cada día lo decide la app; al arrancar se usa pinGuardado).
     static std::string pinDeHoy();
+    /// El último PIN guardado, sea del día que sea ("" si no hay): con el que arranca la sala
+    /// sin PIN fijo (las invitaciones mandadas antes siguen entrando).
+    static std::string pinGuardado();
     static void guardarPinDeHoy(const std::string& pin);
     /// Clave del tablero de oradores (ver Claves).
     std::string boardToken() const { return claves().tablero; }

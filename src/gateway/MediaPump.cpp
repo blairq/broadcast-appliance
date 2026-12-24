@@ -1470,6 +1470,18 @@ nlohmann::json MediaPump::demandaCamaras() const {
 void MediaPump::forwardVideo(int session, const uint8_t* pixels, size_t bytes, int w, int h, uint64_t contenidoQpc) {
     if (pixels == nullptr || w <= 0 || h <= 0 || bytes < static_cast<size_t>(w) * h * 4u) return;
     const MediaRoute r = route(session);
+    // Le pidieron apagar la cámara: ni un cuadro suyo, aunque su navegador siga mandando. Va
+    // negro en su lugar (no la última imagen, que quedaría congelada hasta la placa).
+    thread_local std::vector<uint8_t> negro;
+    if (r.sinCamara) {
+        const size_t n = static_cast<size_t>(w) * h * 4u;
+        if (negro.size() != n) {
+            negro.assign(n, 0);
+            for (size_t i = 3; i < n; i += 4) negro[i] = 0xFF; // BGRA opaco
+        }
+        pixels = negro.data();
+        bytes = n;
+    }
     if (r.kind == MediaRoute::Kind::Program && r.index >= 1 &&
         r.index <= kMaxInvitados) {
         if (VideoOut* v = guestVideo_[static_cast<size_t>(r.index)].load(std::memory_order_acquire)) {
