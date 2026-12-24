@@ -154,7 +154,10 @@ Bloque {
         Layout.fillWidth: true
         visible: raiz.tapados.length > 0 && !Studio.aire.recording && !Studio.aire.transmitiendo
         wrapMode: Text.WordWrap
-        text: qsTr("Lo que tapaste se ve en la grabación, en %1. Cortalo antes de subirla entera.").arg(raiz.tapados.map(t => Theme.mmss(t.desdeSeg)).join(", "))
+        // El tramo entero, no solo dónde empieza: empieza un rato antes de tapar (por si ya se veía), y
+        // tapando a los 20 s de empezar a grabar decía «en 0:00», que parecía un error.
+        text: qsTr("Lo que tapaste queda en la grabación: %1. Es desde un poco antes de tapar, por si ya se veía. Cortalo antes de subirla entera.")
+                  .arg(raiz.tapados.map(t => Theme.mmss(t.desdeSeg) + "–" + Theme.mmss(t.hastaSeg)).join(", "))
         color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
     }
     GlassButton {
