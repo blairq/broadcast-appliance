@@ -15,6 +15,9 @@ Item {
     readonly property bool angosta: width < 520
     readonly property bool baja: height < 300
     readonly property string tema: a.tema || ""
+    /// El color que sale de verdad: si el elegido no se lee sobre ese fondo, el programa usa uno parecido.
+    readonly property string usado: String((d.mio.coloresDelArbol || {}).acento || "")
+    readonly property bool corregido: tema === "propio" && usado !== "" && usado.toLowerCase() !== String(a.acento || "").toLowerCase()
     function poner(datos) { return d.pedir("arbol", datos) }
     /// El color de cada muestra: el fondo, la franja y el campeón de ese tema.
     readonly property var temas: [
@@ -48,10 +51,22 @@ Item {
         nameFilters: [qsTr("Imagen (*.png)")]
         onAccepted: {
             const donde = decodeURIComponent(String(selectedFile)).replace(/^file:\/\/\/(?=[A-Za-z]:)/, "").replace(/^file:\/\//, "")
-            const bien = muestra.grabToImage(r => r.saveToFile(donde) ? Studio.notify(qsTr("Imagen guardada. Ya la podés mandar por WhatsApp."), "ok")
-                                                                      : Studio.notify(qsTr("No se pudo guardar ahí. Probá en otra carpeta."), "error"), Qt.size(1920, 1080))
-            if (!bien) Studio.notify(qsTr("No se pudo guardar ahí. Probá en otra carpeta."), "error")
+            raiz.sacar(donde, 0)
         }
+    }
+
+    /// Con muchos equipos la llave va en partes: una imagen de cada una, «Copa 1.png», «Copa 2.png».
+    function sacar(donde, n) {
+        const partes = muestra.partes, no = () => { muestra.pasa = true; Studio.notify(qsTr("No se pudo guardar ahí. Probá en otra carpeta."), "error") }
+        muestra.pasa = false
+        muestra.parte = n
+        const bien = muestra.grabToImage(r => {
+            if (!r.saveToFile(partes > 1 ? donde.replace(/(\.png)?$/i, " " + (n + 1) + ".png") : donde)) return no()
+            if (n + 1 < partes) return raiz.sacar(donde, n + 1)
+            muestra.pasa = true
+            Studio.notify(partes > 1 ? qsTr("Guardadas %1 imágenes. Ya las podés mandar por WhatsApp.").arg(partes) : qsTr("Imagen guardada. Ya la podés mandar por WhatsApp."), "ok")
+        }, Qt.size(1920, 1080))
+        if (!bien) no()
     }
 
     GridLayout {
@@ -83,7 +98,8 @@ Item {
                 Layout.fillWidth: true
                 spacing: 8
                 Item { visible: raiz.baja; Layout.fillWidth: true }
-                Rotulo { visible: !raiz.baja; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Así sale en la escena «Llave» y en la página. Se actualiza sola con cada resultado.") }
+                Rotulo { visible: !raiz.baja; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: muestra.partes > 1 ? qsTr("Así sale en la escena «Llave»: con tantos equipos pasa sola por %1 partes. La página usa los mismos colores.").arg(muestra.partes)
+                                                       : qsTr("Así sale en la escena «Llave». La página usa los mismos colores. Se actualiza sola con cada resultado.") }
                 GlassButton { text: qsTr("Guardar como imagen"); onClicked: { guardar.selectedFile = guardar.currentFolder + "/" + encodeURIComponent((d.t ? d.t.nombre : "").replace(/[\/\\:*?"<>|]/g, " ").trim() || "OurMatch") + ".png"; guardar.open() } }
             }
         }
@@ -91,16 +107,16 @@ Item {
         // --- Lo que se elige ------------------------------------------------------------------
         ScrollView {
             id: panel
-            Layout.preferredWidth: raiz.angosta ? raiz.width : Math.min(288, raiz.width * 0.4); Layout.fillWidth: raiz.angosta
+            Layout.preferredWidth: raiz.angosta ? raiz.width : Math.min(300, raiz.width * 0.42); Layout.fillWidth: raiz.angosta
             Layout.fillHeight: true; Layout.minimumHeight: 80
             contentWidth: availableWidth
             ColumnLayout {
                 width: panel.availableWidth
-                spacing: 8
-                Rotulo { text: qsTr("Colores") }
-                Flow {
+                spacing: 6
+                // Cada tema con su nombre: la muestra sola no dice cuál es.
+                GridLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    columns: 2; columnSpacing: 6; rowSpacing: 6
                     Repeater {
                         model: raiz.temas
                         delegate: Rectangle {
@@ -108,67 +124,78 @@ Item {
                             required property var modelData
                             readonly property bool elegido: raiz.tema === modelData.id
                             function elegir() { raiz.poner({ tema: modelData.id }) }
-                            width: 60; height: 40; radius: Theme.redondeo(10)
-                            color: modelData.c[0]; border { width: elegido || activeFocus ? 3 : 1; color: elegido || activeFocus ? Theme.text : Theme.glassBorder }
+                            Layout.fillWidth: true; implicitWidth: 10; implicitHeight: 34; radius: Theme.redondeo(10)
+                            color: elegido ? Theme.velo(0.08) : "transparent"; border { width: elegido || activeFocus ? 2 : 1; color: elegido || activeFocus ? Theme.text : Theme.glassBorder }
                             activeFocusOnTab: true
                             Accessible.role: Accessible.RadioButton; Accessible.name: modelData.t; Accessible.checked: elegido
                             Accessible.onPressAction: elegir(); Keys.onReturnPressed: elegir(); Keys.onSpacePressed: elegir()
-                            Rectangle { x: 6; y: 6; width: parent.width - 12; height: 10; radius: Theme.redondeo(3); color: tapa.modelData.c[1] }
-                            Rectangle { x: parent.width - 22; y: 22; width: 16; height: 11; radius: Theme.redondeo(3); color: tapa.modelData.c[2] }
-                            MouseArea { id: sobre; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tapa.elegir() }
-                            ToolTip.visible: sobre.containsMouse; ToolTip.text: modelData.t
+                            Rectangle {
+                                id: chica
+                                x: 6; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 22; radius: Theme.redondeo(5)
+                                color: tapa.modelData.c[0]; border { width: 1; color: Theme.glassBorder }
+                                Rectangle { x: 4; y: 4; width: 24; height: 5; radius: 2; color: tapa.modelData.c[1] }
+                                Rectangle { x: 18; y: 12; width: 10; height: 6; radius: 2; color: tapa.modelData.c[2] }
+                            }
+                            Text { anchors { left: chica.right; leftMargin: 6; right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                                   text: tapa.modelData.t; color: Theme.text; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; lineHeight: 0.9
+                                   font { family: Theme.font; pixelSize: 12; weight: tapa.elegido ? Font.DemiBold : Font.Normal } }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tapa.elegir() }
                         }
                     }
                 }
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: (raiz.temas.find(t => t.id === raiz.tema) || raiz.temas[0]).t; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
                 RowLayout {
                     visible: raiz.tema === "propio"
-                    spacing: 8
+                    spacing: 6
                     Opcion { text: qsTr("Fondo"); onClicked: { elegirColor.cual = "fondo"; elegirColor.selectedColor = raiz.a.fondo; elegirColor.open() } }
                     Opcion { text: qsTr("Para destacar"); onClicked: { elegirColor.cual = "acento"; elegirColor.selectedColor = raiz.a.acento; elegirColor.open() } }
+                    Rectangle { visible: raiz.corregido; implicitWidth: 24; implicitHeight: 24; radius: 12; color: raiz.usado; border { width: 1; color: Theme.textDim } }
                 }
+                Rotulo { visible: raiz.corregido; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.warn
+                         text: qsTr("Con esos dos colores no se lee. Se usa este, que es parecido.") }
 
-                Rotulo { Layout.topMargin: 6; text: qsTr("Forma") }
-                Flow {
+                component Lista: RowLayout {
+                    id: li
+                    property string rotulo: ""
+                    property var opciones: []
+                    property var valor
+                    signal elegida(var id)
                     Layout.fillWidth: true
                     spacing: 6
-                    Repeater {
-                        model: [{ id: "auto", t: qsTr("La que entre mejor") }, { id: "derecha", t: qsTr("De corrido") }, { id: "centro", t: qsTr("Final en el medio") }]
-                        delegate: Opcion { required property var modelData; text: modelData.t; active: raiz.a.forma === modelData.id; onClicked: raiz.poner({ forma: modelData.id }) }
+                    Rotulo { Layout.preferredWidth: 80; text: li.rotulo; font.pixelSize: 13; wrapMode: Text.WordWrap }
+                    ComboBox {
+                        Layout.fillWidth: true; implicitHeight: 34
+                        model: li.opciones; textRole: "t"; valueRole: "id"
+                        currentIndex: Math.max(0, li.opciones.findIndex(x => x.id === li.valor))
+                        Accessible.name: li.rotulo
+                        onActivated: (i) => li.elegida(li.opciones[i].id)
                     }
                 }
-
-                Rotulo { visible: d.rondas.length > 2; Layout.topMargin: 6; text: qsTr("Empieza en") }
-                Flow {
-                    visible: d.rondas.length > 2
-                    Layout.fillWidth: true
-                    spacing: 6
-                    Repeater {
-                        model: d.rondas.length - 1
-                        delegate: Opcion { required property int index; text: (d.rondas[index] || {}).nombre || ""; active: (d.t.arbol || {}).desde === index; onClicked: raiz.poner({ desde: index }) }
-                    }
-                }
-
-                Rotulo { Layout.topMargin: 6; text: qsTr("Destacar") }
-                ComboBox {
-                    Layout.fillWidth: true
-                    model: raiz.destacables; textRole: "t"; valueRole: "id"
-                    currentIndex: Math.max(0, raiz.destacables.findIndex(x => x.id === (raiz.a.resaltar || "")))
-                    Accessible.name: qsTr("Qué se destaca en la llave")
-                    onActivated: (i) => raiz.poner({ resaltar: raiz.destacables[i].id })
-                }
+                Lista { rotulo: qsTr("Forma"); valor: raiz.a.forma; onElegida: (v) => raiz.poner({ forma: v })
+                        opciones: [{ id: "auto", t: qsTr("La que entre mejor") }, { id: "derecha", t: qsTr("De corrido") }, { id: "centro", t: qsTr("Final en el medio") }] }
+                Lista { visible: d.rondas.length > 2; rotulo: qsTr("Empieza en"); valor: d.t && d.t.arbol ? d.t.arbol.desde : 0; onElegida: (v) => raiz.poner({ desde: v })
+                        opciones: d.rondas.slice(0, -1).map((r, i) => ({ id: i, t: r.nombre })) }
+                Lista { rotulo: qsTr("Destacar"); valor: raiz.a.resaltar || ""; opciones: raiz.destacables; onElegida: (v) => raiz.poner({ resaltar: v }) }
 
                 component Interruptor: RowLayout {
                     id: it
                     property string que: ""
                     property alias texto: t.text
-                    Layout.fillWidth: true; Layout.topMargin: 2
-                    Rotulo { id: t; Layout.fillWidth: true; color: Theme.text }
-                    Toggle { checked: raiz.a[it.que] !== false; Accessible.name: it.texto; onToggled: (v) => { const x = {}; x[it.que] = v; raiz.poner(x) } }
+                    property bool puesto: raiz.a[que] !== false
+                    signal tocado(bool v)
+                    onTocado: (v) => { if (que) { const x = {}; x[que] = v; raiz.poner(x) } }
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Toggle { checked: it.puesto; Accessible.name: it.texto; onToggled: (v) => it.tocado(v) }
+                    Rotulo { id: t; Layout.fillWidth: true; Layout.preferredWidth: 10; color: Theme.text; wrapMode: Text.WordWrap; font.pixelSize: 13 }
                 }
-                Interruptor { Layout.topMargin: 8; que: "escudos"; texto: qsTr("Escudos") }
-                Interruptor { que: "horarios"; texto: qsTr("Horarios") }
-                Interruptor { visible: !!d.t && !!d.t.tercero; que: "tercero"; texto: qsTr("Tercer puesto") }
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 2; columnSpacing: 8; rowSpacing: 6
+                    Interruptor { que: "escudos"; texto: qsTr("Escudos") }
+                    Interruptor { que: "horarios"; texto: qsTr("Horarios") }
+                    Interruptor { visible: !!d.t && !!d.t.tercero; que: "tercero"; texto: qsTr("Tercer puesto") }
+                    Interruptor { texto: qsTr("Nombres cortos"); puesto: raiz.a.nombres === "siglas"; onTocado: (v) => raiz.poner({ nombres: v ? "siglas" : "auto" }) }
+                }
                 Rotulo { visible: d.equipos.length > 0 && !d.equipos.some(e => e.escudo); Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Los escudos se ponen en «Preparar», tocando el color del equipo.") }
             }
         }

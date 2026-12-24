@@ -19,6 +19,7 @@ Item {
     property string escudoCampeon: ""
     property string tercero: ""
     property string forma: "derecha"     // o «centro»: una mitad de cada lado y la final en el medio
+    property string siglas: ""           // «si»: el nombre corto en lugar del entero
     property string carpeta: ""          // donde están los escudos
     property string textoCampeon: "Campeón"
     property string textoTercero: "Tercer puesto"
@@ -38,15 +39,26 @@ Item {
     readonly property string familia: "Liberation Sans Narrow"
     readonly property string familiaTitulo: "Rubik"
     readonly property color juega: "#e5283a" // color fijo: el rojo de «en juego»
-    readonly property var rondas: { try { return JSON.parse(llave) } catch (e) { return [] } }
+    readonly property var todas: { try { return JSON.parse(llave) } catch (e) { return [] } }
     readonly property var deTercero: { try { return tercero ? JSON.parse(tercero) : null } catch (e) { return null } }
+    // Más de ocho cruces por columna no se leen desde el sillón: la llave pasa por partes, y la última va de
+    // los cuartos de final al campeón.
+    readonly property int largas: todas.length === 0 ? 1 : Math.ceil(todas[0].p.length / (forma === "centro" ? 16 : 8))
+    readonly property int partes: largas > 1 ? largas + 1 : 1
+    property int parte: 0
+    /// Apagado, se queda en la parte que le digan (la imagen que se guarda).
+    property bool pasa: true
+    readonly property bool enFinal: partes === 1 || parte >= partes - 1
+    readonly property var rondas: partes === 1 ? todas : enFinal ? todas.slice(-3)
+        : todas.filter(r => r.p.length >= largas).map(r => { const c = r.p.length / largas; return { n: r.n, p: r.p.slice(parte * c, (parte + 1) * c) } })
     readonly property int cuantas: rondas.length
-    readonly property bool alCentro: forma === "centro" && cuantas > 1
-    readonly property bool conResaltados: rondas.some(r => r.p.some(p => p.r))
-    /// Con muchos equipos las cajas son angostas: van las siglas, que enteras se leen mejor que medio nombre, y
-    /// la hora solo donde todavía no se sabe quién juega.
-    readonly property bool angosto: arbol.caja < 230
-    function conHora(p) { return !!p.h && !p.libre && (p.tl === "" || p.tl === undefined) && !(angosto && (p.l || p.v)) }
+    readonly property bool alCentro: forma === "centro" && cuantas > 1 && partes === 1
+    readonly property bool conResaltados: todas.some(r => r.p.some(p => p.r))
+    /// Con la final en el medio y muchos equipos las cajas son angostas: van las siglas, y la hora solo donde
+    /// todavía no se sabe quién juega.
+    readonly property bool cortos: siglas !== "" || (alCentro && arbol.caja < 230)
+    onPartesChanged: parte = 0
+    function conHora(p) { return !!p.h && !p.libre && (p.tl === "" || p.tl === undefined) && !(arbol.caja < 230 && (p.l || p.v)) }
     function ruta(archivo) {
         if (!archivo || !carpeta) return ""
         const c = carpeta.replace(/\\/g, "/")
@@ -91,9 +103,12 @@ Item {
         Letra {
             anchors { left: parent.left; right: cuenta.left; top: parent.top; bottom: parent.bottom
                       leftMargin: insignia.visible ? insignia.width + 18 : 34; rightMargin: raiz.conHora(l.p) ? l.letra * 2.9 : 8 }
-            text: raiz.angosto && (l.local ? l.p.sl : l.p.sv) ? (l.local ? l.p.sl : l.p.sv) : l.quien
+            objectName: "nombre"
+            text: raiz.cortos && (l.local ? l.p.sl : l.p.sv) ? (l.local ? l.p.sl : l.p.sv) : l.quien
             color: l.p.g && !l.gana ? raiz.tenue : raiz.tinta
-            fontSizeMode: Text.HorizontalFit; minimumPixelSize: Math.max(13, l.letra * 0.66)
+            // El que no entra en un renglón va en dos o tres, más chico: entero, siempre.
+            wrapMode: Text.WordWrap; maximumLineCount: 3; lineHeight: 0.86
+            fontSizeMode: Text.Fit; minimumPixelSize: 12
             font { pixelSize: l.letra; weight: l.gana ? Font.Bold : Font.Normal }
         }
         Letra {
@@ -129,13 +144,15 @@ Item {
         Rectangle { anchors.fill: parent; color: raiz.fondo }
         Rectangle {
             width: parent.width; height: 132; color: raiz.principal
-            Letra { x: 80; width: parent.width - 160; height: parent.height; text: raiz.titulo; color: raiz.sobrePrincipal
+            Letra { id: hoja; visible: raiz.partes > 1; anchors { right: parent.right; rightMargin: 80 } height: parent.height
+                    text: (raiz.parte + 1) + " / " + raiz.partes; color: raiz.sobrePrincipal; font { family: raiz.familiaTitulo; pixelSize: 40; weight: Font.Bold } }
+            Letra { x: 80; width: parent.width - 160 - (hoja.visible ? hoja.width + 40 : 0); height: parent.height; text: raiz.titulo; color: raiz.sobrePrincipal
                     fontSizeMode: Text.HorizontalFit; minimumPixelSize: 36; font { family: raiz.familiaTitulo; pixelSize: 68; weight: Font.Black } }
         }
         Item {
             id: arbol
             x: 80; y: 156; width: raiz.width - 160; height: raiz.height - y - 44
-            readonly property int columnas: raiz.alCentro ? raiz.cuantas * 2 - 1 : raiz.cuantas + 1
+            readonly property int columnas: raiz.alCentro ? raiz.cuantas * 2 - 1 : raiz.cuantas + (raiz.enFinal ? 1 : 0)
             readonly property real paso: Math.min(620, width / columnas)
             readonly property real union: Math.min(56, paso * 0.17)
             readonly property real caja: paso - union
@@ -157,7 +174,7 @@ Item {
                 delegate: Item {
                     id: col
                     required property int index
-                    readonly property var ronda: raiz.rondas[index]
+                    readonly property var ronda: raiz.rondas[index] || ({ n: "", p: [] })
                     readonly property bool ultima: index === raiz.cuantas - 1
                     Repeater {
                         model: raiz.alCentro && !col.ultima ? [0, col.ronda.p.length - 1] : [0]
@@ -176,12 +193,12 @@ Item {
                         delegate: Item {
                             id: uno
                             required property int index
-                            readonly property var p: col.ronda.p[index]
+                            readonly property var p: col.ronda.p[index] || ({})
                             readonly property bool alReves: arbol.espejo(col.index, index)
                             readonly property real yo: arbol.centro(col.index, index)
                             readonly property bool paso: !!p.g
                             /// A dónde llega la línea: el lado que le toca en el partido que sigue, o el campeón.
-                            readonly property bool sigue: !col.ultima || !raiz.alCentro
+                            readonly property bool sigue: !col.ultima || (raiz.enFinal && !raiz.alCentro)
                             readonly property bool alMedio: raiz.alCentro && col.index === raiz.cuantas - 2
                             readonly property real llega: col.ultima || alMedio ? yo
                                 : arbol.centro(col.index + 1, Math.floor(index / 2)) + (index % 2 === 0 ? -1 : 1) * arbol.alto * 0.22
@@ -199,7 +216,7 @@ Item {
 
             Rectangle {
                 id: copa
-                visible: raiz.cuantas > 0
+                visible: raiz.cuantas > 0 && raiz.enFinal
                 readonly property bool hay: raiz.campeon !== ""
                 x: raiz.alCentro ? arbol.izquierda(raiz.cuantas - 1, 0) : arbol.corrido + arbol.paso * raiz.cuantas
                 y: raiz.alCentro ? Math.max(0, arbol.medio - arbol.alto / 2 - 72 - height) : arbol.medio - height / 2
@@ -215,7 +232,7 @@ Item {
                         text: raiz.campeon || "?"; color: copa.hay ? raiz.sobreAcento : raiz.tenue; font { family: raiz.familiaTitulo; pixelSize: 46; weight: Font.Black } }
             }
             Item {
-                visible: raiz.deTercero !== null
+                visible: raiz.deTercero !== null && raiz.enFinal
                 x: copa.x; width: arbol.caja; height: 44 + deTres.height
                 y: raiz.alCentro ? arbol.height - height - 6 : arbol.height - height
                 Letra { width: parent.width; height: 40; text: raiz.textoTercero; color: raiz.tenue; horizontalAlignment: raiz.alCentro ? Text.AlignHCenter : Text.AlignLeft
@@ -223,6 +240,13 @@ Item {
                 Cruce { id: deTres; y: 44; width: parent.width; height: Math.min(116, Math.max(84, arbol.alto)); p: raiz.deTercero || ({}) }
             }
         }
+    }
+    Timer { running: raiz.partes > 1 && raiz.pasa; repeat: true; interval: 12000; onTriggered: cambio.restart() }
+    SequentialAnimation {
+        id: cambio
+        NumberAnimation { target: arbol; property: "opacity"; to: 0; duration: 250 }
+        ScriptAction { script: raiz.parte = (raiz.parte + 1) % raiz.partes }
+        NumberAnimation { target: arbol; property: "opacity"; to: 1; duration: 350 }
     }
     NumberAnimation { target: contenido; property: "opacity"; running: true; from: 0; to: 1; duration: 450 }
     SequentialAnimation {

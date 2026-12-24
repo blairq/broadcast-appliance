@@ -487,7 +487,11 @@ void armarLlave(json& d, const std::vector<json>& lados, bool tercero) {
     for (int ronda = 1; antes.size() > 1; ++ronda) {
         const bool semis = antes.size() == 2;
         std::vector<std::string> ahora;
-        if (semis && tercero && ronda > 0 && tamano >= 4) {
+        // Con tres equipos, uno pasa solo a la final y nadie pierde esa semifinal: no hay con quién jugarlo.
+        const bool deVerdad = semis && std::ranges::all_of(antes, [&](const std::string& id) {
+                                  return !Calculo::libre(*porId(d["partidos"], id));
+                              });
+        if (deVerdad && tercero && tamano >= 4) {
             json t = partidoNuevo(d, "tercero", ronda, {{"pierde", antes[0]}}, {{"pierde", antes[1]}});
             d["partidos"].push_back(std::move(t));
         }
@@ -1706,7 +1710,7 @@ json dibujoDeLaLlave(const json& v) {
         {"forma", texto(pr["arbol"], "forma") == "auto" && texto(pr["arbol"], "nombres") != "siglas"
                       ? json("derecha")
                       : ar["forma"]},
-        {"siglas", texto(pr["arbol"], "nombres") == "siglas"},
+        {"siglas", texto(pr["arbol"], "nombres") == "siglas" ? "si" : ""},
         {"carpeta", pr["carpetaWeb"]}};
     for (const auto& [k, x] : pr["coloresDelArbol"].items())
         valores[k] = x;
@@ -2218,7 +2222,8 @@ json rotulos(const json& v) {
     std::string f;
     for (const auto& x : filas)
         f += (f.empty() ? "" : "\n") + x;
-    out.push_back({{"grafico", "fixture"}, {"valores", conColores({{"renglones", f}}, deLaPlaca)}});
+    out.push_back({{"grafico", "fixture"},
+                   {"valores", conColores({{"renglones", f}, {"bajada", v["nombre"]}}, deLaPlaca)}});
     if (!v["goleadores"].empty()) {
         std::string r;
         int n = 0;
