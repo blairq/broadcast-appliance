@@ -18,6 +18,23 @@ ColumnLayout {
         { v: "dos_tercios_miembros", t: qsTr("Dos tercios de los miembros") }, { v: "tres_cuartos_presentes", t: qsTr("Tres cuartos de los presentes") },
         { v: "tres_cuartos_miembros", t: qsTr("Tres cuartos de los miembros") } ]
 
+    // La plantilla trae gente inventada, para ver cómo es: con la primera carga propia se va.
+    Rectangle {
+        Layout.fillWidth: true
+        visible: raiz.cu.ejemplo === true
+        implicitHeight: aviso.implicitHeight + 24
+        radius: Theme.redondeo(12); color: Theme.velo(0.07)
+        RowLayout {
+            id: aviso
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
+            spacing: 12
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Estos integrantes son inventados, para que veas cómo queda.")
+                   color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+            GlassButton { active: true; activeColor: Theme.destacado; text: qsTr("Empezar con los nuestros")
+                          onClicked: ApplicationWindow.window.confirm({ title: qsTr("¿Sacar los integrantes de ejemplo?"), text: qsTr("Quedan las bancas vacías para cargar los de tu cuerpo."),
+                                         accept: qsTr("Sacarlos"), reject: qsTr("Cancelar"), action: () => { raiz.cu.vaciar(); cuerpo.open() } }) }
+        }
+    }
     Flow {
         Layout.fillWidth: true
         spacing: 12
@@ -58,10 +75,12 @@ ColumnLayout {
         color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
     }
     ScrollView {
+        id: hoja
         Layout.fillWidth: true; Layout.fillHeight: true
         clip: true
         contentWidth: availableWidth
-        RecintoGrilla { width: parent.width; onPedirCuerpo: cuerpo.open() }
+        // Lo que queda debajo de las formas: la sala entera a la vista.
+        RecintoGrilla { width: parent.width; altoMaximo: Math.max(220, hoja.height - 150); onPedirCuerpo: cuerpo.open() }
     }
     PanelCuerpo { id: cuerpo }
     // El enlace y el PIN de quien participa a distancia, y la pantalla de la presidencia.

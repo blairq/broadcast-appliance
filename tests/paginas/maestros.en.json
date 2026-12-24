@@ -183,7 +183,10 @@
      "enlace": "https://www.smn.gob.ar/",
      "momento": "m3"
     }
-   ]
+   ],
+   "entrada": "https://ejemplo.a.pinggy.link/sala/?r=clase"
   }
- }
+ },
+ "publicoUrl": "/publico/#k=ejemplo",
+ "votacionAbierta": true
 }

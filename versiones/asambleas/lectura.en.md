@@ -12,6 +12,8 @@ arrival to the signature on the minutes.
 - **Count the way your bylaws say.** Per person, per unit or by coefficient; first and second call; a limit on
   proxies; debtors who vote or don't; simple majority, two thirds or whatever each item needs.
 - **Watch the quorum live.** It goes up with each arrival and down with each departure. If it is lost, you are told.
+- **Use the Bosch microphones on the table.** If your room has them, opening one brings up the name and the camera of
+  whoever is speaking, and you can always switch to manual. So far it is tested with simulated equipment.
 - **Vote on the phone, once each.** A QR code and a personal code. Whoever brings proxies votes for each one. Remote
   members vote from home, and those without a phone vote by show of hands or at the desk.
 - **Keep it secret and still prove it.** In a secret vote nobody sees how someone else voted, and the count stays

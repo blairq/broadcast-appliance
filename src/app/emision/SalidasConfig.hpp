@@ -5,7 +5,8 @@
 // puro (lo usan AppRuntime y BroadcastEngine; los tests lo prueban sin motor):
 //
 //   Config/salidas.json   {"tope": 4, "salidas": [{id, nombre, color, orden, codificador?,
-//                         mezcla?: {<fuente>: {volumen, mute}}, grupos?: {<grupo>: ganancia}}]}
+//                         mezcla?: {<fuente>: {volumen, mute}}, grupos?: {<grupo>: ganancia},
+//                         cuidado?: {ver cuidadoDeJson}}]}
 //                         La por omisión («principal») está siempre, aunque el
 //                         archivo no exista o no la nombre: es la de siempre. Su
 //                         mezcla, sus grupos (VCA) y su codificador son los de siempre
@@ -61,6 +62,9 @@ struct Salida {
     std::map<std::string, Mando> mezcla;
     /// El volumen general (VCA, lineal) de los grupos de su mezcla que no están en 1.
     std::map<std::string, double> grupos;
+    /// Ocultar rostros en lo que se transmite (cuidadoDeJson); {} = apagado. Es el mismo en
+    /// todas: con una sola salida sin tapar, las caras se ven igual (leer, agregar y editar).
+    nlohmann::json cuidado = nlohmann::json::object();
 };
 
 struct Lista {
@@ -82,6 +86,19 @@ std::string quitar(Lista& l, const std::string& id);
 /// Cambia nombre, color y codificador (lo que traiga `cambios`; `codificador` "" = el de la
 /// configuración, y la por omisión no lleva: el suyo es el de la configuración). "" o por qué no.
 std::string editar(Lista& l, const std::string& id, const nlohmann::json& cambios);
+/// «Ocultar rostros» de una salida, con solo lo que vale y lo que no es de fábrica:
+///   modo       "apagado" | "listo" (mira, pero no tapa: se puede tapar al instante) | "tapar"
+///   grabacion  true: la grabación y la repetición también salen tapadas (false: quedan limpias)
+///   ver        [fuentes] que no se tapan (la cámara de quien da la clase)
+///   quienes    "todos" | "chicos" (los adultos se ven; se equivoca seguido: OCULTAR-ROSTROS.md)
+///   personas   [ids de Personas] que no se tapan cuando se las reconoce sin dudas
+///   estilo     "pixelar" | "color", con `color` "#RRGGBB"
+///   detalle    1 | 2 (2: también busca caras lejanas; cuesta unas cuatro veces más)
+/// Lo que falte o esté mal en `cambios` queda como en `antes`; `error` dice qué está mal.
+nlohmann::json cuidadoDeJson(const nlohmann::json& antes, const nlohmann::json& cambios, std::string* error = nullptr);
+/// Con estas salidas ([{cuidado}…]), ¿lo que se graba muestra las caras que se tapan afuera?
+/// Entonces no se publica: subirlo sería mostrarlas.
+bool grabacionDestapada(const std::vector<nlohmann::json>& cuidados);
 /// Anota el fader y el mute de `fuente` en la mezcla de la salida `id`. false si no está
 /// (o es la por omisión) o si ya estaba así (no hay nada que guardar).
 bool ponerMando(Lista& l, const std::string& id, const std::string& fuente, const Mando& m);

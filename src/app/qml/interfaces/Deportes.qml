@@ -35,12 +35,28 @@ Guiada {
     // La imagen acompaña al partido (TorneoDatos.mostrar), lo muevan desde esta ventana, desde la planilla
     // del celular o pidiéndoselo al asistente.
     readonly property string momento: torneo.actual ? torneo.actual.id + " " + torneo.actual.tiempo : ""
+    /// Recién armado, sin nada en juego: hay que anotarlo, para que el primer «Empezar» tenga con qué comparar.
+    readonly property string cargado: torneo.t ? torneo.t.nombre + " " + torneo.partidos.length : ""
+    onCargadoChanged: Qt.callLater(acompanar)
     property var antes: null
     onMomentoChanged: Qt.callLater(acompanar)
-    Component.onCompleted: acompanar()
+    Component.onCompleted: { acompanar(); prenderRepeticion() }
+    // La repetición solo sirve si ya venía guardando cuando fue la jugada: con un torneo cargado se prende sola,
+    // una vez por vez que se abre. Quien la apaga, la deja apagada.
+    readonly property bool conPartidos: torneo.partidos.length > 0
+    property bool repeticionVista: false
+    onConPartidosChanged: prenderRepeticion()
+    function prenderRepeticion() {
+        if (!conPartidos || repeticionVista) return
+        repeticionVista = true
+        const r = Studio.emision.grabacion ? Studio.emision.grabacion.replay : null
+        if (r && r.activa) return
+        Studio.settings.setValue("record.replay", 15)
+        Studio.settings.apply()
+    }
     function acompanar() {
         const a = antes, p = torneo.actual
-        antes = torneo.t ? { torneo: torneo.t.nombre + " " + torneo.partidos.length, id: p ? p.id : "", tiempo: p ? p.tiempo : "" } : null
+        antes = torneo.t ? { torneo: cargado, id: p ? p.id : "", tiempo: p ? p.tiempo : "" } : null
         // Recién abierto, o es otro torneo: nadie movió el partido.
         if (!a || !antes || a.torneo !== antes.torneo || (a.id === antes.id && a.tiempo === antes.tiempo)) return
         if (p) { if (p.tiempo) torneo.mostrar(p.tiempo === "ET" ? "entretiempo" : "cancha") }
@@ -73,7 +89,7 @@ Guiada {
                 ? qsTr("%1 - %2 · %3", "título del vivo").arg(torneo.nombre(torneo.enMarcador, "local")).arg(torneo.nombre(torneo.enMarcador, "visitante")).arg(torneo.t.nombre) : torneo.t.nombre,
         privacidad: "unlisted",
         avisoPublico: qsTr("Cualquiera va a poder verlo y encontrarlo. Si juegan menores, dejalo «No listado» y pasá el enlace a las familias."),
-        espera: qsTr("Ya arranca el partido"), conEspera: true, grabar: true
+        espera: qsTr("Ya arranca el partido"), conEspera: true, grabar: true, caras: true
     })
     trabajo: ({
         centro: ["Programa", "TorneoResultados", "TorneoLlave", "TorneoTabla"], abajo: "Escenas", derecha: ["TorneoPartido"],
@@ -95,12 +111,15 @@ Guiada {
               { que: "trabajo:TorneoCelular", titulo: qsTr("Llevar el marcador desde un celular"), ancho: 2 } ],
             [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 },
               { que: "tarjeta:Guests", titulo: qsTr("Celulares a distancia"), ancho: 2 } ] ] },
+        { titulo: qsTr("Si juegan menores"),
+          ayuda: qsTr("Tapá las caras en la transmisión y dejá sin tapar solo la cámara que muestra la cancha entera, de lejos. Los nombres se apagan en «Equipos»."),
+          piezas: [ { que: "trabajo:Rostros", titulo: qsTr("Ocultar rostros"), ancho: 1 } ] },
         { titulo: qsTr("Relato"),
           ayuda: qsTr("Pasá el enlace a quien relata. Que hable fuerte un momento, y dejá el ambiente por debajo de la voz."),
           piezas: [
             [ { que: "tarjeta:Guests", titulo: qsTr("Relatores a distancia"), ancho: 1 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ],
-            { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
+            { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 1 } ] },
         { titulo: qsTr("Entretiempo"),
           ayuda: qsTr("Dejá lista la música, los videos y los patrocinadores."),
           piezas: [

@@ -62,6 +62,11 @@ def test_un_punto_que_se_retoma():
     assert [(t["inicio"], t["fin"]) for t in b["tramos"]] == [(20_000, 40_000)]
 
 
+def test_reabierta_en_reserva_sigue_tapada():
+    r = reg(("abre", 0), ("reservada", 10), ("levanta", 20), ("reabre", 30), ("publica", 40), ("levanta", 50), ("reabre", 60))
+    assert cortes.excluidos(r) == [(10, 40)]
+
+
 def test_nombres():
     assert cortes.nombre_de(1, {"n": 2, "expediente": "118/26", "titulo": 'Obras: "primera" etapa?'}) == "02 - 118-26 - Obras primera etapa"
     assert len(cortes.nombre_de(1, {"titulo": "ñandú " * 80}).encode()) <= 150
@@ -128,6 +133,9 @@ def test_corta_sin_dejar_pasar_lo_reservado(plugin, grabacion, tmp_path):
     assert uno["archivo"] == "01 - 118-26 - Obras.mp4" and 12 <= uno["segundos"] <= 17
     assert 15 <= dos["segundos"] <= 24  # de 13 a 22 y de 43 a 57
     assert tres["archivo"] == "" and tres["motivo"] == "reservada"
+    # La carpeta se manda a la prensa: no dice qué se trató en reserva.
+    indice = (tmp_path / "sal" / "videos.json").read_text(encoding="utf-8")
+    assert "Bicisenda" in indice and "Sumario" not in indice and "reservada" not in indice
     for v in (uno, dos):
         assert not hay_rojo(tmp_path / "sal" / v["archivo"]) and not hay_tono(tmp_path / "sal" / v["archivo"])
     # Otra vez: pisa los suyos y no los duplica.
@@ -141,6 +149,23 @@ def test_si_el_archivo_no_dura_lo_anotado_no_corta(plugin, grabacion, tmp_path):
     g = [{"archivo": str(grabacion), "desde_ms": T0, "hasta_ms": T0 + 90_000}]
     e = correr(plugin, g, [{"n": 1, "titulo": "Obras", "inicio_ms": T0 + 5_000, "fin_ms": T0 + 15_000}], [], carpeta=str(tmp_path / "sal"))
     assert e["fase"] == "error" and e["descartadas"][0]["motivo"] == "dura_distinto"
+
+
+def test_una_grabacion_larga_queda_en_varios_archivos(plugin, grabacion, tmp_path, monkeypatch):
+    """La app anota el último, con la hora de toda la grabación: se usan todos, y lo que cruza se une."""
+    monkeypatch.setattr(plugin, "TOLERANCIA_MS", 1500)
+    subprocess.run(["ffmpeg", "-v", "error", "-i", str(grabacion), "-c", "copy", "-f", "segment", "-segment_time", "6",
+                    "-reset_timestamps", "1", str(tmp_path / "ba-1791388471-%05d.mkv")], check=True)
+    partes = sorted(tmp_path.glob("ba-1791388471-*.mkv"))
+    assert len(partes) > 1
+    total = plugin.herramientas.duracion(grabacion)
+    fila = {"archivo": str(partes[-1]), "desde_ms": 0, "hasta_ms": round(total * 1000)}
+    por = plugin._por_tramos([fila])
+    assert [Path(g["archivo"]) for g in por] == partes and por[0]["desde_ms"] == 0 and por[1]["desde_ms"] == por[0]["hasta_ms"]
+    # Con una pausa en el medio no se sabe a qué hora es cada cuadro: queda como estaba, y se descarta.
+    assert plugin._por_tramos([{**fila, "hasta_ms": fila["hasta_ms"] + 60000}]) == [{**fila, "hasta_ms": fila["hasta_ms"] + 60000}]
+    archivo, desde, hasta = plugin.herramientas.en_tramo(str(partes[-1]), 1, 3)
+    assert (Path(archivo), desde, hasta) == (partes[0], 1, 3)
 
 
 def test_partes_de_otro_sistema(plugin, grabacion, tmp_path):

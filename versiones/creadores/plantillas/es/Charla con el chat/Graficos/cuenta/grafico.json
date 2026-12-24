@@ -1,0 +1,40 @@
+{
+  "nombre": "Cuenta regresiva",
+  "descripcion": "Lo que falta para empezar. Los minutos o la hora se eligen en la ventana, y corre sola.",
+  "categoria": "De la plantilla",
+  "ancho": 576,
+  "alto": 216,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "falta",
+      "titulo": "Lo que falta",
+      "tipo": "texto",
+      "porDefecto": "5:00"
+    },
+    {
+      "clave": "acento",
+      "titulo": "Color de acento",
+      "tipo": "color",
+      "porDefecto": "#ff4d8d"
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Fondo",
+      "tipo": "color",
+      "porDefecto": "#101218"
+    },
+    {
+      "clave": "tinta",
+      "titulo": "Letra",
+      "tipo": "color",
+      "porDefecto": "#ffffff"
+    },
+    {
+      "clave": "redondeo",
+      "titulo": "Esquinas",
+      "tipo": "texto",
+      "porDefecto": "14"
+    }
+  ]
+}

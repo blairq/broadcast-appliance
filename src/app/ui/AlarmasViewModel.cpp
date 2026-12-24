@@ -26,6 +26,7 @@
 #include <QPointer>
 #include <QQmlEngine>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -110,10 +111,18 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
     // de la por omisión, y el canal de niveles), sin la interfaz: con ella trabada, siguen.
     directas.audio = [&rt, &motor]() {
         std::vector<agent::AlertInputs::Audio> out;
-        if (const std::shared_ptr<const FotoMotor> f = rt.ultimaFoto())
+        // Callado a propósito (un cuarto intermedio, el negro con sonido): no es una falla.
+        bool callado = false;
+        if (const std::shared_ptr<const FotoMotor> f = rt.ultimaFoto()) {
             for (const FotoMotor::CanalAudio& c : f->mezcla.canales)
                 out.push_back({c.nombre, rt.niveles().picoEntrada(c.nombre), f->mezcla.mudo(c.nombre)});
-        out.push_back({"Programa", motor.picoProgramaVigiaDb(), false});
+            // La primera es la de fábrica: la que mide `picoProgramaVigiaDb`.
+            if (!f->salidas.empty()) {
+                const json& p = f->salidas.front().placa;
+                callado = (p.value("ftb", false) && p.value("ftb_audio", false)) || (p.value("placa", false) && p.value("placa_audio", false));
+            }
+        }
+        out.push_back({"Programa", motor.picoProgramaVigiaDb(), callado});
         return out;
     };
     // La foto de la sala: la última que leyó y armó el lector de eventos de la sala en su hilo
@@ -168,6 +177,13 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
         const auto v = motor.programaVideo();
         json out{{"valido", v.valido}, {"luma", v.luma}, {"quieto_s", v.quietoSeg}, {"salidas", json::array()}};
         const json fo = motor.fotoSalidas().value("salidas", json::object());
+        // Tapado a propósito (el negro, una placa quieta): ni está en negro por una falla ni se congeló.
+        const std::shared_ptr<const FotoMotor> foto = rt.ultimaFoto();
+        const auto tapada = [&foto](const std::string& id) {
+            if (!foto) return false;
+            const auto s = std::find_if(foto->salidas.begin(), foto->salidas.end(), [&id](const FotoMotor::Salida& x) { return x.id == id; });
+            return s != foto->salidas.end() && (s->placa.value("ftb", false) || s->placa.value("placa", false));
+        };
         for (const json& s : rt.salidasPublicadas()) {
             const std::string id = s.value("id", std::string());
             const auto pv = motor.programaVideo(id);
@@ -177,7 +193,7 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
             out["salidas"].push_back({{"id", id},
                                       {"nombre", s.value("nombre", id)},
                                       {"por_omision", s.value("por_omision", false)},
-                                      {"valido", pv.valido},
+                                      {"valido", pv.valido && !tapada(id)},
                                       {"luma", pv.luma},
                                       {"quieto_s", pv.quietoSeg},
                                       {"sale", sale}});

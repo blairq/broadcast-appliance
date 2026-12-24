@@ -87,7 +87,7 @@
   "tipo": "acreditacion",
   "v": 1,
   "datos": {
-   "total": 80,
+   "ensayo": false, "fecha": "", "total": 80,
    "presentes": 43,
    "representados": 11,
    "porcentaje": 67.25,
@@ -151,6 +151,7 @@
       "7C21-90AF"
      ]
     },
+    {"id": "a6", "titulo": "Who signs the minutes", "estado": "votado", "veredicto": "", "tipo": "eleccion", "secreta": true, "aprueba": "", "resultado": "Elected: Ledesma", "votos": null, "pesoReservado": true, "repartoReservado": true, "comprobantes": ["19D0-33AC"]},
     {
      "id": "a2",
      "titulo": "Is the front repaired with an extra fee?",

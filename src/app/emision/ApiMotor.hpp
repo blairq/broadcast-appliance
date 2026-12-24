@@ -191,7 +191,8 @@ class ApiMotor {
     /// DESDE CUALQUIER HILO: el loudness del programa de la por omisión (tiene su candado).
     virtual const audio::LoudnessPrograma& loudnessPrograma() const = 0;
 
-    /// Subtítulos CEA-608 en la transmisión (todavía no: M7). Devuelve a cuántas salidas se mandó.
+    /// Un subtítulo oculto (CEA-608) dentro del video de todo lo que se transmite del programa.
+    /// Donde no se ve o no se oye (negro, placa muda) no va. Devuelve a cuántas transmisiones.
     virtual int enviarCaption(const std::string& texto, double segundos) = 0;
 
     /// El loudness de lo que sale por la salida: M/S/I, true peak, LRA (EBU R128).
@@ -199,6 +200,12 @@ class ApiMotor {
     virtual audio::LoudnessPrograma& loudness(const std::string& salida = "") = 0;
     /// El mismo, o nullptr si no hay una salida con ese id ("" = la por omisión).
     virtual audio::LoudnessPrograma* loudnessDe(const std::string& salida) = 0;
+    /// Ocultar rostros en lo que se transmite por `salida` (salidas::cuidadoDeJson). Vale
+    /// también antes de arrancar. Si ya se transmite sin estar «listo», la transmisión se corta
+    /// y vuelve a salir en el acto, ya tapada: el video limpio no sigue ni un momento.
+    virtual void cuidarCaras(const std::string& salida, const nlohmann::json& cuidado) = 0;
+    /// Cómo va: {estado: «apagado» | «tapando» | «entero» | «caido», caras, ms, motivo, …}; {} sin usar.
+    virtual nlohmann::json cuidadoEstado(const std::string& salida = "") const = 0;
     /// Lleva el objetivo de loudness de cada salida (el suyo: Config/loudness.json; una
     /// nueva arranca con el de la por omisión) al motor: el AGC lento si está pedido y el
     /// techo del limitador (el del objetivo; −2 dBTP si esa salida transmite AAC por

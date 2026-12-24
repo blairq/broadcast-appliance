@@ -1,5 +1,5 @@
 // Los temas de la reunión, cada uno con su tiempo y quién lo lleva: cuál se trata, cuánto le queda y a
-// qué hora se termina. Se cargan acá mismo, escritos o pegados. Con `editar` (en «Preparar») se
+// qué hora se termina. Se cargan acá mismo, escritos o pegados, y se corrigen tocándolos. Con `editar` (en «Preparar») se
 // ordenan y se cambian; en la reunión se pasa al que sigue con el botón principal de la ventana.
 import QtQuick
 import QtQuick.Controls
@@ -10,6 +10,13 @@ import "../../controls"
 Bloque {
     id: raiz
     property bool editar: false
+    peso: 2
+    /// El que se está corrigiendo ("" = ninguno).
+    property string corrigiendo: ""
+    readonly property var quitado: datos.privado.quitado || null
+    property string recienQuitado: ""
+    Timer { id: olvidar; interval: 15000; onTriggered: raiz.recienQuitado = "" }
+    function quitar(t) { if (datos.hacer("quitar", { id: t.id })) { recienQuitado = t.id; olvidar.restart() } }
     DatosReunion { id: datos }
     readonly property var temas: datos.temas
     readonly property var actual: datos.actual
@@ -17,7 +24,7 @@ Bloque {
     /// Lo que le queda al tema que se trata, en segundos (negativo: se pasó).
     readonly property real queda: actual && actual.minutos > 0 ? actual.minutos * 60 - (ahora - actual.empezoMs) / 1000 : 0
     readonly property int hechos: temas.filter(t => t.estado === "hecho").length
-    readonly property int minutosPendientes: temas.filter(t => t.estado === "pendiente").reduce((s, t) => s + (t.minutos || 0), 0)
+    readonly property int minutosPendientes: temas.filter(t => t.estado === "pendiente" || t.estado === "a_medias").reduce((s, t) => s + (t.minutos || 0), 0)
     dato: {
         if (temas.length === 0) return ""
         if (!actual && hechos === 0) return minutosPendientes > 0 ? qsTr("%1 min en total").arg(minutosPendientes) : ""
@@ -26,6 +33,12 @@ Bloque {
         return qsTr("Termina a las %1").arg(Qt.formatTime(fin, "HH:mm"))
     }
 
+    component Campo: TextField {
+        Layout.fillWidth: true
+        Accessible.name: placeholderText
+        color: Theme.text; placeholderTextColor: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+        background: Rectangle { color: Theme.bg; radius: Theme.redondeo(10); border { width: parent.activeFocus ? 2 : 1; color: parent.activeFocus ? Theme.text : Theme.glassBorder } }
+    }
     function cargar() {
         if (datos.hacer("temas", { texto: pegado.text })) pegado.clear()
     }
@@ -66,6 +79,8 @@ Bloque {
         id: lista
         visible: raiz.temas.length > 0
         Layout.fillWidth: true; Layout.fillHeight: true
+        // En la reunión, los primeros cuatro o cinco se ven enteros: el lugar sale de «A distancia», que lo deja libre.
+        Layout.preferredHeight: raiz.editar ? -1 : Math.min(270, contentHeight)
         clip: true
         spacing: 8
         boundsBehavior: Flickable.StopAtBounds
@@ -80,22 +95,55 @@ Bloque {
             readonly property var t: raiz.temas[index] || ({})
             readonly property bool ahora: t.estado === "actual"
             readonly property bool hecho: t.estado === "hecho"
+            readonly property bool aMedias: t.estado === "a_medias"
+            readonly property bool corrige: !!t.id && raiz.corrigiendo === t.id
             readonly property bool pasado: ahora && t.minutos > 0 && raiz.queda < 0
             /// En «Preparar» es un renglón más: ahí se ordena, no se lleva el tiempo.
             readonly property bool resalta: ahora && !raiz.editar
             readonly property color letra: resalta ? Theme.sobre(color) : Theme.text
             width: ListView.view.width
             // Lo ya tratado ocupa un renglón: en la reunión importa lo que falta.
-            readonly property bool chico: hecho && !raiz.editar
-            height: Math.max(chico ? 38 : 54, cuerpo.implicitHeight + (chico ? 8 : 20))
+            readonly property bool chico: hecho && !raiz.editar && !corrige
+            /// Lo que falta, en un renglón: así entran todos en una notebook.
+            readonly property bool enRenglon: !raiz.editar && !ahora && !corrige
+            height: Math.max(enRenglon ? 38 : 54, cuerpo.implicitHeight + (enRenglon ? 8 : 20))
             radius: Theme.redondeo(12)
-            color: resalta && pasado ? Theme.live : resalta ? Theme.destacado : Theme.panel
+            color: resalta && pasado ? Theme.amber : resalta ? Theme.destacado : Theme.panel
             border { width: resalta ? 0 : 1; color: Theme.glassBorder }
+            // Se toca para corregirlo, antes o durante la reunión.
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button; Accessible.name: qsTr("Corregir «%1»").arg(t.titulo || ""); Accessible.onPressAction: abrir()
+            function abrir() { raiz.corrigiendo = t.id; titulo.text = t.titulo; minutosDe.text = t.minutos > 0 ? t.minutos : ""; quienDe.text = t.quien || ""; titulo.forceActiveFocus() }
+            function guardar() {
+                if (titulo.text.trim() === "") return
+                if (datos.hacer("tema", { id: t.id, titulo: titulo.text.trim(), minutos: parseInt(minutosDe.text) || 0, quien: quienDe.text.trim() })) raiz.corrigiendo = ""
+            }
+            Keys.onReturnPressed: if (activeFocus && !corrige) abrir()
+            MouseArea { anchors.fill: parent; enabled: !tema.corrige; cursorShape: Qt.PointingHandCursor; onClicked: tema.abrir() }
             ColumnLayout {
                 id: cuerpo
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 10 }
                 spacing: 6
+                ColumnLayout {
+                    visible: tema.corrige
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Campo { id: titulo; objectName: "tema:titulo"; placeholderText: qsTr("El tema"); onAccepted: tema.guardar() }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Campo { id: minutosDe; Layout.fillWidth: false; Layout.preferredWidth: 64; placeholderText: qsTr("min"); Accessible.name: qsTr("Minutos"); validator: IntValidator { bottom: 0; top: 600 } onAccepted: tema.guardar() }
+                        Campo { id: quienDe; placeholderText: qsTr("Quién lo lleva"); onAccepted: tema.guardar() }
+                    }
+                    RowLayout {
+                        spacing: 6
+                        GlassButton { compact: true; active: true; text: qsTr("Guardar"); enabled: titulo.text.trim() !== ""; onClicked: tema.guardar() }
+                        GlassButton { compact: true; text: qsTr("Cancelar"); onClicked: raiz.corrigiendo = "" }
+                        GlassButton { visible: !raiz.editar; compact: true; text: qsTr("Quitarlo"); onClicked: { raiz.corrigiendo = ""; raiz.quitar(tema.t) } }
+                    }
+                }
                 RowLayout {
+                    visible: !tema.corrige
                     Layout.fillWidth: true
                     spacing: 10
                     Text { text: tema.hecho ? "✓" : tema.index + 1; color: tema.letra
@@ -105,14 +153,14 @@ Bloque {
                         spacing: 1
                         Text {
                             Layout.fillWidth: true
-                            wrapMode: Text.WordWrap; maximumLineCount: tema.chico ? 1 : 2; elide: Text.ElideRight
-                            text: tema.t.titulo || ""; textFormat: Text.PlainText
+                            wrapMode: Text.WordWrap; maximumLineCount: tema.enRenglon ? 1 : 2; elide: Text.ElideRight
+                            text: (tema.t.titulo || "") + (tema.enRenglon && tema.aMedias ? " · " + qsTr("quedó a medias") : ""); textFormat: Text.PlainText
                             color: tema.chico ? Theme.textDim : tema.letra; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
                         }
                         Text {
                             Layout.fillWidth: true; elide: Text.ElideRight
-                            visible: text !== "" && !tema.chico
-                            text: [tema.t.quien || "",
+                            visible: text !== "" && !tema.enRenglon
+                            text: [tema.t.quien || "", tema.aMedias ? qsTr("quedó a medias") : "",
                                    tema.hecho ? qsTr("llevó %1 min").arg(Math.max(1, Math.round((tema.t.usadoSeg || 0) / 60)))
                                    : tema.t.minutos > 0 ? qsTr("%1 min").arg(tema.t.minutos) : ""].filter(x => x !== "").join(" · ")
                             textFormat: Text.PlainText
@@ -124,13 +172,14 @@ Bloque {
                     GlassButton { visible: raiz.editar && tema.index < raiz.temas.length - 1; compact: true; text: "↓"; Accessible.name: qsTr("Bajar «%1»").arg(tema.t.titulo)
                                   onClicked: datos.hacer("mover", { id: tema.t.id, lugares: 1 }) }
                     GlassButton { visible: raiz.editar; compact: true; text: "✕"; Accessible.name: qsTr("Quitar «%1»").arg(tema.t.titulo)
-                                  onClicked: datos.hacer("quitar", { id: tema.t.id }) }
+                                  onClicked: raiz.quitar(tema.t) }
+                    Text { visible: tema.enRenglon && !tema.chico && tema.t.minutos > 0; text: tema.t.minutos + "'"; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
                     // Fuera de orden: el tema de la que se tiene que ir temprano.
                     GlassButton { visible: !raiz.editar && !tema.ahora; compact: true; text: tema.hecho ? qsTr("Volver") : qsTr("Tratar")
                                   onClicked: datos.hacer("tratar", { id: tema.t.id }) }
                 }
                 RowLayout {
-                    visible: tema.resalta
+                    visible: tema.resalta && !tema.corrige
                     Layout.fillWidth: true
                     spacing: 8
                     Text {
@@ -145,6 +194,13 @@ Bloque {
                 }
             }
         }
+    }
+    RowLayout {
+        visible: raiz.recienQuitado !== "" && !!raiz.quitado && raiz.quitado.id === raiz.recienQuitado
+        Layout.fillWidth: true
+        spacing: 8
+        Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: qsTr("Se quitó «%1»").arg(raiz.quitado ? raiz.quitado.texto : ""); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+        GlassButton { compact: true; text: qsTr("Deshacer"); onClicked: { raiz.recienQuitado = ""; datos.hacer("devolver") } }
     }
     Text {
         visible: raiz.editar && raiz.dato !== ""

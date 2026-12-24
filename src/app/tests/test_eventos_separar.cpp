@@ -110,11 +110,23 @@ int main(int argc, char** argv) {
         // Repetir: lo preparado para otra gente, sin lo que pasó ni quiénes estaban.
         const fs::path ev = a / "Eventos" / dos;
         escribir(a / "Config" / "oficio.json", R"({"clase": {"titulo": "Fracciones", "alumnos": [{"nombre": "Ana", "paso": true}],
-            "momentos": [{"id": "m1", "titulo": "Repaso", "estado": "hecho", "videoSeg": 12}]}, "torneo": {"nombre": "Copa"}})");
+            "momentos": [{"id": "m1", "titulo": "Repaso", "estado": "hecho", "videoSeg": 12}]}, "torneo": {"nombre": "Copa"},
+            "acreditacion": {"estatuto": {"voto": "coeficiente"}, "mesa": {"entidad": "Los Tilos", "fecha": "2025-10-24"},
+                "constituida": {"hora": "19:00"}, "miembros": [{"id": "1", "nombre": "Ana", "codigo": "K7QM3T", "presente": true, "debe": true}],
+                "asuntos": [{"id": "a1", "titulo": "¿Se aprueba el balance?", "estado": "votado"}]}})");
         escribir(ev / "Medios" / "lamina.png", "x");
         for (const char* n : {"preguntas.json", "votacion.json", "publico.json", "algo-nuevo.json"}) escribir(ev / n, "{}");
         escribir(ev / "Web" / "sitio.json", R"({"titulo": "Mi clase", "vivos": {"youtube": "https://youtu.be/x"}})");
-        escribir(ev / "padron.json", R"({"gente": [{"id": "1", "nombre": "Ana", "estado": "llego", "llegoMs": 5}]})");
+        escribir(ev / "padron.json", R"({"gente": [{"id": "1", "nombre": "Ana", "codigo": "K7QM3T", "estado": "llego", "llegoMs": 5}]})");
+        // La copia total lleva a la gente, con códigos por estrenar: los papelitos repartidos no votan en ella.
+        CHECK(cf.nuevoEvento("Copia con gente", "Principal").empty(), "copia total");
+        {
+            const auto dejar = [](const fs::path& p) { std::ifstream f(p); return nlohmann::json::parse(f, nullptr, false); };
+            const fs::path c = datos / "Configuraciones" / "Copia con gente";
+            const auto g = dejar(c / "Eventos" / dos / "padron.json")["gente"][0], m = dejar(c / "Config" / "oficio.json")["acreditacion"]["miembros"][0];
+            CHECK(g["nombre"] == "Ana" && g["codigo"] == "" && m["nombre"] == "Ana" && m["codigo"] == "", "la gente sí, sus códigos no");
+            CHECK(dejar(ev / "padron.json")["gente"][0]["codigo"] == "K7QM3T", "y el original sigue igual");
+        }
         CHECK(cf.nuevoEvento("Tercero B", "repetir:Principal").empty() && cf.nuevoEvento("Tercero C", "repetir-lista:Principal").empty(),
               "se repite");
         const auto leer = [](const fs::path& p) {
@@ -135,6 +147,13 @@ int main(int argc, char** argv) {
             CHECK(!of.contains("torneo") && of["clase"]["titulo"] == "Fracciones", "el plan, y nada de lo que no sabe empezar de nuevo");
             CHECK(of["clase"]["momentos"][0]["estado"] == "pendiente", "desde el principio");
             const bool lista = std::string(n) == "Tercero C";
+            const auto& as = of["acreditacion"];
+            CHECK(as["estatuto"]["voto"] == "coeficiente" && as["mesa"]["entidad"] == "Los Tilos" && !as["mesa"].contains("fecha") && as["constituida"].is_null() &&
+                      as["asuntos"][0]["estado"] == "pendiente" && as["miembros"].size() == (lista ? 1u : 0u),
+                  "la asamblea del año que viene: el estatuto y los asuntos, sin lo que pasó");
+            CHECK(!lista || (as["miembros"][0]["codigo"] == "" && as["miembros"][0]["presente"] == false && as["miembros"][0]["debe"] == false &&
+                             leer(e2 / "padron.json")["gente"][0].value("codigo", "") == ""),
+                  "y el código de la otra vez no sirve");
             CHECK(of["clase"]["alumnos"].size() == (lista ? 1u : 0u) && fs::exists(e2 / "padron.json") == lista, "la gente, solo si se pidió");
             if (lista)
                 CHECK(of["clase"]["alumnos"][0]["paso"] == false && leer(e2 / "padron.json")["gente"][0]["llegoMs"] == 0 &&

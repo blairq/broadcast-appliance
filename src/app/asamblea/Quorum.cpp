@@ -11,6 +11,7 @@
 
 #include <fstream>
 #include <set>
+#include <algorithm>
 #include <sstream>
 
 namespace ba::app::asamblea {
@@ -187,6 +188,7 @@ json Quorum::cargarOficial(const json& r) {
     if (porDesempate) res["desempate"] = desempate;
     for (const char* k : {"metodo", "abrio_ms", "reservada", "origen"})
         if (r.contains(k)) res[k] = r[k];
+    if (enReserva()) res["reservada"] = true;
     if (deLosMiembros(may) && miembros() <= 0)
         res["aviso"] = ba::i18n::traducir("asamblea", "falta la cantidad de miembros del cuerpo (quorum_regla): esta mayoría se "
                                                       "cuenta sobre todos");
@@ -201,6 +203,38 @@ json Quorum::publicos() const {
     json out = json::array();
     for (const auto& o : oficiales_)
         if (!o.contains("anulada") && !o.value("reservada", false)) out.push_back(o);
+    return out;
+}
+
+json Quorum::ultimaPublica() const {
+    json u = json::object();
+    for (const auto& o : oficiales_)
+        if (!o.value("reservada", false)) u = o;
+    return u.contains("anulada") ? json::object() : u;
+}
+
+std::string Quorum::enPalabras(const json& o) {
+    using ba::i18n::llenar;
+    using ba::i18n::traducirEvento;
+    const int af = o.value("afirmativos", 0), ne = o.value("negativos", 0), ab = o.value("abstenciones", 0);
+    const bool si = o.value("aprobado", false);
+    const std::string abst = ab == 1 ? traducirEvento("asamblea", "1 abstención") : llenar(traducirEvento("asamblea", "%1 abstenciones"), {std::to_string(ab)});
+    if (o.contains("desempate"))
+        return llenar(si ? traducirEvento("asamblea", "Aprobado: empate %1 a %2, %3. Desempató la presidencia")
+                         : traducirEvento("asamblea", "Rechazado: empate %1 a %2, %3. Desempató la presidencia"),
+                      {std::to_string(af), std::to_string(ne), abst});
+    return llenar(si ? traducirEvento("asamblea", "Aprobado: %1 a favor, %2 en contra, %3") : traducirEvento("asamblea", "Rechazado: %1 a favor, %2 en contra, %3"),
+                  {std::to_string(af), std::to_string(ne), abst});
+}
+
+json Quorum::sinReservados() const {
+    json out = json::array();
+    int n = 0;
+    for (const auto& o : oficiales_) {
+        ++n;
+        out.push_back(o.value("reservada", false) ? json{{"reservada", true}, {"asunto", ba::i18n::traducir("asamblea", "(votación en sesión reservada)")}} : o);
+        out.back()["cual"] = n;
+    }
     return out;
 }
 
@@ -240,10 +274,12 @@ std::string Quorum::anexoActa() const {
                                            : llenar(traducirEvento("asamblea", "Presentes al cerrar el acta: %1 (SIN quórum)"), {pres})) +
              "\n\n";
     }
-    if (!oficiales_.empty()) {
+    // Lo votado en sesión reservada no va: el acta es pública y ya dice que se votó en reserva.
+    if (std::any_of(oficiales_.begin(), oficiales_.end(), [](const json& o) { return !o.value("reservada", false); })) {
         t += "## " + traducirEvento("asamblea", "Votaciones oficiales") + "\n\n";
         int n = 0;
         for (const auto& v : oficiales_) {
+            if (v.value("reservada", false)) continue;
             ++n;
             const std::string asunto = v.value("asunto", std::string());
             t += "### " + std::to_string(n) + ". " + (asunto.empty() ? traducirEvento("asamblea", "(sin asunto)") : asunto) + "\n\n";

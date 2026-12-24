@@ -43,7 +43,7 @@ Bloque {
         Layout.fillWidth: true
         visible: raiz.editando
         wrapMode: Text.WordWrap
-        text: qsTr("Con un asterisco adelante es una sorpresa: no sale en la página web hasta que hables de eso.")
+        text: qsTr("Con * adelante es una sorpresa: no sale en la página web hasta que hables de eso. Con $ adelante es una mención paga: mientras hablás de eso se ve «Auspicia», y queda marcada entera, para mandársela a la marca.")
         color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
     }
     ListView {
@@ -75,7 +75,8 @@ Bloque {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 14 }
                 wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
                 textFormat: Text.PlainText
-                text: tema.modelData.sorpresa && tema.modelData.estado === "pendiente" ? qsTr("%1 (sorpresa)").arg(tema.modelData.titulo) : tema.modelData.titulo
+                text: tema.modelData.sorpresa && tema.modelData.estado === "pendiente" ? qsTr("%1 (sorpresa)").arg(tema.modelData.titulo)
+                      : tema.modelData.mencion ? qsTr("%1 (mención paga)").arg(tema.modelData.titulo) : tema.modelData.titulo
                 color: tema.ahora ? Theme.sobre(Theme.destacado) : tema.modelData.estado === "hecho" ? Theme.textDim : Theme.text
                 font { family: Theme.font; pixelSize: 15; weight: tema.ahora ? Font.Bold : Font.DemiBold; strikeout: tema.modelData.estado === "hecho" }
             }
@@ -96,19 +97,27 @@ Bloque {
             text: raiz.editando ? qsTr("Cancelar") : qsTr("Cambiar los temas")
             onClicked: {
                 if (raiz.editando) { raiz.editando = false; return }
-                escrito.text = raiz.temas.map(t => (t.sorpresa ? "* " : "") + t.titulo).join("\n")
+                escrito.text = raiz.temas.map(t => (t.sorpresa ? "* " : "") + (t.mencion ? "$ " : "") + t.titulo).join("\n")
                 raiz.editando = true
             }
         }
+        GlassButton {
+            visible: !raiz.editando && lista.actual >= 0
+            text: qsTr("Terminar este tema")
+            onClicked: raiz.ventana.anotar("terminar_tema", {})
+        }
         Item { Layout.fillWidth: true }
+        Timer { id: seVacio; interval: 20000 }
+        GlassButton { visible: seVacio.running && !raiz.editando; active: true; text: qsTr("Deshacer"); onClicked: { raiz.ventana.reponer("nuevo"); seVacio.stop() } }
         GlassButton {
             visible: !raiz.editando
             text: qsTr("Otra noche")
             onClicked: raiz.ventana.confirm({
                 title: qsTr("¿Empezar otra noche?"),
-                text: qsTr("Los temas vuelven a quedar pendientes y se vacía la lista de momentos. La grabación y los recortes no se tocan."),
+                text: qsTr("Los temas vuelven a quedar pendientes. Se van %1 momentos marcados y también salen de la página web, en «Lo mejor de la noche». La grabación y los recortes ya hechos no se tocan.")
+                      .arg(raiz.v.privado ? raiz.v.privado.momentos.length : 0),
                 accept: qsTr("Empezar otra"), reject: qsTr("Cancelar"),
-                action: function() { raiz.ventana.anotar("nuevo", {}) } })
+                action: function() { if (raiz.ventana.anotar("nuevo", {})) seVacio.restart() } })
         }
     }
     // --- La meta ------------------------------------------------------------------------------
@@ -127,7 +136,7 @@ Bloque {
             font { family: Theme.font; pixelSize: 14 }
             Accessible.name: qsTr("Meta del día")
             onEditingFinished: if (text.trim() !== (raiz.meta ? raiz.meta.titulo : ""))
-                raiz.ventana.anotar("meta", { titulo: text, van: raiz.meta ? raiz.meta.van : 0, objetivo: raiz.meta ? raiz.meta.objetivo : 50 })
+                raiz.ventana.anotar("meta", { titulo: text, objetivo: raiz.meta ? raiz.meta.objetivo : 50 })
         }
         Text { visible: !!raiz.meta; text: raiz.meta ? raiz.meta.van + " / " : ""; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
         TextField {
@@ -142,7 +151,7 @@ Bloque {
             color: Theme.text; font { family: Theme.font; pixelSize: 15 }
             Accessible.name: qsTr("A cuánto querés llegar")
             onEditingFinished: if (raiz.meta && Number(text) !== raiz.meta.objetivo)
-                raiz.ventana.anotar("meta", { titulo: raiz.meta.titulo, van: raiz.meta.van, objetivo: Number(text) })
+                raiz.ventana.anotar("meta", { titulo: raiz.meta.titulo, objetivo: Number(text) })
         }
         GlassButton { visible: !!raiz.meta; text: "+1"; Accessible.name: qsTr("Sumar uno a la meta"); onClicked: raiz.ventana.anotar("sumar_meta", { cuanto: 1 }) }
     }

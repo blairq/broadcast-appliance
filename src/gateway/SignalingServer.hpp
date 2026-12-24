@@ -116,6 +116,7 @@
 #include "Rotulador.hpp"
 #include "Superficies.hpp"
 #include "TokenAuth.hpp"
+#include "Intentos.hpp"
 #include "Votacion.hpp"
 #include "Webrtc.hpp"
 #include "ajustes/Ajustes.hpp"
@@ -723,8 +724,12 @@ class SignalingServer {
     std::int64_t eventoCacheMs_ = 0;
     /// ¿El evento publicado tiene algo que se ve solo con la clave del enlace?
     static bool eventoTieneReservado(const nlohmann::json& evento);
-    /// La clave que trae el enlace de la página (/#k=…): la del público del evento.
-    bool claveDePaginaVale(const std::string& k) const;
+    /// ¿Lo reservado es solo una parte de una página pública? (evento/PaginaPropia.hpp, `parte`)
+    static bool eventoReservaParte(const nlohmann::json& evento);
+    /// La clave que trae el enlace de la página (/#k=…): la del público del evento; si se reserva solo
+    /// una parte, otra que sale de esa, porque la del público va a la vista (el enlace para participar).
+    std::string claveDePagina(const nlohmann::json& evento) const;
+    bool claveDePaginaVale(const nlohmann::json& evento, const std::string& k) const;
     std::pair<std::string, std::string> eventoPublicoCacheado();
     nlohmann::json eventoWeb_ = nlohmann::json::object();
     /// Hay sitio del evento para mostrar (activo y su carpeta existe).
@@ -732,6 +737,8 @@ class SignalingServer {
     std::vector<std::string> acreditaciones_;
     std::vector<nlohmann::json> inscripciones_;
     std::map<std::uint32_t, std::pair<int, std::int64_t>> inscripcionesPorIp_; ///< cuántas y desde cuándo
+    Intentos codigosProbados_{30};  ///< para votar: los que no figuran
+    Intentos acreditadosPorIp_{60}; ///< «ya llegué»: acá no se sabe cuál existe, se cuentan todos
     std::string fondoBytes_;
     std::string fondoTipo_;
     ShareStore& shares_;

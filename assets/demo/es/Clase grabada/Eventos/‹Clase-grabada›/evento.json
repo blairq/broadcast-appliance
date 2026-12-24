@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b396-g",
+   "id": "b400-g",
    "nombre": "Presentación",
    "nota": "",
    "cues": [
     {
-     "id": "c392-g",
+     "id": "c396-g",
      "tipo": "escena",
      "texto": "Al aire: Docente",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c393-g",
+     "id": "c397-g",
      "tipo": "grafico",
      "texto": "Placa: ‹Clase grabada›",
      "datos": {
@@ -39,7 +39,7 @@
      "automatico": false
     },
     {
-     "id": "c394-g",
+     "id": "c398-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: la presentación",
      "datos": {
@@ -50,7 +50,7 @@
      "automatico": false
     },
     {
-     "id": "c395-g",
+     "id": "c399-g",
      "tipo": "nota",
      "texto": "Saludo y qué vamos a ver",
      "datos": {},
@@ -60,12 +60,12 @@
    ]
   },
   {
-   "id": "b399-g",
+   "id": "b403-g",
    "nombre": "‹Tema 1›",
    "nota": "",
    "cues": [
     {
-     "id": "c397-g",
+     "id": "c401-g",
      "tipo": "escena",
      "texto": "Al aire: Lámina y docente",
      "datos": {
@@ -75,7 +75,7 @@
      "automatico": false
     },
     {
-     "id": "c398-g",
+     "id": "c402-g",
      "tipo": "nota",
      "texto": "Explicación",
      "datos": {},
@@ -85,12 +85,12 @@
    ]
   },
   {
-   "id": "b402-g",
+   "id": "b406-g",
    "nombre": "‹Tema 2›",
    "nota": "",
    "cues": [
     {
-     "id": "c400-g",
+     "id": "c404-g",
      "tipo": "escena",
      "texto": "Al aire: Lámina y docente",
      "datos": {
@@ -100,7 +100,7 @@
      "automatico": false
     },
     {
-     "id": "c401-g",
+     "id": "c405-g",
      "tipo": "nota",
      "texto": "Explicación",
      "datos": {},
@@ -110,12 +110,12 @@
    ]
   },
   {
-   "id": "b407-g",
+   "id": "b411-g",
    "nombre": "Repaso y tarea",
    "nota": "",
    "cues": [
     {
-     "id": "c403-g",
+     "id": "c407-g",
      "tipo": "escena",
      "texto": "Al aire: Docente",
      "datos": {
@@ -125,7 +125,7 @@
      "automatico": false
     },
     {
-     "id": "c404-g",
+     "id": "c408-g",
      "tipo": "grafico",
      "texto": "Placa: Para practicar",
      "datos": {
@@ -141,7 +141,7 @@
      "automatico": false
     },
     {
-     "id": "c405-g",
+     "id": "c409-g",
      "tipo": "nota",
      "texto": "Repaso en tres ideas",
      "datos": {},
@@ -149,7 +149,7 @@
      "automatico": false
     },
     {
-     "id": "c406-g",
+     "id": "c410-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {

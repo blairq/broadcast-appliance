@@ -4,6 +4,7 @@
 (function () {
   const { h, t, llenar, dia, mayuscula, hoy, ficha, alCalendario, reloj, compartir } = Oficio;
   const limpio = (s) => String(s || "").replace(/[‹›]/g, "");
+  const PLATAFORMA = { youtube: "YouTube", twitch: "Twitch", facebook: "Facebook" };
   const enVivo = (e) => e.estado === "en_vivo" || e.estado === "pausa";
 
   /// 4325 → «1:12:05», como lo escribe YouTube.
@@ -49,6 +50,10 @@
   // --- Al lado del video ----------------------------------------------------------------------
   function ahora(e, d) {
     if (!enVivo(e)) return null;
+    // La misma cuenta regresiva de la escena de espera: el vivo ya está abierto y el programa todavía no empezó.
+    // En el video llega a cero más tarde que en la sala.
+    const cero = d.cuentaMs > 0 ? d.cuentaMs + (BAEvento.atraso ? BAEvento.atraso() : 0) : 0;
+    if (cero > BAEvento.ahora()) return h("p.cuanto", h("span", t("Empezamos en")), reloj(cero, t("Ya casi")));
     const l = d.temas || [], i = l.findIndex((x) => x.estado === "actual"), sigue = l.slice(i + 1).find((x) => x.estado === "pendiente");
     if (i < 0 && !sigue) return null;
     return [
@@ -60,16 +65,18 @@
   function juego(e, d) {
     const j = d.juego;
     if (!enVivo(e) || !j || !j.titulo) return null;
-    const abierto = j.estado === "abierto", falta = abierto && j.hastaMs > BAEvento.ahora();
-    const cierra = falta && h("p.queda", t("Cierra en") + " ", reloj(j.hastaMs, "0:00"));
+    // Cierra en la sala: a quien mira el video le queda menos (BAEvento.atraso).
+    const hasta = j.hastaMs - (BAEvento.atraso ? BAEvento.atraso() : 0);
+    const abierto = j.estado === "abierto", falta = abierto && hasta > BAEvento.ahora();
+    const cierra = falta && h("p.queda", t("Cierra en") + " ", reloj(hasta, "0:00"));
     if (j.tipo === "sorteo") return [
       h("p.ceja", t("Sorteo")), h("p.meta-titulo", limpio(j.titulo)),
-      j.ganador ? [h("p.tema-ahora", limpio(j.ganador)), h("p.nota", llenar(t("Ganó entre %1 anotados"), j.total))]
+      j.ganador ? [h("p.tema-ahora", limpio(j.ganador)), h("p.nota", [PLATAFORMA[j.fuente], llenar(t("Ganó entre %1 anotados"), j.total)].filter(Boolean).join(" · "))]
         : abierto ? [h("p.nota", t("Para participar, escribí en el chat:")), h("p.tema-ahora", limpio(j.palabra)), h("p.nota", llenar(t("Anotados: %1"), j.total)), cierra]
         : h("p.nota", llenar(t("Anotados: %1"), j.total) + ". " + t("Ya no se anota nadie más.")),
     ];
     return [
-      h("p.ceja", abierto ? t("Votación abierta") : t("Así votaron")), h("p.meta-titulo", limpio(j.titulo)),
+      h("p.ceja", abierto ? t("Votación abierta") : j.empate ? t("Empataron") : t("Así votaron")), h("p.meta-titulo", limpio(j.titulo)),
       h("ol.votos", (j.opciones || []).map((o) => h("li" + (!abierto && o.gana ? ".gana" : ""),
         h("span.barra-voto", { estilo: { width: o.parte + "%" }, "aria-hidden": "true" }), h("span.que", limpio(o.titulo)), h("b.num", o.parte + "%")))),
       h("p.nota", abierto ? t("Votá escribiendo el número en el chat del video.") : llenar(t("Votos: %1"), j.total)), cierra,
@@ -86,6 +93,13 @@
         h("span", { estilo: { width: parte + "%" } })),
       van >= hasta && h("p.llegamos", t("¡Llegamos!")),
     ];
+  }
+
+  // --- A quién se le agradece: los nombres, si quien conduce eligió mostrarlos -------------------------
+  function gracias(e, d) {
+    if (!enVivo(e) && e.estado !== "terminado") return null;
+    const l = [...new Set((d.gracias || []).map((x) => limpio(x.nombre)).filter(Boolean))].reverse();
+    return l.length ? h("ul.nombres", l.slice(0, 40).map((x) => h("li", x))) : null;
   }
 
   // --- Lo mejor de la noche: los momentos que eligió quien conduce --------------------------------
@@ -115,7 +129,7 @@
   }
 
   Oficio.pagina({
-    estado, espera, ahora, juego, meta, mejor, noche,
+    estado, espera, ahora, juego, meta, mejor, noche, gracias,
     proximos: ficha.proximos, avisos: ficha.avisos, anteriores: ficha.anteriores, enlaces: ficha.enlaces,
     colaborar: ficha.colaborar, auspiciantes: ficha.auspiciantes,
     compartir: (e) => compartir(e, enVivo(e) ? llenar(t("Estoy mirando %1"), limpio(e.nombre)) : limpio(e.nombre)),

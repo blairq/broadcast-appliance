@@ -1024,7 +1024,11 @@
   // si el servidor tarda o no contesta, el formulario queda como estaba.
   fetch("/api/sala")
     .then((r) => r.json())
-    .then((d) => { if (d && d.ok && d.pedirDatos === false) $("datos").classList.add("hidden"); })
+    .then((d) => {
+      if (!d || !d.ok) return;
+      if (d.pedirDatos === false || !BAQuien.pideDatos(d.version)) $("datos").classList.add("hidden");
+      if (d.version) BAi18n.ajustar((texto, idioma) => BAQuien.conQuien(texto, d.version, idioma));
+    })
     .catch(() => {});
   try {
     $("name").value = hash.get("name") || localStorage.getItem("ba.guest.name") || "";

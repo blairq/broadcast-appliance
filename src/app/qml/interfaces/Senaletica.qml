@@ -9,9 +9,10 @@ Guiada {
     id: lugar
     /// Desde dónde se llaman los turnos (trabajo/Turnos.qml), para el botón de abajo.
     property string puesto: ""
-    /// Las teles que contestan, por nombre (null = todavía no se sabe), y cuándo contestó cada una por última vez.
-    property var vivas: null
-    property var vistas: ({})
+    /// Desde cuándo está abierta: recién abierta, a las teles se las espera un rato.
+    readonly property double abrio: Date.now()
+    /// Las páginas abiertas de las teles que se quitaron: muestran el nombre del lugar y esperan otra cosa.
+    property var quitadas: []
     readonly property var cartelera: Studio.oficio && Studio.oficio.vista && Studio.oficio.vista.privado ? Studio.oficio.vista : null
     readonly property var puestoActual: cartelera ? Array.from(cartelera.puestos).find(p => p.id === puesto) || (cartelera.puestos.length === 1 ? cartelera.puestos[0] : null) : null
 
@@ -19,18 +20,54 @@ Guiada {
     signal escribirAviso()
 
     function hacer(accion, datos) { const e = Studio.oficio.hacer(accion, datos); if (e) Studio.notify(e, "error") }
+    /// Quiénes contestan lo lleva la cartelera (`teles` en Cartelera.cpp): queda guardado, así después de un corte
+    /// se sabe cuáles no volvieron, y el teléfono ve lo mismo.
     function mirarTeles(superficies) {
-        const ahora = {}, nombres = cartelera ? Array.from(cartelera.pantallas).map(p => p.nombre) : []
-        for (const s of Array.from(superficies)) if (nombres.includes(s.que)) { ahora[s.que] = true; vistas[s.que] = Date.now() }
-        // Dos vueltas sin contestar: una que recién se está recargando no es una tele caída.
-        for (const n of nombres) {
-            if (ahora[n]) faltas[n] = 0
-            else if (vistas[n] && (faltas[n] = (faltas[n] || 0) + 1) === 2) Studio.notify(qsTr("La tele «%1» dejó de contestar. Fijate si está prendida y conectada.").arg(n), "error")
-            else if (vistas[n] && faltas[n] < 2) ahora[n] = true
-        }
-        vivas = ahora
+        if (!cartelera) return
+        const s = Array.from(superficies), conectados = Studio.escritorio ? Array.from(Studio.escritorio.monitores).map(m => m.id) : []
+        quitadas = s.filter(x => String(x.que).endsWith(" · quitada"))
+        if (cartelera.pantallas.length === 0) return
+        // Una enchufada a esta computadora anda si su pantalla está conectada.
+        const enchufadas = Array.from(cartelera.pantallas).filter(p => p.monitor && conectados.includes(p.monitor)).map(p => ({ que: p.nombre + " · " + p.id + " · ok", ip: qsTr("esta computadora") }))
+        Studio.oficio.hacer("teles", { superficies: s.map(x => ({ que: x.que, ip: x.ip })).concat(enchufadas), abrioMs: abrio, sinDeshacer: true })
     }
-    property var faltas: ({})
+    /// De qué lugar son estos datos: en la misma computadora puede haber varios, y una tele no toma los de otro.
+    function decirLugar() {
+        if (!cartelera || !Studio.configuraciones) return
+        const c = Array.from(Studio.configuraciones.lista), a = c.find(x => x.activa)
+        if (a && cartelera.privado.lugar !== a.nombre)
+            Studio.oficio.hacer("lugar", { nombre: a.nombre, otros: c.concat(Array.from(Studio.configuraciones.plantillas || [])).filter(x => !x.activa).map(x => x.nombre), sinDeshacer: true })
+    }
+    Connections { target: Studio.configuraciones; ignoreUnknownSignals: true; function onCambio() { lugar.decirLugar() } }
+    /// Cómo estaba cada tele y la planilla la última vez que se miró, para avisar solo lo que cambia.
+    property var antes: ({})
+    readonly property var teles: cartelera ? cartelera.privado.teles : null
+    onTelesChanged: {
+        const eran = antes, son = {}
+        if (teles) for (const p of Array.from(cartelera.pantallas)) {
+            son[p.id] = teles[p.id] ? teles[p.id].estado : "falta"
+            if (son[p.id] === "caida" && (eran[p.id] === "anda" || eran[p.id] === "espera"))
+                Studio.notify(qsTr("La tele «%1» dejó de contestar. Fijate si está prendida y conectada.").arg(p.nombre), "error")
+        }
+        antes = son
+    }
+    /// Las que quedaron así desde antes de abrir el programa: a los cuatro minutos ya tendrían que haber vuelto.
+    Timer {
+        interval: 240000; running: true
+        onTriggered: {
+            const no = lugar.cartelera ? Array.from(lugar.cartelera.pantallas).filter(p => lugar.antes[p.id] === "caida").map(p => p.nombre) : []
+            if (no.length) Studio.notify(qsTr("No volvieron: %1. Fijate si están prendidas.").arg(no.join(", ")), "error")
+        }
+    }
+    readonly property bool sinPlanilla: !!cartelera && !!cartelera.privado.planilla && cartelera.privado.planilla.avisar === true
+    onSinPlanillaChanged: if (sinPlanilla) Studio.notify(qsTr("No se puede leer la planilla de precios. Mirá «Puesta en marcha»."), "error")
+    // Al cerrar el lugar, o al abrir otro, las teles se quedan con lo último: se dice, porque un cambio ya no les llega.
+    property bool habiaTeles: false
+    onCarteleraChanged: {
+        Qt.callLater(decirLugar)
+        if (cartelera) habiaTeles = Object.values(cartelera.privado.teles).some(t => t.estado === "anda")
+        else if (habiaTeles) { habiaTeles = false; Studio.notify(qsTr("Cerraste el lugar con teles andando. Siguen con los últimos precios y no reciben cambios hasta que lo abras de nuevo."), "warn") }
+    }
     Menu {
         id: desdeDonde
         Instantiator {
@@ -71,14 +108,14 @@ Guiada {
     })
     trabajo: ({
         izquierda: ["Turnos"], centro: ["Precios", "Teles", "Instalacion", "Programa"], derecha: ["Avisos"],
-        titulos: { Programa: qsTr("Imágenes y videos"), Precios: qsTr("Precios"), Teles: qsTr("Teles"), Instalacion: qsTr("Puesta en marcha"), Turnos: qsTr("Turnos"), Avisos: qsTr("Avisos") },
+        titulos: { Programa: qsTr("La pantalla enchufada"), Precios: qsTr("Precios"), Teles: qsTr("Teles"), Instalacion: qsTr("Puesta en marcha"), Turnos: qsTr("Turnos"), Avisos: qsTr("Avisos") },
         enVivo: false, grabar: false,
         empezar: qsTr("Mostrar los carteles"), seguir: qsTr("Siguiente"),
         // Con turnos, el botón llama al que sigue; sin turnos, escribe un aviso, que va a todas las teles.
         principal: () => lugar.cartelera && lugar.cartelera.puestos.length > 0
             ? { texto: lugar.puestoActual ? qsTr("Llamar al siguiente: %1").arg(lugar.puestoActual.nombre) : qsTr("Elegí desde dónde llamás"), icono: "→", activo: true,
                 confirmar: "", hace: () => lugar.puestoActual ? lugar.hacer("turno_siguiente", { puesto: lugar.puestoActual.id }) : desdeDonde.popup(),
-                anterior: lugar.cartelera.turno ? { texto: qsTr("Uno atrás"), hace: () => lugar.hacer("turno_anterior", {}) } : null }
+                anterior: lugar.cartelera.turno ? { texto: qsTr("Volver uno atrás"), hace: () => lugar.hacer("turno_anterior", {}) } : null }
             : { texto: qsTr("Escribir un aviso"), icono: "+", activo: lugar.cartelera !== null, confirmar: "", hace: () => lugar.escribirAviso(), anterior: null },
         pedido: qsTr("Subí todos los precios un 5 por ciento")
     })
@@ -86,8 +123,7 @@ Guiada {
         { titulo: qsTr("Preparar"),
           ayuda: qsTr("Lo que se hace una sola vez, para que después ande solo."),
           piezas: [
-            [ { que: "trabajo:Instalacion", titulo: qsTr("Puesta en marcha"), alto: 5 },
-              { que: "control:PanelPlaylist", titulo: qsTr("Videos e imágenes"), alto: 2 } ] ] },
+            { que: "trabajo:Instalacion", titulo: qsTr("Puesta en marcha"), ancho: 1 } ] },
         { titulo: qsTr("Pantallas"),
           ayuda: qsTr("Una por cada televisor del lugar. Elegí qué muestra y ponela en su tele."),
           piezas: [

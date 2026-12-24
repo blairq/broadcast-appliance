@@ -38,6 +38,13 @@ std::filesystem::path archivoDelEvento(const std::filesystem::path& raiz) {
 std::filesystem::path archivoDelEquipo(const std::filesystem::path& raiz) {
     return raiz / "Config" / "oficio-equipo.json";
 }
+std::filesystem::path archivoDePasos(const std::filesystem::path& raiz) {
+    return raiz / "Config" / "oficio-pasos.json";
+}
+std::string idDelEvento(const std::filesystem::path& datos) {
+    const auto u = datos.generic_u8string();
+    return {u.begin(), u.end()};
+}
 } // namespace
 
 std::string OficioViewModel::tipoDe(const std::string& programa) {
@@ -84,7 +91,7 @@ oficio::Momento OficioViewModel::momento() const { return p_.momento ? p_.moment
 void OficioViewModel::cargar() {
     mesa_.reset();
     vista_ = json::object(), publico_ = nullptr, rotulos_ = json::array();
-    puestos_.clear(), arranco_ = false;
+    puestos_.clear(), escena_.olvidar(), arranco_ = false;
     if (const oficio::Oficio* o = oficio::buscar(tipo_)) {
         json d = delEvento_.value(tipo_, json());
         if (*o->compartido != '\0') {
@@ -93,6 +100,8 @@ void OficioViewModel::cargar() {
             if (!c.is_null()) d[o->compartido] = c;
         }
         mesa_ = std::make_unique<oficio::Mesa>(*o, std::move(d));
+        if (const json p = config::leerObjeto(archivoDePasos(p_.equipo)); oficio::texto(p, "evento") == idDelEvento(p_.datos))
+            mesa_->retomar(p, momento().ahoraMs);
     }
     calcular();
     reloj_.start();
@@ -112,6 +121,9 @@ void OficioViewModel::guardar() {
     delEvento_[tipo_] = std::move(d);
     if (p_.tipo.empty()) delEvento_["elegido"] = tipo_;
     config::guardar(archivoDelEvento(p_.datos), delEvento_);
+    json pasos = mesa_->paraGuardar();
+    pasos["evento"] = idDelEvento(p_.datos);
+    config::guardar(archivoDePasos(p_.equipo), pasos);
 }
 
 void OficioViewModel::elegir(const QString& tipo) {
@@ -133,6 +145,10 @@ const json& OficioViewModel::datos() const {
     return mesa_ ? mesa_->datos() : nada;
 }
 
+json OficioViewModel::teclas() const {
+    return mesa_ && mesa_->oficio().teclas != nullptr ? mesa_->oficio().teclas() : json::array();
+}
+
 json OficioViewModel::acciones() const {
     if (!mesa_) return json::object();
     json a = mesa_->oficio().acciones();
@@ -150,15 +166,21 @@ QString OficioViewModel::hacer(const QString& accion, const QVariantMap& datos) 
     return QString::fromStdString(aplicar(accion.toStdString(), deMapa(datos)));
 }
 
-std::string OficioViewModel::aplicar(const std::string& accion, const json& datos) {
+std::string OficioViewModel::aplicar(const std::string& accion, const json& datos, bool deAfuera, bool porTelefono) {
     if (!mesa_) return tr("Eso no se maneja desde acá.").toStdString();
     const json antes = mesa_->datos();
-    const std::string e = mesa_->hacer(accion, datos, momento());
+    oficio::Momento m = momento();
+    m.deAfuera = deAfuera, m.porTelefono = porTelefono;
+    const std::string e = mesa_->hacer(accion, datos, m);
     if (!e.empty() || antes == mesa_->datos()) return e;
     guardar();
     calcular();
     emit cambioDatos(QString::fromStdString(accion));
     return {};
+}
+
+json OficioViewModel::vistaDeAfuera() const {
+    return mesa_ && mesa_->oficio().paraAfuera != nullptr ? mesa_->oficio().paraAfuera(vista_) : vista_;
 }
 
 void OficioViewModel::calcular() {
@@ -200,22 +222,21 @@ void OficioViewModel::revisarGraficos() {
 void OficioViewModel::aplicarRotulos() {
     const QVariantList fuentes = p_.rotulador != nullptr ? p_.rotulador->fuentes() : QVariantList{};
     QString aviso;
+    // Al abrir el programa, lo que está al aire y el atril quedan como estaban, salvo que lo pida.
+    if (const std::string escena = escena_.tomar(rotulos_, momento().escena, !arranco_); !escena.empty() && p_.escena)
+        p_.escena(escena);
+    std::set<qulonglong> suyas; // las fuentes que llena ahora
     for (const json& r : rotulos_) {
-        if (!r.is_object()) continue;
-        if (r.contains("prompter") || r.contains("escena")) {
-            const bool esEscena = r.contains("escena");
-            const std::string que = oficio::texto(r, esEscena ? "escena" : "prompter");
-            std::string& ultimo = esEscena ? escena_ : prompter_;
-            if (que == ultimo) continue;
-            ultimo = que;
-            // Al abrir el programa, lo que está al aire y el atril quedan como estaban, salvo que lo pida.
-            if ((!arranco_ && !oficio::logico(r, "alAbrir")) || que.empty()) continue;
-            if (esEscena && p_.escena) p_.escena(que);
-            if (!esEscena && p_.prompter) p_.prompter(oficio::texto(r, "titulo"), que);
+        if (!r.is_object() || r.contains("escena")) continue;
+        if (r.contains("prompter")) {
+            const std::string que = oficio::texto(r, "prompter");
+            if (que == prompter_) continue;
+            prompter_ = que;
+            if ((arranco_ || oficio::logico(r, "alAbrir")) && !que.empty() && p_.prompter) p_.prompter(oficio::texto(r, "titulo"), que);
             continue;
         }
-        const bool ocultar = r.contains("ocultar");
-        const QString grafico = QString::fromStdString(oficio::texto(r, ocultar ? "ocultar" : "grafico"));
+        const bool vaciar = r.contains("vaciar"), ocultar = vaciar || r.contains("ocultar");
+        const QString grafico = QString::fromStdString(oficio::texto(r, vaciar ? "vaciar" : ocultar ? "ocultar" : "grafico"));
         const QString soloFuente = QString::fromStdString(oficio::texto(r, "fuente"));
         const bool soloAlAire = oficio::logico(r, "soloAlAire");
         if (grafico.isEmpty()) continue;
@@ -227,15 +248,29 @@ void OficioViewModel::aplicarRotulos() {
             if (soloAlAire && !f.value("escenaAlAire").toBool()) continue;
             esta = true;
             const qulonglong id = f.value("id").toULongLong();
-            const json ahora = ocultar ? json("oculto") : r.value("valores", json::object());
-            if (const auto it = puestos_.find(id); it != puestos_.end() && it->second == ahora) continue;
+            const json ahora = ocultar ? json(vaciar ? "vacio" : "oculto") : r.value("valores", json::object());
+            if (!ocultar) suyas.insert(id);
+            const auto it = puestos_.find(id);
+            if (it != puestos_.end() && it->second == ahora) continue;
+            // Sin datos: lo que le había puesto (o lo que trajo de antes) no vuelve la próxima vez.
+            if (vaciar)
+                for (const QVariant& c : f.value("campos").toList())
+                    if (const QString clave = c.toMap().value("clave").toString();
+                        it == puestos_.end() || !it->second.is_object() || it->second.contains(clave.toStdString()))
+                        p_.rotulador->setValor(id, clave, QString());
             puestos_[id] = ahora;
             if (ocultar) {
+                p_.rotulador->delOficio(id, {}, {});
                 p_.rotulador->ocultar(id);
                 continue;
             }
+            QVariantMap valores;
             for (const auto& [clave, valor] : ahora.items())
-                p_.rotulador->setValor(id, QString::fromStdString(clave), valorDeCampo(valor));
+                valores[QString::fromStdString(clave)] = valorDeCampo(valor);
+            // Si después lo saca otro (el asistente, el guion) sin estos datos, no sale en blanco.
+            p_.rotulador->delOficio(id, grafico, valores);
+            for (auto v = valores.cbegin(); v != valores.cend(); ++v)
+                p_.rotulador->setValor(id, v.key(), v.value().toString());
             p_.rotulador->disparar(id, false);
         }
         if (!esta && !ocultar && oficio::logico(r, "avisar"))
@@ -243,6 +278,11 @@ void OficioViewModel::aplicarRotulos() {
                        "asistente.")
                         .arg(grafico);
     }
+    // Un gráfico que dejó de llenar ya no lleva sus datos si lo usa otro.
+    if (p_.rotulador != nullptr)
+        for (const qulonglong id : llenas_)
+            if (suyas.count(id) == 0) p_.rotulador->delOficio(id, {}, {});
+    llenas_ = std::move(suyas);
     arranco_ = true;
     if (aviso == aviso_) return;
     aviso_ = aviso;

@@ -14,24 +14,42 @@ Guiada {
     function loQueToca() {
         const sesion = Studio.asamblea.sesion, s = sesion.estado, q = Studio.quorum.estado, v = s.votacion || null
         const hay = qsTr("Hay %1 presentes y hacen falta %2.").arg(q.presentes).arg(q.necesarios)
-        if (v) return { texto: v.empate ? qsTr("Falta el desempate") : qsTr("Proclamar"), icono: "✓", activo: v.listo && !v.empate,
-                        confirmar: qsTr("¿La presidencia proclamó el resultado? A favor %1, en contra %2, abstenciones %3.").arg(v.afirmativos).arg(v.negativos).arg(v.abstenciones),
+        // Con lo que va a quedar escrito a la vista: si la presidencia dijo otra cosa, se frena acá.
+        if (v) return { texto: v.empate ? qsTr("Falta el desempate") : v.listo && !v.hay_quorum ? qsTr("Se perdió el quórum") : qsTr("Proclamar"), icono: "✓",
+                        activo: v.listo && !v.empate && v.hay_quorum,
+                        confirmar: (v.alcanza ? qsTr("Queda APROBADO. A favor %1, en contra %2, abstenciones %3.") : qsTr("Queda RECHAZADO: no alcanza la mayoría. A favor %1, en contra %2, abstenciones %3."))
+                                   .arg(v.afirmativos).arg(v.negativos).arg(v.abstenciones) + " " + qsTr("¿Eso proclamó la presidencia?"),
                         hace: () => sesion.proclamarUi() }
-        // La primera vez, sin nadie en las bancas, no hay quórum posible: primero, cargarlas.
-        if (s.estado === "sin_abrir" && (s.integrantes || []).length === 0)
+        // Sin nadie en las bancas no hay quórum posible, y con los de ejemplo solo se ensaya: primero, cargarlas.
+        if (s.estado === "sin_abrir" && ((s.integrantes || []).length === 0 || (Studio.cuerpo.ejemplo && !s.ensayo)))
             return { texto: qsTr("Cargar los integrantes"), icono: "→", activo: true, confirmar: "", hace: () => irA("2") }
-        if (s.estado === "sin_abrir") return { texto: qsTr("Abrir la sesión"), icono: "▶", activo: q.hay_quorum === true,
-                        confirmar: qsTr("¿La presidencia abrió la sesión? %1").arg(hay), hace: () => sesion.abrirUi() }
+        if (s.estado === "sin_abrir") return { texto: s.ensayo ? qsTr("Empezar el ensayo") : qsTr("Abrir la sesión"), icono: "▶", activo: q.hay_quorum === true,
+                        confirmar: s.ensayo ? qsTr("Es un ensayo: la página no cuenta nada. %1").arg(hay) : qsTr("¿La presidencia abrió la sesión? %1").arg(hay), hace: () => sesion.abrirUi() }
         if (s.estado === "intermedio") return { texto: qsTr("Reanudar"), icono: "▶", activo: true,
                         confirmar: qsTr("¿La presidencia reanudó la sesión? Sale la placa y vuelve el sonido. %1").arg(hay), hace: () => sesion.reanudarUi() }
         if (s.estado === "reservada") return { texto: qsTr("Volver a pública"), icono: "▶", activo: true,
-                        confirmar: qsTr("¿La sesión vuelve a ser pública? Desde ahora sale todo al aire y se graba."), hace: () => sesion.reanudarUi() }
-        if (s.estado === "levantada") return { texto: qsTr("Hacer el acta"), icono: "→", activo: true, confirmar: "", hace: () => { paso = pasos.length - 1; preparando = true } }
-        const p = Array.from(Studio.ordenDelDia.puntos), ahora = p.find(x => x.estado === "en_tratamiento"), sigue = p.find(x => x.estado === "pendiente")
+                        confirmar: qsTr("¿La sesión vuelve a ser pública? Desde ahora sale todo al aire y se graba."), hace: () => volverAPublica() }
+        if (s.estado === "levantada") return { texto: qsTr("Hacer el acta"), icono: "→", activo: !s.ensayo, confirmar: "", hace: () => { paso = pasos.length - 1; preparando = true } }
+        const p = Array.from(Studio.ordenDelDia.puntos), ahora = p.find(x => x.estado === "en_tratamiento"), sigue = p.slice(ahora ? p.indexOf(ahora) + 1 : 0).find(x => x.estado === "pendiente") || p.find(x => x.estado === "pendiente")
+        const avisos = []
+        if (ahora && !ahora.resultado) avisos.push(qsTr("El punto %1 no se votó: queda como tratado, sin resultado.").arg(ahora.n))
+        if (sigue && sigue.oculto) avisos.push(qsTr("El punto %1 se agregó en reserva: al tratarlo en público, la página lo muestra.").arg(sigue.n))
         return { texto: sigue ? qsTr("Pasar al punto %1").arg(sigue.n) : qsTr("No quedan puntos"), icono: "→", activo: !!sigue,
-                 confirmar: ahora && !ahora.resultado ? qsTr("El punto %1 no se votó: queda como tratado, sin resultado. ¿Pasar igual?").arg(ahora.n) : "",
-                 hace: () => Studio.ordenDelDia.siguienteUi() }
+                 confirmar: avisos.length > 0 ? avisos.join(" ") + " " + qsTr("¿Pasar igual?") : "",
+                 hace: () => ahora ? Studio.ordenDelDia.puntoUi(sigue.n, "en_tratamiento", "") : Studio.ordenDelDia.siguienteUi() }
     }
+    /// Lo que se empezó a tratar en reserva sigue reservado, salvo que Secretaría diga otra cosa.
+    function volverAPublica() {
+        if (!Studio.asamblea.sesion.reanudarUi()) return
+        const p = Array.from(Studio.ordenDelDia.puntos).find(x => x.estado === "en_tratamiento" && x.reservado)
+        if (p) Qt.callLater(() => confirm({ title: qsTr("¿El punto %1 se sigue tratando a la vista de todos?").arg(p.n),
+            text: qsTr("Se empezó a tratar en reserva. Si sigue en público, la página lo muestra y dice cómo quedó. Si no, queda «en sesión reservada»."),
+            accept: qsTr("Sí, sigue en público"), reject: qsTr("No, quedó en reserva"), peligro: false,
+            action: () => Studio.ordenDelDia.puntoUi(p.n, "en_tratamiento", "") }))
+    }
+    // El tablero de la votación toma los colores de esta ventana (asamblea/Tablero: coloresVersion).
+    readonly property string coloresDelTema: JSON.stringify(Theme.tema ? Theme.tema.color : {})
+    onColoresDelTemaChanged: Studio.uiGuardar("equipo.tema.colores", coloresDelTema)
     inicio: ({
         arte: "Gobierno", ancha: true, letra: "LibreFranklin-Bold", texto: "LibreFranklin",
         temas: [
@@ -64,11 +82,16 @@ Guiada {
         plataformas: ["youtube"], privacidad: "public",
         avisoPublico: qsTr("La sesión la va a poder ver cualquiera. Para un ensayo, elegí «No listado»."),
         titulo: qsTr("Sesión ordinaria"), descripcion: qsTr("Sesión pública del cuerpo. Los expedientes y cómo votó cada banca están en la página de la sesión."),
-        espera: qsTr("La sesión está por comenzar"), conEspera: true, grabar: true
+        // Con la espera puesta tampoco se oye el recinto.
+        espera: qsTr("La sesión está por comenzar"), conEspera: true, calla: true, grabar: true,
+        // Una escuela de visita o el público: apagado de fábrica, porque quienes sesionan se tienen que ver.
+        caras: true
     })
     trabajo: ({
         izquierda: ["PuntosDelDia", "Palabra"], centro: ["SalaDeSesiones", "Programa"], abajo: "Escenas", derecha: ["MesaSesion", "Remotos"],
         titulos: { PuntosDelDia: qsTr("Orden del día"), SalaDeSesiones: qsTr("La sala"), MesaSesion: qsTr("La sesión") },
+        // Los que esperan, en MesaSesion. No hay vista previa: dar la palabra pone al orador al aire.
+        esperanEnLaMesa: true, palabra: "directo", microfonos: true,
         empezar: qsTr("Abrir la sesión"), seguir: qsTr("Siguiente"), principal: () => queToca(),
         pedido: qsTr("¿Qué mayoría necesita este punto?")
     })
@@ -77,12 +100,14 @@ Guiada {
           ayuda: qsTr("Creá la sesión, la audiencia o el acto desde una plantilla, y sumá los documentos de cada expediente."),
           piezas: [
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Sesiones y actos"), ancho: 1 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Expedientes"), ancho: 1 } ] ] },
+              { que: "control:PanelDocumentos", titulo: qsTr("Expedientes"), ancho: 1 } ],
+            { que: "trabajo:Rostros", titulo: qsTr("Las caras del público"), ancho: 1 } ] },
         { titulo: qsTr("Integrantes"),
           ayuda: qsTr("Quién ocupa cada banca, cuántos hacen falta para sesionar y con qué mayoría se aprueba. Se carga una vez y queda."),
           piezas: [
-            { que: "control:PanelIntegrantes", titulo: qsTr("Integrantes, bancas y mayorías"), ancho: 3 },
-            { que: "control:PanelSubtitulosSesion", titulo: qsTr("Subtítulos"), ancho: 1 } ] },
+            { que: "control:PanelIntegrantes", titulo: qsTr("Integrantes, bancas y mayorías"), ancho: 5 },
+            [ { que: "control:PanelSubtitulosSesion", titulo: qsTr("Subtítulos"), ancho: 2, alto: 3 },
+              { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 2, alto: 2 } ] ] },
         { titulo: qsTr("Orden del día"),
           ayuda: qsTr("Pegá los puntos a tratar. El que está en tratamiento sale en los rótulos, en la página y en el acta."),
           piezas: [
@@ -92,7 +117,7 @@ Guiada {
           piezas: [
             { que: "trabajo:SalaDeSesiones", titulo: qsTr("Quién está"), ancho: 3 },
             [ { que: "control:PanelPadron", titulo: qsTr("Oradores inscriptos y prensa"), ancho: 3, alto: 3 },
-              { que: "trabajo:Remotos", titulo: qsTr("Participan a distancia"), alto: 2 } ] ] },
+              { que: "trabajo:MesaSesion", titulo: qsTr("La sesión"), alto: 3 } ] ] },
         { titulo: qsTr("Sesionar"),
           ayuda: qsTr("La mesa abre, pasa a cuarto intermedio y levanta cuando lo ordena la presidencia. La lista de oradores ordena la palabra."),
           piezas: [
@@ -110,10 +135,10 @@ Guiada {
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Cortá la transmisión, hacé el acta y publicá lo decidido para que cualquiera lo encuentre."),
           piezas: [
-            [ { que: "trabajo:MesaSesion", titulo: qsTr("La sesión"), ancho: 7, alto: 1 },
-              { que: "trabajo:VideosPorParte", titulo: qsTr("Un video por tema"), ancho: 7, alto: 1 } ],
-            [ { que: "control:PanelInformes", titulo: qsTr("Informe de la sesión"), ancho: 6 } ],
-            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 9 },
-              { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 9 } ] ] }
+            [ { que: "trabajo:MesaSesion", titulo: qsTr("La sesión"), ancho: 7, alto: 5 },
+              { que: "trabajo:VideosPorParte", titulo: qsTr("Un video por tema"), ancho: 7, alto: 4 } ],
+            [ { que: "control:PanelInformes", titulo: qsTr("Acta de la sesión"), ancho: 6 } ],
+            [ { que: "trabajo:ComoQuedo", titulo: qsTr("Grabación y transmisión"), ancho: 9, alto: 1 },
+              { que: "control:PanelEventoWeb", titulo: qsTr("Página para compartir"), ancho: 9, alto: 3 } ] ] }
     ]
 }

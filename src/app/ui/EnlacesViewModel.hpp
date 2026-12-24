@@ -57,11 +57,19 @@ class EnlacesViewModel : public QObject {
     void avisarError(const std::string& e) { avisarError(QString::fromStdString(e)); }
     /// [{id, grupo, nombre, para, led ("ok"|"aviso"|"apagado"|"error"), estado,
     ///   activable, activo, local, remoto, nota, pagina, porPersona, accion,
+    ///   conClaveLocal y conClaveRemoto (solo `web`, si la clave le suma una parte a la página),
     ///   aprueba (pide aprobación por aparato), pendientes (cuántos esperan),
     ///   solicitudes [{id, nombre, ip, ms, perfil, detalle}]}].
     Q_PROPERTY(QVariantList servicios READ servicios NOTIFY cambio)
     /// Hay túnel andando: los enlaces de afuera valen.
     Q_PROPERTY(bool hayTunel READ hayTunel NOTIFY cambio)
+    /// Los enlaces de afuera que se dan ahora no duran (cambian al reconectar o se cortan a los 60
+    /// minutos): no sirven para una invitación ni para imprimir. `avisoTunel` lo dice, para mostrar.
+    Q_PROPERTY(bool provisorio READ provisorio NOTIFY cambio)
+    Q_PROPERTY(QString avisoTunel READ avisoTunel NOTIFY cambio)
+    /// Hay una dirección propia elegida, que es la misma cada vez (aunque el acceso esté apagado):
+    /// lo que mira el paso de «días antes».
+    Q_PROPERTY(bool direccionFija READ direccionFija NOTIFY cambio)
     /// El catálogo, que no cambia: [{id, grupo, indice (en `servicios`)}]. La página
     /// arma las filas con esto (no se rehacen con cada cambio de estado: se pierde
     /// lo que la persona estaba escribiendo o eligiendo) y lee el estado de `servicios`.
@@ -100,7 +108,8 @@ class EnlacesViewModel : public QObject {
         std::function<bool()> salaEnLinea;
         std::function<bool()> salaCerrada;
         std::function<void(bool)> cerrarSala;
-        /// {activo, via, estado ("listo"|"conectando"|"error"|"apagado"), url, texto}
+        /// AccesoRemoto::conexion: {activo, via, estado ("listo"|"conectando"|"error"|"apagado"),
+        /// url, texto, provisorio, aviso, fija}
         std::function<QVariantMap()> tunel;
         /// "" si arrancó; si no, el motivo.
         std::function<QString(bool)> activarTunel;
@@ -112,7 +121,9 @@ class EnlacesViewModel : public QObject {
         std::function<QString(bool)> activarSatellite;
         /// Las direcciones de los servicios (la única fuente de los enlaces).
         std::function<const sala::Direcciones*()> direcciones;
-        /// {hay (la web generada), evento (el abierto), conClave (la página reserva algo)}
+        /// {hay (la web generada), evento (el abierto), conClave (sin la clave la página no
+        /// dice nada: el enlace va siempre con ella), parteConClave (la página es pública y la
+        /// clave le suma una parte: van los dos enlaces)}
         std::function<QVariantMap()> webEvento;
         /// Cómo anda ba-web (ConferenceViewModel::baWeb): {vivo, cortado, problema…}.
         std::function<QVariantMap()> baWeb;
@@ -128,6 +139,9 @@ class EnlacesViewModel : public QObject {
 
     QVariantList servicios() const;
     bool hayTunel() const;
+    bool provisorio() const;
+    QString avisoTunel() const;
+    bool direccionFija() const;
     QVariantList catalogoUi() const;
     QStringList grupos() const;
     QVariantMap aprobaciones() const { return aprobaciones_; }
@@ -161,6 +175,8 @@ class EnlacesViewModel : public QObject {
     void releerAprobaciones();
     /// Avisa `cambio` y se guarda lo que vio la vista (para no avisar de nuevo lo mismo).
     void avisar();
+    QVariantMap delTunel() const;
+    QString remotoAhora() const;
 
     Fuentes f_;
     /// Lo que contestó la sala: id → {local, remoto, nota}.
@@ -168,8 +184,9 @@ class EnlacesViewModel : public QObject {
     QTimer pedirWeb_;
     int esperaWebMs_ = 2000;
     QVariantMap webDe_; ///< de qué evento es el enlace de la página
-    bool tuvoTunel_ = false;
+    QString tuvoTunel_; ///< el origen de afuera de los enlaces pedidos ("" = sin túnel)
     bool tuvoSala_ = false;
+    QVariantMap avisadoTunel_; ///< lo que decían provisorio, avisoTunel y direccionFija
     QVariantMap aprobaciones_;
     QVariantList avisados_; ///< los servicios del último `cambio`
 };

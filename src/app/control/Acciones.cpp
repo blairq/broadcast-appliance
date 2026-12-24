@@ -9,6 +9,8 @@
 #include <QKeySequence>
 #include <QVariant>
 
+#include <QPointer>
+
 #include <algorithm>
 #include <set>
 #include <fstream>
@@ -33,6 +35,7 @@ json herr(const std::string& id, const std::string& nombre, const std::string& g
 /// Las acciones de aire que se listan también para cada salida («take@cam2»).
 const std::set<std::string>& dePorSalida() {
     static const std::set<std::string> s{"take",     "ftb",        "ftb_sacar",       "placa",          "placa_sacar", "grabar",
+                                         "tapar",    "destapar",
                                          "linea_go", "linea_hold", "linea_siguiente", "linea_anterior", "linea_saltar",
                                          "dsk:1",    "dsk:2",      "dsk:3",           "dsk:4"};
     return s;
@@ -64,6 +67,10 @@ json Acciones::catalogo() const {
         herr("take", traducir("acciones", "TAKE (el preview al aire)"), aire, "preview_al_aire"),
         herr("ftb", traducir("acciones", "FTB: a negro"), aire, "aire_ftb", {{"activar", true}}),
         herr("ftb_sacar", traducir("acciones", "Sacar el negro"), aire, "aire_ftb", {{"activar", false}}),
+        // Para cuando se ve lo que no se tenía que ver: de golpe y sin sonido, no en un fundido.
+        herr("tapar", traducir("acciones", "Tapar ya (sin fundido y sin sonido)"), aire, "aire_ftb",
+             {{"activar", true}, {"ms", 0}, {"audio", "bajar"}}),
+        herr("destapar", traducir("acciones", "Mostrar otra vez"), aire, "aire_ftb", {{"activar", false}, {"ms", 300}, {"audio", "bajar"}}),
         herr("placa", traducir("acciones", "Placa «Volvemos enseguida»"), aire, "aire_placa", {{"activar", true}}),
         herr("placa_sacar", traducir("acciones", "Sacar la placa"), aire, "aire_placa", {{"activar", false}}),
         herr("grabar", traducir("acciones", "Grabar"), traducir("acciones", "Salidas"), "record_start"),
@@ -105,6 +112,26 @@ json Acciones::catalogo() const {
         for (const auto& [accion, nombre] : {std::pair<std::string, std::string>{"marcar", traducir("acciones", "Marcar este momento")},
                                              {"siguiente", traducir("acciones", "Pasar al siguiente de la lista")}})
             if (g_.oficioTiene(accion)) c.push_back(herr("oficio_" + accion, nombre, oficio, "oficio", {{"accion", accion}}));
+        // Las que hace su ventana (la escena de pausa, los micrófonos): no son un cambio para deshacer.
+        for (const auto& [accion, nombre] : {std::pair<std::string, std::string>{"pausa", traducir("acciones", "Pausa, o volver")},
+                                             {"repetir", g_.oficioTiene("estribillo") ? traducir("acciones", "Repetir la estrofa") : traducir("acciones", "Repetir lo último")},
+                                             {"microfono", traducir("acciones", "Cerrar o abrir los micrófonos")}})
+            if (g_.oficioTiene(accion))
+                c.push_back(herr("oficio_" + accion, nombre, oficio, "oficio", {{"accion", accion}, {"datos", {{"sinDeshacer", true}}}}));
+    }
+    if (g_.oficioTeclas) {
+        const std::string oficio = traducir("acciones", "La herramienta de esta versión");
+        const json teclas = g_.oficioTeclas();
+        for (const auto& t : teclas) {
+            const std::string accion = t.value("accion", std::string()), id = "oficio_" + t.value("id", accion);
+            json args{{"accion", accion}};
+            if (t.contains("datos")) args["datos"] = t["datos"];
+            json una = herr(id, t.value("nombre", accion), oficio, "oficio", args);
+            // La que ya está arriba, con el nombre y los datos que le pone su oficio.
+            const auto ya = std::find_if(c.begin(), c.end(), [&](const json& x) { return x.value("id", std::string()) == id; });
+            if (ya != c.end()) *ya = std::move(una);
+            else c.push_back(std::move(una));
+        }
     }
     for (int capa = 1; capa <= 4; ++capa)
         c.push_back({{"id", "dsk:" + std::to_string(capa)},
@@ -261,8 +288,23 @@ std::string Acciones::tecla(const std::string& t) {
     const std::string c = canonica(t);
     if (g_.pulso) g_.pulso("tecla:" + c);
     for (const auto& a : atajos_)
-        if (a.value("tecla", std::string()) == c) return ejecutar(a.value("accion", std::string()));
+        if (a.value("tecla", std::string()) == c) {
+            const std::string accion = a.value("accion", std::string());
+            const QString nombre = QString::fromStdString(nombreDe(accion));
+            const std::string e = ejecutar(accion, [yo = QPointer<Acciones>(this), nombre](bool ok, const std::string& texto) {
+                if (yo) emit yo->respondio(nombre, ok ? QString() : QString::fromStdString(texto.empty() ? traducir("acciones", "no se pudo") : texto));
+            });
+            if (!e.empty()) emit respondio(nombre, QString::fromStdString(e));
+            return e;
+        }
     return {};
+}
+
+std::string Acciones::nombreDe(const std::string& id) const {
+    const json todas = catalogo();
+    for (const auto& a : todas)
+        if (a.value("id", std::string()) == id) return a.value("nombre", id);
+    return id;
 }
 
 void Acciones::seguirEscenas(const escenas::TablaEscenas& t) {

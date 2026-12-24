@@ -226,6 +226,7 @@ bool BroadcastEngine::startup(const EnginePaths& paths, const VideoConfig& video
     started_ = true;
     disco_->cargarModo();
     emision_->arrancar();
+    emision_->cuidar(kSalidaPorOmision); // antes que nadie lea su programa
     // Lo que lee el emisor aparte: su canal de video (NV12, del tamaño de la salida)
     // publicado y su vista pedida desde ya. Lo demás de su pedido (la señal limpia, las
     // pistas) lo engancha el hilo de salidas al leerlo (EmisorAparte::leer).
@@ -505,11 +506,27 @@ bool BroadcastEngine::crearSalida(const std::string& id, const std::string& nomb
         ordenSalidas_.push_back(id);
     }
     emision_->alta(s->emision);
+    emision_->cuidar(id);
     vistas_->medirSalida(*s);
     if (retorno_->activo()) retorno_->publicarRetorno(s->retorno);
     if (s->emisor) emisor_->publicarCanal(s->canalEmisor, s->id, false, false); // lo que lee su emisor, siempre (F3-01)
     mezcla_->aplicarLoudness();
     return true;
+}
+
+void BroadcastEngine::cuidarCaras(const std::string& salida, const json& cuidado) {
+    const TurnoMotor::Guarda turno(turno_);
+    const std::string id = salida.empty() ? std::string(kSalidaPorOmision) : salida;
+    if (cuidado.is_object() && !cuidado.empty()) cuidados_[id] = cuidado;
+    else cuidados_.erase(id);
+    if (started_) emision_->cuidar(id);
+}
+
+json BroadcastEngine::cuidadoEstado(const std::string& salida) const {
+    if (!motor_) return json::object();
+    const json s = motor_->salidas().value(salida.empty() ? std::string(kSalidaPorOmision) : salida, json::object());
+    const json c = s.value("cuidado", json());
+    return c.is_object() ? c : json::object();
 }
 
 bool BroadcastEngine::borrarSalida(const std::string& id) {
@@ -537,6 +554,7 @@ bool BroadcastEngine::borrarSalida(const std::string& id) {
             return false;
         }
     mezcla_->alBorrarSalida(id);
+    cuidados_.erase(id);
     return true;
 }
 
@@ -724,7 +742,19 @@ bool BroadcastEngine::resetEncoders() {
     return true;
 }
 
-int BroadcastEngine::enviarCaption(const std::string&, double) { return 0; }
+int BroadcastEngine::enviarCaption(const std::string& texto, double segundos) {
+    const TurnoMotor::Guarda turno(turno_);
+    if (!started_ || texto.empty()) return 0;
+    int van = 0;
+    for (const auto& [id, s] : salidas_) {
+        const int cuantas = (s->stream.si ? 1 : 0) + static_cast<int>(s->extras.size());
+        // Lo que no se ve o no se oye (el negro, la placa muda) tampoco se lee.
+        if (cuantas == 0 || s->ftb || s->callada()) continue;
+        emision_->subtitulo(*s, texto, segundos);
+        van += cuantas;
+    }
+    return van;
+}
 
 void BroadcastEngine::holdShowing(const std::string&, bool) {}
 

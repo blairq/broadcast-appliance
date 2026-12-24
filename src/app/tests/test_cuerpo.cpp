@@ -103,6 +103,57 @@ int main() {
               "mover la de la presidencia a la grilla la saca de la mesa");
     }
     {
+        // Las salas estándar: todas en su lugar, sin pisarse, y retocables a mano.
+        for (const int cuantos : {1, 5, 11, 24, 48, 72, 130}) {
+            const fs::path d = dir / ("sala" + std::to_string(cuantos));
+            fs::create_directories(d);
+            {
+                std::ofstream o(d / "p.csv");
+                o << "banca;nombre;cargo\nP;Preside;Presidenta\n";
+                for (int k = 1; k <= cuantos; ++k) o << k << ";N" << k << ";Concejal\n";
+            }
+            Cuerpo s(d / "cuerpo.json");
+            s.importarCsv(d / "p.csv", true);
+            for (const char* f : {"hemiciclo", "herradura", "enfrentadas", "filas", "mesa"}) {
+                CHECK(s.setRecinto({{"forma", f}}).empty(), "una sala estándar");
+                const auto r = s.recinto();
+                double cerca = 100;
+                const auto& b = r["bancas"];
+                for (size_t i = 0; i < b.size(); ++i) {
+                    cerca = std::min(cerca, std::hypot(b[i].value("x", 0.0), b[i].value("y", 0.0)));
+                    CHECK(b[i].value("y", 0.0) <= 0, "ninguna detrás de la presidencia");
+                    for (size_t j = 0; j < i; ++j)
+                        if (std::abs(b[i].value("x", 0.0) - b[j].value("x", 0.0)) < 1 && std::abs(b[i].value("y", 0.0) - b[j].value("y", 0.0)) < 0.9) {
+                            std::printf("%s %d: %zu y %zu\n", f, cuantos, i, j);
+                            CHECK(false, "dos bancas que se pisan");
+                        }
+                }
+                CHECK(static_cast<int>(b.size()) == cuantos && r["sin_lugar"].empty() && r["presidencia"].value("banca", std::string()) == "P" && cerca > 1.05,
+                      "todas en la sala, y quien preside en su mesa");
+            }
+        }
+        Cuerpo s(dir / "sala11" / "cuerpo.json");
+        s.setRecinto({{"forma", "herradura"}});
+        std::string err;
+        s.guardar({{"nombre", "Nueva"}, {"banca", "12"}}, &err);
+        CHECK(s.recinto()["bancas"].size() == 12 && s.recinto()["sin_lugar"].empty(), "el que se suma después también tiene su lugar");
+        CHECK(s.setRecinto({{"posicion", {{"banca", "3"}, {"x", -4}, {"y", -1}}}}).empty() && s.recinto()["forma"] == "a_mano", "movida una a mano, manda lo puesto");
+        s.guardar({{"nombre", "Otra"}, {"banca", "13"}}, &err);
+        CHECK(s.recinto()["bancas"].size() == 12 && s.recinto()["sin_lugar"].size() == 1 && s.lugares()["3"][0] == -4.0, "y no se desacomoda sola");
+        CHECK(!s.setRecinto({{"forma", "estrella"}}).empty(), "una forma que no existe");
+    }
+    {
+        // Los de la plantilla son inventados: la planilla propia los reemplaza.
+        const fs::path d = dir / "ejemplo";
+        fs::create_directories(d);
+        { std::ofstream(d / "cuerpo.json") << R"({"nombre":"X","ejemplo":true,"integrantes":[{"id":"l1","nombre":"Inventada","banca":"5"}]})"; }
+        { std::ofstream(d / "p.csv") << "banca;nombre\n1;Ana\n2;Beto\n"; }
+        Cuerpo e(d / "cuerpo.json");
+        CHECK(e.deEjemplo(), "de ejemplo");
+        e.importarCsv(d / "p.csv", false);
+        CHECK(!e.deEjemplo() && e.integrantes().size() == 2 && e.buscar("5").empty(), "los inventados no se mezclan con los de verdad");
+    }
+    {
         // El Cuerpo avisa él mismo cada cambio (la vista no depende del llamador):
         // una vez por operación, y la importación una sola vez, no por fila.
         Cuerpo c(dir / "cuerpo.json");

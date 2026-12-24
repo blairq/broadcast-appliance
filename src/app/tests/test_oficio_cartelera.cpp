@@ -8,6 +8,10 @@
 //   5. Lo agotado vuelve solo al otro día; un aviso se vence.
 //   6. Turnos: siguiente por lugar y serie, doble toque, repetir, anterior y el día siguiente.
 //   7. Lo que falta, y lo que se rechaza.
+//   8. Un cero de más espera un sí; se deshace por partes, con su nombre y sin tocar los turnos.
+//   9. La planilla compartida: qué cambia, qué queda distinto y qué se sacó.
+//  10. Las teles que contestan, y las que no volvieron.
+//  11. Días y horas como los escribe la gente.
 //
 // Puro: el reloj es un número. El 23 de diciembre de 2026 es miércoles.
 // ============================================================================
@@ -78,6 +82,7 @@ void precios() {
     CHECK(c.precio("Café con leche", m) == "$ 3.200" && c.precio("Medialuna", m) == "$ 900" && c.precio("Agua", m) == "$1.800", "cada precio con su producto");
     CHECK(c.precio("Combo 2", m).empty(), "un número corto sin signo es parte del nombre");
     CHECK(c.hacer("precio", {{"id", "medialuna"}, {"precio", "$ 1.000"}}, m) && c.precio("Medialuna", m) == "$ 1.000", "por nombre, sin mayúsculas");
+    CHECK(c.hacer("precio", {{"id", "CAFE  con LECHE"}, {"precio", "$ 3.200"}}, m), "ni tildes, ni espacios de más");
     CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "$ 1.100"}, {"dia", "2026-12-24"}, {"hora", "08:00"}}, m), "programado");
     CHECK(c.precio("Medialuna", a(24, 7, 59)) == "$ 1.000" && c.precio("Medialuna", a(24, 8, 0)) == "$ 1.100", "cambia a su hora");
     CHECK(!c.hacer("precio", {{"id", "Medialuna"}, {"precio", "$ 1"}, {"hora", "08:00"}}, m), "una hora que ya pasó se rechaza");
@@ -88,7 +93,7 @@ void precios() {
     // Lo que se escribe apurado en el teléfono: solo el número.
     CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "1400"}}, m) && c.precio("Medialuna", m) == "$ 1.400", "el número solo toma la forma del que tenía");
     CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "2x1"}}, m) && c.precio("Medialuna", m) == "2x1", "lo que no es un precio queda como se escribió");
-    CHECK(c.hacer("precio", {{"id", "Agua"}, {"precio", "US$ 2"}}, m) && c.precio("Agua", m) == "US$ 2", "con su signo, manda lo escrito");
+    CHECK(c.hacer("precio", {{"id", "Agua"}, {"precio", "US$ 2"}, {"seguro", true}}, m) && c.precio("Agua", m) == "US$ 2", "con su signo, manda lo escrito");
     CHECK(c.hacer("item", {{"lista", "Bebidas"}, {"nombre", "Soda"}, {"precio", "1500"}}, m) && c.precio("Soda", m) == "$ 1.500", "uno nuevo sale como sus vecinos");
     Local e;
     CHECK(c.hacer("importar", {{"texto", "# Desayuno\nMedialuna\t1350\nAlfajor\t1500"}}, m) && c.precio("Medialuna", m) == "$ 1.350" && c.precio("Alfajor", m) == "$ 1.500",
@@ -143,7 +148,7 @@ void horarios() {
     CHECK(!va(a(23, 7, 59)) && va(a(23, 8, 0)) && !va(a(23, 12, 0)) && !va(a(26, 9, 0)) && va(a(28, 9, 0)), "de lunes a viernes, de 8 a 12");
     CHECK(c.hacer("lista", {{"id", "Desayuno"}, {"horario", {{"dias", {6}}, {"desde", "20:00"}, {"hasta", "02:00"}}}}, m), "cruza la medianoche");
     CHECK(va(a(26, 23, 0)) && va(a(27, 1, 59)) && !va(a(27, 2, 0)) && !va(a(26, 1, 0)) && !va(a(27, 21, 0)), "la noche del sábado sigue el domingo");
-    for (const json& h : {json{{"desde", "8"}, {"hasta", "12:00"}}, json{{"desde", "08:00"}}, json{{"dias", {8}}}, json{{"desde", "08:00"}, {"hasta", "08:00"}}, json("x")})
+    for (const json& h : {json{{"desde", "tarde"}, {"hasta", "12:00"}}, json{{"desde", "08:00"}}, json{{"dias", {8}}}, json{{"desde", "08:00"}, {"hasta", "08:00"}}, json("x")})
         CHECK(!c.hacer("lista", {{"id", "Desayuno"}, {"horario", h}}, m), "un horario mal escrito");
     CHECK(c.hacer("lista", {{"id", "Desayuno"}, {"horario", nullptr}}, m) && va(a(27, 21, 0)), "se puede sacar");
 }
@@ -151,7 +156,9 @@ void horarios() {
 void agotadosYAvisos() {
     Local c = cafe();
     const auto m = a(23, 9, 0);
-    CHECK(c.hacer("agotado", {{"id", "Medialuna"}}, m) && c.precio("Medialuna", a(23, 23, 59)) == "agotado" && c.precio("Medialuna", a(24, 0, 0)) == "$ 900", "vuelve solo mañana");
+    CHECK(c.hacer("agotado", {{"id", "Medialuna"}}, m) && c.precio("Medialuna", a(24, 4, 59)) == "agotado" && c.precio("Medialuna", a(24, 5, 0)) == "$ 900", "sigue agotado mientras el local está abierto de madrugada, y vuelve solo");
+    CHECK(c.hacer("agotado", {{"id", "Medialuna"}}, a(24, 0, 10)) && c.precio("Medialuna", a(24, 5, 0)) == "$ 900", "marcado a las 0:10, es de la noche anterior");
+    CHECK(c.hacer("ajustes", {{"diaEmpieza", "7"}}, m) && c.hacer("agotado", {{"id", "Medialuna"}}, m) && c.precio("Medialuna", a(24, 6, 59)) == "agotado" && c.precio("Medialuna", a(24, 7, 0)) == "$ 900", "cada local dice cuándo empieza su día");
     CHECK(c.hacer("agotado", {{"id", "Medialuna"}, {"siempre", true}}, m) && c.precio("Medialuna", a(29, 0, 0)) == "agotado", "hasta que se saque");
     CHECK(c.hacer("agotado", {{"id", "Medialuna"}, {"agotado", false}}, m) && c.precio("Medialuna", m) == "$ 900", "volvió a haber");
     const auto avisos = [&](const Momento& x) { return c.vista(x)["avisos"].size(); };
@@ -181,11 +188,22 @@ void turnos() {
     CHECK(c.hacer("turno_poner", {{"numero", "A 45"}, {"puesto", "Consultorio 1"}}, a(23, 9, 8)) && c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 9)) &&
               c.turno(m) == "A 46@Consultorio 1",
           "sigue desde el que se puso");
+    CHECK(c.hacer("turno_poner", {{"numero", "A 41"}, {"puesto", "Consultorio 1"}}, a(23, 9, 10)) && c.turno(m) == "A 41@Consultorio 1" && c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 11)) &&
+              c.turno(m) == "A 47@Consultorio 1",
+          "llamar a uno que se había salteado no atrasa la cola");
+    c.hacer("turno_poner", {{"numero", "A 40"}, {"puesto", "Consultorio 1"}}, a(23, 9, 12));
+    CHECK(c.hacer("turno_anterior", json::object(), a(23, 9, 13)) && c.datos["turno"]["cuentas"]["A"] == 47, "y sacarlo tampoco");
     for (const char* n : {"Juan Pérez", "Juan 3", "", "12345"}) CHECK(!c.hacer("turno_poner", {{"numero", n}}, m), "un nombre no va a la pantalla");
     CHECK(c.hacer("turno_poner", {{"numero", 50}, {"puesto", "Laboratorio"}}, m) && c.turno(m) == "50@Laboratorio", "dicho como número");
     CHECK(c.turno(a(24, 8, 0)).empty() && c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(24, 8, 0)) && c.turno(a(24, 8, 0)) == "A 1@Consultorio 1" &&
               c.vista(a(24, 8, 0))["turno"]["ultimos"].empty(),
           "al otro día empieza de cero");
+    CHECK(c.hacer("turno_siguiente", {{"puesto", "Laboratorio"}}, a(25, 23, 58)) && c.hacer("turno_siguiente", {{"puesto", "Laboratorio"}}, a(26, 0, 5)) && c.turno(a(26, 0, 5)) == "B 2@Laboratorio", "la medianoche no corta la cola");
+    Local r;
+    CHECK(r.hacer("ajustes", {{"turnosHasta", 99}}, m) && r.hacer("turno_poner", {{"numero", "7"}}, m) && r.turno(m) == "07@", "un rollo de papel, con dos cifras");
+    CHECK(r.hacer("turno_poner", {{"numero", "98"}}, m) && r.hacer("turno_siguiente", json::object(), a(23, 9, 1)) && r.turno(m) == "99@" && r.hacer("turno_siguiente", json::object(), a(23, 9, 2)) && r.turno(m) == "00@" &&
+              r.hacer("turno_siguiente", json::object(), a(23, 9, 3)) && r.turno(m) == "01@",
+          "después del 99 vienen el 00 y el 01");
 }
 
 void pantallas() {
@@ -194,6 +212,11 @@ void pantallas() {
     CHECK(c.vista(m)["privado"]["faltan"].size() == 1, "un producto sin precio");
     CHECK(c.hacer("pantalla", {{"nombre", "Mostrador"}, {"listas", {"Desayuno"}}}, m), "una tele");
     CHECK(c.vista(m)["privado"]["faltan"].size() == 2, "Bebidas no está en ninguna tele");
+    CHECK(!c.hacer("pantalla", {{"nombre", "mostradór"}}, m), "dos teles no se llaman igual");
+    CHECK(c.hacer("pantalla", {{"id", "Mostrador"}, {"nombre", "Mostrador"}, {"letra", "columnas"}, {"turno", true}}, m) && !c.hacer("pantalla", {{"id", "Mostrador"}, {"letra", "enorme"}}, m), "ella misma sí, y su letra");
+    CHECK(c.hacer("pantalla", {{"id", "Mostrador"}, {"muestra", "vivo"}, {"vivo", "https://youtu.be/abcdefghijk"}, {"vivoHastaHora", "20"}}, m) && c.datos["pantallas"][0]["vivoHastaMs"] == a(23, 20, 0).ahoraMs, "un partido hasta las 20");
+    CHECK(c.hacer("sonido_probar", {{"id", "Mostrador"}}, m) && c.datos["pantallas"][0]["pruebaMs"] == m.ahoraMs && c.turno(m).empty(), "probar el sonido no llama a nadie");
+    CHECK(c.hacer("pantalla", {{"id", "Mostrador"}, {"muestra", "listas"}}, m), "de vuelta los precios");
     CHECK(!c.hacer("pantalla", {{"nombre", "Fondo"}, {"muestra", "vivo"}, {"vivo", "youtube"}}, m), "un vivo sin enlace");
     CHECK(!c.hacer("pantalla", {{"nombre", "Fondo"}, {"listas", {"Cena"}}}, m), "una lista que no está");
     const std::string tele = c.datos["pantallas"][0]["id"];
@@ -218,6 +241,140 @@ void pantallas() {
     CHECK(!v.hacer("horario", {{"escena", "Menú"}, {"desde", "25:00"}, {"hasta", "12:00"}}, m), "una hora que no existe");
 }
 
+void cuidado() {
+    Local c = cafe();
+    const auto m = a(23, 9, 0);
+    const auto privado = [&] { return c.vista(m)["privado"]; };
+    CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "9000"}}, m) && c.precio("Medialuna", m) == "$ 900", "un cero de más no sale");
+    CHECK(privado()["dudas"].size() == 1 && privado()["dudas"][0]["antes"] == "$ 900" && privado()["dudas"][0]["ahora"] == "$ 9.000", "se pregunta, con el antes y el después");
+    CHECK(c.hacer("duda_no", {{"id", "Medialuna"}}, m) && privado()["dudas"].empty() && c.precio("Medialuna", m) == "$ 900", "no");
+    CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "90"}}, m) && c.hacer("duda_si", {{"id", "Medialuna"}}, m) && c.precio("Medialuna", m) == "$ 90", "sí");
+    CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "900"}, {"dia", "24/12"}, {"hora", "8"}}, m) && privado()["proximos"].empty() && c.hacer("duda_si", {{"id", "Medialuna"}}, m) &&
+              c.precio("Medialuna", a(24, 8, 0)) == "$ 900" && c.precio("Medialuna", m) == "$ 90",
+          "uno programado se pregunta igual, y sale a su hora");
+    CHECK(c.hacer("precio_cancelar", {{"id", "Medialuna"}}, m) && c.precio("Medialuna", a(24, 8, 0)) == "$ 90" && !c.hacer("precio_cancelar", {{"id", "Medialuna"}}, m), "y se puede sacar");
+    CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "900"}, {"seguro", true}}, m) && c.precio("Medialuna", m) == "$ 900", "ya confirmado");
+    c.hacer("precio", {{"id", "Agua"}, {"precio", "$1"}}, m);
+    CHECK(c.hacer("quitar", {{"id", c.datos["listas"][1]["items"][0]["id"]}}, m) && privado()["dudas"].empty(), "si el producto se va, la pregunta también");
+    CHECK(c.hacer("ajustar", {{"monto", 100}}, m) && c.precio("Medialuna", m) == "$ 1.000" && c.precio("Tostado", m) == "$ 6.050" && !c.hacer("ajustar", {{"monto", -2000}}, m), "cien pesos más a todo");
+}
+
+void volver() {
+    Local c = cafe();
+    const auto m = a(23, 9, 0);
+    const auto que = [&] { return c.vista(m)["privado"]["volver"].get<std::string>(); };
+    c.hacer("precio", {{"id", "Medialuna"}, {"precio", "$ 1.100"}}, m);
+    CHECK(que() == "Medialuna, $ 1.100", "dice qué se deshace");
+    c.hacer("agotado", {{"id", "Tostado"}}, m);
+    c.hacer("turno_siguiente", json::object(), m);
+    c.hacer("quitar", {{"id", c.datos["listas"][1]["items"][0]["id"]}}, m);
+    CHECK(que() == "quitar «Agua»" && c.hacer("volver", json::object(), m) && c.precio("Agua", m) == "$1.800" && c.turno(m) == "1@", "vuelve el producto y el turno sigue");
+    CHECK(c.hacer("volver", json::object(), m) && c.precio("Tostado", m) == "$ 5.950" && c.hacer("volver", json::object(), m) && c.precio("Medialuna", m) == "$ 900", "uno por uno");
+    CHECK(c.hacer("volver", json::object(), m) && c.datos["listas"].empty() && que().empty() && !c.hacer("volver", json::object(), m), "hasta el principio");
+    CHECK(c.turno(m) == "1@", "los turnos nunca");
+}
+
+json fila(const char* lista, const char* producto, const char* precio, bool agotado = false) {
+    return {{"lista", lista}, {"producto", producto}, {"detalle", ""}, {"precio", precio}, {"agotado", agotado}};
+}
+
+void lugar() {
+    Local c = cafe();
+    const Momento m = a(23, 9, 0);
+    const auto id = [&] { return c.vista(m)["lugar"].get<std::string>(); };
+    CHECK(id().empty() && c.hacer("lugar", {{"nombre", "Café"}}, m) && !id().empty(), "cada lugar tiene el suyo");
+    const std::string era = id();
+    CHECK(c.hacer("lugar", {{"nombre", "Café Centro"}, {"otros", {"Clínica"}}}, a(23, 9, 1)) && id() == era, "con otro nombre es el mismo");
+    CHECK(c.hacer("lugar", {{"nombre", "Café Norte"}, {"otros", {"Café Centro"}}}, a(23, 9, 2)) && id() != era, "una copia es otro");
+    // «volver» con la marca: deshace ese cambio o ninguno.
+    const auto ms = [&] { return c.vista(m)["privado"]["volverMs"].get<std::int64_t>(); };
+    CHECK(c.hacer("aviso", {{"texto", "Uno"}}, m), "un cambio");
+    const std::int64_t uno = ms();
+    CHECK(c.hacer("aviso", {{"texto", "Dos"}}, m) && ms() > uno && !c.hacer("volver", {{"ms", uno}, {"que", "Uno"}}, m), "no se lleva el de otra persona");
+    CHECK(c.hacer("volver", {{"ms", ms()}}, m) && ms() == uno, "y el propio sí");
+}
+
+void planilla() {
+    Local c = cafe();
+    const auto m = a(23, 9, 0);
+    const auto p = [&](const Momento& x) { return c.vista(x)["privado"]["planilla"]; };
+    const auto leer = [&](const json& filas, const Momento& x) { return c.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", filas}, {"sinTomar", {"Promo rara"}}}, x); };
+    CHECK(leer({fila("", "Medialuna", "1000"), fila("Desayuno", "Budín", "2600"), fila("Bebidas", "Agua", "1800")}, m), "la primera lectura");
+    CHECK(c.precio("Medialuna", m) == "$ 900" && c.precio("Budín", m) == "no está" && p(m)["porTomar"] == true && p(m)["distintos"].size() == 1 && p(m)["nuevos"] == 1 && p(m)["sinTomar"].size() == 1, "dice qué cambiaría y espera un sí");
+    CHECK(p(m)["distintos"][0]["aca"] == "$ 900" && p(m)["distintos"][0]["planilla"] == "$ 1.000", "con la forma de los precios de acá");
+    CHECK(c.hacer("planilla_tomar", json::object(), m) && c.precio("Medialuna", m) == "$ 1.000" && c.precio("Budín", m) == "$ 2.600" && p(m)["distintos"].empty() && p(m)["porTomar"] == false, "el sí");
+    CHECK(c.vista(m)["listas"].size() == 2 && c.datos["listas"][0]["items"].size() == 5, "una sola Medialuna, aunque la planilla no diga la lista");
+    CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "$ 1.050"}}, m) && leer({fila("", "Medialuna", "1000"), fila("Desayuno", "Budín", "2800"), fila("Bebidas", "Agua", "1800")}, a(23, 9, 5)), "la segunda");
+    CHECK(c.precio("Medialuna", m) == "$ 1.050" && c.precio("Budín", m) == "$ 2.800" && p(m)["distintos"].size() == 1, "solo cambia lo que se tocó allá, y se dice lo que quedó distinto");
+    CHECK(c.vista(m)["privado"]["volver"] == "Medialuna, $ 1.050", "lo que llega de la planilla no se deshace por accidente");
+    CHECK(leer({fila("", "Medialuna", "1000"), fila("Desayuno", "Budín", "28000"), fila("Bebidas", "Agua", "", true)}, a(23, 9, 10)) && c.precio("Budín", m) == "$ 2.800" && c.vista(m)["privado"]["dudas"][0]["de"] == "planilla" &&
+              c.precio("Agua", a(28, 9, 0)) == "agotado",
+          "un cero de más espera un sí; un agotado queda");
+    CHECK(leer({fila("", "Medialuna", "1000"), fila("Bebidas", "Agua", "1900")}, a(23, 9, 15)) && c.precio("Agua", m) == "$1.900" && p(m)["sacados"][0] == "Budín" && c.precio("Budín", m) == "$ 2.800", "lo que se sacó allá se avisa");
+    CHECK(c.hacer("planilla", {{"de", "h1"}, {"estado", "error"}, {"detalle", "sin internet"}, {"avisar", true}}, a(23, 10, 0)) && p(m)["avisar"] == true && p(m)["desdeMs"] == a(23, 10, 0).ahoraMs && p(m)["leidaMs"] == a(23, 9, 15).ahoraMs,
+          "si no se lee, se sabe desde cuándo");
+    CHECK(c.hacer("planilla_tomar", json::object(), m) && c.precio("Budín", m) == "no está" && c.precio("Medialuna", m) == "$ 1.000", "todo como en la planilla");
+    CHECK(c.hacer("volver", json::object(), m) && c.precio("Budín", m) == "$ 2.800" && c.precio("Medialuna", m) == "$ 1.050", "y eso sí se deshace");
+    CHECK(c.hacer("planilla", {{"estado", "apagado"}}, m) && p(m).is_null(), "sin planilla");
+    Local n;
+    CHECK(n.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", {fila("Kiosco", "Alfajor", "$ 900")}}}, m) && n.precio("Alfajor", m) == "$ 900", "un local vacío la toma sin preguntar");
+    Local g = cafe();
+    CHECK(g.hacer("importar", {{"texto", "MEDIALUNA 1.000"}}, m) && g.datos["listas"].size() == 2 && g.precio("Medialuna", m) == "$ 1.000", "pegado sin título, es la misma Medialuna");
+}
+
+void teles() {
+    Local c = cafe();
+    c.hacer("pantalla", {{"nombre", "Mostrador"}}, a(23, 9, 0));
+    const std::string t = c.datos["pantallas"][0]["id"];
+    const auto estado = [&](const Momento& x) { return c.vista(x)["privado"]["teles"][t]; };
+    const auto ven = [&](const json& s, const Momento& x, const Momento& abrio) { c.hacer("teles", {{"superficies", s}, {"abrioMs", abrio.ahoraMs}}, x); };
+    const json una{{{"que", "Mostrador · " + t + " · ok"}, {"ip", "10.0.0.8"}}};
+    const auto ayer = a(23, 8, 0);
+    CHECK(estado(a(23, 9, 0))["estado"] == "falta", "nunca se puso");
+    ven({{{"que", "Mostrador · " + t + " · prueba"}, {"ip", "10.0.0.2"}}}, a(23, 9, 0), ayer);
+    CHECK(estado(a(23, 9, 0))["estado"] == "falta", "mirarla en la computadora no cuenta");
+    ven(una, a(23, 9, 1), ayer);
+    CHECK(estado(a(23, 9, 1))["estado"] == "anda" && estado(a(23, 9, 1))["desde"][0] == "10.0.0.8" && estado(a(23, 9, 1))["sonido"] == "ok", "anda, y desde dónde");
+    ven(json::array(), a(23, 20, 14), ayer);
+    CHECK(estado(a(23, 20, 14))["estado"] == "espera", "unos segundos de más no son un corte");
+    ven(json::array(), a(23, 20, 15), ayer);
+    CHECK(estado(a(23, 20, 15))["estado"] == "caida" && estado(a(23, 20, 15))["vistaMs"] == a(23, 20, 14).ahoraMs, "se cortó a las 20:14");
+    ven(una, a(23, 20, 20), ayer);
+    // Se corta la luz: el programa no llega a contar nada, y abre al otro día.
+    ven(json::array(), a(24, 8, 0, 1000), a(24, 8, 0));
+    ven(json::array(), a(24, 8, 1), a(24, 8, 0));
+    CHECK(estado(a(24, 8, 1))["estado"] == "espera", "recién abierto, se la espera");
+    ven(json::array(), a(24, 8, 4), a(24, 8, 0));
+    CHECK(estado(a(24, 8, 4))["estado"] == "caida" && estado(a(24, 8, 4))["vistaMs"] == a(23, 20, 20).ahoraMs, "no volvió desde ayer a las 20:20");
+    CHECK(c.vista(a(24, 8, 4))["local"]["teles"][0]["estado"] == "caida", "y lo sabe quien mira este local desde otro");
+    CHECK(c.hacer("locales", {{"lista", {{{"nombre", "Centro"}, {"contesta", true}, {"local", {{"dudas", 1}}}}, "roto"}}}, a(24, 8, 4)) && c.vista(a(24, 8, 4))["privado"]["locales"].size() == 1, "los otros locales");
+    c.hacer("quitar", {{"id", t}}, a(24, 9, 0));
+    ven(json::array(), a(24, 9, 0), ayer);
+    CHECK(c.datos["teles"].empty(), "una tele quitada no se espera");
+}
+
+void fechas() {
+    Local c = cafe();
+    const auto m = a(23, 9, 0); // miércoles
+    const auto desde = [&](const char* dia, const char* hora) {
+        json q{{"id", "Medialuna"}, {"precio", "$ 1.000"}};
+        if (*dia != 0) q["dia"] = dia;
+        if (*hora != 0) q["hora"] = hora;
+        return c.hacer("precio", q, m) ? c.datos["listas"][0]["items"][1]["proximo"]["desdeMs"].get<int64_t>() : -1;
+    };
+    CHECK(desde("24/12", "") == a(24, 0, 0).ahoraMs && desde("mañana", "8") == a(24, 8, 0).ahoraMs && desde("Mañana", "8.30") == a(24, 8, 30).ahoraMs, "24/12, mañana, 8 y 8.30");
+    CHECK(desde("viernes", "20 hs") == a(25, 20, 0).ahoraMs && desde("hoy", "8 p.m.") == a(23, 20, 0).ahoraMs && desde("28-12-26", "12h15") == a(28, 12, 15).ahoraMs && desde("", "21:00") == a(23, 21, 0).ahoraMs, "un día de la semana, y la noche");
+    CHECK(desde("miércoles", "") == a(30, 0, 0).ahoraMs && desde("1/1", "") == a(32, 0, 0).ahoraMs, "el miércoles que viene, y el primero de enero que viene");
+    CHECK(desde("31/2", "") == -1 && c.error.find("31/2") != std::string::npos, "un día que no existe, dicho");
+    CHECK(desde("mañana", "25") == -1 && c.error.find("hora") != std::string::npos && desde("hoy", "8") == -1 && c.error.find("pasaron") != std::string::npos, "cuál de los dos está mal");
+    CHECK(c.hacer("lista", {{"titulo", "Verano"}, {"desdeDia", "26/12"}, {"hastaDia", "28/12"}}, m) && c.hacer("item", {{"lista", "Verano"}, {"nombre", "Licuado"}, {"precio", "$ 2.000"}}, m), "una carta de temporada");
+    const auto va = [&](const Momento& x) { return c.vista(x)["privado"]["ahora"].dump().find(c.datos["listas"][2]["id"].get<std::string>()) != std::string::npos; };
+    CHECK(!va(a(25, 23, 59)) && va(a(26, 0, 0)) && va(a(28, 23, 59)) && !va(a(29, 0, 0)), "desde el 26 y hasta el 28 inclusive");
+    CHECK(c.vista(m)["listas"].size() == 2 && c.vista(m)["privado"]["guardadas"].size() == 1, "lo que todavía no empezó no se publica");
+    CHECK(c.hacer("aviso", {{"texto", "Año nuevo cerrado"}, {"desdeDia", "31/12"}}, m) && c.vista(m)["avisos"].empty() && c.vista(m)["privado"]["avisos"].size() == 1, "un aviso tampoco");
+    CHECK(!c.hacer("lista", {{"id", "Verano"}, {"hastaDia", "24/12"}}, m) && c.hacer("lista", {{"id", "Verano"}, {"desdeDia", ""}, {"hastaDia", ""}}, m) && va(m), "termina después de empezar; sin fechas, siempre");
+}
+
 } // namespace
 
 int main() {
@@ -228,6 +385,12 @@ int main() {
     agotadosYAvisos();
     turnos();
     pantallas();
+    cuidado();
+    volver();
+    lugar();
+    planilla();
+    teles();
+    fechas();
     std::printf(g_fallos == 0 ? "OK\n" : "%d fallos\n", g_fallos);
     return g_fallos == 0 ? 0 : 1;
 }

@@ -53,14 +53,23 @@ def traducciones(idioma, extra, carpeta):
     arbol = ET.parse(next((RAIZ / "i18n").glob(f"ba_{idioma}*.ts")))
     contextos = {c.findtext("name"): c for c in arbol.iter("context")}
     for x in json.loads(extra.read_text(encoding="utf-8")) if extra else []:
-        if not x.get(idioma):
+        # Los que tienen plural traen una lista de formas.
+        formas = [x.get(f"{idioma}_formas"), x.get(idioma)]
+        formas = next((f for f in formas if isinstance(f, list)), None)
+        if not formas and not x.get(idioma):
             continue
         if x["contexto"] not in contextos:
             contextos[x["contexto"]] = ET.SubElement(arbol.getroot(), "context")
             ET.SubElement(contextos[x["contexto"]], "name").text = x["contexto"]
         m = ET.SubElement(contextos[x["contexto"]], "message")
-        ET.SubElement(m, "source").text = x["es"]
-        ET.SubElement(m, "translation").text = x[idioma]
+        ET.SubElement(m, "source").text = x.get("fuente") or (x["es"][0] if isinstance(x["es"], list) else x["es"])
+        t = ET.SubElement(m, "translation")
+        if formas:
+            m.set("numerus", "yes")
+            for f in formas:
+                ET.SubElement(t, "numerusform").text = f
+        else:
+            t.text = x[idioma]
     arbol.write(carpeta / "textos.ts", encoding="utf-8")
     subprocess.run([pathlib.Path(sys.executable).with_name("pyside6-lrelease"), "-silent", carpeta / "textos.ts", "-qm", carpeta / "textos.qm"], check=True)
     return str(carpeta / "textos.qm")
@@ -72,10 +81,11 @@ def main():
     p.add_argument("--tema", default="", help="el id de un tema, o «todos»")
     p.add_argument("--pantalla", default="", help="inicio, trabajo, preparar o el número de un paso")
     p.add_argument("--datos", type=pathlib.Path)
+    p.add_argument("--studio", type=pathlib.Path, default=RAIZ / "tools/dev/interfaz/Studio.qml", help="otro Studio de mentira")
     p.add_argument("--salida", type=pathlib.Path, default=pathlib.Path("capturas-interfaz"))
     p.add_argument("--ancho", type=int, default=1360)
     p.add_argument("--alto", type=int, default=820)
-    p.add_argument("--ejecutar", default="", help="JavaScript que corre sobre la ventana antes de la captura: confirm({title: '¿Cortar?'})")
+    p.add_argument("--ejecutar", default="", help="JavaScript que corre sobre la ventana antes de la captura (si devuelve algo, se escribe): confirm({title: '¿Cortar?'})")
     p.add_argument("--idioma", default="", help="en, pt o fr: con los textos de i18n/ (lo que falta sale en español)")
     p.add_argument("--textos", type=pathlib.Path, help='textos que todavía no están en i18n/: [{"contexto": "…", "es": "…", "en": "…"}]')
     a = p.parse_args()
@@ -88,10 +98,14 @@ def main():
     from PySide6.QtQml import QJSValue, QQmlApplicationEngine, QQmlExpression, qmlRegisterSingletonType, qmlRegisterType
 
     avisos = {}
-    qInstallMessageHandler(lambda tipo, ctx, texto: avisos.setdefault(texto, len(avisos)))
     QQuickStyle.setStyle("Forma")
     QQuickStyle.setFallbackStyle("Basic")
     app = QGuiApplication(sys.argv[:1])
+    # QtMultimedia avisa algo al cargarse. Si lo carga el hilo que lee los QML, el aviso espera a Python, que está
+    # esperando a ese hilo: se carga antes de escuchar los avisos.
+    previo = QQmlApplicationEngine()
+    previo.loadData(b"import QtQuick\nimport QtMultimedia\nItem { MediaPlayer {} }")
+    qInstallMessageHandler(lambda tipo, ctx, texto: avisos.setdefault(texto, len(avisos)))
     for f in (RAIZ / "data/fonts").rglob("*.?tf"):
         QFontDatabase.addApplicationFont(str(f))
     a.salida.mkdir(parents=True, exist_ok=True)
@@ -105,7 +119,7 @@ def main():
     for nombre, cuerpo in tipos_de_mentira().items():
         (falsos / f"{nombre}.qml").write_text(f"import QtQuick\n{cuerpo}\n", encoding="utf-8")
         qmlRegisterType(QUrl.fromLocalFile(str((falsos / f"{nombre}.qml").resolve())), "BA", 1, 0, nombre)
-    for nombre, archivo in (("Theme", QML / "Theme.qml"), ("Studio", RAIZ / "tools/dev/interfaz/Studio.qml"), ("Reloj", (falsos / "Reloj.qml").resolve())):
+    for nombre, archivo in (("Theme", QML / "Theme.qml"), ("Studio", a.studio), ("Reloj", (falsos / "Reloj.qml").resolve())):
         # Como en el programa: un singleton es un archivo con «pragma Singleton».
         texto = archivo.read_text(encoding="utf-8")
         copia = falsos.resolve() / f"S{nombre}.qml"
@@ -119,7 +133,7 @@ def main():
             app.processEvents()
 
     texto = (QML / f"interfaces/{a.interfaz}.qml").read_text(encoding="utf-8")
-    temas = re.findall(r'\{ id: "(\w+)", nombre:', texto)
+    temas = re.findall(r'\{ id: "(\w+)",(?: forma: [\d.]+,)? nombre:', texto)
     temas = temas if a.tema == "todos" else [a.tema or temas[0]]
     engine = QQmlApplicationEngine()
     engine.addImportPath(str(QML / "estilo"))
@@ -156,8 +170,8 @@ def main():
             if hay := js(f"irA('{donde}')"):
                 print(f"no hay una pantalla «{donde}»: {hay}", file=sys.stderr)
                 return 1
-            if a.ejecutar:
-                js(a.ejecutar)
+            if a.ejecutar and (v := js(a.ejecutar)) is not None:
+                print("→", v)
             esperar(500)
             nombre = a.salida / f"{a.interfaz}-{tema}-{donde}.png"
             win.grabWindow().save(str(nombre))

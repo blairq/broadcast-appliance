@@ -320,6 +320,7 @@ int AppRuntime::start() {
     fuentespdf::registrar();
     grilla::registrarTipo();
     marca(ba::i18n::traducir("arranque", "el reloj y los tipos de fuente"));
+    servicioSalidas_->cuidarGuardadas();
     if (!engine_->startup(paths, cfg_.video, AudioConfig{})) {
         errorDelHilo() = engine_->lastError();
         std::printf("ba-app: %s\n",
@@ -624,6 +625,7 @@ std::string AppRuntime::crearSalida(const std::string& id, const std::string& no
     return servicioSalidas_->crearSalida(id, nombre, color);
 }
 std::string AppRuntime::editarSalida(const std::string& id, const nlohmann::json& cambios) { return servicioSalidas_->editarSalida(id, cambios); }
+void AppRuntime::conocerCaras(std::map<std::string, std::vector<std::vector<float>>> caras) { servicioSalidas_->conocerCaras(std::move(caras)); }
 std::string AppRuntime::borrarSalida(const std::string& id, const std::string& susDestinos) {
     const TurnoMotor::Guarda turno(engine_->turno());
     return servicioSalidas_->borrarSalida(id, susDestinos);

@@ -16,8 +16,12 @@
 #include <nlohmann/json.hpp>
 
 #include <filesystem>
+#include <functional>
 #include <map>
+#include <set>
 #include <string>
+#include "asamblea/Bancas.hpp"
+#include "asamblea/MicrofonosReglas.hpp"
 #include "ui/CapturaError.hpp"
 
 namespace ba::app::control {
@@ -27,7 +31,6 @@ class BusEventos;
 namespace ba::app::asamblea {
 
 class Cuerpo;
-class Bancas;
 
 class SeguirMicrofono : public QObject {
     Q_OBJECT
@@ -46,11 +49,19 @@ class SeguirMicrofono : public QObject {
     json estado() const;
     ~SeguirMicrofono() override;
     /// Cambia lo que venga: activo, modo (proponer|automatico), fuente (niveles|conferencia), umbral_db,
-    /// sostener_ms, soltar_ms. "" o el error.
+    /// sostener_ms, soltar_ms; corte (armar | directo) y qué más hace al dar la palabra: camara, rotulo.
+    /// "" o el error.
     std::string configurar(const json& c);
     /// Arma la banca propuesta (en el preview). "" o el error.
     std::string aceptar();
     void descartar();
+    /// Con la central: por qué ahora un micrófono no puede cambiar nada ("" si puede). Mientras frena no
+    /// propone ni sigue a nadie, y lo que se abrió mientras tanto no cuenta después.
+    void setFreno(std::function<std::string()> f) { freno_ = std::move(f); }
+    /// Con la central: el nombre de quien habla, para el oficio que lo escribe a su manera ("" lo saca).
+    void setRotular(std::function<void(const std::string& banca)> f) { rotular_ = std::move(f); }
+    /// Le da la palabra a la banca que abrió su micrófono, sin tocar los micrófonos. "" o el error.
+    std::string seguirA(const std::string& banca);
 
     QVariantMap estadoUi() const;
     Q_INVOKABLE void configurarUi(const QVariantMap& c);
@@ -64,6 +75,10 @@ class SeguirMicrofono : public QObject {
 
    private:
     void mirar();
+    void mirarConferencia();
+    /// Lo abierto hasta ahora ya no cuenta: decidió una persona, o no se podía seguir a nadie.
+    void desdeAhora();
+    void proponer(json p);
     /// Con la función prendida y por niveles, se piden al bus (se publican a pedido).
     void pedirNiveles();
     void guardar() const;
@@ -75,7 +90,18 @@ class SeguirMicrofono : public QObject {
     bool activo_ = false;
     std::string modo_ = "proponer";
     std::string fuente_ = "niveles"; ///< niveles (audio/nivel/<fuente>) o conferencia (evento conferencia/microfono)
-    std::map<std::string, std::pair<bool, std::int64_t>> conferencia_; ///< banca -> (abierto, desde)
+    std::map<std::string, microfonos::Mic> conferencia_; ///< por banca, según la central
+    std::string corte_ = "armar"; ///< la escena de la cámara: armar en el preview o directo
+    Bancas::Turno que_;           ///< con la central, qué hace además de dar la palabra
+    std::function<std::string()> freno_;
+    /// La propuesta, al bus: con el freno puesto (reservada, la placa) no se dice quién abrió el suyo.
+    void publicarPropuesta();
+    std::function<void(const std::string&)> rotular_;
+    std::set<std::string> descartadas_; ///< bancas, hasta que se cierren
+    std::int64_t aManoDesde_ = 0;
+    bool porMicrofono_ = false; ///< la palabra la dio el seguimiento
+    bool siguiendo_ = false;    ///< el cambio de Bancas es de acá
+    std::string alAireVisto_;
     int sub_ = 0;
     int interesNiveles_ = 0; ///< el de BusEventos::interesar (0 = no se piden)
     double umbralDb_ = -30;

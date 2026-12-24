@@ -38,7 +38,7 @@ ColumnLayout {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 14 }
                 spacing: 8
                 Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-                       text: qsTr("«%1» quiere marcar en la puerta. Va a ver la lista completa.").arg(pide.modelData.nombre || "?")
+                       text: qsTr("«%1» quiere marcar en la puerta. Va a ver la lista completa.").arg(pide.modelData.nombre || "?") + (pide.modelData.dice ? " " + pide.modelData.dice : "")
                        color: pide.letra; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
                 RowLayout {
                     spacing: 8

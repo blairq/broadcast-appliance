@@ -11,6 +11,19 @@ Bloque {
     readonly property var ventana: ApplicationWindow.window
     readonly property var momentos: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.momentos : []
     readonly property string capitulos: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.capitulos : ""
+    /// Lo tapado que no cae en ningún momento: nada más lo avisa, y quien edita la grabación entera lo encuentra ahí.
+    readonly property var tapados: Studio.oficio && Studio.oficio.vista.privado ? Array.from(Studio.oficio.vista.privado.tapados || []).filter(t => t.suelto) : []
+    // En el paso «Terminar» hay lugar para acomodar cada recorte; al costado de la imagen, no.
+    readonly property bool ancha: width > 460
+    readonly property bool angosta: width < 200
+    /// Con algo saliendo no se mira nada: el sonido se metería en el programa.
+    readonly property bool sePuedeVer: ventana.hayRecortes && !Studio.aire.recording && !Studio.aire.transmitiendo
+    function ver(id) {
+        if (!sePuedeVer) { ventana.toast(qsTr("Vas a poder mirarlo cuando termines de grabar."), "info"); return }
+        visor.active = true
+        visor.item.abrir(id)
+    }
+    Loader { id: visor; active: false; visible: false; sourceComponent: Component { VerMomento { ventana: raiz.ventana } } }
     dato: momentos.length > 0 ? String(momentos.length) : ""
 
     Vacio {
@@ -45,10 +58,11 @@ Bloque {
             width: ListView.view.width
             spacing: 8
             Text {
+                visible: !raiz.angosta
                 Layout.preferredWidth: 52
                 horizontalAlignment: Text.AlignRight
-                text: fila.m.desdeSeg >= 0 ? Theme.mmss(fila.m.desdeSeg) : "–"
-                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+                text: fila.m.desdeSeg >= 0 ? Theme.mmss(fila.m.desdeSeg) : qsTr("sin grabar")
+                color: Theme.textDim; font { family: Theme.font; pixelSize: fila.m.desdeSeg >= 0 ? 13 : 11 }
             }
             TextField {
                 Layout.fillWidth: true
@@ -63,26 +77,66 @@ Bloque {
                 Component.onCompleted: cursorPosition = 0 // el principio a la vista, no el final
                 onEditingFinished: if (text.trim() !== "" && text !== fila.m.titulo) raiz.ventana.anotar("momento", { id: fila.m.id, titulo: text })
             }
+            Text {
+                visible: raiz.ancha && fila.m.desdeSeg >= 0
+                text: qsTr("%1 s").arg(fila.m.dura || 0)
+                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+            }
             GlassButton {
+                visible: !raiz.angosta && fila.m.desdeSeg >= 0 && raiz.sePuedeVer && !(fila.m.cuidado === true && fila.m.revisado !== true)
+                compact: true; text: qsTr("Ver")
+                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Mirarlo, correr el principio o el final, y subirlo")
+                onClicked: raiz.ver(fila.m.id)
+            }
+            Text {
+                visible: raiz.ancha && (!!fila.m.subido || (!!raiz.ventana.subida && raiz.ventana.subida.path === raiz.ventana.recorteDe(fila.m)))
+                text: fila.m.subido ? qsTr("Subido") : qsTr("Subiendo: %1%").arg(raiz.ventana.subidaParte)
+                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+            }
+            // Ahí se tapó algo: la grabación lo tiene, y el recorte también lo tendría. Se dice que sí mirándolo.
+            GlassButton {
+                visible: fila.m.cuidado === true && fila.m.revisado !== true
+                compact: true; active: true; activeColor: Theme.warn; text: raiz.angosta ? "!" : qsTr("Revisar")
+                Accessible.name: qsTr("Revisar")
+                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: fila.m.caras ? qsTr("En la grabación se ven las caras") : qsTr("Ahí tapaste algo, y la grabación lo tiene")
+                onClicked: raiz.ver(fila.m.id)
+            }
+            GlassButton {
+                visible: !raiz.angosta
                 compact: true; text: "◉"; active: fila.m.publico === true
                 Accessible.name: fila.m.publico ? qsTr("Sacarlo de la página web") : qsTr("Mostrarlo en la página web")
                 ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
                 onClicked: raiz.ventana.anotar("momento", { id: fila.m.id, publico: !fila.m.publico })
             }
-            GlassButton { compact: true; text: "✕"; Accessible.name: qsTr("Quitar el momento"); onClicked: raiz.ventana.anotar("quitar", { id: fila.m.id }) }
+            GlassButton {
+                visible: !raiz.angosta
+                compact: true; text: "✕"; Accessible.name: qsTr("Quitar el momento")
+                onClicked: if (raiz.ventana.anotar("quitar", { id: fila.m.id })) seQuito.restart()
+            }
         }
     }
+    Timer { id: seQuito; interval: 12000 }
+    GlassButton { Layout.fillWidth: true; visible: seQuito.running; active: true; text: qsTr("Deshacer: volver a ponerlo"); onClicked: { raiz.ventana.reponer("quitar"); seQuito.stop() } }
     Text {
         Layout.fillWidth: true
         visible: text !== ""
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
-        text: raiz.ventana.recorteTexto
+        text: raiz.ventana.recorteTexto !== "" ? raiz.ventana.recorteTexto
+            : raiz.momentos.length > 0 && !raiz.ventana.hayRecortes ? qsTr("Falta el complemento «Recortes verticales»: prendelo en Avanzado, Complementos.")
+            : raiz.ventana.sinRevisar > 0 && !Studio.aire.transmitiendo ? qsTr("Los marcados con «Revisar» no se cortan hasta que los mires.") : ""
         color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+    }
+    Text {
+        Layout.fillWidth: true
+        visible: raiz.tapados.length > 0 && !Studio.aire.recording && !Studio.aire.transmitiendo
+        wrapMode: Text.WordWrap
+        text: qsTr("Lo que tapaste se ve en la grabación, en %1. Cortalo antes de subirla entera.").arg(raiz.tapados.map(t => Theme.mmss(t.desdeSeg)).join(", "))
+        color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
     }
     GlassButton {
         Layout.fillWidth: true
-        visible: raiz.ventana.hayRecortes && !raiz.ventana.alDia && !Studio.aire.recording && raiz.momentos.some(m => m.desdeSeg >= 0)
+        visible: raiz.ventana.hayRecortes && !raiz.ventana.alDia && !Studio.aire.recording && !Studio.aire.transmitiendo && raiz.momentos.some(m => m.desdeSeg >= 0)
         active: !raiz.ventana.recortando && raiz.ventana.carpetaRecortes === ""
         enabled: !raiz.ventana.recortando
         text: raiz.ventana.recortando ? qsTr("Cortando…") : qsTr("Hacer los recortes verticales")

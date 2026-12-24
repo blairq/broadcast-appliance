@@ -4,8 +4,8 @@
 // (la transcripción o una traducción): el espectador los prende o apaga en su
 // reproductor. Dos métodos:
 //   - "608": CEA-608 canal 1 dentro del video de la transmisión (y de cada
-//     destino adicional), por BroadcastEngine::enviarCaption; el motor todavía
-//     no los mete (M7): hoy no sale ninguno;
+//     destino adicional), por BroadcastEngine::enviarCaption. Solo entra el
+//     alfabeto latino (motor/Subtitulos608.hpp): ni ruso ni chino;
 //   - "youtube_http": la API de subtítulos de YouTube (la URL de ingesta de
 //     subtítulos del evento, de YouTube Studio), por HTTP.
 // Los subtítulos quemados (cuadro «Subtítulos») son otra cosa y siguen aparte.
@@ -44,7 +44,9 @@ class SubtitulosCC : public QObject {
                  QObject* parent = nullptr);
     ~SubtitulosCC() override;
 
-    /// {activo, flujo, metodo, url_youtube(tiene), enviadas, ultimas[]}.
+    /// {activo, flujo, metodo, url_youtube(tiene), llega, transmisiones, enviadas, ultimas[]}. `llega`:
+    /// si lo que se escribe le puede llegar a quien mira (con «608», no si el último texto está en
+    /// un alfabeto que no entra). `transmisiones`: en cuántas fue el último, dentro del video.
     QVariantMap estado() const;
     /// {flujo, metodo: 608|youtube_http|ambos, url?}. El error va por la señal del modelo.
     Q_INVOKABLE void activar(const QVariantMap& cfg);
@@ -68,7 +70,8 @@ class SubtitulosCC : public QObject {
     bool activo_ = false;
     QString flujo_, metodo_ = "608", url_;
     qint64 seq_ = 0;
-    int enviadas_ = 0;
+    int enviadas_ = 0, transmisiones_ = 0;
+    bool noEntra_ = false; ///< el último texto no se puede escribir en CEA-608
     std::deque<QString> ultimas_;
 };
 

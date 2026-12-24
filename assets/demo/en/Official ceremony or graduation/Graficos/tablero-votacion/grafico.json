@@ -1,0 +1,206 @@
+{
+  "nombre": "Voting board",
+  "versiones": [
+    "gobierno",
+    "asambleas"
+  ],
+  "categoria": "Assembly",
+  "descripcion": "What is being voted on, how each person voted and the result: hemicycle, list of names, bars or a strip at the bottom. It fills itself in from the session or the ballot box. During the vote it shows who has voted, not what they voted. It follows the window's theme or its own.",
+  "ancho": 1920,
+  "alto": 1080,
+  "cambio": {
+    "duracion": 0
+  },
+  "parametros": [
+    {
+      "clave": "asunto",
+      "titulo": "Motion",
+      "tipo": "texto",
+      "porDefecto": "Motion being voted on",
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
+    },
+    {
+      "clave": "mayoria",
+      "titulo": "Majority",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The one required, already written out. The program fills this in by itself, from the session or the ballot box."
+    },
+    {
+      "clave": "resultado",
+      "titulo": "Result",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Empty during the vote. The program fills this in by itself, from the session or the ballot box."
+    },
+    {
+      "clave": "aprobado",
+      "titulo": "Passed",
+      "tipo": "opcion",
+      "porDefecto": "",
+      "ayuda": "This sets the color: si (yes), no, or empty for an election or a tie.",
+      "opciones": [
+        "",
+        "si",
+        "no"
+      ]
+    },
+    {
+      "clave": "afirmativos",
+      "titulo": "In favor",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
+    },
+    {
+      "clave": "negativos",
+      "titulo": "Against",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
+    },
+    {
+      "clave": "abstenciones",
+      "titulo": "Abstentions",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
+    },
+    {
+      "clave": "noParticipan",
+      "titulo": "Not voting",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
+    },
+    {
+      "clave": "votos",
+      "titulo": "Each person's vote",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "JSON: [{nombre, grupo, banca, voto, x, y}], with voto as afirmativo, negativo, abstencion, no_participa or empty; x, y: where the seat is in the room. Without this, only totals are shown."
+    },
+    {
+      "clave": "opciones",
+      "titulo": "Options",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "JSON: [{opcion, votos, peso}], from 2 to 8. If present, it overrides in favor and against; with peso, the weight sets the bar."
+    },
+    {
+      "clave": "sobre",
+      "titulo": "Out of",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The votes, or the share, of everyone who could vote: it fills each bar. The program sets it by itself, from the session or the ballot box."
+    },
+    {
+      "clave": "votaron",
+      "titulo": "How many voted",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Empty: those on the list."
+    },
+    {
+      "clave": "habilitados",
+      "titulo": "How many can vote",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Empty: those on the list."
+    },
+    {
+      "clave": "forma",
+      "titulo": "Layout",
+      "tipo": "opcion",
+      "porDefecto": "auto",
+      "ayuda": "auto: the room as it is (or a hemicycle) if each person's vote is known, otherwise totals. franja: at the bottom, with the room in view.",
+      "opciones": [
+        "auto",
+        "hemiciclo",
+        "lista",
+        "totales",
+        "franja"
+      ]
+    },
+    {
+      "clave": "parcial",
+      "titulo": "Show the running count",
+      "tipo": "opcion",
+      "porDefecto": "no",
+      "ayuda": "With “no”, only how many have voted is shown until the result is declared: a mistyped vote does not go on air.",
+      "opciones": [
+        "no",
+        "si"
+      ]
+    },
+    {
+      "clave": "tema",
+      "titulo": "Theme",
+      "tipo": "opcion",
+      "porDefecto": "version",
+      "ayuda": "version: the same as the window.",
+      "opciones": [
+        "version",
+        "recinto",
+        "bandera",
+        "marmol",
+        "nocturna",
+        "contraste"
+      ]
+    },
+    {
+      "clave": "temaVersion",
+      "titulo": "Window theme",
+      "tipo": "texto",
+      "porDefecto": "recinto",
+      "ayuda": "The program fills this in."
+    },
+    {
+      "clave": "coloresVersion",
+      "titulo": "Window colors",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The app fills it in."
+    },
+    {
+      "clave": "colores",
+      "titulo": "Custom colors",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "JSON with the ones you change: {fondo, tinta, tenue, linea, acento, si, no, abstencion}. For example {\"acento\": \"#7a1f2b\"}."
+    },
+    {
+      "clave": "textos",
+      "titulo": "Texts",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "JSON with the ones you change: {votacion, si, no, abstencion, noVotan, votaron, votos, decimal}. The program fills this in, in the event's language."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "ayuda": "0: stays until the scene changes.",
+      "minimo": 0,
+      "maximo": 60000
+    }
+  ],
+  "acciones": [
+    {
+      "icono": "▭",
+      "titulo": "As a strip",
+      "prompt": "Switch the voting board to the “franja” layout, so the room can be seen."
+    },
+    {
+      "icono": "≣",
+      "titulo": "With the names",
+      "prompt": "Show the voting board with the list of names."
+    },
+    {
+      "icono": "◐",
+      "titulo": "The body's colors",
+      "prompt": "Set the voting board to the colors I tell you, and check that the text is readable on the background."
+    }
+  ]
+}

@@ -19,6 +19,11 @@
       "que": "A teacher, often alone: cameras, names on screen, recording and streaming."
     },
     {
+      "id": "pie",
+      "nombre": "Foot of the stage",
+      "que": "A class teacher: keeps the line in order and says who is absent, with their phone."
+    },
+    {
       "id": "sonido",
       "nombre": "Sound",
       "que": "A parent or a teacher: anthem, music and microphones."
@@ -53,10 +58,10 @@
             "organizador"
           ],
           "pantalla": "The ceremony",
-          "que": "Go over who speaks, in what order and with what title, with the head. Do not write pupils' names in the title of a moment.",
+          "que": "Go over who speaks, in what order and with what title, with the head. Do not write pupils' names in the title of a moment. Tell the assistant the time for the standby slate: \"on the standby slate put: We start at 6 pm\".",
           "toca": "The \"Rundown\": change the order and the minutes of each moment.",
           "resultado": "One single order, the same for the announcer, the control desk and the head.",
-          "comprueba": "The head of the school reads the rundown and changes nothing."
+          "comprueba": "The head of the school reads the rundown and changes nothing. The \"Standby\" scene shows the real time."
         },
         {
           "id": "nombres",
@@ -65,10 +70,10 @@
             "organizador"
           ],
           "pantalla": "Names",
-          "que": "Copy the columns from the office spreadsheet: surname, first name, class, award and how to say it. Paste once for the graduates and once for the officials.",
-          "toca": "\"Paste the list\", \"Graduates\" or \"Officials\", and \"Use this list\".",
+          "que": "Copy the columns from the office spreadsheet: surname, first name, class, award, how to say it and image permission. Paste once for the graduates and once for the officials, with their titles. If the spreadsheet has no headings, the program asks what is in the first column.",
+          "toca": "\"Paste the list\", \"Graduates\" or \"Officials\", \"See how it looks\" and \"Use this list\". To add just one person, \"Add someone\".",
           "resultado": "Each class with its people, in the order they go up.",
-          "comprueba": "The number next to each class matches the spreadsheet."
+          "comprueba": "The first three names come out the right way round in the preview, and the number next to each class matches the spreadsheet."
         },
         {
           "id": "revisar",
@@ -104,23 +109,37 @@
             "organizador"
           ],
           "pantalla": "Names",
-          "que": "Mark anyone who did not agree to be filmed, and choose the wide shot for that moment. Also decide whether names are shown on the families' page: by default, they are not.",
-          "toca": "The name and \"Image permission\": \"No\". In \"Options\", the scene for anyone without permission and which names are shown.",
-          "resultado": "The control desk knows before they go up, and their name is not on the page.",
-          "comprueba": "\"No image permission\" shows the same number as the missing consent forms."
+          "que": "Mark anyone who did not agree to be filmed, and decide how to count those who did not answer. Choose the wide scene for that moment and how many seconds they take to leave the stage. Also decide whether names show on the families' page (by default, they do not) and on the mural. If you stream, decide whether every face is covered while they go up.",
+          "toca": "The name and \"Image permission\": \"No\". In \"Options\", the scene for anyone without image permission, how to count those not known, \"While they go up, cover every face on the stream\", and which names are shown.",
+          "resultado": "The wide shot comes up by itself when they go up, and their name is not on the page.",
+          "comprueba": "\"No image permission\" shows the same number as the missing consent forms, and there is no red box above the list. If the spreadsheet has no permission column, the box says how many are not known: until you choose, they are shown close up.",
+          "falta": "Covering faces is chosen before going live, and a distant or side-on face can slip through: the wide scene is still needed. They are not covered in the hall or in the recording."
         },
         {
           "id": "mural",
-          "nombre": "Prepare the graduate wall",
+          "nombre": "Prepare the graduate mural",
           "quien": [
             "organizador",
             "operador"
           ],
           "pantalla": "Names",
-          "que": "Decide whether the names build up on a wall, in a scene, on the hall screen and on the page. Choose title, theme and whether only those already called show.",
-          "toca": "\"Options\", \"Title of the wall\" and \"Theme of the wall\".",
+          "que": "Decide whether the names build up on a mural, in a scene, on the hall screen and on the page. Choose title, theme, whether only those already called show, whether full names are used and whether anyone without image permission is on it.",
+          "toca": "\"Options\", \"Graduate mural\": you see it there in small, and \"Show in the hall\" puts it on the projector with one press.",
           "resultado": "The \"Mural\" scene, with the data from the list. No name is typed twice.",
           "comprueba": "With \"Rehearsal\" on, two people are called and both appear in the \"Mural\" scene."
+        },
+        {
+          "id": "lamina",
+          "nombre": "Prepare each graduate's card",
+          "quien": [
+            "organizador",
+            "escuela"
+          ],
+          "pantalla": "Names",
+          "que": "Collect a photo of each one, with their name as the file name, and ask them for a short sentence. The sentence can come in the spreadsheet, in a \"Message\" column. Leave the photos on this computer until the ceremony is over: they are not copied.",
+          "toca": "\"Options\", \"Each graduate's card\", \"Find the photos in a folder…\". For a missing one, on that person's details: \"Choose photo…\".",
+          "resultado": "While they receive the diploma, the \"Graduate card\" scene shows their photo, name and sentence. Without image permission, there is no photo.",
+          "comprueba": "\"No photo\" does not list anyone who sent theirs. With \"Test on screen\" on three people, each face belongs to that name."
         },
         {
           "id": "musica",
@@ -129,10 +148,10 @@
             "sonido"
           ],
           "pantalla": "Anthem and music",
-          "que": "Put the entrance, the anthem and the closing in order. Confirm which version of the anthem and whether it is sung, because some last twice as long.",
-          "toca": "\"Music\": \"Add\" and \"▶ Play\".",
+          "que": "Load the entrance, the anthem and the closing and put them in order. Confirm which version of the anthem and whether it is sung, because some last twice as long. Leave \"Advance automatically\" unticked: nothing should start after the anthem.",
+          "toca": "\"Load music\" and \"▶ Play\".",
           "resultado": "The right music, in the order of the ceremony.",
-          "comprueba": "Each piece was heard in full, to the end."
+          "comprueba": "Each piece was heard in full, in the hall and in a test recording with the stage scene on."
         },
         {
           "id": "pantallas",
@@ -141,8 +160,8 @@
             "operador"
           ],
           "pantalla": "Screens",
-          "que": "Choose what each screen shows and sit in the back row to read a long name.",
-          "toca": "\"Identify\" and \"Choose what to show…\".",
+          "que": "Choose what each screen shows and sit in the back row to read a long name. The projector can show the ceremony, the mural or the card of whoever is up.",
+          "toca": "\"Identify\" and \"Choose what to show…\". The mural and the card also go with one press: \"Names\", \"Options\", \"Show in the hall\".",
           "resultado": "The people at the back can see too.",
           "comprueba": "The longest name on the list fits and can be read from the back."
         },
@@ -179,7 +198,7 @@
           ],
           "pantalla": "Screens",
           "que": "Generate the page with the invitation, the place and what happens if it rains. Show it to the head before sending it. It can be seen while the program is open with remote access on.",
-          "toca": "In \"Families' page\", generate the page, turn on access from outside and open it. Tell the assistant the place and what happens if it rains.",
+          "toca": "\"Generate the web page\", \"Let people in from outside\" and \"Open\". Tell the assistant the place and what happens if it rains.",
           "resultado": "One single address with the time, the place and, on the day, the live video.",
           "comprueba": "It opens on a phone that is not on the school's wifi. Without the full link, neither the video nor the names are shown."
         },
@@ -190,7 +209,7 @@
             "escuela"
           ],
           "pantalla": "Go live",
-          "que": "Send, through the school's usual channel, the live link, the time with its time zone, and who to tell if it does not work. Ask them not to post it on social media.",
+          "que": "Send, through the school's usual channel, the live link, the time with its time zone, and who to tell if it does not work. That link does not change. Tell them the link to the page, with the names, comes on the day itself. Ask them not to post it on social media.",
           "toca": "\"Go live\" and \"Copy link\".",
           "resultado": "Anyone far away knows where and when to join.",
           "comprueba": "A family living away confirms they opened it and saw the date."
@@ -204,10 +223,10 @@
             "sonido"
           ],
           "pantalla": "Work",
-          "que": "Go through the ceremony with the announcer and call the first ten, without going on air. Try one absence and one late arrival.",
+          "que": "Go through the ceremony with the announcer and call the first ten, without going on air. Try one absence, one late arrival and one without image permission.",
           "toca": "The \"Rehearsal\" switch, \"Start the diplomas\" and the large button at the bottom, which says who it will call.",
           "resultado": "The announcer and the control desk keep the same pace.",
-          "comprueba": "When \"Rehearsal\" is turned off, the count goes back to 0."
+          "comprueba": "The wide scene came up for the one without permission. When \"Rehearsal\" is turned off, the count goes back to 0 and the list is in its order."
         }
       ]
     },
@@ -222,10 +241,23 @@
             "organizador"
           ],
           "pantalla": "Names",
-          "que": "Paste the new spreadsheet on top. What was already reviewed and how each name is said are kept.",
-          "toca": "\"Paste the list\", \"See what changes\" and, if it is right, \"Use this list\".",
+          "que": "Paste the new spreadsheet on top. What was already reviewed and how each name is said are kept. Anyone not in what you paste leaves the list, and the program asks before taking them off.",
+          "toca": "\"Paste the list\", \"See how it looks\" and, if it is right, \"Use this list\".",
           "resultado": "Today's list, with everything noted on the days before.",
           "comprueba": "\"Added\", \"No longer there\" and \"Spelled differently\" say what the office told you, and nothing else."
+        },
+        {
+          "id": "enlace_familias",
+          "nombre": "Send the link to the page",
+          "quien": [
+            "escuela",
+            "organizador"
+          ],
+          "pantalla": "Screens",
+          "que": "One hour before, with the program open, send the full address of the page: there each family sees how long is left for their graduate. If no names are published, send each family their own link.",
+          "toca": "In \"Families' page\", copy the address. For one per family: \"Names\", \"Options\", \"Each family's link\".",
+          "resultado": "One single message, on the day, with a page that works.",
+          "comprueba": "A family away opens it and sees their graduate's name or \"Your graduate\"."
         },
         {
           "id": "sonido_salon",
@@ -253,15 +285,29 @@
           "comprueba": "The first name on the teleprompter is the one under \"Starts with\"."
         },
         {
+          "id": "fila_telefono",
+          "nombre": "Give the line to whoever is at the foot of the stage",
+          "quien": [
+            "pie",
+            "operador"
+          ],
+          "pantalla": "Screens",
+          "que": "Open the line on the phone of the teacher who lines up the graduates, before going live: it will not start afterwards. The phone has to be on the same wifi as the computer. Whoever has the link sees the names, so show it only to that person.",
+          "toca": "\"The line, on a phone\", \"Open the line on a phone\" and \"Show the QR code\".",
+          "resultado": "At the foot of the stage they see who is being called and who is next, and what they mark appears at the control desk.",
+          "comprueba": "The control desk says \"1 phone watching\". The teacher taps \"In place\" for the first person and the tick appears in \"Diplomas\".",
+          "falta": "If the school's wifi does not let them see each other, connect the computer to that phone's hotspot, or use hand signals."
+        },
+        {
           "id": "fotografo",
           "nombre": "Agree positions with the photographer",
           "quien": [
             "organizador",
             "operador"
           ],
-          "pantalla": "Work",
-          "que": "Mark where they stand without blocking the camera, and tell them who has no image permission.",
-          "toca": "Nothing: just look at the shot \"On screen\".",
+          "pantalla": "Names",
+          "que": "Mark where they stand without blocking the camera, and give them on paper who has no image permission.",
+          "toca": "\"Names\", \"Options\", \"Save\": \"No image permission\" and \"Open the folder\" to print it.",
           "resultado": "The camera and the photos do not get in each other's way.",
           "comprueba": "With someone standing on the mark, the whole stage can be seen."
         },
@@ -316,7 +362,7 @@
           ],
           "pantalla": "Work",
           "que": "One still camera, no names on screen and no cuts until the anthem ends and the applause starts.",
-          "toca": "\"Start the ceremony\" and \"▶ Play\" in the music. Then, nothing.",
+          "toca": "\"Start the ceremony\" and, on the left, under \"Anthem and music\", \"Play\". Then, nothing: while it lasts, the program does not let names up and asks before moving on.",
           "resultado": "The most formal moment, with no interruptions.",
           "comprueba": "The anthem is marked under \"The ceremony\", and you can hear it on the phone."
         },
@@ -328,7 +374,7 @@
             "locutor"
           ],
           "pantalla": "Work",
-          "que": "Show the name and title when each official starts to speak, in the order given by the head.",
+          "que": "Show the name and title when each official starts to speak, in the order given by the head. The names come from the \"Officials\" list, not from the rundown.",
           "toca": "On the right, under \"Officials\": \"Show\" and, after a few seconds, \"Hide\".",
           "resultado": "Each person, with the right name and title.",
           "comprueba": "The screen in the hall shows the title, not the group."
@@ -354,10 +400,23 @@
             "locutor"
           ],
           "pantalla": "Work",
-          "que": "Press when the announcer starts saying the name. Before pressing, check that the person at the foot of the stage is the one under \"Next\".",
-          "toca": "The large \"Call …\" button, or the space bar.",
+          "que": "Press when the announcer starts saying the name. Before pressing, check that the person at the foot of the stage is the one under \"Next\". If it says \"Not recording\" at the top, press \"Record\": with no recording there is no video for anyone.",
+          "toca": "The large \"Call …\" button, the space bar or a presenter remote.",
           "resultado": "One press changes the name on screen, the teleprompter and the page, and notes the minute.",
           "comprueba": "\"On screen\" is the person on stage, and the count goes up by one."
+        },
+        {
+          "id": "fila",
+          "nombre": "Keep the line in order with the phone",
+          "quien": [
+            "pie"
+          ],
+          "pantalla": "Work",
+          "que": "See who is next, put them in place and mark them. Anyone missing is marked before they are called. Nobody is called from the phone: the control desk does that.",
+          "toca": "On the phone: \"In place\", \"Not here\" and, if they turn up, \"Arrived: goes now\" or \"Arrived: goes last\".",
+          "resultado": "The control desk does not call anyone who is not there.",
+          "comprueba": "In \"Diplomas\", the next person says \"In place\".",
+          "falta": "If the phone says \"No connection to the control desk\", carry on with hand signals: the diplomas do not stop."
         },
         {
           "id": "sin_imagen",
@@ -366,10 +425,10 @@
             "operador"
           ],
           "pantalla": "Work",
-          "que": "Go to the wide shot before they go up and come back with the next person. The announcer still calls them.",
-          "toca": "If the scenes were chosen in \"Options\", nothing: they change by themselves. If not, the wide shot scene.",
+          "que": "The wide shot comes up by itself when they go up and stays until they leave the stage. If the red box appears, another scene is showing: change it at once. The announcer still calls them.",
+          "toca": "In the red box, \"Show “Wide shot”\". Once they have left the stage, \"They're off stage\", or wait.",
           "resultado": "They receive their diploma like everyone else, without a close-up.",
-          "comprueba": "Under their name it says \"No image permission\" and the picture shows the wide shot."
+          "comprueba": "Under their name it says \"No image permission: “Wide shot” is showing\", and the large picture confirms it."
         },
         {
           "id": "transmision_control",
@@ -390,10 +449,23 @@
             "organizador"
           ],
           "pantalla": "Work",
-          "que": "Keep the page open on a phone, as a grandfather abroad sees it: he picks the name, sees how many are left and can ask for a sound alert.",
-          "toca": "On the phone: \"Who are you here to see?\" and \"Alert me with a sound\".",
+          "que": "Keep the page open on a phone, as a grandfather abroad sees it: he picks the name, or uses his own link, sees how many are left and can ask for a sound alert.",
+          "toca": "On the phone: \"Who are you here to see?\", if names are published, and \"Alert me with a sound\".",
           "resultado": "Nobody misses the moment for not knowing when it is.",
           "comprueba": "The count on the phone goes down with each name. The video arrives a few seconds later."
+        },
+        {
+          "id": "pausa",
+          "nombre": "Stop between classes",
+          "quien": [
+            "operador",
+            "locutor"
+          ],
+          "pantalla": "Work",
+          "que": "If there is a dance or a speech between classes, pause the diplomas: the large button goes back to the rundown and the last name leaves the screen.",
+          "toca": "\"Pause\". To come back, \"Go on with the diplomas\".",
+          "resultado": "The act goes on without a name over it, and is not stuck to the last graduate's video.",
+          "comprueba": "The large button says \"Next moment\" and, on coming back, \"Call …\" with whoever was next."
         },
         {
           "id": "entrega_termina",
@@ -404,7 +476,7 @@
           ],
           "pantalla": "Work",
           "que": "Quietly ask whether anyone missing has arrived. Then take the last name off and go on to the speeches and the group photo.",
-          "toca": "\"Arrived: call next\", if needed, and \"Finish the diplomas\".",
+          "toca": "\"Arrived\", if needed, and \"Finish the diplomas\".",
           "resultado": "Nobody present goes without being called.",
           "comprueba": "The count reached the total minus those under \"Were absent\", and there is no name on screen."
         }
@@ -461,12 +533,13 @@
           "id": "ausente",
           "nombre": "Someone is absent",
           "quien": [
+            "pie",
             "operador"
           ],
           "pantalla": "Work",
           "cuando": "The class teacher signals it, or there is nobody at the foot of the stage.",
-          "que": "Skip them before they are called. They are not deleted: they may arrive.",
-          "toca": "\"Absent: skip the next person\".",
+          "que": "Skip them before they are called. If they were already called and did not go up, mark them too. They are not deleted: they may arrive.",
+          "toca": "On the line's phone, \"Not here\" and \"Yes, not here\". At the control desk, \"Absent\" for the next person and \"Didn't go up\" for whoever is already on screen.",
           "resultado": "The next person follows, with no silence in the hall.",
           "comprueba": "They are under \"Were absent\" and \"Next\" shows someone else."
         },
@@ -474,14 +547,14 @@
           "id": "tarde",
           "nombre": "Someone who was skipped has arrived",
           "quien": [
-            "operador",
-            "locutor"
+            "pie",
+            "operador"
           ],
           "pantalla": "Work",
           "cuando": "They come running in while another class is being called.",
           "que": "Ask whether they go up now or at the end, and signal the announcer.",
-          "toca": "Under \"Were absent\": \"Arrived: call next\" or \"At the end\".",
-          "resultado": "They have their moment like everyone else.",
+          "toca": "Under \"Were absent\": \"Arrived\", to call them now, or \"At the end\".",
+          "resultado": "They have their moment like everyone else, with their own class.",
           "comprueba": "Their name is under \"Next\", or will come last."
         },
         {
@@ -506,8 +579,8 @@
           ],
           "pantalla": "Names",
           "cuando": "Two siblings go up together, a class goes first or someone is missing from the list.",
-          "que": "Move them in the list. To add someone, tell the assistant with the place: \"add … after …\".",
-          "toca": "The name and \"↑ Earlier\" or \"↓ Later\". If it was a mistake, \"Undo\".",
+          "que": "Move them in the list, or add them in their place: first choose who goes before them. Do not paste the list again for just one person.",
+          "toca": "The name and \"↑ Earlier\" or \"↓ Later\". For a whole class, \"Change\". To add, \"Add someone\".",
           "resultado": "The new order, the same for the screen, the announcer and the page.",
           "comprueba": "\"Next\" and \"After that\" show the new order."
         },
@@ -518,10 +591,10 @@
             "sonido",
             "locutor"
           ],
-          "pantalla": "Anthem and music",
+          "pantalla": "Work",
           "cuando": "Three seconds go by and the hall is silent.",
           "que": "The announcer invites everyone to sing it unaccompanied, and the control desk does not start the track over them.",
-          "toca": "\"▶ Play\" just once more and look at the level in \"Sound\". If they are already singing, \"⏹ Stop\".",
+          "toca": "On the left, \"Stop\" and \"Play\" just once more. If they are already singing, \"Stop\".",
           "resultado": "The anthem is sung in full.",
           "comprueba": "The hall is singing and there are not two sounds at once."
         },
@@ -547,7 +620,7 @@
           "pantalla": "Work",
           "cuando": "Someone faints, falls or is crying and does not want to be filmed.",
           "que": "Go to the wide shot or the card, and keep recording. Close the stage microphones if needed.",
-          "toca": "The wide shot scene, or \"Go live\" and \"Put the card on\".",
+          "toca": "\"Wide shot\", on the right, or \"Go live\" and \"Put the card on\".",
           "resultado": "The person is protected and the ceremony can go on.",
           "comprueba": "A few seconds later it is no longer on the phone."
         }
@@ -559,16 +632,16 @@
       "pasos": [
         {
           "id": "mural_final",
-          "nombre": "Show the whole wall",
+          "nombre": "Show the whole mural",
           "quien": [
             "organizador",
             "operador"
           ],
           "pantalla": "Work",
-          "que": "If the wall was prepared: once the diplomas are done, leave it on for a while with the whole class, as everyone gathers for the photo.",
-          "toca": "The \"Mural\" scene, below.",
-          "resultado": "All the names together, in the hall and on the stream.",
-          "comprueba": "Everyone who went up is there. If a latecomer is missing, call them from \"Diplomas\" and they are added on their own."
+          "que": "If the mural was prepared: once the diplomas are done, leave it on for a while as everyone gathers for the photo. With many graduates it turns the pages by itself, and says below which one it is on.",
+          "toca": "\"Show the mural\", on the right, puts it on air, and \"Mural to the hall\", on the projector. Also \"Next moment\" until \"Graduate mural\".",
+          "resultado": "All the names, in the hall and on the stream.",
+          "comprueba": "Every page has shown at least once. If a latecomer is missing, call them from \"Diplomas\" and they are added on their own."
         },
         {
           "id": "despedida",
@@ -602,8 +675,8 @@
             "operador"
           ],
           "pantalla": "Finish",
-          "que": "Open the recording, look at the beginning and the end, and copy it to another drive before switching off.",
-          "toca": "\"Recording and streaming\".",
+          "que": "Open the recording, look at the beginning and the end, and copy it to another drive before switching off. Do not move or rename the original file until each graduate's folder is made.",
+          "toca": "\"Each graduate's folder\", \"Watch the recording\".",
           "resultado": "The school has its own copy, even if the video is taken off the internet.",
           "comprueba": "The copied file opens on another computer and has sound."
         }
@@ -633,35 +706,35 @@
             "organizador"
           ],
           "pantalla": "Names",
-          "que": "Paste the link to the published video and save the spreadsheet: for each person, it has the link that opens the video just before their name. If they are all shifted, tell the assistant at what minute one of them appears.",
+          "que": "Paste the link to the published video and save the spreadsheet: for each person, it has the link that opens the video just before their name. If they are all shifted, adjust the seconds in \"Finish\".",
           "toca": "\"Options\", \"Link to the published video\" and \"Each person's minute\".",
           "resultado": "A link for each family, without cutting the video by hand.",
           "comprueba": "The first, a middle one and the last open, and each starts with their name."
         },
         {
           "id": "videos",
-          "nombre": "Split out each graduate's video",
+          "nombre": "Make each graduate's folder",
           "quien": [
             "operador"
           ],
           "pantalla": "Finish",
-          "que": "Once the recording is closed, split one file per person: from just before their name until the next one. The original recording is not touched. Anyone without image permission is not split out.",
-          "toca": "\"Split one video per graduate\".",
-          "resultado": "A short video per family, in a folder next to the recording.",
-          "comprueba": "They all say \"Done\". Open three at random and each shows the person named."
+          "que": "Once the recording is closed and the stream has ended, split out each person's video and up to three photos. Try with three first. The photos are frames of what went on air: they add to the photographer's work, they do not replace it. Nothing is split out for anyone without image permission.",
+          "toca": "\"Try with three\", \"−\" or \"+\" if they start late or early, and \"Split the … left\".",
+          "resultado": "One folder per person, with their MP4 video and their photos, next to the recording.",
+          "comprueba": "The list says \"Video ready\" for each one, or why it is missing. Open three at random and each shows the person named."
         },
         {
-          "id": "fotos",
-          "nombre": "Get the best photos from the recording",
+          "id": "mirar_antes",
+          "nombre": "Check before sending",
           "quien": [
-            "operador",
-            "escuela"
+            "escuela",
+            "operador"
           ],
           "pantalla": "Finish",
-          "que": "With the recording closed, save the sharpest frames of each person's moment. It adds to the photographer's work, it does not replace it. Choose them by hand: the program does not check for closed eyes. Anyone without image permission is left out.",
-          "toca": "\"Get the best photos\".",
-          "resultado": "Up to three photos per person, with their name, in a folder next to the recording.",
-          "comprueba": "Look at all of them before sending any. None shows someone without permission close up."
+          "que": "Look one by one at those in the \"To check\" folder: they belong to people who went up next to someone without image permission. Choose the photos by hand: the program does not check for closed eyes.",
+          "toca": "\"Open the folder\".",
+          "resultado": "No family receives the picture of a child who could not be shown.",
+          "comprueba": "None shows someone without permission close up."
         },
         {
           "id": "compartir",
@@ -669,11 +742,11 @@
           "quien": [
             "escuela"
           ],
-          "pantalla": "Names",
-          "que": "Send each family only their own link or video, through the school's channel. Do not send the whole spreadsheet: it has everyone's names.",
-          "toca": "The saved spreadsheet, in the event folder, and the split videos.",
+          "pantalla": "Finish",
+          "que": "Send each family their folder, or their link, through the school's channel. Do not send the \"To check\" folder without going through it, or the whole spreadsheet: it has everyone's names. Do not post those photos on the page or on social media.",
+          "toca": "\"Open\" next to each name.",
           "resultado": "Each family keeps their moment and the grandfather watches it whenever he likes.",
-          "comprueba": "One family confirms it opened at the right name."
+          "comprueba": "One family confirms they opened their video on the phone and it is their graduate's."
         },
         {
           "id": "guardar_menos",

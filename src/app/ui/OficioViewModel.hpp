@@ -7,6 +7,8 @@
 //
 //   Config/oficio.json          {tipo: documento}, del evento
 //   Config/oficio-equipo.json   {tipo: lo compartido}, de la instalación (la biblioteca de cantos)
+//   Config/oficio-pasos.json    lo que se puede deshacer del último evento abierto. De la instalación:
+//                               así no viaja con el evento si se lo copia o se lo guarda en un archivo
 //
 // CADA SEGUNDO se vuelve a calcular la vista (un precio que cambia a las doce, una charla que se
 // atrasa); se avisa solo si cambió algo.
@@ -14,6 +16,7 @@
 #pragma once
 
 #include "oficio/Oficio.hpp"
+#include "oficio/PedidoDeEscena.hpp"
 
 #include <QObject>
 #include <QString>
@@ -25,6 +28,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 
 namespace ba::app {
 
@@ -64,24 +68,30 @@ class OficioViewModel : public QObject {
     QString tipo() const { return QString::fromStdString(tipo_); }
     QStringList disponibles() const;
     QVariantMap vista() const;
-    bool puedeDeshacer() const { return mesa_ && mesa_->puedeDeshacer(); }
+    bool puedeDeshacer() const { return mesa_ && mesa_->puedeDeshacer(momento()); }
     QString aviso() const { return aviso_; }
 
     Q_INVOKABLE void elegir(const QString& tipo);
     /// Hace una acción. "" o el error, para mostrar.
     Q_INVOKABLE QString hacer(const QString& accion, const QVariantMap& datos = {});
-    Q_INVOKABLE QString deshacer() { return hacer(QStringLiteral("deshacer")); }
+    /// Lo último, o el paso que se diga (el `id` de `vista.privado.pasos`: {id, accion, que, ms}).
+    Q_INVOKABLE QString deshacer(int paso = 0) { return hacer(QStringLiteral("deshacer"), {{"paso", paso}}); }
     /// Guarda en la carpeta del evento el texto `cual` (la minuta, la planilla). La ruta, o "" si no hay.
     Q_INVOKABLE QString guardarArchivo(const QString& cual);
 
     // --- Desde C++ (el asistente, la página del evento, la asamblea) ---------------------------
-    std::string aplicar(const std::string& accion, const nlohmann::json& datos);
+    /// `deAfuera`: lo pide el asistente o un teléfono, no la ventana (oficio::Momento).
+    std::string aplicar(const std::string& accion, const nlohmann::json& datos, bool deAfuera = false, bool porTelefono = false);
+    /// La vista entera para el asistente y los teléfonos (oficio::Oficio::paraAfuera).
+    nlohmann::json vistaDeAfuera() const;
     /// El documento entero.
     const nlohmann::json& datos() const;
     /// Lo calculado, como lo ve la ventana.
     const nlohmann::json& vistaJson() const { return vista_; }
     /// Lo que ofrece: {accion: qué hace y qué campos lleva}.
     nlohmann::json acciones() const;
+    /// Las que se hacen con una tecla aunque el programa esté atrás (oficio/Oficio.hpp).
+    nlohmann::json teclas() const;
     /// Para la página del evento: {tipo, v, datos}, o null si todavía no se cargó nada.
     nlohmann::json paraLaWeb() const;
     /// Un tipo que vive en otro módulo (los expedientes del concejo): de ahí se lee lo público y
@@ -116,7 +126,9 @@ class OficioViewModel : public QObject {
     nlohmann::json rotulos_ = nlohmann::json::array();
     /// Lo último que se le puso a cada fuente de gráfico: no se repite lo mismo.
     std::map<qulonglong, nlohmann::json> puestos_;
-    std::string prompter_, escena_;
+    std::set<qulonglong> llenas_; ///< las que llena ahora (RotuladorViewModel::delOficio)
+    std::string prompter_;
+    oficio::PedidoDeEscena escena_;
     bool arranco_ = false; ///< al abrir, el teleprompter y la escena quedan como están
     QString aviso_;
     QTimer reloj_, graficos_;

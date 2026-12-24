@@ -1,14 +1,16 @@
 {
   "id": "respaldo-acta",
   "nombre": "Carpeta de respaldo del acta",
-  "descripcion": "Junta el acta, la asistencia, el resumen y las grabaciones de una reunión en una carpeta, con la huella SHA-256 de cada archivo, una constancia para firmar junto al acta y una página que comprueba, sin internet, si algo cambió desde entonces. Control «armar» {carpeta, de, dia, copiar_grabaciones, idioma} (de: la carpeta donde está el acta; o archivos: la lista) y control «comprobar» {carpeta}. Las grabaciones se leen en segundo plano: cómo va se ve en los valores «paso» y «avance».",
-  "version": "1.0",
+  "versiones": ["asambleas"],
+  "descripcion": "Junta el acta, la asistencia, el resumen, el registro de las votaciones y las grabaciones de una reunión en una carpeta, con la huella SHA-256 de cada archivo, una constancia para firmar junto al acta y una página que saca, sin internet, el código de los archivos que hay para compararlo con el del papel firmado. Control «armar» {carpeta, de, dia, incluir, con_grabaciones, copiar_grabaciones, color, logo, idioma} (de: la carpeta donde está el acta; o archivos: la lista; incluir: asistencia, resumen, votaciones; si la carpeta ya existe arma otra al lado) y control «comprobar» {carpeta}: devuelve `codigo`, que vale solo si es el del papel. Las dos trabajan en segundo plano: cómo va se ve en los valores «paso» y «avance», y lo que salió, en «resultado».",
+  "version": "1.1",
   "categoria": "automatizacion",
   "principal": "plugin.py",
   "herramientas": ["evento_grabaciones"],
   "dependencias": [],
   "config": {
     "copiar_grabaciones": false,
-    "con_grabaciones": true
+    "con_grabaciones": true,
+    "incluir": ["asistencia", "resumen", "votaciones"]
   }
 }

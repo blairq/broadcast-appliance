@@ -52,8 +52,10 @@
 // LA SECRETA NO SE DEDUCE. Con la urna abierta, el recuento no sale de acá: quien mira «votó
 // Ana» y «a favor: 6» al mismo tiempo sabe qué votó Ana. Hasta cerrar se dice solo quiénes y
 // cuántos; en la foto que guarda la app, el recuento va cifrado con la clave del almacén. Y qué
-// votó cada uno se lo dice la sala solo al teléfono desde el que votó: el código lo conoce
-// también la mesa que lo entregó.
+// votó cada uno no se lo dice la sala a nadie, tampoco al teléfono desde el que votó: el de la mesa
+// pasa de mano en mano. Cerrada, por coeficiente, cuánto sumó cada opción no sale ni se guarda: los
+// coeficientes los conocen todos, y con ellos la suma dice quién la votó. Sale solo lo que se decidió
+// con la regla de esa votación (`decision`): si se aprobó, o quién salió.
 //
 // SE PUEDE PROBAR. Cada boleta tiene un comprobante: dice que está entre las contadas, no qué
 // votó (si lo dijera, se podría exigir o vender). Y cada votación cerrada lleva la huella de lo
@@ -118,6 +120,10 @@ class Votacion {
         std::int64_t presentesPeso = 0;
         /// Con qué mayoría se decide (la escribe y la lee la app: evento/Acreditacion). Queda
         /// fija al abrir y va al historial: la regla no se cambia con los votos en la mano.
+        /// La urna lee de ella: `sumas` (en una secreta por coeficiente, decir cuánto sumó cada opción),
+        /// `reservarPocos` (con menos de cinco votos secretos, no decir el reparto), `miembros` y
+        /// `miembrosPeso` (la base de «todos los miembros», si no son los que podían votar) y `blanco`
+        /// (qué opción es el voto en blanco: no gana).
         nlohmann::json regla = nlohmann::json::object();
         std::int64_t ahoraMs = 0;
     };
@@ -243,10 +249,14 @@ class Votacion {
     /// Cifra (y descifra) el recuento de una secreta para la foto.
     std::string cifrar(const std::string& texto, const std::string& sal) const;
     nlohmann::json recuentoSinLock() const;
-    /// Una secreta por coeficiente con muy pocos votos en alguna opción: el peso diría quién fue, porque
-    /// los coeficientes los conocen todos. Ese peso decide, pero no se muestra.
-    bool elPesoDelataSinLock() const;
-    nlohmann::json estadoSinLock() const;
+    /// Una secreta por coeficiente: cuánto sumó cada opción no sale ni se guarda (salvo `regla.sumas`).
+    bool sinSumasSinLock() const;
+    /// Una secreta con muy pocos votos: ni cuántos tuvo cada opción (si lo pide `regla.reservarPocos`).
+    bool sinRepartoSinLock() const;
+    nlohmann::json recuentoVisibleSinLock() const;
+    /// Lo que se decidió con la regla de esta votación: {mayoria, veredicto}, o en una elección {primeros}.
+    nlohmann::json decisionSinLock() const;
+    nlohmann::json estadoSinLock(bool archivando = false) const;
 };
 
 } // namespace ba::gateway

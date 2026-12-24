@@ -8,7 +8,14 @@
 // la red. La vista aplica las mismas reglas para la ventana y los gráficos.
 //
 // Los precios son texto, como los escribe cada uno («$ 3.200», «€2.50», «3200»). Un aumento por
-// porcentaje respeta esa forma; el que no se entiende («2x1», «consultar») no se toca y se avisa.
+// porcentaje respeta esa forma; el que no se entiende («2x1», «consultar») no se toca y se avisa. Uno que
+// salta a más del doble o a menos de la mitad (un cero de más) espera un sí en `dudas`.
+//
+// Se deshace por partes (`volver`): lo que cambió cada cosa queda en `atras`, con su nombre. Un turno, lo que
+// llega de la planilla y lo que cuentan las teles no entran ahí.
+//
+// La planilla compartida (plugin «precios-planilla») manda todos sus renglones; acá se compara con lo último
+// que mandó, se cambia solo lo que se tocó allá, y la ventana dice qué quedó distinto.
 // ============================================================================
 #include "oficio/Oficio.hpp"
 
@@ -18,6 +25,8 @@
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <map>
 #include <optional>
 #include <regex>
 #include <set>
@@ -65,6 +74,107 @@ std::int64_t diaCivil(const std::string& dia) {
     const std::int64_t era = a / 400, y = a - era * 400, n = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
     return era * 146097 + y * 365 + y / 4 - y / 100 + n - 719468;
 }
+/// «AAAA-MM-DD» de los días desde 1970 (la cuenta de vuelta).
+std::string fechaCivil(std::int64_t dias) {
+    dias += 719468;
+    const std::int64_t era = (dias >= 0 ? dias : dias - 146096) / 146097, doe = dias - era * 146097,
+                       yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365, doy = doe - (365 * yoe + yoe / 4 - yoe / 100), mp = (5 * doy + 2) / 153,
+                       mes = mp < 10 ? mp + 3 : mp - 9;
+    char b[48];
+    std::snprintf(b, sizeof b, "%04d-%02d-%02d", static_cast<int>(yoe + era * 400 + (mes <= 2 ? 1 : 0)), static_cast<int>(mes),
+                  static_cast<int>(doy - (153 * mp + 2) / 5 + 1));
+    return b;
+}
+/// En minúscula, sin tildes y con un solo espacio: así se comparan los nombres («CAFÉ» es «cafe»).
+std::string clave(const std::string& s) {
+    static constexpr std::string_view kLetras = "aaaaaaaceeeeiiiidnooooo ouuuuy  aaaaaaaceeeeiiiidnooooo ouuuuy y";
+    std::string e;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        if (c == 0xC3 && i + 1 < s.size()) {
+            const auto x = static_cast<unsigned char>(s[i + 1]);
+            if (x >= 0x80 && x <= 0xBF && kLetras[x - 0x80u] != ' ') {
+                e += kLetras[x - 0x80u];
+                ++i;
+                continue;
+            }
+        }
+        if (c == 0xC2 && i + 1 < s.size() && static_cast<unsigned char>(s[i + 1]) == 0xA0) { // el espacio duro de una planilla
+            if (!e.empty() && e.back() != ' ') e += ' ';
+            ++i;
+        } else if (std::isspace(c) != 0) {
+            if (!e.empty() && e.back() != ' ') e += ' ';
+        } else e += static_cast<char>(std::tolower(c));
+    }
+    if (!e.empty() && e.back() == ' ') e.pop_back();
+    return e;
+}
+/// Un día como lo escribe la gente: «24/12», «mañana», «viernes», «2026-12-24». "" si viene vacío; nullopt si no se entiende.
+std::optional<std::string> leerDia(const std::string& s, const Momento& m) {
+    const std::string c = clave(s);
+    if (c.empty()) return "";
+    if (diaValido(c)) return c;
+    const std::int64_t hoy = diaCivil(m.dia);
+    if (c == "hoy" || c == "today") return m.dia;
+    if (c == "manana" || c == "tomorrow") return fechaCivil(hoy + 1);
+    if (c == "pasado manana" || c == "pasado") return fechaCivil(hoy + 2);
+    static const std::vector<std::pair<std::string_view, std::string_view>> kDias{
+        {"lunes", "monday"}, {"martes", "tuesday"}, {"miercoles", "wednesday"}, {"jueves", "thursday"}, {"viernes", "friday"}, {"sabado", "saturday"}, {"domingo", "sunday"}};
+    for (std::size_t i = 0; i < kDias.size(); ++i)
+        if (c == kDias[i].first || c == kDias[i].second) { // el que viene: dicho un viernes, «viernes» es el otro
+            const int faltan = (static_cast<int>(i) + 1 - m.diaSemana + 7) % 7;
+            return fechaCivil(hoy + (faltan == 0 ? 7 : faltan));
+        }
+    int d = 0, mes = 0, a = 0;
+    char s1 = 0, s2 = 0, sobra = 0;
+    const int n = std::sscanf(c.c_str(), "%2d%c%2d%c%4d%c", &d, &s1, &mes, &s2, &a, &sobra);
+    const auto separa = [](char x) { return x == '/' || x == '-' || x == '.'; };
+    if ((n != 3 && n != 5) || !separa(s1) || (n == 5 && !separa(s2))) return std::nullopt;
+    // En inglés va primero el mes, salvo que no pueda ser.
+    if ((ba::i18n::idiomaDelOperador().rfind("en", 0) == 0 && d <= 12) || mes > 12) std::swap(d, mes);
+    if (n == 5 && a < 100) a += 2000;
+    const auto armar = [&](int anio) {
+        char b[48];
+        std::snprintf(b, sizeof b, "%04d-%02d-%02d", anio, mes, d);
+        return std::string(b);
+    };
+    const int este = std::atoi(m.dia.c_str());
+    std::string f = armar(n == 5 ? a : este);
+    // Sin año, uno que ya pasó es del año que viene.
+    if (n == 3 && diaValido(f) && diaCivil(f) < hoy) f = armar(este + 1);
+    if (!diaValido(f) || fechaCivil(diaCivil(f)) != f) return std::nullopt; // el 31 de febrero no existe
+    return f;
+}
+/// Una hora como la escribe la gente: «8», «8.30», «20 hs», «8 pm». "" si viene vacía; nullopt si no se entiende.
+std::optional<std::string> leerHora(const std::string& s) {
+    std::string c;
+    for (const char x : clave(s))
+        if (x != ' ' && !(x == '.' && !c.empty() && std::isalpha(static_cast<unsigned char>(c.back())) != 0)) c += x;
+    if (c.empty()) return "";
+    std::size_t i = 0;
+    const auto leer = [&]() {
+        int n = -1;
+        for (int k = 0; k < 2 && i < c.size() && std::isdigit(static_cast<unsigned char>(c[i])) != 0; ++k, ++i) n = std::max(n, 0) * 10 + (c[i] - '0');
+        return n;
+    };
+    int h = leer(), min = 0;
+    if (h < 0) return std::nullopt;
+    if (i < c.size() && (c[i] == ':' || c[i] == '.' || (c[i] == 'h' && i + 1 < c.size() && std::isdigit(static_cast<unsigned char>(c[i + 1])) != 0))) {
+        const std::size_t desde = ++i;
+        min = leer();
+        if (i - desde != 2) return std::nullopt;
+    }
+    const std::string resto = c.substr(i);
+    if (resto == "am" || resto == "pm") {
+        if (h < 1 || h > 12) return std::nullopt;
+        h = h % 12 + (resto == "pm" ? 12 : 0);
+    } else if (!resto.empty() && resto != "h" && resto != "hs" && resto != "hrs") return std::nullopt;
+    if (h > 23 || min > 59) return std::nullopt;
+    char b[32];
+    std::snprintf(b, sizeof b, "%02d:%02d", h, min);
+    return b;
+}
+
 /// La medianoche de un día. Sin la del evento, se cuenta desde la hora de la máquina.
 std::int64_t medianoche(const std::string& dia, const Momento& m) {
     if (m.medianoche) return m.medianoche(dia);
@@ -72,14 +182,29 @@ std::int64_t medianoche(const std::string& dia, const Momento& m) {
     return hoy + (diaCivil(dia) - diaCivil(m.dia)) * kDia;
 }
 std::int64_t hoyMs(const Momento& m) { return medianoche(m.dia, m); }
-/// Mañana a las 0.
-std::int64_t mananaMs(const Momento& m) { return hoyMs(m) + kDia; }
+/// Cuándo empezó el día del local. No es a las 0: un bar sigue abierto, y ni lo agotado ni los turnos cambian con gente adentro.
+std::int64_t jornadaMs(const json& d, const Momento& m) {
+    const std::int64_t empieza = hoyMs(m) + std::max(0, minutosDe(texto(d["ajustes"], "diaEmpieza"))) * kMinuto;
+    return m.ahoraMs < empieza ? empieza - kDia : empieza;
+}
 
-/// El instante de `dia` (vacío = hoy) y `hora`. nullopt si alguno está mal escrito.
-std::optional<std::int64_t> instante(const std::string& dia, const std::string& hora, const Momento& m) {
-    const int min = minutosDe(hora.empty() ? "00:00" : hora);
-    if (min < 0 || (!dia.empty() && !diaValido(dia))) return std::nullopt;
-    return medianoche(dia.empty() ? m.dia : dia, m) + min * kMinuto;
+/// El instante de un día (vacío = hoy) y una hora, o el error que dice cuál de los dos está mal.
+struct Instante {
+    std::int64_t ms = 0;
+    std::string error;
+};
+Instante instante(const std::string& dia, const std::string& hora, const Momento& m) {
+    const auto f = leerDia(dia, m);
+    if (!f) return {0, llenar(traducir("oficio", "No entiendo el día «%1». Escribilo como 24/12 o mañana."), {dia})};
+    const auto h = leerHora(hora);
+    if (!h) return {0, llenar(traducir("oficio", "No entiendo la hora «%1». Escribila como 8 o 20:30."), {hora})};
+    return {medianoche(f->empty() ? m.dia : *f, m) + std::max(0, minutosDe(*h)) * kMinuto, ""};
+}
+/// Uno que todavía no llegó.
+Instante futuro(const json& args, const Momento& m) {
+    Instante x = instante(texto(args, "dia"), texto(args, "hora"), m);
+    if (x.error.empty() && x.ms <= m.ahoraMs) x.error = traducir("oficio", "Ese día y esa hora ya pasaron.");
+    return x;
 }
 
 // --- Los precios como texto -----------------------------------------------------
@@ -170,6 +295,11 @@ std::int64_t pasoDeSiempre(const std::vector<std::int64_t>& precios) {
         if (paso * 10 <= barato && std::all_of(precios.begin(), precios.end(), [&](std::int64_t c) { return c % paso == 0; })) return paso;
     return 1;
 }
+/// ¿Salta a más del doble o a menos de la mitad? Así se ve un cero de más o de menos.
+bool saltoGrande(const std::string& antes, const std::string& ahora) {
+    const auto a = leerPrecio(antes), b = leerPrecio(ahora);
+    return a && b && a->centavos > 0 && b->centavos > 0 && (b->centavos > a->centavos * 2 || b->centavos * 2 < a->centavos);
+}
 /// El precio con el porcentaje, redondeado al múltiplo de `paso` centavos más cercano (nunca a cero).
 std::int64_t ajustado(std::int64_t centavos, double porcentaje, std::int64_t paso) {
     const double x = static_cast<double>(centavos) * (100.0 + porcentaje) / 100.0;
@@ -182,6 +312,12 @@ json itemNuevo() {
     return {{"id", ""}, {"nombre", ""}, {"detalle", ""}, {"precio", ""}, {"precioAntes", ""}, {"destacado", false},
             {"agotado", false}, {"agotadoHastaMs", 0}, {"proximo", nullptr}};
 }
+json listaNueva() { return {{"id", ""}, {"titulo", ""}, {"horario", nullptr}, {"desdeMs", 0}, {"hastaMs", 0}, {"items", json::array()}}; }
+json pantallaNueva() {
+    return {{"id", ""},     {"nombre", ""},       {"muestra", "listas"}, {"listas", json::array()}, {"vivo", ""},   {"vivoDesdeMs", 0}, {"vivoHastaMs", 0},
+            {"segundos", 12}, {"fotos", json::array()}, {"letra", "grande"},   {"voz", false},            {"cifras", false}, {"turno", false},    {"pruebaMs", 0}, {"monitor", ""}};
+}
+json ajustesDeFabrica() { return {{"diaEmpieza", "05:00"}, {"turnosHasta", 999}}; }
 json turnoVacio() {
     return {{"numero", ""}, {"puesto", ""}, {"llamadoMs", 0}, {"ultimos", json::array()}, {"cuentas", json::object()}};
 }
@@ -194,17 +330,20 @@ json conTodo(json nuevo, const json& de) {
 /// Lo guardado con todas sus claves, y con lo que ya se cumplió puesto en su lugar.
 json base(const json& datos, const Momento& m) {
     json d = datos.is_object() ? datos : json::object();
-    for (const char* k : {"listas", "avisos", "puestos", "pantallas", "horarios"})
+    for (const char* k : {"listas", "avisos", "puestos", "pantallas", "horarios", "dudas", "atras", "locales"})
         if (!d.contains(k) || !d[k].is_array()) d[k] = json::array();
-    for (const auto& [k, v] : {std::pair{"prueba", json(nullptr)}, std::pair{"programacion", json(false)}})
+    for (const auto& [k, v] : {std::pair{"prueba", json(nullptr)}, std::pair{"programacion", json(false)}, std::pair{"planilla", json(nullptr)}})
         if (!d.contains(k)) d[k] = v;
+    if (!d.contains("teles") || !d["teles"].is_object()) d["teles"] = json::object();
+    d["lugar"] = conTodo({{"id", ""}, {"nombre", ""}}, d.value("lugar", json()));
+    d["ajustes"] = conTodo(ajustesDeFabrica(), d.value("ajustes", json()));
     d["turno"] = conTodo(turnoVacio(), d.value("turno", json()));
     for (json& p : d["puestos"]) p = conTodo({{"id", ""}, {"nombre", ""}, {"serie", ""}}, p);
     for (json& a : d["avisos"]) a = conTodo({{"id", ""}, {"texto", ""}, {"desdeMs", 0}, {"hastaMs", 0}, {"urgente", false}}, a);
     for (json& p : d["pantallas"])
-        p = conTodo({{"id", ""}, {"nombre", ""}, {"muestra", "listas"}, {"listas", json::array()}, {"vivo", ""}, {"segundos", 12}, {"fotos", json::array()}, {"voz", false}}, p);
+        p = conTodo(pantallaNueva(), p);
     for (json& l : d["listas"]) {
-        l = conTodo({{"id", ""}, {"titulo", ""}, {"horario", nullptr}, {"items", json::array()}}, l);
+        l = conTodo(listaNueva(), l);
         for (json& i : l["items"]) {
             i = conTodo(itemNuevo(), i);
             if (i["proximo"].is_object() && numero(i["proximo"], "desdeMs") <= m.ahoraMs) {
@@ -237,27 +376,25 @@ std::string idLibre(const json& d, char letra) {
     return letra + std::to_string(mayor + 1);
 }
 
-std::string enMinuscula(std::string s) {
-    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-}
 /// Por id o, si es uno solo, por nombre: el asistente y la persona dicen «la medialuna».
 json* buscar(json& lista, const std::string& cual, const char* nombre) {
     json* hallado = nullptr;
     int cuantos = 0;
+    const std::string c = clave(cual);
     for (json& x : lista) {
         if (texto(x, "id") == cual) return &x;
-        if (!cual.empty() && enMinuscula(texto(x, nombre)) == enMinuscula(cual)) hallado = &x, ++cuantos;
+        if (!c.empty() && clave(texto(x, nombre)) == c) hallado = &x, ++cuantos;
     }
     return cuantos == 1 ? hallado : nullptr;
 }
 json* buscarItem(json& d, const std::string& cual) {
     json* hallado = nullptr;
     int cuantos = 0;
+    const std::string c = clave(cual);
     for (json& l : d["listas"])
         for (json& i : l["items"]) {
             if (texto(i, "id") == cual) return &i;
-            if (!cual.empty() && enMinuscula(texto(i, "nombre")) == enMinuscula(cual)) hallado = &i, ++cuantos;
+            if (!c.empty() && clave(texto(i, "nombre")) == c) hallado = &i, ++cuantos;
         }
     return cuantos == 1 ? hallado : nullptr;
 }
@@ -288,13 +425,28 @@ bool vigente(const json& horario, int dia, int min) {
     return (va(dia) && min >= desde) || (va(dia == 1 ? 7 : dia - 1) && min < hasta);
 }
 
+/// ¿Está en su fecha? Sin fechas, siempre.
+bool enFecha(const json& x, std::int64_t ahora, const char* desde = "desdeMs", const char* hasta = "hastaMs") {
+    return ahora >= numero(x, desde) && (numero(x, hasta) == 0 || ahora < numero(x, hasta));
+}
+
+/// Pone `en` con el día y la hora que vengan en `args`; vacíos, sin fecha. Un «hasta» con día y sin hora vale ese día entero.
+std::string ponerInstante(json& x, const char* en, const json& args, const char* dia, const char* hora, bool diaEntero, const Momento& m) {
+    if (!args.contains(dia) && !args.contains(hora)) return "";
+    if (texto(args, dia).empty() && texto(args, hora).empty()) return x[en] = 0, "";
+    const Instante i = instante(texto(args, dia), texto(args, hora), m);
+    if (i.error.empty()) x[en] = i.ms + (diaEntero && texto(args, hora).empty() ? kDia : 0);
+    return i.error;
+}
+
 /// Deja un horario limpio. "" o el error.
 std::string ponerHorario(json& l, const json& h) {
     if (h.is_null()) return l["horario"] = nullptr, "";
     if (!h.is_object()) return traducir("oficio", "El horario va con días, desde y hasta.");
-    const std::string desde = texto(h, "desde"), hasta = texto(h, "hasta");
-    if (desde.empty() != hasta.empty() || (!desde.empty() && (minutosDe(desde) < 0 || minutosDe(hasta) < 0)))
-        return traducir("oficio", "Las horas van como 08:00 y 12:00.");
+    const auto d1 = leerHora(texto(h, "desde")), h1 = leerHora(texto(h, "hasta"));
+    if (!d1 || !h1) return llenar(traducir("oficio", "No entiendo la hora «%1». Escribila como 8 o 20:30."), {texto(h, d1 ? "hasta" : "desde")});
+    const std::string &desde = *d1, &hasta = *h1;
+    if (desde.empty() != hasta.empty()) return traducir("oficio", "Van las dos horas: desde y hasta.");
     if (!desde.empty() && desde == hasta) return traducir("oficio", "El horario empieza y termina a la misma hora.");
     std::set<int> dias;
     for (const json& x : h.value("dias", json::array())) {
@@ -321,7 +473,11 @@ std::optional<std::pair<std::string, int>> leerTurno(const std::string& s) {
     if (i == s.size() || s.size() - i > 4 || serie.size() > 3) return std::nullopt;
     return std::pair{serie, std::stoi(s.substr(i))};
 }
-std::string escribirTurno(const std::string& serie, int n) { return serie.empty() ? std::to_string(n) : serie + " " + std::to_string(n); }
+/// Un rollo de papel va de 00 a 99, con dos cifras.
+std::string escribirTurno(const std::string& serie, int n, int hasta) {
+    const std::string x = (hasta == 99 && n < 10 ? "0" : "") + std::to_string(n);
+    return serie.empty() ? x : serie + " " + x;
+}
 
 void llamar(json& t, const std::string& numero, const std::string& puesto, std::int64_t ahora) {
     if (!texto(t, "numero").empty()) {
@@ -336,7 +492,8 @@ void llamar(json& t, const std::string& numero, const std::string& puesto, std::
 json turnos(json d, const std::string& accion, const json& args, const Momento& m) {
     json& t = d["turno"];
     // Cada día empieza de cero: el de ayer no se llama hoy.
-    if (numero(t, "llamadoMs") > 0 && numero(t, "llamadoMs") < hoyMs(m)) t = turnoVacio();
+    if (numero(t, "llamadoMs") > 0 && numero(t, "llamadoMs") < jornadaMs(d, m)) t = turnoVacio();
+    const int hasta = static_cast<int>(numero(d["ajustes"], "turnosHasta", 999));
     std::string puesto = texto(args, "puesto"), serie;
     if (!puesto.empty()) {
         if (json* p = buscar(d["puestos"], puesto, "nombre")) {
@@ -350,20 +507,22 @@ json turnos(json d, const std::string& accion, const json& args, const Momento& 
         // Un doble toque no saltea a una persona.
         if (texto(t, "puesto") == puesto && m.ahoraMs - numero(t, "llamadoMs") < kDobleToque) return {{"ok", true}, {"datos", d}};
         const int n = static_cast<int>(numero(t["cuentas"], serie.c_str())) + 1;
-        t["cuentas"][serie] = n > 999 ? 1 : n;
-        llamar(t, escribirTurno(serie, static_cast<int>(numero(t["cuentas"], serie.c_str()))), puesto, m.ahoraMs);
+        t["cuentas"][serie] = n <= hasta ? n : hasta == 99 ? 0 : 1; // el rollo de dos cifras vuelve a 00
+        llamar(t, escribirTurno(serie, static_cast<int>(numero(t["cuentas"], serie.c_str())), hasta), puesto, m.ahoraMs);
     } else if (accion == "turno_poner") {
         const auto x = leerTurno(texto(args, "numero"));
         if (!x) return falla(traducir("oficio", "El turno es un número, solo o con una letra: 45 o A 45. En pantalla no van nombres."));
-        t["cuentas"][x->first] = x->second;
-        llamar(t, escribirTurno(x->first, x->second), puesto.empty() ? texto(t, "puesto") : puesto, m.ahoraMs);
+        // Uno que se salteó y volvió no atrasa la cola: después sigue el que iba.
+        if (x->second > numero(t["cuentas"], x->first.c_str()) || logico(args, "seguir")) t["cuentas"][x->first] = x->second;
+        llamar(t, escribirTurno(x->first, x->second, hasta), puesto.empty() ? texto(t, "puesto") : puesto, m.ahoraMs);
     } else if (accion == "turno_repetir") {
         if (texto(t, "numero").empty()) return falla(traducir("oficio", "Todavía no se llamó ningún turno."));
         t["llamadoMs"] = std::max(m.ahoraMs, numero(t, "llamadoMs") + 1);
     } else if (accion == "turno_anterior") {
         if (texto(t, "numero").empty()) return falla(traducir("oficio", "No hay un turno anterior."));
         // Fue un llamado de más: el que se deshace vuelve a ser el próximo de su serie.
-        if (const auto x = leerTurno(texto(t, "numero"))) t["cuentas"][x->first] = std::max(0, x->second - 1);
+        if (const auto x = leerTurno(texto(t, "numero")); x && numero(t["cuentas"], x->first.c_str()) == x->second)
+            t["cuentas"][x->first] = std::max(0, x->second - 1);
         const bool habia = !t["ultimos"].empty(); // si era el primero del día, no queda ninguno a la vista
         t["numero"] = habia ? t["ultimos"][0]["numero"] : json("");
         t["puesto"] = habia ? t["ultimos"][0]["puesto"] : json("");
@@ -419,6 +578,53 @@ Renglon partirRenglon(const std::string& r) {
     return {fin == std::string::npos ? "" : recortar(nombre.substr(0, fin + 1)), "", recortar(r.substr(j))};
 }
 
+/// Un precio que llega para un producto que ya estaba. Si salta demasiado, no sale: espera un sí en `dudas`.
+void ponerPrecio(json& d, json& i, const std::string& precio, bool seguro, const char* de, std::int64_t desdeMs = 0) {
+    json& dudas = d["dudas"];
+    for (std::size_t n = dudas.size(); n-- > 0;)
+        if (dudas[n]["id"] == i["id"]) dudas.erase(n);
+    if (!seguro && saltoGrande(texto(i, "precio"), precio)) {
+        dudas.push_back({{"id", i["id"]}, {"nombre", i["nombre"]}, {"antes", i["precio"]}, {"ahora", precio}, {"de", de}, {"desdeMs", desdeMs}});
+        return;
+    }
+    if (desdeMs > 0) {
+        i["proximo"] = {{"precio", precio}, {"desdeMs", desdeMs}};
+        return;
+    }
+    i["precio"] = precio;
+    i["precioAntes"] = "";
+    i["proximo"] = nullptr;
+}
+
+/// La lista donde va un renglón que no dice cuál: la única que hay, o «Carta».
+json* listaSuelta(json& d) {
+    if (d["listas"].size() == 1) return &d["listas"][0];
+    const std::string t = traducir("oficio", "Carta");
+    if (json* l = buscar(d["listas"], t, "titulo")) return l;
+    json l = listaNueva();
+    l["id"] = idLibre(d, 'l');
+    l["titulo"] = t;
+    d["listas"].push_back(std::move(l));
+    return &d["listas"].back();
+}
+
+/// Un renglón de una planilla o de un texto pegado: cambia el producto si está, y si no lo agrega.
+void ponerRenglon(json& d, json* lista, const Renglon& r, bool seguro, const char* de) {
+    // Sin decir la lista, es el que ya está en alguna: no se repite en otra.
+    if (json* i = lista != nullptr ? buscar((*lista)["items"], r.nombre, "nombre") : buscarItem(d, r.nombre)) {
+        // «1300» solo, como sale de una planilla, toma la forma de los demás: «$ 1.300».
+        if (const std::string p = r.precio.empty() ? "" : precioParecido(d, *i, r.precio); !p.empty() && texto(*i, "precio") != p) ponerPrecio(d, *i, p, seguro, de);
+        if (!r.detalle.empty()) (*i)["detalle"] = r.detalle;
+        return;
+    }
+    json i = itemNuevo();
+    i["id"] = idLibre(d, 'i');
+    i["nombre"] = r.nombre;
+    i["detalle"] = r.detalle;
+    i["precio"] = r.precio.empty() ? "" : precioParecido(d, i, r.precio);
+    (*(lista != nullptr ? lista : listaSuelta(d)))["items"].push_back(std::move(i));
+}
+
 json importar(json d, const json& args) {
     json* lista = nullptr;
     if (const std::string cual = texto(args, "lista"); !cual.empty()) {
@@ -437,51 +643,264 @@ json importar(json d, const json& args) {
         if (r.empty()) continue;
         // Un título: «# Desayuno», o «Desayuno:», como se escribe en un mensaje.
         const bool titulo = r[0] == '#' || (r.size() > 1 && r.back() == ':');
-        if (titulo || lista == nullptr) {
-            const std::string t = !titulo ? traducir("oficio", "Carta") : recortar(r[0] == '#' ? r.substr(1) : r.substr(0, r.size() - 1));
+        if (titulo) {
+            const std::string t = recortar(r[0] == '#' ? r.substr(1) : r.substr(0, r.size() - 1));
             lista = buscar(d["listas"], t, "titulo");
             if (lista == nullptr) {
-                d["listas"].push_back({{"id", idLibre(d, 'l')}, {"titulo", t}, {"horario", nullptr}, {"items", json::array()}});
+                json l = listaNueva();
+                l["id"] = idLibre(d, 'l');
+                l["titulo"] = t;
+                d["listas"].push_back(std::move(l));
                 lista = &d["listas"].back();
             }
-            if (titulo) continue;
-        }
-        const auto [nombre, detalle, precio] = partirRenglon(r);
-        if (nombre.empty()) continue;
-        if (precio == "Precio" || precio == "precio" || precio == "PRECIO" || precio == "Price" || precio == "price") continue; // el encabezado de la planilla
-        // Pegar de nuevo la planilla cambia los precios, no duplica la carta.
-        if (json* i = buscar((*lista)["items"], nombre, "nombre")) {
-            // «1300» solo, como sale de una planilla, toma la forma de los demás: «$ 1.300».
-            if (const std::string p = precio.empty() ? "" : precioParecido(d, *i, precio); !p.empty() && texto(*i, "precio") != p)
-                (*i)["precio"] = p, (*i)["proximo"] = nullptr;
-            if (!detalle.empty()) (*i)["detalle"] = detalle;
-            algo = true;
             continue;
         }
-        json i = itemNuevo();
-        i["id"] = idLibre(d, 'i');
-        i["nombre"] = nombre;
-        i["detalle"] = detalle;
-        i["precio"] = precio.empty() ? "" : precioParecido(d, i, precio);
-        (*lista)["items"].push_back(std::move(i));
+        const Renglon x = partirRenglon(r);
+        const auto& [nombre, detalle, precio] = x;
+        if (nombre.empty()) continue;
+        if (precio == "Precio" || precio == "precio" || precio == "PRECIO" || precio == "Price" || precio == "price") continue; // el encabezado de la planilla
+        // Pegar de nuevo la planilla cambia los precios, no duplica la carta. (`lista` sigue valiendo: solo se agrega a sus productos.)
+        ponerRenglon(d, lista, x, logico(args, "seguro"), "");
         algo = true;
     }
     if (!algo) return falla(traducir("oficio", "No encontré productos en ese texto."));
     return {{"ok", true}, {"datos", d}};
 }
 
+// --- La planilla compartida -------------------------------------------------------------
+
+std::string claveDeFila(const json& f) { return clave(texto(f, "lista")) + "\t" + clave(texto(f, "producto")); }
+json* itemDeFila(json& d, const json& f) {
+    const std::string lista = texto(f, "lista");
+    if (lista.empty()) return buscarItem(d, texto(f, "producto"));
+    json* l = buscar(d["listas"], lista, "titulo");
+    return l != nullptr ? buscar((*l)["items"], texto(f, "producto"), "nombre") : nullptr;
+}
+/// Un renglón de la planilla, en la cartelera. Con «-» o «agotado» en el precio, figura agotado hasta que vuelva a tener uno.
+void ponerFila(json& d, const json& f, bool seguro) {
+    if (json* i = itemDeFila(d, f)) {
+        const bool agotado = logico(f, "agotado");
+        if (agotado || (logico(*i, "agotado") && numero(*i, "agotadoHastaMs") == 0)) (*i)["agotado"] = agotado, (*i)["agotadoHastaMs"] = 0;
+        if (agotado) return;
+    } else if (logico(f, "agotado")) return;
+    json* lista = nullptr;
+    if (const std::string t = texto(f, "lista"); !t.empty()) {
+        lista = buscar(d["listas"], t, "titulo");
+        if (lista == nullptr) {
+            json l = listaNueva();
+            l["id"] = idLibre(d, 'l');
+            l["titulo"] = t;
+            d["listas"].push_back(std::move(l));
+            lista = &d["listas"].back();
+        }
+    }
+    ponerRenglon(d, lista, {texto(f, "producto"), texto(f, "detalle"), texto(f, "precio")}, seguro, "planilla");
+}
+
+/// Lo que contó el plugin: cómo le fue y, si la leyó, todos sus renglones.
+json planilla(json d, const json& args, const Momento& m) {
+    const std::string estado = texto(args, "estado"), de = texto(args, "de");
+    if (estado.empty() || estado == "apagado") {
+        d["planilla"] = nullptr;
+        return {{"ok", true}, {"datos", d}};
+    }
+    json p = conTodo({{"de", ""}, {"estado", ""}, {"detalle", ""}, {"desdeMs", 0}, {"leidaMs", 0}, {"cambioMs", 0}, {"avisar", false},
+                      {"filas", json::array()}, {"sinTomar", json::array()}, {"sacados", json::array()}, {"porTomar", false}},
+                     d["planilla"]);
+    const bool nueva = texto(p, "de") != de;
+    if (texto(p, "estado") != estado || nueva) p["desdeMs"] = m.ahoraMs;
+    p["estado"] = estado;
+    p["detalle"] = texto(args, "detalle");
+    p["avisar"] = estado != "bien" && logico(args, "avisar");
+    if (estado != "bien" || !args.contains("filas") || !args["filas"].is_array()) {
+        if (nueva) p["filas"] = p["sacados"] = p["sinTomar"] = json::array(), p["de"] = de, p["leidaMs"] = 0, p["porTomar"] = false;
+        d["planilla"] = p;
+        return {{"ok", true}, {"datos", d}};
+    }
+    json filas = json::array();
+    std::set<std::string> estan;
+    for (const json& f : args["filas"])
+        if (f.is_object() && !texto(f, "producto").empty() && filas.size() < 2000 && estan.insert(claveDeFila(f)).second)
+            filas.push_back({{"lista", texto(f, "lista")}, {"producto", texto(f, "producto")}, {"detalle", texto(f, "detalle")}, {"precio", texto(f, "precio")}, {"agotado", logico(f, "agotado")}});
+    // La primera vez, con precios ya cargados acá, no se pisa nada sin un sí.
+    const bool primera = nueva || (numero(p, "leidaMs") == 0 && p["filas"].empty());
+    if (primera) p["porTomar"] = !d["listas"].empty(), p["sacados"] = json::array();
+    if (!logico(p, "porTomar")) {
+        std::map<std::string, const json*> antes;
+        for (const json& f : p["filas"]) antes[claveDeFila(f)] = &f;
+        bool cambio = false;
+        for (const json& f : filas) {
+            const auto x = antes.find(claveDeFila(f));
+            if (x != antes.end() && *x->second == f) continue;
+            ponerFila(d, f, false);
+            cambio = true;
+        }
+        std::set<std::string> yaEstaba;
+        json sacados = json::array();
+        const auto sumar = [&](const json& f) {
+            if (estan.count(claveDeFila(f)) == 0 && yaEstaba.insert(claveDeFila(f)).second) sacados.push_back({{"lista", f["lista"]}, {"producto", f["producto"]}});
+        };
+        for (const json& f : p["sacados"]) sumar(f);
+        for (const json& f : p["filas"]) sumar(f);
+        if (cambio || sacados.size() > p["sacados"].size()) p["cambioMs"] = m.ahoraMs;
+        p["sacados"] = sacados;
+    }
+    p["de"] = de;
+    p["filas"] = filas;
+    p["sinTomar"] = json::array();
+    for (const json& x : args.value("sinTomar", json::array()))
+        if (x.is_string() && p["sinTomar"].size() < 50) p["sinTomar"].push_back(x);
+    // La hora de la lectura se guarda cada cinco minutos, no en cada una.
+    if (primera || m.ahoraMs - numero(p, "leidaMs") >= 5 * kMinuto || numero(p, "cambioMs") == m.ahoraMs || numero(p, "desdeMs") == m.ahoraMs) p["leidaMs"] = m.ahoraMs;
+    d["planilla"] = p;
+    return {{"ok", true}, {"datos", d}};
+}
+
+/// Todo como en la planilla: precios, agotados, los que faltan y los que se sacaron.
+json tomarPlanilla(json d, const Momento& m) {
+    if (!d["planilla"].is_object() || d["planilla"]["filas"].empty()) return falla(traducir("oficio", "Todavía no se leyó ninguna planilla."));
+    const json p = d["planilla"];
+    for (const json& f : p["filas"]) ponerFila(d, f, true);
+    for (const json& f : p["sacados"])
+        if (const json* i = itemDeFila(d, f)) {
+            const json id = (*i)["id"];
+            for (json& l : d["listas"])
+                for (std::size_t n = l["items"].size(); n-- > 0;)
+                    if (l["items"][n]["id"] == id) l["items"].erase(n);
+        }
+    json& q = d["planilla"];
+    q["sacados"] = json::array();
+    q["porTomar"] = false;
+    q["cambioMs"] = m.ahoraMs;
+    return {{"ok", true}, {"datos", d}};
+}
+
+/// Lo que la ventana dice de la planilla: qué quedó distinto acá, qué falta y qué se sacó allá. Se rehace cada
+/// segundo: los nombres y la forma de los precios se miran una sola vez.
+json vistaPlanilla(const json& d) {
+    const json& p = d["planilla"];
+    if (!p.is_object()) return nullptr;
+    std::string como;
+    char miles = 0;
+    std::map<std::string, const json*> porLista, porNombre; // nullptr = hay más de uno
+    const auto anotar = [](auto& en, const std::string& k, const json* i) {
+        if (const auto [it, nuevo] = en.emplace(k, i); !nuevo) it->second = nullptr;
+    };
+    for (const json& l : d["listas"]) {
+        const std::string t = clave(texto(l, "titulo"));
+        for (const json& i : l["items"]) {
+            const std::string n = clave(texto(i, "nombre"));
+            anotar(porLista, t + "\t" + n, &i);
+            anotar(porNombre, n, &i);
+            if (const auto x = leerPrecio(texto(i, "precio"))) {
+                if (como.empty()) como = texto(i, "precio");
+                if (miles == 0) miles = x->miles;
+            }
+        }
+    }
+    const auto hallar = [&](const json& f) -> const json* {
+        const auto& en = texto(f, "lista").empty() ? porNombre : porLista;
+        const auto it = en.find(texto(f, "lista").empty() ? clave(texto(f, "producto")) : claveDeFila(f));
+        return it != en.end() ? it->second : nullptr;
+    };
+    json distintos = json::array(), sacados = json::array();
+    int nuevos = 0;
+    for (const json& f : p["filas"]) {
+        const json* i = hallar(f);
+        if (i == nullptr) {
+            if (!logico(f, "agotado")) ++nuevos;
+            continue;
+        }
+        const std::string agotado = traducir("oficio", "Agotado"), aca = logico(*i, "agotado") ? agotado : texto(*i, "precio"),
+                          alla = logico(f, "agotado") ? agotado : conLaForma(texto(f, "precio"), leerPrecio(texto(*i, "precio")) ? texto(*i, "precio") : como, miles);
+        // Lo que se terminó hoy en este local no es una diferencia: mañana vuelve solo.
+        if (aca == alla || (logico(*i, "agotado") && numero(*i, "agotadoHastaMs") > 0)) continue;
+        distintos.push_back({{"id", (*i)["id"]}, {"nombre", (*i)["nombre"]}, {"aca", aca}, {"planilla", alla}});
+    }
+    for (const json& f : p["sacados"])
+        if (const json* i = hallar(f)) sacados.push_back((*i)["nombre"]);
+    json v = p;
+    v.erase("filas");
+    v["productos"] = p["filas"].size();
+    v["distintos"] = distintos;
+    v["sacados"] = sacados;
+    v["nuevos"] = nuevos;
+    return v;
+}
+
+// --- Las teles que contestan ------------------------------------------------------------
+
+/// Quiénes contestan ahora, como lo dice la ventana cada diez segundos: `que` trae «nombre · id · cómo está»
+/// (versiones/senaletica/web/pantalla.js). Se guarda, así después de un corte se sabe cuáles no volvieron.
+json teles(json d, const json& args, const Momento& m) {
+    struct Vista {
+        std::set<std::string> desde;
+        int copias = 0;
+        std::string sonido;
+    };
+    std::map<std::string, Vista> ahora;
+    for (const json& s : args.value("superficies", json::array())) {
+        if (!s.is_object()) continue;
+        const std::string que = texto(s, "que"), corte = " · ";
+        const auto b = que.rfind(corte);
+        const auto a = b == std::string::npos || b == 0 ? std::string::npos : que.rfind(corte, b - 1);
+        if (a == std::string::npos) continue;
+        const std::string id = que.substr(a + corte.size(), b - a - corte.size()), como = que.substr(b + corte.size());
+        // «prueba»: una copia para mirar en la computadora. No es la tele.
+        if (como == "prueba" || como == "quitada" || porId(d["pantallas"], id) == nullptr) continue;
+        Vista& v = ahora[id];
+        ++v.copias;
+        if (const std::string ip = texto(s, "ip"); !ip.empty()) v.desde.insert(ip);
+        // Con dos copias, alcanza con que una suene.
+        if (v.sonido.empty() || v.sonido == "sin sonido" || (v.sonido == "sin voz" && como != "sin sonido")) v.sonido = como;
+    }
+    const std::int64_t abrio = numero(args, "abrioMs");
+    json quedan = json::object();
+    for (const json& p : d["pantallas"]) {
+        const std::string id = texto(p, "id");
+        json t = conTodo({{"vistaMs", 0}, {"faltaMs", 0}, {"anda", false}, {"copias", 0}, {"desde", json::array()}, {"sonido", ""}}, d["teles"].value(id, json()));
+        if (const auto x = ahora.find(id); x != ahora.end()) {
+            if (!logico(t, "anda") || m.ahoraMs - numero(t, "vistaMs") >= 5 * kMinuto) t["vistaMs"] = m.ahoraMs;
+            t["anda"] = true;
+            t["faltaMs"] = 0;
+            t["copias"] = x->second.copias;
+            t["desde"] = x->second.desde;
+            t["sonido"] = x->second.sonido;
+        } else if (logico(t, "anda")) {
+            if (numero(t, "faltaMs") == 0) t["faltaMs"] = m.ahoraMs;
+            // Una que se está recargando no es una tele caída; y recién abierto el programa, tardan más en volver.
+            const std::int64_t falta = numero(t, "faltaMs"), espera = abrio > 0 && falta - abrio < kMinuto ? 3 * kMinuto : 20 * 1000;
+            if (m.ahoraMs - falta >= espera) {
+                if (falta - abrio >= kMinuto || abrio == 0) t["vistaMs"] = falta; // anduvo hasta ahí
+                t["anda"] = false;
+                t["copias"] = 0;
+                t["faltaMs"] = 0;
+            }
+        }
+        if (numero(t, "vistaMs") > 0) quedan[id] = t;
+    }
+    d["teles"] = quedan;
+    return {{"ok", true}, {"datos", d}};
+}
+
 json ajustar(json d, const json& args, const Momento& m) {
     const auto it = args.find("porcentaje");
     const double pc = it != args.end() && it->is_number() ? it->get<double>() : 0;
-    if (!std::isfinite(pc) || pc == 0 || pc <= -90 || pc > 500) return falla(traducir("oficio", "Decí cuánto: un porcentaje entre -90 y 500."));
+    const auto cuanto = args.find("monto");
+    const double monto = cuanto != args.end() && cuanto->is_number() ? cuanto->get<double>() : 0;
+    const bool fijo = monto != 0;
+    if (fijo ? !std::isfinite(monto) || std::abs(monto) > 1e9 : !std::isfinite(pc) || pc == 0 || pc <= -90 || pc > 500)
+        return falla(traducir("oficio", "Decí cuánto: un porcentaje entre -90 y 500."));
+    const std::int64_t suma = std::llround(monto * 100);
     const auto r = args.find("redondeo");
     const bool dicho = r != args.end() && r->is_number();
     const double paso = dicho ? r->get<double>() : 0;
     if (!std::isfinite(paso) || paso < 0 || paso > 1e9) return falla(traducir("oficio", "Ese redondeo no sirve: es un número, como 50 o 0,50."));
     std::optional<std::int64_t> desde;
     if (args.contains("dia") || args.contains("hora")) {
-        desde = instante(texto(args, "dia"), texto(args, "hora"), m);
-        if (!desde || *desde <= m.ahoraMs) return falla(traducir("oficio", "Ese día y esa hora ya pasaron, o están mal escritos."));
+        const Instante x = futuro(args, m);
+        if (!x.error.empty()) return falla(x.error);
+        desde = x.ms;
     }
     std::set<std::string> cuales;
     for (const json& x : args.value("listas", json::array())) {
@@ -497,16 +916,24 @@ json ajustar(json d, const json& args, const Momento& m) {
             if (!p || p->centavos == 0) continue;
             // Redondear $ 3,20 de a 50 lo llevaría a $ 50.
             if (std::llround(paso * 100) > p->centavos) return falla(llenar(traducir("oficio", "Ese redondeo es más grande que el precio de «%1»."), {texto(i, "nombre")}));
+            if (fijo && p->centavos + suma <= 0) return falla(llenar(traducir("oficio", "«%1» quedaría sin precio con esa rebaja."), {texto(i, "nombre")}));
             precios.push_back(p->centavos);
         }
     }
-    const std::int64_t redondeo = dicho ? std::llround(paso * 100) : pasoDeSiempre(precios);
+    // «$ 900» no dice cómo separa los miles: lo dicen los demás.
+    char miles = 0;
+    for (const json& l : d["listas"])
+        for (const json& i : l["items"])
+            if (const auto p = leerPrecio(texto(i, "precio")); p && miles == 0) miles = p->miles;
+    // Cien pesos más son cien pesos: sin redondear, salvo que lo pidan.
+    const std::int64_t redondeo = dicho ? std::llround(paso * 100) : fijo ? 0 : pasoDeSiempre(precios);
     json cambios = json::array(), sin = json::array(), original = d;
     for (json& l : d["listas"]) {
         if (!cuales.empty() && cuales.count(texto(l, "id")) == 0) continue;
         for (json& i : l["items"]) {
             const std::string antes = texto(i, "precio");
-            const auto p = leerPrecio(antes);
+            auto p = leerPrecio(antes);
+            if (p && p->miles == 0) p->miles = miles;
             if (!p || p->centavos == 0) {
                 sin.push_back({{"id", i["id"]}, {"nombre", i["nombre"]}, {"precio", antes}});
                 continue;
@@ -514,14 +941,14 @@ json ajustar(json d, const json& args, const Momento& m) {
             // Lo más fino, al centavo si la lista usa centavos; si no, al entero.
             const std::int64_t minimo = p->decimales > 0 ? 1 : 100;
             const std::int64_t centavos = std::max(minimo, redondeo);
-            const std::string ahora = escribirPrecio(*p, ajustado(p->centavos, pc, centavos));
+            const std::string ahora = escribirPrecio(*p, fijo ? ajustado(p->centavos + suma, 0, centavos) : ajustado(p->centavos, pc, centavos));
             if (ahora == antes) continue;
             cambios.push_back({{"id", i["id"]}, {"nombre", i["nombre"]}, {"antes", antes}, {"ahora", ahora}});
             if (desde) i["proximo"] = {{"precio", ahora}, {"desdeMs", *desde}};
             else i["precio"] = ahora, i["precioAntes"] = "", i["proximo"] = nullptr;
         }
     }
-    if (cambios.empty()) return falla(traducir("oficio", "Ningún precio cambia con ese porcentaje."));
+    if (cambios.empty()) return falla(traducir("oficio", "Ningún precio cambia con eso."));
     d["prueba"] = nullptr;
     // Probar no toca ningún precio: deja la lista de antes y después para leerla y decir que sí.
     if (logico(args, "probar")) {
@@ -551,12 +978,15 @@ json resolver(const json& datos, const std::string& accion, const json& argument
     const std::string id = texto(args, "id");
 
     if (accion == "lista") {
-        json* l = elegir(d["listas"], {{"id", ""}, {"titulo", ""}, {"horario", nullptr}, {"items", json::array()}}, 'l', "titulo");
+        json* l = elegir(d["listas"], listaNueva(), 'l', "titulo");
         if (l == nullptr) return falla(noEsta(id));
         escribirTextos(*l, args, {"titulo"});
         if (texto(*l, "titulo").empty()) return falla(traducir("oficio", "Poné un título para la lista."));
         if (args.contains("horario"))
             if (const std::string e = ponerHorario(*l, args["horario"]); !e.empty()) return falla(e);
+        for (const std::string& e : {ponerInstante(*l, "desdeMs", args, "desdeDia", "desdeHora", false, m), ponerInstante(*l, "hastaMs", args, "hastaDia", "hastaHora", true, m)})
+            if (!e.empty()) return falla(e);
+        if (numero(*l, "hastaMs") > 0 && numero(*l, "hastaMs") <= numero(*l, "desdeMs")) return falla(traducir("oficio", "La lista termina antes de empezar."));
         if (args.contains("guardada")) (*l)["guardada"] = logico(args, "guardada");
         return listo((*l)["id"]);
     }
@@ -574,10 +1004,9 @@ json resolver(const json& datos, const std::string& accion, const json& argument
             i = &(*l)["items"].back();
         }
         if (args.contains("nombre") && texto(args, "nombre").empty()) return falla(traducir("oficio", "Poné el nombre del producto."));
-        if (args.contains("precio")) (*i)["proximo"] = nullptr;
         const std::string precio = precioParecido(d, *i, texto(args, "precio")), antes = precioParecido(d, *i, texto(args, "precioAntes"));
         escribirTextos(*i, args, {"nombre", "detalle"});
-        if (args.contains("precio")) (*i)["precio"] = precio;
+        if (args.contains("precio")) ponerPrecio(d, *i, precio, logico(args, "seguro"), "");
         if (args.contains("precioAntes")) (*i)["precioAntes"] = antes;
         if (args.contains("destacado")) (*i)["destacado"] = logico(args, "destacado");
         return listo((*i)["id"]);
@@ -587,24 +1016,95 @@ json resolver(const json& datos, const std::string& accion, const json& argument
         if (i == nullptr) return falla(noEsta(id));
         const std::string precio = precioParecido(d, *i, texto(args, "precio"));
         if (precio.empty()) return falla(traducir("oficio", "Poné el precio nuevo."));
+        std::int64_t desde = 0;
         if (args.contains("dia") || args.contains("hora")) {
-            const auto desde = instante(texto(args, "dia"), texto(args, "hora"), m);
-            if (!desde || *desde <= m.ahoraMs) return falla(traducir("oficio", "Ese día y esa hora ya pasaron, o están mal escritos."));
-            (*i)["proximo"] = {{"precio", precio}, {"desdeMs", *desde}};
-        } else {
-            (*i)["precio"] = precio;
-            (*i)["precioAntes"] = "";
-            (*i)["proximo"] = nullptr;
+            const Instante x = futuro(args, m);
+            if (!x.error.empty()) return falla(x.error);
+            desde = x.ms;
         }
+        ponerPrecio(d, *i, precio, logico(args, "seguro"), "", desde);
         return listo((*i)["id"]);
+    }
+    if (accion == "precio_cancelar") {
+        json* i = buscarItem(d, id);
+        if (i == nullptr) return falla(noEsta(id));
+        if ((*i)["proximo"].is_null()) return falla(llenar(traducir("oficio", "«%1» no tiene un precio programado."), {texto(*i, "nombre")}));
+        (*i)["proximo"] = nullptr;
+        return listo((*i)["id"]);
+    }
+    if (accion == "duda_si" || accion == "duda_no") {
+        for (std::size_t n = 0; n < d["dudas"].size(); ++n) {
+            const json x = d["dudas"][n];
+            if (id != texto(x, "id") && clave(id) != clave(texto(x, "nombre"))) continue;
+            d["dudas"].erase(n);
+            json* i = buscarItem(d, texto(x, "id"));
+            if (accion == "duda_si" && i != nullptr) ponerPrecio(d, *i, texto(x, "ahora"), true, "", numero(x, "desdeMs") > m.ahoraMs ? numero(x, "desdeMs") : 0);
+            return listo(x["id"]);
+        }
+        return falla(noEsta(id));
+    }
+    if (accion == "volver") {
+        if (d["atras"].empty()) return falla(traducir("oficio", "No hay nada para deshacer."));
+        const json ultimo = d["atras"].back();
+        // `ms`: solo ese cambio (el cartel del teléfono), si nadie hizo otro después.
+        if (const std::int64_t ms = numero(args, "ms"); ms > 0 && ms != numero(ultimo, "ms"))
+            return falla(llenar(traducir("oficio", "«%1» ya no se puede deshacer: después cambió otra cosa."), {texto(args, "que")}));
+        d["atras"].erase(d["atras"].size() - 1);
+        try {
+            d = base(d.patch(ultimo["parche"]), m);
+        } catch (const json::exception&) {
+            return falla(llenar(traducir("oficio", "«%1» ya no se puede deshacer: después cambió otra cosa."), {texto(ultimo, "que")}));
+        }
+        return listo();
+    }
+    if (accion == "planilla") return planilla(std::move(d), args, m);
+    if (accion == "planilla_tomar") return tomarPlanilla(std::move(d), m);
+    if (accion == "teles") return teles(std::move(d), args, m);
+    if (accion == "lugar") {
+        // De qué lugar son estos datos, para que una tele no tome los de otro abierto en la misma computadora. Con otro
+        // nombre: si el de antes sigue existiendo, esto es una copia y es otro lugar; si no, es el mismo con nombre nuevo.
+        const std::string nombre = texto(args, "nombre"), era = texto(d["lugar"], "nombre");
+        const json otros = args.value("otros", json::array());
+        if (nombre.empty() || nombre == era) return listo();
+        const bool copia = std::find(otros.begin(), otros.end(), json(era)) != otros.end();
+        const std::string suyo = texto(d["lugar"], "id").empty() || copia ? "l" + std::to_string(m.ahoraMs) : texto(d["lugar"], "id");
+        d["lugar"] = {{"id", suyo}, {"nombre", nombre}};
+        return listo();
+    }
+    if (accion == "locales") { // lo que contó de cada uno el plugin «mis-locales»
+        json lista = json::array();
+        for (const json& x : args.value("lista", json::array()))
+            if (x.is_object() && lista.size() < 60)
+                lista.push_back({{"nombre", texto(x, "nombre")}, {"contesta", logico(x, "contesta")}, {"vistoMs", numero(x, "vistoMs")}, {"local", x.value("local", json())}});
+        d["locales"] = lista;
+        return listo();
+    }
+    if (accion == "ajustes") {
+        if (args.contains("diaEmpieza")) {
+            const auto h = leerHora(texto(args, "diaEmpieza"));
+            if (!h || h->empty() || *h > "12:00") return falla(traducir("oficio", "El día del local empieza a una hora entre las 0 y las 12."));
+            d["ajustes"]["diaEmpieza"] = *h;
+        }
+        if (args.contains("turnosHasta")) {
+            const std::int64_t n = numero(args, "turnosHasta");
+            if (n < 9 || n > 999) return falla(traducir("oficio", "Los números de los turnos llegan hasta 999."));
+            d["ajustes"]["turnosHasta"] = n;
+        }
+        return listo();
+    }
+    if (accion == "sonido_probar") {
+        json* p = buscar(d["pantallas"], id, "nombre");
+        if (p == nullptr) return falla(noEsta(id));
+        (*p)["pruebaMs"] = std::max(m.ahoraMs, numero(*p, "pruebaMs") + 1);
+        return listo((*p)["id"]);
     }
     if (accion == "agotado") {
         json* i = buscarItem(d, id);
         if (i == nullptr) return falla(noEsta(id));
         const bool si = !args.contains("agotado") || logico(args, "agotado");
         (*i)["agotado"] = si;
-        // De fábrica, hasta mañana: lo que se terminó hoy no aparece agotado al abrir.
-        (*i)["agotadoHastaMs"] = si && !logico(args, "siempre") ? mananaMs(m) : 0;
+        // De fábrica, hasta que empiece el día siguiente: lo que se terminó hoy no aparece agotado al abrir.
+        (*i)["agotadoHastaMs"] = si && !logico(args, "siempre") ? jornadaMs(d, m) + kDia : 0;
         return listo((*i)["id"]);
     }
     if (accion == "aviso") {
@@ -613,16 +1113,8 @@ json resolver(const json& datos, const std::string& accion, const json& argument
         escribirTextos(*a, args, {"texto"});
         if (texto(*a, "texto").empty()) return falla(traducir("oficio", "Escribí el aviso."));
         if (args.contains("urgente")) (*a)["urgente"] = logico(args, "urgente");
-        const auto poner = [&](const char* dia, const char* hora, const char* en) {
-            if (!args.contains(dia) && !args.contains(hora)) return true;
-            if (texto(args, dia).empty() && texto(args, hora).empty()) return (*a)[en] = 0, true;
-            const auto x = instante(texto(args, dia), texto(args, hora), m);
-            // Un «hasta» con día y sin hora vale ese día entero.
-            if (x) (*a)[en] = *x + (std::string_view(en) == "hastaMs" && texto(args, hora).empty() ? kDia : 0);
-            return x.has_value();
-        };
-        if (!poner("desdeDia", "desdeHora", "desdeMs") || !poner("hastaDia", "hastaHora", "hastaMs"))
-            return falla(traducir("oficio", "El día va como 2026-03-14 y la hora como 18:00."));
+        for (const std::string& e : {ponerInstante(*a, "desdeMs", args, "desdeDia", "desdeHora", false, m), ponerInstante(*a, "hastaMs", args, "hastaDia", "hastaHora", true, m)})
+            if (!e.empty()) return falla(e);
         const std::int64_t hasta = numero(*a, "hastaMs");
         if (hasta > 0 && (hasta <= m.ahoraMs || hasta <= numero(*a, "desdeMs")))
             return falla(traducir("oficio", "El aviso termina antes de empezar."));
@@ -637,11 +1129,12 @@ json resolver(const json& datos, const std::string& accion, const json& argument
         return listo((*p)["id"]);
     }
     if (accion == "pantalla") {
-        json* p = elegir(d["pantallas"], {{"id", ""}, {"nombre", ""}, {"muestra", "listas"}, {"listas", json::array()}, {"vivo", ""}, {"segundos", 12}, {"fotos", json::array()}, {"voz", false}},
-                         'p', "nombre");
+        json* p = elegir(d["pantallas"], pantallaNueva(), 'p', "nombre");
         if (p == nullptr) return falla(noEsta(id));
         escribirTextos(*p, args, {"nombre", "vivo"});
         if (texto(*p, "nombre").empty()) return falla(traducir("oficio", "Ponele a la pantalla el nombre del lugar donde está."));
+        for (const json& otra : d["pantallas"])
+            if (&otra != p && clave(texto(otra, "nombre")) == clave(texto(*p, "nombre"))) return falla(llenar(traducir("oficio", "Ya hay una tele que se llama «%1». Con otro nombre se sabe cuál es cuál."), {texto(*p, "nombre")}));
         if (args.contains("muestra")) {
             static const std::set<std::string> kMuestra = {"listas", "turnos", "avisos", "vivo"};
             if (kMuestra.count(texto(args, "muestra")) == 0) return falla(traducir("oficio", "Una pantalla muestra listas, turnos, avisos o vivo."));
@@ -667,7 +1160,17 @@ json resolver(const json& datos, const std::string& accion, const json& argument
             if (fotos.size() > 30) return falla(traducir("oficio", "Hasta 30 fotos por pantalla."));
             (*p)["fotos"] = fotos;
         }
-        if (args.contains("voz")) (*p)["voz"] = args["voz"].is_boolean() && args["voz"].get<bool>();
+        for (const char* k : {"voz", "cifras", "turno"})
+            if (args.contains(k)) (*p)[k] = logico(args, k);
+        if (args.contains("monitor")) (*p)["monitor"] = texto(args, "monitor"); // enchufada a esta computadora
+        if (args.contains("letra")) {
+            static const std::set<std::string> kLetra = {"grande", "mediana", "columnas"};
+            if (kLetra.count(texto(args, "letra")) == 0) return falla(traducir("oficio", "La letra de una tele es grande, mediana o columnas."));
+            (*p)["letra"] = texto(args, "letra");
+        }
+        for (const std::string& e : {ponerInstante(*p, "vivoDesdeMs", args, "vivoDesdeDia", "vivoDesdeHora", false, m), ponerInstante(*p, "vivoHastaMs", args, "vivoHastaDia", "vivoHastaHora", true, m)})
+            if (!e.empty()) return falla(e);
+        if (numero(*p, "vivoHastaMs") > 0 && numero(*p, "vivoHastaMs") <= numero(*p, "vivoDesdeMs")) return falla(traducir("oficio", "El video termina antes de empezar."));
         if (args.contains("segundos")) (*p)["segundos"] = std::clamp<std::int64_t>(numero(args, "segundos", 12), 5, 600);
         if (texto(*p, "muestra") == "vivo" && texto(*p, "vivo").rfind("https://", 0) != 0)
             return falla(traducir("oficio", "Para un vivo hace falta su enlace, que empieza con https://."));
@@ -718,13 +1221,13 @@ json resolver(const json& datos, const std::string& accion, const json& argument
         return accion == "ajustar_cancelar" ? listo() : ajustar(std::move(d), pedido, m);
     }
     if (accion == "horario") {
-        const std::string escena = texto(args, "escena"), desde = texto(args, "desde"), hasta = texto(args, "hasta");
+        const std::string escena = texto(args, "escena"), desde = texto(args, "desde");
         if (escena.empty()) return falla(traducir("oficio", "Falta qué escena se muestra."));
         json* h = elegir(d["horarios"], {{"id", ""}, {"escena", ""}, {"dias", json::array()}, {"desde", ""}, {"hasta", ""}}, 'h', "escena");
         if (h == nullptr) return falla(noEsta(id));
         json franja;
         if (const std::string e = ponerHorario(franja, args); !e.empty()) return falla(e);
-        if (franja["horario"].is_null() || desde.empty()) return falla(traducir("oficio", "Las horas van como 08:00 y 12:00."));
+        if (franja["horario"].is_null() || desde.empty()) return falla(traducir("oficio", "Van las dos horas: desde y hasta."));
         (*h)["escena"] = escena;
         h->update(franja["horario"]);
         return listo((*h)["id"]);
@@ -741,15 +1244,68 @@ json resolver(const json& datos, const std::string& accion, const json& argument
     return falla(llenar(traducir("oficio", "No conozco la acción «%1»."), {accion}));
 }
 
+// --- Deshacer, por partes -------------------------------------------------------------
+
+/// Lo que no es un cambio de una persona a la cartelera: los turnos tienen su «Uno atrás», y lo demás llega solo.
+bool seHaceSolo(const std::string& accion) {
+    static const std::set<std::string> k{"turno_siguiente", "turno_repetir", "turno_anterior", "turno_poner", "turnos_reiniciar",
+                                         "teles",           "planilla",      "locales",        "volver",         "sonido_probar", "ajustar_cancelar", "lugar"};
+    return k.count(accion) > 0;
+}
+json deshacible(const json& d) {
+    json e = json::object();
+    for (const char* k : {"listas", "avisos", "puestos", "pantallas", "horarios", "programacion", "ajustes"}) e[k] = d[k];
+    for (json& p : e["pantallas"]) p.erase("pruebaMs");
+    return e;
+}
+/// Cómo se llama lo que se hizo, para el botón: «Deshacer: Medialuna, $ 1.100».
+std::string nombreDe(const std::string& accion, const std::string& id, const json& ahora, const json& antes) {
+    if (accion == "ajustar" || accion == "ajustar_confirmar") return traducir("oficio", "cambiar todos los precios");
+    if (accion == "importar") return traducir("oficio", "pegar una lista");
+    if (accion == "planilla_tomar") return traducir("oficio", "tomar la planilla");
+    for (const json* d : {&ahora, &antes})
+        for (const char* k : {"listas", "avisos", "puestos", "pantallas", "horarios"})
+            for (const json& x : (*d)[k]) {
+                std::string n;
+                if (!id.empty() && texto(x, "id") == id)
+                    for (const char* c : {"titulo", "nombre", "texto", "escena"})
+                        if (n.empty()) n = texto(x, c);
+                if (x.contains("items"))
+                    for (const json& i : x["items"])
+                        if (!id.empty() && texto(i, "id") == id) {
+                            n = texto(i, "nombre");
+                            if (accion == "precio" || accion == "item" || accion == "duda_si")
+                                if (const std::string p = i["proximo"].is_object() ? texto(i["proximo"], "precio") : texto(i, "precio"); !p.empty()) n += ", " + p;
+                            if (accion == "agotado" && logico(i, "agotado")) n += ", " + traducir("oficio", "agotado");
+                        }
+                if (!n.empty()) return accion == "quitar" ? llenar(traducir("oficio", "quitar «%1»"), {n}) : n;
+            }
+    return traducir("oficio", "el último cambio");
+}
+
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
     json r = resolver(d, accion, a, m);
     if (!r["ok"].get<bool>()) return texto(r, "error");
-    d = std::move(r["datos"]);
+    json nuevo = std::move(r["datos"]);
+    // Una duda de un producto que ya no está no le importa a nadie.
+    for (std::size_t n = nuevo["dudas"].size(); n-- > 0;)
+        if (buscarItem(nuevo, texto(nuevo["dudas"][n], "id")) == nullptr) nuevo["dudas"].erase(n);
+    if (!seHaceSolo(accion)) {
+        const json viejo = deshacible(base(d, m));
+        if (json parche = json::diff(deshacible(nuevo), viejo); !parche.empty()) {
+            const std::int64_t marca = std::max(m.ahoraMs, nuevo["atras"].empty() ? 0 : numero(nuevo["atras"].back(), "ms") + 1); // no se repite
+            nuevo["atras"].push_back({{"que", nombreDe(accion, texto(r, "id"), nuevo, viejo)}, {"ms", marca}, {"parche", std::move(parche)}});
+            if (nuevo["atras"].size() > 30) nuevo["atras"].erase(0);
+        }
+    }
+    d = std::move(nuevo);
     return {};
 }
 
-/// Lo público es lo que leen las teles y la carta. En `privado`, lo de la ventana: qué va ahora, qué falta,
-/// el aumento por confirmar y todos los avisos.
+/// Lo público es lo que leen las teles y la carta, y lo puede leer cualquiera: lo que todavía no empezó no sale.
+/// (El precio programado sí va, para que la tele cambie sola con el programa cortado; reglas.json lo reserva
+/// para quien tiene la clave.) En `privado`, lo de la ventana: qué va ahora, qué falta, el aumento por confirmar,
+/// todos los avisos, y las listas guardadas o fuera de fecha.
 json vista(const json& datos, const Momento& m) {
     json d = base(datos, m), faltan = json::array(), ahora = json::array(), avisos = json::array(), todos = json::array();
     const auto falta = [&](const json& id, const std::string& que) { faltan.push_back(json{{"id", id}, {"texto", que}}); };
@@ -762,7 +1318,7 @@ json vista(const json& datos, const Momento& m) {
     }
     // Una lista guardada se arma sin que la vea nadie: no sale en las teles ni en la carta.
     json listas = json::array(), guardadas = json::array();
-    for (const json& l : d["listas"]) (logico(l, "guardada") ? guardadas : listas).push_back(l);
+    for (const json& l : d["listas"]) (logico(l, "guardada") || !enFecha(l, m.ahoraMs) ? guardadas : listas).push_back(l);
     for (const json& l : listas) {
         if (vigente(l["horario"], m.diaSemana, std::max(0, minutosDe(m.hora)))) ahora.push_back(l["id"]);
         if (l["items"].empty()) falta(l["id"], llenar(traducir("oficio", "«%1» no tiene productos."), {texto(l, "titulo")}));
@@ -777,20 +1333,37 @@ json vista(const json& datos, const Momento& m) {
     for (json a : d["avisos"]) {
         const std::int64_t desde = numero(a, "desdeMs"), hasta = numero(a, "hastaMs");
         const bool vencido = hasta > 0 && hasta <= m.ahoraMs;
-        if (!vencido) avisos.push_back(a);
+        if (enFecha(a, m.ahoraMs)) avisos.push_back(a);
         a["estado"] = vencido ? "vencido" : desde > m.ahoraMs ? "despues" : "ahora";
         todos.push_back(std::move(a));
     }
     const json& t = d["turno"];
     json turno = nullptr;
     // El turno de ayer no se ve al abrir.
-    if (!texto(t, "numero").empty() && numero(t, "llamadoMs") >= hoyMs(m))
+    if (!texto(t, "numero").empty() && numero(t, "llamadoMs") >= jornadaMs(d, m))
         turno = {{"numero", t["numero"]}, {"puesto", t["puesto"]}, {"llamadoMs", t["llamadoMs"]}, {"ultimos", t["ultimos"]}};
+    // Cómo está este local, en pocas palabras, para quien lo mira desde otro (reglas.json: solo con la clave).
+    json teles = json::array();
+    json aparatos = json::object();
+    for (const json& p : d["pantallas"]) {
+        const std::string id = texto(p, "id");
+        const json x = d["teles"].value(id, json::object());
+        // falta: nunca abrió su página; espera: recién abrió el programa y todavía no volvió; caida: andaba y ya no.
+        const char* como = x.empty() ? "falta" : !logico(x, "anda") ? "caida" : numero(x, "faltaMs") > 0 ? "espera" : "anda";
+        aparatos[id] = {{"estado", como}, {"vistaMs", numero(x, "vistaMs")}, {"copias", numero(x, "copias")}, {"desde", x.value("desde", json::array())}, {"sonido", texto(x, "sonido")}};
+        teles.push_back({{"nombre", p["nombre"]}, {"estado", como}, {"vistaMs", numero(x, "vistaMs")}});
+    }
+    const json hoja = vistaPlanilla(d);
+    const json local = {{"teles", teles},
+                        {"planilla", hoja.is_object() ? json{{"estado", hoja["estado"]}, {"desdeMs", hoja["desdeMs"]}, {"distintos", hoja["distintos"].size()}} : json(nullptr)},
+                        {"dudas", d["dudas"].size()}};
     return {{"listas", listas},
             {"avisos", avisos},
             {"puestos", d["puestos"]},
             {"pantallas", d["pantallas"]},
             {"turno", turno},
+            {"local", local},
+            {"lugar", texto(d["lugar"], "id")},
             {"privado",
              {{"ahora", ahora},
               {"faltan", faltan},
@@ -799,6 +1372,14 @@ json vista(const json& datos, const Momento& m) {
               {"prueba", d["prueba"]},
               {"horarios", d["horarios"]},
               {"programacion", d["programacion"]},
+              {"teles", aparatos},
+              {"planilla", hoja},
+              {"dudas", d["dudas"]},
+              {"ajustes", d["ajustes"]},
+              {"locales", d["locales"]},
+              {"volver", d["atras"].empty() ? json("") : d["atras"].back()["que"]},
+              {"volverMs", d["atras"].empty() ? 0 : numero(d["atras"].back(), "ms")},
+              {"lugar", texto(d["lugar"], "nombre")},
               {"toca", escenaProgramada(d, m)}}}};
 }
 
@@ -824,26 +1405,39 @@ json rotulos(const json& v) {
 
 json vacio() {
     return {{"listas", json::array()},    {"avisos", json::array()},   {"puestos", json::array()}, {"pantallas", json::array()},
-            {"turno", turnoVacio()},      {"horarios", json::array()}, {"programacion", false},    {"prueba", nullptr}};
+            {"turno", turnoVacio()},      {"horarios", json::array()}, {"programacion", false},    {"prueba", nullptr},
+            {"teles", json::object()},    {"planilla", nullptr},       {"dudas", json::array()},   {"atras", json::array()},   {"locales", json::array()},
+            {"ajustes", ajustesDeFabrica()}, {"lugar", {{"id", ""}, {"nombre", ""}}}};
 }
 
 json acciones() {
     return {
-        {"precio", "id (o el nombre exacto), precio (como se lee: «$ 3.200»); para después, dia (AAAA-MM-DD) y hora (HH:MM)"},
-        {"ajustar", "porcentaje (negativo baja), redondeo (a múltiplos de; sin él, como ya van los precios; 0, sin redondear), listas: [ids] (sin ellas, todas), dia y hora para después. Primero con probar: true: deja en privado.prueba cada precio, antes y después, sin cambiar nada"},
+        {"precio", "id (o el nombre exacto), precio (como se lee: «$ 3.200»); para después, dia (24/12, mañana, 2026-12-24) y hora (8, 20:30). Si salta a más del doble o a menos de la mitad no sale: queda en privado.dudas, con antes y ahora, hasta duda_si o duda_no"},
+        {"precio_cancelar", "id; saca el precio programado"},
+        {"duda_si", "id; el precio que esperaba en privado.dudas estaba bien. Solo si la persona lo confirmó"},
+        {"duda_no", "id; queda el de antes"},
+        {"ajustar", "porcentaje (negativo baja) o monto (una suma fija para todos: 100), redondeo (a múltiplos de; sin él, como ya van los precios; 0, sin redondear), listas: [ids] (sin ellas, todas), dia y hora para después. Primero con probar: true: deja en privado.prueba cada precio, antes y después, sin cambiar nada"},
         {"ajustar_confirmar", "hace el aumento que se probó"},
         {"ajustar_cancelar", "lo descarta"},
-        {"agotado", "id, agotado: false si volvió a haber; vuelve solo mañana, salvo siempre: true"},
+        {"agotado", "id, agotado: false si volvió a haber; vuelve solo al día siguiente, salvo siempre: true"},
         {"item", "id (para cambiarlo) o lista y nombre; detalle, precio, precioAntes (el tachado de una promoción), destacado"},
-        {"lista", "id (para cambiarla), titulo, horario: {dias: [1=lunes … 7=domingo], desde, hasta} o null (siempre), guardada: true para armarla sin que se vea en ningún lado (queda en privado.guardadas) y false para mostrarla"},
-        {"importar", "texto: un producto por renglón con su precio al final, «# Título» empieza otra lista; lista (dónde). Pegarlo de nuevo cambia los precios"},
+        {"lista", "id (para cambiarla), titulo, horario: {dias: [1=lunes … 7=domingo], desde, hasta} o null (siempre), desdeDia, desdeHora, hastaDia, hastaHora (la carta de temporada; vacíos, sin fecha), guardada: true para armarla sin que se vea en ningún lado (queda en privado.guardadas) y false para mostrarla"},
+        {"importar", "texto: un producto por renglón con su precio al final, «# Título» empieza otra lista; lista (dónde). Pegarlo de nuevo cambia los precios. Sin título, cambia el producto donde esté"},
+        {"planilla", "la usa el plugin de la planilla compartida. Cómo está: privado.planilla (estado, distintos: los que acá no son como allá, sacados, sinTomar)"},
+        {"planilla_tomar", "deja todos los precios de este local como en la planilla"},
+        {"teles", "la usa la ventana. Cómo está cada una: privado.teles (anda, caida, espera, falta; vistaMs, sonido)"},
+        {"lugar", "la usa la ventana: de qué lugar son estos datos"},
+        {"locales", "la usa el plugin «mis-locales»: cómo están los otros locales, en privado.locales"},
+        {"volver", "deshace el último cambio de precios, avisos, listas o teles (privado.volver dice cuál). Los turnos van con turno_anterior"},
         {"aviso", "id (para cambiarlo), texto, urgente (ocupa la pantalla), desdeDia, desdeHora, hastaDia, hastaHora"},
-        {"pantalla", "id (para cambiarla), nombre (el lugar), muestra: listas | turnos | avisos | vivo, listas: [ids] (sin ellas, todas), vivo (enlace https de YouTube o de un video), segundos (cada hoja), fotos: [archivos de la página] que pasan entre las listas o los avisos, voz: true para que diga el turno"},
+        {"pantalla", "id (para cambiarla), nombre (el lugar), muestra: listas | turnos | avisos | vivo, listas: [ids] (sin ellas, todas), vivo (enlace https de YouTube o de un video; con vivoDesdeDia, vivoDesdeHora, vivoHastaDia, vivoHastaHora vuelve sola a los precios), segundos (cada hoja), letra: grande | mediana | columnas (cuántos productos entran), turno: true para ver también el número llamado, fotos: [archivos de la página] que pasan entre las listas o los avisos, monitor: el de esta computadora donde está enchufada, voz: true para que diga el turno, cifras: true para decirlo cifra por cifra"},
+        {"sonido_probar", "id de la tele: suena sin llamar a nadie"},
+        {"ajustes", "diaEmpieza (HH:MM: a esa hora vuelve lo agotado y los turnos arrancan de cero), turnosHasta (99 para un rollo de dos cifras, 999)"},
         {"puesto", "id (para cambiarlo), nombre (Caja, Consultorio 2), serie (la letra de sus turnos)"},
         {"turno_siguiente", "puesto; llama al que sigue y suena"},
         {"turno_repetir", "vuelve a sonar"},
         {"turno_anterior", "deshace el último llamado"},
-        {"turno_poner", "numero (45 o A 45, nunca un nombre), puesto"},
+        {"turno_poner", "numero (45 o A 45, nunca un nombre), puesto; uno anterior no atrasa la cola, salvo seguir: true"},
         {"turnos_reiniciar", "de cero; cada día lo hace solo"},
         {"horario", "id (para cambiarlo), escena, desde, hasta (HH:MM), dias (vacío, todos)"},
         {"programacion", "activa: true hace que las escenas cambien solas a su hora"},

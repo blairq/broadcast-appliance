@@ -97,6 +97,7 @@ class Votaciones : public QObject {
     SesionRemota& sesion_;
     ConferenciaDcn& dcn_;
     Quorum& quorum_;
+    std::string temaReservado_; ///< el último que se votó en reserva
     control::BusEventos& bus_;
 };
 

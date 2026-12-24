@@ -54,9 +54,42 @@ def test_entra_en_la_pantalla():
     for (n, u), m in zip(casos, armar(*({"personas": gente(n, u + 1), "actual": str(u), "titulo": "Promoción", "quienes": "todos"}
                                         for n, u in casos)), strict=True):
         assert f"Nombre Apellido {u}" in textos(m, "nuevo"), "se ve a quien acaba de pasar"
-        assert m["letra"] >= 24
+        assert m["letra"] >= 36, "se lee desde el fondo"
         for p in m["piezas"]:
             assert p["x"] + p["ancho"] <= 1920 and p["y"] + m["letra"] * 1.4 <= 1080
+
+
+@con_node
+def test_al_cierre_pasan_los_doscientos():
+    caso = {"personas": gente(200, 200), "titulo": "Promoción", "termino": "si"}
+    hojas = armar(caso)[0]["conGente"]
+    assert hojas == list(range(len(hojas))) and 2 <= len(hojas) <= 5
+    vistos = [n for m in armar(*({**caso, "hoja": h} for h in hojas)) for n in textos(m, "ya")]
+    assert vistos == [f"Nombre Apellido {i}" for i in range(200)], "recorriendo las hojas salen todos, una vez cada uno"
+    for m in armar(*({**caso, "hoja": h} for h in hojas)):
+        assert m["piezas"][0]["clase"] == "curso", "cada hoja dice de qué curso es"
+
+
+@con_node
+def test_un_nombre_largo_no_achica_a_los_demas():
+    corto = json.loads(gente(45, 45))
+    largo = [*corto[:-1], {**corto[-1], "n": "María de los Milagros Fernández Etcheverry"}]
+    uno, otro = armar({"personas": json.dumps(corto)}, {"personas": json.dumps(largo)})
+    assert uno["letra"] == otro["letra"] and otro["hojas"] == 1
+
+
+@con_node
+def test_el_titulo_de_un_curso_no_queda_solo_al_pie():
+    for m in armar(*({"personas": json.dumps([{"id": str(i), "n": f"Nombre Apellido {i}", "g": str(i // k), "t": f"Curso {i // k}", "ya": True}
+                                              for i in range(60)])} for k in range(3, 15))):
+        for a, b in zip(m["piezas"], m["piezas"][1:], strict=False):
+            assert a["clase"] != "curso" or a["x"] == b["x"]
+
+
+@con_node
+def test_al_terminar_nadie_queda_apagado():
+    m, = armar({"personas": gente(10, 8), "quienes": "todos", "termino": "si"})
+    assert not textos(m, "falta") and len(textos(m, "ya")) == 10
 
 
 @con_node
@@ -65,6 +98,11 @@ def test_un_curso_y_datos_rotos():
                       {"personas": "[1, null]", "columnas": "x"})
     assert m["titulo"] == "6.º B" and len(textos(m)) == 5
     assert all(r["piezas"] == [] for r in rotos)
+
+
+def test_sin_lista_no_inventa_a_nadie():
+    de_fabrica = {p["clave"]: p["porDefecto"] for p in json.loads((CARPETA / "grafico.json").read_text("utf-8"))["parametros"]}
+    assert de_fabrica["personas"] == "[]" and de_fabrica["titulo"] == "" and de_fabrica["actual"] == ""
 
 
 def test_los_nombres_van_como_texto():

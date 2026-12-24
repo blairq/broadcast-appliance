@@ -25,11 +25,14 @@
 namespace ba::app::oficio::llamado {
 
 struct Leido {
-    std::string nombre, apellido, mencion, pronunciacion, grupo;
+    std::string nombre, apellido, mencion, pronunciacion, grupo, frase;
+    std::string imagen; ///< permiso de imagen: si | no | "" (no dice)
 };
 /// Una planilla o una lista pegada: un nombre por renglón, «Apellido, Nombre», o columnas
-/// (tabulador o punto y coma) con o sin encabezado.
-std::vector<Leido> leer(const std::string& texto);
+/// (tabulador, punto y coma o coma) con o sin encabezado. Sin encabezado se supone qué es cada una por
+/// lo que trae: `columnas` dice qué vino primero («apellido», «nombre» o «completo»; "" si no hubo que
+/// suponer), y con uno de esos valores se lo impone quien lo mira.
+std::vector<Leido> leer(const std::string& texto, std::string* columnas = nullptr);
 
 struct Aviso {
     std::string tipo;    ///< tilde | mayusculas | raro | incompleto | largo

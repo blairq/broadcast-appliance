@@ -101,6 +101,7 @@
 #include "Candado.hpp"
 #include "Cuadro.hpp"
 #include "Escena.hpp"
+#include "Cuidado.hpp"
 #include "GstAdelantado.hpp"
 #include "Lienzo.hpp"
 #include "NivelAudio.hpp"
@@ -240,7 +241,8 @@ class Motor {
     static constexpr int kMiniFps = 5;
     /// Lo que entregan los buses de video: "programa", "limpio" (el programa sin DSK),
     /// "preview" (de `salida`, o de la que diga la clave: "programa:<id>"…), "multiview";
-    /// y cuánto tardan.
+    /// y cuánto tardan. "cuidado": el programa con las caras tapadas ("" si no se pidió, ver
+    /// cuidar). "publico": ese si está, y si no el programa.
     std::string productorDeVideo(const std::string& bus, std::int64_t* latenciaNs = nullptr, const std::string& salida = "");
 
     // --- Retornos ---
@@ -308,6 +310,14 @@ class Motor {
     /// cola del motor: "" o el error.
     std::string ponerLoudness(bool agc, double objetivoLufs, double techoDb, const std::string& salida = "");
     void ponerTopeEstudio(std::int64_t ms);
+
+    // --- Ocultar rostros (Cuidado.hpp) ---
+    /// El programa de `salida` con las caras tapadas, en otro productor (productorDeVideo
+    /// «cuidado»); el de siempre no cambia. `ajustes`: los de Cuidado::poner, y
+    ///   ver        [ids]: las entradas que NO se tapan (la cámara de quien da la clase);
+    ///   sin_caras  [ids]: las que nunca llevan gente (gráficos): encima de una de «ver», no la tapan.
+    /// null: lo saca (quien lo esté leyendo se queda sin imagen). "" o el error.
+    std::string cuidar(const std::string& salida, const nlohmann::json& ajustes);
 
     // --- Multiview (M2.4) ---
     /// PREVIEW y PROGRAMA (los de la salida por omisión) arriba, las entradas con video
@@ -445,6 +455,9 @@ class Motor {
         // El loudness (ponerLoudness): queda acá para que un bus rearmado lo vuelva a tener.
         bool agc = false;
         double objetivoLufs = -23, techoDb = -1;
+        // Ocultar rostros (cuidar): lee `programa`, se va antes que él.
+        std::unique_ptr<Cuidado> cuidado;
+        std::set<std::string> cuidadoVer, cuidadoSinCaras;
     };
     /// Lo que pidió el invitado n (vale en todas las salidas: sus buses están en cada Salida).
     struct Retorno {
@@ -485,6 +498,9 @@ class Motor {
     // piden, lo exigen (BA_CON_CANDADO, Candado.hpp). Las públicas los encolan.
     std::string crearSalidaYa(const std::string& id, const std::string& nombre);
     std::string borrarSalidaYa(const std::string& id);
+    std::string cuidarYa(const std::string& salida, const nlohmann::json& ajustes);
+    /// Las zonas que no se tapan, de lo que hay al aire (corre en cada vuelta).
+    void zonasCuidado(Salida& s);
     std::string productorDeVideoYa(const std::string& bus, std::int64_t* latenciaNs, const std::string& salida);
     nlohmann::json estadoYa() const;
     /// La pista n (2…6) de la salida; con `crear`, la arma si no está.

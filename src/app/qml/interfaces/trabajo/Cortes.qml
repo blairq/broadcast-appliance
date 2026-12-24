@@ -16,14 +16,14 @@ Bloque {
     property string subida: "" ///< la que se está subiendo
     readonly property var subibles: charlas.filter(c => c.publicarVideo && c.video === "" && c.id !== subida
                                                         && !porSubir.includes(c.id) && trabajo(c.id).estado === "listo")
-    function titulo(c) { return c.quien ? c.titulo + " - " + c.quien : c.titulo }
+    function comoSeLlama(c) { return c.quien ? c.titulo + " - " + c.quien : c.titulo }
     function subir(ids) { porSubir = porSubir.concat(ids); seguirSubiendo() }
     function seguirSubiendo() {
         if (!yt || subiendo) return
         const c = charlas.find(x => x.id === porSubir[0])
         porSubir = porSubir.slice(1)
         subida = c ? c.id : ""
-        if (c) yt.uploadRecording(trabajo(c.id).ruta, titulo(c).slice(0, 100), c.resumen, quienLoVe)
+        if (c) yt.uploadRecording(trabajo(c.id).ruta, comoSeLlama(c).slice(0, 100), c.resumen, quienLoVe)
     }
     Connections {
         target: raiz.yt
@@ -37,9 +37,31 @@ Bloque {
     readonly property var charlas: ((Studio.oficio.vista.privado || {}).charlas || []).filter(c => c.estado === "hecho" && c.tipo !== "pausa")
     readonly property var separables: charlas.filter(c => c.grabaArchivo !== "")
     readonly property var pendientes: separables.filter(c => !["listo", "espera", "cortando"].includes(trabajo(c.id).estado))
-    function trabajo(id) { return cortador.trabajos[id] || ({ estado: "", ruta: "", error: "" }) }
+    // Lo que se separó otro día queda anotado en su charla: el cortador empieza vacío cada vez.
+    function trabajo(id) {
+        const t = cortador.trabajos[id]
+        if (t && t.estado) return t
+        const c = charlas.find(x => x.id === id)
+        return c && c.separado ? { estado: "listo", ruta: c.separado, error: "" } : { estado: "", ruta: "", error: "" }
+    }
+    function anotarSeparados() {
+        for (const c of charlas) {
+            const t = cortador.trabajos[c.id]
+            if (t && t.estado === "listo" && t.ruta !== c.separado) Studio.oficio.hacer("cambiar", { id: c.id, separado: t.ruta, sinDeshacer: true })
+        }
+    }
+    Connections { target: raiz.cortador; ignoreUnknownSignals: true; function onCambio() { Qt.callLater(raiz.anotarSeparados) } }
+    Component.onCompleted: { cortador.recordar(separables); anotarSeparados() }
+    function carpetaDe(ruta) {
+        const d = ruta.split("\\").join("/").split("/").slice(0, -1).join("/")
+        return (d[0] === "/" ? "file://" : "file:///") + d.split("/").map(encodeURIComponent).join("/").replace("%3A", ":")
+    }
+    /// La de las grabaciones: ahí están la del día y, en «Charlas», las separadas.
+    readonly property string carpeta: { const c = charlas.find(x => x.grabaArchivo !== ""); return c ? carpetaDe(c.grabaArchivo) : "" }
+    readonly property var capitulos: Array.from((Studio.oficio.vista.privado || {}).capitulos || [])
+    function diaLargo(dia) { return new Date(dia + "T12:00:00").toLocaleDateString(Qt.locale(), qsTr("dddd d 'de' MMMM")) }
     function separar(c) {
-        const e = cortador.cortar(c.id, c.grabaArchivo, c.grabaDesdeSeg, c.grabaHastaSeg, titulo(c))
+        const e = cortador.cortar(c.id, c.grabaArchivo, c.grabaDesdeSeg, c.grabaHastaSeg, comoSeLlama(c))
         if (e) Studio.notify(e, "error")
         return !e
     }
@@ -60,9 +82,7 @@ Bloque {
         spacing: 8
         GlassButton { text: qsTr("Separar todas"); active: enabled; enabled: !Studio.aire.recording && raiz.pendientes.length > 0
                       onClicked: { for (const c of raiz.pendientes) if (!raiz.separar(c)) break } }
-        GlassButton { visible: !!(Studio.oficio.vista.privado || {}).capitulos; text: qsTr("Copiar los capítulos del día")
-                      onClicked: { Studio.copiar(Studio.oficio.vista.privado.capitulos)
-                                   Studio.notify(qsTr("Copiados: pegalos en la descripción del video del día."), "ok") } }
+        GlassButton { visible: raiz.carpeta !== ""; text: qsTr("Abrir la carpeta"); onClicked: Qt.openUrlExternally(raiz.carpeta) }
         GlassButton { visible: raiz.cortador.ocupado; text: qsTr("Cancelar"); onClicked: raiz.cortador.cancelar() }
     }
     Flow {
@@ -77,6 +97,29 @@ Bloque {
                                     active: raiz.quienLoVe === modelData.v; activeColor: Theme.destacado; onClicked: raiz.quienLoVe = modelData.v }
         }
     }
+    // Los capítulos de cada video: el del vivo se cuenta desde que empezó la transmisión, y el de la grabación,
+    // desde que se empezó a grabar.
+    Repeater {
+        model: raiz.capitulos
+        delegate: RowLayout {
+            id: cap
+            required property var modelData
+            readonly property string cual: (modelData.de === "vivo" ? qsTr("Capítulos del vivo del %1") : qsTr("Capítulos de la grabación del %1")).arg(raiz.diaLargo(modelData.dia))
+                                           + (modelData.n > 1 ? " (" + modelData.n + ")" : "")
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            spacing: 8
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: cap.cual; color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
+                Text { visible: !cap.modelData.texto; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                       text: qsTr("Todavía no alcanzan: YouTube pide al menos tres, y hay %1.").arg(cap.modelData.marcas); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+            }
+            GlassButton { visible: !!cap.modelData.texto; compact: true; text: qsTr("Copiar"); Accessible.name: qsTr("Copiar: %1").arg(cap.cual)
+                          onClicked: { Studio.copiar(cap.modelData.texto); Studio.notify(qsTr("Copiados: pegalos en la descripción de ese video."), "ok") } }
+        }
+    }
     Repeater {
         model: raiz.charlas
         delegate: Rectangle {
@@ -85,7 +128,7 @@ Bloque {
             readonly property var t: raiz.trabajo(modelData.id)
             Layout.fillWidth: true
             implicitHeight: cuerpo.implicitHeight + 24
-            radius: 14
+            radius: Theme.redondeo(14)
             color: Theme.velo(0.04)
             border.color: Theme.glassBorder
             ColumnLayout {
@@ -125,8 +168,21 @@ Bloque {
                         onClicked: raiz.separar(una.modelData)
                     }
                 }
+                Text {
+                    visible: una.modelData.partida === true
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap
+                    text: qsTr("Quedó en dos grabaciones: este es el último pedazo. El primero está en la grabación anterior.")
+                    color: Theme.warn; font { family: Theme.font; pixelSize: 13 }
+                }
+                Text {
+                    visible: !una.modelData.publicarVideo
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap
+                    text: qsTr("No sale en la página: no dio permiso. Si lo da, marcalo en su ficha, en «Preparar».")
+                    color: Theme.warn; font { family: Theme.font; pixelSize: 13 }
+                }
                 TextField {
                     id: enlace
+                    visible: una.modelData.publicarVideo === true
                     Layout.fillWidth: true
                     text: una.modelData.video
                     placeholderText: qsTr("Pegá acá el enlace cuando lo subas: sale en la página")

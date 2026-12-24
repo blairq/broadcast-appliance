@@ -38,6 +38,10 @@
 #include "emision/BroadcastEngine.hpp"
 #include "emision/SalidaMotor.hpp"
 
+namespace ba::motor {
+struct Fuentes;
+}
+
 namespace ba::app {
 
 class EmisionSalidas {
@@ -79,6 +83,16 @@ class EmisionSalidas {
     /// El programa de la salida se pone en negro en `ms` (o sale de él): lo que sus
     /// transmisiones con retardo todavía no mandaron se tira (motor/Retardo.hpp).
     void tapar(const SalidaAire& salida, bool tapada, int ms);
+    /// Un subtítulo oculto adentro del video de lo que transmite la salida (la principal y sus
+    /// destinos extra; la señal limpia no lo lleva).
+    void subtitulo(const SalidaAire& salida, const std::string& texto, double segundos);
+
+    // --- Ocultar rostros --------------------------------------------------------------------
+    /// Lleva al motor y al hilo de salidas lo que tiene pedido la salida (BroadcastEngine::
+    /// cuidados_). Una transmisión que ya sale del programa limpio se corta y vuelve tapada.
+    void cuidar(const std::string& salida);
+    /// Cambió qué fuentes nunca llevan gente: a las salidas que ocultan rostros.
+    void cuidarSinCaras();
 
     // --- Grabación -------------------------------------------------------------------------
     bool startRecording(const RecordConfig& rec, const EncoderConfig& enc, const std::string& salida, AlResultado alTerminar);
@@ -139,6 +153,9 @@ class EmisionSalidas {
     nlohmann::json fotoDeSalida(const std::string& salida) const;
     /// Una transmisión de `s` con AAC a `kbps`: si es la más chica, se le cuenta al dueño (el techo).
     void anotarAac(SalidaEmision& s, int kbps);
+    /// Lo que lee una transmisión (`grabacion`: lo que se graba): el programa, o el tapado si está
+    /// pedido. "" o por qué no se puede: nunca el limpio en lugar del tapado.
+    std::string fuentesPublicas(const SalidaEmision& s, bool grabacion, const std::vector<int>& pistas, motor::Fuentes& f) const;
     std::string startStreamingYa(SalidaEmision& s, const StreamConfig& stream, const EncoderConfig& enc);
     std::string startExtraYa(SalidaEmision& s, const std::string& id, const std::string& server, const std::string& key,
                              const EncoderConfig& enc, const std::string& serverRespaldo);

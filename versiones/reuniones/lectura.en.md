@@ -1,4 +1,4 @@
-One link, one room, and it is recorded.
+One link to join, topics with their time, and the minutes written.
 Meetings with some people at the table and others at home, where everyone sees the same thing.
 
 In a hybrid meeting, those at home usually see a distant table and hear half of it. {{corto}} shows them who is
@@ -15,7 +15,9 @@ speaking, the document and the topic, and keeps the recording for whoever could 
 - **Have the minutes written when you finish.** The full version for everyone and each person's own part. The next
   meeting starts with what is still pending.
 - **Show the document, the group or whoever is speaking.** You switch with one click.
-- **Keep turns in order.** A speakers' list for when everyone wants to talk at once.
+- **Use the Bosch microphones on the table.** If your room has them, opening one brings up the name and the camera of
+  whoever is speaking, and you can always switch to manual. So far it is tested with simulated equipment.
+- **Keep turns in order.** Raised hands appear in order, and anyone who cannot talk writes in the chat.
 - **Keep the current topic in view.** The topic, until what time and what comes next, inside the picture, with the theme and
   text size you choose.
 - **Cover what must not be seen.** Computer notifications or a column of prices, by dragging over the picture.
@@ -36,9 +38,9 @@ speaking, the document and the topic, and keeps the recording for whoever could 
 | Template | When to use it |
 |---|---|
 | **Small meeting** | Up to ten people |
-| **Room and remote** | Some at the table, others at home |
-| **Board** | Topics, documents and minutes |
-| **Present to a client** | Your screen and your camera |
+| **Hybrid working meeting** | Some at the table, others at home |
+| **Board meeting** | Topics, documents and minutes |
+| **Client presentation** | Your screen and your camera |
 
 Your meetings appear on the start screen, ready to repeat. Six steps take you from the topics to the
 minutes: prepare, invite, test, show, meeting, finish.

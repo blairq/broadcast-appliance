@@ -112,9 +112,11 @@ bool valido(Campo t, const std::string& s) {
 
 fs::path archivoDe(const fs::path& carpetaEvento) { return carpetaEvento / "pagina.json"; }
 
-/// Si las reglas guardan algo con clave; se olvida al cambiar de carpeta (reservaConClave).
-std::optional<bool>& reservaRef() {
-    static std::optional<bool> r;
+/// Qué guardan las reglas con la clave: nada, claves enteras o solo partes del oficio.
+enum class Reserva { Nada, Entera, Parte };
+/// Se lee una vez y se olvida al cambiar de carpeta.
+std::optional<Reserva>& reservaRef() {
+    static std::optional<Reserva> r;
     return r;
 }
 
@@ -125,15 +127,40 @@ void setCarpetaPropia(const fs::path& dir) {
     reservaRef().reset();
 }
 
-bool reservaConClave() {
-    if (!reservaRef()) reservaRef() = !reglasPropias().value("con_clave", json::array()).empty();
+namespace {
+/// Una parte del oficio («oficio.datos.x»), y no una clave de arriba.
+bool esParte(const std::vector<std::string>& ruta) { return ruta.size() > 1 && ruta[0] == "oficio"; }
+bool soloPartes(const json& conClave) {
+    return !conClave.empty() &&
+           std::all_of(conClave.begin(), conClave.end(), [](const json& x) { return esParte(partir(x.get<std::string>())); });
+}
+Reserva reserva() {
+    if (!reservaRef()) {
+        const json c = reglasPropias().value("con_clave", json::array());
+        reservaRef() = soloPartes(c) ? Reserva::Parte : c.empty() ? Reserva::Nada : Reserva::Entera;
+    }
     return *reservaRef();
 }
+} // namespace
+
+bool reservaConClave() { return reserva() == Reserva::Entera; }
+bool sumaConClave() { return reserva() == Reserva::Parte; }
 fs::path carpetaPropia() { return carpetaRef(); }
 
 bool hayPaginaPropia() {
     std::error_code ec;
     return !carpetaRef().empty() && fs::is_regular_file(carpetaRef() / "portada.html", ec);
+}
+
+bool ocultaEnLaPagina(const std::string& ruta) {
+    std::string error;
+    const json r = reglasPropias(&error);
+    if (!error.empty()) return true;
+    const json ocultar = r.value("ocultar", json::array());
+    return std::any_of(ocultar.begin(), ocultar.end(), [&](const json& x) {
+        const std::string o = x.is_string() ? x.get<std::string>() : std::string();
+        return !o.empty() && (ruta == o || ruta.rfind(o + ".", 0) == 0);
+    });
 }
 
 json reglasPropias(std::string* error) {
@@ -158,20 +185,24 @@ Recorte recortar(const json& estado, const json& reglas, bool privada) {
     if (!reglas.is_object()) return r;
     for (const json& x : reglas.value("ocultar", json::array())) vaciar(r.publico, partir(x.get<std::string>()));
     // Lo reservado sale de lo que ya quedó sin lo oculto: con la clave tampoco se ve.
-    for (const json& x : reglas.value("con_clave", json::array())) {
-        const std::string clave = x.get<std::string>(); // siempre una clave de arriba («oficio»)
-        const auto it = r.publico.find(clave);
-        if (it == r.publico.end()) continue;
-        r.reservado[clave] = *it;
-        *it = vacioComo(*it);
+    const json conClave = reglas.value("con_clave", json::array());
+    r.parte = !privada && soloPartes(conClave);
+    const json entero = r.publico;
+    for (const json& x : conClave) {
+        std::vector<std::string> ruta = partir(x.get<std::string>());
+        if (!esParte(ruta)) ruta.resize(1); // de lo demás, entero: la sala mira si está la clave
+        if (!entero.is_object() || !entero.contains(ruta[0])) continue;
+        const json antes = r.publico[ruta[0]];
+        vaciar(r.publico, ruta);
+        if (ruta.size() == 1 || r.publico[ruta[0]] != antes) r.reservado[ruta[0]] = entero[ruta[0]];
     }
     if (privada && r.publico.is_object()) {
         // Lo que la sala y la página necesitan antes de tener la clave: no dice de qué evento se trata.
         static const std::set<std::string> kTecnico = {"estado", "idioma", "huso", "tema", "color", "barra", "pagina",
                                                        "aire", "version", "ahoraMs", "participacion", "inscripcion"};
         for (auto it = r.publico.begin(); it != r.publico.end(); ++it) {
-            if (kTecnico.count(it.key()) || r.reservado.contains(it.key())) continue;
-            r.reservado[it.key()] = it.value();
+            if (kTecnico.count(it.key())) continue;
+            if (!r.reservado.contains(it.key())) r.reservado[it.key()] = it.value();
             it.value() = vacioComo(it.value());
         }
         r.publico["privada"] = true;

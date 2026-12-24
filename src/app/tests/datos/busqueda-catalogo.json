@@ -2594,6 +2594,10 @@
    "consulta": "como van los destinos"
   },
   {
+   "herramienta": "ocultar_rostros",
+   "consulta": "que no se vean las caras de los chicos en youtube"
+  },
+  {
    "herramienta": "salida_editar",
    "consulta": "cambiar el color de la salida"
   },
@@ -2730,8 +2734,20 @@
    "consulta": "revocar el link de un integrante"
   },
   {
+   "herramienta": "sesion_accion",
+   "consulta": "cuarto intermedio o levantar la sesión del cuerpo"
+  },
+  {
+   "herramienta": "sesion_ver",
+   "consulta": "ver cómo va la sesión del cuerpo"
+  },
+  {
    "herramienta": "sesion_vistas",
    "consulta": "qué ven los remotos en celular"
+  },
+  {
+   "herramienta": "cuerpo_votacion",
+   "consulta": "proclamar la votación nominal del cuerpo"
   },
   {
    "herramienta": "sesion_votacion",
@@ -3464,6 +3480,30 @@
   {
    "herramienta": "youtube_videos",
    "consulta": "videos del canal de youtube"
+  },
+  {
+   "herramienta": "microfonos_asignar",
+   "consulta": "de quién es cada micrófono de la mesa"
+  },
+  {
+   "herramienta": "microfonos_conectar",
+   "consulta": "conectar los micrófonos bosch de la mesa por red"
+  },
+  {
+   "herramienta": "microfonos_estado",
+   "consulta": "cómo están los micrófonos de mesa y si el equipo está conectado"
+  },
+  {
+   "herramienta": "microfonos_palabra",
+   "consulta": "darle la palabra al que abrió el micrófono en la mesa"
+  },
+  {
+   "herramienta": "microfonos_probar",
+   "consulta": "probar los micrófonos de mesa sin salir al aire"
+  },
+  {
+   "herramienta": "microfonos_seguir",
+   "consulta": "que al abrirse un micrófono de la mesa ponga el nombre y la cámara"
   }
  ]
 }

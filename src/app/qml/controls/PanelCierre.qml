@@ -1,5 +1,5 @@
 // Terminar sin que salga una conversación: qué tocar y en qué orden. Cada punto se tilda solo cuando
-// de verdad pasó. Lo que se tapa acá lo destapa CelebracionEnCurso cuando ya no sale nada.
+// de verdad pasó. Tapa y destapa CelebracionEnCurso, también solo cuando ya no sale nada.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -12,13 +12,19 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar { }
 
+    readonly property Rutas rutas: Rutas { }
     readonly property var aire: Studio.aire
     readonly property bool sale: aire.transmitiendo || aire.reconnecting
     readonly property bool graba: aire.recording
-    readonly property bool tapada: !!Studio.salidas.placa.ftb
+    readonly property bool tapada: !!Studio.oficio && !!Studio.oficio.vista && !!Studio.oficio.vista.privado && Studio.oficio.vista.privado.tapado === true
     /// Hubo algo que terminar desde que se abrió el programa: antes de empezar no hay nada tildado.
     property bool hubo: false
     readonly property bool saleAlgo: sale || graba
+    /// El último archivo que se grabó de esta celebración.
+    readonly property string ultima: {
+        const t = Studio.oficio && Studio.oficio.vista && Studio.oficio.vista.privado ? Array.from(Studio.oficio.vista.privado.tramos || []) : []
+        return t.length > 0 ? t[t.length - 1].archivo : ""
+    }
     onSaleAlgoChanged: if (saleAlgo) hubo = true
     property string enlace: ""
     property bool eligiendo: false
@@ -27,8 +33,7 @@ Flickable {
     Component.onCompleted: { leer(); if (saleAlgo) hubo = true }
 
     function tapar(si) {
-        Studio.uiGuardar("celebracion.tapada", si)
-        Studio.salidas.ftbUi(si, 1200, "bajar")
+        if (Studio.oficio) Studio.oficio.hacer("tapar", { si: si, alTerminar: true, sinDeshacer: true })
     }
 
     component Paso: Rectangle {
@@ -68,18 +73,18 @@ Flickable {
         spacing: 8
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
-            text: pt.saleAlgo ? qsTr("Esperá a que termine el último canto") : pt.hubo ? qsTr("Ya no sale nada") : qsTr("Todavía no empezó")
+            text: pt.saleAlgo ? qsTr("Esperá a que termine el último canto") : pt.hubo || pt.ultima !== "" ? qsTr("Ya no sale nada") : qsTr("Todavía no empezó")
             color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.Bold }
         }
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
             text: pt.saleAlgo ? qsTr("La gente se queda conversando y los micrófonos siguen abiertos. Seguí este orden.")
-                  : pt.hubo ? qsTr("Podés apagar los micrófonos y las cámaras.") : qsTr("Cuando salgas en vivo o grabes, acá vas a ver cómo terminar.")
+                  : pt.hubo || pt.ultima !== "" ? qsTr("Podés apagar los micrófonos y las cámaras.") : qsTr("Cuando salgas en vivo o grabes, acá vas a ver cómo terminar.")
             color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
         }
         Paso {
             numero: 1; titulo: qsTr("Tapar la imagen y el sonido")
-            que: pt.tapada && pt.saleAlgo ? qsTr("En las casas ya no se ve ni se oye. Vuelve solo cuando termines todo.") : qsTr("Se van apagando de a poco. Nadie escucha lo que se habla después.")
+            que: pt.tapada && pt.saleAlgo ? qsTr("En las casas ya no se ve ni se oye. Vuelve solo cuando termines todo.") : qsTr("Nadie escucha lo que se habla después. Tampoco queda en la grabación.")
             hecho: pt.hubo && (pt.tapada || !pt.saleAlgo); toca: pt.saleAlgo && !pt.tapada
             boton: !pt.saleAlgo ? "" : pt.tapada ? qsTr("Volver a mostrar") : qsTr("Tapar")
             onTocado: pt.tapar(!pt.tapada)
@@ -102,26 +107,33 @@ Flickable {
             numero: 4; titulo: qsTr("Mirar la grabación")
             que: qsTr("Abrila y fijate que se vea y se oiga, al principio y al final.")
             toca: pt.hubo && !pt.saleAlgo
-            boton: Studio.historico && Studio.historico.enCurso ? qsTr("Abrir la carpeta") : ""
-            onTocado: Studio.historico.abrirCarpeta(Studio.historico.enCurso, "Grabaciones")
+            boton: !pt.graba && pt.ultima !== "" ? qsTr("Abrir la carpeta") : ""
+            onTocado: Qt.openUrlExternally(pt.rutas.url(pt.ultima.replace(/[\\/][^\\/]*$/, "")))
         }
         Paso {
-            visible: momentos.cortes.length > 0
             numero: 5; titulo: qsTr("Separar un momento para la familia")
-            que: qsTr("Los votos, el bautismo o un canto, en su propio video y con la misma calidad.")
-            boton: pt.graba ? "" : momentos.visible ? qsTr("Cerrar") : qsTr("Elegir el momento")
+            que: pt.graba ? qsTr("Se puede cuando termina la grabación.")
+                 : pt.ultima === "" ? qsTr("Hace falta una grabación de esta celebración: los momentos se anotan mientras se graba.")
+                 : qsTr("Una promesa, un bautismo o un canto, en su propio video y con la misma calidad.")
+            boton: pt.graba || pt.ultima === "" ? "" : momentos.visible ? qsTr("Cerrar") : qsTr("Elegir el momento")
             onTocado: pt.eligiendo = !pt.eligiendo
         }
         VideosDeMomentos {
             id: momentos
-            visible: pt.eligiendo && !pt.graba && cortes.length > 0
+            visible: pt.eligiendo && !pt.graba && pt.ultima !== ""
             Layout.fillWidth: true; Layout.leftMargin: 14; Layout.rightMargin: 14
         }
         Paso {
-            numero: momentos.cortes.length > 0 ? 6 : 5; titulo: qsTr("Mandar el enlace")
+            numero: 6; titulo: qsTr("Mandar el enlace")
             que: pt.enlace !== "" ? pt.enlace : qsTr("Esta celebración no tiene un vivo armado. Para la familia, mandá el archivo de la grabación.")
             boton: pt.enlace !== "" ? qsTr("Copiar el enlace") : ""
             onTocado: { Studio.copiar(pt.enlace); Studio.notify(qsTr("Enlace copiado"), "ok") }
         }
+        Paso {
+            visible: pantallas.deLaGente.length > 0
+            numero: 7; titulo: qsTr("Apagar el proyector")
+            que: qsTr("Antes de cerrar el programa: si no, en la pared se ve el escritorio de esta computadora.")
+        }
+        PantallasDeSala { id: pantallas }
     }
 }

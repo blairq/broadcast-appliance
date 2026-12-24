@@ -203,7 +203,10 @@ int main(int argc, char** argv) {
                 200,
                 {{"items", QJsonArray{QJsonObject{
                                {"id", "B1"},
-                               {"contentDetails", QJsonObject{{"boundStreamId", g.bound ? "S1" : ""}}}}}}});
+                               {"contentDetails", QJsonObject{{"boundStreamId", g.bound ? "S1" : ""},
+                                                              {"closedCaptionsType", "closedCaptionsHttpPost"}}}}}}});
+        if (path == "/api/liveBroadcasts" && method == "PUT")
+            return reply(200, QJsonDocument::fromJson(body).object());
         if (path == "/api/liveStreams" && method == "POST") return reply(200, {{"id", "S1"}});
         if (path == "/api/liveBroadcasts/bind") {
             g.bound = q.queryItemValue("streamId") == "S1";
@@ -380,6 +383,18 @@ int main(int argc, char** argv) {
               data["ingestion"].toObject()["url"] == "rtmp://a.rtmp.youtube.com/live2" && g.bound,
           "evento + stream vinculado + servidor y clave de ingesta");
 
+    const auto alCambiar = [&](const QJsonObject& cambios) {
+        done = false;
+        yt.updateBroadcast("B1", cambios, [&](bool o, const QJsonObject&, const QString&) {
+            done = true;
+            ok = o;
+        });
+        if (!waitFor([&] { return done; }) || !ok) return QString();
+        return QJsonDocument::fromJson(g.lastBody.toUtf8()).object()["contentDetails"].toObject()["closedCaptionsType"].toString();
+    };
+    CHECK(alCambiar({{"title", "Otro"}}) == "closedCaptionsHttpPost", "cambiar el titulo no apaga los subtitulos del evento");
+    CHECK(alCambiar({{"subtitulos", true}}) == "closedCaptionsEmbedded", "los subtitulos van dentro del video");
+
     // --- 7) subida ----------------------------------------------------------------------
     const QString file = dir.path() + "/video.mkv";
     {
@@ -443,6 +458,21 @@ int main(int argc, char** argv) {
         CHECK(res.status == 200 && res.body.find("youtube") != std::string::npos,
               "HTTPS real a Google con mbedtls y las raices del bundle");
         if (res.status != 200) std::printf("   https: %d %s\n", res.status, res.error.c_str());
+    }
+
+    {
+        const auto de = [](const char* tipo, QJsonObject sn) {
+            sn["type"] = tipo;
+            return YouTubeClient::mensajeDe({{"id", "x"}, {"snippet", sn}, {"authorDetails", QJsonObject{{"displayName", "Ana"}, {"channelId", "UC1"}}}});
+        };
+        const QJsonObject sc = de("superChatEvent", {{"displayMessage", "$5.00 from Ana: \"hola\""},
+                                                     {"superChatDetails", QJsonObject{{"amountDisplayString", "$5.00"}, {"userComment", "hola"}}}});
+        CHECK(sc.value("tipo") == "superchat" && sc.value("monto") == "$5.00" && sc.value("text") == "hola" && sc.value("cuenta") == "UC1", "un Super Chat");
+        const QJsonObject r = de("membershipGiftingEvent", {{"membershipGiftingDetails", QJsonObject{{"giftMembershipsCount", 5}}}});
+        CHECK(r.value("tipo") == "regalo" && r.value("cantidad") == 5, "membresías regaladas");
+        CHECK(de("newSponsorEvent", {{"displayMessage", "Ana se hizo miembro"}}).value("tipo") == "miembro", "miembro nuevo");
+        CHECK(de("textMessageEvent", {{"displayMessage", "hola"}}).value("tipo") == "", "un mensaje");
+        CHECK(de("pollEvent", {}).isEmpty(), "lo que no dice nada no es un mensaje");
     }
 
     if (g_failures == 0) {

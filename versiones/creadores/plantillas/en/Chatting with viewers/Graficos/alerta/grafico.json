@@ -1,0 +1,40 @@
+{
+  "nombre": "Alert",
+  "descripcion": "Who subscribed, gifted, raided or sent a Super Chat. It comes in and goes out by itself.",
+  "categoria": "From the template",
+  "ancho": 720,
+  "alto": 150,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "datos",
+      "titulo": "Data",
+      "tipo": "texto",
+      "porDefecto": ""
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#ff4d8d"
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Background",
+      "tipo": "color",
+      "porDefecto": "#101218"
+    },
+    {
+      "clave": "tinta",
+      "titulo": "Text",
+      "tipo": "color",
+      "porDefecto": "#ffffff"
+    },
+    {
+      "clave": "redondeo",
+      "titulo": "Corners",
+      "tipo": "texto",
+      "porDefecto": "14"
+    }
+  ]
+}

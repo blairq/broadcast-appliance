@@ -55,6 +55,7 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); }
 .momentos a:hover small { text-decoration: underline; text-underline-offset: 4px; }
 
 /* La noche: una línea de tiempo. */
+.nombres { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 0; margin: 0; list-style: none; font-weight: 700; overflow-wrap: anywhere; }
 .temas { max-width: 760px; }
 .temas li { position: relative; display: grid; grid-template-columns: 4.6em 1fr auto; gap: 0 28px; align-items: center; min-height: 52px; }
 .temas li::before { content: ""; position: absolute; left: calc(4.6em + 13px); top: 0; bottom: 0; width: 3px; background: var(--l); }

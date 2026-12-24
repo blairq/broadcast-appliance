@@ -68,7 +68,7 @@
             "operador"
           ],
           "pantalla": "Equipos",
-          "que": "Decir cómo se juega (el que pierde queda afuera, todos contra todos, o grupos y después llave), cuánto dura cada tiempo, a qué hora es el primer partido, cada cuánto y en cuántas canchas. En una llave, si es a ida y vuelta y si hay partido por el tercer puesto. Si se juega todos los sábados, «Una fecha por semana». El programa hace los cruces y los horarios, y evita que un equipo juegue dos seguidos.",
+          "que": "Decir cómo se juega (el que pierde queda afuera, todos contra todos, o grupos y después llave), cuánto dura cada tiempo, a qué hora es el primer partido, cada cuánto y en cuántas canchas. En una llave, si es a ida y vuelta y si hay partido por el tercer puesto. Si se juega todos los sábados, «Una fecha por semana». El programa hace los cruces y los horarios, y evita que un equipo juegue dos seguidos. Después todavía se puede sumar o sacar un equipo: los partidos se arman de nuevo con el mismo horario.",
           "toca": "El formato, la hora y «Armar los partidos». En una liga, abajo, los puntos y el desempate del reglamento.",
           "resultado": "Todos los partidos en orden, con su hora y su cancha, y la llave dibujada.",
           "comprueba": "En «Resultados» están todos los partidos y en «Llave» se ve el camino hasta la final. El delegado lo compara con su planilla."
@@ -81,7 +81,7 @@
             "organizador"
           ],
           "pantalla": "Trabajo",
-          "que": "Elegir los colores del árbol de resultados (los de la ventana, otro tema o los del club), si va de corrido o con la final en el medio, y si lleva escudos, horarios y tercer puesto. Vale para la escena y para la página, sin cargar nada dos veces.",
+          "que": "Elegir los colores del árbol de resultados (los de la ventana, otro tema o los del club), si va de corrido o con la final en el medio, y si lleva escudos, horarios y tercer puesto. Vale para la escena y para la página, sin cargar nada dos veces. Con 32 equipos o más, la escena pasa sola por partes, con los nombres enteros.",
           "toca": "«Llave» y «Cómo se ve». La muestra de al lado es lo que va a salir.",
           "resultado": "La llave con la cara del torneo, igual en la imagen, en la página y en la foto que se manda por WhatsApp.",
           "comprueba": "Los nombres se leen desde el fondo de la cancha, o en el celular con el brillo bajo."
@@ -95,7 +95,7 @@
           ],
           "pantalla": "Equipos",
           "que": "En divisiones menores, dejar apagados los nombres: el público ve «Nº 9» en la imagen y en la página. Prenderlos solo si las familias lo autorizaron.",
-          "toca": "«Preparar», «Equipos», y el botón de «¿Se muestran los nombres?».",
+          "toca": "«Preparar», «Equipos», y el primer botón, arriba de la lista de equipos.",
           "resultado": "Ningún nombre de un menor sale sin permiso.",
           "comprueba": "Se anota un gol de prueba, se mira la página en un teléfono y se deshace."
         },
@@ -166,6 +166,19 @@
           "comprueba": "En las escenas se ven los dos arcos y el celular está enchufado a un cargador."
         },
         {
+          "id": "caras",
+          "nombre": "Tapar las caras, si juegan menores",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Si juegan menores",
+          "que": "Solo si juegan chicos o alguien no dio permiso. Prender «Tapar las caras en la transmisión» y elegir qué cámara queda sin tapar: conviene la que muestra la cancha entera, de lejos. Las de cerca, la repetición y los festejos salen tapados. En la notebook se ve igual que siempre.",
+          "toca": "«Preparar», «Si juegan menores», el interruptor, y la cámara de la cancha entera en «Cámaras que no se tapan».",
+          "resultado": "El público ve el juego, con las caras tapadas en los planos de cerca.",
+          "comprueba": "En «Así se ve afuera», alguien se para frente a cada cámara de cerca, de frente y de costado, y sale tapado. No es infalible: las caras lejanas se le escapan. No reemplaza el permiso de las familias. La grabación queda sin tapar, salvo que se elija taparla también."
+        },
+        {
           "id": "relato",
           "nombre": "Probar el relato",
           "quien": [
@@ -198,10 +211,10 @@
             "operador"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Revisar que el vivo tildado sea el de hoy y grabar un minuto. Con datos móviles, compartir internet desde un celular que no sea el que filma.",
+          "que": "Revisar que el vivo tildado sea el de hoy y grabar un minuto. En ese minuto, tocar una vez la repetición: ya viene prendida. Con datos móviles, compartir internet desde un celular que no sea el que filma.",
           "toca": "«Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba.",
           "resultado": "Imagen, sonido y destino correctos antes de que llegue la gente.",
-          "comprueba": "La grabación se ve y se oye bien, y en la lista está tildado solo el vivo de hoy."
+          "comprueba": "La grabación se ve y se oye bien, la repetición salió y volvió sola, y en la lista está tildado solo el vivo de hoy."
         },
         {
           "id": "transmision_senal",
@@ -257,7 +270,7 @@
           "que": "Tocar «Gol» en el equipo que lo hizo. Quién lo hizo se puede decir después, tocando su número, o no decirse. Una tarjeta es igual: el color y el número.",
           "toca": "«Gol» del lado del equipo y, si se sabe, el número. Las tarjetas tienen su botón de color.",
           "resultado": "El marcador, la página y los goleadores al día.",
-          "comprueba": "El número cambió en la imagen que ve el público."
+          "comprueba": "El número cambió en la imagen que ve el público. Si el mismo jugador suma dos amarillas, el programa avisa: la roja la confirma el árbitro."
         },
         {
           "id": "otra_cancha",
@@ -267,9 +280,9 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "El partido que no se transmite también cuenta: cargar su resultado cuando avisan. No cambia el marcador del que está en pantalla.",
-          "toca": "«Resultados», el partido y los goles de cada equipo. En el celular es igual.",
-          "comprueba": "La tabla o la llave ya cuentan ese resultado.",
+          "que": "El partido que no se transmite también cuenta. Si hay otra persona en esa cancha, lo empieza y lo lleva desde su celular, y la página muestra los dos a la vez. Si no hay nadie, se carga el resultado cuando avisan. Nada de esto cambia el marcador del que está en pantalla.",
+          "toca": "«Resultados» y el partido: «Empieza en otra cancha», o los goles de cada equipo. En el celular, «Empieza ahora: llevarlo desde acá».",
+          "comprueba": "La página dice «También se juega», o la tabla y la llave ya cuentan ese resultado.",
           "resultado": "La tabla y la llave están completas, con todas las canchas."
         },
         {
@@ -279,10 +292,10 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Con la pelota parada, tocar una vez para preparar la jugada y otra para mostrarla. El mismo botón vuelve al partido.",
-          "toca": "«Repetición», «Mostrar la repetición» y «Volver al partido».",
+          "que": "Con la pelota parada, tocar una vez: sale la última jugada y, al terminar, la imagen vuelve sola al partido.",
+          "toca": "«Repetir la última jugada». Para cortar antes, «Volver al partido».",
           "resultado": "El gol se ve de nuevo.",
-          "comprueba": "Antes de que se reanude el juego, la imagen volvió a la cancha."
+          "comprueba": "La imagen volvió sola a la cancha antes de que se reanude el juego."
         },
         {
           "id": "entretiempo",
@@ -297,6 +310,19 @@
           "comprueba": "Pasaron todos los carteles y, al volver, la imagen es la cancha."
         },
         {
+          "id": "definicion",
+          "nombre": "Definir un empate en la llave",
+          "quien": [
+            "operador",
+            "arbitro"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Si empataron y uno tiene que pasar, el programa pregunta cómo se define. El tiempo extra son dos tiempos más, con su reloj. Los penales se anotan de a uno, y el programa avisa cuando la tanda ya está definida.",
+          "toca": "«Tiempo extra» o «Penales», a la derecha. En la tanda, «Gol» o «Erró» en cada tiro.",
+          "resultado": "La imagen y la página muestran la tanda tiro a tiro.",
+          "comprueba": "El programa dice «Ya está definido» y el árbitro está de acuerdo."
+        },
+        {
           "id": "final",
           "nombre": "Terminar y confirmar el resultado",
           "quien": [
@@ -304,8 +330,8 @@
             "arbitro"
           ],
           "pantalla": "Trabajo",
-          "que": "Con el pitazo final, terminar el partido y leer el resultado al árbitro antes de aceptar. Si empataron en una llave, los penales se cargan ahí mismo, a la derecha.",
-          "toca": "El botón grande, «Terminar el partido», y confirmar. Con penales, «Sí, terminó».",
+          "que": "Con el pitazo final, terminar el partido y leer el resultado al árbitro antes de aceptar.",
+          "toca": "El botón grande, «Terminar el partido», y confirmar.",
           "resultado": "El resultado oficial, la tabla recalculada y el ganador ya puesto en la ronda siguiente.",
           "comprueba": "En «Resultados» el partido quedó con su número y en «Llave» el ganador avanzó."
         },
@@ -360,7 +386,7 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "El árbitro anula un gol, se tocó el equipo equivocado o la liga avisa de un error a la noche.",
-          "que": "Si fue recién, deshacer. Si el partido ya terminó, abrirlo en los resultados y corregirlo: la tabla y la llave se rehacen solas.",
+          "que": "Si fue recién, deshacer: el botón dice qué deshace. Si después se cargó otra cosa, el «−» del equipo le saca solo su último gol. Si el partido ya terminó, abrirlo en los resultados y corregirlo: la tabla y la llave se rehacen solas.",
           "toca": "«Deshacer lo último», o «Resultados», el partido y «Corregir el resultado».",
           "resultado": "El resultado que dice la planilla del árbitro.",
           "comprueba": "El marcador y la llave coinciden con la planilla."
@@ -393,6 +419,20 @@
           "comprueba": "El partido dice «Suspendido» en la página y el botón grande ofrece el siguiente."
         },
         {
+          "id": "retiro",
+          "nombre": "Se baja un equipo",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Equipos",
+          "que": "Si todavía no se jugó nada, sacarlo: los partidos se arman de nuevo. Si el torneo ya empezó, marcar que se retiró: lo que no jugó queda para los rivales y lo jugado no se toca. Si faltaba terminar los grupos, a la llave pasa el que sigue en su grupo. Lo decide el delegado, y se puede volver atrás.",
+          "toca": "«Preparar», «Equipos», «Números» en ese equipo, y «Sacar del torneo» o «Se retiró».",
+          "resultado": "Nadie espera un partido que no se va a jugar.",
+          "comprueba": "En «Resultados» esos partidos dicen «Se retiró» y el rival avanzó en la llave o sumó en la tabla.",
+          "cuando": "Un club avisa que no llega, o se va antes de terminar."
+        },
+        {
           "id": "lesion",
           "nombre": "Se lastima un jugador",
           "quien": [
@@ -417,6 +457,19 @@
           "toca": "Nada al principio. Si dura, la placa «Dificultades técnicas» en «Salir en vivo».",
           "resultado": "El vivo vuelve en el mismo enlace y el partido queda entero en la grabación.",
           "comprueba": "El botón vuelve a rojo y en el teléfono se ve otra vez."
+        },
+        {
+          "id": "tapada",
+          "nombre": "Salió todo tapado",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Si juegan menores",
+          "cuando": "Se están tapando las caras y afuera la imagen se ve tapada entera.",
+          "que": "El programa no puede mirar la imagen, y ante la duda tapa todo. Suele volver solo. Si no vuelve, pasar a la cámara de la cancha entera, que no se tapa, y seguir el partido con ella.",
+          "toca": "La cámara de la cancha entera. Después, «Preparar», «Si juegan menores», que dice el motivo.",
+          "resultado": "El partido se vuelve a ver, sin mostrar caras de cerca.",
+          "comprueba": "En «Así se ve afuera» se ve la cancha y el aviso amarillo ya no está."
         },
         {
           "id": "celular",
@@ -512,7 +565,7 @@
             "operador"
           ],
           "pantalla": "Terminar",
-          "que": "Sacar de la grabación un archivo por partido, con el nombre de los equipos. No vuelve a comprimir, así que tarda poco, y la grabación entera no se toca. En inferiores, el archivo se le da al club, que decide con las familias.",
+          "que": "Sacar de la grabación un archivo por partido, con el nombre de los equipos. No vuelve a comprimir, así que tarda poco, y la grabación entera no se toca. En inferiores, el archivo se le da al club, que decide con las familias. Si las caras se taparon solo en la transmisión, estos videos las muestran: se pasan con permiso.",
           "toca": "«Preparar», «Terminar» y «Separar los videos». Después, «Abrir la carpeta».",
           "resultado": "Una carpeta con un video por partido.",
           "comprueba": "Se abre uno: empieza con el partido y termina con el saludo. Si un partido no aparece, en ese momento no se estaba grabando."

@@ -63,10 +63,22 @@
             "secretaria"
           ],
           "pantalla": "Integrantes",
-          "que": "La primera vez, pegar la planilla con nombre, bloque y banca, y decir cuántos hacen falta para sesionar y con qué mayoría se aprueba, según el reglamento. Después queda: solo se corrige si cambia alguien.",
-          "toca": "«Cargar integrantes…» e «Importar planilla…». Al lado, «Quórum» y «Mayoría de siempre».",
+          "que": "La primera vez, sacar los de ejemplo con «Empezar con los nuestros» y pegar la planilla con nombre, bloque y banca. Decir cuántos hacen falta para sesionar y con qué mayoría se aprueba, según el reglamento. Después queda: solo se corrige si cambia alguien.",
+          "toca": "«Empezar con los nuestros», «Importar planilla…», y al lado, «Quórum» y «Mayoría de siempre».",
           "resultado": "La sala dibujada como es, con el quórum calculado sobre todos los que tienen banca.",
           "comprueba": "Debajo se lee cuántos son y cuántos hacen falta. Nadie figura sin banca, salvo quien no vota."
+        },
+        {
+          "id": "sala",
+          "nombre": "Dibujar la sala como es",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Integrantes",
+          "que": "Elegir la forma que más se parece: hemiciclo, herradura, enfrentadas, filas o mesa. Todas las bancas se acomodan solas, y después se arrastra la que no esté en su lugar. Queda para todas las sesiones.",
+          "toca": "La forma, y «Mover las bancas» para arrastrarlas. En «Trabajo», lo mismo desde «Sala». O pedirle al asistente «Poné las bancas en herradura».",
+          "resultado": "La mesa, el tablero de la votación y la página muestran la misma sala.",
+          "comprueba": "Pararse en la presidencia: la primera banca de la izquierda es la misma en la pantalla."
         },
         {
           "id": "orden",
@@ -105,16 +117,40 @@
           "comprueba": "Tocar dos bancas de punta a punta: la cámara encuadra a cada una."
         },
         {
+          "id": "microfonos_mesa",
+          "nombre": "Preparar los micrófonos de la mesa",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Integrantes",
+          "que": "Solo si la sala tiene micrófonos Bosch con botón; si no, saltearlo. Conectar el equipo, decir de quién es cada micrófono y qué cámara lo toma, y elegir qué pasa cuando alguien abre el suyo: nada, un aviso, o que tenga la palabra solo. Las bancas ya están: falta decir qué micrófono es el de cada una. La dirección del equipo la sabe quien lo instaló. Sin el equipo cerca se puede practicar con uno de ejemplo.",
+          "toca": "«Micrófonos de la mesa»: «Conectar los micrófonos…». Después, el nombre de cada persona y el botón de su micrófono, y «Probar».",
+          "resultado": "Al abrir su micrófono, quien habla aparece con su nombre y su cámara. En reserva, en el cuarto intermedio o con una placa puesta, un micrófono abierto no cambia nada de lo que se ve.",
+          "comprueba": "Con «Probar» puesto, cada uno aprieta su botón: aparece su nombre y dice qué haría, sin cambiar lo que se ve."
+        },
+        {
           "id": "subtitulos",
           "nombre": "Dejar listos los subtítulos",
           "quien": [
             "prensa"
           ],
           "pantalla": "Integrantes",
-          "que": "Bajar una vez lo que hace falta para escuchar, elegir el sonido de la sala y prenderlos. Los nombres de los integrantes se escriben como en su lista.",
-          "toca": "«Subtítulos»: «Bajar lo que hace falta» y «Prender los subtítulos».",
-          "resultado": "Lo que se dice sale escrito en el vivo y queda en un archivo para quien toma nota.",
-          "comprueba": "Decir el nombre de un integrante: abajo aparece bien escrito."
+          "que": "Bajar una vez lo que hace falta para escuchar, elegir el sonido de la sala y prenderlos antes de salir en vivo: si no, YouTube puede no mostrarlos. Lo que se dice queda escrito en un archivo y sale en el vivo. La dirección que da YouTube Studio hace falta solo si el botón CC no aparece, y es una por transmisión.",
+          "toca": "«Subtítulos»: «Bajar lo que hace falta», el sonido y «Prender los subtítulos».",
+          "resultado": "Quien mira el vivo prende los subtítulos con el botón CC. Lo que se dice queda en un archivo para quien toma nota. En sesión reservada no se escribe ni sale nada.",
+          "comprueba": "Decir el nombre de un integrante: abajo aparece bien escrito, y dice «Salen en el vivo». Ya en vivo, prender CC desde un celular."
+        },
+        {
+          "id": "direccion_fija",
+          "nombre": "Dejar fija la dirección de internet",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Terminar",
+          "que": "Elegir una dirección propia antes de mandar el primer enlace o imprimir el primer código. Sin eso, el enlace de afuera se corta a la hora y el siguiente es otro.",
+          "toca": "«Avanzado…», Configuración, «Acceso desde internet»: cargar la cuenta de Pinggy y elegir la dirección.",
+          "resultado": "El enlace que se manda hoy es el mismo el día del evento.",
+          "comprueba": "Cerrar y volver a abrir el programa: el enlace es el mismo y se abre en un teléfono sin el wifi del lugar. La página se ve mientras el programa esté abierto."
         },
         {
           "id": "pagina",
@@ -187,10 +223,10 @@
             "secretaria"
           ],
           "pantalla": "Trabajo",
-          "que": "Con dos o tres personas haciendo de integrantes: abrir, dar la palabra, votar, empatar y desempatar, pasar a cuarto intermedio y levantar. Sin transmitir, o con un vivo «No listado». Al final, dejar todo en cero.",
-          "toca": "El botón grande de arriba, paso a paso. Para terminar, «Levantar la sesión» y «Preparar otra sesión».",
+          "que": "Marcar antes que es un ensayo: la página no cuenta nada, ni quién está ni qué se votó. Con dos o tres personas haciendo de integrantes: abrir, dar la palabra, votar, empatar y desempatar, pasar a cuarto intermedio y levantar. Sin transmitir, o con un vivo «No listado».",
+          "toca": "«Es un ensayo», en «La sesión», y después el botón grande, paso a paso. Al final, «Levantar la sesión» y «Terminar el ensayo».",
           "resultado": "Cada uno sabe qué botón le toca y no quedan votos de prueba.",
-          "comprueba": "Los puntos vuelven a estar pendientes y nadie figura presente. En la página no queda ningún resultado. No tocar «Publicar lo decidido» en un ensayo."
+          "comprueba": "Con el ensayo en marcha, la página abierta en un teléfono sigue igual. Al terminarlo, los puntos vuelven a estar pendientes y nadie figura presente."
         }
       ]
     },
@@ -229,7 +265,7 @@
             "prensa"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Entre 10 y 15 minutos antes, empezar a transmitir con la placa «La sesión está por comenzar». Los micrófonos quedan cerrados: esta placa tapa la imagen, no el sonido, y en la sala ya se conversa.",
+          "que": "Entre 10 y 15 minutos antes, empezar a transmitir con la placa «La sesión está por comenzar». Esta placa tapa la imagen y también el sonido: en la sala ya se conversa. Igual conviene dejar los micrófonos cerrados.",
           "toca": "«Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal».",
           "resultado": "Quien entra al enlace sabe que está en el lugar correcto.",
           "comprueba": "El destino dice «en vivo» y «recibe la señal». En el teléfono se ve la placa y no se oye nada: llega con unos segundos de atraso."
@@ -244,7 +280,7 @@
           ],
           "pantalla": "Acreditar",
           "que": "Marcar a cada integrante cuando se sienta en su banca y dejar pasar a los que participan a distancia, después de verlos en cámara. La hora queda en el acta.",
-          "toca": "La banca de cada uno en «Quién está». A distancia, «Dejar pasar».",
+          "toca": "La banca de cada uno en «Quién está». A distancia, «Dejar pasar» en «Esperan para entrar».",
           "resultado": "El quórum se calcula solo, con la hora en que se alcanzó.",
           "comprueba": "El número de presentes es el que se cuenta a simple vista en la sala, más los conectados."
         },
@@ -275,7 +311,7 @@
             "presidencia"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Cuando la presidencia hace sonar la campana, poner la escena de la sala, abrir los micrófonos y sacar la placa. Grabar también: es la copia oficial del cuerpo.",
+          "que": "Cuando la presidencia hace sonar la campana, poner la escena de la sala, abrir los micrófonos y sacar la placa. Grabar también: es la copia oficial del cuerpo. En cuarto intermedio y en reserva este botón no destapa: lo hace solo la mesa.",
           "toca": "«Salir en vivo» y «Empezar de verdad».",
           "resultado": "La apertura se ve y se oye completa, y queda grabada.",
           "comprueba": "El botón de arriba cuenta el tiempo en rojo y dice que graba. En el teléfono, con auriculares, se oye a la presidencia."
@@ -315,10 +351,10 @@
             "prensa"
           ],
           "pantalla": "Trabajo",
-          "que": "El integrante la pide desde su banca o su celular. La presidencia la concede y recién ahí se pone al aire, con su nombre, su bloque y su tiempo.",
-          "toca": "El que sigue en «Piden la palabra», «Darle la palabra a…». Si la pidió de viva voz, antes «Anotar a alguien…». «+1 min» si la presidencia lo extiende, y al final «Terminar».",
+          "que": "El integrante la pide desde su banca o su celular. La presidencia la concede, al primero o a cualquiera de la lista, y recién ahí sale al aire con su nombre, su bloque y su tiempo.",
+          "toca": "«Darle la palabra a…» para el que sigue, o «Hablar» en el renglón de otro; «▲» lo sube en la lista. Si la pidió de viva voz, antes «Anotar a alguien…». «+1 min» si la presidencia lo extiende, y al final «Terminar».",
           "resultado": "Habla uno por vez, con el tiempo del reglamento, igual para todos.",
-          "comprueba": "El rótulo es el de quien habla, y el reloj empezó con él."
+          "comprueba": "Arriba, «Se ve» cambió a su escena. El rótulo es el de quien habla, y el reloj empezó con él."
         },
         {
           "id": "votar_abrir",
@@ -329,9 +365,9 @@
           ],
           "pantalla": "Trabajo",
           "que": "Cuando la presidencia lo pone a votación, elegir cómo se vota (nominal, a mano alzada o secreta) y qué mayoría pide. El texto que se escribe es el que va al acta.",
-          "toca": "«Poner a votación…» en el punto, y «Abrir la votación».",
+          "toca": "«Poner a votación el punto…» y «Abrir la votación». Una moción va con «Votar una moción…», sin punto.",
           "resultado": "La votación abierta, con la mayoría a la vista antes del primer voto.",
-          "comprueba": "La mayoría es la que dice el reglamento para ese asunto. Una moción sin expediente va con «Votar una moción»."
+          "comprueba": "La mayoría es la que dice el reglamento para ese asunto. «El resultado es del punto…» dice el punto correcto, o «de una moción»."
         },
         {
           "id": "votar",
@@ -342,10 +378,10 @@
             "secretaria"
           ],
           "pantalla": "Trabajo",
-          "que": "En la nominal, cargar el voto que dice cada uno al ser nombrado; quien está a distancia vota desde su celular. A mano alzada o secreta, cargar los totales.",
+          "que": "En la nominal, cargar el voto que dice cada uno al ser nombrado; quien está a distancia vota desde su celular. A mano alzada o secreta, cargar los totales. En una secreta, quien está a distancia no puede votar: avisarlo antes.",
           "toca": "«A favor», «En contra», «Se abstiene» o «No vota» en cada banca. Con el teclado, 1, 2, 3 y 4.",
           "resultado": "Un voto por cada presente, sin que falte ni sobre ninguno.",
-          "comprueba": "Dice «Están todos. Se puede proclamar.». Leer en voz alta los votos cargados antes de seguir."
+          "comprueba": "Arriba se lee qué mayoría hace falta y, con todos los votos, «Alcanza» o «No alcanza». Leer los votos en voz alta antes de seguir."
         },
         {
           "id": "tablero",
@@ -355,8 +391,8 @@
             "secretaria"
           ],
           "pantalla": "Trabajo",
-          "que": "Con la votación abierta, poner el tablero en lo que se ve. Hasta que se proclama muestra cuántos votaron, no qué votaron; al proclamar aparecen los votos y el resultado. De una votación secreta muestra solo los totales, y en una sesión reservada no se ofrece. Los colores y la forma se eligen una vez, en «Avanzado…», «Rótulos».",
-          "toca": "«Mostrar el tablero», abajo de las bancas. Después, «Volver a la sala».",
+          "que": "Con la votación abierta, poner el tablero en lo que se ve: dibuja la sala como es. Hasta que se proclama muestra cuántos votaron, no qué votaron; al proclamar aparecen los votos y el resultado. De una votación secreta muestra solo los totales, y en una sesión reservada no se ofrece.",
+          "toca": "«Mostrar el tablero», abajo de las bancas. «⋯» cambia la forma y los colores. Después, «Volver a la sala».",
           "resultado": "Quien mira desde afuera entiende qué se vota y cómo salió.",
           "comprueba": "El tablero dice el asunto y la mayoría que hace falta. Después de proclamar, se lo deja unos segundos y se vuelve a la sala."
         },
@@ -368,7 +404,7 @@
             "secretaria"
           ],
           "pantalla": "Trabajo",
-          "que": "La presidencia lee el resultado. Cuando lo proclama, se confirma, y ahí sale en la pantalla y en la página. Antes no se publica nada.",
+          "que": "La presidencia lee el resultado. La pregunta dice cómo va a quedar, aprobado o rechazado: si no es lo que ella dijo, no confirmar. Al confirmar sale en la pantalla y en la página. Antes no se publica nada.",
           "toca": "«Proclamar» y confirmar.",
           "resultado": "El resultado oficial del punto, con cómo votó cada banca.",
           "comprueba": "Los tres números son los que leyó la presidencia. En la página aparece «Aprobado» o «Rechazado» con esos números."
@@ -392,10 +428,10 @@
             "taquigrafia"
           ],
           "pantalla": "Sesionar",
-          "que": "Anotar lo que no queda en ningún botón: aclaraciones, inserciones y quién interrumpe. Las horas de apertura, votos y entradas ya se registran solas.",
-          "toca": "«Uso de la palabra», para saber quién habla y desde cuándo.",
+          "que": "Anotar lo que no queda en ningún botón: aclaraciones, inserciones y quién interrumpe. Cada nota se guarda con su hora, el punto y quien hablaba, y va al acta. Las horas de apertura, votos y entradas ya se registran solas.",
+          "toca": "«Anotar…», en «La sesión». Para saber quién habla y desde cuándo, «Uso de la palabra».",
           "resultado": "Notas cortas, porque los números ya están.",
-          "comprueba": "Cada inserción pedida tiene el nombre de quien la pidió y el punto."
+          "comprueba": "El borrador del acta trae la nota con su hora. En reserva, la nota no va al acta pública."
         },
         {
           "id": "publico",
@@ -439,8 +475,8 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "La presidencia dispone un cuarto intermedio.",
-          "que": "Registrar la pausa con su duración. Sale una placa con la hora de vuelta y se corta el sonido, así no se oye lo que se conversa en la sala. La transmisión sigue. A la vuelta, contar de nuevo los presentes.",
-          "toca": "«Cuarto intermedio» y los minutos. Para volver, «Reanudar».",
+          "que": "Registrar la pausa con su duración. Sale una placa con la hora de vuelta, se corta el sonido y la transcripción se frena, así no queda lo que se conversa en la sala. La transmisión sigue. A la vuelta, contar de nuevo los presentes.",
+          "toca": "«Cuarto intermedio» y los minutos. Si se alarga, «Cambiar la hora de vuelta». Para volver, «Reanudar»; si se sigue otro día, «Levantar sin reanudar».",
           "resultado": "Una pausa sin micrófonos abiertos, con las dos horas en el acta.",
           "comprueba": "En el teléfono se ve la placa y no se oye nada. Al volver, dice «Hay quórum» antes de reanudar."
         },
@@ -454,10 +490,10 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "El cuerpo vota tratar un tema en reserva: una sanción, datos de salud, un juicio.",
-          "que": "Escribir el motivo que da el reglamento. Se tapan y se callan todas las salidas, y se frenan la grabación, la transcripción y los subtítulos. Sacar de la sala a quien no corresponde y apagar los celulares que transmiten: eso el programa no lo ve.",
-          "toca": "«Pasar a reservada», el motivo, y confirmar. Para volver, «Volver a pública».",
+          "que": "Un toque y ya no sale nada: se tapan y se callan todas las salidas, y se frenan la grabación, la transcripción y los subtítulos. El motivo se escribe después. Sacar de la sala a quien no corresponde y apagar los celulares que transmiten: eso el programa no lo ve.",
+          "toca": "«Pasar a reservada», y después el motivo. Para volver, «Volver a pública» y contestar si el punto se sigue tratando a la vista de todos.",
           "resultado": "No sale ni queda guardado nada de lo que se dice.",
-          "comprueba": "El cartel dice que no sale nada, y en la página el punto no figura como tratado. En el teléfono, placa y silencio. El botón de grabar no cuenta."
+          "comprueba": "El cartel dice que no sale nada; si se pone rojo, algo quedó destapado. En el teléfono, placa y silencio. En la página y en el acta, el punto figura solo como tratado en reserva."
         },
         {
           "id": "sin_quorum",
@@ -468,8 +504,8 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "Un integrante se levanta y no vuelve, o a la hora convocada no alcanzan.",
-          "que": "Marcar a quien se retira. La presidencia llama a los que faltan o levanta la sesión. No se puede abrir una votación sin quórum, salvo que el reglamento lo permita y se escriba el motivo.",
-          "toca": "La banca de quien se fue, en la sala.",
+          "que": "Marcar a quien se retira. La presidencia llama a los que faltan o levanta la sesión. Sin quórum no se abre una votación ni se proclama, salvo que el reglamento lo permita y se escriba el motivo.",
+          "toca": "La banca de quien se fue, dos toques: el segundo confirma.",
           "resultado": "La hora exacta en que se perdió, en el acta.",
           "comprueba": "Dice «Falta quórum» y cuántos hacen falta, y es lo que se cuenta en la sala."
         },
@@ -496,8 +532,8 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "Un integrante dice que votó otra cosa, o los números no dan.",
-          "que": "Antes de proclamar, tocar la opción correcta en esa banca. Si ya se proclamó, avisarle a la presidencia, anular el resultado con su motivo y votar de nuevo. Nunca se borra: en el acta quedan los dos.",
-          "toca": "La banca y el voto correcto. Ya proclamado, «Anular el resultado».",
+          "que": "Antes de proclamar, tocar la opción correcta en esa banca. Si ya se proclamó, avisarle a la presidencia, anular ese resultado con su motivo y votarlo de nuevo con los votos cargados, cambiando solo la banca que estaba mal. Nunca se borra: en el acta quedan los dos.",
+          "toca": "La banca y el voto correcto. Ya proclamado, «Resultados», «Anular…» y «Votar de nuevo con los votos cargados».",
           "resultado": "El resultado correcto, y el error explicado.",
           "comprueba": "La página deja de mostrar el resultado anulado y muestra el nuevo."
         },
@@ -525,10 +561,10 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "Visita una escuela, o alguien del público pide no salir.",
-          "que": "Preguntar al docente o a quien acompaña qué personas no pueden salir. Usar las cámaras que toman solo las bancas y dejar afuera al público mientras estén.",
-          "toca": "La escena que muestra solo las bancas o la presidencia.",
-          "resultado": "Nadie que no quiera, o no pueda, sale en la transmisión ni queda grabado.",
-          "comprueba": "En «Lo que se ve» no hay caras del público. Repetirlo en cada cambio de escena."
+          "que": "Preguntar al docente o a quien acompaña qué personas no pueden salir. Lo más seguro es usar las cámaras que toman solo las bancas. Si el público igual entra en cuadro, tapar las caras: antes de salir en vivo, para no cortar después, y dejando sin tapar las cámaras que toman solo a quienes sesionan.",
+          "toca": "La escena que muestra solo las bancas o la presidencia. Para tapar, «Preparar», «Las caras del público»: «Tapar las caras en la transmisión» y, en «Cámaras que no se tapan», las de las bancas. También está en «Salir en vivo».",
+          "resultado": "Quien no quiere, o no puede, no sale en la transmisión. La grabación queda sin tapar, salvo que se prenda «Taparlas también en la grabación».",
+          "comprueba": "En «Así se ve afuera», las caras del público están tapadas y las de quienes sesionan se ven. No es infalible: se le puede escapar una cara lejana, de costado o cortada por el borde. Repetirlo en cada cambio de escena."
         },
         {
           "id": "sobre_tablas",
@@ -541,7 +577,7 @@
           "pantalla": "Trabajo",
           "cuando": "Alguien pide tratar un asunto que no está en la convocatoria.",
           "que": "El integrante pide tratarlo sobre tablas. Primero se vota la moción, con la mayoría que pide el reglamento. Si se aprueba, se agrega al final de la lista.",
-          "toca": "«Votar una moción». Después, «Agregar sobre tablas».",
+          "toca": "«Votar una moción…». Después, «Agregar sobre tablas».",
           "resultado": "El tema nuevo entra con su votación previa registrada.",
           "comprueba": "Figura en el orden del día y en la página, con quién lo presentó."
         },
@@ -572,6 +608,19 @@
           "toca": "El programa y, si hace falta, «Salir en vivo» con el mismo vivo.",
           "resultado": "Se retoma en el mismo punto, sin votar de nuevo.",
           "comprueba": "Los votos en pantalla son los que se tomaron. Si alguno no coincide con el papel, corregirlo antes de proclamar."
+        },
+        {
+          "id": "microfonos_fallan",
+          "nombre": "Los micrófonos de la mesa muestran a otro, o se desconectan",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Aparece quien no habla, o se avisa que se cortó la conexión con los micrófonos.",
+          "que": "Pasar a mano y elegir a quien habla. El sonido de la sala no depende del programa: sigue aunque se corte la conexión.",
+          "toca": "Arriba de lo que se ve: «Pasar a mano», y el nombre de quien habla. La cámara, en «Escenas».",
+          "resultado": "Lo que se ve lo decide una persona hasta que se vuelva a elegir otra cosa en «Micrófonos de la mesa».",
+          "comprueba": "Se abre otro micrófono y nada cambia solo."
         }
       ]
     },
@@ -587,8 +636,8 @@
             "secretaria"
           ],
           "pantalla": "Trabajo",
-          "que": "Cuando la presidencia la levanta, registrarlo. La transmisión sigue hasta que la corta Prensa: primero se despide.",
-          "toca": "«Levantar la sesión» y «Sí, la levantó».",
+          "que": "Cuando la presidencia la levanta, registrarlo. La transmisión sigue hasta que la corta Prensa: primero se despide. Si fue sin querer, se reabre donde estaba.",
+          "toca": "«Levantar la sesión» y «Sí, la levantó». Para deshacerlo, «Reabrir la sesión».",
           "resultado": "La hora de cierre en el acta.",
           "comprueba": "El cartel dice «Sesión levantada». Los puntos sin tratar quedan así para la próxima."
         },
@@ -619,8 +668,8 @@
             "presidencia"
           ],
           "pantalla": "Terminar",
-          "que": "Generar el borrador, que ya trae presentes, horas, puntos, votos y anulaciones. Controlarlo contra las notas, completar lo que falta y pasarlo a la firma.",
-          "toca": "La plantilla en «Informe de la sesión», «Actualizar la vista» y «Generar PDF».",
+          "que": "Generar el borrador, que ya trae presentes y ausentes, horas, puntos, cada voto, desempates, anulaciones y notas. Controlarlo contra lo anotado, completar lo que falta y pasarlo a la firma.",
+          "toca": "La plantilla en «Acta de la sesión», «Actualizar la vista» y «Generar PDF».",
           "resultado": "El acta lista para firmar el mismo día.",
           "comprueba": "Cada votación del acta coincide con la proclamada: a favor, en contra, abstenciones y ausentes suman los integrantes."
         },
@@ -655,7 +704,7 @@
             "secretaria"
           ],
           "pantalla": "Terminar",
-          "que": "Con el acta controlada, publicarlo. Cada expediente queda en el buscador de la página con su resultado, cómo votó cada banca y su minuto del video, también cuando haya otras sesiones. Sumar el acta firmada a los documentos.",
+          "que": "Con el acta controlada, publicarlo. Cada expediente queda en el buscador de la página con su resultado, cómo votó cada banca, sus documentos públicos y su minuto del video, también cuando haya otras sesiones. Sumar el acta firmada a los documentos.",
           "toca": "«Publicar lo decidido». Para el acta, «Agregar documentos…».",
           "resultado": "Lo decidido se encuentra por calle, tema o número, todo el año.",
           "comprueba": "En un teléfono, buscar una calle: aparece el expediente con «Aprobado» o «Rechazado» y el día."
@@ -680,7 +729,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Guardar el acta firmada y abrir la próxima. Lo que quedó sin tratar pasa solo a su orden del día.",
-          "toca": "«Preparar otra sesión» y «La próxima, con lo que quedó sin tratar». Después de un ensayo, «Fue un ensayo».",
+          "toca": "«Preparar otra sesión» y «La próxima, con lo que quedó sin tratar».",
           "resultado": "La mesa lista, con los integrantes cargados y los temas pendientes.",
           "comprueba": "La asistencia está en cero, están los puntos que faltaban y lo publicado sigue en la página."
         }

@@ -1,5 +1,6 @@
 // src/app/oficio/Oficio.cpp — ver Oficio.hpp
 #include "oficio/Oficio.hpp"
+#include "oficio/Vuelta.hpp"
 
 #include "i18n/I18nTexto.hpp"
 #include "persist/Escritor.hpp"
@@ -7,6 +8,8 @@
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
+#include <iterator>
+#include <optional>
 #include <sstream>
 
 namespace ba::app::oficio {
@@ -37,24 +40,141 @@ std::string hacer(const Oficio& o, json& d, const std::string& accion, const jso
 }
 
 std::string Mesa::hacer(const std::string& accion, const json& a, const Momento& m) {
-    if (accion == "deshacer") {
-        if (antes_.empty()) return ba::i18n::traducir("oficio", "No hay nada para deshacer.");
-        d_ = std::move(antes_.back());
-        antes_.pop_back();
+    if (accion == "deshacer") return deshacer(a.is_object() ? entero(a, "paso") : 0, m);
+    const json antes = d_;
+    const std::string e = oficio::hacer(*o_, d_, accion, a, m);
+    if (!e.empty()) return e;
+    if (a.is_object() && logico(a, "sinVuelta")) {
+        pasos_.clear();
+        return e;
+    }
+    if (antes == d_) return e;
+    const bool solo = a.is_object() && logico(a, "sinDeshacer");
+    std::string que = solo || o_->dice == nullptr ? std::string() : o_->dice(accion, a, antes, d_);
+    if (!solo && que.empty()) que = deQueHabla(antes, d_);
+    anotar({siguiente_++, accion, std::move(que), m.ahoraMs, json::diff(d_, antes), solo});
+    return e;
+}
+
+void Mesa::anotar(Paso p) {
+    // Lo que la ventana hace sola, seguido, es un solo paso.
+    if (p.solo && !pasos_.empty() && pasos_.back().solo) {
+        const json antes = d_.patch(p.vuelta).patch(pasos_.back().vuelta);
+        pasos_.back().vuelta = json::diff(d_, antes);
+        return;
+    }
+    pasos_.push_back(std::move(p));
+    if (pasos_.size() > 60) pasos_.erase(pasos_.begin());
+}
+
+const Mesa::Paso* Mesa::ultimo() const {
+    const auto it = std::find_if(pasos_.rbegin(), pasos_.rend(), [](const Paso& p) { return !p.solo; });
+    return it != pasos_.rend() ? &*it : nullptr;
+}
+
+bool Mesa::puedeDeshacer(const Momento& m) const {
+    if (ultimo() == nullptr) return false;
+    if (o_->noVuelve == nullptr) return true;
+    json antes = d_;
+    for (auto it = pasos_.rbegin(); it != pasos_.rend(); ++it) {
+        antes = antes.patch(it->vuelta);
+        if (!it->solo) break;
+    }
+    return noVuelve(antes, m).empty();
+}
+
+std::string Mesa::deshacer(int id, const Momento& m) {
+    const Paso* u = ultimo();
+    if (u == nullptr) return ba::i18n::traducir("oficio", "No hay nada para deshacer.");
+    const bool elUltimo = id <= 0 || id == u->id;
+    const auto cual = std::find_if(pasos_.begin(), pasos_.end(), [&](const Paso& p) { return !p.solo && p.id == (elUltimo ? u->id : id); });
+    if (cual == pasos_.end()) return ba::i18n::traducir("oficio", "Eso ya no se puede deshacer.");
+    // De ahora para atrás, hasta el documento que dejó ese paso.
+    std::vector<json> estados{d_}; // el de ahora, el de un paso antes…
+    for (auto it = pasos_.end(); it != cual;)
+        estados.push_back(estados.back().patch((--it)->vuelta));
+    const json &antes = estados.back(), &despues = estados[estados.size() - 2];
+    std::optional<json> queda = sinEsePaso(d_, antes, despues);
+    if (!queda) {
+        if (!elUltimo) return ba::i18n::traducir("oficio", "Después cambiaste algo de lo mismo: deshacé primero eso.");
+        if (const std::string e = noVuelve(antes, m); !e.empty()) return e;
+        // Lo único que se hizo después lo hizo la ventana sola: se va con eso.
+        d_ = json(antes);
+        pasos_.erase(cual, pasos_.end());
         return {};
     }
-    json antes = d_;
-    std::string e = oficio::hacer(*o_, d_, accion, a, m);
-    if (!e.empty() || antes == d_ || logico(a, "sinDeshacer")) return e;
-    antes_.push_back(std::move(antes));
-    if (antes_.size() > 30) antes_.erase(antes_.begin());
-    return e;
+    if (const std::string e = noVuelve(*queda, m); !e.empty()) return e;
+    // Los pasos que siguen, contados desde un documento sin ese: si alguno no se puede contar así, se
+    // olvida lo de más atrás.
+    std::vector<Paso> quedan(pasos_.begin(), cual);
+    std::vector<Paso> nuevos;
+    json hasta = *queda;
+    std::size_t n = 0;
+    for (auto it = pasos_.end(); --it != cual; ++n) {
+        const std::optional<json> previo = sinEsePaso(hasta, estados[n + 1], estados[n]);
+        if (!previo) {
+            quedan.clear();
+            break;
+        }
+        Paso p = *it;
+        p.vuelta = json::diff(hasta, *previo);
+        nuevos.push_back(std::move(p));
+        hasta = *previo;
+    }
+    if (!quedan.empty() && hasta != antes) quedan.clear();
+    quedan.insert(quedan.end(), std::make_move_iterator(nuevos.rbegin()), std::make_move_iterator(nuevos.rend()));
+    pasos_ = std::move(quedan);
+    d_ = std::move(*queda);
+    return {};
+}
+
+json Mesa::pasos(std::size_t hasta) const {
+    json l = json::array();
+    for (auto it = pasos_.rbegin(); it != pasos_.rend() && l.size() < hasta; ++it)
+        if (!it->solo) l.push_back({{"id", it->id}, {"accion", it->accion}, {"que", it->que}, {"ms", it->ms}});
+    return l;
 }
 
 json Mesa::vista(const Momento& m) const {
     json v = o_->vista(d_, m);
-    v["privado"]["puedeDeshacer"] = puedeDeshacer();
+    v["privado"]["puedeDeshacer"] = puedeDeshacer(m);
+    v["privado"]["pasos"] = puedeDeshacer(m) ? pasos() : json::array();
     return v;
+}
+
+namespace {
+std::string huella(const json& d) {
+    // FNV-1a de 64 bits: solo dice si el documento es el mismo, no protege nada.
+    std::uint64_t h = 1469598103934665603ULL;
+    for (const char c : d.dump(-1, ' ', false, json::error_handler_t::replace))
+        h = (h ^ static_cast<unsigned char>(c)) * 1099511628211ULL;
+    return std::to_string(h);
+}
+constexpr std::int64_t kPasosValenMs = 12LL * 3600 * 1000;
+} // namespace
+
+json Mesa::paraGuardar() const {
+    json l = json::array();
+    for (const Paso& p : pasos_)
+        l.push_back({{"accion", p.accion}, {"que", p.que}, {"ms", p.ms}, {"vuelta", p.vuelta}, {"solo", p.solo}});
+    return {{"tipo", o_->tipo}, {"huella", huella(d_)}, {"pasos", std::move(l)}};
+}
+
+void Mesa::retomar(const json& g, std::int64_t ahoraMs) {
+    pasos_.clear();
+    if (!g.is_object() || texto(g, "tipo") != o_->tipo || texto(g, "huella") != huella(d_)) return;
+    try {
+        for (const json& p : g.at("pasos"))
+            pasos_.push_back({siguiente_++, texto(p, "accion"), texto(p, "que"), p.at("ms").get<std::int64_t>(), p.at("vuelta"), logico(p, "solo")});
+        // Que se puedan recorrer de verdad, y sin los viejos.
+        json d = d_;
+        std::size_t valen = 0;
+        for (auto it = pasos_.rbegin(); it != pasos_.rend() && ahoraMs - it->ms < kPasosValenMs; ++it, ++valen)
+            d = d.patch(it->vuelta);
+        pasos_.erase(pasos_.begin(), pasos_.end() - static_cast<std::ptrdiff_t>(valen));
+    } catch (const json::exception&) {
+        pasos_.clear();
+    }
 }
 
 std::filesystem::path Mesa::guardarArchivo(const std::filesystem::path& carpeta, const std::string& cual,

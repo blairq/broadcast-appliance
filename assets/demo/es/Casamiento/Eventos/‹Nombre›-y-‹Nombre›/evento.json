@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b504-g",
+   "id": "b503-g",
    "nombre": "Antes de empezar",
    "nota": "",
    "cues": [
     {
-     "id": "c502-g",
+     "id": "c501-g",
      "tipo": "escena",
      "texto": "Placa de espera con la hora de inicio",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c503-g",
+     "id": "c502-g",
      "tipo": "espera",
      "texto": "Confirmá que está todo listo para empezar",
      "datos": {},
@@ -33,12 +33,12 @@
    ]
   },
   {
-   "id": "b508-g",
+   "id": "b507-g",
    "nombre": "Entrada",
    "nota": "",
    "cues": [
     {
-     "id": "c505-g",
+     "id": "c504-g",
      "tipo": "escena",
      "texto": "Al aire: Entrada",
      "datos": {
@@ -48,7 +48,7 @@
      "automatico": false
     },
     {
-     "id": "c506-g",
+     "id": "c505-g",
      "tipo": "grafico",
      "texto": "Placa: ‹Nombre› y ‹Nombre›",
      "datos": {
@@ -64,7 +64,7 @@
      "automatico": false
     },
     {
-     "id": "c507-g",
+     "id": "c506-g",
      "tipo": "nota",
      "texto": "Música de entrada (cargala en Medios)",
      "datos": {},
@@ -74,12 +74,12 @@
    ]
   },
   {
-   "id": "b512-g",
+   "id": "b511-g",
    "nombre": "Ceremonia",
    "nota": "",
    "cues": [
     {
-     "id": "c509-g",
+     "id": "c508-g",
      "tipo": "escena",
      "texto": "Al aire: Al frente",
      "datos": {
@@ -89,7 +89,7 @@
      "automatico": false
     },
     {
-     "id": "c510-g",
+     "id": "c509-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Quien celebra›",
      "datos": {
@@ -106,7 +106,7 @@
      "automatico": false
     },
     {
-     "id": "c511-g",
+     "id": "c510-g",
      "tipo": "nota",
      "texto": "Bienvenida y lecturas",
      "datos": {},
@@ -116,12 +116,12 @@
    ]
   },
   {
-   "id": "b515-g",
+   "id": "b514-g",
    "nombre": "Votos y anillos",
    "nota": "",
    "cues": [
     {
-     "id": "c513-g",
+     "id": "c512-g",
      "tipo": "escena",
      "texto": "Al aire: Al frente",
      "datos": {
@@ -131,7 +131,7 @@
      "automatico": false
     },
     {
-     "id": "c514-g",
+     "id": "c513-g",
      "tipo": "nota",
      "texto": "Votos y anillos: no cambies de cámara en este momento",
      "datos": {},
@@ -141,12 +141,12 @@
    ]
   },
   {
-   "id": "b518-g",
+   "id": "b517-g",
    "nombre": "Saludos de lejos",
    "nota": "",
    "cues": [
     {
-     "id": "c516-g",
+     "id": "c515-g",
      "tipo": "escena",
      "texto": "Al aire: Familia lejos",
      "datos": {
@@ -156,7 +156,7 @@
      "automatico": false
     },
     {
-     "id": "c517-g",
+     "id": "c516-g",
      "tipo": "nota",
      "texto": "Quienes no pudieron venir",
      "datos": {},
@@ -166,12 +166,12 @@
    ]
   },
   {
-   "id": "b522-g",
+   "id": "b521-g",
    "nombre": "Salida",
    "nota": "",
    "cues": [
     {
-     "id": "c519-g",
+     "id": "c518-g",
      "tipo": "escena",
      "texto": "Al aire: Entrada",
      "datos": {
@@ -181,7 +181,7 @@
      "automatico": false
     },
     {
-     "id": "c520-g",
+     "id": "c519-g",
      "tipo": "nota",
      "texto": "Música de salida",
      "datos": {},
@@ -189,7 +189,7 @@
      "automatico": false
     },
     {
-     "id": "c521-g",
+     "id": "c520-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {

@@ -1,0 +1,70 @@
+{
+  "nombre": "Mural de egresados",
+  "versiones": ["actos"],
+  "categoria": "Actos",
+  "descripcion": "Los nombres de quienes ya recibieron su diploma, a pantalla completa. Se llena solo con la lista del acto.",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionEntradaMs": 650,
+  "cambio": {
+    "duracion": 700
+  },
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Título",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Arriba de los nombres. Vacío, el del curso elegido."
+    },
+    {
+      "clave": "tema",
+      "titulo": "Tema",
+      "tipo": "texto",
+      "porDefecto": "patio",
+      "ayuda": "patio, otono, primavera o gala."
+    },
+    {
+      "clave": "quienes",
+      "titulo": "Quiénes",
+      "tipo": "texto",
+      "porDefecto": "nombrados",
+      "ayuda": "nombrados: se van sumando. todos: los que faltan, apagados hasta que termina la entrega."
+    },
+    {
+      "clave": "columnas",
+      "titulo": "Columnas",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "0 = las que hagan falta. Si no entran todos, pasa solo de hoja en hoja."
+    },
+    {
+      "clave": "grupo",
+      "titulo": "Curso",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Vacío, todos."
+    },
+    {
+      "clave": "personas",
+      "titulo": "Personas",
+      "tipo": "texto",
+      "porDefecto": "[]",
+      "ayuda": "Lo escribe la lista del acto: no hace falta tocarlo."
+    },
+    {
+      "clave": "termino",
+      "titulo": "Terminó la entrega",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo escribe la lista del acto: si = todos encendidos."
+    },
+    {
+      "clave": "actual",
+      "titulo": "Quién se ve ahora",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo escribe la lista del acto."
+    }
+  ]
+}

@@ -5,7 +5,7 @@
   "paquete": "OurWorship",
   "repositorio": "broadcast-appliance/ourworship",
   "interfaz": "Iglesias",
-  "excluir": ["agentes", "asamblea", "atencion", "historico", "multiview", "personas", "plugins", "pruebas", "publico", "totems", "twitch"],
+  "excluir": ["agentes", "asamblea", "atencion", "historico", "microfonos", "multiview", "personas", "pruebas", "publico", "totems", "twitch"],
   "asistente": "elegir",
   "plantillas": ["ceremonia", "culto", "misa", "casamiento"]
 }

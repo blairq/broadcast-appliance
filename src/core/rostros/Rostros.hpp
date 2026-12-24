@@ -69,8 +69,13 @@ class Motor {
     Motor& operator=(const Motor&) = delete;
 
     /// :param carpetaModelos: donde están `yunet.onnx` y `sface.onnx`.
-    bool abrir(const std::string& carpetaModelos);
+    /// :param soloDetectar: no carga el modelo que reconoce (ocultar caras no necesita saber de quién son).
+    bool abrir(const std::string& carpetaModelos, bool soloDetectar = false);
     bool abierto() const;
+    /// Los otros dos modelos, a pedido y una vez (con `abrir(…, true)` no se cargan). false y el
+    /// motivo en error() si no están.
+    bool abrirDescriptor(const std::string& carpetaModelos);
+    bool abrirEdad(const std::string& carpetaModelos);
     const std::string& error() const;
 
     /// Las caras que hay en un cuadro BGRA (ancho*4 bytes por fila).
@@ -85,9 +90,18 @@ class Motor {
     /// y un cuadro sin caras sigue dando cero.
     std::vector<Cara> detectar(const std::uint8_t* bgra, int ancho, int alto,
                                float minConfianza = 0.7f) const;
+    /// La última llamada a `detectar` falló: «no hay caras» no quiere decir eso (ver error()).
+    bool falloAlDetectar() const;
 
     /// El vector de 128 números de UNA cara ya detectada. Vacío si falla.
     std::vector<float> describir(const std::uint8_t* bgra, int ancho, int alto, const Cara& cara) const;
+
+    /// La probabilidad (0..1) de que esta cara sea de alguien de menos de `edad` años; 1 si no se pudo.
+    ///
+    /// ES LA PEOR DE SIETE. El modelo (third_party/edad-dlib) le da veintipico a un chico según cómo
+    /// caiga el recorte: con correrlo un 4 % pasa de 0,95 a 0. Se mira la cara con siete recortes apenas
+    /// distintos y vale el que más joven la ve. Un adulto da casi cero en los siete.
+    float deMenos(int edad, const std::uint8_t* bgra, int ancho, int alto, const Cara& cara) const;
 
    private:
     struct Impl;

@@ -232,6 +232,9 @@
   }
 
   window.BACanal = {
+    /// El número de cuatro cifras de una superficie, para reconocerla de lejos: la ventana calcula el
+    /// mismo con el mismo id (PantallasViewModel::numeroDe).
+    numero: (id) => String(1000 + Array.from(id).reduce((a, x) => (a * 31 + x.codePointAt(0)) >>> 0, 7) % 9000),
     abrir(op) {
       const tipo = op.tipo || "pantalla";
       // `idClave`: dos páginas del mismo tipo en el mismo aparato (el control y la
@@ -288,7 +291,7 @@
       });
       // Al volver de estar escondida, avisa enseguida en vez de esperar.
       document.addEventListener("visibilitychange", () => { if (!document.hidden) late(); });
-      return { late, mandar: c.mandar, conectado: c.listo, cerrar: c.cerrar };
+      return { id, late, mandar: c.mandar, conectado: c.listo, cerrar: c.cerrar };
     },
   };
 })();

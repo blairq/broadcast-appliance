@@ -2,7 +2,7 @@
   "id": "recortes",
   "nombre": "Recortes verticales",
   "descripcion": "Corta un video vertical (1080 × 1920) de cada momento marcado mientras se transmitía, con lo grabado en esta computadora. No sube nada.",
-  "version": "1.0",
+  "version": "1.1",
   "principal": "plugin.py",
   "dependencias": [],
   "herramientas": ["operator_message"],
