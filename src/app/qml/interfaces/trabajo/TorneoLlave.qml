@@ -1,7 +1,7 @@
 // El árbol del torneo: una columna por ronda, cada partido unido con el que sigue y el campeón al final. Se
 // acomoda al lugar que haya. El partido que se juega late en rojo; tocar uno no hace nada: se cargan en
-// «Resultados». «Mostrar al público» lo pone en la imagen. Si la plantilla no trae la escena (la de un partido
-// suelto), se ofrece agregarla: sale con el aspecto elegido en «Cómo se ve», que el oficio le escribe.
+// «Resultados». «Mostrar al público» lo pone en la imagen; si la plantilla no trae la escena, se ofrece
+// agregarla (TorneoAlPublico.qml), con el aspecto elegido en «Cómo se ve».
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -13,7 +13,6 @@ Bloque {
     TorneoDatos { id: d }
     readonly property var rondas: d.rondas
     readonly property int filas: rondas.length > 0 ? Math.max(1, Array.from(rondas[0].partidos).length) : 1
-    readonly property string escena: d.escena("llave")
     /// Eligiendo cómo se ve para el público (TorneoArbol.qml).
     property bool eligiendo: false
 
@@ -27,18 +26,7 @@ Bloque {
         Layout.fillWidth: true
         Text { Layout.fillWidth: true; elide: Text.ElideRight; text: d.t ? d.t.nombre : ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
         GlassButton { active: raiz.eligiendo; activeColor: Theme.destacado; text: raiz.eligiendo ? qsTr("Volver a la llave") : qsTr("Cómo se ve"); onClicked: raiz.eligiendo = !raiz.eligiendo }
-        GlassButton {
-            visible: raiz.escena !== ""
-            active: Studio.currentScene === raiz.escena; activeColor: Theme.live
-            text: active ? qsTr("La ve el público") : qsTr("Mostrar al público")
-            onClicked: Studio.escenas.takeScene(raiz.escena)
-        }
-        GlassButton {
-            visible: raiz.escena === "" && raiz.rondas.length > 0
-            text: qsTr("Agregar la escena de la llave")
-            ToolTip.visible: hovered; ToolTip.text: qsTr("Esta plantilla no la trae. Se agrega una escena «Llave» con el aspecto de «Cómo se ve», y después se muestra desde acá.")
-            onClicked: { Studio.escenas.crearConGrafico(qsTr("Llave"), "llave"); Studio.notify(qsTr("Se agregó la escena «Llave». Ya se puede mostrar al público."), "ok") }
-        }
+        TorneoAlPublico { datos: d; cual: "llave" }
     }
 
     Loader {

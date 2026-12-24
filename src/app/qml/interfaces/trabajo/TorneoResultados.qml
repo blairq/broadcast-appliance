@@ -27,6 +27,8 @@ Bloque {
         Layout.fillWidth: true
         spacing: 8
         Text { Layout.fillWidth: true; elide: Text.ElideRight; text: d.t ? d.t.nombre : ""; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
+        // El fixture: los partidos del día, con su hora.
+        TorneoAlPublico { datos: d; cual: "fixture" }
         GlassButton { text: qsTr("Copiar el enlace"); visible: raiz.enlace !== ""; onClicked: raiz.copiar(raiz.enlace, qsTr("Enlace copiado: pegalo en WhatsApp.")) }
         GlassButton { text: qsTr("QR"); visible: raiz.enlace !== ""; onClicked: Studio.mostrarQr(raiz.enlace, d.t.nombre, "", "verde") }
         GlassButton { active: true; activeColor: Theme.destacado; enabled: d.jugados > 0
