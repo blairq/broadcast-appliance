@@ -54,7 +54,7 @@ Bloque {
                                : qsTr("No se está grabando. Los videos de esta clase quedan en su carpeta, en esta computadora.")
                 boton: graba ? qsTr("Dejar de grabar") : ""
                 principal: true
-                onTocado: Studio.emision.toggleRecording()
+                onTocado: ApplicationWindow.window.pedirGrabar()
             }
             Tarea {
                 titulo: qsTr("Para el que faltó")

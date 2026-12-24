@@ -59,6 +59,7 @@ Guiada {
         izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],
         titulos: { Momentos: qsTr("La celebración"), Letras: qsTr("Letras y lecturas") },
         empezar: qsTr("Empezar la celebración"), seguir: qsTr("Siguiente"), principal: pasarLetras,
+        teclas: ["Space", "Right", "PgDown"], // la letra se pasa con un pasador
         pedido: qsTr("Cambiá la primera lectura por la que te pego")
     })
     pasos: [

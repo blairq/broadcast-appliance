@@ -20,7 +20,9 @@ Bloque {
 
     Vacio {
         visible: raiz.linea.escaleta.length === 0
-        texto: qsTr("Todavía no hay guion. Pedíselo al asistente o armalo en «Preparar».")
+        readonly property var trabajo: ApplicationWindow.window && ApplicationWindow.window.trabajo || ({})
+        texto: trabajo.sinMomentos || (Studio.modulos.prendidos.asistente ? qsTr("Todavía no hay momentos. Cargalos en «Preparar» o pedíselos al asistente.")
+                                                                          : qsTr("Todavía no hay momentos. Cargalos en «Preparar»."))
     }
     Item { visible: !raiz.tira && lista.count === 0; Layout.fillHeight: true } // el aviso, arriba
     ListView {

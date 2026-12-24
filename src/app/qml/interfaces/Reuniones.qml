@@ -22,8 +22,7 @@ Guiada {
                  hace: () => terminar() }
     }
     /// Se pregunta antes de grabar: los de la sala no tienen otra forma de enterarse.
-    function pedirGrabar() {
-        if (Studio.aire.recording) { Studio.emision.toggleRecording(); return }
+    function empezarAGrabar() {
         confirm({
             title: qsTr("¿Ya les avisaste que se graba?"),
             text: qsTr("Preguntá si alguien no quiere. A los que entraron por el enlace les aparece solo; a los de la sala, no."),
