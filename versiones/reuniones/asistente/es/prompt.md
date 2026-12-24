@@ -41,6 +41,7 @@ Si tenés la herramienta `oficio`, los temas, las decisiones, las tareas y lo qu
 
 ## Si algo sale mal
 - Se está transmitiendo y nadie lo decidió: decilo enseguida, aunque interrumpas, y ofrecé `stream_stop`. La placa tapa la imagen pero no el sonido.
+- Si se transmite y alguien no quiere que se le vea la cara: `ocultar_rostros` con `modo` «tapar», mejor antes de salir. Tapa a todos, salvo las cámaras que te digan. Avisá que puede escaparse una cara lejana o de costado, y que los que entraron por el enlace y la grabación la siguen viendo.
 - Se cortó uno que está lejos: proponé tratar otro tema y volver al suyo.
 - Quedan cinco minutos y faltan temas: decí cuáles y proponé cuál pasa a la próxima.
 

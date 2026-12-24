@@ -1,4 +1,4 @@
-// Las clases guardadas: abrir una, repetirla para otro curso o borrarla. Todo sale de
+// Las clases guardadas: abrir una, armar la próxima del mismo curso, repetirla para otro, cambiarle el nombre o borrarla. Todo sale de
 // Studio.configuraciones; las plantillas, para empezar una nueva, están en el inicio.
 import QtQuick
 import QtQuick.Controls
@@ -12,7 +12,23 @@ Bloque {
     readonly property var ventana: Window.window
     property string copiar: "" ///< la clase de la que se está escribiendo el nombre de la copia
     property bool mismaLista: false
+    property bool siguiente: false ///< la copia es la próxima clase del mismo curso, no la misma para otro
+    property string renombrar: ""
+    property string mas: "" ///< la que tiene a la vista los demás botones
     readonly property var copia: cf.copia || ({})
+    /// Las que tienen lo escrito en el buscador; la abierta y las más nuevas, primero.
+    readonly property var clases: Array.from(cf.lista || []).filter(c => buscar.text.trim() === "" || plano(c.nombre).includes(plano(buscar.text)))
+        .sort((a, b) => (b.activa === true) - (a.activa === true) || (b.creada_ms || 0) - (a.creada_ms || 0))
+    function plano(t) { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() }
+    /// «Biología 3B 22/12»: el nombre de la próxima, con la fecha de hoy en lugar de la que tenía.
+    function proxima(nombre) {
+        const base = nombre.replace(/\s*[-–(]?\s*\d{1,2}[\/.\-]\d{1,2}([\/.\-]\d{2,4})?\)?\s*$/, "").trim() || nombre
+        return base + " " + Qt.formatDate(new Date(), "d-M")
+    }
+    function copiarla(clase, laSiguiente) {
+        renombrar = ""; siguiente = laSiguiente; mismaLista = laSiguiente
+        copiar = clase.nombre
+    }
 
     function abrir(clase) {
         ventana.confirm({ title: qsTr("¿Abrir «%1»?").arg(clase.nombre),
@@ -34,18 +50,29 @@ Bloque {
         text: qsTr("Copiando «%1»…").arg(raiz.copia.nombre || "") + (raiz.copia.total > 0 ? " " + Math.min(100, Math.round(100 * raiz.copia.hechos / raiz.copia.total)) + " %" : "")
         color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
     }
+    TextField {
+        id: buscar
+        visible: (raiz.cf.lista || []).length > 6 || text !== ""
+        Layout.fillWidth: true
+        implicitHeight: 38; leftPadding: 12; rightPadding: 12
+        color: Theme.text; placeholderTextColor: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+        background: Rectangle { radius: Theme.redondeo(12); color: Theme.hueco(0.3); border.color: buscar.activeFocus ? Theme.accent : Theme.glassBorder }
+        placeholderText: qsTr("Buscar una clase")
+        Accessible.name: placeholderText
+    }
     ListView {
         id: lista
         Layout.fillWidth: true; Layout.fillHeight: true
         Layout.minimumHeight: 200
         clip: true
         spacing: 8
-        model: raiz.cf.lista
+        model: raiz.clases
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {}
         delegate: Rectangle {
             id: fila
             required property var modelData
+            readonly property bool abierto: raiz.mas === modelData.nombre
             readonly property bool copiando: raiz.copiar === modelData.nombre
             width: lista.width
             height: cuerpo.implicitHeight + 22
@@ -63,12 +90,26 @@ Bloque {
                               fila.modelData.bytes_grabaciones > 0 ? qsTr("%1 de videos").arg(Theme.tamano(fila.modelData.bytes_grabaciones)) : ""].filter(x => x !== "").join(" · ")
                        visible: text !== ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
                 Flow {
-                    visible: !fila.copiando
+                    visible: !fila.copiando && raiz.renombrar !== fila.modelData.nombre
                     Layout.fillWidth: true
                     spacing: 6
                     GlassButton { compact: true; letra: 13; visible: !fila.modelData.activa; active: true; text: qsTr("Abrir"); onClicked: raiz.abrir(fila.modelData) }
-                    GlassButton { compact: true; letra: 13; text: qsTr("Repetir para otro curso"); onClicked: { raiz.copiar = fila.modelData.nombre; raiz.mismaLista = false; nombre.text = qsTr("%1 (otro curso)").arg(fila.modelData.nombre); nombre.forceActiveFocus(); nombre.selectAll() } }
-                    GlassButton { compact: true; letra: 13; visible: !fila.modelData.activa; text: qsTr("Borrar"); onClicked: raiz.borrar(fila.modelData) }
+                    GlassButton { compact: true; letra: 13; text: qsTr("Armar la próxima"); onClicked: { raiz.copiarla(fila.modelData, true); nombre.empezar(raiz.proxima(fila.modelData.nombre)) } }
+                    GlassButton { compact: true; letra: 13; visible: fila.abierto; text: qsTr("Repetir para otro curso"); onClicked: { raiz.copiarla(fila.modelData, false); nombre.empezar(qsTr("%1 (otro curso)").arg(fila.modelData.nombre)) } }
+                    GlassButton { compact: true; letra: 13; visible: fila.abierto && !fila.modelData.activa; text: qsTr("Cambiar el nombre"); onClicked: { raiz.copiar = ""; raiz.renombrar = fila.modelData.nombre; otro.text = fila.modelData.nombre; otro.forceActiveFocus(); otro.selectAll() } }
+                    GlassButton { compact: true; letra: 13; visible: fila.abierto && !fila.modelData.activa; text: qsTr("Borrar"); onClicked: raiz.borrar(fila.modelData) }
+                    GlassButton { compact: true; letra: 13; visible: !fila.abierto; text: "⋯"; Accessible.name: qsTr("Más para «%1»").arg(fila.modelData.nombre); onClicked: raiz.mas = fila.modelData.nombre }
+                }
+                RowLayout {
+                    visible: raiz.renombrar === fila.modelData.nombre
+                    Layout.fillWidth: true
+                    spacing: 6
+                    TextField { id: otro; Layout.fillWidth: true; implicitHeight: 38; leftPadding: 12; color: Theme.text; font { family: Theme.font; pixelSize: 15 }
+                                background: Rectangle { radius: Theme.redondeo(12); color: Theme.hueco(0.3); border.color: otro.activeFocus ? Theme.accent : Theme.glassBorder }
+                                Accessible.name: qsTr("El nombre nuevo")
+                                onAccepted: { const de = fila.modelData.nombre, a = text.trim(); raiz.renombrar = ""; if (a !== "" && a !== de) raiz.cf.renombrarUi(de, a) } }
+                    GlassButton { compact: true; letra: 13; active: true; text: qsTr("Guardar"); onClicked: otro.accepted() }
+                    GlassButton { compact: true; letra: 13; text: qsTr("Cancelar"); onClicked: raiz.renombrar = "" }
                 }
                 ColumnLayout {
                     visible: fila.copiando
@@ -76,6 +117,7 @@ Bloque {
                     spacing: 6
                     TextField {
                         id: nombre
+                        function empezar(t) { text = t; forceActiveFocus(); selectAll() }
                         Layout.fillWidth: true
                         color: Theme.text; font { family: Theme.font; pixelSize: 15 }
                         background: Rectangle { radius: Theme.redondeo(12); color: Theme.hueco(0.3); border.color: nombre.activeFocus ? Theme.accent : Theme.glassBorder }
@@ -84,8 +126,10 @@ Bloque {
                         onAccepted: raiz.crear(fila.modelData, text)
                     }
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
-                           text: qsTr("Van los temas, los materiales y la tarea. No pasan los videos, las preguntas ni quién estuvo.") }
+                           text: raiz.siguiente ? qsTr("Va con la lista del curso, en cero, y con los temas y los materiales de esta para que los cambies.")
+                                            : qsTr("Van los temas, los materiales y la tarea. No pasan los videos, las preguntas ni quién estuvo.") }
                     Flow {
+                        visible: !raiz.siguiente
                         Layout.fillWidth: true
                         spacing: 6
                         Repeater {
@@ -97,7 +141,7 @@ Bloque {
                     Flow {
                         Layout.fillWidth: true
                         spacing: 6
-                        GlassButton { compact: true; letra: 13; active: true; enabled: nombre.text.trim() !== ""; text: qsTr("Crear la copia"); onClicked: raiz.crear(fila.modelData, nombre.text) }
+                        GlassButton { compact: true; letra: 13; active: true; enabled: nombre.text.trim() !== ""; text: raiz.siguiente ? qsTr("Crear la próxima") : qsTr("Crear la copia"); onClicked: raiz.crear(fila.modelData, nombre.text) }
                         GlassButton { compact: true; letra: 13; text: qsTr("Cancelar"); onClicked: raiz.copiar = "" }
                     }
                 }

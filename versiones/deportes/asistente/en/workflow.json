@@ -166,6 +166,19 @@
           "comprueba": "The scenes show both goals and the phone is plugged into a charger."
         },
         {
+          "id": "caras",
+          "nombre": "Cover faces, if minors are playing",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "If minors are playing",
+          "que": "Only if children are playing or someone has not agreed to appear. Turn on \"Cover the faces in the stream\" and choose which camera stays uncovered: best the one that shows the whole field from far away. Close-ups, the replay and celebrations go out covered. On the laptop it looks the same as always.",
+          "toca": "\"Prepare\", \"If minors are playing\", the switch, and the whole-field camera under \"Cameras that stay uncovered\".",
+          "resultado": "The audience sees the play, with faces covered in close shots.",
+          "comprueba": "In \"This is what viewers see\", someone stands in front of each close camera, facing it and sideways, and is covered. It is not infallible: it misses faces far away. It does not replace the families' permission. The recording stays uncovered unless you choose to cover it too."
+        },
+        {
           "id": "relato",
           "nombre": "Test the commentary",
           "quien": [
@@ -446,6 +459,19 @@
           "comprueba": "The button is red again and the phone shows the match."
         },
         {
+          "id": "tapada",
+          "nombre": "Everything goes out covered",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "If minors are playing",
+          "cuando": "Faces are being covered and viewers see the whole picture covered.",
+          "que": "The program cannot check the picture, and when in doubt it covers everything. It usually recovers by itself. If it does not, switch to the whole-field camera, which is not covered, and carry on with it.",
+          "toca": "The whole-field camera. Then \"Prepare\", \"If minors are playing\", which gives the reason.",
+          "resultado": "The match can be seen again, without showing faces up close.",
+          "comprueba": "\"This is what viewers see\" shows the field and the yellow warning is gone."
+        },
+        {
           "id": "celular",
           "nombre": "The filming phone dies",
           "quien": [
@@ -539,7 +565,7 @@
             "operador"
           ],
           "pantalla": "Finish",
-          "que": "Get one file per match out of the recording, named after the teams. It does not compress again, so it is quick, and the full recording is left untouched. In youth categories the file goes to the club, which decides with the families.",
+          "que": "Get one file per match out of the recording, named after the teams. It does not compress again, so it is quick, and the full recording is left untouched. In youth categories the file goes to the club, which decides with the families. If faces were covered only in the stream, these videos show them: share them with permission.",
           "toca": "\"Prepare\", \"Finish\" and \"Split the videos\". Then \"Open the folder\".",
           "resultado": "A folder with one video per match.",
           "comprueba": "Open one: it starts with the match and ends with the handshakes. If a match is missing, nothing was being recorded at that moment."

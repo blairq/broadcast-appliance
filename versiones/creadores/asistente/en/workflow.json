@@ -153,6 +153,18 @@
       "nombre": "One hour before",
       "pasos": [
         {
+          "id": "caras",
+          "nombre": "Cover other people's faces",
+          "pantalla": "Guests",
+          "que": "If there are children at home, or you are going outdoors, cover the faces in what is streamed. The recording stays uncovered: the moments from that time ask for \"Review\". It can miss a distant or sideways face: it does not replace permission.",
+          "toca": "\"Cover faces\": turn on \"Cover the faces in the stream\" and tap your own camera under \"Cameras that stay uncovered\". To have the clips covered too, \"Cover them in the recording too\". The switch is also in \"Go live\".",
+          "resultado": "Nobody who did not want to appear shows their face in the live show.",
+          "comprueba": "It says how many faces it is covering, and they look covered on the phone.",
+          "quien": [
+            "conductor"
+          ]
+        },
+        {
           "id": "transmision_prueba",
           "nombre": "Test picture, sound and destinations",
           "quien": [

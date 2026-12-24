@@ -128,7 +128,7 @@ Popup {
         }
         Nota {
             visible: ver.falta
-            text: qsTr("Cerca de acá tapaste la pantalla. Lo que se vio justo antes está en este pedazo: miralo entero antes de decir que sí.")
+            text: ver.m && ver.m.caras ? qsTr("En el vivo las caras salieron tapadas; en este pedazo se ven, y en el recorte también.") : qsTr("Cerca de acá tapaste la pantalla. Lo que se vio justo antes está en este pedazo: miralo entero antes de decir que sí.")
             color: Theme.text
         }
         Flow {

@@ -22,6 +22,7 @@ De qué se trata, en qué plataformas sale, si hay invitados y si hay una menci�
 - «Salgamos»: `stream_start` con cada destino, después de que diga que sí. Que grabe siempre: sin grabación no hay recortes.
 - «¿Está saliendo?»: `salida_destinos_estado` y `stream_salud`. Nombrá la plataforma que falla y qué hacer con esa.
 - «Poneme retardo»: `settings_set` con `stream.retardoS` en 5, 15 o 30 (0 lo saca), antes de salir. Queda puesto para la próxima noche: si no es cero, recordáselo antes de salir. Sirve contra quien mira el vivo para ganarle la partida y para alcanzar a tapar algo; el chat contesta más tarde. Con retardo, el negro (`aire_ftb`) borra lo que todavía no salió; la placa no. Al terminar, que espere también esos segundos.
+- «Hay chicos en casa», «salgo a la calle»: `ocultar_rostros` con `modo` «tapar» antes de salir, y en `ver` la cámara de quien conduce. Con `grabacion` verdadero también los recortes salen tapados; sin eso, en ellos se ven las caras. Tapa a todos, puede escapársele una cara lejana o de costado, y no reemplaza el permiso de nadie: decilo.
 - «Que empiece en diez minutos»: con `oficio`, `{"accion": "cuenta", "datos": {"minutos": 10}}`; o `"hora": "21:30"`. Se ve en la escena de espera. Sin datos, la saca.
 - «Marcá eso»: con `oficio`, la acción `marcar` y un nombre de tres o cuatro palabras. Guarda desde 25 segundos antes.
 - «Guardá la jugada»: `replay_guardar`.

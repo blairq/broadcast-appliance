@@ -425,6 +425,7 @@ int main() {
     scfg.controlLan = true; // la puerta de los aparatos de control (efimera)
     const std::string kAdmin = "token-de-operador-de-prueba";
     scfg.adminToken = kAdmin;
+    scfg.publicoKey = "0123456789abcdef0123456789abcdef"; // sin clave no hay enlace para participar
 
     SignalingServer srv(scfg, auth, hub, room, shares, log);
     CHECK(srv.start(), "el servidor arranco");
@@ -741,6 +742,11 @@ int main() {
     // --- 12c-bis) La página del evento con una parte reservada: es de todos, y la clave que la completa
     // no es la del público, que va a la vista en el enlace para participar.
     {
+        srv.setDirecciones([] { // sin una dirección no hay enlace que dar
+            ba::gateway::direcciones::Entradas e;
+            e.ips = {"192.168.1.50"}, e.bind = "0.0.0.0", e.puertaHttps = 8792;
+            return e;
+        });
         const json estado = {{"nombre", "Carta"}, {"participacion", true}, {"oficio", {{"datos", {{"proximo", nullptr}}}}}};
         const json reservado = {{"oficio", {{"datos", {{"proximo", "$ 9"}}}}}};
         json cuerpo = {{"activo", true}, {"dir", std::filesystem::temp_directory_path().string()}, {"estado", estado},

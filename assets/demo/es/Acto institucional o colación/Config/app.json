@@ -520,6 +520,48 @@
      "muted": false
     }
    ]
+  },
+  {
+   "name": "Lámina",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Fondo",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4281211405,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lámina",
+     "rect": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "settings": {
+      "grafico": "lamina-egresado",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
   }
  ],
  "currentScene": "Espera"
