@@ -41,8 +41,12 @@ Item {
     property bool puesta: false
     function fundir() {
         if (puesta === tapado && !tapado) return
+        // Tapado durante la espera: las casas siguen viendo el texto de la espera («Ya empezamos»), no
+        // «Volvemos en unos minutos», que todavía no empezó nada.
+        const p = Studio.salidas ? Studio.salidas.placa || ({}) : ({})
+        const espera = tapado && !puesta && p.placa === true && String(p.placa_texto || "") !== "" ? String(p.placa_texto) : ""
         puesta = tapado
-        if (tapado) Studio.salidas.placaDelOficioUi(true, vista.viene && vista.viene.que === "fin" ? qsTr("Gracias por acompañarnos") : qsTr("Volvemos en unos minutos"),
+        if (tapado) Studio.salidas.placaDelOficioUi(true, espera !== "" ? espera : vista.viene && vista.viene.que === "fin" ? qsTr("Gracias por acompañarnos") : qsTr("Volvemos en unos minutos"),
                                                     qsTr("La celebración está tapada: se destapa con «Volver a mostrar»."))
         else Studio.salidas.placaDelOficioUi(false)
     }
