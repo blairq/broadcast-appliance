@@ -33,8 +33,23 @@ int largo(const std::string& s) {
         std::count_if(s.begin(), s.end(), [](unsigned char c) { return (c & 0xC0U) != 0x80U; }));
 }
 
+/// Cuánto ancho ocupa, en letras comunes: `kAncho` está medido con minúsculas, y una mayúscula es
+/// más ancha (la M y la W, más todavía). Sin esto, una letra pegada toda en mayúsculas pierde su
+/// último renglón en las casas, que no achican la letra como la sala.
+int ancho(const std::string& s) {
+    int decimos = 0;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        if ((c & 0xC0U) == 0x80U) continue;
+        const bool conTilde = c == 0xC3 && i + 1 < s.size() && static_cast<unsigned char>(s[i + 1]) >= 0x80 &&
+                              static_cast<unsigned char>(s[i + 1]) <= 0x9E;
+        decimos += c == 'M' || c == 'W' ? 16 : (c >= 'A' && c <= 'Z') || conTilde ? 13 : 10;
+    }
+    return (decimos + 9) / 10;
+}
+
 /// Cuántos renglones ocupa en pantalla.
-int ocupa(const std::string& renglon) { return std::max(1, (largo(renglon) + kAncho - 1) / kAncho); }
+int ocupa(const std::string& renglon) { return std::max(1, (ancho(renglon) + kAncho - 1) / kAncho); }
 
 std::vector<std::string> renglonesDe(const std::string& s) {
     std::vector<std::string> out;
@@ -87,24 +102,88 @@ std::string minusculas(std::string s) {
     return s;
 }
 
-/// Si el renglón es un título de parte («Estribillo:», «[Coro]», «Verse 2»), de qué clase es;
-/// si no, "". `resto`: lo que venga después de los dos puntos en el mismo renglón.
-std::string claseDe(const std::string& renglon, std::string& resto) {
-    static const std::vector<std::pair<std::string, std::string>> nombres = {
-        {"estribillo", "estribillo"}, {"coro", "estribillo"}, {"refrain", "estribillo"},
-        {"chorus", "estribillo"},     {"puente", "puente"},   {"bridge", "puente"},
-        {"estrofa", "estrofa"},       {"verso", "estrofa"},   {"verse", "estrofa"}};
-    const bool corchetes = renglon.size() > 2 && renglon.front() == '[' && renglon.back() == ']';
-    const std::string r = corchetes ? recortar(renglon.substr(1, renglon.size() - 2)) : renglon;
+/// Lo que puede acompañar al nombre de una parte: «2», «II», «x2», «2x», «(2 veces)».
+bool esAdorno(const std::string& palabra) {
+    if (palabra.empty()) return true;
+    const std::string p = minusculas(palabra);
+    const auto cifras = [](const std::string& s) {
+        return !s.empty() && s.find_first_not_of("0123456789") == std::string::npos;
+    };
+    if (cifras(p)) return true;
+    if (p.size() <= 4 && p.find_first_not_of("ivx") == std::string::npos) return true; // I, II, IV
+    for (const std::string& x : {std::string("x"), std::string("\xC3\x97")}) {         // x2, 2x, ×2
+        if (p.rfind(x, 0) == 0 && cifras(p.substr(x.size()))) return true;
+        if (p.size() > x.size() && p.compare(p.size() - x.size(), x.size(), x) == 0 &&
+            cifras(p.substr(0, p.size() - x.size())))
+            return true;
+    }
+    return p == "x" || p == "vez" || p == "veces" || p == "times" || p == "bis";
+}
+
+/// Si el renglón es un título de parte («Estribillo:», «[Coro]», «(Coro x2)», «Verse 2», «Pre-Coro»,
+/// «Intro»), de qué clase es; si no, "". `resto`: lo que venga después de los dos puntos en el mismo
+/// renglón. `clave`: la clase con su número, para saber a qué parte se refiere un título suelto.
+std::string claseDe(const std::string& renglon, std::string& resto, std::string* clave = nullptr) {
+    static const std::vector<std::pair<std::string, std::string>> nombres = {{"pre-estribillo", "precoro"},
+                                                                             {"pre estribillo", "precoro"},
+                                                                             {"preestribillo", "precoro"},
+                                                                             {"pre-coro", "precoro"},
+                                                                             {"pre coro", "precoro"},
+                                                                             {"precoro", "precoro"},
+                                                                             {"pre-chorus", "precoro"},
+                                                                             {"pre chorus", "precoro"},
+                                                                             {"prechorus", "precoro"},
+                                                                             {"estribillo", "estribillo"},
+                                                                             {"coro", "estribillo"},
+                                                                             {"refrain", "estribillo"},
+                                                                             {"chorus", "estribillo"},
+                                                                             {"puente", "puente"},
+                                                                             {"bridge", "puente"},
+                                                                             {"estrofa", "estrofa"},
+                                                                             {"verso", "estrofa"},
+                                                                             {"verse", "estrofa"},
+                                                                             {"introducci\xC3\xB3n", "otro"},
+                                                                             {"introduccion", "otro"},
+                                                                             {"intro", "otro"},
+                                                                             {"final", "otro"},
+                                                                             {"outro", "otro"},
+                                                                             {"ending", "otro"},
+                                                                             {"coda", "otro"},
+                                                                             {"tag", "otro"},
+                                                                             {"interludio", "otro"},
+                                                                             {"interlude", "otro"},
+                                                                             {"instrumental", "otro"}};
+    std::string r = renglon;
+    // «[Coro]», «(Coro)»: el título entero entre corchetes o paréntesis.
+    if (r.size() > 2 && ((r.front() == '[' && r.back() == ']') || (r.front() == '(' && r.back() == ')')))
+        r = recortar(r.substr(1, r.size() - 2));
     const std::string m = minusculas(r);
     for (const auto& [nombre, clase] : nombres) {
         if (m.rfind(nombre, 0) != 0) continue;
-        std::size_t i = nombre.size();
-        while (i < r.size() && (r[i] == ' ' || (r[i] >= '0' && r[i] <= '9')))
-            ++i;
-        // Un verso que empieza con «Coro de ángeles…» es letra: el título termina ahí o en «:».
-        if (i < r.size() && r[i] != ':') continue;
-        resto = i < r.size() ? recortar(r.substr(i + 1)) : std::string();
+        const std::size_t dos = r.find(':', nombre.size());
+        std::string adorno =
+            r.substr(nombre.size(), dos == std::string::npos ? std::string::npos : dos - nombre.size());
+        // Un verso que empieza con «Coro de ángeles…» o «Finalmente» es letra: después del nombre solo
+        // puede venir un número, una repetición o los dos puntos.
+        if (!adorno.empty() && std::string(" \t:([.-#0123456789").find(adorno[0]) == std::string::npos)
+            continue;
+        std::string numero;
+        bool adornado = true;
+        for (char& c : adorno)
+            if (std::string("()[].-#").find(c) != std::string::npos) c = ' ';
+        for (std::size_t i = 0; adornado && i < adorno.size();) {
+            const std::size_t f = std::min(adorno.find(' ', i), adorno.size());
+            const std::string palabra = adorno.substr(i, f - i);
+            adornado = esAdorno(palabra);
+            const std::string pm = minusculas(palabra);
+            const bool cifras = !pm.empty() && pm.find_first_not_of("0123456789") == std::string::npos,
+                       romano = !pm.empty() && pm.find_first_not_of("ivx") == std::string::npos && pm != "x";
+            if (numero.empty() && (cifras || romano)) numero = pm;
+            i = f + 1;
+        }
+        if (!adornado) continue;
+        resto = dos == std::string::npos ? std::string() : recortar(r.substr(dos + 1));
+        if (clave != nullptr) *clave = clase + "#" + numero;
         return clase;
     }
     return {};
@@ -131,9 +210,12 @@ int lugarDe(const json& lista, const std::string& id) {
 }
 
 /// La biblioteca es de la instalación y `serie` del proyecto: un proyecto nuevo empieza de cero y
-/// encuentra cantos ya guardados, así que el número se busca hasta dar con uno libre.
+/// encuentra cantos ya guardados, así que el número se busca hasta dar con uno libre. Un canto de la
+/// biblioteca lleva además el `sello` (la hora en que se guardó): el mismo número en otra computadora,
+/// o el de un canto borrado, sería otro canto para un proyecto que lo nombra.
 std::string idNuevo(json& d, const char* letra) {
     std::int64_t n = d.value("serie", std::int64_t{0});
+    const std::string sello = letra == std::string("c") ? texto(d, "sello") : std::string();
     std::string id;
     const auto usado = [&d, &id]() {
         for (const json& c : d["biblioteca"])
@@ -142,6 +224,13 @@ std::string idNuevo(json& d, const char* letra) {
             if (it["id"] == id || it["canto"] == id) return true;
         return false;
     };
+    if (!sello.empty()) {
+        int k = 0;
+        do
+            id = letra + sello + (k == 0 ? std::string() : "-" + std::to_string(k));
+        while (++k, usado());
+        return id;
+    }
     do
         id = letra + std::to_string(++n);
     while (usado());
@@ -226,6 +315,47 @@ void coloresDelTema(json& sala) {
     sala["acento"] = claro ? "#7a4b00" : "#e8c15a";
 }
 
+/// Las partes de un canto guardado, como quedan en el orden.
+json partesDeCanto(const json& c) {
+    return texto(c, "clase") == "texto" ? partesDeLectura(texto(c, "letra"))
+                                        : partesDeLetra(texto(c, "letra"), si(c, "estribilloSiempre", true));
+}
+std::vector<std::string> textosDe(const json& partes) {
+    std::vector<std::string> t;
+    if (partes.is_array())
+        for (const json& p : partes)
+            t.push_back(texto(p, "texto"));
+    return t;
+}
+bool mismoCanto(const json& c, const json& it) {
+    return texto(c, "titulo") == texto(it, "titulo") || textosDe(partesDeCanto(c)) == textosDe(it["partes"]);
+}
+
+/// El canto guardado que es el de `it`, o -1. El id solo no alcanza: un proyecto armado en otra
+/// computadora, o uno viejo que nombra un canto borrado cuyo número se volvió a usar, apuntaría a otro
+/// canto. Tiene que coincidir el título o la letra.
+int cantoDe(const json& d, const json& it) {
+    const std::string id = texto(it, "canto");
+    if (id.empty()) return -1;
+    const int c = lugarDe(d["biblioteca"], id);
+    return c >= 0 && mismoCanto(d["biblioteca"][c], it) ? c : -1;
+}
+
+/// En el orden, un canto que no es el de su id queda suelto, con su copia (título, autor, permiso y
+/// letra), salvo que la biblioteca tenga el mismo, con el mismo título y la misma letra.
+void soltarAjenos(json& d) {
+    for (json& it : d["orden"]) {
+        if (texto(it, "canto").empty() || cantoDe(d, it) >= 0) continue;
+        it["canto"] = "";
+        for (const json& c : d["biblioteca"])
+            if (texto(c, "titulo") == texto(it, "titulo") &&
+                textosDe(partesDeCanto(c)) == textosDe(it["partes"])) {
+                it["canto"] = c["id"];
+                break;
+            }
+    }
+}
+
 json sanos(const json& d) {
     json s = vacio();
     if (!d.is_object()) return s;
@@ -242,14 +372,18 @@ json sanos(const json& d) {
                 if (x.is_object() && !texto(x, "id").empty()) s[k].push_back(x);
     for (json& it : s["orden"])
         if (!it.contains("partes") || !it["partes"].is_array()) it["partes"] = json::array();
+    soltarAjenos(s);
     if (d.contains("marcas") && d["marcas"].is_array())
         for (const json& m : d["marcas"])
             if (m.is_object() && !texto(m, "id").empty() && entera(m, "seg") && entera(m, "fin") &&
                 entera(m, "graba"))
                 s["marcas"].push_back(m);
     if (d.contains("serie") && d["serie"].is_number_integer()) s["serie"] = d["serie"];
-    for (const char* k : {"silencio", "tapado", "alTerminar"})
+    for (const char* k : {"silencio", "tapado", "alTerminar", "ensayo"})
         s[k] = si(d, k);
+    if (d.contains("muestra") && d["muestra"].is_array()) s["muestra"] = d["muestra"];
+    if (d.contains("sello") && d["sello"].is_string())
+        s["sello"] = d["sello"]; // lo pone `aplicar`, no se guarda
     if (d.contains("tapados") && d["tapados"].is_array())
         for (const json& t : d["tapados"])
             if (t.is_object() && entera(t, "graba") && entera(t, "de") && entera(t, "a"))
@@ -273,6 +407,11 @@ json sanos(const json& d) {
             s["vuelve"] = texto(d, "vuelve");
         }
     }
+    if (d.contains("ultimo") && d["ultimo"].is_object()) {
+        const int i = lugarDe(s["orden"], texto(d["ultimo"], "item"));
+        if (i >= 0 && lugarDe(s["orden"][i]["partes"], texto(d["ultimo"], "parte")) >= 0)
+            s["ultimo"] = {{"item", texto(d["ultimo"], "item")}, {"parte", texto(d["ultimo"], "parte")}};
+    }
     return s;
 }
 
@@ -289,8 +428,9 @@ Lugar lugar(const json& d) {
     return l;
 }
 
-/// Se para en el item `i` sin mostrar nada todavía.
+/// Se para en el item `i` sin mostrar nada todavía. Lo que se veía queda en `ultimo`, para «anterior».
 void pararseEn(json& d, int i) {
+    if (const Lugar l = lugar(d); l.parte >= 0) d["ultimo"] = d["actual"];
     d["vuelve"] = "";
     d["visible"] = false;
     if (i < 0 || i >= static_cast<int>(d["orden"].size())) return; // el final: queda en el último, limpio
@@ -299,6 +439,9 @@ void pararseEn(json& d, int i) {
 /// Un momento no tiene letra: deja la imagen limpia y, si es quieto, empieza el silencio.
 void mostrar(json& d, int i, int parte) {
     const json& it = d["orden"][i];
+    // Llega cuando viene de otra parte del orden, o estaba parado antes de empezarla.
+    const Lugar antes = lugar(d);
+    const bool llega = antes.item != i || (antes.parte < 0 && !si(d, "visible") && !si(d, "empezado"));
     d["actual"] = {{"item", it["id"]},
                    {"parte", parte >= 0 ? texto(it["partes"][parte], "id") : std::string()}};
     d["visible"] = true;
@@ -306,8 +449,9 @@ void mostrar(json& d, int i, int parte) {
         d["visible"] = false;
         if (si(it, "quieto")) d["silencio"] = true;
     }
-    // Se tapa sola al llegar; destaparla la decide una persona (acción «tapar»).
-    if (si(it, "noSale")) d["tapado"] = true;
+    // Se tapa sola al llegar; destaparla la decide una persona (acción «tapar»), y lo que destapó no se
+    // vuelve a tapar en la estrofa siguiente, ni con «anterior» o «repetir» adentro de la misma parte.
+    if (si(it, "noSale") && llega) d["tapado"] = true;
     // Con letra para mostrar, el proyector deja el cartel o el negro.
     if (parte >= 0) d["proyector"] = "letra";
 }
@@ -347,17 +491,73 @@ Paso siguientePaso(const json& d) {
     return {"mostrar", l.item + 1, d["orden"][l.item + 1]["partes"].empty() ? -1 : 0};
 }
 
+/// Lo que se eligió para hoy en el orden (`hoy`) manda sobre lo guardado en el canto.
+bool elegidoHoy(const json& item, const char* clave) {
+    const auto it = item.find("hoy");
+    return it != item.end() && it->is_array() && std::find(it->begin(), it->end(), json(clave)) != it->end();
+}
+
+/// El item del orden toma del canto guardado el título, la letra y lo demás, y se lleva una copia de
+/// autor, permiso y letra: así el proyecto abierto en otra computadora sigue diciendo de quién es.
 void rehacerPartes(json& item, const json& canto) {
     item["titulo"] = texto(canto, "titulo");
-    item["publicarLetra"] = si(canto, "publicarLetra");
-    item["soloSala"] = si(canto, "soloSala");
+    for (const char* k : {"publicarLetra", "soloSala"})
+        if (!elegidoHoy(item, k)) item[k] = si(canto, k);
+    for (const char* k : {"autor", "licencia", "letra"})
+        item[k] = texto(canto, k);
+    item["estribilloSiempre"] = si(canto, "estribilloSiempre", true);
     if (texto(canto, "clase") == "texto") { // una oración o una lectura que se repite
         item["tipo"] = "lectura";
         item["cita"] = texto(canto, "cita");
-        item["partes"] = partesDeLectura(texto(canto, "letra"));
-        return;
     }
-    item["partes"] = partesDeLetra(texto(canto, "letra"), si(canto, "estribilloSiempre", true));
+    item["partes"] = partesDeCanto(canto);
+}
+
+/// La parte de `ahora` que corresponde a la `id` de `antes`, después de corregir la letra: la del mismo
+/// texto (la segunda vez que aparece, si era la segunda), la que la contiene o está contenida en ella, o la
+/// del mismo lugar. "" si ya no hay partes.
+std::string parecida(const json& antes, const std::string& id, const json& ahora) {
+    const int k = lugarDe(antes, id);
+    const int n = static_cast<int>(ahora.size());
+    if (k < 0 || n == 0) return {};
+    const std::string t = texto(antes[k], "texto");
+    int vez = 0;
+    for (int j = 0; j < k; ++j)
+        vez += texto(antes[j], "texto") == t;
+    std::vector<int> iguales, parecidas;
+    for (int j = 0; j < n; ++j) {
+        const std::string a = texto(ahora[j], "texto");
+        if (a == t)
+            iguales.push_back(j);
+        else if (!a.empty() && !t.empty() &&
+                 (a.find(t) != std::string::npos || t.find(a) != std::string::npos))
+            parecidas.push_back(j);
+    }
+    if (!iguales.empty()) return texto(ahora[iguales[std::min<std::size_t>(vez, iguales.size() - 1)]], "id");
+    int mejor = -1;
+    for (const int j : parecidas)
+        if (mejor < 0 || std::abs(j - k) < std::abs(mejor - k)) mejor = j;
+    return texto(ahora[mejor >= 0 ? mejor : std::min(k, n - 1)], "id");
+}
+
+/// Después de rehacer en vivo las partes del item `i` (que antes eran `antes`), lo que se ve, a dónde
+/// vuelve el estribillo y lo último que se vio siguen en la misma estrofa: las partes se llaman por su lugar.
+void conservarLugar(json& d, int i, const json& antes) {
+    const std::string id = texto(d["orden"][i], "id");
+    const json& ahora = d["orden"][i]["partes"];
+    if (d["actual"].is_object() && texto(d["actual"], "item") == id) {
+        if (const std::string p = texto(d["actual"], "parte"); !p.empty())
+            d["actual"]["parte"] = parecida(antes, p, ahora);
+        if (const std::string v = texto(d, "vuelve"); !v.empty() && v != "fin")
+            d["vuelve"] = parecida(antes, v, ahora);
+    }
+    if (d.contains("ultimo") && d["ultimo"].is_object() && texto(d["ultimo"], "item") == id) {
+        const std::string p = parecida(antes, texto(d["ultimo"], "parte"), ahora);
+        if (p.empty())
+            d.erase("ultimo");
+        else
+            d["ultimo"]["parte"] = p;
+    }
 }
 
 /// Después de cambiar las partes de un item, el lugar en vivo no puede apuntar a la nada.
@@ -397,15 +597,23 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
                                   {"letra", ""}});
             i = static_cast<int>(biblioteca.size()) - 1;
         }
+        // Los del orden que son este canto, antes de cambiarle el título y la letra.
+        std::vector<int> suyos;
+        for (int k = 0; k < static_cast<int>(orden.size()); ++k)
+            if (cantoDe(d, orden[k]) == i) suyos.push_back(k);
         json& c = biblioteca[i];
         for (const char* k : {"titulo", "autor", "licencia", "cita", "letra"})
             if (a.contains(k) && a[k].is_string()) c[k] = recortar(texto(a, k));
         for (const char* k : {"publicarLetra", "soloSala", "estribilloSiempre"})
             if (a.contains(k) && a[k].is_boolean()) c[k] = a[k];
         if (texto(c, "titulo").empty()) return tr("Ponele un título al canto.");
-        // Una corrección de la letra llega también al orden de hoy.
-        for (json& it : orden)
-            if (texto(it, "canto") == texto(c, "id")) rehacerPartes(it, c);
+        // Una corrección de la letra llega también al orden de hoy, sin mover lo que se está viendo.
+        for (const int k : suyos) {
+            const json antes = orden[k]["partes"];
+            rehacerPartes(orden[k], c);
+            conservarLugar(d, k, antes);
+        }
+        d.erase("muestra");
         acomodarLugar(d);
         if (si(a, "agregar")) return hacer(d, "agregar", {{"canto", c["id"]}, {"antes", texto(a, "antes")}});
         return {};
@@ -435,8 +643,19 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
             it["tipo"] = tipo;
         }
         it["id"] = idNuevo(d, "o");
-        const int antes = lugarDe(orden, texto(a, "antes"));
+        int antes = lugarDe(orden, texto(a, "antes"));
+        bool queSiga = false;
+        if (si(a, "aContinuacion")) {
+            // «Que siga este»: lo próximo del botón grande. Parado antes de una parte que todavía no empezó
+            // (la pantalla limpia entre dos cantos), entra antes de ella; con algo en curso, después.
+            const Lugar l = lugar(d);
+            const bool parado = l.item >= 0 && l.parte < 0 && !si(d, "visible") && !si(d, "empezado");
+            antes = l.item < 0 ? 0 : parado ? l.item : l.item + 1;
+            if (antes >= static_cast<int>(orden.size())) antes = -1;
+            queSiga = l.item < 0 || parado;
+        }
         orden.insert(antes >= 0 ? orden.begin() + antes : orden.end(), it);
+        if (queSiga && d["actual"].is_object()) d["actual"] = {{"item", it["id"]}, {"parte", ""}};
         json campos = a;
         campos["id"] = it["id"];
         if (!texto(a, "canto").empty()) return {};
@@ -449,11 +668,21 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
         for (const char* k : {"titulo", "cita", "fuente", "quien"})
             if (a.contains(k) && a[k].is_string()) it[k] = recortar(texto(a, k));
         for (const char* k : {"quieto", "publicarLetra", "noSale", "soloSala"})
-            if (a.contains(k) && a[k].is_boolean()) it[k] = a[k];
+            if (a.contains(k) && a[k].is_boolean()) {
+                it[k] = a[k];
+                // Lo elegido para hoy en un canto guardado no se pierde al corregir el canto.
+                if (std::string(k) != "quieto" && std::string(k) != "noSale" && !elegidoHoy(it, k)) {
+                    if (!it.contains("hoy") || !it["hoy"].is_array()) it["hoy"] = json::array();
+                    it["hoy"].push_back(k);
+                }
+            }
         it.erase("deAntes");
-        if (a.contains("texto") && a["texto"].is_string())
+        if (a.contains("texto") && a["texto"].is_string()) {
+            const json antes = it["partes"];
             it["partes"] = it["tipo"] == "canto" ? partesDeLetra(texto(a, "texto"), true)
                                                  : partesDeLectura(texto(a, "texto"));
+            conservarLugar(d, i, antes);
+        }
         if (texto(it, "titulo").empty()) it["titulo"] = texto(it, "cita");
         if (texto(it, "titulo").empty()) return tr("Ponele un título.");
         acomodarLugar(d);
@@ -467,9 +696,23 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
     if (accion == "quitar") {
         const int i = lugarDe(orden, texto(a, "id"));
         if (i < 0) return tr("Esa parte ya no está en el orden.");
-        if (si(d, "visible") && lugar(d).item == i)
+        const Lugar l = lugar(d);
+        if (si(d, "visible") && l.item == i)
             return tr("Se está viendo ahora: primero sacala de la pantalla.");
+        const bool silencioSuyo = l.item == i && si(orden[i], "quieto") && si(d, "silencio");
         orden.erase(i);
+        if (l.item == i) {
+            // Se quitó la parte en la que se estaba parado: el lugar pasa a la que seguía, sin mostrarla; si
+            // era la última, el orden queda terminado. Nunca vuelve al principio.
+            const int n = static_cast<int>(orden.size());
+            d["vuelve"] = "";
+            d["visible"] = false;
+            d["empezado"] = i >= n && n > 0;
+            d["actual"] = i < n   ? json{{"item", orden[i]["id"]}, {"parte", ""}}
+                          : n > 0 ? json{{"item", orden[n - 1]["id"]}, {"parte", ""}}
+                                  : json(nullptr);
+            if (silencioSuyo) d["silencio"] = false;
+        }
         acomodarLugar(d);
         return {};
     }
@@ -529,6 +772,21 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
         d["alTerminar"] = si(d, "tapado") && si(a, "alTerminar");
         return {};
     }
+    if (accion == "ensayo") {
+        d["ensayo"] = si(a, "si", true);
+        return {};
+    }
+    if (accion == "muestra") {
+        // Cómo quedaría cortada una letra, para verlo antes de guardar. Sin letra, se cierra.
+        if (!a.contains("letra") || !a["letra"].is_string()) {
+            d.erase("muestra");
+            return {};
+        }
+        d["muestra"] = partesDeCanto({{"clase", texto(a, "clase") == "texto" ? "texto" : "canto"},
+                                      {"letra", texto(a, "letra")},
+                                      {"estribilloSiempre", si(a, "estribilloSiempre", true)}});
+        return {};
+    }
     if (accion == "silencio") {
         d["silencio"] = si(a, "si", true);
         if (si(d, "silencio")) d["visible"] = false;
@@ -544,13 +802,15 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
         d["visible"] = d["silencio"] = d["empezado"] = false;
         d["proyector"] = "letra";
         d["limpioMs"] = 0;
+        d.erase("ultimo");
         // Los minutos siguen siendo de una grabación que existe: solo otra celebración los suelta.
         if (accion == "reiniciar") return {};
-        d["tapado"] = d["alTerminar"] = false;
+        d["tapado"] = d["alTerminar"] = d["ensayo"] = false;
         d["marcas"] = d["tramos"] = d["tapados"] = json::array();
         d["sala"]["transmision"] = true;
+        // Las lecturas y los momentos son de cada celebración: un bautismo de la semana pasada no va hoy.
         for (json& it : orden)
-            if (texto(it, "tipo") == "lectura") it["deAntes"] = true;
+            if (texto(it, "tipo") == "lectura" || texto(it, "tipo") == "momento") it["deAntes"] = true;
         return {};
     }
     if (accion == "siguiente") {
@@ -588,6 +848,18 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
         return {};
     }
     const Lugar l = lugar(d);
+    // Con la pantalla limpia entre dos cantos, «anterior» vuelve a la última estrofa del que terminó.
+    if (accion == "anterior" && l.parte < 0 && !si(d, "visible") && d.contains("ultimo") &&
+        d["ultimo"].is_object()) {
+        const int i = lugarDe(orden, texto(d["ultimo"], "item"));
+        const int p = i >= 0 ? lugarDe(orden[i]["partes"], texto(d["ultimo"], "parte")) : -1;
+        if (p >= 0) {
+            d["vuelve"] = "";
+            mostrar(d, i, p);
+            d["empezado"] = true;
+            return {};
+        }
+    }
     if (l.item < 0 || l.parte < 0) return tr("Todavía no se mostró ninguna letra.");
     const json& partes = orden[l.item]["partes"];
     const auto estrofa = [&partes](int p) { return partes[p].value("estrofa", 0); };
@@ -638,32 +910,60 @@ std::string primerRenglon(const json& parte) {
 
 json partesDeLetra(const std::string& letra, bool estribilloSiempre) {
     struct Estrofa {
-        std::string clase;
+        std::string clase, clave;
         std::vector<std::string> renglones;
+        bool repetida = false; ///< un título suelto («Coro») que repite una parte ya escrita
     };
     std::vector<Estrofa> estrofas;
-    std::string clase = "estrofa";
+    std::string clase = "estrofa", clave;
     bool abierta = false;
-    for (const std::string& r : renglonesDe(letra)) {
+    const std::vector<std::string> rs = renglonesDe(letra);
+    const auto esTitulo = [](const std::string& r) {
+        std::string resto;
+        return !claseDe(r, resto).empty() && resto.empty();
+    };
+    for (std::size_t k = 0; k < rs.size(); ++k) {
+        const std::string& r = rs[k];
         if (r.empty()) {
             // Un renglón vacío después de un título solo («Estribillo:») no le saca la clase.
-            if (abierta) clase = "estrofa";
+            if (abierta) clase = "estrofa", clave.clear();
             abierta = false;
             continue;
         }
-        std::string resto;
-        const std::string c = claseDe(r, resto);
+        std::string resto, cl;
+        const std::string c = claseDe(r, resto, &cl);
         if (!c.empty()) {
-            clase = c;
             abierta = false;
-            if (resto.empty()) continue;
+            clase = c, clave = cl;
+            if (!resto.empty()) {
+                // «Coro: Santo, santo»: la parte empieza en el mismo renglón.
+            } else if (k + 1 >= rs.size() || rs[k + 1].empty() || esTitulo(rs[k + 1])) {
+                // Un título suelto: «Coro» repite el coro donde está escrito; «Intro» o «Final» sin letra no
+                // son nada. Si todavía no hay una parte así, es el título de lo que sigue.
+                const auto ya = std::find_if(estrofas.rbegin(), estrofas.rend(),
+                                             [&](const Estrofa& e) { return !e.repetida && e.clave == cl; });
+                const auto igual = std::find_if(estrofas.begin(), estrofas.end(), [&](const Estrofa& e) {
+                    return !e.repetida && e.clase == c;
+                });
+                if (ya != estrofas.rend())
+                    estrofas.push_back({ya->clase, ya->clave, ya->renglones, true});
+                else if (igual != estrofas.end())
+                    estrofas.push_back({igual->clase, igual->clave, igual->renglones, true});
+                if (ya != estrofas.rend() || igual != estrofas.end() || c == "otro")
+                    clase = "estrofa", clave.clear();
+                continue;
+            } else {
+                continue;
+            }
         }
-        if (!abierta) estrofas.push_back({clase, {}});
+        if (!abierta) estrofas.push_back({clase, clave, {}});
         abierta = true;
         estrofas.back().renglones.push_back(c.empty() ? r : resto);
     }
     const auto esCoro = [](const Estrofa& e) { return e.clase == "estribillo"; };
     const auto coros = std::count_if(estrofas.begin(), estrofas.end(), esCoro);
+    // Un estribillo escrito una sola vez va después de cada estrofa (y de cada pre-estribillo, que lo
+    // anuncia, y del puente); si la letra ya dice dónde va, queda como está escrita.
     if (estribilloSiempre && coros == 1 && estrofas.size() > 2) {
         const auto it = std::find_if(estrofas.begin(), estrofas.end(), esCoro);
         const Estrofa coro = *it;
@@ -671,9 +971,12 @@ json partesDeLetra(const std::string& letra, bool estribilloSiempre) {
         estrofas.erase(it);
         std::vector<Estrofa> todas;
         if (primero) todas.push_back(coro);
-        for (const Estrofa& e : estrofas) {
+        for (std::size_t i = 0; i < estrofas.size(); ++i) {
+            const Estrofa& e = estrofas[i];
             todas.push_back(e);
-            if (e.clase == "estrofa") todas.push_back(coro);
+            const bool anuncia = i + 1 < estrofas.size() && estrofas[i + 1].clase == "precoro";
+            if ((e.clase == "estrofa" || e.clase == "precoro" || e.clase == "puente") && !anuncia)
+                todas.push_back(coro);
         }
         estrofas = std::move(todas);
     }
@@ -713,7 +1016,7 @@ json partesDeLectura(const std::string& entrada) {
         while (i < t.size()) {
             const std::size_t f = std::min(t.find(' ', i), t.size());
             const std::string p = t.substr(i, f - i);
-            if (!renglon.empty() && largo(renglon) + 1 + largo(p) > kAncho) {
+            if (!renglon.empty() && ancho(renglon) + 1 + ancho(p) > kAncho) {
                 ++renglones;
                 renglon = p;
             } else {
@@ -789,13 +1092,15 @@ json vacio() {
               {"transmision", true}}}};
 }
 
-std::string aplicar(json& datos, const std::string& accion, const json& args) {
+std::string aplicar(json& datos, const std::string& accion, const json& args, const std::string& sello) {
     json d = sanos(datos);
+    if (!sello.empty()) d["sello"] = sello;
     const json a = args.is_object() ? args : json::object();
     for (const auto& [k, v] : a.items())
         if (v.is_string() && v.get_ref<const std::string&>().size() > kTextoMaximo)
             return tr("Ese texto es demasiado largo.");
     if (std::string e = hacer(d, accion, a); !e.empty()) return e;
+    d.erase("sello");
     datos = std::move(d);
     return {};
 }
@@ -896,11 +1201,48 @@ std::string marcar(json& datos, const json& a, std::int64_t graba, std::int64_t 
     return {};
 }
 
-void anotarCantado(json& d, const std::string& dia) {
+void anotarCantado(json& d, const std::string& dia, const std::string& sello) {
     const Lugar l = lugar(d);
     if (dia.empty() || l.item < 0 || l.parte < 0 || !si(d, "visible")) return;
-    const int c = lugarDe(d["biblioteca"], texto(d["orden"][l.item], "canto"));
-    if (c < 0 || texto(d["orden"][l.item], "tipo") != "canto") return;
+    json& it = d["orden"][l.item];
+    if (texto(it, "tipo") != "canto") return;
+    int c = cantoDe(d, it);
+    if (c < 0) {
+        // Vino con un proyecto de otra computadora (o se borró de la biblioteca): se guarda de nuevo, con su
+        // copia, así el informe dice el canto que se cantó y no otro.
+        std::string letra = texto(it, "letra");
+        bool repite = si(it, "estribilloSiempre", true);
+        if (letra.empty()) { // un proyecto de antes de la copia: la letra como se proyectó
+            std::vector<std::string> estrofas;
+            int ultima = -1;
+            for (const json& p : it["partes"]) {
+                if (p.value("estrofa", 0) != ultima || estrofas.empty())
+                    estrofas.emplace_back();
+                else
+                    estrofas.back() += "\n";
+                estrofas.back() += texto(p, "texto");
+                ultima = p.value("estrofa", 0);
+            }
+            letra = unir(estrofas, "\n\n");
+            repite = false;
+        }
+        if (!sello.empty()) d["sello"] = sello;
+        const std::string id = idNuevo(d, "c");
+        d.erase("sello");
+        d["biblioteca"].push_back({{"id", id},
+                                   {"titulo", texto(it, "titulo")},
+                                   {"autor", texto(it, "autor")},
+                                   {"licencia", texto(it, "licencia")},
+                                   {"publicarLetra", si(it, "publicarLetra")},
+                                   {"soloSala", si(it, "soloSala")},
+                                   {"estribilloSiempre", repite},
+                                   {"clase", "canto"},
+                                   {"cita", ""},
+                                   {"letra", letra},
+                                   {"cantado", json::array()}});
+        it["canto"] = id;
+        c = static_cast<int>(d["biblioteca"].size()) - 1;
+    }
     json& fechas = d["biblioteca"][c]["cantado"];
     if (!fechas.is_array()) fechas = json::array();
     if (fechas.empty() || fechas.back() != dia) fechas.push_back(dia);
@@ -943,26 +1285,93 @@ void cambiarTodo(std::string& s, const std::string& de, const std::string& a) {
         s.replace(i, de.size(), a);
 }
 
-/// Lo de adentro de una etiqueta de XML, sin las suyas: <br/> es un renglón.
+/// Un carácter en UTF-8.
+std::string utf8(unsigned long c) {
+    std::string o;
+    if (c < 0x80) {
+        o += static_cast<char>(c);
+    } else if (c < 0x800) {
+        o += static_cast<char>(0xC0 | (c >> 6U));
+        o += static_cast<char>(0x80 | (c & 0x3FU));
+    } else if (c < 0x10000) {
+        o += static_cast<char>(0xE0 | (c >> 12U));
+        o += static_cast<char>(0x80 | ((c >> 6U) & 0x3FU));
+        o += static_cast<char>(0x80 | (c & 0x3FU));
+    } else if (c < 0x110000) {
+        o += static_cast<char>(0xF0 | (c >> 18U));
+        o += static_cast<char>(0x80 | ((c >> 12U) & 0x3FU));
+        o += static_cast<char>(0x80 | ((c >> 6U) & 0x3FU));
+        o += static_cast<char>(0x80 | (c & 0x3FU));
+    }
+    return o;
+}
+
+/// Las entidades de XML: las cinco con nombre y las numéricas («&#8217;», «&#x2019;»).
+std::string sinEntidades(const std::string& s) {
+    std::string out;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const std::size_t f = s[i] == '&' ? s.find(';', i) : std::string::npos;
+        if (f == std::string::npos || f - i > 10) {
+            out += s[i];
+            continue;
+        }
+        const std::string e = s.substr(i + 1, f - i - 1);
+        std::string c;
+        if (e == "lt")
+            c = "<";
+        else if (e == "gt")
+            c = ">";
+        else if (e == "quot")
+            c = "\"";
+        else if (e == "apos")
+            c = "'";
+        else if (e == "amp")
+            c = "&";
+        else if (e.size() > 1 && e[0] == '#') {
+            const bool hex = e[1] == 'x' || e[1] == 'X';
+            char* fin = nullptr;
+            const std::string num = e.substr(hex ? 2 : 1);
+            const unsigned long n = std::strtoul(num.c_str(), &fin, hex ? 16 : 10);
+            if (!num.empty() && fin != nullptr && *fin == '\0' && n > 0) c = utf8(n);
+        }
+        if (c.empty()) {
+            out += s[i];
+            continue;
+        }
+        out += c;
+        i = f;
+    }
+    return out;
+}
+
+/// Lo de adentro de una etiqueta de XML, sin las suyas: <br/> es un renglón y el resto de los saltos y
+/// espacios de más son del archivo, no de la letra. Los comentarios (<comment>) no son para cantar.
 std::string sinEtiquetas(std::string s) {
-    s.erase(std::remove_if(s.begin(), s.end(), [](char c) { return c == '\n' || c == '\r' || c == '\t'; }),
-            s.end());
+    for (char& c : s)
+        if (c == '\n' || c == '\r' || c == '\t') c = ' ';
     std::string out;
     for (std::size_t i = 0; i < s.size(); ++i) {
         if (s[i] != '<') {
-            out += s[i];
+            if (s[i] != ' ' || (!out.empty() && out.back() != ' ' && out.back() != '\n')) out += s[i];
             continue;
         }
         const std::size_t f = s.find('>', i);
         if (f == std::string::npos) break;
         const std::string et = s.substr(i, f - i);
-        if (et.rfind("<br", 0) == 0 || et == "</lines") out += '\n';
+        if (et.rfind("<comment", 0) == 0 && et.back() != '/') {
+            const std::size_t fin = s.find("</comment>", f);
+            if (fin == std::string::npos) break;
+            i = fin + 9;
+            continue;
+        }
+        if (et.rfind("<br", 0) == 0 || et == "</lines" || et == "</line") {
+            while (!out.empty() && out.back() == ' ')
+                out.pop_back();
+            out += '\n';
+        }
         i = f;
     }
-    for (const auto& [de, a] :
-         {std::pair{"&lt;", "<"}, {"&gt;", ">"}, {"&quot;", "\""}, {"&apos;", "'"}, {"&amp;", "&"}})
-        cambiarTodo(out, de, a);
-    return recortar(out);
+    return recortar(sinEntidades(out));
 }
 
 /// El contenido del primer <nombre …>…</nombre> desde `i`, que queda después. `atributos`, los suyos.
@@ -982,6 +1391,20 @@ bool etiqueta(const std::string& x, const std::string& nombre, std::size_t& i, s
     return true;
 }
 
+/// El valor de un atributo (`nombre="…"` o `nombre='…'`) en los atributos de una etiqueta, o "".
+std::string atributo(const std::string& atributos, const std::string& nombre) {
+    for (std::size_t i = 0; (i = atributos.find(nombre + "=", i)) != std::string::npos; i += nombre.size()) {
+        if (i > 0 && atributos[i - 1] != ' ' && atributos[i - 1] != '\t' && atributos[i - 1] != '\n')
+            continue;
+        const std::size_t a = i + nombre.size() + 1;
+        if (a >= atributos.size() || (atributos[a] != '"' && atributos[a] != '\'')) continue;
+        const std::size_t f = atributos.find(atributos[a], a + 1);
+        if (f == std::string::npos) return {};
+        return atributos.substr(a + 1, f - a - 1);
+    }
+    return {};
+}
+
 } // namespace
 
 json cantoDeArchivo(const std::string& nombre, const std::string& contenido) {
@@ -991,31 +1414,93 @@ json cantoDeArchivo(const std::string& nombre, const std::string& contenido) {
         c["letra"] = recortar(t);
         return c;
     }
-    // OpenLyrics, el formato que guardan OpenLP y otros: <verse name="v1|c|b"><lines>…<br/>…</lines>.
+    // OpenLyrics, el formato que guardan OpenLP y otros: <verse name="v1|c|b|p"
+    // lang="es"><lines>…<br/>…</lines>, con el orden en <verseOrder> y el número de CCLI en <ccliNo>.
     std::string x, at;
     std::size_t i = 0;
     if (etiqueta(t, "title", i, x) && !sinEtiquetas(x).empty()) c["titulo"] = sinEtiquetas(x);
+    std::vector<std::string> autores;
+    for (i = 0; etiqueta(t, "author", i, x);)
+        if (const std::string a = sinEtiquetas(x);
+            !a.empty() && std::find(autores.begin(), autores.end(), a) == autores.end())
+            autores.push_back(a);
+    c["autor"] = unir(autores, ", ");
     i = 0;
-    if (etiqueta(t, "author", i, x)) c["autor"] = sinEtiquetas(x);
-    std::string letra;
+    if (etiqueta(t, "ccliNo", i, x) && !sinEtiquetas(x).empty()) c["licencia"] = "CCLI " + sinEtiquetas(x);
+    i = 0;
+    std::string orden;
+    if (etiqueta(t, "verseOrder", i, x)) orden = sinEtiquetas(x);
+
+    // Las estrofas, en una sola lengua: la primera que aparece (una traducción al lado no se canta dos
+    // veces).
+    struct Verso {
+        std::string nombre, texto;
+    };
+    std::vector<Verso> versos;
+    std::string lengua;
+    bool primera = true;
     for (i = 0; etiqueta(t, "verse", i, x, &at);) {
-        const std::size_t n = at.find("name=\"");
-        const char clase = n == std::string::npos ? 'v' : at[n + 6];
-        const std::string verso = sinEtiquetas(x);
+        // «en» y «en-US» son la misma lengua.
+        std::string l = minusculas(atributo(at, "lang"));
+        l = l.substr(0, l.find('-'));
+        if (primera) lengua = l, primera = false;
+        if (!l.empty() && !lengua.empty() && l != lengua) continue;
+        std::string n = minusculas(atributo(at, "name"));
+        if (n.empty()) n = "v" + std::to_string(versos.size() + 1);
+        // Adentro de una estrofa no hay renglones vacíos: los deja un comentario o un <br/> doble.
+        std::vector<std::string> renglones;
+        for (const std::string& r : renglonesDe(sinEtiquetas(x)))
+            if (!r.empty()) renglones.push_back(r);
+        const std::string verso = unir(renglones, "\n");
         if (verso.empty()) continue;
-        letra += (letra.empty() ? "" : "\n\n") +
-                 std::string(clase == 'c'   ? "Estribillo:\n"
-                             : clase == 'b' ? "Puente:\n"
-                                            : "") +
-                 verso;
+        if (const auto ya =
+                std::find_if(versos.begin(), versos.end(), [&n](const Verso& v) { return v.nombre == n; });
+            ya != versos.end())
+            ya->texto += "\n" + verso; // la misma estrofa partida en dos <lines>
+        else
+            versos.push_back({n, verso});
     }
+    const auto rotulo = [](const std::string& n) -> std::string {
+        switch (n.empty() ? 'v' : n[0]) {
+            case 'c': return "Estribillo:\n";
+            case 'b': return "Puente:\n";
+            case 'p': return "Pre-coro:\n";
+            case 'i': return "Intro:\n";
+            case 'e': return "Final:\n";
+            default: return {};
+        }
+    };
+    // En el orden que dice el archivo; si no lo dice, como vienen. Un nombre que no está se saltea.
+    std::vector<const Verso*> en;
+    for (std::size_t k = 0; k < orden.size();) {
+        const std::size_t f = std::min(orden.find(' ', k), orden.size());
+        const std::string n = minusculas(orden.substr(k, f - k));
+        k = f + 1;
+        const auto v =
+            std::find_if(versos.begin(), versos.end(), [&n](const Verso& y) { return y.nombre == n; });
+        // «c» en el orden es el primer coro si el archivo los llama «c1», «c2».
+        const auto w =
+            v != versos.end() ? v : std::find_if(versos.begin(), versos.end(), [&n](const Verso& y) {
+                return !n.empty() && y.nombre.size() > n.size() && y.nombre.rfind(n, 0) == 0;
+            });
+        if (w != versos.end()) en.push_back(&*w);
+    }
+    if (en.empty())
+        for (const Verso& v : versos)
+            en.push_back(&v);
+    else
+        c["estribilloSiempre"] = false; // el orden ya dice dónde va cada estribillo
+    std::string letra;
+    for (const Verso* v : en)
+        letra += (letra.empty() ? "" : "\n\n") + rotulo(v->nombre) + v->texto;
     c["letra"] = letra;
     return c;
 }
 
-std::string traer(json& datos, const json& archivos, const std::string& carpeta, bool guardar,
-                  bool soloSala) {
+std::string traer(json& datos, const json& archivos, const std::string& carpeta, bool guardar, bool soloSala,
+                  const std::string& sello) {
     json d = sanos(datos);
+    if (!sello.empty()) d["sello"] = sello;
     json r = {{"carpeta", carpeta},       {"entran", json::array()},
               {"estaban", json::array()}, {"sinEstribillo", json::array()},
               {"vacios", json::array()},  {"listo", guardar}};
@@ -1045,6 +1530,7 @@ std::string traer(json& datos, const json& archivos, const std::string& carpeta,
     }
     if (archivos.empty()) return tr("En esa carpeta no hay archivos de texto ni de OpenLyrics.");
     d["traer"] = std::move(r);
+    d.erase("sello");
     datos = std::move(d);
     return {};
 }
@@ -1181,10 +1667,14 @@ json vista(const json& datos) {
         if (si(it, "deAntes")) deAntes.push_back(texto(it, "titulo"));
         if (texto(it, "tipo") != "canto") continue;
         if (it["partes"].empty()) sinLetra.push_back(texto(it, "titulo"));
-        const int c = lugarDe(v["biblioteca"], texto(it, "canto"));
-        if (c >= 0 && texto(v["biblioteca"][c], "licencia").empty())
+        // El permiso del canto guardado, o el de su copia si vino de otra computadora.
+        const int c = cantoDe(v, it);
+        if ((c >= 0 || it.contains("licencia")) &&
+            texto(c >= 0 ? v["biblioteca"][c] : it, "licencia").empty())
             sinLicencia.push_back(texto(it, "titulo"));
     }
+    // Con la pantalla limpia entre dos cantos, «anterior» todavía tiene a dónde volver.
+    v["atras"] = l.parte >= 0 || (!visible && v.contains("ultimo") && v["ultimo"].is_object());
     v["avisos"] = {{"sinLetra", std::move(sinLetra)},
                    {"sinLicencia", std::move(sinLicencia)},
                    {"deAntes", std::move(deAntes)}};
@@ -1225,8 +1715,8 @@ json vista(const json& datos) {
                 enSala["sigue"] = v["viene"]["texto"];
             // De quién es el canto, en su primera lámina: lo piden las licencias.
             if (si(sala, "credito") && l.parte == 0 && texto(it, "tipo") == "canto") {
-                const int c = lugarDe(v["biblioteca"], texto(it, "canto"));
-                const std::string autor = c >= 0 ? texto(v["biblioteca"][c], "autor") : std::string();
+                const int c = cantoDe(v, it);
+                const std::string autor = texto(c >= 0 ? v["biblioteca"][c] : it, "autor");
                 std::vector<std::string> linea;
                 for (const std::string& x : {texto(it, "titulo"), autor, texto(sala, "licencia")})
                     if (!x.empty()) linea.push_back(x);
@@ -1286,14 +1776,24 @@ json publico(const json& datos) {
     const json d = sanos(datos);
     json orden = json::array();
     for (const json& it : d["orden"]) {
+        // Lo que no se transmite tampoco dice qué es: un bautismo o una despedida tienen nombre y apellido.
+        if (si(it, "noSale")) {
+            orden.push_back({{"id", texto(it, "id")},
+                             {"tipo", "momento"},
+                             {"autor", ""},
+                             {"titulo", tr("Un momento que no se transmite")},
+                             {"cita", ""},
+                             {"partes", json::array()}});
+            continue;
+        }
         json partes = json::array();
         if (si(it, "publicarLetra") && !si(it, "soloSala"))
             for (const json& p : it["partes"])
                 partes.push_back(texto(p, "texto"));
-        const int c = lugarDe(d["biblioteca"], texto(it, "canto"));
+        const int c = cantoDe(d, it);
         orden.push_back({{"id", texto(it, "id")},
                          {"tipo", texto(it, "tipo")},
-                         {"autor", c >= 0 ? texto(d["biblioteca"][c], "autor") : std::string()},
+                         {"autor", texto(c >= 0 ? d["biblioteca"][c] : it, "autor")},
                          {"titulo", texto(it, "titulo")},
                          {"cita", texto(it, "cita")},
                          {"partes", std::move(partes)}});
@@ -1334,9 +1834,11 @@ json accionesDelOficio() {
         {"agregar",
          "al orden de hoy: canto (id del guardado), o tipo: lectura | momento con titulo, cita, fuente, "
          "quien, texto, quieto (un momento de silencio), noSale (al llegar se tapan la imagen y el sonido "
-         "para las casas); antes: id del que queda después"},
+         "para las casas; en la página no sale su título); antes: id del que queda después, o "
+         "aContinuacion: true para que sea lo próximo del botón grande"},
         {"cambiar",
-         "id del orden y lo que cambia: titulo, cita, fuente, quien, texto, quieto, noSale, publicarLetra"},
+         "id del orden y lo que cambia: titulo, cita, fuente, quien, texto, quieto, noSale, publicarLetra, "
+         "soloSala. En un canto vale solo para hoy: no cambia el guardado"},
         {"confirmar", "las lecturas que quedaron de la vez anterior son las de hoy"},
         {"mover", "id del orden, antes: id del que queda después (vacío = al final)"},
         {"quitar", "id del orden"},
@@ -1349,9 +1851,11 @@ json accionesDelOficio() {
         {"estribillo", "va al estribillo y después sigue donde estaba"},
         {"quitarLetra", "limpia la pantalla sin perder el lugar"},
         {"silencio", "si: true | false. Mientras dura no sale ninguna letra"},
-        {"tapar",
-         "si: true | false. Tapa la imagen y el sonido para las casas; tampoco quedan en la grabación. "
-         "Destapar lo decide la persona"},
+        {"tapar", "si: true. Tapa la imagen y el sonido para las casas; tampoco quedan en la grabación. "
+                  "Destapar lo decide la persona, en la ventana: desde acá no se puede"},
+        {"ensayo", "si: true | false. Mientras dura, lo que se muestra no cuenta para «Lo que se cantó»"},
+        {"muestra",
+         "letra, estribilloSiempre, clase: deja en privado.muestra cómo quedaría cortada, sin guardar"},
         {"marcar",
          "mientras se graba, empieza un momento para la familia (titulo) y la segunda vez lo termina; o "
          "desde y hasta, en segundos de la grabación. Se separa en «Terminar»"},
@@ -1360,7 +1864,7 @@ json accionesDelOficio() {
         {"reiniciar", "vuelve al principio del orden"},
         {"estrenar",
          "para un proyecto recién copiado de otra celebración: al principio, sin los minutos de la otra "
-         "grabación y con sus lecturas marcadas para revisar"},
+         "grabación y con sus lecturas y momentos marcados para revisar"},
         {"proyector", "que: letra | cartel | negro. Lo que muestra el proyector mientras no hay letra"},
         {"traer",
          "carpeta con un archivo de texto o de OpenLyrics por canto: deja en privado.traer cuántos "
@@ -1409,8 +1913,26 @@ json archivosDe(const std::string& carpeta) {
 /// Un toque de más al terminar un canto no empieza el que sigue.
 constexpr std::int64_t kReboteMs = 1200;
 
+/// Algo que no se repite para el id de un canto nuevo: la hora, en base 36, y el azar del momento.
+std::string selloDe(const Momento& m) {
+    if (m.ahoraMs <= 0) return {};
+    const auto b36 = [](std::uint64_t n) {
+        std::string s;
+        do
+            s.insert(s.begin(), "0123456789abcdefghijklmnopqrstuvwxyz"[n % 36]);
+        while ((n /= 36) > 0);
+        return s;
+    };
+    return b36(static_cast<std::uint64_t>(m.ahoraMs)) + (m.azar != 0 ? b36(m.azar % 1296U) : std::string());
+}
+
 std::string aplicarConReloj(json& d, const std::string& accion, const json& a, const Momento& m) {
     const std::int64_t seg = m.grabaDesdeMs > 0 ? (m.ahoraMs - m.grabaDesdeMs) / 1000 : 0;
+    // Destapar lo decide una persona, en la ventana: el asistente o un teléfono solo pueden tapar.
+    if (accion == "tapar" && m.deAfuera && !logico(a, "si", true))
+        return ba::i18n::traducir(
+            "cancionero",
+            "Volver a mostrar lo decide una persona, en la ventana: desde acá solo se puede tapar.");
     if (accion == "marcar") return letras::marcar(d, a, m.grabaDesdeMs, seg);
     // Lo pide la ventana sola al empezar a grabar, y si la grabación se corta y vuelve.
     if (accion == "tramo") {
@@ -1424,13 +1946,14 @@ std::string aplicarConReloj(json& d, const std::string& accion, const json& a, c
             d["traer"] = nullptr;
             return {};
         }
-        return letras::traer(d, archivosDe(carpeta), carpeta, logico(a, "guardar"), logico(a, "soloSala"));
+        return letras::traer(d, archivosDe(carpeta), carpeta, logico(a, "guardar"), logico(a, "soloSala"),
+                             selloDe(m));
     }
     const json antes = d;
     const std::int64_t hace = m.ahoraMs - d.value("limpioMs", std::int64_t{0});
     if (accion == "siguiente" && d.value("limpioMs", std::int64_t{0}) > 0 && hace >= 0 && hace < kReboteMs)
         return ba::i18n::traducir("cancionero", "Fue un toque de más: el canto recién terminó.");
-    if (std::string e = letras::aplicar(d, accion, a); !e.empty()) return e;
+    if (std::string e = letras::aplicar(d, accion, a, selloDe(m)); !e.empty()) return e;
     d["limpioMs"] =
         accion == "siguiente" && logico(antes, "visible") && !logico(d, "visible") ? m.ahoraMs : 0;
     if (accion == "reiniciar" || accion == "estrenar") return {};
@@ -1439,8 +1962,8 @@ std::string aplicarConReloj(json& d, const std::string& accion, const json& a, c
         letras::anotarMinuto(d, antes, m.grabaDesdeMs, seg);
         letras::anotarTapado(d, logico(antes, "tapado"), m.grabaDesdeMs, seg);
     }
-    // Lo que se canta de verdad, no lo que se prueba antes.
-    if (m.grabaDesdeMs > 0 || m.transmiteDesdeMs > 0) letras::anotarCantado(d, m.dia);
+    // Cuenta lo que se muestra, en la sala o en las casas: el permiso suele pedir las dos. Un ensayo, no.
+    if (!logico(d, "ensayo")) letras::anotarCantado(d, m.dia, selloDe(m));
     return {};
 }
 

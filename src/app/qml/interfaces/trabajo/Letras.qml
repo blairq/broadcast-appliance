@@ -50,10 +50,10 @@ Bloque {
     readonly property var hallados: buscado.length < 2 ? [] : Array.from(vista.biblioteca || [])
         .map(c => ({ c: c, n: sinTildes(c.titulo).indexOf(buscado), en: sinTildes(c.letra + " " + c.autor).includes(buscado) }))
         .filter(x => x.n >= 0 || x.en).sort((a, b) => (a.n < 0 ? 999 : a.n) - (b.n < 0 ? 999 : b.n)).slice(0, 6).map(x => x.c)
-    /// Queda después de lo que se está viendo, listo para el botón grande.
+    /// Queda listo para el botón grande: el motor sabe si va antes de lo que sigue (la pantalla limpia entre
+    /// dos cantos) o después de lo que se está cantando.
     function sumar(c) {
-        const sigue = orden[lugar + 1]
-        hacer("agregar", { canto: c.id, antes: sigue ? sigue.id : "" })
+        hacer("agregar", { canto: c.id, aContinuacion: true })
         if (error === "") buscar.clear()
     }
 
@@ -62,7 +62,7 @@ Bloque {
     function hacer(accion, datos) { if (oficio) error = oficio.hacer(accion, datos || {}) || "" }
     /// El nombre de una parte: «Estrofa 2», «Estribillo».
     function nombreDe(p) {
-        return p.clase === "estribillo" ? qsTr("Estribillo") : p.clase === "puente" ? qsTr("Puente")
+        return p.clase === "estribillo" ? qsTr("Estribillo") : p.clase === "puente" ? qsTr("Puente") : p.clase === "precoro" ? qsTr("Pre-estribillo")
              : p.clase === "estrofa" ? qsTr("Estrofa %1").arg(p.numero || p.estrofa) : ""
     }
 
@@ -291,6 +291,13 @@ Bloque {
         text: raiz.error || (raiz.oficio ? raiz.oficio.aviso || "" : "")
         color: Theme.amber; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
         Accessible.role: Accessible.AlertMessage; Accessible.name: text
+    }
+    // Un ensayo que quedó prendido no cuenta para el informe: que se vea antes de empezar.
+    Text {
+        visible: raiz.vista.ensayo === true
+        Layout.fillWidth: true; wrapMode: Text.WordWrap
+        text: qsTr("Es un ensayo: lo que se muestra no cuenta para «Lo que se cantó». Se apaga en «Música».")
+        color: Theme.amber; font { family: Theme.font; pixelSize: 13 }
     }
     // El primer renglón de lo que viene, para decidir antes de tocar el botón grande.
     Text {
