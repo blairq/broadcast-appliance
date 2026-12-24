@@ -10,6 +10,7 @@ import "../../controls"
 Bloque {
     id: raiz
     property bool compacto: false
+    property bool elegir: false ///< compacto, y además a quién tapar (la ventana «Salir en vivo»)
     property string salida: "principal" ///< la que se mira en «Así se ve afuera»
     readonly property var ventana: ApplicationWindow.window
     readonly property var filas: Array.from(Studio.salidas.filasLista || [])
@@ -102,6 +103,38 @@ Bloque {
         }
     }
 
+    component AQuien: ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 6
+        Titulo { text: qsTr("A quién tapar") }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 6
+            GlassButton { compact: true; letra: 13; active: !raiz.soloChicos; text: qsTr("A todos"); onClicked: raiz.cambiar({ quienes: "todos" }) }
+            GlassButton { compact: true; letra: 13; active: raiz.soloChicos; activeColor: Theme.warn; text: qsTr("Solo a los chicos"); onClicked: raiz.cambiar({ quienes: "chicos" }) }
+        }
+        Cartel {
+            visible: raiz.soloChicos
+            texto: qsTr("No es confiable para proteger a un chico: la edad se calcula por la cara y a veces deja ver a uno. También tapa a muchos adultos. Si alguno no tiene permiso, elegí «A todos».")
+        }
+    }
+
+    component Conocidas: Flow {
+        visible: raiz.conCara.length > 0
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: raiz.conCara
+            GlassButton {
+                required property var modelData
+                readonly property bool seVe: raiz.marcadas.includes(modelData.id)
+                compact: true; letra: 13; active: seVe; activeColor: Theme.destacado
+                text: seVe ? qsTr("%1: no se tapa").arg(modelData.nombre) : modelData.nombre
+                onClicked: raiz.marcar(modelData.id, !seVe)
+            }
+        }
+    }
+
     Opcion {
         texto: qsTr("Tapar las caras en la transmisión"); detalle: raiz.como
         puesta: raiz.tapa
@@ -109,6 +142,15 @@ Bloque {
     }
     Cartel { visible: raiz.ciego; texto: qsTr("Afuera se ve todo tapado hasta que vuelva a mirar.") }
     Cartel { visible: raiz.tapa && !raiz.ciego && (raiz.ahora.aviso || "") !== ""; texto: qsTr("Se tapa a todos: %1").arg(raiz.ahora.aviso || "") }
+    // Al configurar la transmisión se elige a quién se tapa. Sumar una cara nueva se hace en la pieza entera.
+    ColumnLayout {
+        visible: raiz.compacto && raiz.elegir && raiz.tapa
+        Layout.fillWidth: true
+        spacing: 6
+        AQuien {}
+        Titulo { visible: raiz.conCara.length > 0; text: qsTr("Personas que no se tapan") }
+        Conocidas {}
+    }
     Flickable {
         visible: !raiz.compacto
         Layout.fillWidth: true; Layout.fillHeight: true
@@ -147,42 +189,14 @@ Bloque {
                                   text: modelData.nombre; onClicked: raiz.salida = modelData.id }
                 }
             }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 6
-                Titulo { text: qsTr("A quién tapar") }
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: 6
-                    GlassButton { compact: true; letra: 13; active: !raiz.soloChicos; text: qsTr("A todos"); onClicked: raiz.cambiar({ quienes: "todos" }) }
-                    GlassButton { compact: true; letra: 13; active: raiz.soloChicos; activeColor: Theme.warn; text: qsTr("Solo a los chicos"); onClicked: raiz.cambiar({ quienes: "chicos" }) }
-                }
-                Cartel {
-                    visible: raiz.soloChicos
-                    texto: qsTr("No es confiable para proteger a un chico: la edad se calcula por la cara y a veces deja ver a uno. También tapa a muchos adultos. Si alguno no tiene permiso, elegí «A todos».")
-                }
-            }
+            AQuien {}
             ColumnLayout {
                 visible: raiz.pv.disponible === true
                 Layout.fillWidth: true
                 spacing: 6
                 Titulo { text: qsTr("Personas que no se tapan") }
                 Nota { text: qsTr("Se las deja ver cuando se las reconoce de frente, cerca y sin dudas. Si no, se tapan.") }
-                Flow {
-                    visible: raiz.conCara.length > 0
-                    Layout.fillWidth: true
-                    spacing: 6
-                    Repeater {
-                        model: raiz.conCara
-                        GlassButton {
-                            required property var modelData
-                            readonly property bool seVe: raiz.marcadas.includes(modelData.id)
-                            compact: true; letra: 13; active: seVe; activeColor: Theme.destacado
-                            text: seVe ? qsTr("%1: no se tapa").arg(modelData.nombre) : modelData.nombre
-                            onClicked: raiz.marcar(modelData.id, !seVe)
-                        }
-                    }
-                }
+                Conocidas {}
                 Flow {
                     Layout.fillWidth: true
                     spacing: 6

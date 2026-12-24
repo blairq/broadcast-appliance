@@ -275,7 +275,7 @@ Popup {
                 active: dlg.datos.caras === true
                 visible: active
                 Layout.fillWidth: true
-                Component.onCompleted: if (active) setSource("../interfaces/trabajo/Rostros.qml", { compacto: true })
+                Component.onCompleted: if (active) setSource("../interfaces/trabajo/Rostros.qml", { compacto: true, elegir: true })
             }
 
             SubtitulosDelVivo { visible: hayVoz; compacto: true; habla: dlg.datos.habla || ""; Layout.fillWidth: true }
