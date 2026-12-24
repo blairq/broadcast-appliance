@@ -158,6 +158,10 @@ struct Tool {
     /// En vivo, la voz y un disparador la piden sin confirmar: es reversible al
     /// toque (mute, volumen, prompter, parar una cámara).
     bool reversible = false;
+    /// Lo que decide una persona aunque no haya nada al aire (abrir o cerrar una votación formal):
+    /// si devuelve un motivo con estos argumentos, pedido por algo automático espera a que una
+    /// persona lo confirme. El motivo va marcado con QT_TRANSLATE_NOOP("mcp", …).
+    std::function<const char*(const nlohmann::json&)> unaPersona;
     /// Lo pone addTool desde `clase` (clase == Lectura). Se asigna a mano solo en una
     /// herramienta armada en ejecución, sin clase (Clase::SinDeclarar).
     bool readOnly = false;

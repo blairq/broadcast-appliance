@@ -64,7 +64,7 @@ def correr(tmp_path, pantalla, codigo, datos):
         pytest.skip("sin PySide6")
     texto = (RAIZ / "tools/dev/interfaz/Studio.qml").read_text(encoding="utf-8")
     texto = texto.replace("property QtObject escenas: QtObject {", "property QtObject escenas: QtObject {\n        function usar(v, si, que) {}", 1)
-    texto = texto.replace("function speakerOnAir(uid, si) {", "function kick(uid) { studio.anotar(\"despedir:\" + uid) }\n        function newPin(p) { studio.anotar(\"pin nuevo\") }\n        function speakerOnAir(uid, si) {", 1)
+    texto = texto.replace("function speakerOnAir(uid, si) {", "function newPin(p) { studio.anotar(\"pin nuevo\") }\n        property var onAir: []\n        function speakerOnAir(uid, si) {", 1)
     fin = texto.rstrip().rfind("}")
     studio = tmp_path / "Studio.qml"
     studio.write_text(texto[:fin] + FUENTES % json.dumps(ESCENAS, ensure_ascii=False) + "}\n", encoding="utf-8")
@@ -128,7 +128,7 @@ def test_terminar_no_deja_a_nadie_adentro(tmp_path):
         return JSON.stringify({ pregunta: pregunta, hecho: Array.from(Studio.hecho) })""",
                {"escenas.nombres": list(ESCENAS), "oficio.vista": {"temas": [{"id": "m1", "titulo": "Presupuesto", "estado": "hecho"}]}})
     assert "Quedan 2 personas a distancia" in r["pregunta"], "la pregunta dice cuántos quedan"
-    assert {"despedir:a", "despedir:b"} <= set(r["hecho"]), "al terminar se despide a todos"
+    assert {"sacar:a", "sacar:b"} <= set(r["hecho"]), "al terminar se despide a todos"
 
 
 def test_la_lista_de_outlook(tmp_path):
@@ -146,3 +146,28 @@ def test_cambiar_el_pin_es_a_proposito(tmp_path):
         return JSON.stringify({ pregunta: d ? d.title + " " + d.text : "", hecho: Array.from(Studio.hecho) })""", {})
     assert "dejan de servir" in r["pregunta"], "avisa que las invitaciones mandadas dejan de servir"
     assert "pin nuevo" not in r["hecho"], "no lo cambia sin aceptar"
+
+
+def test_dar_la_palabra_no_cambia_la_escena(tmp_path):
+    """Tocar una cara o «Dársela» pone a esa persona en «El que habla» (el lugar 1); «Ya habló» la saca y le baja la mano."""
+    r = correr(tmp_path, "trabajo", """
+        const todos = (o, que, l) => { if (que(o)) l.push(o); for (const h of Array.from(o.children || [])) todos(h, que, l); return l }
+        const palabra = () => todos(contentItem, o => o.objectName === "gente:palabra", []).map(b => b.texto)
+        const c = Studio.conference
+        c.inside.append({ uid: "a", name: "Ana", hand: true, connected: true, speaker: "", cam: true, mic: true })
+        c.lugares.append({ nombre: "Luis", pid: "b", info: "", sinRetorno: false, semaforo: "ok" })
+        const pide = palabra()
+        Studio.hecho = []
+        todos(contentItem, o => o.objectName === "gente:cara", []).find(o => o.pid === "b").tocar()
+        boton("gente:palabra").tocado()
+        const dada = Array.from(Studio.hecho)
+        c.onAir = [{ uid: "a", name: "Ana" }]
+        const habla = palabra()
+        Studio.hecho = []
+        boton("gente:palabra").tocado()
+        return JSON.stringify({ pide: pide, dada: dada, habla: habla, sacada: Array.from(Studio.hecho), escena: Studio.currentScene })""",
+               {"currentScene": "La mesa", "escenas.nombres": list(ESCENAS), "oficio.vista": {"temas": [{"id": "m1", "titulo": "Presupuesto", "estado": "actual"}]}})
+    assert r["pide"] == ["Dársela"] and r["dada"] == ["palabra:b:true", "palabra:a:true"]
+    assert r["habla"] == ["Ya habló"], "quien habla deja de figurar como que la pide"
+    assert r["sacada"] == ["palabra:a:false", "pedir:a:lower-hand"]
+    assert r["escena"] == "La mesa"

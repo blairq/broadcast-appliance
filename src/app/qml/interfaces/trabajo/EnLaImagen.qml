@@ -20,9 +20,8 @@ Bloque {
     property string deCual: ""
     function elegirColor(cual) { deCual = cual.k; paleta.selectedColor = como[cual.k] || cual.e; paleta.open() }
     ColorDialog { id: paleta; onAccepted: raiz.poner({ [raiz.deCual]: String(selectedColor).slice(0, 7) }) }
-    // Un evento que ya no la usa no la deja andando de fondo.
-    readonly property bool sobra: cartelera.corriendo && !cartelera.ocupado && !hayEscena && !como.franja
-    onSobraChanged: if (sobra) cartelera.apagar()
+    // La cartelera no se apaga desde acá: la plantilla la trae prendida, y apagada (aunque sea antes de cargar
+    // el programa) la escena «Programa» de la pausa sale vacía. La prende la ventana cuando hay programa.
 
     PluginPropio {
         id: cartelera

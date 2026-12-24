@@ -387,7 +387,7 @@ void ConferenceViewModel::aplicarPaquete(unsigned partes) {
         // Los que llegaron al lobby (los de la prueba de sala no se anuncian).
         if (!p->primera)
             for (const QJsonObject& e : p->llegaronAlLobby)
-                if (!e.value("prueba").toBool()) emit notify(tr("%1 espera en el lobby").arg(e.value("name").toString()), "info");
+                if (!e.value("prueba").toBool()) emit notify(tr("%1 espera para entrar").arg(e.value("name").toString()), "info");
         atenderLobby();
     }
     if ((partes & Adentro) != 0) inside_->aplicar(p->adentro);

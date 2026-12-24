@@ -10,6 +10,38 @@
       "misma_persona"
     ]
   },
+  "recibe": {
+    "oficio": [
+      "vista.presentes",
+      "vista.representados",
+      "vista.total",
+      "vista.porUnidad",
+      "vista.porcentaje",
+      "vista.necesario",
+      "vista.masUno",
+      "vista.hayQuorum",
+      "vista.privado.pedido",
+      "vista.privado.miembros.*.id",
+      "vista.privado.miembros.*.nombre",
+      "vista.privado.miembros.*.unidad",
+      "vista.privado.miembros.*.titular",
+      "vista.privado.miembros.*.presente",
+      "vista.privado.miembros.*.como",
+      "vista.privado.miembros.*.llego",
+      "vista.privado.miembros.*.cuenta",
+      "vista.privado.miembros.*.puedeVotar",
+      "vista.privado.miembros.*.apoderado",
+      "vista.privado.miembros.*.apoderadoNombre",
+      "vista.privado.miembros.*.apoderadoEsta",
+      "vista.privado.miembros.*.representa",
+      "vista.privado.miembros.*.invitado",
+      "vista.privado.miembros.*.debe",
+      "vista.privado.miembros.*.dice",
+      "vista.privado.miembros.*.corteMin",
+      "vista.privado.miembros.*.buscar",
+      "vista.privado.miembros.*.codigo"
+    ]
+  },
   "dice": {
     "es": "Anota quién llega y quién se va, los poderes y quién debe, y suma o corrige a un miembro. El código para votar lo ve solo de quien está recibiendo. No abre ni anula votaciones.",
     "en": "It records arrivals, departures, proxies and who owes, and adds or corrects a member. It sees the voting code only of the person being received. It can't open or cancel votes."

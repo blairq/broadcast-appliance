@@ -114,7 +114,7 @@ def armar(v: dict, carpeta: pathlib.Path, base: str = "", ci: str = "") -> None:
         for x in carpeta.iterdir():
             if x.name != ".git":
                 shutil.rmtree(x) if x.is_dir() else x.unlink()
-    shutil.copytree(VERSIONES / v["id"], carpeta, dirs_exist_ok=True, ignore=shutil.ignore_patterns("lectura.*.md"))
+    shutil.copytree(VERSIONES / v["id"], carpeta, dirs_exist_ok=True, ignore=shutil.ignore_patterns("lectura.*.md", "__pycache__", "_libs"))
     shutil.copy(RAIZ / "LICENSE", carpeta / "LICENSE")
     for idioma, (archivo, _) in IDIOMAS.items():
         (carpeta / archivo).write_text(readme(v, idioma), encoding="utf-8")

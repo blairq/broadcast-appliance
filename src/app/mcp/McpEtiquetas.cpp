@@ -560,6 +560,7 @@ const Fila kPropias[] = {
     {"notificador_agregar", QT_TRANSLATE_NOOP("mcp-etiquetas", "agregar notificador telegram mail smtp webhook")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"notificador_probar", QT_TRANSLATE_NOOP("mcp-etiquetas", "probar notificador aviso")},
+    {"notificador_enviar", QT_TRANSLATE_NOOP("mcp-etiquetas", "mandar aviso afuera telegram mail webhook confirmado")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"notificador_borrar", QT_TRANSLATE_NOOP("mcp-etiquetas", "borrar notificador")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra

@@ -43,7 +43,9 @@ def pantalla():
 
 
 def pregunta():
-    return P.escena("El que pregunta", [P.fondo(), P.sala("remoto", 1, "Alumno que pregunta", (0, 0, 0.70, 1)),
+    """El alumno con la palabra: la sala lo pone en el lugar del orador (Room::putOnAirLocked, `defaultSlot`, 1 de
+    fábrica), o sea BA.Guest.1. BA.Remoto es de la sesión remota de las asambleas, que OurClass no trae."""
+    return P.escena("El que pregunta", [P.fondo(), P.sala("guest", 1, "Alumno que pregunta", (0, 0, 0.70, 1)),
                                         P.camara(rect=(0.71, 0.35, 0.28, 0.30))])
 
 
@@ -70,6 +72,12 @@ def cierre():
     return P.escena("Cierre", [P.fondo(), P.grafico("Placa de cierre", "cierre", al_abrir=True, valores={
         "titulo": "Hasta la próxima", "bajada": "Los materiales y la tarea están en la página de la clase"})])
 
+
+# Cuántos entran desde su casa a la vez (guests.count; sin esto son 2): un curso entero. Cambia en caliente desde
+# «¿Está todo listo?». La clase grabada no tiene alumnos adentro.
+CUPO = {"clase-hibrida": 30, "taller": 30, "webinar": 30, "clase-grabada": 2}
+# La página de la clase: desde ahí se contesta y se pregunta (evento.json → preguntas) y se entra (invitados).
+CON_ALUMNOS = {"clase-hibrida", "taller", "webinar"}
 
 # {escenario: (nombre del evento, la escena del docente, las escenas, [(tema, minutos)])}. La clase arranca en la del
 # docente; pasar de tema no cambia la escena: con la lámina puesta, el tema siguiente sigue en la lámina.
@@ -99,16 +107,18 @@ def main():
             if meta["id"] not in CLASES:
                 continue
             P.EST = P.ESTILOS[meta["id"]]
+            P.ESCENARIO = meta["id"]
             P.PROPIOS = dict(P.GRAFICOS_BASE)
             P._n[0] = 0
             escenas, primera, temas = CLASES[meta["id"]]()
             fabrica = RAIZ / "assets/demo" / idioma / meta["titulo"]
             evento = next((fabrica / "Eventos").iterdir())
             dest = DESTINO / idioma / meta["titulo"]
-            escribir(dest / "Config/app.json", {"scenes": escenas, "currentScene": P.T(primera)})
+            escribir(dest / "Config/app.json", {"scenes": escenas, "currentScene": P.T(primera), "guests": {"count": CUPO[meta["id"]]}})
             bloques = [P.bloque(t, [P.c_escena(primera, seg=m * 60) if i == 0 else P.c_nota(t, m * 60)]) for i, (t, m) in enumerate(temas)]
             guion = json.loads((evento / "evento.json").read_text(encoding="utf-8"))
-            escribir(dest / "Eventos" / evento.name / "evento.json", dict(guion, nota="", bloques=bloques))
+            usa = meta["id"] in CON_ALUMNOS
+            escribir(dest / "Eventos" / evento.name / "evento.json", dict(guion, nota="", bloques=bloques, invitados=usa, preguntas=usa))
             escribir(dest / "Eventos" / evento.name / "padron.json", {"gente": []})
             print(idioma, meta["titulo"], [e["name"] for e in escenas])
     if P.FALTAN:

@@ -49,6 +49,41 @@ Bloque {
                         Repeater { model: raiz.columnas
                             delegate: Text { required property var modelData; Layout.preferredWidth: 46; horizontalAlignment: Text.AlignRight; text: modelData[0]; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } } }
                     }
+                    // Iguales en todo, y ese orden define quién pasa (o el campeón): lo decide un sorteo. Hasta
+                    // cargarlo, la llave no pone a esos equipos.
+                    Rectangle {
+                        id: sorteo
+                        readonly property var iguales: Array.from(grupo.modelData.tabla || []).filter(f => f.sortear)
+                        visible: iguales.length > 1
+                        Layout.fillWidth: true; Layout.bottomMargin: 8
+                        implicitHeight: porSorteo.implicitHeight + 24
+                        radius: Theme.redondeo(12)
+                        color: Theme.panel
+                        border { width: 2; color: Theme.destacado }
+                        ColumnLayout {
+                            id: porSorteo
+                            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+                            spacing: 8
+                            Text {
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                                text: qsTr("Quedaron iguales en todo: %1. El orden lo define un sorteo. ¿Quién lo ganó?").arg(sorteo.iguales.map(f => (d.equipo(f.equipo) || { nombre: "" }).nombre).join(", "))
+                                color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
+                            }
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                Repeater {
+                                    model: sorteo.iguales
+                                    delegate: GlassButton {
+                                        required property var modelData
+                                        text: (d.equipo(modelData.equipo) || { nombre: "" }).nombre
+                                        Accessible.name: qsTr("Ganó el sorteo: %1").arg(text)
+                                        onClicked: d.pedir("desempatar", { id: modelData.equipo })
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Repeater {
                         model: grupo.modelData.tabla
                         delegate: Rectangle {
@@ -69,7 +104,9 @@ Bloque {
                                     Text { anchors.centerIn: parent; text: fila.modelData.pos; color: fila.modelData.clasifica ? Theme.sobre(Theme.destacado) : Theme.textDim; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
                                 }
                                 Rectangle { Layout.leftMargin: 12; implicitWidth: 12; implicitHeight: 12; radius: 6; color: fila.e.color || "transparent"; border { width: 1; color: Theme.glassBorder } }
-                                Text { Layout.fillWidth: true; Layout.leftMargin: 10; elide: Text.ElideRight; text: fila.e.nombre; color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold } }
+                                Text { Layout.fillWidth: true; Layout.leftMargin: 10; elide: Text.ElideRight
+                                       text: fila.modelData.retirado ? qsTr("%1 (se retiró)").arg(fila.e.nombre) : fila.modelData.sortear ? fila.e.nombre + " =" : fila.e.nombre
+                                       color: fila.modelData.retirado ? Theme.textDim : Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold } }
                                 Repeater {
                                     model: raiz.columnas
                                     delegate: Text {

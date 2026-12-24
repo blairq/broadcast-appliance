@@ -91,6 +91,12 @@ class Room {
         std::string ip;
         State state = State::Waiting;
         int slot = 0;          ///< 1..maxGuests cuando esta admitido
+        /// Sin modo oradores: dónde estaba antes de que le dieran la palabra (vuelve ahí al terminar).
+        int slotAntes = 0;
+        /// El operador le pidió apagar la cámara: el gateway descarta su video (MediaRoute::sinCamara).
+        bool sinCamara = false;
+        /// Sin modo oradores: le dejó su lugar al que tiene la palabra; vuelve a `devolverA` al terminar.
+        int devolverA = 0;
         int lobbySlot = 0;     ///< 1..lobbySlots mientras espera (su camara la ve el operador)
         int backstageSlot = 0; ///< 1..backstageSlots en la fila de oradores (preview del operador)
         bool talk = false;     ///< el operador le esta hablando (conversacion privada del lobby)
@@ -113,6 +119,9 @@ class Room {
         // --- Ficha (la completa el invitado; el operador puede editarla) ---
         std::string info;       ///< cargo, tema...
         std::string contact;    ///< telefono/email: solo produccion (nunca otros invitados)
+        /// La marca que su teléfono guarda y repite en cada entrada (NO es identidad: otro navegador
+        /// es otra marca). Sirve para que salir y volver a entrar no sume otro voto. Solo producción.
+        std::string marca;
         bool hasAvatar = false; ///< mando al menos una foto de su camara
         nlohmann::json red = nlohmann::json::object(); ///< estadisticas de su conexion (GetStats)
         int64_t redAvisadoMs = 0;                      ///< ultima vez que el cambio de red se publico
@@ -147,6 +156,7 @@ class Room {
         int64_t atMs = 0;
         std::string fromId; ///< "host" si lo escribio el operador
         std::string fromName;
+        std::string fromMarca; ///< la marca de su teléfono: va solo a producción
         std::string to; ///< "all" o id de participante
         std::string text;
     };
@@ -207,7 +217,7 @@ class Room {
     /// lobby) si hay lugar, y queda marcado.
     Joined connect(const std::string& name, const std::string& ip, int64_t nowMs,
                    const std::string& presetId = {}, const std::string& info = {},
-                   const std::string& contact = {}, bool prueba = false);
+                   const std::string& contact = {}, bool prueba = false, const std::string& marca = {});
     /// Reengancha a un participante desconectado (recarga, corte de red).
     int resume(const std::string& id, const std::string& key, int64_t nowMs);
     /// Se corto su conexion: conserva el lugar `graceMs`.
@@ -385,7 +395,7 @@ class Room {
     nlohmann::json snapshotLocked() const;
     static nlohmann::json toJson(const Participant& p);
     static nlohmann::json toJson(const Share& s);
-    static nlohmann::json toJson(const ChatMsg& c);
+    static nlohmann::json toJson(const ChatMsg& c, bool paraProduccion = false);
 
     mutable std::mutex m_;
     Cfg cfg_;

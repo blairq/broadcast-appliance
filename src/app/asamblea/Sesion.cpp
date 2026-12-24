@@ -32,6 +32,14 @@ json vacia() {
 }
 
 std::string hhmm(std::int64_t ms) { return QDateTime::fromMSecsSinceEpoch(ms).toString("HH:mm").toStdString(); }
+
+/// Lo que va en una celda de una tabla del acta: sin «|» ni saltos, que la partirían.
+std::string celda(std::string t) {
+    for (auto p = t.find('|'); p != std::string::npos; p = t.find('|', p + 2)) t.replace(p, 1, "\\|");
+    for (char& c : t)
+        if (c == '\n' || c == '\r') c = ' ';
+    return t;
+}
 } // namespace
 
 Sesion::Sesion(const std::filesystem::path& datos, Ganchos g, QObject* parent)
@@ -95,7 +103,15 @@ void Sesion::refrescar() {
     if (s != "sin_abrir" && s != "levantada" && datos_.value("quorum_anotado", -1) != n) {
         const json q = g_.quorum ? g_.quorum() : json::object();
         datos_["quorum_anotado"] = n;
-        anotar(q.value("hay_quorum", false) ? "con_quorum" : "sin_quorum");
+        const std::string que = q.value("hay_quorum", false) ? "con_quorum" : "sin_quorum";
+        json& reg = datos_["registro"];
+        const json ultimo = reg.empty() ? json::object() : reg.back();
+        const std::string antes = ultimo.value("que", std::string());
+        // Una conexión que va y viene justo en el número: el cambio que duró menos de medio minuto no se cuenta.
+        if ((antes == "con_quorum" || antes == "sin_quorum") && antes != que && ahora() - ultimo.value("ms", 0LL) < 30000)
+            reg.erase(reg.size() - 1);
+        else
+            anotar(que);
         config::guardar(archivo_, datos_);
     }
     emit cambio();
@@ -161,11 +177,13 @@ std::string Sesion::intermedio(int minutos) {
 
 std::string Sesion::reservar(const std::string& motivo) {
     if (situacion() != "abierta" && situacion() != "intermedio") return traducir("asamblea", "La sesión no está abierta.");
-    if (datos_["votacion"].is_object()) return traducir("asamblea", "Hay una votación en curso: proclamala o anulala primero.");
     pasarA("reservada");
-    // Lo primero es cerrar; el motivo se escribe después, con la sala ya tapada.
+    // Lo primero es cerrar, también con una votación en curso: sigue, y su resultado ya es reservado.
+    // El motivo se escribe después, con la sala ya tapada.
     if (g_.tapar) g_.tapar(true, placa());
     if (g_.reservar) g_.reservar(true);
+    // En reserva la votación no va a los celulares (el tema y la cuenta se verían): los votos ya tomados quedan.
+    if (datos_["votacion"].is_object() && datos_["votacion"].value("metodo", std::string()) == "nominal" && g_.celulares) g_.celulares({});
     anotar("reservada", motivo);
     datos_["falta_motivo"] = motivo.empty();
     cambiado();
@@ -207,6 +225,8 @@ std::string Sesion::levantar() {
     datos_["tapada"] = s == "abierta" ? "" : s;
     pasarA("levantada");
     datos_["levanto_ms"] = ahora();
+    // El acta dice cuántos había al levantar: lo que pase después (los remotos que cierran) no lo cambia.
+    datos_["presentes_al_levantar"] = static_cast<int>(presentes().size());
     anotar("levanta");
     if (g_.levantado) g_.levantado(true);
     if (s != "abierta" && g_.tapar) g_.tapar(true, placa());
@@ -220,6 +240,7 @@ std::string Sesion::reabrir() {
     pasarA(vuelveA.empty() ? "abierta" : vuelveA);
     datos_["tapada"] = "";
     datos_["levanto_ms"] = 0;
+    datos_.erase("presentes_al_levantar");
     anotar("reabre");
     if (g_.levantado) g_.levantado(false);
     if (!vuelveA.empty() && g_.tapar) g_.tapar(true, placa());
@@ -231,6 +252,8 @@ std::string Sesion::destapar() {
     const std::string s = datos_.value("tapada", std::string());
     if (situacion() != "levantada" || s.empty()) return traducir("asamblea", "La sesión no tiene la placa puesta.");
     datos_["tapada"] = "";
+    // Sin la placa, lo que sigue (una nota, o reabrir) ya es a la vista de todos: el acta lo cuenta.
+    if (s == "reservada") anotar("publica");
     if (s == "reservada" && g_.reservar) g_.reservar(false);
     if (s == "intermedio" && g_.pausar) g_.pausar(false);
     if (g_.tapar) g_.tapar(false, {});
@@ -270,6 +293,8 @@ std::string Sesion::nueva(bool conPendientes) {
     // Un ensayo no se archiva.
     const std::int64_t abrio = ensayo() ? 0 : datos_.value("abrio_ms", 0LL);
     if (!datos_.value("tapada", std::string()).empty()) destapar();
+    // Antes de borrar: la sesión entera se guarda aparte, con su asistencia, sus horas y sus notas.
+    if (abrio > 0 && g_.archivar) g_.archivar(abrio);
     datos_ = vacia();
     cambiado();
     if (g_.deCero) g_.deCero(abrio, conPendientes);
@@ -344,18 +369,38 @@ json Sesion::votacionResuelta() const {
     json r = v;
     const auto pr = presentes();
     int af = 0, ne = 0, ab = 0, no = 0;
-    json faltan = json::array();
+    json faltan = json::array(), sinDecidir = json::array();
     std::string motivo;
+    std::size_t votantes = pr.size();
     if (v.value("metodo", std::string()) == "nominal") {
-        for (const auto& id : pr) {
-            const std::string x = v["votos"].value(id, json::object()).value("voto", std::string());
+        const auto sumar = [&](const std::string& x) {
             if (x == "afirmativo") ++af;
             else if (x == "negativo") ++ne;
             else if (x == "abstencion") ++ab;
             else if (x == "no_participa") ++no;
-            else faltan.push_back(nombreDe(id));
+            return kVotos.count(x) > 0;
+        };
+        for (const auto& id : pr)
+            if (!sumar(v["votos"].value(id, json::object()).value("voto", std::string()))) faltan.push_back(nombreDe(id));
+        // El que votó y se desconectó (se le cortó internet, cayó la central) no pierde el voto solo: la mesa
+        // decide si cuenta o si queda ausente. Al que se retira a mano ya se le sacó el voto (`presente`).
+        const json decidido = v.value("desconectados", json::object());
+        for (const auto& [id, x] : v["votos"].items()) {
+            if (std::find(pr.begin(), pr.end(), id) != pr.end()) continue;
+            if (decidido.value(id, std::string()) == "contar") {
+                sumar(x.value("voto", std::string()));
+                ++votantes;
+            } else {
+                sinDecidir.push_back({{"id", id}, {"nombre", nombreDe(id)}, {"voto", x.value("voto", std::string())}});
+            }
         }
-        if (!faltan.empty()) motivo = llenar(traducir("asamblea", "Faltan %1 votos."), {std::to_string(faltan.size())});
+        if (!sinDecidir.empty()) {
+            std::string quienes;
+            for (const auto& d : sinDecidir) quienes += (quienes.empty() ? "" : ", ") + d.value("nombre", std::string());
+            motivo = llenar(traducir("asamblea", "Votó y se desconectó: %1. Elegí si su voto cuenta o si queda ausente."), {quienes});
+        } else if (!faltan.empty()) {
+            motivo = llenar(traducir("asamblea", "Faltan %1 votos."), {std::to_string(faltan.size())});
+        }
     } else {
         const json& c = v["cuenta"];
         af = c.value("afirmativos", 0), ne = c.value("negativos", 0), ab = c.value("abstenciones", 0), no = c.value("no_participan", 0);
@@ -364,17 +409,18 @@ json Sesion::votacionResuelta() const {
             motivo = llenar(traducir("asamblea", "Contaste %1 y hay %2 presentes."), {std::to_string(suma), std::to_string(pr.size())});
     }
     if (motivo.empty() && af + ne + ab == 0) motivo = traducir("asamblea", "No hay ningún voto.");
-    r.update({{"afirmativos", af}, {"negativos", ne}, {"abstenciones", ab}, {"no_participan", no}, {"presentes", pr.size()},
-              {"faltan", faltan}, {"listo", motivo.empty()}, {"motivo", motivo}});
+    r.update({{"afirmativos", af}, {"negativos", ne}, {"abstenciones", ab}, {"no_participan", no}, {"presentes", votantes},
+              {"faltan", faltan}, {"desconectados", sinDecidir}, {"listo", motivo.empty()}, {"motivo", motivo}});
     const json q = g_.quorum ? g_.quorum() : json::object();
     if (r.value("mayoria", std::string()).empty()) r["mayoria"] = q.value("mayoria", std::string("simple"));
     // El empate se desempata solo donde se cuentan los votos entre sí (y si alguien votó por sí o por no).
     const std::string may = r["mayoria"];
     r["empate"] = motivo.empty() && may == "simple" && af == ne && af > 0;
     // Cuántos a favor hacen falta. En las que cuentan los votos emitidos cambia con cada uno.
-    r["necesarios"] = Quorum::necesarios(may, af + ne, static_cast<int>(pr.size()), q.value("miembros", bancas()));
+    r["necesarios"] = Quorum::necesarios(may, af + ne, static_cast<int>(votantes), q.value("miembros", bancas()));
     r["alcanza"] = af >= r["necesarios"].get<int>() && (may != "simple" || af > ne);
-    r["hay_quorum"] = q.value("hay_quorum", false);
+    // Los que se desconectaron y la mesa cuenta, cuentan también para el quórum de esta votación.
+    r["hay_quorum"] = q.value("hay_quorum", false) || (votantes > pr.size() && static_cast<int>(votantes) >= q.value("necesarios", 1 << 30));
     return r;
 }
 
@@ -397,9 +443,10 @@ std::string Sesion::proclamar(const std::string& desempate, const std::string& s
     if (v["metodo"] == "nominal") {
         json nominal = json::array();
         const auto pr = presentes();
+        const json decidido = datos_["votacion"].value("desconectados", json::object());
         for (const auto& i : conBanca()) {
             const std::string id = i.value("id", std::string());
-            const bool esta = std::find(pr.begin(), pr.end(), id) != pr.end();
+            const bool esta = std::find(pr.begin(), pr.end(), id) != pr.end() || decidido.value(id, std::string()) == "contar";
             nominal.push_back({{"id", id}, {"nombre", i.value("nombre", std::string())}, {"banca", i.value("banca", std::string())},
                                {"bloque", i.value("bloque", std::string())},
                                {"voto", esta ? v["votos"][id].value("voto", std::string()) : std::string("ausente")}});
@@ -412,6 +459,24 @@ std::string Sesion::proclamar(const std::string& desempate, const std::string& s
     anotar(hecho.value("aprobado", false) ? "aprobado" : "rechazado",
            v.value("asunto", std::string()) + (sinQuorum.empty() ? "" : " (" + sinQuorum + ")"));
     if (v["metodo"] == "nominal" && g_.celulares) g_.celulares({});
+    cambiado();
+    return {};
+}
+
+std::string Sesion::votoDesconectado(const std::string& id, bool cuenta) {
+    json& v = datos_["votacion"];
+    if (!v.is_object()) return traducir("asamblea", "No hay una votación en curso.");
+    const json r = votacionResuelta();
+    bool alguno = false;
+    for (const auto& d : r.value("desconectados", json::array())) {
+        const std::string quien = d.value("id", std::string());
+        if (!id.empty() && quien != id) continue;
+        alguno = true;
+        v["desconectados"][quien] = cuenta ? "contar" : "ausente";
+        if (!cuenta) v["votos"].erase(quien);
+        anotar(cuenta ? "desconectado_cuenta" : "desconectado_ausente", nombreDe(quien));
+    }
+    if (!alguno) return traducir("asamblea", "No hay nadie que haya votado y se haya desconectado.");
     cambiado();
     return {};
 }
@@ -480,7 +545,9 @@ json Sesion::registroPublico() const {
         }
         if (cerrada) {
             // De lo que se vota en reserva se dice que se votó, y nada más.
-            if (que == "aprobado" || que == "rechazado" || que == "votacion_anulada" || que == "nota") continue;
+            if (que == "aprobado" || que == "rechazado" || que == "votacion_anulada" || que == "nota" || que == "desconectado_cuenta" ||
+                que == "desconectado_ausente")
+                continue;
             if (que == "votacion_abre") r["que"] = "votacion_reservada", r["detalle"] = "";
         }
         out.push_back(std::move(r));
@@ -520,6 +587,8 @@ std::string Sesion::anexoActa() const {
         if (que == "aprobado") return llenar(traducirEvento("asamblea", "Aprobado: %1"), {d});
         if (que == "rechazado") return llenar(traducirEvento("asamblea", "Rechazado: %1"), {d});
         if (que == "levanta") return traducirEvento("asamblea", "Se levanta la sesión");
+        if (que == "desconectado_cuenta") return llenar(traducirEvento("asamblea", "%1 votó y se desconectó: la presidencia cuenta su voto"), {d});
+        if (que == "desconectado_ausente") return llenar(traducirEvento("asamblea", "%1 votó y se desconectó: la presidencia lo da por ausente"), {d});
         return que;
     };
     std::string t, si, no;
@@ -542,10 +611,15 @@ std::string Sesion::anexoActa() const {
         const std::string texto = r.value("detalle", std::string());
         return de.empty() ? llenar(traducirEvento("asamblea", "Nota: %1"), {texto}) : llenar(traducirEvento("asamblea", "Nota (%1): %2"), {de, texto});
     };
-    for (const auto& r : reg)
-        t += "| " + hhmm(r.value("ms", 0LL)) + " | " +
-             (r.value("que", std::string()) == "nota" ? nota(r) : frase(r.value("que", std::string()), r.value("detalle", std::string()))) + " | " +
+    // Una sesión que pasa la medianoche (o sigue otro día) lleva la fecha en cada hora.
+    const auto dia = [](std::int64_t ms) { return QDateTime::fromMSecsSinceEpoch(ms).date(); };
+    const bool variosDias = std::any_of(reg.begin(), reg.end(), [&](const json& r) { return dia(r.value("ms", 0LL)) != dia(reg.front().value("ms", 0LL)); });
+    for (const auto& r : reg) {
+        const std::int64_t ms = r.value("ms", 0LL);
+        t += "| " + (variosDias ? QDateTime::fromMSecsSinceEpoch(ms).toString("dd/MM HH:mm").toStdString() : hhmm(ms)) + " | " +
+             celda(r.value("que", std::string()) == "nota" ? nota(r) : frase(r.value("que", std::string()), r.value("detalle", std::string()))) + " | " +
              std::to_string(r.value("presentes", 0)) + " |\n";
+    }
     return t + "\n";
 }
 

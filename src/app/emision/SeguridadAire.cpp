@@ -30,13 +30,10 @@ std::string SeguridadAire::placa(bool activar, const std::string& texto, const s
     if (audio != "bajar" && audio != "mantener") return ba::i18n::traducir("emision", "audio: bajar o mantener");
     const TurnoMotor::Guarda turno(rt_.engine().turno());
     const std::string id = rt_.engine().idDeSalida(salida);
-    if (std::string porque = rt_.reglasAire().placaTomada(id, dueno.quien); !porque.empty()) return porque;
-    if (!rt_.engine().placa(activar, texto, imagen, ms, salida, audio == "bajar")) return rt_.engine().lastError();
-    salidas::ReglasAire::Dueno d = activar ? dueno : salidas::ReglasAire::Dueno{};
-    d.calla = audio == "bajar";
-    rt_.reglasAire().tomarPlaca(id, std::move(d));
-    guardar();
-    return {};
+    const std::string e = salidas::ponerPlaca(rt_.engine(), rt_.reglasAire(), id, activar, texto, imagen, ms, salida,
+                                              audio == "bajar", dueno);
+    if (e.empty()) guardar();
+    return e;
 }
 
 void SeguridadAire::soltarPlaca(const std::string& quien, const std::string& salida) {
@@ -44,7 +41,16 @@ void SeguridadAire::soltarPlaca(const std::string& quien, const std::string& sal
     const std::string id = rt_.engine().idDeSalida(salida);
     if (rt_.reglasAire().duenoDePlaca(id).quien != quien) return;
     rt_.reglasAire().tomarPlaca(id, {});
+    rt_.reglasAire().olvidarDebajo(id);
     guardar();
+}
+
+std::string SeguridadAire::heredarPlaca(const std::string& salida) {
+    const std::string tapada = rt_.reglasAire().salidaTapada();
+    if (tapada.empty()) return {};
+    const nlohmann::json p = rt_.engine().estadoPlaca(tapada);
+    return placa(true, p.value("placa_texto", std::string()), p.value("placa_imagen", std::string()), 0, salida,
+                 p.value("placa_audio", false) ? "bajar" : "mantener", rt_.reglasAire().duenoDePlaca(tapada));
 }
 
 nlohmann::json SeguridadAire::estado(const std::string& salida) const {

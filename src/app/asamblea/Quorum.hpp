@@ -73,6 +73,8 @@ class Quorum : public QObject {
     json cargarOficial(const json& r);
     /// ¿La sesión está reservada? Lo que se carga entonces queda reservado, venga de donde venga.
     void setReservada(std::function<bool()> f) { reservada_ = std::move(f); }
+    /// Cuántos había al levantar la sesión (-1 si no está levantada): es lo que dice el acta.
+    void setPresentesAlLevantar(std::function<int()> f) { presentesAlLevantar_ = std::move(f); }
     bool enReserva() const { return reservada_ && reservada_(); }
     json oficiales() const { return oficiales_; }
     /// Los que valen y se pueden mostrar: sin los anulados ni los de una sesión reservada.
@@ -113,6 +115,7 @@ class Quorum : public QObject {
     std::filesystem::path archivoRegla_, archivoOficiales_;
     std::function<int()> presentes_, miembrosDelPadron_;
     std::function<bool()> reservada_;
+    std::function<int()> presentesAlLevantar_;
     int miembros_ = 0;
     json minimo_ = "mitad_mas_uno";
     std::string mayoria_ = "simple";

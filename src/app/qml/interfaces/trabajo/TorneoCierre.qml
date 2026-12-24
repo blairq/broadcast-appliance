@@ -12,7 +12,9 @@ ScrollView {
     TorneoDatos { id: d }
     readonly property var direccion: Studio.direcciones && Studio.direcciones.porId ? Studio.direcciones.porId.evento : null
     readonly property string enlace: direccion ? direccion.remoto || "" : ""
-    readonly property int faltan: d.partidos.filter(p => p.estado !== "final" && p.dia <= d.mio.dia).length
+    // Los suspendidos no son «sin resultado»: lo jugado queda y falta ponerles día y hora.
+    readonly property int faltan: d.partidos.filter(p => p.estado !== "final" && !p.motivo && p.dia <= d.mio.dia).length
+    readonly property int suspendidos: d.partidos.filter(p => p.estado === "pendiente" && !!p.motivo).length
     function copiar(texto, aviso) { Studio.copiar(texto); Studio.notify(aviso, "ok") }
 
     component Tarea: Rectangle {
@@ -48,6 +50,11 @@ ScrollView {
             visible: !!d.t && raiz.faltan > 0
             titulo: qsTr("Hay %n partido sin resultado", "", raiz.faltan)
             detalle: qsTr("Cargalo antes de avisarle a la liga. Si no se jugó, tocá «Suspender».")
+        }
+        Tarea {
+            visible: !!d.t && raiz.suspendidos > 0
+            titulo: qsTr("Hay %n partido suspendido", "", raiz.suspendidos)
+            detalle: qsTr("Lo jugado queda guardado. Cuando se sepa, ponele día y hora nuevos en «Resultados» y vuelve a la lista.")
         }
         Tarea {
             visible: !!d.t

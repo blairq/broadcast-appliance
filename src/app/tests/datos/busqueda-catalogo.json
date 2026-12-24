@@ -1934,6 +1934,10 @@
    "consulta": "probar que el aviso llegue"
   },
   {
+   "herramienta": "notificador_enviar",
+   "consulta": "mandar un aviso por telegram y saber si llegó"
+  },
+  {
    "herramienta": "oficio",
    "consulta": "cargar los partidos y resultados del torneo"
   },

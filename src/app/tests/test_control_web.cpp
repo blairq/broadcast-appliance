@@ -224,6 +224,17 @@ int main(int argc, char** argv) {
     res = ultimo("resultado");
     CHECK(res.value("id", 0) == 2 && res.value("ok", false) && res["datos"].value("programa", "") == "A",
           "en el perfil: corre y devuelve los datos");
+    {
+        // Se cortó antes de la respuesta y la persona tocó otra vez: el teléfono manda el mismo número.
+        const int antes = consultasEscenas;
+        cw.entrada("c1", ap, {{"type", "llamar"}, {"id", 20}, {"herramienta", "scene_list"}, {"args", json::object()}, {"pedido", "ab12"}});
+        cw.entrada("c1", ap, {{"type", "llamar"}, {"id", 21}, {"herramienta", "scene_list"}, {"args", json::object()}, {"pedido", "ab12"}});
+        const json otra = ultimo("resultado");
+        CHECK(consultasEscenas == antes + 1 && otra.value("id", 0) == 21 && otra.value("repetido", false) && otra.value("ok", false),
+              "el mismo pedido dos veces se hace una: la segunda recibe la respuesta de la primera");
+        cw.entrada("c1", ap, {{"type", "llamar"}, {"id", 22}, {"herramienta", "scene_list"}, {"args", json::object()}, {"pedido", "cd34"}});
+        CHECK(consultasEscenas == antes + 2, "otro número, otro pedido");
+    }
     cw.entrada("c1", ap, {{"type", "llamar"}, {"id", 3}, {"herramienta", "no_existe"}});
     CHECK(!ultimo("resultado").value("ok", true), "una que no existe: error");
 
@@ -382,9 +393,10 @@ int main(int argc, char** argv) {
         CHECK(ControlWeb::soloEso(agenda, {"vista.charlas.*.titulo", "vista.porSala"}) ==
                   ba::jsonDeTexto(R"({"vista": {"charlas": [{"titulo": "A"}], "porSala": {"Sala 1.2": {"actual": "x"}}}})"),
               "recibe solo lo que su página declaró");
-        const json puerta = escribir(R"({"solo": {"oficio": ["ver", "llego"], "ptz_camaras": true}, "dice": {"es": "Anota quién llega."}, "vence": "evento"})");
+        const json puerta = escribir(R"({"solo": {"oficio": ["ver", "llego"], "ptz_camaras": true}, "campos": {"oficio": {"llego": ["deuda"]}, "ptz_camaras": ["id", "datos.zoom"]}, "dice": {"es": "Anota quién llega."}, "vence": "evento"})");
         cw.solicitud("p1", cw.nuevoCodigo(json::array({"oficio"}), "La puerta", puerta).value("codigo", ""), "", "192.168.1.20");
         CHECK(cw.solicitudesUi().last().toMap()["dice"].toString() == "Anota quién llega.", "quien aprueba lee qué va a poder");
+        CHECK(!cw.solicitudesUi().last().toMap()["hasta"].toString().isEmpty(), "y que se olvida solo");
         cw.aprobarUi("p1", true, "oficio"); // como lo aprueban las pantallas
         const std::string tel = cw.aparatos().back().value("id", "");
         cw.conexion("cp", tel, true, "192.168.1.20", "sala");
@@ -396,10 +408,17 @@ int main(int argc, char** argv) {
             return false;
         };
         CHECK(pide("oficio", {{"accion", "llego"}}) && hechas == std::vector<std::string>{"llego"}, "lo suyo, sí");
+        CHECK(!pide("oficio", {{"accion", "llego"}, {"datos", {{"id", "p1"}, {"coeficiente", 9}}}}) && hechas.size() == 1,
+              "con un campo que su página no declaró, no");
+        CHECK(pide("oficio", {{"accion", "llego"}, {"datos", {{"id", "p1"}, {"deuda", true}}}}) && hechas.size() == 2,
+              "con el que declaró, sí");
         CHECK(!pide("oficio", {{"accion", "anular"}}) && !pide("oficio", {{"accion", "todos_afuera"}}) && !pide("oficio", json::object()) &&
-                  hechas.size() == 1, "anular una votación o vaciar la sala, no");
+                  hechas.size() == 2, "anular una votación o vaciar la sala, no");
         CHECK(!pide("oficio_exportar", json::object()) && !pide("audio_set", json::object()), "otras herramientas, tampoco");
         CHECK(pide("ptz_camaras", json::object()), "la que declaró de otra categoría, sí");
+        CHECK(pide("ptz_camaras", {{"id", "c1"}, {"datos", {{"zoom", 2}}}}), "una herramienta entera, con los campos que declaró");
+        CHECK(!pide("ptz_camaras", {{"id", "c1"}, {"datos", {{"zoom", 2}, {"pan", 1}}}}) && !pide("ptz_camaras", {{"otro", 1}}),
+              "y no con otros");
         CHECK(!cw.autorizar(tel, "oficio", true, false).value("ok", true), "ni por el tablero entero");
         cw.conexion("cp", tel, false, "", "");
         // Otro día.

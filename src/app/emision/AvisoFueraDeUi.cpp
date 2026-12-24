@@ -106,7 +106,8 @@ void AvisoFueraDeUi::enHilo(const Alarma& a) {
     }
     auto faltan = std::make_shared<std::size_t>(ids.size());
     for (const auto& id : ids)
-        n->enviar(id, a.titulo, a.texto, [n, faltan, id, resultado = a.resultado](bool ok, const std::string& detalle) {
+        // Sin internet un rato, el aviso sale igual: se insiste con espera creciente.
+        n->enviarInsistiendo(id, a.titulo, a.texto, [n, faltan, id, resultado = a.resultado](bool ok, const std::string& detalle) {
             if (!ok)
                 ba::diag::registro().linea(ba::diag::Nivel::Aviso, "supervisor", 0,
                                            ba::i18n::llenar(ba::i18n::traducir("supervisor", "la alarma no salió por «%1»: %2"), {id, detalle}));

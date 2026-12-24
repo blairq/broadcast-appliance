@@ -139,9 +139,11 @@ class ControlViewModel : public QObject {
     /// «padron», la gente del evento (la puerta), y de eso las acciones que la página declara en su
     /// permisos.json (control/ControlWeb.hpp); con `mirar`, verlo sin cambiar nada. Contesta con
     /// paginaEmparejada({pagina, url, vence_ms, huella, aviso, error}).
-    /// Igual hay que aprobarlo, como a cualquier aparato (Studio.control.controlWeb).
+    /// Igual hay que aprobarlo, como a cualquier aparato (Studio.control.controlWeb). `acota`: lo que
+    /// ese teléfono no puede cambiar, por herramienta (el moderador de una sala:
+    /// {"oficio": {"datos": {"acotado": {"sala": "B"}}}}).
     Q_INVOKABLE void emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar = false,
-                                       const QString& permiso = QStringLiteral("oficio"));
+                                       const QString& permiso = QStringLiteral("oficio"), const QVariantMap& acota = {});
     /// Empareja una tablet: código de un uso (2 min) y el QR. Contesta con
     /// emparejamientoListo({url, qr (data URL de un SVG), codigo, vence_ms, huella, aviso, error}).
     Q_INVOKABLE void emparejarTabletUi(const QString& perfil, const QString& nombre, int venceDias);

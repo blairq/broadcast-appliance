@@ -284,7 +284,7 @@ void testChat() {
     Room room(Room::Cfg{});
     Recorder rec;
     rec.attach(room);
-    const auto in1 = room.connect("Adentro1", "", 0);
+    const auto in1 = room.connect("Adentro1", "", 0, {}, {}, {}, false, "abc123<x>");
     const auto in2 = room.connect("Adentro2", "", 0);
     const auto wait = room.connect("Afuera", "", 0);
     room.admit(in1.id, 1);
@@ -293,6 +293,11 @@ void testChat() {
     CHECK(room.chatFromGuest(in1.id, "hola sala", 5) == Room::kOk, "chat desde adentro");
     CHECK(rec.last(in2.id, "chat")["msg"]["text"] == "hola sala", "lo ve el otro de adentro");
     CHECK(rec.last(wait.id, "chat") == nullptr, "no lo ve el del lobby");
+    CHECK(!rec.last(in2.id, "chat")["msg"].contains("fromMarca"), "la marca de su teléfono no les llega a los demás");
+    bool marca = false;
+    for (const auto& [ev, d] : rec.hosts)
+        if (ev == "chat" && d.value("fromMarca", "") == "abc123x") marca = true;
+    CHECK(marca, "a producción sí, limpia: salir y volver a entrar no es otra persona");
 
     CHECK(room.chatFromGuest(wait.id, "me dejan pasar?", 6) == Room::kOk, "chat desde el lobby");
     CHECK(rec.last(in1.id, "chat")["msg"]["text"] == "hola sala", "los de adentro no lo ven");
@@ -705,8 +710,58 @@ void testStore() {
 
 } // namespace
 
+/// Sin modo oradores (una clase): dar la palabra a uno no saca de su lugar a los demás, y
+/// «Terminó» deja a cada uno donde estaba (antes quedaban todos en lugar 0 y nadie volvía).
+static void testPalabraSinOradores() {
+    Room::Cfg cfg;
+    cfg.maxGuests = 4;
+    cfg.lobby = false;
+    Room room(cfg);
+    Recorder rec;
+    rec.attach(room);
+    const auto ana = room.connect("Ana", "", 0), bruno = room.connect("Bruno", "", 0), carla = room.connect("Carla", "", 0),
+               dario = room.connect("Darío", "", 0);
+    CHECK(room.slotOf(ana.id) == 1 && room.slotOf(carla.id) == 3, "cada uno en su lugar");
+    CHECK(room.setOnAir(carla.id, true, 10) == Room::kOk, "la palabra a Carla");
+    CHECK(room.slotOf(carla.id) == 1, "Carla en el lugar del que habla");
+    CHECK(room.slotOf(ana.id) == 3 && room.slotOf(bruno.id) == 2 && room.slotOf(dario.id) == 4, "nadie se queda sin lugar");
+    CHECK(room.setOnAir(bruno.id, true, 20) == Room::kOk && room.slotOf(bruno.id) == 1, "la palabra pasa a Bruno");
+    CHECK(room.slotOf(ana.id) == 1 || room.slotOf(ana.id) == 2, "Ana sigue en el programa");
+    CHECK(room.slotOf(carla.id) == 3 && room.slotOf(dario.id) == 4, "Carla volvió a su lugar");
+    CHECK(room.setOnAir(bruno.id, false, 30) == Room::kOk, "Bruno terminó");
+    CHECK(room.slotOf(ana.id) == 1 && room.slotOf(bruno.id) == 2 && room.slotOf(carla.id) == 3 && room.slotOf(dario.id) == 4,
+          "cada uno donde estaba");
+}
+
+/// «Sale solo su voz»: pedirle apagar la cámara no depende de que su navegador obedezca; su
+/// ruta queda sin cámara (MediaPump descarta su video) hasta que se le pida prenderla.
+static void testSinCamara() {
+    Room::Cfg cfg;
+    cfg.maxGuests = 2;
+    cfg.lobby = false;
+    Room room(cfg);
+    Recorder rec;
+    rec.attach(room);
+    const auto ana = room.connect("Ana", "", 0);
+    CHECK(!room.routeOf(ana.id).sinCamara, "de entrada, con cámara");
+    CHECK(room.request(ana.id, "mute-cam") == Room::kOk && room.routeOf(ana.id).sinCamara, "apagada desde la sala");
+    CHECK(rec.last(ana.id, "request").value("what", "") == "mute-cam", "y a la página se le pide igual");
+    CHECK(room.request(ana.id, "unmute-cam") == Room::kOk && !room.routeOf(ana.id).sinCamara, "prendida otra vez");
+}
+
+/// El nombre que elige quien pide entrar no lleva etiquetas: termina en avisos de la ventana.
+static void testNombreSinEtiquetas() {
+    CHECK(Room::cleanName("<img src=\"http://127.0.0.1:35895/a\">") == "img src=\"http://127.0.0.1:35895/a\"", "sin < ni >");
+    CHECK(Room::cleanName("<h1>Ana</h1>") == "h1Ana/h1", "tampoco un título");
+    CHECK(Room::cleanName("Ana & Beto") == "Ana & Beto", "lo demás queda");
+    CHECK(Room::cleanName("<>") == "Invitado", "si no queda nada, «Invitado»");
+}
+
 int main() {
     std::printf("== test_room ==\n");
+    testNombreSinEtiquetas();
+    testPalabraSinOradores();
+    testSinCamara();
     testLobby();
     testAutoAdmit();
     testEntradaEscalonada();

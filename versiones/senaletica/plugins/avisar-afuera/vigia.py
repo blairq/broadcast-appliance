@@ -37,15 +37,25 @@ def en_horario(desde: str, hasta: str, ahora: int) -> bool:
     return a <= ahora < b if a < b else ahora >= a or ahora < b
 
 
-def problemas(vista: dict, espera_ms: int, ahora_ms: int, abrio_ms: int) -> dict[str, dict]:
-    """{id: {nombre, desde}} de lo que está mal hace rato. Lo que se apagó con el programa cerrado cuenta desde que se abrió."""
+def abierto_hace(desde: str, hasta: str, ahora: int) -> int | None:
+    """Cuántos minutos hace que abrió el local, o None si está cerrado o no tiene horario."""
+    a, b = minutos(desde), minutos(hasta)
+    if a is None or b is None or a == b or not en_horario(desde, hasta, ahora):
+        return None
+    return (ahora - a) % 1440
+
+
+def problemas(vista: dict, espera_ms: int, ahora_ms: int, abrio_ms: int, abre_ms: int = 0) -> dict[str, dict]:
+    """{id: {nombre, desde}} de lo que está mal hace rato. Lo que se apagó con el programa cerrado cuenta desde que se abrió;
+    lo que se apagó con el local cerrado (las teles se apagan a la noche), desde que abrió el local (`abre_ms`): a la
+    mañana se les da el mismo rato para prenderse, y no sale un aviso cada día a la hora de abrir."""
     privado = vista.get("privado") or {}
     teles = privado.get("teles") or {}
     salen = {}
     for p in vista.get("pantallas") or []:
         t = teles.get(p.get("id")) or {}
         visto = int(t.get("vistaMs") or 0)
-        if t.get("estado") == "caida" and ahora_ms - max(visto, abrio_ms) >= espera_ms:
+        if t.get("estado") == "caida" and ahora_ms - max(visto, abrio_ms, abre_ms) >= espera_ms:
             salen[p["id"]] = {"nombre": p.get("nombre") or p["id"], "desde": visto}
     if (privado.get("planilla") or {}).get("avisar"):
         salen[PLANILLA] = {"nombre": "", "desde": 0}

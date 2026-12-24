@@ -138,6 +138,9 @@ int main(int argc, char** argv) {
     CHECK(sesion.estado()["votacion"]["listo"] == true && sesion.estado()["votacion"]["negativos"] == 1, "votar de nuevo: solo se toca el que estaba mal");
     // Se levantan para dejar sin número: no se proclama sin el motivo.
     conectados = {};
+    CHECK(sesion.estado()["votacion"]["desconectados"].size() == 1 && sesion.proclamar("negativo", "x").find("Caro") != std::string::npos,
+          "Caro votó y se desconectó: hasta que la mesa decida, no se proclama");
+    CHECK(sesion.votoDesconectado("c", false).empty() && sesion.estado()["votacion"]["desconectados"].empty(), "se fue: queda ausente");
     CHECK(sesion.presentes().size() == 2 && !sesion.proclamar().empty(), "sin quórum no se proclama");
     CHECK(sesion.proclamar("negativo").size() > 0 && sesion.proclamar("negativo", "se retiró un bloque").empty(), "con el motivo sí, y va al acta");
     CHECK(sesion.anexoActa().find("se retiró un bloque") != std::string::npos, "el motivo, en el acta");
@@ -178,6 +181,120 @@ int main(int argc, char** argv) {
     CHECK(sesion.ponerEnsayo(true).empty() && sesion.abrir("prueba").empty() && !sesion.ponerEnsayo(false).empty(), "el ensayo se elige antes de abrir");
     sesion.levantar();
     CHECK(sesion.nueva().empty() && deCero == 0 && !sesion.ensayo(), "termina y no deja nada");
+
+    // --- Lo que encontró el análisis adversarial ---------------------------------------------------
+    {
+        // Nueve bancas: ocho en la sala y una a distancia. 5 a 4 y se le corta internet al remoto.
+        QTemporaryDir d2;
+        json nueve = json::array();
+        for (int i = 1; i <= 9; ++i) nueve.push_back({{"id", "c" + std::to_string(i)}, {"nombre", "Concejal " + std::to_string(i)}, {"banca", std::to_string(i)}});
+        std::vector<std::string> remotos{"c9"};
+        Sesion* t = nullptr;
+        Quorum q2(d2.path().toStdString(), [&] { return t ? static_cast<int>(t->presentes().size()) : 0; }, [] { return 9; });
+        Sesion::Ganchos h;
+        std::int64_t archivo = 0;
+        std::string registroArchivado;
+        h.integrantes = [&] { return nueve; };
+        h.conectados = [&] { return remotos; };
+        h.quorum = [&] { return q2.estado(); };
+        h.cargarOficial = [&](const json& r) { return q2.cargarOficial(r); };
+        h.ahora = [&] { return reloj += 1000; };
+        h.archivar = [&](std::int64_t abrio) { archivo = abrio, registroArchivado = t->estado()["registro"].dump(); };
+        Sesion s2(d2.path().toStdString(), h);
+        t = &s2;
+        q2.setPresentesAlLevantar([&] { return s2.presentesAlLevantar(); });
+        for (int i = 1; i <= 8; ++i) s2.presente("c" + std::to_string(i), true);
+        s2.abrir();
+        s2.votacionAbrir({{"asunto", "Ordenanza"}});
+        for (int i = 1; i <= 4; ++i) s2.votar("c" + std::to_string(i), "afirmativo");
+        for (int i = 5; i <= 8; ++i) s2.votar("c" + std::to_string(i), "negativo");
+        s2.votar("c9", "afirmativo", "celular");
+        remotos.clear();
+        s2.refrescar();
+        CHECK(!s2.estado()["votacion"]["listo"].get<bool>() && s2.estado()["votacion"]["desconectados"][0]["nombre"] == "Concejal 9" &&
+                  !s2.proclamar("negativo").empty(),
+              "votó y se desconectó: la mesa lo ve y no se proclama hasta decidir");
+        CHECK(s2.votoDesconectado("c9", true).empty() && s2.estado()["votacion"]["afirmativos"] == 5 && s2.estado()["votacion"]["alcanza"] == true,
+              "la presidencia cuenta su voto: 5 a 4");
+        CHECK(s2.proclamar().empty() && q2.oficiales()[0]["aprobado"] == true && q2.oficiales()[0]["nominal"][8]["voto"] == "afirmativo",
+              "se proclama aprobado y su voto figura");
+        CHECK(s2.anexoActa().find("Concejal 9 votó y se desconectó: la presidencia cuenta su voto") != std::string::npos, "la elección va al acta");
+        // Se cae la central con todos presentes por conexión.
+        remotos = {"c9"};
+        for (int i = 1; i <= 8; ++i) s2.presente("c" + std::to_string(i), false);
+        for (int i = 1; i <= 8; ++i) remotos.push_back("c" + std::to_string(i));
+        s2.votacionAbrir({{"asunto", "Otra"}});
+        for (int i = 1; i <= 9; ++i) s2.votar("c" + std::to_string(i), "afirmativo");
+        remotos.clear();
+        s2.refrescar();
+        CHECK(s2.estado()["votacion"]["desconectados"].size() == 9, "cae la central: los nueve votos están, esperando a la mesa");
+        CHECK(s2.votoDesconectado("", true).empty() && s2.estado()["votacion"]["afirmativos"] == 9 && s2.estado()["votacion"]["hay_quorum"] == true,
+              "se cuentan todos: hay quórum para esta votación");
+        CHECK(s2.proclamar().empty(), "y se proclama");
+        // Retirar a alguien a mano sigue sacando su voto.
+        for (int i = 1; i <= 6; ++i) s2.presente("c" + std::to_string(i), true);
+        s2.votacionAbrir({{"asunto", "Tercera"}});
+        for (int i = 1; i <= 6; ++i) s2.votar("c" + std::to_string(i), "afirmativo");
+        s2.presente("c6", false);
+        CHECK(s2.estado()["votacion"]["afirmativos"] == 5 && s2.estado()["votacion"]["desconectados"].empty(), "el que se retira a mano no vota");
+        s2.votacionAnular("prueba");
+
+        // Reservada, levantada, sin la placa y reabierta: lo público que sigue va al acta.
+        s2.reservar("personal");
+        s2.levantar();
+        s2.destapar();
+        s2.reabrir();
+        s2.votacionAbrir({{"asunto", "Tarifa"}, {"metodo", "mano"}});
+        s2.contar({{"afirmativos", 5}});
+        s2.proclamar();
+        s2.nota({{"texto", "NOTA PUBLICA"}});
+        const std::string acta = s2.anexoActa();
+        CHECK(acta.find("NOTA PUBLICA") != std::string::npos && acta.find("Aprobado: Tarifa") != std::string::npos && acta.find("Vuelve a ser pública") != std::string::npos,
+              "sacada la placa, la vuelta a pública queda anotada y lo que sigue está en el acta");
+
+        // El quórum del acta es el de cuando se levantó.
+        remotos = {"c7", "c8", "c9"};
+        s2.refrescar();
+        s2.levantar();
+        remotos.clear();
+        s2.refrescar();
+        CHECK(q2.anexoActa().find("Presentes al levantar la sesión: 8 (hay quórum)") != std::string::npos, "los remotos que cierran después no cambian el acta");
+
+        // Los menores: reservar con una votación en curso tapa igual; el «|» no rompe la tabla; la medianoche lleva fecha.
+        s2.reabrir();
+        s2.votacionAbrir({{"asunto", "Sumario"}, {"metodo", "mano"}});
+        CHECK(s2.reservar().empty() && s2.reservada(), "con una votación en curso se pasa a reservada igual: primero se tapa");
+        s2.contar({{"afirmativos", 5}});
+        CHECK(s2.proclamar().empty() && q2.oficiales().back()["reservada"] == true, "y su resultado es reservado");
+        s2.reanudar();
+        s2.nota({{"texto", "Uno | otro\nrenglón"}});
+        CHECK(s2.anexoActa().find("Uno \\| otro renglón") != std::string::npos, "un «|» o un salto en la nota no parten la tabla del acta");
+        reloj += 24LL * 3600 * 1000;
+        s2.nota({{"texto", "Al otro día"}});
+        CHECK(s2.anexoActa().find("/") != std::string::npos, "pasada la medianoche, cada hora lleva su fecha");
+        // Una conexión que va y viene justo en el número del quórum no llena el acta.
+        const auto renglones = [&] { return s2.estado()["registro"].size(); };
+        s2.presente("c5", false);
+        remotos = {"c7", "c8", "c9"};
+        s2.refrescar();
+        const std::size_t antes = renglones();
+        for (int i = 0; i < 3; ++i) {
+            remotos = {};
+            s2.refrescar();
+            remotos = {"c7", "c8", "c9"};
+            s2.refrescar();
+        }
+        CHECK(renglones() == antes, "el quórum que se pierde y vuelve en segundos no queda en el acta");
+        // Los miembros fijados a mano que ya no coinciden con los de banca se avisan.
+        q2.setRegla({{"miembros", 11}});
+        CHECK(q2.estado()["miembros_distintos"] == true && q2.estado()["miembros_con_banca"] == 9, "11 fijados y 9 con banca: se avisa");
+        q2.setRegla({{"miembros", 0}});
+        s2.levantar();
+
+        // Preparar otra sesión guarda antes la entera.
+        CHECK(s2.nueva().empty() && archivo > 0 && registroArchivado.find("NOTA PUBLICA") != std::string::npos && s2.anexoActa().empty(),
+              "la sesión se archiva con su registro antes de empezar otra");
+    }
 
     if (g_fallas == 0) std::printf("test_sesion: todo bien\n");
     return g_fallas == 0 ? 0 : 1;

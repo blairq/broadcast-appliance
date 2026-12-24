@@ -24,6 +24,8 @@
 // menos que su perfil: solo lo que su página declara en permisos.json (docs/versiones/formato.md):
 //   {"solo": {"oficio": ["ver", "llego"], "superficie_listar": true},   herramienta → sus acciones, o todas
 //    "recibe": {"oficio": ["vista.privado.charlas.*.titulo"]},          (opcional) de esa herramienta, qué le llega
+//    "campos": {"oficio": {"corregir": ["deuda"]},                      (opcional) de esa acción, qué campos de `datos` toca;
+//               "padron_cambiar": ["id", "estado", "datos.entradas"]},  de una herramienta entera, qué argumentos
 //    "dice": {"es": "Anota quién llega…", "en": "…"},                   lo que lee quien lo aprueba
 //    "vence": "evento" | "nunca"}
 // «evento»: un día sin usarlo y hay que emparejarlo de nuevo. Los de cada evento son de ese evento.
@@ -290,6 +292,15 @@ class ControlWeb : public QObject {
         std::set<std::string> temas;
         std::deque<std::int64_t> llamadas; ///< para el límite por segundo
     };
+    /// Un pedido con su número (`pedido` del teléfono): si llega otra vez (se cortó antes de la
+    /// respuesta y la persona volvió a tocar), no se hace de nuevo: se contesta lo de la primera.
+    struct Hecho {
+        std::int64_t ms = 0;
+        bool terminado = false;
+        json respuesta;                                         ///< {type: resultado, ok, datos|error}, sin id
+        std::vector<std::pair<std::string, json>> esperan;      ///< (conexión, id) que preguntaron mientras corría
+    };
+    std::map<std::string, Hecho> hechos_; ///< «aparato:pedido» → lo que pasó (5 minutos)
     struct Codigo {
         json perfil;
         std::string nombre;

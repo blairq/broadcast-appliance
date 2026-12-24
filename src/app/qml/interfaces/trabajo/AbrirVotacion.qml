@@ -62,7 +62,12 @@ Popup {
             }
         }
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap
-               text: pop.metodo === "nominal" ? qsTr("Cargás el voto de cada banca. Los que están a distancia votan desde su celular. Se publica cómo votó cada uno.")
+               // Con la central conectada, o en reserva, la votación no va a los celulares.
+               text: pop.metodo === "nominal" ? (pop.sesion.estado.estado === "reservada"
+                         ? qsTr("Cargás el voto de cada banca. En reserva la votación no va a los celulares: a los que están a distancia tomales el voto de viva voz y cargalo vos.")
+                         : Studio.dcn && Studio.dcn.conectada
+                         ? qsTr("Cargás el voto de cada banca. Con la central conectada, la votación no va a los celulares: a los que están a distancia tomales el voto de viva voz y cargalo vos. Se publica cómo votó cada uno.")
+                         : qsTr("Cargás el voto de cada banca. Los que están a distancia votan desde su celular. Se publica cómo votó cada uno."))
                      : pop.metodo === "mano" ? qsTr("Contás las manos y cargás los totales.") : qsTr("Cargás los totales de la urna. No queda registro de quién votó qué. Los que están a distancia no pueden votar en secreto.")
                color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
         Rotulo { Layout.topMargin: 6; text: qsTr("Mayoría que hace falta") }

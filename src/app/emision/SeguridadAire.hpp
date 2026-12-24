@@ -43,6 +43,9 @@ class SeguridadAire {
                       const salidas::ReglasAire::Dueno& dueno = {});
     /// La placa sigue puesta, pero deja de ser de `quien`: la puede sacar cualquiera.
     void soltarPlaca(const std::string& quien, const std::string& salida = {});
+    /// Una salida que nace con la placa de un oficio puesta en las demás nace con la misma, y del
+    /// mismo dueño: si no, saldría lo que se está tapando. "" o el error.
+    std::string heredarPlaca(const std::string& salida);
     /// {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio, placa_porque}, de la salida.
     nlohmann::json estado(const std::string& salida = {}) const;
 

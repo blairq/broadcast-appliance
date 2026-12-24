@@ -44,9 +44,14 @@ DE="${DE%/}"
 FUERA=(--exclude=/Config/ --exclude=/Logs/ --exclude=/Recordings/ --exclude=/manifest.json)
 ANOTADO="$(dirname "$(realpath "$DE")")/build/llevado/$(printf '%s' "$A" | sha256sum | cut -c1-16)"
 mkdir -p "$ANOTADO"
-# Una línea por archivo (y por carpeta vacía): tamaño, fecha y ruta.
+# Una línea por archivo (y por carpeta vacía): tamaño, fecha y ruta. Lo que cambia de una versión del programa
+# a otra va además con su huella: baja junto de git, y dos archivos distintos tienen la misma fecha.
+PROPIO=()
+for c in Demos Web Recursos plugins-python; do [ ! -d "$DE/$c" ] || PROPIO+=("$c"); done
 (cd "$DE" && find . \( -path ./Config -o -path ./Logs -o -path ./Recordings -o -path ./manifest.json \) -prune -o \
-    \( ! -type d -o -empty \) -printf '%s %T@ %P\n') | LC_ALL=C sort >"$ANOTADO/lista.nueva"
+    \( ! -type d -o -empty \) -printf '%s %T@ %P\n'
+ [ ${#PROPIO[@]} = 0 ] || find "${PROPIO[@]}" -type f -print0 | xargs -0r sha256sum | sed 's/^\([^ ]*\)  /\1 = /'
+) | LC_ALL=C sort >"$ANOTADO/lista.nueva"
 
 # La carpeta armada más nueva, para partir de ella: al lado de esta o en otra carpeta de pruebas.
 vecina() {
@@ -72,7 +77,7 @@ sembrar_de_vecina() {
 
 if [ "${BA_LLEVAR_COMPARAR:-0}" != 1 ] && [ -f "$ANOTADO/lista" ] &&
    cmp -s "$ANOTADO/manifest.json" "$A/manifest.json"; then
-    LC_ALL=C comm -13 "$ANOTADO/lista" "$ANOTADO/lista.nueva" | cut -d' ' -f3- >"$ANOTADO/cambiados"
+    LC_ALL=C comm -13 "$ANOTADO/lista" "$ANOTADO/lista.nueva" | cut -d' ' -f3- | sort -u >"$ANOTADO/cambiados"
     rsync -dtI --files-from="$ANOTADO/cambiados" "$DE/" "$A/"
     echo "[llevar] archivos copiados: $(wc -l <"$ANOTADO/cambiados") (sin comparar: la carpeta es la de la última vez)"
 else
@@ -86,6 +91,7 @@ else
     [ ! -f "$ANOTADO/sembrando" ] || BORRAR=(--delete)
     # Las fechas de NTFS por /mnt no son exactas: se tolera un segundo.
     rsync -rt --modify-window=1 "${BORRAR[@]}" "${FUERA[@]}" --out-format='%o %n' "$DE/" "$A/" >"$ANOTADO/copiados"
+    for c in "${PROPIO[@]}"; do rsync -rtc --out-format='%o %n' "$DE/$c/" "$A/$c/" >>"$ANOTADO/copiados"; done
     echo "[llevar] archivos copiados: $(grep -c '^send .*[^/]$' "$ANOTADO/copiados" || true)"
 fi
 # Lo de fábrica de esas carpetas, solo lo que falte.

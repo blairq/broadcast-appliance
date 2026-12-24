@@ -34,3 +34,30 @@ def test_escenas_temas_y_lista(repo_root):
         assert "‹" not in json.dumps([app, bloques], ensure_ascii=False)
         for fuente in (f for fs in escenas.values() for f in fs if f["settings"].get("grafico") == "pantalla-aula"):
             assert '"pantalla-aula"' in ventana and fuente["settings"]["valores"] == {"qr": "si"}
+
+
+def test_el_que_pregunta_la_pagina_y_el_cupo(repo_root):
+    """El alumno con la palabra está en el lugar del orador (BA.Guest.1), no en BA.Remoto, que es de las asambleas;
+    desde la página se contesta y se pregunta sin tocar «Avanzado…»; y entra un curso entero, no dos."""
+    for d in [x for i in ("es", "en") for x in (repo_root / PROPIAS / i).iterdir()]:
+        app = json.loads((d / "Config/app.json").read_text(encoding="utf-8"))
+        tuberias = [f["settings"].get("pipeline", "") for e in app["scenes"] for f in e["sources"]]
+        assert not any("BA.Remoto" in t for t in tuberias), d.name
+        evento = json.loads((next((d / "Eventos").iterdir()) / "evento.json").read_text(encoding="utf-8"))
+        pregunta = [e for e in app["scenes"] if e["name"] in ("El que pregunta", "Who is asking")]
+        if d.name in ("Clase grabada", "Recorded class"):
+            assert not pregunta and evento["preguntas"] is False
+            continue
+        assert ["bavideoanillo canal=BA.Guest.1"] == [f["settings"]["pipeline"] for f in pregunta[0]["sources"] if f["settings"].get("pipeline")]
+        assert evento["preguntas"] is True and evento["invitados"] is True, d.name
+        assert app["guests"]["count"] >= 30, d.name
+
+
+def test_ninguna_plantilla_trae_una_clave_dos_veces(repo_root):
+    """Dos generadores escriben el cupo: al juntar ramas quedaba el de cada uno, y vale el que lea primero o último."""
+    def sin_repetir(pares):
+        claves = [k for k, _ in pares]
+        assert len(claves) == len(set(claves)), f"{archivo}: {claves}"
+        return dict(pares)
+    for archivo in [*repo_root.glob("versiones/*/plantillas/*/*/Config/*.json"), *repo_root.glob("assets/demo/*/*/Config/*.json")]:
+        json.loads(archivo.read_text(encoding="utf-8"), object_pairs_hook=sin_repetir)
