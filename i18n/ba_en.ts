@@ -59546,7 +59546,7 @@ Oakfield</translation>
         <translation>Third place</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+34"/>
         <source>Global %1 - %2</source>
         <translation>Aggregate %1 - %2</translation>
     </message>
@@ -59807,12 +59807,12 @@ Oakfield</translation>
     </message>
     <message>
         <location line="+51"/>
-        <location line="+209"/>
+        <location line="+210"/>
         <source>Gol</source>
         <translation>Goal</translation>
     </message>
     <message>
-        <location line="-209"/>
+        <location line="-210"/>
         <source>Punto</source>
         <translation>Point</translation>
     </message>
@@ -59922,7 +59922,7 @@ Oakfield</translation>
         <translation>Remove %1&apos;s card</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Amarilla para %1</source>
         <translation>Yellow for %1</translation>
     </message>
@@ -120037,7 +120037,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="-90"/>
         <location line="+107"/>
         <location filename="../src/app/oficio/Torneo.cpp" line="+757"/>
-        <location line="+481"/>
+        <location line="+495"/>
         <source>El día va así: 2026-10-25.</source>
         <translation>The date goes like this: 2026-10-25.</translation>
     </message>
@@ -121318,7 +121318,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>We&apos;re starting</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Torneo.cpp" line="-1041"/>
+        <location filename="../src/app/oficio/Torneo.cpp" line="-1055"/>
         <source>Libre</source>
         <translation>Bye</translation>
     </message>
@@ -121344,12 +121344,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+4"/>
-        <location line="+1105"/>
+        <location line="+1123"/>
         <source>Este torneo ya tiene resultados. Para armarlo de nuevo hay que confirmar que se borran.</source>
         <translation>This tournament already has results. To build it again, confirm that they will be deleted.</translation>
     </message>
     <message>
-        <location line="-1085"/>
+        <location line="-1103"/>
         <source>Hacen falta al menos dos equipos, uno por línea.</source>
         <translation>At least two teams are needed, one per line.</translation>
     </message>
@@ -121389,7 +121389,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>A match has already been played: instead of removing it, mark it as withdrawn.</translation>
     </message>
     <message>
-        <location line="+219"/>
+        <location line="+233"/>
         <location line="+156"/>
         <source>Todavía no se sabe quiénes juegan ese partido.</source>
         <translation>It isn&apos;t known yet who plays that match.</translation>
@@ -121461,7 +121461,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>That match has no goals entered.</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+14"/>
+        <source>En este deporte no hay tarjetas.</source>
+        <translation>This sport has no cards.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>En este deporte la tarjeta es %1.</source>
+        <translation>In this sport the card is %1.</translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <source>Ese partido no está en juego.</source>
         <translation>That match isn&apos;t being played.</translation>
     </message>
@@ -121474,7 +121484,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The side is missing: &quot;local&quot; or &quot;visitante&quot;.</translation>
     </message>
     <message>
-        <location line="-682"/>
+        <location line="-700"/>
         <source>La hora del primer partido va así: 15:00.</source>
         <translation>Write the first match time like this: 15:00.</translation>
     </message>
@@ -121494,7 +121504,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The first match (%1) is after the latest time (%2).</translation>
     </message>
     <message>
-        <location line="+362"/>
+        <location line="+376"/>
         <source>Con ese resultado la serie ya no queda empatada, y la vuelta se definió por penales. Borrá primero el resultado de la vuelta.</source>
         <translation>With that score the tie is no longer level, and the second leg went to penalties. Delete the second leg&apos;s result first.</translation>
     </message>
@@ -121539,12 +121549,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>That goal is gone: it was removed or undone.</translation>
     </message>
     <message>
-        <location line="+13"/>
-        <source>La tarjeta es amarilla, roja, verde o azul.</source>
-        <translation>The card is yellow, red, green or blue.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+20"/>
         <source>Ese partido todavía no empezó.</source>
         <translation>That match hasn&apos;t started yet.</translation>
     </message>
@@ -121778,12 +121783,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+9"/>
-        <location line="+577"/>
+        <location line="+579"/>
         <source>Final</source>
         <translation>Final</translation>
     </message>
     <message>
-        <location line="-576"/>
+        <location line="-578"/>
         <source>Semifinales</source>
         <translation>Semi-finals</translation>
     </message>
@@ -121848,7 +121853,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Group %1</translation>
     </message>
     <message>
-        <location line="+183"/>
+        <location line="+185"/>
         <source>1T</source>
         <translation>1H</translation>
     </message>
@@ -121908,8 +121913,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>S5</translation>
     </message>
     <message>
-        <location line="-371"/>
-        <location line="+404"/>
+        <location line="-373"/>
+        <location line="+406"/>
         <source>Tercer puesto</source>
         <translation>Third place</translation>
     </message>
