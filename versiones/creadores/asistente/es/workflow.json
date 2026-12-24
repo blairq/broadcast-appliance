@@ -258,10 +258,9 @@
           ],
           "pantalla": "Trabajo",
           "que": "Acordar qué se borra, qué se contesta y qué se le pasa al conductor. Quien modera entra desde la página de cada plataforma, con su propia cuenta.",
-          "toca": "Los permisos de moderador se dan en Twitch y en YouTube.",
+          "toca": "Los permisos de moderador se dan en Twitch y en YouTube. Quien conduce solo borra o silencia con «⋯», en «Chat de todos».",
           "resultado": "El conductor habla y otro cuida el chat.",
-          "comprueba": "El moderador borra un mensaje de prueba y desaparece.",
-          "falta": "Borrar mensajes o silenciar a alguien desde el chat junto."
+          "comprueba": "El moderador borra un mensaje de prueba y desaparece."
         },
         {
           "id": "avisar",
@@ -373,11 +372,11 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Mirar las suscripciones y donaciones en el panel de cada plataforma, agradecerlas por su nombre y sumar a la meta.",
-          "toca": "El panel de Twitch y YouTube Studio, y «+1» en «Temas y meta».",
+          "que": "Agradecer por su nombre a quien se suscribe, regala, llega con un raid o manda un Super Chat. La alerta se ve sola en la escena y los suscriptores suman solos a la meta.",
+          "toca": "«Alertas»: la lista con los nombres, y «Probar una alerta» antes de empezar.",
           "resultado": "Quien aportó se escucha nombrado y la meta avanza.",
-          "comprueba": "La meta cambia en pantalla.",
-          "falta": "Recibir acá los avisos de suscripciones, regalos y raids, mostrarlos en pantalla y sumarlos solos a la meta."
+          "comprueba": "La alerta de prueba se ve en la escena, y la meta sube mientras se ve.",
+          "falta": "Los seguidores nuevos no avisan: se miran en el panel de cada plataforma."
         },
         {
           "id": "pasar_tema",
@@ -571,7 +570,7 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "Entran muchos mensajes seguidos de cuentas desconocidas.",
-          "que": "No leerlos en voz alta. El moderador activa el modo solo seguidores y borra. El conductor sigue con el programa.",
+          "que": "No leerlos en voz alta. El moderador activa el modo solo seguidores y borra. Sin moderador, «⋯» y «Silenciar 10 minutos» en el que insulta. El conductor sigue con el programa.",
           "toca": "En la página de Twitch o YouTube, el modo solo seguidores o suscriptores.",
           "resultado": "El ataque se queda sin público.",
           "comprueba": "Dejan de entrar mensajes de cuentas nuevas."
@@ -670,7 +669,7 @@
             "editor"
           ],
           "pantalla": "Terminar",
-          "que": "Mirar los recortes, elegir tres o cuatro, ajustar el corte y sumar subtítulos en su programa de edición. Si se usa la grabación entera, preguntar qué se tapó esa noche: ahí está todo.",
+          "que": "Mirar los recortes, elegir tres o cuatro, ajustar el corte y sumar subtítulos en su programa de edición. Si se usa la grabación entera, cortar lo que se tapó esa noche, que ahí se ve: «Momentos» dice en qué minutos.",
           "toca": "«Abrir la carpeta de recortes».",
           "resultado": "Los recortes de los próximos días.",
           "comprueba": "Cada uno se entiende sin sonido y engancha en los dos primeros segundos."

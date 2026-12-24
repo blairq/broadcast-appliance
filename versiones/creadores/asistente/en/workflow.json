@@ -258,10 +258,9 @@
           ],
           "pantalla": "Work",
           "que": "Agree on what is deleted, what is answered and what is passed to the host. The moderator uses each platform's page, with their own account.",
-          "toca": "Moderator rights are given on Twitch and on YouTube.",
+          "toca": "Moderator rights are given on Twitch and on YouTube. A host on their own deletes or mutes with \"⋯\", in \"Everyone's chat\".",
           "resultado": "The host talks and someone else looks after the chat.",
-          "comprueba": "The moderator deletes a test message and it disappears.",
-          "falta": "Deleting messages or muting someone from the combined chat."
+          "comprueba": "The moderator deletes a test message and it disappears."
         },
         {
           "id": "avisar",
@@ -373,11 +372,11 @@
             "conductor"
           ],
           "pantalla": "Work",
-          "que": "See subscriptions and donations in each platform's dashboard, thank them by name and add to the goal.",
-          "toca": "The Twitch dashboard and YouTube Studio, and \"+1\" in \"Topics and goal\".",
+          "que": "Thank by name whoever subscribes, gifts, raids or sends a Super Chat. The alert shows by itself in the scene and subscribers add to the goal on their own.",
+          "toca": "\"Alerts\": the list of names, and \"Test an alert\" before starting.",
           "resultado": "Whoever contributed hears their name and the goal moves.",
-          "comprueba": "The goal changes on screen.",
-          "falta": "Receiving subscription, gift and raid notices here, showing them on screen and adding them to the goal by itself."
+          "comprueba": "The test alert shows in the scene, and the goal goes up while it is visible.",
+          "falta": "New followers give no notice: check them in each platform's dashboard."
         },
         {
           "id": "pasar_tema",
@@ -571,7 +570,7 @@
           ],
           "pantalla": "Work",
           "cuando": "Many messages in a row arrive from unknown accounts.",
-          "que": "Do not read them out. The moderator turns on followers-only mode and deletes. The host carries on with the show.",
+          "que": "Do not read them out. The moderator turns on followers-only mode and deletes. With no moderator, \"⋯\" and \"Mute for 10 minutes\" on whoever is insulting. The host carries on with the show.",
           "toca": "On the Twitch or YouTube page, followers-only or subscribers-only mode.",
           "resultado": "The attack is left with no audience.",
           "comprueba": "Messages from new accounts stop coming in."
@@ -670,7 +669,7 @@
             "editor"
           ],
           "pantalla": "Finish",
-          "que": "Watch the clips, choose three or four, adjust the cut and add subtitles in their editing program. If the full recording is used, ask what was covered that night: it is all in there.",
+          "que": "Watch the clips, choose three or four, adjust the cut and add subtitles in their editing program. If the full recording is used, cut out what was covered that night, because it shows there: \"Moments\" says at which minutes.",
           "toca": "\"Open the clips folder\".",
           "resultado": "The clips for the next few days.",
           "comprueba": "Each one makes sense without sound and hooks in the first two seconds."

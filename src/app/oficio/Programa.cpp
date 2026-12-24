@@ -27,7 +27,8 @@ constexpr std::int64_t kCuentaTerminoMs = 10 * 60'000; ///< después de esto no 
 
 json vacio() {
     return {{"temas", json::array()}, {"momentos", json::array()}, {"meta", nullptr}, {"vivoDesdeMs", 0}, {"juego", nullptr}, {"colores", nullptr},
-            {"tapados", json::array()}, {"resultados", json::array()}, {"orden", nullptr}, {"cuentaMs", 0}, {"caras", false}};
+            {"tapados", json::array()}, {"resultados", json::array()}, {"orden", nullptr}, {"cuentaMs", 0}, {"caras", false},
+            {"avisos", json::array()}, {"alertas", {{"pantalla", true}, {"meta", true}, {"web", false}}}};
 }
 
 /// En qué segundo del vivo cae una hora; -1 si no se estaba transmitiendo.
@@ -90,11 +91,20 @@ std::string elActual(const json& d) {
     return {};
 }
 
+/// La grabación se parte en tramos («…-00000.mkv», «…-00001.mkv»), pero los segundos se cuentan desde que
+/// empezó: dos tramos son la misma si el nombre es igual sin el número del final.
+std::string grabacion(const json& x) {
+    std::string a = texto(x, "archivo");
+    if (const auto punto = a.rfind('.'); punto != std::string::npos && a.find_first_of("/\\", punto) == std::string::npos) a.erase(punto);
+    const auto fin = a.find_last_not_of("0123456789");
+    return fin != std::string::npos && fin + 1 < a.size() && a[fin] == '-' ? a.substr(0, fin) : a;
+}
+
 /// Lo que se tapó y cae adentro de un momento: hay que mirarlo antes de publicarlo.
 bool pisaLoTapado(const json& d, const json& k) {
     const std::int64_t desde = k.value("desdeSeg", -1LL), hasta = desde + k.value("dura", 33LL);
     for (const auto& t : d.value("tapados", json::array()))
-        if (desde >= 0 && texto(t, "archivo") == texto(k, "archivo") && t.value("desdeSeg", 0LL) < hasta && t.value("hastaSeg", 0LL) > desde) return true;
+        if (desde >= 0 && grabacion(t) == grabacion(k) && t.value("desdeSeg", 0LL) < hasta && t.value("hastaSeg", 0LL) > desde) return true;
     return false;
 }
 
@@ -226,6 +236,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         return {};
     }
     if (accion == "nuevo") {
+        d["avisos"] = json::array();
         for (auto& o : d["temas"])
             o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
         d["momentos"] = json::array(), d["tapados"] = json::array(), d["cuentaMs"] = 0;
@@ -238,7 +249,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             d["meta"] = nullptr;
         else
             d["meta"] = {{"titulo", texto(a, "titulo")},
-                         {"van", std::max(0, entero(a, "van"))},
+                         {"van", std::max(0, entero(a, "van", d["meta"].is_object() ? entero(d["meta"], "van") : 0))},
                          {"objetivo", std::max(1, entero(a, "objetivo", 100))}};
         return {};
     }
@@ -301,6 +312,13 @@ json vista(const json& d, const Momento& m) {
                                 {"vivoSeg", k.value("vivoSeg", -1LL)}});
     json marcados = d["momentos"];
     for (auto& k : marcados) k["cuidado"] = pisaLoTapado(d, k) || logico(k, "caras");
+    json tapados = d.value("tapados", json::array());
+    for (auto& t : tapados) // en un momento ya lo dice «Revisar»; los demás solo están en la grabación
+        t["suelto"] = std::none_of(d["momentos"].begin(), d["momentos"].end(), [&t](const json& k) { return pisaLoTapado(json{{"tapados", json::array({t})}}, k); });
+    // La alerta de prueba suma solo mientras se ve: después la meta vuelve a lo que es.
+    const json alerta = chat::alerta(d, m);
+    json meta = d["meta"];
+    if (meta.is_object() && logico(alerta, "prueba") && logico(d["alertas"], "meta", true)) meta["van"] = entero(meta, "van") + chat::suscripciones(alerta);
     json privado = chat::privado(d, m);
     // Lo que falta, en segundos: 0 es «ahora» y -1, que no hay cuenta. Al público le va la hora: la página cuenta sola.
     const std::int64_t cuenta = d.value("cuentaMs", 0LL), falta = cuenta - m.ahoraMs;
@@ -311,7 +329,10 @@ json vista(const json& d, const Momento& m) {
     privado.update({{"temas", todos},
                     {"colores", d["colores"]},
                     {"momentos", marcados},
-                    {"tapados", d.value("tapados", json::array())},
+                    {"tapados", tapados},
+                    {"alerta", alerta},
+                    {"alertas", d["alertas"]},
+                    {"avisos", d["avisos"]},
                     {"orden", d.value("orden", json())},
                     {"empezo", empezo},
                     {"capitulos", capitulos(d)},
@@ -320,7 +341,8 @@ json vista(const json& d, const Momento& m) {
                     {"graba", m.grabaDesdeMs > 0}});
     return {{"temas", temas},
             {"momentos", momentos},
-            {"meta", d["meta"]},
+            {"meta", meta},
+            {"gracias", chat::gracias(d)},
             {"juego", chat::esPublico(d) ? privado["juego"] : json(nullptr)},
             {"cuentaMs", falta > 0 ? cuenta : 0},
             {"privado", privado}};
@@ -336,6 +358,8 @@ json rotulos(const json& v) {
     out.push_back(chat::rotulo(p["juego"], colores, p.value("faltan", -1)));
     if (const std::string marca = texto(p, "auspicia"); marca.empty()) out.push_back({{"ocultar", "auspicia"}});
     else out.push_back({{"grafico", "auspicia"}, {"valores", chat::conColores({{"marca", marca}}, colores)}});
+    if (!p["alerta"].is_object()) out.push_back({{"ocultar", "alerta"}});
+    else out.push_back({{"grafico", "alerta"}, {"valores", chat::conColores({{"datos", p["alerta"].dump()}}, colores)}});
     // Cambia cada segundo: se dibuja solo en la escena que se ve.
     if (const std::int64_t cuenta = p.value("cuenta", -1LL); cuenta < 0) out.push_back({{"ocultar", "cuenta"}});
     else out.push_back({{"grafico", "cuenta"}, {"soloAlAire", true},
@@ -358,7 +382,7 @@ json acciones() {
             {"momento", "id, titulo, desdeSeg, dura (segundos), publico (sale en la página), camara ([x, y, ancho, alto] de 0 a 1: dónde está la cara, para el recorte), revisado (lo tapado que tiene adentro se puede publicar), subido (el enlace del recorte ya subido)"},
             {"borrar_momentos", ""},
             {"nuevo", "otro programa: los temas vuelven a empezar y se van los momentos; la meta queda"},
-            {"meta", "titulo, van, objetivo (titulo vacío la saca)"},
+            {"meta", "titulo, van (si falta, sigue el que está), objetivo (titulo vacío la saca)"},
             {"sumar_meta", "cuanto"},
             {"reiniciar", ""},
             {"mover", "id, lugares"},

@@ -12,13 +12,18 @@ Bloque {
     readonly property var vivos: Studio.cuentas.vivos
     /// Con la ventana chica queda lo que hay que ver: cuál es y cómo está.
     readonly property bool angosta: width < 200
-    readonly property var filas: {
+    readonly property var destinos: {
         const l = []
         const por = vivos.porSalida
         for (const s in por) for (const f of por[s]) if (!f.terminado) l.push(f) // el vivo de anoche no cuenta
+        return l
+    }
+    // De acá y no de `filas`, que se ordena según lo que esto anota.
+    onDestinosChanged: ventana.anotarSalidas(destinos)
+    readonly property var filas: {
         // El que falla va primero: es el que hay que ver, y la lista es corta.
         const mal = f => Studio.aire.transmitiendo && !f.respaldo && f.estado !== "en_vivo" && (f.estado !== "detenido" || ventana.salio.includes(f.uid))
-        return l.filter(mal).concat(l.filter(f => !mal(f)))
+        return destinos.filter(mal).concat(destinos.filter(f => !mal(f)))
     }
     /// El de respaldo espera a que falle el suyo: detenido está bien.
     readonly property var debidos: filas.filter(f => !f.respaldo)
@@ -27,7 +32,6 @@ Bloque {
     /// Lo que se pidió esta noche: el que no se tildó, o se cortó a mano, está detenido y está bien.
     readonly property int pedidos: debidos.filter(f => f.estado !== "detenido" || ventana.salio.includes(f.uid)).length
     readonly property bool parcial: Studio.aire.transmitiendo && alAire > 0 && alAire < pedidos
-    onFilasChanged: ventana.anotarSalidas(filas)
     readonly property int mirando: { let n = 0; for (const f of filas) n += f.salud && f.salud.espectadores > 0 ? f.salud.espectadores : 0; return n }
     dato: !Studio.aire.transmitiendo || angosta ? "" : [pedidos > 1 ? qsTr("%1 de %2 en vivo").arg(alAire).arg(pedidos) : "", mirando > 0 ? qsTr("%1 mirando").arg(mirando) : ""].filter(x => x).join(" · ")
 
