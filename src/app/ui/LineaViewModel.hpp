@@ -269,6 +269,7 @@ class LineaViewModel : public QObject {
     /// Las escenas con su segunda foto pedida: la primera puede ser de antes de que un gráfico terminara de entrar.
     std::set<std::string> fotoConfirmada_;
     std::map<std::string, int> fotosNegras_; ///< cuántas seguidas salieron negras
+    std::map<std::string, std::string> fotoBuena_; ///< lo que mostraba la escena en su última foto con imagen
     bool fotoEnCurso_ = false;
     // «Con gráficos»: cada gráfico dibujado una vez por (gráfico, fuente, valores), la firma de
     // cada compuesta (escena, foto y gráficos) y cuándo se dibujó el último.

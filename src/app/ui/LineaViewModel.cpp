@@ -462,20 +462,21 @@ void LineaViewModel::tomarFoto(const std::string& escena) {
     fotoEnCurso_ = true;
     ultimaFotoMs_ = fotoMs_[escena] = ahoraMs();
     if (fotos_.contains(QString::fromStdString(escena))) fotoConfirmada_.insert(escena);
-    fotoFirma_[escena] = firmaDeEscena(escena);
+    const std::string firma = firmaDeEscena(escena);
+    fotoFirma_[escena] = firma;
     fotoCambio_.erase(escena);
     QPointer<LineaViewModel> yo(this);
     // La captura se pide al dueño del motor, espera el cuadro en otro hilo y contesta desde
     // ahí: se vuelve a este.
-    ventanilla_.pedir("linea_miniatura", [&rt = rt_, yo, escena]() {
-        rt.engine().capturarAparte(escena, 320, [yo, escena](const std::string& error, std::vector<std::uint8_t> rgba, int w, int h) {
+    ventanilla_.pedir("linea_miniatura", [&rt = rt_, yo, escena, firma]() {
+        rt.engine().capturarAparte(escena, 320, [yo, escena, firma](const std::string& error, std::vector<std::uint8_t> rgba, int w, int h) {
             QImage img;
             if (error.empty() && w > 0 && h > 0 && rgba.size() >= static_cast<std::size_t>(w) * h * 4)
                 img = QImage(rgba.data(), w, h, w * 4, QImage::Format_RGBA8888).copy();
             const bool negra = !img.isNull() && todaNegra(img);
             QMetaObject::invokeMethod(
                 QCoreApplication::instance(),
-                [yo, escena, img, negra]() {
+                [yo, escena, firma, img, negra]() {
                     if (!yo) return;
                     yo->fotoEnCurso_ = false;
                     // Recién abierta puede no haber imagen, o salir negra porque las capas de la escena
@@ -486,6 +487,15 @@ void LineaViewModel::tomarFoto(const std::string& escena) {
                     if (img.isNull() || (negra && negras <= kFotoNegras)) {
                         yo->fotoMs_[escena] = ahoraMs() - kFotoCadaMs + kFotoReintentoMs;
                         return;
+                    }
+                    // Con la escena igual que en su última foto con imagen, negra es que no llegó a componerse
+                    // (la computadora cargada): queda la que había, hasta la próxima renovación.
+                    if (negra) {
+                        const auto buena = yo->fotoBuena_.find(escena);
+                        if (buena != yo->fotoBuena_.end() && buena->second == firma) return;
+                        yo->fotoBuena_.erase(escena);
+                    } else {
+                        yo->fotoBuena_[escena] = firma;
                     }
                     yo->fotos_[QString::fromStdString(escena)] = img;
                     emit yo->fotosChanged();
