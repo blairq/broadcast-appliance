@@ -115665,8 +115665,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+29"/>
         <location filename="../src/motor/Composicion.cpp" line="+1634"/>
         <location filename="../src/motor/Cuidado.cpp" line="+123"/>
-        <location filename="../src/motor/Entrada.cpp" line="+1803"/>
-        <location line="+226"/>
+        <location filename="../src/motor/Entrada.cpp" line="+1804"/>
+        <location line="+227"/>
         <location filename="../src/motor/Mezcla.cpp" line="+451"/>
         <location filename="../src/motor/OrigenRed.cpp" line="+334"/>
         <location filename="../src/motor/Salidas.cpp" line="+404"/>
@@ -115678,7 +115678,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../src/motor/Entrada.cpp" line="-656"/>
+        <location filename="../src/motor/Entrada.cpp" line="-657"/>
         <source>el pipeline no arrancó</source>
         <translation>the pipeline did not start</translation>
     </message>
@@ -115844,7 +115844,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>composition %1 (%2): %3</translation>
     </message>
     <message>
-        <location filename="../src/motor/Entrada.cpp" line="-1030"/>
+        <location filename="../src/motor/Entrada.cpp" line="-1031"/>
         <source>%1: la placa no se pudo armar (%2): sin placa</source>
         <translation>%1: the slate could not be built (%2): no slate</translation>
     </message>
@@ -115894,16 +115894,16 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>there is no analysis running on this input</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <location line="+207"/>
         <location line="+39"/>
         <location line="+119"/>
-        <location line="+1134"/>
+        <location line="+1162"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location line="-1492"/>
+        <location line="-1520"/>
         <source>el micrófono %1: se espera a que se conecte</source>
         <translation>microphone %1: waiting for it to be connected</translation>
     </message>
@@ -116028,7 +116028,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1: the signal is interlaced: deinterlacing on the GPU</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+100"/>
         <source>%1 (aviso de %2): %3</source>
         <translation>%1 (warning from %2): %3</translation>
     </message>
@@ -116048,7 +116048,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1: %2 (retrying)</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+57"/>
+        <source>%1: el archivo volvió a entregar</source>
+        <translation>%1: the file is delivering again</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1: el archivo dice que anda y no entrega hace 3 s (entregó %2, estado %3, posición %4 ms, salto de repetición: %5)</source>
+        <translation>%1: the file says it is playing but has delivered nothing for 3 s (delivered %2, state %3, position %4 ms, loop seek: %5)</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>no es un medio</source>
         <translation>not a media file</translation>
     </message>
