@@ -144,17 +144,21 @@ Si se pide el mismo vivo para otra salida, `salida_destino_asignar` contesta con
 
 ## Lo que un oficio pone como condición
 
-`transmision` (en la ventana de cada versión) le dice a «Salir en vivo» cómo transmite ese oficio. Dos cosas valen
+`transmision` (en la ventana de cada versión) le dice a «Salir en vivo» cómo transmite ese oficio. Tres cosas valen
 además para el programa entero, se pida desde donde se pida (`src/app/emision/ReglasAire.hpp`):
 
 - **La placa con dueño.** `Studio.salidas.placaDelOficioUi(true, texto, porque)` (o `SeguridadAire::placa` con un
   `Dueno`) tapa la imagen y el sonido de todas las salidas. Mientras esté, la ventana, los botones y `aire_placa` no la
   sacan ni la cambian, y contestan `porque`. Sacarla de ahí la suelta; `SeguridadAire::soltarPlaca` la deja puesta y sin
-  dueño. No tapa la señal limpia ni frena las grabaciones de cada cámara aparte: eso lo decide el oficio. Tras un corte
-  de luz vuelve puesta y sin dueño: el oficio la vuelve a tomar si le corresponde.
+  dueño. La señal limpia y las cámaras grabadas aparte no llevan la placa: si la placa calla (`audio` en `bajar`),
+  mientras esté no arrancan y contestan `porque`; las que ya estaban las corta el oficio, si corresponde. Con
+  `Dueno::reservada` tampoco se graba el programa ni se prende la repetición. Tras un corte de luz vuelve puesta y sin
+  dueño: el oficio la vuelve a tomar si le corresponde.
 - **`transmision.falta`.** Un texto con lo que hay que confirmar antes de transmitir. Mientras no esté vacío no arranca
-  ninguna transmisión: ni la ventana, ni «Salidas», ni `stream_start`. Con algo ya saliendo no vuelve a preguntar, y lo
-  que se retoma tras un corte tampoco pregunta.
+  ninguna transmisión: ni la ventana, ni «Salidas», ni `stream_start`, ni la señal limpia a un destino. Con
+  algo ya saliendo no vuelve a preguntar, y lo que se retoma tras un corte tampoco pregunta.
+- **`transmision.faltaGrabar`.** Lo mismo para grabar: el mismo texto que `falta` u otro. Frena «Grabar», «Grabar
+  también», `record_start`, cada cámara aparte y la señal limpia a disco. Con algo ya grabándose no vuelve a preguntar.
 
 `calla: true` hace que la placa de la ventana tampoco deje oír nada. `escenaEspera` empieza con esa escena en lugar de
 la placa; con `calla`, cierra los micrófonos abiertos y los vuelve a abrir con «Empezar de verdad».

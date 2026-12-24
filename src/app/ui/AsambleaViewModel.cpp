@@ -1077,12 +1077,12 @@ void AsambleaViewModel::taparSalidas(bool tapar, const std::string& texto) {
                                                          : tr("La sesión está reservada: se destapa con «Volver a pública».").toStdString();
     p_.ventanilla.pedir(
         this, "sesion_placa",
-        [&rt = p_.rt, salidas, tapar, texto, porque, suelta = situacion == "levantada"]() {
+        [&rt = p_.rt, salidas, tapar, texto, porque, suelta = situacion == "levantada", reservada = situacion == "reservada"]() {
             emision::SeguridadAire aire(rt);
             std::string error;
             for (const std::string& s : salidas)
                 // Al tapar, de golpe: durante un fundido todavía se vería.
-                if (const std::string e = aire.placa(tapar, texto, {}, tapar ? 0 : 600, s, "bajar", {"sesion", porque}); !e.empty()) error = e;
+                if (const std::string e = aire.placa(tapar, texto, {}, tapar ? 0 : 600, s, "bajar", {"sesion", porque, true, reservada}); !e.empty()) error = e;
                 else if (tapar && suelta) aire.soltarPlaca("sesion", s);
             return error;
         },
@@ -1146,6 +1146,9 @@ void AsambleaViewModel::frenarGuardado(bool frenar, bool todo) {
         [&rt = p_.rt, grabar = std::exchange(frenadas_, {}), aparte = std::exchange(frenadasAparte_, {}),
          repeticion = std::exchange(frenadaRepeticion_, {})]() {
             std::string error;
+            // Vuelve lo que ya se estaba grabando, con la placa todavía puesta (se saca después).
+            rt.reglasAire().soltarGuardado("sesion");
+            const salidas::ReglasAire::Retoma retoma(rt.reglasAire());
             for (const std::string& s : grabar)
                 if (!rt.startRecording(s)) error = rt.lastError();
             for (const std::string& s : aparte)
