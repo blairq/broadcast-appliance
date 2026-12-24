@@ -6,7 +6,7 @@
   "categoria": "datos",
   "principal": "plugin.py",
   "dependencias": [],
-  "herramientas": ["oficio", "notificador_listar", "alert_create", "alert_delete"],
+  "herramientas": ["oficio", "notificador_listar", "notificador_enviar"],
   "config": {
     "local": "",
     "minutos": 5,

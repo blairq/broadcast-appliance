@@ -106,24 +106,43 @@ def test_un_mensaje_por_problema(monkeypatch):
 def test_avisa_por_lo_que_ya_tiene_el_programa(monkeypatch, tmp_path):
     m = cargar(monkeypatch, tmp_path, "avisar-afuera")
     m.ABRIO_MS = 0
-    pedidos, hay = [], []
-    monkeypatch.setattr(m.threading, "Timer", lambda _s, f, a: type("T", (), {"start": lambda self: f(*a)})())
+    pedidos, hay, llega = [], [], {"llegaron": [], "fallaron": [{"id": "n1", "detalle": "sin internet"}]}
 
-    def llamar(h, a=None):
+    def llamar(h, a=None, timeout=30):
         pedidos.append((h, a))
-        return {"oficio": {"vista": vista(vidriera=("caida", 1))}, "notificador_listar": {"notificadores": hay}, "alert_create": {"id": "r1"}}.get(h)
+        return {"oficio": {"vista": vista(vidriera=("caida", 1))}, "notificador_listar": {"notificadores": hay}, "notificador_enviar": llega}.get(h)
     monkeypatch.setattr(m.plugin, "llamar", llamar)
     m.plugin.config["local"] = "Centro"
     m.mirar()
     assert m.plugin.valores["estado"] == "sin_como" and not m.AVISADO.exists()  # sin por dónde, no se da por avisado
     hay += [{"id": "n1", "tiene_secreto": True}, {"id": "n2", "tiene_secreto": False}]
     m.mirar()
-    creado = next(a for h, a in pedidos if h == "alert_create")
-    assert creado["name"] == "Centro" and creado["notificar"] == ["n1"] and "Vidriera" in creado["message"]
-    assert ("alert_delete", {"id": "r1"}) in pedidos
+    mandado = next(a for h, a in pedidos if h == "notificador_enviar")
+    assert mandado["titulo"] == "Centro" and mandado["ids"] == ["n1"] and "Vidriera" in mandado["texto"]
+    assert m.plugin.valores["estado"] == "no_llega" and not m.AVISADO.exists()  # no llegó: no se da por avisado
+    llega = {"llegaron": ["n1"], "fallaron": []}
+    m.mirar()
+    assert m.AVISADO.exists() and [h for h, _ in pedidos].count("notificador_enviar") == 2  # se volvió a probar
     n = len(pedidos)
     m.mirar()
     assert [h for h, _ in pedidos[n:]] == ["oficio"]
+
+
+def test_no_avisa_que_se_arreglo_lo_que_nunca_llego(monkeypatch, tmp_path):
+    m = cargar(monkeypatch, tmp_path, "avisar-afuera")
+    m.ABRIO_MS = 0
+    pedidos, estado = [], {"vidriera": ("caida", 1)}
+
+    def llamar(h, a=None, timeout=30):
+        pedidos.append((h, a))
+        return {"oficio": {"vista": vista(**estado)}, "notificador_listar": {"notificadores": [{"id": "n1", "tiene_secreto": True}]},
+                "notificador_enviar": {"llegaron": [], "fallaron": [{"id": "n1", "detalle": "sin internet"}]}}.get(h)
+    monkeypatch.setattr(m.plugin, "llamar", llamar)
+    m.mirar()
+    estado["vidriera"] = ("anda", 1)
+    n = len(pedidos)
+    m.mirar()
+    assert "notificador_enviar" not in [h for h, _ in pedidos[n:]]
 
 
 # --- Mis locales -----------------------------------------------------------------------------

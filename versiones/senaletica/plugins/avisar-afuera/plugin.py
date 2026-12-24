@@ -38,27 +38,23 @@ def _por_donde() -> list[str]:
 
 
 def mandar(texto: str) -> bool:
+    """True solo si llegó por al menos uno: si no, no se anota como avisado y se vuelve a probar en la próxima vuelta.
+    notificador_enviar contesta recién cuando se sabe, después de insistir (5 s, 20 s, 1 min)."""
     ids = _por_donde()
     plugin.mostrar("estado", "bien" if ids else "sin_como")
     if not ids:
         plugin.estado("Falta elegir por dónde avisar", ok=False)
         return False
     local = str(plugin.config.get("local") or "OurSigns")
-    r = plugin.llamar("alert_create", {"type": "timer", "name": local, "params": {"in": 1}, "message": texto, "once": True,
-                                       "notify": [], "notificar": ids, "sonido": "ninguno"})
+    r = plugin.llamar("notificador_enviar", {"titulo": local, "texto": texto, "ids": ids}, timeout=150) or {}
+    if not r.get("llegaron"):
+        detalle = "; ".join(str(x.get("detalle") or x.get("id")) for x in r.get("fallaron", []) if isinstance(x, dict))
+        plugin.mostrar("estado", "no_llega")
+        plugin.estado("El aviso no llegó" + (": " + detalle if detalle else ""), ok=False)
+        return False
     plugin.mostrar("ultimo", int(time.time() * 1000))
     plugin.estado("Avisando")
-    # Ya salió: no queda en la lista de disparadores de la persona.
-    if isinstance(r, dict) and r.get("id"):
-        threading.Timer(20, _borrar, [r["id"]]).start()
     return True
-
-
-def _borrar(regla) -> None:
-    try:
-        plugin.llamar("alert_delete", {"id": regla})
-    except RuntimeError as e:
-        plugin.log(e)
 
 
 @plugin.cada(30)
