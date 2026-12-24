@@ -112,6 +112,10 @@ class EscenasViewModel : public QObject {
     /// Pliega o despliega una carpeta del árbol ("" = las sueltas).
     Q_INVOKABLE void alternarCarpeta(const QString& carpeta);
     Q_INVOKABLE void addScene(const QString& name);
+    /// La escena `nombre` (la crea si falta) con el gráfico `grafico` a pantalla completa: un
+    /// tablero para el proyector, la letra para la sala. Lo llena quien lo maneja (el oficio). Si ya
+    /// lo tiene, no hace nada.
+    Q_INVOKABLE void crearConGrafico(const QString& nombre, const QString& grafico);
     Q_INVOKABLE void removeScene(const QString& name);
     Q_INVOKABLE void renameScene(const QString& from, const QString& to);
     /// Copia una escena entera con sus fuentes (sin `to`, le propone un nombre libre). La

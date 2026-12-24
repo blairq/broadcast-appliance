@@ -1,76 +1,169 @@
 {
-  "titulo": "A match day, from the fixtures to the table",
-  "objetivo": "Let anyone who could not be there know who is playing, the score and how each goal happened.",
-  "resultado": "The match streamed and recorded, the result entered and the table up to date.",
+  "titulo": "A match day, from the team list to the champion",
+  "objetivo": "Let anyone who could not be there watch the match, know the score and follow the bracket, with one person in charge.",
+  "resultado": "The matches streamed and recorded, the results in the league's hands, and the table and bracket up to date on the page.",
   "roles": [
     {
       "id": "operador",
       "nombre": "Operator",
-      "que": "Runs cameras, scoreboard and replays. Often alone."
+      "que": "Streams from the touchline with a laptop. Almost always alone, with ten minutes between matches."
     },
     {
-      "id": "relator",
-      "nombre": "Commentator",
-      "que": "Commentates from the ground or remotely, with a link."
+      "id": "organizador",
+      "nombre": "League delegate",
+      "que": "Brings the teams and the rules, and needs the results that night."
     },
     {
       "id": "planillero",
       "nombre": "Scorer",
-      "que": "Records goals, cards and substitutions. If there is none, the operator does it."
+      "que": "Keeps goals and cards beside the pitch. If there is none, the operator does it."
     },
     {
-      "id": "organizador",
-      "nombre": "Organiser",
-      "que": "Sets the teams, the fixtures and the points system."
+      "id": "arbitro",
+      "nombre": "Referee",
+      "que": "Has the last word: confirms the result and corrects a goal entered wrongly."
+    },
+    {
+      "id": "relator",
+      "nombre": "Commentator",
+      "que": "Commentates from the ground or remotely, with a link. It may be their first time with a microphone."
     }
   ],
   "etapas": [
     {
-      "id": "antes",
-      "nombre": "Before",
+      "id": "dias_antes",
+      "nombre": "Days before",
       "pasos": [
         {
           "id": "plan",
           "nombre": "Choose match or tournament",
           "quien": [
-            "organizador",
-            "operador"
+            "operador",
+            "organizador"
           ],
           "pantalla": "Start",
-          "que": "Pick a single match or a day with several, and give the sport, venue and times.",
-          "resultado": "A project with every match in order."
+          "que": "Choose \"Tournament\" for a day with several matches or \"Match\" for a single one. For another day of the same tournament, open last time's project: it already has the teams and the results.",
+          "toca": "The \"Tournament\" card or the saved project, on the start screen.",
+          "resultado": "A project with its scenes, scoreboard and page.",
+          "comprueba": "The work screen opens with the tournament's name at the top."
         },
         {
           "id": "equipos",
           "nombre": "Load the teams",
           "quien": [
-            "organizador"
+            "organizador",
+            "operador"
           ],
-          "pantalla": "Scoreboard",
-          "que": "Set each team's short name, colours and badge, and the players with their numbers.",
-          "resultado": "Scoreboard and captions with the right names.",
-          "falta": "A profile for each team, with players, colours and badge. Today you give the list to the assistant."
+          "pantalla": "Teams",
+          "que": "Paste the list of teams, one per line. Then check each one's short name and colour the crest if there is one and, if you have them, the players' numbers.",
+          "toca": "\"Prepare\", \"Teams\", and paste. Once the matches are built, each team shows its circle, where the colour and the crest are changed, and \"Numbers\" for its list.",
+          "resultado": "Scoreboard, bracket and page with each club's names and colours.",
+          "comprueba": "The number of teams matches the league's list and no two short names are the same."
         },
         {
           "id": "fixture",
           "nombre": "Build the fixtures",
           "quien": [
-            "organizador"
+            "organizador",
+            "operador"
           ],
-          "pantalla": "Scoreboard",
-          "que": "Enter who plays whom and when, and the points system.",
-          "resultado": "The board with the day's matches.",
-          "falta": "Fixtures as data, with group stage and knockout bracket. Today it is a board written by hand."
+          "pantalla": "Teams",
+          "que": "Say how it is played (knockout, everyone plays everyone, or groups then knockout), how long each period is, when the first match starts, how often and on how many pitches. For a knockout, whether ties are two-legged and whether there is a third-place match. If you play every Saturday, \"One round per week\". The program makes the pairings and the times, and avoids a team playing twice in a row.",
+          "toca": "The format, the time and \"Build the matches\". In a league, below, the points and the tiebreak from the rules.",
+          "resultado": "Every match in order, with its time and pitch, and the bracket drawn.",
+          "comprueba": "\"Results\" lists every match and \"Bracket\" shows the way to the final. The delegate compares it with their own sheet."
         },
         {
-          "id": "camaras",
-          "nombre": "Set up the cameras",
+          "id": "arbol",
+          "nombre": "Choose how the bracket looks",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Work",
+          "que": "Choose the bracket's colours (the window's, another theme or the club's own), left to right or with the final in the middle, and whether it shows crests, times and third place. It applies to the scene and the page, with nothing entered twice.",
+          "toca": "\"Bracket\" and \"How it looks\". The preview beside it is what will go out.",
+          "resultado": "A bracket with the tournament's own look, the same in the picture, on the page and in the image sent on WhatsApp.",
+          "comprueba": "The names can be read from the far side of the pitch, or on a phone with the brightness down."
+        },
+        {
+          "id": "nombres",
+          "nombre": "Decide whether names are shown",
+          "quien": [
+            "organizador",
+            "operador"
+          ],
+          "pantalla": "Teams",
+          "que": "In youth divisions, leave names off: the audience sees \"No. 9\" in the picture and on the page. Turn them on only if the families have agreed.",
+          "toca": "\"Prepare\", \"Teams\", and the switch under \"Are names shown?\".",
+          "resultado": "No minor's name goes out without permission.",
+          "comprueba": "Enter a test goal, look at the page on a phone and undo it."
+        },
+        {
+          "id": "patrocinadores",
+          "nombre": "Add the sponsors",
           "quien": [
             "operador"
           ],
-          "pantalla": "Prepare",
-          "que": "Connect the cameras and check that none faces the sun.",
-          "resultado": "Each camera in its scene."
+          "pantalla": "Half-time",
+          "que": "Load the boards of whoever pays. At half-time they show by themselves, one at a time, taking turns with the score. Videos go separately and are played by hand.",
+          "toca": "\"Prepare\", \"Half-time\", and drag the images to \"Sponsors\" or \"Add boards\".",
+          "resultado": "A loop of boards ready for half-time.",
+          "comprueba": "Run through the list once and every brand can be read from a distance."
+        },
+        {
+          "id": "pagina",
+          "nombre": "Get the page ready",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Page",
+          "que": "Turn on the tournament page and send the link before Saturday. Families see the time of their match, the bracket and the standings and, on match day, the live stream.",
+          "toca": "\"Prepare\", \"Page\", and copy the link.",
+          "resultado": "A single link that works for the whole tournament.",
+          "comprueba": "It opens on a phone using mobile data and shows the matches with their times."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Connect the club's account",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Connect the club's YouTube or Facebook account, just once. On YouTube, also ask for live streaming to be enabled at youtube.com/features.",
+          "toca": "\"Go live\", \"+ YouTube\" and \"Connect\". The browser opens and you accept there.",
+          "resultado": "The program can create the club's live events.",
+          "comprueba": "The channel name shows next to the account. On YouTube, enabling it the first time can take up to 24 hours: that is why it is not left for Saturday."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Create one live event for the whole day",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Create a single live event for every match: one link to send and nothing to cut in between. One event per match is only worth it if each club wants its own. For youth categories, \"Unlisted\".",
+          "toca": "\"Go live\", \"+ YouTube\", \"Create a new one…\" and \"Create and assign\". Then \"Copy link\".",
+          "resultado": "The live event created and the link in the WhatsApp group before Saturday.",
+          "comprueba": "The event shows its title and who can see it. The link opens on a phone with another account."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "One hour before",
+      "pasos": [
+        {
+          "id": "camaras",
+          "nombre": "Set up the camera",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Cameras",
+          "que": "Connect the camera, or use a phone: it opens the guest link in its browser and picks the rear camera. Put it at the halfway line, high up, with the sun behind it.",
+          "toca": "\"Prepare\" and \"Cameras\". For the phone, \"Admit\" under \"Waiting\".",
+          "resultado": "The whole pitch in the picture, with the scoreboard on top.",
+          "comprueba": "The scenes show both goals and the phone is plugged into a charger."
         },
         {
           "id": "relato",
@@ -80,107 +173,374 @@
             "operador"
           ],
           "pantalla": "Commentary",
-          "que": "Send the commentator the link and level the voice against the crowd.",
-          "resultado": "The commentary is clear over the crowd."
+          "que": "Send the commentator the link, or give them a microphone at the ground. Send them the tournament page too: it has the standings and top scorers to talk about. Have them read both line-ups while you level the voice against the crowd.",
+          "toca": "\"Prepare\", \"Commentary\", and move the levels in \"Sound\".",
+          "resultado": "The commentary is clear over the crowd.",
+          "comprueba": "Every name is clear in a one-minute recording. Without a commentator, the crowd is enough."
+        },
+        {
+          "id": "planilla",
+          "nombre": "Hand the scoreboard to a phone",
+          "quien": [
+            "operador",
+            "planillero"
+          ],
+          "pantalla": "Cameras",
+          "que": "If someone is standing by the pitch, let them keep the goals and cards from their phone, on the same network as the laptop. From there they cannot touch the stream, the cameras or the sound.",
+          "toca": "\"Prepare\", \"Cameras\" and \"Keep score from a phone\". That person scans the QR code and you accept on the laptop.",
+          "comprueba": "The phone shows the next two teams and says \"Connected\".",
+          "resultado": "The operator watches the picture and someone else keeps score."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Test picture, sound and internet",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Check that today's live event is the one ticked and record one minute. On mobile data, share the internet from a phone other than the one filming.",
+          "toca": "\"Go live\" to see the destinations, and \"Record\" for the one-minute test.",
+          "resultado": "Picture, sound and destination right before people arrive.",
+          "comprueba": "The recording looks and sounds right, and only today's event is ticked in the list."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Start the signal with the waiting board",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Ten minutes before the first match, start streaming with the board on. Parents join and see they are in the right place. The board covers the picture, not the sound.",
+          "toca": "\"Go live\", \"Start with the waiting board\" and \"Start the signal\".",
+          "resultado": "The live event open, showing the tournament's board.",
+          "comprueba": "The destination says \"live\" and \"receiving the signal\". The phone shows the board, a few seconds late."
         }
       ]
     },
     {
       "id": "durante",
-      "nombre": "During",
+      "nombre": "During the day",
       "pasos": [
         {
-          "id": "previa",
-          "nombre": "Show the build-up",
+          "id": "transmision_aire",
+          "nombre": "Go on air for real",
           "quien": [
             "operador"
           ],
-          "pantalla": "Work",
-          "que": "Go on air with the day's matches and the teams.",
-          "resultado": "The audience knows what is coming."
+          "pantalla": "Go live",
+          "que": "Take the board off and show today's matches or the pitch. Record too: it is the club's own copy.",
+          "toca": "\"Go live\" and \"Start for real\".",
+          "resultado": "The audience sees the pitch and it is recorded.",
+          "comprueba": "The button at the top counts the time in red and the one next to it says it is recording."
         },
         {
-          "id": "partido",
-          "nombre": "Run the match",
+          "id": "empezar",
+          "nombre": "Start the match",
           "quien": [
             "operador",
             "planillero"
           ],
           "pantalla": "Work",
-          "que": "Start, switch cameras, add each goal and mark the period.",
-          "resultado": "The score always up to date.",
-          "falta": "The match clock and the match sheet with scorers, cards and substitutions."
+          "que": "At the whistle, tap the big button at the bottom, which already says who plays. It puts both teams on the scoreboard, starts the clock and shows the pitch.",
+          "toca": "The big button, \"Start\" with both teams.",
+          "resultado": "The match in play on the picture, the page and the bracket.",
+          "comprueba": "The scoreboard says 0-0, with the right names, and the clock runs."
+        },
+        {
+          "id": "gol",
+          "nombre": "Enter a goal or a card",
+          "quien": [
+            "planillero",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Tap \"Goal\" on the team that scored. Who scored can be added afterwards by tapping their number, or left out. A card works the same way: the colour and the number.",
+          "toca": "\"Goal\" on the team's side and, if known, the number. Cards have their own coloured button.",
+          "resultado": "Scoreboard, page and top scorers up to date.",
+          "comprueba": "The number changed on the picture the audience sees."
+        },
+        {
+          "id": "otra_cancha",
+          "nombre": "Enter what happened on another pitch",
+          "quien": [
+            "planillero",
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "The match that is not streamed counts too: enter its result when they tell you. It does not change the scoreboard on screen.",
+          "toca": "\"Results\", the match and each team's goals. On the phone it is the same.",
+          "comprueba": "The standings or the bracket already count that result.",
+          "resultado": "The standings and the bracket are complete, with every pitch."
         },
         {
           "id": "repeticion",
-          "nombre": "Replay the action",
+          "nombre": "Replay the move",
           "quien": [
             "operador"
           ],
           "pantalla": "Work",
-          "que": "Press “Replay” while the ball is out of play.",
-          "resultado": "The goal is seen again without missing play."
+          "que": "With the ball out of play, press once to get the move ready and again to show it. The same button goes back to the match.",
+          "toca": "\"Replay\", \"Show the replay\" and \"Back to the match\".",
+          "resultado": "The goal is seen again.",
+          "comprueba": "Before play restarts, the picture is back on the pitch."
         },
         {
           "id": "entretiempo",
-          "nombre": "Fill half-time",
+          "nombre": "Get through half-time",
           "quien": [
             "operador"
           ],
-          "pantalla": "Half-time",
-          "que": "Show the sponsors, music and replays, and be back before the second half.",
-          "resultado": "A half-time with no empty screen."
+          "pantalla": "Work",
+          "que": "End the first half: the clock stops, the score goes out and takes turns with the sponsors. When the teams are back, start the second half.",
+          "toca": "The big button: \"Half-time\" and, when the teams come back, \"Second half\".",
+          "resultado": "A half-time with no empty screen and every brand in view.",
+          "comprueba": "Every board was shown and, on restart, the picture is the pitch."
+        },
+        {
+          "id": "final",
+          "nombre": "Finish and confirm the result",
+          "quien": [
+            "operador",
+            "arbitro"
+          ],
+          "pantalla": "Work",
+          "que": "At the final whistle, end the match and read the result to the referee before accepting. If a knockout match is level, the penalties are entered right there, on the right.",
+          "toca": "The big button, \"End the match\", and confirm. With penalties, \"Yes, it's over\".",
+          "resultado": "The official result, the table recalculated and the winner already in the next round.",
+          "comprueba": "In \"Results\" the match has its score and in \"Bracket\" the winner moved on."
+        },
+        {
+          "id": "siguiente",
+          "nombre": "Go on to the next match",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Without stopping the stream or setting anything up: while the teams come on, show the bracket or the table. The next two are already on the scoreboard.",
+          "toca": "\"Bracket\" or \"Standings\", above the picture, and \"Show to the audience\". At the whistle, the big button again.",
+          "resultado": "The audience knows who went through and who plays now.",
+          "comprueba": "Above the scoreboard it says \"Next\" with the time and pitch of the coming match."
+        },
+        {
+          "id": "enlace",
+          "nombre": "Give parents the link",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "Copy the page's link: it has the stream, the score and the bracket. For people at the ground, the QR code.",
+          "toca": "\"Results\" and \"Copy the link\", or \"QR\".",
+          "resultado": "A single answer for the group, the same for every match.",
+          "comprueba": "The link opens on a phone on mobile data and shows the match in play."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Check it is still going out",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "At every long stoppage, look at the button at the top and, once per match, at the phone.",
+          "toca": "The \"Live\" button, which shows each destination.",
+          "resultado": "A problem is seen before WhatsApp tells you.",
+          "comprueba": "The button is red, not yellow, and the destination says \"live\"."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "When something goes wrong",
+      "pasos": [
+        {
+          "id": "gol_mal",
+          "nombre": "Correct a goal",
+          "quien": [
+            "operador",
+            "arbitro"
+          ],
+          "pantalla": "Work",
+          "cuando": "The referee disallows a goal, the wrong team was pressed or the league reports a mistake that night.",
+          "que": "If it just happened, undo it. If the match is over, open it in the results and correct it: the table and bracket are rebuilt.",
+          "toca": "\"Undo the last thing\", or \"Results\", the match and \"Correct the result\".",
+          "resultado": "The result on the referee's sheet.",
+          "comprueba": "The scoreboard and the bracket match the sheet."
+        },
+        {
+          "id": "atraso",
+          "nombre": "The day runs late",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "A match ended late, or the referee for the next one is missing.",
+          "que": "Move everything left to play today in one go. The page and the fixtures graphic change by themselves.",
+          "toca": "\"Results\" and \"+5 min\" or \"+15 min\".",
+          "resultado": "Parents know when to come without asking.",
+          "comprueba": "The next match shows the new time on the page."
+        },
+        {
+          "id": "suspendido",
+          "nombre": "A match is suspended",
+          "quien": [
+            "operador",
+            "arbitro"
+          ],
+          "pantalla": "Work",
+          "cuando": "The referee stops the match because of rain, an injury or the light.",
+          "que": "Suspend it: the score and the minute are saved. When the league sets the date, give it a day and time, and that day it resumes from there. If a team doesn't show up, enter the result the rules call for.",
+          "toca": "\"Suspended\". Later, \"Results\", the match and \"Change the time\".",
+          "resultado": "Nothing that was played is lost and the next match can start.",
+          "comprueba": "The match says \"Suspended\" on the page and the big button offers the next one."
+        },
+        {
+          "id": "lesion",
+          "nombre": "A player gets hurt",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone stays down and medical help comes on.",
+          "que": "Do not show it, least of all if it is a minor: switch to the commentators or to a slate. Do not use the replay. Stop the clock if the referee does.",
+          "toca": "\"Commentators\" or \"Slate\" in the strip below, and \"Stop\" next to the clock. To go on, \"Field\" and \"Resume\".",
+          "comprueba": "The top says \"Commentators\" or \"Slate\" is showing.",
+          "resultado": "The stream goes on and nobody sees the injury."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "The stream drops",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "cuando": "The \"Live\" button turns yellow and says \"Reconnecting\", or parents say they cannot see it.",
+          "que": "Do not stop it: the program reconnects by itself and the recording goes on in the laptop. Keep running the match. If it lasts more than a few minutes, share internet from another phone and tell the group.",
+          "toca": "Nothing at first. If it lasts, the \"Technical difficulties\" board in \"Go live\".",
+          "resultado": "The stream returns on the same link and the whole match is in the recording.",
+          "comprueba": "The button is red again and the phone shows the match."
+        },
+        {
+          "id": "celular",
+          "nombre": "The filming phone dies",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "The picture of the pitch freezes or goes black.",
+          "que": "Switch to another camera or a board while it comes back. Keep the score going and the page shows it.",
+          "toca": "Another scene from the strip below. When the phone rejoins, \"Admit\".",
+          "resultado": "The audience sees something better than a frozen picture.",
+          "comprueba": "The camera is back and plugged in."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Wrap-up",
+      "pasos": [
+        {
+          "id": "campeon",
+          "nombre": "Show the champion",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "que": "After the final, show the whole bracket with the champion and go back to the pitch for the trophy. Send the bracket to the group as an image.",
+          "toca": "\"Bracket\" and \"Show to the audience\". For the image, \"How it looks\" and \"Save as image\".",
+          "resultado": "The ending families will keep.",
+          "comprueba": "The last box of the bracket has the champion's name."
+        },
+        {
+          "id": "premios",
+          "nombre": "Read out the awards",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Finish",
+          "que": "Give whoever hands out the awards the top scorer and the best defense: they are already counted. In the picture, the \"Top scorers\" scene.",
+          "toca": "\"Prepare\", \"Finish\", and look at \"For the awards\".",
+          "resultado": "The ceremony runs without digging through papers.",
+          "comprueba": "The league delegate agrees on the top scorer before it is announced."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "Say goodbye and end the stream",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Put the board on, wait some 15 seconds for the delay and only then end it. Stop recording last.",
+          "toca": "\"Go live\", \"Put the board on\" and then \"End\". Finally, \"Stop recording\".",
+          "resultado": "The live event closed and the whole day recorded.",
+          "comprueba": "The button says \"Go live\" again and the platform shows on the phone that it ended."
         }
       ]
     },
     {
       "id": "despues",
-      "nombre": "After",
+      "nombre": "That night and the following days",
       "pasos": [
         {
-          "id": "resultado",
-          "nombre": "Enter the result",
+          "id": "liga",
+          "nombre": "Send the results to the league",
           "quien": [
-            "planillero",
-            "operador"
+            "operador",
+            "organizador"
           ],
-          "pantalla": "Scoreboard",
-          "que": "Mark full time and confirm the score against the referee's sheet.",
-          "resultado": "The official result.",
-          "falta": "Saving the match result. Today it only stays on the scoreboard and in the recording."
+          "pantalla": "Finish",
+          "que": "Copy the match report: results, goals, cards and top scorers, with the names you entered. It goes to the league's email, not to a group.",
+          "toca": "\"Prepare\", \"Finish\" and \"Copy the match report\".",
+          "resultado": "The league has the results that same night.",
+          "comprueba": "The delegate checks them against the signed sheets and replies that they are right."
         },
         {
-          "id": "tabla",
-          "nombre": "Update the table and bracket",
-          "quien": [
-            "organizador",
-            "operador"
-          ],
-          "pantalla": "Scoreboard",
-          "que": "Add the points and move the winners to the next round.",
-          "resultado": "The standings up to date on screen.",
-          "falta": "A table that calculates itself and the knockout bracket. Today the assistant does the sums and writes the board."
-        },
-        {
-          "id": "cerrar",
-          "nombre": "End the stream",
+          "id": "familias",
+          "nombre": "Send the results to the families",
           "quien": [
             "operador"
           ],
           "pantalla": "Finish",
-          "que": "Show the final score, then stop streaming and recording.",
-          "resultado": "The full match saved."
+          "que": "Copy the results without names, with the link to the page, and paste them into the group.",
+          "toca": "\"Prepare\", \"Finish\" and \"Copy results\".",
+          "resultado": "The group knows how each match ended and how the bracket goes on.",
+          "comprueba": "The message carries no player's name."
         },
         {
-          "id": "publicar",
-          "nombre": "Share the match day",
+          "id": "videos",
+          "nombre": "Give each club the video of its match",
           "quien": [
             "operador"
           ],
           "pantalla": "Finish",
-          "que": "Send the link to the page and the goal replays.",
-          "resultado": "The club has something to share.",
-          "falta": "Results, table and knockout bracket on the page."
+          "que": "Get one file per match out of the recording, named after the teams. It does not compress again, so it is quick, and the full recording is left untouched. In youth categories the file goes to the club, which decides with the families.",
+          "toca": "\"Prepare\", \"Finish\" and \"Split the videos\". Then \"Open the folder\".",
+          "resultado": "A folder with one video per match.",
+          "comprueba": "Open one: it starts with the match and ends with the handshakes. If a match is missing, nothing was being recorded at that moment."
+        },
+        {
+          "id": "transmision_revisar",
+          "nombre": "Leave the video ready to find each match",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Open the video, check who can see it and whether there are music claims. Paste the minute each match starts in the description.",
+          "toca": "The live event's link, in the browser. The minutes are copied with \"Copy the minutes\", in \"Finish\".",
+          "resultado": "Each family finds its match without watching the whole day.",
+          "comprueba": "On YouTube, the video bar shows a section for each match."
+        },
+        {
+          "id": "proxima",
+          "nombre": "Get the next match day ready",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Start",
+          "que": "Do not set up another tournament: next Saturday open the same project and it goes on with the next match.",
+          "toca": "The saved project, on the start screen.",
+          "resultado": "The table and the bracket stay where they were.",
+          "comprueba": "On opening it, the scoreboard says \"Next\" with the first match of the new day."
         }
       ]
     }

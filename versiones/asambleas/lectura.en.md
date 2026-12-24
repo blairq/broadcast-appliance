@@ -1,37 +1,49 @@
-Who came, whether there is a quorum, and how each vote went.
-Run the assembly of a club, a cooperative, a union or a building, with members in the room and at home.
+Who came, whether there is a quorum and how each vote turned out. And at the end, the minutes to sign.
+For the assembly of a condominium, a cooperative, a club or a union, with people in the room and at home.
 
-An assembly gets stuck on the same questions: are we enough, whose turn is it, how many voted in favour.
-{{corto}} keeps the answers in view from the first arrival to the report for the minutes.
+An assembly always gets stuck on the same things: whether enough people came, how many proxies each one brought,
+whether someone who owes can vote, how many voted in favor. {{corto}} keeps those answers in sight, from the first
+arrival to the signature on the minutes.
 
 ## What you can do
 
-- **See the quorum as people arrive.** Load the member roll, check people in at the door or online, and the
-  counter tells you how many are missing.
-- **Let members take part from home.** They open a link in their browser. They can ask for the floor, speak and
-  vote.
-- **Keep the agenda moving.** Every item is in view, with the one being discussed marked. The speakers' list
-  keeps the turns in order.
-- **Open and close each vote with one click.** The result appears on screen as soon as you close it.
-- **Finish with the report done.** Create a PDF with the results, ready to go with the minutes. The recording
-  stays on your computer.
-- **Ask for what you need in plain words.** "Load the member roll", "Who has not voted yet?". The built-in
+- **Paste the list and receive people at the door.** Copy your spreadsheet once. When someone arrives, find them by
+  surname or unit, mark them and give them their code to vote.
+- **Count the way your bylaws say.** Per person, per unit or by coefficient; first and second call; a limit on
+  proxies; debtors who vote or don't; simple majority, two thirds or whatever each item needs.
+- **Watch the quorum live.** It goes up with each arrival and down with each departure. If it is lost, you are told.
+- **Vote on the phone, once each.** A QR code and a personal code. Whoever brings proxies votes for each one. Remote
+  members vote from home, and those without a phone vote by show of hands or at the desk.
+- **Keep it secret and still prove it.** In a secret vote nobody sees how someone else voted, and the count stays
+  hidden until it closes. Each voter gets a receipt they can look up later on the page or in the minutes.
+- **Finish with the minutes done.** The times, who was there, the proxies, the quorum, each vote and whatever someone
+  asked to have recorded. Open them to print or in Word.
+- **A folder in case someone disputes them.** It gathers the minutes, the attendance and the recordings with a fingerprint
+  of each file, and a record to sign. Months later anyone can check whether something changed, without internet.
+- **Stream it to members only.** On YouTube, with a link that doesn't come up in searches. The recording stays on
+  your computer.
+- **Ask for what you need in your own words.** "Load the member list", "Who hasn't voted yet?". The built-in
   assistant answers and does it.
 
 {{trabajo}}
 
-## Start from an assembly, not from a blank screen
+## Start with an assembly already set up, not an empty screen
 
-| Template | When to use it |
+| Template | When |
 |---|---|
-| **Assembly with voting** | Roll, quorum and result |
+| **Assembly with voting** | Member list, quorum and result |
 | **Remote assembly** | Members vote from home |
-| **Condo or club** | Owners or members deciding on common matters |
+| **Condominium or club** | Owners or members deciding on what they share |
 
-Six steps take you from the notice of meeting to the report: prepare, call, check in, discuss, vote, finish.
+Seven steps take you from the notice to the minutes: prepare, members, rules, items, call, live and minutes. During
+the assembly, one big button says what comes next.
+
+## A page for members
+
+The notice, the documents, the quorum and how each item turned out, with a password in the link. It shows no names.
 
 Four themes change the whole look with one click: Vote, Neighborhood, Cooperative and Night.
 
 {{temas}}
 
-Check what your bylaws and local law require for remote attendance and voting before you rely on them.
+Before relying on remote attendance and voting, check what your bylaws and your local law require.

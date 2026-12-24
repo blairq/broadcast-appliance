@@ -292,7 +292,11 @@ int main() {
         std::printf("  video: p50 %.0f p95 %.0f cuadros %d\n", t.value("edad_p50_ms", 0.0), t.value("edad_p95_ms", 0.0), t.value("cuadros", 0));
     }
     banco.correr(1200);
+    // El primer cuadro puede tardar (D3D12 arma su dispositivo con la cadena): se le da hasta 5 s más.
+    int esperaMs = 0;
+    for (; esperaMs < 5000 && v->estado().value("cuadros", 0) <= 20; esperaMs += 100) banco.correr(100);
     const json sv = v->estado();
+    std::printf("video: %d cuadros en %d ms\n", sv.value("cuadros", 0), 1200 + esperaMs);
     std::printf("video: %s\n", sv["sale"].dump(-1, ' ', false, nlohmann::json::error_handler_t::replace).c_str());
     CHECK(sv.value("cuadros", 0) > 20, "da cuadros");
     // En la GPU la entrada publica una textura RGBA (la composición la convierte).

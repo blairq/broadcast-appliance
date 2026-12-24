@@ -3,8 +3,13 @@
 // ============================================================================
 #include "Votacion.hpp"
 #include "crypto/HmacSha256.hpp"
+#include "crypto/Sha256.hpp"
 
 #include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <cstdlib>
+#include <random>
 
 // Lo que devuelve votar() lo muestra la página pública del que vota: no se traduce
 // acá, se marca para el catálogo de la web (el valor que viaja es el original).
@@ -14,6 +19,8 @@
 
 namespace ba::gateway {
 namespace {
+/// Con menos votos que estos en una opción secreta, su peso no se muestra (elPesoDelataSinLock).
+constexpr int kVotosParaMostrarPeso = 5;
 
 using nlohmann::json;
 
@@ -53,7 +60,39 @@ std::string recortar(const std::string& s, std::size_t tope) {
     return out;
 }
 
+std::string volcar(const json& j) { return j.dump(-1, ' ', false, json::error_handler_t::replace); }
+
+/// Un peso para el JSON: entero si es entero. (Pasa por otros lectores de JSON, que escriben
+/// 1.0 como 1, y la huella tiene que dar lo mismo a la vuelta.)
+json pesoJson(std::int64_t p) {
+    if (p % Votacion::kPesoUno == 0) return p / Votacion::kPesoUno;
+    return static_cast<double>(p) / static_cast<double>(Votacion::kPesoUno);
+}
+std::int64_t pesoDeJson(const json& j, const char* clave, std::int64_t si_falta) {
+    const auto it = j.find(clave);
+    return it != j.end() && it->is_number() ? Votacion::pesoDe(it->get<double>()) : si_falta;
+}
+
+std::string huellaDe(json e) {
+    e.erase("huella");
+    const std::string t = volcar(e);
+    return ba::crypto::sha256Hex(t.data(), t.size());
+}
+
+std::string sal() {
+    std::random_device rd;
+    static const char* hex = "0123456789abcdef";
+    std::string s;
+    for (int i = 0; i < 24; ++i) s.push_back(hex[rd() & 15U]);
+    return s;
+}
+
 } // namespace
+
+std::int64_t Votacion::pesoDe(double p) {
+    if (!std::isfinite(p) || p <= 0) return 0;
+    return std::llround(std::min(p, 1e9) * static_cast<double>(kPesoUno));
+}
 
 const char* Votacion::nombreDeModo(Modo m) { return m == Modo::Formal ? "formal" : "encuesta"; }
 
@@ -72,10 +111,25 @@ bool Votacion::modoDeNombre(const std::string& s, Modo& out) {
 bool Votacion::abrir(const std::string& pregunta, const std::vector<std::string>& opciones, Modo modo,
                      bool secreta, const std::map<std::string, std::string>& habilitados, int cuantosPodian,
                      std::int64_t ahoraMs) {
-    const std::string p = recortar(pregunta, kMaxTexto);
+    Apertura a;
+    a.pregunta = pregunta;
+    a.opciones = opciones;
+    a.modo = modo;
+    a.secreta = secreta;
+    for (const auto& [codigo, nombre] : habilitados) a.habilitados[codigo] = {nombre, {{{}, nombre, kPesoUno}}};
+    a.podian = cuantosPodian;
+    a.podianPeso = std::int64_t{std::max(0, cuantosPodian)} * kPesoUno;
+    a.presentes = static_cast<int>(habilitados.size());
+    a.presentesPeso = std::int64_t{a.presentes} * kPesoUno;
+    a.ahoraMs = ahoraMs;
+    return abrir(a);
+}
+
+bool Votacion::abrir(const Apertura& a) {
+    const std::string p = recortar(a.pregunta, kMaxTexto);
     if (p.empty()) return false;
     std::vector<std::string> ops;
-    for (const std::string& o : opciones) {
+    for (const std::string& o : a.opciones) {
         if (ops.size() >= kMaxOpciones) break;
         const std::string t = recortar(o, kMaxTexto);
         if (!t.empty()) ops.push_back(t);
@@ -86,36 +140,120 @@ bool Votacion::abrir(const std::string& pregunta, const std::vector<std::string>
     std::lock_guard<std::mutex> g(m_);
     // Una que se reemplaza sin cerrar IGUAL PASO: para el acta importa que se
     // voto, no que alguien se haya acordado de apretar cerrar.
-    if (abierta_) archivarSinLock();
+    if (abierta_) {
+        abierta_ = false;
+        hastaMs_ = a.ahoraMs;
+        archivarSinLock();
+    }
+    const bool formal = a.modo == Modo::Formal;
     abierta_ = true;
     hubo_ = true;
-    modo_ = modo;
-    secreta_ = secreta;
+    modo_ = a.modo;
+    secreta_ = formal && a.secreta;
+    vinculante_ = formal && a.vinculante;
+    ponderada_ = formal && a.ponderada;
+    enVivo_ = false;
     pregunta_ = p;
     opciones_ = std::move(ops);
-    desdeMs_ = ahoraMs;
+    regla_ = a.regla.is_object() ? a.regla : json::object();
+    desdeMs_ = a.ahoraMs;
     hastaMs_ = 0;
-    cuantosPodian_ = std::max(0, cuantosPodian);
-    habilitados_.clear();
-    for (const auto& [codigo, nombre] : habilitados) habilitados_[marca(codigo)] = nombre;
+    cuantosPodian_ = std::max(0, a.podian);
+    podianPeso_ = std::max<std::int64_t>(0, a.podianPeso);
+    presentes_ = std::max(0, a.presentes);
+    presentesPeso_ = std::max<std::int64_t>(0, a.presentesPeso);
     // Los votos de la anterior NO se arrastran: son de otra pregunta.
+    habilitados_.clear();
+    boletas_.clear();
     votos_.clear();
+    aparatos_.clear();
     sellados_.clear();
+    selladosPeso_.clear();
+    if (formal) ponerHabilitadosSinLock(a.habilitados);
     return true;
+}
+
+void Votacion::ponerHabilitadosSinLock(const Votantes& hs) {
+    // Lo que ya se votó queda como está: la boleta, de quién es y el código que la votó.
+    std::map<std::string, Emitible> boletas;
+    std::map<std::string, std::string> habilitados;
+    for (const auto& [clave, b] : boletas_)
+        if (votos_.count(clave)) {
+            boletas[clave] = b;
+            if (const auto h = habilitados_.find(b.dueno); h != habilitados_.end()) habilitados.insert(*h);
+        }
+    for (const auto& [codigo, v] : hs) {
+        const std::string dueno = marca(codigo);
+        if (dueno.empty()) continue;
+        habilitados[dueno] = v.nombre;
+        bool propia = true; // la primera sin id, la del código; las demás se distinguen por su id
+        for (const Boleta& b : v.boletas) {
+            if (b.id.empty() && !propia) continue;
+            const std::string clave = b.id.empty() ? dueno : marcaDe("socio", b.id);
+            if (b.id.empty()) propia = false;
+            // Un socio, una boleta, la traiga quien la traiga (emplace no pisa).
+            boletas.emplace(clave, Emitible{b.nombre, dueno, std::max<std::int64_t>(0, b.peso), b.poder});
+        }
+    }
+    boletas_ = std::move(boletas);
+    habilitados_ = std::move(habilitados);
+}
+
+bool Votacion::actualizarHabilitados(const Votantes& hs, int podian, std::int64_t podianPeso, int presentes,
+                                     std::int64_t presentesPeso) {
+    std::lock_guard<std::mutex> g(m_);
+    if (!abierta_ || modo_ != Modo::Formal) return false;
+    ponerHabilitadosSinLock(hs);
+    cuantosPodian_ = std::max(0, podian);
+    podianPeso_ = std::max<std::int64_t>(0, podianPeso);
+    presentes_ = std::max(0, presentes);
+    presentesPeso_ = std::max<std::int64_t>(0, presentesPeso);
+    return true;
+}
+
+std::vector<std::string> Votacion::boletasDeSinLock(const std::string& dueno) const {
+    std::vector<std::string> propias, ajenas;
+    for (const auto& [clave, b] : boletas_)
+        if (b.dueno == dueno) (b.porPoder ? ajenas : propias).push_back(clave);
+    propias.insert(propias.end(), ajenas.begin(), ajenas.end());
+    return propias;
 }
 
 void Votacion::archivarSinLock() {
     if (!hubo_ || pregunta_.empty()) return;
     json e = estadoSinLock();
-    e["hastaMs"] = hastaMs_;
+    e["n"] = static_cast<int>(historial_.size()) + 1;
+    e["anterior"] = historial_.empty() ? std::string() : historial_.back().value("huella", std::string());
+    if (modo_ == Modo::Formal) {
+        // En orden alfabético: el orden en que se votó no va a ningún lado.
+        std::vector<std::string> cs;
+        for (const auto& [clave, opcion] : votos_) cs.push_back(comprobanteSinLock(clave));
+        std::sort(cs.begin(), cs.end());
+        e["comprobantes"] = cs;
+    }
+    e["huella"] = huellaDe(e);
     historial_.push_back(std::move(e));
 }
 
-bool Votacion::cerrar() {
+bool Votacion::cadenaIntacta(const json& historial) {
+    if (!historial.is_array()) return false;
+    std::string anterior;
+    for (const json& e : historial) {
+        if (!e.is_object()) return false;
+        const std::string h = e.value("huella", std::string());
+        // Las de antes de que hubiera huellas no prueban nada, pero tampoco están cambiadas.
+        if (h.empty() && anterior.empty()) continue;
+        if (h != huellaDe(e) || e.value("anterior", std::string()) != anterior) return false;
+        anterior = h;
+    }
+    return true;
+}
+
+bool Votacion::cerrar(std::int64_t ahoraMs) {
     std::lock_guard<std::mutex> g(m_);
     if (!abierta_) return false;
     abierta_ = false;
-    hastaMs_ = 0;
+    hastaMs_ = ahoraMs;
     archivarSinLock();
     return true;
 }
@@ -143,32 +281,56 @@ void Votacion::setMostrarEnVivo(bool si) {
     enVivo_ = si;
 }
 
-std::string Votacion::votar(const std::string& quien, const std::string& codigo, int opcion) {
+std::string Votacion::votar(const std::string& quien, const std::string& codigo, int opcion, int boleta) {
     std::lock_guard<std::mutex> g(m_);
     if (!abierta_) return QT_TRANSLATE_NOOP("web/comun", "la votación no está abierta");
     if (opcion < 0 || static_cast<std::size_t>(opcion) >= opciones_.size())
         return QT_TRANSLATE_NOOP("web/comun", "esa opción no existe");
 
-    std::string clave;
-    if (modo_ == Modo::Formal) {
-        // El navegador NO alcanza: se borra el sitio y se vota de nuevo. Lo que
-        // identifica es el codigo, y solo valen los que mando A desde el
-        // padron.
-        if (codigo.empty()) return QT_TRANSLATE_NOOP("web/comun", "falta el código: en una votación formal hay que identificarse");
-        clave = marca(codigo);
-        if (habilitados_.find(clave) == habilitados_.end())
-            return QT_TRANSLATE_NOOP("web/comun", "ese código no figura entre los que pueden votar");
-    } else {
+    if (modo_ != Modo::Formal) {
+        // Volver a votar CAMBIA el voto: alguien que se equivoco de boton tiene que
+        // poder arreglarlo, y cerrar la urna es lo que lo vuelve definitivo.
         if (quien.empty()) return QT_TRANSLATE_NOOP("web/comun", "no sé de qué teléfono viene");
-        clave = quien;
+        votos_[quien] = opcion;
+        return {};
     }
-    // Volver a votar CAMBIA el voto: alguien que se equivoco de boton tiene que
-    // poder arreglarlo, y cerrar la urna es lo que lo vuelve definitivo. Salvo uno
-    // sellado (ver restaurar): cuenta, pero no se sabe cuál era para sacarlo.
-    if (const auto it = votos_.find(clave); it != votos_.end() && it->second < 0)
-        return QT_TRANSLATE_NOOP("web/comun", "tu voto ya está contado");
-    votos_[clave] = opcion;
-    return {};
+    // El navegador NO alcanza: se borra el sitio y se vota de nuevo. Lo que
+    // identifica es el codigo, y solo valen los que mando A desde el
+    // padron.
+    if (codigo.empty()) return QT_TRANSLATE_NOOP("web/comun", "falta el código: en una votación formal hay que identificarse");
+    const std::string dueno = marca(codigo);
+    if (habilitados_.find(dueno) == habilitados_.end())
+        return QT_TRANSLATE_NOOP("web/comun", "ese código no figura entre los que pueden votar");
+    std::vector<std::string> cuales = boletasDeSinLock(dueno);
+    // Llegó después de que votara por él quien traía su poder.
+    if (cuales.empty()) return QT_TRANSLATE_NOOP("web/comun", "por este código ya votó quien lo representa");
+    if (boleta >= 0) {
+        if (static_cast<std::size_t>(boleta) >= cuales.size()) return QT_TRANSLATE_NOOP("web/comun", "esa boleta no existe");
+        cuales = {cuales[static_cast<std::size_t>(boleta)]};
+    }
+    // Se puede cambiar, pero desde el mismo teléfono: el código lo conoce también quien lo
+    // entregó, y con eso solo no se le puede cambiar el voto a nadie. Uno sellado (ver
+    // restaurar) cuenta, pero no se sabe cuál era para sacarlo.
+    const std::string aparato = quien.empty() ? std::string() : marcaDe("aparato", quien);
+    std::string motivo;
+    int hechas = 0;
+    for (const std::string& clave : cuales) {
+        if (const auto it = votos_.find(clave); it != votos_.end()) {
+            if (it->second < 0) {
+                motivo = QT_TRANSLATE_NOOP("web/comun", "tu voto ya está contado");
+                continue;
+            }
+            const auto a = aparatos_.find(clave);
+            if (a != aparatos_.end() && a->second != aparato) {
+                motivo = QT_TRANSLATE_NOOP("web/comun", "con este código ya se votó desde otro teléfono");
+                continue;
+            }
+        }
+        votos_[clave] = opcion;
+        if (!aparato.empty()) aparatos_[clave] = aparato;
+        ++hechas;
+    }
+    return hechas > 0 ? std::string() : motivo;
 }
 
 const char* Votacion::codigoDeMotivo(const std::string& m) {
@@ -178,21 +340,58 @@ const char* Votacion::codigoDeMotivo(const std::string& m) {
         {"falta el código: en una votación formal hay que identificarse", "sin_codigo"},
         {"ese código no figura entre los que pueden votar", "codigo_invalido"},
         {"no sé de qué teléfono viene", "sin_telefono"},
-        {"tu voto ya está contado", "sellado"}};
+        {"tu voto ya está contado", "sellado"},
+        {"por este código ya votó quien lo representa", "representado"},
+        {"esa boleta no existe", "boleta"},
+        {"con este código ya se votó desde otro teléfono", "otro_telefono"}};
     for (const auto& [motivo, codigo] : tabla)
         if (m == motivo) return codigo;
     return m.empty() ? "" : "otro";
 }
 
+void Votacion::contarSinLock(std::vector<int>& votos, std::vector<std::int64_t>& pesos) const {
+    votos.assign(opciones_.size(), 0);
+    pesos.assign(opciones_.size(), 0);
+    for (std::size_t i = 0; i < opciones_.size(); ++i) {
+        if (i < sellados_.size()) votos[i] = sellados_[i];
+        if (i < selladosPeso_.size()) pesos[i] = selladosPeso_[i];
+    }
+    for (const auto& [k, v] : votos_) {
+        if (v < 0 || static_cast<std::size_t>(v) >= opciones_.size()) continue;
+        ++votos[static_cast<std::size_t>(v)];
+        const auto b = boletas_.find(k);
+        pesos[static_cast<std::size_t>(v)] += b == boletas_.end() ? kPesoUno : b->second.peso;
+    }
+}
+
+std::int64_t Votacion::pesoVotadoSinLock() const {
+    std::int64_t t = 0;
+    for (const auto& [k, v] : votos_) {
+        const auto b = boletas_.find(k);
+        t += b == boletas_.end() ? kPesoUno : b->second.peso;
+    }
+    return t;
+}
+
 json Votacion::recuentoSinLock() const {
+    std::vector<int> votos;
+    std::vector<std::int64_t> pesos;
+    contarSinLock(votos, pesos);
     json conteo = json::array();
     for (std::size_t i = 0; i < opciones_.size(); ++i) {
-        int n = i < sellados_.size() ? sellados_[i] : 0;
-        for (const auto& [k, v] : votos_)
-            if (v == static_cast<int>(i)) ++n;
-        conteo.push_back(json{{"opcion", opciones_[i]}, {"votos", n}});
+        json o{{"opcion", opciones_[i]}, {"votos", votos[i]}};
+        if (ponderada_) o["peso"] = pesoJson(pesos[i]);
+        conteo.push_back(std::move(o));
     }
     return conteo;
+}
+
+bool Votacion::elPesoDelataSinLock() const {
+    if (!secreta_ || !ponderada_) return false;
+    std::vector<int> votos;
+    std::vector<std::int64_t> pesos;
+    contarSinLock(votos, pesos);
+    return std::any_of(votos.begin(), votos.end(), [](int n) { return n > 0 && n < kVotosParaMostrarPeso; });
 }
 
 json Votacion::estado() const {
@@ -211,15 +410,32 @@ json Votacion::estadoSinLock() const {
            {"desdeMs", desdeMs_},
            {"votaron", static_cast<int>(votos_.size())},
            {"podian", cuantosPodian_},
-           {"resultado", recuentoSinLock()}};
+           {"vinculante", vinculante_},
+           {"opciones", opciones_},
+           {"hastaMs", hastaMs_},
+           {"resultado", recuentoALaVistaSinLock() ? recuentoSinLock() : json::array()}};
     // El quorum, dicho: «votaron 12 de 40» y no solo «12». Sin el
     // denominador, dos a favor y cero en contra parece unanime cuando en
     // realidad no vino nadie.
     if (modo_ == Modo::Formal) {
+        e["ponderada"] = ponderada_;
+        e["regla"] = regla_;
+        e["presentes"] = presentes_;
+        if (ponderada_) {
+            e["podianPeso"] = pesoJson(podianPeso_);
+            e["presentesPeso"] = pesoJson(presentesPeso_);
+            e["votaronPeso"] = pesoJson(pesoVotadoSinLock());
+            if (!abierta_ && elPesoDelataSinLock()) e["pesoReservado"] = true;
+        }
         json quienes = json::array();
-        for (const auto& [codigo, opcion] : votos_) {
-            const auto it = habilitados_.find(codigo);
-            json q{{"nombre", it == habilitados_.end() ? std::string() : it->second}};
+        for (const auto& [clave, opcion] : votos_) {
+            const auto it = boletas_.find(clave);
+            json q{{"nombre", it == boletas_.end() ? std::string() : it->second.nombre}};
+            if (it != boletas_.end() && it->second.porPoder) {
+                const auto h = habilitados_.find(it->second.dueno);
+                q["por"] = h == habilitados_.end() ? std::string() : h->second;
+            }
+            if (ponderada_ && it != boletas_.end()) q["peso"] = pesoJson(it->second.peso);
             // SECRETA no es anonima: para el acta hace falta saber QUE FULANO
             // VOTO —si no, no hay como probar el quorum— y puede no
             // corresponder saber QUE voto.
@@ -228,9 +444,13 @@ json Votacion::estadoSinLock() const {
         }
         e["quienes"] = quienes;
         json faltan = json::array();
-        for (const auto& [codigo, nombre] : habilitados_)
-            if (votos_.find(codigo) == votos_.end()) faltan.push_back(nombre);
+        for (const auto& [clave, b] : boletas_)
+            if (votos_.find(clave) == votos_.end()) faltan.push_back(b.nombre);
         e["faltanVotar"] = faltan;
+        // Cerrada: con lo que la prueba (la huella y los comprobantes del historial), para el acta.
+        if (!abierta_ && !historial_.empty() && historial_.back().value("desdeMs", std::int64_t{0}) == desdeMs_)
+            for (const char* k : {"n", "anterior", "huella", "comprobantes"})
+                if (historial_.back().contains(k)) e[k] = historial_.back()[k];
     }
     return e;
 }
@@ -242,18 +462,26 @@ json Votacion::foto() const {
     json f{{"hubo", hubo_},          {"abierta", abierta_},   {"modo", nombreDeModo(modo_)},
            {"secreta", secreta_},    {"enVivo", enVivo_},     {"pregunta", pregunta_},
            {"opciones", opciones_},  {"desdeMs", desdeMs_},   {"hastaMs", hastaMs_},
-           {"podian", cuantosPodian_}, {"habilitados", hs},   {"historial", historial_}};
+           {"podian", cuantosPodian_}, {"habilitados", hs},   {"historial", historial_},
+           {"vinculante", vinculante_}, {"ponderada", ponderada_}, {"regla", regla_},
+           {"podianPeso", pesoJson(podianPeso_)}, {"presentes", presentes_},
+           {"presentesPeso", pesoJson(presentesPeso_)}, {"aparatos", aparatos_}};
+    json bs = json::object();
+    for (const auto& [clave, b] : boletas_)
+        bs[clave] = {{"nombre", b.nombre}, {"dueno", b.dueno}, {"peso", pesoJson(b.peso)}, {"poder", b.porPoder}};
+    f["boletas"] = bs;
     if (secreta_) {
-        // Quiénes votaron y cuántos votos tiene cada opción; nunca quién votó qué.
+        // Quiénes votaron y, cifrado, cuántos votos tiene cada opción; nunca quién votó qué. (En
+        // claro tampoco alcanza: comparando dos fotos seguidas se ve qué sumó cada uno.)
         json quienes = json::array();
-        std::vector<int> conteo(opciones_.size(), 0);
-        for (std::size_t i = 0; i < conteo.size() && i < sellados_.size(); ++i) conteo[i] = sellados_[i];
-        for (const auto& [k, v] : votos_) {
-            quienes.push_back(k);
-            if (v >= 0 && static_cast<std::size_t>(v) < conteo.size()) ++conteo[static_cast<std::size_t>(v)];
-        }
+        for (const auto& [k, v] : votos_) quienes.push_back(k);
+        std::vector<int> votos;
+        std::vector<std::int64_t> pesos;
+        contarSinLock(votos, pesos);
+        const std::string s = sal();
+        const std::string cifrado = cifrar(volcar(json{{"votos", votos}, {"pesos", pesos}}), s);
         f["votaron"] = quienes;
-        f["conteo"] = conteo;
+        f["recuento"] = {{"sal", s}, {"cifrado", cifrado}, {"firma", marcaDe("recuento", s + cifrado)}};
     } else {
         json vs = json::object();
         for (const auto& [k, v] : votos_) vs[k] = v;
@@ -264,15 +492,21 @@ json Votacion::foto() const {
 
 void Votacion::restaurar(const json& f) {
     std::lock_guard<std::mutex> g(m_);
-    abierta_ = hubo_ = secreta_ = enVivo_ = false;
+    abierta_ = hubo_ = secreta_ = enVivo_ = vinculante_ = ponderada_ = false;
     modo_ = Modo::Encuesta;
     pregunta_.clear();
     opciones_.clear();
     desdeMs_ = hastaMs_ = 0;
     cuantosPodian_ = 0;
     habilitados_.clear();
+    boletas_.clear();
     votos_.clear();
+    aparatos_.clear();
     sellados_.clear();
+    selladosPeso_.clear();
+    regla_ = json::object();
+    podianPeso_ = presentesPeso_ = 0;
+    presentes_ = 0;
     historial_.clear();
     if (!f.is_object()) return;
     hubo_ = f.value("hubo", false);
@@ -292,17 +526,46 @@ void Votacion::restaurar(const json& f) {
     const json hs = f.value("habilitados", json::object());
     for (const auto& [c, n] : hs.items())
         if (n.is_string()) habilitados_[deFoto(c)] = n.get<std::string>();
+    vinculante_ = f.value("vinculante", false);
+    ponderada_ = f.value("ponderada", false);
+    if (f.contains("regla") && f["regla"].is_object()) regla_ = f["regla"];
+    podianPeso_ = pesoDeJson(f, "podianPeso", std::int64_t{cuantosPodian_} * kPesoUno);
+    presentes_ = std::max(0, f.value("presentes", static_cast<int>(habilitados_.size())));
+    presentesPeso_ = pesoDeJson(f, "presentesPeso", std::int64_t{presentes_} * kPesoUno);
+    const json bs = f.value("boletas", json::object());
+    for (const auto& [clave, b] : bs.items())
+        if (b.is_object())
+            boletas_[clave] = {b.value("nombre", std::string()), b.value("dueno", std::string()),
+                               pesoDeJson(b, "peso", kPesoUno), b.value("poder", false)};
+    // Una foto de antes de las boletas: una por código.
+    if (!f.contains("boletas") && modo_ == Modo::Formal)
+        for (const auto& [c, n] : habilitados_) boletas_[c] = {n, c, kPesoUno, false};
+    const json as = f.value("aparatos", json::object());
+    for (const auto& [clave, a] : as.items())
+        if (a.is_string()) aparatos_[clave] = a.get<std::string>();
     const auto opcionValida = [this](const json& v) {
         return v.is_number_integer() && v.get<int>() >= 0 && static_cast<std::size_t>(v.get<int>()) < opciones_.size();
     };
     const json vs = f.value("votos", json::object());
     const bool formal = modo_ == Modo::Formal;
     for (const auto& [k, v] : vs.items())
-        if (opcionValida(v)) votos_[formal ? deFoto(k) : k] = v.get<int>();
+        if (opcionValida(v)) votos_[formal && !boletas_.count(k) ? deFoto(k) : k] = v.get<int>();
     for (const json& k : f.value("votaron", json::array()))
-        if (k.is_string()) votos_[formal ? deFoto(k.get<std::string>()) : k.get<std::string>()] = -1;
+        if (k.is_string()) votos_[formal && !boletas_.count(k.get<std::string>()) ? deFoto(k.get<std::string>()) : k.get<std::string>()] = -1;
     for (const json& n : f.value("conteo", json::array()))
         sellados_.push_back(n.is_number_integer() ? std::max(0, n.get<int>()) : 0);
+    if (const json rc = f.value("recuento", json::object()); rc.is_object() && rc.contains("cifrado")) {
+        const std::string s = rc.value("sal", std::string()), cifrado = rc.value("cifrado", std::string());
+        const json c = rc.value("firma", std::string()) == marcaDe("recuento", s + cifrado)
+                           ? json::parse(cifrar(cifrado, s), nullptr, false)
+                           : json();
+        if (c.is_object()) {
+            sellados_ = c.value("votos", std::vector<int>{});
+            selladosPeso_ = c.value("pesos", std::vector<std::int64_t>{});
+        }
+    }
+    if (selladosPeso_.empty())
+        for (int n : sellados_) selladosPeso_.push_back(std::int64_t{n} * kPesoUno);
     for (const json& h : f.value("historial", json::array()))
         if (h.is_object()) historial_.push_back(h);
 }
@@ -318,25 +581,93 @@ std::string Votacion::marca(const std::string& codigo) const {
     return "c:" + ba::crypto::hmacSha256Hex(claveCodigos_, "votante:" + codigo).substr(0, 32);
 }
 
+std::string Votacion::marcaDe(const char* que, const std::string& valor) const {
+    return std::string(1, que[0]) + ":" + ba::crypto::hmacSha256Hex(claveCodigos_, std::string(que) + ":" + valor).substr(0, 32);
+}
+
+std::string Votacion::comprobanteSinLock(const std::string& boleta) const {
+    // Ocho símbolos, en mayúsculas: se copia a mano del teléfono al acta impresa.
+    std::string h = ba::crypto::hmacSha256Hex(claveCodigos_, "comprobante:" + std::to_string(desdeMs_) + ":" + boleta).substr(0, 8);
+    for (char& c : h) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    return h.substr(0, 4) + "-" + h.substr(4);
+}
+
+std::string Votacion::cifrar(const std::string& texto, const std::string& s) const {
+    // De texto a hexadecimal y al revés (el JSON del recuento empieza siempre con «{»).
+    const bool cifra = !texto.empty() && texto[0] == '{';
+    std::string bytes;
+    if (cifra) bytes = texto;
+    else
+        for (std::size_t i = 0; i + 1 < texto.size(); i += 2)
+            bytes.push_back(static_cast<char>(std::strtol(texto.substr(i, 2).c_str(), nullptr, 16)));
+    std::string tira;
+    for (std::size_t i = 0; tira.size() < bytes.size(); ++i) {
+        const std::string b = ba::crypto::hmacSha256Hex(claveCodigos_, "tira:" + s + ":" + std::to_string(i));
+        for (std::size_t k = 0; k + 1 < b.size(); k += 2)
+            tira.push_back(static_cast<char>(std::strtol(b.substr(k, 2).c_str(), nullptr, 16)));
+    }
+    for (std::size_t i = 0; i < bytes.size(); ++i) bytes[i] = static_cast<char>(bytes[i] ^ tira[i]);
+    if (!cifra) return bytes;
+    static const char* hex = "0123456789abcdef";
+    std::string out;
+    for (const char c : bytes) {
+        out.push_back(hex[(static_cast<unsigned char>(c) >> 4) & 15]);
+        out.push_back(hex[static_cast<unsigned char>(c) & 15]);
+    }
+    return out;
+}
+
 json Votacion::estadoPublico(const std::string& quien, const std::string& codigo) const {
     std::lock_guard<std::mutex> g(m_);
     if (!hubo_) return json{{"hay", false}};
-    const std::string clave = modo_ == Modo::Formal ? marca(codigo) : quien;
-    const auto mio = votos_.find(clave);
     json e{{"hay", true},
            {"abierta", abierta_},
            {"modo", nombreDeModo(modo_)},
+           {"secreta", secreta_},
+           {"vinculante", vinculante_},
            {"pregunta", pregunta_},
            {"opciones", opciones_},
-           {"miVoto", mio == votos_.end() ? -1 : mio->second},
+           {"miVoto", -1},
            {"votaron", static_cast<int>(votos_.size())},
            {"desdeMs", desdeMs_}}; // cuál votación es: el teléfono recuerda su voto por esto
-    if (modo_ == Modo::Formal)
-        e["puedeVotar"] = !codigo.empty() && habilitados_.find(clave) != habilitados_.end();
+    if (modo_ != Modo::Formal) {
+        if (const auto mio = votos_.find(quien); mio != votos_.end()) e["miVoto"] = mio->second;
+    } else {
+        e["presentes"] = presentes_; // si cambia, llegó alguien: cada teléfono vuelve a preguntar qué puede votar
+        const std::string dueno = marca(codigo);
+        const std::vector<std::string> mias = codigo.empty() ? std::vector<std::string>{} : boletasDeSinLock(dueno);
+        e["puedeVotar"] = !mias.empty();
+        const std::string aparato = quien.empty() ? std::string() : marcaDe("aparato", quien);
+        json bs = json::array(), cs = json::array();
+        int comun = -2; // lo que votó en todas, si es lo mismo
+        for (std::size_t i = 0; i < mias.size(); ++i) {
+            const Emitible& b = boletas_.at(mias[i]);
+            const auto v = votos_.find(mias[i]);
+            const auto a = aparatos_.find(mias[i]);
+            // Qué votó, solo al teléfono que votó (ver Votacion.hpp).
+            const bool suyo = a != aparatos_.end() ? a->second == aparato : !secreta_;
+            const int que = v != votos_.end() && suyo ? v->second : -1;
+            json x{{"n", static_cast<int>(i)}, {"nombre", b.nombre}, {"poder", b.porPoder}, {"voto", v != votos_.end()}, {"miVoto", que}};
+            if (ponderada_) x["peso"] = pesoJson(b.peso);
+            bs.push_back(std::move(x));
+            if (v != votos_.end() && suyo) cs.push_back(comprobanteSinLock(mias[i]));
+            comun = comun == -2 || comun == que ? que : -1;
+        }
+        if (comun >= 0) e["miVoto"] = comun;
+        if (mias.size() > 1) e["boletas"] = bs;
+        e["yaVoto"] = !mias.empty() && std::all_of(mias.begin(), mias.end(), [this](const std::string& k) { return votos_.count(k) > 0; });
+        if (!cs.empty()) e["comprobantes"] = cs;
+    }
     // El resultado mientras esta abierta solo si se dejo. En una votacion
     // formal suele NO quererse: ver que va perdiendo cambia lo que vota el que
-    // todavia no voto.
-    if (!abierta_ || enVivo_) e["resultado"] = recuentoSinLock();
+    // todavia no voto. En una secreta, nunca.
+    if (!abierta_ || (enVivo_ && recuentoALaVistaSinLock())) {
+        e["resultado"] = recuentoSinLock();
+        if (elPesoDelataSinLock()) {
+            for (json& o : e["resultado"]) o.erase("peso");
+            e["pesoReservado"] = true;
+        }
+    }
     return e;
 }
 

@@ -175,7 +175,13 @@ void OficioViewModel::calcular() {
         if (tipo_ == "cartelera")
             rot.push_back({{"escena", oficio::escenaProgramada(mesa_->datos(), m)}, {"alAbrir", true}});
     } else if (const auto it = externos_.find(tipo_); it != externos_.end()) {
-        v = pub = it->second();
+        v = it->second();
+        // Lo que va a los gráficos de las escenas, aparte: la página no lo lleva.
+        if (v.is_object() && v.contains("rotulos")) {
+            rot = std::move(v["rotulos"]);
+            v.erase("rotulos");
+        }
+        pub = v;
     }
     if (!v.is_object()) return;
     if (rot != rotulos_ || !arranco_) {
@@ -266,3 +272,5 @@ QVariantMap OficioViewModel::subirImagen(const QString& origen) {
 }
 
 } // namespace ba::app
+
+#include "moc_OficioViewModel.cpp"

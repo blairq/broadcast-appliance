@@ -68,7 +68,8 @@ void registrarHerramientasDeAire(McpCore& core, MandoDeAire mando) {
         t.porQueAire = QT_TRANSLATE_NOOP("mcp", "tapa la salida con una placa");
         t.aireSi = AireSi::AlActivar;
         t.description = QT_TRANSLATE_NOOP("mcp", "Una placa encima de todo lo que sale (\"Cuarto intermedio\", \"Volvemos enseguida\", \"Minuto "
-                        "de silencio\"…), con `texto`, una `imagen` opcional (ruta) y `ms` de fundido (600). No depende "
+                        "de silencio\"…), con `texto`, una `imagen` opcional (ruta) y `ms` de fundido (600). Con `audio`: \"bajar\" "
+                        "tampoco se oye nada (de fabrica, \"mantener\"); al sacarla vuelve. No depende "
                         "de las escenas. Activarla al aire pide confirmación si la pide algo automático; sacarla, no. "
                         "Sobrevive a una caída de la app. Cada salida tiene su placa (`salida`).");
         t.inputSchema = {{"type", "object"},
@@ -77,11 +78,13 @@ void registrarHerramientasDeAire(McpCore& core, MandoDeAire mando) {
                           {{"activar", {{"type", "boolean"}}},
                            {"texto", {{"type", "string"}}},
                            {"imagen", {{"type", "string"}}},
+                           {"audio", {{"type", "string"}, {"enum", {"mantener", "bajar"}}}},
                            {"ms", {{"type", "integer"}, {"minimum", 0}, {"maximum", 10000}}}}}};
         t.run = [&core, m](const json& a, Done done) {
             const std::string salida = core.salidaDe(a);
             if (const std::string e = m->placa(salida, a.value("activar", false), a.value("texto", std::string()),
-                                               a.value("imagen", std::string()), a.value("ms", 600));
+                                               a.value("imagen", std::string()), a.value("ms", 600),
+                                               a.value("audio", std::string("mantener")));
                 !e.empty())
                 return done(ToolResult::error(e));
             done(ToolResult().data(m->estadoPlaca(salida)));

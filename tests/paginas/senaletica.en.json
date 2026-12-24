@@ -1,0 +1,253 @@
+{
+ "nombre": "Corner Café",
+ "bajada": "Breakfast, lunch and something good to go.",
+ "estado": "proximo",
+ "tema": "cafe",
+ "info": {
+  "lugar": "Corner Café",
+  "direccion": "450 Mitre St, corner of Belgrano",
+  "enlaces": [
+   {
+    "titulo": "Order to go",
+    "detalle": "By message, until 7 pm",
+    "enlace": "https://example.org/pedidos"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "cartelera",
+  "v": 1,
+  "datos": {
+   "listas": [
+    {
+     "id": "desayuno",
+     "titulo": "Breakfast",
+     "horario": {
+      "dias": [],
+      "desde": "08:00",
+      "hasta": "12:00"
+     },
+     "items": [
+      {
+       "id": "i1",
+       "nombre": "Latte",
+       "detalle": "With two croissants",
+       "precio": "$3.20",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i2",
+       "nombre": "Ham and cheese toastie",
+       "detalle": "",
+       "precio": "$5.90",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i3",
+       "nombre": "Croissant",
+       "detalle": "",
+       "precio": "$0.90",
+       "agotado": true,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i4",
+       "nombre": "Orange juice",
+       "detalle": "",
+       "precio": "$2.80",
+       "agotado": false,
+       "precioAntes": "$3.40",
+       "destacado": true,
+       "proximo": null
+      },
+      {
+       "id": "i5",
+       "nombre": "Yogurt with granola",
+       "detalle": "",
+       "precio": "$4.10",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i6",
+       "nombre": "Tea",
+       "detalle": "",
+       "precio": "$2.00",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i7",
+       "nombre": "Lemon loaf",
+       "detalle": "",
+       "precio": "$2.60",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i8",
+       "nombre": "Homemade toast with avocado, egg and seeds",
+       "detalle": "",
+       "precio": "$6.80",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      }
+     ]
+    },
+    {
+     "id": "almuerzo",
+     "titulo": "Lunch",
+     "horario": {
+      "dias": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "desde": "12:00",
+      "hasta": "16:00"
+     },
+     "items": [
+      {
+       "id": "i9",
+       "nombre": "Breaded steak with mash",
+       "detalle": "Drink included",
+       "precio": "$11.50",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i10",
+       "nombre": "Caesar salad",
+       "detalle": "",
+       "precio": "$9.20",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i11",
+       "nombre": "Pie of the day",
+       "detalle": "",
+       "precio": "$7.90",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      }
+     ]
+    },
+    {
+     "id": "bebidas",
+     "titulo": "Drinks",
+     "horario": null,
+     "items": [
+      {
+       "id": "i12",
+       "nombre": "Water",
+       "detalle": "",
+       "precio": "$1.80",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      },
+      {
+       "id": "i13",
+       "nombre": "Mint lemonade",
+       "detalle": "",
+       "precio": "$3.50",
+       "agotado": false,
+       "precioAntes": "",
+       "destacado": false,
+       "proximo": null
+      }
+     ]
+    }
+   ],
+   "avisos": [
+    {
+     "id": "a1",
+     "texto": "We close at 6 pm today",
+     "desdeMs": 0,
+     "hastaMs": 0,
+     "urgente": false
+    }
+   ],
+   "puestos": [
+    {
+     "id": "p1",
+     "nombre": "Pick-up"
+    },
+    {
+     "id": "p2",
+     "nombre": "Till"
+    }
+   ],
+   "turno": {
+    "numero": "45",
+    "puesto": "Pick-up",
+    "llamadoMs": 1,
+    "ultimos": [
+     {
+      "numero": "44",
+      "puesto": "Pick-up"
+     },
+     {
+      "numero": "43",
+      "puesto": "Till"
+     }
+    ]
+   },
+   "pantallas": [
+    {
+     "id": "mostrador",
+     "nombre": "Counter",
+     "muestra": "listas",
+     "listas": [
+      "desayuno",
+      "almuerzo"
+     ],
+     "vivo": "",
+     "segundos": 12
+    },
+    {
+     "id": "turnos",
+     "nombre": "Pick-up",
+     "muestra": "turnos",
+     "listas": [],
+     "vivo": "",
+     "segundos": 0
+    },
+    {
+     "id": "vidriera",
+     "nombre": "Shop window",
+     "muestra": "avisos",
+     "listas": [],
+     "vivo": "",
+     "segundos": 0
+    }
+   ]
+  }
+ }
+}

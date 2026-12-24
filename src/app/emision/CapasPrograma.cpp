@@ -15,6 +15,7 @@
 // interna para todas; el texto y la imagen de la placa, una por salida.
 // ============================================================================
 
+#include "emision/EmisionSalidas.hpp"
 #include "emision/EscenasYFuentes.hpp"
 #include "emision/SalidaMotor.hpp"
 
@@ -91,17 +92,19 @@ bool EscenasYFuentes::ftb(bool activar, int ms, bool bajarAudio, const std::stri
     if (activar && internasPedidas_.insert(kFtb).second)
         m_.motor_->agregarEntrada(kFtb, json{{"tipo", "color"}, {"color", "#FF000000"}, {"ancho", 64}, {"alto", 36}},
                                json{{"interna", true}, {"audio", false}});
-    s->ftb = activar;
     // El audio baja con el negro (y vuelve con él) si se pidió.
-    if (activar) s->ftbAudio = bajarAudio;
-    if (s->ftbAudio) m_.motor_->masterVolumen(activar ? 0.0 : 1.0, std::max(0, ms), s->id);
-    if (!activar) s->ftbAudio = false;
+    const bool antes = s->callada();
+    s->ftb = activar;
+    s->ftbAudio = activar && bajarAudio;
+    if (antes || s->callada()) m_.motor_->masterVolumen(s->callada() ? 0.0 : 1.0, std::max(0, ms), s->id);
     publicarCapas(*s, std::max(0, ms));
+    // Con retardo, lo que todavía no vio nadie no sale.
+    m_.emision_->tapar(*s, activar, std::max(0, ms));
     return true;
 }
 
 bool EscenasYFuentes::placa(bool activar, const std::string& texto, const std::string& imagen, int ms,
-                            const std::string& salida) {
+                            const std::string& salida, bool bajarAudio) {
     if (!m_.started_) {
         m_.setError(ba::i18n::traducir("emision", "el motor no está andando"));
         return false;
@@ -132,7 +135,11 @@ bool EscenasYFuentes::placa(bool activar, const std::string& texto, const std::s
                 m_.motor_->agregarEntrada(placaImagen, im, json{{"interna", true}, {"audio", false}});
         }
     }
+    // Con el negro puesto, sacar la placa no devuelve el audio que bajó él (ni al revés).
+    const bool antes = s->callada();
     s->placa = activar;
+    s->placaAudio = activar && bajarAudio;
+    if (antes || s->callada()) m_.motor_->masterVolumen(s->callada() ? 0.0 : 1.0, std::max(0, ms), s->id);
     publicarCapas(*s, std::max(0, ms));
     return true;
 }
@@ -141,7 +148,7 @@ nlohmann::json EscenasYFuentes::estadoPlaca(const std::string& salida) const {
     const SalidaAire* s = m_.laSalida(salida);
     if (s == nullptr) return json::object();
     return {{"ftb", s->ftb}, {"ftb_audio", s->ftbAudio}, {"placa", s->placa}, {"placa_texto", s->placaTexto},
-            {"placa_imagen", s->placaImagen}};
+            {"placa_imagen", s->placaImagen}, {"placa_audio", s->placaAudio}};
 }
 
 bool EscenasYFuentes::dskArmar(int capa, const std::vector<std::string>& contenido, const nlohmann::json& recuadro,

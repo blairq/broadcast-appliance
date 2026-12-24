@@ -8,8 +8,13 @@
   /// Todos los partidos, con dónde van: la ronda o el grupo.
   function todos(d) {
     const l = [];
-    for (const g of d.grupos || []) for (const p of g.partidos || []) l.push(Object.assign({ donde: g.nombre }, p));
-    for (const r of d.rondas || []) for (const p of r.partidos || []) l.push(Object.assign({ donde: r.nombre }, p));
+    // En una liga hay un solo grupo: su nombre no dice nada.
+    const grupos = d.grupos || [], unico = grupos.length === 1;
+    for (const g of grupos) for (const p of g.partidos || []) l.push(Object.assign({ donde: unico ? "" : g.nombre }, p));
+    for (const r of d.rondas || []) {
+      for (const p of r.idas || []) l.push(Object.assign({ donde: llenar(t("%1, ida"), limpio(r.nombre)) }, p));
+      for (const p of r.partidos || []) l.push(Object.assign({ donde: p.ida ? llenar(t("%1, vuelta"), limpio(r.nombre)) : r.nombre }, p));
+    }
     if (d.tercero) l.push(Object.assign({ donde: t("Tercer puesto") }, d.tercero));
     return l;
   }
@@ -67,7 +72,8 @@
     const campeon = equipoDe(d, d.campeon);
     const siguen = queSigue(l).filter((p) => !p.dia || p.dia >= hoy(e));
     if (enJuego) return marcador(e, d, enJuego, h("p.tiempo.en-juego", [tiempoDe(enJuego), enJuego.donde].filter(Boolean).join(" · ")), despues(e, d, siguen[0]));
-    if (campeon) return h("div.campeon", h("p", t("Campeón")), h("strong", camiseta(d, campeon.id), limpio(campeon.nombre)));
+    if (campeon) return h("div.campeon", h("p", t("Campeón")), h("strong", camiseta(d, campeon.id), limpio(campeon.nombre)),
+      h("p.compartir-linea", compartir(e, llenar(t("%1, campeón de %2"), limpio(campeon.nombre), limpio(e.nombre || d.nombre)))));
     // Atrasado también es el que sigue: en una jornada larga el horario se corre. Sin día, solo si
     // ya se está jugando el torneo.
     const enCurso = e.estado === "en_vivo" || e.estado === "pausa";
@@ -91,6 +97,7 @@
       h("div.resultado", lado(d, p, "local"),
         h("p.cuenta", va ? [h("b", String(p.tantosLocal)), h("span", { "aria-hidden": "true" }, "–"), h("b", String(p.tantosVisitante))] : h("span.contra", t("vs."))),
         lado(d, p, "visitante")),
+      p.global && h("p.penales", llenar(t("Global: %1 a %2"), p.global.local, p.global.visitante)),
       p.penales && h("p.penales", llenar(t("Penales: %1 a %2"), p.penales.local, p.penales.visitante)), autores(e, p), abajo,
       h("p.compartir-linea", compartir(e, linea(d, p) + (limpio(e.nombre) ? ". " + limpio(e.nombre) : ""))));
   }
@@ -116,38 +123,89 @@
     rondas.forEach((r, i) => { for (const p of r.partidos) if (!filas[i].includes(p)) filas[i].push(p); });
     return filas;
   }
+  /// Cómo quiere verla quien organiza (d.arbol lo resuelve el programa; la escena usa lo mismo).
+  const arbolDe = (d) => Object.assign({ colores: null, forma: "derecha", desde: 0, tercero: true, escudos: false, horarios: true, resaltados: [] }, d.arbol);
+  const idaDe = (d, p) => (p.ida ? (d.rondas || []).flatMap((r) => r.idas || []).find((x) => x.id === p.ida) : null) || null;
+  /// En una llave de ida y vuelta: cómo salió cada partido, contado desde el local de la vuelta.
+  function idaYVuelta(d, p) {
+    const i = idaDe(d, p);
+    if (!i || !jugado(i)) return "";
+    const ida = i.local === p.local ? i.tantosLocal + "–" + i.tantosVisitante : i.tantosVisitante + "–" + i.tantosLocal;
+    return jugado(p) ? llenar(t("Ida %1, vuelta %2"), ida, p.tantosLocal + "–" + p.tantosVisitante) : llenar(t("Ida %1"), ida);
+  }
   function cruce(d, p) {
+    const a = arbolDe(d), partes = idaYVuelta(d, p), va = !p.libre && (jugado(p) || !!partes);
     const fila = (l) => {
       const gana = p.ganador === l, pierde = p.ganador && !gana && p.ganador !== "empate";
+      const escudo = a.escudos && (equipoDe(d, p[l]) || {}).escudo;
       return h("div.cruce-equipo" + (gana ? ".gana" : pierde ? ".pierde" : "") + (p[l] ? "" : ".a-definir") + (p[l] && p[l] === seguido ? ".seguido" : ""),
-        camiseta(d, p[l]), h("span.cruce-nombre", nombreDe(d, p, l)),
-        jugado(p) && !p.libre && h("b.num", String(tantos(p, l)), p.penales && h("small", { "aria-label": llenar(t("%1 en penales"), p.penales[l]) }, "(" + p.penales[l] + ")")),
+        escudo ? h("img.escudo", { src: "/evento/" + encodeURIComponent(escudo), alt: "" }) : camiseta(d, p[l]), h("span.cruce-nombre", nombreDe(d, p, l)),
+        va && h("b.num", String(p.global ? p.global[l] : tantos(p, l)), p.penales && h("small", { "aria-label": llenar(t("%1 en penales"), p.penales[l]) }, "(" + p.penales[l] + ")")),
         gana && h("span.oculto-visual", t("pasa de ronda")));
     };
-    return h("article.cruce" + (p.estado === "en_juego" ? ".jugando" : "") + (esDelSeguido(p) ? ".camino" : ""),
+    const cuando = a.horarios ? [p.dia && mayuscula(dia(p.dia, true)), p.hora] : [];
+    return h("article.cruce" + (p.estado === "en_juego" ? ".jugando" : "") + (esDelSeguido(p) ? ".camino" : "") + ((a.resaltados || []).includes(p.id) ? ".resaltado" : ""),
       fila("local"), p.libre ? h("div.cruce-equipo.a-definir", h("span.cruce-nombre", t("Pasa sin jugar"))) : fila("visitante"),
-      h("p.cruce-pie", p.estado === "en_juego" ? h("strong", tiempoDe(p))
+      h("p.cruce-pie", p.estado === "en_juego" ? [h("strong", tiempoDe(p)), partes && ". " + partes]
         : p.motivo && p.estado !== "final" ? h("strong", limpio(p.motivo))
-        : p.estado === "final" ? (p.libre ? "" : t("Final")) : [p.dia && mayuscula(dia(p.dia, true)), p.hora, limpio(p.lugar)].filter(Boolean).join(", ")));
+        : p.estado === "final" ? (p.libre ? "" : partes || t("Final")) : [partes, ...cuando, limpio(p.lugar)].filter(Boolean).join(", ")));
   }
+
+  // «Centro»: media llave de cada lado y la final en el medio. Solo si es una llave pareja que
+  // termina en un partido y entra entera; si no, hacia la derecha, que en un celular se desliza.
+  const kColumna = 190, kPaso = 44;
+  function entraAlCentro(filas) {
+    const n = filas.length, ancho = 2 * n - 1;
+    return n > 1 && filas[n - 1].length === 1 && filas.every((f, i) => f.length === 2 ** (n - 1 - i))
+      && document.body.clientWidth - 2 * Math.min(72, Math.max(18, document.body.clientWidth * 0.05)) >= ancho * kColumna + (ancho - 1) * kPaso; // el margen es --lado
+  }
+  const columna = (d, r, ps, clase, primera) => h("div.ronda" + clase, h("h3", limpio(r.nombre)),
+    h("ol", ps.map((p) => h("li" + (p && p.sigue ? ".sigue" : "") + (!primera && p ? ".viene" : ""), p ? cruce(d, p) : null))));
+
   function llave(e, d) {
-    const rondas = (d.rondas || []).filter((r) => (r.partidos || []).length);
-    if (!rondas.length) return null;
-    const filas = enOrden(rondas);
+    const a = arbolDe(d);
+    const todas = (d.rondas || []).filter((r) => (r.partidos || []).length);
+    if (!todas.length) return null;
+    const desde = Math.min(Math.max(0, Math.floor(a.desde) || 0), todas.length - 1);
+    const rondas = todas.slice(desde), filas = enOrden(todas).slice(desde), n = rondas.length;
     const campeon = equipoDe(d, d.campeon);
+    const copa = campeon && [camiseta(d, campeon.id), limpio(campeon.nombre)];
+    const centro = a.forma === "centro" && entraAlCentro(filas);
+    const medio = (i, der) => filas[i].slice(der ? filas[i].length / 2 : 0, der ? undefined : filas[i].length / 2);
+    const columnas = !centro
+      ? [rondas.map((r, i) => columna(d, r, filas[i], "", i === 0)), campeon && h("div.ronda.copa", h("h3", t("Campeón")), h("ol", h("li", h("p", copa))))]
+      : [rondas.slice(0, -1).map((r, i) => columna(d, r, medio(i, false), "", i === 0)),
+        h("div.ronda.final", h("h3", limpio(rondas[n - 1].nombre)), h("ol", h("li.viene", h("div", cruce(d, filas[n - 1][0]), campeon && h("p.copa-centro", h("span.oculto-visual", t("Campeón")), copa))))),
+        rondas.slice(0, -1).map((r, i) => columna(d, r, medio(i, true), ".espejo", i === 0)).reverse()];
     return [
-      h("div.arbol", { tabindex: "0", role: "region", "aria-label": t("Llave del torneo"), "data-foco": "arbol" },
-        rondas.map((r, i) => h("div.ronda", h("h3", limpio(r.nombre)),
-          h("ol", filas[i].map((p) => h("li" + (p && p.sigue ? ".sigue" : "") + (i > 0 && p ? ".viene" : ""), p ? cruce(d, p) : null))))),
-        campeon && h("div.ronda.copa", h("h3", t("Campeón")), h("ol", h("li", h("p", camiseta(d, campeon.id), limpio(campeon.nombre)))))),
-      d.tercero && h("div.tercero", h("h3", t("Tercer puesto")), cruce(d, d.tercero)),
+      h("div.arbol" + (centro ? ".centro" : ""), { tabindex: "0", role: "region", "aria-label": t("Llave del torneo"), "data-foco": "arbol" }, columnas),
+      a.tercero && d.tercero && h("div.tercero", h("h3", t("Tercer puesto")), cruce(d, d.tercero)),
+      !Oficio.sola && h("p.llave-sola", h("a", { href: Oficio.enlaceSola("llave"), target: "_blank" }, t("Abrir la llave sola"))),
     ];
+  }
+
+  // Los colores propios de la llave, solo en su sección: los nombres cortos son los de oficio.css.
+  const kColores = { fondo: "--f", tinta: "--t", tenue: "--t2", principal: "--p", sobrePrincipal: "--sp", acento: "--a", sobreAcento: "--sa", tarjeta: "--c", linea: "--l" };
+  function luz(c) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  const contraste = (a, b) => (Math.max(luz(a), luz(b)) + 0.05) / (Math.min(luz(a), luz(b)) + 0.05);
+  function pintarLlave(d) {
+    const s = Oficio.sola === "llave" ? document.documentElement : document.getElementById("llave"), c = arbolDe(d).colores || {};
+    if (!s) return;
+    const vale = (k) => /^#[0-9a-f]{6}$/i.test(c[k] || "");
+    const propios = Object.keys(kColores).every(vale); // a medias no: podría quedar sin contraste
+    for (const k in kColores) propios ? s.style.setProperty(kColores[k], c[k]) : s.style.removeProperty(kColores[k]);
+    // El color de los trazos: el principal, si se ve sobre ese fondo; si no, el acento.
+    propios ? s.style.setProperty("--k", contraste(c.principal, c.fondo) >= 3 ? c.principal : c.acento) : s.style.removeProperty("--k");
+    s.classList.toggle("con-colores", propios);
   }
 
   // --- Las posiciones -----------------------------------------------------------------------------
   function posiciones(e, d) {
     return (d.grupos || []).filter((g) => (g.tabla || []).length).map((g) => h("table",
-      h("caption", limpio(g.nombre)),
+      h("caption" + (d.grupos.length === 1 ? ".oculto-visual" : ""), limpio(g.nombre)),
       h("thead", h("tr", h("th", { scope: "col" }, h("span.oculto-visual", t("Puesto"))), h("th.eq", { scope: "col" }, t("Equipo")),
         [["PJ", t("Partidos jugados")], ["G", t("Ganados")], ["E", t("Empatados")], ["P", t("Perdidos")], ["GF", t("Goles a favor")], ["GC", t("Goles en contra")],
           ["DIF", t("Diferencia de gol")], ["PTS", t("Puntos")]].map(([k, largo]) => h("th.c-" + k.toLowerCase(), { scope: "col" }, h("abbr", { title: largo }, sigla(k)))))),
@@ -172,7 +230,7 @@
       h("ul", dias[k].sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")).map((p) => h("li" + (p.estado === "en_juego" ? ".jugando" : ""),
         h("time", p.hora || "–"),
         h("p.versus", h("span" + (p.ganador === "local" ? ".gana" : ""), nombreDe(d, p, "local")),
-          h("b.num", jugado(p) ? p.tantosLocal + " – " + p.tantosVisitante : t("vs.")),
+          h("b.num", jugado(p) ? p.tantosLocal + " – " + p.tantosVisitante : p.motivo ? h("small", t("Suspendido")) : t("vs.")),
           h("span" + (p.ganador === "visitante" ? ".gana" : ""), nombreDe(d, p, "visitante"))),
         h("p.donde", [p.estado === "en_juego" ? tiempoDe(p) : limpio(p.motivo), limpio(p.donde), limpio(p.lugar)].filter(Boolean).join(", ")),
         verPartido(e, d, p) || (porJugar(p) && k) ? verPartido(e, d, p) || alCalendario(e, { titulo: nombreDe(d, p, "local") + " – " + nombreDe(d, p, "visitante"), dia: k, hora: p.hora, minutos: 90, lugar: limpio(p.lugar), detalle: e.nombre }) : h("span"))))));
@@ -208,10 +266,11 @@
   // La llave se abre en la ronda que se está jugando. Si la persona la movió, queda donde la dejó.
   let arbol = null, donde = null;
   function abrirLlave(e, d) {
+    pintarLlave(d);
     const a = document.querySelector(".arbol");
-    if (!a || a === arbol || !a.clientWidth) return;
+    if (!a || a === arbol || !a.clientWidth || a.classList.contains("centro")) return;
     arbol = a;
-    const rondas = (d.rondas || []).filter((r) => (r.partidos || []).length);
+    const rondas = (d.rondas || []).filter((r) => (r.partidos || []).length).slice(Math.max(0, arbolDe(d).desde | 0));
     let i = rondas.findIndex((r) => r.partidos.some((p) => p.estado === "en_juego"));
     if (i < 0) i = rondas.findIndex((r) => r.partidos.some((p) => p.estado !== "final" && !p.libre));
     const ronda = a.children[i < 0 ? a.children.length - 1 : i];
@@ -221,6 +280,9 @@
     a.addEventListener("scroll", () => { if (a.dataset.movida) donde = a.scrollLeft; }, { passive: true });
     if (donde !== null) a.dataset.movida = "1";
   }
+
+  let ancho = 0; // al girar el aparato o agrandar la ventana puede entrar la otra forma
+  window.addEventListener("resize", () => { clearTimeout(ancho); ancho = setTimeout(repintar, 200); });
 
   Oficio.pagina({
     cabeza: (e, d) => {

@@ -91,7 +91,8 @@ nlohmann::json PublicoViewModel::votacionParaLaWeb() const {
                       {"modo", v.value("modo").toString().toStdString()},
                       {"votaron", v.value("votaron").toInt()},
                       {"podian", v.value("podian").toInt()}};
-    if (!abierta || v.value("enVivo").toBool()) {
+    // Una secreta abierta no trae cuentas (resultado vacío): no salen de la urna.
+    if (!abierta || (v.value("enVivo").toBool() && !v.value("resultado").toList().isEmpty())) {
         nlohmann::json res = nlohmann::json::array();
         for (const QVariant& r : v.value("resultado").toList())
             res.push_back({{"opcion", r.toMap().value("opcion").toString().toStdString()}, {"votos", r.toMap().value("votos").toInt()}});
@@ -160,15 +161,17 @@ void PublicoViewModel::tomarPreguntas(const nlohmann::json& r) {
 }
 
 void PublicoViewModel::abrirVotacion(const QString& pregunta, const QStringList& opciones, const QString& modo,
-                                     bool secreta, bool enVivo) {
+                                     bool secreta, bool enVivo, const QVariantMap& regla) {
     if (votacionSala_ == nullptr) return;
     std::vector<std::string> ops;
     for (const QString& o : opciones) ops.push_back(o.toStdString());
+    const nlohmann::json r0 = nlohmann::json::parse(
+        QJsonDocument(QJsonObject::fromVariantMap(regla)).toJson(QJsonDocument::Compact).toStdString(), nullptr, false);
     QPointer<PublicoViewModel> yo(this);
     const std::string e = votacionSala_->abrir(pregunta.trimmed().toStdString(), ops, modo.toStdString(), secreta, enVivo,
                                                [yo](const std::string& err, const nlohmann::json& r) {
                                                    if (yo) yo->alVolverVotacion(err, r, tr("No se pudo abrir la votación"));
-                                               });
+                                               }, r0);
     if (!e.empty()) emit notify(QString::fromStdString(e), "error");
 }
 

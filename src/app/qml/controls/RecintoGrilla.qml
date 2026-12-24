@@ -127,13 +127,13 @@ ColumnLayout {
     }
 
     // --- Cabecera --------------------------------------------------------------------
-    RowLayout {
+    Flow {
         Layout.fillWidth: true
         visible: !rec.sinNadie && !rec.simple
         spacing: 8
         ComboBox {
             id: dist
-            implicitWidth: 140
+            width: 140
             model: [ { t: qsTr("Hemiciclo"), v: "hemiciclo" }, { t: qsTr("Grilla"), v: "grilla" }, { t: qsTr("Lista"), v: "lista" } ]
             textRole: "t"
             enabled: !rec.editando
@@ -141,10 +141,10 @@ ColumnLayout {
             onActivated: (i) => rec.editar({distribucion: model[i].v})
             ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Cómo se dibujan las bancas")
         }
-        Text { text: qsTr("Filas"); color: Theme.textDim; font.pixelSize: 12; visible: rec.editando || rec.distribucion !== "lista" }
+        Text { text: qsTr("Filas"); color: Theme.textDim; font.pixelSize: 13; height: 38; verticalAlignment: Text.AlignVCenter; visible: rec.editando || rec.distribucion !== "lista" }
         SpinBox { from: 1; to: 40; value: Math.max(1, rec.filas); editable: true; visible: rec.editando || rec.distribucion !== "lista"
                   onValueModified: rec.editar({filas: value, columnas: Math.max(1, rec.columnas)}) }
-        Text { text: qsTr("Columnas"); color: Theme.textDim; font.pixelSize: 12; visible: rec.editando || rec.distribucion !== "lista" }
+        Text { text: qsTr("Columnas"); color: Theme.textDim; font.pixelSize: 13; height: 38; verticalAlignment: Text.AlignVCenter; visible: rec.editando || rec.distribucion !== "lista" }
         SpinBox { from: 1; to: 60; value: Math.max(1, rec.columnas); editable: true; visible: rec.editando || rec.distribucion !== "lista"
                   onValueModified: rec.editar({filas: Math.max(1, rec.filas), columnas: value}) }
         GlassButton {
@@ -155,7 +155,6 @@ ColumnLayout {
                 rec.editar({filas: Math.max(rec.filas, Math.ceil(n / col), 1), columnas: col, auto: true})
             }
         }
-        Item { Layout.fillWidth: true }
         // Las caras que faltan, con la cámara de cada banca (una por una).
         GlassButton {
             compact: true

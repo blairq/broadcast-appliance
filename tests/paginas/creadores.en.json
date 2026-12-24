@@ -1,0 +1,186 @@
+{
+ "nombre": "Finals night with Lu",
+ "bajada": "The tournament final, a talk with Lu Ortega and questions from the chat.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-65m",
+ "arrancoMs": "@-62m",
+ "publicoUrl": "/publico/",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "nombre": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": "",
+   "enVivo": true
+  },
+  {
+   "plataforma": "twitch",
+   "nombre": "Twitch",
+   "url": "https://www.twitch.tv/ejemplo",
+   "embed": "",
+   "enVivo": true
+  }
+ ],
+ "preguntas": [
+  {
+   "id": 1,
+   "texto": "Lu, how did you start competing?",
+   "nombre": "Vale",
+   "estado": "al_aire",
+   "votos": 4
+  },
+  {
+   "id": 2,
+   "texto": "Will you play the rematch?",
+   "nombre": "kiwi",
+   "estado": "elegida",
+   "votos": 2
+  }
+ ],
+ "info": {
+  "proximos": [
+   {
+    "titulo": "Co-op Thursday",
+    "detalle": "With anyone from the chat who wants to join",
+    "dia": "@hoy+2",
+    "hora": "21:00"
+   },
+   {
+    "titulo": "Podcast: making a living from games",
+    "detalle": "Guest: Caro Medina",
+    "dia": "@hoy+4",
+    "hora": "21:00"
+   }
+  ],
+  "avisos": [
+   {
+    "titulo": "Halfway giveaway",
+    "texto": "At 22:30 we raffle two T-shirts among everyone in the chat."
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "Semi-final against Los Pibes",
+    "detalle": "The comeback is at minute 48",
+    "dia": "@hoy-3",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "enlaces": [
+   {
+    "titulo": "Instagram",
+    "detalle": "@nicoenvivo.ejemplo",
+    "enlace": "https://www.instagram.com/"
+   },
+   {
+    "titulo": "TikTok",
+    "detalle": "The clips from every night",
+    "enlace": "https://www.tiktok.com/"
+   },
+   {
+    "titulo": "Discord",
+    "detalle": "The talk carries on there",
+    "enlace": "https://discord.com/"
+   }
+  ],
+  "auspiciantes": [
+   {
+    "nombre": "Northside Peripherals"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "programa",
+  "v": 1,
+  "datos": {
+   "temas": [
+    {
+     "id": "t1",
+     "titulo": "Hellos",
+     "estado": "hecho",
+     "vivoSeg": 0
+    },
+    {
+     "id": "t2",
+     "titulo": "How we got to the final",
+     "estado": "hecho",
+     "vivoSeg": 420
+    },
+    {
+     "id": "t3",
+     "titulo": "The final, live",
+     "estado": "actual",
+     "vivoSeg": 1315
+    },
+    {
+     "id": "t4",
+     "titulo": "Lu joins",
+     "estado": "pendiente",
+     "vivoSeg": -1
+    },
+    {
+     "id": "t5",
+     "titulo": "Questions from the chat",
+     "estado": "pendiente",
+     "vivoSeg": -1
+    }
+   ],
+   "momentos": [
+    {
+     "id": "m1",
+     "titulo": "Falls off the map",
+     "ms": 1,
+     "desdeSeg": 700,
+     "vivoSeg": 754
+    },
+    {
+     "id": "m2",
+     "titulo": "The impossible jump",
+     "ms": 2,
+     "desdeSeg": 2200,
+     "vivoSeg": 2210
+    },
+    {
+     "id": "m3",
+     "titulo": "Lu sends a voice note",
+     "ms": 3,
+     "desdeSeg": 3300,
+     "vivoSeg": 3301
+    }
+   ],
+   "meta": {
+    "titulo": "New subscribers",
+    "van": 34,
+    "objetivo": 50
+   },
+   "juego": {
+    "tipo": "votacion",
+    "titulo": "What do we play next?",
+    "estado": "abierto",
+    "hastaMs": 0,
+    "total": 148,
+    "opciones": [
+     {
+      "titulo": "Racing",
+      "votos": 75,
+      "parte": 51,
+      "gana": true
+     },
+     {
+      "titulo": "Horror",
+      "votos": 49,
+      "parte": 33,
+      "gana": false
+     },
+     {
+      "titulo": "Rematch with Lu",
+      "votos": 24,
+      "parte": 16,
+      "gana": false
+     }
+    ]
+   }
+  }
+ }
+}

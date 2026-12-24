@@ -89,7 +89,8 @@ void sacarAnteriores(const fs::path& dir, const std::string& nombre, const std::
 
 } // namespace
 
-ImagenWeb guardarImagenWeb(const fs::path& origen, const fs::path& carpetaWeb, const std::string& nombre) {
+ImagenWeb guardarImagenWeb(const fs::path& origen, const fs::path& carpetaWeb, const std::string& nombre, int lado) {
+    lado = std::clamp(lado, 1, kLadoFotoPantalla);
     const auto fallo = [](const char* que) { return ImagenWeb{{}, ba::i18n::traducir("evento", que)}; };
     if (!nombreValido(nombre)) return fallo(QT_TRANSLATE_NOOP("evento", "Ese nombre no sirve para un archivo."));
     std::error_code ec;
@@ -117,9 +118,10 @@ ImagenWeb guardarImagenWeb(const fs::path& origen, const fs::path& carpetaWeb, c
             if (!b.open(QIODevice::ReadOnly)) return fallo(QT_TRANSLATE_NOOP("evento", "No se pudo leer el archivo."));
             QImageReader r(&b, png ? "png" : "jpeg");
             r.setAutoTransform(true); // la foto del celular, derecha
+            // Se achica al leer: una foto de 48 megapíxeles no llega a ocupar toda esa memoria.
+            if (const QSize t = r.size(); std::max(t.width(), t.height()) > lado)
+                r.setScaledSize(t.scaled(lado, lado, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)));
             img = r.read();
-            if (std::max(img.width(), img.height()) > kLadoImagenWeb)
-                img = img.scaled(kLadoImagenWeb, kLadoImagenWeb, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         } else if (datos.left(4096).toLower().contains("<svg")) {
             img = dibujarSvg(datos);
         }
@@ -129,6 +131,15 @@ ImagenWeb guardarImagenWeb(const fs::path& origen, const fs::path& carpetaWeb, c
         if (!b.open(QIODevice::WriteOnly) || !img.save(&b, jpg ? "JPG" : "PNG", jpg ? 88 : -1))
             return fallo(QT_TRANSLATE_NOOP("evento", "No se pudo guardar la imagen."));
         ext = jpg ? "jpg" : "png";
+        // Una foto que quedó pesada: como JPG, cada vez más comprimida. Con partes transparentes, no.
+        for (const int calidad : {85, 70, 50}) {
+            if (static_cast<std::uintmax_t>(sale.size()) <= kTopeImagenGuardada || img.hasAlphaChannel()) break;
+            sale.clear();
+            QBuffer c(&sale);
+            if (!c.open(QIODevice::WriteOnly) || !img.save(&c, "JPG", calidad))
+                return fallo(QT_TRANSLATE_NOOP("evento", "No se pudo guardar la imagen."));
+            ext = "jpg";
+        }
     }
     const std::string_view bytes(sale.constData(), static_cast<std::size_t>(sale.size()));
     const std::string archivo = nombre + "-" + ba::tema::huella(std::string(bytes)) + "." + ext;
