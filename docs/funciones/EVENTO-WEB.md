@@ -282,6 +282,7 @@ Si las reglas tienen claves enteras en `con_clave`, el servicio `web` de `Studio
 `#k=`; mientras la sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre. Si son todas partes del
 oficio, la página es pública: `local` y `remoto` van sin clave, `conClaveLocal` y `conClaveRemoto` la llevan, y el estado
 trae `e.parteConClave` en lugar de `e.conClave`.
+Esa clave es otra que la del público, que en una página pública va a la vista en el enlace para participar.
 
 ### Cuánto dura el enlace
 
@@ -327,6 +328,7 @@ sinVideo, bytes, grandes})`.
   terminó, así que solo queda el enlace a su video; si no hay ninguno, `sinVideo`: hay que fijarlo antes
   (`sitio {vivos: {youtube: …}}`).
 - `grandes`: los documentos de más de 25 MB, que varios hostings gratuitos no aceptan.
+- Una página que pide con clave el nombre o el oficio entero no se exporta: quedaría vacía (`web.exportable` lo dice).
 - Volver a exportar reemplaza la carpeta anterior. Una carpeta con ese nombre que no salió de acá no se toca.
 
 Cómo está hecha: las direcciones pasan a relativas, y lo que la página le pide a la sala está en `datos.js`;

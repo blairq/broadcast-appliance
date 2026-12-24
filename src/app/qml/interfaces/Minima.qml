@@ -66,7 +66,7 @@ Marco {
             }
             GlassButton {
                 text: Studio.aire.recording ? qsTr("Dejar de grabar") : qsTr("Grabar")
-                onClicked: Studio.emision.toggleRecording()
+                onClicked: win.pedirGrabar()
             }
             GlassButton {
                 text: Studio.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir en vivo")

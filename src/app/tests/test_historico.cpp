@@ -82,6 +82,18 @@ int main() {
     r = Historico::traerDelDia(ev, {rec}, rec / "Transcripciones", desde, hasta, false);
     CHECK(r["grabaciones"].empty() && r["transcripciones"].empty(), "dos veces no repite");
 
+    // Partida en tramos: el segundo empieza donde terminó el primero, no cuando empezó la grabación.
+    const fs::path rec3 = raiz / "PorTramos", ev3 = raiz / "Eventos" / "Tramos";
+    const std::string ba3 = "ba-" + std::to_string(inicioSeg);
+    escribir(ev3 / "evento.json", "{}");
+    escribir(rec3 / (ba3 + "-00000.mkv"), "a");
+    envejecer(rec3 / (ba3 + "-00000.mkv"), 2);
+    escribir(rec3 / (ba3 + "-00001.mkv"), "b");
+    Historico::traerDelDia(ev3, {rec3}, {}, desde, hasta, true);
+    for (const auto& g : leer(ev3 / "grabaciones.json"))
+        if (g.value("archivo", "").find("00001") != std::string::npos)
+            CHECK(std::abs(g.value("desde_ms", 0LL) - (ahoraMs() - 2 * 3600 * 1000LL)) < 20000, "el tramo dos, desde que cerró el uno");
+
     // Con mover: otro evento, la grabación pasa a su carpeta.
     const fs::path ev2 = raiz / "Eventos" / "Otra";
     escribir(ev2 / "evento.json", "{}");

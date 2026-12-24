@@ -34,7 +34,7 @@ struct Momento {
     /// La medianoche de un día «YYYY-MM-DD» en el huso del evento, en ms de época.
     std::function<int64_t(const std::string& dia)> medianoche;
     int64_t grabaDesdeMs = 0; ///< cuándo empezó la grabación; 0 = no se graba
-    std::string grabaArchivo; ///< el archivo que se está grabando, o ""
+    std::string grabaArchivo; ///< el primer tramo de lo que se está grabando (comun/Tramos.hpp), o ""
     int64_t transmiteDesdeMs = 0; ///< cuándo se salió en vivo; 0 = no se transmite
 };
 

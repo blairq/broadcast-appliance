@@ -73,16 +73,21 @@ int main() {
     setCarpetaPropia({});
     CHECK(!hayPaginaPropia() && estadoDe()["pagina"] == "seccion-b1.html", "sin página propia, la de la sección");
     CHECK(recortar(estadoDe(), reglasPropias()).reservado.empty(), "y nada reservado");
+    CHECK(!ocultaEnLaPagina("preguntas.*.nombre"), "y nada escondido");
 
     // 2. La clase: ni quién habla ni quién preguntó; la pregunta sí.
     {
         const Recorte r = usar("maestros");
         CHECK(!dice(r.publico, "Alumn") && !dice(r.reservado, "Alumn"), "ningún nombre de alumno, ni con la clave");
-        CHECK(dice(r.publico, "¿Y mañana?") && dice(r.publico, "Balance secreto"), "la pregunta y los documentos, sí");
+        const auto llega = [&](const char* t) { return dice(r.publico, t) || dice(r.reservado, t); };
+        CHECK(llega("¿Y mañana?") && llega("Balance secreto"), "la pregunta y los documentos, sí");
         CHECK(r.publico["pagina"] == "portada.html" && r.publico["barra"] == false, "una sola página, sin la franja");
         CHECK(r.publico["tema"] == "noche", "el tema del oficio");
-        CHECK(!reservaConClave(), "su enlace va sin clave");
+        CHECK(ocultaEnLaPagina("preguntas.*.nombre") && !ocultaEnLaPagina("preguntas"), "y la imagen tampoco nombra a quien preguntó");
+        std::ofstream(carpetaPropia() / "reglas.json") << "{roto";
+        CHECK(ocultaEnLaPagina("preguntas"), "con las reglas rotas, nada a la vista");
     }
+    CHECK(usar("deportes").reservado.empty() && !reservaConClave(), "el enlace del torneo va sin clave");
     // 3. La reunión: sin la clave no se sabe de qué se trata.
     {
         const Recorte r = usar("reuniones");
@@ -93,7 +98,7 @@ int main() {
         CHECK(r.publico["estado"] == "en_vivo", "el estado se ve");
         CHECK(reservaConClave(), "su enlace va con la clave");
     }
-    // 4. La asamblea: el quórum, con la clave; los nombres de los consorcistas, nunca.
+    // 4. La asamblea: el quórum con la clave, los nombres de los consorcistas nunca.
     {
         const Recorte r = usar("asambleas");
         CHECK(!dice(r.publico, "Vecino") && !dice(r.reservado, "Vecino"), "sin nombres de consorcistas");

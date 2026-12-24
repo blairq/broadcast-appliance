@@ -253,6 +253,31 @@
           "comprueba": "Each microphone moves its meter and is heard in the room."
         },
         {
+          "id": "microfonos_mesa",
+          "nombre": "Set up the table microphones",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Speakers",
+          "que": "Only if the room has Bosch microphones with a button; if not, skip it. Connect the equipment, say whose microphone each one is and which camera shows it, and choose what happens when someone opens theirs: nothing, a notice, or getting the floor by itself. People come from the program: first, whoever is speaking now. Whoever installed the equipment knows its address. Without the equipment nearby, you can practice with an example one.",
+          "toca": "\"Table microphones\": \"Connect the microphones…\". Then each person's name and the button on their microphone, and \"Test\".",
+          "resultado": "When they open their microphone, whoever speaks appears with their name and their camera. During a break or with a card on, an open microphone changes nothing of what is seen.",
+          "comprueba": "With \"Test\" on, each person presses their button: their name appears and it says what it would do, without changing what is seen."
+        },
+        {
+          "id": "rostros_publico",
+          "nombre": "Protect people who do not want to be seen",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Go live",
+          "que": "Only if the audience will be shown or there are children in the room; if not, skip it. It covers every face in what is streamed, including the speakers: the stage camera has to be left out. It is not foolproof: it misses a face that is far away, side-on or cut by the edge. The safest choice is still not to show the audience from the front.",
+          "toca": "\"Go live\", \"Cover the faces in the stream\". Tell the assistant which camera is not covered.",
+          "resultado": "The audience cannot be recognised in the stream, and the speaker is visible.",
+          "comprueba": "With the audience in the picture, the window says how many faces it covers. The recording is not covered: keep it in mind before publishing a video."
+        },
+        {
           "id": "reloj",
           "nombre": "Put the clock in front of the speaker",
           "quien": [
@@ -319,6 +344,18 @@
           "toca": "\"Arrived\" or, if they are not there, \"Add and let in\". If you marked the wrong person, \"Not yet\". To do it at the door, \"Use a phone at the door\": scan the code and click \"Approve\".",
           "resultado": "You know how many are in the room and who did not come.",
           "comprueba": "The number at the top goes up with each one and says how many places there are."
+        },
+        {
+          "id": "subtitulos_traducidos",
+          "nombre": "Turn on captions for viewers",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "If some talks are in another language or people watch without sound. Turn them on before the stream starts: YouTube does not pick them up later. Choose the language they are read in, one for everyone. The language each speaker uses comes from their talk, so it has to be filled in. It is an automatic translation: it can get names and numbers wrong, and it does not replace the interpreter.",
+          "toca": "\"Go live\", \"Captions for viewers\", and the language. The first time, \"Download\", with time to spare.",
+          "resultado": "Viewers turn them on with the CC button of their player.",
+          "comprueba": "Someone speaks into the microphone and the window shows the last thing written."
         },
         {
           "id": "transmision_prueba",
@@ -650,6 +687,19 @@
           "toca": "Nothing at first. If you need to explain, the \"Technical difficulties\" card in \"Go live\".",
           "resultado": "The stream returns to the same link and nothing is lost from the recording.",
           "comprueba": "The button turns red again and the phone shows the picture."
+        },
+        {
+          "id": "microfonos_fallan",
+          "nombre": "The table microphones show someone else, or disconnect",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone who is not speaking appears, or a notice says the connection to the microphones was lost.",
+          "que": "Switch to manual and choose who is speaking. The sound in the room does not depend on the program: it keeps going even if the connection drops.",
+          "toca": "Above what is seen: \"Switch to manual\", and the name of whoever is speaking. The camera, in \"Scenes\".",
+          "resultado": "A person decides what is seen until something else is chosen in \"Table microphones\".",
+          "comprueba": "Another microphone opens and nothing changes by itself."
         }
       ]
     },

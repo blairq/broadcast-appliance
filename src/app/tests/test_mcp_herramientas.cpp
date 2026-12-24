@@ -127,7 +127,7 @@ int main(int argc, char** argv) {
             const auto reglaDe = [](const std::string& s) {
                 for (AireSi a : {AireSi::Siempre, AireSi::AjustesQueCortan, AireSi::RelojNuevo, AireSi::MasterOPrograma,
                                  AireSi::SacarDelAire, AireSi::AlActivar, AireSi::ChatEnFlujo, AireSi::BancaDirecto,
-                                 AireSi::CamaraForzada})
+                                 AireSi::CamaraForzada, AireSi::AlCambiar})
                     if (s == McpAire::nombre(a)) return a;
                 return AireSi::Siempre;
             };

@@ -99,6 +99,10 @@ class Traductor : public QObject {
     /// idioma): cambia con el idioma del evento y con los paquetes que se bajan.
     Q_PROPERTY(QVariantMap delEvento READ delEvento NOTIFY delEventoCambio)
 
+    /// {origen: [{codigo, nombre, pasos, enElVideo}]}: a qué se traduce desde cada idioma. `enElVideo`:
+    /// si su alfabeto entra en los subtítulos de adentro del video (motor/Subtitulos608.hpp).
+    Q_PROPERTY(QVariantMap destinosPor READ destinosPor NOTIFY delEventoCambio)
+
    public:
     using json = nlohmann::json;
     using Listo = std::function<void(json)>;
@@ -181,6 +185,7 @@ class Traductor : public QObject {
     /// [{codigo, nombre, pasos}], ejemplo (una frase para probar, en ese idioma), error si
     /// no hay}.
     QVariantMap idiomasDelEvento(const QString& idiomaEvento) const;
+    QVariantMap destinosPor() const;
     QVariantMap delEvento() const { return idiomasDelEvento(idiomaEvento_); }
     /// El idioma del evento abierto (lo pone quien sabe del evento: StudioViewModel).
     void setIdiomaEvento(const QString& codigo);

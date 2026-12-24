@@ -10,6 +10,9 @@
 //   cualquiera de los dos, con una votación abierta → la urna (VotacionSala::padronCambio)
 //   la urna cerró       → el asunto y el acta (acción «votacion»)
 //
+// Quien se marcó solo con el enlace de su invitación no cuenta hasta que lo ve la mesa: la asamblea
+// lo guarda como «dice que llegó» y el padrón vuelve a tenerlo como invitado.
+//
 // Al abrir un evento manda la asamblea: su documento es del proyecto y trae lo que el padrón no
 // sabe. Con otro oficio elegido, no hace nada y vota el padrón, como siempre.
 // ============================================================================
@@ -38,6 +41,8 @@ class EnlaceAsamblea : public QObject {
     bool hayMiembros() const;
     void deLaAsamblea();
     void delPadron();
+    /// ¿La cadena de votaciones de la urna sigue como quedó? Si alguien tocó el archivo, la asamblea lo avisa.
+    void revisarUrna();
 
     OficioViewModel& oficio_;
     EventoViewModel& evento_;

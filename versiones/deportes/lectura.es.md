@@ -37,7 +37,7 @@ El que no pudo ir a la cancha quiere saber quién juega, cómo van, cómo fue es
 | **Partido** | Marcador, tiempo, relato y repeticiones |
 | **Torneo** | Varios partidos, resultados, tabla y llave |
 
-Seis pasos dejan todo listo: equipos, cámaras, relato, entretiempo, página y terminar.
+Siete pasos dejan todo listo: equipos, cámaras, si juegan menores, relato, entretiempo, página y terminar.
 
 Cuatro temas cambian todo el aspecto con un clic: Cancha, Polvo de ladrillo, Cancha azul y Estadio de noche.
 

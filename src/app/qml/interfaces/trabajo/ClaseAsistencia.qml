@@ -11,12 +11,16 @@ Bloque {
     readonly property var padronVm: Studio.evento.padronVm
     readonly property var ventana: Window.window
     readonly property var todos: Array.from(padronVm.padron)
-    /// Los «‹Alumno 1›» que trae la plantilla no son alumnos.
+    /// Los «‹Alumno 1›» que trae una plantilla no son alumnos.
     readonly property var deMuestra: todos.filter(p => /^[‹<]/.test(p.nombre))
-    readonly property var gente: todos.filter(p => !/^[‹<]/.test(p.nombre)).sort((a, b) => a.nombre.localeCompare(b.nombre))
+    readonly property var gente: Array.from(ventana.alumnos).sort((a, b) => a.nombre.localeCompare(b.nombre))
     readonly property var presentes: gente.filter(p => p.estado === "llego")
     readonly property var enCasa: presentes.filter(p => deCasa(p))
     property bool pegando: false
+    /// El alumno que se está corrigiendo (su id).
+    property string corrigiendo: ""
+    /// Los que marcó «Los demás están en el aula», para deshacerlo.
+    property var recienMarcados: []
     dato: gente.length === 0 ? "" : enCasa.length > 0 ? qsTr("%1 de %2 · %3 en su casa").arg(presentes.length).arg(gente.length).arg(enCasa.length)
                                                      : qsTr("%1 de %2").arg(presentes.length).arg(gente.length)
 
@@ -26,43 +30,72 @@ Bloque {
         padronVm.acreditar(p.id, enCasa ? "lobby" : "mostrador")
     }
     function desmarcar(p) { padronVm.cambiarAsistente(p.id, { estado: "invitado", canal: "sin_definir" }) }
-    /// Un nombre por renglón. Sirve lo copiado de una planilla: se toma la primera columna con letras, sin el número de orden.
+    function marcarLosDemas() {
+        const faltan = gente.filter(p => p.estado !== "llego")
+        faltan.forEach(p => marcar(p, false))
+        recienMarcados = faltan.map(p => p.id)
+    }
+    function deshacerMarcados() {
+        gente.filter(p => recienMarcados.includes(p.id)).forEach(p => desmarcar(p))
+        recienMarcados = []
+    }
+
+    /// Los nombres que hay en un texto pegado: {nombres, repetidos}. Sirve lo copiado de una planilla: con
+    /// encabezado se busca la columna del nombre y la del apellido; sin él, las primeras que parecen un nombre.
     function leerLista(texto) {
-        const nombres = []
-        for (const renglon of texto.split(/\r?\n/)) {
-            const celda = renglon.split(/\t|;/).map(c => c.trim()).find(c => /[^\d\s.,)\-]/.test(c)) || ""
-            const nombre = celda.replace(/^\d+\s*[.)\-]?\s*/, "").replace(/\s+/g, " ").trim()
-            if (nombre !== "" && !nombres.includes(nombre)) nombres.push(nombre)
+        const plano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, " ").trim()
+        const filas = texto.split(/\r?\n/).map(r => r.split(/\t|;/).map(c => c.replace(/\s+/g, " ").trim())).filter(f => f.some(c => c !== ""))
+        const esApellido = (c) => /^(apellidos?|surname|last name|family name)$/.test(plano(c))
+        const esNombre = (c) => /^(nombres?|first name|given name|name)$/.test(plano(c))
+        const esCompleto = (c) => /^(apellidos? y nombres?|nombres? y apellidos?|alumnos?|alumnas?|estudiantes?|alumnos? as?|nombre completo|full name|students?|student name)$/.test(plano(c))
+        const titulos = filas.findIndex(f => f.some(c => esApellido(c) || esCompleto(c)) || (f.length > 1 && f.some(esNombre)))
+        let columnas = null
+        if (titulos >= 0 && titulos < 6) {
+            const f = filas[titulos], completo = f.findIndex(esCompleto), ap = f.findIndex(esApellido), nom = f.findIndex(esNombre)
+            columnas = completo >= 0 && ap < 0 ? [completo] : [ap, nom].filter(i => i >= 0)
         }
-        return nombres
+        // Un nombre: tiene letras, no tiene números (saca «3ro B», el DNI y las fechas) ni es un correo.
+        const parece = (c) => /[^\d\s.,()\-]/.test(c) && !/\d/.test(c) && c.indexOf("@") < 0 && plano(c).length > 1 && !/^[MFX]$/i.test(c)
+        const sinOrden = (c) => c.replace(/^\d+(?:\s*[.)º°\-]+\s*|\s+)/, "").trim()
+        const nombres = [], repetidos = []
+        filas.forEach((f, i) => {
+            if (titulos >= 0 && i <= titulos) return
+            let partes = columnas ? columnas.map(c => sinOrden(f[c] || "")) : f.map(sinOrden).filter(parece).slice(0, 2)
+            partes = partes.filter(c => c !== "" && parece(c))
+            // «Acosta, Lucía» ya está completo: lo que sigue es otra cosa (el curso, la división).
+            if (!columnas && partes.length > 1 && partes[0].indexOf(",") > 0) partes = partes.slice(0, 1)
+            const nombre = partes.join(", ")
+            if (nombre === "" || /^(total|cantidad|presentes|ausentes|firma)\b/.test(plano(nombre))) return
+            if (nombres.includes(nombre)) repetidos.push(nombre); else nombres.push(nombre)
+        })
+        return { nombres: nombres, repetidos: repetidos }
     }
     function usarLista(texto) {
-        const ya = gente.map(p => p.nombre), nuevos = leerLista(texto).filter(n => !ya.includes(n))
-        if (nuevos.length === 0) return
+        const ya = gente.map(p => p.nombre), nuevos = leerLista(texto).nombres.filter(n => !ya.includes(n))
+        pegando = false
+        if (nuevos.length === 0) { Studio.notify(qsTr("Esos alumnos ya estaban en la lista"), "info"); return }
         for (const p of deMuestra) padronVm.quitarAsistente(p.id)
         for (const n of nuevos) padronVm.anotar({ nombre: n, papel: "publico", canal: "sin_definir" })
-        pegando = false
         Studio.notify(qsTr("Se sumaron %n alumno a la lista", "", nuevos.length), "ok")
         ventana.marcarConectados()
     }
-    /// Los mismos alumnos, sin lo de la clase anterior (la hora de llegada solo se borra anotándolos de nuevo).
-    function empezarDeCero() {
-        const antes = gente
-        for (const p of antes) {
-            padronVm.quitarAsistente(p.id)
-            padronVm.anotar({ nombre: p.nombre, papel: p.papel, contacto: p.contacto, nota: p.nota, canal: "sin_definir" })
-        }
-        if (ventana.oficio) ventana.enLaClase("reiniciar")
-        ventana.marcarConectados()
+    function corregir(p, nombre) {
+        corrigiendo = ""
+        if (nombre === "" || nombre === p.nombre) return
+        if (padronVm.cambiarAsistente(p.id, { nombre: nombre })) ventana.enLaClase("renombrar_alumno", { de: p.nombre, a: nombre })
     }
-    /// Para preceptoría: columnas separadas con tabulador, que se pegan en una planilla o en un mensaje.
+    /// Para preceptoría: columnas separadas con tabulador, que se pegan en una planilla o en un mensaje. El día
+    /// es el de la asistencia, no el de hoy.
     function planilla() {
-        const filas = [[Qt.formatDate(new Date(), "yyyy-MM-dd"), Studio.evento.guionVm.guion.nombre || ""].join("\t")]
+        const dia = Qt.formatDate(new Date(ventana.diaAsistencia > 0 ? ventana.diaAsistencia : Date.now()), "yyyy-MM-dd")
+        const filas = [[qsTr("Clase"), Studio.evento.guionVm.guion.nombre || ""].join("\t"), [qsTr("Día"), dia].join("\t"), "",
+                       [qsTr("Alumno"), qsTr("Asistencia"), qsTr("Hora")].join("\t")]
         for (const p of gente)
             filas.push([p.nombre, p.estado !== "llego" ? qsTr("Ausente") : deCasa(p) ? qsTr("Presente (en su casa)") : qsTr("Presente"),
                         p.estado === "llego" && p.llegoMs > 0 ? Qt.formatTime(new Date(p.llegoMs), "HH:mm") : ""].join("\t"))
         return filas.join("\n")
     }
+    function copiarPlanilla() { Studio.copiar(planilla()); Studio.notify(qsTr("Asistencia copiada: pegala en la planilla o en un mensaje"), "ok") }
 
     // Pegar la lista: lo primero que se ve si todavía no hay ninguna.
     Item {
@@ -77,7 +110,8 @@ Bloque {
             color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
         }
         ScrollView {
-            anchors { left: parent.left; right: parent.right; top: explica.bottom; bottom: acepta.top; topMargin: 10; bottomMargin: 10 }
+            id: hoja
+            anchors { left: parent.left; right: leidos.visible ? parent.horizontalCenter : parent.right; rightMargin: leidos.visible ? 6 : 0; top: explica.bottom; bottom: acepta.top; topMargin: 10; bottomMargin: 10 }
             TextArea {
                 id: pegado
                 objectName: "listaDelCurso"
@@ -88,10 +122,27 @@ Bloque {
                 Accessible.name: qsTr("La lista del curso")
             }
         }
+        // Lo que se entendió, antes de aceptarlo.
+        ListView {
+            id: leidos
+            readonly property var lista: raiz.leerLista(pegado.text)
+            visible: pegado.text.trim() !== ""
+            anchors { left: parent.horizontalCenter; leftMargin: 6; right: parent.right; top: hoja.top; bottom: hoja.bottom }
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar {}
+            model: lista.nombres
+            header: Text { width: ListView.view.width; bottomPadding: 6; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+                           text: leidos.lista.nombres.length === 0 ? qsTr("No se encontró ningún nombre.") : qsTr("Mirá que estén todos y bien escritos:") }
+            delegate: Text { required property string modelData; required property int index
+                             width: ListView.view.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: (index + 1) + ". " + modelData; color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
+            footer: Text { width: ListView.view.width; topPadding: 6; wrapMode: Text.WordWrap; visible: leidos.lista.repetidos.length > 0; color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+                           text: leidos.lista.repetidos.length > 0 ? qsTr("Está dos veces: %1. Si son dos alumnos, escribile el segundo nombre a uno.").arg(leidos.lista.repetidos.join("; ")) : "" }
+        }
         RowLayout {
             id: acepta
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            readonly property int cuantos: raiz.leerLista(pegado.text).length
+            readonly property int cuantos: leidos.lista.nombres.length
             GlassButton { active: true; enabled: parent.cuantos > 0
                           text: parent.cuantos > 0 ? qsTr("Usar esta lista (%1)").arg(parent.cuantos) : qsTr("Usar esta lista")
                           onClicked: { raiz.usarLista(pegado.text); pegado.clear() } }
@@ -102,6 +153,27 @@ Bloque {
 
     // En un paso, el título lo pone la ventana y la cuenta va acá.
     Text { visible: raiz.titulo === "" && raiz.dato !== ""; text: raiz.dato; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 20; weight: Font.Bold } }
+    // La de la otra clase no se pisa ni se copia como si fuera la de hoy: se avisa y se elige.
+    Rectangle {
+        visible: raiz.ventana.asistenciaVieja && !raiz.pegando
+        Layout.fillWidth: true
+        implicitHeight: vieja.implicitHeight + 20
+        radius: Theme.redondeo(12)
+        color: Qt.alpha(Theme.amber, 0.16)
+        border { width: 1; color: Theme.amber }
+        ColumnLayout {
+            id: vieja
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
+            spacing: 8
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Esta asistencia es del %1.").arg(raiz.ventana.diaDe(raiz.ventana.diaAsistencia)); color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 8
+                GlassButton { active: true; text: qsTr("Tomar la de hoy"); onClicked: raiz.ventana.tomarDeNuevo() }
+                GlassButton { text: qsTr("Copiar la del %1").arg(raiz.ventana.diaDe(raiz.ventana.diaAsistencia)); onClicked: raiz.copiarPlanilla() }
+            }
+        }
+    }
     // Quién entró con un nombre que no está en la lista: se elige quién es.
     Repeater {
         model: raiz.pegando || raiz.gente.length === 0 ? [] : raiz.ventana.sinReconocer
@@ -120,8 +192,11 @@ Bloque {
                 ComboBox {
                     Layout.preferredWidth: 180
                     readonly property var faltan: raiz.gente.filter(p => p.estado !== "llego")
-                    model: [qsTr("Elegir de la lista")].concat(faltan.map(p => p.nombre))
-                    onActivated: (i) => { if (i > 0) { raiz.ventana.esAlumno(suelto.modelData, faltan[i - 1].nombre); raiz.marcar(faltan[i - 1], true) } }
+                    model: [qsTr("Elegir de la lista"), qsTr("No es un alumno")].concat(faltan.map(p => p.nombre))
+                    onActivated: (i) => {
+                        if (i === 1) raiz.ventana.esAlumno(suelto.modelData, "")
+                        else if (i > 1) { const quien = faltan[i - 2]; raiz.ventana.esAlumno(suelto.modelData, quien.nombre); raiz.marcar(quien, true) }
+                    }
                 }
             }
         }
@@ -143,6 +218,8 @@ Bloque {
             required property int index
             readonly property bool vino: modelData.estado === "llego"
             readonly property bool casa: vino && raiz.deCasa(modelData)
+            readonly property bool corrige: raiz.corrigiendo === modelData.id
+            readonly property bool soloVoz: raiz.ventana.soloVoz.includes(modelData.nombre)
             width: ListView.view.width
             height: 48
             radius: Theme.redondeo(12)
@@ -151,12 +228,32 @@ Bloque {
                 anchors { fill: parent; leftMargin: 14; rightMargin: 12 }
                 spacing: 8
                 Text { text: fila.index + 1; color: Theme.textFaint; font { family: Theme.font; pixelSize: 13 } Layout.preferredWidth: 22 }
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: fila.modelData.nombre
+                Text { visible: !fila.corrige; Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: fila.modelData.nombre
                        color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+                TextField { visible: fila.corrige; Layout.fillWidth: true; implicitHeight: 34; color: Theme.text; font { family: Theme.font; pixelSize: 15 }
+                            background: Rectangle { radius: Theme.redondeo(8); color: Theme.hueco(0.3); border.color: Theme.accent }
+                            Accessible.name: qsTr("El nombre del alumno")
+                            onVisibleChanged: if (visible) { text = fila.modelData.nombre; forceActiveFocus() }
+                            onAccepted: raiz.corregir(fila.modelData, text.trim())
+                            Keys.onEscapePressed: raiz.corrigiendo = "" }
+                Text { visible: fila.soloVoz && !fila.corrige; text: qsTr("no se muestra"); color: Theme.text; font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold } }
                 GlassButton { text: qsTr("En el aula"); compact: true; letra: 13; active: fila.vino && !fila.casa; activeColor: Theme.ok
                               onClicked: active ? raiz.desmarcar(fila.modelData) : raiz.marcar(fila.modelData, false) }
                 GlassButton { text: qsTr("En su casa"); compact: true; letra: 13; active: fila.casa; activeColor: Theme.ok
                               onClicked: active ? raiz.desmarcar(fila.modelData) : raiz.marcar(fila.modelData, true) }
+                GlassButton {
+                    implicitWidth: 32; compact: true; letra: 16; text: "⋯"
+                    Accessible.name: qsTr("Más sobre %1").arg(fila.modelData.nombre)
+                    onClicked: mas.popup()
+                    Menu {
+                        id: mas
+                        MenuItem { text: qsTr("Corregir el nombre"); onTriggered: raiz.corrigiendo = fila.modelData.id }
+                        MenuItem { text: fila.soloVoz ? qsTr("Se puede mostrar") : qsTr("No mostrarlo: solo su voz"); onTriggered: raiz.ventana.enLaClase("solo_voz", { alumno: fila.modelData.nombre, si: !fila.soloVoz }) }
+                        MenuItem { text: qsTr("Quitar de la lista"); onTriggered: raiz.ventana.confirm({
+                            title: qsTr("¿Quitar a %1 de la lista?").arg(fila.modelData.nombre), text: qsTr("También se pierde su asistencia de esta clase."),
+                            accept: qsTr("Quitar"), reject: qsTr("Cancelar"), action: () => raiz.padronVm.quitarAsistente(fila.modelData.id) }) }
+                    }
+                }
             }
         }
     }
@@ -164,13 +261,13 @@ Bloque {
         visible: !raiz.pegando && raiz.gente.length > 0
         Layout.fillWidth: true
         spacing: 8
-        GlassButton { text: qsTr("Los demás están en el aula"); active: true; enabled: raiz.presentes.length < raiz.gente.length
-                      onClicked: raiz.gente.filter(p => p.estado !== "llego").forEach(p => raiz.marcar(p, false)) }
-        GlassButton { text: qsTr("Copiar para preceptoría"); onClicked: { Studio.copiar(raiz.planilla()); Studio.notify(qsTr("Asistencia copiada: pegala en la planilla o en un mensaje"), "ok") } }
+        GlassButton { text: qsTr("Los demás están en el aula"); active: true; enabled: raiz.presentes.length < raiz.gente.length && !raiz.ventana.asistenciaVieja; onClicked: raiz.marcarLosDemas() }
+        GlassButton { visible: raiz.recienMarcados.length > 0; text: qsTr("Deshacer"); onClicked: raiz.deshacerMarcados() }
+        GlassButton { text: qsTr("Copiar para preceptoría"); onClicked: raiz.copiarPlanilla() }
         GlassButton { text: qsTr("Sumar alumnos"); onClicked: raiz.pegando = true }
-        GlassButton { text: qsTr("Empezar de cero"); enabled: raiz.presentes.length > 0
+        GlassButton { visible: !raiz.ventana.asistenciaVieja; text: qsTr("Empezar de cero"); enabled: raiz.presentes.length > 0
                       onClicked: raiz.ventana.confirm({ title: qsTr("¿Tomar la asistencia de nuevo?"),
-                          text: qsTr("La lista queda igual, todos vuelven a figurar ausentes y los temas empiezan desde el primero. Si necesitás la asistencia de hoy, copiala antes."),
-                          accept: qsTr("Empezar de cero"), reject: qsTr("Cancelar"), action: () => raiz.empezarDeCero() }) }
+                          text: qsTr("La lista queda igual y todos vuelven a figurar ausentes. Si necesitás la asistencia de hoy, copiala antes."),
+                          accept: qsTr("Empezar de cero"), reject: qsTr("Cancelar"), action: () => raiz.ventana.tomarDeNuevo() }) }
     }
 }

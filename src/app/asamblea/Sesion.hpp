@@ -63,6 +63,8 @@ class Sesion : public QObject {
         std::function<void(const std::string& tema)> celulares;
         /// Empieza otra sesión: se guardan aparte y se borran las votaciones y lo tratado de esta.
         std::function<void(std::int64_t abrio, bool conPendientes)> deCero;
+        /// Se levantó (o se reabrió): el orden del día cierra el punto que se trataba, o lo retoma.
+        std::function<void(bool levantada)> levantado;
         std::function<std::int64_t()> ahora; ///< para las pruebas; de fábrica, el reloj
     };
     Sesion(const std::filesystem::path& datos, Ganchos g, QObject* parent = nullptr);

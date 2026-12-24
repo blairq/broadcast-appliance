@@ -1,0 +1,83 @@
+{
+ "cartelera": {
+  "listas": [
+   {
+    "id": "desayuno",
+    "titulo": "Breakfast",
+    "items": [
+     {
+      "id": "i1",
+      "nombre": "Latte",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i2",
+      "nombre": "Croissant",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i3",
+      "nombre": "Ham and cheese toastie",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i4",
+      "nombre": "Orange juice",
+      "detalle": "",
+      "precio": ""
+     }
+    ],
+    "horario": {
+     "dias": [],
+     "desde": "08:00",
+     "hasta": "12:00"
+    }
+   },
+   {
+    "id": "almuerzo",
+    "titulo": "Lunch",
+    "items": [
+     {
+      "id": "i5",
+      "nombre": "Dish of the day",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i6",
+      "nombre": "Salad",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i7",
+      "nombre": "Sandwich",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i8",
+      "nombre": "Water or soft drink",
+      "detalle": "",
+      "precio": ""
+     }
+    ],
+    "horario": {
+     "dias": [],
+     "desde": "12:00",
+     "hasta": "16:00"
+    }
+   }
+  ],
+  "pantallas": [
+   {
+    "id": "mostrador",
+    "nombre": "Counter",
+    "muestra": "listas"
+   }
+  ]
+ }
+}

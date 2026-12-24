@@ -1,0 +1,13 @@
+{
+  "solo": {
+    "padron_ver": true,
+    "padron_acreditar": true,
+    "padron_anotar": true,
+    "padron_cambiar": true
+  },
+  "dice": {
+    "es": "Ve la lista de inscriptos, anota quién llega y corrige o suma a alguien. Nada más.",
+    "en": "It can see the attendee list, check people in, and add or correct someone. Nothing else."
+  },
+  "vence": "evento"
+}

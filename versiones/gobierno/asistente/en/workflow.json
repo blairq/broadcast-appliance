@@ -117,16 +117,28 @@
           "comprueba": "Tap two seats at opposite ends: the camera frames each one."
         },
         {
+          "id": "microfonos_mesa",
+          "nombre": "Set up the table microphones",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Members",
+          "que": "Only if the room has Bosch microphones with a button; if not, skip it. Connect the equipment, say whose microphone each one is and which camera shows it, and choose what happens when someone opens theirs: nothing, a notice, or getting the floor by itself. The seats are already there: it only needs to know which microphone belongs to each one. Whoever installed the equipment knows its address. Without the equipment nearby, you can practice with an example one.",
+          "toca": "\"Table microphones\": \"Connect the microphones…\". Then each person's name and the button on their microphone, and \"Test\".",
+          "resultado": "When they open their microphone, whoever speaks appears with their name and their camera. In closed session, during a recess or with a card on, an open microphone changes nothing of what is seen.",
+          "comprueba": "With \"Test\" on, each person presses their button: their name appears and it says what it would do, without changing what is seen."
+        },
+        {
           "id": "subtitulos",
           "nombre": "Get the captions ready",
           "quien": [
             "prensa"
           ],
           "pantalla": "Members",
-          "que": "Download once what is needed to listen, choose the sound of the room and turn them on. What is said is written to a file. To show it on the stream too, paste the captions address YouTube Studio gives for that day's live event.",
-          "toca": "\"Captions\": \"Download what is needed\", the YouTube address and \"Turn captions on\".",
-          "resultado": "What is said shows as text on the stream and stays in a file for whoever takes notes.",
-          "comprueba": "Say a member's name: it appears below, spelled right. If it says \"Not shown on the stream\", the address is missing."
+          "que": "Download once what is needed to listen, choose the sound of the room and turn them on before going live: otherwise YouTube may not show them. What is said is written to a file and shows on the stream. The address YouTube Studio gives is needed only if the CC button does not appear, and there is one per stream.",
+          "toca": "\"Captions\": \"Download what is needed\", the sound and \"Turn captions on\".",
+          "resultado": "Whoever watches the stream turns captions on with the CC button. What is said stays in a file for whoever takes notes. In a closed session nothing is written or shown.",
+          "comprueba": "Say a member's name: it appears below, spelled right, and it says \"They show on the stream\". Once live, turn CC on from a phone."
         },
         {
           "id": "direccion_fija",
@@ -549,10 +561,10 @@
           ],
           "pantalla": "Work",
           "cuando": "A school visits, or someone in the public asks not to be shown.",
-          "que": "Ask the teacher or whoever is with them who cannot be shown. Use the cameras that take in only the seats and keep the public out of frame while they are there.",
-          "toca": "The scene that shows only the seats or the chair.",
-          "resultado": "No one who does not want to, or cannot, goes out live or is recorded.",
-          "comprueba": "There are no faces from the public under \"On screen\". Check again at every change of scene."
+          "que": "Ask the teacher or whoever is with them who must not appear. The safest way is to use the cameras that show only the seats. If the public still gets in the picture, cover the faces: before going live, so the stream is not cut later, and leaving uncovered the cameras that show only the members.",
+          "toca": "The scene that shows only the seats or the chair. To cover, \"Prepare\", \"Faces in the public\": \"Cover the faces in the stream\" and, under \"Cameras that stay uncovered\", the ones on the seats. It is also in \"Go live\".",
+          "resultado": "Whoever does not want to, or cannot, stays out of the stream. The recording is not covered, unless \"Cover them in the recording too\" is on.",
+          "comprueba": "In \"This is what viewers see\", the faces in the public are covered and the members can be seen. It is not infallible: it may miss a face that is far away, sideways or cut by the edge. Check again at every scene change."
         },
         {
           "id": "sobre_tablas",
@@ -596,6 +608,19 @@
           "toca": "The program and, if needed, \"Go live\" with the same live event.",
           "resultado": "It resumes at the same item, without voting again.",
           "comprueba": "The votes on screen are the ones that were taken. If one does not match the paper, correct it before announcing."
+        },
+        {
+          "id": "microfonos_fallan",
+          "nombre": "The table microphones show someone else, or disconnect",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone who is not speaking appears, or a notice says the connection to the microphones was lost.",
+          "que": "Switch to manual and choose who is speaking. The sound in the room does not depend on the program: it keeps going even if the connection drops.",
+          "toca": "Above what is seen: \"Switch to manual\", and the name of whoever is speaking. The camera, in \"Scenes\".",
+          "resultado": "A person decides what is seen until something else is chosen in \"Table microphones\".",
+          "comprueba": "Another microphone opens and nothing changes by itself."
         }
       ]
     },

@@ -5,6 +5,7 @@
 #include "ajustes/Ajustes.hpp"
 
 #include "agent/FlujosTexto.hpp"
+#include "Subtitulos608.hpp"
 #include "agent/ModelosLocales.hpp"
 #include "agent/VozIdioma.hpp"
 #include "i18n/I18nPerfiles.hpp"
@@ -99,6 +100,19 @@ json Traductor::destinos(const std::string& de) const {
         out.push_back({{"codigo", k},
                        {"nombre", QCoreApplication::translate("idiomas", nombresIdiomas().at(k).c_str()).toStdString()},
                        {"pasos", ps.size()}});
+    }
+    return out;
+}
+
+QVariantMap Traductor::destinosPor() const {
+    // Cómo se llama cada lengua en la suya: con su alfabeto.
+    static const std::map<std::string, std::string> propios{{"es", "castellano"}, {"en", "English"}, {"pt", "português"}, {"fr", "français"},
+                                                            {"de", "Deutsch"},    {"ru", "русский"}, {"zh", "中文"}};
+    QVariantMap out;
+    for (const char* de : kIdiomas) {
+        json l = destinos(de);
+        for (json& d : l) d["enElVideo"] = motor::cabe608(propios.at(d.value("codigo", std::string())));
+        out.insert(de, qv(l).toList());
     }
     return out;
 }

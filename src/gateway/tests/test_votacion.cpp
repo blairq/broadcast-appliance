@@ -373,7 +373,8 @@ void secreta_de_verdad() {
     v.setMostrarEnVivo(true);
     v.votar("tel-dino", "DINO22", 1);
     CHECK(!v.estadoPublico("", "").contains("resultado"), "abierta no muestra el resultado ni pidiéndolo");
-    CHECK(v.estadoPublico("tel-dino", "DINO22")["miVoto"] == 1, "su teléfono ve lo que votó");
+    CHECK(v.estadoPublico("tel-dino", "DINO22")["miVoto"] == -1 && v.estadoPublico("tel-dino", "DINO22")["yaVoto"] == true,
+          "ni el teléfono desde el que votó dice qué: puede ser el de la mesa");
     const json mesa = v.estadoPublico("tel-mesa", "DINO22");
     CHECK(mesa["miVoto"] == -1 && mesa["yaVoto"] == true, "otro con su código ve que votó, no qué");
     CHECK(!mesa.contains("comprobantes"), "ni su comprobante");
@@ -389,15 +390,37 @@ void secreta_de_verdad() {
     misma.setClaveCodigos("clave-de-prueba");
     misma.restaurar(json::parse(f.dump()));
     misma.cerrar(3000);
-    CHECK(votosDe(misma.estado()["resultado"], "En contra") == 1 && misma.estado()["resultado"][1]["peso"] == 30,
-          "con la clave vuelve entero, con su peso");
+    CHECK(votosDe(misma.estado()["resultado"], "En contra") == 1 && misma.estado()["alcanza"]["peso"]["primeros"] == json::array({"En contra"}),
+          "con la clave vuelve entero, y con su peso decide");
+    CHECK(!misma.estado()["resultado"][1].contains("peso") && misma.historial() == json::array({misma.estado()}), "el peso no se guarda ni se entrega");
     // Los coeficientes los conocen todos: «en contra, 30» sería decir «fue Dino».
     const json afuera = misma.estadoPublico("", "");
     CHECK(votosDe(afuera["resultado"], "En contra") == 1 && !afuera["resultado"][1].contains("peso") && !afuera["resultado"][0].contains("peso"),
-          "con pocos votos, el peso no sale a los teléfonos ni a la pantalla");
+          "el peso no sale a los teléfonos ni a la pantalla");
     CHECK(afuera["pesoReservado"] == true && misma.estado()["pesoReservado"] == true, "y se dice que está reservado");
     const json guardada = misma.historial()[0];
     for (const json& q : guardada["quienes"]) CHECK(!q.contains("opcion"), "el historial dice quién, no qué");
+
+    // Si el estatuto exige las sumas, se dicen; con muy pocos votos, si se pide, ni el reparto.
+    Votacion::Apertura a = consorcio(true);
+    a.regla["sumas"] = true, a.regla["reservarPocos"] = true;
+    Votacion con;
+    con.abrir(a);
+    con.votar("tel-dino", "DINO22", 1);
+    con.cerrar(5000);
+    const json r = con.estado()["resultado"][1];
+    CHECK(r["peso"] == 30 && !r.contains("votos") && con.estado()["repartoReservado"] == true, "cada una se elige aparte");
+    CHECK(!con.estadoPublico("", "")["resultado"][1].contains("votos"), "tampoco en la pantalla");
+
+    // Una elección: el blanco no gana, y «todos los miembros» puede ser más que los que podían votar.
+    a = consorcio(true);
+    a.opciones = {"Inés", "Tomás", "En blanco"};
+    a.regla = {{"blanco", 2}, {"miembros", 9}, {"miembrosPeso", 200}};
+    con.abrir(a);
+    con.votar("tel-ana", "ANA222", 2);
+    con.votar("tel-dino", "DINO22", 1);
+    con.cerrar(6000);
+    CHECK(con.estado()["alcanza"]["votos"]["primeros"] == json::array({"Tomás"}), "gana el más votado, no el blanco");
 }
 
 // --- 12) La prueba ------------------------------------------------------------------

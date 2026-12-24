@@ -20,12 +20,21 @@ Bloque {
                                                     && busco.split(" ").every(t => m.buscar.includes(t)))
     readonly property var ultimo: todos.find(m => m.id === llegado) || null
     /// La página donde se vota: al que está lejos se le copia con su código puesto.
-    readonly property string urlVotar: (Studio.publico.enlace || {}).ok === true ? Studio.publico.enlace.url || "" : ""
+    readonly property string urlVotar: (Studio.publico.enlace || {}).ok === true && Studio.publico.enlace.remoto !== false ? Studio.publico.enlace.url || "" : ""
     Component.onCompleted: Studio.publico.pedirEnlace(true)
     function aplanar(t) { return t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
     function hacer(que, datos) { error = Studio.oficio.hacer(que, datos); return error === "" }
+    function nombre(m) { return (m.unidad ? m.unidad + " " : "") + m.nombre }
     function persona(m) { return m.titular !== "" ? m.titular : m.id }
     function llego(m, como) { if (hacer("llego", { id: m.id, como: como || "sala" })) { llegado = persona(m); abierto = ""; buscador.clear(); buscador.forceActiveFocus() } }
+    /// Los que entraron por video, para decir quién es cada uno y saber si se le corta.
+    readonly property var conf: Studio.conference
+    /// «Se fue» cambia el quórum: se pide dos veces, en el mismo botón.
+    property string seguro: ""
+    Timer { id: dudar; interval: 4000; onTriggered: raiz.seguro = "" }
+    function seFue(m) { if (seguro !== m.id) { seguro = m.id; dudar.restart() } else { seguro = ""; hacer("se_fue", { id: m.id }) } }
+    readonly property var dicen: todos.filter(m => m.dice === true && m.titular === "")
+    readonly property var cortados: todos.filter(m => m.corteMin >= 0 && m.titular === "")
     /// Las boletas que tiene quien llegó: la suya y las que trae.
     function porQuienVota(id) { return todos.filter(m => m.cuenta && m.puedeVotar && (persona(m) === id || (!m.presente && m.apoderado === id) || (m.titular !== "" && !m.presente && (todos.find(t => t.id === m.titular) || {}).apoderado === id))) }
     titulo: qsTr("La puerta")
@@ -61,6 +70,37 @@ Bloque {
     }
     AsambleaCelular { conBoton: false }
     AsambleaAvisos { error: raiz.error }
+    component Renglon: Rectangle { // alguien por quien hay que decidir algo
+        id: ren
+        property string texto: ""
+        property string si: ""
+        property string no: ""
+        property color tono: Theme.amber
+        signal dijoSi()
+        signal dijoNo()
+        Layout.fillWidth: true
+        implicitHeight: adentro.implicitHeight + 20; radius: Theme.redondeo(12)
+        color: Qt.alpha(tono, 0.12); border.color: Qt.alpha(tono, 0.6)
+        RowLayout {
+            id: adentro
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
+            spacing: 8
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: ren.texto; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+            GlassButton { implicitHeight: 40; active: true; text: ren.si; onClicked: ren.dijoSi() }
+            GlassButton { implicitHeight: 40; text: ren.no; onClicked: ren.dijoNo() }
+        }
+    }
+    Repeater { // abrieron el enlace de su invitación: dicen que llegaron, y lo confirma la mesa
+        model: raiz.dicen.slice(0, 3)
+        delegate: Renglon { required property var modelData; texto: qsTr("%1 dice que llegó.").arg(raiz.nombre(modelData)); si: qsTr("Está acá"); no: qsTr("No está")
+                            onDijoSi: raiz.llego(modelData); onDijoNo: raiz.hacer("se_fue", { id: modelData.id, error: true }) }
+    }
+    Repeater { // a distancia, y la sala de video no los ve
+        model: raiz.cortados.slice(0, 3)
+        delegate: Renglon { required property var modelData; tono: Theme.live
+                            texto: modelData.corteMin < 1 ? qsTr("A %1 se le cortó recién. ¿Se fue?").arg(raiz.nombre(modelData)) : qsTr("A %1 se le cortó hace %2 min. ¿Se fue?").arg(raiz.nombre(modelData)).arg(modelData.corteMin)
+                            si: qsTr("Se fue"); no: qsTr("Sigue por teléfono"); onDijoSi: raiz.hacer("se_fue", { id: modelData.id }); onDijoNo: raiz.hacer("en_la_sala", { id: modelData.id, nombre: "" }) }
+    }
 
     Rectangle { // recién llegado: lo que hay que decirle
         visible: !!raiz.ultimo && raiz.ultimo.presente
@@ -152,9 +192,10 @@ Bloque {
                                   Accessible.name: qsTr("Más de %1").arg(fila.m.nombre) }
                     GlassButton {
                         implicitWidth: 104; implicitHeight: 42; radius: Theme.redondeo(12); letra: 15
-                        active: !fila.m.presente
-                        text: fila.m.presente ? qsTr("Se fue") : qsTr("Llegó")
-                        onClicked: fila.m.presente ? raiz.hacer("se_fue", { id: fila.m.id }) : raiz.llego(fila.m)
+                        active: !fila.m.presente || raiz.seguro === fila.m.id
+                        activeColor: raiz.seguro === fila.m.id ? Theme.live : Theme.destacado
+                        text: !fila.m.presente ? qsTr("Llegó") : raiz.seguro === fila.m.id ? qsTr("¿Seguro?") : qsTr("Se fue")
+                        onClicked: fila.m.presente ? raiz.seFue(fila.m) : raiz.llego(fila.m)
                     }
                 }
                 Loader { Layout.fillWidth: true; active: fila.detalle; visible: active; sourceComponent: masDeUno; onLoaded: item.m = Qt.binding(() => fila.m) }
@@ -183,6 +224,17 @@ Bloque {
                 GlassButton { implicitHeight: 38; visible: mas.m.codigo !== undefined && mas.m.codigo !== "" && raiz.urlVotar !== ""; text: qsTr("Copiar su enlace para votar")
                               onClicked: { Studio.copiar(raiz.urlVotar + "&v=" + mas.m.codigo); Studio.notify(qsTr("Copiado. Mandáselo solo a %1: con ese enlace se vota en su nombre.").arg(mas.m.nombre), "ok") } }
                 Text { height: 38; verticalAlignment: Text.AlignVCenter; text: qsTr("Código: %1").arg(mas.m.codigo || "—"); color: Theme.text; font { family: Theme.mono; pixelSize: 15 } }
+            }
+            Flow { // con qué nombre entró a la sala de video: así se sabe si se le corta
+                visible: mas.m.presente === true && mas.m.como === "remoto"
+                Layout.fillWidth: true
+                spacing: 6
+                Text { height: 38; verticalAlignment: Text.AlignVCenter; text: mas.m.enSala ? qsTr("En la sala de video es «%1».").arg(mas.m.enSala) : qsTr("¿Quién es en la sala de video?"); color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
+                Repeater {
+                    model: raiz.conf.lugares
+                    delegate: GlassButton { required property string nombre; required property string pid; visible: pid !== "" && nombre !== mas.m.enSala; implicitHeight: 38; text: nombre
+                                            onClicked: raiz.hacer("en_la_sala", { id: mas.m.id, nombre: nombre }) }
+                }
             }
             ColumnLayout {
                 visible: mas.dando

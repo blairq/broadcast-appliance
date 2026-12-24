@@ -16,10 +16,12 @@ body { display: flex; flex-direction: column; background: var(--f); color: var(-
 .cabeza { border-bottom: 0.8vh solid var(--a); padding-bottom: 1vh; display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 3vh; }
 .cabeza h1 { margin: 0; font-size: 10vh; line-height: 1; font-family: "Titulo", system-ui, sans-serif; }
 .cabeza span { font-size: 4.4vh; }
-.renglones { flex: 1; min-height: 0; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+.renglones { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
 /* Parejos, pero sin estirarse: tres productos no quedan perdidos en la pantalla. */
-.renglones li { flex: 0 1 15vh; min-height: 0; display: flex; align-items: center; border-top: 0.25vh solid rgba(128, 128, 128, 0.45); }
+.renglones li { flex: 0 1 15vh; min-width: 0; min-height: min-content; padding: 0.5vh 0; display: flex; align-items: center; border-top: 0.25vh solid rgba(128, 128, 128, 0.45); }
 .renglones li:first-child { border-top: 0; }
+/* Un nombre en dos renglones necesita más lugar que los demás. */
+.renglones li.largo { flex-basis: 19vh; }
 .producto { flex: 1; min-width: 0; padding-right: 3vw; }
 /* Un nombre largo va en dos renglones antes que cortado. */
 .producto b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 6.4vh; line-height: 1; }
@@ -29,6 +31,21 @@ body { display: flex; flex-direction: column; background: var(--f); color: var(-
 .destacado .valor b { background: var(--a); color: var(--sa); padding: 0.6vh 1.2vw 0; border-radius: 1vh; }
 .agotado .producto b { text-decoration: line-through; font-weight: 400; }
 .agotado .valor { font-size: 5vh; font-weight: 400; }
+/* Entran diez: el detalle va al lado del nombre. */
+.renglones.mediana li { flex-basis: 9.5vh; } .renglones.mediana li.largo { flex-basis: 11vh; }
+.mediana .producto b { font-size: 4.8vh; } .mediana .producto:has(small) b { -webkit-line-clamp: 1; }
+.mediana .producto small, .columnas .producto small { font-size: 2.8vh; margin-top: 0.2vh; }
+.mediana .valor { font-size: 5.6vh; } .mediana .valor s { font-size: 3.6vh; } .mediana .agotado .valor { font-size: 4vh; }
+/* Dos columnas de siete. */
+.renglones.columnas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 4vw; align-content: start; }
+.columnas .producto { padding-right: 1.2vw; } .columnas .producto b { font-size: 4.6vh; } .columnas .producto:has(small) b { -webkit-line-clamp: 1; }
+.renglones.columnas li:nth-child(1) { border-top: 0; }
+.columnas .valor { font-size: 5.2vh; } .columnas .valor s { display: block; font-size: 3vh; margin: 0; } .columnas .agotado .valor { font-size: 3.6vh; }
+
+/* El turno que se llama, en una tele de precios. */
+#franja { margin: 0; display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 1.2vh 5vw; background: var(--a); color: var(--sa); font-size: 5vh; }
+#franja b { font-size: 9vh; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#franja.suena { animation: suena 700ms ease-in-out 6; }
 
 .turno { flex: 1; min-height: 0; display: flex; }
 .llamado { flex: 1.7; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
@@ -58,21 +75,32 @@ video.marco { width: 100vw; height: 100%; object-fit: contain; }
 
 #pie { display: flex; align-items: center; min-height: 9vh; padding: 0 5vw 2vh; font-size: 4.4vh; }
 #pie img { height: 6vh; margin-right: 2vw; }
-#aviso { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Dos renglones; uno más largo va en su propia hoja. */
+#aviso { flex: 1; min-width: 0; font-weight: 700; line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #hora { margin-left: 2vw; font-variant-numeric: tabular-nums; }
 /* Para quien atiende, no para el cliente: chico y en un rincón. */
 #corte { position: fixed; right: 1vw; top: 1vh; font-size: 2vh; }
+/* Después de un rato lo tiene que ver quien atiende desde el mostrador. */
+#corte.mucho { right: 0; top: 0; font-size: 3.6vh; font-weight: 700; padding: 1vh 2vw; background: var(--t); color: var(--f); }
 /* Abajo a la derecha: no tapa el número que se está llamando. */
 #sonido { position: fixed; right: 5vw; bottom: 11vh; font: inherit; font-size: 4vh; padding: 2vh 3vw;
   border: 0; border-radius: 2vh; background: var(--t); color: var(--f); }
+/* En una tele de precios, chico y arriba: no tapa ningún renglón. */
+body:not(.de-turnos) #sonido { top: 1.4vh; bottom: auto; right: 1.4vh; font-size: 2.6vh; padding: 1.2vh 1.6vh; border-radius: 1vh; }
 
 /* Un televisor parado (vertical). */
 @media (orientation: portrait) {
   body { font-size: 3.4vh; }
   .cabeza h1 { font-size: 6vh; }
-  .renglones li { flex-basis: 9vh; }
+  .renglones li { flex: 1 1 8vh; max-height: 12vh; } .renglones li.largo { flex: 1.3 1 10vh; max-height: 14vh; }
+  .renglones.mediana li, .renglones.mediana li.largo { flex: 1 1 5vh; max-height: 9vh; }
+  .renglones.columnas { display: flex; } .renglones.columnas li { flex: 1 1 4vh; max-height: 7vh; }
   .producto b { font-size: 3.4vh; } .producto small { font-size: 2.1vh; }
   .valor { font-size: 3.8vh; } .valor s { font-size: 2.6vh; } .agotado .valor { font-size: 2.8vh; }
+  .mediana .producto b { font-size: 2.8vh; } .mediana .producto small, .columnas .producto small { font-size: 1.7vh; } .mediana .valor { font-size: 3.1vh; }
+  .columnas .producto b { font-size: 2.3vh; -webkit-line-clamp: 1; } .columnas .valor { font-size: 2.6vh; } .columnas .valor s { display: inline; font-size: 1.9vh; margin-right: 1.4vw; }
+  .mediana .agotado .valor, .columnas .agotado .valor { font-size: 2.2vh; }
+  #franja { font-size: 3vh; } #franja b { font-size: 5vh; } #corte.mucho { font-size: 2.2vh; } body:not(.de-turnos) #sonido { font-size: 1.6vh; padding: 1vh; top: auto; bottom: 0.8vh; }
   .turno { flex-direction: column; } .ultimos { padding: 3vh 0 0; }
   .llamado b { font-size: 17vh; } .llamado b.largo { font-size: 11vh; } .llamado span { font-size: 4vh; } .llamado strong { font-size: 5vh; }
   .ultimos p b { font-size: 5vh; } .ultimos h2, .ultimos p span { font-size: 2.8vh; }

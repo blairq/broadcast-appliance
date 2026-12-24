@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-ev="publico">
+<html lang="es" data-ev="publico" data-todo-con-clave>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -44,6 +44,13 @@
     </nav>
 
     <main id="contenido">
+      <!-- Los documentos, los videos y las tareas son del curso: sin la clave del enlace no se ven. -->
+      <section class="sin-clave" data-sin-clave hidden>
+        <h2 data-i18n="Esta página es del curso">Esta página es del curso</h2>
+        <p data-i18n="Abrila con el enlace completo que mandó tu docente, sin recortarlo.">Abrila con el enlace completo que mandó tu docente, sin recortarlo.</p>
+        <p class="clave-mal" data-clave-mal hidden data-i18n="Este enlace ya no sirve. Pedile el nuevo a tu docente.">Este enlace ya no sirve. Pedile el nuevo a tu docente.</p>
+      </section>
+
       <section id="ahora" class="ahora" hidden>
         <div data-caja="ahora" aria-live="polite"></div>
       </section>

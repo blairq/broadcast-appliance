@@ -51,7 +51,7 @@ Bloque {
         }
     }
     Connections { target: raiz.cortador; ignoreUnknownSignals: true; function onCambio() { Qt.callLater(raiz.anotarSeparados) } }
-    Component.onCompleted: anotarSeparados()
+    Component.onCompleted: { cortador.recordar(separables); anotarSeparados() }
     function carpetaDe(ruta) {
         const d = ruta.split("\\").join("/").split("/").slice(0, -1).join("/")
         return (d[0] === "/" ? "file://" : "file:///") + d.split("/").map(encodeURIComponent).join("/").replace("%3A", ":")

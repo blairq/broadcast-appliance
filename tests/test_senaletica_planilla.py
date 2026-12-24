@@ -73,28 +73,34 @@ def test_lo_que_puede_salir_mal_al_bajar(planilla):
     assert planilla.bajar("https://x.example/p.csv", lambda *_a, **_k: Respuesta("Café".encode("cp1252"))) == "Café"
 
 
+def precios(leida):
+    return {(f["lista"], f["producto"]): "agotado" if f["agotado"] else f["precio"] for f in leida["filas"]}
+
+
 def test_leer(planilla):
-    assert planilla.leer(HOJA) == {("Café", "Café con leche"): ("con medialuna", "$ 3.200"), ("Café", "Cortado"): ("", "$ 2.100"),
-                                   ("Tartas", "Tarta de manzana"): ("", "$ 5.000")}
+    leida = planilla.leer(HOJA)
+    assert precios(leida) == {("Café", "Café con leche"): "$ 3.200", ("Café", "Cortado"): "$ 2.100", ("Tartas", "Tarta de manzana"): "$ 5.000"}
+    assert leida["filas"][0]["detalle"] == "con medialuna" and not leida["sinTomar"] and not leida["locales"]
     # Excel en español separa con punto y coma; en inglés cambian los nombres.
-    assert planilla.leer("PRODUCTO;PRECIO\nTé;1.500,50\n") == {("", "Té"): ("", "1.500,50")}
-    assert planilla.leer("Name,Price\nTea,$3.50\n") == {("", "Tea"): ("", "$3.50")}
-    # Un precio vacío o una cuenta rota no llega a la tele.
-    assert planilla.leer("Producto,Precio\nTé,\nMate,#REF!\nPan,consultar\nAgua,900\n") == {("", "Agua"): ("", "900")}
+    assert precios(planilla.leer("PRODUCTO;PRECIO\nTé;1.500,50\n")) == {("", "Té"): "1.500,50"}
+    assert precios(planilla.leer("Name,Price\nTea,$3.50\nCake,sold out\n")) == {("", "Tea"): "$3.50", ("", "Cake"): "agotado"}
+    # Un precio vacío o una cuenta rota no llega a la tele, y se dice cuál es.
+    rara = planilla.leer("Producto,Precio\nTé,\nMate,#REF!\nPan,consultar\nAgua,900\nTarta,-\n")
+    assert precios(rara) == {("", "Agua"): "900", ("", "Tarta"): "agotado"} and rara["sinTomar"] == ["Té", "Mate", "Pan"]
     for texto, codigo in [("", "columnas"), ("a,b\n1,2\n", "columnas"), ("Producto,Precio\n", "vacia"), ("Producto,Precio\nTé,#REF!\n", "vacia")]:
         with pytest.raises(planilla.NoSePudo) as e:
             planilla.leer(texto)
         assert e.value.codigo == codigo
 
 
-def test_solo_lo_que_cambio_y_como_se_pega(planilla):
-    antes = planilla.leer(HOJA)
-    ahora = planilla.leer(HOJA.replace("2.100", "2.300"))
-    assert planilla.cambios({}, antes) == antes
-    assert planilla.cambios(antes, antes) == {}
-    assert planilla.cambios(ahora, {}) == {}  # borrado de la planilla: acá no se borra nada
-    assert planilla.para_pegar(planilla.cambios(antes, ahora)) == "# Café\nCortado\t$ 2.300"
-    assert planilla.para_pegar({("Té", "- Té: "): ("en hebras", "900"), ("", "#Pan"): ("", "500")}) == "Pan\t500\n# Té\nTé\ten hebras\t900"
+def test_cada_local_toma_lo_suyo(planilla):
+    hoja = 'Producto,Precio,Local\nAgua,900,\nCafé,3200,Centro\nCafé,3000,\nTé,2000,"Palermo, Núñez"\n'
+    assert precios(planilla.leer(hoja, "centro")) == {("", "Agua"): "900", ("", "Café"): "3200"}
+    assert precios(planilla.leer(hoja, "NUÑEZ")) == {("", "Agua"): "900", ("", "Café"): "3000", ("", "Té"): "2000"}
+    assert planilla.leer(hoja)["locales"] == ["Centro", "Palermo", "Núñez"]
+    with pytest.raises(planilla.NoSePudo) as e:
+        planilla.leer("Producto,Precio,Local\nTé,2000,Centro\n", "Otro")
+    assert e.value.codigo == "local"
 
 
 @pytest.fixture
@@ -111,39 +117,39 @@ def plugin(planilla, monkeypatch, tmp_path):
     spec.loader.exec_module(m)
     m.pedidos = []
     m.hoja = HOJA
-    monkeypatch.setattr(m.plugin, "llamar", lambda h, a: m.pedidos.append((h, a["accion"], a["datos"]["texto"])))
+    monkeypatch.setattr(m.plugin, "llamar", lambda h, a: m.pedidos.append((h, a["accion"], a["datos"])))
     monkeypatch.setattr(m.planilla, "bajar", lambda _e: m.hoja)
     return m
 
 
 def test_el_recorrido(plugin):
-    assert plugin.leer_ahora()["estado"] == "apagado" and not plugin.pedidos
+    assert plugin.leer_ahora()["estado"] == "apagado" and plugin.pedidos[-1][2]["estado"] == "apagado"
     plugin.plugin.config["enlace"] = "https://x.example/a.csv"
-    assert plugin.leer_ahora() == {"estado": "bien", "cambiados": 3, "productos": 3}
-    assert plugin.leer_ahora()["cambiados"] == 0 and len(plugin.pedidos) == 1  # sin cambios no molesta al programa
-    plugin.hoja = HOJA.replace("5.000", "5.500")
-    assert plugin.leer_ahora()["cambiados"] == 1
-    assert plugin.pedidos[-1] == ("oficio", "importar", "# Tartas\nTarta de manzana\t$ 5.500")
-    plugin.plugin.config["enlace"] = "https://x.example/otra.csv"  # otra planilla: se lee entera
-    assert plugin.leer_ahora()["cambiados"] == 3
+    assert plugin.leer_ahora() == {"estado": "bien", "productos": 3, "sin_tomar": []}
+    herramienta, accion, datos = plugin.pedidos[-1]
+    assert (herramienta, accion, datos["sinDeshacer"]) == ("oficio", "planilla", True) and len(datos["filas"]) == 3
+    assert "x.example" not in json.dumps(datos)  # el enlace abre toda la planilla: no se anda copiando
+    plugin.plugin.config["local"] = "Centro"
+    plugin.leer_ahora()
+    assert plugin.pedidos[-1][2]["de"] != datos["de"]  # otro local: se toma de nuevo
 
 
-def test_si_falla_se_dice_y_despues_se_vuelve_a_intentar(plugin, monkeypatch):
+def test_si_falla_se_dice_y_a_la_tercera_avisa(plugin, monkeypatch):
     plugin.plugin.config["enlace"] = "https://x.example/a.csv"
     plugin.hoja = "cualquier cosa"
-    assert plugin.leer_ahora()["estado"] == "columnas" and not plugin.pedidos
-    assert plugin.plugin.valores["estado"] == "columnas"
+    assert [plugin.leer_ahora()["estado"] for _ in range(3)] == ["columnas"] * 3
+    assert [p[2]["avisar"] for p in plugin.pedidos] == [False, False, True] and "filas" not in plugin.pedidos[-1][2]
     plugin.hoja = HOJA
+    assert plugin.leer_ahora()["estado"] == "bien"
+    plugin.hoja = ""
+    plugin.leer_ahora()
+    assert plugin.pedidos[-1][2]["avisar"] is False  # de nuevo desde la primera
 
     def no(*_a):
         raise RuntimeError("no hay un evento abierto")
-    bueno = plugin.plugin.llamar
     monkeypatch.setattr(plugin.plugin, "llamar", no)
+    plugin.hoja = HOJA
     assert plugin.leer_ahora()["estado"] == "programa"
-    monkeypatch.setattr(plugin.plugin, "llamar", bueno)
-    assert plugin.leer_ahora()["cambiados"] == 3  # nada se dio por mandado
-    plugin.ULTIMA.write_text("{roto", "utf-8")
-    assert plugin.leer_ahora()["estado"] == "bien"
 
 
 def test_arranca_con_el_sdk(tmp_path):

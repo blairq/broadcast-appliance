@@ -15,6 +15,7 @@
 #include "i18n/I18nIdioma.hpp"
 #include "i18n/I18nPerfiles.hpp"
 #include "platform/Paths.hpp"
+#include "programa/Programa.hpp"
 #include "SignalingServer.hpp"
 #include "RetornoCompartido.hpp"
 #include "Canal.hpp"
@@ -43,6 +44,7 @@
 #include "ipc/ControlProtocol.hpp"
 #include "ipc/ProtocoloSala.hpp"
 #include "ipc/LugaresSala.hpp"
+#include "crypto/HmacSha256.hpp"
 #include "crypto/Sha256.hpp"
 #include "Log.hpp"
 #include "DestinoCamara.hpp"
@@ -492,8 +494,16 @@ bool SignalingServer::eventoTieneReservado(const nlohmann::json& e) {
     return r != e.end() && r->is_object() && !r->empty();
 }
 
-bool SignalingServer::claveDePaginaVale(const std::string& k) const {
+bool SignalingServer::eventoReservaParte(const nlohmann::json& e) { return eventoTieneReservado(e) && e.value("parte", false); }
+
+std::string SignalingServer::claveDePagina(const nlohmann::json& e) const {
     const std::string kp = claves().publico;
+    if (kp.empty() || !eventoReservaParte(e)) return kp;
+    return ba::crypto::hmacSha256Hex(kp, "pagina:parte").substr(0, 32);
+}
+
+bool SignalingServer::claveDePaginaVale(const nlohmann::json& e, const std::string& k) const {
+    const std::string kp = claveDePagina(e);
     return !kp.empty() && ba::security::igualesEnTiempoConstante(k, kp);
 }
 
@@ -526,7 +536,7 @@ std::pair<std::string, std::string> SignalingServer::eventoPublicoCacheado() {
     // Lo que esta página muestra solo con la clave del enlace (lo decide la versión, ver
     // evento/PaginaPropia.hpp): acá va que lo hay, no qué es. Se pide en /api/v1/evento/reservado.
     // Si es solo una parte de una página pública (`parte`), la página vale también sin la clave.
-    const bool conClave = eventoTieneReservado(e) && !e.value("parte", false);
+    const bool conClave = eventoTieneReservado(e) && !eventoReservaParte(e);
     out["conClave"] = conClave;
     out["parteConClave"] = eventoTieneReservado(e) && !conClave;
     // Participar (preguntar y votar en /publico/): solo si el evento lo prendió
@@ -1178,7 +1188,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         // que si no estuviera.
         if (eventoTieneReservado(e) && e["reservado"].contains("documentos")) {
             const auto q = http::parseQuery(query);
-            if (!q.count("k") || !claveDePaginaVale(http::urlDecode(q.at("k")))) {
+            if (!q.count("k") || !claveDePaginaVale(e, http::urlDecode(q.at("k")))) {
                 http::sendResponse(fd, 404, "text/plain", traducir("gateway", "no encontrado") + "\n");
                 return;
             }
@@ -1201,7 +1211,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         // Lo que la página muestra solo a quien tiene el enlace con la clave (/#k=…). La clave
         // viaja en una cabecera: en la dirección quedaría en los registros del camino.
         const json e = eventoWeb();
-        if (!eventoWebActivo() || !eventoTieneReservado(e) || !claveDePaginaVale(http::getHeader(headers, "X-BA-Pagina"))) {
+        if (!eventoWebActivo() || !eventoTieneReservado(e) || !claveDePaginaVale(e, http::getHeader(headers, "X-BA-Pagina"))) {
             http::sendResponse(fd, 403, "application/json", json{{"ok", false}}.dump(), "Cache-Control: no-store\r\n");
             return;
         }
@@ -1344,7 +1354,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         // y lo otro es si el asistente esta atendiendo, para no pedirle al
         // invitado datos que le va a preguntar el asistente por chat.
         http::sendResponse(fd, 200, "application/json",
-                           json{{"ok", true}, {"room", cfg_.room}, {"pedirDatos", !room_.intake()}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+                           json{{"ok", true}, {"room", cfg_.room}, {"pedirDatos", !room_.intake()}, {"version", ba::programa::id()}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
         return;
     }
     // --- Teleprompter -------------------------------------------------------
@@ -1737,10 +1747,14 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         if (codigo.size() > 16) codigo.resize(16);
         for (char& c : codigo)
             c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+        // Sin un tope, los códigos se prueban de a miles hasta dar con el de otro.
+        const bool probo = codigo.empty() || codigosProbados_.deja(clientIp, codigo, nowMs());
         if (method == "GET") {
+            const json e = votacion_.estadoPublico(quien, probo ? codigo : std::string());
+            if (!codigo.empty() && probo && e.contains("puedeVotar") && e["puedeVotar"] == false) codigosProbados_.anotar(clientIp, codigo, nowMs());
             http::sendResponse(
                 fd, 200, "application/json",
-                json{{"ok", true}, {"votacion", votacion_.estadoPublico(quien, codigo)}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+                json{{"ok", true}, {"votacion", e}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
             return;
         }
         if (method == "POST") {
@@ -1751,12 +1765,14 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             const int boleta = req.is_object() && req.contains("boleta") && req["boleta"].is_number_integer()
                                    ? req["boleta"].get<int>()
                                    : -1;
-            const std::string motivo = votacion_.votar(quien, codigo, opcion, boleta);
+            const std::string motivo = probo ? votacion_.votar(quien, codigo, opcion, boleta)
+                                             : std::string(QT_TRANSLATE_NOOP("web/comun", "Se probaron demasiados códigos. Esperá unos minutos o pedile ayuda a la mesa."));
+            if (probo && std::string(Votacion::codigoDeMotivo(motivo)) == "codigo_invalido") codigosProbados_.anotar(clientIp, codigo, nowMs());
             if (motivo.empty()) avisarVotacion(); // a A, que guarda la urna
             http::sendResponse(fd, 200, "application/json",
                                json{{"ok", motivo.empty()},
                                     {"error", motivo},
-                                    {"error_codigo", Votacion::codigoDeMotivo(motivo)},
+                                    {"error_codigo", probo ? Votacion::codigoDeMotivo(motivo) : "despues"},
                                     {"votacion", votacion_.estadoPublico(quien, codigo)}}
                                    .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
             return;
@@ -1780,6 +1796,16 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
                                json{{"ok", false}, {"error", QT_TRANSLATE_NOOP("web/comun", "sin código")}}.dump());
             return;
         }
+        // Donde la llegada la anota la mesa, el QR no acredita: sirve para entrar y para votar.
+        if (!ba::ajustes::siNo("evento.acreditarseSolo", true)) {
+            http::sendResponse(fd, 200, "application/json", R"({"ok":false,"error_codigo":"mesa"})");
+            return;
+        }
+        if (!acreditadosPorIp_.deja(clientIp, codigo, nowMs())) {
+            http::sendResponse(fd, 429, "application/json", R"({"ok":false,"error_codigo":"despues"})");
+            return;
+        }
+        acreditadosPorIp_.anotar(clientIp, codigo, nowMs());
         {
             std::lock_guard<std::mutex> g(publicoM_);
             // Tope: el buzon no puede crecer sin fin si A no viene a vaciarlo.
@@ -1807,7 +1833,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             http::sendResponse(fd, codigo, "application/json", json{{"ok", false}, {"error_codigo", cual}}.dump(), "Cache-Control: no-store\r\n");
         };
         if (!eventoWebActivo() || !ins.is_object() || !ins.value("abierta", false)) return no(409, "cerrada");
-        if (eventoTieneReservado(e) && !claveDePaginaVale(http::getHeader(headers, "X-BA-Pagina"))) return no(403, "clave");
+        if (eventoTieneReservado(e) && !eventoReservaParte(e) && !claveDePaginaVale(e, http::getHeader(headers, "X-BA-Pagina"))) return no(403, "clave");
         const auto campo = [&req](const char* k, std::size_t tope) {
             std::string v = req.is_object() && req.contains(k) && req[k].is_string() ? req[k].get<std::string>() : std::string();
             for (char& c : v)

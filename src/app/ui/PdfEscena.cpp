@@ -1,5 +1,6 @@
 // src/app/ui/PdfEscena.cpp — ver PdfEscena.hpp
 #include "ui/PdfEscena.hpp"
+#include "ui/ProveedorPaginas.hpp"
 
 #include "arranque/RuntimeMotor.hpp"
 #include "emision/FuentePdf.hpp"
@@ -27,6 +28,27 @@ QColor colorDe(std::int64_t v) {
     const auto u = static_cast<std::uint32_t>(v);
     return QColor(static_cast<int>(u & 0xFF), static_cast<int>((u >> 8) & 0xFF), static_cast<int>((u >> 16) & 0xFF),
                   static_cast<int>((u >> 24) & 0xFF));
+}
+/// Los nombres de lo que se ve en el programa, se esté transmitiendo o no: lo de su escena, lo de las
+/// escenas que lleva adentro, y lo que va encima de todas.
+std::set<std::string> seVen(const FotoMotor& foto) {
+    std::set<std::string> ven(foto.alAire.begin(), foto.alAire.end()), vistas;
+    std::vector<std::string> escenas;
+    if (const FotoMotor::Salida* s = foto.salida({})) escenas.push_back(s->alAire);
+    while (!escenas.empty()) {
+        const std::string cual = escenas.back();
+        escenas.pop_back();
+        if (!vistas.insert(cual).second) continue;
+        for (const auto& e : foto.escenas) {
+            if (e.nombre != cual) continue;
+            for (const auto& f : e.fuentes) {
+                if (!f.visible) continue;
+                ven.insert(f.nombre);
+                escenas.push_back(f.nombre); // si es una escena, se mira adentro
+            }
+        }
+    }
+    return ven;
 }
 } // namespace
 
@@ -92,6 +114,11 @@ int PdfEscena::paginasDe(const QString& ruta) const {
 
 QVariantList PdfEscena::fuentes() const {
     QVariantList out;
+    const auto escenas = [](const json& l) {
+        QStringList r;
+        for (const auto& e : l) r << QString::fromStdString(e.get<std::string>());
+        return r;
+    };
     // Guardado primero: recorrer `estado()["fuentes"]` directo recorría un temporal
     // ya destruido y la tarjeta veía la lista vacía («no hay ninguna fuente PDF»).
     const json e = estado();
@@ -101,7 +128,10 @@ QVariantList PdfEscena::fuentes() const {
             m[QString::fromStdString(k)] = x.is_number_integer() ? QVariant(x.get<int>())
                                          : x.is_number()         ? QVariant(x.get<double>())
                                          : x.is_string()         ? QVariant(QString::fromStdString(x.get<std::string>()))
+                                         : x.is_array()          ? QVariant(escenas(x))
                                                                  : QVariant();
+        const QString ruta = m.value("archivo").toString();
+        m["imagenes"] = ruta.isEmpty() || m.value("paginas").toInt() == 0 ? QString() : ProveedorPaginas::base(ruta);
         out << m;
     }
     return out;
@@ -109,8 +139,15 @@ QVariantList PdfEscena::fuentes() const {
 
 PdfEscena::json PdfEscena::estado() const {
     json fs = json::array();
+    const FotoMotor& foto = ventanilla_.foto();
+    const std::set<std::string> alAire = seVen(foto);
     for (const auto& f : fuentes::de(fuentespdf::kTipo)) {
         const QString ruta = rutaDe(f.ajustes);
+        json escenas = json::array();
+        for (const FotoMotor::Escena& e : foto.escenas) {
+            const auto suyas = foto.fuentesDe(e.nombre);
+            if (std::find(suyas.begin(), suyas.end(), f.nombre) != suyas.end()) escenas.push_back(e.nombre);
+        }
         const std::string id = f.ajustes.value("documento", std::string());
         std::string titulo = ruta.isEmpty() ? std::string() : QFileInfo(ruta).completeBaseName().toStdString();
         for (const QVariant& v : documentos_)
@@ -118,9 +155,11 @@ PdfEscena::json PdfEscena::estado() const {
                 titulo = v.toMap().value("titulo").toString().toStdString();
         const int paginas = paginasDe(ruta);
         json o{{"nombre", f.nombre},
+               {"escenas", escenas}, // en cuáles está: pasar páginas sirve si se ve alguna
                {"documento", id},
                {"archivo", ruta.toStdString()},
                {"titulo", titulo},
+               {"alAire", alAire.contains(f.nombre)},
                {"pagina", std::max(1, f.ajustes.value("pagina", 1))},
                {"paginas", paginas},
                {"zoom", f.ajustes.value("zoom", 1.0)},
@@ -293,6 +332,7 @@ QString PdfEscena::armarEscena(AppRuntime& rt, const std::string& esc, const std
 void PdfEscena::tic() {
     std::set<std::uint64_t> vivas;
     std::size_t firmaLista = 0;
+    const std::set<std::string> alAire = seVen(ventanilla_.foto());
     for (const auto& f : fuentes::de(fuentespdf::kTipo)) {
         vivas.insert(f.id);
         const QString ruta = rutaDe(f.ajustes);
@@ -310,6 +350,7 @@ void PdfEscena::tic() {
                                   (static_cast<std::size_t>(ancho) << 20) ^ (static_cast<std::size_t>(alto) << 34) ^
                                   static_cast<std::size_t>(fondo) ^ (d ? 0x5bd1e995u : 0u) ^ (static_cast<std::size_t>(f.version) << 44);
         firmaLista ^= firma + 0x9e3779b9u + (firmaLista << 6) + std::hash<std::string>{}(f.nombre);
+        firmaLista = firmaLista * 2 + (alAire.contains(f.nombre) ? 1 : 0);
         if (firmas_[f.id] == firma) continue;
         firmas_[f.id] = firma;
         // La página entera, lo más grande que entre sin deformarse, centrada en el fondo.

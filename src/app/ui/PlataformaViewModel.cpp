@@ -68,6 +68,13 @@ PlataformaViewModel::Done PlataformaViewModel::alVolver(Done done) {
 void PlataformaViewModel::openUrl(const QString& url) { QDesktopServices::openUrl(QUrl(url)); }
 void PlataformaViewModel::copy(const QString& text) { QGuiApplication::clipboard()->setText(text); }
 
+void PlataformaViewModel::borrarMensaje(const QString&, std::function<void(const QString&)> listo) {
+    listo(tr("Acá ya no se ve. En %1 borralo desde la página.").arg(nombre()));
+}
+void PlataformaViewModel::suspender(const QString&, int, std::function<void(const QString&)> listo) {
+    listo(tr("Acá ya no se ve lo que escribe. En %1 suspendelo desde la página.").arg(nombre()));
+}
+
 } // namespace ba::app
 
 #include "moc_PlataformaViewModel.cpp"

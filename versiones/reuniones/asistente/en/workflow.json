@@ -203,6 +203,18 @@
           "comprueba": "“Is everything ready?” ticks “The room can be heard”, and every chair is in the picture."
         },
         {
+          "id": "microfonos_mesa",
+          "nombre": "Set up the table microphones",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Test",
+          "que": "Only if the room has Bosch microphones with a button; if not, skip it. Connect the equipment, say whose microphone each one is and which camera shows it, and choose what happens when someone opens theirs: nothing, a notice, or getting the floor by itself. People come from those present and the guests. Whoever installed the equipment knows its address. Without the equipment nearby, you can practice with an example one.",
+          "toca": "\"Table microphones\": \"Connect the microphones…\". Then each person's name and the button on their microphone, and \"Test\".",
+          "resultado": "When they open their microphone, whoever speaks appears with their name and their camera. During a break or with a card on, an open microphone changes nothing of what is seen.",
+          "comprueba": "With \"Test\" on, each person presses their button: their name appears and it says what it would do, without changing what is seen."
+        },
+        {
           "id": "prueba_remota",
           "nombre": "Test with someone outside",
           "quien": [
@@ -261,7 +273,7 @@
             "organiza"
           ],
           "pantalla": "Go live",
-          "que": "Ten minutes before, start the signal with the waiting card on and the microphones muted. The card covers the picture, not the sound.",
+          "que": "Ten minutes before, start the signal with the waiting card on and the microphones muted. The card covers the picture, not the sound. If someone does not want to appear, first turn on “Cover the faces in the stream”: it covers everyone, except the cameras you choose. People who joined with the link and the recording still show faces, and it can miss one that is far away or side-on: check it right there before taking the card off.",
           "toca": "“Start with the waiting card” and “Start the signal”.",
           "resultado": "The audience sees the card and nobody hears the chat beforehand.",
           "comprueba": "A phone shows the card and there is no sound."
@@ -573,6 +585,19 @@
           "toca": "“End the stream”, under “Stream”, and “End”.",
           "resultado": "It is no longer visible outside.",
           "comprueba": "The live link, opened on another phone, no longer shows the meeting."
+        },
+        {
+          "id": "microfonos_fallan",
+          "nombre": "The table microphones show someone else, or disconnect",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone who is not speaking appears, or a notice says the connection to the microphones was lost.",
+          "que": "Switch to manual and choose who is speaking. The sound in the room does not depend on the program: it keeps going even if the connection drops.",
+          "toca": "Above what is seen: \"Switch to manual\", and the name of whoever is speaking. The camera, in \"Scenes\".",
+          "resultado": "A person decides what is seen until something else is chosen in \"Table microphones\".",
+          "comprueba": "Another microphone opens and nothing changes by itself."
         }
       ]
     },

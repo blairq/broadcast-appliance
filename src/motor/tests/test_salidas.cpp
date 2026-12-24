@@ -360,6 +360,15 @@ int main() {
         std::printf("RTMP sin servidor: %s\n", st.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace).c_str());
         CHECK(st.value("reconectando", false), "queda reconectando");
         CHECK(st.value("intentos", 0) >= 1, "reintenta");
+        // Mientras no haya nadie del otro lado, no dice que volvió: antes alternaba en cada intento.
+        bool dijoQueVolvio = false;
+        for (int i = 0; i < 40; ++i) {
+            esperar(200);
+            t.tic();
+            const json e = t.estado();
+            dijoQueVolvio = dijoQueVolvio || !e.value("reconectando", false) || e.value("conectada", false);
+        }
+        CHECK(!dijoQueVolvio, "sin servidor no se da por recuperada");
         CHECK(st.value("url", "").find("clave-secreta") == std::string::npos, "no muestra la clave");
         t.parar();
     }

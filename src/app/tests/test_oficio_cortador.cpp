@@ -45,6 +45,56 @@ void argumentos() {
     CHECK(a.indexOf("-ss") < a.indexOf("-i") && a.indexOf("-to") < a.indexOf("-i"), "los dos son de la grabación");
     CHECK(!argumentosDeCorte("dia1.mkv", 1, 0, "x.mkv").contains("-to"), "hasta el final");
     CHECK(argumentosDeCorte("dia1.mkv", 1, 0, "x.mkv")[6] == "0", "nunca antes del principio");
+    const QStringList l = argumentosDeCorte("lista.txt", 1, 0, "x.mp4", true);
+    CHECK(l.indexOf("concat") < l.indexOf("-i") && l.contains("concat") && !a.contains("concat"), "una lista de tramos");
+}
+
+double segundos(const QString& ffmpeg, const QString& archivo) {
+    QProcess p;
+    p.start(ffmpeg, {"-nostdin", "-hide_banner", "-i", archivo});
+    p.waitForFinished(20000);
+    const QString d = QString::fromUtf8(p.readAllStandardError()).section("Duration: ", 1).section(',', 0, 0);
+    return d.section(':', 0, 0).toInt() * 3600 + d.section(':', 1, 1).toInt() * 60 + d.section(':', 2).toDouble();
+}
+
+/// Una grabación de cuarenta minutos partida cada quince, como las del programa: del 20 al 32 cae en dos.
+void enTramos(const QString& ffmpeg) {
+    QTemporaryDir d;
+    const QString carpeta = d.filePath("Los videos d'hoy"), primero = carpeta + "/ba-1791388471-00000.mkv", memoria = d.filePath("m.json");
+    QDir().mkpath(carpeta);
+    QProcess p;
+    p.start(ffmpeg, {"-loglevel", "error", "-f", "lavfi", "-i", "color=size=64x36:rate=5", "-f", "lavfi", "-i", "anullsrc=r=8000", "-t", "2400", "-g", "10",
+                     "-preset", "ultrafast", "-f", "segment", "-segment_time", "900", "-reset_timestamps", "1", carpeta + "/ba-1791388471-%05d.mkv"});
+    CHECK(p.waitForFinished(120000) && p.exitCode() == 0, "la grabación de prueba");
+    CHECK(tramosDe(primero).size() == 3 && tramosDe(carpeta + "/ba-1791388471-00002.mkv") == tramosDe(primero), "los tres, nombre el que nombre");
+    Cortador c(ffmpeg, nullptr, memoria);
+    CHECK(c.cortar("p1", primero, 20 * 60, 32 * 60, "Del 20 al 32").isEmpty() && c.cortar("p2", primero, 35 * 60, 0, "El final").isEmpty() &&
+          c.cortar("p3", primero, 50 * 60, 0, "Nada").isEmpty() && c.cortar("p4", primero, 60, 120, "Al principio").isEmpty(), "cuatro partes");
+    esperar(c);
+    const QString p1 = c.trabajos()["p1"].toMap()["ruta"].toString(), p2 = c.trabajos()["p2"].toMap()["ruta"].toString();
+    const double dura = segundos(ffmpeg, p1);
+    CHECK(p1.endsWith(".mp4") && dura >= 720 && dura < 732, "doce minutos, más el margen");
+    CHECK(segundos(ffmpeg, p2) > 299 && segundos(ffmpeg, p2) < 309, "hasta el final, cinco");
+    CHECK(estado(c, "p3") == "error", "más allá de lo grabado, lo dice");
+    CHECK(QDir(QFileInfo(p1).path()).entryList(QDir::Files).size() == 3 && c.carpetaDe("p1") == QFileInfo(p1).path(), "sin restos");
+    // Al terminar se pasó a MP4 y los .mkv ya no están.
+    for (const QString& t : tramosDe(primero)) {
+        QProcess q;
+        q.start(ffmpeg, {"-loglevel", "error", "-i", t, "-c", "copy", QString(t).replace(".mkv", ".mp4")});
+        CHECK(q.waitForFinished(60000) && q.exitCode() == 0 && QFile::remove(t), "a MP4");
+    }
+    CHECK(c.cortar("p5", primero, 14 * 60, 16 * 60, "En el borde").isEmpty(), "se nombra el .mkv");
+    esperar(c);
+    CHECK(estado(c, "p5") == "listo" && segundos(ffmpeg, c.trabajos()["p5"].toMap()["ruta"].toString()) > 119, "y se usa el MP4");
+    // Otro día, con el programa recién abierto.
+    Cortador otro(ffmpeg, nullptr, memoria);
+    otro.recordar({QVariantMap{{"id", "p1"}, {"archivo", primero}}, QVariantMap{{"id", "p2"}, {"archivo", "/otra/ba-1-00000.mkv"}}});
+    QEventLoop l;
+    QTimer::singleShot(500, &l, &QEventLoop::quit);
+    l.exec();
+    CHECK(estado(otro, "p1") == "listo" && !otro.trabajos().contains("p2"), "recuerda lo separado, y solo de esa grabación");
+    QFile::remove(carpeta + "/ba-1791388471-00001.mp4");
+    CHECK(tramosDe(primero).size() == 1 && tramosDe(carpeta + "/ba-1791388471-00002.mkv").isEmpty(), "falta uno del medio");
 }
 
 void fotos(const QString& ffmpeg) {
@@ -124,7 +174,7 @@ int main(int argc, char** argv) {
     argumentos();
     errores();
     fotos(argc > 1 ? argv[1] : "");
-    if (argc > 1) deVerdad(argv[1]);
+    if (argc > 1) deVerdad(argv[1]), enTramos(argv[1]);
     std::printf(g_fallas == 0 ? "todo bien\n" : "%d fallas\n", g_fallas);
     return g_fallas == 0 ? 0 : 1;
 }

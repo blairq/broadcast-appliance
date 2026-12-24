@@ -118,10 +118,16 @@ class YouTubeClient : public QObject {
     /// Cambios: title, description, privacy, scheduledStart.
     void updateBroadcast(const QString& id, const QJsonObject& changes, Done done);
     void deleteBroadcast(const QString& id, Done done);
-    /// Chat: {items: [{id, author, text, publishedAt, owner, moderator,
-    /// member}], nextPageToken, pollingIntervalMillis}
+    /// Chat: {items: [{id, author, cuenta, text, publishedAt, owner, moderator, member, tipo, cantidad,
+    /// monto}], borrados: [id], suspendidos: [cuenta], nextPageToken, pollingIntervalMillis}.
+    /// `tipo`: "" (un mensaje) | miembro | regalo | superchat.
     void chatMessages(const QString& liveChatId, const QString& pageToken, Done done);
     void chatSend(const QString& liveChatId, const QString& text, Done done);
+    void chatBorrar(const QString& mensaje, Done done);
+    /// `segundos` 0 = hasta que se lo levante.
+    void chatSuspender(const QString& liveChatId, const QString& cuenta, int segundos, Done done);
+    /// Un mensaje de la API como lo usa el programa; vacío si no hay nada para mostrar.
+    static QJsonObject mensajeDe(const QJsonObject& item);
 
     /// Descarga publica sin credenciales (miniaturas de i.ytimg.com).
     void download(const QString& url, std::function<void(bool ok, const QByteArray& body)> done);
