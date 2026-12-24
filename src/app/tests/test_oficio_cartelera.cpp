@@ -88,8 +88,10 @@ void precios() {
     CHECK(!c.hacer("precio", {{"id", "Medialuna"}, {"precio", "$ 1"}, {"hora", "08:00"}}, m), "una hora que ya pasó se rechaza");
     CHECK(!c.hacer("precio", {{"id", "nada"}, {"precio", "$ 1"}}, m), "un producto que no está");
     CHECK(c.hacer("importar", {{"texto", "# Desayuno\nMedialuna $ 1.300\nBudín $ 2.600"}}, m) && c.datos["listas"][0]["items"].size() == 5 &&
-              c.precio("Medialuna", a(25, 9, 0)) == "$ 1.300",
+              c.precio("Medialuna", m) == "$ 1.300",
           "pegarla de nuevo cambia el precio y no duplica");
+    CHECK(c.precio("Medialuna", a(25, 9, 0)) == "$ 1.100", "un cambio para ya no borra el programado: mañana a las 8 cambia igual");
+    CHECK(c.hacer("precio_cancelar", {{"id", "Medialuna"}}, m) && c.precio("Medialuna", a(25, 9, 0)) == "$ 1.300", "se cancela solo si se pide");
     // Lo que se escribe apurado en el teléfono: solo el número.
     CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "1400"}}, m) && c.precio("Medialuna", m) == "$ 1.400", "el número solo toma la forma del que tenía");
     CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "2x1"}}, m) && c.precio("Medialuna", m) == "2x1", "lo que no es un precio queda como se escribió");
@@ -182,17 +184,23 @@ void turnos() {
     CHECK(c.hacer("turno_siguiente", {{"puesto", "m2"}}, a(23, 9, 0, 400)) && c.turno(m) == "B 1@Laboratorio", "otro lugar, enseguida, sí");
     CHECK(c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 5)) && c.turno(m) == "A 2@Consultorio 1", "cada serie lleva su cuenta");
     const int64_t antes = c.datos["turno"]["llamadoMs"].get<int64_t>();
-    CHECK(c.hacer("turno_repetir", json::object(), a(23, 9, 5)) && c.datos["turno"]["llamadoMs"].get<int64_t>() > antes && c.turno(m) == "A 2@Consultorio 1", "repetir vuelve a sonar");
-    CHECK(c.hacer("turno_anterior", json::object(), a(23, 9, 6)) && c.turno(m) == "B 1@Laboratorio", "anterior");
+    CHECK(c.hacer("turno_repetir", {{"puesto", "Consultorio 1"}}, a(23, 9, 5)) && c.datos["turno"]["llamadoMs"].get<int64_t>() > antes && c.turno(m) == "A 2@Consultorio 1", "repetir vuelve a sonar");
+    CHECK(!c.hacer("turno_repetir", json::object(), a(23, 9, 5)), "con dos lugares que llamaron hay que decir cuál");
+    CHECK(c.vista(m)["turno"]["ultimos"].size() == 2, "«otra vez» no repite el número en la lista de antes");
+    CHECK(c.hacer("turno_anterior", {{"puesto", "Consultorio 1"}}, a(23, 9, 6)) && c.turno(m) == "B 1@Laboratorio", "anterior");
+    CHECK(c.datos["turno"]["llamadoMs"] == a(23, 9, 0, 400).ahoraMs, "deshacer no vuelve a anunciar al que queda");
     CHECK(c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 7)) && c.turno(m) == "A 2@Consultorio 1", "y el que se deshizo se vuelve a llamar");
-    CHECK(c.hacer("turno_poner", {{"numero", "A 45"}, {"puesto", "Consultorio 1"}}, a(23, 9, 8)) && c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 9)) &&
+    CHECK(c.hacer("turno_poner", {{"numero", "A 45"}, {"puesto", "Consultorio 1"}, {"seguir", true}}, a(23, 9, 8)) && c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 9)) &&
               c.turno(m) == "A 46@Consultorio 1",
-          "sigue desde el que se puso");
+          "sigue desde el que se puso, si se pide");
     CHECK(c.hacer("turno_poner", {{"numero", "A 41"}, {"puesto", "Consultorio 1"}}, a(23, 9, 10)) && c.turno(m) == "A 41@Consultorio 1" && c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 11)) &&
               c.turno(m) == "A 47@Consultorio 1",
           "llamar a uno que se había salteado no atrasa la cola");
     c.hacer("turno_poner", {{"numero", "A 40"}, {"puesto", "Consultorio 1"}}, a(23, 9, 12));
-    CHECK(c.hacer("turno_anterior", json::object(), a(23, 9, 13)) && c.datos["turno"]["cuentas"]["A"] == 47, "y sacarlo tampoco");
+    CHECK(c.hacer("turno_anterior", {{"puesto", "Consultorio 1"}}, a(23, 9, 13)) && c.datos["turno"]["cuentas"]["A"] == 47, "y sacarlo tampoco");
+    CHECK(c.hacer("turno_poner", {{"numero", "A 470"}, {"puesto", "Consultorio 1"}}, a(23, 9, 14)) && c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 15)) &&
+              c.turno(m) == "A 48@Consultorio 1",
+          "un número mal escrito (470 por 47) no corre la cola");
     for (const char* n : {"Juan Pérez", "Juan 3", "", "12345"}) CHECK(!c.hacer("turno_poner", {{"numero", n}}, m), "un nombre no va a la pantalla");
     CHECK(c.hacer("turno_poner", {{"numero", 50}, {"puesto", "Laboratorio"}}, m) && c.turno(m) == "50@Laboratorio", "dicho como número");
     CHECK(c.turno(a(24, 8, 0)).empty() && c.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(24, 8, 0)) && c.turno(a(24, 8, 0)) == "A 1@Consultorio 1" &&
@@ -201,9 +209,32 @@ void turnos() {
     CHECK(c.hacer("turno_siguiente", {{"puesto", "Laboratorio"}}, a(25, 23, 58)) && c.hacer("turno_siguiente", {{"puesto", "Laboratorio"}}, a(26, 0, 5)) && c.turno(a(26, 0, 5)) == "B 2@Laboratorio", "la medianoche no corta la cola");
     Local r;
     CHECK(r.hacer("ajustes", {{"turnosHasta", 99}}, m) && r.hacer("turno_poner", {{"numero", "7"}}, m) && r.turno(m) == "07@", "un rollo de papel, con dos cifras");
-    CHECK(r.hacer("turno_poner", {{"numero", "98"}}, m) && r.hacer("turno_siguiente", json::object(), a(23, 9, 1)) && r.turno(m) == "99@" && r.hacer("turno_siguiente", json::object(), a(23, 9, 2)) && r.turno(m) == "00@" &&
+    CHECK(r.hacer("turno_poner", {{"numero", "98"}, {"seguir", true}}, m) && r.hacer("turno_siguiente", json::object(), a(23, 9, 1)) && r.turno(m) == "99@" && r.hacer("turno_siguiente", json::object(), a(23, 9, 2)) && r.turno(m) == "00@" &&
               r.hacer("turno_siguiente", json::object(), a(23, 9, 3)) && r.turno(m) == "01@",
           "después del 99 vienen el 00 y el 01");
+    CHECK(r.hacer("turno_poner", {{"numero", "98"}}, a(23, 9, 4)) && r.hacer("turno_siguiente", json::object(), a(23, 9, 5)) && r.turno(m) == "02@", "el 98 que vuelve después del 01 no salta la cola");
+    CHECK(!r.hacer("turno_poner", {{"numero", "450"}}, a(23, 9, 6)), "con el rollo de 99 no se llama el 450");
+    CHECK(r.hacer("turnos_reiniciar", json::object(), m) && r.hacer("turno_poner", {{"numero", "99"}}, a(23, 9, 7)) && r.hacer("turno_siguiente", json::object(), a(23, 9, 8)) && r.turno(m) == "00@" &&
+              r.hacer("turno_anterior", json::object(), a(23, 9, 9)) && r.hacer("turno_siguiente", json::object(), a(23, 9, 10)) && r.turno(m) == "00@",
+          "deshacer el 00 deja la cuenta como estaba: el próximo es el 00");
+    // Dos consultorios intercalados: cada uno repite y deshace lo suyo.
+    Local s;
+    s.hacer("puesto", {{"nombre", "Consultorio 1"}, {"serie", "A"}}, m);
+    s.hacer("puesto", {{"nombre", "Consultorio 2"}, {"serie", "B"}}, m);
+    for (int n = 0; n < 5; ++n) s.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, n));
+    s.hacer("turno_siguiente", {{"puesto", "Consultorio 2"}}, a(23, 9, 10));
+    s.hacer("turno_siguiente", {{"puesto", "Consultorio 2"}}, a(23, 9, 11));
+    s.hacer("turno_siguiente", {{"puesto", "Consultorio 2"}}, a(23, 9, 12));
+    CHECK(s.turno(m) == "B 3@Consultorio 2" && s.vista(m)["turno"]["porPuesto"]["Consultorio 1"] == "A 5", "el último de cada puesto");
+    CHECK(s.hacer("turno_repetir", {{"puesto", "Consultorio 1"}}, a(23, 9, 13)) && s.turno(m) == "A 5@Consultorio 1", "Consultorio 1 repite el suyo, no el del otro");
+    CHECK(s.hacer("turno_anterior", {{"puesto", "Consultorio 1"}}, a(23, 9, 14)) && s.turno(m) == "B 3@Consultorio 2" && s.datos["turno"]["cuentas"]["A"] == 4 &&
+              s.datos["turno"]["cuentas"]["B"] == 3,
+          "y deshace el suyo: la cuenta de B no se toca");
+    CHECK(s.hacer("turno_siguiente", {{"puesto", "Consultorio 2"}}, a(23, 9, 15)) && s.turno(m) == "B 4@Consultorio 2", "el próximo de Consultorio 2 no repite el 3");
+    CHECK(s.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 16)) && s.turno(m) == "A 5@Consultorio 1", "y Consultorio 1 vuelve a llamar al que deshizo");
+    CHECK(s.hacer("turno_siguiente", {{"puesto", "Consultorio 1"}}, a(23, 9, 17, 0)) && s.hacer("turno_siguiente", {{"puesto", "Consultorio 2"}}, a(23, 9, 17, 0)) &&
+              s.vista(m)["turno"]["ultimos"][0]["llamadoMs"].get<int64_t>() < s.vista(m)["turno"]["llamadoMs"].get<int64_t>(),
+          "dos llamados en el mismo instante quedan uno detrás del otro, con su instante");
 }
 
 void pantallas() {
@@ -317,7 +348,9 @@ void planilla() {
     CHECK(c.hacer("volver", json::object(), m) && c.precio("Budín", m) == "$ 2.800" && c.precio("Medialuna", m) == "$ 1.050", "y eso sí se deshace");
     CHECK(c.hacer("planilla", {{"estado", "apagado"}}, m) && p(m).is_null(), "sin planilla");
     Local n;
-    CHECK(n.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", {fila("Kiosco", "Alfajor", "$ 900")}}}, m) && n.precio("Alfajor", m) == "$ 900", "un local vacío la toma sin preguntar");
+    CHECK(n.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", {fila("Kiosco", "Alfajor", "$ 900")}}}, m) && n.precio("Alfajor", m) == "no está" &&
+              n.vista(m)["privado"]["planilla"]["porTomar"] == true && n.hacer("planilla_tomar", json::object(), m) && n.precio("Alfajor", m) == "$ 900",
+          "un lugar vacío tampoco la toma sin un sí: puede ser la planilla de otro lugar");
     Local g = cafe();
     CHECK(g.hacer("importar", {{"texto", "MEDIALUNA 1.000"}}, m) && g.datos["listas"].size() == 2 && g.precio("Medialuna", m) == "$ 1.000", "pegado sin título, es la misma Medialuna");
 }
@@ -377,6 +410,126 @@ void fechas() {
 
 } // namespace
 
+
+/// Lo que encontró la revisión adversarial (diciembre de 2026): cada caso, como se reprodujo.
+void revision() {
+    const auto m = a(23, 9, 0);
+    {   // 5. Una celda vacía en la planilla no borra el producto.
+        Local c = cafe();
+        const auto leer = [&](const json& filas, const json& sin, const Momento& x) {
+            return c.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", filas}, {"sinTomar", sin}}, x);
+        };
+        const json todas = {fila("", "Café con leche", "3200"), fila("", "Medialuna", "900"), fila("", "Tostado", "5950"), fila("", "Agua", "1800"), fila("", "Tarta", "7900")};
+        CHECK(leer(todas, json::array(), m) && c.hacer("planilla_tomar", json::object(), m) && c.precio("Tarta", m) == "$ 7.900", "planilla tomada, con Tarta");
+        CHECK(leer({todas[0], todas[1], todas[2], todas[3]}, {"Tarta"}, a(23, 9, 2)) && c.vista(m)["privado"]["planilla"]["sacados"].empty(), "Tarta sin precio no figura como sacada");
+        CHECK(c.hacer("planilla_tomar", json::object(), a(23, 9, 3)) && c.precio("Tarta", m) == "$ 7.900", "y tomar todo no la borra");
+        // Una fórmula rota en toda la columna: casi todo sale de la planilla.
+        CHECK(leer(json::array({todas[4]}), json::array(), a(23, 9, 4)), "la fórmula rota");
+        CHECK(c.vista(m)["privado"]["planilla"]["sacados"].size() == 4, "cuatro se sacarían");
+        CHECK(c.hacer("planilla_tomar", json::object(), a(23, 9, 5)) && c.precio("Medialuna", m) == "$ 900" && c.vista(m)["privado"]["planilla"]["sacados"].size() == 4,
+              "con más de tres, tomar todo cambia los precios y no saca a nadie sin nombrarlos");
+        CHECK(c.hacer("planilla_tomar", {{"sacar", true}}, a(23, 9, 6)) && c.precio("Medialuna", m) == "no está", "con el sí aparte, se van");
+    }
+    {   // 6. Un cambio de precio no borra el programado.
+        Local c = cafe();
+        CHECK(c.hacer("precio", {{"id", "Café con leche"}, {"precio", "$ 3.500"}, {"dia", "24/12"}, {"hora", "8"}}, m), "café a $ 3.500 mañana a las 8");
+        CHECK(c.hacer("precio", {{"id", "Café con leche"}, {"precio", "$ 3.150"}}, m) && c.precio("Café con leche", m) == "$ 3.150", "hoy se corrige");
+        CHECK(c.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", {fila("", "Café con leche", "3100")}}}, m) && c.hacer("planilla_tomar", json::object(), m), "entra la planilla");
+        CHECK(c.hacer("ajustar", {{"porcentaje", 5}, {"probar", true}}, m) && c.datos["prueba"]["programados"].size() == 1 && c.datos["prueba"]["programados"][0]["queda"] == true,
+              "antes de cambiar todos, se nombra el que tiene uno programado");
+        CHECK(c.hacer("ajustar_confirmar", json::object(), m) && c.precio("Café con leche", a(24, 8, 0)) == "$ 3.500", "y mañana a las 8 cambia igual");
+        CHECK(c.hacer("ajustar", {{"porcentaje", 5}, {"probar", true}}, m) && c.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", {fila("", "Café con leche", "3300")}}}, a(23, 9, 1)) &&
+                  !c.hacer("ajustar_confirmar", json::object(), a(23, 9, 2)),
+              "si entra la planilla entre probar y confirmar, se prueba de nuevo");
+    }
+    {   // 8. Deshacer busca por id y no escribe encima de otro cambio.
+        Local c = cafe();
+        CHECK(c.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", {fila("", "Medialuna", "900")}}}, m) && c.hacer("planilla_tomar", json::object(), m), "con planilla");
+        c.hacer("precio", {{"id", "Medialuna"}, {"precio", "$ 1.100"}}, m);
+        CHECK(c.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", {fila("", "Medialuna", "1200")}}}, a(23, 9, 1)) && c.precio("Medialuna", m) == "$ 1.200", "la planilla la cambia");
+        CHECK(!c.hacer("volver", json::object(), m) && c.error.find("después cambió otra cosa") != std::string::npos && c.precio("Medialuna", m) == "$ 1.200",
+              "deshacer el de la persona no la vuelve a $ 900");
+        Local e = cafe();
+        e.hacer("precio", {{"id", "Tostado"}, {"precio", "$ 6.000"}}, m);
+        e.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", {fila("Desayuno", "Budín", "2600")}}}, m);
+        e.hacer("planilla_tomar", json::object(), m);
+        e.hacer("volver", json::object(), m); // deshace la planilla: se va el budín
+        e.hacer("quitar", {{"id", e.datos["listas"][0]["items"][0]["id"]}}, m); // el café: todos suben un lugar
+        e.hacer("volver", json::object(), m);
+        CHECK(e.hacer("volver", json::object(), m) && e.precio("Tostado", m) == "$ 5.950" && e.precio("Medialuna", m) == "$ 900" && e.precio("Café con leche", m) == "$ 3.200",
+              "con los productos corridos de lugar, vuelve el que era");
+        CHECK(e.datos["listas"][0]["items"][0]["nombre"] == "Café con leche", "y cada uno en su lugar");
+    }
+    {   // 9. Quitar la única lista de una tele no la pone a mostrar todas.
+        Local c = cafe();
+        c.hacer("pantalla", {{"nombre", "Barra"}, {"listas", {"Bebidas"}}}, m);
+        c.hacer("pantalla", {{"nombre", "Mostrador"}, {"listas", {"Desayuno"}}}, m);
+        CHECK(c.hacer("quitar", {{"id", "l2"}}, m) && c.datos["pantallas"][0]["ninguna"] == true && c.vista(m)["privado"]["faltan"].dump().find("Barra") != std::string::npos,
+              "la barra queda sin lista, y se dice");
+        CHECK(c.hacer("volver", json::object(), m) && c.datos["pantallas"][0]["listas"].size() == 1 && c.datos["pantallas"][0].value("ninguna", false) == false, "deshacer la devuelve");
+        CHECK(c.hacer("quitar", {{"id", "l2"}}, m) && c.hacer("pantalla", {{"id", "Barra"}, {"listas", json::array()}}, m) && c.datos["pantallas"][0]["ninguna"] == false, "elegir «todas» es otra cosa");
+    }
+    {   // 16. Un producto en dos listas cambia en las dos.
+        Local c;
+        c.hacer("importar", {{"texto", "# Almuerzo\nAgua $ 1.800\nMilanesa $ 9.000\n# Bebidas\nAgua $ 1.800\nSoda $ 1.500"}}, m);
+        CHECK(c.hacer("importar", {{"texto", "Agua 2000"}}, m) && c.datos["listas"].size() == 2, "no aparece una lista «Carta»");
+        CHECK(c.datos["listas"][0]["items"][0]["precio"] == "$ 2.000" && c.datos["listas"][1]["items"][0]["precio"] == "$ 2.000", "cambia en las dos");
+        CHECK(c.hacer("planilla", {{"de", "h1"}, {"estado", "bien"}, {"filas", {fila("", "Agua", "2100", false)}}}, m) && c.hacer("planilla_tomar", json::object(), m) &&
+                  c.datos["listas"][0]["items"][0]["precio"] == "$ 2.100" && c.datos["listas"][1]["items"][0]["precio"] == "$ 2.100",
+              "lo mismo desde la planilla");
+    }
+    {   // 17. Un id no se repite.
+        Local c = cafe();
+        c.hacer("pantalla", {{"nombre", "Mostrador"}}, m);
+        c.hacer("pantalla", {{"nombre", "Vidriera"}}, m);
+        CHECK(c.datos["pantallas"][1]["id"] == "p2" && c.hacer("quitar", {{"id", "p2"}}, m) && c.hacer("pantalla", {{"nombre", "Consultorio"}}, m) && c.datos["pantallas"][1]["id"] == "p3",
+              "la tele nueva no toma el id de la quitada");
+        const std::string ultimo = c.datos["listas"][1]["items"].back()["id"];
+        CHECK(c.hacer("quitar", {{"id", ultimo}}, m) && c.hacer("item", {{"lista", "Bebidas"}, {"nombre", "Soda"}}, m) && c.datos["listas"][1]["items"].back()["id"] != ultimo, "ni un producto");
+    }
+    {   // 15. «Al terminar el día» es el día del local.
+        Local c;
+        c.hacer("ajustes", {{"diaEmpieza", "05:00"}}, m);
+        CHECK(c.hacer("aviso", {{"texto", "Hoy sin tarjeta"}, {"finDelDia", true}}, a(23, 21, 0)) && c.datos["avisos"][0]["hastaMs"] == a(24, 5, 0).ahoraMs, "puesto a las 21, hasta las 5");
+        CHECK(c.hacer("aviso", {{"texto", "Sin hielo"}, {"finDelDia", true}}, a(24, 0, 30)) && c.datos["avisos"][1]["hastaMs"] == a(24, 5, 0).ahoraMs, "puesto a las 0:30, también");
+        CHECK(!c.hacer("aviso", {{"id", "a1"}, {"texto", "Hoy sin tarjeta, perdón"}}, a(24, 6, 0)) && c.error.find("ya terminó") != std::string::npos, "corregir uno vencido dice qué pasa");
+    }
+    {   // 22. Una fecha que no existe, escrita como sea.
+        Local c = cafe();
+        CHECK(!c.hacer("precio", {{"id", "Medialuna"}, {"precio", "$ 1"}, {"dia", "2027-02-31"}}, m) && !c.hacer("aviso", {{"texto", "x"}, {"hastaDia", "2027-02-29"}}, m) &&
+                  c.hacer("aviso", {{"texto", "x"}, {"hastaDia", "2028-02-29"}}, m),
+              "el 31 de febrero no; el 29 de febrero, solo en un año bisiesto");
+    }
+    {   // 21. El día que cambia la hora (Madrid, último domingo de marzo y de octubre).
+        const auto madrid = [](const std::string& dia, int hora, int minuto, int64_t largoDelDia) {
+            Momento x;
+            static constexpr int64_t cero = 1'900'000'000'000LL;
+            const std::string siguiente = dia == "2027-03-28" ? "2027-03-29" : "2027-11-01";
+            x.medianoche = [dia, siguiente, largoDelDia](const std::string& d) {
+                if (d == dia) return cero;
+                if (d < dia) return cero - DIA;
+                return cero + largoDelDia + (d == siguiente ? 0 : DIA);
+            };
+            x.dia = dia;
+            char h[8];
+            std::snprintf(h, sizeof h, "%02d:%02d", hora, minuto);
+            x.hora = h;
+            x.ahoraMs = cero + (hora * 60 + minuto) * M + (hora >= 3 ? largoDelDia - DIA : 0);
+            x.diaSemana = 7;
+            return x;
+        };
+        for (const auto& [dia, largo] : {std::pair{std::string("2027-03-28"), DIA - 60 * M}, std::pair{std::string("2027-10-31"), DIA + 60 * M}}) {
+            Local c = cafe();
+            const Momento x = madrid(dia, 1, 0, largo);
+            CHECK(c.hacer("precio", {{"id", "Medialuna"}, {"precio", "$ 1.000"}, {"hora", "8"}}, x), "programado para las 8");
+            const int64_t ocho = c.datos["listas"][0]["items"][1]["proximo"]["desdeMs"];
+            CHECK(ocho == madrid(dia, 8, 0, largo).ahoraMs, "a las 8 del reloj de ese día, no a las 7 ni a las 9");
+            CHECK(c.hacer("agotado", {{"id", "Tostado"}}, madrid(dia, 10, 0, largo)) && c.datos["listas"][0]["items"][3]["agotadoHastaMs"] == 1'900'000'000'000LL + largo + 5 * 60 * M,
+                  "lo agotado vuelve a las 5 del día siguiente");
+        }
+    }
+}
+
 int main() {
     precios();
     pegado();
@@ -391,6 +544,7 @@ int main() {
     planilla();
     teles();
     fechas();
+    revision();
     std::printf(g_fallos == 0 ? "OK\n" : "%d fallos\n", g_fallos);
     return g_fallos == 0 ? 0 : 1;
 }
