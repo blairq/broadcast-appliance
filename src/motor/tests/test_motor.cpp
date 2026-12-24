@@ -318,7 +318,7 @@ int main() {
     v.reset();
     // Un micrófono de verdad (si la máquina tiene uno): sin su reloj propio, osxaudiosrc
     // daba todos los bloques con PTS 0 y la edad crecía un segundo por segundo.
-    if (hayFabrica("osxaudiosrc")) {
+    if (hayFabrica("osxaudiosrc") && std::getenv("BA_SIN_MICROFONO") == nullptr) { // BA_SIN_MICROFONO=1: sin abrir el de verdad
         auto mic = std::make_unique<Entrada>(reloj, lienzo, "mic", json{{"pipeline", ""}, {"pipeline_audio", "osxaudiosrc"}, {"audio", true}}); // como la app (InputSpecs::audioInputSpec)
         banco.entradas.push_back(mic.get());
         banco.correr(2500);
