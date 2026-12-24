@@ -10036,7 +10036,12 @@ Bennett, Thomas
 <context>
     <name>ClaseCierre</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseCierre.qml" line="+98"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseCierre.qml" line="+92"/>
+        <source>Tiene caras a la vista, por lo menos en una parte: es para la escuela, no para subirlo.</source>
+        <translation>It has faces in view, at least in part of it: it is for the school, not for uploading.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Para el que faltó</source>
         <translation>For whoever missed it</translation>
     </message>
@@ -10143,11 +10148,6 @@ Bennett, Thomas
         <location line="+1"/>
         <source>Tiene las caras tapadas.</source>
         <translation>Faces are covered in it.</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Tiene las caras a la vista: es para la escuela, no para subirlo.</source>
-        <translation>Faces are visible in it: it is for the school, not for uploading.</translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
@@ -10354,7 +10354,7 @@ Bennett, Thomas
 <context>
     <name>ClaseEnCasa</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseEnCasa.qml" line="+54"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseEnCasa.qml" line="+67"/>
         <source>%1 espera</source>
         <translation>%1 is waiting</translation>
     </message>
@@ -10384,9 +10384,14 @@ Bennett, Thomas
         <translation>✋ %1</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>sin reconocer</source>
+        <translation>not recognized</translation>
+    </message>
+    <message>
         <location line="+0"/>
-        <source>✋ %1 · no se muestra</source>
-        <translation>✋ %1 · not shown</translation>
+        <source>no se muestra</source>
+        <translation>not shown</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -10404,7 +10409,7 @@ Bennett, Thomas
         <translation>Voice only, no picture</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+44"/>
         <source>Todavía no entró nadie. Pasales el enlace de la clase: entran desde el navegador, sin instalar nada.</source>
         <translation>Nobody has joined yet. Send them the class link: they join from the browser, without installing anything.</translation>
     </message>
@@ -10429,7 +10434,7 @@ Bennett, Thomas
         <translation>Let them join from home</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+5"/>
         <source>Copiar el enlace para entrar con cámara</source>
         <translation>Copy the link to join with camera</translation>
     </message>
@@ -10607,12 +10612,12 @@ Bennett, Thomas
         </translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+3"/>
         <source>Cerrar y ver (contestaron %1)</source>
         <translation>Close and see (%1 answered)</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+27"/>
         <source>No contestó nadie. Se contesta en la página de la clase: mostrales el código con «En la pantalla del aula».</source>
         <translation>Nobody answered. They answer on the class page: show them the code with &quot;On the classroom screen&quot;.</translation>
     </message>
@@ -10884,14 +10889,24 @@ Bennett, Thomas
 <context>
     <name>ClasePermiso</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/ClasePermiso.qml" line="+25"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClasePermiso.qml" line="+35"/>
         <source>Las familias autorizaron que esta clase salga en vivo</source>
         <translation>The families authorized this class to go live</translation>
     </message>
     <message>
+        <location line="-2"/>
+        <source>Las familias saben que la clase se graba</source>
+        <translation>The families know the class is recorded</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La grabación queda en esta computadora. Sin esto no se graba.</source>
+        <translation>The recording stays on this computer. Without this, nothing is recorded.</translation>
+    </message>
+    <message>
         <location line="+2"/>
-        <source>Es el permiso escrito que guarda la escuela. Mientras esto esté apagado, la clase no sale en vivo: se puede grabar igual y queda en esta computadora.</source>
-        <translation>This is the written permission the school keeps. While this is off, the class does not go live: you can still record it, and it stays on this computer.</translation>
+        <source>Es el permiso escrito que guarda la escuela. Mientras esto esté apagado, la clase no sale en vivo.</source>
+        <translation>It is the written permission the school keeps. While this is off, the class does not go live.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -26980,7 +26995,7 @@ Benjamin Archer</translation>
 <context>
     <name>Maestros</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+314"/>
+        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+323"/>
         <source>Recreo</source>
         <translation>Playground</translation>
     </message>
@@ -27144,22 +27159,12 @@ Benjamin Archer</translation>
         <translation>If you stream</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Solo si la clase sale por YouTube. Mirá cómo se ve afuera y elegí si se tapan las caras de los chicos.</source>
-        <translation>Only if the class goes out on YouTube. See what viewers get and choose whether the children&apos;s faces are covered.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Ocultar rostros</source>
         <translation>Hide faces</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Antes de transmitir</source>
-        <translation>Before you stream</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Los que entran desde su casa con su nombre se marcan solos. A los del aula, con un toque.</source>
         <translation>Students who join from home with their name are marked by themselves. The ones in the room, with one tap.</translation>
     </message>
@@ -27189,7 +27194,7 @@ Benjamin Archer</translation>
         <translation>Sound</translation>
     </message>
     <message>
-        <location line="-331"/>
+        <location line="-340"/>
         <source>La clase se está grabando en esta computadora</source>
         <translation>The class is being recorded on this computer</translation>
     </message>
@@ -27264,9 +27269,14 @@ Benjamin Archer</translation>
         <translation>Link to join with camera copied. Send it to whoever dropped out or cannot find the button.</translation>
     </message>
     <message>
-        <location line="+108"/>
+        <location line="+113"/>
         <source>%1 no se muestra. Le pedimos que apague la cámara: tocá de nuevo cuando esté apagada.</source>
         <translation>%1 is not to be shown. We asked them to turn off the camera: tap again when it is off.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 no está en la lista. Decí quién es en «Asistencia», o tocá de nuevo cuando apague la cámara: sale solo la voz.</source>
+        <translation>%1 is not on the list. Say who they are in &quot;Attendance&quot;, or tap again once they turn the camera off: only their voice goes out.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -27332,7 +27342,7 @@ Benjamin Archer</translation>
         <translation>The scene &quot;Classroom screen&quot; was added. Tap again to show it.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+31"/>
         <source>Cualquiera va a poder ver a tus alumnos, y también encontrar el video buscando.</source>
         <translation>Anyone will be able to see your students, and also find the video by searching.</translation>
     </message>
@@ -27350,6 +27360,11 @@ Benjamin Archer</translation>
         <location line="+2"/>
         <source>Falta confirmar en «Si transmitís» que las familias autorizaron que la clase salga en vivo.</source>
         <translation>You still need to confirm in &quot;If you stream&quot; that the families authorized the class to go live.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Falta confirmar en «Si transmitís» que las familias saben que la clase se graba.</source>
+        <translation>You still need to confirm in &quot;If you stream&quot; that the families know the class is recorded.</translation>
     </message>
     <message>
         <location line="+34"/>
@@ -27398,7 +27413,17 @@ Benjamin Archer</translation>
         <translation>Is everything ready?</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+5"/>
+        <source>Si la clase se graba o sale por YouTube. Confirmá los permisos, mirá cómo se ve afuera y elegí si se tapan las caras de los chicos.</source>
+        <translation>If the class is recorded or goes out on YouTube. Confirm the permissions, see what viewers get and choose whether the children&apos;s faces are covered.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Los permisos</source>
+        <translation>Permissions</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Terminá la clase y mandá lo que haga falta. Lo demás ya quedó guardado.</source>
         <translation>End the class and send whatever is needed. Everything else is already saved.</translation>
     </message>
@@ -44622,7 +44647,7 @@ Front, side, with and without glasses: that&apos;s how they get recognized on th
 <context>
     <name>PersonasViewModel</name>
     <message>
-        <location filename="../src/app/ui/PersonasViewModel.cpp" line="+104"/>
+        <location filename="../src/app/ui/PersonasViewModel.cpp" line="+106"/>
         <source>Este equipo se compiló sin reconocimiento de rostros. Para activarlo: `make deps-rostros` y volver a compilar.</source>
         <translation>This device was built without face recognition. To enable it: `make deps-rostros` and rebuild.</translation>
     </message>
@@ -44647,7 +44672,7 @@ Front, side, with and without glasses: that&apos;s how they get recognized on th
         <translation>People recognition is turned off on this computer (Configuration → Modules).</translation>
     </message>
     <message>
-        <location line="+169"/>
+        <location line="+178"/>
         <location line="+22"/>
         <location line="+32"/>
         <source>La foto no se pudo leer.</source>
@@ -50324,7 +50349,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
 <context>
     <name>Rostros</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+25"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+30"/>
         <source>Las caras se ven en la transmisión.</source>
         <translation>Faces are visible in the stream.</translation>
     </message>
@@ -50345,6 +50370,21 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <location line="+0"/>
         <source>Prendido. Ahora no se encuentra ninguna cara.</source>
         <translation>On. No face found right now.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sin tapar: %1.</source>
+        <translation>Uncovered: %1.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No se tapa: %1.</source>
+        <translation>Not covered: %1.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Está en «Solo a los chicos», que a veces deja ver a uno.</source>
+        <translation>It is on &quot;Only the children&quot;, which sometimes lets one be seen.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -50369,11 +50409,12 @@ Try lowering the level, removing the module or clearing the search. The files ar
     <message>
         <location line="+0"/>
         <location line="+3"/>
+        <location line="+16"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-17"/>
         <source>¿Mostrar las caras?</source>
         <translation>Show the faces?</translation>
     </message>
@@ -50388,22 +50429,102 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Show</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+14"/>
+        <source>¿Borrar estas caras?</source>
+        <translation>Delete these faces?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se borran de esta computadora la ficha, la foto y la cara de: %1. También dejan de reconocerse en Personas.</source>
+        <translation>The record, the photo and the face of these people are deleted from this computer: %1. They also stop being recognized in People.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Borrar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <location line="+44"/>
         <source>Tapar las caras en la transmisión</source>
         <translation>Cover the faces in the stream</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+4"/>
         <source>Afuera se ve todo tapado hasta que vuelva a mirar.</source>
         <translation>Viewers see everything covered until it can check the picture again.</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+1"/>
+        <source>Se tapa a todos: %1</source>
+        <translation>Everyone is covered: %1</translation>
+    </message>
+    <message>
+        <location line="+26"/>
         <source>Así se ve afuera</source>
         <translation>This is what viewers see</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+16"/>
+        <source>A quién tapar</source>
+        <translation>Who to cover</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A todos</source>
+        <translation>Everyone</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Solo a los chicos</source>
+        <translation>Only the children</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>No es confiable para proteger a un chico: la edad se calcula por la cara y a veces deja ver a uno. También tapa a muchos adultos. Si alguno no tiene permiso, elegí «A todos».</source>
+        <translation>Not reliable for protecting a child: age is worked out from the face, and sometimes one is left in view. It also covers many adults. If any child has no permission, choose &quot;Everyone&quot;.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Personas que no se tapan</source>
+        <translation>People who stay uncovered</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se las deja ver cuando se las reconoce de frente, cerca y sin dudas. Si no, se tapan.</source>
+        <translation>They are left in view when recognized from the front, up close and beyond doubt. Otherwise they are covered.</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Nombre</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Nombre de la persona que no se tapa</source>
+        <translation>Name of the person who stays uncovered</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Cámara donde está sola</source>
+        <translation>Camera where they are alone</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Tomar su cara</source>
+        <translation>Take their face</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Tiene que estar sola en esa cámara. Tomala dos o tres veces, con la cara un poco girada. Las caras quedan solo en esta computadora.</source>
+        <translation>They must be alone on that camera. Take it two or three times, with the face slightly turned. The faces stay only on this computer.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Borrar estas caras de la computadora</source>
+        <translation>Delete these faces from the computer</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Cámaras que no se tapan</source>
         <translation>Cameras that stay uncovered</translation>
     </message>
@@ -50413,7 +50534,8 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Tap only the ones that never show anyone without permission.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-42"/>
+        <location line="+52"/>
         <source>%1: no se tapa</source>
         <translation>%1: not covered</translation>
     </message>
@@ -50443,7 +50565,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>For a room seen from the back. It makes the computer work harder.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
         <source>Ayuda, pero no es infalible: se le puede escapar una cara lejana, de costado o con poca luz. Miralo acá antes de salir y no dejes de pedir los permisos. Las pantallas de la sala y los que entran por el enlace ven todo sin tapar.</source>
         <translation>It helps, but it is not infallible: it can miss a face that is far away, turned sideways or in low light. Check it here before going live, and still ask for permission. The screens in the room and the people who join by link see everything uncovered.</translation>
     </message>
@@ -82977,8 +83099,8 @@ Empty values leave no dangling separators: “{nombre} — {cargo}” with no ti
     </message>
     <message>
         <location line="+1"/>
-        <source>Cómo se marca: recuadro, esquinas, relleno (translúcido), tapar (color sólido) o pixelar; tapar y pixelar sirven para no mostrar una cara.</source>
-        <translation>How it&apos;s marked: box, corners, fill (translucent), cover (solid color) or pixelate; cover and pixelate hide a face.</translation>
+        <source>Cómo se marca: recuadro, esquinas, relleno (translúcido), tapar (color sólido) o pixelar. Tapar y pixelar no demoran la imagen, así que una cara puede verse un instante: para lo que se transmite, usá «Ocultar rostros».</source>
+        <translation>How it is marked: box, corners, fill (translucent), cover (solid colour) or pixelate. Cover and pixelate do not delay the picture, so a face can be seen for an instant: for what is streamed, use &quot;Hide faces&quot;.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -83485,8 +83607,8 @@ Empty values leave no dangling separators: “{nombre} — {cargo}” with no ti
     </message>
     <message>
         <location line="+5"/>
-        <source>Encuentra, sigue y reconoce caras (elemento barostros): mira la toma entera de la cámara, sin demorar la imagen. Con «marcar», un overlay sobre cada cara (recuadro, esquinas, relleno, tapar o pixelar) con un texto ({nombre}, {cargo}, {id}, {confianza}). Publica las caras en cada cuadro (metas de región de GStreamer) y en eventos «ba/rostros» para el resto de la cadena; Personas y el seguimiento del PTZ la usan.</source>
-        <translation>Finds, tracks and recognizes faces (barostros element): looks at the camera&apos;s whole shot without delaying the image. With “marcar”, an overlay on each face (box, corners, fill, cover or pixelate) with a text ({nombre}, {cargo}, {id}, {confianza}). Publishes the faces on each frame (GStreamer region metas) and in “ba/rostros” events for the rest of the chain; People and PTZ tracking use it.</translation>
+        <source>Encuentra, sigue y reconoce caras (elemento barostros): mira la toma entera de la cámara, sin demorar la imagen. Con «marcar», un overlay sobre cada cara (recuadro, esquinas, relleno, tapar o pixelar; para no mostrar caras en lo que se transmite, mejor «Ocultar rostros», que espera a mirar antes de mostrar) con un texto ({nombre}, {cargo}, {id}, {confianza}). Publica las caras en cada cuadro (metas de región de GStreamer) y en eventos «ba/rostros» para el resto de la cadena; Personas y el seguimiento del PTZ la usan.</source>
+        <translation>Finds, follows and recognizes faces (barostros element): it looks at the whole camera shot, without delaying the picture. With &quot;marcar&quot;, an overlay on each face (box, corners, fill, cover or pixelate; to keep faces out of what is streamed, better &quot;Hide faces&quot;, which waits until it has looked before showing) with a text ({nombre}, {cargo}, {id}, {confianza}). It publishes the faces on every frame (GStreamer region metas) and in &quot;ba/rostros&quot; events for the rest of the chain; People and PTZ tracking use it.</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -107712,16 +107834,16 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
     </message>
     <message>
         <location line="+3"/>
-        <source>Tapa todas las caras en lo que se transmite, por todas las salidas a la vez (YouTube, Twitch, la vertical): para cuando hay chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.</source>
-        <translation type="unfinished"></translation>
+        <source>Tapa las caras en lo que se transmite, por todas las salidas a la vez (YouTube, Twitch, la vertical): para cuando hay chicos o gente que no dio permiso. Se analiza en esta computadora. `modo`: «tapar»; «listo» (no tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.</source>
+        <translation>Covers the faces in what is streamed, on every output at once (YouTube, Twitch, the vertical one): for when there are children or people who gave no permission. It is analysed on this computer. `modo`: &quot;tapar&quot; covers; &quot;listo&quot; does not cover but keeps looking, so switching to &quot;tapar&quot; goes out covered from the first frame, without a cut; &quot;apagado&quot; is off. With no arguments it says how it is going. It is not infallible: it can miss a face that is very far away, in the dark or half hidden. Say so to whoever asks for it.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>La grabación queda limpia salvo `grabacion: true` (rige desde la próxima). `ver`: las fuentes que no se tapan, por ejemplo la cámara de quien da la clase; si otra cámara va encima, ahí se tapa. `detalle: 2` también busca caras lejanas y usa unas cuatro veces más procesador. Si el detector falla o no llega a tiempo, tapa el cuadro ENTERO: `ahora.estado` «entero» con el `motivo`. Si ya se transmite sin estar «listo», la transmisión se corta y vuelve tapada en unos segundos. Vale para todas las salidas, también las que se creen después; `salida` solo elige de cuál se informa `ahora`, y `salidas` trae las demás. Mientras tapa no sale lo que no se puede tapar: la señal limpia a la red ni subir una grabación sin tapar. No tapa el programa en la computadora, las pantallas de la sala ni lo que ven los que entraron por el enlace.</source>
-        <translation type="unfinished"></translation>
+        <source>`quienes`: «todos» (de fábrica) o «chicos», que deja ver a los adultos. Ese modo se equivoca: a veces deja ver a un chico. Si hay chicos sin permiso, usá «todos», y decilo. `personas`: ids de `rostro_listar` que no se tapan cuando se las reconoce sin dudas; ante la duda se tapan. `ahora.a_la_vista`: cuántas se están dejando ver. `ahora.aviso`: por qué no se puede hacer lo elegido (entonces se tapa a todos). La grabación queda limpia salvo `grabacion: true` (rige desde la próxima). `ver`: las fuentes que no se tapan, por ejemplo la cámara de quien da la clase; si otra cámara va encima, ahí se tapa. `detalle: 2` también busca caras lejanas y usa unas cuatro veces más procesador. Si el detector falla o no llega a tiempo, tapa el cuadro ENTERO: `ahora.estado` «entero» con el `motivo`. Si ya se transmite sin estar «listo», la transmisión se corta y vuelve tapada en unos segundos. Vale para todas las salidas, también las que se creen después; `salida` solo elige de cuál se informa `ahora`, y `salidas` trae las demás. Mientras tapa no sale lo que no se puede tapar: la señal limpia a la red ni subir una grabación sin tapar. No tapa el programa en la computadora, las pantallas de la sala ni lo que ven los que entraron por el enlace.</source>
+        <translation>`quienes`: &quot;todos&quot; (everyone, the default) or &quot;chicos&quot; (children), which leaves adults in view. That mode makes mistakes: sometimes it leaves a child in view. If there are children without permission, use &quot;todos&quot;, and say so. `personas`: ids from `rostro_listar` that stay uncovered when recognized beyond doubt; when in doubt they are covered. `ahora.a_la_vista`: how many are being left in view. `ahora.aviso`: why the choice cannot be honoured (then everyone is covered). The recording stays clean unless `grabacion: true` (from the next one). `ver`: the sources that stay uncovered, for example the camera of whoever teaches; if another camera goes on top, that part is covered. `detalle: 2` also looks for distant faces and uses about four times more processor. If the detector fails or is too slow, the WHOLE frame is covered: `ahora.estado` &quot;entero&quot; with the `motivo`. If it is already streaming without being &quot;listo&quot;, the stream stops and comes back covered in a few seconds. It applies to every output, including ones created later; `salida` only picks which one `ahora` reports on, and `salidas` brings the others. While it covers, nothing that cannot be covered goes out: neither the clean feed to the network nor the upload of an uncovered recording. It does not cover the program on the computer, the screens in the room or what people who join by link see.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+19"/>
         <source>#RRGGBB</source>
         <translation type="unfinished">#RRGGBB</translation>
     </message>
@@ -115869,7 +115991,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+29"/>
         <location filename="../src/motor/Composicion.cpp" line="+1634"/>
-        <location filename="../src/motor/Cuidado.cpp" line="+123"/>
+        <location filename="../src/motor/Cuidado.cpp" line="+124"/>
         <location filename="../src/motor/Entrada.cpp" line="+1823"/>
         <location line="+227"/>
         <location filename="../src/motor/Mezcla.cpp" line="+451"/>
@@ -117212,6 +117334,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+1"/>
+        <source>la computadora no llega a reconocer a tiempo</source>
+        <translation>the computer cannot recognize in time</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>está arrancando</source>
         <translation>it is starting</translation>
     </message>
@@ -117353,8 +117480,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+20"/>
         <location filename="../src/app/oficio/Agenda.cpp" line="+166"/>
         <location line="+611"/>
-        <location filename="../src/app/oficio/Clase.cpp" line="+149"/>
-        <location line="+102"/>
+        <location filename="../src/app/oficio/Clase.cpp" line="+150"/>
+        <location line="+106"/>
         <location line="+13"/>
         <location filename="../src/app/oficio/Programa.cpp" line="+146"/>
         <location line="+3"/>
@@ -117996,7 +118123,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Write the time like this: 15:30.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Clase.cpp" line="-94"/>
+        <location filename="../src/app/oficio/Clase.cpp" line="-98"/>
         <source>Ya estás en el primero.</source>
         <translation>You&apos;re already on the first one.</translation>
     </message>
@@ -118840,7 +118967,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>There are no segments left in the plan.</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+71"/>
         <source>Escribí la consigna.</source>
         <translation>Write the assignment.</translation>
     </message>
@@ -124138,7 +124265,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+140"/>
         <location line="+125"/>
         <location line="+106"/>
-        <location filename="../src/app/emision/SalidasConfig.cpp" line="+205"/>
+        <location filename="../src/app/emision/SalidasConfig.cpp" line="+215"/>
         <location line="+9"/>
         <source>no hay una salida «%1»</source>
         <translation>there&apos;s no output “%1”</translation>
@@ -124226,7 +124353,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>there is no destination “%1”</translation>
     </message>
     <message>
-        <location filename="../src/app/arranque/ServicioSalidas.cpp" line="+44"/>
+        <location filename="../src/app/arranque/ServicioSalidas.cpp" line="+66"/>
         <source>la salida «%1» no arrancó: %2</source>
         <translation>output “%1” didn&apos;t start: %2</translation>
     </message>
@@ -124261,7 +124388,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>recording of output “%1”: stopping (requested)</translation>
     </message>
     <message>
-        <location filename="../src/app/emision/SalidasConfig.cpp" line="-174"/>
+        <location filename="../src/app/emision/SalidasConfig.cpp" line="-184"/>
         <source>falta el id de la salida</source>
         <translation>the output id is missing</translation>
     </message>
@@ -124276,7 +124403,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>the output id uses letters, numbers, “-” and “_”</translation>
     </message>
     <message>
-        <location line="+108"/>
+        <location line="+113"/>
         <source>`cuidado` va como objeto</source>
         <translation>`cuidado` must be an object</translation>
     </message>
@@ -124284,6 +124411,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+10"/>
         <source>`modo`: apagado, listo o tapar</source>
         <translation>`modo`: apagado, listo or tapar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>`quienes`: todos o chicos</source>
+        <translation>`quienes`: todos or chicos</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -124301,9 +124433,14 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>`detalle`: 1 or 2</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+11"/>
         <source>`ver`: la lista de las fuentes que no se tapan</source>
         <translation>`ver`: the list of sources that stay uncovered</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>`personas`: la lista de las personas que no se tapan</source>
+        <translation>`personas`: the list of people who stay uncovered</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -124321,8 +124458,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>the default output can&apos;t be deleted</translation>
     </message>
     <message>
-        <location line="-39"/>
-        <location line="+53"/>
+        <location line="-43"/>
+        <location line="+57"/>
         <source>`color`: #RRGGBB</source>
         <translation>`color`: #RRGGBB</translation>
     </message>

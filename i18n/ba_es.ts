@@ -415,7 +415,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+122"/>
+        <location line="+123"/>
         <source>%n min</source>
         <translation>
             <numerusform>%n min</numerusform>
@@ -954,7 +954,7 @@
 <context>
     <name>Maestros</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+249"/>
+        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+254"/>
         <source>Quedan %n min</source>
         <translation>
             <numerusform>Queda %n min</numerusform>
@@ -1726,7 +1726,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>Rostros</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+27"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+32"/>
         <source>Tapando %n cara.</source>
         <translation>
             <numerusform>Tapando %n cara.</numerusform>
