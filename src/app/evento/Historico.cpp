@@ -15,6 +15,7 @@
 
 #include "comun/Tramos.hpp"
 #include "evento/Bitacora.hpp"
+#include "evento/CierreEvento.hpp"
 
 namespace ba::evento {
 
@@ -351,17 +352,29 @@ std::string Historico::exportar(const fs::path& evento, const fs::path& objetos,
         if (e2) return ba::i18n::llenar(ba::i18n::traducir("evento", "no se pudo copiar %1: %2"), {r, e2.message()});
     }
     // Lo que nombran las fotos de configuración, para que se lean sin Eventos/.objetos.
-    std::set<std::string> shas;
+    std::map<std::string, std::set<std::string>> shas; // cada contenido, con los archivos de Config/ que lo tienen
     for (const char* f : {"inicio.json", "cierre.json", "ultima.json"}) {
         std::ifstream in(evento / "config" / f, std::ios::binary);
         const json j = in ? json::parse(in, nullptr, false) : json();
         if (!j.is_object()) continue;
         const json archivos = j.value("archivos", json::object()); // no .items() de un temporal
-        for (const auto& [k, v] : archivos.items()) shas.insert(v.value("sha", std::string()));
+        for (const auto& [k, v] : archivos.items()) shas[v.value("sha", std::string())].insert(k);
     }
-    for (const std::string& s : shas) {
+    for (const auto& [s, nombres] : shas) {
         if (s.empty()) continue;
         fs::create_directories(dst / "config" / "objetos", ec);
+        // La copia se entrega: lo de una sesión reservada no va (sí queda en la computadora).
+        const auto cerrado = std::find_if(nombres.begin(), nombres.end(), CierreEvento::tieneReservado);
+        if (cerrado != nombres.end()) {
+            std::ifstream in(objetos / (s + ".json"), std::ios::binary);
+            json j = in ? json::parse(in, nullptr, false) : json();
+            if (!j.is_object() || j.contains("_texto")) continue; // no se puede revisar: no se entrega
+            j = CierreEvento::sinReservado(*cerrado, std::move(j));
+            if (!ba::persist::escribir(dst / "config" / "objetos" / (s + ".json"),
+                                       j.dump(1, '\t', false, nlohmann::json::error_handler_t::replace)))
+                return ba::i18n::llenar(ba::i18n::traducir("evento", "no se pudo copiar %1: %2"), {*cerrado, "config/objetos"});
+            continue;
+        }
         std::error_code e2;
         fs::copy_file(objetos / (s + ".json"), dst / "config" / "objetos" / (s + ".json"), fs::copy_options::skip_existing, e2);
     }

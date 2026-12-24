@@ -376,12 +376,17 @@ ApplicationWindow {
             }
             // Corta el sonido de estas alarmas (sus disparadores quedan silenciados: la
             // franja sigue hasta Reconocer). Apretado otra vez, les devuelve el sonido.
+            // Rellenos: el velo de siempre no se lee sobre el rojo.
             GlassButton {
-                compact: true
+                compact: true; active: true; activeColor: Theme.sobre(Theme.live)
                 text: Studio.alarmas.criticasSilenciadas ? qsTr("🔇 Silenciada") : qsTr("Silenciar")
                 onClicked: Studio.alarmas.silenciarCriticas(!Studio.alarmas.criticasSilenciadas)
             }
-            GlassButton { compact: true; text: qsTr("Reconocer (R)"); onClicked: Studio.alarmas.reconocer(0) }
+            GlassButton {
+                compact: true; active: true; activeColor: Theme.sobre(Theme.live)
+                text: qsTr("Reconocer (R)")
+                onClicked: Studio.alarmas.reconocer(0)
+            }
         }
     }
     Shortcut {

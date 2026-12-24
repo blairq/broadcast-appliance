@@ -57,6 +57,8 @@ class OficioViewModel : public QObject {
         std::function<std::filesystem::path()> carpetaEvento;
         std::function<void(const std::string& titulo, const std::string& texto)> prompter;
         std::function<void(const std::string& escena)> escena; ///< la saca al aire
+        /// ¿Esa escena existe? ¿Muestra alguna cámara? Sin esto, se supone que sí a las dos.
+        std::function<bool(const std::string& escena)> hayEscena, seVeGente;
         RotuladorViewModel* rotulador = nullptr;
     };
     explicit OficioViewModel(Partes partes, QObject* parent = nullptr);

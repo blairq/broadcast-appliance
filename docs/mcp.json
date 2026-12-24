@@ -1279,6 +1279,7 @@
       "laminas",
       "linea",
       "medios",
+      "microfonos",
       "oficio",
       "operador",
       "oradores",
@@ -22848,7 +22849,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 66
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "microfonos_conectar",
@@ -22889,7 +22892,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 44
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "microfonos_estado",
@@ -22913,7 +22918,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 32
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "microfonos_palabra",
@@ -22954,7 +22961,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 126
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "cambia quién tiene la palabra: su nombre y su cámara salen en pantalla"
@@ -22991,7 +23000,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 108
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "microfonos_seguir",
@@ -23030,7 +23041,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 92
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "hace que un micrófono que se abre en la sala cambie la cámara y el nombre que se ven"

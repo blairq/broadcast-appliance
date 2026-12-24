@@ -335,6 +335,7 @@ void poderes_y_pesos() {
     CHECK(v.actualizarHabilitados(a.habilitados, 10, a.podianPeso, 4, Votacion::pesoDe(43.3)), "se actualiza abierta");
     CHECK(std::string(Votacion::codigoDeMotivo(v.votar("tel-beto", "BETO22", 0))) == "representado",
           "por Beto ya se votó: no vota dos veces");
+    CHECK(v.conoce("BETO22") && !v.conoce("NADIE2") && !v.conoce(""), "su código es de alguien: no cuenta como un intento de adivinar");
     CHECK(v.votar("tel-elsa", "ELSA22", 0).empty(), "la que llegó tarde vota");
     CHECK(!v.votar("tel-dino", "DINO22", 0).empty(), "el que se fue sin votar, no");
     CHECK(v.estado()["votaron"] == 4 && v.estado()["faltanVotar"].empty(), "cuatro votos, no falta nadie");

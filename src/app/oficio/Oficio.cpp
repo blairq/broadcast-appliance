@@ -72,37 +72,41 @@ const Mesa::Paso* Mesa::ultimo() const {
     return it != pasos_.rend() ? &*it : nullptr;
 }
 
+json Mesa::sinElUltimo(std::vector<Paso>::const_iterator cual) const {
+    json despues = d_;
+    for (auto it = pasos_.end(); --it != cual;) despues = despues.patch(it->vuelta);
+    return *sinEsePaso(d_, despues.patch(cual->vuelta), despues, true);
+}
+
 bool Mesa::puedeDeshacer(const Momento& m) const {
-    if (ultimo() == nullptr) return false;
-    if (o_->noVuelve == nullptr) return true;
-    json antes = d_;
-    for (auto it = pasos_.rbegin(); it != pasos_.rend(); ++it) {
-        antes = antes.patch(it->vuelta);
-        if (!it->solo) break;
-    }
-    return noVuelve(antes, m).empty();
+    const Paso* u = ultimo();
+    if (u == nullptr) return false;
+    return o_->noVuelve == nullptr || noVuelve(sinElUltimo(pasos_.begin() + (u - pasos_.data())), m).empty();
 }
 
 std::string Mesa::deshacer(int id, const Momento& m) {
     const Paso* u = ultimo();
     if (u == nullptr) return ba::i18n::traducir("oficio", "No hay nada para deshacer.");
-    const bool elUltimo = id <= 0 || id == u->id;
-    const auto cual = std::find_if(pasos_.begin(), pasos_.end(), [&](const Paso& p) { return !p.solo && p.id == (elUltimo ? u->id : id); });
+    const auto cual = std::find_if(pasos_.begin(), pasos_.end(), [&](const Paso& p) { return !p.solo && p.id == (id <= 0 ? u->id : id); });
     if (cual == pasos_.end()) return ba::i18n::traducir("oficio", "Eso ya no se puede deshacer.");
+    if (cual->id == u->id) {
+        // Lo que vino después lo hizo la ventana sola: queda, salvo lo que le puso a esto mismo.
+        json queda = sinElUltimo(cual);
+        if (const std::string e = noVuelve(queda, m); !e.empty()) return e;
+        json antes = d_;
+        for (auto it = pasos_.end(); it != cual;) antes = antes.patch((--it)->vuelta);
+        pasos_.erase(cual, pasos_.end());
+        d_ = std::move(queda);
+        if (d_ != antes) anotar({siguiente_++, {}, {}, m.ahoraMs, json::diff(d_, antes), true});
+        return {};
+    }
     // De ahora para atrás, hasta el documento que dejó ese paso.
     std::vector<json> estados{d_}; // el de ahora, el de un paso antes…
     for (auto it = pasos_.end(); it != cual;)
         estados.push_back(estados.back().patch((--it)->vuelta));
     const json &antes = estados.back(), &despues = estados[estados.size() - 2];
     std::optional<json> queda = sinEsePaso(d_, antes, despues);
-    if (!queda) {
-        if (!elUltimo) return ba::i18n::traducir("oficio", "Después cambiaste algo de lo mismo: deshacé primero eso.");
-        if (const std::string e = noVuelve(antes, m); !e.empty()) return e;
-        // Lo único que se hizo después lo hizo la ventana sola: se va con eso.
-        d_ = json(antes);
-        pasos_.erase(cual, pasos_.end());
-        return {};
-    }
+    if (!queda) return ba::i18n::traducir("oficio", "Después cambiaste algo de lo mismo: deshacé primero eso.");
     if (const std::string e = noVuelve(*queda, m); !e.empty()) return e;
     // Los pasos que siguen, contados desde un documento sin ese: si alguno no se puede contar así, se
     // olvida lo de más atrás.

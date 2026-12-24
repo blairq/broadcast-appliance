@@ -12763,7 +12763,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>Configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="+605"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="+606"/>
         <source>ya hay un evento «%1»</source>
         <translation>there&apos;s already an event “%1”</translation>
     </message>
@@ -18948,7 +18948,7 @@ Turn it on from the Log.</translation>
         <translation>Couldn&apos;t save the rundown moved to the timeline: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="+137"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="+139"/>
         <source>El padron de este evento no se pudo leer: %1</source>
         <translation>This event&apos;s roll couldn&apos;t be read: %1</translation>
     </message>
@@ -19137,7 +19137,7 @@ Turn it on from the Log.</translation>
         <translation>YouTube ignores lists with fewer than three chapters: %1 left.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="+232"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="+241"/>
         <source>El servidor no está disponible.</source>
         <translation>The server isn&apos;t available.</translation>
     </message>
@@ -19944,7 +19944,7 @@ Turn it on from the Log.</translation>
         <translation>I don&apos;t know how to run a cue of type &quot;%1&quot; yet: %2</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="-238"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="-247"/>
         <source>No se pudo guardar el padron: %1</source>
         <translation>Couldn&apos;t save the roll: %1</translation>
     </message>
@@ -19967,7 +19967,7 @@ Turn it on from the Log.</translation>
         <translation>Codes not on the roll were scanned: %1. If appropriate, add them to the roll.</translation>
     </message>
     <message numerus="yes">
-        <location line="+17"/>
+        <location line="+26"/>
         <source>%n persona se inscribió desde la página.</source>
         <translation>
             <numerusform>%n person signed up from the page.</numerusform>
@@ -28255,7 +28255,7 @@ Benjamin Archer</translation>
         <translation>⚠ ALARM: %1</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>🔇 Silenciada</source>
         <translation>🔇 Muted</translation>
     </message>
@@ -28265,12 +28265,12 @@ Benjamin Archer</translation>
         <translation>Mute</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Reconocer (R)</source>
         <translation>Acknowledge (R)</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+54"/>
         <source>El servidor (gateway) se reinició: %1</source>
         <translation>The server (gateway) restarted: %1</translation>
     </message>
@@ -31004,7 +31004,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>That cannot be managed from here.</translation>
     </message>
     <message>
-        <location line="+107"/>
+        <location line="+109"/>
         <source>La escena que se ve no tiene el gráfico «%1»: sumalo en «Escenas» o pedíselo al asistente.</source>
         <translation>The scene on screen does not have the &quot;%1&quot; graphic: add it in &quot;Scenes&quot; or ask the assistant.</translation>
     </message>
@@ -50349,7 +50349,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
 <context>
     <name>Rostros</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+30"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+31"/>
         <source>Las caras se ven en la transmisión.</source>
         <translation>Faces are visible in the stream.</translation>
     </message>
@@ -50444,7 +50444,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Delete</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+76"/>
         <source>Tapar las caras en la transmisión</source>
         <translation>Cover the faces in the stream</translation>
     </message>
@@ -50459,12 +50459,12 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Everyone is covered: %1</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+35"/>
         <source>Así se ve afuera</source>
         <translation>This is what viewers see</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="-70"/>
         <source>A quién tapar</source>
         <translation>Who to cover</translation>
     </message>
@@ -50484,7 +50484,8 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Not reliable for protecting a child: age is worked out from the face, and sometimes one is left in view. It also covers many adults. If any child has no permission, choose &quot;Everyone&quot;.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+33"/>
+        <location line="+46"/>
         <source>Personas que no se tapan</source>
         <translation>People who stay uncovered</translation>
     </message>
@@ -50494,7 +50495,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>They are left in view when recognized from the front, up close and beyond doubt. Otherwise they are covered.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+8"/>
         <source>Nombre</source>
         <translation>Name</translation>
     </message>
@@ -50534,8 +50535,8 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Tap only the ones that never show anyone without permission.</translation>
     </message>
     <message>
-        <location line="-42"/>
-        <location line="+52"/>
+        <location line="-105"/>
+        <location line="+115"/>
         <source>%1: no se tapa</source>
         <translation>%1: not covered</translation>
     </message>
@@ -54892,7 +54893,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
 <context>
     <name>StudioViewModel</name>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+175"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+176"/>
         <source>%1 (no se pudo: %2)</source>
         <translation>%1 (failed: %2)</translation>
     </message>
@@ -54927,7 +54928,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>An automatic lower third didn&apos;t go out: %1</translation>
     </message>
     <message>
-        <location line="+329"/>
+        <location line="+334"/>
         <source>no contestó</source>
         <translation>didn&apos;t respond</translation>
     </message>
@@ -66232,7 +66233,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Restarting the conference with the new settings…</translation>
     </message>
     <message>
-        <location filename="../src/core/ajustes/Registro.cpp" line="+36"/>
+        <location filename="../src/core/ajustes/Registro.cpp" line="+37"/>
         <source>Un corte espera el primer cuadro hasta</source>
         <translation>A cut waits for the first frame up to</translation>
     </message>
@@ -67433,7 +67434,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>On Windows, the emitter hands the video to the GPU encoder (D3D12) already uploaded. Turn it off only if the encoder fails with that.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+24"/>
         <source>no existe</source>
         <translation>doesn&apos;t exist</translation>
     </message>
@@ -67468,7 +67469,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>isn&apos;t one of the options</translation>
     </message>
     <message>
-        <location line="-252"/>
+        <location line="-262"/>
         <source>Mensajes de chat que se guardan</source>
         <translation>Chat messages kept</translation>
     </message>
@@ -69628,7 +69629,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="-57"/>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-1029"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-1034"/>
         <source>arranque: %1 tardó %2 ms</source>
         <translation>startup: %1 took %2 ms</translation>
     </message>
@@ -70219,7 +70220,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>I didn&apos;t find items in the text (one line per item: “1. File 123/24 – Title”)</translation>
     </message>
     <message>
-        <location line="+139"/>
+        <location line="+148"/>
         <source>estado: pendiente, en_tratamiento, tratado, votado, comision o retirado</source>
         <translation>state: pendiente, en_tratamiento, tratado, votado, comision or retirado</translation>
     </message>
@@ -70314,12 +70315,12 @@ Choose something else in Outputs → Screens.</translation>
         <translation>in closed session</translation>
     </message>
     <message>
-        <location line="-265"/>
+        <location line="-274"/>
         <source>(tema agregado en sesión reservada)</source>
         <translation>(item added in closed session)</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+24"/>
         <source>La sesión es reservada: esto se dice cuando vuelva a ser pública.</source>
         <translation>The sitting is closed: this is told once it is public again.</translation>
     </message>
@@ -72899,7 +72900,7 @@ Data (from %2): %3</translation>
         <translation>Just fades out.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+581"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+586"/>
         <source>Terminó la medición «%1». Mirala (calibracion_medicion {&quot;id&quot;: &quot;%1&quot;}) y el análisis (calibracion_ver) y contale al operador, corto y en criollo, qué se nota de la sala y qué conviene hacer después. No apliques nada ni midas de nuevo sin que te lo pida.</source>
         <translation>Measurement «%1» finished. Look at it (calibracion_medicion {&quot;id&quot;: &quot;%1&quot;}) and at the analysis (calibracion_ver) and tell the operator, briefly and in plain words, what the room shows and what to do next. Do not apply anything or measure again unless asked.</translation>
     </message>
@@ -75158,8 +75159,8 @@ Data (from %2): %3</translation>
 <context>
     <name>configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="-975"/>
-        <location line="+82"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="-976"/>
+        <location line="+83"/>
         <location line="+53"/>
         <source>no se pudo copiar %1: %2</source>
         <translation>couldn&apos;t copy %1: %2</translation>
@@ -79861,7 +79862,7 @@ Data (from %2): %3</translation>
         <translation>nothing to restore</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/Historico.cpp" line="+335"/>
+        <location filename="../src/app/evento/Historico.cpp" line="+336"/>
         <source>no está la carpeta del evento</source>
         <translation>the event folder isn&apos;t there</translation>
     </message>
@@ -79872,6 +79873,7 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+12"/>
+        <location line="+23"/>
         <source>no se pudo copiar %1: %2</source>
         <translation>couldn&apos;t copy %1: %2</translation>
     </message>
@@ -80060,7 +80062,7 @@ Data (from %2): %3</translation>
 <context>
     <name>eventos</name>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-843"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-848"/>
         <source>cada evento a su carpeta: %1</source>
         <translation>each event to its folder: %1</translation>
     </message>
@@ -80473,7 +80475,7 @@ Data (from %2): %3</translation>
         <translation>no WireGuard tunnel is configured</translation>
     </message>
     <message>
-        <location line="+565"/>
+        <location line="+577"/>
         <source>salida inválida</source>
         <translation>invalid output</translation>
     </message>
@@ -80572,7 +80574,7 @@ Data (from %2): %3</translation>
         <location line="+7"/>
         <location filename="../src/gateway/Botonera.cpp" line="+90"/>
         <location line="+2"/>
-        <location filename="../src/gateway/SignalingServer.cpp" line="+715"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="+726"/>
         <location line="+9"/>
         <location line="+354"/>
         <location line="+109"/>
@@ -80584,7 +80586,7 @@ Data (from %2): %3</translation>
         <location line="+122"/>
         <location line="+151"/>
         <location line="+65"/>
-        <location line="+329"/>
+        <location line="+331"/>
         <location line="+16"/>
         <location line="+228"/>
         <source>no encontrado</source>
@@ -81464,7 +81466,7 @@ Data (from %2): %3</translation>
         <translation>nobody</translation>
     </message>
     <message>
-        <location filename="../src/gateway/SignalingServer.cpp" line="-1774"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="-1786"/>
         <source>pantalla %1 sale: %2</source>
         <translation>screen %1 out: %2</translation>
     </message>
@@ -81524,7 +81526,7 @@ Data (from %2): %3</translation>
         <translation>tunnel: pinggy listener on 127.0.0.1:%1 (all external)</translation>
     </message>
     <message>
-        <location line="+352"/>
+        <location line="+362"/>
         <source>señalización: %1 conexiones sin cerrar tras %2 ms</source>
         <translation>signaling: %1 connections still open after %2 ms</translation>
     </message>
@@ -81549,7 +81551,7 @@ Data (from %2): %3</translation>
         <translation>connection: exception %1</translation>
     </message>
     <message>
-        <location line="+1114"/>
+        <location line="+1116"/>
         <source>archivos: subida fallida de %1 (código %2)</source>
         <translation>files: upload of %1 failed (code %2)</translation>
     </message>
@@ -81734,7 +81736,7 @@ Data (from %2): %3</translation>
         <translation>video: video engine load %1; low-layer fps go from step %2 to %3 (of %4)</translation>
     </message>
     <message>
-        <location line="-3477"/>
+        <location line="-3479"/>
         <source>direcciones: red %1, afuera %2</source>
         <translation>addresses: network %1, outside %2</translation>
     </message>
@@ -81778,7 +81780,7 @@ Data (from %2): %3</translation>
         <translation>no background</translation>
     </message>
     <message>
-        <location line="+412"/>
+        <location line="+414"/>
         <source>archivos: %1 compartio &apos;%2&apos; (%3, %4 bytes)</source>
         <translation>files: %1 shared &apos;%2&apos; (%3, %4 bytes)</translation>
     </message>
@@ -82765,7 +82767,7 @@ Data (from %2): %3</translation>
         <translation>each layer of “escena” must be an object</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+1064"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+1069"/>
         <source>«%1» no arrancó al abrir: %2</source>
         <translation>“%1” didn&apos;t start on open: %2</translation>
     </message>
@@ -90053,7 +90055,22 @@ You&apos;re the `%1` role: this is your WHOLE toolset. What isn&apos;t here you 
         <translation>the assistant</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+1"/>
+        <source>una orden por voz</source>
+        <translation>a voice command</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>un disparador</source>
+        <translation>a trigger</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>un plugin</source>
+        <translation>a plugin</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Accion de AIRE bloqueada (%1, pedida por %2): con la transmision o la grabacion andando necesita que una persona la confirme, y no hay a quien preguntarle. Pedile al operador que la haga el.</source>
         <translation>ON-AIR action blocked (%1, requested by %2): with streaming or recording running it needs a person to confirm it, and there&apos;s no one to ask. Ask the operator to do it themselves.</translation>
     </message>
@@ -90064,11 +90081,16 @@ You&apos;re the `%1` role: this is your WHOLE toolset. What isn&apos;t here you 
     </message>
     <message>
         <location line="+10"/>
-        <source>«%1» cambia lo que sale y la pidió %2. Con la transmisión o la grabación andando, siempre la confirma una persona.</source>
-        <translation>“%1” changes what goes out and was requested by %2. With streaming or recording running, a person always confirms it.</translation>
+        <source>la pidió %1 y %2. Con la transmisión o la grabación andando, siempre la confirma una persona.</source>
+        <translation>requested by %1; it %2. While streaming or recording, a person always confirms it.</translation>
     </message>
     <message>
         <location line="+5"/>
+        <source>cambia lo que sale</source>
+        <translation>changes what goes out</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>en vivo, %1 solo hace lo reversible sin preguntar; «%2» necesita tu confirmación.</source>
         <translation>while live, %1 only does reversible things without asking; “%2” needs your confirmation.</translation>
     </message>
@@ -92373,7 +92395,7 @@ YouTube&apos;s rules are taken into account: the first one must be 0:00 (if the 
         <translation>No event is open: open one with guion_abrir.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="-238"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="-247"/>
         <source>Para que alguien entre solo hace falta su ficha de rostro (`personaId`): sin cara no hay con que reconocerlo, y entraria por haber ESCRITO un nombre, que es lo que no se quiere. `rostro_listar` da las fichas.</source>
         <translation>For someone to get in on their own, all it takes is their face profile (`personaId`): without a face there is nothing to recognize them by, and they would get in for having TYPED a name, which is exactly what we do not want. `rostro_listar` gives the profiles.</translation>
     </message>
@@ -114915,7 +114937,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>metricas</name>
     <message>
-        <location filename="../src/app/mcp/McpCore.cpp" line="-681"/>
+        <location filename="../src/app/mcp/McpCore.cpp" line="-687"/>
         <source>Pedidos MCP que la interfaz no tomó a tiempo (no se hicieron)</source>
         <translation>MCP requests the UI didn&apos;t take in time (not done)</translation>
     </message>
@@ -117380,7 +117402,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+67"/>
-        <location filename="../src/app/oficio/Oficio.cpp" line="+289"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="+293"/>
         <source>No encontré «%1» en la lista.</source>
         <translation>&quot;%1&quot; is not on the list.</translation>
     </message>
@@ -118982,7 +119004,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Add the students&apos; names first.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Oficio.cpp" line="-253"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="-257"/>
         <source>Los datos no tienen la forma que pide esa acción.</source>
         <translation>The data doesn&apos;t have the shape that action needs.</translation>
     </message>
@@ -118992,18 +119014,18 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>That can no longer be undone.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+18"/>
         <source>Después cambiaste algo de lo mismo: deshacé primero eso.</source>
         <translation>You changed the same thing afterwards: undo that first.</translation>
     </message>
     <message>
         <location filename="../src/app/oficio/Cartelera.cpp" line="-349"/>
-        <location filename="../src/app/oficio/Oficio.cpp" line="-11"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="-20"/>
         <source>No hay nada para deshacer.</source>
         <translation>There&apos;s nothing to undo.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Oficio.cpp" line="+267"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="+270"/>
         <source>No conozco la acción «%1». Con «ver» salen las que hay.</source>
         <translation>I don&apos;t know the action &quot;%1&quot;. &quot;ver&quot; lists the available ones.</translation>
     </message>
@@ -119586,7 +119608,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Points</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Cortador.cpp" line="+104"/>
+        <location filename="../src/app/oficio/Cortador.cpp" line="+110"/>
         <source>Charla</source>
         <translation>Talk</translation>
     </message>
@@ -123657,7 +123679,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Couldn&apos;t add the source: %1</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+75"/>
         <source>Falta la dirección del servidor (host:puerto)</source>
         <translation>The server address is missing (host:port)</translation>
     </message>
@@ -126831,7 +126853,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The chair disconnected you.</translation>
     </message>
     <message>
-        <location filename="../src/gateway/SignalingServer.cpp" line="-830"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="-832"/>
         <source>no existe ese carrusel</source>
         <translation>that carousel does not exist</translation>
     </message>
@@ -126841,7 +126863,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>source id missing</translation>
     </message>
     <message>
-        <location line="+138"/>
+        <location line="+140"/>
         <source>Se probaron demasiados códigos. Esperá unos minutos o pedile ayuda a la mesa.</source>
         <translation>Too many codes were tried. Wait a few minutes or ask the desk for help.</translation>
     </message>
@@ -127969,7 +127991,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2472"/>
+        <location line="+2478"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -129582,7 +129604,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-3112"/>
+        <location line="-3118"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -130564,7 +130586,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Live on %1</translation>
     </message>
     <message>
-        <location line="+1188"/>
+        <location line="+1194"/>
         <source>Donde estás: %1</source>
         <translation>Where you are: %1</translation>
     </message>
@@ -130715,7 +130737,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The graduates</translation>
     </message>
     <message>
-        <location line="-1166"/>
+        <location line="-1172"/>
         <source>La página va adelantada al video.</source>
         <translation>This page is ahead of the video.</translation>
     </message>
@@ -130735,7 +130757,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>I am there in person: do not wait</translation>
     </message>
     <message>
-        <location line="+1108"/>
+        <location line="+1114"/>
         <source>(n.º %1)</source>
         <translation>(no. %1)</translation>
     </message>
@@ -132635,12 +132657,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Class documents</translation>
     </message>
     <message>
-        <location line="-1918"/>
+        <location line="-1924"/>
         <source>Tratado</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+1928"/>
+        <location line="+1934"/>
         <source>En total, %1.</source>
         <translation>%1 in total.</translation>
     </message>
@@ -132835,7 +132857,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-2262"/>
+        <location line="-2268"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
@@ -134805,6 +134827,21 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+2"/>
         <source>Llegada registrada</source>
         <translation>Arrival recorded</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tu llegada la anotan en la mesa de entrada. Si ya pasaste por ahí, no hace falta nada más.</source>
+        <translation>Your arrival is recorded at the front desk. If you have already been there, there is nothing else to do.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Este enlace ya no sirve: avisá en la mesa de entrada que llegaste.</source>
+        <translation>This link no longer works: tell the front desk you have arrived.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no quedó anotada tu llegada. Se vuelve a intentar solo en un rato; si tenés apuro, avisá en la mesa de entrada.</source>
+        <translation>Your arrival has not been recorded yet. It will be tried again automatically in a while; if you are in a hurry, tell the front desk.</translation>
     </message>
     <message>
         <location line="+2"/>
