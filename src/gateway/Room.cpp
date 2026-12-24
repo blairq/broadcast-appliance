@@ -1399,7 +1399,7 @@ void Room::speakerNotifyLocked(int64_t nowMs, Out& out) {
         const Participant* p = findLocked(id);
         if (p == nullptr) continue;
         json m{{"type", "speaker"},
-               {"mode", spk_.enabled},
+               {"mode", spk_.enabled || spk_.multi}, // sin modo oradores no hay aire ni tiempo
                {"state", speakerName(p->speaker)},
                {"allottedSec", p->allottedSec},
                {"startedMs", p->onAirSinceMs},
