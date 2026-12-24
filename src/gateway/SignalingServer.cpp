@@ -21,6 +21,7 @@
 #include "Canal.hpp"
 #include "security/Comparar.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "ajustes/Registro.hpp"
 #include "platform/Hilo.hpp"
 
 #include <nlohmann/json.hpp>
@@ -83,7 +84,7 @@ using ba::i18n::traducir;
 namespace {
 
 /// Si en los teléfonos se lee quién hizo cada pregunta. En una clase son menores: no.
-bool conNombres() { return ba::ajustes::siNo("evento.nombresEnPreguntas", true); }
+bool conNombres() { return ba::ajustes::siNoDeLaVersion("evento.nombresEnPreguntas"); }
 
 /// Un QR como SVG, para la pagina que se manda a un televisor. En SVG y no en
 /// PNG porque un QR son cuadraditos: escala sin verse borroso en una pantalla
@@ -1800,7 +1801,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             return;
         }
         // Donde la llegada la anota la mesa, el QR no acredita: sirve para entrar y para votar.
-        if (!ba::ajustes::siNo("evento.acreditarseSolo", true)) {
+        if (!ba::ajustes::siNoDeLaVersion("evento.acreditarseSolo")) {
             http::sendResponse(fd, 200, "application/json", R"({"ok":false,"error_codigo":"mesa"})");
             return;
         }
