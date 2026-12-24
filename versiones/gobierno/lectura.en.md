@@ -16,8 +16,9 @@ how each member voted. {{corto}} keeps the chamber, the agenda and the broadcast
   whether it is enough before announcing, will not go on with a vote missing, and records who broke a tie.
 - **Take a break without surprises.** During a recess a card shows the return time and the sound is cut. In a closed
   sitting, recording and transcription stop as well.
-- **Keep what was said in writing.** With one button, what is said goes to a text file. With YouTube's captions address,
-  it also shows on the stream.
+- **Keep what was said in writing.** With one button, what is said goes to a text file and shows as captions on the stream.
+- **Take care of visitors.** If a school comes, you can cover the faces in the public on the stream and keep the members
+  in view. It is not infallible: it may miss one.
 - **Include members who are not in the room.** They join from their browser with a link.
 - **Let anyone find what was decided.** The page searches by street, topic or file, in this sitting and in the earlier
   ones you published. It shows how each seat voted and opens the video at that moment.
