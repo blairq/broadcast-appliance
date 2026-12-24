@@ -184,7 +184,10 @@ Guiada {
     }
     onDocumentosChanged: publicarLaminas()
     onTemaChanged: avisar()
-    onAgendaChanged: { avisar(); acompanar(); publicarLaminas() }
+    /// Lo que la agenda pide al cambiar se hace después del cambio: escribir en ella desde acá adentro
+    /// vuelve a cambiar `agenda` mientras se está calculando.
+    function alCambiarLaAgenda() { avisar(); acompanar(); publicarLaminas() }
+    onAgendaChanged: Qt.callLater(alCambiarLaAgenda)
     onCarpetaLogosChanged: avisar()
 
     // --- Los auspiciantes -----------------------------------------------------------------------------
