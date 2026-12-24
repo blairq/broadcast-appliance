@@ -64,8 +64,8 @@ Guiada {
         }
     })
     trabajo: ({
-        izquierda: actos.hayFotos ? ["Momentos", "MusicaActo", "Laminas"] : ["Momentos", "MusicaActo"], centro: ["Programa"], abajo: "Escenas", derecha: ["LlamarNombres"],
-        titulos: { Momentos: qsTr("El acto"), LlamarNombres: qsTr("La entrega"), MusicaActo: qsTr("Himno y música"), Laminas: qsTr("Fotos") },
+        izquierda: actos.hayFotos ? ["MomentosActo", "MusicaActo", "Laminas"] : ["MomentosActo", "MusicaActo"], centro: ["Programa"], abajo: "Escenas", derecha: ["LlamarNombres"],
+        titulos: { MomentosActo: qsTr("El acto"), LlamarNombres: qsTr("La entrega"), MusicaActo: qsTr("Himno y música"), Laminas: qsTr("Fotos") },
         empezar: qsTr("Empezar el acto"), seguir: qsTr("Siguiente"), principal: () => actos.loQueSigue(),
         pedido: qsTr("Agregá a un egresado que falta en la lista")
     })
