@@ -4725,12 +4725,12 @@
         <translation>Whoever is speaking</translation>
     </message>
     <message>
-        <location line="+527"/>
+        <location line="+528"/>
         <source>Se cortó la señal limpia: salía sin la placa. Prendela de nuevo cuando siga la sesión.</source>
         <translation>The clean feed was cut: it went out without the card. Turn it on again when the sitting resumes.</translation>
     </message>
     <message>
-        <location line="-526"/>
+        <location line="-527"/>
         <source>%1 (banca %2)</source>
         <translation>%1 (seat %2)</translation>
     </message>
@@ -4745,7 +4745,7 @@
         <translation>%1: time&apos;s up</translation>
     </message>
     <message>
-        <location line="+472"/>
+        <location line="+473"/>
         <source>La sesión está en cuarto intermedio: se destapa con «Reanudar».</source>
         <translation>The sitting is in recess: uncover it with &quot;Resume&quot;.</translation>
     </message>
@@ -14987,7 +14987,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>DialogoTransmitir</name>
     <message>
-        <location filename="../src/app/qml/controls/DialogoTransmitir.qml" line="+54"/>
+        <location filename="../src/app/qml/controls/DialogoTransmitir.qml" line="+56"/>
         <source>público: lo ve cualquiera</source>
         <translation>public: anyone can see it</translation>
     </message>
@@ -23857,7 +23857,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Reading the sheet…</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+28"/>
         <source>Los precios o los turnos, cargados</source>
         <translation>Prices or numbers, loaded</translation>
     </message>
@@ -23970,7 +23970,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Change</translation>
     </message>
     <message>
-        <location line="-86"/>
+        <location line="-87"/>
         <source>No se pudo prender.</source>
         <translation>It could not be turned on.</translation>
     </message>
@@ -24020,7 +24020,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>prices waiting for a yes: %1</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+10"/>
+        <source>No saben de qué lugar son: %1. En «Teles», tocá «Es de acá».</source>
+        <translation>They do not know which place they belong to: %1. In “TVs”, tap “It is from here”.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>A qué hora empieza el día del local: %1</source>
         <translation>When the day of the place starts: %1</translation>
     </message>
@@ -24763,7 +24768,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
 <context>
     <name>Letras</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Letras.qml" line="+65"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Letras.qml" line="+66"/>
         <location line="+72"/>
         <source>Estribillo</source>
         <translation>Chorus</translation>
@@ -52708,7 +52713,7 @@ For the base scene the others come from.</translation>
 <context>
     <name>SesionRemota</name>
     <message>
-        <location filename="../src/app/asamblea/SesionRemota.cpp" line="+493"/>
+        <location filename="../src/app/asamblea/SesionRemota.cpp" line="+506"/>
         <source>%1 entró a la sesión y espera que lo habiliten</source>
         <translation>%1 joined the session and is waiting to be enabled</translation>
     </message>
@@ -56251,7 +56256,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>%1 of %2 running</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>Las listas de precios</source>
         <translation>The price lists</translation>
     </message>
@@ -56301,7 +56306,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>Prepare the page for the TVs</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+41"/>
         <source>No contesta</source>
         <translation>Not answering</translation>
     </message>
@@ -56319,6 +56324,11 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <location line="+0"/>
         <source>No contesta desde %1</source>
         <translation>Not answering since %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No sabe de qué lugar es. ¿Es de acá?</source>
+        <translation>It does not know which place it belongs to. Is it from here?</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -56344,6 +56354,11 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <location line="+1"/>
         <source>Ponerla</source>
         <translation>Set it up</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Es de acá</source>
+        <translation>It is from here</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -56492,7 +56507,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>Remove this TV</translation>
     </message>
     <message>
-        <location line="-248"/>
+        <location line="-252"/>
         <source>Un video o un partido de YouTube</source>
         <translation>A video or a match from YouTube</translation>
     </message>
@@ -56517,7 +56532,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>A TV is waiting: it shows the number %1. Which one is it?</translation>
     </message>
     <message>
-        <location line="+218"/>
+        <location line="+222"/>
         <source>De un video o un vivo de YouTube. Arranca sin sonido. Necesita internet: si se corta, o el video no avanza, la tele vuelve sola a los precios. El enlace queda a la vista de quien abra la página: no pongas uno oculto.</source>
         <translation>From a YouTube video or live. It starts muted. It needs internet: if that drops, or the video does not move, the TV goes back to the prices by itself. Anyone who opens the page can see the link: do not use an unlisted one.</translation>
     </message>
@@ -70278,7 +70293,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+21"/>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-726"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-727"/>
         <source>pendiente</source>
         <translation>pending</translation>
     </message>
@@ -70733,7 +70748,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>at least two options are needed</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+64"/>
         <source>Banca %1: votó «%2» en la central y «%3» por el celular; vale el del celular (el último)</source>
         <translation>Seat %1: voted “%2” on the central unit and “%3” on the phone; the phone vote counts (the latest)</translation>
     </message>
@@ -73149,7 +73164,7 @@ Data (from %2): %3</translation>
         <translation>&quot;%1&quot; is a text.</translation>
     </message>
     <message>
-        <location line="+174"/>
+        <location line="+177"/>
         <location line="+30"/>
         <location line="+13"/>
         <source>Ese canto ya no está en el cancionero.</source>
@@ -73175,12 +73190,12 @@ Data (from %2): %3</translation>
         <location line="+13"/>
         <location line="+22"/>
         <location line="+9"/>
-        <location line="+102"/>
+        <location line="+104"/>
         <source>Esa parte ya no está en el orden.</source>
         <translation>That part is no longer in the order.</translation>
     </message>
     <message>
-        <location line="-122"/>
+        <location line="-124"/>
         <source>Ponele un título.</source>
         <translation>Give it a title.</translation>
     </message>
@@ -73211,7 +73226,7 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+11"/>
-        <location line="+337"/>
+        <location line="+339"/>
         <source>El final va después del principio.</source>
         <translation>The end goes after the start.</translation>
     </message>
@@ -73317,8 +73332,8 @@ Data (from %2): %3</translation>
         <translation>Today&apos;s order</translation>
     </message>
     <message>
-        <location line="-1054"/>
-        <location line="+585"/>
+        <location line="-1059"/>
+        <location line="+590"/>
         <source>Ese texto es demasiado largo.</source>
         <translation>That text is too long.</translation>
     </message>
@@ -77295,7 +77310,7 @@ Data (from %2): %3</translation>
         <translation>replay</translation>
     </message>
     <message>
-        <location filename="../src/app/arranque/ServicioEmision.cpp" line="+588"/>
+        <location filename="../src/app/arranque/ServicioEmision.cpp" line="+591"/>
         <location filename="../src/app/emision/VigiaDisco.cpp" line="-45"/>
         <source>grabación</source>
         <translation>recording</translation>
@@ -79862,12 +79877,12 @@ Data (from %2): %3</translation>
         <translation>Private page</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/FotosConfig.cpp" line="+178"/>
+        <location filename="../src/app/evento/FotosConfig.cpp" line="+186"/>
         <source>la foto está vacía</source>
         <translation>the photo is empty</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <source>nada para restaurar</source>
         <translation>nothing to restore</translation>
     </message>
@@ -82550,7 +82565,7 @@ Data (from %2): %3</translation>
 <context>
     <name>grabacion</name>
     <message>
-        <location filename="../src/app/arranque/ServicioEmision.cpp" line="-451"/>
+        <location filename="../src/app/arranque/ServicioEmision.cpp" line="-454"/>
         <source>la grabación no arrancó: %1</source>
         <translation>recording didn&apos;t start: %1</translation>
     </message>
@@ -118413,7 +118428,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../src/app/oficio/Cartelera.cpp" line="+1244"/>
+        <location filename="../src/app/oficio/Cartelera.cpp" line="+1250"/>
         <source>No conozco la acción «%1».</source>
         <translation>I do not know the action “%1”.</translation>
     </message>
@@ -118718,7 +118733,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The name is missing.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Cartelera.cpp" line="-828"/>
+        <location filename="../src/app/oficio/Cartelera.cpp" line="-834"/>
         <source>No encontré «%1», o hay más de uno con ese nombre.</source>
         <translation>I could not find “%1”, or there is more than one with that name.</translation>
     </message>
@@ -118768,7 +118783,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>I found no products in that text.</translation>
     </message>
     <message>
-        <location line="+227"/>
+        <location line="+233"/>
         <source>Decí cuánto: un porcentaje entre -90 y 500.</source>
         <translation>Say how much: a percentage between -90 and 500.</translation>
     </message>
@@ -118809,7 +118824,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Write the notice.</translation>
     </message>
     <message>
-        <location line="-916"/>
+        <location line="-922"/>
         <source>No entiendo el día «%1». Escribilo como 24/12 o mañana.</source>
         <translation>I do not understand the day “%1”. Write it as 24/12 or tomorrow.</translation>
     </message>
@@ -118826,17 +118841,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+243"/>
-        <location line="+781"/>
+        <location line="+787"/>
         <source>Van las dos horas: desde y hasta.</source>
         <translation>Both times are needed: from and until.</translation>
     </message>
     <message>
-        <location line="-469"/>
+        <location line="-475"/>
         <source>Todavía no se leyó ninguna planilla.</source>
         <translation>No sheet has been read yet.</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+164"/>
         <source>«%1» quedaría sin precio con esa rebaja.</source>
         <translation>“%1” would be left without a price with that discount.</translation>
     </message>
@@ -118983,8 +118998,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>“%1” has no price.</translation>
     </message>
     <message>
-        <location line="-517"/>
-        <location line="+582"/>
+        <location line="-523"/>
+        <location line="+588"/>
         <source>Agotado</source>
         <translation>Sold out</translation>
     </message>
@@ -124296,14 +124311,14 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location filename="../src/app/arranque/ServicioEmision.cpp" line="-105"/>
         <location line="+140"/>
         <location line="+125"/>
-        <location line="+106"/>
+        <location line="+109"/>
         <location filename="../src/app/emision/SalidasConfig.cpp" line="+215"/>
         <location line="+9"/>
         <source>no hay una salida «%1»</source>
         <translation>there&apos;s no output “%1”</translation>
     </message>
     <message>
-        <location line="-222"/>
+        <location line="-225"/>
         <source>para otra salida, pasá el servidor y la clave (o usá un destino guardado con esa salida)</source>
         <translation>for another output, pass the server and the key (or use a destination saved with that output)</translation>
     </message>
@@ -124348,7 +124363,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>`latencia_ms`: between 20 and 8000</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+39"/>
+        <location line="+2"/>
         <location line="+19"/>
         <source>Repetición: %1</source>
         <translation>Replay: %1</translation>
@@ -124385,12 +124401,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>there is no destination “%1”</translation>
     </message>
     <message>
-        <location filename="../src/app/arranque/ServicioSalidas.cpp" line="+66"/>
+        <location filename="../src/app/arranque/ServicioSalidas.cpp" line="+68"/>
         <source>la salida «%1» no arrancó: %2</source>
         <translation>output “%1” didn&apos;t start: %2</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+63"/>
         <source>no se pudo guardar Config/salidas.json</source>
         <translation>couldn&apos;t save Config/salidas.json</translation>
     </message>
@@ -124400,7 +124416,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>new output: “%1”</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+38"/>
         <source>salida borrada: «%1»</source>
         <translation>output deleted: “%1”</translation>
     </message>
