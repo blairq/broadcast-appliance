@@ -74699,7 +74699,7 @@ Data (from %2): %3</translation>
         <translation>&quot;%1&quot; is a text.</translation>
     </message>
     <message>
-        <location line="+288"/>
+        <location line="+308"/>
         <location line="+38"/>
         <location line="+13"/>
         <source>Ese canto ya no está en el cancionero.</source>
@@ -74761,12 +74761,12 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+11"/>
-        <location line="+401"/>
+        <location line="+410"/>
         <source>El final va después del principio.</source>
         <translation>The end goes after the start.</translation>
     </message>
     <message>
-        <location line="-347"/>
+        <location line="-356"/>
         <source>Todavía no hay cantos ni lecturas en el orden.</source>
         <translation>There are no songs or readings in the order yet.</translation>
     </message>
@@ -74796,12 +74796,18 @@ Data (from %2): %3</translation>
         <translation>That verse is no longer there.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+10"/>
+        <location line="+14"/>
+        <source>No hay nada antes para volver.</source>
+        <translation>There is nothing before this to go back to.</translation>
+    </message>
+    <message>
+        <location line="-8"/>
         <source>Todavía no se mostró ninguna letra.</source>
         <translation>No lyrics have been shown yet.</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+35"/>
         <source>Este canto no tiene estribillo marcado.</source>
         <translation>This song has no marked chorus.</translation>
     </message>
@@ -74862,7 +74868,7 @@ Data (from %2): %3</translation>
         <translation>Permission</translation>
     </message>
     <message>
-        <location line="+175"/>
+        <location line="+177"/>
         <source>El orden de hoy</source>
         <translation>Today&apos;s order</translation>
     </message>
@@ -74872,8 +74878,8 @@ Data (from %2): %3</translation>
         <translation>A moment that is not streamed</translation>
     </message>
     <message>
-        <location line="-1488"/>
-        <location line="+805"/>
+        <location line="-1519"/>
+        <location line="+834"/>
         <source>Ese texto es demasiado largo.</source>
         <translation>That text is too long.</translation>
     </message>
@@ -75912,7 +75918,7 @@ Data (from %2): %3</translation>
 <context>
     <name>cancionero</name>
     <message>
-        <location filename="../src/app/oficio/Cancionero.cpp" line="+832"/>
+        <location filename="../src/app/oficio/Cancionero.cpp" line="+834"/>
         <source>Volver a mostrar lo decide una persona, en la ventana: desde acá solo se puede tapar.</source>
         <translation>Showing it again is up to a person, in the window: from here you can only cover it.</translation>
     </message>
@@ -75942,7 +75948,7 @@ Data (from %2): %3</translation>
         <translation>the room screen</translation>
     </message>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4119"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4127"/>
         <source>«%1» tiene que ser una de estas: %2.</source>
         <translation>&quot;%1&quot; has to be one of these: %2.</translation>
     </message>
@@ -76055,6 +76061,11 @@ Data (from %2): %3</translation>
         <location line="+2"/>
         <source>Esa estrofa ya no está.</source>
         <translation>That verse is no longer there.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No hay nada antes para volver.</source>
+        <translation>There is nothing before this to go back to.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -122226,7 +122237,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+6"/>
         <location line="+18"/>
         <location line="+21"/>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-222"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-224"/>
         <source>Nombre</source>
         <translation>Name</translation>
     </message>
@@ -129522,7 +129533,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/board</name>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4114"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4122"/>
         <source>Este enlace no trae la clave del tablero. Escaneá el QR desde la consola del operador.</source>
         <translation>This link doesn&apos;t include the board key. Scan the QR from the operator console.</translation>
     </message>
@@ -130265,12 +130276,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Open the page from the app&apos;s QR (Services → Control) to pair it.</translation>
     </message>
     <message>
-        <location line="+3128"/>
+        <location line="+3136"/>
         <source>se cortó la conexión</source>
         <translation>connection lost</translation>
     </message>
     <message>
-        <location line="-3134"/>
+        <location line="-3142"/>
         <source>Conectado</source>
         <translation>Connected</translation>
     </message>
@@ -131275,7 +131286,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2508"/>
+        <location line="+2516"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -133013,7 +133024,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-3200"/>
+        <location line="-3208"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -133995,7 +134006,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Live on %1</translation>
     </message>
     <message>
-        <location line="+1210"/>
+        <location line="+1218"/>
         <source>Donde estás: %1</source>
         <translation>Where you are: %1</translation>
     </message>
@@ -134146,7 +134157,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The graduates</translation>
     </message>
     <message>
-        <location line="-1190"/>
+        <location line="-1198"/>
         <source>La página va adelantada al video.</source>
         <translation>This page is ahead of the video.</translation>
     </message>
@@ -134166,7 +134177,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>I am there in person: do not wait</translation>
     </message>
     <message>
-        <location line="+1130"/>
+        <location line="+1138"/>
         <source>(n.º %1)</source>
         <translation>(no. %1)</translation>
     </message>
@@ -136101,12 +136112,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Class documents</translation>
     </message>
     <message>
-        <location line="-1950"/>
+        <location line="-1958"/>
         <source>Tratado</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+1960"/>
+        <location line="+1968"/>
         <source>En total, %1.</source>
         <translation>%1 in total.</translation>
     </message>
@@ -136301,7 +136312,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-2294"/>
+        <location line="-2302"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
@@ -137495,6 +137506,16 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
+        <source>Porcentajes por coeficiente, sobre todo el cuerpo.</source>
+        <translation>Percentages by share, over the whole body.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Porcentajes por coeficiente, sobre los presentes.</source>
+        <translation>Percentages by share, over those present.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Con tan pocos votos secretos no se muestra cuántos tuvo cada opción: se sabría quién votó qué.</source>
         <translation>With so few secret votes, how many each option got is not shown: people would know who voted what.</translation>
     </message>
@@ -138374,6 +138395,16 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+4"/>
+        <source>Porcentajes por coeficiente, sobre todo el cuerpo.</source>
+        <translation>Percentages by share, over the whole body.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Porcentajes por coeficiente, sobre los presentes.</source>
+        <translation>Percentages by share, over those present.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Se decide por coeficiente. Como el voto es secreto, no se muestra cuánto sumó cada opción: con eso se sabría quién votó qué.</source>
         <translation>It is decided by coefficient. As the vote is secret, how much each option added up to is not shown: people would know who voted what.</translation>
     </message>
@@ -138393,7 +138424,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Done: next person</translation>
     </message>
     <message>
-        <location line="-44"/>
+        <location line="-48"/>
         <source>La votación está cerrada.</source>
         <translation>The vote is closed.</translation>
     </message>
@@ -138421,7 +138452,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         </translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+8"/>
         <source>Tenés %1 votos: el tuyo y los que representás. ¿Por quién votás ahora?</source>
         <translation>You have %1 votes: yours and the ones you represent. Who are you voting for now?</translation>
     </message>
