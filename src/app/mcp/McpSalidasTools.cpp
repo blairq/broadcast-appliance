@@ -180,6 +180,55 @@ void McpService::registerSalidasTools() {
         };
         core_.addTool(std::move(t));
     }
+    {
+        Tool t;
+        t.name = "ocultar_rostros";
+        t.porSalida = true;
+        t.title = ba::i18n::traducir("mcp", "Tapar las caras en lo que se transmite");
+        t.category = "salidas";
+        t.clase = Clase::Aire;
+        t.porQueAire = QT_TRANSLATE_NOOP("mcp", "cambia qué caras se ven en lo que se transmite");
+        t.idempotent = true;
+        t.description = QT_TRANSLATE_NOOP("mcp", "Tapa todas las caras en lo que se transmite por una salida (YouTube, Twitch, un destino): para cuando hay "
+            "chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no "
+            "tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice "
+            "cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.");
+        t.details = QT_TRANSLATE_NOOP("mcp", "La grabación queda limpia salvo `grabacion: true` (rige desde la próxima). `ver`: las fuentes que no se tapan, por "
+            "ejemplo la cámara de quien da la clase; si otra cámara va encima, ahí se tapa. `detalle: 2` también busca caras "
+            "lejanas y usa unas cuatro veces más procesador. Si el detector falla o no llega a tiempo, tapa el cuadro ENTERO: "
+            "`ahora.estado` «entero» con el `motivo`. Si ya se transmite sin estar «listo», la transmisión se corta y vuelve "
+            "tapada en unos segundos. No tapa el programa en la computadora, las pantallas de la sala ni lo que ven los que "
+            "entraron por el enlace.");
+        t.inputSchema = {{"type", "object"},
+                         {"properties",
+                          {{"modo", {{"type", "string"}, {"enum", {"apagado", "listo", "tapar"}}}},
+                           {"grabacion", {{"type", "boolean"}}},
+                           {"ver", {{"type", "array"}, {"items", {{"type", "string"}}}}},
+                           {"estilo", {{"type", "string"}, {"enum", {"pixelar", "color"}}}},
+                           {"color", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "#RRGGBB")}}},
+                           {"detalle", {{"type", "integer"}, {"minimum", 1}, {"maximum", 2}}}}}};
+        t.examples = {R"({"modo": "tapar"})", R"({"modo": "tapar", "ver": ["Cámara 1"], "grabacion": false})", R"({"modo": "listo"})"};
+        // Solo el motor y la configuración: en el dueño (F3-03).
+        t.hilo = Hilo::Control;
+        t.run = [this, &rt](const json& a, Done done) {
+            const std::string salida = core_.salidaDe(a);
+            json cambios = json::object();
+            for (const char* k : {"modo", "grabacion", "ver", "estilo", "color", "detalle"})
+                if (a.contains(k)) cambios[k] = a[k];
+            if (!cambios.empty())
+                if (const std::string e = rt.editarSalida(salida, {{"cuidado", cambios}}); !e.empty()) return done(ToolResult::error(e));
+            const std::string id = salida.empty() ? std::string(ApiMotor::kSalidaPorOmision) : salida;
+            json out = json::object();
+            const json todas = rt.salidas();
+            for (const json& s : todas.value("salidas", json::array()))
+                if (s.value("id", std::string()) == id) out = s.value("cuidado", json::object());
+            if (!out.contains("modo")) out["modo"] = "apagado";
+            out["salida"] = id;
+            out["ahora"] = rt.engine().cuidadoEstado(salida);
+            done(ToolResult().data(out));
+        };
+        core_.addTool(std::move(t));
+    }
     // La activa de ESTA interfaz (SalidasViewModel): la que manejan Dirección, Escenas y
     // el Mezclador del operador. No cambia nada de lo que sale ni la salida por omisión
     // de las herramientas (esas siguen con `salida`); se recuerda en Config/interfaz.json.

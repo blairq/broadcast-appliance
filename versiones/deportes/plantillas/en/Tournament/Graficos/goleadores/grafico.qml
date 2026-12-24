@@ -11,14 +11,14 @@ Item {
     property string renglones: "‹No. 9 (HOM)› | 0\n‹No. 10 (AWY)› | 0"
     property string bajada: "Goals"
     property color acento: "#2563eb"
+    property color panel: "#0a1a3a"
+    property color texto: "#ffffff"
+    property color texto2: "#dbeafe"
+    property color acento2: "#facc15"
     property int salidaEn: 0
 
     // --- Estilo de la plantilla -------------------------------------------------
     readonly property string forma: "diagonal"
-    readonly property color panel: "#0a1a3a"
-    readonly property color acento2: "#facc15"
-    readonly property color texto: "#ffffff"
-    readonly property color texto2: "#dbeafe"
     readonly property string familia: "Liberation Sans Narrow"
     readonly property string familiaTitulo: "Rubik"
     readonly property var filas: renglones.split("\n").filter(f => f.trim() !== "").slice(0, 8)

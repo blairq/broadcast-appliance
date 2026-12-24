@@ -191,6 +191,9 @@ void PublicadorFoto::armarFoto(FotoMotor& f, unsigned p) {
             x.nombre = s.value("nombre", id);
             x.color = s.value("color", std::string());
             x.codificador = s.value("codificador", std::string());
+            x.cuidado = s.value("cuidado", nlohmann::json::object());
+            if (const nlohmann::json a = eng.cuidadoEstado(id); !a.empty())
+                x.cuidado["ahora"] = {{"estado", a.value("estado", "")}, {"motivo", a.value("motivo", "")}};
             x.porOmision = s.value("por_omision", false);
             x.alAire = eng.currentScene(id);
             x.archivo = eng.archivoGrabacion(id);

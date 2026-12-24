@@ -40,7 +40,6 @@
       "valores": {
        "titulo": "Empezamos en",
        "bajada": "",
-       "acento": "#ff4d8d",
        "etiqueta": "Ya casi"
       }
      },
@@ -107,9 +106,7 @@
       "grafico": "zocalo",
       "ancho": 900,
       "alto": 220,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -128,9 +125,28 @@
       "grafico": "placa-titulo",
       "ancho": 1920,
       "alto": 360,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Votación",
+     "rect": [
+      0.02,
+      0.15,
+      0.27,
+      0.2963
+     ],
+     "settings": {
+      "grafico": "votacion",
+      "ancho": 518,
+      "alto": 320,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -219,9 +235,7 @@
       "grafico": "zocalo",
       "ancho": 900,
       "alto": 220,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -240,9 +254,28 @@
       "grafico": "placa-titulo",
       "ancho": 1920,
       "alto": 360,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Votación",
+     "rect": [
+      0.02,
+      0.15,
+      0.27,
+      0.2963
+     ],
+     "settings": {
+      "grafico": "votacion",
+      "ancho": 518,
+      "alto": 320,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -309,9 +342,7 @@
       "grafico": "zocalo",
       "ancho": 900,
       "alto": 220,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -330,9 +361,28 @@
       "grafico": "placa-titulo",
       "ancho": 1920,
       "alto": 360,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Votación",
+     "rect": [
+      0.02,
+      0.15,
+      0.27,
+      0.2963
+     ],
+     "settings": {
+      "grafico": "votacion",
+      "ancho": 518,
+      "alto": 320,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -421,9 +471,7 @@
       "grafico": "placa-titulo",
       "ancho": 1920,
       "alto": 360,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -469,7 +517,6 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "acento": "#ff4d8d",
        "bajada": "En unos minutos"
       }
      },
@@ -517,7 +564,6 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "acento": "#ff4d8d",
        "bajada": "El video queda en el canal"
       }
      },
