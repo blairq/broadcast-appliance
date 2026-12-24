@@ -269,22 +269,30 @@
   // da la mesa cuando lo ve entrar, no quien abre un enlace.
   const codigoDelEnlace = codigoDelQr || (frag.get('v') || '').trim().toUpperCase();
   let codigo = codigoDelEnlace;
-  try { codigo = codigoDelEnlace || localStorage.getItem('ba-publico-codigo') || ''; } catch (_) {}
+  // `mesa=1`: el teléfono que se presta en la sala. Vota uno, vuelve a pedir el código, y no recuerda
+  // nada: ni el código, ni la opción, ni que es el mismo teléfono (así nadie cambia el voto de otro).
+  const enLaMesa = frag.get('mesa') === '1';
+  let aparato = yo;
+  const otroAparato = () => { aparato = 'mesa-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); };
+  if (enLaMesa) otroAparato();
+  const guardarCodigo = (c) => { if (!enLaMesa) try { localStorage.setItem('ba-publico-codigo', c); } catch (_) {} };
+  if (!enLaMesa) try { codigo = codigoDelEnlace || localStorage.getItem('ba-publico-codigo') || ''; } catch (_) {}
   // El del QR manda y se guarda: quien escaneo su invitacion no tiene que
   // tipear su codigo despues para votar. Es el mismo.
-  if (codigoDelEnlace) { try { localStorage.setItem('ba-publico-codigo', codigoDelEnlace); } catch (_) {} }
+  if (codigoDelEnlace) guardarCodigo(codigoDelEnlace);
   $('codigo').value = codigo;
   $('codigo').addEventListener('input', () => {
     codigo = $('codigo').value.trim().toUpperCase();
     $('codigo').value = codigo;
-    try { localStorage.setItem('ba-publico-codigo', codigo); } catch (_) {}
-    puedeDe = '';
+    guardarCodigo(codigo);
+    puedeDe = ''; mia = null; boleta = -1; // lo que quedó a la vista es de otra persona
+    if (enLaMesa) otroAparato();
     urnaComun(urnaVista);
   });
 
   let ultimaUrna = null;
-  // La urna como la ven todos + lo de este teléfono: su voto (lo recuerda acá, por la
-  // votación: `desdeMs`) y, en una formal, si su código puede votar (se le pregunta a la
+  // La urna como la ven todos + lo de este teléfono: su voto en una encuesta (lo recuerda acá, por
+  // la votación: `desdeMs`; el de una formal no se guarda en el teléfono) y, en una formal, si su código puede votar (se le pregunta a la
   // sala una vez por votación y código, no en cada vuelta).
   let urnaVista = null;
   let puedeDe = '', mia = null; // lo de este código: si puede votar, sus boletas y su comprobante
@@ -294,7 +302,7 @@
     urnaVista = v;
     if (!v || !v.hay) { pintarUrna(v); return; }
     const mio = leerVoto();
-    const propia = Object.assign({}, v, { miVoto: mio && mio.desde === v.desdeMs ? mio.opcion : -1 });
+    const propia = Object.assign({}, v, { miVoto: v.modo !== 'formal' && mio && mio.desde === v.desdeMs ? mio.opcion : -1 });
     if (v.modo === 'formal' && codigo) {
       // Con cuántos hay presentes: si llegó alguien puede ser éste, o el que le había dado su poder.
       const de = v.desdeMs + ':' + codigo + ':' + v.presentes + ':' + v.abierta;
@@ -306,13 +314,13 @@
     pintarUrna(propia);
   }
   async function preguntarCodigo() {
+    const de = codigo;
     try {
-      const r = await fetch('/api/votacion?yo=' + encodeURIComponent(yo),
+      const r = await fetch('/api/votacion?yo=' + encodeURIComponent(aparato),
                             { cache: 'no-store', headers: conClave({ 'X-BA-Codigo': codigo }) });
       const j = await r.json();
-      if (!j.votacion) return;
+      if (!j.votacion || de !== codigo) return; // mientras contestaba, tomó el teléfono otra persona
       tomarMia(j.votacion);
-      if (j.votacion.miVoto >= 0) recordarVoto(j.votacion);
       urnaComun(urnaVista);
     } catch (_) { puedeDe = ''; }
   }
@@ -320,6 +328,7 @@
     mia = Object.assign({}, v, { de: v.desdeMs + ':' + codigo });
   }
   function recordarVoto(v) {
+    if (v.modo === 'formal') return;
     try { localStorage.setItem('ba-publico-voto', JSON.stringify({ desde: v.desdeMs, opcion: v.miVoto })); } catch (_) {}
   }
 
@@ -367,14 +376,16 @@
       decirUrna(t('Con este código ya se votó desde otro teléfono. Si no fuiste vos, avisá en la mesa.'), 'mal');
     else if (bs.length && bs.some((b) => b.voto) && !bs.every((b) => b.voto))
       decirUrna(BAi18n.llenar(t('Te falta votar por: %1'), bs.filter((b) => !b.voto).map((b) => b.nombre).join(', ')));
-    else if (marcado >= 0 || (bs.length && bs.every((b) => b.voto)))
-      decirUrna(t('Tu voto quedó registrado. Podés cambiarlo hasta que cierre.'), 'bien');
+    else if (marcado >= 0 || v.yaVoto || (bs.length && bs.every((b) => b.voto)))
+      decirUrna(v.secreta ? t('Tu voto quedó registrado. Es secreto: acá no se vuelve a ver cuál fue. Podés cambiarlo hasta que cierre.')
+                          : t('Tu voto quedó registrado. Podés cambiarlo hasta que cierre.'), 'bien');
     else decirUrna('');
     const cs = (formal && v.comprobantes) || [];
     // Cerrada, los botones ya no sirven: queda el resultado.
     cont.classList.toggle('hidden', !v.abierta && !!v.resultado);
     $('urnaComprobante').classList.toggle('hidden', !cs.length);
     $('urnaComprobantes').textContent = cs.join('\n');
+    $('urnaSigue').classList.toggle('hidden', !(enLaMesa && formal && codigo && v.yaVoto));
 
     // El resultado solo si el gateway lo mandó: mientras está abierta, verlo
     // cambia lo que vota el que todavía no votó, y eso lo decide el operador.
@@ -383,6 +394,13 @@
     if (!v.resultado) { caja2.classList.add('hidden'); return; }
     caja2.classList.remove('hidden');
     // Por coeficiente, lo que decide es el peso: la barra va con él y se dicen los dos números.
+    if (v.repartoReservado) {
+      const nota = document.createElement('p');
+      nota.className = 'sub';
+      nota.textContent = BAi18n.llenar(t('Votaron %1. Con tan pocos votos secretos no se muestra cuántos tuvo cada opción: se sabría quién votó qué.'), v.votaron);
+      caja2.appendChild(nota);
+      return;
+    }
     const pesa = v.resultado.some((o) => o.peso !== undefined);
     const cuanto = (o) => (pesa ? o.peso || 0 : o.votos);
     const total = v.resultado.reduce((a, o) => a + cuanto(o), 0) || 1;
@@ -408,7 +426,7 @@
     if (v.pesoReservado) {
       const nota = document.createElement('p');
       nota.className = 'sub';
-      nota.textContent = t('Se decide por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.');
+      nota.textContent = t('Se decide por coeficiente. Como el voto es secreto, no se muestra cuánto sumó cada opción: con eso se sabría quién votó qué.');
       caja2.appendChild(nota);
     }
   }
@@ -445,13 +463,29 @@
     sin_codigo: 'falta el código: en una votación formal hay que identificarse',
     codigo_invalido: 'ese código no figura entre los que pueden votar',
     sin_telefono: 'no sé de qué teléfono viene',
-    sellado: 'tu voto ya está contado',
+    sellado: 'tu voto ya entró en la cuenta y no se puede cambiar',
     vacia: 'la pregunta está vacía',
     representado: 'por este código ya votó quien lo representa',
     boleta: 'esa boleta no existe',
     otro_telefono: 'con este código ya se votó desde otro teléfono',
   };
   function textoDeError(j) { return t(ERRORES[j.error_codigo] || j.error || ''); }
+
+  // En el teléfono de la mesa: terminó uno, y queda como si nadie lo hubiera usado.
+  function queSigaOtro() {
+    codigo = ''; $('codigo').value = '';
+    puedeDe = ''; mia = null; boleta = -1;
+    otroAparato();
+    urnaComun(urnaVista);
+    $('codigo').focus();
+  }
+  $('urnaSigue').addEventListener('click', queSigaOtro);
+  // Si se va sin tocarlo, se limpia solo.
+  let quieto = 0;
+  if (enLaMesa) {
+    const mover = () => { clearTimeout(quieto); quieto = setTimeout(() => { if (codigo) queSigaOtro(); }, 60000); };
+    for (const que of ['pointerdown', 'keydown']) document.addEventListener(que, mover);
+  }
 
   function decirUrna(texto, clase) {
     $('urnaAviso').textContent = texto;
@@ -463,7 +497,7 @@
       const r = await fetch('/api/votacion', {
         method: 'POST',
         headers: conClave({ 'content-type': 'application/json' }),
-        body: JSON.stringify({ yo, codigo, opcion: i, boleta }),
+        body: JSON.stringify({ yo: aparato, codigo, opcion: i, boleta }),
       });
       const j = await r.json();
       if (j.votacion) {

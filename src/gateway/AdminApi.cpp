@@ -851,7 +851,10 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
             }
             // El historial solo cuando se pide: en una asamblea larga son
             // muchas, y quien mira «como va» no las quiere todas.
-            if (q.count("historial")) out["historial"] = votacion_.historial();
+            if (q.count("historial")) {
+                out["historial"] = votacion_.historial();
+                out["cadena"] = Votacion::cadenaIntacta(out["historial"]); // false: alguien tocó el archivo
+            }
             sendJson(fd, 200, out);
             return;
         }

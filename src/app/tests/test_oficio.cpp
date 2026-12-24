@@ -35,7 +35,7 @@ void loRaro() {
 void deshacer() {
     Mesa mesa(*buscar("nombres"));
     const Momento m;
-    CHECK(!mesa.puedeDeshacer() && !mesa.hacer("deshacer", {}, m).empty(), "de entrada no hay nada");
+    CHECK(!mesa.puedeDeshacer(m) && !mesa.hacer("deshacer", {}, m).empty(), "de entrada no hay nada");
     CHECK(mesa.hacer("pegar", {{"texto", "Ana\nBeto"}}, m).empty() && mesa.hacer("siguiente", {}, m).empty(),
           "dos pasos");
     CHECK(!mesa.hacer("quitar", {{"id", "zz"}}, m).empty(), "uno que falla no cuenta");

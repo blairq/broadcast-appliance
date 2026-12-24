@@ -102,12 +102,12 @@ void InterfazMcp::notify(const QString& message, const QString& level) { emit st
 audio::ObjetivoLoudness& InterfazMcp::objetivoLoudness() { return studio_.objetivoLoudness(); }
 nlohmann::json InterfazMcp::oficioVer(bool conAcciones) const {
     const OficioViewModel& o = studio_.oficio();
-    nlohmann::json r{{"tipo", o.tipo().toStdString()}, {"vista", o.vistaJson()},
+    nlohmann::json r{{"tipo", o.tipo().toStdString()}, {"vista", o.vistaDeAfuera()},
                      {"ahoraMs", QDateTime::currentMSecsSinceEpoch()}}; // el reloj de quien mira puede andar corrido
     if (conAcciones) r["acciones"] = o.acciones();
     return r;
 }
-std::string InterfazMcp::oficioHacer(const std::string& accion, const nlohmann::json& datos) { return studio_.oficio().aplicar(accion, datos); }
+std::string InterfazMcp::oficioHacer(const std::string& accion, const nlohmann::json& datos) { return studio_.oficio().aplicar(accion, datos, true); }
 asamblea::OrdenDelDia& InterfazMcp::ordenDelDia() { return studio_.ordenDelDia(); }
 QObject* InterfazMcp::pantallas() const { return studio_.pantallas(); }
 PdfEscena* InterfazMcp::pdfEscena() const { return studio_.pdfEscena(); }
