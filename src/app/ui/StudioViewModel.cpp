@@ -549,6 +549,13 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     evento_->webVm().setSala([this]() {
         nlohmann::json sala = nlohmann::json::object();
         sala["aire"] = {{"transmitiendo", aire_->streaming()}, {"grabando", aire_->recording()}};
+        // Cuánto después llega el video a quien lo mira en la página: ella le espera lo demás.
+        if (aire_->streaming()) {
+            int retardo = 0;
+            for (const nlohmann::json& d : emision_ ? emision_->saludActual() : nlohmann::json::array())
+                if (const auto r = d.find("retardo"); r != d.end() && r->is_object()) retardo = std::max(retardo, r->value("pedido_s", 0));
+            sala["aire"]["atrasoS"] = retardo + ba::ajustes::entero("stream.atrasoPlataformaS", 15);
+        }
         // Lo de la asamblea (oradores, orden del día, quórum, el cuerpo y el recinto).
         if (asamblea_) sala.update(asamblea_->paraLaWeb());
         if (nlohmann::json v = publico_->votacionParaLaWeb(); !v.is_null()) sala["votacion"] = std::move(v);
@@ -706,6 +713,15 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
             };
             connect(&evento_->guionVm(), &GuionViewModel::guionChanged, t, idioma);
             idioma();
+        }
+        // Con los subtítulos adentro del video, los vivos de YouTube los esperan.
+        {
+            const auto adentro = [this]() {
+                const QVariantMap e = asistente_->cc().estado();
+                cuentas_->vivos().setSubtitulosAdentro(e.value("activo").toBool() && e.value("metodo").toString() != "youtube_http");
+            };
+            connect(&asistente_->cc(), &agent::SubtitulosCC::cambio, this, adentro);
+            adentro();
         }
         marca("asistente");
         // «Priorizar programa» por calor (F4-05; la superresolución la atiende Imagen y los

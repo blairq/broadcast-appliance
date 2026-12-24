@@ -225,11 +225,15 @@ void AsistenteViewModel::armarTextos() {
     // Los cuadros «Subtítulos» de las escenas muestran una salida de texto.
     subtitulos_ = std::make_unique<agent::Subtitulos>(*flujos_);
     // Subtítulos ocultos (CC) en la transmisión: 608 o la API de YouTube.
-    // El 608 se le pide al motor y no se espera: a cuántas salidas llegó es lo que contesta
-    // hoy el motor (M7: todavía no los mete, ninguna).
+    // El 608 se le pide al motor y no se espera: a cuántas llega sale de la foto de lo que se
+    // está transmitiendo.
     cc_ = std::make_unique<agent::SubtitulosCC>(*flujos_, p_.rt.dataRoot(), [this](const QString& t, double s) {
         p_.ventanilla.pedir("cc_608", [&rt = p_.rt, t = t.toStdString(), s]() { rt.engine().enviarCaption(t, s); });
-        return 0;
+        const FotoMotor& f = p_.ventanilla.foto();
+        const nlohmann::json extras = f.salud.value("extras", nlohmann::json::object());
+        int van = f.salud.value("principal", nlohmann::json::object()).value("activo", false) ? 1 : 0;
+        for (const auto& x : extras) van += x.value("activo", false) ? 1 : 0;
+        return std::max(van, f.estado.transmite ? 1 : 0); // también la de otra salida
     });
     connect(cc_.get(), &agent::SubtitulosCC::notify, this, &AsistenteViewModel::notify);
     // «Traducción automática» rotulada mientras sale una traducción (pantalla o CC).

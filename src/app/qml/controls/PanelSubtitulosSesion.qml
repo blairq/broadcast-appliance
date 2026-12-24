@@ -1,6 +1,6 @@
 // Los subtítulos de una sesión, con un solo interruptor: transcribe el sonido elegido y lo deja escrito
-// en un archivo, para quien toma nota. Con la dirección de subtítulos de YouTube, además salen en el
-// vivo. Los nombres de los integrantes se escriben como en su lista.
+// en un archivo, para quien toma nota, y además sale dentro del video del vivo. Con la dirección de
+// subtítulos de YouTube, van por ahí en lugar de por el video. Los nombres de los integrantes se escriben como en su lista.
 //
 // En sesión reservada y en cuarto intermedio no se transcribe nada (AsambleaViewModel::frenarGuardado).
 import QtQuick
@@ -30,8 +30,8 @@ ColumnLayout {
         const nuevo = voz.fuentesTexto.find(x => x.fuente === fuente && x.modo === "continuo")
         Studio.asistente.vocabularioDelCuerpoUi()
         const pegada = direccion.text.trim()
-        if (pegada === "" && !cc.url_youtube) return
-        const c = { flujo: (nuevo && nuevo.flujo) || fuente, metodo: "youtube_http" }
+        // La dirección vale para un solo vivo: la de otra sesión no se vuelve a usar.
+        const c = { flujo: (nuevo && nuevo.flujo) || fuente, metodo: pegada === "" ? "608" : "youtube_http" }
         if (pegada !== "") c.url = pegada
         Studio.cc.activar(c)
         direccion.clear()
@@ -43,7 +43,7 @@ ColumnLayout {
 
     Text {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
-        text: qsTr("Lo que se dice queda escrito en un archivo, para el acta. Para que además salga en el vivo de YouTube, pegá la dirección de subtítulos.")
+        text: qsTr("Lo que se dice queda escrito en un archivo, para el acta, y sale como subtítulos en el vivo. Prendelos antes de salir en vivo: si no, YouTube puede no mostrarlos.")
         color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
     }
     Text { visible: raiz.faltan.length === 0; text: qsTr("Qué sonido se escucha"); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
@@ -56,19 +56,6 @@ ColumnLayout {
         currentIndex: Math.max(0, raiz.fuentes.indexOf(raiz.escucha ? raiz.escucha.fuente : ""))
         Accessible.name: qsTr("Qué sonido se escucha")
     }
-    Text { visible: raiz.faltan.length === 0 && !raiz.prendido; text: qsTr("Dirección de subtítulos de YouTube (si querés que salgan)"); Layout.fillWidth: true; wrapMode: Text.WordWrap
-           color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
-    TextField {
-        id: direccion
-        Layout.fillWidth: true
-        visible: raiz.faltan.length === 0 && !raiz.prendido
-        placeholderText: raiz.cc.url_youtube ? qsTr("Ya está guardada") : "http://upload.youtube.com/closedcaption?…"
-        placeholderTextColor: Theme.textDim; color: Theme.text; font { family: Theme.font; pixelSize: 14 }
-        Accessible.name: qsTr("Dirección de subtítulos de YouTube")
-    }
-    Text { visible: direccion.visible && !raiz.cc.url_youtube; Layout.fillWidth: true; wrapMode: Text.WordWrap
-           text: qsTr("Está en YouTube Studio, en la transmisión: Subtítulos, «Publicar subtítulos en la URL».")
-           color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
     GlassButton {
         visible: raiz.faltan.length === 0
         enabled: raiz.prendido || raiz.fuentes.length > 0
@@ -93,7 +80,20 @@ ColumnLayout {
         color: raiz.error !== "" ? Theme.live : Theme.text; font { family: Theme.font; pixelSize: 14 }
     }
     Text { visible: raiz.prendido && raiz.error === ""; Layout.fillWidth: true; wrapMode: Text.WordWrap
-           text: raiz.llega ? qsTr("Salen en el vivo de YouTube: quien mira los prende con el botón CC.") : qsTr("Quedan en un archivo. En el vivo no salen.")
+           text: raiz.llega ? qsTr("Salen en el vivo: quien mira los prende con el botón CC.") : qsTr("Quedan en un archivo. En el vivo no salen.")
            color: raiz.llega ? Theme.ok : Theme.textDim; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
+    Text { visible: raiz.faltan.length === 0 && !raiz.prendido; text: qsTr("Dirección de subtítulos de YouTube (solo si el botón CC no aparece)"); Layout.fillWidth: true; wrapMode: Text.WordWrap
+           color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+    TextField {
+        id: direccion
+        Layout.fillWidth: true
+        visible: raiz.faltan.length === 0 && !raiz.prendido
+        placeholderText: "http://upload.youtube.com/closedcaption?…"
+        placeholderTextColor: Theme.textDim; color: Theme.text; font { family: Theme.font; pixelSize: 14 }
+        Accessible.name: qsTr("Dirección de subtítulos de YouTube")
+    }
+    Text { visible: direccion.visible; Layout.fillWidth: true; wrapMode: Text.WordWrap
+           text: qsTr("Está en YouTube Studio, en la transmisión de ese día: Subtítulos, «Publicar subtítulos en la URL».")
+           color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
     Item { Layout.fillHeight: true }
 }
