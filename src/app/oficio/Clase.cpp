@@ -464,7 +464,8 @@ json acciones() {
             {"cerrar_consigna", ""},
             {"tarea", "id (para cambiarla), titulo, detalle, entrega (AAAA-MM-DD)"},
             {"material", "id (para cambiarlo), titulo, documento (id), enlace, momento (id)"},
-            {"alumnos", "nombres: lista"},
+            {"alumnos", "nombres: lista, solo para sortear quién contesta. NO es la lista del curso: «Asistencia» no la lee. "
+                        "Para cargar el curso, un padron_anotar por alumno"},
             {"sortear", "elige a quién le toca, sin repetir"},
             {"listo_sorteo", "ya contestó: saca su nombre de la ventana"},
             {"mover", "id, lugares (negativo sube)"},
