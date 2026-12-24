@@ -40,4 +40,5 @@ ColumnLayout {
     }
     Text { visible: !raiz.antes; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: raiz.hecho || qsTr("El acta se abre en el navegador para imprimirla y firmarla, o en Word para corregirla.")
            color: raiz.hecho ? Theme.ok : Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+    Item { Layout.fillHeight: true } // lo que sobra de alto, abajo
 }

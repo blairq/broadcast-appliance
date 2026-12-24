@@ -163,4 +163,5 @@ ColumnLayout {
            text: qsTr("Estás ensayando: marcá llegadas y voten para probar. Al terminar se borra, y quedan la lista, los poderes, las reglas y los asuntos.") }
     AsambleaCelular { visible: !raiz.cargando }
     Text { visible: raiz.hecho !== ""; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: raiz.hecho; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+    Item { Layout.fillHeight: true } // lo que sobra de alto, abajo
 }

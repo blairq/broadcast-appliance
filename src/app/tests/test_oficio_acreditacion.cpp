@@ -226,9 +226,23 @@ void terminadaNoCambia() {
     v["desdeMs"] = s.m.ahoraMs + 5000, v["hastaMs"] = s.m.ahoraMs + 9000;
     CHECK(!s("votacion", {{"votacion", firmada(v)}}), "ni entra una votación abierta después");
     CHECK(acta(s).find("Con la asamblea terminada") == std::string::npos, "nada para decir");
-    CHECK(s("mesa", {{"secretaria", "Nélida"}}) && s("mesa", {{"observaciones", "Sin novedad."}}) && s.d["correcciones"].size() == 1, "el acta se completa, y se dice una vez");
+    CHECK(s("mesa", {{"secretaria", "Nélida"}}) && s("mesa", {{"observaciones", "Sin novedad."}}) && s("mesa", {{"lugar", "SUM"}}) && s.d["correcciones"].size() == 3, "el acta se completa, y cada dato deja su renglón");
+    CHECK(acta(s).find("se completó «Observaciones»: «Sin novedad.»") != std::string::npos, "que dice qué se escribió");
+    s("mesa", {{"preside", "Zoe"}}), s("mesa", {{"preside", "Olga"}});
+    CHECK(s.d["correcciones"].size() == 5, "ida y vuelta, dos renglones");
     CHECK(s("mesa", {{"preside", "Otro"}}) && s("asunto", {{"id", "a1"}, {"notas", "Habló Beto."}}), "cambiar un dato, también");
-    CHECK(acta(s).find("«Olga» pasó a decir «Otro»") != std::string::npos && acta(s).find("se completó lo que se dijo en «Obra»") != std::string::npos, "y queda en el acta");
+    CHECK(acta(s).find("decía «Olga» y pasó a decir «Otro»") != std::string::npos && acta(s).find("se completó lo que se dijo en «Obra»") != std::string::npos, "y queda en el acta");
+    { // «Deshacer» tampoco la sigue ni borra lo escrito
+        const Oficio* o = buscar("acreditacion");
+        Mesa mesa(*o);
+        Momento m = s.m;
+        m.deAfuera = false;
+        mesa.hacer("cargar", {{"texto", "Ana\nBeto"}}, m), mesa.hacer("llego", {{"id", "m1"}}, m), mesa.hacer("llego", {{"id", "m2"}}, m);
+        mesa.hacer("asunto", {{"titulo", "Informe"}, {"tipo", "informe"}}, m), mesa.hacer("constituir", {}, m), mesa.hacer("asunto", {{"id", "a1"}, {"resultado", "Se informó"}}, m);
+        CHECK(mesa.puedeDeshacer(m), "antes de terminar se deshace");
+        CHECK(mesa.hacer("cerrar", {}, m).empty() && !mesa.puedeDeshacer(m), "terminada, no se ofrece");
+        CHECK(!mesa.hacer("deshacer", {}, m).empty() && !mesa.datos()["cerrada"].is_null() && mesa.datos()["asuntos"][0]["resultado"] == "Se informó", "ni se hace");
+    }
     CHECK(s("reabrir") && s("poder", {{"id", "m3"}, {"a", "m1"}}), "siguiéndola, se puede");
 }
 
@@ -242,16 +256,31 @@ void deAfuera() { // el asistente y los teléfonos
     CHECK(v.find("BBBB33") != std::string::npos && v.find("AAAA22") == std::string::npos && v.find("CCCC44") == std::string::npos, "se ve el código de quien se atiende, y ninguno más");
     s("llego", {{"id", "m1"}}), s("se_fue", {{"id", "m1"}}), s("llego", {{"id", "m1"}});
     CHECK(s.o->paraAfuera(s.v()).dump().find("AAAA22") == std::string::npos, "marcando de nuevo no se vuelve a ver: no se juntan los de todos");
+    // A quien marcó la ventana, la puerta no le saca el código: ni sacándolo ni diciendo que fue un error.
+    s.m.deAfuera = false, s("llego", {{"id", "m3"}}), s.m.deAfuera = true;
+    for (const bool error : {false, true}) {
+        s("se_fue", {{"id", "m3"}, {"error", error}}), s("llego", {{"id", "m3"}});
+        CHECK(s.o->paraAfuera(s.v()).dump().find("CCCC44") == std::string::npos, "el código de quien ya estaba no sale por la puerta");
+    }
+    { // tampoco el de quien se marcó en la recepción del programa
+        Sesion r("acreditacion");
+        r("cargar", {{"texto", "Ana\nBeto"}}), r("padron", {{"gente", {{{"id", "m1"}, {"nombre", "Ana"}, {"codigo", "AAAA22"}, {"estado", "llego"}, {"llegoMs", 1}}}}});
+        CHECK(r.v()["privado"]["miembros"][0]["presente"] == true, "la recepción lo marca");
+        r.m.deAfuera = true;
+        r("se_fue", {{"id", "m1"}}), r("llego", {{"id", "m1"}});
+        CHECK(r.o->paraAfuera(r.v()).dump().find("AAAA22") == std::string::npos, "y su código no sale por la puerta");
+    }
     s("asunto", {{"titulo", "Obra"}});
     // Antes de empezar, con gente marcada, tampoco se borra ni se empieza solo.
     const json gente = s.d["miembros"], estatuto = s.d["estatuto"];
     s.m.porTelefono = true;
     for (const auto& [accion, datos] : std::map<std::string, json>{{"todos_afuera", json::object()}, {"cargar", {{"texto", "Zoe"}}}, {"reglas", {{"voto", "unidad"}}},
                                                                   {"quitar", {{"id", "m2"}}}, {"constituir", json::object()}, {"ensayo", {{"si", true}}}}) {
-        CHECK(s(accion.c_str(), datos) && s.v()["privado"]["pedido"]["accion"] == accion, "queda pedido");
+        CHECK(s(accion.c_str(), datos) && s.d["asuntos"][0]["estado"] == "pendiente" && s.v()["privado"]["pedido"]["accion"] == accion, "queda pedido");
         CHECK(s.d["miembros"] == gente && s.d["estatuto"] == estatuto && s.d["constituida"].is_null() && s.d["ensayo"] == false, "y nada cambia");
     }
     CHECK(s.v()["privado"]["pedido"]["texto"].get<std::string>().find("teléfono") != std::string::npos, "se dice quién lo pide");
+    CHECK(!s("a_mano", {{"id", "a1"}, {"conteo", {{{"votos", 2}}}}}) && s.d["asuntos"][0]["votacion"].is_null(), "contar sin empezar, ni pedido: no se cuenta antes de empezar");
     s.m.deAfuera = false, s.m.porTelefono = false;
     s("pedido", {{"si", false}}), s("constituir");
     s.m.deAfuera = true;

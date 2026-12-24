@@ -443,11 +443,27 @@ bool empezada(const json& d) { return !d["constituida"].is_null() && !logico(d, 
 void corregido(json& d, const Momento& m, const std::string& que) {
     if (!d["constituida"].is_null()) d["correcciones"].push_back({{"ms", m.ahoraMs}, {"hora", m.hora}, {"que", que}});
 }
-/// Con la asamblea terminada se completa el acta y nada más, y también queda dicho. Una vez cada cosa.
-void completado(json& d, const Momento& m, const std::string& que) {
-    for (const json& x : d["correcciones"])
-        if (texto(x, "que") == que) return;
-    corregido(d, m, que);
+/// Con la asamblea terminada se completan los datos del acta: qué dato, qué decía y qué dice. Cada cambio deja su renglón.
+void completado(json& d, const Momento& m, const std::string& dato, std::string era, std::string es) {
+    std::replace(era.begin(), era.end(), '\n', ' '), std::replace(es.begin(), es.end(), '\n', ' ');
+    corregido(d, m, era.empty()  ? T("Con la asamblea terminada se completó «%1»: «%2».", {dato, es})
+                    : es.empty() ? T("Con la asamblea terminada se borró «%1», que decía «%2».", {dato, era})
+                                 : T("Con la asamblea terminada, «%1» decía «%2» y pasó a decir «%3».", {dato, era, es}));
+}
+std::string nombreDelDato(const std::string& k) {
+    if (k == "entidad") return T("De quién es la asamblea");
+    if (k == "tipo") return T("Tipo de asamblea");
+    if (k == "lugar") return T("Lugar");
+    if (k == "convocatoria") return T("Cómo y cuándo se convocó");
+    if (k == "preside") return T("Quién preside");
+    if (k == "secretaria") return T("Secretaria o secretario");
+    if (k == "firmantes") return T("Quiénes firman");
+    if (k == "fecha") return T("Fecha");
+    return T("Observaciones");
+}
+/// Ya se lo recibió: desde acá, un teléfono de la puerta no muestra más su código.
+void yaEstuvo(json& x, const Momento& m) {
+    if (largo(x, "codigoVistoMs") == 0) x["codigoVistoMs"] = m.ahoraMs;
 }
 std::string yaTermino() { return traducir("oficio", "La asamblea ya terminó. Si falta algo, tocá «La terminé por error» y seguí."); }
 bool hayGente(const json& d) { return std::any_of(d["miembros"].begin(), d["miembros"].end(), presente); }
@@ -922,7 +938,7 @@ std::string asunto(json& d, const json& a, const Momento& m) { // lo que se trat
     antes["notas"] = (*x)["notas"];
     if ((votado(*x) || abierto) && antes != *x) return abierto ? traducir("oficio", "Se está votando: el asunto no se cambia hasta cerrar.") : yaSeVoto();
     if (!d["cerrada"].is_null() && (*x)["notas"] != notas)
-        completado(d, m, notas == "" ? T("Con la asamblea terminada se completó lo que se dijo en «%1».", {titulo}) : T("Con la asamblea terminada se corrigió lo que se dijo en «%1».", {titulo}));
+        corregido(d, m, notas.empty() ? T("Con la asamblea terminada se completó lo que se dijo en «%1».", {titulo}) : T("Con la asamblea terminada se corrigió lo que se dijo en «%1».", {titulo}));
     if (nuevo)
         corregido(d, m, T("Se agregó el asunto «%1».", {texto(*x, "titulo")}));
     else if (texto(*x, "titulo") != titulo)
@@ -1061,12 +1077,16 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         if (empezada(d) && !d["cerrada"].is_null()) return traducir("oficio", "La asamblea ya terminó.");
         x = porId(d["miembros"], texto(Cuenta(d).persona(*x), "id"));
         (*x)["diceMs"] = 0, (*x)["corteMs"] = 0;
-        if (accion == "se_fue") (*x)["enSala"] = "";
+        if (accion == "se_fue") {
+            (*x)["enSala"] = "";
+            if (presente(*x)) yaEstuvo(*x, m);
+        }
         if (accion == "llego") {
             if (presente(*x)) return {}; // en la puerta se marca de nuevo por las dudas: la hora es la primera
-            // En un teléfono de la puerta se ve el código de quien se está recibiendo, una sola vez: marcando y
-            // desmarcando no se juntan los de todos. Otra vez, en la ventana.
-            if (m.deAfuera && largo(*x, "codigoVistoMs") == 0) (*x)["codigoVistoMs"] = m.ahoraMs, d["atendido"] = {{"id", (*x)["id"]}, {"ms", m.ahoraMs}};
+            // En un teléfono de la puerta se ve el código de quien se está recibiendo, la primera vez que llega,
+            // lo marque quien lo marque: sacando y volviendo a poner no se juntan los de todos. Otra vez, en la ventana.
+            if (m.deAfuera && largo(*x, "codigoVistoMs") == 0) d["atendido"] = {{"id", (*x)["id"]}, {"ms", m.ahoraMs}};
+            yaEstuvo(*x, m);
             (*x)["como"] = texto(a, "como") == "remoto" ? "remoto" : "sala";
             if (largo(*x, "llegoMs") == 0) (*x)["llegoMs"] = m.ahoraMs;
             (*x)["poderAntes"] = (*x)["apoderado"];
@@ -1127,7 +1147,7 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         if (!d["cerrada"].is_null())
             for (const auto& [k, y] : d["mesa"].items())
                 if (const std::string era = texto(antes, k.c_str()); k != "logo" && y != json(era))
-                    completado(d, m, era.empty() ? T("Con la asamblea terminada se completaron los datos del acta.") : T("Con la asamblea terminada, «%1» pasó a decir «%2».", {era, texto(d["mesa"], k.c_str())}));
+                    completado(d, m, nombreDelDato(k), era, texto(d["mesa"], k.c_str()));
         return {};
     }
     if (accion == "convocatoria") {
@@ -1354,9 +1374,9 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
 /// la lista o las reglas y empezar, desde que hay gente marcada; lo demás, con la asamblea empezada.
 bool decideUnaPersona(const json& d, const std::string& accion, const json& a) {
     static const std::set<std::string_view> conGente{"todos_afuera", "cargar", "reglas", "quitar", "constituir", "convocatoria", "ensayo"};
-    static const std::set<std::string_view> empezada_{"anular", "desempatar", "segunda_vuelta", "a_mano", "cerrar", "reabrir", "misma_persona"};
+    static const std::set<std::string_view> empezada_{"anular", "desempatar", "segunda_vuelta", "cerrar", "reabrir", "misma_persona"};
     if (accion == "cargar" && logico(a, "probar")) return false; // solo mira la planilla: no cambia nada
-    const bool resuelve = accion == "asunto" && (a.contains("resultado") || a.contains("si") || a.contains("no"));
+    const bool resuelve = accion == "a_mano" || (accion == "asunto" && (a.contains("resultado") || a.contains("si") || a.contains("no")));
     if (conGente.count(accion) > 0) return hayGente(d) || !d["constituida"].is_null();
     if (accion == "aviso_graba") return true; // lo sabe quien está en la sala
     // Cuánto pesa un voto, o si alguien vota, no se cambia desde un teléfono sin que lo vea la mesa.
@@ -1375,7 +1395,7 @@ bool despuesDeTerminar(const std::string& accion, const json& a) {
 
 /// Se marcó a otro: nunca llegó, y no queda como que entró y salió. Si ya se contó con su llegada
 /// (se empezó o se votó), no se borra: se marca que se fue.
-std::string noLlego(json& d, const json& a) {
+std::string noLlego(json& d, const json& a, const Momento& m) {
     std::string e;
     json* x = pedirPorId(d["miembros"], a, e);
     if (x == nullptr) return e;
@@ -1386,6 +1406,7 @@ std::string noLlego(json& d, const json& a) {
     // una secreta. Si votó, su voto quedaría sin su llegada.
     if (d["votando"].is_object() && !logico(d, "ensayo"))
         return traducir("oficio", "Se está votando y puede que ya haya votado: su llegada no se borra. Cerrá la votación; si votó quien no era, anulala con un motivo y voten de nuevo. Si se fue, marcá «Se fue».");
+    yaEstuvo(*x, m);
     const std::int64_t desde = largo(*x, "llegoMs");
     bool contado = !d["constituida"].is_null() && largo(d["constituida"], "ms") >= desde;
     for (const json& s : d["asuntos"]) contado = contado || (s["votacion"].is_object() && largo(s["votacion"], "hastaMs") >= desde);
@@ -1426,7 +1447,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         }
         return {};
     }
-    if (accion == "se_fue" && logico(a, "error")) return empezada(d) && !d["cerrada"].is_null() ? yaTermino() : noLlego(d, a);
+    if (accion == "se_fue" && logico(a, "error")) return empezada(d) && !d["cerrada"].is_null() ? yaTermino() : noLlego(d, a, m);
     std::map<std::string, std::pair<bool, std::string>> antes;
     for (const json& x : d["miembros"]) antes[texto(x, "id")] = {presente(x), texto(x, "apoderado")};
     if (const std::string e = aplicarUna(d, accion, a, m); !e.empty()) return e;
@@ -1443,6 +1464,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         if (accion == "misma_persona") {
         } else if (presente(x) && !estaba) {
             x["seFueMs"] = 0;
+            yaEstuvo(x, m); // también quien se marcó solo o en la recepción
             anotar("llego", "");
         } else if (!presente(x) && estaba) {
             x["seFueMs"] = m.ahoraMs;
@@ -1731,10 +1753,8 @@ json paraAfuera(json v) {
 std::string noVuelve(const json& ahora, const json& antes, const Momento& m) {
     if (m.deAfuera && (hayGente(ahora) || !ahora["constituida"].is_null())) return traducir("oficio", "Con gente ya marcada, «Deshacer» se toca en la ventana.");
     if (logico(ahora, "ensayo") || logico(antes, "ensayo")) return {};
+    if (!ahora["cerrada"].is_null()) return yaTermino(); // seguirla deja su renglón en el acta
     if (ahora["votando"].is_object()) return traducir("oficio", "Se está votando: cerrá la votación primero.");
-    // Terminar no se deshace en silencio: seguir una asamblea terminada queda en el acta.
-    if (!ahora["cerrada"].is_null() && antes["cerrada"] != ahora["cerrada"])
-        return traducir("oficio", "La asamblea ya terminó: para seguir, tocá «La terminé por error». Queda en el acta.");
     bool hay = false;
     for (const json& x : ahora["asuntos"]) {
         if (!votado(x) && x["anteriores"].empty()) continue;
