@@ -814,14 +814,14 @@ void anotarVotacion(json& d, json& x, json v, const std::string& may, const std:
     // La urna no pudo leer una secreta (se siguió con otra clave, o el archivo se tocó): no hay resultado.
     // Igual que sin votos, el asunto sigue abierto para repetirla, y el acta lo dice.
     if (logico(v, "ilegible") || (v.contains("decision") && v["decision"].is_object() && texto(v["decision"], "veredicto") == "ilegible")) {
-        v["mayoria"] = may, v["voto"] = voto, v["ilegible"] = true;
+        v["mayoria"] = may, v["voto"] = voto, v["ilegible"] = true, v["anotadaMs"] = m.ahoraMs;
         v.erase("faltanVotar");
         reservar(v);
         x["anteriores"].push_back(std::move(v));
         return;
     }
     if (entero(v, "votaron") == 0) {
-        v["mayoria"] = may, v["voto"] = voto, v["sinVotos"] = true;
+        v["mayoria"] = may, v["voto"] = voto, v["sinVotos"] = true, v["anotadaMs"] = m.ahoraMs;
         v.erase("faltanVotar");
         reservar(v);
         x["anteriores"].push_back(std::move(v));
@@ -1825,7 +1825,27 @@ json tablero(const json& v) {
                              : texto(a, "estado") == "votado" && !texto(a, "resultado").empty() && (x == nullptr || largo(a, "votadoMs") >= largo(*x, "votadoMs")))
             x = &a;
     }
-    if (x == nullptr) return {{"ocultar", "tablero-votacion"}};
+    if (!abierto.empty() && x == nullptr) return {{"ocultar", "tablero-votacion"}}; // la que se vota no está en la lista
+    // La última que cerró sin resultado (nadie votó, o la urna no pudo leerla) queda en las anteriores y
+    // el asunto sigue abierto: el tablero la sigue mostrando, y no queda la escena vacía al aire.
+    const json* sinResultado = nullptr;
+    if (abierto.empty())
+        for (const json& a : priv["asuntos"]) {
+            const json& ant = a["anteriores"];
+            if (votado(a) || !ant.is_array() || ant.empty()) continue;
+            const json& u = ant.back();
+            if ((logico(u, "sinVotos") || logico(u, "ilegible")) && largo(u, "anotadaMs") >= (x == nullptr ? 0 : largo(*x, "votadoMs")) &&
+                (sinResultado == nullptr || largo(u, "anotadaMs") >= largo((*sinResultado)["anteriores"].back(), "anotadaMs")))
+                sinResultado = &a;
+        }
+    if (sinResultado != nullptr) x = sinResultado;
+    // Todavía no se votó nada: el asunto que se trata (o el primero), y que lo diga.
+    const bool nada = x == nullptr;
+    if (nada)
+        for (const json& a : priv["asuntos"])
+            if (x == nullptr || texto(a, "estado") == "actual") x = &a;
+    static const json sinAsuntos = {{"titulo", ""}, {"tipo", "propuesta"}, {"mayoria", ""}, {"anteriores", json::array()}};
+    if (x == nullptr) x = &sinAsuntos;
     const bool propuesta = texto(*x, "tipo") != "eleccion";
     json t{{"asunto", (*x)["titulo"]}, {"mayoria", propuesta ? llenar(traducirEvento("oficio", "Para aprobar: %1"), {mayoriaTexto(texto(*x, "mayoria"))}) : std::string()},
            {"resultado", ""}, {"aprobado", ""}, {"afirmativos", ""}, {"negativos", ""}, {"abstenciones", ""}, {"opciones", ""}, {"votos", ""}, {"sobre", ""},
@@ -1834,7 +1854,14 @@ json tablero(const json& v) {
            {"textos", {{"votacion", traducirEvento("oficio", "Votación")}, {"si", traducirEvento("oficio", "A favor")}, {"no", traducirEvento("oficio", "En contra")},
                        {"abstencion", traducirEvento("oficio", "Abstenciones")}, {"votaron", traducirEvento("oficio", "Votaron %1 de %2")},
                        {"votos", traducirEvento("oficio", "%1 votos")}, {"voto", traducirEvento("oficio", "%1 voto")}, {"decimal", T("1,5").substr(1, 1)}}}};
-    if (abierto.empty()) {
+    if (nada) {
+        if (texto(*x, "titulo").empty()) t["asunto"] = traducirEvento("oficio", "Votación");
+        t["mayoria"] = "", t["resultado"] = traducirEvento("oficio", "Todavía no se votó.");
+    } else if (sinResultado != nullptr) {
+        const json& u = (*x)["anteriores"].back();
+        t["resultado"] = logico(u, "ilegible") ? traducirEvento("oficio", "No se pudo contar: se vuelve a votar.") : traducirEvento("oficio", "Nadie votó.");
+        t["habilitados"] = entero(u, "presentes"), t["votaron"] = entero(u, "votaron");
+    } else if (abierto.empty()) {
         const json cerrada = (*x)["votacion"].is_object() ? (*x)["votacion"] : json::object(); // a mano alzada no hay urna
         const std::string veredicto = texto(*x, "veredicto");
         t["resultado"] = texto(*x, "resultado");
