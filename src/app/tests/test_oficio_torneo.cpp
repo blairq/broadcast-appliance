@@ -131,7 +131,7 @@ void enVivo() {
     CHECK(!s("tanto", {{"lado", "local"}}), "sin partido en juego no hay goles");
     CHECK(s("jugar", {{"id", v["privado"]["proximo"]}}) && s("tiempo", {{"tiempo", "1T"}}), "arranca");
     s.m.ahoraMs += 22 * 60000 + 5000;
-    CHECK(s("tanto", {{"lado", "local"}, {"quien", "Gómez"}}), "gol");
+    CHECK(s("tanto", {{"lado", "local"}, {"quien", "9 Gómez"}}), "gol");
     v = s.v();
     CHECK(partidoN(v, 1)["tantos"][0]["minuto"] == "23", "a los 23");
     CHECK(s.rotulo("marcador")["golesLocal"] == 1 && s.rotulo("marcador")["tiempo"] == "1T 23'" &&
@@ -179,14 +179,259 @@ void calendario() {
     CHECK(!s("horarios", {{"dia", "31/10"}, {"desde", "09:00"}}), "el día mal escrito se dice");
 }
 
+/// Un sábado de inferiores: menores en cancha, atraso, lluvia, y lo que se pasa a la noche.
+void sabadoDeInferiores() {
+    Sesion s("torneo");
+    s("armar", {{"equipos", json::array({"Unión Sur", "Norte", "Racing", "Villa Luro"})}, {"minutos", 25}});
+    s("horarios", {{"dia", "2026-10-24"}, {"desde", "15:00"}, {"cadaMin", 70}});
+    CHECK(s("jugadores", {{"id", "e1"}, {"texto", "9 Martina\n10\tJulia\nSofía"}}), "la lista pegada");
+    CHECK(s.v()["privado"]["jugadores"]["e1"][1]["nombre"] == "Julia", "número y nombre");
+    s.m.transmiteDesdeMs = s.m.ahoraMs - 65000;
+    CHECK(s("siguiente", {{"arranca", true}}) && s.v()["privado"]["reloj"]["corre"] == true,
+          "un toque y arranca");
+    CHECK(!s("siguiente"), "con uno en juego, no pasa al que sigue");
+    s("tanto", {{"lado", "local"}});
+    CHECK(s("quien", {{"quien", "9"}}), "lo hizo la 9");
+    json v = s.v();
+    const std::string id = v["enJuego"];
+    CHECK(partidoN(v, 1)["tantos"][0]["quien"] == "Nº 9" && v["goleadores"][0]["quien"] == "Nº 9",
+          "el público ve el número");
+    CHECK(publico(v).dump().find("Martina") == std::string::npos &&
+              s.o->rotulos(v).dump().find("Martina") == std::string::npos,
+          "el nombre de una menor no sale ni en la página ni en la imagen");
+    CHECK(v["privado"]["tantos"][id][0]["nombre"] == "9 Martina", "el operador sí lo ve");
+    s("quien", {{"quien", "Sofía"}});
+    CHECK(partidoN(s.v(), 1)["tantos"][0]["quien"] == "", "un nombre sin número tampoco sale");
+    s("ajustes", {{"mostrarNombres", true}});
+    s("quien", {{"quien", "9"}});
+    CHECK(partidoN(s.v(), 1)["tantos"][0]["quien"] == "Martina", "si se autorizó, sale");
+    // El gol en contra suma para uno y no cuenta como gol de nadie.
+    s("tanto", {{"lado", "visitante"}, {"quien", "9"}, {"tipo", "en_contra"}});
+    v = s.v();
+    CHECK(partidoN(v, 1)["tantosVisitante"] == 1 && v["goleadores"].size() == 1 &&
+              v["goleadores"][0]["goles"] == 1,
+          "en contra no es del goleador");
+    CHECK(s.rotulo("resultado")["autoresVisitante"].get<std::string>().rfind("Martina", 0) == 0,
+          "y dice que fue la del otro equipo");
+    s("tarjeta", {{"lado", "local"}, {"color", "amarilla"}, {"quien", "10"}});
+    CHECK(s.v()["privado"]["sanciones"][0]["nombre"] == "10 Julia", "las tarjetas para la liga");
+    CHECK(publico(s.v()).dump().find("amarilla") == std::string::npos, "las tarjetas no se publican");
+    // El reloj, que alguien largó tarde.
+    s.m.ahoraMs += 10 * 60000;
+    CHECK(s("reloj", {{"sumaSeg", 60}}) && s.v()["privado"]["reloj"]["jugadoMs"] == 11 * 60000,
+          "un minuto más");
+    CHECK(s("reloj", {{"sumaSeg", -3600}}) && s.v()["privado"]["reloj"]["jugadoMs"] == 0,
+          "nunca menos de cero");
+    // Se larga a llover: queda para otro día con lo jugado, y no se ofrece como el que sigue.
+    CHECK(s("suspender", {{"motivo", "Lluvia"}}), "se suspende");
+    v = s.v();
+    CHECK(v["enJuego"].is_null() && partidoN(v, 1)["motivo"] == "Lluvia" && v["privado"]["proximo"] != id,
+          "el que sigue es otro");
+    CHECK(s("correr", {{"minutos", 30}}) && partidoN(s.v(), 2)["hora"] == "16:40",
+          "vamos media hora atrasados");
+    CHECK(!s("correr", {{"minutos", 600}}) && partidoN(s.v(), 2)["hora"] == "16:40", "no se pasa de día");
+    CHECK(s("partido", {{"id", id}, {"dia", "2026-10-31"}, {"hora", "10:00"}}) &&
+              partidoN(s.v(), 1)["motivo"] == "",
+          "con fecha nueva vuelve a la lista");
+    CHECK(!s("partido", {{"id", id}, {"video", "javascript:x"}}), "el video es un enlace https");
+    CHECK(s("jugar", {{"id", id}}) && partidoN(s.v(), 1)["tantosLocal"] == 1, "sigue desde donde estaba");
+    // El árbitro corrige: el gol que sobra se va también de la lista.
+    CHECK(s("resultado", {{"id", id}, {"tantosLocal", 0}, {"tantosVisitante", 1}}), "corregido");
+    CHECK(partidoN(s.v(), 1)["tantos"].size() == 1, "queda el que vale");
+    s.m.ahoraMs += 3600000;
+    s("siguiente", {{"arranca", true}});
+    CHECK(partidoN(s.v(), 1)["vivoSeg"] == 65 && partidoN(s.v(), 1)["tantos"][0]["vivoSeg"] == 65 &&
+              partidoN(s.v(), 1)["videoSeg"].is_null(),
+          "la página abre el video en el partido o en el gol; sin grabación, no inventa");
+    {
+        Sesion g("torneo");
+        g("armar", {{"equipos", json::array({"Norte", "Sur"})}});
+        g.m.grabaDesdeMs = g.m.ahoraMs - 40000;
+        g("siguiente", {{"arranca", true}});
+        g.m.ahoraMs += 600000;
+        g("resultado", {{"id", g.v()["enJuego"]}, {"tantosLocal", 1}, {"tantosVisitante", 0}});
+        const json x = g.v()["privado"]["partes"];
+        CHECK(x.size() == 1 && x[0]["titulo"] == "Norte - Sur" && x[0]["desde_ms"] == g.m.ahoraMs - 600000 &&
+                  x[0]["hasta_ms"] == g.m.ahoraMs + 30000,
+              "de dónde a dónde va cada partido en la grabación");
+    }
+    CHECK(s.v()["privado"]["capitulos"] ==
+              "0:00 Comienzo\n1:05 Unión Sur - Villa Luro\n1:11:05 Norte - Racing",
+          "los minutos para la descripción de YouTube");
+    CHECK(s.o->rotulos(s.v()).size() == 5, "marcador, resultado, fixture y la llave, también la del plugin");
+}
+
+/// Los partidos de una liga (una copia: `v()` es un temporal).
+json deLiga(const Sesion& s) { return s.v()["grupos"][0]["partidos"]; }
+
+/// Una liga de todos los sábados, a dos ruedas.
+void ligaDeSabados() {
+    Sesion s("torneo");
+    CHECK(s("armar", {{"equipos", nombresDe(5)}, {"formato", "liga"}, {"vueltas", 2}}), "ida y vuelta");
+    CHECK(s.v()["privado"]["total"] == 20, "veinte partidos");
+    std::set<std::string> cruces;
+    for (const auto& p : deLiga(s))
+        CHECK(cruces.insert(p["local"].get<std::string>() + p["visitante"].get<std::string>()).second,
+              "la vuelta es en la otra cancha");
+    CHECK(s("horarios", {{"dia", "2026-10-24"},
+                         {"desde", "15:00"},
+                         {"cadaMin", 60},
+                         {"fechaPorDia", true},
+                         {"cadaDias", 7}}),
+          "una fecha por sábado");
+    std::map<std::string, std::map<std::string, int>> porDia;
+    for (const auto& p : deLiga(s))
+        for (const char* l : {"local", "visitante"})
+            ++porDia[p["dia"]][p[l]];
+    CHECK(porDia.size() == 10 && porDia.count("2026-10-31") == 1, "diez sábados seguidos");
+    for (const auto& [dia, quienes] : porDia)
+        for (const auto& [e, n] : quienes)
+            CHECK(n == 1, "cada equipo, una vez por fecha");
+
+    // El reglamento: dos puntos por ganar, y primero lo jugado entre ellos.
+    Sesion r("torneo");
+    r("armar", {{"equipos", json::array({"Uno", "Dos", "Tres", "Cuatro"})}, {"formato", "liga"}});
+    const auto cargar = [&](const char* l, const char* v, int gl, int gv) {
+        for (const auto& p : deLiga(r)) {
+            if (p["local"] == l && p["visitante"] == v)
+                return r("resultado", {{"id", p["id"]}, {"tantosLocal", gl}, {"tantosVisitante", gv}});
+            if (p["local"] == v && p["visitante"] == l)
+                return r("resultado", {{"id", p["id"]}, {"tantosLocal", gv}, {"tantosVisitante", gl}});
+        }
+        return false;
+    };
+    CHECK(cargar("e1", "e2", 1, 0) && cargar("e1", "e3", 0, 1) && cargar("e2", "e3", 9, 0),
+          "tres resultados");
+    CHECK(cargar("e1", "e4", 1, 0) && cargar("e2", "e4", 1, 0) && cargar("e3", "e4", 0, 1),
+          "y los otros tres");
+    CHECK(r.v()["grupos"][0]["tabla"][0]["equipo"] == "e2", "por diferencia, el de los nueve goles");
+    CHECK(r("ajustes", {{"desempate", "entre"}, {"puntos", {{"gana", 2}, {"empata", 1}, {"pierde", 0}}}}),
+          "reglamento");
+    CHECK(r.v()["grupos"][0]["tabla"][0]["equipo"] == "e1" && r.v()["grupos"][0]["tabla"][0]["pts"] == 4,
+          "entre ellos, el que le ganó");
+
+    // En una sola cancha, con lugar para elegir, nadie juega dos seguidos.
+    Sesion u("torneo");
+    u("armar", {{"equipos", nombresDe(6)}, {"formato", "liga"}});
+    u("horarios", {{"dia", "2026-10-24"}, {"desde", "08:00"}, {"cadaMin", 30}, {"hasta", "23:00"}});
+    std::map<std::string, json> porHora;
+    for (const auto& p : deLiga(u))
+        porHora[p["hora"]] = p;
+    int seguidos = 0, n = 0;
+    const json* antes = nullptr;
+    for (const auto& [h, p] : porHora) {
+        CHECK(p["n"] == ++n, "los números siguen al horario");
+        if (antes != nullptr)
+            for (const char* a : {"local", "visitante"})
+                for (const char* b : {"local", "visitante"})
+                    seguidos += p[a] == (*antes)[b] ? 1 : 0;
+        antes = &p;
+    }
+    CHECK(porHora.size() == 15 && seguidos <= 1, "se descansa entre partido y partido");
+    CHECK(u("jugadores", {{"id", "e2"}, {"texto", "7 Ana"}}) &&
+              u("armar", {{"formato", "grupos"}, {"grupos", 2}}),
+          "cambiar cómo se juega no pide los equipos de nuevo");
+    CHECK(u.v()["privado"]["jugadores"]["e2"][0]["nombre"] == "Ana" && u.v()["equipos"].size() == 6,
+          "ni pierde a los jugadores");
+}
+
+/// La llave a dos partidos: se suman, y la final es a uno.
+void idaYVuelta() {
+    Sesion s("torneo");
+    CHECK(s("armar", {{"equipos", nombresDe(4)}, {"idaYVuelta", true}, {"tercerPuesto", false}}), "se arma");
+    json v = s.v();
+    CHECK(v["privado"]["total"] == 5 && v["rondas"][0]["idas"].size() == 2 && v["rondas"][1]["idas"].empty(),
+          "dos semis a dos partidos y la final a uno");
+    const json vuelta = v["rondas"][0]["partidos"][0];
+    const std::string idVuelta = vuelta["id"], idIda = vuelta["ida"];
+    const json ida = v["rondas"][0]["idas"][0];
+    CHECK(ida["id"] == idIda && ida["local"] == vuelta["visitante"] && ida["visitante"] == vuelta["local"],
+          "la ida es en la otra cancha");
+    CHECK(v["privado"]["proximo"] == idIda && !s("jugar", {{"id", idVuelta}}), "la vuelta espera a la ida");
+    CHECK(s("horarios", {{"dia", "2026-10-24"}, {"desde", "15:00"}, {"fechaPorDia", true}, {"cadaDias", 7}}),
+          "se reparte");
+    v = s.v();
+    CHECK(v["rondas"][0]["idas"][0]["dia"] == "2026-10-24" &&
+              v["rondas"][0]["partidos"][0]["dia"] == "2026-10-31" &&
+              v["rondas"][1]["partidos"][0]["dia"] == "2026-11-07",
+          "ida, vuelta y final, cada una su sábado");
+    CHECK(s("resultado", {{"id", idIda}, {"tantosLocal", 2}, {"tantosVisitante", 1}}), "la ida, 2 a 1");
+    v = s.v();
+    CHECK(v["rondas"][0]["partidos"][0]["ganador"].is_null() &&
+              v["rondas"][0]["partidos"][0]["global"]["visitante"] == 2,
+          "todavía no pasó nadie; se ve cómo va la serie");
+    CHECK(!s("resultado", {{"id", idVuelta}, {"tantosLocal", 1}, {"tantosVisitante", 0}}),
+          "2 a 2 en la suma: faltan los penales");
+    CHECK(s("resultado", {{"id", idVuelta}, {"tantosLocal", 3}, {"tantosVisitante", 1}}), "la vuelta, 3 a 1");
+    v = s.v();
+    CHECK(v["rondas"][0]["partidos"][0]["ganador"] == "local" &&
+              v["rondas"][1]["partidos"][0]["local"] == vuelta["local"],
+          "4 a 3: pasa a la final");
+    CHECK(!s("resultado", {{"id", idIda}, {"tantosLocal", 3}, {"tantosVisitante", 1}}),
+          "corregir la ida no puede dejar la serie empatada");
+    CHECK(!s("borrar_resultado", {{"id", idIda}}), "ni borrarse con la vuelta jugada");
+    const json r = json::parse(s.rotulo("llave")["llave"].get<std::string>());
+    CHECK(r[0]["p"][0]["tl"] == 4 && r[0]["p"][0]["tv"] == 3, "el árbol muestra la suma");
+    Sesion libre("torneo");
+    libre("armar", {{"equipos", nombresDe(3)}, {"idaYVuelta", true}});
+    CHECK(libre.v()["rondas"][0]["idas"].size() == 1, "el que pasa libre no juega ida");
+}
+
+/// Cómo se ve la llave: un solo lugar para la imagen y la página.
+void arbol() {
+    Sesion s("torneo");
+    s("armar", {{"equipos", nombresDe(8)}});
+    s.m.tema = "ladrillo";
+    json v = s.v();
+    CHECK(v["arbol"]["colores"].is_null() && s.rotulo("llave")["fondo"] == "#fffcfa",
+          "de fábrica sigue el tema de la ventana");
+    CHECK(s("arbol", {{"tema", "pizarra"}}) && s.v()["arbol"]["colores"]["fondo"] == "#16181d" &&
+              s.rotulo("llave")["fondo"] == "#16181d",
+          "o el suyo, igual en la imagen y en la página");
+    CHECK(!s("arbol", {{"tema", "fucsia"}}) && !s("arbol", {{"fondo", "rojo"}}) &&
+              !s("arbol", {{"forma", "x"}}),
+          "lo que no existe se dice");
+    CHECK(s("arbol", {{"tema", "propio"}, {"fondo", "#ffffff"}, {"acento", "#ffff00"}}),
+          "los colores del club");
+    CHECK(s.rotulo("llave")["tinta"] == "#111111" && s.rotulo("llave")["fuerte"] == "#111111",
+          "amarillo sobre blanco no se lee: los tantos van en negro");
+    CHECK(s.v()["arbol"]["forma"] == "derecha", "ocho equipos entran de corrido");
+    CHECK(s("arbol", {{"desde", 1}, {"forma", "centro"}}) &&
+              json::parse(s.rotulo("llave")["llave"].get<std::string>()).size() == 2,
+          "desde las semifinales");
+    CHECK(s("arbol", {{"resaltar", "e1"}}) && s.v()["arbol"]["resaltados"].size() == 1,
+          "el camino de un equipo");
+    CHECK(!s("arbol", {{"resaltar", "p99"}}), "que exista");
+    CHECK(s("equipo", {{"id", "e1"}, {"escudo", "logo-1.png"}}) &&
+              s.v()["equipos"][0]["escudo"] == "logo-1.png",
+          "el escudo");
+    CHECK(!s("equipo", {{"id", "e1"}, {"escudo", "../clave.png"}}) &&
+              !s("equipo", {{"id", "e1"}, {"escudo", "a.exe"}}),
+          "es una imagen de la carpeta del evento");
+    s("arbol", {{"desde", 0}});
+    CHECK(json::parse(s.rotulo("llave")["llave"].get<std::string>())[0]["p"][0]["el"] == "logo-1.png",
+          "va en el árbol");
+    CHECK(s.rotulo("llave")["tercero"] != "" && s("arbol", {{"tercero", false}}) &&
+              s.rotulo("llave")["tercero"] == "",
+          "el tercer puesto se puede sacar");
+    Sesion g("torneo");
+    g("armar", {{"equipos", nombresDe(16)}});
+    CHECK(g.v()["arbol"]["forma"] == "centro", "dieciséis se ven mejor de los dos lados");
+    CHECK(completar(*g.o, {{"nombre", "Viejo"}}).contains("arbol"), "un archivo de antes no rompe nada");
+}
+
 } // namespace
 
 int main() {
+    idaYVuelta();
+    arbol();
     llaveDeOcho();
     llavesDeCualquierTamano();
     grupos();
     desempate();
     enVivo();
     calendario();
+    sabadoDeInferiores();
+    ligaDeSabados();
     return fin();
 }

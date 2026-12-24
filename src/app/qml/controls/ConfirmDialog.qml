@@ -3,6 +3,7 @@
 //   ApplicationWindow.window.confirm({ title, text, accept, reject, action, espera })
 // `espera` (segundos): para lo que no tiene vuelta atrás fácil, el botón de
 // aceptar recién se habilita después de esa cuenta (se ve en el botón).
+// `peligro: false`: seguir con lo que toca (abrir, proclamar), sin el botón en rojo.
 // Botones propios: los standardButtons salen en ingles (no hay QTranslator).
 import QtQuick
 import QtQuick.Controls
@@ -16,6 +17,7 @@ Dialog {
     // Corre una sola vez y solo si el operador acepta. Se suelta al cerrar
     // (aceptando o no) para no retener closures de las paginas.
     property var action: null
+    property bool peligro: true
     property int restante: 0 // segundos que faltan para poder aceptar (opción `espera`)
 
     /// Pregunta. Si ya habia una pregunta abierta, esta la reemplaza y la
@@ -27,6 +29,7 @@ Dialog {
         acceptText = opts.accept || qsTr("Sí")
         rejectText = opts.reject || qsTr("No")
         action = opts.action || null
+        peligro = opts.peligro !== false
         restante = Math.max(0, opts.espera || 0)
         cuenta.restart()
         open()
@@ -54,7 +57,8 @@ Dialog {
     // Button; Enter se agrega aca.
     component DialogButton: Button {
         id: b
-        property bool risky: false
+        property bool risky: false ///< el que acepta
+        readonly property color tono: dlg.peligro ? Theme.live : Theme.destacado
         implicitHeight: 38
         leftPadding: 18
         rightPadding: 18
@@ -64,15 +68,15 @@ Dialog {
         contentItem: Text {
             text: b.text
             font: b.font
-            color: b.risky ? Theme.sobre(Theme.live) : Theme.text
+            color: b.risky ? Theme.sobre(b.tono) : Theme.text
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
         background: Rectangle {
             radius: Theme.redondeo(height / 2)
-            color: b.risky ? (b.hovered ? Qt.lighter(Theme.live, 1.12) : Theme.live)
+            color: b.risky ? (b.hovered ? Qt.lighter(b.tono, 1.12) : b.tono)
                            : (b.hovered ? Theme.velo(0.14) : Theme.velo(0.07))
-            border.color: b.activeFocus ? Theme.text : (b.risky ? Qt.lighter(Theme.live, 1.3) : Theme.velo(0.14))
+            border.color: b.activeFocus ? Theme.text : (b.risky ? Qt.lighter(b.tono, 1.3) : Theme.velo(0.14))
             border.width: b.activeFocus ? 2 : 1
             Behavior on color { ColorAnimation { duration: 140 } }
         }
@@ -108,7 +112,8 @@ Dialog {
                 wrapMode: Text.WordWrap
                 color: Theme.text
                 font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold }
-                text: qsTr("● EN VIVO — se está transmitiendo o grabando. Lo que hagas ahora sale al aire.")
+                text: Studio.aire.streaming || !Studio.aire.recording ? qsTr("● EN VIVO. Lo que hagas ahora lo ve el público.")
+                                            : qsTr("● Se está grabando. Lo que hagas ahora queda en la grabación.")
             }
         }
 

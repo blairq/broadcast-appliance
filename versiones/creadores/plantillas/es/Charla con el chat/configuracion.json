@@ -1,0 +1,9 @@
+{
+ "descripcion": "Vos y los mensajes de quienes miran, con la meta a la vista.",
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "charla-chat",
+  "icono": "❝",
+  "orden": 26
+ }
+}

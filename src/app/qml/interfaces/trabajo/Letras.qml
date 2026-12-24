@@ -22,7 +22,9 @@ Bloque {
     readonly property string enCurso: lugar >= 0 ? orden[lugar].id : ""
     onEnCursoChanged: { abierto = enCurso; if (lugar >= 0) lista.positionViewAtIndex(lugar, ListView.Beginning) }
 
-    function hacer(accion, datos) { if (oficio) oficio.hacer(accion, datos || {}) }
+    /// Por qué no se pudo lo último que se pidió; se borra con lo próximo que salga bien.
+    property string error: ""
+    function hacer(accion, datos) { if (oficio) error = oficio.hacer(accion, datos || {}) || "" }
     /// El nombre de una parte: «Estrofa 2», «Estribillo».
     function nombreDe(p) {
         return p.clase === "estribillo" ? qsTr("Estribillo") : p.clase === "puente" ? qsTr("Puente")
@@ -30,10 +32,6 @@ Bloque {
     }
 
     dato: orden.length > 0 && lugar >= 0 ? qsTr("%1 de %2").arg(lugar + 1).arg(orden.length) : ""
-
-    // Un pasador de láminas o un pedal manda estas teclas: con eso se pasan las letras sin mirar la compu.
-    Shortcut { sequence: "PgDown"; enabled: raiz.visible && raiz.orden.length > 0; onActivated: raiz.hacer("siguiente") }
-    Shortcut { sequence: "PgUp"; enabled: raiz.visible && raiz.orden.length > 0 && !raiz.quieto; onActivated: raiz.hacer("anterior") }
 
     // --- Los avisos de la computadora no suenan en un silencio ---------------------------------
     // El volumen de antes queda guardado: si el programa se cierra en el medio, vuelve solo.
@@ -55,7 +53,9 @@ Bloque {
 
     Vacio {
         visible: raiz.orden.length === 0
-        texto: qsTr("Todavía no hay cantos ni lecturas para hoy. Cargalos en «Preparar», en el paso «Música».")
+        texto: qsTr("Todavía no hay cantos ni lecturas para hoy.")
+        accion: qsTr("Cargar los cantos")
+        onPedido: ApplicationWindow.window.irA("2") // el paso «Música»
     }
 
     // --- Lo que hace falta sin buscarlo ---------------------------------------------------------
@@ -77,13 +77,13 @@ Bloque {
         }
         GlassButton {
             Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 44; letra: 14; aire: 12
-            text: qsTr("Anterior"); enabled: raiz.lugar >= 0 && !!raiz.actual.parte
-            onClicked: raiz.hacer("anterior")
+            text: qsTr("Quitar la letra"); enabled: raiz.vista.visible === true
+            onClicked: raiz.hacer("quitarLetra")
         }
         GlassButton {
             Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 44; letra: 14; aire: 12
-            text: qsTr("Quitar la letra"); enabled: raiz.vista.visible === true
-            onClicked: raiz.hacer("quitarLetra")
+            text: qsTr("Deshacer"); enabled: !!raiz.oficio && raiz.oficio.puedeDeshacer === true
+            onClicked: raiz.error = raiz.oficio.deshacer() || ""
         }
     }
 
@@ -110,7 +110,7 @@ Bloque {
             width: lista.width
             spacing: 4
             Rectangle {
-                width: parent.width; height: Math.max(48, titulo.implicitHeight + 16); radius: 12
+                width: parent.width; height: Math.max(48, titulo.implicitHeight + 16); radius: Theme.redondeo(12)
                 color: fila.ahora ? Theme.velo(0.12) : ratonTitulo.containsMouse ? Theme.velo(0.08) : "transparent"
                 activeFocusOnTab: true
                 border { width: activeFocus ? 2 : 0; color: Theme.text }
@@ -158,7 +158,7 @@ Bloque {
                     x: 8
                     width: fila.width - 8
                     height: cuerpo.implicitHeight + 16
-                    radius: 10
+                    radius: Theme.redondeo(10)
                     color: seVe && raiz.vista.visible ? Theme.destacado : raton.containsMouse ? Theme.velo(0.10) : Theme.velo(0.04)
                     border { width: activeFocus || (seVe && !raiz.vista.visible) ? 2 : 0; color: activeFocus ? Theme.text : Theme.destacado }
                     activeFocusOnTab: true
@@ -186,45 +186,27 @@ Bloque {
         }
     }
 
-    // --- Qué hace el próximo toque, y el silencio -------------------------------------------------
-    Rectangle {
-        visible: raiz.orden.length > 0 && !raiz.quieto
-        Layout.fillWidth: true
-        implicitHeight: 62; radius: 16
-        readonly property bool puede: raiz.viene.que !== "fin"
-        color: puede ? Theme.destacado : Theme.velo(0.06)
-        scale: ratonSigue.pressed ? 0.98 : 1
-        activeFocusOnTab: puede
-        border { width: activeFocus ? 2 : 0; color: Theme.text }
-        readonly property color letra: puede ? Theme.sobre(Theme.destacado) : Theme.textDim
-        Accessible.role: Accessible.Button
-        Accessible.name: primero.text + " " + segundo.text
-        Accessible.onPressAction: raiz.hacer("siguiente")
-        Keys.onReturnPressed: raiz.hacer("siguiente")
-        Column {
-            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 16; rightMargin: 16 }
-            Text {
-                id: primero
-                width: parent.width; elide: Text.ElideRight
-                text: raiz.viene.que === "limpiar" ? qsTr("Sacar la letra") : raiz.viene.que === "fin" ? qsTr("No queda nada por mostrar")
-                      : raiz.viene.otro ? qsTr("Sigue: %1").arg(raiz.viene.titulo) : qsTr("Sigue")
-                color: parent.parent.letra; font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
-            }
-            Text {
-                id: segundo
-                width: parent.width; elide: Text.ElideRight
-                visible: text !== ""
-                text: raiz.viene.que === "limpiar" ? qsTr("Terminó el canto o la lectura") : raiz.viene.texto || ""
-                color: parent.parent.letra; opacity: 0.9; font { family: Theme.font; pixelSize: 14 }
-            }
-        }
-        MouseArea { id: ratonSigue; anchors.fill: parent; enabled: parent.puede; cursorShape: Qt.PointingHandCursor; onClicked: raiz.hacer("siguiente") }
+    Item { visible: raiz.orden.length === 0; Layout.fillHeight: true }
+    // --- Lo que hay que saber ahora, y el silencio ------------------------------------------------
+    Text {
+        Layout.fillWidth: true; wrapMode: Text.WordWrap
+        visible: text !== ""
+        text: raiz.error || (raiz.oficio ? raiz.oficio.aviso || "" : "")
+        color: Theme.amber; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+        Accessible.role: Accessible.AlertMessage; Accessible.name: text
+    }
+    // El primer renglón de lo que viene, para decidir antes de tocar el botón grande.
+    Text {
+        visible: raiz.orden.length > 0 && !raiz.quieto && !!raiz.viene.texto
+        Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
+        text: qsTr("Viene: %1").arg(raiz.viene.texto || "")
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
     }
     Rectangle {
         id: silencio
         visible: !!raiz.oficio
         Layout.fillWidth: true
-        implicitHeight: textos.implicitHeight + 24; radius: 16
+        implicitHeight: textos.implicitHeight + 24; radius: Theme.redondeo(16)
         color: raiz.quieto ? Theme.text : "transparent"
         border { width: 2; color: Theme.text }
         activeFocusOnTab: true

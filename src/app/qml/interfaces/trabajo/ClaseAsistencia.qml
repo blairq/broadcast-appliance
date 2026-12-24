@@ -65,30 +65,32 @@ Bloque {
     }
 
     // Pegar la lista: lo primero que se ve si todavía no hay ninguna.
-    ColumnLayout {
+    Item {
         visible: raiz.pegando || raiz.gente.length === 0
         Layout.fillWidth: true; Layout.fillHeight: true
-        spacing: 10
+        Layout.minimumHeight: 230
         Text {
-            Layout.fillWidth: true; wrapMode: Text.WordWrap
+            id: explica
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            wrapMode: Text.WordWrap
             text: qsTr("Pegá la lista del curso, un nombre por renglón. Sirve copiada de una planilla. Los nombres quedan en esta computadora: no salen en la página.")
             color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
         }
         ScrollView {
-            Layout.fillWidth: true; Layout.fillHeight: true
-            Layout.minimumHeight: 120
+            anchors { left: parent.left; right: parent.right; top: explica.bottom; bottom: acepta.top; topMargin: 10; bottomMargin: 10 }
             TextArea {
                 id: pegado
                 objectName: "listaDelCurso"
                 color: Theme.text; placeholderTextColor: Theme.textFaint
                 placeholderText: qsTr("Acosta, Lucía\nBenítez, Tomás\n…")
                 font { family: Theme.font; pixelSize: 15 }
-                background: Rectangle { radius: 12; color: Theme.hueco(0.3); border.color: pegado.activeFocus ? Theme.accent : Theme.glassBorder }
+                background: Rectangle { radius: Theme.redondeo(12); color: Theme.hueco(0.3); border.color: pegado.activeFocus ? Theme.accent : Theme.glassBorder }
                 Accessible.name: qsTr("La lista del curso")
             }
         }
         RowLayout {
-            Layout.fillWidth: true
+            id: acepta
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             readonly property int cuantos: raiz.leerLista(pegado.text).length
             GlassButton { active: true; enabled: parent.cuantos > 0
                           text: parent.cuantos > 0 ? qsTr("Usar esta lista (%1)").arg(parent.cuantos) : qsTr("Usar esta lista")
@@ -98,6 +100,8 @@ Bloque {
         }
     }
 
+    // En un paso, el título lo pone la ventana y la cuenta va acá.
+    Text { visible: raiz.titulo === "" && raiz.dato !== ""; text: raiz.dato; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 20; weight: Font.Bold } }
     // Quién entró con un nombre que no está en la lista: se elige quién es.
     Repeater {
         model: raiz.pegando || raiz.gente.length === 0 ? [] : raiz.ventana.sinReconocer
@@ -106,7 +110,7 @@ Bloque {
             required property string modelData
             Layout.fillWidth: true
             implicitHeight: 50
-            radius: 12
+            radius: Theme.redondeo(12)
             color: Qt.alpha(Theme.amber, 0.16)
             RowLayout {
                 anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
@@ -141,7 +145,7 @@ Bloque {
             readonly property bool casa: vino && raiz.deCasa(modelData)
             width: ListView.view.width
             height: 48
-            radius: 12
+            radius: Theme.redondeo(12)
             color: vino ? Qt.alpha(Theme.ok, 0.14) : Theme.velo(0.04)
             RowLayout {
                 anchors { fill: parent; leftMargin: 14; rightMargin: 12 }

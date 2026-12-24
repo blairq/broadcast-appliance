@@ -266,7 +266,7 @@ def copiar_medios(dest):
         shutil.copy(os.path.join(MEDIOS, f), os.path.join(dest, "Media", f))
 
 
-SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa")  # en español: T al comparar
+SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa", "Para la sala", "El orden de hoy")  # en español: T al comparar
 
 
 def con_placa(escenas):
@@ -302,7 +302,10 @@ def con_bandera(escenas):
     """La bandera arriba de todo en cada escena. Es UNA fuente compartida (mismo nombre):
     se carga una vez. No va en una capa DSK: una escena o fuente en el DSK se compone
     sobre negro opaco (Composicion: background=black) y tapaba el programa."""
+    de_sala = {T(x) for x in ("Para la sala", "El orden de hoy")}  # van solas al proyector
     for e in escenas:
+        if e["name"] in de_sala:
+            continue
         e["sources"] = [x for x in e["sources"] if x.get("name") != T("Bandera")] + [bandera()]
     return escenas
 
@@ -319,6 +322,12 @@ def pdf():
 
 def escena(nombre, fuentes, carpeta=""):
     return {"name": T(nombre), "folder": carpeta, "sources": fuentes}
+
+
+def escenas_de_sala():
+    """Para el proyector del templo: la letra y el orden de hoy (los llena el cancionero)."""
+    return [escena("Para la sala", [grafico("Letra en la sala", "letra-sala")]),
+            escena("El orden de hoy", [grafico("Orden de hoy", "orden-celebracion")])]
 
 
 def escenas_base(titulo):
@@ -460,7 +469,7 @@ def escenarios():
         cierre()], gente(8, "participante", prefijo="Participante"))
     E["comision"] = p("‹Reunión de la Comisión de ...›", [
         escena("Presidencia", [camara(), zocalo("zocalo-integrante")]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")])], [
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")])], [
         apertura("‹Comisión›"),
         bloque("Orden del día", [c_escena("Presidencia"), c_nota("Lectura del orden del día y verificación de quórum", 180),
                                  c_escena("PDF", "El expediente en pantalla"), c_nota("‹Expediente 1›: tratamiento", 1200)]),
@@ -470,7 +479,7 @@ def escenarios():
         cierre()], gente(7, "integrante", vota=True))
     E["asamblea-votacion"] = p("‹Asamblea General›", [
         escena("Mesa", [camara(), zocalo()]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")]),
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")]),
         escena("Quórum", [fondo(), grafico("Quórum", "quorum", (0.64, 0.05))])], [
         apertura("‹Asamblea General›"),
         bloque("Quórum y orden del día", [c_escena("Quórum"), c_nota("Acreditación y verificación del quórum", 600),
@@ -482,7 +491,7 @@ def escenarios():
         cierre()], gente(40, "integrante", vota=True, prefijo="Asociado"))
     E["asamblea-remota"] = p("‹Asamblea›", [
         escena("Mesa", [camara(), zocalo()]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")]),
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")]),
         escena("Remotos", [fondo(), sala("remoto", 1, "Remoto con la palabra", (0, 0, 0.5, 1)),
                            sala("remoto", 2, "Remoto con la palabra 2", (0.5, 0, 0.5, 1))])], [
         apertura("‹Asamblea›"),
@@ -492,7 +501,7 @@ def escenarios():
         cierre()], gente(20, "integrante", vota=True))
     E["consorcio"] = p("‹Asamblea de propietarios›", [
         escena("Mesa", [camara(), zocalo()]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")])], [
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")])], [
         apertura("‹Asamblea de propietarios›"),
         bloque("Constitución", [c_escena("Mesa"), c_nota("Presentes, poderes y quórum", 600)]),
         bloque("Balance", [c_placa("Balance del ejercicio"), c_escena("PDF", "El balance en pantalla"),
@@ -573,14 +582,22 @@ def escenarios():
         bloque("Entrega", [c_escena("Egresados"),
                            c_nota("A la derecha, «Empezar la entrega»: cada nombre sale de la lista", 1800)]),
         cierre()], oficio=nombres_del_acto())
-    E["ceremonia"] = p("‹Ceremonia›", [
-        escena("Altar", [camara()]),
-        escena("Letra", [camara(), grafico("Letra", "letra", (0.05, 0.70))])], [
-        apertura("‹Ceremonia›"),
-        bloque("Celebración", [c_escena("Altar"), c_nota("‹Momento 1›", 900), c_escena("Letra", "Canto con la letra"),
-                               c_grafico("Letra", "letra", {"estrofa": "‹Primer verso›\n‹Segundo verso›"}, "Letra: ‹canto›"),
-                               c_nota("‹Momento 2›", 900)]),
-        cierre()])
+    # Sin suponer ninguna religión ni un orden fijo: cada comunidad le pone sus nombres.
+    E["ceremonia"] = p("‹Celebración›", [
+        escena("Al frente", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
+        escena("Lectura", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
+        escena("Plano general", [camara(), grafico("Letra", "letra", (0.05, 0.70))])] + escenas_de_sala(), [
+        bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
+                                    c_espera("Confirmá que está todo listo para empezar")]),
+        bloque("Bienvenida", [c_escena("Plano general"), c_canto("‹Canto para empezar›"),
+                              c_escena("Al frente"), c_nota("Saludo de quien preside", 180)]),
+        bloque("Lecturas", [c_escena("Lectura"), c_zocalo("‹Quien lee›", "‹Qué se lee›"), c_nota("Lectura", 180),
+                            c_escena("Plano general"), c_canto("‹Canto›")]),
+        bloque("Mensaje", [c_escena("Al frente"), c_zocalo("‹Quien habla›", ""), c_nota("El mensaje", 900)]),
+        bloque("Silencio", [c_escena("Plano general"),
+                            c_nota("Silencio u oración: cámara quieta y nada en pantalla", 120)]),
+        bloque("Para terminar", [c_escena("Al frente"), c_nota("Avisos de la comunidad", 120), c_escena("Plano general"),
+                             c_canto("‹Canto para terminar›"), c_escena("Cierre", seg=15)])])
     E["audiencia-publica"] = p("‹Audiencia pública›", [
         escena("Presidencia", [camara(), zocalo()]),
         escena("Orador", [camara(), zocalo(), grafico("Próximo", "proximo-orador", (0.57, 0.04))])], [
@@ -649,7 +666,7 @@ def escenarios():
         cierre()], gente(12, "alumno", prefijo="Alumno"))
     E["misa"] = p("‹Misa›", [
         escena("Altar", [camara(), grafico("Letra", "letra", (0.05, 0.70))]),
-        escena("Ambón", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])], [
+        escena("Ambón", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])] + escenas_de_sala(), [
         bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
                                     c_espera("Confirmá que está todo listo para empezar")]),
         bloque("Ritos iniciales", [c_escena("Altar"), c_canto("Canto de entrada"), c_nota("Saludo y acto penitencial", 300)]),
@@ -662,7 +679,7 @@ def escenarios():
         bloque("Despedida", [c_nota("Avisos parroquiales y bendición", 180), c_canto("Canto de salida"), c_escena("Cierre", seg=15)])])
     E["culto"] = p("‹Culto›", [
         escena("Banda", [camara(), grafico("Letra", "letra", (0.05, 0.70))]),
-        escena("Mensaje", [camara(), zocalo()])], [
+        escena("Mensaje", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))])] + escenas_de_sala(), [
         apertura("‹Culto›"),
         bloque("Alabanza", [c_escena("Banda"), c_canto("‹Canción 1›"), c_nota("‹Canción 1›", 300), c_canto("‹Canción 2›"),
                             c_nota("‹Canción 2›", 300)]),
@@ -672,16 +689,16 @@ def escenarios():
         bloque("Oración final", [c_escena("Banda"), c_canto("‹Canción final›"), c_nota("Oración", 300)]),
         cierre()])
     E["casamiento"] = p("‹Nombre› y ‹Nombre›", [
-        escena("Altar", [camara(), zocalo()]),
+        escena("Al frente", [camara(), zocalo(), grafico("Letra", "letra", (0.05, 0.70))]),
         escena("Entrada", [camara("Cámara")]),
         escena("Familia lejos", [fondo(), sala("guest", 1, "Invitado 1", (0, 0, 0.5, 1)),
-                                 sala("guest", 2, "Invitado 2", (0.5, 0, 0.5, 1))])], [
+                                 sala("guest", 2, "Invitado 2", (0.5, 0, 0.5, 1))])] + escenas_de_sala(), [
         bloque("Antes de empezar", [c_escena("Espera", "Placa de espera con la hora de inicio"),
                                     c_espera("Confirmá que está todo listo para empezar")]),
         bloque("Entrada", [c_escena("Entrada"), c_placa("‹Nombre› y ‹Nombre›", "‹Fecha y lugar›"),
                            c_nota("Música de entrada (cargala en Medios)", 300)]),
-        bloque("Ceremonia", [c_escena("Altar"), c_zocalo("‹Quien celebra›", ""), c_nota("Bienvenida y lecturas", 900)]),
-        bloque("Votos y anillos", [c_escena("Altar"), c_nota("Votos y anillos: no cambies de cámara en este momento", 420)]),
+        bloque("Ceremonia", [c_escena("Al frente"), c_zocalo("‹Quien celebra›", ""), c_nota("Bienvenida y lecturas", 900)]),
+        bloque("Votos y anillos", [c_escena("Al frente"), c_nota("Votos y anillos: no cambies de cámara en este momento", 420)]),
         bloque("Saludos de lejos", [c_escena("Familia lejos"), c_nota("Quienes no pudieron venir", 300)]),
         bloque("Salida", [c_escena("Entrada"), c_nota("Música de salida", 180), c_escena("Cierre", seg=15)])],
         discursos={})
@@ -833,6 +850,7 @@ GRAFICOS_DE = {
 GRAFICOS_DE.update({
     "misa": GRAFICOS_DE["ceremonia"],
     "culto": GRAFICOS_DE["ceremonia"],
+    "casamiento": GRAFICOS_DE["ceremonia"],
     "charla-chat": GRAFICOS_DE["streaming-juegos"],
     "torneo": {
         "marcador": GRAFICOS_DE["deportivo"]["marcador"],
@@ -1057,6 +1075,10 @@ def retocar_demo(meta):
         shutil.move(os.path.join(tmp, "Graficos", cual), os.path.join(dest, "Graficos", cual))
     shutil.rmtree(tmp)
     copiar_medios(dest)
+    # Los de fábrica que llegaron después de armarla a mano.
+    for cual in os.listdir(GRAFICOS):
+        if not os.path.isdir(os.path.join(dest, "Graficos", cual)) and cual == "tablero-votacion":
+            shutil.copytree(os.path.join(GRAFICOS, cual), os.path.join(dest, "Graficos", cual))
     # «Cuándo se va» de los de fábrica, en sus copias (la demo no se regenera entera).
     for cual in os.listdir(GRAFICOS):
         fab, suya = os.path.join(GRAFICOS, cual, "grafico.json"), os.path.join(dest, "Graficos", cual, "grafico.json")
@@ -1068,7 +1090,10 @@ def retocar_demo(meta):
             j["seVa"] = sv
             json.dump(j, open(suya, "w"), ensure_ascii=False, indent=2)
     app = json.load(open(os.path.join(dest, "Config", "app.json")))
-    app["scenes"] = con_bandera([e for e in app["scenes"] if e.get("name") != "Logo"])
+    # La votación, con cada voto (el tablero se llena solo con la sesión).
+    tablero = "Asamblea · Votación" if IDIOMA == "es" else T("Votación")
+    app["scenes"] = con_bandera([e for e in app["scenes"] if e.get("name") not in ("Logo", tablero)]
+                                + [escena(tablero, [fondo(), grafico(T("Votación"), "tablero-votacion")])])
     json.dump(app, open(os.path.join(dest, "Config", "app.json"), "w"), ensure_ascii=False, indent=2)  # su formato
     for ev in os.listdir(os.path.join(dest, "Eventos")):
         f = os.path.join(dest, "Eventos", ev, "evento.json")

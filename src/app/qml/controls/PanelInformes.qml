@@ -22,11 +22,19 @@ ColumnLayout {
     // Si la elegida desaparece (se quitó), la primera.
     onListaChanged: if (!inf.lista.some(p => p.id === inf.elegida)) inf.elegida = inf.lista.length > 0 ? inf.lista[0].id : ""
 
-    TabBar {
+    Row {
         id: partes
-        Layout.fillWidth: true
-        TabButton { text: qsTr("Generar") }
-        TabButton { text: qsTr("Plantillas") }
+        property int currentIndex: 0
+        spacing: 6
+        Repeater {
+            model: [qsTr("Generar"), qsTr("Plantillas")]
+            delegate: GlassButton {
+                required property int index
+                required property string modelData
+                compact: true; text: modelData; active: partes.currentIndex === index
+                onClicked: partes.currentIndex = index
+            }
+        }
     }
 
     StackLayout {
@@ -37,13 +45,13 @@ ColumnLayout {
         // --- Generar --------------------------------------------------------------
         ColumnLayout {
             spacing: 8
-            RowLayout {
+            Flow {
                 Layout.fillWidth: true
                 spacing: 8
-                Text { text: qsTr("Plantilla"); color: Theme.textDim; font.pixelSize: 12 }
                 ComboBox {
                     id: selGenerar
-                    implicitWidth: 260
+                    width: 260
+                    Accessible.name: qsTr("Plantilla")
                     model: inf.lista
                     textRole: "nombre"
                     currentIndex: Math.max(0, inf.lista.findIndex(p => p.id === inf.elegida))
@@ -53,7 +61,6 @@ ColumnLayout {
                     compact: true; text: qsTr("Actualizar la vista")
                     onClicked: inf.m.pedirVista(inf.elegida)
                 }
-                Item { Layout.fillWidth: true }
                 GlassButton {
                     compact: true; active: true; text: qsTr("Generar PDF")
                     enabled: inf.elegida !== ""
@@ -76,7 +83,7 @@ ColumnLayout {
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 text: qsTr("Así queda con lo de ahora (el quórum, los puntos con su estado y resultado, las votaciones oficiales y el uso de la palabra):")
-                color: Theme.textFaint; font.pixelSize: 11
+                color: Theme.textDim; font.pixelSize: 13
             }
             ScrollView {
                 Layout.fillWidth: true
@@ -97,11 +104,11 @@ ColumnLayout {
         // --- Plantillas -----------------------------------------------------------
         ColumnLayout {
             spacing: 8
-            RowLayout {
+            Flow {
                 Layout.fillWidth: true
                 spacing: 8
                 ComboBox {
-                    implicitWidth: 240
+                    width: 240
                     model: inf.lista
                     textRole: "nombre"
                     currentIndex: Math.max(0, inf.lista.findIndex(p => p.id === inf.elegida))
@@ -109,7 +116,7 @@ ColumnLayout {
                 }
                 TextField {
                     id: nombre
-                    Layout.preferredWidth: 220
+                    width: 220
                     placeholderText: qsTr("Nombre")
                     text: inf.nombreDe(inf.elegida)
                     color: Theme.text
@@ -134,7 +141,6 @@ ColumnLayout {
                         action: () => { inf.m.quitarUi(inf.elegida) }
                     })
                 }
-                Item { Layout.fillWidth: true }
                 GlassButton {
                     compact: true; text: qsTr("✨ Pedírsela al asistente")
                     onClicked: ApplicationWindow.window.pedirAlAsistente(
@@ -192,7 +198,7 @@ ColumnLayout {
                             Text { Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: modelData.campo
                                    color: Theme.accent; font { family: Theme.mono; pixelSize: 11 } }
                             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: modelData.que
-                                   color: Theme.textFaint; font.pixelSize: 11 }
+                                   color: Theme.textDim; font.pixelSize: 13 }
                         }
                     }
                 }

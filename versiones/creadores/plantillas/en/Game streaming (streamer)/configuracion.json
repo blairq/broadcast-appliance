@@ -1,0 +1,9 @@
+{
+ "descripcion": "Match, camera, chat and goal. With countdown, break and replay.",
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "streaming-juegos",
+  "icono": "▶",
+  "orden": 12
+ }
+}

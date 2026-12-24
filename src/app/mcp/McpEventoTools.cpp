@@ -170,7 +170,7 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
             "{pagina, html} | sitio {titulo, bajada, color, fondo, subdominio, barra, direccion_al_iniciar, vivos, participacion, info} | "
             "aviso {texto, nivel: info|urgente} (el cartel de arriba de la página; texto vacío lo saca) | "
             "direccion {subdominio?} (pasa la dirección pública a <subdominio>.a.pinggy.link con la API key; reinicia "
-            "la conferencia).");
+            "la conferencia) | exportar {destino} (la guarda en una carpeta para subirla a un hosting; sin lo que pide clave).");
         t.details =
             QT_TRANSLATE_NOOP("mcp", "`pagina`: «portada», «cierre», el id, el nombre o el número de una sección, o un .html/.css propio. "
             "LA PÁGINA SE ARMA SOLA CON LOS DATOS DEL EVENTO: las plantillas del sistema no traen datos escritos; "
@@ -203,7 +203,8 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
         t.inputSchema = {{"type", "object"},
                          {"required", {"accion"}},
                          {"properties",
-                          {{"accion", {{"type", "string"}, {"enum", {"ver", "generar", "leer", "escribir", "sitio", "direccion", "aviso"}}}},
+                          {{"accion", {{"type", "string"}, {"enum", {"ver", "generar", "leer", "escribir", "sitio", "direccion", "aviso", "exportar"}}}},
+                           {"destino", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "exportar: la carpeta donde guardar la página para subirla a un hosting")}}},
                            {"sobrescribir", {{"type", "boolean"}}},
                            {"pagina", {{"type", "string"}}},
                            {"html", {{"type", "string"}}},
@@ -266,6 +267,15 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
                                QString::fromStdString(a.value("nivel", std::string("info"))));
                 return done(ToolResult::ok(a.value("texto", std::string()).empty() ? ba::i18n::traducir("mcp", "Aviso sacado.") : ba::i18n::traducir("mcp", "Aviso publicado: se ve ya en la página.")));
             }
+            if (acc == "exportar") {
+                const QString destino = QString::fromStdString(a.value("destino", std::string()));
+                if (destino.isEmpty()) return done(ToolResult::error(ba::i18n::traducir("mcp", "Falta `destino`: la carpeta donde guardar la página.")));
+                QObject::connect(&ev.webVm(), &WebEventoViewModel::webExportada, &ev.webVm(), [done](const QVariantMap& r) {
+                    const QString e = r.value("error").toString();
+                    done(e.isEmpty() ? ToolResult().data(qvToJson(r)) : ToolResult::error(e.toStdString()));
+                }, Qt::SingleShotConnection);
+                return ev.webVm().exportarWeb(destino);
+            }
             if (acc == "direccion") {
                 AccesoRemoto* ar = vm.accesoRemoto();
                 if (!ar || !ar->apiKeyGuardada())
@@ -280,7 +290,7 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
                                               "resultado con acceso_remoto_estado."),
                                             {sub.toStdString()})));
             }
-            done(ToolResult::error(ba::i18n::traducir("mcp", "accion: ver, generar, leer, escribir, sitio o direccion")));
+            done(ToolResult::error(ba::i18n::traducir("mcp", "accion: ver, generar, leer, escribir, sitio, direccion, aviso o exportar")));
         };
         core.addTool(std::move(t));
     }

@@ -1,0 +1,9 @@
+{
+  "id": "cartelera",
+  "nombre": "El programa en pantalla / Programme on screen",
+  "descripcion": "El programa del día y «ahora y después» como gráficos de una escena, con los datos de la agenda. / Today's programme and \"now and next\" as scene graphics, fed by the agenda.",
+  "version": "1.0",
+  "principal": "plugin.py",
+  "dependencias": [],
+  "herramientas": ["scene_list", "scene_define", "crear_fuente"]
+}

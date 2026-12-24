@@ -107,6 +107,42 @@ int main(int argc, char** argv) {
                   !app("Copia de trabajo").value("video", nlohmann::json::object()).contains("fps"),
               "sin elegir, no se toca");
 
+        // Repetir: lo preparado para otra gente, sin lo que pasó ni quiénes estaban.
+        const fs::path ev = a / "Eventos" / dos;
+        escribir(a / "Config" / "oficio.json", R"({"clase": {"titulo": "Fracciones", "alumnos": [{"nombre": "Ana", "paso": true}],
+            "momentos": [{"id": "m1", "titulo": "Repaso", "estado": "hecho", "videoSeg": 12}]}, "torneo": {"nombre": "Copa"}})");
+        escribir(ev / "Medios" / "lamina.png", "x");
+        for (const char* n : {"preguntas.json", "votacion.json", "publico.json", "algo-nuevo.json"}) escribir(ev / n, "{}");
+        escribir(ev / "Web" / "sitio.json", R"({"titulo": "Mi clase", "vivos": {"youtube": "https://youtu.be/x"}})");
+        escribir(ev / "padron.json", R"({"gente": [{"id": "1", "nombre": "Ana", "estado": "llego", "llegoMs": 5}]})");
+        CHECK(cf.nuevoEvento("Tercero B", "repetir:Principal").empty() && cf.nuevoEvento("Tercero C", "repetir-lista:Principal").empty(),
+              "se repite");
+        const auto leer = [](const fs::path& p) {
+            std::ifstream f(p);
+            return nlohmann::json::parse(f, nullptr, false);
+        };
+        for (const char* n : {"Tercero B", "Tercero C"}) {
+            const fs::path c2 = datos / "Configuraciones" / n;
+            ba::evento::EventoStore s2(c2 / "Eventos");
+            CHECK(s2.listar().size() == 1 && !s2.enCurso().empty(), "un evento, en curso");
+            const fs::path e2 = c2 / "Eventos" / s2.enCurso();
+            CHECK(fs::exists(e2 / "Medios" / "lamina.png") && fs::exists(e2 / "Web" / "portada.html"), "los materiales y la página");
+            for (const char* f : {"preguntas.json", "votacion.json", "publico.json", "algo-nuevo.json"})
+                CHECK(!fs::exists(e2 / f), "nada de lo que pasó");
+            CHECK(!fs::exists(c2 / "Recordings") && !fs::exists(c2 / "Config" / "orden-del-dia.json"), "ni grabaciones ni sesión");
+            CHECK(!leer(e2 / "Web" / "sitio.json").contains("vivos"), "ni el enlace del vivo viejo");
+            const auto of = leer(c2 / "Config" / "oficio.json");
+            CHECK(!of.contains("torneo") && of["clase"]["titulo"] == "Fracciones", "el plan, y nada de lo que no sabe empezar de nuevo");
+            CHECK(of["clase"]["momentos"][0]["estado"] == "pendiente", "desde el principio");
+            const bool lista = std::string(n) == "Tercero C";
+            CHECK(of["clase"]["alumnos"].size() == (lista ? 1u : 0u) && fs::exists(e2 / "padron.json") == lista, "la gente, solo si se pidió");
+            if (lista)
+                CHECK(of["clase"]["alumnos"][0]["paso"] == false && leer(e2 / "padron.json")["gente"][0]["llegoMs"] == 0 &&
+                          leer(e2 / "padron.json")["gente"][0]["estado"] == "invitado",
+                      "y sin marcar que vino");
+        }
+        CHECK(!cf.nuevoEvento("Nada", "repetir:No existe").empty(), "de uno que no existe, error");
+
         // Borrar va a la papelera y se recupera con su nombre (o con otro si ya está usado).
         escribir(datos / "configuraciones.json", R"({"activa": "Principal"})");
         CHECK(!cf.borrar("Principal").empty(), "el abierto no se borra");

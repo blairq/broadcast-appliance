@@ -1,0 +1,9 @@
+/* Lo escribe tools/web/temas.py con los temas de Gobierno.qml: no se edita. */
+@font-face { font-family: "Titulo"; src: url("letras/LibreFranklin-Bold.ttf"); font-weight: 1 999; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/LibreFranklin-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/LibreFranklin-Bold.ttf"); font-weight: 700; font-display: swap; }
+:root { --peso-titulo: 700; }
+:root, html[data-tema="recinto"] { --fondo: #f7f9fb; --tinta: #0d2238; --tenue: #4c6075; --principal: #134a7c; --sobre-principal: #ffffff; --acento: #75c3ef; --sobre-acento: #0d2238; --tarjeta: #ffffff; --linea: #d2dde7; --fuerte: #134a7c; --ilustracion: url("img/recinto.jpg"); color-scheme: light; }
+html[data-tema="bandera"] { --fondo: #fafdff; --tinta: #0e2c44; --tenue: #4b6679; --principal: #7fc0ea; --sobre-principal: #0b2740; --acento: #f3b61f; --sobre-acento: #12304a; --tarjeta: #eef7fd; --linea: #cbe2f1; --fuerte: #0e2c44; --ilustracion: url("img/bandera.jpg"); color-scheme: light; }
+html[data-tema="marmol"] { --fondo: #f7f6f3; --tinta: #25292d; --tenue: #5f6468; --principal: #434c55; --sobre-principal: #faf9f6; --acento: #b88c4a; --sobre-acento: #1c1509; --tarjeta: #ffffff; --linea: #dcd9d1; --fuerte: #434c55; --ilustracion: url("img/marmol.jpg"); color-scheme: light; }
+html[data-tema="nocturna"] { --fondo: #0b1622; --tinta: #ecf3f9; --tenue: #9db2c4; --principal: #14375a; --sobre-principal: #f0f6fb; --acento: #75c3ef; --sobre-acento: #0d2238; --tarjeta: #13222f; --linea: #274055; --fuerte: #75c3ef; --ilustracion: url("img/nocturna.jpg"); color-scheme: dark; }

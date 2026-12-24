@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es" data-ev="control">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#22252c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title data-i18n="Planilla">Planilla</title>
+  <link rel="apple-touch-icon" href="/comun/icono-180.png" />
+  <link rel="stylesheet" href="/comun/neuro/temas.css" />
+  <link rel="stylesheet" href="/comun/neuro/neuro.css" />
+  <link rel="stylesheet" href="/control/control.css" />
+  <link rel="stylesheet" href="planilla.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <script src="/comun/i18n.js"></script>
+  <script src="/comun/tema.js"></script>
+  <script src="/comun/neuro/neuro.js"></script>
+</head>
+<body>
+  <!--
+    La planilla del partido en el celular, al lado de la cancha: /control/planilla/. Goles, quién lo
+    hizo, tarjetas, reloj y resultados de otras canchas. Va por la herramienta `oficio`, igual que la
+    ventana: alcanza con el perfil «oficio», que no deja tocar el vivo, las cámaras ni el sonido.
+  -->
+  <header class="barra">
+    <span class="marca"><span class="punto-marca"></span><strong data-i18n="Planilla">Planilla</strong></span>
+    <span class="espacio"></span>
+    <ba-chip id="conexion" estado="apagado" data-i18n="Desconectado">Desconectado</ba-chip>
+  </header>
+  <nav class="solapas" id="solapas">
+    <button type="button" data-ver="partido" aria-pressed="true" data-i18n="El partido">El partido</button>
+    <button type="button" data-ver="todos" aria-pressed="false" data-i18n="Resultados">Resultados</button>
+  </nav>
+  <main class="planilla" id="planilla"></main>
+
+  <script src="/comun/dom.js"></script>
+  <script src="/comun/canal.js"></script>
+  <script src="/comun/reloj.js"></script>
+  <script src="/control/conexion.js"></script>
+  <script src="planilla.js"></script>
+</body>
+</html>

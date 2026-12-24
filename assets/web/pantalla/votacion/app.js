@@ -32,7 +32,9 @@
     // él se muestran las opciones sin números: la gente tiene que saber qué
     // está votando aunque todavía no pueda ver cómo va.
     const res = v.resultado || null;
-    const total = res ? Math.max(1, res.reduce((a, o) => a + o.votos, 0)) : 1;
+    // Por coeficiente decide el peso: la barra va con él.
+    const cuanto = (o) => (o.peso !== undefined ? o.peso : o.votos);
+    const total = res ? res.reduce((a, o) => a + cuanto(o), 0) || 1 : 1;
 
     const cont = $("opciones");
     cont.textContent = "";
@@ -46,21 +48,29 @@
       n.textContent = texto;
       const c = document.createElement("span");
       c.className = "n";
-      c.textContent = res ? res[i].votos : "";
+      c.textContent = !res ? "" : res[i].votos + (res[i].peso !== undefined ? " · " + res[i].peso.toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + " %" : "");
       fila.append(n, c);
       const riel = document.createElement("div");
       riel.className = "riel";
       const lleno = document.createElement("div");
       lleno.className = "lleno";
-      lleno.style.width = res ? Math.round((res[i].votos / total) * 100) + "%" : "0";
+      lleno.style.width = res ? Math.round((cuanto(res[i]) / total) * 100) + "%" : "0";
       riel.appendChild(lleno);
       o.append(fila, riel);
       cont.appendChild(o);
     });
 
+    if (v.pesoReservado) {
+      const nota = document.createElement("p");
+      nota.className = "reservado";
+      nota.textContent = t("Se decide por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.");
+      cont.appendChild(nota);
+    }
+
     // El quórum con sus dos números, que es como se lee desde la sala.
-    $("cuenta").textContent = v.podian > 0
-      ? BAi18n.llenar(t("votaron %1 de %2"), v.votaron, v.podian)
+    const de = v.presentes || v.podian || 0; // en una formal, los que están o están representados
+    $("cuenta").textContent = de > 0
+      ? BAi18n.llenar(t("votaron %1 de %2"), v.votaron, de)
       : BAi18n.llenar(t("votaron %1"), v.votaron);
     // El QR no hace falta una vez cerrada: ya no se puede votar.
     $("como").classList.toggle("oculto", !entrada || !v.abierta);

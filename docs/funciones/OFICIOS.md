@@ -4,7 +4,7 @@ Cada versión tiene una herramienta que es su oficio: el torneo de quien transmi
 
 | Versión | Tipo | Qué lleva |
 |---|---|---|
-| deportes | `torneo` | equipos, grupos, tablas, llave, partido en juego, horarios |
+| deportes | `torneo` | equipos, grupos, tablas, llave (a uno o dos partidos, y cómo se ve: `arbol`), partido en juego, horarios |
 | maestros | `clase` | plan de la clase, consignas, tareas, a quién preguntarle |
 | reuniones | `acuerdos` | temas, decisiones, tareas |
 | iglesias | `cancionero` | los cantos de la instalación y el orden de hoy |

@@ -470,7 +470,7 @@
     lista('[data-vivo="documentos-punto"]', delPunto, tarjetaDoc);
   }
 
-  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado") });
+  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), tratado: t("Tratado"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado") });
   function datosDelSistema(e) {
     si("invitados", !!e.invitados);
     const aire = e.aire || {};
@@ -780,7 +780,12 @@
     }
   }
 
-  const enMarco = window.parent !== window;
+  // Adentro del marco (index.html), que ya consulta a la sala y pasa el estado. Metida en la página
+  // de otro (el club que muestra la llave en su sitio) o guardada en una carpeta, se arregla sola.
+  const enMarco = (() => {
+    if (window.parent === window || window.BAEstatico) return false;
+    try { return window.parent.location.origin === location.origin; } catch (err) { return false; }
+  })();
   // --- Lo que se ve solo con la clave del enlace (/#k=…) -----------------------------------
   // La página de una reunión no dice nada a quien no tiene el enlace (e.conClave): la sala da lo
   // demás en /api/v1/evento/reservado. e.abierta: la clave sirve; e.claveMal: vino una y no sirve.
@@ -821,7 +826,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", componentes);
   else componentes();
   if (enMarco) window.parent.postMessage({ tipo: "evento?" }, location.origin);
-  else { traer(); setInterval(traer, 3000); }
+  else { traer(); setInterval(traer, window.BAEstatico ? 20000 : 3000); } // guardada en una carpeta no cambia nunca
   setInterval(relojes, 1000);
 
   // Inscribirse: "" si salió bien; si no, por qué (nombre, correo, cerrada, despues, clave, red).

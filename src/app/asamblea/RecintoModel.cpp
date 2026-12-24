@@ -43,6 +43,10 @@ QVariantMap RecintoModel::fila(const QVariantMap& lugar, const QVariantMap& ctx)
     l["conectado"] = rem.isValid() && r.value("conectado").toBool();
     l["esperando"] = rem.isValid() && r.value("estado").toString() == "esperando";
     l["habilitado"] = rem.isValid() && r.value("estado").toString() == "habilitado";
+    // La asistencia y el voto, de la sesión.
+    const QVariantMap s = hay ? ctx.value("sesion").toMap().value(id).toMap() : QVariantMap{};
+    l["presente"] = s.value("presente").toBool();
+    l["voto"] = s.value("voto").toString();
     // Las fotos: la de su posición PTZ y la cara (en vivo, la del Cuerpo o la de la PTZ).
     const QVariantMap pp = i.value("preset_ptz").toMap();
     const QString ptz = pp.value("camara").toString().isEmpty() || pp.value("posicion").toString().isEmpty()
@@ -87,6 +91,12 @@ void RecintoModel::recalcular() {
         for (const QVariant& a : d.value("abiertos").toList()) abiertos << a.toString();
         ctx["abiertos"] = abiertos;
         ctx["siguiente"] = d.value("siguiente");
+    }
+    {
+        QVariantMap porId;
+        for (const QVariant& i : (f_.sesion ? f_.sesion() : QVariantMap{}).value("integrantes").toList())
+            porId.insert(i.toMap().value("id").toString(), i);
+        ctx["sesion"] = porId;
     }
     bool esperando = false;
     {
