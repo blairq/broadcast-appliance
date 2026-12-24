@@ -4,6 +4,7 @@
 #include "evento/FotosConfig.hpp"
 
 #include "i18n/I18nTexto.hpp"
+#include "evento/CierreEvento.hpp"
 #include "persist/ArchivoConfig.hpp"
 
 #include <algorithm>
@@ -95,6 +96,12 @@ nlohmann::json FotosConfig::foto(std::int64_t ahoraMs) {
             std::string texto;
             if (!ba::persist::cola().leer(it->path(), texto)) continue;
             json j = json::parse(texto, nullptr, false);
+            // Lo de una sesión reservada queda solo en Config/: la foto se exporta y la lee el asistente.
+            if (CierreEvento::tieneReservado(rel)) {
+                json publico = j.is_discarded() ? json{{"_texto", ""}} : CierreEvento::sinReservado(rel, j);
+                v.recortado = publico != j;
+                j = std::move(publico);
+            }
             // Un JSON roto se guarda tal cual, como texto.
             const std::string contenido =
                 j.is_discarded() ? json{{"_texto", texto}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace) : sinSecretos(j).dump(1, '\t', false, nlohmann::json::error_handler_t::replace);
@@ -106,14 +113,15 @@ nlohmann::json FotosConfig::foto(std::int64_t ahoraMs) {
         }
         vistos[rel] = v;
         archivos[rel] = json{{"sha", v.sha}, {"bytes", bytes}};
+        if (v.recortado) archivos[rel]["recortado"] = true;
     }
     vistos_ = std::move(vistos);
     return json{{"t", ahoraMs}, {"archivos", archivos}};
 }
 
-nlohmann::json FotosConfig::leer(const std::string& sha) const {
+nlohmann::json FotosConfig::leer(const std::string& sha, const std::string& archivo) const {
     if (sha.empty() || sha.find_first_not_of("0123456789abcdef") != std::string::npos) return nullptr;
-    return ba::persist::leerJson(objetos_ / (sha + ".json"));
+    return CierreEvento::sinReservado(archivo, ba::persist::leerJson(objetos_ / (sha + ".json")));
 }
 
 nlohmann::json FotosConfig::comparar(const json& antes, const json& despues, std::size_t tope) const {
@@ -126,8 +134,8 @@ nlohmann::json FotosConfig::comparar(const json& antes, const json& despues, std
         else c["que"] = "cambiado";
         if (!shaA.empty()) c["antes"] = shaA;
         if (!shaD.empty()) c["despues"] = shaD;
-        const json ja = shaA.empty() ? json::object() : leer(shaA);
-        const json jd = shaD.empty() ? json::object() : leer(shaD);
+        const json ja = shaA.empty() ? json::object() : leer(shaA, archivo);
+        const json jd = shaD.empty() ? json::object() : leer(shaD, archivo);
         if (!ja.is_null() && !jd.is_null()) {
             const json p = json::diff(ja, jd);
             c["total"] = p.size();
@@ -183,7 +191,8 @@ nlohmann::json FotosConfig::prepararRestauracion(const json& foto, const std::ve
     for (auto it = a.begin(); it != a.end(); ++it) {
         const std::string rel = it.key();
         if (!archivos.empty() && std::find(archivos.begin(), archivos.end(), rel) == archivos.end()) continue;
-        if (rel == "launcher.json" || rel.find("..") != std::string::npos) {
+        // Lo recortado no se pone encima de lo de ahora: se perdería lo que se trató en reserva.
+        if (rel == "launcher.json" || rel.find("..") != std::string::npos || it.value().value("recortado", false)) {
             omitidos.push_back(rel);
             continue;
         }

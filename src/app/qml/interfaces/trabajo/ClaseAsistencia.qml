@@ -43,7 +43,10 @@ Bloque {
     /// Los nombres que hay en un texto pegado: {nombres, repetidos}. Sirve lo copiado de una planilla: con
     /// encabezado se busca la columna del nombre y la del apellido; sin él, las primeras que parecen un nombre.
     function leerLista(texto) {
-        const plano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, " ").trim()
+        // Letras de cualquier alfabeto («李雷», «Мария», «محمد», «Łukasz»): el motor de QML no conoce \p{L}.
+        const letra = (c) => c.toLowerCase() !== c.toUpperCase()
+                             || /[\u0590-\u05ff\u0600-\u06ff\u0750-\u077f\u0900-\u0dff\u0e00-\u0eff\u1100-\u11ff\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]/.test(c)
+        const plano = (t) => Array.from(t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()).map(c => letra(c) ? c : " ").join("").replace(/ +/g, " ").trim()
         const filas = texto.split(/\r?\n/).map(r => r.split(/\t|;/).map(c => c.replace(/\s+/g, " ").trim())).filter(f => f.some(c => c !== ""))
         const esApellido = (c) => /^(apellidos?|surname|last name|family name)$/.test(plano(c))
         const esNombre = (c) => /^(nombres?|first name|given name|name)$/.test(plano(c))
@@ -57,7 +60,7 @@ Bloque {
         // Un nombre: tiene letras, no tiene números (saca «3ro B», el DNI y las fechas) ni es un correo.
         const parece = (c) => /[^\d\s.,()\-]/.test(c) && !/\d/.test(c) && c.indexOf("@") < 0 && plano(c).length > 1 && !/^[MFX]$/i.test(c)
         const sinOrden = (c) => c.replace(/^\d+(?:\s*[.)º°\-]+\s*|\s+)/, "").trim()
-        const nombres = [], repetidos = []
+        const nombres = [], repetidos = [], descartados = []
         filas.forEach((f, i) => {
             if (titulos >= 0 && i <= titulos) return
             let partes = columnas ? columnas.map(c => sinOrden(f[c] || "")) : f.map(sinOrden).filter(parece).slice(0, 2)
@@ -65,18 +68,26 @@ Bloque {
             // «Acosta, Lucía» ya está completo: lo que sigue es otra cosa (el curso, la división).
             if (!columnas && partes.length > 1 && partes[0].indexOf(",") > 0) partes = partes.slice(0, 1)
             const nombre = partes.join(", ")
-            if (nombre === "" || /^(total|cantidad|presentes|ausentes|firma)\b/.test(plano(nombre))) return
+            const fila = f.filter(c => c !== "").join(" ")
+            if (/^(total|cantidad|presentes|ausentes|firma)\b/.test(plano(nombre || fila))) return
+            // Lo que no se entendió como nombre se dice: que nadie desaparezca de la lista sin aviso.
+            if (nombre === "") { if (plano(fila) !== "") descartados.push(fila); return }
             if (nombres.includes(nombre)) repetidos.push(nombre); else nombres.push(nombre)
         })
-        return { nombres: nombres, repetidos: repetidos }
+        return { nombres: nombres, repetidos: repetidos, descartados: descartados }
     }
     function usarLista(texto) {
         const ya = gente.map(p => p.nombre), nuevos = leerLista(texto).nombres.filter(n => !ya.includes(n))
         pegando = false
         if (nuevos.length === 0) { Studio.notify(qsTr("Esos alumnos ya estaban en la lista"), "info"); return }
         for (const p of deMuestra) padronVm.quitarAsistente(p.id)
+        const habia = gente.length > 0
         for (const n of nuevos) padronVm.anotar({ nombre: n, papel: "publico", canal: "sin_definir" })
-        Studio.notify(qsTr("Se sumaron %n alumno a la lista", "", nuevos.length), "ok")
+        // Las familias que confirmaron eran las del curso de antes: con alumnos nuevos, el permiso se vuelve a pedir.
+        if (habia && (ventana.conPermiso || ventana.seGraba)) {
+            ventana.enLaClase("permiso", { si: false }); ventana.enLaClase("permiso_grabar", { si: false })
+            Studio.notify(qsTr("Se sumaron %n alumno a la lista. Volvé a confirmar los permisos en «Si transmitís».", "", nuevos.length), "warn")
+        } else Studio.notify(qsTr("Se sumaron %n alumno a la lista", "", nuevos.length), "ok")
         ventana.marcarConectados()
     }
     function corregir(p, nombre) {
@@ -136,8 +147,10 @@ Bloque {
                            text: leidos.lista.nombres.length === 0 ? qsTr("No se encontró ningún nombre.") : qsTr("Mirá que estén todos y bien escritos:") }
             delegate: Text { required property string modelData; required property int index
                              width: ListView.view.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: (index + 1) + ". " + modelData; color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
-            footer: Text { width: ListView.view.width; topPadding: 6; wrapMode: Text.WordWrap; visible: leidos.lista.repetidos.length > 0; color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
-                           text: leidos.lista.repetidos.length > 0 ? qsTr("Está dos veces: %1. Si son dos alumnos, escribile el segundo nombre a uno.").arg(leidos.lista.repetidos.join("; ")) : "" }
+            footer: Text { width: ListView.view.width; topPadding: 6; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+                           visible: text !== ""; color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+                           text: [leidos.lista.repetidos.length > 0 ? qsTr("Está dos veces: %1. Si son dos alumnos, escribile el segundo nombre a uno.").arg(leidos.lista.repetidos.join("; ")) : "",
+                                  leidos.lista.descartados.length > 0 ? qsTr("No se leyó como nombre: %1. Si es un alumno, escribilo sin números.").arg(leidos.lista.descartados.join("; ")) : ""].filter(t => t !== "").join("\n") }
         }
         RowLayout {
             id: acepta
@@ -219,7 +232,8 @@ Bloque {
             readonly property bool vino: modelData.estado === "llego"
             readonly property bool casa: vino && raiz.deCasa(modelData)
             readonly property bool corrige: raiz.corrigiendo === modelData.id
-            readonly property bool soloVoz: raiz.ventana.soloVoz.includes(modelData.nombre)
+            readonly property var marca: raiz.ventana.marcaDe(modelData.nombre)
+            readonly property bool soloVoz: marca !== undefined
             width: ListView.view.width
             height: 48
             radius: Theme.redondeo(12)
@@ -248,7 +262,7 @@ Bloque {
                     Menu {
                         id: mas
                         MenuItem { text: qsTr("Corregir el nombre"); onTriggered: raiz.corrigiendo = fila.modelData.id }
-                        MenuItem { text: fila.soloVoz ? qsTr("Se puede mostrar") : qsTr("No mostrarlo: solo su voz"); onTriggered: raiz.ventana.enLaClase("solo_voz", { alumno: fila.modelData.nombre, si: !fila.soloVoz }) }
+                        MenuItem { text: fila.soloVoz ? qsTr("Se puede mostrar") : qsTr("No mostrarlo: solo su voz"); onTriggered: raiz.ventana.enLaClase("solo_voz", { alumno: fila.soloVoz ? fila.marca : fila.modelData.nombre, si: !fila.soloVoz }) }
                         MenuItem { text: qsTr("Quitar de la lista"); onTriggered: raiz.ventana.confirm({
                             title: qsTr("¿Quitar a %1 de la lista?").arg(fila.modelData.nombre), text: qsTr("También se pierde su asistencia de esta clase."),
                             accept: qsTr("Quitar"), reject: qsTr("Cancelar"), action: () => raiz.padronVm.quitarAsistente(fila.modelData.id) }) }

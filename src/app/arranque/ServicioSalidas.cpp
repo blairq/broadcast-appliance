@@ -10,6 +10,8 @@
 #include "arranque/ServicioEmision.hpp"
 #include "diag/Registro.hpp"
 #include "emision/SalidasConfig.hpp"
+#include "emision/SeguridadAire.hpp"
+#include "emision/TurnoMotor.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "persist/ArchivoConfig.hpp"
 #include "security/CredentialStore.hpp"
@@ -117,7 +119,13 @@ std::string ServicioSalidas::crearSalida(const std::string& id, const std::strin
     if (std::string e = salidas::agregar(l, {id, nombre, color, 0, {}, {}, {}, nlohmann::json::object()}); !e.empty()) return e;
     rt_.motorPropio().cuidarCaras(id, conCaras(l.buscar(id)->cuidado)); // antes de que exista: nace tapada
     // Que la máquina dé abasto lo dice sistema_recursos: el tope es el límite que puso el operador.
+    // Con el turno: entre que existe y que queda tapada nadie puede sacar nada por ella.
+    const TurnoMotor::Guarda turno(rt_.motorPropio().turno());
     if (!rt_.motorPropio().crearSalida(id, l.buscar(id)->nombre)) return rt_.motorPropio().lastError();
+    if (std::string e = emision::SeguridadAire(rt_).heredarPlaca(id); !e.empty()) {
+        rt_.motorPropio().borrarSalida(id);
+        return e;
+    }
     if (!config::guardar(archivoSalidas(), salidas::aJson(l)))
         ba::diag::registro().linea(ba::diag::Nivel::Aviso, "salidas", 0,
                                    ba::i18n::traducir("salidas", "no se pudo guardar Config/salidas.json"));
@@ -152,6 +160,7 @@ std::string ServicioSalidas::borrarSalida(const std::string& id, const std::stri
     if (std::string e = salidas::quitar(l, id); !e.empty()) return e;
     // Lo que sale de ella (transmisiones, grabación, repetición, limpia) se para con ella.
     if (rt_.motorPropio().existeSalida(id) && !rt_.motorPropio().borrarSalida(id)) return rt_.motorPropio().lastError();
+    rt_.reglasAire().tomarPlaca(id, {}); // su placa se fue con ella: no puede seguir frenando a las demás
     objetivoLoudness().olvidar(id);
     config::guardar(archivoSalidas(), salidas::aJson(l));
     // Lo suyo (y los destinos que salían con ella, ya cortados) no vuelve tras un corte.

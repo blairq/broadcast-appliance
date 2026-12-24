@@ -22,6 +22,10 @@
 // clave, password, secret, key…) y valor de secreto (una tira larga sin
 // espacios) se reemplaza por «tapado». Una foto se puede mostrar o mandar sin
 // miedo; al restaurar (H6), lo tapado se deja como está ahora.
+//
+// SIN LO RESERVADO: lo que una sesión trató en reserva (CierreEvento::sinReservado)
+// tampoco entra. El archivo al que se le sacó algo queda «recortado»: true en el
+// índice y al restaurar se omite.
 // ============================================================================
 #pragma once
 
@@ -53,8 +57,9 @@ class FotosConfig {
     /// operaciones, total}].
     json comparar(const json& antes, const json& despues, std::size_t tope = 40) const;
 
-    /// El contenido guardado con ese sha (null si no está).
-    json leer(const std::string& sha) const;
+    /// El contenido guardado con ese sha (null si no está). Con el `archivo` de Config/ que es, sin lo
+    /// reservado (las fotos de antes lo tienen).
+    json leer(const std::string& sha, const std::string& archivo = {}) const;
 
     /// El JSON con los secretos tapados.
     static json sinSecretos(const json& j);
@@ -88,6 +93,7 @@ class FotosConfig {
         std::int64_t mtime = 0;
         std::uintmax_t bytes = 0;
         std::string sha;
+        bool recortado = false;
     };
     std::filesystem::path config_, objetos_;
     std::map<std::string, Visto> vistos_;

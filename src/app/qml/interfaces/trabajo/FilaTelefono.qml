@@ -14,7 +14,7 @@ Bloque {
     property string error: ""
     readonly property string problema: {
         const f = plugin.ficha
-        if (f && f.estado === "bloqueado") return qsTr("Se abre antes de salir en vivo: mientras se transmite no arranca.")
+        if (f && f.estado === "bloqueado") return qsTr("Está sin abrir porque se está en vivo. Tocá «Abrir la fila en un teléfono» y aceptá prenderla: corre aparte y no corta la transmisión.")
         if (f && f.estado === "caido") return qsTr("No arrancó. %1").arg(f.error || "")
         if (plugin.corriendo && dice.problema === "sin_red") return qsTr("Esta computadora no está en ninguna red. Conectala al wifi del lugar.")
         if (plugin.corriendo && dice.problema === "puerto") return qsTr("Otro programa usa el lugar de la fila. Reiniciá la computadora y probá de nuevo.")
@@ -23,6 +23,7 @@ Bloque {
     PluginPropio {
         id: plugin
         plugin: "fila-egresados"
+        nombre: qsTr("La fila, en un teléfono")
         property bool cerrando: false
         onContesto: (control, texto, ok) => {
             if (cerrando) { cerrando = false; apagar() }

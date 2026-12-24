@@ -26,8 +26,24 @@ namespace ba::app::oficio::llamado {
 
 struct Leido {
     std::string nombre, apellido, mencion, pronunciacion, grupo, frase;
-    std::string imagen; ///< permiso de imagen: si | no | "" (no dice)
+    std::string imagen;    ///< permiso de imagen: si | no | "" (no dice)
+    std::string documento; ///< DNI, legajo o matrícula: distingue a dos tocayos
 };
+/// Lo que se le pide a `leer` y lo que cuenta además de los nombres.
+struct Lectura {
+    // Lo que eligió quien mira, si el programa no podía saberlo solo.
+    std::string como;   ///< sin títulos: «apellido», «nombre» o «completo» en la primera columna
+    std::string imagen; ///< con dos columnas que pueden ser el permiso, el título de la que vale
+    std::string nombre; ///< con títulos y ninguno que sea el nombre, el título de la que lo trae
+    // Lo que encontró.
+    std::vector<std::string> titulos;  ///< los de la planilla, si los trae
+    std::vector<std::string> imagenes; ///< los títulos que pueden ser el permiso de imagen
+    std::string imagenUsada;           ///< el de la columna que se leyó como permiso ("" = ninguna)
+    bool sinNombre = false;            ///< trae títulos y ninguno dice cuál es el nombre
+    std::vector<std::string> dudas;    ///< celdas del permiso que no se entendieron, como venían
+};
+/// Lo mismo, con lo que eligió quien mira y lo que hay que preguntarle.
+std::vector<Leido> leer(const std::string& texto, Lectura& l);
 /// Una planilla o una lista pegada: un nombre por renglón, «Apellido, Nombre», o columnas
 /// (tabulador, punto y coma o coma) con o sin encabezado. Sin encabezado se supone qué es cada una por
 /// lo que trae: `columnas` dice qué vino primero («apellido», «nombre» o «completo»; "" si no hubo que

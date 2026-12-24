@@ -54,7 +54,13 @@ class Falla(RuntimeError):
 
 def nombre_de_archivo(s):
     s = re.sub(r'[<>:"/\\|?*\x00-\x1f]', " ", str(s))
-    return re.sub(r"\s+", " ", s).strip(" .")[:90] or "sin nombre"
+    s = re.sub(r"\s+", " ", s).strip(" .")
+    if len(s) > 90:
+        # El número de dos tocayos va al final («(n.º 3)»): si se corta, se corta antes, para que no compartan carpeta.
+        fin = re.search(r" \([^()]{1,20}\)$", s)
+        cola = fin.group(0) if fin else ""
+        s = s[:90 - len(cola)].rstrip(" .") + cola
+    return s or "sin nombre"
 
 
 def nombre_de(corte):
@@ -319,6 +325,44 @@ def empezar(args):
                 {"carpeta": "Egresados", "cuantas": 3, "ids": []})
 def sacar(args):
     return empezar(args or {})
+
+
+def borrar(args):
+    """La carpeta de quien retiró el permiso después de separar: su video y sus fotos, en «Egresados» o en «Para mirar»."""
+    ids = set((args or {}).get("ids") or [])
+    if not ids:
+        return {"error": "falta ids"}
+    vista = (plugin.llamar("oficio", {"accion": "ver"}).get("vista") or {}).get("privado") or {}
+    cortes = [c for c in vista.get("cortes") or [] if c.get("id") in ids]
+    para_mirar = nombre_de_archivo((args or {}).get("mirar") or "Para mirar")
+    hechos = []
+    for c in cortes:
+        base = nombre_de(c)
+        raices = {pathlib.Path(c["archivo"]).parent / nombre_de_archivo((args or {}).get("carpeta") or "Egresados")}
+        if vista.get("carpetaVideos"):
+            raices.add(pathlib.Path(vista["carpetaVideos"]))
+        video = ((c.get("hecho") or {}).get("video") or "") or next(
+            (str(p.get("separado", {}).get("video", "")) for g in vista.get("grupos", []) for p in g.get("personas", [])
+             if p.get("id") == c["id"] and isinstance(p.get("separado"), dict)), "")
+        if video:
+            # La carpeta donde quedó: «Egresados/<base>» o «Egresados/Para mirar/<base>».
+            carpeta = pathlib.Path(video).parent
+            raices.add(carpeta.parent.parent if carpeta.parent.name == para_mirar else carpeta.parent)
+        try:
+            borrar_lo_de_antes([r for raiz in raices for r in (raiz, raiz / para_mirar)], base)
+        except OSError as e:
+            plugin.log(f"{c['nombre']}: {e}")
+            return {"error": "no se pudo borrar"}
+        hechos.append({"id": c["id"], "borrado": True})
+    if hechos:
+        plugin.llamar("oficio", {"accion": "separado", "datos": {"lista": hechos, "sinDeshacer": True}})
+    return {"ok": True, "borradas": len(hechos)}
+
+
+@plugin.control("borrar", "Borra la carpeta (video y fotos) de quien retiró el permiso de imagen después de separar. `ids`: esas "
+                "personas. Queda anotado en `cortes`.", {"ids": []})
+def borrar_control(args):
+    return borrar(args or {})
 
 
 @plugin.control("cancelar", "Deja de separar. Lo que ya está, queda.")

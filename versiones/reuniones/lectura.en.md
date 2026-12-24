@@ -11,7 +11,7 @@ speaking, the document and the topic, and keeps the recording for whoever could 
 - **Finish on time.** Each topic has its minutes and who leads it. You see how much is left and what time it will
   really end.
 - **Write down who does what.** Decisions, tasks with a name and a date, and what was left open. If who or when is
-  missing, it is flagged.
+  missing, it is flagged. Anything marked “Only for us” stays off the page, the minutes and the picture.
 - **Have the minutes written when you finish.** The full version for everyone and each person's own part. The next
   meeting starts with what is still pending.
 - **Show the document, the group or whoever is speaking.** You switch with one click.

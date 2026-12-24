@@ -39,12 +39,12 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 
 <!-- registro: lo genera tools/docs/mcp-inventario.py --desde-codigo; no se edita a mano -->
 
-**876 herramientas** en 58 categorías: 291 de lectura, 512 de escritura, 54 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
+**877 herramientas** en 58 categorías: 291 de lectura, 513 de escritura, 54 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
 
 | Categoría | Herramientas | Lectura | Escritura | Aire | Interfaz |
 |---|---:|---:|---:|---:|---:|
 | Agentes automáticos (`agentes`) | 41 | 13 | 28 | 0 | 0 |
-| Disparadores (alertas) (`alertas`) | 13 | 5 | 8 | 0 | 0 |
+| Disparadores (alertas) (`alertas`) | 14 | 5 | 9 | 0 | 0 |
 | Asamblea (preparar la sesión) (`asamblea`) | 3 | 1 | 2 | 0 | 0 |
 | Pestaña Asistente (`asistente`) | 7 | 2 | 5 | 0 | 0 |
 | Audio (`audio`) | 13 | 4 | 8 | 1 | 0 |

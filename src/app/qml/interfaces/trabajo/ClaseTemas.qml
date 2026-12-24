@@ -23,12 +23,15 @@ Bloque {
         const cual = Math.max(0, pasos.findIndex(c => c.duracionSeg > 0))
         pasos.forEach((c, j) => { if (j === cual || c.duracionSeg > 0) guionVm.editarCue(i, j, { duracionSeg: j === cual ? minutos * 60 : 0 }) })
     }
-    /// «La célula; 15», «La célula - 15 min», «La célula 15'»: el título y los minutos (0 si no dice).
+    /// «La célula; 15», «La célula - 15 min», «La célula 15'»: el título y los minutos (0 si no dice). Un número del
+    /// título no son minutos: «Segunda Guerra Mundial 1939-45», «Ejercicios 1 - 12», «2-metilpropano», «1810-1816».
     function leer(renglon) {
-        const m = /^(.*?)[\s;,\-–—(\t]+(\d{1,3})\s*(?:min(?:utos?|s)?\.?|m|['’′])?\)?\s*$/i.exec(renglon.trim())
-        const limpio = (t) => t.replace(/^\s*(?:\d+\s*[.)\-]|[-•*])\s*/, "").trim()
-        return m && limpio(m[1]) !== "" && (/[;,\-–—(\t]/.test(renglon.slice(m[1].length)) || /[a-z'’′]\)?\s*$/i.test(renglon.trim()))
-            ? { titulo: limpio(m[1]), minutos: +m[2] } : { titulo: limpio(renglon), minutos: 0 }
+        const r = renglon.trim()
+        const m = /^(.*?)(\s*[;,(\t]\s*|\s+[-–—]\s+|\s+)(\d{1,3})\s*(min(?:utos?|s)?\.?|m|['’′])?\)?$/i.exec(r)
+        // La numeración de la lista («1. Repaso», «2) Tema», «3 - Cierre», «- Tema»), no un guion pegado al título.
+        const limpio = (t) => t.replace(/^\s*(?:\d+\s*[.)]\s*|\d+\s+[-–—]\s+|[-•*]\s+)/, "").trim()
+        const separa = m && (/[;,(\t]/.test(m[2]) || !!m[4] || (/[-–—]/.test(m[2]) && !/\d$/.test(m[1])))
+        return separa && limpio(m[1]) !== "" ? { titulo: limpio(m[1]), minutos: +m[3] } : { titulo: limpio(r), minutos: 0 }
     }
     function sumar(texto) {
         const nuevos = texto.split(/\r?\n/).map(leer).filter(t => t.titulo !== "")

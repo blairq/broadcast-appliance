@@ -367,7 +367,8 @@ void ControlViewModel::emparejarControlWebUi() {
     });
 }
 
-void ControlViewModel::emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar, const QString& permiso) {
+void ControlViewModel::emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar, const QString& permiso,
+                                         const QVariantMap& acota) {
     if (permiso != "oficio" && permiso != "padron") { // una página no pide más que eso
         emit paginaEmparejada({{"pagina", pagina}, {"error", tr("Una página puede usar «oficio» o «padron».")}});
         return;
@@ -383,7 +384,14 @@ void ControlViewModel::emparejarPaginaUi(const QString& pagina, const QString& n
             m["pagina"] = pagina;
             emit yo->paginaEmparejada(m);
         },
-        pagina.toStdString(), control::ControlWeb::permisosDePagina(ba::platform::bundleRoot() / "Web" / "control" / pagina.toStdString() / "permisos.json"));
+        pagina.toStdString(), [&]() {
+            nlohmann::json p = control::ControlWeb::permisosDePagina(ba::platform::bundleRoot() / "Web" / "control" / pagina.toStdString() / "permisos.json");
+            // Lo que el teléfono no puede cambiar: va con el aparato y pisa lo que mande la página.
+            if (p.is_object() && !p.contains("error") && !acota.isEmpty())
+                p["acota"] = nlohmann::json::parse(QJsonDocument(QJsonObject::fromVariantMap(acota)).toJson(QJsonDocument::Compact).toStdString(),
+                                                   nullptr, false);
+            return p;
+        }());
 }
 
 void ControlViewModel::emparejarTabletUi(const QString& perfil, const QString& nombre, int venceDias) {

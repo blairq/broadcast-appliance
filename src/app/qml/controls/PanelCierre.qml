@@ -17,6 +17,9 @@ Flickable {
     readonly property bool sale: aire.transmitiendo || aire.reconnecting
     readonly property bool graba: aire.recording
     readonly property bool tapada: !!Studio.oficio && !!Studio.oficio.vista && !!Studio.oficio.vista.privado && Studio.oficio.vista.privado.tapado === true
+    /// Tapado desde acá: vuelve solo cuando ya no sale nada. Tapado antes (una parte que no se transmite, o
+    /// «Tapar un rato» en la celebración) se queda así hasta que alguien lo destape.
+    readonly property bool hastaElFinal: tapada && Studio.oficio.vista.privado.alTerminar === true
     /// Hubo algo que terminar desde que se abrió el programa: antes de empezar no hay nada tildado.
     property bool hubo: false
     readonly property bool saleAlgo: sale || graba
@@ -84,10 +87,12 @@ Flickable {
         }
         Paso {
             numero: 1; titulo: qsTr("Tapar la imagen y el sonido")
-            que: pt.tapada && pt.saleAlgo ? qsTr("En las casas ya no se ve ni se oye. Vuelve solo cuando termines todo.") : qsTr("Nadie escucha lo que se habla después. Tampoco queda en la grabación.")
-            hecho: pt.hubo && (pt.tapada || !pt.saleAlgo); toca: pt.saleAlgo && !pt.tapada
-            boton: !pt.saleAlgo ? "" : pt.tapada ? qsTr("Volver a mostrar") : qsTr("Tapar")
-            onTocado: pt.tapar(!pt.tapada)
+            que: pt.hastaElFinal && pt.saleAlgo ? qsTr("En las casas ya no se ve ni se oye. Vuelve solo cuando termines todo.")
+                 : pt.tapada && pt.saleAlgo ? qsTr("Ya estaba tapado desde la celebración, y así no vuelve solo: la próxima vez empezaría tapado. Tocá el botón para que vuelva cuando termines todo.")
+                 : qsTr("Nadie escucha lo que se habla después. Tampoco queda en la grabación.")
+            hecho: pt.hubo && (pt.hastaElFinal || !pt.saleAlgo); toca: pt.saleAlgo && !pt.hastaElFinal
+            boton: !pt.saleAlgo ? "" : pt.hastaElFinal ? qsTr("Volver a mostrar") : pt.tapada ? qsTr("Dejarlo tapado hasta el final") : qsTr("Tapar")
+            onTocado: pt.tapar(!pt.hastaElFinal)
         }
         Paso {
             numero: 2; titulo: qsTr("Terminar el vivo")

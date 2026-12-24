@@ -177,6 +177,10 @@ std::filesystem::path cacheDir();
 /// security/CredentialStore.hpp.
 std::filesystem::path credentialsDir();
 
+/// Crea `p` solo para el dueño y la devuelve ("" si no se pudo). La primera vez en el proceso; después solo mira
+/// que siga: se pide seguido desde la interfaz, y en Windows crearla de nuevo puede tardar.
+std::filesystem::path carpetaPrivada(const std::filesystem::path& p);
+
 /// Redirige al bundle lo que librerias de terceros escriben en el perfil
 /// del usuario: XDG_CACHE_HOME (Qt, fontconfig, Mesa), QML_DISK_CACHE_PATH,
 /// caches de shaders (MESA_SHADER_CACHE_DIR, __GL_SHADER_DISK_CACHE_PATH) y

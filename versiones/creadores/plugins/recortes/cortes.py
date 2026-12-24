@@ -141,3 +141,78 @@ def orden(archivos: list[Path], partes: list[tuple[int, float, float]], camara, 
     if con_audio:
         a += ["-map", "[fa]", "-c:a", "aac", "-b:a", "160k"]
     return a + ["-c:v", *codificador, "-movflags", "+faststart", str(salida)]
+
+
+# --- Lo que se tapó --------------------------------------------------------------------------------------
+# El programa anota lo tapado en segundos de la grabación (``tapados``) y marca los momentos que lo pisan
+# (``cuidado``); solo una persona, mirándolo, los aprueba (``revisado``). El que pide un recorte puede no
+# saberlo, o armar un momento propio: se compara con lo que dice el programa, no con lo que dice el pedido.
+
+def grabacion(archivo) -> str:
+    """La grabación de un archivo, sin la extensión ni el número de tramo: como la cuenta el programa."""
+    a = str(archivo or "")
+    punto = a.rfind(".")
+    if punto >= 0 and not re.search(r"[/\\]", a[punto:]):
+        a = a[:punto]
+    return re.sub(r"-\d+$", "", a)
+
+
+def pisa(m: dict, tapados: list) -> bool:
+    """Ese rato de la grabación tiene algo que se tapó."""
+    try:
+        desde = float(m.get("desdeSeg", -1))
+        hasta = desde + float(m.get("dura") or 33)
+    except (TypeError, ValueError):
+        return True
+    if desde < 0:
+        return False
+    for t in tapados or []:
+        if not isinstance(t, dict) or grabacion(t.get("archivo")) != grabacion(m.get("archivo")):
+            continue
+        if float(t.get("desdeSeg") or 0) < hasta and float(t.get("hastaSeg") or 0) > desde:
+            return True
+    return False
+
+
+def _mismo_rato(a: dict, b: dict) -> bool:
+    return (grabacion(a.get("archivo")) == grabacion(b.get("archivo")) and float(a.get("desdeSeg", -1)) == float(b.get("desdeSeg", -1))
+            and float(a.get("dura") or 33) == float(b.get("dura") or 33))
+
+
+def falta_mirarlo(m: dict, programa: dict | None) -> str:
+    """Por qué no se puede cortar todavía ("" si se puede). `programa`: lo que el programa ve (``vista.privado``),
+    con ``momentos`` y ``tapados``; None si no se pudo leer, y entonces no se corta nada que pueda tener algo."""
+    if programa is None:
+        return "no se pudo comprobar con el programa si ahí se tapó algo"
+    suyo = next((k for k in programa.get("momentos") or [] if isinstance(k, dict) and k.get("id") and k.get("id") == m.get("id")), None)
+    aprobado = suyo is not None and _mismo_rato(suyo, m) and suyo.get("revisado") is True
+    if aprobado:
+        return ""
+    if suyo is not None and _mismo_rato(suyo, m) and suyo.get("cuidado") is True:
+        return "ahí se tapó algo: primero lo tiene que mirar una persona"
+    if m.get("cuidado") is True or pisa(m, programa.get("tapados") or []):
+        return "ahí se tapó algo: primero lo tiene que mirar una persona"
+    return ""
+
+
+APARTADOS = "Apartados"
+
+
+def apartar(carpeta: Path, siguen: set[str]) -> list[str]:
+    """Los recortes de esta carpeta cuyo momento ya no está, o pasó a pedir «Revisar», van a «Apartados»: la
+    carpeta de recortes es la que se sube. Solo los de momentos del programa (su clave es la hora en que se
+    marcó); los que se cortaron de un rato elegido a mano quedan. Devuelve los nombres que se movieron."""
+    todo = _hechos(carpeta)
+    movidos = []
+    for clave, x in list(todo.items()):
+        if clave in siguen or not re.fullmatch(r"\d{12,}", clave):
+            continue
+        f = carpeta / x["archivo"]
+        if f.is_file():
+            (carpeta / APARTADOS).mkdir(exist_ok=True)
+            f.replace(carpeta / APARTADOS / f.name)
+            movidos.append(f.name)
+        del todo[clave]
+    if movidos or len(todo) != len(_hechos(carpeta)):
+        (carpeta / HECHOS).write_text(json.dumps(todo, ensure_ascii=False), encoding="utf-8")
+    return movidos

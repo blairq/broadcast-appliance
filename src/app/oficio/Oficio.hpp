@@ -136,11 +136,12 @@ class Mesa {
         std::int64_t ms = 0;
         json vuelta;
         bool solo = false; ///< lo hizo la ventana sola: no se ofrece, pero la cadena lo necesita
+        bool deAfuera = false; ///< lo pidió un teléfono o el asistente: desde afuera solo se deshace esto
     };
     const Paso* ultimo() const;
     /// Como quedaría sin ese paso, que es el último a mano: lo que se hizo solo después queda.
     json sinElUltimo(std::vector<Paso>::const_iterator cual) const;
-    std::string deshacer(int id, const Momento& m);
+    std::string deshacer(int id, const Momento& m, bool soloDeAfuera = false);
     std::string noVuelve(const json& antes, const Momento& m) const { return o_->noVuelve != nullptr ? o_->noVuelve(d_, antes, m) : std::string(); }
     void anotar(Paso p);
 

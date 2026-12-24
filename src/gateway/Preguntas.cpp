@@ -250,7 +250,7 @@ json Preguntas::listaPublica(const std::string& quien, bool conNombres) const {
         // De las ajenas, solo las que siguen en juego y sin el estado de
         // moderacion: enterarse de que a alguien se la bocharon no le sirve a
         // nadie, y ver la propia descartada invita a mandarla de nuevo.
-        if (p.estado == Estado::Descartada) continue;
+        if (!aLaVista(p)) continue;
         otras.push_back(json{{"id", p.id},
                              {"nombre", conNombres ? json(p.nombre) : json(nullptr)},
                              {"texto", p.texto},
@@ -280,7 +280,7 @@ json Preguntas::listaComun(bool conNombres) const {
     json todas = json::array();
     json enCola = json::array();
     for (const Pregunta& p : ps_) {
-        if (p.estado == Estado::Descartada) continue;
+        if (!aLaVista(p)) continue;
         todas.push_back(json{{"id", p.id},
                              {"nombre", conNombres ? json(p.nombre) : json(nullptr)},
                              {"texto", p.texto},
@@ -303,7 +303,8 @@ json Preguntas::listaComun(bool conNombres) const {
 json Preguntas::recuento() const {
     std::lock_guard<std::mutex> g(m_);
     json r = json{{"nuevas", 0},      {"elegidas", 0},    {"al_aire", 0},
-                  {"respondidas", 0}, {"descartadas", 0}, {"total", ps_.size()}};
+                  {"respondidas", 0}, {"descartadas", 0}, {"total", ps_.size()},
+                  {"moderadas", moderadas_}};
     for (const Pregunta& p : ps_) {
         switch (p.estado) {
             case Estado::Nueva: r["nuevas"] = r["nuevas"].get<int>() + 1; break;
@@ -333,7 +334,7 @@ json Preguntas::foto() const {
     for (const Pregunta& p : ps_) ps.push_back(aJson(p));
     json vs = json::array();
     for (const auto& [quien, id] : votos_) vs.push_back(json::array({quien, id}));
-    return json{{"preguntas", ps}, {"votos", vs}, {"siguienteTurno", siguienteTurno_}, {"n", n_}};
+    return json{{"preguntas", ps}, {"votos", vs}, {"siguienteTurno", siguienteTurno_}, {"n", n_}, {"moderadas", moderadas_}};
 }
 
 void Preguntas::restaurar(const json& f) {
@@ -343,6 +344,7 @@ void Preguntas::restaurar(const json& f) {
     siguienteTurno_ = 0;
     n_ = 0;
     if (!f.is_object()) return;
+    if (f.contains("moderadas") && f["moderadas"].is_boolean()) moderadas_ = f["moderadas"].get<bool>();
     for (const json& j : f.value("preguntas", json::array())) {
         if (!j.is_object() || ps_.size() >= kMax) continue;
         Pregunta p;
@@ -362,6 +364,16 @@ void Preguntas::restaurar(const json& f) {
             votos_.emplace_back(v[0].get<std::string>(), v[1].get<std::string>());
     siguienteTurno_ = std::max(0, f.value("siguienteTurno", 0));
     n_ = std::max<std::int64_t>(0, f.value("n", std::int64_t{0}));
+}
+
+void Preguntas::setModeradas(bool si) {
+    std::lock_guard<std::mutex> g(m_);
+    moderadas_ = si;
+}
+
+bool Preguntas::moderadas() const {
+    std::lock_guard<std::mutex> g(m_);
+    return moderadas_;
 }
 
 void Preguntas::vaciar() {

@@ -34,9 +34,9 @@ ColumnLayout {
         RowLayout {
             spacing: 8
             Text { text: qsTr("Otro porcentaje"); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
-            AsambleaCampo { Layout.fillWidth: false; Layout.preferredWidth: 80; ejemplo: "50"; Accessible.name: qsTr("Otro porcentaje"); inputMethodHints: Qt.ImhDigitsOnly
+            AsambleaCampo { Layout.fillWidth: false; Layout.preferredWidth: 80; ejemplo: "50"; Accessible.name: qsTr("Otro porcentaje"); inputMethodHints: Qt.ImhFormattedNumbersOnly
                             valor: cuantos.valen.porcentaje === undefined ? "" : String(cuantos.valen.porcentaje)
-                            onGuardado: (t) => raiz.regla({ [cuantos.cual]: { porcentaje: parseInt(t) || 0, masUno: false } }) }
+                            onGuardado: (t) => raiz.regla({ [cuantos.cual]: { porcentaje: Number(String(t).replace(",", ".")) || 0, masUno: false } }) }
         }
     }
 
@@ -45,7 +45,7 @@ ColumnLayout {
         text: qsTr("Copialas de tu estatuto o reglamento. El programa cuenta con lo que elijas acá: no sabe qué exige la ley en tu lugar.")
         color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
     }
-    AsambleaAvisos { error: raiz.error; avisos: !!raiz.p.constituida && !raiz.p.ensayo ? [ { que: "empezada", texto: qsTr("La asamblea ya empezó: las reglas no se cambian.") } ] : [] }
+    AsambleaAvisos { error: raiz.error; avisos: !!raiz.p.constituida && !raiz.p.ensayo ? [ { que: "empezada", texto: qsTr("La asamblea ya empezó: las reglas no se cambian.") } ] : (raiz.p.avisos || []).filter(a => a.que === "dos_tercios" || a.que === "poderes") }
     GridLayout {
         Layout.fillWidth: true
         columns: raiz.dobles ? 2 : 1; columnSpacing: 24; rowSpacing: 16
@@ -61,9 +61,9 @@ ColumnLayout {
             onElegido: (v) => raiz.regla({ quorum: v })
         }
         Cuantos { titulo: qsTr("Cuántos hacen falta en la primera convocatoria"); cual: "primera"; valen: raiz.uno
-                  opciones: [ { t: qsTr("Más de la mitad"), v: "+50" }, { t: "60 %", v: "60" }, { t: qsTr("Dos tercios"), v: "67" } ] }
+                  opciones: [ { t: qsTr("Más de la mitad"), v: "+50" }, { t: "60 %", v: "60" }, { t: qsTr("Dos tercios"), v: "66.67" } ] }
         Cuantos { titulo: qsTr("Y en la segunda"); cual: "segunda"; valen: raiz.dos
-                  opciones: [ { t: qsTr("Los que estén"), v: "0" }, { t: qsTr("Un tercio"), v: "+33" }, { t: qsTr("Un cuarto"), v: "25" } ] }
+                  opciones: [ { t: qsTr("Los que estén"), v: "0" }, { t: qsTr("Un tercio"), v: "+33.33" }, { t: qsTr("Un cuarto"), v: "25" } ] }
         Pregunta {
             pregunta: qsTr("¿Cuántos poderes puede traer una persona?"); valor: raiz.p.maxPoderes
             opciones: [ { t: qsTr("Sin límite"), v: 0 }, { t: "1", v: 1 }, { t: "2", v: 2 }, { t: "3", v: 3 }, { t: "5", v: 5 } ]

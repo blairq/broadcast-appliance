@@ -1,7 +1,9 @@
 """Las versiones especializadas (versiones/) se pueden armar y cada una trae lo que muestra su ventana."""
 
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -211,3 +213,44 @@ def test_el_nombre_sale_de_version_json(ident):
 def test_no_compilan_todos_a_la_misma_hora():
     horas = [re.search(r'cron: "([^"]+)"', derivados.workflow(v, "master")).group(1) for v in DERIVADOS.values()]
     assert len(set(horas)) == len(horas)
+
+
+def test_una_atras_de_otra_en_la_misma_carpeta_no_se_mezclan(tmp_path):
+    """git baja juntos los archivos de todas, con la misma fecha, y CMake saltea lo que la tiene igual."""
+    (tmp_path / "assets/demo/es").mkdir(parents=True)
+    for d in (RAIZ / "assets").iterdir():
+        if d.name != "demo":
+            (tmp_path / "assets" / d.name).symlink_to(d)
+    for d in ("cmake", "src"):
+        (tmp_path / d).symlink_to(RAIZ / d)
+    comun = tmp_path / "assets/demo/es/Presentación o lanzamiento"
+    shutil.copytree(RAIZ / "assets/demo/es" / comun.name, comun)
+    una, otra = "gobierno", "conferencias"
+    for v in (una, otra):
+        shutil.copytree(RAIZ / "versiones" / v, tmp_path / "versiones" / v)
+        iconos = tmp_path / "versiones" / v / "iconos"
+        iconos.mkdir()
+        (iconos / "broadcast-appliance.png").write_text(v)
+        ficha = _version(v) | {"iconos": "iconos"}
+        (tmp_path / "versiones" / v / "version.json").write_text(json.dumps(ficha), encoding="utf-8")
+    for f in [*(tmp_path / "versiones").rglob("*"), *comun.rglob("*")]:
+        os.utime(f, (1_700_000_000, 1_700_000_000))
+    # Lo que instala el programa de cada versión, tal cual está en src/app.
+    app = (RAIZ / "src/app/CMakeLists.txt").read_text(encoding="utf-8")
+    bloque = app[app.index("ba_instalar_siempre(ON)"):app.index("ba_instalar_siempre(OFF)")] + "ba_instalar_siempre(OFF)\n"
+    (tmp_path / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.22)\nproject(v NONE)\ninclude(cmake/BaVersion.cmake)\n"
+        "function(qt_add_resources)\nendfunction()\n" + bloque,
+        encoding="utf-8",
+    )
+    for v in (una, otra):
+        for orden in (["-S", tmp_path, "-B", tmp_path / "b", f"-DBA_VERSION_ARCHIVO={tmp_path}/versiones/{v}/version.json"],
+                      ["--install", tmp_path / "b", "--prefix", tmp_path / "p", "--component", "bundle"]):
+            r = subprocess.run(["cmake", *orden], capture_output=True, text=True)
+            assert r.returncode == 0, r.stderr
+        for de, a in (("web", "Web/evento/propio"), ("plantillas", "Demos")):
+            origen = tmp_path / "versiones" / v / de
+            distintos = [str(f.relative_to(origen)) for f in origen.rglob("*") if f.is_file()
+                         and (tmp_path / "p" / a / f.relative_to(origen)).read_bytes() != f.read_bytes()]
+            assert not distintos, (v, distintos)
+        assert (tmp_path / "b/generado/iconos/broadcast-appliance.png").read_text() == v

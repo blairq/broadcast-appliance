@@ -64,7 +64,7 @@
           ],
           "pantalla": "Members",
           "que": "Copy the unit, name, coefficient, email and who owes from the spreadsheet, and paste it all together. If a name is listed twice, the program asks whether it is one person with two units or two people: until someone answers, they count separately.",
-          "toca": "\"Load the list\", and \"Yes, they vote for both\" or \"No, they are two people\" for each repeated name. If it changes later, \"Paste the corrected list\": whoever was there keeps their code and proxy.",
+          "toca": "\"Load the list\": before loading it, it shows how many people it understood, which column is which and the first rows; if that is right, \"Yes, load it like this\". Then \"Yes, they vote for both\" or \"No, they are two people\" for each repeated name. If it changes later, \"Paste the corrected list\": whoever was there keeps their code and proxy.",
           "resultado": "The list used to count the quorum and the votes.",
           "comprueba": "The three numbers match the spreadsheet, the coefficients add up to 100 and no repeated name is left unanswered. If something is off, a yellow notice says so."
         },
@@ -379,7 +379,7 @@
             "observador"
           ],
           "pantalla": "Work",
-          "que": "Name those still missing, warn that it is closing, close it and read out the result with the numbers. In a secret vote by coefficient you say how many votes each option got, but not how much it added up to; and if fewer than five voted, only what won: with more, people would know who voted what.",
+          "que": "Name those still missing, warn that it is closing, close it and read out the result with the numbers. In a secret vote by coefficient you say how many votes each option got, but not how much it added up to; and if fewer than five people voted (even carrying proxies), only what won: with more, people would know who voted what.",
           "toca": "\"Close the vote\". \"Show the board\" if some follow it on the live stream, and then \"Back to the room\".",
           "resultado": "The result worked out with the item's rule, on screen, on the page and in the minutes.",
           "comprueba": "\"Approved\" or \"Rejected\" shows in large type, with how many voted out of how many and the time."

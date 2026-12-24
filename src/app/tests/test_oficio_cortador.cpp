@@ -79,10 +79,21 @@ void enTramos(const QString& ffmpeg, bool corrido) {
     CHECK(estado(c, "p3") == "error", "más allá de lo grabado, lo dice");
     CHECK(QDir(QFileInfo(p1).path()).entryList(QDir::Files).size() == 3 && c.carpetaDe("p1") == QFileInfo(p1).path(), "sin restos");
     // Al terminar se pasó a MP4 y los .mkv ya no están.
+    int pasados = 0;
     for (const QString& t : tramosDe(primero)) {
         QProcess q;
         q.start(ffmpeg, {"-loglevel", "error", "-i", t, "-c", "copy", QString(t).replace(".mkv", ".mp4")});
         CHECK(q.waitForFinished(60000) && q.exitCode() == 0 && QFile::remove(t), "a MP4");
+        if (++pasados > 2) continue;
+        // A medio pasar: unos en MP4 y otros todavía en .mkv.
+        const QString id = "mezcla" + QString::number(pasados);
+        CHECK(c.cortar(id, primero, 870, 1860, "Tres archivos").isEmpty(), "tres tramos, dos formatos");
+        esperar(c);
+        const QString hecho = c.trabajos()[id].toMap()["ruta"].toString();
+        const double largo = segundos(ffmpeg, hecho);
+        CHECK(largo >= 990 && largo < 1002, "entero, sin cortarse en la costura");
+        if (largo < 990 || largo >= 1002) std::printf("  duró %f\n", largo);
+        CHECK(QDir(QFileInfo(hecho).path()).entryList({"*parcial*"}, QDir::Files).isEmpty(), "sin restos");
     }
     CHECK(c.cortar("p5", primero, 14 * 60, 16 * 60, "En el borde").isEmpty(), "se nombra el .mkv");
     esperar(c);

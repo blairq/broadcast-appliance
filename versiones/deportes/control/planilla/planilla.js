@@ -247,6 +247,7 @@
     const r = [el("p", "donde", q && q.estado === "final"
       ? llenar(t("Terminó: %1"), nombre(q, "local") + " " + tantos(q, "local") + " - " + tantos(q, "visitante") + " " + nombre(q, "visitante"))
       : t("El partido que llevabas ya no se está jugando."))];
+    if (q && q.estado === "final" && q.penales) r.push(el("p", "donde", llenar(t("Penales: %1 a %2"), q.penales.local, q.penales.visitante)));
     if (l.length) r.push(el("p", "donde", t("¿Cuál llevás ahora?")), entre(l));
     else if (mio().proximo) r.push(boton(t("Empezar el próximo"), "fuerte", empezar));
     r.push(boton(t("Elegir otro en «Resultados»"), "", () => { elegir(""); ir("todos"); }), deshacer());
