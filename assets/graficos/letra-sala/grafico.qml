@@ -9,7 +9,7 @@ Item {
     height: 1080
 
     // --- Parámetros -----------------------------------------------------------
-    property string texto: "Primer verso\nSegundo verso"
+    property string texto: ""
     property string titulo: ""
     property string sigue: ""
     property color fondo: "#000000"

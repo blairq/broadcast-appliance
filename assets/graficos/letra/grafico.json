@@ -1,5 +1,6 @@
 {
   "nombre": "Letra",
+  "versiones": ["iglesias"],
   "descripcion": "Una estrofa para cantar, centrada abajo, sobre la cámara. Se llena sola con los cantos de hoy.",
   "seVa": "al-avanzar",
   "categoria": "Celebraciones",

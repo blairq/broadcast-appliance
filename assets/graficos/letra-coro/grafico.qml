@@ -8,8 +8,8 @@ Item {
     height: 1080
 
     // --- Parámetros -----------------------------------------------------------
-    property string texto: "Lo que se canta ahora"
-    property string sigue: "Lo que viene"
+    property string texto: ""
+    property string sigue: ""
     property string titulo: ""
     property string hora: ""
     property color fondo: "#000000"

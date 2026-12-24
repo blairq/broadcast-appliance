@@ -34,6 +34,7 @@ como están.
 """
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -888,35 +889,47 @@ MOLDES_TEXTOS = ("‹Título›", "‹Bajada›", "‹LOC›", "‹VIS›", "‹
 PROBLEMAS = []  # lo que revisar_guion encontró (main sale con error si hay)
 
 
-def traducir_grafico(carpeta):
-    """La ficha y los textos de muestra de un gráfico que no sale de un molde."""
-    ruta, qml = os.path.join(carpeta, "grafico.json"), os.path.join(carpeta, "grafico.qml")
-    ficha = json.load(open(ruta))
-    dibujo = open(qml).read()
+# Un valor que elige una forma («derecha», «auto») o un JSON es un dato, no un texto.
+DATO = re.compile(r"^([a-z0-9]+|[\[{].*)$", re.S)
+
+
+def traducir_ficha(archivo):
+    """La ficha de un gráfico de fábrica, en el idioma de la plantilla: los nombres, las ayudas y los textos de ejemplo."""
+    if not os.path.isfile(archivo):
+        return
+    ficha = json.load(open(archivo))
+    antes = json.dumps(ficha)
     for k in ("nombre", "descripcion", "categoria"):
-        ficha[k] = T(ficha[k])
-    for prm in ficha["parametros"]:
-        # «centro», «sans» y «no» son valores que lee el dibujo, no textos.
-        muestra = prm["tipo"] == "texto" and " " in str(prm.get("porDefecto", ""))
-        if muestra:
-            de = json.dumps(prm["porDefecto"], ensure_ascii=False)
-            prm["porDefecto"] = T(prm["porDefecto"])
-            dibujo = dibujo.replace(de, json.dumps(prm["porDefecto"], ensure_ascii=False))
+        if k in ficha:
+            ficha[k] = T(ficha[k])
+    for prm in ficha.get("parametros", []):
         for k in ("titulo", "ayuda"):
-            prm[k] = T(prm.get(k, ""))
+            if k in prm:
+                prm[k] = T(prm[k])
+        d = prm.get("porDefecto")
+        if prm.get("tipo") != "color" and isinstance(d, str) and not DATO.match(d):
+            prm["porDefecto"] = T(d)
     for a in ficha.get("acciones", []):
         a["titulo"], a["prompt"] = T(a["titulo"]), T(a["prompt"])
-    json.dump(ficha, open(ruta, "w"), ensure_ascii=False, indent=2)
-    open(qml, "w").write(dibujo)
+    if json.dumps(ficha) != antes:
+        json.dump(ficha, open(archivo, "w"), ensure_ascii=False, indent=2)
+
+
+def es_ajeno(cual, escenario):
+    """Un gráfico de un oficio («versiones» en su ficha) va solo en las plantillas que ofrecen esas versiones."""
+    f = os.path.join(GRAFICOS, cual, "grafico.json")
+    de = json.load(open(f)).get("versiones") if os.path.isfile(f) else None
+    return de is not None and not any(
+        escenario in json.load(open(os.path.join(RAIZ, "versiones", v, "version.json"))).get("plantillas", []) for v in de)
 
 
 def escribir_graficos(dest, meta):
     """Los de fábrica y, encima, los propios de la plantilla con su estilo."""
     import string
-    # «letra» es la de una celebración en blanco: las plantillas que cantan traen la suya.
-    shutil.copytree(GRAFICOS, os.path.join(dest, "Graficos"), ignore=shutil.ignore_patterns("letra"))
-    for cual in ("letra-sala", "orden-celebracion", "letra-coro"):
-        traducir_grafico(os.path.join(dest, "Graficos", cual))
+    ajenos = [c for c in os.listdir(GRAFICOS) if es_ajeno(c, meta["id"])]
+    shutil.copytree(GRAFICOS, os.path.join(dest, "Graficos"), ignore=lambda d, _: ajenos if d == GRAFICOS else [])
+    for cual in os.listdir(GRAFICOS):
+        traducir_ficha(os.path.join(dest, "Graficos", cual, "grafico.json"))
     for cual, g in PROPIOS.items():
         d = os.path.join(dest, "Graficos", cual)
         if os.path.isdir(d):
@@ -1123,6 +1136,8 @@ def retocar_demo(meta):
     for cual in os.listdir(GRAFICOS):
         if not os.path.isdir(os.path.join(dest, "Graficos", cual)) and cual == "tablero-votacion":
             shutil.copytree(os.path.join(GRAFICOS, cual), os.path.join(dest, "Graficos", cual))
+    for cual in set(os.listdir(GRAFICOS)) - set(PROPIOS):
+        traducir_ficha(os.path.join(dest, "Graficos", cual, "grafico.json"))
     # «Cuándo se va» de los de fábrica, en sus copias (la demo no se regenera entera).
     for cual in os.listdir(GRAFICOS):
         fab, suya = os.path.join(GRAFICOS, cual, "grafico.json"), os.path.join(dest, "Graficos", cual, "grafico.json")

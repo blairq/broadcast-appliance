@@ -1,4 +1,4 @@
-// El orden de hoy: qué se canta y qué se lee, por dónde van y qué sigue. Para la espera, el proyector o
+// Qué se canta y qué se lee, por dónde van y qué sigue. Para la espera, el proyector o
 // la tele de la entrada. Lo llena el cancionero con los mismos datos que muestra la página.
 import QtQuick
 
@@ -8,9 +8,9 @@ Item {
     height: 1080
 
     // --- Parámetros -----------------------------------------------------------
-    property string titulo: "El orden de hoy"
+    property string titulo: ""
     /// Uno por línea: «título | detalle». «> » adelante marca el de ahora y «- » los que ya pasaron.
-    property string renglones: "- Canto de entrada\n> Primera lectura | Isaías 9\nCanto\nMensaje"
+    property string renglones: ""
     property color fondo: "#000000"
     property color letra: "#ffffff"
     property color acento: "#d9ad4f"

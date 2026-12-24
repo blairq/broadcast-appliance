@@ -1,5 +1,6 @@
 {
   "nombre": "El orden de hoy",
+  "versiones": ["iglesias"],
   "categoria": "Celebraciones",
   "descripcion": "Qué se canta y qué se lee hoy, por dónde van y qué sigue. Se llena solo con los mismos datos que la página.",
   "ancho": 1920,

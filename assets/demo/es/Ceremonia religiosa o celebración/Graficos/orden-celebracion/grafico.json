@@ -1,5 +1,6 @@
 {
   "nombre": "El orden de hoy",
+  "versiones": ["iglesias"],
   "categoria": "Celebraciones",
   "descripcion": "Qué se canta y qué se lee hoy, por dónde van y qué sigue. Se llena solo con los mismos datos que la página.",
   "ancho": 1920,
@@ -50,6 +51,22 @@
       "tipo": "texto",
       "porDefecto": "sans",
       "ayuda": "sans o serif."
+    },
+    {
+      "clave": "tamano",
+      "titulo": "Tamaño de la letra",
+      "tipo": "numero",
+      "porDefecto": 84,
+      "minimo": 40,
+      "maximo": 160,
+      "ayuda": "Más grande, entran menos renglones."
+    },
+    {
+      "clave": "negro",
+      "titulo": "En negro",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si o no."
     }
   ],
   "acciones": [

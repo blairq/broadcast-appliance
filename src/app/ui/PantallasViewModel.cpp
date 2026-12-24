@@ -610,6 +610,12 @@ void PantallasViewModel::mostrarCarrusel(const QString& idPantalla, const QStrin
 
 // --- El canal de control ---------------------------------------------------------------
 
+QString PantallasViewModel::numeroDe(const QString& id) {
+    std::uint32_t a = 7; // el mismo cálculo que BACanal.numero (assets/web/comun/canal.js)
+    for (const QChar c : id) a = a * 31u + c.unicode();
+    return QString::number(1000 + a % 9000);
+}
+
 QVariantList PantallasViewModel::superficies() const { return d_->superficies; }
 
 void PantallasViewModel::pedirSuperficies() { pedirSuperficies(nullptr); }
@@ -626,7 +632,11 @@ void PantallasViewModel::pedirSuperficies(std::function<void(QVariantList)> lueg
         }
         d_->superficies.clear();
         for (const auto& v : r.value("superficies", nlohmann::json::array()))
-            if (v.is_object()) d_->superficies.append(aMapa(v));
+            if (v.is_object()) {
+                QVariantMap m = aMapa(v);
+                m["numero"] = numeroDe(m.value("id").toString());
+                d_->superficies.append(m);
+            }
         emit superficiesCambio();
         if (luego) luego(d_->superficies);
     });

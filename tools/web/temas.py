@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Los temas de cada oficio, de su ventana a su página web.
 
-La ventana de cada versión (src/app/qml/interfaces/<Oficio>.qml) trae sus temas: colores, letra e
-ilustración. La página del evento usa los mismos, así que salen de ahí y no se copian a mano:
+La ventana de cada versión (src/app/qml/interfaces/<Oficio>.qml) trae sus temas: colores, letra,
+forma (cuánto se redondea) e ilustración. La página del evento usa los mismos, así que salen de ahí y no se copian a mano:
 escribe versiones/<id>/web/tema.css. tests/test_version_web.py revisa que esté al día.
 
 Uso: tools/web/temas.py            escribe los que cambiaron
@@ -39,12 +39,14 @@ def versiones():
 
 
 def leer(interfaz):
-    """(letra de los títulos, letra del texto, [(id, {color: valor})]) de la ventana."""
+    """(letra de los títulos, letra del texto, [(id, forma, {color: valor})]) de la ventana."""
     t = (INTERFACES / f"{interfaz}.qml").read_text(encoding="utf-8")
     letra = re.search(r'\bletra: "([^"]+)"', t).group(1)
     texto = re.search(r'\btexto: "([^"]+)"', t).group(1)
-    temas = [(i, dict(re.findall(r'(\w+): "(#[0-9a-fA-F]{6})"', c)))
-             for i, c in re.findall(r'\{ id: "([\w-]+)".*?color: \{(.*?)\}', t, re.S)]
+    temas = []
+    for i, medio, c in re.findall(r'\{ id: "([\w-]+)"(.*?)color: \{(.*?)\}', t, re.S):
+        forma = re.search(r"\bforma: ([\d.]+)", medio)
+        temas.append((i, forma.group(1) if forma else "1", dict(re.findall(r'(\w+): "(#[0-9a-fA-F]{6})"', c))))
     return letra, texto, temas
 
 
@@ -65,12 +67,12 @@ def hoja(interfaz):
           f'@font-face {{ font-family: "Texto"; src: url("letras/{texto}-Regular.ttf"); font-weight: 400; font-display: swap; }}',
           f'@font-face {{ font-family: "Texto"; src: url("letras/{texto}-Bold.ttf"); font-weight: 700; font-display: swap; }}',
           f":root {{ --peso-titulo: {peso}; }}"]
-    for n, (i, c) in enumerate(temas):
+    for n, (i, forma, c) in enumerate(temas):
         assert set(COLORES) <= set(c), f"{interfaz}: al tema {i} le faltan colores"
         sel = (":root, " if n == 0 else "") + f'html[data-tema="{i}"]'
         vals = " ".join(f"--{guion(k)}: {c[k]};" for k in COLORES)
         esquema = "dark" if luz(c["fondo"]) < 0.2 else "light"
-        s.append(f'{sel} {{ {vals} --fuerte: {fuerte(c)}; --ilustracion: url("img/{i}.jpg"); color-scheme: {esquema}; }}')
+        s.append(f'{sel} {{ {vals} --fuerte: {fuerte(c)}; --forma: {forma}; --ilustracion: url("img/{i}.jpg"); color-scheme: {esquema}; }}')
     return "\n".join(s) + "\n"
 
 

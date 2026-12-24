@@ -1,5 +1,6 @@
 {
   "nombre": "Letra para el coro",
+  "versiones": ["iglesias"],
   "categoria": "Celebraciones",
   "descripcion": "Lo que se canta ahora, lo que viene entero y la hora, para el monitor de quienes cantan. Se llena solo con el orden de hoy.",
   "ancho": 1920,

@@ -1,39 +1,39 @@
 {
-  "nombre": "Pregunta del público",
-  "descripcion": "La pregunta que llegó por chat, con quién la mandó. El texto corta por palabras, así que aguanta preguntas largas.",
+  "nombre": "Audience question",
+  "descripcion": "The question that came in by chat, with who sent it. The text wraps by word, so it copes with long questions.",
   "seVa": "al-avanzar",
   "ancho": 1120,
   "alto": 380,
   "parametros": [
     {
       "clave": "pregunta",
-      "titulo": "La pregunta",
+      "titulo": "The question",
       "tipo": "texto",
-      "porDefecto": "¿Cómo se hace para que esto entre en el aire sin tocar nada en el momento?",
-      "ayuda": "Corta sola en varios renglones. Más de 180 caracteres se pasa de la caja: recortala antes."
+      "porDefecto": "How do you get this on air without touching anything in the moment?",
+      "ayuda": "It wraps onto several lines by itself. Over 180 characters it runs out of the box: trim it first."
     },
     {
       "clave": "quien",
-      "titulo": "Quién pregunta",
+      "titulo": "Who is asking",
       "tipo": "texto",
-      "porDefecto": "Alguien del público",
-      "ayuda": "El renglón de abajo. Nombre, o nombre y de dónde escribe."
+      "porDefecto": "Someone in the audience",
+      "ayuda": "The line below. A name, or a name and where they are writing from."
     },
     {
       "clave": "acento",
-      "titulo": "Color de acento",
+      "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#ff6a2b",
-      "ayuda": "La barra vertical de la izquierda y el rótulo."
+      "ayuda": "The vertical bar on the left and the label."
     },
     {
       "clave": "salidaEn",
-      "titulo": "Cuándo se va",
+      "titulo": "When it leaves",
       "tipo": "ms",
       "porDefecto": 8000,
       "minimo": 0,
       "maximo": 60000,
-      "ayuda": "Dale tiempo de leerla en voz alta: 8 a 12 segundos."
+      "ayuda": "Allow time to read it aloud: 8 to 12 seconds."
     }
   ],
   "declarativo": {
@@ -101,13 +101,13 @@
   "acciones": [
     {
       "icono": "☎",
-      "titulo": "La última del chat",
-      "prompt": "Buscá en el chat la última pregunta del público que valga la pena leer al aire, acortala a menos de 180 caracteres sin cambiarle el sentido, poné quién la mandó y sacala al aire."
+      "titulo": "The latest from the chat",
+      "prompt": "Find the latest audience question in the chat worth reading on air, shorten it to under 180 characters without changing its meaning, add who sent it and put it on air."
     },
     {
       "icono": "✂",
-      "titulo": "Acortar la que está",
-      "prompt": "La pregunta que tiene puesta es muy larga y se sale de la caja: acortala y volvé a sacarla al aire."
+      "titulo": "Shorten this one",
+      "prompt": "The current question is too long and runs out of the box: shorten it and put it back on air."
     }
   ]
 }

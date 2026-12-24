@@ -1,45 +1,45 @@
 {
-  "nombre": "Próximo orador",
-  "descripcion": "La tarjeta de «a continuación»: quién sigue y sobre qué habla. Entra desde la derecha; se suele poner arriba a la derecha del cuadro.",
+  "nombre": "Next speaker",
+  "descripcion": "The “up next” card: who follows and what they will talk about. It comes in from the right; it usually sits at the top right.",
   "ancho": 780,
   "alto": 300,
   "parametros": [
     {
       "clave": "rotulo",
-      "titulo": "Rótulo",
+      "titulo": "Label",
       "tipo": "texto",
-      "porDefecto": "A CONTINUACIÓN",
-      "ayuda": "El renglón chico de arriba, en el color de acento. En mayúsculas se lee mejor a este tamaño."
+      "porDefecto": "UP NEXT",
+      "ayuda": "The small line at the top, in the accent color. All caps read better at this size."
     },
     {
       "clave": "nombre",
-      "titulo": "Nombre",
+      "titulo": "Name",
       "tipo": "texto",
-      "porDefecto": "Nombre Apellido",
-      "ayuda": "Hasta 22 caracteres entran cómodos. Más largo, bajale el tamaño en la descripción."
+      "porDefecto": "First Last",
+      "ayuda": "Up to 22 characters fit comfortably. If it is longer, reduce its size in the description."
     },
     {
       "clave": "tema",
-      "titulo": "Tema",
+      "titulo": "Theme",
       "tipo": "texto",
-      "porDefecto": "El tema de la charla",
-      "ayuda": "Corta por palabras en dos renglones si hace falta."
+      "porDefecto": "The topic of the talk",
+      "ayuda": "It wraps by word onto two lines if needed."
     },
     {
       "clave": "acento",
-      "titulo": "Color de acento",
+      "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#ff6a2b",
-      "ayuda": "La franja de arriba y el rótulo."
+      "ayuda": "The strip at the top and the label."
     },
     {
       "clave": "salidaEn",
-      "titulo": "Cuándo se va",
+      "titulo": "When it leaves",
       "tipo": "ms",
       "porDefecto": 5000,
       "minimo": 0,
       "maximo": 60000,
-      "ayuda": "Milisegundos desde que apareció. 0 = se queda hasta que lo saquen."
+      "ayuda": "Milliseconds since it appeared. 0 = stays until taken off."
     }
   ],
   "declarativo": {
@@ -108,13 +108,13 @@
   "acciones": [
     {
       "icono": "→",
-      "titulo": "El que sigue",
-      "prompt": "Mirá el guion del evento, buscá el próximo cue de orador y poné en esta tarjeta su nombre y el tema de su charla. Sacala al aire."
+      "titulo": "Who's next",
+      "prompt": "Look at the event's rundown, find the next speaker cue and put their name and the topic of their talk on this card. Put it on air."
     },
     {
       "icono": "☎",
-      "titulo": "El próximo de la sala",
-      "prompt": "Mirá los invitados que están en el lobby de la sala y poné en esta tarjeta el que sigue en la lista."
+      "titulo": "Next in the room",
+      "prompt": "Look at the guests in the room's lobby and put the next one on the list on this card."
     }
   ],
   "seVa": "al-avanzar"
