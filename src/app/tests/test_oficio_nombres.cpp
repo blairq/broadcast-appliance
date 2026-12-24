@@ -422,6 +422,10 @@ void no_se_nombra_de_mas() {
     CHECK(vista(d)["van"] == 2, "un segundo después, sí");
     CHECK(vista(d)["ultimaAccion"] == "siguiente", "se sabe qué desharía «Deshacer»");
 
+    CHECK(rotulo(hacer(d, "pausa"), "ocultar") == "zocalo" && vista(d)["pausa"] == true, "entre curso y curso se corta");
+    hacer(d, "siguiente", {}, {9000, 0, 0});
+    CHECK(vista(d)["pausa"] == false && vista(d)["van"] == 3, "y se retoma con quien seguía");
+
     json p = tres();
     const Resultado r = hacer(p, "probar", {{"id", id(p, "Carla Ruiz")}});
     CHECK(rotulo(r, "valores")["nombre"] == "Carla Ruiz" && rotulo(r, "escena") == "", "una prueba se ve");

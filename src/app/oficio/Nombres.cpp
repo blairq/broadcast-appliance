@@ -1118,6 +1118,7 @@ json delOperador(const json& d, const Momento& m) {
     // El primer plano espera a que baje quien no tiene permiso.
     salida["esperando"] = salida["actual"].is_object() && si(salida["actual"], "seLlama") &&
                           m.ahoraMs < num(d, "cuidarHasta");
+    salida["pausa"] = si(d, "pausa");
     salida["ultimaAccion"] = txt(d, "hizo");
     salida["sinGrabar"] = sinGrabar(d);
     salida["faltanSeg"] = static_cast<std::int64_t>(ps.size()) * num(d["opciones"], "segundosPorNombre", 40);
@@ -1204,6 +1205,7 @@ json vacio() {
             {"tocadoMs", 0},
             {"sacadoMs", 0},
             {"cuidarHasta", 0},
+            {"pausa", false},
             {"hizo", ""},
             {"ensayo", nullptr},
             {"atril", false},
@@ -1382,6 +1384,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (m.ahoraMs > 0 && num(d, "tocadoMs") > 0 && hace >= 0 && hace < 1000) return {};
         d["tocadoMs"] = m.ahoraMs;
         d["atril"] = true;
+        d["pausa"] = false;
         const auto ps = pendientes(d);
         if (!ps.empty())
             llamar(d, buscar(d, txt(*ps[0], "id")), m);
@@ -1398,6 +1401,10 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (a.contains("id") && !txt(d, "actual").empty())
             return traducir("oficio", "Hay un nombre en pantalla: sacalo primero.");
         d["prueba"] = txt(a, "id");
+    } else if (accion == "pausa") {
+        // Un número o unas palabras entre curso y curso: se saca el nombre y la fila espera.
+        d["pausa"] = si(a, "si", true);
+        if (si(d, "pausa")) sacar(d, m);
     } else if (accion == "bajo") {
         d["cuidarHasta"] = 0;
     } else if (accion == "anterior") {
@@ -1490,6 +1497,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
             d["ensayo"] = nullptr;
         }
         d["prueba"] = "";
+        d["pausa"] = false;
         d["cuidarHasta"] = d["tocadoMs"] = 0;
         d["actual"] = "";
     } else if (accion == "reiniciar") {
@@ -1501,7 +1509,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         d["ultimo"] = d["desde"] = d["actual"] = d["prueba"] = "";
         d["ensayo"] = nullptr;
         d["cuidarHasta"] = d["tocadoMs"] = 0;
-        d["atril"] = false;
+        d["atril"] = d["pausa"] = false;
     } else if (accion == "video") {
         if (a.contains("url")) d["video"]["url"] = prolijo(txt(a, "url"));
         if (a.contains("ajuste"))
@@ -1733,6 +1741,7 @@ json acciones() {
         {"probar", "id: muestra ese nombre en pantalla para ver cómo entra, sin que cuente; sin id, lo saca"},
         {"bajo", "quien no tiene permiso de imagen ya bajó: vuelve el primer plano sin esperar"},
         {"ausente", "id (sin id, el que está en pantalla): lo saltea"},
+        {"pausa", "si: corta la entrega entre curso y curso; sigue con «siguiente»"},
         {"llego", "id, cuando (ahora|final): sigue en su curso; ahora = pasa primero"},
         {"ensayo", "si: al terminar, todo vuelve a como estaba, también el orden"},
         {"reiniciar", "nadie nombrado todavía"},
