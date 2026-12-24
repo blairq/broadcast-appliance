@@ -72,4 +72,4 @@ h2 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); margin-bottom: 18px; }
 .clave-mal { font-weight: 700; margin-top: 14px; }
 /* Sin la clave, lo único que hay para leer es cómo entrar: que se vea sin bajar. */
 .cerrada .sin-clave { padding: 36px var(--lado); }
-@media (max-width: 959px) { .cerrada .tapa { min-height: 44vh; min-height: 44svh; } }
+@media (max-width: 959px) { .cerrada .tapa { min-height: 64vh; min-height: 64svh; } }
