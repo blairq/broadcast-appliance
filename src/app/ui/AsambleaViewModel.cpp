@@ -350,14 +350,14 @@ void AsambleaViewModel::armarSesion() {
                 return pr + extra;
             }
         const int virt = sesionRemota_ ? sesionRemota_->presentes() : 0;
-        if (p_.evento == nullptr) return virt;
+        // Con bancas cargadas el cuerpo es ese: el padrón es de inscriptos y prensa.
+        if (p_.evento == nullptr || (sesion_ && sesion_->bancas() > 0)) return virt;
         const QVariantMap r = p_.evento->padronVm().resumenPadron();
         return (r.value("conVoto").toInt() > 0 ? r.value("votoPresente").toInt() : r.value("presentes").toInt()) + virt;
     }, [this]() {
-        // Mientras no se fije a mano, los miembros son los del padrón con voto; sin padrón (o con
-        // la asistencia por banca), los integrantes con banca.
-        const int padron = p_.evento ? p_.evento->padronVm().resumenPadron().value("conVoto").toInt() : 0;
-        return sesion_ && (padron == 0 || sesion_->llevaAsistencia() || sesion_->situacion() != "sin_abrir") ? sesion_->bancas() : padron;
+        // Mientras no se fije a mano, los miembros son los integrantes con banca; si no hay, los del padrón con voto.
+        if (const int n = sesion_ ? sesion_->bancas() : 0; n > 0) return n;
+        return p_.evento ? p_.evento->padronVm().resumenPadron().value("conVoto").toInt() : 0;
     });
     connect(quorum_.get(), &asamblea::Quorum::notify, this, &AsambleaViewModel::notify);
     if (p_.evento == nullptr) return;
@@ -952,6 +952,7 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
                                              {"negativo", of.back().value("negativos", 0)},
                                              {"abstencion", of.back().value("abstenciones", 0)}});
     };
+    g.levantado = [this](bool l) { ordenDia_->levantar(l); };
     g.deCero = [this](std::int64_t abrio, bool conPendientes) {
         // Lo votado queda guardado aparte: sin esto pasaría al acta y a la página de la que sigue.
         if (abrio > 0)

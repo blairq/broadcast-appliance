@@ -150,6 +150,7 @@ class Emisor {
     Config cfg_;
     Pedido pedido_;
     bool hayPedido_ = false;
+    std::uint64_t subtituloHecho_ = 0; ///< el `orden` del último subtítulo oculto que se mandó
     Video video_, limpio_;
     bool limpioPedido_ = false; ///< el limpio se arma solo si se pide
     Audio audio_;

@@ -15,7 +15,8 @@ Bloque {
             if (linea.escaleta[i].pasos.some(p => p.estado === "alAire")) return i
         return -1
     }
-    onActualChanged: if (actual >= 0) lista.positionViewAtIndex(actual, ListView.Contain)
+    onActualChanged: seguir()
+    function seguir() { if (actual >= 0) lista.positionViewAtIndex(actual, ListView.Contain) }
     Suscripcion { objetivo: raiz.linea; activa: raiz.visible }
 
     Vacio {
@@ -27,6 +28,7 @@ Bloque {
     Item { visible: !raiz.tira && lista.count === 0; Layout.fillHeight: true } // el aviso, arriba
     ListView {
         id: lista
+        onHeightChanged: raiz.seguir() // la columna se achicó: el de ahora sigue a la vista
         visible: count > 0
         Layout.fillWidth: true
         Layout.fillHeight: !raiz.tira

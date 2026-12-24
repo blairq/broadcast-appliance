@@ -207,6 +207,7 @@ std::string Sesion::levantar() {
     pasarA("levantada");
     datos_["levanto_ms"] = ahora();
     anotar("levanta");
+    if (g_.levantado) g_.levantado(true);
     if (s != "abierta" && g_.tapar) g_.tapar(true, placa());
     cambiado();
     return {};
@@ -219,6 +220,7 @@ std::string Sesion::reabrir() {
     datos_["tapada"] = "";
     datos_["levanto_ms"] = 0;
     anotar("reabre");
+    if (g_.levantado) g_.levantado(false);
     if (!vuelveA.empty() && g_.tapar) g_.tapar(true, placa());
     cambiado();
     return {};

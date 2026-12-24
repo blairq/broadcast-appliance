@@ -86,7 +86,7 @@ Guiada {
                 ? qsTr("%1 - %2 · %3", "título del vivo").arg(torneo.nombre(torneo.enMarcador, "local")).arg(torneo.nombre(torneo.enMarcador, "visitante")).arg(torneo.t.nombre) : torneo.t.nombre,
         privacidad: "unlisted",
         avisoPublico: qsTr("Cualquiera va a poder verlo y encontrarlo. Si juegan menores, dejalo «No listado» y pasá el enlace a las familias."),
-        espera: qsTr("Ya arranca el partido"), conEspera: true, grabar: true
+        espera: qsTr("Ya arranca el partido"), conEspera: true, grabar: true, caras: true
     })
     trabajo: ({
         centro: ["Programa", "TorneoResultados", "TorneoLlave", "TorneoTabla"], abajo: "Escenas", derecha: ["TorneoPartido"],
@@ -108,6 +108,9 @@ Guiada {
               { que: "trabajo:TorneoCelular", titulo: qsTr("Llevar el marcador desde un celular"), ancho: 2 } ],
             [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 },
               { que: "tarjeta:Guests", titulo: qsTr("Celulares a distancia"), ancho: 2 } ] ] },
+        { titulo: qsTr("Si juegan menores"),
+          ayuda: qsTr("Tapá las caras en la transmisión y dejá sin tapar solo la cámara que muestra la cancha entera, de lejos. Los nombres se apagan en «Equipos»."),
+          piezas: [ { que: "trabajo:Rostros", titulo: qsTr("Ocultar rostros"), ancho: 1 } ] },
         { titulo: qsTr("Relato"),
           ayuda: qsTr("Pasá el enlace a quien relata. Que hable fuerte un momento, y dejá el ambiente por debajo de la voz."),
           piezas: [

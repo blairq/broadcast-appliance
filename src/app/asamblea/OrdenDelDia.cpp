@@ -204,17 +204,19 @@ json OrdenDelDia::publicos(bool terminada) const {
         if (p.value("oculto", false)) continue;
         if (p.contains("publico_ms")) p["inicio_ms"] = p["publico_ms"];
         if (p.value("reservado", false)) {
+            const bool vistoEnPublico = p.value("inicio_ms", 0LL) > 0;
             p["inicio_ms"] = 0;
             if (p.value("por_votacion", false)) {
                 p["estado"] = "votado";
             } else {
-                p["estado"] = terminada ? "sin_decir" : "pendiente";
+                // El que se vio empezar en público tampoco «está pendiente».
+                p["estado"] = terminada || vistoEnPublico ? "sin_decir" : "pendiente";
                 p["resultado"] = "";
             }
         } else if (p.value("resultado_reservado", false)) {
             p["resultado"] = "";
         }
-        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "fin_ms", "veces"}) p.erase(k);
+        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "fin_ms", "veces", "al_levantar"}) p.erase(k);
         l.push_back(std::move(p));
     }
     return l;
@@ -224,7 +226,7 @@ json OrdenDelDia::sinTratar() const {
     json l = json::array();
     for (json p : puntos_) {
         if (p.value("oculto", false)) continue;
-        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "fin_ms", "veces"}) p.erase(k);
+        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "fin_ms", "veces", "al_levantar"}) p.erase(k);
         p["estado"] = "pendiente";
         p["resultado"] = "";
         p["inicio_ms"] = 0;
@@ -276,6 +278,29 @@ void OrdenDelDia::dejar(json& p, std::int64_t ahora) {
     if (p.contains("veces") && !p["veces"].empty()) p["veces"].back()["hasta"] = ahora;
 }
 
+void OrdenDelDia::levantar(bool levantada) {
+    const std::int64_t ahora = ahoraMs();
+    bool cambio = false;
+    for (auto& p : puntos_) {
+        const std::string e = p.value("estado", std::string());
+        if (levantada && e == "en_tratamiento") {
+            p["estado"] = p.value("resultado", std::string()).empty() ? "tratado" : "votado";
+            p["al_levantar"] = true;
+            dejar(p, ahora);
+            cambio = true;
+        } else if (!levantada && p.value("al_levantar", false)) {
+            p.erase("al_levantar");
+            cambio = true;
+            if (e != "tratado" && e != "votado") continue;
+            p["estado"] = "en_tratamiento";
+            p["fin_ms"] = 0;
+            p["veces"].push_back({{"desde", ahora}, {"hasta", 0}});
+            if (reserva_) p["veces"].back()["reservado"] = true;
+        }
+    }
+    if (cambio) publicar();
+}
+
 std::string OrdenDelDia::punto(int n, const std::string& estado, const std::string& resultado) {
     if (!kEstados.count(estado)) return ba::i18n::traducir("asamblea", "estado: pendiente, en_tratamiento, tratado, votado, comision o retirado");
     json* p = nullptr;
@@ -322,6 +347,7 @@ std::string OrdenDelDia::punto(int n, const std::string& estado, const std::stri
         dejar(*p, ahora);
     }
     (*p)["estado"] = estado;
+    p->erase("al_levantar");
     // Lo que se decide en reserva sobre otro punto tampoco es público.
     if (reserva_ && estado != "pendiente") (*p)["reservado"] = true;
     if (!resultado.empty()) {
@@ -520,7 +546,7 @@ void OrdenDelDia::volverAlComienzo() {
         p["estado"] = "pendiente";
         p["inicio_ms"] = p["fin_ms"] = 0;
         p["resultado"] = "";
-        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "veces"}) p.erase(k);
+        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "veces", "al_levantar"}) p.erase(k);
     }
     reserva_ = false;
     tramos_ = json::array();
@@ -532,7 +558,8 @@ void OrdenDelDia::dejarSinTratar() {
     json quedan = json::array();
     for (auto& p : puntos_) {
         const std::string e = p.value("estado", std::string());
-        if (e != "pendiente" && e != "en_tratamiento") continue;
+        // El que se cortó al levantar, sin votarse, también quedó a medias.
+        if (e != "pendiente" && e != "en_tratamiento" && !(e == "tratado" && p.value("al_levantar", false))) continue;
         p["n"] = quedan.size() + 1;
         quedan.push_back(p);
     }

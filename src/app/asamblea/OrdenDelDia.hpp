@@ -64,13 +64,15 @@ class OrdenDelDia : public QObject {
     std::string cargar(const std::string& texto, int* cuantos);
     json puntos() const { return puntos_; }
     /// Los puntos como los puede ver el público. De lo tratado en sesión reservada no sale nada: durante la
-    /// sesión figura pendiente; ya `terminada`, «sin_decir» (ni «quedó sin tratar», que sería falso). Lo que
+    /// sesión figura pendiente (o «sin_decir», si se lo vio empezar en público); ya `terminada`, «sin_decir» (ni «quedó sin tratar», que sería falso). Lo que
     /// se votó en público sale siempre. Un tema agregado en reserva ni figura, hasta que se lo diga (`revelar`).
     json publicos(bool terminada) const;
     /// La sesión pasa a ser reservada, o vuelve a ser pública. Marca los puntos que se tratan en reserva.
     /// El que empezó en reserva queda reservado también después: para seguirlo a la vista de todos,
     /// `punto(n, "en_tratamiento")` con la sesión ya pública.
     void reservar(bool reservada);
+    /// Se levantó la sesión: el punto que se trataba deja de tratarse. Con `false` (se reabrió), vuelve.
+    void levantar(bool levantada);
     /// La Secretaría dice en público cómo quedó un punto tratado en reserva. "" o el error.
     std::string revelar(int n);
     /// Los puntos para el asistente: todos, y de lo reservado solo que lo es (ni el tema agregado ni el resultado).

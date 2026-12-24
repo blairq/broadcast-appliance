@@ -1,4 +1,4 @@
-// Terminó la clase: la grabación guardada, con sus temas, y lo que hay que mandar. Cada renglón es una
+// Terminar la clase y lo que viene después: la grabación guardada, con sus temas, y lo que hay que mandar. Cada renglón es una
 // cosa para una persona: el que faltó, preceptoría, la familia.
 import QtQuick
 import QtQuick.Layouts
@@ -8,28 +8,39 @@ import "../../controls"
 Bloque {
     id: raiz
     readonly property var aire: Studio.aire
-    readonly property var direccion: Studio.direcciones && Studio.direcciones.porId.evento ? Studio.direcciones.porId.evento : ({})
-    readonly property string pagina: direccion.remoto || ""
+    readonly property var ventana: Window.window
+    readonly property var privado: (ventana && ventana.clase || {}).privado || ({})
     readonly property var publicos: Array.from(Studio.documentos.lista).filter(d => d.publico !== false)
+    readonly property bool sigue: aire.recording || (!!ventana && ventana.enMarcha)
+
+    // El video de hoy: el del último tema que se grabó.
+    readonly property string video: cortes.length > 0 ? cortes[cortes.length - 1].archivo : ""
+    /// Tapado de punta a punta; ante la duda, no.
+    readonly property bool grabaTapado: raiz.privado.videoTapado === true
+    /// Los que se grabaron desde que se abrió la clase, para el enlace del vivo.
+    readonly property string vivo: {
+        const v = Array.from(((Studio.evento.webVm.web || {}).sitio || {}).vivos || []).find(x => /youtu/.test(x.url || ""))
+        return v ? v.url : ""
+    }
 
     /// «0:00 Repaso», un tema por renglón: YouTube arma los capítulos con eso.
-    readonly property string temas: ((Window.window && Window.window.clase || {}).privado || {}).temas || ""
+    readonly property string temas: privado.temas || ""
 
     // Un archivo por tema: el que faltó recibe solo el que se perdió.
     readonly property var cortador: Studio.cortador || null
-    readonly property var cortes: ((Window.window && Window.window.clase || {}).privado || {}).cortes || []
+    readonly property var cortes: privado.cortes || []
     function estado(c) { return cortador && cortador.trabajos[c.id] || ({ estado: "", ruta: "", error: "" }) }
     readonly property var listos: cortes.filter(c => estado(c).estado === "listo")
     readonly property var pendientes: cortes.filter(c => !["listo", "espera", "cortando"].includes(estado(c).estado))
     readonly property string fallo: cortes.map(c => estado(c).error || "").find(e => e !== "") || ""
     function separar() {
         for (const c of pendientes) {
-            const e = cortador.cortar(c.id, c.archivo, c.desdeSeg, c.hastaSeg, c.titulo)
+            const e = cortador.cortar(c.id, c.archivo, c.desdeSeg, c.hastaSeg, c.titulo, qsTr("Temas"))
             if (e) { Studio.notify(e, "error"); return }
         }
     }
-    function verCarpeta() {
-        const r = estado(listos[0]).ruta.replace(/\\/g, "/")
+    function verCarpeta(archivo) {
+        const r = archivo.replace(/\\/g, "/")
         Qt.openUrlExternally((r.startsWith("/") ? "file://" : "file:///") + r.substring(0, r.lastIndexOf("/")))
     }
 
@@ -66,27 +77,36 @@ Bloque {
             width: parent.width
             spacing: 10
             Tarea {
-                readonly property bool graba: raiz.aire.recording
-                titulo: graba ? qsTr("Todavía se está grabando: %1").arg(Theme.cronometro(raiz.aire.grabaDesdeMs, Reloj.ahora)) : qsTr("La grabación")
-                detalle: graba ? qsTr("Cuando termines de hablar, dejá de grabar. El video queda en esta computadora.")
-                               : qsTr("No se está grabando. Los videos de esta clase quedan en su carpeta, en esta computadora.")
-                boton: graba ? qsTr("Dejar de grabar") : ""
+                visible: raiz.sigue
+                titulo: raiz.aire.recording ? qsTr("La clase sigue y se está grabando: %1").arg(Theme.cronometro(raiz.aire.grabaDesdeMs, Reloj.ahora)) : qsTr("La clase sigue")
+                detalle: qsTr("Al terminar se deja de grabar y la página del curso dice que la clase terminó.")
+                boton: qsTr("Terminar la clase")
                 principal: true
-                onTocado: ApplicationWindow.window.pedirGrabar()
+                onTocado: raiz.ventana.terminarClase()
+            }
+            Tarea {
+                visible: !raiz.sigue
+                titulo: qsTr("El video de la clase")
+                detalle: raiz.video === "" ? qsTr("Esta clase no se grabó.")
+                       : qsTr("Es «%1» y está en esta computadora.").arg(raiz.video.replace(/\\/g, "/").split("/").pop())
+                         + (raiz.grabaTapado ? " " + qsTr("Tiene las caras tapadas.") : " " + qsTr("Tiene las caras a la vista: es para la escuela, no para subirlo."))
+                boton: raiz.video !== "" ? qsTr("Abrir la carpeta") : ""
+                principal: true
+                onTocado: raiz.verCarpeta(raiz.video)
             }
             Tarea {
                 titulo: qsTr("Para el que faltó")
-                detalle: raiz.pagina !== "" ? qsTr("La página tiene los temas y %n material. Funciona mientras esta computadora esté prendida y conectada.", "", raiz.publicos.length)
-                                            : raiz.direccion.motivo_remoto || qsTr("La página todavía no se puede abrir desde afuera. Conectala en «Probar», en «Alumnos a distancia».")
-                boton: qsTr("Copiar el enlace de la clase"); puede: raiz.pagina !== ""
-                onTocado: { Studio.copiar(raiz.pagina); Studio.notify(qsTr("Enlace copiado: pegalo en el grupo del curso"), "ok") }
+                detalle: raiz.ventana.enlaceCurso !== "" ? qsTr("La página tiene los temas, la tarea y %n material. Funciona mientras esta computadora esté prendida y conectada.", "", raiz.publicos.length)
+                                                         : qsTr("La página todavía no se puede abrir desde afuera. Prendelo en «Probar», en «Pueden entrar desde su casa».")
+                boton: qsTr("Copiar el enlace de la clase"); puede: raiz.ventana.enlaceCurso !== ""
+                onTocado: raiz.ventana.copiarEnlaceCurso()
             }
             Tarea {
                 visible: raiz.temas !== ""
                 titulo: qsTr("El video, por temas")
                 detalle: raiz.temas.trim()
-                boton: qsTr("Copiar los minutos de cada tema")
-                onTocado: { Studio.copiar(raiz.temas); Studio.notify(qsTr("Minutos copiados: pegalos en la descripción del video"), "ok") }
+                boton: raiz.vivo !== "" ? qsTr("Copiar los minutos y el enlace del vivo") : qsTr("Copiar los minutos de cada tema")
+                onTocado: { Studio.copiar(raiz.temas + (raiz.vivo !== "" ? "\n" + raiz.vivo : "")); Studio.notify(qsTr("Minutos copiados: pegalos en la descripción del video"), "ok") }
             }
             Tarea {
                 visible: !!raiz.cortador && raiz.cortes.length > 0
@@ -98,13 +118,16 @@ Bloque {
                        : qsTr("Separa la grabación en un archivo por tema, para mandarle al que faltó solo el que se perdió. La grabación entera queda como está.")
                 boton: raiz.pendientes.length > 0 ? qsTr("Separar los videos") : qsTr("Abrir la carpeta")
                 puede: !raiz.aire.recording && !raiz.cortador.ocupado
-                onTocado: raiz.pendientes.length > 0 ? raiz.separar() : raiz.verCarpeta()
+                onTocado: raiz.pendientes.length > 0 ? raiz.separar() : raiz.verCarpeta(raiz.estado(raiz.listos[0]).ruta)
             }
             Tarea {
+                visible: raiz.video !== "" || raiz.vivo !== ""
                 titulo: qsTr("Si subís el video a YouTube")
-                detalle: qsTr("Subilo como «No listado»: lo ve solo quien tenga el enlace. Fijate antes que no se vean ni se nombren alumnos sin permiso de la familia.")
-                boton: qsTr("Abrir YouTube")
-                onTocado: Qt.openUrlExternally("https://www.youtube.com/upload")
+                detalle: raiz.vivo !== "" ? qsTr("La clase ya salió por YouTube, como la vieron afuera: pasá ese enlace en lugar de subir la grabación.")
+                       : raiz.grabaTapado ? qsTr("Subilo como «No listado»: lo ve solo quien tenga el enlace. Fijate antes que no se nombre a nadie sin permiso.")
+                                          : qsTr("Esta grabación tiene las caras a la vista. Para poder subir la próxima, prendé «Taparlas también en la grabación» en «Si transmitís».")
+                boton: raiz.vivo !== "" ? qsTr("Copiar el enlace del vivo") : raiz.grabaTapado ? qsTr("Abrir YouTube") : ""
+                onTocado: if (raiz.vivo !== "") { Studio.copiar(raiz.vivo); Studio.notify(qsTr("Enlace del vivo copiado"), "ok") } else Qt.openUrlExternally("https://www.youtube.com/upload")
             }
         }
     }

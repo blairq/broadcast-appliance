@@ -195,7 +195,7 @@ Bloque {
     PedirMotivo { id: motivo }
     Popup {
         id: otra
-        readonly property int pendientes: Array.from(Studio.ordenDelDia.puntos).filter(p => p.estado === "pendiente" || p.estado === "en_tratamiento").length
+        readonly property int pendientes: Array.from(Studio.ordenDelDia.puntos).filter(p => p.estado === "pendiente" || p.estado === "en_tratamiento" || (p.estado === "tratado" && p.al_levantar)).length
         function empezar(conPendientes) { if (raiz.sesion.nuevaUi(conPendientes)) close() }
         modal: true
         padding: 20

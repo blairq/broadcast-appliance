@@ -88,6 +88,7 @@ Guiada {
     transmision: ({
         privacidad: "unlisted", avisoPublico: qsTr("Cualquiera va a poder ver y oír la reunión."),
         conEspera: true, grabar: false,
+        caras: true, // en «Salir en vivo» se pueden tapar las caras: puede haber quien no quiera aparecer
         falta: reunion.dichos.every(d => d) ? "" : qsTr("Una reunión no sale a internet sin avisar: antes confirmá las tres cosas en «Transmitir».")
     })
     inicio: ({

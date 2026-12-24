@@ -724,8 +724,12 @@ class SignalingServer {
     std::int64_t eventoCacheMs_ = 0;
     /// ¿El evento publicado tiene algo que se ve solo con la clave del enlace?
     static bool eventoTieneReservado(const nlohmann::json& evento);
-    /// La clave que trae el enlace de la página (/#k=…): la del público del evento.
-    bool claveDePaginaVale(const std::string& k) const;
+    /// ¿Lo reservado es solo una parte de una página pública? (evento/PaginaPropia.hpp, `parte`)
+    static bool eventoReservaParte(const nlohmann::json& evento);
+    /// La clave que trae el enlace de la página (/#k=…): la del público del evento; si se reserva solo
+    /// una parte, otra que sale de esa, porque la del público va a la vista (el enlace para participar).
+    std::string claveDePagina(const nlohmann::json& evento) const;
+    bool claveDePaginaVale(const nlohmann::json& evento, const std::string& k) const;
     std::pair<std::string, std::string> eventoPublicoCacheado();
     nlohmann::json eventoWeb_ = nlohmann::json::object();
     /// Hay sitio del evento para mostrar (activo y su carpeta existe).

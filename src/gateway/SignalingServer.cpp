@@ -44,6 +44,7 @@
 #include "ipc/ControlProtocol.hpp"
 #include "ipc/ProtocoloSala.hpp"
 #include "ipc/LugaresSala.hpp"
+#include "crypto/HmacSha256.hpp"
 #include "crypto/Sha256.hpp"
 #include "Log.hpp"
 #include "DestinoCamara.hpp"
@@ -493,8 +494,16 @@ bool SignalingServer::eventoTieneReservado(const nlohmann::json& e) {
     return r != e.end() && r->is_object() && !r->empty();
 }
 
-bool SignalingServer::claveDePaginaVale(const std::string& k) const {
+bool SignalingServer::eventoReservaParte(const nlohmann::json& e) { return eventoTieneReservado(e) && e.value("parte", false); }
+
+std::string SignalingServer::claveDePagina(const nlohmann::json& e) const {
     const std::string kp = claves().publico;
+    if (kp.empty() || !eventoReservaParte(e)) return kp;
+    return ba::crypto::hmacSha256Hex(kp, "pagina:parte").substr(0, 32);
+}
+
+bool SignalingServer::claveDePaginaVale(const nlohmann::json& e, const std::string& k) const {
+    const std::string kp = claveDePagina(e);
     return !kp.empty() && ba::security::igualesEnTiempoConstante(k, kp);
 }
 
@@ -527,7 +536,7 @@ std::pair<std::string, std::string> SignalingServer::eventoPublicoCacheado() {
     // Lo que esta página muestra solo con la clave del enlace (lo decide la versión, ver
     // evento/PaginaPropia.hpp): acá va que lo hay, no qué es. Se pide en /api/v1/evento/reservado.
     // Si es solo una parte de una página pública (`parte`), la página vale también sin la clave.
-    const bool conClave = eventoTieneReservado(e) && !e.value("parte", false);
+    const bool conClave = eventoTieneReservado(e) && !eventoReservaParte(e);
     out["conClave"] = conClave;
     out["parteConClave"] = eventoTieneReservado(e) && !conClave;
     // Participar (preguntar y votar en /publico/): solo si el evento lo prendió
@@ -1179,7 +1188,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         // que si no estuviera.
         if (eventoTieneReservado(e) && e["reservado"].contains("documentos")) {
             const auto q = http::parseQuery(query);
-            if (!q.count("k") || !claveDePaginaVale(http::urlDecode(q.at("k")))) {
+            if (!q.count("k") || !claveDePaginaVale(e, http::urlDecode(q.at("k")))) {
                 http::sendResponse(fd, 404, "text/plain", traducir("gateway", "no encontrado") + "\n");
                 return;
             }
@@ -1202,7 +1211,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         // Lo que la página muestra solo a quien tiene el enlace con la clave (/#k=…). La clave
         // viaja en una cabecera: en la dirección quedaría en los registros del camino.
         const json e = eventoWeb();
-        if (!eventoWebActivo() || !eventoTieneReservado(e) || !claveDePaginaVale(http::getHeader(headers, "X-BA-Pagina"))) {
+        if (!eventoWebActivo() || !eventoTieneReservado(e) || !claveDePaginaVale(e, http::getHeader(headers, "X-BA-Pagina"))) {
             http::sendResponse(fd, 403, "application/json", json{{"ok", false}}.dump(), "Cache-Control: no-store\r\n");
             return;
         }
@@ -1824,7 +1833,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             http::sendResponse(fd, codigo, "application/json", json{{"ok", false}, {"error_codigo", cual}}.dump(), "Cache-Control: no-store\r\n");
         };
         if (!eventoWebActivo() || !ins.is_object() || !ins.value("abierta", false)) return no(409, "cerrada");
-        if (eventoTieneReservado(e) && !claveDePaginaVale(http::getHeader(headers, "X-BA-Pagina"))) return no(403, "clave");
+        if (eventoTieneReservado(e) && !eventoReservaParte(e) && !claveDePaginaVale(e, http::getHeader(headers, "X-BA-Pagina"))) return no(403, "clave");
         const auto campo = [&req](const char* k, std::size_t tope) {
             std::string v = req.is_object() && req.contains(k) && req[k].is_string() ? req[k].get<std::string>() : std::string();
             for (char& c : v)

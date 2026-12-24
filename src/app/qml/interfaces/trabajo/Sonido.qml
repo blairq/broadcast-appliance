@@ -41,7 +41,21 @@ Bloque {
                 }
                 LevelMeter { Layout.fillWidth: true; vertical: false; db: canal.muted ? -100 : canal.peakDb }
                 Slider {
+                    id: volumen
                     Layout.fillWidth: true
+                    // La parte llena, en el color del tema: la de fábrica casi no se ve en los oscuros.
+                    background: Rectangle {
+                        x: volumen.leftPadding; y: volumen.topPadding + (volumen.availableHeight - height) / 2
+                        implicitWidth: 120; implicitHeight: 6; width: volumen.availableWidth; height: 6
+                        radius: Theme.redondeo(3); color: Theme.velo(0.16)
+                        Rectangle { width: volumen.visualPosition * parent.width; height: 6; radius: parent.radius; color: Theme.accent; opacity: volumen.enabled ? 1 : 0.4 }
+                    }
+                    handle: Rectangle {
+                        x: volumen.leftPadding + volumen.visualPosition * (volumen.availableWidth - width)
+                        y: volumen.topPadding + (volumen.availableHeight - height) / 2
+                        implicitWidth: 22; implicitHeight: 22; radius: 11
+                        color: Theme.text; border { width: volumen.visualFocus ? 3 : 1; color: volumen.visualFocus ? Theme.accent : Theme.glassBorder }
+                    }
                     from: -40; to: 12
                     value: canal.volumeDb
                     enabled: !canal.muted

@@ -96,7 +96,7 @@ Bloque {
                 visible: fila.m.cuidado === true && fila.m.revisado !== true
                 compact: true; active: true; activeColor: Theme.warn; text: raiz.angosta ? "!" : qsTr("Revisar")
                 Accessible.name: qsTr("Revisar")
-                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Ahí tapaste algo, y la grabación lo tiene")
+                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: fila.m.caras ? qsTr("En la grabación se ven las caras") : qsTr("Ahí tapaste algo, y la grabación lo tiene")
                 onClicked: raiz.ver(fila.m.id)
             }
             GlassButton {

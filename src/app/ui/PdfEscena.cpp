@@ -114,6 +114,11 @@ int PdfEscena::paginasDe(const QString& ruta) const {
 
 QVariantList PdfEscena::fuentes() const {
     QVariantList out;
+    const auto escenas = [](const json& l) {
+        QStringList r;
+        for (const auto& e : l) r << QString::fromStdString(e.get<std::string>());
+        return r;
+    };
     // Guardado primero: recorrer `estado()["fuentes"]` directo recorría un temporal
     // ya destruido y la tarjeta veía la lista vacía («no hay ninguna fuente PDF»).
     const json e = estado();
@@ -123,6 +128,7 @@ QVariantList PdfEscena::fuentes() const {
             m[QString::fromStdString(k)] = x.is_number_integer() ? QVariant(x.get<int>())
                                          : x.is_number()         ? QVariant(x.get<double>())
                                          : x.is_string()         ? QVariant(QString::fromStdString(x.get<std::string>()))
+                                         : x.is_array()          ? QVariant(escenas(x))
                                                                  : QVariant();
         const QString ruta = m.value("archivo").toString();
         m["imagenes"] = ruta.isEmpty() || m.value("paginas").toInt() == 0 ? QString() : ProveedorPaginas::base(ruta);
@@ -133,9 +139,15 @@ QVariantList PdfEscena::fuentes() const {
 
 PdfEscena::json PdfEscena::estado() const {
     json fs = json::array();
-    const std::set<std::string> alAire = seVen(ventanilla_.foto());
+    const FotoMotor& foto = ventanilla_.foto();
+    const std::set<std::string> alAire = seVen(foto);
     for (const auto& f : fuentes::de(fuentespdf::kTipo)) {
         const QString ruta = rutaDe(f.ajustes);
+        json escenas = json::array();
+        for (const FotoMotor::Escena& e : foto.escenas) {
+            const auto suyas = foto.fuentesDe(e.nombre);
+            if (std::find(suyas.begin(), suyas.end(), f.nombre) != suyas.end()) escenas.push_back(e.nombre);
+        }
         const std::string id = f.ajustes.value("documento", std::string());
         std::string titulo = ruta.isEmpty() ? std::string() : QFileInfo(ruta).completeBaseName().toStdString();
         for (const QVariant& v : documentos_)
@@ -143,6 +155,7 @@ PdfEscena::json PdfEscena::estado() const {
                 titulo = v.toMap().value("titulo").toString().toStdString();
         const int paginas = paginasDe(ruta);
         json o{{"nombre", f.nombre},
+               {"escenas", escenas}, // en cuáles está: pasar páginas sirve si se ve alguna
                {"documento", id},
                {"archivo", ruta.toStdString()},
                {"titulo", titulo},

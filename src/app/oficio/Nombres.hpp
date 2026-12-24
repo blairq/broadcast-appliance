@@ -25,7 +25,7 @@
 namespace ba::app::oficio::llamado {
 
 struct Leido {
-    std::string nombre, apellido, mencion, pronunciacion, grupo;
+    std::string nombre, apellido, mencion, pronunciacion, grupo, frase;
     std::string imagen; ///< permiso de imagen: si | no | "" (no dice)
 };
 /// Una planilla o una lista pegada: un nombre por renglón, «Apellido, Nombre», o columnas

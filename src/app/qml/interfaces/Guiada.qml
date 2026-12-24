@@ -229,7 +229,9 @@ Marco {
         sourceComponent: Inicio { dato: win.inicio; tema: win.tema; onSeguir: win.alTrabajo(); onElegirTema: (id) => win.elegirTema(id) }
     }
 
+    lugarDeAvisos: pantallaDeTrabajo.item ? pantallaDeTrabajo.item.lugarDeAvisos : null
     Loader {
+        id: pantallaDeTrabajo
         anchors { fill: parent; topMargin: win.libreAlarma }
         z: 39
         active: !win.enInicio && !win.preparando

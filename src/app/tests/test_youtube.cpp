@@ -203,7 +203,10 @@ int main(int argc, char** argv) {
                 200,
                 {{"items", QJsonArray{QJsonObject{
                                {"id", "B1"},
-                               {"contentDetails", QJsonObject{{"boundStreamId", g.bound ? "S1" : ""}}}}}}});
+                               {"contentDetails", QJsonObject{{"boundStreamId", g.bound ? "S1" : ""},
+                                                              {"closedCaptionsType", "closedCaptionsHttpPost"}}}}}}});
+        if (path == "/api/liveBroadcasts" && method == "PUT")
+            return reply(200, QJsonDocument::fromJson(body).object());
         if (path == "/api/liveStreams" && method == "POST") return reply(200, {{"id", "S1"}});
         if (path == "/api/liveBroadcasts/bind") {
             g.bound = q.queryItemValue("streamId") == "S1";
@@ -379,6 +382,18 @@ int main(int argc, char** argv) {
     CHECK(data["ingestion"].toObject()["key"] == "abcd-1234" &&
               data["ingestion"].toObject()["url"] == "rtmp://a.rtmp.youtube.com/live2" && g.bound,
           "evento + stream vinculado + servidor y clave de ingesta");
+
+    const auto alCambiar = [&](const QJsonObject& cambios) {
+        done = false;
+        yt.updateBroadcast("B1", cambios, [&](bool o, const QJsonObject&, const QString&) {
+            done = true;
+            ok = o;
+        });
+        if (!waitFor([&] { return done; }) || !ok) return QString();
+        return QJsonDocument::fromJson(g.lastBody.toUtf8()).object()["contentDetails"].toObject()["closedCaptionsType"].toString();
+    };
+    CHECK(alCambiar({{"title", "Otro"}}) == "closedCaptionsHttpPost", "cambiar el titulo no apaga los subtitulos del evento");
+    CHECK(alCambiar({{"subtitulos", true}}) == "closedCaptionsEmbedded", "los subtitulos van dentro del video");
 
     // --- 7) subida ----------------------------------------------------------------------
     const QString file = dir.path() + "/video.mkv";

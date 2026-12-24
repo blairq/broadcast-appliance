@@ -191,7 +191,8 @@ class ApiMotor {
     /// DESDE CUALQUIER HILO: el loudness del programa de la por omisión (tiene su candado).
     virtual const audio::LoudnessPrograma& loudnessPrograma() const = 0;
 
-    /// Subtítulos CEA-608 en la transmisión (todavía no: M7). Devuelve a cuántas salidas se mandó.
+    /// Un subtítulo oculto (CEA-608) dentro del video de todo lo que se transmite del programa.
+    /// Donde no se ve o no se oye (negro, placa muda) no va. Devuelve a cuántas transmisiones.
     virtual int enviarCaption(const std::string& texto, double segundos) = 0;
 
     /// El loudness de lo que sale por la salida: M/S/I, true peak, LRA (EBU R128).

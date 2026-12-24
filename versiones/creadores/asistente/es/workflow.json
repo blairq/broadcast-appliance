@@ -153,6 +153,18 @@
       "nombre": "Una hora antes",
       "pasos": [
         {
+          "id": "caras",
+          "nombre": "Tapar las caras de los demás",
+          "pantalla": "Invitados",
+          "que": "Si hay chicos en casa, o se sale a la calle, tapar las caras en lo que se transmite. La grabación queda sin tapar: los momentos de ese rato piden «Revisar». Puede escaparse una cara lejana o de costado: no reemplaza el permiso.",
+          "toca": "«Tapar caras»: prender «Tapar las caras en la transmisión» y tocar la cámara propia en «Cámaras que no se tapan». Para que los recortes también salgan tapados, «Taparlas también en la grabación». El interruptor está además en «Salir en vivo».",
+          "resultado": "En el vivo no se le ve la cara a nadie que no quiso salir.",
+          "comprueba": "Dice cuántas caras está tapando, y en el teléfono se ven tapadas.",
+          "quien": [
+            "conductor"
+          ]
+        },
+        {
           "id": "transmision_prueba",
           "nombre": "Probar imagen, sonido y destinos",
           "quien": [

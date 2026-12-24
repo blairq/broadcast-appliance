@@ -221,6 +221,11 @@ Rectangle {
     readonly property var nombresDeCentro: Object.assign({ Programa: qsTr("Lo que se ve"), Votacion: qsTr("Votación"), Recinto: qsTr("Recinto"), Televisores: qsTr("Televisores") },
                                                          dato.titulos || {})
 
+    readonly property real anchoDerecha: Math.max(260, Math.min(360, width * 0.235))
+    /// Los avisos salen sobre la imagen, que no se toca: abajo a la derecha tapaban los botones que nombran.
+    readonly property point lugarDeAvisos: Qt.point(24 + ((dato.derecha || []).length > 0 ? anchoDerecha + 20 : 0) + 14,
+                                                    cabecera.height + 20 + (centros.length > 1 ? 54 : 0) + 14)
+
     // --- Arriba ----------------------------------------------------------------------------
     Rectangle {
         id: cabecera
@@ -334,7 +339,7 @@ Rectangle {
         }
         Costado {
             piezas: tr.dato.derecha || []
-            Layout.preferredWidth: Math.max(260, Math.min(360, tr.width * 0.235)); Layout.maximumWidth: Layout.preferredWidth
+            Layout.preferredWidth: tr.anchoDerecha; Layout.maximumWidth: Layout.preferredWidth
             Layout.fillHeight: true
         }
     }

@@ -12,6 +12,7 @@
 #include "agent/FlujosTexto.hpp"
 #include "agent/Notificador.hpp"
 #include "agent/ServidorModeloLocal.hpp"
+#include "agent/SubtitulosCC.hpp"
 #include "agent/Traductor.hpp"
 #include "agent/Voz.hpp"
 #include "arranque/RuntimeMotor.hpp"
@@ -117,6 +118,7 @@
 #include "ui/SeccionesConfig.hpp"
 #include "ui/SettingsModel.hpp"
 #include "ui/TemaEventoViewModel.hpp"
+#include "ui/VivosViewModel.hpp"
 #include "i18n/I18nTexto.hpp"
 #if BA_CON_TOTEMS
 #include "ui/TotemsViewModel.hpp"
@@ -552,6 +554,13 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     evento_->webVm().setSala([this]() {
         nlohmann::json sala = nlohmann::json::object();
         sala["aire"] = {{"transmitiendo", aire_->streaming()}, {"grabando", aire_->recording()}};
+        // Cuánto después llega el video a quien lo mira en la página: ella le espera lo demás.
+        if (aire_->streaming()) {
+            int retardo = 0;
+            for (const nlohmann::json& d : emision_ ? emision_->saludActual() : nlohmann::json::array())
+                if (const auto r = d.find("retardo"); r != d.end() && r->is_object()) retardo = std::max(retardo, r->value("pedido_s", 0));
+            sala["aire"]["atrasoS"] = retardo + ba::ajustes::entero("stream.atrasoPlataformaS", 15);
+        }
         // Lo de la asamblea (oradores, orden del día, quórum, el cuerpo y el recinto).
         if (asamblea_) sala.update(asamblea_->paraLaWeb());
         if (nlohmann::json v = publico_->votacionParaLaWeb(); !v.is_null()) sala["votacion"] = std::move(v);
@@ -591,7 +600,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         if (accion == "votacion" || accion == "sorteo") pasarChatAlOficio(false);
     });
     connect(chatOverlay_.get(), &ChatOverlayRenderer::mensajesCambio, this, [this]() {
-        if (chatPendiente_ || !oficio::chat::escucha(oficio_->datos())) return;
+        if (chatPendiente_ || !(oficio::chat::escucha(oficio_->datos()) || llegoUnaAlerta())) return;
         chatPendiente_ = true; // de a medio segundo: un chat rápido no guarda el evento en cada mensaje
         QTimer::singleShot(500, this, [this]() { chatPendiente_ = false, pasarChatAlOficio(true); });
     });
@@ -709,6 +718,15 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
             };
             connect(&evento_->guionVm(), &GuionViewModel::guionChanged, t, idioma);
             idioma();
+        }
+        // Con los subtítulos adentro del video, los vivos de YouTube los esperan.
+        {
+            const auto adentro = [this]() {
+                const QVariantMap e = asistente_->cc().estado();
+                cuentas_->vivos().setSubtitulosAdentro(e.value("activo").toBool() && e.value("metodo").toString() != "youtube_http");
+            };
+            connect(&asistente_->cc(), &agent::SubtitulosCC::cambio, this, adentro);
+            adentro();
         }
         marca("asistente");
         // «Priorizar programa» por calor (F4-05; la superresolución la atiende Imagen y los
@@ -1504,6 +1522,12 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
         return d.isValid() ? QDateTime(d, QTime(0, 0), huso).toMSecsSinceEpoch() : 0;
     };
     return m;
+}
+/// Una suscripción, un regalo o un Super Chat le llega al programa (OurShow) aunque no haya nada abierto.
+bool StudioViewModel::llegoUnaAlerta() const {
+    if (oficio_->tipo() != QLatin1String("programa")) return false;
+    const auto todos = chatOverlay_->collect();
+    return std::any_of(todos.begin(), todos.end(), [this](const auto& m) { return !m.tipo.isEmpty() && !chatVisto_.contains(m.key); });
 }
 void StudioViewModel::pasarChatAlOficio(bool contar) {
     QSet<QString> hay;

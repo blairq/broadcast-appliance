@@ -1,0 +1,73 @@
+{
+ "nombre": "‹Workshop›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b2-g",
+   "nombre": "Introduction",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c1-g",
+     "tipo": "escena",
+     "texto": "On air: Worktable",
+     "datos": {
+      "escena": "Worktable"
+     },
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b4-g",
+   "nombre": "Demonstration",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c3-g",
+     "tipo": "nota",
+     "texto": "Demonstration",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b6-g",
+   "nombre": "Practice",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c5-g",
+     "tipo": "nota",
+     "texto": "Practice",
+     "datos": {},
+     "duracionSeg": 1500,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b8-g",
+   "nombre": "Sharing",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c7-g",
+     "tipo": "nota",
+     "texto": "Sharing",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

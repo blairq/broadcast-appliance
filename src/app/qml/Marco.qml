@@ -83,6 +83,8 @@ ApplicationWindow {
     property real libreDer: 0
     property real libreArr: 0
     property real libreAba: 0
+    /// Dónde van los avisos, desde la derecha y desde arriba; sin decirlo, abajo a la derecha.
+    property var lugarDeAvisos: null
     /// Con una alarma crítica, la franja roja ocupa su lugar arriba: la interfaz se corre
     /// (si no, tapaba el título y la primera fila de botones de cada página).
     readonly property real libreAlarma: franjaAlarma.visible ? franjaAlarma.height : 0
@@ -448,8 +450,11 @@ ApplicationWindow {
     // --- Avisos (toasts) ------------------------------------------------------------
     Column {
         id: toasts
-        anchors { right: parent.right; bottom: opBar.visible ? opBar.top : parent.bottom
-                  rightMargin: win.libreDer + 22
+        anchors { right: parent.right
+                  top: win.lugarDeAvisos ? parent.top : undefined
+                  bottom: win.lugarDeAvisos ? undefined : opBar.visible ? opBar.top : parent.bottom
+                  topMargin: win.lugarDeAvisos ? win.lugarDeAvisos.y + win.libreAlarma : 0
+                  rightMargin: win.lugarDeAvisos ? win.lugarDeAvisos.x : win.libreDer + 22
                   bottomMargin: (opBar.visible ? 0 : win.libreAba) + 22 }
         z: 61
         spacing: 8

@@ -91,6 +91,7 @@ def test_no_se_transmite_sin_confirmar(repo_root):
     avanzado = re.search(r"avanzado: \[(.*?)\]", qml, re.S)[1]
     assert not re.search(r"salidas|youtube|twitch|facebook", avanzado)
     assert re.search(r"falta: reunion\.dichos\.every", qml)
+    assert "caras: true" in qml  # quien no quiere aparecer se puede tapar desde «Salir en vivo»
 
 
 def test_un_solo_enlace(repo_root):

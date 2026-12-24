@@ -11,11 +11,15 @@
       "quitar",
       "pantalla",
       "precio",
-      "deshacer",
       "turno_poner",
       "turno_anterior",
       "turno_repetir",
-      "turno_siguiente"
+      "turno_siguiente",
+      "precio_cancelar",
+      "volver",
+      "duda_si",
+      "duda_no",
+      "sonido_probar"
     ],
     "superficie_listar": true
   },

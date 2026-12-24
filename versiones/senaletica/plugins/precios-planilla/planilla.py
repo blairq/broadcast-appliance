@@ -1,4 +1,4 @@
-"""Leer la planilla y decir qué cambió. Sin nada del programa: se prueba solo."""
+"""Leer la planilla. Sin nada del programa: se prueba solo."""
 import csv
 import io
 import os
@@ -16,7 +16,10 @@ COLUMNAS = {
     "producto": {"producto", "nombre", "articulo", "plato", "product", "name", "item"},
     "detalle": {"detalle", "descripcion", "detail", "details", "description"},
     "precio": {"precio", "valor", "importe", "price"},
+    "local": {"local", "sucursal", "locales", "store", "shop", "branch", "location", "place", "places"},
 }
+# En el precio: ese producto no está hoy en ningún local, y figura agotado.
+AGOTADO = {"-", "–", "—", "agotado", "no hay", "sin stock", "sold out", "out of stock"}
 
 
 class NoSePudo(Exception):
@@ -90,14 +93,20 @@ def _limpio(s: str) -> str:
     return " ".join(s.split())
 
 
-def leer(texto: str) -> dict[tuple[str, str], tuple[str, str]]:
-    """{(lista, producto): (detalle, precio)}. Los renglones sin un precio escrito no cuentan."""
+def leer(texto: str, local: str = "") -> dict:
+    """{filas: [{lista, producto, detalle, precio, agotado}], sinTomar: [nombres], locales: [nombres]}.
+
+    Con una columna «Local», valen los renglones de `local` y los que no dicen ninguno; si un producto está de las
+    dos formas, manda el del local. `sinTomar`: los que tienen nombre pero no un precio que se entienda.
+    """
     # El encabezado dice cómo está separada: Excel en español usa punto y coma.
     primera = next((r for r in texto.splitlines() if r.strip()), "")
     separa = max(",;\t", key=primera.count)
     filas = csv.reader(io.StringIO(texto), delimiter=separa)
     donde: dict[str, int] = {}
-    salen: dict[tuple[str, str], tuple[str, str]] = {}
+    salen: dict[tuple[str, str], tuple[bool, dict]] = {}
+    sin_tomar: list[str] = []
+    locales: dict[str, str] = {}
     lista = ""
     try:
         for n, fila in enumerate(filas):
@@ -119,34 +128,26 @@ def leer(texto: str) -> dict[tuple[str, str], tuple[str, str]]:
 
             lista = celda("lista") or lista  # la lista se escribe una vez y vale para los de abajo
             producto, precio = celda("producto"), celda("precio")
-            # Una cuenta rota (#REF!, #¡DIV/0!) no llega a la tele.
-            if not producto or precio.startswith("#") or not any(c.isdigit() for c in precio):
+            if not producto:
                 continue
-            salen[(lista, producto)] = (celda("detalle"), precio)
+            suyos = [x for x in map(_limpio, re.split(r"[,;/]", celda("local"))) if x]
+            for x in suyos:
+                locales.setdefault(_clave(x), x)
+            if suyos and _clave(local) not in map(_clave, suyos):
+                continue
+            agotado = _clave(precio) in AGOTADO
+            # Un precio vacío o una cuenta rota (#REF!, #¡DIV/0!) no llega a la tele.
+            if not agotado and (precio.startswith("#") or not any(c.isdigit() for c in precio)):
+                sin_tomar.append(producto)
+                continue
+            clave = (_clave(lista), _clave(producto))
+            if clave in salen and salen[clave][0] and not suyos:
+                continue
+            salen[clave] = (bool(suyos), {"lista": lista, "producto": producto, "detalle": celda("detalle"), "precio": "" if agotado else precio, "agotado": agotado})
     except csv.Error:
         raise NoSePudo("columnas") from None
     if not donde:
         raise NoSePudo("columnas")
     if not salen:
-        raise NoSePudo("vacia")
-    return salen
-
-
-def cambios(antes: dict, ahora: dict) -> dict:
-    """Solo lo que se tocó en la planilla: lo que Carla cambió desde el teléfono no se pisa."""
-    return {k: v for k, v in ahora.items() if antes.get(k) != v}
-
-
-def para_pegar(filas: dict) -> str:
-    """El texto que entiende «importar»: «# Lista» y un renglón por producto, separado con tabulaciones."""
-    por_lista: dict[str, list[str]] = {}
-    for (lista, producto), (detalle, precio) in filas.items():
-        # Ni una viñeta adelante ni dos puntos al final: ahí querrían decir otra cosa.
-        nombre = producto.lstrip("#-*• ").rstrip(": ")
-        if nombre:
-            por_lista.setdefault(lista, []).append("\t".join([nombre, detalle, precio] if detalle else [nombre, precio]))
-    # Los que no dicen lista van primero: después de un título serían de esa.
-    partes = list(por_lista.pop("", []))
-    for lista, renglones in por_lista.items():
-        partes += ["# " + lista, *renglones]
-    return "\n".join(partes)
+        raise NoSePudo("local" if locales and not sin_tomar else "vacia")
+    return {"filas": [f for _, f in salen.values()], "sinTomar": sin_tomar, "locales": list(locales.values())}

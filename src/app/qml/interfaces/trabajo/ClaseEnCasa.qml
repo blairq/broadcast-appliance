@@ -1,6 +1,7 @@
 // Los que siguen la clase desde su casa. Arriba, lo que pide algo del docente: quién espera, quién
 // levantó la mano, a quién se le cortó. Abajo, sus caras.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -8,9 +9,11 @@ import "../../controls"
 Bloque {
     id: raiz
     readonly property var conf: Studio.conference
+    readonly property var ventana: Window.window
+    /// En una pantalla baja, con avisos, las caras serían una tira: primero va lo que hay que atender.
+    readonly property bool entranCaras: height >= 330 || avisos.height < height * 0.4
     readonly property int adentro: conf.inside.count
     dato: adentro > 0 ? String(adentro) : ""
-    EnlaceDeInvitacion { id: invitacion }
 
     component Aviso: Rectangle {
         id: aviso
@@ -18,8 +21,8 @@ Bloque {
         property string boton: ""
         property color tono: Theme.accent
         signal tocado()
-        Layout.fillWidth: true
-        implicitHeight: 44
+        width: avisos.width
+        height: 44
         radius: Theme.redondeo(12)
         color: Qt.alpha(tono, 0.16)
         RowLayout {
@@ -30,44 +33,61 @@ Bloque {
         }
     }
 
-    Repeater {
-        model: raiz.conf.waiting
-        delegate: Aviso {
-            required property string uid
-            required property string name
-            texto: qsTr("%1 espera").arg(name); boton: qsTr("Dejar pasar")
-            onTocado: raiz.conf.admit(uid)
-        }
-    }
-    GlassButton { visible: raiz.conf.waiting.count > 1; Layout.fillWidth: true; text: qsTr("Dejar pasar a los %1").arg(raiz.conf.waiting.count); onClicked: raiz.conf.admitAll() }
-    Repeater {
-        model: raiz.conf.inside
-        delegate: Aviso {
-            required property string uid
-            required property string name
-            required property bool hand
-            required property bool connected
-            required property var speaker
-            readonly property bool habla: speaker === "onair"
-            visible: hand || habla || !connected
-            tono: !connected ? Theme.amber : habla ? Theme.ok : Theme.accent
-            texto: !connected ? qsTr("A %1 se le cortó").arg(name) : habla ? qsTr("Habla %1").arg(name) : qsTr("✋ %1").arg(name)
-            boton: !connected ? "" : habla ? qsTr("Terminó") : qsTr("Dar la palabra")
-            onTocado: {
-                raiz.conf.speakerOnAir(uid, !habla)
-                if (hand) raiz.conf.request(uid, "lower-hand")
-            }
+    // Los avisos se corren adentro de su lugar: con nueve manos levantadas no empujan nada, y quedan las caras.
+    Flickable {
+        visible: raiz.adentro > 0 || raiz.conf.waiting.count > 0
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.min(avisos.height, raiz.entranCaras ? raiz.height * 0.5 : raiz.height - 46)
+        clip: true
+        contentHeight: avisos.height
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar { policy: avisos.height > parent.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+        Column {
+            id: avisos
+            width: parent.width
+            spacing: 6
+                Repeater {
+                    model: raiz.conf.waiting
+                    delegate: Aviso {
+                        required property string uid
+                        required property string name
+                        texto: qsTr("%1 espera").arg(name); boton: qsTr("Dejar pasar")
+                        onTocado: raiz.conf.admit(uid)
+                    }
+                }
+                GlassButton { visible: raiz.conf.waiting.count > 1; width: parent.width; height: visible ? implicitHeight : 0; text: qsTr("Dejar pasar a los %1").arg(raiz.conf.waiting.count); onClicked: raiz.conf.admitAll() }
+                Repeater {
+                    model: raiz.conf.inside
+                    delegate: Aviso {
+                        required property string uid
+                        required property string name
+                        required property bool hand
+                        required property bool connected
+                        required property bool cam
+                        required property var speaker
+                        readonly property bool habla: speaker === "onair"
+                        visible: hand || habla || !connected
+                        tono: !connected ? Theme.amber : habla ? Theme.ok : Theme.accent
+                        readonly property bool soloVoz: raiz.ventana.noSeMuestra(name)
+                        texto: !connected ? qsTr("A %1 se le cortó").arg(name) : habla ? qsTr("Habla %1").arg(name)
+                             : soloVoz ? qsTr("✋ %1 · no se muestra").arg(name) : qsTr("✋ %1").arg(name)
+                        boton: !connected ? "" : habla ? qsTr("Terminó") : soloVoz ? qsTr("Que hable, sin imagen") : qsTr("Dar la palabra")
+                        onTocado: habla ? raiz.conf.speakerOnAir(uid, false) : raiz.ventana.darLaPalabra(uid, name, cam)
+                    }
+                }
         }
     }
     Vacio {
         visible: raiz.adentro === 0
-        texto: qsTr("Todavía no entró nadie. Pasales el enlace: entran desde el navegador, sin instalar nada.")
-        accion: invitacion.enlace !== "" ? qsTr("Copiar el enlace") : ""
-        onPedido: invitacion.copiar(qsTr("Enlace copiado: pegalo en el grupo del curso"))
+        texto: raiz.ventana.enlaceCurso !== "" ? qsTr("Todavía no entró nadie. Pasales el enlace de la clase: entran desde el navegador, sin instalar nada.")
+             : raiz.ventana.internet ? qsTr("Preparando el enlace de la clase…") : qsTr("Todavía no pueden entrar desde su casa. Prendelo y se arma el enlace.")
+        accion: raiz.ventana.enlaceCurso !== "" ? qsTr("Copiar el enlace de la clase") : raiz.ventana.internet ? "" : qsTr("Que entren desde su casa")
+        onPedido: raiz.ventana.enlaceCurso !== "" ? raiz.ventana.copiarEnlaceCurso() : Studio.enlaces.activar("tunel", true)
     }
     Item { visible: raiz.adentro === 0; Layout.fillHeight: true }
+    Item { visible: raiz.adentro > 0 && !raiz.entranCaras; Layout.fillHeight: true }
     Flickable {
-        visible: raiz.adentro > 0
+        visible: raiz.adentro > 0 && raiz.entranCaras
         Layout.fillWidth: true; Layout.fillHeight: true
         clip: true
         contentHeight: caras.height
@@ -101,4 +121,6 @@ Bloque {
             }
         }
     }
+    // Para el que se cayó o no encuentra cómo entrar: directo a la clase, con el PIN adentro.
+    GlassButton { visible: raiz.adentro > 0 && raiz.ventana.enlaceEntrar !== ""; Layout.fillWidth: true; compact: true; letra: 13; text: qsTr("Copiar el enlace para entrar con cámara"); onClicked: raiz.ventana.copiarEnlaceEntrar() }
 }

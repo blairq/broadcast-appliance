@@ -36,7 +36,10 @@ r.agotado = [C.agotado(tarta, a(23, "23:59")), C.agotado(tarta, a(24, "00:00")),
 const datos = { listas, avisos: [{ texto: "hoy", hastaMs: a(24, "00:00") }, { texto: "ya", urgente: true }, { texto: "despues", desdeMs: a(25, "08:00") }, { texto: "" }],
                 pantallas: [{ id: "p1", nombre: "Mostrador", muestra: "listas", listas: ["l3", "borrada", "l1"] }] };
 r.avisos = [C.avisos(datos, a(23, "10:00")).map((x) => x.texto), C.avisos(datos, a(25, "09:00")).map((x) => x.texto)];
-r.pantalla = [C.pantalla(datos, "p1").nombre, C.pantalla(datos, "Mostrador").id, C.pantalla(datos, "").id, C.pantalla(datos, "otra").nombre];
+r.pantalla = [C.pantalla(datos, "p1").nombre, C.pantalla(datos, "Mostrador").id, C.pantalla(datos, "").id, C.pantalla(datos, "otra"), C.pantalla({ listas }, "").muestra];
+r.fecha = [23, 24, 25].map((d) => C.enFecha({ desdeMs: a(24, "00:00"), hastaMs: a(25, "00:00") }, a(d, "10:00"))).concat(C.enFecha({}, 1));
+r.vaElVivo = [C.vaElVivo({ vivoHastaMs: a(23, "20:00") }, a(23, "19:59")), C.vaElVivo({ vivoHastaMs: a(23, "20:00") }, a(23, "20:00")), C.vaElVivo({}, 1)];
+r.porHoja = [C.porHoja("grande", false), C.porHoja("mediana", false), C.porHoja("columnas", true), C.porHoja(undefined, false)];
 r.deLaPantalla = C.listasDe(datos, datos.pantallas[0]).map((l) => l.id);
 r.hojas = C.hojas([{ items: renglones(9) }, { items: [] }, { items: renglones(8) }], 8).map((h) => h.items.length);
 r.vivo = ["https://www.youtube.com/watch?v=jfKfPfyJRdk", "https://youtu.be/jfKfPfyJRdk", "https://www.youtube.com/live/jfKfPfyJRdk?si=x", "https://sala.example/video.mp4",
@@ -84,8 +87,18 @@ def test_los_avisos_vencen_y_el_urgente_va_primero(reglas):
 
 
 def test_que_muestra_cada_tele(reglas):
-    assert reglas["pantalla"] == ["Mostrador", "p1", "p1", ""]
+    # Una que se quitó no pasa a mostrar otra cosa; sin ninguna cargada, se ve todo.
+    assert reglas["pantalla"] == ["Mostrador", "p1", "p1", None, "listas"]
     assert reglas["deLaPantalla"] == ["l3", "l1"]
+
+
+def test_la_carta_de_temporada_y_el_partido_tienen_fecha(reglas):
+    assert reglas["fecha"] == [False, True, False, True]
+    assert reglas["vaElVivo"] == [True, False, True]
+
+
+def test_cuantos_entran_con_cada_letra(reglas):
+    assert reglas["porHoja"] == [7, 10, 18, 7]
 
 
 def test_lo_que_no_entra_pasa_a_otra_hoja_pareja(reglas):

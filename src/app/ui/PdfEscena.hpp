@@ -39,7 +39,7 @@ class PdfEscena : public QObject {
         if (!e.isEmpty() && !::ba::app::CapturaError::tomar(e)) emit notify(e, "error");
     }
     void avisarError(const std::string& e) { avisarError(QString::fromStdString(e)); }
-    /// [{nombre, documento, archivo, titulo, alAire, pagina, paginas, imagenes, zoom, x, y, error}]; `alAire`: se ve en
+    /// [{nombre, escenas, documento, archivo, titulo, alAire, pagina, paginas, imagenes, zoom, x, y, error}]; `alAire`: se ve en
     /// lo que sale. `imagenes` + una página es su imagen para `Image.source` (ui/ProveedorPaginas): cualquiera,
     /// sin cambiar la que se ve; "" si no hay PDF.
     Q_PROPERTY(QVariantList fuentes READ fuentes NOTIFY cambio)

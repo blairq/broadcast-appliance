@@ -5,6 +5,7 @@
 #include "oficio/Oficio.hpp"
 
 #include <algorithm>
+#include <filesystem>
 #include <map>
 #include <set>
 #include <sstream>
@@ -269,6 +270,8 @@ json persona(json& d, const Leido& l) {
             {"apellido", l.apellido},
             {"mencion", l.mencion},
             {"pronunciacion", l.pronunciacion},
+            {"frase", l.frase},
+            {"foto", ""},
             {"nota", ""},
             {"imagen", l.imagen},
             {"estado", "pendiente"},
@@ -377,10 +380,11 @@ void sinLlamar(json& p) {
     p["grabaSeg"] = p["vivoSeg"] = p["sacadoSeg"] = -1;
     p["grabaArchivo"] = "";
     p.erase("separado");
+    p.erase("pie");
 }
 /// Lo que un ensayo guarda y devuelve de cada persona.
 constexpr const char* kDelEnsayo[] = {"estado",    "llamadoMs", "grabaSeg", "vivoSeg",
-                                      "sacadoSeg", "turno",     "grabaArchivo", "separado"};
+                                      "sacadoSeg", "turno",     "grabaArchivo", "separado", "pie"};
 /// La lista vuelve al orden y a los cursos de `orden` ([[curso, [personas]]]). Quien no figura queda donde está.
 void volverAlOrden(json& d, const json& orden) {
     std::map<std::string, json> gente, grupos;
@@ -472,6 +476,7 @@ json pegar(json& d, const json& a, std::string& error) {
                                       {"grupo", leidos[i].grupo},
                                       {"mencion", leidos[i].mencion},
                                       {"pronunciacion", leidos[i].pronunciacion},
+                                      {"frase", leidos[i].frase},
                                       {"imagen", leidos[i].imagen}});
     if (leidos.empty()) {
         error =
@@ -538,6 +543,7 @@ json pegar(json& d, const json& a, std::string& error) {
             if (!l.apellido.empty()) p["apellido"] = l.apellido;
             if (!l.mencion.empty()) p["mencion"] = l.mencion;
             if (!l.pronunciacion.empty()) p["pronunciacion"] = l.pronunciacion;
+            if (!l.frase.empty()) p["frase"] = l.frase;
             if (!l.imagen.empty()) p["imagen"] = l.imagen;
             (*grupoDe(d, id))["personas"].push_back(p);
         }
@@ -549,6 +555,104 @@ json pegar(json& d, const json& a, std::string& error) {
             cambios["faltan"].push_back(txt(h.persona, "nombre"));
     }
     return cambios;
+}
+
+// --- Las fotos de la lámina -----------------------------------------------------------
+/// De quién es cada foto, por el nombre del archivo: «Acosta Abril 6A.jpg». Si dos pueden ser de la misma persona, o
+/// una puede ser de dos, no se adivina: una cara con el nombre de otro es peor que ninguna.
+/// Por cada nombre, su archivo ("" = no se sabe); en `dudosas`, los que podían ser de alguien y no se usaron.
+std::vector<std::string> casar(const std::vector<std::string>& nombres, const std::vector<std::string>& archivos,
+                               std::vector<std::string>& dudosas) {
+    const auto separar = [](const std::string& s) {
+        std::set<std::string> r;
+        std::istringstream in(clave(s));
+        for (std::string p; in >> p;)
+            if (p.find_first_of("0123456789") == std::string::npos) r.insert(p);
+        return r;
+    };
+    const auto esta = [](const std::set<std::string>& a, const std::set<std::string>& b) {
+        return !a.empty() && std::includes(b.begin(), b.end(), a.begin(), a.end());
+    };
+    std::vector<std::set<std::string>> gente, fotos;
+    for (const std::string& n : nombres)
+        gente.push_back(separar(n));
+    for (const std::string& f : archivos)
+        fotos.push_back(separar(f.substr(0, f.rfind('.'))));
+    // 3: las mismas palabras; 2: el archivo dice algo más; 1: le falta un nombre («Abril Acosta» por «Abril Luz Acosta»).
+    const auto parecido = [&](std::size_t g, std::size_t f) {
+        if (gente[g].empty()) return 0;
+        if (gente[g] == fotos[f]) return 3;
+        if (gente[g].size() > 1 && esta(gente[g], fotos[f])) return 2;
+        return fotos[f].size() > 1 && esta(fotos[f], gente[g]) ? 1 : 0;
+    };
+    std::vector<int> deGente(gente.size()), deFoto(fotos.size());
+    for (std::size_t g = 0; g < gente.size(); ++g)
+        for (std::size_t f = 0; f < fotos.size(); ++f) {
+            const int x = parecido(g, f);
+            deGente[g] = std::max(deGente[g], x);
+            deFoto[f] = std::max(deFoto[f], x);
+        }
+    std::vector<std::vector<std::size_t>> suyas(gente.size());
+    std::vector<int> cuantos(fotos.size());
+    for (std::size_t g = 0; g < gente.size(); ++g)
+        for (std::size_t f = 0; f < fotos.size(); ++f)
+            if (const int x = parecido(g, f); x > 0 && x == deGente[g] && x == deFoto[f])
+                suyas[g].push_back(f), ++cuantos[f];
+    std::vector<std::string> r(gente.size());
+    std::vector<bool> usada(fotos.size());
+    for (std::size_t g = 0; g < gente.size(); ++g)
+        if (suyas[g].size() == 1 && cuantos[suyas[g][0]] == 1) r[g] = archivos[suyas[g][0]], usada[suyas[g][0]] = true;
+    for (std::size_t f = 0; f < fotos.size(); ++f)
+        if (deFoto[f] > 0 && !usada[f]) dudosas.push_back(archivos[f]);
+    return r;
+}
+
+std::string buscarFotos(json& d, const std::string& carpeta) {
+    namespace fs = std::filesystem;
+    const auto ruta = [](const std::string& s) { return fs::path(std::u8string(s.begin(), s.end())); };
+    const auto texto = [](const fs::path& p) {
+        const std::u8string s = p.generic_u8string();
+        return std::string(s.begin(), s.end());
+    };
+    std::vector<std::string> archivos;
+    int otras = 0; // las del iPhone (.heic) y parecidas: el programa no las abre
+    if (!carpeta.empty()) {
+        std::error_code e;
+        fs::directory_iterator it(ruta(carpeta), e);
+        if (e) return traducir("oficio", "No pude abrir esa carpeta.");
+        for (int n = 0; it != fs::directory_iterator() && n < 5000; it.increment(e), ++n) {
+            const std::string f = texto(it->path().filename());
+            std::string ext = clave(texto(it->path().extension()));
+            if (f.empty() || f[0] == '.') continue;
+            if (ext == "jpg" || ext == "jpeg" || ext == "png" || ext == "webp") archivos.push_back(f);
+            else if (ext == "heic" || ext == "heif" || ext == "tif" || ext == "tiff") ++otras;
+        }
+        std::sort(archivos.begin(), archivos.end());
+        if (archivos.empty())
+            return otras ? traducir("oficio", "Esas fotos no se pueden abrir: guardalas como JPG o PNG.")
+                         : traducir("oficio", "En esa carpeta no hay fotos JPG ni PNG.");
+    }
+    std::vector<json*> gente;
+    std::vector<std::string> nombres, dudosas;
+    std::set<const json*> reciben; // a una autoridad no le falta la foto
+    for (json& g : d["grupos"])
+        for (json& p : g["personas"]) {
+            gente.push_back(&p), nombres.push_back(txt(p, "nombre"));
+            if (seLlaman(g)) reciben.insert(&p);
+        }
+    const auto suya = casar(nombres, archivos, dudosas);
+    json sin = json::array();
+    int con = 0;
+    for (std::size_t i = 0; i < gente.size(); ++i) {
+        // Volver a buscar no saca la que alguien eligió a mano.
+        if (!suya[i].empty()) (*gente[i])["foto"] = texto(ruta(carpeta) / ruta(suya[i]));
+        else if (carpeta.empty()) (*gente[i])["foto"] = "";
+        if (!txt(*gente[i], "foto").empty()) ++con;
+        else if (reciben.count(gente[i])) sin.push_back(nombres[i]);
+    }
+    d["fotos"] = carpeta.empty() ? json(nullptr)
+                                 : json{{"carpeta", carpeta}, {"con", con}, {"sin", sin}, {"dudosas", dudosas}, {"otras", otras}};
+    return {};
 }
 
 // --- Archivos para la familia ---------------------------------------------------------
@@ -663,6 +767,7 @@ std::string columnaDe(const std::string& titulo) {
         return "completo";
     if (es({"mencion", "distincion", "cargo", "honors", "honours", "award", "title", "role"})) return "mencion";
     if (es({"pronunciacion", "se dice", "como se dice", "pronunciation"})) return "pronunciacion";
+    if (es({"frase", "dedicatoria", "mensaje", "agradecimiento", "quote", "message", "dedication"})) return "frase";
     if (es({"curso", "division", "grupo", "carrera", "seccion", "group", "class", "course", "program"}))
         return "grupo";
     if (k.size() < 60 && tiene({"imagen", "autoriza", "consent", "image permission", "photo", "media release"}))
@@ -835,6 +940,8 @@ std::vector<Leido> leer(const std::string& texto, std::string* como) {
                     l.mencion = cs[i];
                 else if (q == "pronunciacion")
                     l.pronunciacion = cs[i];
+                else if (q == "frase")
+                    l.frase = cs[i];
                 else if (q == "imagen")
                     l.imagen = siONo(cs[i]);
                 else if (q == "grupo" && !cs[i].empty())
@@ -1051,6 +1158,17 @@ json mural(const json& d) {
             {"columnas", num(o, "muralColumnas")}};
 }
 
+/// La lámina de quien recibe el diploma (assets/graficos/lamina-egresado).
+json lamina(const json& d) {
+    const json& o = d["opciones"];
+    const std::string tema = txt(o, "laminaTema");
+    return {{"titulo", txt(o, "laminaTitulo")},
+            {"tema", tema.empty() ? "igual" : tema},
+            {"forma", txt(o, "laminaForma") == "costado" ? "costado" : "completa"},
+            {"foto", si(o, "laminaFoto", true)},
+            {"frase", si(o, "laminaFrase", true)}};
+}
+
 /// Lo que ve quien opera: cada persona con sus avisos, quién va y quiénes siguen.
 json delOperador(const json& d, const Momento& m) {
     std::map<std::string, int> veces;
@@ -1125,6 +1243,8 @@ json delOperador(const json& d, const Momento& m) {
     salida["lectura"] = lectura(d);
     salida["cortes"] = cortes(d);
     salida["mural"] = mural(d);
+    salida["lamina"] = lamina(d);
+    salida["fotos"] = d.contains("fotos") ? d["fotos"] : json(nullptr);
     // Los del mural de la escena, con el nombre que corresponde.
     salida["enMural"] = json::array();
     for (const json& g : d["grupos"])
@@ -1229,6 +1349,10 @@ json vacio() {
 
 std::string hacer(json& d, const std::string& accion, const json& a, const Momento& m) {
     const auto noEsta = [] { return traducir("oficio", "Esa persona ya no está en la lista."); };
+    const auto esTema = [](const std::string& v) {
+        return v == "igual" || v == "patio" || v == "otono" || v == "primavera" || v == "gala";
+    };
+    const auto noEsTema = [] { return traducir("oficio", "tema: igual, patio, otono, primavera o gala."); };
     const auto sinGrupo = [] { return traducir("oficio", "Ese grupo ya no está."); };
     const Lugar l = buscar(d, txt(a, "id"));
     d["cambios"] = nullptr; // lo que dijo la acción de antes
@@ -1257,6 +1381,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (!txt(a, "grupo").empty() && !grupoDe(d, txt(a, "grupo"))) return sinGrupo();
         json p = persona(d, n);
         p["nota"] = prolijo(txt(a, "nota"));
+        p["frase"] = prolijo(txt(a, "frase"));
         if (txt(a, "imagen") == "si" || txt(a, "imagen") == "no") p["imagen"] = txt(a, "imagen");
         if (const Lugar v = buscar(d, vecino)) {
             auto& ps = (*v.grupo)["personas"];
@@ -1289,7 +1414,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
             if ((" " + clave(n) + " ").find(" " + clave(txt(p, "apellido")) + " ") == std::string::npos)
                 p["apellido"] = "";
         }
-        for (const char* k : {"mencion", "pronunciacion", "nota", "apellido"})
+        for (const char* k : {"mencion", "pronunciacion", "nota", "apellido", "frase", "foto"})
             if (cambios.contains(k)) p[k] = prolijo(txt(cambios, k));
         if (cambios.contains("imagen")) {
             const std::string v = txt(cambios, "imagen");
@@ -1459,6 +1584,27 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
             ps.erase(l.i);
             ps.push_back(copia);
         }
+    } else if (accion == "pie") {
+        // Lo marca con su teléfono quien ordena la fila al pie de la tarima. Nunca toca a quien ya se nombró.
+        if (!l) return noEsta();
+        const std::string que = txt(a, "que");
+        const json p = l.persona();
+        const std::string estado = txt(p, "estado");
+        if (!seLlaman(*l.grupo) || estado == "llamado") return traducir("oficio", "Ya se lo nombró.");
+        if (que == "esta" || que == "falta") {
+            if (estado != "pendiente") return traducir("oficio", "Está entre quienes no vinieron.");
+            l.persona()["pie"] = que == "esta" ? "esta" : "";
+        } else if (que == "no_vino") {
+            if (const std::string e = hacer(d, "ausente", {{"id", p["id"]}}, m); !e.empty()) return e;
+            buscar(d, txt(p, "id")).persona()["pie"] = "no_vino";
+        } else if (que == "llego_ahora" || que == "llego_final") {
+            if (estado != "ausente") return traducir("oficio", "Sigue en la fila: no estaba entre quienes no vinieron.");
+            if (const std::string e = hacer(d, "llego", {{"id", p["id"]}, {"cuando", que == "llego_ahora" ? "ahora" : "final"}}, m); !e.empty())
+                return e;
+            buscar(d, txt(p, "id")).persona()["pie"] = "esta";
+        } else {
+            return traducir("oficio", "que: esta, falta, no_vino, llego_ahora o llego_final.");
+        }
     } else if (accion == "ensayo") {
         if (si(a, "si", true)) {
             if (d["ensayo"].is_null()) {
@@ -1551,14 +1697,25 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (a.contains("margenSeg")) o["margenSeg"] = std::clamp<std::int64_t>(num(a, "margenSeg"), 0, 30);
         if (a.contains("sinDato")) o["sinDato"] = txt(a, "sinDato") == "no" ? "no" : "si";
         if (a.contains("solemnes")) o["solemnes"] = a["solemnes"].is_array() ? a["solemnes"] : json(nullptr);
+        if (a.contains("taparCaras")) o["taparCaras"] = si(a, "taparCaras");
         if (a.contains("locutor")) o["locutor"] = si(a, "locutor", true);
+    } else if (accion == "fotos") {
+        return buscarFotos(d, txt(a, "carpeta"));
+    } else if (accion == "lamina") {
+        json& o = d["opciones"];
+        if (a.contains("tema")) {
+            if (!esTema(txt(a, "tema"))) return noEsTema();
+            o["laminaTema"] = txt(a, "tema");
+        }
+        if (a.contains("forma")) o["laminaForma"] = txt(a, "forma") == "costado" ? "costado" : "completa";
+        if (a.contains("titulo")) o["laminaTitulo"] = prolijo(txt(a, "titulo"));
+        if (a.contains("foto")) o["laminaFoto"] = si(a, "foto", true);
+        if (a.contains("frase")) o["laminaFrase"] = si(a, "frase", true);
     } else if (accion == "mural") {
         json& o = d["opciones"];
         if (a.contains("tema")) {
-            const std::string v = txt(a, "tema");
-            if (v != "igual" && v != "patio" && v != "otono" && v != "primavera" && v != "gala")
-                return traducir("oficio", "tema: igual, patio, otono, primavera o gala.");
-            o["muralTema"] = v;
+            if (!esTema(txt(a, "tema"))) return noEsTema();
+            o["muralTema"] = txt(a, "tema");
         }
         if (a.contains("quienes")) o["muralQuienes"] = txt(a, "quienes") == "todos" ? "todos" : "nombrados";
         if (a.contains("nombres")) o["muralNombres"] = txt(a, "nombres") == "pagina" ? "pagina" : "completo";
@@ -1706,6 +1863,21 @@ json rotulos(const json& v) {
                    {"columnas", std::to_string(num(mu, "columnas"))},
                    {"personas", pr["enMural"].dump(-1, ' ', false, json::error_handler_t::replace)},
                    {"actual", p.is_object() && si(p, "seLlama") ? txt(p, "id") : ""}}}});
+    // La lámina: su foto y su frase mientras está; entre uno y otro, el título solo.
+    const json& la = pr["lamina"];
+    const std::string temaLamina = txt(la, "tema");
+    const bool hay = visto.is_object();
+    r.push_back({{"grafico", "lamina-egresado"},
+                 {"valores",
+                  {{"titulo", la["titulo"]},
+                   {"tema", temaLamina == "igual" ? txt(pr, "tema") : temaLamina},
+                   {"forma", la["forma"]},
+                   {"nombre", hay ? txt(visto, "nombre") : ""},
+                   {"mencion", hay ? txt(visto, "mencion") : ""},
+                   {"curso", hay ? txt(visto, "grupo") : ""},
+                   {"frase", hay && si(la, "frase", true) ? txt(visto, "frase") : ""},
+                   // Sin permiso de imagen no hay foto, elija lo que elija la escuela.
+                   {"foto", hay && si(la, "foto", true) && !si(visto, "cuidar") ? txt(visto, "foto") : ""}}}});
     // El locutor lee siempre lo mismo que se ve. Hasta que se lo pasan, el atril tiene sus palabras de apertura.
     if (si(pr["opciones"], "locutor", true) && si(pr, "atril") && num(pr, "total") > 0)
         r.push_back({{"prompter", pr["lectura"]}, {"titulo", traducir("oficio", "Los nombres")}});
@@ -1715,7 +1887,7 @@ json rotulos(const json& v) {
 json acciones() {
     return {
         {"pegar", "texto: un nombre por renglón o las columnas de una planilla (apellido, nombre, curso, "
-                  "mención, pronunciación, permiso de imagen); "
+                  "mención, pronunciación, frase, permiso de imagen); "
                   "«6.º A:» solo en su renglón empieza un grupo. Pone la lista al día sin perder lo de quien "
                   "ya estaba. "
                   "Opcional: grupo (id), titulo, clase (egresados|autoridades), modo (actualizar|sumar), columnas "
@@ -1723,9 +1895,9 @@ json acciones() {
         {"comparar", "texto, grupo: dice en `cambios` quién entra, quién sale y a quién le cambia la "
                      "escritura, sin tocar nada"},
         {"agregar",
-         "nombre; opcional: grupo, mencion, pronunciacion, nota, imagen (si|no), antesDe o despuesDe (id)"},
+         "nombre; opcional: grupo, mencion, pronunciacion, nota, frase, imagen (si|no), antesDe o despuesDe (id)"},
         {"editar", "id y lo que cambia: nombre, apellido, mencion, pronunciacion, nota (no sale al aire), "
-                   "imagen (si|no)"},
+                   "imagen (si|no), frase y foto (ruta de una imagen de esta computadora) para su lámina"},
         {"aceptar", "id: deja el nombre como lo propone su aviso. Solo si una persona lo confirmó"},
         {"revisar", "id o grupo (sin nada, todos), si: alguien de la institución lo leyó y está bien"},
         {"quitar", "id"},
@@ -1743,6 +1915,8 @@ json acciones() {
         {"ausente", "id (sin id, el que está en pantalla): lo saltea"},
         {"pausa", "si: corta la entrega entre curso y curso; sigue con «siguiente»"},
         {"llego", "id, cuando (ahora|final): sigue en su curso; ahora = pasa primero"},
+        {"pie", "lo que marca desde su teléfono quien ordena la fila al pie de la tarima (plugin «fila-egresados»): id, "
+                "que (esta, falta, no_vino, llego_ahora, llego_final). No toca a quien ya se nombró"},
         {"ensayo", "si: al terminar, todo vuelve a como estaba, también el orden"},
         {"reiniciar", "nadie nombrado todavía"},
         {"video", "url del video publicado; id y seg (en qué segundo aparece esa persona) corrigen el minuto "
@@ -1753,10 +1927,16 @@ json acciones() {
                   "patio, otono, primavera o gala), quienes (nombrados: se van sumando; todos: los que faltan, "
                   "apagados hasta que termina), grupo (id, o vacío para todos), columnas (0 = solas), nombres "
                   "(completo; pagina: igual que en la página), sinImagen (no: quien no dio permiso no está; si)"},
+        {"fotos", "carpeta: busca ahí la foto de cada uno por el nombre del archivo («Acosta Abril.jpg»). En `fotos` "
+                  "dice quién quedó sin foto y qué archivos no se sabe de quién son. No copia nada; vacía, las saca"},
+        {"lamina", "cómo se ve la lámina de quien recibe el diploma (gráfico «lamina-egresado»): forma (completa: toda "
+                   "la pantalla; costado: sobre la cámara), tema (como el mural), titulo (se ve entre uno y otro), "
+                   "foto y frase (si van). Quien no dio permiso de imagen sale siempre sin foto"},
         {"opciones", "publicar (nada|inicial|completo: qué nombres ve la familia en la página), "
                      "segundosPorNombre, antesSeg, locutor, sinDato (si|no: cómo cuenta quien no contestó por el "
                      "permiso), esperaSeg (hasta volver al primer plano), margenSeg (alrededor de quien no dio "
-                     "permiso, en videos y fotos), solemnes (nombres de momentos sin nombres en pantalla), "
+                     "permiso, en videos y fotos), taparCaras (en la transmisión se tapan todas mientras pasa quien no tiene permiso; "
+                     "antes de salir en vivo), solemnes (nombres de momentos sin nombres en pantalla), "
                      "escenaEntrega, escenaSinImagen, pagina"}};
 }
 
