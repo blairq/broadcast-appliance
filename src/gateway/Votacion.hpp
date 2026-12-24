@@ -166,6 +166,8 @@ class Votacion {
     /// Lo que ve el operador: el recuento, si está abierta y quién votó (o
     /// solo cuántos, si es secreta).
     nlohmann::json estado() const;
+    /// ¿Es de alguien de esta votación, aunque ya no le quede nada por votar?
+    bool conoce(const std::string& codigo) const;
     /// Lo que ve un teléfono: la pregunta, las opciones, qué votó él y —si se
     /// dejó— cómo va. `codigo` vacío en la encuesta.
     nlohmann::json estadoPublico(const std::string& quien, const std::string& codigo) const;

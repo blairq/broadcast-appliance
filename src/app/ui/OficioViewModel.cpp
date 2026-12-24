@@ -223,7 +223,9 @@ void OficioViewModel::aplicarRotulos() {
     const QVariantList fuentes = p_.rotulador != nullptr ? p_.rotulador->fuentes() : QVariantList{};
     QString aviso;
     // Al abrir el programa, lo que está al aire y el atril quedan como estaban, salvo que lo pida.
-    if (const std::string escena = escena_.tomar(rotulos_, momento().escena, !arranco_); !escena.empty() && p_.escena)
+    const std::string alAire = momento().escena;
+    if (const std::string escena = escena_.tomar(rotulos_, alAire, !arranco_, !p_.seVeGente || p_.seVeGente(alAire));
+        !escena.empty() && p_.escena && (!p_.hayEscena || p_.hayEscena(escena)))
         p_.escena(escena);
     std::set<qulonglong> suyas; // las fuentes que llena ahora
     for (const json& r : rotulos_) {

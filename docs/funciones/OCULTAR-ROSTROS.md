@@ -24,6 +24,8 @@ Con el emisor aparte, la transmisión y la grabación salen del mismo canal: las
 
 ## A quién tapa
 
+Lo elige quien configura la transmisión: en la ventana «Salir en vivo» o en la pieza «Ocultar rostros».
+
 | | Qué hace |
 |---|---|
 | **A todos** (de fábrica) | tapa toda cara que encuentra. No mira de quién es ni qué edad tiene |
@@ -126,8 +128,8 @@ Con gente de verdad, en cuatro videos de adultos (`sample-videos` de Intel, CC B
 Con una persona del aula marcada, se la vio el 97 % del tiempo si su cara medía unos 80 px y el 44 % si medía unos 60, y
 no se destapó a nadie más. Entre personas distintas el parecido más alto fue 0,49; hace falta 0,52 para empezar a dudar menos.
 
-**Falta medir** cuántos chicos deja ver «Solo a los chicos» y cuánto procesador usa en una notebook. Hasta tener
-ese número, la ventana lo presenta como no confiable.
+**«Solo a los chicos» no se midió con chicos.** No se sabe cuántos deja a la vista, y por eso la ventana lo
+presenta como no confiable. Tampoco se midió todavía cuánto procesador usa en una notebook.
 
 Se mide con `medir_ocultar` (no se compila de fábrica: `ninja medir_ocultar`), que solo cuenta y no guarda
 imágenes ni caras:

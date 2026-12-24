@@ -21,6 +21,7 @@
 #include "Canal.hpp"
 #include "security/Comparar.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "ajustes/Registro.hpp"
 #include "platform/Hilo.hpp"
 
 #include <nlohmann/json.hpp>
@@ -83,7 +84,7 @@ using ba::i18n::traducir;
 namespace {
 
 /// Si en los teléfonos se lee quién hizo cada pregunta. En una clase son menores: no.
-bool conNombres() { return ba::ajustes::siNo("evento.nombresEnPreguntas", true); }
+bool conNombres() { return ba::ajustes::siNoDeLaVersion("evento.nombresEnPreguntas"); }
 
 /// Un QR como SVG, para la pagina que se manda a un televisor. En SVG y no en
 /// PNG porque un QR son cuadraditos: escala sin verse borroso en una pantalla
@@ -451,6 +452,16 @@ std::vector<std::string> SignalingServer::tomarAcreditaciones() {
     std::vector<std::string> out;
     out.swap(acreditaciones_);
     return out;
+}
+
+void SignalingServer::conocerCodigos(std::set<std::string> codigos) {
+    std::lock_guard<std::mutex> g(publicoM_);
+    codigosDelPadron_ = std::move(codigos);
+}
+
+bool SignalingServer::codigoDelPadron(const std::string& codigo) {
+    std::lock_guard<std::mutex> g(publicoM_);
+    return codigosDelPadron_.count(codigo) > 0;
 }
 
 nlohmann::json SignalingServer::tomarInscripciones() {
@@ -1754,7 +1765,9 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         const bool probo = codigo.empty() || codigosProbados_.deja(clientIp, codigo, nowMs());
         if (method == "GET") {
             const json e = votacion_.estadoPublico(quien, probo ? codigo : std::string());
-            if (!codigo.empty() && probo && e.contains("puedeVotar") && e["puedeVotar"] == false) codigosProbados_.anotar(clientIp, codigo, nowMs());
+            // Solo gasta el que no es de nadie: quien ya votó, o no puede votar esto, no está probando.
+            if (!codigo.empty() && probo && e.contains("puedeVotar") && e["puedeVotar"] == false && !votacion_.conoce(codigo) && !codigoDelPadron(codigo))
+                codigosProbados_.anotar(clientIp, codigo, nowMs());
             http::sendResponse(
                 fd, 200, "application/json",
                 json{{"ok", true}, {"votacion", e}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
@@ -1770,7 +1783,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
                                    : -1;
             const std::string motivo = probo ? votacion_.votar(quien, codigo, opcion, boleta)
                                              : std::string(QT_TRANSLATE_NOOP("web/comun", "Se probaron demasiados códigos. Esperá unos minutos o pedile ayuda a la mesa."));
-            if (probo && std::string(Votacion::codigoDeMotivo(motivo)) == "codigo_invalido") codigosProbados_.anotar(clientIp, codigo, nowMs());
+            if (probo && std::string(Votacion::codigoDeMotivo(motivo)) == "codigo_invalido" && !codigoDelPadron(codigo)) codigosProbados_.anotar(clientIp, codigo, nowMs());
             if (motivo.empty()) avisarVotacion(); // a A, que guarda la urna
             http::sendResponse(fd, 200, "application/json",
                                json{{"ok", motivo.empty()},
@@ -1800,7 +1813,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             return;
         }
         // Donde la llegada la anota la mesa, el QR no acredita: sirve para entrar y para votar.
-        if (!ba::ajustes::siNo("evento.acreditarseSolo", true)) {
+        if (!ba::ajustes::siNoDeLaVersion("evento.acreditarseSolo")) {
             http::sendResponse(fd, 200, "application/json", R"({"ok":false,"error_codigo":"mesa"})");
             return;
         }
@@ -1808,7 +1821,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             http::sendResponse(fd, 429, "application/json", R"({"ok":false,"error_codigo":"despues"})");
             return;
         }
-        acreditadosPorIp_.anotar(clientIp, codigo, nowMs());
+        if (!codigoDelPadron(codigo)) acreditadosPorIp_.anotar(clientIp, codigo, nowMs());
         {
             std::lock_guard<std::mutex> g(publicoM_);
             // Tope: el buzon no puede crecer sin fin si A no viene a vaciarlo.
@@ -1820,8 +1833,8 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         }
         // A se las viene a llevar cuando se entera (nadie pregunta cada dos segundos).
         broadcastToHosts("acreditacion", json::object());
-        // Se contesta que si SIEMPRE: B no sabe si ese codigo existe (el padron
-        // lo tiene A), y decirle «no se» al que acaba de llegar no le sirve.
+        // Se contesta que si SIEMPRE: decirle «no se» al que acaba de llegar no le sirve, y al que
+        // prueba codigos le diria cuales existen.
         // Si el codigo no esta en el padron, A lo avisa del lado del operador.
         http::sendResponse(fd, 200, "application/json", R"({"ok":true})");
         return;
