@@ -73,6 +73,7 @@ json vacio() {
             {"ensayo", false},
             {"ensayoHastaMs", 0},
             {"correcciones", json::array()}, // lo que se cambió con la asamblea empezada: va al acta
+            {"respaldo", nullptr},           // la carpeta de respaldo que se armó: {carpeta, constancia, hora, dia}
             {"registros", json::array()},    // cada votación como la cerró la urna, con su huella
             {"pedido", nullptr},             // lo que pidió el asistente y tiene que confirmar una persona
             {"asuntos", json::array()}};
@@ -428,14 +429,16 @@ json miembroNuevo(const json& lista, const std::string& nombre) {
             {"apoderado", ""},           {"titular", ""},  {"debe", false},    {"invitado", false}};
 }
 
-/// Las filas con el mismo nombre son la misma persona con varias unidades (si no lo son, se
-/// separan con «misma_persona»). El titular es la primera.
+/// Dos filas con el mismo nombre pueden ser una persona con dos unidades o dos personas: eso no se
+/// adivina. La segunda queda con `parecido` (el id de la primera) hasta que alguien contesta con
+/// «misma_persona»; mientras tanto cuentan por separado, así nadie vota por otro.
 void agrupar(json& miembros) {
     std::map<std::string, std::string> primero;
     for (json& x : miembros) {
-        if (logico(x, "separado")) continue;
+        x["parecido"] = "";
+        if (!texto(x, "titular").empty() && porId(miembros, texto(x, "titular")) == nullptr) x["titular"] = "";
         const auto [it, nuevo] = primero.emplace(aplanar(texto(x, "nombre")), texto(x, "id"));
-        x["titular"] = nuevo ? "" : it->second;
+        if (!nuevo && !logico(x, "separado") && texto(x, "titular").empty()) x["parecido"] = it->second;
     }
 }
 
@@ -849,6 +852,12 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
     }
     if (accion == "poder") return darPoder(d, a);
     if (accion == "misma_persona") { // `id` es otra unidad de `de`; con `de` vacío, son personas distintas
+        if (logico(a, "todos")) { // todos los nombres repetidos son de una sola persona
+            for (const json& x : json(d["miembros"]))
+                if (!texto(x, "parecido").empty())
+                    if (const std::string f = aplicarUna(d, accion, {{"id", x["id"]}, {"de", x["parecido"]}}, m); !f.empty()) return f;
+            return {};
+        }
         json* x = pedirPorId(d["miembros"], a, e);
         if (x == nullptr) return e;
         const json* t = porId(d["miembros"], texto(a, "de"));
@@ -856,7 +865,7 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
             return traducir("oficio", "Elegí a la persona que figura primero en la lista.");
         const std::string de = t == nullptr ? std::string() : texto(*t, "id"), id = texto(*x, "id");
         corregido(d, m, de.empty() ? T("%1 (%2) quedó como otra persona con el mismo nombre.", {texto(*x, "nombre"), texto(*x, "unidad")}) : T("%1 (%2) quedó como otra unidad de la misma persona.", {texto(*x, "nombre"), texto(*x, "unidad")}));
-        (*x)["titular"] = de, (*x)["separado"] = de.empty(), (*x)["apoderado"] = "";
+        (*x)["titular"] = de, (*x)["separado"] = de.empty(), (*x)["parecido"] = "", (*x)["apoderado"] = "";
         if (!de.empty()) {
             (*x)["presente"] = false;
             for (json& o : d["miembros"]) // lo que colgaba de esta fila pasa a la primera
@@ -867,7 +876,7 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
     }
     if (accion == "reglas") return reglas(d, a);
     if (accion == "mesa") {
-        copiarTextos(d["mesa"], a, {"entidad", "tipo", "lugar", "convocatoria", "preside", "secretaria", "firmantes", "observaciones", "fecha"});
+        copiarTextos(d["mesa"], a, {"entidad", "tipo", "lugar", "convocatoria", "preside", "secretaria", "firmantes", "observaciones", "fecha", "logo"});
         return {};
     }
     if (accion == "convocatoria") {
@@ -929,6 +938,11 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
             if (esta) x["corteMs"] = 0;
             else if (largo(x, "corteMs") == 0) x["corteMs"] = m.ahoraMs;
         }
+        return {};
+    }
+    if (accion == "respaldo") { // dónde quedó la carpeta: el código no se guarda, el que vale está en el papel
+        d["respaldo"] = {{"hora", m.hora}, {"dia", m.dia}};
+        copiarTextos(d["respaldo"], a, {"carpeta", "constancia"});
         return {};
     }
     if (accion == "cadena") { // la urna guardada en el evento: `intacta` false si alguien tocó el archivo
@@ -1009,7 +1023,7 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
             x.erase("desempate"), x.erase("descartar"), x.erase("candidatos");
         }
         d["enSegunda"] = false, d["constituida"] = nullptr, d["cerrada"] = nullptr, d["votando"] = nullptr, d["ensayo"] = false;
-        d["movimientos"] = d["correcciones"] = d["registros"] = json::array();
+        d["movimientos"] = d["correcciones"] = d["registros"] = json::array(), d["respaldo"] = nullptr;
         d["ensayoHastaMs"] = m.ahoraMs;
         return {};
     }
@@ -1119,14 +1133,14 @@ std::string resultadoTexto(const json& x, bool conNombres) {
 json avisos(const Cuenta& c, const EstadoQuorum& q) {
     json out = json::array();
     const auto decir = [&out](const char* que, const std::string& t) { out.push_back({{"que", que}, {"texto", t}}); };
-    int sinCoeficiente = 0, deben = 0, repetidos = 0;
+    int sinCoeficiente = 0, deben = 0, parecidos = 0;
     double suma = 0;
     for (const json& x : c.d["miembros"]) {
         if (logico(x, "invitado")) continue;
         const double k = decimal(x, "coeficiente");
         sinCoeficiente += k > 0 ? 0 : 1, suma += k;
         deben += logico(x, "debe") ? 1 : 0;
-        repetidos += texto(x, "titular").empty() ? 0 : 1;
+        parecidos += texto(x, "parecido").empty() ? 0 : 1;
     }
     const bool pesa = c.voto == "coeficiente" || c.voto == "doble" || c.quorum == "coeficiente" || c.quorum == "doble";
     if (pesa && sinCoeficiente > 0)
@@ -1136,9 +1150,8 @@ json avisos(const Cuenta& c, const EstadoQuorum& q) {
         decir("suma", llenar(traducir("oficio", "Los coeficientes suman %1, no 100. Revisá la planilla."), {json(redondear(suma)).dump()}));
     if (deben > 0 && c.deudor.empty())
         decir("deben", llenar(traducir("oficio", "%1 deben y falta decir si votan: mientras tanto, votan."), {std::to_string(deben)}));
-    if (repetidos > 0)
-        decir("repetidos", llenar(traducir("oficio", "Hay unidades con el mismo dueño (%1): se toman como de una sola persona."),
-                                  {std::to_string(repetidos)}));
+    if (parecidos > 0)
+        decir("repetidos", traducir("oficio", "Hay nombres repetidos en la lista: falta decir si son la misma persona. Mientras tanto, cuentan por separado."));
     if (c.voto == "coeficiente" || c.voto == "doble")
         for (const json& x : c.d["asuntos"])
             if (logico(x, "secreta") && !votado(x)) {
@@ -1287,6 +1300,7 @@ json vista(const json& d, const Momento& m) {
               {"masUno", d[segunda ? "segunda" : "primera"]["masUno"]},
               {"tocaSegunda", tocaSegunda},
               {"mesa", d["mesa"]},
+              {"respaldo", d["respaldo"]},
               {"constituida", d["constituida"]},
               {"cerrada", d["cerrada"]},
               {"avisos", avisos(c, q)},
@@ -1684,7 +1698,6 @@ json asistencia(const json& d, const Momento& m) { // quién estuvo, cómo y a q
 json votaciones(const json& d, const Momento& m) {
     json rs = json::array();
     for (const json& x : d["registros"]) rs.push_back({{"texto", ba::votos::textoFirmado(x)}, {"huella", x["huella"]}});
-    if (rs.empty()) return nullptr;
     const json todo{{"entidad", texto(d["mesa"], "entidad")}, {"tipo", texto(d["mesa"], "tipo")}, {"dia", diaDe(d, m)}, {"votaciones", rs}};
     return {{"nombre", "votaciones-" + diaDe(d, m) + ".json"}, {"texto", todo.dump(1, ' ', false, json::error_handler_t::replace)}};
 }
@@ -1781,7 +1794,7 @@ json acciones() {
             {"reglas", "voto y quorum: persona | unidad | coeficiente | doble; deudor: vota | cuenta (para el quórum, sin votar) | "
                        "fuera; base (de «todos los miembros»): pueden (los que pueden votar) | todos (deban o no); sumas: si | no (decir cuánto sumó "
                        "cada opción en una secreta por coeficiente: con eso se sabe quién votó qué); mayoria; maxPoderes (0 = sin tope); primera y segunda: {hora, porcentaje, masUno, cantidad}"},
-            {"mesa", "entidad, tipo, lugar, convocatoria, preside, secretaria, firmantes (uno por línea), observaciones: van al acta; fecha: AAAA-MM-DD, para la convocatoria"},
+            {"mesa", "entidad, tipo, lugar, convocatoria, preside, secretaria, firmantes (uno por línea), observaciones: van al acta; fecha: AAAA-MM-DD, para la convocatoria; logo: ruta de una imagen, para la constancia del respaldo"},
             {"convocatoria", "segunda: true | false"},
             {"constituir", "deja asentado que hay quórum y a qué hora empezó"},
             {"asunto", "id (para cambiarlo), titulo, texto, notas, tipo: propuesta | eleccion | informe, mayoria, secreta, opciones "
@@ -1789,6 +1802,7 @@ json acciones() {
             {"a_mano", "id, conteo: [{votos, peso}] en el orden de `opciones` (peso solo si se vota por coeficiente), conto: quién contó"},
             {"mover", "id de un asunto, lugares (negativo: antes)"},
             {"tratar", "id del asunto que empieza; dejar: true si el que se estaba tratando queda para después"},
+            {"respaldo", "carpeta, constancia: dónde quedó la carpeta de respaldo que armó el plugin respaldo-acta"},
             {"cadena", "lo manda el programa: si las votaciones guardadas siguen como cerraron"},
             {"votacion", "la manda el programa cuando cierra la urna"},
             {"desempatar", "id, aFavor (o elegido, en una elección), como: quién y por qué regla puede"},

@@ -42,6 +42,9 @@ void planilla() {
     Sesion s("acreditacion");
     CHECK(s("cargar", {{"texto", "Nombre\tUnidad\tCoeficiente\tDebe\nPérez, Juan\t1\t25\tno\nGómez, Eva\t2\t25\tsí\nPEREZ, JUAN\t3\t25\t\nLuz\t4\t25\t"}}),
           "con títulos, en cualquier orden");
+    CHECK(s.v()["privado"]["miembros"][2]["parecido"] == "m1" && s.v()["privado"]["miembros"][2]["titular"] == "" && s.v()["privado"]["avisos"].dump().find("repetidos") != std::string::npos,
+          "dos con el mismo nombre: se pregunta antes de juntarlos");
+    CHECK(s("misma_persona", {{"todos", true}}) && s.v()["privado"]["avisos"].dump().find("repetidos") == std::string::npos, "son el mismo");
     const json ms = s.v()["privado"]["miembros"];
     CHECK(ms.size() == 4 && ms[0]["unidad"] == "1" && ms[1]["debe"] == true && ms[2]["titular"] == "m1", "leída, y Juan es uno solo");
     CHECK(s("llego", {{"id", "m3"}}) && s.v()["porcentaje"] == 50, "Juan llega una vez y suman sus dos unidades");
