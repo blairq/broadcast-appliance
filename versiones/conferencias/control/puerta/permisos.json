@@ -25,9 +25,25 @@
       "id"
     ]
   },
+  "campos": {
+    "padron_cambiar": [
+      "id",
+      "estado",
+      "datos.entradas"
+    ],
+    "padron_acreditar": [
+      "id",
+      "porDonde"
+    ],
+    "padron_anotar": [
+      "nombre",
+      "papel",
+      "canal"
+    ]
+  },
   "dice": {
-    "es": "Ve la lista de inscriptos, anota quién llega y corrige o suma a alguien. Nada más.",
-    "en": "It can see the attendee list, check people in, and add or correct someone. Nothing else."
+    "es": "Ve la lista de inscriptos, anota quién llega y suma a quien no estaba en la lista. No cambia nombres, papeles ni contactos.",
+    "en": "It can see the attendee list, check people in and add someone who was not on it. It cannot change names, roles or contacts."
   },
   "vence": "evento"
 }
