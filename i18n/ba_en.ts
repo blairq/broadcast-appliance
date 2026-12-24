@@ -59743,7 +59743,7 @@ Oakfield</translation>
 <context>
     <name>TorneoLlave</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/TorneoLlave.qml" line="+21"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoLlave.qml" line="+22"/>
         <source>Este torneo no tiene llave: se define por la tabla. Si después de los grupos hay eliminatorias, elegilo en «Preparar».</source>
         <translation>This tournament has no bracket: it is decided by the standings. If there are knockouts after the groups, choose that in &quot;Prepare&quot;.</translation>
     </message>
@@ -59773,7 +59773,27 @@ Oakfield</translation>
         <translation>Show to the audience</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+5"/>
+        <source>Agregar la escena de la llave</source>
+        <translation>Add the bracket scene</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Esta plantilla no la trae. Se agrega una escena «Llave» con el aspecto de «Cómo se ve», y después se muestra desde acá.</source>
+        <translation>This template doesn&apos;t include it. A &quot;Bracket&quot; scene is added with the look from &quot;How it looks&quot;, and then you show it from here.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Llave</source>
+        <translation>Bracket</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Se agregó la escena «Llave». Ya se puede mostrar al público.</source>
+        <translation>The &quot;Bracket&quot; scene was added. You can show it to the audience now.</translation>
+    </message>
+    <message>
+        <location line="+63"/>
         <source>Libre</source>
         <translation>Bye</translation>
     </message>
