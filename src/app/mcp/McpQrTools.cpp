@@ -346,7 +346,9 @@ void McpService::registerQrTools() {
             EnlacesViewModel* e = vmp->enlacesVm();
             if (e == nullptr) return done(ToolResult::error(ba::i18n::traducir("mcp", "no disponible")));
             const QJsonDocument d = QJsonDocument::fromVariant(QVariantMap{{"servicios", e->servicios()},
-                                                                           {"hay_tunel", e->hayTunel()}});
+                                                                           {"hay_tunel", e->hayTunel()},
+                                                                           {"direccion_fija", e->direccionFija()},
+                                                                           {"aviso_tunel", e->avisoTunel()}});
             done(ToolResult().data(json::parse(d.toJson(QJsonDocument::Compact).toStdString(), nullptr, false)));
         };
         core_.addTool(std::move(t));

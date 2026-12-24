@@ -220,7 +220,7 @@ instala en `Web/evento/propio/`. Si esa carpeta no tiene `portada.html`, la vers
 | `portada.html` | Las secciones, vacías y escondidas. Se escribe en la carpeta `Web/` del evento con el título puesto. |
 | `pagina.js` | Con qué se llena cada sección. |
 | `estilo.css` | Lo que hace distinta a esta página. |
-| `tema.css` | Los colores, la letra y la ilustración de la ventana del oficio. Lo escribe `tools/web/temas.py`: no se edita. |
+| `tema.css` | Los colores, la letra, la forma (cuánto se redondea) y la ilustración de la ventana del oficio. Lo escribe `tools/web/temas.py`: no se edita. |
 | `reglas.json` | Qué no se publica y qué pide la clave del enlace. |
 
 Lo que ya está hecho para todas es `assets/web/evento/oficio.css` y `oficio.js`. Una sección es una caja en el HTML:
@@ -245,7 +245,8 @@ Oficio.pagina({
 - `ficha` tiene lo fijo de la página, que se carga una vez: `avisos`, `proximos`, `anteriores`, `enlaces`, `lugar`,
   `auspiciantes`, `fotos` y `colaborar`. Sale de `e.info` (`<evento>/pagina.json`; se escribe con
   `evento_web {"accion": "sitio", "info": {…}}`).
-- `Oficio` también trae `documentos`, `reloj` (cuenta regresiva), `alCalendario` (baja un `.ics`), `copiable` y
+- `Oficio` también trae `documentos`, `reloj` (cuenta regresiva), `alCalendario` (baja un `.ics`; `enlace` lleva a una
+  dirección y `huso` es el de esa hora si no es el del evento), `copiable` y
   `guardado`/`guardar` (lo que cada persona marca queda en su celular).
 - `Oficio.enElMinuto(e, {vivoSeg, videoSeg})` da el enlace de YouTube en el momento en que pasó algo: con el vivo del
   programa cuenta desde que se salió al aire; con un video fijado a mano (la grabación subida), desde que se empezó a grabar.
@@ -272,12 +273,23 @@ sacó y un SVG queda como PNG. El archivo es `<nombre>-<huella>.<ext>` y reempla
 - `ocultar`: rutas que no se publican nunca (`*` es cada elemento de una lista).
 - `con_clave`: claves de arriba del estado que solo ve quien entra con el enlace completo (`/#k=…`), el mismo del QR.
   La página las pide en `/api/v1/evento/reservado`; los documentos reservados tampoco se bajan sin la clave.
+  También puede ser una parte del oficio, con su ruta: `"oficio.datos.listas.*.items.*.proximo"`.
 
 Un documento que el evento tiene como público pero el oficio no (las láminas de un orador que no dio permiso) se
 nombra en `oficio.datos.sinPublicar: [id]`: sale de la lista y la sala no lo entrega. Esa clave no se publica.
 
-Si las reglas tienen `con_clave`, el servicio `web` de `Studio.enlaces.servicios` da el enlace con `#k=`; mientras la
-sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre.
+Si las reglas tienen claves enteras en `con_clave`, el servicio `web` de `Studio.enlaces.servicios` da el enlace con
+`#k=`; mientras la sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre. Si son todas partes del
+oficio, la página es pública: `local` y `remoto` van sin clave, `conClaveLocal` y `conClaveRemoto` la llevan, y el estado
+trae `e.parteConClave` en lugar de `e.conClave`.
+
+### Cuánto dura el enlace
+
+La página se ve mientras el programa está abierto; para después, se guarda en una carpeta (más abajo). Desde afuera,
+además, sin una dirección propia el enlace es provisorio: `Studio.enlaces.provisorio` lo dice, `avisoTunel` explica por
+qué (sin cuenta se corta a los 60 minutos; con cuenta y sin dominio elegido cambia al reconectar) y `direccionFija` dice,
+también con el acceso apagado, si ya hay una que es siempre la misma. Se elige en Configuración → Acceso remoto. Un panel
+que da el enlace para una invitación o para imprimir muestra ese aviso.
 
 La página sabe cómo está con `e.conClave` y `e.abierta`. `[data-sin-clave]` se ve solo cuando falta la clave y
 `[data-clave-mal]` cuando la que vino no sirve. Con `<html data-todo-con-clave>`, sin la clave no se ve nada más.

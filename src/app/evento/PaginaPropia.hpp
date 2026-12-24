@@ -18,6 +18,11 @@
 //   con_clave   sale solo para quien abrió el enlace con la clave (los acuerdos de una reunión):
 //               la sala lo da en /api/v1/evento/reservado, y sin la clave no dice nada
 //
+// En con_clave va la clave de arriba entera («documentos») o una parte del oficio, con su ruta
+// («oficio.datos.partidos.*.arbitro»). Con claves enteras el enlace que se manda es el que lleva la
+// clave. Si todo lo reservado son partes del oficio, la página es pública: su enlace va pelado y el
+// de la clave, aparte, suma esas partes (la sala lo dice con `parteConClave`, no con `conClave`).
+//
 // LA FICHA. Lo fijo de la página (el lugar, los avisos, las próximas fechas, los oradores…) se
 // guarda en <evento>/pagina.json. No va en Web/ porque esa carpeta se sirve entera.
 // ============================================================================
@@ -41,11 +46,15 @@ bool hayPaginaPropia();
 nlohmann::json reglasPropias(std::string* error = nullptr);
 /// ¿La página de esta versión muestra algo solo con la clave del enlace? (se lee una vez)
 bool reservaConClave();
+/// ¿La página es pública y el enlace con clave le suma una parte del oficio?
+bool sumaConClave();
 
 /// El estado partido en lo que ve cualquiera y lo que pide la clave.
 struct Recorte {
     nlohmann::json publico = nlohmann::json::object();
-    nlohmann::json reservado = nlohmann::json::object(); ///< vacío = no hay nada con clave
+    /// Con la clave, el valor entero de cada clave de arriba (pisa al público). Vacío = nada con clave.
+    nlohmann::json reservado = nlohmann::json::object();
+    bool parte = false; ///< lo reservado son solo partes del oficio: sin la clave la página vale igual
 };
 /// `privada`: este evento es solo para quien recibió el enlace (un casamiento, una despedida; la
 /// persona lo elige, sitio.json → privada). Con clave va TODO menos lo técnico, así un dato nuevo
