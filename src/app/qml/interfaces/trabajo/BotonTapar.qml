@@ -1,5 +1,6 @@
 // «Tapar la clase»: negro y sin sonido, ya. Se distingue de los demás botones aunque no esté puesto, porque
-// se busca con apuro. Lo mismo hacen Ctrl+T y F9 (Maestros.qml).
+// se busca con apuro. Ctrl+T y F9 solo tapan (Maestros.qml). Tocarlo de nuevo destapa, pero no en el segundo
+// y medio siguiente: dos toques apurados o Enter sostenido no destapan lo que se quiso tapar.
 import QtQuick
 import BA
 
@@ -15,8 +16,8 @@ Rectangle {
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: texto.text
-    Accessible.onPressAction: ventana.tapar()
-    Keys.onReturnPressed: ventana.tapar()
+    Accessible.onPressAction: ventana.tocarTapar()
+    Keys.onReturnPressed: (e) => { if (!e.isAutoRepeat) ventana.tocarTapar() }
     Column {
         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 10; rightMargin: 10 }
         spacing: 1
@@ -34,5 +35,5 @@ Rectangle {
             font { family: Theme.font; pixelSize: 12 }
         }
     }
-    MouseArea { id: raton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.ventana.tapar() }
+    MouseArea { id: raton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.ventana.tocarTapar() }
 }

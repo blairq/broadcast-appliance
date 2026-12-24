@@ -50,7 +50,8 @@ Guiada {
         const o = Studio.oficio, v = o && o.vista ? o.vista.privado || ({}) : ({}), viene = v.viene || null
         if (!v.orden || v.orden.length === 0) return null
         if (v.silencio === true) return { texto: qsTr("En silencio"), icono: "", activo: false }
-        const volver = v.actual && v.actual.parte ? { texto: qsTr("Anterior"), hace: () => o.hacer("anterior", {}) } : null
+        // También con la pantalla limpia entre dos cantos: vuelve a la última estrofa del que terminó.
+        const volver = v.atras === true ? { texto: qsTr("Anterior"), hace: () => o.hacer("anterior", {}) } : null
         if (!viene || viene.que === "fin") return { texto: qsTr("Ir a «Terminar»"), icono: "→", anterior: volver, hace: () => irA("6") }
         return { texto: viene.que === "limpiar" ? qsTr("Sacar la letra") : viene.noSale ? qsTr("Tapar y seguir: %1").arg(viene.titulo) : viene.otro ? qsTr("Sigue: %1").arg(viene.titulo) : qsTr("Sigue la letra"),
                  icono: viene.que === "limpiar" ? "" : "→", anterior: volver, hace: () => o.hacer("siguiente", {}) }

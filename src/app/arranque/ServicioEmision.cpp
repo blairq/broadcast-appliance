@@ -470,6 +470,9 @@ std::string ServicioEmision::guardarDestino(const nlohmann::json& d, std::string
 
 std::string ServicioEmision::aplicarReplay() {
     const int s = rt_.cfg_.replaySegundos;
+    if (s > 0)
+        if (const std::string no = rt_.reglasAire().noGraba(true); !no.empty())
+            return ba::i18n::llenar(ba::i18n::traducir("salidas", "Repetición: %1"), {no});
     if (!rt_.motorPropio().setReplay(s, rt_.cfg_.rec.directory + "/repeticiones", rt_.cfg_.encoder))
         return ba::i18n::llenar(ba::i18n::traducir("salidas", "Repetición: %1"), {rt_.motorPropio().lastError()});
     return s > 0 ? ba::i18n::llenar(ba::i18n::traducir("salidas", "Repetición: guarda los últimos %1 s."), {std::to_string(s)})

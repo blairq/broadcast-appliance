@@ -34,6 +34,10 @@ std::string hacer(const Oficio& o, json& d, const std::string& accion, const jso
     } catch (const json::exception&) {
         // Un campo con otro tipo que el esperado (lo mandó el asistente, o el archivo está tocado).
         e = ba::i18n::traducir("oficio", "Los datos no tienen la forma que pide esa acción.");
+    } catch (const std::exception&) {
+        // Cualquier otro tropiezo de un oficio (un número fuera de rango, un texto que no se
+        // entiende): se niega la acción y los datos quedan como estaban; el programa sigue.
+        e = ba::i18n::traducir("oficio", "Los datos no tienen la forma que pide esa acción.");
     }
     if (e.empty()) d = std::move(copia);
     return e;

@@ -97,10 +97,30 @@ def test_cada_local_toma_lo_suyo(planilla):
     hoja = 'Producto,Precio,Local\nAgua,900,\nCafé,3200,Centro\nCafé,3000,\nTé,2000,"Palermo, Núñez"\n'
     assert precios(planilla.leer(hoja, "centro")) == {("", "Agua"): "900", ("", "Café"): "3200"}
     assert precios(planilla.leer(hoja, "NUÑEZ")) == {("", "Agua"): "900", ("", "Café"): "3000", ("", "Té"): "2000"}
-    assert planilla.leer(hoja)["locales"] == ["Centro", "Palermo", "Núñez"]
+    assert planilla.leer(hoja, "Centro")["locales"] == ["Centro", "Palermo", "Núñez"]
     with pytest.raises(planilla.NoSePudo) as e:
         planilla.leer("Producto,Precio,Local\nTé,2000,Centro\n", "Otro")
     assert e.value.codigo == "local"
+
+
+@pytest.mark.parametrize("local", ["", "Sentro"])
+def test_un_local_sin_elegir_o_mal_escrito_se_dice(planilla, local):
+    """Revisión adversarial, punto 18: antes tomaba callado solo los renglones generales."""
+    with pytest.raises(planilla.NoSePudo) as e:
+        planilla.leer('Producto,Precio,Local\nAgua,900,\nCafé,3200,Centro\n', local)
+    assert e.value.codigo == "local" and e.value.locales == ["Centro"]
+
+
+def test_lo_que_pasaba_callado(planilla):
+    """Revisión adversarial, punto 18: encabezados con símbolos, dos columnas de precio, repetidos y lo que no es un precio."""
+    assert precios(planilla.leer("Producto,Precio ($)\nTé,2000\n")) == {("", "Té"): "2000"}
+    assert precios(planilla.leer("Producto,Valor,Precio\nTé,1000,3200\n")) == {("", "Té"): "3200"}
+    leida = planilla.leer("Producto,Precio\nTé,2000\nTé,2100\nMate,18:00\nPan,1/3/2026\nAgua,0\nSoda,-500\nJugo,$ 0,00\nTorta,\n")
+    assert precios(leida) == {("", "Té"): "2100"}
+    assert leida["dudosos"] == [{"producto": "Té", "motivo": "repetido"}]
+    assert leida["sinTomar"] == ["Mate", "Pan", "Agua", "Soda", "Jugo", "Torta"]
+    # Un precio de verdad con ceros sigue siendo un precio.
+    assert precios(planilla.leer("Producto,Precio\nTé,$ 1.000\nCafé,\"0,50\"\n")) == {("", "Té"): "$ 1.000", ("", "Café"): "0,50"}
 
 
 @pytest.fixture

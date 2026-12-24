@@ -198,6 +198,7 @@ void sinProcesos() {
     rep.carpeta = "/tmp/r";
     rep.guardarSeq = 3;
     rep.guardarEn = "/tmp/r/clip.mkv";
+    rep.descartarSeq = 2;
     p.repeticion = rep;
     ba::emisor::PedidoLimpio lim;
     ba::motor::Transmision::Config lt;
@@ -213,6 +214,7 @@ void sinProcesos() {
     CHECK(q.pistas == std::vector<int>({2, 4}) && q.remux == "mp4", "las pistas y el remux");
     CHECK(q.extras.size() == 1 && q.limpio && q.limpio->transmision && q.repeticion && q.repeticion->guardarSeq == 3,
           "destinos, señal limpia y repetición");
+    CHECK(q.repeticion->descartarSeq == 2, "el descarte de la repetición (se tapó algo) viaja");
     // Pistas fuera de 2-6 y un remux que no es mp4/mov no pasan.
     const ba::emisor::Pedido mal = ba::emisor::pedidoDe(json{{"pistas", {1, 2, 7, 2}}, {"remux", "avi"}});
     CHECK(mal.pistas == std::vector<int>({2}) && mal.remux.empty(), "pistas y remux saneados");

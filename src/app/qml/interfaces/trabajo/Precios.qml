@@ -167,6 +167,14 @@ BloqueCartelera {
                 text: raiz.prueba ? qsTr("Quedan igual: %1.").arg(Array.from(raiz.prueba.sinCambiar).map(x => x.nombre).join(", ")) : ""
                 color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
             }
+            Text { // los que ya tenían un precio para más adelante: con un cambio para ya lo conservan; uno programado lo reemplaza
+                readonly property var prog: raiz.prueba && raiz.prueba.programados ? Array.from(raiz.prueba.programados) : []
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                visible: prog.length > 0
+                text: !visible ? "" : (raiz.prueba.pedido.dia ? qsTr("Reemplaza el precio que ya tenían programado: %1.") : qsTr("Conservan el precio que tienen programado: %1."))
+                      .arg(prog.map(x => x.nombre + " (" + x.precio + ", " + Qt.formatDateTime(new Date(x.desdeMs), "dd/MM HH:mm") + ")").join(", "))
+                color: Theme.text; font { family: Theme.font; pixelSize: 14 }
+            }
             RowLayout {
                 spacing: 10
                 GlassButton { implicitHeight: 44; letra: 15; active: true; text: qsTr("Cambiarlos"); onClicked: raiz.hacer("ajustar_confirmar") }
@@ -340,6 +348,13 @@ BloqueCartelera {
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
                text: qsTr("Aparece y se va sola a esa hora en cada tele. Sin horas, se ve todo el día. La carta del cliente las muestra todas.") }
         CheckBox { id: guardada; text: qsTr("Guardarla sin mostrarla, para terminar de armarla"); font { family: Theme.font; pixelSize: 15 } }
+        // Las teles que muestran solo esta lista quedan sin ninguna (no pasan a mostrar todas): se dice antes de quitarla.
+        Text {
+            readonly property var solas: hojaLista.lista && raiz.v ? Array.from(raiz.v.pantallas).filter(p => p.muestra === "listas" && p.listas.length === 1 && p.listas[0] === hojaLista.lista.id).map(p => p.nombre) : []
+            visible: solas.length > 0
+            Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.live; font { family: Theme.font; pixelSize: 14 }
+            text: visible ? qsTr("Si la quitás, estas teles se quedan sin nada que mostrar: %1.").arg(solas.join(", ")) : ""
+        }
         GlassButton { visible: hojaLista.lista !== null; text: qsTr("Quitar esta lista y sus productos"); onClicked: { raiz.hacer("quitar", { id: hojaLista.lista.id }); hojaLista.close() } }
     }
     HojaCartelera {
@@ -439,7 +454,13 @@ BloqueCartelera {
             }
         }
         Parrafo { text: hojaDistintos.p.nuevos > 0 ? qsTr("Productos que están en la planilla y acá no: %1.").arg(hojaDistintos.p.nuevos) : "" }
-        Parrafo { text: hojaDistintos.p.sacados && hojaDistintos.p.sacados.length ? qsTr("Se sacaron de la planilla y acá siguen: %1.").arg(Array.from(hojaDistintos.p.sacados).join(", ")) : "" }
-        Parrafo { text: hojaDistintos.p.sinTomar && hojaDistintos.p.sinTomar.length ? qsTr("No se entiende el precio, así que no se tomaron: %1.").arg(Array.from(hojaDistintos.p.sinTomar).join(", ")) : "" }
+        // Más de tres que se van de la carta de una vez suele ser una fórmula rota o la hoja equivocada: «Tomar todo» no
+        // los saca; se sacan aparte, después de leer los nombres.
+        readonly property int sacados: p.sacados ? p.sacados.length : 0
+        Parrafo { text: hojaDistintos.sacados === 0 ? "" : hojaDistintos.sacados <= 3 ? qsTr("Se sacaron de la planilla y acá siguen: %1. «Tomar todo» los saca de la carta.").arg(Array.from(hojaDistintos.p.sacados).join(", "))
+                        : qsTr("Se sacaron de la planilla y acá siguen: %1. Son muchos para sacarlos de una vez: «Tomar todo» cambia los precios y los deja. Si de verdad ya no van, sacalos acá abajo.").arg(Array.from(hojaDistintos.p.sacados).join(", ")) }
+        GlassButton { visible: hojaDistintos.sacados > 3; implicitHeight: 40; letra: 14; text: qsTr("Sacar estos %1 de la carta").arg(hojaDistintos.sacados); onClicked: { raiz.hacer("planilla_tomar", { sacar: true }); hojaDistintos.close() } }
+        Parrafo { text: hojaDistintos.p.sinTomar && hojaDistintos.p.sinTomar.length ? qsTr("Sin un precio que se entienda (vacío, «Consultar», una cuenta rota, una hora o un cero): quedan acá como están. %1.").arg(Array.from(hojaDistintos.p.sinTomar).join(", ")) : "" }
+        Parrafo { text: hojaDistintos.p.dudosos && hojaDistintos.p.dudosos.length ? qsTr("Están más de una vez en la planilla; se tomó el de más abajo: %1.").arg(Array.from(hojaDistintos.p.dudosos).map(x => x.producto).join(", ")) : "" }
     }
 }

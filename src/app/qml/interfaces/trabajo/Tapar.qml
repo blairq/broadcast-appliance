@@ -2,6 +2,9 @@
 // mira sin mostrársela a nadie y se marca arriba de la imagen; queda un rectángulo liso, para los de afuera y para
 // la grabación. Es liso y no borroso a propósito: de un borroso a veces se puede leer lo que había. Para lo
 // urgente, un botón esconde la pantalla compartida en todas las escenas.
+// El programa suma, escondidas, las pantallas de los invitados que todavía no compartieron nada (arranque/Invitados.cpp):
+// que haya alguna escondida no quiere decir que esté todo tapado. El botón mira las que se ven, y al volver a
+// mostrar devuelve solo las que escondió él.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -17,7 +20,12 @@ Bloque {
     property var todo: []
     readonly property var tapados: todo.filter(f => capas.esMia(f))
     readonly property var compartidas: todo.filter(f => capas.esCompartida(f))
-    readonly property var escondidas: compartidas.filter(f => !f.shown)
+    /// Las que se ven en alguna escena ahora: lo que el botón de urgencia tiene que tapar.
+    readonly property var visibles: compartidas.filter(f => f.shown)
+    /// Las que escondió el botón («escena|nombre»), para devolver esas y no las que el programa tenía escondidas.
+    property var porElBoton: []
+    function clave(f) { return f.escena + "|" + f.name }
+    readonly property var escondidas: compartidas.filter(f => !f.shown && porElBoton.includes(clave(f)))
     /// La que se está tapando. De entrada, la de la pantalla compartida: es donde aparece lo que no se esperaba.
     property string escena: ""
     readonly property var conf: Studio.conference
@@ -40,7 +48,12 @@ Bloque {
     function mirar() { if (visible && !capas.ocupado && !capas.turnoDeOtra && escena !== "") Studio.sources.scene = escena }
     function elegir(e) { escena = e; mirar() }
     onVisibleChanged: if (visible) releer(); else if (!capas.ocupado && !capas.turnoDeOtra) Studio.sources.scene = Studio.currentScene
-    Component.onCompleted: { color = String(Studio.uiValor("ourmeet.tapado", "gris")); releer() }
+    Component.onCompleted: {
+        color = String(Studio.uiValor("ourmeet.tapado", "gris"))
+        try { porElBoton = JSON.parse(String(Studio.uiValor("ourmeet.escondidas", "[]"))) } catch (e) { porElBoton = [] }
+        releer()
+    }
+    function recordar(l) { porElBoton = l; Studio.uiGuardar("ourmeet.escondidas", JSON.stringify(l)) }
     Connections { target: Studio.escenas; ignoreUnknownSignals: true; function onListaCambio() { releyendo.restart() } }
 
     function tapar(x, y, ancho, alto) {
@@ -53,10 +66,13 @@ Bloque {
             releyendo.restart()
         })
     }
-    /// Lo urgente: sale de la imagen en todas las escenas, sin elegir nada ni cambiar lo que se está mostrando.
+    /// Lo urgente: toda pantalla compartida que se vea sale de la imagen, en todas las escenas, sin elegir nada ni
+    /// cambiar lo que se está mostrando. `si` false: vuelven solo las que escondió este botón.
     function esconder(si) {
-        const l = compartidas.filter(f => f.shown === si)
+        const l = si ? visibles : escondidas
         for (const f of l) capas.en(f.escena, () => Studio.sources.setVisible(f.name, !si))
+        const claves = l.map(clave)
+        recordar(si ? porElBoton.concat(claves.filter(k => !porElBoton.includes(k))) : porElBoton.filter(k => !claves.includes(k)))
         todo = todo.map(f => l.includes(f) ? Object.assign({}, f, { shown: !si }) : f)
         releyendo.restart()
     }
@@ -73,15 +89,17 @@ Bloque {
         spacing: 10
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
-            text: raiz.escondidas.length > 0 ? qsTr("La pantalla compartida no se ve en ninguna escena.") : qsTr("¿Se está viendo algo que no tenía que verse?")
+            text: raiz.visibles.length === 0 ? qsTr("La pantalla compartida no se ve en ninguna escena.") : qsTr("¿Se está viendo algo que no tenía que verse?")
             color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
         }
+        // Mientras se vea alguna, el botón tapa, de un toque y sin preguntar: es lo urgente.
         GlassButton {
             objectName: "tapar:todo"
-            active: raiz.escondidas.length === 0; activeColor: Theme.live
+            visible: raiz.visibles.length > 0 || raiz.escondidas.length > 0
+            active: raiz.visibles.length > 0; activeColor: Theme.live
             enabled: !capas.ocupado
-            text: raiz.escondidas.length > 0 ? qsTr("Volver a mostrarla") : qsTr("Tapar toda la pantalla compartida")
-            onClicked: raiz.escondidas.length > 0 ? raiz.preguntar(qsTr("¿Volver a mostrar la pantalla compartida?"), qsTr("Mostrarla"), () => raiz.esconder(false)) : raiz.esconder(true)
+            text: raiz.visibles.length > 0 ? qsTr("Tapar toda la pantalla compartida") : qsTr("Volver a mostrarla")
+            onClicked: raiz.visibles.length > 0 ? raiz.esconder(true) : raiz.preguntar(qsTr("¿Volver a mostrar la pantalla compartida?"), qsTr("Mostrarla"), () => raiz.esconder(false))
         }
     }
 

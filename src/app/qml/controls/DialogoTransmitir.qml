@@ -30,6 +30,8 @@ Popup {
     readonly property string falta: datos.falta || ""
     /// Lo mismo para «Grabar también». Con algo ya grabándose no hace falta.
     readonly property string faltaGrabar: datos.faltaGrabar || ""
+    // Sin eso no se graba: tampoco se muestra tildado.
+    onFaltaGrabarChanged: grabar.checked = datos.grabar === true && faltaGrabar === ""
     /// La escena de espera del oficio (con su cuenta regresiva, su música), en lugar de la placa.
     readonly property string escenaEspera: Array.from(Studio.escenas.nombres).includes(datos.escenaEspera) ? datos.escenaEspera : ""
     /// Mientras se espera con esa escena: adónde volver y qué micrófonos cerró esta ventana.
@@ -83,8 +85,10 @@ Popup {
                       en: escenaEspera, puesta: Studio.currentScene === escenaEspera }
         if (Studio.currentScene !== escenaEspera) Studio.escenas.takeScene(escenaEspera)
     }
-    /// Salir de la escena de espera por otro camino (la tecla, el asistente, el teléfono) también es
-    /// empezar: si no, el programa arranca mudo.
+    /// Salir de la escena de espera por otro camino (la tecla, el asistente, el teléfono, «Pausa»)
+    /// NO abre los micrófonos que cerró la espera: puede ser otra escena que tampoco debe oírse
+    /// (la pausa), y abrirlos solos dejaba oír lo de antes de empezar. Siguen cerrados hasta
+    /// «Empezar de verdad», y se avisa.
     readonly property string alAire: Studio.currentScene
     onAlAireChanged: Qt.callLater(mirarEspera)
     function mirarEspera() {
@@ -92,10 +96,10 @@ Popup {
         if (Studio.currentScene === esperando.en) { esperando.puesta = true; return }
         // Todavía no llegó a ponerse, o le cambiaron el nombre: se sigue esperando.
         if (!esperando.puesta || !Array.from(Studio.escenas.nombres).includes(esperando.en)) return
-        const habia = esperando.cerrados.length > 0
-        abrirMicros()
-        esperando = null
-        if (habia) Studio.notify(qsTr("Empezó de verdad: los micrófonos que cerró la espera están abiertos."), "ok")
+        if (esperando.cerrados.length === 0) { esperando = null; return }
+        if (esperando.fuera) return
+        esperando = Object.assign({}, esperando, { fuera: true })
+        Studio.notify(qsTr("Se cambió de escena durante la espera: los micrófonos que cerró siguen cerrados. Se abren con «Empezar de verdad»."), "warning")
     }
     function abrirMicros() { if (esperando) for (const n of esperando.cerrados) Studio.mixer.setMuted(n, false) }
     /// «Empezar de verdad»: se va la placa, o vuelve la escena de antes con los micrófonos abiertos.
@@ -167,7 +171,7 @@ Popup {
         espera.checked = datos.conEspera !== false
         textoEspera.text = datos.espera || qsTr("Ya empezamos")
         calla.checked = callaVivo.checked = datos.calla === true
-        grabar.checked = datos.grabar === true
+        grabar.checked = datos.grabar === true && faltaGrabar === ""
         vivos.revisarUi() // quién ve cada vivo y cuál ya terminó
     }
 
@@ -192,6 +196,7 @@ Popup {
                     Layout.fillWidth: true; elide: Text.ElideRight
                     text: !dlg.enVivo ? qsTr("Salir en vivo")
                           : dlg.conPlaca ? qsTr("En vivo, con la placa puesta")
+                          : dlg.esperando && dlg.esperando.fuera ? qsTr("En vivo, con los micrófonos de la espera cerrados")
                           : dlg.esperando ? qsTr("En vivo, con la escena de espera")
                           : qsTr("En vivo hace %1").arg(Theme.cronometro(Studio.aire.enVivoDesdeMs, Reloj.ahora))
                     color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.DemiBold }
@@ -321,6 +326,7 @@ Popup {
                 spacing: 8
                 Nota {
                     text: dlg.placaPorque !== "" ? dlg.placaPorque
+                          : dlg.esperando && dlg.esperando.fuera ? qsTr("Los micrófonos que cerró la espera siguen cerrados. Cuando esté todo listo, empezá de verdad.")
                           : dlg.esperando ? qsTr("El público ve la escena de espera, con unos segundos de atraso. Cuando esté todo listo, empezá de verdad.")
                           : dlg.conPlaca ? qsTr("El público ve la placa, con unos segundos de atraso. Cuando esté todo listo, empezá de verdad.")
                                        : qsTr("Si algo se pone amarillo, no cortes: vuelve a conectar solo.")

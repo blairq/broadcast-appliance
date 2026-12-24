@@ -173,6 +173,42 @@ Bloque {
                 }
             }
         }
+        // Quién miró a distancia: la inscripción por la página no lo sabe (en un webinar, nadie pasa por la
+        // puerta), así que lo marca quien organiza.
+        ColumnLayout {
+            id: aDistancia
+            visible: raiz.grupos.includes("distancia")
+            readonly property var pueden: raiz.gente.filter(p => p.estado !== "llego" && p.estado !== "se_fue")
+            readonly property var porLaPagina: pueden.filter(p => (p.datos || {}).inscripcion === "web" && p.canal !== "online")
+            function marcar(p, si) { Studio.evento.padronVm.cambiarAsistente(p.id, { canal: si ? "online" : "sin_definir" }) }
+            Layout.fillWidth: true
+            spacing: 6
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                text: aDistancia.pueden.length > 0 ? qsTr("Marcá quién lo miró a distancia: la inscripción por la página no lo sabe.") : qsTr("No hay nadie en la lista que no haya entrado por la puerta.")
+                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+            }
+            GlassButton {
+                visible: aDistancia.porLaPagina.length > 0
+                compact: true
+                text: qsTr("Los inscriptos por la página que no entraron (%1)").arg(aDistancia.porLaPagina.length)
+                onClicked: { for (const p of aDistancia.porLaPagina) aDistancia.marcar(p, true) }
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: aDistancia.pueden
+                    delegate: GlassButton {
+                        required property var modelData
+                        compact: true; text: modelData.nombre
+                        active: modelData.canal === "online"; activeColor: Theme.destacado
+                        Accessible.name: active ? qsTr("%1, lo miró a distancia").arg(modelData.nombre) : modelData.nombre
+                        onClicked: aDistancia.marcar(modelData, !active)
+                    }
+                }
+            }
+        }
         Repeater {
             model: [{ k: "evento", t: qsTr("Nombre del evento") }, { k: "detalle", t: qsTr("Un renglón más: horas o modalidad") },
                     { k: "firma", t: qsTr("Quién firma los certificados") }, { k: "cargo", t: qsTr("Su cargo") }]

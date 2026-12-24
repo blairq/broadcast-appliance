@@ -40,9 +40,12 @@ Item {
     }
     FolderDialog { id: elegirCarpeta; title: qsTr("La carpeta con los cantos"); onAccepted: pc.hacer("traer", { carpeta: pc.rutas.ruta(selectedFolder), sinDeshacer: true }) }
     function sinTildes(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
-    function abrirCanto(c, clase) {
+    /// `it`: el canto como está en el orden de hoy, si se abrió desde ahí (lo de hoy se elige aparte).
+    function abrirCanto(c, clase, it) {
         error = ""
-        ficha = { que: "canto", id: c ? c.id : "", clase: c ? c.clase || "canto" : clase || "canto" }
+        if (oficio) oficio.hacer("muestra", { sinDeshacer: true })
+        ficha = { que: "canto", id: c ? c.id : "", clase: c ? c.clase || "canto" : clase || "canto", item: it ? it.id : "" }
+        cNoSale.checked = it ? it.noSale === true : false
         cCita.text = c ? c.cita || "" : ""; cSoloSala.checked = c ? c.soloSala === true : false
         cTitulo.text = c ? c.titulo : buscar.text; cAutor.text = c ? c.autor : ""; cLicencia.text = c ? c.licencia : ""
         cLetra.text = c ? c.letra : ""; cEstribillo.checked = c ? c.estribilloSiempre : true; cPublicar.checked = c ? c.publicarLetra : false
@@ -61,7 +64,16 @@ Item {
         const d = { titulo: cTitulo.text.trim(), autor: cAutor.text.trim(), licencia: cLicencia.text.trim(), letra: cLetra.text,
                     estribilloSiempre: cEstribillo.checked, publicarLetra: cPublicar.checked, soloSala: cSoloSala.checked, clase: ficha.clase, cita: cCita.text.trim(), agregar: sumar }
         if (ficha.id) d.id = ficha.id
+        // Que hoy no se transmita es de esta celebración, no del canto guardado.
+        const it = ficha.item ? orden.find(x => x.id === ficha.item) : null
+        if (it && (it.noSale === true) !== cNoSale.checked && !hacer("cambiar", { id: it.id, noSale: cNoSale.checked })) return
         if (hacer("ponerCanto", d)) { ficha = null; buscar.clear() }
+    }
+    /// El canto que se abrió está en pantalla ahora: corregirlo cambia lo que se ve.
+    readonly property bool cantoEnPantalla: {
+        if (!ficha || ficha.que !== "canto" || !ficha.id || !vista.actual || vista.visible !== true) return false
+        const it = orden.find(x => x.id === vista.actual.item)
+        return !!it && it.canto === ficha.id
     }
     function guardarItem() {
         const d = { titulo: iTitulo.text.trim(), quieto: iQuieto.checked, noSale: iNoSale.checked }
@@ -113,6 +125,15 @@ Item {
                 GlassButton { text: qsTr("Traer cantos"); onClicked: elegirCarpeta.open() }
                 GlassButton { text: qsTr("Lo que se cantó"); visible: pc.biblioteca.some(c => (c.cantado || []).length > 0); onClicked: pc.sacarArchivo("cantado") }
             }
+            // Qué cuenta para el informe del permiso, y cómo dejar afuera un ensayo.
+            CheckBox {
+                Layout.fillWidth: true
+                text: qsTr("Ahora es un ensayo")
+                checked: pc.vista.ensayo === true
+                onToggled: pc.hacer("ensayo", { si: checked, sinDeshacer: true })
+            }
+            Rotulo { text: pc.vista.ensayo === true ? qsTr("Lo que se muestre no cuenta para «Lo que se cantó». Destildalo antes de la celebración.")
+                                                    : qsTr("«Lo que se cantó» anota cada canto que se muestra, en la sala o en las casas. Para probar las letras sin que cuente, tildá «Ahora es un ensayo».") }
             // Lo que se encontró en la carpeta, antes de guardar nada.
             Rectangle {
                 visible: pc.trae !== null
@@ -246,8 +267,9 @@ Item {
                                       onClicked: pc.hacer("mover", { id: fila.modelData.id, antes: fila.index + 2 < pc.orden.length ? pc.orden[fila.index + 2].id : "" }) }
                         GlassButton { compact: true; text: qsTr("Editar")
                                       onClicked: {
-                                          const c = fila.modelData.tipo === "canto" ? pc.biblioteca.find(x => x.id === fila.modelData.canto) : null
-                                          if (c) pc.abrirCanto(c); else pc.abrirItem(fila.modelData, fila.modelData.tipo)
+                                          // Un canto que vino de otra computadora no está guardado acá: se edita lo de hoy.
+                                          const c = fila.modelData.tipo === "canto" && fila.modelData.canto ? pc.biblioteca.find(x => x.id === fila.modelData.canto) : null
+                                          if (c) pc.abrirCanto(c, undefined, fila.modelData); else pc.abrirItem(fila.modelData, fila.modelData.tipo)
                                       } }
                         GlassButton { compact: true; text: "✕"; Accessible.name: qsTr("Quitar de hoy"); onClicked: pc.hacer("quitar", { id: fila.modelData.id }) }
                     }
@@ -276,8 +298,40 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 3
             Subtitulo { text: hojaCanto.esTexto ? qsTr("El texto") : qsTr("La letra") }
-            Rotulo { visible: !hojaCanto.esTexto; text: qsTr("Pegala entera, con un renglón vacío entre estrofas. Escribí «Estribillo:» arriba del estribillo.") }
+            Rotulo { visible: !hojaCanto.esTexto; text: qsTr("Pegala entera, con un renglón vacío entre estrofas. Escribí «Estribillo:» arriba del estribillo; donde se repite, alcanza con «Estribillo» solo.") }
             Parrafo { id: cLetra }
+            GlassButton {
+                text: pc.vista.muestra ? qsTr("Cerrar cómo queda") : qsTr("Ver cómo queda en pantalla")
+                enabled: cLetra.text.trim() !== ""
+                onClicked: pc.vista.muestra ? pc.hacer("muestra", { sinDeshacer: true })
+                                            : pc.hacer("muestra", { letra: cLetra.text, estribilloSiempre: cEstribillo.checked, clase: pc.ficha.clase, sinDeshacer: true })
+            }
+            // Cómo se corta la letra, pantalla por pantalla, antes de guardarla.
+            ListView {
+                id: muestra
+                visible: !!pc.vista.muestra
+                Layout.fillWidth: true; Layout.preferredHeight: 220
+                clip: true; spacing: 4; boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar { }
+                model: pc.vista.muestra || []
+                delegate: Rectangle {
+                    id: lamina
+                    required property var modelData
+                    required property int index
+                    width: muestra.width; height: cuerpoLamina.implicitHeight + 12; radius: Theme.redondeo(8)
+                    color: Theme.velo(0.06)
+                    Column {
+                        id: cuerpoLamina
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6; leftMargin: 10 }
+                        Text {
+                            text: (lamina.index + 1) + ". " + (lamina.modelData.clase === "estribillo" ? qsTr("Estribillo") : lamina.modelData.clase === "puente" ? qsTr("Puente")
+                                  : lamina.modelData.clase === "precoro" ? qsTr("Pre-estribillo") : lamina.modelData.clase === "estrofa" ? qsTr("Estrofa %1").arg(lamina.modelData.numero || lamina.modelData.estrofa) : "")
+                            color: Theme.textDim; font { family: Theme.font; pixelSize: 12; weight: Font.Bold }
+                        }
+                        Text { width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: lamina.modelData.texto; color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
+                    }
+                }
+            }
         }
         ColumnLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 2
@@ -294,6 +348,9 @@ Item {
             CheckBox { id: cPublicar; enabled: !cSoloSala.checked; Layout.fillWidth: true; text: hojaCanto.esTexto ? qsTr("Mostrar el texto en la página") : qsTr("Mostrar la letra en la página") }
             CheckBox { id: cSoloSala; onCheckedChanged: if (checked) cPublicar.checked = false; Layout.fillWidth: true; text: hojaCanto.esTexto ? qsTr("El texto se ve solo en la sala, no en la transmisión ni en la página") : qsTr("La letra se ve solo en la sala, no en la transmisión ni en la página") }
             Rotulo { text: qsTr("Mostrala en la página solo si el canto no tiene dueño o tienen permiso. Sin tildar, en la página sale el título.") }
+            CheckBox { id: cNoSale; visible: !!pc.ficha && !!pc.ficha.item; Layout.fillWidth: true; text: qsTr("Hoy no se transmite") }
+            Rotulo { visible: cNoSale.visible && cNoSale.checked; text: qsTr("Solo en esta celebración: al llegar se tapan la imagen y el sonido para las casas, y en la página sale sin el título.") }
+            Rotulo { visible: pc.cantoEnPantalla; color: Theme.warn; text: qsTr("Este canto está en pantalla. Al guardar, la letra cambia ahí mismo y sigue en la misma estrofa.") }
             Rotulo { visible: pc.error !== ""; color: Theme.live; text: pc.error }
             Item { Layout.fillHeight: true }
             Flow {
@@ -301,7 +358,7 @@ Item {
                 spacing: 8
                 GlassButton { text: qsTr("Guardar y sumar a hoy"); visible: !!pc.ficha && !pc.ficha.id; active: true; enabled: cTitulo.text.trim() !== ""; onClicked: pc.guardarCanto(true) }
                 GlassButton { text: qsTr("Guardar"); active: !!pc.ficha && !!pc.ficha.id; enabled: cTitulo.text.trim() !== ""; onClicked: pc.guardarCanto(false) }
-                GlassButton { text: qsTr("Cancelar"); onClicked: { pc.ficha = null; pc.error = "" } }
+                GlassButton { text: qsTr("Cancelar"); onClicked: { pc.hacer("muestra", { sinDeshacer: true }); pc.ficha = null; pc.error = "" } }
                 GlassButton { text: hojaCanto.esTexto ? qsTr("Borrar el texto") : qsTr("Borrar el canto"); visible: !!pc.ficha && !!pc.ficha.id
                               onClicked: ApplicationWindow.window.confirm({
                                   title: qsTr("¿Borrar «%1»?").arg(cTitulo.text),
@@ -329,7 +386,7 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 2
             spacing: 6
-            Rotulo { text: hojaItem.lectura ? qsTr("Qué se lee") : qsTr("Qué pasa en este momento") }
+            Rotulo { text: hojaItem.lectura ? qsTr("Qué se lee") : !!pc.ficha && pc.ficha.tipo === "canto" ? qsTr("Canto de otra computadora: lo de hoy se cambia acá") : qsTr("Qué pasa en este momento") }
             Escrito { id: iTitulo; Accessible.name: qsTr("Título"); placeholderText: hojaItem.lectura ? qsTr("Primera lectura, salmo, texto del día…") : qsTr("Bienvenida, oración, entrega de anillos…") }
             Rotulo { visible: hojaItem.lectura; text: qsTr("Cita") }
             Escrito { id: iCita; visible: hojaItem.lectura; Accessible.name: qsTr("Cita"); placeholderText: qsTr("Como la escriben ustedes") }
@@ -338,10 +395,10 @@ Item {
             Rotulo { visible: hojaItem.lectura; text: qsTr("Quién lee") }
             Escrito { id: iQuien; visible: hojaItem.lectura; Accessible.name: qsTr("Quién lee") }
             CheckBox { id: iPublicar; visible: hojaItem.lectura; Layout.fillWidth: true; text: qsTr("Mostrar el texto en la página") }
-            CheckBox { id: iQuieto; Layout.fillWidth: true; text: qsTr("Es un momento de silencio") }
+            CheckBox { id: iQuieto; visible: !!pc.ficha && pc.ficha.tipo !== "canto"; Layout.fillWidth: true; text: qsTr("Es un momento de silencio") }
             Rotulo { visible: iQuieto.checked; text: qsTr("Al llegar acá, la pantalla queda limpia y los avisos del programa se callan hasta que toques «Silencio».") }
             CheckBox { id: iNoSale; Layout.fillWidth: true; text: qsTr("No se transmite") }
-            Rotulo { visible: iNoSale.checked; text: qsTr("Al llegar acá se tapan la imagen y el sonido para las casas, y tampoco queda en la grabación. Vuelve cuando toques «Volver a mostrar».") }
+            Rotulo { visible: iNoSale.checked; text: qsTr("Al llegar acá se tapan la imagen y el sonido para las casas, y tampoco queda en la grabación. Vuelve cuando toques «Volver a mostrar». En la página no sale el título: dice «Un momento que no se transmite».") }
             Rotulo { visible: pc.error !== ""; color: Theme.live; text: pc.error }
             Item { Layout.fillHeight: true }
             Flow {

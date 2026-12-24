@@ -410,6 +410,8 @@ json Configuraciones::listar() const {
                        {"creada_ms", meta.value("creada_ms", 0LL)},
                        {"desde", meta.value("desde", std::string())},
                        {"plantilla", meta.value("plantilla", false)}});
+        // La primera, que arma el programa: la carpeta no cambia, lo que se lee va en el idioma de la ventana.
+        if (n == "Principal") out.back()["titulo"] = ba::i18n::traducir("configuraciones", "Principal");
         std::lock_guard<std::mutex> l(tamanosM_);
         if (const auto it = tamanos_.find(n); it != tamanos_.end()) {
             out.back()["bytes"] = it->second.total;

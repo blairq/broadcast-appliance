@@ -111,7 +111,7 @@
           ],
           "pantalla": "Music",
           "que": "See which songs have an owner and whether the community has a licence to sing them, show them and stream them: those are three different permissions. A recording played in the background has an owner too.",
-          "toca": "\"Edit\" on the song and \"Permission to sing and stream it\". \"Show the lyrics on the page\", only with permission. \"The lyrics show only in the room, not on the stream or the page\", if they may not be streamed; when bringing many, \"Keep all their lyrics in the room only\". The author and the licence show on the projector from \"The room\". \"What was sung\" gives the list by date for the report.",
+          "toca": "\"Edit\" on the song and \"Permission to sing and stream it\". \"Show the lyrics on the page\", only with permission. \"The lyrics show only in the room, not on the stream or the page\", if they may not be streamed; when bringing many, \"Keep all their lyrics in the room only\". The author and the licence show on the projector from \"The room\". \"What was sung\" gives the list by date for the report: it counts every song shown, in the room or at home, except while \"This is a rehearsal\" is ticked.",
           "resultado": "You know beforehand which song could make the platform mute or cut the video.",
           "comprueba": "There is no \"No permission written down\" notice, or you decided together what to do with that song."
         },
@@ -308,7 +308,7 @@
             "reemplazo"
           ],
           "pantalla": "Go live",
-          "que": "Check that it is today's live event and that there is internet, wired if possible. Record a minute of the rehearsal and listen to it.",
+          "que": "Check that it is today's live event and that there is internet, wired if possible. Record a minute of the rehearsal and listen to it. If you try the lyrics, tick \"This is a rehearsal\" in \"Music\" and untick it when done.",
           "toca": "\"Go live\" to see where it goes, and \"Record\" for the one-minute test.",
           "resultado": "Picture, sound and live event right before going out.",
           "comprueba": "The recording looks and sounds right, and only today's live event is ticked."

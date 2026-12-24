@@ -1102,6 +1102,7 @@ MandoDeAire McpService::mandoDeAire() {
         return seg.placa(activar, texto, imagen, ms, salida, audio);
     };
     m.estadoPlaca = [&seg](const std::string& salida) { return seg.estado(salida); };
+    m.salidas = [&rt]() { return rt.engine().salidaIds(); };
     // Lo que pasó llega en el dueño (AppRuntime::alResultado), que es el hilo de la herramienta.
     const auto hechoDe = [](MandoDeAire::Hecho hecho) {
         return [hecho = std::move(hecho)](const AppRuntime::ResultadoOrden& r) {

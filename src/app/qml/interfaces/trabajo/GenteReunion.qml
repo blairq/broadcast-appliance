@@ -23,6 +23,16 @@ Bloque {
     // Sin nadie, le deja el lugar a los temas.
     peso: chateando ? 3 : (adentro > 0 ? 1 : 0.5) + 0.35 * Math.min(3, manos.length + esperan + (avisa ? 1.5 : 0))
 
+    // Mientras lo que se dice queda escrito, se ve: nadie lo deja prendido sin saberlo.
+    RowLayout {
+        visible: !!raiz.sala && raiz.sala.guardaTexto
+        Layout.fillWidth: true
+        spacing: 8
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Lo que se dice queda escrito en la carpeta de la reunión.")
+               color: Theme.warn; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+        GlassButton { compact: true; objectName: "gente:dejarDeGuardar"; text: qsTr("Dejar de guardar"); onClicked: raiz.sala.dejarDeGuardarTexto() }
+    }
+
     // El que pidió hablar, arriba de todo y en el orden en que lo pidió: es el que no puede interrumpir.
     Repeater {
         model: raiz.manos

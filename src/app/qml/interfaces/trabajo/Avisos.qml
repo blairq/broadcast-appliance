@@ -69,7 +69,8 @@ BloqueCartelera {
             if (desdeDia.text || desdeHora.text) { d.desdeDia = desdeDia.text.trim() || raiz.dia(ya); d.desdeHora = desdeHora.text.trim() }
             switch (hasta.currentValue) {
             case "igual": break
-            case "dia": d.hastaDia = d.desdeDia || raiz.dia(ya); d.hastaHora = ""; break
+            // El día del local (ajustes: cuándo empieza): un bar abierto hasta las 3 no lo corta a medianoche.
+            case "dia": if (d.desdeDia) { d.hastaDia = d.desdeDia; d.hastaHora = "" } else d.finDelDia = true; break
             case "hora": ya.setHours(ya.getHours() + 1); d.hastaDia = raiz.dia(ya); d.hastaHora = Qt.formatTime(ya, "HH:mm"); break
             case "otra": d.hastaDia = hastaDia.text.trim() || d.desdeDia || raiz.dia(ya); d.hastaHora = hastaHora.text.trim(); break
             default: d.hastaDia = d.hastaHora = ""

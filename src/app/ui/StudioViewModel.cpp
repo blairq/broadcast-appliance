@@ -1246,7 +1246,9 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
             for (const auto& g : graficos::instancias()) {
                 if (!g.alAbrir || g.reproduciendo) continue;
                 const QJsonObject v = QJsonDocument::fromJson(QByteArray::fromStdString(g.valores.dump())).object();
-                const QString e = emisor_->mostrar(QString::fromStdString(g.grafico), v, g.id, 0, g.bucle);
+                // Lo guardado en la escena puede ser el texto de ejemplo de la plantilla: si el oficio ya
+                // llena esa fuente, gana el dato real.
+                const QString e = emisor_->mostrar(QString::fromStdString(g.grafico), v, g.id, 0, g.bucle, true);
                 if (!e.isEmpty())
                     ba::diag::registro().linea(ba::diag::Nivel::Aviso, "graficos", 0,
                                            ba::i18n::llenar(ba::i18n::traducir("graficos", "«%1» no arrancó al abrir: %2"),
@@ -1572,7 +1574,16 @@ void StudioViewModel::pasarChatAlOficio(bool contar) {
                               {"monto", m.monto.toStdString()}});
     }
     chatVisto_ = std::move(hay);
-    if (contar && !nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
+    // Al abrir un juego lo escrito antes no vota, pero una suscripción o un Super Chat que llegó en ese
+    // medio segundo sí se cuenta: si no, se perdía.
+    if (!contar) {
+        if (oficio_->tipo() != QLatin1String("programa")) return;
+        nlohmann::json avisos = nlohmann::json::array();
+        for (auto& x : nuevos)
+            if (!x["tipo"].get_ref<const std::string&>().empty()) avisos.push_back(std::move(x));
+        nuevos = std::move(avisos);
+    }
+    if (!nuevos.empty() && oficio::chat::importa(oficio_->datos(), nuevos)) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
 }
 QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
 QObject* StudioViewModel::cortadorQml() const { return cortador_.get(); }

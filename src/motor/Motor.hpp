@@ -290,6 +290,10 @@ class Motor {
     // --- El máster ---
     /// El volumen de todo el programa de la salida (0…1) con fundido (el FTB baja el audio).
     void masterVolumen(double lineal, int ms, const std::string& salida = "");
+    /// Los invitados que siguen oyendo con el programa callado (el máster en cero): de
+    /// fábrica ninguno. Con el máster en cero, el retorno de cada uno de los demás es
+    /// silencio; si no, el de alguien a distancia seguía oyendo lo que se tapó.
+    void oyenCallado(const std::set<int>& invitados);
     /// Cada bloque del audio del programa de la salida (F32 estéreo 48 kHz, en el hilo
     /// de datos): el loudness, los picos, la medición de sincronía. Devuelve un id para
     /// sacarlo. Una salida que todavía no existe empieza a llegar cuando se crea.
@@ -450,6 +454,8 @@ class Motor {
         /// que escribe BA.Audio.Return[.<id>].<n> de cada retorno de `retornos_` (no hay
         /// apagados ahí). nullptr sin ninguno.
         std::unique_ptr<Mezcla> retornos;
+        /// El máster en cero (masterVolumen): sus retornos, en silencio (menos `oyenCallado_`).
+        bool callada = false;
         /// Sus pistas 2-6 (pista<n>[:<id>]), con su mando: se arman cuando alguien las usa.
         std::map<int, std::unique_ptr<Mezcla>> pistas;
         // El loudness (ponerLoudness): queda acá para que un bus rearmado lo vuelva a tener.
@@ -509,6 +515,9 @@ class Motor {
     /// (con todas las entradas) o lo saca sin ninguno, y le dice qué anillos escribe y de
     /// quién es cada voz. Lo que sigue igual no se toca. false si el bus no arrancó.
     bool armarRetornos(Salida& s);
+    /// Los retornos de la salida que escriben silencio: todos con la salida callada,
+    /// menos los de `oyenCallado_`; ninguno si no.
+    void aplicarCallados(Salida& s);
     /// La entrada en el bus de retornos de la salida (con su mando y de quién es la voz).
     void enRetornos(Salida& s, const std::string& id, const Canal& c, const Mando& k, int fundidoMs);
     /// El invitado cuya voz es la entrada `id` en mix_minus (0 = de nadie).
@@ -538,6 +547,7 @@ class Motor {
     std::unique_ptr<Mezcla> seleccion_; ///< la escucha «selección»
     std::unique_ptr<Mezcla> afl_;       ///< la escucha «afl»
     std::map<int, Retorno> retornos_;
+    std::set<int> oyenCallado_; ///< bajo mu_ (oyenCallado)
     std::unique_ptr<Escucha> escucha_;
     std::unique_ptr<Vistas> vistas_;
     std::unique_ptr<Composicion> vMulti_;
@@ -680,6 +690,7 @@ class Motor {
     void remutarMatriz(const std::string& salida);
     std::map<std::string, BusMatriz> matriz_; ///< bajo mu_
     void masterVolumenYa(double lineal, int ms, const std::string& salida);
+    void oyenCalladoYa(const std::set<int>& invitados);
     bool ponerLimitadorYa(bool activo, double techoDb, const std::string& salida);
     std::string ponerLoudnessYa(bool agc, double objetivoLufs, double techoDb, const std::string& salida);
     std::string multiviewYa(bool activo, int ancho, int alto);

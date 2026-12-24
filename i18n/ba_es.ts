@@ -53,7 +53,15 @@
 <context>
     <name>AgendaArmar</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+185"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+33"/>
+        <source>Ya se hicieron %n charla(s). Las que siguen en el programa nuevo, con el mismo título y quién habla, conservan lo hecho; las otras pierden su grabación, sus permisos y sus contactos. Si te equivocás, queda «Deshacer».</source>
+        <translation>
+            <numerusform>Ya se hicieron %n charla. Las que siguen en el programa nuevo, con el mismo título y quién habla, conservan lo hecho; las otras pierden su grabación, sus permisos y sus contactos. Si te equivocás, queda «Deshacer».</numerusform>
+            <numerusform>Ya se hicieron %n charlas. Las que siguen en el programa nuevo, con el mismo título y quién habla, conservan lo hecho; las otras pierden su grabación, sus permisos y sus contactos. Si te equivocás, queda «Deshacer».</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+167"/>
         <source>%n min</source>
         <translation>
             <numerusform>%n min</numerusform>
@@ -339,7 +347,7 @@
 <context>
     <name>ChatJunto</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+185"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+220"/>
         <source>%n mensaje(s) nuevo(s)</source>
         <translation>
             <numerusform>%n mensaje nuevo</numerusform>
@@ -350,7 +358,15 @@
 <context>
     <name>ClaseAsistencia</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseAsistencia.qml" line="+79"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseAsistencia.qml" line="+89"/>
+        <source>Se sumaron %n alumno a la lista. Volvé a confirmar los permisos en «Si transmitís».</source>
+        <translation>
+            <numerusform>Se sumaron %n alumno a la lista. Volvé a confirmar los permisos en «Si transmitís».</numerusform>
+            <numerusform>Se sumaron %n alumno a la lista. Volvé a confirmar los permisos en «Si transmitís».</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
         <source>Se sumaron %n alumno a la lista</source>
         <translation>
             <numerusform>Se sumó %n alumno a la lista</numerusform>
@@ -361,7 +377,7 @@
 <context>
     <name>ClaseCierre</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseCierre.qml" line="+99"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseCierre.qml" line="+101"/>
         <source>La página tiene los temas, la tarea y %n material. Funciona mientras esta computadora esté prendida y conectada.</source>
         <translation>
             <numerusform>La página tiene los temas, la tarea y %n material. Funciona mientras esta computadora esté prendida y conectada.</numerusform>
@@ -380,7 +396,15 @@
 <context>
     <name>ClaseListo</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseListo.qml" line="+51"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseListo.qml" line="+54"/>
+        <source>Entran %n desde su casa</source>
+        <translation>
+            <numerusform>Entran %n desde su casa</numerusform>
+            <numerusform>Entran %n desde su casa</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
         <source>La lista tiene %n alumno</source>
         <translation>
             <numerusform>La lista tiene %n alumno</numerusform>
@@ -388,15 +412,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+5"/>
-        <source>Hay %n material cargado</source>
-        <translation>
-            <numerusform>Hay %n material cargado</numerusform>
-            <numerusform>Hay %n materiales cargados</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="-14"/>
+        <location line="-12"/>
         <source>Queda lugar para %n minuto. Borrá clases viejas en «Preparar».</source>
         <translation>
             <numerusform>Queda lugar para %n minuto. Borrá clases viejas en «Preparar».</numerusform>
@@ -437,7 +453,7 @@
 <context>
     <name>ClaseTemas</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseTemas.qml" line="+121"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseTemas.qml" line="+124"/>
         <source>Son %n minuto en total.</source>
         <translation>
             <numerusform>Es %n minuto en total.</numerusform>
@@ -500,7 +516,15 @@
 <context>
     <name>Conferencias</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+208"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+122"/>
+        <source>Lleva %n minuto(s). Si vuelve a pendiente, se pierde dónde empezó en la grabación y su reloj arranca de nuevo al empezarla.</source>
+        <translation>
+            <numerusform>Lleva %n minuto. Si vuelve a pendiente, se pierde dónde empezó en la grabación y su reloj arranca de nuevo al empezarla.</numerusform>
+            <numerusform>Lleva %n minutos. Si vuelve a pendiente, se pierde dónde empezó en la grabación y su reloj arranca de nuevo al empezarla.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+153"/>
         <source>Separando %n video(s). Se ven en «Terminar».</source>
         <translation>
             <numerusform>Separando %n video. Se ven en «Terminar».</numerusform>
@@ -691,7 +715,7 @@
 <context>
     <name>FilaTelefono</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/FilaTelefono.qml" line="+60"/>
+        <location filename="../src/app/qml/interfaces/trabajo/FilaTelefono.qml" line="+61"/>
         <source>%n teléfono mirando</source>
         <translation>
             <numerusform>%n teléfono mirando</numerusform>
@@ -873,7 +897,15 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+149"/>
+        <location line="+158"/>
+        <source>¿Sacar a %n persona que no tiene permiso de imagen?</source>
+        <translation>
+            <numerusform>¿Sacar a %n persona que no tiene permiso de imagen?</numerusform>
+            <numerusform>¿Sacar a %n personas que no tienen permiso de imagen?</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
         <source>¿Sacar a %n persona de la lista?</source>
         <translation>
             <numerusform>¿Sacar a %n persona de la lista?</numerusform>
@@ -889,7 +921,15 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+44"/>
+        <location line="+22"/>
+        <source>%n celda del permiso que no entendí, y quedó sin dato:</source>
+        <translation>
+            <numerusform>%n celda del permiso que no entendí, y quedó sin dato:</numerusform>
+            <numerusform>%n celdas del permiso que no entendí, y quedaron sin dato:</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
         <source>De %n persona no hay dato. ¿Cómo se la cuenta?</source>
         <translation>
             <numerusform>De %n persona no hay dato. ¿Cómo se la cuenta?</numerusform>
@@ -897,7 +937,15 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+106"/>
+        <location line="+6"/>
+        <source>%1: alguien eligió que autorizaron, de %n sin dato.</source>
+        <translation>
+            <numerusform>%1: alguien eligió que autorizaron, de %n sin dato.</numerusform>
+            <numerusform>%1: alguien eligió que autorizaron, de %n sin dato.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+105"/>
         <source>Se pierde el minuto de %n persona. Sin eso no se le puede separar el video ni las fotos, y la página deja de llevar a su momento.</source>
         <translation>
             <numerusform>Se pierde el minuto de %n persona. Sin eso no se le puede separar el video ni las fotos, y la página deja de llevar a su momento.</numerusform>
@@ -916,7 +964,7 @@
 <context>
     <name>LlamarNombres</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/LlamarNombres.qml" line="+205"/>
+        <location filename="../src/app/qml/interfaces/trabajo/LlamarNombres.qml" line="+242"/>
         <source>La fila está abierta en %n teléfono.</source>
         <translation>
             <numerusform>La fila está abierta en %n teléfono.</numerusform>
@@ -924,11 +972,27 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+95"/>
+        <location line="+35"/>
+        <source>Volver a la fila a los %n que marcó el teléfono</source>
+        <translation>
+            <numerusform>Volver a la fila a los %n que marcó el teléfono</numerusform>
+            <numerusform>Volver a la fila a los %n que marcó el teléfono</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+64"/>
         <source>Falta %n minuto de entrega, más o menos.</source>
         <translation>
             <numerusform>Falta %n minuto de entrega, más o menos.</numerusform>
             <numerusform>Faltan %n minutos de entrega, más o menos.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+40"/>
+        <source>Se nombró a %n persona con la grabación andando. Si era el acto de verdad, tocá «Es de verdad» y queda anotado; si era un ensayo, se borra.</source>
+        <translation>
+            <numerusform>Se nombró a %n persona con la grabación andando. Si era el acto de verdad, tocá «Es de verdad» y queda anotado; si era un ensayo, se borra.</numerusform>
+            <numerusform>Se nombró a %n personas con la grabación andando. Si era el acto de verdad, tocá «Es de verdad» y queda anotado; si era un ensayo, se borra.</numerusform>
         </translation>
     </message>
 </context>
@@ -954,7 +1018,23 @@
 <context>
     <name>Maestros</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+254"/>
+        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+69"/>
+        <source>Hay %n en su casa</source>
+        <translation>
+            <numerusform>Hay %n en su casa</numerusform>
+            <numerusform>Hay %n en su casa</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+254"/>
+        <source>Se llenó: entran %n desde su casa y hay otros esperando. Agrandá el cupo en «Probar», en «¿Está todo listo?».</source>
+        <translation>
+            <numerusform>Se llenó: entran %n desde su casa y hay otros esperando. Agrandá el cupo en «Probar», en «¿Está todo listo?».</numerusform>
+            <numerusform>Se llenó: entran %n desde su casa y hay otros esperando. Agrandá el cupo en «Probar», en «¿Está todo listo?».</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+40"/>
         <source>Quedan %n min</source>
         <translation>
             <numerusform>Queda %n min</numerusform>
@@ -1849,10 +1929,10 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
     <name>SinDato</name>
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/SinDato.qml" line="+24"/>
-        <source>De %n persona no hay dato del permiso de imagen. Si no elegís, se la muestra como si hubiera autorizado: de cerca, con video y fotos.</source>
+        <source>De %n persona no hay dato del permiso de imagen. Hasta que elijas, cuenta como sin permiso: no sale de cerca ni en el mural, y no tiene video ni fotos.</source>
         <translation>
-            <numerusform>De %n persona no hay dato del permiso de imagen. Si no elegís, se la muestra como si hubiera autorizado: de cerca, con video y fotos.</numerusform>
-            <numerusform>De %n personas no hay dato del permiso de imagen. Si no elegís, se las muestra como si hubieran autorizado: de cerca, con video y fotos.</numerusform>
+            <numerusform>De %n persona no hay dato del permiso de imagen. Hasta que elijas, cuenta como sin permiso: no sale de cerca ni en el mural, y no tiene video ni fotos.</numerusform>
+            <numerusform>De %n personas no hay dato del permiso de imagen. Hasta que elijas, cuentan como sin permiso: no salen de cerca ni en el mural, y no tienen video ni fotos.</numerusform>
         </translation>
     </message>
 </context>
@@ -1941,7 +2021,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>TorneoArmar</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/TorneoArmar.qml" line="+154"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoArmar.qml" line="+160"/>
         <source>%n jugador</source>
         <translation>
             <numerusform>%n jugador</numerusform>
@@ -1957,7 +2037,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+66"/>
+        <location line="+68"/>
         <source>%n partido armado. Los ves en «Resultados».</source>
         <translation>
             <numerusform>%n partido armado. Los ves en «Resultados».</numerusform>
@@ -1970,6 +2050,14 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         <translation>
             <numerusform>%n equipo</numerusform>
             <numerusform>%n equipos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>%n partido no entra en el día hasta la hora límite y pasa al día siguiente. Cambiá la hora límite, los minutos entre partidos o las canchas.</source>
+        <translation>
+            <numerusform>%n partido no entra en el día hasta la hora límite y pasa al día siguiente. Cambiá la hora límite, los minutos entre partidos o las canchas.</numerusform>
+            <numerusform>%n partidos no entran en el día hasta la hora límite y pasan al día siguiente. Cambiá la hora límite, los minutos entre partidos o las canchas.</numerusform>
         </translation>
     </message>
 </context>
@@ -1987,11 +2075,19 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>TorneoCierre</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/TorneoCierre.qml" line="+49"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoCierre.qml" line="+51"/>
         <source>Hay %n partido sin resultado</source>
         <translation>
             <numerusform>Hay %n partido sin resultado</numerusform>
             <numerusform>Hay %n partidos sin resultado</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+5"/>
+        <source>Hay %n partido suspendido</source>
+        <translation>
+            <numerusform>Hay %n partido suspendido</numerusform>
+            <numerusform>Hay %n partidos suspendidos</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -2047,7 +2143,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>VideosNombres</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/VideosNombres.qml" line="+140"/>
+        <location filename="../src/app/qml/interfaces/trabajo/VideosNombres.qml" line="+142"/>
         <source>%n foto</source>
         <translation>
             <numerusform>%n foto</numerusform>
@@ -2123,7 +2219,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>asamblea</name>
     <message numerus="yes">
-        <location filename="../src/app/asamblea/SesionRemota.cpp" line="+1047"/>
+        <location filename="../src/app/asamblea/SesionRemota.cpp" line="+1061"/>
         <source>Votación %1: se cerró (%n voto remoto)</source>
         <translation>
             <numerusform>Votación %1: se cerró (%n voto remoto)</numerusform>
@@ -2562,7 +2658,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/correccion</name>
     <message numerus="yes">
-        <location line="+566"/>
+        <location line="+568"/>
         <source>%n esperando</source>
         <translation>
             <numerusform>%n esperando</numerusform>
@@ -2605,7 +2701,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1168"/>
+        <location line="+1178"/>
         <source>%n minuto, más o menos</source>
         <translation>
             <numerusform>%n minuto, más o menos</numerusform>
@@ -2613,7 +2709,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+30"/>
+        <location line="+32"/>
         <source>Falta %n nombre</source>
         <translation>
             <numerusform>Falta %n nombre</numerusform>
@@ -2624,7 +2720,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/guest</name>
     <message numerus="yes">
-        <location line="-1062"/>
+        <location line="-1074"/>
         <source>Hay %n persona antes que vos.</source>
         <translation>
             <numerusform>Hay %n persona antes que vos.</numerusform>
@@ -2643,7 +2739,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/publico</name>
     <message numerus="yes">
-        <location line="+636"/>
+        <location line="+646"/>
         <source>%n voto</source>
         <translation>
             <numerusform>%n voto</numerusform>

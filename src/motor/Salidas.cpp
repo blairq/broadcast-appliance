@@ -913,6 +913,11 @@ Repeticion::~Repeticion() {
 
 std::string Repeticion::iniciar(const Fuentes& f) { return grab_->iniciar(f); }
 
+void Repeticion::descartar() {
+    std::lock_guard<std::mutex> l(descartadosMu_);
+    for (const auto& a : grab_->archivos()) descartados_.insert(a);
+}
+
 bool Repeticion::andando() const { return grab_ && grab_->grabando(); }
 
 void Repeticion::tic() {
@@ -922,9 +927,12 @@ void Repeticion::tic() {
 std::string Repeticion::guardar(const std::string& destino) {
     // Los tramos que siguen en disco, menos el que se está escribiendo (el último).
     std::vector<std::string> hay;
-    for (const auto& a : grab_->archivos()) {
-        std::error_code ec;
-        if (std::filesystem::exists(a, ec)) hay.push_back(a);
+    {
+        std::lock_guard<std::mutex> l(descartadosMu_);
+        for (const auto& a : grab_->archivos()) {
+            std::error_code ec;
+            if (descartados_.count(a) == 0 && std::filesystem::exists(a, ec)) hay.push_back(a);
+        }
     }
     if (hay.size() < 2) return traducir("motor", "todavía no hay nada guardado (esperá unos segundos)");
     hay.pop_back();

@@ -526,12 +526,14 @@ int main(int argc, char** argv) {
                  -1);
     }
     std::string roomPin = !cfg.pin.empty() ? cfg.pin : envOrEmpty(kEnvRoomPin);
-    // Sin PIN fijo: el del día. Los reinicios de la sala del mismo día siguen
-    // con el mismo (los enlaces y el PIN que ya se pasaron siguen sirviendo).
+    // Sin PIN fijo: el último que se usó, sea del día que sea. Un reinicio (de la sala o de la
+    // computadora, otro día) no lo cambia: las invitaciones mandadas con anticipación llevan
+    // ese PIN adentro y dejaban de entrar. Cambiarlo cada día es una decisión de la app
+    // (seguridad.json, pin_por_sesion: al empezar el vivo, POST /api/v1/pin si_cambio_el_dia).
     const bool pinFijo = !roomPin.empty();
-    if (roomPin.empty()) roomPin = ba::gateway::SignalingServer::pinDeHoy();
+    if (roomPin.empty()) roomPin = ba::gateway::SignalingServer::pinGuardado();
     if (!roomPin.empty()) {
-        if (!pinFijo) log.info(traducir("gateway", "auth: PIN de la conferencia: el de hoy"));
+        if (!pinFijo) log.info(traducir("gateway", "auth: PIN de la conferencia: el último que se usó"));
     } else {
         if (randomPin(6, roomPin)) {
             ba::gateway::SignalingServer::guardarPinDeHoy(roomPin);

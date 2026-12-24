@@ -135,7 +135,20 @@ std::string SesionRemota::bancaDe(const std::string& id) const {
     return i.is_object() ? i.value("banca", std::string()) : std::string();
 }
 
+bool SesionRemota::esReservado(const std::string& que, const std::string& id) {
+    const bool ahora = reservada_ && reservada_();
+    if (que == "palabra") {
+        if (ahora) hablaronEnReserva_.insert(id);
+        else hablaronEnReserva_.erase(id);
+    }
+    // El turno de la reserva puede terminar cuando la sesión ya volvió a ser pública.
+    if (que == "fin_palabra") return hablaronEnReserva_.erase(id) > 0;
+    if (que == "voto") return ahora || vot_.reservada;
+    return ahora && (que == "palabra" || que == "pidio_palabra" || que == "cancelo_pedido" || que == "ptt");
+}
+
 void SesionRemota::anotar(const std::string& que, const std::string& id, const json& extra) {
+    if (esReservado(que, id)) return;
     json e{{"ms", ahoraMs()}, {"que", que}, {"id", id}};
     const json i = integrante(id);
     if (i.is_object()) {
@@ -508,7 +521,7 @@ void SesionRemota::evento(const json& ev) {
                    "warning");
     } else if (tipo == "entrada") {
         const json m = ev.value("msg", json::object());
-        const std::string t = m.value("type", std::string());
+        const std::string t = m.contains("type") && m["type"].is_string() ? m["type"].get<std::string>() : std::string();
         if (t == "hola") {
             // Recién entró (o volvió): lo que tiene que saber.
             mandarEstado(id);
@@ -531,7 +544,7 @@ void SesionRemota::evento(const json& ev) {
             return;
         }
         if (t == "palabra" && e.habilitado && e.conectado) {
-            const bool pedir = m.value("accion", std::string()) != "cancelar";
+            const bool pedir = !(m.contains("accion") && m["accion"].is_string() && m["accion"].get<std::string>() == "cancelar");
             anotar(pedir ? "pidio_palabra" : "cancelo_pedido", id);
             emit pedidoPalabra(QString::fromStdString(id), pedir);
             if (pedir && !dePrueba(id)) {
@@ -539,11 +552,11 @@ void SesionRemota::evento(const json& ev) {
             }
         }
         if (t == "voto" && e.habilitado && e.conectado) {
-            const std::string op = m.value("opcion", std::string());
+            const std::string op = m.contains("opcion") && m["opcion"].is_string() ? m["opcion"].get<std::string>() : std::string();
             bool valida = false;
             for (const auto& o : vot_.opciones) valida = valida || o.value("id", std::string()) == op;
             const bool vencida = vot_.hastaMs > 0 && ahoraMs() > vot_.hastaMs + 1500;
-            if (vot_.estado != "abierta" || !valida || vencida || m.value("votacion", 0) != vot_.numero) {
+            if (vot_.estado != "abierta" || !valida || vencida || !(m.contains("votacion") && m["votacion"].is_number_integer() && m["votacion"].get<long long>() == vot_.numero)) {
                 emit enviar(QString::fromStdString(id), json{{"type", "voto"}, {"ok", false},
                                                              // Lo lee el integrante en el celular: en el idioma del evento.
                                                              {"error", vot_.estado != "abierta"
@@ -904,7 +917,8 @@ std::string SesionRemota::abrirVotacion(int numero, const std::string& tema, con
     vot_.opciones = opciones;
     vot_.abiertaMs = ahoraMs();
     vot_.hastaMs = segundos > 0 ? vot_.abiertaMs + segundos * 1000LL : 0;
-    anotar("votacion_abierta", "", {{"votacion", numero}, {"tema", tema}, {"origen", origen}});
+    vot_.reservada = reservada_ && reservada_();
+    anotar("votacion_abierta", "", {{"votacion", numero}, {"tema", vot_.reservada ? std::string() : tema}, {"origen", origen}});
     mandarVotacion();
     avisarCambio();
     return {};
