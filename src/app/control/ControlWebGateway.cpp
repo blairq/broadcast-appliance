@@ -203,8 +203,8 @@ void ControlWebGateway::reconocerConexiones() {
 }
 
 void ControlWebGateway::emparejar(const json& perfil, const std::string& nombre, std::function<void(const json&)> listo,
-                                  const std::string& pagina) {
-    const json c = cw_.nuevoCodigo(perfil, nombre);
+                                  const std::string& pagina, const json& permisos) {
+    const json c = cw_.nuevoCodigo(perfil, nombre, permisos);
     if (c.contains("error")) {
         listo({{"error", texto(c, "error")}});
         return;

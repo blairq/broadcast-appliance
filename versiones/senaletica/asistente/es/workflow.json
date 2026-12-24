@@ -1,505 +1,529 @@
 {
-  "titulo": "Las teles de un lugar, del primer enchufe a todos los días",
-  "objetivo": "Que cada televisor muestre lo correcto todo el día sin que nadie esté pendiente. Acá no se sale en vivo: lo que en otros sistemas es transmitir, acá es que las teles se prendan solas, cambien a su hora y avisen si una falla.",
-  "resultado": "Cada precio, aviso o turno se cambia una vez, en segundos, y se ve en todas las teles.",
-  "roles": [
+ "titulo": "Las teles de un lugar, del primer enchufe a todos los días",
+ "objetivo": "Que cada televisor muestre lo correcto todo el día sin que nadie esté pendiente. Acá no se sale en vivo: lo que en otros sistemas es transmitir, acá es que las teles se prendan solas, cambien a su hora y avisen si una falla.",
+ "resultado": "Cada precio, aviso o turno se cambia una vez, en segundos, y se ve en todas las teles.",
+ "roles": [
+  {
+   "id": "encargado",
+   "nombre": "Quien decide",
+   "que": "Pone los precios, arma las listas y mira que todo esté bien, en el local o desde lejos."
+  },
+  {
+   "id": "mostrador",
+   "nombre": "Quien atiende",
+   "que": "Cambia un precio o avisa que algo se terminó, con el teléfono y con gente esperando."
+  },
+  {
+   "id": "recepcion",
+   "nombre": "Quien llama los turnos",
+   "que": "Llama al siguiente desde la caja, la recepción o el consultorio."
+  },
+  {
+   "id": "instalador",
+   "nombre": "Quien instala",
+   "que": "Conecta los televisores y la computadora. Viene una vez y no tendría que volver."
+  }
+ ],
+ "etapas": [
+  {
+   "id": "dias_antes",
+   "nombre": "Días antes",
+   "pasos": [
     {
-      "id": "encargado",
-      "nombre": "Quien decide",
-      "que": "Pone los precios, arma las listas y mira que todo esté bien, en el local o desde lejos."
+     "id": "plan",
+     "nombre": "Contar las teles y qué va en cada una",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Inicio",
+     "que": "Recorrer el local y anotar cada televisor, dónde está, quién lo mira y desde qué distancia. Decidir qué muestra cada uno: precios, turnos o avisos.",
+     "toca": "Elegir «Menú y precios», «Sala de espera» o «Pantallas del lugar» y ponerle el nombre del local.",
+     "comprueba": "Arriba, en el trabajo, se lee el nombre del local.",
+     "resultado": "El lugar creado y una lista de teles."
     },
     {
-      "id": "mostrador",
-      "nombre": "Quien atiende",
-      "que": "Cambia un precio o avisa que algo se terminó, con el teléfono y con gente esperando."
+     "id": "precios",
+     "nombre": "Cargar los precios",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Carteles",
+     "que": "Copiar la lista de la planilla o del mensaje donde ya está y pegarla. No hace falta escribirla de nuevo.",
+     "toca": "«Pegar una lista», pegar, «Cargarla». El título de cada lista va en su renglón, con # adelante o dos puntos al final.",
+     "comprueba": "Cada producto tiene su precio y arriba no dice «Falta completar».",
+     "resultado": "Las listas de precios cargadas una sola vez."
     },
     {
-      "id": "recepcion",
-      "nombre": "Quien llama los turnos",
-      "que": "Llama al siguiente desde la caja, la recepción o el consultorio."
+     "id": "horarios",
+     "nombre": "Decir a qué hora va cada lista",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Carteles",
+     "que": "Desayuno de 8 a 12, almuerzo de 12 a 16. Cada tele cambia sola a esa hora, todos los días o solo los que elijas.",
+     "toca": "«Título y horario» en la lista: desde, hasta y los días.",
+     "comprueba": "La lista que toca tiene la marca «Se ve ahora».",
+     "resultado": "El menú cambia solo y nadie tiene que acordarse."
     },
     {
-      "id": "instalador",
-      "nombre": "Quien instala",
-      "que": "Conecta los televisores y la computadora. Viene una vez y no tendría que volver."
+     "id": "teles",
+     "nombre": "Agregar las teles",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Pantallas",
+     "que": "Una por cada televisor, con el nombre del lugar donde está, y elegir qué muestra.",
+     "toca": "«Agregar una tele», escribir dónde está, elegir qué muestra y «Guardar».",
+     "comprueba": "Aparece una tarjeta por cada televisor del local.",
+     "resultado": "El programa sabe qué va en cada lado."
+    },
+    {
+     "id": "conectar",
+     "nombre": "Poner cada tele",
+     "quien": [
+      "instalador"
+     ],
+     "pantalla": "Pantallas",
+     "que": "En la misma red del local, abrir en el navegador de la tele la dirección corta que da el programa. La tele muestra un número de cuatro cifras y el programa avisa que hay una esperando: se toca cuál es. Dejar esa página como la de inicio del navegador. Una tele enchufada a la computadora se elige desde el mismo lugar y queda puesta en ese enchufe.",
+     "toca": "«Ponerla» en la tarjeta de la tele; después, el nombre de la tele en la franja que aparece.",
+     "comprueba": "La tarjeta deja de decir «Falta ponerla» y la tele muestra lo suyo, legible desde donde se para el cliente.",
+     "resultado": "Todas las teles andando con un solo programa."
+    },
+    {
+     "id": "puestos",
+     "nombre": "Preparar los turnos, si se atiende por número",
+     "quien": [
+      "recepcion"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Agregar cada lugar desde donde se llama. Con la misma letra comparten la cola; con otra, cada uno lleva la suya.",
+     "toca": "«Agregar un lugar» en Turnos: el nombre y la letra.",
+     "comprueba": "El botón grande de abajo dice «Llamar al siguiente».",
+     "resultado": "Los turnos listos para llamar."
+    },
+    {
+     "id": "telefono",
+     "nombre": "Emparejar el teléfono de quien atiende",
+     "quien": [
+      "encargado",
+      "mostrador"
+     ],
+     "pantalla": "Preparar",
+     "que": "Se escanea un código una sola vez. Ese teléfono puede cambiar precios, avisos, turnos y qué muestra cada tele, y nada más. Guardar la página en la pantalla de inicio del teléfono.",
+     "toca": "«Emparejar un teléfono», escanear con el teléfono y «Aprobar» ahí mismo.",
+     "comprueba": "El teléfono dice «Conectado» y muestra las listas del local.",
+     "resultado": "Se cambia un precio sin ir hasta la computadora."
+    },
+    {
+     "id": "empleado",
+     "nombre": "Enseñarle a quien abre",
+     "quien": [
+      "mostrador"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Alcanza con cinco minutos y un cambio de verdad: que cambie un precio con su teléfono, lo vea en la tele y lo deshaga. Así sabe que nada se rompe.",
+     "toca": "El producto, un precio cualquiera, «Cambiar el precio» y enseguida «Deshacer».",
+     "comprueba": "La tele cambió y volvió a su precio. La persona nueva lo hizo sola.",
+     "resultado": "Quien abre no tiene que llamar al dueño."
+    },
+    {
+     "id": "agenda",
+     "nombre": "Cargar una agenda en lugar de precios",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Carteles",
+     "que": "Un club o un centro cultural pega sus actividades con el día o la hora donde iría el precio. Un aumento de precios no las toca.",
+     "toca": "«Pegar una lista»: «Agenda:» en un renglón y abajo «Yoga 18:00», una por renglón.",
+     "comprueba": "La tele de la entrada muestra cada actividad con su hora.",
+     "resultado": "Las actividades de la semana, a la vista."
+    },
+    {
+     "id": "fotos",
+     "nombre": "Mostrar fotos o videos propios",
+     "quien": [
+      "instalador"
+     ],
+     "pantalla": "Trabajo",
+     "que": "En una tele con navegador, las fotos del local pasan entre una hoja de precios y la siguiente. Los videos guardados se ven en una pantalla enchufada a la computadora, en el orden que se elija.",
+     "toca": "En «Teles», «Qué muestra» y «Agregar fotos». Para los videos, «Videos e imágenes» en «Preparar» y después «Imágenes y videos» en el trabajo.",
+     "comprueba": "La foto se ve entera, sin bordes cortados, y el precio vuelve enseguida.",
+     "resultado": "Las tartas de la casa, entre los precios de la vidriera."
+    },
+    {
+     "id": "arranque",
+     "nombre": "Que todo se prenda solo",
+     "quien": [
+      "instalador"
+     ],
+     "pantalla": "Preparar",
+     "que": "Dejar el programa para que se abra al prender la computadora. Lo que el programa no puede hacer es del equipo: que la computadora se encienda cuando vuelve la luz y que entre sin pedir la clave. Tampoco puede prender la tele: hay televisores que después de un corte quedan apagados, y con el navegador de la propia tele hay que abrirlo de nuevo salvo que su página de inicio sea esa. La que vuelve siempre sola es la enchufada a la computadora.",
+     "toca": "«Prenderlo» en «Que el programa se abra solo al prender la computadora».",
+     "comprueba": "El punto queda con una tilde.",
+     "resultado": "A la mañana nadie tiene que abrir nada."
+    },
+    {
+     "id": "avisar",
+     "nombre": "Recibir un mensaje si una tele se cae",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Preparar",
+     "que": "Con el nombre del local y su horario de atención. Llega uno solo cuando una tele deja de contestar y otro cuando vuelve, y nada de noche. Si lo que se apaga es la computadora, el mensaje no puede salir: eso se ve en «Tus otros locales» desde otro local.",
+     "toca": "«Prenderlo» en «Un mensaje a tu teléfono si una tele se cae», agregar por dónde avisa y «Mandar uno de prueba».",
+     "comprueba": "El mensaje de prueba llegó al teléfono con el nombre del local.",
+     "resultado": "Te enterás vos antes que el cliente."
+    },
+    {
+     "id": "corte_prueba",
+     "nombre": "Probar un corte de luz antes de irse",
+     "quien": [
+      "instalador"
+     ],
+     "pantalla": "Preparar",
+     "que": "Cortar la luz del local, volver a darla y no tocar nada. Es la única prueba que dice la verdad. Una tele que no vuelve sola pide otro arreglo antes de irse: prender en su menú el encendido al recibir corriente, su página de inicio, o enchufarla a la computadora.",
+     "toca": "Nada: la llave de la luz. Después, mirar «Puesta en marcha».",
+     "comprueba": "A los pocos minutos todas las teles muestran lo suyo y «Todas las teles andando» tiene una tilde. La que no volvió figura con su nombre.",
+     "resultado": "Quien instala no tiene que volver."
+    },
+    {
+     "id": "cartel_emergencia",
+     "nombre": "Dejar un pendrive para el peor día",
+     "quien": [
+      "instalador"
+     ],
+     "pantalla": "Preparar",
+     "que": "El programa guarda cada lista como imagen y la rehace cuando cambia un precio. Copiadas a un pendrive, la tele las muestra sin computadora ni red. También sirven para imprimir.",
+     "toca": "«Prenderlo» en «Un cartel de emergencia, por si se corta todo», «Hacerlo» y «Abrir la carpeta».",
+     "comprueba": "En la carpeta hay una imagen acostada y una parada de cada lista, con los precios de hoy.",
+     "resultado": "Aunque se rompa todo, hay una carta a la vista."
+    },
+    {
+     "id": "qr",
+     "nombre": "Imprimir el código de la carta, si se usa",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Códigos QR",
+     "que": "El cliente ve los mismos precios que la tele, en su teléfono. Hace falta el acceso desde internet, con una dirección fija: con una que cambia, el papel impreso deja de andar.",
+     "toca": "Armar el código con la dirección de la carta y probarlo con un teléfono que no esté en la red del local.",
+     "comprueba": "El teléfono abre la carta y los precios son los de hoy.",
+     "resultado": "La carta en la mesa, siempre al día."
     }
-  ],
-  "etapas": [
+   ]
+  },
+  {
+   "id": "una_hora_antes",
+   "nombre": "Antes de abrir",
+   "pasos": [
     {
-      "id": "dias_antes",
-      "nombre": "Días antes",
-      "pasos": [
-        {
-          "id": "plan",
-          "nombre": "Contar las teles y qué va en cada una",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Inicio",
-          "que": "Recorrer el local y anotar cada televisor, dónde está, quién lo mira y desde qué distancia. Decidir qué muestra cada uno: precios, turnos o avisos.",
-          "toca": "Elegir «Menú y precios», «Sala de espera» o «Pantallas del lugar» y ponerle el nombre del local.",
-          "comprueba": "Arriba, en el trabajo, se lee el nombre del local.",
-          "resultado": "El lugar creado y una lista de teles."
-        },
-        {
-          "id": "precios",
-          "nombre": "Cargar los precios",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Carteles",
-          "que": "Copiar la lista de la planilla o del mensaje donde ya está y pegarla. No hace falta escribirla de nuevo.",
-          "toca": "«Pegar una lista», pegar, «Cargarla». El título de cada lista va en su renglón, con # adelante o dos puntos al final.",
-          "comprueba": "Cada producto tiene su precio y arriba no dice «Falta completar».",
-          "resultado": "Las listas de precios cargadas una sola vez."
-        },
-        {
-          "id": "horarios",
-          "nombre": "Decir a qué hora va cada lista",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Carteles",
-          "que": "Desayuno de 8 a 12, almuerzo de 12 a 16. Cada tele cambia sola a esa hora, todos los días o solo los que elijas.",
-          "toca": "«Título y horario» en la lista: desde, hasta y los días.",
-          "comprueba": "La lista que toca tiene la marca «Se ve ahora».",
-          "resultado": "El menú cambia solo y nadie tiene que acordarse."
-        },
-        {
-          "id": "teles",
-          "nombre": "Agregar las teles",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Pantallas",
-          "que": "Una por cada televisor, con el nombre del lugar donde está, y elegir qué muestra.",
-          "toca": "«Agregar una tele», escribir dónde está, elegir qué muestra y «Guardar».",
-          "comprueba": "Aparece una tarjeta por cada televisor del local.",
-          "resultado": "El programa sabe qué va en cada lado."
-        },
-        {
-          "id": "conectar",
-          "nombre": "Poner cada tele",
-          "quien": [
-            "instalador"
-          ],
-          "pantalla": "Pantallas",
-          "que": "En la misma red del local, abrir en el navegador de la tele la dirección corta que da el programa. En el programa aparece que hay una tele esperando: se toca cuál es. Dejar esa página como la de inicio del navegador. Una tele enchufada a la computadora se abre desde el mismo lugar.",
-          "toca": "«Ponerla» en la tarjeta de la tele; después, el nombre de la tele en la franja que aparece.",
-          "comprueba": "La tarjeta deja de decir «Falta ponerla» y la tele muestra lo suyo, legible desde donde se para el cliente.",
-          "resultado": "Todas las teles andando con un solo programa."
-        },
-        {
-          "id": "puestos",
-          "nombre": "Preparar los turnos, si se atiende por número",
-          "quien": [
-            "recepcion"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Agregar cada lugar desde donde se llama. Con la misma letra comparten la cola; con otra, cada uno lleva la suya.",
-          "toca": "«Agregar un lugar» en Turnos: el nombre y la letra.",
-          "comprueba": "El botón grande de abajo dice «Llamar al siguiente».",
-          "resultado": "Los turnos listos para llamar."
-        },
-        {
-          "id": "telefono",
-          "nombre": "Emparejar el teléfono de quien atiende",
-          "quien": [
-            "encargado",
-            "mostrador"
-          ],
-          "pantalla": "Preparar",
-          "que": "Se escanea un código una sola vez y se le da solo el permiso «oficio»: puede cambiar precios, avisos, turnos y qué muestra cada tele, y nada más. Guardar la página en la pantalla de inicio del teléfono.",
-          "toca": "«Emparejar un teléfono», escanear con el teléfono y «Aprobar» ahí mismo.",
-          "comprueba": "El teléfono dice «Conectado» y muestra las listas del local.",
-          "resultado": "Se cambia un precio sin ir hasta la computadora."
-        },
-        {
-          "id": "empleado",
-          "nombre": "Enseñarle a quien abre",
-          "quien": [
-            "mostrador"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Alcanza con cinco minutos y un cambio de verdad: que cambie un precio con su teléfono, lo vea en la tele y lo deshaga. Así sabe que nada se rompe.",
-          "toca": "El producto, un precio cualquiera, «Cambiar el precio» y enseguida «Deshacer».",
-          "comprueba": "La tele cambió y volvió a su precio. La persona nueva lo hizo sola.",
-          "resultado": "Quien abre no tiene que llamar al dueño."
-        },
-        {
-          "id": "agenda",
-          "nombre": "Cargar una agenda en lugar de precios",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Carteles",
-          "que": "Un club o un centro cultural pega sus actividades con el día o la hora donde iría el precio. Un aumento de precios no las toca.",
-          "toca": "«Pegar una lista»: «Agenda:» en un renglón y abajo «Yoga 18:00», una por renglón.",
-          "comprueba": "La tele de la entrada muestra cada actividad con su hora.",
-          "resultado": "Las actividades de la semana, a la vista."
-        },
-        {
-          "id": "fotos",
-          "nombre": "Mostrar fotos o videos propios",
-          "quien": [
-            "instalador"
-          ],
-          "pantalla": "Trabajo",
-          "que": "En una tele con navegador, las fotos del local pasan entre una hoja de precios y la siguiente. Los videos guardados se ven en una pantalla enchufada a la computadora, en el orden que se elija.",
-          "toca": "En «Teles», «Qué muestra» y «Agregar fotos». Para los videos, «Videos e imágenes» en «Preparar» y después «Imágenes y videos» en el trabajo.",
-          "comprueba": "La foto se ve entera, sin bordes cortados, y el precio vuelve enseguida.",
-          "resultado": "Las tartas de la casa, entre los precios de la vidriera."
-        },
-        {
-          "id": "arranque",
-          "nombre": "Que todo se prenda solo",
-          "quien": [
-            "instalador"
-          ],
-          "pantalla": "Preparar",
-          "que": "Dejar el programa para que se abra al prender la computadora. Lo que el programa no puede hacer es del equipo: que la computadora se encienda cuando vuelve la luz y que entre sin pedir la clave.",
-          "toca": "«Prenderlo» en «Que el programa se abra solo al prender la computadora».",
-          "comprueba": "El punto queda con una tilde.",
-          "resultado": "A la mañana nadie tiene que abrir nada."
-        },
-        {
-          "id": "corte_prueba",
-          "nombre": "Probar un corte de luz antes de irse",
-          "quien": [
-            "instalador"
-          ],
-          "pantalla": "Preparar",
-          "que": "Cortar la luz del local, volver a darla y no tocar nada. Es la única prueba que dice la verdad.",
-          "toca": "Nada: la llave de la luz. Después, mirar «Puesta en marcha».",
-          "comprueba": "A los pocos minutos todas las teles muestran lo suyo y «Todas las teles andando» tiene una tilde.",
-          "resultado": "Quien instala no tiene que volver."
-        },
-        {
-          "id": "qr",
-          "nombre": "Imprimir el código de la carta, si se usa",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Códigos QR",
-          "que": "El cliente ve los mismos precios que la tele, en su teléfono. Hace falta el acceso desde internet, con una dirección fija: con una que cambia, el papel impreso deja de andar.",
-          "toca": "Armar el código con la dirección de la carta y probarlo con un teléfono que no esté en la red del local.",
-          "comprueba": "El teléfono abre la carta y los precios son los de hoy.",
-          "resultado": "La carta en la mesa, siempre al día."
-        }
-      ]
+     "id": "abrir",
+     "nombre": "Mirar que todas anden",
+     "quien": [
+      "mostrador"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Al abrir no hay que prender nada en el programa. Alcanza con una mirada a las teles o al teléfono.",
+     "toca": "«Teles», en la computadora o en el teléfono.",
+     "comprueba": "Todas andan y ninguna dice «No contesta». El teléfono muestra lo mismo que la computadora.",
+     "resultado": "El local abre con las teles bien."
     },
     {
-      "id": "una_hora_antes",
-      "nombre": "Antes de abrir",
-      "pasos": [
-        {
-          "id": "abrir",
-          "nombre": "Mirar que todas anden",
-          "quien": [
-            "mostrador"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Al abrir no hay que prender nada en el programa. Alcanza con una mirada a las teles o al teléfono.",
-          "toca": "«Teles», en la computadora o en el teléfono.",
-          "comprueba": "Todas dicen qué muestran y ninguna «No contesta».",
-          "resultado": "El local abre con las teles bien."
-        },
-        {
-          "id": "repaso",
-          "nombre": "Repasar lo que falta hoy",
-          "quien": [
-            "mostrador"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Marcar lo que no va a haber. Lo que se terminó ayer ya volvió solo.",
-          "toca": "«Se terminó» en cada producto que hoy no está.",
-          "comprueba": "En la tele figura agotado, sin precio.",
-          "resultado": "Nadie pide algo que no hay."
-        },
-        {
-          "id": "sonido",
-          "nombre": "Probar el sonido de los turnos",
-          "quien": [
-            "recepcion"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Muchos televisores no dejan sonar nada hasta que alguien los toca una vez: si la tele muestra el botón del sonido, apretarlo con el control remoto. Después, llamar un número de prueba.",
-          "toca": "«Llamar un número», escribir uno, «Llamar». Al final, «Empezar de nuevo desde 1».",
-          "comprueba": "Suena dos veces y el número se ve grande desde la última silla.",
-          "resultado": "Se escucha cada llamado."
-        }
-      ]
+     "id": "repaso",
+     "nombre": "Repasar lo que falta hoy",
+     "quien": [
+      "mostrador"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Marcar lo que no va a haber. Lo que se terminó ayer ya volvió solo.",
+     "toca": "«Se terminó» en cada producto que hoy no está.",
+     "comprueba": "En la tele figura agotado, sin precio.",
+     "resultado": "Nadie pide algo que no hay."
     },
     {
-      "id": "durante",
-      "nombre": "Durante el día",
-      "pasos": [
-        {
-          "id": "precio",
-          "nombre": "Cambiar un precio",
-          "quien": [
-            "mostrador"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Con el teléfono, tocar el producto y escribir solo el número: sale con el mismo signo y los mismos puntos que los demás.",
-          "toca": "El producto, el precio nuevo, «Cambiar el precio». En la computadora, escribirlo en la lista y Enter.",
-          "comprueba": "En unos segundos la tele tiene el precio nuevo. Si no era ese, «Deshacer».",
-          "resultado": "El mismo precio en todas las teles y en la carta."
-        },
-        {
-          "id": "agotado",
-          "nombre": "Avisar que algo se terminó",
-          "quien": [
-            "mostrador"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Queda agotado hasta mañana y vuelve solo. Si llega más mercadería, se marca que ya hay.",
-          "toca": "El producto y «Se terminó por hoy».",
-          "comprueba": "En la tele aparece tachado y dice «Agotado».",
-          "resultado": "El cliente lo ve antes de pedirlo."
-        },
-        {
-          "id": "aumento",
-          "nombre": "Cambiar todos los precios juntos",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Poner el porcentaje y leer la lista de antes y después. Los precios nuevos quedan redondeados como los de ahora; se puede elegir otro redondeo. Hasta que no se confirma, no cambia nada.",
-          "toca": "«Cambiar todos», «Ver cómo quedan», leer, «Cambiarlos».",
-          "comprueba": "La lista tiene los precios nuevos. Los que no son un número, como «2x1», quedaron igual y el programa los nombra.",
-          "resultado": "Un aumento sin errores en un minuto."
-        },
-        {
-          "id": "aviso",
-          "nombre": "Poner un aviso",
-          "quien": [
-            "mostrador"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Pocas palabras y hasta cuándo queda. Uno urgente ocupa toda la pantalla; los demás van abajo, sin tapar los precios.",
-          "toca": "«Escribir un aviso», elegir «Se saca solo», «Mostrarlo».",
-          "comprueba": "Se lee en todas las teles, y en la lista dice cuándo se saca.",
-          "resultado": "El aviso se va solo y no queda uno viejo."
-        },
-        {
-          "id": "turno",
-          "nombre": "Llamar al siguiente",
-          "quien": [
-            "recepcion"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Elegir una vez desde dónde se llama y después usar siempre el mismo botón. En la pantalla van números, nunca nombres.",
-          "toca": "«Llamar al siguiente». Si no vino, «Otra vez».",
-          "comprueba": "Suena y la tele muestra el número y a dónde ir. Con «Decir el turno en voz alta» prendido en esa tele, además lo dice.",
-          "resultado": "Cada persona sabe cuándo y a dónde."
-        },
-        {
-          "id": "cambio_solo",
-          "nombre": "Dejar que el menú cambie solo",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Trabajo",
-          "que": "A la hora que se dijo, el desayuno se va y aparece el almuerzo. Lo hace cada tele con su reloj, aunque la computadora esté apagada en ese momento.",
-          "toca": "Nada.",
-          "comprueba": "La lista de esta hora tiene la marca «Se ve ahora».",
-          "resultado": "La carta correcta a cada hora."
-        },
-        {
-          "id": "vivo",
-          "nombre": "Mostrar un partido o un vivo de YouTube en una tele",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Pantallas",
-          "que": "Este sistema no transmite: muestra. Si se quiere ver un vivo de YouTube en una tele, se pega su enlace en esa tele y las demás siguen con los precios. Hace falta internet, y arranca sin sonido. Un vivo de Twitch o de Facebook no se puede poner así.",
-          "toca": "«Qué muestra», «Un video o un vivo de YouTube», pegar el enlace, «Guardar».",
-          "comprueba": "La tele muestra el vivo. Al terminar, volver a elegir «Las listas de precios».",
-          "resultado": "El partido en el salón y los precios en la caja."
-        }
-      ]
-    },
-    {
-      "id": "imprevistos",
-      "nombre": "Si algo falla",
-      "pasos": [
-        {
-          "id": "tele_caida",
-          "nombre": "Una tele dejó de contestar",
-          "quien": [
-            "mostrador"
-          ],
-          "pantalla": "Trabajo",
-          "cuando": "El programa avisa que una tele dejó de contestar, o el teléfono muestra la franja roja.",
-          "que": "Mirar si está prendida, si tiene la red del local y si está abierta su página. Las demás no se tocan.",
-          "toca": "«Teles» para ver cuál es y desde cuándo. Si perdió su página, «Ponerla».",
-          "comprueba": "La tarjeta vuelve a decir qué muestra.",
-          "resultado": "La tele vuelve sin afectar a las otras."
-        },
-        {
-          "id": "sin_red",
-          "nombre": "Se cortó internet",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Trabajo",
-          "cuando": "No abre ninguna página en el teléfono, o se corta el vivo de una tele.",
-          "que": "Las teles que abren su página por la red del local siguen igual y los precios se pueden cambiar. No andan la carta desde afuera, un vivo de YouTube ni un Chromecast.",
-          "toca": "Nada en las teles. La que mostraba un vivo vuelve sola a los precios.",
-          "comprueba": "Las teles siguen con sus listas.",
-          "resultado": "Se sigue atendiendo como siempre."
-        },
-        {
-          "id": "sin_computadora",
-          "nombre": "Se apagó la computadora o se cortó la red del local",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Trabajo",
-          "cuando": "En una esquina de la tele dice «Sin conexión desde las…».",
-          "que": "Cada tele sigue con lo último que recibió y cambia las listas a su hora. Lo que no llega son los cambios nuevos y los turnos.",
-          "toca": "Prender la computadora. Si se cortó la luz, esperar: vuelve sola si se dejó preparada.",
-          "comprueba": "Se va la nota chica de la esquina de la tele.",
-          "resultado": "El cliente no ve una pantalla en negro."
-        },
-        {
-          "id": "precio_mal",
-          "nombre": "Salió un precio equivocado",
-          "quien": [
-            "mostrador"
-          ],
-          "pantalla": "Trabajo",
-          "cuando": "Un cliente señala un precio, o la tele muestra uno que no es.",
-          "que": "Volver atrás enseguida y recién después escribir el correcto.",
-          "toca": "«Deshacer». Se pueden deshacer los últimos 30 cambios.",
-          "comprueba": "La tele vuelve a tener el precio de antes.",
-          "resultado": "El error dura segundos."
-        },
-        {
-          "id": "turno_mal",
-          "nombre": "Se llamó un número de más",
-          "quien": [
-            "recepcion"
-          ],
-          "pantalla": "Trabajo",
-          "cuando": "Se tocó dos veces, o se llamó desde el lugar equivocado.",
-          "que": "El que se salteó vuelve a ser el próximo.",
-          "toca": "«Uno atrás».",
-          "comprueba": "La tele muestra el número anterior.",
-          "resultado": "Nadie pierde su lugar."
-        },
-        {
-          "id": "telefono_perdido",
-          "nombre": "Se perdió el teléfono o se fue un empleado",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Preparar",
-          "cuando": "Falta un teléfono emparejado, o alguien dejó de trabajar ahí.",
-          "que": "Quitarle el permiso en la computadora. Desde ese momento no puede cambiar nada.",
-          "toca": "«Ver los emparejados» y quitar ese.",
-          "comprueba": "En el teléfono dice que ya no está habilitado.",
-          "resultado": "Solo cambia precios quien corresponde."
-        },
-        {
-          "id": "vivo_no",
-          "nombre": "El vivo de YouTube no se ve en la tele",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Pantallas",
-          "cuando": "En la tele aparece «Video no disponible».",
-          "que": "Algunos partidos y canales no dejan verse fuera de YouTube, y eso no se arregla desde acá. Probar el mismo vivo de otro canal o abrir la aplicación de YouTube de la tele.",
-          "toca": "«Qué muestra» y otro enlace; o volver a «Las listas de precios».",
-          "comprueba": "La tele muestra el vivo o los precios, no un cartel de error.",
-          "resultado": "La tele no queda con un error a la vista."
-        }
-      ]
-    },
-    {
-      "id": "cierre",
-      "nombre": "Al cerrar",
-      "pasos": [
-        {
-          "id": "cerrar",
-          "nombre": "Cerrar el local",
-          "quien": [
-            "mostrador"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Fuera de hora, la tele muestra el nombre del local y a qué hora vuelve. Se pueden apagar o dejar. Los avisos del día y los agotados se van solos, y los turnos empiezan de nuevo mañana.",
-          "toca": "Nada en el programa. La computadora se deja prendida, o se apaga si está preparada para volver sola.",
-          "comprueba": "La tele muestra desde qué hora se atiende mañana.",
-          "resultado": "Mañana abre bien sin que nadie prepare nada."
-        },
-        {
-          "id": "manana",
-          "nombre": "Dejar programado lo de mañana",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Un precio que cambia mañana a las 8 o un aviso para el feriado se dejan hoy. Cada tele lo cumple a esa hora. Para eso el dato ya viaja a las teles: no programar ahí algo que nadie pueda saber antes.",
-          "toca": "«⋯», «Otro precio desde…», el precio, el día y la hora. En los avisos, «Desde el día».",
-          "comprueba": "Abajo del producto dice a cuánto pasa y cuándo.",
-          "resultado": "El cambio sale a la hora, sin madrugar."
-        }
-      ]
-    },
-    {
-      "id": "despues",
-      "nombre": "Después",
-      "pasos": [
-        {
-          "id": "feriado",
-          "nombre": "Dejar avisado un feriado o las vacaciones",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Se escribe hoy y aparece ese día. Urgente, para que ocupe toda la pantalla, y con el día en que se saca.",
-          "toca": "«Escribir un aviso», «Desde el día», «Otro día u hora» y «Urgente», «Mostrarlo».",
-          "comprueba": "En la lista de avisos dice cuándo empieza y cuándo se saca.",
-          "resultado": "Nadie viaja para poner un cartel de cerrado."
-        },
-        {
-          "id": "semana",
-          "nombre": "Repasar una vez por semana",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Preparar",
-          "que": "Pararse donde se para el cliente y leer cada tele. Sacar lo que ya no se vende y mirar «Puesta en marcha».",
-          "toca": "«Puesta en marcha» y las listas.",
-          "comprueba": "Todos los puntos tienen una tilde y ningún precio es viejo.",
-          "resultado": "Las teles siguen diciendo la verdad."
-        },
-        {
-          "id": "temporada",
-          "nombre": "Cambiar la carta de temporada",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Carteles",
-          "que": "Armar la lista nueva con tiempo, guardada, sin que la vea nadie. El día del cambio se muestra la nueva y se guarda la vieja, que queda para el año que viene.",
-          "toca": "«Lista nueva» con «Guardarla sin mostrarla» marcado, y «Pegar una lista» con ese título. El día del cambio, «Título y horario» en cada una y sacar o poner la marca.",
-          "comprueba": "La tele muestra la carta nueva y no quedó nada de la anterior.",
-          "resultado": "Una carta nueva sin empezar de cero."
-        },
-        {
-          "id": "varios_locales",
-          "nombre": "Llevar varios locales desde casa",
-          "quien": [
-            "encargado"
-          ],
-          "pantalla": "Trabajo",
-          "que": "Cada local tiene su computadora y anda solo aunque se corte internet. Desde casa se abre el mostrador de cada uno en el teléfono, con el acceso desde internet prendido. Para cambiar un precio en todos a la vez, los locales leen una misma planilla compartida.",
-          "toca": "La planilla compartida para los precios de todos («Puesta en marcha», «Conectar una planilla», una vez por local). El mostrador de cada local para lo que es solo de ese.",
-          "comprueba": "A los dos minutos, el precio nuevo está en las teles de los cuatro. Cada mostrador muestra arriba el nombre de su local y si alguna tele no contesta.",
-          "resultado": "Los cuatro locales al día con un solo cambio y sin viajar."
-        }
-      ]
+     "id": "sonido",
+     "nombre": "Probar el sonido de los turnos",
+     "quien": [
+      "recepcion"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Muchos televisores no dejan sonar nada hasta que alguien los toca una vez: si la tele muestra el botón del sonido, apretarlo con el control remoto. Después, llamar un número de prueba.",
+     "toca": "«⋯», «Probar el sonido». Con el teléfono, tocar la tele y «Probar el sonido».",
+     "comprueba": "Suena dos veces y el número se ve grande desde la última silla.",
+     "resultado": "Se escucha cada llamado."
     }
-  ]
+   ]
+  },
+  {
+   "id": "durante",
+   "nombre": "Durante el día",
+   "pasos": [
+    {
+     "id": "precio",
+     "nombre": "Cambiar un precio",
+     "quien": [
+      "mostrador"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Con el teléfono, tocar el producto y escribir solo el número: sale con el mismo signo y los mismos puntos que los demás. Si el precio salta a más del doble o a menos de la mitad, el programa pregunta antes de mostrarlo.",
+     "toca": "El producto, el precio nuevo, «Cambiar el precio». En la computadora, escribirlo en la lista y Enter.",
+     "comprueba": "El teléfono dice a cuánto estaba y a cuánto está, y en unos segundos la tele tiene el nuevo. Si no era ese, «Deshacer».",
+     "resultado": "El mismo precio en todas las teles y en la carta."
+    },
+    {
+     "id": "agotado",
+     "nombre": "Avisar que algo se terminó",
+     "quien": [
+      "mostrador"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Queda agotado por hoy y vuelve solo cuando empieza el día del local, que de fábrica es a las 5. Si llega más mercadería, se marca que ya hay.",
+     "toca": "El producto y «Se terminó por hoy».",
+     "comprueba": "En la tele aparece tachado y dice «Agotado».",
+     "resultado": "El cliente lo ve antes de pedirlo."
+    },
+    {
+     "id": "aumento",
+     "nombre": "Cambiar todos los precios juntos",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Poner un porcentaje o la misma suma para todos y leer la lista de antes y después. Se puede dejar para un día y una hora. Los precios quedan redondeados como los de ahora, salvo que se elija otra cosa. Hasta que no se confirma, no cambia nada.",
+     "toca": "«Cambiar todos», «Ver cómo quedan», leer, «Cambiarlos».",
+     "comprueba": "La lista tiene los precios nuevos. Los que no son un número, como «2x1», quedaron igual y el programa los nombra.",
+     "resultado": "Un aumento sin errores en un minuto."
+    },
+    {
+     "id": "aviso",
+     "nombre": "Poner un aviso",
+     "quien": [
+      "mostrador"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Pocas palabras y hasta cuándo queda. Uno urgente ocupa toda la pantalla; los demás van abajo, sin tapar los precios.",
+     "toca": "«Escribir un aviso», elegir «Se saca solo», «Mostrarlo».",
+     "comprueba": "Se lee en todas las teles, y en la lista dice cuándo se saca.",
+     "resultado": "El aviso se va solo y no queda uno viejo."
+    },
+    {
+     "id": "turno",
+     "nombre": "Llamar al siguiente",
+     "quien": [
+      "recepcion"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Elegir una vez desde dónde se llama y después usar siempre el mismo botón. En la pantalla van números, nunca nombres.",
+     "toca": "«Llamar al siguiente». Si no vino, «Llamar otra vez».",
+     "comprueba": "Suena y la tele muestra el número y a dónde ir. Con «Decir el turno en voz alta» prendido en esa tele, además lo dice.",
+     "resultado": "Cada persona sabe cuándo y a dónde."
+    },
+    {
+     "id": "cambio_solo",
+     "nombre": "Dejar que el menú cambie solo",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Trabajo",
+     "que": "A la hora que se dijo, el desayuno se va y aparece el almuerzo. Lo hace cada tele con su reloj, aunque la computadora esté apagada en ese momento.",
+     "toca": "Nada.",
+     "comprueba": "La lista de esta hora tiene la marca «Se ve ahora».",
+     "resultado": "La carta correcta a cada hora."
+    },
+    {
+     "id": "vivo",
+     "nombre": "Mostrar un partido o un vivo de YouTube en una tele",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Pantallas",
+     "que": "Este sistema no transmite: muestra. Si se quiere ver un vivo de YouTube en una tele, se pega su enlace en esa tele y las demás siguen con los precios. Con una hora de fin, los precios vuelven solos. Hace falta internet, y arranca sin sonido. Un vivo de Twitch o de Facebook no se puede poner así.",
+     "toca": "«Qué muestra», «Un video o un partido de YouTube», pegar el enlace, decir hasta qué hora y «Guardar».",
+     "comprueba": "La tele muestra el vivo. A la hora de fin, o si el video se corta, vuelven los precios.",
+     "resultado": "El partido en el salón y los precios en la caja."
+    }
+   ]
+  },
+  {
+   "id": "imprevistos",
+   "nombre": "Si algo falla",
+   "pasos": [
+    {
+     "id": "tele_caida",
+     "nombre": "Una tele dejó de contestar",
+     "quien": [
+      "mostrador"
+     ],
+     "pantalla": "Trabajo",
+     "cuando": "El programa avisa que una tele no contesta, el teléfono muestra la franja roja o llega el mensaje.",
+     "que": "Mirar si está prendida, si tiene la red del local y si está abierta su página. Las demás no se tocan.",
+     "toca": "«Teles» para ver cuál es y desde cuándo. Si perdió su página, «Ponerla».",
+     "comprueba": "La tarjeta deja de decir «No contesta».",
+     "resultado": "La tele vuelve sin afectar a las otras."
+    },
+    {
+     "id": "sin_red",
+     "nombre": "Se cortó internet",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Trabajo",
+     "cuando": "No abre ninguna página en el teléfono, o se corta el vivo de una tele.",
+     "que": "Las teles que abren su página por la red del local siguen igual y los precios se pueden cambiar. No andan la carta desde afuera, un vivo de YouTube ni un Chromecast.",
+     "toca": "Nada en las teles. La que mostraba un vivo vuelve sola a los precios.",
+     "comprueba": "Las teles siguen con sus listas.",
+     "resultado": "Se sigue atendiendo como siempre."
+    },
+    {
+     "id": "sin_computadora",
+     "nombre": "Se apagó la computadora o se cortó la red del local",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Trabajo",
+     "cuando": "En una esquina de la tele dice «Sin conexión desde las…».",
+     "que": "Cada tele sigue con lo último que recibió y cambia las listas a su hora. Lo que no llega son los cambios nuevos y los turnos.",
+     "toca": "Prender la computadora. Si se cortó la luz, esperar: vuelve sola si se dejó preparada.",
+     "comprueba": "Se va la nota de la esquina de la tele. A los diez minutos esa nota se agranda, para que quien atiende la vea.",
+     "resultado": "El cliente no ve una pantalla en negro."
+    },
+    {
+     "id": "precio_mal",
+     "nombre": "Salió un precio equivocado",
+     "quien": [
+      "mostrador"
+     ],
+     "pantalla": "Trabajo",
+     "cuando": "Un cliente señala un precio, o la tele muestra uno que no es.",
+     "que": "Volver atrás enseguida y recién después escribir el correcto. El botón dice qué deshace, y llamar turnos en el medio no lo cambia.",
+     "toca": "«Deshacer», con el nombre del cambio, en la computadora o en el teléfono.",
+     "comprueba": "La tele vuelve a tener el precio de antes.",
+     "resultado": "El error dura segundos."
+    },
+    {
+     "id": "turno_mal",
+     "nombre": "Se llamó un número de más",
+     "quien": [
+      "recepcion"
+     ],
+     "pantalla": "Trabajo",
+     "cuando": "Se tocó dos veces, o se llamó desde el lugar equivocado.",
+     "que": "El que se salteó vuelve a ser el próximo.",
+     "toca": "«Volver uno atrás».",
+     "comprueba": "La tele muestra el número anterior.",
+     "resultado": "Nadie pierde su lugar."
+    },
+    {
+     "id": "telefono_perdido",
+     "nombre": "Se perdió el teléfono o se fue un empleado",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Preparar",
+     "cuando": "Falta un teléfono emparejado, o alguien dejó de trabajar ahí.",
+     "que": "Quitarle el permiso en la computadora. Desde ese momento no puede cambiar nada.",
+     "toca": "«Ver los emparejados» y quitar ese.",
+     "comprueba": "En el teléfono dice que ya no está habilitado.",
+     "resultado": "Solo cambia precios quien corresponde."
+    },
+    {
+     "id": "vivo_no",
+     "nombre": "El vivo de YouTube no se ve en la tele",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Pantallas",
+     "cuando": "La tele que iba a mostrar un partido sigue con los precios.",
+     "que": "Algunos partidos y canales no dejan verse fuera de YouTube, y eso no se arregla desde acá. La tele vuelve sola a los precios y prueba otra vez cada cinco minutos. Probar el mismo vivo de otro canal o abrir la aplicación de YouTube de la tele.",
+     "toca": "«Qué muestra» y otro enlace; o volver a «Las listas de precios».",
+     "comprueba": "La tele muestra el vivo o los precios, no un cartel de error.",
+     "resultado": "La tele no queda con un error a la vista."
+    }
+   ]
+  },
+  {
+   "id": "cierre",
+   "nombre": "Al cerrar",
+   "pasos": [
+    {
+     "id": "cerrar",
+     "nombre": "Cerrar el local",
+     "quien": [
+      "mostrador"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Fuera de hora, la tele muestra el nombre del local y a qué hora vuelve. Se pueden apagar o dejar. Los avisos del día y los agotados se van solos, y los turnos empiezan de nuevo mañana.",
+     "toca": "Nada en el programa. La computadora se deja prendida, o se apaga si está preparada para volver sola.",
+     "comprueba": "La tele muestra desde qué hora se atiende mañana.",
+     "resultado": "Mañana abre bien sin que nadie prepare nada."
+    },
+    {
+     "id": "manana",
+     "nombre": "Dejar programado lo de mañana",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Un precio que cambia mañana a las 8 o un aviso para el feriado se dejan hoy. Cada tele lo cumple a esa hora. Quien mira la carta en su teléfono no lo ve antes.",
+     "toca": "«⋯», «Otro precio desde…», el precio, el día y la hora. En los avisos, «Desde el día».",
+     "comprueba": "Abajo del producto dice a cuánto pasa y cuándo. Para arrepentirse, «Quitar el precio programado».",
+     "resultado": "El cambio sale a la hora, sin madrugar."
+    }
+   ]
+  },
+  {
+   "id": "despues",
+   "nombre": "Después",
+   "pasos": [
+    {
+     "id": "feriado",
+     "nombre": "Dejar avisado un feriado o las vacaciones",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Se escribe hoy y aparece ese día. Urgente, para que ocupe toda la pantalla, y con el día en que se saca.",
+     "toca": "«Escribir un aviso», «Desde el día», «Otro día u hora» y «Urgente», «Mostrarlo».",
+     "comprueba": "En la lista de avisos dice cuándo empieza y cuándo se saca.",
+     "resultado": "Nadie viaja para poner un cartel de cerrado."
+    },
+    {
+     "id": "semana",
+     "nombre": "Repasar una vez por semana",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Preparar",
+     "que": "Pararse donde se para el cliente y leer cada tele. Sacar lo que ya no se vende y mirar «Puesta en marcha».",
+     "toca": "«Puesta en marcha» y las listas.",
+     "comprueba": "Todos los puntos tienen una tilde y ningún precio es viejo.",
+     "resultado": "Las teles siguen diciendo la verdad."
+    },
+    {
+     "id": "temporada",
+     "nombre": "Cambiar la carta de temporada",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Carteles",
+     "que": "Armar la lista nueva con tiempo y ponerle desde qué día va; a la vieja, hasta cuál. El día del cambio las teles lo hacen solas, y la vieja queda guardada para el año que viene.",
+     "toca": "«Lista nueva» y «Pegar una lista» con ese título. En «Título y horario» de cada una, «Desde el día» y «Hasta el día».",
+     "comprueba": "La nueva dice «desde» qué día y todavía no se ve. Ese día, la tele muestra la carta nueva y nada de la anterior.",
+     "resultado": "Una carta nueva sin empezar de cero."
+    },
+    {
+     "id": "varios_locales",
+     "nombre": "Llevar varios locales desde casa",
+     "quien": [
+      "encargado"
+     ],
+     "pantalla": "Trabajo",
+     "que": "Cada local tiene su computadora y anda solo aunque se corte internet. Para cambiar un precio en todos a la vez, los locales leen una misma planilla compartida, que puede tener una columna «Local» para lo que vale distinto en cada uno. La primera vez cada local muestra qué cambia y espera el sí. Desde un solo local se ve cómo están los otros, con el acceso desde internet prendido.",
+     "toca": "En cada local, «Puesta en marcha», «Conectar una planilla» y decir cuál es. En cada uno, «Copiar el enlace de este», y en el tuyo, «Tus otros locales», «Sumar un local».",
+     "comprueba": "A los dos minutos, el precio nuevo está en las teles de los cuatro. «Tus otros locales» y la solapa «Locales» del teléfono dicen cuál tiene una tele sin contestar o no lee la planilla.",
+     "resultado": "Los cuatro locales al día con un solo cambio y sin viajar."
+    }
+   ]
+  }
+ ]
 }

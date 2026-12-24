@@ -52,6 +52,17 @@ int main(int argc, char** argv) {
     r = rotulosDeSesion(s, json::array({o}), punto, "marmol");
     CHECK(r[0]["valores"]["votos"] == "", "el resultado de una secreta no lleva nombres");
 
+    o["metodo"] = "nominal";
+    o["desempate"] = "afirmativo";
+    r = rotulosDeSesion(s, json::array({o}), punto, "marmol", {{"1", {-2.0, -1.5}}}, "{}");
+    CHECK(r[0]["valores"]["mayoria"].get<std::string>().find("desempató") != std::string::npos, "un empate dice quién lo resolvió");
+    CHECK(r[0]["valores"]["votos"][0]["x"] == -2.0 && r[0]["valores"]["coloresVersion"] == "{}", "cada banca, en su lugar de la sala");
+    json reservada = o, anulada = o;
+    reservada["reservada"] = true;
+    anulada["anulada"] = "error";
+    CHECK(rotulosDeSesion(s, json::array({o, reservada}), punto, "marmol")[0]["valores"]["asunto"] == "Bicisenda", "lo votado en reserva no tapa lo de antes");
+    CHECK(rotulosDeSesion(s, json::array({o, anulada}), punto, "marmol")[0].contains("ocultar"), "anulada la última, no se muestra la anterior");
+
     s["estado"] = "reservada";
     r = rotulosDeSesion(s, json::array({o}), punto, "marmol");
     CHECK(r.size() == 2 && r[0].contains("ocultar") && r[1].contains("ocultar"), "reservada: no sale nada");

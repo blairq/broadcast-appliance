@@ -1,0 +1,15 @@
+{
+  "id": "cartel-emergencia",
+  "nombre": "Cartel de emergencia",
+  "descripcion": "Guarda cada lista de precios como una imagen, acostada y parada, y la rehace cuando cambia un precio. Para un pendrive en la tele el día que no hay red, o para imprimir. / Keeps each price list as an image, for the day the network is down.",
+  "version": "1.0",
+  "categoria": "datos",
+  "principal": "plugin.py",
+  "dependencias": [],
+  "herramientas": ["oficio", "web_captura"],
+  "config": {
+    "base": "",
+    "tema": "",
+    "carpeta": ""
+  }
+}

@@ -15,6 +15,7 @@ ColumnLayout {
     readonly property var servicio: Studio.enlaces ? Array.from(Studio.enlaces.servicios).find(s => s.id === "web") || ({}) : ({})
     /// El de internet, con su clave si la página reserva algo; sin él, el de esta red.
     readonly property string enlace: servicio.remoto || servicio.local || ""
+    readonly property string enlaceConTodo: servicio.conClaveRemoto || servicio.conClaveLocal || ""
     readonly property bool soloAca: !servicio.remoto && !!servicio.local
     /// Lo que contestó el último «Guardar en una carpeta» (WebEventoViewModel::webExportada).
     property var guardada: ({})
@@ -62,11 +63,10 @@ ColumnLayout {
             color: pag.enlace !== "" ? Theme.text : Theme.textDim
             text: pag.enlace || pag.servicio.nota || qsTr("Preparando el enlace…")
         }
-        Text {
-            visible: pag.soloAca
-            Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.amber; font.pixelSize: 12
-            text: qsTr("Este enlace anda solo en la red de acá. Para que entren desde afuera, prendé el acceso por internet.")
-        }
+        AvisoEnlace { visible: pag.enlace !== "" && (pag.soloAca || provisorio) }
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
+               text: pag.web.exportable === true ? qsTr("La página se ve mientras este programa está abierto. Para que quede después, usá «Guardar en una carpeta».")
+                                                  : qsTr("La página se ve mientras este programa está abierto.") }
         Flow {
             Layout.fillWidth: true
             spacing: 8
@@ -75,8 +75,23 @@ ColumnLayout {
             GlassButton { text: "QR"; enabled: pag.enlace !== ""
                           onClicked: Studio.mostrarQr(pag.enlace, qsTr("La página del evento"), "", "verde") }
             GlassButton { text: qsTr("Abrir"); enabled: pag.enlace !== ""; onClicked: Qt.openUrlExternally(pag.enlace) }
-            GlassButton { visible: pag.soloAca || pag.enlace === ""; text: qsTr("Que entren desde afuera"); enabled: !!Studio.enlaces
+            GlassButton { visible: pag.enlace === ""; text: qsTr("Que entren desde afuera"); enabled: !!Studio.enlaces
                           onClicked: Studio.enlaces.activar("tunel", true) }
+        }
+        // La clave le suma una parte a la página: ese enlace no es para repartir.
+        ColumnLayout {
+            visible: pag.enlaceConTodo !== ""
+            Layout.fillWidth: true
+            spacing: 4
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 14; text: qsTr("Enlace con todo, solo para tu equipo") }
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
+                   text: qsTr("Muestra también lo reservado. El de arriba es el que se reparte.") }
+            RowLayout {
+                spacing: 8
+                GlassButton { objectName: "pagina:conTodo"; text: qsTr("Copiar el de tu equipo")
+                              onClicked: { Studio.copiar(pag.enlaceConTodo); Studio.notify(qsTr("Enlace de tu equipo copiado: no lo publiques"), "ok") } }
+                GlassButton { text: "QR"; onClicked: Studio.mostrarQr(pag.enlaceConTodo, qsTr("La página, con todo"), qsTr("Solo para tu equipo"), "") }
+            }
         }
     }
 

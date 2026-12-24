@@ -10,13 +10,26 @@ Bloque {
     id: raiz
     DatosReunion { id: datos }
     readonly property bool internet: datos.internet
+    readonly property var sala: ApplicationWindow.window ? ApplicationWindow.window.laSala : null
     readonly property int adentro: Object.keys(Studio.conference.nombres || {}).length
     readonly property int sinTiempo: datos.temas.filter(t => !(t.minutos > 0)).length
     readonly property real horas: Studio.emision.disco ? Studio.emision.disco.horas ?? -1 : -1
     /// Se habló y se escuchó desde que se abrió esta pantalla: el silencio entre frases no lo apaga.
     property bool seEscucho: false
-    readonly property real nivel: Studio.programPeakL
-    onNivelChanged: if (nivel > -40) seEscucho = true
+    // Solo lo que entra en la sala: la voz de uno que está lejos no dice que el micrófono de la mesa ande.
+    readonly property var picos: Studio.mixer ? Studio.mixer.picos || {} : {}
+    onPicosChanged: if (Object.keys(picos).some(n => picos[n] > -40 && !/^(Invitado|Guest|Remoto|Remote) /.test(n))) seEscucho = true
+    /// Las escenas que tienen algo tapado de una reunión anterior.
+    property var tapadas: []
+    EnCadaEscena { id: escenas; tipo: "color_source_v3"; prefijos: [qsTr("Tapado"), "Tapado", "Covered"] }
+    Timer { id: releyendo; interval: 300; onTriggered: raiz.releer() }
+    function releer() {
+        const l = escenas.recorrer()
+        if (l === null) { releyendo.restart(); return }
+        tapadas = Array.from(new Set(l.filter(f => escenas.esMia(f)).map(f => f.escena)))
+    }
+    Component.onCompleted: releer()
+    onVisibleChanged: if (visible) releer()
     Suscripcion { objetivo: Studio.niveles; activa: raiz.visible }
 
     /// {bien, que, como, boton, hace}: `como` se lee mientras no está.
@@ -27,9 +40,13 @@ Bloque {
           como: qsTr("Hablá desde la silla más lejana. Si no cambia, elegí el micrófono de la mesa en «Cámaras y fuentes».") },
         { bien: Studio.sinSenal.length === 0, que: qsTr("La cámara tiene imagen"),
           como: qsTr("Sin imagen: %1. Desenchufala y volvé a enchufarla.").arg(Studio.sinSenal.join(", ")) },
-        { bien: internet, que: qsTr("Pueden entrar desde afuera"),
-          como: qsTr("El enlace anda solo en tu red. Si alguien se conecta desde otro lugar, activá la entrada en «Invitar»."),
+        { bien: internet && !datos.provisorio, que: qsTr("Pueden entrar desde afuera"),
+          como: datos.provisorio ? qsTr("El enlace anda ahora, pero cambia en un rato. Si lo mandaste antes de hoy, mandá el nuevo.")
+                                 : qsTr("El enlace anda solo en tu red. Si alguien se conecta desde otro lugar, activá la entrada en «Invitar»."),
           boton: qsTr("Ir a Invitar"), hace: () => { ApplicationWindow.window.paso = 1 } },
+        { bien: tapadas.length === 0 || (!!sala && sala.tapadosVistos), que: tapadas.length === 0 ? qsTr("No hay nada tapado en la imagen") : qsTr("Hay partes de la imagen tapadas"),
+          como: qsTr("Quedaron de antes en: %1. Fijate en «Mostrar» que sigan donde tienen que estar.").arg(tapadas.join(", ")),
+          boton: qsTr("Ya lo miré"), hace: () => { sala.tapadosVistos = true } },
         { bien: adentro > 0, que: adentro > 0 ? qsTr("Ya entró alguien con el enlace") : qsTr("Probar con alguien de afuera"),
           como: qsTr("Abrí el enlace en tu teléfono, sin el wifi, y hablá: es la única forma de saber que se escucha.") },
         { bien: datos.temas.length > 0 && sinTiempo === 0, que: qsTr("Los temas tienen su tiempo"),

@@ -17,7 +17,8 @@ mientras atendés, y las pantallas lo siguen en segundos.
 - **Llamar turnos con sonido.** Un número y a dónde ir, bien grande, y también en voz alta. Nunca un nombre.
 - **Mostrar algo distinto en cada pantalla.** Las listas y tus fotos en el mostrador, los turnos en la espera, un video o un
   vivo de YouTube en el salón.
-- **Enterarte si una tele no contesta.** Aparece en rojo en la computadora y en el teléfono.
+- **Enterarte si una tele no contesta.** Aparece en rojo en la computadora y en el teléfono, y si querés te llega un
+  mensaje. Con varios locales, los ves todos desde uno.
 - **Usar los televisores que ya tenés.** Con su navegador, con un Chromecast o enchufados a la computadora.
 - **Pedir lo que necesitás con tus palabras.** «Subí todos los precios un 5 por ciento», «Avisá que cerramos a las
   14». El asistente incluido lo hace.

@@ -57,6 +57,24 @@ Bloque {
             text: raiz.actual ? qsTr("Poner las de %1").arg(raiz.actual.quien || raiz.actual.titulo) : ""
             onClicked: raiz.pe.elegir(raiz.pdf.nombre, raiz.actual.documento, 1)
         }
+        // La que sigue, sin tocar la que ve el público.
+        RowLayout {
+            visible: !!raiz.pdf && !!raiz.pdf.imagenes && raiz.pdf.pagina < raiz.pdf.paginas && raiz.height > 300
+            Layout.fillWidth: true
+            spacing: 8
+            Rectangle {
+                Layout.preferredWidth: 96; Layout.preferredHeight: 54
+                radius: Theme.redondeo(6)
+                color: Theme.cajaDeVideo
+                Image {
+                    anchors { fill: parent; margins: 2 }
+                    fillMode: Image.PreserveAspectFit; asynchronous: true
+                    sourceSize.width: 192
+                    source: parent.parent.visible ? raiz.pdf.imagenes + (raiz.pdf.pagina + 1) : ""
+                }
+            }
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("La que sigue"); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+        }
         RowLayout {
             Layout.fillWidth: true
             spacing: 8

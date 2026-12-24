@@ -11,13 +11,13 @@ Guiada {
             { id: "vitral", nombre: qsTr("Vitral"),
               color: { fondo: "#fffdfa", tinta: "#2b0d1f", tenue: "#6b4f60", principal: "#5a1537", sobrePrincipal: "#fff3e2",
                        acento: "#e8a62b", sobreAcento: "#2b0d1f", tarjeta: "#f8eef1", linea: "#e8d3db" } },
-            { id: "adviento", nombre: qsTr("Adviento"),
+            { id: "adviento", nombre: qsTr("Violeta"),
               color: { fondo: "#fcfbfe", tinta: "#221539", tenue: "#5d5273", principal: "#41276b", sobrePrincipal: "#f7f0ff",
                        acento: "#d9ad4f", sobreAcento: "#221539", tarjeta: "#f3effa", linea: "#ddd3ec" } },
             { id: "piedra", nombre: qsTr("Piedra"),
               color: { fondo: "#faf9f5", tinta: "#23291f", tenue: "#5c6556", principal: "#55674f", sobrePrincipal: "#fbfbf4",
                        acento: "#b98a35", sobreAcento: "#1d1706", tarjeta: "#f0f0e8", linea: "#dadccf" } },
-            { id: "vigilia", nombre: qsTr("Vigilia"),
+            { id: "vigilia", nombre: qsTr("Noche"),
               color: { fondo: "#150c12", tinta: "#f8eee6", tenue: "#c0a9b0", principal: "#331226", sobrePrincipal: "#fbeee0",
                        acento: "#f0b94a", sobreAcento: "#2b0d1f", tarjeta: "#24141d", linea: "#46283a" } }
         ],
@@ -39,9 +39,9 @@ Guiada {
     transmision: ({
         plataformas: ["youtube", "facebook"], privacidad: "unlisted",
         // Lo de todas las semanas suele ser público y no hace falta preguntar cada domingo.
-        avisoPublico: semanal.deSiempre ? "" : qsTr("Cualquiera va a poder ver la celebración. Si es un casamiento o una despedida, preguntale antes a la familia."),
+        avisoPublico: semanal.publicoDeSiempre ? "" : qsTr("Cualquiera va a poder ver la celebración. Si es un casamiento o una despedida, preguntale antes a la familia."),
         titulo: semanal.nombre, descripcion: semanal.descripcion,
-        espera: qsTr("Ya empezamos"), conEspera: true, grabar: true
+        espera: qsTr("Ya empezamos"), conEspera: true, calla: true, caras: true, grabar: true
     })
 
     /// El botón grande pasa las letras de hoy y dice qué viene. Sin cantos cargados, sigue el guion.
@@ -51,14 +51,15 @@ Guiada {
         if (!v.orden || v.orden.length === 0) return null
         if (v.silencio === true) return { texto: qsTr("En silencio"), icono: "", activo: false }
         const volver = v.actual && v.actual.parte ? { texto: qsTr("Anterior"), hace: () => o.hacer("anterior", {}) } : null
-        if (!viene || viene.que === "fin") return { texto: qsTr("No queda nada por mostrar"), icono: "", activo: false, anterior: volver }
-        return { texto: viene.que === "limpiar" ? qsTr("Sacar la letra") : viene.otro ? qsTr("Sigue: %1").arg(viene.titulo) : qsTr("Sigue la letra"),
+        if (!viene || viene.que === "fin") return { texto: qsTr("Ir a «Terminar»"), icono: "→", anterior: volver, hace: () => irA("6") }
+        return { texto: viene.que === "limpiar" ? qsTr("Sacar la letra") : viene.noSale ? qsTr("Tapar y seguir: %1").arg(viene.titulo) : viene.otro ? qsTr("Sigue: %1").arg(viene.titulo) : qsTr("Sigue la letra"),
                  icono: viene.que === "limpiar" ? "" : "→", anterior: volver, hace: () => o.hacer("siguiente", {}) }
     }
     trabajo: ({
-        izquierda: ["Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],
-        titulos: { Momentos: qsTr("La celebración"), Letras: qsTr("Letras y lecturas") },
+        izquierda: ["EnLasCasas", "Proyector", "Sonido"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],
+        titulos: { EnLasCasas: qsTr("En las casas"), Proyector: qsTr("El proyector"), Sonido: qsTr("Sonido"), Letras: qsTr("Letras y lecturas") },
         empezar: qsTr("Empezar la celebración"), seguir: qsTr("Siguiente"), principal: pasarLetras,
+        teclas: ["Space", "Right", "PgDown"], // la letra se pasa con un pasador
         pedido: qsTr("Cambiá la primera lectura por la que te pego")
     })
     pasos: [
@@ -71,7 +72,7 @@ Guiada {
           piezas: [
             { que: "control:PanelCancionero", titulo: qsTr("Cantos y lecturas"), ancho: 1 } ] },
         { titulo: qsTr("La sala"),
-          ayuda: qsTr("Elegí el proyector y cómo se ve la letra en el templo. Si no usan proyector, seguí de largo."),
+          ayuda: qsTr("Elegí el proyector y cómo se ve la letra para quienes están ahí. Si no usan proyector, seguí de largo."),
           piezas: [
             { que: "control:PanelPantallaSala", titulo: qsTr("La letra en la sala"), ancho: 1 } ] },
         { titulo: qsTr("El vivo"),
@@ -84,16 +85,10 @@ Guiada {
           piezas: [
             { que: "control:PanelListaDelDia", titulo: qsTr("Antes de empezar"), ancho: 3 },
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 3 } ] ] },
-        { titulo: qsTr("Celebrar"),
-          ayuda: qsTr("Se maneja desde la pantalla de trabajo: tocá «Volver a trabajar». Acá están las cámaras y el guion, por si falta algo."),
-          piezas: [
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-              { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
-              { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 } ] ] },
+              { que: "escenas", titulo: qsTr("Escenas"), ancho: 2 },
+              { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 3 } ] ] },
         { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Seguí los pasos en orden y después compartí el video con las familias."),
+          ayuda: qsTr("Seguí los pasos en orden. Después compartí el video."),
           piezas: [
             { que: "control:PanelCierre", titulo: qsTr("Terminar bien"), ancho: 1 },
             { que: "control:PanelPaginaComunidad", titulo: qsTr("Página para compartir"), ancho: 1 } ] }

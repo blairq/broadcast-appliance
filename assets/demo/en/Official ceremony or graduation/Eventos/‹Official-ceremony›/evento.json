@@ -8,14 +8,14 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b291-g",
+   "id": "b289-g",
    "nombre": "Opening",
    "nota": "",
    "cues": [
     {
      "id": "c284-g",
      "tipo": "escena",
-     "texto": "Standby slate with the start time",
+     "texto": "Standby slate",
      "datos": {
       "escena": "Standby"
      },
@@ -42,22 +42,6 @@
     },
     {
      "id": "c287-g",
-     "tipo": "grafico",
-     "texto": "Slate: ‹Official ceremony›",
-     "datos": {
-      "fuente": "Slate",
-      "grafico": "placa-titulo",
-      "valores": {
-       "titulo": "‹Official ceremony›",
-       "bajada": "‹Subtitle›",
-       "acento": "#1e3a8a"
-      }
-     },
-     "duracionSeg": 0,
-     "automatico": false
-    },
-    {
-     "id": "c288-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: the opening",
      "datos": {
@@ -68,26 +52,9 @@
      "automatico": false
     },
     {
-     "id": "c289-g",
-     "tipo": "grafico",
-     "texto": "Lower third: ‹Host name›",
-     "datos": {
-      "fuente": "Lower third",
-      "grafico": "zocalo",
-      "valores": {
-       "nombre": "‹Host name›",
-       "cargo": "‹Title or role›",
-       "acento": "#1e3a8a",
-       "salidaEn": 0
-      }
-     },
-     "duracionSeg": 0,
-     "automatico": false
-    },
-    {
-     "id": "c290-g",
+     "id": "c288-g",
      "tipo": "nota",
-     "texto": "Welcome and introduction of the event",
+     "texto": "Welcome. The host's name is on the right: “Officials”, “Show”",
      "datos": {},
      "duracionSeg": 120,
      "automatico": false
@@ -95,12 +62,12 @@
    ]
   },
   {
-   "id": "b294-g",
+   "id": "b292-g",
    "nombre": "Anthem and flags",
    "nota": "",
    "cues": [
     {
-     "id": "c292-g",
+     "id": "c290-g",
      "tipo": "escena",
      "texto": "On air: Stage",
      "datos": {
@@ -110,7 +77,7 @@
      "automatico": false
     },
     {
-     "id": "c293-g",
+     "id": "c291-g",
      "tipo": "nota",
      "texto": "Entrance of the flags and National Anthem",
      "datos": {},
@@ -120,69 +87,37 @@
    ]
   },
   {
-   "id": "b299-g",
+   "id": "b295-g",
    "nombre": "Remarks by officials",
    "nota": "",
    "cues": [
     {
-     "id": "c295-g",
-     "tipo": "grafico",
-     "texto": "Lower third: ‹Official 1›",
+     "id": "c293-g",
+     "tipo": "escena",
+     "texto": "On air: Stage",
      "datos": {
-      "fuente": "Lower third",
-      "grafico": "zocalo",
-      "valores": {
-       "nombre": "‹Official 1›",
-       "cargo": "‹Title›",
-       "acento": "#1e3a8a",
-       "salidaEn": 0
-      }
+      "escena": "Stage"
      },
      "duracionSeg": 0,
      "automatico": false
     },
     {
-     "id": "c296-g",
+     "id": "c294-g",
      "tipo": "nota",
-     "texto": "Speech",
+     "texto": "Speeches. The name is on the right: “Officials”, “Show”",
      "datos": {},
-     "duracionSeg": 600,
-     "automatico": false
-    },
-    {
-     "id": "c297-g",
-     "tipo": "grafico",
-     "texto": "Lower third: ‹Official 2›",
-     "datos": {
-      "fuente": "Lower third",
-      "grafico": "zocalo",
-      "valores": {
-       "nombre": "‹Official 2›",
-       "cargo": "‹Title›",
-       "acento": "#1e3a8a",
-       "salidaEn": 0
-      }
-     },
-     "duracionSeg": 0,
-     "automatico": false
-    },
-    {
-     "id": "c298-g",
-     "tipo": "nota",
-     "texto": "Speech",
-     "datos": {},
-     "duracionSeg": 600,
+     "duracionSeg": 1200,
      "automatico": false
     }
    ]
   },
   {
-   "id": "b302-g",
+   "id": "b298-g",
    "nombre": "Diplomas",
    "nota": "",
    "cues": [
     {
-     "id": "c300-g",
+     "id": "c296-g",
      "tipo": "escena",
      "texto": "On air: Graduates",
      "datos": {
@@ -192,7 +127,7 @@
      "automatico": false
     },
     {
-     "id": "c301-g",
+     "id": "c297-g",
      "tipo": "nota",
      "texto": "On the right, “Start the diplomas”: each name comes from the list",
      "datos": {},
@@ -202,12 +137,37 @@
    ]
   },
   {
-   "id": "b308-g",
+   "id": "b301-g",
+   "nombre": "Graduate mural",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c299-g",
+     "tipo": "escena",
+     "texto": "Every name, one page at a time",
+     "datos": {
+      "escena": "Mural"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c300-g",
+     "tipo": "nota",
+     "texto": "With music. The pages turn by themselves",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b307-g",
    "nombre": "Closing",
    "nota": "",
    "cues": [
     {
-     "id": "c303-g",
+     "id": "c302-g",
      "tipo": "escena",
      "texto": "On air: Host",
      "datos": {
@@ -217,7 +177,7 @@
      "automatico": false
     },
     {
-     "id": "c304-g",
+     "id": "c303-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: the closing",
      "datos": {
@@ -228,7 +188,7 @@
      "automatico": false
     },
     {
-     "id": "c305-g",
+     "id": "c304-g",
      "tipo": "nota",
      "texto": "Thanks and closing",
      "datos": {},
@@ -236,7 +196,7 @@
      "automatico": false
     },
     {
-     "id": "c306-g",
+     "id": "c305-g",
      "tipo": "escena",
      "texto": "On air: Closing",
      "datos": {
@@ -246,15 +206,15 @@
      "automatico": false
     },
     {
-     "id": "c307-g",
+     "id": "c306-g",
      "tipo": "grafico",
-     "texto": "Closing slate: where to watch the recording",
+     "texto": "Closing slate",
      "datos": {
       "fuente": "Closing slate",
       "grafico": "cierre",
       "valores": {
        "titulo": "Thanks for joining us!",
-       "bajada": "‹Where the recording will be›"
+       "bajada": ""
       }
      },
      "duracionSeg": 0,

@@ -23,6 +23,7 @@
 #include "emision/SeguridadAire.hpp"
 #include "emision/VentanillaMotor.hpp"
 #include "evento/APdf.hpp"
+#include "evento/Documentos.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "persist/ArchivoConfig.hpp"
 #include "ptz/ControlCamaras.hpp"
@@ -349,19 +350,19 @@ void AsambleaViewModel::armarSesion() {
                 return pr + extra;
             }
         const int virt = sesionRemota_ ? sesionRemota_->presentes() : 0;
-        if (p_.evento == nullptr) return virt;
+        // Con bancas cargadas el cuerpo es ese: el padrón es de inscriptos y prensa.
+        if (p_.evento == nullptr || (sesion_ && sesion_->bancas() > 0)) return virt;
         const QVariantMap r = p_.evento->padronVm().resumenPadron();
         return (r.value("conVoto").toInt() > 0 ? r.value("votoPresente").toInt() : r.value("presentes").toInt()) + virt;
     }, [this]() {
-        // Mientras no se fije a mano, los miembros son los del padrón con voto; sin padrón (o con
-        // la asistencia por banca), los integrantes con banca.
-        const int padron = p_.evento ? p_.evento->padronVm().resumenPadron().value("conVoto").toInt() : 0;
-        return sesion_ && (padron == 0 || sesion_->llevaAsistencia()) ? sesion_->bancas() : padron;
+        // Mientras no se fije a mano, los miembros son los integrantes con banca; si no hay, los del padrón con voto.
+        if (const int n = sesion_ ? sesion_->bancas() : 0; n > 0) return n;
+        return p_.evento ? p_.evento->padronVm().resumenPadron().value("conVoto").toInt() : 0;
     });
     connect(quorum_.get(), &asamblea::Quorum::notify, this, &AsambleaViewModel::notify);
     if (p_.evento == nullptr) return;
     p_.evento->informeVm().setAnexoActa([this]() {
-        QString t = QString::fromStdString(sesion_->anexoActa() + quorum_->anexoActa() + ordenDia_->anexoActa(remotosPalabra()));
+        QString t = QString::fromStdString(acta());
         if (sesionRemota_) {
             const std::string sr = sesionRemota_->anexoActa();
             // El acta es del evento: sus títulos van en el idioma del evento (se
@@ -396,6 +397,10 @@ void AsambleaViewModel::armarSesion() {
     });
 }
 
+std::string AsambleaViewModel::acta() const {
+    return sesion_->anexoActa() + ordenDia_->anexoActa(remotosPalabra()) + quorum_->anexoActa();
+}
+
 void AsambleaViewModel::armarInformes() {
     // El resultado de la sesión en PDF, con plantillas (asamblea/InformesResultado): lo que
     // se rellena sale del cuerpo, el quórum, el orden del día, las votaciones oficiales,
@@ -426,6 +431,15 @@ void AsambleaViewModel::armarInformes() {
                                          {"hora", llego > 0 ? QDateTime::fromMSecsSinceEpoch(llego).toString("HH:mm").toStdString() : std::string()}});
                 }
                 d["presentes"] = presentes;
+            }
+            // Con la sesión llevada en la mesa, el informe es su acta entera, con el día y la hora en que se abrió.
+            d["titulo"] = T(QT_TRANSLATE_NOOP("asamblea", "Resultado de la sesión"));
+            if (sesion_ && sesionAbrioMs() > 0) {
+                d["titulo"] = T(QT_TRANSLATE_NOOP("asamblea", "Acta de la sesión"));
+                d["acta"] = acta();
+                const QDateTime abrio = QDateTime::fromMSecsSinceEpoch(sesionAbrioMs());
+                d["fecha"] = abrio.toString("dd/MM/yyyy").toStdString();
+                d["hora"] = abrio.toString("HH:mm").toStdString();
             }
             if (quorum_) {
                 const json q = quorum_->estado();
@@ -521,7 +535,8 @@ nlohmann::json AsambleaViewModel::remotosPalabra() const {
 
 void AsambleaViewModel::tic() {
     if (sesion_ && sesion_->vigilar())
-        emit notify(tr("La sesión es reservada: se volvió a cerrar lo que se había abierto."), "error");
+        emit notify(sesion_->reservada() ? tr("La sesión es reservada: se volvió a cerrar lo que se había abierto. Se destapa con «Volver a pública».")
+                                         : tr("La sesión está en cuarto intermedio: se volvió a tapar. Se destapa con «Reanudar»."), "error");
     // El tiempo del que tiene la palabra (presencial o remoto), una vez por segundo:
     // a un minuto y al terminar, aviso al operador, en el celular del remoto y en la
     // unidad de su banca si está la central (Bosch DCN), que además lleva el reloj.
@@ -622,7 +637,9 @@ nlohmann::json AsambleaViewModel::paraLaWeb() const {
     };
     // Reservada: la página no dice quién habla ni de qué se habla. Levantada tampoco: nadie habla ya, y
     // si se levantó en reserva, lo último que quedó puesto es reservado.
-    const bool reservada = sesion_->reservada() || sesion_->situacion() == "levantada";
+    // De un ensayo no cuenta nada: ni quién habla, ni en qué está.
+    const bool ensayo = sesion_->ensayo();
+    const bool reservada = ensayo || sesion_->reservada() || sesion_->situacion() == "levantada";
     if (!reservada) {
         const nlohmann::json b = bancas_->estadoJson();
         nlohmann::json fila = nlohmann::json::array();
@@ -641,7 +658,7 @@ nlohmann::json AsambleaViewModel::paraLaWeb() const {
     }
     {
         nlohmann::json puntos = nlohmann::json::array();
-        for (const auto& pt : ordenDia_->publicos(sesion_->situacion() == "levantada"))
+        for (const auto& pt : ensayo ? ordenDia_->sinTratar() : ordenDia_->publicos(sesion_->situacion() == "levantada"))
             puntos.push_back({{"n", pt.value("n", 0)}, {"titulo", pt.value("titulo", std::string())},
                               {"expediente", pt.value("expediente", std::string())},
                               {"estado", pt.value("estado", std::string())},
@@ -650,7 +667,7 @@ nlohmann::json AsambleaViewModel::paraLaWeb() const {
     }
     {
         const nlohmann::json q = quorum_->estado();
-        if (q.value("configurado", false))
+        if (q.value("configurado", false) && !ensayo)
             sala["quorum"] = {{"configurado", true}, {"presentes", q.value("presentes", 0)},
                               {"necesarios", q.value("necesarios", 0)}, {"hay", q.value("hay_quorum", false)}};
     }
@@ -662,7 +679,7 @@ nlohmann::json AsambleaViewModel::paraLaWeb() const {
     for (const auto& b : sesionRemota_->presentesBancas()) remotos.insert(b);
     const nlohmann::json porBanca = hijoObjeto(hijoObjeto(dcn_->estado(), "asistencia"), "por_banca");
     const std::string hablaId = reservada ? std::string() : hijoObjeto(bancas_->estadoJson(), "al_aire").value("id", std::string());
-    const std::vector<std::string> enBanca = sesion_->presentes();
+    const std::vector<std::string> enBanca = ensayo ? std::vector<std::string>{} : sesion_->presentes();
     nlohmann::json integrantes = nlohmann::json::array();
     nlohmann::json porId = nlohmann::json::object(); // id → lo público del integrante (para el recinto)
     std::map<std::string, std::pair<int, int>> bloques; // bloque → {presentes, total}
@@ -721,14 +738,16 @@ nlohmann::json AsambleaViewModel::paraLaWeb() const {
     }
     {
         const nlohmann::json q = quorum_->estado();
-        if (q.value("configurado", false))
+        if (q.value("configurado", false) && !ensayo)
             asam["quorum"] = {{"presentes", q.value("presentes", 0)}, {"necesarios", q.value("necesarios", 0)},
                               {"hay", q.value("hay_quorum", false)}, {"miembros", q.value("miembros", 0)}};
         nlohmann::json vots = nlohmann::json::array();
-        for (const auto& o : quorum_->publicos())
+        for (const auto& o : ensayo ? nlohmann::json::array() : quorum_->publicos())
             vots.push_back({{"asunto", o.value("asunto", std::string())}, {"punto", o.value("punto", 0)},
                             {"afirmativos", o.value("afirmativos", 0)}, {"negativos", o.value("negativos", 0)},
                             {"abstenciones", o.value("abstenciones", 0)}, {"aprobado", o.value("aprobado", false)}});
+        for (std::size_t k = 0; k < vots.size(); ++k)
+            if (const nlohmann::json of = quorum_->publicos(); of[k].contains("desempate")) vots[k]["desempate"] = of[k]["desempate"];
         asam["votaciones"] = vots;
     }
     {
@@ -737,7 +756,7 @@ nlohmann::json AsambleaViewModel::paraLaWeb() const {
             asam["punto"] = {{"n", a.value("n", 0)}, {"titulo", a.value("titulo", std::string())},
                              {"expediente", a.value("expediente", std::string())}};
     }
-    if (sesion_->situacion() != "sin_abrir") {
+    if (sesion_->situacion() != "sin_abrir" && !ensayo) {
         const nlohmann::json s = sesion_->estado();
         asam["sesion"] = {{"estado", s.value("estado", std::string())}, {"desdeMs", s.value("desde_ms", 0LL)},
                           {"vuelveMs", s.value("vuelve_ms", 0LL)}};
@@ -750,9 +769,10 @@ nlohmann::json AsambleaViewModel::paraLaWeb() const {
 }
 
 nlohmann::json AsambleaViewModel::expedientesPublico() const {
-    const nlohmann::json oficiales = quorum_->publicos();
+    const bool ensayo = sesion_->ensayo();
+    const nlohmann::json oficiales = ensayo ? nlohmann::json::array() : quorum_->publicos();
     nlohmann::json l = nlohmann::json::array();
-    for (const auto& p : ordenDia_->publicos(sesion_->situacion() == "levantada")) {
+    for (const auto& p : ensayo ? ordenDia_->sinTratar() : ordenDia_->publicos(sesion_->situacion() == "levantada")) {
         const int n = p.value("n", 0);
         nlohmann::json e{{"id", "p" + std::to_string(n)}, {"numero", p.value("expediente", std::string())}, {"votos", nullptr}};
         for (const char* k : {"titulo", "autor", "comision", "mayoria", "resumen", "estado", "resultado"}) e[k] = p.value(k, std::string());
@@ -764,6 +784,8 @@ nlohmann::json AsambleaViewModel::expedientesPublico() const {
             e["aprobado"] = o.value("aprobado", false);
             e["mayoria"] = o.value("mayoria", std::string());
             e.erase("nominal");
+            e.erase("desempate");
+            if (o.contains("desempate")) e["desempate"] = o["desempate"];
             // Solo la votación nominal es pública voto por voto (no una planilla ni los celulares).
             if (o.value("metodo", std::string()) != "nominal") continue;
             nlohmann::json nominal = nlohmann::json::array();
@@ -780,14 +802,11 @@ nlohmann::json AsambleaViewModel::expedientesPublico() const {
     return {{"expedientes", decisiones_->conVideo(sesionAbrioMs(), std::move(l))}};
 }
 
-nlohmann::json AsambleaViewModel::sesionEstado() const { return sesion_->estado(); }
 nlohmann::json AsambleaViewModel::quorumEstado() const { return quorum_->estado(); }
-nlohmann::json AsambleaViewModel::rotulos(const std::string& tema) const {
-    return asamblea::rotulosDeSesion(sesion_->estado(), quorum_->publicos(), ordenDia_->actualPublico(), tema);
-}
-
-void AsambleaViewModel::otraSesionSiTermino() {
-    if (sesion_->situacion() == "levantada") sesion_->nueva();
+nlohmann::json AsambleaViewModel::sesionEstado() const { return sesion_->estadoSinReservados(); }
+bool AsambleaViewModel::sesionLevantada() const { return sesion_->situacion() == "levantada"; }
+nlohmann::json AsambleaViewModel::rotulos(const std::string& tema, const std::string& colores) const {
+    return asamblea::rotulosDeSesion(sesion_->estado(), quorum_->oficiales(), ordenDia_->actualPublico(), tema, cuerpo_->cuerpo().lugares(), colores);
 }
 
 std::string AsambleaViewModel::sesionAccion(const nlohmann::json& a) {
@@ -797,6 +816,11 @@ std::string AsambleaViewModel::sesionAccion(const nlohmann::json& a) {
     if (acc == "reservar") return sesion_->reservar(motivo);
     if (acc == "reanudar") return sesion_->reanudar();
     if (acc == "levantar") return sesion_->levantar();
+    if (acc == "reabrir") return sesion_->reabrir();
+    if (acc == "sacar_placa") return sesion_->destapar();
+    if (acc == "motivo_reserva") return sesion_->motivoReserva(motivo);
+    if (acc == "ensayo") return sesion_->ponerEnsayo(a.value("ensayo", true));
+    if (acc == "nota") return sesion_->nota({{"texto", a.value("texto", std::string())}, {"punto", a.value("punto", 0)}, {"orador", a.value("orador", std::string())}});
     if (acc == "nueva") return sesion_->nueva(a.value("con_pendientes", false));
     if (acc == "publicar" || acc == "retirar") return publicarDecisiones(acc == "publicar");
     return sesion_->presente(a.value("integrante", std::string()), acc == "presente");
@@ -808,11 +832,11 @@ std::string AsambleaViewModel::sesionVotacion(const nlohmann::json& a, nlohmann:
     if (acc == "abrir") e = sesion_->votacionAbrir(a);
     else if (acc == "votar") e = sesion_->votar(a.value("integrante", std::string()), a.value("voto", std::string()));
     else if (acc == "contar") e = sesion_->contar(a);
-    else if (acc == "proclamar") e = sesion_->proclamar(a.value("desempate", std::string()));
+    else if (acc == "proclamar") e = sesion_->proclamar(a.value("desempate", std::string()), a.value("motivo", std::string()));
     else e = sesion_->votacionAnular(a.value("motivo", std::string()));
     if (!e.empty()) return e;
-    queda = {{"votacion", sesion_->estado()["votacion"]}};
-    if (acc == "proclamar") queda["resultado"] = quorum_->oficiales().back();
+    queda = {{"votacion", sesion_->estadoSinReservados()["votacion"]}};
+    if (acc == "proclamar") queda["resultado"] = quorum_->sinReservados().back();
     return {};
 }
 
@@ -820,16 +844,41 @@ std::int64_t AsambleaViewModel::sesionAbrioMs() const { return sesion_->estado()
 
 bool AsambleaViewModel::decisionesPublicadas() const { return decisiones_->publicada(sesionAbrioMs()); }
 
+void AsambleaViewModel::seguirDocumentos() {
+    std::vector<std::string> ahora;
+    for (const auto& p : ordenDia_->puntos()) ahora.push_back(p.value("titulo", std::string()));
+    if (ahora == temas_) return;
+    const std::map<int, int> van = asamblea::adondeFueron(temas_, ahora);
+    // Sin temas (se está por cargar otro orden del día) todavía no se sabe a dónde van.
+    if (ahora.empty()) return;
+    temas_ = std::move(ahora);
+    evento::Documentos docs(p_.rt.dataRoot());
+    for (const auto& d : docs.lista()) {
+        const nlohmann::json antes = d.value("puntos", nlohmann::json::array());
+        nlohmann::json puntos = nlohmann::json::array();
+        for (const auto& n : antes)
+            if (n.is_number_integer() && van.contains(n.get<int>())) puntos.push_back(van.at(n.get<int>()));
+        if (puntos != antes) docs.editar(d.value("id", std::string()), {{"puntos", puntos}});
+    }
+}
+
 void AsambleaViewModel::guardarDecisiones() {
     const std::int64_t abrio = sesionAbrioMs();
+    nlohmann::json expedientes = expedientesPublico().value("expedientes", nlohmann::json::array());
+    // Sus papeles, por id: la página los muestra mientras sigan siendo públicos.
+    for (const auto& d : evento::Documentos(p_.rt.dataRoot()).publicos())
+        for (const auto& n : d.value("puntos", nlohmann::json::array()))
+            for (auto& x : expedientes)
+                if (n.is_number_integer() && x.value("id", std::string()) == "p" + std::to_string(n.get<int>())) x["documentos"].push_back(d["id"]);
     const QString nombre = p_.evento ? p_.evento->guionVm().guion().value("nombre").toString() : QString();
     decisiones_->publicar(abrio, QDateTime::fromMSecsSinceEpoch(abrio).toString("yyyy-MM-dd").toStdString(), nombre.toStdString(),
-                          expedientesPublico().value("expedientes", nlohmann::json::array()));
+                          expedientes);
 }
 
 std::string AsambleaViewModel::publicarDecisiones(bool si) {
     if (sesion_->situacion() != "levantada")
         return ba::i18n::traducir("asamblea", "Lo decidido se publica cuando la presidencia levanta la sesión.");
+    if (si && sesion_->ensayo()) return ba::i18n::traducir("asamblea", "Fue un ensayo: no hay nada para publicar.");
     if (si) guardarDecisiones();
     else decisiones_->retirar(sesionAbrioMs());
     escribirDecisiones();
@@ -861,7 +910,8 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
     g.integrantes = [this]() { return cuerpo_->cuerpo().integrantes(); };
     g.conectados = [this]() {
         std::vector<std::string> ids = sesionRemota_->presentesIds();
-        if (!dcn_->conectada()) return ids;
+        // La central simulada (la de la plantilla de ejemplo) da presentes a todos: esa no cuenta.
+        if (!dcn_->conectada() || dcn_->simulada()) return ids;
         const nlohmann::json porBanca = hijoObjeto(hijoObjeto(dcn_->estado(), "asistencia"), "por_banca");
         for (const auto& i : cuerpo_->cuerpo().integrantes())
             if (const std::string b = i.value("banca", std::string()); !b.empty() && porBanca.value(b, false))
@@ -872,9 +922,15 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
     g.tapar = [this](bool t, const std::string& texto) { taparSalidas(t, texto); };
     g.reservar = [this](bool r) {
         ordenDia_->reservar(r);
-        reservarSesion(r);
+        // Con la sesión ya levantada no se vuelve a grabar solo.
+        if (!r && sesion_->situacion() != "abierta") olvidarFrenadas();
+        frenarGuardado(r, true);
     };
-    g.algoAbierto = [this]() { return algoSinTapar(); };
+    g.pausar = [this](bool p) {
+        if (!p && sesion_->situacion() != "abierta") olvidarFrenadas();
+        frenarGuardado(p, false);
+    };
+    g.algoAbierto = [this](bool reservada) { return algoSinTapar(reservada); };
     g.cargarOficial = [this](const nlohmann::json& r) { return votaciones_->cargarOficial(r); };
     g.celulares = [this](const std::string& tema) {
         // Con la central conectada, los celulares la siguen a ella.
@@ -896,6 +952,7 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
                                              {"negativo", of.back().value("negativos", 0)},
                                              {"abstencion", of.back().value("abstenciones", 0)}});
     };
+    g.levantado = [this](bool l) { ordenDia_->levantar(l); };
     g.deCero = [this](std::int64_t abrio, bool conPendientes) {
         // Lo votado queda guardado aparte: sin esto pasaría al acta y a la página de la que sigue.
         if (abrio > 0)
@@ -922,10 +979,7 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
             const int n = o.value("punto", 0);
             if (n <= 0) continue;
             // Va al acta y a la página: en el idioma del evento.
-            r[n] = ba::i18n::llenar(o.value("aprobado", false) ? ba::i18n::traducirEvento("asamblea", "Aprobado: %1 a favor, %2 en contra, %3 abstenciones")
-                                                               : ba::i18n::traducirEvento("asamblea", "Rechazado: %1 a favor, %2 en contra, %3 abstenciones"),
-                                    {std::to_string(o.value("afirmativos", 0)), std::to_string(o.value("negativos", 0)),
-                                     std::to_string(o.value("abstenciones", 0))});
+            r[n] = asamblea::Quorum::enPalabras(o);
         }
         ordenDia_->resultados(r);
         // Se corrigió algo de una sesión ya publicada (una votación anulada): la página también.
@@ -935,19 +989,18 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
     decisiones_ = std::make_unique<asamblea::Decisiones>(p_.rt.dataRoot());
     connect(ordenDia_.get(), &asamblea::OrdenDelDia::cambio, this, [this]() {
         if (p_.video && sesion_->situacion() != "sin_abrir") decisiones_->anotarVideo(sesionAbrioMs(), p_.video());
+        seguirDocumentos();
     });
+    for (const auto& p : ordenDia_->puntos()) temas_.push_back(p.value("titulo", std::string()));
     connect(sesion_.get(), &asamblea::Sesion::cambio, this, [this]() {
+        // Se reabrió una sesión ya publicada: lo decidido puede cambiar, se vuelve a publicar al levantar.
+        if (sesion_->situacion() != "levantada" && sesion_->situacion() != "sin_abrir" && decisionesPublicadas()) decisiones_->retirar(sesionAbrioMs());
         escribirDecisiones(); // con otra sesión, la anterior pasa a las ya decididas
         emit decisionesCambio();
     });
-    // El programa se cerró en plena sesión reservada: lo primero es volver a cerrar todo.
-    if (sesion_->reservada()) {
-        ordenDia_->reservar(true);
-        QTimer::singleShot(0, this, [this]() {
-            taparSalidas(true, ba::i18n::traducirEvento("asamblea", "Sesión reservada"));
-            reservarSesion(true);
-        });
-    }
+    // El programa se cerró con la sesión tapada: lo primero es volver a cerrar todo.
+    if (sesion_->reservada()) ordenDia_->reservar(true);
+    QTimer::singleShot(0, this, [this]() { sesion_->retomar(); });
 }
 
 void AsambleaViewModel::sumarVotosDeCelulares() {
@@ -969,14 +1022,20 @@ void AsambleaViewModel::taparSalidas(bool tapar, const std::string& texto) {
     std::vector<std::string> salidas;
     for (const FotoMotor::Salida& s : p_.ventanilla.foto().salidas) salidas.push_back(s.porOmision ? std::string() : s.id);
     if (salidas.empty()) salidas.emplace_back();
+    // La placa es de la sesión: ni «Salir en vivo», ni los botones, ni el asistente la sacan. Con la
+    // sesión levantada queda puesta, pero la puede sacar cualquiera.
+    const std::string situacion = sesion_->situacion();
+    const std::string porque = situacion == "intermedio" ? tr("La sesión está en cuarto intermedio: se destapa con «Reanudar».").toStdString()
+                                                         : tr("La sesión está reservada: se destapa con «Volver a pública».").toStdString();
     p_.ventanilla.pedir(
         this, "sesion_placa",
-        [&rt = p_.rt, salidas, tapar, texto]() {
+        [&rt = p_.rt, salidas, tapar, texto, porque, suelta = situacion == "levantada"]() {
             emision::SeguridadAire aire(rt);
             std::string error;
             for (const std::string& s : salidas)
                 // Al tapar, de golpe: durante un fundido todavía se vería.
-                if (const std::string e = aire.placa(tapar, texto, {}, tapar ? 0 : 600, s, "bajar"); !e.empty()) error = e;
+                if (const std::string e = aire.placa(tapar, texto, {}, tapar ? 0 : 600, s, "bajar", {"sesion", porque}); !e.empty()) error = e;
+                else if (tapar && suelta) aire.soltarPlaca("sesion", s);
             return error;
         },
         [this](const std::string& e) {
@@ -984,36 +1043,44 @@ void AsambleaViewModel::taparSalidas(bool tapar, const std::string& texto) {
         });
 }
 
-bool AsambleaViewModel::algoSinTapar() const {
+bool AsambleaViewModel::algoSinTapar(bool reservada) const {
     const FotoMotor& f = p_.ventanilla.foto();
     for (const FotoMotor::Salida& s : f.salidas) {
-        if (s.grabando || s.grabacionPendiente) return true;
+        if (reservada && (s.grabando || s.grabacionPendiente)) return true;
         if (s.sale && !(s.placa.value("placa", false) && s.placa.value("placa_audio", false))) return true;
     }
-    return !f.isos.empty() || f.limpia.value("activa", false) || hijoObjeto(f.grabacion, "replay").value("activa", false);
+    return !f.isos.empty() || f.limpia.value("activa", false) || (reservada && hijoObjeto(f.grabacion, "replay").value("activa", false));
 }
 
-void AsambleaViewModel::reservarSesion(bool reservar) {
-    if (p_.pausarTranscripcion) p_.pausarTranscripcion(reservar);
+void AsambleaViewModel::olvidarFrenadas() {
+    frenadas_.clear();
+    frenadasAparte_.clear();
+    frenadaRepeticion_.clear();
+}
+
+void AsambleaViewModel::frenarGuardado(bool frenar, bool todo) {
+    if (p_.pausarTranscripcion) p_.pausarTranscripcion(frenar);
     const FotoMotor& f = p_.ventanilla.foto();
-    if (reservar) {
+    if (frenar) {
         for (const FotoMotor::Salida& s : f.salidas)
-            if (s.grabando && std::find(frenadas_.begin(), frenadas_.end(), s.id) == frenadas_.end()) frenadas_.push_back(s.id);
+            if (todo && s.grabando && std::find(frenadas_.begin(), frenadas_.end(), s.id) == frenadas_.end()) frenadas_.push_back(s.id);
         for (const auto& i : f.isos)
             if (const std::string n = i.value("fuente", std::string());
                 std::find(frenadasAparte_.begin(), frenadasAparte_.end(), n) == frenadasAparte_.end())
                 frenadasAparte_.push_back(n);
         if (f.limpia.value("activa", false))
-            emit notify(tr("Se cortó la señal limpia: salía sin la placa. Prendela de nuevo cuando la sesión vuelva a ser pública."), "warn");
+            emit notify(tr("Se cortó la señal limpia: salía sin la placa. Prendela de nuevo cuando siga la sesión."), "warn");
         std::vector<std::string> salidas;
         for (const FotoMotor::Salida& s : f.salidas) salidas.push_back(s.id);
         p_.ventanilla.pedir(
             this, "sesion_reservar",
-            [&rt = p_.rt, salidas]() {
+            [&rt = p_.rt, salidas, todo]() {
                 std::map<std::string, int> repeticion;
                 for (const std::string& s : salidas) {
-                    rt.stopRecording(s);
                     rt.detenerSenalLimpia(s);
+                    // La grabación principal lleva la placa: en el cuarto intermedio sigue.
+                    if (!todo) continue;
+                    rt.stopRecording(s);
                     // La repetición guarda los últimos minutos aunque nadie grabe.
                     const nlohmann::json r = rt.engine().replayEstado(s);
                     if (!r.value("activa", false)) continue;
@@ -1080,9 +1147,7 @@ void AsambleaViewModel::completarVinculos(QJsonObject& ctx) const {
                 {"texto", QString::fromStdString(ba::i18n::llenar(ba::i18n::traducirEvento("AsambleaViewModel", "%1 presentes de %2"),
                                                                   {std::to_string(q.value("presentes", 0)),
                                                                    std::to_string(q.value("miembros", 0))}))}};
-        const nlohmann::json of = quorum_->publicos();
-        if (!of.empty()) {
-            const nlohmann::json& v = of.back();
+        if (const nlohmann::json v = quorum_->ultimaPublica(); !v.empty()) {
             ctx["votacion"] = QJsonObject{
                 {"asunto", QString::fromStdString(v.value("asunto", std::string()))},
                 {"afirmativos", v.value("afirmativos", 0)},

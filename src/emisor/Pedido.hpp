@@ -91,6 +91,15 @@ struct Pedido {
     /// todavía no mandó se tira, y no se vuelve a retener hasta que se destape.
     bool tapado = false;
     int tapadoMs = 0;
+    /// Los últimos subtítulos ocultos (motor::Transmision::subtitulo): varios, porque el emisor
+    /// lee el pedido de a ratos. El que arranca no repite los que ya estaban.
+    struct Subtitulo {
+        std::uint64_t orden = 0;
+        std::string texto;
+        double segundos = 0;
+    };
+    static constexpr std::size_t kSubtitulos = 6;
+    std::vector<Subtitulo> subtitulos;
 
     /// Transmite o graba algo.
     bool hayAire() const {

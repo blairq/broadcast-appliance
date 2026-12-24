@@ -4,7 +4,7 @@ Tapa todas las caras en lo que se transmite por una salida. Es para cuando hay c
 dio permiso para salir. La imagen se analiza en la computadora: no se manda a ningún lado, no se
 reconoce a nadie y no se estima la edad. Tapa a todos, y quien opera dice qué cámara queda sin tapar.
 
-**No es infalible.** Puede escaparse una cara muy lejana, a oscuras, muy de costado o tapada a medias.
+**No es infalible.** Puede escaparse una cara muy lejana, a oscuras, muy de costado, tapada a medias o cortada por el borde de la imagen.
 Baja el riesgo, no reemplaza el permiso de las familias ni mirar la señal antes de salir.
 
 ## Qué tapa y qué no

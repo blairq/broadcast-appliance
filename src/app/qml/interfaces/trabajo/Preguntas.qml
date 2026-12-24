@@ -21,7 +21,7 @@ Bloque {
         pub.moderar("al_aire", p.id)
         if (!grafico) return
         Studio.rotulador.setValor(grafico.id, "pregunta", p.texto)
-        Studio.rotulador.setValor(grafico.id, "quien", p.nombre || qsTr("Anónimo"))
+        Studio.rotulador.setValor(grafico.id, "quien", pub.nombresALaVista === false ? "" : p.nombre || qsTr("Anónimo"))
         Studio.rotulador.disparar(grafico.id, false)
     }
     function respondida(p) {

@@ -223,6 +223,8 @@ class SalidasViewModel : public QObject {
     // Los dos son de la activa (cada salida tiene su negro y su placa).
     /// Fundido a negro; `audio`: "bajar" (de fábrica) o "mantener". El error va por la señal del modelo.
     Q_INVOKABLE void ftbUi(bool activar, int ms = 800, const QString& audio = "bajar");
+    /// El negro en todas las salidas, no solo en la activa: taparse es de todas. La que ya está así, no se toca.
+    Q_INVOKABLE void ftbTodasUi(bool activar, int ms = 0, const QString& audio = "bajar");
     /// La placa con `texto` (y una imagen opcional); `audio`: "mantener" (de fábrica) o "bajar".
     /// El error va por la señal del modelo.
     Q_INVOKABLE void placaUi(bool activar, const QString& texto = {}, const QString& imagen = {}, int ms = 600,

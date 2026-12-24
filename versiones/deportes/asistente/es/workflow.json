@@ -166,6 +166,19 @@
           "comprueba": "En las escenas se ven los dos arcos y el celular está enchufado a un cargador."
         },
         {
+          "id": "caras",
+          "nombre": "Tapar las caras, si juegan menores",
+          "quien": [
+            "operador",
+            "organizador"
+          ],
+          "pantalla": "Si juegan menores",
+          "que": "Solo si juegan chicos o alguien no dio permiso. Prender «Tapar las caras en la transmisión» y elegir qué cámara queda sin tapar: conviene la que muestra la cancha entera, de lejos. Las de cerca, la repetición y los festejos salen tapados. En la notebook se ve igual que siempre.",
+          "toca": "«Preparar», «Si juegan menores», el interruptor, y la cámara de la cancha entera en «Cámaras que no se tapan».",
+          "resultado": "El público ve el juego, con las caras tapadas en los planos de cerca.",
+          "comprueba": "En «Así se ve afuera», alguien se para frente a cada cámara de cerca, de frente y de costado, y sale tapado. No es infalible: las caras lejanas se le escapan. No reemplaza el permiso de las familias. La grabación queda sin tapar, salvo que se elija taparla también."
+        },
+        {
           "id": "relato",
           "nombre": "Probar el relato",
           "quien": [
@@ -446,6 +459,19 @@
           "comprueba": "El botón vuelve a rojo y en el teléfono se ve otra vez."
         },
         {
+          "id": "tapada",
+          "nombre": "Salió todo tapado",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Si juegan menores",
+          "cuando": "Se están tapando las caras y afuera la imagen se ve tapada entera.",
+          "que": "El programa no puede mirar la imagen, y ante la duda tapa todo. Suele volver solo. Si no vuelve, pasar a la cámara de la cancha entera, que no se tapa, y seguir el partido con ella.",
+          "toca": "La cámara de la cancha entera. Después, «Preparar», «Si juegan menores», que dice el motivo.",
+          "resultado": "El partido se vuelve a ver, sin mostrar caras de cerca.",
+          "comprueba": "En «Así se ve afuera» se ve la cancha y el aviso amarillo ya no está."
+        },
+        {
           "id": "celular",
           "nombre": "Se apaga el celular que filma",
           "quien": [
@@ -539,7 +565,7 @@
             "operador"
           ],
           "pantalla": "Terminar",
-          "que": "Sacar de la grabación un archivo por partido, con el nombre de los equipos. No vuelve a comprimir, así que tarda poco, y la grabación entera no se toca. En inferiores, el archivo se le da al club, que decide con las familias.",
+          "que": "Sacar de la grabación un archivo por partido, con el nombre de los equipos. No vuelve a comprimir, así que tarda poco, y la grabación entera no se toca. En inferiores, el archivo se le da al club, que decide con las familias. Si las caras se taparon solo en la transmisión, estos videos las muestran: se pasan con permiso.",
           "toca": "«Preparar», «Terminar» y «Separar los videos». Después, «Abrir la carpeta».",
           "resultado": "Una carpeta con un video por partido.",
           "comprueba": "Se abre uno: empieza con el partido y termina con el saludo. Si un partido no aparece, en ese momento no se estaba grabando."

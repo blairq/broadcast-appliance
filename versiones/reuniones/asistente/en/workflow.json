@@ -64,7 +64,7 @@
             "anota"
           ],
           "pantalla": "Finish",
-          "que": "If the meeting repeats, close the previous one. Unfinished tasks carry over and anything left open comes back as a topic.",
+          "que": "If the meeting repeats, close the previous one. Unfinished tasks carry over and anything left open or halfway comes back as a topic. The previous minutes can still be read under “Previous meetings”.",
           "toca": "“Finish” and “Prepare the next one”.",
           "resultado": "Nobody has to look for last week's minutes.",
           "comprueba": "“What we agree” shows the unfinished tasks, and “Topics” what was not settled."
@@ -88,10 +88,22 @@
             "organiza"
           ],
           "pantalla": "Prepare",
-          "que": "Add the figures, the proposal or the contract. Take off the page anything that not everyone with the link should see: you can still show it in the meeting.",
-          "toca": "“Choose files…”, or drag them in. The switch on each one says whether it is on the page.",
-          "resultado": "The documents are ready to read and to show.",
+          "que": "Add the figures, the proposal or the contract. Each one stays on your computer until you decide otherwise: turn on the switch for what everyone with the link may read. You can still show the rest in the meeting.",
+          "toca": "“Choose files…”, or drag them in. The switch on each one puts it on the page.",
+          "resultado": "The documents are ready to read and to show, and nobody extra sees the contract.",
           "comprueba": "Under each one it says who can see it. “Open” shows the latest version."
+        },
+        {
+          "id": "direccion_fija",
+          "nombre": "Make the link permanent",
+          "quien": [
+            "organiza"
+          ],
+          "pantalla": "Invite",
+          "que": "Only once, before sending the first invitation: add the Pinggy account and choose the address. Without it, the outside link stops after an hour and the next one is different: the invitation you sent on Thursday does not open on Monday.",
+          "toca": "“Let people join from outside” and, in the notice, “Make it permanent”.",
+          "resultado": "The link you send today is the same on the day of the meeting, and for every meeting after it.",
+          "comprueba": "Close and reopen the program: the link is the same and the notice under “Invite” is gone."
         },
         {
           "id": "afuera",
@@ -100,7 +112,7 @@
             "organiza"
           ],
           "pantalla": "Invite",
-          "que": "If anyone joins from somewhere else, turn on internet access. Do it before sending the link, because the link changes.",
+          "que": "If anyone joins from somewhere else, turn on internet access. The program must be open for the link to work: on the day, open it a while before.",
           "toca": "“Let people join from outside”.",
           "resultado": "The link works from anywhere.",
           "comprueba": "The notice saying it only works on your network goes away. Open it on a phone using mobile data, not the wifi."
@@ -113,8 +125,8 @@
             "cliente"
           ],
           "pantalla": "Invite",
-          "que": "Set the day and time, add each person with their email, or paste the whole list, and send the invitation. It already lists the topics and says there is nothing to install and that it may be recorded.",
-          "toca": "“Name, or paste the list” and “Add”. Then “Write the email” or “Copy the invitation”.",
+          "que": "Set the day and time, add each person with their email, or paste the whole list, and send the invitation. It already gives the time with its time zone, the topics, that there is nothing to install and that it may be recorded. To put it in everyone's calendar, attach the file.",
+          "toca": "“Name, or paste the list” and “Add”. Then “Write the email” or “Copy the invitation”. The file, with “Save for the calendar”.",
           "resultado": "In one message everyone has when it is, how to join and what will be discussed.",
           "comprueba": "Send it to yourself and open it on your phone: it should ask for your name and nothing else.",
           "falta": "The program does not send the emails itself: it opens your email app with the message written."
@@ -129,7 +141,7 @@
           ],
           "pantalla": "Invite",
           "que": "Open the meeting page, read what is marked and see when each topic starts. Someone coming for a single one knows when to join.",
-          "toca": "The second link in the invitation and “Add to calendar”.",
+          "toca": "The second link in the invitation and “Add to calendar”: it goes in with the link to join.",
           "resultado": "People arrive knowing what it is about.",
           "comprueba": "The page shows the topics with their times. If it says “Private meeting”, the link was cut when copied."
         },
@@ -141,8 +153,8 @@
             "lee"
           ],
           "pantalla": "Test",
-          "que": "If someone needs to read, add the captions and try them with the room microphone. The first time, speech recognition is downloaded: do it a day ahead. Send the documents too.",
-          "toca": "“Add captions”. The first time, “Download” before that.",
+          "que": "If someone needs to read, add the captions and try them with the room microphone. The first time, speech recognition is downloaded: do it a day ahead. Send the documents too. If you will want to look up what was said, tell everyone and save the text.",
+          "toca": "“Add captions”. The first time, “Download” before that. To keep a file, “Also save what is said”.",
           "resultado": "What is said in the room appears as text at the bottom, for everyone.",
           "comprueba": "Speak from the far end of the table: the sentence appears under “Last heard” and on the picture. Ask the person who uses them if the size works.",
           "falta": "Captions of what remote people say: today they cover the room. Meanwhile, each person can use their browser's captions."
@@ -167,7 +179,7 @@
           ],
           "pantalla": "Stream",
           "que": "A meeting does not go out to the internet. If it must (an open presentation, a company-wide announcement), decide who will watch, tell everyone taking part and get the server and key from the platform.",
-          "toca": "Under “Stream”, tick the three confirmations and “Go live”. There, “+ Other (server and key)”.",
+          "toca": "Under “Stream”, tick the three confirmations (without them it does not start, not even through the assistant) and “Go live”. There, “+ Other (server and key)”.",
           "resultado": "Everyone agreed to be on it, and the destination is set up.",
           "comprueba": "The destination is in the list. On the platform, the live event is not public unless you decided so.",
           "falta": "Creating the live event here with a YouTube, Twitch or Facebook account: this edition does not include those accounts."
@@ -186,7 +198,7 @@
           ],
           "pantalla": "Test",
           "que": "Turn on the TV, choose the camera and the table microphone, and speak from the farthest seat. Leave one microphone and one speaker on in the room: two cause an echo.",
-          "toca": "“Cameras and sources” and “Sound”. “Is everything ready?” says what is missing and what to do.",
+          "toca": "“Cameras and sources” and “Sound”. “Is everything ready?” says what is missing and what to do, and whether something is still covered from last time.",
           "resultado": "People outside see and hear the whole table.",
           "comprueba": "“Is everything ready?” ticks “The room can be heard”, and every chair is in the picture."
         },
@@ -210,8 +222,8 @@
             "organiza"
           ],
           "pantalla": "Meeting",
-          "que": "Open the document at the right page and close anything on the computer that should not be seen.",
-          "toca": "“Show a document” and “Scenes”.",
+          "que": "Choose the document and the right page, without showing it yet, and close anything on the computer that should not be seen.",
+          "toca": "“Show a document”. When the time comes, “Show it”.",
           "resultado": "The document appears with one click.",
           "comprueba": "The figures can be read from the other end of the table."
         },
@@ -219,14 +231,13 @@
           "id": "tapar",
           "nombre": "Cover what must not be seen",
           "quien": [
-            "organiza",
-            "cliente"
+            "organiza"
           ],
           "pantalla": "Show",
-          "que": "If you will share your screen, silence the computer's notifications and cover the corner where they appear. Also cover a column of prices or a name. Do it in each scene that has your screen.",
-          "toca": "Drag over the picture, or “Top right (Mac)” and “Bottom right (Windows)”.",
+          "que": "If you will share your screen, silence the computer's notifications and cover the corner where they appear. Also cover a column of prices or a name. Choose the scene and cover it there, without showing it to anyone. The rectangle stays put: if you scroll the spreadsheet or move the window, it does not follow.",
+          "toca": "The scene, then drag over the picture. For notifications, “Mac notifications (top right)” or “Windows notifications (bottom right)”.",
           "resultado": "Neither outside people nor the recording see that part.",
-          "comprueba": "In the picture, the covered part is a plain rectangle. Ask someone outside what they see there."
+          "comprueba": "Below, it says which scenes have a covered part. Ask someone outside what they see there."
         },
         {
           "id": "tablero",
@@ -238,8 +249,8 @@
             "lee"
           ],
           "pantalla": "Show",
-          "que": "Show in the picture what is being discussed, until what time and what comes next. It fills itself from the topics. If anyone watches on a phone, make the text larger.",
-          "toca": "“Current topic”. Then the side, the text size and the board theme.",
+          "que": "Show in the picture what is being discussed, until what time and what comes next. It fills itself from the topics. It goes only on the scenes with faces; add it to or remove it from each one. If anyone watches on a phone, use the phone text size.",
+          "toca": "“Current topic”. Then which scenes, the side, the text size (“For phones”) and the board theme.",
           "resultado": "Anyone who joins late or cannot hear knows the topic without asking.",
           "comprueba": "When the first topic starts it appears in the picture, and it does not cover any face."
         },
@@ -250,7 +261,7 @@
             "organiza"
           ],
           "pantalla": "Go live",
-          "que": "Ten minutes before, start the signal with the waiting card on and the microphones muted. The card covers the picture, not the sound.",
+          "que": "Ten minutes before, start the signal with the waiting card on and the microphones muted. The card covers the picture, not the sound. If someone does not want to appear, first turn on “Cover the faces in the stream”: it covers everyone, except the cameras you choose. People who joined with the link and the recording still show faces, and it can miss one that is far away or side-on: check it right there before taking the card off.",
           "toca": "“Start with the waiting card” and “Start the signal”.",
           "resultado": "The audience sees the card and nobody hears the chat beforehand.",
           "comprueba": "A phone shows the card and there is no sound."
@@ -308,8 +319,8 @@
             "organiza"
           ],
           "pantalla": "Work",
-          "que": "With two minutes left, ask for the decision. If more time is needed, add five and say which topic they come from. If it cannot be decided today, note it as left open.",
-          "toca": "“Next topic” or “+5 min”.",
+          "que": "With two minutes left, ask for the decision. If more time is needed, add five and say which topic they come from. If it cannot be decided today, note it as left open. Click a topic to fix how it is written.",
+          "toca": "“Next topic” or “+5 min”. If you went one too far, “Back to the previous topic”.",
           "resultado": "Important topics do not run out of time.",
           "comprueba": "The “Ends at…” time is still the one you promised."
         },
@@ -322,7 +333,7 @@
           ],
           "pantalla": "Work",
           "que": "Before moving on, read out what was agreed: what, who and by when. If nobody says “me”, there is no agreement yet.",
-          "toca": "“Task”, “Decision” or “Left open”, the name, the date and “Add”.",
+          "toca": "“Task”, “Decision”, “Left open” or “Note”, the name, the date and “Add”.",
           "resultado": "Every task has a person and a date.",
           "comprueba": "No line says “no owner” or “no date”."
         },
@@ -334,8 +345,8 @@
             "remoto"
           ],
           "pantalla": "Meeting",
-          "que": "On each topic, ask the remote people first: they are the ones who cannot interrupt. When someone raises their hand, finish the sentence and give them the floor.",
-          "toca": "Remote people tap the hand on their screen and “asks to speak” appears. When they finish, “Done speaking”.",
+          "que": "On each topic, ask the remote people first: they are the ones who cannot interrupt. When someone raises their hand, finish the sentence and give them the floor: they appear in the order they asked. Anyone who cannot talk writes in the chat.",
+          "toca": "Remote people tap the hand on their screen and “asks to speak” appears. When they finish, “Done speaking”. For anyone who wrote, “Reply”.",
           "resultado": "Remote people have as much say as the table.",
           "comprueba": "By the end of each topic at least one remote person has spoken."
         },
@@ -362,7 +373,7 @@
           ],
           "pantalla": "Work",
           "que": "When they arrive, jump to their topic, say in one sentence where things stand and write down their decision before they go.",
-          "toca": "“Discuss” on their topic. When done, “Go back” on the unfinished one.",
+          "toca": "“Discuss” on their topic. The one before says “left halfway”: when done, “Discuss” on that one.",
           "resultado": "They decide in ten minutes and the meeting carries on.",
           "comprueba": "Their decision is written down, and the other topic resumed with the time it had left."
         },
@@ -416,15 +427,14 @@
           "id": "se_vio_algo",
           "nombre": "Something private is on screen",
           "quien": [
-            "organiza",
-            "cliente"
+            "organiza"
           ],
           "pantalla": "Show",
           "cuando": "An email, a password or a price appears on the shared screen.",
-          "que": "First switch to the room scene: it is the quickest way. Then cover that part, and only then go back to the screen. What was already recorded is not covered: note the time so you can cut it.",
-          "toca": "Another scene, in the strip at the bottom of “Work”. Then drag over the picture under “Show”.",
-          "resultado": "It is off screen within a second.",
-          "comprueba": "The screen is back with that part covered."
+          "que": "Cover the whole shared screen: it leaves the picture in every scene at once. Then, calmly and with nobody watching, choose the scene, cover that part and show it again. What was already recorded is not covered: note the time so you can cut it.",
+          "toca": "“Cover the whole shared screen”. Then drag over the picture and “Show it again”.",
+          "resultado": "It is off screen with one click.",
+          "comprueba": "It says “The shared screen is not visible in any scene”. When it is back, that part is covered."
         },
         {
           "id": "no_entra",
@@ -437,9 +447,9 @@
           "pantalla": "Invite",
           "cuando": "They say the link does not open or it asks for a PIN.",
           "que": "Ask them to open the full link in Chrome, Edge, Firefox or Safari, not inside another app. If the link opens nothing, check that access from outside is on. Meanwhile, have them phone in.",
-          "toca": "“Copy only the link” to send it again.",
+          "toca": "“Copy only the link” to send it again: the PIN is inside.",
           "resultado": "They join, or can at least listen.",
-          "comprueba": "Their name appears under “Waiting”."
+          "comprueba": "Their name appears under “Who has arrived”."
         },
         {
           "id": "sin_sonido",
@@ -450,8 +460,8 @@
           ],
           "pantalla": "Test",
           "cuando": "Their lips move but there is no sound.",
-          "que": "See if their level moves. If it does not, the problem is their microphone: they should turn it on in the bottom bar or allow it in the browser. If it moves, it is muted under “Sound”.",
-          "toca": "“Sound”.",
+          "que": "See if their bar moves. If it does not, the problem is their microphone: they should turn it on in the bottom bar or allow it in the browser. If it says “Muted”, click it again. Meanwhile, write to them.",
+          "toca": "“Sound”, the button next to their name. Under “Remote”, “Reply” to what they wrote.",
           "resultado": "They are heard without stopping the meeting.",
           "comprueba": "They say a sentence and the table repeats it."
         },
@@ -506,7 +516,7 @@
           "pantalla": "Work",
           "cuando": "Someone says “that is not what we said”.",
           "que": "Click the line, fix it and save. If an item was removed by mistake, bring it back.",
-          "toca": "The line and “Save”. For something removed, “Undo”.",
+          "toca": "The line and “Save”. For something removed, “Undo”: that line comes back, even if something else was written since.",
           "resultado": "The minutes say what was really agreed.",
           "comprueba": "It is read aloud and nobody corrects it."
         },
@@ -517,7 +527,7 @@
             "organiza",
             "cliente"
           ],
-          "pantalla": "Finish",
+          "pantalla": "Invite",
           "cuando": "The previous meeting overran or the decision-maker is missing.",
           "que": "Post a notice on the page instead of writing to each person. When you start, take the notice down and move one topic to next time.",
           "toca": "“A notice for everyone” and “Show it on the page”. Later, “Take it down”.",
@@ -547,7 +557,7 @@
           "pantalla": "Work",
           "cuando": "“Ends at…” is past the promised time.",
           "que": "Say out loud which topic does not fit. Note it as left open, with who brings it next time, and use the last five minutes to review.",
-          "toca": "“Left open” and “Add”.",
+          "toca": "“Left open”, who brings it and “Add”.",
           "resultado": "You finish on time and the topic is not lost.",
           "comprueba": "The topic is in “What we agree” as “Left open”. “Prepare the next one” brings it back."
         },
@@ -580,7 +590,7 @@
           ],
           "pantalla": "Work",
           "que": "In the last five minutes, read each task with its name and date. Each person says “yes” or corrects it right there.",
-          "toca": "The “What we agree” list. For everyone to read it, “Who does what” under “Show”.",
+          "toca": "The “What we agree” list. For everyone to read it, “Who does what” under “Show”; if they do not fit, “See the next ones”. When you prepare the next meeting it goes back to the current topic by itself.",
           "resultado": "Nobody leaves without knowing who does what.",
           "comprueba": "There is no “incomplete” left above the list."
         },
@@ -592,7 +602,7 @@
           ],
           "pantalla": "Work",
           "que": "Say thanks, close the last topic and finish. Recording stops and the minutes open.",
-          "toca": "“Close the topic” and then “Finish”.",
+          "toca": "“Close the topic” and then “Finish”: it asks first, in case it was a slip.",
           "resultado": "The recording is saved and the minutes are on screen.",
           "comprueba": "The button says “Record” again."
         },
@@ -604,10 +614,10 @@
             "organiza"
           ],
           "pantalla": "Finish",
-          "que": "Fill in anything missing and send them right away: the full version to everyone and, to each person, their own part.",
+          "que": "Mark who was in the room (remote people are added automatically), fill in anything missing and send them right away: the full version to everyone and, to each person, their own part.",
           "toca": "“Copy the minutes” or “Write the email”. Below, “Email” for each person.",
           "resultado": "Everyone gets what is theirs, with its date.",
-          "comprueba": "The “Before sending, fill in…” box is gone. The email is in your sent folder.",
+          "comprueba": "The “Before sending, fill in…” box is gone. The email is in your sent folder, and you told the people listed without an email.",
           "falta": "Automatic sending to each person: today your email app opens with each message written."
         },
         {
@@ -635,7 +645,7 @@
             "ausente"
           ],
           "pantalla": "Finish",
-          "que": "Open the meeting page and tap their name. They see their part, what was decided and what was left open.",
+          "que": "Open the meeting page and tap their name. They see their part, what was decided and what was left open. The page opens while the organiser's computer is on with the program open: if it will be turned off, send the minutes.",
           "toca": "The page link, which is in the invitation. The organiser sends it with “Copy the link”.",
           "resultado": "They know what is theirs without calling anyone.",
           "comprueba": "They can say their task and its date."
@@ -648,8 +658,8 @@
             "organiza"
           ],
           "pantalla": "Finish",
-          "que": "If it was recorded, the minutes give the recording time at which each item was noted. Go to a little before that time.",
-          "toca": "The time in brackets, in the minutes.",
+          "que": "If it was recorded, the minutes give the recording time at which each item was noted. Open the recording and go to a little before that time. If what was said was saved, look it up there or ask the assistant.",
+          "toca": "Read the time in brackets, in the minutes. It is not a button: find it by hand in the video.",
           "resultado": "Nobody has to watch an hour of video to understand one decision.",
           "comprueba": "At that time they are talking about that topic.",
           "falta": "Sharing the recording from the program: today the file stays on your computer and you share it yourself."
@@ -662,7 +672,7 @@
             "anota"
           ],
           "pantalla": "Work",
-          "que": "Midweek, open the meeting, tick what is done and ask about what is due.",
+          "que": "Midweek, open the meeting, tick what is done and ask about what is due. Anything past its date says “Overdue”.",
           "toca": "The box on each task.",
           "resultado": "Only what is missing reaches the next meeting.",
           "comprueba": "The meeting page shows finished tasks crossed out."

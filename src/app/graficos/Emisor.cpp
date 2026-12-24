@@ -342,6 +342,7 @@ struct Emisor::Impl {
         QJsonObject valores;
     };
     std::map<std::uint64_t, Ultimo> ultimos;
+    std::map<std::uint64_t, Ultimo> delOficio; ///< lo que llena un oficio
     CapasDeVideo capasVideo;
     /// Por fuente: el video que acompaña al gráfico que se está por ver (o que se ve).
     struct Video {
@@ -599,8 +600,18 @@ std::uint64_t Emisor::fuentePorNombre(const QString& nombre) const {
     return 0;
 }
 
-QString Emisor::mostrar(const QString& grafico, const QJsonObject& valores, std::uint64_t fuente,
+void Emisor::delOficio(std::uint64_t fuente, const QString& grafico, const QJsonObject& valores) {
+    if (grafico.isEmpty()) d_->delOficio.erase(fuente);
+    else d_->delOficio[fuente] = {grafico, valores};
+}
+
+QString Emisor::mostrar(const QString& grafico, const QJsonObject& pedidos, std::uint64_t fuente,
                         int duracionMs, bool repetir) {
+    emit pedido(fuente, pedidos);
+    QJsonObject valores = pedidos;
+    if (const auto o = d_->delOficio.find(fuente); o != d_->delOficio.end() && o->second.grafico == grafico)
+        for (auto it = o->second.valores.begin(); it != o->second.valores.end(); ++it)
+            if (!valores.contains(it.key())) valores[it.key()] = it.value();
     if (duracionMs <= 0) duracionMs = ficha(grafico).value("duracionMs").toInt(2000);
     const QSize tam = tamanoDe(fuente);
     if (!tam.isValid()) return tr("esa fuente de gráfico ya no está en ninguna escena");

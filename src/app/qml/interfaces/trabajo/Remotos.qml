@@ -1,5 +1,6 @@
 // Quién está del otro lado: los que esperan (con «Admitir») y los que ya entraron, con su cámara.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -7,12 +8,16 @@ import "../../controls"
 Bloque {
     id: raiz
     property int columnas: 2
+    /// La lista de los que esperan, si la ventana no la muestra en otro lado (`trabajo.esperanEnLaMesa`:
+    /// MesaSesion junta integrantes e invitados).
+    readonly property bool conEspera: !(ApplicationWindow.window.trabajo || {}).esperanEnLaMesa
     readonly property var conf: Studio.conference
     readonly property int adentro: Math.max(0, conf.maxGuests - conf.slotsFree)
     dato: adentro > 0 ? String(adentro) : ""
+    EnlaceDeInvitacion { id: invitacion }
 
     Repeater {
-        model: raiz.conf.waiting
+        model: raiz.conEspera ? raiz.conf.waiting : null
         delegate: RowLayout {
             required property string uid
             required property string name
@@ -24,8 +29,8 @@ Bloque {
     Vacio {
         visible: raiz.adentro === 0
         texto: qsTr("Todavía no entró nadie. Pasales el enlace: entran desde el navegador, sin instalar nada.")
-        accion: raiz.conf.guestUrl !== "" ? qsTr("Copiar el enlace") : ""
-        onPedido: { Studio.copiar(raiz.conf.guestUrl); Studio.notify(qsTr("Enlace copiado"), "ok") }
+        accion: invitacion.enlace !== "" ? qsTr("Copiar el enlace") : ""
+        onPedido: invitacion.copiar()
     }
     Flickable {
         Layout.fillWidth: true; Layout.fillHeight: true

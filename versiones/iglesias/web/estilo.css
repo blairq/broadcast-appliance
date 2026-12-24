@@ -3,7 +3,7 @@ html { --cuerpo: 1; }
 h1, h2, h3 { font-weight: 400; }
 .oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.portada { --vivo: #ff7466; position: relative; isolation: isolate; color: var(--sp); background: var(--principal) var(--ilustracion) right 72% / cover no-repeat;
+.portada { --vivo: color-mix(in srgb, red 58%, var(--sp)); position: relative; isolation: isolate; color: var(--sp); background: var(--principal) var(--ilustracion) right 72% / cover no-repeat;
   min-height: min(52vh, 440px); display: flex; flex-direction: column; justify-content: end;
   padding: clamp(40px, 9vw, 104px) var(--lado) clamp(32px, 6vw, 72px); }
 .portada::before { content: ""; position: absolute; inset: 0; z-index: -1;

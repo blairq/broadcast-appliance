@@ -1,0 +1,72 @@
+{
+  "nombre": "Lámina de egresado",
+  "versiones": [
+    "actos"
+  ],
+  "categoria": "Ceremonies",
+  "descripcion": "La foto, el nombre y una frase de quien recibe su diploma. Se llena sola con la lista del acto.",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionEntradaMs": 700,
+  "cambio": {
+    "duracion": 700
+  },
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Se ve entre un egresado y otro."
+    },
+    {
+      "clave": "tema",
+      "titulo": "Theme",
+      "tipo": "texto",
+      "porDefecto": "patio",
+      "ayuda": "patio, otono, primavera or gala."
+    },
+    {
+      "clave": "forma",
+      "titulo": "Layout",
+      "tipo": "texto",
+      "porDefecto": "completa",
+      "ayuda": "completa: toda la pantalla. costado: a la derecha, sobre la cámara."
+    },
+    {
+      "clave": "nombre",
+      "titulo": "Name",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The ceremony's list writes this: no need to touch it."
+    },
+    {
+      "clave": "curso",
+      "titulo": "Class",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The ceremony's list writes this: no need to touch it."
+    },
+    {
+      "clave": "mencion",
+      "titulo": "Mención o cargo",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The ceremony's list writes this: no need to touch it."
+    },
+    {
+      "clave": "frase",
+      "titulo": "Frase",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The ceremony's list writes this: no need to touch it."
+    },
+    {
+      "clave": "foto",
+      "titulo": "Foto",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo escribe la lista del acto: no hace falta tocarlo. De quien no tiene permiso de imagen, no llega."
+    }
+  ]
+}

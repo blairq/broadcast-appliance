@@ -1,0 +1,30 @@
+{
+ "cartelera": {
+  "puestos": [
+   {
+    "id": "p1",
+    "nombre": "Consultorio 1",
+    "serie": "A"
+   },
+   {
+    "id": "p2",
+    "nombre": "Consultorio 2",
+    "serie": "B"
+   }
+  ],
+  "avisos": [
+   {
+    "id": "a1",
+    "texto": "Tené a mano tu documento y tu credencial"
+   }
+  ],
+  "pantallas": [
+   {
+    "id": "sala",
+    "nombre": "Sala de espera",
+    "muestra": "turnos",
+    "voz": true
+   }
+  ]
+ }
+}

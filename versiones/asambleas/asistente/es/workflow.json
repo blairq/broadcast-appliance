@@ -51,10 +51,10 @@
             "secretaria"
           ],
           "pantalla": "Inicio",
-          "que": "Elegir la plantilla que más se parece (con votación, a distancia, o consorcio o club) y ponerle nombre, fecha y lugar. Si hubo una el año pasado, se puede repetir y cambiar lo que cambió.",
-          "toca": "«Convocar una asamblea» y la plantilla. Para repetir la anterior, tocarla en «Asambleas guardadas».",
-          "resultado": "La asamblea guardada, con sus partes en orden.",
-          "comprueba": "Su nombre aparece arriba y en «Tus asambleas»."
+          "que": "Elegir la plantilla que más se parece (con votación, a distancia, o consorcio o club) y ponerle nombre. Después, de quién es la asamblea, el día, las dos horas y el lugar. Si hubo una el año pasado, se puede repetir y cambiar lo que cambió.",
+          "toca": "«Convocar una asamblea» y la plantilla; en «Preparar», «Cuándo y dónde». Para repetir la del año pasado, abrirla en «Asambleas guardadas» y, en «Cuándo y dónde», «Convocar otra»: quedan la lista, las reglas y los asuntos, con códigos nuevos.",
+          "resultado": "La asamblea guardada, con su día, sus horas y su lugar.",
+          "comprueba": "Su nombre aparece en «Tus asambleas», y la página dice el día con el año."
         },
         {
           "id": "padron",
@@ -63,10 +63,10 @@
             "secretaria"
           ],
           "pantalla": "Miembros",
-          "que": "Copiar de la planilla la unidad, el nombre, el coeficiente, el correo y quién debe, y pegar todo junto. Si alguien tiene dos unidades, se toma como una sola persona; si son dos con el mismo nombre, se corrige en «⋯».",
-          "toca": "«Cargar la lista». Si después cambia, «Pegar la lista corregida»: quien ya estaba conserva su código y su poder.",
+          "que": "Copiar de la planilla la unidad, el nombre, el coeficiente, el correo y quién debe, y pegar todo junto. Si un nombre figura dos veces, el programa pregunta si es la misma persona con dos unidades o si son dos: hasta que se contesta, cuentan por separado.",
+          "toca": "«Cargar la lista», y «Sí, vota por las dos» o «No, son dos personas» en cada repetido. Si después cambia, «Pegar la lista corregida»: quien ya estaba conserva su código y su poder.",
           "resultado": "La lista con la que se cuentan el quórum y los votos.",
-          "comprueba": "Los tres números coinciden con la planilla y los coeficientes suman 100. Si algo no cierra, lo dice un cartel amarillo."
+          "comprueba": "Los tres números coinciden con la planilla, los coeficientes suman 100 y no quedan repetidos sin contestar. Si algo no cierra, lo dice un cartel amarillo."
         },
         {
           "id": "reglas",
@@ -76,8 +76,8 @@
             "presidencia"
           ],
           "pantalla": "Reglas",
-          "que": "Con el estatuto en la mano, elegir cómo se cuentan los votos y el quórum, cuánto hace falta en cada convocatoria y a qué hora, con qué se aprueba, cuántos poderes puede traer uno y qué pasa con quien debe. El programa cuenta con eso; qué exige la ley en cada lugar lo confirma un profesional.",
-          "toca": "Un botón por respuesta en «El estatuto», y las dos horas.",
+          "que": "Con el estatuto en la mano, elegir cómo se cuentan los votos y el quórum, cuánto hace falta en cada convocatoria, con qué se aprueba, si «de todos» cuenta a los que deben, cuántos poderes puede traer uno y qué pasa con quien debe. El programa cuenta con eso; qué exige la ley en cada lugar lo confirma un profesional.",
+          "toca": "Un botón por respuesta en «El estatuto». Las dos horas se ponen en «Preparar», «Cuándo y dónde».",
           "resultado": "Las reglas quedan fijas antes de que alguien sepa cómo va a salir una votación.",
           "comprueba": "Leerlas en voz alta con quien preside, artículo por artículo."
         },
@@ -89,7 +89,7 @@
             "presidencia"
           ],
           "pantalla": "Asuntos",
-          "que": "Cargar cada asunto como una pregunta que se contesta con «a favor» o «en contra», en el orden de la convocatoria. Decir si se aprueba, si se elige a alguien o si solo se informa, con qué mayoría y si es secreto.",
+          "que": "Cargar cada asunto como una pregunta que se contesta con «a favor» o «en contra», en el orden de la convocatoria. Decir si se aprueba, si se elige a alguien o si solo se informa, con qué mayoría y si es secreto. En una elección se escriben los candidatos; «En blanco» se agrega solo.",
           "toca": "«Agregar» y después el asunto, para abrir sus opciones. «Subir» y «Bajar» lo ordenan.",
           "resultado": "El orden del día, igual en la convocatoria, en la pantalla, en los teléfonos y en el acta.",
           "comprueba": "Debajo de cada asunto se lee con qué se aprueba y si es secreto."
@@ -131,16 +131,28 @@
           "comprueba": "En la lista dice que es no listado. El enlace se abre en un teléfono con otra cuenta. Si se elige privado, con el enlace no se entra."
         },
         {
+          "id": "direccion_fija",
+          "nombre": "Dejar fija la dirección de internet",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Convocar",
+          "que": "Elegir una dirección propia antes de mandar la convocatoria o el primer enlace para votar. Sin eso, el enlace de afuera se corta a la hora y el siguiente es otro: quien vota de lejos se queda afuera.",
+          "toca": "Configuración, «Acceso desde internet»: cargar la cuenta de Pinggy y elegir la dirección.",
+          "resultado": "El enlace que se manda hoy es el mismo el día del evento.",
+          "comprueba": "Cerrar y volver a abrir el programa: el enlace es el mismo y se abre en un teléfono sin el wifi del lugar. La página se ve mientras el programa esté abierto."
+        },
+        {
           "id": "convocar",
           "nombre": "Mandar la convocatoria",
           "quien": [
             "secretaria"
           ],
           "pantalla": "Convocar",
-          "que": "Revisar la página y mandar la convocatoria por el medio y con los días que pide el estatuto: correo, cartelera o carta. El programa arma el texto y la página; el envío lo hace la secretaría y guarda la constancia.",
-          "toca": "«Abrir» para ver la página. El texto se pide al asistente con «Escribí la convocatoria».",
-          "resultado": "Todos avisados, con la fecha, las dos horas, los asuntos y los documentos.",
-          "comprueba": "La página abre en el teléfono y no muestra ningún nombre. En «Para el acta» queda escrito cómo y cuándo se convocó."
+          "que": "Revisar la página, imprimir la convocatoria y mandarla por el medio y con los días que pide el estatuto: correo, cartelera o carta. Trae el día, las dos horas, el lugar, los asuntos y, abajo, la carta poder para recortar. El envío lo hace la secretaría y guarda la constancia.",
+          "toca": "«Convocatoria para imprimir». A la derecha, «Abrir» para ver la página.",
+          "resultado": "Todos avisados, con la carta para dar su poder.",
+          "comprueba": "No dice que a la convocatoria le falte algo. La página abre en el teléfono y no muestra ningún nombre. En «Para el acta» queda escrito cómo y cuándo se convocó."
         },
         {
           "id": "poderes",
@@ -176,10 +188,10 @@
             "puerta"
           ],
           "pantalla": "Trabajo",
-          "que": "Marcar que llegaron, empezar, abrir una votación, votar desde un teléfono propio y otro con un poder, cerrar y mirar el acta. Al final, borrar el ensayo.",
-          "toca": "El botón grande de abajo a la derecha, que va diciendo lo que toca. Después, en «Miembros», «Borrar las llegadas del ensayo».",
+          "que": "Decirle al programa que es un ensayo. Marcar que llegaron, empezar, abrir una votación, votar desde un teléfono propio y otro con un poder, cerrar y mirar el acta, que sale con la palabra «ENSAYO». Al final, terminar el ensayo: se borran las llegadas y los votos, y quedan la lista, los poderes, las reglas y los asuntos.",
+          "toca": "En «Miembros», «Estoy ensayando». Después, el botón grande de abajo a la derecha, que va diciendo lo que toca y al final dice «Terminar el ensayo».",
           "resultado": "La mesa ya hizo todo una vez antes de hacerlo delante de ochenta personas.",
-          "comprueba": "Después de borrar, todos vuelven a faltar y ningún asunto tiene resultado."
+          "comprueba": "El cartel de ensayo ya no está, todos vuelven a faltar y ningún asunto tiene resultado."
         }
       ]
     },
@@ -195,8 +207,8 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Poner la computadora con corriente, la cámara y el micrófono en la mesa, y un televisor donde todos lean la pregunta y el QR. Dejar un teléfono de la mesa para quien no traiga uno.",
-          "toca": "«Lo que se ve», para mirar la cámara. Cuando se trate el primer asunto, «Mostrar en un televisor».",
+          "que": "Poner la computadora con corriente, la cámara y el micrófono en la mesa, y un televisor donde todos lean la pregunta y el QR. Dejar un teléfono de la mesa para quien no traiga uno: después de cada voto se limpia, y el que sigue no ve nada del anterior.",
+          "toca": "«Lo que se ve», para mirar la cámara. Cuando se trate el primer asunto, «Mostrar en un televisor» y «Teléfono de la mesa», que muestra el QR para escanear con ese teléfono.",
           "resultado": "La sala lista y la gente ubicada.",
           "comprueba": "Desde la última fila se lee el televisor y se escucha a quien preside."
         },
@@ -221,7 +233,7 @@
             "puerta"
           ],
           "pantalla": "Miembros",
-          "que": "Si recibe otra persona, darle la lista en su teléfono: busca, marca y ve el código, pero no abre ni cierra nada. Con ochenta personas conviene que reciban dos.",
+          "que": "Si recibe otra persona, darle la lista en su teléfono: busca, marca y ve el código solo de quien está recibiendo. No abre ni cierra nada. Con ochenta personas conviene que reciban dos.",
           "toca": "«Sumar un teléfono en la puerta», escanear el QR y «Aprobar».",
           "resultado": "La puerta y la mesa trabajan sobre la misma lista.",
           "comprueba": "Lo que se marca en el teléfono aparece en la computadora en dos segundos."
@@ -233,8 +245,8 @@
             "operador"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Revisar que el vivo elegido sea el de hoy, y grabar un minuto hablando desde donde va a estar quien preside y desde el fondo. Fijarse que la cámara no enfoque la lista, los papelitos ni un teléfono votando.",
-          "toca": "«Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba.",
+          "que": "Revisar que el vivo elegido sea el de hoy, y grabar un minuto hablando desde donde va a estar quien preside y desde el fondo. Fijarse que la cámara no enfoque la lista, los papelitos ni un teléfono votando. Si hay miembros que no quieren aparecer, tapar las caras y dejar sin tapar solo la cámara de la mesa. Puede escaparse una cara lejana o de costado: a quien no quiere salir, sentarlo fuera de cámara.",
+          "toca": "«Salir en vivo» para ver los destinos y, si hace falta, «Tapar las caras en la transmisión». «Grabar» para el minuto de prueba.",
           "resultado": "Imagen, sonido y destino correctos antes de salir.",
           "comprueba": "La grabación se ve y se oye bien, y en la lista está tildado solo el vivo de hoy."
         },
@@ -246,8 +258,8 @@
             "socio"
           ],
           "pantalla": "Trabajo",
-          "que": "Buscar por apellido o unidad, marcar que llegó, recibir los poderes que trae y darle su código. Si debe y pagó en la puerta, se corrige ahí. Si se marcó a otro, «No era esta persona» lo deshace. Quien no figura espera a que la secretaría decida.",
-          "toca": "Escribir en el buscador y tocar «Llegó». «⋯» para un poder o una deuda.",
+          "que": "Buscar por apellido o unidad, marcar que llegó, recibir los poderes que trae y darle su código. Quien avisó desde su teléfono que llegó no cuenta hasta que alguien lo mira y lo confirma. Si se marcó a otro, «No era esta persona» lo deshace. Quien no figura espera a que la secretaría decida.",
+          "toca": "Escribir en el buscador y tocar «Llegó». «Está acá» para quien avisó solo. «⋯» para un poder o una deuda.",
           "resultado": "El quórum sube solo, y cada uno sabe con qué código vota.",
           "comprueba": "Arriba aparece el código en grande, y por quiénes vota. A la izquierda, cuántos están y cuántos faltan."
         },
@@ -277,8 +289,8 @@
             "a_distancia"
           ],
           "pantalla": "Trabajo",
-          "que": "Cuando alguien espera en la sala virtual, mirarlo, confirmar quién es, dejarlo pasar y marcarlo presente a distancia.",
-          "toca": "«Admitir», en «A distancia». Después, en «La puerta», «⋯» y «Está a distancia».",
+          "que": "Cuando alguien espera en la sala virtual, mirarlo, confirmar quién es, dejarlo pasar y marcarlo presente a distancia. Si en la sala entró con otro nombre, decir quién es: así el programa avisa si se le corta.",
+          "toca": "«Admitir», en «A distancia». Después, en «La puerta», «⋯» y «Está a distancia». Si pregunta quién es en la sala de video, tocar su nombre.",
           "resultado": "Está presente, cuenta para el quórum y puede votar.",
           "comprueba": "Se ven y se escuchan de los dos lados, y en la puerta dice «a distancia desde las…»."
         },
@@ -289,7 +301,7 @@
             "operador"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Cuando quien preside abre la asamblea, avisar en voz alta que se transmite y se graba, abrir los micrófonos y sacar la placa. Si alguien se opone, resolverlo antes de salir.",
+          "que": "Cuando quien preside abre la asamblea, avisar en voz alta que se transmite y se graba, abrir los micrófonos y sacar la placa. Si alguien no quiere aparecer, tapar las caras antes de salir. La grabación y la sala de video siguen mostrándolas: decirlo.",
           "toca": "«Salir en vivo» y «Empezar de verdad».",
           "resultado": "Los miembros que miran de lejos ven y oyen, y queda grabado.",
           "comprueba": "El botón de arriba cuenta el tiempo en rojo y dice que graba. En el teléfono, con auriculares, se ve y se oye."
@@ -305,7 +317,7 @@
           "que": "A la hora, quien preside lee cuántos están y cuántos hacen falta. Si no alcanza, se espera a la hora de la segunda convocatoria, y recién entonces se pasa.",
           "toca": "El botón grande: «Empezar la asamblea», o «Segunda convocatoria» cuando es la hora.",
           "resultado": "La hora, la convocatoria y el quórum quedan para el acta.",
-          "comprueba": "A la izquierda se lee «Constituida a las…». Sin quórum, el botón no deja empezar."
+          "comprueba": "A la izquierda se lee «Constituida a las…». Sin quórum, el botón no deja empezar. Si hay gente a distancia que no está conectada, avisa antes."
         },
         {
           "id": "tratar",
@@ -328,8 +340,8 @@
             "secretaria"
           ],
           "pantalla": "Trabajo",
-          "que": "Leer la pregunta tal como va a aparecer, decir con qué mayoría se aprueba y si es secreta, y abrirla. Desde ahí no cambian la pregunta ni la regla. Quien llega tarde y se acredita con la votación abierta puede votar.",
-          "toca": "«Abrir la votación» y, la primera vez, «Mostrar en un televisor».",
+          "que": "Leer la pregunta tal como va a aparecer, decir con qué mayoría se aprueba y si es secreta, y abrirla. Desde ahí no cambian la pregunta ni la regla. Quien llega tarde y se acredita con la votación abierta puede votar. Si se abrió sin querer y nadie votó, se cierra sin que quede en el acta.",
+          "toca": "«Abrir la votación» y, la primera vez, «Mostrar en un televisor». Si fue sin querer, «La abrí por error».",
           "resultado": "La pregunta aparece en todos los teléfonos y en el televisor.",
           "comprueba": "Dice «Se está votando», y el QR está a la vista."
         },
@@ -341,10 +353,10 @@
             "a_distancia"
           ],
           "pantalla": "Trabajo",
-          "que": "Escanear el QR, poner el código y elegir. Quien representa a otros vota por todos lo mismo o por cada uno por separado. Se puede cambiar hasta que cierre. Quien no tiene teléfono usa el de la mesa, con su código.",
+          "que": "Escanear el QR, poner el código y elegir. Quien representa a otros vota por todos lo mismo o por cada uno por separado. Se puede cambiar hasta que cierre. Quien no tiene teléfono usa el de la mesa, con su código, y al terminar toca «Listo: que siga otra persona». En una secreta, ni el teléfono que votó vuelve a mostrar cuál fue.",
           "toca": "La opción. Con poderes, antes, «Por todos, lo mismo» o el nombre de cada uno.",
           "resultado": "Un voto por miembro, y un comprobante que no dice qué votó.",
-          "comprueba": "El teléfono dice «Tu voto quedó registrado» y muestra el comprobante. El mismo va a estar en el acta."
+          "comprueba": "El teléfono dice «Tu voto quedó registrado» y muestra el comprobante. El mismo va a estar en el acta: prueba que el voto entró en la cuenta, no para qué opción."
         },
         {
           "id": "cerrar_votacion",
@@ -355,8 +367,8 @@
             "observador"
           ],
           "pantalla": "Trabajo",
-          "que": "Nombrar a los que faltan, avisar que se cierra, cerrar y leer el resultado con los números. Si hay empate, decide quien preside, si el estatuto se lo permite. El veedor puede mirar la cuenta en la pantalla. En una secreta por coeficiente, si una opción sacó menos de cinco votos no se dice cuánto sumó: se sabría quién votó.",
-          "toca": "«Cerrar la votación». «Mostrar el tablero» si hay quienes la siguen por el vivo, y después «Volver a la sala». En un empate, «Se aprueba» o «Se rechaza».",
+          "que": "Nombrar a los que faltan, avisar que se cierra, cerrar y leer el resultado con los números. En una secreta por coeficiente se dice cuántos votos tuvo cada opción, pero no cuánto sumó; y si votaron menos de cinco, solo qué salió: con más datos se sabría quién votó qué.",
+          "toca": "«Cerrar la votación». «Mostrar el tablero» si hay quienes la siguen por el vivo, y después «Volver a la sala».",
           "resultado": "El resultado calculado con la regla del asunto, en la pantalla, en la página y en el acta.",
           "comprueba": "Se lee «Aprobado» o «Rechazado» en grande, y «Votaron… de…» con la hora."
         },
@@ -368,7 +380,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Seguir en la puerta durante toda la asamblea. Quien se va avisa, y puede dejar su poder a otro. La hora de cada uno queda para el acta.",
-          "toca": "La pestaña «La puerta», y «Llegó» o «Se fue».",
+          "toca": "La pestaña «La puerta», y «Llegó» o «Se fue», que pide confirmar.",
           "resultado": "El quórum es el de ese momento, no el del comienzo.",
           "comprueba": "El número de la izquierda cambia al marcarlo. Si se pierde el quórum, aparece un cartel rojo."
         },
@@ -420,6 +432,20 @@
           "comprueba": "En su teléfono se prenden las opciones sin volver a entrar."
         },
         {
+          "id": "empate",
+          "nombre": "Una votación sale empatada",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "El resultado dice «Empate».",
+          "que": "Mirar qué dice el estatuto. Si deja que decida quien preside, anotar quién lo decidió y por qué puede. En una elección se puede volver a votar solo entre los que empataron. Si no dice nada, el asunto queda empatado y así va al acta.",
+          "toca": "«Se aprueba» o «Se rechaza» (o el candidato), el motivo y «Confirmar». En una elección, «Volver a votar entre los empatados».",
+          "resultado": "El empate y cómo se resolvió, los dos en el acta.",
+          "comprueba": "Debajo del resultado se lee quién lo decidió. Hasta pasar al otro asunto se puede corregir."
+        },
+        {
           "id": "anular",
           "nombre": "Hay que repetir una votación",
           "quien": [
@@ -450,17 +476,17 @@
         },
         {
           "id": "mano_alzada",
-          "nombre": "No hay internet para votar",
+          "nombre": "No se puede votar con el teléfono",
           "quien": [
             "presidencia",
             "secretaria"
           ],
           "pantalla": "Trabajo",
           "cuando": "Los teléfonos no abren la página, o se cortó la luz.",
-          "que": "Votar a mano alzada, contar en voz alta y anotar los tres números. Se cuenta un voto por mano: por coeficiente o en secreto hay que votar en papel, y contarlo la mesa. Sin luz, seguir con la planilla y cargarlo después.",
-          "toca": "«Se votó a mano alzada», los tres números y «Anotar».",
+          "que": "Votar a mano alzada o en papel, contar en voz alta y anotar cuántos votos tuvo cada opción, también en una elección. Por coeficiente se anota además cuánto sumó cada una. Sin luz, seguir con la planilla y cargarlo después.",
+          "toca": "«Se contó en la sala, a mano o en papel», los números, quién contó y «Anotar».",
           "resultado": "La decisión se toma igual, y el acta dice cómo se votó.",
-          "comprueba": "El resultado aparece como los demás, con «A mano alzada» en el acta."
+          "comprueba": "Si los números no pueden ser, el programa lo dice. El resultado aparece como los demás, y el acta dice que se contó en la sala y quién contó."
         },
         {
           "id": "lejos_sin_conexion",
@@ -470,11 +496,11 @@
             "puerta"
           ],
           "pantalla": "Trabajo",
-          "cuando": "En «A distancia» figura que se cortó, o llama por teléfono.",
-          "que": "Vuelve a entrar con el mismo enlace. Para votar no hace falta la sala: alcanza su enlace de votar. Si no vuelve, marcar que se fue.",
-          "toca": "«Se fue», en la puerta, si no vuelve.",
+          "cuando": "En «La puerta» dice que se le cortó, o llama por teléfono.",
+          "que": "Vuelve a entrar con el mismo enlace. Para votar no hace falta la sala: alcanza su enlace de votar. Mientras nadie diga que se fue, sigue contando para el quórum.",
+          "toca": "En el aviso de «La puerta», «Se fue» o «Sigue por teléfono».",
           "resultado": "Sigue participando, o el quórum dice la verdad.",
-          "comprueba": "Se lo ve de nuevo, o el número de presentes bajó."
+          "comprueba": "El aviso desaparece, y el número de presentes es el verdadero."
         },
         {
           "id": "transmision_corte",
@@ -504,7 +530,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Preguntar si queda algo por constar, repasar los resultados en voz alta y terminar, para que quede la hora.",
-          "toca": "«Terminar la asamblea».",
+          "toca": "«Terminar la asamblea». Si se tocó antes de tiempo, «La terminé por error» y «Seguir la asamblea»: queda en el acta.",
           "resultado": "La hora de cierre en el acta, y nada más que tratar.",
           "comprueba": "Dice «Terminó a las…» y el botón grande pasa a «Ir al acta»."
         },
@@ -529,8 +555,8 @@
             "observador"
           ],
           "pantalla": "Acta",
-          "que": "Completar quién presidió, quién hizo de secretaría y quién más firma. Leerla entera, imprimirla y firmarla antes de que se vayan.",
-          "toca": "«Hacer el acta». Se abre en el navegador para imprimir, o en Word para corregir.",
+          "que": "Completar quién presidió, quién hizo de secretaría y quién más firma. Leerla entera, imprimirla y firmarla antes de que se vayan. Lo que se corrigió después de empezar aparece con su hora. El registro de asistencia dice a qué hora llegó y se fue cada uno, con lugar para la firma.",
+          "toca": "«Hacer el acta», que se abre en el navegador para imprimir o en Word para corregir, y «Registro de asistencia».",
           "resultado": "El acta con asistencia, poderes, quórum, votaciones, comprobantes y observaciones.",
           "comprueba": "No aparece «Al acta le falta». Un miembro busca su comprobante y lo encuentra."
         }
@@ -547,7 +573,7 @@
             "secretaria"
           ],
           "pantalla": "Acta",
-          "que": "Mandar el resumen a todos, también a los que no fueron. No lleva nombres ni dice quién votó qué. La página ya muestra los resultados.",
+          "que": "Mandar el resumen a todos, también a los que no fueron. No dice quién votó qué; el único nombre que puede llevar es el de quien resultó elegido. La página ya muestra los resultados, sin ese nombre.",
           "toca": "«Resumen para mandar».",
           "resultado": "Nadie se entera por el ascensor.",
           "comprueba": "Leerlo como alguien que no fue: se entiende qué se decidió y desde cuándo."
@@ -560,10 +586,10 @@
             "observador"
           ],
           "pantalla": "Acta",
-          "que": "Con el acta ya corregida y las firmas escaneadas en la misma carpeta, armar el respaldo: junta el acta, la asistencia, el resumen y las grabaciones, y le saca una huella a cada archivo. Imprimir la constancia y firmarla junto con el acta. Los poderes en papel y la prueba de la convocatoria van con ella.",
+          "que": "Con el acta ya corregida y las firmas escaneadas en la misma carpeta, armar el respaldo: junta el acta, la asistencia, el registro de cada votación y las grabaciones, y le saca una huella a cada archivo. Imprimir la constancia, que lleva el código del respaldo, y firmarla junto con el acta. Los poderes en papel y la prueba de la convocatoria van con ella.",
           "toca": "En «Por si alguien la discute», «Armar la carpeta de respaldo» y «Abrir la constancia». Después, copiar la carpeta a otro lugar.",
           "resultado": "Si alguien impugna en seis meses, está todo, y se puede probar que es lo de ese día.",
-          "comprueba": "«Comprobar que nada cambió» dice que todo está igual. En otra computadora, comprobar.html dice lo mismo. Si algo cambió, volver a la copia que coincide con el código firmado."
+          "comprueba": "«Comprobar que nada cambió», escribiendo el código que está en el papel firmado: dice que es el del papel. En otra computadora, comprobar.html hace lo mismo. Si no coincide, volver a la copia que sí."
         },
         {
           "id": "transmision_revisar",

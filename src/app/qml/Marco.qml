@@ -83,6 +83,8 @@ ApplicationWindow {
     property real libreDer: 0
     property real libreArr: 0
     property real libreAba: 0
+    /// Dónde van los avisos, desde la derecha y desde arriba; sin decirlo, abajo a la derecha.
+    property var lugarDeAvisos: null
     /// Con una alarma crítica, la franja roja ocupa su lugar arriba: la interfaz se corre
     /// (si no, tapaba el título y la primera fila de botones de cada página).
     readonly property real libreAlarma: franjaAlarma.visible ? franjaAlarma.height : 0
@@ -134,9 +136,20 @@ ApplicationWindow {
     /// La ventana «Salir en vivo»: para empezar y, ya en vivo, para ver cómo va y terminar.
     function openStreamDialog() { streamDlg.open() }
     function confirm(opts) { confirmDlg.ask(opts) }
-    /// Grabar o dejar de grabar, desde los botones de la interfaz. La que tiene que avisar antes a la
-    /// gente lo redefine.
-    function pedirGrabar() { Studio.emision.toggleRecording() }
+    /// Grabar, o dejar de grabar, desde los botones de la interfaz. Para cortar siempre se pregunta: de la
+    /// grabación salen los videos de cada charla, de cada partido, de cada egresado.
+    function pedirGrabar() { if (Studio.aire.recording) confirmarDejarDeGrabar(); else empezarAGrabar() }
+    /// La que tiene que avisar antes a la gente la redefine.
+    function empezarAGrabar() { Studio.emision.toggleRecording() }
+    function confirmarDejarDeGrabar() {
+        confirm({
+            title: qsTr("¿Dejar de grabar?"),
+            text: Studio.aire.transmitiendo ? qsTr("Lo que siga no queda en el video. La transmisión sigue.") : qsTr("Lo que siga no queda en el video."),
+            accept: qsTr("Dejar de grabar"), reject: qsTr("Seguir grabando"),
+            // Alterna: si ya se cortó con la pregunta abierta, no se vuelve a grabar.
+            action: function() { if (Studio.aire.recording) Studio.emision.toggleRecording() }
+        })
+    }
     /// La cola de descargas (controls/PanelDescargas.qml).
     function abrirDescargas() { descargasDlg.open() }
     function confirmStopStream() {
@@ -315,6 +328,7 @@ ApplicationWindow {
 
     // Los carteles que dicen cuál monitor es cuál (Studio.escritorio.identificarPantallas).
     IdentificarPantallas { id: identificar }
+    AvisoDeTecla {}
     Connections {
         target: Studio.escritorio
         function onIdentificarPedido(ids) { identificar.mostrar(ids) }
@@ -436,8 +450,11 @@ ApplicationWindow {
     // --- Avisos (toasts) ------------------------------------------------------------
     Column {
         id: toasts
-        anchors { right: parent.right; bottom: opBar.visible ? opBar.top : parent.bottom
-                  rightMargin: win.libreDer + 22
+        anchors { right: parent.right
+                  top: win.lugarDeAvisos ? parent.top : undefined
+                  bottom: win.lugarDeAvisos ? undefined : opBar.visible ? opBar.top : parent.bottom
+                  topMargin: win.lugarDeAvisos ? win.lugarDeAvisos.y + win.libreAlarma : 0
+                  rightMargin: win.lugarDeAvisos ? win.lugarDeAvisos.x : win.libreDer + 22
                   bottomMargin: (opBar.visible ? 0 : win.libreAba) + 22 }
         z: 61
         spacing: 8

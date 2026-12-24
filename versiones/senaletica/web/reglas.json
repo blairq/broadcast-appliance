@@ -5,5 +5,8 @@
     "asistencia",
     "preguntas"
   ],
-  "con_clave": []
+  "con_clave": [
+    "oficio.datos.listas.*.items.*.proximo",
+    "oficio.datos.local"
+  ]
 }

@@ -228,6 +228,8 @@ class Plugins : public QObject {
     QString carpetaTexto() const;
     bool hayPython() const;
     Q_INVOKABLE void prender(const QString& id, bool activo);
+    /// Lo prende para este evento: no queda anotado, así que al abrir el programa de nuevo está apagado.
+    Q_INVOKABLE void prenderPorHoy(const QString& id);
     Q_INVOKABLE void reiniciarUi(const QString& id);
     /// Aprobar para el aire (lo hace una PERSONA desde la GUI; por MCP no se puede). El error va por la señal del modelo.
     Q_INVOKABLE void aprobarUi(const QString& id);
@@ -342,6 +344,7 @@ class Plugins : public QObject {
     json leerAprobados() const;
     QString credenciales_;
     std::map<std::string, std::unique_ptr<Proceso>> procesos_;
+    std::set<std::string> porHoy_; ///< andan, pero no arrancan la próxima vez (prenderPorHoy)
     /// Los que esperan las dependencias de un plugin (la descarga está en la cola).
     std::map<std::string, std::vector<std::function<void(std::string, std::string)>>> esperandoDeps_;
     std::map<int, Pendiente> pendientes_;

@@ -194,10 +194,11 @@ void McpService::registerTransmisionTools() {
         t.title = ba::i18n::traducir("mcp", "Prender los subtitulos ocultos");
         t.category = "traduccion";
         t.clase = Clase::Escritura;
-        t.description = QT_TRANSLATE_NOOP("mcp", "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: youtube_http "
-                        "(la API de subtitulos de YouTube: `url` de ingesta del evento; es el unico que hoy le llega a quien mira), "
-                        "608 (de fabrica: dentro del video; TODAVIA NO SALE, solo queda escrito aca) o ambos. En la respuesta, `llega` "
-                        "dice si alguien los va a ver: si es false, no prometas subtitulos en el vivo.");
+        t.description = QT_TRANSLATE_NOOP("mcp", "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: 608 "
+                        "(de fabrica: dentro del video, a todos los destinos; se demoran con el retardo y quedan en la grabacion; solo "
+                        "alfabeto latino, ni ruso ni chino), youtube_http (la API de subtitulos de YouTube: `url` de ingesta del evento) "
+                        "o ambos. Un solo idioma a la vez. A los vivos de YouTube ya asignados que todavia no salen se les pide solo que "
+                        "los muestren: prendelos antes de transmitir. En la respuesta, `llega` dice si alguien los puede ver.");
         t.inputSchema = {{"type", "object"},
                          {"required", {"flujo"}},
                          {"properties",
@@ -506,18 +507,26 @@ void McpService::registerTransmisionTools() {
         t.description = QT_TRANSLATE_NOOP("mcp", "Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», "
                         "«2) Titulo») o CSV («n;expediente;titulo;autor;comision;mayoria;resumen», "
                         "de titulo en adelante son opcionales). Reemplaza los que habia (el uso de la palabra sigue). "
-                        "Con `limpiar`: true empieza una sesion nueva (borra puntos y tiempos).");
+                        "Con `limpiar`: true borra antes los puntos y los tiempos. Si la sesion anterior esta levantada no "
+                        "carga nada y lo dice: primero el acta y publicar lo decidido; despues, si lo ordenan, "
+                        "`otra_sesion`: true (borra su asistencia y sus votaciones).");
         t.inputSchema = {{"type", "object"},
-                         {"properties", {{"texto", {{"type", "string"}}}, {"limpiar", {{"type", "boolean"}}}}}};
+                         {"properties", {{"texto", {{"type", "string"}}}, {"limpiar", {{"type", "boolean"}}}, {"otra_sesion", {{"type", "boolean"}}}}}};
         t.run = [&vm](const json& a, Done done) {
-            // Otro orden del día es otra sesión: las votaciones de la anterior no van a esta.
-            vm.asamblea().otraSesionSiTermino();
+            // Otro orden del día es otra sesión: las votaciones de la anterior no van a esta, pero borrarlas se pregunta.
+            if (vm.asamblea().sesionLevantada()) {
+                if (!a.value("otra_sesion", false))
+                    return done(ToolResult::error(ba::i18n::traducir(
+                        "mcp", "La sesión anterior está levantada y sigue acá. ¿Ya está el acta y se publicó lo decidido? Si te ordenan empezar otra, "
+                               "repetilo con otra_sesion: true: se borran su asistencia y sus votaciones.")));
+                if (const std::string e = vm.asamblea().sesionAccion({{"accion", "nueva"}}); !e.empty()) return done(ToolResult::error(e));
+            }
             if (a.value("limpiar", false)) vm.ordenDelDia().limpiar();
             if (!a.contains("texto")) return done(ToolResult::ok(ba::i18n::traducir("mcp", "Sesion nueva.")));
             int n = 0;
             const std::string e = vm.ordenDelDia().cargar(a.value("texto", std::string()), &n);
             if (!e.empty()) return done(ToolResult::error(e));
-            done(ToolResult().text(ba::i18n::llenar(ba::i18n::traducir("mcp", "Cargados %1 puntos."), {std::to_string(n)})).data({{"puntos", vm.ordenDelDia().puntos()}}));
+            done(ToolResult().text(ba::i18n::llenar(ba::i18n::traducir("mcp", "Cargados %1 puntos."), {std::to_string(n)})).data({{"puntos", vm.ordenDelDia().sinReservados()}}));
         };
         core_.addTool(std::move(t));
     }
@@ -529,11 +538,12 @@ void McpService::registerTransmisionTools() {
         t.clase = Clase::Lectura;
         t.description = QT_TRANSLATE_NOOP("mcp", "Los puntos con su estado (pendiente, en_tratamiento, tratado, votado, comision, retirado), cuando se "
                         "trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si "
-                        "se esta grabando, los capitulos por punto para pegar en YouTube.");
+                        "se esta grabando, los capitulos por punto para pegar en YouTube. De lo tratado en sesion "
+                        "reservada solo dice que fue en reserva.");
         t.run = [&vm](const json&, Done done) {
             auto& o = vm.ordenDelDia();
-            done(ToolResult().data({{"puntos", o.puntos()},
-                                    {"actual", o.actual()},
+            done(ToolResult().data({{"puntos", o.sinReservados()},
+                                    {"actual", o.actualPublico()},
                                     {"tiempos_palabra", o.tiemposPalabra(vm.asamblea().remotosPalabra())},
                                     {"capitulos", o.capitulosTexto(vm.aire().recordStartMs())}}));
         };
@@ -549,7 +559,8 @@ void McpService::registerTransmisionTools() {
                         "para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado "
                         "por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento. Con `datos` cambia "
                         "titulo, expediente, autor, comision, mayoria o resumen; sin `n`, agrega un punto al final "
-                        "(entra sobre tablas).");
+                        "(entra sobre tablas; agregado en reserva, no se publica). `revelar`: true dice en publico como quedo "
+                        "un punto tratado en reserva: SOLO con la orden expresa de la Secretaria para ese punto.");
         t.inputSchema = {{"type", "object"},
                          {"properties",
                           {{"n", {{"type", "integer"}, {"minimum", 1}}},
@@ -560,20 +571,25 @@ void McpService::registerTransmisionTools() {
                               {{"titulo", {{"type", "string"}}}, {"expediente", {{"type", "string"}}}, {"autor", {{"type", "string"}}},
                                {"comision", {{"type", "string"}}}, {"mayoria", {{"type", "string"}}}, {"resumen", {{"type", "string"}}}}}}},
                            {"resultado", {{"type", "string"}}},
+                           {"revelar", {{"type", "boolean"}}},
                            {"siguiente", {{"type", "boolean"}}}}}};
         t.run = [&vm](const json& a, Done done) {
             auto& o = vm.ordenDelDia();
+            if (a.value("revelar", false)) {
+                if (const std::string e = o.revelar(a.value("n", 0)); !e.empty()) return done(ToolResult::error(e));
+                return done(ToolResult().data({{"puntos", o.sinReservados()}}));
+            }
             if (a.contains("datos") && a["datos"].is_object()) {
                 const std::string e = o.editar(a.value("n", 0), a["datos"]);
                 if (!e.empty()) return done(ToolResult::error(e));
-                if (!a.contains("estado")) return done(ToolResult().data({{"puntos", o.puntos()}}));
+                if (!a.contains("estado")) return done(ToolResult().data({{"puntos", o.sinReservados()}}));
             }
             const std::string e = a.value("siguiente", false)
                                       ? o.siguiente()
                                       : o.punto(a.value("n", 0), a.value("estado", std::string("en_tratamiento")),
                                                 a.value("resultado", std::string()));
             if (!e.empty()) return done(ToolResult::error(e));
-            done(ToolResult().data({{"actual", o.actual()}}));
+            done(ToolResult().data({{"actual", o.actualPublico()}}));
         };
         core_.addTool(std::move(t));
     }
@@ -586,7 +602,8 @@ void McpService::registerTransmisionTools() {
         t.clase = Clase::Lectura;
         t.description = QT_TRANSLATE_NOOP("mcp", "La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; "
                         "quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que "
-                        "fue pasando, con su hora.");
+                        "fue pasando, con su hora. De la votacion dice la mayoria, cuantos votos hacen falta (`necesarios`) y si "
+                        "`alcanza`. De lo reservado, solo que lo hubo.");
         t.run = [&vm](const json&, Done done) { done(ToolResult().data(vm.asamblea().sesionEstado())); };
         core_.addTool(std::move(t));
     }
@@ -598,23 +615,32 @@ void McpService::registerTransmisionTools() {
         t.clase = Clase::Aire;
         t.porQueAire = QT_TRANSLATE_NOOP("mcp", "abre, tapa o destapa la sesion que sale al aire");
         t.description = QT_TRANSLATE_NOOP("mcp", "Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en "
-                        "minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas; `minutos` pone la hora "
-                        "de vuelta), `reservar` (ademas frena grabaciones y transcripcion; pide `motivo`), `reanudar` (vuelve "
-                        "a salir al aire), `levantar`, `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la "
+                        "minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas y pausa la transcripcion; "
+                        "`minutos` pone la hora de vuelta; repetido, la cambia), `reservar` (ademas frena las grabaciones: hacelo "
+                        "en el acto aunque falte el `motivo`, que se agrega con `motivo_reserva`), `reanudar` (vuelve a salir al "
+                        "aire; el punto que empezo en reserva sigue reservado), `levantar` (tambien desde el cuarto intermedio: "
+                        "queda la placa de cierre hasta `sacar_placa`), `reabrir` (se levanto por error), `ensayo` (antes de "
+                        "abrir: la pagina no cuenta nada), `nota` (`texto`, con `punto` y `orador` si van: queda en el acta con su "
+                        "hora), `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la "
                         "pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de "
                         "sesion_ver) en su banca.");
         t.inputSchema = {{"type", "object"},
                          {"required", {"accion"}},
                          {"properties",
-                          {{"accion", {{"type", "string"}, {"enum", {"abrir", "cuarto_intermedio", "reservar", "reanudar", "levantar", "nueva", "publicar", "retirar", "presente", "ausente"}}}},
+                          {{"accion", {{"type", "string"}, {"enum", {"abrir", "cuarto_intermedio", "reservar", "motivo_reserva", "reanudar", "levantar", "reabrir", "sacar_placa", "ensayo", "nota",
+                                                                  "nueva", "publicar", "retirar", "presente", "ausente"}}}},
                            {"motivo", {{"type", "string"}}},
                            {"minutos", {{"type", "integer"}, {"minimum", 0}, {"maximum", 600}}},
                            {"con_pendientes", {{"type", "boolean"}}},
+                           {"ensayo", {{"type", "boolean"}}},
+                           {"texto", {{"type", "string"}}},
+                           {"punto", {{"type", "integer"}, {"minimum", 0}}},
+                           {"orador", {{"type", "string"}}},
                            {"integrante", {{"type", "string"}}}}}};
         t.run = [&vm](const json& a, Done done) {
             if (const std::string e = vm.asamblea().sesionAccion(a); !e.empty()) return done(ToolResult::error(e));
             const json s = vm.asamblea().sesionEstado();
-            done(ToolResult().data({{"estado", s["estado"]}, {"presentes", s["presentes"]}, {"quorum", vm.asamblea().quorumEstado()}}));
+            done(ToolResult().data({{"estado", s["estado"]}, {"presentes", s["presentes"]}, {"falta_motivo", s["falta_motivo"]}, {"tapada", s["tapada"]}, {"quorum", vm.asamblea().quorumEstado()}}));
         };
         core_.addTool(std::move(t));
     }
@@ -625,10 +651,11 @@ void McpService::registerTransmisionTools() {
         t.category = "oradores";
         t.clase = Clase::Escritura;
         t.description = QT_TRANSLATE_NOOP("mcp", "La votacion de los integrantes, la que vale: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano "
-                        "o secreta}, cuando la presidencia la puso a votacion), `votar` ({integrante, voto}), `contar` "
+                        "o secreta}, cuando la presidencia la puso a votacion; una mocion va SIN `punto`, aunque haya uno en "
+                        "tratamiento), `votar` ({integrante, voto}), `contar` "
                         "({afirmativos, negativos, abstenciones, no_participan}, a mano o secreta), `proclamar` (carga el "
                         "resultado oficial; no deja si falta un voto o la cuenta no da los presentes; con `desempate` si "
-                        "empato) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.");
+                        "empato, y con `motivo` si se perdio el quorum) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.");
         t.inputSchema = {{"type", "object"},
                          {"required", {"accion"}},
                          {"properties",
