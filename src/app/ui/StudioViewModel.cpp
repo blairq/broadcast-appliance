@@ -21,7 +21,10 @@
 #include "asamblea/Bancas.hpp"
 #include "asamblea/CuerpoViewModel.hpp"
 #include "asamblea/OrdenDelDia.hpp"
+#include "asamblea/Quorum.hpp"
+#include "asamblea/Sesion.hpp"
 #include "asamblea/SesionRemota.hpp"
+#include "control/Acciones.hpp"
 #include "control/BusEventos.hpp"
 #include "control/ControlWeb.hpp"
 #include "control/ControlWebGateway.hpp"
@@ -40,6 +43,7 @@
 #include "escenas/ControlGrillas.hpp"
 #include "sala/LugaresConGente.hpp"
 #include "escenas/RespaldoEntradas.hpp"
+#include "evento/EventoWeb.hpp"
 #include "evento/PaginaPropia.hpp"
 #include "graficos/Emisor.hpp"
 #include "emision/FuentesApp.hpp"
@@ -48,6 +52,7 @@
 #include "medios/Playlist.hpp"
 #include "modulos/Modulos.hpp"
 #include "oficio/Cortador.hpp"
+#include "oficio/ProgramaChat.hpp"
 #include "platform/Herramientas.hpp"
 #include "platform/Paths.hpp"
 #include "programa/Programa.hpp"
@@ -536,7 +541,6 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     marca("oficio");
     cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()));
     enlaceAsamblea_ = std::make_unique<EnlaceAsamblea>(*oficio_, *evento_, sala_->votacion());
-    cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()));
     // Quien entra a la sala tiene que saber enseguida que se graba o se transmite.
     connect(aire_.get(), &EstadoAireViewModel::aireChanged, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     // Lo que sabe el resto del sistema y es público, para la página del evento. Cada cosa
@@ -579,6 +583,15 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     chatOverlay_ = std::make_unique<ChatOverlayRenderer>(cuentas_->youtube(), *conference_, cuentas_->twitch(),
                                                          cuentas_->facebook());
     marca("chatOverlay");
+    // El chat vota y se anota en los sorteos (oficio/ProgramaChat.hpp). Lo escrito antes de abrir no cuenta.
+    connect(oficio_.get(), &OficioViewModel::cambioDatos, this, [this](const QString& accion) {
+        if (accion == "votacion" || accion == "sorteo") pasarChatAlOficio(false);
+    });
+    connect(chatOverlay_.get(), &ChatOverlayRenderer::mensajesCambio, this, [this]() {
+        if (chatPendiente_ || !oficio::chat::escucha(oficio_->datos())) return;
+        chatPendiente_ = true; // de a medio segundo: un chat rápido no guarda el evento en cada mensaje
+        QTimer::singleShot(500, this, [this]() { chatPendiente_ = false, pasarChatAlOficio(true); });
+    });
     // El corte de luz (F1-11): la energía, la alarma «en batería» y la política.
     energia_ = std::make_unique<EnergiaAire>(EnergiaAire::Acciones{[&rt]() { return rt.cerrarGrabacionesPorEnergia(); },
                                                                    [&rt]() { rt.retomarGrabacionesPorEnergia(); },
@@ -1458,11 +1471,25 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
         if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
     m.azar = QRandomGenerator::global()->generate();
     m.tema = uiValor("equipo.tema").toString().toStdString();
+    if (const EventoAbierto& e = evento_->eventoAbierto(); e.hay())
+        m.carpetaWeb = QString::fromStdWString(evento::carpetaWeb(e.dir()).generic_wstring()).toStdString();
     m.medianoche = [huso](const std::string& dia) -> std::int64_t {
         const QDate d = QDate::fromString(QString::fromStdString(dia), QStringLiteral("yyyy-MM-dd"));
         return d.isValid() ? QDateTime(d, QTime(0, 0), huso).toMSecsSinceEpoch() : 0;
     };
     return m;
+}
+void StudioViewModel::pasarChatAlOficio(bool contar) {
+    QSet<QString> hay;
+    nlohmann::json nuevos = nlohmann::json::array();
+    for (const auto& m : chatOverlay_->collect()) {
+        hay.insert(m.key);
+        if (!chatVisto_.contains(m.key))
+            nuevos.push_back({{"source", m.source.toStdString()}, {"author", m.author.toStdString()},
+                              {"text", m.text.toStdString()}, {"role", m.role.toStdString()}});
+    }
+    chatVisto_ = std::move(hay);
+    if (contar && !nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
 }
 QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
 QObject* StudioViewModel::cortadorQml() const { return cortador_.get(); }

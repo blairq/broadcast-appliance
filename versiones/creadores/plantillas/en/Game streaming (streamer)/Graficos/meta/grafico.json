@@ -29,6 +29,24 @@
       "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#ff4d8d"
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Background",
+      "tipo": "color",
+      "porDefecto": "#101218"
+    },
+    {
+      "clave": "tinta",
+      "titulo": "Text",
+      "tipo": "color",
+      "porDefecto": "#ffffff"
+    },
+    {
+      "clave": "redondeo",
+      "titulo": "Corners",
+      "tipo": "texto",
+      "porDefecto": "14"
     }
   ]
 }

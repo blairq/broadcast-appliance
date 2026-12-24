@@ -18,9 +18,12 @@ QtObject {
     /// Todos los partidos, en el orden en que se juegan: {…partido, donde: «Semifinales» o «Grupo A»}.
     readonly property var partidos: {
         const todos = []
-        for (const g of grupos) for (const p of g.partidos || []) todos.push(Object.assign({ donde: grupos.length > 1 ? g.nombre : "", deGrupo: true }, p))
-        for (const r of rondas) for (const p of r.partidos || []) todos.push(Object.assign({ donde: r.nombre, deGrupo: false }, p))
-        if (t && t.tercero) todos.push(Object.assign({ donde: qsTr("Tercer puesto"), deGrupo: false }, t.tercero))
+        for (const g of grupos) for (const p of g.partidos || []) todos.push(Object.assign({ donde: grupos.length > 1 ? g.nombre : "", puedeEmpatar: true }, p))
+        for (const r of rondas) {
+            for (const p of r.idas || []) todos.push(Object.assign({ donde: qsTr("%1, ida").arg(r.nombre), puedeEmpatar: true }, p))
+            for (const p of r.partidos || []) todos.push(Object.assign({ donde: p.ida ? qsTr("%1, vuelta").arg(r.nombre) : r.nombre, puedeEmpatar: false }, p))
+        }
+        if (t && t.tercero) todos.push(Object.assign({ donde: qsTr("Tercer puesto"), puedeEmpatar: false }, t.tercero))
         // Sin día u hora, el lugar es el del fixture: el que falta no salta al principio.
         const clave = p => (p.dia || "9999") + " " + (p.hora || "99:99") + " " + String(p.n || 0).padStart(4, "0")
         return todos.filter(p => !p.libre).sort((a, b) => clave(a) < clave(b) ? -1 : 1)
@@ -40,8 +43,14 @@ QtObject {
     function equipo(id) { return equipos.find(e => e.id === id) || null }
     function nombre(p, lado) { return p[lado + "Texto"] || "" }
     function corto(p, lado) { const e = equipo(p[lado]); return e ? e.sigla || e.nombre : nombre(p, lado) }
-    function color(p, lado) { const e = equipo(p[lado]); return e && e.color ? e.color : lado === "local" ? String(Theme.destacado) : "#17202e" } // color fijo: camisetas
+    function color(p, lado) { const e = equipo(p[lado]); return e && e.color ? e.color : lado === "local" ? String(Theme.destacado) : "#17202e" } // color fijo: camiseta sin elegir
     function tantos(p, lado) { return Number(lado === "local" ? p.tantosLocal : p.tantosVisitante) || 0 }
+    /// Lo que ese lado trae de la ida: en la vuelta pasa el que gana la suma.
+    function deLaIda(p, lado) { return p.global ? p.global[lado] - tantos(p, lado) : 0 }
+    /// Con esos tantos, ¿hacen falta penales?
+    function hayQueDesempatar(p, local, visitante) { return !p.puedeEmpatar && local + deLaIda(p, "local") === visitante + deLaIda(p, "visitante") }
+    /// «Global 3 - 2», en una vuelta que ya empezó.
+    function global(p) { return p.global && p.estado !== "pendiente" ? qsTr("Global %1 - %2").arg(p.global.local).arg(p.global.visitante) : "" }
     /// «2 - 1», «1 - 1 (4 - 3)» con penales, o la hora si todavía no se jugó.
     function cuenta(p) {
         if (p.estado === "pendiente") return p.motivo || p.hora || qsTr("a definir")
@@ -65,7 +74,7 @@ QtObject {
     readonly property bool conReloj: (mio.minutos || 0) > 0
     /// Lo que suma un toque: [1] en fútbol, [1, 2, 3] en básquet.
     readonly property var sumas: mio.vale ? Array.from(mio.vale) : [1]
-    readonly property bool empatadoEnLlave: !!actual && !actual.deGrupo && tantos(actual, "local") === tantos(actual, "visitante")
+    readonly property bool empatadoEnLlave: !!actual && hayQueDesempatar(actual, tantos(actual, "local"), tantos(actual, "visitante"))
     /// Los segundos del partido, con la pausa descontada.
     function segundos(ahora) {
         const r = mio.reloj
@@ -78,18 +87,17 @@ QtObject {
     readonly property var sigue: {
         if (!t) return null
         if (!actual) return proximo ? { texto: qsTr("Empezar %1 - %2").arg(corto(proximo, "local")).arg(corto(proximo, "visitante")), icono: "▶", confirmar: "",
-                                        hace: () => { if (pedir("siguiente", { arranca: true })) mostrar("cancha") } } : null
+                                        hace: () => pedir("siguiente", { arranca: true }) } : null
         if (tramo < tramos.length - 1) {
             const corta = esDescanso(tramo + 1), cual = tramos[tramo + 1]
             return { texto: nombreDelTramo(tramo + 1), icono: corta ? "❚❚" : "▶", confirmar: "",
-                     hace: () => { if (pedir("tiempo", { tiempo: cual })) mostrar(corta ? "entretiempo" : "cancha") } }
+                     hace: () => pedir("tiempo", { tiempo: cual }) }
         }
         if (empatadoEnLlave) return { texto: qsTr("Terminar el partido"), icono: "✓", confirmar: "", hace: () => Studio.notify(qsTr("Empataron y uno tiene que pasar: cargá los penales a la derecha."), "aviso") }
         return { texto: qsTr("Terminar el partido"), icono: "✓", confirmar: qsTr("¿Terminó %1?").arg(corto(actual, "local") + " " + cuenta(actual) + " " + corto(actual, "visitante")), hace: () => terminar(null) }
     }
     function terminar(penales) {
         if (!pedir("terminar", penales || {})) return false
-        mostrar("resultado")
         if (porPartido && Studio.aire.transmitiendo) Studio.notify(qsTr("Este vivo es de un solo partido: terminalo en «En vivo» y salí con uno nuevo para el que sigue."), "aviso")
         return true
     }
@@ -109,9 +117,25 @@ QtObject {
     /// que puede no ser el de quien opera.
     readonly property var escenas: Array.from(Studio.escenas.nombres)
     function escena(cual) {
-        const n = { cancha: ["Cancha", "Field"], entretiempo: ["Entretiempo", "Halftime"], resultado: ["Resultado", "Result"], llave: ["Llave", "Bracket"],
+        const n = { cancha: ["Cancha", "Field"], entretiempo: ["Entretiempo", "Halftime"], carteles: ["Patrocinadores", "Sponsors"], resultado: ["Resultado", "Result"], llave: ["Llave", "Bracket"],
                     posiciones: ["Posiciones", "Standings"], goleadores: ["Goleadores", "Top scorers"] }[cual]
         return n.find(x => escenas.includes(x)) || ""
+    }
+
+    // --- Los patrocinadores -----------------------------------------------------------------------
+    /// Sus carteles son un carrusel que se llama como su escena.
+    readonly property string deCarteles: escena("carteles")
+    readonly property int carteles: { const c = Array.from(Studio.carruseles.carruseles || []).find(x => x.nombre === deCarteles); return c && deCarteles !== "" ? Number(c.laminas) || 0 : 0 }
+
+    // --- El árbol de resultados --------------------------------------------------------------------
+    /// Cómo se eligió verlo, y lo que lleva el dibujo (ArbolDeResultados.qml): lo mismo que va a la escena.
+    readonly property var arbol: mio.arbol || ({})
+    readonly property var dibujo: mio.dibujo || null
+    /// Dónde está el escudo de ese equipo, o "".
+    function escudo(e) {
+        if (!e || !e.escudo || !mio.carpetaWeb) return ""
+        const c = String(mio.carpetaWeb).replace(/\\/g, "/")
+        return "file://" + (c.startsWith("/") ? "" : "/") + encodeURI(c + "/" + e.escudo).replace(/#/g, "%23")
     }
 
     // --- Para pasar por mensaje -----------------------------------------------------------------
@@ -119,6 +143,10 @@ QtObject {
         return Array.from(p.tantos || []).filter(g => g.lado === lado && g.quien)
             .map(g => { const q = (g.nombre || g.quien) + (g.tipo === "en_contra" ? " " + qsTr("en contra") : ""); return g.minuto ? qsTr("%1 (%2')").arg(q).arg(g.minuto) : q }).join(", ")
     }
+    readonly property string formaDelDia: qsTr("dd/MM/yyyy", "cómo se escribe el día")
+    /// El día como lo escribe la persona y como lo guarda el torneo (2026-10-24). "" si no es un día.
+    function diaIso(escrito) { const x = Date.fromLocaleString(Qt.locale(), escrito, formaDelDia); return isNaN(x.getTime()) ? "" : Qt.formatDate(x, "yyyy-MM-dd") }
+    function diaEscrito(iso) { const p = String(iso || "").split("-"); return p.length === 3 ? Qt.formatDate(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])), formaDelDia) : "" }
     /// «sáb 24/10», o "" si no tiene día.
     function dia(iso) {
         const p = String(iso || "").split("-")
@@ -132,7 +160,7 @@ QtObject {
         if (listos.length > 0) {
             r.push("", qsTr("Resultados"))
             for (const p of listos) {
-                r.push(nombre(p, "local") + " " + cuenta(p) + " " + nombre(p, "visitante") + (p.donde ? " · " + p.donde : "") + (p.motivo ? " · " + p.motivo : ""))
+                r.push(nombre(p, "local") + " " + cuenta(p) + " " + nombre(p, "visitante") + (global(p) ? " · " + global(p) : "") + (p.donde ? " · " + p.donde : "") + (p.motivo ? " · " + p.motivo : ""))
                 const g = todo ? [goles(p, "local"), goles(p, "visitante")].filter(x => x).join(" / ") : ""
                 if (g) r.push("   " + g)
                 if (todo) for (const c of p.tarjetas) r.push("   " + (c.color === "roja" ? qsTr("Roja") : c.color === "amarilla" ? qsTr("Amarilla") : c.color) + ": " + (c.nombre || nombre(p, c.lado)) + (c.minuto ? " (" + c.minuto + "')" : ""))

@@ -910,7 +910,6 @@ class StudioViewModel : public QObject {
     std::unique_ptr<OficioViewModel> oficio_; ///< usa rotulador_, conference_ y evento_: va después
     std::unique_ptr<oficio::Cortador> cortador_;
     std::unique_ptr<EnlaceAsamblea> enlaceAsamblea_; ///< usa oficio_, evento_ y conference_: va después
-    std::unique_ptr<oficio::Cortador> cortador_;
     bool publicoPorWeb_ = false; ///< la cola del público se consulta porque el evento tiene página
     std::unique_ptr<MediosViewModel> medios_;
     std::unique_ptr<medios::Playlist> playlist_;
@@ -1020,6 +1019,10 @@ class StudioViewModel : public QObject {
     std::unique_ptr<AsistenteViewModel> asistente_;
     std::unique_ptr<InputsViewModel> inputs_;
     std::unique_ptr<ChatOverlayRenderer> chatOverlay_;
+    /// Le pasa a la votación o al sorteo abierto los mensajes nuevos; sin `contar`, solo los da por vistos.
+    void pasarChatAlOficio(bool contar);
+    QSet<QString> chatVisto_; ///< las `key` de collect() ya pasadas
+    bool chatPendiente_ = false;
     std::unique_ptr<FuenteQrPintor> fuenteQr_; ///< pinta las fuentes «Código QR» de las escenas
     QTimer frameTick_;
 

@@ -139,6 +139,27 @@ int main(int argc, char** argv) {
         CHECK(errorDe([&] { b2.alAire("10"); }).isEmpty() && movidas.empty(), "con la fuente de banca, dar la palabra no mueve la cámara");
         CHECK(b2.prepararToma("12").isEmpty() && movidas.empty(), "ni prepararla para el debate");
 
+        // Una audiencia pública: habla quien se inscribió, que no tiene banca.
+        {
+            asamblea::Bancas::Ganchos gp;
+            gp.archivo = std::filesystem::temp_directory_path() / "ba-prueba-palabra.json";
+            std::filesystem::remove(gp.archivo);
+            asamblea::Bancas p(cu, gp);
+            CHECK(p.agregarPersona("  Rosa   Medina ", "Club Vecinal") && !p.agregarPersona(" "), "se anota a alguien sin banca; sin nombre, no");
+            p.agregarPersona("rosa medina");
+            p.agregarPersona("Pepito López");
+            CHECK(p.estadoJson()["cola"].size() == 2 && p.estadoJson()["cola"][1].value("banca", std::string()) == "10",
+                  "no se repite, y quien tiene banca va con la suya");
+            p.setAsignado(300);
+            p.siguiente();
+            CHECK(p.oradorParaZocalo().value("nombre", std::string()) == "Rosa Medina" && p.oradorParaZocalo().value("cargo", std::string()) == "Club Vecinal" &&
+                      p.reloj().value("texto").toString() == "5:00",
+                  "le toca: su rótulo y su reloj");
+            p.terminar();
+            CHECK(p.oradorParaZocalo().empty() && p.estadoJson()["cola"].size() == 1, "termina y sigue la fila");
+            CHECK(asamblea::Bancas(cu, gp).estadoJson().value("asignado_s", 0) == 300, "el tiempo de cada turno queda guardado");
+            std::filesystem::remove(gp.archivo);
+        }
         // El reloj del que habla lo lleva el modelo (la tarjeta Oradores se enlaza a `reloj`).
         int avisos = 0;
         QObject::connect(&b2, &asamblea::Bancas::relojCambio, [&]() { ++avisos; });

@@ -176,13 +176,13 @@ std::string Sesion::levantar() {
     return {};
 }
 
-std::string Sesion::nueva() {
+std::string Sesion::nueva(bool conPendientes) {
     const std::string s = situacion();
     if (s != "sin_abrir" && s != "levantada") return traducir("asamblea", "Primero hay que levantar la sesión en curso.");
     const std::int64_t abrio = datos_.value("abrio_ms", 0LL);
     datos_ = vacia();
     cambiado();
-    if (g_.deCero) g_.deCero(abrio);
+    if (g_.deCero) g_.deCero(abrio, conPendientes);
     return {};
 }
 

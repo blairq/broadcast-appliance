@@ -206,7 +206,7 @@
           ],
           "pantalla": "Hold the sitting",
           "que": "Open each seat's microphone and the chair's one by one, and look at each camera. Put up a member's lower third and take it down.",
-          "toca": "The scenes and, under \"Speakers' list\", a seat.",
+          "toca": "The scenes and, under \"Speakers' list\", \"Add someone…\".",
           "resultado": "Everything that will be used, tested in the room.",
           "comprueba": "With headphones, each microphone sounds clean. The name and bloc on the lower third are spelled right."
         },
@@ -316,7 +316,7 @@
           ],
           "pantalla": "Work",
           "que": "The member asks for it from their seat or phone. The chair grants it and only then do they go on air, with name, bloc and time.",
-          "toca": "The next one under \"Asking for the floor\", \"Give the floor to…\". At the end, \"End\".",
+          "toca": "The next one under \"Asking for the floor\", \"Give the floor to…\". If they asked out loud, \"Add someone…\" first. \"+1 min\" if the chair extends it and, at the end, \"Finish\".",
           "resultado": "One person speaks at a time, for the time set in the rules, the same for all.",
           "comprueba": "The lower third belongs to whoever is speaking, and the clock started with them."
         },
@@ -346,6 +346,19 @@
           "toca": "\"In favor\", \"Against\", \"Abstains\" or \"Not voting\" on each seat. With the keyboard, 1, 2, 3 and 4.",
           "resultado": "One vote for each member present, none missing and none extra.",
           "comprueba": "It says \"All votes are in. Ready to announce.\" Read the votes aloud before moving on."
+        },
+        {
+          "id": "tablero",
+          "nombre": "Show the vote on screen",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "With the vote open, put the board on screen. Until the result is announced it shows how many have voted, not how; once announced, the votes and the result appear. For a secret ballot it shows only the totals, and in a closed sitting it is not offered. Colors and layout are chosen once, under \"Advanced…\", \"Lower thirds\".",
+          "toca": "\"Show the vote board\", below the seats. Then \"Back to the chamber\".",
+          "resultado": "People watching from outside understand what is being voted and how it ended.",
+          "comprueba": "The board shows the matter and the majority it needs. After the announcement, leave it up a few seconds and go back to the chamber."
         },
         {
           "id": "proclamar",
@@ -380,7 +393,7 @@
           ],
           "pantalla": "Hold the sitting",
           "que": "Write down what no button records: clarifications, insertions and who interrupts. The times of opening, votes and arrivals are already recorded.",
-          "toca": "The rundown and the speakers' list, to know who is speaking and since when.",
+          "toca": "\"Speakers' list\", to know who is speaking and since when.",
           "resultado": "Short notes, because the numbers are already there.",
           "comprueba": "Each requested insertion has the name of who asked for it and the item."
         },
@@ -392,7 +405,7 @@
           ],
           "pantalla": "Work",
           "que": "Residents open the page and see what is being discussed now, in plain words. Reporters see each result as soon as it is announced, with who voted what.",
-          "toca": "On the page, \"Watch live\", the search box and each file.",
+          "toca": "On the page, \"Watch live\", the search box and each file. To count votes, \"Download the votes as a spreadsheet\".",
           "resultado": "Nobody has to call the council to know what was voted.",
           "comprueba": "The item on the page is the one marked at the desk. If it is not, tell the press office."
         }
@@ -444,7 +457,7 @@
           "que": "Write the reason the rules require. Every output is covered and muted, and recording, transcription and captions stop. Ask those who should not be there to leave and turn off phones that are streaming: the program cannot see that.",
           "toca": "\"Close to the public\", the reason, and confirm. To return, \"Back to public\".",
           "resultado": "Nothing that is said goes out or is stored.",
-          "comprueba": "The sign says nothing is going out. On the phone, card and silence. The record button is not counting."
+          "comprueba": "The sign says nothing is going out, and on the page the item is not shown as discussed. On the phone, card and silence. The record button is not counting."
         },
         {
           "id": "sin_quorum",
@@ -487,6 +500,35 @@
           "toca": "The seat and the right vote. If already announced, \"Void the result\".",
           "resultado": "The right result, and the mistake explained.",
           "comprueba": "The page stops showing the voided result and shows the new one."
+        },
+        {
+          "id": "audiencia",
+          "nombre": "Give residents the floor",
+          "quien": [
+            "secretaria",
+            "presidencia",
+            "publico"
+          ],
+          "pantalla": "Work",
+          "cuando": "There is a public hearing or the council receives a guest.",
+          "que": "Add the registered speakers in the order they will speak and set how long each turn lasts. They have no seat: they do not count for the quorum and do not vote.",
+          "toca": "\"Add someone…\": the registered speaker, or their name and who they represent. Then \"Give the floor to…\".",
+          "resultado": "Everyone speaks for the same time, with their name on the lower third.",
+          "comprueba": "The list follows the order of registration and the clock starts at the time set."
+        },
+        {
+          "id": "quien_no_aparece",
+          "nombre": "Look after those who must not appear",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "cuando": "A school visits, or someone in the public asks not to be shown.",
+          "que": "Ask the teacher or whoever is with them who cannot be shown. Use the cameras that take in only the seats and keep the public out of frame while they are there.",
+          "toca": "The scene that shows only the seats or the chair.",
+          "resultado": "No one who does not want to, or cannot, goes out live or is recorded.",
+          "comprueba": "There are no faces from the public under \"On screen\". Check again at every change of scene."
         },
         {
           "id": "sobre_tablas",
@@ -592,8 +634,19 @@
           "que": "Open it on YouTube: it must still be public, with the beginning and the end right and no notice about music. Do not trim the beginning: each file's link opens the video at its minute.",
           "toca": "The live event's link, in the browser. Music notices are shown in YouTube Studio.",
           "resultado": "The video of the sitting, complete and public.",
-          "comprueba": "It opens from another account. On the page, \"Watch that part of the meeting\" on a file lands where its discussion began.",
-          "falta": "A separate video cut for each file: today each one opens the full video at its minute."
+          "comprueba": "It opens from another account. On the page, \"Watch that part of the meeting\" on a file lands where its discussion began."
+        },
+        {
+          "id": "videos",
+          "nombre": "Split one video per file",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Finish",
+          "que": "Once the recording has ended, split it into one file per item debated, to send a reporter or a resident only what they asked for. It is quick, because nothing is compressed again. Closed sessions and recesses are left out, and the full recording is not touched.",
+          "toca": "Under \"One video per item\", \"Split into … videos\", then \"Open the folder\".",
+          "resultado": "One video per item, with its number, its file and its title.",
+          "comprueba": "Open the first and the last: they begin and end where they should. If an item has no video, the reason is next to it. Watch the whole of any item debated close to a closed session before sending it."
         },
         {
           "id": "publicar",
@@ -626,10 +679,10 @@
             "secretaria"
           ],
           "pantalla": "Work",
-          "que": "Save the signed minutes, start from zero and note which items were not discussed, for the next notice.",
-          "toca": "\"Prepare another sitting\".",
-          "resultado": "A clear desk with the members already entered.",
-          "comprueba": "Attendance is at zero and what was published is still on the page."
+          "que": "Save the signed minutes and open the next one. Items left over move to its agenda by themselves.",
+          "toca": "\"Prepare another sitting\", then \"The next one, with the items left over\". After a rehearsal, \"It was a rehearsal\".",
+          "resultado": "The desk is ready, with the members entered and the pending items.",
+          "comprueba": "Attendance is at zero, the missing items are there and what was published is still on the page."
         }
       ]
     }

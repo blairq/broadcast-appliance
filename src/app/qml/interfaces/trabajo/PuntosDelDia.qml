@@ -9,7 +9,7 @@ import "../../controls"
 Bloque {
     id: raiz
     titulo: qsTr("Orden del día")
-    peso: 1.8
+    peso: 1.2
     readonly property var o: Studio.ordenDelDia
     readonly property var puntos: o.puntos
     readonly property var actual: puntos.find(p => p.estado === "en_tratamiento") || null
@@ -21,6 +21,11 @@ Bloque {
         return p.estado === "en_tratamiento" ? (p.resultado || qsTr("En tratamiento")) : p.estado === "comision" ? qsTr("A comisión")
              : p.estado === "retirado" ? qsTr("Retirado") : p.estado === "tratado" ? qsTr("Tratado, sin votación") : p.resultado || ""
     }
+    function revelar(p) {
+        ApplicationWindow.window.confirm({ title: qsTr("¿Decir en la página cómo quedó el punto %1?").arg(p.n),
+            text: qsTr("Se trató en sesión reservada. Se va a leer: «%1». Lo que se habló sigue sin salir.").arg(raiz.estadoDe(p)),
+            accept: qsTr("Decirlo"), reject: qsTr("Dejarlo reservado"), action: () => raiz.o.editarUi(p.n, { reservado: false }) })
+    }
     function tratar(p) {
         const seguir = () => raiz.o.puntoUi(p.n, "en_tratamiento", "")
         // El que se deja sin resultado queda «tratado»: que sea a propósito.
@@ -30,7 +35,8 @@ Bloque {
         else seguir()
     }
 
-    Vacio { visible: raiz.puntos.length === 0; texto: qsTr("Todavía no hay temas. Pegalos en «Preparar» o pedíselos al asistente.") }
+    Vacio { visible: raiz.puntos.length === 0; texto: qsTr("Todavía no hay temas. Pegalos o pedíselos al asistente.")
+            accion: qsTr("Cargar el orden del día"); onPedido: ApplicationWindow.window.irA("3") }
     Item { visible: raiz.puntos.length === 0; Layout.fillHeight: true }
     ListView {
         id: lista
@@ -81,6 +87,8 @@ Bloque {
                            color: punto.letra; opacity: 0.8; font { family: Theme.font; pixelSize: 13 } }
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: text !== ""; text: raiz.estadoDe(punto.modelData)
                            color: punto.letra; opacity: 0.9; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: !!punto.modelData.reservado; text: qsTr("En reserva: la página no dice cómo quedó")
+                           color: punto.letra; opacity: 0.9; font { family: Theme.font; pixelSize: 13 } }
                 }
             }
             MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menu.popup() }
@@ -90,6 +98,8 @@ Bloque {
                 MenuItem { text: qsTr("Poner a votación…"); enabled: raiz.sesiona && !raiz.s.votacion; onTriggered: votar.abrirCon(punto.modelData) }
                 MenuItem { text: qsTr("Vuelve a comisión"); onTriggered: raiz.o.puntoUi(punto.modelData.n, "comision", "") }
                 MenuItem { text: qsTr("Se retira"); onTriggered: raiz.o.puntoUi(punto.modelData.n, "retirado", "") }
+                MenuItem { visible: !!punto.modelData.reservado && raiz.s.estado !== "reservada"; height: visible ? implicitHeight : 0
+                           text: qsTr("Decir en la página cómo quedó…"); onTriggered: raiz.revelar(punto.modelData) }
                 MenuItem { text: qsTr("Queda pendiente"); onTriggered: raiz.o.puntoUi(punto.modelData.n, "pendiente", "") }
             }
         }

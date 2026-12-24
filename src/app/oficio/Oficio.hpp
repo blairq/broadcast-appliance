@@ -50,9 +50,10 @@ struct Momento {
     std::string hora;                  ///< «HH:mm»
     int diaSemana = 0;                 ///< 1 = lunes … 7 = domingo
     unsigned azar = 0;                 ///< para sortear
-    std::string tema;                  ///< el elegido en la ventana: los gráficos salen con sus colores
     /// La medianoche de un día «YYYY-MM-DD» en el huso del evento, en ms de época. Puede faltar.
     std::function<std::int64_t(const std::string& dia)> medianoche;
+    std::string tema;       ///< el tema elegido para la interfaz de esta versión, o ""
+    std::string carpetaWeb; ///< la carpeta Web del evento abierto (UTF-8), o "": ahí quedan las imágenes
 };
 
 struct Oficio {

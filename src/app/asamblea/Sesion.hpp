@@ -58,7 +58,7 @@ class Sesion : public QObject {
         /// La votación, también en los celulares de los conectados ("" la cierra).
         std::function<void(const std::string& tema)> celulares;
         /// Empieza otra sesión: se guardan aparte y se borran las votaciones y lo tratado de esta.
-        std::function<void(std::int64_t abrio)> deCero;
+        std::function<void(std::int64_t abrio, bool conPendientes)> deCero;
         std::function<std::int64_t()> ahora; ///< para las pruebas; de fábrica, el reloj
     };
     Sesion(const std::filesystem::path& datos, Ganchos g, QObject* parent = nullptr);
@@ -87,7 +87,7 @@ class Sesion : public QObject {
     std::string reanudar();
     std::string levantar();
     /// Empieza de cero (otra sesión). No se puede con una abierta.
-    std::string nueva();
+    std::string nueva(bool conPendientes = false);
 
     /// {asunto, punto?, mayoria?, metodo: "nominal"|"mano"|"secreta", sin_quorum?}.
     std::string votacionAbrir(const json& v);
@@ -114,7 +114,8 @@ class Sesion : public QObject {
     Q_INVOKABLE bool reservarUi(const QString& motivo) { return sinError(reservar(motivo.toStdString())); }
     Q_INVOKABLE bool reanudarUi() { return sinError(reanudar()); }
     Q_INVOKABLE bool levantarUi() { return sinError(levantar()); }
-    Q_INVOKABLE bool nuevaUi() { return sinError(nueva()); }
+    /// `conPendientes`: en el orden del día quedan solo los puntos que no se trataron.
+    Q_INVOKABLE bool nuevaUi(bool conPendientes = false) { return sinError(nueva(conPendientes)); }
     Q_INVOKABLE bool votacionAbrirUi(const QVariantMap& v);
     Q_INVOKABLE bool votarUi(const QString& id, const QString& voto) { return sinError(votar(id.toStdString(), voto.toStdString())); }
     Q_INVOKABLE bool contarUi(const QVariantMap& votos);
