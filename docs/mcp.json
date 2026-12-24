@@ -8,10 +8,10 @@
     "«hay acople» llegue a audio_set sin que nadie nombre la herramienta."
   ],
   "fuente": "codigo",
-  "cuantas": 876,
+  "cuantas": 877,
   "por_clase": {
     "lectura": 291,
-    "escritura": 512,
+    "escritura": 513,
     "aire": 54,
     "ui": 19
   },
@@ -78,6 +78,7 @@
         "alert_wait",
         "notificador_agregar",
         "notificador_borrar",
+        "notificador_enviar",
         "notificador_listar",
         "notificador_probar"
       ]
@@ -3460,7 +3461,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAlertTools.cpp",
-        "linea": 135
+        "linea": 177
       },
       "roles": [
         "asistente"
@@ -3496,7 +3497,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAlertTools.cpp",
-        "linea": 308
+        "linea": 350
       },
       "roles": [
         "asistente"
@@ -3533,7 +3534,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAlertTools.cpp",
-        "linea": 329
+        "linea": 371
       },
       "roles": [
         "asistente"
@@ -3563,7 +3564,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAlertTools.cpp",
-        "linea": 223
+        "linea": 265
       },
       "roles": [
         "asistente"
@@ -3589,7 +3590,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAlertTools.cpp",
-        "linea": 241
+        "linea": 283
       },
       "roles": [
         "asistente"
@@ -3622,7 +3623,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAlertTools.cpp",
-        "linea": 200
+        "linea": 242
       },
       "roles": [
         "asistente"
@@ -3648,7 +3649,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAlertTools.cpp",
-        "linea": 121
+        "linea": 163
       },
       "roles": [
         "asistente"
@@ -3729,7 +3730,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAlertTools.cpp",
-        "linea": 273
+        "linea": 315
       },
       "roles": [
         "asistente"
@@ -3766,7 +3767,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAlertTools.cpp",
-        "linea": 354
+        "linea": 396
       },
       "roles": [
         "asistente"
@@ -3857,6 +3858,49 @@
       "idempotente": false,
       "etiquetas": {
         "propias": "borrar notificador",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpAlertTools.cpp",
+        "linea": 147
+      },
+      "roles": [
+        "asistente"
+      ]
+    },
+    {
+      "nombre": "notificador_enviar",
+      "titulo": "Mandar un aviso afuera y saber si llegó",
+      "categoria": "alertas",
+      "descripcion": "Manda `titulo` y `texto` por los notificadores `ids` (de notificador_listar; vacío = todos) y contesta cuando se sabe: `llegaron` (ids) y `fallaron` ([{id, detalle}]). Si no llega, insiste con espera creciente (5 s, 20 s, 1 min) antes de darlo por fallado: la respuesta puede tardar hasta un minuto y medio. Sirve para anotar «avisado» solo con el envío confirmado.",
+      "esquema": {
+        "type": "object",
+        "required": [
+          "titulo",
+          "texto"
+        ],
+        "properties": {
+          "titulo": {
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "mandar aviso afuera telegram mail webhook confirmado",
         "porPrefijo": ""
       },
       "donde": {

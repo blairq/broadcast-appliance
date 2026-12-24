@@ -178,7 +178,12 @@
       alCaer: () => {
         autenticado = false;
         estadoConexion(false);
-        for (const [, p] of pendientes) p.rechazar(new Error(t("se cortó la conexión")));
+        // Lo que estaba en vuelo puede haberse hecho: la app lo hizo y la respuesta no llegó. Que
+        // la persona mire antes de volver a tocar (un gol tocado dos veces es un gol de más).
+        for (const [, p] of pendientes) {
+          clearTimeout(p.lento);
+          p.rechazar(new Error(t("Se cortó la conexión y no se sabe si se hizo: mirá cómo quedó antes de volver a tocar.")));
+        }
         pendientes.clear();
       },
     });
@@ -239,6 +244,7 @@
         const p = pendientes.get(m.id);
         if (!p) return;
         pendientes.delete(m.id);
+        clearTimeout(p.lento);
         if (m.ok) p.resolver(m.datos);
         else p.rechazar(new Error(t(m.error) || t("no se pudo")));
         break;
@@ -246,8 +252,9 @@
       case "confirmar": {
         const p = pendientes.get(m.id);
         if (!p) return;
+        clearTimeout(p.lento); // contestó: lo que falta es la persona, no la red
         pedirConfirmacion(m.texto || t("Esto cambia lo que está al aire.")).then((si) => {
-          if (!si) { pendientes.delete(m.id); p.rechazar(new Error("cancelado")); return; }
+          if (!si) { clearTimeout(p.lento); pendientes.delete(m.id); p.rechazar(new Error("cancelado")); return; }
           mandar({ type: "llamar", id: m.id, herramienta: p.herramienta, args: p.args, confirmado: true });
         });
         break;
@@ -271,7 +278,12 @@
   C.llamar = (herramienta, args = {}) => new Promise((resolver, rechazar) => {
     if (!autenticado) { rechazar(new Error(t("sin conexión con la app"))); return; }
     const id = siguienteId++;
-    pendientes.set(id, { resolver, rechazar, herramienta, args });
+    // Con la red muda (el wifi asociado pero sin pasar nada), el canal tarda casi un minuto en darse
+    // cuenta: a los 5 s sin respuesta se dice, así nadie toca de nuevo creyendo que no llegó.
+    const lento = setTimeout(() => {
+      if (pendientes.has(id)) avisar(t("La app no contesta todavía. Esperá antes de volver a tocar: puede que llegue."), true);
+    }, 5000);
+    pendientes.set(id, { resolver, rechazar, herramienta, args, lento });
     mandar({ type: "llamar", id, herramienta, args });
   });
   // Lo mismo, avisando si falla (para los botones).

@@ -13258,12 +13258,12 @@ The previous PIN stops working for joining.</translation>
         <translation>Open it in the device&apos;s browser (on the local network; the code is valid for a few minutes and works once). Then approve it here, in Services → Web control.</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Una página puede usar «oficio» o «padron».</source>
         <translation>A page can use “oficio” or “padron”.</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+59"/>
         <location line="+61"/>
         <source>Tablet emparejada.</source>
         <translation>Tablet paired.</translation>
@@ -13333,7 +13333,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>ControlWeb</name>
     <message>
-        <location filename="../src/app/control/ControlWeb.cpp" line="+508"/>
+        <location filename="../src/app/control/ControlWeb.cpp" line="+509"/>
         <source>Este aparato fue quitado.</source>
         <translation>This device was removed.</translation>
     </message>
@@ -31709,7 +31709,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>Notificador</name>
     <message>
-        <location filename="../src/app/agent/Notificador.cpp" line="+74"/>
+        <location filename="../src/app/agent/Notificador.cpp" line="+75"/>
         <source>tipo: webhook, telegram o smtp</source>
         <translation>type: webhook, telegram or smtp</translation>
     </message>
@@ -31740,17 +31740,22 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
     </message>
     <message>
         <location line="+7"/>
-        <location line="+82"/>
+        <location line="+109"/>
         <source>enviado</source>
         <translation>sent</translation>
     </message>
     <message>
-        <location line="-81"/>
+        <location line="-108"/>
         <source>no llegó: %1</source>
         <translation>didn&apos;t arrive: %1</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+25"/>
+        <source>no llegó tras %1 intentos: %2</source>
+        <translation>not delivered after %1 attempts: %2</translation>
+    </message>
+    <message>
+        <location line="+49"/>
         <source>no pude conectar con TLS a %1:%2</source>
         <translation>couldn&apos;t connect with TLS to %1:%2</translation>
     </message>
@@ -76753,7 +76758,7 @@ Data (from %2): %3</translation>
 <context>
     <name>control-web</name>
     <message>
-        <location filename="../src/app/control/ControlWeb.cpp" line="-277"/>
+        <location filename="../src/app/control/ControlWeb.cpp" line="-278"/>
         <source>el perfil es una lista de categorías (texto) o &quot;*&quot;</source>
         <translation>the profile is a list of categories (text) or &quot;*&quot;</translation>
     </message>
@@ -76823,7 +76828,7 @@ Data (from %2): %3</translation>
         <translation>pairing denied: “%1” (%2)</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+24"/>
         <source>emparejado desde %1 con el perfil %2</source>
         <translation>paired from %1 with profile %2</translation>
     </message>
@@ -76873,8 +76878,8 @@ Data (from %2): %3</translation>
         <translation>outside access (tunnel, with PIN): ENABLED</translation>
     </message>
     <message>
-        <location line="-344"/>
-        <location line="+393"/>
+        <location line="-345"/>
+        <location line="+394"/>
         <source>Este aparato no está emparejado (o fue quitado).</source>
         <translation>This device isn&apos;t paired (or was removed).</translation>
     </message>
@@ -76899,13 +76904,13 @@ Data (from %2): %3</translation>
         <translation>Too many commands per second: wait a moment.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+12"/>
         <source>pidió «%1», que no existe</source>
         <translation>requested “%1”, which doesn&apos;t exist</translation>
     </message>
     <message>
-        <location line="-534"/>
-        <location line="+535"/>
+        <location line="-539"/>
+        <location line="+540"/>
         <source>No existe la herramienta «%1».</source>
         <translation>The tool “%1” doesn&apos;t exist.</translation>
     </message>
@@ -76915,8 +76920,8 @@ Data (from %2): %3</translation>
         <translation>REJECTED %1 (category “%2” outside its profile)</translation>
     </message>
     <message>
-        <location line="-540"/>
-        <location line="+541"/>
+        <location line="-545"/>
+        <location line="+546"/>
         <source>«%1» (categoría «%2») no está en el perfil de este aparato. Lo amplía una persona desde la app.</source>
         <translation>“%1” (category “%2”) isn&apos;t in this device&apos;s profile. A person can expand it from the app.</translation>
     </message>
@@ -76926,18 +76931,18 @@ Data (from %2): %3</translation>
         <translation>to confirm (on-air action, while on air) %1 %2</translation>
     </message>
     <message>
-        <location line="-541"/>
-        <location line="+546"/>
+        <location line="-546"/>
+        <location line="+551"/>
         <source>«%1» cambia lo que sale y hay aire (transmisión o grabación). ¿Lo hacés igual?</source>
         <translation>“%1” changes what goes out and you&apos;re on air (streaming or recording). Do it anyway?</translation>
     </message>
     <message>
-        <location line="-558"/>
+        <location line="-563"/>
         <source>La app todavía está arrancando.</source>
         <translation>The app is still starting.</translation>
     </message>
     <message>
-        <location line="+542"/>
+        <location line="+547"/>
         <source>RECHAZADA %1 (no es de las de su página)</source>
         <translation>REJECTED %1 (not one of its page&apos;s actions)</translation>
     </message>
@@ -88549,7 +88554,22 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>Arrived.</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
+        <source>Mandar un aviso afuera y saber si llegó</source>
+        <translation>Send an outside notice and know whether it arrived</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Manda `titulo` y `texto` por los notificadores `ids` (de notificador_listar; vacío = todos) y contesta cuando se sabe: `llegaron` (ids) y `fallaron` ([{id, detalle}]). Si no llega, insiste con espera creciente (5 s, 20 s, 1 min) antes de darlo por fallado: la respuesta puede tardar hasta un minuto y medio. Sirve para anotar «avisado» solo con el envío confirmado.</source>
+        <translation>Sends `titulo` and `texto` through the notifiers `ids` (from notificador_listar; empty = all) and answers once it is known: `llegaron` (ids) and `fallaron` ([{id, detalle}]). If it does not arrive, it retries with growing waits (5 s, 20 s, 1 min) before giving up: the answer can take up to a minute and a half. Use it to mark &quot;notified&quot; only when delivery is confirmed.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>No hay ningún notificador con su secreto cargado.</source>
+        <translation>There is no notifier with its secret loaded.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
         <source>Borrar un notificador</source>
         <translation>Delete a notifier</translation>
     </message>
@@ -111911,6 +111931,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>test notifier alert</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>mandar aviso afuera telegram mail webhook confirmado</source>
+        <translation>send outside notice telegram mail webhook confirmed</translation>
+    </message>
+    <message>
         <location line="+2"/>
         <source>borrar notificador</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
@@ -113673,7 +113698,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>presenter host moderator emcee anchor</translation>
     </message>
     <message>
-        <location line="-720"/>
+        <location line="-721"/>
         <source>revocar tablet token botonera companion http acceso sacarle el acceso</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>revoke tablet token control surface companion http access take away access</translation>
@@ -113685,7 +113710,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>stream health kbps dropped congestion reconnects how is the stream doing dropped frames network</translation>
     </message>
     <message>
-        <location line="+214"/>
+        <location line="+215"/>
         <source>arrancar solo al encender corte de luz volver solo inicio automatico arrancar la app al prender la maquina iniciar con el sistema</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>start automatically on power up power outage come back automatically auto start start the app when the machine turns on start with the system</translation>
@@ -118946,7 +118971,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+20"/>
         <location filename="../src/app/oficio/Agenda.cpp" line="+222"/>
-        <location line="+719"/>
+        <location line="+737"/>
         <location filename="../src/app/oficio/Clase.cpp" line="+159"/>
         <location line="+137"/>
         <location line="+13"/>
@@ -119647,7 +119672,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../src/app/oficio/Agenda.cpp" line="-422"/>
+        <location filename="../src/app/oficio/Agenda.cpp" line="-440"/>
         <source>y %1 más</source>
         <translation>and %1 more</translation>
     </message>
@@ -119840,7 +119865,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>I could not find that talk.</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+7"/>
+        <source>Este teléfono es de la sala «%1»: eso se hace en la computadora.</source>
+        <translation>This phone belongs to room &quot;%1&quot;: that is done on the computer.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Este teléfono es de la sala «%1» y eso es de «%2».</source>
+        <translation>This phone belongs to room &quot;%1&quot; and that belongs to &quot;%2&quot;.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Falta la lista de charlas.</source>
         <translation>The list of talks is missing.</translation>
     </message>
@@ -126731,7 +126766,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>the alarm didn&apos;t reach web control: %1</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+21"/>
         <source>la alarma no salió por «%1»: %2</source>
         <translation>the alarm didn&apos;t go out through “%1”: %2</translation>
     </message>
@@ -128907,12 +128942,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Open the page from the app&apos;s QR (Services → Control) to pair it.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3114"/>
         <source>se cortó la conexión</source>
         <translation>connection lost</translation>
     </message>
     <message>
-        <location line="-8"/>
+        <location line="-3120"/>
         <source>Conectado</source>
         <translation>Connected</translation>
     </message>
@@ -128952,7 +128987,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>no connection to the app</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+20"/>
         <source>Al aire · %1</source>
         <translation>On air · %1</translation>
     </message>
@@ -128967,17 +129002,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Control</translation>
     </message>
     <message>
-        <location line="-86"/>
+        <location line="-88"/>
         <source>Desconectado</source>
         <translation>Disconnected</translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+96"/>
         <source>Pantalla completa</source>
         <translation>Full screen</translation>
     </message>
     <message>
-        <location line="-90"/>
+        <location line="-92"/>
         <source>Emparejar este aparato</source>
         <translation>Pair this device</translation>
     </message>
@@ -129017,7 +129052,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Yes, do it</translation>
     </message>
     <message>
-        <location line="+176"/>
+        <location line="+178"/>
         <source>Escenas</source>
         <translation>Scenes</translation>
     </message>
@@ -129152,7 +129187,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Next ▶</translation>
     </message>
     <message>
-        <location line="-142"/>
+        <location line="-144"/>
         <source>Cámara %1</source>
         <translation>Camera %1</translation>
     </message>
@@ -129192,7 +129227,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Coming up</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+38"/>
+        <source>Se cortó la conexión y no se sabe si se hizo: mirá cómo quedó antes de volver a tocar.</source>
+        <translation>The connection dropped and it&apos;s unknown whether it was done: check how it ended up before tapping again.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>La app no contesta todavía. Esperá antes de volver a tocar: puede que llegue.</source>
+        <translation>The app hasn&apos;t answered yet. Wait before tapping again: it may still arrive.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Arrastrá para moverla</source>
         <translation>Drag to move it</translation>
     </message>
@@ -130532,7 +130577,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The computer isn&apos;t answering. If it keeps up, move closer to the wifi or check the connection.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>No se anotó: %1</source>
         <translation>Not saved: %1</translation>
     </message>
@@ -130837,12 +130882,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Back to how it was</translation>
     </message>
     <message>
-        <location line="-382"/>
+        <location line="-384"/>
         <source>Cerrar</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location line="+404"/>
+        <location line="+406"/>
         <source>Precio nuevo</source>
         <translation>New price</translation>
     </message>
@@ -131047,12 +131092,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Now</translation>
     </message>
     <message>
-        <location line="-284"/>
+        <location line="-286"/>
         <source>Su código se ve en la computadora.</source>
         <translation>Their code can be seen on the computer.</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+256"/>
         <source>Van empatados y uno tiene que pasar. ¿Cómo se define?</source>
         <translation>It&apos;s a tie and one team has to go through. How is it decided?</translation>
     </message>
@@ -131630,7 +131675,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-3182"/>
+        <location line="-3184"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
