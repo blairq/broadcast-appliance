@@ -39,7 +39,7 @@ Bloque {
         }
         Rotulo {
             text: titulo.text.length > 100 ? qsTr("YouTube corta el título a los 100 caracteres: van %1.").arg(titulo.text.length)
-                : qsTr("Va igual a todas las plataformas.")
+                : qsTr("Se usa en los vivos que crees desde ahora. El de YouTube que ya creaste no cambia: pedíselo al asistente.")
             color: titulo.text.length > 100 ? Theme.warn : Theme.textDim
         }
     }

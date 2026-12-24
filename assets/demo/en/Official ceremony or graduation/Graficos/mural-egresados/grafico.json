@@ -1,5 +1,5 @@
 {
-  "nombre": "Graduates' wall",
+  "nombre": "Graduate mural",
   "versiones": [
     "actos"
   ],
@@ -16,7 +16,7 @@
       "clave": "titulo",
       "titulo": "Title",
       "tipo": "texto",
-      "porDefecto": "Special offer",
+      "porDefecto": "",
       "ayuda": "Above the names. Empty uses the title of the chosen class."
     },
     {
@@ -31,14 +31,14 @@
       "titulo": "Who",
       "tipo": "texto",
       "porDefecto": "nombrados",
-      "ayuda": "nombrados: they are added as they are called. todos: those still to come appear dimmed."
+      "ayuda": "nombrados: they are added one by one. todos: the rest are dimmed until the diplomas are over."
     },
     {
       "clave": "columnas",
       "titulo": "Columns",
       "tipo": "texto",
       "porDefecto": "0",
-      "ayuda": "0 = as many as needed to fit everyone."
+      "ayuda": "0 = as many as needed. If they don't all fit, it turns the pages by itself."
     },
     {
       "clave": "grupo",
@@ -51,14 +51,21 @@
       "clave": "personas",
       "titulo": "People",
       "tipo": "texto",
-      "porDefecto": "[{\"id\": \"0\", \"n\": \"Abril Acosta\", \"g\": \"a\", \"t\": \"6.º A\", \"ya\": true}, {\"id\": \"1\", \"n\": \"Bautista Arce\", \"g\": \"a\", \"t\": \"6.º A\", \"ya\": true}, {\"id\": \"2\", \"n\": \"Camila Benítez\", \"g\": \"a\", \"t\": \"6.º A\", \"ya\": true}, {\"id\": \"3\", \"n\": \"Dante Bravo\", \"g\": \"a\", \"t\": \"6.º A\", \"ya\": true}, {\"id\": \"4\", \"n\": \"Emilia Cáceres\", \"g\": \"a\", \"t\": \"6.º A\", \"ya\": false}, {\"id\": \"5\", \"n\": \"Facundo Correa\", \"g\": \"a\", \"t\": \"6.º A\", \"ya\": false}]",
+      "porDefecto": "[]",
       "ayuda": "The ceremony's list writes this: no need to touch it."
+    },
+    {
+      "clave": "termino",
+      "titulo": "The diplomas are over",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Written by the ceremony's list: si = all lit up."
     },
     {
       "clave": "actual",
       "titulo": "Who is on screen now",
       "tipo": "texto",
-      "porDefecto": "3",
+      "porDefecto": "",
       "ayuda": "The ceremony's list writes this."
     }
   ]

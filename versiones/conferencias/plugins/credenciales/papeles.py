@@ -18,9 +18,15 @@ def letras() -> dict:
 
 
 def ordenadas(personas: list) -> list:
-    """Por nombre, sin que los acentos ni las mayúsculas cambien el lugar."""
-    con_nombre = [p for p in personas if str(p.get("nombre") or "").strip()]
+    """Por nombre, sin que los acentos ni las mayúsculas cambien el lugar. Con los acentos sueltos (como
+    llegan de un PDF o de un archivo de Mac) unidos a su letra, y sin los lugares por llenar de una
+    plantilla: «‹Orador 1›» no viene a retirar su credencial."""
+    con_nombre = [{**p, "nombre": n} for p in personas if (n := unido(p.get("nombre"))) and "‹" not in n]
     return sorted(con_nombre, key=lambda p: unicodedata.normalize("NFKD", p["nombre"]).encode("ascii", "ignore").lower() or p["nombre"].encode())
+
+
+def unido(texto) -> str:
+    return " ".join(unicodedata.normalize("NFC", str(texto or "")).split())
 
 
 def color_de(pedido: str) -> str:
@@ -40,18 +46,28 @@ def renglones(texto: str, letra: str, puntos: float, ancho: float) -> list:
 
 
 def entra(texto: str, letra: str, puntos: float, minimo: float, ancho: float, cuantos: int) -> tuple:
-    """El tamaño más grande en el que `texto` entra en `cuantos` renglones: (renglones, puntos)."""
+    """El tamaño más grande en el que `texto` entra entero en `cuantos` renglones: (renglones, puntos).
+    Si ni a `minimo` entra, se suma un renglón y se sigue achicando: nunca se pierde un apellido."""
+    texto, tope, lugar = unido(texto), puntos, cuantos
     while True:
         r = renglones(texto, letra, puntos, ancho)
-        if puntos <= minimo or (len(r) <= cuantos and all(letras()[letra].ancho(x, puntos) <= ancho for x in r)):
-            break
-        puntos -= 1
-    r = r[:cuantos]
-    for i, x in enumerate(r):
-        while x and letras()[letra].ancho(x, puntos) > ancho:
-            x = x[:-2].rstrip() + "…"
-        r[i] = x
-    return r, puntos
+        if len(r) <= lugar and all(letras()[letra].ancho(x, puntos) <= ancho for x in r):
+            return r, puntos
+        if puntos > minimo:
+            puntos -= 1
+        elif lugar == cuantos:
+            lugar, puntos = cuantos + 1, min(tope, minimo + 2)
+        elif puntos > 1:
+            puntos -= 0.5
+        else:
+            return r, puntos
+
+
+def tinta_sobre(color: str) -> str:
+    """Blanco, o casi negro si el color es claro."""
+    r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    luz = sum(p * (v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4) for p, v in ((0.2126, r), (0.7152, g), (0.0722, b)))
+    return "#ffffff" if 1.05 / (luz + 0.05) >= 4.5 else TINTA
 
 
 def se_puede(persona: dict) -> bool:
@@ -59,64 +75,113 @@ def se_puede(persona: dict) -> bool:
     return not letras()["B"].faltan(persona["nombre"])
 
 
-def credenciales(archivo: Path, personas: list, evento: str, papeles: dict, color: str = "", logo: str = "") -> int:
-    """Ocho por hoja A4, de 90 × 65 mm, con las marcas para cortar. Devuelve cuántas hojas."""
-    ancho, alto, x0, y0 = 90, 65, 15, 18.5
-    color, claro = color_de(color), "#ffffff"
-    pdf, hojas = Pdf(archivo, 210, 297, letras()), 0
+MEDIDAS = {"chica": (86, 54), "mediana": (90, 65), "grande": (100, 140)}  # las de los portacredenciales
+HOJAS = {"a4": (210, 297), "carta": (215.9, 279.4)}
+MINIMO = 14  # el nombre más chico que se lee de parado
+
+
+def credenciales(archivo: Path, personas: list, evento: str, papeles: dict, color: str = "", logo: str = "",
+                 medida: str = "mediana", hoja: str = "a4", apoyo: list = ()) -> dict:
+    """Las que entren por hoja, con las marcas para cortar. Devuelve cuántas hojas y a quiénes, por su
+    lugar en la lista, les quedó el nombre más chico de lo que se lee de parado."""
+    ancho, alto = MEDIDAS.get(medida, MEDIDAS["mediana"])
+    hoja_w, hoja_h = HOJAS.get(hoja, HOJAS["a4"])
+    columnas, filas = int(hoja_w // ancho), int(hoja_h // alto)
+    por_hoja, x0, y0 = columnas * filas, (hoja_w - columnas * ancho) / 2, (hoja_h - filas * alto) / 2
+    k = min(ancho / 90, alto / 65)
+    grande = alto > ancho  # parada, el nombre tiene más lugar para abajo
+    color = color_de(color)
+    claro, franja = tinta_sobre(color), 15 * k * (2 if grande else 1)
+    logo_w = (20 if not grande else 30) * k
+    titulo, tam_titulo = entra(evento, "B", 12 * k * (1.3 if grande else 1), 9, ancho - (logo_w + 14 if logo else 12), 2 if not grande else 3)
+    pdf, hojas, chicos = Pdf(archivo, hoja_w, hoja_h, letras()), 0, []
     for i, p in enumerate(personas):
-        lugar = i % 8
-        x, y = x0 + (lugar % 2) * ancho, y0 + (lugar // 2) * alto
-        pdf.caja(x, y, ancho, 15, color)
-        titulo, tam = entra(evento, "B", 12, 8, ancho - (32 if logo else 12), 1)
-        pdf.texto(x + 6, y + 9.2, titulo[0], "B", tam, claro)
+        lugar = i % por_hoja
+        x, y = x0 + (lugar % columnas) * ancho, y0 + (lugar // columnas) * alto
+        pdf.caja(x, y, ancho, franja, color)
+        paso = tam_titulo * 0.4
+        for n, r in enumerate(titulo):
+            pdf.texto(x + 6, y + franja / 2 + tam_titulo * 0.12 + (n - (len(titulo) - 1) / 2) * paso, r, "B", tam_titulo, claro)
         if logo:
-            pdf.caja(x + ancho - 24, y + 2, 20, 11, "#ffffff")
-            pdf.imagen(logo, x + ancho - 23, y + 2.7, 18, 9.6)
-        nombre, tam = entra(p["nombre"], "B", 27, 14, ancho - 12, 2)
-        base = y + 36 - (len(nombre) - 1) * tam * 0.2
-        for n, r in enumerate(nombre):
-            pdf.texto(x + ancho / 2, base + n * tam * 0.4, r, "B", tam, TINTA, centrado=True)
+            pdf.caja(x + ancho - logo_w - 4, y + franja * 0.13, logo_w, franja * 0.74, "#ffffff")
+            pdf.imagen(logo, x + ancho - logo_w - 3, y + franja * 0.18, logo_w - 2, franja * 0.64)
+        nombre, tam = entra(p["nombre"], "B", 34 if grande else 27 * k, MINIMO, ancho - 12, 3 if grande else 2)
+        if tam < MINIMO:
+            chicos.append(i)
         papel = papeles.get(p.get("papel") or "", "")
+        fila = 7 * k * (1.6 if grande else 1) if apoyo else 0  # los auspiciantes, al pie
+        if apoyo:
+            en_fila(pdf, apoyo, x + 6, y + alto - fila - 3, ancho - 12, fila)
+        abajo = alto - 8 * k - fila
+        medio = (franja + (abajo - 5 if papel else alto - 3 - fila)) / 2
+        for n, r in enumerate(nombre):
+            pdf.texto(x + ancho / 2, y + medio + tam * 0.12 + (n - (len(nombre) - 1) / 2) * tam * 0.4, r, "B", tam, TINTA, centrado=True)
         if papel:
-            pdf.texto(x + ancho / 2, y + 57, papel, "R", 13, TENUE, centrado=True)
+            pdf.texto(x + ancho / 2, y + abajo, papel, "R", 13 * max(k, 0.85), TENUE, centrado=True)
         for cx, cy in ((x, y), (x + ancho, y), (x, y + alto), (x + ancho, y + alto)):
             for sx, sy in ((3, 0), (-3, 0), (0, 3), (0, -3)):  # las cruces de corte
                 pdf.linea(cx, cy, cx + sx, cy + sy, "#a0a4ad", 0.1)
-        if lugar == 7 or i == len(personas) - 1:
+        if lugar == por_hoja - 1 or i == len(personas) - 1:
             pdf.pagina()
             hojas += 1
     pdf.cerrar()
-    return hojas
+    return {"hojas": hojas, "chicos": chicos}
+
+
+def en_fila(pdf: Pdf, logos: list, x: float, y: float, ancho: float, alto: float):
+    """Los logos uno al lado del otro, del mismo lugar cada uno y centrados."""
+    lugar = min(alto * 3, ancho / len(logos))
+    x += (ancho - lugar * len(logos)) / 2
+    for i, logo in enumerate(logos):
+        pdf.imagen(logo, x + i * lugar + lugar * 0.06, y, lugar * 0.88, alto)
 
 
 def hoja_certificado(pdf: Pdf, persona: dict, datos: dict):
-    """Una A4 acostada. `datos`: titulo, texto, textoOrador, evento, fecha, firma, cargo, color, logo."""
-    color = color_de(datos.get("color"))
-    pdf.caja(0, 0, 297, 9, color)
-    pdf.caja(0, 201, 297, 9, color)
+    """Una A4 (o carta) acostada. `datos`: titulo, texto, textoOrador, textoDistancia, evento, fecha, detalle, firma, cargo,
+    color, logo, apoyo (logos al pie). La `fecha` de la persona, si tiene, va antes que la del evento."""
+    color, ancho, alto = color_de(datos.get("color")), pdf.ancho, pdf.alto
+    medio = ancho / 2
+    pdf.caja(0, 0, ancho, 9, color)
+    pdf.caja(0, alto - 9, ancho, 9, color)
     if datos.get("logo"):
-        pdf.imagen(datos["logo"], 118.5, 19, 60, 24)
-    pdf.texto(148.5, 62, datos["titulo"], "R", 27, color, centrado=True)
+        pdf.imagen(datos["logo"], medio - 30, 19, 60, 24)
+    pdf.texto(medio, 62, datos["titulo"], "R", 27, color if tinta_sobre(color) == "#ffffff" else TINTA, centrado=True)
     nombre, tam = entra(persona["nombre"], "B", 44, 22, 235, 2)
     for i, r in enumerate(nombre):
-        pdf.texto(148.5, 90 + i * tam * 0.4, r, "B", tam, TINTA, centrado=True)
+        pdf.texto(medio, 90 + i * tam * 0.4, r, "B", tam, TINTA, centrado=True)
     habla = persona.get("papel") in ("orador", "panelista")
-    cuerpo = datos["textoOrador"] if habla else datos["texto"]
+    cuerpo = datos["textoOrador"] if habla else datos.get("textoDistancia") or datos["texto"] if persona.get("canal") == "online" else datos["texto"]
     y = 104 + (len(nombre) - 1) * tam * 0.4
-    pdf.texto(148.5, y, entra(cuerpo, "R", 18, 12, 225, 1)[0][0], "R", 18, TINTA, centrado=True)
+    renglon, tam = entra(cuerpo, "R", 18, 12, 225, 1)
+    for n, r in enumerate(renglon):
+        pdf.texto(medio, y + n * tam * 0.4, r, "R", tam, TINTA, centrado=True)
+    y += (len(renglon) - 1) * tam * 0.4
     evento, tam = entra(datos["evento"], "B", 24, 15, 225, 2)
     y += 5
     for r in evento:
         y += tam * 0.42
-        pdf.texto(148.5, y, r, "B", tam, TINTA, centrado=True)
-    if datos.get("fecha"):
-        pdf.texto(148.5, y + 9, datos["fecha"], "R", 15, TENUE, centrado=True)
+        pdf.texto(medio, y, r, "B", tam, TINTA, centrado=True)
+    if fecha := persona.get("fecha") or datos.get("fecha"):
+        y += 9
+        fecha, tam = entra(fecha, "R", 15, 9, 225, 1)
+        for n, r in enumerate(fecha):
+            pdf.texto(medio, y + n * 5, r, "R", tam, TENUE, centrado=True)
+        y += (len(fecha) - 1) * 5
+    if datos.get("detalle"):
+        detalle, tam = entra(datos["detalle"], "R", 13, 9, 225, 1)
+        for n, r in enumerate(detalle):
+            pdf.texto(medio, y + 8 + n * 5, r, "R", tam, TENUE, centrado=True)
+    pie = 0
+    if datos.get("apoyo"):
+        pie = 12
+        en_fila(pdf, datos["apoyo"], 20, alto - 23, ancho - 40, 11)
     if datos.get("firma"):
-        pdf.linea(103.5, 174, 193.5, 174, TENUE, 0.25)
-        pdf.texto(148.5, 181, entra(datos["firma"], "B", 13, 9, 88, 1)[0][0], "B", 13, TINTA, centrado=True)
-        if datos.get("cargo"):
-            pdf.texto(148.5, 187, entra(datos["cargo"], "R", 11, 8, 110, 1)[0][0], "R", 11, TENUE, centrado=True)
+        pdf.linea(medio - 45, alto - 36 - pie, medio + 45, alto - 36 - pie, TENUE, 0.25)
+        y = alto - 29 - pie
+        for clave, letra, tope, piso, lugar, tinta in (("firma", "B", 13, 9, 88, TINTA), ("cargo", "R", 11, 8, 110, TENUE)):
+            for r in (partes := entra(datos.get(clave), letra, tope, piso, lugar, 1))[0]:
+                pdf.texto(medio, y, r, letra, partes[1], tinta, centrado=True)
+                y += 5.5
     pdf.pagina()
 
 
@@ -125,10 +190,11 @@ def nombre_de_archivo(nombre: str) -> str:
     return " ".join(limpio.split())[:80].rstrip(". ") or "-"
 
 
-def certificados(carpeta: Path, personas: list, datos: dict, todos: str, avance=lambda hechos: None) -> None:
+def certificados(carpeta: Path, personas: list, datos: dict, todos: str, avance=lambda hechos: None, hoja: str = "a4") -> None:
     """Uno por persona, para mandar, y uno con todos, para imprimir."""
     carpeta.mkdir(parents=True, exist_ok=True)
-    junto, usados = Pdf(carpeta / f"{nombre_de_archivo(todos)}.pdf", 297, 210, letras()), {nombre_de_archivo(todos).lower()}
+    alto, ancho = HOJAS.get(hoja, HOJAS["a4"])
+    junto, usados = Pdf(carpeta / f"{nombre_de_archivo(todos)}.pdf", ancho, alto, letras()), {nombre_de_archivo(todos).lower()}
     for i, p in enumerate(personas, 1):
         base = nombre = nombre_de_archivo(p["nombre"])
         n = 1
@@ -136,7 +202,7 @@ def certificados(carpeta: Path, personas: list, datos: dict, todos: str, avance=
             n += 1
             nombre = f"{base} ({n})"
         usados.add(nombre.lower())
-        uno = Pdf(carpeta / f"{nombre}.pdf", 297, 210, letras())
+        uno = Pdf(carpeta / f"{nombre}.pdf", ancho, alto, letras())
         hoja_certificado(uno, p, datos)
         uno.cerrar()
         hoja_certificado(junto, p, datos)

@@ -10,9 +10,16 @@ Item {
     id: raiz
     readonly property var v: Studio.oficio.vista.privado || ({})
     readonly property var opciones: v.opciones || ({})
-    property string filtro: "todos"   // todos | avisos | leer | imagen
+    property string filtro: "todos"   // todos | avisos | leer | imagen | sinDato
     property string elegido: ""
-    property string modo: "persona"   // persona | pegar | opciones
+    property string modo: "persona"   // persona | pegar | opciones | agregar | curso
+    property string curso: ""         // el que se cambia
+    readonly property var ventana: ApplicationWindow.window
+    readonly property var grupos: Array.from(v.grupos || [])
+    readonly property var cursos: grupos.filter(g => g.clase !== "autoridades")
+    readonly property var escenas: Array.from(Studio.escenas.nombres || [])
+    /// Lo último fue en la entrega: deshacerlo acá cambiaría lo que está al aire.
+    readonly property bool ultimaAlAire: ["siguiente", "llamar", "anterior", "ocultar", "ausente", "llego", "ensayo", "atril", "bajo", "pausa", "separado"].includes(v.ultimaAccion)
     property string dice: ""
     property bool mal: false
     readonly property bool vacia: !(filas.length > 0) && filtro === "todos" && busca.text === ""
@@ -24,13 +31,15 @@ Item {
         const l = [], q = sinTildes(busca.text.trim())
         for (const g of v.grupos || []) {
             const ps = g.personas.filter(p => (q === "" || sinTildes(p.nombre).includes(q))
-                && (filtro === "avisos" ? (p.avisos || []).length > 0 && !p.revisado : filtro === "leer" ? !p.revisado : filtro === "imagen" ? p.imagen === "no" : true))
+                && (filtro === "avisos" ? (p.avisos || []).length > 0 : filtro === "sinDato" ? p.seLlama && !p.imagen : filtro === "leer" ? !p.revisado : filtro === "imagen" ? p.imagen === "no" : true))
             if (ps.length === 0 && (q !== "" || filtro !== "todos")) continue
             l.push({ esGrupo: true, id: g.id, titulo: g.titulo, clase: g.clase, cuantos: g.personas.length })
             for (const p of ps) l.push(p)
         }
         return l
     }
+    /// La dirección de la página, con su clave: la misma que se comparte en «Pantallas».
+    readonly property string enlacePagina: { const s = Studio.enlaces ? Array.from(Studio.enlaces.servicios || []).find(x => x.id === "web") : null; return s && s.remoto ? s.remoto : opciones.pagina || "" }
     readonly property var persona: filas.find(f => !f.esGrupo && f.id === elegido) || null
     function sinTildes(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() }
     function hacer(accion, datos, bien) {
@@ -39,11 +48,20 @@ Item {
         dice = mal ? e : (bien || "")
         return !mal
     }
+    function preguntar(titulo, texto, aceptar, hace) {
+        ventana.confirm({ title: titulo, text: texto, accept: aceptar, reject: qsTr("Cancelar"), action: hace })
+    }
+    function nombreDe(g) { return g.titulo || (g.clase === "autoridades" ? qsTr("Autoridades") : qsTr("Egresados")) }
+    property string guardado: ""
     function guardar(cual) {
         const ruta = Studio.oficio.guardarArchivo(cual)
         mal = ruta === ""
         dice = mal ? qsTr("No se pudo guardar. Fijate que haya nombres y un evento abierto.") : qsTr("Guardado en %1").arg(ruta)
+        guardado = mal ? "" : dice
+        carpeta = ruta.replace(/[\/\\][^\/\\]*$/, "")
     }
+    property string carpeta: ""
+    function abrirCarpeta() { Qt.openUrlExternally("file://" + (carpeta[0] === "/" ? "" : "/") + encodeURI(carpeta.replace(/\\/g, "/")).replace(/#/g, "%23")) }
     function queAvisa(a) {
         switch (a.tipo) {
         case "tilde": return qsTr("Quizá lleva tilde")
@@ -128,18 +146,45 @@ Item {
                     background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: busca.activeFocus ? 2 : 1; color: busca.activeFocus ? Theme.text : Theme.glassBorder } }
                     Accessible.name: placeholderText
                 }
+                GlassButton { text: qsTr("Agregar a alguien"); active: raiz.modo === "agregar"; onClicked: raiz.modo = "agregar" }
                 GlassButton { text: qsTr("Pegar la lista"); active: raiz.modo === "pegar"; onClicked: raiz.modo = "pegar" }
                 GlassButton { text: qsTr("Opciones"); active: raiz.modo === "opciones"; onClicked: raiz.modo = "opciones" }
-                GlassButton { text: qsTr("Deshacer"); enabled: Studio.oficio.puedeDeshacer; onClicked: Studio.oficio.deshacer() }
+                GlassButton { text: qsTr("Deshacer"); enabled: Studio.oficio.puedeDeshacer && !raiz.ultimaAlAire; onClicked: Studio.oficio.deshacer() }
             }
             Flow {
                 Layout.fillWidth: true
                 spacing: 6
                 Repeater {
                     model: [["todos", qsTr("Todos")], ["avisos", qsTr("Para mirar: %1").arg(raiz.v.conAviso || 0)],
-                            ["leer", qsTr("Sin revisar: %1").arg(raiz.v.sinRevisar || 0)], ["imagen", qsTr("Sin permiso de imagen: %1").arg(raiz.v.sinImagen || 0)]]
+                            ["leer", qsTr("Sin revisar: %1").arg(raiz.v.sinRevisar || 0)], ["imagen", qsTr("Sin permiso de imagen: %1").arg(raiz.v.sinImagen || 0)],
+                            ["sinDato", qsTr("Sin dato: %1").arg(raiz.v.sinDato || 0)]]
                     delegate: GlassButton { required property var modelData; compact: true; letra: 13; text: modelData[1]; active: raiz.filtro === modelData[0]; onClicked: raiz.filtro = modelData[0] }
                 }
+            }
+            // Hay a quién cuidar y nada que lo haga solo: se dice antes del acto, no en el medio.
+            Rectangle {
+                readonly property string elegida: raiz.opciones.escenaSinImagen || ""
+                readonly property bool falta: elegida !== "" && !raiz.escenas.includes(elegida)
+                visible: raiz.v.sinImagen > 0 && (elegida === "" || falta)
+                Layout.fillWidth: true
+                implicitHeight: cuidado.implicitHeight + 20; radius: Theme.redondeo(12)
+                color: "transparent"; border { width: 2; color: Theme.live }
+                RowLayout {
+                    id: cuidado
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
+                    spacing: 10
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+                           text: parent.parent.falta ? qsTr("La escena «%1», para quien no tiene permiso de imagen, ya no existe. Elegí otra.").arg(parent.parent.elegida)
+                                                     : qsTr("Hay gente sin permiso de imagen y no elegiste qué escena sale cuando pasa.")
+                           color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
+                    GlassButton { text: qsTr("Elegirla"); active: true; onClicked: raiz.modo = "opciones" }
+                }
+            }
+            Text {
+                visible: Studio.oficio.puedeDeshacer && raiz.ultimaAlAire
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                text: qsTr("Lo último pasó en la entrega: se vuelve con «Anterior», en la pantalla de trabajo.")
+                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
             }
             ListView {
                 id: lista
@@ -173,10 +218,13 @@ Item {
                         anchors { fill: parent; leftMargin: 10; rightMargin: 4 }
                         spacing: 8
                         Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
-                               text: (fila.f.titulo || (fila.f.clase === "autoridades" ? qsTr("Autoridades") : qsTr("Egresados"))) + "  " + (fila.f.cuantos || 0)
+                               text: raiz.nombreDe(fila.f) + "  " + (fila.f.cuantos || 0)
                                color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 18; weight: Font.Bold } }
-                        GlassButton { compact: true; letra: 13; text: qsTr("Por apellido"); onClicked: raiz.hacer("ordenar", { grupo: fila.f.id }) }
-                        GlassButton { compact: true; letra: 13; text: qsTr("Todos revisados"); onClicked: raiz.hacer("revisar", { grupo: fila.f.id }) }
+                        GlassButton { compact: true; letra: 13; text: qsTr("Cambiar"); Accessible.name: qsTr("Cambiar el curso %1").arg(raiz.nombreDe(fila.f)); onClicked: { raiz.curso = fila.f.id; raiz.modo = "curso" } }
+                        GlassButton { compact: true; letra: 13; text: qsTr("Por apellido")
+                                      onClicked: raiz.preguntar(qsTr("¿Ordenar «%1» por apellido?").arg(raiz.nombreDe(fila.f)), qsTr("Cambia el orden en que suben sus %n persona.", "", fila.f.cuantos), qsTr("Ordenar"), () => raiz.hacer("ordenar", { grupo: fila.f.id })) }
+                        GlassButton { compact: true; letra: 13; text: qsTr("Todos revisados")
+                                      onClicked: raiz.preguntar(qsTr("¿Alguien leyó el %n nombre de «%1»?", "", fila.f.cuantos).arg(raiz.nombreDe(fila.f)), qsTr("Se apagan todos sus avisos: las tildes, los repetidos y los signos raros."), qsTr("Sí, están bien"), () => raiz.hacer("revisar", { grupo: fila.f.id })) }
                     }
                     RowLayout {
                         visible: !fila.f.esGrupo
@@ -187,7 +235,7 @@ Item {
                         Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: fila.f.nombre || ""
                                color: fila.letra; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold } }
                         Text { Layout.maximumWidth: 260; elide: Text.ElideRight; textFormat: Text.PlainText
-                               text: fila.f.estado === "ausente" ? qsTr("No vino") : !fila.f.revisado && (fila.f.avisos || []).length > 0 ? raiz.queAvisa(fila.f.avisos[0])
+                               text: fila.f.estado === "ausente" ? qsTr("No vino") : (fila.f.avisos || []).length > 0 ? raiz.queAvisa(fila.f.avisos[0])
                                      : fila.f.imagen === "no" ? qsTr("Sin permiso de imagen") : fila.f.revisado ? "✓" : ""
                                color: fila.puesta ? fila.letra : text === "✓" ? Theme.ok : Theme.amber; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
                     }
@@ -197,11 +245,16 @@ Item {
                        text: raiz.vacia ? qsTr("Acá va a aparecer la lista.") : qsTr("No hay nadie así.")
                        color: Theme.textDim; font { family: Theme.font; pixelSize: 15 } }
             }
-            Text {
-                Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight
+            RowLayout {
+                Layout.fillWidth: true
                 visible: raiz.dice !== ""
-                text: raiz.dice; textFormat: Text.PlainText
-                color: raiz.mal ? Theme.live : Theme.ok; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+                spacing: 8
+                Text {
+                    Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight
+                    text: raiz.dice; textFormat: Text.PlainText
+                    color: raiz.mal ? Theme.live : Theme.ok; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+                }
+                GlassButton { visible: raiz.dice !== "" && raiz.dice === raiz.guardado; text: qsTr("Abrir la carpeta"); onClicked: raiz.abrirCarpeta() }
             }
         }
         Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Theme.glassBorder }
@@ -219,14 +272,14 @@ Item {
                 id: lado
                 width: hoja.width - 10
                 implicitHeight: children[currentIndex].implicitHeight
-                currentIndex: ["persona", "pegar", "opciones"].indexOf(raiz.modo)
+                currentIndex: ["persona", "pegar", "opciones", "agregar", "curso"].indexOf(raiz.modo)
 
                 ColumnLayout {
                     spacing: 12
                     Rotulo { visible: !raiz.persona; text: qsTr("Elegí un nombre de la lista para corregirlo.") }
                     Titulo { visible: !!raiz.persona; text: raiz.persona ? raiz.persona.nombre : ""; textFormat: Text.PlainText }
                     Repeater {
-                        model: raiz.persona && !raiz.persona.revisado ? raiz.persona.avisos || [] : []
+                        model: raiz.persona ? raiz.persona.avisos || [] : []
                         delegate: Rectangle {
                             id: aviso
                             required property var modelData
@@ -260,15 +313,21 @@ Item {
                     Campo { visible: !!raiz.persona; etiqueta: qsTr("Nota para la cabina (no sale al aire)"); ejemplo: qsTr("Sube con su hermana"); valor: raiz.persona ? raiz.persona.nota || "" : ""
                             onListo: (x) => raiz.hacer("editar", { id: raiz.persona.id, nota: x }) }
                     Opcion { visible: !!raiz.persona; etiqueta: qsTr("Permiso de imagen"); valor: raiz.persona ? raiz.persona.imagen || "" : ""
-                             cosas: [["si", qsTr("Sí")], ["no", qsTr("No")]]
+                             cosas: [["si", qsTr("Sí")], ["no", qsTr("No")], ["", qsTr("Sin dato")]]
                              onElegida: (x) => raiz.hacer("editar", { id: raiz.persona.id, imagen: x }) }
+                    Opcion { visible: !!raiz.persona && raiz.grupos.length > 1; etiqueta: qsTr("Curso"); valor: raiz.persona ? (raiz.grupos.find(g => g.personas.some(p => p.id === raiz.elegido)) || {}).id || "" : ""
+                             cosas: raiz.grupos.map(g => [g.id, raiz.nombreDe(g)])
+                             onElegida: (x) => { if (x !== valor) raiz.hacer("mover", { id: raiz.persona.id, grupo: x }) } }
                     Flow {
                         visible: !!raiz.persona
                         Layout.fillWidth: true
                         spacing: 6
                         GlassButton { text: qsTr("↑ Antes"); onClicked: raiz.hacer("mover", { id: raiz.persona.id, paso: -1 }) }
                         GlassButton { text: qsTr("↓ Después"); onClicked: raiz.hacer("mover", { id: raiz.persona.id, paso: 1 }) }
-                        GlassButton { text: qsTr("Mostrar en pantalla"); onClicked: raiz.hacer("llamar", { id: raiz.persona.id }) }
+                        // Para ver cómo entra: no queda como nombrado, ni en la página, ni en el mural.
+                        GlassButton { readonly property bool puesta: !!raiz.v.prueba && !!raiz.persona && raiz.v.prueba.id === raiz.persona.id
+                                      active: puesta; text: puesta ? qsTr("Sacar la prueba") : qsTr("Probar en pantalla")
+                                      onClicked: raiz.hacer("probar", puesta ? {} : { id: raiz.persona.id }, puesta ? "" : qsTr("Es una prueba: no queda como nombrado.")) }
                         GlassButton { text: qsTr("Quitar de la lista"); onClicked: raiz.hacer("quitar", { id: raiz.persona.id }, qsTr("Quitado. Con «Deshacer» vuelve.")) }
                     }
                 }
@@ -277,11 +336,21 @@ Item {
                     id: pegar
                     readonly property var cambios: raiz.v.cambios || null
                     property string clase: "egresados"
+                    property string columnas: ""      // lo que dijo quien mira, si el programa supuso mal
                     property bool comparado: false
+                    readonly property var faltan: comparado && cambios ? Array.from(cambios.faltan || []) : []
+                    function datos() { return { texto: texto.text, clase: clase, columnas: columnas } }
+                    function mirar() { comparado = raiz.hacer("comparar", Object.assign({ sinDeshacer: true }, datos())) }
+                    function usar() {
+                        const n = faltan.length
+                        const hace = () => { if (raiz.hacer("pegar", datos(), qsTr("Lista al día."))) { texto.clear(); raiz.modo = "persona"; raiz.filtro = raiz.v.conAviso > 0 ? "avisos" : "todos" } }
+                        if (n === 0) { hace(); return }
+                        raiz.preguntar(qsTr("¿Sacar a %n persona de la lista?", "", n), qsTr("No están en lo que pegaste: %1. Para sumar a alguien sin tocar al resto, usá «Agregar a alguien».").arg(faltan.slice(0, 8).join(", ") + (n > 8 ? "…" : "")), qsTr("Sí, usar la nueva"), hace)
+                    }
                     spacing: 12
                     Titulo { text: qsTr("Pegá la lista") }
-                    Rotulo { text: qsTr("Un nombre por renglón, o las columnas copiadas de la planilla: apellido, nombre, curso, mención, cómo se dice. Si ya había lista, se pone al día y no se pierde lo que anotaste.") }
-                    Opcion { etiqueta: qsTr("¿Quiénes son?"); valor: pegar.clase; cosas: [["egresados", qsTr("Egresados")], ["autoridades", qsTr("Autoridades")]]; onElegida: (x) => pegar.clase = x }
+                    Rotulo { text: qsTr("Un nombre por renglón, o las columnas copiadas de la planilla: apellido, nombre, curso, mención, cómo se dice y permiso de imagen. Si ya había lista, se pone al día y no se pierde lo que anotaste.") }
+                    Opcion { etiqueta: qsTr("¿Quiénes son?"); valor: pegar.clase; cosas: [["egresados", qsTr("Egresados")], ["autoridades", qsTr("Autoridades")]]; onElegida: (x) => { pegar.clase = x; pegar.comparado = false } }
                     ScrollView {
                         Layout.fillWidth: true; Layout.preferredHeight: 220
                         TextArea {
@@ -292,16 +361,43 @@ Item {
                             font { family: Theme.font; pixelSize: 15 }
                             background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: texto.activeFocus ? 2 : 1; color: texto.activeFocus ? Theme.text : Theme.glassBorder } }
                             Accessible.name: qsTr("La lista de nombres")
-                            onTextChanged: pegar.comparado = false
+                            onTextChanged: { pegar.comparado = false; pegar.columnas = "" }
                         }
                     }
                     Flow {
                         Layout.fillWidth: true
                         spacing: 8
-                        GlassButton { visible: !!raiz.v.grupos && raiz.v.grupos.length > 0; text: qsTr("Ver qué cambia"); enabled: texto.text.trim() !== ""
-                                      onClicked: pegar.comparado = raiz.hacer("comparar", { texto: texto.text, clase: pegar.clase }) }
-                        GlassButton { active: true; text: qsTr("Usar esta lista"); enabled: texto.text.trim() !== ""
-                                      onClicked: if (raiz.hacer("pegar", { texto: texto.text, clase: pegar.clase }, qsTr("Lista al día."))) { texto.clear(); raiz.modo = "persona"; raiz.filtro = raiz.v.conAviso > 0 ? "avisos" : "todos" } }
+                        GlassButton { text: qsTr("Ver cómo queda"); active: !pegar.comparado; enabled: texto.text.trim() !== ""; onClicked: pegar.mirar() }
+                        GlassButton { visible: pegar.comparado; active: true; text: qsTr("Usar esta lista"); onClicked: pegar.usar() }
+                    }
+                    // Las tres primeras, tal como las entendió: si dio vuelta el nombre y el apellido, se ve acá.
+                    Rectangle {
+                        visible: pegar.comparado && !!pegar.cambios
+                        Layout.fillWidth: true
+                        implicitHeight: muestra.implicitHeight + 24; radius: Theme.redondeo(12); color: Theme.panel
+                        ColumnLayout {
+                            id: muestra
+                            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+                            spacing: 6
+                            Rotulo { text: qsTr("Es %n nombre. Así sale:", "", pegar.cambios ? pegar.cambios.total || 0 : 0) }
+                            Repeater {
+                                model: pegar.cambios ? Array.from(pegar.cambios.muestra || []) : []
+                                delegate: Text {
+                                    required property var modelData
+                                    Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+                                    text: [modelData.nombre, modelData.grupo, modelData.mencion, modelData.pronunciacion ? qsTr("se dice «%1»").arg(modelData.pronunciacion) : "",
+                                           modelData.imagen === "no" ? qsTr("sin permiso de imagen") : ""].filter(x => x).join(" · ")
+                                    color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
+                                }
+                            }
+                            Opcion {
+                                visible: !!pegar.cambios && !!pegar.cambios.columnas
+                                etiqueta: qsTr("La planilla no trae títulos. ¿Qué hay en la primera columna?")
+                                valor: pegar.cambios ? pegar.cambios.columnas || "" : ""
+                                cosas: [["apellido", qsTr("El apellido")], ["nombre", qsTr("El nombre")], ["completo", qsTr("Nombre y apellido")]]
+                                onElegida: (x) => { pegar.columnas = x; pegar.mirar() }
+                            }
+                        }
                     }
                     Repeater {
                         model: pegar.comparado && pegar.cambios ? [[qsTr("Se suman"), pegar.cambios.nuevos], [qsTr("Ya no están"), pegar.cambios.faltan], [qsTr("Se escriben distinto"), pegar.cambios.cambian]] : []
@@ -315,7 +411,7 @@ Item {
                         }
                     }
                     Rotulo {
-                        visible: pegar.comparado && !!pegar.cambios && !["nuevos", "faltan", "cambian"].some(k => Array.from(pegar.cambios[k] || []).length > 0)
+                        visible: pegar.comparado && !!pegar.cambios && raiz.grupos.length > 0 && !["nuevos", "faltan", "cambian"].some(k => Array.from(pegar.cambios[k] || []).length > 0)
                         text: qsTr("Es igual a la que tenés.")
                     }
                 }
@@ -326,6 +422,10 @@ Item {
                     Opcion { etiqueta: qsTr("Qué nombres se ven, solo con el enlace que manda la escuela"); valor: raiz.opciones.publicar || "nada"
                              cosas: [["nada", qsTr("Ninguno")], ["inicial", qsTr("Nombre e inicial")], ["completo", qsTr("Nombre y apellido")]]
                              onElegida: (x) => raiz.hacer("opciones", { publicar: x }) }
+                    Titulo { text: qsTr("Permiso de imagen") }
+                    Opcion { etiqueta: qsTr("De %n persona no hay dato. ¿Cómo se la cuenta?", "", raiz.v.sinDato || 0); valor: raiz.opciones.sinDato || "si"
+                             cosas: [["si", qsTr("Como si hubiera autorizado")], ["no", qsTr("Como sin permiso")]]
+                             onElegida: (x) => raiz.hacer("opciones", { sinDato: x }) }
                     Titulo { text: qsTr("Durante la entrega") }
                     Opcion { etiqueta: qsTr("Escena de quien recibe el diploma"); valor: raiz.opciones.escenaEntrega || ""
                              cosas: [["", qsTr("No cambiar")]].concat(Array.from(Studio.escenas.nombres || []).map(n => [n, n]))
@@ -333,6 +433,13 @@ Item {
                     Opcion { etiqueta: qsTr("Escena de quien no tiene permiso de imagen"); valor: raiz.opciones.escenaSinImagen || ""
                              cosas: [["", qsTr("No cambiar")]].concat(Array.from(Studio.escenas.nombres || []).map(n => [n, n]))
                              onElegida: (x) => raiz.hacer("opciones", { escenaSinImagen: x }) }
+                    Campo { etiqueta: qsTr("Segundos hasta volver al primer plano, para que baje de la tarima"); valor: String(raiz.opciones.esperaSeg === undefined ? 10 : raiz.opciones.esperaSeg)
+                            onListo: (x) => raiz.hacer("opciones", { esperaSeg: parseInt(x) || 0 }) }
+                    Opcion { visible: cosas.length > 0; etiqueta: qsTr("Momentos sin nombres en pantalla, como el Himno"); valor: ""
+                             readonly property var ahora: raiz.opciones.solemnes ? Array.from(raiz.opciones.solemnes) : Array.from(Studio.linea.escaleta || []).map(b => b.nombre).filter(n => solemne.es(n))
+                             cosas: Array.from(Studio.linea.escaleta || []).map(b => [b.nombre, (ahora.includes(b.nombre) ? "✓ " : "") + b.nombre])
+                             onElegida: (x) => raiz.hacer("opciones", { solemnes: ahora.includes(x) ? ahora.filter(n => n !== x) : ahora.concat([x]) })
+                             MomentoSolemne { id: solemne } }
                     Campo { etiqueta: qsTr("Segundos por persona, para calcular cuánto falta"); valor: String(raiz.opciones.segundosPorNombre || 40)
                             onListo: (x) => raiz.hacer("opciones", { segundosPorNombre: parseInt(x) || 40 }) }
                     RowLayout {
@@ -344,6 +451,14 @@ Item {
                     }
                     Titulo { text: qsTr("Mural de egresados") }
                     Rotulo { text: qsTr("Los nombres se van sumando a medida que cada uno recibe su diploma. Se ve en la escena «Mural» y en la página de las familias.") }
+                    VistaMural { }
+                    Opcion { etiqueta: qsTr("Cómo salen los nombres en la escena. En la página salen como elegiste arriba."); valor: (raiz.v.mural || {}).nombres || "completo"
+                             cosas: [["completo", qsTr("Nombre y apellido")], ["pagina", qsTr("Igual que en la página")]]
+                             onElegida: (x) => raiz.hacer("mural", { nombres: x }) }
+                    Rotulo { visible: (raiz.v.mural || {}).nombres === "pagina" && raiz.opciones.publicar === "nada"; text: qsTr("En la página no sale ningún nombre: así, el mural queda vacío.") }
+                    Opcion { etiqueta: qsTr("Quien no tiene permiso de imagen, en la escena y en la página"); valor: (raiz.v.mural || {}).sinImagen || "no"
+                             cosas: [["no", qsTr("No está en el mural")], ["si", qsTr("Está, con su nombre")]]
+                             onElegida: (x) => raiz.hacer("mural", { sinImagen: x }) }
                     Campo { etiqueta: qsTr("Título del mural"); ejemplo: qsTr("Promoción 2026"); valor: (raiz.v.mural || {}).titulo || ""
                             onListo: (x) => raiz.hacer("mural", { titulo: x }) }
                     Opcion { etiqueta: qsTr("Tema del mural"); valor: (raiz.v.mural || {}).tema || "igual"
@@ -361,17 +476,83 @@ Item {
                     Titulo { text: qsTr("Después del acto") }
                     Campo { etiqueta: qsTr("Enlace del video publicado"); ejemplo: "https://youtu.be/…"; valor: raiz.v.video ? raiz.v.video.url || "" : ""
                             onListo: (x) => raiz.hacer("video", { url: x }, qsTr("Cada familia ya puede ir a su minuto.")) }
-                    Campo { etiqueta: qsTr("Dirección de la página, para armar el enlace de cada familia"); ejemplo: "https://…#k=…"; valor: raiz.opciones.pagina || ""
-                            onListo: (x) => raiz.hacer("opciones", { pagina: x }) }
+                    Campo { etiqueta: qsTr("Segundos de margen, en videos y fotos, al lado de quien no tiene permiso de imagen"); valor: String(raiz.opciones.margenSeg === undefined ? 6 : raiz.opciones.margenSeg)
+                            onListo: (x) => raiz.hacer("opciones", { margenSeg: parseInt(x) || 0 }) }
                     Titulo { text: qsTr("Guardar") }
                     Flow {
                         Layout.fillWidth: true
                         spacing: 6
                         GlassButton { text: qsTr("La lista, como planilla"); onClicked: raiz.guardar("planilla") }
                         GlassButton { text: qsTr("El minuto de cada uno"); onClicked: raiz.guardar("minutos") }
-                        GlassButton { text: qsTr("El enlace de cada familia"); enabled: (raiz.opciones.pagina || "") !== ""; onClicked: raiz.guardar("enlaces") }
+                        GlassButton { text: qsTr("Sin permiso de imagen"); enabled: raiz.v.sinImagen > 0 || raiz.v.sinDato > 0; onClicked: raiz.guardar("sin_permiso") }
+                        GlassButton { text: qsTr("El enlace de cada familia"); enabled: raiz.enlacePagina !== ""
+                                      onClicked: if (raiz.hacer("opciones", { pagina: raiz.enlacePagina, sinDeshacer: true })) raiz.guardar("enlaces") }
                     }
-                    GlassButton { text: qsTr("Volver a empezar: nadie nombrado"); onClicked: raiz.hacer("reiniciar", {}, qsTr("Nadie nombrado. Con «Deshacer» vuelve.")) }
+                    Rotulo { text: raiz.enlacePagina !== "" ? qsTr("«Sin permiso de imagen» es para quien saca fotos y para la cabina. Los enlaces abren la página en el nombre de cada egresado.")
+                                                            : qsTr("El enlace de cada familia se arma solo cuando la página tiene dirección: prendela en «Pantallas», «Página de las familias».") }
+                    Rectangle { visible: empezo.cuantos > 0; Layout.fillWidth: true; Layout.topMargin: 24; implicitHeight: 1; color: Theme.glassBorder }
+                    Titulo { visible: empezo.cuantos > 0; text: qsTr("Volver a empezar") }
+                    GlassButton {
+                        id: empezo
+                        readonly property int cuantos: raiz.v.van || 0
+                        visible: cuantos > 0
+                        text: qsTr("Dejar a todos sin nombrar")
+                        onClicked: raiz.preguntar(qsTr("¿Dejar a todos sin nombrar?"), qsTr("Se pierde el minuto de %n persona. Sin eso no se le puede separar el video ni las fotos, y la página deja de llevar a su momento.", "", cuantos), qsTr("Sí, borrar los minutos"), () => raiz.hacer("reiniciar", {}, qsTr("Nadie nombrado. Con «Deshacer» vuelve.")))
+                    }
+                }
+
+                ColumnLayout {
+                    id: agregar
+                    property string grupo: ""
+                    property string sinPermiso: ""
+                    readonly property var tras: raiz.persona
+                    readonly property string curso: grupo !== "" ? grupo : raiz.cursos.length > 0 ? raiz.cursos[raiz.cursos.length - 1].id : ""
+                    function sumar(datos) {
+                        if (raiz.hacer("agregar", Object.assign({ nombre: nuevo.text, imagen: sinPermiso }, datos), qsTr("%1 ya está en la lista.").arg(nuevo.text.trim()))) nuevo.clear()
+                    }
+                    spacing: 12
+                    Titulo { text: qsTr("Agregar a alguien") }
+                    TextField {
+                        id: nuevo
+                        Layout.fillWidth: true
+                        implicitHeight: 46; leftPadding: 12
+                        color: Theme.text; placeholderText: qsTr("Nombre y apellido, como sale en pantalla"); placeholderTextColor: Theme.textDim
+                        font { family: Theme.font; pixelSize: 17 }
+                        background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: nuevo.activeFocus ? 2 : 1; color: nuevo.activeFocus ? Theme.text : Theme.glassBorder } }
+                        Accessible.name: placeholderText
+                        onAccepted: if (text.trim() !== "") agregar.sumar(agregar.curso !== "" ? { grupo: agregar.curso } : {})
+                    }
+                    Opcion { etiqueta: qsTr("Permiso de imagen"); valor: agregar.sinPermiso; cosas: [["si", qsTr("Sí")], ["no", qsTr("No")], ["", qsTr("Sin dato")]]; onElegida: (x) => agregar.sinPermiso = x }
+                    Opcion { visible: raiz.cursos.length > 1; etiqueta: qsTr("Curso"); valor: agregar.curso; cosas: raiz.cursos.map(g => [g.id, raiz.nombreDe(g)]); onElegida: (x) => agregar.grupo = x }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        GlassButton { active: true; enabled: nuevo.text.trim() !== ""; text: qsTr("Agregar al final"); onClicked: agregar.sumar(agregar.curso !== "" ? { grupo: agregar.curso } : {}) }
+                        GlassButton { visible: !!agregar.tras; enabled: nuevo.text.trim() !== ""; text: agregar.tras ? qsTr("Agregar después de %1").arg(agregar.tras.nombre) : ""; onClicked: agregar.sumar({ despuesDe: agregar.tras.id }) }
+                    }
+                    Rotulo { visible: !agregar.tras; text: qsTr("Para ponerlo en un lugar, elegí antes en la lista a quien va adelante.") }
+                    Titulo { Layout.topMargin: 14; text: qsTr("Otro curso") }
+                    Campo { id: otro; etiqueta: qsTr("Nombre del curso nuevo"); ejemplo: qsTr("6.º C"); onListo: (x) => { if (x.trim() !== "") raiz.hacer("grupo", { titulo: x }, qsTr("El curso ya está, al final de la lista.")) } }
+                }
+
+                ColumnLayout {
+                    id: elCurso
+                    readonly property var g: raiz.grupos.find(x => x.id === raiz.curso) || null
+                    readonly property int nombrados: g ? g.personas.filter(p => p.estado === "llamado").length : 0
+                    spacing: 12
+                    Titulo { text: elCurso.g ? raiz.nombreDe(elCurso.g) : ""; textFormat: Text.PlainText }
+                    Campo { visible: !!elCurso.g; etiqueta: qsTr("Nombre del curso, como sale en pantalla"); valor: elCurso.g ? elCurso.g.titulo : ""; onListo: (x) => raiz.hacer("grupo", { id: raiz.curso, titulo: x }) }
+                    Flow {
+                        visible: !!elCurso.g
+                        Layout.fillWidth: true
+                        spacing: 6
+                        readonly property int lugar: raiz.grupos.findIndex(x => x.id === raiz.curso)
+                        GlassButton { text: qsTr("↑ Antes"); enabled: parent.lugar > 0; onClicked: raiz.hacer("grupo", { id: raiz.curso, lugar: parent.lugar - 1 }) }
+                        GlassButton { text: qsTr("↓ Después"); enabled: parent.lugar < raiz.grupos.length - 1; onClicked: raiz.hacer("grupo", { id: raiz.curso, lugar: parent.lugar + 1 }) }
+                        GlassButton { text: qsTr("Quitar el curso"); enabled: elCurso.nombrados === 0
+                                      onClicked: raiz.preguntar(qsTr("¿Quitar «%1»?").arg(raiz.nombreDe(elCurso.g)), qsTr("Sale de la lista su %n persona.", "", elCurso.g.personas.length), qsTr("Quitar"), () => { raiz.hacer("quitar_grupo", { id: raiz.curso }, qsTr("Quitado. Con «Deshacer» vuelve.")); raiz.modo = "persona" }) }
+                    }
+                    Rotulo { visible: elCurso.nombrados > 0; text: qsTr("No se puede quitar: ya se nombró a alguien de este curso.") }
                 }
             }
         }

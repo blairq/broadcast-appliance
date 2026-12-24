@@ -78,6 +78,7 @@
 #include "arranque/AppSettings.hpp"
 #include "emision/ConfigAire.hpp"
 #include "emision/MotorFwd.hpp"
+#include "emision/ReglasAire.hpp"
 #include "json/JsonFwd.hpp"
 
 namespace ba::app::salidas {
@@ -440,6 +441,9 @@ class AppRuntime {
     /// Algo de lo que sale cambió por fuera del runtime (el negro, la placa: SeguridadAire):
     /// la sección de las salidas se vuelve a poner (el documento compara).
     void aireCambio();
+    /// Lo que un oficio pone como condición sobre lo que sale: la placa con dueño y lo que falta
+    /// para transmitir (emision/ReglasAire.hpp). Seguro entre hilos.
+    salidas::ReglasAire& reglasAire() { return reglasAire_; }
     /// Lo que el operador tiene que saber de la persistencia (el estado de aire dañado,
     /// la carpeta de datos en FAT/exFAT): lo levanta la alarma «persistencia».
     std::vector<std::string> avisosPersistencia() const;
@@ -510,6 +514,7 @@ class AppRuntime {
     static std::string& errorDelHilo();
 
     AppConfig cfg_;
+    salidas::ReglasAire reglasAire_;
     GatewaySettings gateway_;
     LauncherSettings launcher_;
     std::filesystem::path root_; // datos (BA_DATA_ROOT)

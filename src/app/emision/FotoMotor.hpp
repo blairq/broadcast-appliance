@@ -157,6 +157,7 @@ struct FotoMotor {
         std::vector<std::string> dsk;  ///< las fuentes de sus capas DSK
         double tbar = 0;               ///< por dónde va la T-bar (0 = quieta)
         std::string manualHacia;       ///< la escena hacia la que va la T-bar
+        nlohmann::json cuidado = nlohmann::json::object(); ///< ocultar rostros: lo elegido y `ahora` (cuidadoEstado)
         bool operator==(const Salida&) const = default;
     };
     std::vector<Salida> salidas; ///< la por omisión primera

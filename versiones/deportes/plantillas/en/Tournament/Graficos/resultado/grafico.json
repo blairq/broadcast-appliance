@@ -91,6 +91,34 @@
       "porDefecto": "#2563eb"
     },
     {
+      "clave": "panel",
+      "titulo": "Background color",
+      "tipo": "color",
+      "porDefecto": "#0a1a3a",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "texto",
+      "titulo": "Text color",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "texto2",
+      "titulo": "Secondary text color",
+      "tipo": "color",
+      "porDefecto": "#dbeafe",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "acento2",
+      "titulo": "Score color",
+      "tipo": "color",
+      "porDefecto": "#facc15",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
       "clave": "salidaEn",
       "titulo": "When it leaves",
       "tipo": "ms",

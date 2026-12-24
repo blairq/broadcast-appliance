@@ -8,14 +8,14 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b291-g",
+   "id": "b289-g",
    "nombre": "Apertura",
    "nota": "",
    "cues": [
     {
      "id": "c284-g",
      "tipo": "escena",
-     "texto": "Placa de espera con la hora de inicio",
+     "texto": "Placa de espera",
      "datos": {
       "escena": "Espera"
      },
@@ -42,22 +42,6 @@
     },
     {
      "id": "c287-g",
-     "tipo": "grafico",
-     "texto": "Placa: ‹Acto›",
-     "datos": {
-      "fuente": "Placa",
-      "grafico": "placa-titulo",
-      "valores": {
-       "titulo": "‹Acto›",
-       "bajada": "‹Bajada›",
-       "acento": "#1e3a8a"
-      }
-     },
-     "duracionSeg": 0,
-     "automatico": false
-    },
-    {
-     "id": "c288-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: la apertura",
      "datos": {
@@ -68,26 +52,9 @@
      "automatico": false
     },
     {
-     "id": "c289-g",
-     "tipo": "grafico",
-     "texto": "Zócalo: ‹Quien conduce›",
-     "datos": {
-      "fuente": "Zócalo",
-      "grafico": "zocalo",
-      "valores": {
-       "nombre": "‹Quien conduce›",
-       "cargo": "‹Cargo o rol›",
-       "acento": "#1e3a8a",
-       "salidaEn": 0
-      }
-     },
-     "duracionSeg": 0,
-     "automatico": false
-    },
-    {
-     "id": "c290-g",
+     "id": "c288-g",
      "tipo": "nota",
-     "texto": "Bienvenida y presentación del evento",
+     "texto": "Bienvenida. Quien conduce, a la derecha: «Autoridades», «Mostrar»",
      "datos": {},
      "duracionSeg": 120,
      "automatico": false
@@ -95,12 +62,12 @@
    ]
   },
   {
-   "id": "b294-g",
+   "id": "b292-g",
    "nombre": "Himno y banderas",
    "nota": "",
    "cues": [
     {
-     "id": "c292-g",
+     "id": "c290-g",
      "tipo": "escena",
      "texto": "Al aire: Escenario",
      "datos": {
@@ -110,7 +77,7 @@
      "automatico": false
     },
     {
-     "id": "c293-g",
+     "id": "c291-g",
      "tipo": "nota",
      "texto": "Ingreso de banderas e Himno Nacional",
      "datos": {},
@@ -120,69 +87,37 @@
    ]
   },
   {
-   "id": "b299-g",
+   "id": "b295-g",
    "nombre": "Palabras de autoridades",
    "nota": "",
    "cues": [
     {
-     "id": "c295-g",
-     "tipo": "grafico",
-     "texto": "Zócalo: ‹Autoridad 1›",
+     "id": "c293-g",
+     "tipo": "escena",
+     "texto": "Al aire: Escenario",
      "datos": {
-      "fuente": "Zócalo",
-      "grafico": "zocalo",
-      "valores": {
-       "nombre": "‹Autoridad 1›",
-       "cargo": "‹Cargo›",
-       "acento": "#1e3a8a",
-       "salidaEn": 0
-      }
+      "escena": "Escenario"
      },
      "duracionSeg": 0,
      "automatico": false
     },
     {
-     "id": "c296-g",
+     "id": "c294-g",
      "tipo": "nota",
-     "texto": "Discurso",
+     "texto": "Discursos. El nombre, a la derecha: «Autoridades», «Mostrar»",
      "datos": {},
-     "duracionSeg": 600,
-     "automatico": false
-    },
-    {
-     "id": "c297-g",
-     "tipo": "grafico",
-     "texto": "Zócalo: ‹Autoridad 2›",
-     "datos": {
-      "fuente": "Zócalo",
-      "grafico": "zocalo",
-      "valores": {
-       "nombre": "‹Autoridad 2›",
-       "cargo": "‹Cargo›",
-       "acento": "#1e3a8a",
-       "salidaEn": 0
-      }
-     },
-     "duracionSeg": 0,
-     "automatico": false
-    },
-    {
-     "id": "c298-g",
-     "tipo": "nota",
-     "texto": "Discurso",
-     "datos": {},
-     "duracionSeg": 600,
+     "duracionSeg": 1200,
      "automatico": false
     }
    ]
   },
   {
-   "id": "b302-g",
+   "id": "b298-g",
    "nombre": "Entrega",
    "nota": "",
    "cues": [
     {
-     "id": "c300-g",
+     "id": "c296-g",
      "tipo": "escena",
      "texto": "Al aire: Egresados",
      "datos": {
@@ -192,7 +127,7 @@
      "automatico": false
     },
     {
-     "id": "c301-g",
+     "id": "c297-g",
      "tipo": "nota",
      "texto": "A la derecha, «Empezar la entrega»: cada nombre sale de la lista",
      "datos": {},
@@ -202,12 +137,37 @@
    ]
   },
   {
-   "id": "b308-g",
+   "id": "b301-g",
+   "nombre": "Mural de egresados",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c299-g",
+     "tipo": "escena",
+     "texto": "Todos los nombres, de a una hoja",
+     "datos": {
+      "escena": "Mural"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c300-g",
+     "tipo": "nota",
+     "texto": "Con música. Las hojas pasan solas",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b307-g",
    "nombre": "Cierre",
    "nota": "",
    "cues": [
     {
-     "id": "c303-g",
+     "id": "c302-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -217,7 +177,7 @@
      "automatico": false
     },
     {
-     "id": "c304-g",
+     "id": "c303-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: el cierre",
      "datos": {
@@ -228,7 +188,7 @@
      "automatico": false
     },
     {
-     "id": "c305-g",
+     "id": "c304-g",
      "tipo": "nota",
      "texto": "Agradecimientos y cierre",
      "datos": {},
@@ -236,7 +196,7 @@
      "automatico": false
     },
     {
-     "id": "c306-g",
+     "id": "c305-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {
@@ -246,15 +206,15 @@
      "automatico": false
     },
     {
-     "id": "c307-g",
+     "id": "c306-g",
      "tipo": "grafico",
-     "texto": "Placa de cierre: dónde ver la grabación",
+     "texto": "Placa de cierre",
      "datos": {
       "fuente": "Placa de cierre",
       "grafico": "cierre",
       "valores": {
        "titulo": "¡Gracias por acompañarnos!",
-       "bajada": "‹Dónde queda la grabación›"
+       "bajada": ""
       }
      },
      "duracionSeg": 0,

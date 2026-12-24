@@ -130,6 +130,13 @@
    "tarjeta": false,
    "comoTarjeta": "superres"
   },
+  "baocultar": {
+   "titulo": "Ocultar rostros",
+   "categoria": "Análisis",
+   "para": "Tapa las caras antes de que la imagen salga; ante una falla tapa el cuadro entero.",
+   "uso": "Interno: lo pone la salida que tiene «Ocultar rostros» (docs/funciones/OCULTAR-ROSTROS.md).",
+   "tarjeta": false
+  },
   "baonnxsr": {
    "titulo": "Superresolución · red ONNX",
    "categoria": "Efectos",

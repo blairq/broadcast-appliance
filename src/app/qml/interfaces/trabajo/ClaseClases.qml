@@ -11,6 +11,7 @@ Bloque {
     readonly property var cf: Studio.configuraciones
     readonly property var ventana: Window.window
     property string copiar: "" ///< la clase de la que se está escribiendo el nombre de la copia
+    property bool mismaLista: false
     readonly property var copia: cf.copia || ({})
 
     function abrir(clase) {
@@ -24,7 +25,7 @@ Bloque {
             accept: qsTr("Borrar"), reject: qsTr("Cancelar"), action: () => cf.borrarUi(clase.nombre) })
     }
     function crear(clase, nombre) {
-        if (nombre.trim() !== "" && cf.nuevoEventoUi(nombre.trim(), clase.activa ? "actual" : clase.nombre, false)) copiar = ""
+        if (nombre.trim() !== "" && cf.repetirUi(nombre.trim(), clase.activa ? "" : clase.nombre, mismaLista, false)) copiar = ""
     }
 
     Text {
@@ -66,7 +67,7 @@ Bloque {
                     Layout.fillWidth: true
                     spacing: 6
                     GlassButton { compact: true; letra: 13; visible: !fila.modelData.activa; active: true; text: qsTr("Abrir"); onClicked: raiz.abrir(fila.modelData) }
-                    GlassButton { compact: true; letra: 13; text: qsTr("Repetir para otro curso"); onClicked: { raiz.copiar = fila.modelData.nombre; nombre.text = qsTr("%1 (otro curso)").arg(fila.modelData.nombre); nombre.forceActiveFocus(); nombre.selectAll() } }
+                    GlassButton { compact: true; letra: 13; text: qsTr("Repetir para otro curso"); onClicked: { raiz.copiar = fila.modelData.nombre; raiz.mismaLista = false; nombre.text = qsTr("%1 (otro curso)").arg(fila.modelData.nombre); nombre.forceActiveFocus(); nombre.selectAll() } }
                     GlassButton { compact: true; letra: 13; visible: !fila.modelData.activa; text: qsTr("Borrar"); onClicked: raiz.borrar(fila.modelData) }
                 }
                 ColumnLayout {
@@ -83,7 +84,16 @@ Bloque {
                         onAccepted: raiz.crear(fila.modelData, text)
                     }
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
-                           text: qsTr("Se copia todo, también los videos, las preguntas y la lista del otro curso. En la copia, cambiá la lista en «Asistencia» antes de pasar el enlace.") }
+                           text: qsTr("Van los temas, los materiales y la tarea. No pasan los videos, las preguntas ni quién estuvo.") }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Repeater {
+                            model: [qsTr("Sin alumnos"), qsTr("Con la misma lista")]
+                            GlassButton { required property string modelData; required property int index
+                                          compact: true; letra: 13; text: modelData; active: raiz.mismaLista === (index === 1); activeColor: Theme.destacado; onClicked: raiz.mismaLista = index === 1 }
+                        }
+                    }
                     Flow {
                         Layout.fillWidth: true
                         spacing: 6

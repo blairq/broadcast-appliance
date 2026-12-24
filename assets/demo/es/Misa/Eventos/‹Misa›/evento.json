@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b442-g",
+   "id": "b441-g",
    "nombre": "Antes de empezar",
    "nota": "",
    "cues": [
     {
-     "id": "c440-g",
+     "id": "c439-g",
      "tipo": "escena",
      "texto": "Placa de espera con la hora de inicio",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c441-g",
+     "id": "c440-g",
      "tipo": "espera",
      "texto": "Confirmá que está todo listo para empezar",
      "datos": {},
@@ -33,12 +33,12 @@
    ]
   },
   {
-   "id": "b446-g",
+   "id": "b445-g",
    "nombre": "Ritos iniciales",
    "nota": "",
    "cues": [
     {
-     "id": "c443-g",
+     "id": "c442-g",
      "tipo": "escena",
      "texto": "Al aire: Altar",
      "datos": {
@@ -48,7 +48,7 @@
      "automatico": false
     },
     {
-     "id": "c444-g",
+     "id": "c443-g",
      "tipo": "grafico",
      "texto": "Letra: Canto de entrada",
      "datos": {
@@ -62,7 +62,7 @@
      "automatico": false
     },
     {
-     "id": "c445-g",
+     "id": "c444-g",
      "tipo": "nota",
      "texto": "Saludo y acto penitencial",
      "datos": {},
@@ -72,12 +72,12 @@
    ]
   },
   {
-   "id": "b457-g",
+   "id": "b456-g",
    "nombre": "Liturgia de la Palabra",
    "nota": "",
    "cues": [
     {
-     "id": "c447-g",
+     "id": "c446-g",
      "tipo": "escena",
      "texto": "Al aire: Ambón",
      "datos": {
@@ -87,7 +87,7 @@
      "automatico": false
     },
     {
-     "id": "c448-g",
+     "id": "c447-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Lector›",
      "datos": {
@@ -104,7 +104,7 @@
      "automatico": false
     },
     {
-     "id": "c449-g",
+     "id": "c448-g",
      "tipo": "nota",
      "texto": "Primera lectura",
      "datos": {},
@@ -112,7 +112,7 @@
      "automatico": false
     },
     {
-     "id": "c450-g",
+     "id": "c449-g",
      "tipo": "grafico",
      "texto": "Letra: Salmo",
      "datos": {
@@ -126,7 +126,7 @@
      "automatico": false
     },
     {
-     "id": "c451-g",
+     "id": "c450-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Lector›",
      "datos": {
@@ -143,7 +143,7 @@
      "automatico": false
     },
     {
-     "id": "c452-g",
+     "id": "c451-g",
      "tipo": "nota",
      "texto": "Segunda lectura",
      "datos": {},
@@ -151,7 +151,7 @@
      "automatico": false
     },
     {
-     "id": "c453-g",
+     "id": "c452-g",
      "tipo": "grafico",
      "texto": "Letra: Aleluya",
      "datos": {
@@ -165,7 +165,7 @@
      "automatico": false
     },
     {
-     "id": "c454-g",
+     "id": "c453-g",
      "tipo": "nota",
      "texto": "Evangelio",
      "datos": {},
@@ -173,7 +173,7 @@
      "automatico": false
     },
     {
-     "id": "c455-g",
+     "id": "c454-g",
      "tipo": "escena",
      "texto": "Al aire: Altar",
      "datos": {
@@ -183,7 +183,7 @@
      "automatico": false
     },
     {
-     "id": "c456-g",
+     "id": "c455-g",
      "tipo": "nota",
      "texto": "Homilía",
      "datos": {},
@@ -193,12 +193,12 @@
    ]
   },
   {
-   "id": "b463-g",
+   "id": "b462-g",
    "nombre": "Liturgia eucarística",
    "nota": "",
    "cues": [
     {
-     "id": "c458-g",
+     "id": "c457-g",
      "tipo": "escena",
      "texto": "Al aire: Altar",
      "datos": {
@@ -208,7 +208,7 @@
      "automatico": false
     },
     {
-     "id": "c459-g",
+     "id": "c458-g",
      "tipo": "grafico",
      "texto": "Letra: Canto de ofertorio",
      "datos": {
@@ -222,7 +222,7 @@
      "automatico": false
     },
     {
-     "id": "c460-g",
+     "id": "c459-g",
      "tipo": "nota",
      "texto": "Consagración",
      "datos": {},
@@ -230,7 +230,7 @@
      "automatico": false
     },
     {
-     "id": "c461-g",
+     "id": "c460-g",
      "tipo": "grafico",
      "texto": "Letra: Canto de comunión",
      "datos": {
@@ -244,7 +244,7 @@
      "automatico": false
     },
     {
-     "id": "c462-g",
+     "id": "c461-g",
      "tipo": "nota",
      "texto": "Comunión",
      "datos": {},
@@ -254,12 +254,12 @@
    ]
   },
   {
-   "id": "b467-g",
+   "id": "b466-g",
    "nombre": "Despedida",
    "nota": "",
    "cues": [
     {
-     "id": "c464-g",
+     "id": "c463-g",
      "tipo": "nota",
      "texto": "Avisos parroquiales y bendición",
      "datos": {},
@@ -267,7 +267,7 @@
      "automatico": false
     },
     {
-     "id": "c465-g",
+     "id": "c464-g",
      "tipo": "grafico",
      "texto": "Letra: Canto de salida",
      "datos": {
@@ -281,7 +281,7 @@
      "automatico": false
     },
     {
-     "id": "c466-g",
+     "id": "c465-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {
