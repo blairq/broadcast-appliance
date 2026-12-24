@@ -2622,7 +2622,23 @@ json rotulos(const json& v) {
                                                {"bajada", abajo}},
                                               deLaPlaca)}});
     }
-    if (!v["grupos"].empty()) {
+    // Sin ningún partido empezado: en lugar del «‹LOC› 0 - 0 ‹VIS›» de la plantilla, los que siguen.
+    if (out.empty()) {
+        const auto p = std::find_if(todos.begin(), todos.end(),
+                                    [&](const json& x) { return texto(x, "id") == texto(pr, "proximo"); });
+        const bool hay = p != todos.end();
+        out.push_back({{"grafico", "marcador"},
+                       {"valores", json::object()},
+                       {"deEjemplo", {{"local", hay ? sigla((*p)["local"]) : ""},
+                                      {"visitante", hay ? sigla((*p)["visitante"]) : ""},
+                                      {"golesLocal", 0},
+                                      {"golesVisitante", 0},
+                                      {"tiempo", ""}}}});
+    }
+    if (v["grupos"].empty()) {
+        // Una llave sola no tiene tabla: los equipos de ejemplo no quedan a la vista.
+        out.push_back({{"grafico", "posiciones"}, {"valores", json::object()}, {"deEjemplo", {{"renglones", ""}, {"bajada", ""}}}});
+    } else {
         const json* g = porId(v["grupos"], texto(pr, "grupoEnPantalla"));
         if (g == nullptr) g = &v["grupos"][0];
         std::string r;

@@ -129,6 +129,10 @@ void enVivo() {
           "siglas de varias palabras");
     CHECK(v["privado"]["proximo"] == partidoN(v, 1)["id"], "el próximo es el 1");
     CHECK(!s("tanto", {{"lado", "local"}}), "sin partido en juego no hay goles");
+    const json antes = s.o->rotulos(v);
+    CHECK(antes[0]["grafico"] == "marcador" && antes[0]["valores"].empty() && antes[0]["deEjemplo"]["local"] == "CEI" &&
+              antes[0]["deEjemplo"]["golesLocal"] == 0,
+          "antes de empezar, los que siguen en lugar de los de ejemplo");
     CHECK(s("jugar", {{"id", v["privado"]["proximo"]}}) && s("tiempo", {{"tiempo", "1T"}}), "arranca");
     s.m.ahoraMs += 22 * 60000 + 5000;
     CHECK(s("tanto", {{"lado", "local"}, {"quien", "9 Gómez"}}), "gol");
@@ -258,7 +262,7 @@ void sabadoDeInferiores() {
     CHECK(s.v()["privado"]["capitulos"] ==
               "0:00 Comienzo\n1:05 Unión Sur - Villa Luro\n1:11:05 Norte - Racing",
           "los minutos para la descripción de YouTube");
-    CHECK(s.o->rotulos(s.v()).size() == 5, "marcador, resultado, fixture y la llave, también la del plugin");
+    CHECK(s.o->rotulos(s.v()).size() == 6, "marcador, resultado, posiciones, fixture y la llave, también la del plugin");
 }
 
 /// Los partidos de una liga (una copia: `v()` es un temporal).
