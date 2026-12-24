@@ -35,6 +35,9 @@ Guiada {
     // La imagen acompaña al partido (TorneoDatos.mostrar), lo muevan desde esta ventana, desde la planilla
     // del celular o pidiéndoselo al asistente.
     readonly property string momento: torneo.actual ? torneo.actual.id + " " + torneo.actual.tiempo : ""
+    /// Recién armado, sin nada en juego: hay que anotarlo, para que el primer «Empezar» tenga con qué comparar.
+    readonly property string cargado: torneo.t ? torneo.t.nombre + " " + torneo.partidos.length : ""
+    onCargadoChanged: Qt.callLater(acompanar)
     property var antes: null
     onMomentoChanged: Qt.callLater(acompanar)
     Component.onCompleted: { acompanar(); prenderRepeticion() }
@@ -53,7 +56,7 @@ Guiada {
     }
     function acompanar() {
         const a = antes, p = torneo.actual
-        antes = torneo.t ? { torneo: torneo.t.nombre + " " + torneo.partidos.length, id: p ? p.id : "", tiempo: p ? p.tiempo : "" } : null
+        antes = torneo.t ? { torneo: cargado, id: p ? p.id : "", tiempo: p ? p.tiempo : "" } : null
         // Recién abierto, o es otro torneo: nadie movió el partido.
         if (!a || !antes || a.torneo !== antes.torneo || (a.id === antes.id && a.tiempo === antes.tiempo)) return
         if (p) { if (p.tiempo) torneo.mostrar(p.tiempo === "ET" ? "entretiempo" : "cancha") }
@@ -116,7 +119,7 @@ Guiada {
           piezas: [
             [ { que: "tarjeta:Guests", titulo: qsTr("Relatores a distancia"), ancho: 1 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ],
-            { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
+            { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 1 } ] },
         { titulo: qsTr("Entretiempo"),
           ayuda: qsTr("Dejá lista la música, los videos y los patrocinadores."),
           piezas: [

@@ -140,27 +140,30 @@ void ConferenciaDcn::control(const std::string& nombre, const json& argsPedidos,
     }, timeoutMs);
 }
 
-void ConferenciaDcn::conectar(const json& config, Listo listo) {
+void ConferenciaDcn::prender(std::function<void(const std::string&)> listo, bool persona) {
     plugins::Plugins* p = plugins_ ? plugins_() : nullptr;
-    if (p == nullptr) return listo(false, {}, ba::i18n::traducir("asamblea", "los plugins no están disponibles"));
+    if (p == nullptr) return listo(ba::i18n::traducir("asamblea", "los plugins no están disponibles"));
     if (!std::filesystem::exists(p->carpetaDe(kPlugin) / "plugin.json")) {
         const std::string e = p->desdeEjemplo(kPlugin, kPlugin);
-        if (!e.empty())
-            return listo(false, {}, ba::i18n::llenar(ba::i18n::traducir("asamblea", "no se pudo instalar el plugin bosch-dcn: %1"), {e}));
+        if (!e.empty()) return listo(ba::i18n::llenar(ba::i18n::traducir("asamblea", "no se pudo instalar el plugin bosch-dcn: %1"), {e}));
     }
+    if (persona && !p->aprobadoVigente(kPlugin)) p->aprobar(kPlugin, "persona");
+    if (p->estado(kPlugin).value("estado", std::string()) == "corriendo") return listo({});
+    p->activar(kPlugin, true, [listo](json est) { listo(est.value("error", std::string())); });
+}
+
+void ConferenciaDcn::conectar(const json& config, Listo listo, bool persona) {
     QPointer<ConferenciaDcn> yo(this);
-    const auto pedirConectar = [yo, config, listo]() {
-        if (!yo) return;
-        yo->control("conectar", config, [yo, listo](bool ok, const json& r, const std::string& e) {
-            if (yo) yo->refrescar();
-            listo(ok, r, e);
-        });
-    };
-    if (p->estado(kPlugin).value("estado", std::string()) == "corriendo") return pedirConectar();
-    p->activar(kPlugin, true, [pedirConectar, listo](json est) {
-        if (est.contains("error")) return listo(false, {}, est.value("error", std::string()));
-        pedirConectar();
-    });
+    prender(
+        [yo, config, listo](const std::string& e) {
+            if (!yo) return;
+            if (!e.empty()) return listo(false, {}, e);
+            yo->control("conectar", config, [yo, listo](bool ok, const json& r, const std::string& error) {
+                if (yo) yo->refrescar();
+                listo(ok, r, error);
+            });
+        },
+        persona);
 }
 
 void ConferenciaDcn::pedirUi(const QString& que, const QString& nombre, const QVariantMap& args) {
@@ -193,6 +196,13 @@ void ConferenciaDcn::conectarUi(const QVariantMap& config) {
         if (yo) emit yo->hecho("conectar", ok, aQv(r), QString::fromStdString(e));
     });
 }
+
+int ConferenciaDcn::escuchar(const std::string& aviso, std::function<void(const json&)> f) {
+    return bus_.suscribir(std::string("plugin/") + kPlugin + "/conferencia/" + aviso,
+                          [f = std::move(f)](const std::string&, const json& v) { f(v); });
+}
+
+void ConferenciaDcn::dejarDeEscuchar(int id) { bus_.desuscribir(id); }
 
 } // namespace ba::app::asamblea
 

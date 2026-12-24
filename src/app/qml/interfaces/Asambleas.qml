@@ -37,6 +37,9 @@ Guiada {
     readonly property var asamblea: (Studio.oficio.vista || {}).privado || ({})
     readonly property var urna: Studio.publico.votacion || ({})
     readonly property bool votando: urna.abierta === true && urna.modo === "formal"
+    // La página con la que se vota sale con los colores de esta ventana.
+    readonly property string coloresDelTema: JSON.stringify(Theme.tema ? Theme.tema.color : {})
+    onColoresDelTemaChanged: Studio.uiGuardar("equipo.tema.colores", coloresDelTema)
     function hacer(que, datos) { const e = Studio.oficio.hacer(que, datos || {}); if (e !== "") Studio.notify(e, "error"); return e === "" }
     // Quién está de verdad en la sala de video: si a uno que está lejos se le corta, la puerta lo dice.
     readonly property int lejos: (asamblea.miembros || []).filter(m => m.presente && m.como === "remoto").length
@@ -84,7 +87,7 @@ Guiada {
     trabajo: ({
         izquierda: ["AsambleaCostado"], centro: ["AsambleaSala", "AsambleaPuerta", "Programa"], derecha: ["Palabra", "Remotos"],
         titulos: { AsambleaSala: qsTr("La asamblea"), AsambleaPuerta: qsTr("La puerta"), Remotos: qsTr("A distancia") },
-        empezar: qsTr("Empezar la asamblea"), seguir: qsTr("Siguiente"), principal: win.loQueToca,
+        empezar: qsTr("Empezar la asamblea"), seguir: qsTr("Siguiente"), principal: win.loQueToca, microfonos: true,
         pedido: qsTr("¿Quiénes no votaron todavía?")
     })
     // Lo que se transmite es para los miembros: nunca público por descuido.
@@ -121,9 +124,10 @@ Guiada {
         { titulo: qsTr("Vivo"),
           ayuda: qsTr("Solo si hay miembros que la siguen sin votar. Para votar a distancia hay que entrar a la sala."),
           piezas: [
-            { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 },
-              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera para entrar"), ancho: 2 } ] ] },
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3, alto: 3 },
+              { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 3, alto: 1 } ],
+            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2, alto: 3 },
+              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera para entrar"), ancho: 2, alto: 2 } ] ] },
         { titulo: qsTr("Acta"),
           ayuda: qsTr("Completá quién presidió y quién firma, y hacé el acta. Se abre para imprimir o en Word."),
           piezas: [

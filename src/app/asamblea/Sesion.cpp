@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "asamblea/Sesion.hpp"
+#include "asamblea/Cuerpo.hpp"
 #include "asamblea/Quorum.hpp"
 #include "arranque/ArchivoConfig.hpp"
 #include "i18n/I18nTexto.hpp"
@@ -43,7 +44,7 @@ std::int64_t Sesion::ahora() const { return g_.ahora ? g_.ahora() : QDateTime::c
 json Sesion::conBanca() const {
     json out = json::array();
     for (const auto& i : g_.integrantes ? g_.integrantes() : json::array())
-        if (!i.value("banca", std::string()).empty()) out.push_back(i);
+        if (!i.value("banca", std::string()).empty() && !Cuerpo::esDeMicrofono(i)) out.push_back(i);
     return out;
 }
 

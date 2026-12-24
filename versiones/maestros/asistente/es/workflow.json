@@ -548,7 +548,7 @@
             "docente"
           ],
           "pantalla": "Terminar",
-          "que": "Mandar el mismo enlace al grupo de las familias. Se abre sin registrarse ni instalar nada.",
+          "que": "Mandar el mismo enlace al grupo de las familias. Se abre sin registrarse ni instalar nada, mientras la computadora de la clase esté prendida y conectada. Si la vas a apagar, mandá la guía y la tarea por el grupo.",
           "toca": "«Copiar el enlace de la clase».",
           "resultado": "La familia lee la tarea sola, sin escribirle al docente a la noche.",
           "comprueba": "Una persona que no conoce el programa encuentra la tarea en menos de un minuto."

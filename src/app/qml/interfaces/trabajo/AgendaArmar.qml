@@ -45,7 +45,7 @@ ColumnLayout {
         spacing: 8
         GlassButton { text: qsTr("Agregar una charla"); active: raiz.charlas.length > 0 && raiz.abierta === ""; onClicked: { raiz.pegando = false; raiz.abrir("+") } }
         GlassButton { text: qsTr("Pegar el programa"); active: raiz.charlas.length === 0 && !raiz.pegando; onClicked: { raiz.abrir(""); raiz.pegando = !raiz.pegando } }
-        GlassButton { visible: Studio.oficio.puedeDeshacer; text: qsTr("Deshacer"); onClicked: Studio.oficio.deshacer() }
+        BotonDeshacer { visible: enabled }
     }
 
     ColumnLayout {

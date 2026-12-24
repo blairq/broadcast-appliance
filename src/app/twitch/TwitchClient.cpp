@@ -3,6 +3,7 @@
 // ============================================================================
 
 #include "twitch/TwitchClient.hpp"
+#include "twitch/TwitchIrc.hpp"
 #include "ajustes/Ajustes.hpp"
 
 #include <QDateTime>
@@ -128,7 +129,8 @@ void TwitchClient::clearClient() {
 }
 
 QStringList TwitchClient::permisos() {
-    return {"channel:manage:broadcast", "channel:read:stream_key", "channel:manage:videos", "chat:read", "chat:edit"};
+    return {"channel:manage:broadcast", "channel:read:stream_key", "channel:manage:videos", "chat:read", "chat:edit",
+            "moderator:manage:chat_messages", "moderator:manage:banned_users"};
 }
 
 QString TwitchClient::explain(int status, const QByteArray& body) {
@@ -516,6 +518,7 @@ void TwitchClient::sendChat(const QString& text) {
     // IRC no devuelve los mensajes propios: se agregan aca.
     onChatLine(QJsonObject{{"id", "self-" + QString::number(QDateTime::currentMSecsSinceEpoch())},
                            {"author", user_.value("display_name")},
+                           {"cuenta", user_.value("id")},
                            {"color", ""},
                            {"text", t},
                            {"atMs", static_cast<double>(QDateTime::currentMSecsSinceEpoch())},
@@ -529,6 +532,34 @@ void TwitchClient::onChatLine(const QJsonObject& msg) {
     emit chatChanged();
 }
 
+void TwitchClient::sacarDelChat(const QString& id, const QString& cuenta, bool todos) {
+    const qsizetype habia = chat_.size();
+    for (qsizetype i = chat_.size(); i-- > 0;) {
+        const QJsonObject m = chat_.at(i).toObject();
+        if (todos || (!id.isEmpty() && m.value("id").toString() == id) || (!cuenta.isEmpty() && m.value("cuenta").toString() == cuenta)) chat_.removeAt(i);
+    }
+    if (chat_.size() != habia) emit chatChanged();
+}
+
+void TwitchClient::borrarMensaje(const QString& id, Done done) {
+    QUrlQuery q;
+    q.addQueryItem("broadcaster_id", user_.value("id").toString());
+    q.addQueryItem("moderator_id", user_.value("id").toString());
+    q.addQueryItem("message_id", id); // sin esto Twitch borra el chat entero
+    if (id.isEmpty()) return done(false, {}, tr("Ese mensaje ya no está."));
+    api("DELETE", "/moderation/chat", q, {}, done);
+}
+
+void TwitchClient::suspender(const QString& cuenta, int segundos, Done done) {
+    if (cuenta.isEmpty()) return done(false, {}, tr("No se sabe de qué cuenta es ese mensaje."));
+    QUrlQuery q;
+    q.addQueryItem("broadcaster_id", user_.value("id").toString());
+    q.addQueryItem("moderator_id", user_.value("id").toString());
+    QJsonObject d{{"user_id", cuenta}};
+    if (segundos > 0) d["duration"] = std::min(segundos, 1209600); // lo más que acepta: dos semanas
+    api("POST", "/moderation/bans", q, QJsonObject{{"data", d}}, done);
+}
+
 void TwitchClient::chatLoop(QString token, QString login) {
     // Corre en su propio thread: nada de Qt aca salvo invokeMethod hacia el objeto.
     QPointer<TwitchClient> self(this);
@@ -537,6 +568,14 @@ void TwitchClient::chatLoop(QString token, QString login) {
             self.data(),
             [self, m]() {
                 if (self) self->onChatLine(m);
+            },
+            Qt::QueuedConnection);
+    };
+    const auto sacar = [self](QString id, QString cuenta, bool todos) {
+        QMetaObject::invokeMethod(
+            self.data(),
+            [self, id, cuenta, todos]() {
+                if (self) self->sacarDelChat(id, cuenta, todos);
             },
             Qt::QueuedConnection);
     };
@@ -586,37 +625,40 @@ void TwitchClient::chatLoop(QString token, QString login) {
                     chatStop_ = true;
                     break;
                 }
-                // @tags :nick!nick@nick.tmi.twitch.tv PRIVMSG #canal :texto
-                const size_t pm = line.find(" PRIVMSG #");
-                if (pm == std::string::npos) continue;
-                std::map<std::string, std::string> tags;
-                size_t start = 0;
-                if (line[0] == '@') {
-                    const size_t sp = line.find(' ');
-                    std::string t = line.substr(1, sp - 1);
-                    size_t p = 0;
-                    while (p < t.size()) {
-                        size_t semi = t.find(';', p);
-                        if (semi == std::string::npos) semi = t.size();
-                        const std::string kv = t.substr(p, semi - p);
-                        const size_t eq = kv.find('=');
-                        if (eq != std::string::npos) tags[kv.substr(0, eq)] = kv.substr(eq + 1);
-                        p = semi + 1;
-                    }
-                    start = sp + 1;
+                const twitchirc::Renglon dice = twitchirc::leer(line);
+                if (dice.orden == "CLEARMSG") {
+                    sacar(QString::fromStdString(dice.tag("target-msg-id")), {}, false);
+                    continue;
                 }
-                const size_t colon = line.find(" :", pm);
-                if (colon == std::string::npos) continue;
-                std::string nick = line.substr(start + 1, line.find('!', start) - start - 1);
-                const std::string badges = tags["badges"];
-                const std::string text = line.substr(colon + 2);
-                const std::string ts = tags["tmi-sent-ts"];
+                if (dice.orden == "CLEARCHAT") {
+                    const QString quien = QString::fromStdString(dice.tag("target-user-id"));
+                    sacar({}, quien, quien.isEmpty());
+                    continue;
+                }
+                const bool aviso = dice.orden == "USERNOTICE";
+                if (!aviso && dice.orden != "PRIVMSG") continue;
+                const twitchirc::Aviso a = aviso ? twitchirc::avisoDe(dice) : twitchirc::Aviso{};
+                if (aviso && a.tipo.empty()) continue;
+                const int bits = aviso ? 0 : dice.numero("bits");
+                const std::string badges = dice.tag("badges"), ts = dice.tag("tmi-sent-ts");
+                const std::string nick = dice.nick.empty() ? dice.tag("login") : dice.nick;
+                const std::string nombre = dice.tag("display-name");
+                // Lo que escribió la persona y, si no escribió nada, qué hizo.
+                QString texto = QString::fromStdString(dice.texto);
+                if (texto.isEmpty() && a.tipo == "suscripcion")
+                    texto = a.cantidad > 1 ? tr("Se suscribió: ya van %1 meses").arg(a.cantidad) : tr("Se suscribió");
+                if (texto.isEmpty() && a.tipo == "regalo")
+                    texto = a.cantidad > 1 ? tr("Regaló %1 suscripciones").arg(a.cantidad) : tr("Regaló una suscripción");
+                if (a.tipo == "raid") texto = tr("Llega con %1 personas").arg(a.cantidad);
                 post(QJsonObject{
-                    {"id", QString::fromStdString(tags.count("id") ? tags["id"] : nick + ts)},
-                    {"author",
-                     QString::fromStdString(tags["display-name"].empty() ? nick : tags["display-name"])},
-                    {"color", QString::fromStdString(tags["color"])},
-                    {"text", QString::fromStdString(text)},
+                    {"id", QString::fromStdString(dice.tag("id").empty() ? nick + ts : dice.tag("id"))},
+                    {"author", QString::fromStdString(nombre.empty() ? nick : nombre)},
+                    {"cuenta", QString::fromStdString(dice.tag("user-id"))},
+                    {"color", QString::fromStdString(dice.tag("color"))},
+                    {"text", texto},
+                    {"tipo", bits > 0 ? QStringLiteral("bits") : QString::fromStdString(a.tipo)},
+                    {"cantidad", bits > 0 ? bits : a.cantidad},
+                    {"monto", bits > 0 ? tr("%1 bits").arg(bits) : QString()},
                     {"atMs", ts.empty() ? static_cast<double>(QDateTime::currentMSecsSinceEpoch())
                                         : std::strtod(ts.c_str(), nullptr)},
                     {"broadcaster", badges.find("broadcaster") != std::string::npos},

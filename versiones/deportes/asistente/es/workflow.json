@@ -426,7 +426,7 @@
             "organizador"
           ],
           "pantalla": "Equipos",
-          "que": "Si todavía no se jugó nada, sacarlo: los partidos se arman de nuevo. Si el torneo ya empezó, marcar que se retiró: lo que no jugó queda para los rivales y lo jugado no se toca. Lo decide el delegado, y se puede volver atrás.",
+          "que": "Si todavía no se jugó nada, sacarlo: los partidos se arman de nuevo. Si el torneo ya empezó, marcar que se retiró: lo que no jugó queda para los rivales y lo jugado no se toca. Si faltaba terminar los grupos, a la llave pasa el que sigue en su grupo. Lo decide el delegado, y se puede volver atrás.",
           "toca": "«Preparar», «Equipos», «Números» en ese equipo, y «Sacar del torneo» o «Se retiró».",
           "resultado": "Nadie espera un partido que no se va a jugar.",
           "comprueba": "En «Resultados» esos partidos dicen «Se retiró» y el rival avanzó en la llave o sumó en la tabla.",

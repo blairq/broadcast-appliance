@@ -1,6 +1,6 @@
 // Ocultar rostros en lo que se transmite: verlo como lo ven afuera, prenderlo y decir qué cámara no se tapa.
 // La usa cualquier versión: «trabajo:Rostros» en un paso, o `Rostros { compacto: true }` adentro de otra pieza
-// (un renglón con el interruptor y cómo va). Qué tapa y qué no: docs/funciones/OCULTAR-ROSTROS.md.
+// (un renglón con el interruptor y cómo va). Vale para todas las salidas a la vez. Qué tapa y qué no: docs/funciones/OCULTAR-ROSTROS.md.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -10,22 +10,26 @@ import "../../controls"
 Bloque {
     id: raiz
     property bool compacto: false
-    property string salida: "principal"
+    property string salida: "principal" ///< la que se mira en «Así se ve afuera»
     readonly property var ventana: ApplicationWindow.window
-    readonly property var fila: Array.from(Studio.salidas.filasLista || []).find(s => s.id === salida) || ({})
+    readonly property var filas: Array.from(Studio.salidas.filasLista || [])
+    readonly property var fila: filas.find(s => s.id === salida) || filas[0] || ({})
     readonly property var cuidado: fila.cuidado || ({})
-    readonly property var ahora: cuidado.ahora || ({})
+    readonly property var deCadaUna: filas.map(s => (s.cuidado || {}).ahora || ({}))
+    readonly property var mala: deCadaUna.find(a => a.estado === "entero" || a.estado === "caido") || null
+    readonly property var ahora: mala || cuidado.ahora || ({})
     readonly property bool tapa: cuidado.modo === "tapar"
     readonly property var sinTapar: Array.from(cuidado.ver || [])
     /// El detector no está mirando: sale todo tapado, y hay que saberlo.
-    readonly property bool ciego: tapa && (ahora.estado === "entero" || ahora.estado === "caido")
+    readonly property bool ciego: tapa && mala !== null
     readonly property string como: !tapa ? qsTr("Las caras se ven en la transmisión.")
         : ciego ? qsTr("No se puede mirar la imagen, así que sale todo tapado. %1").arg(ahora.motivo || "")
-        : ahora.caras > 0 ? qsTr("Tapando %n cara.", "", ahora.caras) : qsTr("Prendido. Ahora no se encuentra ninguna cara.")
+        : (ahora.caras > 0 ? qsTr("Tapando %n cara.", "", ahora.caras) : qsTr("Prendido. Ahora no se encuentra ninguna cara."))
+          + (filas.length > 1 ? " " + qsTr("Vale para las %1 salidas.").arg(filas.length) : "")
 
-    function cambiar(c) { Studio.salidas.cuidar(salida, c) }
+    function cambiar(c) { Studio.salidas.cuidar(fila.id || salida, c) } // las cambia a todas
     function prender(si) {
-        const vivo = fila.transmitiendo === true
+        const vivo = filas.some(s => s.transmitiendo === true)
         if (si && vivo && (cuidado.modo || "apagado") === "apagado")
             ventana.confirm({ title: qsTr("¿Tapar las caras ahora?"), text: qsTr("La transmisión se corta unos segundos y vuelve con las caras tapadas."),
                                  accept: qsTr("Tapar"), reject: qsTr("Cancelar"), action: () => cambiar({ modo: "tapar" }) })
@@ -97,12 +101,22 @@ Bloque {
                 color: Theme.cajaDeVideo
                 radius: Theme.redondeo(12)
                 clip: true
-                VideoItem { anchors.fill: parent; visible: !raiz.compacto; source: raiz.compacto ? "" : "publico:" + raiz.salida }
+                VideoItem { anchors.fill: parent; visible: !raiz.compacto; source: raiz.compacto ? "" : "publico:" + (raiz.fila.id || raiz.salida) }
                 Rectangle {
                     anchors { left: parent.left; top: parent.top; margins: 8 }
                     width: rotulo.implicitWidth + 16; height: rotulo.implicitHeight + 8; radius: Theme.redondeo(8)
                     color: Theme.sobreVideo(0.7)
                     Text { id: rotulo; anchors.centerIn: parent; text: qsTr("Así se ve afuera"); color: Theme.textoEnVideo; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
+                }
+            }
+            Flow {
+                visible: raiz.filas.length > 1
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: raiz.filas.length > 1 ? raiz.filas : []
+                    GlassButton { required property var modelData; compact: true; letra: 13; active: raiz.fila.id === modelData.id
+                                  text: modelData.nombre; onClicked: raiz.salida = modelData.id }
                 }
             }
             ColumnLayout {

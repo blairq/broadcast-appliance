@@ -347,14 +347,14 @@ void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos
     CHECK(valores("tablero-votacion").is_null(), "sin ninguna votación, el tablero no sale");
     s("votando", {{"asunto", "a2"}, {"votaron", 2}, {"presentes", 3}});
     const json va = valores("tablero-votacion");
-    CHECK(va["asunto"] == "Arreglo del techo" && va["votaron"] == 2 && va["habilitados"] == 3 && va["resultado"] == "" && va["opciones"] == "", "abierta: cuántos van, no qué");
+    CHECK(va["asunto"] == "Arreglo del techo" && va["votaron"] == 2 && va["habilitados"] == 3 && va["resultado"] == "" && va["opciones"] == "" && va["sobre"] == "" && va["textos"]["voto"] == "%1 voto", "abierta: cuántos van, no qué");
     CHECK(s.v()["votando"]["votaron"] == 2, "lo mismo en la página");
     json v = cerrada(70, 2, 1, 0, 3, 3, s.v()["privado"]["asuntos"][1]["regla"]);
     v["ponderada"] = true, v["presentesPeso"] = 100, v["podianPeso"] = 100;
     v["resultado"][0]["peso"] = 70, v["resultado"][1]["peso"] = 30, v["resultado"][2]["peso"] = 0;
     CHECK(s("votacion", {{"votacion", firmada(v)}}) && s.v()["votando"].is_null(), "cerró");
     const json ya = valores("tablero-votacion");
-    CHECK(ya["resultado"] == "Aprobado" && ya["aprobado"] == "si" && ya["opciones"][0]["peso"] == 70 && ya["votos"] == "", "el resultado con su peso y sin nombres");
+    CHECK(ya["resultado"] == "Aprobado" && ya["aprobado"] == "si" && ya["opciones"][0]["peso"] == 70 && ya["sobre"] == 100 && ya["votos"] == "", "el resultado con su peso y sin nombres");
     s.m.ahoraMs += 60000;
     CHECK(s("a_mano", {{"id", "a1"}, {"conteo", {{{"votos", 1}, {"peso", 40}}, {{"votos", 2}, {"peso", 60}}}}}), "a mano alzada");
     CHECK(valores("tablero-votacion")["asunto"] == "Balance" && valores("tablero-votacion")["opciones"][1]["votos"] == 2, "también sale el que se contó a mano");
@@ -417,6 +417,12 @@ void equivocaciones() {
     s("constituir");
     CHECK(!s("se_fue", {{"id", "m1"}, {"error", true}}), "si ya se contó con ella, no se borra");
 }
+/// Los nombres entre comillas simples de una plantilla no son nadie.
+void losDeEjemplo() {
+    Sesion s("acreditacion");
+    const json gente = json::array({{{"id", "a1"}, {"nombre", "‹Asociado 1›"}, {"vota", true}}, {{"id", "a2"}, {"nombre", "Ana"}, {"codigo", "AAAA22"}, {"vota", true}}});
+    CHECK(s("padron", {{"gente", gente}}) && s.d["miembros"].size() == 1 && s.d["miembros"][0]["nombre"] == "Ana", "los de la plantilla no se suman");
+}
 /// La del año que viene sale de ésta: lo que no cambia, y nada de lo que pasó.
 void repetir() {
     Sesion s("acreditacion");
@@ -442,6 +448,7 @@ void repetir() {
 int main() {
     equivocaciones();
     repetir();
+    losDeEjemplo();
     consorcio();
     planilla();
     poderes();

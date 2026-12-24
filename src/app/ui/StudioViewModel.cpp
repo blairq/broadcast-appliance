@@ -21,6 +21,7 @@
 #include "arranque/InterfazConfig.hpp"
 #include "asamblea/Bancas.hpp"
 #include "asamblea/CuerpoViewModel.hpp"
+#include "asamblea/MicrofonosSala.hpp"
 #include "asamblea/OrdenDelDia.hpp"
 #include "asamblea/Quorum.hpp"
 #include "asamblea/Sesion.hpp"
@@ -39,6 +40,7 @@
 #include "dispositivos/Dispositivos.hpp"
 #include "dispositivos/Registro.hpp"
 #include "emision/AvisoFueraDeUi.hpp"
+#include "comun/Tramos.hpp"
 #include "emision/VentanillaMotor.hpp"
 #include "escenas/Conmutador.hpp"
 #include "escenas/ControlGrillas.hpp"
@@ -115,9 +117,9 @@
 #include "ui/RielConfig.hpp"
 #include "ui/RotuladorViewModel.hpp"
 #include "ui/SeccionesConfig.hpp"
+#include "ui/VivosViewModel.hpp"
 #include "ui/SettingsModel.hpp"
 #include "ui/TemaEventoViewModel.hpp"
-#include "ui/VivosViewModel.hpp"
 #include "i18n/I18nTexto.hpp"
 #if BA_CON_TOTEMS
 #include "ui/TotemsViewModel.hpp"
@@ -310,6 +312,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .conAire = [this]() { return aire_->streaming() || aire_->recording(); },
         .evento = [this]() { return evento_.get(); },
         .chat = [this]() { return chatOverlay_.get(); },
+        .plataforma = [this](const QString& cual) { return cuentas_ ? cuentas_->plataforma(cual) : nullptr; },
         .enElCuerpo = [this](const std::string& nombre) {
             return asamblea_ ? asamblea_->cuerpo().cuerpo().buscar(nombre) : nlohmann::json::object();
         }});
@@ -409,7 +412,11 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     connect(&evento_->eventoAbierto(), &EventoAbierto::abiertoCambio, preguntasEvento_.get(), &sala::GuardadoEnEvento::eventoCambio);
     // Cómo se ve la página del público, también del evento.
     conference_->paginaPublico().setCarpetaEvento([this]() { return evento_->eventoAbierto().dir(); });
-    connect(&evento_->eventoAbierto(), &EventoAbierto::abiertoCambio, this, [this]() { conference_->paginaPublico().eventoCambio(); });
+    connect(&evento_->eventoAbierto(), &EventoAbierto::abiertoCambio, this, [this]() {
+        conference_->paginaPublico().eventoCambio();
+        vestirPaginaPublico();
+    });
+    vestirPaginaPublico();
     // Despues de `frames_`: mira los mismos videos que el resto de la interfaz.
     personas_ = std::make_unique<PersonasViewModel>(rt, *this);
     marca("personas");
@@ -541,7 +548,8 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
         .rotulador = rotulador_.get()});
     marca("oficio");
-    cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()));
+    cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()), nullptr,
+                                                   QString::fromStdWString((rt.dataRoot() / "Config" / "videos-separados.json").wstring()));
     enlaceAsamblea_ = std::make_unique<EnlaceAsamblea>(*oficio_, *evento_, sala_->votacion());
     // Quien entra a la sala tiene que saber enseguida que se graba o se transmite.
     connect(aire_.get(), &EstadoAireViewModel::aireChanged, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
@@ -597,7 +605,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         if (accion == "votacion" || accion == "sorteo") pasarChatAlOficio(false);
     });
     connect(chatOverlay_.get(), &ChatOverlayRenderer::mensajesCambio, this, [this]() {
-        if (chatPendiente_ || !oficio::chat::escucha(oficio_->datos())) return;
+        if (chatPendiente_ || !(oficio::chat::escucha(oficio_->datos()) || llegoUnaAlerta())) return;
         chatPendiente_ = true; // de a medio segundo: un chat rápido no guarda el evento en cada mensaje
         QTimer::singleShot(500, this, [this]() { chatPendiente_ = false, pasarChatAlOficio(true); });
     });
@@ -876,6 +884,15 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString(), uiValor("equipo.tema.colores").toString().toStdString());
         return v;
     });
+    // Los micrófonos de mesa: las personas salen del oficio, y quien habla vuelve ahí.
+    asamblea_->conectarOficio({.tipo = [this]() { return oficio_->tipo().toStdString(); },
+                               .vista = [this]() { return oficio_->vistaJson(); },
+                               .hacer =
+                                   [this](const std::string& accion, const nlohmann::json& datos) {
+                                       // En la agenda «habla» es para la charla en curso: quien modera no figura y no es una falla.
+                                       (void)oficio_->aplicar(accion, datos);
+                                   }});
+    connect(oficio_.get(), &OficioViewModel::cambio, &asamblea_->microfonos(), &asamblea::MicrofonosSala::refrescar);
     // La página cuenta la sesión en el momento (sin cambios en lo que se ve, no se reenvía).
     connect(&asamblea_->sesion(), &asamblea::Sesion::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     connect(&asamblea_->ordenDelDia(), &asamblea::OrdenDelDia::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
@@ -945,6 +962,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         replica_->publicarSolo("agent", {"running", "send", "pantalla"});
     }
     control_->acciones().ganchos().oficioTiene = [this](const std::string& a) { return oficio_ && oficio_->acciones().contains(a); };
+    control_->acciones().ganchos().oficioTeclas = [this] { return oficio_ ? oficio_->teclas() : nlohmann::json::array(); };
     linea_ = std::make_unique<LineaViewModel>(*evento_, rt_, ventanilla_, frames_.get(), &control_->acciones(), bus_.get());
     connect(linea_.get(), &LineaViewModel::notify, this, &StudioViewModel::notify);
     // La grilla de personas (fuentes ba_grilla): la gente de la sala y de la asamblea,
@@ -1242,7 +1260,14 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
                 if (!yo || !yo->emisor_) return;
                 for (const auto& g : graficos::instancias()) {
                     if (g.id != id || !g.reproduciendo) continue;
-                    const QJsonObject v = QJsonDocument::fromJson(QByteArray::fromStdString(g.valores.dump())).object();
+                    // Sobre lo que ya muestra (lo que llena un oficio no está en los ajustes); si no cambia
+                    // nada de lo que se ve, no se vuelve a dibujar.
+                    const bool elMismo = yo->emisor_->ultimoGrafico(id) == QString::fromStdString(g.grafico);
+                    const QJsonObject visto = elMismo ? yo->emisor_->ultimosValores(id) : QJsonObject();
+                    QJsonObject v = visto;
+                    const QJsonObject puestos = QJsonDocument::fromJson(QByteArray::fromStdString(g.valores.dump())).object();
+                    for (auto it = puestos.begin(); it != puestos.end(); ++it) v[it.key()] = it.value();
+                    if (elMismo && v == visto) continue;
                     const QString e = yo->emisor_->mostrarOCambiar(QString::fromStdString(g.grafico), v, g.id, g.bucle);
                     if (!e.isEmpty()) emit yo->notify(e, "error");
                 }
@@ -1289,6 +1314,17 @@ void StudioViewModel::uiGuardar(const QString& clave, const QVariant& valor) {
     }
     interfazDe(clave).guardar(clave.toStdString(), v);
     if (clave == "equipo.tema" && evento_) evento_->webVm().publicarWeb(); // la página del evento usa el mismo
+    if (clave == "equipo.tema.colores") vestirPaginaPublico();
+}
+
+void StudioViewModel::vestirPaginaPublico() {
+    if (!evento_ || !conference_) return;
+    nlohmann::json d = nlohmann::json::object();
+    const std::string nombre = evento_->eventoAbierto().hay() ? evento_->eventoAbierto().nombre().toStdString() : std::string();
+    if (!nombre.empty() && !nombre.starts_with("‹")) d["titulo"] = nombre;
+    const nlohmann::json c = nlohmann::json::parse(uiValor("equipo.tema.colores").toString().toStdString(), nullptr, false);
+    if (c.is_object() && !c.empty()) d["colores"] = c;
+    conference_->paginaPublico().setDeFabrica(d);
 }
 
 double StudioViewModel::programPeakL() const { return rt_.niveles().programa({}).first; }
@@ -1497,7 +1533,11 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     }
     m.escena = currentScene().toStdString();
     if (m.grabaDesdeMs != 0)
-        if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
+        if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) {
+            // El segundo del video se cuenta desde el primer tramo de lo que se está grabando.
+            m.grabaArchivo = tramos::primero(s->archivo);
+            if (s->parteDesdeMs != 0) m.grabaDesdeMs = s->parteDesdeMs;
+        }
     m.azar = QRandomGenerator::global()->generate();
     m.tema = uiValor("equipo.tema").toString().toStdString();
     if (const EventoAbierto& e = evento_->eventoAbierto(); e.hay())
@@ -1508,6 +1548,12 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     };
     return m;
 }
+/// Una suscripción, un regalo o un Super Chat le llega al programa (OurShow) aunque no haya nada abierto.
+bool StudioViewModel::llegoUnaAlerta() const {
+    if (oficio_->tipo() != QLatin1String("programa")) return false;
+    const auto todos = chatOverlay_->collect();
+    return std::any_of(todos.begin(), todos.end(), [this](const auto& m) { return !m.tipo.isEmpty() && !chatVisto_.contains(m.key); });
+}
 void StudioViewModel::pasarChatAlOficio(bool contar) {
     QSet<QString> hay;
     nlohmann::json nuevos = nlohmann::json::array();
@@ -1515,7 +1561,9 @@ void StudioViewModel::pasarChatAlOficio(bool contar) {
         hay.insert(m.key);
         if (!chatVisto_.contains(m.key))
             nuevos.push_back({{"source", m.source.toStdString()}, {"author", m.author.toStdString()},
-                              {"text", m.text.toStdString()}, {"role", m.role.toStdString()}, {"ms", m.atMs}});
+                              {"text", m.text.toStdString()}, {"role", m.role.toStdString()}, {"ms", m.atMs},
+                              {"cuenta", m.cuenta.toStdString()}, {"tipo", m.tipo.toStdString()}, {"cantidad", m.cantidad},
+                              {"monto", m.monto.toStdString()}});
     }
     chatVisto_ = std::move(hay);
     if (contar && !nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
@@ -1846,6 +1894,8 @@ QObject* StudioViewModel::fluidezQml() const {
 QObject* StudioViewModel::accionesQml() const { return control_->accionesQml(); }
 QObject* StudioViewModel::notificadorQml() const { return notificador_.get(); }
 QObject* StudioViewModel::accesoRemotoQml() const { return sala_->accesoRemotoQml(); }
+QObject* StudioViewModel::microfonosQml() const { return asamblea_->microfonosQml(); }
+asamblea::IMicrofonos& StudioViewModel::microfonos() { return asamblea_->microfonos(); }
 QObject* StudioViewModel::seguirMicrofonoQml() const { return asamblea_->seguirMicrofonoQml(); }
 QObject* StudioViewModel::ordenDelDiaQml() const { return asamblea_->ordenDelDiaQml(); }
 QObject* StudioViewModel::informesQml() const { return asamblea_->informesQml(); }

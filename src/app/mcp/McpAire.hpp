@@ -47,6 +47,7 @@ enum class AireSi {
     AlActivar,        ///< aire_ftb, aire_placa: ponerla (sacarla no es de aire)
     ChatEnFlujo,      ///< chat_overlay_add en modo flujo (sin elegir los mensajes)
     BancaDirecto,     ///< banca_al_aire en modo directo (corta la escena)
+    AlCambiar,        ///< ocultar_rostros: con algo que cambiar (sin argumentos solo cuenta cómo va)
     CamaraForzada,    ///< PTZ: con `forzar` y la cámara al aire (el interlock frena el resto)
 };
 

@@ -93,6 +93,7 @@ nlohmann::json ServicioSalidas::salidas() const {
 std::string ServicioSalidas::crearSalida(const std::string& id, const std::string& nombre, const std::string& color) {
     salidas::Lista l = salidas::leer(config::leerObjeto(archivoSalidas()));
     if (std::string e = salidas::agregar(l, {id, nombre, color, 0, {}, {}, {}, nlohmann::json::object()}); !e.empty()) return e;
+    rt_.motorPropio().cuidarCaras(id, l.buscar(id)->cuidado); // antes de que exista: nace tapada
     // Que la máquina dé abasto lo dice sistema_recursos: el tope es el límite que puso el operador.
     if (!rt_.motorPropio().crearSalida(id, l.buscar(id)->nombre)) return rt_.motorPropio().lastError();
     if (!config::guardar(archivoSalidas(), salidas::aJson(l)))
@@ -111,7 +112,7 @@ std::string ServicioSalidas::editarSalida(const std::string& id, const nlohmann:
     if (std::string e = salidas::editar(l, id, cambios); !e.empty()) return e;
     config::guardar(archivoSalidas(), salidas::aJson(l));
     if (cambios.contains("cuidado"))
-        if (const salidas::Salida* s = l.buscar(id); s != nullptr) rt_.motorPropio().cuidarCaras(s->id, s->cuidado);
+        for (const auto& s : l.salidas) rt_.motorPropio().cuidarCaras(s.id, s.cuidado);
     publicarSalidas(rt_.motorPropio().status());
     rt_.avisar(Cambio::Salidas);
     return {};

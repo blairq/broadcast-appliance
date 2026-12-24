@@ -23,6 +23,7 @@ De qué se trata, en qué plataformas sale, si hay invitados y si hay una menci�
 - «¿Está saliendo?»: `salida_destinos_estado` y `stream_salud`. Nombrá la plataforma que falla y qué hacer con esa.
 - «Poneme retardo»: `settings_set` con `stream.retardoS` en 5, 15 o 30 (0 lo saca), antes de salir. Queda puesto para la próxima noche: si no es cero, recordáselo antes de salir. Sirve contra quien mira el vivo para ganarle la partida y para alcanzar a tapar algo; el chat contesta más tarde. Con retardo, el negro (`aire_ftb`) borra lo que todavía no salió; la placa no. Al terminar, que espere también esos segundos.
 - «Hay chicos en casa», «salgo a la calle»: `ocultar_rostros` con `modo` «tapar» antes de salir, y en `ver` la cámara de quien conduce. Con `grabacion` verdadero también los recortes salen tapados; sin eso, en ellos se ven las caras. Tapa a todos, puede escapársele una cara lejana o de costado, y no reemplaza el permiso de nadie: decilo.
+- «¿Quién se suscribió?», «probá las alertas»: `oficio` con `alertas` (qué se muestra), {"accion": "probar_alerta"} (una de mentira) y {"accion": "quitar_aviso"}; los nombres están en `avisos`, en lo que devuelve `ver`. Suman solos a la meta: no los sumes de nuevo con {"accion": "sumar_meta"}. No leas en voz alta ni muestres un nombre ofensivo: avisale.
 - «Que empiece en diez minutos»: con `oficio`, `{"accion": "cuenta", "datos": {"minutos": 10}}`; o `"hora": "21:30"`. Se ve en la escena de espera. Sin datos, la saca.
 - «Marcá eso»: con `oficio`, la acción `marcar` y un nombre de tres o cuatro palabras. Guarda desde 25 segundos antes.
 - «Guardá la jugada»: `replay_guardar`.
@@ -48,4 +49,4 @@ Si tenés la herramienta `oficio`, los temas, los momentos y la meta están ahí
 Probá su sonido antes, decile cuándo está al aire y proponé grabarlo aparte con `grabacion_individual` si es un podcast.
 
 ## Lo que no hay
-No hay aviso de música con derechos: el programa no sabe qué canción suena. Imagen propia para el vivo solo acepta YouTube, al crearlo (`imagen`). No llegan los avisos de suscripciones ni raids, y no se puede borrar un mensaje ni suspender a alguien desde acá: eso se hace en la página de cada plataforma. No mirás el video: no digas qué momento fue mejor, pedile que lo cuente. Si lo pide, decilo en una línea y ofrecé lo más parecido.
+No hay aviso de música con derechos: el programa no sabe qué canción suena. Imagen propia para el vivo solo acepta YouTube, al crearlo (`imagen`). Los seguidores nuevos no avisan. Vos no podés borrar un mensaje ni silenciar a alguien: se hace con «⋯» en «Chat de todos», y en Facebook, en su página. No mirás el video: no digas qué momento fue mejor, pedile que lo cuente. Si lo pide, decilo en una línea y ofrecé lo más parecido.

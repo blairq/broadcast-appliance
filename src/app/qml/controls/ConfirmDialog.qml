@@ -17,6 +17,7 @@ Dialog {
     // Corre una sola vez y solo si el operador acepta. Se suelta al cerrar
     // (aceptando o no) para no retener closures de las paginas.
     property var action: null
+    property var cancelar: null ///< si se dice que no (también con Esc)
     property bool peligro: true
     property int restante: 0 // segundos que faltan para poder aceptar (opción `espera`)
 
@@ -24,21 +25,24 @@ Dialog {
     /// accion de la anterior no corre.
     function ask(opts) {
         opts = opts || {}
+        const antes = cancelar // la que reemplaza se queda sin respuesta: es un "no"
         title = opts.title || ""
         text = opts.text || ""
         acceptText = opts.accept || qsTr("Sí")
         rejectText = opts.reject || qsTr("No")
         action = opts.action || null
+        cancelar = opts.cancelar || null
         peligro = opts.peligro !== false
         restante = Math.max(0, opts.espera || 0)
         cuenta.restart()
         open()
+        if (antes) antes()
         // El foco arranca en rechazar: un Enter apurado no confirma.
         rejectBtn.forceActiveFocus()
     }
     function finish(ok) {
-        const run = ok ? action : null
-        action = null
+        const run = ok ? action : cancelar
+        action = null; cancelar = null
         close()
         if (run) run()
     }
@@ -50,7 +54,7 @@ Dialog {
     leftPadding: 18; rightPadding: 18
     focus: true
     onOpened: rejectBtn.forceActiveFocus()
-    onClosed: { action = null; cuenta.stop() } // Esc o clic afuera: es un "no"
+    onClosed: { const no = cancelar; action = null; cancelar = null; cuenta.stop(); if (no) no() } // Esc o clic afuera: es un "no"
     Timer { id: cuenta; interval: 1000; repeat: true; running: false; onTriggered: if (--dlg.restante <= 0) stop() }
 
     // Boton con foco de teclado (GlassButton no lo tiene): Espacio lo maneja

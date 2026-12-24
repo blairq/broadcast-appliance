@@ -34,7 +34,7 @@ Guiada {
     })
     // El vivo de todas las semanas se arma solo si la persona lo dejó dicho en «El vivo».
     VivoSemanal { id: semanal; solo: true }
-    CelebracionEnCurso { }
+    CelebracionEnCurso { id: enCurso }
     function cambioElVivo() { semanal.leer() }
     transmision: ({
         plataformas: ["youtube", "facebook"], privacidad: "unlisted",
@@ -56,9 +56,11 @@ Guiada {
                  icono: viene.que === "limpiar" ? "" : "→", anterior: volver, hace: () => o.hacer("siguiente", {}) }
     }
     trabajo: ({
-        izquierda: ["EnLasCasas", "Proyector", "ClaseSonido"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],
-        titulos: { EnLasCasas: qsTr("En las casas"), Proyector: qsTr("El proyector"), ClaseSonido: qsTr("Sonido"), Letras: qsTr("Letras y lecturas") },
+        izquierda: ["EnLasCasas", "Proyector", "Sonido"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],
+        escenas: { nunca: enCurso.deSala },
+        titulos: { EnLasCasas: qsTr("En las casas"), Proyector: qsTr("El proyector"), Sonido: qsTr("Sonido"), Letras: qsTr("Letras y lecturas") },
         empezar: qsTr("Empezar la celebración"), seguir: qsTr("Siguiente"), principal: pasarLetras,
+        teclas: ["Space", "Right", "PgDown"], // la letra se pasa con un pasador
         pedido: qsTr("Cambiá la primera lectura por la que te pego")
     })
     pasos: [
@@ -85,7 +87,7 @@ Guiada {
             { que: "control:PanelListaDelDia", titulo: qsTr("Antes de empezar"), ancho: 3 },
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 2 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 3 } ] ] },
+              { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 3 } ] ] },
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Seguí los pasos en orden. Después compartí el video."),
           piezas: [

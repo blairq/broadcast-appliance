@@ -106,6 +106,13 @@ Guiada {
         if (e) toast(e, "error")
         return !e
     }
+    /// Qué es un aviso del chat, con cuántos o cuánto: «Regaló 5 suscripciones», «Super Chat de $ 5».
+    function nombreDeAlerta(a) {
+        return a.tipo === "regalo" ? (a.cantidad > 1 ? qsTr("Regaló %1 suscripciones").arg(a.cantidad) : qsTr("Regaló una suscripción"))
+             : a.tipo === "raid" ? (a.cantidad > 1 ? qsTr("Raid con %1 personas").arg(a.cantidad) : qsTr("Raid"))
+             : a.tipo === "superchat" ? (a.monto ? qsTr("Super Chat de %1").arg(a.monto) : qsTr("Super Chat"))
+             : a.tipo === "miembro" ? qsTr("Miembro del canal") : a.cantidad > 1 ? qsTr("Suscripción, %1 meses").arg(a.cantidad) : qsTr("Suscripción")
+    }
     /// Dónde está la cara en la escena que se ve: la cámara más grande de las que ocupan un rincón. Va con
     /// cada momento, así el recorte sale bien aunque después se mueva.
     Instantiator {
@@ -128,7 +135,11 @@ Guiada {
         Studio.oficio.hacer("momento", { id: m.id, camara: c ? [c.rx, c.ry, c.rw, c.rh] : [], sinDeshacer: true })
     }
     function marcar(texto) { anotar("marcar", { titulo: texto }) }
-    function deshacer() { anotar("deshacer", {}) }
+    /// Deshace lo último que se hizo con esa acción, y solo eso: los votos y lo tapado mientras tanto quedan.
+    function reponer(accion) {
+        const p = Array.from(Studio.oficio.vista.privado.pasos || []).find(x => x.accion === accion)
+        if (p) anotar("deshacer", { paso: p.id })
+    }
     // Se avisa igual si lo marcó la ventana, el atajo con el juego adelante, el celular o el asistente.
     // La pausa, la repetición y los micrófonos se piden por el mismo camino.
     Connections {
@@ -175,10 +186,10 @@ Guiada {
             if (!teclas[a] && !usadas.includes(teclasDeFabrica[a])) Studio.acciones.asignarUi(teclasDeFabrica[a], a, true)
         toast(qsTr("Teclas puestas. Probalas con el juego abierto."), "ok")
     }
-    /// Al aire, un clic de más deja la noche sin recortes: se pregunta antes de dejar de grabar.
+    /// Un clic de más deja la noche sin recortes: se pregunta antes de dejar de grabar.
     function pedirGrabar() {
-        if (!Studio.aire.recording || !Studio.aire.transmitiendo) { Studio.emision.toggleRecording(); return }
-        confirm({ title: qsTr("¿Dejar de grabar?"), text: qsTr("El vivo sigue. De acá en más no va a haber recortes."),
+        if (!Studio.aire.recording) { Studio.emision.toggleRecording(); return }
+        confirm({ title: qsTr("¿Dejar de grabar?"), text: Studio.aire.transmitiendo ? qsTr("El vivo sigue. De acá en más no va a haber recortes.") : qsTr("Si después volvés a grabar, queda en otro video."),
                   accept: qsTr("Dejar de grabar"), reject: qsTr("Cancelar"),
                   action: function() { if (Studio.aire.recording) Studio.emision.toggleRecording() } })
     }
@@ -452,8 +463,11 @@ Guiada {
         }
     })
     trabajo: ({
-        izquierda: ["Canales", "Marcados"], centro: ["Programa", "Pauta", "ChatJuega", "Preguntas", "Titulo"], abajo: "Mando", derecha: ["ChatJunto"],
-        titulos: { Canales: qsTr("Dónde sale"), Marcados: qsTr("Momentos"), ChatJunto: qsTr("Chat de todos"), Pauta: qsTr("Temas y meta"), ChatJuega: qsTr("El chat juega"), Preguntas: qsTr("Preguntas"), Titulo: qsTr("Título") },
+        izquierda: ["Canales", "Marcados"], centro: ["Programa", "Pauta", "ChatJuega", "Alertas", "Preguntas", "Titulo"], abajo: "Mando", derecha: ["ChatJunto"],
+        titulos: { Canales: qsTr("Dónde sale"), Marcados: qsTr("Momentos"), ChatJunto: qsTr("Chat de todos"), Pauta: qsTr("Temas y meta"), ChatJuega: qsTr("El chat juega"), Alertas: qsTr("Alertas"), Preguntas: qsTr("Preguntas"), Titulo: qsTr("Título") },
+        // Con retardo, cuánto falta para que lo de ahora se vea: hay que tenerlo presente al leer el chat.
+        renglon: () => (escenaAhora !== "" ? qsTr("Se ve: %1").arg(escenaAhora) : "")
+                       + (Studio.aire.transmitiendo && segundosReales > 0 ? " · " + qsTr("te ven %1 s después").arg(segundosReales) : ""),
         empezar: qsTr("Empezar el programa"),
         principal: () => !Studio.aire.transmitiendo
             ? { texto: qsTr("Salir en vivo"), icono: "▶", activo: true, confirmar: "", hace: () => win.openStreamDialog() }
@@ -467,6 +481,7 @@ Guiada {
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus programas"), ancho: 1 },
               { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 } ],
             [ { que: "trabajo:ColoresPantalla", titulo: qsTr("Colores en pantalla"), ancho: 1 },
+              { que: "trabajo:Alertas", titulo: qsTr("Alertas"), ancho: 1 },
               { que: "trabajo:Teclas", titulo: qsTr("Teclas con el juego adelante"), ancho: 1 } ] ] },
         { titulo: qsTr("Canal"),
           ayuda: qsTr("Un título para todos lados, la categoría y dónde vas a salir. Conectá cada cuenta una sola vez."),
@@ -479,14 +494,14 @@ Guiada {
           piezas: [
             [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para invitados"), ancho: 1 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ],
-            [ { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 },
+            [ { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 1 },
               { que: "trabajo:Rostros", titulo: qsTr("Tapar caras"), ancho: 1 } ] ] },
         { titulo: qsTr("En vivo"),
           ayuda: qsTr("Todo junto, por si preferís esta vista. Para conducir es más cómoda la pantalla de trabajo."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 },
+            [ { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 2 },
               { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Despedite, cortá la transmisión y la grabación, y hacé los recortes de lo que marcaste."),

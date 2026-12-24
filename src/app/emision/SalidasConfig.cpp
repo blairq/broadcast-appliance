@@ -42,6 +42,39 @@ std::string validarId(const std::string& id) {
     return ba::i18n::traducir("salidas", "el id de la salida va con letras, números, «-» y «_»");
 }
 
+namespace {
+
+int cuanto(const json& cuidado) {
+    const std::string modo = cuidado.value("modo", std::string());
+    return modo == "tapar" ? 2 : modo == "listo" ? 1 : 0;
+}
+
+/// El de todas: el que más tapa. Un archivo de cuando cada salida tenía el suyo, o editado a
+/// mano, no deja ninguna destapada.
+json elMasEstricto(const std::vector<Salida>& salidas) {
+    json c = json::object();
+    for (const Salida& s : salidas)
+        if (cuanto(s.cuidado) > cuanto(c) || c.empty()) c = s.cuidado;
+    if (!c.contains("ver")) return c;
+    json ver = json::array(); // una cámara queda a la vista solo si lo está en todas las que tapan
+    for (const json& f : c["ver"])
+        if (std::all_of(salidas.begin(), salidas.end(), [&](const Salida& s) {
+                const json suyas = s.cuidado.value("ver", json::array());
+                return cuanto(s.cuidado) == 0 || std::find(suyas.begin(), suyas.end(), f) != suyas.end();
+            }))
+            ver.push_back(f);
+    if (ver.empty()) c.erase("ver");
+    else c["ver"] = std::move(ver);
+    return c;
+}
+
+} // namespace
+
+bool grabacionDestapada(const std::vector<json>& cuidados) {
+    return std::any_of(cuidados.begin(), cuidados.end(),
+                       [](const json& c) { return c.is_object() && cuanto(c) == 2 && !c.value("grabacion", false); });
+}
+
 Lista leer(const json& j) {
     Lista l;
     if (j.is_object()) {
@@ -86,6 +119,8 @@ Lista leer(const json& j) {
         if (!colorValido(l.salidas[i].color)) l.salidas[i].color = colorDeFabrica(static_cast<int>(i));
         if (l.salidas[i].nombre.empty()) l.salidas[i].nombre = l.salidas[i].id;
     }
+    const json cuidado = elMasEstricto(l.salidas);
+    for (Salida& s : l.salidas) s.cuidado = cuidado;
     return l;
 }
 
@@ -159,6 +194,7 @@ std::string agregar(Lista& l, Salida s) {
     if (s.color.empty() || !colorValido(s.color)) s.color = colorDeFabrica(static_cast<int>(l.salidas.size()));
     if (s.nombre.empty()) s.nombre = s.id;
     s.orden = static_cast<int>(l.salidas.size());
+    if (!l.salidas.empty()) s.cuidado = l.salidas.front().cuidado; // nace tapada como las demás
     l.salidas.push_back(std::move(s));
     return {};
 }
@@ -198,7 +234,7 @@ std::string editar(Lista& l, const std::string& id, const json& cambios) {
         std::string e;
         json c = cuidadoDeJson(s->cuidado, cambios["cuidado"], &e);
         if (!e.empty()) return e;
-        s->cuidado = std::move(c);
+        for (Salida& x : l.salidas) x.cuidado = c;
     }
     return {};
 }

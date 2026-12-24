@@ -16,6 +16,7 @@
 #include "control/MonitorBus.hpp"
 #include "ui/FotosPersonas.hpp"
 #include "ui/ProveedorFotos.hpp"
+#include "ui/ProveedorPaginas.hpp"
 #include "ui/Reloj.hpp"
 #include "ui/ScopeVista.hpp"
 #include "platform/Hilo.hpp"
@@ -468,6 +469,7 @@ int runGui(int argc, char** argv) {
         // La vista previa del generador de QR: rasteriza el MISMO SVG que se
         // exporta, asi lo que se ve es exactamente lo que sale.
         engine.addImageProvider("qr", new QrImageProvider(vm.qrVm()));
+        engine.addImageProvider("pdf", new ProveedorPaginas()); // las páginas de un PDF, para la ventana
         engine.addImageProvider("personas", new ProveedorFotos()); // la cara de cada conectado
         QObject::connect(&vm, &StudioViewModel::quitRequested, &app, &QGuiApplication::quit);
         // Un cierre pedido (el launcher, una señal) pasa por la vista: así no pregunta.

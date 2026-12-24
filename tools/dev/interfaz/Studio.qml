@@ -21,7 +21,7 @@ QtObject {
     property var hecho: [] ///< lo que pidió la ventana, para mirarlo desde una prueba
     function anotar(que) { hecho = hecho.concat([que]); return "" }
 
-    property var modulos: ({ prendidos: { asistente: true, publico: true, carruseles: true, asamblea: true, youtube: true, twitch: true, facebook: true, pantallas_red: true } })
+    property var modulos: ({ prendidos: { asistente: true, publico: true, carruseles: true, asamblea: true, youtube: true, twitch: true, facebook: true, pantallas_red: true, microfonos: true } })
     property QtObject aire: QtObject {
         property bool recording: false
         property bool streaming: false
@@ -54,6 +54,8 @@ QtObject {
         property var trabajos: ({})
         property bool ocupado: false
         function cortar(id, archivo, desde, hasta, titulo, carpeta) { return studio.anotar("cortar:" + id) || "" }
+        function recordar(partes) { studio.anotar("cortar:recordar:" + partes.length) }
+        function carpetaDe(id) { return "/Videos/Para la familia" }
         function cancelar() { studio.anotar("cortar:cancelar") }
     }
     property QtObject control: QtObject {
@@ -218,12 +220,9 @@ QtObject {
     property bool gatewayAlive: true
     property QtObject conference: QtObject {
         // Listas de verdad, como las del programa: con count y un rol por dato.
-        signal qrReady(string tipo, string url)
-        signal salaChanged()
         property var guests: ListModel {}
         property var inside: ListModel {} ///< {uid, name, hand, connected, speaker, cam}: se llena con --ejecutar
         function request(uid, que) { studio.anotar("pedir:" + uid + ":" + que) }
-        function requestQr(tipo, conPin) { qrReady(tipo, "https://ejemplo.a.pinggy.link/sala/?r=sala" + (conPin ? "&pin=1234" : "")) }
         function speakerOnAir(uid, si) { studio.anotar("palabra:" + uid + ":" + si) }
         property var waiting: ListModel {
             ListElement { uid: "w1"; name: "Lucía"; connected: true }
@@ -237,6 +236,9 @@ QtObject {
         }
         property bool online: true
         property string guestUrl: "https://sala.ejemplo/abc"
+        signal salaChanged()
+        signal qrReady(string target, string url, var modules, string message)
+        function requestQr(donde, conPin) { qrReady(donde, guestUrl + "#room=sala" + (conPin ? "&pin=1234" : ""), [], "") }
         function usar(v, si, que) {}
     }
     property QtObject enlaces: QtObject {
@@ -389,6 +391,26 @@ QtObject {
         function monitor(id) { return { cosas: [] } }
     }
     property var ventanas: []
+    /// Los micrófonos de mesa, sin equipo. Para verlos conectados: --datos '{"microfonos.estado": {…}, "microfonos.enUso": true}'.
+    property QtObject microfonos: QtObject {
+        property bool enUso: false
+        property var estado: ({ equipo: { estado: "sin_equipo", ejemplo: false, escucha: true, como: "cable", donde: "", motivo: "" }, bancas: false, asientos: [], sueltos: [], personas: [],
+            camaras: [], hace: { modo: "mano", rotulo: true, camara: true }, propuesta: null, abiertos: [], freno: "", prueba: false, ultimo: null, esperando: null, siempre: null, buscando: false, puertos: [] })
+        function conectarUi(c) { studio.anotar("microfonos:conectar:" + JSON.stringify(c)); return true }
+        function desconectarUi() { studio.anotar("microfonos:desconectar"); return true }
+        function manejarUi(si) { studio.anotar("microfonos:manejar:" + si); return true }
+        function asignarUi(a) { studio.anotar("microfonos:asignar:" + JSON.stringify(a)); return true }
+        function esperarUi(a) { studio.anotar("microfonos:esperar:" + JSON.stringify(a)); return true }
+        function elegirUi(unidad) { studio.anotar("microfonos:elegir:" + unidad); return true }
+        function camaraUi(banca, camara, posicion) { studio.anotar("microfonos:camara:" + [banca, camara, posicion].join(":")); return true }
+        function ajustarUi(c) { studio.anotar("microfonos:configurar:" + JSON.stringify(c)); return true }
+        function probarUi(si) { studio.anotar("microfonos:probar:" + si); return true }
+        function apretarUi(unidad) { studio.anotar("microfonos:apretar:" + unidad); return true }
+        function darPalabraUi(banca) { studio.anotar("microfonos:palabra:" + banca); return true }
+        function descartarUi() { studio.anotar("microfonos:descartar") }
+        function terminarUi() { studio.anotar("microfonos:terminar") }
+        function buscarCablesUi() { studio.anotar("microfonos:buscar") }
+    }
     property QtObject escritorio: QtObject {
         signal identificarPedido(var ids)
         property var distribuciones: ({ lienzos: [] })

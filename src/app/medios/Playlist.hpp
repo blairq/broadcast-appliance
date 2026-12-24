@@ -81,7 +81,7 @@ class Playlist : public QObject {
     QVariantList itemsUi() const;
     QVariantMap estadoUi() const;
     Q_INVOKABLE void agregarUi(const QString& archivo);
-    /// Varios de una vez (todos o ninguno: si uno no sirve, no se suma nada).
+    /// Varios de una vez, rutas o file:// (todos o ninguno: si uno no sirve, no se suma nada).
     Q_INVOKABLE bool agregarVariosUi(const QStringList& archivos);
     Q_INVOKABLE void quitarUi(int indice);
     Q_INVOKABLE QString moverUi(int indice, int destino);

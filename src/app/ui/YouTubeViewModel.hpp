@@ -72,6 +72,8 @@ class YouTubeViewModel : public PlataformaViewModel {
     void terminarVivo(const QString& id, Done done) override { endBroadcast(id, std::move(done)); }
     /// Mensajes de chat en memoria (YouTube), del mas viejo al mas nuevo.
     const QJsonArray& chatMessages() const override { return chatItems_; }
+    void borrarMensaje(const QString& id, std::function<void(const QString&)> listo) override;
+    void suspender(const QString& cuenta, int segundos, std::function<void(const QString&)> listo) override;
 
     /// El cliente de la cuenta principal (vivos/PlataformasVivo: la principal de la
     /// plataforma es la de esta página; las demás tienen el suyo).
@@ -158,6 +160,8 @@ class YouTubeViewModel : public PlataformaViewModel {
     QHash<QString, QString> thumbs_; // url -> data: URL
     QVariantMap upload_;
     // Chat
+    /// Lo que borró un moderador (o el autor) y los que suspendió. true si había algo.
+    bool sacarDelChat(const QJsonArray& ids, const QJsonArray& cuentas);
     QString chatBroadcastId_;
     QString liveChatId_;
     QString chatPageToken_;
