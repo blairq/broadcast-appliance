@@ -16,6 +16,7 @@
 #include <Carbon/Carbon.h>
 #elif defined(_WIN32)
 #include <QAbstractNativeEventFilter>
+#include <QWindow>
 #include <windows.h>
 #endif
 
