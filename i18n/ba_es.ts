@@ -339,7 +339,7 @@
 <context>
     <name>ChatJunto</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+189"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+220"/>
         <source>%n mensaje(s) nuevo(s)</source>
         <translation>
             <numerusform>%n mensaje nuevo</numerusform>
@@ -2005,7 +2005,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>TorneoArmar</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/TorneoArmar.qml" line="+154"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoArmar.qml" line="+160"/>
         <source>%n jugador</source>
         <translation>
             <numerusform>%n jugador</numerusform>
@@ -2021,7 +2021,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+66"/>
+        <location line="+68"/>
         <source>%n partido armado. Los ves en «Resultados».</source>
         <translation>
             <numerusform>%n partido armado. Los ves en «Resultados».</numerusform>
@@ -2034,6 +2034,14 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         <translation>
             <numerusform>%n equipo</numerusform>
             <numerusform>%n equipos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>%n partido no entra en el día hasta la hora límite y pasa al día siguiente. Cambiá la hora límite, los minutos entre partidos o las canchas.</source>
+        <translation>
+            <numerusform>%n partido no entra en el día hasta la hora límite y pasa al día siguiente. Cambiá la hora límite, los minutos entre partidos o las canchas.</numerusform>
+            <numerusform>%n partidos no entran en el día hasta la hora límite y pasan al día siguiente. Cambiá la hora límite, los minutos entre partidos o las canchas.</numerusform>
         </translation>
     </message>
 </context>
@@ -2051,11 +2059,19 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>TorneoCierre</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/TorneoCierre.qml" line="+49"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoCierre.qml" line="+51"/>
         <source>Hay %n partido sin resultado</source>
         <translation>
             <numerusform>Hay %n partido sin resultado</numerusform>
             <numerusform>Hay %n partidos sin resultado</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+5"/>
+        <source>Hay %n partido suspendido</source>
+        <translation>
+            <numerusform>Hay %n partido suspendido</numerusform>
+            <numerusform>Hay %n partidos suspendidos</numerusform>
         </translation>
     </message>
     <message numerus="yes">
