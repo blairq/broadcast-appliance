@@ -570,10 +570,22 @@ void SalidasViewModel::placaDelOficioUi(bool activar, const QString& texto, cons
     if (ids.empty()) ids.emplace_back();
     const salidas::ReglasAire::Dueno dueno{
         "oficio", (porque.isEmpty() ? tr("La tapó este sistema: se destapa desde donde se tapó.") : porque).toStdString()};
-    pedir("oficio_placa", [&sa = *seguridadAire_, ids, activar, t = texto.toStdString(), a = audio.toStdString(), ms, dueno](AppRuntime&) {
+    // Tapar con el sonido también es no guardarlo: lo que ya salía sin la placa (la señal limpia, una
+    // cámara grabada aparte) se corta, y se dice. Las reglas frenan lo que empieza, no lo que andaba.
+    const FotoMotor& f = p_.ventanilla.foto();
+    const bool cortar = activar && audio != "mantener" && (!f.isos.empty() || f.limpia.value("activa", false));
+    if (cortar)
+        emit notify(tr("Se cortó lo que salía sin la placa (la señal limpia o una cámara grabada aparte). Prendelo de nuevo en "
+                       "«Avanzado…» cuando se destape."),
+                    "warn");
+    pedir("oficio_placa", [&sa = *seguridadAire_, ids, activar, t = texto.toStdString(), a = audio.toStdString(), ms, dueno, cortar](AppRuntime& rt) {
         std::string error;
         for (const std::string& s : ids)
             if (const std::string e = sa.placa(activar, t, {}, ms, s, a, dueno); !e.empty()) error = e;
+        if (cortar && error.empty()) {
+            for (const std::string& s : ids) rt.detenerSenalLimpia(s);
+            rt.stopAllSourceRecordings();
+        }
         return error;
     });
 }
