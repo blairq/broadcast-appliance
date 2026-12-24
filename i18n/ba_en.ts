@@ -61032,7 +61032,7 @@ Oakfield</translation>
 <context>
     <name>Turnos</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Turnos.qml" line="+22"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Turnos.qml" line="+25"/>
         <source>Si atendés por número, agregá desde dónde se llama: la caja, un consultorio. Si no, dejalo así.</source>
         <translation>If you serve by number, add where people are called from: the till, a room. If not, leave it as it is.</translation>
     </message>
@@ -61048,12 +61048,12 @@ Oakfield</translation>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+36"/>
         <source>Todavía nadie</source>
         <translation>Nobody yet</translation>
     </message>
     <message>
-        <location line="-28"/>
+        <location line="-29"/>
         <source>Más de los turnos</source>
         <translation>More about numbers</translation>
     </message>
@@ -61078,7 +61078,17 @@ Oakfield</translation>
         <translation>Change this spot…</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+22"/>
+        <source>Elegí desde dónde llamás</source>
+        <translation>Choose where you call from</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Todavía nadie en %1</source>
+        <translation>Nobody yet at %1</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Llamar otra vez</source>
         <translation>Call again</translation>
     </message>
