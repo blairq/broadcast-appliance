@@ -27,7 +27,7 @@ constexpr std::int64_t kCuentaTerminoMs = 10 * 60'000; ///< después de esto no 
 
 json vacio() {
     return {{"temas", json::array()}, {"momentos", json::array()}, {"meta", nullptr}, {"vivoDesdeMs", 0}, {"juego", nullptr}, {"colores", nullptr},
-            {"tapados", json::array()}, {"resultados", json::array()}, {"orden", nullptr}, {"cuentaMs", 0}};
+            {"tapados", json::array()}, {"resultados", json::array()}, {"orden", nullptr}, {"cuentaMs", 0}, {"caras", false}};
 }
 
 /// En qué segundo del vivo cae una hora; -1 si no se estaba transmitiendo.
@@ -52,7 +52,7 @@ json momentoNuevo(const json& d, const std::string& titulo, std::int64_t desde, 
     const std::int64_t seg = m.grabaDesdeMs > 0 ? std::max<std::int64_t>(0, (desde - m.grabaDesdeMs) / 1000) : -1;
     const std::int64_t vivo = m.transmiteDesdeMs > 0 ? enElVivo(std::max(desde, m.transmiteDesdeMs), m.transmiteDesdeMs) : -1;
     return {{"id", idNuevo(d["momentos"], "k")}, {"titulo", titulo}, {"ms", m.ahoraMs}, {"desdeSeg", seg}, {"dura", dura},
-            {"vivoSeg", vivo}, {"archivo", m.grabaArchivo}, {"escena", escena}, {"publico", false}};
+            {"vivoSeg", vivo}, {"archivo", m.grabaArchivo}, {"escena", escena}, {"publico", false}, {"caras", logico(d, "caras")}};
 }
 
 /// La marca necesita la mención entera, no los segundos de alrededor de una marca hecha a mano.
@@ -170,6 +170,10 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     if (accion == "pausa" || accion == "repetir" || accion == "microfono") {
         // Las hace la ventana, que sabe qué escena es la de pausa: así se piden con una tecla o el teléfono.
         d["orden"] = {{"que", accion}, {"ms", m.ahoraMs}};
+        return {};
+    }
+    if (accion == "caras") { // el vivo sale con las caras tapadas y la grabación no: los recortes las mostrarían
+        d["caras"] = logico(a, "tapadas");
         return {};
     }
     if (accion == "cuenta") return ponerCuenta(d, a, m);
@@ -296,7 +300,7 @@ json vista(const json& d, const Momento& m) {
                                 {"desdeSeg", k["desdeSeg"]},
                                 {"vivoSeg", k.value("vivoSeg", -1LL)}});
     json marcados = d["momentos"];
-    for (auto& k : marcados) k["cuidado"] = pisaLoTapado(d, k);
+    for (auto& k : marcados) k["cuidado"] = pisaLoTapado(d, k) || logico(k, "caras");
     json privado = chat::privado(d, m);
     // Lo que falta, en segundos: 0 es «ahora» y -1, que no hay cuenta. Al público le va la hora: la página cuenta sola.
     const std::int64_t cuenta = d.value("cuentaMs", 0LL), falta = cuenta - m.ahoraMs;

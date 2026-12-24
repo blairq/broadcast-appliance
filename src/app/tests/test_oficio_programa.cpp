@@ -158,6 +158,12 @@ int main() {
               s("momento", {{"id", ultimo["id"]}, {"camara", {1, 2}}}) && s.v()["privado"]["momentos"].back()["camara"].size() == 4,
           "cada momento sabe dónde estaba la cara");
 
+    // En el vivo las caras salen tapadas y en la grabación no: el recorte se mira antes de publicarlo.
+    s.m.ahoraMs += 60'000;
+    CHECK(s("caras", {{"tapadas", true}}) && s("marcar") && s.v()["privado"]["momentos"].back()["cuidado"] == true && s("caras", {{"tapadas", false}}), "con las caras tapadas");
+    s.m.ahoraMs += 60'000;
+    CHECK(s("marcar") && s.v()["privado"]["momentos"].back()["cuidado"] == false, "y sin tapar, no hace falta");
+
     // La cuenta regresiva: por minutos o hasta una hora, y sigue sola con el reloj.
     CHECK(s.v()["privado"]["cuenta"] == -1 && s.rotulo("cuenta").is_null() && s("cuenta", {{"minutos", 5}}) && s.v()["privado"]["cuenta"] == 300 &&
               s.rotulo("cuenta")["falta"] == "5:00" && s.v()["cuentaMs"] == s.m.ahoraMs + 300'000,
