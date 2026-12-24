@@ -41,6 +41,7 @@
 
 #include <filesystem>
 #include <atomic>
+#include <chrono>
 #include <functional>
 #include <map>
 #include <memory>
@@ -221,6 +222,15 @@ class Configuraciones : public QObject {
         std::uintmax_t total = 0;
         std::uintmax_t grabaciones = 0;
     };
+    /// Lo que lee la interfaz, leído del disco una vez por cambio: recorrer una de estas listas en
+    /// QML pide la propiedad entera en cada paso, y con once eventos la ventana se trababa 12 s.
+    /// Se tira con cada `cambio` y al segundo (lo que cambie sin avisar). Solo en el hilo de la interfaz.
+    struct Leida {
+        QVariantList lista;
+        std::chrono::steady_clock::time_point hasta{};
+    };
+    const QVariantList& leida(Leida& l, json (Configuraciones::*leer)() const) const;
+    mutable Leida lista_, papelera_, plantillas_, plantillasAdmin_;
     mutable std::mutex tamanosM_;
     std::map<std::string, Tamano> tamanos_;
     std::atomic<bool> midiendo_{false};
