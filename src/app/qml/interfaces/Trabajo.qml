@@ -114,7 +114,7 @@ Rectangle {
     readonly property bool teclasDeLaminas: teclasLibres && teclas.length === 0
     Shortcut { sequences: tr.teclas; autoRepeat: false; enabled: tr.teclasLibres && !tr.votando && tr.teclas.length > 0; onActivated: tr.hacerPrincipal() }
     Shortcut { sequences: ["Left", "PgUp"]; autoRepeat: false; enabled: tr.teclasLibres && tr.teclas.length > 0 && !!tr.principal.anterior; onActivated: tr.hacerAnterior() }
-    Shortcut { sequences: ["Right", "PgDown"]; autoRepeat: false; enabled: tr.teclasDeLaminas && tr.faltaLamina; onActivated: if (tr.tomarToque()) tr.pasarLamina(1) }
+    Shortcut { sequences: ["Right", "PgDown", "Space"]; autoRepeat: false; enabled: tr.teclasDeLaminas && tr.faltaLamina; onActivated: if (tr.tomarToque()) tr.pasarLamina(1) }
     Shortcut { sequences: ["Left", "PgUp"]; autoRepeat: false; enabled: tr.teclasDeLaminas && tr.hayAnterior; onActivated: if (tr.tomarToque()) tr.pasarLamina(-1) }
     function pedir() {
         if (agente.porElegir) { irInicio(); return } // ahí se elige con qué anda

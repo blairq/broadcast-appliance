@@ -1,6 +1,50 @@
 {
  "atajos": [
   {
+   "tecla": "Ctrl+Shift+F1",
+   "accion": "cortar:Charla",
+   "escena": "Charla",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F2",
+   "accion": "cortar:Solo cámara",
+   "escena": "Solo cámara",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F3",
+   "accion": "cortar:Mirando algo",
+   "escena": "Mirando algo",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F4",
+   "accion": "cortar:Con invitado",
+   "escena": "Con invitado",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F5",
+   "accion": "oficio_repetir",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F6",
+   "accion": "oficio_microfono",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F7",
+   "accion": "oficio_pausa",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F8",
+   "accion": "oficio_marcar",
+   "global": true
+  },
+  {
    "tecla": "Ctrl+Shift+F9",
    "accion": "ftb",
    "global": true
@@ -8,11 +52,6 @@
   {
    "tecla": "Ctrl+Shift+F10",
    "accion": "ftb_sacar",
-   "global": true
-  },
-  {
-   "tecla": "Ctrl+Shift+F8",
-   "accion": "oficio_marcar",
    "global": true
   }
  ]

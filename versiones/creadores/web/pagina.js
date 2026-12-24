@@ -4,6 +4,7 @@
 (function () {
   const { h, t, llenar, dia, mayuscula, hoy, ficha, alCalendario, reloj, compartir } = Oficio;
   const limpio = (s) => String(s || "").replace(/[‹›]/g, "");
+  const PLATAFORMA = { youtube: "YouTube", twitch: "Twitch", facebook: "Facebook" };
   const enVivo = (e) => e.estado === "en_vivo" || e.estado === "pausa";
 
   /// 4325 → «1:12:05», como lo escribe YouTube.
@@ -64,12 +65,12 @@
     const cierra = falta && h("p.queda", t("Cierra en") + " ", reloj(j.hastaMs, "0:00"));
     if (j.tipo === "sorteo") return [
       h("p.ceja", t("Sorteo")), h("p.meta-titulo", limpio(j.titulo)),
-      j.ganador ? [h("p.tema-ahora", limpio(j.ganador)), h("p.nota", llenar(t("Ganó entre %1 anotados"), j.total))]
+      j.ganador ? [h("p.tema-ahora", limpio(j.ganador)), h("p.nota", [PLATAFORMA[j.fuente], llenar(t("Ganó entre %1 anotados"), j.total)].filter(Boolean).join(" · "))]
         : abierto ? [h("p.nota", t("Para participar, escribí en el chat:")), h("p.tema-ahora", limpio(j.palabra)), h("p.nota", llenar(t("Anotados: %1"), j.total)), cierra]
         : h("p.nota", llenar(t("Anotados: %1"), j.total) + ". " + t("Ya no se anota nadie más.")),
     ];
     return [
-      h("p.ceja", abierto ? t("Votación abierta") : t("Así votaron")), h("p.meta-titulo", limpio(j.titulo)),
+      h("p.ceja", abierto ? t("Votación abierta") : j.empate ? t("Empataron") : t("Así votaron")), h("p.meta-titulo", limpio(j.titulo)),
       h("ol.votos", (j.opciones || []).map((o) => h("li" + (!abierto && o.gana ? ".gana" : ""),
         h("span.barra-voto", { estilo: { width: o.parte + "%" }, "aria-hidden": "true" }), h("span.que", limpio(o.titulo)), h("b.num", o.parte + "%")))),
       h("p.nota", abierto ? t("Votá escribiendo el número en el chat del video.") : llenar(t("Votos: %1"), j.total)), cierra,

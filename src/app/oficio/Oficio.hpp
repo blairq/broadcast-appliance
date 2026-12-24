@@ -48,6 +48,7 @@ struct Momento {
     std::int64_t ahoraMs = 0;          ///< reloj de pared
     std::int64_t grabaDesdeMs = 0;     ///< cuándo empezó la grabación; 0 = no se graba
     std::int64_t transmiteDesdeMs = 0; ///< cuándo se salió en vivo; 0 = no se transmite
+    std::int64_t retardoMs = 0;        ///< cuánto más tarde ve esto quien mira el vivo
     std::string grabaArchivo;          ///< el primer tramo de lo que se está grabando (emision/Tramos.hpp), o ""
     std::string escena;                ///< la que está al aire
     std::string dia;                   ///< hoy, «YYYY-MM-DD» (el de la máquina)
