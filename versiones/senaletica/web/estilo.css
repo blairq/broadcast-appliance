@@ -22,7 +22,8 @@ main > section { padding: 40px var(--lado) 10px; }
 .valor { text-align: right; white-space: nowrap; font-weight: 700; }
 .valor s { display: block; font-weight: 400; font-size: 16px; color: var(--t2); }
 .destacado .valor { background: var(--a); color: var(--sa); border-radius: 6px; padding: 2px 10px; }
-.agotado.destacado .valor { background: none; }
+.destacado .valor s { color: inherit; }
+.agotado.destacado .valor { background: none; color: var(--t2); }
 .agotado b { text-decoration: line-through; font-weight: 400; }
 .agotado .valor { font-weight: 400; color: var(--t2); }
 .vacia { padding: 30px var(--lado); }
