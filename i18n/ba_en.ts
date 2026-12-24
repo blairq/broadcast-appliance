@@ -21421,7 +21421,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>GenteReunion</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/GenteReunion.qml" line="+31"/>
+        <location filename="../src/app/qml/interfaces/trabajo/GenteReunion.qml" line="+52"/>
         <source>Lo que se dice queda escrito en la carpeta de la reunión.</source>
         <translation>What is said is being saved in the meeting&apos;s folder.</translation>
     </message>
@@ -21436,12 +21436,28 @@ Turn it on from the Log.</translation>
         <translation>%1 asks to speak</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-9"/>
         <source>Ya habló</source>
         <translation>Done speaking</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+0"/>
+        <source>Habla %1</source>
+        <translation>%1 is speaking</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Dársela</source>
+        <translation>Give it</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+98"/>
+        <source>Darle la palabra a %1</source>
+        <translation>Give %1 the floor</translation>
+    </message>
+    <message>
+        <location line="-81"/>
         <source>Va a ver en el tablero quién hace qué.</source>
         <translation>They will see who does what on the board.</translation>
     </message>
@@ -21521,7 +21537,12 @@ Turn it on from the Log.</translation>
         <translation>Copy the link</translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+33"/>
+        <source>%1 ya habló</source>
+        <translation>%1 is done speaking</translation>
+    </message>
+    <message>
+        <location line="+39"/>
         <source>Se cortó, está volviendo</source>
         <translation>Dropped out, coming back</translation>
     </message>
@@ -75796,7 +75817,7 @@ Data (from %2): %3</translation>
         <translation>the room screen</translation>
     </message>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4103"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4109"/>
         <source>«%1» tiene que ser una de estas: %2.</source>
         <translation>&quot;%1&quot; has to be one of these: %2.</translation>
     </message>
@@ -129308,7 +129329,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/board</name>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4098"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4104"/>
         <source>Este enlace no trae la clave del tablero. Escaneá el QR desde la consola del operador.</source>
         <translation>This link doesn&apos;t include the board key. Scan the QR from the operator console.</translation>
     </message>
@@ -130051,12 +130072,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Open the page from the app&apos;s QR (Services → Control) to pair it.</translation>
     </message>
     <message>
-        <location line="+3116"/>
+        <location line="+3122"/>
         <source>se cortó la conexión</source>
         <translation>connection lost</translation>
     </message>
     <message>
-        <location line="-3122"/>
+        <location line="-3128"/>
         <source>Conectado</source>
         <translation>Connected</translation>
     </message>
@@ -131061,7 +131082,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2496"/>
+        <location line="+2502"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -132789,7 +132810,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-3184"/>
+        <location line="-3190"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -133771,7 +133792,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Live on %1</translation>
     </message>
     <message>
-        <location line="+1204"/>
+        <location line="+1210"/>
         <source>Donde estás: %1</source>
         <translation>Where you are: %1</translation>
     </message>
@@ -133922,7 +133943,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The graduates</translation>
     </message>
     <message>
-        <location line="-1184"/>
+        <location line="-1190"/>
         <source>La página va adelantada al video.</source>
         <translation>This page is ahead of the video.</translation>
     </message>
@@ -133942,7 +133963,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>I am there in person: do not wait</translation>
     </message>
     <message>
-        <location line="+1124"/>
+        <location line="+1130"/>
         <source>(n.º %1)</source>
         <translation>(no. %1)</translation>
     </message>
@@ -135862,12 +135883,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Class documents</translation>
     </message>
     <message>
-        <location line="-1938"/>
+        <location line="-1944"/>
         <source>Tratado</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+1948"/>
+        <location line="+1954"/>
         <source>En total, %1.</source>
         <translation>%1 in total.</translation>
     </message>
@@ -136062,7 +136083,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-2282"/>
+        <location line="-2288"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
@@ -136703,8 +136724,23 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
+        <source>Tenés la palabra.</source>
+        <translation>You have the floor.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>¡Estás al aire!</source>
         <translation>You&apos;re on air!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tenés la palabra</source>
+        <translation>You have the floor</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Te ven y te escuchan todos los de la sala.</source>
+        <translation>Everyone in the room can see and hear you.</translation>
     </message>
     <message>
         <location line="+2"/>
