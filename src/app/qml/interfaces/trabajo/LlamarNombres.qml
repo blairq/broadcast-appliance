@@ -115,6 +115,15 @@ Bloque {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         contentHeight: todo.implicitHeight
+        /// En una pantalla chica, quien sigue no queda debajo de los botones: la hoja baja hasta verlo entero.
+        /// Si hay un aviso rojo, manda el aviso, que está arriba.
+        function verSigue() { Qt.callLater(() => {
+            if (!tarjetaSigue.visible || raiz.peligro || (raiz.v.ensayo === true && (raiz.grabando || raiz.transmitiendo))) return
+            const fin = tarjetaSigue.y + tarjetaSigue.height
+            if (fin > contentY + height) contentY = Math.max(0, Math.min(tarjetaSigue.y, fin - height))
+        }) }
+        onHeightChanged: verSigue()
+        Connections { target: raiz; function onSigueChanged() { hoja.verSigue() } }
         ScrollBar.vertical: ScrollBar { policy: hoja.contentHeight > hoja.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
         ColumnLayout {
             id: todo
@@ -202,7 +211,8 @@ Bloque {
                 GlassButton { text: qsTr("Corregir"); Accessible.name: qsTr("Corregir este nombre")
                               onClicked: { correccion.de = raiz.actual.id; correccion.text = raiz.actual.nombre; correccion.forceActiveFocus(); correccion.selectAll() } }
                 GlassButton { visible: !!raiz.actual && raiz.actual.seLlama === true; text: qsTr("No subió"); onClicked: raiz.hacer("ausente") }
-                GlassButton { text: qsTr("Sacar el nombre"); onClicked: raiz.hacer("ocultar") }
+                // Angosta, en una sola fila: así queda lugar para quien sigue.
+                GlassButton { text: raiz.width < 320 ? qsTr("Sacar") : qsTr("Sacar el nombre"); Accessible.name: qsTr("Sacar el nombre"); onClicked: raiz.hacer("ocultar") }
             }
             TextField {
                 id: correccion
@@ -223,7 +233,8 @@ Bloque {
                 text: qsTr("ENTER lo cambia en pantalla. ESC lo deja como está.")
                 color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
             }
-            Alguien { visible: !!raiz.sigue; p: raiz.sigue; arriba: raiz.v.van > 0 || raiz.actual ? qsTr("Sigue") : qsTr("Empieza por") }
+            Alguien { id: tarjetaSigue; visible: !!raiz.sigue; p: raiz.sigue; arriba: raiz.v.van > 0 || raiz.actual ? qsTr("Sigue") : qsTr("Empieza por")
+                      onYChanged: hoja.verSigue(); onHeightChanged: hoja.verSigue() }
             // La fila muestra nombres de chicos: si la miran más de los que tendrían, el enlace se pasó.
             Text {
                 visible: raiz.telefonos > 0
