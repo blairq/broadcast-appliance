@@ -925,6 +925,7 @@ GRAFICOS_DE.update({
     "culto": GRAFICOS_DE["ceremonia"],
     "casamiento": GRAFICOS_DE["ceremonia"],
     "charla-chat": GRAFICOS_DE["streaming-juegos"],
+    "entrevista": GRAFICOS_DE["streaming-juegos"],  # la escena «Pausa» es de OurShow
     "torneo": {
         "marcador": GRAFICOS_DE["deportivo"]["marcador"],
         "posiciones": lista("Posiciones", "La tabla del torneo.", "Posiciones",
