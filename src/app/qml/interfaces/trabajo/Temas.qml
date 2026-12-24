@@ -79,6 +79,8 @@ Bloque {
         id: lista
         visible: raiz.temas.length > 0
         Layout.fillWidth: true; Layout.fillHeight: true
+        // En la reunión, los primeros cuatro o cinco se ven enteros: el lugar sale de «A distancia», que lo deja libre.
+        Layout.preferredHeight: raiz.editar ? -1 : Math.min(270, contentHeight)
         clip: true
         spacing: 8
         boundsBehavior: Flickable.StopAtBounds

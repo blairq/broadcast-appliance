@@ -181,6 +181,8 @@ class AsambleaViewModel : public QObject {
 
     /// Los oradores remotos con el tiempo que hablaron (de la sala): [{nombre, segundos}].
     nlohmann::json remotosPalabra() const;
+    /// Quién tiene la palabra, para el rótulo, la página y el bus: {} en sesión reservada y levantada.
+    nlohmann::json oradorPublico() const;
     /// Lo de la asamblea para la página web del evento: {oradores, ordenDelDia, quorum,
     /// asamblea}; cada cosa solo si hay algo (la página no muestra lo que no viene).
     nlohmann::json paraLaWeb() const;

@@ -101,6 +101,8 @@ PadronViewModel::PadronViewModel(EventoAbierto& abierto, ConferenceViewModel* sa
             }
         });
         connect(&sala_->client(), &ConferenceClient::inscripcionEvento, this, &PadronViewModel::recogerInscripciones);
+        connect(this, &PadronViewModel::padronChanged, this, [this]() { publicarCodigos(false); });
+        sala_->client().registrarRepublicador("padron", this, [this]() { publicarCodigos(true); });
     }
 }
 
@@ -244,6 +246,15 @@ void PadronViewModel::recogerAcreditaciones() {
                             .arg(desconocidos.join(", ")),
                         "warn");
     });
+}
+
+void PadronViewModel::publicarCodigos(bool aunqueNoCambien) {
+    std::vector<std::string> codigos;
+    for (const evento::Asistente& a : padron_.gente())
+        if (!a.codigo.empty()) codigos.push_back(a.codigo);
+    if (codigos == codigosDichos_ && !aunqueNoCambien) return;
+    codigosDichos_ = std::move(codigos);
+    sala_->control().codigosConocidos(codigosDichos_);
 }
 
 void PadronViewModel::recogerInscripciones() {

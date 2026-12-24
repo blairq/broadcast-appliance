@@ -1279,6 +1279,7 @@
       "laminas",
       "linea",
       "medios",
+      "microfonos",
       "oficio",
       "operador",
       "oradores",
@@ -20851,7 +20852,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpSalidasTools.cpp",
-        "linea": 245
+        "linea": 250
       },
       "roles": [
         "asistente"
@@ -22848,7 +22849,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 66
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "microfonos_conectar",
@@ -22889,7 +22892,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 44
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "microfonos_estado",
@@ -22913,7 +22918,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 32
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "microfonos_palabra",
@@ -22954,7 +22961,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 126
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "cambia quién tiene la palabra: su nombre y su cámara salen en pantalla"
@@ -22991,7 +23000,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 108
       },
-      "roles": []
+      "roles": [
+        "asistente"
+      ]
     },
     {
       "nombre": "microfonos_seguir",
@@ -23030,7 +23041,9 @@
         "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
         "linea": 92
       },
-      "roles": [],
+      "roles": [
+        "asistente"
+      ],
       "aire": {
         "cuando": "siempre",
         "por_que": "hace que un micrófono que se abre en la sala cambie la cámara y el nombre que se ven"
@@ -31443,7 +31456,7 @@
       "nombre": "ocultar_rostros",
       "titulo": "Tapar las caras en lo que se transmite",
       "categoria": "salidas",
-      "descripcion": "Tapa todas las caras en lo que se transmite, por todas las salidas a la vez (YouTube, Twitch, la vertical): para cuando hay chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.",
+      "descripcion": "Tapa las caras en lo que se transmite, por todas las salidas a la vez (YouTube, Twitch, la vertical): para cuando hay chicos o gente que no dio permiso. Se analiza en esta computadora. `modo`: «tapar»; «listo» (no tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -31459,6 +31472,19 @@
             "type": "boolean"
           },
           "ver": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "quienes": {
+            "type": "string",
+            "enum": [
+              "todos",
+              "chicos"
+            ]
+          },
+          "personas": {
             "type": "array",
             "items": {
               "type": "string"

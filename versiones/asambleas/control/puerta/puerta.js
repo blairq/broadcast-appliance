@@ -34,6 +34,7 @@
       if (navigator.vibrate) navigator.vibrate(20);
       if (accion === "llego") codigo = (((r && r.vista && r.vista.privado || {}).miembros || []).find((m) => m.id === args.id) || {}).codigo || "";
       poner(r && r.vista ? r : await BA.control.llamar("oficio", { accion: "ver" }));
+      if (((datos || {}).privado || {}).pedido) BA.control.avisar(t("Quedó pedido: lo confirma alguien en la computadora."));
       return "";
     } catch (e) { return e.message; }
   }
@@ -88,7 +89,6 @@
       p.push(boton(t("Llegó"), () => llego(m), "si"), boton(t("Está a distancia"), () => llego(m, "remoto")));
       p.push(m.apoderado ? boton(t("Quitar el poder"), enHoja("poder", { id: m.id, a: "" })) : boton(t("Dar su poder a…"), () => hojaPoder(m)));
     } else {
-      if (m.puedeVotar || m.representa > 0) p.push(boton(t("Ver su código de nuevo"), () => llego(m), "si"));
       p.push(boton(t("Se fue"), () => abrir(llenar(t("¿%1 se fue?"), m.nombre), el("p", "tenue", t("Deja de contar para el quórum.")), boton(t("Sí, se fue"), enHoja("se_fue", { id: m.id }), "si"))), boton(t("No llegó: lo marqué por error"), enHoja("se_fue", { id: m.id, error: true })));
     }
     p.push(boton(m.debe ? t("Marcar que pagó") : t("Marcar que debe"), enHoja("corregir", { id: m.id, debe: !m.debe })));
@@ -145,7 +145,7 @@
     const fila = el("div", "fila");
     fila.append(boton(t("No era esta persona"), async () => { if (await tocar("se_fue", { id: m.id, error: true })) { llegado = ""; pintar(true); } }),
       boton(t("Listo"), () => { llegado = ""; pintar(true); buscador.focus(); }, "si"));
-    c.replaceChildren(el("p", "nombre", m.nombre), el("p", "codigo", s.length ? codigo : ""), el("p", "", dice), fila);
+    c.replaceChildren(el("p", "nombre", m.nombre), codigo || !s.length ? el("p", "codigo", s.length ? codigo : "") : el("p", "", t("Su código ya se mostró una vez. Pedilo en la computadora.")), el("p", "", dice), fila);
   }
   function pintar(forzado) {
     if (!datos || !datos.privado) return;

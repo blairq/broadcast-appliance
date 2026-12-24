@@ -29,9 +29,17 @@ Rectangle {
     implicitHeight: compact ? 30 : 38
     implicitWidth: row.implicitWidth + aire
     radius: Theme.redondeo(height / 2)
-    color: !enabled ? Theme.velo(0.05) : active ? activeColor : (ma.containsMouse ? Theme.velo(0.14) : Theme.velo(0.07))
+    color: !enabled ? Theme.velo(0.05) : active ? activeColor : Theme.velo(0.07)
     border.color: !enabled ? Theme.velo(0.1) : active ? Qt.lighter(activeColor, 1.3) : Theme.velo(0.14)
-    Behavior on color { ColorAnimation { duration: 140 } }
+    // Solo el mouse encima cambia de a poco: al elegirlo, fondo y letra cambian juntos, o por un instante es
+    // letra negra sobre negro.
+    Rectangle {
+        anchors.fill: parent
+        radius: parent.radius
+        color: Theme.velo(0.07)
+        opacity: btn.enabled && !btn.active && ma.containsMouse ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 140 } }
+    }
     // Deshabilitado tiene que VERSE: si no, «Siguiente ▶» naranja sin nadie en la lista parece que anda y no hace
     // nada. Y se tiene que LEER: pierde el color y la letra queda tenue, sin transparentar todo.
     readonly property color letraColor: !enabled ? Theme.textDim : active ? Theme.sobre(activeColor) : Theme.text

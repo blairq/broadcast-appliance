@@ -90,6 +90,8 @@ std::string editar(Lista& l, const std::string& id, const nlohmann::json& cambio
 ///   modo       "apagado" | "listo" (mira, pero no tapa: se puede tapar al instante) | "tapar"
 ///   grabacion  true: la grabación y la repetición también salen tapadas (false: quedan limpias)
 ///   ver        [fuentes] que no se tapan (la cámara de quien da la clase)
+///   quienes    "todos" | "chicos" (los adultos se ven; se equivoca seguido: OCULTAR-ROSTROS.md)
+///   personas   [ids de Personas] que no se tapan cuando se las reconoce sin dudas
 ///   estilo     "pixelar" | "color", con `color` "#RRGGBB"
 ///   detalle    1 | 2 (2: también busca caras lejanas; cuesta unas cuatro veces más)
 /// Lo que falte o esté mal en `cambios` queda como en `antes`; `error` dice qué está mal.

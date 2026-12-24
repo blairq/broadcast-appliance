@@ -464,7 +464,7 @@ void Presidencia::avisarPunto(const json& p) {
     if (p_.ordenDia) {
         json prox = json::array();
         for (const auto& x : p_.ordenDia->puntos())
-            if (x.value("estado", std::string()) == "pendiente" && prox.size() < 5)
+            if (x.value("estado", std::string()) == "pendiente" && !x.value("oculto", false) && prox.size() < 5)
                 prox.push_back(std::to_string(x.value("n", 0)) + ". " + x.value("titulo", std::string()));
         p_.sesion.setProximos(prox);
     }

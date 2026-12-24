@@ -110,6 +110,10 @@ bool ServicioEmision::startRecording(const std::string& salida, AlResultado list
         AppRuntime::errorDelHilo() = ba::i18n::llenar(ba::i18n::traducir("salidas", "no hay una salida «%1»"), {salida});
         return false;
     }
+    if (std::string no = rt_.reglasAire().noGraba(pedidos_.grabaAlgo()); !no.empty()) {
+        AppRuntime::errorDelHilo() = std::move(no);
+        return false;
+    }
     const bool porOmision = id == salidas::kPorOmision;
     std::error_code ec;
     const AjustesAire a = ajustesAire();
@@ -148,6 +152,10 @@ bool ServicioEmision::startRecording(const std::string& salida, AlResultado list
 }
 
 bool ServicioEmision::startSourceRecording(const std::string& source) {
+    if (std::string no = rt_.reglasAire().noGrabaAparte(pedidos_.grabaAlgo()); !no.empty()) {
+        AppRuntime::errorDelHilo() = std::move(no);
+        return false;
+    }
     std::error_code ec;
     // Las individuales van a su propia carpeta: en Recordings/ ya estan las del
     // programa, y mezclar veinte archivos de entradas con las del evento hace
@@ -472,6 +480,9 @@ std::string ServicioEmision::ponerReplay(int segundos, const std::string& salida
     const std::string id = rt_.motorPropio().idDeSalida(salida);
     if (id.empty()) return ba::i18n::llenar(ba::i18n::traducir("salidas", "no hay una salida «%1»"), {salida});
     segundos = std::clamp(segundos, 0, 600);
+    // Guarda los últimos minutos aunque nadie grabe: con la sesión reservada, tampoco.
+    if (segundos > 0)
+        if (std::string no = rt_.reglasAire().noGraba(true); !no.empty()) return no;
     if (id == salidas::kPorOmision) {
         rt_.cfg_.replaySegundos = segundos;
         rt_.save();
@@ -490,6 +501,7 @@ void ServicioEmision::detenerSenalLimpia(const std::string& salida) {
 }
 
 std::string ServicioEmision::iniciarSenalLimpia(const std::string& destino, const std::string& salida) {
+    if (std::string no = rt_.reglasAire().noLimpia(!destino.empty(), pedidos_.transmiteAlgo(), pedidos_.grabaAlgo()); !no.empty()) return no;
     std::string url, clave, dir;
     if (!destino.empty()) {
         for (const auto& d : leerDestinos())
@@ -526,7 +538,7 @@ std::string ServicioEmision::borrarDestino(const std::string& id) {
 
 std::string ServicioEmision::faltaParaSalir() const {
     // Con algo ya saliendo, alguien ya lo confirmó: sumar un destino no vuelve a preguntar.
-    return pedidos_.transmiteAlgo() ? std::string() : rt_.reglasAire().faltaParaSalir();
+    return rt_.reglasAire().noTransmite(pedidos_.transmiteAlgo());
 }
 
 std::string ServicioEmision::iniciarDestino(const std::string& id) {

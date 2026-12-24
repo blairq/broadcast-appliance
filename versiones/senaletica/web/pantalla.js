@@ -5,7 +5,6 @@
   const C = window.Cartelera;
   const q = new URLSearchParams(location.search);
   const yo = q.get("p") || "";
-  const GUARDADO = "cartelera:" + yo;
   // &cartel=<lista>&hoja=1&de=2: esa lista quieta, con la letra más grande que entre, para guardarla como imagen
   // (plugin «cartel-emergencia»). Con &tema= se elige el tema.
   const cartelDe = q.get("cartel") || "";
@@ -13,6 +12,9 @@
   // La clave de la dirección que manda el programa: con ella llegan los precios programados, y la tele los cambia sola
   // aunque el programa esté cortado. Sin ella (cualquiera que abra la página) no se ven antes de hora.
   const clave = (/[#&]k=([0-9a-f]+)/i.exec(location.hash) || [])[1] || "";
+  // &l=<lugar>: de qué lugar es esta tele. Sin eso, del primero que contestó.
+  const mio = q.get("l") || "";
+  const GUARDADO = "cartelera:" + yo + (mio && ":" + mio);
   const PREGUNTA_MS = 2000, SEGUNDOS = 12, CORTE_MS = 20000, CORTE_LARGO_MS = 10 * 60000;
   const $ = (id) => document.getElementById(id);
   const t = (s) => (window.BAi18n ? window.BAi18n.t(s) : s);
@@ -26,6 +28,7 @@
 
   let estado = null;    // lo último que se supo: {nombre, huso, idioma, tema, datos}
   let desfase = 0;      // reloj del local − reloj del televisor (los televisores suelen estar corridos)
+  let ajeno = false;    // el programa tiene abierto otro lugar
   let ultimaVez = 0;    // cuándo contestó el local por última vez
   let hoja = 0, hojaDesde = 0, firma = "", llamado = null;
   const ahora = () => Date.now() + desfase;
@@ -48,9 +51,11 @@
       const e = r.ok ? await r.json() : null;
       if (e) {
         if (e.ahoraMs) desfase = e.ahoraMs - Date.now();
-        // Mientras el programa arranca, o con otro lugar abierto, contesta sin estos datos: vale lo guardado, y es
-        // un corte como cualquiera, porque un cambio de precio no llega.
-        if (e.activo && e.oficio && e.oficio.tipo === "cartelera") {
+        // Mientras el programa arranca contesta sin estos datos, y con otro lugar abierto, con los de ese otro: vale lo
+        // guardado, y es un corte como cualquiera, porque un cambio de precio no llega.
+        const deQuien = mio || (estado && estado.datos.lugar) || "", esCartelera = e.activo && e.oficio && e.oficio.tipo === "cartelera";
+        ajeno = !!esCartelera && !deMuestra && !!deQuien && e.oficio.datos.lugar !== deQuien;
+        if (esCartelera && !ajeno) {
           if (e.parteConClave && clave) {
             const c = await fetch("/api/v1/evento/reservado", { cache: "no-store", signal: corta.signal, headers: { "X-BA-Pagina": clave } });
             if (c.ok) e.oficio = (await c.json()).oficio || e.oficio;
@@ -199,6 +204,8 @@
     return { clave: "i" + letraDelCartel + JSON.stringify(h), arma: () => hojaDeLista(h, ms) };
   }
 
+  /// Con un corte largo el último turno ya no es el que se llama: leerlo confunde más que no ver ninguno.
+  const turnoViejo = () => Date.now() - ultimaVez > CORTE_LARGO_MS;
   /// Todo lo que va rotando en esta tele, ahora: [{clave, arma()}]. Nunca vacío.
   function loQueToca(ms) {
     if (cartelDe) return [hojaDeCartel(ms)];
@@ -211,8 +218,9 @@
       if (hojaV) return [hojaV];
     } else video = null;
     if (p.muestra === "turnos") {
-      if (d.turno && d.turno.numero) return [{ clave: "t" + JSON.stringify([d.turno.numero, d.turno.puesto, d.turno.ultimos]), arma: () => hojaDeTurno(d.turno) }];
+      if (d.turno && d.turno.numero && !turnoViejo()) return [{ clave: "t" + JSON.stringify([d.turno.numero, d.turno.puesto, d.turno.ultimos]), arma: () => hojaDeTurno(d.turno) }];
       const espera = deAvisos(avisos);
+      if (turnoViejo()) espera.unshift({ clave: "tv", arma: () => cartel(estado.nombre || "", t("Por ahora, los turnos se llaman en persona")) });
       return espera.length ? espera : [{ clave: "te", arma: () => cartel(estado.nombre || "", t("Enseguida llamamos el próximo turno")) }];
     }
     const listas = C.listasDe(d, p), ahoraVan = p.muestra === "avisos" ? [] : listas.filter((l) => C.enFecha(l, ms) && C.vigente(l.horario, r));
@@ -241,7 +249,7 @@
     const ms = ahora();
     // Un tropiezo de la red no se muestra; uno largo se lee desde el mostrador.
     const corte = Date.now() - ultimaVez, sin = corte > CORTE_MS;
-    $("corte").hidden = !sin || !!cartelDe;
+    $("corte").hidden = !sin || !!cartelDe || !estado;
     $("corte").className = corte > CORTE_LARGO_MS ? "mucho" : "";
     if (!estado) {
       if (firma !== "nada") { firma = "nada"; $("hoja").replaceChildren(cartel(t("Conectando con el local…"))); }
@@ -316,14 +324,15 @@
   function animar(e) { if (e) { e.classList.remove("suena"); void e.offsetWidth; e.classList.add("suena"); } }
   /// En una tele de precios, el número que se llama va en una franja arriba.
   function franja(p, x) {
-    const va = !!(p && p.turno && p.muestra !== "turnos" && x && x.numero);
+    const va = !!(p && p.turno && p.muestra !== "turnos" && x && x.numero && !turnoViejo());
     $("franja").hidden = !va;
     if (va) $("franja").replaceChildren(el("span", "", t("Turno")), el("b", "", x.numero), el("span", "", x.puesto || ""));
   }
   let probado = null;
   function turnoNuevo(p) {
     const x = estado.datos.turno, clave = x && x.numero ? x.numero + "|" + x.puesto + "|" + (x.llamadoMs || 0) : "";
-    if ($("franja").dataset.de !== clave + (p && p.turno)) { franja(p, x); $("franja").dataset.de = clave + (p && p.turno); }
+    const de = clave + (p && p.turno) + turnoViejo();
+    if ($("franja").dataset.de !== de) { franja(p, x); $("franja").dataset.de = de; }
     document.body.classList.toggle("de-turnos", !!p && p.muestra === "turnos");
     if (!suena(p)) { $("sonido").hidden = true; return; }
     if (audio === null) preparaSonido();
@@ -353,7 +362,7 @@
       extra: { p: yo },
       que: () => {
         const p = estado && C.pantalla(estado.datos, yo);
-        return [(p && p.nombre) || "OurSigns", (p && p.id) || yo, deMuestra ? "prueba" : estado && !p ? "quitada" : sonido(p) || "ok"].join(" · ");
+        return [(p && p.nombre) || "OurSigns", (p && p.id) || yo, deMuestra ? "prueba" : ajeno || (estado && !p) ? "quitada" : sonido(p) || "ok"].join(" · ");
       },
       onMostrar: (url) => { location.href = url; },
     });

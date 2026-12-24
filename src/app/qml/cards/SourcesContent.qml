@@ -26,7 +26,20 @@ Item {
     // Cuál es, lo dice su fila (el rol `name`); mostrarla u ocultarla lo decide el modelo.
     function alternar() {
         const fila = tarjeta.elegido >= 0 ? capas.itemAtIndex(tarjeta.elegido) : null
-        if (fila) Studio.sources.alternarVisible(fila.name)
+        if (fila) mostrar(fila.name, !fila.shown)
+    }
+    /// Lo que tapa una parte de la imagen («Tapado», trabajo/Tapar.qml): esconderlo la deja a la vista.
+    function esTapado(nombre) { return [qsTr("Tapado"), "Tapado", "Covered"].some(n => nombre.startsWith(n)) }
+    function mostrar(nombre, si) {
+        const conf = Studio.conference, aire = Studio.aire
+        const loVen = aire.recording || aire.transmitiendo || (!!conf && conf.maxGuests - conf.slotsFree > 0)
+        if (si || !loVen || !esTapado(nombre)) { Studio.sources.setVisible(nombre, si); return }
+        ApplicationWindow.window.confirm({
+            title: qsTr("¿Destapar esa parte de la imagen?"),
+            text: aire.recording ? qsTr("Se está grabando: lo que se destape queda en la grabación.") : qsTr("Los que están mirando lo van a ver enseguida."),
+            accept: qsTr("Destapar"), reject: qsTr("Cancelar"),
+            action: () => Studio.sources.setVisible(nombre, false)
+        })
     }
 
     Keys.onPressed: (e) => {
@@ -71,7 +84,7 @@ Item {
                         Text { text: name; color: shown ? Theme.text : Theme.textFaint; elide: Text.ElideRight; Layout.fillWidth: true; font.pixelSize: 12 }
                         Text { text: typeName; color: Theme.textFaint; elide: Text.ElideRight; Layout.fillWidth: true; font.pixelSize: 9 }
                     }
-                    Toggle { checked: shown; onToggled: (wanted) => Studio.sources.setVisible(name, wanted) }
+                    Toggle { checked: shown; onToggled: (wanted) => tarjeta.mostrar(name, wanted) }
                 }
             }
         }

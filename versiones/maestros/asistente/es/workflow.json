@@ -119,7 +119,7 @@
           ],
           "pantalla": "Asistencia",
           "que": "La dirección confirma qué familias autorizaron la imagen de sus hijos y si la clase se puede grabar o transmitir. Al que no se puede mostrar, el docente lo marca en la lista: si pide la palabra desde su casa, sale solo su voz. En el aula, la cámara toma al docente y al pizarrón.",
-          "toca": "En el alumno, «⋯» y «No mostrarlo: solo su voz». Si la clase se va a transmitir, además «Las familias autorizaron que esta clase salga en vivo», en «Si transmitís».",
+          "toca": "En el alumno, «⋯» y «No mostrarlo: solo su voz». Para grabar, «Las familias saben que la clase se graba», en «Si transmitís»; si se va a transmitir, «Las familias autorizaron que esta clase salga en vivo».",
           "resultado": "El docente sabe a quién no puede mostrar y el programa se acuerda por él.",
           "comprueba": "En la lista, el alumno dice «no se muestra». La dirección lo dejó por escrito: el programa guarda lo que marcás, no el permiso."
         },

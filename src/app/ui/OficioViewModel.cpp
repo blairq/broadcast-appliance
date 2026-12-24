@@ -166,11 +166,11 @@ QString OficioViewModel::hacer(const QString& accion, const QVariantMap& datos) 
     return QString::fromStdString(aplicar(accion.toStdString(), deMapa(datos)));
 }
 
-std::string OficioViewModel::aplicar(const std::string& accion, const json& datos, bool deAfuera) {
+std::string OficioViewModel::aplicar(const std::string& accion, const json& datos, bool deAfuera, bool porTelefono) {
     if (!mesa_) return tr("Eso no se maneja desde acá.").toStdString();
     const json antes = mesa_->datos();
     oficio::Momento m = momento();
-    m.deAfuera = deAfuera;
+    m.deAfuera = deAfuera, m.porTelefono = porTelefono;
     const std::string e = mesa_->hacer(accion, datos, m);
     if (!e.empty() || antes == mesa_->datos()) return e;
     guardar();
@@ -223,7 +223,9 @@ void OficioViewModel::aplicarRotulos() {
     const QVariantList fuentes = p_.rotulador != nullptr ? p_.rotulador->fuentes() : QVariantList{};
     QString aviso;
     // Al abrir el programa, lo que está al aire y el atril quedan como estaban, salvo que lo pida.
-    if (const std::string escena = escena_.tomar(rotulos_, momento().escena, !arranco_); !escena.empty() && p_.escena)
+    const std::string alAire = momento().escena;
+    if (const std::string escena = escena_.tomar(rotulos_, alAire, !arranco_, !p_.seVeGente || p_.seVeGente(alAire));
+        !escena.empty() && p_.escena && (!p_.hayEscena || p_.hayEscena(escena)))
         p_.escena(escena);
     std::set<qulonglong> suyas; // las fuentes que llena ahora
     for (const json& r : rotulos_) {

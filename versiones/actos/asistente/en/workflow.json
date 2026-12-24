@@ -112,7 +112,7 @@
           "que": "Mark anyone who did not agree to be filmed, and decide how to count those who did not answer. Choose the wide scene for that moment and how many seconds they take to leave the stage. Also decide whether names show on the families' page (by default, they do not) and on the mural. If you stream, decide whether every face is covered while they go up.",
           "toca": "The name and \"Image permission\": \"No\". In \"Options\", the scene for anyone without image permission, how to count those not known, \"While they go up, cover every face on the stream\", and which names are shown.",
           "resultado": "The wide shot comes up by itself when they go up, and their name is not on the page.",
-          "comprueba": "\"No image permission\" shows the same number as the missing consent forms, and there is no red box above the list.",
+          "comprueba": "\"No image permission\" shows the same number as the missing consent forms, and there is no red box above the list. If the spreadsheet has no permission column, the box says how many are not known: until you choose, they are shown close up.",
           "falta": "Covering faces is chosen before going live, and a distant or side-on face can slip through: the wide scene is still needed. They are not covered in the hall or in the recording."
         },
         {

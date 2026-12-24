@@ -71,6 +71,9 @@ class Quorum : public QObject {
     /// metodo?, desempate? (afirmativo | negativo: el voto de quien preside en un empate), reservada?}
     /// o {csv}: «nombre;voto» por línea (afirmativo|negativo|abstención|ausente). Devuelve el resultado o {error}.
     json cargarOficial(const json& r);
+    /// ¿La sesión está reservada? Lo que se carga entonces queda reservado, venga de donde venga.
+    void setReservada(std::function<bool()> f) { reservada_ = std::move(f); }
+    bool enReserva() const { return reservada_ && reservada_(); }
     json oficiales() const { return oficiales_; }
     /// Los que valen y se pueden mostrar: sin los anulados ni los de una sesión reservada.
     json publicos() const;
@@ -109,6 +112,7 @@ class Quorum : public QObject {
     int miembros() const;
     std::filesystem::path archivoRegla_, archivoOficiales_;
     std::function<int()> presentes_, miembrosDelPadron_;
+    std::function<bool()> reservada_;
     int miembros_ = 0;
     json minimo_ = "mitad_mas_uno";
     std::string mayoria_ = "simple";

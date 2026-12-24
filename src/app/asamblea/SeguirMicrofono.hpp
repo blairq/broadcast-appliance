@@ -94,6 +94,8 @@ class SeguirMicrofono : public QObject {
     std::string corte_ = "armar"; ///< la escena de la cámara: armar en el preview o directo
     Bancas::Turno que_;           ///< con la central, qué hace además de dar la palabra
     std::function<std::string()> freno_;
+    /// La propuesta, al bus: con el freno puesto (reservada, la placa) no se dice quién abrió el suyo.
+    void publicarPropuesta();
     std::function<void(const std::string&)> rotular_;
     std::set<std::string> descartadas_; ///< bancas, hasta que se cierren
     std::int64_t aManoDesde_ = 0;

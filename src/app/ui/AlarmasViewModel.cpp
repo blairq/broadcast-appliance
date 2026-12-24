@@ -26,6 +26,7 @@
 #include <QPointer>
 #include <QQmlEngine>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -176,6 +177,13 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
         const auto v = motor.programaVideo();
         json out{{"valido", v.valido}, {"luma", v.luma}, {"quieto_s", v.quietoSeg}, {"salidas", json::array()}};
         const json fo = motor.fotoSalidas().value("salidas", json::object());
+        // Tapado a propósito (el negro, una placa quieta): ni está en negro por una falla ni se congeló.
+        const std::shared_ptr<const FotoMotor> foto = rt.ultimaFoto();
+        const auto tapada = [&foto](const std::string& id) {
+            if (!foto) return false;
+            const auto s = std::find_if(foto->salidas.begin(), foto->salidas.end(), [&id](const FotoMotor::Salida& x) { return x.id == id; });
+            return s != foto->salidas.end() && (s->placa.value("ftb", false) || s->placa.value("placa", false));
+        };
         for (const json& s : rt.salidasPublicadas()) {
             const std::string id = s.value("id", std::string());
             const auto pv = motor.programaVideo(id);
@@ -185,7 +193,7 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
             out["salidas"].push_back({{"id", id},
                                       {"nombre", s.value("nombre", id)},
                                       {"por_omision", s.value("por_omision", false)},
-                                      {"valido", pv.valido},
+                                      {"valido", pv.valido && !tapada(id)},
                                       {"luma", pv.luma},
                                       {"quieto_s", pv.quietoSeg},
                                       {"sale", sale}});

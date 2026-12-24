@@ -221,6 +221,8 @@ class AppRuntime {
     /// Cambia nombre, color y/o codificador ({nombre, color, codificador}; el codificador
     /// rige desde lo próximo que arranque). "" o por qué no.
     std::string editarSalida(const std::string& id, const nlohmann::json& cambios);
+    /// Ver ServicioSalidas::conocerCaras.
+    void conocerCaras(std::map<std::string, std::vector<std::vector<float>>> caras);
     /// Para todo lo que sale de ella y la saca (la por omisión no). Sus destinos guardados
     /// van a donde diga `susDestinos`: "borrar" o el id de otra salida (con destinos y
     /// sin decirlo, no la borra: SalidasConfig::destinosDeBorrada). "" o por qué no.
