@@ -9,6 +9,7 @@
 #include "escenas/Conmutador.hpp"
 #include "graficos/GraficoSource.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "platform/Paths.hpp"
 #include "ui/ListaObjetos.hpp"
 #include "ui/ListModels.hpp"
 #include "ui/SalidasViewModel.hpp"
@@ -35,7 +36,7 @@ escenas::Conmutador& conmutadorDe(escenas::Conmutadores& cs, const std::string& 
 /// dueño, con el turno: "" o el error.
 std::string armarRepeticionEn(AppRuntime& rt, escenas::Conmutadores& cs, const std::string& archivo,
                               const std::string& salida) {
-    static const std::string kEscena = kEscenaRepeticion, kFuente = "Repetición (clip)";
+    static const std::string kEscena = EscenasViewModel::kEscenaRepeticion, kFuente = "Repetición (clip)";
     ApiMotor& e = rt.engine();
     const auto escenas = e.sceneNames();
     if (std::find(escenas.begin(), escenas.end(), kEscena) == escenas.end() && !rt.addScene(kEscena)) return rt.lastError();
