@@ -16,7 +16,7 @@ QtObject {
     property QtObject salidas: QtObject {
         property var filasLista: [{ id: "principal", cuidado: {}, transmitiendo: false }]
         property var pedidos: []
-        function cuidar(id, c) { pedidos.push(c.modo); filasLista = filasLista.map(s => s.id === id ? Object.assign({}, s, { cuidado: c }) : s) }
+        function cuidar(id, c) { pedidos.push(c.modo); filasLista = filasLista.map(s => Object.assign({}, s, { cuidado: c })) } // uno para todas
         function vivo(si) { filasLista = filasLista.map(s => Object.assign({}, s, { transmitiendo: si })) }
     }
 }
@@ -42,6 +42,12 @@ QtObject {
         entrega(true, true, false); entrega(true, false, false); r.loPrendioAlguien = pedidos()
         s.cuidar("principal", { modo: "apagado" }); pedidos()
         entrega(true, true, false); r.noCorta = pedidos(); r.tarde = caras.tarde
+        s.filasLista = [{ id: "principal", cuidado: {}, transmitiendo: true }, { id: "vertical", cuidado: {}, transmitiendo: false }]
+        entrega(true, false, false); r.otraSinTransmitir = pedidos()
+        s.cuidar("principal", { modo: "listo" }); pedidos()
+        entrega(true, true, false); r.dosPasa = pedidos()
+        entrega(true, false, false); r.dosBajo = pedidos()
+        entrega(false, false, false); r.yaNoLoPide = pedidos()
         console.log("R" + JSON.stringify(r)); Qt.exit(0)
     }
 }
@@ -68,3 +74,6 @@ def test_tapa_y_destapa_solo_lo_suyo(tmp_path):
     assert v["pasa"] == ["tapar"] and v["tapando"] and v["baja"] == [] and v["bajo"] == ["listo"], "hasta que baja"
     assert v["loPrendioAlguien"] == [], "lo que prendió una persona no se destapa solo"
     assert v["noCorta"] == [] and v["tarde"], "en vivo no corta la transmisión: lo dice"
+    assert v["otraSinTransmitir"] == [], "prenderlo en la que no transmite cortaría la que sí"
+    assert "tapar" in v["dosPasa"] and v["dosBajo"] and set(v["dosBajo"]) == {"listo"}, "con dos salidas también tapa y destapa"
+    assert v["yaNoLoPide"] == [], "apagar el detector en vivo tampoco"
