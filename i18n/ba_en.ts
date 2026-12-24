@@ -4666,7 +4666,7 @@
 <context>
     <name>AsambleaViewModel</name>
     <message>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+242"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+243"/>
         <source>Central DCN, banca %1: %2</source>
         <translation>DCN central unit, seat %1: %2</translation>
     </message>
@@ -4717,12 +4717,17 @@
         <translation>The sitting is in recess: it was covered again. Uncover it with &quot;Resume&quot;.</translation>
     </message>
     <message>
-        <location line="+540"/>
+        <location line="+27"/>
+        <source>Quien habla</source>
+        <translation>Whoever is speaking</translation>
+    </message>
+    <message>
+        <location line="+527"/>
         <source>Se cortó la señal limpia: salía sin la placa. Prendela de nuevo cuando siga la sesión.</source>
         <translation>The clean feed was cut: it went out without the card. Turn it on again when the sitting resumes.</translation>
     </message>
     <message>
-        <location line="-514"/>
+        <location line="-526"/>
         <source>%1 (banca %2)</source>
         <translation>%1 (seat %2)</translation>
     </message>
@@ -4737,7 +4742,7 @@
         <translation>%1: time&apos;s up</translation>
     </message>
     <message>
-        <location line="+460"/>
+        <location line="+472"/>
         <source>La sesión está en cuarto intermedio: se destapa con «Reanudar».</source>
         <translation>The sitting is in recess: uncover it with &quot;Resume&quot;.</translation>
     </message>
@@ -54787,7 +54792,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>The conference didn&apos;t restart (%1): press “Restart the conference” in Settings or on the Conference page.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/BitacoraEvento.cpp" line="+346"/>
+        <location filename="../src/app/ui/BitacoraEvento.cpp" line="+355"/>
         <source>El disco de los eventos está al %1 % (quedan %2 GB)</source>
         <translation>The events disk is %1 % full (%2 GB left)</translation>
     </message>
@@ -70059,18 +70064,18 @@ Choose something else in Outputs → Screens.</translation>
         <translation>the turn is a, b, ambos or nadie</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="+167"/>
+        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="+168"/>
         <source>no encontré puntos en el texto (una línea por punto: «1. Expte. 123/24 – Título»)</source>
         <translation>I didn&apos;t find items in the text (one line per item: “1. File 123/24 – Title”)</translation>
     </message>
     <message>
-        <location line="+138"/>
+        <location line="+139"/>
         <source>estado: pendiente, en_tratamiento, tratado, votado, comision o retirado</source>
         <translation>state: pendiente, en_tratamiento, tratado, votado, comision or retirado</translation>
     </message>
     <message>
-        <location line="-43"/>
-        <location line="+47"/>
+        <location line="-44"/>
+        <location line="+48"/>
         <location line="+68"/>
         <source>no hay un punto %1</source>
         <translation>there&apos;s no item %1</translation>
@@ -70117,7 +70122,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+21"/>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-712"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-726"/>
         <source>pendiente</source>
         <translation>pending</translation>
     </message>
@@ -70159,7 +70164,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>in closed session</translation>
     </message>
     <message>
-        <location line="-264"/>
+        <location line="-265"/>
         <source>(tema agregado en sesión reservada)</source>
         <translation>(item added in closed session)</translation>
     </message>
@@ -70169,7 +70174,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>The sitting is closed: this is told once it is public again.</translation>
     </message>
     <message>
-        <location line="+222"/>
+        <location line="+223"/>
         <source>Tema agregado en sesión reservada</source>
         <translation>Item added in closed session</translation>
     </message>
@@ -70308,7 +70313,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>majority: simple, absoluta, absoluta_miembros, dos_tercios_presentes, dos_tercios_miembros, tres_cuartos_presentes or tres_cuartos_miembros</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+94"/>
         <source>falta la cantidad de miembros del cuerpo (quorum_regla): esta mayoría se cuenta sobre todos</source>
         <translation>the number of members is missing (quorum_regla): this majority counts everyone</translation>
     </message>
@@ -70468,7 +70473,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location filename="../src/app/asamblea/ConferenciaDcn.cpp" line="-84"/>
-        <location filename="../src/app/asamblea/SeguirMicrofono.cpp" line="+91"/>
+        <location filename="../src/app/asamblea/SeguirMicrofono.cpp" line="+95"/>
         <source>Banca %1</source>
         <translation>Seat %1</translation>
     </message>
@@ -70738,7 +70743,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation> “%1” (vote %2)</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/Votaciones.cpp" line="+80"/>
+        <location filename="../src/app/asamblea/Votaciones.cpp" line="+85"/>
         <source>acción de votación desconocida: %1</source>
         <translation>unknown vote action: %1</translation>
     </message>
@@ -71463,7 +71468,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Sitting minutes</translation>
     </message>
     <message>
-        <location line="+450"/>
+        <location line="+452"/>
         <source>Lo decidido se publica cuando la presidencia levanta la sesión.</source>
         <translation>Decisions are published once the chair adjourns the sitting.</translation>
     </message>
@@ -79379,7 +79384,7 @@ Data (from %2): %3</translation>
         <translation>couldn&apos;t read the image: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/CierreEvento.cpp" line="+201"/>
+        <location filename="../src/app/evento/CierreEvento.cpp" line="+236"/>
         <source>el evento no tiene sellos.json (no se cerró, o se está sellando)</source>
         <translation>the event has no sellos.json (it wasn&apos;t closed, or it&apos;s being sealed)</translation>
     </message>
@@ -83821,12 +83826,12 @@ Empty values leave no dangling separators: “{nombre} — {cargo}” with no ti
         <translation>recordings deleted (%1-day retention)</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/BitacoraEvento.cpp" line="-287"/>
+        <location filename="../src/app/ui/BitacoraEvento.cpp" line="-296"/>
         <source>la app se cierra</source>
         <translation>the app is closing</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+93"/>
         <source>%1 %2 (con la app cerrada)</source>
         <translation>%1 %2 (with the app closed)</translation>
     </message>
@@ -104525,12 +104530,12 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
         <translation>missing `es` (a term) or `grupo`</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpTraza.cpp" line="+148"/>
+        <location filename="../src/app/mcp/McpTraza.cpp" line="+149"/>
         <source>traza MCP abierta</source>
         <translation>MCP trace open</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+39"/>
         <source>(no se pudo resumir: %1)</source>
         <translation>(couldn&apos;t summarize: %1)</translation>
     </message>
