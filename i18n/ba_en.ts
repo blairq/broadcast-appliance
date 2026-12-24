@@ -6841,12 +6841,12 @@ Add a microphone or a system input.</translation>
 <context>
     <name>AvisoEnlace</name>
     <message>
-        <location filename="../src/app/qml/controls/AvisoEnlace.qml" line="+28"/>
+        <location filename="../src/app/qml/controls/AvisoEnlace.qml" line="+29"/>
         <source>Por ahora el enlace anda solo para los que están en esta misma red.</source>
         <translation>For now the link only works for people on this same network.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Que no cambie</source>
         <translation>Keep it from changing</translation>
     </message>
@@ -12763,7 +12763,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>Configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="+606"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="+608"/>
         <source>ya hay un evento «%1»</source>
         <translation>there&apos;s already an event “%1”</translation>
     </message>
@@ -25564,7 +25564,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>The unconfirmed changes no longer fit the timeline: they were discarded (%1).</translation>
     </message>
     <message>
-        <location line="+460"/>
+        <location line="+473"/>
         <source>La línea no tiene una salida %1.</source>
         <translation>The timeline has no output %1.</translation>
     </message>
@@ -35858,7 +35858,7 @@ Add images from the Files tab.</translation>
 <context>
     <name>PanelConfiguraciones</name>
     <message>
-        <location filename="../src/app/qml/controls/PanelConfiguraciones.qml" line="+16"/>
+        <location filename="../src/app/qml/controls/PanelConfiguraciones.qml" line="+23"/>
         <source>Eventos</source>
         <translation>Events</translation>
     </message>
@@ -35894,8 +35894,8 @@ Add images from the Files tab.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source> · desde %1</source>
-        <translation> · since %1</translation>
+        <source>viene de «%1»</source>
+        <translation>from “%1”</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -37555,7 +37555,7 @@ Add images from the Files tab.</translation>
 <context>
     <name>PanelInformes</name>
     <message>
-        <location filename="../src/app/qml/controls/PanelInformes.qml" line="+30"/>
+        <location filename="../src/app/qml/controls/PanelInformes.qml" line="+31"/>
         <source>Generar</source>
         <translation>Generate</translation>
     </message>
@@ -75164,7 +75164,7 @@ Data (from %2): %3</translation>
 <context>
     <name>configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="-976"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="-978"/>
         <location line="+83"/>
         <location line="+53"/>
         <source>no se pudo copiar %1: %2</source>
@@ -75172,13 +75172,13 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="-22"/>
-        <location line="+200"/>
+        <location line="+202"/>
         <location line="+82"/>
         <source>no se pudo crear %1: %2</source>
         <translation>couldn&apos;t create %1: %2</translation>
     </message>
     <message>
-        <location line="-278"/>
+        <location line="-280"/>
         <source>no se pudo copiar: %1</source>
         <translation>couldn&apos;t copy: %1</translation>
     </message>
@@ -75198,7 +75198,12 @@ Data (from %2): %3</translation>
         <translation>the name can&apos;t contain / \ : * ? &quot; &lt; &gt; | or start with a period</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+40"/>
+        <source>Principal</source>
+        <translation>Main</translation>
+    </message>
+    <message>
+        <location line="+35"/>
         <source>ya hay una configuración «%1»</source>
         <translation>there&apos;s already a configuration “%1”</translation>
     </message>
