@@ -59,6 +59,9 @@ AlarmasViewModel::AlarmasViewModel(Fuentes f, QObject* parent)
     connect(motor_.get(), &agent::AlertEngine::fired, motor_.get(), [this](const json& ev) { enHiloDelVigia(ev); },
             Qt::DirectConnection);
     connect(motor_.get(), &agent::AlertEngine::fired, this, [this](const json& ev) { enLaInterfaz(ev); });
+    connect(motor_.get(), &agent::AlertEngine::resuelta, motor_.get(), [this](const json& ev) { resueltaEnHiloDelVigia(ev); },
+            Qt::DirectConnection);
+    connect(motor_.get(), &agent::AlertEngine::resuelta, this, [this](const json& ev) { resueltaEnLaInterfaz(ev); });
     // La vista se entera por el modelo.
     connect(motor_.get(), &agent::AlertEngine::alarmasCambio, this, &AlarmasViewModel::releer);
     releer();
@@ -325,6 +328,10 @@ void AlarmasViewModel::releer() {
                    .array()
                    .toVariantList();
     criticas_ = agent::AlertEngine::criticasDe(a);
+    const json r = motor_->resueltas();
+    volvio_.clear(); // la franja: la última crítica que se bajó sola (las otras, un aviso)
+    for (const json& e : r)
+        if (e.value("sonido_era", std::string()) == "critico") volvio_ = QString::fromStdString(e.value("text", std::string()));
     sonido_->criticaActiva(criticas_.sonando);
     emit cambio();
 }
@@ -364,6 +371,38 @@ void AlarmasViewModel::enHiloDelVigia(const json& ev) {
         });
     };
     aviso->avisar(std::move(a));
+}
+
+void AlarmasViewModel::resueltaEnHiloDelVigia(const json& ev) {
+    AvisoFueraDeUi* aviso = aviso_.load();
+    if (aviso == nullptr) return;
+    AvisoFueraDeUi::Alarma a;
+    const json& rid = ev["ruleId"];
+    a.id = "alarma/" + (rid.is_string() ? rid.get<std::string>() : rid.dump());
+    a.activa = false; // la misma alarma, terminada: que no quede colgada en el teléfono
+    a.titulo = ev.value("ruleName", ba::i18n::traducir("alertas", "Disparador"));
+    a.texto = ev.value("llmText", std::string());
+    a.controlWeb = false;
+    a.notificarTodos = false;
+    for (const auto& n : ev.value("notificar", json::array()))
+        if (n.is_string()) a.notificar.push_back(n.get<std::string>());
+    if (a.notificar.empty()) return;
+    aviso->avisar(std::move(a));
+}
+
+void AlarmasViewModel::resueltaEnLaInterfaz(const json& ev) {
+    if (publicar_) {
+        const json& rid = ev["ruleId"];
+        publicar_("alarma/" + (rid.is_string() ? rid.get<std::string>() : rid.dump(-1, ' ', false, json::error_handler_t::replace)),
+                  {{"nombre", ev.value("ruleName", std::string())},
+                   {"tipo", ev.value("type", std::string())},
+                   {"texto", ev.value("llmText", std::string())},
+                   {"reconocer", false},
+                   {"resuelta", true},
+                   {"id", ev.value("id", 0ULL)}});
+    }
+    // Las críticas lo dicen en la franja de arriba; las demás, en un aviso.
+    if (ev.value("sonido_era", std::string()) != "critico") emit notify("✓ " + QString::fromStdString(ev.value("text", "")), "ok");
 }
 
 void AlarmasViewModel::enLaInterfaz(const json& ev) {

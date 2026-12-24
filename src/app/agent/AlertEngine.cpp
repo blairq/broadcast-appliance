@@ -81,7 +81,8 @@ json AlertEngine::types() {
           {{"source", QT_TRANSLATE_NOOP("alertas", "\"*\" o nombre")},
            {"belowDb", QT_TRANSLATE_NOOP("alertas", "umbral (por defecto -55)")},
            {"forSec", QT_TRANSLATE_NOOP("alertas", "segundos seguidos (por defecto 15)")},
-           {"onlyWhenLive", QT_TRANSLATE_NOOP("alertas", "solo transmitiendo o grabando (por defecto true)")}}},
+           {"onlyWhenLive", QT_TRANSLATE_NOOP("alertas", "solo transmitiendo o grabando (por defecto true)")},
+           {"volverSec", QT_TRANSLATE_NOOP("alertas", "con reconocer: segundos bien para que la alarma se baje sola (por defecto 5; 0 = espera a Reconocer)")}}},
          {"cooldownSec", 60}},
         {{"type", "media_end"},
          {"summary", QT_TRANSLATE_NOOP("alertas", "Un video/musica termina (o le quedan pocos segundos).")},
@@ -129,7 +130,8 @@ json AlertEngine::types() {
         {{"type", "stream_down"},
          {"summary", QT_TRANSLATE_NOOP("alertas", "La transmisión se cayó y no vuelve: lleva N segundos reintentando, o el "
                      "reintento se dio por vencido.")},
-         {"params", {{"forSec", QT_TRANSLATE_NOOP("alertas", "segundos reintentando antes de avisar (por defecto 20)")}}},
+         {"params", {{"forSec", QT_TRANSLATE_NOOP("alertas", "segundos reintentando antes de avisar (por defecto 20)")},
+           {"volverSec", QT_TRANSLATE_NOOP("alertas", "con reconocer: segundos bien para que la alarma se baje sola (por defecto 5; 0 = espera a Reconocer)")}}},
          {"cooldownSec", 60}},
         {{"type", "disk"},
          {"summary", QT_TRANSLATE_NOOP("alertas", "Queda poco disco (mientras se graba, o siempre con `siempre`).")},
@@ -157,25 +159,29 @@ json AlertEngine::types() {
          {"summary", QT_TRANSLATE_NOOP("alertas", "Una entrada de video se queda sin señal (no llegan cuadros) un rato.")},
          {"params",
           {{"entrada", QT_TRANSLATE_NOOP("alertas", "\"*\" (todas, por defecto) o el nombre de la entrada")},
-           {"forSec", QT_TRANSLATE_NOOP("alertas", "segundos sin señal (por defecto 3)")}}},
+           {"forSec", QT_TRANSLATE_NOOP("alertas", "segundos sin señal (por defecto 3)")},
+           {"volverSec", QT_TRANSLATE_NOOP("alertas", "con reconocer: segundos bien para que la alarma se baje sola (por defecto 5; 0 = espera a Reconocer)")}}},
          {"cooldownSec", 30}},
         {{"type", "program_black"},
          {"summary", QT_TRANSLATE_NOOP("alertas", "El programa está en negro (la imagen que sale) un rato.")},
          {"params",
           {{"forSec", QT_TRANSLATE_NOOP("alertas", "segundos seguidos en negro (por defecto 3)")},
            {"umbral", QT_TRANSLATE_NOOP("alertas", "brillo medio por debajo del cual es negro, de 0 a 255 (por defecto 16)")},
-           {"onlyWhenLive", QT_TRANSLATE_NOOP("alertas", "solo transmitiendo o grabando (por defecto true)")}}},
+           {"onlyWhenLive", QT_TRANSLATE_NOOP("alertas", "solo transmitiendo o grabando (por defecto true)")},
+           {"volverSec", QT_TRANSLATE_NOOP("alertas", "con reconocer: segundos bien para que la alarma se baje sola (por defecto 5; 0 = espera a Reconocer)")}}},
          {"cooldownSec", 60}},
         {{"type", "program_frozen"},
          {"summary", QT_TRANSLATE_NOOP("alertas", "El programa está congelado: la imagen no cambia nada en N segundos (ojo con una placa fija "
                      "o una diapositiva: subí forSec).")},
          {"params",
           {{"forSec", QT_TRANSLATE_NOOP("alertas", "segundos sin cambiar (por defecto 30)")},
-           {"onlyWhenLive", QT_TRANSLATE_NOOP("alertas", "solo transmitiendo o grabando (por defecto true)")}}},
+           {"onlyWhenLive", QT_TRANSLATE_NOOP("alertas", "solo transmitiendo o grabando (por defecto true)")},
+           {"volverSec", QT_TRANSLATE_NOOP("alertas", "con reconocer: segundos bien para que la alarma se baje sola (por defecto 5; 0 = espera a Reconocer)")}}},
          {"cooldownSec", 120}},
         {{"type", "record_down"},
          {"summary", QT_TRANSLATE_NOOP("alertas", "La grabación se cortó sola (estaba pedida y no graba).")},
-         {"params", {{"forSec", QT_TRANSLATE_NOOP("alertas", "segundos sin grabar antes de avisar (por defecto 5)")}}},
+         {"params", {{"forSec", QT_TRANSLATE_NOOP("alertas", "segundos sin grabar antes de avisar (por defecto 5)")},
+           {"volverSec", QT_TRANSLATE_NOOP("alertas", "con reconocer: segundos bien para que la alarma se baje sola (por defecto 5; 0 = espera a Reconocer)")}}},
          {"cooldownSec", 60}},
         {{"type", "superres_tarde"},
          {"summary", QT_TRANSLATE_NOOP("alertas", "La superresolución de una entrada no llega a tiempo (tarda más que el umbral del cuadro); con el "
@@ -367,6 +373,13 @@ void AlertEngine::tick() {
         evaluate(r, state_[r["id"]], now);
     }
     novedades(now);
+    // Los avisos de las que se bajaron solas: se muestran un rato y se van.
+    const auto vencidos = std::remove_if(resueltas_.begin(), resueltas_.end(),
+                                         [now](const json& e) { return e.value("hastaMs", std::int64_t{0}) <= now; });
+    if (vencidos != resueltas_.end()) {
+        resueltas_.erase(vencidos, resueltas_.end());
+        emit alarmasCambio();
+    }
     // Esperas vencidas.
     for (auto it = waiters_.begin(); it != waiters_.end();) {
         if (now >= it->deadline) {
@@ -511,17 +524,18 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
                 continue;
             }
             if (a.peakDb < thr) {
+                mal(st, k);
                 if (!st.since.count(k)) st.since[k] = now;
                 if (now - st.since[k] >= forMs && st.seen[k] != "1" && cooled(a.name)) {
                     st.seen[k] = "1";
                     mark(a.name);
                     fire(rule, st,
                          ba::i18n::llenar(ba::i18n::traducir("alertas", "Silencio en '%1' hace %2 s (bajo %3 dBFS)."), {a.name, std::to_string((now - st.since[k]) / 1000), fmt1(thr)}),
-                         {{"source", a.name}, {"peakDb", a.peakDb}}, now);
+                         {{"source", a.name}, {"peakDb", a.peakDb}}, now, k,
+                         ba::i18n::llenar(ba::i18n::traducir("alertas", "Volvió el sonido en '%1': estuvo en silencio %2 s."), {a.name, "\x01"}));
                 }
             } else {
-                st.since.erase(k);
-                st.seen.erase(k);
+                bien(rule, st, k, now);
             }
         }
     } else if (type == "media_end" && in_.media) {
@@ -730,29 +744,37 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
         const bool reintentabaAntes = st.seen["reconn"] == "1";
         st.seen["reconn"] = s.reconnecting ? "1" : "0";
         if (s.reconnecting) {
+            mal(st, "r0");
             if (!st.since.count("r0")) st.since["r0"] = now;
             if (now - st.since["r0"] >= espera && cooled("down")) {
                 mark("down");
                 fire(rule, st,
                      ba::i18n::llenar(ba::i18n::traducir("alertas", "La transmisión se cortó y lleva %1 s sin poder volver."), {fmt1((now - st.since["r0"]) / 1000.0)}),
-                     {{"reintentandoSeg", (now - st.since["r0"]) / 1000}}, now);
+                     {{"reintentandoSeg", (now - st.since["r0"]) / 1000}}, now, "r0",
+                     ba::i18n::llenar(ba::i18n::traducir("alertas", "Volvió la transmisión: estuvo cortada %1 s."), {"\x01"}));
             }
             return;
         }
-        st.since.erase("r0");
+        // Volvió sola (transmite otra vez); si se dio por vencida, la alarma espera a alguien.
+        if (s.streaming) bien(rule, st, "r0", now);
+        else st.since.erase("r0");
         // Los demás destinos: con uno caído los otros siguen saliendo, así que se nombra cuál es.
-        for (auto it = st.since.begin(); it != st.since.end();)
-            it = it->first.rfind("d:", 0) == 0 &&
-                         std::find(s.destinosCaidos.begin(), s.destinosCaidos.end(), it->first.substr(2)) == s.destinosCaidos.end()
-                     ? st.since.erase(it)
-                     : std::next(it);
+        std::vector<std::string> volvieron;
+        for (const auto& [clave, desde] : st.since)
+            if (clave.rfind("d:", 0) == 0 &&
+                std::find(s.destinosCaidos.begin(), s.destinosCaidos.end(), clave.substr(2)) == s.destinosCaidos.end())
+                volvieron.push_back(clave);
+        for (const std::string& clave : volvieron)
+            bien(rule, st, clave, now);
         for (const std::string& d : s.destinosCaidos) {
+            mal(st, "d:" + d);
             const std::int64_t desde = st.since.emplace("d:" + d, now).first->second;
             if (now - desde < espera || !cooled("down:" + d)) continue;
             mark("down:" + d);
             fire(rule, st,
                  ba::i18n::llenar(ba::i18n::traducir("alertas", "Se cortó la transmisión a «%1» y lleva %2 s sin poder volver."), {d, fmt1((now - desde) / 1000.0)}),
-                 {{"destino", d}, {"reintentandoSeg", (now - desde) / 1000}}, now);
+                 {{"destino", d}, {"reintentandoSeg", (now - desde) / 1000}}, now, "d:" + d,
+                 ba::i18n::llenar(ba::i18n::traducir("alertas", "Volvió la transmisión a «%1»: estuvo cortada %2 s."), {d, "\x01"}));
         }
         // Dejó de reintentar porque alguien la paró mientras reintentaba: eso no es rendirse.
         if (reintentabaAntes && !s.streaming && s.transmisionPedida && cooled("down")) {
@@ -787,10 +809,10 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
             const bool mal = v.value("valido", false) && (!p.value("onlyWhenLive", true) || v.value("sale", false)) &&
                              (negro ? luma < p.value("umbral", 16.0) : quieto >= forSec);
             if (!mal) {
-                st.since.erase(k);
-                st.seen.erase(k);
+                bien(rule, st, k, now);
                 continue;
             }
+            this->mal(st, k);
             if (!st.since.count(k)) st.since[k] = now;
             const bool yaEs = negro ? now - st.since[k] >= static_cast<std::int64_t>(forSec * 1000) : true;
             const std::string sujeto = k == "mal" ? type : type + ":" + id; // el respiro, también por salida
@@ -804,7 +826,11 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
             if (varias) texto = ba::i18n::llenar(ba::i18n::traducir("alertas", "Salida «%1»: %2"), {v.value("nombre", id), texto});
             json datos{{"luma", luma}, {"quietoSeg", quieto}};
             if (!id.empty()) datos["salida"] = id;
-            fire(rule, st, texto, datos, now);
+            std::string volver = negro ? ba::i18n::traducir("alertas", "Volvió la imagen: el programa estuvo en negro %1 s.")
+                                       : ba::i18n::traducir("alertas", "La imagen se mueve otra vez: estuvo congelada %1 s.");
+            volver = ba::i18n::llenar(volver, {"\x01"});
+            if (varias) volver = ba::i18n::llenar(ba::i18n::traducir("alertas", "Salida «%1»: %2"), {v.value("nombre", id), volver});
+            fire(rule, st, texto, datos, now, k, volver);
         }
     } else if (type == "persistencia" && in_.persistencia) {
         for (const std::string& texto : in_.persistencia())
@@ -843,16 +869,20 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
         // La de la por omisión (pedida y sin grabar) o la de cualquier salida que se cortó y
         // se está rearmando: hasta que vuelva.
         if ((s.grabacionPedida && !s.recording) || !s.grabacionesCaidas.empty()) {
+            mal(st, "r0");
             if (!st.since.count("r0")) st.since["r0"] = now;
             if (now - st.since["r0"] >= forMs && st.seen["r0"] != "1" && cooled("rec")) {
                 st.seen["r0"] = "1";
                 mark("rec");
                 fire(rule, st,
                      ba::i18n::llenar(ba::i18n::traducir("alertas", "La grabación se cortó sola y lleva %1 s sin grabar (disco, codificador o la carpeta)."), {fmt1((now - st.since["r0"]) / 1000.0)}),
-                     json::object(), now);
+                     json::object(), now, "r0",
+                     ba::i18n::llenar(ba::i18n::traducir("alertas", "Volvió a grabar: la grabación estuvo cortada %1 s."), {"\x01"}));
             }
+        } else if (s.recording) {
+            bien(rule, st, "r0", now); // grabando otra vez
         } else {
-            st.since.erase("r0");
+            st.since.erase("r0"); // la pararon: la alarma (si quedó) espera a alguien
             st.seen.erase("r0");
         }
     } else if (type == "energia" && in_.energia) {
@@ -980,17 +1010,18 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
             if (!matchName(p.value("entrada", "*"), nombre)) continue;
             const std::string k = "sin:" + nombre;
             if (!conSenal) {
+                mal(st, k);
                 if (!st.since.count(k)) st.since[k] = now;
                 if (now - st.since[k] >= forMs && st.seen[k] != "1" && cooled(nombre)) {
                     st.seen[k] = "1";
                     mark(nombre);
                     fire(rule, st,
                          ba::i18n::llenar(ba::i18n::traducir("alertas", "La entrada '%1' no tiene señal hace %2 s."), {nombre, std::to_string((now - st.since[k]) / 1000)}),
-                         {{"entrada", nombre}}, now);
+                         {{"entrada", nombre}}, now, k,
+                         ba::i18n::llenar(ba::i18n::traducir("alertas", "Volvió la señal de '%1': estuvo sin señal %2 s."), {nombre, "\x01"}));
                 }
             } else {
-                st.since.erase(k);
-                st.seen.erase(k);
+                bien(rule, st, k, now);
             }
         }
     } else if (type == "superres_tarde" && in_.superres) {
@@ -1111,7 +1142,8 @@ std::string llmSafeText(const std::string& type, const nlohmann::json& d, const 
 }
 } // namespace
 
-void AlertEngine::fire(json& rule, State& st, const std::string& text, const json& data, std::int64_t now) {
+void AlertEngine::fire(json& rule, State& st, const std::string& text, const json& data, std::int64_t now,
+                       const std::string& cond, const std::string& volver) {
     st.lastFiredMs = now;
     const std::string custom = rule.value("message", "");
     bool untrusted = false;
@@ -1136,7 +1168,14 @@ void AlertEngine::fire(json& rule, State& st, const std::string& text, const jso
             {"resultados", json::array()}};
     events_.push_back(ev);
     if (ev.value("reconocer", false)) {
-        activas_.push_back(ev);
+        json activa = ev;
+        if (!cond.empty()) { // se puede bajar sola (bien())
+            activa["cond"] = cond;
+            const auto desde = st.since.find(cond);
+            activa["malDesdeMs"] = desde != st.since.end() ? desde->second : now;
+            activa["volver"] = volver;
+        }
+        activas_.push_back(std::move(activa));
         emit alarmasCambio();
     }
     while (events_.size() > 300)
@@ -1149,9 +1188,13 @@ void AlertEngine::fire(json& rule, State& st, const std::string& text, const jso
     }
     save();
     emit fired(ev);
+    despertar(ev["id"].get<std::uint64_t>());
+}
+
+void AlertEngine::despertar(std::uint64_t id) {
     // Despierta a quien espera (alert_wait).
     for (auto it = waiters_.begin(); it != waiters_.end();) {
-        if (ev["id"].get<std::uint64_t>() > it->since) {
+        if (id > it->since) {
             auto cb = std::move(it->cb);
             const std::uint64_t since = it->since;
             it = waiters_.erase(it);
@@ -1160,6 +1203,80 @@ void AlertEngine::fire(json& rule, State& st, const std::string& text, const jso
             ++it;
         }
     }
+}
+
+void AlertEngine::bien(json& rule, State& st, const std::string& k, std::int64_t now) {
+    const double volverSec = rule["params"].value("volverSec", 5.0);
+    const auto suya = [&](const json& e) { return e["ruleId"] == rule["id"] && e.value("cond", std::string()) == k; };
+    if (volverSec <= 0 || std::none_of(activas_.begin(), activas_.end(), suya)) {
+        st.since.erase(k);
+        st.seen.erase(k);
+        st.since.erase("ok:" + k);
+        return;
+    }
+    const std::int64_t bienDesde = st.since.emplace("ok:" + k, now).first->second;
+    if (now - bienDesde < static_cast<std::int64_t>(volverSec * 1000)) return;
+    // Siguió bien: se baja (todas las suyas: la transmisión repite la alarma cada tanto).
+    std::int64_t malDesde = bienDesde;
+    std::string volver;
+    bool untrusted = false;
+    std::vector<std::int64_t> disparadas;
+    for (const json& e : activas_) {
+        if (!suya(e)) continue;
+        disparadas.push_back(e.value("atMs", std::int64_t{-1}));
+        malDesde = std::min(malDesde, e.value("malDesdeMs", bienDesde));
+        if (volver.empty()) volver = e.value("volver", std::string());
+        untrusted = untrusted || e.value("untrusted", false);
+    }
+    activas_.erase(std::remove_if(activas_.begin(), activas_.end(), suya), activas_.end());
+    // Si vuelve a pasar es una alarma nueva: el respiro de esta (el «last:» que se marcó al
+    // dispararla, en el mismo instante) no la calla.
+    for (auto it = st.since.begin(); it != st.since.end();)
+        it = it->first.rfind("last:", 0) == 0 && std::find(disparadas.begin(), disparadas.end(), it->second) != disparadas.end()
+                 ? st.since.erase(it)
+                 : std::next(it);
+    st.since.erase(k);
+    st.seen.erase(k);
+    st.since.erase("ok:" + k);
+    const std::int64_t duro = std::max<std::int64_t>(0, (bienDesde - malDesde + 500) / 1000);
+    const std::string nombre = rule.value("name", std::string());
+    const std::string generico =
+        ba::i18n::llenar(ba::i18n::traducir("alertas", "Se arregló solo: «%1» (duró %2 s)."), {nombre, std::to_string(duro)});
+    std::string texto = volver.empty() ? generico : volver;
+    for (auto i = texto.find('\x01'); i != std::string::npos; i = texto.find('\x01', i))
+        texto.replace(i, 1, std::to_string(duro));
+    json ev{{"id", ++seq_},
+            {"ruleId", rule["id"]},
+            {"ruleName", nombre},
+            {"type", rule["type"]},
+            {"text", texto},
+            {"llmText", untrusted ? generico : texto}, // lo de un invitado no le llega al asistente
+            {"untrusted", false},
+            {"resuelta", true},
+            {"data", {{"duroSeg", duro}}},
+            {"at", isoNow(now)},
+            {"atMs", now},
+            {"notify", json::array()},
+            {"actions", json::array()},
+            {"sonido", std::string("ninguno")},
+            {"reconocer", false},
+            {"notificar", rule.value("notificar", json::array())},
+            {"sonido_era", rule.value("sonido", std::string("ninguno"))}, // la franja, si era crítica
+            {"resultados", json::array()}};
+    events_.push_back(ev);
+    while (events_.size() > 300)
+        events_.pop_front();
+    json aviso = ev;
+    aviso["hastaMs"] = now + kMostrarResueltaMs;
+    resueltas_.push_back(std::move(aviso));
+    emit alarmasCambio();
+    emit resuelta(ev);
+    despertar(ev["id"].get<std::uint64_t>());
+}
+
+json AlertEngine::resueltas() const {
+    const std::lock_guard<std::recursive_mutex> candado(mu_);
+    return json(resueltas_);
 }
 
 void AlertEngine::save() const {
