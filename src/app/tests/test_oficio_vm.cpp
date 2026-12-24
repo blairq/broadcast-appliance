@@ -8,6 +8,8 @@
 #include <QCoreApplication>
 #include <QTemporaryDir>
 
+#include <fstream>
+
 using ba::app::OficioViewModel;
 
 namespace {
@@ -45,6 +47,27 @@ void delEvento() {
     }
     OficioViewModel otra(partes(raiz, "a", "torneo"));
     CHECK(otra.vistaJson()["nombre"] == "Copa" && otra.puedeDeshacer(), "al volver a abrir está, y se puede deshacer");
+    CHECK(otra.datosPerdidos().isEmpty(), "con sus datos, no avisa");
+}
+
+void datosPerdidos() {
+    QTemporaryDir raiz;
+    CHECK(OficioViewModel(partes(raiz, "nuevo", "torneo")).datosPerdidos().isEmpty(), "un proyecto nuevo no avisa");
+    {
+        OficioViewModel o(partes(raiz, "a", "torneo"));
+        o.hacer(QStringLiteral("armar"), {{"nombre", "Copa"}, {"equipos", QStringList{"Uno", "Dos"}}});
+        guardado();
+    }
+    const std::filesystem::path oficio = std::filesystem::path(raiz.path().toStdWString()) / "a" / "Config" / "oficio.json";
+    std::filesystem::remove(oficio);
+    OficioViewModel sin(partes(raiz, "a", "torneo"));
+    CHECK(!sin.datosPerdidos().isEmpty() && sin.hayCopia() && sin.vistaJson()["nombre"] != "Copa",
+          "uno ya usado sin su archivo avisa, y hay copia");
+    CHECK(sin.recuperarDatos() && sin.vistaJson()["nombre"] == "Copa" && sin.datosPerdidos().isEmpty(), "y vuelve de la copia");
+    guardado();
+    std::ofstream(oficio) << "{roto";
+    OficioViewModel roto(partes(raiz, "a", "torneo"));
+    CHECK(!roto.datosPerdidos().isEmpty(), "roto, también avisa");
 }
 
 void delEquipo() {
@@ -73,6 +96,7 @@ void externo() {
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
     delEvento();
+    datosPerdidos();
     delEquipo();
     externo();
     return fin();
