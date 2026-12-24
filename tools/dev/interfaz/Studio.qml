@@ -45,7 +45,9 @@ QtObject {
         property var vista: ({ privado: {} })
         property bool puedeDeshacer: false
         property string aviso: ""
-        function hacer(accion, datos) { return studio.anotar("oficio:" + accion + ":" + JSON.stringify(datos || {})) }
+        /// Una prueba que necesita que la vista cambie como en el programa: (accion, datos) => error o "".
+        property var alHacer: null
+        function hacer(accion, datos) { const e = studio.anotar("oficio:" + accion + ":" + JSON.stringify(datos || {})); return alHacer ? alHacer(accion, datos || {}) || e : e }
         function deshacer() { return studio.anotar("oficio:deshacer") }
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}

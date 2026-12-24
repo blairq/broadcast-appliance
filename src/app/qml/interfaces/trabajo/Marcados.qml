@@ -121,10 +121,12 @@ Bloque {
             GlassButton {
                 visible: !raiz.angosta
                 compact: true; text: "✕"; Accessible.name: qsTr("Quitar el momento")
-                onClicked: if (raiz.ventana.anotar("quitar", { id: fila.m.id })) seQuito.restart()
+                onClicked: raiz.quitar(fila.m.id)
             }
         }
     }
+    // Desde acá y no desde la fila: al quitarlo, la lista cambia y la fila se destruye antes de seguir.
+    function quitar(id) { if (ventana.anotar("quitar", { id: id })) seQuito.restart() }
     Timer { id: seQuito; interval: 12000 }
     GlassButton { Layout.fillWidth: true; visible: seQuito.running; active: true; text: qsTr("Deshacer: volver a ponerlo"); onClicked: { raiz.ventana.reponer("quitar"); seQuito.stop() } }
     Text {

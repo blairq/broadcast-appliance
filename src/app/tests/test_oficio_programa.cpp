@@ -469,8 +469,9 @@ int main() {
     CHECK(mesa.vista(s.m)["juego"]["total"] == 3 && mesa.vista(s.m)["privado"]["tapados"].size() == 3 && mesa.vista(s.m)["privado"]["momentos"].size() == 2 &&
               mesa.vista(s.m)["privado"]["momentos"][0]["id"] == "k1",
           "los votos y lo tapado mientras tanto quedan");
+    CHECK(votan("d") && mesa.vista(s.m)["juego"]["total"] == 4 && mesa.vista(s.m)["juego"]["estado"] == "abierto", "y la votación sigue abierta y contando");
     CHECK(haz("nuevo") && mesa.vista(s.m)["juego"].is_null() && deshacer("nuevo") && mesa.vista(s.m)["privado"]["momentos"].size() == 2 &&
-              mesa.vista(s.m)["juego"]["total"] == 3,
+              mesa.vista(s.m)["juego"]["total"] == 4,
           "«Otra noche» sin querer");
 
     // Las alertas: se ven de a una, suman a la meta y no necesitan nada abierto.
