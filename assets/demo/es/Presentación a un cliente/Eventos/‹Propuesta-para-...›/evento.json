@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b556-g",
+   "id": "b561-g",
    "nombre": "Apertura",
    "nota": "",
    "cues": [
     {
-     "id": "c549-g",
+     "id": "c554-g",
      "tipo": "escena",
      "texto": "Placa de espera con la hora de inicio",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c550-g",
+     "id": "c555-g",
      "tipo": "espera",
      "texto": "Confirmá que está todo listo para empezar",
      "datos": {},
@@ -31,7 +31,7 @@
      "automatico": false
     },
     {
-     "id": "c551-g",
+     "id": "c556-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -41,7 +41,7 @@
      "automatico": false
     },
     {
-     "id": "c552-g",
+     "id": "c557-g",
      "tipo": "grafico",
      "texto": "Placa: ‹Propuesta para ...›",
      "datos": {
@@ -57,7 +57,7 @@
      "automatico": false
     },
     {
-     "id": "c553-g",
+     "id": "c558-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: la apertura",
      "datos": {
@@ -68,7 +68,7 @@
      "automatico": false
     },
     {
-     "id": "c554-g",
+     "id": "c559-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Quien conduce›",
      "datos": {
@@ -85,7 +85,7 @@
      "automatico": false
     },
     {
-     "id": "c555-g",
+     "id": "c560-g",
      "tipo": "nota",
      "texto": "Bienvenida y presentación del evento",
      "datos": {},
@@ -95,12 +95,12 @@
    ]
   },
   {
-   "id": "b559-g",
+   "id": "b564-g",
    "nombre": "La necesidad",
    "nota": "",
    "cues": [
     {
-     "id": "c557-g",
+     "id": "c562-g",
      "tipo": "escena",
      "texto": "Al aire: Vos",
      "datos": {
@@ -110,7 +110,7 @@
      "automatico": false
     },
     {
-     "id": "c558-g",
+     "id": "c563-g",
      "tipo": "nota",
      "texto": "Repetí con tus palabras lo que te pidieron",
      "datos": {},
@@ -120,12 +120,12 @@
    ]
   },
   {
-   "id": "b562-g",
+   "id": "b567-g",
    "nombre": "La propuesta",
    "nota": "",
    "cues": [
     {
-     "id": "c560-g",
+     "id": "c565-g",
      "tipo": "escena",
      "texto": "Al aire: Tu pantalla",
      "datos": {
@@ -135,7 +135,7 @@
      "automatico": false
     },
     {
-     "id": "c561-g",
+     "id": "c566-g",
      "tipo": "nota",
      "texto": "Mostrar la propuesta",
      "datos": {},
@@ -145,12 +145,12 @@
    ]
   },
   {
-   "id": "b565-g",
+   "id": "b570-g",
    "nombre": "Preguntas",
    "nota": "",
    "cues": [
     {
-     "id": "c563-g",
+     "id": "c568-g",
      "tipo": "escena",
      "texto": "Al aire: Mosaico",
      "datos": {
@@ -160,7 +160,7 @@
      "automatico": false
     },
     {
-     "id": "c564-g",
+     "id": "c569-g",
      "tipo": "nota",
      "texto": "Preguntas del cliente",
      "datos": {},
@@ -170,12 +170,12 @@
    ]
   },
   {
-   "id": "b569-g",
+   "id": "b574-g",
    "nombre": "Próximo paso",
    "nota": "",
    "cues": [
     {
-     "id": "c566-g",
+     "id": "c571-g",
      "tipo": "escena",
      "texto": "Al aire: Vos",
      "datos": {
@@ -185,7 +185,7 @@
      "automatico": false
     },
     {
-     "id": "c567-g",
+     "id": "c572-g",
      "tipo": "grafico",
      "texto": "Placa: Próximo paso",
      "datos": {
@@ -201,7 +201,7 @@
      "automatico": false
     },
     {
-     "id": "c568-g",
+     "id": "c573-g",
      "tipo": "nota",
      "texto": "Acordar una fecha",
      "datos": {},
@@ -211,12 +211,12 @@
    ]
   },
   {
-   "id": "b575-g",
+   "id": "b580-g",
    "nombre": "Cierre",
    "nota": "",
    "cues": [
     {
-     "id": "c570-g",
+     "id": "c575-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -226,7 +226,7 @@
      "automatico": false
     },
     {
-     "id": "c571-g",
+     "id": "c576-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: el cierre",
      "datos": {
@@ -237,7 +237,7 @@
      "automatico": false
     },
     {
-     "id": "c572-g",
+     "id": "c577-g",
      "tipo": "nota",
      "texto": "Agradecimientos y cierre",
      "datos": {},
@@ -245,7 +245,7 @@
      "automatico": false
     },
     {
-     "id": "c573-g",
+     "id": "c578-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {
@@ -255,7 +255,7 @@
      "automatico": false
     },
     {
-     "id": "c574-g",
+     "id": "c579-g",
      "tipo": "grafico",
      "texto": "Placa de cierre: dónde ver la grabación",
      "datos": {

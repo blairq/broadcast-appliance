@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b338-g",
+   "id": "b343-g",
    "nombre": "Apertura",
    "nota": "",
    "cues": [
     {
-     "id": "c331-g",
+     "id": "c336-g",
      "tipo": "escena",
      "texto": "Placa de espera con la hora de inicio",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c332-g",
+     "id": "c337-g",
      "tipo": "espera",
      "texto": "Confirmá que está todo listo para empezar",
      "datos": {},
@@ -31,7 +31,7 @@
      "automatico": false
     },
     {
-     "id": "c333-g",
+     "id": "c338-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -41,7 +41,7 @@
      "automatico": false
     },
     {
-     "id": "c334-g",
+     "id": "c339-g",
      "tipo": "grafico",
      "texto": "Placa: ‹Audiencia pública›",
      "datos": {
@@ -57,7 +57,7 @@
      "automatico": false
     },
     {
-     "id": "c335-g",
+     "id": "c340-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: la apertura",
      "datos": {
@@ -68,7 +68,7 @@
      "automatico": false
     },
     {
-     "id": "c336-g",
+     "id": "c341-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Quien conduce›",
      "datos": {
@@ -85,7 +85,7 @@
      "automatico": false
     },
     {
-     "id": "c337-g",
+     "id": "c342-g",
      "tipo": "nota",
      "texto": "Bienvenida y presentación del evento",
      "datos": {},
@@ -95,12 +95,12 @@
    ]
   },
   {
-   "id": "b341-g",
+   "id": "b346-g",
    "nombre": "Apertura formal",
    "nota": "",
    "cues": [
     {
-     "id": "c339-g",
+     "id": "c344-g",
      "tipo": "escena",
      "texto": "Al aire: Presidencia",
      "datos": {
@@ -110,7 +110,7 @@
      "automatico": false
     },
     {
-     "id": "c340-g",
+     "id": "c345-g",
      "tipo": "nota",
      "texto": "Lectura del objeto de la audiencia y reglas",
      "datos": {},
@@ -120,12 +120,12 @@
    ]
   },
   {
-   "id": "b347-g",
+   "id": "b352-g",
    "nombre": "Oradores inscriptos",
    "nota": "",
    "cues": [
     {
-     "id": "c342-g",
+     "id": "c347-g",
      "tipo": "escena",
      "texto": "Al aire: Orador",
      "datos": {
@@ -135,7 +135,7 @@
      "automatico": false
     },
     {
-     "id": "c343-g",
+     "id": "c348-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Orador 1›",
      "datos": {
@@ -152,7 +152,7 @@
      "automatico": false
     },
     {
-     "id": "c344-g",
+     "id": "c349-g",
      "tipo": "nota",
      "texto": "5 minutos",
      "datos": {},
@@ -160,7 +160,7 @@
      "automatico": false
     },
     {
-     "id": "c345-g",
+     "id": "c350-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Orador 2›",
      "datos": {
@@ -177,7 +177,7 @@
      "automatico": false
     },
     {
-     "id": "c346-g",
+     "id": "c351-g",
      "tipo": "nota",
      "texto": "5 minutos",
      "datos": {},
@@ -187,12 +187,12 @@
    ]
   },
   {
-   "id": "b353-g",
+   "id": "b358-g",
    "nombre": "Cierre",
    "nota": "",
    "cues": [
     {
-     "id": "c348-g",
+     "id": "c353-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -202,7 +202,7 @@
      "automatico": false
     },
     {
-     "id": "c349-g",
+     "id": "c354-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: el cierre",
      "datos": {
@@ -213,7 +213,7 @@
      "automatico": false
     },
     {
-     "id": "c350-g",
+     "id": "c355-g",
      "tipo": "nota",
      "texto": "Agradecimientos y cierre",
      "datos": {},
@@ -221,7 +221,7 @@
      "automatico": false
     },
     {
-     "id": "c351-g",
+     "id": "c356-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {
@@ -231,7 +231,7 @@
      "automatico": false
     },
     {
-     "id": "c352-g",
+     "id": "c357-g",
      "tipo": "grafico",
      "texto": "Placa de cierre: dónde ver la grabación",
      "datos": {

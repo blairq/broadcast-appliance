@@ -997,10 +997,10 @@
      "id": "ba_grafico",
      "name": "Mural",
      "rect": [
-      0,
-      0,
-      1,
-      1
+      0.0,
+      0.0,
+      1.0,
+      1.0
      ],
      "settings": {
       "grafico": "mural-egresados",

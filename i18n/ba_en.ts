@@ -965,34 +965,35 @@
 <context>
     <name>Acuerdos</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Acuerdos.qml" line="+24"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Acuerdos.qml" line="+28"/>
         <source>Tarea</source>
         <translation>Task</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+201"/>
+        <location line="+212"/>
         <source>Decisión</source>
         <translation>Decision</translation>
     </message>
     <message>
-        <location line="-200"/>
-        <location line="+200"/>
+        <location line="-211"/>
+        <location line="+211"/>
         <source>Sin resolver</source>
         <translation>Left open</translation>
     </message>
     <message>
-        <location line="-194"/>
+        <location line="-211"/>
+        <location line="+211"/>
+        <source>Nota</source>
+        <translation>Note</translation>
+    </message>
+    <message>
+        <location line="-204"/>
         <source>%1 sin completar</source>
         <translation>%1 incomplete</translation>
     </message>
     <message>
-        <location line="+8"/>
-        <source>Esa fecha no se entiende. Escribila así: 26/12.</source>
-        <translation>That date is not clear. Write it like this: 26/12.</translation>
-    </message>
-    <message>
-        <location line="+41"/>
+        <location line="+55"/>
         <source>Qué hay que hacer</source>
         <translation>What needs doing</translation>
     </message>
@@ -1007,9 +1008,19 @@
         <translation>What was left open</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>Algo para dejar escrito</source>
+        <translation>Something to write down</translation>
+    </message>
+    <message>
         <location line="+10"/>
         <source>Quién lo hace</source>
         <translation>Who does it</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Quién lo trae la próxima (si alguien)</source>
+        <translation>Who brings it next time (if anyone)</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -1042,7 +1053,7 @@
         <translation>Due date, day and month</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>En «%1»</source>
         <translation>In “%1”</translation>
     </message>
@@ -1067,7 +1078,7 @@
         <translation>Add</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Se quitó «%1»</source>
         <translation>“%1” removed</translation>
     </message>
@@ -1092,12 +1103,27 @@
         <translation>no date</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <source>Hecha: %1</source>
         <translation>Done: %1</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+17"/>
+        <source>lo trae %1</source>
+        <translation>%1 brings it</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>de antes</source>
+        <translation>from before</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ya venció</source>
+        <translation>Overdue</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Quitar «%1»</source>
         <translation>Remove “%1”</translation>
     </message>
@@ -6081,6 +6107,30 @@ Add a microphone or a system input.</translation>
     </message>
 </context>
 <context>
+    <name>AvisoReunion</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/AvisoReunion.qml" line="+15"/>
+        <location line="+8"/>
+        <source>Un aviso para todos</source>
+        <translation>A notice for everyone</translation>
+    </message>
+    <message>
+        <location line="-1"/>
+        <source>Empezamos diez minutos más tarde</source>
+        <translation>We start ten minutes late</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Mostrarlo en la página</source>
+        <translation>Show it on the page</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Sacarlo</source>
+        <translation>Take it down</translation>
+    </message>
+</context>
+<context>
     <name>Avisos</name>
     <message>
         <location filename="../src/app/qml/interfaces/trabajo/Avisos.qml" line="+12"/>
@@ -8726,6 +8776,54 @@ The rematch</translation>
     </message>
     <message>
         <location line="+5"/>
+        <source>Mandar</source>
+        <translation>Send</translation>
+    </message>
+</context>
+<context>
+    <name>ChatReunion</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/ChatReunion.qml" line="+31"/>
+        <source>Acá aparece lo que escriben los que están lejos. También les podés mandar un enlace.</source>
+        <translation>What remote people write appears here. You can also send them a link.</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Vos, solo a %1</source>
+        <translation>You, only to %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Vos, a todos</source>
+        <translation>You, to everyone</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1, solo a vos</source>
+        <translation>%1, only to you</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Solo a %1</source>
+        <translation>Only to %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A todos</source>
+        <translation>To everyone</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Escribiles a todos</source>
+        <translation>Write to everyone</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Contestale a %1</source>
+        <translation>Reply to %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Mandar</source>
         <translation>Send</translation>
     </message>
@@ -12354,7 +12452,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>DatosReunion</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/DatosReunion.qml" line="+21"/>
+        <location filename="../src/app/qml/interfaces/trabajo/DatosReunion.qml" line="+25"/>
         <source>Abrí o creá una reunión para anotar.</source>
         <translation>Open or create a meeting to take notes.</translation>
     </message>
@@ -12362,6 +12460,31 @@ Turn it on from the Log.</translation>
         <location line="+26"/>
         <source>El texto está copiado: pegalo en el correo.</source>
         <translation>The text is copied: paste it into the email.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Esa fecha no se entiende. Escribila así: 12/26.</source>
+        <translation>That date is not clear. Write it like this: 12/26.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Esa fecha no se entiende. Escribila así: 26/12.</source>
+        <translation>That date is not clear. Write it like this: 26/12.</translation>
+    </message>
+    <message>
+        <location line="+62"/>
+        <source>Para entrar: %1</source>
+        <translation>To join: %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Los temas y los documentos: %1</source>
+        <translation>Topics and documents: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Reunión</source>
+        <translation>Meeting</translation>
     </message>
 </context>
 <context>
@@ -14235,7 +14358,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>DocumentosReunion</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/DocumentosReunion.qml" line="+16"/>
+        <location filename="../src/app/qml/interfaces/trabajo/DocumentosReunion.qml" line="+36"/>
         <source>Documentos para la reunión</source>
         <translation>Documents for the meeting</translation>
     </message>
@@ -14251,8 +14374,8 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location line="+21"/>
-        <source>Arrastrá acá los números, la propuesta o el contrato. Un Word, una planilla o una presentación se pasan solos a PDF.</source>
-        <translation>Drag the figures, the proposal or the contract here. A Word file, a spreadsheet or a presentation is turned into a PDF for you.</translation>
+        <source>Arrastrá acá los números, la propuesta o el contrato. Un Word, una planilla o una presentación se pasan solos a PDF. Nadie de afuera los ve hasta que los prendas.</source>
+        <translation>Drag the figures, the proposal or the contract here. A Word file, a spreadsheet or a presentation is turned into a PDF for you. Nobody outside sees them until you turn them on.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -18913,7 +19036,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>GenteReunion</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/GenteReunion.qml" line="+33"/>
+        <location filename="../src/app/qml/interfaces/trabajo/GenteReunion.qml" line="+40"/>
         <source>%1 pide la palabra</source>
         <translation>%1 asks to speak</translation>
     </message>
@@ -18923,7 +19046,27 @@ Turn it on from the Log.</translation>
         <translation>Done speaking</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+16"/>
+        <source>Va a ver en el tablero quién hace qué.</source>
+        <translation>They will see who does what on the board.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Va a ver en el tablero lo que se decidió.</source>
+        <translation>They will see what was decided on the board.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cambiar</source>
+        <translation>Change</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Mostrar solo el tema de ahora</source>
+        <translation>Show only the current topic</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>%1 espera</source>
         <translation>%1 is waiting</translation>
     </message>
@@ -18931,6 +19074,11 @@ Turn it on from the Log.</translation>
         <location line="+1"/>
         <source>Admitir</source>
         <translation>Let in</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Admitir a %1</source>
+        <translation>Let %1 in</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -18943,12 +19091,42 @@ Turn it on from the Log.</translation>
         <translation>Turn away %1</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+18"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Contestar</source>
+        <translation>Reply</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Cerrar el chat</source>
+        <translation>Close the chat</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Escribirles</source>
+        <translation>Write to them</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Todavía no entró nadie con el enlace.</source>
         <translation>Nobody has joined with the link yet.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+0"/>
+        <source>Todavía no entró nadie.</source>
+        <translation>Nobody has joined yet.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copiar el enlace</source>
+        <translation>Copy the link</translation>
+    </message>
+    <message>
+        <location line="+60"/>
         <source>Se cortó, está volviendo</source>
         <translation>Dropped out, coming back</translation>
     </message>
@@ -21814,7 +21992,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
 <context>
     <name>Invitar</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Invitar.qml" line="+43"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Invitar.qml" line="+32"/>
         <source>Reunión</source>
         <translation>Meeting</translation>
     </message>
@@ -21864,12 +22042,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Meeting day</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Esa fecha no se entiende. Escribila así: 26/12.</source>
-        <translation>That date is not clear. Write it like this: 26/12.</translation>
-    </message>
-    <message>
-        <location line="+7"/>
+        <location line="+10"/>
         <source>Hora de la reunión</source>
         <translation>Meeting time</translation>
     </message>
@@ -21919,6 +22092,11 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>For now this link only works for people on your own network.</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>Este enlace sirve para entrar hoy, no para una invitación: en un rato cambia y el que lo tenga no entra. Con tu cuenta queda siempre el mismo.</source>
+        <translation>This link is fine for joining today, not for an invitation: it changes in a while and whoever has it cannot join. With your account it always stays the same.</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>Conectando…</source>
         <translation>Connecting…</translation>
@@ -21929,12 +22107,32 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Let people join from outside</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+2"/>
+        <source>Dejarlo fijo</source>
+        <translation>Make it permanent</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Guardar para el calendario</source>
+        <translation>Save for the calendar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Guardada en %1. Adjuntala al correo y queda en el calendario de cada uno.</source>
+        <translation>Saved in %1. Attach it to the email and it goes into everyone&apos;s calendar.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Sin correo, avisales por otro lado: %1.</source>
+        <translation>No email, so tell them another way: %1.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>Preparando el enlace…</source>
         <translation>Preparing the link…</translation>
     </message>
     <message>
-        <location line="-18"/>
+        <location line="-26"/>
         <source>Copiar la invitación</source>
         <translation>Copy the invitation</translation>
     </message>
@@ -21964,12 +22162,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Copy only the link</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Enlace copiado</source>
-        <translation>Link copied</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>Probar de nuevo</source>
         <translation>Try again</translation>
     </message>
@@ -22107,7 +22300,32 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
 <context>
     <name>Lectura</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Lectura.qml" line="+33"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Lectura.qml" line="+42"/>
+        <source>No se pudo guardar lo que se dice.</source>
+        <translation>What is said could not be saved.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>¿Ya les avisaste que queda escrito lo que se dice?</source>
+        <translation>Have you told them that what is said is being written down?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se guarda en la carpeta de la reunión, en esta computadora. Sirve para buscar después qué se dijo.</source>
+        <translation>It is saved in the meeting&apos;s folder, on this computer. Use it to look up later what was said.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sí, guardarlo</source>
+        <translation>Yes, save it</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Todavía no</source>
+        <translation>Not yet</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Subtítulos</source>
         <translation>Captions</translation>
     </message>
@@ -22148,6 +22366,17 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+8"/>
+        <source>Queda escrito en la carpeta de la reunión</source>
+        <translation>It is being saved in the meeting&apos;s folder</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+2"/>
+        <source>Guardar también lo que se dice</source>
+        <translation>Also save what is said</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Sacar los subtítulos</source>
         <translation>Remove captions</translation>
     </message>
@@ -25852,7 +26081,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>Minuta</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Minuta.qml" line="+18"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Minuta.qml" line="+27"/>
         <source>Todavía no se anotó nada. Las decisiones y las tareas se anotan en la pantalla de la reunión, y la minuta se escribe sola.</source>
         <translation>Nothing written down yet. Decisions and tasks are added on the meeting screen, and the minutes write themselves.</translation>
     </message>
@@ -25882,22 +26111,28 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>When is “%1” due</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Esa fecha no se entiende. Escribila así: 26/12.</source>
-        <translation>That date is not clear. Write it like this: 26/12.</translation>
+        <location line="+19"/>
+        <source>Quiénes estuvieron</source>
+        <translation>Who was there</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+15"/>
+        <source>Estuvo %1</source>
+        <translation>%1 was there</translation>
+    </message>
+    <message>
+        <location line="+26"/>
         <source>Copiar la minuta</source>
         <translation>Copy the minutes</translation>
     </message>
     <message>
         <location line="+0"/>
+        <location line="+61"/>
         <source>Minuta copiada: pegala en un correo o en un chat.</source>
         <translation>Minutes copied: paste them into an email or a chat.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-60"/>
         <source>Escribir el correo a %1</source>
         <translation>Write the email to %1</translation>
     </message>
@@ -25917,7 +26152,12 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Saved in %1</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+6"/>
+        <source>No les llega, porque no tienen correo cargado: %1.</source>
+        <translation>These people will not get it, because they have no email added: %1.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>A cada uno, lo suyo</source>
         <translation>To each person, their part</translation>
     </message>
@@ -25933,11 +26173,12 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
     </message>
     <message>
         <location line="+2"/>
+        <location line="+28"/>
         <source>Copiar</source>
         <translation>Copy</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-28"/>
         <source>Copiar lo de %1</source>
         <translation>Copy %1&apos;s part</translation>
     </message>
@@ -25957,7 +26198,32 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Write to %1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+9"/>
+        <source>Reuniones anteriores</source>
+        <translation>Previous meetings</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Reunión</source>
+        <translation>Meeting</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cerrar</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Leer</source>
+        <translation>Read</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copiar la minuta de «%1»</source>
+        <translation>Copy the minutes of “%1”</translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>La próxima arranca con las tareas sin hacer. Lo que quedó sin resolver vuelve como tema.</source>
         <translation>The next one starts with the unfinished tasks. Anything left open comes back as a topic.</translation>
     </message>
@@ -26444,6 +26710,59 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <location line="+15"/>
         <source>Sacar a una ventana (p. ej. otro monitor)</source>
         <translation>Pop out to a window (e.g. another monitor)</translation>
+    </message>
+</context>
+<context>
+    <name>MostrarDocumento</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/MostrarDocumento.qml" line="+37"/>
+        <source>El documento</source>
+        <translation>The document</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Todavía no hay documentos. Se suman en «Preparar», arrastrándolos.</source>
+        <translation>There are no documents yet. Add them under “Prepare” by dragging them in.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Elegir «%1»</source>
+        <translation>Choose “%1”</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>1 página</source>
+        <translation>1 page</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 páginas</source>
+        <translation>%1 pages</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Página anterior</source>
+        <translation>Previous page</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Página %1 de %2</source>
+        <translation>Page %1 of %2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Página siguiente</source>
+        <translation>Next page</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Dejar de mostrarlo</source>
+        <translation>Stop showing it</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Mostrarlo</source>
+        <translation>Show it</translation>
     </message>
 </context>
 <context>
@@ -27651,7 +27970,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>PaginaReunion</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/PaginaReunion.qml" line="+18"/>
+        <location filename="../src/app/qml/interfaces/trabajo/PaginaReunion.qml" line="+17"/>
         <source>El que no pudo venir toca su nombre y ve lo que le quedó, lo que se decidió y los documentos. Solo con este enlace.</source>
         <translation>Whoever missed it taps their name and sees their tasks, what was decided and the documents. Only with this link.</translation>
     </message>
@@ -27666,7 +27985,22 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>It only works on your network. To open it from outside, turn on access under “Invite”.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+1"/>
+        <source>Este enlace cambia en un rato. Para mandarlo y que siga andando mañana, dejalo fijo.</source>
+        <translation>This link changes in a while. To send it and have it still work tomorrow, make it permanent.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se abre mientras esta computadora esté prendida con el programa abierto. Si la vas a apagar, mandá la minuta.</source>
+        <translation>It opens while this computer is on with the program open. If you are going to turn it off, send the minutes.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Dejarlo fijo</source>
+        <translation>Make it permanent</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Copiar el enlace</source>
         <translation>Copy the link</translation>
     </message>
@@ -27691,25 +28025,10 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>The meeting page</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <location line="+8"/>
-        <source>Un aviso para todos</source>
-        <translation>A notice for everyone</translation>
-    </message>
-    <message>
-        <location line="-1"/>
-        <source>Empezamos diez minutos más tarde</source>
-        <translation>We start ten minutes later</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Mostrarlo en la página</source>
-        <translation>Show it on the page</translation>
-    </message>
-    <message>
+        <location line="+6"/>
         <location line="+2"/>
-        <source>Sacarlo</source>
-        <translation>Take it down</translation>
+        <source>Mostrar también lo que se decidió en las anteriores</source>
+        <translation>Also show what was decided in earlier meetings</translation>
     </message>
 </context>
 <context>
@@ -44644,6 +44963,11 @@ Try lowering the level, removing the module or clearing the search. The files ar
     <name>ReunionLista</name>
     <message>
         <location filename="../src/app/qml/interfaces/trabajo/ReunionLista.qml" line="+24"/>
+        <source>Tapado</source>
+        <translation>Covered</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>La reunión se ve en internet</source>
         <translation>The meeting is visible on the internet</translation>
     </message>
@@ -44684,6 +45008,11 @@ Try lowering the level, removing the module or clearing the search. The files ar
     </message>
     <message>
         <location line="+1"/>
+        <source>El enlace anda ahora, pero cambia en un rato. Si lo mandaste antes de hoy, mandá el nuevo.</source>
+        <translation>The link works now, but it changes in a while. If you sent it before today, send the new one.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>El enlace anda solo en tu red. Si alguien se conecta desde otro lugar, activá la entrada en «Invitar».</source>
         <translation>The link only works on your network. If anyone joins from somewhere else, turn on access under “Invite”.</translation>
     </message>
@@ -44691,6 +45020,26 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <location line="+1"/>
         <source>Ir a Invitar</source>
         <translation>Go to Invite</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No hay nada tapado en la imagen</source>
+        <translation>Nothing is covered in the picture</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Hay partes de la imagen tapadas</source>
+        <translation>Parts of the picture are covered</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quedaron de antes en: %1. Fijate en «Mostrar» que sigan donde tienen que estar.</source>
+        <translation>Left from before in: %1. Check under “Show” that they are still in the right place.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ya lo miré</source>
+        <translation>I checked it</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -44751,7 +45100,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
 <context>
     <name>Reuniones</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Reuniones.qml" line="+28"/>
+        <location filename="../src/app/qml/interfaces/Reuniones.qml" line="+56"/>
         <source>¿Ya les avisaste que se graba?</source>
         <translation>Have you told them it is being recorded?</translation>
     </message>
@@ -44771,7 +45120,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Not yet</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+39"/>
         <source>Coral</source>
         <translation>Coral</translation>
     </message>
@@ -44794,11 +45143,6 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <location line="+4"/>
         <source>¿Con quién te reunís?</source>
         <translation>Who are you meeting?</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Un enlace, una sala, y queda grabada.</source>
-        <translation>One link, one room, and it is recorded.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -44882,17 +45226,22 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Note that Laura sends the budget on Friday</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+4"/>
+        <source>Escribí los temas con sus minutos, tocalos para corregirlos y sumá lo que haya que leer antes.</source>
+        <translation>Write the topics with their minutes, click one to correct it, and add anything to read beforehand.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Quién llegó</source>
+        <translation>Who has arrived</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Mostrar</source>
         <translation>Show</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Poné a la vista el tema de ahora y tapá lo que no tiene que salir de tu pantalla.</source>
-        <translation>Put the current topic on screen and cover whatever should not leave your computer.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Tapar una parte de la imagen</source>
         <translation>Cover part of the picture</translation>
     </message>
@@ -44912,7 +45261,32 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Send a single link. People who arrive wait until you let them in.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-90"/>
+        <source>Volver al tema anterior</source>
+        <translation>Back to the previous topic</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>¿Terminar la reunión? Se abre la minuta.</source>
+        <translation>Finish the meeting? The minutes open.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>El tablero volvió al tema de ahora: la reunión se está viendo en internet.</source>
+        <translation>The board went back to the current topic: the meeting is being seen on the internet.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Una reunión no sale a internet sin avisar: antes confirmá las tres cosas en «Transmitir».</source>
+        <translation>A meeting does not go out to the internet without telling people: first confirm the three things under “Stream”.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Un enlace para entrar, los temas con su tiempo y la minuta escrita.</source>
+        <translation>One link to join, topics with their time, and the minutes written.</translation>
+    </message>
+    <message>
+        <location line="+26"/>
         <source>La invitación</source>
         <translation>The invitation</translation>
     </message>
@@ -44928,7 +45302,12 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>What remote people see</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-7"/>
+        <source>Poné a la vista el tema de ahora y tapá lo que no tiene que salir de tu pantalla, en la escena que quieras y sin mostrársela a nadie.</source>
+        <translation>Keep the current topic in view and cover what must not be seen on your screen, in any scene you like and without showing it to anyone.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>Completá lo que falte, mandá la minuta y dejá la página para el que no pudo venir.</source>
         <translation>Fill in what is missing, send the minutes and leave the page for whoever could not come.</translation>
     </message>
@@ -44958,13 +45337,13 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Go live</translation>
     </message>
     <message>
-        <location line="-110"/>
-        <location line="+68"/>
+        <location line="-123"/>
+        <location line="+81"/>
         <source>Empezar la reunión</source>
         <translation>Start the meeting</translation>
     </message>
     <message>
-        <location line="-65"/>
+        <location line="-78"/>
         <source>Siguiente tema</source>
         <translation>Next topic</translation>
     </message>
@@ -44979,12 +45358,12 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Finish the meeting? Recording stops and the minutes open.</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+41"/>
         <source>Cualquiera va a poder ver y oír la reunión.</source>
         <translation>Anyone will be able to see and hear the meeting.</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+33"/>
         <location line="+34"/>
         <source>A distancia</source>
         <translation>Remote</translation>
@@ -45005,12 +45384,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Prepare</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Escribí los temas con sus minutos, ordenalos y sumá lo que haya que leer antes.</source>
-        <translation>Write the topics with their minutes, sort them and add anything to read beforehand.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Documentos</source>
         <translation>Documents</translation>
     </message>
@@ -45020,12 +45394,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Invite</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Quién espera</source>
-        <translation>Waiting</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Probar</source>
         <translation>Test</translation>
     </message>
@@ -45065,8 +45434,8 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Scenes</translation>
     </message>
     <message>
-        <location line="-94"/>
-        <location line="+97"/>
+        <location line="-107"/>
+        <location line="+110"/>
         <source>Terminar</source>
         <translation>Finish</translation>
     </message>
@@ -45837,6 +46206,29 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <location line="+2"/>
         <source>Sacar</source>
         <translation>Remove</translation>
+    </message>
+</context>
+<context>
+    <name>SalaReunion</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/SalaReunion.qml" line="+31"/>
+        <source>Todavía se está preparando el enlace.</source>
+        <translation>The link is still being prepared.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Enlace copiado. Sirve para hoy: después cambia.</source>
+        <translation>Link copied. It works for today: then it changes.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Enlace copiado</source>
+        <translation>Link copied</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Enlace copiado. Anda solo en tu red.</source>
+        <translation>Link copied. It only works on your network.</translation>
     </message>
 </context>
 <context>
@@ -49022,6 +49414,39 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
     </message>
 </context>
 <context>
+    <name>SonidoReunion</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/SonidoReunion.qml" line="+20"/>
+        <source>Todavía no hay nada con sonido. Sumá el micrófono de la mesa en «Cámaras y fuentes».</source>
+        <translation>Nothing has sound yet. Add the table microphone under “Cameras and sources”.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Callado</source>
+        <translation>Muted</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Callar</source>
+        <translation>Mute</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Volver a escuchar a %1</source>
+        <translation>Hear %1 again</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Callar a %1</source>
+        <translation>Mute %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>La barra se mueve cuando se escucha. Si alguien habla y está quieta, su micrófono está cerrado o es otro.</source>
+        <translation>The bar moves when there is sound. If someone is talking and it stays still, their microphone is off or it is a different one.</translation>
+    </message>
+</context>
+<context>
     <name>SourcesModel</name>
     <message>
         <location filename="../src/app/ui/ListModels.cpp" line="+379"/>
@@ -49831,13 +50256,13 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
 <context>
     <name>Tablero</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Tablero.qml" line="+23"/>
-        <location line="+5"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Tablero.qml" line="+21"/>
+        <location line="+18"/>
         <source>Tablero de la reunión</source>
         <translation>Meeting board</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+37"/>
         <source>Este proyecto todavía no tiene el tablero. Cerrá el programa y volvé a abrirlo.</source>
         <translation>This project does not have the board yet. Close the program and open it again.</translation>
     </message>
@@ -49882,7 +50307,17 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>Everyone sees it, guests included, and it stays in the recording.</translation>
     </message>
     <message>
+        <location line="+5"/>
+        <source>Ver las que siguen</source>
+        <translation>See the next ones</translation>
+    </message>
+    <message>
         <location line="+3"/>
+        <source>En qué escenas</source>
+        <translation>On which scenes</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Dónde</source>
         <translation>Where</translation>
     </message>
@@ -49922,6 +50357,11 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>Large</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>Para teléfonos</source>
+        <translation>For phones</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Renglones, como mucho</source>
         <translation>Lines, at most</translation>
@@ -49932,7 +50372,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>Board theme</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>El de la ventana</source>
         <translation>Same as the window</translation>
     </message>
@@ -50098,39 +50538,130 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
 <context>
     <name>Tapar</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Tapar.qml" line="+11"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Tapar.qml" line="+15"/>
+        <location line="+33"/>
         <source>Tapado</source>
         <translation>Covered</translation>
     </message>
     <message>
-        <location line="+20"/>
-        <source>Arrastrá sobre la imagen para tapar una parte. Vale para la escena «%1»: si tu pantalla está también en otra, tapala ahí.</source>
-        <translation>Drag over the picture to cover part of it. It applies to the scene “%1”: if your screen is also in another one, cover it there.</translation>
-    </message>
-    <message>
-        <location line="+39"/>
-        <source>Los avisos de la computadora, si compartís la pantalla entera</source>
-        <translation>Computer notifications, if you share the whole screen</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Arriba a la derecha (Mac)</source>
-        <translation>Top right (Mac)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Abajo a la derecha (Windows)</source>
-        <translation>Bottom right (Windows)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Hay una parte tapada.</source>
-        <translation>One part is covered.</translation>
+        <location line="-22"/>
+        <source>Gris</source>
+        <translation>Grey</translation>
     </message>
     <message>
         <location line="+0"/>
-        <source>Hay %1 partes tapadas.</source>
-        <translation>%1 parts are covered.</translation>
+        <source>Negro</source>
+        <translation>Black</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Blanco</source>
+        <translation>White</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>¿Destapar esa parte de «%1»?</source>
+        <translation>Uncover that part of “%1”?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>¿Destapar todo?</source>
+        <translation>Uncover everything?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Destapar</source>
+        <translation>Uncover</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Se está grabando: lo que se destape queda en la grabación.</source>
+        <translation>It is recording: whatever you uncover stays in the recording.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Los que están adentro lo van a ver enseguida.</source>
+        <translation>The people who have joined will see it right away.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>La pantalla compartida no se ve en ninguna escena.</source>
+        <translation>The shared screen is not visible in any scene.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>¿Se está viendo algo que no tenía que verse?</source>
+        <translation>Is something showing that should not be?</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Volver a mostrarla</source>
+        <translation>Show it again</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Tapar toda la pantalla compartida</source>
+        <translation>Cover the whole shared screen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¿Volver a mostrar la pantalla compartida?</source>
+        <translation>Show the shared screen again?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Mostrarla</source>
+        <translation>Show it</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Arrastrá sobre la imagen para tapar una parte. Esta escena se está viendo ahora.</source>
+        <translation>Drag over the picture to cover a part. This scene is being seen right now.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Arrastrá sobre la imagen para tapar una parte. Esta escena la ves solo vos: nadie más la está mirando.</source>
+        <translation>Drag over the picture to cover a part. Only you see this scene: nobody else is watching it.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>%1, con partes tapadas</source>
+        <translation>%1, with covered parts</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Avisos de Mac (arriba a la derecha)</source>
+        <translation>Mac notifications (top right)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Avisos de Windows (abajo a la derecha)</source>
+        <translation>Windows notifications (bottom right)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Tapar con %1</source>
+        <translation>Cover with %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Tapa siempre el mismo lugar: si movés la ventana o bajás por la planilla, no la sigue.</source>
+        <translation>It always covers the same place: if you move the window or scroll the spreadsheet, it does not follow.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>«%1» tiene una parte tapada</source>
+        <translation>“%1” has a covered part</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>«%1» tiene %2 partes tapadas</source>
+        <translation>“%1” has %2 covered parts</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -50141,6 +50672,16 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <location line="+1"/>
         <source>Sacar todas</source>
         <translation>Remove all</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sacar</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Destapar «%1»</source>
+        <translation>Uncover “%1”</translation>
     </message>
 </context>
 <context>
@@ -50697,7 +51238,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
 <context>
     <name>Temas</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Temas.qml" line="+23"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Temas.qml" line="+30"/>
         <source>%1 min en total</source>
         <translation>%1 min in total</translation>
     </message>
@@ -50712,7 +51253,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>Ends at %1</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+24"/>
         <source>Escribí o pegá los temas, uno por línea. Si querés, con los minutos y quién lo lleva.</source>
         <translation>Type or paste the topics, one per line. You can add the minutes and who leads each one.</translation>
     </message>
@@ -50736,7 +51277,53 @@ Holidays - 5 min - Diego</translation>
         <translation>Use these topics</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+40"/>
+        <source>Corregir «%1»</source>
+        <translation>Correct “%1”</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>El tema</source>
+        <translation>The topic</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Minutos</source>
+        <translation>Minutes</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quién lo lleva</source>
+        <translation>Who leads it</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quitarlo</source>
+        <translation>Remove it</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+6"/>
+        <source>quedó a medias</source>
+        <translation>left halfway</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>llevó %1 min</source>
         <translation>took %1 min</translation>
     </message>
@@ -50761,7 +51348,7 @@ Holidays - 5 min - Diego</translation>
         <translation>Remove “%1”</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Volver</source>
         <translation>Go back</translation>
     </message>
@@ -50786,7 +51373,17 @@ Holidays - 5 min - Diego</translation>
         <translation>+5 min</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+10"/>
+        <source>Se quitó «%1»</source>
+        <translation>“%1” was removed</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Deshacer</source>
+        <translation>Undo</translation>
+    </message>
+    <message>
+        <location line="+15"/>
         <source>Otro tema - 10 min - quién</source>
         <translation>Another topic - 10 min - who</translation>
     </message>
@@ -53394,7 +53991,7 @@ Oakfield</translation>
 <context>
     <name>TransmitirReunion</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/TransmitirReunion.qml" line="+15"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TransmitirReunion.qml" line="+19"/>
         <source>Alguien decidió que la vea gente de afuera.</source>
         <translation>Someone decided that outside people should watch.</translation>
     </message>
@@ -53429,7 +54026,22 @@ Oakfield</translation>
         <translation>For a meeting, the link and the recording are enough. If you still want to stream it, confirm these three things:</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+36"/>
+        <source>El tablero está mostrando quién hace qué, con nombres y fechas. Al salir en vivo pasa solo al tema de ahora.</source>
+        <translation>The board is showing who does what, with names and dates. When you go live it switches to the current topic by itself.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El tablero está mostrando lo que se decidió. Al salir en vivo pasa solo al tema de ahora.</source>
+        <translation>The board is showing what was decided. When you go live it switches to the current topic by itself.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El tablero está en la imagen: los temas de la reunión también van a verse. Se saca en «Mostrar».</source>
+        <translation>The board is in the picture: the meeting topics will be seen too. Remove it under “Show”.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Ver la transmisión</source>
         <translation>View the stream</translation>
     </message>
@@ -110419,13 +111031,13 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Abstain</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Acuerdos.cpp" line="+164"/>
+        <location filename="../src/app/oficio/Acuerdos.cpp" line="+240"/>
         <location filename="../src/app/oficio/Programa.cpp" line="-15"/>
         <source>Escribí al menos un tema, uno por línea.</source>
         <translation>Write at least one topic, one per line.</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+43"/>
         <location filename="../src/app/oficio/Programa.cpp" line="+30"/>
         <source>No quedan temas.</source>
         <translation>No topics left.</translation>
@@ -110436,29 +111048,49 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Write what was decided.</translation>
     </message>
     <message>
-        <location line="-62"/>
-        <location line="+73"/>
+        <location line="-90"/>
+        <location line="+105"/>
         <location filename="../src/app/oficio/Torneo.cpp" line="+1084"/>
         <source>El día va así: 2026-10-25.</source>
         <translation>The date goes like this: 2026-10-25.</translation>
     </message>
     <message>
-        <location line="-40"/>
+        <location line="-118"/>
+        <source>«%1» del tablero puede ser: %2.</source>
+        <translation>“%1” on the board can be: %2.</translation>
+    </message>
+    <message>
+        <location line="+62"/>
         <source>No se está tratando ningún tema.</source>
         <translation>No topic is being discussed.</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+15"/>
+        <source>No hay un tema anterior.</source>
+        <translation>There is no previous topic.</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>Escribí la nota.</source>
+        <translation>Write the note.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Escribí qué quedó sin resolver.</source>
         <translation>Write what was left open.</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Escribí qué hay que hacer.</source>
         <translation>Write what needs doing.</translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+30"/>
+        <source>No hay nada para devolver.</source>
+        <translation>There is nothing to bring back.</translation>
+    </message>
+    <message>
+        <location line="+61"/>
         <source>%1/%2</source>
         <translation>%1/%2</translation>
     </message>
@@ -110484,7 +111116,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Meeting</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+19"/>
+        <source>Estuvieron: %1</source>
+        <translation>Present: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se trató: %1</source>
+        <translation>Discussed: %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Decidimos:</source>
         <translation>We decided:</translation>
     </message>
@@ -110492,6 +111134,16 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+4"/>
         <source>Quedó sin resolver:</source>
         <translation>Left open:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>lo trae %1</source>
+        <translation>%1 brings it</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Notas:</source>
+        <translation>Notes:</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -110509,22 +111161,22 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>done</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+18"/>
         <source>%1, te quedó esto:</source>
         <translation>%1, this is yours:</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+40"/>
         <source>Se pasó del tiempo</source>
         <translation>Over time</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Hasta las %1</source>
         <translation>Until %1</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <location filename="../src/app/oficio/Agenda.cpp" line="-311"/>
         <source>y %1 más</source>
         <translation>and %1 more</translation>
@@ -110561,12 +111213,22 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Next: %1</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Falta quién</source>
         <translation>No owner</translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+4"/>
+        <source>venció el %1</source>
+        <translation>was due on %1</translation>
+    </message>
+    <message>
+        <location line="+148"/>
+        <source>reunion</source>
+        <translation>meeting</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>minuta</source>
         <translation>minutes</translation>
     </message>
@@ -120159,7 +120821,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2402"/>
+        <location line="+2418"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -121552,7 +122214,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-2954"/>
+        <location line="-2970"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -123850,7 +124512,47 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Results are published when the chair announces them. The signed minutes are the official record.</translation>
     </message>
     <message>
-        <location line="+140"/>
+        <location line="+74"/>
+        <source>quedó a medias</source>
+        <translation>left halfway</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Los temas y los documentos:</source>
+        <translation>Topics and documents:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Para entrar, tocá este enlace. Se abre en el navegador, no hay que instalar nada:</source>
+        <translation>To join, open this link. It opens in the browser, there is nothing to install:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Se entra desde el navegador, sin instalar nada.</source>
+        <translation>Join from the browser, nothing to install.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>lo trae %1</source>
+        <translation>%1 brings it</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>La reunión terminó y todavía no hay nada anotado. Si falta algo, preguntale a quien te invitó.</source>
+        <translation>The meeting is over and nothing has been written down yet. If something is missing, ask whoever invited you.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Notas</source>
+        <translation>Notes</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Reuniones anteriores</source>
+        <translation>Previous meetings</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>lun</source>
         <translation>Mon</translation>
     </message>
@@ -124010,7 +124712,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Where we are</translation>
     </message>
     <message>
-        <location line="-488"/>
+        <location line="-504"/>
         <source>En juego</source>
         <translation>In play</translation>
     </message>
@@ -124455,7 +125157,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+1876"/>
+        <location line="+1878"/>
         <source>En total, %1.</source>
         <translation>%1 in total.</translation>
     </message>
@@ -124480,12 +125182,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Join the meeting</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>Agendar la reunión</source>
         <translation>Add to calendar</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Se entra desde el navegador, sin instalar nada. El PIN está en la invitación.</source>
         <translation>You join from your browser, with nothing to install. The PIN is in the invitation.</translation>
     </message>
@@ -124530,7 +125232,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>No one assigned yet</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+8"/>
         <source>Tocá tu nombre y ves solo lo que te toca.</source>
         <translation>Tap your name to see only what&apos;s yours.</translation>
     </message>
@@ -124560,22 +125262,22 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>You&apos;re presenting: %1.</translation>
     </message>
     <message>
-        <location line="-608"/>
+        <location line="-622"/>
         <source>Qué se decidió</source>
         <translation>What was decided</translation>
     </message>
     <message>
-        <location line="+610"/>
+        <location line="+624"/>
         <source>Quién hace qué</source>
         <translation>Who does what</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-16"/>
         <source>Quedó sin resolver</source>
         <translation>Left open</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+20"/>
         <source>No se pudo copiar</source>
         <translation>Couldn&apos;t copy</translation>
     </message>
@@ -124615,7 +125317,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Next one</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Si venís a la sala</source>
         <translation>If you&apos;re coming in person</translation>
     </message>
@@ -124625,7 +125327,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>This page is for invited people only. Please ask before forwarding it.</translation>
     </message>
     <message>
-        <location line="-616"/>
+        <location line="-632"/>
         <source>Verla en cada plataforma</source>
         <translation>Watch it on each platform</translation>
     </message>
