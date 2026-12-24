@@ -98,10 +98,14 @@ def main():
     from PySide6.QtQml import QJSValue, QQmlApplicationEngine, QQmlExpression, qmlRegisterSingletonType, qmlRegisterType
 
     avisos = {}
-    qInstallMessageHandler(lambda tipo, ctx, texto: avisos.setdefault(texto, len(avisos)))
     QQuickStyle.setStyle("Forma")
     QQuickStyle.setFallbackStyle("Basic")
     app = QGuiApplication(sys.argv[:1])
+    # QtMultimedia avisa algo al cargarse. Si lo carga el hilo que lee los QML, el aviso espera a Python, que está
+    # esperando a ese hilo: se carga antes de escuchar los avisos.
+    previo = QQmlApplicationEngine()
+    previo.loadData(b"import QtQuick\nimport QtMultimedia\nItem { MediaPlayer {} }")
+    qInstallMessageHandler(lambda tipo, ctx, texto: avisos.setdefault(texto, len(avisos)))
     for f in (RAIZ / "data/fonts").rglob("*.?tf"):
         QFontDatabase.addApplicationFont(str(f))
     a.salida.mkdir(parents=True, exist_ok=True)

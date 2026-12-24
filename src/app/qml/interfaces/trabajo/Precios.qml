@@ -58,7 +58,7 @@ BloqueCartelera {
         GlassButton { implicitHeight: 40; letra: 14; text: qsTr("Cambiar todos"); icon: "%"; onClicked: ajuste.open() }
         GlassButton { implicitHeight: 40; letra: 14; text: qsTr("Lista nueva"); icon: "+"; onClicked: hojaLista.abrir(null) }
         GlassButton { implicitHeight: 40; letra: 14; text: qsTr("Pegar una lista"); onClicked: hojaPegar.open() }
-        GlassButton { implicitHeight: 40; letra: 14; text: qsTr("Deshacer"); icon: "↶"; enabled: !!raiz.oficio && raiz.oficio.puedeDeshacer; onClicked: raiz.oficio.deshacer() }
+        BotonDeshacer { implicitHeight: 40; letra: 14; icon: "↶" }
     }
 
     // --- Un aumento por confirmar --------------------------------------------------------------

@@ -10,6 +10,7 @@ Bloque {
     id: raiz
     Suscripcion { objetivo: Studio.niveles; activa: raiz.visible }
 
+    Vacio { visible: lista.count === 0; texto: qsTr("No hay ningún micrófono. Enchufá uno y sumalo en «Avanzado…», «Entradas de audio».") }
     ListView {
         id: lista
         Layout.fillWidth: true; Layout.fillHeight: true
@@ -49,10 +50,6 @@ Bloque {
                 }
             }
         }
-        footer: Item {
-            width: lista.width; height: 44
-            GlassButton { anchors { left: parent.left; bottom: parent.bottom } compact: true; letra: 13; text: qsTr("Mezclador completo"); onClicked: ApplicationWindow.window.sacar("mezclador") }
-        }
-        Text { visible: lista.count === 0; width: parent.width; wrapMode: Text.WordWrap; text: qsTr("No hay ningún micrófono. Enchufá uno y sumalo en «Avanzado…», «Entradas de audio»."); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
     }
+    GlassButton { compact: true; letra: 13; text: qsTr("Mezclador completo"); onClicked: ApplicationWindow.window.sacar("mezclador") }
 }

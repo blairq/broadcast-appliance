@@ -68,6 +68,8 @@ void deshacerPorSeparado() {
                                [] { return json::object(); },
                                "",
                                nullptr,
+                               nullptr,
+                               nullptr,
                                [](const std::string& a, const json&, const json&, const json& d) {
                                    return a == "turno" ? "el turno " + d["n"].dump() : std::string();
                                }};

@@ -191,7 +191,7 @@ Item {
                 GlassButton { text: qsTr("Sumar un momento"); onClicked: pc.abrirItem(null, "momento") }
                 // Al repetir la celebración de otra semana queda marcado por dónde iba.
                 GlassButton { text: qsTr("Volver al principio"); visible: !!pc.vista.actual; onClicked: pc.hacer("reiniciar") }
-                GlassButton { text: qsTr("Deshacer"); enabled: !!pc.oficio && pc.oficio.puedeDeshacer === true; onClicked: pc.error = pc.oficio.deshacer() || "" }
+                BotonDeshacer { }
                 GlassButton { text: qsTr("Hoja del día"); visible: pc.orden.length > 0; onClicked: hojas.popup() }
                 Menu {
                     id: hojas

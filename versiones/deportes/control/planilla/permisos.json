@@ -8,7 +8,10 @@
       "reloj",
       "tiempo",
       "siguiente",
-      "deshacer"
+      "deshacer",
+      "quitar_tanto",
+      "jugar",
+      "penal"
     ]
   },
   "dice": {
