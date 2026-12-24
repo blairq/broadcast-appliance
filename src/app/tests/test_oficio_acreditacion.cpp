@@ -577,6 +577,51 @@ void adversarial() {
         CHECK(acta(s).find("faltan votaciones guardadas") != std::string::npos && acta(s).find("número 3") != std::string::npos, "el acta lo sigue diciendo");
         CHECK(s.v()["privado"]["avisos"].dump().find("ya no está en la urna") != std::string::npos, "y la ventana");
     }
+    { // por coeficiente: la ventana, la página, el tablero y el acta dan el porcentaje sobre la misma base
+        Sesion s("acreditacion");
+        s("cargar", {{"texto", "1A;Ana;20,84\n1B;Beto;11,36\n2A;Caro;32,5\n2B;Dora;35,3"}});
+        for (const char* i : {"m1", "m2", "m3"}) s("llego", {{"id", i}});
+        s("reglas", {{"voto", "coeficiente"}});
+        s("asunto", {{"titulo", "Balance del año"}, {"mayoria", "simple"}}), s("constituir");
+        json v = cerrada(50, 1, 2, 0, 3, 4, s.v()["privado"]["asuntos"][0]["regla"]);
+        v["ponderada"] = true, v["presentesPeso"] = 64.7, v["podianPeso"] = 100;
+        v["resultado"][0]["peso"] = 20.84, v["resultado"][1]["peso"] = 43.86, v["resultado"][2]["peso"] = 0;
+        v.erase("huella");
+        CHECK(s("votacion", {{"votacion", firmada(v)}}), "votada por coeficiente");
+        const json pc = s.v()["asuntos"][0]["votos"]["porcentajes"];
+        CHECK(pc["si"] == 32.21 && pc["sobre"] == "presentes", "la página: 32,21 % de los presentes, no 20,84 % de todos");
+        CHECK(s.v()["privado"]["asuntos"][0]["basePeso"]["peso"] == 64.7, "la ventana, la misma base");
+        json tab;
+        for (const json& r : s.o->rotulos(s.v()))
+            if (r.value("grafico", std::string()) == "tablero-votacion") tab = r["valores"];
+        CHECK(tab["sobre"] == 64.7 && tab["mayoria"].get<std::string>().find("de los presentes") != std::string::npos, "el tablero, la misma, y lo dice");
+        const std::string t = acta(s);
+        CHECK(t.find("20,84 (32,21 %)") != std::string::npos && t.find("se midió sobre 64,7, el de los presentes") != std::string::npos, "y el acta");
+        json viejo = s.d; // guardado antes, sobre todos los que podían
+        viejo["asuntos"][0]["votos"]["porcentajes"] = {{"si", 20.84}, {"no", 43.86}, {"abstenciones", 0}};
+        CHECK(s.o->vista(viejo, s.m)["asuntos"][0]["votos"]["porcentajes"]["si"] == 32.21, "lo guardado antes también se muestra sobre la base");
+    }
+    { // una elección: el tablero al aire no dice nombres, salvo que la ventana lo elija (como la página)
+        Sesion s("acreditacion");
+        s("cargar", {{"texto", "Zulma\nYamila\nXimena"}});
+        for (const char* i : {"m1", "m2", "m3"}) s("llego", {{"id", i}});
+        s("constituir"), s("asunto", {{"titulo", "Consejo"}, {"tipo", "eleccion"}, {"opciones", {"Lista Azul", "Lista Roja"}}});
+        CHECK(s("a_mano", {{"id", "a1"}, {"conteo", {{{"votos", 2}}, {{"votos", 1}}, {{"votos", 0}}}}}) && s.v()["privado"]["asuntos"][0]["elegido"] == "Lista Azul", "elegida");
+        const auto tablero = [&s]() {
+            for (const json& r : s.o->rotulos(s.v()))
+                if (r.value("grafico", std::string()) == "tablero-votacion") return r["valores"];
+            return json();
+        };
+        CHECK(tablero().dump().find("Lista") == std::string::npos && tablero()["reservado"] != "" && tablero()["opciones"] == "",
+              "por defecto, ni el elegido ni los candidatos al aire");
+        CHECK(s.v()["privado"]["asuntos"][0]["resultado"].get<std::string>().find("Lista Azul") != std::string::npos, "en la sala, sí");
+        s.m.deAfuera = true;
+        CHECK(s("nombres_al_aire", {{"si", true}}) && s.d["pedido"].is_object() && !logico(s.d, "nombresAlAire"), "desde afuera lo confirma una persona");
+        s.m.deAfuera = false;
+        CHECK(s("nombres_al_aire", {{"si", true}}) && tablero()["resultado"].get<std::string>().find("Lista Azul") != std::string::npos &&
+                  tablero()["opciones"].dump().find("Lista Roja") != std::string::npos && tablero()["reservado"] == "",
+              "elegido en la ventana, salen");
+    }
     { // 7: «no era esta persona» con la urna abierta no borra una llegada que pudo votar
         Sesion s("acreditacion");
         s("cargar", {{"texto", "Ana\nBeto\nCaro\nDora"}}), s("llego", {{"id", "m1"}}), s("llego", {{"id", "m2"}}), s("llego", {{"id", "m3"}});
