@@ -106,9 +106,10 @@ void WebEventoViewModel::leerSitio() {
                                {"existe", std::filesystem::exists(d / "cierre.html", ec)}});
         json sitio = evento::SitioWeb::leer(d, e).aJson();
         sitio["info"] = evento::leerFicha(d.parent_path());
-        // Una página que pide la clave hasta para el nombre no se guarda en una carpeta (evento/ExportarWeb).
+        // Una página que pide la clave para el nombre o el oficio entero no se guarda en una carpeta (evento/ExportarWeb).
         const json conClave = evento::reglasPropias().value("con_clave", json::array());
-        const bool exportable = !sitio.value("privada", false) && std::find(conClave.begin(), conClave.end(), "nombre") == conClave.end();
+        const bool exportable = !sitio.value("privada", false) &&
+                                std::none_of(conClave.begin(), conClave.end(), [](const json& x) { return x == "nombre" || x == "oficio"; });
         QMetaObject::invokeMethod(
             yo,
             [yo, gen, hay, paginas, sitio, dir, exportable]() {

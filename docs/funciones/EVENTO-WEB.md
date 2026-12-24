@@ -328,6 +328,7 @@ sinVideo, bytes, grandes})`.
   terminó, así que solo queda el enlace a su video; si no hay ninguno, `sinVideo`: hay que fijarlo antes
   (`sitio {vivos: {youtube: …}}`).
 - `grandes`: los documentos de más de 25 MB, que varios hostings gratuitos no aceptan.
+- Una página que pide con clave el nombre o el oficio entero no se exporta: quedaría vacía (`web.exportable` lo dice).
 - Volver a exportar reemplaza la carpeta anterior. Una carpeta con ese nombre que no salió de acá no se toca.
 
 Cómo está hecha: las direcciones pasan a relativas, y lo que la página le pide a la sala está en `datos.js`;
