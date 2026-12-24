@@ -167,7 +167,7 @@ BloqueCartelera {
                     }
                 }
                 GlassButton { implicitHeight: 42; letra: 14; active: true; activeColor: Theme.bg; text: qsTr("No es de acá"); onClicked: Studio.controlWeb.aprobarUi(pide.modelData.id, false, "") }
-                GlassButton { implicitHeight: 42; letra: 14; active: true; activeColor: Theme.bg; text: qsTr("Aprobar"); onClicked: Studio.controlWeb.aprobarUi(pide.modelData.id, true, "oficio") }
+                GlassButton { implicitHeight: 42; letra: 14; active: true; activeColor: Theme.bg; text: qsTr("Aprobar"); onClicked: Studio.controlWeb.aprobarUi(pide.modelData.id, true, pide.modelData.dice ? "" : "oficio") }
             }
         }
     }
