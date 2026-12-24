@@ -11,6 +11,11 @@ BloqueCartelera {
     readonly property var puestos: v ? Array.from(v.puestos) : []
     /// Desde dónde se llama: lo recuerda la ventana, que es de donde lo toma el botón de abajo.
     readonly property string puesto: puestos.length === 1 ? puestos[0].id : ventana && ventana.puesto !== undefined ? ventana.puesto : ""
+    /// Con varios lugares, el último de este: es el que repite y deshace (el otro consultorio no se toca).
+    readonly property var elegido: puestos.find(p => p.id === puesto) || null
+    readonly property var suyo: !turno || puestos.length <= 1 ? turno
+        : elegido && turno.porPuesto && turno.porPuesto[elegido.nombre] ? { numero: turno.porPuesto[elegido.nombre], puesto: elegido.nombre } : null
+    function desde() { return puesto !== "" ? { puesto: puesto } : {} }
 
     Vacio {
         visible: raiz.puestos.length === 0
@@ -49,7 +54,7 @@ BloqueCartelera {
         Layout.fillWidth: true
         implicitHeight: 200
         radius: Theme.redondeo(16)
-        color: raiz.turno ? Theme.destacado : Theme.panel
+        color: raiz.suyo ? Theme.destacado : Theme.panel
         ColumnLayout {
             anchors { fill: parent; margins: 12 }
             spacing: 0
@@ -57,14 +62,14 @@ BloqueCartelera {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                 fontSizeMode: Text.Fit; minimumPixelSize: 24
-                text: raiz.turno ? raiz.turno.numero : "–"
-                color: raiz.turno ? Theme.sobre(Theme.destacado) : Theme.textDim
+                text: raiz.suyo ? raiz.suyo.numero : "–"
+                color: raiz.suyo ? Theme.sobre(Theme.destacado) : Theme.textDim
                 font { family: Theme.letraTitulo; pixelSize: 84; weight: Font.Bold }
             }
             Text {
                 Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-                text: raiz.turno ? raiz.turno.puesto : qsTr("Todavía nadie")
-                color: raiz.turno ? Theme.sobre(Theme.destacado) : Theme.textDim
+                text: raiz.suyo ? raiz.suyo.puesto : qsTr("Todavía nadie")
+                color: raiz.suyo ? Theme.sobre(Theme.destacado) : Theme.textDim
                 font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold }
             }
         }
@@ -73,8 +78,8 @@ BloqueCartelera {
         visible: raiz.puestos.length > 0
         Layout.fillWidth: true
         spacing: 6
-        GlassButton { text: qsTr("Llamar otra vez"); enabled: !!raiz.turno; onClicked: raiz.hacer("turno_repetir") }
-        GlassButton { text: qsTr("Volver uno atrás"); enabled: !!raiz.turno; onClicked: raiz.hacer("turno_anterior") }
+        GlassButton { text: qsTr("Llamar otra vez"); enabled: !!raiz.suyo; onClicked: raiz.hacer("turno_repetir", raiz.desde()) }
+        GlassButton { text: qsTr("Volver uno atrás"); enabled: !!raiz.suyo; onClicked: raiz.hacer("turno_anterior", raiz.desde()) }
     }
     Item { Layout.fillHeight: true }
 
@@ -82,9 +87,10 @@ BloqueCartelera {
         id: numero
         titulo: qsTr("Llamar un número")
         aceptar: qsTr("Llamar")
-        onOpened: cual.enfocar()
-        hace: () => raiz.hacer("turno_poner", Object.assign({ numero: cual.text }, raiz.puesto !== "" ? { puesto: raiz.puesto } : {}))
-        CampoCartelera { id: cual; nombre: qsTr("Número"); placeholderText: "A 45"; ayuda: qsTr("Número o letra y número. En una pantalla que ve todo el mundo no van nombres. Si es uno que ya había pasado, después sigue la cola donde estaba."); onAceptado: numero.probar() }
+        onOpened: { seguir.checked = false; cual.enfocar() }
+        hace: () => raiz.hacer("turno_poner", Object.assign({ numero: cual.text, seguir: seguir.checked }, raiz.desde()))
+        CampoCartelera { id: cual; nombre: qsTr("Número"); placeholderText: "A 45"; ayuda: qsTr("Número o letra y número. En una pantalla que ve todo el mundo no van nombres. Llamar un número suelto no mueve la cola: después sigue el que iba."); onAceptado: numero.probar() }
+        CheckBox { id: seguir; text: qsTr("Seguir la cola desde este número"); font { family: Theme.font; pixelSize: 15 } }
     }
     HojaCartelera {
         id: reiniciar

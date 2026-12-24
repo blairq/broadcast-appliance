@@ -236,6 +236,10 @@
     const piezas = [el("p", "", llenar(t("Todavía no cambió nada. Cambian %1 precios:"), String(p.cambios.length))), c];
     if (p.pedido.dia) piezas.push(el("p", "", llenar(t("Cambian el %1 a las %2."), new Date(p.pedido.dia + "T12:00").toLocaleDateString(document.documentElement.lang, { weekday: "long", day: "numeric", month: "long" }), p.pedido.hora || "00:00")));
     if (p.sinCambiar.length) piezas.push(el("p", "", llenar(t("Quedan igual: %1."), p.sinCambiar.map((x) => x.nombre).join(", "))));
+    // Los que ya tenían un precio para más adelante: con un cambio para ya lo conservan; uno programado lo reemplaza.
+    const prog = p.programados || [];
+    if (prog.length) piezas.push(el("p", "", llenar(p.pedido.dia ? t("Reemplaza el precio que ya tenían programado: %1.") : t("Conservan el precio que tienen programado: %1."),
+      prog.map((x) => x.nombre + " (" + x.precio + ", " + cuando(x.desdeMs) + ")").join(", "))));
     abrir(t("Así quedan"), piezas, { texto: t("Cambiarlos"), hace: () => hacer("ajustar_confirmar", {}, p.pedido.dia ? t("Los precios quedaron programados") : t("Precios cambiados en todas las teles")), cancela: () => tocar("ajustar_cancelar") });
   }
   function precios() {
@@ -297,19 +301,24 @@
       }
       f.push(el("p", "", t("¿Desde dónde llamás?")), c);
     }
+    // Con varios lugares, cada uno ve, repite y deshace el último suyo: el otro consultorio no se toca.
+    const elegido = ps.find((p) => p.id === puesto), porPuesto = (tu && tu.porPuesto) || {};
+    const suyo = ps.length > 1 ? (elegido && porPuesto[elegido.nombre] ? { numero: porPuesto[elegido.nombre], puesto: elegido.nombre } : null) : tu;
     const n = el("div", "numero-turno");
-    n.append(el("b", "", tu ? tu.numero : "—"), el("span", "", tu ? tu.puesto || t("Turno") : t("Todavía no llamaste a nadie")));
+    n.append(el("b", "", suyo ? suyo.numero : "—"), el("span", "", suyo ? suyo.puesto || t("Turno") : t("Todavía no llamaste a nadie")));
     const sig = boton(t("Llamar al siguiente"), () => tocar("turno_siguiente", puesto ? { puesto } : {}), "siguiente si");
     sig.disabled = ps.length > 1 && !puesto;
     const fila = el("div", "fila");
-    const rep = boton(t("Llamar otra vez"), () => tocar("turno_repetir")), atras = boton(t("Volver uno atrás"), () => tocar("turno_anterior"));
-    rep.disabled = !tu;
-    atras.disabled = !tu;
+    const rep = boton(t("Llamar otra vez"), () => tocar("turno_repetir", puesto ? { puesto } : {})), atras = boton(t("Volver uno atrás"), () => tocar("turno_anterior", puesto ? { puesto } : {}));
+    rep.disabled = !suyo;
+    atras.disabled = !suyo;
     fila.append(rep, atras);
     f.push(n, sig, fila, boton(t("Llamar un número"), () => {
       const x = campo(t("Número"), { placeholder: "A 45", autocomplete: "off", autocapitalize: "characters" });
       x.campo.classList.add("grande");
-      abrir(t("Llamar un número"), [x], { texto: t("Llamar"), hace: () => hacer("turno_poner", { numero: x.campo.value, ...(puesto ? { puesto } : {}) }, llenar(t("Turno %1"), x.campo.value)) });
+      // Un número suelto (el que se salteó y volvió) no mueve la cola; para empezar desde otro número, se pide.
+      const seguir = tilde(t("Seguir la cola desde este número"), false);
+      abrir(t("Llamar un número"), [x, seguir], { texto: t("Llamar"), hace: () => hacer("turno_poner", { numero: x.campo.value, seguir: seguir.campo.checked, ...(puesto ? { puesto } : {}) }, llenar(t("Turno %1"), x.campo.value)) });
       x.campo.focus();
     }, "mas"));
     return f;
@@ -336,7 +345,7 @@
       hace: () => {
         const v = hasta.campo.value, args = { texto: x.campo.value.trim(), urgente: u.campo.checked };
         if (a) args.id = a.id;
-        if (v === "hoy") args.hastaDia = dentroDe(0).dia;
+        if (v === "hoy") args.finDelDia = true; // el día del local, que termina cuando empieza el siguiente (ajustes)
         else if (v === "") args.hastaDia = args.hastaHora = "";
         else if (v !== "igual") { const m = dentroDe(+v); args.hastaDia = m.dia; args.hastaHora = m.hora; }
         return hacer("aviso", args, t("El aviso ya está en las teles"));

@@ -46,6 +46,27 @@ BloqueCartelera {
         return van.length ? van.map(l => l.titulo).join("\n") : qsTr("Cerrado")
     }
 
+    // --- La hora de la computadora ----------------------------------------------------------------------
+    /// Todas las teles ven la hora de la computadora corrida lo mismo: suele ser la pila después de un corte de luz, y con
+    /// esa hora cambian las listas y los precios programados.
+    readonly property int relojMin: v && v.privado.relojMin ? v.privado.relojMin : 0
+    Rectangle {
+        visible: raiz.relojMin !== 0
+        Layout.fillWidth: true
+        implicitHeight: textoReloj.implicitHeight + 24
+        radius: Theme.redondeo(14)
+        color: Theme.live
+        Text {
+            id: textoReloj
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 16 }
+            wrapMode: Text.WordWrap; color: Theme.sobre(Theme.live); font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+            text: !parent.visible ? ""
+                : (Math.abs(raiz.relojMin) >= 120 ? (raiz.relojMin > 0 ? qsTr("La hora de esta computadora va %1 horas adelantada a la de las teles.") : qsTr("La hora de esta computadora va %1 horas atrasada respecto de las teles.")).arg(Math.round(Math.abs(raiz.relojMin) / 60))
+                   : (raiz.relojMin > 0 ? qsTr("La hora de esta computadora va %1 minutos adelantada a la de las teles.") : qsTr("La hora de esta computadora va %1 minutos atrasada respecto de las teles.")).arg(Math.abs(raiz.relojMin)))
+                + " " + qsTr("Las listas y los precios programados cambian con esa hora. Corregila en la configuración de la computadora (suele pasar después de un corte de luz).")
+        }
+    }
+
     // --- Una tele que espera -----------------------------------------------------------------------
     Repeater {
         model: raiz.esperan
@@ -100,7 +121,7 @@ BloqueCartelera {
             readonly property double ultima: e.vistaMs || 0
             /// Se abrió con una dirección que no dice de qué lugar es: con otro lugar abierto, mostraría lo de ese otro.
             readonly property bool suelta: tele.e.estado === "anda" && tele.e.suelta === true
-            readonly property bool muda: anda && (e.sonido === "sin sonido" || e.sonido === "sin voz")
+            readonly property bool muda: anda && (e.sonido === "sin sonido" || e.sonido === "sin voz" || e.sonido === "sin video")
             readonly property color fondo: !caida ? Theme.destacado : ultima ? Theme.live : Theme.panel
             width: GridView.view.cellWidth; height: GridView.view.cellHeight
             ColumnLayout {
@@ -131,6 +152,7 @@ BloqueCartelera {
                         : tele.suelta ? qsTr("No sabe de qué lugar es. ¿Es de acá?")
                         : tele.e.sonido === "sin sonido" ? qsTr("No suena: tocá OK en el control de la tele")
                         : tele.e.sonido === "sin voz" ? qsTr("Suena el timbre, pero esta tele no sabe hablar")
+                        : tele.e.sonido === "sin video" ? qsTr("El video no se ve: muestra los precios")
                         : tele.e.copias > 1 ? qsTr("Abierta en %1 aparatos: %2").arg(tele.e.copias).arg(Array.from(tele.e.desde).join(", "))
                         : raiz.muestras.find(m => m.id === tele.modelData.muestra).t
                     color: tele.caida && tele.ultima || tele.muda || tele.suelta ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 14 }
@@ -336,6 +358,8 @@ BloqueCartelera {
             TextEdit { anchors.centerIn: parent; readOnly: true; selectByMouse: true; text: raiz.casa + "/pantalla"; color: Theme.text; font { family: Theme.font; pixelSize: 23; weight: Font.Bold } }
         }
         Dice { visible: raiz.casa !== ""; text: qsTr("Si la tele se apaga, al prenderla hay que abrir de nuevo el navegador. Si te deja, poné esa página como la de inicio y vuelve sola.") }
+        Dice { visible: raiz.casa !== ""; text: qsTr("En el menú de la tele, apagá el apagado automático, el ahorro de energía y el protector de pantalla: si no, a las pocas horas se apaga sola o se oscurece, aunque esté mostrando precios.") }
+        Dice { text: qsTr("Sirve un televisor Samsung de 2019 en adelante o un LG de 2020 en adelante, o cualquier aparato con un Chrome de los últimos años (un Chromecast, un Fire TV, una mini PC). En uno más viejo la página abre pero no muestra nada, y acá figura caída.") }
         Titulo { text: qsTr("Una tele enchufada a esta computadora") }
         Dice { text: raiz.monitores.length === 0 ? qsTr("Conectala con un cable HDMI y prendela: aparece acá.")
                                                  : qsTr("Muestra «La pantalla enchufada» a pantalla completa. Queda puesta: vuelve sola cada vez que se abre el programa.") }
