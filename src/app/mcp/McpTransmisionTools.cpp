@@ -194,9 +194,10 @@ void McpService::registerTransmisionTools() {
         t.title = ba::i18n::traducir("mcp", "Prender los subtitulos ocultos");
         t.category = "traduccion";
         t.clase = Clase::Escritura;
-        t.description = QT_TRANSLATE_NOOP("mcp", "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: 608 (de "
-                        "fabrica: CEA-608 dentro del video de la transmision y de cada destino), youtube_http (la API de "
-                        "subtitulos de YouTube: `url` de ingesta del evento) o ambos.");
+        t.description = QT_TRANSLATE_NOOP("mcp", "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: youtube_http "
+                        "(la API de subtitulos de YouTube: `url` de ingesta del evento; es el unico que hoy le llega a quien mira), "
+                        "608 (de fabrica: dentro del video; TODAVIA NO SALE, solo queda escrito aca) o ambos. En la respuesta, `llega` "
+                        "dice si alguien los va a ver: si es false, no prometas subtitulos en el vivo.");
         t.inputSchema = {{"type", "object"},
                          {"required", {"flujo"}},
                          {"properties",

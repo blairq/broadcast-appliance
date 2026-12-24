@@ -2,7 +2,8 @@
 //
 // La abre Marco (openStreamDialog) en cualquier interfaz. Tres momentos, según lo que pasa:
 //   antes         los destinos con su tilde, la placa de espera y «Empezar la señal»
-//   con la placa  el estado de cada destino y «Empezar de verdad», que la saca
+//   con la placa  el estado de cada destino y «Empezar de verdad», que la saca (salvo que sea de
+//                 un oficio que tiene tapada la señal: ahí dice por qué y no la toca)
 //   en vivo       el estado de cada destino, «Poner la placa» y «Terminar»
 //
 // Los destinos son los de las cuentas (Studio.cuentas.vivos) y los de servidor y clave. Cada
@@ -15,11 +16,22 @@ import BA
 
 Popup {
     id: dlg
-    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, grabar}
+    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, escenaEspera, calla, grabar, falta}
     property var datos: ({})
     readonly property var vivos: Studio.cuentas.vivos
     readonly property bool enVivo: Studio.aire.transmitiendo
     readonly property bool conPlaca: !!Studio.salidas.placa.placa
+    /// La placa es de un oficio (una sesión reservada, una clase tapada): por qué no se toca de acá.
+    readonly property string placaPorque: conPlaca ? Studio.salidas.placa.placa_porque || "" : ""
+    /// Lo que el oficio pide confirmar antes de transmitir. Lo hace valer el programa entero
+    /// (Studio.emision.exigirParaSalirUi, desde Marco); acá se muestra antes de intentarlo.
+    readonly property string falta: datos.falta || ""
+    /// La escena de espera del oficio (con su cuenta regresiva, su música), en lugar de la placa.
+    readonly property string escenaEspera: Array.from(Studio.escenas.nombres).includes(datos.escenaEspera) ? datos.escenaEspera : ""
+    /// Mientras se espera con esa escena: adónde volver y qué micrófonos cerró esta ventana.
+    property var esperando: null
+    /// Los segundos que se demora la señal a propósito (OurShow los deja elegir).
+    readonly property int retardo: Number(Studio.settings.draft["stream.retardoS"]) || 0
     /// Los que la persona destildó o tildó a mano (por id); los demás, según `sugerido`.
     property var elegidos: ({})
     readonly property var nombres: ({ youtube: "YouTube", twitch: "Twitch", facebook: "Facebook" })
@@ -40,8 +52,43 @@ Popup {
     }
     /// La placa la puso esta ventana: al dejar de salir se saca, que no tape lo que se grabe después.
     property bool placaPropia: false
-    onEnVivoChanged: if (!enVivo && placaPropia) placa(false)
-    function placa(si, texto) { placaPropia = si; Studio.salidas.placaUi(si, texto || "", "", 600) }
+    onEnVivoChanged: {
+        if (enVivo) return
+        if (placaPropia && placaPorque === "") placa(false)
+        placaPropia = false
+        abrirMicros()
+        esperando = null
+    }
+    function placa(si, texto, calla) { placaPropia = si; Studio.salidas.placaUi(si, texto || "", "", 600, calla ? "bajar" : "mantener") }
+    // --- La espera con una escena del oficio ---------------------------------------------------
+    Instantiator {
+        id: canales
+        model: Studio.mixer
+        delegate: QtObject { required property string name; required property bool muted }
+    }
+    function esperar() {
+        const micros = calla.checked ? Array.from(Studio.inputs.audioInputs).map(e => e.name) : []
+        const cerrados = []
+        for (let i = 0; i < canales.count; ++i) {
+            const c = canales.objectAt(i)
+            if (c && !c.muted && micros.includes(c.name)) cerrados.push(c.name)
+        }
+        for (const n of cerrados) Studio.mixer.setMuted(n, true)
+        esperando = { escena: Studio.currentScene === escenaEspera ? "" : Studio.currentScene, cerrados: cerrados }
+        if (Studio.currentScene !== escenaEspera) Studio.escenas.takeScene(escenaEspera)
+    }
+    function abrirMicros() { if (esperando) for (const n of esperando.cerrados) Studio.mixer.setMuted(n, false) }
+    /// «Empezar de verdad»: se va la placa, o vuelve la escena de antes con los micrófonos abiertos.
+    function deVerdad() {
+        if (conPlaca) placa(false)
+        if (esperando) {
+            abrirMicros()
+            // Si ya la cambiaron a mano, queda la que eligieron.
+            if (esperando.escena !== "" && Studio.currentScene === escenaEspera) Studio.escenas.takeScene(esperando.escena)
+            esperando = null
+        }
+        close()
+    }
     /// Los que se van a ver sin que nadie lo haya decidido acá: públicos, o de los que no se sabe
     /// (los pudieron crear o cambiar en la página de la plataforma, o el asistente).
     function aLaVistaDe(lista) {
@@ -59,8 +106,11 @@ Popup {
             accept: qsTr("Salir igual"), reject: qsTr("Cancelar"), action: hacer })
     }
     function empezar() {
-        if (espera.checked) placa(true, textoEspera.text)
-        else if (conPlaca) placa(false)
+        if (placaPorque === "") {
+            if (espera.checked && escenaEspera === "") placa(true, textoEspera.text, calla.checked)
+            else if (conPlaca) placa(false)
+            if (espera.checked && escenaEspera !== "") esperar()
+        }
         if (vaPrincipal) Studio.emision.startStreaming("", "")
         for (const d of van) if (!d.activo) Studio.emision.iniciarDestinoUi(d.uid)
         if (grabar.checked && !Studio.aire.recording) Studio.emision.toggleRecording()
@@ -77,6 +127,7 @@ Popup {
         elegidos = ({})
         espera.checked = datos.conEspera !== false
         textoEspera.text = datos.espera || qsTr("Ya empezamos")
+        calla.checked = callaVivo.checked = datos.calla === true
         grabar.checked = datos.grabar === true
         vivos.revisarUi() // quién ve cada vivo y cuál ya terminó
     }
@@ -102,6 +153,7 @@ Popup {
                     Layout.fillWidth: true; elide: Text.ElideRight
                     text: !dlg.enVivo ? qsTr("Salir en vivo")
                           : dlg.conPlaca ? qsTr("En vivo, con la placa puesta")
+                          : dlg.esperando ? qsTr("En vivo, con la escena de espera")
                           : qsTr("En vivo hace %1").arg(Theme.cronometro(Studio.aire.enVivoDesdeMs, Reloj.ahora))
                     color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.DemiBold }
                 }
@@ -186,20 +238,29 @@ Popup {
                 visible: !dlg.enVivo
                 Layout.fillWidth: true
                 spacing: 6
+                Nota { visible: text !== ""; color: Theme.amber; text: dlg.falta }
+                Nota { visible: text !== ""; color: Theme.amber; text: dlg.placaPorque }
                 RowLayout {
+                    visible: dlg.placaPorque === ""
                     Layout.fillWidth: true
-                    CheckBox { id: espera; text: qsTr("Empezar con la placa de espera") }
-                    TextField { id: textoEspera; Layout.fillWidth: true; enabled: espera.checked; Accessible.name: qsTr("Texto de la placa") }
+                    CheckBox { id: espera; text: dlg.escenaEspera !== "" ? qsTr("Empezar con la escena «%1»").arg(dlg.escenaEspera) : qsTr("Empezar con la placa de espera") }
+                    TextField { id: textoEspera; visible: dlg.escenaEspera === ""; Layout.fillWidth: true; enabled: espera.checked; Accessible.name: qsTr("Texto de la placa") }
                 }
+                CheckBox { id: calla; visible: espera.checked && dlg.placaPorque === ""; Layout.leftMargin: 24
+                           text: dlg.escenaEspera !== "" ? qsTr("Con los micrófonos cerrados") : qsTr("Que tampoco se oiga nada") }
                 CheckBox { id: grabar; visible: !Studio.aire.recording; text: qsTr("Grabar también") }
                 Nota { Layout.bottomMargin: 8
-                       text: espera.checked ? qsTr("La placa tapa la imagen, no el sonido: dejá los micrófonos cerrados hasta empezar de verdad.")
-                                            : qsTr("Se va a ver enseguida: %1").arg(Studio.currentScene) }
+                       visible: dlg.placaPorque === ""
+                       text: !espera.checked ? qsTr("Se va a ver enseguida: %1").arg(Studio.currentScene)
+                             : dlg.escenaEspera !== "" ? (calla.checked ? qsTr("Al empezar de verdad se vuelven a abrir.")
+                                                                        : qsTr("Los micrófonos quedan abiertos: se va a oír lo que se hable."))
+                             : calla.checked ? qsTr("La placa tapa la imagen y el sonido hasta que empieces de verdad.")
+                             : qsTr("La placa tapa la imagen, no el sonido: dejá los micrófonos cerrados hasta empezar de verdad.") }
                 GlassButton {
                     Layout.fillWidth: true; implicitHeight: 50
                     active: true; activeColor: Theme.live
-                    enabled: dlg.van.length > 0 || dlg.vaPrincipal
-                    text: espera.checked ? qsTr("Empezar la señal") : qsTr("Salir en vivo ahora")
+                    enabled: dlg.falta === "" && (dlg.van.length > 0 || dlg.vaPrincipal)
+                    text: espera.checked || dlg.placaPorque !== "" ? qsTr("Empezar la señal") : qsTr("Salir en vivo ahora")
                     onClicked: dlg.conCuidado(dlg.van, dlg.empezar)
                 }
             }
@@ -210,21 +271,25 @@ Popup {
                 Layout.fillWidth: true
                 spacing: 8
                 Nota {
-                    text: dlg.conPlaca ? qsTr("El público ve la placa, con unos segundos de atraso. Cuando esté todo listo, empezá de verdad.")
+                    text: dlg.placaPorque !== "" ? dlg.placaPorque
+                          : dlg.esperando ? qsTr("El público ve la escena de espera, con unos segundos de atraso. Cuando esté todo listo, empezá de verdad.")
+                          : dlg.conPlaca ? qsTr("El público ve la placa, con unos segundos de atraso. Cuando esté todo listo, empezá de verdad.")
                                        : qsTr("Si algo se pone amarillo, no cortes: vuelve a conectar solo.")
                 }
+                Nota { visible: dlg.retardo > 0; text: qsTr("Lo que pasa sale %1 s después, más lo que tarda la plataforma.").arg(dlg.retardo) }
                 GlassButton {
-                    visible: dlg.conPlaca
+                    visible: (dlg.conPlaca || !!dlg.esperando) && dlg.placaPorque === ""
                     Layout.fillWidth: true; implicitHeight: 50
                     active: true; activeColor: Theme.live
                     text: qsTr("Empezar de verdad")
-                    onClicked: { dlg.placa(false); dlg.close() }
+                    onClicked: dlg.deVerdad()
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     ComboBox { id: otraPlaca; Layout.fillWidth: true; visible: !dlg.conPlaca; editable: true; model: Studio.salidas.textosPlaca
                                Accessible.name: qsTr("Texto de la placa") }
-                    GlassButton { visible: !dlg.conPlaca; text: qsTr("Poner la placa"); onClicked: dlg.placa(true, otraPlaca.editText) }
+                    GlassButton { visible: !dlg.conPlaca; text: qsTr("Poner la placa"); onClicked: dlg.placa(true, otraPlaca.editText, callaVivo.checked) }
+                    CheckBox { id: callaVivo; visible: !dlg.conPlaca; text: qsTr("Sin sonido") }
                     Item { Layout.fillWidth: true; visible: dlg.conPlaca }
                     GlassButton { text: qsTr("Terminar"); onClicked: ApplicationWindow.window.confirmStopStream() }
                 }
