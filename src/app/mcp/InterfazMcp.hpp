@@ -330,7 +330,8 @@ class InterfazMcp : public QObject {
     audio::ObjetivoLoudness& objetivoLoudness();
     /// La herramienta de la versión (ui/OficioViewModel): {tipo, vista} y, si se piden, sus acciones.
     nlohmann::json oficioVer(bool conAcciones) const;
-    std::string oficioHacer(const std::string& accion, const nlohmann::json& datos);
+    /// `porTelefono`: lo pidió un teléfono emparejado, y no el asistente.
+    std::string oficioHacer(const std::string& accion, const nlohmann::json& datos, bool porTelefono = false);
     asamblea::OrdenDelDia& ordenDelDia();
     QObject* pantallas() const;
     PdfEscena* pdfEscena() const;

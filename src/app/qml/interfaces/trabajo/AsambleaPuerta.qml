@@ -68,6 +68,7 @@ Bloque {
             delegate: GlassButton { required property var modelData; implicitHeight: 34; text: modelData.t; active: raiz.filtro === modelData.v; onClicked: raiz.filtro = modelData.v }
         }
     }
+    AsambleaPedido { visible: !!pedido && !raiz.p.constituida } // empezada, sale en «La asamblea»
     AsambleaCelular { conBoton: false }
     AsambleaAvisos { error: raiz.error }
     component Renglon: Rectangle { // alguien por quien hay que decidir algo

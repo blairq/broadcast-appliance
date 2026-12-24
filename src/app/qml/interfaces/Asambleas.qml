@@ -41,6 +41,17 @@ Guiada {
     readonly property string coloresDelTema: JSON.stringify(Theme.tema ? Theme.tema.color : {})
     onColoresDelTemaChanged: Studio.uiGuardar("equipo.tema.colores", coloresDelTema)
     function hacer(que, datos) { const e = Studio.oficio.hacer(que, datos || {}); if (e !== "") Studio.notify(e, "error"); return e === "" }
+    // Se graba a los vecinos hablando: antes se dice en voz alta, y queda en el acta. En un ensayo, no hace falta.
+    readonly property bool avisado: !!asamblea.avisoGraba || asamblea.ensayo === true || !!asamblea.cerrada
+    function empezarAGrabar() {
+        if (avisado) { Studio.emision.toggleRecording(); return }
+        confirm({
+            title: qsTr("¿Ya avisaste que se graba?"),
+            text: qsTr("Decilo en voz alta, y preguntá si alguien no quiere aparecer. Queda en el acta, con la hora."),
+            accept: qsTr("Sí, grabar"), reject: qsTr("Todavía no"),
+            action: function() { if (win.hacer("aviso_graba", { sinDeshacer: true }) && !Studio.aire.recording) Studio.emision.toggleRecording() }
+        })
+    }
     // Quién está de verdad en la sala de video: si a uno que está lejos se le corta, la puerta lo dice.
     readonly property int lejos: (asamblea.miembros || []).filter(m => m.presente && m.como === "remoto").length
     readonly property int cortados: (asamblea.miembros || []).filter(m => m.titular === "" && m.corteMin >= 0).length
@@ -92,7 +103,8 @@ Guiada {
     })
     // Lo que se transmite es para los miembros: nunca público por descuido.
     transmision: ({
-        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, calla: true, grabar: true, caras: true,
+        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, calla: true, grabar: win.avisado, caras: true,
+        faltaGrabar: win.avisado ? "" : qsTr("Antes de grabar hay que avisarlo en la sala: tocá «Grabar», arriba, y confirmalo."),
         avisoPublico: qsTr("Cualquiera va a poder ver la asamblea, con los nombres y las caras de los miembros."),
         titulo: qsTr("Asamblea"), espera: qsTr("La asamblea empieza en unos minutos")
     })
