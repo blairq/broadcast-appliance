@@ -71,7 +71,8 @@ void registrarHerramientasDeAire(McpCore& core, MandoDeAire mando) {
                         "de silencio\"…), con `texto`, una `imagen` opcional (ruta) y `ms` de fundido (600). Con `audio`: \"bajar\" "
                         "tampoco se oye nada (de fabrica, \"mantener\"); al sacarla vuelve. No depende "
                         "de las escenas. Activarla al aire pide confirmación si la pide algo automático; sacarla, no. "
-                        "Sobrevive a una caída de la app. Cada salida tiene su placa (`salida`).");
+                        "Sobrevive a una caída de la app. Cada salida tiene su placa (`salida`). Si la puso el oficio (sesión "
+                        "reservada, cuarto intermedio…), no se saca ni se cambia desde acá: da error y dice por qué (`placa_porque`).");
         t.inputSchema = {{"type", "object"},
                          {"required", {"activar"}},
                          {"properties",
@@ -248,7 +249,9 @@ void registrarHerramientasDeAire(McpCore& core, MandoDeAire mando) {
                     "con `activo_en` (no cambia nada), salvo `cambiar_en_caliente`: true, que corta y arranca al "
                     "nuevo. `destino`: el id de un destino adicional (stream_destinos) o \"todos\": arranca esos, "
                     "ademas del principal (cada destino sale con el programa de SU salida). Con `salida` (otra que la por "
-                    "omisión), su transmision principal: ahí `server` y `key` son obligatorios (la clave no se guarda).");
+                    "omisión), su transmision principal: ahí `server` y `key` son obligatorios (la clave no se guarda). "
+                    "En algunos sistemas una persona tiene que confirmar algo antes de transmitir: si falta, da error y "
+                    "dice qué; eso lo confirma la persona en su ventana, no lo des por hecho.");
         t.inputSchema = {
             {"type", "object"},
             {"properties",

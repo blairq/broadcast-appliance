@@ -142,6 +142,7 @@ int main(int argc, char** argv) {
         {"barecorte", Tipo::Video},        {"balegal", Tipo::Video},
         {"baptz", Tipo::Video},            {"baptz", Tipo::Video, "ir=0.5,0.5,2,0"},
         {"bamejora", Tipo::Video},         {"barostros", Tipo::Video, "marcar=true"},
+        {"baocultar", Tipo::Video},
         {"bacolorgl", Tipo::Gl},           {"barecortegl", Tipo::Gl},
         {"baptzgl", Tipo::Gl},             {"baptzgl", Tipo::Gl, "ir=0.5,0.5,2,0"},
         {"barostrosgl", Tipo::Gl, "marcar=true"},

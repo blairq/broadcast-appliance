@@ -55,6 +55,7 @@ Lista leer(const json& j) {
             s.nombre = x.value("nombre", s.id);
             s.color = x.value("color", std::string());
             s.orden = x.value("orden", static_cast<int>(l.salidas.size()));
+            s.cuidado = cuidadoDeJson(json::object(), x.value("cuidado", json::object()));
             if (s.id != kPorOmision) {
                 s.codificador = x.value("codificador", std::string());
                 const json mezcla = x.value("mezcla", json::object());
@@ -72,7 +73,7 @@ Lista leer(const json& j) {
     }
     // La por omisión existe siempre (un archivo viejo o borrado a mano no la saca).
     if (l.buscar(kPorOmision) == nullptr) {
-        Salida p{kPorOmision, kPorOmision, {}, -1, {}, {}};
+        Salida p{kPorOmision, kPorOmision, {}, -1, {}, {}, {}, json::object()};
         l.salidas.insert(l.salidas.begin(), std::move(p));
     }
     std::stable_sort(l.salidas.begin(), l.salidas.end(), [](const Salida& a, const Salida& b) {
@@ -99,9 +100,54 @@ json aJson(const Lista& l) {
             x["mezcla"] = m;
         }
         if (!s.grupos.empty()) x["grupos"] = s.grupos;
+        if (!s.cuidado.empty()) x["cuidado"] = s.cuidado;
         arr.push_back(std::move(x));
     }
     return {{"tope", l.tope}, {"salidas", arr}};
+}
+
+json cuidadoDeJson(const json& antes, const json& cambios, std::string* error) {
+    json c = antes.is_object() ? antes : json::object();
+    const auto mal = [&](std::string e) {
+        if (error != nullptr && error->empty()) *error = std::move(e);
+    };
+    if (!cambios.is_object()) {
+        mal(ba::i18n::traducir("salidas", "`cuidado` va como objeto"));
+        return c;
+    }
+    const auto unaDe = [&](const char* k, std::initializer_list<const char*> valen, const std::string& queVa) {
+        const auto it = cambios.find(k);
+        if (it == cambios.end()) return;
+        const std::string v = it->is_string() ? it->get<std::string>() : std::string();
+        if (std::any_of(valen.begin(), valen.end(), [&](const char* x) { return v == x; })) c[k] = v;
+        else mal(queVa);
+    };
+    unaDe("modo", {"apagado", "listo", "tapar"}, ba::i18n::traducir("salidas", "`modo`: apagado, listo o tapar"));
+    unaDe("estilo", {"pixelar", "color"}, ba::i18n::traducir("salidas", "`estilo`: pixelar o color"));
+    if (const auto it = cambios.find("color"); it != cambios.end()) {
+        if (it->is_string() && colorValido(it->get<std::string>())) c["color"] = *it;
+        else mal(ba::i18n::traducir("salidas", "`color`: #RRGGBB"));
+    }
+    if (const auto it = cambios.find("grabacion"); it != cambios.end()) {
+        if (it->is_boolean()) c["grabacion"] = *it;
+        else mal(ba::i18n::traducir("salidas", "`grabacion`: true o false"));
+    }
+    if (const auto it = cambios.find("detalle"); it != cambios.end()) {
+        if (it->is_number_integer() && (*it == 1 || *it == 2)) c["detalle"] = *it;
+        else mal(ba::i18n::traducir("salidas", "`detalle`: 1 o 2"));
+    }
+    if (const auto it = cambios.find("ver"); it != cambios.end()) {
+        std::set<std::string> v;
+        if (it->is_array())
+            for (const json& x : *it)
+                if (x.is_string() && !x.get<std::string>().empty()) v.insert(x.get<std::string>());
+        if (it->is_array()) c["ver"] = v;
+        else mal(ba::i18n::traducir("salidas", "`ver`: la lista de las fuentes que no se tapan"));
+    }
+    // Lo de fábrica no se anota.
+    for (const auto& [k, v] : {std::pair<const char*, json>{"modo", "apagado"}, {"estilo", "pixelar"}, {"grabacion", false}, {"detalle", 1}, {"ver", json::array()}})
+        if (c.contains(k) && c[k] == v) c.erase(k);
+    return c;
 }
 
 std::string agregar(Lista& l, Salida s) {
@@ -147,6 +193,12 @@ std::string editar(Lista& l, const std::string& id, const json& cambios) {
     if (cambios.contains("nombre")) {
         const std::string n = cambios.value("nombre", std::string());
         s->nombre = n.empty() ? s->id : n;
+    }
+    if (cambios.contains("cuidado")) {
+        std::string e;
+        json c = cuidadoDeJson(s->cuidado, cambios["cuidado"], &e);
+        if (!e.empty()) return e;
+        s->cuidado = std::move(c);
     }
     return {};
 }

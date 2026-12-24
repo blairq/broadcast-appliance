@@ -69,7 +69,8 @@ class Motor {
     Motor& operator=(const Motor&) = delete;
 
     /// :param carpetaModelos: donde están `yunet.onnx` y `sface.onnx`.
-    bool abrir(const std::string& carpetaModelos);
+    /// :param soloDetectar: no carga el modelo que reconoce (ocultar caras no necesita saber de quién son).
+    bool abrir(const std::string& carpetaModelos, bool soloDetectar = false);
     bool abierto() const;
     const std::string& error() const;
 
@@ -85,6 +86,8 @@ class Motor {
     /// y un cuadro sin caras sigue dando cero.
     std::vector<Cara> detectar(const std::uint8_t* bgra, int ancho, int alto,
                                float minConfianza = 0.7f) const;
+    /// La última llamada a `detectar` falló: «no hay caras» no quiere decir eso (ver error()).
+    bool falloAlDetectar() const;
 
     /// El vector de 128 números de UNA cara ya detectada. Vacío si falla.
     std::vector<float> describir(const std::uint8_t* bgra, int ancho, int alto, const Cara& cara) const;

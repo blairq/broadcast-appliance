@@ -578,6 +578,8 @@ M = {
         "Se agrega con la tarjeta «Seguimiento», junto a una de Rostros y un PTZ.", False, "seguir"),
     "baseguirgl": ("Seguimiento (OpenGL)", "Análisis", "Elige una cara y le manda el encuadre al PTZ, en la GPU.",
         "Se agrega con la tarjeta «Seguimiento» (elige sola la versión en la GPU).", False, "seguir"),
+    "baocultar": ("Ocultar rostros", "Análisis", "Tapa las caras antes de que la imagen salga; ante una falla tapa el cuadro entero.",
+        "Interno: lo pone la salida que tiene «Ocultar rostros» (docs/funciones/OCULTAR-ROSTROS.md).", False),
     "bacapturaventana": ("Captura de una ventana", FU, "La ventana de una aplicación (ScreenCaptureKit).",
         "Es una fuente: va como entrada, no como tarjeta.", False),
     "bavideoanillo": ("Video de la sala", IN, "El video que el gateway deja en memoria compartida (invitados, pantallas).",

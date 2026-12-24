@@ -13,7 +13,8 @@
 //   TAPAR (el negro de seguridad) tira lo retenido y sigue sin retardo desde el primer cuadro
 //     clave de lo tapado: quien mira pasa de lo último que vio al negro, y lo del medio no
 //     sale nunca.
-//   DESTAPAR vuelve a juntar el retardo repitiendo lo último tapado (un negro mudo).
+//   DESTAPAR vuelve a juntar el retardo repitiendo lo último tapado (un negro mudo). Para eso
+//     tiene que haber algo tapado que repetir: quien lo usa no destapa antes de kTapadoMinimoNs.
 //
 // La hora que lleva cada cuadro al salir es la suya más lo que se lo demoró: para lo que
 // sigue (el muxer, la red) es una señal en vivo como cualquiera, sin saltos para atrás.
@@ -59,6 +60,10 @@ class Retardo {
     /// Menos que esto no se repite: sería un tartamudeo.
     static constexpr std::int64_t kTramoMinimoNs = 300'000'000;
     static constexpr std::int64_t kTramoMaximoNs = 12'000'000'000;
+    /// Cuánto hay que dejarlo tapado (desde que terminó el fundido) para que al destapar haya un
+    /// tramo que repetir: los dos márgenes, el tramo más corto y lo que tardan el cuadro clave en
+    /// llegar y el codificador. Antes de eso la conexión se queda sin datos todo el retardo.
+    static constexpr std::int64_t kTapadoMinimoNs = 2 * kMargenNs + kResguardoNs + kTramoMinimoNs + 600'000'000;
 
     /// `hayVideo`: sin video (una radio) no hay cuadros clave y cada cuadro de audio sirve.
     Retardo(std::int64_t retardoNs, bool hayVideo) : retardo_(retardoNs), hayVideo_(hayVideo) {}

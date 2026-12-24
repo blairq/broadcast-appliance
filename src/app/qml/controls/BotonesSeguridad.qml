@@ -21,7 +21,7 @@ GridLayout {
     function poner(cual, activar) {
         const hacer = function() {
             if (cual === "ftb") Studio.salidas.ftbUi(activar, 800, audioFtb.checked ? "bajar" : "mantener")
-            else Studio.salidas.placaUi(activar, textoPlaca.editText, "", 600)
+            else Studio.salidas.placaUi(activar, textoPlaca.editText, "", 600, (ApplicationWindow.window.transmision || {}).calla === true ? "bajar" : "mantener")
         }
         if (activar && Studio.salidas.aire.alAire)
             ApplicationWindow.window.confirm({

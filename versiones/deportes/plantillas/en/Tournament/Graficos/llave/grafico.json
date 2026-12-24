@@ -49,6 +49,13 @@
       "ayuda": "The program writes it from the loaded tournament."
     },
     {
+      "clave": "siglas",
+      "titulo": "Short names: “si”",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
       "clave": "carpeta",
       "titulo": "Crest folder",
       "tipo": "texto",

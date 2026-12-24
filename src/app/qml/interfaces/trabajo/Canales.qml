@@ -13,17 +13,21 @@ Bloque {
     readonly property var filas: {
         const l = []
         const por = vivos.porSalida
-        for (const s in por) for (const f of por[s]) l.push(f)
+        for (const s in por) for (const f of por[s]) if (!f.terminado) l.push(f) // el vivo de anoche no cuenta
         // El que falla va primero: es el que hay que ver, y la lista es corta.
-        const mal = f => Studio.aire.transmitiendo && !f.respaldo && f.estado !== "en_vivo"
+        const mal = f => Studio.aire.transmitiendo && !f.respaldo && f.estado !== "en_vivo" && (f.estado !== "detenido" || ventana.salio.includes(f.uid))
         return l.filter(mal).concat(l.filter(f => !mal(f)))
     }
     /// El de respaldo espera a que falle el suyo: detenido está bien.
     readonly property var debidos: filas.filter(f => !f.respaldo)
     readonly property int alAire: debidos.filter(f => f.estado === "en_vivo").length
     /// Sale en uno y en otro no: lo que nadie nota mirando solo «En vivo».
-    readonly property bool parcial: Studio.aire.transmitiendo && alAire > 0 && alAire < debidos.length
-    dato: debidos.length > 1 && Studio.aire.transmitiendo ? qsTr("%1 de %2 en vivo").arg(alAire).arg(debidos.length) : ""
+    /// Lo que se pidió esta noche: el que no se tildó, o se cortó a mano, está detenido y está bien.
+    readonly property int pedidos: debidos.filter(f => f.estado !== "detenido" || ventana.salio.includes(f.uid)).length
+    readonly property bool parcial: Studio.aire.transmitiendo && alAire > 0 && alAire < pedidos
+    onFilasChanged: ventana.anotarSalidas(filas)
+    readonly property int mirando: { let n = 0; for (const f of filas) n += f.salud && f.salud.espectadores > 0 ? f.salud.espectadores : 0; return n }
+    dato: !Studio.aire.transmitiendo ? "" : [pedidos > 1 ? qsTr("%1 de %2 en vivo").arg(alAire).arg(pedidos) : "", mirando > 0 ? qsTr("%1 mirando").arg(mirando) : ""].filter(x => x).join(" · ")
 
     Rectangle {
         Layout.fillWidth: true
@@ -76,7 +80,7 @@ Bloque {
             id: canal
             required property var modelData
             readonly property bool enVivo: modelData.estado === "en_vivo"
-            readonly property bool mal: modelData.estado === "reintentando" || (Studio.aire.transmitiendo && !modelData.respaldo && modelData.estado === "detenido")
+            readonly property bool mal: modelData.estado === "reintentando" || (Studio.aire.transmitiendo && !modelData.respaldo && modelData.estado === "detenido" && raiz.ventana.salio.includes(modelData.uid))
             width: ListView.view.width
             height: cuerpo.implicitHeight + 22
             radius: Theme.redondeo(14)
@@ -102,7 +106,7 @@ Bloque {
                         color: Theme.textDim; font { family: Theme.font; pixelSize: 12 }
                     }
                     GlassButton {
-                        compact: true; active: true; visible: Studio.aire.transmitiendo && !canal.modelData.respaldo && canal.modelData.estado === "detenido"
+                        compact: true; visible: Studio.aire.transmitiendo && !canal.modelData.respaldo && canal.modelData.estado === "detenido"
                         text: qsTr("Salir acá")
                         onClicked: Studio.emision.iniciarDestinoUi(canal.modelData.uid)
                     }
@@ -114,10 +118,11 @@ Bloque {
                     }
                 }
                 Text {
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight
                     textFormat: Text.PlainText
                     // El título se mira antes de salir; en vivo importa solo cómo va.
-                    text: [Studio.aire.transmitiendo ? "" : canal.modelData.vivoTitulo, canal.modelData.estadoTexto].filter(x => x).join("\n")
+                    text: [Studio.aire.transmitiendo ? "" : canal.modelData.vivoTitulo, canal.modelData.estadoTexto,
+                           canal.enVivo ? canal.modelData.saludTexto || "" : ""].filter(x => x).join("\n")
                     color: canal.mal ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 13 }
                 }
             }
@@ -126,10 +131,16 @@ Bloque {
     // El retardo: contra quien mira el vivo para ganarte la partida, y para alcanzar a tapar algo.
     Text {
         Layout.fillWidth: true
-        visible: raiz.filas.length > 0 && raiz.ventana.retardo > 0
+        visible: raiz.filas.length > 0 && text !== ""
         wrapMode: Text.WordWrap
-        text: qsTr("Te ven %1 segundos después. El chat también te llega tarde.").arg(raiz.ventana.retardo)
-        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+        text: raiz.ventana.terminaEn > 0 ? qsTr("Se corta en %1…").arg(raiz.ventana.terminaEn) : raiz.ventana.retardoTexto
+        color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+    }
+    GlassButton {
+        Layout.fillWidth: true
+        visible: Studio.aire.transmitiendo && raiz.ventana.retardo > 0
+        text: raiz.ventana.terminaEn > 0 ? qsTr("Seguir en vivo") : qsTr("Terminar cuando todos lo vean")
+        onClicked: if (raiz.ventana.terminaEn > 0) raiz.ventana.terminaEn = 0; else raiz.ventana.terminarConRetardo()
     }
     RowLayout {
         Layout.fillWidth: true
