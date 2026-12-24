@@ -15,6 +15,11 @@ Bloque {
     readonly property var tw: Studio.modulos.prendidos.twitch ? Studio.twitch : null
     readonly property bool deYoutube: !!yt && yt.chatBroadcastId !== ""
     readonly property bool deTwitch: !!tw && tw.chatOn
+    readonly property var fb: Studio.modulos.prendidos.facebook ? Studio.facebook : null
+    readonly property bool deFacebook: !!fb && fb.chatLiveId !== ""
+    /// Con la ventana chica, los botones van debajo del mensaje.
+    readonly property bool angosta: width < 200
+    readonly property var chats: [deYoutube ? "YouTube" : "", deTwitch ? "Twitch" : "", deFacebook ? "Facebook" : ""].filter(x => x)
     readonly property var nombres: ({ youtube: "YouTube", twitch: "Twitch", facebook: "Facebook", room: qsTr("Sala") })
     readonly property var colores: ({ youtube: "#ff4e45", twitch: "#a970ff", facebook: "#4e8df5" }) // color fijo: el de cada plataforma
     /// Subió la lista para leer algo: no se la mueve hasta que vuelva al final.
@@ -22,7 +27,7 @@ Bloque {
     property int nuevos: 0
     property string ultima: ""
     property bool primera: true
-    dato: [deYoutube ? "YouTube" : "", deTwitch ? "Twitch" : ""].filter(x => x).join(" + ")
+    dato: angosta ? "" : chats.join(" + ")
 
     function traer() {
         const l = Array.from(Studio.sala.chatRecientesUi())
@@ -46,6 +51,7 @@ Bloque {
         if (t === "") return
         if (deTwitch) tw.sendChat(t)
         if (deYoutube) yt.sendChat(t)
+        if (deFacebook) fb.sendChat(t)
         respuesta.clear()
     }
 
@@ -74,7 +80,7 @@ Bloque {
     Timer { interval: 1000; repeat: true; triggeredOnStart: true; running: raiz.visible; onTriggered: raiz.traer() }
 
     Vacio {
-        visible: !raiz.deYoutube && !raiz.deTwitch && mensajes.count === 0
+        visible: raiz.chats.length === 0 && mensajes.count === 0
         texto: qsTr("Acá se juntan los mensajes de todas tus plataformas. Aparecen cuando salís en vivo.")
         accion: raiz.tw && raiz.tw.loggedIn ? qsTr("Prender el chat de Twitch") : qsTr("Conectar tus canales")
         onPedido: if (raiz.tw && raiz.tw.loggedIn) raiz.tw.setChatOn(true); else ApplicationWindow.window.irAlPaso(1)
@@ -99,7 +105,7 @@ Bloque {
                 required property bool destacado
                 readonly property bool deQuienGano: !!raiz.gano && raiz.gano.fuente === source && raiz.gano.nombre === author
                 width: ListView.view.width
-                height: Math.max(40, renglon.implicitHeight + 14)
+                height: raiz.angosta ? renglon.implicitHeight + botones.height + 18 : Math.max(40, renglon.implicitHeight + 14)
                 radius: Theme.redondeo(10)
                 color: destacado ? Qt.alpha(Theme.accent, 0.2) : sobre.hovered ? Theme.velo(0.07) : "transparent"
                 HoverHandler { id: sobre }
@@ -110,7 +116,8 @@ Bloque {
                 }
                 Text {
                     id: renglon
-                    anchors { left: parent.left; leftMargin: 19; right: botones.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                    x: 19; y: raiz.angosta ? 6 : (parent.height - height) / 2
+                    width: parent.width - 25 - (raiz.angosta ? 0 : botones.width + 4)
                     wrapMode: Text.Wrap
                     textFormat: Text.PlainText // lo escribe cualquiera
                     text: (msj.deQuienGano ? "🏆 " : "") + msj.author + ": " + msj.texto
@@ -119,7 +126,8 @@ Bloque {
                 }
                 Row {
                     id: botones
-                    anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 5 }
+                    x: raiz.angosta ? 19 : parent.width - width - 4
+                    y: raiz.angosta ? renglon.implicitHeight + 11 : 5
                     spacing: 4
                     GlassButton {
                         compact: true; text: "?"
@@ -151,7 +159,7 @@ Bloque {
     GlassButton { Layout.fillWidth: true; visible: raiz.mostrado !== ""; text: qsTr("Sacar el mensaje de la pantalla"); onClicked: raiz.sacar() }
     RowLayout {
         Layout.fillWidth: true
-        visible: raiz.deYoutube || raiz.deTwitch
+        visible: raiz.chats.length > 0
         spacing: 8
         TextField {
             id: respuesta
@@ -160,11 +168,11 @@ Bloque {
             leftPadding: 12
             background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border.color: respuesta.activeFocus ? Theme.text : Theme.glassBorder }
             color: Theme.text; placeholderTextColor: Theme.textDim
-            placeholderText: raiz.deYoutube && raiz.deTwitch ? qsTr("Escribir en los dos chats") : qsTr("Escribir en el chat")
+            placeholderText: raiz.angosta ? qsTr("Escribir") : raiz.chats.length === 3 ? qsTr("Escribir en los tres chats") : raiz.chats.length === 2 ? qsTr("Escribir en los dos chats") : qsTr("Escribir en el chat")
             font { family: Theme.font; pixelSize: 14 }
             Accessible.name: placeholderText
             onAccepted: raiz.mandar()
         }
-        GlassButton { text: qsTr("Mandar"); enabled: respuesta.text.trim() !== ""; onClicked: raiz.mandar() }
+        GlassButton { visible: !raiz.angosta; text: qsTr("Mandar"); enabled: respuesta.text.trim() !== ""; onClicked: raiz.mandar() }
     }
 }

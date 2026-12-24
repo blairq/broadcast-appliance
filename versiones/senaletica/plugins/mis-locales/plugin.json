@@ -1,0 +1,14 @@
+{
+  "id": "mis-locales",
+  "nombre": "Mis locales",
+  "descripcion": "Junta cómo está cada local: si contesta, qué tele se cayó, si lee la planilla y si espera un sí para un precio. Se ve en la computadora y en el teléfono. / Shows how each of your shops is doing, in one place.",
+  "version": "1.0",
+  "categoria": "datos",
+  "principal": "plugin.py",
+  "dependencias": [],
+  "herramientas": ["oficio"],
+  "config": {
+    "locales": [],
+    "cada_segundos": 60
+  }
+}

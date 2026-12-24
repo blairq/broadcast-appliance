@@ -9,7 +9,7 @@ import "../../controls"
 Bloque {
     id: raiz
     readonly property var ventana: ApplicationWindow.window
-    readonly property var juego: Studio.oficio && Studio.oficio.vista.juego ? Studio.oficio.vista.juego : null
+    readonly property var juego: priv.juego || null
     readonly property bool sorteo: !!juego && juego.tipo === "sorteo"
     readonly property bool abierto: !!juego && juego.estado === "abierto"
     readonly property bool armandoSorteo: que.actual === 1
@@ -25,8 +25,8 @@ Bloque {
     property int segundos: 0
 
     function abrir() {
-        const bien = armandoSorteo ? ventana.anotar("sorteo", { titulo: titulo.text, palabra: palabra.text, segundos: segundos, solo_miembros: soloMiembros.checked })
-                                   : ventana.anotar("votacion", { titulo: titulo.text, opciones: opciones.text, segundos: segundos })
+        const bien = armandoSorteo ? ventana.anotar("sorteo", { titulo: titulo.text, palabra: palabra.text, segundos: segundos, solo_miembros: soloMiembros.checked, solo_escena: soloEscena.checked })
+                                   : ventana.anotar("votacion", { titulo: titulo.text, opciones: opciones.text, segundos: segundos, solo_escena: soloEscena.checked })
         if (!bien) return
         titulo.text = ""
         opciones.text = ""
@@ -46,6 +46,17 @@ Bloque {
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
         color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+    }
+    component Tilde: CheckBox {
+        id: tilde
+        font { family: Theme.font; pixelSize: 14 }
+        indicator: Rectangle {
+            y: (parent.height - height) / 2; implicitWidth: 20; implicitHeight: 20
+            radius: Theme.redondeo(5); color: tilde.checked ? Theme.accent : Theme.panel
+            border { width: tilde.activeFocus ? 2 : 1; color: tilde.activeFocus ? Theme.text : Theme.textDim }
+            Text { anchors.centerIn: parent; visible: tilde.checked; text: "✓"; color: Theme.sobre(Theme.accent); font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
+        }
+        contentItem: Text { leftPadding: tilde.indicator.width + 8; verticalAlignment: Text.AlignVCenter; text: tilde.text; font: tilde.font; color: Theme.text }
     }
     component Elegir: RowLayout {
         id: elegir
@@ -67,61 +78,64 @@ Bloque {
     }
 
     // --- Armar ----------------------------------------------------------------------------------
-    ColumnLayout {
+    // Con la ventana baja no entra todo: se corre, en vez de quedar debajo de las escenas.
+    ScrollView {
+        id: armar
         visible: !raiz.juego
         Layout.fillWidth: true; Layout.fillHeight: true
-        spacing: 10
-        Elegir { id: que; nombres: [qsTr("Votación"), qsTr("Sorteo")] }
-        Campo { id: titulo; maximumLength: 80; placeholderText: raiz.armandoSorteo ? qsTr("Qué se sortea") : qsTr("Qué se vota: ¿qué jugamos ahora?") }
-        CheckBox {
-            id: soloMiembros
-            visible: raiz.armandoSorteo
-            text: qsTr("Solo suscriptores y miembros")
-            font { family: Theme.font; pixelSize: 14 }
-            contentItem: Text { leftPadding: soloMiembros.indicator.width + 8; verticalAlignment: Text.AlignVCenter; text: soloMiembros.text; font: soloMiembros.font; color: Theme.text }
-        }
-        Campo { id: palabra; visible: raiz.armandoSorteo; maximumLength: 30; text: qsTr("yo quiero"); placeholderText: qsTr("Qué hay que escribir para participar") }
-        ScrollView {
-            Layout.fillWidth: true; Layout.fillHeight: true
-            Layout.maximumHeight: 190; Layout.minimumHeight: 74
-            visible: !raiz.armandoSorteo
-            TextArea {
-                id: opciones
-                wrapMode: TextEdit.Wrap
-                color: Theme.text; placeholderTextColor: Theme.textDim
-                placeholderText: qsTr("Carreras\nTerror\nLa revancha")
-                font { family: Theme.font; pixelSize: 15 }
-                background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border.color: opciones.activeFocus ? Theme.text : Theme.glassBorder }
-                Accessible.name: qsTr("Las opciones, una por línea")
+        contentWidth: availableWidth
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        ColumnLayout {
+            width: armar.availableWidth
+            height: Math.max(implicitHeight, armar.availableHeight)
+            spacing: 10
+            Elegir { id: que; nombres: [qsTr("Votación"), qsTr("Sorteo")] }
+            Campo { id: titulo; maximumLength: 80; placeholderText: raiz.armandoSorteo ? qsTr("Qué se sortea") : qsTr("Qué se vota: ¿qué jugamos ahora?") }
+            Tilde { id: soloMiembros; visible: raiz.armandoSorteo; text: qsTr("Solo suscriptores y miembros") }
+            Campo { id: palabra; visible: raiz.armandoSorteo; maximumLength: 30; text: qsTr("yo quiero"); placeholderText: qsTr("Qué hay que escribir para participar") }
+            ScrollView {
+                Layout.fillWidth: true; Layout.fillHeight: true
+                Layout.maximumHeight: 190; Layout.minimumHeight: 74
+                visible: !raiz.armandoSorteo
+                TextArea {
+                    id: opciones
+                    wrapMode: TextEdit.Wrap
+                    color: Theme.text; placeholderTextColor: Theme.textDim
+                    placeholderText: qsTr("Carreras\nTerror\nLa revancha")
+                    font { family: Theme.font; pixelSize: 15 }
+                    background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border.color: opciones.activeFocus ? Theme.text : Theme.glassBorder }
+                    Accessible.name: qsTr("Las opciones, una por línea")
+                }
             }
-        }
-        Elegir {
-            readonly property var valores: [0, 60, 120, 300]
-            nombres: [qsTr("Sin límite"), qsTr("1 min"), qsTr("2 min"), qsTr("5 min")]
-            onElegido: i => raiz.segundos = valores[i]
-        }
-        GlassButton {
-            active: true
-            enabled: raiz.armandoSorteo ? palabra.text.trim() !== "" : titulo.text.trim() !== "" && opciones.text.trim().indexOf("\n") > 0
-            text: raiz.armandoSorteo ? qsTr("Abrir el sorteo") : qsTr("Abrir la votación")
-            onClicked: raiz.abrir()
-        }
-        Nota {
-            text: raiz.armandoSorteo ? qsTr("Se anota quien escriba eso en cualquiera de los chats. Vos no entrás. Fijate qué pide cada plataforma para hacer sorteos.")
-                                     : qsTr("Votan escribiendo el número o la opción en cualquiera de los chats. Si alguien vota dos veces, vale la última.")
-        }
-        Nota {
-            visible: raiz.ventana.retardo > 0
-            text: qsTr("Con %1 segundos de retardo, el cierre espera ese tiempo de más para que todos lleguen a votar.").arg(raiz.ventana.retardo)
-        }
-        Item { Layout.fillHeight: true }
-        // Cómo salió lo de antes: para entregar el premio, o contarlo.
-        RowLayout {
-            Layout.fillWidth: true
-            visible: raiz.resultados.length > 0
-            spacing: 8
-            Nota { text: raiz.resultados.length > 0 ? qsTr("Lo último: %1").arg(raiz.resumen(raiz.resultados[0])) : ""; maximumLineCount: 2; elide: Text.ElideRight }
-            GlassButton { compact: true; text: qsTr("Copiar todo"); onClicked: { Studio.copiar(raiz.resultados.map(raiz.resumen).join("\n")); raiz.ventana.toast(qsTr("Copiado"), "ok") } }
+            Elegir {
+                readonly property var valores: [0, 60, 120, 300]
+                nombres: [qsTr("Sin límite"), qsTr("1 min"), qsTr("2 min"), qsTr("5 min")]
+                onElegido: i => raiz.segundos = valores[i]
+            }
+            Tilde { id: soloEscena; text: qsTr("Que no salga en la página web") }
+            GlassButton {
+                active: true
+                enabled: raiz.armandoSorteo ? palabra.text.trim() !== "" : titulo.text.trim() !== "" && opciones.text.trim().indexOf("\n") > 0
+                text: raiz.armandoSorteo ? qsTr("Abrir el sorteo") : qsTr("Abrir la votación")
+                onClicked: raiz.abrir()
+            }
+            Nota {
+                text: raiz.armandoSorteo ? qsTr("Se anota quien escriba eso en cualquiera de los chats. Vos no entrás. Fijate qué pide cada plataforma para hacer sorteos.")
+                                         : qsTr("Votan escribiendo el número o la opción en cualquiera de los chats. Si alguien vota dos veces, vale la última.")
+            }
+            Nota {
+                visible: raiz.ventana.retardo > 0
+                text: qsTr("Con %1 segundos de retardo, el cierre espera ese tiempo de más para que todos lleguen a votar.").arg(raiz.ventana.retardo)
+            }
+            Item { Layout.fillHeight: true }
+            // Cómo salió lo de antes: para entregar el premio, o contarlo.
+            RowLayout {
+                Layout.fillWidth: true
+                visible: raiz.resultados.length > 0
+                spacing: 8
+                Nota { text: raiz.resultados.length > 0 ? qsTr("Lo último: %1").arg(raiz.resumen(raiz.resultados[0])) : ""; maximumLineCount: 2; elide: Text.ElideRight }
+                GlassButton { compact: true; text: qsTr("Copiar todo"); onClicked: { Studio.copiar(raiz.resultados.map(raiz.resumen).join("\n")); raiz.ventana.toast(qsTr("Copiado"), "ok") } }
+            }
         }
     }
 

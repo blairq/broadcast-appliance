@@ -1,4 +1,4 @@
-"""Los gráficos del proyector (letra-sala y orden-celebracion) reciben lo que les manda el cancionero.
+"""Los gráficos del proyector (letra-sala, orden-celebracion y letra-coro) reciben lo que les manda el cancionero.
 
 Un parámetro que el gráfico no declara es un error recién al dibujarlo, en la mitad de una celebración.
 """
@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-GRAFICOS = ("letra-sala", "orden-celebracion")
+GRAFICOS = ("letra-sala", "orden-celebracion", "letra-coro")
 
 
 @pytest.mark.parametrize("nombre", GRAFICOS)
@@ -25,12 +25,15 @@ def test_el_cancionero_manda_solo_lo_que_existe(repo_root):
     codigo = (repo_root / "src/app/oficio/Cancionero.cpp").read_text(encoding="utf-8")
     tramo = codigo[codigo.index("json enSala = {{"):codigo.index('v["efectos"]')]
     claves = {"letra-sala": set(re.findall(r'enSala\["(\w+)"\]', tramo)) | {"texto", "titulo", "sigue"},
-              "orden-celebracion": {"renglones"}}
+              "orden-celebracion": {"renglones"},
+              "letra-coro": set(re.findall(r'coro\["(\w+)"\]', tramo)) | {"hora"}}
     for lista, para in re.findall(r"for \(const char\* k : \{([^}]*)\}\)\s+(.*?);", tramo, re.S):
         nombres = set(re.findall(r'"(\w+)"', lista))
         claves["letra-sala"] |= nombres
         if "orden[k]" in para:
             claves["orden-celebracion"] |= nombres
+        if "coro[k]" in para:
+            claves["letra-coro"] |= nombres
     for nombre, van in claves.items():
         ficha = json.loads((repo_root / "assets/graficos" / nombre / "grafico.json").read_text(encoding="utf-8"))
         assert len(van) > 4 or nombre != "letra-sala"

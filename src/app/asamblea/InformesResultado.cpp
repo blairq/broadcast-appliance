@@ -215,6 +215,8 @@ json InformesResultado::campos() {
     return json::array({
         {{"campo", "{{cuerpo}}"}, {"que", T(QT_TRANSLATE_NOOP("asamblea", "el nombre del cuerpo"))}},
         {{"campo", "{{evento}}"}, {"que", T(QT_TRANSLATE_NOOP("asamblea", "el nombre del evento"))}},
+        {{"campo", "{{titulo}}"}, {"que", T(QT_TRANSLATE_NOOP("asamblea", "«Acta de la sesión», o «Resultado de la sesión» si no se abrió ninguna"))}},
+        {{"campo", "{{#acta}}{{.}}{{/acta}}"}, {"que", T(QT_TRANSLATE_NOOP("asamblea", "el acta entera: asistencia, horas, puntos, cada votación con su voto por banca y uso de la palabra"))}},
         {{"campo", "{{fecha}} {{hora}}"}, {"que", T(QT_TRANSLATE_NOOP("asamblea", "la fecha y la hora del evento"))}},
         {{"campo", "{{generado}}"}, {"que", T(QT_TRANSLATE_NOOP("asamblea", "cuándo se generó el informe"))}},
         {{"campo", "{{quorum.estado}}"}, {"que", T(QT_TRANSLATE_NOOP("asamblea", "«Hay quórum» o «Sin quórum»"))}},

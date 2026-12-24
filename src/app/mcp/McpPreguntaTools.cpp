@@ -233,7 +233,7 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
             if (a.contains("anular")) {
                 const std::string e = vm.quorum().anular(a.value("anular", 0), a.value("motivo", std::string()));
                 if (!e.empty()) return done(ToolResult::error(e));
-                return done(ToolResult().data({{"votaciones", vm.quorum().oficiales()}}));
+                return done(ToolResult().data({{"votaciones", vm.quorum().sinReservados()}}));
             }
             if (a.value("asunto", std::string()).empty()) return done(ToolResult::error(ba::i18n::traducir("mcp", "Falta el asunto que se voto.")));
             const json r = vm.votaciones()->cargarOficial(a);

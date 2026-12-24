@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b415-g",
+   "id": "b419-g",
    "nombre": "Apertura",
    "nota": "",
    "cues": [
     {
-     "id": "c408-g",
+     "id": "c412-g",
      "tipo": "escena",
      "texto": "Placa de espera con la hora de inicio",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c409-g",
+     "id": "c413-g",
      "tipo": "espera",
      "texto": "Confirmá que está todo listo para empezar",
      "datos": {},
@@ -31,7 +31,7 @@
      "automatico": false
     },
     {
-     "id": "c410-g",
+     "id": "c414-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -41,7 +41,7 @@
      "automatico": false
     },
     {
-     "id": "c411-g",
+     "id": "c415-g",
      "tipo": "grafico",
      "texto": "Placa: ‹Taller›",
      "datos": {
@@ -57,7 +57,7 @@
      "automatico": false
     },
     {
-     "id": "c412-g",
+     "id": "c416-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: la apertura",
      "datos": {
@@ -68,7 +68,7 @@
      "automatico": false
     },
     {
-     "id": "c413-g",
+     "id": "c417-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Quien conduce›",
      "datos": {
@@ -85,7 +85,7 @@
      "automatico": false
     },
     {
-     "id": "c414-g",
+     "id": "c418-g",
      "tipo": "nota",
      "texto": "Bienvenida y presentación del evento",
      "datos": {},
@@ -95,12 +95,12 @@
    ]
   },
   {
-   "id": "b418-g",
+   "id": "b422-g",
    "nombre": "Presentación de cada uno",
    "nota": "",
    "cues": [
     {
-     "id": "c416-g",
+     "id": "c420-g",
      "tipo": "escena",
      "texto": "Al aire: Todos",
      "datos": {
@@ -110,7 +110,7 @@
      "automatico": false
     },
     {
-     "id": "c417-g",
+     "id": "c421-g",
      "tipo": "nota",
      "texto": "Ronda: nombre y qué espera del taller",
      "datos": {},
@@ -120,12 +120,12 @@
    ]
   },
   {
-   "id": "b422-g",
+   "id": "b426-g",
    "nombre": "Demostración",
    "nota": "",
    "cues": [
     {
-     "id": "c419-g",
+     "id": "c423-g",
      "tipo": "escena",
      "texto": "Al aire: Mesa de trabajo",
      "datos": {
@@ -135,7 +135,7 @@
      "automatico": false
     },
     {
-     "id": "c420-g",
+     "id": "c424-g",
      "tipo": "grafico",
      "texto": "Placa: Demostración",
      "datos": {
@@ -151,7 +151,7 @@
      "automatico": false
     },
     {
-     "id": "c421-g",
+     "id": "c425-g",
      "tipo": "nota",
      "texto": "Mostrar el paso a paso",
      "datos": {},
@@ -161,12 +161,12 @@
    ]
   },
   {
-   "id": "b425-g",
+   "id": "b429-g",
    "nombre": "A practicar",
    "nota": "",
    "cues": [
     {
-     "id": "c423-g",
+     "id": "c427-g",
      "tipo": "escena",
      "texto": "Al aire: Todos",
      "datos": {
@@ -176,7 +176,7 @@
      "automatico": false
     },
     {
-     "id": "c424-g",
+     "id": "c428-g",
      "tipo": "nota",
      "texto": "Cada uno lo hace; se responden dudas",
      "datos": {},
@@ -186,12 +186,12 @@
    ]
   },
   {
-   "id": "b428-g",
+   "id": "b432-g",
    "nombre": "Puesta en común",
    "nota": "",
    "cues": [
     {
-     "id": "c426-g",
+     "id": "c430-g",
      "tipo": "escena",
      "texto": "Al aire: Todos",
      "datos": {
@@ -201,7 +201,7 @@
      "automatico": false
     },
     {
-     "id": "c427-g",
+     "id": "c431-g",
      "tipo": "nota",
      "texto": "Dos o tres muestran lo que hicieron",
      "datos": {},
@@ -211,12 +211,12 @@
    ]
   },
   {
-   "id": "b434-g",
+   "id": "b438-g",
    "nombre": "Cierre",
    "nota": "",
    "cues": [
     {
-     "id": "c429-g",
+     "id": "c433-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -226,7 +226,7 @@
      "automatico": false
     },
     {
-     "id": "c430-g",
+     "id": "c434-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: el cierre",
      "datos": {
@@ -237,7 +237,7 @@
      "automatico": false
     },
     {
-     "id": "c431-g",
+     "id": "c435-g",
      "tipo": "nota",
      "texto": "Agradecimientos y cierre",
      "datos": {},
@@ -245,7 +245,7 @@
      "automatico": false
     },
     {
-     "id": "c432-g",
+     "id": "c436-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {
@@ -255,7 +255,7 @@
      "automatico": false
     },
     {
-     "id": "c433-g",
+     "id": "c437-g",
      "tipo": "grafico",
      "texto": "Placa de cierre: dónde ver la grabación",
      "datos": {

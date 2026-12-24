@@ -1,0 +1,67 @@
+{
+ "cartelera": {
+  "listas": [
+   {
+    "id": "hoy",
+    "titulo": "Today",
+    "items": [
+     {
+      "id": "i1",
+      "nombre": "Morning meeting",
+      "detalle": "Main room",
+      "precio": ""
+     },
+     {
+      "id": "i2",
+      "nombre": "Afternoon activity",
+      "detalle": "Small room",
+      "precio": ""
+     },
+     {
+      "id": "i3",
+      "nombre": "Evening gathering",
+      "detalle": "Main room",
+      "precio": ""
+     }
+    ]
+   },
+   {
+    "id": "donde",
+    "titulo": "Where to go",
+    "items": [
+     {
+      "id": "i4",
+      "nombre": "Reception",
+      "detalle": "",
+      "precio": "Ground floor"
+     },
+     {
+      "id": "i5",
+      "nombre": "Main room",
+      "detalle": "",
+      "precio": "Ground floor"
+     },
+     {
+      "id": "i6",
+      "nombre": "Small room",
+      "detalle": "",
+      "precio": "First floor"
+     },
+     {
+      "id": "i7",
+      "nombre": "Restrooms",
+      "detalle": "",
+      "precio": "At the back"
+     }
+    ]
+   }
+  ],
+  "pantallas": [
+   {
+    "id": "entrada",
+    "nombre": "Entrance",
+    "muestra": "listas"
+   }
+  ]
+ }
+}

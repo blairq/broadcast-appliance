@@ -1,6 +1,7 @@
 // La palabra: quién habla, con su reloj, y quién la pidió. Los de las bancas (si la versión las trae),
 // los que se anotan a mano y los que están conectados.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -11,6 +12,10 @@ Bloque {
     readonly property var bancas: Studio.modulos.prendidos.asamblea ? Studio.bancas : null
     readonly property var b: bancas ? bancas.estado : ({})
     readonly property var cola: b.cola || []
+
+    /// Con `trabajo.palabra: "directo"`, darla lo pone al aire de una vez; si no, deja lista la escena.
+    readonly property string modo: (ApplicationWindow.window.trabajo || {}).palabra || "armar"
+    function darla(id) { if (id === "") bancas.siguiente(modo); else bancas.alAire(id, modo) }
 
     component Renglon: RowLayout {
         property string quien: ""
@@ -76,7 +81,12 @@ Bloque {
                 model: raiz.cola
                 delegate: Renglon {
                     required property var modelData
+                    required property int index
                     quien: modelData.nombre; detalle: modelData.banca ? qsTr("Banca %1").arg(modelData.banca) : ""
+                    // El orden lo decide la presidencia: cualquiera puede ser el próximo.
+                    GlassButton { compact: true; visible: index > 0; text: qsTr("Hablar"); Accessible.name: qsTr("Darle la palabra a %1").arg(modelData.nombre)
+                                  ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: Accessible.name; onClicked: raiz.darla(modelData.id) }
+                    GlassButton { compact: true; visible: index > 0; text: "▲"; Accessible.name: qsTr("Subir a %1 en la lista").arg(modelData.nombre); onClicked: raiz.bancas.subir(modelData.id) }
                     GlassButton { compact: true; text: "✕"; Accessible.name: qsTr("Sacar a %1 de la lista").arg(modelData.nombre); onClicked: raiz.bancas.quitar(modelData.id) }
                 }
             }
@@ -104,7 +114,7 @@ Bloque {
         Layout.fillWidth: true
         visible: raiz.cola.length > 0
         text: qsTr("Darle la palabra a %1").arg(raiz.cola.length > 0 ? raiz.cola[0].nombre : "")
-        onClicked: raiz.bancas.siguiente("armar")
+        onClicked: raiz.darla("")
     }
     GlassButton {
         Layout.fillWidth: true

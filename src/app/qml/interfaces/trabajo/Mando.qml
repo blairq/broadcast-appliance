@@ -58,12 +58,53 @@ Bloque {
     }
 
     Escenas { tira: true; titulo: "" }
+    // --- La cuenta regresiva, mientras se ve la escena de espera --------------------------------------
+    RowLayout {
+        Layout.fillWidth: true
+        visible: raiz.ventana.esperando
+        spacing: 6
+        Text {
+            Layout.fillWidth: true; Layout.preferredWidth: 10
+            elide: Text.ElideRight
+            text: raiz.ventana.cuenta > 0 ? qsTr("Empieza en %1").arg(Theme.mmss(raiz.ventana.cuenta))
+                : raiz.ventana.cuenta === 0 ? qsTr("Ya es la hora") : qsTr("Cuenta regresiva")
+            color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
+        }
+        Repeater {
+            model: [3, 5, 10, 15]
+            delegate: GlassButton {
+                required property int modelData
+                text: qsTr("%1 min").arg(modelData)
+                active: raiz.ventana.cuenta < 0 && raiz.ventana.minutosDeCuenta === modelData
+                Accessible.name: qsTr("Empezar en %1 minutos").arg(modelData)
+                onClicked: raiz.ventana.contar(modelData)
+            }
+        }
+        TextField {
+            id: hora
+            implicitWidth: 92; implicitHeight: 38
+            horizontalAlignment: Text.AlignHCenter
+            placeholderText: "21:30"
+            maximumLength: 5
+            background: Rectangle { radius: Theme.redondeo(12); color: Theme.panel; border.color: hora.activeFocus ? Theme.text : Theme.glassBorder }
+            color: Theme.text; placeholderTextColor: Theme.textDim
+            font { family: Theme.font; pixelSize: 14 }
+            Accessible.name: qsTr("A qué hora empieza")
+            ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
+            onAccepted: if (raiz.ventana.anotar("cuenta", { hora: text, sinDeshacer: true })) { clear(); focus = false }
+        }
+        GlassButton {
+            visible: raiz.ventana.cuenta >= 0
+            text: "✕"; Accessible.name: qsTr("Sacar la cuenta regresiva")
+            onClicked: raiz.ventana.anotar("cuenta", { sinDeshacer: true })
+        }
+    }
     RowLayout {
         Layout.fillWidth: true
         spacing: 10
         Mandado {
             icono: "◼"
-            tecla: raiz.ventana.teclas[raiz.ventana.tapado ? "ftb_sacar" : "ftb"] || ""
+            tecla: raiz.ventana.teclas[raiz.ventana.tapado ? "destapar" : "tapar"] || ""
             texto: raiz.ventana.tapado ? qsTr("Mostrar") : qsTr("Privacidad")
             detalle: raiz.ventana.tapado ? qsTr("Nadie ve ni oye") : raiz.ventana.retardo > 0 ? qsTr("Tapa y borra") : qsTr("Tapa todo")
             prendido: raiz.ventana.tapado

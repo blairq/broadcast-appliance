@@ -196,10 +196,9 @@
           ],
           "pantalla": "Trabajo",
           "que": "Abrir el juego a pantalla completa y tocar cada tecla. Con un solo monitor no se ve la ventana: mirar el resultado en un minuto grabado. Si en Windows el juego corre como administrador, las teclas pueden no llegar: abrir también el programa como administrador, o usar el teléfono. En la Mac, Comando en lugar de Ctrl.",
-          "toca": "Ctrl+Shift+F1 a F4 cambian de escena, F5 repite, F6 es el micrófono, F7 la pausa, F8 marca, F9 tapa y F10 muestra. Si faltan, «Ponerlas», debajo de los botones.",
+          "toca": "Ctrl+Shift+F1 a F4 cambian de escena, F5 repite, F6 es el micrófono, F7 la pausa, F8 marca, F9 tapa y F10 muestra. Si faltan, «Ponerlas», debajo de los botones. Para oír que la tecla anduvo, «Que suene cuando una tecla anduvo», en «Preparar», y elegir los auriculares.",
           "resultado": "Todo se maneja sin soltar el juego.",
-          "comprueba": "Cada botón de la ventana dice su tecla, y en el minuto grabado se ve lo que hizo cada una.",
-          "falta": "Un sonido en los auriculares que confirme que la tecla anduvo."
+          "comprueba": "Cada botón de la ventana dice su tecla, y en el minuto grabado se ve lo que hizo cada una."
         },
         {
           "id": "botonera",
@@ -271,8 +270,8 @@
             "conductor"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Unos 5 minutos antes, empezar la señal con la escena «Espera». La cuenta de cinco minutos arranca al ponerse la escena, y los micrófonos se cierran solos hasta empezar de verdad. Si alguno queda abierto, el botón se pone amarillo y avisa «te oyen».",
-          "toca": "«Salir en vivo», con «Empezar con la escena «Espera»» y «Con los micrófonos cerrados» tildados, y «Empezar la señal».",
+          "que": "Unos 5 minutos antes, empezar la señal con la escena «Espera». La cuenta regresiva arranca sola al salir, con los minutos de la última vez: se puede cambiar, o escribir la hora en que empieza el programa, y los micrófonos se cierran solos hasta empezar de verdad. Si alguno queda abierto, el botón se pone amarillo y avisa «te oyen».",
+          "toca": "«Salir en vivo», con «Empezar con la escena «Espera»» y «Con los micrófonos cerrados» tildados, y «Empezar la señal». La cuenta se cambia debajo de las escenas: «10 min», o «21:30» y Enter.",
           "resultado": "El vivo está abierto en todas las plataformas y la gente va llegando.",
           "comprueba": "«Micrófono» dice «Cerrado» y «Dónde sale» muestra todas en vivo. En el teléfono se ve la cuenta, con unos segundos de atraso."
         }
@@ -339,7 +338,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Abrir una votación y contarla en voz alta: qué se elige y que se vota con el número. Suman Twitch y YouTube, una vez cada persona en cada plataforma. Con retardo, el cierre espera solo a que lleguen los últimos. Abrir otra guarda el resultado y reemplaza la anterior.",
-          "toca": "«El chat juega», «Votación», la pregunta, una opción por línea y «Abrir la votación». Después, «Cerrar la votación» y «Terminar y sacar».",
+          "toca": "«El chat juega», «Votación», la pregunta, una opción por línea y «Abrir la votación». Con «Que no salga en la página web», queda solo en la escena. Después, «Cerrar la votación» y «Terminar y sacar».",
           "resultado": "La gente participa desde donde mire y ve el resultado en la escena y en la página web.",
           "comprueba": "Los porcentajes se mueven en pantalla cuando llegan los votos. Si avisa que la escena no tiene el gráfico, pasar a una de juego o de charla."
         },
@@ -387,10 +386,10 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Pasar al tema de la marca, decir que es publicidad y contar lo acordado. Al terminar el tema queda un momento con la mención entera.",
+          "que": "Pasar al tema de la marca, decir que es publicidad y contar lo acordado. Mientras dura el tema se ve en la escena «Auspicia» con el nombre de la marca. Al terminarlo queda un momento con la mención entera.",
           "toca": "El tema de la marca en «Temas y meta» y, al final, el tema que sigue o «Terminar este tema».",
           "resultado": "La marca recibe la prueba de que salió y cuándo.",
-          "comprueba": "El momento está en la lista con el nombre de la marca."
+          "comprueba": "«Auspicia» se ve al empezar el tema y se va al terminarlo. El momento está en la lista con el nombre de la marca."
         },
         {
           "id": "momentos",
@@ -615,8 +614,8 @@
             "conductor"
           ],
           "pantalla": "Terminar",
-          "que": "Ponerles nombre a los momentos, sacar los que no valen y hacer los recortes de una vez. Los que dicen «Revisar» tienen algo que se tapó: mirarlos en la grabación antes de aceptarlos. Volver a cortar rehace solo los que cambiaron.",
-          "toca": "«Momentos y recortes», «◂ 10 s» o «10 s ▸» para alargar uno, y «Hacer los recortes verticales».",
+          "que": "Ponerles nombre a los momentos, sacar los que no valen y hacer los recortes de una vez. Los que dicen «Revisar» tienen algo que se tapó: se miran ahí mismo antes de aceptarlos. Volver a cortar rehace solo los que cambiaron.",
+          "toca": "«Momentos y recortes», «Ver» para mirar uno y correrle el principio o el final, y «Hacer los recortes verticales».",
           "resultado": "Un video vertical por momento, con la cámara arriba y el juego abajo.",
           "comprueba": "Dice cuántos recortes están listos y «Abrir la carpeta de recortes» los muestra.",
           "falta": "Ponerle subtítulos al recorte."
@@ -673,7 +672,7 @@
           ],
           "pantalla": "Terminar",
           "que": "Subirlos uno por día a TikTok, Reels y Shorts, con el enlace al próximo vivo. Antes, mirar cada uno entero: no tiene que mostrar nada privado. Mandarle a la marca su mención entera.",
-          "toca": "Arrastrar cada archivo de la carpeta a la página de cada red. A YouTube lo puede subir el asistente, en privado. Para la marca, «Para la marca» al lado del momento.",
+          "toca": "Arrastrar cada archivo de la carpeta a la página de cada red. A YouTube, «Ver» y «Subir a YouTube (privado)»: se revisa allá y se publica desde la página de YouTube. Para la marca, «Ver» y «Para la marca».",
           "resultado": "Gente nueva que llega al canal.",
           "comprueba": "Cada recorte publicado lleva al canal, y la marca confirmó que recibió el suyo.",
           "falta": "Subir los recortes a TikTok y a Reels desde el programa."

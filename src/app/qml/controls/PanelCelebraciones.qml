@@ -36,12 +36,11 @@ Flickable {
         for (let i = 2; usados.includes(libre); ++i) libre = con + " (" + i + ")"
         nombre.text = libre
     }
-    function dos(n) { return String(n).padStart(2, "0") }
     function repetir() {
         const n = nombre.text.trim()
         error = ""
         const nota = { proyecto: n, nombre: n, fecha: Qt.formatDate(cuando, "yyyy-MM-dd"),
-                       inicio: vivo.tipo === "semana" && vivo.nombre !== "" ? dos(vivo.hora) + ":" + dos(vivo.minuto) : "" }
+                       inicio: vivo.tipo === "semana" && vivo.nombre !== "" ? Qt.formatTime(cuando, "HH:mm") : "" }
         const de = desde === "" || desde === activa ? "actual" : desde
         Studio.uiGuardar("equipo.iglesias.repetida", JSON.stringify(nota))
         // Con la misma gente, sin marcar que vino, y sin las grabaciones de la anterior.

@@ -79,7 +79,7 @@ json abrir(const char* tipo, const std::string& titulo, const json& a, const Mom
     const std::int64_t mas = m.retardoMs > 0 ? m.retardoMs + kAtrasoMs : 0;
     return {{"tipo", tipo}, {"titulo", titulo}, {"estado", "abierto"}, {"desdeMs", m.ahoraMs},
             {"enPantallaMs", s > 0 ? m.ahoraMs + s * 1000LL : 0}, {"hastaMs", s > 0 ? m.ahoraMs + s * 1000LL + mas : 0},
-            {"gente", json::object()}};
+            {"soloEscena", logico(a, "solo_escena")}, {"gente", json::object()}};
 }
 
 /// Las partes de cien, que siempre suman cien: lo que sobra al redondear va a las que más perdieron.
@@ -245,6 +245,8 @@ json vista(const json& d, const Momento& m) {
 
 json privado(const json& d, const Momento& m) {
     json p = {{"resultados", d.value("resultados", json::array())}, {"anotados", json::array()}, {"quedan", 0}, {"salio", nullptr}, {"mostrado", false}, {"faltan", -1}};
+    p["juego"] = vista(d, m);
+    if (p["juego"].is_object()) p["juego"]["soloEscena"] = !esPublico(d);
     if (!p["resultados"].is_array()) p["resultados"] = json::array();
     const json j = d.value("juego", json());
     // De a cinco segundos: el gráfico es una imagen quieta y se dibuja de nuevo en cada cambio.
@@ -261,16 +263,24 @@ json privado(const json& d, const Momento& m) {
     return p;
 }
 
+bool esPublico(const json& d) {
+    const auto j = d.find("juego");
+    return j == d.end() || !j->is_object() || !logico(*j, "soloEscena");
+}
+
+json conColores(json valores, const json& colores) {
+    if (colores.is_object())
+        for (const char* k : {"acento", "fondo", "tinta", "redondeo"})
+            if (colores.contains(k)) valores[k] = colores[k];
+    return valores;
+}
+
 json rotulo(const json& v, const json& colores, int faltan) {
     if (!v.is_object()) return {{"ocultar", "votacion"}};
     // Un solo valor con todo: el gráfico lo dibuja entero en cada cambio.
     json datos = v;
     datos["faltan"] = faltan;
-    json valores = {{"datos", datos.dump()}};
-    if (colores.is_object())
-        for (const char* k : {"acento", "fondo", "tinta", "redondeo"})
-            if (colores.contains(k)) valores[k] = colores[k];
-    return {{"grafico", "votacion"}, {"valores", valores}, {"avisar", texto(v, "estado") == "abierto"}};
+    return {{"grafico", "votacion"}, {"valores", conColores({{"datos", datos.dump()}}, colores)}, {"avisar", texto(v, "estado") == "abierto"}};
 }
 
 bool escucha(const json& d) {
@@ -279,14 +289,14 @@ bool escucha(const json& d) {
 }
 
 json acciones() {
-    return {{"votacion", "reemplaza a lo que esté abierto. titulo, opciones (de 2 a 6, una por línea), segundos (0 = hasta cerrarla): el chat vota escribiendo el número o la opción"},
-            {"sorteo", "palabra (la que se escribe para anotarse), titulo, segundos (0 = hasta cerrarlo), solo_miembros (suscriptores y miembros del canal)"},
+    return {{"votacion", "reemplaza a lo que esté abierto. titulo, opciones (de 2 a 6, una por línea), segundos (0 = hasta cerrarla), solo_escena (no sale en la página web): el chat vota escribiendo el número o la opción"},
+            {"sorteo", "palabra (la que se escribe para anotarse), titulo, segundos (0 = hasta cerrarlo), solo_escena (no sale en la página web), solo_miembros (suscriptores y miembros del canal)"},
             {"sortear", "saca a alguien entre los anotados y cierra; otra vez, saca a otro. No se ve hasta mostrar_ganador"},
             {"mostrar_ganador", "pone en la pantalla y en la página a quien salió (mostrar false lo saca)"},
             {"sacar_anotado", "id: saca a alguien del sorteo y no lo deja volver a anotarse"},
             {"cerrar_juego", "cierra la votación o el sorteo; el resultado sigue a la vista"},
             {"quitar_juego", "lo saca de la pantalla y de la página; el resultado queda guardado"},
-            {"colores", "acento, fondo, tinta (#rrggbb), redondeo (0 a 40), tema: los colores de la meta y la votación en pantalla; vacío, los de fábrica"}};
+            {"colores", "acento, fondo, tinta (#rrggbb), redondeo (0 a 40), tema: los colores de la meta, la votación, la cuenta y «Auspicia» en pantalla; vacío, los de fábrica"}};
 }
 
 } // namespace ba::app::oficio::chat

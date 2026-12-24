@@ -4,6 +4,7 @@
 // oradores presenciales), Studio.dcn (la central), Studio.sesionRemota (los que
 // entran desde el navegador, en la sala o afuera) y las fotos de las cámaras PTZ.
 //
+// LAS FORMAS DE SALA (FormasDeSala) ponen cada banca en su lugar, y se retocan arrastrando. Sin una forma,
 // TRES DISTRIBUCIONES (se elige arriba y queda guardada): la GRILLA de filas y
 // columnas, el HEMICICLO (cada fila es un arco alrededor de la presidencia) y la
 // LISTA. Los lugares se editan sobre la grilla o el hemiciclo (la lista, sobre la
@@ -37,6 +38,12 @@ ColumnLayout {
     readonly property int columnas: r.columnas || 0
     readonly property string distribucion: rec.editando && (r.distribucion || "grilla") === "lista" ? "grilla" : (r.distribucion || "grilla")
     readonly property var pres: r.presidencia || null
+    /// Una forma estándar (o retocada a mano desde ahí): cada banca trae su lugar (asamblea/Cuerpo).
+    readonly property bool conForma: !!r.forma && rec.distribucion === "hemiciclo"
+    readonly property real medioAncho: Math.max(1, ...(r.bancas || []).map(l => Math.abs(l.x || 0)))
+    readonly property real fondo: Math.max(1, ...(r.bancas || []).map(l => -(l.y || 0)))
+    /// ¿Alguna banca tiene cámara? Con una cámara fija, «sin toma» no le dice nada a nadie.
+    readonly property bool conTomas: (r.bancas || []).some(l => !!l.toma)
     readonly property bool hayAMano: (r.bancas || []).some(l => l.x !== undefined)
     property bool editando: false
     property bool tocarAbreMicrofono: false
@@ -127,6 +134,8 @@ ColumnLayout {
     }
 
     // --- Cabecera --------------------------------------------------------------------
+    // Cómo es la sala: vale para la ventana, el tablero y la página.
+    FormasDeSala { Layout.fillWidth: true; visible: !rec.sinNadie && !rec.simple; onFallo: e => rec.aviso = e }
     Flow {
         Layout.fillWidth: true
         visible: !rec.sinNadie && !rec.simple
@@ -134,21 +143,23 @@ ColumnLayout {
         ComboBox {
             id: dist
             width: 140
-            model: [ { t: qsTr("Hemiciclo"), v: "hemiciclo" }, { t: qsTr("Grilla"), v: "grilla" }, { t: qsTr("Lista"), v: "lista" } ]
+            visible: !rec.conForma
+            model: [ { t: qsTr("Por arcos"), v: "hemiciclo" }, { t: qsTr("Grilla"), v: "grilla" }, { t: qsTr("Lista"), v: "lista" } ]
             textRole: "t"
             enabled: !rec.editando
             currentIndex: Math.max(0, model.findIndex(o => o.v === (rec.r.distribucion || "grilla")))
             onActivated: (i) => rec.editar({distribucion: model[i].v})
             ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Cómo se dibujan las bancas")
         }
-        Text { text: qsTr("Filas"); color: Theme.textDim; font.pixelSize: 13; height: 38; verticalAlignment: Text.AlignVCenter; visible: rec.editando || rec.distribucion !== "lista" }
-        SpinBox { from: 1; to: 40; value: Math.max(1, rec.filas); editable: true; visible: rec.editando || rec.distribucion !== "lista"
+        GlassButton { compact: true; visible: rec.conForma && !rec.editando; text: qsTr("Ver en lista"); onClicked: rec.editar({distribucion: "lista"}) }
+        Text { text: qsTr("Filas"); color: Theme.textDim; font.pixelSize: 13; height: 38; verticalAlignment: Text.AlignVCenter; visible: !rec.conForma && (rec.editando || rec.distribucion !== "lista") }
+        SpinBox { from: 1; to: 40; value: Math.max(1, rec.filas); editable: true; visible: !rec.conForma && (rec.editando || rec.distribucion !== "lista")
                   onValueModified: rec.editar({filas: value, columnas: Math.max(1, rec.columnas)}) }
-        Text { text: qsTr("Columnas"); color: Theme.textDim; font.pixelSize: 13; height: 38; verticalAlignment: Text.AlignVCenter; visible: rec.editando || rec.distribucion !== "lista" }
-        SpinBox { from: 1; to: 60; value: Math.max(1, rec.columnas); editable: true; visible: rec.editando || rec.distribucion !== "lista"
+        Text { text: qsTr("Columnas"); color: Theme.textDim; font.pixelSize: 13; height: 38; verticalAlignment: Text.AlignVCenter; visible: !rec.conForma && (rec.editando || rec.distribucion !== "lista") }
+        SpinBox { from: 1; to: 60; value: Math.max(1, rec.columnas); editable: true; visible: !rec.conForma && (rec.editando || rec.distribucion !== "lista")
                   onValueModified: rec.editar({filas: Math.max(1, rec.filas), columnas: value}) }
         GlassButton {
-            compact: true; text: qsTr("Acomodar solas")
+            compact: true; visible: !rec.conForma; text: qsTr("Acomodar solas")
             onClicked: {
                 const n = (Studio.cuerpo.integrantes || []).filter(i => (i.banca || "") !== "").length
                 const col = Math.max(rec.columnas, 1)
@@ -158,8 +169,8 @@ ColumnLayout {
         // Las caras que faltan, con la cámara de cada banca (una por una).
         GlassButton {
             compact: true
-            visible: !rec.editando
             readonly property int pendientes: Studio.cuerpo.fotosPendientes
+            visible: !rec.editando && (rec.conTomas || pendientes > 0)
             text: pendientes > 0 ? qsTr("Sacando fotos… faltan %1 (parar)").arg(pendientes) : qsTr("Sacar las fotos que faltan")
             active: pendientes > 0
             onClicked: {
@@ -172,7 +183,7 @@ ColumnLayout {
         }
         Text { visible: !!rec.sr && rec.sr.conectados > 0; color: Theme.textDim; font.pixelSize: 12
                text: rec.sr ? qsTr("Remotos: %1 presentes de %2 conectados").arg(rec.sr.presentes).arg(rec.sr.conectados) : "" }
-        GlassButton { compact: true; text: rec.editando ? qsTr("Listo") : qsTr("Editar lugares"); active: rec.editando
+        GlassButton { compact: true; text: rec.editando ? qsTr("Listo") : qsTr("Mover las bancas"); active: rec.editando
                       onClicked: { rec.editando = !rec.editando; rec.elegida = "" } }
     }
     Text {
@@ -182,6 +193,7 @@ ColumnLayout {
         text: rec.aviso !== "" ? rec.aviso
               : rec.filas === 0 ? qsTr("Todavía no hay grilla. A cada integrante ponele su banca (botón «Integrantes» de arriba), y tocá «Acomodar solas».")
               : rec.elegida !== "" ? qsTr("Banca %1: tocá el lugar vacío donde va, o «PRESIDENCIA» (o «Sacar»).").arg(rec.elegida)
+              : rec.conForma ? qsTr("Arrastrá cada banca a donde está en la sala. La de la presidencia: tocala y después «A la presidencia».")
               : rec.distribucion === "hemiciclo"
                 ? qsTr("Tocá una banca y después el lugar vacío donde va, o arrastrala a donde está en la sala (aparece una grilla). Las filas son los arcos (la primera, la más cerca de la presidencia). La de la presidencia: elegila y tocá «PRESIDENCIA».")
                 : qsTr("Tocá una banca y después el lugar donde va. La de la presidencia: elegila y tocá «PRESIDENCIA».")
@@ -203,7 +215,7 @@ ColumnLayout {
     Flow {
         Layout.fillWidth: true
         spacing: 6
-        visible: rec.editando && ((rec.r.sin_lugar || []).length > 0 || rec.elegida !== "" || (rec.hayAMano && rec.distribucion === "hemiciclo"))
+        visible: rec.editando && ((rec.r.sin_lugar || []).length > 0 || rec.elegida !== "" || (rec.hayAMano && !rec.conForma && rec.distribucion === "hemiciclo"))
         Text { text: qsTr("Sin lugar:"); color: Theme.textDim; font.pixelSize: 12; visible: (rec.r.sin_lugar || []).length > 0 }
         Repeater {
             model: rec.r.sin_lugar || []
@@ -215,11 +227,11 @@ ColumnLayout {
         }
         GlassButton { compact: true; text: qsTr("A la presidencia"); visible: rec.elegida !== "" && !(rec.pres && rec.pres.banca === rec.elegida)
                       onClicked: rec.tocarPresidencia() }
-        GlassButton { compact: true; text: qsTr("A su arco"); visible: rec.distribucion === "hemiciclo" && rec.elegida !== "" && !!rec.lugarDe(rec.elegida) && rec.lugarDe(rec.elegida).x !== undefined
+        GlassButton { compact: true; text: qsTr("A su arco"); visible: !rec.conForma && rec.distribucion === "hemiciclo" && rec.elegida !== "" && !!rec.lugarDe(rec.elegida) && rec.lugarDe(rec.elegida).x !== undefined
                       onClicked: { rec.editar({posicion: {banca: rec.elegida, x: null}}); rec.elegida = "" } }
         GlassButton { compact: true; text: qsTr("Sacar"); visible: rec.elegida !== ""
                       onClicked: { rec.editar({mover: {banca: rec.elegida, fila: -1}}); rec.elegida = "" } }
-        GlassButton { compact: true; text: qsTr("Todas a su arco"); visible: rec.distribucion === "hemiciclo" && rec.hayAMano
+        GlassButton { compact: true; text: qsTr("Todas a su arco"); visible: !rec.conForma && rec.distribucion === "hemiciclo" && rec.hayAMano
                       onClicked: { rec.editar({posiciones_auto: true}); rec.elegida = "" } }
     }
 
@@ -327,7 +339,7 @@ ColumnLayout {
                        color: celda.i ? Theme.text : Theme.textFaint; font.pixelSize: 11 }
                 Item { Layout.fillHeight: true; visible: !celda.ancha }
                 Text { Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: 10
-                       visible: celda.ancha || (celda.height > 70 && !celda.chica)
+                       visible: rec.conTomas && (celda.ancha || (celda.height > 70 && !celda.chica))
                        // La toma es de la banca (también de una vacía).
                        text: celda.l && celda.l.toma ? "🎥 " + celda.l.toma.posicion : qsTr("sin toma")
                        color: celda.l && celda.l.toma ? Theme.textDim : Theme.amber }
@@ -449,11 +461,13 @@ ColumnLayout {
         readonly property real kFila: 1.32
         readonly property real arcos: Math.max(kCols, 1.4) + kFila * Math.max(0, rec.filas - 1)
         readonly property real cwAlto: rec.altoMaximo > 0 ? (rec.altoMaximo - 50) / (arcos + 0.45 + (rec.pres ? 0.9 : 0)) : 120
-        readonly property real cw: Math.max(rec.simple ? 42 : 52, Math.min(120, cwAlto, (width - 8) / (2 * (kCols + kFila * Math.max(0, rec.filas - 1)) + 1)))
+        readonly property real cwForma: Math.max(rec.simple ? 42 : 52, Math.min(120, (width - 8) / (2 * rec.medioAncho + 1.1),
+                                                                               rec.altoMaximo > 0 ? (rec.altoMaximo - 50) / (rec.fondo + 0.45 + (rec.pres ? 0.9 : 0)) : 120))
+        readonly property real cw: rec.conForma ? cwForma : Math.max(rec.simple ? 42 : 52, Math.min(120, cwAlto, (width - 8) / (2 * (kCols + kFila * Math.max(0, rec.filas - 1)) + 1)))
         readonly property real ch: cw * 0.9
         readonly property real r0: Math.max(cw * kCols, cw * 1.4)
         readonly property real paso: cw * kFila
-        readonly property real r1: r0 + paso * Math.max(0, rec.filas - 1)
+        readonly property real r1: rec.conForma ? cw * rec.fondo : r0 + paso * Math.max(0, rec.filas - 1)
         readonly property real cx: width / 2
         readonly property real cy: r1 + ch / 2 + 6
         readonly property real paso4: cw / 4 // la grilla de ubicar a mano: un cuarto de banca
@@ -490,7 +504,7 @@ ColumnLayout {
         }
         // Editando: los lugares vacíos de los arcos, para tocarlos.
         Repeater {
-            model: rec.editando && rec.distribucion === "hemiciclo" ? rec.filas * rec.columnas : 0
+            model: rec.editando && !rec.conForma && rec.distribucion === "hemiciclo" ? rec.filas * rec.columnas : 0
             delegate: Celda {
                 required property int index
                 fila: Math.floor(index / rec.columnas)

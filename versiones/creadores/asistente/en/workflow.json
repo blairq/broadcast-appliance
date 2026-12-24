@@ -196,10 +196,9 @@
           ],
           "pantalla": "Work",
           "que": "Open the game full screen and press each key. With a single monitor you cannot see the window: check the result in a one-minute recording. If the game runs as administrator on Windows, the keys may not arrive: open the program as administrator too, or use the phone. On a Mac, Command instead of Ctrl.",
-          "toca": "Ctrl+Shift+F1 to F4 change scene, F5 replays, F6 is the microphone, F7 the break, F8 marks, F9 covers and F10 shows. If any are missing, \"Set them\", under the buttons.",
+          "toca": "Ctrl+Shift+F1 to F4 change scene, F5 replays, F6 is the microphone, F7 the break, F8 marks, F9 covers and F10 shows. If any are missing, \"Set them\", under the buttons. To hear that a key worked, \"Play a sound when a key works\", in \"Prepare\", and choose the headphones.",
           "resultado": "Everything is run without letting go of the game.",
-          "comprueba": "Each button in the window says its key, and the recorded minute shows what each one did.",
-          "falta": "A sound in the headphones confirming that the key worked."
+          "comprueba": "Each button in the window says its key, and the recorded minute shows what each one did."
         },
         {
           "id": "botonera",
@@ -271,8 +270,8 @@
             "conductor"
           ],
           "pantalla": "Go live",
-          "que": "About 5 minutes before, start the signal with the \"Standby\" scene. The five-minute countdown starts when the scene goes on, and the microphones close by themselves until you start for real. If one stays open, the button turns yellow and says \"they hear you\".",
-          "toca": "\"Go live\", with \"Start with the scene “Standby”\" and \"With the microphones closed\" ticked, and \"Start the signal\".",
+          "que": "About 5 minutes before, start the signal with the \"Standby\" scene. The countdown starts by itself when you go out, with the minutes you used last time: you can change it, or type the time the show starts, and the microphones close by themselves until you start for real. If one stays open, the button turns yellow and says \"they hear you\".",
+          "toca": "\"Go live\", with \"Start with the scene “Standby”\" and \"With the microphones closed\" ticked, and \"Start the signal\". Change the countdown under the scenes: \"10 min\", or \"21:30\" and Enter.",
           "resultado": "The live event is open on every platform and people are arriving.",
           "comprueba": "\"Microphone\" says \"Closed\" and \"Where it goes out\" shows them all live. The phone shows the countdown, a few seconds late."
         }
@@ -339,7 +338,7 @@
           ],
           "pantalla": "Work",
           "que": "Open a vote and explain it out loud: what is being chosen and that you vote with the number. Twitch and YouTube add up, once per person on each platform. With a delay, closing waits by itself for the last votes. Opening another one keeps the result and replaces the previous vote.",
-          "toca": "\"The chat plays\", \"Vote\", the question, one option per line and \"Open the vote\". Then \"Close the vote\" and \"Finish and remove\".",
+          "toca": "\"The chat plays\", \"Vote\", the question, one option per line and \"Open the vote\". With \"Keep it off the web page\", it stays in the scene only. Then \"Close the vote\" and \"Finish and remove\".",
           "resultado": "People take part from wherever they watch and see the result in the scene and on the web page.",
           "comprueba": "The percentages move on screen as votes come in. If it says the scene does not have the graphic, switch to a game or conversation scene."
         },
@@ -387,10 +386,10 @@
             "conductor"
           ],
           "pantalla": "Work",
-          "que": "Move to the brand's topic, say it is advertising and tell what was agreed. When the topic ends, a moment with the whole mention is kept.",
+          "que": "Move to the brand's topic, say it is advertising and tell what was agreed. While the topic lasts, the scene shows \"Sponsored by\" with the brand's name. When the topic ends, a moment with the whole mention is kept.",
           "toca": "The brand's topic in \"Topics and goal\" and, at the end, the next topic or \"End this topic\".",
           "resultado": "The brand gets proof that it went out and when.",
-          "comprueba": "The moment is in the list with the brand's name on it."
+          "comprueba": "\"Sponsored by\" shows when the topic starts and goes when it ends. The moment is in the list with the brand's name on it."
         },
         {
           "id": "momentos",
@@ -615,8 +614,8 @@
             "conductor"
           ],
           "pantalla": "Finish",
-          "que": "Name the moments, remove the ones not worth it and make all the clips at once. Those that say \"Review\" contain something that was covered: watch them in the recording before accepting. Cutting again only redoes the ones that changed.",
-          "toca": "\"Moments and clips\", \"◂ 10 s\" or \"10 s ▸\" to lengthen one, and \"Make the vertical clips\".",
+          "que": "Name the moments, remove the ones not worth it and make all the clips at once. Those that say \"Review\" contain something that was covered: watch them right there before accepting. Cutting again only redoes the ones that changed.",
+          "toca": "\"Moments and clips\", \"Watch\" to view one and move its start or end, and \"Make the vertical clips\".",
           "resultado": "One vertical video per moment, with the camera on top and the game below.",
           "comprueba": "It says how many clips are ready and \"Open the clips folder\" shows them.",
           "falta": "Adding subtitles to the clip."
@@ -673,7 +672,7 @@
           ],
           "pantalla": "Finish",
           "que": "Upload one a day to TikTok, Reels and Shorts, with the link to the next live event. First watch each one in full: it must not show anything private. Send the brand its whole mention.",
-          "toca": "Drag each file from the folder to each network's page. The assistant can upload to YouTube, as private. For the brand, \"For the brand\" next to the moment.",
+          "toca": "Drag each file from the folder to each network's page. For YouTube, \"Watch\" and \"Upload to YouTube (private)\": check it there and publish it from YouTube's page. For the brand, \"Watch\" and \"For the brand\".",
           "resultado": "New people reaching the channel.",
           "comprueba": "Each published clip leads to the channel, and the brand confirmed it got theirs.",
           "falta": "Uploading the clips to TikTok and Reels from the program."

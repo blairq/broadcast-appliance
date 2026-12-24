@@ -12,7 +12,7 @@
       "titulo": "Qué muestra",
       "tipo": "texto",
       "porDefecto": "ahora",
-      "ayuda": "ahora, temas, tareas, decisiones o nada. Las tareas y las decisiones las ve también quien está de visita."
+      "ayuda": "ahora, temas, tareas, decisiones o nada. En OurMeet se elige en «Mostrar» o con la herramienta de la reunión (oficio, acción tablero), que además lo guarda."
     },
     {
       "clave": "lugar",
@@ -36,25 +36,11 @@
       "ayuda": "si: al cambiar el tema del programa cambia el tablero. no: queda el elegido acá."
     },
     {
-      "clave": "fondo",
-      "titulo": "Fondo a mano",
-      "tipo": "texto",
-      "porDefecto": "",
-      "ayuda": "Un color, como #14191b, en vez del fondo del tema. La letra se aclara o se oscurece sola."
-    },
-    {
-      "clave": "acento",
-      "titulo": "Acento a mano",
-      "tipo": "texto",
-      "porDefecto": "",
-      "ayuda": "Un color, como #0f5c63, en vez del acento del tema."
-    },
-    {
       "clave": "letra",
       "titulo": "Tamaño de letra",
       "tipo": "texto",
       "porDefecto": "normal",
-      "ayuda": "chica, normal o grande. Para quien mira en el teléfono, grande."
+      "ayuda": "chica, normal, grande o telefono (todo el ancho y pocos renglones, para quien mira en el teléfono)."
     },
     {
       "clave": "renglones",
@@ -62,6 +48,13 @@
       "tipo": "texto",
       "porDefecto": "6",
       "ayuda": "De 1 a 12; si hay más, dice cuántos quedaron afuera."
+    },
+    {
+      "clave": "tanda",
+      "titulo": "Qué tanda",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "Cuando no entran todas: 0 las primeras, 1 las que siguen, y así."
     },
     {
       "clave": "ahora",
@@ -96,12 +89,12 @@
     {
       "icono": "≣",
       "titulo": "Mostrar los temas",
-      "prompt": "Mostrá los temas de la reunión en el tablero (muestra: temas)."
+      "prompt": "Mostrá los temas de la reunión en el tablero (herramienta oficio, acción tablero, muestra: temas)."
     },
     {
       "icono": "✓",
       "titulo": "Repasar quién hace qué",
-      "prompt": "Antes de cerrar, mostrá en el tablero quién hace qué (muestra: tareas), y decime si a alguna tarea le falta quién o para cuándo."
+      "prompt": "Antes de cerrar, mostrá en el tablero quién hace qué (herramienta oficio, acción tablero, muestra: tareas), y decime si a alguna tarea le falta quién o para cuándo."
     }
   ]
 }

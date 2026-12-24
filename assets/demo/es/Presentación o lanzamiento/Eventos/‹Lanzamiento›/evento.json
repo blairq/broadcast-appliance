@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b355-g",
+   "id": "b359-g",
    "nombre": "Espera",
    "nota": "",
    "cues": [
     {
-     "id": "c354-g",
+     "id": "c358-g",
      "tipo": "escena",
      "texto": "Al aire: Espera",
      "datos": {
@@ -25,12 +25,12 @@
    ]
   },
   {
-   "id": "b360-g",
+   "id": "b364-g",
    "nombre": "Apertura",
    "nota": "",
    "cues": [
     {
-     "id": "c356-g",
+     "id": "c360-g",
      "tipo": "nota",
      "texto": "Video de apertura (cargalo en Medios)",
      "datos": {},
@@ -38,7 +38,7 @@
      "automatico": false
     },
     {
-     "id": "c357-g",
+     "id": "c361-g",
      "tipo": "escena",
      "texto": "Al aire: Escenario",
      "datos": {
@@ -48,7 +48,7 @@
      "automatico": false
     },
     {
-     "id": "c358-g",
+     "id": "c362-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Presentador›",
      "datos": {
@@ -65,7 +65,7 @@
      "automatico": false
     },
     {
-     "id": "c359-g",
+     "id": "c363-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: la apertura",
      "datos": {
@@ -78,12 +78,12 @@
    ]
   },
   {
-   "id": "b363-g",
+   "id": "b367-g",
    "nombre": "Presentación",
    "nota": "",
    "cues": [
     {
-     "id": "c361-g",
+     "id": "c365-g",
      "tipo": "escena",
      "texto": "Al aire: Presentación",
      "datos": {
@@ -93,7 +93,7 @@
      "automatico": false
     },
     {
-     "id": "c362-g",
+     "id": "c366-g",
      "tipo": "nota",
      "texto": "‹Lo que se lanza›",
      "datos": {},
@@ -103,12 +103,12 @@
    ]
   },
   {
-   "id": "b365-g",
+   "id": "b369-g",
    "nombre": "Preguntas de la prensa",
    "nota": "",
    "cues": [
     {
-     "id": "c364-g",
+     "id": "c368-g",
      "tipo": "nota",
      "texto": "Preguntas",
      "datos": {},
@@ -118,12 +118,12 @@
    ]
   },
   {
-   "id": "b371-g",
+   "id": "b375-g",
    "nombre": "Cierre",
    "nota": "",
    "cues": [
     {
-     "id": "c366-g",
+     "id": "c370-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -133,7 +133,7 @@
      "automatico": false
     },
     {
-     "id": "c367-g",
+     "id": "c371-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: el cierre",
      "datos": {
@@ -144,7 +144,7 @@
      "automatico": false
     },
     {
-     "id": "c368-g",
+     "id": "c372-g",
      "tipo": "nota",
      "texto": "Agradecimientos y cierre",
      "datos": {},
@@ -152,7 +152,7 @@
      "automatico": false
     },
     {
-     "id": "c369-g",
+     "id": "c373-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {
@@ -162,7 +162,7 @@
      "automatico": false
     },
     {
-     "id": "c370-g",
+     "id": "c374-g",
      "tipo": "grafico",
      "texto": "Placa de cierre: dónde ver la grabación",
      "datos": {
