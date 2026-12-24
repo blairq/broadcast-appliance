@@ -562,7 +562,7 @@
           "pantalla": "Trabajo",
           "cuando": "Visita una escuela, o alguien del público pide no salir.",
           "que": "Preguntar al docente o a quien acompaña qué personas no pueden salir. Lo más seguro es usar las cámaras que toman solo las bancas. Si el público igual entra en cuadro, tapar las caras: antes de salir en vivo, para no cortar después, y dejando sin tapar las cámaras que toman solo a quienes sesionan.",
-          "toca": "La escena que muestra solo las bancas o la presidencia. Para tapar, «Integrantes», «Las caras del público»: «Tapar las caras en la transmisión» y, en «Cámaras que no se tapan», las de las bancas. También está en «Salir en vivo».",
+          "toca": "La escena que muestra solo las bancas o la presidencia. Para tapar, «Preparar», «Las caras del público»: «Tapar las caras en la transmisión» y, en «Cámaras que no se tapan», las de las bancas. También está en «Salir en vivo».",
           "resultado": "Quien no quiere, o no puede, no sale en la transmisión. La grabación queda sin tapar, salvo que se prenda «Taparlas también en la grabación».",
           "comprueba": "En «Así se ve afuera», las caras del público están tapadas y las de quienes sesionan se ven. No es infalible: se le puede escapar una cara lejana, de costado o cortada por el borde. Repetirlo en cada cambio de escena."
         },

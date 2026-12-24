@@ -562,7 +562,7 @@
           "pantalla": "Work",
           "cuando": "A school visits, or someone in the public asks not to be shown.",
           "que": "Ask the teacher or whoever is with them who must not appear. The safest way is to use the cameras that show only the seats. If the public still gets in the picture, cover the faces: before going live, so the stream is not cut later, and leaving uncovered the cameras that show only the members.",
-          "toca": "The scene that shows only the seats or the chair. To cover, \"Members\", \"Faces in the public\": \"Cover the faces in the stream\" and, under \"Cameras that stay uncovered\", the ones on the seats. It is also in \"Go live\".",
+          "toca": "The scene that shows only the seats or the chair. To cover, \"Prepare\", \"Faces in the public\": \"Cover the faces in the stream\" and, under \"Cameras that stay uncovered\", the ones on the seats. It is also in \"Go live\".",
           "resultado": "Whoever does not want to, or cannot, stays out of the stream. The recording is not covered, unless \"Cover them in the recording too\" is on.",
           "comprueba": "In \"This is what viewers see\", the faces in the public are covered and the members can be seen. It is not infallible: it may miss a face that is far away, sideways or cut by the edge. Check again at every scene change."
         },

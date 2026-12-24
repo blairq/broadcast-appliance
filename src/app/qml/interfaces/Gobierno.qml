@@ -100,13 +100,13 @@ Guiada {
           ayuda: qsTr("Creá la sesión, la audiencia o el acto desde una plantilla, y sumá los documentos de cada expediente."),
           piezas: [
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Sesiones y actos"), ancho: 1 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Expedientes"), ancho: 1 } ] ] },
+              { que: "control:PanelDocumentos", titulo: qsTr("Expedientes"), ancho: 1 } ],
+            { que: "trabajo:Rostros", titulo: qsTr("Las caras del público"), ancho: 1 } ] },
         { titulo: qsTr("Integrantes"),
           ayuda: qsTr("Quién ocupa cada banca, cuántos hacen falta para sesionar y con qué mayoría se aprueba. Se carga una vez y queda."),
           piezas: [
             { que: "control:PanelIntegrantes", titulo: qsTr("Integrantes, bancas y mayorías"), ancho: 5 },
             [ { que: "control:PanelSubtitulosSesion", titulo: qsTr("Subtítulos"), ancho: 2, alto: 3 },
-              { que: "trabajo:Rostros", titulo: qsTr("Las caras del público"), ancho: 2, alto: 3 },
               { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 2, alto: 2 } ] ] },
         { titulo: qsTr("Orden del día"),
           ayuda: qsTr("Pegá los puntos a tratar. El que está en tratamiento sale en los rótulos, en la página y en el acta."),
