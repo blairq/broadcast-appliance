@@ -13,7 +13,10 @@ Bloque {
     readonly property var pasados: ((Studio.oficio.vista.privado || {}).filas || []).filter(f => f.paso).map(f => f.dia)
     readonly property var orden: todos.slice().sort((a, b) => a.dia.localeCompare(b.dia) || listo(a) - listo(b) || a.hora.localeCompare(b.hora))
     readonly property string hoy: Qt.formatDate(new Date(Reloj.ahora), "yyyy-MM-dd")
-    function diaLargo(dia) { return dia === hoy ? qsTr("Hoy") : new Date(dia + "T12:00:00").toLocaleDateString(Qt.locale(), qsTr("dddd d 'de' MMMM")) }
+    function diaLargo(dia) {
+        const d = dia === hoy ? qsTr("Hoy") : new Date(dia + "T12:00:00").toLocaleDateString(Qt.locale(), qsTr("dddd d 'de' MMMM"))
+        return d.charAt(0).toUpperCase() + d.slice(1)
+    }
     readonly property int faltan: todos.filter(c => !listo(c)).length
     readonly property var laminas: [ { v: "falta", t: qsTr("Faltan") }, { v: "recibida", t: qsTr("Llegaron") }, { v: "probada", t: qsTr("Probadas") }, { v: "sin", t: qsTr("No usa") } ]
     dato: todos.length === 0 ? "" : faltan > 0 ? qsTr("Falta revisar a %n", "", faltan) : qsTr("Todos listos")
@@ -37,7 +40,7 @@ Bloque {
           Text {
               visible: fila.abreDia
               text: raiz.diaLargo(fila.modelData.dia)
-              color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 17; weight: Font.Bold; capitalization: Font.Capitalize }
+              color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 17; weight: Font.Bold }
           }
           Rectangle {
             id: uno

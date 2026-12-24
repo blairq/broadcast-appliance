@@ -41,6 +41,7 @@ struct Momento {
 /// El programa para la imagen, de lo que devuelve `calcular`: {programa, ahora}, los valores de los dos
 /// gráficos del plugin «cartelera». null si no queda nada por mostrar.
 nlohmann::json enPantalla(const nlohmann::json& calculado);
+nlohmann::json auspiciantesEnPantalla(const nlohmann::json& calculado);
 
 /// Los cargos de un panel, uno por persona y en su orden, separados por punto y coma.
 std::vector<std::string> cargosDe(const nlohmann::json& charla);

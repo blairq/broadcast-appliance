@@ -36,7 +36,13 @@ When an event has remote speakers, slides and an audience that asks, someone end
 | **Webinar** | Online, with registration |
 | **Launch** | Video, announcement and press |
 
-Six steps take you from the presentations to the recording: prepare, promote, speakers, live, questions, finish.
+Six steps take you from the presentations to the recording: prepare, promote, speakers, check-in, questions, finish.
+
+- **Paste the spreadsheet and you have the programme.** By day and by room. If something runs late, the times correct
+  themselves on the page, on the speaker clock and on screen.
+- **The door, from a phone.** Find each person by name and see how many places are left.
+- **Badges and certificates as PDF.** For the list, for the speakers and for those who watched remotely.
+- **One video per talk.** Separated from the recording of the day, with the chapters ready for YouTube.
 
 Four themes change the whole look with one click: Stage, Auditorium, Neon and Paper.
 

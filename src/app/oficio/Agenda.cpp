@@ -622,6 +622,19 @@ json calcular(const json& datos, const Momento& m) {
     return d;
 }
 
+/// Los auspiciantes a pantalla entera: los logos que ya están y el nombre de los que no lo mandaron.
+json auspiciantesEnPantalla(const json& d) {
+    const json& como = d["pantalla"];
+    std::string logos, nombres;
+    for (const json& a : d["auspiciantes"]) {
+        if (!texto(a, "logo").empty() && !texto(como, "carpetaLogos").empty()) logos += texto(como, "carpetaLogos") + "/" + texto(a, "logo") + "\n";
+        else nombres += texto(a, "nombre") + "\n";
+    }
+    return {{"titulo", traducir("oficio", "Con el apoyo de")}, {"logos", logos}, {"nombres", nombres},
+            {"tema", texto(como, "tema").empty() ? texto(como, "temaVentana") : texto(como, "tema")},
+            {"destacado", texto(como, "destacado")}, {"fondo", texto(como, "fondo")}};
+}
+
 json enPantalla(const json& d) {
     const json& como = d["pantalla"];
     const json* fila = d["enCurso"].is_object() ? &d["enCurso"] : nullptr;
@@ -1086,6 +1099,7 @@ json rotulos(const json& v) {
     json r = nombreEnPantalla(v);
     if (const json p = ag::enPantalla(v["privado"]); p.is_object())
         for (const char* k : {"programa", "ahora"}) r.push_back({{"grafico", std::string("plugin-cartelera-") + k}, {"valores", p[k]}});
+    if (!v["privado"]["auspiciantes"].empty()) r.push_back({{"grafico", "plugin-cartelera-auspiciantes"}, {"valores", ag::auspiciantesEnPantalla(v["privado"])}});
     return r;
 }
 

@@ -67,13 +67,33 @@ Guiada {
         if (silenciados.length > 0) silenciar(false)
         else if (mudo) Studio.notify(qsTr("El sonido está cerrado: abrilo en la agenda."), "warn")
     }
-    function empezarLa(c) {
-        const pdf = c.documento && Studio.pdfEscena && Array.from(Studio.pdfEscena.documentos).some(d => d.id === c.documento)
-        if (!hacer("empezar", { id: c.id }) || !sale(c)) return
+    function empezarLa(c) { hacer("empezar", { id: c.id }) }
+    /// Deshace un «empezar» o un «terminar» tocado por error.
+    function volverLa(c) { hacer("volver", { id: c.id }) }
+
+    /// La que está en curso en la sala que se transmite, como la dejó la última vez que se miró. Se mira la
+    /// agenda y no el botón: la charla también se empieza desde el teléfono del moderador o el asistente.
+    property var acompanada: null
+    function acompanar() {
+        const id = agenda.enCurso ? agenda.enCurso.actual || "" : ""
+        const antes = acompanada
+        if (id === antes) return
+        acompanada = id
+        if (antes === null) return // recién abierto: la imagen queda como estaba
+        const c = id ? charla(id) : null
+        if (c) return alEmpezar(c)
+        // Una pausa empezada por error se deshizo: vuelve lo que tapaba.
+        const p = charla(antes)
+        if (p && p.tipo === "pausa" && p.estado === "pendiente" && enVivo) salirDeLaPausa()
+    }
+    function alEmpezar(c) {
         // Sus láminas, desde la primera.
-        if (pdf && Studio.pdfEscena.fuentes.length > 0) Studio.pdfEscena.elegir("", c.documento, 1)
-        else if (pdf) Studio.notify(qsTr("Sus láminas no se ven: falta una escena que las muestre. Creala en «Láminas»."), "warn")
-        if (!Studio.aire.transmitiendo) return
+        const pe = Studio.pdfEscena
+        if (c.documento && pe && Array.from(pe.documentos).some(d => d.id === c.documento)) {
+            if (pe.fuentes.length === 0) Studio.notify(qsTr("Sus láminas no se ven: falta una escena que las muestre. Creala en «Láminas»."), "warn")
+            else if (pe.fuentes[0].documento !== c.documento) pe.elegir("", c.documento, 1)
+        }
+        if (!enVivo) return
         if (c.tipo !== "pausa") {
             salirDeLaPausa()
             if (!c.publicarVideo && c.quien !== "") Studio.notify(qsTr("%1 no tiene permiso de video y está saliendo en vivo. En la agenda podés poner la placa.").arg(c.quien), "warn")
@@ -89,10 +109,6 @@ Guiada {
         }
         Studio.notify(qsTr("En la pausa no sale ni la imagen ni el sonido. Vuelven al empezar la charla."), "ok")
     }
-    /// Deshace un «empezar» o un «terminar» tocado por error, con lo que haya cambiado en la imagen.
-    function volverLa(c) {
-        if (hacer("volver", { id: c.id }) && c.tipo === "pausa" && c.estado === "actual" && sale(c) && Studio.aire.transmitiendo) salirDeLaPausa()
-    }
 
     // La cartelera (plugins/cartelera) toma el tema de la ventana, salvo que se le elija uno; y con el nombre
     // del proyecto y la carpeta de la página, los papeles y los logos no se cargan dos veces.
@@ -105,7 +121,7 @@ Guiada {
         if ((agenda.papeles || {}).proyecto !== proyecto) hacer("papeles", { proyecto: proyecto, sinDeshacer: true })
     }
     onTemaChanged: avisar()
-    onAgendaChanged: avisar()
+    onAgendaChanged: { avisar(); acompanar() }
     onCarpetaLogosChanged: avisar()
 
     // --- Los auspiciantes -----------------------------------------------------------------------------
@@ -118,7 +134,7 @@ Guiada {
     onEscenaVistaChanged: contarLogos()
     onEscenasConLogoChanged: contarLogos()
     onEnVivoChanged: if (!enVivo && cuentan) hacer("auspicio_corte", { sinDeshacer: true })
-    Component.onCompleted: if (!enVivo && cuentan) hacer("auspicio_corte", { alAbrir: true, sinDeshacer: true })
+    Component.onCompleted: if (!Studio.aire.transmitiendo && cuentan) hacer("auspicio_corte", { alAbrir: true, sinDeshacer: true })
     Timer { interval: 60000; repeat: true; running: ventana.cuentan; onTriggered: ventana.contarLogos() }
 
     /// Empezar la que sigue o terminar la que está. Terminar se pregunta siempre: la barra espaciadora y las
@@ -146,7 +162,8 @@ Guiada {
                      confirmar: sigue.inicioMs - Reloj.ahora > 15 * 60000 ? qsTr("«%1» está anunciada a las %2. ¿Empezarla ahora?").arg(sigue.titulo).arg(sigue.hora) + donde
                                 : !sale(sigue) ? qsTr("¿Empezar «%1»? No es la sala que se transmite.").arg(sigue.titulo) + donde : "",
                      hace: () => unaVez(() => empezarLa(sigue)) }
-        // Sin programa cargado (un webinar de una sola persona), el guion.
+        if (!conGuion) return { texto: qsTr("Cargar el programa"), icono: "→", activo: true, confirmar: "", hace: () => { paso = 0; preparando = true } }
+        // Sin programa cargado y con guion, el guion.
         return { texto: conGuion && !enMarcha ? qsTr("Empezar el evento") : qsTr("Siguiente"), icono: "→", activo: true, confirmar: "", hace: () => avanzar() }
     }
     /// «Nombre, día 2, jueves 15 de mayo»: con dos días, dos vivos con el mismo título se confunden.
@@ -159,7 +176,7 @@ Guiada {
     }
     transmision: ({
         titulo: tituloDelVivo,
-        espera: qsTr("Ya empezamos"), conEspera: true, grabar: true
+        espera: qsTr("Ya empezamos"), conEspera: true, grabar: true, calla: true
     })
     inicio: ({
         arte: "Conferencias", ancha: false, letra: "Sora-Bold", texto: "Sora",

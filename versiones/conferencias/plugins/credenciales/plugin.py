@@ -13,19 +13,25 @@ import papeles
 plugin = ba.Plugin()
 _trabajando = threading.Lock()
 TEXTOS = {
-    "titulo": "Certificado de asistencia",
-    "texto": "asistió a",
-    "textoOrador": "participó con una charla en",
-    "todos": "Todos los certificados", "carpeta": "Certificados", "archivo": "Credenciales",
-    "papeles": {"orador": "Ponente", "panelista": "Panelista", "prensa": "Prensa", "staff": "Organización", "publico": ""},
+    "es": {"titulo": "Certificado de asistencia", "texto": "asistió a", "textoDistancia": "asistió a distancia a", "textoOrador": "participó con una charla en",
+           "todos": "Todos los certificados", "carpeta": "Certificados", "archivo": "Credenciales", "de_a": "{} a {}",
+           "papeles": {"orador": "Ponente", "panelista": "Panelista", "prensa": "Prensa", "staff": "Organización", "publico": ""}},
+    "en": {"titulo": "Certificate of attendance", "texto": "attended", "textoDistancia": "attended online", "textoOrador": "gave a talk at",
+           "todos": "All certificates", "carpeta": "Certificates", "archivo": "Badges", "de_a": "{} to {}",
+           "papeles": {"orador": "Speaker", "panelista": "Panellist", "prensa": "Press", "staff": "Staff", "publico": ""}},
 }
+MESES = {"es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(),
+         "en": "January February March April May June July August September October November December".split()}
 CAMPOS = {"pedido": {"type": "number", "description": "lo repite en `trabajo`, para saber de cuál es"},
-          "evento": {"type": "string"}, "logo": {"type": "string", "description": "un archivo PNG o JPG de esta computadora"},
-          "color": {"type": "string", "description": "como #243170"}, "textos": {"type": "object", "description": "para cambiar titulo, texto y textoOrador (lo que va entre el nombre y el evento) o papeles"}}
+          "idioma": {"type": "string", "enum": ["es", "en"], "description": "de los textos de fábrica"},
+          "evento": {"type": "string", "description": "sin esto, el que está cargado en la agenda"},
+          "logo": {"type": "string", "description": "un archivo PNG o JPG de esta computadora"},
+          "color": {"type": "string", "description": "como #243170"}, "hoja": {"type": "string", "enum": ["a4", "carta"]},
+          "textos": {"type": "object", "description": "para cambiar titulo, texto, textoDistancia y textoOrador (lo que va entre el nombre y el evento) o papeles"}}
 
 
 class Falta(Exception):
-    """Un motivo que la ventana sabe decir en su idioma: nadie, nadie_entro, letras."""
+    """Un motivo que la ventana sabe decir en su idioma: nadie, nadie_entro, letras, sin_evento."""
 
 
 def pedir_personas() -> tuple:
@@ -37,29 +43,87 @@ def pedir_personas() -> tuple:
     return r["gente"], evento if r.get("evento") and evento.is_dir() else proyecto / "Exportado"
 
 
+def la_agenda() -> dict:
+    """Lo privado de la agenda: `papeles` (evento, firma…) y `charlas`. Sin oficio, vacía."""
+    try:
+        r = plugin.llamar("oficio", {"accion": "ver"})
+    except Exception as e:  # noqa: BLE001 — con otra versión del programa no hay agenda y se sigue
+        plugin.log(repr(e))
+        return {}
+    return ((r.get("vista") or r).get("privado") or {}) if isinstance(r, dict) else {}
+
+
+def oradores(agenda: dict, gente: list) -> list:
+    """Los del programa. Con su ficha de la lista si están anotados; si no, `id` es su nombre."""
+    ya = {papeles.unido(p.get("nombre")).casefold(): p for p in gente}
+    nombres = [papeles.unido(n) for c in agenda.get("charlas") or [] if c.get("tipo") != "pausa" and c.get("estado") != "cancelada" for n in c.get("nombres") or []]
+    return [{"papel": "orador", **{k: v for k, v in ya.get(n.casefold(), {"id": n, "nombre": n}).items() if k != "papel"}} for n in dict.fromkeys(nombres)]
+
+
+def elegidos(cual: str, quienes, gente: list, agenda: dict) -> list:
+    """`quienes`: «todos», grupos (entraron, distancia, oradores) o una lista de ids."""
+    if isinstance(quienes, str):
+        quienes = [quienes]
+    quienes = quienes or (["todos"] if cual == "credenciales" else ["entraron"])
+    salen = {}
+    # El orador va primero: si además entró por la puerta, su certificado dice que dio una charla.
+    if "oradores" in quienes:
+        salen.update((p["id"], p) for p in oradores(agenda, gente))
+    for p in gente:
+        remoto = p.get("canal") == "online"
+        if ("todos" in quienes or p.get("id") in quienes or ("distancia" in quienes and remoto)
+                or ("entraron" in quienes and not remoto and p.get("estado") in ("llego", "se_fue"))):
+            salen.setdefault(p.get("id"), p)
+    return list(salen.values())
+
+
+def fecha_de(agenda: dict, idioma: str) -> str:
+    dias = sorted({str(c.get("dia") or "") for c in agenda.get("charlas") or []} - {""})
+    if not dias:
+        return ""
+
+    def largo(dia):
+        a, m, d = (int(x) for x in dia.split("-"))
+        return f"{d} de {MESES['es'][m - 1]} de {a}" if idioma == "es" else f"{d} {MESES['en'][m - 1]} {a}"
+    return largo(dias[0]) if len(dias) == 1 else TEXTOS[idioma]["de_a"].format(largo(dias[0]), largo(dias[-1]))
+
+
 def armar(cual: str, args: dict, contar) -> dict:
-    textos = {**TEXTOS, **(args.get("textos") or {})}
+    idioma = args.get("idioma") if args.get("idioma") in TEXTOS else "es"
+    textos = {**TEXTOS[idioma], **(args.get("textos") or {})}
+    agenda = la_agenda()
+    dichos = agenda.get("papeles") or {}
+
+    def dato(clave):  # lo que se pasó o, si no, lo cargado en la ventana
+        return papeles.unido(args.get(clave) or dichos.get(clave))
+    evento = dato("evento") or papeles.unido(dichos.get("proyecto"))
+    if not evento:
+        raise Falta("sin_evento")
     gente, carpeta = pedir_personas()
-    if cual == "certificados":
-        gente = [p for p in gente if p.get("estado") in ("llego", "se_fue")]
-    gente = papeles.ordenadas(gente)
+    gente = papeles.ordenadas(elegidos(cual, args.get("quienes"), gente, agenda))
     if not gente:
         raise Falta("nadie_entro" if cual == "certificados" else "nadie")
-    fuera = [p["nombre"] for p in gente if not papeles.se_puede(p)]
+    # Afuera del plugin van los números de cada uno y no los nombres: esto lo lee el asistente.
+    fuera = [p["id"] for p in gente if not papeles.se_puede(p)]
     gente = [p for p in gente if papeles.se_puede(p)]
     if not gente:
         raise Falta("letras")
     carpeta.mkdir(parents=True, exist_ok=True)
-    logo = str(args.get("logo") or "")
-    logo = logo if logo and Path(logo).is_file() else ""
-    evento, color = str(args.get("evento") or ""), args.get("color")
+    pedido = str(args.get("logo") or dichos.get("logo") or "")
+    logo = pedido if pedido and Path(pedido).is_file() else ""
+    color, hoja = args.get("color"), dato("hoja") or "a4"
+    sale = {"hechos": len(gente), "total": len(gente), "fuera": fuera, "sinLogo": bool(pedido) and not logo}
     if cual == "credenciales":
-        papeles.credenciales(carpeta / (papeles.nombre_de_archivo(textos["archivo"]) + ".pdf"), gente, evento, textos["papeles"], color, logo)
+        ids = args.get("quienes") if isinstance(args.get("quienes"), list) else None
+        # Las de unos pocos no pisan el archivo con las de todos.
+        nombre = textos["archivo"] if not ids or "todos" in ids else f"{textos['archivo']}, {gente[0]['nombre']}" if len(gente) == 1 else f"{textos['archivo']} (+{len(gente)})"
+        r = papeles.credenciales(carpeta / (papeles.nombre_de_archivo(nombre) + ".pdf"), gente, evento, textos["papeles"], color, logo, dato("medida") or "mediana", hoja)
+        sale.update(chicos=len(r["chicos"]), hechas=[p["id"] for p in gente])
     else:
         carpeta = carpeta / papeles.nombre_de_archivo(textos["carpeta"])
-        datos = {**textos, "evento": evento, "color": color, "logo": logo, **{k: str(args.get(k) or "") for k in ("fecha", "firma", "cargo")}}
-        papeles.certificados(carpeta, gente, datos, textos["todos"], lambda n: contar(n, len(gente)))
-    return {"hechos": len(gente), "total": len(gente), "carpeta": str(carpeta), "fuera": fuera}
+        datos = {**textos, "evento": evento, "color": color, "logo": logo, **{k: dato(k) for k in ("firma", "cargo", "detalle")}, "fecha": dato("fecha") or fecha_de(agenda, idioma)}
+        papeles.certificados(carpeta, gente, datos, textos["todos"], lambda n: contar(n, len(gente)), hoja)
+    return {**sale, "carpeta": str(carpeta)}
 
 
 def trabajar(cual: str, args: dict) -> dict:
@@ -81,16 +145,18 @@ def trabajar(cual: str, args: dict) -> dict:
             _trabajando.release()
 
     threading.Thread(target=hacer, daemon=True).start()
-    return {"empezo": True, "como_va": "el valor `trabajo` de plugin_panel: estado, hechos, total, carpeta y los nombres que quedaron afuera"}
+    return {"empezo": True, "como_va": "el valor `trabajo` de plugin_panel: estado, hechos, total, carpeta y `fuera` (los id de padron_ver de quienes no se pudieron hacer)"}
 
 
-@plugin.control("credenciales", "Arma un PDF con una credencial por persona de la lista, ocho por hoja A4.", CAMPOS)
+@plugin.control("credenciales", "Arma un PDF con una credencial por persona de la lista, varias por hoja y con marcas de corte.",
+                {**CAMPOS, "quienes": {"description": "«todos» o una lista de id de padron_ver"}, "medida": {"type": "string", "enum": list(papeles.MEDIDAS)}})
 def credenciales(args):
     return trabajar("credenciales", args)
 
 
-@plugin.control("certificados", "Arma un certificado en PDF para cada persona que entró, y uno con todos para imprimir. No los envía.",
-                {**CAMPOS, "fecha": {"type": "string"}, "firma": {"type": "string", "description": "quién firma"}, "cargo": {"type": "string"}})
+@plugin.control("certificados", "Arma un certificado en PDF por persona, y uno con todos para imprimir. No los envía.",
+                {**CAMPOS, "quienes": {"type": "array", "items": {"type": "string"}, "description": "entraron (de fábrica), distancia, oradores (los del programa), o id de padron_ver"},
+                 "detalle": {"type": "string", "description": "un renglón más: horas o modalidad"}, "fecha": {"type": "string"}, "firma": {"type": "string", "description": "quién firma"}, "cargo": {"type": "string"}})
 def certificados(args):
     return trabajar("certificados", args)
 

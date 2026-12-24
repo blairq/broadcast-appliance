@@ -6,6 +6,7 @@ Item {
     readonly property var d: ({}) /*DATOS*/
     readonly property var c: d.colores
     property bool sinEntrada: false
+    readonly property string letra: Qt.fontFamilies().includes("Sora") ? "Sora" : "Noto Sans"
     width: 1700; height: 190
 
     Rectangle {
@@ -27,7 +28,7 @@ Item {
                            color: parte.index === 0 ? raiz.c.sobreAcento : raiz.c.tinta; font { family: "Noto Sans"; pixelSize: 24; weight: Font.DemiBold } }
                 }
                 Text { y: 72; width: parent.width; elide: Text.ElideRight; text: parte.modelData.titulo; textFormat: Text.PlainText; renderType: Text.QtRendering
-                       color: raiz.c.tinta; font { family: "Noto Sans"; pixelSize: 38; weight: Font.DemiBold } }
+                       color: raiz.c.tinta; font { family: raiz.letra; pixelSize: 38; weight: Font.DemiBold } }
                 Text { y: 126; width: parent.width; elide: Text.ElideRight; text: parte.modelData.quien; textFormat: Text.PlainText; renderType: Text.QtRendering
                        color: raiz.c.tenue; font { family: "Noto Sans"; pixelSize: 27 } }
             }

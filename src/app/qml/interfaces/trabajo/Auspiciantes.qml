@@ -39,7 +39,9 @@ Bloque {
             GlassButton { visible: !uno.modelData.escena; compact: true; active: uno.modelData.desdeMs > 0; activeColor: Theme.live
                           text: active ? qsTr("Se está viendo") : qsTr("Entró en pantalla")
                           onClicked: raiz.hacer("auspicio", { id: uno.modelData.id }) }
-            GlassButton { compact: true; icon: "✕"; Accessible.name: qsTr("Quitar"); onClicked: raiz.hacer("auspiciante_quitar", { id: uno.modelData.id }) }
+            GlassButton { compact: true; icon: "✕"; Accessible.name: qsTr("Quitar"); 
+                          onClicked: ApplicationWindow.window.confirm({ title: qsTr("¿Quitar a %1?").arg(uno.modelData.nombre), text: qsTr("Se pierde su cuenta y deja de verse en la página."),
+                                                                        accept: qsTr("Quitar"), reject: qsTr("Dejarlo"), action: () => raiz.hacer("auspiciante_quitar", { id: uno.modelData.id }) }) }
         }
     }
     RowLayout {
@@ -55,7 +57,7 @@ Bloque {
             onAccepted: sumar.clicked()
         }
         GlassButton { id: sumar; text: qsTr("Sumar"); enabled: nombre.text.trim() !== ""
-                      onClicked: if (enabled && raiz.hacer("auspiciante", { nombre: nombre.text.trim() })) nombre.clear() }
+                      onClicked: if (enabled && raiz.hacer("auspiciante", { nombre: nombre.text.trim(), escena: raiz.escenas.includes(qsTr("Auspiciantes")) ? qsTr("Auspiciantes") : "" })) nombre.clear() }
     }
     // Los datos de cada uno: la página, el logo y la escena donde se ve.
     readonly property var webVm: Studio.evento.webVm
@@ -134,7 +136,7 @@ Bloque {
                 Text {
                     visible: !!datos.modelData.escena
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: raiz.escenas.includes(datos.modelData.escena) ? qsTr("Se cuenta solo cuando esa escena sale al aire o se graba.")
+                    text: raiz.escenas.includes(datos.modelData.escena) ? qsTr("Se cuenta solo cuando esa escena sale en vivo.")
                                                                         : qsTr("Esa escena ya no está: elegí otra o no se va a contar.")
                     color: raiz.escenas.includes(datos.modelData.escena) ? Theme.textDim : Theme.warn; font { family: Theme.font; pixelSize: 13 }
                 }
@@ -143,6 +145,14 @@ Bloque {
     }
     Text { visible: raiz.conDatos && !(raiz.webVm.web || {}).hay; Layout.fillWidth: true; wrapMode: Text.WordWrap
            text: qsTr("Para poner los logos, primero generá la página del evento."); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+    GlassButton {
+        visible: raiz.lista.some(a => a.veces > 0)
+        compact: true; text: qsTr("Poner todo en cero")
+        onClicked: ApplicationWindow.window.confirm({ title: qsTr("¿Poner la cuenta en cero?"), text: qsTr("Se borra lo contado hasta ahora, por ejemplo en la prueba. Si te sirve, guardala antes."),
+                                                      accept: qsTr("Poner en cero"), reject: qsTr("Cancelar"), action: () => raiz.hacer("auspicio_cero", {}) })
+    }
+    Text { visible: raiz.lista.length > 0 && !Studio.aire.transmitiendo; Layout.fillWidth: true; wrapMode: Text.WordWrap
+           text: qsTr("Solo se cuenta mientras se transmite."); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
     GlassButton { visible: raiz.lista.length > 0; compact: true; text: raiz.conDatos ? qsTr("Cerrar sus datos") : qsTr("Logo, enlace y escena"); onClicked: raiz.conDatos = !raiz.conDatos }
     GlassButton {
         visible: raiz.lista.length > 0

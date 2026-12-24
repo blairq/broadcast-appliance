@@ -43,5 +43,23 @@ Bloque {
             }
         }
     }
+    // El teléfono de quien cuida el tiempo en la sala: empieza y termina las charlas y le escribe al orador.
+    readonly property var piden: Studio.controlWeb ? Array.from(Studio.controlWeb.solicitudes).filter(s => s.perfil === "oficio") : []
+    Connections {
+        target: Studio.control
+        ignoreUnknownSignals: true
+        function onPaginaEmparejada(r) {
+            if (r.pagina !== "moderador" || !raiz.visible) return
+            if (r.url) Studio.mostrarQr(r.url, qsTr("La agenda en el teléfono del moderador"), "", "verde")
+            else Studio.notify(r.error || qsTr("No se pudo armar el código"), "error")
+        }
+    }
+    GlassButton { visible: raiz.salas.length > 0; text: qsTr("Teléfono para el moderador")
+                  onClicked: Studio.control.emparejarPaginaUi("moderador", qsTr("Teléfono del moderador"), false, "oficio") }
+    SolicitudesPendientes {
+        Layout.fillWidth: true
+        solicitudes: raiz.piden
+        onResolver: (id, aprobar) => Studio.controlWeb.aprobarUi(id, aprobar, "")
+    }
     Item { Layout.fillHeight: true } // lo que sobra, abajo
 }
