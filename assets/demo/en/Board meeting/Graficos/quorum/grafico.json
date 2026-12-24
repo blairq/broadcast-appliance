@@ -1,39 +1,39 @@
 {
-  "nombre": "Quórum",
-  "categoria": "Asamblea",
-  "descripcion": "Una etiqueta chica arriba a la derecha: con o sin quórum y cuántos presentes.",
+  "nombre": "Quorum",
+  "categoria": "Assembly",
+  "descripcion": "A small label at the top right: with or without a quorum, and how many are present.",
   "ancho": 640,
   "alto": 140,
   "parametros": [
     {
       "clave": "estado",
-      "titulo": "Estado",
+      "titulo": "Status",
       "tipo": "texto",
-      "porDefecto": "CON QUÓRUM",
-      "ayuda": "CON QUÓRUM o SIN QUÓRUM."
+      "porDefecto": "QUORUM",
+      "ayuda": "QUORUM or NO QUORUM."
     },
     {
       "clave": "texto",
-      "titulo": "Detalle",
+      "titulo": "Detail",
       "tipo": "texto",
-      "porDefecto": "0 presentes de 0",
-      "ayuda": "Presentes de miembros."
+      "porDefecto": "0 of 0 present",
+      "ayuda": "Present out of members."
     },
     {
       "clave": "acento",
-      "titulo": "Color de acento",
+      "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#1f6fb2",
-      "ayuda": "El color del cuerpo o del bloque."
+      "ayuda": "The color of the body or the party."
     },
     {
       "clave": "salidaEn",
-      "titulo": "Cuándo se va",
+      "titulo": "When it leaves",
       "tipo": "ms",
       "porDefecto": 6000,
       "minimo": 0,
       "maximo": 60000,
-      "ayuda": "Se mira y se va: 5 a 8 segundos."
+      "ayuda": "A glance and it leaves: 5 to 8 seconds."
     }
   ],
   "declarativo": {
@@ -89,8 +89,8 @@
   "acciones": [
     {
       "icono": "#",
-      "titulo": "El de ahora",
-      "prompt": "Llená esta etiqueta con el quórum de ahora ({quorum.estado}, {quorum.texto}) y sacala 6 segundos."
+      "titulo": "Right now",
+      "prompt": "Fill in this label with the current quorum ({quorum.estado}, {quorum.texto}) and show it for 6 seconds."
     }
   ]
 }

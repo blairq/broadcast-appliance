@@ -130,10 +130,19 @@ void EnlacesViewModel::releerAprobaciones() {
     emit aprobacionesCambio();
 }
 
-bool EnlacesViewModel::hayTunel() const {
+QString EnlacesViewModel::remotoAhora() const {
     const sala::Direcciones* d = f_.direcciones ? f_.direcciones() : nullptr;
-    return d != nullptr && !d->remoto().isEmpty();
+    return d != nullptr ? d->remoto() : QString();
 }
+bool EnlacesViewModel::hayTunel() const { return !remotoAhora().isEmpty(); }
+
+QVariantMap EnlacesViewModel::delTunel() const {
+    const QVariantMap t = f_.tunel ? f_.tunel() : QVariantMap();
+    return {{"provisorio", t.value("provisorio").toBool()}, {"aviso", t.value("aviso").toString()}, {"fija", t.value("fija").toBool()}};
+}
+bool EnlacesViewModel::provisorio() const { return delTunel().value("provisorio").toBool(); }
+QString EnlacesViewModel::avisoTunel() const { return delTunel().value("aviso").toString(); }
+bool EnlacesViewModel::direccionFija() const { return delTunel().value("fija").toBool(); }
 
 QVariantList EnlacesViewModel::servicios() const {
     QVariantList out;
@@ -251,6 +260,12 @@ QVariantMap EnlacesViewModel::fila(const ServicioEnlace& s) const {
         if (!w.value("conClave").toBool()) {
             m["local"] = w.value("hay").toBool() ? dir("evento", false) : QVariant();
             m["remoto"] = w.value("hay").toBool() ? dir("evento", true) : QVariant();
+            // La página es de todos y la clave le suma una parte: ese enlace va aparte, para que
+            // nadie reparta la clave sin querer.
+            if (w.value("parteConClave").toBool()) {
+                m["conClaveLocal"] = pedido.value("local");
+                m["conClaveRemoto"] = pedido.value("remoto");
+            }
         }
         if (m.value("local").isNull() && m.value("nota").toString().isEmpty() && dir("evento", false).isNull()) m["nota"] = porQue("evento");
         // ba-web es quien la sirve: si se cae una y otra vez o es de otra versión, no está bien.
@@ -279,7 +294,8 @@ QVariantMap EnlacesViewModel::fila(const ServicioEnlace& s) const {
         m["activable"] = true;
         m["activo"] = t.value("activo").toBool() || e == "listo" || e == "conectando";
         m["remoto"] = t.value("url").toString().isEmpty() ? QVariant() : t.value("url");
-        m["nota"] = t.value("texto");
+        const QString aviso = t.value("aviso").toString();
+        m["nota"] = aviso.isEmpty() ? t.value("texto").toString() : t.value("texto").toString() + "\n" + aviso;
         poner(e == "listo"        ? estado("ok", tr("Conectado por %1").arg(t.value("via").toString()))
               : e == "conectando" ? estado("aviso", tr("Conectando…"))
               : e == "error"      ? estado("error", t.value("texto").toString().isEmpty() ? tr("No se pudo conectar")
@@ -339,7 +355,7 @@ void EnlacesViewModel::pedir(const std::string& id, bool remoto) {
 
 void EnlacesViewModel::pedirWeb() {
     const QVariantMap w = f_.webEvento ? f_.webEvento() : QVariantMap();
-    if (!w.value("hay").toBool() || !w.value("conClave").toBool() || !(f_.salaEnLinea && f_.salaEnLinea())) return;
+    if (!w.value("hay").toBool() || !(w.value("conClave").toBool() || w.value("parteConClave").toBool()) || !(f_.salaEnLinea && f_.salaEnLinea())) return;
     pedir("web", false);
     if (hayTunel()) pedir("web", true);
     else urls_["web"].remove("remoto");
@@ -356,7 +372,7 @@ void EnlacesViewModel::refrescar() {
         else
             urls_[s.id].remove("remoto");
     }
-    tuvoTunel_ = tunel;
+    tuvoTunel_ = remotoAhora();
     tuvoSala_ = f_.salaEnLinea && f_.salaEnLinea();
     releerAprobaciones();
     avisar();
@@ -364,13 +380,15 @@ void EnlacesViewModel::refrescar() {
 
 void EnlacesViewModel::avisar() {
     avisados_ = servicios();
+    avisadoTunel_ = delTunel();
     emit cambio();
 }
 
 void EnlacesViewModel::avisarCambio() {
     // Si recién llegó la sala o el túnel, los enlaces cambian: se vuelven a pedir.
+    // Una dirección provisoria que se cortó y volvió es otra: los de antes ya no andan.
     const bool sala = f_.salaEnLinea && f_.salaEnLinea();
-    if (sala != tuvoSala_ || hayTunel() != tuvoTunel_) {
+    if (sala != tuvoSala_ || remotoAhora() != tuvoTunel_) {
         refrescar();
         return;
     }
@@ -385,7 +403,7 @@ void EnlacesViewModel::avisarCambio() {
     releerAprobaciones();
     // La foto de la sala llega varias veces por segundo y casi nunca cambia un enlace: solo
     // si cambió (cada aviso rehacía la lista de la vista).
-    if (servicios() == avisados_) return;
+    if (servicios() == avisados_ && delTunel() == avisadoTunel_) return;
     avisar();
 }
 

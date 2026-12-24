@@ -1,5 +1,6 @@
 {
   "nombre": "Letra en la sala",
+  "versiones": ["iglesias"],
   "categoria": "Celebraciones",
   "descripcion": "Lo que se canta o se lee, a pantalla completa, para el proyector o la tele de la sala. Se llena solo con los cantos y las lecturas de hoy.",
   "ancho": 1920,

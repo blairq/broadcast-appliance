@@ -525,8 +525,10 @@ std::pair<std::string, std::string> SignalingServer::eventoPublicoCacheado() {
     out["enLaSala"] = enSala;
     // Lo que esta página muestra solo con la clave del enlace (lo decide la versión, ver
     // evento/PaginaPropia.hpp): acá va que lo hay, no qué es. Se pide en /api/v1/evento/reservado.
-    const bool conClave = eventoTieneReservado(e);
+    // Si es solo una parte de una página pública (`parte`), la página vale también sin la clave.
+    const bool conClave = eventoTieneReservado(e) && !e.value("parte", false);
     out["conClave"] = conClave;
+    out["parteConClave"] = eventoTieneReservado(e) && !conClave;
     // Participar (preguntar y votar en /publico/): solo si el evento lo prendió
     // (sitio.json → participacion). La clave del público va en el enlace, como en su QR; con
     // algo reservado es la misma que lo abre, así que ese enlace también va en lo reservado.

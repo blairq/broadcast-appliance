@@ -101,7 +101,13 @@ QVariantMap AccesoRemoto::conexion() const {
         const QString est = p.value("estado").toString();
         const QString error = p.value("error").toString();
         const QString estado = !error.isEmpty() ? "error" : (!url.isEmpty() && est == "listo") ? "listo" : "conectando";
-        return {{"activo", true}, {"via", "pinggy"}, {"estado", estado}, {"url", url},
+        // Sin un dominio elegido la dirección es otra cada vez; sin cuenta, además, dura una hora.
+        const bool fija = direccionFija();
+        const QString aviso = fija ? QString()
+                              : tokenGuardado()
+                                  ? tr("Esta dirección es provisoria: cambia cada vez que se conecta. No la imprimas ni la mandes con días de anticipación.")
+                                  : tr("Esta dirección es provisoria: se corta a los 60 minutos y la siguiente es otra. No la imprimas ni la mandes con días de anticipación.");
+        return {{"activo", true}, {"via", "pinggy"}, {"estado", estado}, {"url", url}, {"fija", fija}, {"provisorio", !fija}, {"aviso", aviso},
                 {"texto", estado == "listo" ? tr("Por internet (pinggy): %1").arg(url)
                           : estado == "error" ? tr("Pinggy no conecta: %1").arg(error)
                                               : tr("Conectando por pinggy…")}};
@@ -110,10 +116,20 @@ QVariantMap AccesoRemoto::conexion() const {
         const QString host = QString::fromStdString(g.tunelHost);
         const QString url = host.isEmpty() ? QString() : "https://" + host;
         return {{"activo", true}, {"via", "cloudflare"}, {"estado", url.isEmpty() ? "conectando" : "listo"}, {"url", url},
+                {"fija", true}, {"provisorio", false}, {"aviso", ""},
                 {"texto", url.isEmpty() ? tr("Por internet (Cloudflare)") : tr("Por internet (Cloudflare): %1").arg(url)}};
     }
-    return {{"activo", false}, {"via", ""}, {"estado", "apagado"}, {"url", ""},
+    return {{"activo", false}, {"via", ""}, {"estado", "apagado"}, {"url", ""}, {"fija", direccionFija()}, {"provisorio", false}, {"aviso", ""},
             {"texto", tr("Solo en la red local: nadie de afuera puede entrar")}};
+}
+
+bool AccesoRemoto::direccionFija() const {
+    // Lo mismo que elige el botón de conectar: la primera de formasDeConectar().
+    const FotoMotor::SalaYEvento& g = ventanilla_.foto().sala;
+    if (g.pinggyActivo || (!g.tunel && tokenGuardado()))
+        return tokenGuardado() && g.pinggyDominioTipo != "azar" && !g.pinggyHost.empty();
+    if (!g.tunel && apiKeyGuardada()) return false; // la fija se arma al conectar
+    return tokenCloudflareGuardado() && !g.tunelHost.empty();
 }
 
 QVariantList AccesoRemoto::formasDeConectar() const {
