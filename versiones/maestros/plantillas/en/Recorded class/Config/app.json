@@ -230,5 +230,8 @@
    ]
   }
  ],
- "currentScene": "Me"
+ "currentScene": "Me",
+ "guests": {
+  "count": 2
+ }
 }

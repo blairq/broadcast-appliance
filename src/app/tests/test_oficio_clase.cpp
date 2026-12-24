@@ -77,5 +77,60 @@ int main() {
     CHECK(g("video_tapado", {{"si", true}, {"empieza", true}}) && g.v()["privado"]["videoTapado"] == true, "tapado desde que empezó");
     CHECK(g("video_tapado", {{"si", false}}) && g("video_tapado", {{"si", true}}) && g.v()["privado"]["videoTapado"] == false,
           "si se destapó un momento, ya no");
+
+    // Volver a dar la misma clase (la ventana manda lo mismo que acá): el curso sigue igual.
+    Sesion k("clase");
+    CHECK(k("alumnos", {{"nombres", {"Lucía Pérez", "Tomás Díaz"}}}) && k("sortear") && k("solo_voz", {{"alumno", "Lucía Pérez"}}) &&
+              k("quien_es", {{"nombre", "lu_2013"}, {"alumno", "Lucía Pérez"}}) && k("permiso_grabar") && k("permiso"),
+          "el curso con sus marcas y sus permisos");
+    CHECK(!k("reiniciar", {{"conLista", true}}) && k.d["soloVoz"].size() == 1 && k.error.find("conLista") != std::string::npos,
+          "una clave que no conoce no borra en silencio: lo dice y no cambia nada");
+    CHECK(k("otra_vez", {{"sinDeshacer", true}}) && k.d["soloVoz"] == json{"Lucía Pérez"} &&
+              k.d["alias"]["lu_2013"] == "Lucía Pérez" && k.d["permisoGrabar"] == true && k.d["permiso"] == true &&
+              k.d["alumnos"].size() == 2 && !k.d["alumnos"][0]["paso"].get<bool>() && !k.d["alumnos"][1]["paso"].get<bool>(),
+          "la misma clase otra vez: siguen las marcas, los nombres reconocidos y los permisos");
+    CHECK(k("reiniciar", {{"lista", true}}) && k.d["soloVoz"].size() == 1 && k.d["permisoGrabar"] == true && k.d["permiso"] == false,
+          "la próxima del mismo curso: el permiso de salir en vivo, que es de «esta clase», se vuelve a confirmar");
+
+    // Lo que decide el docente no lo puede hacer el asistente ni un teléfono.
+    Sesion f = k;
+    f.m.deAfuera = true;
+    CHECK(!f("permiso") && f.d["permiso"] == false && !f("permiso_grabar", {{"si", true}}), "dar permisos, no");
+    CHECK(f("permiso_grabar", {{"si", false}}) && f.d["permisoGrabar"] == false, "quitarlos, sí");
+    CHECK(!f("solo_voz", {{"alumno", "Lucía Pérez"}, {"si", false}}) && f.d["soloVoz"].size() == 1, "volver a mostrar a alguien, no");
+    CHECK(f("solo_voz", {{"alumno", "Tomás Díaz"}}) && f.d["soloVoz"].size() == 2, "marcar, sí");
+    CHECK(!f("quien_es", {{"nombre", "iPhone"}, {"alumno", ""}}) && f("quien_es", {{"nombre", "tomi"}, {"alumno", "Tomás Díaz"}}),
+          "decir que alguien no es un alumno, no; decir quién es, sí");
+    CHECK(!f("reiniciar") && f.d["soloVoz"].size() == 2, "reiniciar para otro curso, no");
+    {
+        Mesa mesa(*buscar("clase"), k.d);
+        Momento yo = k.m, afuera = k.m;
+        afuera.deAfuera = true;
+        mesa.hacer("permiso_grabar", {{"si", false}}, yo);
+        CHECK(!mesa.hacer("deshacer", json::object(), afuera).empty() && mesa.datos()["permisoGrabar"] == false,
+              "y «deshacer» no se los devuelve");
+    }
+
+    // El ensayo y la clase el mismo día: valen los minutos de la grabación nueva.
+    Sesion e("clase");
+    const auto vaE = [&](int i) { return e("seguir", {{"momentos", plan}, {"actual", i}}); };
+    e.m.grabaDesdeMs = e.m.ahoraMs, e.m.grabaArchivo = "ensayo.mp4";
+    CHECK(vaE(0) && (e.m.ahoraMs += 20000, vaE(1)) && (e.m.ahoraMs += 20000, vaE(-1)), "el ensayo");
+    e.m.ahoraMs += 3600000, e.m.grabaDesdeMs = e.m.ahoraMs, e.m.grabaArchivo = "clase.mp4";
+    CHECK(vaE(0) && (e.m.ahoraMs += 600000, vaE(1)) && (e.m.ahoraMs += 30000, vaE(0)) && (e.m.ahoraMs += 30000, vaE(1)),
+          "la clase, una hora después, volviendo una vez al primer tema");
+    const json ce = e.v()["privado"]["cortes"];
+    CHECK(ce.size() == 2 && ce[0]["archivo"] == "clase.mp4" && ce[1]["archivo"] == "clase.mp4" && ce[1]["desdeSeg"] == 600,
+          "los cortes son de la clase, y volver a un tema en la misma grabación conserva la primera vez");
+
+    // Dos grabaciones: cada video dice si tiene las caras tapadas.
+    Sesion t("clase");
+    const auto vaT = [&](int i) { return t("seguir", {{"momentos", plan}, {"actual", i}}); };
+    t.m.grabaDesdeMs = t.m.ahoraMs, t.m.grabaArchivo = "parte1.mp4";
+    CHECK(t("video_tapado", {{"si", false}, {"empieza", true}}) && vaT(0), "la primera, con caras");
+    t.m.ahoraMs += 60000, t.m.grabaDesdeMs = t.m.ahoraMs, t.m.grabaArchivo = "parte2.mp4";
+    CHECK(t("video_tapado", {{"si", true}, {"empieza", true}}) && vaT(1), "la segunda, tapada");
+    const json ct = t.v()["privado"]["cortes"];
+    CHECK(ct.size() == 2 && ct[0]["tapado"] == false && ct[1]["tapado"] == true, "cada corte, lo de su video");
     return fin();
 }
