@@ -14,6 +14,8 @@ Bloque {
     titulo: !(v.total > 0) ? qsTr("Quórum") : hay ? qsTr("Hay quórum") : qsTr("Falta quórum")
     dato: v.enSegunda ? qsTr("2.ª convocatoria") : qsTr("1.ª convocatoria")
 
+    // Acá y no en el centro: se ve también mientras se recibe en la puerta.
+    AsambleaAvisos { avisos: raiz.p.ensayo ? [ { que: "ensayo", texto: qsTr("Es un ensayo: al terminar se borra.") } ] : [] }
     RowLayout {
         visible: raiz.v.total > 0
         Layout.fillWidth: true

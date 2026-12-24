@@ -10,7 +10,10 @@ ColumnLayout {
     property string valor: ""
     property string ejemplo: ""
     property int inputMethodHints: Qt.ImhNone
+    /// Lo que está escrito ahora mismo, aunque no se haya salido del renglón.
+    readonly property alias texto: campo.text
     signal guardado(string texto)
+    signal escribiendo(string texto)
     spacing: 4
     Layout.fillWidth: true
     Text {
@@ -27,6 +30,7 @@ ColumnLayout {
         inputMethodHints: raiz.inputMethodHints
         Accessible.name: raiz.nombre || raiz.ejemplo
         background: Rectangle { radius: Theme.redondeo(10); color: Theme.field; border { width: campo.activeFocus ? 2 : 1; color: campo.activeFocus ? Theme.text : Theme.glassBorder } }
+        onTextEdited: raiz.escribiendo(text)
         onEditingFinished: if (text !== raiz.valor) raiz.guardado(text)
         // Lo de afuera entra solo si no se está escribiendo.
         Binding on text { value: raiz.valor; when: !campo.activeFocus; restoreMode: Binding.RestoreNone }

@@ -1,6 +1,7 @@
 // src/app/ui/EnlaceAsamblea.cpp — ver EnlaceAsamblea.hpp
 #include "ui/EnlaceAsamblea.hpp"
 
+#include <QPointer>
 #include <QScopedValueRollback>
 
 #include <optional>
@@ -18,7 +19,8 @@ using json = nlohmann::json;
 EnlaceAsamblea::EnlaceAsamblea(OficioViewModel& oficio, EventoViewModel& evento, sala::VotacionSala& urna, QObject* parent)
     : QObject(parent), oficio_(oficio), evento_(evento), urna_(urna) {
     connect(&oficio_, &OficioViewModel::cambioDatos, this, [this](const QString& accion) {
-        if (accion != QLatin1String("padron") && accion != QLatin1String("votando")) deLaAsamblea();
+        if (accion != QLatin1String("padron") && accion != QLatin1String("votando") && accion != QLatin1String("conectados") && accion != QLatin1String("cadena")) deLaAsamblea();
+        if (accion == QLatin1String("constituir") || accion == QLatin1String("cerrar")) revisarUrna();
     });
     connect(&evento_.padronVm(), &PadronViewModel::padronChanged, this, &EnlaceAsamblea::delPadron);
     urna_.setMiembros([this]() -> std::optional<json> {
@@ -74,15 +76,29 @@ void EnlaceAsamblea::delPadron() {
     // Otro evento (o recién se abre): manda la lista de la asamblea, si la hay. Y sin evento no hay
     // padrón: una lista vacía no quiere decir que no haya nadie.
     if (!evento_.eventoAbierto().hay() || evento_.eventoAbierto().dir() != de_) {
-        if (hayMiembros()) return deLaAsamblea();
+        if (hayMiembros()) {
+            deLaAsamblea();
+            return revisarUrna();
+        }
         if (!evento_.eventoAbierto().hay()) return;
         de_ = evento_.eventoAbierto().dir();
+        revisarUrna();
     }
     {
         const QScopedValueRollback<bool> no(copiando_, true);
         oficio_.aplicar("padron", {{"gente", evento_.padronVm().modelo().aJson()["gente"]}});
     }
+    for (const json& x : oficio_.datos().value("miembros", json::array()))
+        if (!x.value("presente", false) && x.value("diceMs", std::int64_t{0}) > 0) return deLaAsamblea();
     urna_.padronCambio({});
+}
+
+void EnlaceAsamblea::revisarUrna() {
+    if (!evento_.eventoAbierto().hay()) return;
+    urna_.ver(true, [yo = QPointer<EnlaceAsamblea>(this)](const std::string& err, const json& r) {
+        if (!yo || !err.empty() || !r.is_object() || !r.contains("cadena") || yo->oficio_.tipo() != QLatin1String("acreditacion")) return;
+        yo->oficio_.aplicar("cadena", {{"intacta", r["cadena"]}, {"sinDeshacer", true}});
+    });
 }
 
 } // namespace ba::app

@@ -11,6 +11,12 @@ conectás la cámara y tu canal, y las escenas ya están.
 - **Repetir la jugada.** Un botón trae de vuelta el momento y después vuelve solo a la escena.
 - **Taparlo todo de un toque.** «Privacidad» corta la imagen y el sonido a la vez. «Pausa» pone la escena de pausa y
   cierra el micrófono.
+- **Manejar todo sin soltar el juego.** Marcar, cerrar el micrófono, hacer una pausa, repetir, taparse y cambiar de
+  escena tienen su tecla, y anda con el juego adelante. O usás el teléfono como botonera.
+- **Salir con retardo.** 5, 15 o 30 segundos: nadie usa el vivo para ganarte la partida y, si te tapás a tiempo, lo que
+  todavía no salió se borra.
+- **Dejar que decida el chat.** Votaciones y sorteos sumando YouTube y Twitch. El resultado se ve en la escena y en tu
+  página, y el nombre que sale lo leés vos antes que nadie.
 - **Leer los chats juntos.** Los mensajes de YouTube y Twitch en una sola lista, al lado de la imagen. Contestás a los
   dos a la vez y destacás uno en pantalla.
 - **Sumar invitados con un enlace.** Entran desde el navegador con cámara y micrófono. No instalan nada.

@@ -3,12 +3,13 @@
 // Un momento tiene dos minutos distintos: `desdeSeg`, en la grabación de esta máquina (de ahí se
 // corta), y `vivoSeg`, en el video de la plataforma (de ahí salen los capítulos y los enlaces de la
 // página). Se graba y se transmite desde momentos distintos, así que casi nunca coinciden.
-#include "oficio/ProgramaChat.hpp"
 #include "oficio/Oficio.hpp"
+#include "oficio/ProgramaChat.hpp"
 
 #include "i18n/I18nTexto.hpp"
 
 #include <algorithm>
+#include <cstdio>
 #include <utility>
 
 namespace ba::app::oficio {
@@ -17,9 +18,16 @@ using ba::i18n::llenar;
 using ba::i18n::traducir;
 
 constexpr int kDespues = 8; ///< el recorte sigue hasta un rato después de marcarlo
+constexpr int kDosVecesMs = 3000; ///< dos marcas tan juntas son la misma, con los nervios
+/// Lo que no hay que publicar empieza antes de taparlo: con retardo, desde lo último que se vio; sin
+/// él, un rato, que es lo que se tarda en reaccionar.
+constexpr int kAntesDeTaparS = 10, kTapaS = 1;
+constexpr int kCuentaMaxMin = 180;
+constexpr std::int64_t kCuentaTerminoMs = 10 * 60'000; ///< después de esto no queda ni el «¡Ahora!»
 
 json vacio() {
-    return {{"temas", json::array()}, {"momentos", json::array()}, {"meta", nullptr}, {"vivoDesdeMs", 0}, {"juego", nullptr}, {"colores", nullptr}};
+    return {{"temas", json::array()}, {"momentos", json::array()}, {"meta", nullptr}, {"vivoDesdeMs", 0}, {"juego", nullptr}, {"colores", nullptr},
+            {"tapados", json::array()}, {"resultados", json::array()}, {"orden", nullptr}, {"cuentaMs", 0}};
 }
 
 /// En qué segundo del vivo cae una hora; -1 si no se estaba transmitiendo.
@@ -27,14 +35,67 @@ std::int64_t enElVivo(std::int64_t ms, std::int64_t vivoDesdeMs) {
     return ms > 0 && vivoDesdeMs > 0 && ms >= vivoDesdeMs ? (ms - vivoDesdeMs) / 1000 : -1;
 }
 
-/// Un tema nuevo. Con un asterisco adelante es una sorpresa: no sale en la página hasta que se hable de él.
+/// Un tema nuevo. Con un asterisco adelante es una sorpresa: no sale en la página hasta que se hable
+/// de él. Con un «$», una mención paga: al terminarla queda un momento con todo lo que duró.
 json temaNuevo(const json& lista, std::string titulo) {
-    const bool sorpresa = titulo.front() == '*';
-    if (sorpresa) {
+    bool sorpresa = false, mencion = false;
+    while (!titulo.empty() && (titulo.front() == '*' || titulo.front() == '$')) {
+        (titulo.front() == '*' ? sorpresa : mencion) = true;
         titulo.erase(0, 1);
         titulo.erase(0, std::min(titulo.find_first_not_of(' '), titulo.size()));
     }
-    return {{"id", idNuevo(lista, "t")}, {"titulo", titulo}, {"sorpresa", sorpresa}, {"estado", "pendiente"}, {"empezoMs", 0}, {"terminoMs", 0}};
+    return {{"id", idNuevo(lista, "t")}, {"titulo", titulo}, {"sorpresa", sorpresa}, {"mencion", mencion}, {"estado", "pendiente"}, {"empezoMs", 0}, {"terminoMs", 0}};
+}
+
+/// Un momento que arranca en `desde` y dura `dura` segundos.
+json momentoNuevo(const json& d, const std::string& titulo, std::int64_t desde, int dura, const std::string& escena, const Momento& m) {
+    const std::int64_t seg = m.grabaDesdeMs > 0 ? std::max<std::int64_t>(0, (desde - m.grabaDesdeMs) / 1000) : -1;
+    const std::int64_t vivo = m.transmiteDesdeMs > 0 ? enElVivo(std::max(desde, m.transmiteDesdeMs), m.transmiteDesdeMs) : -1;
+    return {{"id", idNuevo(d["momentos"], "k")}, {"titulo", titulo}, {"ms", m.ahoraMs}, {"desdeSeg", seg}, {"dura", dura},
+            {"vivoSeg", vivo}, {"archivo", m.grabaArchivo}, {"escena", escena}, {"publico", false}};
+}
+
+/// La marca necesita la mención entera, no los segundos de alrededor de una marca hecha a mano.
+void anotarMencion(json& d, const std::string& id, const Momento& m) {
+    for (const auto& t : d["temas"])
+        if (texto(t, "id") == id && logico(t, "mencion") && t.value("empezoMs", 0LL) > 0) {
+            const std::int64_t desde = t.value("empezoMs", 0LL);
+            json k = momentoNuevo(d, texto(t, "titulo"), desde, static_cast<int>(std::clamp<std::int64_t>((m.ahoraMs - desde) / 1000, 3, 600)), m.escena, m);
+            k["mencion"] = true;
+            d["momentos"].push_back(k);
+            return;
+        }
+}
+/// Hasta cuándo va la cuenta regresiva: dentro de `minutos` o a una `hora` de hoy (o de esta madrugada). 0 = ninguna.
+std::string ponerCuenta(json& d, const json& a, const Momento& m) {
+    const std::string hora = texto(a, "hora");
+    if (hora.empty()) {
+        const int minutos = std::clamp(entero(a, "minutos"), 0, kCuentaMaxMin);
+        d["cuentaMs"] = minutos > 0 ? m.ahoraMs + minutos * 60'000LL : 0;
+        return {};
+    }
+    int h = -1, min = -1;
+    if (std::sscanf(hora.c_str(), "%2d:%2d", &h, &min) != 2 || h < 0 || h > 23 || min < 0 || min > 59 || !m.medianoche)
+        return traducir("oficio", "Escribí la hora así: 21:30.");
+    std::int64_t hasta = m.medianoche(m.dia) + (h * 60 + min) * 60'000LL;
+    if (hasta <= m.ahoraMs) hasta += 24 * 3'600'000LL;
+    if (hasta - m.ahoraMs > kCuentaMaxMin * 60'000LL) return traducir("oficio", "Esa hora ya pasó, o falta demasiado.");
+    d["cuentaMs"] = hasta;
+    return {};
+}
+
+std::string elActual(const json& d) {
+    for (const auto& t : d["temas"])
+        if (texto(t, "estado") == "actual") return texto(t, "id");
+    return {};
+}
+
+/// Lo que se tapó y cae adentro de un momento: hay que mirarlo antes de publicarlo.
+bool pisaLoTapado(const json& d, const json& k) {
+    const std::int64_t desde = k.value("desdeSeg", -1LL), hasta = desde + k.value("dura", 33LL);
+    for (const auto& t : d.value("tapados", json::array()))
+        if (desde >= 0 && texto(t, "archivo") == texto(k, "archivo") && t.value("desdeSeg", 0LL) < hasta && t.value("hastaSeg", 0LL) > desde) return true;
+    return false;
 }
 
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
@@ -73,19 +134,45 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         if (x == nullptr) return e;
         const json t = temaNuevo(d["temas"], texto(a, "titulo"));
         if (texto(t, "titulo").empty()) return traducir("oficio", "Falta el título.");
-        (*x)["titulo"] = t["titulo"], (*x)["sorpresa"] = t["sorpresa"];
+        (*x)["titulo"] = t["titulo"], (*x)["sorpresa"] = t["sorpresa"], (*x)["mencion"] = t["mencion"];
         return e;
     }
     if (accion == "hablar") { // salta a ese tema, en el orden que salga la charla
         json* x = pedirPorId(d["temas"], a, e);
         if (x == nullptr) return e;
+        if (const std::string era = elActual(d); era != texto(*x, "id")) anotarMencion(d, era, m);
         for (auto& o : d["temas"])
             if (texto(o, "estado") == "actual" && &o != x) o["estado"] = "hecho", o["terminoMs"] = m.ahoraMs;
         (*x)["estado"] = "actual", (*x)["empezoMs"] = m.ahoraMs;
         return {};
     }
-    if (accion == "siguiente")
-        return avanzar(d["temas"], m.ahoraMs) ? "" : traducir("oficio", "No quedan temas.");
+    if (accion == "siguiente") {
+        const std::string era = elActual(d);
+        if (!avanzar(d["temas"], m.ahoraMs)) return traducir("oficio", "No quedan temas.");
+        anotarMencion(d, era, m);
+        return {};
+    }
+    if (accion == "terminar_tema") { // el último no tiene otro que lo termine
+        const std::string era = elActual(d);
+        if (era.empty()) return traducir("oficio", "No hay ningún tema en curso.");
+        anotarMencion(d, era, m);
+        for (auto& o : d["temas"])
+            if (texto(o, "id") == era) o["estado"] = "hecho", o["terminoMs"] = m.ahoraMs;
+        return {};
+    }
+    if (accion == "tapo") { // se puso el negro: lo de antes sigue en la grabación
+        if (m.grabaDesdeMs <= 0) return {};
+        const std::int64_t ahora = (m.ahoraMs - m.grabaDesdeMs) / 1000;
+        const std::int64_t antes = m.retardoMs > 0 ? m.retardoMs / 1000 + 3 : kAntesDeTaparS;
+        d["tapados"].push_back({{"desdeSeg", std::max<std::int64_t>(0, ahora - antes)}, {"hastaSeg", ahora + kTapaS}, {"archivo", m.grabaArchivo}});
+        return {};
+    }
+    if (accion == "pausa" || accion == "repetir" || accion == "microfono") {
+        // Las hace la ventana, que sabe qué escena es la de pausa: así se piden con una tecla o el teléfono.
+        d["orden"] = {{"que", accion}, {"ms", m.ahoraMs}};
+        return {};
+    }
+    if (accion == "cuenta") return ponerCuenta(d, a, m);
     if (accion == "reiniciar") {
         for (auto& o : d["temas"])
             o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
@@ -95,9 +182,9 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         // Lo gracioso ya pasó cuando uno lo marca: el recorte arranca `atras` segundos antes.
         const int atras = std::clamp(entero(a, "atras", 25), 0, 600);
         const std::int64_t desde = m.ahoraMs - atras * 1000LL;
-        const std::int64_t seg = m.grabaDesdeMs > 0 ? std::max<std::int64_t>(0, (desde - m.grabaDesdeMs) / 1000) : -1;
-        const std::int64_t vivo =
-            m.transmiteDesdeMs > 0 ? enElVivo(std::max(desde, m.transmiteDesdeMs), m.transmiteDesdeMs) : -1;
+        if (!d["momentos"].empty() && texto(a, "titulo").empty() && !logico(d["momentos"].back(), "mencion") &&
+            m.ahoraMs - d["momentos"].back().value("ms", 0LL) < kDosVecesMs)
+            return {};
         std::string t = texto(a, "titulo");
         if (t.empty()) {
             for (const auto& o : d["temas"])
@@ -108,22 +195,18 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         // Desde un atajo o el celular no viene la escena: es la que está al aire.
         const std::string escena = texto(a, "escena");
         // No sale en la página hasta que alguien lo diga: un apunte rápido puede ser para uno solo.
-        d["momentos"].push_back({{"id", idNuevo(d["momentos"], "k")},
-                                 {"titulo", t},
-                                 {"ms", m.ahoraMs},
-                                 {"desdeSeg", seg},
-                                 {"dura", atras + kDespues},
-                                 {"vivoSeg", vivo},
-                                 {"archivo", m.grabaArchivo},
-                                 {"escena", escena.empty() ? m.escena : escena},
-                                 {"publico", logico(a, "publico", false)}});
+        json k = momentoNuevo(d, t, desde, atras + kDespues, escena.empty() ? m.escena : escena, m);
+        k["publico"] = logico(a, "publico", false);
+        d["momentos"].push_back(k);
         return {};
     }
     if (accion == "momento") {
         json* x = pedirPorId(d["momentos"], a, e);
         if (x == nullptr) return e;
-        copiarTextos(*x, a, {"titulo"});
-        if (a.contains("publico")) (*x)["publico"] = logico(a, "publico");
+        copiarTextos(*x, a, {"titulo", "subido"});
+        for (const char* k : {"publico", "revisado"})
+            if (a.contains(k)) (*x)[k] = logico(a, k);
+        if (const auto c = a.find("camara"); c != a.end() && c->is_array() && (c->empty() || c->size() == 4)) (*x)["camara"] = *c;
         if (a.contains("dura")) (*x)["dura"] = std::clamp(entero(a, "dura", 33), 3, 600);
         if (a.contains("desdeSeg")) {
             // Correr el principio corre también el minuto del vivo.
@@ -141,8 +224,8 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     if (accion == "nuevo") {
         for (auto& o : d["temas"])
             o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
-        d["momentos"] = json::array();
-        d["juego"] = nullptr;
+        d["momentos"] = json::array(), d["tapados"] = json::array(), d["cuentaMs"] = 0;
+        if (d["juego"].is_object()) chat::aplicar(d, "quitar_juego", json::object(), m); // guarda cómo salió
         d["vivoDesdeMs"] = m.transmiteDesdeMs;
         return {};
     }
@@ -200,7 +283,7 @@ json vista(const json& d, const Momento& m) {
         const bool sorpresa = logico(t, "sorpresa", false);
         json x = {{"id", t["id"]}, {"titulo", t["titulo"]}, {"estado", t["estado"]}, {"vivoSeg", enElVivo(t.value("empezoMs", 0LL), vivo)}};
         if (!sorpresa || texto(t, "estado") != "pendiente") temas.push_back(x);
-        x["sorpresa"] = sorpresa;
+        x["sorpresa"] = sorpresa, x["mencion"] = logico(t, "mencion");
         todos.push_back(x);
         empezo[texto(t, "id")] = t["empezoMs"];
     }
@@ -212,41 +295,63 @@ json vista(const json& d, const Momento& m) {
                                 {"ms", k["ms"]},
                                 {"desdeSeg", k["desdeSeg"]},
                                 {"vivoSeg", k.value("vivoSeg", -1LL)}});
+    json marcados = d["momentos"];
+    for (auto& k : marcados) k["cuidado"] = pisaLoTapado(d, k);
+    json privado = chat::privado(d, m);
+    // Lo que falta, en segundos: 0 es «ahora» y -1, que no hay cuenta. Al público le va la hora: la página cuenta sola.
+    const std::int64_t cuenta = d.value("cuentaMs", 0LL), falta = cuenta - m.ahoraMs;
+    const bool corre = cuenta > 0 && falta > -kCuentaTerminoMs;
+    std::string auspicia;
+    for (const auto& t : d["temas"])
+        if (texto(t, "estado") == "actual" && logico(t, "mencion")) auspicia = texto(t, "titulo");
+    privado.update({{"temas", todos},
+                    {"colores", d["colores"]},
+                    {"momentos", marcados},
+                    {"tapados", d.value("tapados", json::array())},
+                    {"orden", d.value("orden", json())},
+                    {"empezo", empezo},
+                    {"capitulos", capitulos(d)},
+                    {"cuenta", corre ? std::max<std::int64_t>(0, (falta + 999) / 1000) : -1},
+                    {"auspicia", auspicia},
+                    {"graba", m.grabaDesdeMs > 0}});
     return {{"temas", temas},
             {"momentos", momentos},
             {"meta", d["meta"]},
-            {"juego", chat::vista(d, m)},
-            {"privado",
-             {{"temas", todos},
-              {"colores", d["colores"]},
-              {"momentos", d["momentos"]},
-              {"empezo", empezo},
-              {"capitulos", capitulos(d)},
-              {"graba", m.grabaDesdeMs > 0}}}};
+            {"juego", chat::esPublico(d) ? privado["juego"] : json(nullptr)},
+            {"cuentaMs", falta > 0 ? cuenta : 0},
+            {"privado", privado}};
 }
 
 json rotulos(const json& v) {
     json out = json::array();
-    const json& colores = v["privado"]["colores"];
-    if (v["meta"].is_object()) {
-        json valores = {{"titulo", v["meta"]["titulo"]}, {"van", v["meta"]["van"]}, {"objetivo", v["meta"]["objetivo"]}};
-        if (colores.is_object())
-            for (const char* k : {"acento", "fondo", "tinta", "redondeo"})
-                if (colores.contains(k)) valores[k] = colores[k];
-        out.push_back({{"grafico", "meta"}, {"valores", valores}});
-    }
-    out.push_back(chat::rotulo(v["juego"], colores));
+    const json& p = v["privado"];
+    const json& colores = p["colores"];
+    if (v["meta"].is_object())
+        out.push_back({{"grafico", "meta"},
+                       {"valores", chat::conColores({{"titulo", v["meta"]["titulo"]}, {"van", v["meta"]["van"]}, {"objetivo", v["meta"]["objetivo"]}}, colores)}});
+    out.push_back(chat::rotulo(p["juego"], colores, p.value("faltan", -1)));
+    if (const std::string marca = texto(p, "auspicia"); marca.empty()) out.push_back({{"ocultar", "auspicia"}});
+    else out.push_back({{"grafico", "auspicia"}, {"valores", chat::conColores({{"marca", marca}}, colores)}});
+    // Cambia cada segundo: se dibuja solo en la escena que se ve.
+    if (const std::int64_t cuenta = p.value("cuenta", -1LL); cuenta < 0) out.push_back({{"ocultar", "cuenta"}});
+    else out.push_back({{"grafico", "cuenta"}, {"soloAlAire", true},
+                        {"valores", chat::conColores({{"falta", cuenta > 0 ? mmss(cuenta) : ""}}, colores)}});
     return out;
 }
 
 json acciones() {
-    json todas = {{"temas", "texto: uno por línea (reemplaza; los que ya estaban conservan su hora). Con * adelante es una sorpresa: la página no lo muestra hasta que se hable de él"},
+    json todas = {{"temas", "texto: uno por línea (reemplaza; los que ya estaban conservan su hora). Con * adelante es una sorpresa: la página no lo muestra hasta que se hable de él. Con $ adelante es una mención paga: mientras se habla de eso sale el gráfico «Auspicia», y al terminarla queda un momento con todo lo que duró"},
             {"tema", "id (para cambiarlo), titulo (con * adelante, sorpresa)"},
             {"hablar", "id: el tema del que se habla ahora"},
             {"siguiente", ""},
+            {"terminar_tema", "termina el de ahora sin pasar a otro"},
+            {"pausa", "pone la pausa o vuelve"},
+            {"repetir", "muestra los últimos segundos otra vez"},
+            {"microfono", "cierra los micrófonos o los abre"},
+            {"cuenta", "la cuenta regresiva de la escena de espera: minutos (1 a 180) o hora («21:30»); sin nada, la saca"},
             {"marcar", "titulo, atras (segundos antes de ahora, 25), escena, publico (false): marca el momento "
                        "en la grabación para recortarlo"},
-            {"momento", "id, titulo, desdeSeg, dura (segundos), publico (sale en la página)"},
+            {"momento", "id, titulo, desdeSeg, dura (segundos), publico (sale en la página), camara ([x, y, ancho, alto] de 0 a 1: dónde está la cara, para el recorte), revisado (lo tapado que tiene adentro se puede publicar), subido (el enlace del recorte ya subido)"},
             {"borrar_momentos", ""},
             {"nuevo", "otro programa: los temas vuelven a empezar y se van los momentos; la meta queda"},
             {"meta", "titulo, van, objetivo (titulo vacío la saca)"},

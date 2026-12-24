@@ -159,6 +159,11 @@ void YouTubeVivo::ingesta(const std::string& cuenta, const std::string& vivo, Li
     }));
 }
 
+void YouTubeVivo::subtitulosAdentro(const std::string& cuenta, const std::string& vivo, Listo listo) {
+    cli(cuenta).updateBroadcast(QString::fromStdString(vivo), QJsonObject{{"subtitulos", true}},
+                                alListo(std::move(listo), [](const QJsonObject&) { return json::object(); }));
+}
+
 void YouTubeVivo::terminar(const std::string& cuenta, const std::string& vivo, Listo listo) {
     YouTubeClient& c = cli(cuenta);
     QPointer<YouTubeClient> cp(&c);

@@ -1,0 +1,307 @@
+{
+ "perfiles": [
+  {
+   "id": "conducir",
+   "nombre": "Host",
+   "puede_editar": false,
+   "herramientas_permitidas": [
+    "aire_ftb",
+    "oficio",
+    "scene_switch"
+   ],
+   "paginas": [
+    {
+     "id": "conducir",
+     "nombre": "Host",
+     "columnas": 4,
+     "filas": 4,
+     "celdas": [
+      {
+       "tipo": "boton",
+       "x": 0,
+       "y": 0,
+       "estilo": {
+        "texto": "Mark",
+        "color": "#ffffff",
+        "fondo": "#a3195b"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "oficio",
+        "args": {
+         "accion": "marcar"
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 1,
+       "y": 0,
+       "estilo": {
+        "texto": "Replay",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "oficio",
+        "args": {
+         "accion": "repetir",
+         "datos": {
+          "sinDeshacer": true
+         }
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 2,
+       "y": 0,
+       "estilo": {
+        "texto": "Break",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "oficio",
+        "args": {
+         "accion": "pausa",
+         "datos": {
+          "sinDeshacer": true
+         }
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 3,
+       "y": 0,
+       "estilo": {
+        "texto": "Microphone",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "oficio",
+        "args": {
+         "accion": "microfono",
+         "datos": {
+          "sinDeshacer": true
+         }
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 0,
+       "y": 1,
+       "estilo": {
+        "texto": "Cover",
+        "color": "#ffffff",
+        "fondo": "#8e1b1b"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "aire_ftb",
+        "args": {
+         "activar": true,
+         "ms": 0,
+         "audio": "bajar"
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 1,
+       "y": 1,
+       "estilo": {
+        "texto": "Show",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "aire_ftb",
+        "args": {
+         "activar": false,
+         "ms": 300,
+         "audio": "bajar"
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 0,
+       "y": 2,
+       "estilo": {
+        "texto": "Standby",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Standby"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Standby",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 1,
+       "y": 2,
+       "estilo": {
+        "texto": "Game",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Game"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Game",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 2,
+       "y": 2,
+       "estilo": {
+        "texto": "Just chatting",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Just chatting"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Just chatting",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 3,
+       "y": 2,
+       "estilo": {
+        "texto": "With guest",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "With guest"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "With guest",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 0,
+       "y": 3,
+       "estilo": {
+        "texto": "Break",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Break"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Break",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 1,
+       "y": 3,
+       "estilo": {
+        "texto": "Closing",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Closing"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Closing",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

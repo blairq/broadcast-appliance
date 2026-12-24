@@ -122,6 +122,16 @@ int main(int argc, char** argv) {
     CHECK(fired.size() == 1 && fired[0]["type"] == "audio_silence", "al aire, avisa el silencio");
     step(10000);
     CHECK(fired.size() == 1, "una sola vez mientras sigue el silencio");
+    // Callado a propósito (un cuarto intermedio): ni avisa, ni se cuenta ese rato al volver.
+    w.audio[0].peakDb = -20;
+    step(100);
+    fired.clear();
+    w.audio[0].peakDb = -80;
+    w.audio[0].muted = true;
+    step(30000);
+    w.audio[0].muted = false;
+    step(100);
+    CHECK(fired.empty(), "lo callado a proposito no es silencio, tampoco al volver");
     w.audio[0].peakDb = -20;
     w.status.streaming = false;
     eng.clear();

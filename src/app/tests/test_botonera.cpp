@@ -689,11 +689,18 @@ int main(int argc, char** argv) {
             herramienta = h, args = a;
         };
         CHECK(ac.resolver("oficio_marcar").contains("error"), "sin oficio no hay qué marcar");
+        CHECK(ac.asignar("Ctrl+Shift+F9", "tapar", false).empty() && ac.tecla("Ctrl+Shift+F9").empty() && herramienta == "aire_ftb" &&
+                  args.value("ms", -1) == 0 && args.value("audio", "") == "bajar" && args.value("activar", false),
+              "tapar es de golpe y sin sonido");
         ac.ganchos().oficioTiene = [](const std::string& a) { return a == "marcar"; };
         CHECK(ac.resolver("oficio_siguiente").contains("error"), "lo que ese oficio no hace no se ofrece");
         CHECK(ac.asignar("Ctrl+Shift+F8", "oficio_marcar", false).empty() && ac.tecla("Ctrl+Shift+F8").empty() &&
                   herramienta == "oficio" && args.value("accion", "") == "marcar" && args.size() == 1,
               "la tecla marca el momento");
+        ac.ganchos().oficioTiene = [](const std::string& a) { return a == "pausa"; };
+        CHECK(ac.asignar("Ctrl+Shift+F7", "oficio_pausa", false).empty() && ac.tecla("Ctrl+Shift+F7").empty() &&
+                  args.value("accion", "") == "pausa" && args["datos"]["sinDeshacer"] == true,
+              "y la pausa, que la hace la ventana, sin quedar en lo que se deshace");
     }
 
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);

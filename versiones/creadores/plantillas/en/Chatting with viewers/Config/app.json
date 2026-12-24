@@ -40,7 +40,6 @@
       "valores": {
        "titulo": "Starting in",
        "bajada": "",
-       "acento": "#ff4d8d",
        "etiqueta": "Almost there"
       }
      },
@@ -49,7 +48,7 @@
      "muted": false
     },
     {
-     "id": "ba_gst_medio",
+     "id": "ba_grafico",
      "name": "Countdown",
      "rect": [
       0.35,
@@ -58,9 +57,12 @@
       0.2
      ],
      "settings": {
-      "local_file": "Media/cuenta-5-minutos.mp4",
-      "looping": false,
-      "clear_on_media_end": true
+      "grafico": "cuenta",
+      "ancho": 576,
+      "alto": 216,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -121,9 +123,7 @@
       "grafico": "placa-titulo",
       "ancho": 1920,
       "alto": 360,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -163,6 +163,27 @@
       "grafico": "votacion",
       "ancho": 518,
       "alto": 320,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Sponsored",
+     "rect": [
+      0.73,
+      0.035,
+      0.25,
+      0.1019
+     ],
+     "settings": {
+      "grafico": "auspicia",
+      "ancho": 480,
+      "alto": 110,
       "alAbrir": false,
       "bucle": false,
       "valores": {}
@@ -212,9 +233,7 @@
       "grafico": "zocalo",
       "ancho": 900,
       "alto": 220,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -233,9 +252,7 @@
       "grafico": "placa-titulo",
       "ancho": 1920,
       "alto": 360,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -298,9 +315,7 @@
       "grafico": "placa-titulo",
       "ancho": 1920,
       "alto": 360,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -389,9 +404,7 @@
       "grafico": "zocalo",
       "ancho": 900,
       "alto": 220,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -410,9 +423,49 @@
       "grafico": "placa-titulo",
       "ancho": 1920,
       "alto": 360,
-      "valores": {
-       "acento": "#ff4d8d"
-      }
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Vote",
+     "rect": [
+      0.02,
+      0.15,
+      0.27,
+      0.2963
+     ],
+     "settings": {
+      "grafico": "votacion",
+      "ancho": 518,
+      "alto": 320,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Sponsored",
+     "rect": [
+      0.73,
+      0.035,
+      0.25,
+      0.1019
+     ],
+     "settings": {
+      "grafico": "auspicia",
+      "ancho": 480,
+      "alto": 110,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -458,7 +511,6 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "acento": "#ff4d8d",
        "bajada": "In a few minutes"
       }
      },
@@ -506,7 +558,6 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "acento": "#ff4d8d",
        "bajada": "The video stays on the channel"
       }
      },

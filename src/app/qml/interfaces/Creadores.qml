@@ -11,7 +11,58 @@ Guiada {
     // El negro con el sonido abajo, sin preguntar y sin fundido: es para cuando entra alguien a la
     // pieza o aparece una dirección en la pantalla. Volver tarda un poco, así no asusta.
     readonly property bool tapado: Studio.salidas.placa.ftb === true
-    function taparse() { Studio.salidas.ftbUi(!tapado, tapado ? 300 : 0, "bajar") }
+    property double tapadoDesde: 0
+    /// Con los nervios se toca dos veces: el segundo toque enseguida no destapa. Con retardo el programa pide
+    /// dos segundos largos antes de destapar (motor/Retardo.hpp); acá se dice antes de intentarlo.
+    readonly property int dobleToqueMs: retardo > 0 ? 2300 : 1500
+    function taparse() {
+        if (tapado && Date.now() - tapadoDesde < dobleToqueMs) { toast(qsTr("Tapado. Tocá de nuevo para mostrar."), "info"); return }
+        Studio.salidas.ftbTodasUi(!tapado, tapado ? 300 : 0, "bajar")
+    }
+    // Se anota lo haya tapado el botón, la tecla, el celular o el asistente: eso sigue en la grabación.
+    // La tecla y el celular tapan la salida principal; acá se le suman las demás (la vertical, por ejemplo).
+    onTapadoChanged: {
+        Studio.salidas.ftbTodasUi(tapado, tapado ? 0 : 300, "bajar")
+        sonar()
+        if (!tapado) return
+        tapadoDesde = Date.now()
+        if (Studio.oficio && Studio.aire.recording) Studio.oficio.hacer("tapo", { sinDeshacer: true })
+    }
+
+    // --- Los micrófonos ---------------------------------------------------------------------------
+    // El sonido del juego también es una entrada de audio («Lo que suena en…»), pero no es la voz.
+    readonly property var micros: Array.from(Studio.inputs.audioInputs).filter(e => !String(e.tecnico || "").startsWith("loopback:")).map(e => e.name)
+    Instantiator {
+        id: canalesDeAudio
+        model: Studio.mixer
+        delegate: QtObject { required property string name; required property bool muted }
+    }
+    /// Los micrófonos abiertos ahora: el mudo también se cambia desde el mezclador.
+    readonly property var abiertos: {
+        const l = []
+        for (let i = 0; i < canalesDeAudio.count; ++i) {
+            const t = canalesDeAudio.objectAt(i)
+            if (t && micros.includes(t.name) && !t.muted) l.push(t.name)
+        }
+        return l
+    }
+    readonly property bool callado: micros.length > 0 && abiertos.length === 0
+    onCalladoChanged: sonar()
+    /// Los que cerró el botón, para abrir esos y no otro que estaba cerrado a propósito.
+    property var callados: []
+    function callar() {
+        if (micros.length === 0) return
+        if (!callado) {
+            callados = abiertos.slice()
+            for (const n of callados) Studio.mixer.setMuted(n, true)
+            return
+        }
+        const abrir = callados.filter(n => micros.includes(n))
+        for (const n of abrir.length > 0 ? abrir : micros) Studio.mixer.setMuted(n, false)
+        callados = []
+    }
+    /// En estas escenas nadie habla: con el micrófono abierto se oye lo que no se quería.
+    readonly property bool escenaCallada: /espera|pausa|cierre|standby|break|closing/i.test(escenaAhora)
 
     // --- La pausa ---------------------------------------------------------------------------------
     // Pone la escena de pausa y cierra el micrófono; volver deshace las dos cosas. Sin una escena de
@@ -19,10 +70,11 @@ Guiada {
     property string dePausa: ""
     property var cerrados: []
     readonly property bool enPausa: dePausa !== ""
+    readonly property string escenaDeEspera: escenas.find(e => /^(espera|standby)$/i.test(e)) || ""
     readonly property string escenaDePausa: escenas.find(e => /pausa|break/i.test(e)) || ""
-    function pausar(micros, yaCallado) {
+    function pausar() {
         if (enPausa) { terminarPausa(true); return }
-        cerrados = yaCallado ? [] : micros
+        cerrados = abiertos.slice()
         for (const n of cerrados) Studio.mixer.setMuted(n, true)
         dePausa = Studio.currentScene
         if (escenaDePausa !== "") Studio.escenas.takeScene(escenaDePausa)
@@ -45,26 +97,113 @@ Guiada {
         if (e) toast(e, "error")
         return !e
     }
+    /// Dónde está la cara en la escena que se ve: la cámara más grande de las que ocupan un rincón. Va con
+    /// cada momento, así el recorte sale bien aunque después se mueva.
+    Instantiator {
+        id: capas
+        model: Studio.sources
+        delegate: QtObject {
+            required property string typeId
+            required property bool shown
+            required property real rx; required property real ry; required property real rw; required property real rh
+        }
+    }
+    function anotarCamara() {
+        const l = Studio.oficio.vista.privado ? Studio.oficio.vista.privado.momentos : [], m = l[l.length - 1]
+        if (!m || m.camara !== undefined || m.escena !== Studio.sources.scene) return
+        let c = null
+        for (let i = 0; i < capas.count; ++i) {
+            const s = capas.objectAt(i)
+            if (s && s.shown && s.typeId === "ba_gst_fuente" && s.rw * s.rh < 0.25 && (!c || s.rw * s.rh > c.rw * c.rh)) c = s
+        }
+        Studio.oficio.hacer("momento", { id: m.id, camara: c ? [c.rx, c.ry, c.rw, c.rh] : [], sinDeshacer: true })
+    }
     function marcar(texto) { anotar("marcar", { titulo: texto }) }
+    function deshacer() { anotar("deshacer", {}) }
     // Se avisa igual si lo marcó la ventana, el atajo con el juego adelante, el celular o el asistente.
+    // La pausa, la repetición y los micrófonos se piden por el mismo camino.
     Connections {
         target: Studio.oficio
         ignoreUnknownSignals: true
         function onCambioDatos(accion) {
+            if (accion === "pausa") win.pausar()
+            else if (accion === "repetir") win.repetir()
+            else if (accion === "microfono") win.callar()
+            else if (accion === "cuenta") win.avisoCuenta = false
             if (accion !== "marcar") return
+            win.sonar()
+            win.anotarCamara()
             win.toast(Studio.aire.recording ? qsTr("Momento marcado") : qsTr("Momento anotado. Sin grabar no se puede recortar."),
                       Studio.aire.recording ? "ok" : "warn")
         }
     }
-    /// La tecla que marca aunque el juego esté adelante, o "" (en este sistema no hay, o se la sacaron).
-    readonly property string teclaMarcar: {
-        const a = Studio.acciones && Studio.acciones.globalesDisponibles ? Studio.acciones.atajos.find(x => x.accion === "oficio_marcar" && x.global) : null
-        return a ? a.tecla : ""
+    /// Las teclas que andan aunque el juego esté adelante: {accion: tecla}. Vacío, en esta computadora no se puede.
+    readonly property bool hayTeclas: !!Studio.acciones && Studio.acciones.globalesDisponibles
+    readonly property var teclas: {
+        const t = {}
+        if (hayTeclas) for (const x of Array.from(Studio.acciones.atajos)) if (x.global && !t[x.accion]) t[x.accion] = x.tecla
+        return t
+    }
+    readonly property string teclaMarcar: teclas["oficio_marcar"] || ""
+    /// Las de fábrica. Las traen las plantillas; un programa en blanco o uno viejo, no.
+    readonly property var teclasDeFabrica: ({ oficio_repetir: "Ctrl+Shift+F5", oficio_microfono: "Ctrl+Shift+F6", oficio_pausa: "Ctrl+Shift+F7",
+                                              oficio_marcar: "Ctrl+Shift+F8", tapar: "Ctrl+Shift+F9", destapar: "Ctrl+Shift+F10" })
+    /// Con el juego adelante no se ve si la tecla anduvo: un sonido corto lo dice. Sale por la escucha de las
+    /// alarmas, nunca por el programa; pero si se transmite lo que suena en la computadora, también se oye ahí.
+    property bool conSonido: false
+    readonly property bool seOyeAlAire: Array.from(Studio.inputs.audioInputs).some(e => String(e.tecnico || "").startsWith("loopback:"))
+    function ponerSonido(si) {
+        conSonido = si
+        Studio.uiGuardar("creadores.sonido", si)
+        if (si) Studio.alarmas.sonido.probar("aviso")
+    }
+    function sonar() { if (conSonido && Qt.application.state !== Qt.ApplicationActive) Studio.alarmas.sonido.probar("aviso") }
+    readonly property bool faltanTeclas: hayTeclas && Object.keys(teclasDeFabrica).some(a => !teclas[a])
+    function ponerTeclas() {
+        // Las de tapar de un programa anterior tapaban con un fundido: la tecla pasa a la de ahora.
+        const usadas = Array.from(Studio.acciones.atajos).filter(x => x.accion !== "ftb" && x.accion !== "ftb_sacar").map(x => x.tecla)
+        for (const a in teclasDeFabrica)
+            if (!teclas[a] && !usadas.includes(teclasDeFabrica[a])) Studio.acciones.asignarUi(teclasDeFabrica[a], a, true)
+        toast(qsTr("Teclas puestas. Probalas con el juego abierto."), "ok")
+    }
+    /// Al aire, un clic de más deja la noche sin recortes: se pregunta antes de dejar de grabar.
+    function pedirGrabar() {
+        if (!Studio.aire.recording || !Studio.aire.transmitiendo) { Studio.emision.toggleRecording(); return }
+        confirm({ title: qsTr("¿Dejar de grabar?"), text: qsTr("El vivo sigue. De acá en más no va a haber recortes."),
+                  accept: qsTr("Dejar de grabar"), reject: qsTr("Cancelar"),
+                  action: function() { if (Studio.aire.recording) Studio.emision.toggleRecording() } })
     }
 
     // --- El retardo -------------------------------------------------------------------------------
     /// Los segundos que tarda en verse lo que pasa. «Privacidad» descarta lo que todavía no salió.
     readonly property int retardo: Number(Studio.settings.draft["stream.retardoS"]) || 0
+    /// Lo que pasa de verdad con el retardo al aire: {pedido_s, s, tapado}, o null.
+    readonly property var retardoReal: {
+        const s = Array.from(Studio.emision.saludSalidas || []).find(x => x.activo && x.retardo)
+        return s ? s.retardo : null
+    }
+    readonly property int segundosReales: retardoReal && retardoReal.s > 0 ? Math.round(retardoReal.s) : retardo
+    readonly property string retardoTexto: retardo === 0 && !retardoReal ? ""
+        : !Studio.aire.transmitiendo ? qsTr("Vas a salir con %1 segundos de retardo.").arg(retardo)
+        : retardoReal && retardoReal.tapado ? qsTr("Tapado: lo que faltaba salir se borró.")
+        : retardoReal && !(retardoReal.s > 0) ? qsTr("Juntando el retardo…")
+        : qsTr("Te ven %1 segundos después. El chat también te llega tarde.").arg(segundosReales)
+    // Lo que todavía no salió se pierde al cortar: se espera a que la gente vea la despedida.
+    property int terminaEn: 0
+    function terminarConRetardo() {
+        confirm({ title: qsTr("¿Terminar la transmisión?"),
+                  text: qsTr("Se corta sola dentro de %1 segundos, cuando todos hayan visto el final. Quedate en la escena de cierre.").arg(segundosReales + 2),
+                  accept: qsTr("Terminar"), reject: qsTr("Cancelar"), action: function() { terminaEn = segundosReales + 2 } })
+    }
+    Timer {
+        interval: 1000; repeat: true; running: win.terminaEn > 0
+        onTriggered: {
+            if (!Studio.aire.transmitiendo) { win.terminaEn = 0; return }
+            if (--win.terminaEn > 0) return
+            Studio.emision.stopStreaming()
+            Studio.cuentas.vivos.cortarUi("todos")
+        }
+    }
     function ponerRetardo(s) {
         Studio.settings.setValue("stream.retardoS", s)
         const e = Studio.settings.apply()
@@ -72,7 +211,7 @@ Guiada {
     }
     Shortcut { sequence: "Ctrl+M"; enabled: !win.enInicio; onActivated: win.marcar("") }
 
-    // --- Los colores de la meta y la votación en la escena ------------------------------------------
+    // --- Los colores en pantalla -------------------------------------------------------------------
     // Siguen el tema de la ventana, salvo que se elija otro para la pantalla. Lo sabe el programa, así
     // el gráfico sale igual aunque la ventana se abra en otra computadora.
     readonly property var coloresEnPantalla: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.colores || ({}) : ({})
@@ -83,10 +222,47 @@ Guiada {
         if (!t || !Studio.oficio) return
         Studio.oficio.hacer("colores", { tema: id, acento: t.color.acento, fondo: t.color.fondo, tinta: t.color.tinta,
                                          redondeo: Math.round(14 * (t.forma ?? 1)), sinDeshacer: true })
+        pintar.restart()
     }
+    // La meta y la votación las pinta el programa. Las placas de la plantilla (la espera, la pausa, el cierre,
+    // los títulos) no son suyas: acá se les pone el mismo acento, a cada una una sola vez por color.
+    property var pintadas: ({})
+    function pintarPlacas() {
+        const acento = coloresEnPantalla.acento
+        if (enInicio || !acento) return
+        for (const f of Array.from(Studio.rotulador.fuentes)) {
+            const fija = ["espera", "pausa", "cierre"].includes(f.grafico)
+            if ((!fija && !["placa-titulo", "zocalo"].includes(f.grafico)) || !f.campos.some(c => c.clave === "acento") || pintadas[f.id] === acento) continue
+            pintadas[f.id] = acento
+            Studio.rotulador.setValor(f.id, "acento", acento)
+            if (fija || f.enAire) Studio.rotulador.disparar(f.id, false) // un título que no está puesto no se muestra
+        }
+    }
+    onColoresEnPantallaChanged: pintar.restart()
+    Timer { id: pintar; interval: 400; onTriggered: win.pintarPlacas() }
+    Connections { target: Studio.rotulador; ignoreUnknownSignals: true; function onCambio() { pintar.restart() } }
     function seguirTema() { if (!enInicio && temaEnPantalla === "") pintarGraficos("") }
     onTemaChanged: Qt.callLater(seguirTema)
     onEnInicioChanged: Qt.callLater(seguirTema)
+
+    // --- La cuenta regresiva ------------------------------------------------------------------------
+    // El gráfico de la escena de espera. Arranca sola al salir en vivo ahí, con los minutos de siempre, salvo
+    // que ya se haya puesto una (hasta las 21:30, por ejemplo). Al pasar a otra escena se terminó.
+    readonly property int cuenta: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.cuenta ?? -1 : -1
+    property int minutosDeCuenta: 5
+    property bool avisoCuenta: false
+    readonly property bool esperando: escenaDeEspera !== "" && escenaAhora === escenaDeEspera
+    readonly property bool esperandoAlAire: esperando && Studio.aire.transmitiendo
+    function contar(minutos) {
+        minutosDeCuenta = minutos
+        Studio.uiGuardar("creadores.cuenta", minutos)
+        anotar("cuenta", { minutos: minutos, sinDeshacer: true })
+    }
+    onEsperandoAlAireChanged: {
+        if (esperandoAlAire && cuenta < 0) anotar("cuenta", { minutos: minutosDeCuenta, sinDeshacer: true })
+        else if (!esperandoAlAire && cuenta >= 0) anotar("cuenta", { sinDeshacer: true })
+    }
+    onCuentaChanged: if (cuenta === 0 && esperandoAlAire && !avisoCuenta) { avisoCuenta = true; toast(qsTr("Terminó la cuenta: pasá a la escena que sigue."), "warn"); sonar() }
 
     property string tituloDeHoy: ""
     function ponerTitulo(t) { tituloDeHoy = t; Studio.uiGuardar("creadores.titulo", t) }
@@ -119,7 +295,7 @@ Guiada {
     /// El nombre lo pone el programa (EscenasViewModel.cpp), igual en todos los idiomas.
     readonly property string nombreRepeticion: "Repetición"
     onEscenaAhoraChanged: {
-        if (enPausa && escenaDePausa !== "" && escenaAhora !== escenaDePausa && escenaAhora !== dePausa) terminarPausa(false)
+        if (enPausa && escenaDePausa !== "" && escenaAhora !== escenaDePausa) terminarPausa(false)
         if (escenaAhora === nombreRepeticion && pidiendo) { pidiendo = false; noLlego.stop(); vuelve.restart() }
         else if (repitiendo && escenaAhora !== nombreRepeticion) { volverA = ""; vuelve.stop() }
     }
@@ -132,52 +308,113 @@ Guiada {
     readonly property bool hayRecortes: !!recortador
     readonly property var avance: plugins && plugins.valores.recortes ? plugins.valores.recortes : ({})
     readonly property bool recortando: porCortar.length > 0 || avance.estado === "cortando"
-    readonly property string carpetaRecortes: {
-        const c = String(avance.carpeta || "").split("\\").join("/")
-        return c === "" ? "" : (c[0] === "/" ? "file://" : "file:///") + c
+    readonly property string carpetaRecortes: url(avance.carpeta || "")
+    function porMotivo(motivo) {
+        return motivo === "sin_archivo" ? qsTr("no está la grabación en esta computadora")
+             : motivo === "sin_grabar" ? qsTr("ahí no se estaba grabando") : qsTr("no se pudo cortar")
+    }
+    readonly property string porQueNo: {
+        const que = porMotivo(avance.motivo)
+        return avance.cual ? qsTr("«%1»: %2.").arg(avance.cual).arg(que) : que[0].toUpperCase() + que.slice(1) + "."
     }
     readonly property string recorteTexto: porCortar.length > 0 ? qsTr("Preparando los recortes…")
         : avance.estado === "cortando" ? qsTr("Cortando: %1 de %2").arg(avance.hechos).arg(avance.total)
-        : avance.estado === "listo" && avance.error ? qsTr("Listos %1 de %2. Uno no salió: %3").arg(avance.hechos).arg(avance.total).arg(avance.error)
+        : avance.estado === "listo" && avance.error ? qsTr("Listos %1 de %2.").arg(avance.hechos).arg(avance.total) + " " + porQueNo
         : avance.estado === "listo" ? qsTr("Listos: %1 recortes para subir.").arg(avance.hechos)
-        : avance.estado === "error" ? qsTr("No salieron los recortes: %1").arg(avance.error) : ""
+        : avance.estado === "error" ? qsTr("No salieron los recortes.") + " " + porQueNo : ""
     property var porCortar: []
     /// Lo que ya se cortó, con sus nombres: si no cambió nada, no se ofrece hacerlo de nuevo.
     property string cortado: ""
-    readonly property string porHacer: JSON.stringify(Studio.oficio.vista.privado ? Studio.oficio.vista.privado.momentos.filter(m => m.desdeSeg >= 0).map(m => [m.id, m.titulo]) : [])
+    /// Cómo quedó cada uno al cortarlo: el que cambió después ya no es el del archivo.
+    property var cortados: ({})
+    function forma(m) { return JSON.stringify([m.titulo, m.desdeSeg, m.dura, m.camara]) }
+    function recorteDe(m) { return avance.rutas && cortados[m.id] === forma(m) ? avance.rutas[m.id] || "" : "" }
+    function url(ruta) { // en Windows la ruta no empieza con barra
+        const r = String(ruta).split("\\").join("/")
+        return r === "" ? "" : (r[0] === "/" ? "file://" : "file:///") + r.split("/").map(encodeURIComponent).join("/").replace("%3A", ":")
+    }
+    readonly property string porHacer: JSON.stringify(Studio.oficio.vista.privado ? Studio.oficio.vista.privado.momentos.filter(m => m.desdeSeg >= 0).map(m => [m.id, m.titulo, m.desdeSeg, m.dura, !m.cuidado || m.revisado === true, m.camara]) : [])
     readonly property bool alDia: avance.estado === "listo" && !avance.error && cortado === porHacer
+    /// Los que pisan algo que se tapó quedan afuera hasta que alguien los mire.
+    readonly property int sinRevisar: Studio.oficio.vista.privado ? Studio.oficio.vista.privado.momentos.filter(m => m.cuidado && !m.revisado).length : 0
     function recortar() {
-        const l = Studio.oficio.vista.privado.momentos.filter(m => m.desdeSeg >= 0)
-        if (l.length === 0 || !recortador) return
+        const l = Studio.oficio.vista.privado.momentos.filter(m => m.desdeSeg >= 0 && (!m.cuidado || m.revisado))
+        if (l.length === 0 || !recortador) {
+            if (sinRevisar > 0) toast(qsTr("Primero mirá los marcados con «Revisar»: ahí tapaste algo."), "warn")
+            return
+        }
         porCortar = l
         cortado = porHacer
-        if (recortador.estado === "corriendo") mandarRecortes()
-        else plugins.prender("recortes", true) // sigue abajo, cuando arranque
+        const c = {}
+        for (const m of l) c[m.id] = forma(m)
+        cortados = c
+        pedirle("recortar", { momentos: l, idioma: Qt.locale().name.slice(0, 2) })
     }
-    function mandarRecortes() {
-        if (porCortar.length === 0) return
-        plugins.controlUi("recortes", "recortar", JSON.stringify({ momentos: porCortar }))
+    /// Lo que se le pide al complemento mientras arranca, para mandárselo cuando esté.
+    property var pedidos: []
+    function pedirle(control, args) {
+        pedidos = pedidos.concat([[control, JSON.stringify(args)]])
+        if (recortador.estado === "corriendo") mandarPedidos()
+        else plugins.prender("recortes", true)
+    }
+    function mandarPedidos() {
+        const l = pedidos
+        pedidos = []
         porCortar = []
+        for (const p of l) plugins.controlUi("recortes", p[0], p[1])
     }
-    onRecortadorChanged: if (recortador && recortador.estado === "corriendo") mandarRecortes()
+    onRecortadorChanged: if (recortador && recortador.estado === "corriendo" && pedidos.length > 0) mandarPedidos()
+    // --- Subir uno a YouTube ---------------------------------------------------------------------------
+    // Privado: se mira allá y se publica desde la página de YouTube. Un vertical corto queda como Short.
+    readonly property var yt: Studio.modulos.prendidos.youtube ? Studio.youtube : null
+    readonly property var subida: yt && yt.upload && yt.upload.path ? yt.upload : null
+    readonly property int subidaParte: subida && subida.total > 0 ? Math.floor(100 * subida.sent / subida.total) : 0
+    function subir(m) {
+        const ruta = recorteDe(m)
+        if (ruta === "" || !yt) return
+        if (!yt.loggedIn) { toast(qsTr("Primero conectá YouTube, en «Dónde sale»."), "warn"); return }
+        yt.uploadRecording(ruta, String(m.titulo).slice(0, 100), tituloDeHoy, "private")
+    }
+    Connections {
+        target: win.yt
+        ignoreUnknownSignals: true
+        function onVideoSubido(ruta, enlace) {
+            const m = Studio.oficio.vista.privado.momentos.find(x => win.recorteDe(x) === ruta)
+            if (m) win.anotar("momento", { id: m.id, subido: enlace, sinDeshacer: true })
+        }
+    }
     Connections {
         target: win.plugins
         ignoreUnknownSignals: true
-        function onRespuesta(id, control, texto, ok) { if (id === "recortes" && !ok) win.toast(texto, "error") }
+        function onRespuesta(id, control, texto, ok) { if (id === "recortes" && !ok && control !== "ubicar") win.toast(texto, "error") }
     }
 
     // --- Dónde sale --------------------------------------------------------------------------------------
     function irAlPaso(i) { paso = i; preparando = true }
+    /// Los destinos que salieron en este vivo y nadie cortó: si uno de estos se detiene, se cayó.
+    property var salio: []
+    function anotarSalidas(filas) {
+        if (!Studio.aire.transmitiendo) { if (salio.length > 0) salio = []; return }
+        const nuevos = filas.filter(f => f.estado !== "detenido" && !salio.includes(f.uid)).map(f => f.uid)
+        if (nuevos.length > 0) salio = salio.concat(nuevos)
+    }
     /// Corta un solo destino; los demás siguen.
     function cortarUno(d) {
         confirm({ title: qsTr("¿Cortar solo %1?").arg(d.plataformaNombre || d.nombre), text: qsTr("Los demás siguen en vivo."),
                   accept: qsTr("Cortar"), reject: qsTr("Cancelar"),
-                  action: function() { Studio.cuentas.vivos.cortarUi(d.uid) } })
+                  action: function() { salio = salio.filter(u => u !== d.uid); Studio.cuentas.vivos.cortarUi(d.uid) } })
     }
-    Component.onCompleted: { tituloDeHoy = String(Studio.uiValor("creadores.titulo") || "") }
+    Component.onCompleted: {
+        tituloDeHoy = String(Studio.uiValor("creadores.titulo") || "")
+        conSonido = Studio.uiValor("creadores.sonido") === true
+        minutosDeCuenta = Number(Studio.uiValor("creadores.cuenta")) || 5
+    }
 
     transmision: ({
-        privacidad: "public", titulo: tituloDeHoy, espera: qsTr("Ya empezamos"), conEspera: true, grabar: true
+        privacidad: "public", titulo: tituloDeHoy, espera: qsTr("Ya empezamos"), grabar: true,
+        // Con la escena de espera, que tiene la cuenta regresiva: la placa la taparía. Es un programa público: no
+        // se pregunta cada noche.
+        conEspera: true, escenaEspera: escenaDeEspera, calla: true, avisoPublico: ""
     })
     inicio: ({
         arte: "Creadores", ancha: true, letra: "Rubik-Bold", texto: "Rubik",
@@ -196,9 +433,9 @@ Guiada {
                        acento: "#ff7a2f", sobreAcento: "#230c02", tarjeta: "#27150f", linea: "#51291c" } }
         ],
         titulo: qsTr("¿Qué sale hoy?"), bajada: qsTr("Elegí, probá y salí en vivo."),
-        empezar: qsTr("Salir en vivo"), guardados: qsTr("Tus programas"), enBlanco: qsTr("Programa en blanco"),
+        empezar: qsTr("Armar uno nuevo"), guardados: qsTr("Tus programas"), enBlanco: qsTr("Programa en blanco"),
         pedido: qsTr("Armá el próximo capítulo igual que el último"),
-        sugeridos: [qsTr("Buscá los mejores momentos"), qsTr("Escribí el título")],
+        sugeridos: [qsTr("Poneles nombre a los momentos de anoche"), qsTr("Escribí el título")],
         plantillas: {
             "streaming-juegos": [qsTr("Juego"), qsTr("Partida, cámara y chat")],
             "entrevista": [qsTr("Podcast con invitado"), qsTr("Charla con buen audio y video para redes")],
@@ -206,8 +443,8 @@ Guiada {
         }
     })
     trabajo: ({
-        izquierda: ["Canales", "Marcados"], centro: ["Programa", "Pauta", "ChatJuega"], abajo: "Mando", derecha: ["ChatJunto"],
-        titulos: { Canales: qsTr("Dónde sale"), Marcados: qsTr("Momentos"), ChatJunto: qsTr("Chat de todos"), Pauta: qsTr("Temas y meta"), ChatJuega: qsTr("El chat juega") },
+        izquierda: ["Canales", "Marcados"], centro: ["Programa", "Pauta", "ChatJuega", "Preguntas", "Titulo"], abajo: "Mando", derecha: ["ChatJunto"],
+        titulos: { Canales: qsTr("Dónde sale"), Marcados: qsTr("Momentos"), ChatJunto: qsTr("Chat de todos"), Pauta: qsTr("Temas y meta"), ChatJuega: qsTr("El chat juega"), Preguntas: qsTr("Preguntas"), Titulo: qsTr("Título") },
         empezar: qsTr("Empezar el programa"),
         principal: () => !Studio.aire.transmitiendo
             ? { texto: qsTr("Salir en vivo"), icono: "▶", activo: true, confirmar: "", hace: () => win.openStreamDialog() }
@@ -219,7 +456,9 @@ Guiada {
           ayuda: qsTr("Creá el programa desde una plantilla y conectá las cámaras, el juego y los micrófonos."),
           piezas: [
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus programas"), ancho: 1 },
-              { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 } ] ] },
+              { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 1 } ],
+            [ { que: "trabajo:ColoresPantalla", titulo: qsTr("Colores en pantalla"), ancho: 1 },
+              { que: "trabajo:Teclas", titulo: qsTr("Teclas con el juego adelante"), ancho: 1 } ] ] },
         { titulo: qsTr("Canal"),
           ayuda: qsTr("Un título para todos lados, la categoría y dónde vas a salir. Conectá cada cuenta una sola vez."),
           piezas: [

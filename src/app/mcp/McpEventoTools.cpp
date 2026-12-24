@@ -1711,7 +1711,7 @@ void registerEventoTools(McpCore& core, EventoViewModel& ev, InterfazMcp& vm, Fi
                 if (f.visible) v.push_back(f.nombre);
         return v;
     };
-    fuentes.ordenDelDia = [&vm]() { return vm.ordenDelDia().puntos(); };
+    fuentes.ordenDelDia = [&vm]() { return vm.ordenDelDia().sinReservados(); };
     fuentes.eventoDeEscenario = [](const std::string& escenario) { return eventoDeEscenario(escenario); };
     registerLineaTools(core, ev, std::move(fuentes));
 }

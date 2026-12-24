@@ -1,5 +1,6 @@
-// El video de cada egresado, para su familia: se separa de la grabación donde quedó anotado su nombre
-// (Studio.oficio, `cortes`; corta Studio.cortador). A quien no tiene permiso de imagen no se lo separa.
+// La carpeta de cada egresado, para su familia: su video en MP4 y sus mejores fotos, separados de la grabación donde
+// quedó anotado su nombre (Studio.oficio, `cortes`). Lo hace el plugin «fotos-egresados», que se prende recién cuando se
+// pide y se apaga al terminar; lo hecho queda anotado en la lista del acto.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -8,107 +9,149 @@ import "../../controls"
 
 Bloque {
     id: raiz
-    readonly property var cortador: Studio.cortador
-    readonly property var cortes: Array.from((Studio.oficio.vista.privado || {}).cortes || [])
+    readonly property var v: Studio.oficio.vista.privado || ({})
+    readonly property var cortes: Array.from(v.cortes || [])
+    readonly property var sinGrabar: Array.from(v.sinGrabar || [])
     readonly property var separables: cortes.filter(c => c.imagen !== "no")
-    readonly property var pendientes: separables.filter(c => !["listo", "espera", "cortando"].includes(trabajo(c.id).estado))
-    readonly property int listos: separables.filter(c => trabajo(c.id).estado === "listo").length
+    readonly property var pendientes: separables.filter(c => !bien(c))
+    readonly property var conFalla: separables.filter(c => c.hecho && c.hecho.problema)
+    readonly property int listos: separables.length - pendientes.length
+    readonly property int ajuste: (v.video || {}).ajuste || 0
+    readonly property bool grabando: Studio.aire.recording === true
+    readonly property var dice: plugin.valores
+    readonly property bool sacando: plugin.ocupado || (plugin.corriendo && dice.fase === "sacando")
+    property bool pedido: false
     property string error: ""
-    readonly property Complemento fotos: Complemento { plugin: "fotos-egresados"; onAndandoChanged: if (andando && raiz.pedidas) raiz.sacar() }
-    property bool pedidas: false
-    function porQue(f) {
-        return f.problema === "rapido" ? qsTr("%1 pasó muy rápido para sacarle una foto sin mostrar a otra persona.").arg(f.quien)
-             : f.problema === "oscuro" ? qsTr("El momento de %1 está oscuro.").arg(f.quien)
-             : f.problema === "grabando" ? qsTr("Dejá de grabar para sacar las fotos.")
-             : qsTr("No se pudo con %1: %2").arg(f.quien || "").arg(f.problema)
-    }
-    readonly property bool sacando: fotos.dice.fase === "sacando"
-    /// El plugin se prende recién acá, la primera vez que se piden.
-    function sacar() {
-        pedidas = !fotos.andando
-        if (pedidas) fotos.prender(true)
-        else fotos.pedir("sacar", { carpeta: qsTr("Fotos de egresados") })
-    }
-    function trabajo(id) { return cortador.trabajos[id] || ({ estado: "", ruta: "", error: "" }) }
-    function separar(c) {
-        error = cortador.cortar(c.id, c.archivo, c.desde, c.hasta, c.grupo ? c.grupo + " - " + c.nombre : c.nombre, qsTr("Egresados"))
-        return error === ""
-    }
-    dato: cortes.length > 0 ? qsTr("%1 de %2").arg(listos).arg(separables.length) : ""
+    function bien(c) { return !!c.hecho && c.hecho.video !== "" && c.hecho.fotos > 0 }
 
-    Vacio {
-        visible: raiz.cortes.length === 0
-        texto: qsTr("Grabá el acto y nombrá a cada uno con el botón grande: acá vas a poder separar el video de cada familia.")
-    }
-    Text {
-        visible: Studio.aire.recording && raiz.cortes.length > 0
-        Layout.fillWidth: true; wrapMode: Text.WordWrap
-        text: qsTr("Dejá de grabar para separar los videos.")
-        color: Theme.warn; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
-    }
-    RowLayout {
-        visible: raiz.cortes.length > 0
-        Layout.fillWidth: true
-        spacing: 8
-        GlassButton { text: qsTr("Separar un video por egresado"); active: enabled; enabled: !Studio.aire.recording && raiz.pendientes.length > 0
-                      onClicked: { for (const c of raiz.pendientes) if (!raiz.separar(c)) break } }
-        GlassButton { visible: raiz.cortador.ocupado; text: qsTr("Cancelar"); onClicked: raiz.cortador.cancelar() }
-    }
-    RowLayout {
-        visible: raiz.cortes.length > 0
-        Layout.fillWidth: true
-        spacing: 8
-        GlassButton { text: qsTr("Sacar las mejores fotos"); enabled: !Studio.aire.recording && !raiz.sacando && (!raiz.pedidas || raiz.fotos.error !== "") && raiz.separables.length > 0
-                      onClicked: raiz.sacar() }
-        GlassButton { visible: raiz.sacando; text: qsTr("Cancelar"); onClicked: raiz.fotos.pedir("cancelar") }
-        Text {
-            Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-            readonly property var f: raiz.fotos.dice
-            text: raiz.fotos.error !== "" ? raiz.fotos.error
-                  : raiz.pedidas ? qsTr("Preparando…")
-                  : raiz.sacando ? qsTr("Fotos de %1 de %2").arg(f.hechas || 0).arg(f.total || 0)
-                  : f.problema ? qsTr("Fotos de %1 de %2").arg(f.hechas || 0).arg(f.total || 0) + ". " + raiz.porQue(f)
-                  : f.fase === "listo" ? qsTr("Fotos de %1 de %2").arg(f.hechas || 0).arg(f.total || 0) + ". " + qsTr("Están en %1").arg(f.carpeta || "")
-                  : qsTr("Hasta tres por persona, las más nítidas de su momento. Elegí vos: no mira si alguien cerró los ojos.")
-            color: raiz.fotos.error !== "" || (!raiz.sacando && f.problema) ? Theme.live : Theme.textDim
-            font { family: Theme.font; pixelSize: 14 }
+    PluginPropio {
+        id: plugin
+        plugin: "fotos-egresados"
+        onContesto: (control, texto, ok) => { if (!ok) raiz.error = qsTr("No se pudo empezar. Cerrá el programa, abrilo y probá otra vez.") }
+        onFichaChanged: if (raiz.pedido && ficha && (ficha.estado === "caido" || ficha.estado === "bloqueado")) {
+            raiz.pedido = false
+            raiz.error = ficha.estado === "bloqueado" ? qsTr("Cortá la transmisión: mientras se está en vivo no se separa nada.") : qsTr("No arrancó. %1").arg(ficha.error || "")
         }
     }
+    // Terminó: el plugin no queda andando para el próximo acto.
+    readonly property bool sobra: plugin.corriendo && !plugin.ocupado && dice.fase !== "sacando"
+    onSobraChanged: if (sobra) apagar.restart()
+    Timer { id: apagar; interval: 3000; running: raiz.sobra; onTriggered: if (raiz.sobra) { raiz.pedido = false; plugin.apagar() } }
+
+    function separar(cuales) {
+        error = ""
+        pedido = plugin.pedir("sacar", { carpeta: qsTr("Egresados"), mirar: qsTr("Para mirar"), ids: cuales.map(c => c.id) })
+        if (!pedido) error = qsTr("En esta computadora está apagado el módulo de plugins, que es el que separa los videos.")
+    }
+    /// Uno del principio, uno del medio y uno del final.
+    function tres() {
+        const l = separables
+        return l.length <= 3 ? l : [l[0], l[Math.floor(l.length / 2)], l[l.length - 1]]
+    }
+    function porQue(problema) {
+        return problema === "rapido" ? qsTr("pasó muy rápido para separarlo sin mostrar a otra persona")
+             : problema === "oscuro" ? qsTr("su momento está oscuro, no hay foto")
+             : problema === "placa" ? qsTr("en su momento se veía una placa y no una cámara, no hay foto")
+             : problema === "no_esta" ? qsTr("no está la grabación: fijate si se movió o si falta un disco")
+             : problema === "disco" ? qsTr("no se pudo escribir en la carpeta: fijate si hay lugar en el disco")
+             : qsTr("no se pudo")
+    }
+    function abrir(ruta) { Qt.openUrlExternally("file://" + (ruta[0] === "/" ? "" : "/") + encodeURI(ruta.replace(/\\/g, "/")).replace(/#/g, "%23")) }
+    function carpetaDe(ruta) { return ruta.replace(/[\/\\][^\/\\]*$/, "") }
+    dato: separables.length > 0 ? qsTr("%1 de %2").arg(listos).arg(separables.length) : ""
+
+    Vacio {
+        visible: raiz.cortes.length === 0 && raiz.sinGrabar.length === 0
+        texto: qsTr("Grabá el acto y nombrá a cada uno con el botón grande: acá vas a poder armar la carpeta de cada familia.")
+    }
+    Flow {
+        visible: raiz.cortes.length > 0
+        Layout.fillWidth: true
+        spacing: 8
+        GlassButton { visible: !raiz.sacando && raiz.listos === 0 && raiz.separables.length > 3; text: qsTr("Probar con tres"); active: true; enabled: !raiz.grabando
+                      onClicked: raiz.separar(raiz.tres()) }
+        GlassButton { visible: !raiz.sacando; active: raiz.listos > 0 || raiz.separables.length <= 3; enabled: !raiz.grabando && raiz.pendientes.length > 0
+                      text: raiz.listos > 0 ? qsTr("Separar los %1 que faltan").arg(raiz.pendientes.length) : qsTr("Separar a todos")
+                      onClicked: raiz.separar(raiz.pendientes) }
+        GlassButton { visible: raiz.sacando && !plugin.ocupado; text: qsTr("Cancelar"); onClicked: plugin.vm.controlUi(plugin.plugin, "cancelar", "{}") }
+        GlassButton { visible: !!raiz.v.carpetaVideos; text: qsTr("Abrir la carpeta"); onClicked: raiz.abrir(raiz.v.carpetaVideos) }
+        GlassButton { visible: raiz.cortes.length > 0 && !raiz.grabando; text: qsTr("Ver la grabación"); onClicked: raiz.abrir(raiz.cortes[0].archivo) }
+    }
     Text {
-        visible: raiz.error !== ""
-        Layout.fillWidth: true; wrapMode: Text.WordWrap
-        text: raiz.error
-        color: Theme.live; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+        visible: raiz.cortes.length > 0
+        Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+        readonly property bool mal: raiz.error !== "" || raiz.grabando
+        text: raiz.error !== "" ? raiz.error
+              : raiz.grabando ? qsTr("Dejá de grabar para separar los videos.")
+              : plugin.ocupado ? qsTr("Preparando…")
+              : raiz.sacando ? qsTr("Van %1 de %2").arg(raiz.dice.hechas || 0).arg(raiz.dice.total || 0)
+              : raiz.listos === 0 ? qsTr("Una carpeta por persona, con su video y hasta tres fotos. Las fotos son cuadros de lo que salió al aire, con el nombre si estaba puesto. Elegilas vos: el programa no mira si alguien cerró los ojos.")
+              : raiz.conFalla.length > 0 ? qsTr("Falta algo de: %1").arg(raiz.conFalla.map(c => c.nombre).join(", "))
+              : raiz.pendientes.length > 0 ? qsTr("Mirá estos antes de seguir. Si empiezan tarde o temprano, corré los segundos y probá otra vez.")
+              : qsTr("Están todas. Mirá primero las de la carpeta «Para mirar».")
+        color: mal ? Theme.live : Theme.textDim
+        font { family: Theme.font; pixelSize: 14; weight: mal ? Font.DemiBold : Font.Normal }
+    }
+    RowLayout {
+        visible: raiz.cortes.length > 0 && !raiz.sacando
+        Layout.fillWidth: true
+        spacing: 8
+        Text { text: qsTr("Empiezan"); color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
+        GlassButton { text: "−"; Accessible.name: qsTr("Un segundo antes"); onClicked: Studio.oficio.hacer("video", { ajuste: raiz.ajuste - 1 }) }
+        Text { Layout.preferredWidth: 170; horizontalAlignment: Text.AlignHCenter
+               text: raiz.ajuste === 0 ? qsTr("cuando se nombró") : raiz.ajuste > 0 ? qsTr("%1 s después").arg(raiz.ajuste) : qsTr("%1 s antes").arg(-raiz.ajuste)
+               color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
+        GlassButton { text: "+"; Accessible.name: qsTr("Un segundo después"); onClicked: Studio.oficio.hacer("video", { ajuste: raiz.ajuste + 1 }) }
+        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: qsTr("Vale para los videos, las fotos y la página."); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
     }
     ListView {
+        id: lista
         visible: count > 0
         Layout.fillWidth: true; Layout.fillHeight: true
         implicitHeight: 200
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { }
-        model: raiz.cortes
+        model: raiz.cortes.concat(raiz.sinGrabar)
         delegate: RowLayout {
             id: una
             required property var modelData
-            readonly property var t: raiz.trabajo(modelData.id)
+            readonly property var h: modelData.hecho || null
             width: ListView.view.width - 12
-            height: 44
+            height: Math.max(52, implicitHeight + 8)
             spacing: 10
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: una.modelData.nombre
-                   color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
-            Text {
-                Layout.maximumWidth: parent.width * 0.5; elide: Text.ElideRight; textFormat: Text.PlainText
-                text: una.modelData.imagen === "no" ? qsTr("Sin permiso de imagen: no se separa")
-                      : una.t.estado === "error" ? una.t.error
-                      : una.t.estado === "espera" ? qsTr("En la fila")
-                      : una.t.estado === "cortando" ? qsTr("Separando…")
-                      : una.t.estado === "listo" ? qsTr("Listo")
-                      : qsTr("De %1 a %2").arg(Theme.mmss(una.modelData.desde)).arg(Theme.mmss(una.modelData.hasta))
-                color: una.t.estado === "error" ? Theme.live : una.t.estado === "listo" ? Theme.ok : Theme.textDim
-                font { family: Theme.font; pixelSize: 14 }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: una.modelData.nombre
+                       color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: una.modelData.grupo
+                       color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
             }
+            ColumnLayout {
+                Layout.maximumWidth: una.width * 0.55
+                spacing: 0
+                Text {
+                    Layout.alignment: Qt.AlignRight
+                    Layout.maximumWidth: una.width * 0.55; elide: Text.ElideRight; textFormat: Text.PlainText
+                    text: una.modelData.archivo === undefined ? qsTr("No se grabó")
+                          : una.modelData.imagen === "no" ? qsTr("Sin permiso de imagen: no se separa")
+                          : una.h ? [una.h.video ? qsTr("Video listo") : qsTr("Sin video"), una.h.fotos > 0 ? qsTr("%n foto", "", una.h.fotos) : qsTr("sin fotos")].join(", ")
+                          : qsTr("De %1 a %2").arg(Theme.mmss(una.modelData.desde)).arg(Theme.mmss(una.modelData.hasta))
+                    color: una.modelData.archivo === undefined || (una.h && !raiz.bien(una.modelData)) ? Theme.live : una.h ? Theme.ok : Theme.textDim
+                    font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+                }
+                Text {
+                    Layout.alignment: Qt.AlignRight
+                    Layout.maximumWidth: una.width * 0.55; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignRight
+                    visible: text !== ""
+                    text: una.h && una.h.problema ? raiz.porQue(una.h.problema)
+                          : una.modelData.vecino && una.modelData.imagen !== "no" ? qsTr("Miralo antes de mandarlo: pasó al lado de alguien sin permiso") : ""
+                    color: Theme.text; font { family: Theme.font; pixelSize: 13 }
+                }
+            }
+            GlassButton { visible: !!una.h && !!una.h.video; compact: true; letra: 13; text: qsTr("Abrir"); onClicked: raiz.abrir(raiz.carpetaDe(una.h.video)) }
         }
     }
-    Item { visible: raiz.cortes.length === 0; Layout.fillHeight: true }
+    Item { visible: lista.count === 0; Layout.fillHeight: true }
 }

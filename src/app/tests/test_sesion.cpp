@@ -35,7 +35,7 @@ int main(int argc, char** argv) {
                                      {{"id", "d"}, {"nombre", "Dani"}, {"banca", "4"}},
                                      {{"id", "s"}, {"nombre", "Secretaría"}, {"banca", ""}}});
     std::vector<std::string> conectados;
-    bool tapado = false, frenado = false, abierto = false;
+    bool tapado = false, frenado = false, pausado = false, abierto = false;
     std::string placa, tema;
     std::int64_t deCero = 0;
     std::int64_t reloj = 1700000000000;
@@ -47,7 +47,8 @@ int main(int argc, char** argv) {
     g.quorum = [&] { return q.estado(); };
     g.tapar = [&](bool t, const std::string& texto) { tapado = t; placa = texto; };
     g.reservar = [&](bool r) { frenado = r; };
-    g.algoAbierto = [&] { return abierto; };
+    g.pausar = [&](bool p) { pausado = p; };
+    g.algoAbierto = [&](bool) { return abierto; };
     g.cargarOficial = [&](const json& r) { return q.cargarOficial(r); };
     g.celulares = [&](const std::string& t) { tema = t; };
     g.deCero = [&](std::int64_t abrio, bool) { deCero = abrio; };
@@ -72,6 +73,7 @@ int main(int argc, char** argv) {
     sesion.votar("b", "negativo");
     CHECK(!sesion.proclamar().empty() && q.oficiales().empty(), "falta un voto: no se proclama");
     CHECK(sesion.estado()["votacion"]["faltan"] == json::array({"Caro"}), "dice quién falta");
+    CHECK(sesion.estado()["votacion"]["mayoria"] == "simple" && sesion.estado()["votacion"]["necesarios"] == 2, "la mayoría y cuántos hacen falta");
     {
         Sesion otra(datos, g);
         CHECK(otra.estado()["votacion"]["afirmativos"] == 1, "se cayó el programa: los votos siguen");
@@ -93,9 +95,18 @@ int main(int argc, char** argv) {
     CHECK(!sesion.votacionAnular("").empty() && sesion.votacionAnular("se pidió otra redacción").empty(), "anular pide el motivo");
 
     CHECK(sesion.intermedio(15).empty() && tapado && placa.find("Volvemos") != std::string::npos, "cuarto intermedio: placa con la hora de vuelta");
-    CHECK(sesion.reanudar().empty() && !tapado && !frenado, "vuelve");
-    CHECK(!sesion.reservar("").empty(), "reservada: pide el motivo");
-    CHECK(sesion.reservar("legajo de personal").empty() && tapado && frenado, "reservada: tapada y sin guardar");
+    CHECK(pausado && !frenado, "el cuarto intermedio pausa la transcripción; la grabación sigue, con la placa");
+    tapado = false;
+    abierto = true;
+    CHECK(sesion.vigilar() && tapado && sesion.estado()["destapada"] == false, "destapada desde otro lado: se vuelve a tapar");
+    CHECK(sesion.vigilar() && sesion.estado()["destapada"] == true, "si no se pudo, la mesa lo sabe");
+    abierto = false;
+    CHECK(!sesion.vigilar() && sesion.estado()["destapada"] == false, "y cuando se tapa, también");
+    CHECK(sesion.intermedio(40).empty() && sesion.situacion() == "intermedio", "se alarga: otra hora de vuelta");
+    CHECK(sesion.reanudar().empty() && !tapado && !frenado && !pausado, "vuelve");
+    CHECK(sesion.reservar().empty() && tapado && frenado && sesion.estado()["falta_motivo"] == true, "reservada: primero se cierra, sin esperar el motivo");
+    CHECK(!sesion.motivoReserva("").empty() && sesion.motivoReserva("legajo de personal").empty() && sesion.estado()["falta_motivo"] == false,
+          "y el motivo después");
     CHECK(placa.find("legajo") == std::string::npos, "la placa no dice el motivo");
     tapado = frenado = false;
     CHECK(!sesion.vigilar(), "nada abierto: nada que cerrar");
@@ -105,19 +116,68 @@ int main(int argc, char** argv) {
     sesion.votacionAbrir({{"asunto", "Sanción"}, {"metodo", "secreta"}});
     CHECK(tema.empty(), "reservada: el tema no va a los celulares");
     sesion.contar({{"afirmativos", 3}});
+    CHECK(sesion.estadoSinReservados().dump().find("Sanción") == std::string::npos, "el asistente no lee lo que se vota en reserva");
     CHECK(sesion.proclamar().empty() && q.oficiales().back()["reservada"] == true && q.publicos().size() == 2, "su resultado no se publica");
+    CHECK(sesion.nota({{"texto", "Dijo algo de Sanción"}}).empty(), "una nota en reserva");
     CHECK(sesion.reanudar().empty() && !tapado && !frenado, "vuelve a ser pública");
+    CHECK(sesion.anexoActa().find("Sanción") == std::string::npos && q.anexoActa().find("Sanción") == std::string::npos &&
+              sesion.anexoActa().find("Votación en sesión reservada") != std::string::npos,
+          "el acta: que se votó en reserva, y nada más");
+    CHECK(sesion.estadoSinReservados().dump().find("Sanción") == std::string::npos && q.sinReservados().dump().find("Sanción") == std::string::npos &&
+              q.sinReservados().size() == q.oficiales().size(),
+          "ni al asistente, después");
+
+    // Votar de nuevo con lo cargado: se corrige una banca.
+    const int cual = static_cast<int>(q.oficiales().size()) + 1;
+    sesion.votacionAbrir({{"asunto", "Con un error"}});
+    for (const char* i : {"a", "b", "c"}) sesion.votar(i, "afirmativo");
+    CHECK(sesion.proclamar().empty() && q.ultimaPublica()["asunto"] == "Con un error", "proclamada con un voto mal cargado");
+    CHECK(q.anular(cual, "error de carga").empty() && q.ultimaPublica().empty(), "anulada: no queda la de antes como si fuera la de ahora");
+    sesion.votacionAbrir({{"asunto", "Con un error"}, {"votos", {{"a", "afirmativo"}, {"b", "afirmativo"}, {"c", "afirmativo"}, {"d", "ausente"}}}});
+    sesion.votar("b", "negativo");
+    CHECK(sesion.estado()["votacion"]["listo"] == true && sesion.estado()["votacion"]["negativos"] == 1, "votar de nuevo: solo se toca el que estaba mal");
+    // Se levantan para dejar sin número: no se proclama sin el motivo.
+    conectados = {};
+    CHECK(sesion.presentes().size() == 2 && !sesion.proclamar().empty(), "sin quórum no se proclama");
+    CHECK(sesion.proclamar("negativo").size() > 0 && sesion.proclamar("negativo", "se retiró un bloque").empty(), "con el motivo sí, y va al acta");
+    CHECK(sesion.anexoActa().find("se retiró un bloque") != std::string::npos, "el motivo, en el acta");
+    conectados = {"c", "a"};
+    sesion.refrescar();
+    sesion.votacionAbrir({{"asunto", "Todos se abstienen"}});
+    for (const char* i : {"a", "b", "c"}) sesion.votar(i, "abstencion");
+    CHECK(sesion.estado()["votacion"]["empate"] == false && sesion.proclamar().empty() && q.oficiales().back()["aprobado"] == false,
+          "todos se abstienen: no hay nada que desempatar, no se aprueba");
+    CHECK(sesion.nota({{"texto", "Pide que conste"}, {"punto", 2}, {"orador", "Ana"}}).empty(), "una nota");
 
     sesion.presente("b", false);
     CHECK(q.estado()["hay_quorum"] == false && !sesion.votacionAbrir({{"asunto", "Sin quórum"}}).empty(), "sin quórum no se vota");
     CHECK(!sesion.nueva().empty(), "con la sesión abierta no se empieza otra");
     CHECK(sesion.levantar().empty(), "se levanta");
+    CHECK(sesion.reabrir().empty() && sesion.situacion() == "abierta" && sesion.estado()["levanto_ms"] == 0, "se levantó por error: sigue");
+    sesion.intermedio(0);
+    CHECK(sesion.levantar().empty() && tapado && placa.find("terminó") != std::string::npos && sesion.estado()["tapada"] == "intermedio",
+          "se levanta desde el cuarto intermedio, con la placa de cierre");
+    CHECK(sesion.reabrir().empty() && sesion.situacion() == "intermedio" && tapado && sesion.levantar().empty(), "al reabrir vuelve tapada, como estaba");
+    CHECK(sesion.destapar().empty() && !tapado && !pausado && !sesion.destapar().empty(), "la placa se saca cuando se quiere");
     const std::string acta = sesion.anexoActa();
-    for (const char* t : {"Se abre la sesión", "Se retira Beto", "legajo de personal", "Sin quórum", "Se levanta la sesión"})
+    for (const char* t : {"**Presentes:** Ana (X), Beto, Caro.", "**Ausentes:** Dani.", "Nota (punto 2, Ana): Pide que conste", "Se abre la sesión", "Se retira Beto", "legajo de personal", "Sin quórum", "Se levanta la sesión"})
         CHECK(acta.find(t) != std::string::npos, t);
+    {
+        std::size_t k = 0;
+        int seguidas = 0;
+        for (std::size_t p = 0; (p = acta.find("| Hay quórum |", p)) != std::string::npos; ++p) ++k;
+        for (std::size_t p = 0; (p = acta.find("| Sin quórum |", p)) != std::string::npos; ++p) ++seguidas;
+        CHECK(k <= static_cast<std::size_t>(seguidas), "«Hay quórum» solo cuando vuelve a haber");
+    }
     CHECK(deCero == 0, "todavía no se borró nada");
     CHECK(sesion.nueva().empty() && sesion.presentes().size() == 2 && sesion.anexoActa().empty(), "otra sesión, de cero (quedan los conectados)");
     CHECK(deCero > 0, "y avisa cuál terminó, para guardar y borrar sus votaciones");
+
+    // Un ensayo no se archiva.
+    deCero = -1;
+    CHECK(sesion.ponerEnsayo(true).empty() && sesion.abrir("prueba").empty() && !sesion.ponerEnsayo(false).empty(), "el ensayo se elige antes de abrir");
+    sesion.levantar();
+    CHECK(sesion.nueva().empty() && deCero == 0 && !sesion.ensayo(), "termina y no deja nada");
 
     if (g_fallas == 0) std::printf("test_sesion: todo bien\n");
     return g_fallas == 0 ? 0 : 1;

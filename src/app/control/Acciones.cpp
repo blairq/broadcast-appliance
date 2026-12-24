@@ -33,6 +33,7 @@ json herr(const std::string& id, const std::string& nombre, const std::string& g
 /// Las acciones de aire que se listan también para cada salida («take@cam2»).
 const std::set<std::string>& dePorSalida() {
     static const std::set<std::string> s{"take",     "ftb",        "ftb_sacar",       "placa",          "placa_sacar", "grabar",
+                                         "tapar",    "destapar",
                                          "linea_go", "linea_hold", "linea_siguiente", "linea_anterior", "linea_saltar",
                                          "dsk:1",    "dsk:2",      "dsk:3",           "dsk:4"};
     return s;
@@ -64,6 +65,10 @@ json Acciones::catalogo() const {
         herr("take", traducir("acciones", "TAKE (el preview al aire)"), aire, "preview_al_aire"),
         herr("ftb", traducir("acciones", "FTB: a negro"), aire, "aire_ftb", {{"activar", true}}),
         herr("ftb_sacar", traducir("acciones", "Sacar el negro"), aire, "aire_ftb", {{"activar", false}}),
+        // Para cuando se ve lo que no se tenía que ver: de golpe y sin sonido, no en un fundido.
+        herr("tapar", traducir("acciones", "Tapar ya (sin fundido y sin sonido)"), aire, "aire_ftb",
+             {{"activar", true}, {"ms", 0}, {"audio", "bajar"}}),
+        herr("destapar", traducir("acciones", "Mostrar otra vez"), aire, "aire_ftb", {{"activar", false}, {"ms", 300}, {"audio", "bajar"}}),
         herr("placa", traducir("acciones", "Placa «Volvemos enseguida»"), aire, "aire_placa", {{"activar", true}}),
         herr("placa_sacar", traducir("acciones", "Sacar la placa"), aire, "aire_placa", {{"activar", false}}),
         herr("grabar", traducir("acciones", "Grabar"), traducir("acciones", "Salidas"), "record_start"),
@@ -105,6 +110,12 @@ json Acciones::catalogo() const {
         for (const auto& [accion, nombre] : {std::pair<std::string, std::string>{"marcar", traducir("acciones", "Marcar este momento")},
                                              {"siguiente", traducir("acciones", "Pasar al siguiente de la lista")}})
             if (g_.oficioTiene(accion)) c.push_back(herr("oficio_" + accion, nombre, oficio, "oficio", {{"accion", accion}}));
+        // Las que hace su ventana (la escena de pausa, los micrófonos): no son un cambio para deshacer.
+        for (const auto& [accion, nombre] : {std::pair<std::string, std::string>{"pausa", traducir("acciones", "Pausa, o volver")},
+                                             {"repetir", traducir("acciones", "Repetir lo último")},
+                                             {"microfono", traducir("acciones", "Cerrar o abrir los micrófonos")}})
+            if (g_.oficioTiene(accion))
+                c.push_back(herr("oficio_" + accion, nombre, oficio, "oficio", {{"accion", accion}, {"datos", {{"sinDeshacer", true}}}}));
     }
     for (int capa = 1; capa <= 4; ++capa)
         c.push_back({{"id", "dsk:" + std::to_string(capa)},

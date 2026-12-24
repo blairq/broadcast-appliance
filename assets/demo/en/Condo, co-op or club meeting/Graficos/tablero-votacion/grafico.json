@@ -78,7 +78,7 @@
       "titulo": "Each person's vote",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "JSON: [{nombre, grupo, banca, voto}], with voto as afirmativo, negativo, abstencion, no_participa or empty. Without this, only totals are shown."
+      "ayuda": "JSON: [{nombre, grupo, banca, voto, x, y}], with voto as afirmativo, negativo, abstencion, no_participa or empty; x, y: where the seat is in the room. Without this, only totals are shown."
     },
     {
       "clave": "opciones",
@@ -106,7 +106,7 @@
       "titulo": "Layout",
       "tipo": "opcion",
       "porDefecto": "auto",
-      "ayuda": "auto: hemicycle if each person's vote is known, otherwise totals. franja: at the bottom, with the room in view.",
+      "ayuda": "auto: the room as it is (or a hemicycle) if each person's vote is known, otherwise totals. franja: at the bottom, with the room in view.",
       "opciones": [
         "auto",
         "hemiciclo",
@@ -147,6 +147,13 @@
       "tipo": "texto",
       "porDefecto": "recinto",
       "ayuda": "The program fills this in."
+    },
+    {
+      "clave": "coloresVersion",
+      "titulo": "Window colors",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The app fills it in."
     },
     {
       "clave": "colores",

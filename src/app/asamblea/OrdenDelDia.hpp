@@ -27,6 +27,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <vector>
 #include "ui/CapturaError.hpp"
 
 namespace ba::app::control {
@@ -34,6 +35,10 @@ class BusEventos;
 }
 
 namespace ba::app::asamblea {
+
+/// Cuando la lista de temas cambia, qué número tiene ahora el que era el `n` (lo que está atado al
+/// punto por su número, como sus documentos, lo sigue). Los que no están más, afuera.
+std::map<int, int> adondeFueron(const std::vector<std::string>& antes, const std::vector<std::string>& ahora);
 
 class OrdenDelDia : public QObject {
     Q_OBJECT
@@ -59,11 +64,21 @@ class OrdenDelDia : public QObject {
     std::string cargar(const std::string& texto, int* cuantos);
     json puntos() const { return puntos_; }
     /// Los puntos como los puede ver el público. De lo tratado en sesión reservada no sale nada: durante la
-    /// sesión figura pendiente; ya `terminada`, «sin_decir» (ni «quedó sin tratar», que sería falso). Lo que
-    /// se votó en público sale siempre.
+    /// sesión figura pendiente (o «sin_decir», si se lo vio empezar en público); ya `terminada`, «sin_decir» (ni «quedó sin tratar», que sería falso). Lo que
+    /// se votó en público sale siempre. Un tema agregado en reserva ni figura, hasta que se lo diga (`revelar`).
     json publicos(bool terminada) const;
     /// La sesión pasa a ser reservada, o vuelve a ser pública. Marca los puntos que se tratan en reserva.
+    /// El que empezó en reserva queda reservado también después: para seguirlo a la vista de todos,
+    /// `punto(n, "en_tratamiento")` con la sesión ya pública.
     void reservar(bool reservada);
+    /// Se levantó la sesión: el punto que se trataba deja de tratarse. Con `false` (se reabrió), vuelve.
+    void levantar(bool levantada);
+    /// La Secretaría dice en público cómo quedó un punto tratado en reserva. "" o el error.
+    std::string revelar(int n);
+    /// Los puntos para el asistente: todos, y de lo reservado solo que lo es (ni el tema agregado ni el resultado).
+    json sinReservados() const;
+    /// Los puntos como si no se hubiera tratado ninguno: lo que ve la página durante un ensayo.
+    json sinTratar() const;
     /// El punto en tratamiento ({} si ninguno).
     json actual() const;
     /// Lo mismo para lo que sale (la página, los rótulos): {} si se trata, o se trató, en reserva.
@@ -73,7 +88,7 @@ class OrdenDelDia : public QObject {
     /// El próximo pendiente pasa a «en tratamiento» (el actual queda votado si tiene resultado; si no, tratado).
     std::string siguiente();
     /// Cambia los datos del punto `n`: {titulo, expediente, autor, comision, mayoria, resumen}, los que
-    /// vengan. `reservado` (sí o no) decide si la página calla cómo quedó. Con `n` 0 agrega uno al final (un asunto que entra sobre tablas). "" o el error.
+    /// vengan. Con `reservado`: true, la página calla cómo quedó. Con `n` 0 agrega uno al final (un asunto que entra sobre tablas). "" o el error.
     std::string editar(int n, const json& datos);
     /// El resultado de cada punto según las votaciones oficiales ({n: texto}). Al que ya no está
     /// (se anuló la votación) se le saca.
@@ -99,6 +114,7 @@ class OrdenDelDia : public QObject {
     Q_INVOKABLE bool cargarUi(const QString& texto);
     Q_INVOKABLE QString puntoUi(int n, const QString& estado, const QString& resultado = {});
     Q_INVOKABLE bool editarUi(int n, const QVariantMap& datos);
+    Q_INVOKABLE bool revelarUi(int n) { return sinError(revelar(n)); }
     Q_INVOKABLE void siguienteUi() { avisarError(QString::fromStdString(siguiente())); }
     Q_INVOKABLE void limpiarUi() { limpiar(); }
 

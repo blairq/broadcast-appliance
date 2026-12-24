@@ -1,18 +1,51 @@
 {
  "atajos": [
   {
-   "tecla": "Ctrl+Shift+F9",
-   "accion": "ftb",
+   "tecla": "Ctrl+Shift+F1",
+   "accion": "cortar:Game",
+   "escena": "Game",
    "global": true
   },
   {
-   "tecla": "Ctrl+Shift+F10",
-   "accion": "ftb_sacar",
+   "tecla": "Ctrl+Shift+F2",
+   "accion": "cortar:Just chatting",
+   "escena": "Just chatting",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F3",
+   "accion": "cortar:With guest",
+   "escena": "With guest",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F5",
+   "accion": "oficio_repetir",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F6",
+   "accion": "oficio_microfono",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F7",
+   "accion": "oficio_pausa",
    "global": true
   },
   {
    "tecla": "Ctrl+Shift+F8",
    "accion": "oficio_marcar",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F9",
+   "accion": "tapar",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F10",
+   "accion": "destapar",
    "global": true
   }
  ]

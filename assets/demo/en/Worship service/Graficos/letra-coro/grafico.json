@@ -1,0 +1,81 @@
+{
+  "nombre": "Lyrics for the choir",
+  "versiones": [
+    "iglesias"
+  ],
+  "categoria": "Services",
+  "descripcion": "What is being sung now, all of what comes next, and the time, for the singers' monitor. It fills in by itself with today's order.",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionMs": 100,
+  "cambio": {
+    "duracion": 50
+  },
+  "parametros": [
+    {
+      "clave": "texto",
+      "titulo": "Lyrics",
+      "tipo": "texto",
+      "porDefecto": "What is being sung now",
+      "ayuda": "One line per verse. Empty leaves the background still."
+    },
+    {
+      "clave": "sigue",
+      "titulo": "What's next",
+      "tipo": "texto",
+      "porDefecto": "What comes next",
+      "ayuda": "The whole next verse."
+    },
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The song."
+    },
+    {
+      "clave": "hora",
+      "titulo": "Time",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Set by the program."
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Background",
+      "tipo": "color",
+      "porDefecto": "#000000",
+      "ayuda": "Dark reads better in a room with the lights on."
+    },
+    {
+      "clave": "letra",
+      "titulo": "Text color",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "It must contrast with the background: people read it from the back row."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#d9ad4f",
+      "ayuda": "For the title and for what is happening now."
+    },
+    {
+      "clave": "tamano",
+      "titulo": "Text size",
+      "tipo": "numero",
+      "porDefecto": 84,
+      "minimo": 40,
+      "maximo": 160,
+      "ayuda": "If a line does not fit, it shrinks by itself."
+    },
+    {
+      "clave": "tipografia",
+      "titulo": "Typeface",
+      "tipo": "texto",
+      "porDefecto": "sans",
+      "ayuda": "sans or serif."
+    }
+  ]
+}

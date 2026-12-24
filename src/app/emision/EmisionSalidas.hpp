@@ -83,6 +83,16 @@ class EmisionSalidas {
     /// El programa de la salida se pone en negro en `ms` (o sale de él): lo que sus
     /// transmisiones con retardo todavía no mandaron se tira (motor/Retardo.hpp).
     void tapar(const SalidaAire& salida, bool tapada, int ms);
+    /// Un subtítulo oculto adentro del video de lo que transmite la salida (la principal y sus
+    /// destinos extra; la señal limpia no lo lleva).
+    void subtitulo(const SalidaAire& salida, const std::string& texto, double segundos);
+
+    // --- Ocultar rostros --------------------------------------------------------------------
+    /// Lleva al motor y al hilo de salidas lo que tiene pedido la salida (BroadcastEngine::
+    /// cuidados_). Una transmisión que ya sale del programa limpio se corta y vuelve tapada.
+    void cuidar(const std::string& salida);
+    /// Cambió qué fuentes nunca llevan gente: a las salidas que ocultan rostros.
+    void cuidarSinCaras();
 
     // --- Ocultar rostros --------------------------------------------------------------------
     /// Lleva al motor y al hilo de salidas lo que tiene pedido la salida (BroadcastEngine::

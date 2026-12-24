@@ -1,4 +1,5 @@
-// La página de la reunión: el enlace para el que no pudo venir y un aviso para todos. La ve solo quien tiene
+// La página de la reunión: el enlace para el que no pudo venir, si muestra las reuniones anteriores y un
+// aviso para todos. La ve solo quien tiene
 // el enlace completo, con su clave.
 import QtQuick
 import QtQuick.Controls
@@ -9,8 +10,6 @@ import "../../controls"
 Bloque {
     id: raiz
     DatosReunion { id: datos }
-    readonly property var webVm: Studio.evento.webVm
-    readonly property string publicado: (webVm.web.aviso || {}).texto || ""
     Component.onCompleted: datos.asegurarPagina()
 
     Text {
@@ -22,7 +21,7 @@ Bloque {
         Layout.fillWidth: true
         implicitHeight: enlace.implicitHeight + 24
         radius: Theme.redondeo(12)
-        color: Theme.panel; border { width: 1; color: datos.pagina !== "" && !datos.internet ? Theme.warn : Theme.glassBorder }
+        color: Theme.panel; border { width: 1; color: datos.pagina !== "" && (!datos.internet || datos.provisorio) ? Theme.warn : Theme.glassBorder }
         Text {
             id: enlace
             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
@@ -32,11 +31,14 @@ Bloque {
         }
     }
     Text {
-        visible: datos.pagina !== "" && !datos.internet
+        visible: datos.pagina !== ""
         Layout.fillWidth: true; wrapMode: Text.WordWrap
-        text: qsTr("Anda solo en tu red. Para que se abra desde afuera, activá la entrada en «Invitar».")
+        text: !datos.internet ? qsTr("Anda solo en tu red. Para que se abra desde afuera, activá la entrada en «Invitar».")
+              : datos.provisorio ? qsTr("Este enlace cambia en un rato. Para mandarlo y que siga andando mañana, dejalo fijo.")
+                                 : qsTr("Se abre mientras esta computadora esté prendida con el programa abierto. Si la vas a apagar, mandá la minuta.")
         color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
     }
+    GlassButton { visible: datos.pagina !== "" && datos.provisorio; text: qsTr("Dejarlo fijo"); onClicked: ApplicationWindow.window.laSala.dejarloFijo() }
     Flow {
         Layout.fillWidth: true
         spacing: 8
@@ -46,27 +48,14 @@ Bloque {
         GlassButton { enabled: datos.pagina !== ""; text: "QR"; Accessible.name: qsTr("Mostrar el código QR")
                       onClicked: Studio.mostrarQr(datos.pagina, qsTr("La página de la reunión"), "", "") }
     }
-    Text {
+    RowLayout {
+        visible: (datos.privado.reuniones || []).length > 0
         Layout.fillWidth: true; Layout.topMargin: 10
-        text: qsTr("Un aviso para todos")
-        color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
+        spacing: 12
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Mostrar también lo que se decidió en las anteriores"); color: Theme.text; font { family: Theme.font; pixelSize: 15 } }
+        Toggle { checked: datos.privado.anterioresEnPagina === true; onToggled: (si) => datos.hacer("reunion", { anterioresEnPagina: si })
+                 Accessible.role: Accessible.CheckBox; Accessible.checked: checked; Accessible.name: qsTr("Mostrar también lo que se decidió en las anteriores") }
     }
-    TextField {
-        id: aviso
-        Layout.fillWidth: true
-        text: raiz.publicado
-        placeholderText: qsTr("Empezamos diez minutos más tarde")
-        Accessible.name: qsTr("Un aviso para todos")
-        color: Theme.text; placeholderTextColor: Theme.textDim; font { family: Theme.font; pixelSize: 15 }
-        background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: aviso.activeFocus ? 2 : 0; color: Theme.text } }
-        onAccepted: raiz.webVm.setAvisoWeb(text, "info")
-    }
-    Flow {
-        Layout.fillWidth: true
-        spacing: 8
-        GlassButton { text: qsTr("Mostrarlo en la página"); enabled: aviso.text.trim() !== "" && aviso.text.trim() !== raiz.publicado
-                      onClicked: raiz.webVm.setAvisoWeb(aviso.text, "info") }
-        GlassButton { visible: raiz.publicado !== ""; text: qsTr("Sacarlo"); onClicked: { aviso.clear(); raiz.webVm.setAvisoWeb("", "info") } }
-    }
+    AvisoReunion { Layout.topMargin: 10 }
     Item { Layout.fillHeight: true }
 }

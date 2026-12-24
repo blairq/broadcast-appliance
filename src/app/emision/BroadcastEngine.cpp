@@ -741,7 +741,19 @@ bool BroadcastEngine::resetEncoders() {
     return true;
 }
 
-int BroadcastEngine::enviarCaption(const std::string&, double) { return 0; }
+int BroadcastEngine::enviarCaption(const std::string& texto, double segundos) {
+    const TurnoMotor::Guarda turno(turno_);
+    if (!started_ || texto.empty()) return 0;
+    int van = 0;
+    for (const auto& [id, s] : salidas_) {
+        const int cuantas = (s->stream.si ? 1 : 0) + static_cast<int>(s->extras.size());
+        // Lo que no se ve o no se oye (el negro, la placa muda) tampoco se lee.
+        if (cuantas == 0 || s->ftb || s->callada()) continue;
+        emision_->subtitulo(*s, texto, segundos);
+        van += cuantas;
+    }
+    return van;
+}
 
 void BroadcastEngine::holdShowing(const std::string&, bool) {}
 

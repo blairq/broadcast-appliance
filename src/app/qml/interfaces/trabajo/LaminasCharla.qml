@@ -1,0 +1,77 @@
+// Las láminas de quien habla: al empezar su charla se ponen solas (Conferencias.qml). Acá se ve cuáles
+// son y de quién, se pasan y se eligen otras. Con un carrusel de imágenes en la escena, las de Laminas.qml.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import BA
+import "../../controls"
+
+Bloque {
+    id: raiz
+    readonly property var cc: Studio.modulos.prendidos.carruseles ? Studio.carruseles : null
+    readonly property bool conCarrusel: !!cc && cc.enEscena !== "" && cc.laminas.length > 0
+    readonly property var pe: Studio.pdfEscena
+    readonly property var pdf: pe && pe.fuentes.length > 0 ? pe.fuentes[0] : null
+    readonly property var documentos: pe ? Array.from(pe.documentos) : []
+    readonly property var charlas: (Studio.oficio.vista.privado || {}).charlas || []
+    /// De quién son: de la charla en curso si es la suya, o de la primera que las usa.
+    readonly property var duena: {
+        if (!pdf || !pdf.documento) return null
+        const suyas = charlas.filter(c => c.documento === pdf.documento)
+        return suyas.find(c => c.estado === "actual") || suyas[0] || null
+    }
+    readonly property var actual: charlas.find(c => c.estado === "actual" && c.tipo !== "pausa") || null
+    /// Habla alguien con láminas cargadas y se ven las de otro.
+    readonly property bool deOtro: !!pdf && !!actual && actual.documento !== "" && pdf.documento !== actual.documento
+    dato: !conCarrusel && pdf && pdf.paginas > 0 ? qsTr("%1 de %2").arg(pdf.pagina).arg(pdf.paginas) : ""
+
+    Loader { active: raiz.conCarrusel; visible: active; Layout.fillWidth: true; Layout.fillHeight: true; source: Qt.resolvedUrl("Laminas.qml") }
+    Vacio {
+        visible: !raiz.conCarrusel && !raiz.pdf
+        texto: raiz.documentos.length > 0 ? qsTr("Falta una escena que muestre las láminas.") : qsTr("Todavía no hay láminas. Sumá un PDF en «Preparar» y elegilo en la ficha de su charla.")
+        accion: raiz.documentos.length > 0 ? qsTr("Crear la escena de láminas") : ""
+        onPedido: raiz.pe.crearEscena(qsTr("Láminas"))
+    }
+    ColumnLayout {
+        visible: !raiz.conCarrusel && !!raiz.pdf
+        Layout.fillWidth: true; Layout.fillHeight: true
+        spacing: 8
+        Rectangle {
+            Layout.fillWidth: true; Layout.fillHeight: true
+            Layout.maximumHeight: width * 9 / 16
+            Layout.minimumHeight: 60
+            radius: Theme.redondeo(12)
+            color: Theme.cajaDeVideo
+            readonly property string clave: raiz.pdf ? "entrada:" + raiz.pdf.nombre : ""
+            Suscripcion { objetivo: Studio.frames; que: parent.clave; activa: raiz.visible && !!raiz.pdf }
+            VideoItem { anchors { fill: parent; margins: 4 } source: parent.clave }
+        }
+        Text {
+            Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
+            text: raiz.duena ? raiz.duena.quien || raiz.duena.titulo : raiz.pdf ? raiz.pdf.titulo || "" : ""
+            color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+        }
+        GlassButton {
+            visible: raiz.deOtro
+            Layout.fillWidth: true; compact: true; active: true; activeColor: Theme.warn
+            text: raiz.actual ? qsTr("Poner las de %1").arg(raiz.actual.quien || raiz.actual.titulo) : ""
+            onClicked: raiz.pe.elegir(raiz.pdf.nombre, raiz.actual.documento, 1)
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            GlassButton { Layout.fillWidth: true; text: qsTr("Anterior"); enabled: !!raiz.pdf && raiz.pdf.pagina > 1; onClicked: raiz.pe.paso(raiz.pdf.nombre, -1) }
+            GlassButton { Layout.fillWidth: true; text: qsTr("Siguiente"); enabled: !!raiz.pdf && raiz.pdf.pagina < raiz.pdf.paginas; onClicked: raiz.pe.paso(raiz.pdf.nombre, 1) }
+        }
+        ComboBox {
+            visible: raiz.documentos.length > 1
+            Layout.fillWidth: true
+            model: raiz.documentos.map(d => d.titulo)
+            currentIndex: raiz.pdf ? raiz.documentos.findIndex(d => d.id === raiz.pdf.documento) : -1
+            displayText: currentIndex >= 0 ? currentText : qsTr("Elegir otra presentación")
+            Accessible.name: qsTr("Elegir otra presentación")
+            onActivated: (i) => raiz.pe.elegir(raiz.pdf.nombre, raiz.documentos[i].id, 1)
+        }
+        Item { Layout.fillHeight: true; Layout.preferredHeight: 0 }
+    }
+}

@@ -11,9 +11,10 @@ Popup {
     property string explica: ""
     property string aceptar: ""
     property var hace: null
+    property string despues: ""
     /// `alAceptar(motivo)` devuelve true si se hizo: si no, queda abierto con lo escrito.
-    function pedir(t, e, a, alAceptar) {
-        titulo = t; explica = e; aceptar = a; hace = alAceptar
+    function pedir(t, e, a, alAceptar, dejarlo) {
+        titulo = t; explica = e; aceptar = a; hace = alAceptar; despues = dejarlo || ""
         campo.clear()
         open()
         campo.forceActiveFocus()
@@ -42,7 +43,7 @@ Popup {
         RowLayout {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
-            GlassButton { text: qsTr("Cancelar"); onClicked: pop.close() }
+            GlassButton { text: pop.despues || qsTr("Cancelar"); onClicked: pop.close() }
             GlassButton { text: pop.aceptar; active: true; activeColor: Theme.destacado; enabled: campo.text.trim() !== ""; onClicked: pop.seguir() }
         }
     }
