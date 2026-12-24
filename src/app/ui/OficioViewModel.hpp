@@ -57,6 +57,8 @@ class OficioViewModel : public QObject {
         std::function<std::filesystem::path()> carpetaEvento;
         std::function<void(const std::string& titulo, const std::string& texto)> prompter;
         std::function<void(const std::string& escena)> escena; ///< la saca al aire
+        /// ¿Esa escena existe? ¿Muestra alguna cámara? Sin esto, se supone que sí a las dos.
+        std::function<bool(const std::string& escena)> hayEscena, seVeGente;
         RotuladorViewModel* rotulador = nullptr;
     };
     explicit OficioViewModel(Partes partes, QObject* parent = nullptr);
@@ -81,7 +83,7 @@ class OficioViewModel : public QObject {
 
     // --- Desde C++ (el asistente, la página del evento, la asamblea) ---------------------------
     /// `deAfuera`: lo pide el asistente o un teléfono, no la ventana (oficio::Momento).
-    std::string aplicar(const std::string& accion, const nlohmann::json& datos, bool deAfuera = false);
+    std::string aplicar(const std::string& accion, const nlohmann::json& datos, bool deAfuera = false, bool porTelefono = false);
     /// La vista entera para el asistente y los teléfonos (oficio::Oficio::paraAfuera).
     nlohmann::json vistaDeAfuera() const;
     /// El documento entero.

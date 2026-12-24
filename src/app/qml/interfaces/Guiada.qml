@@ -351,7 +351,8 @@ Marco {
                     id: hojaPaso
                     required property var modelData
                     required property int index
-                    property bool pedida: index === win.paso
+                    property bool pedida: false
+                    Component.onCompleted: if (index === win.paso) pedida = true // sin atarla: al salir del primero se desarmaba
                     Connections { target: win; function onPasoChanged() { if (hojaPaso.index === win.paso) hojaPaso.pedida = true } }
                     active: pedida
                     sourceComponent: ColumnLayout {

@@ -108,6 +108,13 @@ ColumnLayout {
         }
     }
 
+    Text {
+        visible: nuevo.desde !== "cero" && !nuevo.desde.startsWith("plantilla:")
+        Layout.fillWidth: true; wrapMode: Text.WordWrap
+        color: Theme.textDim; font.pixelSize: 12
+        text: qsTr("La copia lleva todo, con códigos nuevos para entrar y votar: los que ya repartiste no sirven en ella.")
+    }
+
     // La copia en curso (en otro hilo) y su aviso al terminar.
     Text {
         readonly property var c: pc.cf ? pc.cf.copia : ({})

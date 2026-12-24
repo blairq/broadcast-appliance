@@ -190,11 +190,14 @@ void McpService::registerSalidasTools() {
         t.porQueAire = QT_TRANSLATE_NOOP("mcp", "cambia qué caras se ven en lo que se transmite");
         t.aireSi = AireSi::AlCambiar;
         t.idempotent = true;
-        t.description = QT_TRANSLATE_NOOP("mcp", "Tapa todas las caras en lo que se transmite, por todas las salidas a la vez (YouTube, Twitch, la vertical): para cuando hay "
-            "chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no "
+        t.description = QT_TRANSLATE_NOOP("mcp", "Tapa las caras en lo que se transmite, por todas las salidas a la vez (YouTube, Twitch, la vertical): para cuando hay "
+            "chicos o gente que no dio permiso. Se analiza en esta computadora. `modo`: «tapar»; «listo» (no "
             "tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice "
             "cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.");
-        t.details = QT_TRANSLATE_NOOP("mcp", "La grabación queda limpia salvo `grabacion: true` (rige desde la próxima). `ver`: las fuentes que no se tapan, por "
+        t.details = QT_TRANSLATE_NOOP("mcp", "`quienes`: «todos» (de fábrica) o «chicos», que deja ver a los adultos. Ese modo se equivoca: a veces deja ver a un chico. Si hay "
+            "chicos sin permiso, usá «todos», y decilo. `personas`: ids de `rostro_listar` que no se tapan cuando se las reconoce sin dudas; "
+            "ante la duda se tapan. `ahora.a_la_vista`: cuántas se están dejando ver. `ahora.aviso`: por qué no se puede hacer lo elegido "
+            "(entonces se tapa a todos). La grabación queda limpia salvo `grabacion: true` (rige desde la próxima). `ver`: las fuentes que no se tapan, por "
             "ejemplo la cámara de quien da la clase; si otra cámara va encima, ahí se tapa. `detalle: 2` también busca caras "
             "lejanas y usa unas cuatro veces más procesador. Si el detector falla o no llega a tiempo, tapa el cuadro ENTERO: "
             "`ahora.estado` «entero» con el `motivo`. Si ya se transmite sin estar «listo», la transmisión se corta y vuelve "
@@ -207,6 +210,8 @@ void McpService::registerSalidasTools() {
                           {{"modo", {{"type", "string"}, {"enum", {"apagado", "listo", "tapar"}}}},
                            {"grabacion", {{"type", "boolean"}}},
                            {"ver", {{"type", "array"}, {"items", {{"type", "string"}}}}},
+                           {"quienes", {{"type", "string"}, {"enum", {"todos", "chicos"}}}},
+                           {"personas", {{"type", "array"}, {"items", {{"type", "string"}}}}},
                            {"estilo", {{"type", "string"}, {"enum", {"pixelar", "color"}}}},
                            {"color", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "#RRGGBB")}}},
                            {"detalle", {{"type", "integer"}, {"minimum", 1}, {"maximum", 2}}}}}};
@@ -216,7 +221,7 @@ void McpService::registerSalidasTools() {
         t.run = [this, &rt](const json& a, Done done) {
             const std::string salida = core_.salidaDe(a);
             json cambios = json::object();
-            for (const char* k : {"modo", "grabacion", "ver", "estilo", "color", "detalle"})
+            for (const char* k : {"modo", "grabacion", "ver", "quienes", "personas", "estilo", "color", "detalle"})
                 if (a.contains(k)) cambios[k] = a[k];
             if (!cambios.empty())
                 if (const std::string e = rt.editarSalida(salida, {{"cuidado", cambios}}); !e.empty()) return done(ToolResult::error(e));

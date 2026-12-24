@@ -178,13 +178,24 @@ Guiada {
         if (si) Studio.alarmas.sonido.probar("aviso")
     }
     function sonar() { if (conSonido && Qt.application.state !== Qt.ApplicationActive) Studio.alarmas.sonido.probar("aviso") }
+    /// La tilde queda de una noche a la otra, y el sonido del juego se suma después: se avisa al salir.
+    readonly property bool sonidoAlAire: conSonido && seOyeAlAire && Studio.aire.transmitiendo
+    onSonidoAlAireChanged: if (sonidoAlAire) toast(qsTr("El sonido de las teclas puede salir al aire junto con el del juego. Se apaga en «Preparar»."), "warn")
     readonly property bool faltanTeclas: hayTeclas && Object.keys(teclasDeFabrica).some(a => !teclas[a])
     function ponerTeclas() {
         // Las de tapar de un programa anterior tapaban con un fundido: la tecla pasa a la de ahora.
-        const usadas = Array.from(Studio.acciones.atajos).filter(x => x.accion !== "ftb" && x.accion !== "ftb_sacar").map(x => x.tecla)
-        for (const a in teclasDeFabrica)
-            if (!teclas[a] && !usadas.includes(teclasDeFabrica[a])) Studio.acciones.asignarUi(teclasDeFabrica[a], a, true)
-        toast(qsTr("Teclas puestas. Probalas con el juego abierto."), "ok")
+        for (const a in teclasDeFabrica) {
+            if (teclas[a]) continue
+            const t = teclasDeFabrica[a], de = Array.from(Studio.acciones.atajos).find(x => x.tecla === t)
+            if (de && de.accion !== a) { // una tecla que alguien eligió para otra cosa no se toca
+                if (de.accion !== "ftb" && de.accion !== "ftb_sacar") continue
+                Studio.acciones.quitarUi(t)
+            }
+            Studio.acciones.asignarUi(t, a, true)
+        }
+        const quedan = Object.keys(teclasDeFabrica).filter(a => !Array.from(Studio.acciones.atajos).some(x => x.global && x.accion === a)).map(a => teclasDeFabrica[a])
+        if (quedan.length === 0) toast(qsTr("Teclas puestas. Probalas con el juego abierto."), "ok")
+        else toast(qsTr("No se pudieron poner: %1. Ya las usa otra acción.").arg(quedan.join(", ")), "warn")
     }
     /// Un clic de más deja la noche sin recortes: se pregunta antes de dejar de grabar.
     function pedirGrabar() {
@@ -267,7 +278,8 @@ Guiada {
 
     // --- La cuenta regresiva ------------------------------------------------------------------------
     // El gráfico de la escena de espera. Arranca sola al salir en vivo ahí, con los minutos de siempre, salvo
-    // que ya se haya puesto una (hasta las 21:30, por ejemplo). Al pasar a otra escena se terminó.
+    // que haya una corriendo (hasta las 21:30, por ejemplo): la que ya venció se empieza de nuevo. Al pasar
+    // a otra escena se terminó.
     readonly property int cuenta: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.cuenta ?? -1 : -1
     property int minutosDeCuenta: 5
     property bool avisoCuenta: false
@@ -279,7 +291,7 @@ Guiada {
         anotar("cuenta", { minutos: minutos, sinDeshacer: true })
     }
     onEsperandoAlAireChanged: {
-        if (esperandoAlAire && cuenta < 0) anotar("cuenta", { minutos: minutosDeCuenta, sinDeshacer: true })
+        if (esperandoAlAire && cuenta <= 0) anotar("cuenta", { minutos: minutosDeCuenta, sinDeshacer: true })
         else if (!esperandoAlAire && cuenta >= 0) anotar("cuenta", { sinDeshacer: true })
     }
     onCuentaChanged: if (cuenta === 0 && esperandoAlAire && !avisoCuenta) { avisoCuenta = true; toast(qsTr("Terminó la cuenta: pasá a la escena que sigue."), "warn"); sonar() }
@@ -331,6 +343,7 @@ Guiada {
     readonly property string carpetaRecortes: url(avance.carpeta || "")
     function porMotivo(motivo) {
         return motivo === "sin_archivo" ? qsTr("no está la grabación en esta computadora")
+             : motivo === "revisar" ? qsTr("falta que alguien lo mire")
              : motivo === "sin_grabar" ? qsTr("ahí no se estaba grabando") : qsTr("no se pudo cortar")
     }
     readonly property string porQueNo: {

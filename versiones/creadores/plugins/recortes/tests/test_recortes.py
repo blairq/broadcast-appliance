@@ -51,6 +51,7 @@ def test_corta_entre_dos_tramos_y_sale_vertical(tmp_path):
                          env={"PATH": str(Path(FF).parent), "PYTHONPATH": str(sdk), "BA_PLUGIN_DIR": str(copia), "HOME": str(tmp_path)})
     momentos = [{"titulo": "Entre dos", "desdeSeg": 2, "dura": 4, "archivo": str(tmp_path / "ba-1798063000-00000.mkv"), "escena": "Charla"},
                 {"titulo": "Con cámara", "desdeSeg": 5, "archivo": str(tmp_path / "ba-1798063000-00001.mkv"), "escena": "Juego"},
+                {"titulo": "Sin mirar", "desdeSeg": 1, "archivo": str(tmp_path / "ba-1798063000-00000.mkv"), "cuidado": True},
                 {"titulo": "Sin grabar", "desdeSeg": -1, "archivo": ""}]
     try:
         p.stdin.write(json.dumps({"t": "pedido", "n": 1, "accion": "control",

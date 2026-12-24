@@ -11,25 +11,9 @@ Bloque {
     id: raiz
     readonly property var lista: Studio.documentos ? Array.from(Studio.documentos.lista) : []
 
-    // Lo que se suma acá queda solo acá hasta que alguien decida: el enlace de la página lo tiene también el cliente.
-    property int esperados: 0
-    property var habia: []
-    function sumar(archivos) {
-        habia = lista.map(d => d.id)
-        esperados += archivos.length
-        dejar.restart()
-        Studio.documentos.agregarUi(archivos)
-    }
-    onListaChanged: {
-        if (esperados <= 0) return
-        const nuevos = lista.filter(d => !habia.includes(d.id))
-        if (nuevos.length === 0) return
-        habia = lista.map(d => d.id)
-        esperados = Math.max(0, esperados - nuevos.length)
-        for (const d of nuevos) if (d.publico !== false) Studio.documentos.editarUi(d.id, { publico: false })
-    }
-    // Una planilla larga tarda en pasarse a PDF; si una no se pudo sumar, no se la espera para siempre.
-    Timer { id: dejar; interval: 180000; onTriggered: raiz.esperados = 0 }
+    // Nace sin publicar por el ajuste `evento.documentosPublicos`, apagado en OurMeet: el enlace de la página lo
+    // tiene también el cliente. No se despublica desde acá: si se cambia de paso mientras se convierte, esta pieza no está.
+    function sumar(archivos) { Studio.documentos.agregarUi(archivos) }
 
     FileDialog {
         id: elegir

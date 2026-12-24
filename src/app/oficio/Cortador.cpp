@@ -25,13 +25,19 @@ QString parcial(const QString& salida) {
 }
 
 /// Cuánto dura un video, en segundos; 0 si no lo dice (se cortó la luz mientras se escribía).
+///
+/// Un tramo puede empezar de cero o seguir con el reloj de la grabación entera («start: 900»). En el segundo
+/// caso, unos escriben como duración el largo y otros la hora en que termina: si es bastante más que el
+/// comienzo, es la hora. (Los tramos son todos del mismo largo: el largo de uno nunca pasa su comienzo.)
 double dura(const QString& ffmpeg, const QString& archivo) {
     QProcess p;
     p.start(ffmpeg, {"-nostdin", "-hide_banner", "-i", archivo});
     if (!p.waitForFinished(20000)) return 0;
-    static const QRegularExpression re(QStringLiteral("Duration: (\\d+):(\\d+):(\\d+\\.\\d+)"));
+    static const QRegularExpression re(QStringLiteral("Duration: (\\d+):(\\d+):(\\d+\\.\\d+)(?:, start: (\\d+\\.\\d+))?"));
     const auto m = re.match(QString::fromUtf8(p.readAllStandardError()));
-    return m.hasMatch() ? m.captured(1).toInt() * 3600 + m.captured(2).toInt() * 60 + m.captured(3).toDouble() : 0;
+    if (!m.hasMatch()) return 0;
+    const double d = m.captured(1).toInt() * 3600 + m.captured(2).toInt() * 60 + m.captured(3).toDouble(), ini = m.captured(4).toDouble();
+    return ini > 5 && d > ini + 5 ? d - ini : d;
 }
 
 /// Lo que hay que leer para ese rato: un archivo, o la lista de los tramos que lo cubren, con los segundos

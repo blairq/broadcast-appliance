@@ -111,7 +111,7 @@
           ],
           "pantalla": "Música",
           "que": "Ver qué cantos tienen dueño y si la comunidad tiene licencia para cantarlos, mostrarlos y transmitirlos: son tres permisos distintos. También una grabación que suena de fondo tiene dueño.",
-          "toca": "«Editar» en el canto y «Permiso para cantarlo y transmitirlo». «Mostrar la letra en la página», solo con permiso. «La letra se ve solo en la sala, no en la transmisión», si no se puede transmitir. El autor y la licencia salen en el proyector desde «La sala». «Lo que se cantó» da la lista por fecha para el informe.",
+          "toca": "«Editar» en el canto y «Permiso para cantarlo y transmitirlo». «Mostrar la letra en la página», solo con permiso. «La letra se ve solo en la sala, no en la transmisión ni en la página», si no se puede transmitir; al traer muchos, «La letra de todos, solo en la sala». El autor y la licencia salen en el proyector desde «La sala». «Lo que se cantó» da la lista por fecha para el informe.",
           "resultado": "Se sabe antes qué canto puede hacer que la plataforma silencie o corte el video.",
           "comprueba": "No queda ningún «Sin permiso anotado», o decidieron juntos qué hacer con ese canto."
         },

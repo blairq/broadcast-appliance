@@ -4,6 +4,7 @@
 #include "rostros/Ocultar.hpp"
 
 #include <cstdio>
+#include <set>
 
 using namespace ba::rostros;
 
@@ -77,6 +78,63 @@ int main() {
         CHECK(tapa(d, 0.5, 0.25), "a caballo del borde: se tapa");
         CHECK(tapa(o.decidir(150 * ms), 0.15, 0.25), "antes de que valga la zona, se tapa todo");
         CHECK(leerCajas("").empty() && leerCajas("x;1,2;0.1,0.1,0.2,0").empty() && leerCajas("0.1,0.2,0.3,0.4;").size() == 1, "leer zonas");
+    }
+    {
+        // Dejar ver a alguien: cinco vistas seguidas sin dudas, y una sola duda la vuelve a tapar.
+        const auto con = [](double duda, double x = 0.4) { Vista v = cara(x, 0.4); v.duda = duda; return v; };
+        Ocultador o;
+        for (int t = 0; t <= 300; t += 100) o.visto(t * ms, {con(0)});
+        CHECK(tapa(o.decidir(300 * ms), 0.45, 0.45), "cuatro vistas no alcanzan");
+        for (int t = 400; t <= 800; t += 100) o.visto(t * ms, {con(0)});
+        CHECK(!tapa(o.decidir(600 * ms), 0.45, 0.45) && o.decidir(600 * ms).aLaVista == 1, "sin dudas, se ve");
+        o.visto(900 * ms, {con(1)});
+        CHECK(tapa(o.decidir(850 * ms), 0.45, 0.45), "una duda en la vista de después ya la tapa");
+        for (int t = 1000; t <= 1300; t += 100) o.visto(t * ms, {con(0)});
+        CHECK(tapa(o.decidir(1250 * ms), 0.45, 0.45), "y hay que empezar de nuevo");
+        for (int t = 1400; t <= 1800; t += 100) o.visto(t * ms, {con(0), con(1, 0.7)});
+        CHECK(!tapa(o.decidir(1700 * ms), 0.45, 0.45) && tapa(o.decidir(1700 * ms), 0.75, 0.45), "cada una por su lado");
+        o.dudarDeTodas();
+        CHECK(tapa(o.decidir(1700 * ms), 0.45, 0.45), "cambió a quién se deja ver: se tapa a todos");
+        Ocultador p;
+        for (int t = 0; t <= 1000; t += 100) p.visto(t * ms, {con(0.2)});
+        CHECK(tapa(p.decidir(900 * ms), 0.45, 0.45), "muchas dudas chicas también tapan");
+    }
+    {
+        // Averiguar quién es llega más tarde, y no de todas las miradas.
+        const auto con = [](double duda) { Vista v = cara(0.4, 0.4); v.duda = duda; return v; };
+        Ocultador o;
+        for (int t = 0; t <= 2000; t += 100) o.visto(t * ms, {con(kSinMirar)});
+        CHECK(tapa(o.decidir(1500 * ms), 0.45, 0.45), "sin averiguar: tapada");
+        for (int t = 0; t <= 1400; t += 200) o.averiguado(t * ms, {con(0)});
+        CHECK(!tapa(o.decidir(1300 * ms), 0.45, 0.45) && !tapa(o.decidir(1400 * ms), 0.45, 0.45), "entre dos respuestas, se ve");
+        CHECK(tapa(o.decidir(1500 * ms), 0.45, 0.45), "después de la última respuesta: tapada");
+        o.averiguado(1600 * ms, {con(1)});
+        CHECK(tapa(o.decidir(1500 * ms), 0.45, 0.45), "la respuesta fue una duda: tapada");
+        Ocultador q;
+        for (int t = 0; t <= 3000; t += 100)
+            if (t != 1500) q.visto(t * ms, {con(kSinMirar)});
+            else q.visto(t * ms, {});
+        for (int t = 0; t <= 3000; t += 200) q.averiguado(t * ms, {con(0)});
+        CHECK(!tapa(q.decidir(1300 * ms), 0.45, 0.45) && tapa(q.decidir(1700 * ms), 0.45, 0.45), "se la perdió un momento: puede ser otra");
+        Ocultador lento;
+        for (int t = 0; t <= 6000; t += 100) lento.visto(t * ms, {con(kSinMirar)});
+        for (int t = 0; t <= 6000; t += 700) lento.averiguado(t * ms, {con(0)});
+        CHECK(tapa(lento.decidir(4300 * ms), 0.45, 0.45), "respuestas muy separadas no alcanzan");
+    }
+    {
+        // La tarjeta «Rostros», que no puede esperar a la mirada siguiente.
+        Ocultador o;
+        CHECK(o.decidirYa(0).entero, "ya: sin haber mirado, entero");
+        o.visto(100 * ms, {cara(0.4, 0.4)});
+        CHECK(!o.decidirYa(200 * ms).entero && tapa(o.decidirYa(200 * ms), 0.45, 0.45), "ya: con lo último visto");
+        CHECK(o.decidirYa(5000 * ms).entero, "ya: hace rato que no se mira, entero");
+    }
+    {
+        Ocultador o;
+        const std::vector<Vista> tres{cara(0.1, 0.4), cara(0.4, 0.4), cara(0.7, 0.4)};
+        o.visto(0, tres);
+        const auto r = o.orden(100 * ms, tres);
+        CHECK(r.size() == 3 && std::set<std::size_t>(r.begin(), r.end()).size() == 3, "orden: todas, una vez");
     }
     std::printf(fallos == 0 ? "test_ocultar: todo bien\n" : "test_ocultar: %d fallas\n", fallos);
     return fallos == 0 ? 0 : 1;

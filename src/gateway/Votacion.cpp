@@ -395,32 +395,24 @@ json Votacion::recuentoVisibleSinLock() const {
     return r;
 }
 
-json Votacion::alcanzaSinLock() const {
+json Votacion::decisionSinLock() const {
     std::vector<int> votos;
-    std::vector<std::int64_t> pesos;
+    std::vector<std::int64_t> pesos, cabezas;
     contarSinLock(votos, pesos);
-    const auto de = [this](const char* clave, std::int64_t otro) { return pesoDeJson(regla_, clave, otro); };
-    const auto medir = [this](const std::vector<std::int64_t>& cuanto, std::int64_t presentes, std::int64_t miembros) {
-        const auto x = [&](std::size_t i) { return i < cuanto.size() ? cuanto[i] : std::int64_t{0}; };
-        const ba::votos::Cuenta c{x(0), x(1), presentes, miembros};
-        json m = json::object();
-        for (const char* k : ba::votos::kMayorias) m[k] = ba::votos::alcanza(k, c);
-        m["empate"] = c.si == c.no && c.si > 0;
-        // En una elección: el más votado, o los que empataron. El voto en blanco no gana.
-        const int blanco = regla_.is_object() && regla_.contains("blanco") && regla_["blanco"].is_number() ? regla_["blanco"].get<int>() : -1;
-        std::int64_t mejor = 0;
-        for (std::size_t i = 0; i < cuanto.size(); ++i)
-            if (static_cast<int>(i) != blanco) mejor = std::max(mejor, cuanto[i]);
-        m["primeros"] = json::array();
-        for (std::size_t i = 0; mejor > 0 && i < cuanto.size(); ++i)
-            if (static_cast<int>(i) != blanco && cuanto[i] == mejor) m["primeros"].push_back(opciones_[i]);
-        return m;
-    };
-    std::vector<std::int64_t> cabezas;
     for (const int n : votos) cabezas.push_back(n * kPesoUno);
-    json a{{"votos", medir(cabezas, presentes_ * kPesoUno, de("miembros", cuantosPodian_ * kPesoUno))}};
-    if (ponderada_) a["peso"] = medir(pesos, presentesPeso_, de("miembrosPeso", podianPeso_));
-    return a;
+    const auto de = [this](const char* clave, std::int64_t otro) { return pesoDeJson(regla_, clave, otro); };
+    const auto dicho = [this](const char* clave) { return regla_.contains(clave) && regla_[clave].is_string() ? regla_[clave].get<std::string>() : std::string(); };
+    std::vector<ba::votos::Medida> medidas;
+    if (!ponderada_ || dicho("voto") == "doble") medidas.push_back({cabezas, presentes_ * kPesoUno, de("miembros", cuantosPodian_ * kPesoUno)});
+    if (ponderada_) medidas.push_back({pesos, presentesPeso_, de("miembrosPeso", podianPeso_)});
+    const int blanco = regla_.contains("blanco") && regla_["blanco"].is_number() ? regla_["blanco"].get<int>() : -1;
+    if (blanco < 0 && dicho("tipo") != "eleccion") {
+        const std::string may = dicho("mayoria").empty() ? "simple" : dicho("mayoria");
+        return {{"mayoria", may}, {"veredicto", ba::votos::decidir(may, medidas)}};
+    }
+    json d{{"primeros", json::array()}};
+    for (const std::size_t i : ba::votos::primeros(medidas.back().cuanto, blanco)) d["primeros"].push_back(opciones_[i]);
+    return d;
 }
 
 json Votacion::estado() const {
@@ -458,9 +450,9 @@ json Votacion::estadoSinLock(bool archivando) const {
             e["votaronPeso"] = pesoJson(pesoVotadoSinLock());
         }
         // En una secreta los coeficientes los conocen todos por la liquidación: decir cuánto sumó cada
-        // opción es decir quién la votó. Se dice qué se alcanzó, que es lo que hace falta para decidir.
+        // opción es decir quién la votó, y qué mayorías se alcanzaron también. Se dice lo que se decidió.
         if (secreta_ && !abierta_) {
-            e["alcanza"] = alcanzaSinLock();
+            e["decision"] = decisionSinLock();
             if (sinSumasSinLock()) e["pesoReservado"] = true;
             if (sinRepartoSinLock()) e["repartoReservado"] = true;
         }
@@ -512,7 +504,10 @@ json Votacion::foto() const {
         std::vector<std::int64_t> pesos;
         contarSinLock(votos, pesos);
         const std::string s = sal();
-        const std::string cifrado = cifrar(volcar(json{{"votos", votos}, {"pesos", pesos}}), s);
+        // Siempre del mismo largo: si creciera con los números, se vería cómo va cada voto.
+        std::string claro = volcar(json{{"votos", votos}, {"pesos", pesos}});
+        claro.resize(std::max(claro.size(), 32 + opciones_.size() * 32), ' ');
+        const std::string cifrado = cifrar(claro, s);
         f["votaron"] = quienes;
         f["recuento"] = {{"sal", s}, {"cifrado", cifrado}, {"firma", marcaDe("recuento", s + cifrado)}};
     } else {
@@ -648,6 +643,11 @@ std::string Votacion::cifrar(const std::string& texto, const std::string& s) con
         out.push_back(hex[static_cast<unsigned char>(c) & 15]);
     }
     return out;
+}
+
+bool Votacion::conoce(const std::string& codigo) const {
+    std::lock_guard<std::mutex> g(m_);
+    return !codigo.empty() && habilitados_.count(marca(codigo)) > 0;
 }
 
 json Votacion::estadoPublico(const std::string& quien, const std::string& codigo) const {

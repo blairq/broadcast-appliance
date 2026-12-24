@@ -25,6 +25,8 @@ Bloque {
     /// otro canto, la lista se queda donde está.
     readonly property string parteEnCurso: actual ? actual.parte || "" : ""
     onParteEnCursoChanged: Qt.callLater(seguir)
+    /// La lista cambia de alto al abrir la pantalla: hay que buscarla de nuevo.
+    function ubicar() { if (lugar >= 0 && abierto === enCurso) { lista.positionViewAtIndex(lugar, ListView.Beginning); Qt.callLater(seguir) } }
     function seguir() {
         if (lugar < 0 || abierto !== enCurso || lista.moving) return
         const fila = lista.itemAtIndex(lugar), y = fila ? fila.altura(parteEnCurso) : -1
@@ -182,6 +184,7 @@ Bloque {
         Layout.minimumHeight: 80
         clip: true
         spacing: 4
+        onHeightChanged: Qt.callLater(raiz.ubicar)
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { }
         // La cantidad y no la lista: al pasar de estrofa no se rearma nada y no salta donde se está leyendo.

@@ -313,7 +313,7 @@
             "operador"
           ],
           "pantalla": "Go live",
-          "que": "When the chair opens the assembly, say aloud that it is streamed and recorded, open the microphones and take the card off. If someone doesn't want to appear, cover the faces before going out. The recording and the video room still show them: say so.",
+          "que": "When the chair opens the assembly, say aloud that it is streamed and recorded, open the microphones and take the card off. The first time \"Record\" is tapped, the program asks whether it was announced: the time goes in the minutes. If someone doesn't want to appear, cover the faces before going out. The recording and the video room still show them: say so.",
           "toca": "\"Go live\" and \"Start for real\".",
           "resultado": "Members watching from afar see and hear, and it is recorded.",
           "comprueba": "The button at the top counts the time in red and says it is recording. On the phone, with headphones, you can see and hear it."
