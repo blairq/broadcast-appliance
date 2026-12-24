@@ -65,6 +65,7 @@ Bloque {
         visible: raiz.cortes.length === 0 && raiz.sinGrabar.length === 0
         texto: qsTr("Grabá el acto y nombrá a cada uno con el botón grande: acá vas a poder armar la carpeta de cada familia.")
     }
+    SinDato { Layout.bottomMargin: 4 }
     Flow {
         visible: raiz.cortes.length > 0
         Layout.fillWidth: true
