@@ -482,6 +482,45 @@ void prueba_del_resultado() {
 
 } // namespace
 
+// --- 11) Quien votó y se fue sigue en la base de esa votación ---------------------
+// Si no, su voto cuenta y él no: «Votaron 4 de 3», y un voto en contra que se va da vuelta el resultado.
+void voto_y_se_fue() {
+    for (const bool pondera : {false, true})
+        for (const char* may : {"unanimidad_presentes", "absoluta", "dos_tercios_presentes"}) {
+            Votacion v;
+            Votacion::Apertura a;
+            a.pregunta = "¿Obra?";
+            a.opciones = {"A favor", "En contra", "Abstención"};
+            a.modo = Votacion::Modo::Formal;
+            a.vinculante = true, a.ponderada = pondera, a.secreta = true; // secreta: la urna dice qué se decidió
+            for (const char* n : {"ana", "beto", "caro", "dora"}) a.habilitados[std::string(n) + "COD1"] = {n, {{n, n, Votacion::pesoDe(25)}}};
+            a.podian = a.presentes = 4;
+            a.podianPeso = a.presentesPeso = Votacion::pesoDe(100);
+            a.regla = {{"mayoria", may}};
+            v.abrir(a);
+            const bool unanimidad = std::string(may) == "unanimidad_presentes";
+            v.votar("t1", "anaCOD1", 0), v.votar("t2", "betoCOD1", 0), v.votar("t3", "caroCOD1", unanimidad ? 0 : 1), v.votar("t4", "doraCOD1", 1);
+            a.habilitados.erase("doraCOD1"); // Dora votó en contra y se fue
+            v.actualizarHabilitados(a.habilitados, 4, a.podianPeso, 3, Votacion::pesoDe(75));
+            json e = v.estado();
+            CHECK(e["presentes"] == 4, "la base sigue contándola");
+            v.cerrar(9000);
+            e = v.estado();
+            CHECK(e["votaron"].get<int>() <= e["presentes"].get<int>(), "nunca votan más que los presentes");
+            CHECK(e["decision"]["veredicto"] == "rechazado", "el resultado no se da vuelta");
+        }
+    // Quien se fue sin votar sí deja de contar; y por poder: las boletas que votó quedan en la base.
+    Votacion v;
+    Votacion::Apertura a = consorcio(false);
+    v.abrir(a);
+    v.votar("tel-ana", "ANA222", 0); // Ana vota por ella, Beto y Ceci
+    a.habilitados.erase("ANA222");
+    a.habilitados.erase("DINO22"); // Dino se va sin votar
+    CHECK(v.actualizarHabilitados(a.habilitados, 10, a.podianPeso, 0, 0), "se fueron los dos");
+    const json e = v.estado();
+    CHECK(e["presentes"] == 3 && e["presentesPeso"].get<double>() == 35.3, "quedan las tres boletas de Ana, con su peso; Dino no");
+}
+
 int main() {
     abrir();
     encuesta();
@@ -494,6 +533,7 @@ int main() {
     poderes_y_pesos();
     secreta_de_verdad();
     prueba_del_resultado();
+    voto_y_se_fue();
     if (g_fallos == 0) std::printf("test_votacion: OK\n");
     return g_fallos == 0 ? 0 : 1;
 }

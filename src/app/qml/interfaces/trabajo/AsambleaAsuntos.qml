@@ -121,8 +121,9 @@ Bloque {
             AsambleaElegir { visible: !d.cerrado; pregunta: qsTr("¿Qué se hace con esto?"); valor: d.a.tipo
                              opciones: [ { t: qsTr("Se aprueba o no"), v: "propuesta" }, { t: qsTr("Se elige a alguien"), v: "eleccion" }, { t: qsTr("Solo se informa"), v: "informe" } ]
                              onElegido: (v) => d.poner({ tipo: v }) }
-            AsambleaCampo { visible: !d.cerrado && d.a.tipo === "eleccion"; nombre: qsTr("Candidatos, separados por coma. «En blanco» se agrega solo."); valor: d.a.tipo === "eleccion" ? Array.from(d.a.candidatos || []).join(", ") : ""
-                            onGuardado: (t) => d.poner({ opciones: t.split(",").map(x => x.trim()).filter(x => x !== "") }) }
+            AsambleaCampo { visible: !d.cerrado && d.a.tipo === "eleccion"; nombre: qsTr("Candidatos, separados por punto y coma (;). Hasta nueve: «En blanco» se agrega solo."); valor: d.a.tipo === "eleccion" ? Array.from(d.a.candidatos || []).join("; ") : ""
+                            // Con punto y coma, «García, Marta» queda entera; sin ninguno, vale la coma.
+                            onGuardado: (t) => d.poner({ opciones: t.split(t.indexOf(";") >= 0 ? ";" : ",").map(x => x.trim()).filter(x => x !== "") }) }
             AsambleaElegir { visible: !d.cerrado && d.a.tipo === "propuesta"; pregunta: qsTr("¿Con qué se aprueba?"); valor: d.a.mayoria; opciones: raiz.mayorias; onElegido: (v) => d.poner({ mayoria: v }) }
             AsambleaElegir { visible: !d.cerrado && d.a.tipo !== "informe"; pregunta: qsTr("¿Se sabe qué votó cada uno?"); valor: d.a.secreta === true
                              opciones: [ { t: qsTr("Sí, va al acta"), v: false }, { t: qsTr("No, es secreta"), v: true } ]
