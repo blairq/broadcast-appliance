@@ -524,7 +524,8 @@ void McpService::registerPantallaTools() {
                     "aparece en esta lista es una pantalla que no cargo: eso es lo que hay que mirar "
                     "antes de decirle al operador que ya esta.\n\n"
                     "`que` lo escribe la propia pagina: un carrusel dice «paso 2/3», el programa en vivo "
-                    "dice cuantos cuadros lleva. `desdeSeg` es hace cuanto late.");
+                    "dice cuantos cuadros lleva. `desdeSeg` es hace cuanto late. `numero` es el que muestra en grande un televisor que "
+                    "abrió la direccion corta (/pantalla/) y espera que le digan que mostrar.");
         t.run = [p](const json&, Done done) {
             p->pedirSuperficies([done](QVariantList sup) {
                 json ss = json::array();
