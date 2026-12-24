@@ -165,7 +165,8 @@ bool subidaD3d12();
 /// videoconvert. Termina con las caps «video/x-raw,format=<formato>».
 std::string aSistema(const std::string& formato);
 /// Lo mismo, escalado a ancho×alto (en GPU escala en GL y baja CHICO).
-std::string aSistemaEscalado(const std::string& formato, int ancho, int alto);
+/// `sinBandas`: en D3D12, de borde a borde aunque la forma sea otra (en los demás es siempre así).
+std::string aSistemaEscalado(const std::string& formato, int ancho, int alto, bool sinBandas = false);
 /// La cadena de un tipo de filtros para gst_parse_launch ("" si no hay ninguno).
 /// `desdeGpu`: el video llega en la memoria del motor (GLMemory o D3D12Memory, RGBA);
 /// los filtros de esa memoria (o los que tienen su par «<elemento>gl» / «<elemento>d3d12»,

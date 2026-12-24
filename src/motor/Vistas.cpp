@@ -206,9 +206,11 @@ void Vistas::armar(const std::string& clave, Una& u) {
     u.armadaUs = g_get_monotonic_time();
     u.productor = resolver_(base(clave), &u.latencia);
     if (u.productor.empty()) return;
+    // En la toma entera se apunta (el recuadro del PTZ se ubica por fracciones de la imagen): sin bandas.
+    const bool apunta = base(clave).rfind("entrada-entera:", 0) == 0;
     const std::string d = "intersrc name=entra producer-name=" + entreComillas(u.productor) +
                           " max-buffers=2 max-time=0 ! " +
-                          aSistemaEscalado(u.formato, u.ancho, u.alto) + " ! appsink name=s max-buffers=1 drop=true sync=false";
+                          aSistemaEscalado(u.formato, u.ancho, u.alto, apunta) + " ! appsink name=s max-buffers=1 drop=true sync=false";
     GstElement* p = gst_parse_launch(d.c_str(), nullptr);
     if (p == nullptr) return;
     GstElement* s = gst_bin_get_by_name(GST_BIN(p), "s");

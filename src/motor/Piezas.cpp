@@ -1511,13 +1511,13 @@ std::string aCodificador(const std::string& codificador) {
            " ! video/x-raw,format=NV12" + col;
 }
 
-std::string aSistemaEscalado(const std::string& formato, int ancho, int alto) {
+std::string aSistemaEscalado(const std::string& formato, int ancho, int alto, bool sinBandas) {
     const std::string tam = ",width=" + std::to_string(ancho) + ",height=" + std::to_string(alto);
     // Sin bandas, como en la placa: la vista se pide ya con su forma.
     if (!gpuVideo()) return "videoconvert ! videoscale add-borders=false ! video/x-raw,format=" + formato + tam + ",pixel-aspect-ratio=1/1";
     if (gpu() == Gpu::D3D12)
-        // d3d12convert convierte y escala en una pasada; baja chico.
-        return "d3d12upload ! d3d12convert ! video/x-raw(memory:D3D12Memory),format=" + formato + tam +
+        // d3d12convert convierte y escala en una pasada; baja chico. De fábrica pone bandas negras.
+        return std::string("d3d12upload ! d3d12convert") + (sinBandas ? " add-borders=false" : "") + " ! video/x-raw(memory:D3D12Memory),format=" + formato + tam +
                ",pixel-aspect-ratio=1/1 ! d3d12download ! video/x-raw,format=" + formato + tam + ",pixel-aspect-ratio=1/1";
     // En GL: achicar en la placa (glcolorscale solo trabaja en RGBA), llevar al formato
     // pedido también ahí (una pasada chica de glcolorconvert; con RGBA la deja pasar) y bajar
