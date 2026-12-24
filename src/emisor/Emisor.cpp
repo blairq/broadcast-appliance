@@ -425,7 +425,13 @@ void Emisor::aplicarSalidas() {
             rep_.cfg = repQuiere;
             // Lo que se pidió guardar antes de esta repetición (otra corrida) ya pasó.
             rep_.guardadoSeq = p.repeticion->guardarSeq;
+            rep_.descartadoSeq = p.repeticion->descartarSeq;
         }
+    }
+    // Se tapó: lo de antes ya no se repite (antes que guardar: un clip pedido después del tapado no lo trae).
+    if (rep_.rep && p.repeticion && p.repeticion->descartarSeq > rep_.descartadoSeq) {
+        rep_.rep->descartar();
+        rep_.descartadoSeq = p.repeticion->descartarSeq;
     }
     // Guardar: el pedido sube `guardarSeq` (uno a la vez; el que llega mientras se guarda
     // espera a la vuelta siguiente).

@@ -159,8 +159,12 @@ Guiada {
         const pdf = Studio.pdfEscena && Studio.pdfEscena.fuentes.length > 0 ? Studio.pdfEscena.fuentes[0] : null
         if (pdf && pdf.pagina + d >= 1 && pdf.pagina + d <= pdf.paginas) Studio.pdfEscena.paso(pdf.nombre, d)
     }
+    signal escapar() ///< Esc con el foco en el pasador: lo que esté desplegado se cierra
     function teclaDelPasador(e) {
-        const d = [Qt.Key_Space, Qt.Key_Right, Qt.Key_Down].includes(e.key) ? 1 : [Qt.Key_Left, Qt.Key_Up].includes(e.key) ? -1 : 0
+        if (e.key === Qt.Key_Escape) escapar()
+        // Av Pág y Re Pág llegan acá cuando algo desplegado frena los atajos de abajo.
+        const d = [Qt.Key_Space, Qt.Key_Right, Qt.Key_Down, Qt.Key_PageDown].includes(e.key) ? 1
+                : [Qt.Key_Left, Qt.Key_Up, Qt.Key_PageUp].includes(e.key) ? -1 : 0
         if (d === 0 || !enTrabajo) return
         e.accepted = true
         if (!e.isAutoRepeat) pasarLamina(d)

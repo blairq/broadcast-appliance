@@ -118,6 +118,12 @@ struct Renderizador::Impl {
     QQuickRenderControl* control = nullptr;
     QQuickWindow* ventana = nullptr;
     RelojAnimaciones* reloj = nullptr;
+    /// EL PULSO: una animación de QML que no dibuja nada y no termina nunca. Cuando un gráfico no
+    /// tenía ninguna andando (un marcador, una votación), Qt apagaba su reloj de animaciones, y el
+    /// gráfico que se dibujaba después quedaba congelado en su primer cuadro, que casi siempre es
+    /// transparente: al público le llegaba el fondo solo. Con una siempre en marcha no se apaga.
+    std::unique_ptr<QQmlEngine> pulsoMotor;
+    std::unique_ptr<QObject> pulso;
     std::unique_ptr<QOpenGLFramebufferObject> fbo;
     bool listo = false;
     bool calentado = false;
@@ -137,6 +143,8 @@ struct Renderizador::Impl {
     ~Impl() {
         if (gl != nullptr && superficie != nullptr) gl->makeCurrent(superficie);
         cerrarSesion();
+        pulso.reset();
+        pulsoMotor.reset();
         fbo.reset();
         delete ventana;
         delete control;
@@ -187,6 +195,13 @@ struct Renderizador::Impl {
         // se acepta nuestro conductor de animaciones.
         reloj = new RelojAnimaciones();
         reloj->install();
+        pulsoMotor = std::make_unique<QQmlEngine>();
+        QQmlComponent c(pulsoMotor.get()); // en QML: una QVariantAnimation no alcanza, es otro reloj
+        c.setData("import QtQuick\nNumberAnimation { from: 0; to: 1; duration: 1000; loops: Animation.Infinite; running: true }",
+                  QUrl());
+        pulso.reset(c.create());
+        QCoreApplication::processEvents(); // recién acá Qt la da por arrancada
+        reloj->avanzar(0);
         listo = true;
         return true;
     }

@@ -756,9 +756,27 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
     json& charlas = d["charlas"];
     cerrarLasDeAyer(charlas, m);
     json& auspiciantes = d["auspiciantes"];
-    const json args = pedido.is_object() ? pedido : json::object();
+    json args = pedido.is_object() ? pedido : json::object();
     std::string id, nota;
     const auto noEsta = [] { return error(traducir("oficio", "No encontré esa charla.")); };
+    // Un teléfono emparejado para UNA sala (ControlWeb pone `acotado`, y la página no lo puede cambiar):
+    // la sala de la charla la dice la agenda, no el botón de la página.
+    if (const json ac = args.value("acotado", json()); ac.is_object() && ac.contains("sala") && ac["sala"].is_string()) {
+        const std::string suya = ac["sala"].get<std::string>();
+        static const std::set<std::string> deSala{"ver", "empezar", "terminar", "volver", "sumar", "avisar"};
+        if (!deSala.count(accion))
+            return error(llenar(traducir("oficio", "Este teléfono es de la sala «%1»: eso se hace en la computadora."), {suya}));
+        std::string sala = texto(args, "sala");
+        if (const std::string cualId = texto(args, "id"); !cualId.empty()) {
+            const json* c = buscar(charlas, cualId);
+            if (c == nullptr) return noEsta();
+            sala = texto(*c, "sala");
+        } else if (sala.empty()) {
+            args["sala"] = sala = suya; // «la que sigue» es la que sigue en su sala
+        }
+        if (sala != suya)
+            return error(llenar(traducir("oficio", "Este teléfono es de la sala «%1» y eso es de «%2»."), {suya, sala}));
+    }
 
     if (accion == "agregar") {
         if (const std::string e = agregar(charlas, args, &id); !e.empty()) return error(e);

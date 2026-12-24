@@ -2,6 +2,8 @@
 #include "OficioPrueba.hpp"
 #include "oficio/PedidoDeEscena.hpp"
 
+#include <set>
+
 namespace {
 /// Ninguna acción con datos raros rompe nada, y toda acción que se ofrece existe.
 void loRaro() {
@@ -33,6 +35,53 @@ void loRaro() {
     }
 }
 
+/// Un tropiezo que no es de JSON (un número fuera de rango, un std::stoi con letras) no
+/// cierra el programa: la acción se niega y los datos quedan como estaban.
+void otroTropiezo() {
+    static const Oficio rompe{"rompe",
+                              [] { return json{{"n", 1}}; },
+                              [](json& d, const std::string& a, const json&, const Momento&) -> std::string {
+                                  d["n"] = 2;
+                                  if (a == "rango") (void)std::string("x").at(5);
+                                  if (a == "numero") (void)std::stoi("muchas");
+                                  if (a == "otra") throw std::runtime_error("cualquiera");
+                                  return {};
+                              },
+                              [](const json& d, const Momento&) { return d; },
+                              [](const json&) { return json::object(); },
+                              [] { return json::object(); },
+                              ""};
+    const Momento m;
+    for (const char* a : {"rango", "numero", "otra"}) {
+        json d = rompe.vacio();
+        CHECK(!hacer(rompe, d, a, {}, m).empty() && d == rompe.vacio(), a);
+    }
+}
+
+/// «Repetir» un evento (Configuraciones::copiarParaRepetir) lleva solo lo de las herramientas que
+/// saben empezar de nuevo (`reiniciar`); el resto empieza vacío, sin aviso. Cada herramienta tiene
+/// que decidirlo: o sabe reiniciarse, o está en esta lista con el motivo. Una nueva que no haga
+/// ninguna de las dos cosas falla acá, en lugar de perder su programa en silencio al repetir.
+void repetirEsUnaDecision() {
+    // Las que hoy empiezan vacías al repetir. Sacarla de acá cuando aprenda `reiniciar`.
+    static const std::set<std::string> empiezanVacias{
+        "acuerdos",  // OurMeet: «Preparar la próxima» hace lo suyo dentro del mismo evento
+        "agenda",    // OurSummit: pierde el programa al repetir (conferencias.md, 4): falta su reiniciar
+        "cartelera", // OurSigns: no se repite un evento, se sigue con el mismo lugar
+        "torneo",    // OurMatch: un torneo nuevo se arma de cero
+    };
+    for (const Oficio& o : oficios()) {
+        const bool sabe = o.acciones().contains("reiniciar");
+        CHECK(sabe != (empiezanVacias.count(o.tipo) > 0),
+              (std::string(o.tipo) + (sabe ? ": ya sabe reiniciar, sacala de la lista" : ": no sabe reiniciar y no está en la lista")).c_str());
+        if (!sabe) continue;
+        for (const bool lista : {false, true}) {
+            json d = o.vacio();
+            CHECK(hacer(o, d, "reiniciar", {{"lista", lista}}, {}).empty(), (std::string(o.tipo) + ": reiniciar lo vacío anda").c_str());
+        }
+    }
+}
+
 void deshacer() {
     Mesa mesa(*buscar("nombres"));
     const Momento m;
@@ -43,6 +92,12 @@ void deshacer() {
     CHECK(mesa.hacer("deshacer", {}, m).empty() && mesa.vista(m)["privado"]["actual"].is_null(),
           "vuelve al paso anterior");
     CHECK(mesa.vista(m)["privado"]["puedeDeshacer"] == true, "y queda uno");
+    // Un teléfono no deshace lo de la computadora; lo suyo, sí.
+    Momento tel;
+    tel.deAfuera = true;
+    const json pagina{{"soloDeAfuera", true}}; // lo pone ControlWeb a una página con permisos propios
+    CHECK(!mesa.hacer("deshacer", pagina, tel).empty(), "desde el teléfono, lo que se hizo en la computadora no vuelve");
+    CHECK(mesa.hacer("siguiente", {}, tel).empty() && mesa.hacer("deshacer", pagina, tel).empty(), "lo que hizo el teléfono, sí");
 }
 /// El precio equivocado, no el turno que se llamó después.
 void deshacerPorSeparado() {
@@ -180,6 +235,8 @@ void laEscenaQuePide() {
 } // namespace
 
 int main() {
+    otroTropiezo();
+    repetirEsUnaDecision();
     loRaro();
     deshacer();
     deshacerPorSeparado();

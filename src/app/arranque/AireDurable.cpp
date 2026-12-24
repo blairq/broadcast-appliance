@@ -144,9 +144,9 @@ void AireDurable::leerAireAnterior() {
                                                           "sabe qué había al aire. Revisá cada salida (escena, transmisión, "
                                                           "grabación) y ponela como corresponde."));
     } else if (l.lineaDanada) {
-        avisarPersistencia(ba::i18n::traducir("arranque", "El estado de la línea de tiempo volvió dañado tras el corte: la "
-                                                          "línea quedó en HOLD sin saber en qué paso iba. Contá qué está "
-                                                          "pasando y reenganchala a mano."));
+        avisarPersistencia(ba::i18n::traducir("arranque", "El estado del programa volvió dañado tras el corte: quedó en "
+                                                          "pausa sin saber en qué paso iba. Contá qué está pasando y "
+                                                          "seguilo a mano desde el paso que corresponde."));
     }
     corteAnterior_ = !aireAnterior_.cerrado;
     // Un sistema de archivos sin diario (FAT, exFAT, típico de un disco USB) puede

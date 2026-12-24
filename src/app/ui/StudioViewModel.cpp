@@ -1246,7 +1246,9 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
             for (const auto& g : graficos::instancias()) {
                 if (!g.alAbrir || g.reproduciendo) continue;
                 const QJsonObject v = QJsonDocument::fromJson(QByteArray::fromStdString(g.valores.dump())).object();
-                const QString e = emisor_->mostrar(QString::fromStdString(g.grafico), v, g.id, 0, g.bucle);
+                // Lo guardado en la escena puede ser el texto de ejemplo de la plantilla: si el oficio ya
+                // llena esa fuente, gana el dato real.
+                const QString e = emisor_->mostrar(QString::fromStdString(g.grafico), v, g.id, 0, g.bucle, true);
                 if (!e.isEmpty())
                     ba::diag::registro().linea(ba::diag::Nivel::Aviso, "graficos", 0,
                                            ba::i18n::llenar(ba::i18n::traducir("graficos", "«%1» no arrancó al abrir: %2"),
@@ -1568,7 +1570,7 @@ void StudioViewModel::pasarChatAlOficio(bool contar) {
         if (!chatVisto_.contains(m.key))
             nuevos.push_back({{"source", m.source.toStdString()}, {"author", m.author.toStdString()},
                               {"text", m.text.toStdString()}, {"role", m.role.toStdString()}, {"ms", m.atMs},
-                              {"cuenta", m.cuenta.toStdString()}, {"tipo", m.tipo.toStdString()}, {"cantidad", m.cantidad},
+                              {"cuenta", m.cuenta.toStdString()}, {"entrada", m.entrada.toStdString()}, {"tipo", m.tipo.toStdString()}, {"cantidad", m.cantidad},
                               {"monto", m.monto.toStdString()}});
     }
     chatVisto_ = std::move(hay);
@@ -1899,6 +1901,14 @@ QObject* StudioViewModel::fluidezQml() const {
 }
 QObject* StudioViewModel::accionesQml() const { return control_->accionesQml(); }
 QObject* StudioViewModel::notificadorQml() const { return notificador_.get(); }
+
+bool StudioViewModel::renovarEnlaceDelEventoUi() {
+    if (!clavesEvento_) return false;
+    const std::string e = clavesEvento_->renovar({"publico"});
+    if (!e.empty()) emit notify(QString::fromStdString(e), "error");
+    else emit notify(tr("El enlace de la página cambió: el de antes ya no abre. Mandá el nuevo a quien corresponda."), "info");
+    return e.empty();
+}
 QObject* StudioViewModel::accesoRemotoQml() const { return sala_->accesoRemotoQml(); }
 QObject* StudioViewModel::microfonosQml() const { return asamblea_->microfonosQml(); }
 asamblea::IMicrofonos& StudioViewModel::microfonos() { return asamblea_->microfonos(); }

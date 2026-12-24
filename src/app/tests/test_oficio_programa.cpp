@@ -33,9 +33,53 @@ static void probarCaras() {
     CHECK(s("momento", {{"id", k["id"]}, {"revisado", true}}) && s("momento", {{"id", k["id"]}, {"desdeSeg", desde - 60}}) && momento()["revisado"] == false,
           "y empezarlo antes, también");
 
+    // Buscado después de terminar, por su segundo: también se sabe qué se tapó ahí.
+    s.m.deAfuera = true, s.m.grabaDesdeMs = 0, s.m.grabaArchivo.clear(), s.m.ahoraMs += 600'000;
+    CHECK(s("marcar", {{"titulo", "Los chicos saludan"}, {"desdeSeg", 300}, {"dura", 20}}) && momento()["cuidado"] == true && momento()["dura"] == 20 &&
+              momento()["archivo"] == "/videos/ba-1-00000.mkv",
+          "el que suma el asistente sobre un rato tapado se revisa");
+    CHECK(s("marcar", {{"desdeSeg", 730}, {"archivo", "/videos/ba-1-00002.mkv"}}) && momento()["cuidado"] == false, "y donde no se tapó, no");
+    CHECK(!s("marcar", {{"desdeSeg", 300}, {"archivo", "/videos/ba-7-00000.mkv"}}), "de una grabación que no es de este programa no se sabe");
+    s.m.deAfuera = false;
+
     CHECK(s("caras", {{"tapadas", true}}) && s("nuevo") && s("marcar") && momento()["cuidado"] == true, "otra noche, con las caras todavía tapadas");
-    CHECK(s("caras", {{"tapadas", false}}) && s("nuevo"), "y otra, sin tapar");
+    s.m.grabaDesdeMs = s.m.ahoraMs, s.m.grabaArchivo = "/videos/ba-2-00000.mkv", s.m.ahoraMs += 100'000;
+    CHECK(s("caras", {{"tapadas", false}}) && s("tapo") && s("nuevo") && s("marcar", {{"desdeSeg", 10}}) && momento()["cuidado"] == true && s.v()["privado"]["tapados"].size() == 1,
+          "vaciar la lista sin dejar de grabar no se olvida de lo tapado");
+    s.m.grabaDesdeMs = 0, s.m.grabaArchivo.clear(), s.m.ahoraMs += 60'000;
+    CHECK(s("nuevo") && s.v()["privado"]["tapados"].empty(), "y otra, sin tapar");
     CHECK(s("marcar") && momento()["cuidado"] == false, "no arrastra lo de la anterior");
+}
+
+/// Con los pasos de la Mesa y las llamadas de la ventana, que anota sola dónde está la cámara.
+static void probarDeshacer() {
+    Sesion s("programa");
+    s.m.grabaDesdeMs = s.m.ahoraMs, s.m.grabaArchivo = "/videos/ba-1-00000.mkv";
+    Mesa mesa(*s.o, s.d);
+    const auto hace = [&](const char* a, const json& x) { return mesa.hacer(a, x, s.m).empty(); };
+    const auto privado = [&] { return json(mesa.vista(s.m)["privado"]); };
+    const auto vota = [&](const char* quien) {
+        return hace("contar", {{"mensajes", {{{"source", "twitch"}, {"author", quien}, {"text", "1"}, {"ms", s.m.ahoraMs}}}}, {"sinDeshacer", true}});
+    };
+    CHECK(hace("caras", {{"tapadas", true}, {"sinDeshacer", true}}) && hace("votacion", {{"titulo", "¿Otra?"}, {"opciones", "Sí\nNo"}}) && vota("ana"), "votando");
+    s.m.ahoraMs += 100'000;
+    CHECK(hace("caras", {{"tapadas", false}, {"sinDeshacer", true}}) && hace("marcar", {{"titulo", "El salto"}}), "se marca");
+    const std::string id = privado()["momentos"][0]["id"];
+    CHECK(hace("momento", {{"id", id}, {"camara", {0.02, 0.71, 0.26, 0.26}}, {"sinDeshacer", true}}) && vota("beto") && vota("caro") && vota("dani") &&
+              hace("tapo", {{"sinDeshacer", true}}) && hace("deshacer", json::object()),
+          "y se deshace, con votos y una tapada en el medio");
+    const json v = privado();
+    CHECK(v["momentos"].empty() && v["tapados"].size() == 1 && v["juego"]["total"] == 4, "se va la marca y queda lo demás");
+
+    CHECK(hace("marcar", {{"titulo", "Otro"}, {"atras", 30}}) && hace("momento", {{"id", id}, {"desdeSeg", 95}, {"dura", 10}}), "se le saca el principio");
+    int paso = 0;
+    for (const json l = privado()["pasos"]; const auto& p : l)
+        if (paso == 0 && p["accion"] == "momento") paso = p["id"];
+    CHECK(hace("momento", {{"id", id}, {"revisado", true}}) && privado()["momentos"][0]["revisado"] == true, "se mira");
+    s.m.deAfuera = true;
+    CHECK(paso > 0 && hace("deshacer", {{"paso", paso}}), "y desde afuera se deshace el corte");
+    const json k = privado()["momentos"][0];
+    CHECK(k["desdeSeg"] == 70 && k["cuidado"] == true && k["revisado"] == false, "vuelve a ser largo: hay que mirarlo de nuevo");
 }
 
 int main() {
@@ -103,10 +147,20 @@ int main() {
     json j = s.v()["juego"];
     CHECK(j["total"] == 4 && j["opciones"][0]["votos"] == 2 && j["opciones"][1]["votos"] == 2 && j["opciones"][1]["parte"] == 50,
           "el número, con signo o con algo atrás, o el nombre sin acento; «20», «7» y «hola 3» no votan");
-    CHECK(dicen({{"twitch", "tato", "3"}}) && s.v()["juego"]["total"] == 4 && s.v()["juego"]["opciones"][2]["votos"] == 1, "votar de nuevo cambia el voto");
+    {
+        // La sala: la marca del teléfono dura entre entradas; con cada_entrada, cuenta cada vez.
+        const auto sala = [&s](const char* marca, const char* entrada) {
+            return s("contar", {{"mensajes", {{{"source", "sala"}, {"author", "Ana"}, {"cuenta", marca}, {"entrada", entrada}, {"text", "2"}}}}, {"sinDeshacer", true}});
+        };
+        const json antes = s.v()["juego"];
+        CHECK(sala("m:t1", "p1") && sala("m:t1", "p2") && s.v()["juego"]["total"] == antes["total"].get<int>() + 1,
+              "salir y volver a entrar a la sala no suma otro voto");
+    }
+    CHECK(j["aproximado"] == true, "sin el número de la cuenta se cuenta por nombre, y se dice que es aproximado");
+    CHECK(dicen({{"twitch", "tato", "3"}}) && s.v()["juego"]["total"] == 5 && s.v()["juego"]["opciones"][2]["votos"] == 1, "votar de nuevo cambia el voto");
     CHECK(publico(s.v()).dump().find("tato") == std::string::npos, "quién votó qué no sale");
     s.m.ahoraMs += 61'000;
-    CHECK(s.v()["juego"]["estado"] == "cerrado" && dicen({{"twitch", "tarde", "1"}}) && s.v()["juego"]["total"] == 4, "al terminar el tiempo se cierra solo");
+    CHECK(s.v()["juego"]["estado"] == "cerrado" && dicen({{"twitch", "tarde", "1"}}) && s.v()["juego"]["total"] == 5, "al terminar el tiempo se cierra solo");
     CHECK(s.v()["juego"]["opciones"][1]["gana"] == true && s.v()["juego"]["opciones"][0]["gana"] == false, "la que más votos tiene");
     CHECK(s("colores", {{"acento", "#3df0d0"}, {"redondeo", 4}}) && s.rotulo("votacion")["acento"] == "#3df0d0" && s.rotulo("meta")["redondeo"] == 4,
           "los gráficos siguen los colores elegidos");
@@ -199,6 +253,7 @@ int main() {
     s.m.ahoraMs += 60'000;
     CHECK(s("marcar") && s.v()["privado"]["momentos"].back()["cuidado"] == false, "y sin tapar, no hace falta");
     probarCaras();
+    probarDeshacer();
 
     // La cuenta regresiva: por minutos o hasta una hora, y sigue sola con el reloj.
     CHECK(s.v()["privado"]["cuenta"] == -1 && s.rotulo("cuenta").is_null() && s("cuenta", {{"minutos", 5}}) && s.v()["privado"]["cuenta"] == 300 &&

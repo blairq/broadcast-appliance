@@ -307,7 +307,10 @@ void mostrar(json& d, int i, int parte) {
         if (si(it, "quieto")) d["silencio"] = true;
     }
     // Se tapa sola al llegar; destaparla la decide una persona (acción «tapar»).
-    if (si(it, "noSale")) d["tapado"] = true;
+    if (si(it, "noSale")) {
+        d["tapado"] = true;
+        d["alTerminar"] = false; // aunque ya estuviera tapado para terminar
+    }
     // Con letra para mostrar, el proyector deja el cartel o el negro.
     if (parte >= 0) d["proyector"] = "letra";
 }
@@ -526,7 +529,9 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
     }
     if (accion == "tapar") {
         d["tapado"] = si(a, "si", true);
-        d["alTerminar"] = si(d, "tapado") && si(a, "alTerminar");
+        // En una parte que no se transmite, lo tapado nunca vuelve solo.
+        const int en = lugar(d).item;
+        d["alTerminar"] = si(d, "tapado") && si(a, "alTerminar") && !(en >= 0 && si(orden[en], "noSale"));
         return {};
     }
     if (accion == "silencio") {

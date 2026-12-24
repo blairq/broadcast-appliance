@@ -273,7 +273,20 @@ bool ControlWeb::puede(const json& aparato, const mcp::Tool& tool, const json& a
     if (!acciones.is_array()) return acciones == true;
     if (args.is_null()) return !acciones.empty();
     const std::string pedida = textoDe(args, "accion");
-    return std::any_of(acciones.begin(), acciones.end(), [&](const json& x) { return x == pedida; });
+    if (!std::any_of(acciones.begin(), acciones.end(), [&](const json& x) { return x == pedida; })) return false;
+    // Y, si la página lo dice, solo esos campos de esa acción (la puerta marca la llegada y la deuda,
+    // no cambia el nombre ni el coeficiente de nadie). `id` siempre pasa: dice a quién.
+    const json campos = aparato.value("campos", json::object());
+    if (!campos.is_object() || !campos.contains(tool.name) || !campos[tool.name].is_object() || !campos[tool.name].contains(pedida))
+        return true;
+    const json& deja = campos[tool.name][pedida];
+    const json datos = args.value("datos", json::object());
+    if (!deja.is_array() || !datos.is_object()) return true;
+    for (const auto& [k, v] : datos.items()) {
+        (void)v;
+        if (k != "id" && std::find(deja.begin(), deja.end(), json(k)) == deja.end()) return false;
+    }
+    return true;
 }
 
 json ControlWeb::soloEso(const json& j, const std::vector<std::string>& rutas) {
@@ -319,7 +332,9 @@ json ControlWeb::permisosDePagina(const fs::path& archivo) {
     std::string lee; // en el idioma de la persona; si no está, el primero que haya
     for (const std::string& i : {ba::i18n::idiomaDelOperador(), std::string("en"), std::string("es")})
         if (lee.empty()) lee = textoDe(dice, i.c_str());
-    return {{"solo", solo}, {"recibe", recibe}, {"dice", lee},
+    json campos = p.value("campos", json::object()); // {herramienta: {accion: [campos]}}: lo que puede tocar
+    if (!campos.is_object()) return {{"error", traducir("control-web", "Esta página no dice bien qué puede hacer el teléfono: no se empareja.")}};
+    return {{"solo", solo}, {"recibe", recibe}, {"dice", lee}, {"campos", campos},
             {"vence", textoDe(p, "vence")}};
 }
 
@@ -448,6 +463,9 @@ json ControlWeb::resolverSolicitud(const std::string& sol, bool aprobar, const j
         datos_["aparatos"].back()["solo"] = pagina.value("solo", json::object());
         datos_["aparatos"].back()["recibe"] = pagina.value("recibe", json::object());
         datos_["aparatos"].back()["vence"] = textoDe(pagina, "vence");
+        if (pagina.contains("acota") && pagina["acota"].is_object()) datos_["aparatos"].back()["acota"] = pagina["acota"];
+        if (pagina.contains("campos") && pagina["campos"].is_object() && !pagina["campos"].empty())
+            datos_["aparatos"].back()["campos"] = pagina["campos"];
     }
     guardar();
     auditar(id, llenar(traducir("control-web", "emparejado desde %1 con el perfil %2"), {s.ip, perfilTexto(p)}));
@@ -727,7 +745,17 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
 
     const std::string pedida = textoDe(msg, "herramienta");
     const std::string h = core_->nombreActual(pedida);
-    const json args = msg.contains("args") && msg["args"].is_object() ? msg["args"] : json::object();
+    json args = msg.contains("args") && msg["args"].is_object() ? msg["args"] : json::object();
+    // Un aparato acotado (el teléfono del moderador de UNA sala): lo suyo pisa lo que mande la página,
+    // que es un botón que cualquiera cambia. Lo hace cumplir la herramienta (oficio: `datos.acotado`).
+    if (const json ac = a->value("acota", json::object()); ac.is_object() && ac.contains(h) && ac[h].is_object())
+        args.merge_patch(ac[h]);
+    // Una página con permisos propios que puede deshacer (la planilla): solo lo que hizo un teléfono,
+    // no lo de la computadora (la pila de pasos es una sola).
+    if (a->contains("solo") && h == "oficio" && textoDe(args, "accion") == "deshacer") {
+        if (!args.contains("datos") || !args["datos"].is_object()) args["datos"] = json::object();
+        args["datos"]["soloDeAfuera"] = true;
+    }
     const mcp::Tool* tool = core_->findTool(h);
     if (tool == nullptr) {
         auditar(c.aparato, llenar(traducir("control-web", "pidió «%1», que no existe"), {pedida}));
@@ -744,6 +772,24 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
                                                                "Lo amplía una persona desde la app."),
                                        {h, tool->category}));
     }
+    // El mismo pedido otra vez (el teléfono lo repite con su número si se cortó antes de la respuesta):
+    // se contesta lo que pasó la primera, sin hacerlo de nuevo. Un gol tocado dos veces es uno.
+    const std::string pedido = msg.contains("pedido") && msg["pedido"].is_string() && msg["pedido"].get<std::string>().size() <= 64
+                                   ? c.aparato + ":" + msg["pedido"].get<std::string>()
+                                   : std::string();
+    for (auto it = hechos_.begin(); it != hechos_.end();) it = ahora - it->second.ms > 5 * 60 * 1000 ? hechos_.erase(it) : std::next(it);
+    if (!pedido.empty())
+        if (const auto it = hechos_.find(pedido); it != hechos_.end()) {
+            auditar(c.aparato, llenar(traducir("control-web", "repetido, no se hace de nuevo: %1"), {h}));
+            if (!it->second.terminado) {
+                it->second.esperan.push_back({cid, id});
+                return;
+            }
+            json m = it->second.respuesta;
+            m["id"] = id;
+            m["repetido"] = true;
+            return mandar(cid, m);
+        }
     const bool confirmado = msg.value("confirmado", false);
     if (!confirmado && core_->hayAire() && core_->aire().esDeAire(h, args)) {
         auditar(c.aparato, llenar(traducir("control-web", "a confirmar (de aire, con aire) %1 %2"),
@@ -765,16 +811,29 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
     QPointer<ControlWeb> yo(this);
     std::optional<std::vector<std::string>> recibe; // lo único que su página declaró que necesita de esta herramienta
     if (const json r = a->value("recibe", json::object()); r.contains(h)) recibe = r[h].get<std::vector<std::string>>();
+    if (!pedido.empty()) hechos_[pedido] = Hecho{ahora, false, json(), {}};
     core_->callTool({{"name", h}, {"arguments", args}},
-                    [yo, cid, id, h, recibe](json r) {
-                        if (!yo || !yo->conns_.count(cid)) return; // se fue mientras tanto
+                    [yo, cid, id, h, recibe, pedido](json r) {
+                        if (!yo) return;
                         const bool ok = !r.value("isError", false);
                         json d = datosDe(r.contains("structuredContent") ? r["structuredContent"] : json(),
                                          r.value("content", json::array()));
                         if (ok && recibe && d.is_structured()) d = soloEso(d, *recibe); // un «Cambiado.» suelto pasa
-                        json m{{"type", "resultado"}, {"id", id}, {"ok", ok}};
+                        json m{{"type", "resultado"}, {"ok", ok}};
                         m[ok ? "datos" : "error"] = d;
-                        yo->mandar(cid, m);
+                        std::vector<std::pair<std::string, json>> otros;
+                        if (const auto it = yo->hechos_.find(pedido); !pedido.empty() && it != yo->hechos_.end()) {
+                            it->second.terminado = true;
+                            it->second.respuesta = m;
+                            otros.swap(it->second.esperan);
+                        }
+                        otros.insert(otros.begin(), {cid, id});
+                        for (const auto& [conn, cual] : otros) {
+                            if (!yo->conns_.count(conn)) continue; // se fue mientras tanto
+                            json x = m;
+                            x["id"] = cual;
+                            yo->mandar(conn, x);
+                        }
                     },
                     ctx);
 }

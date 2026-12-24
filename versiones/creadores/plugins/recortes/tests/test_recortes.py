@@ -15,6 +15,46 @@ import cortes  # noqa: E402
 FF = shutil.which("ffmpeg")
 
 
+class Programa:
+    """El plugin entero, con lo que hace el programa del otro lado: le pide controles y le contesta `oficio`."""
+
+    def __init__(self, tmp_path, momentos):
+        self.copia, self.momentos, self.dichos, self.n = tmp_path / "recortes", momentos, [], 0
+        shutil.copytree(AQUI, self.copia, ignore=shutil.ignore_patterns("datos", "__pycache__"))
+        self.p = subprocess.Popen([sys.executable, str(self.copia / "plugin.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=self.copia,
+                                  env={"PATH": str(Path(FF).parent), "PYTHONPATH": str(AQUI.parents[3] / "src/plugins/sdk"), "BA_PLUGIN_DIR": str(self.copia),
+                                       "HOME": str(tmp_path)})
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.p.kill()
+
+    def decir(self, m):
+        self.p.stdin.write(json.dumps(m) + "\n")
+        self.p.stdin.flush()
+
+    def pedir(self, nombre, args):
+        self.n += 1
+        self.decir({"t": "pedido", "n": self.n, "accion": "control", "args": {"nombre": nombre, "args": args}})
+
+    def hasta(self, listo, tope=60):
+        """Los valores que muestra, hasta que `listo(valores)`."""
+        fin, valores = time.time() + tope, {}
+        for linea in self.p.stdout:
+            self.dichos.append(linea)
+            m = json.loads(linea) if linea.startswith("{") else {}
+            if m.get("t") == "llamar":
+                assert (m["herramienta"], m["args"]) == ("oficio", {"accion": "ver"})
+                self.decir({"t": "respuesta", "n": m["n"], "ok": True, "resultado": {"vista": {"privado": {"momentos": self.momentos}}}})
+            valores.update(m.get("valores") or {})
+            if m.get("t") == "valores" and listo(valores):
+                return valores
+            assert time.time() < fin, valores
+        raise AssertionError("se cerró")
+
+
 def test_en_que_tramo_cae():
     assert cortes.tramo_de([900, 900, 300], 100, 130) == [(0, 100, 130)]
     assert cortes.tramo_de([900, 900, 300], 885, 915) == [(0, 885, 900), (1, 0, 15)]
@@ -43,26 +83,16 @@ def test_corta_entre_dos_tramos_y_sale_vertical(tmp_path):
     for n in range(2):
         subprocess.run([FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=4", "-f", "lavfi", "-i",
                         "sine=d=4", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-shortest", str(tmp_path / f"ba-1798063000-{n:05d}.mkv")], check=True)
-    # El plugin entero, hablándole como le habla el programa.
-    sdk = AQUI.parents[3] / "src/plugins/sdk"
-    copia = tmp_path / "recortes"
-    shutil.copytree(AQUI, copia)
-    p = subprocess.Popen([sys.executable, str(copia / "plugin.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=copia,
-                         env={"PATH": str(Path(FF).parent), "PYTHONPATH": str(sdk), "BA_PLUGIN_DIR": str(copia), "HOME": str(tmp_path)})
     momentos = [{"titulo": "Entre dos", "desdeSeg": 2, "dura": 4, "archivo": str(tmp_path / "ba-1798063000-00000.mkv"), "escena": "Charla"},
                 {"titulo": "Con cámara", "desdeSeg": 5, "archivo": str(tmp_path / "ba-1798063000-00001.mkv"), "escena": "Juego"},
                 {"titulo": "Sin mirar", "desdeSeg": 1, "archivo": str(tmp_path / "ba-1798063000-00000.mkv"), "cuidado": True},
                 {"titulo": "Sin grabar", "desdeSeg": -1, "archivo": ""}]
-    try:
-        p.stdin.write(json.dumps({"t": "pedido", "n": 1, "accion": "control",
-                                  "args": {"nombre": "recortar", "args": {"momentos": momentos}}}) + "\n")
-        p.stdin.flush()
-        fin = time.time() + 50
-        donde = tmp_path / "Recortes"
-        while time.time() < fin and len([f for f in donde.rglob("*.mp4") if "parcial" not in f.name]) < 2:
-            time.sleep(0.3)
-    finally:
-        p.kill()
+    for n, m in enumerate(momentos):
+        m["id"] = f"k{n}"
+    donde = tmp_path / "Recortes"
+    with Programa(tmp_path, momentos) as prog:
+        prog.pedir("recortar", {"momentos": [{"id": m["id"]} for m in momentos]})
+        assert prog.hasta(lambda v: v.get("estado") in ("listo", "error"))["motivo"] == "revisar"
     hechos = sorted(f for f in donde.rglob("*.mp4") if "parcial" not in f.name)
     assert [f.name for f in hechos] == ["00.00.02 Entre dos.mp4", "00.00.05 Con cámara.mp4"]
     for f, dura in zip(hechos, (4, 3)):
@@ -109,30 +139,45 @@ def test_mirarlo_antes_y_la_mencion_entera(tmp_path):
     for n in range(2):
         subprocess.run([FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=4", "-c:v", "libx264", "-preset", "ultrafast",
                         str(tmp_path / f"ba-1798063000-{n:05d}.mkv")], check=True)
-    copia = tmp_path / "recortes"
-    shutil.copytree(AQUI, copia, ignore=shutil.ignore_patterns("datos"))
     # El momento anota el archivo que se estaba grabando, que no siempre es donde empieza.
     m = {"id": "k1", "titulo": "La marca", "desdeSeg": 3, "dura": 3, "archivo": str(tmp_path / "ba-1798063000-00001.mkv")}
     pedidos = [("ubicar", {"momento": m}), ("ubicar", {"momento": {**m, "archivo": str(tmp_path / "ba-1-00000.mkv")}}),
                ("idioma", {"idioma": "en_US"}), ("mencion", {"momento": m})]
-    p = subprocess.Popen([sys.executable, str(copia / "plugin.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=copia,
-                         env={"PATH": str(Path(FF).parent), "PYTHONPATH": str(AQUI.parents[3] / "src/plugins/sdk"), "BA_PLUGIN_DIR": str(copia), "HOME": str(tmp_path)})
-    dichos = []
-    try:
-        for n, (nombre, args) in enumerate(pedidos, 1):
-            p.stdin.write(json.dumps({"t": "pedido", "n": n, "accion": "control", "args": {"nombre": nombre, "args": args}}) + "\n")
-        p.stdin.flush()
-        fin = time.time() + 40
-        for linea in p.stdout:
-            dichos.append(linea)
-            if '"ruta"' in linea or time.time() > fin:
-                break
-    finally:
-        p.kill()
-    todo = "".join(dichos)
+    with Programa(tmp_path, [m]) as prog:
+        for nombre, args in pedidos:
+            prog.pedir(nombre, args)
+        prog.hasta(lambda v: (v.get("mencion") or {}).get("ruta"))
+    todo, copia = "".join(prog.dichos), prog.copia
     assert json.dumps(str(tmp_path / "ba-1798063000-00000.mkv"), ensure_ascii=False) in todo and "sin_archivo" in todo
     assert "Vertical clips" in todo and (copia / "datos/idioma.txt").read_text() == "en"
     hecho = next(tmp_path.rglob("Menciones/00.00.03 La marca.mp4"))
     v = json.loads(subprocess.run([shutil.which("ffprobe"), "-v", "error", "-of", "json", "-show_streams", "-show_format", str(hecho)],
                                   capture_output=True, text=True, check=True).stdout)
     assert v["streams"][0]["width"] == 640 and abs(float(v["format"]["duration"]) - 3) < 0.3
+
+
+@pytest.mark.skipif(not FF, reason="sin ffmpeg")
+def test_lo_que_se_tapo_no_se_corta_aunque_se_lo_dicten(tmp_path):
+    """El asistente puede armar un pedido a mano: vale lo que sabe el programa, no lo que diga el pedido."""
+    archivo = str(tmp_path / "ba-1798063000-00000.mkv")
+    subprocess.run([FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=8", "-c:v", "libx264", "-preset", "ultrafast", archivo], check=True)
+    tapado = {"id": "k1", "titulo": "Los chicos saludan", "desdeSeg": 1, "dura": 3, "archivo": archivo, "cuidado": True, "revisado": False}
+    limpio = {"id": "k2", "titulo": "El salto", "desdeSeg": 5, "dura": 3, "archivo": archivo, "cuidado": False, "revisado": False}
+    a_mano = {"titulo": "Del minuto que me pediste", "desdeSeg": 1, "dura": 3, "archivo": archivo, "escena": "Juego"}
+    videos = lambda: sorted(f.name for f in tmp_path.rglob("*.mp4"))  # noqa: E731
+    with Programa(tmp_path, [tapado, limpio]) as prog:
+        for pedido, motivo in ((a_mano, "ajeno"), ({**a_mano, "id": "x1"}, "ajeno"), ({**a_mano, "id": "k1"}, "revisar"),
+                               ({**tapado, "cuidado": False, "revisado": True}, "revisar")):
+            prog.pedir("recortar", {"momentos": [pedido]})
+            assert prog.hasta(lambda v: v.get("estado") == "error")["motivo"] == motivo
+            prog.pedir("mencion", {"momento": pedido})
+            assert prog.hasta(lambda v: (v.get("mencion") or {}).get("estado") == "error")["mencion"]["motivo"] == motivo
+        assert videos() == []
+        # Con el id de uno limpio y los segundos del tapado sale el limpio, como está en el programa.
+        prog.pedir("recortar", {"momentos": [{**a_mano, "id": "k2"}]})
+        prog.hasta(lambda v: v.get("estado") == "listo")
+        assert videos() == ["00.00.05 El salto.mp4"]
+        tapado["revisado"] = True  # alguien lo miró en la ventana
+        prog.pedir("recortar", {"momentos": [{"id": "k1"}]})
+        prog.hasta(lambda v: v.get("estado") == "listo")
+        assert videos() == ["00.00.01 Los chicos saludan.mp4", "00.00.05 El salto.mp4"]

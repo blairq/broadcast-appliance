@@ -90,7 +90,7 @@ json abrir(const char* tipo, const std::string& titulo, const json& a, const Mom
     const std::int64_t mas = m.retardoMs > 0 ? m.retardoMs + kAtrasoMs : 0;
     return {{"tipo", tipo}, {"titulo", titulo}, {"estado", "abierto"}, {"desdeMs", m.ahoraMs},
             {"enPantallaMs", s > 0 ? m.ahoraMs + s * 1000LL : 0}, {"hastaMs", s > 0 ? m.ahoraMs + s * 1000LL + mas : 0},
-            {"soloEscena", logico(a, "solo_escena")}, {"gente", json::object()}};
+            {"soloEscena", logico(a, "solo_escena")}, {"cadaEntrada", logico(a, "cada_entrada")}, {"gente", json::object()}};
 }
 
 /// Las partes de cien, que siempre suman cien: lo que sobra al redondear va a las que más perdieron.
@@ -203,10 +203,18 @@ std::optional<std::string> aplicar(json& d, const std::string& accion, const jso
             // Vale cuándo se escribió, no cuándo llegó.
             const std::int64_t ms = x.value("ms", 0LL) > 0 ? x.value("ms", 0LL) : m.ahoraMs;
             if (ms < desde - kRelojMs || (hasta > 0 && ms > hasta + (ms == m.ahoraMs ? 0 : kRelojMs))) continue;
-            const std::string rol = texto(x, "role"), cuenta = texto(x, "cuenta");
+            const std::string rol = texto(x, "role"), entrada = texto(x, "entrada");
+            // En la sala, `cuenta` es la marca del teléfono (salir y entrar no suma otro voto). Quien arma
+            // la votación puede contar cada entrada aparte: una tablet que pasa de mano en mano.
+            const std::string cuenta = logico(j, "cadaEntrada") && !entrada.empty() ? entrada : texto(x, "cuenta");
             const std::string quien = texto(x, "source") + ":" + (cuenta.empty() ? autor : cuenta);
             if (votan) {
-                if (const int v = votoDe(j["opciones"], t); v >= 0) j["gente"][quien] = v;
+                if (const int v = votoDe(j["opciones"], t); v >= 0) {
+                    j["gente"][quien] = v;
+                    // Sin el número de la cuenta (Facebook da solo el nombre) se cuenta por nombre: dos
+                    // con el mismo nombre son un voto. El conteo es aproximado, y se dice.
+                    if (cuenta.empty()) j["porNombre"] = true;
+                }
             } else if (rol != "owner" && dice(t, texto(j, "palabra"))) {
                 if (logico(j, "soloMiembros") && rol != "member" && rol != "moderator") continue;
                 if (std::find(j["sacados"].begin(), j["sacados"].end(), quien) != j["sacados"].end()) continue;
@@ -304,6 +312,7 @@ json vista(const json& d, const Momento& m) {
         return v;
     }
     v["opciones"] = opcionesDe(j);
+    v["aproximado"] = logico(j, "porNombre");
     v["empate"] = std::count_if(v["opciones"].begin(), v["opciones"].end(), [](const json& o) { return logico(o, "gana"); }) > 1;
     return v;
 }
@@ -377,7 +386,7 @@ bool escucha(const json& d) {
 }
 
 json acciones() {
-    return {{"votacion", "reemplaza a lo que esté abierto. titulo, opciones (de 2 a 6, una por línea), segundos (0 = hasta cerrarla), solo_escena (no sale en la página web): el chat vota escribiendo el número o la opción"},
+    return {{"votacion", "reemplaza a lo que esté abierto. titulo, opciones (de 2 a 6, una por línea), segundos (0 = hasta cerrarla), solo_escena (no sale en la página web), cada_entrada (en la sala, cada vez que alguien entra cuenta aparte; de fábrica, un voto por teléfono aunque salga y vuelva): el chat vota escribiendo el número o la opción"},
             {"sorteo", "palabra (la que se escribe para anotarse), titulo, segundos (0 = hasta cerrarlo), solo_escena (no sale en la página web), solo_miembros (suscriptores y miembros del canal)"},
             {"sortear", "saca a alguien entre los anotados y cierra; otra vez, saca a otro. No se ve hasta mostrar_ganador"},
             {"mostrar_ganador", "pone en la pantalla y en la página a quien salió (mostrar false lo saca)"},

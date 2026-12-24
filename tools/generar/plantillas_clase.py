@@ -99,13 +99,17 @@ def main():
             if meta["id"] not in CLASES:
                 continue
             P.EST = P.ESTILOS[meta["id"]]
+            P.ESCENARIO = meta["id"]
             P.PROPIOS = dict(P.GRAFICOS_BASE)
             P._n[0] = 0
             escenas, primera, temas = CLASES[meta["id"]]()
             fabrica = RAIZ / "assets/demo" / idioma / meta["titulo"]
             evento = next((fabrica / "Eventos").iterdir())
             dest = DESTINO / idioma / meta["titulo"]
-            escribir(dest / "Config/app.json", {"scenes": escenas, "currentScene": P.T(primera)})
+            app = {"scenes": escenas, "currentScene": P.T(primera)}
+            if meta["id"] in P.CUPO:
+                app["guests"] = {"count": P.CUPO[meta["id"]]}
+            escribir(dest / "Config/app.json", app)
             bloques = [P.bloque(t, [P.c_escena(primera, seg=m * 60) if i == 0 else P.c_nota(t, m * 60)]) for i, (t, m) in enumerate(temas)]
             guion = json.loads((evento / "evento.json").read_text(encoding="utf-8"))
             escribir(dest / "Eventos" / evento.name / "evento.json", dict(guion, nota="", bloques=bloques))

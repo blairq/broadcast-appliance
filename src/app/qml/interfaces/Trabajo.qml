@@ -103,7 +103,12 @@ Rectangle {
         const p = principal
         if (p.activo === false || !p.hace || !tomarToque()) return
         if (!p.confirmar) { p.hace(); return }
-        ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace, peligro: p.peligro !== false })
+        // Si mientras se pregunta el botón pasa a otra cosa (la charla se terminó desde el teléfono de la
+        // sala, por ejemplo), la pregunta se cierra sola: aceptarla haría lo que ya no corresponde.
+        const clave = (q) => q ? q.texto + "|" + String(q.confirmar || "").split("?")[0] : ""
+        const era = clave(p)
+        ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace, peligro: p.peligro !== false,
+                          vigente: () => clave(tr.principal) === era })
     }
     /// Con el foco en un campo o en un botón, las teclas son de ellos.
     readonly property bool teclasLibres: {
@@ -325,9 +330,14 @@ Rectangle {
                 source: "trabajo/FranjaMicrofonos.qml"
             }
             StackLayout {
+                id: elCentro
                 Layout.fillWidth: true; Layout.fillHeight: true
                 currentIndex: tr.centros.indexOf(tr.centro)
+                /// Con poco alto, la vista puede pedir también el lugar de lo de abajo (`pideLugar`).
+                readonly property var puesta: vistas.count > 0 ? vistas.itemAt(currentIndex) : null
+                readonly property bool pideLugar: tr.height < 720 && !!puesta && !!puesta.item && puesta.item.pideLugar === true
                 Repeater {
+                    id: vistas
                     model: tr.centros
                     delegate: Loader {
                         required property string modelData
@@ -341,7 +351,7 @@ Rectangle {
                 }
             }
             Hueco {
-                visible: !!tr.dato.abajo
+                visible: !!tr.dato.abajo && !elCentro.pideLugar
                 pieza: tr.dato.abajo || "Momentos"
                 onLoaded: { item.tira = true; item.titulo = "" }
             }

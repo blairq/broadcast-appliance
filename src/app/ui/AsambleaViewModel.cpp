@@ -1019,6 +1019,7 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
     };
     sesion_ = std::make_unique<asamblea::Sesion>(p_.rt.dataRoot(), std::move(g));
     quorum_->setReservada([this]() { return sesion_->reservada(); });
+    sesionRemota_->setReservada([this]() { return sesion_ && sesion_->reservada(); });
     connect(sesion_.get(), &asamblea::Sesion::notify, this, &AsambleaViewModel::notify);
     // La asistencia de la sesión es la del quórum; y lo que cambia el quórum, cambia la sesión.
     connect(sesion_.get(), &asamblea::Sesion::cambio, quorum_.get(), &asamblea::Quorum::cambio);

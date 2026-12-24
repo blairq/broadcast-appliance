@@ -26,7 +26,8 @@ Bloque {
     readonly property string parteEnCurso: actual ? actual.parte || "" : ""
     onParteEnCursoChanged: Qt.callLater(seguir)
     /// La lista cambia de alto al abrir la pantalla: hay que buscarla de nuevo.
-    function ubicar() { if (lugar >= 0 && abierto === enCurso) { lista.positionViewAtIndex(lugar, ListView.Beginning); Qt.callLater(seguir) } }
+    /// También puede llegar cuando la pantalla ya se está cerrando: ahí `seguir` ya no existe.
+    function ubicar() { if (lugar >= 0 && abierto === enCurso) { lista.positionViewAtIndex(lugar, ListView.Beginning); if (typeof seguir === "function") Qt.callLater(seguir) } }
     function seguir() {
         if (lugar < 0 || abierto !== enCurso || lista.moving) return
         const fila = lista.itemAtIndex(lugar), y = fila ? fila.altura(parteEnCurso) : -1

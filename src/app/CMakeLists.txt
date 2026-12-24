@@ -2135,7 +2135,7 @@ endif()
     # qrcodegen: el de ba_core (src/core/CMakeLists.txt), no una copia compilada acá.
     add_executable(test_sesion_remota tests/test_sesion_remota.cpp)
     target_include_directories(test_sesion_remota PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")
-    target_link_libraries(test_sesion_remota PRIVATE ba_app_ui ba_app_control ba_app_asamblea ba_core Qt6::Core)
+    target_link_libraries(test_sesion_remota PRIVATE ba_app_ui ba_app_control ba_app_asamblea ba_app_evento ba_core Qt6::Core)
     set_target_properties(test_sesion_remota PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_sesion_remota COMMAND test_sesion_remota)
     # La prueba de asamblea: no toca un padrón real, los de prueba marcados, su acceso al
@@ -2309,6 +2309,7 @@ endif()
     # Lo pedido de cada salida (un solo dueño; el resultado de la orden manda).
     add_executable(test_pedidos_salida tests/test_pedidos_salida.cpp)
     target_include_directories(test_pedidos_salida PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_pedidos_salida PRIVATE nlohmann_json::nlohmann_json) # la placa de prueba (ReglasAire::ponerPlaca)
     add_test(NAME test_pedidos_salida COMMAND test_pedidos_salida)
     # Lo pedido al hilo de salidas del motor y su buzón (emision/BuzonSalidas): un «no arrancó»
     # viejo no baja lo pedido después; el buzón entrega en orden, desde varios hilos.
