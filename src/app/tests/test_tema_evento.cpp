@@ -45,6 +45,10 @@ int main() {
     // --- Sin nada: no hay tema ---
     check(!TemaEvento::leer(ev).existe, "sin tema.json ni sitio: no hay tema");
 
+    // --- Un sitio recién creado, con los colores de fábrica ---
+    escribir(ev / "Web" / "sitio.json", R"({"titulo":"Foro","color":"#ff4d2e","fondo":"#0b0b0c"})");
+    check(!TemaEvento::leer(ev).existe, "los colores de fábrica del sitio no son un tema: mandan los de la versión");
+
     // --- Del sitio ---
     escribir(ev / "Web" / "sitio.json", R"({"titulo":"Foro","color":"#00a86b","fondo":"#101010"})");
     {
