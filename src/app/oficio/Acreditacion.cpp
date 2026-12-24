@@ -376,6 +376,11 @@ json evaluar(const std::string& mayoria, const std::string& voto, bool eleccion,
 /// El registro de la urna es el que cerró: su huella todavía da lo mismo.
 bool intacto(const json& registro) { return !texto(registro, "huella").empty() && ba::votos::huella(registro) == texto(registro, "huella"); }
 
+/// Alguna votación guardada (acá o en la urna del evento) ya no es la que cerró.
+bool tocadoPorAfuera(const json& d) {
+    return logico(d, "cadenaRota") || !std::all_of(d["registros"].begin(), d["registros"].end(), intacto);
+}
+
 std::string T(const char* s) { return traducirEvento("oficio", s); }
 std::string T(const char* s, std::initializer_list<std::string> v) { return llenar(traducirEvento("oficio", s), v); }
 
@@ -926,6 +931,10 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         }
         return {};
     }
+    if (accion == "cadena") { // la urna guardada en el evento: `intacta` false si alguien tocó el archivo
+        d["cadenaRota"] = !logico(a, "intacta", true);
+        return {};
+    }
     if (accion == "mover") {
         if (pedirPorId(d["asuntos"], a, e) == nullptr) return e;
         mover(d["asuntos"], texto(a, "id"), entero(a, "lugares"));
@@ -1038,7 +1047,8 @@ std::string noLlego(json& d, const json& a) {
 
 /// Cada acción, y después lo que cambió en la sala: quién entró o salió y cómo quedó el quórum.
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
-    if (accion == "votacion" && m.deAfuera) return traducir("oficio", "Las votaciones las anota el programa cuando cierra la urna.");
+    static const std::set<std::string_view> delPrograma{"votacion", "votando", "padron", "conectados", "cadena"};
+    if (m.deAfuera && delPrograma.count(accion) > 0) return traducir("oficio", "Eso lo anota el programa solo: lo que pasa en la urna, en la puerta y en la sala de video.");
     if (accion == "pedido") { // la respuesta de la persona a lo que pidió el asistente
         const json p = d["pedido"];
         if (m.deAfuera || !p.is_object()) return traducir("oficio", "No hay nada para confirmar.");
@@ -1148,11 +1158,7 @@ json avisos(const Cuenta& c, const EstadoQuorum& q) {
     if (dicen > 0) decir("dicen", llenar(traducir("oficio", "%1 avisaron que llegaron y falta que alguien lo confirme en «La puerta»."), {std::to_string(dicen)}));
     if (cortados > 0)
         decir("cortados", llenar(traducir("oficio", "%1 que están a distancia no están conectados y siguen contando como presentes."), {std::to_string(cortados)}));
-    for (const json& x : c.d["registros"])
-        if (!intacto(x)) {
-            decir("huella", traducir("oficio", "El archivo de esta asamblea se tocó por afuera: el registro de una votación ya no coincide con su huella."));
-            break;
-        }
+    if (tocadoPorAfuera(c.d)) decir("huella", traducir("oficio", "El archivo de esta asamblea se tocó por afuera: el registro de una votación ya no coincide con su huella."));
     if (!c.d["constituida"].is_null() && c.d["cerrada"].is_null() && !q.hay)
         decir("sin_quorum", traducir("oficio", "Se perdió el quórum: fijate si pueden seguir votando."));
     return out;
@@ -1570,6 +1576,7 @@ json acta(const json& d, const Momento& m) {
                    horaDe(largo(q, "seFueMs"), m)});
     }
     o += "</table>\n<h2>" + h(T("Asuntos tratados")) + "</h2>\n";
+    if (logico(d, "cadenaRota")) o += "<p><b>" + h(T("Atención: las votaciones guardadas en este evento se cambiaron después de cerrarlas.")) + "</b></p>\n";
     // Lo que imprime el acta tiene que ser lo que cerró la urna: se vuelve a calcular la huella.
     const auto tocada = [&d](const json& v) {
         if (texto(v, "modo") == "mano") return false;
@@ -1782,6 +1789,7 @@ json acciones() {
             {"a_mano", "id, conteo: [{votos, peso}] en el orden de `opciones` (peso solo si se vota por coeficiente), conto: quién contó"},
             {"mover", "id de un asunto, lugares (negativo: antes)"},
             {"tratar", "id del asunto que empieza; dejar: true si el que se estaba tratando queda para después"},
+            {"cadena", "lo manda el programa: si las votaciones guardadas siguen como cerraron"},
             {"votacion", "la manda el programa cuando cierra la urna"},
             {"desempatar", "id, aFavor (o elegido, en una elección), como: quién y por qué regla puede"},
             {"segunda_vuelta", "id de una elección empatada: se vuelve a votar entre los que empataron"},

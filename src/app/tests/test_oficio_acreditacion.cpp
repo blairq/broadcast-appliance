@@ -190,6 +190,7 @@ void loVotadoNoSeToca() {
     tocado = s.d;
     tocado["registros"][0]["votaron"] = 1;
     CHECK(s.o->vista(tocado, s.m)["privado"]["avisos"].dump().find("huella") != std::string::npos, "y la ventana también");
+    CHECK(s("cadena", {{"intacta", false}}) && acta(s).find("guardadas en este evento se cambiaron") != std::string::npos, "lo mismo si tocaron las de la urna");
 }
 
 void deshacerNoPasaLoVotado() {
