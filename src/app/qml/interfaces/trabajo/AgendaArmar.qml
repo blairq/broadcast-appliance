@@ -21,6 +21,16 @@ ColumnLayout {
         else if (Studio.oficio.vista.privado.nota) Studio.notify(Studio.oficio.vista.privado.nota, "ok")
         return !e
     }
+    /// Reemplazar el programa: las que siguen (mismo título y quién habla) conservan lo hecho. Si hay charlas
+    /// hechas, se pregunta antes, porque las que no siguen pierden su grabación, sus permisos y sus contactos.
+    function reemplazar() {
+        const hechas = charlas.filter(c => c.estado === "hecho").length
+        const listo = () => { if (hacer("cargar", { texto: pegado.text, reemplazar: true, seguro: true })) { pegado.clear(); raiz.pegando = false } }
+        if (hechas === 0) return listo()
+        ApplicationWindow.window.confirm({ title: qsTr("¿Reemplazar el programa?"),
+            text: qsTr("Ya se hicieron %n charla(s). Las que siguen en el programa nuevo, con el mismo título y quién habla, conservan lo hecho; las otras pierden su grabación, sus permisos y sus contactos. Si te equivocás, queda «Deshacer».", "", hechas),
+            accept: qsTr("Reemplazar el programa"), reject: qsTr("Cancelar"), peligro: true, action: listo })
+    }
     function abrir(id) {
         borrador = {}
         abierta = id
@@ -76,7 +86,7 @@ ColumnLayout {
             GlassButton { text: raiz.charlas.length > 0 ? qsTr("Sumar al programa") : qsTr("Cargar"); active: true; enabled: pegado.text.trim() !== ""
                           onClicked: if (raiz.hacer("cargar", { texto: pegado.text })) { pegado.clear(); raiz.pegando = false } }
             GlassButton { visible: raiz.charlas.length > 0; text: qsTr("Reemplazar el programa"); enabled: pegado.text.trim() !== ""
-                          onClicked: if (raiz.hacer("cargar", { texto: pegado.text, reemplazar: true })) { pegado.clear(); raiz.pegando = false } }
+                          onClicked: raiz.reemplazar() }
         }
     }
 

@@ -104,7 +104,7 @@ def test_el_pasador_solo_pasa_laminas(tmp_path):
                                                       charla("c2", ahora, 25, "Beto", "d2")],
                                           "enCurso": fila, "porSala": {"Auditorio": fila}, "filas": [fila], "avisos": {}}},
              "pdfEscena.documentos": [{"id": "d1", "titulo": "Uno", "paginas": 24}, {"id": "d2", "titulo": "Dos", "paginas": 9}],
-             "pdfEscena.fuentes": [{"nombre": "PDF", "documento": "d1", "titulo": "Uno", "pagina": 6, "paginas": 24}]}
+             "pdfEscena.fuentes": [{"nombre": "PDF", "documento": "d1", "titulo": "Uno", "pagina": 6, "paginas": 24, "alAire": True}]}
     (tmp_path / "datos.json").write_text(json.dumps(datos), encoding="utf-8")
     (tmp_path / "guion.py").write_text(GUION, encoding="utf-8")
     r = subprocess.run([sys.executable, str(tmp_path / "guion.py"), str(RAIZ / "tools/dev/ver-interfaz.py"), "Conferencias", "--pantalla", "trabajo",

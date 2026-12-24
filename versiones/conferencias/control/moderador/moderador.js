@@ -68,7 +68,10 @@
       caja.append(reloj, el("p", "", llenar(t("Termina a las %1"), new Date(c.terminaMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }))));
       botones.append(conSeguro("terminar " + c.id, c.tipo === "pausa" ? t("Terminar la pausa") : t("Terminar la charla"), t("¿Seguro? Tocá otra vez"), () => pedir("terminar", { id: c.id }), "principal"),
         boton(t("−5 min"), () => pedir("sumar", { id: c.id, minutos: -5 })), boton(t("+5 min"), () => pedir("sumar", { id: c.id, minutos: 5 })),
-        boton(t("Tocada por error"), () => pedir("volver", { id: c.id })));
+        // A una que lleva rato se le pregunta: vuelve a empezar de cero, con su reloj y su video.
+        ahora() - c.inicioMs >= 2 * 60000
+          ? conSeguro("volver " + c.id, t("Tocada por error"), t("Se pierde su comienzo. Tocá otra vez"), () => pedir("volver", { id: c.id, seguro: true }))
+          : boton(t("Tocada por error"), () => pedir("volver", { id: c.id })));
     } else if (sigue) {
       caja.append(el("p", "", llenar(t("Sigue a las %1"), sigue.horaEstimada)), el("strong", "", sigue.titulo));
       if (sigue.quien) caja.append(el("p", "", sigue.quien + (sigue.llego ? ", " + t("ya llegó") : "")));

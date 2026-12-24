@@ -8,7 +8,18 @@
   const limpio = (s) => String(s || "").replace(/[‹›]/g, "");
   const AVISO = 5 * 60000; // los últimos cinco minutos de exposición
   const pedida = new URLSearchParams(location.search).get("sala");
-  let estado = null, desfase = 0, leido = Date.now(), idioma = null;
+  let estado = null, desfase = 0, leido = Date.now(), idioma = null, sinClave = false;
+  // Con la página privada, la agenda viene aparte y con la clave del enlace (#k=…), como en la página.
+  const clave = ((/[#&]k=([0-9a-f]+)/i.exec(location.hash) || [])[1]) || "";
+  async function conReservado(e) {
+    sinClave = false;
+    if (!e || !(e.privada || e.conClave)) return e;
+    if (!clave) { sinClave = true; return e; }
+    const r = await fetch("/api/v1/evento/reservado", { cache: "no-store", headers: { "X-BA-Pagina": clave } });
+    if (r.status === 403) { sinClave = true; return e; }
+    if (!r.ok) throw new Error(String(r.status)); // se reintenta: queda lo que se veía
+    return Object.assign({}, e, await r.json());
+  }
 
   function cuenta(ms) {
     const s = Math.ceil(Math.abs(ms) / 1000), dos = (n) => String(n).padStart(2, "0");
@@ -20,7 +31,7 @@
     try {
       const r = await fetch("/api/v1/evento", { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
-      const e = await r.json();
+      const e = await conReservado(await r.json());
       desfase = (e.ahoraMs || Date.now()) - Date.now();
       leido = Date.now();
       estado = e;
@@ -67,6 +78,8 @@
       titulo = falta > 0 ? t("Empieza en") : t("Ya es la hora");
       tiempo = falta > 86400000 ? "–" : falta > 0 ? cuenta(falta) : "0:00";
       que = [limpio(prox.titulo), limpio(prox.quien)].filter(Boolean).join(". ");
+    } else if (sinClave) {
+      titulo = t("Este reloj necesita el enlace completo: volvé a leer el QR del programa.");
     } else {
       titulo = todas.length ? t("No hay más charlas en esta sala.") : t("Todavía no hay programa.");
     }

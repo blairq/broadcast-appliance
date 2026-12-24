@@ -18,7 +18,7 @@ Bloque {
     readonly property var salas: Object.keys(p.porSala || {})
     readonly property bool bajo: height < 480 ///< en una pantalla chica, más lugar para lo que sigue
     readonly property bool sale: !!fila && (!p.salaAlAire || fila.sala === p.salaAlAire)
-    readonly property bool faltaDecirSala: salas.length > 1 && !p.salaAlAire
+    readonly property bool faltaDecirSala: p.faltaSala === true
     /// La que se terminó recién, por si fue sin querer.
     readonly property var recien: actual ? null : lista.filter(c => c.estado === "hecho" && Reloj.ahora - c.terminoMs < 10 * 60000).sort((a, b) => b.terminoMs - a.terminoMs)[0] || null
     readonly property int quedan: actual ? Math.round((actual.terminaMs - Reloj.ahora) / 1000) : 0
@@ -70,7 +70,7 @@ Bloque {
     Text {
         visible: raiz.faltaDecirSala
         Layout.fillWidth: true; wrapMode: Text.WordWrap
-        text: qsTr("Decí qué sala se transmite: mientras tanto no sale ningún nombre en pantalla.")
+        text: qsTr("Decí qué sala se transmite. Mientras tanto no sale ningún nombre en pantalla, las pausas no tapan ni silencian nada, no se anota la grabación de ninguna charla y no se puede salir en vivo.")
         color: Theme.warn; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
     }
     ADistancia { visible: hace; charla: raiz.actual || raiz.lista.find(c => c.id === (raiz.fila || {}).sigue) || null }
