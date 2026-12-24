@@ -138,7 +138,7 @@ std::string copiar(const fs::path& de, const fs::path& a, bool conGrabaciones, b
     }
     fs::remove_all(a / "Config" / ".restaurar", ec);
     if (sinHistorial)
-        for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "al-aire.json"})
+        for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json"})
             fs::remove(a / "Config" / f, ec);
     return {};
 }
@@ -490,7 +490,7 @@ std::string Configuraciones::crearEvento(const std::string& nombre, const std::s
         err = crearSinAvisar(nombre, origen, descripcion);
         if (err.empty()) {
             for (const char* d : {"Eventos", "Recordings", "Exportado"}) fs::remove_all(dst / d, ec);
-            for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "al-aire.json"})
+            for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json"})
                 fs::remove(dst / "Config" / f, ec);
         }
     } else {

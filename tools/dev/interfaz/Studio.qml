@@ -49,18 +49,25 @@ QtObject {
         function guardarArchivo(cual) { studio.anotar("oficio:archivo:" + cual); return "/Eventos/Hoy/" + cual + ".txt" }
         function elegir(tipo) {}
     }
-    property QtObject plugins: QtObject {
-        property var lista: []
-        property var valores: ({})
-        function copiarEjemplo(ejemplo, id) { studio.anotar("plugin:copiar:" + id); return true }
-        function prender(id, si) { studio.anotar("plugin:" + id + ":" + si) }
-        function controlUi(id, control, args) { studio.anotar("plugin:" + id + ":" + control + ":" + args) }
-    }
     property QtObject cortador: QtObject {
         property var trabajos: ({})
         property bool ocupado: false
         function cortar(id, archivo, desde, hasta, titulo, carpeta) { return studio.anotar("cortar:" + id) || "" }
         function cancelar() { studio.anotar("cortar:cancelar") }
+    }
+    property QtObject control: QtObject {
+        signal paginaEmparejada(var r)
+        function emparejarPaginaUi(pagina, nombre, mirar) {
+            studio.anotar("emparejar:" + pagina)
+            paginaEmparejada({ pagina: pagina, url: "https://192.0.2.10/control/" + pagina + "/#p=ejemplo", vence_ms: Date.now() + 300000, huella: "", aviso: "", error: "" })
+        }
+    }
+    property QtObject controlWeb: QtObject {
+        property var aparatos: []
+        property var solicitudes: []
+        property var salidas: []
+        function aprobarUi(id, si, perfil) { studio.anotar("celular:" + id + ":" + si) }
+        function quitarUi(id) { return true }
     }
     property QtObject emision: QtObject {
         signal pedirConfirmarGrabacion(real horas)
@@ -94,7 +101,7 @@ QtObject {
             function go() { studio.anotar("go") }
         }
         property QtObject padronVm: QtObject {
-            property var padron: []
+            property var padron: [{ id: "a1", nombre: "Rubén Ojeda", datos: { organizacion: "Vecinos de Alem" } }, { id: "a2", nombre: "Marina Funes", datos: ({}) }]
             property var resumenPadron: ({ total: 0, presentes: 0, enSala: 0, remotos: 0 })
         }
         property QtObject webVm: QtObject {
@@ -123,17 +130,42 @@ QtObject {
     }
     property QtObject rotulador: QtObject {
         signal cambio()
-        property var fuentes: []
+        property var fuentes: [{ id: 1, grafico: "tablero-votacion", fuente: "Votación", escena: "Placa", escenaAlAire: false, titulo: "Tablero de la votación", campos: [], valores: {}, acciones: [] }]
         function setValor(f, c, v) { studio.anotar("valor:" + c + "=" + v) }
         function disparar(f, r) { studio.anotar("disparar:" + f); return "" }
         function ocultar(f) { studio.anotar("ocultar:" + f); return "" }
+    }
+    property QtObject plugins: QtObject {
+        signal cambio()
+        signal valoresCambio(string id)
+        signal respuesta(string id, string control, string texto, bool ok)
+        property var lista: []
+        property var valores: ({})
+        property var respuestas: ({}) ///< «id/control»: los valores con los que contesta
+        function copiarEjemplo(ejemplo, id) { lista = lista.concat([{ id: id, estado: "apagado" }]); cambio(); return true }
+        function prender(id, si) { lista = lista.map(x => x.id === id ? Object.assign({}, x, { estado: si ? "corriendo" : "apagado" }) : x); cambio() }
+        function controlUi(id, control, args) {
+            studio.anotar("plugin:" + id + ":" + control + ":" + args)
+            const v = respuestas[id + "/" + control]
+            if (!v) return
+            valores = Object.assign({}, valores, { [id]: v })
+            valoresCambio(id)
+        }
     }
     property QtObject carruseles: QtObject {
         property var laminas: []
         property int posicion: 0
         property string enEscena: ""
         property string actual: ""
+        property var carruseles: []
         signal enEscenaCambio()
+        function existe(n) { return carruseles.some(c => c.nombre === n) }
+        function crear(n) { studio.anotar("carrusel:" + n); return true }
+        function agregar(a) { studio.anotar("cartel:" + a); return true }
+        function fuenteDe(n) { return "" }
+        function aplicarAEscena(n, e) { studio.anotar("carrusel:" + n + ":" + e); return true }
+        function mostrar(n, i) { studio.anotar("cartel:" + n + ":" + i) }
+        function quitar(i) { return true }
         function ir(i) { studio.anotar("lamina:" + i); posicion = i; return true }
     }
     property QtObject pdfEscena: QtObject {
@@ -148,8 +180,18 @@ QtObject {
         function encargar(t) { studio.anotar("asistente:" + t) }
         function send(t) {}
     }
+    property QtObject informes: QtObject {
+        signal cambio()
+        property var plantillas: [{ id: "acta", nombre: "Acta de la sesión" }, { id: "votaciones", nombre: "Votaciones" }]
+        property var vistas: ({ acta: "# Acta de la sesión\n\n**Presentes:** 9 de 11. Quórum: 6.\n\n## 2. Presupuesto de obras del segundo semestre\n\nAprobado: 6 a favor, 2 en contra, 1 abstención.",
+                                votaciones: "# Votaciones" })
+        property var campos: [{ campo: "{{cuerpo}}", que: "El nombre del cuerpo" }]
+        function pedirVista(id) {}
+        function textoUi(id) { return vistas[id] }
+        function generarUi(id) { return { archivo: "/Eventos/Hoy/informes/acta.pdf" } }
+    }
     property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }],
-        plantillas: [], papelera: [], copia: {} })
+        plantillas: ["sesion-deliberativa", "comision", "audiencia-publica", "acto"].map(e => ({ escenario: e, nombre: e, descripcion: "", carpeta: e })), papelera: [], copia: {} })
     property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [] })
     property var cuentas: ({ vivos: { porSalida: {}, revisarUi: () => {} } })
     property QtObject linea: QtObject {
@@ -191,8 +233,90 @@ QtObject {
     property var riel: ({ paginaPorId: ({}), idPorPagina: ({}), tituloPorPagina: ({}), paginasApagadas: [] })
     property var catalogo: ({ porId: ({}), item: (id) => ({ itemId: id }) })
     property var descargas: ({ activas: 0, lista: [] })
-    property var modelos: ({ descargando: false })
+    property var modelos: ({ descargando: false, catalogo: [] })
     property var acciones: ({ atajos: [] })
+    // Un cuerpo de once en plena sesión. `asamblea.sesion.situacion`, `.votos` (id: voto), `.metodo` y
+    // `asamblea.sesion.votando` cambian lo que se ve.
+    property QtObject asamblea: QtObject {
+        property bool decisionesPublicadas: false
+        function publicarDecisionesUi(si) { decisionesPublicadas = si; return true }
+        property QtObject recinto: QtObject {
+            property bool hayEsperando: true
+            readonly property var bancas: studio.cuerpo.recinto.bancas.map(l => Object.assign({}, l, studio.asamblea.sesion.estado.integrantes.find(x => x.banca === l.banca)))
+            readonly property var porLugar: bancas.reduce((o, l) => { o[l.fila + "," + l.columna] = l; return o }, {})
+        }
+        property QtObject sesion: QtObject {
+            property string situacion: "abierta"
+            property bool votando: false
+            property string metodo: "nominal"
+            property var ausentes: ["m8", "m11"]
+            property var votos: ({ m1: "afirmativo", m2: "afirmativo", m3: "negativo", m4: "afirmativo", m5: "abstencion", m6: "negativo", m7: "afirmativo" })
+            readonly property var estado: {
+                const todos = Array.from(studio.cuerpo.integrantes).map(x => Object.assign({}, x, { presente: !ausentes.includes(x.id), voto: votando ? votos[x.id] || "" : "" }))
+                const sala = todos.filter(x => x.presente), cuantos = v => sala.filter(x => x.voto === v).length, faltan = sala.filter(x => !x.voto).map(x => x.nombre)
+                return { estado: situacion, abrio_ms: situacion === "sin_abrir" ? 0 : Date.now() - 4000000, vuelve_ms: situacion === "intermedio" ? Date.now() + 900000 : 0,
+                         integrantes: todos, presentes: sala.length,
+                         votacion: !votando ? null : { asunto: (studio.ordenDelDia.actual || {}).titulo || "", punto: 3, metodo: metodo, afirmativos: cuantos("afirmativo"), negativos: cuantos("negativo"),
+                             abstenciones: cuantos("abstencion"), no_participan: 0, presentes: sala.length, faltan: faltan, listo: faltan.length === 0, empate: faltan.length === 0 && cuantos("afirmativo") === cuantos("negativo"),
+                             motivo: faltan.length ? "Faltan " + faltan.length + " votos." : "" } }
+            }
+            function votarUi(id, voto) { votos = Object.assign({}, votos, { [id]: voto }); return true }
+            function presenteUi(id, si) { ausentes = si ? ausentes.filter(x => x !== id) : ausentes.concat([id]); return true }
+            function votacionAbrirUi(v) { votando = true; return true }
+            function votacionAnularUi(motivo) { votando = false; return true }
+            function contarUi(c) { return true }
+            function proclamarUi(desempate) { votando = false; return true }
+            function abrirUi(motivo) { situacion = "abierta"; return true }
+            function intermedioUi(minutos) { situacion = "intermedio"; return true }
+            function reservarUi(motivo) { situacion = "reservada"; return true }
+            function reanudarUi() { situacion = "abierta"; return true }
+            function levantarUi() { situacion = "levantada"; return true }
+        }
+    }
+    property QtObject cuerpo: QtObject {
+        signal fotoLista(string id, bool bien, string mensaje)
+        property string nombre: "Concejo Deliberante"
+        function guardarRecintoUi(r) { return true }
+        property int fotosPendientes: 0
+        property var integrantes: ["Rosa Medina", "Julián Ferreyra", "Silvina Gauna", "Pablo Ríos", "Nora Ibáñez", "Tomás Quiroga", "Elena Suárez", "Darío Luna", "Marta Olivera", "Hugo Paz", "Ana Escobar"]
+            .map((n, i) => ({ id: "m" + (i + 1), nombre: n, bloque: ["Vecinal", "Unión", "Frente"][i % 3], color: ["#2f7fbf", "#c2782e", "#3c8f5a"][i % 3], banca: String(i + 1), cargo: i ? "" : "Presidenta", titular: true, foto: "" }))
+        property var recinto: ({ bancas: integrantes.map((x, i) => ({ banca: x.banca, fila: Math.floor(i / 6), columna: i % 6, integrante: x })), filas: 2, columnas: 6, distribucion: "grilla" })
+    }
+    property QtObject quorum: QtObject {
+        property var oficiales: [{ id: 1, asunto: "Presupuesto de obras del segundo semestre", afirmativos: 6, negativos: 2, abstenciones: 1, aprobado: true }]
+        readonly property var estado: ({ configurado: true, presentes: studio.asamblea.sesion.estado.presentes, necesarios: 6, miembros: 11, hay_quorum: studio.asamblea.sesion.estado.presentes >= 6, mayoria: "simple", minimo: "mitad_mas_uno" })
+        function setReglaUi(regla) { return true }
+        function anularUi(id, motivo) { return true }
+    }
+    property QtObject ordenDelDia: QtObject {
+        property var puntos: [
+            { n: 1, titulo: "Lectura y aprobación del acta anterior", inicio_ms: 1, expediente: "", estado: "tratado", resultado: "" },
+            { n: 2, titulo: "Presupuesto de obras del segundo semestre", inicio_ms: 1, expediente: "118/26", estado: "votado", resultado: "Aprobado: 6 a favor, 2 en contra, 1 abstención" },
+            { n: 3, titulo: "Bicisenda en la avenida San Martín, entre Belgrano y la costanera", inicio_ms: 1, expediente: "123/26", estado: "en_tratamiento", resultado: "", mayoria: "absoluta_miembros" },
+            { n: 4, titulo: "Emergencia hídrica en los barrios del oeste", expediente: "131/26", estado: "pendiente", resultado: "" },
+            { n: 5, titulo: "Convenio con la universidad", expediente: "97/26", estado: "pendiente", resultado: "" }]
+        property var actual: puntos[2]
+        function puntoUi(n, estado, resultado) { return true }
+        function siguienteUi() { return true }
+        function editarUi(n, datos) { return true }
+    }
+    property QtObject bancas: QtObject {
+        property var estado: ({ al_aire: { nombre: "Julián Ferreyra" }, asignado_fabrica_s: 180, cola: [{ id: "m3", nombre: "Silvina Gauna", banca: "3" }, { id: "persona:rosa medina", nombre: "Rosa Medina", cargo: "Club Vecinal", banca: "" }] })
+        property var reloj: ({ texto: "2:14", estado: "bien" })
+        function terminar() {}
+        function siguiente(cual) {}
+        function agregar(clave) { studio.anotar("palabra:" + clave) }
+        function agregarPersona(nombre, cargo) { studio.anotar("palabra:" + nombre + ":" + cargo); return true }
+        function quitar(clave) { studio.anotar("palabra:quitar:" + clave) }
+        function setAsignado(s) { studio.anotar("palabra:turno:" + s); estado = Object.assign({}, estado, { asignado_fabrica_s: s }) }
+        function sumarTiempo(s) { studio.anotar("palabra:sumar:" + s) }
+    }
+    property QtObject sesionRemota: QtObject {
+        property var participantes: [{ id: "x", nombre: "Ana Escobar", estado: "esperando" }]
+        property int conectados: 1
+        property int presentes: 0
+        function habilitarUi(id, si) { return true }
+    }
     property var pantallas: ({ pantallas: [], pedirSuperficies: () => {} })
     property QtObject pantallasConectadas: QtObject {
         property var activos: []
@@ -203,7 +327,6 @@ QtObject {
         function asignar(id, cosas, completa) { studio.anotar("monitor:" + id + ":" + cosas); return true }
         function quitar(id) { studio.anotar("monitor:" + id + ":") }
     }
-    property var quorum: ({ estado: {} })
     property var ventanas: []
     property QtObject escritorio: QtObject {
         signal identificarPedido(var ids)

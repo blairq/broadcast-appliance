@@ -21,7 +21,10 @@
 #include "asamblea/Bancas.hpp"
 #include "asamblea/CuerpoViewModel.hpp"
 #include "asamblea/OrdenDelDia.hpp"
+#include "asamblea/Quorum.hpp"
+#include "asamblea/Sesion.hpp"
 #include "asamblea/SesionRemota.hpp"
+#include "control/Acciones.hpp"
 #include "control/BusEventos.hpp"
 #include "control/ControlWeb.hpp"
 #include "control/ControlWebGateway.hpp"
@@ -40,6 +43,7 @@
 #include "escenas/ControlGrillas.hpp"
 #include "sala/LugaresConGente.hpp"
 #include "escenas/RespaldoEntradas.hpp"
+#include "evento/EventoWeb.hpp"
 #include "evento/PaginaPropia.hpp"
 #include "graficos/Emisor.hpp"
 #include "emision/FuentesApp.hpp"
@@ -48,6 +52,7 @@
 #include "medios/Playlist.hpp"
 #include "modulos/Modulos.hpp"
 #include "oficio/Cortador.hpp"
+#include "oficio/ProgramaChat.hpp"
 #include "platform/Herramientas.hpp"
 #include "platform/Paths.hpp"
 #include "programa/Programa.hpp"
@@ -578,6 +583,15 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     chatOverlay_ = std::make_unique<ChatOverlayRenderer>(cuentas_->youtube(), *conference_, cuentas_->twitch(),
                                                          cuentas_->facebook());
     marca("chatOverlay");
+    // El chat vota y se anota en los sorteos (oficio/ProgramaChat.hpp). Lo escrito antes de abrir no cuenta.
+    connect(oficio_.get(), &OficioViewModel::cambioDatos, this, [this](const QString& accion) {
+        if (accion == "votacion" || accion == "sorteo") pasarChatAlOficio(false);
+    });
+    connect(chatOverlay_.get(), &ChatOverlayRenderer::mensajesCambio, this, [this]() {
+        if (chatPendiente_ || !oficio::chat::escucha(oficio_->datos())) return;
+        chatPendiente_ = true; // de a medio segundo: un chat rápido no guarda el evento en cada mensaje
+        QTimer::singleShot(500, this, [this]() { chatPendiente_ = false, pasarChatAlOficio(true); });
+    });
     // El corte de luz (F1-11): la energía, la alarma «en batería» y la política.
     energia_ = std::make_unique<EnergiaAire>(EnergiaAire::Acciones{[&rt]() { return rt.cerrarGrabacionesPorEnergia(); },
                                                                    [&rt]() { rt.retomarGrabacionesPorEnergia(); },
@@ -826,7 +840,28 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .camaras = imagen_->camaras(),
         .plugins = [this]() { return plugins_.get(); },
         .evento = evento_.get(),
-        .archivosDeSesion = [this]() { return asistente_->flujos().archivosDeSesion(); }});
+        .archivosDeSesion = [this]() { return asistente_->flujos().archivosDeSesion(); },
+        .pausarTranscripcion = [this](bool si) { asistente_->flujos().pausar(si); },
+        .video = [this]() -> nlohmann::json {
+            const std::string id = cuentas_->paraLaWeb()["youtube"].value("liveId", std::string());
+            if (id.empty() || aire_->enVivoDesdeMs() <= 0) return nlohmann::json::object();
+            return {{"id", id}, {"desde_ms", static_cast<std::int64_t>(aire_->enVivoDesdeMs())}};
+        },
+        .carpetaWeb = [this]() {
+            const QVariantMap w = evento_->webVm().web();
+            return w.value("hay").toBool() ? w.value("carpeta").toString() : QString();
+        }});
+    connect(&evento_->webVm(), &WebEventoViewModel::webChanged, asamblea_.get(), &AsambleaViewModel::escribirDecisiones);
+    asamblea_->escribirDecisiones();
+    oficio_->ponerExterno("expedientes", [this]() {
+        nlohmann::json v = asamblea_->expedientesPublico();
+        v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString());
+        return v;
+    });
+    // La página cuenta la sesión en el momento (sin cambios en lo que se ve, no se reenvía).
+    connect(&asamblea_->sesion(), &asamblea::Sesion::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
+    connect(&asamblea_->ordenDelDia(), &asamblea::OrdenDelDia::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
+    connect(&asamblea_->quorum(), &asamblea::Quorum::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     connect(asamblea_.get(), &AsambleaViewModel::notify, this, &StudioViewModel::notify);
     connect(asamblea_->sesionRemota(), &asamblea::SesionRemota::cambio, app_.get(), &AppViewModel::revisar);
     bus_->suscribir("#", [this](const std::string& t, const nlohmann::json& d) {
@@ -1436,11 +1471,25 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
         if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
     m.azar = QRandomGenerator::global()->generate();
     m.tema = uiValor("equipo.tema").toString().toStdString();
+    if (const EventoAbierto& e = evento_->eventoAbierto(); e.hay())
+        m.carpetaWeb = QString::fromStdWString(evento::carpetaWeb(e.dir()).generic_wstring()).toStdString();
     m.medianoche = [huso](const std::string& dia) -> std::int64_t {
         const QDate d = QDate::fromString(QString::fromStdString(dia), QStringLiteral("yyyy-MM-dd"));
         return d.isValid() ? QDateTime(d, QTime(0, 0), huso).toMSecsSinceEpoch() : 0;
     };
     return m;
+}
+void StudioViewModel::pasarChatAlOficio(bool contar) {
+    QSet<QString> hay;
+    nlohmann::json nuevos = nlohmann::json::array();
+    for (const auto& m : chatOverlay_->collect()) {
+        hay.insert(m.key);
+        if (!chatVisto_.contains(m.key))
+            nuevos.push_back({{"source", m.source.toStdString()}, {"author", m.author.toStdString()},
+                              {"text", m.text.toStdString()}, {"role", m.role.toStdString()}});
+    }
+    chatVisto_ = std::move(hay);
+    if (contar && !nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
 }
 QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
 QObject* StudioViewModel::cortadorQml() const { return cortador_.get(); }

@@ -239,13 +239,15 @@ Placa placaDeJson(const json& j) {
     p.ftb = si("ftb");
     p.ftbAudio = si("ftb_audio");
     p.placa = si("placa");
+    p.placaAudio = si("placa_audio");
     p.texto = texto("placa_texto");
     p.imagen = texto("placa_imagen");
     return p;
 }
 
 json aJson(const Placa& p) {
-    return {{"ftb", p.ftb}, {"ftb_audio", p.ftbAudio}, {"placa", p.placa}, {"placa_texto", p.texto}, {"placa_imagen", p.imagen}};
+    return {{"ftb", p.ftb}, {"ftb_audio", p.ftbAudio}, {"placa", p.placa}, {"placa_texto", p.texto}, {"placa_imagen", p.imagen},
+            {"placa_audio", p.placaAudio}};
 }
 
 AlAire leerAlAire(const json& j) {

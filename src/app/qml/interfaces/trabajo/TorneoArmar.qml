@@ -2,6 +2,7 @@
 // con su hora. Después, en cada equipo, el nombre corto, el color y los números. Nada de esto toca la imagen.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -15,11 +16,29 @@ ScrollView {
     property string formato: "eliminacion"
     readonly property bool jugado: d.partidos.some(p => p.estado !== "pendiente")
     readonly property int cuantos: d.equipos.length > 0 ? d.equipos.length : lista.text.split("\n").filter(x => x.trim() !== "").length
-    readonly property string formaDelDia: qsTr("dd/MM/yyyy", "cómo se escribe el día")
     /// El del evento abierto: el torneo se llama igual.
     readonly property string nombreDelTorneo: { const c = Array.from(Studio.configuraciones.lista || []).find(x => x.activa); return c ? c.nombre : "" }
     Component.onCompleted: if (d.t) formato = d.t.formato
-    readonly property var colores: ["#137a3e", "#0f62a8", "#c81e2b", "#ffcf33", "#17202e", "#f4f6f8", "#7a1fa2", "#e8671b", "#5ab4e6", "#7b1526"] // color fijo: camisetas
+    readonly property var colores: ["#137a3e", "#0f62a8", "#c81e2b", "#ffcf33", "#17202e", "#f4f6f8", "#7a1fa2", "#e8671b", "#5ab4e6", "#7b1526"] // color fijo: las camisetas
+
+    // El escudo queda en la carpeta de la página y sale en el árbol: en la escena y en la web.
+    readonly property var web: Studio.evento.webVm
+    FileDialog {
+        id: elegirEscudo
+        property string para: ""
+        title: qsTr("El escudo del equipo")
+        nameFilters: [qsTr("Imágenes (*.png *.jpg *.jpeg *.svg)")]
+        onAccepted: raiz.web.subirImagenWeb(selectedFile.toString(), "escudo-" + para)
+    }
+    Connections {
+        target: raiz.web
+        ignoreUnknownSignals: true
+        function onImagenWebLista(i) {
+            if (!String(i.nombre).startsWith("escudo-")) return
+            if (i.error) Studio.notify(i.error, "error")
+            else d.pedir("equipo", { id: String(i.nombre).slice(7), escudo: i.archivo })
+        }
+    }
 
     component Campo: Row {
         property alias rotulo: r.text
@@ -47,7 +66,7 @@ ScrollView {
                 placeholderText: qsTr("Unión Sur\nNorte Fútbol\nDeportivo Racing\nVilla Luro")
                 color: Theme.text; placeholderTextColor: Theme.textFaint
                 font { family: Theme.font; pixelSize: 16 }
-                background: Rectangle { radius: 14; color: Theme.panel; border { width: lista.activeFocus ? 2 : 1; color: lista.activeFocus ? Theme.text : Theme.glassBorder } }
+                background: Rectangle { radius: Theme.redondeo(14); color: Theme.panel; border { width: lista.activeFocus ? 2 : 1; color: lista.activeFocus ? Theme.text : Theme.glassBorder } }
                 Accessible.name: qsTr("Los equipos, uno por renglón")
             }
         }
@@ -66,7 +85,7 @@ ScrollView {
                     readonly property bool abierta: raiz.abierto === e.id
                     function cambiar(datos) { d.pedir("equipo", Object.assign({ id: e.id }, datos)) }
                     Layout.fillWidth: true; Layout.alignment: Qt.AlignTop
-                    implicitHeight: cosas.implicitHeight + 16; radius: 14
+                    implicitHeight: cosas.implicitHeight + 16; radius: Theme.redondeo(14)
                     color: Theme.panel; border { width: 1; color: Theme.glassBorder }
                     ColumnLayout {
                         id: cosas
@@ -77,21 +96,24 @@ ScrollView {
                             spacing: 8
                             Rectangle {
                                 implicitWidth: 34; implicitHeight: 34; radius: 17; color: eq.e.color || "transparent"; border { width: 1; color: Theme.textDim }
+                                Image { anchors { fill: parent; margins: 5 } source: d.escudo(eq.e); sourceSize: Qt.size(96, 96); fillMode: Image.PreserveAspectFit }
                                 activeFocusOnTab: true
-                                Accessible.role: Accessible.Button; Accessible.name: qsTr("Color de %1").arg(eq.e.nombre)
+                                Accessible.role: Accessible.Button; Accessible.name: qsTr("Color y escudo de %1").arg(eq.e.nombre)
                                 Accessible.onPressAction: paleta.open(); Keys.onReturnPressed: paleta.open()
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: paleta.open() }
                                 Popup {
                                     id: paleta
                                     y: 40; padding: 10
-                                    background: Rectangle { radius: 14; color: Theme.bg; border.color: Theme.glassBorder }
-                                    Grid {
-                                        columns: 5; spacing: 8
+                                    background: Rectangle { radius: Theme.redondeo(14); color: Theme.bg; border.color: Theme.glassBorder }
+                                    Flow {
+                                        width: 202; spacing: 8
                                         Repeater {
                                             model: raiz.colores
                                             delegate: Rectangle { required property string modelData; width: 34; height: 34; radius: 17; color: modelData; border { width: 1; color: Theme.textDim }
                                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { eq.cambiar({ color: parent.modelData }); paleta.close() } } }
                                         }
+                                        GlassButton { width: 118; compact: true; text: eq.e.escudo ? qsTr("Cambiar escudo") : qsTr("Poner escudo"); onClicked: { paleta.close(); elegirEscudo.para = eq.e.id; elegirEscudo.open() } }
+                                        GlassButton { visible: !!eq.e.escudo; width: 76; compact: true; text: qsTr("Quitar"); onClicked: { paleta.close(); eq.cambiar({ escudo: "" }) } }
                                     }
                                 }
                             }
@@ -109,7 +131,7 @@ ScrollView {
                             placeholderText: qsTr("Un jugador por renglón: 9 Martina")
                             text: eq.jugadores.map(j => ((j.numero || "") + " " + (j.nombre || "")).trim()).join("\n")
                             color: Theme.text; placeholderTextColor: Theme.textFaint; font { family: Theme.font; pixelSize: 15 }
-                            background: Rectangle { radius: 10; color: Theme.bg; border { width: 1; color: Theme.glassBorder } }
+                            background: Rectangle { radius: Theme.redondeo(10); color: Theme.bg; border { width: 1; color: Theme.glassBorder } }
                             Accessible.name: qsTr("Jugadores de %1").arg(eq.e.nombre)
                         }
                         GlassButton { visible: eq.abierta; Layout.alignment: Qt.AlignRight; compact: true; active: true; activeColor: Theme.destacado; text: qsTr("Guardar los números")
@@ -145,13 +167,15 @@ ScrollView {
                 }
             }
             Campo { rotulo: qsTr("Minutos de cada tiempo"); SpinBox { id: tiempo; from: 0; to: 120; stepSize: 5; value: d.mio.minutos !== undefined ? d.mio.minutos : 45; editable: true; Accessible.name: qsTr("Minutos de cada tiempo; cero si no se lleva reloj") } }
-            Campo { rotulo: qsTr("Día"); TextField { id: dia; width: 120; text: Qt.formatDate(new Date(), raiz.formaDelDia); inputMask: "99/99/9999"; Accessible.name: qsTr("Día") } }
+            Campo { rotulo: qsTr("Día"); TextField { id: dia; width: 120; text: Qt.formatDate(new Date(), d.formaDelDia); inputMask: "99/99/9999"; Accessible.name: qsTr("Día") } }
             Campo { rotulo: qsTr("Primer partido"); TextField { id: hora; width: 74; text: "10:00"; inputMask: "99:99"; Accessible.name: qsTr("Hora del primer partido") } }
             Campo { rotulo: qsTr("Un partido cada"); SpinBox { id: cada; from: 10; to: 240; stepSize: 5; value: 70; editable: true; Accessible.name: qsTr("Minutos entre un partido y otro") } Rotulo { text: qsTr("min"); anchors.verticalCenter: parent.verticalCenter } }
             Campo { rotulo: qsTr("Canchas"); SpinBox { id: canchas; from: 1; to: 12; value: 1; Accessible.name: qsTr("Cuántas canchas") } }
             Campo { visible: raiz.formato === "grupos"; rotulo: qsTr("Grupos"); SpinBox { id: grupos; from: 2; to: 16; value: 2; Accessible.name: qsTr("Cuántos grupos") } }
             Campo { visible: raiz.formato === "grupos"; rotulo: qsTr("Pasan de cada grupo"); SpinBox { id: pasan; from: 1; to: 4; value: 2; Accessible.name: qsTr("Cuántos pasan de cada grupo") } }
-            Campo { visible: raiz.formato !== "eliminacion"; rotulo: qsTr("Ida y vuelta"); Toggle { id: vuelta; anchors.verticalCenter: parent.verticalCenter; onToggled: (v) => checked = v } }
+            Campo { visible: raiz.formato !== "eliminacion"; rotulo: raiz.formato === "liga" ? qsTr("Ida y vuelta") : qsTr("Grupos a ida y vuelta"); Toggle { id: vuelta; anchors.verticalCenter: parent.verticalCenter; onToggled: (v) => checked = v } }
+            Campo { visible: raiz.formato !== "liga"; rotulo: qsTr("Llave a ida y vuelta"); Toggle { id: dosPartidos; checked: d.mio.idaYVuelta === true; anchors.verticalCenter: parent.verticalCenter; onToggled: (v) => checked = v } }
+            Campo { visible: raiz.formato !== "liga"; rotulo: qsTr("Partido por el tercer puesto"); Toggle { id: porElTercero; checked: !d.t || d.rondas.length === 0 || !!d.t.tercero; anchors.verticalCenter: parent.verticalCenter; onToggled: (v) => checked = v } }
             Campo { rotulo: qsTr("Una fecha por semana"); Toggle { id: semanal; anchors.verticalCenter: parent.verticalCenter; onToggled: (v) => checked = v } }
             Campo { rotulo: qsTr("Sortear"); Toggle { id: sorteo; anchors.verticalCenter: parent.verticalCenter; onToggled: (v) => checked = v } }
         }
@@ -159,19 +183,19 @@ ScrollView {
             Layout.fillWidth: true
             spacing: 10
             GlassButton {
-                implicitHeight: 50; radius: 16; letra: 16; aire: 44
+                implicitHeight: 50; radius: Theme.redondeo(16); letra: 16; aire: 44
                 active: true; activeColor: Theme.destacado
                 enabled: raiz.cuantos >= 2 && !raiz.jugado
                 text: d.partidos.length > 0 ? qsTr("Armar los partidos de nuevo") : qsTr("Armar los partidos")
                 onClicked: {
-                    const cuando = Date.fromLocaleString(Qt.locale(), dia.text, raiz.formaDelDia)
-                    if (isNaN(cuando.getTime())) return Studio.notify(qsTr("Ese día no existe. Revisalo y probá de nuevo."), "aviso")
-                    const a = { formato: raiz.formato, deporte: deporte.currentValue, minutos: tiempo.value, grupos: grupos.value, clasifican: pasan.value, vueltas: vuelta.checked ? 2 : 1, sortear: sorteo.checked }
+                    const cuando = d.diaIso(dia.text)
+                    if (cuando === "") return Studio.notify(qsTr("Ese día no existe. Revisalo y probá de nuevo."), "aviso")
+                    const a = { formato: raiz.formato, deporte: deporte.currentValue, minutos: tiempo.value, grupos: grupos.value, clasifican: pasan.value, vueltas: vuelta.checked ? 2 : 1, idaYVuelta: dosPartidos.checked, tercerPuesto: porElTercero.checked, sortear: sorteo.checked }
                     if (d.equipos.length === 0) Object.assign(a, { equipos: lista.text, nombre: raiz.nombreDelTorneo })
                     const lugares = []
                     for (let i = 1; i <= canchas.value; ++i) lugares.push(canchas.value > 1 ? qsTr("Cancha %1").arg(i) : "")
                     if (d.pedir("armar", a))
-                        d.pedir("horarios", { dia: Qt.formatDate(cuando, "yyyy-MM-dd"), desde: hora.text, cadaMin: cada.value, lugares: lugares, fechaPorDia: semanal.checked, cadaDias: semanal.checked ? 7 : 1 })
+                        d.pedir("horarios", { dia: cuando, desde: hora.text, cadaMin: cada.value, lugares: lugares, fechaPorDia: semanal.checked, cadaDias: semanal.checked ? 7 : 1 })
                 }
             }
             Rotulo {

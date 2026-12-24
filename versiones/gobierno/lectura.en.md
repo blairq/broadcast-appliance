@@ -10,10 +10,16 @@ how each member voted. {{corto}} keeps the chamber, the agenda and the broadcast
   worked out for you.
 - **Work through the agenda.** The item being discussed appears in the on-screen titles and in the report.
 - **Keep the speakers' list.** Give the floor to the next person with one click.
-- **Vote and show the result.** Open the vote, close it, and the result is in view.
+- **Vote seat by seat.** Roll call, show of hands or secret, with the majority each item needs. It will not let you
+  announce with a vote missing, and it warns you about a tie.
+- **Take a break without surprises.** During a recess a card shows the return time and the sound is cut. In a closed
+  sitting, recording and transcription stop as well.
+- **Caption the sitting.** With one button, what is said shows as text on the stream.
 - **Include members who are not in the room.** They join from their browser with a link.
-- **Finish with the documents ready.** The report in PDF, the recording on your computer and a page to publish
-  the files. You can stream the sitting to YouTube.
+- **Let anyone find what was decided.** The page searches by street, topic or file, in this sitting and in the earlier
+  ones you published. It shows how each seat voted and opens the video at that moment.
+- **Finish with the documents ready.** The report in PDF and the recording on your computer. You can stream the
+  sitting to YouTube.
 - **Ask for what you need in plain words.** "Load the agenda for the sitting", "What majority does this item
   need?". The built-in assistant answers and does it.
 
@@ -28,7 +34,7 @@ how each member voted. {{corto}} keeps the chamber, the agenda and the broadcast
 | **Public hearing** | Registered speakers, in turn |
 | **Government ceremony** | Anthem, speeches and press |
 
-Six steps take you from the files to the report: prepare, agenda, check in, hold the sitting, vote, finish.
+Seven steps take you from the files to the report: prepare, members, agenda, check in, hold the sitting, vote, finish.
 
 Four themes change the whole look with one click: Chamber, Flag, Marble and Evening.
 

@@ -21,6 +21,7 @@ Flickable {
     readonly property bool saleAlgo: sale || graba
     onSaleAlgoChanged: if (saleAlgo) hubo = true
     property string enlace: ""
+    property bool eligiendo: false
     function leer() { enlace = String(Studio.uiValor("vivo.url", "")) }
     onVisibleChanged: if (visible) leer()
     Component.onCompleted: { leer(); if (saleAlgo) hubo = true }
@@ -105,7 +106,19 @@ Flickable {
             onTocado: Studio.historico.abrirCarpeta(Studio.historico.enCurso, "Grabaciones")
         }
         Paso {
-            numero: 5; titulo: qsTr("Mandar el enlace")
+            visible: momentos.cortes.length > 0
+            numero: 5; titulo: qsTr("Separar un momento para la familia")
+            que: qsTr("Los votos, el bautismo o un canto, en su propio video y con la misma calidad.")
+            boton: pt.graba ? "" : momentos.visible ? qsTr("Cerrar") : qsTr("Elegir el momento")
+            onTocado: pt.eligiendo = !pt.eligiendo
+        }
+        VideosDeMomentos {
+            id: momentos
+            visible: pt.eligiendo && !pt.graba && cortes.length > 0
+            Layout.fillWidth: true; Layout.leftMargin: 14; Layout.rightMargin: 14
+        }
+        Paso {
+            numero: momentos.cortes.length > 0 ? 6 : 5; titulo: qsTr("Mandar el enlace")
             que: pt.enlace !== "" ? pt.enlace : qsTr("Esta celebración no tiene un vivo armado. Para la familia, mandá el archivo de la grabación.")
             boton: pt.enlace !== "" ? qsTr("Copiar el enlace") : ""
             onTocado: { Studio.copiar(pt.enlace); Studio.notify(qsTr("Enlace copiado"), "ok") }

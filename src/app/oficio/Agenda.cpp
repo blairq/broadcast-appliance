@@ -465,9 +465,10 @@ json publico(const json& datos, const Momento& m) {
         json p = json::object();
         for (const char* k : {"id", "tipo", "titulo", "quien", "cargo", "sala", "dia", "hora", "minutos", "preguntasMin", "estado", "fija",
                               "distancia", "empezoMs", "terminoMs", "inicioMs", "finMs", "preguntasMs", "terminaMs", "horaEstimada",
-                              "atrasoMin", "sumadoMin", "resumen", "idioma", "foto", "video"})
+                              "atrasoMin", "sumadoMin", "resumen", "idioma", "foto"})
             p[k] = c.value(k, json(nullptr));
         p["documento"] = cierto(c, "publicarDocumento") ? texto(c, "documento") : std::string();
+        p["video"] = cierto(c, "publicarVideo") ? texto(c, "video") : std::string();
         out["charlas"].push_back(std::move(p));
     }
     // Los documentos del evento son públicos: las láminas de quien no dio permiso se nombran para que

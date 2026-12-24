@@ -70,7 +70,7 @@
             "voluntario"
           ],
           "pantalla": "Music",
-          "que": "Ask what goes first, where there is a silence and which part is not streamed. Add it in that order.",
+          "que": "Ask what goes first, where there is a silence and which part is not streamed. Add it in that order, with the vows or the baptism as a moment of their own: their video can be separated later.",
           "toca": "\"Add a moment\". For silences, tick \"This is a moment of silence\". The arrows change the order.",
           "resultado": "Today's order complete, with the silences marked.",
           "comprueba": "Read from top to bottom with the leader of the service, nothing is missing."
@@ -586,10 +586,9 @@
           ],
           "pantalla": "Finish",
           "que": "Send the link to whoever asked for it. If they want to keep it, give them the recording file. Ask whether it may stay published and until when.",
-          "toca": "In \"Finish\", \"Copy the link\", or the file in \"Open the folder\".",
+          "toca": "In \"Finish\", \"Copy the link\". For just the vows or the baptism: \"Choose the moment\", shift the start and the end if needed, and \"Separate\".",
           "resultado": "The family has it, and only what they want stays published.",
-          "comprueba": "The family replied that they could open it.",
-          "falta": "Cutting out a part, such as the vows or the baptism, from this screen. Today it takes a video editor."
+          "comprueba": "The video of the moment opens and its beginning is not missing. The family replied that they could open it."
         },
         {
           "id": "sumar_grabada",

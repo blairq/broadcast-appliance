@@ -153,6 +153,33 @@
     "titulo": "Suscriptores nuevos",
     "van": 34,
     "objetivo": 50
+   },
+   "juego": {
+    "tipo": "votacion",
+    "titulo": "¿Qué jugamos ahora?",
+    "estado": "abierto",
+    "hastaMs": 0,
+    "total": 148,
+    "opciones": [
+     {
+      "titulo": "Carreras",
+      "votos": 75,
+      "parte": 51,
+      "gana": true
+     },
+     {
+      "titulo": "Terror",
+      "votos": 49,
+      "parte": 33,
+      "gana": false
+     },
+     {
+      "titulo": "La revancha con Lu",
+      "votos": 24,
+      "parte": 16,
+      "gana": false
+     }
+    ]
    }
   }
  }

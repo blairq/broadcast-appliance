@@ -65,13 +65,20 @@ Bloque {
             readonly property bool enJuego: p.estado === "en_juego"
             readonly property bool abierta: raiz.abierto === p.id && !!p.id
             readonly property bool cargable: !!p.local && !!p.visitante
-            readonly property bool pidePenales: abierta && !p.deGrupo && gl.value === gv.value
+            readonly property bool pidePenales: abierta && d.hayQueDesempatar(p, gl.value, gv.value)
             function abrir() {
                 if (!cargable) return Studio.notify(qsTr("Falta saber quién juega: depende de otro partido."), "aviso")
                 gl.value = d.tantos(p, "local"); gv.value = d.tantos(p, "visitante")
                 pl.value = p.penales ? p.penales.local : 0; pv.value = p.penales ? p.penales.visitante : 0
                 raiz.abierto = abierta ? "" : p.id
             }
+            function cambiarHorario() {
+                const cuando = d.diaIso(elDia.text)
+                if (cuando === "") return Studio.notify(qsTr("Ese día no existe. Revisalo y probá de nuevo."), "aviso")
+                if (d.pedir("partido", { id: p.id, dia: cuando, hora: laHora.text.trim() })) raiz.abierto = ""
+            }
+            // Al abrirse, entra entera: los botones de abajo no quedan tapados.
+            onHeightChanged: if (abierta) Qt.callLater(() => lista.positionViewAtIndex(index, ListView.Contain))
             function guardar() {
                 const r = { id: p.id, tantosLocal: gl.value, tantosVisitante: gv.value }
                 if (pidePenales) Object.assign(r, { penalesLocal: pl.value, penalesVisitante: pv.value })
@@ -79,7 +86,7 @@ Bloque {
             }
             width: parent.width
             height: contenido.implicitHeight + 20
-            radius: 14
+            radius: Theme.redondeo(14)
             color: abierta || raton.containsMouse ? Theme.velo(0.08) : Theme.panel
             border { width: enJuego || activeFocus ? 2 : 1; color: enJuego ? Theme.live : activeFocus ? Theme.text : Theme.glassBorder }
             activeFocusOnTab: true
@@ -122,7 +129,7 @@ Bloque {
                     Nombre { Layout.fillWidth: true; Layout.preferredWidth: 100; lado: "visitante" }
                     Text {
                         Layout.preferredWidth: 160; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
-                        text: fila.enJuego ? qsTr("Ahora · %1").arg(d.nombreDelTramo(d.tramos.indexOf(fila.p.tiempo))) : fila.p.penales ? qsTr("%1 - %2 en penales").arg(fila.p.penales.local).arg(fila.p.penales.visitante) : fila.p.motivo || fila.p.donde || ""
+                        text: fila.enJuego ? qsTr("Ahora · %1").arg(d.nombreDelTramo(d.tramos.indexOf(fila.p.tiempo))) : fila.p.penales ? qsTr("%1 - %2 en penales").arg(fila.p.penales.local).arg(fila.p.penales.visitante) : d.global(fila.p) || fila.p.motivo || fila.p.donde || ""
                         color: fila.enJuego ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 13; weight: fila.enJuego ? Font.Bold : Font.Normal }
                     }
                 }
@@ -152,9 +159,9 @@ Bloque {
                     Layout.fillWidth: true
                     spacing: 8
                     Item { Layout.fillWidth: true }
-                    TextField { id: elDia; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 112; text: fila.p.dia || ""; placeholderText: qsTr("2026-10-31", "ejemplo de día"); Accessible.name: qsTr("Día") }
+                    TextField { id: elDia; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 120; text: d.diaEscrito(fila.p.dia); inputMask: "99/99/9999"; Accessible.name: qsTr("Día") }
                     TextField { id: laHora; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 66; text: fila.p.hora || ""; placeholderText: "15:30"; Accessible.name: qsTr("Hora") }
-                    GlassButton { visible: fila.p.estado === "pendiente"; compact: true; text: qsTr("Cambiar el horario"); onClicked: { if (d.pedir("partido", { id: fila.p.id, dia: elDia.text.trim(), hora: laHora.text.trim() })) raiz.abierto = "" } }
+                    GlassButton { visible: fila.p.estado === "pendiente"; compact: true; text: qsTr("Cambiar el horario"); onClicked: fila.cambiarHorario() }
                     TextField { id: elVideo; visible: fila.p.estado === "final"; Layout.preferredWidth: 300; text: fila.p.video || ""; placeholderText: qsTr("Enlace del video, para la página"); Accessible.name: qsTr("Enlace del video") }
                     GlassButton { visible: fila.p.estado === "final"; compact: true; text: qsTr("Guardar el enlace"); onClicked: { if (d.pedir("partido", { id: fila.p.id, video: elVideo.text.trim() })) raiz.abierto = "" } }
                     Item { Layout.fillWidth: true }
