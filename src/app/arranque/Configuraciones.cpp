@@ -196,7 +196,7 @@ std::string copiarParaRepetir(const fs::path& de, const fs::path& a, bool conLis
             const oficio::Oficio* o = oficio::buscar(tipo);
             if (o == nullptr || !o->acciones().contains("reiniciar")) continue;
             json d = oficio::completar(*o, datos);
-            if (!oficio::hacer(*o, d, "reiniciar", json::object(), {}).empty()) continue;
+            if (!oficio::hacer(*o, d, "reiniciar", {{"lista", conLista}}, {}).empty()) continue;
             // La lista del curso, sin las marcas de a quién ya le tocó.
             if (conLista && o->acciones().contains("alumnos")) {
                 json nombres = json::array();
@@ -231,6 +231,7 @@ std::string copiarParaRepetir(const fs::path& de, const fs::path& a, bool conLis
             q.llegoMs = 0;
             q.porDonde.clear();
             q.registro.clear();
+            q.codigo.clear(); // al abrirlo le toca uno nuevo: con el de la otra vez no se entra ni se vota
             gente.push_back(q.aJson());
         }
         if (!gente.empty()) escribirJson(destino / "padron.json", {{"gente", gente}});
