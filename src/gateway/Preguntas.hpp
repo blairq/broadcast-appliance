@@ -109,7 +109,7 @@ class Preguntas {
     /// La marca de (pregunta, teléfono): FNV-1a de 32 bits de «id:yo», en hexadecimal (la
     /// misma cuenta hace publico/app.js).
     static std::string marcaDe(const std::string& id, const std::string& quien);
-    /// Cuántas hay en cada estado.
+    /// Cuántas hay en cada estado, y si se moderan antes (`moderadas`).
     nlohmann::json recuento() const;
 
     /// Moderadas: las ajenas llegan a los teléfonos recién cuando alguien las elige (cola, al aire

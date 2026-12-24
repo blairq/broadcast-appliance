@@ -303,7 +303,8 @@ json Preguntas::listaComun(bool conNombres) const {
 json Preguntas::recuento() const {
     std::lock_guard<std::mutex> g(m_);
     json r = json{{"nuevas", 0},      {"elegidas", 0},    {"al_aire", 0},
-                  {"respondidas", 0}, {"descartadas", 0}, {"total", ps_.size()}};
+                  {"respondidas", 0}, {"descartadas", 0}, {"total", ps_.size()},
+                  {"moderadas", moderadas_}};
     for (const Pregunta& p : ps_) {
         switch (p.estado) {
             case Estado::Nueva: r["nuevas"] = r["nuevas"].get<int>() + 1; break;
