@@ -5,14 +5,20 @@
 #include "i18n/I18nTexto.hpp"
 
 #include "arranque/ArchivoConfig.hpp"
+#include "programa/Programa.hpp"
 #include "sala/Pedido.hpp"
 
 namespace ba::app::sala {
+namespace {
+/// De fábrica, el PIN cambia con el día. En OurMeet no: la invitación se manda días antes y tiene que seguir
+/// entrando; el PIN se cambia a propósito, desde «Invitar».
+bool pinPorSesionDeFabrica() { return std::string(ba::programa::id()) != "reuniones"; }
+} // namespace
 
 SeguridadSala::SeguridadSala(std::filesystem::path dataRoot, ConferenceClient& sala, EnVivo enVivo)
     : archivo_(std::move(dataRoot) / "Config" / "seguridad.json"), sala_(sala), enVivo_(std::move(enVivo)) {}
 
-bool SeguridadSala::pinPorSesion() const { return config::leerObjeto(archivo_).value("pin_por_sesion", true); }
+bool SeguridadSala::pinPorSesion() const { return config::leerObjeto(archivo_).value("pin_por_sesion", pinPorSesionDeFabrica()); }
 
 bool SeguridadSala::rotarTokenMcp() const { return config::leerObjeto(archivo_).value("rotar_token_mcp", true); }
 
@@ -31,7 +37,7 @@ std::string SeguridadSala::setRotarTokenMcp(bool si) { return poner("rotar_token
 
 nlohmann::json SeguridadSala::estado() const {
     const nlohmann::json j = config::leerObjeto(archivo_);
-    return {{"rotar_token_mcp", j.value("rotar_token_mcp", true)}, {"pin_por_sesion", j.value("pin_por_sesion", true)}};
+    return {{"rotar_token_mcp", j.value("rotar_token_mcp", true)}, {"pin_por_sesion", j.value("pin_por_sesion", pinPorSesionDeFabrica())}};
 }
 
 void SeguridadSala::rotarPinSiCambioElDia(ListoPin listo) {

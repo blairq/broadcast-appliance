@@ -137,6 +137,9 @@ def test_un_documento_nace_sin_publicar(repo_root):
     registro = (repo_root / "src/core/ajustes/Registro.cpp").read_text(encoding="utf-8")
     ajuste = re.search(r'\{"evento\.documentosPublicos".*', registro)
     assert ajuste and re.search(r'salvoEn\(\{[^}]*"reuniones"', ajuste[0])
+    # El valor que sale lo prueba test_ajustes_por_version.cpp; con un respaldo acá, la tabla no se leería.
+    documentos = (repo_root / "src/app/evento/Documentos.cpp").read_text(encoding="utf-8")
+    assert '{"publico", ba::ajustes::siNoDeLaVersion("evento.documentosPublicos")}' in documentos
     assert "publico: false" not in (repo_root / TRABAJO / "DocumentosReunion.qml").read_text(encoding="utf-8")
     for idioma in ("es", "en"):
         prompt = (repo_root / f"versiones/reuniones/asistente/{idioma}/prompt.md").read_text(encoding="utf-8")

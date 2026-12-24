@@ -12,10 +12,14 @@
 // manda un latido cada pocos segundos con qué es y qué está mostrando. Si deja
 // de latir, no está.
 //
-// ES DE SOLO INFORMAR. No lleva clave porque no hay nada que proteger: lo que
-// dice es «existo y muestro esto», que es lo que ya se ve en una pantalla de
-// la sala. Y lo que llega de afuera no se cree a ciegas: el texto se recorta,
-// la tabla tiene tope, y lo que se guarda son datos, no ordenes.
+// ES DE SOLO INFORMAR, pero no de cualquiera. Lo que dice es «existo y muestro
+// esto», y de eso depende que el programa avise que una tele se apagó: si
+// cualquiera en la red pudiera decir «soy la Vidriera y ando», una tele apagada
+// figuraría andando. Por eso la que dice la clave de la página del evento (la
+// que ya tiene en su dirección, #k=) es CONOCIDA: una desconocida no puede
+// hablar en nombre de una conocida (mismo id) ni sacarla de la tabla cuando se
+// llena. Y lo que llega de afuera no se cree a ciegas: el texto se recorta, la
+// tabla tiene tope, y lo que se guarda son datos, no ordenes.
 // ============================================================================
 #pragma once
 
@@ -50,6 +54,7 @@ class Superficies {
         /// Lo que la página dijo de sí al entrar, según su tipo (el teleprompter: cuál
         /// es `p`, su `vista` y su `nombre`). Datos, recortados; nunca órdenes.
         nlohmann::json extra = nlohmann::json::object();
+        bool conocida = false; ///< entró con la clave del evento
     };
 
     /// Una página dice que está viva. `tipo` es qué es ("carrusel",
@@ -58,7 +63,11 @@ class Superficies {
     /// :returns: true si es una pantalla de video (programa o escena) y hace 30 s que
     ///           no se anota lo que dice: su retardo, fps y cuánto tarda en decodificar,
     ///           que sin el log solo se ven en vivo desde la cabina.
-    bool latido(const std::string& tipo, const std::string& id, const std::string& que, std::uint32_t ip);
+    /// `conocida`: dijo la clave del evento. Una desconocida no pisa a una conocida con el mismo id,
+    /// y con la tabla llena sale la más vieja de las desconocidas (si son todas conocidas, la
+    /// desconocida no entra).
+    bool latido(const std::string& tipo, const std::string& id, const std::string& que, std::uint32_t ip,
+                bool conocida = false);
     /// Las que latieron hace menos de kVivaMs().
     nlohmann::json vivas() const;
 
@@ -66,7 +75,9 @@ class Superficies {
     /// Entra una, ya con su clave dicha si la necesita (docs/arquitectura/06-canal-web.md). `pid` es su
     /// conexión.
     void conectar(const std::string& pid, const std::string& tipo, const std::string& id, std::uint32_t ip = 0,
-                  const nlohmann::json& extra = nlohmann::json::object());
+                  const nlohmann::json& extra = nlohmann::json::object(), bool conocida = false);
+    /// Si la conexión entró con la clave del evento.
+    bool conocida(const std::string& pid) const;
     /// Cambia un dato de `extra` (el nombre que le pusieron, por ejemplo).
     void ponerExtra(const std::string& pid, const std::string& clave, const std::string& valor);
     /// Las conectadas de ese tipo, enteras.
@@ -88,6 +99,7 @@ class Superficies {
         std::int64_t vistaMs = 0;
         std::uint64_t latidos = 0;
         std::int64_t anotadaMs = 0; ///< la última vez que fue al log
+        bool conocida = false;      ///< dijo la clave del evento
     };
     mutable std::mutex m_;
     std::map<std::string, Viva> por_;

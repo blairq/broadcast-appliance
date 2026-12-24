@@ -45,6 +45,10 @@ struct Definicion {
 const std::vector<Definicion>& registro();
 /// La fila de `clave` (nullptr si no está).
 const Definicion* buscar(const std::string& clave);
+/// Los que cambian de una versión a otra: lo guardado o, si nadie lo tocó, lo de la tabla. No llevan respaldo
+/// en el lugar donde se usan: sería otro valor de fábrica, y ganaría siempre (tests/test_ajustes_por_version.py).
+bool siNoDeLaVersion(const char* clave);
+int enteroDeLaVersion(const char* clave);
 /// "" si `valor` es del tipo de `clave` y está en su rango; si no, por qué (corto, en
 /// castellano: lo arma quien lo muestra).
 std::string validar(const std::string& clave, const nlohmann::json& valor);

@@ -9,10 +9,11 @@ QtObject {
     readonly property var d: Studio.oficio ? Studio.oficio.vista : ({})
     readonly property var privado: d.privado || ({})
     readonly property var temas: d.temas || []
-    readonly property var decisiones: d.decisiones || []
-    readonly property var tareas: d.tareas || []
-    readonly property var abiertos: d.abiertos || []
-    readonly property var notas: d.notas || []
+    /// Todo lo anotado, también lo «solo para nosotros» (`reservado`): la página recibe solo lo de afuera (d.decisiones…).
+    readonly property var decisiones: privado.decisiones || d.decisiones || []
+    readonly property var tareas: privado.tareas || d.tareas || []
+    readonly property var abiertos: privado.abiertos || d.abiertos || []
+    readonly property var notas: privado.notas || d.notas || []
     /// Los ids de las tareas que ya vencieron, y de las que vienen de una reunión anterior.
     readonly property var vencidas: privado.vencidas || []
     readonly property var deAntes: privado.deAntes || []
@@ -43,13 +44,28 @@ QtObject {
         const a = Array.from(Studio.evento.padronVm.padron).find(x => String(x.nombre).trim().toLowerCase() === n)
         return a && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.contacto) ? a.contacto : ""
     }
-    /// Abre el programa de correo con el mensaje escrito; la persona lo revisa y lo manda. Un texto largo
-    /// no entra en el enlace: queda copiado para pegarlo.
+    /// El enlace de correo: a uno, en «Para»; a varios, en copia oculta, así nadie ve las direcciones de los demás.
+    function enlaceDeCorreo(para, asunto, cuerpo) {
+        const dirs = para.map(encodeURIComponent).join(",")
+        return "mailto:" + (para.length > 1 ? "?bcc=" + dirs + "&" : dirs + "?") + "subject=" + encodeURIComponent(asunto) + (cuerpo !== "" ? "&body=" + cuerpo : "")
+    }
+    /// Lo más largo que abren sin cortar los programas de correo (el de Windows corta cerca de 2000).
+    readonly property int largoDeCorreo: 1800
+    /// Abre el programa de correo con el mensaje escrito; la persona lo revisa y lo manda. Lo que cuenta es el enlace
+    /// entero, con las direcciones: si el texto no entra, queda copiado para pegarlo; si tampoco entran las
+    /// direcciones, se copian ellas y se avisa.
     function escribirCorreo(para, asunto, texto) {
         const cuerpo = encodeURIComponent(texto.replace(/\n/g, "\r\n"))
-        const corto = cuerpo.length < 1500
-        if (!corto) { Studio.copiar(texto); Studio.notify(qsTr("El texto está copiado: pegalo en el correo."), "ok") }
-        Qt.openUrlExternally("mailto:" + para.map(encodeURIComponent).join(",") + "?subject=" + encodeURIComponent(asunto) + (corto ? "&body=" + cuerpo : ""))
+        let url = enlaceDeCorreo(para, asunto, cuerpo)
+        if (url.length <= largoDeCorreo) { Qt.openUrlExternally(url); return "entero" }
+        url = enlaceDeCorreo(para, asunto, "")
+        if (url.length <= largoDeCorreo) {
+            Studio.copiar(texto); Studio.notify(qsTr("El texto está copiado: pegalo en el correo."), "ok")
+            Qt.openUrlExternally(url); return "sinTexto"
+        }
+        Studio.copiar(para.join(", "))
+        Studio.notify(qsTr("Son muchas direcciones para abrir el correo de una vez: quedaron copiadas. Pegalas en «CCO» y después copiá el texto."), "warn")
+        Qt.openUrlExternally(enlaceDeCorreo([], asunto, "")); return "sinDirecciones"
     }
 
     /// La página de la reunión (temas y acuerdos), si tiene su clave: sin ella no muestra nada.

@@ -286,6 +286,9 @@ class SignalingServer {
     /// una llamada directa a un proceso que no esta se pierde, y el que se
     /// acredito ya guardo el telefono.
     std::vector<std::string> tomarAcreditaciones();
+    /// Los códigos del padrón, que manda A: escanear uno de ésos no gasta el tope de intentos de todos los
+    /// que salen por la misma dirección (un salón entero detrás de un wifi).
+    void conocerCodigos(std::set<std::string> codigos);
     /// Los que se inscribieron desde la página del evento: [{nombre, correo}]. Vacía el buzón.
     nlohmann::json tomarInscripciones();
 
@@ -365,9 +368,12 @@ class SignalingServer {
     /// :returns: el PIN vigente, o vacio si no se pudo generar.
     std::string changePin(const std::string& pin);
     /// El PIN del día: el último PIN de la sala queda guardado (cifrado, en
-    /// Credenciales) con la fecha local. Los arranques del mismo día lo reusan;
-    /// con otro día se genera uno nuevo. Vacío si no hay o es de otro día.
+    /// Credenciales) con la fecha local. Vacío si no hay o es de otro día (lo usa
+    /// «si_cambio_el_dia»: cambiarlo cada día lo decide la app; al arrancar se usa pinGuardado).
     static std::string pinDeHoy();
+    /// El último PIN guardado, sea del día que sea ("" si no hay): con el que arranca la sala
+    /// sin PIN fijo (las invitaciones mandadas antes siguen entrando).
+    static std::string pinGuardado();
     static void guardarPinDeHoy(const std::string& pin);
     /// Clave del tablero de oradores (ver Claves).
     std::string boardToken() const { return claves().tablero; }
@@ -735,10 +741,12 @@ class SignalingServer {
     /// Hay sitio del evento para mostrar (activo y su carpeta existe).
     bool eventoWebActivo(std::string* dir = nullptr) const;
     std::vector<std::string> acreditaciones_;
+    std::set<std::string> codigosDelPadron_; ///< con publicoM_
+    bool codigoDelPadron(const std::string& codigo);
     std::vector<nlohmann::json> inscripciones_;
     std::map<std::uint32_t, std::pair<int, std::int64_t>> inscripcionesPorIp_; ///< cuántas y desde cuándo
     Intentos codigosProbados_{30};  ///< para votar: los que no figuran
-    Intentos acreditadosPorIp_{60}; ///< «ya llegué»: acá no se sabe cuál existe, se cuentan todos
+    Intentos acreditadosPorIp_{60}; ///< «ya llegué»: los que no están en el padrón
     std::string fondoBytes_;
     std::string fondoTipo_;
     ShareStore& shares_;

@@ -121,6 +121,29 @@ int correr() {
     const json f4 = fotos.foto(4000);
     CHECK(f4["archivos"].contains("nuevo.json"), "un JSON roto igual entra (como texto)");
 
+    // Lo de una sesión reservada queda solo en Config/, y volver a esa foto no lo pisa.
+    {
+        const fs::path cfg2 = raiz / "Config2", obj2 = raiz / "Eventos2" / ".objetos";
+        escribir(cfg2 / "votaciones-oficiales.json", R"({"votaciones": [{"asunto": "Obras"}, {"asunto": "SECRETO", "reservada": true, "nominal": [{"nombre": "SECRETO Ana"}]}]})");
+        escribir(cfg2 / "sesion-cuerpo.json", R"({"registro": [{"que": "reservada"}, {"que": "nota", "detalle": "SECRETO"} )");
+        escribir(cfg2 / "orden-del-dia.json", R"({"puntos": [{"n": 1, "titulo": "Obras"}]})");
+        FotosConfig otras(cfg2, obj2);
+        const json f = otras.foto(100), a = f["archivos"];
+        std::string guardado;
+        for (const auto& e : fs::directory_iterator(obj2)) {
+            std::ifstream in(e.path());
+            guardado.append(std::istreambuf_iterator<char>(in), {});
+        }
+        CHECK(guardado.find("Obras") != std::string::npos && guardado.find("SECRETO") == std::string::npos, "lo reservado no entra en la foto, ni con el archivo roto");
+        CHECK(a["votaciones-oficiales.json"].value("recortado", false) && !a["orden-del-dia.json"].contains("recortado"), "dice a cuál le falta algo");
+        CHECK(otras.foto(200)["archivos"] == a, "sin cambios, la misma foto");
+        const json p = otras.prepararRestauracion(f, {}, "x");
+        CHECK(p["archivos"] == json::array({"orden-del-dia.json"}) && p["omitidos"].size() == 2, "al volver, lo recortado se deja como está");
+        // Una foto de antes de este cuidado.
+        escribir(obj2 / "aa.json", R"({"votaciones": [{"asunto": "SECRETO", "reservada": true}]})");
+        CHECK(otras.leer("aa", "votaciones-oficiales.json").dump().find("SECRETO") == std::string::npos, "y al leer una vieja, tampoco se ve");
+    }
+
     // Volver a una foto: se prepara, no toca Config/ hasta aplicar; lo tapado
     // toma lo de ahora; lo de antes queda respaldado.
     escribir(cfg / "destinos.json", R"({"youtube": {"stream_key": "otra-clave-nueva-0000-1111", "url": "rtmp://otro"}})");

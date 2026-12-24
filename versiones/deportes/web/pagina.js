@@ -260,7 +260,9 @@
       h("ul", dias[k].sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")).map((p) => h("li" + (p.estado === "en_juego" ? ".jugando" : ""),
         h("time", p.hora || "–"),
         h("p.versus", h("span" + (p.ganador === "local" ? ".gana" : ""), nombreDe(d, p, "local")),
-          h("b.num", jugado(p) ? p.tantosLocal + " – " + p.tantosVisitante : p.motivo ? h("small", t("Suspendido")) : t("vs.")),
+          h("b.num", jugado(p) ? p.tantosLocal + " – " + p.tantosVisitante
+            : p.motivo && p.empezado ? [p.tantosLocal + " – " + p.tantosVisitante + " ", h("small", t("Suspendido"))]
+            : p.motivo ? h("small", t("Suspendido")) : t("vs.")),
           h("span" + (p.ganador === "visitante" ? ".gana" : ""), nombreDe(d, p, "visitante"))),
         h("p.donde", [p.estado === "en_juego" ? tiempoDe(p) : limpio(p.motivo), limpio(p.donde), limpio(p.lugar)].filter(Boolean).join(", ")),
         verPartido(e, d, p) || (porJugar(p) && k) ? verPartido(e, d, p) || alCalendario(e, { titulo: nombreDe(d, p, "local") + " – " + nombreDe(d, p, "visitante"), dia: k, hora: p.hora, minutos: 90, lugar: limpio(p.lugar), detalle: e.nombre }) : h("span"))))));

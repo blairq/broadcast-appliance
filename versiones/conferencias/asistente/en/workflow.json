@@ -599,7 +599,7 @@
           ],
           "pantalla": "Prepare",
           "cuando": "A speaker turns up with a new file just before going on.",
-          "que": "Ask for a PDF. Add it, choose it on the talk, go through every slide once and only then use it. If you do not choose it there, the file is public on the page even without permission. If the PDF does not open, the speaker starts without slides and they are added when ready.",
+          "que": "Ask for a PDF. Add it, choose it on the talk, go through every slide once and only then use it. If you do not choose it there it is not on the page; once chosen, it is only there if the talk says they gave permission. If the PDF does not open, the speaker starts without slides and they are added when ready.",
           "toca": "\"Presentations and documents\" and, in the talk, \"Slides\". If the talk has already started, choose them under \"Slides\".",
           "resultado": "The speaker goes on with the right version.",
           "comprueba": "Their name shows under \"Slides\", and the first one has the title the speaker says."

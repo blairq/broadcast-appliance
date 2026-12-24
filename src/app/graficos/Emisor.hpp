@@ -116,9 +116,11 @@ class Emisor : public QObject {
     /// de cuadros (la interfaz no espera); si algo falla después, avisa con `fallo`.
     ///
     /// :param duracionMs: cuánto se pre-renderiza. 0 = lo que diga la ficha.
+    /// :param ganaOficio: lo que llena el oficio pisa a `valores` (al abrir el evento, `valores` son los
+    ///     guardados en la escena, que pueden ser un texto de ejemplo; el dato real es el del oficio).
     /// :returns: vacío si salió bien; si no, el motivo, en castellano.
     QString mostrar(const QString& grafico, const QJsonObject& valores, std::uint64_t fuente,
-                    int duracionMs = 0, bool repetir = false);
+                    int duracionMs = 0, bool repetir = false, bool ganaOficio = false);
     /// Ídem, pero con un pedido ya armado (lo usa el editor con su texto sin
     /// guardar). `grafico` es solo para poder decir después qué se mostró.
     QString reproducir(QJsonObject pedido, const QString& grafico, const QJsonObject& valores,

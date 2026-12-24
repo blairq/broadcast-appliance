@@ -1,6 +1,7 @@
 // Lo que se acuerda, anotado en el momento: tareas con quién y para cuándo, decisiones, lo que quedó
 // abierto y notas sueltas. Se escribe una línea y Enter; queda en el tema que se está tratando. Lo que no tiene
-// responsable o fecha se ve marcado hasta que alguien lo complete.
+// responsable o fecha se ve marcado hasta que alguien lo complete. Lo anotado se ve en la página de la reunión, salvo
+// lo marcado «Solo para nosotros»: eso no sale de esta ventana (ni la página, ni la minuta, ni el tablero).
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -12,6 +13,8 @@ Bloque {
     DatosReunion { id: datos }
     property string clase: "tarea"
     property string vence: ""
+    /// Lo que se está anotando es «solo para nosotros».
+    property bool reservado: false
     /// La tarea que se está completando ("" = una nueva).
     property string editando: ""
     /// Lo último que se quitó, para volver atrás: un toque de más no puede perder un acuerdo.
@@ -35,7 +38,7 @@ Bloque {
         .sort((a, b) => (b.creadoMs || 0) - (a.creadoMs || 0))
     dato: datos.incompletas.length > 0 ? qsTr("%1 sin completar").arg(datos.incompletas.length) : filas.length > 0 ? String(filas.length) : ""
 
-    function limpiar() { editando = ""; vence = ""; texto.clear(); quien.text = ""; otroDia.clear() }
+    function limpiar() { editando = ""; vence = ""; reservado = false; texto.clear(); quien.text = ""; otroDia.clear() }
     function anotar() {
         const t = texto.text.trim()
         if (t === "") return
@@ -44,12 +47,13 @@ Bloque {
         if (clase === "tarea" && otroDia.text.trim() !== "" && vence === "") { Studio.notify(datos.fechaMal, "error"); otroDia.forceActiveFocus(); return }
         if (conPersona) x.quien = quien.text.trim()
         if (clase === "tarea") x.vence = vence
+        x.reservado = reservado
         if (editando !== "") x.id = editando
         if (datos.hacer(clase, x)) { quitado = ""; limpiar(); texto.forceActiveFocus() }
     }
     function completar(f) {
         clase = f.clase; editando = f.id; texto.text = f.texto
-        quien.text = f.quien || ""; vence = f.vence || ""; otroDia.clear()
+        quien.text = f.quien || ""; vence = f.vence || ""; reservado = f.reservado === true; otroDia.clear()
         if (f.clase === "tarea" && !f.quien) quien.forceActiveFocus(); else texto.forceActiveFocus()
     }
 
@@ -162,8 +166,22 @@ Bloque {
                         textFormat: Text.PlainText
                         color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
                     }
+                    GlassButton {
+                        objectName: "acuerdos:reservado"
+                        compact: true; active: raiz.reservado
+                        text: qsTr("Solo para nosotros")
+                        Accessible.role: Accessible.CheckBox; Accessible.checked: raiz.reservado
+                        onClicked: raiz.reservado = !raiz.reservado
+                    }
                     GlassButton { visible: raiz.editando !== ""; compact: true; text: qsTr("Cancelar"); onClicked: raiz.limpiar() }
                     GlassButton { active: true; text: raiz.editando !== "" ? qsTr("Guardar") : qsTr("Anotar"); enabled: texto.text.trim() !== ""; onClicked: raiz.anotar() }
+                }
+                Text {
+                    visible: raiz.escribiendo
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap
+                    text: raiz.reservado ? qsTr("Queda solo en esta ventana: no sale en la página, ni en la minuta que se manda, ni en el tablero.")
+                                         : qsTr("Lo que anotes se ve en la página de la reunión, la que tienen los invitados. Lo que no tiene que salir, marcalo «Solo para nosotros».")
+                    color: raiz.reservado ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 13 }
                 }
             }
         }
@@ -203,7 +221,7 @@ Bloque {
             border { width: activeFocus || raiz.editando === modelData.id ? 2 : 1; color: activeFocus ? Theme.text : raiz.editando === modelData.id ? Theme.accent : Theme.glassBorder }
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: [modelData.texto].concat(falta).join(", ")
+            Accessible.name: [modelData.texto].concat(falta).concat(modelData.reservado === true ? [qsTr("solo para nosotros")] : []).join(", ")
             Accessible.onPressAction: raiz.completar(modelData)
             Keys.onReturnPressed: raiz.completar(modelData)
             MouseArea { id: raton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.completar(fila.modelData) }
@@ -239,7 +257,8 @@ Bloque {
                         text: (fila.tarea ? [fila.modelData.quien || "", datos.dia(fila.modelData.vence)].filter(x => x !== "")
                                           : [fila.modelData.clase === "decision" ? qsTr("Decisión") : fila.modelData.clase === "nota" ? qsTr("Nota") : qsTr("Sin resolver"),
                                              fila.modelData.quien ? qsTr("lo trae %1").arg(fila.modelData.quien) : ""].filter(x => x !== ""))
-                              .concat(datos.deAntes.includes(fila.modelData.id) ? qsTr("de antes") : fila.modelData.temaTitulo || []).join(" · ")
+                              .concat(datos.deAntes.includes(fila.modelData.id) ? qsTr("de antes") : fila.modelData.temaTitulo || [])
+                              .concat(fila.modelData.reservado === true ? qsTr("Solo para nosotros") : []).join(" · ")
                         visible: text !== ""; textFormat: Text.PlainText
                         color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
                     }

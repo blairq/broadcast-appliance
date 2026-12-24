@@ -14,6 +14,9 @@ Rectangle {
     readonly property var s: sesion.estado
     readonly property var v: s.votacion || null
     readonly property bool nominal: !!v && v.metodo === "nominal"
+    readonly property bool sinQuorum: !!v && !v.hay_quorum
+    /// Votando, en una ventana baja, la pantalla de trabajo le deja el lugar de las escenas.
+    readonly property bool pideLugar: !!v
     readonly property var todos: s.integrantes || []
     readonly property var q: Studio.quorum.estado
     readonly property var oficiales: Studio.quorum.oficiales
@@ -167,13 +170,14 @@ Rectangle {
                        text: sala.acomodando ? qsTr("Elegí la forma de la sala, o arrastrá cada banca a su lugar. Queda para las próximas sesiones, el tablero y la página.")
                              : sala.saliendo >= 0 && sala.todos[sala.saliendo] ? qsTr("¿%1 se retira? Tocá otra vez para confirmar: queda en el acta.").arg(sala.todos[sala.saliendo].nombre)
                              : !sala.v ? qsTr("Tocá una banca cuando llega o cuando se va: la hora queda en el acta.")
+                             : sala.sinQuorum ? qsTr("Se perdió el quórum: hay %1 y hacen falta %2.").arg(sala.q.presentes).arg(sala.q.necesarios) + (sala.v.motivo !== "" ? " " + sala.v.motivo : "")
                              : sala.v.motivo !== "" ? sala.v.motivo + (sala.nominal && sala.v.faltan.length > 0 && sala.v.faltan.length <= 4 ? " " + sala.v.faltan.join(", ") : "")
                              : sala.v.empate ? qsTr("Empate: falta el voto de la presidencia.") : qsTr("Están todos. Se puede proclamar.")
-                       color: sala.v && sala.v.empate ? Theme.amber : sala.v && sala.v.listo ? Theme.ok : Theme.textDim; font { family: Theme.font; pixelSize: 15; weight: sala.v ? Font.DemiBold : Font.Normal } }
+                       color: sala.sinQuorum && sala.saliendo < 0 ? Theme.live : sala.v && sala.v.empate ? Theme.amber : sala.v && sala.v.listo ? Theme.ok : Theme.textDim; font { family: Theme.font; pixelSize: 15; weight: sala.v ? Font.DemiBold : Font.Normal } }
                 // Qué mayoría hace falta y, con los votos completos, si alcanza.
-                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: sala.apretada ? 1 : 3; elide: Text.ElideRight; visible: !!sala.v && text !== ""
-                       text: !sala.v ? "" : sala.mayoriaDe(sala.v) + (!sala.v.listo || sala.v.empate ? "" : ". " + (sala.v.alcanza ? qsTr("Alcanza.") : qsTr("No alcanza.")))
-                       color: !sala.v || !sala.v.listo || sala.v.empate ? Theme.textDim : sala.v.alcanza ? Theme.ok : Theme.live
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: sala.apretada ? 1 : 3; elide: Text.ElideRight; visible: !!sala.v && text !== "" && (!sala.apretada || sala.v.listo)
+                       text: !sala.v ? "" : sala.mayoriaDe(sala.v) + (!sala.v.listo || sala.v.empate || sala.sinQuorum ? "" : ". " + (sala.v.alcanza ? qsTr("Alcanza.") : qsTr("No alcanza.")))
+                       color: !sala.v || !sala.v.listo || sala.v.empate || sala.sinQuorum ? Theme.textDim : sala.v.alcanza ? Theme.ok : Theme.live
                        font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
             }
             // Cómo se mira la sala.
@@ -382,21 +386,37 @@ Rectangle {
             spacing: 10
             Text { Layout.fillWidth: true; elide: Text.ElideRight; visible: sala.nominal && !sala.v.empate && !sala.angosta; text: qsTr("Con el teclado: 1 sí, 2 no, 3 se abstiene, 4 no vota.")
                    color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
-            Item { visible: !sala.nominal || sala.v.empate || sala.angosta; Layout.fillWidth: true }
-            Repeater {
-                model: sala.v && sala.v.empate ? [ { v: "afirmativo", t: qsTr("Desempata a favor") }, { v: "negativo", t: qsTr("Desempata en contra") } ] : []
-                delegate: GlassButton {
-                    required property var modelData
-                    implicitHeight: 44; text: modelData.t; active: true; activeColor: Theme.destacado
-                    onClicked: if (!sala.v.hay_quorum) sala.sinNumero(modelData.v)
-                               else ApplicationWindow.window.confirm({ title: qsTr("¿Así votó la presidencia?"), text: qsTr("Con ese voto se proclama el resultado y va al acta."),
-                                                                  accept: modelData.t, reject: qsTr("Volver"), peligro: false, action: () => sala.sesion.proclamarUi(modelData.v) })
+            Item { visible: !sala.angosta && (!sala.nominal || (!!sala.v && sala.v.empate)); Layout.fillWidth: true }
+            // En una ventana angosta no entran en un renglón: siguen en el de abajo.
+            Flow {
+                Layout.fillWidth: sala.angosta
+                Layout.preferredWidth: sala.angosta ? -1 : Math.min(juntos, parent.width - 10)
+                readonly property real juntos: Array.from(children).filter(b => b.visible && b.width > 0).reduce((n, b) => n + b.width + spacing, 1 - spacing)
+                spacing: 8
+                Repeater {
+                    model: sala.v && sala.v.empate ? [ { v: "afirmativo", t: qsTr("Desempata a favor") }, { v: "negativo", t: qsTr("Desempata en contra") } ] : []
+                    delegate: GlassButton {
+                        required property var modelData
+                        implicitHeight: 44; text: modelData.t; active: true; activeColor: Theme.destacado
+                        onClicked: if (!sala.v.hay_quorum) sala.sinNumero(modelData.v)
+                                   else ApplicationWindow.window.confirm({ title: qsTr("¿Así votó la presidencia?"), text: qsTr("Con ese voto se proclama el resultado y va al acta."),
+                                                                      accept: modelData.t, reject: qsTr("Volver"), peligro: false, action: () => sala.sesion.proclamarUi(modelData.v) })
+                    }
                 }
+                // Votó y se le cortó la conexión: la presidencia decide si su voto cuenta. Va al acta.
+                GlassButton { readonly property var d: sala.v && sala.v.desconectados ? sala.v.desconectados : []
+                              visible: d.length > 0; implicitHeight: 44; active: true; activeColor: Theme.destacado
+                              text: d.length === 1 ? qsTr("Cuenta el voto de %1").arg(d[0].nombre) : qsTr("Cuentan los %1 votos").arg(d.length)
+                              onClicked: sala.sesion.votoDesconectadoUi(d.length === 1 ? d[0].id : "", true) }
+                GlassButton { readonly property var d: sala.v && sala.v.desconectados ? sala.v.desconectados : []
+                              visible: d.length > 0; implicitHeight: 44
+                              text: d.length === 1 ? qsTr("%1 queda ausente").arg(d[0].nombre) : qsTr("Quedan ausentes")
+                              onClicked: sala.sesion.votoDesconectadoUi(d.length === 1 ? d[0].id : "", false) }
+                GlassButton { visible: sala.v && sala.v.listo && !sala.v.empate && !sala.v.hay_quorum; text: qsTr("Proclamar sin quórum…"); onClicked: sala.sinNumero("") }
+                VerTablero {}
+                ComoTablero {}
+                GlassButton { text: qsTr("Dejar sin efecto"); onClicked: motivo.pedir(qsTr("Dejar sin efecto esta votación"), qsTr("Los votos cargados se pierden. El motivo va al acta."), qsTr("Dejar sin efecto"), t => sala.sesion.votacionAnularUi(t)) }
             }
-            GlassButton { visible: sala.v && sala.v.listo && !sala.v.empate && !sala.v.hay_quorum; text: qsTr("Proclamar sin quórum…"); onClicked: sala.sinNumero("") }
-            VerTablero {}
-            ComoTablero {}
-            GlassButton { text: qsTr("Dejar sin efecto"); onClicked: motivo.pedir(qsTr("Dejar sin efecto esta votación"), qsTr("Los votos cargados se pierden. El motivo va al acta."), qsTr("Dejar sin efecto"), t => sala.sesion.votacionAnularUi(t)) }
         }
         RowLayout {
             Layout.fillWidth: true

@@ -12,7 +12,8 @@
 //     puede votar da un resultado que parece válido). Lo que decide vale, salvo que se
 //     diga que no: para consultar está la encuesta;
 //   - con una formal abierta, el que llega o se va se le avisa a la urna (`padronCambio`);
-//   - una sola por vez: abrir otra reemplaza a la anterior.
+//   - una sola por vez: con una formal abierta no se abre nada encima (se perdían sus votos y
+//     la asamblea quedaba «votando» sin urna); una encuesta sí reemplaza a otra encuesta.
 //
 // El resultado de la sala va a `listo` (error, y la votación como la devuelve
 // la sala).
@@ -39,6 +40,11 @@ class VotacionSala {
     /// boletas}], podian, …}: Padron::Votantes::aJson), o nada si no hay evento (no hay padrón).
     using Votantes = std::function<std::optional<nlohmann::json>()>;
     /// De qué evento es la urna que se abre (GuardadoEnEvento::etiquetaDe; "" sin evento).
+    /// ¿Quedó una formal abierta? (la última respuesta de la sala)
+    bool formalAbierta() const { return *formalAbierta_; }
+    /// Cuántas opciones entran en una votación, «En blanco» incluido: quien carga candidatos lo
+    /// dice al cargarlos, no al abrir con la sala esperando.
+    static constexpr std::size_t kMaxOpciones = 10;
     /// Viaja con «abrir»: así la urna guardada del evento, que se restaura al abrirlo, no
     /// pisa una votación recién abierta.
     using Evento = std::function<std::string()>;
@@ -80,6 +86,7 @@ class VotacionSala {
     /// La última respuesta de la sala: hay una formal abierta. Compartida con las respuestas,
     /// que pueden llegar después que este objeto.
     std::shared_ptr<bool> formalAbierta_ = std::make_shared<bool>(false);
+    std::shared_ptr<std::string> preguntaFormal_ = std::make_shared<std::string>(); ///< la de esa formal
     std::shared_ptr<std::function<void(const nlohmann::json&)>> alCerrar_ =
         std::make_shared<std::function<void(const nlohmann::json&)>>();
     std::shared_ptr<std::function<void(const nlohmann::json&)>> alVotar_ =

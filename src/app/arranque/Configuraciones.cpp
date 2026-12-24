@@ -138,9 +138,10 @@ std::string copiar(const fs::path& de, const fs::path& a, bool conGrabaciones, b
         if (e2) return ba::i18n::llenar(ba::i18n::traducir("configuraciones", "no se pudo copiar %1: %2"), {n, e2.message()});
     }
     fs::remove_all(a / "Config" / ".restaurar", ec);
+    // Config/sesiones/: las sesiones anteriores enteras, también lo que se trató en reserva.
     if (sinHistorial)
-        for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json"})
-            fs::remove(a / "Config" / f, ec);
+        for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json", "sesiones"})
+            fs::remove_all(a / "Config" / f, ec);
     return {};
 }
 
@@ -409,6 +410,8 @@ json Configuraciones::listar() const {
                        {"creada_ms", meta.value("creada_ms", 0LL)},
                        {"desde", meta.value("desde", std::string())},
                        {"plantilla", meta.value("plantilla", false)}});
+        // La primera, que arma el programa: la carpeta no cambia, lo que se lee va en el idioma de la ventana.
+        if (n == "Principal") out.back()["titulo"] = ba::i18n::traducir("configuraciones", "Principal");
         std::lock_guard<std::mutex> l(tamanosM_);
         if (const auto it = tamanos_.find(n); it != tamanos_.end()) {
             out.back()["bytes"] = it->second.total;
@@ -536,8 +539,8 @@ std::string Configuraciones::crearEvento(const std::string& nombre, const std::s
         err = crearSinAvisar(nombre, origen, descripcion);
         if (err.empty()) {
             for (const char* d : {"Eventos", "Recordings", "Exportado"}) fs::remove_all(dst / d, ec);
-            for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json"})
-                fs::remove(dst / "Config" / f, ec);
+            for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json", "sesiones"})
+                fs::remove_all(dst / "Config" / f, ec);
         }
     } else {
         // Copiando el actual, otro evento o una plantilla: COPIA TOTAL.

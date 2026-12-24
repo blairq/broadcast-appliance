@@ -335,6 +335,7 @@ void poderes_y_pesos() {
     CHECK(v.actualizarHabilitados(a.habilitados, 10, a.podianPeso, 4, Votacion::pesoDe(43.3)), "se actualiza abierta");
     CHECK(std::string(Votacion::codigoDeMotivo(v.votar("tel-beto", "BETO22", 0))) == "representado",
           "por Beto ya se votó: no vota dos veces");
+    CHECK(v.conoce("BETO22") && !v.conoce("NADIE2") && !v.conoce(""), "su código es de alguien: no cuenta como un intento de adivinar");
     CHECK(v.votar("tel-elsa", "ELSA22", 0).empty(), "la que llegó tarde vota");
     CHECK(!v.votar("tel-dino", "DINO22", 0).empty(), "el que se fue sin votar, no");
     CHECK(v.estado()["votaron"] == 4 && v.estado()["faltanVotar"].empty(), "cuatro votos, no falta nadie");
@@ -385,10 +386,23 @@ void secreta_de_verdad() {
     sinClave.setClaveCodigos("otra");
     sinClave.restaurar(f);
     sinClave.cerrar(1);
-    CHECK(votosDe(sinClave.estado()["resultado"], "En contra") == 0, "sin la clave, el archivo no lo dice");
+    CHECK(votosDe(sinClave.estado()["resultado"], "En contra") <= 0, "sin la clave, el archivo no lo dice");
+    // Y no da un resultado: con todos a favor salía «rechazado». Dice que no se puede contar.
+    CHECK(sinClave.estado().value("ilegible", false) && sinClave.estado()["decision"]["veredicto"] == "ilegible",
+          "sin poder leer los votos: «ilegible», nunca «rechazado»");
+    CHECK(sinClave.estadoPublico("", "").value("ilegible", false) && !sinClave.estadoPublico("", "").contains("resultado"),
+          "los teléfonos y la pantalla tampoco muestran un resultado en cero");
+    CHECK(sinClave.historial().back().value("ilegible", false), "y el acta lo recibe así");
+    Votacion deNuevo;
+    deNuevo.setClaveCodigos("otra");
+    deNuevo.restaurar(json::parse(sinClave.foto().dump()));
+    CHECK(deNuevo.estado().value("ilegible", false), "volver a guardarla con la clave nueva no la vuelve legible");
     Votacion misma;
     misma.setClaveCodigos("clave-de-prueba");
     misma.restaurar(json::parse(f.dump()));
+    CHECK(misma.estadoPublico("tel-dino", "DINO22").value("sellado", false),
+          "seguida después de un corte, su voto ya entró en la cuenta: el teléfono no dice «podés cambiarlo»");
+    CHECK(!misma.estado().value("ilegible", false), "con la clave, se lee");
     misma.cerrar(3000);
     CHECK(votosDe(misma.estado()["resultado"], "En contra") == 1 && misma.estado()["decision"]["veredicto"] == "rechazado",
           "con la clave vuelve entero, y con su peso decide");
@@ -479,7 +493,121 @@ void prueba_del_resultado() {
     CHECK(Votacion::cadenaIntacta(json::array()), "vacía, no hay nada roto");
 }
 
+
+// --- 11) La boleta por su id, la lista que cambia con el mismo total ----------------
+// Ana trae los poderes de Beto y Ceci. Llega Beto: la lista de Ana se corre, y el teléfono que
+// todavía tenía la vieja manda «Por Beto» por su lugar. Por el id, la urna lo rechaza y lo dice.
+void boleta_por_id() {
+    Votacion v;
+    Votacion::Apertura a = consorcio(false);
+    CHECK(v.abrir(a), "abre");
+    json p = v.estadoPublico("tel-ana", "ANA222");
+    std::string idBeto, idCeci;
+    for (const json& b : p["boletas"]) {
+        if (b["nombre"] == "Beto") idBeto = b.value("id", std::string());
+        if (b["nombre"] == "Ceci") idCeci = b.value("id", std::string());
+    }
+    CHECK(!idBeto.empty() && !idCeci.empty() && idBeto != idCeci, "cada boleta trae su id");
+    const int lista = p.value("lista", -1);
+    // Llega Beto en persona: el total de presentes es el mismo (ya estaba representado).
+    Votacion::Votantes hs = a.habilitados;
+    hs["ANA222"].boletas = {{"ana", "Ana", Votacion::pesoDe(10.1)}, {"ceci", "Ceci", Votacion::pesoDe(5), true}};
+    hs["BETO22"] = {"Beto", {{"beto", "Beto", Votacion::pesoDe(20.2)}}};
+    CHECK(v.actualizarHabilitados(hs, a.podian, a.podianPeso, a.presentes, a.presentesPeso), "llega Beto");
+    p = v.estadoPublico("tel-ana", "ANA222");
+    CHECK(p.value("presentes", -1) == a.presentes && p.value("lista", -1) != lista,
+          "con el mismo total, la versión de la lista cambia: el teléfono vuelve a preguntar");
+    const std::string m = v.votar("tel-ana", "ANA222", 1, -1, idBeto);
+    CHECK(std::string(Votacion::codigoDeMotivo(m)) == "llego", "«Por Beto» con la lista vieja: Beto llegó y vota por su cuenta");
+    CHECK(v.estado()["votaron"] == 0, "y no se anotó nada a nadie");
+    CHECK(v.votar("tel-ana", "ANA222", 1, -1, idCeci).empty(), "«Por Ceci» sigue siendo Ceci");
+    bool deCeci = false, deOtro = false;
+    const json quienes = v.estado()["quienes"];
+    for (const json& q : quienes) (q["nombre"] == "Ceci" ? deCeci : deOtro) = true;
+    CHECK(deCeci && !deOtro, "el voto es de Ceci, no del que quedó en su lugar");
+    CHECK(Votacion::codigoDeMotivo(v.votar("tel-ana", "ANA222", 1, -1, "s:inventado")) == std::string("boleta"),
+          "un id que no es de nadie: esa boleta no existe");
+    // Se va alguien que no votó y llega otro: mismo total, otra lista.
+    const int l2 = v.estadoPublico("tel-ana", "ANA222").value("lista", -1);
+    CHECK(v.actualizarHabilitados(hs, a.podian, a.podianPeso, a.presentes, a.presentesPeso), "lo mismo otra vez");
+    CHECK(v.estadoPublico("tel-ana", "ANA222").value("lista", -1) == l2, "sin cambios, la misma versión");
+}
+
+// --- 12) Pocas personas con muchas boletas; el final de la cadena ------------------
+void pocas_personas_y_cadena() {
+    Votacion v;
+    v.setClaveCodigos("k");
+    Votacion::Apertura a = consorcio(true);
+    a.habilitados["ELSA22"] = {"Elsa", {{"elsa", "Elsa", Votacion::pesoDe(10)}}};
+    a.regla = {{"mayoria", "absoluta"}, {"reservarPocos", true}};
+    CHECK(v.abrir(a), "abre");
+    CHECK(v.votar("tel-ana", "ANA222", 0).empty() && v.votar("tel-dino", "DINO22", 1).empty() && v.votar("tel-elsa", "ELSA22", 0).empty(),
+          "votan tres personas, cinco boletas");
+    v.cerrar(2000);
+    CHECK(v.estado()["votaron"] == 5 && v.estadoPublico("", "").value("repartoReservado", false),
+          "cinco boletas de tres personas: el reparto diría qué votó cada una, no sale");
+    // La cadena: dos cerradas. Sin la última, la cadena sigue «intacta», pero no completa.
+    v.abrir(consorcio(false));
+    v.cerrar(3000);
+    const json h = v.historial();
+    CHECK(h.size() == 2 && Votacion::cadenaCompleta(h, 2, h[1]["huella"].get<std::string>()), "completa hasta la segunda");
+    json corta = h;
+    corta.erase(1);
+    CHECK(Votacion::cadenaIntacta(corta), "sin la última, las huellas cierran igual");
+    CHECK(!Votacion::cadenaCompleta(corta, 2, h[1]["huella"].get<std::string>()), "pero falta la que se anotó afuera");
+    CHECK(!Votacion::cadenaCompleta(h, 2, "otra"), "y una última con otra huella tampoco");
+}
+
+// --- 13) Nada encima de una formal abierta ------------------------------------------
+void nada_encima() {
+    Votacion v;
+    CHECK(v.abrir(consorcio(false)) && v.formalAbierta(), "una formal abierta");
+    v.cerrar(5);
+    CHECK(!v.formalAbierta(), "cerrada, ya no");
+    v.abrir("¿Café?", kSiNo, Votacion::Modo::Encuesta, false, {}, 0, 9);
+    CHECK(!v.formalAbierta(), "una encuesta no cuenta");
+}
+
 } // namespace
+
+// --- 11) Quien votó y se fue sigue en la base de esa votación ---------------------
+// Si no, su voto cuenta y él no: «Votaron 4 de 3», y un voto en contra que se va da vuelta el resultado.
+void voto_y_se_fue() {
+    for (const bool pondera : {false, true})
+        for (const char* may : {"unanimidad_presentes", "absoluta", "dos_tercios_presentes"}) {
+            Votacion v;
+            Votacion::Apertura a;
+            a.pregunta = "¿Obra?";
+            a.opciones = {"A favor", "En contra", "Abstención"};
+            a.modo = Votacion::Modo::Formal;
+            a.vinculante = true, a.ponderada = pondera, a.secreta = true; // secreta: la urna dice qué se decidió
+            for (const char* n : {"ana", "beto", "caro", "dora"}) a.habilitados[std::string(n) + "COD1"] = {n, {{n, n, Votacion::pesoDe(25)}}};
+            a.podian = a.presentes = 4;
+            a.podianPeso = a.presentesPeso = Votacion::pesoDe(100);
+            a.regla = {{"mayoria", may}};
+            v.abrir(a);
+            const bool unanimidad = std::string(may) == "unanimidad_presentes";
+            v.votar("t1", "anaCOD1", 0), v.votar("t2", "betoCOD1", 0), v.votar("t3", "caroCOD1", unanimidad ? 0 : 1), v.votar("t4", "doraCOD1", 1);
+            a.habilitados.erase("doraCOD1"); // Dora votó en contra y se fue
+            v.actualizarHabilitados(a.habilitados, 4, a.podianPeso, 3, Votacion::pesoDe(75));
+            json e = v.estado();
+            CHECK(e["presentes"] == 4, "la base sigue contándola");
+            v.cerrar(9000);
+            e = v.estado();
+            CHECK(e["votaron"].get<int>() <= e["presentes"].get<int>(), "nunca votan más que los presentes");
+            CHECK(e["decision"]["veredicto"] == "rechazado", "el resultado no se da vuelta");
+        }
+    // Quien se fue sin votar sí deja de contar; y por poder: las boletas que votó quedan en la base.
+    Votacion v;
+    Votacion::Apertura a = consorcio(false);
+    v.abrir(a);
+    v.votar("tel-ana", "ANA222", 0); // Ana vota por ella, Beto y Ceci
+    a.habilitados.erase("ANA222");
+    a.habilitados.erase("DINO22"); // Dino se va sin votar
+    CHECK(v.actualizarHabilitados(a.habilitados, 10, a.podianPeso, 0, 0), "se fueron los dos");
+    const json e = v.estado();
+    CHECK(e["presentes"] == 3 && e["presentesPeso"].get<double>() == 35.3, "quedan las tres boletas de Ana, con su peso; Dino no");
+}
 
 int main() {
     abrir();
@@ -493,6 +621,10 @@ int main() {
     poderes_y_pesos();
     secreta_de_verdad();
     prueba_del_resultado();
+    voto_y_se_fue();
+    boleta_por_id();
+    pocas_personas_y_cadena();
+    nada_encima();
     if (g_fallos == 0) std::printf("test_votacion: OK\n");
     return g_fallos == 0 ? 0 : 1;
 }

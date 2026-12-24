@@ -6,6 +6,7 @@
 // llega por PUT /api/v1/config/ajustes) y los tests.
 // ============================================================================
 #include "ajustes/Registro.hpp"
+#include "ajustes/Ajustes.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "programa/Programa.hpp"
 
@@ -325,6 +326,16 @@ const Definicion* buscar(const std::string& clave) {
     for (const Definicion& d : registro())
         if (clave == d.clave) return &d;
     return nullptr;
+}
+
+bool siNoDeLaVersion(const char* clave) {
+    const Definicion* d = buscar(clave);
+    return siNo(clave, d != nullptr && d->defecto.is_boolean() && d->defecto.get<bool>());
+}
+
+int enteroDeLaVersion(const char* clave) {
+    const Definicion* d = buscar(clave);
+    return entero(clave, d != nullptr && d->defecto.is_number() ? d->defecto.get<int>() : 0);
 }
 
 std::string validar(const std::string& clave, const json& valor) {

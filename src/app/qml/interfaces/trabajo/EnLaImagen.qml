@@ -20,9 +20,12 @@ Bloque {
     property string deCual: ""
     function elegirColor(cual) { deCual = cual.k; paleta.selectedColor = como[cual.k] || cual.e; paleta.open() }
     ColorDialog { id: paleta; onAccepted: raiz.poner({ [raiz.deCual]: String(selectedColor).slice(0, 7) }) }
-    // Un evento que ya no la usa no la deja andando de fondo.
+    // Un evento que no la usa no la deja andando de fondo. Con programa o auspiciantes sí la usa: la agenda
+    // le manda el programa, «ahora y después» y los logos, y sin ella cada uno da «no está corriendo». La
+    // escena del programa puede no estar elegida acá y existir igual (la que se llama «Programa»).
     readonly property bool sobra: cartelera.corriendo && !cartelera.ocupado && !hayEscena && !como.franja
-    onSobraChanged: if (sobra) cartelera.apagar()
+                                  && (agenda.charlas || []).length === 0 && (agenda.auspiciantes || []).length === 0
+    onSobraChanged: if (sobra) Qt.callLater(() => { if (raiz.sobra) cartelera.apagar() }) // fuera del cambio: si no, vuelve a «sobra»
 
     PluginPropio {
         id: cartelera

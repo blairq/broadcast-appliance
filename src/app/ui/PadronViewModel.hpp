@@ -98,10 +98,13 @@ class PadronViewModel : public QObject {
     void recogerAcreditaciones();
     /// Lo mismo con los que se inscribieron desde la página del evento: los anota.
     void recogerInscripciones();
+    /// Le dice a la sala qué códigos son de alguien, si cambiaron: esos no cuentan como intentos.
+    void publicarCodigos(bool aunqueNoCambien);
 
     EventoAbierto& ab_;
     ConferenceViewModel* sala_ = nullptr;
     evento::Padron padron_;
+    std::vector<std::string> codigosDichos_;
     FichaDe fichaDe_;
 };
 

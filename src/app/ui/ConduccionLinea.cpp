@@ -401,8 +401,8 @@ void ConduccionLinea::retomarDesde(const json& vivo) {
         moverCursor(b, c);
         cursor_.desdeMs = a->desdeMs;
     }
-    anotar(QCoreApplication::translate("EventoViewModel", "Volvió la luz: la línea quedó en HOLD. Contá qué está pasando para seguir."), "error");
-    emit notify(QCoreApplication::translate("EventoViewModel", "Volvió la luz en medio del evento: la línea quedó en HOLD. ¿Qué está pasando?"), "error");
+    anotar(QCoreApplication::translate("EventoViewModel", "Volvió la luz: el programa quedó en pausa donde estaba. Contá qué está pasando para seguir."), "error");
+    emit notify(QCoreApplication::translate("EventoViewModel", "Volvió la luz en medio del evento y el programa quedó en pausa donde estaba. Contale al asistente qué está pasando para seguir."), "error");
     despachar(acc);
 }
 
@@ -428,7 +428,7 @@ QString ConduccionLinea::describirRetoma(const QString& texto) {
 
 void ConduccionLinea::seguirComoEstaba() {
     if (!corrida_ || !corrida_->retomando()) return;
-    anotar(QCoreApplication::translate("EventoViewModel", "Sigue como estaba: se suelta el HOLD"), "ok");
+    anotar(QCoreApplication::translate("EventoViewModel", "Sigue como estaba: el programa sigue"), "ok");
     despachar(corrida_->soltar(QCoreApplication::translate("EventoViewModel", "seguir como estaba").toStdString(), ahoraMs()));
 }
 

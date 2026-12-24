@@ -47,13 +47,43 @@ Bloque {
         if (fin !== ultima && !leyendo) Qt.callLater(lista.positionViewAtEnd)
         ultima = fin
     }
+    function sacarAlertas(m, minutos) {
+        if (Studio.oficio) Studio.oficio.hacer("sacar_de", minutos > 0 ? { fuente: m.source, nombre: m.author, minutos: minutos, sinDeshacer: true }
+                                                                 : { fuente: m.source, nombre: m.author, texto: m.texto.trim(), sinDeshacer: true })
+    }
+    // Mandar es de a una plataforma y la respuesta llega después: el texto se borra enseguida, pero si no
+    // salió por ninguna vuelve al campo, y si falló alguna se dice cuál.
+    property var envio: null
     function mandar() {
         const t = respuesta.text.trim()
         if (t === "") return
-        if (deTwitch) tw.sendChat(t)
-        if (deYoutube) yt.sendChat(t)
-        if (deFacebook) fb.sendChat(t)
+        const van = [], fallaron = []
+        if (deTwitch) { if (tw.chatOn) { tw.sendChat(t); van.push("Twitch") } else fallaron.push("Twitch") }
+        if (deYoutube) { yt.sendChat(t); van.push("YouTube") }
+        if (deFacebook) { fb.sendChat(t); van.push("Facebook") }
+        envio = { texto: t, todas: van.length + fallaron.length, fallaron: fallaron }
         respuesta.clear()
+        seMando.restart()
+    }
+    function fallo(nombre) {
+        if (envio && !envio.fallaron.includes(nombre)) envio = Object.assign({}, envio, { fallaron: envio.fallaron.concat([nombre]) })
+    }
+    Connections { target: raiz.yt; ignoreUnknownSignals: true; function onErrorChanged() { if (seMando.running && raiz.yt.lastError !== "") raiz.fallo("YouTube") } }
+    Connections { target: raiz.fb; ignoreUnknownSignals: true; function onErrorChanged() { if (seMando.running && raiz.fb.lastError !== "") raiz.fallo("Facebook") } }
+    Timer {
+        id: seMando
+        interval: 6000
+        onTriggered: {
+            const e = raiz.envio
+            raiz.envio = null
+            if (!e || e.fallaron.length === 0) return
+            if (e.fallaron.length >= e.todas) {
+                if (respuesta.text.trim() === "") respuesta.text = e.texto
+                raiz.ventana.toast(qsTr("No salió el mensaje por %1. Quedó escrito para mandarlo de nuevo.").arg(e.fallaron.join(", ")), "error")
+            } else {
+                raiz.ventana.toast(qsTr("Tu mensaje no salió por %1.").arg(e.fallaron.join(", ")), "warn")
+            }
+        }
     }
 
     // Uno por vez, y se saca solo: con el juego en la mano nadie vuelve a buscarlo en la lista.
@@ -106,10 +136,12 @@ Bloque {
             spacing: 4
             boundsBehavior: Flickable.StopAtBounds
             model: mensajes
+            function asomar(cual) { forceLayout(); positionViewAtIndex(cual, ListView.Contain) }
             onMovementEnded: { raiz.leyendo = !atYEnd; if (!raiz.leyendo) raiz.nuevos = 0 }
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
             delegate: Rectangle {
                 id: msj
+                required property int index
                 required property string key
                 required property string source
                 required property string author
@@ -119,6 +151,8 @@ Bloque {
                 readonly property string aviso: raiz.avisos[[source, author, texto.trim()].join("\n")] || ""
                 width: ListView.view.width
                 readonly property bool modera: raiz.moderando === key
+                // En el último mensaje los botones se abren debajo del borde.
+                onModeraChanged: if (modera) Qt.callLater(lista.asomar, index)
                 readonly property real alto: raiz.angosta ? renglon.implicitHeight + botones.height + 18 : Math.max(40, renglon.implicitHeight + 14)
                 height: alto + (modera ? moderar.height + 8 : 0)
                 radius: Theme.redondeo(10)
@@ -145,8 +179,9 @@ Bloque {
                     x: 19; y: msj.alto
                     width: parent.width - 25
                     spacing: 4
-                    GlassButton { compact: true; text: qsTr("Borrar"); onClicked: { raiz.moderando = ""; Studio.sala.borrarChatUi(msj.key); raiz.traer() } }
-                    GlassButton { compact: true; text: qsTr("Silenciar 10 minutos"); onClicked: { raiz.moderando = ""; Studio.sala.suspenderChatUi(msj.key, 600); raiz.traer() } }
+                    // Si era una suscripción o un Super Chat, su alerta también sale de la pantalla y de la página.
+                    GlassButton { compact: true; text: qsTr("Borrar"); onClicked: { raiz.moderando = ""; Studio.sala.borrarChatUi(msj.key); raiz.sacarAlertas(msj, 0); raiz.traer() } }
+                    GlassButton { compact: true; text: qsTr("Silenciar 10 minutos"); onClicked: { raiz.moderando = ""; Studio.sala.suspenderChatUi(msj.key, 600); raiz.sacarAlertas(msj, 10); raiz.traer() } }
                 }
                 Row {
                     id: botones

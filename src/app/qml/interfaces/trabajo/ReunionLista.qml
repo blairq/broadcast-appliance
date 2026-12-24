@@ -13,6 +13,8 @@ Bloque {
     readonly property var sala: ApplicationWindow.window ? ApplicationWindow.window.laSala : null
     readonly property int adentro: Object.keys(Studio.conference.nombres || {}).length
     readonly property int sinTiempo: datos.temas.filter(t => !(t.minutos > 0)).length
+    /// Sin ninguna cámara cargada no hay nada que dé imagen: «sin señal» vacío no alcanza.
+    readonly property bool hayCamara: !!Studio.camaras && Array.from(Studio.camaras.camaras || []).length > 0
     readonly property real horas: Studio.emision.disco ? Studio.emision.disco.horas ?? -1 : -1
     /// Se habló y se escuchó desde que se abrió esta pantalla: el silencio entre frases no lo apaga.
     property bool seEscucho: false
@@ -38,8 +40,9 @@ Bloque {
           como: qsTr("Si nadie lo decidió, cortala ahora en «Transmitir».") },
         { bien: seEscucho, que: qsTr("La sala se escucha"),
           como: qsTr("Hablá desde la silla más lejana. Si no cambia, elegí el micrófono de la mesa en «Cámaras y fuentes».") },
-        { bien: Studio.sinSenal.length === 0, que: qsTr("La cámara tiene imagen"),
-          como: qsTr("Sin imagen: %1. Desenchufala y volvé a enchufarla.").arg(Studio.sinSenal.join(", ")) },
+        { bien: hayCamara && Studio.sinSenal.length === 0, que: hayCamara ? qsTr("La cámara tiene imagen") : qsTr("No hay ninguna cámara"),
+          como: !hayCamara ? qsTr("Enchufá la cámara y elegila en «Cámaras y fuentes».")
+                           : qsTr("Sin imagen: %1. Desenchufala y volvé a enchufarla.").arg(Studio.sinSenal.join(", ")) },
         { bien: internet && !datos.provisorio, que: qsTr("Pueden entrar desde afuera"),
           como: datos.provisorio ? qsTr("El enlace anda ahora, pero cambia en un rato. Si lo mandaste antes de hoy, mandá el nuevo.")
                                  : qsTr("El enlace anda solo en tu red. Si alguien se conecta desde otro lugar, activá la entrada en «Invitar»."),

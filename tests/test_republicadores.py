@@ -22,6 +22,7 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 CLASIFICACION = {
     # AdminApi.cpp
     "/api/v1/acreditaciones": "lectura",
+    "/api/v1/acreditaciones/conocidos": "padron",
     "/api/v1/inscripciones": "lectura",
     "/api/v1/board-link": "lectura",
     "/api/v1/capas": "capas",

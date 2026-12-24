@@ -54,5 +54,7 @@
     }
    ]
   }
- ]
+ ],
+ "invitados": true,
+ "preguntas": true
 }

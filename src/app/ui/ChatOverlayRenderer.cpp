@@ -15,6 +15,7 @@
 #include <algorithm>
 
 #include "ajustes/Ajustes.hpp"
+#include "ajustes/Registro.hpp"
 #include "emision/ChatOverlaySource.hpp"
 #include "emision/PintorAire.hpp"
 #include "ui/ConferenceClient.hpp"
@@ -205,7 +206,7 @@ bool ChatOverlayRenderer::destacar(const QString& key) {
             destacados_.insert(key);
             recoger();
             // Sin esto queda en pantalla hasta que alguien se acuerde.
-            if (const int s = ba::ajustes::entero("chat.destacadoS", 0); s > 0)
+            if (const int s = ba::ajustes::enteroDeLaVersion("chat.destacadoS"); s > 0)
                 QTimer::singleShot(std::chrono::seconds(s), this, [this, key]() {
                     if (!destacados_.contains(key)) return;
                     quitarDestacado(key);

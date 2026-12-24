@@ -265,22 +265,38 @@
   // mirarlo con el telefono es toda la acreditacion: no hay que hacer cola en
   // un mostrador ni que nadie le mire la cara a nadie.
   //
-  // Se manda UNA VEZ por codigo y se recuerda: recargar la pagina no vuelve a
-  // avisar que llego, y al que ya entro no le sirve verlo de nuevo.
+  // Cuando quedo anotado se recuerda: recargar la pagina no vuelve a avisar que
+  // llego, y al que ya entro no le sirve verlo de nuevo. Si no quedo (la anota
+  // la mesa, hubo demasiados intentos, no hay red) se dice, no se recuerda, y lo
+  // que se arregla esperando se vuelve a intentar solo.
   const codigoDelQr = (frag.get('c') || '').trim().toUpperCase();
   if (codigoDelQr) {
     let yaAvise = '';
     try { yaAvise = localStorage.getItem('ba-publico-acreditado') || ''; } catch (_) {}
-    if (yaAvise !== codigoDelQr) {
-      fetch('/api/acreditar', {
-        method: 'POST',
-        headers: conClave({ 'content-type': 'application/json' }),
-        body: JSON.stringify({ codigo: codigoDelQr }),
-      }).then(() => {
+    const decir = (texto) => { $('llegada').textContent = texto; $('llegada').classList.toggle('hidden', !texto); };
+    const avisarLlegada = async () => {
+      let r = null, j = {};
+      try {
+        r = await fetch('/api/acreditar', {
+          method: 'POST',
+          headers: conClave({ 'content-type': 'application/json' }),
+          body: JSON.stringify({ codigo: codigoDelQr }),
+        });
+        j = await r.json();
+      } catch (_) {}
+      if (j.ok === true) {
         try { localStorage.setItem('ba-publico-acreditado', codigoDelQr); } catch (_) {}
-        estado.textContent = t('Llegada registrada');
-      }).catch(() => {});
-    }
+        decir(t('Llegada registrada'));
+      } else if (j.error_codigo === 'mesa') {
+        decir(t('Tu llegada la anotan en la mesa de entrada. Si ya pasaste por ahí, no hace falta nada más.'));
+      } else if (r && r.status === 403) {
+        decir(t('Este enlace ya no sirve: avisá en la mesa de entrada que llegaste.'));
+      } else {
+        decir(t('Todavía no quedó anotada tu llegada. Se vuelve a intentar solo en un rato; si tenés apuro, avisá en la mesa de entrada.'));
+        setTimeout(avisarLlegada, r && r.status === 429 ? 60000 : 15000);
+      }
+    };
+    if (yaAvise !== codigoDelQr) avisarLlegada();
   }
 
   // --- La urna --------------------------------------------------------------
@@ -306,7 +322,7 @@
     codigo = $('codigo').value.trim().toUpperCase();
     $('codigo').value = codigo;
     guardarCodigo(codigo);
-    puedeDe = ''; mia = null; boleta = -1; // lo que quedó a la vista es de otra persona
+    puedeDe = ''; mia = null; boleta = ''; // lo que quedó a la vista es de otra persona
     if (enLaMesa) otroAparato();
     urnaComun(urnaVista);
   });
@@ -317,19 +333,25 @@
   // sala una vez por votación y código, no en cada vuelta).
   let urnaVista = null;
   let puedeDe = '', mia = null; // lo de este código: si puede votar, sus boletas y su comprobante
-  let boleta = -1; // -1: el mismo voto para todas
+  let boleta = ''; // el id de la boleta elegida; vacío: el mismo voto para todas
+  // Se le pregunta a la sala solo con el código entero: cada código a medio escribir contaría como uno
+  // probado, y una sala detrás del mismo wifi gastaba el tope entre cinco personas.
+  const kLargoCodigo = 6;
+  const codigoEntero = () => codigo.length >= kLargoCodigo;
   const leerVoto = () => { try { return JSON.parse(localStorage.getItem('ba-publico-voto') || 'null'); } catch (_) { return null; } };
   function urnaComun(v) {
     urnaVista = v;
     if (!v || !v.hay) { pintarUrna(v); return; }
     const mio = leerVoto();
     const propia = Object.assign({}, v, { miVoto: v.modo !== 'formal' && mio && mio.desde === v.desdeMs ? mio.opcion : -1 });
-    if (v.modo === 'formal' && codigo) {
-      // Con cuántos hay presentes: si llegó alguien puede ser éste, o el que le había dado su poder.
-      const de = v.desdeMs + ':' + codigo + ':' + v.presentes + ':' + v.abierta;
+    if (v.modo === 'formal' && codigo) delete propia.puedeVotar; // el de la vista pública es el de nadie
+    if (v.modo === 'formal' && codigoEntero()) {
+      // Con la versión de la lista: si llegó o se fue alguien (aunque el total sea el mismo) puede ser
+      // éste, o el que le había dado su poder.
+      const de = v.desdeMs + ':' + codigo + ':' + v.presentes + ':' + v.lista + ':' + v.abierta;
       if (puedeDe !== de) { puedeDe = de; preguntarCodigo(); }
       if (mia && mia.de === v.desdeMs + ':' + codigo) {
-        for (const k of ['puedeVotar', 'boletas', 'comprobantes', 'yaVoto', 'miVoto']) propia[k] = mia[k];
+        for (const k of ['puedeVotar', 'boletas', 'comprobantes', 'yaVoto', 'miVoto', 'sellado', 'demasiados']) propia[k] = mia[k];
       }
     }
     pintarUrna(propia);
@@ -342,6 +364,8 @@
       const j = await r.json();
       if (!j.votacion || de !== codigo) return; // mientras contestaba, tomó el teléfono otra persona
       tomarMia(j.votacion);
+      // Desde esta red se probaron muchos códigos: el suyo no se miró. Se vuelve a preguntar solo.
+      if (j.votacion.demasiados) setTimeout(() => { if (de === codigo) { puedeDe = ''; urnaComun(urnaVista); } }, 3500);
       urnaComun(urnaVista);
     } catch (_) { puedeDe = ''; }
   }
@@ -373,10 +397,10 @@
 
     const cont = $('urnaOpciones');
     cont.textContent = '';
-    const puedo = v.abierta && (!formal || (codigo && v.puedeVotar !== false));
+    const puedo = v.abierta && (!formal || (codigoEntero() && v.puedeVotar === true));
     const bs = formal && codigo && v.boletas ? v.boletas : [];
     pintarBoletas(bs, v);
-    const elegida = bs.find((b) => b.n === boleta);
+    const elegida = bs.find((b) => b.id === boleta);
     const marcado = elegida ? elegida.miVoto : v.miVoto;
     (v.opciones || []).forEach((texto, i) => {
       const b = document.createElement('button');
@@ -390,6 +414,12 @@
 
     if (formal && v.abierta && !codigo)
       decirUrna(t('Escribí tu código para poder votar.'));
+    else if (formal && v.abierta && !codigoEntero())
+      decirUrna(t('El código tiene seis letras o números: escribilo entero.'));
+    else if (formal && v.demasiados)
+      decirUrna(t('Desde esta red se probaron demasiados códigos. Esperá unos segundos: se vuelve a probar solo. Si sigue, avisá en la mesa.'), 'mal');
+    else if (formal && v.abierta && v.puedeVotar === undefined)
+      decirUrna(t('Buscando tu código…'));
     else if (formal && codigo && v.puedeVotar === false)
       decirUrna(t('Con ese código todavía no se puede votar. Fijate que esté bien escrito y que en la mesa hayan marcado tu llegada.'), 'mal');
     else if (!v.abierta) decirUrna(t('La votación está cerrada.'));
@@ -398,7 +428,8 @@
     else if (bs.length && bs.some((b) => b.voto) && !bs.every((b) => b.voto))
       decirUrna(BAi18n.llenar(t('Te falta votar por: %1'), bs.filter((b) => !b.voto).map((b) => b.nombre).join(', ')));
     else if (marcado >= 0 || v.yaVoto || (bs.length && bs.every((b) => b.voto)))
-      decirUrna(v.secreta ? t('Tu voto quedó registrado. Es secreto: acá no se vuelve a ver cuál fue. Podés cambiarlo hasta que cierre.')
+      decirUrna(v.sellado ? t('Tu voto quedó registrado y ya entró en la cuenta: no se puede cambiar.')
+                : v.secreta ? t('Tu voto quedó registrado. Es secreto: acá no se vuelve a ver cuál fue. Podés cambiarlo hasta que cierre.')
                           : t('Tu voto quedó registrado. Podés cambiarlo hasta que cierre.'), 'bien');
     else decirUrna('');
     const cs = (formal && v.comprobantes) || [];
@@ -412,6 +443,15 @@
     // cambia lo que vota el que todavía no votó, y eso lo decide el operador.
     const caja2 = $('urnaResultado');
     caja2.textContent = '';
+    if (v.ilegible && !v.abierta) {
+      // Se siguió en otra computadora y los votos sellados no se pudieron leer: no hay resultado.
+      caja2.classList.remove('hidden');
+      const nota = document.createElement('p');
+      nota.className = 'sub';
+      nota.textContent = t('Esta votación no se puede contar: los votos de antes del corte no se pudieron leer. Hay que repetirla.');
+      caja2.appendChild(nota);
+      return;
+    }
     if (!v.resultado) { caja2.classList.add('hidden'); return; }
     caja2.classList.remove('hidden');
     // Por coeficiente, lo que decide es el peso: la barra va con él y se dicen los dos números.
@@ -457,24 +497,24 @@
     const caja = $('urnaBoletas');
     caja.textContent = '';
     caja.classList.toggle('hidden', bs.length < 2 || !v.abierta);
-    if (bs.length < 2) { boleta = -1; return; }
-    if (boleta >= bs.length) boleta = -1;
+    if (bs.length < 2) { boleta = ''; return; }
+    if (boleta && !bs.some((b) => b.id === boleta)) boleta = ''; // ya no la trae: llegó esa persona
     const titulo = document.createElement('p');
     titulo.className = 'pie';
     titulo.textContent = BAi18n.llenar(t('Tenés %1 votos: el tuyo y los que representás. ¿Por quién votás ahora?'), bs.length);
     caja.appendChild(titulo);
-    const boton = (n, texto, voto) => {
+    const boton = (id, texto, voto) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'boleta' + (boleta === n ? ' elegida' : '') + (voto ? ' votada' : '');
-      b.setAttribute('aria-pressed', boleta === n ? 'true' : 'false');
+      b.className = 'boleta' + (boleta === id ? ' elegida' : '') + (voto ? ' votada' : '');
+      b.setAttribute('aria-pressed', boleta === id ? 'true' : 'false');
       b.textContent = texto;
       b.disabled = !v.abierta;
-      b.addEventListener('click', () => { boleta = n; urnaComun(urnaVista); });
+      b.addEventListener('click', () => { boleta = id; urnaComun(urnaVista); });
       caja.appendChild(b);
     };
-    boton(-1, t('Por todos, lo mismo'), bs.every((b) => b.voto));
-    bs.forEach((b) => boton(b.n, b.poder ? BAi18n.llenar(t('Por %1'), b.nombre) : b.nombre, b.voto));
+    boton('', t('Por todos, lo mismo'), bs.every((b) => b.voto));
+    bs.forEach((b) => boton(b.id, b.poder ? BAi18n.llenar(t('Por %1'), b.nombre) : b.nombre, b.voto));
   }
 
   // Los errores de la sala por su código estable (la frase puede cambiar; el código no).
@@ -488,6 +528,8 @@
     vacia: 'la pregunta está vacía',
     representado: 'por este código ya votó quien lo representa',
     boleta: 'esa boleta no existe',
+    llego: 'esa persona llegó y vota por su cuenta',
+    despues: 'Desde esta red se probaron demasiados códigos. Probá de nuevo en unos segundos; si sigue, pedile ayuda a la mesa.',
     otro_telefono: 'con este código ya se votó desde otro teléfono',
   };
   function textoDeError(j) { return t(ERRORES[j.error_codigo] || j.error || ''); }
@@ -495,7 +537,7 @@
   // En el teléfono de la mesa: terminó uno, y queda como si nadie lo hubiera usado.
   function queSigaOtro() {
     codigo = ''; $('codigo').value = '';
-    puedeDe = ''; mia = null; boleta = -1;
+    puedeDe = ''; mia = null; boleta = '';
     otroAparato();
     urnaComun(urnaVista);
     $('codigo').focus();
@@ -518,7 +560,7 @@
       const r = await fetch('/api/votacion', {
         method: 'POST',
         headers: conClave({ 'content-type': 'application/json' }),
-        body: JSON.stringify({ yo: aparato, codigo, opcion: i, boleta }),
+        body: JSON.stringify({ yo: aparato, codigo, opcion: i, boleta: -1, boletaId: boleta }),
       });
       const j = await r.json();
       if (j.votacion) {
@@ -526,9 +568,9 @@
         tomarMia(j.votacion);
         // Votó por uno: pasa solo al siguiente que falta.
         const bs = j.votacion.boletas || [];
-        if (j.ok && boleta >= 0) {
+        if (j.ok && boleta) {
           const falta = bs.find((b) => !b.voto);
-          if (falta) boleta = falta.n;
+          if (falta) boleta = falta.id;
         }
         pintarUrna(j.votacion);
       }

@@ -54,12 +54,14 @@ def leer_ahora() -> dict:
             leida = planilla.leer(planilla.bajar(enlace), local)
         except planilla.NoSePudo as e:
             _fallas += 1
-            _contar(e.codigo, de=de, avisar=_fallas >= 3)
+            if e.locales:  # para elegir cuál es este local
+                plugin.mostrar("locales", e.locales)
+            _contar(e.codigo, de=de, avisar=_fallas >= 3, detalle=", ".join(e.locales))
             plugin.estado(e.codigo, ok=False)
             return {"estado": e.codigo}
         _fallas = 0
         plugin.mostrar("locales", leida["locales"])
-        if error := _contar("bien", de=de, filas=leida["filas"], sinTomar=leida["sinTomar"]):
+        if error := _contar("bien", de=de, filas=leida["filas"], sinTomar=leida["sinTomar"], dudosos=leida["dudosos"]):
             plugin.estado(error, ok=False)
             return {"estado": "programa", "detalle": error}
         plugin.estado(f"{len(leida['filas'])} productos")

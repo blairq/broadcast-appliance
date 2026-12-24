@@ -156,6 +156,22 @@ int main(int argc, char** argv) {
     od.siguiente();
     CHECK(od.publicos(true)[1]["estado"] == "sin_decir" && od.anexoActa(json::array()).find("Legajo | en sesión reservada |") != std::string::npos,
           "no queda como tratado, ni con su hora");
+    // El que se empezó a la vista y siguió en reserva: queda el rato público, para su video, y nada más.
+    od.cargar("1. Primero\n2. Legajo\n3. Tercero", &n);
+    od.punto(1, "en_tratamiento", "");
+    esperar(20);
+    od.reservar(true);
+    esperar(20);
+    od.punto(2, "en_tratamiento", "");
+    od.reservar(false);
+    od.siguiente();
+    {
+        const json s = od.sinReservados(), crudo = od.puntos();
+        CHECK(s[0]["veces"].size() == 1 && s[0]["inicio_ms"] == crudo[0]["veces"][0]["desde"] && s[0]["fin_ms"] == crudo[0]["veces"][0]["hasta"] &&
+                  crudo[0]["veces"].size() == 2 && s[0]["fin_ms"] <= crudo[0]["veces"][1]["desde"],
+              "quedan sus ratos públicos, hasta que se pasó a reserva");
+        CHECK(!s[1].contains("veces") && !s[1].contains("inicio_ms"), "del tratado entero en reserva, ninguna hora");
+    }
     // Al levantar, nada sigue en tratamiento; al reabrir, vuelve; y si no se votó, pasa a la próxima.
     od.cargar("1. Uno\n2. Dos", &n);
     od.punto(1, "en_tratamiento", "");
@@ -172,9 +188,97 @@ int main(int argc, char** argv) {
     od.volverAlComienzo();
     CHECK(!od.puntos()[1].contains("reservado"), "la que sigue empieza limpia");
     using asamblea::adondeFueron;
-    CHECK((adondeFueron({"a", "b", "c"}, {"c", "d"}) == std::map<int, int>{{3, 1}}), "lo del tema que sigue va con él; lo de los otros no queda en uno ajeno");
-    CHECK((adondeFueron({"a", "b"}, {"a", "b corregido"}) == std::map<int, int>{{1, 1}, {2, 2}}), "corregir un título no suelta lo suyo");
-    CHECK((adondeFueron({"a", "b"}, {"c", "d"}).empty()), "otra sesión, otros temas");
+    const auto temas = [](std::initializer_list<std::tuple<int, const char*, const char*>> l) {
+        json j = json::array();
+        for (const auto& [n, t, e] : l) j.push_back({{"n", n}, {"titulo", t}, {"expediente", e}});
+        return j;
+    };
+    CHECK((adondeFueron(temas({{1, "a", ""}, {2, "b", ""}, {3, "c", ""}}), temas({{1, "c", ""}, {2, "d", ""}})) == std::map<int, int>{{3, 1}}),
+          "lo del tema que sigue va con él; lo de los otros no queda en uno ajeno");
+    CHECK((adondeFueron(temas({{1, "a", ""}, {2, "b", "10/24"}}), temas({{1, "a", ""}, {2, "b corregido", "10/24"}})) == std::map<int, int>{{1, 1}, {2, 2}}),
+          "corregir un título no suelta lo suyo: es el mismo expediente");
+    CHECK((adondeFueron(temas({{1, "a", ""}, {2, "b", ""}}), temas({{1, "c", ""}, {2, "d", ""}})).empty()), "otra sesión, otros temas");
+    CHECK((adondeFueron(temas({{10, "Diez", ""}, {20, "Veinte", ""}}), temas({{1, "Diez", ""}, {2, "Veinte", ""}})) == std::map<int, int>{{10, 1}, {20, 2}}),
+          "habla en números de punto, no en posiciones");
+    CHECK((adondeFueron(temas({{1, "Actas", ""}, {2, "Subsidio al club", ""}}), temas({{1, "Actas", ""}, {2, "Expropiación del lote 4", ""}})) ==
+           std::map<int, int>{{1, 1}}),
+          "otro tema en el mismo lugar no hereda los documentos del que estaba");
+    CHECK((adondeFueron(temas({{1, "Dictamen", "10/24"}}), temas({{1, "Dictamen", "11/24"}})).empty()), "el mismo título con otro expediente es otro tema");
+
+    // --- Lo que encontró el análisis adversarial ---------------------------------------------------
+    {
+        // Cargar la lista en reserva no publica el tema nuevo: ni la página, ni el bus, ni el acta, ni los capítulos.
+        QTemporaryDir d2;
+        control::BusEventos bus2;
+        std::string alBus;
+        bus2.suscribir("sesion/punto", [&](const std::string&, const json& v) { alBus += v.dump(); });
+        asamblea::OrdenDelDia o(d2.path().toStdString(), bus2);
+        o.cargar("1. Actas\n2. Obras", &n);
+        o.reservar(true);
+        CHECK(o.cargar("1. Actas\n2. Obras\n3. Sumario a Juan Pérez", &n).empty() && o.puntos().size() == 3, "en reserva, la lista nueva entra");
+        o.punto(3, "en_tratamiento", "");
+        CHECK(o.publicos(false).dump().find("Pérez") == std::string::npos && alBus.find("Pérez") == std::string::npos,
+              "el tema agregado al recargar en reserva no sale en la página ni en el bus");
+        // Editar en reserva un punto que ya se veía: lo nuevo no sale hasta que la Secretaría lo diga.
+        o.editar(2, {{"titulo", "Legajo de Juan Pérez"}, {"resumen", "acoso"}});
+        const std::string pub = o.publicos(false).dump();
+        CHECK(pub.find("acoso") == std::string::npos && pub.find("Pérez") == std::string::npos && pub.find("Obras") != std::string::npos,
+              "editado en reserva: la página sigue con el texto de antes");
+        CHECK(o.puntos()[1]["titulo"] == "Legajo de Juan Pérez", "la mesa ve lo que se escribió");
+        // Recargar la lista sin el tema oculto no lo pierde.
+        CHECK(o.cargar("1. Actas\n2. Obras", &n).empty() && o.puntos().size() == 3 && o.puntos()[2]["titulo"] == "Sumario a Juan Pérez" &&
+                  o.puntos()[2]["n"] == 3,
+              "los temas agregados en reserva que no vienen en la lista siguen");
+        o.reservar(false);
+        CHECK(o.anexoActa({}).find("Pérez") == std::string::npos && o.anexoActa({}).find("acoso") == std::string::npos &&
+                  o.capitulosTexto(1).find("Pérez") == std::string::npos,
+              "ni en el acta ni en los capítulos");
+        CHECK(o.revelar(2).empty() && o.publicos(false).dump().find("acoso") != std::string::npos, "la Secretaría lo dice: ahora sí");
+
+        // Un tema agregado en reserva que pasa a la sesión siguiente y se trata en público se ve.
+        asamblea::OrdenDelDia c(QTemporaryDir().path().toStdString(), bus2);
+        c.cargar("1. Actas", &n);
+        c.reservar(true);
+        c.editar(0, {{"titulo", "Convenio"}});
+        c.punto(2, "en_tratamiento", "");
+        c.reservar(false);
+        c.levantar(true);
+        c.volverAlComienzo();
+        CHECK(c.publicos(false).dump().find("Convenio") == std::string::npos, "en la sesión siguiente sigue oculto: no se dice solo");
+        c.punto(2, "en_tratamiento", "");
+        c.resultados({{2, "Aprobado"}});
+        CHECK(c.publicos(false).dump().find("Convenio") != std::string::npos && c.anexoActa({}).find("Tema agregado en sesión reservada") == std::string::npos,
+              "tratado en público: la página y el acta lo nombran");
+    }
+    {
+        QTemporaryDir d3;
+        control::BusEventos bus3;
+        asamblea::OrdenDelDia o(d3.path().toStdString(), bus3);
+        o.cargar("1. Uno", &n);
+        // Números repetidos (una lista con secciones): no se carga y dice dónde.
+        const std::string e = o.cargar("HOMENAJES\n1. Al club\n2. A la escuela\nDESPACHOS\n1. Expte 10/24 - Presupuesto\n2. Expte 11/24 - Tasas", &n);
+        CHECK(e.find("renglones 1, 2") != std::string::npos && o.puntos().size() == 1, "números repetidos: no reemplaza la lista y dice los renglones");
+        CHECK(!asamblea::OrdenDelDia::entender("1. A\n1. B", nullptr).size(), "entender tampoco los acepta");
+        // Un número que no entra no cierra el programa.
+        CHECK(o.cargar("30712345678 - Licitación", &n).empty() && o.puntos()[0]["titulo"] == "30712345678 - Licitación", "un CUIT al principio es parte del título");
+        CHECK(o.cargar("20301234567;Pérez;Pensión", &n).empty() && o.puntos().size() == 1, "un documento en la primera columna, también");
+        // El «;» en el título no saltea el punto.
+        CHECK(o.cargar("1. Actas\n2. Expte 1/24 - Declarar de interés la feria; adherir a la ley 27.000\n3. Obras", &n).empty() && n == 3 &&
+                  o.puntos()[1]["titulo"] == "Declarar de interés la feria; adherir a la ley 27.000",
+              "un título con «;» entra entero");
+        // Un expediente con guiones no es el número de punto.
+        o.cargar("123-DE-2024 Pavimento\n2024-1234 Luminarias\n12.500 viviendas", &n);
+        CHECK(o.puntos()[0]["n"] == 1 && o.puntos()[0]["titulo"] == "123-DE-2024 Pavimento" && o.puntos()[1]["n"] == 2 && o.puntos()[2]["n"] == 3,
+              "«123-DE-2024» y «2024-1234» son expedientes, «12.500» es parte del título");
+        // De una planilla se saltea solo el encabezado de la primera línea.
+        CHECK(o.cargar("N.º;Expediente;Título\n1;10/24;Presupuesto\n2;11/24;Tasas", &n).empty() && n == 2 && o.puntos()[1]["expediente"] == "11/24",
+              "el encabezado de la planilla se saltea");
+        o.cargar("1. Obras | Vialidad", &n);
+        CHECK(o.anexoActa({}).find("Obras \\| Vialidad") != std::string::npos, "un «|» en el título no parte la tabla del acta");
+        o.cargar("N.º;Expediente;Título\n1;10/24;Presupuesto\n2;11/24;Tasas", &n);
+        const json vista = asamblea::OrdenDelDia::entender("1. Uno\n2. Dos", nullptr);
+        CHECK(vista.size() == 2 && o.puntos()[1]["titulo"] == "Tasas", "lo que se entendería, sin cargarlo");
+    }
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);
     return g_fallas ? 1 : 0;
 }

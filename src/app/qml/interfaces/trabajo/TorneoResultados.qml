@@ -71,10 +71,14 @@ Bloque {
             property bool toco: false
             /// Ya se le preguntó si salió 0 a 0, o si de verdad terminó.
             property bool seguro: false
+            /// Ya se le preguntó si de verdad se borra el resultado.
+            property bool borrar: false
+            /// Para la tarjeta que se agrega después del partido: de qué lado.
+            property string ladoTarjeta: "local"
             readonly property bool pidePenales: abierta && d.hayQueDesempatar(p, gl.value, gv.value)
             function abrir() {
                 if (esElDelMarcador) return Studio.notify(qsTr("Este se está jugando: llevalo a la derecha, en «El partido»."), "aviso")
-                toco = false; seguro = false
+                toco = false; seguro = false; borrar = false
                 if (!cargable) return Studio.notify(qsTr("Falta saber quién juega: depende de otro partido."), "aviso")
                 gl.value = d.tantos(p, "local"); gv.value = d.tantos(p, "visitante")
                 pl.value = p.penales ? p.penales.local : 0; pv.value = p.penales ? p.penales.visitante : 0
@@ -131,7 +135,8 @@ Bloque {
                     Nombre { Layout.fillWidth: true; Layout.preferredWidth: 100; lado: "local" }
                     Text {
                         Layout.preferredWidth: 104; horizontalAlignment: Text.AlignHCenter
-                        text: fila.p.estado === "pendiente" ? qsTr("vs.") : d.tantos(fila.p, "local") + " - " + d.tantos(fila.p, "visitante")
+                        // Un suspendido con algo jugado muestra cómo quedó: lo jugado vale.
+                        text: fila.p.estado === "pendiente" && !fila.p.empezado ? qsTr("vs.") : d.tantos(fila.p, "local") + " - " + d.tantos(fila.p, "visitante")
                         color: fila.enJuego ? Theme.live : fila.p.estado === "pendiente" ? Theme.textDim : Theme.text
                         font { family: Theme.letraTitulo; pixelSize: 24; weight: Font.Bold }
                     }
@@ -162,6 +167,28 @@ Bloque {
                     SpinBox { id: pv; from: 0; to: 30; editable: true }
                     Item { Layout.fillWidth: true }
                 }
+                // Las tarjetas: se corrigen también después del partido. La planilla de la liga sale de acá.
+                Flow {
+                    visible: fila.abierta && (fila.p.estado === "final" || !!fila.p.empezado)
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Text { height: 34; verticalAlignment: Text.AlignVCenter; text: qsTr("Tarjetas:"); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+                    Repeater {
+                        model: Array.from(fila.p.tarjetas || []).filter(x => x.id)
+                        delegate: GlassButton {
+                            required property var modelData
+                            compact: true
+                            text: "✕ " + (modelData.color === "roja" ? qsTr("Roja") : modelData.color === "amarilla" ? qsTr("Amarilla") : modelData.color) + " · " + (modelData.nombre || modelData.quien || d.corto(fila.p, modelData.lado))
+                            Accessible.name: qsTr("Quitar la tarjeta de %1").arg(modelData.nombre || modelData.quien || d.nombre(fila.p, modelData.lado))
+                            onClicked: d.pedir("quitar_tarjeta", { id: fila.p.id, tarjeta: modelData.id })
+                        }
+                    }
+                    GlassButton { compact: true; text: d.corto(fila.p, fila.ladoTarjeta); Accessible.name: qsTr("De qué equipo es la tarjeta que se agrega")
+                                  onClicked: fila.ladoTarjeta = fila.ladoTarjeta === "local" ? "visitante" : "local" }
+                    TextField { id: deQuien; width: 120; maximumLength: 60; placeholderText: qsTr("Número o nombre"); Accessible.name: qsTr("Para quién es la tarjeta") }
+                    GlassButton { compact: true; text: qsTr("+ Amarilla"); onClicked: { if (d.pedir("tarjeta", { id: fila.p.id, lado: fila.ladoTarjeta, color: "amarilla", quien: deQuien.text.trim() })) deQuien.clear() } }
+                    GlassButton { compact: true; text: qsTr("+ Roja"); onClicked: { if (d.pedir("tarjeta", { id: fila.p.id, lado: fila.ladoTarjeta, color: "roja", quien: deQuien.text.trim() })) deQuien.clear() } }
+                }
                 // Cuándo se juega, o dónde quedó el video.
                 RowLayout {
                     visible: fila.abierta
@@ -185,7 +212,9 @@ Bloque {
                     GlassButton { visible: fila.p.estado === "pendiente" && !!d.actual; text: qsTr("Empieza en otra cancha")
                                   onClicked: { if (d.pedir("jugar", { id: fila.p.id, otraCancha: true })) { raiz.abierto = ""; Studio.notify(qsTr("Empezó. Llevalo desde un celular: «Partidos», y tocar ese partido."), "ok") } } }
                     GlassButton { visible: fila.enJuego; text: qsTr("Pasarlo al marcador"); onClicked: { if (d.pedir("jugar", { id: fila.p.id })) raiz.abierto = "" } }
-                    GlassButton { visible: fila.p.estado === "final"; text: qsTr("No se jugó: borrar el resultado"); onClicked: { if (d.pedir("borrar_resultado", { id: fila.p.id })) raiz.abierto = "" } }
+                    GlassButton { visible: fila.p.estado === "final"; active: fila.borrar; activeColor: Theme.live
+                                  text: fila.borrar ? qsTr("Sí, borrar el resultado") : qsTr("No se jugó: borrar el resultado")
+                                  onClicked: { if (!fila.borrar) { fila.borrar = true; return } if (d.pedir("borrar_resultado", { id: fila.p.id })) raiz.abierto = "" } }
                     Item { Layout.fillWidth: true }
                     GlassButton { text: qsTr("Cancelar"); onClicked: raiz.abierto = "" }
                     GlassButton { active: fila.toco || fila.seguro || fila.p.estado !== "pendiente"; activeColor: Theme.destacado; enabled: !fila.pidePenales || pl.value !== pv.value

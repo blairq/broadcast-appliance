@@ -224,6 +224,7 @@ QtObject {
         property var inside: ListModel {} ///< {uid, name, hand, connected, speaker, cam}: se llena con --ejecutar
         function request(uid, que) { studio.anotar("pedir:" + uid + ":" + que) }
         function speakerOnAir(uid, si) { studio.anotar("palabra:" + uid + ":" + si) }
+        function kick(uid) { studio.anotar("sacar:" + uid) }
         property var waiting: ListModel {
             ListElement { uid: "w1"; name: "Lucía"; connected: true }
         }

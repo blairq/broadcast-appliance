@@ -91,6 +91,8 @@
       ver && h("a.boton", { href: ver }, t("Ver su momento")), otro);
     if (e.estado === "terminado") return h("div.turno", quien, otro);
     if (e.estado === "proximo" || !d.van) return h("div.turno", quien, h("p", t("Cuando empiece la entrega, acá vas a ver cuánto falta.")), e.estado !== "proximo" && botonSonido(), otro);
+    // Sin lugar en la fila (no se lo nombró y no se sabe cuándo): ni «próximo» ni campana. No se dice por qué.
+    if (!(p.faltan > 0)) return h("div.turno", quien, h("p", t("Todavía no se lo nombró.")), otro);
     return h("div.turno" + (p.faltan <= 3 ? ".cerca" : ""), quien,
       h("p.grande", p.faltan === 1 ? t("Es el próximo nombre") : t("Falta %n nombre", { n: p.faltan })),
       p.faltan > 1 && h("p.minutos", espera(d, p)), botonSonido(), otro);
@@ -101,7 +103,7 @@
     titulo = titulo || document.title;
     const p = personas(d).find((x) => x.id === elegido);
     const vivo = (e.estado === "en_vivo" || e.estado === "pausa") && p;
-    const paso = !vivo ? "" : d.actual === p.id ? "ahora" : p.estado !== "llamado" && d.van && p.faltan <= 3 ? "cerca" : "";
+    const paso = !vivo ? "" : d.actual === p.id ? "ahora" : p.estado !== "llamado" && d.van && p.faltan > 0 && p.faltan <= 3 ? "cerca" : "";
     document.title = paso === "ahora" ? t("¡Es ahora!") : paso === "cerca" ? t("Falta muy poco") : titulo;
     if (paso && paso !== avisado) campana();
     avisado = paso;

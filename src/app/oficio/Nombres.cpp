@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <map>
+#include <random>
 #include <set>
 #include <sstream>
 
@@ -257,15 +258,33 @@ json* grupoDe(json& d, const std::string& id) {
     return nullptr;
 }
 bool seLlaman(const json& g) { return txt(g, "clase") != "autoridades"; }
-/// A quien hay que cuidar de la cámara: no dio permiso, o no se sabe y la escuela eligió contarlo como que no.
-bool sinPermiso(const json& d, const json& p) {
-    return txt(p, "imagen") == "no" || (txt(p, "imagen").empty() && txt(d["opciones"], "sinDato") == "no");
+/// No hay dato y nadie eligió cómo contarlo. Decir que autorizaron vale para quienes ya estaban (`autorizo`): los que
+/// se suman después vuelven a preguntar.
+bool porElegir(const json& d, const json& p) {
+    return txt(p, "imagen").empty() && txt(d["opciones"], "sinDato") != "no" && !si(p, "autorizo");
 }
+/// A quien hay que cuidar de la cámara: no dio permiso o, si no se sabe, nadie dijo que lo haya dado. Suelen ser menores.
+bool sinPermiso(const json& d, const json& p) {
+    return txt(p, "imagen") == "no" || (txt(p, "imagen").empty() && !(si(p, "autorizo") && txt(d["opciones"], "sinDato") != "no"));
+}
+
+/// Lo que identifica a cada uno en la página y en el enlace de su familia: no se adivina cambiando un número.
+std::string clavePublica() {
+    static std::random_device azar;
+    static const char kLetras[] = "abcdefghijkmnpqrstuvwxyz23456789";
+    std::string s;
+    for (int i = 0; i < 10; ++i)
+        s += kLetras[azar() % (sizeof kLetras - 1)];
+    return s;
+}
+/// La de quien la tiene; las listas de antes no la traían y se les pone la primera vez que se toca algo.
+std::string publicoDe(const json& p) { return txt(p, "clave").empty() ? txt(p, "id") : txt(p, "clave"); }
 
 json persona(json& d, const Leido& l) {
     const std::int64_t n = num(d, "proximo", 1);
     d["proximo"] = n + 1;
     return {{"id", "p" + std::to_string(n)},
+            {"clave", clavePublica()},
             {"nombre", l.nombre},
             {"apellido", l.apellido},
             {"mencion", l.mencion},
@@ -306,22 +325,19 @@ std::vector<const json*> fila(const json& d) {
                 out.push_back(&p);
     return out;
 }
-/// Los que faltan, en el orden en que les toca: quien llegó tarde y sube ahora, desde el último que se
-/// llamó para adelante, y después los que quedaron atrás.
+/// Los que faltan, en el orden en que les toca: quien llegó tarde y sube ahora, después los demás en el orden de la
+/// lista, y al final quienes llegaron tarde y pasan al final. Es el orden de la lista y nada más: mover a alguien que
+/// ya pasó no cambia quién sigue, y subir a uno que espera nunca lo manda detrás de los otros.
 std::vector<const json*> pendientes(const json& d) {
     const auto f = fila(d);
-    const std::string desde = txt(d, "desde");
-    std::size_t i = 0;
-    for (std::size_t k = 0; k < f.size(); ++k)
-        if (txt(*f[k], "id") == desde) i = k + 1;
     std::vector<const json*> out;
     for (const json* p : f)
         if (txt(*p, "estado") == "pendiente" && num(*p, "turno") > 0) out.push_back(p);
     std::stable_sort(out.begin(), out.end(),
                      [](const json* x, const json* y) { return num(*x, "turno") < num(*y, "turno"); });
-    for (std::size_t k = 0; k < f.size(); ++k)
-        if (const json* p = f[(i + k) % f.size()]; txt(*p, "estado") == "pendiente" && num(*p, "turno") == 0)
-            out.push_back(p);
+    for (const bool alFinal : {false, true})
+        for (const json* p : f)
+            if (txt(*p, "estado") == "pendiente" && num(*p, "turno") == 0 && si(*p, "alFinal") == alFinal) out.push_back(p);
     return out;
 }
 
@@ -329,6 +345,11 @@ std::vector<const json*> pendientes(const json& d) {
 void sacar(json& d, const Momento& m) {
     if (const Lugar x = buscar(d, txt(d, "actual")); x && seLlaman(*x.grupo)) {
         json& p = x.persona();
+        // Se saca el nombre, pero quien no tiene permiso sigue en la tarima: el plano general lo sostiene hasta que baje.
+        if (sinPermiso(d, p) && m.ahoraMs > 0) {
+            d["cuidarHasta"] = std::max(num(d, "cuidarHasta"), m.ahoraMs + num(d["opciones"], "esperaSeg", 10) * 1000);
+            d["cuidando"] = p["id"];
+        }
         if (num(p, "sacadoSeg", -1) < 0 && num(p, "grabaSeg", -1) >= 0 && m.grabaDesdeMs > 0 &&
             m.grabaArchivo == txt(p, "grabaArchivo"))
             p["sacadoSeg"] = (m.ahoraMs - m.grabaDesdeMs) / 1000;
@@ -347,12 +368,16 @@ void llamar(json& d, const Lugar& l, const Momento& m) {
             (txt(d, "actual") == txt(d, "ultimo") || m.ahoraMs - num(d, "sacadoMs") < espera))
             d["cuidarHasta"] = m.ahoraMs + espera;
         if (txt(d, "actual") != txt(p, "id")) sacar(d, m);
+        d["ultimoNuevo"] = txt(p, "estado") != "llamado";
+        if (sinPermiso(d, p)) d["cuidando"] = p["id"];
         // Volver a mostrar a alguien no le cambia el minuto: el del video es el primero.
         if (txt(p, "estado") != "llamado") {
             p["llamadoMs"] = m.ahoraMs;
             p["grabaSeg"] = m.grabaDesdeMs > 0 ? (m.ahoraMs - m.grabaDesdeMs) / 1000 : -1;
             p["vivoSeg"] = m.transmiteDesdeMs > 0 ? (m.ahoraMs - m.transmiteDesdeMs) / 1000 : -1;
             p["grabaArchivo"] = m.grabaDesdeMs > 0 ? m.grabaArchivo : "";
+            // De qué salida en vivo es su segundo: si se corta y se vuelve a salir, es otro video.
+            p["vivoDesdeMs"] = m.transmiteDesdeMs > 0 ? m.transmiteDesdeMs : 0;
         }
         p["estado"] = "llamado";
         d["ultimo"] = p["id"];
@@ -379,12 +404,13 @@ void sinLlamar(json& p) {
     p["llamadoMs"] = 0;
     p["grabaSeg"] = p["vivoSeg"] = p["sacadoSeg"] = -1;
     p["grabaArchivo"] = "";
+    p.erase("vivoDesdeMs");
     p.erase("separado");
     p.erase("pie");
 }
 /// Lo que un ensayo guarda y devuelve de cada persona.
-constexpr const char* kDelEnsayo[] = {"estado",    "llamadoMs", "grabaSeg", "vivoSeg",
-                                      "sacadoSeg", "turno",     "grabaArchivo", "separado", "pie"};
+constexpr const char* kDelEnsayo[] = {"estado", "llamadoMs",    "grabaSeg", "vivoSeg", "sacadoSeg",  "turno",
+                                      "grabaArchivo", "separado", "pie", "alFinal", "vivoDesdeMs"};
 /// La lista vuelve al orden y a los cursos de `orden` ([[curso, [personas]]]). Quien no figura queda donde está.
 void volverAlOrden(json& d, const json& orden) {
     std::map<std::string, json> gente, grupos;
@@ -462,14 +488,41 @@ json* grupoParaPegar(json& d, const json& a) {
     return &nuevoGrupo(d, titulo, txt(a, "clase"));
 }
 
-json pegar(json& d, const json& a, std::string& error) {
-    std::string columnas = txt(a, "columnas");
-    const auto leidos = leer(txt(a, "texto"), &columnas);
+/// Cuántas letras hay que cambiar para pasar de una a otra («Sosa» y «Soza»: 1).
+std::size_t distancia(const Letras& x, const Letras& y) {
+    std::vector<std::size_t> antes(y.size() + 1), ahora(y.size() + 1);
+    for (std::size_t j = 0; j <= y.size(); ++j)
+        antes[j] = j;
+    for (std::size_t i = 1; i <= x.size(); ++i) {
+        ahora[0] = i;
+        for (std::size_t j = 1; j <= y.size(); ++j)
+            ahora[j] = std::min({antes[j] + 1, ahora[j - 1] + 1, antes[j - 1] + (x[i - 1] == y[j - 1] ? 0 : 1)});
+        std::swap(antes, ahora);
+    }
+    return antes[y.size()];
+}
+/// Otra escritura de la misma persona: una o dos letras distintas, según lo largo del nombre.
+bool parecidos(const std::string& a, const std::string& b) {
+    const Letras x = aLetras(clave(a)), y = aLetras(clave(b));
+    const std::size_t n = std::min(x.size(), y.size());
+    if (n < 5 || x == y) return false;
+    return distancia(x, y) <= (n <= 9 ? 1u : 2u);
+}
+
+/// Pone la lista al día. `bloqueo`: lo que hay que resolver antes de usarla (con «comparar» se muestra, con «pegar»
+/// no deja seguir); `error`: no hay nada que mostrar.
+json pegar(json& d, const json& a, std::string& error, std::string& bloqueo) {
+    using ba::i18n::llenar;
+    Lectura lec;
+    lec.como = txt(a, "columnas");
+    lec.imagen = txt(a, "columnaImagen");
+    lec.nombre = txt(a, "columnaNombre");
+    const auto leidos = leer(txt(a, "texto"), lec);
     json cambios = {{"nuevos", json::array()},
                     {"faltan", json::array()},
                     {"cambian", json::array()},
                     {"muestra", json::array()},
-                    {"columnas", columnas},
+                    {"columnas", lec.como},
                     {"total", leidos.size()}};
     for (std::size_t i = 0; i < leidos.size() && i < 3; ++i)
         cambios["muestra"].push_back({{"nombre", leidos[i].nombre},
@@ -478,10 +531,39 @@ json pegar(json& d, const json& a, std::string& error) {
                                       {"pronunciacion", leidos[i].pronunciacion},
                                       {"frase", leidos[i].frase},
                                       {"imagen", leidos[i].imagen}});
+    // El permiso de todos, contado: la muestra son tres y el que importa puede estar en el renglón cuarenta.
+    {
+        int si_ = 0, no = 0, sinDato = 0;
+        for (const Leido& l : leidos)
+            (l.imagen == "si" ? si_ : l.imagen == "no" ? no : sinDato)++;
+        json dudas = json::array();
+        for (const std::string& x : lec.dudas)
+            if (dudas.size() < 8 && std::find(dudas.begin(), dudas.end(), json(x)) == dudas.end()) dudas.push_back(x);
+        cambios["imagen"] = {{"si", si_},
+                             {"no", no},
+                             {"sinDato", sinDato},
+                             {"columna", lec.imagenUsada},
+                             {"columnas", lec.imagenes},
+                             {"dudas", dudas},
+                             {"cuantasDudas", lec.dudas.size()}};
+    }
+    if (lec.sinNombre) {
+        cambios["sinNombre"] = true;
+        cambios["titulos"] = lec.titulos;
+        bloqueo = traducir("oficio", "La planilla trae títulos, pero ninguno dice cuál es el nombre. Elegí la columna que lo trae.");
+        return cambios;
+    }
     if (leidos.empty()) {
         error =
             traducir("oficio", "No encontré nombres. Pegá uno por renglón, o las columnas de la planilla.");
         return cambios;
+    }
+    if (lec.imagenes.size() > 1 && lec.imagenUsada.empty()) {
+        cambios["elegirImagen"] = lec.imagenes;
+        std::string cuales;
+        for (const std::string& t : lec.imagenes)
+            cuales += (cuales.empty() ? "«" : ", «") + t + "»";
+        bloqueo = llenar(traducir("oficio", "Más de una columna puede ser el permiso de imagen: %1. Elegí cuál es."), {cuales});
     }
     // Cada lista con su grupo, en el orden en que aparecen.
     std::vector<std::pair<std::string, std::vector<Leido>>> listas; // id del grupo → sus nombres
@@ -506,37 +588,129 @@ json pegar(json& d, const json& a, std::string& error) {
                 habia.push_back({id, p});
             ps = json::array();
         }
-    const auto tomar = [&](const std::string& id, const auto& coincide) {
-        auto it = std::find_if(habia.begin(), habia.end(),
-                               [&](const Habia& h) { return h.grupo == id && coincide(h.persona); });
-        if (it == habia.end())
-            it =
-                std::find_if(habia.begin(), habia.end(), [&](const Habia& h) { return coincide(h.persona); });
-        json p;
-        if (it != habia.end()) {
-            p = it->persona;
-            habia.erase(it);
-        }
-        return p;
-    };
-    // Primero los que están escritos igual, para que nadie se quede con lo de un tocayo.
+    // Quién es quién. Nunca por el orden: dos tocayas que cambian de lugar no se cambian el permiso.
     std::map<const Leido*, json> estaban;
+    std::map<const Leido*, std::string> grupoDeLeido;
+    std::vector<const Leido*> todos;
     for (const auto& [id, ls] : listas)
         for (const Leido& l : ls)
-            estaban[&l] = tomar(id, [&](const json& p) { return txt(p, "nombre") == l.nombre; });
+            todos.push_back(&l), grupoDeLeido[&l] = id;
+    const auto libre = [&](const Leido* l) { return !estaban.count(l); };
+    const auto tomar = [&](const Leido* l, std::size_t i) {
+        estaban[l] = habia[i].persona;
+        habia.erase(habia.begin() + static_cast<std::ptrdiff_t>(i));
+    };
+    // Lo de una persona que importa si se cruza con otra.
+    const auto suyo = [](const json& p) {
+        json x = json::object();
+        for (const char* k : {"imagen", "nota", "pronunciacion", "frase", "foto", "mencion", "estado", "documento"})
+            x[k] = txt(p, k);
+        return x;
+    };
+    json tocayos = json::array();
+    // Empareja por una clave: los que la comparten en el mismo grupo (o, si no hay, en otro: cambió de curso).
+    const auto emparejar = [&](const auto& claveDe, const auto& claveDePersona) {
+        std::vector<const Leido*> pendientes;
+        for (const Leido* l : todos)
+            if (libre(l) && !claveDe(*l).empty()) pendientes.push_back(l);
+        std::set<const Leido*> hechos;
+        for (const Leido* l : pendientes) {
+            if (hechos.count(l)) continue;
+            const std::string k = claveDe(*l), g = grupoDeLeido[l];
+            std::vector<const Leido*> iguales;
+            for (const Leido* x : pendientes)
+                if (!hechos.count(x) && grupoDeLeido[x] == g && claveDe(*x) == k) iguales.push_back(x);
+            for (const Leido* x : iguales)
+                hechos.insert(x);
+            std::vector<std::size_t> cand;
+            for (std::size_t i = 0; i < habia.size(); ++i)
+                if (habia[i].grupo == g && claveDePersona(habia[i].persona) == k) cand.push_back(i);
+            if (cand.empty())
+                for (std::size_t i = 0; i < habia.size(); ++i)
+                    if (claveDePersona(habia[i].persona) == k) cand.push_back(i);
+            if (cand.empty()) continue;
+            if (cand.size() == 1 && iguales.size() == 1) {
+                tomar(iguales[0], cand[0]);
+                continue;
+            }
+            // Tocayos: la mención los distingue.
+            std::vector<const Leido*> quedan;
+            for (const Leido* x : iguales) {
+                std::size_t justo = std::string::npos, n = 0;
+                for (const std::size_t i : cand)
+                    if (!x->mencion.empty() && clave(txt(habia[i].persona, "mencion")) == clave(x->mencion)) justo = i, ++n;
+                if (n == 1) {
+                    tomar(x, justo);
+                    for (std::size_t& i : cand)
+                        if (i > justo) --i;
+                    cand.erase(std::find(cand.begin(), cand.end(), justo));
+                } else {
+                    quedan.push_back(x);
+                }
+            }
+            if (quedan.empty() || cand.empty()) continue;
+            // Si no hay nada suyo que los distinga, da lo mismo cuál es cuál.
+            const bool igual = std::all_of(cand.begin(), cand.end(), [&](std::size_t i) { return suyo(habia[i].persona) == suyo(habia[cand[0]].persona); });
+            if (igual && cand.size() >= quedan.size()) {
+                for (std::size_t n = 0; n < quedan.size() && !cand.empty(); ++n) {
+                    tomar(quedan[n], cand[0]);
+                    cand.erase(cand.begin());
+                    for (std::size_t& i : cand)
+                        --i;
+                }
+                continue;
+            }
+            tocayos.push_back(quedan[0]->nombre);
+            for (const Leido* x : quedan)
+                estaban[x] = nullptr; // no se adivina: ni el de uno ni el de otro
+        }
+    };
+    // Primero el documento, si la planilla lo trae; después lo escrito igual; después las mismas palabras en otro orden.
+    const auto documento = [](const std::string& x) { return x.empty() ? std::string() : "#" + clave(x); };
+    emparejar([&](const Leido& l) { return documento(l.documento); }, [&](const json& p) { return documento(txt(p, "documento")); });
+    emparejar([](const Leido& l) { return l.nombre; }, [](const json& p) { return txt(p, "nombre"); });
+    emparejar([](const Leido& l) { return claveSinOrden(l.nombre); }, [](const json& p) { return claveSinOrden(txt(p, "nombre")); });
+    // Lo que quedó sin pareja: otra escritura de alguien del mismo grupo («Sosa» y «Soza») es la misma persona,
+    // salvo que quien mira diga que no.
+    std::set<std::string> distintos;
+    if (a.contains("distintos") && a["distintos"].is_array())
+        for (const json& x : a["distintos"])
+            if (x.is_string()) distintos.insert(x.get<std::string>());
+    std::map<const Leido*, std::size_t> deOtraForma;
+    for (bool cambio = true; cambio;) {
+        cambio = false;
+        for (const Leido* l : todos) {
+            if (!libre(l)) continue;
+            std::vector<std::size_t> cand;
+            for (std::size_t i = 0; i < habia.size(); ++i)
+                if (habia[i].grupo == grupoDeLeido[l] && !distintos.count(txt(habia[i].persona, "id")) &&
+                    parecidos(l->nombre, txt(habia[i].persona, "nombre")))
+                    cand.push_back(i);
+            if (cand.size() != 1) continue;
+            // Y del otro lado, nadie más que se le parezca.
+            const std::string viejo = txt(habia[cand[0]].persona, "nombre");
+            const auto otros = std::count_if(todos.begin(), todos.end(), [&](const Leido* x) {
+                return libre(x) && grupoDeLeido[x] == grupoDeLeido[l] && parecidos(x->nombre, viejo);
+            });
+            if (otros != 1) continue;
+            tomar(l, cand[0]);
+            deOtraForma[l] = 1;
+            cambio = true;
+        }
+    }
     for (const auto& [id, ls] : listas)
         for (const Leido& l : ls) {
-            json p = estaban[&l];
-            if (p.is_null()) {
-                const std::string k = claveSinOrden(l.nombre);
-                p = tomar(id, [&](const json& x) { return claveSinOrden(txt(x, "nombre")) == k; });
-            }
+            json p = estaban.count(&l) ? estaban[&l] : json(nullptr);
             if (p.is_null()) {
                 p = persona(d, l);
                 cambios["nuevos"].push_back(l.nombre);
             } else if (txt(p, "nombre") != l.nombre) {
-                cambios["cambian"].push_back(
-                    {{"de", txt(p, "nombre")}, {"a", l.nombre}, {"revisado", si(p, "revisado")}});
+                cambios["cambian"].push_back({{"de", txt(p, "nombre")},
+                                              {"a", l.nombre},
+                                              {"revisado", si(p, "revisado")},
+                                              {"id", p["id"]},
+                                              {"parecido", deOtraForma.count(&l) > 0},
+                                              {"imagen", txt(p, "imagen")}});
                 p["nombre"] = l.nombre;
                 p["revisado"] = false; // otra escritura: hay que volver a leerla
             }
@@ -545,14 +719,34 @@ json pegar(json& d, const json& a, std::string& error) {
             if (!l.pronunciacion.empty()) p["pronunciacion"] = l.pronunciacion;
             if (!l.frase.empty()) p["frase"] = l.frase;
             if (!l.imagen.empty()) p["imagen"] = l.imagen;
+            if (!l.documento.empty()) p["documento"] = l.documento;
             (*grupoDe(d, id))["personas"].push_back(p);
         }
+    json salenSinPermiso = json::array();
     for (const Habia& h : habia) {
         // A quien ya se nombró no lo borra una planilla: su minuto está en el video.
-        if (txt(h.persona, "estado") == "llamado")
+        if (txt(h.persona, "estado") == "llamado") {
             (*grupoDe(d, h.grupo))["personas"].push_back(h.persona);
-        else
-            cambios["faltan"].push_back(txt(h.persona, "nombre"));
+            continue;
+        }
+        cambios["faltan"].push_back(txt(h.persona, "nombre"));
+        if (txt(h.persona, "imagen") == "no") salenSinPermiso.push_back(txt(h.persona, "nombre"));
+    }
+    cambios["salenSinPermiso"] = salenSinPermiso;
+    cambios["tocayos"] = tocayos;
+    if (!tocayos.empty() && bloqueo.empty())
+        bloqueo = llenar(traducir("oficio", "Hay dos «%1» en el mismo grupo y la lista nueva no dice cuál es cuál, y no tienen "
+                                            "lo mismo anotado (permiso, nota, pronunciación). Sumá una columna con la mención o el "
+                                            "documento, o cambialos a mano en la lista."),
+                         {tocayos[0].get<std::string>()});
+    if (!salenSinPermiso.empty() && !si(a, "aunqueSalgan") && bloqueo.empty()) {
+        std::string quienes;
+        for (const json& n : salenSinPermiso)
+            quienes += (quienes.empty() ? "" : ", ") + n.get<std::string>();
+        bloqueo = llenar(traducir("oficio", "Sin permiso de imagen y no está en la lista nueva: %1. Si es la misma persona escrita "
+                                            "de otra forma, corregí el nombre antes de pegar; si ya no va, confirmalo."),
+                         {quienes});
+        cambios["confirmarSalen"] = true;
     }
     return cambios;
 }
@@ -585,10 +779,21 @@ std::vector<std::string> casar(const std::vector<std::string>& nombres, const st
         if (gente[g].size() > 1 && esta(gente[g], fotos[f])) return 2;
         return fotos[f].size() > 1 && esta(fotos[f], gente[g]) ? 1 : 0;
     };
+    // Una foto que nombra a dos personas de la lista («Malena Sosa y Juan Pérez.jpg») no es de ninguna: va a dudosas.
+    // «Ana Paz» dentro de «Ana Paz Rey» es la misma persona, no dos.
+    std::vector<bool> deDos(fotos.size());
+    for (std::size_t f = 0; f < fotos.size(); ++f) {
+        std::vector<std::size_t> estan;
+        for (std::size_t g = 0; g < gente.size(); ++g)
+            if (gente[g].size() > 1 && esta(gente[g], fotos[f])) estan.push_back(g);
+        for (const std::size_t x : estan)
+            for (const std::size_t y : estan)
+                if (gente[x] != gente[y] && !esta(gente[x], gente[y]) && !esta(gente[y], gente[x])) deDos[f] = true;
+    }
     std::vector<int> deGente(gente.size()), deFoto(fotos.size());
     for (std::size_t g = 0; g < gente.size(); ++g)
         for (std::size_t f = 0; f < fotos.size(); ++f) {
-            const int x = parecido(g, f);
+            const int x = deDos[f] ? 0 : parecido(g, f);
             deGente[g] = std::max(deGente[g], x);
             deFoto[f] = std::max(deFoto[f], x);
         }
@@ -596,14 +801,14 @@ std::vector<std::string> casar(const std::vector<std::string>& nombres, const st
     std::vector<int> cuantos(fotos.size());
     for (std::size_t g = 0; g < gente.size(); ++g)
         for (std::size_t f = 0; f < fotos.size(); ++f)
-            if (const int x = parecido(g, f); x > 0 && x == deGente[g] && x == deFoto[f])
+            if (const int x = deDos[f] ? 0 : parecido(g, f); x > 0 && x == deGente[g] && x == deFoto[f])
                 suyas[g].push_back(f), ++cuantos[f];
     std::vector<std::string> r(gente.size());
     std::vector<bool> usada(fotos.size());
     for (std::size_t g = 0; g < gente.size(); ++g)
         if (suyas[g].size() == 1 && cuantos[suyas[g][0]] == 1) r[g] = archivos[suyas[g][0]], usada[suyas[g][0]] = true;
     for (std::size_t f = 0; f < fotos.size(); ++f)
-        if (deFoto[f] > 0 && !usada[f]) dudosas.push_back(archivos[f]);
+        if ((deFoto[f] > 0 || deDos[f]) && !usada[f]) dudosas.push_back(archivos[f]);
     return r;
 }
 
@@ -671,16 +876,39 @@ std::string hms(std::int64_t s) {
                   static_cast<long long>(s / 60 % 60), static_cast<long long>(s % 60));
     return b;
 }
-/// En qué segundo del video publicado está esa persona (-1 = no se sabe).
-std::int64_t segEnVideo(const json& d, const json& p) {
-    const std::int64_t base = num(p, "vivoSeg", -1) >= 0 ? num(p, "vivoSeg") : num(p, "grabaSeg", -1);
-    if (base < 0 || txt(p, "estado") != "llamado") return -1;
+/// De qué video es el minuto de esa persona: «v…» una salida en vivo, «g…» un archivo de la grabación; "" ninguno.
+std::string fuenteDe(const json& p, bool vivo) {
+    if (vivo) return num(p, "vivoSeg", -1) >= 0 ? "v" + std::to_string(num(p, "vivoDesdeMs")) : std::string();
+    return num(p, "grabaSeg", -1) >= 0 ? "g" + txt(p, "grabaArchivo") : std::string();
+}
+/// El video publicado: el que eligió quien corrigió un minuto o, si no, la salida en vivo (o el archivo) donde se nombró
+/// a más gente. Quien quedó en otro no está en ese video.
+std::string fuentePublicada(const json& d) {
+    const std::string elegida = txt(d["video"], "fuente");
+    if (!elegida.empty()) return elegida;
+    bool vivo = false;
+    for (const json& g : d["grupos"])
+        for (const json& p : g["personas"])
+            vivo = vivo || (txt(p, "estado") == "llamado" && num(p, "vivoSeg", -1) >= 0);
+    std::map<std::string, int> cuantos;
+    std::string mejor;
+    for (const json& g : d["grupos"])
+        for (const json& p : g["personas"])
+            if (const std::string f = fuenteDe(p, vivo); txt(p, "estado") == "llamado" && !f.empty())
+                if (++cuantos[f] > cuantos[mejor] || mejor.empty()) mejor = f;
+    return mejor;
+}
+/// En qué segundo del video publicado está esa persona (-1 = no se sabe, o no está en ese video).
+std::int64_t segEnVideo(const json& d, const json& p, const std::string& fuente) {
+    if (txt(p, "estado") != "llamado" || fuente.empty() || fuenteDe(p, fuente[0] == 'v') != fuente) return -1;
+    const std::int64_t base = fuente[0] == 'v' ? num(p, "vivoSeg", -1) : num(p, "grabaSeg", -1);
+    if (base < 0) return -1;
     return std::max<std::int64_t>(0, base + num(d["video"], "corre") + num(d["video"], "ajuste") -
                                          num(d["opciones"], "antesSeg", 8));
 }
-std::string enlace(const json& d, const json& p) {
+std::string enlace(const json& d, const json& p, const std::string& fuente) {
     const std::string url = txt(d["video"], "url");
-    const std::int64_t s = segEnVideo(d, p);
+    const std::int64_t s = segEnVideo(d, p, fuente);
     if (url.empty() || s < 0) return {};
     if (url.find("youtu") == std::string::npos) return url;
     return url + (url.find('?') == std::string::npos ? "?t=" : "&t=") + std::to_string(s) + "s";
@@ -751,7 +979,9 @@ std::vector<Aviso> avisosDe(const std::string& nombre) {
 
 namespace {
 
-/// Qué trae una columna, por su título. "" = ninguno conocido.
+/// Qué trae una columna, por su título. "" = ninguno conocido. «completo?»: un título que habla del alumno sin decir
+/// cómo («Alumno/a», «Apellido y Nombre del alumno»): vale si no hay otro mejor. «imagen-»: el permiso dicho al revés
+/// («No autoriza imagen», «Sin permiso de imagen»): una cruz ahí es un no.
 std::string columnaDe(const std::string& titulo) {
     const std::string k = clave(titulo);
     const auto es = [&](std::initializer_list<const char*> v) {
@@ -760,28 +990,112 @@ std::string columnaDe(const std::string& titulo) {
     const auto tiene = [&](std::initializer_list<const char*> v) {
         return std::any_of(v.begin(), v.end(), [&](const char* x) { return k.find(x) != std::string::npos; });
     };
+    if (k.empty()) return {};
     if (es({"apellido", "apellidos", "surname", "last name", "family name"})) return "apellido";
     if (es({"nombre", "nombres", "name", "first name", "given name"})) return "nombre";
-    if (es({"apellido y nombre", "apellidos y nombres", "nombre y apellido", "nombre completo", "full name",
-            "alumno", "egresado", "student", "graduate"}))
+    if (es({"apellido y nombre", "apellidos y nombres", "nombre y apellido", "nombres y apellidos", "nombre completo",
+            "full name", "alumno", "alumna", "alumno a", "egresado", "egresada", "egresado a", "estudiante", "student",
+            "graduate"}))
         return "completo";
     if (es({"mencion", "distincion", "cargo", "honors", "honours", "award", "title", "role"})) return "mencion";
-    if (es({"pronunciacion", "se dice", "como se dice", "pronunciation"})) return "pronunciacion";
+    if (es({"pronunciacion", "se dice", "como se dice", "pronunciation", "how to say it"})) return "pronunciacion";
     if (es({"frase", "dedicatoria", "mensaje", "agradecimiento", "quote", "message", "dedication"})) return "frase";
     if (es({"curso", "division", "grupo", "carrera", "seccion", "group", "class", "course", "program"}))
         return "grupo";
-    if (k.size() < 60 && tiene({"imagen", "autoriza", "consent", "image permission", "photo", "media release"}))
-        return "imagen";
+    if (es({"dni", "documento", "legajo", "matricula", "cuil", "cuit", "id", "student id", "id number"}) ||
+        tiene({"documento", "dni ", "legajo"}))
+        return "documento";
+    // El permiso de imagen: tiene que hablar de imagen. «Autoriza a retirarse solo» no es esto.
+    const bool habla =
+        tiene({"imagen", "image", "filma", "filmac", "video", "media release"}) ||
+        (tiene({"foto", "photo"}) && tiene({"autoriz", "permis", "consent", "publica", "uso", "allow"})) ||
+        es({"autoriza", "autorizacion", "autorizo", "permiso", "consentimiento", "consent", "permission"});
+    if (k.size() < 60 && habla) {
+        const bool alReves = k.rfind("no ", 0) == 0 ||
+                             tiene({"no autoriz", "sin permiso", "sin autoriz", "no permite", "no consient", "no consent",
+                                    "niega", "deneg", "rechaz", "no se puede", "do not", "dont", "opt out", "no publicar",
+                                    "no filmar", "no fotograf", "sin imagen", "not allowed", "no image", "no photo"});
+        return alReves ? "imagen-" : "imagen";
+    }
+    if (tiene({"nombre", "alumn", "estudiante", "egresad", "name", "student", "graduate"})) return "completo?";
     return {};
 }
-/// «Sí», «no autoriza», «x»… → si | no | "" (no dice).
-std::string siONo(const std::string& celda) {
+/// «Sí», «no autoriza», «x»… → si | no | "" (no dice). `alReves`: la columna dice «No autoriza»: marcarla es un no.
+/// `entendida` queda en false si la celda dice algo y no se sabe qué: se lista para que alguien la lea.
+std::string siONo(const std::string& celda, bool alReves = false, bool* entendida = nullptr) {
+    if (entendida) *entendida = true;
+    const auto con = [&](std::initializer_list<const char*> v) {
+        return std::any_of(v.begin(), v.end(), [&](const char* x) { return celda.find(x) != std::string::npos; });
+    };
     const std::string k = clave(celda);
-    if (k.empty()) return {};
-    if (k == "n" || k == "0" || k == "false" || k == "falso" || k.rfind("no", 0) == 0) return "no";
-    for (const char* x : {"si", "s", "yes", "y", "x", "1", "true", "ok", "verdadero", "autoriza", "autorizado"})
-        if (k == x || k.rfind(std::string(x) + " ", 0) == 0) return "si";
+    const auto tiene = [&](std::initializer_list<const char*> v) {
+        return std::any_of(v.begin(), v.end(), [&](const char* x) { return (" " + k + " ").find(x) != std::string::npos; });
+    };
+    const auto empieza = [&](std::initializer_list<const char*> v) {
+        return std::any_of(v.begin(), v.end(), [&](const char* x) { return k == x || k.rfind(std::string(x) + " ", 0) == 0; });
+    };
+    bool no = con({"\xE2\x9C\x97", "\xE2\x9C\x98", "\xC3\x97", "\xE2\x9D\x8C"}); // ✗ ✘ × ❌
+    bool si_ = con({"\xE2\x9C\x93", "\xE2\x9C\x94", "\xE2\x98\x91", "\xE2\x9C\x85"}); // ✓ ✔ ☑ ✅
+    if (k.empty() && !no && !si_) {
+        if (!prolijo(celda).empty() && entendida) *entendida = false; // un signo solo, como «?» o «-»
+        return {};
+    }
+    no = no || k == "n" || k == "0" || k == "false" || k == "falso" || k.rfind("no", 0) == 0 ||
+         tiene({"rechaz", "deneg", "negativ", "niega", "sin permiso", "sin autoriz", " not ", "declin", "refus", "denied"});
+    si_ = si_ || empieza({"si", "s", "yes", "y", "x", "1", "true", "ok", "verdadero", "autoriza", "autorizado", "autorizada",
+                          "autorizo", "acepta", "aceptado", "aceptada", "firmado", "firmada", "firmo", "allowed", "granted"});
+    // «Sí, pero no de cerca»: lo que pone una condición se cuida como un no.
+    if (si_ && !no && tiene({" pero ", " excepto ", " salvo ", " solo ", " except ", " but ", " only "})) no = true;
+    if (si_ && no) si_ = false;
+    if (!si_ && !no) {
+        if (entendida) *entendida = false;
+        return {};
+    }
+    if (!alReves) return si_ ? "si" : "no";
+    // Al revés, una marca es un no; un «no» en «No autoriza» es una doble negación: que lo lea una persona.
+    if (si_) return "no";
+    if (entendida) *entendida = false;
     return {};
+}
+
+/// Los renglones de lo pegado. Una celda entre comillas puede tener renglones adentro (una frase de dos líneas en
+/// Excel): queda entera, en el renglón de su persona.
+std::vector<std::string> renglonesDe(const std::string& texto) {
+    const auto simples = [&] {
+        std::vector<std::string> out;
+        std::istringstream in(texto);
+        for (std::string r; std::getline(in, r);)
+            out.push_back(r);
+        return out;
+    };
+    std::vector<std::string> out;
+    std::string r;
+    bool comillas = false, inicio = true;
+    for (std::size_t i = 0; i < texto.size(); ++i) {
+        const char c = texto[i];
+        if (comillas) {
+            if (c == '"' && i + 1 < texto.size() && texto[i + 1] == '"') r += "\"\"", ++i;
+            else if (c == '"') comillas = false, r += c;
+            else r += c;
+            continue;
+        }
+        if (c == '"' && inicio) {
+            comillas = true;
+            inicio = false;
+            r += c;
+        } else if (c == '\n') {
+            if (!r.empty() && r.back() == '\r') r.pop_back();
+            out.push_back(r);
+            r.clear();
+            inicio = true;
+        } else {
+            r += c;
+            inicio = c == '\t' || c == ';' || c == ',';
+        }
+    }
+    if (comillas) return simples(); // unas comillas que no cierran: eran parte de un nombre
+    if (!r.empty()) out.push_back(r);
+    return out;
 }
 
 std::vector<std::string> partir(const std::string& renglon, char sep) {
@@ -789,8 +1103,11 @@ std::vector<std::string> partir(const std::string& renglon, char sep) {
     std::vector<std::string> cs;
     std::string c;
     bool comillas = false;
-    for (const char x : renglon) {
-        if (x == '"')
+    for (std::size_t i = 0; i < renglon.size(); ++i) {
+        const char x = renglon[i];
+        if (x == '"' && comillas && i + 1 < renglon.size() && renglon[i + 1] == '"')
+            c += '"', ++i;
+        else if (x == '"')
             comillas = !comillas;
         else if (x == sep && !comillas) {
             cs.push_back(prolijo(c));
@@ -874,13 +1191,18 @@ std::vector<std::string> adivinar(const std::vector<std::vector<std::string>>& f
 } // namespace
 
 std::vector<Leido> leer(const std::string& texto, std::string* como) {
+    Lectura l;
+    if (como) l.como = *como;
+    auto out = leer(texto, l);
+    if (como) *como = l.como;
+    return out;
+}
+
+std::vector<Leido> leer(const std::string& texto, Lectura& lec) {
     std::vector<Leido> out;
     std::vector<std::string> renglones;
-    {
-        std::istringstream in(texto);
-        for (std::string r; std::getline(in, r);)
-            if (!prolijo(r).empty()) renglones.push_back(r);
-    }
+    for (const std::string& r : renglonesDe(texto))
+        if (!prolijo(r).empty()) renglones.push_back(r);
     // Las comas separan columnas solo si hay dos o más en cada renglón, o si el primero son títulos:
     // «Pérez, Ana» es un nombre.
     const auto comas = [](const std::string& r) { return std::count(r.begin(), r.end(), ','); };
@@ -900,7 +1222,7 @@ std::vector<Leido> leer(const std::string& texto, std::string* como) {
     };
 
     std::vector<std::string> columnas; // qué es cada una
-    std::string supuesto = como ? *como : std::string();
+    std::string supuesto = lec.como;
     bool conTitulos = false;
     {
         std::vector<std::vector<std::string>> filas;
@@ -912,7 +1234,47 @@ std::vector<Leido> leer(const std::string& texto, std::string* como) {
             conTitulos = std::any_of(columnas.begin(), columnas.end(), [](const auto& c) { return !c.empty(); });
             if (!conTitulos) columnas = adivinar(filas, supuesto);
         }
-        if (como) *como = conTitulos || filas.empty() ? std::string() : supuesto;
+        lec.como = conTitulos || filas.empty() ? std::string() : supuesto;
+        if (conTitulos) {
+            lec.titulos = filas[0];
+            const auto esNombre = [](const std::string& q) {
+                return q == "apellido" || q == "nombre" || q == "completo";
+            };
+            // Quien mira dijo cuál trae el nombre: esa, y ninguna otra.
+            const std::string elegida = clave(lec.nombre);
+            if (!elegida.empty())
+                for (std::size_t i = 0; i < columnas.size(); ++i)
+                    if (clave(filas[0][i]) == elegida) {
+                        for (std::string& q : columnas)
+                            if (esNombre(q) || q == "completo?") q.clear();
+                        columnas[i] = "completo";
+                        break;
+                    }
+            // «Alumno/a» vale solo si no hay una columna que diga claramente el nombre.
+            const bool hayNombre = std::any_of(columnas.begin(), columnas.end(), esNombre);
+            for (std::string& q : columnas)
+                if (q == "completo?") q = hayNombre ? "" : "completo";
+            // De cada cosa, la primera columna: «Nombre del alumno» y «Nombre del padre» no se pisan.
+            std::set<std::string> vistas;
+            for (std::string& q : columnas) {
+                if (q.empty() || q.rfind("imagen", 0) == 0) continue;
+                if (!vistas.insert(q).second) q.clear();
+            }
+            lec.sinNombre = !std::any_of(columnas.begin(), columnas.end(), esNombre);
+            // El permiso: si hay dos columnas que pueden serlo, no se adivina cuál.
+            std::vector<std::size_t> permisos;
+            for (std::size_t i = 0; i < columnas.size(); ++i)
+                if (columnas[i].rfind("imagen", 0) == 0) permisos.push_back(i), lec.imagenes.push_back(filas[0][i]);
+            std::size_t vale = permisos.size() == 1 ? permisos[0] : std::string::npos;
+            for (const std::size_t i : permisos)
+                if (permisos.size() > 1 && !lec.imagen.empty() && clave(filas[0][i]) == clave(lec.imagen)) vale = i;
+            for (const std::size_t i : permisos)
+                if (i != vale) columnas[i].clear();
+            if (vale != std::string::npos) lec.imagenUsada = filas[0][vale];
+        } else {
+            for (std::size_t i = 0; i < columnas.size(); ++i)
+                if (columnas[i] == "imagen") lec.imagenUsada = "#" + std::to_string(i + 1);
+        }
     }
 
     std::string grupo;
@@ -942,8 +1304,12 @@ std::vector<Leido> leer(const std::string& texto, std::string* como) {
                     l.pronunciacion = cs[i];
                 else if (q == "frase")
                     l.frase = cs[i];
-                else if (q == "imagen")
-                    l.imagen = siONo(cs[i]);
+                else if (q == "imagen" || q == "imagen-") {
+                    bool entendida = true;
+                    l.imagen = siONo(cs[i], q == "imagen-", &entendida);
+                    if (!entendida) lec.dudas.push_back(cs[i]);
+                } else if (q == "documento")
+                    l.documento = cs[i];
                 else if (q == "grupo" && !cs[i].empty())
                     l.grupo = cs[i];
             }
@@ -973,8 +1339,10 @@ std::vector<Leido> leer(const std::string& texto, std::string* como) {
             // «6.º A:» o «# 6.º A» solo en su renglón es el título de un grupo.
             const std::string entero = prolijo(completo);
             if (!sep && (entero.back() == ':' || entero[0] == '#')) {
-                std::string t = entero[0] == '#' ? entero.substr(entero.find_first_not_of('#'))
-                                                 : entero.substr(0, entero.size() - 1);
+                // «#» o «##» solos no dicen ningún grupo: el renglón no cuenta.
+                const std::size_t desde = entero[0] == '#' ? entero.find_first_not_of('#') : 0;
+                if (desde == std::string::npos) continue;
+                std::string t = entero[0] == '#' ? entero.substr(desde) : entero.substr(0, entero.size() - 1);
                 grupo = prolijo(t);
                 continue;
             }
@@ -1065,10 +1433,30 @@ json cortes(const json& d) {
     std::stable_sort(l.begin(), l.end(), [](const Uno& x, const Uno& y) {
         return num(*x.p, "llamadoMs") < num(*y.p, "llamadoMs");
     });
-    const auto cuidado = [&](std::size_t i, std::size_t yo) {
-        return i < l.size() && sinPermiso(d, *l[i].p) &&
-               txt(*l[i].p, "grabaArchivo") == txt(*l[yo].p, "grabaArchivo");
+    // Cuándo estuvo cada uno en la tarima, en la hora de la computadora: sirve aunque la grabación se haya cortado
+    // entre uno y otro. Se cuenta a todos los nombrados, grabados o no.
+    std::vector<const json*> todos;
+    for (const json& g : d["grupos"])
+        if (seLlaman(g))
+            for (const json& p : g["personas"])
+                if (txt(p, "estado") == "llamado") todos.push_back(&p);
+    std::stable_sort(todos.begin(), todos.end(),
+                     [](const json* x, const json* y) { return num(*x, "llamadoMs") < num(*y, "llamadoMs"); });
+    struct Paso {
+        std::int64_t desde, hasta; // ms
+        std::string id;
     };
+    std::vector<Paso> sinPermisoPasos;
+    for (std::size_t k = 0; k < todos.size(); ++k) {
+        const json& p = *todos[k];
+        if (!sinPermiso(d, p)) continue;
+        const std::int64_t ini = num(p, "llamadoMs");
+        std::int64_t fin = ini + 2 * largo * 1000;
+        if (k + 1 < todos.size()) fin = std::min(fin, num(*todos[k + 1], "llamadoMs"));
+        if (const std::int64_t sac = num(p, "sacadoSeg", -1); sac >= 0 && num(p, "grabaSeg", -1) >= 0)
+            fin = std::min(fin, ini + std::max<std::int64_t>(sac - num(p, "grabaSeg"), 15) * 1000);
+        sinPermisoPasos.push_back({ini, fin, txt(p, "id")});
+    }
     json salida = json::array();
     for (std::size_t i = 0; i < l.size(); ++i) {
         const json& p = *l[i].p;
@@ -1080,10 +1468,26 @@ json cortes(const json& d) {
         if (!ultimo) hasta = std::min(hasta, num(*l[i + 1].p, "grabaSeg"));
         // Si sacaron su nombre, ahí terminó; pero el nombre a veces se saca enseguida y la persona sigue.
         if (sacado >= 0) hasta = std::min(hasta, std::max(sacado, nombrado + 15));
-        const bool tras = i > 0 && cuidado(i - 1, i), ante = cuidado(i + 1, i);
-        // Quien está al lado y no tiene permiso de imagen no puede quedar en el video de otro.
-        std::int64_t desde = tras ? nombrado + margen : nombrado - antes;
-        if (ante) hasta = std::max(hasta - margen, desde + 1);
+        std::int64_t desde = nombrado - antes;
+        // Quien no tiene permiso de imagen no puede quedar en el video de otro: ni el de al lado, ni uno que pasó
+        // rápido dos lugares antes, ni el que estaba cuando se cortó la grabación. Su paso, con el margen, se recorta.
+        bool tras = false, ante = false;
+        if (!sinPermiso(d, p)) {
+            const std::int64_t cero = num(p, "llamadoMs") - nombrado * 1000; // el segundo 0 de su archivo, en ms
+            for (const Paso& x : sinPermisoPasos) {
+                if (x.id == txt(p, "id")) continue;
+                const std::int64_t a0 = cero + desde * 1000, a1 = cero + hasta * 1000;
+                if (x.hasta + margen * 1000 <= a0 || x.desde - margen * 1000 >= a1) continue;
+                if (x.desde <= num(p, "llamadoMs")) {
+                    tras = true;
+                    desde = std::max(desde, (x.hasta - cero + 999) / 1000 + margen);
+                } else {
+                    ante = true;
+                    hasta = std::min(hasta, (x.desde - cero) / 1000 - margen);
+                }
+            }
+            if (hasta < desde) hasta = desde; // no queda nada sin esa persona: el plugin lo da por muy rápido
+        }
         const std::string grupo = txt(*l[i].g, "titulo"), nombre = txt(p, "nombre");
         std::string archivo = grupo.empty() ? nombre : grupo + " - " + nombre;
         // Dos con el mismo nombre en el mismo curso: su número en la lista los distingue.
@@ -1108,6 +1512,9 @@ json cortes(const json& d) {
         if (const auto s = p.find("separado"); s != p.end() && s->is_object() &&
                                                num(*s, "desde", -1) == c["desde"] && num(*s, "hasta", -1) == c["hasta"])
             c["hecho"] = *s;
+        // Ya hay una carpeta suya (aunque los segundos hayan cambiado): si ahora no tiene permiso, hay que borrarla.
+        if (const auto s = p.find("separado"); s != p.end() && s->is_object())
+            c["quedo"] = !txt(*s, "video").empty() || num(*s, "fotos") > 0;
         salida.push_back(c);
     }
     return salida;
@@ -1171,11 +1578,12 @@ json lamina(const json& d) {
 
 /// Lo que ve quien opera: cada persona con sus avisos, quién va y quiénes siguen.
 json delOperador(const json& d, const Momento& m) {
+    const std::string fuente = fuentePublicada(d);
     std::map<std::string, int> veces;
     for (const json& g : d["grupos"])
         for (const json& p : g["personas"])
             ++veces[claveSinOrden(txt(p, "nombre"))];
-    int van = 0, total = 0, ausentes = 0, conAviso = 0, sinRevisar = 0, sinImagen = 0, sinDato = 0;
+    int van = 0, total = 0, ausentes = 0, conAviso = 0, sinRevisar = 0, sinImagen = 0, sinDato = 0, sinElegir = 0;
     json salida = {{"grupos", json::array()},
                    {"opciones", d["opciones"]},
                    {"video", d["video"]},
@@ -1202,15 +1610,18 @@ json delOperador(const json& d, const Momento& m) {
             }
             if (veces[claveSinOrden(txt(p, "nombre"))] > 1 && seLlaman(g) && !si(p, "revisado"))
                 v["avisos"].push_back({{"tipo", "repetido"}, {"propone", ""}});
-            v["cuidar"] = sinPermiso(d, p);
-            v["seg"] = segEnVideo(d, p);
-            v["enlace"] = enlace(d, p);
+            v["porElegir"] = seLlaman(g) && porElegir(d, p);
+            // De una autoridad sin dato no se pregunta: no se la esconde.
+            v["cuidar"] = sinPermiso(d, p) && (seLlaman(g) || !porElegir(d, p));
+            v["seg"] = segEnVideo(d, p, fuente);
+            v["enlace"] = enlace(d, p, fuente);
             if (seLlaman(g)) {
                 ++total;
                 van += txt(p, "estado") == "llamado";
                 ausentes += txt(p, "estado") == "ausente";
                 sinImagen += txt(p, "imagen") == "no";
                 sinDato += txt(p, "imagen").empty();
+                sinElegir += porElegir(d, p);
             }
             conAviso += !v["avisos"].empty();
             sinRevisar += !si(p, "revisado");
@@ -1232,12 +1643,16 @@ json delOperador(const json& d, const Momento& m) {
     salida["sinRevisar"] = sinRevisar;
     salida["sinImagen"] = sinImagen;
     salida["sinDato"] = sinDato;
-    // De fábrica cuentan como autorizados: se avisa hasta que una persona lo elija.
-    salida["sinDatoPorElegir"] = sinDato > 0 && !si(d["opciones"], "sinDatoElegido");
+    // Hasta que una persona lo elija van como sin permiso, y se avisa.
+    salida["sinDatoPorElegir"] = sinElegir;
     salida["prueba"] = porId.count(txt(d, "prueba")) ? porId[txt(d, "prueba")] : json(nullptr);
     // El primer plano espera a que baje quien no tiene permiso.
-    salida["esperando"] = salida["actual"].is_object() && si(salida["actual"], "seLlama") &&
-                          m.ahoraMs < num(d, "cuidarHasta");
+    // Aunque ya no haya nombre en pantalla: quien no tiene permiso puede seguir en la tarima.
+    salida["esperando"] = m.ahoraMs < num(d, "cuidarHasta") &&
+                          (!salida["actual"].is_object() || si(salida["actual"], "seLlama"));
+    salida["cuidando"] = txt(d, "cuidando");
+    // Lo que puso quien opera con el botón de lejos: queda hasta que toque «Volver a …».
+    salida["lejosFijo"] = si(d, "lejos");
     salida["pausa"] = si(d, "pausa");
     salida["ultimaAccion"] = txt(d, "hizo");
     salida["sinGrabar"] = sinGrabar(d);
@@ -1263,6 +1678,7 @@ json delOperador(const json& d, const Momento& m) {
 /// Lo que ve la familia. Los nombres salen según `publicar` y nunca los de quien no dio permiso de
 /// imagen. Un ausente sale como pendiente: que alguien faltó no se publica.
 json publica(const json& d) {
+    const std::string fuente = fuentePublicada(d);
     const bool ensayo = !d["ensayo"].is_null();
     std::map<std::string, int> faltan;
     int k = 0;
@@ -1287,19 +1703,17 @@ json publica(const json& d) {
             const std::string nombre = sinPermiso(d, p) ? std::string() : nombrePublico(d, p);
             const auto f = faltan.find(txt(p, "id"));
             gg["personas"].push_back(
-                {{"id", p["id"]},
+                {{"id", publicoDe(p)},
                  {"nombre", nombre},
                  // Dos que se leen igual se distinguen por su número en la lista.
                  {"n", !nombre.empty() && iguales[nombre] > 1 ? n : 0},
                  {"mural", nombreEnMural(d, p, false)},
                  {"mencion", nombre.empty() ? "" : txt(p, "mencion")},
                  {"estado", ya ? "llamado" : "pendiente"},
-                 // Un ausente va como el último: decir otra cosa sería publicar que faltó.
-                 {"faltan", ya                  ? 0
-                            : f == faltan.end() ? k + 1
-                                                : f->second},
+                 // De un ausente no se publica que faltó, y tampoco se le dice que es el próximo: «todavía no».
+                 {"faltan", ya || f == faltan.end() ? 0 : f->second},
                  // Con el enlace propio anda aunque no se publique ningún nombre.
-                 {"seg", ya && !sinPermiso(d, p) ? segEnVideo(d, p) : -1}});
+                 {"seg", ya && !sinPermiso(d, p) ? segEnVideo(d, p, fuente) : -1}});
             ++total;
             van += ya;
         }
@@ -1307,7 +1721,7 @@ json publica(const json& d) {
     }
     const Visto x = ver(d, txt(d, "actual"));
     return {{"grupos", grupos},
-            {"actual", !ensayo && x && seLlaman(*x.grupo) ? json(txt(d, "actual")) : json(nullptr)},
+            {"actual", !ensayo && x && seLlaman(*x.grupo) ? json(publicoDe(*x.persona)) : json(nullptr)},
             {"total", total},
             {"van", van},
             {"segundosPorNombre", num(d["opciones"], "segundosPorNombre", 40)},
@@ -1340,7 +1754,7 @@ json vacio() {
               {"escenaSinImagen", ""},
               {"pagina", ""},
               {"locutor", true},
-              {"sinDato", "si"},
+              {"sinDato", ""},
               {"esperaSeg", 10},
               {"margenSeg", 6},
               {"solemnes", nullptr},
@@ -1361,9 +1775,12 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
 
     if (accion == "pegar" || accion == "comparar") {
         json otra = d;
-        std::string error;
-        const json cambios = pegar(otra, a, error);
+        std::string error, bloqueo;
+        json cambios = pegar(otra, a, error, bloqueo);
         if (!error.empty()) return error;
+        // Lo que falta resolver se muestra al comparar; pegar no sigue hasta que se resuelva.
+        if (!bloqueo.empty() && accion == "pegar") return bloqueo;
+        cambios["bloqueo"] = bloqueo;
         if (accion == "pegar") d = std::move(otra);
         d["cambios"] = cambios;
         if (!buscar(d, txt(d, "actual"))) d["actual"] = "";
@@ -1421,6 +1838,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (cambios.contains("imagen")) {
             const std::string v = txt(cambios, "imagen");
             p["imagen"] = v == "si" || v == "no" ? v : "";
+            p.erase("autorizo"); // si vuelve a no saberse, se pregunta de nuevo
         }
     } else if (accion == "revisar") {
         const bool v = si(a, "si", true);
@@ -1483,6 +1901,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
             if (a.contains("titulo")) (*g)["titulo"] = prolijo(txt(a, "titulo"));
             if (a.contains("clase"))
                 (*g)["clase"] = txt(a, "clase") == "autoridades" ? "autoridades" : "egresados";
+            if (!seLlaman(*g) && txt(d["opciones"], "muralGrupo") == txt(*g, "id")) d["opciones"]["muralGrupo"] = "";
             if (a.contains("lugar")) {
                 auto& gs = d["grupos"];
                 const json copia = *g;
@@ -1502,17 +1921,29 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
                 d["actual"] = "";
                 break;
             }
+        // El mural de ese curso vuelve a ser de todos: no queda apuntando a uno que no está.
+        if (txt(d["opciones"], "muralGrupo") == txt(a, "id")) d["opciones"]["muralGrupo"] = "";
         d["grupos"].erase(static_cast<std::size_t>(g - &d["grupos"][0]));
+    } else if (accion == "lejos") {
+        // El botón de lejos, en la entrega: queda puesto aunque se nombre a otros, hasta «Volver a …».
+        d["lejos"] = si(a, "si", true);
     } else if (accion == "atril") {
         d["atril"] = si(a, "si", true);
     } else if (accion == "siguiente") {
         // La barra apretada de más, o un doble toque: dos nombres en un segundo no son de verdad.
         const std::int64_t hace = m.ahoraMs - num(d, "tocadoMs");
         if (m.ahoraMs > 0 && num(d, "tocadoMs") > 0 && hace >= 0 && hace < 1000) return {};
+        const auto ps = pendientes(d);
+        // El botón dice a quién nombra: si mientras tanto la fila cambió (alguien no vino, alguien llegó), no se nombra
+        // a otro.
+        if (a.contains("id") && (ps.empty() || txt(*ps[0], "id") != txt(a, "id"))) {
+            if (ps.empty()) return traducir("oficio", "Cambió la fila: ya no queda nadie por nombrar.");
+            return ba::i18n::llenar(traducir("oficio", "Cambió la fila: ahora sigue %1. Tocá de nuevo para nombrarlo."),
+                                    {txt(*ps[0], "nombre")});
+        }
         d["tocadoMs"] = m.ahoraMs;
         d["atril"] = true;
         d["pausa"] = false;
-        const auto ps = pendientes(d);
         if (!ps.empty())
             llamar(d, buscar(d, txt(*ps[0], "id")), m);
         else if (txt(d, "actual").empty())
@@ -1521,7 +1952,18 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
             sacar(d, m);
     } else if (accion == "llamar") {
         if (!l) return noEsta();
-        llamar(d, l, m);
+        // Nombrar a alguien salteando a otros: los salteados no se pierden, quedan para el final.
+        if (seLlaman(*l.grupo) && txt(l.persona(), "estado") == "pendiente" && num(l.persona(), "turno") == 0 &&
+            !si(l.persona(), "alFinal")) {
+            std::vector<std::string> antes;
+            for (const json* p : pendientes(d)) {
+                if (txt(*p, "id") == txt(a, "id")) break;
+                if (num(*p, "turno") == 0 && !si(*p, "alFinal")) antes.push_back(txt(*p, "id"));
+            }
+            for (const std::string& id : antes)
+                buscar(d, id).persona()["alFinal"] = true;
+        }
+        llamar(d, buscar(d, txt(a, "id")), m);
     } else if (accion == "probar") {
         // Ver cómo entra un nombre, sin que cuente: ni el minuto, ni la página, ni el mural.
         if (a.contains("id") && !l) return noEsta();
@@ -1538,6 +1980,24 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         // Se apretó de más: el que está vuelve a estar pendiente y se muestra al de antes.
         const Lugar x = buscar(d, txt(d, "ultimo"));
         if (!x) return traducir("oficio", "Todavía no se nombró a nadie.");
+        // Sin nadie en pantalla (se sacó el nombre), o con alguien que se volvió a mostrar: se vuelve a mostrar al
+        // último, sin tocar el minuto de nadie. Solo un nombre recién puesto se deshace.
+        if (txt(d, "actual").empty() || txt(d, "actual") != txt(d, "ultimo") || !si(d, "ultimoNuevo", true)) {
+            std::string ver = txt(d, "actual").empty() ? txt(d, "ultimo") : std::string();
+            std::int64_t cuando = -1;
+            if (ver.empty())
+                for (const json* p : fila(d))
+                    if (txt(*p, "estado") == "llamado" && txt(*p, "id") != txt(d, "actual") && num(*p, "llamadoMs") >= cuando)
+                        cuando = num(*p, "llamadoMs"), ver = txt(*p, "id");
+            const Lugar y = buscar(d, ver);
+            if (!y || txt(y.persona(), "estado") != "llamado") return traducir("oficio", "Todavía no se nombró a nadie.");
+            const std::string ultimo = txt(d, "ultimo");
+            llamar(d, y, m);
+            d["ultimo"] = ultimo; // volver a mostrar no lo hace el último nombrado
+            d["ultimoNuevo"] = false;
+            d["tocadoMs"] = 0;
+            return {};
+        }
         const std::int64_t este = num(x.persona(), "llamadoMs");
         std::string antes;
         std::int64_t cuando = -1;
@@ -1558,6 +2018,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         }
         sinLlamar(x.persona());
         volverADesde(d);
+        d["ultimoNuevo"] = false;
         d["tocadoMs"] = 0;
     } else if (accion == "ocultar") {
         sacar(d, m);
@@ -1569,7 +2030,17 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         sinLlamar(p);
         p["estado"] = "ausente";
         p["turno"] = 0;
+        p.erase("alFinal");
         if (txt(d, "actual") == txt(p, "id")) d["actual"] = "";
+        if (txt(d, "ultimo") == txt(p, "id")) {
+            // «Anterior» después de «No subió» muestra a quien pasó antes, no lo devuelve a la fila.
+            std::int64_t cuando = -1;
+            d["ultimo"] = "";
+            for (const json* q : fila(d))
+                if (txt(*q, "estado") == "llamado" && num(*q, "llamadoMs") >= cuando)
+                    cuando = num(*q, "llamadoMs"), d["ultimo"] = (*q)["id"];
+            d["ultimoNuevo"] = false;
+        }
     } else if (accion == "llego") {
         if (!l) return noEsta();
         json& p = l.persona();
@@ -1580,8 +2051,9 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
             for (const json* x : fila(d))
                 t = std::max(t, num(*x, "turno"));
             p["turno"] = t + 1;
+            p.erase("alFinal");
         } else {
-            const json copia = [&] { json x = p; x["turno"] = 0; return x; }();
+            const json copia = [&] { json x = p; x["turno"] = 0; x["alFinal"] = true; return x; }();
             auto& ps = (*l.grupo)["personas"];
             ps.erase(l.i);
             ps.push_back(copia);
@@ -1593,6 +2065,14 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         const json p = l.persona();
         const std::string estado = txt(p, "estado");
         if (!seLlaman(*l.grupo) || estado == "llamado") return traducir("oficio", "Ya se lo nombró.");
+        // El teléfono marca solo a quienes muestra: los cinco que siguen y quienes no vinieron.
+        if (estado == "pendiente") {
+            const auto ps = pendientes(d);
+            bool ve = false;
+            for (std::size_t i = 0; i < ps.size() && i < 5; ++i)
+                ve = ve || txt(*ps[i], "id") == txt(p, "id");
+            if (!ve) return traducir("oficio", "Desde el teléfono se marca solo a los que siguen.");
+        }
         if (que == "esta" || que == "falta") {
             if (estado != "pendiente") return traducir("oficio", "Está entre quienes no vinieron.");
             l.persona()["pie"] = que == "esta" ? "esta" : "";
@@ -1607,6 +2087,17 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         } else {
             return traducir("oficio", "que: esta, falta, no_vino, llego_ahora o llego_final.");
         }
+    } else if (accion == "pie_volver") {
+        // La cabina devuelve a la fila a todos los que se marcaron desde el teléfono como que no vinieron.
+        int n = 0;
+        for (json& g : d["grupos"])
+            for (json& p : g["personas"])
+                if (seLlaman(g) && txt(p, "estado") == "ausente" && txt(p, "pie") == "no_vino") {
+                    sinLlamar(p);
+                    p["turno"] = 0;
+                    ++n;
+                }
+        if (n == 0) return traducir("oficio", "Nadie quedó marcado desde el teléfono.");
     } else if (accion == "ensayo") {
         if (si(a, "si", true)) {
             if (d["ensayo"].is_null()) {
@@ -1624,18 +2115,41 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
                         ids.push_back(p["id"]);
                         sinLlamar(p);
                         p["turno"] = 0;
+                        p.erase("alFinal");
                     }
                     antes["orden"].push_back({g["id"], ids});
                 }
                 d["ultimo"] = d["desde"] = "";
                 d["ensayo"] = antes;
             }
+        } else if (!d["ensayo"].is_null() && si(a, "anotar")) {
+            // Era de verdad: lo nombrado en el ensayo queda, con su minuto; lo de antes del ensayo, también.
+            const json antes = d["ensayo"];
+            for (json& g : d["grupos"])
+                for (json& p : g["personas"])
+                    if (txt(p, "estado") != "llamado")
+                        if (const auto it = antes["estados"].find(txt(p, "id")); it != antes["estados"].end()) {
+                            sinLlamar(p);
+                            p.update(*it);
+                        }
+            d["ensayo"] = nullptr;
+            d["prueba"] = "";
+            return {};
         } else if (!d["ensayo"].is_null()) {
+            // Se nombró a gente con la grabación andando: puede que no fuera un ensayo. Se pregunta antes de borrarlo.
+            int grabados = 0;
+            for (const json* p : fila(d))
+                grabados += txt(*p, "estado") == "llamado" && num(*p, "grabaSeg", -1) >= 0;
+            if (grabados > 0 && !si(a, "descartar"))
+                return ba::i18n::llenar(traducir("oficio", "En el ensayo se nombró a %1 con la grabación andando. Si era de verdad, "
+                                                           "anotalo (anotar); si era un ensayo, confirmá que se borra (descartar)."),
+                                        {std::to_string(grabados)});
             const json antes = d["ensayo"];
             for (json& g : d["grupos"])
                 for (json& p : g["personas"]) {
                     sinLlamar(p);
                     p["turno"] = 0;
+                    p.erase("alFinal");
                     if (const auto it = antes["estados"].find(txt(p, "id")); it != antes["estados"].end())
                         p.update(*it);
                 }
@@ -1648,11 +2162,27 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         d["pausa"] = false;
         d["cuidarHasta"] = d["tocadoMs"] = 0;
         d["actual"] = "";
+    } else if (accion == "reiniciar" && a.contains("lista") && !si(a, "lista", true)) {
+        // Repetir el acto con otra gente: quedan las escenas, el mural y la lámina. Ni la gente, ni su video, ni la
+        // carpeta, ni la página, ni las fotos, ni lo que se eligió sobre el permiso de quien no contestó.
+        const json o = d["opciones"];
+        d = vacio();
+        for (const char* k : {"segundosPorNombre", "escenaEntrega", "escenaSinImagen", "locutor", "esperaSeg", "margenSeg",
+                              "solemnes", "taparCaras", "antesSeg", "muralTema", "muralQuienes", "muralNombres",
+                              "muralSinImagen", "muralTitulo", "muralColumnas", "laminaTema", "laminaForma", "laminaTitulo",
+                              "laminaFoto", "laminaFrase"})
+            if (o.contains(k)) d["opciones"][k] = o[k];
     } else if (accion == "reiniciar") {
+        // Con la misma gente: sin marcas de quién pasó. Si es para otro acto (lista: true), tampoco el video de este.
+        if (a.contains("lista")) {
+            d["video"] = vacio()["video"];
+            d.erase("carpetaVideos");
+        }
         for (json& g : d["grupos"])
             for (json& p : g["personas"]) {
                 sinLlamar(p);
                 p["turno"] = 0;
+                p.erase("alFinal");
             }
         d["ultimo"] = d["desde"] = d["actual"] = d["prueba"] = "";
         d["ensayo"] = nullptr;
@@ -1665,23 +2195,28 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (a.contains("id")) {
             if (!l) return noEsta();
             const json& p = l.persona();
-            const std::int64_t base = num(p, "vivoSeg", -1) >= 0 ? num(p, "vivoSeg") : num(p, "grabaSeg", -1);
+            // El video publicado es el de esa persona: la salida en vivo, o la grabación si se dice («de»).
+            const bool vivo = txt(a, "de") != "grabacion" && num(p, "vivoSeg", -1) >= 0;
+            const std::int64_t base = vivo ? num(p, "vivoSeg") : num(p, "grabaSeg", -1);
             if (base < 0)
                 return traducir("oficio",
                                 "De esa persona no quedó el minuto: no se estaba grabando ni transmitiendo.");
             d["video"]["corre"] = num(a, "seg") - base - num(d["video"], "ajuste");
+            d["video"]["fuente"] = fuenteDe(p, vivo);
         }
     } else if (accion == "separado") {
         if (!a.contains("lista") || !a["lista"].is_array()) return traducir("oficio", "Falta la lista.");
         for (const json& x : a["lista"])
-            if (const Lugar p = buscar(d, txt(x, "id")))
+            if (const Lugar p = buscar(d, txt(x, "id")); p && si(x, "borrado"))
+                p.persona().erase("separado"); // se borró su carpeta
+            else if (p)
                 p.persona()["separado"] = {{"desde", num(x, "desde", -1)},
                                            {"hasta", num(x, "hasta", -1)},
                                            {"video", txt(x, "video")},
                                            {"fotos", num(x, "fotos")},
                                            {"problema", txt(x, "problema")},
                                            {"mirar", si(x, "mirar")}};
-        d["carpetaVideos"] = txt(a, "carpeta");
+        if (a.contains("carpeta")) d["carpetaVideos"] = txt(a, "carpeta");
     } else if (accion == "opciones") {
         json& o = d["opciones"];
         if (a.contains("publicar")) {
@@ -1699,7 +2234,15 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (a.contains("margenSeg")) o["margenSeg"] = std::clamp<std::int64_t>(num(a, "margenSeg"), 0, 30);
         if (a.contains("sinDato")) {
             o["sinDato"] = txt(a, "sinDato") == "no" ? "no" : "si";
-            o["sinDatoElegido"] = true;
+            // Queda cuándo se dijo que autorizaron y de cuántos: es una decisión sobre menores.
+            int cuantos = 0;
+            for (json& g : d["grupos"])
+                for (json& p : g["personas"]) {
+                    if (txt(o, "sinDato") == "no") p.erase("autorizo");
+                    else if (seLlaman(g) && porElegir(d, p)) p["autorizo"] = true, ++cuantos;
+                }
+            if (txt(o, "sinDato") == "no") o["autorizaron"] = json::array();
+            else if (cuantos > 0) o["autorizaron"].push_back({{"ms", m.ahoraMs}, {"cuantos", cuantos}});
         }
         if (a.contains("solemnes")) o["solemnes"] = a["solemnes"].is_array() ? a["solemnes"] : json(nullptr);
         if (a.contains("taparCaras")) o["taparCaras"] = si(a, "taparCaras");
@@ -1742,7 +2285,19 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
 
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
     const json antes = d;
-    const std::string error = hacer(d, accion, a, m);
+    std::string error;
+    for (json& g : d["grupos"])
+        for (json& p : g["personas"])
+            if (txt(p, "clave").empty()) p["clave"] = clavePublica();
+    try {
+        error = hacer(d, accion, a, m);
+    } catch (const json::exception&) {
+        throw; // eso lo explica Oficio.cpp
+    } catch (const std::exception&) {
+        // Algo que no se esperaba en lo pegado no puede cerrar el programa en pleno acto: queda todo como estaba.
+        d = antes;
+        return traducir("oficio", "No se pudo hacer eso con estos datos. No cambió nada.");
+    }
     // Para que «Deshacer» pueda decir qué va a deshacer.
     if (error.empty() && d != antes) d["hizo"] = accion;
     return error;
@@ -1791,6 +2346,7 @@ json archivo(const json& d, const std::string& cual, const Momento&) {
         return {{"nombre", traducir("oficio", "Sin permiso de imagen") + ".csv"}, {"texto", t}};
     }
     if (cual == "minutos") {
+        const std::string fuente = fuentePublicada(d);
         std::string t = "\xEF\xBB\xBF";
         for (const std::string& x :
              {traducir("oficio", "Grupo"), traducir("oficio", "Nombre"),
@@ -1803,9 +2359,9 @@ json archivo(const json& d, const std::string& cual, const Momento&) {
             for (const json& p : g["personas"]) {
                 if (txt(p, "estado") != "llamado") continue;
                 ++n;
-                const std::int64_t gr = num(p, "grabaSeg", -1), v = segEnVideo(d, p);
+                const std::int64_t gr = num(p, "grabaSeg", -1), v = segEnVideo(d, p, fuente);
                 t += celda(txt(g, "titulo")) + ";" + celda(txt(p, "nombre")) + ";" + (gr < 0 ? "" : hms(gr)) +
-                     ";" + (v < 0 ? "" : hms(v)) + ";" + celda(enlace(d, p)) + ";\r\n";
+                     ";" + (v < 0 ? "" : hms(v)) + ";" + celda(enlace(d, p, fuente)) + ";\r\n";
             }
         if (n == 0) return nullptr;
         return {{"nombre", traducir("oficio", "Minuto de cada egresado") + ".csv"}, {"texto", t}};
@@ -1823,7 +2379,7 @@ json archivo(const json& d, const std::string& cual, const Momento&) {
                 for (const json& p : g["personas"])
                     t += celda(txt(g, "titulo")) + ";" + celda(txt(p, "nombre")) + ";" +
                          celda(pagina + (pagina.find('#') == std::string::npos ? "#p=" : "&p=") +
-                               txt(p, "id")) +
+                               publicoDe(p)) +
                          ";\r\n";
         return {{"nombre", traducir("oficio", "Enlace de cada familia") + ".csv"}, {"texto", t}};
     }
@@ -1846,15 +2402,24 @@ json rotulos(const json& v) {
     if (visto.is_object()) {
         const std::string abajo = txt(visto, "mencion").empty() ? txt(visto, "grupo") : txt(visto, "mencion");
         if (p.is_object() && si(p, "seLlama")) {
-            // Sin permiso de imagen se ve el plano general mientras pasa, y hasta que baja.
-            const bool lejos = si(p, "cuidar") || si(pr, "esperando");
+            // Sin permiso de imagen se ve el plano general mientras pasa, y hasta que baja. Lo demás es un solo pedido
+            // para toda la entrega: si alguien pone otra escena a mano, el nombre siguiente no se la pisa.
+            const bool cuidar = si(p, "cuidar") || si(pr, "esperando");
+            const bool lejos = cuidar || si(pr, "lejosFijo");
             const std::string escena = txt(pr["opciones"], lejos ? "escenaSinImagen" : "escenaEntrega");
-            if (!escena.empty()) r.push_back({{"escena", escena}, {"para", txt(p, "id") + (lejos ? " lejos" : "")}});
+            const std::string para = cuidar ? (si(p, "cuidar") ? txt(p, "id") : txt(pr, "cuidando")) + " lejos"
+                                     : lejos ? std::string("a mano") : std::string("entrega");
+            if (!escena.empty()) r.push_back({{"escena", escena}, {"para", para}, {"cuidar", cuidar}});
         }
         r.push_back({{"grafico", "zocalo"}, {"valores", {{"nombre", visto["nombre"]}, {"cargo", abajo}}}});
     } else {
         r.push_back({{"ocultar", "zocalo"}});
     }
+    // Se sacó el nombre, se hizo una pausa o terminó la entrega, y quien no tiene permiso todavía no bajó.
+    if (!(p.is_object() && si(p, "seLlama")) && si(pr, "esperando") && !txt(pr["opciones"], "escenaSinImagen").empty())
+        r.insert(r.begin(), json::object({{"escena", txt(pr["opciones"], "escenaSinImagen")},
+                                          {"para", txt(pr, "cuidando") + " lejos"},
+                                          {"cuidar", true}}));
     // El mural se dibuja solo si una escena lo tiene. En un ensayo también: es para verlo. Sin nadie, vacío.
     const json& mu = pr["mural"];
     const std::string tema = txt(mu, "tema");
@@ -1896,9 +2461,13 @@ json acciones() {
                   "«6.º A:» solo en su renglón empieza un grupo. Pone la lista al día sin perder lo de quien "
                   "ya estaba. "
                   "Opcional: grupo (id), titulo, clase (egresados|autoridades), modo (actualizar|sumar), columnas "
-                  "(sin fila de títulos: apellido, nombre o completo)"},
-        {"comparar", "texto, grupo: dice en `cambios` quién entra, quién sale y a quién le cambia la "
-                     "escritura, sin tocar nada"},
+                  "(sin fila de títulos: apellido, nombre o completo), columnaImagen y columnaNombre (el título de la "
+                  "columna, si `cambios` pide elegirla), distintos (ids que no son la misma persona que la otra escritura "
+                  "parecida), aunqueSalgan (true: confirma que sale alguien sin permiso de imagen). Si `cambios.bloqueo` "
+                  "dice algo, no se pega hasta resolverlo: comparar antes"},
+        {"comparar", "lo mismo que pegar, sin tocar nada: en `cambios` quién entra, quién sale, a quién le cambia la "
+                     "escritura (parecido: se tomó como la misma persona), cuántos Sí, No y sin dato de permiso hay, las "
+                     "celdas del permiso que no se entendieron y `bloqueo`, lo que hay que resolver antes de pegar"},
         {"agregar",
          "nombre; opcional: grupo, mencion, pronunciacion, nota, frase, imagen (si|no), antesDe o despuesDe (id)"},
         {"editar", "id y lo que cambia: nombre, apellido, mencion, pronunciacion, nota (no sale al aire), "
@@ -1911,8 +2480,11 @@ json acciones() {
         {"grupo", "titulo, clase; con id lo cambia, con lugar lo mueve"},
         {"quitar_grupo", "id"},
         {"atril", "si: pasa los nombres al teleprompter del locutor antes del primero (después van solos)"},
-        {"siguiente", "nombra al que toca y lo pone en pantalla"},
-        {"anterior", "se apretó de más: vuelve al de antes"},
+        {"siguiente", "nombra al que toca y lo pone en pantalla. Con id, solo si ese es el que toca (si la fila cambió, "
+                      "no nombra a nadie y dice quién sigue)"},
+        {"anterior", "se apretó de más: vuelve al de antes. Sin nadie en pantalla, vuelve a mostrar al último sin tocar su minuto"},
+        {"lejos", "si: la escena de quien no tiene permiso queda puesta para todos, aunque se nombre a otros, hasta si: false"},
+        {"pie_volver", "devuelve a la fila a todos los que se marcaron desde el teléfono como que no vinieron"},
         {"ocultar", "saca el nombre de la pantalla"},
         {"llamar", "id: lo nombra ahora, aunque no le toque"},
         {"probar", "id: muestra ese nombre en pantalla para ver cómo entra, sin que cuente; sin id, lo saca"},
@@ -1922,8 +2494,10 @@ json acciones() {
         {"llego", "id, cuando (ahora|final): sigue en su curso; ahora = pasa primero"},
         {"pie", "lo que marca desde su teléfono quien ordena la fila al pie de la tarima (plugin «fila-egresados»): id, "
                 "que (esta, falta, no_vino, llego_ahora, llego_final). No toca a quien ya se nombró"},
-        {"ensayo", "si: al terminar, todo vuelve a como estaba, también el orden"},
-        {"reiniciar", "nadie nombrado todavía"},
+        {"ensayo", "si: al terminar, todo vuelve a como estaba, también el orden. Si en el ensayo se nombró a alguien con la "
+                   "grabación andando, al apagarlo hay que decir anotar (era de verdad: queda) o descartar (se borra)"},
+        {"reiniciar", "nadie nombrado todavía. lista: false (repetir el acto con otra gente): sin la gente, el video, la "
+                      "carpeta, la página ni las fotos; quedan las escenas, el mural y la lámina"},
         {"video", "url del video publicado; id y seg (en qué segundo aparece esa persona) corrigen el minuto "
                   "de todos en ese video; ajuste (segundos, -60 a 60): se tocó siempre tarde o temprano, corre "
                   "también los videos y las fotos"},
@@ -1939,7 +2513,8 @@ json acciones() {
                    "foto y frase (si van). Quien no dio permiso de imagen sale siempre sin foto"},
         {"opciones", "publicar (nada|inicial|completo: qué nombres ve la familia en la página), "
                      "segundosPorNombre, antesSeg, locutor, sinDato (si|no: cómo cuenta quien no contestó por el "
-                     "permiso; mientras `sinDatoPorElegir` sea true nadie lo eligió: preguntalo), esperaSeg (hasta volver al primer plano), margenSeg (alrededor de quien no dio "
+                     "permiso; `si` vale para quienes ya están. `sinDatoPorElegir` dice de cuántos nadie eligió: van como sin "
+                     "permiso; preguntalo), esperaSeg (hasta volver al primer plano), margenSeg (alrededor de quien no dio "
                      "permiso, en videos y fotos), taparCaras (en la transmisión se tapan todas mientras pasa quien no tiene permiso; "
                      "antes de salir en vivo), solemnes (nombres de momentos sin nombres en pantalla), "
                      "escenaEntrega, escenaSinImagen, pagina"}};

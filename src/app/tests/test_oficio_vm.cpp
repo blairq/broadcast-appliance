@@ -52,7 +52,7 @@ void delEquipo() {
     {
         OficioViewModel o(partes(raiz, "domingo", "cancionero"));
         CHECK(o.aplicar("ponerCanto", {{"titulo", "Canto"}, {"letra", "uno\n\ndos"}}).empty() &&
-                  o.aplicar("agregar", {{"canto", "c1"}}).empty(),
+                  o.aplicar("agregar", {{"canto", o.datos()["biblioteca"].back()["id"]}}).empty(),
               "un canto");
         guardado();
     }

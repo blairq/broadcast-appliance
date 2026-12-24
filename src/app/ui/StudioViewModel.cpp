@@ -39,6 +39,7 @@
 #include "diag/VigiaBucle.hpp"
 #include "dispositivos/Dispositivos.hpp"
 #include "dispositivos/Registro.hpp"
+#include "emision/InputSpecs.hpp"
 #include "emision/AvisoFueraDeUi.hpp"
 #include "comun/Tramos.hpp"
 #include "emision/VentanillaMotor.hpp"
@@ -546,6 +547,11 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .carpetaEvento = [this]() { return evento_->carpetaEvento(); },
         .prompter = [this](const std::string& titulo, const std::string& texto) { sala::Teleprompter(conference_->client()).cargarTexto(titulo, texto); },
         .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
+        .hayEscena = [this](const std::string& e) { return ventanilla_.foto().escena(e) != nullptr; },
+        .seVeGente = [this](const std::string& e) {
+            const FotoMotor::Escena* x = ventanilla_.foto().escena(e);
+            return x == nullptr || std::any_of(x->fuentes.begin(), x->fuentes.end(), [](const FotoMotor::Fuente& f) { return f.visible && !inputs::esPlaca(f.tipo); });
+        },
         .rotulador = rotulador_.get()});
     marca("oficio");
     cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()), nullptr,
@@ -1240,7 +1246,9 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
             for (const auto& g : graficos::instancias()) {
                 if (!g.alAbrir || g.reproduciendo) continue;
                 const QJsonObject v = QJsonDocument::fromJson(QByteArray::fromStdString(g.valores.dump())).object();
-                const QString e = emisor_->mostrar(QString::fromStdString(g.grafico), v, g.id, 0, g.bucle);
+                // Lo guardado en la escena puede ser el texto de ejemplo de la plantilla: si el oficio ya
+                // llena esa fuente, gana el dato real.
+                const QString e = emisor_->mostrar(QString::fromStdString(g.grafico), v, g.id, 0, g.bucle, true);
                 if (!e.isEmpty())
                     ba::diag::registro().linea(ba::diag::Nivel::Aviso, "graficos", 0,
                                            ba::i18n::llenar(ba::i18n::traducir("graficos", "«%1» no arrancó al abrir: %2"),
@@ -1566,7 +1574,16 @@ void StudioViewModel::pasarChatAlOficio(bool contar) {
                               {"monto", m.monto.toStdString()}});
     }
     chatVisto_ = std::move(hay);
-    if (contar && !nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
+    // Al abrir un juego lo escrito antes no vota, pero una suscripción o un Super Chat que llegó en ese
+    // medio segundo sí se cuenta: si no, se perdía.
+    if (!contar) {
+        if (oficio_->tipo() != QLatin1String("programa")) return;
+        nlohmann::json avisos = nlohmann::json::array();
+        for (auto& x : nuevos)
+            if (!x["tipo"].get_ref<const std::string&>().empty()) avisos.push_back(std::move(x));
+        nuevos = std::move(avisos);
+    }
+    if (!nuevos.empty() && oficio::chat::importa(oficio_->datos(), nuevos)) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
 }
 QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
 QObject* StudioViewModel::cortadorQml() const { return cortador_.get(); }
@@ -1893,6 +1910,14 @@ QObject* StudioViewModel::fluidezQml() const {
 }
 QObject* StudioViewModel::accionesQml() const { return control_->accionesQml(); }
 QObject* StudioViewModel::notificadorQml() const { return notificador_.get(); }
+
+bool StudioViewModel::renovarEnlaceDelEventoUi() {
+    if (!clavesEvento_) return false;
+    const std::string e = clavesEvento_->renovar({"publico"});
+    if (!e.empty()) emit notify(QString::fromStdString(e), "error");
+    else emit notify(tr("El enlace de la página cambió: el de antes ya no abre. Mandá el nuevo a quien corresponda."), "info");
+    return e.empty();
+}
 QObject* StudioViewModel::accesoRemotoQml() const { return sala_->accesoRemotoQml(); }
 QObject* StudioViewModel::microfonosQml() const { return asamblea_->microfonosQml(); }
 asamblea::IMicrofonos& StudioViewModel::microfonos() { return asamblea_->microfonos(); }

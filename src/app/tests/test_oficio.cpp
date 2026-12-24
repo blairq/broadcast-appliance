@@ -2,6 +2,8 @@
 #include "OficioPrueba.hpp"
 #include "oficio/PedidoDeEscena.hpp"
 
+#include <set>
+
 namespace {
 /// Ninguna acción con datos raros rompe nada, y toda acción que se ofrece existe.
 void loRaro() {
@@ -33,6 +35,52 @@ void loRaro() {
     }
 }
 
+/// Un tropiezo que no es de JSON (un número fuera de rango, un std::stoi con letras) no
+/// cierra el programa: la acción se niega y los datos quedan como estaban.
+void otroTropiezo() {
+    static const Oficio rompe{"rompe",
+                              [] { return json{{"n", 1}}; },
+                              [](json& d, const std::string& a, const json&, const Momento&) -> std::string {
+                                  d["n"] = 2;
+                                  if (a == "rango") (void)std::string("x").at(5);
+                                  if (a == "numero") (void)std::stoi("muchas");
+                                  if (a == "otra") throw std::runtime_error("cualquiera");
+                                  return {};
+                              },
+                              [](const json& d, const Momento&) { return d; },
+                              [](const json&) { return json::object(); },
+                              [] { return json::object(); },
+                              ""};
+    const Momento m;
+    for (const char* a : {"rango", "numero", "otra"}) {
+        json d = rompe.vacio();
+        CHECK(!hacer(rompe, d, a, {}, m).empty() && d == rompe.vacio(), a);
+    }
+}
+
+/// «Repetir» un evento (Configuraciones::copiarParaRepetir) lleva solo lo de las herramientas que
+/// saben empezar de nuevo (`reiniciar`); el resto empieza vacío, sin aviso. Cada herramienta tiene
+/// que decidirlo: o sabe reiniciarse, o está en esta lista con el motivo. Una nueva que no haga
+/// ninguna de las dos cosas falla acá, en lugar de perder su programa en silencio al repetir.
+void repetirEsUnaDecision() {
+    // Las que hoy empiezan vacías al repetir. Sacarla de acá cuando aprenda `reiniciar`.
+    static const std::set<std::string> empiezanVacias{
+        "acuerdos",  // OurMeet: «Preparar la próxima» hace lo suyo dentro del mismo evento
+        "cartelera", // OurSigns: no se repite un evento, se sigue con el mismo lugar
+        "torneo",    // OurMatch: un torneo nuevo se arma de cero
+    };
+    for (const Oficio& o : oficios()) {
+        const bool sabe = o.acciones().contains("reiniciar");
+        CHECK(sabe != (empiezanVacias.count(o.tipo) > 0),
+              (std::string(o.tipo) + (sabe ? ": ya sabe reiniciar, sacala de la lista" : ": no sabe reiniciar y no está en la lista")).c_str());
+        if (!sabe) continue;
+        for (const bool lista : {false, true}) {
+            json d = o.vacio();
+            CHECK(hacer(o, d, "reiniciar", {{"lista", lista}}, {}).empty(), (std::string(o.tipo) + ": reiniciar lo vacío anda").c_str());
+        }
+    }
+}
+
 void deshacer() {
     Mesa mesa(*buscar("nombres"));
     const Momento m;
@@ -43,6 +91,12 @@ void deshacer() {
     CHECK(mesa.hacer("deshacer", {}, m).empty() && mesa.vista(m)["privado"]["actual"].is_null(),
           "vuelve al paso anterior");
     CHECK(mesa.vista(m)["privado"]["puedeDeshacer"] == true, "y queda uno");
+    // Un teléfono no deshace lo de la computadora; lo suyo, sí.
+    Momento tel;
+    tel.deAfuera = true;
+    const json pagina{{"soloDeAfuera", true}}; // lo pone ControlWeb a una página con permisos propios
+    CHECK(!mesa.hacer("deshacer", pagina, tel).empty(), "desde el teléfono, lo que se hizo en la computadora no vuelve");
+    CHECK(mesa.hacer("siguiente", {}, tel).empty() && mesa.hacer("deshacer", pagina, tel).empty(), "lo que hizo el teléfono, sí");
 }
 /// El precio equivocado, no el turno que se llamó después.
 void deshacerPorSeparado() {
@@ -125,6 +179,36 @@ void deshacerPorSeparado() {
     for (int i = 0; i < 200; ++i) t.hacer(i % 3 ? "turno" : "contar", i % 3 ? json::object() : solo, m);
     CHECK(t.paraGuardar()["pasos"].size() <= 60 && t.puedeDeshacer(m), "con tope");
 }
+/// Lo que se marcó recién se va; lo que la ventana siguió anotando sola, no.
+void deshacerConLoQueLlego() {
+    Momento m;
+    m.ahoraMs = 1'000'000'000'000LL;
+    static const Oficio prueba{"prueba",
+                               [] { return json{{"momentos", json::array()}, {"votos", 0}, {"notas", json::array()}, {"ahora", nullptr}}; },
+                               [](json& d, const std::string& a, const json& x, const Momento&) -> std::string {
+                                   if (a == "marcar") d["momentos"].push_back(x["m"]), d["ahora"] = x["m"]["id"], d["notas"].push_back(json{{"de", x["m"]["id"]}});
+                                   else if (a == "camara") d["momentos"].back()["camara"] = x["c"], d["notas"].back()["c"] = x["c"];
+                                   else if (a == "voto") d["votos"] = d["votos"].get<int>() + 1;
+                                   return {};
+                               },
+                               [](const json& d, const Momento&) { return d; },
+                               [](const json&) { return json::array(); },
+                               [] { return json::object(); },
+                               ""};
+    Mesa t(prueba);
+    t.hacer("marcar", {{"m", {{"id", "a"}}}}, m);
+    t.hacer("marcar", {{"m", {{"id", "b"}}}}, m);
+    t.hacer("camara", {{"c", "Mesa"}, {"sinDeshacer", true}}, m);
+    for (int i = 0; i < 3; ++i) t.hacer("voto", {{"sinDeshacer", true}}, m);
+    CHECK(t.puedeDeshacer(m) && t.hacer("deshacer", {}, m).empty(), "se deshace");
+    CHECK(t.datos()["momentos"] == json::array({json{{"id", "a"}}}) && t.datos()["ahora"] == "a", "se va el momento, con su cámara");
+    CHECK(t.datos()["votos"] == 3, "los votos que llegaron después quedan");
+    CHECK(t.datos()["notas"].size() == 1, "y en una lista sin id, como estaba");
+    Mesa otra(prueba, t.datos());
+    otra.retomar(json::parse(t.paraGuardar().dump()), m.ahoraMs);
+    CHECK(otra.hacer("deshacer", {}, m).empty() && otra.datos()["momentos"].empty() && otra.datos()["votos"] == 3 && !otra.puedeDeshacer(m),
+          "y el de antes también, con el programa vuelto a abrir");
+}
 /// Un chico sin permiso de imagen detrás de otro: la misma escena, aunque en el medio alguien puso otra.
 void laEscenaQuePide() {
     PedidoDeEscena p;
@@ -135,15 +219,27 @@ void laEscenaQuePide() {
     CHECK(p.tomar(pide("General", "c"), "Primer plano", false) == "General", "otra persona: de nuevo");
     CHECK(p.tomar(pide("General", "d"), "General", false).empty(), "si ya se ve, nada");
     CHECK(p.tomar(json::array(), "General", false).empty() && p.tomar(pide("General", "d"), "Placa", false) == "General", "dejó de pedirla y volvió");
+    // Sin permiso de imagen: mientras dure, no se queda otra con cámaras, la ponga quien la ponga.
+    PedidoDeEscena c;
+    json cuidar = pide("General", "bruno");
+    cuidar[0]["cuidar"] = true;
+    CHECK(c.tomar(cuidar, "Primer plano", true) == "General", "al reabrir con alguien sin permiso arriba, también");
+    CHECK(c.tomar(cuidar, "General", false).empty() && c.tomar(cuidar, "Primer plano", false) == "General", "alguien puso otra: vuelve");
+    CHECK(c.tomar(cuidar, "Volvemos", false, false).empty(), "una placa se respeta");
+    CHECK(c.tomar(cuidar, "Primer plano", false) == "General", "y al salir de la placa, de nuevo");
+    CHECK(c.tomar(pide("Entrega", "dario"), "General", false) == "Entrega" && c.tomar(pide("Entrega", "dario"), "Primer plano", false).empty(), "con el que sigue, como siempre");
     PedidoDeEscena q;
     CHECK(q.tomar(json::array({json{{"escena", "Mañana"}, {"alAbrir", true}}}), "Placa", true) == "Mañana", "salvo que lo diga");
 }
 } // namespace
 
 int main() {
+    otroTropiezo();
+    repetirEsUnaDecision();
     loRaro();
     deshacer();
     deshacerPorSeparado();
+    deshacerConLoQueLlego();
     laEscenaQuePide();
     return fin();
 }
