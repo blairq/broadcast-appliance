@@ -24,7 +24,7 @@ Flickable {
         tildes = Object.assign({}, tildes, { [id]: si })
     }
     onHoyChanged: leer()
-    Component.onCompleted: { leer(); buscarSala() }
+    Component.onCompleted: leer()
 
     // --- Lo que el programa comprueba solo ------------------------------------------------------
     Suscripcion { objetivo: Studio.niveles; activa: pl.visible }
@@ -36,29 +36,36 @@ Flickable {
     readonly property var destinos: Studio.cuentas && Studio.cuentas.vivos ? Studio.cuentas.vivos.porSalida["principal"] || [] : []
     readonly property var disco: Studio.emision.disco || ({})
 
-    /// Solo si el proyecto tiene la escena para el proyector (PanelPantallaSala).
-    property bool conSala: false
-    function buscarSala() { conSala = Array.from(Studio.rotulador.fuentes || []).some(f => f.grafico === "letra-sala") }
-    Connections { target: Studio.rotulador; function onCambio() { pl.buscarSala() } }
+    /// Solo si hay un monitor o un proyector con la letra (PanelPantallaSala).
+    readonly property bool conSala: pantallas.deLaGente.length > 0
+    PantallasDeSala { id: pantallas }
+    /// El vivo que quedó puesto es el de otra fecha.
+    readonly property bool vivoViejo: { destinos; vivo.cuando; Reloj.ahora; return vivo.hecho && !vivo.alDia() && destinos.some(d => d.vivo === vivo.idVivo) }
+    VivoSemanal { id: vivo }
+    onVisibleChanged: if (visible) vivo.leer()
+    readonly property var deAntes: Array.from((cancion.avisos || {}).deAntes || [])
 
-    /// {id, titulo, que, falla, mano: se tilda | bien: lo dice el programa, dato, enVivo: recién cuando se transmite}
+    /// {id, titulo, que, falla, mano: se tilda | bien: lo dice el programa, dato, enVivo: recién cuando se
+    /// transmite, boton y hace: lo que se puede resolver acá mismo}
     readonly property var puntos: [
         { id: "camaras", titulo: qsTr("Las cámaras se ven"), bien: Studio.sinSenal.length === 0,
           dato: Studio.sinSenal.length > 0 ? qsTr("Sin imagen: %1").arg(Studio.sinSenal.join(", ")) : "",
-          que: qsTr("Tocá cada escena y mirá que la imagen sea la que dice."),
+          que: qsTr("Tocá cada escena de «Escenas» y mirá que la imagen sea la que dice."),
           falla: qsTr("Fijate que la cámara esté prendida y con el cable puesto en las dos puntas. Si no vuelve, seguí con la otra.") },
         { id: "sonido", titulo: qsTr("Entra sonido"), bien: seOyo === hoy,
           dato: seOyo === hoy ? "" : qsTr("Todavía no se oyó nada"),
           que: qsTr("Pedile a quien preside que diga una frase en el micrófono, y al coro que cante un pedazo."),
           falla: qsTr("Mirá que el micrófono esté prendido y con pila, y que en «Sonido» su barra se mueva y no esté callado.") },
         { id: "letras", titulo: qsTr("Los cantos y las lecturas están cargados"),
-          bien: (cancion.orden || []).length > 0 && ((cancion.avisos || {}).sinLetra || []).length === 0,
+          bien: (cancion.orden || []).length > 0 && ((cancion.avisos || {}).sinLetra || []).length === 0 && deAntes.length === 0,
           dato: (cancion.orden || []).length === 0 ? qsTr("No hay nada cargado para hoy")
+                : deAntes.length > 0 ? qsTr("De la vez anterior: %1").arg(deAntes.join(", "))
                 : ((cancion.avisos || {}).sinLetra || []).length > 0 ? qsTr("Sin letra: %1").arg(cancion.avisos.sinLetra.join(", ")) : "",
           que: qsTr("Leé los títulos en voz alta con quien dirige la música: que sean esos y en ese orden."),
-          falla: qsTr("Se cargan en el paso «Música». Si falta una letra, se puede celebrar igual: el canto pasa sin texto.") },
-        { id: "vivo", titulo: qsTr("El vivo está armado"), bien: destinos.length > 0,
-          dato: destinos.length === 0 ? qsTr("No hay dónde transmitir")
+          falla: qsTr("Se cargan en el paso «Música». Si falta una letra, se puede celebrar igual: el canto pasa sin texto."),
+          boton: deAntes.length > 0 ? qsTr("Son las de hoy") : "", hace: () => Studio.oficio.hacer("confirmar", {}) },
+        { id: "vivo", titulo: qsTr("El vivo está armado"), bien: destinos.length > 0 && !vivoViejo,
+          dato: destinos.length === 0 ? qsTr("No hay dónde transmitir") : vivoViejo ? qsTr("Es el de otra fecha: %1").arg(vivo.tituloVivo)
                 : destinos.map(d => d.vivoTitulo || d.nombre).join(", "),
           que: qsTr("Mirá que el título diga la fecha de hoy."),
           falla: qsTr("Se arma en el paso «El vivo». Si no se puede, grabá: después se sube el video.") },
@@ -71,7 +78,7 @@ Flickable {
           falla: qsTr("Si dudás en el medio de la celebración, tocá «Silencio» y no cambies de cámara.") },
         { id: "caras", titulo: qsTr("Sabés a quién no mostrar"), mano: true,
           que: qsTr("Preguntá si hay chicos u otras personas que no quieren salir, y dónde se sientan."),
-          falla: qsTr("Ante la duda, dejá la cámara del frente.") },
+          falla: qsTr("Ante la duda, dejá la cámara del frente. En «El vivo» también podés tapar las caras de lo que se transmite.") },
         { id: "computadora", titulo: qsTr("La computadora y tu celular no van a sonar"), mano: true,
           que: qsTr("Cerrá el correo y los mensajes. Dejá el celular en silencio y la notebook enchufada."),
           falla: qsTr("Bajá el volumen de los parlantes de la computadora: a la transmisión no le cambia nada.") },
@@ -79,7 +86,7 @@ Flickable {
           que: qsTr("Cuando ya estés en vivo, abrí el enlace en un celular con auriculares y sin el wifi. Tiene que verse y oírse con unos segundos de atraso."),
           falla: qsTr("Si no se ve, mirá que diga «En vivo» arriba. Si se ve y no se oye, revisá «Sonido».") }
     ].concat(conSala ? [
-        { id: "sala", titulo: qsTr("La letra se lee desde el último banco"), mano: true,
+        { id: "sala", titulo: qsTr("La letra se lee desde el fondo de la sala"), mano: true,
           que: qsTr("Prendé el proyector, pasá una estrofa y andá a leerla al fondo. Después tocá «Volver al principio» en «Música»."),
           falla: qsTr("En «La sala» se elige el proyector, el tamaño y los colores. Si no aparece, revisá el cable y que la computadora esté en «Extender» y no en «Duplicar».") }] : [])
     function estaBien(p) { return p.mano ? tildes[p.id] === true : p.bien === true }
@@ -139,6 +146,7 @@ Flickable {
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: punto.p.que; color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: !punto.bien; text: qsTr("Si falla: %1").arg(punto.p.falla)
                            color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+                    GlassButton { visible: !punto.bien && !!punto.p.boton; text: punto.p.boton || ""; onClicked: punto.p.hace() }
                 }
                 MouseArea { anchors.fill: parent; enabled: punto.p.mano === true; cursorShape: Qt.PointingHandCursor; onClicked: punto.tocar() }
             }

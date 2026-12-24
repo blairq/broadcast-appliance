@@ -296,6 +296,8 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"salida_crear", QT_TRANSLATE_NOOP("mcp-etiquetas", "crear salida nueva otro programa segundo programa otra transmision otro operador sumar salida agregar salida")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"ocultar_rostros", QT_TRANSLATE_NOOP("mcp-etiquetas", "tapar caras ocultar rostros pixelar caras difuminar caras chicos ninos menores alumnos privacidad derecho de imagen que no se vean las caras en youtube anonimizar")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"salida_editar", QT_TRANSLATE_NOOP("mcp-etiquetas", "renombrar salida color de la salida nombre de la salida tope de salidas cambiar salida")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"cuentas_listar", QT_TRANSLATE_NOOP("mcp-etiquetas", "cuentas varias cuentas canales paginas youtube twitch facebook conectada vencida otra cuenta segundo canal")},

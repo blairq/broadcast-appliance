@@ -15,6 +15,24 @@ Bloque {
     /// «0:00 Repaso», un tema por renglón: YouTube arma los capítulos con eso.
     readonly property string temas: ((Window.window && Window.window.clase || {}).privado || {}).temas || ""
 
+    // Un archivo por tema: el que faltó recibe solo el que se perdió.
+    readonly property var cortador: Studio.cortador || null
+    readonly property var cortes: ((Window.window && Window.window.clase || {}).privado || {}).cortes || []
+    function estado(c) { return cortador && cortador.trabajos[c.id] || ({ estado: "", ruta: "", error: "" }) }
+    readonly property var listos: cortes.filter(c => estado(c).estado === "listo")
+    readonly property var pendientes: cortes.filter(c => !["listo", "espera", "cortando"].includes(estado(c).estado))
+    readonly property string fallo: cortes.map(c => estado(c).error || "").find(e => e !== "") || ""
+    function separar() {
+        for (const c of pendientes) {
+            const e = cortador.cortar(c.id, c.archivo, c.desdeSeg, c.hastaSeg, c.titulo)
+            if (e) { Studio.notify(e, "error"); return }
+        }
+    }
+    function verCarpeta() {
+        const r = estado(listos[0]).ruta.replace(/\\/g, "/")
+        Qt.openUrlExternally((r.startsWith("/") ? "file://" : "file:///") + r.substring(0, r.lastIndexOf("/")))
+    }
+
     component Tarea: Rectangle {
         id: tarea
         property string titulo: ""
@@ -69,6 +87,18 @@ Bloque {
                 detalle: raiz.temas.trim()
                 boton: qsTr("Copiar los minutos de cada tema")
                 onTocado: { Studio.copiar(raiz.temas); Studio.notify(qsTr("Minutos copiados: pegalos en la descripción del video"), "ok") }
+            }
+            Tarea {
+                visible: !!raiz.cortador && raiz.cortes.length > 0
+                titulo: qsTr("Un video por tema")
+                detalle: raiz.aire.recording ? qsTr("Dejá de grabar para poder separarlos.")
+                       : raiz.cortador && raiz.cortador.ocupado ? qsTr("Separando: %1 de %2").arg(raiz.listos.length).arg(raiz.cortes.length)
+                       : raiz.fallo !== "" ? raiz.fallo
+                       : raiz.pendientes.length === 0 ? qsTr("Listos los %n, en una carpeta al lado de la grabación. Mandale al que faltó solo el que se perdió.", "", raiz.listos.length)
+                       : qsTr("Separa la grabación en un archivo por tema, para mandarle al que faltó solo el que se perdió. La grabación entera queda como está.")
+                boton: raiz.pendientes.length > 0 ? qsTr("Separar los videos") : qsTr("Abrir la carpeta")
+                puede: !raiz.aire.recording && !raiz.cortador.ocupado
+                onTocado: raiz.pendientes.length > 0 ? raiz.separar() : raiz.verCarpeta()
             }
             Tarea {
                 titulo: qsTr("Si subís el video a YouTube")

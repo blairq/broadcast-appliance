@@ -8,11 +8,11 @@
     "«hay acople» llegue a audio_set sin que nadie nombre la herramienta."
   ],
   "fuente": "codigo",
-  "cuantas": 868,
+  "cuantas": 870,
   "por_clase": {
     "lectura": 290,
-    "escritura": 508,
-    "aire": 51,
+    "escritura": 509,
+    "aire": 52,
     "ui": 19
   },
   "categorias": [
@@ -733,6 +733,7 @@
         "banca_al_aire",
         "banca_cola",
         "banca_tiempo",
+        "cuerpo_votacion",
         "debate_config",
         "debate_estado",
         "debate_iniciar",
@@ -754,7 +755,6 @@
         "seguir_microfono_estado",
         "sesion_accion",
         "sesion_ver",
-        "sesion_votacion",
         "speaker_move",
         "speaker_next",
         "speaker_on_air",
@@ -991,6 +991,7 @@
       "herramientas": [
         "disco_prioridad",
         "grabacion_individual",
+        "ocultar_rostros",
         "record_ajustes",
         "record_disco",
         "record_remux",
@@ -1036,7 +1037,8 @@
         "sesion_hablar",
         "sesion_registro",
         "sesion_revocar",
-        "sesion_vistas"
+        "sesion_vistas",
+        "sesion_votacion"
       ]
     },
     {
@@ -1386,7 +1388,7 @@
       "id": "salidas",
       "titulo": "Transmision y grabacion",
       "resumen": "Salir al aire, grabar, controles previos.",
-      "texto": "- `stream_start {\"server\"?, \"key\"?}`: la clave NUNCA se guarda (sale de la variable BA_STREAM_KEY o se pasa en `key`, solo en memoria).\n- `stream_stop`, `record_start`, `record_stop`. `status` muestra tiempos, kbps, cuadros perdidos y codificador.\n- Antes de salir al aire: `status` (fps estable, droppedFrames bajo), `foto_programa`, `mixer_list` (niveles).\n- Codificacion/resolucion: ajustes `encoder.*`, `video.*` (`settings_list {\"section\": \"Codificación\"}`).\n- **Varias salidas** (cada una un operador completo: su escena al aire y su armada, su mezcla, sus destinos, su grabación, su repetición, su negro y su placa): `salidas_listar`, `salida_crear {\"id\", \"nombre\"?, \"color\"?}` (dice si la máquina tiene margen; mirá `sistema_recursos`), `salida_editar` (nombre, color o `tope`), `salida_borrar`.\n- Las herramientas que tocan el programa (escenas, take, T-bar, AFV, FTB/placa, mezcla, loudness, transmisión, destinos, grabación, repetición, señal limpia) aceptan `salida` (id o nombre). Sin ella van a la por omisión: con una sola salida nada cambia. `status` trae `salidas` con lo que hace cada una.\n- Con la transmisión o la grabación andando, una acción de aire sobre una salida pide confirmación solo si ESA salida sale."
+      "texto": "- `stream_start {\"server\"?, \"key\"?}`: la clave NUNCA se guarda (sale de la variable BA_STREAM_KEY o se pasa en `key`, solo en memoria).\n- `stream_stop`, `record_start`, `record_stop`. `status` muestra tiempos, kbps, cuadros perdidos y codificador.\n- Antes de salir al aire: `status` (fps estable, droppedFrames bajo), `foto_programa`, `mixer_list` (niveles).\n- Codificacion/resolucion: ajustes `encoder.*`, `video.*` (`settings_list {\"section\": \"Codificación\"}`).\n- **Varias salidas** (cada una un operador completo: su escena al aire y su armada, su mezcla, sus destinos, su grabación, su repetición, su negro y su placa): `salidas_listar`, `salida_crear {\"id\", \"nombre\"?, \"color\"?}` (dice si la máquina tiene margen; mirá `sistema_recursos`), `salida_editar` (nombre, color o `tope`), `salida_borrar`.\n- Las herramientas que tocan el programa (escenas, take, T-bar, AFV, FTB/placa, mezcla, loudness, transmisión, destinos, grabación, repetición, señal limpia) aceptan `salida` (id o nombre). Sin ella van a la por omisión: con una sola salida nada cambia. `status` trae `salidas` con lo que hace cada una.\n- Con la transmisión o la grabación andando, una acción de aire sobre una salida pide confirmación solo si ESA salida sale.\n- **Ocultar rostros** (chicos, o gente sin permiso): `ocultar_rostros {\"modo\": \"tapar\", \"ver\"?: [\"Cámara 1\"], \"detalle\"?: 2, \"salida\"?}` tapa las caras en lo que se transmite. Dejalo en `listo` al preparar: así se prende sin cortar. La grabación queda limpia salvo `grabacion: true`. No tapa las pantallas de la sala ni lo que ven los que entran por el enlace, y no es infalible: decilo."
     },
     {
       "id": "sala",
@@ -4005,7 +4007,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpRecintoTools.cpp",
-        "linea": 154
+        "linea": 158
       },
       "roles": [
         "asistente"
@@ -8851,7 +8853,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpRecintoTools.cpp",
-        "linea": 107
+        "linea": 111
       },
       "roles": [
         "asistente"
@@ -9794,7 +9796,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpRecintoTools.cpp",
-        "linea": 90
+        "linea": 94
       },
       "roles": [
         "asistente"
@@ -16976,10 +16978,20 @@
       "nombre": "recinto_editar",
       "titulo": "Armar la grilla del recinto",
       "categoria": "evento",
-      "descripcion": "Cambia la grilla: `filas` y `columnas`; `auto: true` acomoda todas las bancas del cuerpo en orden (de adelante para atrás, de izquierda a derecha); `mover: {banca, fila, columna}` una sola (fila -1 la saca); `bancas: [{banca, fila, columna}]` reemplaza la lista entera. Si algo no cierra (fuera de la grilla, dos en un lugar), no cambia nada y dice por qué. `distribucion`: cómo se dibuja (grilla, hemiciclo —cada fila un arco alrededor de la presidencia— o lista). `presidencia: banca` la pone en la mesa de la presidencia, fuera de la grilla (\"\" la saca). En el hemiciclo, `posicion: {banca, x, y}` la ubica a mano (en anchos de banca desde el centro de la presidencia, y negativa hacia arriba; x null la vuelve a su arco) y `posiciones_auto: true` las vuelve todas a su arco.",
+      "descripcion": "Acomoda las bancas como en la sala: vale para la ventana, el tablero de la votacion y la pagina. `forma` las pone todas en una sala estandar: hemiciclo, herradura (en U), enfrentadas (dos bloques que se miran), filas (mirando a la presidencia) o mesa (todos alrededor); despues se retocan con `posicion`. O cambia la grilla: `filas` y `columnas`; `auto: true` acomoda todas las bancas del cuerpo en orden (de adelante para atrás, de izquierda a derecha); `mover: {banca, fila, columna}` una sola (fila -1 la saca); `bancas: [{banca, fila, columna}]` reemplaza la lista entera. Si algo no cierra (fuera de la grilla, dos en un lugar), no cambia nada y dice por qué. `distribucion`: cómo se dibuja (grilla, hemiciclo —cada fila un arco alrededor de la presidencia— o lista). `presidencia: banca` la pone en la mesa de la presidencia, fuera de la grilla (\"\" la saca). En el hemiciclo y en cualquier `forma`, `posicion: {banca, x, y}` la ubica a mano (en anchos de banca desde el centro de la presidencia, y negativa hacia arriba; x null la vuelve a su arco) y `posiciones_auto: true` las vuelve todas a su arco.",
       "esquema": {
         "type": "object",
         "properties": {
+          "forma": {
+            "type": "string",
+            "enum": [
+              "hemiciclo",
+              "herradura",
+              "enfrentadas",
+              "filas",
+              "mesa"
+            ]
+          },
           "distribucion": {
             "type": "string",
             "enum": [
@@ -20827,7 +20839,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpSalidasTools.cpp",
-        "linea": 188
+        "linea": 237
       },
       "roles": [
         "asistente"
@@ -23215,6 +23227,104 @@
       ]
     },
     {
+      "nombre": "cuerpo_votacion",
+      "titulo": "La votación del cuerpo",
+      "categoria": "oradores",
+      "descripcion": "La votacion de los integrantes, la que vale: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano o secreta}, cuando la presidencia la puso a votacion; una mocion va SIN `punto`, aunque haya uno en tratamiento), `votar` ({integrante, voto}), `contar` ({afirmativos, negativos, abstenciones, no_participan}, a mano o secreta), `proclamar` (carga el resultado oficial; no deja si falta un voto o la cuenta no da los presentes; con `desempate` si empato, y con `motivo` si se perdio el quorum) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.",
+      "esquema": {
+        "type": "object",
+        "required": [
+          "accion"
+        ],
+        "properties": {
+          "accion": {
+            "type": "string",
+            "enum": [
+              "abrir",
+              "votar",
+              "contar",
+              "proclamar",
+              "anular"
+            ]
+          },
+          "asunto": {
+            "type": "string"
+          },
+          "punto": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mayoria": {
+            "type": "string"
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "nominal",
+              "mano",
+              "secreta"
+            ]
+          },
+          "integrante": {
+            "type": "string"
+          },
+          "voto": {
+            "type": "string",
+            "enum": [
+              "afirmativo",
+              "negativo",
+              "abstencion",
+              "no_participa"
+            ]
+          },
+          "afirmativos": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "negativos": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "abstenciones": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "no_participan": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "desempate": {
+            "type": "string",
+            "enum": [
+              "afirmativo",
+              "negativo"
+            ]
+          },
+          "motivo": {
+            "type": "string"
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "votacion nominal mano alzada secreta proclamar desempate votar concejal",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpTransmisionTools.cpp",
+        "linea": 648
+      },
+      "roles": [
+        "asistente",
+        "recepcion",
+        "vigilante"
+      ]
+    },
+    {
       "nombre": "debate_config",
       "titulo": "Configurar el debate",
       "categoria": "oradores",
@@ -23521,7 +23631,7 @@
       "nombre": "orden_del_dia_cargar",
       "titulo": "Cargar el orden del día",
       "categoria": "oradores",
-      "descripcion": "Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», «2) Titulo») o CSV («n;expediente;titulo;autor;comision;mayoria;resumen», de titulo en adelante son opcionales). Reemplaza los que habia (el uso de la palabra sigue). Con `limpiar`: true empieza una sesion nueva (borra puntos y tiempos).",
+      "descripcion": "Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», «2) Titulo») o CSV («n;expediente;titulo;autor;comision;mayoria;resumen», de titulo en adelante son opcionales). Reemplaza los que habia (el uso de la palabra sigue). Con `limpiar`: true borra antes los puntos y los tiempos. Si la sesion anterior esta levantada no carga nada y lo dice: primero el acta y publicar lo decidido; despues, si lo ordenan, `otra_sesion`: true (borra su asistencia y sus votaciones).",
       "esquema": {
         "type": "object",
         "properties": {
@@ -23529,6 +23639,9 @@
             "type": "string"
           },
           "limpiar": {
+            "type": "boolean"
+          },
+          "otra_sesion": {
             "type": "boolean"
           }
         }
@@ -23556,7 +23669,7 @@
       "nombre": "orden_del_dia_punto",
       "titulo": "Cambiar el estado de un punto",
       "categoria": "oradores",
-      "descripcion": "El punto `n` pasa a `estado` (en_tratamiento: cierra el anterior, pone «Punto N: …» en {punto} para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento. Con `datos` cambia titulo, expediente, autor, comision, mayoria o resumen; sin `n`, agrega un punto al final (entra sobre tablas).",
+      "descripcion": "El punto `n` pasa a `estado` (en_tratamiento: cierra el anterior, pone «Punto N: …» en {punto} para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento. Con `datos` cambia titulo, expediente, autor, comision, mayoria o resumen; sin `n`, agrega un punto al final (entra sobre tablas; agregado en reserva, no se publica). `revelar`: true dice en publico como quedo un punto tratado en reserva: SOLO con la orden expresa de la Secretaria para ese punto.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -23601,6 +23714,9 @@
           "resultado": {
             "type": "string"
           },
+          "revelar": {
+            "type": "boolean"
+          },
           "siguiente": {
             "type": "boolean"
           }
@@ -23617,7 +23733,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 544
+        "linea": 553
       },
       "roles": [
         "asistente",
@@ -23629,7 +23745,7 @@
       "nombre": "orden_del_dia_ver",
       "titulo": "Orden del día",
       "categoria": "oradores",
-      "descripcion": "Los puntos con su estado (pendiente, en_tratamiento, tratado, votado, comision, retirado), cuando se trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si se esta grabando, los capitulos por punto para pegar en YouTube.",
+      "descripcion": "Los puntos con su estado (pendiente, en_tratamiento, tratado, votado, comision, retirado), cuando se trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si se esta grabando, los capitulos por punto para pegar en YouTube. De lo tratado en sesion reservada solo dice que fue en reserva.",
       "esquema": {
         "type": "object",
         "properties": {}
@@ -23645,7 +23761,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 526
+        "linea": 534
       },
       "roles": [
         "asistente",
@@ -23950,7 +24066,7 @@
       "nombre": "sesion_accion",
       "titulo": "Abrir, pausar o levantar la sesión",
       "categoria": "oradores",
-      "descripcion": "Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas; `minutos` pone la hora de vuelta), `reservar` (ademas frena grabaciones y transcripcion; pide `motivo`), `reanudar` (vuelve a salir al aire), `levantar`, `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de sesion_ver) en su banca.",
+      "descripcion": "Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas y pausa la transcripcion; `minutos` pone la hora de vuelta; repetido, la cambia), `reservar` (ademas frena las grabaciones: hacelo en el acto aunque falte el `motivo`, que se agrega con `motivo_reserva`), `reanudar` (vuelve a salir al aire; el punto que empezo en reserva sigue reservado), `levantar` (tambien desde el cuarto intermedio: queda la placa de cierre hasta `sacar_placa`), `reabrir` (se levanto por error), `ensayo` (antes de abrir: la pagina no cuenta nada), `nota` (`texto`, con `punto` y `orador` si van: queda en el acta con su hora), `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de sesion_ver) en su banca.",
       "esquema": {
         "type": "object",
         "required": [
@@ -23963,8 +24079,13 @@
               "abrir",
               "cuarto_intermedio",
               "reservar",
+              "motivo_reserva",
               "reanudar",
               "levantar",
+              "reabrir",
+              "sacar_placa",
+              "ensayo",
+              "nota",
               "nueva",
               "publicar",
               "retirar",
@@ -23983,6 +24104,19 @@
           "con_pendientes": {
             "type": "boolean"
           },
+          "ensayo": {
+            "type": "boolean"
+          },
+          "texto": {
+            "type": "string"
+          },
+          "punto": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orador": {
+            "type": "string"
+          },
           "integrante": {
             "type": "string"
           }
@@ -23999,7 +24133,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 595
+        "linea": 611
       },
       "roles": [
         "asistente",
@@ -24015,7 +24149,7 @@
       "nombre": "sesion_ver",
       "titulo": "En qué está la sesión",
       "categoria": "oradores",
-      "descripcion": "La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que fue pasando, con su hora.",
+      "descripcion": "La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que fue pasando, con su hora. De la votacion dice la mayoria, cuantos votos hacen falta (`necesarios`) y si `alcanza`. De lo reservado, solo que lo hubo.",
       "esquema": {
         "type": "object",
         "properties": {}
@@ -24031,105 +24165,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 583
-      },
-      "roles": [
-        "asistente",
-        "recepcion",
-        "vigilante"
-      ]
-    },
-    {
-      "nombre": "sesion_votacion",
-      "titulo": "La votación del cuerpo",
-      "categoria": "oradores",
-      "descripcion": "La votacion de los integrantes, la que vale: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano o secreta}, cuando la presidencia la puso a votacion), `votar` ({integrante, voto}), `contar` ({afirmativos, negativos, abstenciones, no_participan}, a mano o secreta), `proclamar` (carga el resultado oficial; no deja si falta un voto o la cuenta no da los presentes; con `desempate` si empato) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.",
-      "esquema": {
-        "type": "object",
-        "required": [
-          "accion"
-        ],
-        "properties": {
-          "accion": {
-            "type": "string",
-            "enum": [
-              "abrir",
-              "votar",
-              "contar",
-              "proclamar",
-              "anular"
-            ]
-          },
-          "asunto": {
-            "type": "string"
-          },
-          "punto": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "mayoria": {
-            "type": "string"
-          },
-          "metodo": {
-            "type": "string",
-            "enum": [
-              "nominal",
-              "mano",
-              "secreta"
-            ]
-          },
-          "integrante": {
-            "type": "string"
-          },
-          "voto": {
-            "type": "string",
-            "enum": [
-              "afirmativo",
-              "negativo",
-              "abstencion",
-              "no_participa"
-            ]
-          },
-          "afirmativos": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "negativos": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "abstenciones": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "no_participan": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "desempate": {
-            "type": "string",
-            "enum": [
-              "afirmativo",
-              "negativo"
-            ]
-          },
-          "motivo": {
-            "type": "string"
-          }
-        }
-      },
-      "clase": "escritura",
-      "hilo": "interfaz",
-      "soloLectura": false,
-      "destructiva": false,
-      "idempotente": false,
-      "etiquetas": {
-        "propias": "votar desde el celular votacion remota abrir votacion sin la central cartel rojo cuenta regresiva votacion nominal mano alzada secreta proclamar desempate votar concejal",
-        "porPrefijo": ""
-      },
-      "donde": {
-        "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 623
+        "linea": 598
       },
       "roles": [
         "asistente",
@@ -24965,7 +25001,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 609
+        "linea": 610
       },
       "roles": [
         "asistente"
@@ -25010,7 +25046,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 712
+        "linea": 713
       },
       "roles": [
         "asistente"
@@ -25036,7 +25072,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 671
+        "linea": 672
       },
       "roles": [
         "asistente"
@@ -25070,7 +25106,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 758
+        "linea": 759
       },
       "roles": [
         "asistente"
@@ -25448,7 +25484,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 982
+        "linea": 983
       },
       "roles": [
         "asistente"
@@ -25482,7 +25518,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 1048
+        "linea": 1049
       },
       "roles": [
         "asistente"
@@ -25516,7 +25552,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 1014
+        "linea": 1015
       },
       "roles": [
         "asistente"
@@ -25542,7 +25578,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 1068
+        "linea": 1069
       },
       "roles": [
         "asistente"
@@ -25678,7 +25714,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 850
+        "linea": 851
       },
       "roles": [
         "asistente"
@@ -25939,7 +25975,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 921
+        "linea": 922
       },
       "roles": [
         "asistente"
@@ -25965,7 +26001,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 824
+        "linea": 825
       },
       "roles": [
         "asistente"
@@ -26034,7 +26070,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 550
+        "linea": 551
       },
       "roles": [
         "asistente"
@@ -27680,7 +27716,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpQrTools.cpp",
-        "linea": 357
+        "linea": 359
       },
       "roles": [
         "asistente",
@@ -27724,7 +27760,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpQrTools.cpp",
-        "linea": 375
+        "linea": 377
       },
       "roles": [
         "asistente",
@@ -31159,6 +31195,75 @@
       ]
     },
     {
+      "nombre": "ocultar_rostros",
+      "titulo": "Tapar las caras en lo que se transmite",
+      "categoria": "salidas",
+      "descripcion": "Tapa todas las caras en lo que se transmite por una salida (YouTube, Twitch, un destino): para cuando hay chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "modo": {
+            "type": "string",
+            "enum": [
+              "apagado",
+              "listo",
+              "tapar"
+            ]
+          },
+          "grabacion": {
+            "type": "boolean"
+          },
+          "ver": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "estilo": {
+            "type": "string",
+            "enum": [
+              "pixelar",
+              "color"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "description": "#RRGGBB"
+          },
+          "detalle": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "salida": {
+            "type": "string",
+            "description": "Salida (id o nombre; `salidas_listar`). Sin ella, la por omisión (o la de quien llama)."
+          }
+        }
+      },
+      "clase": "aire",
+      "hilo": "control",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": true,
+      "etiquetas": {
+        "propias": "tapar caras ocultar rostros pixelar caras difuminar caras chicos ninos menores alumnos privacidad derecho de imagen que no se vean las caras en youtube anonimizar",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpSalidasTools.cpp",
+        "linea": 185
+      },
+      "roles": [
+        "asistente"
+      ],
+      "aire": {
+        "cuando": "siempre",
+        "por_que": "cambia qué caras se ven en lo que se transmite"
+      },
+      "porSalida": true
+    },
+    {
       "nombre": "record_ajustes",
       "titulo": "Ajustes de la grabación",
       "categoria": "salidas",
@@ -32675,6 +32780,64 @@
       "donde": {
         "archivo": "src/app/mcp/McpSesionTools.cpp",
         "linea": 298
+      },
+      "roles": [
+        "asistente",
+        "recepcion"
+      ]
+    },
+    {
+      "nombre": "sesion_votacion",
+      "titulo": "Votación en los celulares",
+      "categoria": "sesion",
+      "descripcion": "Los integrantes habilitados votan desde el celular (cartel rojo con el tema, las opciones y la cuenta regresiva). Si la central abre una votación, los celulares la siguen solos; esto es para votar SIN la central (o ver cómo va): `accion` abrir {tema, menu: si_no | si_no_abstencion | si_no_abstencion_nppv, segundos} | pausar | reanudar | cerrar | estado | a_quorum (carga el resultado oficial en Quórum: un voto por integrante, con el origen de cada uno; nunca sin que una persona lo pida). `voto_s` cambia el tiempo para votar de fábrica.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "accion": {
+            "type": "string",
+            "enum": [
+              "abrir",
+              "pausar",
+              "reanudar",
+              "cerrar",
+              "estado",
+              "a_quorum"
+            ]
+          },
+          "tema": {
+            "type": "string"
+          },
+          "menu": {
+            "type": "string",
+            "enum": [
+              "si_no",
+              "si_no_abstencion",
+              "si_no_abstencion_nppv"
+            ]
+          },
+          "segundos": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "voto_s": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "votar desde el celular votacion remota abrir votacion sin la central cartel rojo cuenta regresiva",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpSesionTools.cpp",
+        "linea": 229
       },
       "roles": [
         "asistente",

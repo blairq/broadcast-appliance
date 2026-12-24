@@ -21,8 +21,10 @@ void anotarVideo(json& momentos, const Momento& m) {
             x[clave] = std::max<std::int64_t>(0, x.value("empezoMs", 0LL) - desdeMs) / 1000;
             return true;
         };
-        if (anotar("videoSeg", m.grabaDesdeMs))
+        if (anotar("videoSeg", m.grabaDesdeMs)) {
             x["video"] = m.grabaArchivo.substr(m.grabaArchivo.find_last_of("/\\") + 1);
+            x["videoRuta"] = m.grabaArchivo;
+        }
         anotar("vivoSeg", m.transmiteDesdeMs);
     }
 }
@@ -73,6 +75,27 @@ void seguir(json& d, const json& a, const Momento& m) {
                                           {"momento", x["id"]},
                                           {"delGuion", true}});
     d["materiales"] = materiales;
+}
+
+/// Qué parte de la grabación es cada tema, para darle al que faltó solo el que se perdió. Va hasta que
+/// empieza el que sigue en ese video; `hastaSeg` 0 = hasta el final.
+json cortes(const json& momentos) {
+    json out = json::array();
+    for (const auto& x : momentos) {
+        const int desde = entero(x, "videoSeg", -1);
+        if (desde < 0 || texto(x, "videoRuta").empty()) continue;
+        int hasta = 0;
+        for (const auto& y : momentos)
+            if (const int s = entero(y, "videoSeg", -1);
+                s > desde && texto(y, "videoRuta") == texto(x, "videoRuta") && (hasta == 0 || s < hasta))
+                hasta = s;
+        out.push_back({{"id", texto(x, "id") + "@" + std::to_string(desde)},
+                       {"titulo", texto(x, "titulo")},
+                       {"archivo", texto(x, "videoRuta")},
+                       {"desdeSeg", desde},
+                       {"hastaSeg", hasta}});
+    }
+    return out;
 }
 
 json vacio() {
@@ -141,7 +164,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     if (accion == "reiniciar") { // la misma clase para otro curso: el plan, los materiales y la tarea quedan
         for (auto& x : d["momentos"]) {
             x["estado"] = "pendiente", x["empezoMs"] = 0, x["terminoMs"] = 0;
-            x.erase("videoSeg"), x.erase("video"), x.erase("vivoSeg");
+            x.erase("videoSeg"), x.erase("video"), x.erase("videoRuta"), x.erase("vivoSeg");
         }
         d["consigna"] = nullptr;
         d["alumnos"] = json::array();
@@ -285,6 +308,7 @@ json vista(const json& d, const Momento& m) {
             {"privado",
              {{"tiempos", tiempos},
               {"temas", temas},
+              {"cortes", cortes(d["momentos"])},
               {"minutos", total},
               {"faltanMinutos", faltan},
               {"alumnos", d["alumnos"]},

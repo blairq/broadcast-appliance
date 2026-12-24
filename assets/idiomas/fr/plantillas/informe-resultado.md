@@ -1,7 +1,11 @@
-# Résultats de la séance — {{cuerpo}}
+# {{titulo}} — {{cuerpo}}
 
 **{{evento}}** · {{fecha}} {{hora}}
 
+{{#acta}}
+{{.}}
+{{/acta}}
+{{^acta}}
 ## Quorum
 
 **{{quorum.estado}}** : {{quorum.presentes}} présents, {{quorum.necesarios}} requis ({{quorum.miembros}} membres).
@@ -9,11 +13,11 @@
 ## Ordre du jour
 
 {{#puntos.0}}
-| N° | Dossier | Objet | État | Résultat |
-|---|---|---|---|---|
+| N° | Objet | État | Résultat |
+|---|---|---|---|
 {{/puntos.0}}
 {{#puntos}}
-| {{n}} | {{expediente}} | {{titulo}} | {{estado}} | {{resultado}} |
+| {{n}} | {{#expediente}}{{expediente}}: {{/expediente}}{{titulo}} | {{estado}} | {{resultado}} |
 {{/puntos}}
 {{^puntos}}
 L'ordre du jour n'a pas été saisi.
@@ -39,6 +43,7 @@ Aucun vote officiel enregistré.
 {{^palabra}}
 Aucun enregistrement des temps de parole.
 {{/palabra}}
+{{/acta}}
 
 ---
 

@@ -534,7 +534,8 @@ class Plugin:
 
     def llamar(self, herramienta: str, args: dict | None = None, timeout: float = 30.0) -> Any:
         """Llama una herramienta del sistema (las mismas del asistente: ``help`` las lista) y devuelve su
-        resultado (dict o texto). Tira ``RuntimeError`` si falla o tarda más que `timeout`."""
+        resultado (dict o texto; una foto viene como ``{"texto", "imagen": base64, "tipo"}`` o, si no se puede
+        mandar, como ``{"capturas": [ruta]}``). Tira ``RuntimeError`` si falla o tarda más que `timeout`."""
         with self._lock:
             self._n += 1
             n = self._n

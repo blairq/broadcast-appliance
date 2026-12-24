@@ -101,3 +101,37 @@ def test_la_cara_arriba_y_ni_un_pedazo_de_camara_en_el_juego(tmp_path, camara):
     rojo = [datos[i] > 120 for i in range(0, len(datos), 3)]
     assert all(rojo[108 * 5:108 * 55])  # arriba, la cámara
     assert not any(rojo[108 * 64:])  # abajo, solo el juego
+
+
+@pytest.mark.skipif(not FF, reason="sin ffmpeg")
+def test_mirarlo_antes_y_la_mencion_entera(tmp_path):
+    for n in range(2):
+        subprocess.run([FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=4", "-c:v", "libx264", "-preset", "ultrafast",
+                        str(tmp_path / f"ba-1798063000-{n:05d}.mkv")], check=True)
+    copia = tmp_path / "recortes"
+    shutil.copytree(AQUI, copia, ignore=shutil.ignore_patterns("datos"))
+    # El momento anota el archivo que se estaba grabando, que no siempre es donde empieza.
+    m = {"id": "k1", "titulo": "La marca", "desdeSeg": 3, "dura": 3, "archivo": str(tmp_path / "ba-1798063000-00001.mkv")}
+    pedidos = [("ubicar", {"momento": m}), ("ubicar", {"momento": {**m, "archivo": str(tmp_path / "ba-1-00000.mkv")}}),
+               ("idioma", {"idioma": "en_US"}), ("mencion", {"momento": m})]
+    p = subprocess.Popen([sys.executable, str(copia / "plugin.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=copia,
+                         env={"PATH": str(Path(FF).parent), "PYTHONPATH": str(AQUI.parents[3] / "src/plugins/sdk"), "BA_PLUGIN_DIR": str(copia), "HOME": str(tmp_path)})
+    dichos = []
+    try:
+        for n, (nombre, args) in enumerate(pedidos, 1):
+            p.stdin.write(json.dumps({"t": "pedido", "n": n, "accion": "control", "args": {"nombre": nombre, "args": args}}) + "\n")
+        p.stdin.flush()
+        fin = time.time() + 40
+        for linea in p.stdout:
+            dichos.append(linea)
+            if '"ruta"' in linea or time.time() > fin:
+                break
+    finally:
+        p.kill()
+    todo = "".join(dichos)
+    assert json.dumps(str(tmp_path / "ba-1798063000-00000.mkv"), ensure_ascii=False) in todo and "sin_archivo" in todo
+    assert "Vertical clips" in todo and (copia / "datos/idioma.txt").read_text() == "en"
+    hecho = next(tmp_path.rglob("Menciones/00.00.03 La marca.mp4"))
+    v = json.loads(subprocess.run([shutil.which("ffprobe"), "-v", "error", "-of", "json", "-show_streams", "-show_format", str(hecho)],
+                                  capture_output=True, text=True, check=True).stdout)
+    assert v["streams"][0]["width"] == 640 and abs(float(v["format"]["duration"]) - 3) < 0.3

@@ -41,7 +41,7 @@
    "titulo": "Paid parking downtown",
    "expediente": "0398",
    "estado": "votado",
-   "resultado": "Approved: 7 in favor, 3 against, 1 abstentions"
+   "resultado": "Approved: 5 in favor, 5 against, 1 abstentions"
   },
   {
    "n": 3,
@@ -230,7 +230,9 @@
      "lugar": "sala",
      "habla": false,
      "fila": 0,
-     "columna": 0
+     "columna": 0,
+     "x": -2.4,
+     "y": -0.9
     },
     {
      "nombre": "Sample councillor 2",
@@ -240,7 +242,9 @@
      "lugar": "sala",
      "habla": false,
      "fila": 0,
-     "columna": 1
+     "columna": 1,
+     "x": -2.4,
+     "y": -2.15
     },
     {
      "nombre": "Sample councillor 3",
@@ -250,7 +254,9 @@
      "lugar": "sala",
      "habla": false,
      "fila": 0,
-     "columna": 2
+     "columna": 2,
+     "x": -2.4,
+     "y": -3.4
     },
     {
      "nombre": "Sample councillor 4",
@@ -260,7 +266,9 @@
      "lugar": "sala",
      "habla": false,
      "fila": 0,
-     "columna": 3
+     "columna": 3,
+     "x": -1.95,
+     "y": -4.65
     },
     {
      "nombre": "Sample councillor 5",
@@ -270,7 +278,9 @@
      "lugar": "sala",
      "habla": false,
      "fila": 0,
-     "columna": 4
+     "columna": 4,
+     "x": -0.65,
+     "y": -5
     },
     {
      "nombre": "Sample councillor 6",
@@ -280,7 +290,9 @@
      "lugar": "sala",
      "habla": true,
      "fila": 0,
-     "columna": 5
+     "columna": 5,
+     "x": 0.65,
+     "y": -5
     },
     {
      "nombre": "Sample councillor 7",
@@ -290,7 +302,9 @@
      "lugar": "sala",
      "habla": false,
      "fila": 1,
-     "columna": 0
+     "columna": 0,
+     "x": 1.95,
+     "y": -4.65
     },
     {
      "nombre": "Sample councillor 8",
@@ -300,7 +314,9 @@
      "lugar": "remoto",
      "habla": false,
      "fila": 1,
-     "columna": 1
+     "columna": 1,
+     "x": 2.4,
+     "y": -3.4
     },
     {
      "nombre": "Sample councillor 9",
@@ -310,7 +326,9 @@
      "lugar": "sala",
      "habla": false,
      "fila": 1,
-     "columna": 2
+     "columna": 2,
+     "x": 2.4,
+     "y": -2.15
     },
     {
      "nombre": "Sample councillor 10",
@@ -320,7 +338,9 @@
      "lugar": "sala",
      "habla": false,
      "fila": 1,
-     "columna": 3
+     "columna": 3,
+     "x": 2.4,
+     "y": -0.9
     },
     {
      "nombre": "Sample councillor 11",
@@ -330,7 +350,9 @@
      "lugar": "",
      "habla": false,
      "fila": 1,
-     "columna": 4
+     "columna": 4,
+     "x": 3.9,
+     "y": -1.5
     },
     {
      "nombre": "Sample councillor 12",
@@ -340,7 +362,9 @@
      "lugar": "sala",
      "habla": false,
      "fila": 1,
-     "columna": 5
+     "columna": 5,
+     "x": 3.9,
+     "y": -2.8
     }
    ],
    "presidencia": {
@@ -372,8 +396,8 @@
    {
     "asunto": "Paid parking downtown",
     "punto": 2,
-    "afirmativos": 7,
-    "negativos": 3,
+    "afirmativos": 5,
+    "negativos": 5,
     "abstenciones": 1,
     "aprobado": true
    },
@@ -539,12 +563,12 @@
      "resumen": "You pay by the hour on twenty blocks, Monday to Friday, 8 to 6. People who live there do not pay.",
      "autor": "City Manager",
      "comision": "Traffic",
-     "mayoria": "absoluta",
+     "mayoria": "simple",
      "estado": "votado",
-     "resultado": "Approved: 7 in favor, 3 against, 1 abstentions",
+     "resultado": "Approved: 5 in favor, 5 against, 1 abstentions",
      "votos": {
-      "si": 7,
-      "no": 3,
+      "si": 5,
+      "no": 5,
       "abstenciones": 1
      },
      "aprobado": true,
@@ -577,7 +601,7 @@
        "nombre": "Sample councillor 5",
        "bloque": "Neighbors Together",
        "banca": "5",
-       "voto": "si"
+       "voto": "abstencion"
       },
       {
        "nombre": "Sample councillor 6",
@@ -601,13 +625,13 @@
        "nombre": "Sample councillor 9",
        "bloque": "City Union",
        "banca": "9",
-       "voto": "si"
+       "voto": "no"
       },
       {
        "nombre": "Sample councillor 10",
        "bloque": "Local Movement",
        "banca": "10",
-       "voto": "abstencion"
+       "voto": "no"
       },
       {
        "nombre": "Sample councillor 11",
@@ -625,7 +649,8 @@
      "video": {
       "youtube": "aaaaaaaaaaa",
       "s": 2100
-     }
+     },
+     "desempate": "afirmativo"
     },
     {
      "id": "p3",

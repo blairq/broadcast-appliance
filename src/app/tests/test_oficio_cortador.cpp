@@ -47,6 +47,28 @@ void argumentos() {
     CHECK(argumentosDeCorte("dia1.mkv", 1, 0, "x.mkv")[6] == "0", "nunca antes del principio");
 }
 
+void fotos(const QString& ffmpeg) {
+    const QStringList a = argumentosDeFoto("dia1.mkv", 42, "x.jpg");
+    CHECK(a[a.indexOf("-ss") + 1] == "42" && a.indexOf("-ss") < a.indexOf("-i") && a.contains("-frames:v"), "un cuadro, en ese segundo");
+    CHECK(!Cortador("x").foto("f1", "", 5, "Una", "Fotos").isEmpty() && !Cortador("x").foto("f1", "dia1.mkv", -1, "Una", "Fotos").isEmpty(), "lo que no se grabó");
+    if (ffmpeg.isEmpty()) return;
+    QTemporaryDir d;
+    const QString grabacion = d.filePath("dia1.mkv");
+    QProcess p;
+    p.start(ffmpeg, {"-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=160x90:rate=10", "-t", "8", grabacion});
+    CHECK(p.waitForFinished(20000) && p.exitCode() == 0, "la grabación de prueba");
+    Cortador c(ffmpeg);
+    CHECK(c.foto("f1", grabacion, 5, "10.42.07 Banco", "Fotos").isEmpty() && c.foto("f2", grabacion, 60, "Tarde", "Fotos").isEmpty(), "dos fotos");
+    esperar(c);
+    QFile foto(c.trabajos()["f1"].toMap()["ruta"].toString());
+    CHECK(foto.fileName().endsWith("Fotos/10.42.07 Banco.jpg") && foto.open(QIODevice::ReadOnly) && foto.read(2) == QByteArray("\xff\xd8"), "es un JPEG con su nombre");
+    CHECK(estado(c, "f2") == "error", "después del final no hay nada, y lo dice");
+    Cortador otro(ffmpeg);
+    CHECK(otro.foto("f1", grabacion, 5, "10.42.07 Banco", "Fotos").isEmpty(), "otra vez");
+    esperar(otro);
+    CHECK(estado(otro, "f1") == "listo" && QDir(d.filePath("Fotos")).entryList(QDir::Files).size() == 1, "no la repite");
+}
+
 void errores() {
     QTemporaryDir d;
     const QString grabacion = d.filePath("dia1.mkv");
@@ -101,6 +123,7 @@ int main(int argc, char** argv) {
     nombres();
     argumentos();
     errores();
+    fotos(argc > 1 ? argv[1] : "");
     if (argc > 1) deVerdad(argv[1]);
     std::printf(g_fallas == 0 ? "todo bien\n" : "%d fallas\n", g_fallas);
     return g_fallas == 0 ? 0 : 1;

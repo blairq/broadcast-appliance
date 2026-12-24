@@ -30,6 +30,11 @@ audio::ObjetivoLoudness ServicioSalidas::objetivoLoudness() {
         rt_.root_, [this](const std::string& salida) { return rt_.motorPropio().loudnessDe(salida); }, [this]() { rt_.motorPropio().aplicarLoudness(); });
 }
 
+void ServicioSalidas::cuidarGuardadas() {
+    for (const auto& s : salidas::leer(config::leerObjeto(archivoSalidas())).salidas)
+        if (!s.cuidado.empty()) rt_.motorPropio().cuidarCaras(s.id, s.cuidado);
+}
+
 void ServicioSalidas::crearSalidasGuardadas() {
     bool alguna = false;
     for (const auto& s : salidas::leer(config::leerObjeto(archivoSalidas())).salidas) {
@@ -80,13 +85,14 @@ nlohmann::json ServicioSalidas::salidas() const {
                        {"por_omision", s.id == salidas::kPorOmision},
                        {"andando", rt_.motorPropio().existeSalida(s.id)},
                        {"escena", rt_.motorPropio().currentScene(s.id)},
-                       {"codificador", s.codificador}});
+                       {"codificador", s.codificador},
+                       {"cuidado", s.cuidado}});
     return {{"tope", l.tope}, {"salidas", arr}};
 }
 
 std::string ServicioSalidas::crearSalida(const std::string& id, const std::string& nombre, const std::string& color) {
     salidas::Lista l = salidas::leer(config::leerObjeto(archivoSalidas()));
-    if (std::string e = salidas::agregar(l, {id, nombre, color, 0, {}, {}}); !e.empty()) return e;
+    if (std::string e = salidas::agregar(l, {id, nombre, color, 0, {}, {}, {}, nlohmann::json::object()}); !e.empty()) return e;
     // Que la máquina dé abasto lo dice sistema_recursos: el tope es el límite que puso el operador.
     if (!rt_.motorPropio().crearSalida(id, l.buscar(id)->nombre)) return rt_.motorPropio().lastError();
     if (!config::guardar(archivoSalidas(), salidas::aJson(l)))
@@ -104,6 +110,8 @@ std::string ServicioSalidas::editarSalida(const std::string& id, const nlohmann:
     salidas::Lista l = salidas::leer(config::leerObjeto(archivoSalidas()));
     if (std::string e = salidas::editar(l, id, cambios); !e.empty()) return e;
     config::guardar(archivoSalidas(), salidas::aJson(l));
+    if (cambios.contains("cuidado"))
+        if (const salidas::Salida* s = l.buscar(id); s != nullptr) rt_.motorPropio().cuidarCaras(s->id, s->cuidado);
     publicarSalidas(rt_.motorPropio().status());
     rt_.avisar(Cambio::Salidas);
     return {};

@@ -14,13 +14,18 @@ SIN_FIN = 1 << 62
 
 def excluidos(registro: list) -> list[tuple[int, int]]:
     """Los ratos que no van en ningún video: cuartos intermedios y sesiones reservadas."""
-    out, desde = [], None
+    out, desde, volveria = [], None, None
     for r in registro or []:
         if r.get("que") in _TAPAN and desde is None:
             desde = int(r["ms"])
         elif r.get("que") in _DESTAPAN and desde is not None:
             out.append((desde, int(r["ms"])))
+            # Se levantó tapada: si la reabren, vuelve tapada.
+            volveria = desde if r["que"] == "levanta" else None
             desde = None
+        elif r.get("que") == "reabre" and volveria is not None:
+            out.pop()
+            desde, volveria = volveria, None
     if desde is not None:  # quedó sin reanudar: de ahí en adelante, nada
         out.append((desde, SIN_FIN))
     return out

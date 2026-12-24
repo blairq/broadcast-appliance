@@ -1,6 +1,7 @@
 // La grabación, separada en un video por tema (assets/plugins/videos-por-parte). El plugin se instala y se
 // prende solo la primera vez que se pide, y se apaga al irse: si nadie lo usa, no corre.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -31,7 +32,7 @@ Bloque {
         if (corre) pedir(); else pl.prender(plugin, true)
     }
     function pedir() {
-        const a = { idioma: Qt.locale().name.slice(0, 2) }
+        const a = { idioma: Qt.locale().name.slice(0, 2), antes_s: margen.value, despues_s: margen.value }
         if (partes) a.partes = partes
         pl.controlUi(plugin, "cortar", JSON.stringify(a))
     }
@@ -110,13 +111,20 @@ Bloque {
             text: modelData; color: Theme.warn; font { family: Theme.font; pixelSize: 13 }
         }
     }
+    RowLayout {
+        Layout.fillWidth: true
+        visible: raiz.temas > 0 && !raiz.separando && !Studio.aire.recording
+        spacing: 8
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Segundos de más al principio y al final"); color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+        SpinBox { id: margen; from: 0; to: 30; value: 2; Accessible.name: qsTr("Segundos de más al principio y al final") }
+    }
     Flow {
         Layout.fillWidth: true
         spacing: 8
         GlassButton {
             visible: !raiz.separando
             enabled: raiz.temas > 0 && !Studio.aire.recording && !!raiz.pl
-            active: raiz.trabajo.fase !== "listo"
+            active: enabled && raiz.trabajo.fase !== "listo"
             text: raiz.trabajo.fase === "listo" ? qsTr("Separar otra vez") : raiz.temas > 1 ? qsTr("Separar en %1 videos").arg(raiz.temas) : qsTr("Separar los videos")
             onClicked: raiz.separar()
         }

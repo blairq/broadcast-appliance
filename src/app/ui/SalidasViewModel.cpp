@@ -57,7 +57,7 @@ SalidasViewModel::SalidasViewModel(Partes p, QObject* parent) : QObject(parent),
     p_.ventanilla.pedir("conmutadores", [c = conmutadores_.get()]() { c->sincronizar(); });
     lista_ = std::make_unique<JsonListModel>(QStringList{"id", "nombre", "color", "porOmision", "alAire", "armada",
                                                          "transmitiendo", "grabando", "archivo", "destinos", "programa",
-                                                         "codificador"},
+                                                         "codificador", "cuidado"},
                                              this);
     p_.ventanilla.escuchar(this, [this](unsigned partes) { alCambiar(partes); });
     // La máquina se pone justa (o se alivia): cambia el aviso de crear otra salida.
@@ -121,16 +121,31 @@ bool SalidasViewModel::rehacerFilas(QJsonArray* alGateway) {
                                // La clave de FrameService de su programa (la por omisión, la de siempre).
                                {"programa", s.porOmision ? QStringLiteral("program") : "program:" + qs(s.id)},
                                {"codificador", qs(s.codificador)},
+                               {"cuidado", QJsonDocument::fromJson(QByteArray::fromStdString(s.cuidado.dump())).object()},
                                {"transmitiendo", s.transmitiendo},
                                {"grabando", s.grabando}};
         if (alGateway != nullptr)
             alGateway->append(QJsonObject{{"id", fila["id"]}, {"nombre", fila["nombre"]}, {"color", fila["color"]}, {"porOmision", fila["porOmision"]}});
         filas.append(fila);
+        avisarCuidado(s.id, s.transmitiendo, s.cuidado);
     }
     const bool cambiaron = filas != lista_->items() || f.tope != tope_;
     tope_ = f.tope;
     if (filas != lista_->items()) lista_->setItems(filas);
     return cambiaron;
+}
+
+void SalidasViewModel::avisarCuidado(const std::string& id, bool transmitiendo, const nlohmann::json& cuidado) {
+    // La gente está viendo un cuadro tapado entero: quien maneja la salida tiene que saberlo.
+    const nlohmann::json ahora = cuidado.value("ahora", nlohmann::json::object());
+    const std::string estado = ahora.value("estado", std::string());
+    std::string& antes = cuidadoAntes_[id];
+    const bool mal = transmitiendo && (estado == "entero" || estado == "caido");
+    if (mal && antes != "mal")
+        emit notify(tr("«Ocultar rostros» no puede mirar la imagen y por seguridad tapa todo lo que sale (%1)").arg(qs(ahora.value("motivo", std::string()))), "error");
+    else if (!mal && antes == "mal" && transmitiendo)
+        emit notify(tr("«Ocultar rostros» volvió a mirar la imagen: se ve de nuevo, con las caras tapadas"), "ok");
+    antes = mal ? "mal" : "";
 }
 
 void SalidasViewModel::publicar() {
@@ -514,10 +529,30 @@ void SalidasViewModel::setCodificador(const QString& id, const QString& codifica
     });
 }
 
+void SalidasViewModel::cuidar(const QString& id, const QVariantMap& cambios) {
+    const std::string j = QJsonDocument(QJsonObject::fromVariantMap(cambios)).toJson(QJsonDocument::Compact).toStdString();
+    editar(id.toStdString(), nlohmann::json{{"cuidado", nlohmann::json::parse(j, nullptr, false)}}, -1, [this](const std::string& e) {
+        if (!e.empty()) emit notify(qs(e), "error");
+    });
+}
+
 void SalidasViewModel::ftbUi(bool activar, int ms, const QString& audio) {
     // placaCambio llega con la foto (la placa de la activa).
     pedir("aire_ftb", [&sa = *seguridadAire_, activar, ms, a = audio.toStdString(), salida = activaId()](AppRuntime&) {
         return sa.ftb(activar, ms, a, salida);
+    });
+}
+
+void SalidasViewModel::ftbTodasUi(bool activar, int ms, const QString& audio) {
+    std::vector<std::string> faltan;
+    for (const FotoMotor::Salida& s : p_.ventanilla.foto().salidas)
+        if (s.placa.value("ftb", false) != activar) faltan.push_back(s.porOmision ? std::string() : s.id);
+    if (faltan.empty()) return;
+    pedir("aire_ftb", [&sa = *seguridadAire_, activar, ms, a = audio.toStdString(), faltan = std::move(faltan)](AppRuntime&) {
+        std::string error;
+        for (const std::string& id : faltan)
+            if (const std::string e = sa.ftb(activar, ms, a, id); !e.empty()) error = e; // las demás, igual
+        return error;
     });
 }
 

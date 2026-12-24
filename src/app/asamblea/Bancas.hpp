@@ -90,6 +90,8 @@ class Bancas : public QObject {
     /// Tiene su turno y su rótulo; cámara y micrófono, los que estén puestos. No cuenta para el quórum ni vota.
     Q_INVOKABLE bool agregarPersona(const QString& nombre, const QString& cargo = {});
     Q_INVOKABLE void quitar(const QString& clave);
+    /// Un lugar antes en la fila: el orden lo decide la presidencia.
+    Q_INVOKABLE void subir(const QString& clave);
     /// La pone al aire: `modo` "armar" (de fábrica) o "directo". Devuelve "" o el
     /// error; los avisos (cámara al aire, sin preset) van en `aviso`.
     Q_INVOKABLE void alAire(const QString& clave, const QString& modo = "armar", int segundos = -1);

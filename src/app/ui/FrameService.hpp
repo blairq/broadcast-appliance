@@ -26,6 +26,8 @@
 //               "program" y "armada" de siempre (las dos claves valen lo mismo);
 //               los de las demás se le piden al motor solos mientras alguien los
 //               lea (latest) y se sueltan cuando nadie los mira.
+//   "publico:<salida>"  lo que se transmite por esa salida (docs/funciones/OCULTAR-ROSTROS.md):
+//               con «Ocultar rostros», tapado; si no, su programa
 //
 // Modelo de threading (F3-11): `poll()` lo llama un timer del hilo de la UI y ahí
 // queda solo lo barato: las vistas del motor se toman SIN COPIARLAS (la QImage

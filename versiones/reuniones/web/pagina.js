@@ -1,12 +1,16 @@
 // La página de OurMeet: la hoja de la reunión. Antes dice qué se va a tratar y qué leer; durante,
 // el tema de ahora y lo que ya se acordó; después, qué se decidió y quién quedó con qué.
-// Los datos son los acuerdos del programa (e.oficio, tipo «acuerdos»). Si no hay temas cargados ahí,
-// se muestran los bloques del guion (e.secciones).
+// Los datos son los acuerdos del programa (e.oficio, tipo «acuerdos»).
 "use strict";
 (function () {
   const { h, t, llenar, dia, mayuscula, hoy, guardado, guardar, ficha, alCalendario, repintar, reloj, documentos } = Oficio;
   const limpio = (s) => String(s || "").replace(/[‹›]/g, "").trim();
-  const enCurso = (e) => e.estado === "en_vivo" || e.estado === "pausa";
+  const datosDe = (e) => (e.oficio || {}).datos || {};
+  // Una reunión no siempre sale al aire ni corre un guion: si se está tratando un tema, está en curso.
+  const tratando = (d) => (d.temas || []).some((x) => x.estado === "actual");
+  // Un tema que quedó abierto de un ensayo, días antes, no cuenta.
+  const falta = (e) => (e.inicioMs || 0) - BAEvento.ahora() > 3 * 3600000;
+  const enCurso = (e, d) => e.estado === "en_vivo" || e.estado === "pausa" || (e.estado !== "terminado" && tratando(d) && !falta(e));
   const igual = (a, b) => limpio(a).toLocaleLowerCase() === limpio(b).toLocaleLowerCase();
 
   /// La hora del evento, «10:15», en su huso.
@@ -17,13 +21,11 @@
 
   // --- Los temas, con la hora en que empieza cada uno ----------------------------------------------
   function temasDe(e, d) {
-    let l = (d.temas || []).map((x) => ({ id: x.id, titulo: limpio(x.titulo), quien: limpio(x.quien), minutos: +x.minutos || 0, estado: x.estado, empezoMs: +x.empezoMs || 0 }));
-    if (!l.length) l = (e.secciones || []).map((s) => ({ id: s.id, titulo: limpio(s.nombre), quien: "", minutos: Math.round((s.duracionSeg || 0) / 60),
-      estado: s.estado === "actual" ? "actual" : s.estado === "hecha" ? "hecho" : "pendiente", empezoMs: s.inicioRealMs || 0 }));
+    const l = (d.temas || []).map((x) => ({ id: x.id, titulo: limpio(x.titulo), quien: limpio(x.quien), minutos: +x.minutos || 0, estado: x.estado, empezoMs: +x.empezoMs || 0 }));
     // La hora de cada uno sale de sumar minutos: si a alguno le faltan, de ahí en más no se inventa.
     // En curso se cuenta desde el tema de ahora; si se pasó de su tiempo, lo que sigue se corre.
     const i = l.findIndex((x) => x.estado === "actual");
-    let desde = i < 0 && e.estado === "proximo" ? e.inicioMs || 0 : 0;
+    let desde = i < 0 && e.estado === "proximo" && l.every((x) => x.estado === "pendiente") ? e.inicioMs || 0 : 0;
     l.forEach((x, k) => {
       if (k === i) { desde = x.empezoMs && x.minutos ? Math.max(x.empezoMs + x.minutos * 60000, BAEvento.ahora()) : 0; return; }
       if (i >= 0 && k < i) return;
@@ -42,7 +44,7 @@
     return [
       h("ol.temas", l.map((x) => h("li." + (x.estado || "pendiente"), { "aria-current": x.estado === "actual" ? "step" : null },
         h("span.tema-hora", x.estado === "hecho" ? t("Tratado") : x.estado === "actual" ? t("Ahora") : x.aLas ? hora(e, x.aLas) : ""),
-        h("div", h("b", x.titulo), (x.quien || x.minutos > 0) && h("span", [x.quien, x.minutos ? minutos(x.minutos) : ""].filter(Boolean).join(", ")))))),
+        h("div", h("b", x.titulo), (x.quien || x.minutos > 0) && h("span", [x.quien, x.minutos ? minutos(x.minutos) : "", x.estado === "a_medias" ? t("quedó a medias") : ""].filter(Boolean).join(", ")))))),
       e.estado === "proximo" && total > 0 && l.every((x) => x.minutos) && h("p.temas-total", llenar(t("En total, %1."), minutos(total))),
     ];
   }
@@ -61,14 +63,20 @@
   function botones(e, d) {
     if (e.estado === "terminado") return null;
     const total = temasDe(e, d).reduce((a, x) => a + x.minutos, 0);
+    // Quien abrió la página con su clave ya es un invitado: entra con un toque, con el PIN puesto.
+    const entrada = /^#[\w%=&.~-]+$/.test(d.entrada || "") ? d.entrada : "";
+    const sala = "/invitados/" + entrada;
     return [
-      e.invitados !== false && h("a.boton", { href: "/invitados/" }, t("Entrar a la reunión")),
-      !enCurso(e) && alCalendario(e, { titulo: limpio(e.nombre), dia: e.fecha, hora: e.inicioMs ? hora(e, e.inicioMs) : "", minutos: total, lugar: limpio((e.info || {}).lugar) }, t("Agendar la reunión")),
-      e.invitados !== false && h("p.nota", t("Se entra desde el navegador, sin instalar nada. El PIN está en la invitación.")),
+      e.invitados !== false && h("a.boton", { href: sala }, t("Entrar a la reunión")),
+      !enCurso(e, d) && alCalendario(e, { titulo: limpio(e.nombre), dia: e.fecha, hora: e.inicioMs ? hora(e, e.inicioMs) : "", minutos: total, lugar: limpio((e.info || {}).lugar),
+        // El de la página lleva su clave: es el calendario de alguien que ya la tiene.
+        detalle: [location.hash.startsWith("#k=") ? t("Los temas y los documentos:") + " " + location.href : "",
+          e.invitados !== false ? t("Para entrar, tocá este enlace. Se abre en el navegador, no hay que instalar nada:") : ""].filter(Boolean).join("\n"), enlace: e.invitados !== false ? location.origin + sala : "" }, t("Agendar la reunión")),
+      e.invitados !== false && h("p.nota", entrada ? t("Se entra desde el navegador, sin instalar nada.") : t("Se entra desde el navegador, sin instalar nada. El PIN está en la invitación.")),
     ];
   }
   function ahora(e, d) {
-    if (!enCurso(e)) return null;
+    if (!enCurso(e, d)) return null;
     const l = temasDe(e, d), i = l.findIndex((x) => x.estado === "actual");
     if (e.estado === "pausa") return [h("p", t("En pausa")), h("strong", t("Ya volvemos"))];
     if (i < 0) return null;
@@ -110,7 +118,24 @@
     const l = decisionesDe(d);
     return l.length ? h("ol.decisiones", l.map((x) => h("li", h("b", x.texto), x.tema && h("span", x.tema)))) : null;
   }
-  const abiertosDe = (d) => (d.abiertos || []).map((x) => limpio(x.texto)).filter(Boolean);
+  const abiertosDe = (d) => (d.abiertos || []).filter((x) => limpio(x.texto)).map((x) => limpio(x.texto) + (limpio(x.quien) ? " (" + llenar(t("lo trae %1"), limpio(x.quien)) + ")" : ""));
+  const notasDe = (d) => (d.notas || []).map((x) => limpio(x.texto)).filter(Boolean);
+  function notas(e, d) {
+    const l = notasDe(d);
+    return l.length ? h("ul.abiertos", l.map((x) => h("li", x))) : null;
+  }
+  /// Las reuniones de antes, si quien organiza eligió mostrarlas.
+  function anteriores(e, d) {
+    const l = (d.anteriores || []).filter((x) => (x.decisiones || []).length || (x.abiertos || []).length);
+    return l.length ? l.map((x) => h("details.anterior", h("summary", [x.dia ? mayuscula(dia(x.dia, true)) : "", limpio(x.titulo)].filter(Boolean).join(", ")),
+      (x.decisiones || []).length > 0 && [h("h3", t("Qué se decidió")), h("ul.abiertos", x.decisiones.map((y) => h("li", limpio(y))))],
+      (x.abiertos || []).length > 0 && [h("h3", t("Quedó sin resolver")), h("ul.abiertos", x.abiertos.map((y) => h("li", limpio(y))))])) : null;
+  }
+  /// Terminó y no se anotó nada: se dice, en lugar de dejar la hoja en blanco.
+  function vacia(e, d) {
+    if (e.estado !== "terminado" || tareasDe(d).length || decisionesDe(d).length || abiertosDe(d).length || notasDe(d).length) return null;
+    return h("p", t("La reunión terminó y todavía no hay nada anotado. Si falta algo, preguntale a quien te invitó."));
+  }
   function abiertos(e, d) {
     const l = abiertosDe(d);
     return l.length ? h("ul.abiertos", l.map((x) => h("li", x))) : null;
@@ -144,11 +169,12 @@
     parte(t("Qué se decidió"), decisionesDe(d).map((x) => x.texto));
     parte(t("Quién hace qué"), porPersona(d).flatMap(([q, m]) => m.map((x) => (q || t("Falta decidir quién")) + ": " + x.texto + " (" + plazo(e, x) + ")")));
     parte(t("Quedó sin resolver"), abiertosDe(d));
+    parte(t("Notas"), notasDe(d));
     return l.join("\n");
   }
   function copiar(e, d) {
     const b = h("button.boton.segundo", { type: "button", "data-foco": "copiar", al: { click: async () => {
-      try { await navigator.clipboard.writeText(resumen(BAEvento.estado(), ((BAEvento.estado().oficio || {}).datos) || d)); b.textContent = t("Copiado"); }
+      try { await navigator.clipboard.writeText(resumen(BAEvento.estado(), datosDe(BAEvento.estado()))); b.textContent = t("Copiado"); }
       catch (err) { b.textContent = t("No se pudo copiar"); }
       setTimeout(() => { b.textContent = t("Copiar el resumen"); }, 2500);
     } } }, t("Copiar el resumen"));
@@ -156,7 +182,7 @@
   }
 
   Oficio.pagina({
-    graba, cabeza, botones, ahora, tuyo, decisiones, copiar, tareas, abiertos, temas,
+    graba, cabeza, botones, ahora, tuyo, decisiones, copiar, tareas, abiertos, notas, temas, anteriores, vacia,
     documentos: (e) => documentos(e.documentos || []),
     proxima: ficha.proximos, lugar: ficha.lugar,
   }, (e) => {

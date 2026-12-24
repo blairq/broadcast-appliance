@@ -43,7 +43,7 @@ Bloque {
         Layout.fillWidth: true
         visible: raiz.editando
         wrapMode: Text.WordWrap
-        text: qsTr("Con * adelante es una sorpresa: no sale en la página web hasta que hables de eso. Con $ adelante es una mención paga: queda marcada entera, para mandársela a la marca.")
+        text: qsTr("Con * adelante es una sorpresa: no sale en la página web hasta que hables de eso. Con $ adelante es una mención paga: mientras hablás de eso se ve «Auspicia», y queda marcada entera, para mandársela a la marca.")
         color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
     }
     ListView {
