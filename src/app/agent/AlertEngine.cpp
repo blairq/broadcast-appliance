@@ -511,7 +511,14 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
     } else if (type == "audio_silence" && in_.audio) {
         if (p.value("onlyWhenLive", true) && in_.status) {
             const auto s = in_.status();
-            if (!s.streaming && !s.recording) return;
+            if (!s.streaming && !s.recording) {
+                // Ya no sale ni se graba nada: la que había no queda en rojo, y lo que empiece después cuenta de cero.
+                for (const auto& a : in_.audio())
+                    if (matchName(p.value("source", "*"), a.name))
+                        bien(rule, st, "quiet:" + a.name, now,
+                             ba::i18n::llenar(ba::i18n::traducir("alertas", "Ya no sale ni se graba nada: el silencio en '%1' no importa."), {a.name}));
+                return;
+            }
         }
         const double thr = p.value("belowDb", -55.0);
         const std::int64_t forMs = static_cast<std::int64_t>(p.value("forSec", 15.0) * 1000);
@@ -519,8 +526,7 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
             if (!matchName(p.value("source", "*"), a.name)) continue;
             const std::string k = "quiet:" + a.name;
             if (a.muted) { // lo callado a propósito no cuenta: al volver, se empieza de cero
-                st.since.erase(k);
-                st.seen.erase(k);
+                bien(rule, st, k, now, ba::i18n::llenar(ba::i18n::traducir("alertas", "'%1' está en silencio a propósito."), {a.name}));
                 continue;
             }
             if (a.peakDb < thr) {
@@ -1205,7 +1211,7 @@ void AlertEngine::despertar(std::uint64_t id) {
     }
 }
 
-void AlertEngine::bien(json& rule, State& st, const std::string& k, std::int64_t now) {
+void AlertEngine::bien(json& rule, State& st, const std::string& k, std::int64_t now, const std::string& yaNo) {
     const double volverSec = rule["params"].value("volverSec", 5.0);
     const auto suya = [&](const json& e) { return e["ruleId"] == rule["id"] && e.value("cond", std::string()) == k; };
     if (volverSec <= 0 || std::none_of(activas_.begin(), activas_.end(), suya)) {
@@ -1215,7 +1221,7 @@ void AlertEngine::bien(json& rule, State& st, const std::string& k, std::int64_t
         return;
     }
     const std::int64_t bienDesde = st.since.emplace("ok:" + k, now).first->second;
-    if (now - bienDesde < static_cast<std::int64_t>(volverSec * 1000)) return;
+    if (yaNo.empty() && now - bienDesde < static_cast<std::int64_t>(volverSec * 1000)) return;
     // Siguió bien: se baja (todas las suyas: la transmisión repite la alarma cada tanto).
     std::int64_t malDesde = bienDesde;
     std::string volver;
@@ -1242,7 +1248,7 @@ void AlertEngine::bien(json& rule, State& st, const std::string& k, std::int64_t
     const std::string nombre = rule.value("name", std::string());
     const std::string generico =
         ba::i18n::llenar(ba::i18n::traducir("alertas", "Se arregló solo: «%1» (duró %2 s)."), {nombre, std::to_string(duro)});
-    std::string texto = volver.empty() ? generico : volver;
+    std::string texto = !yaNo.empty() ? yaNo : volver.empty() ? generico : volver;
     for (auto i = texto.find('\x01'); i != std::string::npos; i = texto.find('\x01', i))
         texto.replace(i, 1, std::to_string(duro));
     json ev{{"id", ++seq_},

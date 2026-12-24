@@ -115,8 +115,8 @@ class AlarmasViewModel : public QObject {
     Q_INVOKABLE bool silenciar(const QString& disparador, bool silenciar);
     /// Silencia (o les devuelve el sonido a) todas las críticas por reconocer.
     Q_INVOKABLE void silenciarCriticas(bool silenciar);
-    /// La imagen queda quieta a propósito (`porque`: «pausa», «cafe», «espera»…): sin alarma de negro
-    /// ni de congelado hasta que se suelta. Ver agent::QuietoAProposito.
+    /// La imagen queda quieta a propósito (`porque`: «pausa», «cafe», «espera»…): sin alarma de negro,
+    /// de congelado ni de silencio hasta que se suelta. Ver agent::QuietoAProposito.
     Q_INVOKABLE void quietoAProposito(const QString& porque, bool si);
 
    signals:

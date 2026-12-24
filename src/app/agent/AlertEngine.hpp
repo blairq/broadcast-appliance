@@ -265,7 +265,8 @@ class AlertEngine : public QObject {
     /// Con una: cuenta cuánto lleva bien y, cumplido `volverSec`, la baja (resuelta());
     /// mientras tanto la condición sigue «avisada» (no se dispara otra por lo mismo, y un
     /// sonido que va y viene no hace parpadear la franja).
-    void bien(json& rule, State& st, const std::string& k, std::int64_t now);
+    /// `yaNo`: no volvió, dejó de importar (ya no sale nada, se calló a propósito): se baja ahora, con ese texto.
+    void bien(json& rule, State& st, const std::string& k, std::int64_t now, const std::string& yaNo = {});
     std::vector<json> resueltas_; ///< las bajadas solas, mientras se muestran
     void despertar(std::uint64_t id); ///< a quien espera eventos (alert_wait)
     void save() const;

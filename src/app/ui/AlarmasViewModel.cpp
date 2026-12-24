@@ -112,17 +112,18 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f, std::shared_ptr<
     // Cada entrada de audio (el silencio y la saturación de cada micrófono) y la mezcla del
     // programa (lo que sale): de lo que el motor ya publicó (la foto del dueño, con el mute
     // de la por omisión, y el canal de niveles), sin la interfaz: con ella trabada, siguen.
-    directas.audio = [&rt, &motor]() {
+    directas.audio = [&rt, &motor, quieto]() {
         std::vector<agent::AlertInputs::Audio> out;
         // Callado a propósito (un cuarto intermedio, el negro con sonido): no es una falla.
-        bool callado = false;
+        // En una pausa tampoco: se cierran los micrófonos, y puede no haber música.
+        bool callado = quieto->activo();
         if (const std::shared_ptr<const FotoMotor> f = rt.ultimaFoto()) {
             for (const FotoMotor::CanalAudio& c : f->mezcla.canales)
                 out.push_back({c.nombre, rt.niveles().picoEntrada(c.nombre), f->mezcla.mudo(c.nombre)});
             // La primera es la de fábrica: la que mide `picoProgramaVigiaDb`.
             if (!f->salidas.empty()) {
                 const json& p = f->salidas.front().placa;
-                callado = (p.value("ftb", false) && p.value("ftb_audio", false)) || (p.value("placa", false) && p.value("placa_audio", false));
+                callado = callado || (p.value("ftb", false) && p.value("ftb_audio", false)) || (p.value("placa", false) && p.value("placa_audio", false));
             }
         }
         out.push_back({"Programa", motor.picoProgramaVigiaDb(), callado});
