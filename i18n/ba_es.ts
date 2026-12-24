@@ -453,7 +453,7 @@
 <context>
     <name>ClaseTemas</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseTemas.qml" line="+124"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseTemas.qml" line="+132"/>
         <source>Son %n minuto en total.</source>
         <translation>
             <numerusform>Es %n minuto en total.</numerusform>
@@ -1619,7 +1619,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+429"/>
+        <location line="+430"/>
         <source>%n equipo HID</source>
         <translation>
             <numerusform>%n equipo HID</numerusform>

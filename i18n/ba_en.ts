@@ -11541,7 +11541,7 @@ Bennett, Thomas
 <context>
     <name>ClaseTemas</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseTemas.qml" line="+61"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseTemas.qml" line="+69"/>
         <source>Biología 3.º B: la célula</source>
         <translation>Biology 3B: the cell</translation>
     </message>
@@ -28826,7 +28826,7 @@ Benjamin Archer</translation>
         <translation>Remove the moment</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Deshacer: volver a ponerlo</source>
         <translation>Undo: put it back</translation>
     </message>
@@ -46265,7 +46265,7 @@ Front, side, with and without glasses: that&apos;s how they get recognized on th
         <translation>Delete</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Se movió a Plugins/.papelera</source>
         <translation>Moved to Plugins/.papelera</translation>
     </message>
