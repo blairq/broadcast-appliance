@@ -224,7 +224,7 @@ Item {
                         GlassButton { compact: true; letra: 13; text: qsTr("Por apellido")
                                       onClicked: raiz.preguntar(qsTr("¿Ordenar «%1» por apellido?").arg(raiz.nombreDe(fila.f)), qsTr("Cambia el orden en que suben sus %n persona.", "", fila.f.cuantos), qsTr("Ordenar"), () => raiz.hacer("ordenar", { grupo: fila.f.id })) }
                         GlassButton { compact: true; letra: 13; text: qsTr("Todos revisados")
-                                      onClicked: raiz.preguntar(qsTr("¿Alguien leyó los %n nombre de «%1»?", "", fila.f.cuantos).arg(raiz.nombreDe(fila.f)), qsTr("Se apagan todos sus avisos: las tildes, los repetidos y los signos raros."), qsTr("Sí, están bien"), () => raiz.hacer("revisar", { grupo: fila.f.id })) }
+                                      onClicked: raiz.preguntar(qsTr("¿Alguien leyó el %n nombre de «%1»?", "", fila.f.cuantos).arg(raiz.nombreDe(fila.f)), qsTr("Se apagan todos sus avisos: las tildes, los repetidos y los signos raros."), qsTr("Sí, están bien"), () => raiz.hacer("revisar", { grupo: fila.f.id })) }
                     }
                     RowLayout {
                         visible: !fila.f.esGrupo
@@ -379,7 +379,7 @@ Item {
                             id: muestra
                             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
                             spacing: 6
-                            Rotulo { text: qsTr("Son %n nombre. Así salen los primeros:", "", pegar.cambios ? pegar.cambios.total || 0 : 0) }
+                            Rotulo { text: qsTr("Es %n nombre. Así sale:", "", pegar.cambios ? pegar.cambios.total || 0 : 0) }
                             Repeater {
                                 model: pegar.cambios ? Array.from(pegar.cambios.muestra || []) : []
                                 delegate: Text {
@@ -550,7 +550,7 @@ Item {
                         GlassButton { text: qsTr("↑ Antes"); enabled: parent.lugar > 0; onClicked: raiz.hacer("grupo", { id: raiz.curso, lugar: parent.lugar - 1 }) }
                         GlassButton { text: qsTr("↓ Después"); enabled: parent.lugar < raiz.grupos.length - 1; onClicked: raiz.hacer("grupo", { id: raiz.curso, lugar: parent.lugar + 1 }) }
                         GlassButton { text: qsTr("Quitar el curso"); enabled: elCurso.nombrados === 0
-                                      onClicked: raiz.preguntar(qsTr("¿Quitar «%1»?").arg(raiz.nombreDe(elCurso.g)), qsTr("Salen de la lista sus %n persona.", "", elCurso.g.personas.length), qsTr("Quitar"), () => { raiz.hacer("quitar_grupo", { id: raiz.curso }, qsTr("Quitado. Con «Deshacer» vuelve.")); raiz.modo = "persona" }) }
+                                      onClicked: raiz.preguntar(qsTr("¿Quitar «%1»?").arg(raiz.nombreDe(elCurso.g)), qsTr("Sale de la lista su %n persona.", "", elCurso.g.personas.length), qsTr("Quitar"), () => { raiz.hacer("quitar_grupo", { id: raiz.curso }, qsTr("Quitado. Con «Deshacer» vuelve.")); raiz.modo = "persona" }) }
                     }
                     Rotulo { visible: elCurso.nombrados > 0; text: qsTr("No se puede quitar: ya se nombró a alguien de este curso.") }
                 }

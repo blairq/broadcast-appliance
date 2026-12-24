@@ -98,7 +98,7 @@ Bloque {
         spacing: 8
         Text { text: qsTr("Empiezan"); color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
         GlassButton { text: "−"; Accessible.name: qsTr("Un segundo antes"); onClicked: Studio.oficio.hacer("video", { ajuste: raiz.ajuste - 1 }) }
-        Text { Layout.preferredWidth: 130; horizontalAlignment: Text.AlignHCenter
+        Text { Layout.preferredWidth: 170; horizontalAlignment: Text.AlignHCenter
                text: raiz.ajuste === 0 ? qsTr("cuando se nombró") : raiz.ajuste > 0 ? qsTr("%1 s después").arg(raiz.ajuste) : qsTr("%1 s antes").arg(-raiz.ajuste)
                color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
         GlassButton { text: "+"; Accessible.name: qsTr("Un segundo después"); onClicked: Studio.oficio.hacer("video", { ajuste: raiz.ajuste + 1 }) }
