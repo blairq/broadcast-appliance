@@ -83,7 +83,9 @@ Guiada {
         avisoPublico: qsTr("La sesión la va a poder ver cualquiera. Para un ensayo, elegí «No listado»."),
         titulo: qsTr("Sesión ordinaria"), descripcion: qsTr("Sesión pública del cuerpo. Los expedientes y cómo votó cada banca están en la página de la sesión."),
         // Con la espera puesta tampoco se oye el recinto.
-        espera: qsTr("La sesión está por comenzar"), conEspera: true, calla: true, grabar: true
+        espera: qsTr("La sesión está por comenzar"), conEspera: true, calla: true, grabar: true,
+        // Una escuela de visita o el público: apagado de fábrica, porque quienes sesionan se tienen que ver.
+        caras: true
     })
     trabajo: ({
         izquierda: ["PuntosDelDia", "Palabra"], centro: ["SalaDeSesiones", "Programa"], abajo: "Escenas", derecha: ["MesaSesion", "Remotos"],
@@ -102,8 +104,9 @@ Guiada {
         { titulo: qsTr("Integrantes"),
           ayuda: qsTr("Quién ocupa cada banca, cuántos hacen falta para sesionar y con qué mayoría se aprueba. Se carga una vez y queda."),
           piezas: [
-            { que: "control:PanelIntegrantes", titulo: qsTr("Integrantes, bancas y mayorías"), ancho: 3 },
-            { que: "control:PanelSubtitulosSesion", titulo: qsTr("Subtítulos"), ancho: 1 } ] },
+            { que: "control:PanelIntegrantes", titulo: qsTr("Integrantes, bancas y mayorías"), ancho: 5 },
+            [ { que: "control:PanelSubtitulosSesion", titulo: qsTr("Subtítulos"), ancho: 2 },
+              { que: "trabajo:Rostros", titulo: qsTr("Las caras del público"), ancho: 2 } ] ] },
         { titulo: qsTr("Orden del día"),
           ayuda: qsTr("Pegá los puntos a tratar. El que está en tratamiento sale en los rótulos, en la página y en el acta."),
           piezas: [

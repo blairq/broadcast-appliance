@@ -33,7 +33,8 @@ Which body and what kind of sitting, the day and time of the notice, the agenda 
 - "Make me one video per file": once the recording has ended, `plugin_desde_ejemplo` and `plugin_activar` for `videos-por-parte` if it is not on, then `plugin_control` with `cortar`; `estado` says how it is going and why an item has no video.
 - "Write the minutes": `informe_generar`, which already has attendance, votes, tie-breaks and notes. It is a draft: mark what is missing, do not fill in votes or names.
 - "Say how the closed item ended": `orden_del_dia_punto` with `revelar`, only if the clerk orders it in so many words. What someone has already read cannot be undone.
-- "Turn captions on": `voz_texto` writes them to a file. They show on the YouTube stream only with `cc_activar`, `metodo` youtube_http and the address YouTube Studio gives. Without it, say they are not visible on the stream.
+- "Turn captions on": `voz_texto` writes them to a file and `cc_activar` with `metodo` 608 puts them on the stream; viewers turn them on with CC. Do it before going live: otherwise YouTube may not show them.
+- "A school is visiting", "the public must not be seen": first, a camera that shows only the seats. If that is not enough, `ocultar_rostros`, with the cameras on the seats and the chair in `ver` so the members can be seen. Always say it is not infallible and that the recording stays uncovered unless they ask otherwise.
 - "Lopez will join from home": `sesion_credencial` to give them their link and PIN, through different channels. When they come in, `sesion_habilitar` after someone sees them on camera. They cannot vote in a secret ballot.
 - "Publish the decisions": `sesion_accion` with `publicar`, once the sitting is adjourned and the minutes checked. Never after a rehearsal.
 
