@@ -83,6 +83,8 @@ class ServicioEmision {
     std::string guardarDestino(const nlohmann::json& d, std::string* idOut);
     std::string borrarDestino(const std::string& id);
     std::string iniciarDestino(const std::string& id);
+    /// Lo que el oficio pide confirmar antes de transmitir (ReglasAire), si todavía falta.
+    std::string faltaParaSalir() const;
     void detenerDestino(const std::string& id);
     nlohmann::json discoGrabacion() const;
 

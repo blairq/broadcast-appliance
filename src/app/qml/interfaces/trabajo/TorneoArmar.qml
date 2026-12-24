@@ -18,7 +18,27 @@ ScrollView {
     readonly property int cuantos: d.equipos.length > 0 ? d.equipos.length : lista.text.split("\n").filter(x => x.trim() !== "").length
     /// El del evento abierto: el torneo se llama igual.
     readonly property string nombreDelTorneo: { const c = Array.from(Studio.configuraciones.lista || []).find(x => x.activa); return c ? c.nombre : "" }
-    Component.onCompleted: if (d.t) formato = d.t.formato
+    /// Con qué se armó y qué horarios se pidieron: el formulario abre con eso.
+    readonly property var armado: d.mio.armado || ({})
+    readonly property var calendario: d.mio.calendario || ({})
+    /// Lo que falta confirmar porque pisa horarios cambiados a mano: la función que lo hace.
+    property var porPisar: null
+    function conPermiso(hace) { if (Number(d.mio.tocados) > 0) porPisar = hace; else hace(false) }
+    function aplicarFormulario() {
+        const c = calendario
+        if (d.t) formato = d.t.formato
+        if (c.dia) dia.text = d.diaEscrito(c.dia)
+        if (c.desde) hora.text = c.desde
+        if (c.cadaMin) cada.value = c.cadaMin
+        if (c.lugares) canchas.value = Array.from(c.lugares).length
+        if (armado.grupos) grupos.value = armado.grupos
+        if (armado.clasifican) pasan.value = armado.clasifican
+        vuelta.checked = Number(armado.vueltas) === 2
+        semanal.checked = c.fechaPorDia === true
+    }
+    readonly property string pedidoAntes: d.t ? JSON.stringify([d.t.formato, armado, calendario]) : ""
+    onPedidoAntesChanged: aplicarFormulario()
+    Component.onCompleted: aplicarFormulario()
     readonly property var colores: ["#137a3e", "#0f62a8", "#c81e2b", "#ffcf33", "#17202e", "#f4f6f8", "#7a1fa2", "#e8671b", "#5ab4e6", "#7b1526"] // color fijo: las camisetas
 
     // El escudo queda en la carpeta de la página y sale en el árbol: en la escena y en la web.
@@ -27,7 +47,7 @@ ScrollView {
         id: elegirEscudo
         property string para: ""
         title: qsTr("El escudo del equipo")
-        nameFilters: [qsTr("Imágenes (*.png *.jpg *.jpeg *.svg)")]
+        nameFilters: [qsTr("Imágenes (*.png *.jpg *.jpeg *.svg)")] // Qt no trae cómo abrir un WEBP: ese escudo no saldría en la escena
         onAccepted: raiz.web.subirImagenWeb(selectedFile.toString(), "escudo-" + para)
     }
     Connections {
@@ -69,6 +89,16 @@ ScrollView {
                 background: Rectangle { radius: Theme.redondeo(14); color: Theme.panel; border { width: lista.activeFocus ? 2 : 1; color: lista.activeFocus ? Theme.text : Theme.glassBorder } }
                 Accessible.name: qsTr("Los equipos, uno por renglón")
             }
+        }
+        // Lo de los nombres va acá, al lado de donde se cargan.
+        RowLayout {
+            visible: d.equipos.length > 0
+            Layout.fillWidth: true
+            spacing: 10
+            Toggle { checked: d.mio.mostrarNombres === true; Accessible.name: qsTr("Mostrar los nombres de los jugadores"); onToggled: (v) => d.pedir("ajustes", { mostrarNombres: v }) }
+            Rotulo { Layout.fillWidth: true; wrapMode: Text.WordWrap
+                     text: d.mio.mostrarNombres === true ? qsTr("El público ve los nombres de los jugadores. En divisiones menores, solo si las familias lo autorizaron.")
+                                                         : qsTr("El público ve «Nº 9» y no el nombre. En divisiones menores, dejalo así salvo que las familias lo hayan autorizado.") }
         }
         GridLayout {
             visible: d.equipos.length > 0
@@ -121,7 +151,7 @@ ScrollView {
                                         onEditingFinished: if (text.trim() !== "" && text !== eq.e.nombre) eq.cambiar({ nombre: text.trim() }) }
                             TextField { Layout.preferredWidth: 62; text: eq.e.sigla; maximumLength: 4; Accessible.name: qsTr("Nombre corto, para el marcador"); font { family: Theme.font; pixelSize: 15; capitalization: Font.AllUppercase }
                                         onEditingFinished: if (text.trim() !== "" && text.toUpperCase() !== eq.e.sigla) eq.cambiar({ sigla: text.trim().toUpperCase() }) }
-                            GlassButton { compact: true; text: eq.jugadores.length > 0 ? qsTr("%n jugador", "", eq.jugadores.length) : qsTr("Números")
+                            GlassButton { compact: true; text: eq.e.retirado ? qsTr("Se retiró") : eq.jugadores.length > 0 ? qsTr("%n jugador", "", eq.jugadores.length) : qsTr("Números")
                                           active: eq.abierta; onClicked: raiz.abierto = eq.abierta ? "" : eq.e.id }
                         }
                         TextArea {
@@ -134,10 +164,50 @@ ScrollView {
                             background: Rectangle { radius: Theme.redondeo(10); color: Theme.bg; border { width: 1; color: Theme.glassBorder } }
                             Accessible.name: qsTr("Jugadores de %1").arg(eq.e.nombre)
                         }
-                        GlassButton { visible: eq.abierta; Layout.alignment: Qt.AlignRight; compact: true; active: true; activeColor: Theme.destacado; text: qsTr("Guardar los números")
-                                      onClicked: { if (d.pedir("jugadores", { id: eq.e.id, texto: numeros.text })) raiz.abierto = "" } }
+                        RowLayout {
+                            visible: eq.abierta
+                            Layout.fillWidth: true
+                            // Antes de jugar se saca; después, lo que le faltaba queda para el rival.
+                            GlassButton {
+                                compact: true
+                                enabled: raiz.jugado || d.equipos.length > 2
+                                text: !raiz.jugado ? qsTr("Sacar del torneo") : eq.e.retirado ? qsTr("Volvió") : qsTr("Se retiró")
+                                ToolTip.visible: hovered; ToolTip.text: !raiz.jugado ? qsTr("Se arman los partidos de nuevo, sin este equipo.") : eq.e.retirado ? qsTr("Vuelve a jugar lo que le faltaba.") : qsTr("Lo que no jugó queda ganado por el rival. Se puede volver atrás.")
+                                onClicked: {
+                                    const id = eq.e.id
+                                    if (raiz.jugado) d.pedir("retirar", { id: id, vuelve: eq.e.retirado === true })
+                                    else raiz.conPermiso(si => { if (d.pedir("quitar_equipo", { id: id, reemplazar: si })) raiz.abierto = "" })
+                                }
+                            }
+                            Item { Layout.fillWidth: true }
+                            GlassButton { compact: true; active: true; activeColor: Theme.destacado; text: qsTr("Guardar los números")
+                                          onClicked: { if (d.pedir("jugadores", { id: eq.e.id, texto: numeros.text })) raiz.abierto = "" } }
+                        }
                     }
                 }
+            }
+        }
+
+        RowLayout {
+            visible: d.equipos.length > 0 && !raiz.jugado
+            Layout.fillWidth: true
+            spacing: 8
+            TextField { id: otro; Layout.fillWidth: true; Layout.maximumWidth: 330; placeholderText: qsTr("Otro equipo"); Accessible.name: qsTr("Nombre del equipo que se suma"); font { family: Theme.font; pixelSize: 15 }
+                        onAccepted: if (sumar.enabled) sumar.clicked() }
+            GlassButton { id: sumar; enabled: otro.text.trim() !== ""; text: qsTr("Sumar equipo")
+                          onClicked: { const n = otro.text.trim(); raiz.conPermiso(si => { if (d.pedir("sumar_equipos", { equipos: n, reemplazar: si })) otro.text = "" }) } }
+        }
+        Rectangle {
+            visible: raiz.porPisar !== null
+            Layout.fillWidth: true
+            implicitHeight: pisa.implicitHeight + 28; radius: Theme.redondeo(16); color: Theme.panel; border { width: 2; color: Theme.destacado }
+            RowLayout {
+                id: pisa
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 14 }
+                spacing: 8
+                Rotulo { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; text: qsTr("Cambiaste a mano %n horario. Si se arman de nuevo, vuelven a los de la lista.", "", Number(d.mio.tocados) || 0) }
+                GlassButton { text: qsTr("Dejarlo como está"); onClicked: raiz.porPisar = null }
+                GlassButton { active: true; activeColor: Theme.destacado; text: qsTr("Armar de nuevo"); onClicked: { const hace = raiz.porPisar; raiz.porPisar = null; hace(true) } }
             }
         }
 
@@ -194,8 +264,8 @@ ScrollView {
                     if (d.equipos.length === 0) Object.assign(a, { equipos: lista.text, nombre: raiz.nombreDelTorneo })
                     const lugares = []
                     for (let i = 1; i <= canchas.value; ++i) lugares.push(canchas.value > 1 ? qsTr("Cancha %1").arg(i) : "")
-                    if (d.pedir("armar", a))
-                        d.pedir("horarios", { dia: cuando, desde: hora.text, cadaMin: cada.value, lugares: lugares, fechaPorDia: semanal.checked, cadaDias: semanal.checked ? 7 : 1 })
+                    const h = { dia: cuando, desde: hora.text, cadaMin: cada.value, lugares: lugares, fechaPorDia: semanal.checked, cadaDias: semanal.checked ? 7 : 1 }
+                    raiz.conPermiso(si => { a.reemplazar = si; if (d.pedir("armar", a)) d.pedir("horarios", h) })
                 }
             }
             Rotulo {
@@ -225,18 +295,8 @@ ScrollView {
             }
         }
 
-        // --- 3. Los chicos -------------------------------------------------------------------------
-        Titulo { Layout.topMargin: 10; visible: d.equipos.length > 0; text: qsTr("3. ¿Se muestran los nombres?") }
-        RowLayout {
-            visible: d.equipos.length > 0
-            Layout.fillWidth: true
-            spacing: 10
-            Toggle { checked: d.mio.mostrarNombres === true; onToggled: (v) => d.pedir("ajustes", { mostrarNombres: v }) }
-            Rotulo { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Con esto apagado, el público ve «Nº 9» y no el nombre. En divisiones menores, dejalo apagado salvo que las familias lo hayan autorizado.") }
-        }
-
-        // --- 4. El vivo --------------------------------------------------------------------------------
-        Titulo { Layout.topMargin: 10; visible: d.partidos.length > 1; text: qsTr("4. ¿Cómo sale en vivo?") }
+        // --- 3. El vivo --------------------------------------------------------------------------------
+        Titulo { Layout.topMargin: 10; visible: d.partidos.length > 1; text: qsTr("3. ¿Cómo sale en vivo?") }
         Flow {
             visible: d.partidos.length > 1
             Layout.fillWidth: true

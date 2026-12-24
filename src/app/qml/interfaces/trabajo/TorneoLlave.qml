@@ -57,10 +57,59 @@ Bloque {
             readonly property real altoCaja: 74
             /// El alto de una fila de la primera ronda. Las demás van al medio de las dos de las que vienen.
             readonly property real fila: Math.max(altoCaja + 12, (hoja.height - cabeza) / raiz.filas)
-            width: paso * columnas; height: cabeza + fila * raiz.filas
+            readonly property var tercero: d.t && d.t.tercero ? d.partidos.find(x => x.id === d.t.tercero.id) || null : null
+            readonly property real abajo: cabeza + fila * raiz.filas
+            /// El del tercer puesto va abajo de la final. Con pocos partidos no entra ahí, y se suma un renglón.
+            readonly property real yTercero: Math.max(abajo - altoCaja - 6, (cabeza + abajo) / 2 + altoCaja / 2 + 34)
+            width: paso * columnas; height: tercero ? Math.max(abajo, yTercero + altoCaja + 6) : abajo
             function centro(ronda, i) {
                 const cuantos = Array.from(raiz.rondas[ronda].partidos).length
-                return cabeza + (height - cabeza) * (i + 0.5) / cuantos
+                return cabeza + (abajo - cabeza) * (i + 0.5) / cuantos
+            }
+
+            /// Un cruce: los dos equipos, con lo que hicieron.
+            component Caja: Rectangle {
+                id: caja
+                property var p: ({})
+                readonly property bool enJuego: p.estado === "en_juego"
+                /// A dos partidos, se ve la suma desde que se juega la ida.
+                readonly property bool empezada: !!p.ida && (d.partido(p.ida) || {}).estado !== "pendiente"
+                width: arbol.caja; height: arbol.altoCaja
+                radius: Theme.redondeo(12)
+                color: Theme.panel
+                border { width: enJuego ? 2 : 1; color: enJuego ? Theme.live : Theme.glassBorder }
+                Column {
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                    Repeater {
+                        model: ["local", "visitante"]
+                        delegate: Item {
+                            id: rg
+                            required property string modelData
+                            readonly property string lado: modelData
+                            readonly property bool gano: caja.p.ganador === lado
+                            width: parent.width; height: 28
+                            Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; visible: !!caja.p[rg.lado]
+                                        color: caja.p.id ? d.color(caja.p, rg.lado) : "transparent"; border { width: 1; color: Theme.glassBorder } }
+                            Text {
+                                anchors { left: parent.left; right: tantos.left; leftMargin: caja.p[rg.lado] ? 30 : 10; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                elide: Text.ElideRight
+                                text: caja.p.libre && !caja.p[rg.lado] ? qsTr("Libre") : d.nombre(caja.p, rg.lado)
+                                color: caja.p[rg.lado] && (rg.gano || caja.p.estado !== "final") ? Theme.text : Theme.textDim
+                                font { family: Theme.font; pixelSize: 14; weight: rg.gano ? Font.Bold : Font.Normal }
+                            }
+                            Text {
+                                id: tantos
+                                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                                text: (caja.p.estado === "pendiente" && !caja.empezada) || caja.p.libre ? "" : (caja.p.global ? caja.p.global[rg.lado] : d.tantos(caja.p, rg.lado)) + (caja.p.penales ? " (" + caja.p.penales[rg.lado] + ")" : "")
+                                color: caja.enJuego ? Theme.live : Theme.text; font { family: Theme.letraTitulo; pixelSize: 19; weight: Font.Bold }
+                            }
+                        }
+                    }
+                    Text {
+                        visible: caja.p.estado === "pendiente" && !caja.empezada && !!caja.p.hora
+                        x: 10; text: caja.p.hora || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 11 }
+                    }
+                }
             }
 
             // Las uniones, dibujadas de una vez.
@@ -106,56 +155,25 @@ Bloque {
                     }
                     Repeater {
                         model: Array.from(columna.ronda.partidos).length
-                        delegate: Rectangle {
-                            id: caja
+                        delegate: Caja {
                             required property int index
-                            readonly property var p: columna.ronda.partidos[index] || ({})
-                            readonly property bool enJuego: p.estado === "en_juego"
-                            /// A dos partidos, se ve la suma desde que se juega la ida.
-                            readonly property bool empezada: !!p.ida && (d.partido(p.ida) || {}).estado !== "pendiente"
+                            p: columna.ronda.partidos[index] || ({})
                             x: arbol.paso * columna.index; y: arbol.centro(columna.index, index) - height / 2
-                            width: arbol.caja; height: arbol.altoCaja
-                            radius: Theme.redondeo(12)
-                            color: Theme.panel
-                            border { width: enJuego ? 2 : 1; color: enJuego ? Theme.live : Theme.glassBorder }
-                            component Renglon: Item {
-                                id: rg
-                                property string lado: ""
-                                readonly property bool gano: caja.p.ganador === lado
-                                width: parent.width; height: 28
-                                Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; visible: !!caja.p[rg.lado]
-                                            color: caja.p.id ? d.color(caja.p, rg.lado) : "transparent"; border { width: 1; color: Theme.glassBorder } }
-                                Text {
-                                    anchors { left: parent.left; right: tantos.left; leftMargin: caja.p[rg.lado] ? 30 : 10; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                                    elide: Text.ElideRight
-                                    text: caja.p.libre && !caja.p[rg.lado] ? qsTr("Libre") : d.nombre(caja.p, rg.lado)
-                                    color: caja.p[rg.lado] && (rg.gano || caja.p.estado !== "final") ? Theme.text : Theme.textDim
-                                    font { family: Theme.font; pixelSize: 14; weight: rg.gano ? Font.Bold : Font.Normal }
-                                }
-                                Text {
-                                    id: tantos
-                                    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                                    text: (caja.p.estado === "pendiente" && !caja.empezada) || caja.p.libre ? "" : (caja.p.global ? caja.p.global[rg.lado] : d.tantos(caja.p, rg.lado)) + (caja.p.penales ? " (" + caja.p.penales[rg.lado] + ")" : "")
-                                    color: caja.enJuego ? Theme.live : Theme.text; font { family: Theme.letraTitulo; pixelSize: 19; weight: Font.Bold }
-                                }
-                            }
-                            Column {
-                                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-                                Renglon { lado: "local" }
-                                Renglon { lado: "visitante" }
-                                Text {
-                                    visible: caja.p.estado === "pendiente" && !caja.empezada && !!caja.p.hora
-                                    x: 10; text: caja.p.hora || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 11 }
-                                }
-                            }
                         }
                     }
                 }
             }
+            Text {
+                visible: !!arbol.tercero
+                x: elTercero.x; y: elTercero.y - 26; width: arbol.caja
+                text: qsTr("Tercer puesto"); elide: Text.ElideRight
+                color: Theme.textDim; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+            }
+            Caja { id: elTercero; visible: !!arbol.tercero; p: arbol.tercero || ({}); x: arbol.paso * (raiz.rondas.length - 1); y: arbol.yTercero }
             // El campeón.
             Rectangle {
                 readonly property var campeon: d.t && d.t.campeon ? d.equipo(d.t.campeon) : null
-                x: arbol.paso * raiz.rondas.length; y: arbol.cabeza + (arbol.height - arbol.cabeza - height) / 2
+                x: arbol.paso * raiz.rondas.length; y: arbol.cabeza + (arbol.abajo - arbol.cabeza - height) / 2
                 width: arbol.caja; height: 92; radius: Theme.redondeo(16)
                 color: campeon ? (Theme.c ? Theme.c.acento : Theme.accent) : "transparent"
                 border { width: campeon ? 0 : 2; color: Theme.glassBorder }

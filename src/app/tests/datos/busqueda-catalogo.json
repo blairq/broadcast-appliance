@@ -2730,8 +2730,20 @@
    "consulta": "revocar el link de un integrante"
   },
   {
+   "herramienta": "sesion_accion",
+   "consulta": "cuarto intermedio o levantar la sesión del cuerpo"
+  },
+  {
+   "herramienta": "sesion_ver",
+   "consulta": "ver cómo va la sesión del cuerpo"
+  },
+  {
    "herramienta": "sesion_vistas",
    "consulta": "qué ven los remotos en celular"
+  },
+  {
+   "herramienta": "cuerpo_votacion",
+   "consulta": "proclamar la votación nominal del cuerpo"
   },
   {
    "herramienta": "sesion_votacion",

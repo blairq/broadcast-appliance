@@ -24,9 +24,9 @@ def test_en_que_tramo_cae():
 
 
 def test_el_nombre_sirve_en_los_tres_sistemas():
-    assert cortes.nombre_de(3, 'El salto: ¿imposible?/"sí"') == "03 El salto ¿imposiblesí"
-    assert cortes.nombre_de(4, "") == "04"
-    assert cortes.nombre_de(5, "fin...") == "05 fin"
+    assert cortes.nombre_de(3754, 'El salto: ¿imposible?/"sí"') == "01.02.34 El salto ¿imposiblesí"
+    assert cortes.nombre_de(4, "") == "00.00.04"
+    assert cortes.nombre_de(5, "fin...") == "00.00.05 fin"
 
 
 def test_los_tramos_de_una_grabacion(tmp_path):
@@ -63,7 +63,7 @@ def test_corta_entre_dos_tramos_y_sale_vertical(tmp_path):
     finally:
         p.kill()
     hechos = sorted(f for f in donde.rglob("*.mp4") if "parcial" not in f.name)
-    assert [f.name for f in hechos] == ["01 Entre dos.mp4", "02 Con cámara.mp4"]
+    assert [f.name for f in hechos] == ["00.00.02 Entre dos.mp4", "00.00.05 Con cámara.mp4"]
     for f, dura in zip(hechos, (4, 3)):
         d = json.loads(subprocess.run([shutil.which("ffprobe"), "-v", "error", "-of", "json", "-show_streams", "-show_format", str(f)],
                                       capture_output=True, text=True, check=True).stdout)
@@ -71,3 +71,33 @@ def test_corta_entre_dos_tramos_y_sale_vertical(tmp_path):
         assert (v["width"], v["height"]) == (1080, 1920)
         assert abs(float(d["format"]["duration"]) - dura) < 0.5
         assert any(s["codec_type"] == "audio" for s in d["streams"])
+
+
+def test_no_corta_dos_veces_lo_mismo(tmp_path):
+    a, b, c = (tmp_path / f"{n}.mp4" for n in ("uno", "otro nombre", "más largo"))
+    a.write_bytes(b"x")
+    cortes.anotar(tmp_path, "k", [2, 33, None], a)
+    assert cortes.ya_estaba(tmp_path, "k", [2, 33, None], a)
+    assert not cortes.ya_estaba(tmp_path, "k", [2, 43, None], a)
+    assert cortes.ya_estaba(tmp_path, "k", [2, 33, None], b) and b.is_file() and not a.exists()
+    c.write_bytes(b"xx")
+    cortes.anotar(tmp_path, "k", [2, 43, None], c)
+    assert [f.name for f in tmp_path.glob("*.mp4")] == ["más largo.mp4"]
+    c.write_bytes(b"editado")  # quien edita guardó encima: no se borra
+    a.write_bytes(b"x")
+    cortes.anotar(tmp_path, "k", [2, 33, None], a)
+    assert c.is_file()
+
+
+@pytest.mark.skipif(not FF, reason="sin ffmpeg")
+@pytest.mark.parametrize("camara", [[0.02, 0.71, 0.26, 0.26], [0.7, 0.05, 0.28, 0.28]])
+def test_la_cara_arriba_y_ni_un_pedazo_de_camara_en_el_juego(tmp_path, camara):
+    x, y, w, h = camara
+    salida = tmp_path / "s.png"
+    subprocess.run([FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                    f"color=blue:s=1280x720:d=0.1,drawbox=x=iw*{x}:y=ih*{y}:w=iw*{w}:h=ih*{h}:color=red:t=fill,format=yuv420p[v];[v]" + cortes.filtro(camara)[3:]
+                    .replace("[fv]", "") + ",scale=108:192", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", str(salida)], check=True)
+    datos = salida.read_bytes()
+    rojo = [datos[i] > 120 for i in range(0, len(datos), 3)]
+    assert all(rojo[108 * 5:108 * 55])  # arriba, la cámara
+    assert not any(rojo[108 * 64:])  # abajo, solo el juego

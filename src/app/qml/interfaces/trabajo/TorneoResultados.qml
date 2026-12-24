@@ -65,8 +65,16 @@ Bloque {
             readonly property bool enJuego: p.estado === "en_juego"
             readonly property bool abierta: raiz.abierto === p.id && !!p.id
             readonly property bool cargable: !!p.local && !!p.visitante
+            /// El del marcador se lleva en «El partido»: guardarlo acá lo daría por terminado.
+            readonly property bool esElDelMarcador: enJuego && !!d.actual && d.actual.id === p.id
+            /// Tocó los tantos. Sin eso, lo que se resalta es cambiar el horario.
+            property bool toco: false
+            /// Ya se le preguntó si salió 0 a 0, o si de verdad terminó.
+            property bool seguro: false
             readonly property bool pidePenales: abierta && d.hayQueDesempatar(p, gl.value, gv.value)
             function abrir() {
+                if (esElDelMarcador) return Studio.notify(qsTr("Este se está jugando: llevalo a la derecha, en «El partido»."), "aviso")
+                toco = false; seguro = false
                 if (!cargable) return Studio.notify(qsTr("Falta saber quién juega: depende de otro partido."), "aviso")
                 gl.value = d.tantos(p, "local"); gv.value = d.tantos(p, "visitante")
                 pl.value = p.penales ? p.penales.local : 0; pv.value = p.penales ? p.penales.visitante : 0
@@ -75,11 +83,12 @@ Bloque {
             function cambiarHorario() {
                 const cuando = d.diaIso(elDia.text)
                 if (cuando === "") return Studio.notify(qsTr("Ese día no existe. Revisalo y probá de nuevo."), "aviso")
-                if (d.pedir("partido", { id: p.id, dia: cuando, hora: laHora.text.trim() })) raiz.abierto = ""
+                if (d.pedir("partido", { id: p.id, dia: cuando, hora: laHora.text.replace(/^:$/, "") })) raiz.abierto = ""
             }
             // Al abrirse, entra entera: los botones de abajo no quedan tapados.
             onHeightChanged: if (abierta) Qt.callLater(() => lista.positionViewAtIndex(index, ListView.Contain))
             function guardar() {
+                if (!seguro && (enJuego || (p.estado === "pendiente" && gl.value === 0 && gv.value === 0))) { seguro = true; return }
                 const r = { id: p.id, tantosLocal: gl.value, tantosVisitante: gv.value }
                 if (pidePenales) Object.assign(r, { penalesLocal: pl.value, penalesVisitante: pv.value })
                 if (d.pedir("resultado", r)) raiz.abierto = ""
@@ -129,7 +138,7 @@ Bloque {
                     Nombre { Layout.fillWidth: true; Layout.preferredWidth: 100; lado: "visitante" }
                     Text {
                         Layout.preferredWidth: 160; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
-                        text: fila.enJuego ? qsTr("Ahora · %1").arg(d.nombreDelTramo(d.tramos.indexOf(fila.p.tiempo))) : fila.p.penales ? qsTr("%1 - %2 en penales").arg(fila.p.penales.local).arg(fila.p.penales.visitante) : d.global(fila.p) || fila.p.motivo || fila.p.donde || ""
+                        text: fila.enJuego ? qsTr("Ahora · %1").arg(fila.p.minuto ? fila.p.minuto + "'" : d.nombreDelTiempo(fila.p.tiempo)) : fila.p.penales ? qsTr("%1 - %2 en penales").arg(fila.p.penales.local).arg(fila.p.penales.visitante) : d.global(fila.p) || fila.p.motivo || fila.p.donde || ""
                         color: fila.enJuego ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 13; weight: fila.enJuego ? Font.Bold : Font.Normal }
                     }
                 }
@@ -138,9 +147,9 @@ Bloque {
                     Layout.fillWidth: true
                     spacing: 10
                     Item { Layout.fillWidth: true }
-                    SpinBox { id: gl; from: 0; to: 199; editable: true; Accessible.name: qsTr("Tantos de %1").arg(d.nombre(fila.p, "local")) }
+                    SpinBox { id: gl; from: 0; to: 199; editable: true; onValueModified: { fila.toco = true; fila.seguro = false } Accessible.name: qsTr("Tantos de %1").arg(d.nombre(fila.p, "local")) }
                     Text { text: "-"; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22 } }
-                    SpinBox { id: gv; from: 0; to: 199; editable: true; Accessible.name: qsTr("Tantos de %1").arg(d.nombre(fila.p, "visitante")) }
+                    SpinBox { id: gv; from: 0; to: 199; editable: true; onValueModified: { fila.toco = true; fila.seguro = false } Accessible.name: qsTr("Tantos de %1").arg(d.nombre(fila.p, "visitante")) }
                     Item { Layout.fillWidth: true }
                 }
                 RowLayout {
@@ -160,8 +169,8 @@ Bloque {
                     spacing: 8
                     Item { Layout.fillWidth: true }
                     TextField { id: elDia; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 120; text: d.diaEscrito(fila.p.dia); inputMask: "99/99/9999"; Accessible.name: qsTr("Día") }
-                    TextField { id: laHora; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 66; text: fila.p.hora || ""; placeholderText: "15:30"; Accessible.name: qsTr("Hora") }
-                    GlassButton { visible: fila.p.estado === "pendiente"; compact: true; text: qsTr("Cambiar el horario"); onClicked: fila.cambiarHorario() }
+                    TextField { id: laHora; visible: fila.p.estado === "pendiente"; Layout.preferredWidth: 66; text: fila.p.hora || ""; inputMask: "99:99"; Accessible.name: qsTr("Hora") }
+                    GlassButton { visible: fila.p.estado === "pendiente"; active: !fila.toco; activeColor: Theme.destacado; text: qsTr("Cambiar el horario"); onClicked: fila.cambiarHorario() }
                     TextField { id: elVideo; visible: fila.p.estado === "final"; Layout.preferredWidth: 300; text: fila.p.video || ""; placeholderText: qsTr("Enlace del video, para la página"); Accessible.name: qsTr("Enlace del video") }
                     GlassButton { visible: fila.p.estado === "final"; compact: true; text: qsTr("Guardar el enlace"); onClicked: { if (d.pedir("partido", { id: fila.p.id, video: elVideo.text.trim() })) raiz.abierto = "" } }
                     Item { Layout.fillWidth: true }
@@ -172,11 +181,15 @@ Bloque {
                     spacing: 8
                     GlassButton { visible: fila.p.estado === "pendiente" && !fila.p.motivo; text: qsTr("Suspender"); onClicked: { if (d.pedir("suspender", { id: fila.p.id })) raiz.abierto = "" } }
                     GlassButton { visible: fila.p.estado === "pendiente" && !d.actual; text: qsTr("Jugar este ahora"); onClicked: { if (d.pedir("jugar", { id: fila.p.id, arranca: true })) raiz.abierto = "" } }
+                    // Con otro en el marcador: este se lleva desde un celular, y la página muestra los dos.
+                    GlassButton { visible: fila.p.estado === "pendiente" && !!d.actual; text: qsTr("Empieza en otra cancha")
+                                  onClicked: { if (d.pedir("jugar", { id: fila.p.id, otraCancha: true })) { raiz.abierto = ""; Studio.notify(qsTr("Empezó. Llevalo desde un celular: «Partidos», y tocar ese partido."), "ok") } } }
+                    GlassButton { visible: fila.enJuego; text: qsTr("Pasarlo al marcador"); onClicked: { if (d.pedir("jugar", { id: fila.p.id })) raiz.abierto = "" } }
                     GlassButton { visible: fila.p.estado === "final"; text: qsTr("No se jugó: borrar el resultado"); onClicked: { if (d.pedir("borrar_resultado", { id: fila.p.id })) raiz.abierto = "" } }
                     Item { Layout.fillWidth: true }
                     GlassButton { text: qsTr("Cancelar"); onClicked: raiz.abierto = "" }
-                    GlassButton { active: true; activeColor: Theme.destacado; enabled: !fila.pidePenales || pl.value !== pv.value
-                                  text: fila.p.estado === "final" ? qsTr("Corregir el resultado") : qsTr("Guardar el resultado"); onClicked: fila.guardar() }
+                    GlassButton { active: fila.toco || fila.seguro || fila.p.estado !== "pendiente"; activeColor: Theme.destacado; enabled: !fila.pidePenales || pl.value !== pv.value
+                                  text: fila.seguro ? (fila.enJuego ? qsTr("Sí, terminó") : qsTr("Sí, salió 0 a 0")) : fila.p.estado === "final" ? qsTr("Corregir el resultado") : qsTr("Guardar el resultado"); onClicked: fila.guardar() }
                 }
             }
           }

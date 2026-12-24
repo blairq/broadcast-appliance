@@ -224,6 +224,11 @@ class SalidasViewModel : public QObject {
     Q_INVOKABLE void placaUi(bool activar, const QString& texto = {}, const QString& imagen = {}, int ms = 600,
                              const QString& audio = "mantener");
     QStringList textosPlaca() const { return textosPlaca_; }
+    /// La placa del oficio, en todas las salidas: mientras esté, nadie más la saca, la cambia ni le
+    /// devuelve el sonido, y a quien lo intenta se le contesta `porque`. `audio`: "bajar" (de fábrica
+    /// no se oye nada) o "mantener". Con `activar` false la saca.
+    Q_INVOKABLE void placaDelOficioUi(bool activar, const QString& texto = {}, const QString& porque = {},
+                                      const QString& audio = QStringLiteral("bajar"), int ms = 0);
     /// Rearma los textos de placa (cambió el idioma del evento o la placa usada) y avisa si cambiaron.
     void revisarTextosPlaca();
     /// Los de siempre, con `usado` (la placa que está o estuvo puesta) primero si no es uno de

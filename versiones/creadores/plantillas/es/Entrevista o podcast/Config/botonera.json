@@ -1,0 +1,334 @@
+{
+ "perfiles": [
+  {
+   "id": "conducir",
+   "nombre": "Conducir",
+   "puede_editar": false,
+   "herramientas_permitidas": [
+    "aire_ftb",
+    "oficio",
+    "scene_switch"
+   ],
+   "paginas": [
+    {
+     "id": "conducir",
+     "nombre": "Conducir",
+     "columnas": 4,
+     "filas": 4,
+     "celdas": [
+      {
+       "tipo": "boton",
+       "x": 0,
+       "y": 0,
+       "estilo": {
+        "texto": "Marcar",
+        "color": "#ffffff",
+        "fondo": "#a3195b"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "oficio",
+        "args": {
+         "accion": "marcar"
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 1,
+       "y": 0,
+       "estilo": {
+        "texto": "Repetir",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "oficio",
+        "args": {
+         "accion": "repetir",
+         "datos": {
+          "sinDeshacer": true
+         }
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 2,
+       "y": 0,
+       "estilo": {
+        "texto": "Pausa",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "oficio",
+        "args": {
+         "accion": "pausa",
+         "datos": {
+          "sinDeshacer": true
+         }
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 3,
+       "y": 0,
+       "estilo": {
+        "texto": "Micrófono",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "oficio",
+        "args": {
+         "accion": "microfono",
+         "datos": {
+          "sinDeshacer": true
+         }
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 0,
+       "y": 1,
+       "estilo": {
+        "texto": "Tapar",
+        "color": "#ffffff",
+        "fondo": "#8e1b1b"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "aire_ftb",
+        "args": {
+         "activar": true,
+         "ms": 0,
+         "audio": "bajar"
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 1,
+       "y": 1,
+       "estilo": {
+        "texto": "Mostrar",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "aire_ftb",
+        "args": {
+         "activar": false,
+         "ms": 300,
+         "audio": "bajar"
+        }
+       },
+       "estado": []
+      },
+      {
+       "tipo": "boton",
+       "x": 0,
+       "y": 2,
+       "estilo": {
+        "texto": "Espera",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Espera"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Espera",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 1,
+       "y": 2,
+       "estilo": {
+        "texto": "Conducción",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Conducción"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Conducción",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 2,
+       "y": 2,
+       "estilo": {
+        "texto": "Dos planos",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Dos planos"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Dos planos",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 3,
+       "y": 2,
+       "estilo": {
+        "texto": "Invitado remoto",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Invitado remoto"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Invitado remoto",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 0,
+       "y": 3,
+       "estilo": {
+        "texto": "Presentación",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Presentación"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Presentación",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 1,
+       "y": 3,
+       "estilo": {
+        "texto": "Pausa",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Pausa"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Pausa",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      },
+      {
+       "tipo": "boton",
+       "x": 2,
+       "y": 3,
+       "estilo": {
+        "texto": "Cierre",
+        "color": "#ffffff",
+        "fondo": "#2b2f3a"
+       },
+       "accion": {
+        "tipo": "herramienta",
+        "herramienta": "scene_switch",
+        "args": {
+         "name": "Cierre"
+        }
+       },
+       "estado": [
+        {
+         "tema": "aire/tally",
+         "ruta": "programa",
+         "op": "==",
+         "valor": "Cierre",
+         "efecto": "fondo",
+         "dato": "#c62828"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
