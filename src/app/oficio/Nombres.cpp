@@ -257,9 +257,14 @@ json* grupoDe(json& d, const std::string& id) {
     return nullptr;
 }
 bool seLlaman(const json& g) { return txt(g, "clase") != "autoridades"; }
-/// A quien hay que cuidar de la cámara: no dio permiso, o no se sabe y la escuela eligió contarlo como que no.
+/// No hay dato y nadie eligió cómo contarlo. Decir que autorizaron vale para quienes ya estaban (`autorizo`): los que
+/// se suman después vuelven a preguntar.
+bool porElegir(const json& d, const json& p) {
+    return txt(p, "imagen").empty() && txt(d["opciones"], "sinDato") != "no" && !si(p, "autorizo");
+}
+/// A quien hay que cuidar de la cámara: no dio permiso o, si no se sabe, nadie dijo que lo haya dado. Suelen ser menores.
 bool sinPermiso(const json& d, const json& p) {
-    return txt(p, "imagen") == "no" || (txt(p, "imagen").empty() && txt(d["opciones"], "sinDato") == "no");
+    return txt(p, "imagen") == "no" || (txt(p, "imagen").empty() && !(si(p, "autorizo") && txt(d["opciones"], "sinDato") != "no"));
 }
 
 json persona(json& d, const Leido& l) {
@@ -1175,7 +1180,7 @@ json delOperador(const json& d, const Momento& m) {
     for (const json& g : d["grupos"])
         for (const json& p : g["personas"])
             ++veces[claveSinOrden(txt(p, "nombre"))];
-    int van = 0, total = 0, ausentes = 0, conAviso = 0, sinRevisar = 0, sinImagen = 0, sinDato = 0;
+    int van = 0, total = 0, ausentes = 0, conAviso = 0, sinRevisar = 0, sinImagen = 0, sinDato = 0, sinElegir = 0;
     json salida = {{"grupos", json::array()},
                    {"opciones", d["opciones"]},
                    {"video", d["video"]},
@@ -1202,7 +1207,9 @@ json delOperador(const json& d, const Momento& m) {
             }
             if (veces[claveSinOrden(txt(p, "nombre"))] > 1 && seLlaman(g) && !si(p, "revisado"))
                 v["avisos"].push_back({{"tipo", "repetido"}, {"propone", ""}});
-            v["cuidar"] = sinPermiso(d, p);
+            v["porElegir"] = seLlaman(g) && porElegir(d, p);
+            // De una autoridad sin dato no se pregunta: no se la esconde.
+            v["cuidar"] = sinPermiso(d, p) && (seLlaman(g) || !porElegir(d, p));
             v["seg"] = segEnVideo(d, p);
             v["enlace"] = enlace(d, p);
             if (seLlaman(g)) {
@@ -1211,6 +1218,7 @@ json delOperador(const json& d, const Momento& m) {
                 ausentes += txt(p, "estado") == "ausente";
                 sinImagen += txt(p, "imagen") == "no";
                 sinDato += txt(p, "imagen").empty();
+                sinElegir += porElegir(d, p);
             }
             conAviso += !v["avisos"].empty();
             sinRevisar += !si(p, "revisado");
@@ -1232,8 +1240,8 @@ json delOperador(const json& d, const Momento& m) {
     salida["sinRevisar"] = sinRevisar;
     salida["sinImagen"] = sinImagen;
     salida["sinDato"] = sinDato;
-    // De fábrica cuentan como autorizados: se avisa hasta que una persona lo elija.
-    salida["sinDatoPorElegir"] = sinDato > 0 && !si(d["opciones"], "sinDatoElegido");
+    // Hasta que una persona lo elija van como sin permiso, y se avisa.
+    salida["sinDatoPorElegir"] = sinElegir;
     salida["prueba"] = porId.count(txt(d, "prueba")) ? porId[txt(d, "prueba")] : json(nullptr);
     // El primer plano espera a que baje quien no tiene permiso.
     salida["esperando"] = salida["actual"].is_object() && si(salida["actual"], "seLlama") &&
@@ -1340,7 +1348,7 @@ json vacio() {
               {"escenaSinImagen", ""},
               {"pagina", ""},
               {"locutor", true},
-              {"sinDato", "si"},
+              {"sinDato", ""},
               {"esperaSeg", 10},
               {"margenSeg", 6},
               {"solemnes", nullptr},
@@ -1421,6 +1429,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (cambios.contains("imagen")) {
             const std::string v = txt(cambios, "imagen");
             p["imagen"] = v == "si" || v == "no" ? v : "";
+            p.erase("autorizo"); // si vuelve a no saberse, se pregunta de nuevo
         }
     } else if (accion == "revisar") {
         const bool v = si(a, "si", true);
@@ -1699,7 +1708,15 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (a.contains("margenSeg")) o["margenSeg"] = std::clamp<std::int64_t>(num(a, "margenSeg"), 0, 30);
         if (a.contains("sinDato")) {
             o["sinDato"] = txt(a, "sinDato") == "no" ? "no" : "si";
-            o["sinDatoElegido"] = true;
+            // Queda cuándo se dijo que autorizaron y de cuántos: es una decisión sobre menores.
+            int cuantos = 0;
+            for (json& g : d["grupos"])
+                for (json& p : g["personas"]) {
+                    if (txt(o, "sinDato") == "no") p.erase("autorizo");
+                    else if (seLlaman(g) && porElegir(d, p)) p["autorizo"] = true, ++cuantos;
+                }
+            if (txt(o, "sinDato") == "no") o["autorizaron"] = json::array();
+            else if (cuantos > 0) o["autorizaron"].push_back({{"ms", m.ahoraMs}, {"cuantos", cuantos}});
         }
         if (a.contains("solemnes")) o["solemnes"] = a["solemnes"].is_array() ? a["solemnes"] : json(nullptr);
         if (a.contains("taparCaras")) o["taparCaras"] = si(a, "taparCaras");
@@ -1939,7 +1956,8 @@ json acciones() {
                    "foto y frase (si van). Quien no dio permiso de imagen sale siempre sin foto"},
         {"opciones", "publicar (nada|inicial|completo: qué nombres ve la familia en la página), "
                      "segundosPorNombre, antesSeg, locutor, sinDato (si|no: cómo cuenta quien no contestó por el "
-                     "permiso; mientras `sinDatoPorElegir` sea true nadie lo eligió: preguntalo), esperaSeg (hasta volver al primer plano), margenSeg (alrededor de quien no dio "
+                     "permiso; `si` vale para quienes ya están. `sinDatoPorElegir` dice de cuántos nadie eligió: van como sin "
+                     "permiso; preguntalo), esperaSeg (hasta volver al primer plano), margenSeg (alrededor de quien no dio "
                      "permiso, en videos y fotos), taparCaras (en la transmisión se tapan todas mientras pasa quien no tiene permiso; "
                      "antes de salir en vivo), solemnes (nombres de momentos sin nombres en pantalla), "
                      "escenaEntrega, escenaSinImagen, pagina"}};

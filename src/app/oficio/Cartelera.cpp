@@ -986,6 +986,7 @@ json teles(json d, const json& args, const Momento& m) {
         std::set<std::string> desde;
         int copias = 0;
         std::string sonido;
+        bool suelta = false; // con una dirección que no dice de qué lugar es
     };
     std::map<std::string, Vista> ahora;
     for (const json& s : args.value("superficies", json::array())) {
@@ -994,12 +995,16 @@ json teles(json d, const json& args, const Momento& m) {
         const auto b = que.rfind(corte);
         const auto a = b == std::string::npos || b == 0 ? std::string::npos : que.rfind(corte, b - 1);
         if (a == std::string::npos) continue;
-        const std::string id = que.substr(a + corte.size(), b - a - corte.size()), como = que.substr(b + corte.size());
+        const std::string id = que.substr(a + corte.size(), b - a - corte.size());
+        std::string como = que.substr(b + corte.size());
+        const auto suelta = como.find(", suelta");
+        if (suelta != std::string::npos) como.erase(suelta);
         // «prueba»: una copia para mirar en la computadora. No es la tele. «no dibuja»: la página abrió pero algo no anda en
         // ese navegador (un televisor viejo): para quien mira el local, es una tele caída.
         if (como == "prueba" || como == "quitada" || como == "no dibuja" || porId(d["pantallas"], id) == nullptr) continue;
         Vista& v = ahora[id];
         ++v.copias;
+        v.suelta = v.suelta || suelta != std::string::npos;
         if (const std::string ip = texto(s, "ip"); !ip.empty()) v.desde.insert(ip);
         // Con dos copias, alcanza con que una suene. «sin video»: el video de esa tele no se ve, y muestra los precios.
         if (v.sonido.empty() || v.sonido == "sin sonido" || (v.sonido == "sin voz" && como != "sin sonido")) v.sonido = como;
@@ -1008,7 +1013,7 @@ json teles(json d, const json& args, const Momento& m) {
     json quedan = json::object();
     for (const json& p : d["pantallas"]) {
         const std::string id = texto(p, "id");
-        json t = conTodo({{"vistaMs", 0}, {"faltaMs", 0}, {"anda", false}, {"copias", 0}, {"desde", json::array()}, {"sonido", ""}}, d["teles"].value(id, json()));
+        json t = conTodo({{"vistaMs", 0}, {"faltaMs", 0}, {"anda", false}, {"copias", 0}, {"desde", json::array()}, {"sonido", ""}, {"suelta", false}}, d["teles"].value(id, json()));
         if (const auto x = ahora.find(id); x != ahora.end()) {
             if (!logico(t, "anda") || m.ahoraMs - numero(t, "vistaMs") >= 5 * kMinuto) t["vistaMs"] = m.ahoraMs;
             t["anda"] = true;
@@ -1016,6 +1021,7 @@ json teles(json d, const json& args, const Momento& m) {
             t["copias"] = x->second.copias;
             t["desde"] = x->second.desde;
             t["sonido"] = x->second.sonido;
+            t["suelta"] = x->second.suelta;
         } else if (logico(t, "anda")) {
             if (numero(t, "faltaMs") == 0) t["faltaMs"] = m.ahoraMs;
             // Una que se está recargando no es una tele caída; y recién abierto el programa, tardan más en volver.
@@ -1664,7 +1670,7 @@ json vista(const json& datos, const Momento& m) {
         const json x = d["teles"].value(id, json::object());
         // falta: nunca abrió su página; espera: recién abrió el programa y todavía no volvió; caida: andaba y ya no.
         const char* como = x.empty() ? "falta" : !logico(x, "anda") ? "caida" : numero(x, "faltaMs") > 0 ? "espera" : "anda";
-        aparatos[id] = {{"estado", como}, {"vistaMs", numero(x, "vistaMs")}, {"copias", numero(x, "copias")}, {"desde", x.value("desde", json::array())}, {"sonido", texto(x, "sonido")}};
+        aparatos[id] = {{"estado", como}, {"vistaMs", numero(x, "vistaMs")}, {"copias", numero(x, "copias")}, {"desde", x.value("desde", json::array())}, {"sonido", texto(x, "sonido")}, {"suelta", logico(x, "suelta")}};
         teles.push_back({{"nombre", p["nombre"]}, {"estado", como}, {"vistaMs", numero(x, "vistaMs")}});
     }
     const json hoja = vistaPlanilla(d);
@@ -1739,7 +1745,7 @@ json acciones() {
         {"importar", "texto: un producto por renglón con su precio al final, «# Título» empieza otra lista; lista (dónde). Pegarlo de nuevo cambia los precios. Sin título, cambia el producto donde esté"},
         {"planilla", "la usa el plugin de la planilla compartida. Cómo está: privado.planilla (estado, distintos: los que acá no son como allá, sacados, sinTomar)"},
         {"planilla_tomar", "deja todos los precios de este local como en la planilla. Los que se sacaron allá se van de acá si son hasta 3; más, solo con sacar: true, después de nombrarlos (privado.planilla.sacados). Los que la planilla nombra sin precio (sinTomar) no se tocan"},
-        {"teles", "la usa la ventana. Cómo está cada una: privado.teles (anda, caida, espera, falta; vistaMs, sonido)"},
+        {"teles", "la usa la ventana. Cómo está cada una: privado.teles (anda, caida, espera, falta; vistaMs, sonido; suelta: su dirección no dice de qué lugar es)"},
         {"lugar", "la usa la ventana: de qué lugar son estos datos"},
         {"locales", "la usa el plugin «mis-locales»: cómo están los otros locales, en privado.locales"},
         {"volver", "deshace el último cambio de precios, avisos, listas o teles (privado.volver dice cuál). Los turnos van con turno_anterior"},

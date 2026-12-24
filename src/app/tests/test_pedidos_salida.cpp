@@ -90,6 +90,20 @@ static void reglas() {
           "al volver, se graba de nuevo con la placa todavía puesta y con dueño");
     r.tomarPlaca("principal", {"oficio", "Tapado", false, false});
     CHECK(r.noLimpia(true, false, false).empty() && r.noGrabaAparte(false).empty(), "una placa que deja oír no frena nada");
+
+    // Una salida nueva copia la placa del oficio, con su dueño; al borrarla, no queda frenando.
+    r.tomarPlaca("principal", {});
+    CHECK(r.salidaTapada().empty(), "sin placa de un oficio, la salida nueva nace destapada");
+    r.tomarPlaca("principal", {"sesion", "Reservada", true, true});
+    CHECK(r.salidaTapada() == "principal", "con ella puesta, hay de dónde copiarla");
+    r.tomarPlaca("nueva", r.duenoDePlaca(r.salidaTapada()));
+    CHECK(r.placaTomada("nueva", "") == "Reservada" && r.placaTomada("nueva", "sesion").empty(), "la nueva es del mismo dueño");
+    r.tomarPlaca("principal", {});
+    CHECK(!r.noGraba(true).empty(), "mientras la nueva siga tapada, no se graba");
+    r.tomarPlaca("nueva", {});
+    CHECK(r.noGraba(true).empty(), "borrada la nueva, su placa no frena a nadie");
+    r.tomarPlaca("principal", {"sesion", "Reservada", true, true});
+    CHECK(r.noGraba(true) == "Reservada", "la repetición, al arrancar o desde Ajustes, pregunta lo mismo");
 }
 
 int main() {

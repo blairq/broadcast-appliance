@@ -364,7 +364,8 @@ json ControlWeb::solicitudes() const {
     json out = json::array();
     for (const auto& [id, s] : solicitudes_)
         out.push_back({{"id", id}, {"nombre", s.nombre}, {"ip", s.ip}, {"perfil", s.perfil}, {"ms", s.ms},
-                       {"dice", textoDe(s.pagina, "dice")}, {"solo", s.pagina.is_object() ? s.pagina.value("solo", json()) : json()}});
+                       {"dice", textoDe(s.pagina, "dice")},
+                       {"hasta", textoDe(s.pagina, "vence") == "evento" ? traducir("control-web", "Si pasa un día sin usarse, se olvida solo y hay que volver a aprobarlo.") : ""}, {"solo", s.pagina.is_object() ? s.pagina.value("solo", json()) : json()}});
     return out;
 }
 

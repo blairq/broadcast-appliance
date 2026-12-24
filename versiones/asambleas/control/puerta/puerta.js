@@ -145,7 +145,7 @@
     const fila = el("div", "fila");
     fila.append(boton(t("No era esta persona"), async () => { if (await tocar("se_fue", { id: m.id, error: true })) { llegado = ""; pintar(true); } }),
       boton(t("Listo"), () => { llegado = ""; pintar(true); buscador.focus(); }, "si"));
-    c.replaceChildren(el("p", "nombre", m.nombre), codigo || !s.length ? el("p", "codigo", s.length ? codigo : "") : el("p", "", t("Su código ya se mostró una vez. Pedilo en la computadora.")), el("p", "", dice), fila);
+    c.replaceChildren(el("p", "nombre", m.nombre), codigo || !s.length ? el("p", "codigo", s.length ? codigo : "") : el("p", "", t("Su código se ve en la computadora.")), el("p", "", dice), fila);
   }
   function pintar(forzado) {
     if (!datos || !datos.privado) return;

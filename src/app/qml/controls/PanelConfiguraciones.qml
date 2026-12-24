@@ -12,6 +12,13 @@ ColumnLayout {
     id: pc
     spacing: 10
     readonly property var cf: Studio.configuraciones
+    /// De dónde salió, con el nombre que se ve: lo guardado es «plantilla:Boda», «repetir:Lunes», «actual»…
+    function deDonde(desde) {
+        const de = (desde || "").replace(/^(plantilla|demo|repetir):/, "")
+        if (["", "actual", "cero", "vacia"].includes(de)) return ""
+        const p = Array.from(cf.plantillas || []).find(x => x.carpeta === de) || Array.from(cf.lista || []).find(x => x.nombre === de)
+        return p ? p.titulo || p.nombre : de
+    }
 
     Text { visible: !Theme.tema; text: qsTr("Eventos"); color: Theme.text; font { pixelSize: 15; weight: Font.DemiBold } }
     // En la ventana de un oficio alcanza con la ayuda del paso.
@@ -39,14 +46,14 @@ ColumnLayout {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-                    Text { text: modelData.nombre + (modelData.activa ? qsTr("  · abierto") : "") + (modelData.plantilla ? qsTr("  · plantilla") : ""); color: Theme.text
+                    Text { text: (modelData.titulo || modelData.nombre) + (modelData.activa ? qsTr("  · abierto") : "") + (modelData.plantilla ? qsTr("  · plantilla") : ""); color: Theme.text
                            font { pixelSize: 14; weight: Font.DemiBold } }
                     Text { Layout.fillWidth: true; elide: Text.ElideRight; color: Theme.textFaint; font.pixelSize: 11
                            text: (modelData.descripcion ? modelData.descripcion + " · " : "") +
                                  (modelData.midiendo ? qsTr("midiendo…")
                                   : modelData.bytes_grabaciones > 0 ? qsTr("ocupa %1 (%2 de grabaciones)").arg(Theme.tamano(modelData.bytes)).arg(Theme.tamano(modelData.bytes_grabaciones))
                                   : qsTr("ocupa %1").arg(Theme.tamano(modelData.bytes))) +
-                                 (modelData.desde ? qsTr(" · desde %1").arg(modelData.desde) : "") }
+                                 (pc.deDonde(modelData.desde) !== "" ? " · " + qsTr("viene de «%1»").arg(pc.deDonde(modelData.desde)) : "") }
                 }
                 Flow {
                     Layout.fillWidth: fila.columns === 1
@@ -56,7 +63,7 @@ ColumnLayout {
                     spacing: 6
                     GlassButton { compact: true; text: qsTr("Abrir"); visible: !modelData.activa; active: true
                                   onClicked: ApplicationWindow.window.confirm({
-                                      title: qsTr("¿Abrir «%1»?").arg(modelData.nombre),
+                                      title: qsTr("¿Abrir «%1»?").arg(modelData.titulo || modelData.nombre),
                                       text: qsTr("La app se reinicia con ese evento: se corta lo que esté andando (transmisión, grabación, conferencia)."),
                                       accept: qsTr("Abrir"), reject: qsTr("Cancelar"),
                                       action: function() { pc.cf.cambiarUi(modelData.nombre) } }) }
@@ -70,7 +77,7 @@ ColumnLayout {
                                   onClicked: { renombrar.de = modelData.nombre; renombrarCampo.text = modelData.nombre; renombrar.open() } }
                     GlassButton { compact: true; text: "✕"; visible: !modelData.activa
                                   onClicked: ApplicationWindow.window.confirm({
-                                      title: qsTr("¿Borrar «%1»?").arg(modelData.nombre),
+                                      title: qsTr("¿Borrar «%1»?").arg(modelData.titulo || modelData.nombre),
                                       text: qsTr("Va a la papelera con todo lo suyo: se puede recuperar desde «Papelera», abajo, durante un mes.") +
                                             (modelData.plantilla ? "\n\n" + qsTr("Es una plantilla: deja de aparecer en «Evento nuevo › desde una plantilla».") : ""),
                                       accept: qsTr("Borrar"), reject: qsTr("Cancelar"),

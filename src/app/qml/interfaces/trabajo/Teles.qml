@@ -26,6 +26,8 @@ BloqueCartelera {
     readonly property string afuera: direcciones.evento && direcciones.evento.remoto ? direcciones.evento.remoto.replace(/\/$/, "") : ""
     readonly property string sinPagina: direcciones.evento && !direcciones.evento.local ? direcciones.evento.motivo_local || "" : ""
     function pagina(id) { return "/evento/_/propio/pantalla.html?p=" + encodeURIComponent(id) + (v && v.lugar ? "&l=" + encodeURIComponent(v.lugar) : "") + (claveDeTele ? "#k=" + claveDeTele : "") }
+    /// Les da la dirección completa a las que están abiertas con la de antes.
+    function esDeAca(id) { for (const s of Array.from(p.superficies)) if (String(s.que).includes(" · " + id + " · ") && String(s.que).endsWith(", suelta")) p.empujar(s.id, "pantalla", pagina(id)) }
     /// Los televisores que abrieron la dirección corta y todavía no saben cuál son, y los de una tele que se quitó.
     readonly property var esperan: Array.from(p.superficies).filter(s => s.tipo === "pantalla" && s.que === "mensaje").concat(ventana && ventana.quitadas ? ventana.quitadas : [])
     /// Las otras pantallas de esta computadora (la principal no: la tapa el programa).
@@ -96,6 +98,8 @@ BloqueCartelera {
             readonly property bool caida: !nueva && !anda
             /// Cuándo contestó por última vez, aunque haya sido otro día (0 = nunca: falta ponerla).
             readonly property double ultima: e.vistaMs || 0
+            /// Se abrió con una dirección que no dice de qué lugar es: con otro lugar abierto, mostraría lo de ese otro.
+            readonly property bool suelta: tele.e.estado === "anda" && tele.e.suelta === true
             readonly property bool muda: anda && (e.sonido === "sin sonido" || e.sonido === "sin voz" || e.sonido === "sin video")
             readonly property color fondo: !caida ? Theme.destacado : ultima ? Theme.live : Theme.panel
             width: GridView.view.cellWidth; height: GridView.view.cellHeight
@@ -124,17 +128,19 @@ BloqueCartelera {
                     Layout.fillWidth: true; Layout.preferredHeight: 40; elide: Text.ElideRight; wrapMode: Text.WordWrap; maximumLineCount: 2; lineHeight: 0.95
                     text: tele.nueva ? ""
                         : tele.caida ? tele.ultima ? qsTr("No contesta desde %1").arg(raiz.cuandoFue(tele.ultima)) : qsTr("Todavía no abrió su página")
+                        : tele.suelta ? qsTr("No sabe de qué lugar es. ¿Es de acá?")
                         : tele.e.sonido === "sin sonido" ? qsTr("No suena: tocá OK en el control de la tele")
                         : tele.e.sonido === "sin voz" ? qsTr("Suena el timbre, pero esta tele no sabe hablar")
                         : tele.e.sonido === "sin video" ? qsTr("El video no se ve: muestra los precios")
                         : tele.e.copias > 1 ? qsTr("Abierta en %1 aparatos: %2").arg(tele.e.copias).arg(Array.from(tele.e.desde).join(", "))
                         : raiz.muestras.find(m => m.id === tele.modelData.muestra).t
-                    color: tele.caida && tele.ultima || tele.muda ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+                    color: tele.caida && tele.ultima || tele.muda || tele.suelta ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 14 }
                 }
                 RowLayout {
                     spacing: 6
                     GlassButton { Layout.fillWidth: true; text: qsTr("Qué muestra"); onClicked: que.abrir(tele.modelData) }
-                    GlassButton { Layout.fillWidth: true; active: tele.caida; text: qsTr("Ponerla"); onClicked: poner.abrir(tele.modelData) }
+                    GlassButton { visible: !tele.suelta; Layout.fillWidth: true; active: tele.caida; text: qsTr("Ponerla"); onClicked: poner.abrir(tele.modelData) }
+                    GlassButton { visible: tele.suelta; Layout.fillWidth: true; active: true; text: qsTr("Es de acá"); onClicked: raiz.esDeAca(tele.modelData.id) }
                     GlassButton { text: "⋯"; Accessible.name: qsTr("Más de esta tele"); onClicked: masTele.popup() }
                     Menu {
                         id: masTele

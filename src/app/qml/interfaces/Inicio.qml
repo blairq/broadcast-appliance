@@ -298,7 +298,7 @@ Rectangle {
                             required property var modelData
                             // La plantilla de la que salió dice qué imagen le toca.
                             readonly property var origen: Array.from(ini.cf.plantillas).find(p => (modelData.desde || "").endsWith(":" + p.carpeta))
-                            nombre: modelData.nombre
+                            nombre: modelData.titulo || modelData.nombre
                             // Con lugar para leer el nombre: si no entran todas, la tira se corre.
                             readonly property int juntas: Math.min(3, tira.count)
                             width: Math.max(264, Math.min(340, (tira.width - tira.spacing * (juntas - 1)) / juntas))
@@ -313,7 +313,7 @@ Rectangle {
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: 0
-                                    Letra { Layout.fillWidth: true; text: ficha.modelData.nombre; font { pixelSize: 15; weight: Font.Bold } }
+                                    Letra { Layout.fillWidth: true; text: ficha.nombre; font { pixelSize: 15; weight: Font.Bold } }
                                     Letra {
                                         Layout.fillWidth: true; color: ini.c.tenue; font.pixelSize: 13
                                         text: ficha.modelData.activa ? qsTr("Seguir donde quedó")

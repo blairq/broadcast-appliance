@@ -368,6 +368,10 @@ void teles() {
     CHECK(estado(a(23, 9, 0))["estado"] == "falta", "mirarla en la computadora no cuenta");
     ven(una, a(23, 9, 1), ayer);
     CHECK(estado(a(23, 9, 1))["estado"] == "anda" && estado(a(23, 9, 1))["desde"][0] == "10.0.0.8" && estado(a(23, 9, 1))["sonido"] == "ok", "anda, y desde dónde");
+    ven({{{"que", "Mostrador · " + t + " · sin voz, suelta"}, {"ip", "10.0.0.8"}}}, a(23, 9, 2), ayer);
+    CHECK(estado(a(23, 9, 2))["suelta"] == true && estado(a(23, 9, 2))["sonido"] == "sin voz", "con la dirección de antes: no dice de qué lugar es");
+    ven(una, a(23, 9, 3), ayer);
+    CHECK(estado(a(23, 9, 3))["suelta"] == false, "y con la nueva, sí");
     ven(json::array(), a(23, 20, 14), ayer);
     CHECK(estado(a(23, 20, 14))["estado"] == "espera", "unos segundos de más no son un corte");
     ven(json::array(), a(23, 20, 15), ayer);

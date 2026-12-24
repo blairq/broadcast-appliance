@@ -22,8 +22,9 @@ ColumnLayout {
     // Si la elegida desaparece (se quitó), la primera.
     onListaChanged: if (!inf.lista.some(p => p.id === inf.elegida)) inf.elegida = inf.lista.length > 0 ? inf.lista[0].id : ""
 
-    Row {
+    Flow {
         id: partes
+        Layout.fillWidth: true
         property int currentIndex: 0
         spacing: 6
         Repeater {
@@ -50,7 +51,7 @@ ColumnLayout {
                 spacing: 8
                 ComboBox {
                     id: selGenerar
-                    width: 260
+                    width: Math.min(260, parent.width)
                     Accessible.name: qsTr("Plantilla")
                     model: inf.lista
                     textRole: "nombre"
@@ -108,7 +109,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 8
                 ComboBox {
-                    width: 240
+                    width: Math.min(240, parent.width)
                     model: inf.lista
                     textRole: "nombre"
                     currentIndex: Math.max(0, inf.lista.findIndex(p => p.id === inf.elegida))
@@ -116,7 +117,7 @@ ColumnLayout {
                 }
                 TextField {
                     id: nombre
-                    width: 220
+                    width: Math.min(220, parent.width)
                     placeholderText: qsTr("Nombre")
                     text: inf.nombreDe(inf.elegida)
                     color: Theme.text
