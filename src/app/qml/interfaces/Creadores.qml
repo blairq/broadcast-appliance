@@ -12,6 +12,8 @@ Guiada {
     // pieza o aparece una dirección en la pantalla. Volver tarda un poco, así no asusta.
     readonly property bool tapado: Studio.salidas.placa.ftb === true
     property double tapadoDesde: 0
+    /// Cuándo se destapó: lo guardado para repetir tiene lo de antes, y no se repite hasta que pase entero.
+    property double destapadoDesde: 0
     /// Con los nervios se toca dos veces: el segundo toque enseguida no destapa. Con retardo el programa pide
     /// dos segundos largos antes de destapar (motor/Retardo.hpp); acá se dice antes de intentarlo.
     readonly property int dobleToqueMs: retardo > 0 ? 2300 : 1500
@@ -24,7 +26,7 @@ Guiada {
     onTapadoChanged: {
         Studio.salidas.ftbTodasUi(tapado, tapado ? 0 : 300, "bajar")
         sonar()
-        if (!tapado) return
+        if (!tapado) { destapadoDesde = Date.now(); return }
         tapadoDesde = Date.now()
         if (Studio.oficio && Studio.aire.recording) Studio.oficio.hacer("tapo", { sinDeshacer: true })
     }
@@ -61,6 +63,13 @@ Guiada {
     property var callados: []
     function callar() {
         if (micros.length === 0) return
+        // Quien está en pausa cree que no lo oyen: un toque de más no abre nada.
+        if (enPausa) {
+            for (const n of abiertos) Studio.mixer.setMuted(n, true)
+            toast(qsTr("En pausa el micrófono queda cerrado. Se abre al volver."), "warn")
+            sonar()
+            return
+        }
         if (!callado) {
             callados = abiertos.slice()
             for (const n of callados) Studio.mixer.setMuted(n, true)
@@ -71,32 +80,61 @@ Guiada {
         callados = []
     }
     /// En estas escenas nadie habla: con el micrófono abierto se oye lo que no se quería.
-    readonly property bool escenaCallada: /espera|pausa|cierre|standby|break|closing/i.test(escenaAhora)
+    readonly property bool escenaCallada: esCallada(escenaAhora)
 
     // --- La pausa ---------------------------------------------------------------------------------
     // Pone la escena de pausa y cierra el micrófono; volver deshace las dos cosas. Sin una escena de
-    // pausa usa la placa. Si se elige otra escena a mano, la pausa se terminó igual.
+    // pausa usa la placa. Si se elige a mano otra escena en la que se habla, la pausa se terminó igual.
+    // Mientras dura, ningún micrófono se abre: ni con «Micrófono», ni porque la espera los devuelve.
     property string dePausa: ""
+    property bool enPausa: false
     property var cerrados: []
-    readonly property bool enPausa: dePausa !== ""
     readonly property string escenaDeEspera: escenas.find(e => /^(espera|standby)$/i.test(e)) || ""
     readonly property string escenaDePausa: escenas.find(e => /pausa|break/i.test(e)) || ""
+    /// En estas no se habla, y adonde vuelve la pausa no puede ser una de estas ni la repetición.
+    function esCallada(e) { return /espera|pausa|cierre|standby|break|closing/i.test(e) }
+    /// La última escena en la que se hablaba: adonde vuelve la pausa si se la puso desde otra.
+    property string ultimaConVoz: ""
     function pausar() {
         if (enPausa) { terminarPausa(true); return }
+        // Desde una repetición se vuelve a lo que se estaba viendo antes; desde la escena de pausa elegida
+        // a mano (o la espera), a la última en la que se hablaba.
+        const actual = Studio.currentScene
+        const de = repitiendo || pidiendo ? volverA : (actual === nombreRepeticion || esCallada(actual) ? ultimaConVoz : actual)
+        if (repitiendo || pidiendo) { volverA = ""; pidiendo = false; vuelve.stop(); noLlego.stop() }
         cerrados = abiertos.slice()
         for (const n of cerrados) Studio.mixer.setMuted(n, true)
-        dePausa = Studio.currentScene
+        dePausa = de
+        enPausa = true
         if (escenaDePausa !== "") Studio.escenas.takeScene(escenaDePausa)
         else Studio.salidas.placaUi(true, qsTr("Ya vuelvo"), "", 300)
     }
-    function terminarPausa(volver) {
+    /// `volver`: se tocó «Pausa» otra vez. `abrir`: los micrófonos que cerró la pausa se abren.
+    function terminarPausa(volver, abrir) {
         const a = dePausa
+        enPausa = false
         dePausa = ""
+        let abre = abrir !== false
         if (escenaDePausa === "") Studio.salidas.placaUi(false, "", "", 300)
-        else if (volver) Studio.escenas.takeScene(a)
-        for (const n of cerrados) Studio.mixer.setMuted(n, false)
-        if (cerrados.length > 0 && !volver) toast(qsTr("Terminó la pausa: el micrófono está abierto."), "warn")
+        else if (volver && a !== "" && a !== escenaDePausa && Array.from(escenas).includes(a)) Studio.escenas.takeScene(a)
+        else if (volver) { abre = false; toast(qsTr("Elegí a qué escena volver. El micrófono sigue cerrado: abrilo con «Micrófono»."), "warn") }
+        if (abre) {
+            for (const n of cerrados) Studio.mixer.setMuted(n, false)
+            if (cerrados.length > 0 && !volver) toast(qsTr("Terminó la pausa: el micrófono está abierto."), "warn")
+        } else if (cerrados.length > 0) {
+            callados = cerrados.slice() // «Micrófono» abre esos, y no otro
+        }
         cerrados = []
+    }
+    // Lo que abre otro (la cuenta de espera que termina, el mezclador) se vuelve a cerrar: se abre al volver.
+    // Fuera del aviso de cambio, que es de otro: un cambio adentro de ese se pierde.
+    onAbiertosChanged: if (enPausa && abiertos.length > 0) Qt.callLater(cerrarEnPausa)
+    function cerrarEnPausa() {
+        if (!enPausa || abiertos.length === 0) return
+        const l = abiertos.slice()
+        cerrados = cerrados.concat(l.filter(n => !cerrados.includes(n)))
+        for (const n of l) Studio.mixer.setMuted(n, true)
+        toast(qsTr("En pausa el micrófono queda cerrado. Se abre al volver."), "warn")
     }
 
     // --- Los datos del programa: temas, momentos y meta (Studio.oficio) --------------------------
@@ -312,6 +350,16 @@ Guiada {
     function repetir() {
         if (repitiendo) { Studio.escenas.takeScene(volverA); return }
         if (pidiendo) return
+        // La repetición abre el sonido y deja la pausa: en pausa no se repite.
+        if (enPausa) { toast(qsTr("En pausa no se repite. Volvé primero."), "warn"); sonar(); return }
+        // Lo guardado son los últimos segundos: con algo tapado ahí adentro, no se repite hasta que pase.
+        if (tapado) { toast(qsTr("Estás tapado: no se repite nada."), "warn"); sonar(); return }
+        const falta = Math.ceil((destapadoDesde + (segundosRepeticion + 2) * 1000 - Date.now()) / 1000)
+        if (destapadoDesde > 0 && falta > 0) {
+            toast(qsTr("Lo guardado para repetir tiene lo que tapaste. Se puede repetir en %1 segundos.").arg(falta), "warn")
+            sonar()
+            return
+        }
         if (repeticion.activa !== true) {
             Studio.settings.setValue("record.replay", segundosRepeticion)
             Studio.settings.apply()
@@ -327,7 +375,10 @@ Guiada {
     /// El nombre lo pone el programa (EscenasViewModel.cpp), igual en todos los idiomas.
     readonly property string nombreRepeticion: "Repetición"
     onEscenaAhoraChanged: {
-        if (enPausa && escenaDePausa !== "" && escenaAhora !== escenaDePausa) terminarPausa(false)
+        if (escenaAhora !== "" && escenaAhora !== nombreRepeticion && !esCallada(escenaAhora)) ultimaConVoz = escenaAhora
+        // Otra escena elegida a mano termina la pausa; si en esa tampoco se habla, el micrófono sigue cerrado.
+        if (enPausa && escenaDePausa !== "" && escenaAhora !== escenaDePausa)
+            terminarPausa(false, escenaAhora !== nombreRepeticion && !esCallada(escenaAhora))
         if (escenaAhora === nombreRepeticion && pidiendo) { pidiendo = false; noLlego.stop(); vuelve.restart() }
         else if (repitiendo && escenaAhora !== nombreRepeticion) { volverA = ""; vuelve.stop() }
     }
@@ -344,7 +395,8 @@ Guiada {
     function porMotivo(motivo) {
         return motivo === "sin_archivo" ? qsTr("no está la grabación en esta computadora")
              : motivo === "revisar" ? qsTr("falta que alguien lo mire")
-             : motivo === "sin_grabar" ? qsTr("ahí no se estaba grabando") : qsTr("no se pudo cortar")
+             : motivo === "sin_grabar" ? qsTr("ahí no se estaba grabando")
+             : motivo === "cortada" ? qsTr("la grabación quedó cortada y ese pedazo no se puede leer") : qsTr("no se pudo cortar")
     }
     readonly property string porQueNo: {
         const que = porMotivo(avance.motivo)

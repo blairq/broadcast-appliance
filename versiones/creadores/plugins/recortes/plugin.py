@@ -69,14 +69,36 @@ def camara_de(m: dict):
     return (plugin.config.get("camara_en_escena") or {}).get(str(m.get("escena") or ""))
 
 
-_duran: dict[tuple, tuple[float, bool]] = {}  # (archivo, cuánto pesa) → cuánto dura y si tiene sonido
+_duran: dict[tuple, tuple[float, bool, bool]] = {}  # (archivo, cuánto pesa) → cuánto dura, si tiene sonido y si quedó cortado
 
 
-def medir(archivo: Path) -> tuple[float, bool]:
+def leer_hasta_el_final(archivo: Path) -> float:
+    """Cuánto dura un archivo que no lo dice (se cortó la luz o se colgó el programa y no se cerró): hasta el
+    último cuadro que se puede leer, sin decodificar nada."""
+    r = herramientas.correr("ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time,duration_time",
+                            "-of", "csv=p=0", str(archivo), tope=600)
+    fin = 0.0
+    for linea in r.stdout.splitlines():
+        try:
+            pts, *dura = (x for x in linea.strip().split(",") if x and x != "N/A")
+            fin = max(fin, float(pts) + (float(dura[0]) if dura else 0))
+        except ValueError:
+            continue
+    return fin
+
+
+def medir(archivo: Path) -> tuple[float, bool, bool]:
     clave = (str(archivo), archivo.stat().st_size)
     if clave not in _duran:
-        d = herramientas.probar(str(archivo))
-        _duran[clave] = (float(d["format"].get("duration") or 0), any(s.get("codec_type") == "audio" for s in d["streams"]))
+        try:
+            d = herramientas.probar(str(archivo))
+        except RuntimeError:  # sin el principio escrito: se cortó apenas empezó
+            _duran[clave] = (0.0, True, True)
+            return _duran[clave]
+        dura, cortado = float(d["format"].get("duration") or 0), False
+        if dura <= 0:
+            dura, cortado = leer_hasta_el_final(archivo), True
+        _duran[clave] = (dura, any(s.get("codec_type") == "audio" for s in d["streams"]), cortado)
     return _duran[clave]
 
 
@@ -89,17 +111,37 @@ def donde_esta(m: dict, antes: float = 0, despues: float = 0) -> tuple[Path, lis
     if not lista:
         raise NoSalio("sin_archivo", "no está la grabación")
     medidas = [medir(f) for f in lista]
-    partes = cortes.tramo_de([d for d, _ in medidas], seg - antes, seg + float(m.get("dura") or 33) + despues)
+    partes = cortes.tramo_de([d for d, _, _ in medidas], seg - antes, seg + float(m.get("dura") or 33) + despues)
     if not partes:
+        if any(c for _, _, c in medidas):
+            raise NoSalio("cortada", "la grabación quedó cortada y ese pedazo no se puede leer")
         raise NoSalio("sin_grabar", "ese momento no quedó grabado")
-    return origen, lista, partes, all(a for _, a in medidas)
+    return origen, lista, partes, all(a for d, a, _ in medidas if d > 0)
 
 
-def cortar_uno(m: dict, entero: bool = False) -> Path:
+_SIN_LEER = object()
+
+
+def del_programa() -> dict | None:
+    """Lo que el programa sabe de los momentos y de lo tapado (``vista.privado`` del oficio), o None."""
+    try:
+        r = plugin.llamar("oficio", {"accion": "ver"}, timeout=15)
+    except Exception as e:  # sin programa no se puede comprobar: no se corta nada dudoso
+        plugin.log("no se pudo leer el programa:", e)
+        return None
+    v = r.get("vista") if isinstance(r, dict) else None
+    p = v.get("privado") if isinstance(v, dict) else None
+    return p if isinstance(p, dict) else None
+
+
+def cortar_uno(m: dict, entero: bool = False, programa=_SIN_LEER) -> Path:
     """Un video de ese momento: el recorte vertical o, con `entero`, la imagen completa tal como salió. El que
-    ya estaba cortado igual no se corta de nuevo; si solo cambió el nombre, se renombra."""
-    if m.get("cuidado") is True and m.get("revisado") is not True:
-        raise NoSalio("revisar", "ahí se tapó algo: primero lo tiene que mirar una persona")
+    ya estaba cortado igual no se corta de nuevo; si solo cambió el nombre, se renombra. Lo que se tapó se
+    compara con lo que dice el programa (`programa`), no con lo que dice el pedido."""
+    if programa is _SIN_LEER:
+        programa = del_programa()
+    if por := cortes.falta_mirarlo(m, programa):
+        raise NoSalio("revisar", por)
     origen, lista, partes, con_audio = donde_esta(m)
     seg, dura = float(m["desdeSeg"]), float(m.get("dura") or 33)
     camara = cortes.ENTERO if entero else camara_de(m)
@@ -120,13 +162,14 @@ def cortar_uno(m: dict, entero: bool = False) -> Path:
 
 
 def cortar(momentos: list[dict]) -> dict:
-    """Corta todos y devuelve {carpeta, hechos: [archivo], fallaron: [{titulo, motivo, por}]}."""
+    """Corta todos y devuelve {carpeta, hechos: [archivo], fallaron: [{titulo, motivo, por}], apartados}."""
     hechos, fallaron, carpeta, rutas = [], [], "", {}
     mostrar("cortando", 0, len(momentos))
+    programa = del_programa()
     for n, m in enumerate(momentos, 1):
         titulo = str(m.get("titulo") or "")
         try:
-            salida = cortar_uno(m)
+            salida = cortar_uno(m, programa=programa)
             carpeta = str(salida.parent)
             hechos.append(str(salida))
             rutas[str(m.get("id") or n)] = str(salida)
@@ -135,8 +178,27 @@ def cortar(momentos: list[dict]) -> dict:
             fallaron.append({"titulo": titulo, "motivo": getattr(e, "motivo", "ffmpeg"), "por": str(e)})
         plugin.mostrar("rutas", dict(rutas))
         mostrar("cortando", len(hechos), len(momentos), carpeta=carpeta)
+    apartados = apartar(momentos, programa)
     mostrar("listo" if hechos else "error", len(hechos), len(momentos), fallaron[0] if fallaron else None, carpeta)
-    return {"carpeta": carpeta, "hechos": hechos, "fallaron": fallaron}
+    plugin.mostrar("apartados", len(apartados))
+    return {"carpeta": carpeta, "hechos": hechos, "fallaron": fallaron, "apartados": apartados}
+
+
+def apartar(momentos: list[dict], programa: dict | None) -> list[str]:
+    """Lo cortado antes de un momento que ya no está, o que ahora pide «Revisar», sale de la carpeta que se
+    sube y va a «Apartados». Sin saber qué dice el programa, no se mueve nada."""
+    if programa is None:
+        return []
+    siguen = {str(k.get("ms")) for k in programa.get("momentos") or [] if isinstance(k, dict) and not cortes.falta_mirarlo(k, programa)}
+    movidos = []
+    for origen in {Path(str(m.get("archivo") or "")) for m in momentos if m.get("archivo")}:
+        base = origen.parent / "Recortes" / cortes.carpeta_de(origen)
+        for c in (base, base / "Menciones"):
+            if c.is_dir():
+                movidos += cortes.apartar(c, siguen)
+    if movidos:
+        plugin.log("apartados, ya no corresponden:", ", ".join(movidos))
+    return movidos
 
 
 def aparte(hacer, al_fallar) -> None:

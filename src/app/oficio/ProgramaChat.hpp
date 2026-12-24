@@ -40,8 +40,10 @@ json alerta(const json& d, const Momento& m);
 int suscripciones(const json& aviso);
 /// A quién se le agradece en la página, si se eligió: los nombres, sin la plata ni lo que escribieron.
 json gracias(const json& d);
-/// Hay algo abierto que cuenta mensajes.
+/// Hay algo abierto que cuenta mensajes (o que espera los últimos, después de cerrarlo).
 bool escucha(const json& d);
+/// Un sorteo con gente anotada y sin ganador: sacarlo o reemplazarlo pierde la lista.
+bool hayGente(const json& d);
 json acciones();
 
 } // namespace ba::app::oficio::chat

@@ -4,6 +4,10 @@
 #include "i18n/I18nTexto.hpp"
 
 #include <algorithm>
+#include <cctype>
+#include <climits>
+#include <cstdlib>
+#include <map>
 #include <utility>
 #include <vector>
 
@@ -21,6 +25,7 @@ constexpr std::int64_t kEsperaMs = 15'000, kRelojMs = 2'000;
 constexpr std::int64_t kAtrasoMs = 5'000;
 
 constexpr std::size_t kAvisos = 100;
+constexpr std::size_t kAnotadosEnVentana = 300;
 /// Cuánto se ve cada alerta, y el hueco para que la siguiente entre de nuevo. Una fila más larga que esto llega
 /// tan tarde que ya no se entiende: esas quedan solo en la lista.
 constexpr std::int64_t kAlertaMs = 7'000, kHuecoMs = 1'500, kFilaMs = 90'000;
@@ -56,21 +61,82 @@ bool abierto(const json& j, const Momento& m) {
     return texto(j, "estado") == "abierto" && (hasta == 0 || m.ahoraMs < hasta);
 }
 
-/// Qué opción vota un mensaje (desde 0), o -1. «2», «!2», «#2» y «2 dale» valen; «20» y «2-1», no.
+/// Ya cerró, pero todavía llega lo que se escribió a tiempo: cuántos ms faltan para dejar de esperarlo (0 = nada).
+std::int64_t llegan(const json& j, const Momento& m) {
+    const std::int64_t hasta = j.value("hastaMs", 0LL);
+    if (texto(j, "estado") != "abierto" || hasta == 0 || m.ahoraMs < hasta) return 0;
+    return std::max<std::int64_t>(0, hasta + kEsperaMs - m.ahoraMs);
+}
+
+/// Sin los signos de los costados: espacios, puntuación, y lo que acompaña a un emoji de número («1️⃣»).
+std::string sinSignos(std::string t) {
+    for (const char* signo : {"\xC2\xA1", "\xC2\xBF"}) // «¡» y «¿»
+        for (std::size_t i = t.find(signo); i != std::string::npos; i = t.find(signo, i)) t.replace(i, 2, " ");
+    static const char* kColas[] = {"\xEF\xB8\x8F", "\xE2\x83\xA3"}; // variante de emoji y la tecla
+    for (bool cambio = true; cambio;) {
+        cambio = false;
+        for (const char* c : kColas)
+            if (const std::size_t n = std::char_traits<char>::length(c); t.size() >= n && t.compare(t.size() - n, n, c) == 0) t.erase(t.size() - n), cambio = true;
+        while (!t.empty() && static_cast<unsigned char>(t.back()) < 0x80 && !std::isalnum(static_cast<unsigned char>(t.back()))) t.pop_back(), cambio = true;
+        while (!t.empty() && static_cast<unsigned char>(t.front()) < 0x80 && !std::isalnum(static_cast<unsigned char>(t.front()))) t.erase(0, 1), cambio = true;
+    }
+    return t;
+}
+
+/// Qué opción vota un mensaje (desde 0), o -1. Vota el mensaje que es solo el número que muestra la pantalla
+/// («2», «#2», «2!», «1️⃣», «voto 2»), o la opción entera. Con opciones que son números, el número es el
+/// lugar en la lista, como se ve: «1» vota la primera, diga lo que diga. «2 kills lleva» no vota.
 int votoDe(const json& opciones, const std::string& mensaje) {
-    std::string t = plano(mensaje);
+    std::string t = sinSignos(plano(mensaje));
+    for (const char* antes : {"voto", "vote", "opcion", "option"})
+        if (const std::size_t n = std::char_traits<char>::length(antes); t.size() > n && t.compare(0, n, antes) == 0 && (t[n] == ' ' || t[n] == ':'))
+            t = sinSignos(t.substr(n));
+    if (t.empty()) return -1;
+    if (std::all_of(t.begin(), t.end(), [](char c) { return c >= '0' && c <= '9'; })) {
+        const int n = t.size() <= 2 ? std::stoi(t) : 0;
+        return n >= 1 && n <= static_cast<int>(opciones.size()) ? n - 1 : -1;
+    }
     for (std::size_t i = 0; i < opciones.size(); ++i)
-        if (t == plano(opciones[i].get<std::string>())) return static_cast<int>(i);
-    if (!t.empty() && (t[0] == '!' || t[0] == '#')) t.erase(0, 1);
-    if (t.empty() || t[0] < '1' || t[0] > '9' || (t.size() > 1 && t[1] != ' ')) return -1;
-    const int n = t[0] - '1';
-    return n < static_cast<int>(opciones.size()) ? n : -1;
+        if (t == sinSignos(plano(opciones[i].get<std::string>()))) return static_cast<int>(i);
+    return -1;
+}
+
+/// Los que escriben solos en el chat: repiten la palabra del sorteo cuando alguien la pide.
+bool esBot(const std::string& nombre) {
+    static const char* kBots[] = {"nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "botrix",
+                                  "sery_bot", "soundalerts", "kofistreambot", "commanderroot", "streamlabs chatbot", "coebot", "deepbot"};
+    const std::string n = plano(nombre);
+    return std::any_of(std::begin(kBots), std::end(kBots), [&n](const char* b) { return n == b; });
+}
+
+/// Quien hace el programa no se anota: la producción en la sala, y quien transmite en las plataformas.
+bool esDeLaCasa(const std::string& quien, const std::string& rol) { return rol == "owner" || quien == "room:host"; }
+
+/// Cuánto adelanta el reloj de esta computadora al de cada plataforma, más lo menos que tarda en llegar un
+/// mensaje: se mide con los mismos mensajes. Se renueva cada tanto, por si el reloj se corrige.
+constexpr std::int64_t kRenovarRelojMs = 5 * 60'000;
+/// Lo que tarda en llegar un mensaje no es un reloj corrido: hasta esto, no se corrige nada. Más, o un mensaje
+/// que llega antes de escribirse, sí: se lo lleva a un segundo antes de llegar.
+constexpr std::int64_t kLatenciaMs = 8'000, kLlegaMs = 1'000;
+std::int64_t correccion(std::int64_t menor) { return menor < -kRelojMs || menor > kLatenciaMs ? menor - kLlegaMs : 0; }
+std::int64_t diferencia(json& d, const std::string& fuente, const json& mensajes, const Momento& m) {
+    std::int64_t menor = INT64_MAX;
+    for (const auto& x : mensajes)
+        if (const std::int64_t ms = x.value("ms", 0LL); ms > 0 && texto(x, "source") == fuente) menor = std::min(menor, m.ahoraMs - ms);
+    if (!d["relojes"].is_object()) d["relojes"] = json::object();
+    json& r = d["relojes"][fuente];
+    if (menor != INT64_MAX && (!r.is_object() || menor < r.value("ms", 0LL) || m.ahoraMs - r.value("desdeMs", 0LL) > kRenovarRelojMs))
+        r = {{"ms", menor}, {"desdeMs", m.ahoraMs}};
+    return r.is_object() ? correccion(r.value("ms", 0LL)) : 0;
 }
 
 /// Las palabras, sin signos y separadas por un espacio, con uno a cada lado.
 std::string palabras(const std::string& s) {
     std::string t = " ";
-    for (const char c : plano(s)) {
+    std::string p = plano(s);
+    for (const char* signo : {"\xC2\xA1", "\xC2\xBF"}) // «¡» y «¿»
+        for (std::size_t i = p.find(signo); i != std::string::npos; i = p.find(signo, i)) p.replace(i, 2, " ");
+    for (const char c : p) {
         const bool letra = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || (c & 0x80) != 0;
         if (letra) t += c;
         else if (t.back() != ' ') t += ' ';
@@ -163,7 +229,15 @@ void avisar(json& d, const json& x, const Momento& m) {
     if (!logico(a, "prueba") && d["meta"].is_object() && logico(d["alertas"], "meta", true))
         d["meta"]["van"] = entero(d["meta"], "van") + suscripciones(a);
     l.push_back(a);
-    if (l.size() > kAvisos) l.erase(l.begin());
+    // Los más viejos se van de la lista, pero se cuentan: «y 100 más».
+    if (l.size() > kAvisos) l.erase(l.begin()), d["avisosFuera"] = entero(d, "avisosFuera") + 1;
+}
+
+/// Reemplazar o sacar un sorteo sin ganador pierde a los anotados: se pide confirmarlo.
+std::optional<std::string> sinPerder(const json& d, const json& a) {
+    if (!hayGente(d) || logico(a, "confirmar")) return std::nullopt;
+    return llenar(traducir("oficio", "Hay un sorteo con %1 anotados y sin ganador: se pierde la lista. Para seguir igual, confirmalo (confirmar: true)."),
+                  {std::to_string(d["juego"]["gente"].size())});
 }
 } // namespace
 
@@ -176,6 +250,7 @@ std::optional<std::string> aplicar(json& d, const std::string& accion, const jso
         if (titulo.empty()) return traducir("oficio", "Escribí qué se vota.");
         if (opciones.size() < 2 || opciones.size() > kOpcionesMax)
             return llenar(traducir("oficio", "Van de 2 a %1 opciones, una por línea."), {std::to_string(kOpcionesMax)});
+        if (auto e = sinPerder(d, a)) return e;
         archivar(d, m);
         j = abrir("votacion", titulo, a, m);
         j["opciones"] = opciones;
@@ -184,6 +259,7 @@ std::optional<std::string> aplicar(json& d, const std::string& accion, const jso
     if (accion == "sorteo") {
         const std::string titulo = texto(a, "titulo"), palabra = texto(a, "palabra");
         if (palabras(palabra) == " ") return traducir("oficio", "Elegí la palabra que hay que escribir para anotarse.");
+        if (auto e = sinPerder(d, a)) return e;
         archivar(d, m);
         j = abrir("sorteo", titulo.empty() ? traducir("oficio", "Sorteo") : titulo, a, m);
         j.update({{"palabra", palabra}, {"soloMiembros", logico(a, "solo_miembros")}, {"salieron", json::array()},
@@ -191,37 +267,53 @@ std::optional<std::string> aplicar(json& d, const std::string& accion, const jso
         return "";
     }
     if (accion == "contar") {
-        for (const auto& x : a.value("mensajes", json::array()))
+        const json& mensajes = a.value("mensajes", json::array());
+        // El reloj de la plataforma no es el de acá: se corrige con lo que tardan en llegar.
+        std::map<std::string, std::int64_t> corre;
+        for (const auto& x : mensajes)
+            if (const std::string f = texto(x, "source"); !corre.contains(f)) corre[f] = diferencia(d, f, mensajes, m);
+        for (const auto& x : mensajes)
             if (esAviso(texto(x, "tipo")) && !texto(x, "author").empty() && esNuevo(d, x, m)) avisar(d, x, m);
         if (!escucha(d)) return "";
         const std::int64_t desde = j.value("desdeMs", 0LL), hasta = j.value("hastaMs", 0LL);
         if (hasta > 0 && m.ahoraMs > hasta + kEsperaMs) return "";
         const bool votan = texto(j, "tipo") == "votacion";
-        for (const auto& x : a.value("mensajes", json::array())) {
+        for (const auto& x : mensajes) {
             const std::string autor = texto(x, "author"), t = texto(x, "text");
             if (autor.empty()) continue;
             // Vale cuándo se escribió, no cuándo llegó.
-            const std::int64_t ms = x.value("ms", 0LL) > 0 ? x.value("ms", 0LL) : m.ahoraMs;
-            if (ms < desde - kRelojMs || (hasta > 0 && ms > hasta + (ms == m.ahoraMs ? 0 : kRelojMs))) continue;
+            // Sin la hora de la plataforma vale cuándo llegó, sin tolerancia.
+            const bool conHora = x.value("ms", 0LL) > 0;
+            const std::int64_t ms = conHora ? x.value("ms", 0LL) + corre[texto(x, "source")] : m.ahoraMs;
+            if (ms < desde - kRelojMs || (hasta > 0 && ms > hasta + (conHora ? kRelojMs : 0))) continue;
             const std::string rol = texto(x, "role"), cuenta = texto(x, "cuenta");
             const std::string quien = texto(x, "source") + ":" + (cuenta.empty() ? autor : cuenta);
             if (votan) {
                 if (const int v = votoDe(j["opciones"], t); v >= 0) j["gente"][quien] = v;
-            } else if (rol != "owner" && dice(t, texto(j, "palabra"))) {
+            } else if (!esDeLaCasa(quien, rol) && !esBot(autor) && palabras(t) == palabras(texto(j, "palabra"))) {
                 if (logico(j, "soloMiembros") && rol != "member" && rol != "moderator") continue;
                 if (std::find(j["sacados"].begin(), j["sacados"].end(), quien) != j["sacados"].end()) continue;
-                j["gente"][quien] = {{"nombre", autor}, {"fuente", texto(x, "source")}, {"rol", rol}};
+                if (!j["gente"].contains(quien)) j["gente"][quien] = {{"nombre", autor}, {"fuente", texto(x, "source")}, {"rol", rol}, {"ms", m.ahoraMs}};
             }
         }
         return "";
     }
     if (accion == "cerrar_juego") {
         if (!j.is_object()) return traducir("oficio", "No hay nada abierto.");
-        j["estado"] = "cerrado";
+        // Lo escrito hasta ahora vale aunque llegue después: se cierra la hora y se esperan los últimos. Con
+        // retardo, la gente lo ve cerrar más tarde.
+        if (abierto(j, m)) {
+            const std::int64_t hasta = m.ahoraMs + (m.retardoMs > 0 ? m.retardoMs + kAtrasoMs : 0);
+            j["enPantallaMs"] = m.ahoraMs, j["hastaMs"] = hasta;
+        }
         return "";
     }
     if (accion == "sortear") {
         if (!j.is_object() || texto(j, "tipo") != "sorteo") return traducir("oficio", "Abrí primero un sorteo.");
+        // No se elige mientras haya quien se anotó a tiempo y todavía no llegó.
+        if (abierto(j, m)) return traducir("oficio", "Primero cerrá la lista: después llegan los últimos que se anotaron a tiempo, y ahí se sortea.");
+        if (const std::int64_t falta = llegan(j, m); falta > 0)
+            return llenar(traducir("oficio", "Esperá %1 segundos: todavía llegan los que se anotaron a tiempo."), {std::to_string((falta + 999) / 1000)});
         // Al que ya salió no le vuelve a tocar: se sortea de nuevo si el primero no contesta.
         std::vector<std::string> quedan;
         for (const auto& [quien, x] : j["gente"].items())
@@ -275,6 +367,7 @@ std::optional<std::string> aplicar(json& d, const std::string& accion, const jso
         return "";
     }
     if (accion == "quitar_juego") {
+        if (auto e = sinPerder(d, a)) return e;
         archivar(d, m);
         j = nullptr;
         return "";
@@ -290,13 +383,20 @@ std::optional<std::string> aplicar(json& d, const std::string& accion, const jso
     return std::nullopt;
 }
 
+/// El juego, sin copiarlo: con miles de anotados, copiarlo cada segundo traba la ventana.
+const json& juegoDe(const json& d) {
+    static const json nada;
+    const auto j = d.find("juego");
+    return j != d.end() && j->is_object() ? *j : nada;
+}
+
 json vista(const json& d, const Momento& m) {
-    const json j = d.value("juego", json());
+    const json& j = juegoDe(d);
     if (!j.is_object()) return nullptr;
     const bool va = abierto(j, m);
     json v = {{"tipo", texto(j, "tipo")}, {"titulo", texto(j, "titulo")}, {"estado", va ? "abierto" : "cerrado"},
               {"hastaMs", va ? j.value("hastaMs", 0LL) : 0LL}, {"enPantallaMs", va ? j.value("enPantallaMs", 0LL) : 0LL},
-              {"total", j["gente"].size()}};
+              {"total", j["gente"].size()}, {"llegan", (llegan(j, m) + 999) / 1000}};
     if (texto(j, "tipo") == "sorteo") {
         v["palabra"] = texto(j, "palabra");
         v["ganador"] = logico(j, "mostrado") && !j["salieron"].empty() ? texto(j["salieron"].back(), "nombre") : "";
@@ -309,19 +409,32 @@ json vista(const json& d, const Momento& m) {
 }
 
 json privado(const json& d, const Momento& m) {
-    json p = {{"resultados", d.value("resultados", json::array())}, {"anotados", json::array()}, {"quedan", 0}, {"salio", nullptr}, {"mostrado", false}, {"faltan", -1}};
+    json p = {{"resultados", d.value("resultados", json::array())}, {"anotados", json::array()}, {"quedan", 0}, {"salio", nullptr}, {"mostrado", false}, {"faltan", -1},
+              {"avisosFuera", entero(d, "avisosFuera")}, {"relojS", 0}};
+    // Un reloj corrido de verdad se dice: también la hora de todo lo demás está mal.
+    const json relojes = d.value("relojes", json::object());
+    for (const auto& [f, r] : relojes.items())
+        if (const std::int64_t c = r.is_object() ? correccion(r.value("ms", 0LL)) : 0; std::abs(c) > 30'000) p["relojS"] = c / 1000;
     p["juego"] = vista(d, m);
     if (p["juego"].is_object()) p["juego"]["soloEscena"] = !esPublico(d);
     if (!p["resultados"].is_array()) p["resultados"] = json::array();
-    const json j = d.value("juego", json());
+    const json& j = juegoDe(d);
     // De a cinco segundos: el gráfico es una imagen quieta y se dibuja de nuevo en cada cambio.
     if (const std::int64_t fin = j.is_object() ? j.value("enPantallaMs", 0LL) : 0; fin > m.ahoraMs && abierto(j, m)) p["faltan"] = (fin - m.ahoraMs + 4999) / 5000 * 5;
     if (!j.is_object() || texto(j, "tipo") != "sorteo") return p;
-    for (const auto& [id, x] : j["gente"].items()) {
-        json uno = x;
-        uno["id"] = id;
-        p["anotados"].push_back(uno);
+    // En la ventana, los últimos que se anotaron alcanzan para sacar a alguien: con miles, la lista entera
+    // se arma de nuevo cada segundo y traba todo. Los demás se cuentan.
+    std::vector<std::pair<std::int64_t, const std::string*>> orden;
+    for (const auto& [id, x] : j["gente"].items()) orden.emplace_back(x.value("ms", 0LL), &id);
+    const std::size_t van = std::min(orden.size(), kAnotadosEnVentana);
+    std::partial_sort(orden.begin(), orden.begin() + static_cast<std::ptrdiff_t>(van), orden.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    for (std::size_t i = 0; i < van; ++i) {
+        json uno = j["gente"][*orden[i].second];
+        uno["id"] = *orden[i].second;
+        uno.erase("ms");
+        p["anotados"].push_back(std::move(uno));
     }
+    p["anotadosFuera"] = orden.size() - van;
     p["quedan"] = j["gente"].size() - j["salieron"].size();
     p["mostrado"] = logico(j, "mostrado");
     if (!j["salieron"].empty()) p["salio"] = j["salieron"].back();
@@ -376,14 +489,19 @@ bool escucha(const json& d) {
     return j != d.end() && j->is_object() && texto(*j, "estado") == "abierto";
 }
 
+bool hayGente(const json& d) {
+    const auto j = d.find("juego");
+    return j != d.end() && j->is_object() && texto(*j, "tipo") == "sorteo" && !(*j)["gente"].empty() && j->value("salieron", json::array()).empty();
+}
+
 json acciones() {
-    return {{"votacion", "reemplaza a lo que esté abierto. titulo, opciones (de 2 a 6, una por línea), segundos (0 = hasta cerrarla), solo_escena (no sale en la página web): el chat vota escribiendo el número o la opción"},
-            {"sorteo", "palabra (la que se escribe para anotarse), titulo, segundos (0 = hasta cerrarlo), solo_escena (no sale en la página web), solo_miembros (suscriptores y miembros del canal)"},
-            {"sortear", "saca a alguien entre los anotados y cierra; otra vez, saca a otro. No se ve hasta mostrar_ganador"},
+    return {{"votacion", "reemplaza a lo que esté abierto (un sorteo sin ganador pide confirmar: true). titulo, opciones (de 2 a 6, una por línea), segundos (0 = hasta cerrarla), solo_escena (no sale en la página web): el chat vota escribiendo solo el número de la opción (o «voto 2»), o la opción entera"},
+            {"sorteo", "palabra (se anota quien escribe eso solo, sin nada más), titulo, segundos (0 = hasta cerrarlo), solo_escena (no sale en la página web), solo_miembros (suscriptores, miembros del canal y moderadores). Quien transmite, la producción y los bots conocidos no entran"},
+            {"sortear", "saca a alguien entre los anotados, con la lista cerrada (cerrar_juego) y después de esperar a los últimos (juego.llegan en 0). Otra vez, saca a otro. No se ve hasta mostrar_ganador"},
             {"mostrar_ganador", "pone en la pantalla y en la página a quien salió (mostrar false lo saca)"},
             {"sacar_anotado", "id: saca a alguien del sorteo y no lo deja volver a anotarse"},
-            {"cerrar_juego", "cierra la votación o el sorteo; el resultado sigue a la vista"},
-            {"quitar_juego", "lo saca de la pantalla y de la página; el resultado queda guardado"},
+            {"cerrar_juego", "cierra la votación o el sorteo: cuenta lo escrito hasta ahora que todavía no llegó (unos segundos); el resultado sigue a la vista"},
+            {"quitar_juego", "lo saca de la pantalla y de la página; el resultado queda guardado. Un sorteo sin ganador se pierde: pide confirmar: true"},
             {"alertas", "pantalla, meta, web (cada una true o false): si las suscripciones, los regalos, los raids y los Super Chat se ven en la escena, si los suscriptores suman solos a la meta y si los nombres salen en la página web"},
             {"probar_alerta", "tipo (suscripcion, regalo, raid, superchat, miembro), cantidad, monto: una de mentira, para verla en la escena; la meta sube solo mientras se ve"},
             {"quitar_aviso", "id, de_la_meta (true: también lo descuenta): saca a alguien de la lista y de la página"},

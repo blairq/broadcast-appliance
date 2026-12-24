@@ -1,8 +1,11 @@
 """Los recortes de verdad, con ffmpeg: python3 -m pytest versiones/creadores/plugins/recortes/tests"""
 import json
 import shutil
+import os
+import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -13,6 +16,25 @@ sys.path.insert(0, str(AQUI))
 import cortes  # noqa: E402
 
 FF = shutil.which("ffmpeg")
+# Lo que contesta el programa cuando el complemento le pregunta por los momentos y lo tapado.
+PROGRAMA_VACIO = {"tipo": "programa", "vista": {"privado": {"momentos": [], "tapados": []}}}
+
+
+def contestar(p, programa=PROGRAMA_VACIO, dichos=None):
+    """Hace de programa: lee lo que dice el complemento y le contesta lo que pide con «llamar»."""
+    def leer():
+        for linea in p.stdout:
+            if dichos is not None:
+                dichos.append(linea)
+            try:
+                m = json.loads(linea)
+            except ValueError:
+                continue
+            if m.get("t") == "llamar":
+                ok = m.get("herramienta") == "oficio"
+                p.stdin.write(json.dumps({"t": "respuesta", "n": m["n"], "ok": ok, "resultado": programa if ok else None, "error": "" if ok else "no"}) + "\n")
+                p.stdin.flush()
+    threading.Thread(target=leer, daemon=True).start()
 
 
 def test_en_que_tramo_cae():
@@ -49,6 +71,7 @@ def test_corta_entre_dos_tramos_y_sale_vertical(tmp_path):
     shutil.copytree(AQUI, copia)
     p = subprocess.Popen([sys.executable, str(copia / "plugin.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=copia,
                          env={"PATH": str(Path(FF).parent), "PYTHONPATH": str(sdk), "BA_PLUGIN_DIR": str(copia), "HOME": str(tmp_path)})
+    contestar(p)
     momentos = [{"titulo": "Entre dos", "desdeSeg": 2, "dura": 4, "archivo": str(tmp_path / "ba-1798063000-00000.mkv"), "escena": "Charla"},
                 {"titulo": "Con cámara", "desdeSeg": 5, "archivo": str(tmp_path / "ba-1798063000-00001.mkv"), "escena": "Juego"},
                 {"titulo": "Sin mirar", "desdeSeg": 1, "archivo": str(tmp_path / "ba-1798063000-00000.mkv"), "cuidado": True},
@@ -118,15 +141,14 @@ def test_mirarlo_antes_y_la_mencion_entera(tmp_path):
     p = subprocess.Popen([sys.executable, str(copia / "plugin.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=copia,
                          env={"PATH": str(Path(FF).parent), "PYTHONPATH": str(AQUI.parents[3] / "src/plugins/sdk"), "BA_PLUGIN_DIR": str(copia), "HOME": str(tmp_path)})
     dichos = []
+    contestar(p, dichos=dichos)
     try:
         for n, (nombre, args) in enumerate(pedidos, 1):
             p.stdin.write(json.dumps({"t": "pedido", "n": n, "accion": "control", "args": {"nombre": nombre, "args": args}}) + "\n")
         p.stdin.flush()
         fin = time.time() + 40
-        for linea in p.stdout:
-            dichos.append(linea)
-            if '"ruta"' in linea or time.time() > fin:
-                break
+        while time.time() < fin and not any('"ruta"' in x for x in dichos):
+            time.sleep(0.2)
     finally:
         p.kill()
     todo = "".join(dichos)
@@ -136,3 +158,54 @@ def test_mirarlo_antes_y_la_mencion_entera(tmp_path):
     v = json.loads(subprocess.run([shutil.which("ffprobe"), "-v", "error", "-of", "json", "-show_streams", "-show_format", str(hecho)],
                                   capture_output=True, text=True, check=True).stdout)
     assert v["streams"][0]["width"] == 640 and abs(float(v["format"]["duration"]) - 3) < 0.3
+
+
+def test_lo_tapado_lo_dice_el_programa_no_el_pedido():
+    tapados = [{"desdeSeg": 100, "hastaSeg": 140, "archivo": "/v/ba-9-00000.mkv"}]
+    suyo = {"id": "k1", "ms": 1798000000000, "desdeSeg": 90, "dura": 33, "archivo": "/v/ba-9-00001.mkv", "cuidado": True, "revisado": False}
+    programa = {"momentos": [suyo], "tapados": tapados}
+    # Un momento del asistente, sin «cuidado», sobre lo tapado (en otro tramo de la misma grabación).
+    propio = {"id": "x", "titulo": "otro", "desdeSeg": 120, "dura": 10, "archivo": "/v/ba-9-00002.mkv"}
+    assert cortes.falta_mirarlo(propio, programa)
+    assert not cortes.falta_mirarlo({**propio, "desdeSeg": 200}, programa)
+    assert not cortes.falta_mirarlo({**propio, "archivo": "/v/ba-10-00000.mkv"}, programa), "otra grabación"
+    # El del programa, pedido sin el «cuidado» o con un «revisado» que no dio nadie.
+    assert cortes.falta_mirarlo({k: v for k, v in suyo.items() if k != "cuidado"}, programa)
+    assert cortes.falta_mirarlo({**suyo, "cuidado": False, "revisado": True}, programa)
+    # Lo aprobó una persona: sale; corrido después, se vuelve a comparar.
+    programa["momentos"][0] = {**suyo, "revisado": True}
+    assert not cortes.falta_mirarlo(suyo, programa)
+    assert cortes.falta_mirarlo({**suyo, "desdeSeg": 80}, programa)
+    # Sin poder preguntarle al programa, nada.
+    assert cortes.falta_mirarlo({**propio, "desdeSeg": 200}, None)
+
+
+def test_lo_que_ya_no_va_se_aparta(tmp_path):
+    for clave, nombre in (("1798000000000", "uno.mp4"), ("1798000005000", "quitado.mp4"), ("120.0", "a mano.mp4")):
+        (tmp_path / nombre).write_bytes(b"x")
+        cortes.anotar(tmp_path, clave, [0, 33, None], tmp_path / nombre)
+    assert cortes.apartar(tmp_path, {"1798000000000"}) == ["quitado.mp4"]
+    assert (tmp_path / "Apartados" / "quitado.mp4").is_file() and (tmp_path / "uno.mp4").is_file() and (tmp_path / "a mano.mp4").is_file()
+    assert cortes.apartar(tmp_path, {"1798000000000"}) == []
+
+
+@pytest.mark.skipif(not FF or os.name == "nt", reason="sin ffmpeg, o sin cortar de golpe")
+def test_el_tramo_que_corto_la_luz_se_lee_igual(tmp_path):
+    sys.path.insert(0, str(AQUI.parents[3] / "src/plugins/sdk"))
+    os.environ.setdefault("BA_PLUGIN_DATOS", str(tmp_path / "datos"))
+    import plugin as p  # noqa: E402
+    subprocess.run([FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=6", "-c:v", "libx264", "-preset", "ultrafast",
+                    str(tmp_path / "ba-1798063000-00000.mkv")], check=True)
+    # Como el programa cuando se corta la luz: escribe de a poco y nunca cierra el archivo.
+    vivo = subprocess.Popen([FF, "-y", "-loglevel", "error", "-re", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30", "-c:v", "libx264", "-preset", "ultrafast",
+                             "-g", "30", "-flush_packets", "1", "-cluster_time_limit", "500", str(tmp_path / "ba-1798063000-00001.mkv")])
+    time.sleep(5)
+    vivo.send_signal(signal.SIGKILL)
+    vivo.wait()
+    medido, _, cortado = p.medir(tmp_path / "ba-1798063000-00001.mkv")
+    assert cortado and medido > 2
+    m = {"desdeSeg": 7, "dura": 1, "archivo": str(tmp_path / "ba-1798063000-00000.mkv")}
+    assert p.donde_esta(m)[2] == [(1, 1.0, 2.0)]
+    with pytest.raises(p.NoSalio) as e:
+        p.donde_esta({**m, "desdeSeg": 60})
+    assert e.value.motivo == "cortada"
