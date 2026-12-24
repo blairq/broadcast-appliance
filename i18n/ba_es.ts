@@ -516,7 +516,7 @@
 <context>
     <name>Conferencias</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+137"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+142"/>
         <source>Lleva %n minuto(s). Si vuelve a pendiente, se pierde dónde empezó en la grabación y su reloj arranca de nuevo al empezarla.</source>
         <translation>
             <numerusform>Lleva %n minuto. Si vuelve a pendiente, se pierde dónde empezó en la grabación y su reloj arranca de nuevo al empezarla.</numerusform>
