@@ -249,6 +249,9 @@ void ControlSala::publicarEventoWeb(const nlohmann::json& estado) {
 }
 
 void ControlSala::acreditaciones(Listo listo) { pedir(sala_, "GET", "/api/v1/acreditaciones", {}, std::move(listo)); }
+void ControlSala::codigosConocidos(const std::vector<std::string>& codigos) {
+    pedir(sala_, "POST", "/api/v1/acreditaciones/conocidos", {{"codigos", codigos}}, {});
+}
 void ControlSala::inscripciones(Listo listo) { pedir(sala_, "GET", "/api/v1/inscripciones", {}, std::move(listo)); }
 
 void ControlSala::nivelLog(Listo listo) { pedir(sala_, "GET", "/api/v1/log-nivel", {}, std::move(listo)); }

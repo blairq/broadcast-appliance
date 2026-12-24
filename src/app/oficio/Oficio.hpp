@@ -16,7 +16,8 @@
 //               {prompter: texto, titulo}  lo que lee quien conduce
 //               {escena: nombre, para}  la saca al aire, una vez por pedido (al abrir el programa no, salvo
 //                                    «alAbrir»). `para`: de qué es (el id de la persona); si cambia, se
-//                                    pide de nuevo aunque la escena sea la misma (PedidoDeEscena.hpp)
+//                                    pide de nuevo aunque la escena sea la misma (PedidoDeEscena.hpp).
+//                                    `cuidar`: mientras lo pida, no deja al aire otra que tenga cámaras
 //             Con {grafico}, {ocultar} o {vaciar}: `fuente` (solo esa), `soloAlAire` (solo en la escena que se
 //             ve; sin eso, en todas: así ya está bien cuando sale) y `avisar` (decir si no está).
 //   archivo   (opcional) un texto para guardar en la carpeta del evento (la minuta, la planilla).
@@ -137,6 +138,8 @@ class Mesa {
         bool solo = false; ///< lo hizo la ventana sola: no se ofrece, pero la cadena lo necesita
     };
     const Paso* ultimo() const;
+    /// Como quedaría sin ese paso, que es el último a mano: lo que se hizo solo después queda.
+    json sinElUltimo(std::vector<Paso>::const_iterator cual) const;
     std::string deshacer(int id, const Momento& m);
     std::string noVuelve(const json& antes, const Momento& m) const { return o_->noVuelve != nullptr ? o_->noVuelve(d_, antes, m) : std::string(); }
     void anotar(Paso p);

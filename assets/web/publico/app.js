@@ -265,22 +265,38 @@
   // mirarlo con el telefono es toda la acreditacion: no hay que hacer cola en
   // un mostrador ni que nadie le mire la cara a nadie.
   //
-  // Se manda UNA VEZ por codigo y se recuerda: recargar la pagina no vuelve a
-  // avisar que llego, y al que ya entro no le sirve verlo de nuevo.
+  // Cuando quedo anotado se recuerda: recargar la pagina no vuelve a avisar que
+  // llego, y al que ya entro no le sirve verlo de nuevo. Si no quedo (la anota
+  // la mesa, hubo demasiados intentos, no hay red) se dice, no se recuerda, y lo
+  // que se arregla esperando se vuelve a intentar solo.
   const codigoDelQr = (frag.get('c') || '').trim().toUpperCase();
   if (codigoDelQr) {
     let yaAvise = '';
     try { yaAvise = localStorage.getItem('ba-publico-acreditado') || ''; } catch (_) {}
-    if (yaAvise !== codigoDelQr) {
-      fetch('/api/acreditar', {
-        method: 'POST',
-        headers: conClave({ 'content-type': 'application/json' }),
-        body: JSON.stringify({ codigo: codigoDelQr }),
-      }).then(() => {
+    const decir = (texto) => { $('llegada').textContent = texto; $('llegada').classList.toggle('hidden', !texto); };
+    const avisarLlegada = async () => {
+      let r = null, j = {};
+      try {
+        r = await fetch('/api/acreditar', {
+          method: 'POST',
+          headers: conClave({ 'content-type': 'application/json' }),
+          body: JSON.stringify({ codigo: codigoDelQr }),
+        });
+        j = await r.json();
+      } catch (_) {}
+      if (j.ok === true) {
         try { localStorage.setItem('ba-publico-acreditado', codigoDelQr); } catch (_) {}
-        estado.textContent = t('Llegada registrada');
-      }).catch(() => {});
-    }
+        decir(t('Llegada registrada'));
+      } else if (j.error_codigo === 'mesa') {
+        decir(t('Tu llegada la anotan en la mesa de entrada. Si ya pasaste por ahí, no hace falta nada más.'));
+      } else if (r && r.status === 403) {
+        decir(t('Este enlace ya no sirve: avisá en la mesa de entrada que llegaste.'));
+      } else {
+        decir(t('Todavía no quedó anotada tu llegada. Se vuelve a intentar solo en un rato; si tenés apuro, avisá en la mesa de entrada.'));
+        setTimeout(avisarLlegada, r && r.status === 429 ? 60000 : 15000);
+      }
+    };
+    if (yaAvise !== codigoDelQr) avisarLlegada();
   }
 
   // --- La urna --------------------------------------------------------------

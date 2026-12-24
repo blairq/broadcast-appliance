@@ -645,6 +645,11 @@ std::string Votacion::cifrar(const std::string& texto, const std::string& s) con
     return out;
 }
 
+bool Votacion::conoce(const std::string& codigo) const {
+    std::lock_guard<std::mutex> g(m_);
+    return !codigo.empty() && habilitados_.count(marca(codigo)) > 0;
+}
+
 json Votacion::estadoPublico(const std::string& quien, const std::string& codigo) const {
     std::lock_guard<std::mutex> g(m_);
     if (!hubo_) return json{{"hay", false}};

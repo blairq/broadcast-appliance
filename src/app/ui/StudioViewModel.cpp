@@ -39,6 +39,7 @@
 #include "diag/VigiaBucle.hpp"
 #include "dispositivos/Dispositivos.hpp"
 #include "dispositivos/Registro.hpp"
+#include "emision/InputSpecs.hpp"
 #include "emision/AvisoFueraDeUi.hpp"
 #include "comun/Tramos.hpp"
 #include "emision/VentanillaMotor.hpp"
@@ -546,6 +547,11 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .carpetaEvento = [this]() { return evento_->carpetaEvento(); },
         .prompter = [this](const std::string& titulo, const std::string& texto) { sala::Teleprompter(conference_->client()).cargarTexto(titulo, texto); },
         .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
+        .hayEscena = [this](const std::string& e) { return ventanilla_.foto().escena(e) != nullptr; },
+        .seVeGente = [this](const std::string& e) {
+            const FotoMotor::Escena* x = ventanilla_.foto().escena(e);
+            return x == nullptr || std::any_of(x->fuentes.begin(), x->fuentes.end(), [](const FotoMotor::Fuente& f) { return f.visible && !inputs::esPlaca(f.tipo); });
+        },
         .rotulador = rotulador_.get()});
     marca("oficio");
     cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()), nullptr,
