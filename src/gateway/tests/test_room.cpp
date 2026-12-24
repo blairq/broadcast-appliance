@@ -284,7 +284,7 @@ void testChat() {
     Room room(Room::Cfg{});
     Recorder rec;
     rec.attach(room);
-    const auto in1 = room.connect("Adentro1", "", 0);
+    const auto in1 = room.connect("Adentro1", "", 0, {}, {}, {}, false, "abc123<x>");
     const auto in2 = room.connect("Adentro2", "", 0);
     const auto wait = room.connect("Afuera", "", 0);
     room.admit(in1.id, 1);
@@ -293,6 +293,11 @@ void testChat() {
     CHECK(room.chatFromGuest(in1.id, "hola sala", 5) == Room::kOk, "chat desde adentro");
     CHECK(rec.last(in2.id, "chat")["msg"]["text"] == "hola sala", "lo ve el otro de adentro");
     CHECK(rec.last(wait.id, "chat") == nullptr, "no lo ve el del lobby");
+    CHECK(!rec.last(in2.id, "chat")["msg"].contains("fromMarca"), "la marca de su teléfono no les llega a los demás");
+    bool marca = false;
+    for (const auto& [ev, d] : rec.hosts)
+        if (ev == "chat" && d.value("fromMarca", "") == "abc123x") marca = true;
+    CHECK(marca, "a producción sí, limpia: salir y volver a entrar no es otra persona");
 
     CHECK(room.chatFromGuest(wait.id, "me dejan pasar?", 6) == Room::kOk, "chat desde el lobby");
     CHECK(rec.last(in1.id, "chat")["msg"]["text"] == "hola sala", "los de adentro no lo ven");

@@ -5,6 +5,7 @@
 #include "Room.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 
 #include "ipc/CanalesSalida.hpp"
@@ -114,7 +115,7 @@ std::string Room::cleanText(const std::string& raw) {
 
 Room::Joined Room::connect(const std::string& name, const std::string& ip, int64_t nowMs,
                            const std::string& presetId, const std::string& info, const std::string& contact,
-                           bool prueba) {
+                           bool prueba, const std::string& marca) {
     Joined res;
     Out out;
     {
@@ -144,6 +145,8 @@ Room::Joined Room::connect(const std::string& name, const std::string& ip, int64
         p.name = cleanName(name);
         p.info = utf8Truncate(cleanText(info), 200);
         p.contact = utf8Truncate(cleanText(contact), 120);
+        for (const char ch : marca)
+            if (std::isalnum(static_cast<unsigned char>(ch)) && p.marca.size() < 48) p.marca += ch;
         p.ip = ip;
         p.connected = true;
         p.joinedMs = nowMs;
@@ -289,6 +292,7 @@ int Room::chatFromGuest(const std::string& id, const std::string& text, int64_t 
         ChatMsg c;
         c.atMs = nowMs;
         c.fromId = p->id;
+        c.fromMarca = p->marca;
         c.fromName = p->name;
         // Desde el lobby solo lo lee el operador; desde adentro, toda la sala.
         c.to = p->state == State::Admitted ? "all" : "host";
@@ -872,7 +876,7 @@ void Room::pushChatLocked(ChatMsg msg, Out& out) {
     while (chat_.size() > cfg_.chatKeep)
         chat_.pop_front();
     const json j = toJson(msg);
-    out.hosts.emplace_back("chat", j);
+    out.hosts.emplace_back("chat", toJson(msg, true));
     const json g = json{{"type", "chat"}, {"msg", j}};
     if (msg.to == "all") {
         // A toda la sala: los admitidos. Los del lobby solo reciben lo que el
@@ -931,9 +935,11 @@ json Room::toJson(const Share& s) {
                 {"atMs", s.atMs}};
 }
 
-json Room::toJson(const ChatMsg& c) {
-    return json{{"seq", c.seq},           {"atMs", c.atMs}, {"fromId", c.fromId},
-                {"fromName", c.fromName}, {"to", c.to},     {"text", c.text}};
+json Room::toJson(const ChatMsg& c, bool paraProduccion) {
+    json j{{"seq", c.seq},           {"atMs", c.atMs}, {"fromId", c.fromId},
+           {"fromName", c.fromName}, {"to", c.to},     {"text", c.text}};
+    if (paraProduccion && !c.fromMarca.empty()) j["fromMarca"] = c.fromMarca;
+    return j;
 }
 
 json Room::snapshotLocked() const {
@@ -953,7 +959,7 @@ json Room::snapshotLocked() const {
         shares.push_back(toJson(s));
     json chat = json::array();
     for (const ChatMsg& c : chat_)
-        chat.push_back(toJson(c));
+        chat.push_back(toJson(c, true));
     return json{{"room", cfg_.name},
                 {"lobby", cfg_.lobby},
                 {"directa", directa_},

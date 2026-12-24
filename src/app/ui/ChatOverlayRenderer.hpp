@@ -50,6 +50,9 @@ class ChatOverlayRenderer : public QObject {
         QString role; ///< owner | moderator | member | "" (YouTube)
         QString id;     ///< el de la plataforma (para borrarlo)
         QString cuenta; ///< de quién es: el identificador, no el nombre (dos personas pueden llamarse igual)
+        /// Sala: el id de esta entrada (cada vez que entra es otro). `cuenta` es la marca de su teléfono,
+        /// que dura entre entradas; si el navegador no la guardó, las dos son la entrada.
+        QString entrada;
         /// "" = un mensaje. Si no, un aviso del canal: suscripcion | miembro | regalo | raid | superchat | bits
         QString tipo;
         int cantidad = 0; ///< meses, cuántas regaló, cuántos llegan

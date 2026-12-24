@@ -1570,7 +1570,7 @@ void StudioViewModel::pasarChatAlOficio(bool contar) {
         if (!chatVisto_.contains(m.key))
             nuevos.push_back({{"source", m.source.toStdString()}, {"author", m.author.toStdString()},
                               {"text", m.text.toStdString()}, {"role", m.role.toStdString()}, {"ms", m.atMs},
-                              {"cuenta", m.cuenta.toStdString()}, {"tipo", m.tipo.toStdString()}, {"cantidad", m.cantidad},
+                              {"cuenta", m.cuenta.toStdString()}, {"entrada", m.entrada.toStdString()}, {"tipo", m.tipo.toStdString()}, {"cantidad", m.cantidad},
                               {"monto", m.monto.toStdString()}});
     }
     chatVisto_ = std::move(hay);
