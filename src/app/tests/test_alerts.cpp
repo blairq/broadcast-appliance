@@ -683,6 +683,7 @@ int main(int argc, char** argv) {
                       bajadas[0]["text"].get<std::string>().find("Volvió") == std::string::npos, que);
             bajadas.clear();
         };
+        paso(60000); // el respiro de la reconocida
         bajadas.clear();
         v.audio[0].peakDb = -80;
         paso(5100);
