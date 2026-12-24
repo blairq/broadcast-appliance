@@ -440,6 +440,16 @@ int main() {
               std::count(uso.begin(), uso.end(), '\n') == 3,
           "qué se cantó cada día, una vez por día");
 
+    // Se tapó para terminar y se llega a una parte que no se transmite, o al revés: no vuelve sola.
+    json privada = vacio();
+    aplicar(privada, "agregar", {{"tipo", "momento"}, {"titulo", "Bendición"}, {"noSale", true}});
+    aplicar(privada, "tapar", {{"alTerminar", true}});
+    CHECK(privada["alTerminar"] == true, "tapado para terminar");
+    aplicar(privada, "siguiente", {});
+    CHECK(privada["tapado"] == true && privada["alTerminar"] == false, "la parte privada no vuelve sola");
+    aplicar(privada, "tapar", {{"alTerminar", true}});
+    CHECK(privada["tapado"] == true && privada["alTerminar"] == false, "tampoco si se tapa de nuevo ahí");
+
     // «Solo en la sala» gana siempre, aunque también esté tildada la página.
     json reservado = vacio();
     aplicar(reservado, "ponerCanto",
