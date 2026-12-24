@@ -67,7 +67,9 @@ def test_tapar_siempre_tapa(repo_root):
     v = (repo_root / QML / "Maestros.qml").read_text(encoding="utf-8")
     atajo = re.search(r'Shortcut \{ sequences: \["Ctrl\+T", "F9"\];[^\n]*', v)[0]
     assert "autoRepeat: false" in atajo and "win.tapar()" in atajo
-    assert re.search(r"function tapar\(\) \{[^}]*ftbUi\(true", v)
+    # En todas las salidas: una clase tapada no puede seguir saliendo por la que no está a la vista.
+    assert "ftbTodasUi(true" in funcion(v, "tapar") and "ftbTodasUi(false" in funcion(v, "destapar")
+    assert ".ftbUi(" not in v
     assert "destaparRecienMs" in funcion(v, "destapar")
     boton = (repo_root / QML / "trabajo/BotonTapar.qml").read_text(encoding="utf-8")
     assert "ventana.tapar()" not in boton and boton.count("tocarTapar()") == 3 and "isAutoRepeat" in boton

@@ -99,9 +99,10 @@ bool saleAlgo(const json& f, bool contarGrabacion) {
     const json extras = f.value("extras", json::object()); // con nombre: .items() de un temporal lo usa destruido
     for (const auto& [id, x] : extras.items())
         if (x.value("andando", false)) return true;
-    // La señal limpia se transmite (tiene destino) o se graba.
+    // La señal limpia se transmite o se graba. Grabando, `destino` es la ruta del archivo: no es estar en vivo.
     const json limpio = f.value("limpio", json::object());
-    if (limpio.value("activa", false) && (contarGrabacion || !limpio.value("destino", std::string()).empty()))
+    if (limpio.value("activa", false) && (contarGrabacion || (!limpio.value("destino", std::string()).empty() &&
+                                                                limpio.value("archivo", std::string()).empty())))
         return true;
     return contarGrabacion && f.value("grabacion", json::object()).value("activa", false);
 }
