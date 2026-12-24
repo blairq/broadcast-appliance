@@ -31,12 +31,17 @@ Item {
             opacity: 0.88
         }
         Rectangle { x: (raiz.width - 300) / 2; y: 34; width: 300; height: 2; color: raiz.acento2 }
+        // Si la estrofa no entra en tres renglones (todo en mayúsculas, una palabra larga), la letra se
+        // achica como en la sala: lo que no entra se perdería en las casas sin que nadie lo vea.
         Text {
             anchors.centerIn: parent
             width: raiz.width - 160
+            height: raiz.height - 84
             horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
-            maximumLineCount: 3
+            fontSizeMode: Text.Fit
+            minimumPixelSize: 30
             text: raiz.estrofa
             color: raiz.texto
             lineHeight: 1.15
