@@ -7291,22 +7291,22 @@ This opens it in another window, so you can have both at once.</translation>
     <message>
         <location line="+0"/>
         <source>Tapar la clase</source>
-        <translation type="unfinished">Cover the class</translation>
+        <translation>Cover the class</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>En negro y sin sonido</source>
-        <translation type="unfinished"></translation>
+        <translation>Black, with no sound</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>o ⌘T</source>
-        <translation type="unfinished"></translation>
+        <translation>or ⌘T</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>o Ctrl+T</source>
-        <translation type="unfinished"></translation>
+        <translation>or Ctrl+T</translation>
     </message>
 </context>
 <context>
@@ -13110,7 +13110,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>Creadores</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Creadores.qml" line="+81"/>
+        <location filename="../src/app/qml/interfaces/Creadores.qml" line="+90"/>
         <source>Ya vuelvo</source>
         <translation>I&apos;ll be back</translation>
     </message>
@@ -13270,12 +13270,12 @@ The previous PIN stops working for joining.</translation>
     <message>
         <location line="+5"/>
         <location line="+20"/>
-        <location line="+17"/>
+        <location line="+18"/>
         <source>Dónde sale</source>
         <translation>Where it goes out</translation>
     </message>
     <message>
-        <location line="-37"/>
+        <location line="-38"/>
         <source>Momentos</source>
         <translation>Moments</translation>
     </message>
@@ -13306,7 +13306,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Today&apos;s title</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>Todo junto, por si preferís esta vista. Para conducir es más cómoda la pantalla de trabajo.</source>
         <translation>Everything together, if you prefer this view. To host, the work screen is easier.</translation>
     </message>
@@ -13321,17 +13321,17 @@ The previous PIN stops working for joining.</translation>
         <translation>Moments and clips</translation>
     </message>
     <message>
-        <location line="-37"/>
+        <location line="-38"/>
         <source>Empezar el programa</source>
         <translation>Start the show</translation>
     </message>
     <message>
-        <location line="-429"/>
+        <location line="-438"/>
         <source>Tapado. Tocá de nuevo para mostrar.</source>
         <translation>Covered. Tap again to show.</translation>
     </message>
     <message>
-        <location line="+148"/>
+        <location line="+157"/>
         <source>Teclas puestas. Probalas con el juego abierto.</source>
         <translation>Keys set. Try them with the game open.</translation>
     </message>
@@ -13507,12 +13507,17 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Sonido</source>
         <translation>Sound</translation>
     </message>
     <message>
-        <location line="-5"/>
+        <location line="-6"/>
+        <source>Tapar caras</source>
+        <translation>Cover faces</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>En vivo</source>
         <translation>Live</translation>
     </message>
@@ -13532,8 +13537,8 @@ The previous PIN stops working for joining.</translation>
         <translation>Rundown</translation>
     </message>
     <message>
-        <location line="-284"/>
-        <location line="+285"/>
+        <location line="-285"/>
+        <location line="+286"/>
         <source>Terminar</source>
         <translation>Finish</translation>
     </message>
@@ -20915,12 +20920,12 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location line="-51"/>
-        <location line="+67"/>
+        <location line="+69"/>
         <source>Abrir la sesión</source>
         <translation>Open the sitting</translation>
     </message>
     <message>
-        <location line="-77"/>
+        <location line="-79"/>
         <source>Hay %1 presentes y hacen falta %2.</source>
         <translation>%1 present, %2 needed.</translation>
     </message>
@@ -21015,20 +21020,20 @@ Turn it on from the Log.</translation>
         <translation>The sitting is about to start</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>La sala</source>
         <translation>The chamber</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+26"/>
+        <location line="+27"/>
         <location line="+4"/>
         <location line="+14"/>
         <source>La sesión</source>
         <translation>The sitting</translation>
     </message>
     <message>
-        <location line="-41"/>
+        <location line="-42"/>
         <source>Siguiente</source>
         <translation>Next</translation>
     </message>
@@ -21066,6 +21071,11 @@ Turn it on from the Log.</translation>
         <location line="+1"/>
         <source>Subtítulos</source>
         <translation>Captions</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Las caras del público</source>
+        <translation>Faces in the public</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -21118,7 +21128,7 @@ Turn it on from the Log.</translation>
         <translation>Sitting minutes</translation>
     </message>
     <message>
-        <location line="-36"/>
+        <location line="-37"/>
         <source>Sesiones y actos</source>
         <translation>Sittings and ceremonies</translation>
     </message>
@@ -21129,7 +21139,7 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location line="-11"/>
-        <location line="+17"/>
+        <location line="+18"/>
         <location line="+3"/>
         <location line="+12"/>
         <location line="+7"/>
@@ -21163,7 +21173,7 @@ Turn it on from the Log.</translation>
         <translation>Speakers&apos; list</translation>
     </message>
     <message>
-        <location line="-103"/>
+        <location line="-106"/>
         <source>Se perdió el quórum</source>
         <translation>Quorum lost</translation>
     </message>
@@ -21208,7 +21218,7 @@ Turn it on from the Log.</translation>
         <translation>No, it stays closed</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+81"/>
         <source>Votar</source>
         <translation>Vote</translation>
     </message>
@@ -27623,7 +27633,12 @@ Benjamin Archer</translation>
         <translation>Uploading: %1%</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+8"/>
+        <source>En la grabación se ven las caras</source>
+        <translation>Faces show in the recording</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Sacarlo de la página web</source>
         <translation>Take it off the web page</translation>
     </message>
@@ -39631,38 +39646,23 @@ for everyone to sing</translation>
 <context>
     <name>PanelSubtitulosSesion</name>
     <message>
-        <location filename="../src/app/qml/controls/PanelSubtitulosSesion.qml" line="+46"/>
-        <source>Lo que se dice queda escrito en un archivo, para el acta. Para que además salga en el vivo de YouTube, pegá la dirección de subtítulos.</source>
-        <translation>What is said is written to a file, for the minutes. To show it on the YouTube stream too, paste the captions address.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location filename="../src/app/qml/controls/PanelSubtitulosSesion.qml" line="+49"/>
         <location line="+8"/>
         <source>Qué sonido se escucha</source>
         <translation>Which sound to listen to</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Dirección de subtítulos de YouTube (si querés que salgan)</source>
-        <translation>YouTube captions address (if you want them shown)</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Ya está guardada</source>
-        <translation>Already saved</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+36"/>
         <source>Dirección de subtítulos de YouTube</source>
         <translation>YouTube captions address</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Está en YouTube Studio, en la transmisión: Subtítulos, «Publicar subtítulos en la URL».</source>
-        <translation>It is in YouTube Studio, in the live stream: Subtitles, &quot;Post captions to URL&quot;.</translation>
+        <location line="-47"/>
+        <source>Lo que se dice queda escrito en un archivo, para el acta, y sale como subtítulos en el vivo. Prendelos antes de salir en vivo: si no, YouTube puede no mostrarlos.</source>
+        <translation>What is said is written to a file, for the minutes, and shows as captions on the stream. Turn them on before going live: otherwise YouTube may not show them.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+17"/>
         <source>Apagar los subtítulos</source>
         <translation>Turn captions off</translation>
     </message>
@@ -39698,11 +39698,21 @@ for everyone to sing</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>Salen en el vivo de YouTube: quien mira los prende con el botón CC.</source>
-        <translation>Shown on the YouTube stream: viewers turn them on with the CC button.</translation>
+        <source>Salen en el vivo: quien mira los prende con el botón CC.</source>
+        <translation>They show on the stream: viewers turn them on with the CC button.</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+2"/>
+        <source>Dirección de subtítulos de YouTube (solo si el botón CC no aparece)</source>
+        <translation>YouTube captions address (only if the CC button does not appear)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Está en YouTube Studio, en la transmisión de ese día: Subtítulos, «Publicar subtítulos en la URL».</source>
+        <translation>In YouTube Studio, in that day&apos;s stream: Captions, &quot;Post captions to URL&quot;.</translation>
+    </message>
+    <message>
+        <location line="-13"/>
         <source>Quedan en un archivo. En el vivo no salen.</source>
         <translation>Saved to a file. Not shown on the stream.</translation>
     </message>
@@ -58927,6 +58937,11 @@ Oakfield</translation>
         <location line="+4"/>
         <source>Cerca de acá tapaste la pantalla. Lo que se vio justo antes está en este pedazo: miralo entero antes de decir que sí.</source>
         <translation>You covered the screen near here. What was visible just before is in this piece: watch all of it before saying yes.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>En el vivo las caras salieron tapadas; en este pedazo se ven, y en el recorte también.</source>
+        <translation>Faces were covered in the live show; they show in this piece, and in the clip too.</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -117185,7 +117200,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>There is no topic in progress.</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="+40"/>
         <source>Momento %1</source>
         <translation>Segment %1</translation>
     </message>
