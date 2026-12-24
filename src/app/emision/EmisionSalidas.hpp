@@ -76,6 +76,9 @@ class EmisionSalidas {
     nlohmann::json extrasEstado() const;
     nlohmann::json saludSalidas() const;
     void stopStreaming(const std::string& salida);
+    /// El programa de la salida se pone en negro en `ms` (o sale de él): lo que sus
+    /// transmisiones con retardo todavía no mandaron se tira (motor/Retardo.hpp).
+    void tapar(const SalidaAire& salida, bool tapada, int ms);
 
     // --- Grabación -------------------------------------------------------------------------
     bool startRecording(const RecordConfig& rec, const EncoderConfig& enc, const std::string& salida, AlResultado alTerminar);

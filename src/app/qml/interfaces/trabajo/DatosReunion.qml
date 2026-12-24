@@ -48,6 +48,19 @@ QtObject {
         Qt.openUrlExternally("mailto:" + para.map(encodeURIComponent).join(",") + "?subject=" + encodeURIComponent(asunto) + (corto ? "&body=" + cuerpo : ""))
     }
 
+    /// La página de la reunión (temas y acuerdos), si tiene su clave: sin ella no muestra nada.
+    readonly property bool internet: !!Studio.enlaces && Studio.enlaces.hayTunel
+    readonly property string pagina: {
+        const w = Studio.enlaces ? Array.from(Studio.enlaces.servicios).find(s => s.id === "web") : null
+        const u = w ? String(w[internet ? "remoto" : "local"] || "") : ""
+        return u.indexOf("#k=") > 0 ? u : ""
+    }
+    /// Una reunión nueva todavía no tiene su página: se arma sola, sin pisar la que haya.
+    function asegurarPagina() {
+        const e = Studio.evento
+        if (e.guionVm.abierto !== "" && e.webVm.web.hay === false) e.webVm.generarWeb(false)
+    }
+
     // --- Los días: se guardan AAAA-MM-DD y se leen «vie 26/12» -------------------------------
     function iso(fecha) { return Qt.formatDate(fecha, "yyyy-MM-dd") }
     function enDias(n) { const f = new Date(); f.setDate(f.getDate() + n); return iso(f) }

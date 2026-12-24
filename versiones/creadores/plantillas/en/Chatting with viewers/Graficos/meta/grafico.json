@@ -1,0 +1,52 @@
+{
+  "nombre": "Goal",
+  "descripcion": "The goal and how far along you are. It updates by itself from the rundown.",
+  "categoria": "From the template",
+  "ancho": 518,
+  "alto": 100,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Goal",
+      "tipo": "texto",
+      "porDefecto": "Goal of the night"
+    },
+    {
+      "clave": "van",
+      "titulo": "So far",
+      "tipo": "texto",
+      "porDefecto": "0"
+    },
+    {
+      "clave": "objetivo",
+      "titulo": "Target",
+      "tipo": "texto",
+      "porDefecto": "100"
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#ff4d8d"
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Background",
+      "tipo": "color",
+      "porDefecto": "#101218"
+    },
+    {
+      "clave": "tinta",
+      "titulo": "Text",
+      "tipo": "color",
+      "porDefecto": "#ffffff"
+    },
+    {
+      "clave": "redondeo",
+      "titulo": "Corners",
+      "tipo": "texto",
+      "porDefecto": "14"
+    }
+  ]
+}

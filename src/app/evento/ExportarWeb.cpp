@@ -170,7 +170,8 @@ void copiarDelPrograma(const std::string& html, const PedidoExportar& p, const f
         }
 }
 
-void copiarPropia(const fs::path& a) {
+/// `codigo`: lo que dicen los .js de la página, para saber qué datos de Web/ pide.
+void copiarPropia(const fs::path& a, std::string& codigo) {
     const fs::path de = carpetaPropia();
     std::error_code ec;
     for (auto it = fs::recursive_directory_iterator(de, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
@@ -178,7 +179,11 @@ void copiarPropia(const fs::path& a) {
         const std::string ext = aU8(it->path().extension());
         if (ext == ".html" || ext == ".json") continue; // la página ya está armada; las reglas no son de nadie de afuera
         const fs::path rel = fs::relative(it->path(), de, ec);
-        if (ext == ".js") escribir(a / "evento" / "_" / "propio" / rel, relativo(leer(it->path())));
+        if (ext == ".js") {
+            const std::string js = leer(it->path());
+            codigo += js;
+            escribir(a / "evento" / "_" / "propio" / rel, relativo(js));
+        }
         else copiar(it->path(), a / "evento" / "_" / "propio" / rel);
     }
 }
@@ -242,7 +247,8 @@ void armar(const PedidoExportar& p, const fs::path& a, WebExportada& r) {
     }
     copiar(p.web / "comun" / "i18n.js", a / "comun" / "i18n.js"); // un sitio viejo la pide desde vivo.js
     escribir(a / "evento" / "_" / "estatico.js", leer(p.web / "evento" / "estatico.js"));
-    if (propia) copiarPropia(a);
+    std::string codigo;
+    if (propia) copiarPropia(a, codigo);
 
     // De Web/, solo lo que nombra la página o sus datos: puede haber quedado una foto que se sacó.
     reemplazar(todo, "%20", " ");
@@ -268,6 +274,14 @@ void armar(const PedidoExportar& p, const fs::path& a, WebExportada& r) {
     }
 
     json datos = json::object();
+    // Los datos que el programa deja al lado de la página y ella pide por su nombre (las
+    // decisiones de las sesiones anteriores, en OurCouncil).
+    for (const auto& x : fs::directory_iterator(web, ec)) {
+        const std::string n = aU8(x.path().filename());
+        if (!n.ends_with(".json") || n == "sitio.json" || codigo.find("\"" + n + "\"") == std::string::npos) continue;
+        json j = json::parse(leer(x.path()), nullptr, false);
+        if (!j.is_discarded()) datos[n] = std::move(j);
+    }
     idiomas(estado.value("idioma", std::string()), datos);
     ponerTema(p, a, datos);
     relativo(estado);

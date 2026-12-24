@@ -489,6 +489,7 @@ void Voz::alFrase(const std::string& flujo, const std::string& texto, double seg
             if (d.is_object()) fuente = QString::fromStdString(d.value("fuente", flujo));
         }
 #endif
+        if (flujos_ != nullptr && flujos_->pausado()) return; // sesión reservada
         transcripcion_.push_back(QVariantMap{{"fuente", fuente},
                                              {"flujo", fl},
                                              {"texto", t},

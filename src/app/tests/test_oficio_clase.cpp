@@ -38,11 +38,22 @@ int main() {
     g.m.ahoraMs += 312000;
     CHECK(va(1) && g.v()["momentos"][1]["videoSeg"] == 312 && g.v()["momentos"][0]["estado"] == "hecho",
           "el segundo tema, a los 5:12");
+    CHECK(g.v()["momentos"][1]["vivoSeg"].is_null(), "sin transmitir, no hay minuto del vivo");
     g.m.ahoraMs += 60000;
+    g.m.transmiteDesdeMs = g.m.ahoraMs - 90000;
     CHECK(va(1) && va(2) && va(1) && g.v()["momentos"][1]["videoSeg"] == 312,
           "al volver, vale la primera vez");
     CHECK(g.v()["privado"]["temas"] == "0:00 Repaso\n5:12 La célula\n6:12 Práctica\n", "los capítulos");
     CHECK(g.v()["privado"]["tiempos"]["m1"]["video"] == "clase.mp4", "de qué video, sin la carpeta");
+    CHECK(g.v()["momentos"][2]["vivoSeg"] == 90 && g.v()["momentos"][2]["videoSeg"] == 372,
+          "el vivo empezó después que la grabación: cada uno con su minuto");
+    Sesion dos = g; // se cortó y se volvió a grabar
+    dos.m.grabaDesdeMs = dos.m.ahoraMs += 60000, dos.m.grabaArchivo = "otra.mp4";
+    json largo = plan;
+    largo.push_back({{"clave", "d"}, {"titulo", "Cierre"}, {"minutos", 5}});
+    CHECK(dos("seguir", {{"momentos", largo}, {"actual", 3}}) &&
+              dos.v()["momentos"][0]["videoSeg"].is_null() && dos.v()["momentos"][3]["videoSeg"] == 0,
+          "con dos videos, solo los minutos del último");
     CHECK(va(-1) && g.v()["momentos"][1]["estado"] == "hecho", "terminó");
     CHECK(g("tarea", {{"titulo", "Leer"}, {"entrega", "2026-11-02"}}) &&
               g("alumnos", {{"nombres", {"Ana"}}}) && g("sortear") && g("reiniciar"),

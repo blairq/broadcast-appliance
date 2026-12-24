@@ -1,0 +1,40 @@
+{
+  "nombre": "Chat vote",
+  "descripcion": "The chat vote or raffle, with how each option is doing. It updates by itself.",
+  "categoria": "From the template",
+  "ancho": 518,
+  "alto": 320,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "datos",
+      "titulo": "Data (set by the program)",
+      "tipo": "texto",
+      "porDefecto": ""
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#ff4d8d"
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Background",
+      "tipo": "color",
+      "porDefecto": "#101218"
+    },
+    {
+      "clave": "tinta",
+      "titulo": "Text",
+      "tipo": "color",
+      "porDefecto": "#ffffff"
+    },
+    {
+      "clave": "redondeo",
+      "titulo": "Corners",
+      "tipo": "texto",
+      "porDefecto": "14"
+    }
+  ]
+}

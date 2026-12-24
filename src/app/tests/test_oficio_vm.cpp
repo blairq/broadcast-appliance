@@ -51,8 +51,8 @@ void delEquipo() {
     QTemporaryDir raiz;
     {
         OficioViewModel o(partes(raiz, "domingo", "cancionero"));
-        CHECK(o.aplicar("canto", {{"titulo", "Canto"}, {"letra", "uno\n\ndos"}}).empty() &&
-                  o.aplicar("sumar", {{"canto", "c1"}}).empty(),
+        CHECK(o.aplicar("ponerCanto", {{"titulo", "Canto"}, {"letra", "uno\n\ndos"}}).empty() &&
+                  o.aplicar("agregar", {{"canto", "c1"}}).empty(),
               "un canto");
         guardado();
     }

@@ -108,7 +108,7 @@ Item {
                 delegate: Rectangle {
                     id: canto
                     required property var modelData
-                    width: guardados.width; height: 52; radius: 10
+                    width: guardados.width; height: 52; radius: Theme.redondeo(10)
                     color: Theme.velo(0.05)
                     RowLayout {
                         anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
@@ -156,7 +156,7 @@ Item {
                     id: fila
                     required property var modelData
                     required property int index
-                    width: hoy.width; height: 52; radius: 10
+                    width: hoy.width; height: 52; radius: Theme.redondeo(10)
                     color: Theme.velo(0.05)
                     RowLayout {
                         anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
@@ -260,7 +260,7 @@ Item {
             Escrito { id: iQuien; visible: hojaItem.lectura; Accessible.name: qsTr("Quién lee") }
             CheckBox { id: iPublicar; visible: hojaItem.lectura; Layout.fillWidth: true; text: qsTr("Mostrar el texto en la página") }
             CheckBox { id: iQuieto; Layout.fillWidth: true; text: qsTr("Es un momento de silencio") }
-            Rotulo { visible: iQuieto.checked; text: qsTr("Al llegar acá, la pantalla queda limpia y los avisos de la computadora se callan hasta que toques «Silencio» o «Siguiente».") }
+            Rotulo { visible: iQuieto.checked; text: qsTr("Al llegar acá, la pantalla queda limpia y los avisos de la computadora se callan hasta que toques «Silencio».") }
             Rotulo { visible: pc.error !== ""; color: Theme.live; text: pc.error }
             Item { Layout.fillHeight: true }
             Flow {

@@ -177,7 +177,8 @@ class BroadcastEngine final : public ApiMotor {
     bool armar(const std::string& name, const std::string& salida = "") override;
     // --- FTB y placa de seguridad (por encima de todo lo que sale) -------------
     bool ftb(bool activar, int ms, bool bajarAudio, const std::string& salida = "") override;
-    bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida = "") override;
+    bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida = "",
+               bool bajarAudio = false) override;
     // --- DSK: capas globales encima del programa (1..4) ------------------------
     bool dskArmar(int capa, const std::vector<std::string>& contenido, const nlohmann::json& recuadro,
                   const std::string& salida = "") override;

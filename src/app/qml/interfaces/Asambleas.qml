@@ -1,8 +1,10 @@
 // La ventana de una asamblea con quórum y votación: sindicatos, clubes, cooperativas y consorcios.
 // Solo los pasos: la ventana es Guiada.qml.
 import QtQuick
+import BA
 
 Guiada {
+    id: win
     inicio: ({
         arte: "Asambleas", ancha: true, letra: "BarlowCondensed-Bold", texto: "Barlow",
         temas: [
@@ -29,11 +31,43 @@ Guiada {
             "consorcio": [qsTr("Consorcio o club"), qsTr("Propietarios o socios, por mayoría o porcentaje")]
         }
     })
+    // El botón grande hace lo que toca (lo dice el modelo: oficio/Acreditacion, «siguiente»), y pregunta
+    // antes de lo que no tiene vuelta delante de la gente.
+    readonly property var asamblea: (Studio.oficio.vista || {}).privado || ({})
+    readonly property var urna: Studio.publico.votacion || ({})
+    readonly property bool votando: urna.abierta === true && urna.modo === "formal"
+    function hacer(que, datos) { const e = Studio.oficio.hacer(que, datos || {}); if (e !== "") Studio.notify(e, "error"); return e === "" }
+    function loQueToca() {
+        const s = asamblea.siguiente || {}, a = (asamblea.asuntos || []).find(x => x.id === s.id) || {}
+        if (votando) {
+            const faltan = Math.max(0, (urna.presentes || 0) - (urna.votaron || 0))
+            return { texto: qsTr("Cerrar la votación"), icono: "✓", confirmar: faltan > 0 ? qsTr("Todavía no votaron %1. Una vez cerrada, no pueden votar más.").arg(faltan) : "",
+                     hace: () => Studio.publico.cerrarVotacion() }
+        }
+        switch (s.que) {
+        case "esperar": return { texto: qsTr("Esperando quórum"), icono: "", activo: false, hace: () => {} }
+        case "segunda": return { texto: qsTr("Segunda convocatoria"), icono: "→", hace: () => win.hacer("convocatoria", { segunda: true }) }
+        case "constituir": return { texto: qsTr("Empezar la asamblea"), icono: "▶", confirmar: qsTr("Queda asentado en el acta que hay quórum y la hora."), hace: () => win.hacer("constituir") }
+        case "tratar": return { texto: qsTr("Pasar al asunto que sigue"), icono: "→", hace: () => win.hacer("tratar", { id: a.id }) }
+        case "tratado": return { texto: qsTr("Terminar el informe"), icono: "✓", hace: () => win.hacer("asunto", { id: a.id, resultado: qsTr("Se informó") }) }
+        case "votar": return { texto: qsTr("Abrir la votación"), icono: "▶", activo: ((asamblea.urna || {}).presentes || 0) > 0,
+                               hace: () => Studio.publico.abrirVotacion(a.titulo, a.opciones, "formal", a.secreta === true, false, a.regla) }
+        case "cerrar": return { texto: qsTr("Terminar la asamblea"), icono: "✓", confirmar: qsTr("Queda la hora de cierre en el acta."), hace: () => win.hacer("cerrar") }
+        case "acta": return { texto: qsTr("Ir al acta"), icono: "→", hace: () => win.irA("7") }
+        }
+        return { texto: qsTr("Cargar la lista"), icono: "→", hace: () => win.irA("2") }
+    }
     trabajo: ({
-        izquierda: ["Quorum", "Remotos"], centro: ["Programa", "Votacion"], abajo: "Escenas", derecha: ["Orden", "Palabra"],
-        titulos: { Remotos: qsTr("Van llegando") },
-        empezar: qsTr("Empezar la asamblea"), seguir: qsTr("Siguiente"), principal: "avanzar",
+        izquierda: ["AsambleaCostado"], centro: ["AsambleaSala", "AsambleaPuerta", "Programa"], derecha: ["Palabra", "Remotos"],
+        titulos: { AsambleaSala: qsTr("La asamblea"), AsambleaPuerta: qsTr("La puerta"), Remotos: qsTr("A distancia") },
+        empezar: qsTr("Empezar la asamblea"), seguir: qsTr("Siguiente"), principal: win.loQueToca,
         pedido: qsTr("¿Quiénes no votaron todavía?")
+    })
+    // Lo que se transmite es para los miembros: nunca público por descuido.
+    transmision: ({
+        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, grabar: true,
+        avisoPublico: qsTr("Cualquiera va a poder ver la asamblea, con los nombres y las caras de los miembros."),
+        titulo: qsTr("Asamblea"), espera: qsTr("La asamblea empieza en unos minutos")
     })
     pasos: [
         { titulo: qsTr("Preparar"),
@@ -41,33 +75,33 @@ Guiada {
           piezas: [
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus asambleas"), ancho: 1 },
               { que: "control:PanelDocumentos", titulo: qsTr("Documentos"), ancho: 1 } ] ] },
+        { titulo: qsTr("Miembros"),
+          ayuda: qsTr("Pegá la lista de la planilla y marcá los poderes a medida que llegan."),
+          piezas: [
+            { que: "trabajo:AsambleaPlanilla", titulo: qsTr("La lista"), ancho: 2 },
+            { que: "trabajo:AsambleaPuerta", titulo: "", ancho: 3 } ] },
+        { titulo: qsTr("Reglas"),
+          ayuda: qsTr("Lo que dice tu estatuto: el quórum, las dos convocatorias, los poderes y con qué se aprueba."),
+          piezas: [
+            { que: "trabajo:AsambleaEstatuto", titulo: qsTr("El estatuto"), ancho: 3 },
+            { que: "trabajo:AsambleaDatos", titulo: qsTr("Para el acta"), ancho: 2 } ] },
+        { titulo: qsTr("Asuntos"),
+          ayuda: qsTr("Lo que se va a tratar, en orden. Tocá uno para decir con qué mayoría se aprueba y si es secreto."),
+          piezas: [ { que: "trabajo:AsambleaAsuntos", titulo: "", ancho: 1 } ] },
         { titulo: qsTr("Convocar"),
-          ayuda: qsTr("Cargá los puntos a tratar y la página con la convocatoria."),
-          piezas: [
-            { que: "control:PanelOrdenDelDia", titulo: qsTr("Orden del día"), ancho: 2 },
-            { que: "control:PanelEventoWeb", titulo: qsTr("Convocatoria"), ancho: 2 } ] },
-        { titulo: qsTr("Acreditar"),
-          ayuda: qsTr("Marcá quién llegó, en la puerta o a distancia. Con eso se cuenta el quórum."),
-          piezas: [
-            { que: "control:PanelPadron", titulo: qsTr("Padrón"), ancho: 2 },
-            [ { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 },
-              { que: "tarjeta:Guests", titulo: qsTr("Participan a distancia"), ancho: 1 } ] ] },
-        { titulo: qsTr("Tratar"),
-          ayuda: qsTr("Con «Siguiente» avanza el guion. La lista de oradores ordena la palabra."),
-          piezas: [
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-              { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 },
-              { que: "tarjeta:Speakers", titulo: qsTr("Uso de la palabra"), ancho: 2 } ] ] },
-        { titulo: qsTr("Votar"),
-          ayuda: qsTr("Abrí y cerrá cada votación, con el resultado a la vista."),
+          ayuda: qsTr("La página con la fecha, los asuntos y los documentos con clave. No muestra ningún nombre."),
+          piezas: [ { que: "control:PanelEventoWeb", titulo: qsTr("Convocatoria"), ancho: 1 } ] },
+        { titulo: qsTr("Vivo"),
+          ayuda: qsTr("Solo si hay miembros que la siguen sin votar. Para votar a distancia hay que entrar a la sala."),
           piezas: [
             { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
-            { que: "control:PanelVotacion", titulo: qsTr("Votación"), ancho: 2 } ] },
-        { titulo: qsTr("Terminar"),
-          ayuda: qsTr("Cortá la grabación y generá el informe para el acta."),
+            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 },
+              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera para entrar"), ancho: 2 } ] ] },
+        { titulo: qsTr("Acta"),
+          ayuda: qsTr("Completá quién presidió y quién firma, y hacé el acta. Se abre para imprimir o en Word."),
           piezas: [
-            { que: "control:PanelInformes", titulo: qsTr("Informe de la asamblea"), ancho: 2 },
-            { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 1 } ] }
+            { que: "trabajo:AsambleaActa", titulo: qsTr("El acta"), ancho: 3 },
+            [ { que: "trabajo:AsambleaLista", titulo: qsTr("Cómo salió cada asunto"), ancho: 2 },
+              { que: "trabajo:AsambleaRespaldo", titulo: qsTr("Por si alguien la discute"), ancho: 2 } ] ] }
     ]
 }

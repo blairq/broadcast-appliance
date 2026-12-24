@@ -280,7 +280,7 @@ Marco {
             Item { Layout.fillHeight: true }
             GlassButton {
                 Layout.fillWidth: true
-                visible: win.trabajo !== null
+                visible: win.trabajo !== null && win.paso < win.pasos.length - 1 // en el último lo hace el botón de abajo
                 active: true
                 text: qsTr("Volver a trabajar")
                 onClicked: win.preparando = false

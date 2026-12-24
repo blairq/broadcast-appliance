@@ -1,0 +1,128 @@
+{
+  "nombre": "‹Tournament›",
+  "fecha": "",
+  "inicio": "",
+  "huso": "",
+  "nota": "Scoreboard, results, standings and bracket, for one match or a whole tournament.",
+  "asamblea": false,
+  "autoAceptar": [],
+  "bloques": [
+    {
+      "id": "b801-g",
+      "nombre": "Pre-match",
+      "nota": "",
+      "cues": [
+        {
+          "id": "c701-g",
+          "tipo": "escena",
+          "texto": "On air: Standby",
+          "datos": {
+            "escena": "Standby"
+          },
+          "duracionSeg": 0,
+          "automatico": false
+        },
+        {
+          "id": "c702-g",
+          "tipo": "escena",
+          "texto": "Today’s matches",
+          "datos": {
+            "escena": "Fixtures"
+          },
+          "duracionSeg": 60,
+          "automatico": false
+        },
+        {
+          "id": "c703-g",
+          "tipo": "escena",
+          "texto": "On air: Commentators",
+          "datos": {
+            "escena": "Commentators"
+          },
+          "duracionSeg": 300,
+          "automatico": false
+        }
+      ]
+    },
+    {
+      "id": "b802-g",
+      "nombre": "The matches",
+      "nota": "The big button runs each match: start, half-time, finish and the next one.",
+      "cues": [
+        {
+          "id": "c704-g",
+          "tipo": "escena",
+          "texto": "On air: Field",
+          "datos": {
+            "escena": "Field"
+          },
+          "duracionSeg": 0,
+          "automatico": false
+        },
+        {
+          "id": "c705-g",
+          "tipo": "nota",
+          "texto": "The whole day",
+          "datos": {},
+          "duracionSeg": 21600,
+          "automatico": false
+        }
+      ]
+    },
+    {
+      "id": "b803-g",
+      "nombre": "Awards",
+      "nota": "",
+      "cues": [
+        {
+          "id": "c706-g",
+          "tipo": "escena",
+          "texto": "On air: Bracket",
+          "datos": {
+            "escena": "Bracket"
+          },
+          "duracionSeg": 60,
+          "automatico": false
+        },
+        {
+          "id": "c707-g",
+          "tipo": "escena",
+          "texto": "On air: Top scorers",
+          "datos": {
+            "escena": "Top scorers"
+          },
+          "duracionSeg": 60,
+          "automatico": false
+        },
+        {
+          "id": "c708-g",
+          "tipo": "escena",
+          "texto": "On air: Host",
+          "datos": {
+            "escena": "Host"
+          },
+          "duracionSeg": 0,
+          "automatico": false
+        },
+        {
+          "id": "c709-g",
+          "tipo": "nota",
+          "texto": "Award ceremony",
+          "datos": {},
+          "duracionSeg": 600,
+          "automatico": false
+        },
+        {
+          "id": "c710-g",
+          "tipo": "escena",
+          "texto": "On air: Closing",
+          "datos": {
+            "escena": "Closing"
+          },
+          "duracionSeg": 15,
+          "automatico": false
+        }
+      ]
+    }
+  ]
+}

@@ -83,6 +83,7 @@ motor::Transmision::Config configTransmision(const std::string& url, const Encod
     c.fps = std::max(1, video.fpsNum / std::max(1, video.fpsDen));
     c.codificadores = std::move(codificadores);
     c.control = motor::controlTasaDe(enc.rateControl);
+    c.retardoS = ajustes::entero("stream.retardoS", 0);
     return c;
 }
 
@@ -528,6 +529,7 @@ std::string EmisionSalidas::startStreamingYa(SalidaEmision& s, const StreamConfi
                                                                                          BroadcastEngine::videoEncoderCandidates(enc)));
     const motor::Fuentes f = fuentesDelPrograma(*m_.motor_, s.id, {});
     s.fuenteVideo = f.video;
+    if (s.tapada) tx->tapar(0);
     const std::string e = tx->iniciar(f);
     if (!e.empty()) return ba::i18n::llenar(ba::i18n::traducir("emision", "no se pudo iniciar la transmisión: %1"), {e});
     s.stream = std::move(tx);
@@ -544,6 +546,29 @@ void EmisionSalidas::stopStreaming(const std::string& salida) {
         e->transmisionViva = false;
         if (e->emisor) return m_.emisor_->pedir(*e, [](emisor::Pedido& p) { p.transmision.reset(); });
         return std::string();
+    });
+}
+
+void EmisionSalidas::tapar(const SalidaAire& salida, bool tapada, int ms) {
+    enSalidas("tapar", [this, e = salida.emision, tapada, ms]() {
+        if (e->tapada == tapada) return std::string();
+        e->tapada = tapada;
+        std::vector<motor::Transmision*> todas;
+        if (e->stream) todas.push_back(e->stream.get());
+        for (auto& [id, x] : e->extras)
+            if (x.tx) todas.push_back(x.tx.get());
+        for (motor::Transmision* t : todas) {
+            if (tapada) t->tapar(ms);
+            else t->destapar();
+        }
+        if (!e->emisor) return std::string();
+        // En su emisor: el pedido lo lleva solo si hay algo que retener.
+        m_.emisor_->leer(*e);
+        const emisor::Pedido& p = *e->pedidoEmisor;
+        bool conRetardo = p.transmision && p.transmision->retardoS > 0;
+        for (const auto& [id, c] : p.extras) conRetardo = conRetardo || c.retardoS > 0;
+        if (!conRetardo) return std::string();
+        return m_.emisor_->pedir(*e, [&](emisor::Pedido& q) { q.tapadoMs = ms; });
     });
 }
 
@@ -597,6 +622,7 @@ std::string EmisionSalidas::startExtraYa(SalidaEmision& s, const std::string& id
     x.tx = std::make_unique<motor::Transmision>(m_.motor_->reloj(), c);
     const motor::Fuentes f = fuentesDelPrograma(*m_.motor_, s.id, {});
     s.fuenteVideo = f.video;
+    if (s.tapada) x.tx->tapar(0);
     const std::string e = x.tx->iniciar(f);
     if (!e.empty()) return ba::i18n::llenar(ba::i18n::traducir("emision", "el destino «%1» no arrancó: %2"), {id, e});
     s.extras[id] = std::move(x);

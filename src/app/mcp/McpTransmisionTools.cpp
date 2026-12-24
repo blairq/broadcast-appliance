@@ -375,12 +375,19 @@ void McpService::registerTransmisionTools() {
         t.category = "oradores";
         t.clase = Clase::Escritura;
         t.description = QT_TRANSLATE_NOOP("mcp", "Suma (`agregar`) o saca (`quitar`) una banca de la fila de oradores presenciales: por número de banca, id "
-                                                 "o nombre del integrante.");
+                                                 "o nombre del integrante. Con `persona`, a alguien sin banca (un inscripto en una audiencia); "
+                                                 "`cargo`: a quien representa, para el rotulo.");
         t.inputSchema = {{"type", "object"},
-                         {"properties", {{"agregar", {{"type", "string"}}}, {"quitar", {{"type", "string"}}}}}};
+                         {"properties", {{"agregar", {{"type", "string"}}}, {"persona", {{"type", "string"}}}, {"cargo", {{"type", "string"}}}, {"quitar", {{"type", "string"}}}}}};
         t.run = [&vm](const json& a, Done done) {
             if (a.contains("agregar")) {
                 const QString e = errorDe([&] { vm.bancas().agregar(QString::fromStdString(a.value("agregar", std::string()))); });
+                if (!e.isEmpty()) return done(ToolResult::error(e.toStdString()));
+            }
+            if (a.contains("persona")) {
+                const QString e = errorDe([&] {
+                    vm.bancas().agregarPersona(QString::fromStdString(a.value("persona", std::string())), QString::fromStdString(a.value("cargo", std::string())));
+                });
                 if (!e.isEmpty()) return done(ToolResult::error(e.toStdString()));
             }
             if (a.contains("quitar")) vm.bancas().quitar(QString::fromStdString(a.value("quitar", std::string())));
@@ -496,11 +503,14 @@ void McpService::registerTransmisionTools() {
         t.clase = Clase::Escritura;
         t.destructive = true; // reemplaza los puntos que había (y con `limpiar`, también los tiempos)
         t.description = QT_TRANSLATE_NOOP("mcp", "Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», "
-                        "«2) Titulo») o CSV («n;expediente;titulo»). Reemplaza los que habia (el uso de la palabra sigue). "
+                        "«2) Titulo») o CSV («n;expediente;titulo;autor;comision;mayoria;resumen», "
+                        "de titulo en adelante son opcionales). Reemplaza los que habia (el uso de la palabra sigue). "
                         "Con `limpiar`: true empieza una sesion nueva (borra puntos y tiempos).");
         t.inputSchema = {{"type", "object"},
                          {"properties", {{"texto", {{"type", "string"}}}, {"limpiar", {{"type", "boolean"}}}}}};
         t.run = [&vm](const json& a, Done done) {
+            // Otro orden del día es otra sesión: las votaciones de la anterior no van a esta.
+            vm.asamblea().otraSesionSiTermino();
             if (a.value("limpiar", false)) vm.ordenDelDia().limpiar();
             if (!a.contains("texto")) return done(ToolResult::ok(ba::i18n::traducir("mcp", "Sesion nueva.")));
             int n = 0;
@@ -516,7 +526,7 @@ void McpService::registerTransmisionTools() {
         t.title = ba::i18n::traducir("mcp", "Orden del día");
         t.category = "oradores";
         t.clase = Clase::Lectura;
-        t.description = QT_TRANSLATE_NOOP("mcp", "Los puntos con su estado (pendiente, en_tratamiento, votado, comision, retirado), cuando se "
+        t.description = QT_TRANSLATE_NOOP("mcp", "Los puntos con su estado (pendiente, en_tratamiento, tratado, votado, comision, retirado), cuando se "
                         "trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si "
                         "se esta grabando, los capitulos por punto para pegar en YouTube.");
         t.run = [&vm](const json&, Done done) {
@@ -536,21 +546,108 @@ void McpService::registerTransmisionTools() {
         t.clase = Clase::Escritura;
         t.description = QT_TRANSLATE_NOOP("mcp", "El punto `n` pasa a `estado` (en_tratamiento: cierra el anterior, pone «Punto N: …» en {punto} "
                         "para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado "
-                        "por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento.");
+                        "por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento. Con `datos` cambia "
+                        "titulo, expediente, autor, comision, mayoria o resumen; sin `n`, agrega un punto al final "
+                        "(entra sobre tablas).");
         t.inputSchema = {{"type", "object"},
                          {"properties",
                           {{"n", {{"type", "integer"}, {"minimum", 1}}},
-                           {"estado", {{"type", "string"}, {"enum", {"pendiente", "en_tratamiento", "votado", "comision", "retirado"}}}},
+                           {"estado", {{"type", "string"}, {"enum", {"pendiente", "en_tratamiento", "tratado", "votado", "comision", "retirado"}}}},
+                           {"datos",
+                            {{"type", "object"},
+                             {"properties",
+                              {{"titulo", {{"type", "string"}}}, {"expediente", {{"type", "string"}}}, {"autor", {{"type", "string"}}},
+                               {"comision", {{"type", "string"}}}, {"mayoria", {{"type", "string"}}}, {"resumen", {{"type", "string"}}}}}}},
                            {"resultado", {{"type", "string"}}},
                            {"siguiente", {{"type", "boolean"}}}}}};
         t.run = [&vm](const json& a, Done done) {
             auto& o = vm.ordenDelDia();
+            if (a.contains("datos") && a["datos"].is_object()) {
+                const std::string e = o.editar(a.value("n", 0), a["datos"]);
+                if (!e.empty()) return done(ToolResult::error(e));
+                if (!a.contains("estado")) return done(ToolResult().data({{"puntos", o.puntos()}}));
+            }
             const std::string e = a.value("siguiente", false)
                                       ? o.siguiente()
                                       : o.punto(a.value("n", 0), a.value("estado", std::string("en_tratamiento")),
                                                 a.value("resultado", std::string()));
             if (!e.empty()) return done(ToolResult::error(e));
             done(ToolResult().data({{"actual", o.actual()}}));
+        };
+        core_.addTool(std::move(t));
+    }
+    // --- La sesión del cuerpo -----------------------------------------------------------
+    {
+        Tool t;
+        t.name = "sesion_ver";
+        t.title = ba::i18n::traducir("mcp", "En qué está la sesión");
+        t.category = "oradores";
+        t.clase = Clase::Lectura;
+        t.description = QT_TRANSLATE_NOOP("mcp", "La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; "
+                        "quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que "
+                        "fue pasando, con su hora.");
+        t.run = [&vm](const json&, Done done) { done(ToolResult().data(vm.asamblea().sesionEstado())); };
+        core_.addTool(std::move(t));
+    }
+    {
+        Tool t;
+        t.name = "sesion_accion";
+        t.title = ba::i18n::traducir("mcp", "Abrir, pausar o levantar la sesión");
+        t.category = "oradores";
+        t.clase = Clase::Aire;
+        t.porQueAire = QT_TRANSLATE_NOOP("mcp", "abre, tapa o destapa la sesion que sale al aire");
+        t.description = QT_TRANSLATE_NOOP("mcp", "Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en "
+                        "minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas; `minutos` pone la hora "
+                        "de vuelta), `reservar` (ademas frena grabaciones y transcripcion; pide `motivo`), `reanudar` (vuelve "
+                        "a salir al aire), `levantar`, `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la "
+                        "pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de "
+                        "sesion_ver) en su banca.");
+        t.inputSchema = {{"type", "object"},
+                         {"required", {"accion"}},
+                         {"properties",
+                          {{"accion", {{"type", "string"}, {"enum", {"abrir", "cuarto_intermedio", "reservar", "reanudar", "levantar", "nueva", "publicar", "retirar", "presente", "ausente"}}}},
+                           {"motivo", {{"type", "string"}}},
+                           {"minutos", {{"type", "integer"}, {"minimum", 0}, {"maximum", 600}}},
+                           {"con_pendientes", {{"type", "boolean"}}},
+                           {"integrante", {{"type", "string"}}}}}};
+        t.run = [&vm](const json& a, Done done) {
+            if (const std::string e = vm.asamblea().sesionAccion(a); !e.empty()) return done(ToolResult::error(e));
+            const json s = vm.asamblea().sesionEstado();
+            done(ToolResult().data({{"estado", s["estado"]}, {"presentes", s["presentes"]}, {"quorum", vm.asamblea().quorumEstado()}}));
+        };
+        core_.addTool(std::move(t));
+    }
+    {
+        Tool t;
+        t.name = "sesion_votacion";
+        t.title = ba::i18n::traducir("mcp", "La votación del cuerpo");
+        t.category = "oradores";
+        t.clase = Clase::Escritura;
+        t.description = QT_TRANSLATE_NOOP("mcp", "La votacion de los integrantes, la que vale: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano "
+                        "o secreta}, cuando la presidencia la puso a votacion), `votar` ({integrante, voto}), `contar` "
+                        "({afirmativos, negativos, abstenciones, no_participan}, a mano o secreta), `proclamar` (carga el "
+                        "resultado oficial; no deja si falta un voto o la cuenta no da los presentes; con `desempate` si "
+                        "empato) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.");
+        t.inputSchema = {{"type", "object"},
+                         {"required", {"accion"}},
+                         {"properties",
+                          {{"accion", {{"type", "string"}, {"enum", {"abrir", "votar", "contar", "proclamar", "anular"}}}},
+                           {"asunto", {{"type", "string"}}},
+                           {"punto", {{"type", "integer"}, {"minimum", 0}}},
+                           {"mayoria", {{"type", "string"}}},
+                           {"metodo", {{"type", "string"}, {"enum", {"nominal", "mano", "secreta"}}}},
+                           {"integrante", {{"type", "string"}}},
+                           {"voto", {{"type", "string"}, {"enum", {"afirmativo", "negativo", "abstencion", "no_participa"}}}},
+                           {"afirmativos", {{"type", "integer"}, {"minimum", 0}}},
+                           {"negativos", {{"type", "integer"}, {"minimum", 0}}},
+                           {"abstenciones", {{"type", "integer"}, {"minimum", 0}}},
+                           {"no_participan", {{"type", "integer"}, {"minimum", 0}}},
+                           {"desempate", {{"type", "string"}, {"enum", {"afirmativo", "negativo"}}}},
+                           {"motivo", {{"type", "string"}}}}}};
+        t.run = [&vm](const json& a, Done done) {
+            json r;
+            if (const std::string e = vm.asamblea().sesionVotacion(a, r); !e.empty()) return done(ToolResult::error(e));
+            done(ToolResult().data(r));
         };
         core_.addTool(std::move(t));
     }
