@@ -27,7 +27,11 @@ Bloque {
     function preguntarSiTermino() { porNombrar = null; porTarjeta = null; terminoAntes = true }
     function sumar(lado, cuanto) {
         if (porTarjeta) quien.es({}) // quedó sin decir para quién fue: igual se anota
-        if (d.pedir("tanto", { lado: lado, vale: cuanto })) { porTarjeta = null; porNombrar = d.porSets ? null : { lado: lado } }
+        if (!d.pedir("tanto", { lado: lado, vale: cuanto })) return
+        porTarjeta = null
+        // «¿Quién lo hizo?» va a este gol, por su id: si en el medio un celular carga otro, no se cruzan.
+        const g = d.porSets || !raiz.p ? null : Array.from((d.partido(raiz.p.id) || {}).tantos || []).filter(x => x.lado === lado).pop()
+        porNombrar = g ? { lado: lado, tanto: g.id } : null
     }
     function terminar() { if (d.terminar(null)) terminoAntes = false }
     function definir(tiempo) { if (d.pedir("tiempo", { tiempo: tiempo })) terminoAntes = false }
@@ -154,7 +158,7 @@ Bloque {
                 function es(datos) {
                     const repite = tarjeta && de.color === "amarilla" && datos.quien && Array.from(raiz.p.tarjetas || []).some(x => x.lado === de.lado && x.color === "amarilla" && x.quien === datos.quien)
                     if (repite) Studio.notify(qsTr("Es la segunda amarilla de %1: si el árbitro lo echó, cargá también la roja.").arg(datos.quien), "aviso")
-                    if (tarjeta ? d.pedir("tarjeta", Object.assign({ lado: de.lado, color: de.color }, datos)) : d.pedir("quien", datos)) cerrar()
+                    if (tarjeta ? d.pedir("tarjeta", Object.assign({ lado: de.lado, color: de.color }, datos)) : d.pedir("quien", Object.assign({ tanto: de.tanto }, datos))) cerrar()
                 }
                 function cerrar() { raiz.porNombrar = null; raiz.porTarjeta = null }
                 Layout.fillWidth: true
@@ -184,8 +188,28 @@ Bloque {
                 TextField {
                     visible: quien.jugadores.length === 0
                     Layout.fillWidth: true
+                    maximumLength: 60
                     placeholderText: qsTr("Número o nombre")
                     onAccepted: { const q = text.trim(); if (q !== "") { quien.es({ quien: q }); clear() } }
+                }
+                // Las que ya tiene ese equipo de ese color: una mal cargada se quita acá.
+                Flow {
+                    id: malCargadas
+                    readonly property var ya: quien.tarjeta && raiz.p ? Array.from(raiz.p.tarjetas || []).filter(x => x.lado === quien.de.lado && x.color === quien.de.color && x.id) : []
+                    visible: ya.length > 0
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Text { text: qsTr("Quitar una mal cargada:"); color: Theme.textDim; height: 36; verticalAlignment: Text.AlignVCenter; font { family: Theme.font; pixelSize: 13 } }
+                    Repeater {
+                        model: malCargadas.ya
+                        delegate: GlassButton {
+                            required property var modelData
+                            implicitHeight: 36; radius: Theme.redondeo(10); aire: 14
+                            text: "✕ " + (modelData.nombre || modelData.quien || qsTr("Sin nombre")) + (modelData.minuto ? " · " + modelData.minuto + "'" : "")
+                            Accessible.name: qsTr("Quitar la tarjeta de %1").arg(modelData.nombre || modelData.quien || "")
+                            onClicked: { if (d.pedir("quitar_tarjeta", { id: raiz.p.id, tarjeta: modelData.id })) quien.cerrar() }
+                        }
+                    }
                 }
             }
 
@@ -255,7 +279,7 @@ Bloque {
                                 spacing: 6
                                 Text { Layout.preferredWidth: 46; text: raiz.p ? d.corto(raiz.p, suya.modelData) : ""; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
                                 Repeater {
-                                    model: Math.max(5, suya.tiros.length)
+                                    model: Math.max(d.mio.tiros || 5, suya.tiros.length)
                                     delegate: Text { required property int index; readonly property var tiro: suya.tiros[index]
                                         text: !tiro ? "○" : tiro.gol ? "●" : "✕"; color: tiro && tiro.gol ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 17 } }
                                 }
@@ -286,7 +310,8 @@ Bloque {
                     spacing: 10
                     Text {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap
-                        text: !raiz.juega ? "" : d.empatadoEnLlave ? qsTr("Van empatados y uno tiene que pasar. ¿Cómo se define?")
+                        text: !raiz.juega ? "" : d.empatadoEnLlave && d.vivo.penales === false ? qsTr("Van empatados, y en básquet no hay empate: se juega un suplementario.")
+                              : d.empatadoEnLlave ? qsTr("Van empatados y uno tiene que pasar. ¿Cómo se define?")
                               : qsTr("¿Terminó %1?").arg(d.corto(raiz.p, "local") + " " + d.cuenta(raiz.p) + " " + d.corto(raiz.p, "visitante"))
                         color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold }
                     }
@@ -295,7 +320,8 @@ Bloque {
                         Layout.fillWidth: true
                         spacing: 8
                         GlassButton { visible: !!d.vivo.extra; Layout.fillWidth: true; implicitHeight: 44; active: true; activeColor: Theme.destacado; text: qsTr("Tiempo extra"); onClicked: raiz.definir(d.vivo.extra) }
-                        GlassButton { Layout.fillWidth: true; implicitHeight: 44; active: true; activeColor: Theme.destacado; text: qsTr("Penales"); onClicked: raiz.definir("PEN") }
+                        // En básquet no hay penales: otro suplementario.
+                        GlassButton { visible: d.vivo.penales !== false; Layout.fillWidth: true; implicitHeight: 44; active: true; activeColor: Theme.destacado; text: qsTr("Penales"); onClicked: raiz.definir("PEN") }
                     }
                     RowLayout {
                         Layout.fillWidth: true
