@@ -23,15 +23,21 @@
 
   // --- Lo que hay que hacer en este momento -------------------------------------------------------
   function ahora(e, d) {
-    if (!enClase(e)) return null;
+    // Entrar sirve desde antes de empezar; contestar, solo con la pregunta abierta.
+    const contestar = !!e.votacionAbierta && !!e.publicoUrl, entrar = e.estado !== "terminado" && !!d.entrada;
+    const botones = (contestar || entrar) && h("div.entradas",
+      contestar && h("a.boton.contestar", { href: e.publicoUrl }, t("Contestar la pregunta")),
+      entrar && h("a.boton", { href: d.entrada }, t("Entrar a la clase")),
+      entrar && h("p.nota", t("Entrás desde el navegador, con cámara y micrófono si querés. Escribí tu nombre y apellido: así quedás presente.")));
+    if (!enClase(e)) return botones || null;
     const c = d.consigna, m = (d.momentos || []).find((x) => x.estado === "actual");
     if (c && c.titulo) {
       const corre = c.hastaMs > 0;
-      return h("div.consigna" + (corre ? ".con-tiempo" : ""),
+      return [h("div.consigna" + (corre ? ".con-tiempo" : ""),
         h("div", h("h2", c.titulo), c.detalle && h("p", c.detalle)),
-        corre && h("p.cuenta", reloj(c.hastaMs, t("¡Tiempo!"))));
+        corre && h("p.cuenta", reloj(c.hastaMs, t("¡Tiempo!")))), botones];
     }
-    return m ? h("p.momento-actual", t("Ahora:") + " ", h("b", m.titulo)) : null;
+    return [m && h("p.momento-actual", t("Ahora:") + " ", h("b", m.titulo)), botones];
   }
 
   // --- Los documentos, por momento de la clase ----------------------------------------------------

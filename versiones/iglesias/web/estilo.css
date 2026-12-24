@@ -43,9 +43,6 @@ h1, h2, h3 { font-weight: 400; }
 .tamano .boton { min-width: 52px; padding: 8px 12px; }
 .tamano .boton:disabled { opacity: 0.4; cursor: default; }
 
-.atraso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; color: var(--t2); font-size: 0.95rem; }
-.atraso .boton { padding: 6px 12px; min-height: 40px; }
-
 .orden li { border-top: 1px solid var(--l); }
 .orden li:last-child { border-bottom: 1px solid var(--l); }
 .orden summary, .orden .renglon { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 13px 0; min-height: 48px; font-size: calc(1.06rem * var(--cuerpo)); }

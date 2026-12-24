@@ -39,7 +39,7 @@ class PdfEscena : public QObject {
         if (!e.isEmpty() && !::ba::app::CapturaError::tomar(e)) emit notify(e, "error");
     }
     void avisarError(const std::string& e) { avisarError(QString::fromStdString(e)); }
-    /// [{nombre, documento, archivo, titulo, pagina, paginas, zoom, x, y, error}]
+    /// [{nombre, escenas, documento, archivo, titulo, pagina, paginas, zoom, x, y, error}]
     Q_PROPERTY(QVariantList fuentes READ fuentes NOTIFY cambio)
     /// Los PDF de la documentación del evento: [{id, titulo, paginas, url_miniatura}]
     Q_PROPERTY(QVariantList documentos READ documentos NOTIFY documentosCambio)

@@ -13,7 +13,7 @@ Bloque {
     enabled: !!(ventana && ventana.oficio)
 
     /// Los próximos días, para elegir la entrega sin escribir una fecha: {iso, texto}.
-    readonly property var dias: [{ iso: "", texto: qsTr("Sin fecha") }].concat(Array.from({ length: 28 }, (_, i) => {
+    readonly property var dias: [{ iso: "", texto: qsTr("Sin fecha") }].concat(Array.from({ length: 120 }, (_, i) => {
         const d = new Date(); d.setHours(12); d.setDate(d.getDate() + i + 1)
         return { iso: Qt.formatDate(d, "yyyy-MM-dd"), texto: d.toLocaleDateString(Qt.locale(), "dddd d MMM") }
     }))
@@ -23,10 +23,22 @@ Bloque {
     }
     function agregar() {
         if (titulo.text.trim() === "") { titulo.forceActiveFocus(); return }
-        if (!ventana.enLaClase("tarea", { titulo: titulo.text, detalle: detalle.text, entrega: dias[entrega.currentIndex].iso })) return
-        titulo.clear(); detalle.clear()
+        const datos = { titulo: titulo.text, detalle: detalle.text, entrega: vieja !== "" && entrega.currentIndex < 0 ? vieja : dias[Math.max(0, entrega.currentIndex)].iso }
+        if (!ventana.enLaClase("tarea", corrigiendo !== "" ? Object.assign({ id: corrigiendo }, datos) : datos)) return
+        soltar()
         titulo.forceActiveFocus()
     }
+
+    /// La tarea que se está corrigiendo (su id): se escribe en los mismos campos.
+    property string corrigiendo: ""
+    property string vieja: "" ///< su fecha, si ya pasó y no está en la lista de días
+    function corregir(t) {
+        corrigiendo = t.id; vieja = t.entrega || ""
+        titulo.text = t.titulo; detalle.text = t.detalle || ""
+        entrega.currentIndex = vieja === "" ? 0 : dias.findIndex(d => d.iso === vieja)
+        titulo.forceActiveFocus()
+    }
+    function soltar() { corrigiendo = ""; vieja = ""; titulo.clear(); detalle.clear(); entrega.currentIndex = 0 }
 
     /// La última que se quitó, por si fue sin querer: {titulo, detalle, entrega}.
     property var quitada: null
@@ -86,7 +98,8 @@ Bloque {
                             Text { Layout.fillWidth: true; visible: text !== ""; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: tarea.modelData.detalle || ""; color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
                             Text { Layout.fillWidth: true; elide: Text.ElideRight; visible: !!tarea.modelData.entrega; text: qsTr("Para el %1").arg(raiz.fecha(tarea.modelData.entrega || "")); color: Theme.textDim; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
                         }
-                        GlassButton { compact: true; text: qsTr("Quitar"); onClicked: raiz.quitar(tarea.modelData) }
+                        GlassButton { compact: true; text: qsTr("Corregir"); onClicked: raiz.corregir(tarea.modelData) }
+                        GlassButton { compact: true; text: qsTr("Quitar"); onClicked: { if (raiz.corrigiendo === tarea.modelData.id) raiz.soltar(); raiz.quitar(tarea.modelData) } }
                     }
                 }
             }
@@ -105,7 +118,8 @@ Bloque {
         Layout.fillWidth: true
         spacing: 8
         Text { text: qsTr("Para el"); color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
-        ComboBox { id: entrega; Layout.fillWidth: true; model: raiz.dias.map(d => d.texto); font { family: Theme.font; pixelSize: 14 } Accessible.name: qsTr("Fecha de entrega") }
-        GlassButton { active: true; text: qsTr("Agregar"); enabled: titulo.text.trim() !== ""; onClicked: raiz.agregar() }
+        ComboBox { id: entrega; Layout.fillWidth: true; displayText: currentIndex >= 0 ? currentText : raiz.fecha(raiz.vieja); model: raiz.dias.map(d => d.texto); font { family: Theme.font; pixelSize: 14 } Accessible.name: qsTr("Fecha de entrega") }
+        GlassButton { active: true; text: raiz.corrigiendo !== "" ? qsTr("Guardar") : qsTr("Agregar"); enabled: titulo.text.trim() !== ""; onClicked: raiz.agregar() }
+        GlassButton { visible: raiz.corrigiendo !== ""; text: qsTr("Cancelar"); onClicked: raiz.soltar() }
     }
 }

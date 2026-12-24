@@ -128,6 +128,8 @@ int main(int argc, char** argv) {
 
     armar("reuniones", false);
     CHECK(!exportarWeb(p).error.empty(), "la que hasta el nombre lo pide con clave, tampoco");
+    armar("actos", false);
+    CHECK(!exportarWeb(p).error.empty(), "ni la que pide con clave el oficio entero: quedaría vacía");
 
     // 5. El sitio general (la versión completa): el cierre es la primera, y están las demás.
     armar("", false);

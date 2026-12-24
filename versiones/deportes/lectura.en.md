@@ -38,7 +38,7 @@ controls.
 | **Match** | Score, clock, commentary and replays |
 | **Tournament** | Several matches, results, table and bracket |
 
-Six steps get everything ready: teams, cameras, commentary, halftime, page and finish.
+Seven steps get everything ready: teams, cameras, if minors are playing, commentary, halftime, page and finish.
 
 Four themes change the whole look with one click: Field, Clay court, Blue court and Stadium at night.
 

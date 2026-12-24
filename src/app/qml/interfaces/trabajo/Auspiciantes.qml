@@ -16,6 +16,24 @@ Bloque {
         return !e
     }
 
+    // --- Las capturas: un cuadro de la grabación por aparición, para mandar junto con la cuenta ---------
+    readonly property var cortador: Studio.cortador
+    readonly property var capturas: (Studio.oficio.vista.privado || {}).capturas || []
+    function captura(c) { return cortador.trabajos[c.id] || { estado: "", ruta: "", error: "" } }
+    readonly property var sacadas: capturas.filter(c => captura(c).estado === "listo")
+    readonly property bool sacando: capturas.some(c => ["espera", "cortando"].includes(captura(c).estado))
+    readonly property var fallo: capturas.map(c => captura(c)).find(t => t.estado === "error") || null
+    function sacarCapturas() {
+        for (const c of capturas.filter(c => !["listo", "espera", "cortando"].includes(captura(c).estado))) {
+            const e = cortador.foto(c.id, c.archivo, c.seg, c.titulo, qsTr("Auspiciantes"))
+            if (e) return Studio.notify(e, "error")
+        }
+    }
+    function abrirCapturas() {
+        const d = captura(sacadas[0]).ruta.split("\\").join("/").split("/").slice(0, -1).join("/")
+        Qt.openUrlExternally((d[0] === "/" ? "file://" : "file:///") + d.split("/").map(encodeURIComponent).join("/").replace("%3A", ":"))
+    }
+
     Vacio { visible: raiz.lista.length === 0; texto: qsTr("Sumá a cada auspiciante para contar cuánto se ve su logo y mostrarlo en la página.") }
     property bool conDatos: false
     Repeater {
@@ -158,6 +176,25 @@ Bloque {
         visible: raiz.lista.length > 0
         text: qsTr("Guardar la cuenta para mandársela")
         onClicked: { const r = Studio.oficio.guardarArchivo("auspiciantes"); Studio.notify(r ? qsTr("Guardada en %1").arg(r) : qsTr("No se pudo guardar"), r ? "ok" : "error") }
+    }
+    Flow {
+        visible: raiz.capturas.length > 0
+        Layout.fillWidth: true
+        spacing: 8
+        GlassButton {
+            visible: raiz.sacadas.length < raiz.capturas.length
+            enabled: !raiz.sacando && !Studio.aire.recording
+            text: raiz.sacando ? qsTr("Sacando: %1 de %2").arg(raiz.sacadas.length).arg(raiz.capturas.length) : qsTr("Sacar las capturas (%1)").arg(raiz.capturas.length)
+            onClicked: raiz.sacarCapturas()
+        }
+        GlassButton { visible: raiz.sacadas.length > 0 && !raiz.sacando; text: qsTr("Abrir las capturas"); onClicked: raiz.abrirCapturas() }
+    }
+    Text {
+        visible: text !== ""
+        Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+        text: raiz.fallo && !raiz.sacando ? qsTr("Alguna captura no salió: %1").arg(raiz.fallo.error)
+              : raiz.capturas.length > 0 && Studio.aire.recording ? qsTr("Las capturas salen de la grabación: dejá de grabar para sacarlas.") : ""
+        color: raiz.fallo ? Theme.warn : Theme.textDim; font { family: Theme.font; pixelSize: 13 }
     }
     Item { Layout.fillHeight: true } // lo que sobra, abajo
 }

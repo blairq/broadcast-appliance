@@ -29,6 +29,18 @@ Bloque {
         const d = new Date(ms - 1)
         return d.toDateString() === new Date().toDateString() ? qsTr("al terminar el día") : d.toLocaleDateString(Qt.locale(), "dddd d")
     }
+    /// La clave de la página (enlaces → web): con ella la tele recibe los precios programados. Nunca va en un QR.
+    readonly property string claveDeTele: {
+        const w = Studio.enlaces ? Array.from(Studio.enlaces.servicios).find(s => s.id === "web") : null
+        const k = w && w.conClaveLocal ? /[#&]k=([0-9a-f]+)/i.exec(w.conClaveLocal) : null
+        return k ? k[1] : ""
+    }
+    /// «hoy a las 20:14», «ayer a las 20:14» o con el día.
+    function cuandoFue(ms) {
+        const f = new Date(ms), hora = Qt.formatTime(f, "HH:mm"), ayer = new Date(Date.now() - 864e5)
+        if (f.toDateString() === new Date().toDateString()) return qsTr("las %1").arg(hora)
+        return f.toDateString() === ayer.toDateString() ? qsTr("ayer a las %1").arg(hora) : f.toLocaleString(Qt.locale(), "dddd d, HH:mm")
+    }
     function dia(f) { return Qt.formatDate(f, "yyyy-MM-dd") }
     function horario(h) {
         if (!h) return ""

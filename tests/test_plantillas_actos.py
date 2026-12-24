@@ -25,7 +25,9 @@ def test_nada_por_completar_sale_al_aire(d):
 @pytest.mark.parametrize("d", ACTOS, ids=lambda d: d.name)
 def test_las_escenas(d):
     escenas = json.loads((d / "Config/app.json").read_text(encoding="utf-8"))["scenes"]
-    assert len(escenas) <= 8, "las que un acto no usa tapan a las que se buscan en un apuro"
+    assert len(escenas) <= 9, "las que un acto no usa tapan a las que se buscan en un apuro"
+    lamina = escenas[-1]
+    assert [x["settings"].get("grafico") for x in lamina["sources"]][1:] == ["lamina-egresado"], "la del salón va última, sin zócalo encima"
     mural = next(e for e in escenas if e["name"] == "Mural")
     assert len(mural["sources"]) == 2, "solo el fondo y los nombres: la bandera tapaba el título"
     elegidas = json.loads((d / "Config/oficio.json").read_text(encoding="utf-8"))["nombres"]["opciones"]

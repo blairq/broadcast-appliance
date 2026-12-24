@@ -13,8 +13,15 @@ Bloque {
     readonly property string capitulos: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.capitulos : ""
     // En el paso «Terminar» hay lugar para acomodar cada recorte; al costado de la imagen, no.
     readonly property bool ancha: width > 460
-    readonly property var cortador: Studio.cortador
-    function trabajo(id) { return cortador && cortador.trabajos[id] || ({ estado: "", ruta: "", error: "" }) }
+    readonly property bool angosta: width < 200
+    /// Con algo saliendo no se mira nada: el sonido se metería en el programa.
+    readonly property bool sePuedeVer: ventana.hayRecortes && !Studio.aire.recording && !Studio.aire.transmitiendo
+    function ver(id) {
+        if (!sePuedeVer) { ventana.toast(qsTr("Vas a poder mirarlo cuando termines de grabar."), "info"); return }
+        visor.active = true
+        visor.item.abrir(id)
+    }
+    Loader { id: visor; active: false; visible: false; sourceComponent: Component { VerMomento { ventana: raiz.ventana } } }
     dato: momentos.length > 0 ? String(momentos.length) : ""
 
     Vacio {
@@ -49,6 +56,7 @@ Bloque {
             width: ListView.view.width
             spacing: 8
             Text {
+                visible: !raiz.angosta
                 Layout.preferredWidth: 52
                 horizontalAlignment: Text.AlignRight
                 text: fila.m.desdeSeg >= 0 ? Theme.mmss(fila.m.desdeSeg) : qsTr("sin grabar")
@@ -73,55 +81,33 @@ Bloque {
                 color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
             }
             GlassButton {
-                visible: raiz.ancha && fila.m.desdeSeg >= 10
-                compact: true; text: "◂ 10 s"; Accessible.name: qsTr("Empezar 10 segundos antes")
-                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
-                onClicked: raiz.ventana.anotar("momento", { id: fila.m.id, desdeSeg: fila.m.desdeSeg - 10, dura: fila.m.dura + 10 })
+                visible: !raiz.angosta && fila.m.desdeSeg >= 0 && raiz.sePuedeVer && !(fila.m.cuidado === true && fila.m.revisado !== true)
+                compact: true; text: qsTr("Ver")
+                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Mirarlo, correr el principio o el final, y subirlo")
+                onClicked: raiz.ver(fila.m.id)
             }
-            GlassButton {
-                visible: raiz.ancha && fila.m.desdeSeg >= 0
-                compact: true; text: "10 s ▸"; Accessible.name: qsTr("Terminar 10 segundos después")
-                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
-                onClicked: raiz.ventana.anotar("momento", { id: fila.m.id, dura: fila.m.dura + 10 })
+            Text {
+                visible: raiz.ancha && (!!fila.m.subido || (!!raiz.ventana.subida && raiz.ventana.subida.path === raiz.ventana.recorteDe(fila.m)))
+                text: fila.m.subido ? qsTr("Subido") : qsTr("Subiendo: %1%").arg(raiz.ventana.subidaParte)
+                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
             }
-            // La mención entera y apaisada, tal como salió: es lo que pide la marca.
-            GlassButton {
-                id: apaisado
-                readonly property var va: raiz.trabajo("mencion-" + fila.m.id)
-                visible: raiz.ancha && fila.m.mencion === true && fila.m.desdeSeg >= 0 && !!raiz.cortador && !Studio.aire.recording
-                         && !Studio.aire.transmitiendo && (fila.m.cuidado !== true || fila.m.revisado === true)
-                compact: true
-                enabled: !raiz.cortador || !raiz.cortador.ocupado
-                text: va.ruta ? qsTr("Abrir el de la marca") : qsTr("Para la marca")
-                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("La mención entera, apaisada, tal como salió")
-                onClicked: {
-                    if (va.ruta) { // en Windows la ruta no empieza con barra
-                        const r = String(va.ruta).split("\\").join("/")
-                        Qt.openUrlExternally((r[0] === "/" ? "file://" : "file:///") + r)
-                        return
-                    }
-                    const e = raiz.cortador.cortar("mencion-" + fila.m.id, fila.m.archivo, fila.m.desdeSeg, fila.m.desdeSeg + fila.m.dura, fila.m.titulo, qsTr("Menciones"))
-                    if (e) raiz.ventana.toast(e, "error")
-                }
-            }
-            // Ahí se tapó algo: la grabación lo tiene, y el recorte también lo tendría.
+            // Ahí se tapó algo: la grabación lo tiene, y el recorte también lo tendría. Se dice que sí mirándolo.
             GlassButton {
                 visible: fila.m.cuidado === true && fila.m.revisado !== true
-                compact: true; active: true; activeColor: Theme.warn; text: qsTr("Revisar")
-                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Ahí tapaste algo, y la grabación lo tiene")
-                onClicked: raiz.ventana.confirm({
-                    title: qsTr("¿Se puede publicar este momento?"),
-                    text: qsTr("Cerca del %1 de la grabación tapaste la pantalla. Lo que se vio justo antes está en este pedazo. Miralo antes de decir que sí.").arg(Theme.mmss(fila.m.desdeSeg)),
-                    accept: qsTr("Lo miré, se puede"), reject: qsTr("Todavía no"),
-                    action: function() { raiz.ventana.anotar("momento", { id: fila.m.id, revisado: true }) } })
+                compact: true; active: true; activeColor: Theme.warn; text: raiz.angosta ? "!" : qsTr("Revisar")
+                Accessible.name: qsTr("Revisar")
+                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: fila.m.caras ? qsTr("En la grabación se ven las caras") : qsTr("Ahí tapaste algo, y la grabación lo tiene")
+                onClicked: raiz.ver(fila.m.id)
             }
             GlassButton {
+                visible: !raiz.angosta
                 compact: true; text: "◉"; active: fila.m.publico === true
                 Accessible.name: fila.m.publico ? qsTr("Sacarlo de la página web") : qsTr("Mostrarlo en la página web")
                 ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
                 onClicked: raiz.ventana.anotar("momento", { id: fila.m.id, publico: !fila.m.publico })
             }
             GlassButton {
+                visible: !raiz.angosta
                 compact: true; text: "✕"; Accessible.name: qsTr("Quitar el momento")
                 onClicked: if (raiz.ventana.anotar("quitar", { id: fila.m.id })) seQuito.restart()
             }

@@ -62,6 +62,11 @@ def test_un_punto_que_se_retoma():
     assert [(t["inicio"], t["fin"]) for t in b["tramos"]] == [(20_000, 40_000)]
 
 
+def test_reabierta_en_reserva_sigue_tapada():
+    r = reg(("abre", 0), ("reservada", 10), ("levanta", 20), ("reabre", 30), ("publica", 40), ("levanta", 50), ("reabre", 60))
+    assert cortes.excluidos(r) == [(10, 40)]
+
+
 def test_nombres():
     assert cortes.nombre_de(1, {"n": 2, "expediente": "118/26", "titulo": 'Obras: "primera" etapa?'}) == "02 - 118-26 - Obras primera etapa"
     assert len(cortes.nombre_de(1, {"titulo": "ñandú " * 80}).encode()) <= 150
@@ -128,6 +133,9 @@ def test_corta_sin_dejar_pasar_lo_reservado(plugin, grabacion, tmp_path):
     assert uno["archivo"] == "01 - 118-26 - Obras.mp4" and 12 <= uno["segundos"] <= 17
     assert 15 <= dos["segundos"] <= 24  # de 13 a 22 y de 43 a 57
     assert tres["archivo"] == "" and tres["motivo"] == "reservada"
+    # La carpeta se manda a la prensa: no dice qué se trató en reserva.
+    indice = (tmp_path / "sal" / "videos.json").read_text(encoding="utf-8")
+    assert "Bicisenda" in indice and "Sumario" not in indice and "reservada" not in indice
     for v in (uno, dos):
         assert not hay_rojo(tmp_path / "sal" / v["archivo"]) and not hay_tono(tmp_path / "sal" / v["archivo"])
     # Otra vez: pisa los suyos y no los duplica.

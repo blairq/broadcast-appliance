@@ -21,7 +21,7 @@ When an event has remote speakers, slides and an audience that asks, someone end
 - **Record it and stream it live.** With a waiting card and breaks that do not cut the stream. When it ends, you separate
   the video of each talk from the recording of the day.
 - **Report to your sponsors.** Mark when each logo goes on and off, and you get how many times and for how long it was
-  shown.
+  shown, with pictures taken from the recording.
 - **Ask for what you need in your own words.** "Load this programme", "Prepare a panel with three guests and 15 minutes
   of questions". The assistant that comes with it does it.
 

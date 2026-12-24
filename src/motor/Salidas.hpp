@@ -258,6 +258,10 @@ class Transmision {
     /// retardo no hacen nada.
     void tapar(int fundidoMs);
     void destapar();
+    /// Un subtítulo oculto adentro del video (Subtitulos608.hpp): quien mira lo prende o no.
+    /// Queda también en la grabación que comparte el codificador. `orden` solo crece: el mismo
+    /// en dos transmisiones con el mismo codificador se escribe una vez. Tapada no lo lleva.
+    void subtitulo(std::uint64_t orden, const std::string& texto, double segundos);
     /// {andando, conectada, reconectando, intentos, kbps, cuadros, perdidos, error, codificador,
     /// url (sin la clave), respaldo: {url, conectada, reconectando, intentos, kbps, error} si hay}
     nlohmann::json estado() const;

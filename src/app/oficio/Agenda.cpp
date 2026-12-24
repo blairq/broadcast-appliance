@@ -398,22 +398,42 @@ void sumarAuspicio(json& a, int64_t ahora) {
     a["esteSeg"] = numero(a, "esteSeg") + seg;
     a["desdeMs"] = desde + seg * 1000;
 }
-void cerrarAuspicio(json& a, int64_t ahora) {
+/// Dónde buscar una captura en la grabación: unos segundos después de que entró, ya sin la transición.
+/// Con la grabación que andaba cuando entró; si no había, con la que se prendió mientras se veía.
+void anotarCaptura(json& a, const Momento& m) {
+    if (!texto(a, "esteArchivo").empty() || m.grabaDesdeMs <= 0 || m.grabaArchivo.empty()) return;
+    a["esteArchivo"] = m.grabaArchivo;
+    a["esteCaptura"] = std::max<int64_t>(0, std::max(numero(a, "inicioMs"), m.grabaDesdeMs) - m.grabaDesdeMs) / 1000;
+}
+void cerrarAuspicio(json& a, const Momento& m) {
     if (numero(a, "desdeMs") <= 0) return;
-    sumarAuspicio(a, ahora);
+    anotarCaptura(a, m);
+    sumarAuspicio(a, m.ahoraMs);
     if (!a.contains("apariciones") || !a["apariciones"].is_array()) a["apariciones"] = json::array();
-    if (a["apariciones"].size() < 2000) a["apariciones"].push_back({{"desdeMs", numero(a, "inicioMs")}, {"segundos", numero(a, "esteSeg")}});
+    if (a["apariciones"].size() < 2000) {
+        json v = {{"desdeMs", numero(a, "inicioMs")}, {"segundos", numero(a, "esteSeg")}};
+        if (!texto(a, "esteArchivo").empty()) {
+            v["archivo"] = a["esteArchivo"];
+            v["seg"] = numero(a, "esteCaptura") + std::min<int64_t>(numero(a, "esteSeg") / 2, 5);
+        }
+        a["apariciones"].push_back(std::move(v));
+    }
     a["desdeMs"] = 0;
     a["solo"] = false;
 }
 
 /// Su logo entra o sale de la imagen. Lo que ya está no se cuenta de nuevo.
-void ponerAuspicio(json& a, bool va, int64_t ahora) {
-    if (!va) return cerrarAuspicio(a, ahora);
-    if (numero(a, "desdeMs") > 0) return sumarAuspicio(a, ahora);
+void ponerAuspicio(json& a, bool va, const Momento& m) {
+    if (!va) return cerrarAuspicio(a, m);
+    if (numero(a, "desdeMs") > 0) {
+        anotarCaptura(a, m);
+        return sumarAuspicio(a, m.ahoraMs);
+    }
     a["veces"] = numero(a, "veces") + 1;
-    a["desdeMs"] = a["inicioMs"] = ahora;
+    a["desdeMs"] = a["inicioMs"] = m.ahoraMs;
     a["esteSeg"] = 0;
+    a["esteArchivo"] = "";
+    anotarCaptura(a, m);
 }
 
 /// Lo que quedó anotado de su video, en blanco: se tocó por error o no se hace.
@@ -491,6 +511,34 @@ json capitulosDe(std::map<int64_t, std::string> marcas) {
         ++cuantos;
     }
     return {{"marcas", cuantos}, {"texto", cuantos >= 3 ? t : std::string()}};
+}
+
+/// Las capturas para mandarle a cada auspiciante: hasta seis, repartidas entre sus apariciones grabadas.
+/// [{id, auspiciante, archivo, seg, titulo}]. El título dice cuándo fue: así cada una se saca una sola vez.
+json capturas(const json& d, const Momento& m) {
+    constexpr size_t kTope = 6;
+    std::set<std::string> dias;
+    for (const json& c : d["charlas"]) dias.insert(texto(c, "dia"));
+    json salen = json::array();
+    for (const json& a : d["auspiciantes"]) {
+        std::vector<json> grabadas;
+        for (const json& v : a.value("apariciones", json::array()))
+            if (!texto(v, "archivo").empty() && numero(v, "segundos") > 0) grabadas.push_back(v);
+        const size_t van = std::min(kTope, grabadas.size());
+        for (size_t i = 0; i < van; ++i) {
+            const json& v = grabadas[van == 1 ? 0 : i * (grabadas.size() - 1) / (van - 1)];
+            const int64_t ms = numero(v, "desdeMs");
+            std::string cuando = std::to_string(ms);
+            for (const std::string& dia : dias)
+                if (const int64_t desde = m.medianoche ? m.medianoche(dia) : 0; desde > 0 && ms >= desde && ms < desde + kDia) {
+                    cuando = dia + " " + reloj((ms - desde) / 1000);
+                    std::replace(cuando.begin(), cuando.end(), ':', '.');
+                }
+            salen.push_back({{"id", "foto-" + texto(a, "id") + "-" + std::to_string(ms)}, {"auspiciante", texto(a, "id")}, {"archivo", texto(v, "archivo")},
+                             {"seg", numero(v, "seg")}, {"titulo", cuando + " " + texto(a, "nombre")}});
+        }
+    }
+    return salen;
 }
 
 /// Los de cada día: contados desde que empezó el vivo y desde que empezó cada grabación
@@ -619,6 +667,7 @@ json calcular(const json& datos, const Momento& m) {
         const int64_t desde = numero(a, "desdeMs");
         a["total"] = numero(a, "segundos") + (desde > 0 ? std::max<int64_t>(0, m.ahoraMs - desde) / 1000 : 0);
     }
+    d["capturas"] = capturas(d, m);
     return d;
 }
 
@@ -927,7 +976,7 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
         json* a = buscar(auspiciantes, texto(args, "id"));
         if (a == nullptr) return error(traducir("oficio", "No encontré ese auspiciante."));
         id = texto(*a, "id");
-        ponerAuspicio(*a, args.contains("puesto") ? cierto(args, "puesto") : numero(*a, "desdeMs") <= 0, m.ahoraMs);
+        ponerAuspicio(*a, args.contains("puesto") ? cierto(args, "puesto") : numero(*a, "desdeMs") <= 0, m);
     } else if (accion == "auspicio_escena") { // la escena que ve el público; vacía, ninguna. Solo cuenta lo que sale en vivo
         const std::string escena = m.transmiteDesdeMs > 0 ? texto(args, "escena") : std::string();
         const bool programa = !escena.empty() && cierto(d["pantalla"], "apoyo") && escena == texto(d["pantalla"], "escena");
@@ -935,17 +984,17 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
             const std::string suya = texto(a, "escena");
             if (!escena.empty() && (suya == escena || (programa && !texto(a, "logo").empty()))) {
                 if (numero(a, "desdeMs") <= 0) a["solo"] = true;
-                ponerAuspicio(a, true, m.ahoraMs);
+                ponerAuspicio(a, true, m);
             } else if (!suya.empty() || cierto(a, "solo")) {
-                cerrarAuspicio(a, m.ahoraMs);
+                cerrarAuspicio(a, m);
             } else {
-                sumarAuspicio(a, m.ahoraMs);
+                ponerAuspicio(a, numero(a, "desdeMs") > 0, m); // el que se marca a mano sigue como estaba
             }
         }
     } else if (accion == "auspicio_corte") { // terminó el vivo o se abre el programa: no queda ninguno contando
         for (json& a : auspiciantes) {
             if (cierto(args, "alAbrir") && numero(a, "desdeMs") > 0) a["desdeMs"] = m.ahoraMs; // el rato apagado no se vio
-            cerrarAuspicio(a, m.ahoraMs);
+            cerrarAuspicio(a, m);
         }
     } else if (accion == "auspicio_cero") {
         id = texto(args, "id");
@@ -954,6 +1003,7 @@ json aplicar(const json& datos, const std::string& accion, const json& pedido, c
             if (id.empty() || texto(a, "id") == id) {
                 a["veces"] = a["segundos"] = a["desdeMs"] = 0;
                 a["apariciones"] = json::array();
+                a["esteArchivo"] = "";
             }
     } else {
         return error(llenar(traducir("oficio", "No conozco la acción «%1»."), {accion}));

@@ -50,18 +50,22 @@ void McpService::registerRecintoTools() {
         t.title = ba::i18n::traducir("mcp", "Armar la grilla del recinto");
         t.category = "evento";
         t.clase = Clase::Escritura;
-        t.description = QT_TRANSLATE_NOOP("mcp", "Cambia la grilla: `filas` y `columnas`; `auto: true` acomoda todas las bancas del cuerpo en "
+        t.description = QT_TRANSLATE_NOOP("mcp", "Acomoda las bancas como en la sala: vale para la ventana, el tablero de la votacion y la pagina. "
+                        "`forma` las pone todas en una sala estandar: hemiciclo, herradura (en U), enfrentadas (dos bloques "
+                        "que se miran), filas (mirando a la presidencia) o mesa (todos alrededor); despues se retocan con "
+                        "`posicion`. O cambia la grilla: `filas` y `columnas`; `auto: true` acomoda todas las bancas del cuerpo en "
                         "orden (de adelante para atrás, de izquierda a derecha); `mover: {banca, fila, columna}` una "
                         "sola (fila -1 la saca); `bancas: [{banca, fila, columna}]` reemplaza la lista entera. Si algo "
                         "no cierra (fuera de la grilla, dos en un lugar), no cambia nada y dice por qué. "
                         "`distribucion`: cómo se dibuja (grilla, hemiciclo —cada fila un arco alrededor de la "
                         "presidencia— o lista). `presidencia: banca` la pone en la mesa de la presidencia, fuera de "
-                        "la grilla (\"\" la saca). En el hemiciclo, `posicion: {banca, x, y}` la ubica a mano (en "
+                        "la grilla (\"\" la saca). En el hemiciclo y en cualquier `forma`, `posicion: {banca, x, y}` la ubica a mano (en "
                         "anchos de banca desde el centro de la presidencia, y negativa hacia arriba; x null la vuelve "
                         "a su arco) y `posiciones_auto: true` las vuelve todas a su arco.");
         t.inputSchema = {{"type", "object"},
                          {"properties",
-                          {{"distribucion", {{"type", "string"}, {"enum", {"grilla", "hemiciclo", "lista"}}}},
+                          {{"forma", {{"type", "string"}, {"enum", {"hemiciclo", "herradura", "enfrentadas", "filas", "mesa"}}}},
+                           {"distribucion", {{"type", "string"}, {"enum", {"grilla", "hemiciclo", "lista"}}}},
                            {"filas", {{"type", "integer"}, {"minimum", 1}, {"maximum", 40}}},
                            {"columnas", {{"type", "integer"}, {"minimum", 1}, {"maximum", 60}}},
                            {"auto", {{"type", "boolean"}}},
@@ -76,7 +80,7 @@ void McpService::registerRecintoTools() {
                              {"properties",
                               {{"banca", {{"type", "string"}}}, {"x", {{"type", {"number", "null"}}}}, {"y", {{"type", {"number", "null"}}}}}}}},
                            {"posiciones_auto", {{"type", "boolean"}}}}}};
-        t.examples = {R"({"filas": 4, "columnas": 9, "auto": true})", R"({"mover": {"banca": "12", "fila": 0, "columna": 4}})",
+        t.examples = {R"({"forma": "herradura"})", R"({"filas": 4, "columnas": 9, "auto": true})", R"({"mover": {"banca": "12", "fila": 0, "columna": 4}})",
                       R"({"presidencia": "1"})", R"({"posicion": {"banca": "12", "x": -3.5, "y": -4}})"};
         t.run = [&vm](const json& a, Done done) {
             const std::string e = vm.cuerpo().cuerpo().setRecinto(a);

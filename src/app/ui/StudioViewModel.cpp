@@ -12,6 +12,7 @@
 #include "agent/FlujosTexto.hpp"
 #include "agent/Notificador.hpp"
 #include "agent/ServidorModeloLocal.hpp"
+#include "agent/SubtitulosCC.hpp"
 #include "agent/Traductor.hpp"
 #include "agent/Voz.hpp"
 #include "arranque/RuntimeMotor.hpp"
@@ -116,6 +117,7 @@
 #include "ui/SeccionesConfig.hpp"
 #include "ui/SettingsModel.hpp"
 #include "ui/TemaEventoViewModel.hpp"
+#include "ui/VivosViewModel.hpp"
 #include "i18n/I18nTexto.hpp"
 #if BA_CON_TOTEMS
 #include "ui/TotemsViewModel.hpp"
@@ -549,6 +551,13 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     evento_->webVm().setSala([this]() {
         nlohmann::json sala = nlohmann::json::object();
         sala["aire"] = {{"transmitiendo", aire_->streaming()}, {"grabando", aire_->recording()}};
+        // Cuánto después llega el video a quien lo mira en la página: ella le espera lo demás.
+        if (aire_->streaming()) {
+            int retardo = 0;
+            for (const nlohmann::json& d : emision_ ? emision_->saludActual() : nlohmann::json::array())
+                if (const auto r = d.find("retardo"); r != d.end() && r->is_object()) retardo = std::max(retardo, r->value("pedido_s", 0));
+            sala["aire"]["atrasoS"] = retardo + ba::ajustes::entero("stream.atrasoPlataformaS", 15);
+        }
         // Lo de la asamblea (oradores, orden del día, quórum, el cuerpo y el recinto).
         if (asamblea_) sala.update(asamblea_->paraLaWeb());
         if (nlohmann::json v = publico_->votacionParaLaWeb(); !v.is_null()) sala["votacion"] = std::move(v);
@@ -707,6 +716,15 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
             connect(&evento_->guionVm(), &GuionViewModel::guionChanged, t, idioma);
             idioma();
         }
+        // Con los subtítulos adentro del video, los vivos de YouTube los esperan.
+        {
+            const auto adentro = [this]() {
+                const QVariantMap e = asistente_->cc().estado();
+                cuentas_->vivos().setSubtitulosAdentro(e.value("activo").toBool() && e.value("metodo").toString() != "youtube_http");
+            };
+            connect(&asistente_->cc(), &agent::SubtitulosCC::cambio, this, adentro);
+            adentro();
+        }
         marca("asistente");
         // «Priorizar programa» por calor (F4-05; la superresolución la atiende Imagen y los
         // invitados, la sala): los modelos locales que no atienden se sueltan (el
@@ -855,7 +873,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     asamblea_->escribirDecisiones();
     oficio_->ponerExterno("expedientes", [this]() {
         nlohmann::json v = asamblea_->expedientesPublico();
-        v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString());
+        v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString(), uiValor("equipo.tema.colores").toString().toStdString());
         return v;
     });
     // La página cuenta la sesión en el momento (sin cambios en lo que se ve, no se reenvía).
@@ -1468,6 +1486,13 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     // Con retardo, lo que pasa ahora queda esos segundos más adelante en el video del vivo.
     if (m.transmiteDesdeMs != 0) {
         m.retardoMs = ba::ajustes::entero64("stream.retardoS", 0) * 1000;
+        // El de verdad es algo más largo que el pedido (se corta en un cuadro clave). Mientras se junta, vale el pedido.
+        if (m.retardoMs > 0)
+            for (const QVariant& x : emision_->saludSalidas())
+                if (const double s = x.toMap().value("retardo").toMap().value("s").toDouble(); s * 1000 > static_cast<double>(m.retardoMs)) {
+                    m.retardoMs = std::llround(s) * 1000;
+                    break;
+                }
         m.transmiteDesdeMs -= m.retardoMs;
     }
     m.escena = currentScene().toStdString();
