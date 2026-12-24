@@ -7,12 +7,14 @@ import "../../controls"
 Bloque {
     id: raiz
     property int columnas: 2
+    /// La lista de los que esperan, si la mesa no la muestra (MesaSesion junta integrantes e invitados).
+    property bool conEspera: !Studio.modulos.prendidos.asamblea
     readonly property var conf: Studio.conference
     readonly property int adentro: Math.max(0, conf.maxGuests - conf.slotsFree)
     dato: adentro > 0 ? String(adentro) : ""
 
     Repeater {
-        model: raiz.conf.waiting
+        model: raiz.conEspera ? raiz.conf.waiting : null
         delegate: RowLayout {
             required property string uid
             required property string name
