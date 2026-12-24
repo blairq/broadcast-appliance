@@ -60,6 +60,7 @@ void Cuidado::aplicar() {
                  argb(ajustes_.value("color", std::string())), "detalle", static_cast<gint>(numero(ajustes_, "detalle", 1, 1, 2)),
                  "confianza", numero(ajustes_, "confianza", 0.5, 0.1, 1), "sostener-ms",
                  static_cast<gint>(numero(ajustes_, "sostener_ms", 1500, 0, 10000)), "margen", numero(ajustes_, "margen", 0.35, 0, 2),
+                 "quienes", ajustes_.value("quienes", std::string("todos")).c_str(), "caras", ajustes_.value("caras", json::array()).dump().c_str(),
                  // Lo que no dice que no, tapa.
                  "tapar", static_cast<gboolean>(ajustes_.value("tapar", true)), nullptr);
 }
@@ -142,6 +143,7 @@ json Cuidado::foto() const {
     json j = ultimo_;
     if (pipeline_ == nullptr) j["estado"] = "caido", j["motivo"] = error_;
     if (j.value("motivo", std::string()) == "el detector no da abasto") j["motivo"] = traducir("motor", "la computadora no llega a mirar a tiempo");
+    if (j.value("aviso", std::string()) == "la computadora no llega a reconocer a tiempo") j["aviso"] = traducir("motor", "la computadora no llega a reconocer a tiempo");
     if (!j.contains("estado")) j["estado"] = "entero", j["motivo"] = traducir("motor", "está arrancando");
     j["tapar"] = ajustes_.value("tapar", true);
     j["productor"] = productor();

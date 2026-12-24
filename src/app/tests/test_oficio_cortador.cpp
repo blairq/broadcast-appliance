@@ -58,13 +58,14 @@ double segundos(const QString& ffmpeg, const QString& archivo) {
 }
 
 /// Una grabación de cuarenta minutos partida cada quince, como las del programa: del 20 al 32 cae en dos.
-void enTramos(const QString& ffmpeg) {
+/// `corrido`: cada tramo sigue con el reloj de la grabación entera en vez de empezar de cero.
+void enTramos(const QString& ffmpeg, bool corrido) {
     QTemporaryDir d;
     const QString carpeta = d.filePath("Los videos d'hoy"), primero = carpeta + "/ba-1791388471-00000.mkv", memoria = d.filePath("m.json");
     QDir().mkpath(carpeta);
     QProcess p;
     p.start(ffmpeg, {"-loglevel", "error", "-f", "lavfi", "-i", "color=size=64x36:rate=5", "-f", "lavfi", "-i", "anullsrc=r=8000", "-t", "2400", "-g", "10",
-                     "-preset", "ultrafast", "-f", "segment", "-segment_time", "900", "-reset_timestamps", "1", carpeta + "/ba-1791388471-%05d.mkv"});
+                     "-preset", "ultrafast", "-f", "segment", "-segment_time", "900", "-reset_timestamps", corrido ? "0" : "1", carpeta + "/ba-1791388471-%05d.mkv"});
     CHECK(p.waitForFinished(120000) && p.exitCode() == 0, "la grabación de prueba");
     CHECK(tramosDe(primero).size() == 3 && tramosDe(carpeta + "/ba-1791388471-00002.mkv") == tramosDe(primero), "los tres, nombre el que nombre");
     Cortador c(ffmpeg, nullptr, memoria);
@@ -174,7 +175,7 @@ int main(int argc, char** argv) {
     argumentos();
     errores();
     fotos(argc > 1 ? argv[1] : "");
-    if (argc > 1) deVerdad(argv[1]), enTramos(argv[1]);
+    if (argc > 1) deVerdad(argv[1]), enTramos(argv[1], false), enTramos(argv[1], true);
     std::printf(g_fallas == 0 ? "todo bien\n" : "%d fallas\n", g_fallas);
     return g_fallas == 0 ? 0 : 1;
 }

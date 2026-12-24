@@ -21,6 +21,7 @@
 #include <QRegularExpression>
 
 #include <algorithm>
+#include <optional>
 #include <fstream>
 
 namespace ba::app::control {
@@ -275,6 +276,31 @@ bool ControlWeb::puede(const json& aparato, const mcp::Tool& tool, const json& a
     return std::any_of(acciones.begin(), acciones.end(), [&](const json& x) { return x == pedida; });
 }
 
+json ControlWeb::soloEso(const json& j, const std::vector<std::string>& rutas) {
+    if (std::any_of(rutas.begin(), rutas.end(), [](const std::string& r) { return r.empty(); })) return j;
+    const auto adentro = [&](const std::string& clave) {
+        std::vector<std::string> v;
+        for (const std::string& r : rutas) {
+            const std::size_t p = r.find('.');
+            const std::string uno = r.substr(0, p);
+            if (uno == "*" || uno == clave) v.push_back(p == std::string::npos ? std::string() : r.substr(p + 1));
+        }
+        return v;
+    };
+    if (j.is_array()) {
+        json out = json::array();
+        const auto resto = adentro("*");
+        if (!resto.empty())
+            for (const json& x : j) out.push_back(soloEso(x, resto));
+        return out;
+    }
+    if (!j.is_object()) return nullptr;
+    json out = json::object();
+    for (const auto& [k, v] : j.items())
+        if (const auto resto = adentro(k); !resto.empty()) out[k] = soloEso(v, resto);
+    return out;
+}
+
 json ControlWeb::permisosDePagina(const fs::path& archivo) {
     std::string texto;
     if (!ba::persist::leerArchivo(archivo, texto)) return nullptr;
@@ -284,12 +310,16 @@ json ControlWeb::permisosDePagina(const fs::path& archivo) {
     bool bien = solo.is_object() && !solo.empty();
     for (const auto& [h, acciones] : solo.items())
         bien = bien && (acciones == true || (acciones.is_array() && std::all_of(acciones.begin(), acciones.end(), [](const json& x) { return x.is_string(); })));
+    const json recibe = p.value("recibe", json::object());
+    bien = bien && recibe.is_object();
+    for (const auto& [h, rutas] : recibe.items())
+        bien = bien && rutas.is_array() && std::all_of(rutas.begin(), rutas.end(), [](const json& x) { return x.is_string() && x != ""; });
     if (!bien) return {{"error", traducir("control-web", "Esta página no dice bien qué puede hacer el teléfono: no se empareja.")}};
     const json dice = p.value("dice", json::object());
     std::string lee; // en el idioma de la persona; si no está, el primero que haya
     for (const std::string& i : {ba::i18n::idiomaDelOperador(), std::string("en"), std::string("es")})
         if (lee.empty()) lee = textoDe(dice, i.c_str());
-    return {{"solo", solo}, {"dice", lee},
+    return {{"solo", solo}, {"recibe", recibe}, {"dice", lee},
             {"vence", textoDe(p, "vence")}};
 }
 
@@ -415,6 +445,7 @@ json ControlWeb::resolverSolicitud(const std::string& sol, bool aprobar, const j
                                   {"ultimo_uso_ms", ahoraMs()}});
     if (pagina.is_object()) {
         datos_["aparatos"].back()["solo"] = pagina.value("solo", json::object());
+        datos_["aparatos"].back()["recibe"] = pagina.value("recibe", json::object());
         datos_["aparatos"].back()["vence"] = textoDe(pagina, "vence");
     }
     guardar();
@@ -441,6 +472,7 @@ std::string ControlWeb::setPerfil(const std::string& aparato, const json& catego
     (*a)["perfil"] = p;
     if (humano && p != antes) { // una persona le dio otra cosa: ya no es solo el de su página
         a->erase("solo");
+        a->erase("recibe");
         a->erase("vence");
     }
     guardar();
@@ -730,12 +762,15 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
     mcp::CallContext ctx{"control-web:" + c.aparato, "", "control-web:" + c.aparato, true, {}};
     ctx.salida = salidaDe(c.aparato); // la que maneja el aparato (PLAN-SALIDAS)
     QPointer<ControlWeb> yo(this);
+    std::optional<std::vector<std::string>> recibe; // lo único que su página declaró que necesita de esta herramienta
+    if (const json r = a->value("recibe", json::object()); r.contains(h)) recibe = r[h].get<std::vector<std::string>>();
     core_->callTool({{"name", h}, {"arguments", args}},
-                    [yo, cid, id, h](json r) {
+                    [yo, cid, id, h, recibe](json r) {
                         if (!yo || !yo->conns_.count(cid)) return; // se fue mientras tanto
                         const bool ok = !r.value("isError", false);
-                        const json d = datosDe(r.contains("structuredContent") ? r["structuredContent"] : json(),
-                                               r.value("content", json::array()));
+                        json d = datosDe(r.contains("structuredContent") ? r["structuredContent"] : json(),
+                                         r.value("content", json::array()));
+                        if (ok && recibe && d.is_structured()) d = soloEso(d, *recibe); // un «Cambiado.» suelto pasa
                         json m{{"type", "resultado"}, {"id", id}, {"ok", ok}};
                         m[ok ? "datos" : "error"] = d;
                         yo->mandar(cid, m);

@@ -156,6 +156,22 @@ int main(int argc, char** argv) {
     od.siguiente();
     CHECK(od.publicos(true)[1]["estado"] == "sin_decir" && od.anexoActa(json::array()).find("Legajo | en sesión reservada |") != std::string::npos,
           "no queda como tratado, ni con su hora");
+    // El que se empezó a la vista y siguió en reserva: queda el rato público, para su video, y nada más.
+    od.cargar("1. Primero\n2. Legajo\n3. Tercero", &n);
+    od.punto(1, "en_tratamiento", "");
+    esperar(20);
+    od.reservar(true);
+    esperar(20);
+    od.punto(2, "en_tratamiento", "");
+    od.reservar(false);
+    od.siguiente();
+    {
+        const json s = od.sinReservados(), crudo = od.puntos();
+        CHECK(s[0]["veces"].size() == 1 && s[0]["inicio_ms"] == crudo[0]["veces"][0]["desde"] && s[0]["fin_ms"] == crudo[0]["veces"][0]["hasta"] &&
+                  crudo[0]["veces"].size() == 2 && s[0]["fin_ms"] <= crudo[0]["veces"][1]["desde"],
+              "quedan sus ratos públicos, hasta que se pasó a reserva");
+        CHECK(!s[1].contains("veces") && !s[1].contains("inicio_ms"), "del tratado entero en reserva, ninguna hora");
+    }
     // Al levantar, nada sigue en tratamiento; al reabrir, vuelve; y si no se votó, pasa a la próxima.
     od.cargar("1. Uno\n2. Dos", &n);
     od.punto(1, "en_tratamiento", "");

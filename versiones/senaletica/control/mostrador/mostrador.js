@@ -11,7 +11,7 @@
   const guardar = (k, v) => { try { localStorage.setItem("mostrador-" + k, v); } catch (_) { /* privado */ } };
 
   let datos = null;                  // la vista de la cartelera, con lo privado
-  let lugar = { huso: "", ahora: 0 }; // lo del evento: el huso y la diferencia con el reloj del local
+  let lugar = { huso: "", ahora: 0, listo: false }; // lo del evento: el huso y la diferencia con el reloj del local
   let solapa = guardado("solapa") || "precios", puesto = guardado("puesto"), busca = "", firma = "";
   const ahora = () => Date.now() + lugar.ahora;
 
@@ -25,39 +25,41 @@
   }
   /// Hace algo y muestra qué pasó. Devuelve "" o el error.
   async function hacer(accion, args, hecho) {
+    const antes = datos ? datos.privado.volverMs : 0;
     try {
       const r = await BA.control.llamar("oficio", { accion, datos: args || {} });
       if (r && r.error) return r.error;
       if (navigator.vibrate) navigator.vibrate(20);
       poner(await BA.control.llamar("oficio", { accion: "ver" }));
       const texto = typeof hecho === "function" ? hecho() : hecho;
-      if (texto) avisar(texto, !accion.startsWith("turno"));
+      if (texto) avisar(texto, datos.privado.volverMs > antes); // si no cambió nada, no hay qué deshacer
       return "";
     } catch (e) { return e.message; }
   }
   /// Lo mismo, para un botón suelto: el error va al aviso.
   const tocar = async (accion, args, hecho) => { const e = await hacer(accion, args, hecho); if (e) BA.control.avisar(e, true); };
 
-  let reloj = 0;
+  let reloj = 0, deshaceEse = {};
   function avisar(texto, seDeshace) {
     const h = $("hecho");
     h.firstElementChild.textContent = texto;
     h.lastElementChild.hidden = !seDeshace;
+    if (seDeshace) deshaceEse = { ms: datos.privado.volverMs, que: datos.privado.volver };
     h.hidden = false;
     clearTimeout(reloj);
     reloj = setTimeout(() => { h.hidden = true; }, DESHACER_MS);
   }
   $("hecho").lastElementChild.addEventListener("click", () => {
     $("hecho").hidden = true;
-    tocar("volver").then(() => BA.control.avisar(t("Quedó como estaba")));
+    hacer("volver", deshaceEse).then((e) => BA.control.avisar(e || t("Quedó como estaba"), !!e));
   });
   /// Lo último que se cambió, con su nombre: sigue ahí cuando el cartel de arriba ya se fue. Los turnos no entran.
-  const deshacer = () => (datos.privado.volver ? [boton(llenar(t("Deshacer: %1"), datos.privado.volver), () => tocar("volver").then(() => BA.control.avisar(t("Quedó como estaba"))), "mas")] : []);
+  const deshacer = () => (datos.privado.volver ? [boton(llenar(t("Deshacer: %1"), datos.privado.volver), () => hacer("volver").then((e) => BA.control.avisar(e || t("Quedó como estaba"), !!e)), "mas")] : []);
 
   async function delLugar() {
     try {
       const e = await (await fetch("/api/v1/evento", { cache: "no-store" })).json();
-      lugar = { huso: e.huso || "", ahora: e.ahoraMs ? e.ahoraMs - Date.now() : 0 };
+      lugar = { huso: e.huso || "", ahora: e.ahoraMs ? e.ahoraMs - Date.now() : 0, listo: true };
       if (e.nombre) $("lugar").textContent = e.nombre;
       if (e.tema) document.body.dataset.local = e.tema;
       const m = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(Object.assign(document.createElement("meta"), { name: "theme-color" }));
@@ -456,7 +458,7 @@
     // Solo lo que andaba y dejó de andar: una tele que falta poner no es una alarma.
     const caidas = datos.pantallas.filter(mal).map((p) => p.nombre), pl = datos.privado.planilla;
     const dice = [caidas.length ? llenar(t("No contesta: %1"), caidas.join(", ")) : "", pl && pl.avisar ? llenar(t("%1: no se puede leer la planilla de precios desde: %2"), $("lugar").textContent, cuando(pl.desdeMs)) : ""].filter(Boolean).join(". ");
-    $("alerta").hidden = !dice;
+    $("alerta").hidden = !dice || !lugar.listo; // con el nombre y la hora del local
     if ($("alerta").textContent !== dice) $("alerta").textContent = dice;
     if (solapa === "locales" && !hayLocales()) solapa = "precios";
     // Solo si cambió algo: rehacer la página en cada pregunta le saca el dedo a quien está tocando.

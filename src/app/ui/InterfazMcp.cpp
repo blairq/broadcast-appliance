@@ -107,7 +107,9 @@ nlohmann::json InterfazMcp::oficioVer(bool conAcciones) const {
     if (conAcciones) r["acciones"] = o.acciones();
     return r;
 }
-std::string InterfazMcp::oficioHacer(const std::string& accion, const nlohmann::json& datos) { return studio_.oficio().aplicar(accion, datos, true); }
+std::string InterfazMcp::oficioHacer(const std::string& accion, const nlohmann::json& datos, bool porTelefono) {
+    return studio_.oficio().aplicar(accion, datos, true, porTelefono);
+}
 asamblea::OrdenDelDia& InterfazMcp::ordenDelDia() { return studio_.ordenDelDia(); }
 QObject* InterfazMcp::pantallas() const { return studio_.pantallas(); }
 PdfEscena* InterfazMcp::pdfEscena() const { return studio_.pdfEscena(); }

@@ -335,6 +335,7 @@ void poderes_y_pesos() {
     CHECK(v.actualizarHabilitados(a.habilitados, 10, a.podianPeso, 4, Votacion::pesoDe(43.3)), "se actualiza abierta");
     CHECK(std::string(Votacion::codigoDeMotivo(v.votar("tel-beto", "BETO22", 0))) == "representado",
           "por Beto ya se votó: no vota dos veces");
+    CHECK(v.conoce("BETO22") && !v.conoce("NADIE2") && !v.conoce(""), "su código es de alguien: no cuenta como un intento de adivinar");
     CHECK(v.votar("tel-elsa", "ELSA22", 0).empty(), "la que llegó tarde vota");
     CHECK(!v.votar("tel-dino", "DINO22", 0).empty(), "el que se fue sin votar, no");
     CHECK(v.estado()["votaron"] == 4 && v.estado()["faltanVotar"].empty(), "cuatro votos, no falta nadie");
@@ -390,7 +391,7 @@ void secreta_de_verdad() {
     misma.setClaveCodigos("clave-de-prueba");
     misma.restaurar(json::parse(f.dump()));
     misma.cerrar(3000);
-    CHECK(votosDe(misma.estado()["resultado"], "En contra") == 1 && misma.estado()["alcanza"]["peso"]["primeros"] == json::array({"En contra"}),
+    CHECK(votosDe(misma.estado()["resultado"], "En contra") == 1 && misma.estado()["decision"]["veredicto"] == "rechazado",
           "con la clave vuelve entero, y con su peso decide");
     CHECK(!misma.estado()["resultado"][1].contains("peso") && misma.historial() == json::array({misma.estado()}), "el peso no se guarda ni se entrega");
     // Los coeficientes los conocen todos: «en contra, 30» sería decir «fue Dino».
@@ -412,6 +413,23 @@ void secreta_de_verdad() {
     CHECK(r["peso"] == 30 && !r.contains("votos") && con.estado()["repartoReservado"] == true, "cada una se elige aparte");
     CHECK(!con.estadoPublico("", "")["resultado"][1].contains("votos"), "tampoco en la pantalla");
 
+    // Con el mismo veredicto, el registro y su huella son los mismos se haya votado como se haya votado; y la
+    // foto mide lo mismo antes y después de cada voto.
+    std::set<std::string> huellas, largos;
+    for (int ana = 0; ana < 3; ++ana)
+        for (int dino = 0; dino < 3; ++dino) {
+            Votacion::Apertura b = consorcio(true);
+            b.regla["reservarPocos"] = true, b.regla["mayoria"] = "unanimidad_miembros";
+            Votacion u;
+            u.setClaveCodigos("clave-de-prueba");
+            u.abrir(b);
+            const auto medir = [&]() { largos.insert(std::to_string(u.foto()["recuento"]["cifrado"].get<std::string>().size())); };
+            medir(), u.votar("tel-ana", "ANA222", ana), medir(), u.votar("tel-dino", "DINO22", dino), medir();
+            u.cerrar(7000);
+            huellas.insert(u.estado()["huella"].get<std::string>());
+        }
+    CHECK(huellas.size() == 1 && largos.size() == 1, "ni la huella ni el largo del archivo dicen qué se votó");
+
     // Una elección: el blanco no gana, y «todos los miembros» puede ser más que los que podían votar.
     a = consorcio(true);
     a.opciones = {"Inés", "Tomás", "En blanco"};
@@ -420,7 +438,8 @@ void secreta_de_verdad() {
     con.votar("tel-ana", "ANA222", 2);
     con.votar("tel-dino", "DINO22", 1);
     con.cerrar(6000);
-    CHECK(con.estado()["alcanza"]["votos"]["primeros"] == json::array({"Tomás"}), "gana el más votado, no el blanco");
+    const json gano{{"primeros", json::array({"Tomás"})}};
+    CHECK(con.estado()["decision"] == gano, "gana el más votado, no el blanco");
 }
 
 // --- 12) La prueba ------------------------------------------------------------------

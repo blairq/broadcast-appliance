@@ -24,6 +24,7 @@ Bloque {
     readonly property int quedan: actual ? Math.round((actual.terminaMs - Reloj.ahora) / 1000) : 0
     readonly property string aviso: raiz.fila ? (p.avisos || {})[raiz.fila.sala] || "" : ""
     property bool escribiendo: false
+    onEscribiendoChanged: if (!escribiendo && ventana && ventana.volverAlPasador) ventana.volverAlPasador()
     readonly property bool preguntando: !!actual && actual.preguntasMs > 0 && Reloj.ahora >= actual.preguntasMs
     dato: fila && fila.atrasoMin > 0 ? qsTr("%n min tarde", "", fila.atrasoMin) : ""
 
@@ -182,7 +183,7 @@ Bloque {
                 visible: !!raiz.actual && raiz.escribiendo
                 Layout.fillWidth: true
                 spacing: 6
-                function mandar(texto) { raiz.hacer("avisar", { sala: raiz.fila.sala, texto: texto }); raiz.escribiendo = false; propio.text = "" }
+                function mandar(texto) { raiz.hacer("avisar", { sala: raiz.fila.sala, texto: texto }); propio.text = ""; raiz.escribiendo = false }
                 id: mensajes
                 Flow {
                     Layout.fillWidth: true

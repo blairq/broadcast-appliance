@@ -48,10 +48,11 @@ Flickable {
     /// {id, titulo, que, falla, mano: se tilda | bien: lo dice el programa, dato, enVivo: recién cuando se
     /// transmite, boton y hace: lo que se puede resolver acá mismo}
     readonly property var puntos: [
-        { id: "camaras", titulo: qsTr("Las cámaras se ven"), bien: Studio.sinSenal.length === 0,
-          dato: Studio.sinSenal.length > 0 ? qsTr("Sin imagen: %1").arg(Studio.sinSenal.join(", ")) : "",
+        { id: "camaras", titulo: qsTr("Las cámaras se ven"), bien: Studio.sinSenal.length === 0 && cancion.tapado !== true,
+          dato: cancion.tapado === true ? qsTr("La imagen quedó tapada de antes") : Studio.sinSenal.length > 0 ? qsTr("Sin imagen: %1").arg(Studio.sinSenal.join(", ")) : "",
           que: qsTr("Tocá cada escena de «Escenas» y mirá que la imagen sea la que dice."),
-          falla: qsTr("Fijate que la cámara esté prendida y con el cable puesto en las dos puntas. Si no vuelve, seguí con la otra.") },
+          falla: qsTr("Fijate que la cámara esté prendida y con el cable puesto en las dos puntas. Si no vuelve, seguí con la otra."),
+          boton: cancion.tapado === true ? qsTr("Volver a mostrar") : "", hace: () => Studio.oficio.hacer("tapar", { si: false, sinDeshacer: true }) },
         { id: "sonido", titulo: qsTr("Entra sonido"), bien: seOyo === hoy,
           dato: seOyo === hoy ? "" : qsTr("Todavía no se oyó nada"),
           que: qsTr("Pedile a quien preside que diga una frase en el micrófono, y al coro que cante un pedazo."),

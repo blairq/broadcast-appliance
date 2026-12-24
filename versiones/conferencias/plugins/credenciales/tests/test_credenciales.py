@@ -164,3 +164,19 @@ def test_solo_las_que_se_piden_y_nunca_sin_evento(plugin):
 
 def test_el_orden_no_mira_los_acentos():
     assert [p["nombre"] for p in papeles.ordenadas(gente("Zoe", "Álvaro", "ana", " "))] == ["Álvaro", "ana", "Zoe"]
+
+
+@pytest.mark.parametrize("hoja", ["a4", "carta"])
+def test_con_todo_largo_el_certificado_no_pisa_la_firma(hoja, monkeypatch, tmp_path):
+    """Nombre y evento de dos renglones, con el renglón de horas y logos: queda lugar para firmar."""
+    monkeypatch.setattr(papeles, "en_fila", lambda *a: None)
+    lineas, textos = [], []
+    monkeypatch.setattr(papeles.Pdf, "linea", lambda self, x, y, *a: lineas.append(y))
+    monkeypatch.setattr(papeles.Pdf, "texto", lambda self, x, y, texto, *a, **k: textos.append((texto, y)))
+    alto, ancho = papeles.HOJAS[hoja]
+    papeles.hoja_certificado(papeles.Pdf(tmp_path / "x.pdf", ancho, alto, papeles.letras()),
+                             {"nombre": "María de los Ángeles Fernández Etcheverry de la Fuente y Montenegro", "papel": "orador"},
+                             {**DATOS, "evento": "XXIII Congreso Latinoamericano de Movilidad, Transporte y Ciudades Sostenibles 2027",
+                              "fecha": "14 de mayo de 2027 y 16 de mayo de 2027", "detalle": "16 horas, a distancia", "firma": "Marta Ruiz", "apoyo": ["un logo"]})
+    detalle = next(y for t, y in textos if t.startswith("16 horas"))
+    assert lineas[0] - detalle >= 12
