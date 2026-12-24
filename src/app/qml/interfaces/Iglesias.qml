@@ -34,7 +34,7 @@ Guiada {
     })
     // El vivo de todas las semanas se arma solo si la persona lo dejó dicho en «El vivo».
     VivoSemanal { id: semanal; solo: true }
-    CelebracionEnCurso { }
+    CelebracionEnCurso { id: enCurso }
     function cambioElVivo() { semanal.leer() }
     transmision: ({
         plataformas: ["youtube", "facebook"], privacidad: "unlisted",
@@ -57,6 +57,7 @@ Guiada {
     }
     trabajo: ({
         izquierda: ["EnLasCasas", "Proyector", "Sonido"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],
+        escenas: { nunca: enCurso.deSala },
         titulos: { EnLasCasas: qsTr("En las casas"), Proyector: qsTr("El proyector"), Sonido: qsTr("Sonido"), Letras: qsTr("Letras y lecturas") },
         empezar: qsTr("Empezar la celebración"), seguir: qsTr("Siguiente"), principal: pasarLetras,
         teclas: ["Space", "Right", "PgDown"], // la letra se pasa con un pasador
