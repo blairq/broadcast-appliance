@@ -51,6 +51,8 @@ struct Momento {
     std::string hora;                  ///< «HH:mm»
     int diaSemana = 0;                 ///< 1 = lunes … 7 = domingo
     unsigned azar = 0;                 ///< para sortear
+    /// La acción viene del asistente o de un teléfono, y no de la ventana: hay cosas que decide una persona.
+    bool deAfuera = false;
     /// La medianoche de un día «YYYY-MM-DD» en el huso del evento, en ms de época. Puede faltar.
     std::function<std::int64_t(const std::string& dia)> medianoche;
     std::string tema;       ///< el tema elegido para la interfaz de esta versión, o ""
@@ -70,6 +72,10 @@ struct Oficio {
     const char* compartido;
     /// Un texto para llevar: {nombre: «minuta.txt», texto}; null si no hay nada que guardar.
     json (*archivo)(const json& d, const std::string& cual, const Momento& m) = nullptr;
+    /// La vista entera para el asistente y los teléfonos, sin lo que solo se ve en la ventana. Sin esto, va igual.
+    json (*paraAfuera)(json vista) = nullptr;
+    /// Por qué «deshacer» no puede volver de `ahora` a `antes`; "" si puede. Sin esto, siempre puede.
+    std::string (*noVuelve)(const json& ahora, const json& antes, const Momento& m) = nullptr;
 };
 
 const std::vector<Oficio>& oficios();
@@ -92,13 +98,14 @@ class Mesa {
     /// última acción que cambió algo. Con `sinDeshacer` en los datos, no cuenta para deshacer (lo que
     /// la ventana hace sola).
     std::string hacer(const std::string& accion, const json& a, const Momento& m);
-    bool puedeDeshacer() const { return !antes_.empty(); }
+    bool puedeDeshacer(const Momento& m) const { return !antes_.empty() && noVuelve(m).empty(); }
     json vista(const Momento& m) const;
     /// Escribe en `carpeta` el texto `cual` del tipo (`Oficio::archivo`). Su ruta, o vacía si no hay.
     std::filesystem::path guardarArchivo(const std::filesystem::path& carpeta, const std::string& cual,
                                          const Momento& m) const;
 
    private:
+    std::string noVuelve(const Momento& m) const { return o_->noVuelve != nullptr ? o_->noVuelve(d_, antes_.back(), m) : std::string(); }
     const Oficio* o_;
     json d_;
     std::vector<json> antes_;

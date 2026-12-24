@@ -14,7 +14,7 @@
   }
   function renglon(i) {
     const p = C.precio(i, BAEvento.ahora()), no = C.agotado(i, BAEvento.ahora());
-    return h("li" + (no ? ".agotado" : ""),
+    return h("li" + (no ? ".agotado" : "") + (i.destacado ? ".destacado" : ""),
       h("div", h("b", i.nombre), i.detalle && h("small", i.detalle)),
       h("div.valor", no ? t("Agotado") : [p.antes && h("s", p.antes), p.precio]));
   }

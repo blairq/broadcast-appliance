@@ -2,7 +2,7 @@
   "id": "videos-por-parte",
   "nombre": "Un video por parte",
   "versiones": ["gobierno", "deportes"],
-  "descripcion": "Separa la grabación en un video por tema: un expediente, una charla, un partido, una materia. No vuelve a codificar (tarda lo que tarda copiar) y no toca la grabación original. Si no se le dicen las partes, usa el orden del día. En una sesión deja afuera los cuartos intermedios y las sesiones reservadas, con un resguardo a cada lado; si no puede saber dónde están en el archivo, no corta. Controles: «cortar» {partes: [{titulo, expediente, desde_ms, hasta_ms}], carpeta, idioma}, «estado» y «cancelar».",
+  "descripcion": "Separa la grabación en un video por tema: un expediente, una charla, un partido, una materia. No vuelve a codificar (tarda lo que tarda copiar) y no toca la grabación original. Si no se le dicen las partes, usa el orden del día. En una sesión deja afuera los cuartos intermedios y las sesiones reservadas, con un resguardo a cada lado; si no puede saber dónde están en el archivo, no corta. Controles: «cortar» {partes: [{titulo, expediente, desde_ms, hasta_ms}], carpeta, idioma, antes_s, despues_s}, «estado» y «cancelar».",
   "version": "1.0",
   "categoria": "automatizacion",
   "principal": "plugin.py",

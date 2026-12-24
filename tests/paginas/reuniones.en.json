@@ -118,11 +118,13 @@
      "hecha": false
     }
    ],
+   "entrada": "#room=sala1&pin=482913",
+   "notas": [{ "id": "n1", "texto": "Next time we meet at the Rosario office" }],
+   "anteriores": [{ "titulo": "Monday operations", "dia": "@hoy-7", "decisiones": ["We change warehouse in March"], "abiertos": ["Who covers Saturdays"] }],
    "abiertos": [
     {
      "id": "o1",
-     "texto": "Whether to hire someone for the warehouse"
-    }
+     "texto": "Whether to hire someone for the warehouse", "quien": "Martín" }
    ]
   }
  }

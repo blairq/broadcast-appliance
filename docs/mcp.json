@@ -4007,7 +4007,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpRecintoTools.cpp",
-        "linea": 154
+        "linea": 158
       },
       "roles": [
         "asistente"
@@ -8853,7 +8853,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpRecintoTools.cpp",
-        "linea": 107
+        "linea": 111
       },
       "roles": [
         "asistente"
@@ -9796,7 +9796,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpRecintoTools.cpp",
-        "linea": 90
+        "linea": 94
       },
       "roles": [
         "asistente"
@@ -16978,10 +16978,20 @@
       "nombre": "recinto_editar",
       "titulo": "Armar la grilla del recinto",
       "categoria": "evento",
-      "descripcion": "Cambia la grilla: `filas` y `columnas`; `auto: true` acomoda todas las bancas del cuerpo en orden (de adelante para atrás, de izquierda a derecha); `mover: {banca, fila, columna}` una sola (fila -1 la saca); `bancas: [{banca, fila, columna}]` reemplaza la lista entera. Si algo no cierra (fuera de la grilla, dos en un lugar), no cambia nada y dice por qué. `distribucion`: cómo se dibuja (grilla, hemiciclo —cada fila un arco alrededor de la presidencia— o lista). `presidencia: banca` la pone en la mesa de la presidencia, fuera de la grilla (\"\" la saca). En el hemiciclo, `posicion: {banca, x, y}` la ubica a mano (en anchos de banca desde el centro de la presidencia, y negativa hacia arriba; x null la vuelve a su arco) y `posiciones_auto: true` las vuelve todas a su arco.",
+      "descripcion": "Acomoda las bancas como en la sala: vale para la ventana, el tablero de la votacion y la pagina. `forma` las pone todas en una sala estandar: hemiciclo, herradura (en U), enfrentadas (dos bloques que se miran), filas (mirando a la presidencia) o mesa (todos alrededor); despues se retocan con `posicion`. O cambia la grilla: `filas` y `columnas`; `auto: true` acomoda todas las bancas del cuerpo en orden (de adelante para atrás, de izquierda a derecha); `mover: {banca, fila, columna}` una sola (fila -1 la saca); `bancas: [{banca, fila, columna}]` reemplaza la lista entera. Si algo no cierra (fuera de la grilla, dos en un lugar), no cambia nada y dice por qué. `distribucion`: cómo se dibuja (grilla, hemiciclo —cada fila un arco alrededor de la presidencia— o lista). `presidencia: banca` la pone en la mesa de la presidencia, fuera de la grilla (\"\" la saca). En el hemiciclo y en cualquier `forma`, `posicion: {banca, x, y}` la ubica a mano (en anchos de banca desde el centro de la presidencia, y negativa hacia arriba; x null la vuelve a su arco) y `posiciones_auto: true` las vuelve todas a su arco.",
       "esquema": {
         "type": "object",
         "properties": {
+          "forma": {
+            "type": "string",
+            "enum": [
+              "hemiciclo",
+              "herradura",
+              "enfrentadas",
+              "filas",
+              "mesa"
+            ]
+          },
           "distribucion": {
             "type": "string",
             "enum": [
@@ -23220,7 +23230,7 @@
       "nombre": "cuerpo_votacion",
       "titulo": "La votación del cuerpo",
       "categoria": "oradores",
-      "descripcion": "La votacion de los integrantes, la que vale: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano o secreta}, cuando la presidencia la puso a votacion), `votar` ({integrante, voto}), `contar` ({afirmativos, negativos, abstenciones, no_participan}, a mano o secreta), `proclamar` (carga el resultado oficial; no deja si falta un voto o la cuenta no da los presentes; con `desempate` si empato) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.",
+      "descripcion": "La votacion de los integrantes, la que vale: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano o secreta}, cuando la presidencia la puso a votacion; una mocion va SIN `punto`, aunque haya uno en tratamiento), `votar` ({integrante, voto}), `contar` ({afirmativos, negativos, abstenciones, no_participan}, a mano o secreta), `proclamar` (carga el resultado oficial; no deja si falta un voto o la cuenta no da los presentes; con `desempate` si empato, y con `motivo` si se perdio el quorum) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.",
       "esquema": {
         "type": "object",
         "required": [
@@ -23306,7 +23316,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 624
+        "linea": 649
       },
       "roles": [
         "asistente",
@@ -23621,7 +23631,7 @@
       "nombre": "orden_del_dia_cargar",
       "titulo": "Cargar el orden del día",
       "categoria": "oradores",
-      "descripcion": "Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», «2) Titulo») o CSV («n;expediente;titulo;autor;comision;mayoria;resumen», de titulo en adelante son opcionales). Reemplaza los que habia (el uso de la palabra sigue). Con `limpiar`: true empieza una sesion nueva (borra puntos y tiempos).",
+      "descripcion": "Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», «2) Titulo») o CSV («n;expediente;titulo;autor;comision;mayoria;resumen», de titulo en adelante son opcionales). Reemplaza los que habia (el uso de la palabra sigue). Con `limpiar`: true borra antes los puntos y los tiempos. Si la sesion anterior esta levantada no carga nada y lo dice: primero el acta y publicar lo decidido; despues, si lo ordenan, `otra_sesion`: true (borra su asistencia y sus votaciones).",
       "esquema": {
         "type": "object",
         "properties": {
@@ -23629,6 +23639,9 @@
             "type": "string"
           },
           "limpiar": {
+            "type": "boolean"
+          },
+          "otra_sesion": {
             "type": "boolean"
           }
         }
@@ -23656,7 +23669,7 @@
       "nombre": "orden_del_dia_punto",
       "titulo": "Cambiar el estado de un punto",
       "categoria": "oradores",
-      "descripcion": "El punto `n` pasa a `estado` (en_tratamiento: cierra el anterior, pone «Punto N: …» en {punto} para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento. Con `datos` cambia titulo, expediente, autor, comision, mayoria o resumen; sin `n`, agrega un punto al final (entra sobre tablas).",
+      "descripcion": "El punto `n` pasa a `estado` (en_tratamiento: cierra el anterior, pone «Punto N: …» en {punto} para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento. Con `datos` cambia titulo, expediente, autor, comision, mayoria o resumen; sin `n`, agrega un punto al final (entra sobre tablas; agregado en reserva, no se publica). `revelar`: true dice en publico como quedo un punto tratado en reserva: SOLO con la orden expresa de la Secretaria para ese punto.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -23701,6 +23714,9 @@
           "resultado": {
             "type": "string"
           },
+          "revelar": {
+            "type": "boolean"
+          },
           "siguiente": {
             "type": "boolean"
           }
@@ -23717,7 +23733,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 545
+        "linea": 554
       },
       "roles": [
         "asistente",
@@ -23729,7 +23745,7 @@
       "nombre": "orden_del_dia_ver",
       "titulo": "Orden del día",
       "categoria": "oradores",
-      "descripcion": "Los puntos con su estado (pendiente, en_tratamiento, tratado, votado, comision, retirado), cuando se trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si se esta grabando, los capitulos por punto para pegar en YouTube.",
+      "descripcion": "Los puntos con su estado (pendiente, en_tratamiento, tratado, votado, comision, retirado), cuando se trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si se esta grabando, los capitulos por punto para pegar en YouTube. De lo tratado en sesion reservada solo dice que fue en reserva.",
       "esquema": {
         "type": "object",
         "properties": {}
@@ -23745,7 +23761,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 527
+        "linea": 535
       },
       "roles": [
         "asistente",
@@ -24050,7 +24066,7 @@
       "nombre": "sesion_accion",
       "titulo": "Abrir, pausar o levantar la sesión",
       "categoria": "oradores",
-      "descripcion": "Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas; `minutos` pone la hora de vuelta), `reservar` (ademas frena grabaciones y transcripcion; pide `motivo`), `reanudar` (vuelve a salir al aire), `levantar`, `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de sesion_ver) en su banca.",
+      "descripcion": "Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas y pausa la transcripcion; `minutos` pone la hora de vuelta; repetido, la cambia), `reservar` (ademas frena las grabaciones: hacelo en el acto aunque falte el `motivo`, que se agrega con `motivo_reserva`), `reanudar` (vuelve a salir al aire; el punto que empezo en reserva sigue reservado), `levantar` (tambien desde el cuarto intermedio: queda la placa de cierre hasta `sacar_placa`), `reabrir` (se levanto por error), `ensayo` (antes de abrir: la pagina no cuenta nada), `nota` (`texto`, con `punto` y `orador` si van: queda en el acta con su hora), `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de sesion_ver) en su banca.",
       "esquema": {
         "type": "object",
         "required": [
@@ -24063,8 +24079,13 @@
               "abrir",
               "cuarto_intermedio",
               "reservar",
+              "motivo_reserva",
               "reanudar",
               "levantar",
+              "reabrir",
+              "sacar_placa",
+              "ensayo",
+              "nota",
               "nueva",
               "publicar",
               "retirar",
@@ -24083,6 +24104,19 @@
           "con_pendientes": {
             "type": "boolean"
           },
+          "ensayo": {
+            "type": "boolean"
+          },
+          "texto": {
+            "type": "string"
+          },
+          "punto": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orador": {
+            "type": "string"
+          },
           "integrante": {
             "type": "string"
           }
@@ -24099,7 +24133,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 596
+        "linea": 612
       },
       "roles": [
         "asistente",
@@ -24115,7 +24149,7 @@
       "nombre": "sesion_ver",
       "titulo": "En qué está la sesión",
       "categoria": "oradores",
-      "descripcion": "La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que fue pasando, con su hora.",
+      "descripcion": "La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que fue pasando, con su hora. De la votacion dice la mayoria, cuantos votos hacen falta (`necesarios`) y si `alcanza`. De lo reservado, solo que lo hubo.",
       "esquema": {
         "type": "object",
         "properties": {}
@@ -24131,7 +24165,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 584
+        "linea": 599
       },
       "roles": [
         "asistente",

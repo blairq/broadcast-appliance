@@ -14,6 +14,8 @@ ColumnLayout {
     property string error: ""
     property string hecho: ""
     property bool pegando: false
+    readonly property var parecidos: miembros.filter(m => (m.parecido || "") !== "")
+    function hacer(que, datos) { error = Studio.oficio.hacer(que, datos); return error === "" }
     readonly property bool cargando: pegando || miembros.length === 0
     spacing: 12
     function guardar(cual) {
@@ -56,7 +58,29 @@ ColumnLayout {
         }
         GlassButton { implicitHeight: 46; radius: Theme.redondeo(14); visible: raiz.miembros.length > 0; text: qsTr("Dejarla como está"); onClicked: { raiz.pegando = false; raiz.error = "" } }
     }
-    AsambleaAvisos { error: raiz.error; avisos: raiz.p.avisos || [] }
+    AsambleaAvisos { error: raiz.error; avisos: (raiz.p.avisos || []).filter(a => a.que !== "repetidos") }
+    Rectangle { // un nombre dos veces: una persona con dos unidades, o dos personas. Se pregunta de a uno.
+        visible: raiz.parecidos.length > 0 && !raiz.cargando
+        Layout.fillWidth: true
+        implicitHeight: repite.implicitHeight + 24; radius: Theme.redondeo(12)
+        color: Qt.alpha(Theme.amber, 0.12); border.color: Qt.alpha(Theme.amber, 0.6)
+        ColumnLayout {
+            id: repite
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 14 }
+            spacing: 8
+            readonly property var m: raiz.parecidos[0] || ({})
+            readonly property var otra: raiz.miembros.find(x => x.id === m.parecido) || ({})
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
+                   text: qsTr("%1 figura dos veces: %2 y %3. ¿Es la misma persona?").arg(parent.m.nombre || "").arg(parent.otra.unidad || "—").arg(parent.m.unidad || "—") }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 8
+                GlassButton { implicitHeight: 40; text: qsTr("Sí, vota por las dos"); onClicked: raiz.hacer("misma_persona", { id: repite.m.id, de: repite.m.parecido }) }
+                GlassButton { implicitHeight: 40; text: qsTr("No, son dos personas"); onClicked: raiz.hacer("misma_persona", { id: repite.m.id, de: "" }) }
+                GlassButton { visible: raiz.parecidos.length > 1; implicitHeight: 40; text: qsTr("Todos los repetidos (%1) son la misma persona").arg(raiz.parecidos.length); onClicked: raiz.hacer("misma_persona", { todos: true }) }
+            }
+        }
+    }
     RowLayout {
         visible: !raiz.cargando
         Layout.fillWidth: true
@@ -78,16 +102,29 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
         GlassButton { implicitHeight: 42; text: qsTr("Pegar la lista corregida"); onClicked: raiz.pegando = true }
-        GlassButton { implicitHeight: 42; text: qsTr("Planilla para firmar en papel"); onClicked: raiz.guardar("asistencia") }
+        GlassButton { implicitHeight: 42; text: qsTr("Planilla para firmar en papel"); onClicked: raiz.guardar("planilla") }
         GlassButton { implicitHeight: 42; text: qsTr("Papelitos con el código"); onClicked: raiz.guardar("codigos") }
         GlassButton {
+            implicitHeight: 42; text: qsTr("Estoy ensayando")
+            visible: !raiz.p.ensayo && !raiz.p.constituida
+            onClicked: raiz.hacer("ensayo", { si: true })
+        }
+        GlassButton {
             implicitHeight: 42; text: qsTr("Borrar las llegadas del ensayo")
-            visible: raiz.miembros.some(m => m.presente) || !!raiz.p.constituida
+            visible: raiz.p.ensayo === true
             onClicked: ApplicationWindow.window.confirm({ title: qsTr("Borrar las llegadas del ensayo"), accept: qsTr("Borrar"), reject: qsTr("Dejarlas"),
                 text: qsTr("Todos vuelven a faltar y se borran los resultados. Quedan la lista, los poderes, las reglas y los asuntos."),
-                action: () => { raiz.error = Studio.oficio.hacer("todos_afuera", {}) } })
+                action: () => { raiz.hacer("todos_afuera", {}) } })
+        }
+        GlassButton {
+            implicitHeight: 42; text: qsTr("No es un ensayo")
+            visible: raiz.p.ensayo === true
+            onClicked: ApplicationWindow.window.confirm({ title: qsTr("No es un ensayo"), accept: qsTr("Es la asamblea"), reject: qsTr("Sigo ensayando"),
+                text: qsTr("Lo que ya se marcó queda, y desde ahora no se puede borrar."), action: () => { raiz.hacer("ensayo", { si: false }) } })
         }
     }
+    Text { visible: raiz.p.ensayo === true && !raiz.cargando; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+           text: qsTr("Estás ensayando: marcá llegadas y voten para probar. Al terminar se borra, y quedan la lista, los poderes, las reglas y los asuntos.") }
     AsambleaCelular { visible: !raiz.cargando }
     Text { visible: raiz.hecho !== ""; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: raiz.hecho; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
 }

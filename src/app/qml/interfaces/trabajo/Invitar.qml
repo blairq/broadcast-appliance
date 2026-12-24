@@ -1,5 +1,6 @@
 // Invitar a una reunión: cuándo es, a quiénes y un mensaje listo para mandar con un solo enlace. El que lo
-// recibe toca y entra desde el navegador; el mensaje le dice qué se va a tratar y que puede grabarse.
+// recibe toca y entra desde el navegador; el mensaje le dice qué se va a tratar y que puede grabarse. El enlace es
+// el de SalaReunion.qml, el mismo de los demás botones.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -14,31 +15,19 @@ Bloque {
     readonly property var padronVm: Studio.evento.padronVm
     readonly property bool hayReunion: guionVm.abierto !== ""
     readonly property var guion: guionVm.guion || ({})
-    readonly property string nombre: String(guion.nombre || "").replace(/[‹›]/g, "")
+    readonly property string nombre: datos.nombre
+    readonly property var sala: ApplicationWindow.window ? ApplicationWindow.window.laSala : null
     readonly property var invitados: Array.from(padronVm.padron).filter(a => !String(a.nombre).startsWith("‹"))
     readonly property var correos: invitados.map(a => datos.correoDe(a.nombre)).filter(c => c !== "")
 
-    // --- El enlace para entrar: el de afuera si hay acceso por internet; si no, el de esta red. Con el PIN adentro.
-    readonly property bool internet: datos.internet
-    readonly property string donde: internet ? "remote" : "local"
-    property string enlace: ""
-    property string problema: ""
-    property bool conectando: false
-    function pedirEnlace() { enlace = ""; problema = ""; conf.requestQr(donde, true) }
-    onDondeChanged: { conectando = false; pedirEnlace() }
-    Component.onCompleted: { pedirEnlace(); datos.asegurarPagina() }
-    Connections {
-        target: raiz.conf
-        function onQrReady(t, url, modules, message) {
-            // Otra pantalla puede pedir el mismo enlace sin el PIN: ese no sirve para invitar.
-            if (t !== raiz.donde || (url !== "" && url.indexOf("pin=") < 0)) return
-            raiz.enlace = url; raiz.problema = url === "" ? message : ""
-        }
-        function onSalaChanged() { if (raiz.enlace === "") raiz.pedirEnlace() }
-    }
+    readonly property string enlace: sala ? sala.enlace : ""
+    readonly property string problema: sala ? sala.problema : ""
     readonly property string pagina: datos.pagina
+    readonly property string cuando: datos.cuando
+    Component.onCompleted: { datos.asegurarPagina(); if (sala && sala.enlace === "") sala.pedir() }
+    /// Los invitados sin correo: a ellos la invitación les tiene que llegar por otro lado.
+    readonly property var sinCorreo: invitados.filter(a => datos.correoDe(a.nombre) === "").map(a => a.nombre)
 
-    readonly property string cuando: [guion.fecha ? datos.fecha(guion.fecha).toLocaleDateString(Qt.locale(), Locale.LongFormat) : "", guion.inicio || ""].filter(x => x !== "").join(", ")
     readonly property string mensaje: {
         const l = [nombre !== "" ? nombre : qsTr("Reunión")]
         if (cuando !== "") l.push(cuando)
@@ -86,11 +75,11 @@ Bloque {
         Campo {
             id: diaCampo
             Layout.preferredWidth: 100
-            text: raiz.guion.fecha ? Qt.formatDate(datos.fecha(raiz.guion.fecha), "d/M/yyyy") : ""; placeholderText: qsTr("día/mes")
+            text: datos.diaEntero(raiz.guion.fecha || ""); placeholderText: qsTr("día/mes")
             Accessible.name: qsTr("Día de la reunión")
             onEditingFinished: {
                 const f = datos.leerDia(text)
-                if (f === "" && text.trim() !== "") { Studio.notify(qsTr("Esa fecha no se entiende. Escribila así: 26/12."), "error"); return }
+                if (f === "" && text.trim() !== "") { Studio.notify(datos.fechaMal, "error"); return }
                 if (f !== (raiz.guion.fecha || "")) { raiz.guionVm.setFecha(f); raiz.guionVm.guardar() }
             }
         }
@@ -162,7 +151,7 @@ Bloque {
     Rotulo { Layout.topMargin: 8; text: qsTr("La invitación") }
     // Un enlace que no sirve afuera se dice antes de mandarlo, no cuando el cliente no puede entrar.
     Rectangle {
-        visible: !raiz.internet
+        visible: !datos.internet || datos.provisorio
         Layout.fillWidth: true
         implicitHeight: avisoFila.implicitHeight + 20
         radius: Theme.redondeo(12)
@@ -173,15 +162,15 @@ Bloque {
             spacing: 12
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: qsTr("Por ahora este enlace anda solo para los que están en tu misma red.")
+                text: !datos.internet ? qsTr("Por ahora este enlace anda solo para los que están en tu misma red.")
+                      : qsTr("Este enlace sirve para entrar hoy, no para una invitación: en un rato cambia y el que lo tenga no entra. Con tu cuenta queda siempre el mismo.")
                 color: Theme.text; font { family: Theme.font; pixelSize: 14 }
             }
-            GlassButton { visible: !!Studio.enlaces; text: raiz.conectando ? qsTr("Conectando…") : qsTr("Que entren desde afuera"); enabled: !raiz.conectando
-                          onClicked: { raiz.conectando = true; esperaRed.restart(); Studio.enlaces.activar("tunel", true) } }
+            GlassButton { visible: !datos.internet && !!Studio.enlaces && !!raiz.sala; text: raiz.sala && raiz.sala.conectando ? qsTr("Conectando…") : qsTr("Que entren desde afuera")
+                          enabled: !!raiz.sala && !raiz.sala.conectando; onClicked: raiz.sala.conectar() }
+            GlassButton { objectName: "invitar:fijo"; visible: datos.provisorio; text: qsTr("Dejarlo fijo"); onClicked: raiz.sala.dejarloFijo() }
         }
     }
-    // Si no conectó, se puede volver a intentar (el motivo lo avisa el programa).
-    Timer { id: esperaRed; interval: 30000; onTriggered: raiz.conectando = false }
     Flow {
         Layout.fillWidth: true
         spacing: 8
@@ -190,8 +179,16 @@ Bloque {
         GlassButton { text: raiz.correos.length > 0 ? qsTr("Escribir el correo a %1").arg(raiz.correos.length) : qsTr("Escribir el correo"); enabled: raiz.enlace !== ""
                       onClicked: datos.escribirCorreo(raiz.correos, [raiz.nombre, raiz.cuando].filter(x => x !== "").join(" – "), raiz.mensaje) }
         GlassButton { text: qsTr("Copiar solo el enlace"); enabled: raiz.enlace !== ""
-                      onClicked: { Studio.copiar(raiz.enlace); Studio.notify(qsTr("Enlace copiado"), "ok") } }
-        GlassButton { visible: raiz.problema !== ""; text: qsTr("Probar de nuevo"); onClicked: raiz.pedirEnlace() }
+                      onClicked: raiz.sala.copiarEnlace() }
+        GlassButton { visible: !!raiz.sala && raiz.sala.cita !== ""; text: qsTr("Guardar para el calendario")
+                      onClicked: { const r = Studio.oficio.guardarArchivo("cita"); if (r) Studio.notify(qsTr("Guardada en %1. Adjuntala al correo y queda en el calendario de cada uno.").arg(r), "ok") } }
+        GlassButton { visible: raiz.problema !== ""; text: qsTr("Probar de nuevo"); onClicked: raiz.sala.pedir() }
+    }
+    Text {
+        visible: raiz.correos.length > 0 && raiz.sinCorreo.length > 0
+        Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+        text: qsTr("Sin correo, avisales por otro lado: %1.").arg(raiz.sinCorreo.join(", "))
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
     }
     Rectangle {
         Layout.fillWidth: true
@@ -209,5 +206,6 @@ Bloque {
             font { family: Theme.font; pixelSize: 14 }
         }
     }
+    AvisoReunion { visible: raiz.hayReunion; Layout.topMargin: 8 }
     Item { Layout.fillHeight: true }
 }

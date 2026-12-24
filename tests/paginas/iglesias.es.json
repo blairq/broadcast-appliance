@@ -61,7 +61,8 @@
      "tipo": "momento",
      "titulo": "Bienvenida",
      "cita": "",
-     "partes": []
+     "partes": [],
+     "autor": ""
     },
     {
      "id": "o2",
@@ -72,42 +73,48 @@
       "Noche de paz, noche de amor,\ntodo duerme en derredor.",
       "Entre los astros que esparcen su luz\nbella anunciando al niñito Jesús",
       "brilla la estrella de paz,\nbrilla la estrella de paz."
-     ]
+     ],
+     "autor": "Joseph Mohr y Franz Gruber"
     },
     {
      "id": "o3",
      "tipo": "lectura",
      "titulo": "Primera lectura",
      "cita": "Isaías 9, 1-6",
-     "partes": []
+     "partes": [],
+     "autor": ""
     },
     {
      "id": "o4",
      "tipo": "canto",
      "titulo": "Canto de la comunidad",
      "cita": "",
-     "partes": []
+     "partes": [],
+     "autor": ""
     },
     {
      "id": "o5",
      "tipo": "momento",
      "titulo": "Mensaje",
      "cita": "",
-     "partes": []
+     "partes": [],
+     "autor": ""
     },
     {
      "id": "o6",
      "tipo": "momento",
      "titulo": "Oración en silencio",
      "cita": "",
-     "partes": []
+     "partes": [],
+     "autor": ""
     },
     {
      "id": "o7",
      "tipo": "canto",
      "titulo": "Canto de despedida",
      "cita": "",
-     "partes": []
+     "partes": [],
+     "autor": ""
     }
    ],
    "actual": {

@@ -4,6 +4,7 @@
 #include "persist/ArchivoConfig.hpp"
 #include "evento/TemaEvento.hpp"
 
+#include "evento/EventoWeb.hpp"
 #include "i18n/I18nTexto.hpp" // QT_TRANSLATE_NOOP: los errores se traducen al mostrarlos
 #include "persist/Escritor.hpp"
 #include "tema/TemaWeb.hpp"
@@ -119,8 +120,15 @@ TemaEvento TemaEvento::leer(const fs::path& carpetaEvento) {
     // colores eran la cara del evento). No se copian acá: los pone paraPublicar mientras el
     // tema no fije los suyos.
     TemaEvento t;
-    std::error_code ec;
-    if (fs::is_regular_file(carpetaEvento / "Web" / "sitio.json", ec)) t.existe = t.delSitio = true;
+    std::ifstream f(carpetaEvento / "Web" / "sitio.json");
+    const json s = f ? json::parse(f, nullptr, false) : json();
+    // Los colores con los que nace todo sitio no los eligió nadie: no pisan los de la página de la versión.
+    const SitioWeb deFabrica;
+    const auto elegido = [&s](const char* k, const std::string& fabrica) {
+        const std::string c = minusculas(texto(s, k));
+        return !c.empty() && c != fabrica;
+    };
+    if (elegido("color", deFabrica.color) || elegido("fondo", deFabrica.fondo)) t.existe = t.delSitio = true;
     return t;
 }
 

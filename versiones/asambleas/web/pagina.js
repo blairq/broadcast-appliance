@@ -1,5 +1,5 @@
 // La página de OurAssembly: la convocatoria, el quórum, cada asunto con cómo salió y dónde comprobar
-// que el voto está contado. Los datos son los de la acreditación (e.oficio, tipo «acreditacion»), que
+// que el voto entró en la cuenta. Los datos son los de la acreditación (e.oficio, tipo «acreditacion»), que
 // ya vienen sin ningún nombre.
 "use strict";
 (function () {
@@ -10,9 +10,12 @@
   const abierta = (e) => !!e.votacion && e.votacion.abierta === true && e.votacion.modo === "formal";
 
   // --- Arriba: qué día es, y lo que se puede hacer en este momento -------------------------------
-  const fecha = (e) => (e.fecha ? mayuscula(dia(e.fecha)) : null);
+  // Con el año: una convocatoria se guarda, y al año siguiente hay otra.
+  const cuando = (e, d) => (d && d.fecha) || e.fecha || "";
+  const fecha = (e, d) => { const f = cuando(e, d); return f ? mayuscula(dia(f)) + (/^\d{4}-/.test(f) ? ", " + f.slice(0, 4) : "") : null; };
 
   function ahora(e, d) {
+    if (d.ensayo) return h("div.tratando", h("p", t("Estamos probando")), h("h2", t("Esto es un ensayo, no la asamblea")), h("p", t("Lo que se vote ahora no vale y se borra.")));
     if (abierta(e)) {
       return h("div.votando", h("p", t("Se está votando")), h("h2", e.votacion.pregunta),
         h("p", llenar(t("Votaron %1 de %2."), e.votacion.votaron || 0, (d.votando && d.votando.presentes) || e.votacion.podian || 0)),
@@ -45,12 +48,13 @@
     const q = quorum(e, d);
     if (!horas.length && !lugar && !q) return null;
     return [horas.length > 0 && h("dl.horas", horas), lugar && h("p.lugar-asamblea", lugar),
-      falta && e.fecha && alCalendario(e, { titulo: e.nombre, dia: e.fecha, hora: d.primeraHora, minutos: 120, lugar }, t("Agendar la asamblea")), q];
+      falta && cuando(e, d) && alCalendario(e, { titulo: e.nombre, dia: cuando(e, d), hora: d.primeraHora, minutos: 120, lugar }, t("Agendar la asamblea")), q];
   }
 
   // --- Los asuntos ---------------------------------------------------------------------------------
   function cuenta(a) {
-    if (!a.votos) return null;
+    if (a.repartoReservado) return h("div.cuenta-votos", h("p.tenue", t("Fue secreta y votaron muy pocos: no se muestra cuántos votos tuvo cada opción, porque se sabría quién votó qué.")));
+    if (!a.votos) return a.pesoReservado ? h("div.cuenta-votos", h("p.tenue", t("Se decidió por coeficiente. Como es secreta, no se muestra cuánto sumó cada opción: se sabría quién votó qué."))) : null;
     const v = a.votos, p = v.porcentajes;
     const filas = [[t("A favor"), v.si, p && p.si, "si"], [t("En contra"), v.no, p && p.no, "no"], [t("Abstenciones"), v.abstenciones, p && p.abstenciones, "abst"]];
     const pesa = !!p && (p.si + p.no + p.abstenciones) > 0;
@@ -58,7 +62,7 @@
     return h("div.cuenta-votos", filas.map((f) => h("div.fila-voto." + f[3], h("span", f[0]),
       h("div.barra", { "aria-hidden": "true" }, h("i", { estilo: { "--ancho": Math.round(((pesa ? f[2] : f[1] || 0) / total) * 100) + "%" } })),
       h("b.num", String(f[1] || 0), pesa && h("small", numero(f[2]) + " %")))),
-      a.pesoReservado && h("p.tenue", t("Se decidió por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.")));
+      a.pesoReservado && h("p.tenue", t("Se decidió por coeficiente. Como es secreta, no se muestra cuánto sumó cada opción: se sabría quién votó qué.")));
   }
   function pendiente(a, fin) {
     if (a.estado === "actual") return t("Ahora");
@@ -88,7 +92,7 @@
         h("label", { for: "buscar-comprobante" }, t("Tu comprobante")),
         h("div", h("input", { id: "buscar-comprobante", name: "c", value: buscado, autocomplete: "off", autocapitalize: "characters", spellcheck: "false", placeholder: "4538-1262", "data-foco": "comprobante" }),
           h("button.boton", { type: "submit", "data-foco": "buscar" }, t("Buscar")))),
-      b && h("p.hallado" + (en ? ".si" : ""), { role: "status" }, en ? llenar(t("Está contado, en «%1»."), en.titulo) : t("No aparece. Revisá que esté completo; si está bien escrito, avisá a la administración."))];
+      b && h("p.hallado" + (en ? ".si" : ""), { role: "status" }, en ? llenar(t("Tu voto entró en la cuenta de «%1»."), en.titulo) : t("No aparece. Revisá que esté completo; si está bien escrito, avisá a la administración."))];
   }
 
   function participar(e, d) {

@@ -46,6 +46,7 @@ Bloque {
         visible: cartelera.disponible && (raiz.agenda.charlas || []).length > 0
         spacing: 10
         Text {
+            visible: !raiz.hayEscena
             Layout.fillWidth: true; wrapMode: Text.WordWrap
             text: qsTr("Muestra lo que viene con la hora corregida. En una pausa, dice a qué hora se vuelve, y su escena sale sola en lugar de la placa.")
             color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
@@ -66,8 +67,8 @@ Bloque {
             id: vista
             visible: raiz.hayEscena
             Layout.fillWidth: true
-            Layout.maximumWidth: 480
-            Layout.preferredHeight: Math.min(width, 480) * 9 / 16
+            Layout.maximumWidth: 300
+            Layout.preferredHeight: Math.min(width, 300) * 9 / 16
             radius: Theme.redondeo(12)
             color: Theme.cajaDeVideo
             readonly property string clave: raiz.hayEscena ? "escena:" + raiz.como.escena : ""

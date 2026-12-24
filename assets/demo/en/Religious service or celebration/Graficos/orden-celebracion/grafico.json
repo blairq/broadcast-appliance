@@ -53,6 +53,22 @@
       "tipo": "texto",
       "porDefecto": "sans",
       "ayuda": "sans or serif."
+    },
+    {
+      "clave": "tamano",
+      "titulo": "Text size",
+      "tipo": "numero",
+      "porDefecto": 84,
+      "minimo": 40,
+      "maximo": 160,
+      "ayuda": "Larger fits fewer lines."
+    },
+    {
+      "clave": "negro",
+      "titulo": "Black",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si (yes) or no."
     }
   ],
   "acciones": [

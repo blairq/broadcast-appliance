@@ -7,6 +7,8 @@
   const grupos = (d) => (d.grupos || []).map((g) => Object.assign({}, g, { personas: g.personas || [] }));
   const personas = (d) => grupos(d).flatMap((g) => g.personas.map((p) => Object.assign({ grupo: limpio(g.titulo) }, p)));
   const conNombre = (d) => personas(d).filter((p) => p.nombre);
+  /// Dos que se leen igual («Juan P.») se distinguen por su número en la lista.
+  const llamarlo = (p, nombre) => limpio(nombre) + (p.n > 0 ? " " + llenar(t("(n.º %1)"), p.n) : "");
 
   // --- La invitación ------------------------------------------------------------------------
   const comienzo = (e) => e.inicioMs || instante(e.fecha, e.inicio, e.huso);
@@ -72,20 +74,20 @@
     if (elegido === null) elegido = delEnlace || guardado(e, "egresado", "");
     const p = todos.find((x) => x.id === elegido);
     if (!p) {
-      const l = conNombre(d);
+      const fin = e.estado === "terminado", l = conNombre(d).filter((x) => !fin || alMinuto(d, x));
       if (!l.length) return e.estado === "en_vivo" || e.estado === "pausa" ? h("p.van", llenar(t("Van %1 de %2 egresados."), d.van || 0, d.total || todos.length)) : null;
       const por = {};
       for (const x of l) (por[x.grupo] = por[x.grupo] || []).push(x);
-      return [h("label.elegir", h("span", t("¿A quién venís a ver? Te decimos cuánto falta.")),
+      return [h("label.elegir", h("span", fin ? t("Elegí un nombre y te llevamos a su momento.") : t("¿A quién venís a ver? Te decimos cuánto falta.")),
         h("select", { "data-foco": "elegir", al: { change: (ev) => elegir(e, ev.target.value) } }, h("option", { value: "" }, t("Elegí su nombre")),
-          Object.keys(por).map((g) => h("optgroup", { label: g || t("Egresados") }, por[g].map((x) => h("option", { value: x.id }, limpio(x.nombre)))))))];
+          Object.keys(por).map((g) => h("optgroup", { label: g || t("Egresados") }, por[g].map((x) => h("option", { value: x.id }, llamarlo(x, x.nombre)))))))];
     }
-    const nombre = limpio(p.nombre) || t("Tu egresado");
+    const nombre = llamarlo(p, p.nombre) || t("Tu egresado");
     const quien = [h("p.quien", nombre), [p.grupo, limpio(p.mencion)].filter(Boolean).length ? h("p.de-donde", [p.grupo, limpio(p.mencion)].filter(Boolean).join(", ")) : null];
     const otro = conNombre(d).length ? h("button.enlace-boton", { type: "button", "data-foco": "otro", al: { click: () => elegir(e, "") } }, t("Elegir a otra persona")) : null;
     const ver = alMinuto(d, p);
     if (d.actual === p.id) return h("div.turno.ahora", quien, h("p.grande", t("¡Es ahora!")), h("p.nota", t("El video llega unos segundos después: no lo cierres.")));
-    if (p.estado === "llamado") return h("div.turno", quien, h("p", ver ? t("Ya recibió su diploma.") : t("Ya recibió su diploma. Cuando esté el video, acá vas a encontrar su minuto.")),
+    if (p.estado === "llamado") return h("div.turno", quien, h("p", ver || !(p.seg >= 0) ? t("Ya recibió su diploma.") : t("Ya recibió su diploma. Cuando esté el video, acá vas a encontrar su minuto.")),
       ver && h("a.boton", { href: ver }, t("Ver su momento")), otro);
     if (e.estado === "terminado") return h("div.turno", quien, otro);
     if (e.estado === "proximo" || !d.van) return h("div.turno", quien, h("p", t("Cuando empiece la entrega, acá vas a ver cuánto falta.")), e.estado !== "proximo" && botonSonido(), otro);
@@ -130,26 +132,41 @@
         for (const k of r.style) if (k.startsWith("--")) caja.style.setProperty(k, r.style.getPropertyValue(k));
     }
   }
+  /// Lo que se ve del mural: los mismos nombres que en la escena, con lo que eligió la escuela (p.mural).
+  function pared(e, d) {
+    const m = d.mural || {}, fin = e.estado === "terminado" || !!m.termino;
+    // Se van sumando mientras se entrega. Antes del primero, y al terminar, están todos: quién faltó no se cuenta acá.
+    const sumando = m.quienes !== "todos" && !fin && e.estado !== "proximo" && d.van > 0;
+    const en = (p) => p.mural === undefined ? p.nombre : p.mural;
+    const cursos = grupos(d).filter((g) => !m.grupo || g.id === m.grupo)
+      .map((g) => Object.assign(g, { personas: g.personas.filter((p) => en(p) && (!sumando || p.estado === "llamado")).map((p) => Object.assign({}, p, { nombre: llamarlo(p, en(p)) })) }))
+      .filter((g) => g.personas.length);
+    return { m, cursos, faltan: !sumando && !fin && d.van > 0 };
+  }
+  function mural(e, d) {
+    const { m, cursos } = pared(e, d);
+    if (!cursos.length) return null;
+    return h("span", limpio(m.titulo) || (m.grupo && limpio(cursos[0].titulo)) || t("Los egresados"));
+  }
   function egresados(e, d) {
-    const m = d.mural || {}, col = Math.min(6, m.columnas || 0);
-    // Se van sumando mientras se entrega. Al terminar están todos: quién faltó no se cuenta acá.
-    const sumando = m.quienes !== "todos" && e.estado !== "terminado";
-    const l = grupos(d).filter((g) => !m.grupo || g.id === m.grupo)
-      .map((g) => Object.assign(g, { personas: g.personas.filter((p) => p.nombre && (!sumando || p.estado === "llamado")) })).filter((g) => g.personas.length);
+    const { m, cursos, faltan } = pared(e, d), col = Math.min(6, m.columnas || 0);
     vestir(document.getElementById("egresados"), m.tema);
-    if (!l.length) return null;
-    return h("div.cursos" + (sumando || e.estado === "terminado" ? "" : ".faltan"), { style: col ? "--columnas:" + col : null }, l.map((g) => h("div.curso", limpio(g.titulo) && h("h3", limpio(g.titulo)), h("ul", g.personas.map((p) => {
-      const ver = alMinuto(d, p), texto = [h("span.nombre", limpio(p.nombre)), limpio(p.mencion) && h("small", limpio(p.mencion))];
-      return h("li" + (d.actual === p.id ? ".ahora" : p.estado === "llamado" ? ".hecho" : "") + (p.id === elegido ? ".mio" : ""),
-        ver ? h("a", { href: ver, "aria-label": llenar(t("Ver el momento de %1"), limpio(p.nombre)) }, texto, h("b.num", BAEvento.duracion(p.seg))) : h("p", texto));
-    })))));
+    if (!cursos.length) return null;
+    const recien = (e.estado === "en_vivo" || e.estado === "pausa") && cursos.flatMap((g) => g.personas).find((p) => p.id === d.actual);
+    const titulo = (g) => limpio(g.titulo) && !(m.grupo && !limpio(m.titulo)) && h("h3", limpio(g.titulo));
+    // En el teléfono la lista es larga: quien está pasando va arriba de todo.
+    return [recien && h("p.recien", { "aria-hidden": "true" }, recien.nombre),
+      h("div.cursos" + (faltan ? ".faltan" : ""), { style: col ? "--columnas:" + col + ";--minimo:150px" : null }, cursos.map((g) => h("div.curso", titulo(g), h("ul", g.personas.map((p) => {
+        const ver = alMinuto(d, p), texto = [h("span.nombre", p.nombre), limpio(p.mencion) && h("small", limpio(p.mencion))];
+        return h("li" + (d.actual === p.id ? ".ahora" : p.estado === "llamado" ? ".hecho" : "") + (p.id === elegido ? ".mio" : ""),
+          ver ? h("a", { href: ver, "aria-label": llenar(t("Ver el momento de %1"), p.nombre) }, texto, h("b.num", BAEvento.duracion(p.seg))) : h("p", texto));
+      })))))];
   }
 
   Oficio.pagina({
     invita: (e) => { const x = limpio((e.info || {}).presenta || (e.info || {}).detalle); return x ? h("span", x) : null; },
     video: (e) => !(e.vivos || []).length ? null : h("span", e.estado === "terminado" ? t("El video del acto") : t("El acto en vivo")),
-    cuando, tuyo, programa, egresados,
-    mural: (e, d) => h("span", limpio((d.mural || {}).titulo) || t("Los egresados")),
+    cuando, tuyo, programa, egresados, mural,
     fotos: ficha.fotos, avisos: ficha.avisos, lugar: ficha.lugar, anteriores: ficha.anteriores,
   }, avisar);
 })();

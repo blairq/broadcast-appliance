@@ -36,6 +36,11 @@ QStringList argumentosDeCorte(const QString& archivo, qint64 desdeSeg, qint64 ha
     return a << "-i" << archivo << "-map" << "0:v?" << "-map" << "0:a?" << "-c" << "copy" << "-avoid_negative_ts" << "make_zero" << salida;
 }
 
+QStringList argumentosDeFoto(const QString& archivo, qint64 seg, const QString& salida) {
+    return {"-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-ss", QString::number(std::max<qint64>(0, seg)), "-i", archivo,
+            "-map", "0:v:0", "-frames:v", "1", "-q:v", "2", "-update", "1", salida};
+}
+
 Cortador::Cortador(QString ffmpeg, QObject* parent) : QObject(parent), ffmpeg_(std::move(ffmpeg)) { fondo_.setMaxThreadCount(1); }
 
 Cortador::~Cortador() {
@@ -49,13 +54,22 @@ Cortador::~Cortador() {
 
 QString Cortador::cortar(const QString& id, const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& titulo,
                          const QString& carpeta) {
-    if (ffmpeg_.isEmpty()) return decir(traducir("oficio", "Falta ffmpeg en esta instalación."));
     if (archivo.isEmpty()) return decir(traducir("oficio", "Esa charla no se grabó."));
     if (desdeSeg < 0 || (hastaSeg > 0 && hastaSeg <= desdeSeg)) return decir(traducir("oficio", "El final va después del principio."));
-    if (std::any_of(cola_.begin(), cola_.end(), [&](const Pedido& p) { return p.id == id; }))
+    return encolar({id, archivo, titulo, carpeta, {}, desdeSeg, hastaSeg, false});
+}
+
+QString Cortador::foto(const QString& id, const QString& archivo, qint64 seg, const QString& titulo, const QString& carpeta) {
+    if (archivo.isEmpty() || seg < 0) return decir(traducir("oficio", "Ese momento no se grabó."));
+    return encolar({id, archivo, titulo, carpeta, {}, seg, 0, true});
+}
+
+QString Cortador::encolar(Pedido p) {
+    if (ffmpeg_.isEmpty()) return decir(traducir("oficio", "Falta ffmpeg en esta instalación."));
+    if (std::any_of(cola_.begin(), cola_.end(), [&](const Pedido& q) { return q.id == p.id; }))
         return decir(traducir("oficio", "Ese video ya se está separando."));
-    cola_.push_back({id, archivo, titulo, carpeta, {}, desdeSeg, hastaSeg});
-    anotar(id, "espera");
+    anotar(p.id, "espera");
+    cola_.push_back(std::move(p));
     if (cola_.size() == 1) seguir();
     return {};
 }
@@ -76,21 +90,24 @@ void Cortador::seguir() {
     if (cola_.empty()) return;
     cancelado_ = false;
     anotar(cola_.front().id, "cortando");
-    fondo_.start([this, archivo = cola_.front().archivo, titulo = cola_.front().titulo, sub = cola_.front().carpeta] {
+    fondo_.start([this, archivo = cola_.front().archivo, titulo = cola_.front().titulo, sub = cola_.front().carpeta, foto = cola_.front().foto] {
         const QFileInfo f(archivo);
         const QDir carpeta(f.dir().filePath(sub.isEmpty() ? decir(traducir("oficio", "Charlas")) : nombreDeArchivo(sub)));
         QString salida, error;
+        bool ya = false;
         if (!f.isFile()) error = decir(traducir("oficio", "No está la grabación de esa charla: fijate si se movió o si el disco está conectado."));
         else if (!carpeta.mkpath(".")) error = decir(traducir("oficio", "No se puede escribir en la carpeta de la grabación."));
         else {
             const QString nombre = nombreDeArchivo(titulo);
-            salida = carpeta.filePath(nombre + "." + f.suffix());
-            for (int n = 2; QFileInfo::exists(salida); ++n) salida = carpeta.filePath(QStringLiteral("%1 (%2).%3").arg(nombre).arg(n).arg(f.suffix()));
+            salida = carpeta.filePath(nombre + "." + (foto ? QStringLiteral("jpg") : f.suffix()));
+            ya = foto && QFileInfo(salida).size() > 0;
+            for (int n = 2; !ya && QFileInfo::exists(salida); ++n) salida = carpeta.filePath(QStringLiteral("%1 (%2).%3").arg(nombre).arg(n).arg(f.suffix()));
         }
-        QMetaObject::invokeMethod(this, [this, salida, error] {
+        QMetaObject::invokeMethod(this, [this, salida, error, ya] {
             cola_.front().salida = salida;
             if (!error.isEmpty()) terminar({}, error);
             else if (cancelado_) terminar({}, decir(traducir("oficio", "Se canceló.")));
+            else if (ya) terminar(salida, {});
             else arrancar();
         }, Qt::QueuedConnection);
     });
@@ -108,7 +125,7 @@ void Cortador::arrancar() {
     connect(proceso_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart) cerrar(decir(traducir("oficio", "No arrancó ffmpeg."))); // lo demás termina por `finished`
     });
-    proceso_->start(ffmpeg_, argumentosDeCorte(p.archivo, p.desde, p.hasta, parcial(p.salida)));
+    proceso_->start(ffmpeg_, p.foto ? argumentosDeFoto(p.archivo, p.desde, parcial(p.salida)) : argumentosDeCorte(p.archivo, p.desde, p.hasta, parcial(p.salida)));
 }
 
 /// ffmpeg terminó: si salió bien, el video toma su nombre; si no, no queda nada a medio hacer.

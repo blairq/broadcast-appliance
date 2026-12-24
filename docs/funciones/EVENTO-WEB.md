@@ -282,6 +282,7 @@ Si las reglas tienen claves enteras en `con_clave`, el servicio `web` de `Studio
 `#k=`; mientras la sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre. Si son todas partes del
 oficio, la página es pública: `local` y `remoto` van sin clave, `conClaveLocal` y `conClaveRemoto` la llevan, y el estado
 trae `e.parteConClave` en lugar de `e.conClave`.
+Esa clave es otra que la del público, que en una página pública va a la vista en el enlace para participar.
 
 ### Cuánto dura el enlace
 

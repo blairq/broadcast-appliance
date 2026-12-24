@@ -543,6 +543,19 @@ void SalidasViewModel::ftbUi(bool activar, int ms, const QString& audio) {
     });
 }
 
+void SalidasViewModel::ftbTodasUi(bool activar, int ms, const QString& audio) {
+    std::vector<std::string> faltan;
+    for (const FotoMotor::Salida& s : p_.ventanilla.foto().salidas)
+        if (s.placa.value("ftb", false) != activar) faltan.push_back(s.porOmision ? std::string() : s.id);
+    if (faltan.empty()) return;
+    pedir("aire_ftb", [&sa = *seguridadAire_, activar, ms, a = audio.toStdString(), faltan = std::move(faltan)](AppRuntime&) {
+        std::string error;
+        for (const std::string& id : faltan)
+            if (const std::string e = sa.ftb(activar, ms, a, id); !e.empty()) error = e; // las demás, igual
+        return error;
+    });
+}
+
 void SalidasViewModel::placaUi(bool activar, const QString& texto, const QString& imagen, int ms, const QString& audio) {
     pedir("aire_placa",
           [&sa = *seguridadAire_, activar, t = texto.toStdString(), i = imagen.toStdString(), ms, a = audio.toStdString(),

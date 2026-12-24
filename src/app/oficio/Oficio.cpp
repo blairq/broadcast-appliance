@@ -39,6 +39,7 @@ std::string hacer(const Oficio& o, json& d, const std::string& accion, const jso
 std::string Mesa::hacer(const std::string& accion, const json& a, const Momento& m) {
     if (accion == "deshacer") {
         if (antes_.empty()) return ba::i18n::traducir("oficio", "No hay nada para deshacer.");
+        if (const std::string e = noVuelve(m); !e.empty()) return e;
         d_ = std::move(antes_.back());
         antes_.pop_back();
         return {};
@@ -53,7 +54,7 @@ std::string Mesa::hacer(const std::string& accion, const json& a, const Momento&
 
 json Mesa::vista(const Momento& m) const {
     json v = o_->vista(d_, m);
-    v["privado"]["puedeDeshacer"] = puedeDeshacer();
+    v["privado"]["puedeDeshacer"] = puedeDeshacer(m);
     return v;
 }
 

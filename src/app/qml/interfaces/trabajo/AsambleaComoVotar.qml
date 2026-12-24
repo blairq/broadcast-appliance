@@ -29,6 +29,8 @@ ColumnLayout {
         font { family: Theme.font; pixelSize: 14 }
     }
     GlassButton { visible: raiz.url !== ""; Layout.fillWidth: true; implicitHeight: 40; text: qsTr("Copiar el enlace para votar"); onClicked: { Studio.copiar(raiz.url); Studio.notify(qsTr("Enlace copiado"), "ok") } }
+    // Uno prestado para los que no trajeron: después de cada voto se limpia solo y pide otro código.
+    GlassButton { visible: raiz.url !== ""; Layout.fillWidth: true; implicitHeight: 40; text: qsTr("Teléfono de la mesa"); onClicked: Studio.mostrarQr(raiz.url + "&mesa=1", qsTr("Teléfono de la mesa"), qsTr("Escanealo con el teléfono que prestan en la mesa. Después de cada voto se limpia solo."), "verde") }
     GlassButton {
         Layout.fillWidth: true; implicitHeight: 40
         text: qsTr("Mostrar en un televisor")
