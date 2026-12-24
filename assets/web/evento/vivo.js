@@ -470,7 +470,7 @@
     lista('[data-vivo="documentos-punto"]', delPunto, tarjetaDoc);
   }
 
-  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado") });
+  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), tratado: t("Tratado"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado") });
   function datosDelSistema(e) {
     si("invitados", !!e.invitados);
     const aire = e.aire || {};

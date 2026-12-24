@@ -52,6 +52,16 @@ def test_partes_del_orden():
     assert [(x["n"], x["desde_ms"], x["hasta_ms"]) for x in p] == [(1, 10, 20), (2, 20, 50)]
 
 
+def test_un_punto_que_se_retoma():
+    puntos = [{"n": 1, "titulo": "A", "inicio_ms": 10_000, "fin_ms": 50_000,
+               "veces": [{"desde": 10_000, "hasta": 20_000}, {"desde": 40_000, "hasta": 50_000}]},
+              {"n": 2, "titulo": "B", "inicio_ms": 20_000, "fin_ms": 40_000, "veces": [{"desde": 20_000, "hasta": 40_000}]}]
+    g = [{"archivo": "g.mkv", "desde_ms": 0, "hasta_ms": 60_000}]
+    a, b = cortes.plan(cortes.partes_del_orden(puntos, []), g, [])
+    assert [(t["inicio"], t["fin"]) for t in a["tramos"]] == [(10_000, 20_000), (40_000, 50_000)]
+    assert [(t["inicio"], t["fin"]) for t in b["tramos"]] == [(20_000, 40_000)]
+
+
 def test_nombres():
     assert cortes.nombre_de(1, {"n": 2, "expediente": "118/26", "titulo": 'Obras: "primera" etapa?'}) == "02 - 118-26 - Obras primera etapa"
     assert len(cortes.nombre_de(1, {"titulo": "ñandú " * 80}).encode()) <= 150

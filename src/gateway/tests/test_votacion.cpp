@@ -13,6 +13,11 @@
 //   9. Los códigos no van en claro (web 15): la foto lleva sus marcas (HMAC con la clave del
 //      almacén); con la misma clave la urna restaurada los reconoce, con otra no; una foto
 //      vieja con los códigos en claro se pasa a marcas.
+//  10. Una boleta por socio: el que trae poderes vota por varios con su código, cada boleta
+//      con su peso; el que llega tarde entra y el que se va sin votar sale.
+//  11. La secreta no se deduce: abierta, el recuento no sale; ni la foto ni otro teléfono con
+//      el mismo código dicen qué se votó.
+//  12. Se puede probar: hora de cierre, regla fija, comprobantes y la cadena de huellas.
 // ============================================================================
 #include <cstdio>
 #include <map>
@@ -103,10 +108,13 @@ void formal() {
     CHECK(!v.votar("tel-1", "ZZZZ", 0).empty(), "con un codigo que no esta en el padron, tampoco");
     CHECK(v.votar("tel-1", "A1B2", 0).empty(), "con el suyo, si");
 
-    // El mismo codigo desde OTRO telefono sigue siendo un solo voto.
-    CHECK(v.votar("tel-99", "A1B2", 1).empty(), "puede cambiarlo desde otro telefono");
+    // El mismo codigo desde OTRO telefono no cambia el voto: el codigo lo conoce tambien
+    // la mesa que lo entrego. Desde el mismo, si, y sigue siendo uno.
+    CHECK(v.votar("tel-1", "A1B2", 1).empty(), "puede cambiarlo desde su telefono");
+    const std::string otro = v.votar("tel-99", "A1B2", 0);
+    CHECK(std::string(Votacion::codigoDeMotivo(otro)) == "otro_telefono", "desde otro telefono, no");
     json e = v.estado();
-    CHECK(e["votaron"] == 1, "pero sigue siendo UN voto");
+    CHECK(e["votaron"] == 1 && votosDe(e["resultado"], "En contra") == 1, "y sigue siendo UN voto, el suyo");
 
     v.votar("tel-2", "C3D4", 0);
     e = v.estado();
@@ -125,7 +133,9 @@ void formal() {
     CHECK(se["secreta"] == true, "es secreta");
     CHECK(se["quienes"].size() == 1, "se sabe que Jose voto");
     CHECK(!se["quienes"][0].contains("opcion"), "pero no que voto");
-    CHECK(votosDe(se["resultado"], "A favor") == 1, "el recuento igual sale");
+    CHECK(se["resultado"].empty() && se["opciones"].size() == 2, "ni como va: con quien voto recien, se deduce");
+    s.cerrar(2000);
+    CHECK(votosDe(s.estado()["resultado"], "A favor") == 1, "cerrada, el recuento sale");
 }
 
 // --- 6) En vivo -------------------------------------------------------------
@@ -227,12 +237,13 @@ void sobrevive() {
         CHECK(!f.contains("votos") && f["votaron"].size() == 2, "la foto de una secreta no dice quién votó qué");
         Votacion otra;
         otra.restaurar(f);
-        CHECK(votosDe(otra.estado()["resultado"], "A favor") == 2 && otra.estado()["votaron"] == 2,
-              "los votos de antes cuentan");
+        CHECK(otra.estado()["votaron"] == 2, "los votos de antes cuentan");
         CHECK(!otra.votar("", "AAA", 1).empty(), "uno sellado no se puede cambiar");
         CHECK(otra.votar("", "CCC", 1).empty(), "el que faltaba vota");
-        CHECK(votosDe(otra.estado()["resultado"], "En contra") == 1, "y suma");
         CHECK(otra.estado()["faltanVotar"].empty(), "ya no falta nadie");
+        otra.cerrar(2000);
+        CHECK(votosDe(otra.estado()["resultado"], "A favor") == 2 && votosDe(otra.estado()["resultado"], "En contra") == 1,
+              "y al cerrar, la cuenta es la de todos");
     }
     // Vacía: sin nada.
     Votacion v;
@@ -271,6 +282,162 @@ void codigos_no_en_claro() {
     CHECK(migrada.foto().dump().find("AAA111") == std::string::npos, "y al guardarla de nuevo, ya sin el código en claro");
 }
 
+// --- 10) Poderes, pesos y los que llegan tarde ---------------------------------
+Votacion::Apertura consorcio(bool secreta) {
+    Votacion::Apertura a;
+    a.pregunta = "¿Se aprueba la cuota extraordinaria?";
+    a.opciones = {"A favor", "En contra", "Abstención"};
+    a.modo = Votacion::Modo::Formal;
+    a.secreta = secreta;
+    a.vinculante = a.ponderada = true;
+    // Ana trae los poderes de Beto y Ceci; Dino vota por él.
+    a.habilitados["ANA222"] = {"Ana", {{"ana", "Ana", Votacion::pesoDe(10.1)}, {"beto", "Beto", Votacion::pesoDe(20.2), true}, {"ceci", "Ceci", Votacion::pesoDe(5), true}}};
+    a.habilitados["DINO22"] = {"Dino", {{"dino", "Dino", Votacion::pesoDe(30)}}};
+    a.podian = 10;
+    a.podianPeso = Votacion::pesoDe(100);
+    a.presentes = 4;
+    a.presentesPeso = Votacion::pesoDe(65.3);
+    a.regla = {{"mayoria", "absoluta"}};
+    a.ahoraMs = 1000;
+    return a;
+}
+
+void poderes_y_pesos() {
+    Votacion v;
+    Votacion::Apertura a = consorcio(false);
+    CHECK(v.abrir(a), "abre con boletas");
+    json p = v.estadoPublico("tel-ana", "ANA222");
+    CHECK(p["boletas"].size() == 3 && p["boletas"][0]["nombre"] == "Ana" && p["boletas"][0]["poder"] == false,
+          "Ana ve sus tres boletas, la suya primero");
+    CHECK(p["vinculante"] == true, "y que decide");
+    CHECK(!v.estadoPublico("tel-dino", "DINO22").contains("boletas"), "el que vota solo por él no ve boletas");
+
+    CHECK(v.votar("tel-ana", "ANA222", 0).empty(), "vota por los tres de una vez");
+    json e = v.estado();
+    CHECK(e["votaron"] == 3 && votosDe(e["resultado"], "A favor") == 3, "son tres votos");
+    CHECK(e["resultado"][0]["peso"].get<double>() == 35.3, "que pesan 10,1 + 20,2 + 5 = 35,3, exacto");
+    // Uno de los que representa le pidió otra cosa.
+    int deBeto = -1;
+    for (const json& b : p["boletas"]) if (b["nombre"] == "Beto") deBeto = b["n"].get<int>();
+    CHECK(v.votar("tel-ana", "ANA222", 1, deBeto).empty(), "y cambia solo la de Beto");
+    e = v.estado();
+    CHECK(votosDe(e["resultado"], "A favor") == 2 && e["resultado"][1]["peso"].get<double>() == 20.2, "esa sola");
+    bool dicePor = false;
+    for (const json& q : e["quienes"]) dicePor |= q["nombre"] == "Beto" && q["por"] == "Ana" && q["opcion"] == "En contra";
+    CHECK(dicePor, "y consta quién votó por él");
+    CHECK(!v.votar("tel-ana", "ANA222", 0, 7).empty(), "una boleta que no existe se rechaza");
+
+    // Con la votación abierta llega Beto en persona (ya votaron por él) y Elsa (nadie); Dino se va.
+    a.habilitados["BETO22"] = {"Beto", {{"beto", "Beto", Votacion::pesoDe(20.2)}}};
+    a.habilitados["ELSA22"] = {"Elsa", {{"elsa", "Elsa", Votacion::pesoDe(8)}}};
+    a.habilitados["ANA222"].boletas.erase(a.habilitados["ANA222"].boletas.begin() + 1);
+    a.habilitados.erase("DINO22");
+    CHECK(v.actualizarHabilitados(a.habilitados, 10, a.podianPeso, 4, Votacion::pesoDe(43.3)), "se actualiza abierta");
+    CHECK(std::string(Votacion::codigoDeMotivo(v.votar("tel-beto", "BETO22", 0))) == "representado",
+          "por Beto ya se votó: no vota dos veces");
+    CHECK(v.votar("tel-elsa", "ELSA22", 0).empty(), "la que llegó tarde vota");
+    CHECK(!v.votar("tel-dino", "DINO22", 0).empty(), "el que se fue sin votar, no");
+    CHECK(v.estado()["votaron"] == 4 && v.estado()["faltanVotar"].empty(), "cuatro votos, no falta nadie");
+    CHECK(v.cerrar(5000) && !v.actualizarHabilitados(a.habilitados, 1, 1, 1, 1), "cerrada no se toca más");
+
+    // El representado llega ANTES de que voten por él: su boleta es suya.
+    Votacion w;
+    a = consorcio(false);
+    w.abrir(a);
+    a.habilitados["BETO22"] = {"Beto", {{"beto", "Beto", Votacion::pesoDe(20.2)}}};
+    a.habilitados["ANA222"].boletas.erase(a.habilitados["ANA222"].boletas.begin() + 1);
+    w.actualizarHabilitados(a.habilitados, 10, a.podianPeso, 4, a.presentesPeso);
+    CHECK(w.votar("t1", "ANA222", 0).empty() && w.votar("t2", "BETO22", 1).empty() && w.estado()["votaron"] == 3,
+          "Ana vota por ella y por Ceci; Beto, por él");
+
+    // Dos códigos que traen al mismo socio: una sola boleta.
+    Votacion x;
+    a = consorcio(false);
+    a.habilitados["DINO22"].boletas.push_back({"beto", "Beto", Votacion::pesoDe(20.2), true});
+    x.abrir(a);
+    x.votar("t1", "ANA222", 0);
+    x.votar("t2", "DINO22", 1);
+    CHECK(x.estado()["votaron"] == 4, "cuatro socios, cuatro votos, aunque a uno lo traigan dos");
+
+    // Y todo vuelve de una caída.
+    Votacion otra;
+    otra.restaurar(json::parse(v.foto().dump()));
+    CHECK(otra.estado() == v.estado() && otra.historial() == v.historial(), "la foto lleva boletas, pesos y regla");
+}
+
+// --- 11) La secreta no se deduce -------------------------------------------------
+void secreta_de_verdad() {
+    Votacion v;
+    v.setClaveCodigos("clave-de-prueba");
+    v.abrir(consorcio(true));
+    v.setMostrarEnVivo(true);
+    v.votar("tel-dino", "DINO22", 1);
+    CHECK(!v.estadoPublico("", "").contains("resultado"), "abierta no muestra el resultado ni pidiéndolo");
+    CHECK(v.estadoPublico("tel-dino", "DINO22")["miVoto"] == 1, "su teléfono ve lo que votó");
+    const json mesa = v.estadoPublico("tel-mesa", "DINO22");
+    CHECK(mesa["miVoto"] == -1 && mesa["yaVoto"] == true, "otro con su código ve que votó, no qué");
+    CHECK(!mesa.contains("comprobantes"), "ni su comprobante");
+    const json f = v.foto();
+    CHECK(!f.contains("votos") && !f.contains("conteo"), "la foto no dice cómo va");
+    CHECK(f["recuento"]["cifrado"] != v.foto()["recuento"]["cifrado"], "ni se ve si cambió: se cifra distinto cada vez");
+    Votacion sinClave;
+    sinClave.setClaveCodigos("otra");
+    sinClave.restaurar(f);
+    sinClave.cerrar(1);
+    CHECK(votosDe(sinClave.estado()["resultado"], "En contra") == 0, "sin la clave, el archivo no lo dice");
+    Votacion misma;
+    misma.setClaveCodigos("clave-de-prueba");
+    misma.restaurar(json::parse(f.dump()));
+    misma.cerrar(3000);
+    CHECK(votosDe(misma.estado()["resultado"], "En contra") == 1 && misma.estado()["resultado"][1]["peso"] == 30,
+          "con la clave vuelve entero, con su peso");
+    // Los coeficientes los conocen todos: «en contra, 30» sería decir «fue Dino».
+    const json afuera = misma.estadoPublico("", "");
+    CHECK(votosDe(afuera["resultado"], "En contra") == 1 && !afuera["resultado"][1].contains("peso") && !afuera["resultado"][0].contains("peso"),
+          "con pocos votos, el peso no sale a los teléfonos ni a la pantalla");
+    CHECK(afuera["pesoReservado"] == true && misma.estado()["pesoReservado"] == true, "y se dice que está reservado");
+    const json guardada = misma.historial()[0];
+    for (const json& q : guardada["quienes"]) CHECK(!q.contains("opcion"), "el historial dice quién, no qué");
+}
+
+// --- 12) La prueba ------------------------------------------------------------------
+void prueba_del_resultado() {
+    Votacion v;
+    v.setClaveCodigos("clave-de-prueba");
+    v.abrir(consorcio(true));
+    v.votar("tel-ana", "ANA222", 0);
+    v.votar("tel-dino", "DINO22", 1);
+    const json mio = v.estadoPublico("tel-dino", "DINO22")["comprobantes"];
+    CHECK(mio.size() == 1, "el que votó tiene su comprobante");
+    v.cerrar(9000);
+    CHECK(v.estado()["hastaMs"] == 9000, "queda la hora de cierre");
+    json h = v.historial();
+    CHECK(h[0]["regla"]["mayoria"] == "absoluta" && h[0]["hastaMs"] == 9000, "y la regla con la que se abrió");
+    bool esta = false;
+    for (const json& c : h[0]["comprobantes"]) esta |= c == mio[0];
+    CHECK(esta && h[0]["comprobantes"].size() == 4, "su comprobante está entre los cuatro contados");
+
+    // Reemplazar una secreta sin cerrarla: al historial va con su resultado.
+    v.abrir(consorcio(true));
+    v.votar("tel-dino", "DINO22", 0);
+    Votacion::Apertura otra = consorcio(false);
+    otra.ahoraMs = 12000;
+    v.abrir(otra);
+    v.cerrar(13000);
+    h = v.historial();
+    CHECK(h.size() == 3 && votosDe(h[1]["resultado"], "A favor") == 1 && h[1]["hastaMs"] == 12000,
+          "la reemplazada queda entera y con su hora");
+    CHECK(Votacion::cadenaIntacta(h), "la cadena cierra");
+    CHECK(Votacion::cadenaIntacta(json::parse(h.dump())), "también leída de un archivo");
+    json tocado = h;
+    tocado[0]["resultado"][0]["votos"] = 9;
+    CHECK(!Votacion::cadenaIntacta(tocado), "cambiar un número la rompe");
+    tocado = h;
+    tocado.erase(1);
+    CHECK(!Votacion::cadenaIntacta(tocado), "sacar una votación también");
+    CHECK(Votacion::cadenaIntacta(json::array()), "vacía, no hay nada roto");
+}
+
 } // namespace
 
 int main() {
@@ -282,6 +449,9 @@ int main() {
     historial();
     sobrevive();
     codigos_no_en_claro();
+    poderes_y_pesos();
+    secreta_de_verdad();
+    prueba_del_resultado();
     if (g_fallos == 0) std::printf("test_votacion: OK\n");
     return g_fallos == 0 ? 0 : 1;
 }

@@ -37,6 +37,7 @@ motor::Transmision::Config transmisionDe(const json& j) {
     c.fps = valor(j, "fps", c.fps);
     c.codificadores = valor(j, "codificadores", c.codificadores);
     c.control = motor::controlTasaDe(valor<std::string>(j, "control", "CBR"));
+    c.retardoS = std::max(0, valor(j, "retardo_s", c.retardoS));
     return c;
 }
 
@@ -108,7 +109,8 @@ void ponerClaves(json& j, const json& claves) {
 json aJson(const motor::Transmision::Config& c) {
     return {{"url", c.url},         {"url_respaldo", c.urlRespaldo}, {"kbps", c.kbps},
             {"kbps_audio", c.kbpsAudio}, {"gop_s", c.gopSeg},   {"fps", c.fps},
-            {"codificadores", c.codificadores}, {"control", motor::nombreControlTasa(c.control)}};
+            {"codificadores", c.codificadores}, {"control", motor::nombreControlTasa(c.control)},
+            {"retardo_s", c.retardoS}};
 }
 
 json aJson(const motor::Grabacion::Config& c) {
@@ -132,6 +134,7 @@ json aJson(const Pedido& p) {
     json j{{"seq", p.seq},
            {"video", {{"ancho", p.ancho}, {"alto", p.alto}, {"fps_n", p.fpsN}, {"fps_d", p.fpsD}}},
            {"placa_texto", p.placaTexto}};
+    if (p.tapado) j["tapado"] = true, j["tapado_ms"] = p.tapadoMs;
     if (p.transmision) j["transmision"] = aJson(*p.transmision);
     if (p.grabacion) j["grabacion"] = aJson(*p.grabacion);
     if (p.copia) j["copia"] = aJson(*p.copia);
@@ -169,6 +172,8 @@ Pedido pedidoDe(const json& j) {
         p.fpsD = std::max(1, valor(v, "fps_d", p.fpsD));
     }
     p.placaTexto = valor(j, "placa_texto", p.placaTexto);
+    p.tapado = valor(j, "tapado", p.tapado);
+    p.tapadoMs = std::max(0, valor(j, "tapado_ms", p.tapadoMs));
     if (const json* b = bloque(j, "transmision")) p.transmision = transmisionDe(*b);
     if (const json* b = bloque(j, "grabacion")) p.grabacion = grabacionDe(*b);
     if (const json* b = bloque(j, "copia")) p.copia = grabacionDe(*b);

@@ -1,0 +1,524 @@
+{
+ "scenes": [
+  {
+   "name": "Standby",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279767056,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Standby slate",
+     "rect": [
+      0.08333333333333333,
+      0.09,
+      0.8333333333333334,
+      0.574
+     ],
+     "settings": {
+      "grafico": "espera",
+      "ancho": 1600,
+      "alto": 620,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {
+       "titulo": "Starting in",
+       "bajada": "",
+       "acento": "#ff4d8d",
+       "etiqueta": "Almost there"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_medio",
+     "name": "Countdown",
+     "rect": [
+      0.35,
+      0.68,
+      0.3,
+      0.2
+     ],
+     "settings": {
+      "local_file": "Media/cuenta-5-minutos.mp4",
+      "looping": false,
+      "clear_on_media_end": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Just chatting",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_gst_fuente",
+     "name": "Camera",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_chat_overlay",
+     "name": "Chat",
+     "rect": [
+      0.7,
+      0.1,
+      0.28,
+      0.8
+     ],
+     "settings": {},
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Slate",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360,
+      "valores": {
+       "acento": "#ff4d8d"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Goal",
+     "rect": [
+      0.02,
+      0.035,
+      0.27,
+      0.0926
+     ],
+     "settings": {
+      "grafico": "meta",
+      "ancho": 518,
+      "alto": 100,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Vote",
+     "rect": [
+      0.02,
+      0.15,
+      0.27,
+      0.2963
+     ],
+     "settings": {
+      "grafico": "votacion",
+      "ancho": 518,
+      "alto": 320,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Camera only",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_gst_fuente",
+     "name": "Camera",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lower third",
+     "rect": [
+      0.04,
+      0.7162962962962963,
+      0.46875,
+      0.2037037037037037
+     ],
+     "settings": {
+      "grafico": "zocalo",
+      "ancho": 900,
+      "alto": 220,
+      "valores": {
+       "acento": "#ff4d8d"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Slate",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360,
+      "valores": {
+       "acento": "#ff4d8d"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Watching something",
+   "folder": "",
+   "sources": [
+    {
+     "id": "screen_capture",
+     "name": "Screen",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "show_cursor": false
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Camera",
+     "rect": [
+      0.74,
+      0.7,
+      0.24,
+      0.27
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Slate",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360,
+      "valores": {
+       "acento": "#ff4d8d"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "With guest",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279767056,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Camera",
+     "rect": [
+      0,
+      0.1,
+      0.5,
+      0.8
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Remoto con la palabra",
+     "rect": [
+      0.5,
+      0.1,
+      0.5,
+      0.8
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "remoto",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Remoto.1",
+      "pipeline_audio": "",
+      "slot": 1,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lower third",
+     "rect": [
+      0.04,
+      0.7162962962962963,
+      0.46875,
+      0.2037037037037037
+     ],
+     "settings": {
+      "grafico": "zocalo",
+      "ancho": 900,
+      "alto": 220,
+      "valores": {
+       "acento": "#ff4d8d"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Slate",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360,
+      "valores": {
+       "acento": "#ff4d8d"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Break",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279767056,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Be right back",
+     "rect": [
+      0.08333333333333331,
+      0.21296296296296297,
+      0.8333333333333334,
+      0.5740740740740741
+     ],
+     "settings": {
+      "grafico": "pausa",
+      "ancho": 1600,
+      "alto": 620,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {
+       "acento": "#ff4d8d",
+       "bajada": "In a few minutes"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Closing",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4279767056,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Closing slate",
+     "rect": [
+      0.08333333333333331,
+      0.21296296296296297,
+      0.8333333333333334,
+      0.5740740740740741
+     ],
+     "settings": {
+      "grafico": "cierre",
+      "ancho": 1600,
+      "alto": 620,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {
+       "acento": "#ff4d8d",
+       "bajada": "The video stays on the channel"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  }
+ ],
+ "currentScene": "Standby",
+ "record": {
+  "replaySegundos": 15
+ }
+}

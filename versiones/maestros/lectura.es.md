@@ -35,9 +35,9 @@ la clase.
 | **Taller** | Todos se ven y participan |
 | **Clase o charla online** | Con inscriptos, preguntas y material |
 
-Las clases que guardás aparecen en el inicio, listas para volver a abrirlas. Para preparar una, seis pasos te
-llevan desde los materiales hasta la grabación: preparar, probar, asistencia, dar la clase, preguntas y
-terminar.
+Las clases que guardás aparecen en el inicio, listas para volver a abrirlas. Para preparar una, siete pasos te
+llevan desde la tarea hasta la grabación: preparar, materiales, probar, asistencia, dar la clase, preguntas
+y terminar.
 
 Cuatro temas cambian todo el aspecto con un clic: Recreo, Pizarrón, Cuaderno y Noche.
 

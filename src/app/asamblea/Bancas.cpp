@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "asamblea/Bancas.hpp"
+#include "arranque/ArchivoConfig.hpp"
 #include "i18n/I18nTexto.hpp"
 #include <cctype>
 #include <sstream>
@@ -18,6 +19,8 @@ namespace ba::app::asamblea {
 using json = nlohmann::json;
 
 Bancas::Bancas(Cuerpo& cuerpo, Ganchos g, QObject* parent) : QObject(parent), cuerpo_(cuerpo), g_(std::move(g)) {
+    if (!g_.archivo.empty())
+        asignadoS_ = asignadoTurnoS_ = std::clamp(config::leerObjeto(g_.archivo).value("asignado_s", asignadoS_), 10, 4 * 3600);
     // Cuatro veces por segundo (como el de los oradores remotos): el texto cambia al segundo justo.
     tic_.setInterval(250);
     connect(&tic_, &QTimer::timeout, this, &Bancas::actualizarReloj);
@@ -41,10 +44,10 @@ void Bancas::actualizarReloj() {
 json Bancas::estadoJson() const {
     json cola = json::array();
     for (const auto& id : cola_) {
-        const json i = cuerpo_.buscar(id);
+        const json i = quien(id);
         if (!i.empty()) cola.push_back(i);
     }
-    const json alAire = alAire_.empty() ? json() : cuerpo_.buscar(alAire_);
+    const json alAire = alAire_.empty() ? json() : quien(alAire_);
     const long long ahora = QDateTime::currentMSecsSinceEpoch();
     json bancas = json::array();
     for (const auto& i : cuerpo_.integrantes())
@@ -64,7 +67,7 @@ QVariantMap Bancas::estado() const {
 }
 
 void Bancas::agregar(const QString& clave) {
-    const json i = cuerpo_.buscar(clave.toStdString());
+    const json i = quien(clave.toStdString());
     if (i.empty()) return avisarError(tr("no hay nadie con esa banca, id o nombre en el cuerpo"));
     const std::string id = i.value("id", std::string());
     if (id == alAire_ || std::find(cola_.begin(), cola_.end(), id) != cola_.end()) return;
@@ -73,12 +76,38 @@ void Bancas::agregar(const QString& clave) {
     emit cambio();
 }
 
+json Bancas::quien(const std::string& clave) const {
+    const auto p = personas_.find(clave);
+    return p != personas_.end() ? p->second : cuerpo_.buscar(clave);
+}
+
+bool Bancas::agregarPersona(const QString& nombre, const QString& cargo) {
+    const std::string n = nombre.simplified().toStdString();
+    if (n.empty()) {
+        avisarError(tr("Falta el nombre de quien va a hablar."));
+        return false;
+    }
+    // Quien tiene banca va con la suya: su cámara, su micrófono y su bloque.
+    if (const json i = cuerpo_.buscar(n); !i.empty()) {
+        agregar(QString::fromStdString(i.value("id", std::string())));
+        return true;
+    }
+    const std::string id = "persona:" + Cuerpo::normalizar(n), c = cargo.simplified().toStdString();
+    // Anotada otra vez, sigue con el nombre y el cargo que tenía, salvo que ahora se diga otro cargo.
+    json& p = personas_[id];
+    if (p.is_null()) p = {{"id", id}, {"nombre", n}, {"cargo", c}, {"cargo_oficial", c}, {"banca", ""}, {"bloque", ""}};
+    else if (!c.empty()) p["cargo"] = p["cargo_oficial"] = c;
+    agregar(QString::fromStdString(id));
+    return true;
+}
+
 void Bancas::avisarFila() {
     if (g_.filaCambio) g_.filaCambio(cola_, alAire_);
 }
 
 void Bancas::setAsignado(int segundos) {
     asignadoS_ = std::clamp(segundos, 10, 4 * 3600);
+    if (!g_.archivo.empty()) config::guardar(g_.archivo, json{{"asignado_s", asignadoS_}});
     emit cambio();
 }
 
@@ -93,7 +122,7 @@ void Bancas::sumarTiempo(int segundos) {
 }
 
 void Bancas::quitar(const QString& clave) {
-    const json i = cuerpo_.buscar(clave.toStdString());
+    const json i = quien(clave.toStdString());
     const std::string id = i.value("id", clave.toStdString());
     cola_.erase(std::remove(cola_.begin(), cola_.end(), id), cola_.end());
     avisarFila();
@@ -101,14 +130,14 @@ void Bancas::quitar(const QString& clave) {
 }
 
 void Bancas::alAire(const QString& clave, const QString& modo, int segundos) {
-    const json i = cuerpo_.buscar(clave.toStdString());
+    const json i = quien(clave.toStdString());
     if (i.empty()) return avisarError(tr("no hay nadie con esa banca, id o nombre en el cuerpo"));
     aviso_.clear();
     const std::string id = i.value("id", std::string());
     // El micrófono de la anterior se cierra (en la central y en la mezcla).
     if (!alAire_.empty() && alAire_ != id) {
         if (g_.esRemoto && g_.palabraRemota && g_.esRemoto(alAire_)) g_.palabraRemota(alAire_, false, 0);
-        const json ant = cuerpo_.buscar(alAire_);
+        const json ant = quien(alAire_);
         if (g_.microfonoBanca) g_.microfonoBanca(ant.value("banca", std::string()), false, true);
         const std::string mic = ant.value("microfono", json::object()).value("fuente", std::string());
         if (!mic.empty() && g_.microfono) g_.microfono(mic, false);
@@ -129,7 +158,7 @@ void Bancas::alAire(const QString& clave, const QString& modo, int segundos) {
                                       {camara});
         else if (const std::string e = g_.irAPosicion(camara, posicion); !e.empty())
             aviso_ = "PTZ: " + e;
-    } else if (camara.empty() && !remoto) {
+    } else if (camara.empty() && !remoto && !personas_.count(id)) {
         aviso_ = ba::i18n::traducir("asamblea", "la banca no tiene preset de cámara (Cuerpo)");
     }
     // 2. La escena del orador, armada o al aire: la que tiene la fuente «Banca con la
@@ -281,7 +310,7 @@ void Bancas::enfocar(const QString& que, bool forzar) {
 
 void Bancas::terminar() {
     if (alAire_.empty()) return;
-    const json i = cuerpo_.buscar(alAire_);
+    const json i = quien(alAire_);
     if (g_.esRemoto && g_.palabraRemota && g_.esRemoto(alAire_)) g_.palabraRemota(alAire_, false, 0);
     const std::string mic = i.value("microfono", json::object()).value("fuente", std::string());
     if (!mic.empty() && g_.microfono) g_.microfono(mic, false);
@@ -299,7 +328,7 @@ void Bancas::siguiente(const QString& modo) {
 
 json Bancas::oradorParaZocalo() const {
     if (alAire_.empty()) return json::object();
-    const json i = cuerpo_.buscar(alAire_);
+    const json i = quien(alAire_);
     if (i.empty()) return json::object();
     return {{"nombre", i.value("nombre", std::string())},
             {"cargo", i.value("cargo_oficial", std::string())},

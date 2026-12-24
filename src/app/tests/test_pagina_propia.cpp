@@ -202,6 +202,7 @@ int main() {
         CHECK(ins("terminado").is_null(), "terminado, no");
     }
 
+    ba::persist::cola().vaciar(); // en Windows no se borra lo que la cola todavía está escribiendo
     fs::remove_all(ev);
     std::printf(g_fallos ? "test_pagina_propia: %d fallos\n" : "test_pagina_propia: OK\n", g_fallos);
     return g_fallos ? 1 : 0;

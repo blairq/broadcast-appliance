@@ -199,6 +199,67 @@ int main() {
     const json r = o.rotulos(v);
     CHECK(r[0]["grafico"] == "letra" && r[0]["valores"]["estrofa"] == "n" && r[1]["ocultar"] == "zocalo",
           "los gráficos, en la forma del motor");
+
+    // --- La pantalla de la sala ---
+    const auto pone = [&o, &otro](const char* accion, const json& a) {
+        return o.aplicar(otro, accion, a, {});
+    };
+    const auto enSala = [&o, &otro](const char* grafico) {
+        for (const json& x : o.rotulos(o.vista(otro, {})))
+            if (x.value("grafico", "") == grafico) return x["valores"];
+        return json();
+    };
+    CHECK(enSala("letra-sala")["texto"] == "n" && enSala("letra-sala")["titulo"] == "Nuevo",
+          "la misma letra va a la sala, con el nombre del canto");
+    CHECK(enSala("orden-celebracion")["renglones"] == "> Nuevo", "el orden marca por dónde van");
+    CHECK(pone("sala", {{"tema", "oscuro"}, {"tamano", 900}, {"mayusculas", true}}).empty() &&
+              enSala("letra-sala")["fondo"] == "#000000" && enSala("letra-sala")["tamano"] == 140 &&
+              enSala("letra-sala")["mayusculas"] == "si" && enSala("orden-celebracion")["fondo"] == "#000000",
+          "el tema y el tamaño, en los dos gráficos");
+    CHECK(pone("sala", {{"fondo", "#5a1537"}}).empty() && otro["sala"]["tema"] == "propio",
+          "un color a mano es un tema propio");
+    CHECK(!pone("sala", {{"letra", "#601a3c"}}).empty() && !pone("sala", {{"fondo", "rojo"}}).empty() &&
+              !pone("sala", {{"tema", "x"}}).empty() && otro["sala"]["fondo"] == "#5a1537",
+          "los colores que no se leen, o no existen, se rechazan y queda lo de antes");
+    CHECK(pone("sala", {{"transmision", false}}).empty() &&
+              o.rotulos(o.vista(otro, {}))[0]["ocultar"] == "letra" && enSala("letra-sala")["texto"] == "n",
+          "la letra puede quedar solo en la sala");
+    CHECK(pone("silencio", {{"si", true}}).empty() && enSala("letra-sala")["texto"] == "" &&
+              enSala("letra-sala")["fondo"] == "#5a1537",
+          "en silencio la sala queda con el fondo quieto");
+    otro["sala"]["lugar"] = 3;
+    CHECK(enSala("letra-sala")["lugar"] == "centro" && enSala("letra-sala")["fondo"] == "#5a1537",
+          "una opción rota no arrastra a las otras");
+
+    // --- El minuto de cada parte en la grabación ---
+    json boda = o.vacio();
+    ba::app::oficio::Momento m;
+    m.ahoraMs = 1000000;
+    const auto hace = [&](const char* accion, const json& a = json::object()) {
+        return o.aplicar(boda, accion, a, m);
+    };
+    const auto cortes = [&]() { return o.vista(boda, {})["privado"]["cortes"]; };
+    for (const char* t : {"Entrada", "Votos", "Firma"})
+        hace("agregar", {{"tipo", "momento"}, {"titulo", t}});
+    hace("siguiente");
+    CHECK(cortes().empty(), "sin grabar no se anota nada");
+    m.grabaDesdeMs = 1000000, m.grabaArchivo = "/g/boda.mkv", m.ahoraMs += 60000;
+    hace("siguiente");
+    m.ahoraMs += 2000, hace("silencio");
+    m.ahoraMs += 88000, hace("siguiente");
+    hace("siguiente");
+    const json c = cortes();
+    CHECK(c.size() == 3 && c[0]["titulo"] == "Entrada" && c[0]["desde"] == 0 && c[0]["hasta"] == 60,
+          "lo que ya pasaba al empezar a grabar va desde el principio");
+    CHECK(c[1]["titulo"] == "Votos" && c[1]["desde"] == 60 && c[1]["hasta"] == 150 && c[2]["hasta"] == 0,
+          "cada parte va hasta la que sigue, y la última hasta el final");
+    CHECK(!o.vista(boda, {}).contains("cortes") &&
+              o.vista(boda, {}).dump().find("boda.mkv") != std::string::npos &&
+              publico(boda).dump().find("boda.mkv") == std::string::npos,
+          "la grabación no sale en la página");
+    hace("reiniciar");
+    CHECK(cortes().empty(), "una celebración repetida no trae los minutos de la anterior");
+
     v.erase("privado");
     CHECK(v.size() == 2 && v.dump().find("\"n\"") == std::string::npos, "sin lo privado, la letra no sale");
 

@@ -33,7 +33,7 @@ ColumnLayout {
     }
     Text {
         Layout.alignment: Qt.AlignHCenter
-        Layout.fillWidth: true // en una columna más angosta que el tope, dobla en vez de cortarse
+        Layout.fillWidth: true
         Layout.maximumWidth: vacio.chico ? 260 : 520
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap

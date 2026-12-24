@@ -1,0 +1,277 @@
+{
+ "nombre": "‹Service›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Mass, service, wedding or celebration: music, lyrics on screen, readings, streaming.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b311-g",
+   "nombre": "Before starting",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c309-g",
+     "tipo": "escena",
+     "texto": "Standby slate with the start time",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c310-g",
+     "tipo": "espera",
+     "texto": "Confirm everything is ready to start",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b316-g",
+   "nombre": "Welcome",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c312-g",
+     "tipo": "escena",
+     "texto": "On air: Wide shot",
+     "datos": {
+      "escena": "Wide shot"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c313-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: ‹Opening song›",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c314-g",
+     "tipo": "escena",
+     "texto": "On air: At the front",
+     "datos": {
+      "escena": "At the front"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c315-g",
+     "tipo": "nota",
+     "texto": "Greeting from whoever is leading",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b322-g",
+   "nombre": "Readings",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c317-g",
+     "tipo": "escena",
+     "texto": "On air: Reading",
+     "datos": {
+      "escena": "Reading"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c318-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Reader's name›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Reader's name›",
+       "cargo": "‹What is being read›",
+       "acento": "#b08d57",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c319-g",
+     "tipo": "nota",
+     "texto": "Reading",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c320-g",
+     "tipo": "escena",
+     "texto": "On air: Wide shot",
+     "datos": {
+      "escena": "Wide shot"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c321-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: ‹Song›",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b326-g",
+   "nombre": "Message",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c323-g",
+     "tipo": "escena",
+     "texto": "On air: At the front",
+     "datos": {
+      "escena": "At the front"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c324-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Speaker's name›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Speaker's name›",
+       "cargo": "",
+       "acento": "#b08d57",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c325-g",
+     "tipo": "nota",
+     "texto": "The message",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b329-g",
+   "nombre": "Silence",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c327-g",
+     "tipo": "escena",
+     "texto": "On air: Wide shot",
+     "datos": {
+      "escena": "Wide shot"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c328-g",
+     "tipo": "nota",
+     "texto": "Silence or prayer: keep the camera still and nothing on screen",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b335-g",
+   "nombre": "To close",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c330-g",
+     "tipo": "escena",
+     "texto": "On air: At the front",
+     "datos": {
+      "escena": "At the front"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c331-g",
+     "tipo": "nota",
+     "texto": "Community notices",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    },
+    {
+     "id": "c332-g",
+     "tipo": "escena",
+     "texto": "On air: Wide shot",
+     "datos": {
+      "escena": "Wide shot"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c333-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: ‹Closing song›",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c334-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

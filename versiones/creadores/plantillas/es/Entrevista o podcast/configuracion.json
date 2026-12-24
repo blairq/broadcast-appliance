@@ -1,0 +1,9 @@
+{
+ "descripcion": "Charla con invitado: dos planos, buen audio y recortes para redes.",
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "entrevista",
+  "icono": "🎙",
+  "orden": 10
+ }
+}

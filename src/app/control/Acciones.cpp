@@ -99,6 +99,13 @@ json Acciones::catalogo() const {
                                      "linea_adlib", {{"pieza", id}}));
             }
     }
+    if (g_.oficioTiene) {
+        // Lo del oficio que se hace sin mirar la ventana: con el juego a pantalla completa, desde un pedal.
+        const std::string oficio = traducir("acciones", "La herramienta de esta versión");
+        for (const auto& [accion, nombre] : {std::pair<std::string, std::string>{"marcar", traducir("acciones", "Marcar este momento")},
+                                             {"siguiente", traducir("acciones", "Pasar al siguiente de la lista")}})
+            if (g_.oficioTiene(accion)) c.push_back(herr("oficio_" + accion, nombre, oficio, "oficio", {{"accion", accion}}));
+    }
     for (int capa = 1; capa <= 4; ++capa)
         c.push_back({{"id", "dsk:" + std::to_string(capa)},
                      {"nombre", llenar(traducir("acciones", "Subir/bajar la capa DSK %1"), {std::to_string(capa)})},

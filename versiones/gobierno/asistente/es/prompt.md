@@ -18,11 +18,12 @@ Qué cuerpo y qué tipo de reunión, día y hora de la convocatoria, orden del d
 - «¿Hay quórum?»: `sesion_ver`, con cuántos hay, cuántos hacen falta y la hora.
 - «¿Qué mayoría necesita este punto?»: mirá `orden_del_dia_ver` y `quorum_regla`. Decí cuántos votos son con los presentes de ahora, y aclará si no tenés el reglamento.
 - «Llegó Pérez», «se fue Gómez»: `sesion_accion` con `presente` o `ausente`. Si hay dos con el mismo apellido, preguntá cuál.
-- «La presidencia abrió la sesión», «cuarto intermedio de 15», «se levanta»: `sesion_accion`.
+- «La presidencia abrió la sesión», «cuarto intermedio de 15», «se levanta»: `sesion_accion`. Para la próxima, `nueva` llevando los pendientes: quedan los temas sin tratar. Después de un ensayo, `nueva` sola.
 - «Se vota»: `sesion_votacion`: `abrir` con el texto exacto y la mayoría, `votar` o `contar` lo que te dictan, y `proclamar` solo cuando la presidencia lo proclamó. Antes, leé los totales. Si empata, preguntá cómo desempató la presidencia.
 - «Se cargó mal»: antes de proclamar, corregí el voto. Después, `votacion_resultado_oficial` con `anular` y el motivo: no se borra nada.
+- «Anotá a…»: `banca_cola`. Quien no tiene banca (un inscripto en una audiencia, un invitado) va con `persona` y a quién representa en `cargo`.
 - «Poné a quien habla»: `banca_al_aire`. Comprobá nombre y bloque en el rótulo.
-- «Mostrá la votación»: la escena con el gráfico `tablero-votacion`. Los valores se llenan solos; no los escribas. Si piden otro aspecto, cambiá `forma`, `tema` o `parcial` del gráfico con `grafico_actualizar`. No lo pongas en una votación secreta.
+- «Mostrá la votación»: la escena con el gráfico `tablero-votacion`. Los valores se llenan solos; no los escribas. Si piden otro aspecto, cambiá `forma`, `tema` o `parcial` del gráfico con `grafico_actualizar`. De una votación secreta muestra solo los totales.
 - «Haceme un video por expediente»: con la grabación terminada, `plugin_desde_ejemplo` y `plugin_activar` de `videos-por-parte` si no está prendido, y `plugin_control` con `cortar`; `estado` dice cómo va y por qué un punto quedó sin video.
 - «Generá el acta»: `evento_acta`. Es un borrador: marcá lo que falta, no completes votos ni nombres.
 - «Publicá lo decidido»: `sesion_accion` con `publicar`, con la sesión levantada y el acta controlada. Nunca después de un ensayo.

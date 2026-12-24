@@ -4,6 +4,7 @@ Todo en milisegundos de la hora del reloj (los `_ms` del orden del día, de la s
 """
 from __future__ import annotations
 
+import itertools
 import re
 
 _TAPAN = ("intermedio", "reservada")
@@ -34,8 +35,13 @@ def partes_del_orden(puntos: list, registro: list) -> list[dict]:
         if desde <= 0:
             continue
         hasta = int(p.get("fin_ms") or 0) or levanta or SIN_FIN
-        out.append({"n": p.get("n"), "titulo": p.get("titulo") or "", "expediente": p.get("expediente") or "",
-                    "desde_ms": desde, "hasta_ms": hasta})
+        parte = {"n": p.get("n"), "titulo": p.get("titulo") or "", "expediente": p.get("expediente") or "",
+                 "desde_ms": desde, "hasta_ms": hasta}
+        # Un punto que se dejó y se retomó: van sus dos ratos y no lo que se trató en el medio.
+        veces = [[int(v["desde"]), int(v.get("hasta") or 0) or levanta or SIN_FIN] for v in p.get("veces") or []]
+        if len(veces) > 1:
+            parte.update(veces=veces, desde_ms=veces[0][0], hasta_ms=veces[-1][1])
+        out.append(parte)
     return out
 
 
@@ -61,10 +67,9 @@ def plan(partes: list, grabaciones: list, fuera: list, antes: int = 0, despues: 
     Cada grabación trae `corrimiento` (cuánto puede errarle la hora anotada): se suma al resguardo."""
     out = []
     for p in partes:
-        d, h = int(p["desde_ms"]) - antes, int(p["hasta_ms"])
-        h = h if h >= SIN_FIN else h + despues
+        ratos = [(int(d) - antes, h if h >= SIN_FIN else int(h) + despues) for d, h in p.get("veces") or [(p["desde_ms"], p["hasta_ms"])]]
         tramos, tapado = [], False
-        for g in grabaciones:
+        for (d, h), g in itertools.product(ratos, grabaciones):
             gd, gh = int(g["desde_ms"]), int(g["hasta_ms"])
             a, b = max(d, gd), min(h, gh)
             if b <= a:

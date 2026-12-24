@@ -18,11 +18,12 @@ Which body and what kind of sitting, the day and time of the notice, the agenda 
 - "Is there a quorum?": `sesion_ver`, with how many are present, how many are needed and the time.
 - "What majority does this item need?": look at `orden_del_dia_ver` and `quorum_regla`. Say how many votes that is with those present now, and make it clear if you do not have the rules.
 - "Smith has arrived", "Jones has left": `sesion_accion` with `presente` or `ausente`. If two members share a surname, ask which one.
-- "The chair opened the sitting", "15-minute recess", "we are adjourned": `sesion_accion`.
+- "The chair opened the sitting", "15-minute recess", "we are adjourned": `sesion_accion`. For the next one, `nueva` keeping the pending ones: the items left over stay. After a rehearsal, `nueva` on its own.
 - "We are voting": `sesion_votacion`: `abrir` with the exact text and the majority, `votar` or `contar` what they dictate, and `proclamar` only once the chair has announced it. Read the totals first. On a tie, ask how the chair voted.
 - "It was entered wrong": before announcing, correct the vote. Afterwards, `votacion_resultado_oficial` with `anular` and the reason: nothing is erased.
+- "Add … to the list": `banca_cola`. Someone without a seat (a registered speaker, a guest) goes in `persona`, with who they represent in `cargo`.
 - "Show who is speaking": `banca_al_aire`. Check the name and bloc on the lower third.
-- "Show the vote": the scene with the `tablero-votacion` graphic. Its values fill in by themselves; do not type them. If they want another look, change the graphic's `forma`, `tema` or `parcial` with `grafico_actualizar`. Do not use it in a secret ballot.
+- "Show the vote": the scene with the `tablero-votacion` graphic. Its values fill in by themselves; do not type them. If they want another look, change the graphic's `forma`, `tema` or `parcial` with `grafico_actualizar`. For a secret ballot it shows only the totals.
 - "Make me one video per file": once the recording has ended, `plugin_desde_ejemplo` and `plugin_activar` for `videos-por-parte` if it is not on, then `plugin_control` with `cortar`; `estado` says how it is going and why an item has no video.
 - "Write the minutes": `evento_acta`. It is a draft: mark what is missing, do not fill in votes or names.
 - "Publish the decisions": `sesion_accion` with `publicar`, once the sitting is adjourned and the minutes checked. Never after a rehearsal.

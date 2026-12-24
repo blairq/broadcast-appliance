@@ -17,6 +17,9 @@ Guiada {
         if (v) return { texto: v.empate ? qsTr("Falta el desempate") : qsTr("Proclamar"), icono: "✓", activo: v.listo && !v.empate,
                         confirmar: qsTr("¿La presidencia proclamó el resultado? A favor %1, en contra %2, abstenciones %3.").arg(v.afirmativos).arg(v.negativos).arg(v.abstenciones),
                         hace: () => sesion.proclamarUi() }
+        // La primera vez, sin nadie en las bancas, no hay quórum posible: primero, cargarlas.
+        if (s.estado === "sin_abrir" && (s.integrantes || []).length === 0)
+            return { texto: qsTr("Cargar los integrantes"), icono: "→", activo: true, confirmar: "", hace: () => irA("2") }
         if (s.estado === "sin_abrir") return { texto: qsTr("Abrir la sesión"), icono: "▶", activo: q.hay_quorum === true,
                         confirmar: qsTr("¿La presidencia abrió la sesión? %1").arg(hay), hace: () => sesion.abrirUi() }
         if (s.estado === "intermedio") return { texto: qsTr("Reanudar"), icono: "▶", activo: true,

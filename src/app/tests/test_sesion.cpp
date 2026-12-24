@@ -50,7 +50,7 @@ int main(int argc, char** argv) {
     g.algoAbierto = [&] { return abierto; };
     g.cargarOficial = [&](const json& r) { return q.cargarOficial(r); };
     g.celulares = [&](const std::string& t) { tema = t; };
-    g.deCero = [&](std::int64_t abrio) { deCero = abrio; };
+    g.deCero = [&](std::int64_t abrio, bool) { deCero = abrio; };
     g.ahora = [&] { return reloj += 1000; };
     Sesion sesion(datos, g);
     s = &sesion;

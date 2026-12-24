@@ -4,7 +4,7 @@
 // entra por la sala— y eso es lo que hace que «¿quiénes están?» tenga quien lo
 // conteste en un evento híbrido.
 //
-// El código de cuatro símbolos es el de votante: se le dice al acreditarlo, y
+// El código de seis símbolos es el de votante: se le dice al acreditarlo, y
 // en una votación formal es lo que identifica, porque el teléfono no alcanza
 // (se borra el sitio y se vota de nuevo).
 import QtQuick
@@ -232,6 +232,7 @@ Item {
             vota: aVota.checked
         })
         ColumnLayout {
+            width: parent.width
             spacing: 8
             TextField {
                 id: aNombre

@@ -168,6 +168,7 @@ struct SalidaEmision {
 
     std::string id;
     bool emisor = false;
+    bool tapada = false; ///< su programa está en negro (EmisionSalidas::tapar)
     std::unique_ptr<motor::Transmision> stream;
     std::map<std::string, Extra> extras;
     std::unique_ptr<motor::Grabacion> rec, recCopia;

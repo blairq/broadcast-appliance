@@ -36,7 +36,7 @@ struct Sesion {
     json v() const { return o->vista(d, m); }
     json rotulo(const char* grafico) const {
         for (const auto& r : o->rotulos(v()))
-            if (r["grafico"] == grafico) return r["valores"];
+            if (r.value("grafico", std::string()) == grafico) return r["valores"];
         return nullptr;
     }
 };
