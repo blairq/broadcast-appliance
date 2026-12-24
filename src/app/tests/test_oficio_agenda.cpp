@@ -472,9 +472,44 @@ void loQueHaceLaVentana() {
     CHECK(hacer("pedir", {{"que", "guardar_cuenta"}}).empty() && o.vista(d, m)["privado"]["pedido"]["que"] == "guardar_cuenta", "la ventana lo ve");
     CHECK(hacer("papeles", {{"apoyo", true}}).empty() && o.vista(d, m)["privado"]["papeles"]["apoyo"] == true, "con los logos");
 }
+
+void capturasDeAuspiciantes() {
+    const ba::app::oficio::Oficio& o = *ba::app::oficio::buscar("agenda");
+    json d = o.vacio();
+    ba::app::oficio::Momento m;
+    m.medianoche = a(14, 0, 0).medianoche;
+    const int64_t base = a(14, 9, 0).ahoraMs;
+    const auto hacer = [&](const char* accion, const json& args) { return ba::app::oficio::hacer(o, d, accion, args, m); };
+    const auto rato = [&](int64_t desde, int64_t seg) {
+        m.ahoraMs = base + desde * 1000;
+        hacer("auspicio_escena", {{"escena", "Logos"}});
+        m.ahoraMs += seg * 1000;
+        hacer("auspicio_escena", {{"escena", ""}});
+    };
+    m.ahoraMs = base;
+    hacer("agregar", {{"titulo", "Uno"}, {"dia", "2026-05-14"}, {"hora", "09:00"}});
+    hacer("auspiciante", {{"nombre", "Banco"}, {"escena", "Logos"}});
+    m.transmiteDesdeMs = base;
+    rato(10, 20);
+    CHECK(o.vista(d, m)["privado"]["capturas"].empty(), "sin grabar no hay de dónde");
+    m.grabaDesdeMs = base + 60'000;
+    m.grabaArchivo = "dia1.mkv";
+    rato(100, 30);
+    const json una = o.vista(d, m)["privado"]["capturas"];
+    CHECK(una.size() == 1 && una[0]["archivo"] == "dia1.mkv" && una[0]["seg"] == 45 && una[0]["titulo"] == "2026-05-14 09.01.40 Banco", "a los cinco segundos de entrar");
+    rato(200, 4);
+    CHECK(o.vista(d, m)["privado"]["capturas"][1]["seg"] == 142, "si se vio poco, en el medio");
+    for (int i = 0; i < 20; ++i) rato(300 + i * 20, 10);
+    const json seis = o.vista(d, m)["privado"]["capturas"];
+    CHECK(seis.size() == 6 && seis[0] == una[0] && seis[5]["titulo"] == "2026-05-14 09.11.20 Banco", "hasta seis, de la primera a la última");
+    CHECK(!o.vista(d, m)["publico"].contains("capturas"), "no sale en la página");
+    hacer("auspicio_cero", json::object());
+    CHECK(o.vista(d, m)["privado"]["capturas"].empty(), "en cero, ninguna");
+}
 } // namespace
 
 int main() {
+    capturasDeAuspiciantes();
     loQueHaceLaVentana();
     elAtrasoSeCorre();
     salasYDias();
