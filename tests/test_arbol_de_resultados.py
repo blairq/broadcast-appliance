@@ -137,6 +137,7 @@ def test_ningun_nombre_sale_cortado():
     if importlib.util.find_spec("PySide6") is None or importlib.util.find_spec("PySide6.QtQuick") is None:
         pytest.skip("sin PySide6 (pip install pyside6-essentials)")
     casos = {n: _llave(n) for n in (4, 8, 16, 32, 64)}
+    casos |= {f"{n} con la final en el medio": _llave(n, forma="centro") for n in (8, 16, 32)}
     ambiente = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software")
     r = subprocess.run([sys.executable, "-c", DIBUJAR, str(RAIZ / "assets/plugins/arbol-resultados/arbol.qml")], capture_output=True, text=True,
                        encoding="utf-8", input=json.dumps([c[0] for c in casos.values()]), env=ambiente, timeout=120)
@@ -144,7 +145,7 @@ def test_ningun_nombre_sale_cortado():
     for (n, (_, nombres)), x in zip(casos.items(), json.loads(r.stdout.splitlines()[-1])):
         assert x["cortados"] == [], f"{n} equipos"
         assert set(nombres) <= set(x["vistos"]), f"{n} equipos: falta alguno"
-        assert x["partes"] == {32: 3, 64: 5}.get(n, 1), f"{n} equipos"
+        assert x["partes"] == {32: 3, 64: 5, "16 con la final en el medio": 2, "32 con la final en el medio": 3}.get(n, 1), f"{n} equipos"
 
 
 def _contraste(a, b):
