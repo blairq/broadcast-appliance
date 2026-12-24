@@ -1397,7 +1397,11 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
         execute();
         return;
     }
-    const std::string quienPide = ctx.origen.empty() ? ba::i18n::traducir("mcp", "el asistente") : ctx.origen;
+    const std::string quienPide = ctx.origen.empty() || ctx.origen == "asistente" ? ba::i18n::traducir("mcp", "el asistente")
+                                  : ctx.origen == "voz"                           ? ba::i18n::traducir("mcp", "una orden por voz")
+                                  : ctx.origen == "disparador"                    ? ba::i18n::traducir("mcp", "un disparador")
+                                  : ctx.origen == "plugin"                        ? ba::i18n::traducir("mcp", "un plugin")
+                                                                                  : ctx.origen;
     if (!approver_) {
         ToolResult r = ToolResult::error(
             deAire || automaticoEnVivo
@@ -1416,10 +1420,12 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
     // arma la tarjeta (McpService::setApprover) sabe que es de aire. Lo de después sí.
     const std::string kDeAire = "ACCIÓN DE AIRE: ";
     const std::string reason =
-        deAire ? kDeAire + ba::i18n::llenar(ba::i18n::traducir("mcp", "«%1» cambia lo que sale y la pidió %2. Con "
-                                                                      "la transmisión o la grabación andando, siempre "
-                                                                      "la confirma una persona."),
-                                            {name, quienPide})
+        deAire ? kDeAire + ba::i18n::llenar(ba::i18n::traducir("mcp", "la pidió %1 y %2. Con la transmisión o la "
+                                                                      "grabación andando, siempre la confirma una "
+                                                                      "persona."),
+                                            {quienPide, ba::i18n::traducir("mcp", tool->porQueAire != nullptr
+                                                                                      ? tool->porQueAire
+                                                                                      : QT_TRANSLATE_NOOP("mcp", "cambia lo que sale"))})
         : automaticoEnVivo
             ? kDeAire + ba::i18n::llenar(ba::i18n::traducir("mcp", "en vivo, %1 solo hace lo reversible sin "
                                                                    "preguntar; «%2» necesita tu confirmación."),
