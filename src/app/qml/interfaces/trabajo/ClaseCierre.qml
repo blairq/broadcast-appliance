@@ -15,8 +15,8 @@ Bloque {
 
     // El video de hoy: el del último tema que se grabó.
     readonly property string video: cortes.length > 0 ? cortes[cortes.length - 1].archivo : ""
-    readonly property var destinos: Array.from(Studio.salidas.filasLista || []).find(f => f.porOmision) || ({})
-    readonly property bool grabaTapado: (destinos.cuidado || {}).modo === "tapar" && (destinos.cuidado || {}).grabacion === true
+    /// Tapado de punta a punta; ante la duda, no.
+    readonly property bool grabaTapado: raiz.privado.videoTapado === true
     /// Los que se grabaron desde que se abrió la clase, para el enlace del vivo.
     readonly property string vivo: {
         const v = Array.from(((Studio.evento.webVm.web || {}).sitio || {}).vivos || []).find(x => /youtu/.test(x.url || ""))
@@ -121,6 +121,7 @@ Bloque {
                 onTocado: raiz.pendientes.length > 0 ? raiz.separar() : raiz.verCarpeta(raiz.estado(raiz.listos[0]).ruta)
             }
             Tarea {
+                visible: raiz.video !== "" || raiz.vivo !== ""
                 titulo: qsTr("Si subís el video a YouTube")
                 detalle: raiz.vivo !== "" ? qsTr("La clase ya salió por YouTube, como la vieron afuera: pasá ese enlace en lugar de subir la grabación.")
                        : raiz.grabaTapado ? qsTr("Subilo como «No listado»: lo ve solo quien tenga el enlace. Fijate antes que no se nombre a nadie sin permiso.")

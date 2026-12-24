@@ -112,6 +112,7 @@ json vacio() {
             {"soloVoz", json::array()},
             {"visto", ""},
             {"permiso", false},
+            {"videoTapado", false},
             {"carasVistas", false}};
 }
 
@@ -216,6 +217,11 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     }
     if (accion == "caras_vistas") { // las caras se tapan de fábrica una sola vez: después vale lo que se eligió
         d["carasVistas"] = true;
+        return {};
+    }
+    if (accion == "video_tapado") { // tapado de punta a punta: si se destapó un momento, ya no
+        const bool empieza = logico(a, "empieza");
+        d["videoTapado"] = logico(a, "si") && (empieza || logico(d, "videoTapado"));
         return {};
     }
     if (accion == "visto") { // el resultado que ya se miró no vuelve a aparecer
@@ -374,6 +380,7 @@ json vista(const json& d, const Momento& m) {
               {"soloVoz", d["soloVoz"]},
               {"visto", d["visto"]},
               {"permiso", d["permiso"]},
+              {"videoTapado", logico(d, "videoTapado")},
               {"carasVistas", d["carasVistas"]}}}};
 }
 
@@ -397,6 +404,7 @@ json acciones() {
             {"permiso", "si (true o false): las familias autorizaron que la clase salga en vivo; sin eso no se transmite"},
             {"visto", "la usa la ventana"},
             {"caras_vistas", "la usa la ventana"},
+            {"video_tapado", "la usa la ventana: si la grabación tiene las caras tapadas de punta a punta"},
             {"consigna", "titulo, detalle, minutos: lo que tienen que hacer ahora, con su cuenta regresiva"},
             {"mas_tiempo", "minutos"},
             {"cerrar_consigna", ""},

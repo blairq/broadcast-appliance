@@ -292,6 +292,12 @@ Guiada {
         if ((filaPrincipal.cuidado.modo || "apagado") === "apagado") Studio.salidas.cuidar(filaPrincipal.id, { modo: "tapar" })
         oficio.hacer("caras_vistas", { sinDeshacer: true })
     }
+    // Si el video quedó con las caras tapadas se anota mientras se graba: después la salida puede haber cambiado.
+    readonly property var cuidado: (filaPrincipal || {}).cuidado || ({})
+    readonly property bool grabaTapado: cuidado.modo === "tapar" && cuidado.grabacion === true
+    readonly property bool grabando: Studio.aire.recording === true
+    onGrabandoChanged: if (grabando && oficio) oficio.hacer("video_tapado", { si: grabaTapado, empieza: true, sinDeshacer: true })
+    onGrabaTapadoChanged: if (grabando && !grabaTapado && oficio) oficio.hacer("video_tapado", { si: false, sinDeshacer: true })
     readonly property bool conPermiso: (clase.privado || {}).permiso === true
 
     // Hay menores: el video es para quien tenga el enlace, nunca para cualquiera sin avisar.
