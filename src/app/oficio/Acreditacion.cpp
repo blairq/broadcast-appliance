@@ -1848,7 +1848,7 @@ json tablero(const json& v) {
     if (x == nullptr) x = &sinAsuntos;
     const bool propuesta = texto(*x, "tipo") != "eleccion";
     json t{{"asunto", (*x)["titulo"]}, {"mayoria", propuesta ? llenar(traducirEvento("oficio", "Para aprobar: %1"), {mayoriaTexto(texto(*x, "mayoria"))}) : std::string()},
-           {"resultado", ""}, {"aprobado", ""}, {"afirmativos", ""}, {"negativos", ""}, {"abstenciones", ""}, {"opciones", ""}, {"votos", ""}, {"sobre", ""},
+           {"resultado", ""}, {"aprobado", ""}, {"afirmativos", ""}, {"negativos", ""}, {"abstenciones", ""}, {"opciones", ""}, {"votos", ""}, {"sobre", ""}, {"reservado", ""},
            {"votaron", abierto.empty() ? 0 : entero(votando, "votaron")}, {"habilitados", abierto.empty() ? 0 : entero(votando, "presentes")},
            {"temaVersion", texto(priv, "tema")}, {"colores", coloresDelTablero(texto(priv, "tema"))},
            {"textos", {{"votacion", traducirEvento("oficio", "Votación")}, {"si", traducirEvento("oficio", "A favor")}, {"no", traducirEvento("oficio", "En contra")},
@@ -1874,6 +1874,9 @@ json tablero(const json& v) {
             t["afirmativos"] = (*x)["votos"]["si"], t["negativos"] = (*x)["votos"]["no"], t["abstenciones"] = (*x)["votos"]["abstenciones"];
         else // con el peso, que es lo que decide; sin él en una secreta
             t["opciones"] = logico(cerrada, "repartoReservado") ? json("") : cerrada.value("resultado", json::array());
+        // Sin el reparto no van barras: vacías se leían como «A favor 0, En contra 0» al aire.
+        if (logico(cerrada, "repartoReservado"))
+            t["reservado"] = traducirEvento("oficio", "Fue secreta y votaron muy pocos: no se dice cuántos votos tuvo cada opción.");
     }
     return {{"grafico", "tablero-votacion"}, {"valores", t}};
 }

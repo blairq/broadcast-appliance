@@ -435,6 +435,19 @@ void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos
           "el tablero sigue con la pregunta y dice que nadie votó, en vez de irse");
     s.m.ahoraMs += 60000;
     CHECK(s("a_mano", {{"id", "a3"}, {"conteo", {{{"votos", 3}, {"peso", 100}}, {{"votos", 0}, {"peso", 0}}}}}) && valores("tablero-votacion")["resultado"] == "Aprobado", "repetida, el resultado");
+    CHECK(valores("tablero-votacion")["reservado"] == "", "con el reparto a la vista, sin la nota");
+    // Secreta y muy pocos votos: el reparto no se dice. Antes salían tres barras en cero al aire.
+    s("asunto", {{"titulo", "Cuotas"}, {"secreta", true}});
+    s.m.ahoraMs += 60000;
+    json sec = cerrada(9000, 2, 1, 0, 3, 3, s.v()["privado"]["asuntos"][3]["regla"]);
+    sec.erase("huella"), sec.erase("quienes"), sec["secreta"] = true, sec["repartoReservado"] = true;
+    for (json& o : sec["resultado"]) o.erase("votos");
+    sec["decision"] = {{"veredicto", "aprobado"}};
+    CHECK(s("votacion", {{"votacion", firmada(sec)}}), "secreta con pocos votos");
+    const json res = valores("tablero-votacion");
+    CHECK(res["asunto"] == "Cuotas" && res["resultado"] == "Aprobado" && res["opciones"] == "" && res["afirmativos"] == "" &&
+              res["reservado"].get<std::string>().find("muy pocos") != std::string::npos,
+          "sin barras: el resultado y que el reparto no se dice");
 }
 
 void actaYPrivacidad() {
