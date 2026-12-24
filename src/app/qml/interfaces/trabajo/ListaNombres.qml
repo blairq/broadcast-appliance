@@ -473,6 +473,16 @@ Item {
                     Opcion { etiqueta: qsTr("Escena de quien no tiene permiso de imagen"); valor: raiz.opciones.escenaSinImagen || ""
                              cosas: [["", qsTr("No cambiar")]].concat(Array.from(Studio.escenas.nombres || []).map(n => [n, n]))
                              onElegida: (x) => raiz.hacer("opciones", { escenaSinImagen: x }) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        Toggle { checked: raiz.opciones.taparCaras === true; activeFocusOnTab: true; Accessible.role: Accessible.CheckBox; Accessible.name: qsTr("Mientras pasa, tapar todas las caras en la transmisión")
+                                 Keys.onSpacePressed: toggled(!checked); onToggled: (si) => raiz.hacer("opciones", { taparCaras: si }) }
+                        Rotulo { text: qsTr("Mientras pasa, tapar todas las caras en la transmisión") }
+                    }
+                    Rotulo { visible: raiz.opciones.taparCaras === true
+                             text: raiz.ventana.caras && raiz.ventana.caras.tarde ? qsTr("Ya se está transmitiendo sin esto: vale desde la próxima vez que salgas en vivo.")
+                                 : qsTr("Se tapan solas hasta que baja. En el salón y en la grabación se ven igual. Puede escaparse una cara de costado o lejana: elegí también la escena de lejos.") }
                     Campo { etiqueta: qsTr("Segundos hasta volver al primer plano, para que baje de la tarima"); valor: String(raiz.opciones.esperaSeg === undefined ? 10 : raiz.opciones.esperaSeg)
                             onListo: (x) => raiz.hacer("opciones", { esperaSeg: parseInt(x) || 0 }) }
                     Opcion { visible: cosas.length > 0; etiqueta: qsTr("Momentos sin nombres en pantalla, como el Himno"); valor: ""

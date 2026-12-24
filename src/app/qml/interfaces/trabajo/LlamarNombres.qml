@@ -77,6 +77,8 @@ Bloque {
                 text: alguien.p ? [alguien.p.grupo, alguien.p.mencion, alguien.p.nota].filter(x => x).join(" · ") : ""
                 color: alguien.letra; opacity: alguien.grande ? 1 : 0.85; font { family: Theme.font; pixelSize: 14 }
             }
+            Text { visible: alguien.grande && !!raiz.ventana.caras && raiz.ventana.caras.tapando; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("En la transmisión, las caras van tapadas")
+                   color: alguien.letra; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
             // Lo marcó con su teléfono quien ordena la fila (FilaTelefono.qml).
             Text { visible: !alguien.grande && !!alguien.p && alguien.p.pie === "esta"; Layout.fillWidth: true; text: qsTr("✓ Está en su lugar")
                    color: alguien.letra; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }

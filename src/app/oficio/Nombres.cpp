@@ -1697,6 +1697,7 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (a.contains("margenSeg")) o["margenSeg"] = std::clamp<std::int64_t>(num(a, "margenSeg"), 0, 30);
         if (a.contains("sinDato")) o["sinDato"] = txt(a, "sinDato") == "no" ? "no" : "si";
         if (a.contains("solemnes")) o["solemnes"] = a["solemnes"].is_array() ? a["solemnes"] : json(nullptr);
+        if (a.contains("taparCaras")) o["taparCaras"] = si(a, "taparCaras");
         if (a.contains("locutor")) o["locutor"] = si(a, "locutor", true);
     } else if (accion == "fotos") {
         return buscarFotos(d, txt(a, "carpeta"));
@@ -1934,7 +1935,8 @@ json acciones() {
         {"opciones", "publicar (nada|inicial|completo: qué nombres ve la familia en la página), "
                      "segundosPorNombre, antesSeg, locutor, sinDato (si|no: cómo cuenta quien no contestó por el "
                      "permiso), esperaSeg (hasta volver al primer plano), margenSeg (alrededor de quien no dio "
-                     "permiso, en videos y fotos), solemnes (nombres de momentos sin nombres en pantalla), "
+                     "permiso, en videos y fotos), taparCaras (en la transmisión se tapan todas mientras pasa quien no tiene permiso; "
+                     "antes de salir en vivo), solemnes (nombres de momentos sin nombres en pantalla), "
                      "escenaEntrega, escenaSinImagen, pagina"}};
 }
 

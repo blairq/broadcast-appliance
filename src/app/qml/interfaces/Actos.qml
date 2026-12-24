@@ -10,6 +10,7 @@ Guiada {
     /// Las láminas ocupan lugar en la pantalla de trabajo solo si el acto las tiene.
     readonly property bool hayFotos: Studio.modulos.prendidos.carruseles === true && Studio.carruseles.laminas.length > 0
     readonly property MomentoSolemne solemne: MomentoSolemne { }
+    readonly property CarasDelActo caras: CarasDelActo { }
     /// El botón principal: en la entrega, el nombre que sigue; el resto del acto, el momento que sigue.
     /// La entrega va desde el primer nombre hasta el último; en una pausa entre cursos, el botón es del guion.
     function loQueSigue() {
@@ -64,7 +65,7 @@ Guiada {
     })
     // Por el enlace de las familias y nada más: hay menores. En Facebook no hay vivo «solo con el enlace».
     transmision: ({
-        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, calla: true, grabar: true,
+        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, calla: true, caras: true, grabar: true,
         espera: qsTr("El acto empieza en un momento"),
         avisoPublico: qsTr("Cualquiera va a poder ver el acto, y hay menores. Para las familias alcanza con «No listado».")
     })
