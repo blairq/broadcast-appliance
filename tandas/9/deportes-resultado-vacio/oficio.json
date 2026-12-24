@@ -1,0 +1,486 @@
+{
+ "esquema": 1,
+ "torneo": {
+  "acompana": true,
+  "arbol": {
+   "acento": "#facc15",
+   "desde": 0,
+   "escudos": true,
+   "fondo": "#0a1a3a",
+   "forma": "auto",
+   "horarios": true,
+   "nombres": "auto",
+   "resaltar": "",
+   "tema": "",
+   "tercero": true
+  },
+  "armado": {
+   "formato": "eliminacion",
+   "tercerPuesto": true
+  },
+  "calendario": {},
+  "carteles": true,
+  "clasifican": 2,
+  "deporte": "futbol",
+  "desempate": "diferencia",
+  "enJuego": "p2",
+  "equipos": [
+   {
+    "color": "#137a3e",
+    "grupo": "",
+    "id": "e1",
+    "jugadores": [],
+    "nombre": "Unión Sur",
+    "sigla": "UNI",
+    "sorteo": 0
+   },
+   {
+    "color": "#c81e2b",
+    "grupo": "",
+    "id": "e2",
+    "jugadores": [],
+    "nombre": "Norte Fútbol",
+    "sigla": "NOR",
+    "sorteo": 0
+   },
+   {
+    "color": "#0f62a8",
+    "grupo": "",
+    "id": "e3",
+    "jugadores": [],
+    "nombre": "Deportivo Racing",
+    "sigla": "DEP",
+    "sorteo": 0
+   },
+   {
+    "color": "#f2b705",
+    "grupo": "",
+    "id": "e4",
+    "jugadores": [],
+    "nombre": "Villa Luro",
+    "sigla": "VIL",
+    "sorteo": 0
+   },
+   {
+    "color": "#6b2fa0",
+    "grupo": "",
+    "id": "e5",
+    "jugadores": [],
+    "nombre": "San Martín",
+    "sigla": "MAR",
+    "sorteo": 0
+   },
+   {
+    "color": "#e8641b",
+    "grupo": "",
+    "id": "e6",
+    "jugadores": [],
+    "nombre": "Estrella Roja",
+    "sigla": "EST",
+    "sorteo": 0
+   },
+   {
+    "color": "#0e8c8c",
+    "grupo": "",
+    "id": "e7",
+    "jugadores": [],
+    "nombre": "Atlético Pinares",
+    "sigla": "ATL",
+    "sorteo": 0
+   },
+   {
+    "color": "#17202e",
+    "grupo": "",
+    "id": "e8",
+    "jugadores": [],
+    "nombre": "La Ribera",
+    "sigla": "RIB",
+    "sorteo": 0
+   }
+  ],
+  "formato": "eliminacion",
+  "grupoEnPantalla": "",
+  "idaYVuelta": false,
+  "minutos": 45,
+  "mostrarNombres": false,
+  "nombre": "Torneo de verano",
+  "partidos": [
+   {
+    "dia": "",
+    "empezoMs": 1798084459701,
+    "estado": "final",
+    "extra": 0,
+    "fase": "llave",
+    "grupo": "",
+    "hora": "",
+    "id": "p1",
+    "local": {
+     "equipo": "e1"
+    },
+    "lugar": "",
+    "motivo": "",
+    "n": 1,
+    "penales": null,
+    "puntosLocal": 0,
+    "puntosVisitante": 0,
+    "reloj": {
+     "acumuladoMs": 89162,
+     "corre": false,
+     "desdeMs": 1798084459701
+    },
+    "ronda": 0,
+    "sets": [],
+    "tanda": [],
+    "tantos": [
+     {
+      "lado": "local",
+      "minuto": "1",
+      "quien": "9",
+      "tipo": "",
+      "vale": 1,
+      "videoSeg": null,
+      "vivoSeg": null
+     },
+     {
+      "lado": "visitante",
+      "minuto": "1",
+      "quien": "7",
+      "tipo": "",
+      "vale": 1,
+      "videoSeg": null,
+      "vivoSeg": null
+     },
+     {
+      "lado": "local",
+      "minuto": "1",
+      "quien": "10",
+      "tipo": "",
+      "vale": 1,
+      "videoSeg": null,
+      "vivoSeg": null
+     }
+    ],
+    "tantosLocal": 2,
+    "tantosVisitante": 1,
+    "tarjetas": [
+     {
+      "color": "amarilla",
+      "lado": "visitante",
+      "minuto": "1",
+      "quien": "4"
+     }
+    ],
+    "terminoMs": 1798084548863,
+    "tiempo": "Final",
+    "tocado": false,
+    "video": "",
+    "videoSeg": null,
+    "visitante": {
+     "equipo": "e8"
+    },
+    "vivoDesdeMs": 0,
+    "vivoSeg": null
+   },
+   {
+    "dia": "",
+    "empezoMs": 1798084550916,
+    "estado": "final",
+    "extra": 0,
+    "fase": "llave",
+    "grupo": "",
+    "hora": "",
+    "id": "p2",
+    "local": {
+     "equipo": "e4"
+    },
+    "lugar": "",
+    "motivo": "",
+    "n": 2,
+    "penales": null,
+    "puntosLocal": 0,
+    "puntosVisitante": 0,
+    "reloj": {
+     "acumuladoMs": 4117,
+     "corre": false,
+     "desdeMs": 1798084550916
+    },
+    "ronda": 0,
+    "sets": [],
+    "tanda": [],
+    "tantos": [
+     {
+      "lado": "visitante",
+      "minuto": "1",
+      "quien": "11",
+      "tipo": "",
+      "vale": 1,
+      "videoSeg": null,
+      "vivoSeg": null
+     }
+    ],
+    "tantosLocal": 0,
+    "tantosVisitante": 1,
+    "tarjetas": [],
+    "terminoMs": 1798084555033,
+    "tiempo": "Final",
+    "tocado": false,
+    "video": "",
+    "videoSeg": null,
+    "visitante": {
+     "equipo": "e5"
+    },
+    "vivoDesdeMs": 0,
+    "vivoSeg": null
+   },
+   {
+    "dia": "",
+    "empezoMs": 0,
+    "estado": "pendiente",
+    "extra": 0,
+    "fase": "llave",
+    "grupo": "",
+    "hora": "",
+    "id": "p3",
+    "local": {
+     "equipo": "e2"
+    },
+    "lugar": "",
+    "motivo": "",
+    "n": 3,
+    "penales": null,
+    "puntosLocal": 0,
+    "puntosVisitante": 0,
+    "reloj": {
+     "acumuladoMs": 0,
+     "corre": false,
+     "desdeMs": 0
+    },
+    "ronda": 0,
+    "sets": [],
+    "tanda": [],
+    "tantos": [],
+    "tantosLocal": 0,
+    "tantosVisitante": 0,
+    "tarjetas": [],
+    "terminoMs": 0,
+    "tiempo": "",
+    "tocado": false,
+    "video": "",
+    "videoSeg": null,
+    "visitante": {
+     "equipo": "e7"
+    },
+    "vivoDesdeMs": 0,
+    "vivoSeg": null
+   },
+   {
+    "dia": "",
+    "empezoMs": 0,
+    "estado": "pendiente",
+    "extra": 0,
+    "fase": "llave",
+    "grupo": "",
+    "hora": "",
+    "id": "p4",
+    "local": {
+     "equipo": "e3"
+    },
+    "lugar": "",
+    "motivo": "",
+    "n": 4,
+    "penales": null,
+    "puntosLocal": 0,
+    "puntosVisitante": 0,
+    "reloj": {
+     "acumuladoMs": 0,
+     "corre": false,
+     "desdeMs": 0
+    },
+    "ronda": 0,
+    "sets": [],
+    "tanda": [],
+    "tantos": [],
+    "tantosLocal": 0,
+    "tantosVisitante": 0,
+    "tarjetas": [],
+    "terminoMs": 0,
+    "tiempo": "",
+    "tocado": false,
+    "video": "",
+    "videoSeg": null,
+    "visitante": {
+     "equipo": "e6"
+    },
+    "vivoDesdeMs": 0,
+    "vivoSeg": null
+   },
+   {
+    "dia": "",
+    "empezoMs": 0,
+    "estado": "pendiente",
+    "extra": 0,
+    "fase": "llave",
+    "grupo": "",
+    "hora": "",
+    "id": "p5",
+    "local": {
+     "gana": "p1"
+    },
+    "lugar": "",
+    "motivo": "",
+    "n": 5,
+    "penales": null,
+    "puntosLocal": 0,
+    "puntosVisitante": 0,
+    "reloj": {
+     "acumuladoMs": 0,
+     "corre": false,
+     "desdeMs": 0
+    },
+    "ronda": 1,
+    "sets": [],
+    "tanda": [],
+    "tantos": [],
+    "tantosLocal": 0,
+    "tantosVisitante": 0,
+    "tarjetas": [],
+    "terminoMs": 0,
+    "tiempo": "",
+    "tocado": false,
+    "video": "",
+    "videoSeg": null,
+    "visitante": {
+     "gana": "p2"
+    },
+    "vivoDesdeMs": 0,
+    "vivoSeg": null
+   },
+   {
+    "dia": "",
+    "empezoMs": 0,
+    "estado": "pendiente",
+    "extra": 0,
+    "fase": "llave",
+    "grupo": "",
+    "hora": "",
+    "id": "p6",
+    "local": {
+     "gana": "p3"
+    },
+    "lugar": "",
+    "motivo": "",
+    "n": 6,
+    "penales": null,
+    "puntosLocal": 0,
+    "puntosVisitante": 0,
+    "reloj": {
+     "acumuladoMs": 0,
+     "corre": false,
+     "desdeMs": 0
+    },
+    "ronda": 1,
+    "sets": [],
+    "tanda": [],
+    "tantos": [],
+    "tantosLocal": 0,
+    "tantosVisitante": 0,
+    "tarjetas": [],
+    "terminoMs": 0,
+    "tiempo": "",
+    "tocado": false,
+    "video": "",
+    "videoSeg": null,
+    "visitante": {
+     "gana": "p4"
+    },
+    "vivoDesdeMs": 0,
+    "vivoSeg": null
+   },
+   {
+    "dia": "",
+    "empezoMs": 0,
+    "estado": "pendiente",
+    "extra": 0,
+    "fase": "tercero",
+    "grupo": "",
+    "hora": "",
+    "id": "p7",
+    "local": {
+     "pierde": "p5"
+    },
+    "lugar": "",
+    "motivo": "",
+    "n": 7,
+    "penales": null,
+    "puntosLocal": 0,
+    "puntosVisitante": 0,
+    "reloj": {
+     "acumuladoMs": 0,
+     "corre": false,
+     "desdeMs": 0
+    },
+    "ronda": 2,
+    "sets": [],
+    "tanda": [],
+    "tantos": [],
+    "tantosLocal": 0,
+    "tantosVisitante": 0,
+    "tarjetas": [],
+    "terminoMs": 0,
+    "tiempo": "",
+    "tocado": false,
+    "video": "",
+    "videoSeg": null,
+    "visitante": {
+     "pierde": "p6"
+    },
+    "vivoDesdeMs": 0,
+    "vivoSeg": null
+   },
+   {
+    "dia": "",
+    "empezoMs": 0,
+    "estado": "pendiente",
+    "extra": 0,
+    "fase": "llave",
+    "grupo": "",
+    "hora": "",
+    "id": "p8",
+    "local": {
+     "gana": "p5"
+    },
+    "lugar": "",
+    "motivo": "",
+    "n": 8,
+    "penales": null,
+    "puntosLocal": 0,
+    "puntosVisitante": 0,
+    "reloj": {
+     "acumuladoMs": 0,
+     "corre": false,
+     "desdeMs": 0
+    },
+    "ronda": 2,
+    "sets": [],
+    "tanda": [],
+    "tantos": [],
+    "tantosLocal": 0,
+    "tantosVisitante": 0,
+    "tarjetas": [],
+    "terminoMs": 0,
+    "tiempo": "",
+    "tocado": false,
+    "video": "",
+    "videoSeg": null,
+    "visitante": {
+     "gana": "p6"
+    },
+    "vivoDesdeMs": 0,
+    "vivoSeg": null
+   }
+  ],
+  "puntos": null,
+  "vivoPorPartido": false,
+  "vueltas": 1
+ }
+}
