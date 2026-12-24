@@ -943,9 +943,9 @@
      "name": "Ask",
      "rect": [
       0.06,
-      0.4,
+      0.325,
       0.5,
-      0.1
+      0.25
      ],
      "settings": {
       "text": "Scan and ask your question",

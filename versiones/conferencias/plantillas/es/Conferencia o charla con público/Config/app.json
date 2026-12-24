@@ -943,9 +943,9 @@
      "name": "Pregunte",
      "rect": [
       0.06,
-      0.4,
+      0.325,
       0.5,
-      0.1
+      0.25
      ],
      "settings": {
       "text": "Escaneá y hacé tu pregunta",

@@ -594,7 +594,7 @@ def escenarios():
         escena("Orador", [camara(), zocalo()]),
         escena("Preguntas", [fondo(), fuente("ba_qr", "QR preguntas", (0.62, 0.2, 0.32, 0.57),
                                              {"qr": "aparato:publico", "fondo": True, "tamano": 720}),
-                             texto("Pregunte", "Escaneá y hacé tu pregunta", (0.06, 0.4, 0.5, 0.1), 60)])], [
+                             texto("Pregunte", "Escaneá y hacé tu pregunta", (0.06, 0.325, 0.5, 0.25), 60)])], [
         apertura("‹Conferencia›"),
         bloque("‹Orador 1›", [c_escena("Orador"), c_zocalo("‹Orador 1›", "‹Cargo›"),
                               c_escena("Presentación", "Su presentación"), c_nota("Exposición", 1500)]),
@@ -840,7 +840,7 @@ def escenarios():
     E["menu"] = p("‹Nombre del local›", [
         escena("Menú", [fondo(), grafico("Menú", "menu", al_abrir=True)]),
         escena("Promoción", [fondo(), grafico("Promoción", "promo", al_abrir=True)]),
-        escena("Pedí con el celular", [fondo(), texto("Pedí", "Mirá la carta en tu celular", (0.06, 0.4, 0.5, 0.1), 60),
+        escena("Pedí con el celular", [fondo(), texto("Pedí", "Mirá la carta en tu celular", (0.06, 0.325, 0.5, 0.25), 60),
                                        fuente("ba_qr", "QR", (0.62, 0.2, 0.32, 0.57),
                                               {"qr": "aparato:publico", "fondo": True, "tamano": 720})])], [
         bloque("Abierto", [c_escena("Menú", seg=40), c_escena("Promoción", seg=12), c_escena("Pedí con el celular", seg=12)]),
