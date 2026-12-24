@@ -109,3 +109,31 @@ def test_lo_que_se_agrega_a_la_escena_tiene_nombre(repo_root):
     """El asistente y la ventana buscan lo tapado y el tablero por tipo; el nombre es el que lee la persona."""
     for f, nombre in (("Tapar.qml", "Tapado"), ("Tablero.qml", "Tablero de la reunión")):
         assert f'qsTr("{nombre}")' in (repo_root / TRABAJO / f).read_text(encoding="utf-8"), f
+
+
+def test_en_cada_escena_ofrece_lo_que_le_piden(repo_root):
+    """El tablero, lo tapado y los subtítulos ponen su fuente con EnCadaEscena.qml, y solo con lo que esa pieza tiene."""
+    base = (repo_root / TRABAJO / "EnCadaEscena.qml").read_text(encoding="utf-8")
+    ofrece = set(re.findall(r"^    (?:function|signal|(?:readonly )?property \w+) (\w+)", base, re.M)) | {"id", "visible"}
+    usan = 0
+    for f in sorted((repo_root / TRABAJO).glob("*.qml")):
+        t = f.read_text(encoding="utf-8")
+        for ident in re.findall(r"EnCadaEscena \{\s*id: (\w+)", t):
+            usan += 1
+            pide = set(re.findall(rf"(?<![\w.]){ident}\.(\w+)", t))
+            assert pide and pide <= ofrece, f"{f.name}: {sorted(pide - ofrece)}"
+    assert usan >= 3
+    # Lo tapado se reconoce en los dos idiomas: si no, con el programa en inglés no se puede destapar lo hecho en español.
+    tapar = (repo_root / TRABAJO / "Tapar.qml").read_text(encoding="utf-8")
+    assert re.search(r'nombres: \[qsTr\("Tapado"\), "Tapado", "Covered"\]', tapar)
+
+
+def test_un_documento_nace_sin_publicar(repo_root):
+    """Lo decide el programa al sumarlo; si lo hiciera la ventana después, cambiar de paso a tiempo lo dejaría publicado."""
+    registro = (repo_root / "src/core/ajustes/Registro.cpp").read_text(encoding="utf-8")
+    ajuste = re.search(r'\{"evento\.documentosPublicos".*', registro)
+    assert ajuste and re.search(r'salvoEn\(\{[^}]*"reuniones"', ajuste[0])
+    assert "publico: false" not in (repo_root / TRABAJO / "DocumentosReunion.qml").read_text(encoding="utf-8")
+    for idioma in ("es", "en"):
+        prompt = (repo_root / f"versiones/reuniones/asistente/{idioma}/prompt.md").read_text(encoding="utf-8")
+        assert re.search(r"`documento_agregar`[^.;]*`publico` false", prompt), idioma
