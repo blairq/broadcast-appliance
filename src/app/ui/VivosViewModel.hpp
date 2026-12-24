@@ -32,6 +32,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 
 #include "vivos/Vivos.hpp"
@@ -119,6 +120,10 @@ class VivosViewModel : public QObject {
     /// Corta un destino ("todos": todos). Al dejar de salir se cierra su vivo en la plataforma.
     Q_INVOKABLE void cortarUi(const QString& destino);
 
+    /// Los subtítulos van dentro del video: a los vivos que todavía no salen se les pide que los
+    /// muestren (YouTube no los mira si no se le dice antes de empezar).
+    void setSubtitulosAdentro(bool si);
+
     // --- Con el resultado (el MCP) --------------------------------------------------------
     using AlAsignar = std::function<void(const std::string& error, const std::string& id)>;
     void asignar(vivos::Asignacion a, AlAsignar listo);
@@ -143,6 +148,8 @@ class VivosViewModel : public QObject {
     PlataformaViewModel* paginaDe(const std::string& id) const;
     void rehacerCuentas();
     void rehacerDestinos();
+    /// Se lo pide a los de `destinos` que falten (cada vivo, una vez).
+    void prepararSubtitulos(const nlohmann::json& destinos);
     /// El chat del vivo que empezó a salir con la cuenta principal (la de la página).
     void prenderChat(const nlohmann::json& destinos);
     /// La huella de la clave guardada de un destino (cacheada: descifrar cuesta).
@@ -158,6 +165,8 @@ class VivosViewModel : public QObject {
     std::map<std::string, std::unique_ptr<ListaObjetos>> cuentasPor_;
     QVariantMap vivosDe_;
     QVariantMap porSalida_;
+    bool subtitulosAdentro_ = false;
+    std::set<std::string> conSubtitulos_; ///< los vivos a los que ya se les pidió («cuenta/vivo»)
     std::string chatDe_; ///< los vivos a los que ya se les prendió el chat (para no pisar lo que elijan)
     QTimer sondeo_; ///< la salud que informa cada plataforma (cada 30 s, si algo sale)
     mutable std::map<std::string, std::string> huellas_;

@@ -860,6 +860,16 @@ void YouTubeClient::updateBroadcast(const QString& id, const QJsonObject& change
             const QJsonObject sn = b.value("snippet").toObject();
             const QJsonObject st = b.value("status").toObject();
             const QJsonObject cd = b.value("contentDetails").toObject();
+            // Los subtítulos que manda la transmisión (dentro del video): lo que tenía el evento, si
+            // no se pide otra cosa. Sin decirlo, YouTube los apaga (o no acepta el cambio).
+            QString cc = cd.value("closedCaptionsType").toString("closedCaptionsDisabled");
+            if (changes.value("subtitulos").toBool() && cc != "closedCaptionsEmbedded") {
+                if (cd.value("latencyPreference").toString() == "ultraLow")
+                    return done(false, {}, tr("Con la latencia ultra baja YouTube no muestra subtítulos."));
+                cc = "closedCaptionsEmbedded";
+            } else if (changes.value("subtitulos").toBool() && changes.size() == 1) {
+                return done(true, broadcastView(b), {}); // ya estaba
+            }
             const QJsonObject body{
                 {"id", id},
                 {"snippet",
@@ -875,6 +885,8 @@ void YouTubeClient::updateBroadcast(const QString& id, const QJsonObject& change
                                                {"recordFromStart", cd.value("recordFromStart")},
                                                {"enableAutoStart", cd.value("enableAutoStart")},
                                                {"enableAutoStop", cd.value("enableAutoStop")},
+                                               {"closedCaptionsType", cc},
+                                               {"latencyPreference", cd.value("latencyPreference")},
                                                {"monitorStream", cd.value("monitorStream")}}}};
             QUrlQuery uq;
             uq.addQueryItem("part", "snippet,status,contentDetails");
