@@ -119,6 +119,7 @@ int main() {
             {"negro de otra salida", [&] {
                  s["b"].placa.ftb = true;
                  s["b"].placa.ftbAudio = true;
+                 s["b"].placa.placa = s["b"].placa.placaAudio = true;
                  doc.ponerSalidas(s, false);
              }},
             {"sacar la placa", [&] { s["principal"].placa = {}; doc.ponerSalidas(s, false); }},
@@ -169,6 +170,7 @@ int main() {
         // La línea vuelve con su HOLD (lo que lee EventoViewModel::retomarLinea).
         const DocumentoAire::Anterior a = arrancar(d);
         CHECK(a.aire.linea.is_object() && a.aire.linea["salidas"][0].value("hold", false), "el HOLD de la línea vuelve");
+        CHECK(a.aire.de("b").placa.placa && a.aire.de("b").placa.placaAudio, "la placa que calla vuelve callando");
         CHECK(a.aire.de("b").placa.ftb && a.aire.de("b").placa.ftbAudio && !a.aire.de("principal").placa.puesta(),
               "el negro de la otra salida vuelve; la placa sacada, no");
         CHECK(a.aire.de("b").transmitiendo && a.aire.de("principal").destinos == std::vector<std::string>{"respaldo"},

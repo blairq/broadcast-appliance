@@ -70,6 +70,9 @@ void FlujosTexto::publicar(const QString& flujo, const QString& texto, const QSt
                            double segundos) {
     const QString t = texto.trimmed();
     if (flujo.isEmpty() || t.isEmpty()) return;
+    // La frase empezó `segundos` antes, más lo que tarda el reconocimiento.
+    constexpr qint64 kDemoraMs = 3000;
+    if (pausado_ || QDateTime::currentMSecsSinceEpoch() - static_cast<qint64>(segundos * 1000) - kDemoraMs < volvioMs_) return;
     // Lo que transcribe la voz espera en la cola si hay corrector; las
     // traducciones salen de la frase ya corregida, así que no esperan de nuevo.
     if (correccionActiva_ && demoraMs_ > 0 && origen.startsWith("Voz a texto")) {
@@ -80,6 +83,12 @@ void FlujosTexto::publicar(const QString& flujo, const QString& texto, const QSt
         return;
     }
     entregar(flujo, t, origen, segundos);
+}
+
+void FlujosTexto::pausar(bool si) {
+    if (pausado_ == si) return;
+    pausado_ = si;
+    if (!si) volvioMs_ = QDateTime::currentMSecsSinceEpoch();
 }
 
 void FlujosTexto::entregar(const QString& flujo, const QString& texto, const QString& origen, double segundos) {

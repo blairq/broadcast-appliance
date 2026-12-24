@@ -59,6 +59,7 @@ Bloque {
             delegate: GlassButton { required property var modelData; implicitHeight: 34; text: modelData.t; active: raiz.filtro === modelData.v; onClicked: raiz.filtro = modelData.v }
         }
     }
+    AsambleaCelular { conBoton: false }
     AsambleaAvisos { error: raiz.error }
 
     Rectangle { // recién llegado: lo que hay que decirle
@@ -85,6 +86,8 @@ Bloque {
             }
             Text { text: raiz.ultimo ? raiz.ultimo.codigo : ""; color: parent.parent.letra
                    font { family: Theme.mono; pixelSize: 32; weight: Font.Bold; letterSpacing: 4 } }
+            GlassButton { implicitHeight: 42; letra: 15; active: true; activeColor: parent.parent.letra; text: qsTr("No era esta persona")
+                          onClicked: if (raiz.hacer("se_fue", { id: raiz.llegado, error: true })) raiz.llegado = "" }
             GlassButton { implicitHeight: 42; letra: 15; active: true; activeColor: parent.parent.letra; text: qsTr("Listo"); onClicked: raiz.llegado = "" }
         }
     }
@@ -174,7 +177,8 @@ Bloque {
                 GlassButton { implicitHeight: 38; visible: !mas.m.presente; text: qsTr("Está a distancia"); onClicked: raiz.llego(mas.m, "remoto") }
                 GlassButton { implicitHeight: 38; visible: !mas.m.presente && mas.m.apoderado === ""; active: mas.dando; text: qsTr("Dar su poder a…"); onClicked: mas.dando = !mas.dando }
                 GlassButton { implicitHeight: 38; visible: mas.m.apoderado !== undefined && mas.m.apoderado !== ""; text: qsTr("Quitar el poder"); onClicked: raiz.hacer("poder", { id: mas.m.id, a: "" }) }
-                GlassButton { implicitHeight: 38; text: mas.m.debe ? qsTr("Ya pagó") : qsTr("Debe"); onClicked: raiz.hacer("corregir", { id: mas.m.id, debe: !mas.m.debe }) }
+                GlassButton { implicitHeight: 38; visible: mas.m.presente === true; text: qsTr("No llegó: lo marqué por error"); onClicked: raiz.hacer("se_fue", { id: mas.m.id, error: true }) }
+                GlassButton { implicitHeight: 38; text: mas.m.debe ? qsTr("Marcar que pagó") : qsTr("Marcar que debe"); onClicked: raiz.hacer("corregir", { id: mas.m.id, debe: !mas.m.debe }) }
                 GlassButton { implicitHeight: 38; visible: !!mas.m.titular; text: qsTr("Es otra persona con el mismo nombre"); onClicked: raiz.hacer("misma_persona", { id: mas.m.id, de: "" }) }
                 GlassButton { implicitHeight: 38; visible: mas.m.codigo !== undefined && mas.m.codigo !== "" && raiz.urlVotar !== ""; text: qsTr("Copiar su enlace para votar")
                               onClicked: { Studio.copiar(raiz.urlVotar + "&v=" + mas.m.codigo); Studio.notify(qsTr("Copiado. Mandáselo solo a %1: con ese enlace se vota en su nombre.").arg(mas.m.nombre), "ok") } }

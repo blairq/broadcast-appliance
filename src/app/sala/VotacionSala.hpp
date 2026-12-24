@@ -58,6 +58,8 @@ class VotacionSala {
     /// Qué hacer con una formal que ya cerró (va al acta). Puede llegar más de una vez con la
     /// misma: se reconoce por su `desdeMs`.
     void setAlCerrar(std::function<void(const nlohmann::json& votacion)> f) { *alCerrar_ = std::move(f); }
+    /// Una formal vinculante sigue abierta: cuántos van. Llega cada vez que se la mira.
+    void setAlVotar(std::function<void(const nlohmann::json& votacion)> f) { *alVotar_ = std::move(f); }
     /// Llegó o se fue alguien (o dio un poder): si hay una formal abierta, la urna se entera.
     void padronCambio(Listo listo);
     /// Mostrar el resultado mientras está abierta.
@@ -77,6 +79,8 @@ class VotacionSala {
     /// que pueden llegar después que este objeto.
     std::shared_ptr<bool> formalAbierta_ = std::make_shared<bool>(false);
     std::shared_ptr<std::function<void(const nlohmann::json&)>> alCerrar_ =
+        std::make_shared<std::function<void(const nlohmann::json&)>>();
+    std::shared_ptr<std::function<void(const nlohmann::json&)>> alVotar_ =
         std::make_shared<std::function<void(const nlohmann::json&)>>();
 };
 

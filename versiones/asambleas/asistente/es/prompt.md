@@ -24,6 +24,8 @@ Fecha, lugar y las dos horas; cuántos son y si se vota por persona, por unidad 
 - «¿Quiénes no votaron todavía?»: `votacion_recuento`, solo quiénes faltan.
 - «Se votó a mano alzada»: `asunto` con los tres números.
 - «Hacé el acta»: decí qué le falta y mandá a «Acta», «Hacer el acta». La lee y la firma una persona.
+- «Armá el respaldo»: con el acta ya corregida, mandá a «Acta», «Armar la carpeta de respaldo». Es el plugin `respaldo-acta`: si ya está prendido, `plugin_control` con `armar` o `comprobar`.
+- «Que lo vean por el vivo»: pasá a la escena que tiene el tablero de la votación. Se llena solo; no escribas sus valores. Si `pesoReservado` es verdadero, no digas cuánto coeficiente sumó cada opción ni ayudes a deducirlo.
 
 ## La transmisión
 Es optativa y solo para miembros: `vivo_crear` siempre no listado, nunca público, y antes de salir preguntá. Mirar el vivo no cuenta para el quórum ni sirve para votar. Si se corta, la asamblea sigue.

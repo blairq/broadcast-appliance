@@ -405,6 +405,12 @@
       fila.append(arriba, riel);
       caja2.appendChild(fila);
     });
+    if (v.pesoReservado) {
+      const nota = document.createElement('p');
+      nota.className = 'sub';
+      nota.textContent = t('Se decide por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.');
+      caja2.appendChild(nota);
+    }
   }
 
   // Por quién vota: solo si tiene más de una boleta (trae poderes, o es dueño de varias unidades).

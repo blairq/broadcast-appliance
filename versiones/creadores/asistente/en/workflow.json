@@ -295,6 +295,30 @@
           "comprueba": "The message stays highlighted while it is on screen, and the reply appears in both chats."
         },
         {
+          "id": "votar",
+          "nombre": "Let the chat decide",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Open a vote and explain it out loud: what is being chosen and that you vote with the number. Twitch and YouTube add up, once per person on each platform. With a delay, allow that extra time.",
+          "toca": "\"The chat plays\", \"Vote\", the question, one option per line and \"Open the vote\". Then \"Close the vote\" and \"Take it off the screen\".",
+          "resultado": "People take part from wherever they watch and see the result in the scene and on the web page.",
+          "comprueba": "The percentages move on screen as votes come in. If it says the scene does not have the graphic, switch to \"Game\" or \"Just chatting\"."
+        },
+        {
+          "id": "sorteo",
+          "nombre": "Raffle among the chat",
+          "quien": [
+            "conductor"
+          ],
+          "pantalla": "Work",
+          "que": "Say what is being raffled and what people must type to enter. Beforehand, read what each platform requires and the rules where you live. If the winner does not answer, draw again.",
+          "toca": "\"The chat plays\", \"Raffle\", the word and \"Open the raffle\". Then \"Close the list\" and \"Draw\".",
+          "resultado": "One person comes out at random among everyone who entered, with no spreadsheet or other site.",
+          "comprueba": "The name shows on screen and that person answers in the chat."
+        },
+        {
           "id": "suscriptores",
           "nombre": "Read the subscribers",
           "quien": [

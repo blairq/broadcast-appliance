@@ -85,7 +85,7 @@ Rectangle {
         const p = principal
         if (p.activo === false || !p.hace) return
         if (!p.confirmar) { p.hace(); return }
-        ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace })
+        ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace, peligro: p.peligro !== false })
     }
     /// Con el foco en un campo o en un botón, las teclas son de ellos.
     readonly property bool teclasLibres: {
@@ -160,7 +160,7 @@ Rectangle {
         spacing: 18
         Repeater {
             model: costado.piezas
-            delegate: Hueco { required property string modelData; pieza: modelData; Layout.fillHeight: modelData !== "Quorum"; Layout.preferredHeight: modelData === "Quorum" ? -1 : 100 }
+            delegate: Hueco { required property string modelData; pieza: modelData; Layout.fillHeight: modelData !== "Quorum"; Layout.preferredHeight: modelData === "Quorum" ? -1 : 100 * (item && item.peso || 1) }
         }
     }
     /// Si el público no está viendo la escena: qué ve.

@@ -49,13 +49,12 @@ std::optional<nlohmann::json> VotacionSala::votantes() const {
 }
 
 VotacionSala::Listo VotacionSala::mirando(Listo listo) {
-    return [formal = formalAbierta_, alCerrar = alCerrar_, listo = std::move(listo)](const std::string& err, const nlohmann::json& r) {
+    return [formal = formalAbierta_, alCerrar = alCerrar_, alVotar = alVotar_, listo = std::move(listo)](const std::string& err, const nlohmann::json& r) {
         if (err.empty() && r.is_object() && r.contains("votacion") && r["votacion"].is_object()) {
             const nlohmann::json& v = r["votacion"];
             *formal = v.value("abierta", false) && v.value("modo", std::string()) == "formal";
-            if (*alCerrar && v.value("hubo", false) && !v.value("abierta", false) && v.value("modo", std::string()) == "formal" &&
-                v.value("vinculante", false))
-                (*alCerrar)(v);
+            if (v.value("hubo", false) && v.value("modo", std::string()) == "formal" && v.value("vinculante", false))
+                if (const auto& f = v.value("abierta", false) ? *alVotar : *alCerrar; f) f(v);
         }
         if (listo) listo(err, r);
     };

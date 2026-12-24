@@ -1,0 +1,61 @@
+/* La puerta: de pie, con una mano y con gente esperando. Los colores son los del tema de la asamblea
+   (/evento/_/propio/tema.css), dichos también como materiales de /comun/neuro/temas.css para que las
+   capas de emparejar combinen. */
+body {
+  --texto: var(--tinta); --texto-suave: var(--tenue); --texto-tenue: var(--tenue); --superficie: var(--tarjeta); --superficie-plana: var(--tarjeta);
+  --superficie-hundida: var(--fondo); --borde: var(--linea); --acento-texto: var(--sobre-acento);
+  --relieve: none; --relieve-alto: 0 8px 30px rgba(0, 0, 0, .25); --hundido: inset 0 0 0 2px var(--linea); --hundido-suave: inset 0 0 0 1px var(--linea);
+  --foco: var(--tinta); --radio: 14px; --radio-chico: 10px; --radio-hoja: 18px; --fuente: "Texto", system-ui, sans-serif;
+  margin: 0; min-height: 100dvh; background: var(--fondo); color: var(--tinta); font: 17px/1.35 "Texto", system-ui, sans-serif; padding-bottom: env(safe-area-inset-bottom);
+}
+[hidden] { display: none !important; }
+p { margin: 0; }
+h2 { font: var(--peso-titulo) 25px/1.1 "Titulo", system-ui, sans-serif; margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { min-height: 48px; padding: 10px 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--tarjeta); font-weight: 700; cursor: pointer; }
+button.si { background: var(--principal); color: var(--sobre-principal); border-color: transparent; }
+:is(button, input):focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 10px 14px; border: 2px solid var(--tenue); border-radius: 12px; background: var(--fondo); font-size: 18px; }
+label { display: grid; gap: 6px; font-weight: 700; }
+.tenue { color: var(--tenue); font-size: 16px; }
+
+.arriba { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 14px; background: var(--principal); color: var(--sobre-principal); }
+.arriba ba-chip { color: var(--tinta); }
+.quorum b { font: var(--peso-titulo) 34px/1 "Titulo", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.quorum span { display: block; font-size: 16px; }
+.marca-quorum { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--sobre-principal) 30%, transparent); }
+.marca-quorum i { position: absolute; inset: 0 auto 0 0; width: var(--ancho, 0); border-radius: 4px; background: var(--sobre-principal); }
+.marca-quorum u { position: absolute; top: -4px; bottom: -4px; left: var(--marca, 0); width: 3px; background: var(--sobre-principal); }
+
+.buscador { position: sticky; top: 0; z-index: 4; padding: 12px 16px 10px; background: var(--fondo); border-bottom: 1px solid var(--linea); }
+.filtros { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.filtros button { flex: none; min-height: 44px; padding: 8px 14px; font-weight: 400; border-radius: 22px; }
+.filtros button[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); border-color: transparent; }
+
+.llegado { margin: 14px 16px 0; padding: 18px 16px 16px; border-radius: 16px; background: var(--acento); color: var(--sobre-acento); text-align: center; }
+.llegado .nombre { font-weight: 700; font-size: 19px; }
+.codigo { font: 700 clamp(40px, 13vw, 60px)/1.15 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .1em; margin-right: -.1em; }
+.codigo:empty { display: none; }
+.llegado .fila { display: flex; gap: 10px; margin-top: 14px; }
+.llegado button { flex: 1; background: transparent; border-color: currentColor; }
+.llegado button.si { background: var(--sobre-acento); color: var(--acento); }
+
+main { max-width: 760px; margin: 0 auto; padding: 6px 16px 40px; }
+.renglon { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--linea); padding: 6px 0; }
+.quien { flex: 1; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 4px 0; border: 0; background: none; text-align: left; font-weight: 400; }
+.unidad { flex: none; min-width: 2.4em; font: var(--peso-titulo) 21px/1 "Titulo", system-ui, sans-serif; }
+.que { min-width: 0; overflow-wrap: anywhere; }
+.que small { display: block; font-size: 15px; color: var(--tenue); }
+.llego { flex: none; min-width: 92px; }
+.ya { flex: none; width: 92px; text-align: center; color: var(--fuerte); font-size: 24px; font-weight: 700; }
+.vacio { padding: 32px 0; text-align: center; color: var(--tenue); }
+.alta { width: 100%; margin-top: 18px; }
+
+dialog { box-sizing: border-box; width: min(560px, 100%); max-width: none; max-height: 92dvh; margin: auto auto 0; padding: 22px 16px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 18px 18px 0 0; background: var(--fondo); color: var(--tinta); overflow: auto; }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+dialog[open] { display: grid; gap: 12px; }
+dialog .codigo { font-size: 38px; }
+dialog .lista { display: grid; gap: 8px; }
+dialog .elegir { text-align: left; font-weight: 400; }
+dialog .cerrar { background: none; }
+@media (min-width: 600px) { dialog { margin: auto; border-radius: 18px; padding: 26px; } }

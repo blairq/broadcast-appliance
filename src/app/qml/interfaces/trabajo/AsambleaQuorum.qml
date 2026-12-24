@@ -37,7 +37,7 @@ Bloque {
         Rectangle { y: 6; width: parent.width; height: 14; radius: Theme.redondeo(7); color: Theme.velo(0.12)
             Rectangle { width: parent.width * Math.min(100, raiz.v.porcentaje || 0) / 100; height: 14; radius: Theme.redondeo(7); color: raiz.tono
                         Behavior on width { NumberAnimation { duration: 250 } } } }
-        Rectangle { visible: raiz.v.necesario > 0; x: parent.width * raiz.v.necesario / 100 - 1.5; width: 3; height: 26; radius: Theme.redondeo(1).5; color: Theme.text }
+        Rectangle { visible: raiz.v.necesario > 0; x: parent.width * raiz.v.necesario / 100 - 1.5; width: 3; height: 26; radius: Theme.redondeo(1.5); color: Theme.text }
     }
     Text {
         Layout.fillWidth: true; wrapMode: Text.WordWrap

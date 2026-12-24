@@ -137,6 +137,19 @@ int main(int argc, char** argv) {
     CHECK(fs::exists(r.carpeta / "portada.html") && fs::exists(r.carpeta / "evento/_/sitio.css"), "y tiene portada y estilo");
     CHECK(leer(r.carpeta / "cierre.html").find("\"/evento") == std::string::npos, "relativo");
 
+    // Los datos que la página pide de Web/ van; otro .json que haya quedado ahí, no.
+    armar("deportes", false);
+    const fs::path otra = base / "propia";
+    fs::create_directories(otra);
+    fs::copy(fs::path(BA_VERSIONES) / "deportes" / "web", otra, fs::copy_options::recursive);
+    std::ofstream(otra / "pagina.js", std::ios::app) << "\nfetch(\"decisiones.json\");\n";
+    setCarpetaPropia(otra);
+    poner(ev / "Web/decisiones.json", R"({"sesiones":["ANTERIOR"]})");
+    poner(ev / "Web/apuntes.json", R"({"x":"NO-VA"})");
+    p.nombre = "concejo";
+    r = exportarWeb(p);
+    CHECK(r.error.empty() && leer(r.carpeta / "datos.js").find("ANTERIOR") != std::string::npos && !dice(r.carpeta, "NO-VA"), "los datos que pide");
+
     // 6. Sin página, sin carpeta: se dice.
     p.cuerpo = json::object();
     CHECK(!exportarWeb(p).error.empty(), "sin página");

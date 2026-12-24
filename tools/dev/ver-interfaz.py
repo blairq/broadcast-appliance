@@ -46,6 +46,26 @@ def tipos_de_mentira():
     return out
 
 
+def traducciones(idioma, extra, carpeta):
+    """El .qm de i18n/ba_<idioma>.ts con la lista aparte sumada. Un QTranslator de Python se cuelga: QML traduce desde otro hilo."""
+    import subprocess
+    import xml.etree.ElementTree as ET
+    arbol = ET.parse(next((RAIZ / "i18n").glob(f"ba_{idioma}*.ts")))
+    contextos = {c.findtext("name"): c for c in arbol.iter("context")}
+    for x in json.loads(extra.read_text(encoding="utf-8")) if extra else []:
+        if not x.get(idioma):
+            continue
+        if x["contexto"] not in contextos:
+            contextos[x["contexto"]] = ET.SubElement(arbol.getroot(), "context")
+            ET.SubElement(contextos[x["contexto"]], "name").text = x["contexto"]
+        m = ET.SubElement(contextos[x["contexto"]], "message")
+        ET.SubElement(m, "source").text = x["es"]
+        ET.SubElement(m, "translation").text = x[idioma]
+    arbol.write(carpeta / "textos.ts", encoding="utf-8")
+    subprocess.run([pathlib.Path(sys.executable).with_name("pyside6-lrelease"), "-silent", carpeta / "textos.ts", "-qm", carpeta / "textos.qm"], check=True)
+    return str(carpeta / "textos.qm")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("interfaz")
@@ -56,10 +76,12 @@ def main():
     p.add_argument("--ancho", type=int, default=1360)
     p.add_argument("--alto", type=int, default=820)
     p.add_argument("--ejecutar", default="", help="JavaScript que corre sobre la ventana antes de la captura: confirm({title: '¿Cortar?'})")
+    p.add_argument("--idioma", default="", help="en, pt o fr: con los textos de i18n/ (lo que falta sale en español)")
+    p.add_argument("--textos", type=pathlib.Path, help='textos que todavía no están en i18n/: [{"contexto": "…", "es": "…", "en": "…"}]')
     a = p.parse_args()
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     os.environ.setdefault("QT_QUICK_BACKEND", "software")
-    from PySide6.QtCore import QElapsedTimer, QObject, QUrl, qInstallMessageHandler
+    from PySide6.QtCore import QElapsedTimer, QObject, QTranslator, QUrl, qInstallMessageHandler
     from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication
     from PySide6 import QtQuick  # noqa: F401  (así la ventana llega con grabWindow)
     from PySide6.QtQuickControls2 import QQuickStyle
@@ -75,6 +97,10 @@ def main():
     a.salida.mkdir(parents=True, exist_ok=True)
     falsos = a.salida / ".falsos"
     falsos.mkdir(exist_ok=True)
+    if a.idioma:
+        traductor = QTranslator()
+        traductor.load(traducciones(a.idioma, a.textos, falsos))
+        app.installTranslator(traductor)
     (falsos / "Reloj.qml").write_text("import QtQuick\nQtObject { property real ahora: Date.now() }\n", encoding="utf-8")
     for nombre, cuerpo in tipos_de_mentira().items():
         (falsos / f"{nombre}.qml").write_text(f"import QtQuick\n{cuerpo}\n", encoding="utf-8")
