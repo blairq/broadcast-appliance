@@ -70220,7 +70220,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>I didn&apos;t find items in the text (one line per item: “1. File 123/24 – Title”)</translation>
     </message>
     <message>
-        <location line="+139"/>
+        <location line="+148"/>
         <source>estado: pendiente, en_tratamiento, tratado, votado, comision o retirado</source>
         <translation>state: pendiente, en_tratamiento, tratado, votado, comision or retirado</translation>
     </message>
@@ -70315,12 +70315,12 @@ Choose something else in Outputs → Screens.</translation>
         <translation>in closed session</translation>
     </message>
     <message>
-        <location line="-265"/>
+        <location line="-274"/>
         <source>(tema agregado en sesión reservada)</source>
         <translation>(item added in closed session)</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+24"/>
         <source>La sesión es reservada: esto se dice cuando vuelva a ser pública.</source>
         <translation>The sitting is closed: this is told once it is public again.</translation>
     </message>
