@@ -12,6 +12,8 @@ hasta la firma del acta.
 - **Contar como dice tu estatuto.** Por persona, por unidad o por coeficiente; primera y segunda convocatoria; tope
   de poderes; deudores que votan o no; mayoría simple, dos tercios o la que pida cada asunto.
 - **Ver el quórum en vivo.** Sube con cada uno que llega y baja con cada uno que se va. Si se pierde, te avisa.
+- **Usar los micrófonos Bosch de la mesa.** Si tu sala los tiene, al abrirse uno aparece el nombre y la cámara de quien
+  habla, y siempre podés pasar a mano. Por ahora está probado con un equipo simulado.
 - **Votar con el teléfono, una sola vez cada uno.** Un código QR y un código personal. Quien trae poderes vota por
   cada uno. Quien está lejos vota desde su casa, y el que no tiene teléfono, a mano alzada o en la mesa.
 - **Guardar el secreto y poder probarlo.** En una votación secreta nadie ve qué votó otro, y la cuenta no aparece

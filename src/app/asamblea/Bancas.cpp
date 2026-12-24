@@ -138,22 +138,32 @@ void Bancas::quitar(const QString& clave) {
 }
 
 void Bancas::alAire(const QString& clave, const QString& modo, int segundos) {
-    const json i = quien(clave.toStdString());
-    if (i.empty()) return avisarError(tr("no hay nadie con esa banca, id o nombre en el cuerpo"));
+    avisarError(poner(clave.toStdString(), modo.toStdString(), segundos, {}, true));
+}
+
+std::string Bancas::seguir(const std::string& clave, const std::string& modo, Turno que) { return poner(clave, modo, -1, que, false); }
+
+std::string Bancas::bancaAlAire() const { return alAire_.empty() ? std::string() : quien(alAire_).value("banca", std::string()); }
+
+std::string Bancas::poner(const std::string& clave, const std::string& modo, int segundos, Turno que, bool tocarMicrofonos) {
+    const json i = quien(clave);
+    if (i.empty()) return tr("no hay nadie con esa banca, id o nombre en el cuerpo").toStdString();
     aviso_.clear();
     const std::string id = i.value("id", std::string());
     // El micrófono de la anterior se cierra (en la central y en la mezcla).
     if (!alAire_.empty() && alAire_ != id) {
         if (g_.esRemoto && g_.palabraRemota && g_.esRemoto(alAire_)) g_.palabraRemota(alAire_, false, 0);
         const json ant = quien(alAire_);
-        if (g_.microfonoBanca) g_.microfonoBanca(ant.value("banca", std::string()), false, true);
-        const std::string mic = ant.value("microfono", json::object()).value("fuente", std::string());
-        if (!mic.empty() && g_.microfono) g_.microfono(mic, false);
+        if (tocarMicrofonos) {
+            if (g_.microfonoBanca) g_.microfonoBanca(ant.value("banca", std::string()), false, true);
+            const std::string mic = ant.value("microfono", json::object()).value("fuente", std::string());
+            if (!mic.empty() && g_.microfono) g_.microfono(mic, false);
+        }
     }
     const bool remoto = g_.esRemoto && g_.esRemoto(id);
     // 1. PTZ al preset de su banca, salvo que esa cámara esté al aire. Al que habla
     // desde el navegador no se le mueve ninguna cámara.
-    const json ptz = remoto ? json::object() : i.value("preset_ptz", json::object());
+    const json ptz = remoto || !que.camara ? json::object() : i.value("preset_ptz", json::object());
     const std::string camara = ptz.value("camara", std::string()), posicion = ptz.value("posicion", std::string());
     const bool laEncuadra = !camara.empty() && g_.laEncuadraLaFuente && g_.laEncuadraLaFuente(camara, posicion);
     if (laEncuadra) {
@@ -166,7 +176,7 @@ void Bancas::alAire(const QString& clave, const QString& modo, int segundos) {
                                       {camara});
         else if (const std::string e = g_.irAPosicion(camara, posicion); !e.empty())
             aviso_ = "PTZ: " + e;
-    } else if (camara.empty() && !remoto && !personas_.count(id)) {
+    } else if (que.camara && camara.empty() && !remoto && !personas_.count(id)) {
         aviso_ = ba::i18n::traducir("asamblea", "la banca no tiene preset de cámara (Cuerpo)");
     }
     // 2. La escena del orador, armada o al aire: la que tiene la fuente «Banca con la
@@ -188,13 +198,15 @@ void Bancas::alAire(const QString& clave, const QString& modo, int segundos) {
     cola_.erase(std::remove(cola_.begin(), cola_.end(), id), cola_.end());
     if (remoto) {
         g_.palabraRemota(id, true, asignadoTurnoS_);
-    } else {
+    } else if (tocarMicrofonos) {
         const std::string mic = i.value("microfono", json::object()).value("fuente", std::string());
         if (!mic.empty() && g_.microfono) g_.microfono(mic, true);
         if (g_.microfonoBanca) g_.microfonoBanca(i.value("banca", std::string()), true, false);
     }
+    rotulo_ = que.rotulo;
     avisarFila();
     emit cambio();
+    return {};
 }
 
 void Bancas::apuntar(const QString& clave) {
@@ -316,14 +328,18 @@ void Bancas::enfocar(const QString& que, bool forzar) {
     avisarError(QString::fromStdString(g_.irAPosicion(camara, posicion)));
 }
 
-void Bancas::terminar() {
+void Bancas::terminar() { sacar(true); }
+void Bancas::dejarDeSeguir() { sacar(false); }
+
+void Bancas::sacar(bool tocarMicrofonos) {
     if (alAire_.empty()) return;
     const json i = quien(alAire_);
     if (g_.esRemoto && g_.palabraRemota && g_.esRemoto(alAire_)) g_.palabraRemota(alAire_, false, 0);
     const std::string mic = i.value("microfono", json::object()).value("fuente", std::string());
-    if (!mic.empty() && g_.microfono) g_.microfono(mic, false);
-    if (g_.microfonoBanca) g_.microfonoBanca(i.value("banca", std::string()), false, true);
+    if (tocarMicrofonos && !mic.empty() && g_.microfono) g_.microfono(mic, false);
+    if (tocarMicrofonos && g_.microfonoBanca) g_.microfonoBanca(i.value("banca", std::string()), false, true);
     alAire_.clear();
+    rotulo_ = true;
     desdeMs_ = 0;
     avisarFila();
     emit cambio();
@@ -335,7 +351,7 @@ void Bancas::siguiente(const QString& modo) {
 }
 
 json Bancas::oradorParaZocalo() const {
-    if (alAire_.empty()) return json::object();
+    if (alAire_.empty() || !rotulo_) return json::object();
     const json i = quien(alAire_);
     if (i.empty()) return json::object();
     return {{"nombre", i.value("nombre", std::string())},

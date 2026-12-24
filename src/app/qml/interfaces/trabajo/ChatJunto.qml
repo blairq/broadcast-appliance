@@ -11,6 +11,7 @@ import "../../controls"
 
 Bloque {
     id: raiz
+    readonly property var ventana: ApplicationWindow.window
     readonly property var yt: Studio.modulos.prendidos.youtube ? Studio.youtube : null
     readonly property var tw: Studio.modulos.prendidos.twitch ? Studio.twitch : null
     readonly property bool deYoutube: !!yt && yt.chatBroadcastId !== ""
@@ -76,6 +77,17 @@ Bloque {
     /// Quien ganó el sorteo: se marca lo que escribe, para ver si contestó.
     readonly property var gano: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.salio || null : null
 
+    /// Los mensajes que son una suscripción, un regalo, un raid o un Super Chat: {clave: qué es}.
+    readonly property var avisos: {
+        const a = {}
+        for (const x of Array.from(Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.avisos || [] : []))
+            if (!x.prueba) a[[x.fuente, x.nombre, x.texto].join("\n")] = ventana.nombreDeAlerta(x)
+        return a
+    }
+
+    /// El mensaje con los botones de moderar a la vista: están detrás de un toque, para no borrar sin querer.
+    property string moderando: ""
+
     ListModel { id: mensajes }
     Timer { interval: 1000; repeat: true; triggeredOnStart: true; running: raiz.visible; onTriggered: raiz.traer() }
 
@@ -104,10 +116,13 @@ Bloque {
                 required property string texto
                 required property bool destacado
                 readonly property bool deQuienGano: !!raiz.gano && raiz.gano.fuente === source && raiz.gano.nombre === author
+                readonly property string aviso: raiz.avisos[[source, author, texto.trim()].join("\n")] || ""
                 width: ListView.view.width
-                height: raiz.angosta ? renglon.implicitHeight + botones.height + 18 : Math.max(40, renglon.implicitHeight + 14)
+                readonly property bool modera: raiz.moderando === key
+                readonly property real alto: raiz.angosta ? renglon.implicitHeight + botones.height + 18 : Math.max(40, renglon.implicitHeight + 14)
+                height: alto + (modera ? moderar.height + 8 : 0)
                 radius: Theme.redondeo(10)
-                color: destacado ? Qt.alpha(Theme.accent, 0.2) : sobre.hovered ? Theme.velo(0.07) : "transparent"
+                color: destacado ? Qt.alpha(Theme.accent, 0.2) : aviso !== "" ? Qt.alpha(Theme.accent, 0.12) : sobre.hovered ? Theme.velo(0.07) : "transparent"
                 HoverHandler { id: sobre }
                 Rectangle {
                     anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 7 }
@@ -116,19 +131,34 @@ Bloque {
                 }
                 Text {
                     id: renglon
-                    x: 19; y: raiz.angosta ? 6 : (parent.height - height) / 2
+                    x: 19; y: raiz.angosta ? 6 : (msj.alto - height) / 2
                     width: parent.width - 25 - (raiz.angosta ? 0 : botones.width + 4)
                     wrapMode: Text.Wrap
                     textFormat: Text.PlainText // lo escribe cualquiera
-                    text: (msj.deQuienGano ? "🏆 " : "") + msj.author + ": " + msj.texto
-                    color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: msj.deQuienGano ? Font.Bold : Font.Normal }
+                    text: (msj.deQuienGano ? "🏆 " : "") + (msj.aviso !== "" ? "♥ " + msj.aviso + " · " : "") + msj.author + ": " + msj.texto
+                    color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: msj.deQuienGano || msj.aviso !== "" ? Font.Bold : Font.Normal }
                     Accessible.name: (raiz.nombres[msj.source] || "") + ". " + text
+                }
+                Flow {
+                    id: moderar
+                    visible: msj.modera
+                    x: 19; y: msj.alto
+                    width: parent.width - 25
+                    spacing: 4
+                    GlassButton { compact: true; text: qsTr("Borrar"); onClicked: { raiz.moderando = ""; Studio.sala.borrarChatUi(msj.key); raiz.traer() } }
+                    GlassButton { compact: true; text: qsTr("Silenciar 10 minutos"); onClicked: { raiz.moderando = ""; Studio.sala.suspenderChatUi(msj.key, 600); raiz.traer() } }
                 }
                 Row {
                     id: botones
                     x: raiz.angosta ? 19 : parent.width - width - 4
                     y: raiz.angosta ? renglon.implicitHeight + 11 : 5
                     spacing: 4
+                    GlassButton {
+                        compact: true; text: "⋯"; active: msj.modera
+                        Accessible.name: qsTr("Borrar o silenciar")
+                        ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
+                        onClicked: raiz.moderando = msj.modera ? "" : msj.key
+                    }
                     GlassButton {
                         compact: true; text: "?"
                         Accessible.name: qsTr("Pasar a las preguntas")

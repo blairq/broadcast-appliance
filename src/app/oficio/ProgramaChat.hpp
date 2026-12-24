@@ -7,6 +7,9 @@
 // sorteo, escribir una palabra. Cada persona cuenta una vez por plataforma: si vota de nuevo,
 // vale lo último. Hay una sola cosa por vez, votación o sorteo, en `d["juego"]`.
 //
+// Un mensaje que es una suscripción, un regalo, un raid, un Super Chat o un miembro nuevo queda en
+// `d["avisos"]`, esté o no abierto algo. En la pantalla salen de a uno, en fila.
+//
 // Los mensajes los pasa el programa (StudioViewModel) con la acción `contar`, solo los nuevos.
 // Lo que se ve es lo mismo en la escena (el gráfico «votacion»), la página y la ventana.
 // ============================================================================
@@ -31,6 +34,12 @@ bool esPublico(const json& d);
 json conColores(json valores, const json& colores);
 /// Los valores del gráfico «votacion» (o que se esconda), con los colores de `d["colores"]`.
 json rotulo(const json& vista, const json& colores, int faltan);
+/// La alerta que se ve ahora (suscripción, regalo, raid, Super Chat, miembro), o null: {tipo, nombre, fuente, cantidad, monto, texto, prueba}.
+json alerta(const json& d, const Momento& m);
+/// Cuántos suscriptores son: el regalo, los que regaló; un raid o un Super Chat, ninguno.
+int suscripciones(const json& aviso);
+/// A quién se le agradece en la página, si se eligió: los nombres, sin la plata ni lo que escribieron.
+json gracias(const json& d);
 /// Hay algo abierto que cuenta mensajes.
 bool escucha(const json& d);
 json acciones();

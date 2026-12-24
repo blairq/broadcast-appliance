@@ -565,7 +565,7 @@ void EmisionSalidas::cuidar(const std::string& salida) {
     } else {
         m_.motor_->cuidar(s->id, json());
     }
-    enSalidas("cuidar", [this, e = s->emision, pide, grab = c.value("grabacion", false)]() {
+    enSalidas("cuidar", [this, e = s->emision, pide, grab = c.value("grabacion", false), limpia = s->limpio.orden]() {
         e->cuidar = pide;
         e->cuidarGrabacion = grab;
         if (!pide || !m_.motor_) return std::string();
@@ -573,11 +573,20 @@ void EmisionSalidas::cuidar(const std::string& salida) {
         const auto anotar = [&](const std::string& x) {
             if (error.empty()) error = x;
         };
-        // La señal limpia que salía a la red, afuera.
-        if (e->emisor && e->pedidoEmisor && e->pedidoEmisor->limpio && e->pedidoEmisor->limpio->transmision) anotar(m_.emisor_->limpioAl(*e, nullptr));
+        // La señal limpia que salía a la red, afuera; y se dice, que del otro lado se quedan sin imagen.
+        bool cortada = false;
+        if (e->emisor && e->pedidoEmisor && e->pedidoEmisor->limpio && e->pedidoEmisor->limpio->transmision) {
+            anotar(m_.emisor_->limpioAl(*e, nullptr));
+            cortada = true;
+        }
         if (e->clean && e->clean->tx) {
             e->clean->tx->parar();
             e->clean.reset();
+            cortada = true;
+        }
+        if (cortada) {
+            contarAlDueno({MensajeSalida::Tipo::NoLimpia, e->id, {}, limpia});
+            anotar(ba::i18n::traducir("emision", "se cortó la señal limpia que salía a la red: va sin tapar las caras, y «Ocultar rostros» está prendido"));
         }
         if (e->emisor) return error; // su canal ya cambió solo (EmisorAparte::publicarCanal)
         // Lo que sale del programa limpio: primero se corta todo, después vuelve tapado.
@@ -1263,6 +1272,12 @@ bool EmisionSalidas::startCleanFeed(const std::string& destino, const std::strin
     std::shared_ptr<SalidaAire> s = m_.laSalidaCompartida(salida);
     if (!s) return false;
     if (s->limpio.si) return true;
+    // Se contesta ya, a quien la pidió (en el hilo de salidas se vuelve a mirar: startCleanFeedYa).
+    if (const auto c = m_.cuidados_.find(s->id); !destino.empty() && c != m_.cuidados_.end() && c->second.value("modo", std::string("apagado")) != "apagado") {
+        m_.setError(ba::i18n::llenar(ba::i18n::traducir("emision", "no arrancó la señal limpia: %1"),
+                                     {ba::i18n::traducir("emision", "sale sin tapar las caras, y esta salida las oculta; se puede grabar en el equipo")}));
+        return false;
+    }
     const std::uint64_t orden = s->limpio.poner(true, ordenes_);
     enSalidas("startCleanFeed", [this, e = s->emision, destino, clave, dir, enc, orden]() {
         std::string err = startCleanFeedYa(*e, destino, clave, dir, enc);

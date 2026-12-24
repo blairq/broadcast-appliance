@@ -242,7 +242,7 @@
     return caja("pregunta panel", el("h2", "", llenar(t("Penales: %1 a %2"), tiros.filter((x) => x.lado === "local" && x.gol).length, tiros.filter((x) => x.lado === "visitante" && x.gol).length)), de("local"), de("visitante"));
   }
   // Antes del primer partido, lo último es de quien arma en la notebook: desde acá no se deshace.
-  const deshacer = () => (mio().puedeDeshacer && (vista.enJuego || mio().jugados > 0) ? boton("↶ " + (mio().hecho ? llenar(t("Deshacer %1"), mio().hecho) : t("Deshacer lo último")), "", () => { pregunta = null; pedir("deshacer"); }) : null);
+  const deshacer = () => (mio().puedeDeshacer && (vista.enJuego || mio().jugados > 0) ? boton("↶ " + (((mio().pasos || [])[0] || {}).que ? llenar(t("Deshacer %1"), mio().pasos[0].que) : t("Deshacer lo último")), "", () => { pregunta = null; pedir("deshacer"); }) : null);
 
   function losPartidos() {
     const l = el("div", "partidos");

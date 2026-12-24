@@ -294,6 +294,7 @@ void FacebookViewModel::uploadRecording(const QString& path, const QString& titl
 void FacebookViewModel::uploadRecording(const QString& path, const QJsonObject& meta,
                                         FacebookClient::Done done) {
     if (!upload_.isEmpty()) return done(false, {}, tr("Ya hay una subida en curso."));
+    if (const QString porQue = grabaciones_.porQueNoSubir(path); !porQue.isEmpty()) return done(false, {}, porQue);
     upload_ = QVariantMap{{"path", path},
                           {"title", meta.value("title").toString(QFileInfo(path).completeBaseName())},
                           {"sent", 0},

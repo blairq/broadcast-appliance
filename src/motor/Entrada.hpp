@@ -358,6 +358,11 @@ class Entrada {
     std::string estadoMedio_ = "none";
     std::int64_t buscarNs_ = -1;
     bool segmentoListo_ = false;
+    /// Un archivo que dice que anda y no entrega: se anota una vez, con lo que hace falta para
+    /// saber por qué (no se rearma solo). Con mu_ tomado, desde tic.
+    void vigilarMedio(std::uint64_t datos);
+    std::uint64_t medioDatos_ = 0, medioQuietoNs_ = 0; ///< lo último visto y desde cuándo no cambia (0: sin contar)
+    bool medioAvisado_ = false;
 
     // Lo que se mide al salir (hilos de GStreamer)
     mutable std::mutex medMu_;
@@ -426,6 +431,10 @@ class Entrada {
     };
     Realineo realineoV_, realineoA_;
     std::atomic<std::int64_t> ultimoPasoUs_{0}; ///< el último cuadro que pasó estando sin usar
+    /// Lo mismo para un archivo, que se cuenta por la hora de sus cuadros (ver la sonda en armar).
+    static constexpr int kLibresMedio = 30;
+    std::atomic<int> libresMedio_{kLibresMedio};      ///< los que pasan siempre: al armar y tras cada salto
+    std::atomic<std::uint64_t> ultimoPtsMedio_{0};    ///< la hora del último que pasó
     std::string origenRed_; ///< el origen de red compartido que usa («origen:<n>»; ver OrigenRed.hpp)
     VigiaDatos vigiaDatos_; ///< con mu_ tomado (ReglasEntrada.hpp)
     std::atomic<std::int64_t> pide_{0};

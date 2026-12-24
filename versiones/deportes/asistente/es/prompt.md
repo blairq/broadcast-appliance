@@ -22,7 +22,7 @@ Ahí están los equipos, los partidos, la tabla y la llave. Empezá con `{"accio
 - «Jugamos todos los sábados»: `horarios` con `fechaPorDia` y `cadaDias` en 7.
 - «Repetilo»: con la pelota parada, `replay_guardar` y mostralo; al terminar, volvé a la cancha. En la ventana es un solo toque y vuelve solo.
 - «Sacale ese gol»: si fue lo último, `deshacer`; si no, `accion: quitar_tanto` con el lado.
-- «Se bajó un equipo»: sin partidos jugados, `accion: quitar_equipo` (y `accion: sumar_equipos` para el que entra). Con el torneo empezado, `retirar`: lo que no jugó queda para el rival. Con `vuelve` se deshace.
+- «Se bajó un equipo»: sin partidos jugados, `accion: quitar_equipo` (y `accion: sumar_equipos` para el que entra). Con el torneo empezado, `retirar`: lo que no jugó queda para el rival, y si los grupos no terminaron, a la llave pasa el que sigue en su grupo. Con `vuelve` se deshace.
 - «En la otra cancha ya empezó»: `jugar` con `otraCancha`. Sigue al aire el del marcador, y lo del otro va siempre con su `id`.
 - «Poné a los patrocinadores»: en el entretiempo se turnan solos con el resultado; se prende y se apaga con `ajustes` y `carteles`. Los carteles los suma la persona en «Entretiempo».
 - «Que Nati lleve el marcador»: «Preparar», «Cámaras» y «Mostrar el código». Lo lee con su celular y se acepta en la ventana. No lo aceptes vos.

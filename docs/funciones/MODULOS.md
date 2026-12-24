@@ -23,8 +23,8 @@ la grabación, las salidas, el tablero, la configuración y el registro.
 | Perfil | Para qué | Apaga |
 |---|---|---|
 | `completa` | todo, como viene de fábrica | nada |
-| `conferencia` | charla o entrevista con invitados, público y redes | agentes, asamblea, asistente, atención, personas, plugins, pruebas, tótems |
-| `asamblea` | sesión con central, votación y pantallas | agentes, asistente, atención, carruseles, Facebook, plugins, pruebas, tótems, Twitch |
+| `conferencia` | charla o entrevista con invitados, público y redes | agentes, asamblea, asistente, atención, micrófonos de mesa, personas, plugins, pruebas, tótems |
+| `asamblea` | sesión con central, votación y pantallas | agentes, asistente, atención, carruseles, Facebook, micrófonos de mesa, plugins, pruebas, tótems, Twitch |
 | `switcher` | mezclar, grabar y transmitir | todos los módulos |
 
 Con cualquier otra combinación el perfil es «a medida».
@@ -45,6 +45,7 @@ Apagar uno apaga los que dependen de él; prenderlo prende lo que necesita.
 | `publico` | — | la página y las herramientas de preguntas; la votación de la sala sigue |
 | `prompter` | — | la página y sus herramientas |
 | `plugins` | — | ningún proceso de Python, ni al arrancar ni a pedido |
+| `microfonos` | `plugins` | el seguimiento de los micrófonos de la mesa (Bosch): la tarjeta, la franja de Trabajo y las herramientas `microfonos_*`; las `dcn_*` son de `asamblea` |
 | `carruseles` | — | la tarjeta y sus herramientas |
 | `qr` | — | la página y sus herramientas; los QR de los enlaces siguen |
 | `botonera` | — | el servidor de Satellite; el gateway no deja entrar tablets ni navegadores de control |

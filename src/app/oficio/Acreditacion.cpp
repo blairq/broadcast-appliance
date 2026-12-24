@@ -500,7 +500,7 @@ void tomarPadron(json& d, const json& gente, const Momento& m) {
     for (const json& g : gente) {
         const std::string id = texto(g, "id");
         json* x = porId(d["miembros"], id);
-        if (id.empty() || (x == nullptr && !logico(g, "vota"))) continue;
+        if (id.empty() || (x == nullptr && (!logico(g, "vota") || texto(g, "nombre").starts_with("‹")))) continue; // «‹Asociado 1›»: los de la plantilla
         if (x == nullptr) {
             json n = miembroNuevo(json::array(), texto(g, "nombre"));
             n["id"] = id;
@@ -1394,18 +1394,21 @@ json tablero(const json& v) {
     if (x == nullptr) return {{"ocultar", "tablero-votacion"}};
     const bool propuesta = texto(*x, "tipo") != "eleccion";
     json t{{"asunto", (*x)["titulo"]}, {"mayoria", propuesta ? llenar(traducirEvento("oficio", "Para aprobar: %1"), {mayoriaTexto(texto(*x, "mayoria"))}) : std::string()},
-           {"resultado", ""}, {"aprobado", ""}, {"afirmativos", ""}, {"negativos", ""}, {"abstenciones", ""}, {"opciones", ""}, {"votos", ""},
+           {"resultado", ""}, {"aprobado", ""}, {"afirmativos", ""}, {"negativos", ""}, {"abstenciones", ""}, {"opciones", ""}, {"votos", ""}, {"sobre", ""},
            {"votaron", abierto.empty() ? 0 : entero(votando, "votaron")}, {"habilitados", abierto.empty() ? 0 : entero(votando, "presentes")},
            {"temaVersion", texto(priv, "tema")}, {"colores", coloresDelTablero(texto(priv, "tema"))},
            {"textos", {{"votacion", traducirEvento("oficio", "Votación")}, {"si", traducirEvento("oficio", "A favor")}, {"no", traducirEvento("oficio", "En contra")},
                        {"abstencion", traducirEvento("oficio", "Abstenciones")}, {"votaron", traducirEvento("oficio", "Votaron %1 de %2")},
-                       {"votos", traducirEvento("oficio", "%1 votos")}, {"decimal", T("1,5").substr(1, 1)}}}};
+                       {"votos", traducirEvento("oficio", "%1 votos")}, {"voto", traducirEvento("oficio", "%1 voto")}, {"decimal", T("1,5").substr(1, 1)}}}};
     if (abierto.empty()) {
         const json cerrada = (*x)["votacion"].is_object() ? (*x)["votacion"] : json::object(); // a mano alzada no hay urna
         const std::string veredicto = texto(*x, "veredicto");
         t["resultado"] = texto(*x, "resultado");
         t["aprobado"] = veredicto == "aprobado" ? "si" : veredicto == "rechazado" ? "no" : "";
         t["habilitados"] = entero(cerrada, "presentes"), t["votaron"] = entero(cerrada, "votaron");
+        // Las barras, sobre los que podían votar: así se ve cuánto faltó, igual que en la ventana.
+        const double sobre = logico(cerrada, "ponderada") && !logico(cerrada, "pesoReservado") ? decimal(cerrada, "podianPeso") : entero(cerrada, "presentes");
+        if (sobre > 0) t["sobre"] = sobre;
         if (propuesta && !logico(cerrada, "ponderada") && (*x)["votos"].is_object())
             t["afirmativos"] = (*x)["votos"]["si"], t["negativos"] = (*x)["votos"]["no"], t["abstenciones"] = (*x)["votos"]["abstenciones"];
         else // con el peso, que es lo que decide; sin él en una secreta

@@ -95,6 +95,13 @@
     ];
   }
 
+  // --- A quién se le agradece: los nombres, si quien conduce eligió mostrarlos -------------------------
+  function gracias(e, d) {
+    if (!enVivo(e) && e.estado !== "terminado") return null;
+    const l = [...new Set((d.gracias || []).map((x) => limpio(x.nombre)).filter(Boolean))].reverse();
+    return l.length ? h("ul.nombres", l.slice(0, 40).map((x) => h("li", x))) : null;
+  }
+
   // --- Lo mejor de la noche: los momentos que eligió quien conduce --------------------------------
   // Antes de empezar no van: los que quedaron son de la noche anterior, que tiene otro video.
   function mejor(e, d) {
@@ -122,7 +129,7 @@
   }
 
   Oficio.pagina({
-    estado, espera, ahora, juego, meta, mejor, noche,
+    estado, espera, ahora, juego, meta, mejor, noche, gracias,
     proximos: ficha.proximos, avisos: ficha.avisos, anteriores: ficha.anteriores, enlaces: ficha.enlaces,
     colaborar: ficha.colaborar, auspiciantes: ficha.auspiciantes,
     compartir: (e) => compartir(e, enVivo(e) ? llenar(t("Estoy mirando %1"), limpio(e.nombre)) : limpio(e.nombre)),

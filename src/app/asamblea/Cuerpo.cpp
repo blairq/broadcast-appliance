@@ -67,7 +67,8 @@ std::vector<std::string> campos(const std::string& linea, char sep) {
 // (preset_ptz no: es la toma de la banca, ver Cuerpo::guardar.)
 // `prueba`: lo creó la «Prueba de asamblea» (Cuerpo::esDePrueba); la interfaz no lo edita.
 const char* kCampos[] = {"persona_id", "nombre",    "cargo_oficial", "bloque", "distrito", "banca",
-                         "foto",       "microfono", "dcn_unidad",    "prioridad", "prueba"};
+                         "foto",       "microfono", "dcn_unidad",    "prioridad", "prueba",
+                         "de_microfono"};
 
 } // namespace
 
@@ -117,8 +118,14 @@ std::string Cuerpo::ponerToma(const std::string& banca, const std::string& camar
     return {};
 }
 
-std::string Cuerpo::setToma(const std::string& banca, const std::string& camara, const std::string& posicion) {
-    const std::string e = ponerToma(banca, camara, posicion);
+std::string Cuerpo::setToma(const std::string& banca, const std::string& camara, const std::string& posicion, bool fija) {
+    std::string e;
+    if (fija && posicion.empty() && !camara.empty() && !plano(banca).empty()) {
+        const std::string ya = claveToma(banca);
+        datos_["tomas"][ya.empty() ? banca : ya] = {{"camara", camara}, {"posicion", ""}};
+    } else {
+        e = ponerToma(banca, camara, posicion);
+    }
     if (e.empty()) guardarArchivo();
     return e;
 }

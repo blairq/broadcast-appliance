@@ -592,6 +592,28 @@ Hasta entonces se llaman con `plugin_control {"id": "bosch-dcn", "nombre": "micr
 
 ---
 
+### 10.3 Micrófonos de la mesa, en los sistemas derivados
+
+OurCouncil, OurAssembly, OurSummit y OurMeet no tienen la página «Conferencia»: usan una vista más corta, en las palabras
+de quien organiza. Es una sola pieza (módulo `microfonos`, que depende de `plugins`); los otros sistemas la excluyen en su
+`version.json`.
+
+| Parte | Dónde |
+|---|---|
+| Reglas sin Qt (de quién es, cuándo no cambia nada, cómo se dice cada error) | `src/app/asamblea/MicrofonosReglas.*` |
+| Estado y acciones (`Studio.microfonos`) | `src/app/asamblea/MicrofonosSala.*` |
+| Tarjeta, ventana de configuración y franja de «Trabajo» | `src/app/qml/interfaces/trabajo/{Microfonos,MicrofonosPreparar,FranjaMicrofonos}.qml` |
+| Asistente (`microfonos_*`) | `src/app/mcp/McpMicrofonosTools.cpp` |
+
+- **Las personas.** En un concejo son las bancas del Cuerpo. En los otros tres salen de su propia lista y quedan como
+  bancas `de_microfono`, que no cuentan para el quórum ni salen en la página.
+- **Al abrirse un micrófono**: nada (`mano`), un aviso con un botón (`avisa`) o la palabra sola (`solo`).
+- **Freno.** Con sesión reservada, cuarto intermedio, pausa, placa o negro, un micrófono abierto no cambia nada. Con el
+  equipo de ejemplo, tampoco mientras se transmite o se graba.
+- **Probar** registra cada botón y dice qué haría, sin tocar lo que sale.
+- **El último equipo** queda en `Config/microfonos-equipo.json`, de esta computadora. No se conecta solo.
+- Probado con el simulador del plugin; con una CCU real falta todo lo de la sección 15.
+
 ## 11. Botonera: «Micrófonos de bancas» con caras
 
 Lo que pidió el operador: **una botonera para decidir a qué bancas se les da audio, con la cara de

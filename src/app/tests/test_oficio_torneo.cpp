@@ -422,6 +422,8 @@ void arbol() {
 
 } // namespace
 
+std::string s_llave(Sesion& s) { return s.rotulo("llave")["llave"]; }
+
 void seRetira() {
     Sesion s("torneo");
     s("armar", {{"equipos", nombresDe(8)}});
@@ -456,6 +458,54 @@ void seRetira() {
     for (const auto& f : tabla)
         ganados += f["g"].get<int>();
     CHECK(ganados >= 2, "en la tabla, los rivales suman");
+}
+
+/// El que se baja con los grupos sin terminar no pasa: entra el que sigue. Con los grupos cerrados, su rival
+/// pasa.
+void seRetiraEnGrupos() {
+    const auto cruce = [](const json& v, int cual) { return v["rondas"][0]["partidos"][cual]; };
+    const auto deGrupos = [](Sesion& s, bool todos) {
+        s("armar", {{"equipos", nombresDe(8)},
+                    {"formato", "grupos"},
+                    {"grupos", 2},
+                    {"clasifican", 2},
+                    {"tercero", true}});
+        const json tabla = s.v()["grupos"][0]["tabla"];
+        const std::string primero = tabla[0]["equipo"];
+        int suyos = 0;
+        const json grupos = s.v()["grupos"];
+        for (const auto& g : grupos)
+            for (const auto& p : g["partidos"]) {
+                const bool suyo = p["local"] == primero || p["visitante"] == primero;
+                if (suyo && ++suyos == 3 && !todos) continue;
+                resultado(s, p["n"], p["visitante"] == primero ? 0 : 3, p["visitante"] == primero ? 3 : 0);
+            }
+        return primero;
+    };
+    Sesion a("torneo");
+    const std::string baja = deGrupos(a, false);
+    CHECK(a.v()["grupos"][0]["tabla"][0]["equipo"] == baja, "iba primero");
+    CHECK(a("retirar", {{"id", baja}}), "se baja antes del tercer partido");
+    json v = a.v();
+    CHECK(v["grupos"][0]["tabla"][3]["equipo"] == baja && v["grupos"][0]["tabla"][3]["clasifica"] == false,
+          "queda al final");
+    CHECK(v["grupos"][0]["tabla"][1]["clasifica"] == true, "clasifican los dos que siguen");
+    for (int i = 0; i < 2; ++i)
+        CHECK(cruce(v, i)["estado"] == "pendiente" && cruce(v, i)["local"] != baja &&
+                  cruce(v, i)["visitante"] != baja,
+              "las semifinales se juegan");
+    CHECK(a("retirar", {{"id", baja}, {"vuelve", true}}) && a.v()["grupos"][0]["tabla"][0]["equipo"] == baja,
+          "si vuelve, recupera su lugar");
+
+    Sesion b("torneo");
+    const std::string pasa = deGrupos(b, true);
+    CHECK(b("retirar", {{"id", pasa}}), "se baja ya clasificado");
+    v = b.v();
+    const json suya =
+        cruce(v, 0)["local"] == pasa || cruce(v, 0)["visitante"] == pasa ? cruce(v, 0) : cruce(v, 1);
+    CHECK(suya["estado"] == "final" && suya["retiro"].is_string(), "su semifinal es del rival");
+    CHECK(v["tercero"]["estado"] == "pendiente", "el tercer puesto espera a la otra semifinal");
+    CHECK(s_llave(b).find("\"m\":\"Se retiró\"") != std::string::npos, "y la escena lo dice");
 }
 
 void cambianLosEquipos() {
@@ -567,17 +617,29 @@ void dosCanchas() {
 }
 
 void queSeDeshace() {
-    Sesion s("torneo");
-    s("armar", {{"equipos", json::array({"Norte", "Sur"})}});
-    s("siguiente", {{"arranca", true}});
-    s("tanto", {{"lado", "local"}});
-    CHECK(s.v()["privado"]["hecho"] == "el gol de Norte", "dice qué deshace");
-    s("tarjeta", {{"lado", "visitante"}, {"color", "amarilla"}});
-    CHECK(s.v()["privado"]["hecho"] == "la tarjeta a Sur", "lo último");
-    CHECK(s("quitar_tanto", {{"lado", "local"}}), "el gol se saca solo");
-    json p = partidoN(s.v(), 1);
-    CHECK(p["tantosLocal"] == 0 && s.v()["privado"]["tarjetas"][p["id"].get<std::string>()].size() == 1,
+    Mesa s(*buscar("torneo")); // con los pasos, como en el programa
+    Momento m;
+    const auto hace = [&](const char* accion, const json& a) { return s.hacer(accion, a, m).empty(); };
+    const auto ultimo = [&] { return s.vista(m)["privado"]["pasos"][0]; };
+    hace("armar", {{"equipos", json::array({"Norte", "Sur"})}});
+    hace("siguiente", {{"arranca", true}});
+    hace("tanto", {{"lado", "local"}});
+    CHECK(ultimo()["que"] == "el gol de Norte", "dice qué deshace");
+    hace("tarjeta", {{"lado", "visitante"}, {"color", "amarilla"}});
+    CHECK(ultimo()["que"] == "la tarjeta a Sur", "lo último");
+    CHECK(hace("quitar_tanto", {{"lado", "local"}}), "el gol se saca solo");
+    json p = partidoN(s.vista(m), 1);
+    CHECK(p["tantosLocal"] == 0 && s.vista(m)["privado"]["tarjetas"][p["id"].get<std::string>()].size() == 1,
           "sin perder la tarjeta");
+    // Uno de más atrás se deshace solo: lo que se hizo después queda.
+    hace("tanto", {{"lado", "visitante"}});
+    const json gol = ultimo()["id"];
+    hace("tarjeta", {{"lado", "local"}, {"color", "roja"}});
+    CHECK(hace("deshacer", {{"paso", gol}}), "se deshace el gol, no la tarjeta");
+    p = partidoN(s.vista(m), 1);
+    CHECK(p["tantosVisitante"] == 0 &&
+              s.vista(m)["privado"]["tarjetas"][p["id"].get<std::string>()].size() == 2,
+          "la tarjeta queda");
 }
 
 /// Los gráficos del partido llevan los colores elegidos para la llave, y se leen.
@@ -596,6 +658,7 @@ void coloresDeLasPlacas() {
 
 int main() {
     seRetira();
+    seRetiraEnGrupos();
     cambianLosEquipos();
     definicion();
     sets();

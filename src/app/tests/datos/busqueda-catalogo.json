@@ -3480,6 +3480,30 @@
   {
    "herramienta": "youtube_videos",
    "consulta": "videos del canal de youtube"
+  },
+  {
+   "herramienta": "microfonos_asignar",
+   "consulta": "de quién es cada micrófono de la mesa"
+  },
+  {
+   "herramienta": "microfonos_conectar",
+   "consulta": "conectar los micrófonos bosch de la mesa por red"
+  },
+  {
+   "herramienta": "microfonos_estado",
+   "consulta": "cómo están los micrófonos de mesa y si el equipo está conectado"
+  },
+  {
+   "herramienta": "microfonos_palabra",
+   "consulta": "darle la palabra al que abrió el micrófono en la mesa"
+  },
+  {
+   "herramienta": "microfonos_probar",
+   "consulta": "probar los micrófonos de mesa sin salir al aire"
+  },
+  {
+   "herramienta": "microfonos_seguir",
+   "consulta": "que al abrirse un micrófono de la mesa ponga el nombre y la cámara"
   }
  ]
 }

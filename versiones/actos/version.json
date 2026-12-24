@@ -5,7 +5,7 @@
   "paquete": "OurCeremony",
   "repositorio": "broadcast-appliance/ourceremony",
   "interfaz": "Actos",
-  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "pruebas", "publico", "totems", "twitch"],
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "microfonos", "multiview", "personas", "pruebas", "publico", "totems", "twitch"],
   "asistente": "elegir",
   "plantillas": ["acto", "colacion"]
 }
