@@ -249,7 +249,7 @@ Bloque {
                     Repeater {
                         model: mas.dando ? raiz.todos.filter(x => x.id !== mas.m.id && x.titular === "" && x.apoderado === "" && raiz.aplanar(aQuien.text).split(" ").every(t => x.buscar.includes(t))).slice(0, 6) : []
                         delegate: GlassButton { required property var modelData; implicitHeight: 38; text: (modelData.unidad ? modelData.unidad + " " : "") + modelData.nombre
-                                                onClicked: if (raiz.hacer("poder", { id: mas.m.id, a: modelData.id })) mas.dando = false }
+                                                onClicked: { const caja = mas; if (raiz.hacer("poder", { id: caja.m.id, a: modelData.id })) caja.dando = false } }
                     }
                 }
             }
