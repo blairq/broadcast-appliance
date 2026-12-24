@@ -61,5 +61,5 @@ Un documento JSON y funciones puras, sin Qt (`Oficio.hpp`). Un archivo por tipo 
 | `Config/oficio.json` | los documentos del evento, por tipo |
 | `Config/oficio-equipo.json`, en la raíz | lo compartido por todos los eventos |
 | `estado.oficio` de la página del evento | `{tipo, v, datos}`, apenas cambia la parte pública; `null` si no se cargó nada |
-| `control/<página>/permisos.json` de la versión | qué acciones puede hacer el teléfono que abre esa página, qué se le dice al operador al habilitarlo (`dice`) y cuándo vence (`vence`). Sin el archivo bien escrito, no se empareja |
+| `control/<página>/permisos.json` de la versión | qué acciones puede hacer el teléfono que abre esa página, qué datos le llegan (`recibe`, opcional: `{herramienta: ["vista.privado.charlas.*.titulo"]}`), qué se le dice al operador al habilitarlo (`dice`) y cuándo vence (`vence`). Sin el archivo bien escrito, no se empareja |
 | herramienta MCP `oficio` | las mismas acciones, y `ver` |

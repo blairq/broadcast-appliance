@@ -27,10 +27,24 @@ def test_la_palabra_de_cada_sistema():
         ["Waiting for the operator", "maestros", "en"],
         ["El operador te sacó de la conferencia.", "completa", "es"],
         ["En attente de l'opérateur", "maestros", "fr"],
+        ["Conferencia", "maestros", "es"],
+        ["La conferencia está cerrada. Solo lo ve la producción.", "gobierno", "es"],
+        ["You left the conference. Only the production team sees it.", "reuniones", "en"],
+        ["PIN o conferencia incorrectos.", "completa", "es"],
     ) == [
         "Ya avisamos que llegaste. La mesa te ve.", "Esperando a tu docente", "Los datos de la mesa",
         "Waiting for your teacher", "El operador te sacó de la conferencia.", "En attente de l'opérateur",
+        "Clase", "La sesión está cerrada. Solo lo ve la mesa.",
+        "You left the meeting. Only the organizer sees it.", "PIN o conferencia incorrectos.",
     ]
+
+
+def test_a_una_familia_no_se_le_pide_el_telefono():
+    if not shutil.which("node"):
+        pytest.skip("no hay node")
+    js = f"const {{pideDatos}}=require({json.dumps(str(GUEST / 'quien.js'))});" \
+         "console.log(['maestros','asambleas','completa','conferencias'].map(pideDatos).join())"
+    assert subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip() == "false,false,true,true"
 
 
 def test_ningun_texto_de_la_pagina_se_queda_con_operador():

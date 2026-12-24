@@ -89,7 +89,7 @@
       marca.textContent = m[q.estado] || q.estado;
       pie.appendChild(marca);
     } else {
-      pie.textContent = q.nombre || t('Anónimo');
+      pie.textContent = q.nombre === null ? '' : q.nombre || t('Anónimo'); // null: en este sistema no se dice
       if (q.alAire) {
         const marca = document.createElement('span');
         marca.className = 'marca aire';

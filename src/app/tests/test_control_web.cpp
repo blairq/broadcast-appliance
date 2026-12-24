@@ -21,6 +21,7 @@
 
 #include "persist/ColaEscritura.hpp"
 #include "control/ControlWeb.hpp"
+#include "json/Json.hpp"
 #include "mcp/McpCore.hpp"
 #include "modulos/Modulos.hpp"
 
@@ -376,6 +377,11 @@ int main(int argc, char** argv) {
         };
         CHECK(ControlWeb::permisosDePagina((dir.path() + "/no-hay.json").toStdString()).is_null(), "una página sin permisos: como antes");
         CHECK(cw.nuevoCodigo(json::array({"oficio"}), "x", escribir(R"({"solo": {"oficio": 3}})")).contains("error"), "mal escritos: no se empareja");
+        CHECK(escribir(R"({"solo": {"oficio": true}, "recibe": {"oficio": "todo"}})").contains("error"), "lo que recibe, mal escrito: tampoco");
+        const json agenda = ba::jsonDeTexto(R"({"vista": {"charlas": [{"titulo": "A", "contacto": "a@b.c"}], "porSala": {"Sala 1.2": {"actual": "x"}}, "nota": "n"}, "acciones": {}})");
+        CHECK(ControlWeb::soloEso(agenda, {"vista.charlas.*.titulo", "vista.porSala"}) ==
+                  ba::jsonDeTexto(R"({"vista": {"charlas": [{"titulo": "A"}], "porSala": {"Sala 1.2": {"actual": "x"}}}})"),
+              "recibe solo lo que su página declaró");
         const json puerta = escribir(R"({"solo": {"oficio": ["ver", "llego"], "ptz_camaras": true}, "dice": {"es": "Anota quién llega."}, "vence": "evento"})");
         cw.solicitud("p1", cw.nuevoCodigo(json::array({"oficio"}), "La puerta", puerta).value("codigo", ""), "", "192.168.1.20");
         CHECK(cw.solicitudesUi().last().toMap()["dice"].toString() == "Anota quién llega.", "quien aprueba lee qué va a poder");
