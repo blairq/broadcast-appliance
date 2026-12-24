@@ -47,7 +47,7 @@
           ],
           "pantalla": "Start",
           "que": "Choose graduation, or national day or anniversary, or repeat a saved one, and give the date, time and place.",
-          "toca": "The template, on the start screen. To repeat one, pick it from \"Your ceremonies\".",
+          "toca": "The template, on the start screen. To repeat the one that is open, \"Prepare\", \"Repeat this ceremony\": with other people it brings nobody from the last one, nor its video or its page.",
           "resultado": "A new ceremony with its moments in order.",
           "comprueba": "In \"Work\", on the left, you can read the moments: flags, anthem, speeches, diplomas and closing."
         },
@@ -241,10 +241,10 @@
             "organizador"
           ],
           "pantalla": "Names",
-          "que": "Paste the new spreadsheet on top. What was already reviewed and how each name is said are kept. Anyone not in what you paste leaves the list, and the program asks before taking them off.",
+          "que": "Paste the new spreadsheet on top. What was already reviewed and how each name is said are kept, also when a surname comes with one letter different. Anyone not in what you paste leaves the list, and the program asks before taking them off; if they have no image permission, it says so by name.",
           "toca": "\"Paste the list\", \"See how it looks\" and, if it is right, \"Use this list\".",
           "resultado": "Today's list, with everything noted on the days before.",
-          "comprueba": "\"Added\", \"No longer there\" and \"Spelled differently\" say what the office told you, and nothing else."
+          "comprueba": "\"Image permission: … Yes, … No, … no answer\" matches the office's count, there are no cells it did not understand, and \"Added\", \"No longer there\" and \"Spelled differently\" say what the office told you, and nothing else."
         },
         {
           "id": "enlace_familias",
@@ -292,7 +292,7 @@
             "operador"
           ],
           "pantalla": "Screens",
-          "que": "Open the line on the phone of the teacher who lines up the graduates, before going live: it will not start afterwards. The phone has to be on the same wifi as the computer. Whoever has the link sees the names, so show it only to that person.",
+          "que": "Open the line on the phone of the teacher who lines up the graduates, better before going live; if you are already live, the program asks whether to turn it on. The phone has to be on the same wifi as the computer. Whoever has the link sees the names, so show it only to that person. The link changes for each ceremony.",
           "toca": "\"The line, on a phone\", \"Open the line on a phone\" and \"Show the QR code\".",
           "resultado": "At the foot of the stage they see who is being called and who is next, and what they mark appears at the control desk.",
           "comprueba": "The control desk says \"1 phone watching\". The teacher taps \"In place\" for the first person and the tick appears in \"Diplomas\".",
@@ -620,8 +620,8 @@
           "pantalla": "Work",
           "cuando": "Someone faints, falls or is crying and does not want to be filmed.",
           "que": "Go to the wide shot or the card, and keep recording. Close the stage microphones if needed.",
-          "toca": "\"Wide shot\", on the right, or \"Go live\" and \"Put the card on\".",
-          "resultado": "The person is protected and the ceremony can go on.",
+          "toca": "\"Wide shot\", on the right, or \"Go live\" and \"Put the card on\". To go back, \"Back to …\".",
+          "resultado": "The person is protected and the ceremony can go on: the wide shot stays even when others are called, until you tap \"Back to …\".",
           "comprueba": "A few seconds later it is no longer on the phone."
         }
       ]
