@@ -375,6 +375,14 @@ void Emisor::aplicarSalidas() {
     }
     for (const auto& [id, c] : p.extras)
         conciliar(extras_[id], aJson(c), llenar(traducir("emisor", "el destino «%1»"), {id}), transmitir(c, fuentes()));
+    // En negro, lo que una con retardo no mandó todavía no sale.
+    const auto taparTx = [&p](const Armada<motor::Transmision>& a) {
+        if (!a.salida) return;
+        if (p.tapado) a.salida->tapar(p.tapadoMs);
+        else a.salida->destapar();
+    };
+    taparTx(tx_);
+    for (const auto& [id, x] : extras_) taparTx(x);
     // La grabación y su copia (con las pistas 2-6 pedidas): con la misma configuración,
     // sigue en el mismo archivo.
     conciliar(grab_, cfgGrabacion(p.grabacion, p.pistas), traducir("emisor", "la grabación"),

@@ -39,9 +39,12 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
+#include <vector>
 #include "ui/CapturaError.hpp"
 
 namespace ba::app {
@@ -67,6 +70,7 @@ class Direcciones;
 }
 namespace ba::app::asamblea {
 class CuerpoViewModel;
+class Decisiones;
 class Bancas;
 class Debate;
 class ConferenciaDcn;
@@ -77,6 +81,7 @@ class SeguirMicrofono;
 class OrdenDelDia;
 class InformesResultado;
 class Quorum;
+class Sesion;
 class RecintoModel;
 } // namespace ba::app::asamblea
 
@@ -99,6 +104,10 @@ class AsambleaViewModel : public QObject {
     Q_PROPERTY(bool presidenciaHabla READ presidenciaHabla NOTIFY presidenciaHablaChanged)
     /// El recinto, una fila por banca con todo lo que muestra ya cruzado (asamblea/RecintoModel).
     Q_PROPERTY(QObject* recinto READ recintoQml CONSTANT)
+    /// La sesión del cuerpo: abierta, en cuarto intermedio, reservada; asistencia y votación (asamblea/Sesion).
+    Q_PROPERTY(QObject* sesion READ sesionQml CONSTANT)
+    /// ¿Lo decidido en esta sesión está publicado para buscarlo en la página?
+    Q_PROPERTY(bool decisionesPublicadas READ decisionesPublicadas NOTIFY decisionesCambio)
    public:
     /// Lo que el área usa del resto de la app.
     struct Partes {
@@ -113,6 +122,12 @@ class AsambleaViewModel : public QObject {
         EventoViewModel* evento = nullptr;  ///< el padrón, el acta y la carpeta del evento
         /// Los archivos de la transcripción de la sesión (para el anexo del acta).
         std::function<QStringList()> archivosDeSesion;
+        /// Deja de transcribir (nada queda escrito ni sale como subtítulo) o vuelve a hacerlo.
+        std::function<void(bool pausar)> pausarTranscripcion;
+        /// El vivo de YouTube por el que se sale: {id, desde_ms}, o vacío.
+        std::function<nlohmann::json()> video;
+        /// La carpeta de la página del evento abierto; vacía si no tiene.
+        std::function<QString()> carpetaWeb;
     };
     explicit AsambleaViewModel(Partes p, QObject* parent = nullptr);
     ~AsambleaViewModel() override;
@@ -128,6 +143,7 @@ class AsambleaViewModel : public QObject {
     asamblea::OrdenDelDia& ordenDelDia() { return *ordenDia_; }
     asamblea::InformesResultado* informes() { return informes_.get(); }
     asamblea::Quorum& quorum() { return *quorum_; }
+    asamblea::Sesion& sesion() { return *sesion_; }
     QObject* cuerpoQml() const;
     QObject* bancasQml() const;
     QObject* debateQml() const;
@@ -139,6 +155,7 @@ class AsambleaViewModel : public QObject {
     QObject* informesQml() const;
     QObject* quorumQml() const;
     QObject* recintoQml() const;
+    QObject* sesionQml() const;
 
     bool presidenciaHabla() const;
     /// «Apretar para hablar» desde la app (asamblea::Presidencia): mientras `activo`, el
@@ -155,15 +172,36 @@ class AsambleaViewModel : public QObject {
     /// Lo de la asamblea para la página web del evento: {oradores, ordenDelDia, quorum,
     /// asamblea}; cada cosa solo si hay algo (la página no muestra lo que no viene).
     nlohmann::json paraLaWeb() const;
+    /// Los expedientes con su estado, cómo salió cada uno y cómo votó cada banca, para la página
+    /// (el tipo «expedientes» de los oficios): {expedientes: [{id, numero, titulo, autor, comision,
+    /// mayoria, resumen, estado, resultado, votos: {si, no, abstenciones}|null, nominal?}]}.
+    nlohmann::json expedientesPublico() const;
     /// Suma a los vínculos de los rótulos lo de la asamblea: el punto en tratamiento, el
     /// orador presencial (manda sobre el de la sala) con su cronómetro, el quórum y la
     /// última votación oficial. `ctx` ya trae lo de la sala.
     void completarVinculos(QJsonObject& ctx) const;
+    // La sesión por el asistente (herramientas sesion_*): lo mismo que la mesa. "" o por qué no.
+    nlohmann::json sesionEstado() const;
+    nlohmann::json quorumEstado() const;
+    /// Lo que la sesión manda a los gráficos de las escenas (asamblea/Tablero).
+    nlohmann::json rotulos(const std::string& tema) const;
+    std::string sesionAccion(const nlohmann::json& a);
+    std::string sesionVotacion(const nlohmann::json& a, nlohmann::json& queda);
+    /// Con la sesión levantada, empieza otra: otro orden del día no lleva las votaciones de la anterior.
+    void otraSesionSiTermino();
+    bool decisionesPublicadas() const;
+    /// Publica lo decidido en esta sesión para que se encuentre en la página también cuando haya
+    /// otras, o lo retira. "" o por qué no.
+    std::string publicarDecisiones(bool si);
+    Q_INVOKABLE bool publicarDecisionesUi(bool si);
+    /// Deja en la página del evento abierto lo decidido en las sesiones anteriores (decisiones.json).
+    void escribirDecisiones();
     /// Una vez por segundo (StudioViewModel::alSegundo): el tiempo del que tiene la palabra.
     void tic();
 
    signals:
     void presidenciaHablaChanged();
+    void decisionesCambio();
     /// Para el operador (ya traducido).
     void notify(const QString& texto, const QString& nivel);
 
@@ -171,6 +209,18 @@ class AsambleaViewModel : public QObject {
     void armarBancas();
     void armarSesion();
     void armarInformes();
+    void armarSesionDelCuerpo();
+    /// Tapa todas las salidas con una placa y las calla, o las destapa.
+    void taparSalidas(bool tapar, const std::string& texto);
+    /// Frena todo lo que guarda la sesión (grabaciones, repetición, señal limpia, transcripción) o
+    /// vuelve a prender lo que frenó.
+    void reservarSesion(bool reservar);
+    bool algoSinTapar() const;
+    std::int64_t sesionAbrioMs() const;
+    /// La sesión abierta, como quedó, con el nombre y el día (Decisiones).
+    void guardarDecisiones();
+    /// Los votos que llegan de los celulares, a la votación de la sesión.
+    void sumarVotosDeCelulares();
     /// Lo que va en cada ranura de la fuente «Banca con la palabra» (1 = quien tiene la
     /// palabra; en un debate, A y B). Se recalcula con cada cambio de la fila, del
     /// debate, del cuerpo o de las posiciones de las cámaras.
@@ -189,6 +239,12 @@ class AsambleaViewModel : public QObject {
     std::unique_ptr<asamblea::ConferenciaDcn> dcn_;
     std::unique_ptr<asamblea::SesionRemota> sesionRemota_;
     std::unique_ptr<asamblea::Votaciones> votaciones_; ///< usa sesionRemota_, dcn_, quorum_ y el bus
+    std::unique_ptr<asamblea::Sesion> sesion_; ///< usa sesionRemota_, votaciones_, quorum_ y la central
+    std::unique_ptr<asamblea::Decisiones> decisiones_;
+    std::string decisionesEscritas_; ///< carpeta y contenido de lo último escrito
+    std::map<std::string, std::int64_t> votosVistos_; ///< de los celulares: el último voto ya sumado
+    std::vector<std::string> frenadas_, frenadasAparte_; ///< lo que se grababa al pasar a reservada
+    std::map<std::string, int> frenadaRepeticion_;       ///< salida -> segundos
     std::unique_ptr<asamblea::Presidencia> presidencia_; ///< usa casi todo lo de arriba
     std::unique_ptr<asamblea::RecintoModel> recinto_;    ///< lee el cuerpo, la fila, la central, la sesión y las cámaras
     /// El orador presencial cuyo tiempo se lleva en la central (banca@desde) y los avisos ya dados.

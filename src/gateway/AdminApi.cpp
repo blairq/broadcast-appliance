@@ -797,6 +797,12 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
         return;
     }
 
+    // Y el de los que se inscribieron desde la página del evento.
+    if (path == "/api/v1/inscripciones" && method == "GET") {
+        sendJson(fd, 200, json{{"ok", true}, {"inscripciones", tomarInscripciones()}});
+        return;
+    }
+
     // Lo que la pagina del publico muestra arriba y de fondo. Lo manda A: es
     // el unico que sabe que evento esta abierto.
     if (path == "/api/v1/publico-info" && method == "POST") {
@@ -852,7 +858,7 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
         if (method == "POST") {
             const std::string accion = req.value("accion", std::string());
             if (accion == "cerrar") {
-                const bool ok = votacion_.cerrar();
+                const bool ok = votacion_.cerrar(nowMsAdmin());
                 avisarVotacion();
                 sendJson(fd, 200, json{{"ok", ok}, {"votacion", votacion_.estado()}});
                 return;
@@ -887,30 +893,59 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
                 sendJson(fd, 200, json{{"ok", true}, {"votacion", votacion_.estado()}});
                 return;
             }
-            if (accion != "abrir") {
+            if (accion != "abrir" && accion != "habilitados") {
                 sendErr(fd, 400, "accion");
                 return;
             }
-            std::vector<std::string> opciones;
+            // Quién vota lo manda A: es el unico que tiene el padron. B solo sabe que codigos son
+            // validos, de quién son las boletas de cada uno y cuánto pesan.
+            using ba::gateway::Votacion;
+            Votacion::Apertura a;
+            const auto peso = [](const json& o, const char* k, double siFalta) {
+                const auto it = o.find(k);
+                return Votacion::pesoDe(it != o.end() && it->is_number() ? it->get<double>() : siFalta);
+            };
+            for (const json& h : req.value("habilitados", json::array())) {
+                if (!h.is_object() || !h.contains("codigo") || !h["codigo"].is_string()) continue;
+                const std::string nombre = h.value("nombre", std::string());
+                Votacion::Votante v{nombre, {}};
+                if (h.contains("boletas") && h["boletas"].is_array()) {
+                    for (const json& b : h["boletas"])
+                        if (b.is_object())
+                            v.boletas.push_back({b.value("id", std::string()), b.value("nombre", std::string()), peso(b, "peso", 1), b.value("poder", false)});
+                } else {
+                    v.boletas.push_back({{}, nombre, Votacion::kPesoUno, false});
+                }
+                a.habilitados[h["codigo"].get<std::string>()] = std::move(v);
+            }
+            a.podian = req.value("podian", 0);
+            a.podianPeso = peso(req, "podianPeso", a.podian);
+            a.presentes = req.value("presentes", static_cast<int>(a.habilitados.size()));
+            a.presentesPeso = peso(req, "presentesPeso", a.presentes);
+            if (accion == "habilitados") {
+                // Alguien llegó o se fue con la votación abierta (de este evento, no de otro).
+                std::unique_lock<std::mutex> deEvento(publicoM_);
+                const bool ok = req.value("evento", std::string()) == eventoVotacion_ &&
+                                votacion_.actualizarHabilitados(a.habilitados, a.podian, a.podianPeso, a.presentes, a.presentesPeso);
+                deEvento.unlock();
+                if (ok) avisarVotacion();
+                sendJson(fd, 200, json{{"ok", ok}, {"votacion", votacion_.estado()}});
+                return;
+            }
+            a.pregunta = req.value("pregunta", std::string());
             if (req.contains("opciones") && req["opciones"].is_array())
                 for (const json& o : req["opciones"])
-                    if (o.is_string()) opciones.push_back(o.get<std::string>());
-            ba::gateway::Votacion::Modo modo = ba::gateway::Votacion::Modo::Encuesta;
-            ba::gateway::Votacion::modoDeNombre(req.value("modo", std::string("encuesta")), modo);
-            // Los habilitados los manda A: es el unico que tiene el padron. B
-            // solo sabe que codigos son validos, ni siquiera de quienes son mas
-            // que el nombre para poder decir quien falta votar.
-            std::map<std::string, std::string> habilitados;
-            if (req.contains("habilitados") && req["habilitados"].is_array())
-                for (const json& h : req["habilitados"])
-                    if (h.is_object() && h.contains("codigo"))
-                        habilitados[h["codigo"].get<std::string>()] = h.value("nombre", std::string());
+                    if (o.is_string()) a.opciones.push_back(o.get<std::string>());
+            Votacion::modoDeNombre(req.value("modo", std::string("encuesta")), a.modo);
+            a.secreta = req.value("secreta", false);
+            a.vinculante = req.value("vinculante", false);
+            a.ponderada = req.value("ponderada", false);
+            a.regla = req.value("regla", json::object());
+            a.ahoraMs = nowMsAdmin();
             // Abrir y decir de qué evento es, juntos (con publicoM_): un restaurar que llega
             // en el medio no la pisa (ver «restaurar»).
             std::unique_lock<std::mutex> deEvento(publicoM_);
-            const bool ok = votacion_.abrir(req.value("pregunta", std::string()), opciones, modo,
-                                            req.value("secreta", false), habilitados, req.value("podian", 0),
-                                            nowMsAdmin());
+            const bool ok = votacion_.abrir(a);
             // Las reglas (cuántas opciones, el padrón) son de la app (sala::VotacionSala):
             // esto solo es la urna que no acepta lo que no puede contar.
             if (!ok) {

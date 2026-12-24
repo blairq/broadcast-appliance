@@ -50,6 +50,7 @@
 #include "mcp/McpEventoTools.hpp"
 #include "mcp/McpTemaTools.hpp"
 #include "mcp/McpHttp.hpp"
+#include "mcp/McpOficioTools.hpp"
 #include "mcp/McpPreguntaTools.hpp"
 #include "mcp/McpToolsCommon.hpp"
 #include "platform/Instancia.hpp"
@@ -1093,8 +1094,9 @@ MandoDeAire McpService::mandoDeAire() {
     m.ftb = [&seg](const std::string& salida, bool activar, int ms, const std::string& audio) {
         return seg.ftb(activar, ms, audio, salida);
     };
-    m.placa = [&seg](const std::string& salida, bool activar, const std::string& texto, const std::string& imagen, int ms) {
-        return seg.placa(activar, texto, imagen, ms, salida);
+    m.placa = [&seg](const std::string& salida, bool activar, const std::string& texto, const std::string& imagen, int ms,
+                     const std::string& audio) {
+        return seg.placa(activar, texto, imagen, ms, salida, audio);
     };
     m.estadoPlaca = [&seg](const std::string& salida) { return seg.estado(salida); };
     // Lo que pasó llega en el dueño (AppRuntime::alResultado), que es el hilo de la herramienta.
@@ -1167,6 +1169,7 @@ void McpService::registerTools() {
     // Las preguntas del publico: viven en B, y esto es el lado de A que las
     // modera (ver McpPreguntaTools.cpp).
     registerPreguntaTools(core_, vm_, rt_);
+    registerOficioTools(core_, vm_);
 
     AppRuntime& rt = rt_;
     InterfazMcp& vm = vm_;

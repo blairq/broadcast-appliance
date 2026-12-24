@@ -4,7 +4,7 @@
 // entra por la sala— y eso es lo que hace que «¿quiénes están?» tenga quien lo
 // conteste en un evento híbrido.
 //
-// El código de cuatro símbolos es el de votante: se le dice al acreditarlo, y
+// El código de seis símbolos es el de votante: se le dice al acreditarlo, y
 // en una votación formal es lo que identifica, porque el teléfono no alcanza
 // (se borra el sitio y se vota de nuevo).
 import QtQuick
@@ -15,12 +15,15 @@ import "."
 
 Item {
     id: raiz
+    AbrePanel { pieza: raiz; paneles: ({ anotar: altaDlg }) }
 
     readonly property var guionVm: Studio.evento.guionVm
     readonly property var padronVm: Studio.evento.padronVm
     /// Lo pone en true VentanaSuelta (ver PanelPreguntas).
     property bool enVentana: false
     readonly property var r: padronVm.resumenPadron
+    /// La versión que pone el quórum y las mayorías en otra pantalla no los repite acá.
+    readonly property bool conReglas: !(ApplicationWindow.window && ApplicationWindow.window.reglasEnIntegrantes === true)
     // El papel y el canal se guardan con su clave (en español); acá, la etiqueta.
     readonly property var papeles: [ { t: qsTr("público"), v: "publico" }, { t: qsTr("orador"), v: "orador" },
                                      { t: qsTr("panelista"), v: "panelista" }, { t: qsTr("prensa"), v: "prensa" },
@@ -36,11 +39,11 @@ Item {
         // Hay quórum (reglas del cuerpo: quorum_regla) — grande, se lee de lejos.
         Rectangle {
             readonly property var q: Studio.quorum.estado
-            visible: !!q.configurado
+            visible: !!q.configurado && raiz.conReglas
             Layout.fillWidth: true
             implicitHeight: 46
-            radius: 10
-            color: q.hay_quorum ? Qt.rgba(0.18, 0.8, 0.44, 0.18) : Qt.rgba(1, 0.23, 0.19, 0.18)
+            radius: Theme.redondeo(10)
+            color: q.hay_quorum ? Qt.alpha(Theme.ok, 0.18) : Qt.alpha(Theme.live, 0.18)
             border.color: q.hay_quorum ? Theme.ok : Theme.live
             Text {
                 anchors.centerIn: parent
@@ -54,6 +57,7 @@ Item {
         }
         RowLayout {
             Layout.fillWidth: true
+            visible: raiz.conReglas
             spacing: 6
             Text { text: qsTr("Miembros"); color: Theme.textDim; font.pixelSize: 11 }
             // 0: los del padrón con voto (se recalculan solos al anotar o sacar gente).
@@ -67,7 +71,9 @@ Item {
                 id: qMayoria
                 implicitWidth: 200
                 model: [ { t: qsTr("Mayoría simple"), v: "simple" }, { t: qsTr("Mayoría absoluta"), v: "absoluta" },
-                         { t: qsTr("2/3 de presentes"), v: "dos_tercios_presentes" }, { t: qsTr("2/3 de miembros"), v: "dos_tercios_miembros" } ]
+                         { t: qsTr("2/3 de presentes"), v: "dos_tercios_presentes" }, { t: qsTr("2/3 de miembros"), v: "dos_tercios_miembros" },
+                         { t: qsTr("Mayoría absoluta de los miembros"), v: "absoluta_miembros" },
+                         { t: qsTr("3/4 de presentes"), v: "tres_cuartos_presentes" }, { t: qsTr("3/4 de miembros"), v: "tres_cuartos_miembros" } ]
                 textRole: "t"
                 currentIndex: Math.max(0, model.findIndex(o => o.v === Studio.quorum.estado.mayoria))
             }
@@ -226,6 +232,7 @@ Item {
             vota: aVota.checked
         })
         ColumnLayout {
+            width: parent.width
             spacing: 8
             TextField {
                 id: aNombre

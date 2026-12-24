@@ -219,11 +219,59 @@ void McpService::registerUiTools() {
         core_.addTool(std::move(t));
     }
     {
+        Tool t;
+        t.name = "ui_ir";
+        t.title = ba::i18n::traducir("mcp", "Ir a una pantalla de la interfaz por pasos");
+        t.category = "interfaz";
+        t.clase = Clase::Ui;
+        t.description = QT_TRANSLATE_NOOP("mcp", "En las versiones con interfaz por pasos (clases, iglesias, deportes…), lleva la ventana al "
+                        "inicio, a la pantalla de trabajo o a un paso de la preparacion. Tambien cambia el tema y abre "
+                        "una de sus ventanas. Para mirarlo, capture_ui.");
+        t.inputSchema = {{"type", "object"},
+                         {"properties",
+                          {{"donde",
+                            {{"type", "string"},
+                             {"description", QT_TRANSLATE_NOOP("mcp", "`inicio`, `trabajo`, `preparar` o el numero del paso, desde 1. Con uno que "
+                                             "no existe, contesta cuales hay.")}}},
+                           {"tema", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "El tema de colores, por su id. Con uno que no existe, contesta cuales hay.")}}},
+                           {"abrir",
+                            {{"type", "string"},
+                             {"enum", {"vivo", "avanzado", "qr_invitados", "anotar", "asistente", "salir", "cerrar"}},
+                             {"description", QT_TRANSLATE_NOOP("mcp", "Una ventana de esa pantalla, sin apretar nada adentro: `vivo` (Salir en vivo), `avanzado` (el menu, en "
+                                             "la preparacion), `qr_invitados` (donde estan los invitados), `anotar` (donde esta el padron), "
+                                             "`asistente` (sus opciones, en el inicio), `salir` (la pregunta al cerrar). `cerrar` las cierra.")}}}}}};
+        t.run = [self, &vm](const json& a, Done done) {
+            QQuickWindow* w = self->mainWindow_ ? self->mainWindow_() : nullptr;
+            if (w == nullptr) return done(ToolResult::error(ba::i18n::traducir("mcp", "La interfaz grafica no esta abierta.")));
+            if (w->metaObject()->indexOfMethod("irA(QVariant)") < 0)
+                return done(ToolResult::error(ba::i18n::traducir("mcp", "Esta version no tiene la interfaz por pasos: usa `ui_show_page`.")));
+            // Cada función contesta "" o lo que hay para elegir.
+            const auto pedir = [w, &a](const char* funcion, const char* campo) -> QString {
+                const std::string que = a.value(campo, std::string());
+                QVariant hay;
+                if (!que.empty()) QMetaObject::invokeMethod(w, funcion, Q_RETURN_ARG(QVariant, hay), Q_ARG(QVariant, QString::fromStdString(que)));
+                return hay.toString();
+            };
+            const std::string donde = a.value("donde", std::string()), tema = a.value("tema", std::string()), abrir = a.value("abrir", std::string());
+            if (const QString hay = pedir("irA", "donde"); !hay.isEmpty())
+                return done(ToolResult::error(ba::i18n::llenar(ba::i18n::traducir("mcp", "No hay una pantalla \"%1\". Las que hay: %2"),
+                                                               {donde, hay.toStdString()})));
+            if (const QString hay = pedir("ponerTema", "tema"); !hay.isEmpty())
+                return done(ToolResult::error(ba::i18n::llenar(ba::i18n::traducir("mcp", "No hay un tema \"%1\". Los que hay: %2"),
+                                                               {tema, hay.toStdString()})));
+            if (!abrir.empty()) emit vm.abrirPanel("ventana", QString::fromStdString(abrir));
+            done(ToolResult::ok(ba::i18n::traducir("mcp", "Listo. Miralo con capture_ui.")));
+        };
+        core_.addTool(std::move(t));
+    }
+    {
         // Los paneles y diálogos que se abren con un botón: sin esto no había
         // forma de mostrarlos (ni de verlos con capture_ui) sin tocar la pantalla.
         static const std::map<std::string, std::vector<std::string>> kPaneles{
             {"video", {"superresolucion", "entrada_virtual", "catalogo"}}, {"escenas", {"efectos"}},
             {"historico", {"registro"}},
+            {"youtube", {"nuevo_evento"}},
+            {"salidas", {"destino"}},
             {"guion", {"guion", "padron", "publico", "orden", "web", "documentos", "eventos"}}};
         Tool t;
         t.name = "ui_abrir_panel";
@@ -234,7 +282,7 @@ void McpService::registerUiTools() {
                         "cierra con panel=\"cerrar\". Paneles: video → superresolucion (redes, placa, modelos, "
                         "entrenar), entrada_virtual, catalogo (módulos de GStreamer); escenas → efectos (con "
                         "`fuente`: la elige en el editor de la escena que se edita y muestra su transparencia, borde "
-                        "difuso y sombra); historico → registro (qué se anota en cada evento, disco y retención); guion → las pestañas de la página del evento (guion, padron, publico, orden, web, documentos, eventos). Para mirarlo, capture_ui.");
+                        "difuso y sombra); historico → registro (qué se anota en cada evento, disco y retención); youtube → nuevo_evento; salidas → destino (servidor y clave); guion → las pestañas de la página del evento (guion, padron, publico, orden, web, documentos, eventos). Para mirarlo, capture_ui.");
         json enumPaginas = json::array();
         for (const auto& [p, l] : kPaneles) enumPaginas.push_back(p);
         t.inputSchema = {{"type", "object"},
@@ -317,6 +365,8 @@ void McpService::registerUiTools() {
                     ba::i18n::traducir("mcp", "\"%1\" vuelve a la ventana principal."), {titulo.toStdString()})));
             }
             QMetaObject::invokeMethod(w, "sacarAVentana", Q_ARG(QVariant, idx), Q_ARG(QVariant, titulo));
+            if (a["page"] == "configuracion" && a.contains("seccion") && a["seccion"].is_string())
+                vm.setSeccionConfig(QString::fromStdString(a["seccion"].get<std::string>()));
             done(ToolResult::ok(ba::i18n::llenar(ba::i18n::traducir("mcp", "\"%1\" abierta en su propia ventana."),
                                                  {titulo.toStdString()})));
         };

@@ -1,0 +1,207 @@
+{
+ "modelos": {
+  "primera": "gemini-3-pro-image",
+  "derivada": "gemini-nano-banana-2.1"
+ },
+ "estilo": "No text, letters, numbers, logos, flags of real countries or watermarks anywhere. Natural proportions, believable hands and faces, everyday clothes. All people are invented. Contemporary and carefully composed, with real depth. Not flat vector art, not clip art.",
+ "alta": "Tall 9:16 composition. The top 45 percent must be calm and quite dark, an almost empty surface in the main color, because white text goes over it. The subject sits in the lower half and nothing important touches the edges.",
+ "ancha": "Very wide 21:9 composition. The left 45 percent must be calm and quite dark, an almost empty surface in the main color, because white text goes over it. The subject sits in the right half and nothing important touches the edges.",
+ "tema": "Keep exactly the same scene, people, composition and painting style as the reference image. Change only the light, the mood and the color palette, as described. The calm dark area for the text stays in the same place.",
+ "tarjeta": "A new small picture in exactly the same style, materials, palette and light as the reference image, as if made by the same artist for the same series. Wide 21:9 composition, for a small card: one clear idea, large simple shapes that read well at the size of a thumbnail, faces large enough to recognize, the subject centered and filling the frame. No empty area for text.",
+ "retoque": "Repaint the reference image in the same style and with the same people and action, as ONE single continuous scene that fills the whole frame edge to edge: no border, no paper margin, no frame, no panels, no dividing line, no abrupt cut between the empty area and the scene. No text, numbers or logos.",
+ "anchas": [
+  "Asambleas",
+  "Creadores",
+  "Deportes",
+  "Gobierno",
+  "Senaletica"
+ ],
+ "sistemas": {
+  "Maestros": {
+   "escena": "A teacher in a bright classroom, seen from the side, explains something with an open gesture next to a laptop. Two students at their desks listen, and on the laptop screen three more students follow from home. A window lets in morning light.",
+   "temas": {
+    "recreo": "morning light, deep blue wall, small touches of warm yellow",
+    "pizarron": "deep green chalkboard wall, chalk dust in the light, touches of yellow",
+    "cuaderno": "warm cream paper tones with brick red wall and blue details",
+    "noche": "evening class, navy blue wall, a warm desk lamp"
+   },
+   "estilo": "Editorial illustration painted in gouache, with visible brush texture and soft directional light, like the cover of a well-made magazine.",
+   "tarjetas": {
+    "clase-hibrida": "A teacher seen from behind the students points at a board, with a laptop on the desk showing students at home.",
+    "clase-grabada": "A teacher alone at a desk speaks to a camera on a small tripod, friendly.",
+    "taller": "Four students around one table work on something with their hands and talk.",
+    "webinar": "A laptop screen filled with nine smiling people of different ages, a hand taking notes beside it.",
+    "blanco": "An empty desk with a closed notebook, a pencil and an apple, in window light."
+   },
+   "demos": [
+    {
+     "nombre": "personas",
+     "tam": "2K",
+     "pedido": "Same gouache painting style as the reference image, but a new picture: an exact 2 by 2 grid of four equal rectangles that touch each other, with no gaps, borders or gutters. Each rectangle is a webcam view of a different ordinary fully clothed school student of about sixteen sitting at a desk at home, head and shoulders centred, looking at the camera with a friendly attentive face, warm lamp or window light, simple home background. Top left: boy with short brown hair, teal sweater. Top right: girl with dark curly hair, orange sweater. Bottom left: girl with long dark hair and glasses, plum shirt. Bottom right: boy with short black hair and glasses, blue shirt. No text, no interface, no logos.",
+     "usa": "four webcam pictures, one per rectangle|cuatro imágenes de cámara, una por rectángulo"
+    },
+    {
+     "nombre": "celula",
+     "tam": "1K",
+     "pedido": "Same gouache painting style as the reference image, but a new picture: a school science slide illustration of one animal cell in cross-section, scientifically plausible, seen from the front, large oval centred, with a big violet nucleus and nucleolus in the centre, rough endoplasmic reticulum around it, orange mitochondria, green Golgi apparatus, lysosomes and a pale vacuole. Plain warm cream paper background with wide empty margins on the left and right and at the top. No text, no labels, no lines, no people.",
+     "usa": "the slide of the class; the labels were added afterwards|la lámina de la clase; los rótulos se agregaron después"
+    }
+   ],
+   "nota": "The first picture (recreo) was made minutes before the style of each system was split into its own field. The prompt below is the one in the data today: the wording that was sent may have been slightly different, and that earlier version was not saved.|La primera imagen (recreo) se hizo minutos antes de separar el estilo de cada sistema en su propio campo. El prompt de abajo es el que está hoy en los datos: el texto que se mandó pudo ser apenas distinto, y esa versión anterior no se guardó."
+  },
+  "Iglesias": {
+   "escena": "The inside of a small community church during a service: a few people seen from behind sing together, light from a tall stained glass window falls on the wooden pews and on a simple altar with candles.",
+   "temas": {
+    "vitral": "burgundy shadows and colored light from the glass",
+    "adviento": "deep violet, candlelight",
+    "piedra": "warm grey stone, soft daylight",
+    "vigilia": "night, almost dark, many small candles"
+   },
+   "estilo": "Classical oil painting with rich glazes and quiet candlelit chiaroscuro, in the spirit of a museum canvas but with present-day people.",
+   "tarjetas": {
+    "misa": "A priest with open arms at an altar with bread and a chalice.",
+    "culto": "A small worship band, a singer with eyes closed and raised hands in the audience.",
+    "casamiento": "A couple holding hands before the altar, seen close, flowers.",
+    "ceremonia": "A baptism: a baby in white held over a simple stone font.",
+    "blanco": "One lit candle on an empty altar."
+   },
+   "retoque": "The empty top 45 percent becomes the dark wooden vault of the same church, burgundy shadows, continuous with the walls, with the stained glass light fading into it."
+  },
+  "Actos": {
+   "escena": "A school graduation in a courtyard: a young graduate walks across a small stage to receive a diploma from a teacher, families seen from behind applaud, plain colored bunting hangs above.",
+   "temas": {
+    "patio": "clear sky blue day",
+    "otono": "autumn afternoon, rust and gold leaves",
+    "primavera": "fresh green and pink blossom",
+    "gala": "evening, dark navy, warm stage lights"
+   },
+   "estilo": "Delicate watercolor with fine loose ink lines on textured paper, luminous and tender, like a beautiful illustrated book.",
+   "tarjetas": {
+    "acto": "Children in white school smocks sing together under plain sky blue and white bunting.",
+    "colacion": "A smiling graduate in cap and gown holds a rolled diploma, family behind.",
+    "blanco": "An empty small stage with a microphone and a curtain."
+   },
+   "retoque": "The empty top 45 percent becomes a deep blue sky painted in watercolor that grows gradually lighter down to the treetops, dark enough for white text."
+  },
+  "Reuniones": {
+   "escena": "Four coworkers of different ages talk around a wooden table with notebooks and coffee, and a screen at the end of the table shows two colleagues who join from home.",
+   "temas": {
+    "coral": "coral wall, friendly daylight",
+    "bosque": "deep forest green, plants",
+    "ciruela": "plum tones, late afternoon",
+    "noche": "night, city lights behind the window"
+   },
+   "estilo": "Handmade layered cut-paper scene photographed in a studio: thick textured papers, crisp edges, real soft shadows between layers.",
+   "tarjetas": {
+    "reunion-chica": "Three people talk around a small round table.",
+    "reunion-hibrida": "Two people at a table look at a wall screen with two more people on it.",
+    "directorio": "Five people at a long table with folders, one stands and speaks.",
+    "presentacion-cliente": "A person presents a chart with colored shapes on a screen to a client.",
+    "blanco": "An empty table with four chairs and a coffee cup."
+   },
+   "retoque": "Give every person, also those on the screen, a friendly face with simple eyes, nose and mouth made of small cut papers. The wall has the same even deep coral color, darker toward the top."
+  },
+  "Conferencias": {
+   "escena": "A speaker on a stage under a clean beam of light talks to a full audience seen from behind, in front of a large screen with soft abstract shapes.",
+   "temas": {
+    "escenario": "deep teal with a pink accent",
+    "auditorio": "dark wood and warm light",
+    "neon": "almost black with magenta and cyan glow",
+    "papel": "light cream hall with ink blue shadows"
+   },
+   "estilo": "Limited-palette screen print poster with visible grain, bold light and shadow shapes and slightly misregistered inks, cinematic framing.",
+   "tarjetas": {
+    "conferencia": "A speaker with a hand microphone in front of a full audience.",
+    "panel": "Four people in armchairs on a stage in conversation.",
+    "webinar": "A speaker on a laptop screen, headphones and a cup beside it.",
+    "lanzamiento": "A product under a cloth is revealed on a pedestal while photographers' flashes go off.",
+    "blanco": "An empty stage with a single beam of light on a stool."
+   },
+   "retoque": "The empty top 45 percent becomes the dark upper space of the same theatre, deep teal, with the beam of light fading into it gradually."
+  },
+  "Asambleas": {
+   "escena": "Neighbors of all ages in a club hall raise their hands to vote, seen from the side of the room, with a small table and two people counting at the front.",
+   "temas": {
+    "voto": "strong red wall, clear light",
+    "barrio": "terracotta and green, afternoon",
+    "cooperativa": "deep green and wheat tones",
+    "noche": "evening, navy blue, warm lamps"
+   },
+   "estilo": "Hand-carved linocut print in a few solid inks, with visible gouge marks and paper texture, strong and warm, in the tradition of community print workshops.",
+   "tarjetas": {
+    "asamblea-votacion": "Raised hands and a ballot box in the center.",
+    "asamblea-remota": "A woman at her kitchen table raises her hand in front of a laptop that shows the assembly.",
+    "consorcio": "Neighbors talk in the lobby of an apartment building around a table with papers.",
+    "blanco": "An empty hall with rows of chairs and a small table."
+   },
+   "retoque": "The left 45 percent becomes the plain red wall of the same hall, continuous behind the people, with only faint carving texture. Linocut print, ink to the very edge."
+  },
+  "Gobierno": {
+   "escena": "A small council chamber with curved wooden benches: members sit at their seats with microphones, one stands to speak, tall windows and columns behind.",
+   "temas": {
+    "recinto": "deep blue carpet and dark wood",
+    "bandera": "pale sky blue and white with a warm light",
+    "marmol": "white marble and grey, daylight",
+    "nocturna": "evening session, dark blue, warm bench lamps"
+   },
+   "estilo": "Fine pen-and-ink drawing with engraved cross-hatching and restrained color washes, sober and elegant, like the illustration of a quality newspaper.",
+   "tarjetas": {
+    "sesion-deliberativa": "Members at curved benches, one stands and speaks at a microphone.",
+    "comision": "Five people around a table with stacks of files.",
+    "audiencia-publica": "A neighbor speaks at a lectern in front of officials and the public.",
+    "acto": "An official speaks from a podium outdoors on the steps of a building with columns, a crowd listens.",
+    "blanco": "An empty council chamber with a gavel in front."
+   }
+  },
+  "Creadores": {
+   "escena": "A young host laughs into a studio microphone at a desk with a monitor, headphones and a small plant, while a guest sits across the desk.",
+   "temas": {
+    "estudio": "charcoal room with a pink light",
+    "arcade": "violet and turquoise glow",
+    "claro": "bright room, white and soft blue",
+    "lava": "dark red and orange light"
+   },
+   "estilo": "Playful tactile 3D scene of handmade clay and soft plastic, rounded shapes, studio lighting with glowing colored lights, very detailed materials.",
+   "tarjetas": {
+    "streaming-juegos": "A player with headphones and a controller, excited, lit by the screen.",
+    "entrevista": "Two people laugh across a desk with two studio microphones.",
+    "charla-chat": "A host waves at the camera while blank speech bubbles float around.",
+    "blanco": "An empty desk with a microphone, headphones and a lamp."
+   },
+   "retoque": "The left 45 percent becomes the dark charcoal wall of the same studio, softly lit in pink from the right, out of focus. Show both heads complete, with space above the hair, in the right half."
+  },
+  "Deportes": {
+   "escena": "A neighborhood football match at the decisive moment: a player strikes the ball towards the goal and the goalkeeper stretches, with a small stand of families behind. Plain shirts without crests.",
+   "temas": {
+    "cancha": "green pitch, sunny afternoon",
+    "ladrillo": "the same moment as a tennis point on an orange clay court",
+    "azul": "the same moment as a hockey match on a blue court",
+    "estadio": "night match, floodlights and mist"
+   },
+   "estilo": "Cinematic sports photography: long lens, frozen peak action with a hint of motion blur, dust and sweat, natural light, shallow depth of field.",
+   "tarjetas": {
+    "deportivo": "Two players from different teams fight for the ball, close up.",
+    "torneo": "A team lifts a cup and celebrates.",
+    "blanco": "A ball alone on the center spot of an empty pitch at sunrise."
+   },
+   "retoque": "Cinematic sports photograph. The left 45 percent is an out-of-focus deep green pitch and trees in shade, dark enough for white text. The striker wears a plain bright yellow shirt and the goalkeeper plain blue, both heads complete with space above, on a vivid green grass pitch in warm afternoon sun, small stand of families behind, in the right half."
+  },
+  "Senaletica": {
+   "escena": "The entrance of a lively cultural center café: people pass by and a person behind the counter smiles, under two wall screens that show only abstract color shapes.",
+   "temas": {
+    "aeropuerto": "black and signal yellow, modern hall",
+    "clinica": "calm white and aqua waiting room",
+    "cafe": "coffee brown and cream, warm lamps",
+    "pantalla": "dark blue evening, glow of the screens"
+   },
+   "estilo": "Mid-century lithograph travel poster: confident simplified shapes modeled with soft airbrushed gradients and grain, elegant and sunny.",
+   "tarjetas": {
+    "senaletica": "A bright hall with three wall screens showing abstract shapes and people walking by.",
+    "menu": "A counter with coffee, pastries and fruit under a glowing menu screen with only abstract color blocks.",
+    "sala-espera": "Three people wait seated in a calm room with a plant and a wall screen.",
+    "blanco": "One blank glowing screen on an empty wall."
+   },
+   "retoque": "The left 45 percent becomes the plain, very dark, almost black wall of the same hall, with the warm yellow light reaching it gradually."
+  }
+ }
+}

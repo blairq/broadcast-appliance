@@ -35,6 +35,7 @@
 #include <QCoreApplication>
 #include <QObject>
 #include <QString>
+#include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
 #include "ui/CapturaError.hpp"
@@ -111,7 +112,7 @@ class EnlacesViewModel : public QObject {
         std::function<QString(bool)> activarSatellite;
         /// Las direcciones de los servicios (la única fuente de los enlaces).
         std::function<const sala::Direcciones*()> direcciones;
-        /// {hay (la web generada), evento (el abierto)}
+        /// {hay (la web generada), evento (el abierto), conClave (la página reserva algo)}
         std::function<QVariantMap()> webEvento;
         /// Cómo anda ba-web (ConferenceViewModel::baWeb): {vivo, cortado, problema…}.
         std::function<QVariantMap()> baWeb;
@@ -154,6 +155,8 @@ class EnlacesViewModel : public QObject {
    private:
     QVariantMap fila(const ServicioEnlace& s) const;
     void pedir(const std::string& id, bool remoto);
+    /// El enlace con clave de la página del evento, si la página reserva algo.
+    void pedirWeb();
     /// Vuelve a leer los pedidos de cada servicio; avisa si cambiaron.
     void releerAprobaciones();
     /// Avisa `cambio` y se guarda lo que vio la vista (para no avisar de nuevo lo mismo).
@@ -162,6 +165,9 @@ class EnlacesViewModel : public QObject {
     Fuentes f_;
     /// Lo que contestó la sala: id → {local, remoto, nota}.
     std::map<std::string, QVariantMap> urls_;
+    QTimer pedirWeb_;
+    int esperaWebMs_ = 2000;
+    QVariantMap webDe_; ///< de qué evento es el enlace de la página
     bool tuvoTunel_ = false;
     bool tuvoSala_ = false;
     QVariantMap aprobaciones_;

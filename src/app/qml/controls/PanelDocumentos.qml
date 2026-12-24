@@ -47,26 +47,29 @@ Item {
     }
 
     RowLayout {
+        id: partes
         anchors.fill: parent
         spacing: 12
+        readonly property bool angosto: width < 600 // de a uno: la grilla o el elegido
 
         // --- Las carátulas -------------------------------------------------------
         ColumnLayout {
+            visible: !partes.angosto || !pd.doc
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 8
             RowLayout {
                 Layout.fillWidth: true
                 GlassButton { icon: "+"; text: qsTr("Agregar documentos…"); onClicked: elegir.open() }
-                GlassButton { compact: true; text: qsTr("Carpeta docs/"); onClicked: pd.dv.abrirCarpetaUi()
-                              ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("La carpeta de la documentación de este evento") }
+                GlassButton { compact: true; text: qsTr("Abrir la carpeta"); onClicked: pd.dv.abrirCarpetaUi()
+                              ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Donde están guardados estos documentos") }
                 Item { Layout.fillWidth: true }
                 Text { text: qsTr("%n documento", "", pd.docs.length); color: Theme.textDim; font.pixelSize: 12 }
             }
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                radius: 10
+                radius: Theme.redondeo(10)
                 color: soltar.containsDrag ? Qt.alpha(Theme.accent, 0.12) : Theme.velo(0.03)
                 border.color: soltar.containsDrag ? Theme.accent : Theme.glassBorder
                 DropArea {
@@ -81,9 +84,9 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     color: Theme.textFaint
-                    text: qsTr("Arrastrá acá los documentos del evento (o «Agregar documentos…»): un Word, una planilla o una "
-                               + "presentación se pasan solos a PDF. Cada uno guarda su carátula, y se puede "
-                               + "relacionar con puntos del orden del día y secciones del guion: la página web del evento los muestra.")
+                    text: qsTr("Arrastrá acá los documentos (o «Agregar documentos…»): un Word, una planilla o una "
+                               + "presentación se pasan solos a PDF. Elegís cuáles se ven en la página web y "
+                               + "en qué momento va cada uno.")
                 }
                 GridView {
                     id: grilla
@@ -98,7 +101,7 @@ Item {
                         height: grilla.cellHeight
                         Rectangle {
                             anchors { fill: parent; margins: 6 }
-                            radius: 10
+                            radius: Theme.redondeo(10)
                             color: pd.elegido === modelData.id ? Qt.alpha(Theme.accent, 0.16) : (ma.containsMouse ? Theme.velo(0.07) : Theme.velo(0.04))
                             border.color: pd.elegido === modelData.id ? Theme.accent : Theme.glassBorder
                             ColumnLayout {
@@ -108,7 +111,7 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 150
                                     radius: 4
-                                    color: "white"
+                                    color: Theme.papel
                                     clip: true
                                     Image {
                                         anchors.fill: parent
@@ -118,12 +121,12 @@ Item {
                                         asynchronous: true
                                         visible: !!modelData.url_miniatura
                                     }
-                                    Text { anchors.centerIn: parent; visible: !modelData.url_miniatura; text: "PDF"; color: "#888"; font.pixelSize: 22 }
+                                    Text { anchors.centerIn: parent; visible: !modelData.url_miniatura; text: "PDF"; color: Theme.perillaOscura; font.pixelSize: 22 }
                                     Rectangle {
                                         visible: modelData.publico === false
                                         anchors { right: parent.right; top: parent.top; margins: 4 }
-                                        radius: 4; color: Qt.rgba(0, 0, 0, 0.7); width: priv.implicitWidth + 8; height: 18
-                                        Text { id: priv; anchors.centerIn: parent; text: qsTr("privado"); color: "white"; font.pixelSize: 10 }
+                                        radius: 4; color: Theme.sobreVideo(0.7); width: priv.implicitWidth + 8; height: 18
+                                        Text { id: priv; anchors.centerIn: parent; text: qsTr("privado"); color: Theme.textoEnVideo; font.pixelSize: 10 }
                                     }
                                 }
                                 Text { Layout.fillWidth: true; text: modelData.titulo; color: Theme.text; font.pixelSize: 12; font.weight: Font.DemiBold
@@ -152,9 +155,11 @@ Item {
 
         // --- El elegido --------------------------------------------------------------
         Rectangle {
+            visible: !partes.angosto || !!pd.doc
+            Layout.fillWidth: partes.angosto
             Layout.preferredWidth: 330
             Layout.fillHeight: true
-            radius: 10
+            radius: Theme.redondeo(10)
             color: Theme.velo(0.03)
             border.color: Theme.glassBorder
             Text {
@@ -175,13 +180,14 @@ Item {
                 ColumnLayout {
                     width: edScroll.availableWidth
                     spacing: 8
+                    GlassButton { visible: partes.angosto; compact: true; text: qsTr("‹ Todos los documentos"); onClicked: pd.elegido = "" }
                     // La carátula: con ◀ ▶ se elige otra página del PDF (rehace la miniatura de la web).
                     Rectangle {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredWidth: 170
                         Layout.preferredHeight: 220
                         radius: 4
-                        color: "white"
+                        color: Theme.papel
                         clip: true
                         Image {
                             anchors.fill: parent

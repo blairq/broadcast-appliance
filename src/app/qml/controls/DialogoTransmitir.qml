@@ -103,7 +103,7 @@ Popup {
                     text: !dlg.enVivo ? qsTr("Salir en vivo")
                           : dlg.conPlaca ? qsTr("En vivo, con la placa puesta")
                           : qsTr("En vivo hace %1").arg(Theme.cronometro(Studio.aire.enVivoDesdeMs, Reloj.ahora))
-                    color: Theme.text; font { family: Theme.font; pixelSize: 19; weight: Font.DemiBold }
+                    color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.DemiBold }
                 }
                 GlassButton { compact: true; text: qsTr("Cerrar"); onClicked: dlg.close() }
             }
@@ -192,7 +192,8 @@ Popup {
                     TextField { id: textoEspera; Layout.fillWidth: true; enabled: espera.checked; Accessible.name: qsTr("Texto de la placa") }
                 }
                 CheckBox { id: grabar; visible: !Studio.aire.recording; text: qsTr("Grabar también") }
-                Nota { text: espera.checked ? qsTr("La placa tapa la imagen, no el sonido: dejá los micrófonos cerrados hasta empezar de verdad.")
+                Nota { Layout.bottomMargin: 8
+                       text: espera.checked ? qsTr("La placa tapa la imagen, no el sonido: dejá los micrófonos cerrados hasta empezar de verdad.")
                                             : qsTr("Se va a ver enseguida: %1").arg(Studio.currentScene) }
                 GlassButton {
                     Layout.fillWidth: true; implicitHeight: 50

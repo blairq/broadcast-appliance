@@ -90,7 +90,10 @@ def vaciar(v, ruta):
             v[c] = nada(v[c])
 
 
-def recortar(ident, estado):
+TECNICO = {"estado", "idioma", "huso", "tema", "color", "barra", "pagina", "aire", "version", "ahoraMs", "participacion", "inscripcion"}
+
+
+def recortar(ident, estado, privada=False):
     """(lo público, lo reservado), con versiones/<id>/web/reglas.json. Como evento/PaginaPropia.cpp."""
     reglas = json.loads((RAIZ / "versiones" / ident / "web/reglas.json").read_text(encoding="utf-8"))
     publico, reservado = json.loads(json.dumps(estado)), {}
@@ -100,6 +103,11 @@ def recortar(ident, estado):
         if clave in publico:
             reservado[clave] = publico[clave]
             vaciar(publico, [clave])
+    if privada:
+        for clave in [k for k in publico if k not in TECNICO and k not in reservado]:
+            reservado[clave] = publico[clave]
+            vaciar(publico, [clave])
+        publico["privada"] = True
     return publico, reservado
 
 
@@ -112,7 +120,7 @@ def catalogo(idioma, extra=()):
     mensajes = out.setdefault("mensajes", {})
     for archivo in extra:
         for x in json.loads(pathlib.Path(archivo).read_text(encoding="utf-8")):
-            if x.get(idioma):
+            if isinstance(x.get(idioma), str):  # los plurales (listas) no son de la página
                 mensajes.setdefault(x["contexto"], {})[x["es"]] = x[idioma]
     return out
 
@@ -161,12 +169,22 @@ class Pedido(http.server.BaseHTTPRequestHandler):
         if q.get("vacio"):
             for k in ("info", "oficio", "vivos", "documentos", "preguntas", "secciones", "seccion", "siguiente", "asamblea", "votacion", "aviso"):
                 e[k] = {} if k == "info" else None if k in ("oficio", "seccion", "siguiente", "asamblea", "votacion", "aviso") else []
-        publico, reservado = recortar(self.op.version, e)
+        publico, reservado = recortar(self.op.version, e, bool(q.get("privada")))
         if e["participacion"]:
             (reservado if reservado else publico)["publicoUrl"] = "/publico/#k=" + CLAVE
         if reservado:
             publico["conClave"] = True
         return publico, reservado
+
+    def do_POST(self):
+        """La inscripción: contesta como la sala, sin guardar nada."""
+        cuerpo = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        if self.path != "/api/v1/evento/inscripcion":
+            return self.mandar("no encontrado\n", "text/plain", 404)
+        cual = "" if (self.estado()[0].get("inscripcion") or {}).get("abierta") else "cerrada"
+        cual = cual or ("" if str(cuerpo.get("nombre") or "").strip() else "nombre")
+        cual = cual or ("" if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", str(cuerpo.get("correo") or "").strip()) else "correo")
+        return self.mandar({"ok": not cual, "error_codigo": cual}, codigo=400 if cual else 200)
 
     def do_GET(self):
         ruta = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)

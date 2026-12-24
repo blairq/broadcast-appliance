@@ -409,7 +409,7 @@ if(BA_APP_QT_OK)
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Svg
         FUENTES evento/APdf.cpp evento/Bitacora.cpp evento/CierreEvento.cpp evento/Condicion.cpp evento/Corrida.cpp
                 evento/Documentos.cpp evento/Evento.cpp evento/EventoStore.cpp evento/EventoWeb.cpp
-                evento/FotosConfig.cpp evento/Historico.cpp evento/Linea.cpp evento/LineaEdicion.cpp
+                evento/ExportarWeb.cpp evento/FotosConfig.cpp evento/Historico.cpp evento/ImagenWeb.cpp evento/Linea.cpp evento/LineaEdicion.cpp
                 evento/LineaIntercambio.cpp evento/LineaPlantillas.cpp evento/LineaProductor.cpp
                 evento/LineaVista.cpp evento/PaginaPropia.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
                 evento/TiposDeCue.cpp)
@@ -417,11 +417,13 @@ if(BA_APP_QT_OK)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_evento)
 
     # Los oficios: la herramienta central de cada versión (el torneo, el cancionero, la
-    # agenda…). Documentos JSON y funciones puras, sin Qt.
+    # agenda…). Documentos JSON y funciones puras, sin Qt; solo el Cortador (separar una parte
+    # de la grabación) usa QProcess.
     ba_biblioteca(ba_app_oficio NIVEL 2
-        DEPENDE ba_app_comun ba_core
+        DEPENDE ba_app_comun ba_core Qt6::Core
         FUENTES oficio/Acreditacion.cpp oficio/Acuerdos.cpp oficio/Agenda.cpp oficio/Cancionero.cpp
-                oficio/Cartelera.cpp oficio/Clase.cpp oficio/Nombres.cpp oficio/Oficio.cpp oficio/Programa.cpp
+                oficio/Cartelera.cpp oficio/Clase.cpp oficio/Cortador.cpp oficio/Nombres.cpp
+                oficio/Oficio.cpp oficio/Programa.cpp oficio/ProgramaChat.cpp
                 oficio/Torneo.cpp)
     ba_biblioteca_completa(ba_app_oficio oficio)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_oficio)
@@ -451,9 +453,9 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_asamblea NIVEL 2
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Network
         FUENTES asamblea/Bancas.cpp asamblea/ConferenciaDcn.cpp asamblea/CuerpoViewModel.cpp
-                asamblea/Debate.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
+                asamblea/Debate.cpp asamblea/Decisiones.cpp asamblea/Tablero.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
                 asamblea/Presidencia.cpp asamblea/PruebaAsambleaReglas.cpp asamblea/Quorum.cpp
-                asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/SesionRemota.cpp
+                asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/Sesion.cpp asamblea/SesionRemota.cpp
                 asamblea/Votaciones.cpp asamblea/VotacionUnificada.cpp)
     # El QR de los links personales (SesionRemota): qrcodegen.cpp lo compila quien enlaza.
     target_include_directories(ba_app_asamblea PRIVATE "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")
@@ -753,7 +755,7 @@ if(BA_APP_QT_OK)
                 mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp
                 mcp/McpMediaTools.cpp mcp/McpMezclaTools.cpp mcp/McpModeloTools.cpp mcp/McpModulosTools.cpp mcp/McpOperatorTools.cpp
                 mcp/McpPantallaTools.cpp mcp/McpPlataformas.cpp mcp/McpPluginTools.cpp
-                mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
+                mcp/McpOficioTools.cpp mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
                 mcp/McpPruebaAsambleaTools.cpp mcp/McpPruebaSalaTools.cpp mcp/McpPtzTools.cpp
                 mcp/McpQrTools.cpp mcp/McpRecetaTools.cpp mcp/McpRecintoTools.cpp mcp/McpRedTools.cpp
                 mcp/McpRegistroTools.cpp mcp/McpRenombres.cpp mcp/McpRoomTools.cpp mcp/McpRostroTools.cpp
@@ -789,7 +791,7 @@ if(BA_APP_QT_OK)
                 ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
                 ui/MultiviewViewModel.cpp ui/OperatorMessages.cpp ui/PadronViewModel.cpp
                 ui/PantallasViewModel.cpp ui/PdfEscena.cpp ui/PersonasViewModel.cpp ui/PlataformaViewModel.cpp
-                ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
+                ui/OficioViewModel.cpp ui/EnlaceAsamblea.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
                 ui/PruebaAsambleaViewModel.cpp ui/PruebaSalaViewModel.cpp ui/PublicoViewModel.cpp
                 ui/PuestoCorreccion.cpp ui/QrViewModel.cpp ui/Reconocedor.cpp ui/RecursosViewModel.cpp
                 ui/RegistroViewModel.cpp ui/Reloj.cpp ui/RelojNiveles.cpp ui/ResumenNodo.cpp ui/RielConfig.cpp
@@ -995,6 +997,11 @@ endif()
         list(APPEND BA_APP_QML "${_v}")
     endforeach()
     set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+    # El estilo de los controles de Qt (qml/estilo/Forma): un módulo aparte, con su qmldir a mano.
+    # Los suyos no van en el de la vista: ahí taparían a los TextField, Menu… de Qt.
+    file(GLOB _ba_estilo RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/qml/estilo/Forma/*.qml")
+    set_source_files_properties(${_ba_estilo} PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE)
+    qt_add_resources(ba-app "ba_estilo" PREFIX "/" FILES qml/estilo/Forma/qmldir)
     set_target_properties(ba-app PROPERTIES QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode")
     qt_add_qml_module(ba-app
         URI BroadcastAppliance.Vista
@@ -1098,6 +1105,8 @@ endif()
     if(EXISTS "${CMAKE_SOURCE_DIR}/extern/fonts/JetBrainsMono-Regular.ttf")
         file(GLOB _ba_fonts "${CMAKE_SOURCE_DIR}/extern/fonts/*.ttf")
         install(FILES ${_ba_fonts} "${CMAKE_SOURCE_DIR}/extern/fonts/OFL.txt" DESTINATION data/fonts COMPONENT bundle)
+        # La del tablero de la votación (assets/graficos/tablero-votacion): el renderizador usa estas.
+        install(FILES qml/interfaces/inicio/LibreFranklin-Bold.ttf DESTINATION data/fonts COMPONENT bundle)
     endif()
     # Las tipografías de texto (make deps-fuentes-texto): Liberation, Carlito,
     # Caladea, DejaVu, Noto, Alef, Rubik, Gentium y Linux Libertine. Son para los
@@ -1649,10 +1658,24 @@ endif()
     set_target_properties(test_tema_logo_png PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_tema_logo_png COMMAND test_tema_logo_png)
     set_tests_properties(test_tema_logo_png PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # La página guardada en una carpeta: sale lo público y nada más, con direcciones relativas.
+    add_executable(test_exportar_web tests/test_exportar_web.cpp)
+    target_include_directories(test_exportar_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_exportar_web PRIVATE ba_app_evento ba_core nlohmann_json::nlohmann_json)
+    target_compile_definitions(test_exportar_web PRIVATE BA_VERSIONES="${CMAKE_SOURCE_DIR}/versiones"
+                               BA_WEB="${CMAKE_SOURCE_DIR}/assets/web")
+    add_test(NAME test_exportar_web COMMAND test_exportar_web)
+    # Las imágenes de la página del evento: sin los datos de la foto, el SVG dibujado, la anterior afuera.
+    add_executable(test_imagen_web tests/test_imagen_web.cpp)
+    target_include_directories(test_imagen_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_imagen_web PRIVATE ba_app_evento Qt6::Core Qt6::Gui Qt6::Svg nlohmann_json::nlohmann_json)
+    set_target_properties(test_imagen_web PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_imagen_web COMMAND test_imagen_web)
+    set_tests_properties(test_imagen_web PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # Cada evento a su carpeta: la migración de las carpetas con varios eventos.
     add_executable(test_eventos_separar tests/test_eventos_separar.cpp)
     target_include_directories(test_eventos_separar PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(test_eventos_separar PRIVATE ba_app_ui ba_app_evento ba_core Qt6::Core nlohmann_json::nlohmann_json mbedtls mbedx509 mbedcrypto)
+    target_link_libraries(test_eventos_separar PRIVATE ba_app_ui ba_app_evento ba_app_oficio ba_core Qt6::Core nlohmann_json::nlohmann_json mbedtls mbedx509 mbedcrypto)
     set_target_properties(test_eventos_separar PROPERTIES AUTOMOC ON)
     add_test(NAME test_eventos_separar COMMAND test_eventos_separar)
     add_executable(test_bitacora tests/test_bitacora.cpp)
@@ -2111,6 +2134,18 @@ endif()
         target_link_libraries(${_oficio} PRIVATE ba_app_oficio ba_core)
         add_test(NAME ${_oficio} COMMAND ${_oficio})
     endforeach()
+    # Con la ruta de ffmpeg como argumento corta un video de verdad; sin ella prueba el resto.
+    add_executable(test_oficio_cortador tests/test_oficio_cortador.cpp)
+    target_include_directories(test_oficio_cortador PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_oficio_cortador PRIVATE ba_app_oficio ba_core Qt6::Core)
+    set_target_properties(test_oficio_cortador PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_oficio_cortador COMMAND test_oficio_cortador)
+    # Studio.oficio sin motor ni sala: guardar, deshacer, publicar.
+    add_executable(test_oficio_vm tests/test_oficio_vm.cpp)
+    target_include_directories(test_oficio_vm PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_oficio_vm PRIVATE ${BA_APP_BIBLIOTECAS} ba_core Qt6::Core Qt6::Gui Qt6::Network)
+    set_target_properties(test_oficio_vm PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_oficio_vm COMMAND test_oficio_vm)
     add_executable(test_orden_del_dia tests/test_orden_del_dia.cpp)
     target_include_directories(test_orden_del_dia PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_orden_del_dia PRIVATE ba_app_control ba_app_asamblea ba_core Qt6::Core)
@@ -2126,6 +2161,25 @@ endif()
     target_link_libraries(test_quorum PRIVATE ba_app_asamblea ba_core Qt6::Core)
     set_target_properties(test_quorum PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_quorum COMMAND test_quorum)
+
+    # La sesión del cuerpo: abrir, asistencia, votación voto por voto, cuarto intermedio, reservada
+    add_executable(test_sesion tests/test_sesion.cpp)
+    target_include_directories(test_sesion PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_sesion PRIVATE ba_app_asamblea ba_core Qt6::Core)
+    set_target_properties(test_sesion PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_sesion COMMAND test_sesion)
+
+    # Lo decidido en cada sesión, para la página: publicar, corregir, retirar y el momento del video
+    add_executable(test_decisiones tests/test_decisiones.cpp)
+    target_include_directories(test_decisiones PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_decisiones PRIVATE ba_app_asamblea ba_core Qt6::Core)
+    set_target_properties(test_decisiones PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_decisiones COMMAND test_decisiones)
+    add_executable(test_tablero tests/test_tablero.cpp)
+    target_include_directories(test_tablero PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_tablero PRIVATE ba_app_asamblea ba_core Qt6::Core)
+    set_target_properties(test_tablero PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_tablero COMMAND test_tablero)
     add_executable(test_correccion tests/test_correccion.cpp)
     target_include_directories(test_correccion PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_correccion PRIVATE ba_app_emision ba_app_agente ba_core Qt6::Core)

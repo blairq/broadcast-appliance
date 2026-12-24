@@ -119,9 +119,10 @@ SalaViewModel::SalaViewModel(Partes p, QObject* parent) : QObject(parent), p_(st
     // La votación es del modelo (con el padrón del evento abierto); el público y el MCP la usan.
     votacion_ = std::make_unique<sala::VotacionSala>(
         cli,
-        [this]() {
+        [this]() -> std::optional<nlohmann::json> {
             EventoViewModel* ev = p_.evento ? p_.evento() : nullptr;
-            return ev ? ev->padronVm().votantes() : std::nullopt;
+            const auto v = ev ? ev->padronVm().votantes() : std::nullopt;
+            return v ? std::optional(v->aJson()) : std::nullopt;
         },
         [this]() {
             EventoViewModel* ev = p_.evento ? p_.evento() : nullptr;

@@ -12,7 +12,10 @@
 //   rotulos   qué cambia con eso en la imagen y en el teleprompter; se manda solo si cambió:
 //               {grafico, valores}   los valores de ese gráfico en las escenas que lo tienen
 //               {ocultar: grafico}   lo saca de la pantalla
-//               {prompter: texto}    lo que lee quien conduce
+//               {prompter: texto, titulo}  lo que lee quien conduce
+//               {escena: nombre}     la saca al aire (al abrir el programa no, salvo «alAbrir»)
+//             Con {grafico} u {ocultar}: `fuente` (solo esa), `soloAlAire` (solo en la escena que se
+//             ve; sin eso, en todas: así ya está bien cuando sale) y `avisar` (decir si no está).
 //   archivo   (opcional) un texto para guardar en la carpeta del evento (la minuta, la planilla).
 //
 // Deshacer es común a los diez (Mesa): ningún tipo lo escribe.
@@ -27,6 +30,7 @@
 #include <nlohmann/json.hpp>
 
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <string>
 #include <vector>
@@ -41,12 +45,15 @@ struct Momento {
     std::int64_t grabaDesdeMs = 0;     ///< cuándo empezó la grabación; 0 = no se graba
     std::int64_t transmiteDesdeMs = 0; ///< cuándo se salió en vivo; 0 = no se transmite
     std::string grabaArchivo;          ///< el archivo que se está grabando, o ""
+    std::string escena;                ///< la que está al aire
     std::string dia;                   ///< hoy, «YYYY-MM-DD» (el de la máquina)
     std::string hora;                  ///< «HH:mm»
     int diaSemana = 0;                 ///< 1 = lunes … 7 = domingo
     unsigned azar = 0;                 ///< para sortear
     /// La medianoche de un día «YYYY-MM-DD» en el huso del evento, en ms de época. Puede faltar.
     std::function<std::int64_t(const std::string& dia)> medianoche;
+    std::string tema;       ///< el tema elegido para la interfaz de esta versión, o ""
+    std::string carpetaWeb; ///< la carpeta Web del evento abierto (UTF-8), o "": ahí quedan las imágenes
 };
 
 struct Oficio {
@@ -81,10 +88,14 @@ class Mesa {
     const Oficio& oficio() const { return *o_; }
     const json& datos() const { return d_; }
     /// Lo mismo que `oficio::hacer`, y además «deshacer», que vuelve a como estaba antes de la
-    /// última acción que cambió algo.
+    /// última acción que cambió algo. Con `sinDeshacer` en los datos, no cuenta para deshacer (lo que
+    /// la ventana hace sola).
     std::string hacer(const std::string& accion, const json& a, const Momento& m);
     bool puedeDeshacer() const { return !antes_.empty(); }
     json vista(const Momento& m) const;
+    /// Escribe en `carpeta` el texto `cual` del tipo (`Oficio::archivo`). Su ruta, o vacía si no hay.
+    std::filesystem::path guardarArchivo(const std::filesystem::path& carpeta, const std::string& cual,
+                                         const Momento& m) const;
 
    private:
     const Oficio* o_;

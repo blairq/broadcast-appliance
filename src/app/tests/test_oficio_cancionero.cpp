@@ -1,24 +1,268 @@
-// test_oficio_cancionero.cpp — un caso de verdad de oficio/Cancionero.cpp
-#include "OficioPrueba.hpp"
+// Las letras y las lecturas de una celebración (oficio/Cancionero.hpp): cómo se corta una
+// letra pegada, el orden, repetir y saltear en vivo, el silencio y lo que sale en la página.
+#include "oficio/Cancionero.hpp"
+#include "oficio/Oficio.hpp"
+
+#include <cstdio>
+#include <string>
+
+using namespace ba::app::oficio::letras;
+
+static int fallas = 0;
+#define CHECK(c, m)                                                                                          \
+    do {                                                                                                     \
+        if (!(c)) {                                                                                          \
+            std::printf("FALLA: %s\n", m);                                                                   \
+            ++fallas;                                                                                        \
+        } else {                                                                                             \
+            std::printf("ok: %s\n", m);                                                                      \
+        }                                                                                                    \
+    } while (0)
+
+namespace {
+
+json d = vacio();
+bool va(const char* accion, const json& a = json::object()) {
+    const std::string e = aplicar(d, accion, a);
+    if (!e.empty()) std::printf("   (%s: %s)\n", accion, e.c_str());
+    return e.empty();
+}
+std::string enPantalla() {
+    const json v = vista(d);
+    for (const json& e : v["efectos"])
+        if (e["grafico"] == "letra")
+            return e["que"] == "grafico" ? e["valores"]["estrofa"].get<std::string>() : "";
+    return "?";
+}
+int renglones(const std::string& t) {
+    int n = 1;
+    for (const char c : t)
+        n += c == '\n';
+    return n;
+}
+
+} // namespace
 
 int main() {
-    Sesion s("cancionero");
-    CHECK(s("canto", {{"titulo", "Canto"}, {"letra", "uno\ndos\n\ntres\n \ncuatro"}}) &&
-              s("sumar", {{"canto", "c1"}}),
-          "un canto");
-    CHECK(s("sumar", {{"tipo", "lectura"},
-                      {"titulo", "Lectura"},
-                      {"cita", "Lc 2, 1"},
-                      {"texto", "En aquellos días. Todos iban."}}),
-          "una lectura");
-    CHECK(s.v()["orden"][0]["partes"].size() == 3 && s("siguiente") &&
-              s.rotulo("letra")["estrofa"] == "uno\ndos",
-          "la primera estrofa");
-    CHECK(s("siguiente") && s("siguiente") && s("siguiente") && s.v()["actual"]["item"] == "o2",
-          "después de la última, la lectura");
-    CHECK(s("siguiente") && s.rotulo("letra")["estrofa"] == "" && !s("siguiente"),
-          "al final, la pantalla limpia");
-    CHECK(s("anterior") && s.v()["actual"]["item"] == "o1" && s.v()["actual"]["parte"] == 2,
-          "volver va a la última estrofa del anterior");
-    return fin();
+    // --- Cortar una letra ---
+    json p = partesDeLetra("Uno\nDos\n\nEstribillo:\nCoro uno\nCoro dos\n\nTres\r\nCuatro\n\n\nCinco", true);
+    CHECK(p.size() == 6, "el estribillo escrito una vez va después de cada estrofa");
+    CHECK(p[1]["clase"] == "estribillo" && p[3]["texto"] == p[1]["texto"] && p[5]["texto"] == p[1]["texto"],
+          "y es el mismo");
+    CHECK(p[2]["texto"] == "Tres\nCuatro", "los renglones de Windows no dejan basura");
+    CHECK(partesDeLetra("A\n\nCoro: B\n\nC", false).size() == 3, "sin repetirlo queda como se escribió");
+    CHECK(partesDeLetra("Coro de voces\nsegundo", true)[0]["texto"] == "Coro de voces\nsegundo",
+          "un verso que empieza con «Coro» es letra");
+    p = partesDeLetra("[Chorus]\n\nR\n\nVerse 1\nA\n\nVerse 2\nB", true);
+    CHECK(p.size() == 5 && p[0]["texto"] == "R" && p[2]["texto"] == "R",
+          "una respuesta escrita primero va antes y después");
+    p = partesDeLetra("1\n2\n3\n4", true);
+    CHECK(p.size() == 2 && p[0]["texto"] == "1\n2" && p[0]["estrofa"] == p[1]["estrofa"],
+          "cuatro renglones se reparten dos y dos");
+    bool entra = true;
+    p = partesDeLetra("a\nb\nc\nd\ne\nf\ng", true);
+    for (const json& x : p)
+        entra = entra && renglones(x["texto"]) <= kRenglones;
+    CHECK(entra, "ninguna lámina pasa de lo que muestra el gráfico");
+    CHECK(partesDeLetra("", true).empty() && partesDeLetra("\n \n", true).empty(),
+          "una letra vacía no tiene partes");
+
+    std::string largo;
+    for (int i = 0; i < 40; ++i)
+        largo += "La palabra número " + std::to_string(i) + " de la lectura. ";
+    p = partesDeLectura(largo);
+    std::string junto;
+    bool corto = true;
+    for (const json& x : p) {
+        const std::string t = x["texto"];
+        junto += t + " ";
+        corto = corto && t.size() <= static_cast<std::size_t>(kRenglones * (kAncho + 4));
+    }
+    CHECK(p.size() > 3 && corto, "una lectura larga se reparte en láminas que entran");
+    CHECK(junto == largo, "y no pierde ni una palabra");
+
+    // --- La biblioteca y el orden ---
+    CHECK(!va("ponerCanto", {{"letra", "x"}}), "un canto sin título no se guarda");
+    CHECK(
+        va("ponerCanto", {{"titulo", "Entrada"}, {"letra", "E1\n\nCoro:\nR\n\nE2\n\nE3"}, {"agregar", true}}),
+        "canto nuevo, y al orden");
+    CHECK(va("agregar", {{"tipo", "lectura"}, {"titulo", "Lectura"}, {"cita", "Cita 1"}, {"quien", "Ana"}}),
+          "una lectura sin texto");
+    CHECK(va("agregar", {{"tipo", "momento"}, {"titulo", "Silencio"}, {"quieto", true}}),
+          "un momento quieto");
+    CHECK(va("ponerCanto", {{"titulo", "Salida"}, {"letra", "S1"}, {"licencia", "123"}, {"agregar", true}}),
+          "otro canto");
+    CHECK(d["orden"].size() == 4 && d["biblioteca"].size() == 2, "cada cosa en su lista");
+    CHECK(!va("agregar", {{"tipo", "otra"}}), "un tipo que no existe se rechaza");
+    const json antes = d;
+    CHECK(!va("cambiar", {{"id", "o99"}, {"titulo", "x"}}) && d == antes,
+          "un pedido con error no cambia nada");
+    CHECK(vista(d)["avisos"]["sinLicencia"] == json::array({"Entrada"}),
+          "avisa qué canto no tiene licencia anotada");
+
+    // --- Un domingo ---
+    CHECK(enPantalla().empty(), "antes de empezar no se ve nada");
+    CHECK(vista(d)["viene"]["titulo"] == "Entrada" && vista(d)["viene"]["texto"] == "E1", "dice qué viene");
+    va("siguiente");
+    CHECK(enPantalla() == "E1", "la primera estrofa");
+    va("siguiente");
+    CHECK(enPantalla() == "R", "el estribillo");
+    va("siguiente");
+    va("repetir");
+    CHECK(enPantalla() == "E2", "repetir deja la misma estrofa");
+    va("estribillo");
+    CHECK(enPantalla() == "R", "el estribillo, pedido a mano");
+    va("siguiente");
+    CHECK(enPantalla() == "E3", "después sigue donde iba, sin cantarlo dos veces");
+    va("quitarLetra");
+    CHECK(enPantalla().empty(), "se saca la letra");
+    va("anterior");
+    CHECK(enPantalla() == "E3", "y vuelve la misma");
+    va("siguiente");
+    CHECK(enPantalla() == "R", "último estribillo");
+    va("siguiente");
+    CHECK(enPantalla().empty() && vista(d)["viene"]["titulo"] == "Lectura",
+          "al terminar el canto la imagen queda limpia");
+    va("siguiente");
+    CHECK(vista(d)["efectos"][1]["valores"]["nombre"] == "Ana", "quién lee, en el zócalo");
+    va("siguiente");
+    CHECK(vista(d)["efectos"][1]["que"] == "ocultar", "el zócalo se va solo");
+    va("siguiente");
+    CHECK(d["silencio"] == true && vista(d)["viene"]["que"] == "silencio",
+          "un momento quieto empieza el silencio");
+    CHECK(!va("mostrar", {{"item", d["orden"][3]["id"]}}) && enPantalla().empty(),
+          "en silencio no se muestra nada");
+    va("siguiente");
+    CHECK(d["silencio"] == false && enPantalla().empty(), "el primer toque solo termina el silencio");
+    va("siguiente");
+    CHECK(enPantalla() == "S1", "el que sigue muestra la letra");
+    CHECK(!va("quitar", {{"id", d["orden"][3]["id"]}}), "lo que se está viendo no se quita del orden");
+
+    // --- Cambios a último momento ---
+    CHECK(va("mostrar", {{"item", d["orden"][0]["id"]}, {"parte", "p3"}}) && enPantalla() == "E2",
+          "se salta a cualquier estrofa");
+    CHECK(va("ponerCanto",
+             {{"id", d["biblioteca"][0]["id"]}, {"letra", "E1 corregida\n\nE2 corregida\n\nE3"}}) &&
+              enPantalla() == "E3",
+          "una corrección llega a la pantalla");
+    va("ponerCanto", {{"id", d["biblioteca"][0]["id"]}, {"letra", "Sola"}});
+    CHECK(enPantalla().empty(), "si esa estrofa ya no existe, la imagen queda limpia");
+    CHECK(va("mover", {{"id", d["orden"][3]["id"]}, {"antes", d["orden"][0]["id"]}}) &&
+              d["orden"][0]["titulo"] == "Salida",
+          "se cambia el orden");
+    CHECK(va("quitarCanto", {{"id", d["biblioteca"][0]["id"]}}) && d["orden"].size() == 4,
+          "borrar del cancionero no toca el orden de hoy");
+    va("reiniciar");
+    CHECK(d["actual"].is_null() && vista(d)["viene"]["titulo"] == "Salida",
+          "para la semana que viene, desde el principio");
+
+    // --- El final ---
+    json fin = vacio();
+    aplicar(fin, "ponerCanto", {{"titulo", "Uno"}, {"letra", "A"}, {"agregar", true}});
+    aplicar(fin, "siguiente", {});
+    CHECK(aplicar(fin, "siguiente", {}).empty() && vista(fin)["viene"]["que"] == "fin",
+          "el último toque deja la imagen limpia");
+    CHECK(!aplicar(fin, "siguiente", {}).empty(), "y después avisa que ya pasó todo");
+
+    // --- La página ---
+    json w = vacio();
+    aplicar(w, "ponerCanto",
+            {{"titulo", "Con dueño"}, {"letra", "secreta"}, {"licencia", "ABC"}, {"agregar", true}});
+    aplicar(w, "ponerCanto",
+            {{"titulo", "Libre"}, {"letra", "abierta"}, {"publicarLetra", true}, {"agregar", true}});
+    aplicar(w, "agregar", {{"tipo", "lectura"}, {"titulo", "L"}, {"quien", "Beto"}});
+    aplicar(w, "siguiente", {});
+    const std::string pub = publico(w).dump();
+    CHECK(pub.find("secreta") == std::string::npos && pub.find("abierta") != std::string::npos,
+          "solo sale la letra marcada");
+    CHECK(pub.find("ABC") == std::string::npos && pub.find("Beto") == std::string::npos,
+          "ni la licencia ni quién lee");
+    CHECK(publico(w)["actual"]["parte"].is_null(), "de una letra que no sale tampoco se dice la estrofa");
+
+    // --- Un archivo roto ---
+    json roto = {{"orden", "x"}, {"actual", {{"item", "o1"}}}, {"visible", 3}};
+    CHECK(vista(roto)["orden"].empty() && aplicar(roto, "silencio", {{"si", true}}).empty(),
+          "un archivo roto no rompe nada");
+    CHECK(vista(json())["viene"]["que"] == "fin", "sin datos tampoco");
+
+    // --- Como oficio: la biblioteca de otro proyecto, y lo que se publica ---
+    const ba::app::oficio::Oficio o = ba::app::oficio::cancionero();
+    json otro = o.vacio();
+    otro["biblioteca"] = w["biblioteca"];
+    const std::string viejo = otro["biblioteca"][0]["id"];
+    CHECK(
+        o.aplicar(otro, "ponerCanto", {{"titulo", "Nuevo"}, {"letra", "n"}, {"agregar", true}}, {}).empty() &&
+            otro["biblioteca"].size() == 3 && otro["biblioteca"][2]["id"] != viejo,
+        "un proyecto nuevo no pisa los cantos guardados");
+    o.aplicar(otro, "siguiente", {}, {});
+    json v = o.vista(otro, {});
+    const json r = o.rotulos(v);
+    CHECK(r[0]["grafico"] == "letra" && r[0]["valores"]["estrofa"] == "n" && r[1]["ocultar"] == "zocalo",
+          "los gráficos, en la forma del motor");
+
+    // --- La pantalla de la sala ---
+    const auto pone = [&o, &otro](const char* accion, const json& a) {
+        return o.aplicar(otro, accion, a, {});
+    };
+    const auto enSala = [&o, &otro](const char* grafico) {
+        for (const json& x : o.rotulos(o.vista(otro, {})))
+            if (x.value("grafico", "") == grafico) return x["valores"];
+        return json();
+    };
+    CHECK(enSala("letra-sala")["texto"] == "n" && enSala("letra-sala")["titulo"] == "Nuevo",
+          "la misma letra va a la sala, con el nombre del canto");
+    CHECK(enSala("orden-celebracion")["renglones"] == "> Nuevo", "el orden marca por dónde van");
+    CHECK(pone("sala", {{"tema", "oscuro"}, {"tamano", 900}, {"mayusculas", true}}).empty() &&
+              enSala("letra-sala")["fondo"] == "#000000" && enSala("letra-sala")["tamano"] == 140 &&
+              enSala("letra-sala")["mayusculas"] == "si" && enSala("orden-celebracion")["fondo"] == "#000000",
+          "el tema y el tamaño, en los dos gráficos");
+    CHECK(pone("sala", {{"fondo", "#5a1537"}}).empty() && otro["sala"]["tema"] == "propio",
+          "un color a mano es un tema propio");
+    CHECK(!pone("sala", {{"letra", "#601a3c"}}).empty() && !pone("sala", {{"fondo", "rojo"}}).empty() &&
+              !pone("sala", {{"tema", "x"}}).empty() && otro["sala"]["fondo"] == "#5a1537",
+          "los colores que no se leen, o no existen, se rechazan y queda lo de antes");
+    CHECK(pone("sala", {{"transmision", false}}).empty() &&
+              o.rotulos(o.vista(otro, {}))[0]["ocultar"] == "letra" && enSala("letra-sala")["texto"] == "n",
+          "la letra puede quedar solo en la sala");
+    CHECK(pone("silencio", {{"si", true}}).empty() && enSala("letra-sala")["texto"] == "" &&
+              enSala("letra-sala")["fondo"] == "#5a1537",
+          "en silencio la sala queda con el fondo quieto");
+    otro["sala"]["lugar"] = 3;
+    CHECK(enSala("letra-sala")["lugar"] == "centro" && enSala("letra-sala")["fondo"] == "#5a1537",
+          "una opción rota no arrastra a las otras");
+
+    // --- El minuto de cada parte en la grabación ---
+    json boda = o.vacio();
+    ba::app::oficio::Momento m;
+    m.ahoraMs = 1000000;
+    const auto hace = [&](const char* accion, const json& a = json::object()) {
+        return o.aplicar(boda, accion, a, m);
+    };
+    const auto cortes = [&]() { return o.vista(boda, {})["privado"]["cortes"]; };
+    for (const char* t : {"Entrada", "Votos", "Firma"})
+        hace("agregar", {{"tipo", "momento"}, {"titulo", t}});
+    hace("siguiente");
+    CHECK(cortes().empty(), "sin grabar no se anota nada");
+    m.grabaDesdeMs = 1000000, m.grabaArchivo = "/g/boda.mkv", m.ahoraMs += 60000;
+    hace("siguiente");
+    m.ahoraMs += 2000, hace("silencio");
+    m.ahoraMs += 88000, hace("siguiente");
+    hace("siguiente");
+    const json c = cortes();
+    CHECK(c.size() == 3 && c[0]["titulo"] == "Entrada" && c[0]["desde"] == 0 && c[0]["hasta"] == 60,
+          "lo que ya pasaba al empezar a grabar va desde el principio");
+    CHECK(c[1]["titulo"] == "Votos" && c[1]["desde"] == 60 && c[1]["hasta"] == 150 && c[2]["hasta"] == 0,
+          "cada parte va hasta la que sigue, y la última hasta el final");
+    CHECK(!o.vista(boda, {}).contains("cortes") &&
+              o.vista(boda, {}).dump().find("boda.mkv") != std::string::npos &&
+              publico(boda).dump().find("boda.mkv") == std::string::npos,
+          "la grabación no sale en la página");
+    hace("reiniciar");
+    CHECK(cortes().empty(), "una celebración repetida no trae los minutos de la anterior");
+
+    v.erase("privado");
+    CHECK(v.size() == 2 && v.dump().find("\"n\"") == std::string::npos, "sin lo privado, la letra no sale");
+
+    std::printf(fallas ? "\n%d fallas\n" : "\ntodo bien\n", fallas);
+    return fallas ? 1 : 0;
 }

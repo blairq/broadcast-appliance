@@ -12,8 +12,14 @@ while thirty people wait for you. {{corto}} puts them together. Pick the kind of
   asking. Each view is a thumbnail, so you know what you are about to show.
 - **Take questions without losing the thread.** Students send them and vote for the ones they share. You
   put a question on screen or dismiss it.
+- **Find out if they got it.** One button asks "Did you get it?" and every student answers on their phone,
+  without giving a name.
+- **Take attendance without calling names.** Paste the class list once. Students who join from home are marked
+  by themselves; the ones in the room, with one tap. Then copy it for the school office.
 - **Record the class for whoever missed it.** The recording is saved on your computer. You can also stream
-  live to YouTube.
+  live to YouTube, with a link that does not show up in searches.
+- **Cover the class instantly.** If something shows that should not, one button turns the stream and the
+  recording black and silent.
 - **Ask for what you need in plain words.** "Build a 40-minute class on the cell", "Prepare a review", "Show
   another example with a cake". The built-in assistant sets it up.
 
@@ -28,8 +34,8 @@ while thirty people wait for you. {{corto}} puts them together. Pick the kind of
 | **Workshop** | Everyone sees each other and takes part |
 | **Online class or talk** | With registration, questions and handouts |
 
-Classes you save appear on the start screen, ready to open again. To get one ready, six steps take you from
-your materials to the recording: prepare, test, attendance, teach, questions, finish.
+Classes you save appear on the start screen, ready to open again. To get one ready, seven steps take you from
+the homework to the recording: prepare, materials, test, attendance, teach, questions, finish.
 
 Four themes change the whole look with one click: Playground, Chalkboard, Notebook and Night.
 

@@ -10,6 +10,71 @@ namespace ba::app::oficio {
 namespace {
 using ba::i18n::traducir;
 
+/// El minuto en que arranca lo que está pasando, en la grabación y en el vivo (que empiezan en momentos
+/// distintos). Queda guardado: sirve con el programa cerrado, para mandarle al que faltó el tema que se
+/// perdió. Si se vuelve al tema, vale la primera vez.
+void anotarVideo(json& momentos, const Momento& m) {
+    for (auto& x : momentos) {
+        if (texto(x, "estado") != "actual") continue;
+        const auto anotar = [&](const char* clave, std::int64_t desdeMs) {
+            if (desdeMs <= 0 || entero(x, clave, -1) >= 0) return false;
+            x[clave] = std::max<std::int64_t>(0, x.value("empezoMs", 0LL) - desdeMs) / 1000;
+            return true;
+        };
+        if (anotar("videoSeg", m.grabaDesdeMs))
+            x["video"] = m.grabaArchivo.substr(m.grabaArchivo.find_last_of("/\\") + 1);
+        anotar("vivoSeg", m.transmiteDesdeMs);
+    }
+}
+
+/// El plan es el guion que el docente ya armó: se copia de ahí, así no lo escribe dos veces.
+void seguir(json& d, const json& a, const Momento& m) {
+    const json viejos = d["momentos"];
+    json n = json::array();
+    const int actual = entero(a, "actual", -1);
+    for (const auto& b : a.value("momentos", json::array())) {
+        const std::string clave = texto(b, "clave");
+        json x{{"id", ""}, {"clave", clave}, {"estado", "pendiente"}, {"empezoMs", 0}, {"terminoMs", 0}};
+        for (const auto& v : viejos)
+            if (texto(v, "clave") == clave) x = v;
+        x["titulo"] = texto(b, "titulo");
+        x["minutos"] = std::clamp(entero(b, "minutos"), 0, 600);
+        const int i = static_cast<int>(n.size());
+        const bool era = texto(x, "estado") == "actual";
+        if (i == actual) {
+            if (!era) x["empezoMs"] = m.ahoraMs, x["terminoMs"] = 0;
+            x["estado"] = "actual";
+        } else if (era || i < actual) {
+            if (era) x["terminoMs"] = m.ahoraMs;
+            x["estado"] = "hecho";
+        }
+        n.push_back(x);
+    }
+    // Los id, después de copiar los que ya estaban: así uno nuevo no repite el de otro.
+    for (auto& x : n)
+        if (texto(x, "id").empty()) {
+            json todos = viejos;
+            todos.insert(todos.end(), n.begin(), n.end());
+            x["id"] = idNuevo(todos, "m");
+        }
+    d["momentos"] = n;
+
+    json materiales = json::array();
+    for (const auto& x : d["materiales"])
+        if (!logico(x, "delGuion")) materiales.push_back(x);
+    for (const auto& doc : a.value("documentos", json::array()))
+        for (const auto& s : doc.value("secciones", json::array()))
+            for (const auto& x : n)
+                if (s.is_string() && texto(x, "clave") == s.get<std::string>())
+                    materiales.push_back({{"id", texto(doc, "id") + "-" + texto(x, "id")},
+                                          {"titulo", ""},
+                                          {"documento", texto(doc, "id")},
+                                          {"enlace", ""},
+                                          {"momento", x["id"]},
+                                          {"delGuion", true}});
+    d["materiales"] = materiales;
+}
+
 json vacio() {
     return {{"tema", ""},
             {"objetivo", ""},
@@ -23,6 +88,11 @@ json vacio() {
 
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
     std::string e;
+    if (accion == "seguir") {
+        seguir(d, a, m);
+        anotarVideo(d["momentos"], m);
+        return {};
+    }
     if (accion == "clase") {
         copiarTextos(d, a, {"tema", "objetivo"});
         return {};
@@ -61,14 +131,21 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         if (a.contains("minutos")) (*x)["minutos"] = std::clamp(entero(a, "minutos"), 0, 600);
         return {};
     }
-    if (accion == "siguiente")
-        return avanzar(d["momentos"], m.ahoraMs) ? "" : traducir("oficio", "No quedan momentos en el plan.");
+    if (accion == "siguiente") {
+        if (!avanzar(d["momentos"], m.ahoraMs)) return traducir("oficio", "No quedan momentos en el plan.");
+        anotarVideo(d["momentos"], m);
+        return {};
+    }
     if (accion == "anterior")
         return retroceder(d["momentos"], m.ahoraMs) ? "" : traducir("oficio", "Ya estás en el primero.");
-    if (accion == "reiniciar") {
-        for (auto& x : d["momentos"])
+    if (accion == "reiniciar") { // la misma clase para otro curso: el plan, los materiales y la tarea quedan
+        for (auto& x : d["momentos"]) {
             x["estado"] = "pendiente", x["empezoMs"] = 0, x["terminoMs"] = 0;
+            x.erase("videoSeg"), x.erase("video"), x.erase("vivoSeg");
+        }
         d["consigna"] = nullptr;
+        d["alumnos"] = json::array();
+        d["sorteado"] = "";
         return {};
     }
     if (accion == "consigna") {
@@ -170,10 +247,25 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
 json vista(const json& d, const Momento& m) {
     json momentos = json::array(), tiempos = json::object();
     int total = 0, faltan = 0;
+    std::string temas; // «0:00 Repaso», como los lee YouTube para separar el video en capítulos
+    // Si se cortó y se volvió a grabar hay dos videos: los minutos que se copian son los del último.
+    std::string ultimo;
+    std::int64_t desde = -1;
+    for (const auto& x : d["momentos"])
+        if (entero(x, "videoSeg", -1) >= 0 && x.value("empezoMs", 0LL) > desde)
+            desde = x.value("empezoMs", 0LL), ultimo = texto(x, "video");
     for (const auto& x : d["momentos"]) {
-        momentos.push_back(
-            {{"id", x["id"]}, {"titulo", x["titulo"]}, {"minutos", x["minutos"]}, {"estado", x["estado"]}});
-        tiempos[texto(x, "id")] = {{"empezoMs", x["empezoMs"]}, {"terminoMs", x["terminoMs"]}};
+        const int video = texto(x, "video") == ultimo ? entero(x, "videoSeg", -1) : -1;
+        const int vivo = entero(x, "vivoSeg", -1);
+        momentos.push_back({{"id", x["id"]},
+                            {"titulo", x["titulo"]},
+                            {"minutos", x["minutos"]},
+                            {"estado", x["estado"]},
+                            {"videoSeg", video < 0 ? json(nullptr) : json(video)},
+                            {"vivoSeg", vivo < 0 ? json(nullptr) : json(vivo)}});
+        if (video >= 0) temas += mmss(video) + " " + texto(x, "titulo") + "\n";
+        tiempos[texto(x, "id")] = {
+            {"empezoMs", x["empezoMs"]}, {"terminoMs", x["terminoMs"]}, {"video", texto(x, "video")}};
         total += entero(x, "minutos");
         if (texto(x, "estado") == "pendiente") faltan += entero(x, "minutos");
         if (texto(x, "estado") == "actual") {
@@ -192,6 +284,7 @@ json vista(const json& d, const Momento& m) {
             {"materiales", d["materiales"]},
             {"privado",
              {{"tiempos", tiempos},
+              {"temas", temas},
               {"minutos", total},
               {"faltanMinutos", faltan},
               {"alumnos", d["alumnos"]},
@@ -212,11 +305,13 @@ json rotulos(const json& v) {
 
 json acciones() {
     return {{"clase", "tema, objetivo"},
+            {"seguir", "la usa la ventana: copia el plan del guion y marca por dónde va"},
             {"momentos", "texto: el plan entero, una línea por momento, «título; minutos»"},
             {"momento", "id (para cambiar uno), titulo, minutos"},
             {"siguiente", "pasa al momento que sigue"},
             {"anterior", "vuelve"},
-            {"reiniciar", "el plan desde el principio"},
+            {"reiniciar",
+             "la clase para otro curso: el plan desde el principio, sin alumnos ni minutos del video"},
             {"consigna", "titulo, detalle, minutos: lo que tienen que hacer ahora, con su cuenta regresiva"},
             {"mas_tiempo", "minutos"},
             {"cerrar_consigna", ""},

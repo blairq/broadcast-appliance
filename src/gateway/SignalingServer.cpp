@@ -448,6 +448,14 @@ std::vector<std::string> SignalingServer::tomarAcreditaciones() {
     return out;
 }
 
+nlohmann::json SignalingServer::tomarInscripciones() {
+    std::lock_guard<std::mutex> g(publicoM_);
+    json out = json::array();
+    for (json& i : inscripciones_) out.push_back(std::move(i));
+    inscripciones_.clear();
+    return out;
+}
+
 void SignalingServer::setPublicoInfo(const nlohmann::json& info) {
     std::lock_guard<std::mutex> g(publicoM_);
     publicoInfo_ = info.is_object() ? info : nlohmann::json::object();
@@ -657,6 +665,10 @@ bool SignalingServer::servirTema(long long fd, const std::string& method, const 
             std::lock_guard<std::mutex> l(temaLock_);
             out = {{"tema", temaWeb_}, {"evento", temaEventoPublico_}};
         }
+        // La marca suele llevar el título del evento: si la página lo reserva para quien tiene la
+        // clave, acá tampoco sale.
+        const json e = eventoWeb();
+        if (out["evento"].is_object() && eventoTieneReservado(e) && e["reservado"].contains("nombre")) out["evento"]["nombre"] = "";
         http::sendResponse(fd, 200, "application/json", out.dump(), "Cache-Control: no-store\r\n");
         return true;
     }
@@ -1733,7 +1745,11 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             const int opcion = req.is_object() && req.contains("opcion") && req["opcion"].is_number_integer()
                                    ? req["opcion"].get<int>()
                                    : -1;
-            const std::string motivo = votacion_.votar(quien, codigo, opcion);
+            // Cuál de sus boletas, si trae poderes; sin decirlo, todas iguales.
+            const int boleta = req.is_object() && req.contains("boleta") && req["boleta"].is_number_integer()
+                                   ? req["boleta"].get<int>()
+                                   : -1;
+            const std::string motivo = votacion_.votar(quien, codigo, opcion, boleta);
             if (motivo.empty()) avisarVotacion(); // a A, que guarda la urna
             http::sendResponse(fd, 200, "application/json",
                                json{{"ok", motivo.empty()},
@@ -1777,6 +1793,47 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         // lo tiene A), y decirle «no se» al que acaba de llegar no le sirve.
         // Si el codigo no esta en el padron, A lo avisa del lado del operador.
         http::sendResponse(fd, 200, "application/json", R"({"ok":true})");
+        return;
+    }
+    // Inscribirse desde la página del evento. Los datos van al buzón que vacía A (el padrón es de
+    // A) y no se devuelven nunca: tampoco se dice si alguien ya estaba anotado.
+    if (method == "POST" && path == "/api/v1/evento/inscripcion") {
+        const json req = json::parse(body, nullptr, false);
+        const json e = eventoWeb();
+        const json ins = e.value("estado", json::object()).value("inscripcion", json());
+        const auto no = [&](int codigo, const char* cual) {
+            http::sendResponse(fd, codigo, "application/json", json{{"ok", false}, {"error_codigo", cual}}.dump(), "Cache-Control: no-store\r\n");
+        };
+        if (!eventoWebActivo() || !ins.is_object() || !ins.value("abierta", false)) return no(409, "cerrada");
+        if (eventoTieneReservado(e) && !claveDePaginaVale(http::getHeader(headers, "X-BA-Pagina"))) return no(403, "clave");
+        const auto campo = [&req](const char* k, std::size_t tope) {
+            std::string v = req.is_object() && req.contains(k) && req[k].is_string() ? req[k].get<std::string>() : std::string();
+            for (char& c : v)
+                if (static_cast<unsigned char>(c) < 0x20) c = ' ';
+            const auto a = v.find_first_not_of(' '), b = v.find_last_not_of(' ');
+            v = a == std::string::npos ? std::string() : v.substr(a, b - a + 1);
+            return v.size() > tope ? std::string() : v;
+        };
+        const std::string nombre = campo("nombre", 160), correo = campo("correo", 200);
+        const auto arroba = correo.find('@');
+        if (nombre.empty()) return no(400, "nombre");
+        if (arroba == std::string::npos || arroba == 0 || correo.find('.', arroba) == std::string::npos || correo.find(' ') != std::string::npos)
+            return no(400, "correo");
+        {
+            std::lock_guard<std::mutex> g(publicoM_);
+            // Un tope por dirección (una escuela entera sale por una sola, así que es holgado) y
+            // otro del buzón, por si A no viene a vaciarlo.
+            const std::int64_t ahora = nowMs();
+            for (auto it = inscripcionesPorIp_.begin(); it != inscripcionesPorIp_.end();)
+                it = ahora - it->second.second > 600000 ? inscripcionesPorIp_.erase(it) : std::next(it);
+            auto& [cuantas, desde] = inscripcionesPorIp_[clientIp];
+            if (cuantas == 0) desde = ahora;
+            if (cuantas >= 60 || inscripciones_.size() >= 500) return no(429, "despues");
+            ++cuantas;
+            inscripciones_.push_back({{"nombre", nombre}, {"correo", correo}});
+        }
+        broadcastToHosts("inscripcion", json::object());
+        http::sendResponse(fd, 200, "application/json", R"({"ok":true})", "Cache-Control: no-store\r\n");
         return;
     }
     if (path == "/api/preguntas") {

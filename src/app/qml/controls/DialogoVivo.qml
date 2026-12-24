@@ -94,7 +94,7 @@ Popup {
     ColumnLayout {
         anchors.fill: parent
         spacing: 10
-        Text { text: qsTr("Vivo de una cuenta"); color: Theme.text; font { pixelSize: 15; weight: Font.DemiBold } }
+        Text { text: qsTr("Vivo de una cuenta"); color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 19; weight: Font.DemiBold } }
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
@@ -170,7 +170,7 @@ Popup {
                 required property string inicio
                 width: ListView.view.width
                 height: 40
-                radius: 8
+                radius: Theme.redondeo(8)
                 color: dlg.vivo === v.uid && dlg.vivoTitulo === v.titulo ? Theme.velo(0.12) : Theme.velo(0.04)
                 RowLayout {
                     anchors { fill: parent; margins: 8 }

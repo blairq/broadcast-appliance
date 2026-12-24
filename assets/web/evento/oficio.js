@@ -169,6 +169,36 @@
         i.colaborarEnlace && h("a.boton", { href: i.colaborarEnlace }, t("Colaborar"))];
     },
   };
+  /// Inscribirse con nombre y correo (e.inscripcion). Los datos van al padrón de quien organiza y no
+  /// vuelven a salir; en este navegador queda solo que ya se anotó.
+  ficha.inscripcion = (e) => {
+    if (!e.inscripcion) return null;
+    if (guardado(e, "inscripto", false)) return h("p.inscripto", { role: "status" }, t("Ya estás en la lista. Te esperamos."));
+    if (!e.inscripcion.abierta) return h("p", t("Se completó el cupo."));
+    const errores = { nombre: t("Escribí tu nombre."), correo: t("Revisá el correo: falta algo."), cerrada: t("La inscripción se cerró."),
+      despues: t("Hay muchas inscripciones juntas. Probá de nuevo en unos minutos."), clave: t("Abrí el enlace completo de la invitación.") };
+    const mal = h("p.inscripcion-mal", { role: "alert", id: "inscripcion-mal" });
+    const boton = h("button.boton", { type: "submit" }, t("Inscribirme"));
+    return h("form.inscripcion", { novalidate: true, al: { submit: async (ev) => {
+      ev.preventDefault();
+      const f = new FormData(ev.target);
+      boton.disabled = true;
+      const cual = await BAEvento.inscribir({ nombre: f.get("nombre"), correo: f.get("correo") });
+      boton.disabled = false;
+      mal.textContent = cual ? errores[cual] || t("No se pudo enviar. Probá de nuevo.") : "";
+      if (cual) { const c = ev.target.elements[cual]; if (c) c.focus(); return; }
+      guardar(e, "inscripto", true);
+      repintar();
+    } } },
+    h("label", h("span", t("Nombre y apellido")), h("input", { name: "nombre", autocomplete: "name", maxlength: 80, required: true, "aria-describedby": "inscripcion-mal" })),
+    h("label", h("span", t("Correo")), h("input", { name: "correo", type: "email", autocomplete: "email", maxlength: 120, required: true, "aria-describedby": "inscripcion-mal" })),
+    boton, mal, h("p.nota-inscripcion", { "data-quedan": "" }), h("p.nota-inscripcion", t("Tus datos los ve solo quien organiza.")));
+  };
+  // Lo que queda del cupo cambia mientras alguien escribe: va aparte, así el formulario no se rehace.
+  function quedan(e) {
+    const n = e.inscripcion ? e.inscripcion.quedan : null;
+    for (const el of document.querySelectorAll("[data-quedan]")) el.textContent = typeof n === "number" ? llenar(t("Lugares que quedan: %1"), n) : "";
+  }
   /// Un dato para copiar con un toque (un alias, una dirección).
   function copiable(texto) {
     const b = h("button.boton.segundo", { type: "button", al: { click: async () => {
@@ -199,7 +229,8 @@
     raiz.lang = idioma().split("-")[0];
     // Una página con clave, abierta sin ella: solo lo que explica cómo entrar.
     const cerrada = !!e.conClave && !e.abierta;
-    raiz.classList.toggle("cerrada", cerrada && raiz.hasAttribute("data-todo-con-clave"));
+    raiz.classList.toggle("cerrada", cerrada && raiz.hasAttribute("data-todo-con-clave") || cerrada && !!e.privada);
+    avisoPrivada(cerrada && e.privada);
     for (const x of document.querySelectorAll("[data-sin-clave]")) x.hidden = !cerrada;
     for (const x of document.querySelectorAll("[data-clave-mal]")) x.hidden = !(cerrada && e.claveMal);
     const d = (e.oficio && e.oficio.datos) || {};
@@ -224,16 +255,86 @@
       const s = document.getElementById(a.getAttribute("href").slice(1));
       a.hidden = !s || s.hidden || !!s.closest("[hidden]");
     }
+    // Un menú con un solo enlace no lleva a ningún lado que no se vea ya.
+    for (const m of document.querySelectorAll(".indice")) m.hidden = m.querySelectorAll("a:not([hidden])").length < 2;
     if (al) al(e, d);
+    quedan(e);
     relojes();
+  }
+  /// Un evento privado (sitio.json → privada) en una página que no trae su propio cartel.
+  function avisoPrivada(si) {
+    let x = document.getElementById("pagina-privada");
+    if (si && !x && !document.querySelector("[data-sin-clave]")) {
+      x = h("section.sin-clave", { id: "pagina-privada", "data-sin-clave": "" }, h("h2", t("Esta página es privada")),
+        h("p", t("Para verla, abrila con el enlace completo que te mandaron.")));
+      (document.querySelector("main") || document.body).prepend(x);
+    }
+    if (x) x.hidden = !si;
   }
   const repintar = () => { if (ultimo) pintar(ultimo); };
 
+  // Sin noticias de la sala (se cortó internet, acá o allá): se dice, y de qué hora es lo que se ve.
+  // Se consulta cada 3 s; se espera bastante más para no avisar por un pedido lento.
+  // Se le pregunta a vivo.js y no al aviso de cambios, que en una página quieta no llega nunca.
+  let desde = 0; // no antes de esto: la página recién abierta o recién desbloqueada
+  const kSinNoticiasMs = 25000;
+  function conexion() {
+    const llego = BAEvento.llego();
+    const mal = llego > 0 && Date.now() > desde && Date.now() - llego > kSinNoticiasMs && !document.hidden;
+    let x = document.getElementById("sin-conexion");
+    if (mal && !x) {
+      const hora = new Intl.DateTimeFormat(idioma(), { hour: "2-digit", minute: "2-digit", hour12: idioma().startsWith("en") }).format(new Date(llego));
+      x = h("p.sin-conexion", { id: "sin-conexion", role: "status" }, llenar(t("Sin conexión. Lo que ves es de las %1."), hora));
+      document.body.append(x);
+    } else if (!mal && x) x.remove();
+  }
+
+  /// El botón que abre WhatsApp con `texto` y la dirección de la página. En una página con clave no
+  /// sale: compartirla sería repartir la clave, y sin ella el enlace no sirve. Guardada en una carpeta
+  /// (estatico.js), la dirección es la de esa carpeta; abierta con doble clic no tiene.
+  function compartir(e, texto) {
+    if (e.conClave || !/^http/.test(location.protocol)) return null;
+    const pagina = window.BAEstatico ? location.href.split(/[?#]/)[0].replace(/index\.html$/, "") : location.origin + "/";
+    const limpio = String(texto || e.nombre || "").trim();
+    return h("a.boton.segundo.compartir", { href: "https://wa.me/?text=" + encodeURIComponent(limpio + "\n" + pagina) }, t("Compartir por WhatsApp"));
+  }
+
+  /// El video de YouTube del evento en el momento en que pasó algo, o "" si no se sabe.
+  /// `x`: {vivoSeg: el segundo de la transmisión, videoSeg: el de la grabación}. El vivo del
+  /// programa se cuenta desde que se salió al aire; un video fijado por la persona (la grabación
+  /// que subió después), desde que se empezó a grabar.
+  function enElMinuto(e, x) {
+    const yt = (e.vivos || []).find((v) => v.plataforma === "youtube" && /[?&]v=/.test(v.url || ""));
+    const hay = (n) => typeof n === "number" && n >= 0;
+    if (!yt) return null;
+    const seg = yt.enVivo || yt.delVivo ? x.vivoSeg : hay(x.videoSeg) ? x.videoSeg : x.vivoSeg;
+    // Unos segundos antes: mejor escuchar el final de lo anterior que perderse el comienzo.
+    return hay(seg) ? { url: yt.url + "&t=" + Math.max(0, Math.floor(seg) - 5) + "s", seg: Math.floor(seg) } : null;
+  }
+
+  /// Una sección sola, para abrirla aparte o ponerla adentro de otro sitio:
+  /// /evento/portada.html?solo=<id de la sección>.
+  const sola = /^[\w-]+$/.test(new URLSearchParams(location.search).get("solo") || "") ? new URLSearchParams(location.search).get("solo") : "";
+  const enlaceSola = (id) => (window.BAEstatico ? "index.html" : "/evento/portada.html") + "?solo=" + id;
+  function dejarSola() {
+    const s = document.getElementById(sola);
+    if (!s) return;
+    document.documentElement.classList.add("sola");
+    for (let x = s; x !== document.body; x = x.parentElement)
+      for (const y of x.parentElement.children) if (y !== x && !y.matches("[data-sin-clave], script")) y.classList.add("fuera");
+    document.body.append(h("p.toda", h("a", { href: window.BAEstatico ? "index.html" : "/", target: "_blank", "data-i18n": "Ver la página completa" }, t("Ver la página completa"))));
+  }
+
   window.Oficio = {
-    h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma,
+    sola, enlaceSola,
+    h, t, llenar, dia, cuando, hoy, instante, mayuscula, alCalendario, guardado, guardar, documento, documentos, ficha, copiable, reloj, repintar, idioma, enElMinuto, compartir,
     pagina(que, alPintar) {
       cajas = que; al = alPintar || null;
+      if (sola) dejarSola();
       BAEvento.on(pintar);
+      if (!que.corte) setInterval(conexion, 3000); // una página con su propio aviso no lleva los dos
+      // Un celular que vuelve de estar bloqueado: se le da tiempo a preguntar de nuevo.
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) desde = Date.now() + 8000; });
       setInterval(relojes, 1000);
       setInterval(repintar, 60000); // lo que cambia con la hora (qué fecha ya pasó)
       window.addEventListener("ba-idioma", repintar);

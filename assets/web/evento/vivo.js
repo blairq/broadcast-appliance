@@ -125,6 +125,7 @@
   const DIAS_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   let ultimo = null, desfase = 0, ultimaFirma = "", elegida = "";
   const oyentes = new Set();
+  let llego = 0; // cuándo contestó la sala por última vez, haya cambiado algo o no
   const miSeccion = () => document.body && document.body.dataset.seccion;
   // Un id por pestaña, para que la sala cuente cuántos miran (sin datos: un número al azar).
   const idMirada = (() => {
@@ -469,7 +470,7 @@
     lista('[data-vivo="documentos-punto"]', delPunto, tarjetaDoc);
   }
 
-  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado") });
+  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), tratado: t("Tratado"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado") });
   function datosDelSistema(e) {
     si("invitados", !!e.invitados);
     const aire = e.aire || {};
@@ -686,6 +687,7 @@
   function aplicar(e) {
     if (!e) return;
     ultimo = e;
+    llego = Date.now();
     if (e.ahoraMs) desfase = e.ahoraMs - Date.now();
     const secciones = e.secciones || [];
     for (const el of $$('[data-vivo="estado"]')) {
@@ -778,7 +780,12 @@
     }
   }
 
-  const enMarco = window.parent !== window;
+  // Adentro del marco (index.html), que ya consulta a la sala y pasa el estado. Metida en la página
+  // de otro (el club que muestra la llave en su sitio) o guardada en una carpeta, se arregla sola.
+  const enMarco = (() => {
+    if (window.parent === window || window.BAEstatico) return false;
+    try { return window.parent.location.origin === location.origin; } catch (err) { return false; }
+  })();
   // --- Lo que se ve solo con la clave del enlace (/#k=…) -----------------------------------
   // La página de una reunión no dice nada a quien no tiene el enlace (e.conClave): la sala da lo
   // demás en /api/v1/evento/reservado. e.abierta: la clave sirve; e.claveMal: vino una y no sirve.
@@ -819,13 +826,25 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", componentes);
   else componentes();
   if (enMarco) window.parent.postMessage({ tipo: "evento?" }, location.origin);
-  else { traer(); setInterval(traer, 3000); }
+  else { traer(); setInterval(traer, window.BAEstatico ? 20000 : 3000); } // guardada en una carpeta no cambia nunca
   setInterval(relojes, 1000);
 
+  // Inscribirse: "" si salió bien; si no, por qué (nombre, correo, cerrada, despues, clave, red).
+  async function inscribir(datos) {
+    try {
+      const r = await fetch("/api/v1/evento/inscripcion", { method: "POST", cache: "no-store",
+        headers: Object.assign({ "Content-Type": "application/json" }, clave ? { "X-BA-Pagina": clave } : {}), body: JSON.stringify(datos) });
+      if (r.ok) return "";
+      return (await r.json()).error_codigo || "red";
+    } catch (err) { return "red"; }
+  }
+
   window.BAEvento = {
+    inscribir,
     on(fn) { oyentes.add(fn); if (ultimo) { try { fn(ultimo); } catch (err) { console.error(err); } } return fn; },
     off(fn) { oyentes.delete(fn); },
     estado: () => ultimo,
+    llego: () => llego,
     ahora: () => Date.now() + desfase,
     duracion: mmss,
     hora,

@@ -1,0 +1,152 @@
+{
+  "nombre": "Bracket",
+  "descripcion": "The tournament tree, round by round, up to the champion. The program fills it in.",
+  "categoria": "From the template",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "‹Tournament›",
+      "ayuda": ""
+    },
+    {
+      "clave": "llave",
+      "titulo": "Matches",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "campeon",
+      "titulo": "Champion",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "escudoCampeon",
+      "titulo": "Champion's crest",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "tercero",
+      "titulo": "Third place",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "forma",
+      "titulo": "Layout",
+      "tipo": "texto",
+      "porDefecto": "derecha",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "carpeta",
+      "titulo": "Crest folder",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "textoCampeon",
+      "titulo": "Word for champion",
+      "tipo": "texto",
+      "porDefecto": "Champion",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "textoTercero",
+      "titulo": "Words for third place",
+      "tipo": "texto",
+      "porDefecto": "Third place",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Background color",
+      "tipo": "color",
+      "porDefecto": "#0a1a3a",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "tinta",
+      "titulo": "Name color",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "tenue",
+      "titulo": "Secondary color",
+      "tipo": "color",
+      "porDefecto": "#c3d3ee",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "principal",
+      "titulo": "Header color",
+      "tipo": "color",
+      "porDefecto": "#2563eb",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "sobrePrincipal",
+      "titulo": "Title color",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Champion color",
+      "tipo": "color",
+      "porDefecto": "#facc15",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "sobreAcento",
+      "titulo": "Champion text color",
+      "tipo": "color",
+      "porDefecto": "#1c1600",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "tarjeta",
+      "titulo": "Box color",
+      "tipo": "color",
+      "porDefecto": "#142a57",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "linea",
+      "titulo": "Line color",
+      "tipo": "color",
+      "porDefecto": "#2f4a80",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "fuerte",
+      "titulo": "Score color",
+      "tipo": "color",
+      "porDefecto": "#facc15",
+      "ayuda": "The program writes it from the loaded tournament."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Milliseconds since it appeared. 0 = stays until removed."
+    }
+  ]
+}

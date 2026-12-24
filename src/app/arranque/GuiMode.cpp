@@ -276,7 +276,10 @@ int runGui(int argc, char** argv) {
             icono.addFile(QString(":/icons/broadcast-appliance-%1.png").arg(lado), QSize(lado, lado));
         QGuiApplication::setWindowIcon(icono);
     }
-    QQuickStyle::setStyle("Basic"); // controles propios encima; nada nativo que desentone
+    // Los controles de Qt: nada nativo que desentone. El estilo «Forma» (qml/estilo/Forma) es el
+    // Basic con la forma del tema; lo que no trae, es el Basic.
+    QQuickStyle::setStyle("Forma");
+    QQuickStyle::setFallbackStyle("Basic");
     // El idioma, antes del cartel de carga: ya sale traducido.
     instalarIdioma();
     // El audio del sistema se prepara en su hilo mientras arranca el resto (ver arriba;
@@ -460,6 +463,7 @@ int runGui(int argc, char** argv) {
         qmlRegisterSingletonType(QUrl("qrc:/qml/Theme.qml"), "BA", 1, 0, "Theme");
 
         QQmlApplicationEngine engine;
+        engine.addImportPath("qrc:/qml/estilo"); // el estilo de los controles (setStyle, arriba)
         engine.addImageProvider("inputs", new InputThumbProvider(rt, ventanilla)); // miniaturas de la pagina Entradas
         // La vista previa del generador de QR: rasteriza el MISMO SVG que se
         // exporta, asi lo que se ve es exactamente lo que sale.

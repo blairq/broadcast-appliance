@@ -88,6 +88,8 @@ class CartelDeCarga : public QRasterWindow {
         };
         letraTitulo_ = letra(o.value("letra").toString());
         letraTexto_ = letra(o.value("texto").toString() + QStringLiteral("-Regular"));
+        // Y la de toda la ventana: un Text sin familia usa la de la aplicación.
+        if (!letraTexto_.isEmpty()) QGuiApplication::setFont(QFont(letraTexto_));
     }
 
    public:

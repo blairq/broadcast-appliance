@@ -4,7 +4,7 @@ Cada versión tiene una herramienta que es su oficio: el torneo de quien transmi
 
 | Versión | Tipo | Qué lleva |
 |---|---|---|
-| deportes | `torneo` | equipos, grupos, tablas, llave, partido en juego, horarios |
+| deportes | `torneo` | equipos, grupos, tablas, llave (a uno o dos partidos, y cómo se ve: `arbol`), partido en juego, horarios |
 | maestros | `clase` | plan de la clase, consignas, tareas, a quién preguntarle |
 | reuniones | `acuerdos` | temas, decisiones, tareas |
 | iglesias | `cancionero` | los cantos de la instalación y el orden de hoy |
@@ -25,7 +25,7 @@ Un documento JSON y funciones puras, sin Qt (`Oficio.hpp`). Un archivo por tipo 
 | `vacio()` | el documento de un evento nuevo. Lo que le falte a un archivo viejo sale de acá |
 | `aplicar(d, accion, a, m)` | cambia `d`, o devuelve el error para mostrar. Si falla, `d` queda como estaba |
 | `vista(d, m)` | lo que se muestra, ya calculado. Lo que cuelga de `privado` es del operador; **todo lo demás sale en la página del evento** |
-| `rotulos(vista)` | qué cambia en la imagen: `{grafico, valores}`, `{ocultar: grafico}`, `{prompter: texto}` |
+| `rotulos(vista)` | qué cambia en la imagen: `{grafico, valores}`, `{ocultar: grafico}`, `{prompter: texto, titulo}`, `{escena: nombre}` |
 | `acciones()` | `{accion: "qué hace y qué campos lleva"}`, para el asistente |
 | `compartido` | la clave que comparten todos los eventos de la instalación (la biblioteca de cantos), o `""` |
 | `archivo(d, cual, m)` | opcional: `{nombre, texto}` para guardar en la carpeta del evento |
@@ -33,6 +33,7 @@ Un documento JSON y funciones puras, sin Qt (`Oficio.hpp`). Un archivo por tipo 
 `Momento` trae la hora, el día, desde cuándo se graba y se transmite, qué archivo se graba, un número para sortear y la medianoche de un día en el huso del evento. Ningún tipo mira el reloj por su cuenta.
 
 - `rotulos` devuelve siempre el estado completo, no el cambio: el programa manda solo lo que es distinto de lo último.
+- Un gráfico se escribe en todas las escenas que lo tienen, así ya está bien cuando la escena sale. Con `soloAlAire: true` se escribe solo en la que se ve (un zócalo que otra escena usa para otra cosa), con `fuente` solo en esa fuente, y con `avisar: true` la ventana dice si no está.
 - La vista se vuelve a calcular cada segundo. La parte pública no lleva segundos: lleva a qué hora empezó o termina algo (`empezoMs`, `hastaMs`), y la página cuenta.
 - «Deshacer» es común (`Mesa`): ningún tipo lo escribe. Tampoco «ver».
 - Un texto que ve el operador pasa por `traducir("oficio", …)`; uno que ve el público, por `traducirEvento`.
@@ -43,3 +44,14 @@ Un documento JSON y funciones puras, sin Qt (`Oficio.hpp`). Un archivo por tipo 
 1. `src/app/oficio/<Tipo>.cpp`, y su línea en `Oficio.hpp`, en `oficios()` y en `ba_app_oficio` (`src/app/CMakeLists.txt`).
 2. `src/app/tests/test_oficio_<tipo>.cpp` con `OficioPrueba.hpp`: una sesión de verdad, escrita como la viviría quien lo usa.
 3. `test_oficio.cpp` lo prueba solo con datos raros: toda acción de `acciones()` tiene que existir y ninguna puede romper nada.
+
+## Lo que conecta el programa (`ui/OficioViewModel`)
+
+`Studio.oficio` en la ventana: `tipo`, `vista`, `puedeDeshacer`, `aviso`, `hacer(accion, datos)` (devuelve `""` o el error), `deshacer()`, `guardarArchivo(cual)` y la señal `cambio()`. En C++, además, `aplicar(accion, datos)`, `datos()`, `vistaJson()`, `cambioDatos(accion)` y `ponerExterno(tipo, leer)`, para un tipo que vive en otro módulo.
+
+| Dónde | Qué |
+|---|---|
+| `Config/oficio.json` | los documentos del evento, por tipo |
+| `Config/oficio-equipo.json`, en la raíz | lo compartido por todos los eventos |
+| `estado.oficio` de la página del evento | `{tipo, v, datos}`, apenas cambia la parte pública; `null` si no se cargó nada |
+| herramienta MCP `oficio` | las mismas acciones, y `ver` |

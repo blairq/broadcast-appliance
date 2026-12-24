@@ -1,76 +1,323 @@
 {
-  "titulo": "An event, from the programme to the published talks",
-  "objetivo": "Get every speaker tested and on time, and let the audience ask questions.",
-  "resultado": "The talks recorded, material for the audience and the questions answered.",
+  "titulo": "A congress, from the programme to each published talk",
+  "objetivo": "Every speaker arrives tested, a delay does not drag the day down and nobody watching from afar misses anything.",
+  "resultado": "The event streamed and recorded, one video per talk, questions answered and a count for each sponsor.",
   "roles": [
     {
       "id": "productor",
       "nombre": "Producer",
-      "que": "Builds the programme, books the speakers and promotes the event."
-    },
-    {
-      "id": "moderador",
-      "nombre": "Moderator",
-      "que": "Introduces, keeps time and picks the questions."
+      "que": "Builds the programme, briefs speakers, promotes and answers for the result."
     },
     {
       "id": "operador",
       "nombre": "Operator",
-      "que": "Runs scenes, slides, recording and streaming."
+      "que": "Runs the agenda, scenes, sound, recording and streaming."
+    },
+    {
+      "id": "moderador",
+      "nombre": "Moderator",
+      "que": "Introduces, keeps time and chooses the questions."
     },
     {
       "id": "orador",
-      "nombre": "Speaker",
-      "que": "Is in the room or joins with a personal link."
+      "nombre": "Speaker in the room",
+      "que": "Speaks with slides and the clock in front."
+    },
+    {
+      "id": "orador_distancia",
+      "nombre": "Remote speaker",
+      "que": "Joins with a link from wherever they are."
+    },
+    {
+      "id": "interprete",
+      "nombre": "Interpreter",
+      "que": "Interprets live the talks in another language."
+    },
+    {
+      "id": "recepcion",
+      "nombre": "Front desk",
+      "que": "At the door: finds each person on the list and adds anyone who arrives unregistered."
+    },
+    {
+      "id": "publico",
+      "nombre": "Audience",
+      "que": "In the room or watching from home, asking from a phone."
+    },
+    {
+      "id": "auspiciante",
+      "nombre": "Sponsor",
+      "que": "Wants to know how many times and for how long the brand was seen."
     }
   ],
   "etapas": [
     {
-      "id": "antes",
-      "nombre": "Before",
+      "id": "dias_antes",
+      "nombre": "Days before",
       "pasos": [
         {
           "id": "plan",
-          "nombre": "Choose the event",
+          "nombre": "Create the event",
           "quien": [
             "productor"
           ],
           "pantalla": "Start",
-          "que": "Pick talk, panel, webinar or launch, and give the speakers, order, times and date.",
-          "resultado": "A project with the programme in place."
+          "que": "Choose a talk with an audience, a panel, a webinar or a launch. A congress over several days is a single event: days and rooms go in the programme.",
+          "toca": "A template under \"Start an event\".",
+          "resultado": "An event with its scenes and its folder.",
+          "comprueba": "The event name shows at the top."
         },
         {
-          "id": "presentaciones",
-          "nombre": "Add the presentations",
+          "id": "programa",
+          "nombre": "Load the programme",
           "quien": [
             "productor"
           ],
           "pantalla": "Prepare",
-          "que": "Load each speaker's presentation and check that it can be read.",
-          "resultado": "Each talk with its slides.",
-          "falta": "A profile for each speaker, with photo, job title and talk."
+          "que": "Paste the spreadsheet with time, minutes, speaker, title, job title and room. Write each name and job title the way the speaker sent it. Leave five minutes between talks and include the breaks: they are what absorbs delays.",
+          "toca": "\"Paste the programme\" and \"Load\". To correct a talk, click it.",
+          "resultado": "The whole programme, by day and by room.",
+          "comprueba": "The last talk of each day ends when it should and no name was cut off."
         },
         {
-          "id": "difundir",
-          "nombre": "Promote",
+          "id": "reglas",
+          "nombre": "Decide what can move and what cannot",
+          "quien": [
+            "productor",
+            "moderador"
+          ],
+          "pantalla": "Prepare",
+          "que": "Mark as fixed whatever cannot move, such as a link with another country or an official act. Say how many minutes of each talk are for questions: that is where time is recovered if something runs late.",
+          "toca": "The talk, \"Cannot be moved\" and \"Of those, for questions\".",
+          "resultado": "The programme knows what to move and what to protect.",
+          "comprueba": "The box is ticked on the fixed talk."
+        },
+        {
+          "id": "convocar",
+          "nombre": "Brief the speakers",
+          "quien": [
+            "productor",
+            "orador",
+            "orador_distancia",
+            "interprete"
+          ],
+          "pantalla": "Speakers",
+          "que": "Ask each one for their slides, permission to publish them and permission to publish the video, and give them a day and time for a test. Tell the interpreter which talks are in another language and send the slides early.",
+          "toca": "Each contact is on the talk. The assistant can write the message.",
+          "resultado": "Everyone knows when they speak, how long they have and what to send.",
+          "comprueba": "Each speaker replied. Those who did not are still under \"Missing\"."
+        },
+        {
+          "id": "presentaciones",
+          "nombre": "Collect the slides",
+          "quien": [
+            "productor",
+            "operador"
+          ],
+          "pantalla": "Speakers",
+          "que": "Add each file as a PDF, open it and check that fonts and images are there. Mark how each one stands. The page never shows any without permission.",
+          "toca": "In \"Prepare\", \"Presentations and documents\", and in the talk, \"Slides\". Then \"Received\" or \"Tested\" on the speaker.",
+          "resultado": "Every talk with its slides checked.",
+          "comprueba": "The list title says how many are left to check."
+        },
+        {
+          "id": "pagina",
+          "nombre": "Publish the event page",
           "quien": [
             "productor"
           ],
           "pantalla": "Promote",
-          "que": "Check the page with the programme and share the link.",
-          "resultado": "The audience knows what is on, when and how to join.",
-          "falta": "Audience registration on the page."
+          "que": "Generate the page and read all of it on a phone: programme by room, speakers, how to get there and sponsors. Each person can pick the talks they like and add them to a calendar.",
+          "toca": "\"Generate the web page\" and \"Open\".",
+          "resultado": "An address with the programme, which later follows the event live.",
+          "comprueba": "On the phone the programme is complete and the names are right."
         },
         {
-          "id": "probar",
-          "nombre": "Test every speaker",
+          "id": "inscripcion",
+          "nombre": "Open registration",
+          "quien": [
+            "productor",
+            "publico"
+          ],
+          "pantalla": "Promote",
+          "que": "Turn registration on and set the capacity of the room. People leave their name and email. The list is not published.",
+          "toca": "\"Let people sign up on the page\" and \"Places\".",
+          "resultado": "A list of who is coming.",
+          "comprueba": "Registering from a phone makes the number on the list go up by one.",
+          "falta": "The confirmation email. Today the page tells people they are on the list."
+        },
+        {
+          "id": "auspiciantes",
+          "nombre": "Add the sponsors",
+          "quien": [
+            "productor",
+            "auspiciante"
+          ],
+          "pantalla": "Promote",
+          "que": "Add each sponsor and agree in writing how many times and for how long the logo is shown. Choose their logo and say which scene shows it: then the times and minutes are counted by themselves.",
+          "toca": "\"Sponsor name\", \"Add\" and \"Logo, link and scene\".",
+          "resultado": "Each one is on the page, with a count at zero.",
+          "comprueba": "The page lists all of them under \"With support from\"."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Connect the account you stream to",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Connect the congress YouTube account, once, and request live streaming at youtube.com/features. For Twitch or another site, use its server and key.",
+          "toca": "\"Go live\", \"+ YouTube\" and \"Connect\". The browser opens and you accept there. For Twitch, \"+ Other (server and key)\".",
+          "resultado": "The program can create live streams on that account and send them the signal.",
+          "comprueba": "The channel name shows next to the account. The first YouTube approval can take up to 24 hours."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Schedule one live stream per day",
           "quien": [
             "operador",
+            "productor"
+          ],
+          "pantalla": "Go live",
+          "que": "Create a live stream for each day of the congress, with the name, day and date in the title, and choose who can watch. One stream per day keeps the video short and easy to find. This program streams one room per computer: a second room needs another one, with its own stream.",
+          "toca": "\"Go live\", \"+ YouTube\", \"Create a new one…\" and \"Create and assign\". Then \"Copy link\".",
+          "resultado": "One link per day, ready to send to attendees and press.",
+          "comprueba": "Each stream is in the list with its day and who can watch. The link opens on a phone with another account."
+        },
+        {
+          "id": "prueba_distancia",
+          "nombre": "Test the remote speakers",
+          "quien": [
+            "operador",
+            "orador_distancia"
+          ],
+          "pantalla": "Speakers",
+          "que": "The day before, at the time of the talk: have them join with their link, share their slides and speak for a minute. Ask for headphones, wired internet and a light in front. Agree on a phone number in case the link drops.",
+          "toca": "\"Link for speakers\", \"Admit\" and, on their card, \"Works well\" or \"Has a problem\".",
+          "resultado": "You know who comes through well and who needs help.",
+          "comprueba": "The speaker is seen and heard without echo, and their card says \"Ready ✓\"."
+        },
+        {
+          "id": "cartelera",
+          "nombre": "Put the programme in a scene",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Promote",
+          "que": "Create the programme scene and choose whether it follows the window theme or has its own. It goes on by itself in the breaks, instead of the card, and says when you resume. The \"now and next\" strip is added at the bottom of the scene you use between talks.",
+          "toca": "\"Create the programme scene\" and \"Add \"now and next\"\". For its look, \"Theme\", \"Highlight colour\" and \"Background colour\".",
+          "resultado": "Anyone who joins halfway through the morning knows what is on and what comes next.",
+          "comprueba": "The \"Programme\" scene shows the talks of the day. Add five minutes in the agenda and its times change by themselves."
+        },
+        {
+          "id": "credenciales",
+          "nombre": "Print the badges",
+          "quien": [
+            "productor",
+            "recepcion"
+          ],
+          "pantalla": "Welcome",
+          "que": "Once the list is nearly closed, type the event name, choose the logo and make them. They come eight to an A4 sheet, with cutting marks. Print one test sheet before the rest.",
+          "toca": "\"Choose the logo\" and \"Make the badges\".",
+          "resultado": "A PDF in the event folder, in name order.",
+          "comprueba": "The test sheet fits the badge holder and the name can be read from two metres away. If a name could not be written, the program says which."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "One hour before",
+      "pasos": [
+        {
+          "id": "escenario",
+          "nombre": "Check the room",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Speakers",
+          "que": "Each microphone, the camera, the slides on the big screen and the clicker. With two rooms, repeat it in each.",
+          "toca": "\"Sound\" and the scenes.",
+          "resultado": "The room is ready before people come in.",
+          "comprueba": "Each microphone moves its meter and is heard in the room."
+        },
+        {
+          "id": "reloj",
+          "nombre": "Put the clock in front of the speaker",
+          "quien": [
+            "operador",
+            "orador",
+            "orador_distancia"
+          ],
+          "pantalla": "Speakers",
+          "que": "Open the room clock on a tablet or a TV the speaker can see without turning around. Send the link to anyone speaking remotely.",
+          "toca": "\"Speaker clock\": \"QR for the room\" or \"Copy for someone remote\".",
+          "resultado": "The speaker always knows how much time is left.",
+          "comprueba": "The clock shows the next talk and its time."
+        },
+        {
+          "id": "oradores_listos",
+          "nombre": "Test the day's speakers",
+          "quien": [
+            "operador",
+            "moderador",
             "orador"
           ],
           "pantalla": "Speakers",
-          "que": "Meet each one beforehand and test camera, microphone and slides.",
-          "resultado": "No speaker is tested on air."
+          "que": "With each one: microphone on, two slides forward and one back, and how their name is pronounced. Show them the clock and say it turns yellow with five minutes left.",
+          "toca": "\"Tested\" and \"Works well\" on each card.",
+          "resultado": "Nobody is tested in front of an audience.",
+          "comprueba": "The list says \"All ready\", or those missing stay on top."
+        },
+        {
+          "id": "interprete_listo",
+          "nombre": "Get the interpreter ready",
+          "quien": [
+            "interprete",
+            "operador"
+          ],
+          "pantalla": "Speakers",
+          "que": "Join with their link, wearing headphones, and check they hear the speaker and not themselves. Agree on a signal to ask the speaker to slow down.",
+          "toca": "\"Link for speakers\" and \"Admit\".",
+          "resultado": "The interpreter hears clearly and knows which talks are theirs.",
+          "comprueba": "They interpret for a minute and it is understood at the other end.",
+          "falta": "An audio channel per language on the page. Today interpretation goes on a separate stream or in the room."
+        },
+        {
+          "id": "recibir",
+          "nombre": "Welcome people",
+          "quien": [
+            "recepcion",
+            "publico"
+          ],
+          "pantalla": "Welcome",
+          "que": "Open the door early. Type the first letters of the name and mark them as arrived: it finds them with or without accents. If someone is not on the list, add them if there is room.",
+          "toca": "\"Arrived\" or, if they are not there, \"Add and let in\". If you marked the wrong person, \"Not yet\". To do it at the door, \"Use a phone at the door\": scan the code and click \"Approve\".",
+          "resultado": "You know how many are in the room and who did not come.",
+          "comprueba": "The number inside at the top goes up with each one."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Test before there is an audience",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Check that the selected stream is today's and not yesterday's, that internet is wired and that the disk has room for the whole day. Record a minute with slides and an open microphone, and listen to it.",
+          "toca": "\"Go live\" to see the destinations, and \"Record\" for the test minute.",
+          "resultado": "Picture, sound and destination are right before going out.",
+          "comprueba": "The recording looks and sounds right, and only today's stream is ticked."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Start the signal with the waiting card",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Fifteen minutes before the opening, start streaming with the card on and \"Record too\" ticked: the video of each talk comes from that recording. Microphones stay closed, because the card covers the picture and not the sound.",
+          "toca": "\"Go live\", \"Start with the waiting card\", \"Record too\" and \"Start the signal\".",
+          "resultado": "The stream is open and shows the card.",
+          "comprueba": "Each destination says \"live\" and \"receiving the signal\". The phone shows the card: it arrives a few seconds late, which is normal."
         }
       ]
     },
@@ -79,65 +326,431 @@
       "nombre": "During",
       "pasos": [
         {
-          "id": "bienvenida",
-          "nombre": "Welcome the audience",
+          "id": "transmision_aire",
+          "nombre": "Start for real",
+          "quien": [
+            "operador",
+            "moderador"
+          ],
+          "pantalla": "Go live",
+          "que": "With the moderator in place, put up the speaker scene, open the microphones and take the card off. Only then does the moderator say hello.",
+          "toca": "\"Go live\" and \"Start for real\".",
+          "resultado": "The audience sees and hears the opening, and it is recorded.",
+          "comprueba": "The button at the top counts in red and says it is recording. On the phone, with headphones, it is seen and heard."
+        },
+        {
+          "id": "empezar_charla",
+          "nombre": "Start each talk",
           "quien": [
             "operador",
             "moderador"
           ],
           "pantalla": "Work",
-          "que": "Go on air with the holding screen and switch to the moderator at the announced time.",
-          "resultado": "The event starts on time."
+          "que": "When the moderator finishes the introduction, start the talk. The speaker clock starts, the name goes on screen and the page says who is speaking. With two rooms at once, choose the one being streamed at the top of the agenda.",
+          "toca": "\"Start the next talk\".",
+          "resultado": "Clock, name and page all follow the same talk.",
+          "comprueba": "The agenda shows \"Time left\" and the name on screen is right."
         },
         {
           "id": "charla",
-          "nombre": "Run each talk",
+          "nombre": "Run the talk",
           "quien": [
             "orador",
+            "orador_distancia",
             "operador"
           ],
           "pantalla": "Work",
-          "que": "Show the speaker with their name, move the slides and tell them how long is left.",
-          "resultado": "Each talk on time.",
-          "falta": "A visible clock with the speaker's remaining time. Today the assistant sends the warning."
+          "que": "The speaker talks with an eye on the clock. The operator moves the slides and switches between speaker, slides and both. Remote speakers share their screen or ask for their slides to be moved.",
+          "toca": "\"Next\" under \"Slides\" and the scenes below.",
+          "resultado": "What is shown is what the speaker is talking about.",
+          "comprueba": "The slide on screen is the one the speaker mentions."
+        },
+        {
+          "id": "tiempo",
+          "nombre": "Keep to time",
+          "quien": [
+            "moderador",
+            "orador"
+          ],
+          "pantalla": "Work",
+          "que": "With five minutes left the clock turns yellow, and red if they run over. The moderator stands where the speaker can see them. If the talk is worth it, give five more minutes: the agenda moves what follows and the page says so.",
+          "toca": "\"+5 min\", or nothing.",
+          "resultado": "Each talk ends on time, or everyone knows by how much it moved.",
+          "comprueba": "The times of what follows correct themselves and the earlier ones are crossed out."
+        },
+        {
+          "id": "avisar_orador",
+          "nombre": "Tell the speaker something without interrupting",
+          "quien": [
+            "moderador",
+            "operador",
+            "orador"
+          ],
+          "pantalla": "Work",
+          "que": "Send a short message to their clock: move closer to the microphone, slow down or go to questions. Nothing embarrassing: anyone with the clock open can read it.",
+          "toca": "\"Message on their clock\" and one of the messages, or type another. To clear it, \"Remove it\".",
+          "resultado": "The speaker knows and the audience does not.",
+          "comprueba": "The button says \"On their clock:\" and the message. It clears by itself when the talk ends."
+        },
+        {
+          "id": "preguntar",
+          "nombre": "Ask from the room or from home",
+          "quien": [
+            "publico"
+          ],
+          "pantalla": "Questions",
+          "que": "Open the page on a phone, write the question and vote for others. No account and nothing to install.",
+          "toca": "On the page, \"Ask a question\".",
+          "resultado": "The question reaches the moderator.",
+          "comprueba": "The question shows up in \"Audience questions\"."
         },
         {
           "id": "preguntas",
-          "nombre": "Take audience questions",
+          "nombre": "Choose and answer questions",
           "quien": [
             "moderador",
             "operador"
           ],
+          "pantalla": "Questions",
+          "que": "Merge repeats, discard insults and choose three. Read them out loud: not everyone in the room sees the screen. Start with one from someone watching at home.",
+          "toca": "\"Show it\" and, once answered, \"Answered\".",
+          "resultado": "Questions from the room and from outside, with no repeats.",
+          "comprueba": "The question can be read on the picture. If the top of the list names a scene, switch to it. Answered ones leave the list."
+        },
+        {
+          "id": "terminar_charla",
+          "nombre": "End the talk",
+          "quien": [
+            "operador",
+            "moderador"
+          ],
           "pantalla": "Work",
-          "que": "Choose the questions, show them one at a time and give the floor to whoever answers.",
-          "resultado": "Questions answered, with no repeats."
+          "que": "As the applause starts, end the talk. Its place in the recording is noted. If it still has time left, the program asks first.",
+          "toca": "\"End the talk\".",
+          "resultado": "The agenda moves on and the video of the talk already has a start and an end.",
+          "comprueba": "The talk dims in the agenda and the button offers the next one."
+        },
+        {
+          "id": "auspicio",
+          "nombre": "Show the sponsors and count them",
+          "quien": [
+            "operador",
+            "auspiciante"
+          ],
+          "pantalla": "Finish",
+          "que": "Put up the sponsors scene during breaks and between talks. It counts by itself while that scene is live or being recorded, and stops if a card covers it. A sponsor with no scene is marked by hand.",
+          "toca": "Nothing, if you set their scene. By hand, \"On screen now\" and, when it comes off, \"Being shown\".",
+          "resultado": "The count of times and minutes for each one.",
+          "comprueba": "That sponsor's time runs while it says \"Being shown\"."
+        },
+        {
+          "id": "pausa",
+          "nombre": "Take a break without cutting the stream",
+          "quien": [
+            "operador",
+            "moderador"
+          ],
+          "pantalla": "Go live",
+          "que": "The moderator says when it resumes. When the break starts in the agenda, the programme scene goes on by itself or, if you did not create it, the card with the time you resume. Close the microphones: neither covers the sound. Streaming and recording go on. When the next talk starts, the earlier picture comes back.",
+          "toca": "\"Start the break\". For another text, \"Live\" and \"Put the card on\".",
+          "resultado": "People watching from afar know it is a break and when it ends.",
+          "comprueba": "The phone shows when you resume and the room is not heard. The page shows the time of the next talk."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Check it is still going out",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "At each change of talk, look at the destinations and at the phone with headphones on. One person only watches the YouTube chat and passes questions to the moderator.",
+          "toca": "The \"Live\" button, which shows each destination.",
+          "resultado": "A problem is seen before the audience reports it.",
+          "comprueba": "The button is red, not yellow, and each destination says \"live\"."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "When something goes wrong",
+      "pasos": [
+        {
+          "id": "atraso",
+          "nombre": "Everything is running late",
+          "quien": [
+            "moderador",
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Work",
+          "cuando": "The agenda says \"min late\" at the top and the times ahead turn yellow.",
+          "que": "See what the breaks absorb. If that is not enough, take minutes from the questions of the talks ahead, never from the talk itself, and tell those speakers. Dropping a talk is the last resort, and the producer decides.",
+          "toca": "\"Recover from questions\". To drop a talk, \"Not happening\" on its card.",
+          "resultado": "The day ends on time or with a known delay.",
+          "comprueba": "The last talk of the day is back at its time, with no crossed-out time next to it."
+        },
+        {
+          "id": "laminas_tarde",
+          "nombre": "Slides arrive five minutes before",
+          "quien": [
+            "operador",
+            "orador"
+          ],
+          "pantalla": "Prepare",
+          "cuando": "A speaker turns up with a new file just before going on.",
+          "que": "Ask for a PDF. Add it, go through every slide once in the preview and only then use it. If the PDF does not open, the speaker starts without slides and they are added when ready.",
+          "toca": "\"Presentations and documents\" and, on the speaker card, \"Tested\".",
+          "resultado": "The speaker goes on with the right version.",
+          "comprueba": "The first slide has the title the speaker says, and the total matches."
+        },
+        {
+          "id": "orador_falta",
+          "nombre": "A speaker does not show up",
+          "quien": [
+            "moderador",
+            "productor"
+          ],
+          "pantalla": "Prepare",
+          "cuando": "Ten minutes to go and they are not answering.",
+          "que": "Bring forward someone who is in the room and tested, or open questions on the previous talk. Tell the audience what changed.",
+          "toca": "The agenda arrows to change the order, or \"Not happening\".",
+          "resultado": "The programme goes on without a gap.",
+          "comprueba": "The page shows the new order, and the dropped talk is crossed out."
+        },
+        {
+          "id": "distancia_corte",
+          "nombre": "A remote speaker drops",
+          "quien": [
+            "operador",
+            "moderador",
+            "orador_distancia"
+          ],
+          "pantalla": "Work",
+          "cuando": "The picture freezes or the sound breaks up.",
+          "que": "Go back to the moderator scene; they explain and take a question. The speaker joins again with the same link. If they are not back in two minutes, they go on by phone over their slides.",
+          "toca": "The moderator scene; then \"Admit\".",
+          "resultado": "The audience is not left with a frozen picture.",
+          "comprueba": "The speaker is seen and heard again before going back on."
+        },
+        {
+          "id": "toque_error",
+          "nombre": "The wrong talk was started",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "The name on screen or the clock belong to another talk.",
+          "que": "Undo it right away. Nothing you loaded is lost.",
+          "toca": "\"Clicked by mistake\".",
+          "resultado": "The agenda is as it was.",
+          "comprueba": "The main button offers the right talk again and the name on screen changes."
+        },
+        {
+          "id": "sala_llena",
+          "nombre": "The room is full",
+          "quien": [
+            "recepcion",
+            "productor",
+            "moderador"
+          ],
+          "pantalla": "Welcome",
+          "cuando": "The number inside reaches the capacity of the room and people keep arriving.",
+          "que": "Let nobody else in: it is a safety matter. Offer another room with a screen, or the page on their phone. Questions can still be sent from there.",
+          "toca": "In \"Promote\", turn off \"Let people sign up on the page\".",
+          "resultado": "Nobody misses it and the room stays safe.",
+          "comprueba": "The page no longer offers registration and the stream plays on the phone of someone left outside."
+        },
+        {
+          "id": "sin_sonido",
+          "nombre": "The speaker cannot be heard",
+          "quien": [
+            "operador",
+            "moderador"
+          ],
+          "pantalla": "Speakers",
+          "cuando": "The microphone meter is still while the speaker talks.",
+          "que": "Hand over the moderator's microphone first and look for the cause later. The speaker repeats the last idea: the recording lost it too.",
+          "toca": "Their microphone channel under \"Sound\".",
+          "resultado": "Sound is back in under a minute.",
+          "comprueba": "The meter moves and it is heard on the phone."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "The stream drops",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "cuando": "The \"Live\" button turns yellow and says \"Reconnecting\", or people report they cannot see it.",
+          "que": "Do not stop it: the program reconnects by itself and recording goes on in the computer. The talk carries on for the room. Check the cable. After a few minutes, use the phone internet and post a notice on the page and on social media.",
+          "toca": "Nothing at first. If you need to explain, the \"Technical difficulties\" card in \"Go live\".",
+          "resultado": "The stream returns to the same link and nothing is lost from the recording.",
+          "comprueba": "The button turns red again and the phone shows the picture."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Closing",
+      "pasos": [
+        {
+          "id": "despedida",
+          "nombre": "Close the day",
+          "quien": [
+            "moderador",
+            "productor"
+          ],
+          "pantalla": "Work",
+          "que": "Thank speakers, interpreter and sponsors. Say what time it resumes tomorrow, where the videos will be and how to leave feedback.",
+          "toca": "\"End the talk\" on the closing.",
+          "resultado": "The audience knows what comes next.",
+          "comprueba": "The agenda already shows the first talk of the next day, or that there are none left."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "Sign off and end the day's stream",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "Put up the closing card, wait about 15 seconds for the delay and only then end it. Stop recording last. The next day uses the other stream: one that has ended cannot be reopened.",
+          "toca": "\"Go live\", \"Put the card on\" and then \"End\". Finally, \"Stop recording\".",
+          "resultado": "The day's stream is closed and the recording is saved.",
+          "comprueba": "The button says \"Go live\" again and the phone shows that the stream ended."
+        },
+        {
+          "id": "copia",
+          "nombre": "Copy the recording",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Copy the day's recording to another disk before shutting down. If there is a second day, check there is room.",
+          "toca": "The recordings folder, in \"Recording and streaming\".",
+          "resultado": "Two copies in two places.",
+          "comprueba": "The copy opens and is as long as the original."
+        },
+        {
+          "id": "dia_siguiente",
+          "nombre": "Get the next day ready",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Go live",
+          "que": "If the congress continues, once the recording is copied: choose tomorrow's stream and untick today's, see which of tomorrow's speakers are untested and ask tonight for the missing slides.",
+          "toca": "\"Go live\" for the destination and \"Speakers\" for the list.",
+          "resultado": "Tomorrow you open the program and start.",
+          "comprueba": "Only tomorrow's stream is ticked in the list of destinations."
         }
       ]
     },
     {
       "id": "despues",
-      "nombre": "After",
+      "nombre": "Days after",
       "pasos": [
         {
-          "id": "cerrar",
-          "nombre": "Finish",
+          "id": "transmision_revisar",
+          "nombre": "Review what was published",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Go live",
+          "que": "Open each day's video: check who can watch, whether there is a notice about music played in the breaks and whether the start and end are right. Trim the wait in YouTube Studio.",
+          "toca": "The stream link, in the browser. Music notices show in YouTube Studio.",
+          "resultado": "Each day's video is published as it should be, or taken down.",
+          "comprueba": "The link opens from another account, or does not open if it was meant to be private."
+        },
+        {
+          "id": "cortes",
+          "nombre": "Separate the video of each talk",
           "quien": [
             "operador"
           ],
           "pantalla": "Finish",
-          "que": "Show the closing screen, then stop streaming and recording.",
-          "resultado": "The complete recording."
+          "que": "The program already knows where each one started and ended. Separate them, open each file and listen to the first and last seconds. The full recording is not touched.",
+          "toca": "\"Separate all\".",
+          "resultado": "One file per talk, with its title and speaker, in the \"Talks\" folder.",
+          "comprueba": "Each one says \"Ready\" and its file starts where the talk starts."
         },
         {
-          "id": "publicar",
-          "nombre": "Publish the material",
+          "id": "videos",
+          "nombre": "Publish each video",
+          "quien": [
+            "productor",
+            "operador"
+          ],
+          "pantalla": "Finish",
+          "que": "Mark permission on each talk: only those are uploaded, one at a time, with the title and the name of the speaker. It is best to upload them for people with the link only, watch them and only then make them public in YouTube Studio. Paste each link: the page shows it next to the talk.",
+          "toca": "\"Gave permission to publish the video\" on the talk. Then \"Upload to YouTube those with permission\" and the link field.",
+          "resultado": "Someone who wanted one talk finds it without searching eight hours of video.",
+          "comprueba": "On the page, \"Watch again\" shows each video and it opens."
+        },
+        {
+          "id": "material",
+          "nombre": "Publish the slides",
+          "quien": [
+            "productor",
+            "orador"
+          ],
+          "pantalla": "Prepare",
+          "que": "Publish only those with written permission. The others do not appear on the page or in the list of documents.",
+          "toca": "In the talk, \"Gave permission to publish them\"; anything else, in \"Presentations and documents\".",
+          "resultado": "The material sits next to its talk.",
+          "comprueba": "On a phone, those with permission download and no others are visible."
+        },
+        {
+          "id": "capitulos",
+          "nombre": "Mark the talks in the video of the day",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Finish",
+          "que": "Copy the chapters and paste them in the video description in YouTube Studio. They count from when recording started: if the video is the live stream and streaming started earlier, correct the difference.",
+          "toca": "\"Copy the chapters of the day\".",
+          "resultado": "Someone opening an eight-hour video jumps to the talk they wanted.",
+          "comprueba": "On YouTube, the video bar is split and each part has the name of its talk."
+        },
+        {
+          "id": "certificados",
+          "nombre": "Hand out the certificates",
           "quien": [
             "productor"
           ],
-          "pantalla": "Promote",
-          "que": "Put the presentations on the page and thank the audience and speakers.",
-          "resultado": "The material within everyone's reach.",
-          "falta": "Each talk's video separately on the page."
+          "pantalla": "Finish",
+          "que": "Type who signs and make them: one per person who came in, and one with all of them to print. For speakers it says they gave a talk. Look at two before handing them out.",
+          "toca": "\"Who signs the certificates\", \"Make the certificates\" and \"Open the folder\".",
+          "resultado": "One PDF per person, ready to attach.",
+          "comprueba": "There are as many as people who came in, and each name is written as on the list.",
+          "falta": "Emailing them from the program: it needs the organiser's email account. Today they are attached by hand."
+        },
+        {
+          "id": "informe_auspicio",
+          "nombre": "Report to the sponsor",
+          "quien": [
+            "productor",
+            "auspiciante"
+          ],
+          "pantalla": "Finish",
+          "que": "Save the count of times and minutes, compare it with what was agreed and send it with two screenshots.",
+          "toca": "\"Save the count to send it\".",
+          "resultado": "Each sponsor gets a number, not an impression.",
+          "comprueba": "The file lists all of them, with times and duration."
+        },
+        {
+          "id": "balance",
+          "nombre": "Say thank you and set up the next one",
+          "quien": [
+            "productor",
+            "moderador"
+          ],
+          "pantalla": "Start",
+          "que": "Send each speaker the link to their video and the questions left unanswered. Note what ran late and why. The saved event is the base for next year.",
+          "toca": "\"Repeat the last webinar\", or click the saved event.",
+          "resultado": "Grateful speakers and a next event that does not start from scratch.",
+          "comprueba": "The event is in \"Your events\"."
         }
       ]
     }

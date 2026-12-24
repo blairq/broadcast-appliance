@@ -46,7 +46,7 @@ struct MandoDeAire {
     // --- El negro y la placa (emision::SeguridadAire) ---
     std::function<std::string(const std::string& salida, bool activar, int ms, const std::string& audio)> ftb;
     std::function<std::string(const std::string& salida, bool activar, const std::string& texto,
-                              const std::string& imagen, int ms)>
+                              const std::string& imagen, int ms, const std::string& audio)>
         placa;
     std::function<json(const std::string& salida)> estadoPlaca;
 

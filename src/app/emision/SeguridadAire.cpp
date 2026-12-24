@@ -25,9 +25,10 @@ std::string SeguridadAire::ftb(bool activar, int ms, const std::string& audio, c
 }
 
 std::string SeguridadAire::placa(bool activar, const std::string& texto, const std::string& imagen, int ms,
-                                 const std::string& salida) {
+                                 const std::string& salida, const std::string& audio) {
+    if (audio != "bajar" && audio != "mantener") return ba::i18n::traducir("emision", "audio: bajar o mantener");
     const TurnoMotor::Guarda turno(rt_.engine().turno());
-    if (!rt_.engine().placa(activar, texto, imagen, ms, salida)) return rt_.engine().lastError();
+    if (!rt_.engine().placa(activar, texto, imagen, ms, salida, audio == "bajar")) return rt_.engine().lastError();
     guardar();
     return {};
 }

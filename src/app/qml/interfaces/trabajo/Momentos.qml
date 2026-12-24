@@ -22,6 +22,7 @@ Bloque {
         visible: raiz.linea.escaleta.length === 0
         texto: qsTr("Todavía no hay guion. Pedíselo al asistente o armalo en «Preparar».")
     }
+    Item { visible: !raiz.tira && lista.count === 0; Layout.fillHeight: true } // el aviso, arriba
     ListView {
         id: lista
         visible: count > 0
@@ -46,7 +47,7 @@ Bloque {
             function ir() { if (primero && !ahora && raiz.linea.corriendo) raiz.linea.irA(primero.id) }
             width: raiz.tira ? Math.max(150, (lista.width - 8 * (lista.count - 1)) / Math.max(1, lista.count)) : lista.width
             height: raiz.tira ? lista.height : 58
-            radius: 14
+            radius: Theme.redondeo(14)
             color: ahora ? Theme.destacado : raton.containsMouse ? Theme.velo(0.08) : raiz.tira ? Theme.panel : "transparent"
             opacity: hecho ? 0.7 : 1
             activeFocusOnTab: true

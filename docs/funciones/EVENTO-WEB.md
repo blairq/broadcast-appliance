@@ -247,10 +247,19 @@ Oficio.pagina({
   `evento_web {"accion": "sitio", "info": {…}}`).
 - `Oficio` también trae `documentos`, `reloj` (cuenta regresiva), `alCalendario` (baja un `.ics`), `copiable` y
   `guardado`/`guardar` (lo que cada persona marca queda en su celular).
+- `Oficio.enElMinuto(e, {vivoSeg, videoSeg})` da el enlace de YouTube en el momento en que pasó algo: con el vivo del
+  programa cuenta desde que se salió al aire; con un video fijado a mano (la grabación subida), desde que se empezó a grabar.
+- `Oficio.compartir(e, texto)` es el botón de WhatsApp; en una página con clave no sale, para no repartirla.
+- Si pasan 25 s sin noticias de la sala, la página dice «Sin conexión» y de qué hora es lo que se ve. Sale sola, salvo que la
+  página traiga su propia caja `corte`. `BAEvento.llego()` da cuándo contestó la sala por última vez; `BAEvento.on` avisa solo si algo cambió.
 - Los `data-vivo` del sitio general (el reproductor, las preguntas, el estado) también andan.
   Con `data-al-tocar`, el reproductor pide el video recién cuando la persona lo toca.
 - Otra página de la misma carpeta se abre en `/evento/_/propio/<archivo>.html`, sola y sin marco. Las de quien
   opera van en `versiones/<id>/control/<pagina>/` y se abren en `/control/<pagina>/`, con su emparejamiento.
+
+Las imágenes que carga la persona (el logo de un auspiciante) entran con `subirImagenWeb(archivo, nombre)` y contesta
+`imagenWebLista({nombre, archivo, error})`. No se copian: se abren y se vuelven a escribir, así una foto no lleva dónde se
+sacó y un SVG queda como PNG. El archivo es `<nombre>-<huella>.<ext>` y reemplaza al anterior de ese nombre.
 
 ### Lo que no sale y lo que pide la clave
 
@@ -264,9 +273,63 @@ Oficio.pagina({
 - `con_clave`: claves de arriba del estado que solo ve quien entra con el enlace completo (`/#k=…`), el mismo del QR.
   La página las pide en `/api/v1/evento/reservado`; los documentos reservados tampoco se bajan sin la clave.
 
+Un documento que el evento tiene como público pero el oficio no (las láminas de un orador que no dio permiso) se
+nombra en `oficio.datos.sinPublicar: [id]`: sale de la lista y la sala no lo entrega. Esa clave no se publica.
+
+Si las reglas tienen `con_clave`, el servicio `web` de `Studio.enlaces.servicios` da el enlace con `#k=`; mientras la
+sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre.
+
 La página sabe cómo está con `e.conClave` y `e.abierta`. `[data-sin-clave]` se ve solo cuando falta la clave y
 `[data-clave-mal]` cuando la que vino no sirve. Con `<html data-todo-con-clave>`, sin la clave no se ve nada más.
 Si `reglas.json` no se puede leer, no se publica nada.
+
+### Un evento privado
+
+Un casamiento o una despedida en una versión cuya página es pública: `evento_web {"accion": "sitio", "privada": true}`.
+Con la clave va todo menos lo técnico (en qué estado está, el idioma, los colores), también lo que se agregue al estado más
+adelante, y la portada se rehace sin el nombre. La página trae sola el cartel de que falta el enlace completo, si no
+tiene uno propio (`data-sin-clave`). Solo en versiones con página propia. El subdominio de fábrica, que
+sale del nombre del evento, pasa a ser uno al azar; uno elegido a mano queda. Lo que no cubre: los archivos sueltos de `Web/`, como las fotos, para quien sepa su nombre; y el video en
+YouTube, que tiene su propia privacidad. En la vista previa: `?privada=1`.
+
+### Una sección sola
+
+`/evento/portada.html?solo=<id de la sección>` muestra solo esa sección, con un enlace a la página completa: sirve para
+abrirla aparte o para ponerla con un `<iframe>` en otro sitio (el club que muestra la llave en el suyo). Anda en
+cualquier página propia; `Oficio.enlaceSola(id)` da la dirección. En OurMatch, la llave trae ese enlace abajo.
+
+La llave de OurMatch se dibuja como dice `oficio.datos.arbol` (los colores, la forma, desde qué ronda, los escudos…), lo
+mismo que usa la escena. La forma «centro» necesita que entre entera: en un celular queda hacia la derecha.
+
+### Guardarla para subirla a un hosting
+
+La página la sirve esta máquina: con el programa cerrado no se ve. `webVm.exportarWeb(destino)` (o
+`evento_web {"accion": "exportar", "destino": …}`) la deja quieta en una carpeta que se sube tal cual a cualquier
+hosting, también en una subcarpeta, y que se abre con doble clic. Contesta `webExportada({carpeta, error, reservado,
+sinVideo, bytes, grandes})`.
+
+- **Sale lo mismo que ve cualquiera sin la clave** (se parte del estado ya recortado): los documentos públicos con su
+  tapa, las fotos que la página nombra y los enlaces a los videos. Lo que pide clave no sale de ninguna forma, y con
+  `reservado` se avisa. Una página privada, o una que pide la clave hasta para el nombre (OurMeet), no se exporta.
+- Si se estaba transmitiendo, queda como terminada. Un canal de YouTube o de Twitch no muestra este evento cuando
+  terminó, así que solo queda el enlace a su video; si no hay ninguno, `sinVideo`: hay que fijarlo antes
+  (`sitio {vivos: {youtube: …}}`).
+- `grandes`: los documentos de más de 25 MB, que varios hostings gratuitos no aceptan.
+- Volver a exportar reemplaza la carpeta anterior. Una carpeta con ese nombre que no salió de acá no se toca.
+
+Cómo está hecha: las direcciones pasan a relativas, y lo que la página le pide a la sala está en `datos.js`;
+`evento/_/estatico.js` se lo contesta sin red. Una página propia no tiene que hacer nada especial, salvo escribir las
+rutas enteras entre comillas («"/evento/" + archivo»), que es lo que se reemplaza. Código: `evento/ExportarWeb.cpp`;
+prueba: `test_exportar_web`.
+
+### Inscribirse desde la página
+
+Con `evento_web {"accion": "sitio", "inscripcion": true, "cupo": 120}` el estado trae `e.inscripcion`
+(`{abierta, cupo, quedan}`; `null` si está apagada o el evento terminó) y `ficha.inscripcion` arma el formulario: nombre
+y correo. Va a `POST /api/v1/evento/inscripcion`, y el programa anota a la persona en el padrón como público, sin ningún
+permiso. La lista no se publica nunca y la sala no dice si un correo ya estaba. El cupo cuenta todo el público del padrón;
+`0` es sin límite. Quien justo se anote mientras se completa entra igual en el padrón. Hay un tope de 60 por conexión
+cada 10 minutos. Los datos llegan cuando el programa está abierto: con la computadora apagada la página no se ve.
 
 ### Verla sin abrir el programa
 

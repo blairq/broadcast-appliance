@@ -7,7 +7,9 @@
 #include "emision/VentanillaMotor.hpp"
 #include "escenas/AjustesEscenas.hpp"
 #include "escenas/Conmutador.hpp"
+#include "graficos/GraficoSource.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "platform/Paths.hpp"
 #include "ui/ListaObjetos.hpp"
 #include "ui/ListModels.hpp"
 #include "ui/SalidasViewModel.hpp"
@@ -16,6 +18,7 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <filesystem>
 
 namespace ba::app {
 
@@ -33,7 +36,7 @@ escenas::Conmutador& conmutadorDe(escenas::Conmutadores& cs, const std::string& 
 /// dueño, con el turno: "" o el error.
 std::string armarRepeticionEn(AppRuntime& rt, escenas::Conmutadores& cs, const std::string& archivo,
                               const std::string& salida) {
-    static const std::string kEscena = "Repetición", kFuente = "Repetición (clip)";
+    static const std::string kEscena = EscenasViewModel::kEscenaRepeticion, kFuente = "Repetición (clip)";
     ApiMotor& e = rt.engine();
     const auto escenas = e.sceneNames();
     if (std::find(escenas.begin(), escenas.end(), kEscena) == escenas.end() && !rt.addScene(kEscena)) return rt.lastError();
@@ -217,6 +220,36 @@ QVariantList EscenasViewModel::escenasPorCarpeta() const {
 void EscenasViewModel::addScene(const QString& name) {
     pedir("escena_crear", [n = name.trimmed().toStdString()](AppRuntime& rt) {
         if (!rt.addScene(n)) return rt.lastError();
+        rt.save();
+        return std::string();
+    });
+}
+
+void EscenasViewModel::crearConGrafico(const QString& nombre, const QString& grafico) {
+    pedir("escena_con_grafico", [esc = nombre.trimmed().toStdString(), g = grafico.toStdString()](AppRuntime& rt) {
+        namespace fs = std::filesystem;
+        // Un proyecto de una versión anterior no tiene los gráficos nuevos de fábrica.
+        std::error_code ec;
+        const fs::path fabrica = ba::platform::bundleRoot() / "Graficos" / g;
+        if (fs::is_directory(fabrica, ec))
+            fs::copy(fabrica, rt.dataRoot() / "Graficos" / g,
+                     fs::copy_options::recursive | fs::copy_options::skip_existing, ec);
+        ApiMotor& e = rt.engine();
+        const auto escenas = e.sceneNames();
+        if (std::find(escenas.begin(), escenas.end(), esc) == escenas.end() && !rt.addScene(esc))
+            return rt.lastError();
+        const auto fuentes = e.sceneSources(esc);
+        for (const graficos::InstanciaInfo& i : graficos::instancias())
+            if (i.grafico == g && std::find(fuentes.begin(), fuentes.end(), i.nombre) != fuentes.end())
+                return std::string();
+        SourceSpec s;
+        s.id = graficos::kSourceId;
+        s.name = g; // las fuentes tienen nombre único
+        for (int i = 2; !e.sourceTypeId(s.name).empty(); ++i)
+            s.name = g + " " + std::to_string(i);
+        s.settingsJson = nlohmann::json{{"grafico", g}, {"ancho", 1920}, {"alto", 1080}}.dump();
+        s.rect = CanvasRect{0, 0, 1, 1};
+        if (!rt.addSource(esc, s)) return rt.lastError();
         rt.save();
         return std::string();
     });
@@ -412,6 +445,13 @@ void EscenasViewModel::repetirUi() {
     repetir({}, true, [this](const QString& archivo, const QString& e, bool) {
         if (archivo.isEmpty()) return emit notify(e, "error");
         emit notify(e.isEmpty() ? tr("Repetición armada: dale TAKE.") : e, e.isEmpty() ? "ok" : "error");
+    });
+}
+
+void EscenasViewModel::repetirAlAireUi() {
+    repetir({}, true, [this](const QString& archivo, const QString& e, bool armada) {
+        if (armada) return takeScene(escenaRepeticion());
+        emit notify(archivo.isEmpty() || !e.isEmpty() ? e : tr("La repetición no quedó lista."), "error");
     });
 }
 

@@ -81,6 +81,7 @@ int main() {
         CHECK(dice(r.publico, "¿Y mañana?") && dice(r.publico, "Balance secreto"), "la pregunta y los documentos, sí");
         CHECK(r.publico["pagina"] == "portada.html" && r.publico["barra"] == false, "una sola página, sin la franja");
         CHECK(r.publico["tema"] == "noche", "el tema del oficio");
+        CHECK(!reservaConClave(), "su enlace va sin clave");
     }
     // 3. La reunión: sin la clave no se sabe de qué se trata.
     {
@@ -90,6 +91,7 @@ int main() {
         CHECK(dice(r.reservado, "Cerrar la sucursal") && dice(r.reservado, "Balance secreto") && dice(r.reservado, "Marta"),
               "con la clave, todo");
         CHECK(r.publico["estado"] == "en_vivo", "el estado se ve");
+        CHECK(reservaConClave(), "su enlace va con la clave");
     }
     // 4. La asamblea: el quórum sí, los nombres de los consorcistas nunca.
     {
@@ -148,6 +150,59 @@ int main() {
         CHECK(l["fotos"].size() == 1 && !l.contains("dni"), "un archivo de otra carpeta no entra");
     }
 
+    // 10. Las láminas sin permiso del orador no salen, ni en la lista ni como archivo.
+    {
+        json est = {{"documentos", json::array({{{"id", "a1"}}, {{"id", "b2"}}})},
+                    {"oficio", {{"tipo", "agenda"}, {"datos", {{"charlas", json::array()}, {"sinPublicar", {"b2"}}}}}}};
+        json arch = {{"a1", "uno.pdf"}, {"b2", "dos.pdf"}};
+        sacarSinPermiso(est, arch);
+        CHECK(est["documentos"].size() == 1 && est["documentos"][0]["id"] == "a1", "afuera de la lista");
+        CHECK(!arch.contains("b2") && arch.contains("a1"), "y del disco");
+        CHECK(!est["oficio"]["datos"].contains("sinPublicar"), "ni se cuenta cuál es");
+        json sin = {{"oficio", nullptr}, {"documentos", json::array({{{"id", "a1"}}})}};
+        sacarSinPermiso(sin, arch);
+        CHECK(sin["documentos"].size() == 1, "sin oficio, igual");
+    }
+    // 12. Un evento privado: sin la clave no se sabe de quién es, y el archivo tampoco lo dice.
+    {
+        const fs::path dir = ev / "propia/iglesias", web = ev / "Priv/Web";
+        usar("iglesias");
+        std::ofstream(dir / "portada.html") << "<title>{{titulo}}</title><h1>{{titulo}}</h1><p>{{descripcion}}</p>";
+        json est = estadoDe();
+        est["info"] = {{"lugar", "Quinta de los Vecino"}};
+        est["dato_nuevo"] = "Marta";
+        const Recorte r = recortar(est, reglasPropias(), true);
+        for (const char* t : {"Marta", "Vecino", "Despidos", "Balance secreto", "Cerrar", "Y mañana"}) CHECK(!dice(r.publico, t), t);
+        CHECK(dice(r.reservado, "Marta") && dice(r.reservado, "Quinta") && !dice(r.reservado, "Tomás"), "con la clave, todo menos lo oculto");
+        CHECK(r.publico["privada"] == true && r.publico["estado"] == "en_vivo", "y se sabe que es privada");
+        CHECK(!recortar(est, reglasPropias()).publico.contains("privada"), "sin elegirlo, como siempre");
+        const auto portada = [&]() { std::ifstream f(web / "portada.html"); return std::string(std::istreambuf_iterator<char>(f), {}); };
+        generar(e, web, false);
+        CHECK(portada().find("Marta") != std::string::npos, "la pública lleva el nombre");
+        SitioWeb s = SitioWeb::leer(web, e);
+        s.privada = true;
+        s.guardar(web);
+        const ResultadoWeb g = generar(e, web, false);
+        CHECK(g.salteadas.empty() && portada().find("Marta") == std::string::npos, "la privada, no");
+        CHECK(SitioWeb::leer(web, e).privada, "y queda guardado");
+    }
+    // 11. La inscripción: abierta o completa, cuánto queda, y nada si no se prendió o ya terminó.
+    {
+        SitioWeb s;
+        ExtrasVivo y;
+        y.publico = 8;
+        const auto ins = [&](const char* est) { return estadoPublico(e, s, est, 0, 0, 0, 0, y)["inscripcion"]; };
+        CHECK(ins("proximo").is_null(), "de fábrica, no");
+        s.inscripcion = true;
+        CHECK(ins("proximo")["abierta"] == true && ins("proximo")["quedan"].is_null(), "sin cupo");
+        s.cupo = 10;
+        CHECK(ins("proximo")["quedan"] == 2, "quedan dos");
+        y.publico = 12;
+        CHECK(ins("proximo")["abierta"] == false && ins("proximo")["quedan"] == 0, "completa");
+        CHECK(ins("terminado").is_null(), "terminado, no");
+    }
+
+    ba::persist::cola().vaciar(); // en Windows no se borra lo que la cola todavía está escribiendo
     fs::remove_all(ev);
     std::printf(g_fallos ? "test_pagina_propia: %d fallos\n" : "test_pagina_propia: OK\n", g_fallos);
     return g_fallos ? 1 : 0;
