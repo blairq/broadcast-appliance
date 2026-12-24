@@ -13999,7 +13999,7 @@ Turn it on from the Log.</translation>
         <translation>Several matches and a league table</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+59"/>
         <source>%1 - %2 · %3</source>
         <comment>título del vivo</comment>
         <translation>%1 - %2 · %3</translation>
@@ -57002,37 +57002,36 @@ Oakfield</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1"/>
         <source>Terminar el partido</source>
         <translation>End the match</translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="+0"/>
         <source>¿Terminó %1?</source>
         <translation>Is %1 over?</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>La tanda no terminó: cargá cada penal a la derecha.</source>
-        <translation>The shootout isn&apos;t over: enter each penalty on the right.</translation>
+        <location line="+3"/>
+        <source>Falta terminar la tanda</source>
+        <translation>Finish the shootout</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>Cargá los puntos del set</source>
+        <translation>Enter the set&apos;s points</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Elegí cómo se define</source>
+        <translation>Choose how it is decided</translation>
+    </message>
+    <message>
+        <location line="-8"/>
         <source>¿Terminó el partido?</source>
         <translation>Is the match over?</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Este set va empatado: cargá los puntos antes de pasar al otro.</source>
-        <translation>This set is tied: enter the points before moving to the next one.</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Empataron y uno tiene que pasar: elegí a la derecha si van a tiempo extra o a penales.</source>
-        <translation>It&apos;s a tie and one team has to go through: choose extra time or penalties on the right.</translation>
-    </message>
-    <message>
-        <location line="+4"/>
+        <location line="+12"/>
         <source>Este vivo es de un solo partido: terminalo en «En vivo» y salí con uno nuevo para el que sigue.</source>
         <translation>This stream is for a single match: end it in &quot;Live&quot; and go live with a new one for the next.</translation>
     </message>
@@ -116134,7 +116133,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="-90"/>
         <location line="+105"/>
-        <location filename="../src/app/oficio/Torneo.cpp" line="+1084"/>
+        <location filename="../src/app/oficio/Torneo.cpp" line="+1093"/>
         <source>El día va así: 2026-10-25.</source>
         <translation>The date goes like this: 2026-10-25.</translation>
     </message>
@@ -117225,7 +117224,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>We&apos;re starting</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Torneo.cpp" line="-891"/>
+        <location filename="../src/app/oficio/Torneo.cpp" line="-898"/>
         <source>Libre</source>
         <translation>Bye</translation>
     </message>
@@ -117245,7 +117244,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>No. %1 in group %2</translation>
     </message>
     <message>
-        <location line="+395"/>
+        <location line="+402"/>
         <source>Hay horarios cambiados a mano. Para armarlo de nuevo hay que confirmar que se pierden.</source>
         <translation>Some times were changed by hand. To build it again, confirm that they will be lost.</translation>
     </message>
@@ -117475,7 +117474,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>That team is playing: end the match first.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+17"/>
         <source>Con ese cambio, el partido %1 lo habrían jugado otros equipos, y ya se jugó. Borrá primero el resultado de ese.</source>
         <translation>With that change, match %1 would have been played by other teams, and it&apos;s already been played. Delete its result first.</translation>
     </message>
@@ -117567,12 +117566,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+16"/>
-        <location line="+475"/>
+        <location line="+481"/>
         <source>Final</source>
         <translation>Final</translation>
     </message>
     <message>
-        <location line="-474"/>
+        <location line="-480"/>
         <source>Semifinales</source>
         <translation>Semi-finals</translation>
     </message>
@@ -117607,7 +117606,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Start</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+42"/>
+        <source>Se retiró</source>
+        <translation>Withdrew</translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <source>Campeón</source>
         <translation>Champion</translation>
     </message>
@@ -117617,7 +117621,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 withdrew</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+44"/>
         <source>Posiciones</source>
         <translation>Standings</translation>
     </message>
@@ -117687,8 +117691,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>S5</translation>
     </message>
     <message>
-        <location line="-352"/>
-        <location line="+385"/>
+        <location line="-353"/>
+        <location line="+386"/>
         <source>Tercer puesto</source>
         <translation>Third place</translation>
     </message>
