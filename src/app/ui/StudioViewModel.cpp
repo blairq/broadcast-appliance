@@ -855,7 +855,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     asamblea_->escribirDecisiones();
     oficio_->ponerExterno("expedientes", [this]() {
         nlohmann::json v = asamblea_->expedientesPublico();
-        v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString());
+        v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString(), uiValor("equipo.tema.colores").toString().toStdString());
         return v;
     });
     // La página cuenta la sesión en el momento (sin cambios en lo que se ve, no se reenvía).

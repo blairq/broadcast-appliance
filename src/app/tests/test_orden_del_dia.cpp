@@ -123,7 +123,13 @@ int main(int argc, char** argv) {
     CHECK(q[1]["resultado"] == "" && q[2]["estado"] == "pendiente" && q[3]["estado"] == "pendiente" && q[3]["resultado"] == "",
           "ni el resultado escrito a mano ni lo decidido sobre otro punto");
     CHECK(q.dump().find("reservado\":") == std::string::npos && !q[2].contains("publico_ms"), "tampoco que hubo algo reservado");
+    CHECK(od.editar(0, {{"titulo", "Sobre tablas"}}).empty() && od.publicos(false).dump().find("Sobre tablas") == std::string::npos &&
+              od.anexoActa(json::array()).find("Sobre tablas") == std::string::npos && od.sinReservados().dump().find("Sobre tablas") == std::string::npos,
+          "un tema agregado en reserva no se dice en ningún lado");
     od.reservar(false);
+    CHECK(od.publicos(false)[2]["estado"] == "pendiente" && od.actualPublico().empty() && od.publicos(false).size() == 4,
+          "al volver a pública, el que empezó en reserva sigue reservado");
+    od.punto(3, "en_tratamiento", "");
     q = od.publicos(false);
     CHECK(q[2]["estado"] == "en_tratamiento" && q[2].value("inicio_ms", 0LL) >= od.puntos()[2].value("inicio_ms", 0LL) && q[2].value("inicio_ms", 0LL) > 0,
           "al volver a ser pública, el que se sigue tratando se ve, desde ese momento");
@@ -139,7 +145,17 @@ int main(int argc, char** argv) {
     od.resultados({{2, "Aprobado"}});
     CHECK(od.publicos(true)[1]["estado"] == "votado" && od.publicos(true)[1]["resultado"] == "Aprobado" && od.publicos(true)[1]["inicio_ms"] == 0,
           "lo votado en público sí, sin el momento del video");
-    CHECK(od.editar(4, {{"reservado", false}}).empty() && od.publicos(true)[3]["resultado"] == "Por acuerdo", "la Secretaría puede decidir que se diga");
+    CHECK(od.editar(4, {{"reservado", false}}).empty() && od.publicos(true)[3]["resultado"] == "", "con editar no alcanza para decirlo");
+    CHECK(od.revelar(4).empty() && od.publicos(true)[3]["resultado"] == "Por acuerdo", "la Secretaría puede decidir que se diga");
+    CHECK(od.revelar(5).empty() && od.publicos(true).dump().find("Sobre tablas") != std::string::npos, "también el tema agregado");
+    // Tratado entero en reserva, y se vuelve antes de pasar al siguiente.
+    od.cargar("1. Primero\n2. Legajo\n3. Tercero", &n);
+    od.reservar(true);
+    od.punto(2, "en_tratamiento", "");
+    od.reservar(false);
+    od.siguiente();
+    CHECK(od.publicos(true)[1]["estado"] == "sin_decir" && od.anexoActa(json::array()).find("Legajo | en sesión reservada |") != std::string::npos,
+          "no queda como tratado, ni con su hora");
     od.volverAlComienzo();
     CHECK(!od.puntos()[1].contains("reservado"), "la que sigue empieza limpia");
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);

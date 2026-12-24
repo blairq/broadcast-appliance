@@ -181,14 +181,12 @@ class AsambleaViewModel : public QObject {
     /// última votación oficial. `ctx` ya trae lo de la sala.
     void completarVinculos(QJsonObject& ctx) const;
     // La sesión por el asistente (herramientas sesion_*): lo mismo que la mesa. "" o por qué no.
-    nlohmann::json sesionEstado() const;
     nlohmann::json quorumEstado() const;
     /// Lo que la sesión manda a los gráficos de las escenas (asamblea/Tablero).
-    nlohmann::json rotulos(const std::string& tema) const;
+    nlohmann::json rotulos(const std::string& tema, const std::string& colores = {}) const;
     std::string sesionAccion(const nlohmann::json& a);
     std::string sesionVotacion(const nlohmann::json& a, nlohmann::json& queda);
     /// Con la sesión levantada, empieza otra: otro orden del día no lleva las votaciones de la anterior.
-    void otraSesionSiTermino();
     bool decisionesPublicadas() const;
     /// Publica lo decidido en esta sesión para que se encuentre en la página también cuando haya
     /// otras, o lo retira. "" o por qué no.
@@ -196,6 +194,8 @@ class AsambleaViewModel : public QObject {
     Q_INVOKABLE bool publicarDecisionesUi(bool si);
     /// Deja en la página del evento abierto lo decidido en las sesiones anteriores (decisiones.json).
     void escribirDecisiones();
+    /// El acta de la sesión (Markdown): asistencia, desarrollo, puntos, votaciones y uso de la palabra.
+    std::string acta() const;
     /// Una vez por segundo (StudioViewModel::alSegundo): el tiempo del que tiene la palabra.
     void tic();
 
@@ -214,8 +214,12 @@ class AsambleaViewModel : public QObject {
     void taparSalidas(bool tapar, const std::string& texto);
     /// Frena todo lo que guarda la sesión (grabaciones, repetición, señal limpia, transcripción) o
     /// vuelve a prender lo que frenó.
-    void reservarSesion(bool reservar);
-    bool algoSinTapar() const;
+    /// Frena o deja seguir lo que guarda lo que se dice. Sin `todo` (el cuarto intermedio), solo lo que no
+    /// lleva la placa: la transcripción, cada cámara aparte y la señal limpia.
+    /// Lo que se frenó no vuelve a grabarse solo.
+    void olvidarFrenadas();
+    void frenarGuardado(bool frenar, bool todo);
+    bool algoSinTapar(bool reservada) const;
     std::int64_t sesionAbrioMs() const;
     /// La sesión abierta, como quedó, con el nombre y el día (Decisiones).
     void guardarDecisiones();
