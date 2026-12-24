@@ -28,7 +28,7 @@ BloqueCartelera {
                 id: p
                 required property var modelData
                 height: 40; letra: 14
-                text: modelData.nombre + (modelData.serie ? " · " + modelData.serie : "")
+                text: modelData.serie ? qsTr("%1 (%2)").arg(modelData.nombre).arg(modelData.serie) : modelData.nombre
                 active: modelData.id === raiz.puesto
                 onClicked: raiz.ventana.puesto = modelData.id
                 TapHandler { acceptedButtons: Qt.RightButton; onTapped: hoja.abrir(p.modelData) }
@@ -61,16 +61,18 @@ BloqueCartelera {
             }
         }
     }
-    RowLayout {
+    Flow {
         visible: raiz.puestos.length > 0
+        Layout.fillWidth: true
         spacing: 6
-        GlassButton { Layout.fillWidth: true; text: qsTr("Otra vez"); enabled: !!raiz.turno; onClicked: raiz.hacer("turno_repetir") }
-        GlassButton { Layout.fillWidth: true; text: qsTr("Uno atrás"); enabled: !!raiz.turno; onClicked: raiz.hacer("turno_anterior") }
+        GlassButton { text: qsTr("Llamar otra vez"); enabled: !!raiz.turno; onClicked: raiz.hacer("turno_repetir") }
+        GlassButton { text: qsTr("Volver uno atrás"); enabled: !!raiz.turno; onClicked: raiz.hacer("turno_anterior") }
         GlassButton { text: "⋯"; Accessible.name: qsTr("Más de los turnos"); onClicked: mas.popup() }
         Menu {
             id: mas
             MenuItem { text: qsTr("Llamar un número…"); onTriggered: numero.open() }
-            MenuItem { text: qsTr("Empezar de nuevo desde 1"); onTriggered: raiz.hacer("turnos_reiniciar") }
+            MenuItem { text: qsTr("Empezar de nuevo desde 1"); onTriggered: reiniciar.open() }
+            MenuItem { text: qsTr("Los números del rollo…"); onTriggered: rollo.abrir() }
             MenuItem { text: qsTr("Cambiar este lugar…"); enabled: raiz.puesto !== ""; onTriggered: hoja.abrir(raiz.puestos.find(p => p.id === raiz.puesto) || null) }
         }
     }
@@ -82,7 +84,24 @@ BloqueCartelera {
         aceptar: qsTr("Llamar")
         onOpened: cual.enfocar()
         hace: () => raiz.hacer("turno_poner", Object.assign({ numero: cual.text }, raiz.puesto !== "" ? { puesto: raiz.puesto } : {}))
-        CampoCartelera { id: cual; nombre: qsTr("Número"); placeholderText: "A 45"; ayuda: qsTr("Número o letra y número. En una pantalla que ve todo el mundo no van nombres."); onAceptado: numero.probar() }
+        CampoCartelera { id: cual; nombre: qsTr("Número"); placeholderText: "A 45"; ayuda: qsTr("Número o letra y número. En una pantalla que ve todo el mundo no van nombres. Si es uno que ya había pasado, después sigue la cola donde estaba."); onAceptado: numero.probar() }
+    }
+    HojaCartelera {
+        id: reiniciar
+        titulo: qsTr("¿Empezar de nuevo desde 1?")
+        aceptar: qsTr("Empezar de nuevo")
+        hace: () => raiz.hacer("turnos_reiniciar")
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font { family: Theme.font; pixelSize: 15 }
+               text: qsTr("El próximo que llames va a ser el primero, en todos los lugares. Los que tienen un número y esperan pierden su turno. No se puede deshacer.") }
+    }
+    HojaCartelera {
+        id: rollo
+        function abrir() { hastaNoventa.checked = raiz.v.privado.ajustes.turnosHasta === 99; open() }
+        titulo: qsTr("Los números del rollo")
+        hace: () => raiz.hacer("ajustes", { turnosHasta: hastaNoventa.checked ? 99 : 999 })
+        CheckBox { id: hastaNoventa; text: qsTr("Es de dos cifras: después del 99 viene el 00"); font { family: Theme.font; pixelSize: 15 } }
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+               text: qsTr("Sin marcar, cuenta hasta 999. Cada día empieza de nuevo solo, a la hora en que empieza el día del local.") }
     }
     HojaCartelera {
         id: hoja

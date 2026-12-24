@@ -3,16 +3,15 @@
 (() => {
   "use strict";
   const C = window.Cartelera;
-  const PREGUNTA_MS = 2000, TELES_MS = 10000, DESHACER_MS = 8000;
+  const PREGUNTA_MS = 2000, DESHACER_MS = 8000;
   const vista = $("vista"), hoja = $("hoja");
-  const llenar = (s, ...v) => BAi18n.llenar(s, ...v);
+  // El signo no se separa del número al final de un renglón: «$ 3.200».
+  const llenar = (s, ...v) => BAi18n.llenar(s, ...v).replace(/\$ (?=\d)/g, "$\u00a0");
   const guardado = (k) => { try { return localStorage.getItem("mostrador-" + k) || ""; } catch (_) { return ""; } };
   const guardar = (k, v) => { try { localStorage.setItem("mostrador-" + k, v); } catch (_) { /* privado */ } };
 
   let datos = null;                  // la vista de la cartelera, con lo privado
   let lugar = { huso: "", ahora: 0 }; // lo del evento: el huso y la diferencia con el reloj del local
-  let vivas = null;                  // las teles que contestan, por nombre (null = no se sabe)
-  const vistas = {};                 // cuándo contestó cada una por última vez desde que está abierto
   let solapa = guardado("solapa") || "precios", puesto = guardado("puesto"), busca = "", firma = "";
   const ahora = () => Date.now() + lugar.ahora;
 
@@ -29,9 +28,10 @@
     try {
       const r = await BA.control.llamar("oficio", { accion, datos: args || {} });
       if (r && r.error) return r.error;
-      if (hecho) avisar(hecho);
       if (navigator.vibrate) navigator.vibrate(20);
       poner(await BA.control.llamar("oficio", { accion: "ver" }));
+      const texto = typeof hecho === "function" ? hecho() : hecho;
+      if (texto) avisar(texto, !accion.startsWith("turno"));
       return "";
     } catch (e) { return e.message; }
   }
@@ -39,17 +39,20 @@
   const tocar = async (accion, args, hecho) => { const e = await hacer(accion, args, hecho); if (e) BA.control.avisar(e, true); };
 
   let reloj = 0;
-  function avisar(texto) {
+  function avisar(texto, seDeshace) {
     const h = $("hecho");
     h.firstElementChild.textContent = texto;
+    h.lastElementChild.hidden = !seDeshace;
     h.hidden = false;
     clearTimeout(reloj);
     reloj = setTimeout(() => { h.hidden = true; }, DESHACER_MS);
   }
   $("hecho").lastElementChild.addEventListener("click", () => {
     $("hecho").hidden = true;
-    tocar("deshacer").then(() => BA.control.avisar(t("Quedó como estaba")));
+    tocar("volver").then(() => BA.control.avisar(t("Quedó como estaba")));
   });
+  /// Lo último que se cambió, con su nombre: sigue ahí cuando el cartel de arriba ya se fue. Los turnos no entran.
+  const deshacer = () => (datos.privado.volver ? [boton(llenar(t("Deshacer: %1"), datos.privado.volver), () => tocar("volver").then(() => BA.control.avisar(t("Quedó como estaba"))), "mas")] : []);
 
   async function delLugar() {
     try {
@@ -62,18 +65,6 @@
     } catch (_) { /* sin página del evento: quedan los colores de fábrica */ }
     setTimeout(delLugar, 30000);
   }
-  async function teles() {
-    if (BA.control.puede("superficie_listar") && document.visibilityState === "visible") {
-      try {
-        const r = await BA.control.llamar("superficie_listar", {});
-        vivas = {};
-        for (const s of r.superficies || []) { vivas[s.que] = true; vistas[s.que] = ahora(); }
-      } catch (_) { vivas = null; }
-      pintar();
-    }
-    setTimeout(teles, TELES_MS);
-  }
-
   // --- Piezas ----------------------------------------------------------------------------------
   const boton = (texto, alTocar, clase) => {
     const b = el("button", clase || "", texto);
@@ -126,6 +117,7 @@
     const f = new Date(ahora() + minutos * 60000), op = lugar.huso ? { timeZone: lugar.huso } : {};
     return { dia: f.toLocaleDateString("en-CA", op), hora: f.toLocaleTimeString("en-GB", { ...op, hour: "2-digit", minute: "2-digit" }) };
   }
+  const horaDe = (ms) => new Date(ms).toLocaleTimeString("en-GB", { ...(lugar.huso ? { timeZone: lugar.huso } : {}), hour: "2-digit", minute: "2-digit" });
   /// «19:30» si es hoy; si no, con el día.
   function cuando(ms) {
     const op = lugar.huso ? { timeZone: lugar.huso } : {}, dia = (x) => new Date(x).toLocaleDateString("en-CA", op);
@@ -133,8 +125,32 @@
   }
 
   // --- Precios ----------------------------------------------------------------------------------
+  const delProducto = (id) => { for (const l of datos.listas) for (const i of l.items) if (i.id === id) return i; return null; };
+  const laDuda = (id) => (datos.privado.dudas || []).find((d) => d.id === id);
+  /// Qué quedó: el antes y el después. Si el precio salta demasiado no cambió nada: espera el sí (`dudas`).
+  const comoQuedo = (i) => {
+    const x = delProducto(i.id);
+    if (!x || laDuda(i.id)) return "";
+    return x.precio === i.precio ? llenar(t("%1: guardado"), x.nombre) : i.precio ? llenar(t("%1: estaba a %2, ahora está a %3"), x.nombre, i.precio, x.precio) : llenar(t("%1: ahora está a %2"), x.nombre, x.precio);
+  };
+  function duda(d) {
+    const c = el("div", "duda"), f = el("div", "fila");
+    c.setAttribute("role", "alert");
+    f.append(boton(t("Sí, cambiarlo"), () => tocar("duda_si", { id: d.id }, () => llenar(t("%1: ahora está a %2"), d.nombre, d.ahora))), boton(llenar(t("No, dejar %1"), d.antes), () => tocar("duda_no", { id: d.id })));
+    c.append(el("p", "", llenar(d.de === "planilla" ? t("En la planilla, «%1» pasó de %2 a %3. ¿Está bien?") : t("«%1» pasa de %2 a %3. ¿Está bien?"), d.nombre, d.antes, d.ahora)), f);
+    return c;
+  }
+  /// Un precio se escribe con el teclado de números; «2x1» o «consultar», con el otro.
+  function campoPrecio(texto, attrs) {
+    const c = campo(texto, { inputmode: "decimal", autocomplete: "off", enterkeyhint: "done", ...attrs });
+    const b = boton(t("Escribir con letras"), () => { const n = c.campo.inputMode === "decimal"; c.campo.inputMode = n ? "text" : "decimal"; b.textContent = n ? t("Solo números") : t("Escribir con letras"); c.campo.blur(); c.campo.focus(); }, "teclado");
+    const caja = el("div");
+    caja.append(c, b);
+    caja.campo = c.campo;
+    return caja;
+  }
   function hojaProducto(i) {
-    const p = campo(t("Precio nuevo"), { value: "", placeholder: i.precio || "", inputmode: "decimal", enterkeyhint: "done", autocomplete: "off" });
+    const p = campoPrecio(t("Precio nuevo"), { value: "", placeholder: i.precio || "" });
     p.campo.classList.add("grande");
     const despues = tilde(t("Que cambie más tarde")), m = dentroDe(24 * 60);
     const dia = campo(t("Día"), { type: "date", value: m.dia }), hora = campo(t("Hora"), { type: "time", value: "08:00" });
@@ -144,27 +160,28 @@
     despues.campo.addEventListener("change", () => { cual.hidden = !despues.campo.checked; });
     const no = C.agotado(i, ahora());
     const piezas = [p, despues, cual];
-    if (i.proximo) piezas.unshift(el("p", "", llenar(t("Pasa a %1: %2."), i.proximo.precio, cuando(i.proximo.desdeMs))));
+    if (i.proximo) piezas.unshift(el("p", "", llenar(t("Pasa a %1: %2."), i.proximo.precio, cuando(i.proximo.desdeMs))),
+      boton(t("Quitar el precio programado"), async () => { hoja.close(); await tocar("precio_cancelar", { id: i.id }, llenar(t("%1 queda a %2"), i.nombre, i.precio)); }, "mas"));
     const rapido = el("div", "opciones");
     rapido.append(
-      boton(no ? t("Ya hay de nuevo") : t("Se terminó por hoy"), async () => { hoja.close(); await tocar("agotado", { id: i.id, agotado: !no }, llenar(no ? t("%1 vuelve a estar") : t("%1 figura agotado hasta mañana"), i.nombre)); }),
+      boton(no ? t("Ya hay de nuevo") : t("Se terminó por hoy"), async () => { hoja.close(); await tocar("agotado", { id: i.id, agotado: !no }, llenar(no ? t("%1 vuelve a estar") : t("%1 figura agotado por hoy"), i.nombre)); }),
       boton(i.destacado ? t("Dejar de destacar") : t("Destacar"), async () => { hoja.close(); await tocar("item", { id: i.id, destacado: !i.destacado }, i.nombre); }),
       boton(t("Más cambios"), () => hojaEditar(i)));
     piezas.push(rapido);
-    abrir(i.nombre + (i.precio ? " · " + i.precio : ""), piezas, {
+    abrir(i.nombre + (i.precio ? ", " + i.precio : ""), piezas, {
       texto: t("Cambiar el precio"),
       hace: () => {
         const precio = p.campo.value.trim();
         const args = { id: i.id, precio };
         if (despues.campo.checked) Object.assign(args, { dia: dia.campo.value, hora: hora.campo.value });
-        return hacer("precio", args, despues.campo.checked ? llenar(t("%1 cambia de precio: %2"), i.nombre, dia.campo.value + " " + hora.campo.value) : llenar(t("%1: precio cambiado en todas las teles"), i.nombre));
+        return hacer("precio", args, despues.campo.checked ? llenar(t("%1 cambia de precio: %2"), i.nombre, dia.campo.value + " " + hora.campo.value) : () => comoQuedo(i));
       },
     });
     p.campo.focus();
   }
   function hojaEditar(i, lista) {
     const nombre = campo(t("Nombre"), { value: i ? i.nombre : "", autocomplete: "off" }), detalle = campo(t("Detalle"), { value: i ? i.detalle : "" });
-    const precio = campo(t("Precio"), { value: i ? i.precio : "", inputmode: "decimal" }), antes = campo(t("Precio de antes, tachado"), { value: i ? i.precioAntes : "", inputmode: "decimal" });
+    const precio = campoPrecio(t("Precio"), { value: i ? i.precio : "" }), antes = campo(t("Precio de antes, tachado"), { value: i ? i.precioAntes : "", inputmode: "decimal" });
     const piezas = [nombre, detalle, precio, antes];
     if (i) piezas.push(boton(t("Quitar de la lista"), async () => { hoja.close(); await tocar("quitar", { id: i.id }, llenar(t("Se quitó %1"), i.nombre)); }));
     abrir(i ? i.nombre : t("Producto nuevo"), piezas, {
@@ -173,23 +190,29 @@
         const args = { ...(i ? { id: i.id } : { lista: lista.id }), nombre: nombre.campo.value, detalle: detalle.campo.value, precioAntes: antes.campo.value };
         // Sin tocar el precio, uno programado sigue en pie.
         if (!i || precio.campo.value !== i.precio) args.precio = precio.campo.value;
-        return hacer("item", args, llenar(t("%1: guardado"), nombre.campo.value));
+        return hacer("item", args, i ? () => comoQuedo(i) : llenar(t("%1: guardado"), nombre.campo.value));
       },
     });
   }
   function hojaAjustar() {
     const pc = campo(t("¿Cuánto por ciento?"), { type: "number", step: "0.1", inputmode: "decimal", value: "5" });
     pc.campo.classList.add("grande");
-    const baja = tilde(t("Es una rebaja"));
+    const plata = tilde(t("La misma suma a todos, no un porcentaje")), baja = tilde(t("Es una rebaja"));
+    plata.campo.addEventListener("change", () => { pc.firstChild.textContent = plata.campo.checked ? t("¿Cuánto a cada uno?") : t("¿Cuánto por ciento?"); });
+    const despues = tilde(t("Que cambien más tarde")), dia = campo(t("Día"), { type: "date", value: dentroDe(24 * 60).dia }), hora = campo(t("Hora"), { type: "time", value: "08:00" }), cual = el("div", "fila");
+    cual.append(dia, hora);
+    cual.hidden = true;
+    despues.campo.addEventListener("change", () => { cual.hidden = !despues.campo.checked; });
     const red = campo(t("Redondear a"), {}, "select");
     for (const [v, x] of [["", t("Como están ahora")], ["0", t("Sin redondear")], ["0.5", (0.5).toLocaleString(document.documentElement.lang || undefined, { minimumFractionDigits: 2 })], ["1", "1"], ["10", "10"], ["50", "50"], ["100", "100"]]) red.campo.append(Object.assign(el("option", "", x), { value: v }));
     const de = campo(t("En"), {}, "select");
     de.campo.append(Object.assign(el("option", "", t("Todas las listas")), { value: "" }));
     for (const l of datos.listas) de.campo.append(Object.assign(el("option", "", l.titulo), { value: l.id }));
-    abrir(t("Cambiar todos los precios"), [pc, baja, red, de], {
+    abrir(t("Cambiar todos los precios"), [pc, plata, baja, red, de, despues, cual], {
       texto: t("Ver cómo queda"),
       hace: async () => {
-        const args = { porcentaje: Math.abs(+pc.campo.value) * (baja.campo.checked ? -1 : 1), probar: true };
+        const n = Math.abs(+pc.campo.value) * (baja.campo.checked ? -1 : 1), args = { probar: true, ...(plata.campo.checked ? { monto: n } : { porcentaje: n }) };
+        if (despues.campo.checked) Object.assign(args, { dia: dia.campo.value, hora: hora.campo.value });
         if (red.campo.value !== "") args.redondeo = +red.campo.value;
         if (de.campo.value) args.listas = [de.campo.value];
         const e = await hacer("ajustar", args);
@@ -209,11 +232,18 @@
       c.append(r);
     }
     const piezas = [el("p", "", llenar(t("Todavía no cambió nada. Cambian %1 precios:"), String(p.cambios.length))), c];
+    if (p.pedido.dia) piezas.push(el("p", "", llenar(t("Cambian el %1 a las %2."), new Date(p.pedido.dia + "T12:00").toLocaleDateString(document.documentElement.lang, { weekday: "long", day: "numeric", month: "long" }), p.pedido.hora || "00:00")));
     if (p.sinCambiar.length) piezas.push(el("p", "", llenar(t("Quedan igual: %1."), p.sinCambiar.map((x) => x.nombre).join(", "))));
-    abrir(t("Así quedan"), piezas, { texto: t("Cambiarlos"), hace: () => hacer("ajustar_confirmar", {}, t("Precios cambiados en todas las teles")), cancela: () => tocar("ajustar_cancelar") });
+    abrir(t("Así quedan"), piezas, { texto: t("Cambiarlos"), hace: () => hacer("ajustar_confirmar", {}, p.pedido.dia ? t("Los precios quedaron programados") : t("Precios cambiados en todas las teles")), cancela: () => tocar("ajustar_cancelar") });
   }
   function precios() {
-    const f = [];
+    const f = (datos.privado.dudas || []).map(duda), pl = datos.privado.planilla;
+    if (pl && pl.porTomar) f.push(el("p", "", t("Hay una planilla conectada que todavía no cambió nada. El sí se da en la computadora, en «Precios».")));
+    else if (pl && pl.distintos.length) {
+      const d = el("details");
+      d.append(el("summary", "", llenar(t("Distintos de la planilla: %1"), String(pl.distintos.length))), el("p", "", pl.distintos.slice(0, 20).map((x) => x.nombre + ": " + llenar(t("acá %1, en la planilla %2"), x.aca || "—", x.planilla)).join(". ")));
+      f.push(d);
+    }
     const h = el("div", "herramientas"), b = el("input");
     b.type = "search";
     b.placeholder = t("Buscar un producto");
@@ -223,6 +253,7 @@
     b.addEventListener("input", () => { busca = b.value; pintar(); });
     h.append(b, boton(t("Todos %"), hojaAjustar));
     f.push(h);
+    if (!busca) f.push(...deshacer());
     if (datos.privado.prueba) f.push(boton(t("Hay un aumento sin confirmar. Verlo"), hojaConfirmar, "mas si"));
     const llano = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     let hay = 0;
@@ -326,64 +357,110 @@
       fila.append(x);
       s.append(fila);
     }
+    f.push(...deshacer());
     f.push(datos.privado.avisos.length ? s : el("p", "vacio", t("No hay avisos. Uno nuevo aparece en todas las teles en dos segundos.")));
     return f;
   }
 
   // --- Teles --------------------------------------------------------------------------------------------
-  const MUESTRA = () => ({ listas: t("Las listas de precios"), turnos: t("Los turnos"), avisos: t("Solo los avisos"), vivo: t("Un video en vivo") });
+  const MUESTRA = () => ({ listas: t("Las listas de precios"), turnos: t("Los turnos"), avisos: t("Solo los avisos"), vivo: t("Un video o un partido") });
   function hojaTele(p) {
     const que = campo(t("Qué se ve"), {}, "select"), v = campo(t("Enlace de YouTube"), { type: "url", inputmode: "url", value: p.vivo || "", placeholder: "https://…" });
     for (const [k, x] of Object.entries(MUESTRA())) que.campo.append(Object.assign(el("option", "", x), { value: k }));
     que.campo.value = p.muestra;
     const elegidas = el("div"), tildes = datos.listas.map((l) => { const x = tilde(l.titulo, !p.listas.length || p.listas.includes(l.id)); x.lista = l.id; return x; });
     elegidas.append(...tildes);
-    const ver = () => { v.hidden = que.campo.value !== "vivo"; elegidas.hidden = que.campo.value !== "listas"; };
+    const hasta = campo(t("¿Hasta qué hora? Después vuelven los precios"), { type: "time", value: p.vivoHastaMs > ahora() ? horaDe(p.vivoHastaMs) : "" });
+    const letra = campo(t("Letra"), {}, "select");
+    for (const [k, x] of [["grande", t("Grande")], ["mediana", t("Mediana: entran más")], ["columnas", t("Dos columnas: entran el doble")]]) letra.campo.append(Object.assign(el("option", "", x), { value: k }));
+    letra.campo.value = p.letra || "grande";
+    const ver = () => { v.hidden = hasta.hidden = que.campo.value !== "vivo"; elegidas.hidden = letra.hidden = que.campo.value !== "listas"; };
     que.campo.addEventListener("change", ver);
     ver();
-    abrir(p.nombre, [que, elegidas, v], {
+    const piezas = [que, elegidas, letra, v, hasta];
+    if (p.muestra === "turnos" || p.turno) piezas.push(boton(t("Probar el sonido"), () => tocar("sonido_probar", { id: p.id }, t("Tiene que sonar ahora en esa tele")), "mas"));
+    abrir(p.nombre, piezas, {
       texto: t("Cambiar esta tele"),
       hace: () => {
         const ids = tildes.filter((x) => x.campo.checked).map((x) => x.lista), args = { id: p.id, muestra: que.campo.value };
         if (args.muestra === "listas") {
           if (tildes.length && !ids.length) return t("Elegí al menos una lista.");
           args.listas = ids.length === tildes.length ? [] : ids;
+          args.letra = letra.campo.value;
         }
         if (args.muestra === "vivo") {
           if (!C.vivo(v.campo.value)) return t("Ese enlace no se puede mostrar. Sirve el de un video o un vivo de YouTube.");
           args.vivo = v.campo.value.trim();
+          // Una hora que hoy ya pasó es la de mañana: el partido termina de madrugada.
+          const h = hasta.campo.value;
+          Object.assign(args, { vivoDesdeDia: "", vivoDesdeHora: "", vivoHastaHora: h, vivoHastaDia: h ? dentroDe(h > dentroDe(0).hora ? 0 : 24 * 60).dia : "" });
         }
         return hacer("pantalla", args, llenar(t("%1: cambiada"), p.nombre));
       },
     });
   }
-  const como = (p) => (vivas === null ? "" : vivas[p.nombre] ? t("Anda") : vistas[p.nombre] ? llenar(t("No contesta. Última vez: %1"), cuando(vistas[p.nombre])) : t("No contesta"));
+  // Quién contesta lo lleva el programa y queda guardado: es lo mismo que se ve en la ventana.
+  const laTele = (p) => (datos.privado.teles || {})[p.id] || { estado: "falta", desde: [] };
+  const como = (p) => {
+    const e = laTele(p);
+    if (e.estado === "falta") return t("Falta ponerla");
+    if (e.estado === "caida") return llenar(t("No contesta. Última vez: %1"), cuando(e.vistaMs));
+    if (e.sonido === "sin sonido") return t("No suena: tocá OK en el control de la tele");
+    if (e.sonido === "sin voz") return t("Suena, pero no sabe hablar");
+    return e.copias > 1 ? llenar(t("Abierta en %1 aparatos"), String(e.copias)) : e.estado === "espera" ? t("Volviendo…") : t("Anda");
+  };
+  const mal = (p) => laTele(p).estado === "caida";
   function lasTeles() {
     if (!datos.pantallas.length) return [el("p", "vacio", t("Todavía no hay teles. Se agregan una vez en la computadora."))];
     const s = el("section", "lista");
     for (const p of datos.pantallas) {
-      const no = vivas !== null && !vivas[p.nombre], r = boton("", () => hojaTele(p), "renglon" + (no ? " falta" : "")), que = el("div", "que");
+      const largo = como(p) !== t("Anda"), r = boton("", () => hojaTele(p), "renglon" + (mal(p) || laTele(p).sonido === "sin sonido" ? " falta" : "")), que = el("div", "que");
       que.append(el("span", "", p.nombre), el("small", "", MUESTRA()[p.muestra]));
-      if (no) que.append(el("strong", "cuanto", como(p)));
+      if (largo) que.append(el("strong", "cuanto", como(p)));
       r.append(que);
-      if (!no) r.append(el("span", "cuanto", como(p)));
+      if (!largo) r.append(el("span", "cuanto", como(p)));
       s.append(r);
     }
     const f = [s];
-    if (vivas !== null && datos.pantallas.some((p) => !vivas[p.nombre]))
+    if (datos.pantallas.some(mal))
       f.push(el("p", "", t("Si una no contesta: fijate que esté prendida, que tenga la red del local y que esté abierta su página. Mientras tanto, sigue mostrando lo último que recibió.")));
+    f.push(...deshacer());
     return f;
   }
 
+  // --- Los otros locales (plugin «mis-locales») ------------------------------------------------------------
+  function malEn(l) {
+    if (!l.contesta) return l.vistoMs ? llenar(t("No contesta. Última vez: %1"), cuando(l.vistoMs)) : t("No contesta");
+    const x = l.local || {}, no = (x.teles || []).filter((p) => p.estado === "caida").map((p) => p.nombre);
+    return [no.length ? llenar(t("No contesta: %1"), no.join(", ")) : "", x.planilla && x.planilla.estado !== "bien" ? t("No lee la planilla") : "",
+      x.planilla && x.planilla.distintos ? llenar(t("Distintos de la planilla: %1"), String(x.planilla.distintos)) : "", x.dudas ? llenar(t("Precios que esperan un sí: %1"), String(x.dudas)) : ""].filter(Boolean).join(". ");
+  }
+  function losLocales() {
+    const s = el("section", "lista");
+    for (const l of [...datos.privado.locales].sort((a, b) => (malEn(b) ? 1 : 0) - (malEn(a) ? 1 : 0))) {
+      const m = malEn(l), r = el("div", "renglon" + (m ? " falta" : "")), que = el("div", "que"), teles = ((l.local || {}).teles || []);
+      que.append(el("span", "", l.nombre), el("small", "", llenar(t("Teles: %1"), String(teles.length))));
+      if (m) que.append(el("strong", "cuanto", m));
+      r.append(que);
+      if (!m) r.append(el("span", "cuanto", t("Todo bien")));
+      s.append(r);
+    }
+    return [s];
+  }
+
   // --- Dibujar -------------------------------------------------------------------------------------------
-  const SOLAPAS = [["precios", () => t("Precios"), precios], ["turnos", () => t("Turnos"), turnos], ["avisos", () => t("Avisos"), avisos], ["teles", () => t("Teles"), lasTeles]];
+  const SOLAPAS = [["precios", () => t("Precios"), precios], ["turnos", () => t("Turnos"), turnos], ["avisos", () => t("Avisos"), avisos], ["teles", () => t("Teles"), lasTeles], ["locales", () => t("Locales"), losLocales]];
+  const hayLocales = () => (datos.privado.locales || []).length > 0;
   function pintar(forzado) {
     if (!datos || !datos.privado) return;
-    const caidas = vivas === null ? [] : datos.pantallas.filter((p) => !vivas[p.nombre]).map((p) => p.nombre);
-    $("alerta").hidden = !caidas.length;
-    $("alerta").textContent = caidas.length ? llenar(t("No contesta: %1"), caidas.join(", ")) : "";
+    // Solo lo que andaba y dejó de andar: una tele que falta poner no es una alarma.
+    const caidas = datos.pantallas.filter(mal).map((p) => p.nombre), pl = datos.privado.planilla;
+    const dice = [caidas.length ? llenar(t("No contesta: %1"), caidas.join(", ")) : "", pl && pl.avisar ? llenar(t("%1: no se puede leer la planilla de precios desde: %2"), $("lugar").textContent, cuando(pl.desdeMs)) : ""].filter(Boolean).join(". ");
+    $("alerta").hidden = !dice;
+    if ($("alerta").textContent !== dice) $("alerta").textContent = dice;
+    if (solapa === "locales" && !hayLocales()) solapa = "precios";
     // Solo si cambió algo: rehacer la página en cada pregunta le saca el dedo a quien está tocando.
-    const f = JSON.stringify([solapa, busca, puesto, vivas, datos, Math.floor(ahora() / 60000)]);
+    const f = JSON.stringify([solapa, busca, puesto, datos, Math.floor(ahora() / 60000)]);
     if (f === firma && forzado !== true) return;
     firma = f;
     const escribia = document.activeElement && document.activeElement.id === "busca";
@@ -391,7 +468,7 @@
     const [, , arma] = SOLAPAS.find((s) => s[0] === solapa) || SOLAPAS[0];
     vista.replaceChildren(...arma());
     if (escribia && $("busca")) { $("busca").focus(); $("busca").setSelectionRange(donde, donde); }
-    $("solapas").replaceChildren(...SOLAPAS.map(([id, nombre]) => {
+    $("solapas").replaceChildren(...SOLAPAS.filter((x) => x[0] !== "locales" || hayLocales()).map(([id, nombre]) => {
       const b = boton(nombre(), () => { solapa = id; guardar("solapa", id); pintar(true); scrollTo(0, 0); });
       if (id === solapa) b.setAttribute("aria-current", "page");
       return b;
@@ -402,14 +479,13 @@
   BA.conexion.arrancar({
     alListo() {
       if (!BA.control.puede("oficio")) {
-        BA.conexion.mensaje(t("Este teléfono no puede cambiar la cartelera"), t("En la computadora, abrí Control y dale el permiso «oficio»."), false);
+        BA.conexion.mensaje(t("Este teléfono no puede cambiar la cartelera"), t("En la computadora, en «Puesta en marcha», tocá «Emparejar un teléfono», escaneá el código y aprobalo."), false);
         return;
       }
       if (empezo) return; // volvió la conexión: las preguntas siguen solas
       empezo = true;
       delLugar();
       preguntar();
-      teles();
     },
   });
 })();

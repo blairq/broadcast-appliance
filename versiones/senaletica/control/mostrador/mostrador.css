@@ -5,6 +5,9 @@ body[data-local="aeropuerto"] { --fondo: #ffffff; --texto: #17181a; --texto-suav
 body[data-local="clinica"] { --fondo: #ffffff; --texto: #0d2b2a; --texto-suave: #4d6665; --principal: #0f7a74; --sobre: #f1fdfc; --acento: #0d3b39; --acento-texto: #f1fdfc; --superficie: #eff7f6; --borde: #cfe5e3; color-scheme: light; }
 body[data-local="cafe"] { --fondo: #fdf8f1; --texto: #2d1b11; --texto-suave: #6b574a; --principal: #5a3a28; --sobre: #fff3e2; --acento: #e09a45; --acento-texto: #2d1b11; --superficie: #f6ecdf; --borde: #e6d5c1; color-scheme: light; }
 body[data-local="pantalla"] { --fondo: #111214; --texto: #f5f5f3; --texto-suave: #aeb0b4; --principal: #26282d; --sobre: #f5f5f3; --acento: #ffcb05; --acento-texto: #17181a; --superficie: #1b1d20; --borde: #383b41; color-scheme: dark; }
+/* Lo que anda mal, con el rojo de la ventana (Theme.live) para fondos claros y oscuros. */
+body { --mal: #cf2318; --sobre-mal: #ffffff; }
+body[data-local="pantalla"] { --mal: #ff3b30; --sobre-mal: #17181a; }
 body {
   --superficie-plana: var(--superficie); --superficie-hundida: var(--fondo); --texto-tenue: var(--texto-suave);
   --relieve: none; --relieve-alto: 0 8px 30px rgba(0, 0, 0, .25); --hundido: inset 0 0 0 2px var(--borde); --hundido-suave: inset 0 0 0 1px var(--borde);
@@ -32,12 +35,12 @@ label.tilde input { width: 26px; height: 26px; min-height: 0; margin: 0; accent-
 .arriba { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: var(--principal); color: var(--sobre); }
 .arriba h1 { flex: 1; min-width: 0; font-size: 21px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .arriba ba-chip { color: var(--texto); }
-.alerta { margin: 0; padding: 12px 16px; background: #a81e14; color: #fff; font-weight: 700; }
+.alerta { margin: 0; padding: 12px 16px; background: var(--mal); color: var(--sobre-mal); font-weight: 700; }
 main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; box-sizing: border-box; padding: 16px 16px 90px; }
 .vacio { padding: 36px 0; text-align: center; color: var(--texto-suave); font-size: 17px; }
 
 .abajo { position: sticky; bottom: 0; display: flex; background: var(--superficie); border-top: 1px solid var(--borde); padding-bottom: env(safe-area-inset-bottom); }
-.abajo button { flex: 1; min-width: 0; min-height: 58px; padding: 8px 4px; border: 0; border-top: 4px solid transparent; border-radius: 0; background: none; color: var(--texto-suave); }
+.abajo button { flex: 1 1 auto; min-width: 0; min-height: 58px; padding: 8px 2px; font-size: 16px; border: 0; border-top: 4px solid transparent; border-radius: 0; background: none; color: var(--texto-suave); }
 .abajo button[aria-current] { border-top-color: var(--acento); color: var(--texto); }
 
 .herramientas { display: flex; gap: 10px; margin-bottom: 8px; }
@@ -57,9 +60,13 @@ main > .lista:first-child { margin-top: 0; }
 .fila .chico { flex: none; align-self: center; }
 .renglon.no .que > span { text-decoration: line-through; }
 .renglon.no .cuanto { font-size: 16px; }
-.renglon.falta .cuanto { color: #a81e14; }
-body[data-local="pantalla"] .renglon.falta .cuanto { color: #ff9d92; }
+.renglon.falta .cuanto { color: var(--mal); }
 .mas { width: 100%; margin-top: 12px; }
+/* Algo que espera un sí. */
+.duda { background: var(--principal); color: var(--sobre); border-radius: var(--radio); padding: 14px 16px; margin-bottom: 12px; }
+.duda p { margin: 0 0 10px; font-weight: 700; }
+.duda button { background: var(--fondo); color: var(--texto); border-color: transparent; }
+.teclado { margin-top: 8px; min-height: 40px; font-weight: 400; }
 
 .puestos { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .puestos button[aria-pressed="true"] { background: var(--texto); color: var(--fondo); }
@@ -77,8 +84,7 @@ dialog form { display: flex; flex-direction: column; gap: 14px; }
 dialog h2 { font-size: 23px; }
 dialog p { margin: 0; }
 dialog .grande { font-size: 30px; font-weight: 700; min-height: 64px; }
-dialog .error { color: #a81e14; font-weight: 700; }
-body[data-local="pantalla"] dialog .error { color: #ff9d92; }
+dialog .error { color: var(--mal); font-weight: 700; }
 .cambios { border-top: 1px solid var(--borde); max-height: 42dvh; overflow: auto; }
 .cambios div { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--borde); }
 .cambios span { flex: 1; min-width: 0; }

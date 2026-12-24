@@ -37,6 +37,9 @@
     return (va(r.dia) && r.min >= desde) || (va(r.dia === 1 ? 7 : r.dia - 1) && r.min < hasta);
   }
 
+  /// ¿Está en su fecha? La carta de verano empieza y termina un día; sin fechas, siempre.
+  const enFecha = (x, ahora) => (!x.desdeMs || ahora >= x.desdeMs) && (!x.hastaMs || ahora < x.hastaMs);
+
   /// Lo que falta para que empiece la primera de estas listas: {enMin, desde, dia}, o null.
   function proxima(listas, r) {
     let mejor = null;
@@ -61,20 +64,21 @@
     return { precio: item.precio || "", antes: item.precioAntes || "" };
   }
 
-  /// ¿No queda? Lo agotado de hoy vuelve solo mañana.
+  /// ¿No queda? Lo agotado de hoy vuelve solo cuando empieza el día siguiente del local.
   const agotado = (item, ahora) => !!item.agotado && !(item.agotadoHastaMs && ahora >= item.agotadoHastaMs);
 
   function avisos(datos, ahora) {
     return (datos.avisos || [])
-      .filter((a) => a.texto && (!a.desdeMs || ahora >= a.desdeMs) && (!a.hastaMs || ahora < a.hastaMs))
+      .filter((a) => a.texto && enFecha(a, ahora))
       .sort((a, b) => (b.urgente ? 1 : 0) - (a.urgente ? 1 : 0));
   }
 
-  /// La tele `id` (o su nombre). Sin ninguna cargada, una que muestra todo.
+  /// La tele `id` (o su nombre); null si se quitó. Sin decir cuál, la primera; sin ninguna cargada, una que muestra todo.
   function pantalla(datos, id) {
     const todas = datos.pantallas || [];
-    return todas.find((p) => p.id === id || p.nombre === id) || (id ? null : todas[0]) ||
-           { id: id || "", nombre: "", muestra: (datos.listas || []).length || !datos.turno ? "listas" : "turnos", listas: [], vivo: "", segundos: 0 };
+    if (id) return todas.find((p) => p.id === id || p.nombre === id) || null;
+    return todas[0] ||
+           { id: "", nombre: "", muestra: (datos.listas || []).length || !datos.turno ? "listas" : "turnos", listas: [], vivo: "", segundos: 0 };
   }
   /// Las listas de esa tele, en el orden en que se eligieron; sin elegir, todas.
   function listasDe(datos, p) {
@@ -82,6 +86,13 @@
     if (!p.listas || !p.listas.length) return todas;
     return p.listas.map((id) => todas.find((l) => l.id === id)).filter(Boolean);
   }
+
+  /// El video va solo en su horario («hasta las 20»); después, los precios.
+  const vaElVivo = (p, ahora) => enFecha({ desdeMs: p.vivoDesdeMs, hastaMs: p.vivoHastaMs }, ahora);
+
+  /// Cuántos renglones entran con la letra elegida. Un televisor parado tiene el alto para más.
+  const POR_HOJA = { grande: [7, 9], mediana: [10, 13], columnas: [14, 18] };
+  const porHoja = (letra, parada) => (POR_HOJA[letra] || POR_HOJA.grande)[parada ? 1 : 0];
 
   /// Reparte los renglones en hojas: lo que no entra pasa a otra hoja, nunca se achica la letra.
   function hojas(listas, porHoja) {
@@ -102,7 +113,7 @@
     try { u = new URL(String(texto || "").trim()); } catch (e) { return null; }
     if (u.protocol !== "https:" && u.protocol !== "http:") return null;
     const host = u.hostname.replace(/^(www|m)\./, "");
-    const yt = (x) => (/^[\w-]{6,20}$/.test(x || "") ? { tipo: "marco", url: "https://www.youtube.com/embed/" + x + "?autoplay=1&mute=1&playsinline=1&rel=0" } : null);
+    const yt = (x) => (/^[\w-]{6,20}$/.test(x || "") ? { tipo: "marco", url: "https://www.youtube.com/embed/" + x + "?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1" } : null);
     if (host === "youtu.be") return yt(u.pathname.slice(1));
     if (host === "youtube.com" || host === "youtube-nocookie.com") {
       const m = /^\/(?:live|embed|shorts)\/([\w-]+)/.exec(u.pathname);
@@ -112,7 +123,7 @@
     return null;
   }
 
-  const api = { reloj, minutos, vigente, proxima, precio, agotado, avisos, pantalla, listasDe, hojas, vivo };
+  const api = { reloj, minutos, vigente, proxima, precio, agotado, avisos, enFecha, vaElVivo, porHoja, pantalla, listasDe, hojas, vivo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Cartelera = api;
 })(typeof window !== "undefined" ? window : globalThis);
