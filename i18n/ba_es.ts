@@ -339,7 +339,7 @@
 <context>
     <name>ChatJunto</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+185"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+189"/>
         <source>%n mensaje(s) nuevo(s)</source>
         <translation>
             <numerusform>%n mensaje nuevo</numerusform>
@@ -500,7 +500,7 @@
 <context>
     <name>Conferencias</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+208"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+212"/>
         <source>Separando %n video(s). Se ven en «Terminar».</source>
         <translation>
             <numerusform>Separando %n video. Se ven en «Terminar».</numerusform>
