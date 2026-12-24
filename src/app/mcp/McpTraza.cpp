@@ -176,6 +176,39 @@ std::atomic<bool> callada{false};
 
 void Traza::callar(bool si) { callada = si; }
 
+namespace {
+json sinTextos(const json& j) {
+    if (j.is_object()) {
+        json out = json::object();
+        for (auto it = j.begin(); it != j.end(); ++it) out[it.key()] = sinTextos(it.value());
+        return out;
+    }
+    if (j.is_array()) {
+        json out = json::array();
+        for (const json& x : j) out.push_back(sinTextos(x));
+        return out;
+    }
+    if (j.is_string()) {
+        const std::string s = j.get<std::string>();
+        if (s.size() <= 32 && s.find_first_of(" \t\n") == std::string::npos) return s;
+        std::size_t letras = 0;
+        for (const unsigned char c : s) letras += (c & 0xC0) != 0x80;
+        return "«texto, " + std::to_string(letras) + " letras»";
+    }
+    return j;
+}
+} // namespace
+
+std::string Traza::resumirSinTextos(const json& j, std::size_t tope) {
+    if (callada) return "(…)";
+    if (j.is_null()) return "{}";
+    try {
+        return recortar(sinTextos(podar(j)).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace), tope);
+    } catch (const std::exception& e) {
+        return ba::i18n::llenar(ba::i18n::traducir("mcp", "(no se pudo resumir: %1)"), {e.what()});
+    }
+}
+
 std::string Traza::resumir(const json& j, std::size_t tope) {
     if (callada) return "(…)";
     if (j.is_null()) return "{}";
