@@ -20,7 +20,7 @@ Bloque {
                                                     && busco.split(" ").every(t => m.buscar.includes(t)))
     readonly property var ultimo: todos.find(m => m.id === llegado) || null
     /// La página donde se vota: al que está lejos se le copia con su código puesto.
-    readonly property string urlVotar: (Studio.publico.enlace || {}).ok === true ? Studio.publico.enlace.url || "" : ""
+    readonly property string urlVotar: (Studio.publico.enlace || {}).ok === true && Studio.publico.enlace.remoto !== false ? Studio.publico.enlace.url || "" : ""
     Component.onCompleted: Studio.publico.pedirEnlace(true)
     function aplanar(t) { return t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
     function hacer(que, datos) { error = Studio.oficio.hacer(que, datos); return error === "" }
@@ -68,6 +68,7 @@ Bloque {
             delegate: GlassButton { required property var modelData; implicitHeight: 34; text: modelData.t; active: raiz.filtro === modelData.v; onClicked: raiz.filtro = modelData.v }
         }
     }
+    AsambleaPedido { visible: !!pedido && !raiz.p.constituida } // empezada, sale en «La asamblea»
     AsambleaCelular { conBoton: false }
     AsambleaAvisos { error: raiz.error }
     component Renglon: Rectangle { // alguien por quien hay que decidir algo

@@ -173,11 +173,12 @@ Item {
                     delegate: GlassButton { required property var modelData; compact: true; letra: 13; text: modelData[1]; active: raiz.filtro === modelData[0]; onClicked: raiz.filtro = modelData[0] }
                 }
             }
+            SinDato { }
             // Hay a quién cuidar y nada que lo haga solo: se dice antes del acto, no en el medio.
             Rectangle {
                 readonly property string elegida: raiz.opciones.escenaSinImagen || ""
                 readonly property bool falta: elegida !== "" && !raiz.escenas.includes(elegida)
-                visible: raiz.v.sinImagen > 0 && (elegida === "" || falta)
+                visible: (raiz.v.sinImagen > 0 || (raiz.v.sinDato > 0 && raiz.opciones.sinDato === "no")) && (elegida === "" || falta)
                 Layout.fillWidth: true
                 implicitHeight: cuidado.implicitHeight + 20; radius: Theme.redondeo(12)
                 color: "transparent"; border { width: 2; color: Theme.live }
@@ -248,7 +249,7 @@ Item {
                                color: fila.letra; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold } }
                         Text { Layout.maximumWidth: 260; elide: Text.ElideRight; textFormat: Text.PlainText
                                text: fila.f.estado === "ausente" ? qsTr("No vino") : (fila.f.avisos || []).length > 0 ? raiz.queAvisa(fila.f.avisos[0])
-                                     : fila.f.imagen === "no" ? qsTr("Sin permiso de imagen") : fila.f.revisado ? "✓" : ""
+                                     : fila.f.imagen === "no" || (fila.f.seLlama && fila.f.cuidar) ? qsTr("Sin permiso de imagen") : raiz.v.sinDatoPorElegir === true && fila.f.seLlama && !fila.f.imagen ? qsTr("Sin dato del permiso") : fila.f.revisado ? "✓" : ""
                                color: fila.puesta ? fila.letra : text === "✓" ? Theme.ok : Theme.amber; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
                     }
                 }

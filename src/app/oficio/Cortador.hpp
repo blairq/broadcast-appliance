@@ -24,6 +24,7 @@
 #include <QThreadPool>
 #include <QVariantMap>
 
+#include <atomic>
 #include <deque>
 
 namespace ba::app::oficio {
@@ -83,6 +84,7 @@ class Cortador : public QObject {
         QString entrada;    ///< lo que lee ffmpeg: el archivo, o la lista de tramos
         bool lista = false; ///< `entrada` es una lista, y se borra al terminar
         bool foto = false;
+        QStringList prestados; ///< los tramos que hubo que pasar al formato de los otros: se borran al terminar
     };
     void seguir();
     void arrancar();
@@ -95,6 +97,7 @@ class Cortador : public QObject {
     QPointer<QProcess> proceso_;
     QVariantMap trabajos_;
     bool cancelado_ = false; ///< el que se está cortando ya no va
+    std::atomic<bool> dejar_{false}; ///< lo mismo, para el hilo del disco
     QThreadPool fondo_;      ///< un hilo: lo del disco, en orden; se espera al irse
 };
 

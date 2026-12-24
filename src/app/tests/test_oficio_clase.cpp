@@ -71,6 +71,8 @@ int main() {
               g.v()["privado"]["cortes"].empty(),
           "queda la tarea; no pasan los alumnos ni el video del otro curso");
     CHECK(publico(g.v()).dump().find("Ana") == std::string::npos, "ningún alumno en lo público");
+    CHECK(g.v()["privado"]["permisoGrabar"] == false && g("permiso_grabar", {{"si", true}}) && g.v()["privado"]["permisoGrabar"] == true && g.v()["privado"]["permiso"] == false,
+          "saber que se graba no es autorizar que salga en vivo");
     CHECK(g("video_tapado", {{"si", true}}) && g.v()["privado"]["videoTapado"] == false, "tapar a mitad de la grabación no la vuelve tapada");
     CHECK(g("video_tapado", {{"si", true}, {"empieza", true}}) && g.v()["privado"]["videoTapado"] == true, "tapado desde que empezó");
     CHECK(g("video_tapado", {{"si", false}}) && g("video_tapado", {{"si", true}}) && g.v()["privado"]["videoTapado"] == false,

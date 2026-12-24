@@ -21,6 +21,7 @@
 #include "arranque/InterfazConfig.hpp"
 #include "asamblea/Bancas.hpp"
 #include "asamblea/CuerpoViewModel.hpp"
+#include "asamblea/MicrofonosSala.hpp"
 #include "asamblea/OrdenDelDia.hpp"
 #include "asamblea/Quorum.hpp"
 #include "asamblea/Sesion.hpp"
@@ -38,6 +39,7 @@
 #include "diag/VigiaBucle.hpp"
 #include "dispositivos/Dispositivos.hpp"
 #include "dispositivos/Registro.hpp"
+#include "emision/InputSpecs.hpp"
 #include "emision/AvisoFueraDeUi.hpp"
 #include "comun/Tramos.hpp"
 #include "emision/VentanillaMotor.hpp"
@@ -116,9 +118,9 @@
 #include "ui/RielConfig.hpp"
 #include "ui/RotuladorViewModel.hpp"
 #include "ui/SeccionesConfig.hpp"
+#include "ui/VivosViewModel.hpp"
 #include "ui/SettingsModel.hpp"
 #include "ui/TemaEventoViewModel.hpp"
-#include "ui/VivosViewModel.hpp"
 #include "i18n/I18nTexto.hpp"
 #if BA_CON_TOTEMS
 #include "ui/TotemsViewModel.hpp"
@@ -411,7 +413,11 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     connect(&evento_->eventoAbierto(), &EventoAbierto::abiertoCambio, preguntasEvento_.get(), &sala::GuardadoEnEvento::eventoCambio);
     // Cómo se ve la página del público, también del evento.
     conference_->paginaPublico().setCarpetaEvento([this]() { return evento_->eventoAbierto().dir(); });
-    connect(&evento_->eventoAbierto(), &EventoAbierto::abiertoCambio, this, [this]() { conference_->paginaPublico().eventoCambio(); });
+    connect(&evento_->eventoAbierto(), &EventoAbierto::abiertoCambio, this, [this]() {
+        conference_->paginaPublico().eventoCambio();
+        vestirPaginaPublico();
+    });
+    vestirPaginaPublico();
     // Despues de `frames_`: mira los mismos videos que el resto de la interfaz.
     personas_ = std::make_unique<PersonasViewModel>(rt, *this);
     marca("personas");
@@ -541,6 +547,11 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .carpetaEvento = [this]() { return evento_->carpetaEvento(); },
         .prompter = [this](const std::string& titulo, const std::string& texto) { sala::Teleprompter(conference_->client()).cargarTexto(titulo, texto); },
         .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
+        .hayEscena = [this](const std::string& e) { return ventanilla_.foto().escena(e) != nullptr; },
+        .seVeGente = [this](const std::string& e) {
+            const FotoMotor::Escena* x = ventanilla_.foto().escena(e);
+            return x == nullptr || std::any_of(x->fuentes.begin(), x->fuentes.end(), [](const FotoMotor::Fuente& f) { return f.visible && !inputs::esPlaca(f.tipo); });
+        },
         .rotulador = rotulador_.get()});
     marca("oficio");
     cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()), nullptr,
@@ -879,6 +890,15 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString(), uiValor("equipo.tema.colores").toString().toStdString());
         return v;
     });
+    // Los micrófonos de mesa: las personas salen del oficio, y quien habla vuelve ahí.
+    asamblea_->conectarOficio({.tipo = [this]() { return oficio_->tipo().toStdString(); },
+                               .vista = [this]() { return oficio_->vistaJson(); },
+                               .hacer =
+                                   [this](const std::string& accion, const nlohmann::json& datos) {
+                                       // En la agenda «habla» es para la charla en curso: quien modera no figura y no es una falla.
+                                       (void)oficio_->aplicar(accion, datos);
+                                   }});
+    connect(oficio_.get(), &OficioViewModel::cambio, &asamblea_->microfonos(), &asamblea::MicrofonosSala::refrescar);
     // La página cuenta la sesión en el momento (sin cambios en lo que se ve, no se reenvía).
     connect(&asamblea_->sesion(), &asamblea::Sesion::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     connect(&asamblea_->ordenDelDia(), &asamblea::OrdenDelDia::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
@@ -1300,6 +1320,17 @@ void StudioViewModel::uiGuardar(const QString& clave, const QVariant& valor) {
     }
     interfazDe(clave).guardar(clave.toStdString(), v);
     if (clave == "equipo.tema" && evento_) evento_->webVm().publicarWeb(); // la página del evento usa el mismo
+    if (clave == "equipo.tema.colores") vestirPaginaPublico();
+}
+
+void StudioViewModel::vestirPaginaPublico() {
+    if (!evento_ || !conference_) return;
+    nlohmann::json d = nlohmann::json::object();
+    const std::string nombre = evento_->eventoAbierto().hay() ? evento_->eventoAbierto().nombre().toStdString() : std::string();
+    if (!nombre.empty() && !nombre.starts_with("‹")) d["titulo"] = nombre;
+    const nlohmann::json c = nlohmann::json::parse(uiValor("equipo.tema.colores").toString().toStdString(), nullptr, false);
+    if (c.is_object() && !c.empty()) d["colores"] = c;
+    conference_->paginaPublico().setDeFabrica(d);
 }
 
 double StudioViewModel::programPeakL() const { return rt_.niveles().programa({}).first; }
@@ -1837,7 +1868,7 @@ void StudioViewModel::publicarSegundo() {
     emision_->muestrearSalud(*bus_);
     // (El loudness, del canal de niveles: ya no va en la foto del motor.)
     bus_->publicar("audio/loudness", rt_.niveles().loudnessDe(ApiMotor::kSalidaPorOmision));
-    if (asamblea_) bus_->publicar("oradores/al_aire", asamblea_->bancas().oradorParaZocalo());
+    if (asamblea_) bus_->publicar("oradores/al_aire", asamblea_->oradorPublico());
 }
 
 QObject* StudioViewModel::botoneraQml() const { return control_->botoneraQml(); }
@@ -1869,6 +1900,8 @@ QObject* StudioViewModel::fluidezQml() const {
 QObject* StudioViewModel::accionesQml() const { return control_->accionesQml(); }
 QObject* StudioViewModel::notificadorQml() const { return notificador_.get(); }
 QObject* StudioViewModel::accesoRemotoQml() const { return sala_->accesoRemotoQml(); }
+QObject* StudioViewModel::microfonosQml() const { return asamblea_->microfonosQml(); }
+asamblea::IMicrofonos& StudioViewModel::microfonos() { return asamblea_->microfonos(); }
 QObject* StudioViewModel::seguirMicrofonoQml() const { return asamblea_->seguirMicrofonoQml(); }
 QObject* StudioViewModel::ordenDelDiaQml() const { return asamblea_->ordenDelDiaQml(); }
 QObject* StudioViewModel::informesQml() const { return asamblea_->informesQml(); }

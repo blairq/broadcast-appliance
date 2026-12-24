@@ -4,7 +4,7 @@
   "use strict";
   const C = BA.control, POR_VEZ = 60;
   const llenar = (s, ...v) => BAi18n.llenar(s, ...v);
-  let gente = null, cupo = 0, ocupado = false, pedido = 0;
+  let gente = null, cupo = 0, ocupado = false, pedido = 0, otra = "", desde = 0;
 
   // Sin acentos ni mayúsculas: en la puerta se escribe apurado.
   const plano = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -54,7 +54,10 @@
   }
   async function anotar() {
     const nombre = $("buscar").value.trim();
-    if (!nombre) return;
+    if (!nombre || ocupado) return;
+    if (seLlama(nombre) && Date.now() < desde + 500) return; // un doble toque no confirma
+    if (seLlama(nombre) && !otra) { otra = plano(nombre); desde = Date.now(); return pintar(); }
+    otra = "";
     const r = await tocar("padron_anotar", { nombre, papel: "publico", canal: "presencial" });
     if (r && r.id) entrar({ id: r.id, nombre });
   }
@@ -82,7 +85,11 @@
     $("cuantos").textContent = cupo ? llenar(t("%1 de %2 lugares"), van, cupo) : gente.length ? llenar(t("%1 de %2 adentro"), van, gente.length) : t("La puerta");
     $("lleno").hidden = !cupo || van < cupo;
     $("lista").replaceChildren(...hay.slice(0, POR_VEZ).map(fila));
-    $("anotar").hidden = !busca || seLlama(busca) > 0; // con uno parecido, se puede igual
+    // Con uno parecido se puede igual. Con uno que se llama igual, el primer toque pregunta.
+    if (otra !== busca) otra = "";
+    $("anotar").hidden = !busca;
+    $("anotar").className = seLlama(busca) ? "" : "principal";
+    $("anotar").textContent = otra ? t("Ya hay alguien con ese nombre. ¿Es otra persona? Tocá otra vez") : t("Anotar y que pase");
     nota(hay.length ? "" : busca ? t("No está en la lista. Si puede pasar, tocá «Anotar y que pase».")
                                  : t("Todavía no hay nadie en la lista. Al que llega sin inscribirse, escribilo arriba."));
     $("mas").hidden = hay.length <= POR_VEZ;

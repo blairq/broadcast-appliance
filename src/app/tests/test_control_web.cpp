@@ -19,7 +19,9 @@
 #include <string>
 #include <vector>
 
+#include "persist/ColaEscritura.hpp"
 #include "control/ControlWeb.hpp"
+#include "json/Json.hpp"
 #include "mcp/McpCore.hpp"
 #include "modulos/Modulos.hpp"
 
@@ -375,9 +377,15 @@ int main(int argc, char** argv) {
         };
         CHECK(ControlWeb::permisosDePagina((dir.path() + "/no-hay.json").toStdString()).is_null(), "una página sin permisos: como antes");
         CHECK(cw.nuevoCodigo(json::array({"oficio"}), "x", escribir(R"({"solo": {"oficio": 3}})")).contains("error"), "mal escritos: no se empareja");
+        CHECK(escribir(R"({"solo": {"oficio": true}, "recibe": {"oficio": "todo"}})").contains("error"), "lo que recibe, mal escrito: tampoco");
+        const json agenda = ba::jsonDeTexto(R"({"vista": {"charlas": [{"titulo": "A", "contacto": "a@b.c"}], "porSala": {"Sala 1.2": {"actual": "x"}}, "nota": "n"}, "acciones": {}})");
+        CHECK(ControlWeb::soloEso(agenda, {"vista.charlas.*.titulo", "vista.porSala"}) ==
+                  ba::jsonDeTexto(R"({"vista": {"charlas": [{"titulo": "A"}], "porSala": {"Sala 1.2": {"actual": "x"}}}})"),
+              "recibe solo lo que su página declaró");
         const json puerta = escribir(R"({"solo": {"oficio": ["ver", "llego"], "ptz_camaras": true}, "dice": {"es": "Anota quién llega."}, "vence": "evento"})");
         cw.solicitud("p1", cw.nuevoCodigo(json::array({"oficio"}), "La puerta", puerta).value("codigo", ""), "", "192.168.1.20");
         CHECK(cw.solicitudesUi().last().toMap()["dice"].toString() == "Anota quién llega.", "quien aprueba lee qué va a poder");
+        CHECK(!cw.solicitudesUi().last().toMap()["hasta"].toString().isEmpty(), "y que se olvida solo");
         cw.aprobarUi("p1", true, "oficio"); // como lo aprueban las pantallas
         const std::string tel = cw.aparatos().back().value("id", "");
         cw.conexion("cp", tel, true, "192.168.1.20", "sala");
@@ -398,6 +406,7 @@ int main(int argc, char** argv) {
         // Otro día.
         cw.setPerfil(tel, json::array({"oficio"}), false);
         CHECK(cw.aparatos().back().value("solo", json()).is_object(), "el mismo perfil no le da más");
+        ba::persist::cola().vaciar(); // se guarda en otro hilo
         QFile f(dir.path() + "/Config/control-web.json");
         CHECK(f.open(QIODevice::ReadOnly), "lo guardado");
         json todo = json::parse(f.readAll().toStdString());

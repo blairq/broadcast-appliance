@@ -61,6 +61,15 @@ BitacoraEvento::~BitacoraEvento() {
     }
 }
 
+namespace {
+/// Que cambió la sesión, sí; qué decía, no: ahí va también lo reservado. Lo público ya lo cuenta el bus.
+nlohmann::json sinLaSesion(nlohmann::json cambios) {
+    for (auto& c : cambios)
+        if (evento::CierreEvento::tieneReservado(c.value("archivo", std::string()))) c.erase("cambios");
+    return cambios;
+}
+} // namespace
+
 void BitacoraEvento::revisarConfig(const std::string& carpeta, const std::string& momento) {
     if (!fotos_ || !evento_) return;
     const auto dir = evento_->carpetaEvento(carpeta);
@@ -97,7 +106,7 @@ void BitacoraEvento::revisarConfigEnElFondo() {
             if (antes.is_null() || antes.value("archivos", vacio) != f.value("archivos", vacio)) {
                 if (!antes.is_null()) {
                     const std::lock_guard<std::mutex> l(fotosMu_);
-                    cambios = fotos_->comparar(antes, f);
+                    cambios = sinLaSesion(fotos_->comparar(antes, f));
                 }
                 evento::FotosConfig::guardar(ultima, f);
             }
@@ -137,7 +146,7 @@ void BitacoraEvento::aplicarFoto(const nlohmann::json& f, const std::filesystem:
         // Si es de otro evento (el que se cierra), la línea va a SU bitácora:
         // la bitácora ya puede estar apuntando al nuevo. Se escribe directo.
         const bool otro = !carpeta.empty();
-        for (const auto& c : fotos_->comparar(antes, f)) {
+        for (const auto& c : sinLaSesion(fotos_->comparar(antes, f))) {
             const std::string texto =
                 antes.value("t", 0LL) != 0 && momento == "inicio"
                     ? ba::i18n::llenar(ba::i18n::traducir("historico", "%1 %2 (con la app cerrada)"),

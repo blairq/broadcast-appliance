@@ -49,13 +49,18 @@ Guiada {
                  confirmar: Studio.aire.recording ? qsTr("¿Terminar la reunión? Se deja de grabar y se abre la minuta.") : qsTr("¿Terminar la reunión? Se abre la minuta."),
                  hace: () => terminar() }
     }
+    /// Alguien dijo «Sí, grabar» en esta reunión. Sin eso no graba nadie, tampoco el asistente ni «Grabar también»; las
+    /// tres cosas de «Transmitir» no alcanzan, porque hablan de otra cosa. Dura hasta terminar o cambiar de reunión.
+    property bool avisadoGrabar: false
+    readonly property string laReunion: Studio.evento.guionVm.abierto || ""
+    onLaReunionChanged: avisadoGrabar = false
     /// Se pregunta antes de grabar: los de la sala no tienen otra forma de enterarse.
     function empezarAGrabar() {
         confirm({
             title: qsTr("¿Ya les avisaste que se graba?"),
             text: qsTr("Preguntá si alguien no quiere. A los que entraron por el enlace les aparece solo; a los de la sala, no."),
             accept: qsTr("Sí, grabar"), reject: qsTr("Todavía no"),
-            action: function() { if (!Studio.aire.recording) Studio.emision.toggleRecording() }
+            action: function() { avisadoGrabar = true; if (!Studio.aire.recording) Studio.emision.toggleRecording() }
         })
     }
     // --- El tablero de la imagen ------------------------------------------------------------------
@@ -82,6 +87,7 @@ Guiada {
         if (Studio.aire.recording) Studio.emision.toggleRecording()
         if (enMarcha) corridaVm.parar()
         empezada = false
+        avisadoGrabar = false
         paso = pasos.findIndex(p => p.minuta === true)
         preparando = true
     }
@@ -89,7 +95,8 @@ Guiada {
         privacidad: "unlisted", avisoPublico: qsTr("Cualquiera va a poder ver y oír la reunión."),
         conEspera: true, grabar: false,
         caras: true, // en «Salir en vivo» se pueden tapar las caras: puede haber quien no quiera aparecer
-        falta: reunion.dichos.every(d => d) ? "" : qsTr("Una reunión no sale a internet sin avisar: antes confirmá las tres cosas en «Transmitir».")
+        falta: reunion.dichos.every(d => d) ? "" : qsTr("Una reunión no sale a internet sin avisar: antes confirmá las tres cosas en «Transmitir»."),
+        faltaGrabar: reunion.avisadoGrabar ? "" : qsTr("Antes de grabar hay que avisarles a todos. Tocá «Grabar» y confirmá que ya lo saben.")
     })
     inicio: ({
         arte: "Reuniones", ancha: false, letra: "Figtree-Bold", texto: "Figtree",
@@ -121,7 +128,7 @@ Guiada {
     trabajo: ({
         izquierda: ["Temas", "GenteReunion"], centro: ["Programa"], abajo: "Escenas", derecha: ["Acuerdos"],
         titulos: { Temas: qsTr("Temas"), GenteReunion: qsTr("A distancia"), Acuerdos: qsTr("Lo que se acuerda") },
-        empezar: qsTr("Empezar la reunión"), seguir: qsTr("Siguiente"), principal: () => reunion.loQueToca(), enVivo: false,
+        empezar: qsTr("Empezar la reunión"), seguir: qsTr("Siguiente"), principal: () => reunion.loQueToca(), enVivo: false, microfonos: true,
         pedido: qsTr("Anotá que Laura manda el presupuesto el viernes")
     })
     pasos: [
@@ -142,7 +149,8 @@ Guiada {
             [ { que: "programa", titulo: qsTr("Lo que ven los de afuera"), ancho: 3, alto: 3 },
               { que: "trabajo:Lectura", titulo: qsTr("Subtítulos"), ancho: 3, alto: 2 } ],
             [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 },
-              { que: "trabajo:SonidoReunion", titulo: qsTr("Sonido"), ancho: 2 } ] ] },
+              { que: "trabajo:SonidoReunion", titulo: qsTr("Sonido"), ancho: 2 },
+              { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 2 } ] ] },
         { titulo: qsTr("Mostrar"),
           ayuda: qsTr("Poné a la vista el tema de ahora y tapá lo que no tiene que salir de tu pantalla, en la escena que quieras y sin mostrársela a nadie."),
           piezas: [

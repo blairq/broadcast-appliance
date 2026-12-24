@@ -6,6 +6,7 @@
 #include "i18n/I18nTexto.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
@@ -169,7 +170,14 @@ void Traza::anotar(const std::string& texto) {
 
 json Traza::limpio(const json& j) { return podar(j); }
 
+namespace {
+std::atomic<bool> callada{false};
+}
+
+void Traza::callar(bool si) { callada = si; }
+
 std::string Traza::resumir(const json& j, std::size_t tope) {
+    if (callada) return "(…)";
     if (j.is_null()) return "{}";
     // NO SE LE ESCAPA NADA A QUIEN LLAMA. Esto lo usa el camino de respuesta
     // del servidor: si algo acá lanza, una llamada buena contesta un error que

@@ -68,22 +68,7 @@ Item {
             width: hoja.width - (hoja.interactive ? 14 : 0)
             height: Math.max(hoja.height, implicitHeight)
             spacing: 14
-            Rectangle { // lo que pidió el asistente y decide una persona
-                visible: !!raiz.p.pedido
-                Layout.fillWidth: true
-                implicitHeight: pide.implicitHeight + 24; radius: Theme.redondeo(14); color: Theme.destacado
-                ColumnLayout {
-                    id: pide
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 14 }
-                    spacing: 8
-                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: raiz.p.pedido ? raiz.p.pedido.texto : ""; color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold } }
-                    RowLayout {
-                        spacing: 8
-                        GlassButton { implicitHeight: 42; active: true; activeColor: Theme.bg; text: qsTr("Hacelo"); onClicked: raiz.hacer("pedido", { si: true }) }
-                        GlassButton { implicitHeight: 42; active: true; activeColor: Theme.bg; text: qsTr("No"); onClicked: raiz.hacer("pedido", { si: false }) }
-                    }
-                }
-            }
+            AsambleaPedido {}
             Text {
                 Layout.fillWidth: true
                 text: !!raiz.p.cerrada ? qsTr("Terminó a las %1").arg(raiz.p.cerrada.hora) : raiz.votando ? qsTr("Se está votando")

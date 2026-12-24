@@ -25,7 +25,7 @@ BloqueCartelera {
     readonly property string casa: direcciones.pantalla && direcciones.pantalla.local ? direcciones.pantalla.local.replace(/\/pantalla\/$/, "") : ""
     readonly property string afuera: direcciones.evento && direcciones.evento.remoto ? direcciones.evento.remoto.replace(/\/$/, "") : ""
     readonly property string sinPagina: direcciones.evento && !direcciones.evento.local ? direcciones.evento.motivo_local || "" : ""
-    function pagina(id) { return "/evento/_/propio/pantalla.html?p=" + encodeURIComponent(id) + (claveDeTele ? "#k=" + claveDeTele : "") }
+    function pagina(id) { return "/evento/_/propio/pantalla.html?p=" + encodeURIComponent(id) + (v && v.lugar ? "&l=" + encodeURIComponent(v.lugar) : "") + (claveDeTele ? "#k=" + claveDeTele : "") }
     /// Los televisores que abrieron la dirección corta y todavía no saben cuál son, y los de una tele que se quitó.
     readonly property var esperan: Array.from(p.superficies).filter(s => s.tipo === "pantalla" && s.que === "mensaje").concat(ventana && ventana.quitadas ? ventana.quitadas : [])
     /// Las otras pantallas de esta computadora (la principal no: la tapa el programa).

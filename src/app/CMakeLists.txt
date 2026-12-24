@@ -453,7 +453,8 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_asamblea NIVEL 2
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Network
         FUENTES asamblea/Bancas.cpp asamblea/ConferenciaDcn.cpp asamblea/CuerpoViewModel.cpp
-                asamblea/Debate.cpp asamblea/Decisiones.cpp asamblea/Tablero.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
+                asamblea/Debate.cpp asamblea/Decisiones.cpp asamblea/Tablero.cpp asamblea/InformesResultado.cpp
+                asamblea/MicrofonosReglas.cpp asamblea/MicrofonosSala.cpp asamblea/OrdenDelDia.cpp
                 asamblea/Presidencia.cpp asamblea/PruebaAsambleaReglas.cpp asamblea/Quorum.cpp
                 asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/Sesion.cpp asamblea/SesionRemota.cpp
                 asamblea/Votaciones.cpp asamblea/VotacionUnificada.cpp)
@@ -752,7 +753,7 @@ if(BA_APP_QT_OK)
                 mcp/McpFacebookTools.cpp mcp/McpFoto.cpp mcp/McpFuentesTools.cpp mcp/McpGrabacionTools.cpp
                 mcp/McpGraficoTools.cpp mcp/McpGrillaTools.cpp mcp/McpHelp.cpp mcp/McpHttp.cpp
                 mcp/McpImageTools.cpp mcp/McpIndice.cpp mcp/McpInformesTools.cpp mcp/McpInputTools.cpp
-                mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp
+                mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp mcp/McpMicrofonosTools.cpp
                 mcp/McpMediaTools.cpp mcp/McpMezclaTools.cpp mcp/McpModeloTools.cpp mcp/McpModulosTools.cpp mcp/McpOperatorTools.cpp
                 mcp/McpPantallaTools.cpp mcp/McpPlataformas.cpp mcp/McpPluginTools.cpp
                 mcp/McpOficioTools.cpp mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
@@ -1632,6 +1633,23 @@ endif()
     target_include_directories(test_evento_store PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_evento_store PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
     add_test(NAME test_evento_store COMMAND test_evento_store)
+
+    # Lo de fábrica de cada versión, sin nada guardado: el mismo test con el BaPrograma.hpp de cada una.
+    add_library(test_ajustes_por_version_obj OBJECT tests/test_ajustes_por_version.cpp)
+    target_link_libraries(test_ajustes_por_version_obj PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
+    function(ba_test_de_version id)
+        set(BA_VERSION_ID "${id}") # solo adentro de esta función
+        configure_file("${CMAKE_SOURCE_DIR}/cmake/BaPrograma.hpp.in" "${CMAKE_BINARY_DIR}/generado/pruebas/${id}/BaPrograma.hpp" @ONLY)
+        set(t test_ajustes_por_version_${id})
+        # Con su propia Programa.cpp: el enlazador ya no busca la de ba_core.
+        add_executable(${t} $<TARGET_OBJECTS:test_ajustes_por_version_obj> "${CMAKE_SOURCE_DIR}/src/core/programa/Programa.cpp")
+        target_include_directories(${t} BEFORE PRIVATE "${CMAKE_BINARY_DIR}/generado/pruebas/${id}")
+        target_link_libraries(${t} PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
+        add_test(NAME ${t} COMMAND ${t})
+    endfunction()
+    foreach(_v completa actos reuniones gobierno asambleas maestros conferencias)
+        ba_test_de_version(${_v})
+    endforeach()
     # La página web del evento en vivo: generar, no pisar, subdominio, estado público.
     add_executable(test_evento_web tests/test_evento_web.cpp)
     target_include_directories(test_evento_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -2108,10 +2126,16 @@ endif()
     target_link_libraries(test_seguir_microfono PRIVATE ba_app_control ba_app_asamblea ba_app_sala ba_core Qt6::Core)
     set_target_properties(test_seguir_microfono PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_seguir_microfono COMMAND test_seguir_microfono)
+    # Los micrófonos de mesa: las reglas y la vista común, con un equipo de mentira.
+    add_executable(test_microfonos tests/test_microfonos.cpp)
+    target_include_directories(test_microfonos PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_microfonos PRIVATE ba_app_control ba_app_asamblea ba_app_sala ba_core Qt6::Core)
+    set_target_properties(test_microfonos PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_microfonos COMMAND test_microfonos)
     # qrcodegen: el de ba_core (src/core/CMakeLists.txt), no una copia compilada acá.
     add_executable(test_sesion_remota tests/test_sesion_remota.cpp)
     target_include_directories(test_sesion_remota PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")
-    target_link_libraries(test_sesion_remota PRIVATE ba_app_ui ba_app_asamblea ba_core Qt6::Core)
+    target_link_libraries(test_sesion_remota PRIVATE ba_app_ui ba_app_control ba_app_asamblea ba_core Qt6::Core)
     set_target_properties(test_sesion_remota PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_sesion_remota COMMAND test_sesion_remota)
     # La prueba de asamblea: no toca un padrón real, los de prueba marcados, su acceso al

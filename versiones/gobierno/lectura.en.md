@@ -12,6 +12,8 @@ how each member voted. {{corto}} keeps the chamber, the agenda and the broadcast
   room shows at the desk, on the vote board and on the page.
 - **Work through the agenda.** The item being discussed appears in the on-screen titles and in the report.
 - **Keep the speakers' list.** Give the floor to the next person with one click.
+- **Use the Bosch microphones on the seats.** If your chamber has them, opening one brings up the name and the camera
+  of whoever is speaking. In a closed sitting they show nobody. So far it is tested with simulated equipment.
 - **Vote seat by seat.** Roll call, show of hands or secret, with the majority each item needs. It tells you
   whether it is enough before announcing, will not go on with a vote missing, and records who broke a tie.
 - **Take a break without surprises.** During a recess a card shows the return time and the sound is cut. In a closed

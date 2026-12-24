@@ -48,7 +48,7 @@ Bloque {
         const esApellido = (c) => /^(apellidos?|surname|last name|family name)$/.test(plano(c))
         const esNombre = (c) => /^(nombres?|first name|given name|name)$/.test(plano(c))
         const esCompleto = (c) => /^(apellidos? y nombres?|nombres? y apellidos?|alumnos?|alumnas?|estudiantes?|alumnos? as?|nombre completo|full name|students?|student name)$/.test(plano(c))
-        const titulos = filas.findIndex(f => f.some(c => esApellido(c) || esCompleto(c)) || (f.length > 1 && f.some(esNombre)))
+        const titulos = filas.findIndex(f => f.some(c => esApellido(c) || esCompleto(c)) || ((f.length > 1 || filas.length > 1 && f === filas[0]) && f.some(esNombre)))
         let columnas = null
         if (titulos >= 0 && titulos < 6) {
             const f = filas[titulos], completo = f.findIndex(esCompleto), ap = f.findIndex(esApellido), nom = f.findIndex(esNombre)

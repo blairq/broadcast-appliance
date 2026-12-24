@@ -88,6 +88,13 @@
       "ayuda": "JSON: [{opcion, votos, peso}], from 2 to 8. If present, it overrides in favor and against; with peso, the weight sets the bar."
     },
     {
+      "clave": "sobre",
+      "titulo": "Out of",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The votes, or the share, of everyone who could vote: it fills each bar. The program sets it by itself, from the session or the ballot box."
+    },
+    {
       "clave": "votaron",
       "titulo": "How many voted",
       "tipo": "texto",

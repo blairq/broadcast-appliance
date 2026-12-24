@@ -45,7 +45,10 @@ class PaginaPublico {
     /// Se abrió otro evento: se lee lo suyo (en otro hilo) y va a la sala.
     void eventoCambio();
 
-    /// Lo que se le manda a la sala para `pedido` ({titulo?, cuando?, fondo?}): el
+    /// Con qué sale mientras no se elija otra cosa: {titulo, colores} (el evento y el tema de la ventana).
+    void setDeFabrica(const nlohmann::json& d);
+
+    /// Lo que se le manda a la sala para `pedido` ({titulo?, cuando?, fondo?, colores?}): el
     /// cuerpo de /api/v1/publico-info, o el error (la imagen no se lee o pesa de más).
     /// Lee el disco.
     static std::string armar(const nlohmann::json& pedido, nlohmann::json& cuerpo);
@@ -55,12 +58,13 @@ class PaginaPublico {
     void mandarGuardado();
     /// Arma el cuerpo en el pool (la imagen es disco) y lo manda desde el hilo de la interfaz.
     /// `sinFondoSiFalla`: si la imagen ya no está, va lo demás sin ella (al republicar).
-    void enviar(const nlohmann::json& pedido, bool sinFondoSiFalla, Listo listo);
+    void enviar(const nlohmann::json& elegido, bool sinFondoSiFalla, Listo listo);
 
     ConferenceClient& sala_;
     std::function<std::filesystem::path()> carpeta_;
     std::filesystem::path deEste_;
     nlohmann::json guardado_ = nlohmann::json::object(); ///< {titulo?, cuando?, fondo?} del evento
+    nlohmann::json deFabrica_ = nlohmann::json::object();
     int lectura_ = 0;
     QObject vida_; ///< mientras vive, la sala le pide que republique
 };

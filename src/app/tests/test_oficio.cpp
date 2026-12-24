@@ -125,6 +125,36 @@ void deshacerPorSeparado() {
     for (int i = 0; i < 200; ++i) t.hacer(i % 3 ? "turno" : "contar", i % 3 ? json::object() : solo, m);
     CHECK(t.paraGuardar()["pasos"].size() <= 60 && t.puedeDeshacer(m), "con tope");
 }
+/// Lo que se marcó recién se va; lo que la ventana siguió anotando sola, no.
+void deshacerConLoQueLlego() {
+    Momento m;
+    m.ahoraMs = 1'000'000'000'000LL;
+    static const Oficio prueba{"prueba",
+                               [] { return json{{"momentos", json::array()}, {"votos", 0}, {"notas", json::array()}, {"ahora", nullptr}}; },
+                               [](json& d, const std::string& a, const json& x, const Momento&) -> std::string {
+                                   if (a == "marcar") d["momentos"].push_back(x["m"]), d["ahora"] = x["m"]["id"], d["notas"].push_back(json{{"de", x["m"]["id"]}});
+                                   else if (a == "camara") d["momentos"].back()["camara"] = x["c"], d["notas"].back()["c"] = x["c"];
+                                   else if (a == "voto") d["votos"] = d["votos"].get<int>() + 1;
+                                   return {};
+                               },
+                               [](const json& d, const Momento&) { return d; },
+                               [](const json&) { return json::array(); },
+                               [] { return json::object(); },
+                               ""};
+    Mesa t(prueba);
+    t.hacer("marcar", {{"m", {{"id", "a"}}}}, m);
+    t.hacer("marcar", {{"m", {{"id", "b"}}}}, m);
+    t.hacer("camara", {{"c", "Mesa"}, {"sinDeshacer", true}}, m);
+    for (int i = 0; i < 3; ++i) t.hacer("voto", {{"sinDeshacer", true}}, m);
+    CHECK(t.puedeDeshacer(m) && t.hacer("deshacer", {}, m).empty(), "se deshace");
+    CHECK(t.datos()["momentos"] == json::array({json{{"id", "a"}}}) && t.datos()["ahora"] == "a", "se va el momento, con su cámara");
+    CHECK(t.datos()["votos"] == 3, "los votos que llegaron después quedan");
+    CHECK(t.datos()["notas"].size() == 1, "y en una lista sin id, como estaba");
+    Mesa otra(prueba, t.datos());
+    otra.retomar(json::parse(t.paraGuardar().dump()), m.ahoraMs);
+    CHECK(otra.hacer("deshacer", {}, m).empty() && otra.datos()["momentos"].empty() && otra.datos()["votos"] == 3 && !otra.puedeDeshacer(m),
+          "y el de antes también, con el programa vuelto a abrir");
+}
 /// Un chico sin permiso de imagen detrás de otro: la misma escena, aunque en el medio alguien puso otra.
 void laEscenaQuePide() {
     PedidoDeEscena p;
@@ -135,6 +165,15 @@ void laEscenaQuePide() {
     CHECK(p.tomar(pide("General", "c"), "Primer plano", false) == "General", "otra persona: de nuevo");
     CHECK(p.tomar(pide("General", "d"), "General", false).empty(), "si ya se ve, nada");
     CHECK(p.tomar(json::array(), "General", false).empty() && p.tomar(pide("General", "d"), "Placa", false) == "General", "dejó de pedirla y volvió");
+    // Sin permiso de imagen: mientras dure, no se queda otra con cámaras, la ponga quien la ponga.
+    PedidoDeEscena c;
+    json cuidar = pide("General", "bruno");
+    cuidar[0]["cuidar"] = true;
+    CHECK(c.tomar(cuidar, "Primer plano", true) == "General", "al reabrir con alguien sin permiso arriba, también");
+    CHECK(c.tomar(cuidar, "General", false).empty() && c.tomar(cuidar, "Primer plano", false) == "General", "alguien puso otra: vuelve");
+    CHECK(c.tomar(cuidar, "Volvemos", false, false).empty(), "una placa se respeta");
+    CHECK(c.tomar(cuidar, "Primer plano", false) == "General", "y al salir de la placa, de nuevo");
+    CHECK(c.tomar(pide("Entrega", "dario"), "General", false) == "Entrega" && c.tomar(pide("Entrega", "dario"), "Primer plano", false).empty(), "con el que sigue, como siempre");
     PedidoDeEscena q;
     CHECK(q.tomar(json::array({json{{"escena", "Mañana"}, {"alAbrir", true}}}), "Placa", true) == "Mañana", "salvo que lo diga");
 }
@@ -144,6 +183,7 @@ int main() {
     loRaro();
     deshacer();
     deshacerPorSeparado();
+    deshacerConLoQueLlego();
     laEscenaQuePide();
     return fin();
 }

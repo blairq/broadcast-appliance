@@ -29,24 +29,16 @@ ColumnLayout {
         if (hasta > 0 && hasta <= desde) { error = qsTr("El final va después del principio."); return }
         hacer("ajustar", { id: c.id, desde: desde, hasta: hasta })
     }
-    /// El nombre lleva la fecha. Si cruza dos archivos de la grabación, sale un video de cada uno.
+    /// El nombre lleva la fecha.
     function separar(c) {
-        const n = c.pedazos.length, dia = Qt.formatDate(new Date(c.graba), "yyyy-MM-dd")
-        error = n === 0 ? qsTr("No está la grabación de este momento.") : ""
-        c.pedazos.forEach((p, i) => {
-            const titulo = (c.titulo || qsTr("Momento")) + " " + dia + (n > 1 ? " " + qsTr("parte %1 de %2").arg(i + 1).arg(n) : "")
-            const e = cortador.cortar(c.id + "-" + i, p.archivo, p.desde, p.hasta, titulo, qsTr("Para la familia"))
-            if (e) error = e
-        })
+        const titulo = (c.titulo || qsTr("Momento")) + " " + Qt.formatDate(new Date(c.graba), "yyyy-MM-dd")
+        error = String(cortador.cortar(idDe(c), c.archivo, c.desde, c.hasta, titulo, qsTr("Para la familia")) || "")
     }
-    /// Cómo van los videos de un momento: el que falla manda, después el que falta.
-    function trabajo(c) {
-        const l = c.pedazos.map((_, i) => cortador.trabajos[c.id + "-" + i]).filter(t => !!t)
-        if (l.length === 0) return { estado: "", rutas: [], error: "" }
-        const mal = l.find(t => t.estado === "error")
-        const estado = mal ? "error" : l.every(t => t.estado === "listo") ? "listo" : "cortando"
-        return { estado: estado, rutas: l.map(t => t.ruta).filter(r => !!r), error: mal ? mal.error : "" }
-    }
+    // Los números de los momentos vuelven a empezar en cada celebración.
+    function idDe(c) { return c.id + "-" + c.graba }
+    /// Lo que ya se separó otro día.
+    readonly property string firma: visible ? todos.map(c => idDe(c) + c.archivo).join("|") : ""
+    onFirmaChanged: if (firma !== "") cortador.recordar(todos.map(c => ({ id: idDe(c), archivo: c.archivo })))
     spacing: 8
 
     component Rotulo: Text { Layout.fillWidth: true; color: Theme.textDim; wrapMode: Text.WordWrap; textFormat: Text.PlainText; font { family: Theme.font; pixelSize: 14 } }
@@ -100,8 +92,9 @@ ColumnLayout {
         delegate: Rectangle {
             id: una
             required property int index
-            readonly property var c: vm.cortes[index] || ({ id: "", titulo: "", desde: 0, hasta: 0, pedazos: [], graba: 0 })
-            readonly property var t: vm.trabajo(c)
+            readonly property var c: vm.cortes[index] || ({ id: "", titulo: "", desde: 0, hasta: 0, archivo: "", graba: 0 })
+            readonly property var t: vm.cortador.trabajos[vm.idDe(c)] || ({ estado: "", ruta: "", error: "" })
+            readonly property bool haciendo: t.estado === "espera" || t.estado === "cortando"
             Layout.fillWidth: true
             implicitHeight: cuerpo.implicitHeight + 24; radius: Theme.redondeo(12)
             color: Theme.velo(0.05)
@@ -109,22 +102,27 @@ ColumnLayout {
                 id: cuerpo
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
                 spacing: 6
-                RowLayout {
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: una.c.titulo || qsTr("Momento"); color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+                Flow {
                     Layout.fillWidth: true; spacing: 8
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: una.c.titulo || qsTr("Momento"); color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
-                    GlassButton { visible: una.t.estado === "listo"; text: qsTr("Mostrar el video"); onClicked: Qt.openUrlExternally(vm.rutas.url(una.t.rutas[0])) }
-                    GlassButton { text: una.t.estado === "listo" ? qsTr("Separar de nuevo") : qsTr("Separar"); active: una.t.estado === ""; enabled: una.t.estado !== "cortando"; onClicked: vm.separar(una.c) }
+                    GlassButton { visible: una.t.estado === "listo"; text: qsTr("Mostrar el video"); onClicked: Qt.openUrlExternally(vm.rutas.url(una.t.ruta)) }
+                    GlassButton { visible: una.t.estado === "listo"; text: qsTr("Abrir la carpeta"); onClicked: Qt.openUrlExternally(vm.rutas.url(vm.cortador.carpetaDe(vm.idDe(una.c)))) }
+                    GlassButton { text: una.t.estado === "listo" ? qsTr("Separar de nuevo") : qsTr("Separar"); active: una.t.estado === ""; enabled: !una.haciendo; onClicked: vm.separar(una.c) }
                 }
                 Rotulo {
                     visible: text !== ""
                     text: una.t.estado === "error" ? una.t.error
-                          : una.t.estado === "cortando" ? qsTr("Separando…")
-                          : una.t.estado === "listo" ? qsTr("Listo. Está en la carpeta «Para la familia», al lado de la grabación.")
-                          : una.c.pedazos.length > 1 ? qsTr("La grabación está partida justo ahí: salen %1 videos seguidos.").arg(una.c.pedazos.length) : ""
+                          : una.haciendo ? qsTr("Separando…")
+                          : una.t.estado === "listo" ? qsTr("Listo. Está en la carpeta «Para la familia», al lado de la grabación.") : ""
                     color: una.t.estado === "error" ? Theme.warn : una.t.estado === "listo" ? Theme.legible(Theme.ok) : Theme.textDim
                 }
+                Rotulo {
+                    visible: una.c.tapado === true
+                    text: qsTr("Una parte se tapó y así quedó grabada: en el video se ve la placa y no se oye nada.")
+                    color: Theme.warn
+                }
                 Flow {
-                    visible: una.t.estado !== "cortando"
+                    visible: !una.haciendo
                     Layout.fillWidth: true; spacing: 16
                     Punta { texto: qsTr("Empieza"); valor: una.c.desde; onPuesto: (s) => vm.poner(una.c, s, una.c.hasta) }
                     Punta { texto: qsTr("Termina"); alFinal: true; valor: una.c.hasta; onPuesto: (s) => vm.poner(una.c, una.c.desde, s) }

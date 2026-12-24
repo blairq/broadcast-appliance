@@ -154,6 +154,9 @@ void lo_que_ve_el_publico() {
 
     // Un navegador que no pregunto nada no ve ninguna como suya.
     const json w = p.listaPublica("nadie");
+    CHECK(p.listaPublica("nadie", false).dump().find("\"nombre\":\"") == std::string::npos &&
+              p.listaComun(false).dump().find("\"nombre\":\"") == std::string::npos,
+          "en una clase, sin el nombre de quien preguntó");
     CHECK(w["mias"].empty(), "el que no pregunto no tiene ninguna suya");
     CHECK(w["otras"].size() == 2, "y ve las dos que siguen en juego");
 }

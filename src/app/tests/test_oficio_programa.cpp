@@ -3,6 +3,41 @@
 
 #include <array>
 
+/// Las caras salen tapadas en el vivo y a la vista en la grabación: se revisa todo momento que tenga un rato
+/// de esos adentro, y eso lo aprueba una persona.
+static void probarCaras() {
+    Sesion s("programa");
+    const auto momento = [&s] { return json(s.v()["privado"]["momentos"].back()); };
+    s.m.grabaDesdeMs = s.m.ahoraMs, s.m.grabaArchivo = "/videos/ba-1-00000.mkv";
+    CHECK(s("temas", {{"texto", "$ Auriculares Norte\nCharla"}}) && s("caras", {{"tapadas", true}}), "tapadas desde el principio");
+    s.m.ahoraMs += 600'000;
+    CHECK(s("siguiente"), "la mención empieza con las caras tapadas");
+    s.m.ahoraMs += 80'000;
+    CHECK(s("caras", {{"tapadas", false}}) && s("caras", {{"tapadas", false}}), "se dejan de tapar; decirlo dos veces no cambia nada");
+    s.m.ahoraMs += 10'000;
+    CHECK(s("siguiente") && momento()["mencion"] == true && momento()["cuidado"] == true, "la mención que empezó tapada se revisa");
+    CHECK(s("marcar") && momento()["cuidado"] == true && momento()["caras"] == true && !momento().contains("iniMs"), "marcado diez segundos después, también");
+    s.m.ahoraMs += 60'000;
+    CHECK(s("marcar") && momento()["cuidado"] == false, "y un minuto después, no");
+    const json k = momento();
+    const auto desde = k["desdeSeg"].get<std::int64_t>();
+    CHECK(s("momento", {{"id", k["id"]}, {"desdeSeg", desde - 50}, {"dura", 83}}) && momento()["cuidado"] == true, "correrle el principio hasta ahí lo pide");
+
+    s.m.deAfuera = true;
+    CHECK(!s("momento", {{"id", k["id"]}, {"revisado", true}}) && !momento().value("revisado", false) && !s("caras", {{"tapadas", true}}),
+          "ni el asistente ni un teléfono lo dan por mirado");
+    s.m.deAfuera = false;
+    CHECK(s("momento", {{"id", k["id"]}, {"revisado", true}}) && momento()["revisado"] == true, "una persona, sí");
+    CHECK(s("momento", {{"id", k["id"]}, {"titulo", "Otro"}, {"dura", 70}}) && momento()["revisado"] == true, "acortarlo no agrega nada sin mirar");
+    CHECK(s("momento", {{"id", k["id"]}, {"dura", 120}}) && momento()["revisado"] == false, "alargarlo lo vuelve a pedir");
+    CHECK(s("momento", {{"id", k["id"]}, {"revisado", true}}) && s("momento", {{"id", k["id"]}, {"desdeSeg", desde - 60}}) && momento()["revisado"] == false,
+          "y empezarlo antes, también");
+
+    CHECK(s("caras", {{"tapadas", true}}) && s("nuevo") && s("marcar") && momento()["cuidado"] == true, "otra noche, con las caras todavía tapadas");
+    CHECK(s("caras", {{"tapadas", false}}) && s("nuevo"), "y otra, sin tapar");
+    CHECK(s("marcar") && momento()["cuidado"] == false, "no arrastra lo de la anterior");
+}
+
 int main() {
     Sesion s("programa");
     CHECK(s("temas", {{"texto", "Saludos\nJuego\nPreguntas"}}) && s("marcar"), "antes de salir");
@@ -132,7 +167,7 @@ int main() {
     const auto graba = s.m.ahoraMs;
     CHECK(s("nuevo") && s("marcar") && s("marcar") && s.v()["privado"]["momentos"].size() == 1, "dos toques seguidos son una sola marca");
     s.m.ahoraMs = graba + 15'000, s.m.retardoMs = 15'000;
-    CHECK(s("tapo") && s.v()["privado"]["tapados"][0] == json({{"desdeSeg", 597}, {"hastaSeg", 616}, {"archivo", "/videos/ba-9-00000.mkv"}}), "tapar queda anotado");
+    CHECK(s("tapo") && s.v()["privado"]["tapados"][0] == json({{"desdeSeg", 597}, {"hastaSeg", 616}, {"archivo", "/videos/ba-9-00000.mkv"}, {"suelto", false}}), "tapar queda anotado");
     CHECK(s.v()["privado"]["momentos"][0]["cuidado"] == true && publico(s.v()).dump().find("tapado") == std::string::npos, "y el momento lo dice");
     s.m.ahoraMs = graba + 120'000;
     CHECK(s("marcar") && s.v()["privado"]["momentos"][1]["cuidado"] == false && s("momento", {{"id", s.v()["privado"]["momentos"][0]["id"]}, {"revisado", true}}) &&
@@ -163,6 +198,7 @@ int main() {
     CHECK(s("caras", {{"tapadas", true}}) && s("marcar") && s.v()["privado"]["momentos"].back()["cuidado"] == true && s("caras", {{"tapadas", false}}), "con las caras tapadas");
     s.m.ahoraMs += 60'000;
     CHECK(s("marcar") && s.v()["privado"]["momentos"].back()["cuidado"] == false, "y sin tapar, no hace falta");
+    probarCaras();
 
     // La cuenta regresiva: por minutos o hasta una hora, y sigue sola con el reloj.
     CHECK(s.v()["privado"]["cuenta"] == -1 && s.rotulo("cuenta").is_null() && s("cuenta", {{"minutos", 5}}) && s.v()["privado"]["cuenta"] == 300 &&
@@ -186,6 +222,70 @@ int main() {
     CHECK(s("votacion", {{"titulo", "¿Otra?"}, {"opciones", "Sí\nNo"}, {"solo_escena", true}}) && s.v()["juego"].is_null() && !s.rotulo("votacion").is_null() &&
               s.v()["privado"]["juego"]["titulo"] == "¿Otra?" && s("quitar_juego"),
           "solo en la escena");
+
+    // La grabación se parte cada tanto: lo tapado al final de un tramo cae en un momento del siguiente.
+    CHECK(s("nuevo"), "otra noche");
+    s.m.grabaDesdeMs = s.m.ahoraMs, s.m.grabaArchivo = "/videos/ba-9-00000.mkv";
+    s.m.ahoraMs += 895'000;
+    CHECK(s("tapo") && s.v()["privado"]["tapados"][0]["suelto"] == true, "tapado a los 14:55");
+    s.m.ahoraMs += 15'000, s.m.grabaArchivo = "/videos/ba-9-00001.mkv";
+    CHECK(s("marcar") && s.v()["privado"]["momentos"][0]["cuidado"] == true && s.v()["privado"]["tapados"][0]["suelto"] == false, "y marcado a los 15:10");
+    s.m.ahoraMs += 10'000, s.m.grabaArchivo = "/videos/ba-10-00001.mkv";
+    CHECK(s("marcar") && s.v()["privado"]["momentos"][1]["cuidado"] == false, "en otra grabación, no");
+    s.m.ahoraMs += 60'000;
+    CHECK(s("tapo") && s.v()["privado"]["tapados"][1]["suelto"] == true, "el que no pisa ningún momento se avisa aparte");
+
+    // Deshacer lo que se quitó, como lo pide la ventana: vuelve eso y nada más.
+    Mesa mesa(*s.o, s.d);
+    const auto haz = [&](const char* accion, const json& a = json::object()) { return mesa.hacer(accion, a, s.m).empty(); };
+    const auto deshacer = [&](const char* accion) {
+        const json v = mesa.vista(s.m);
+        for (const auto& p : v["privado"]["pasos"])
+            if (p["accion"] == accion) return haz("deshacer", {{"paso", p["id"]}});
+        return false;
+    };
+    const auto votan = [&](const char* quien) {
+        return haz("contar", {{"mensajes", {{{"source", "twitch"}, {"author", quien}, {"text", "1"}}}}, {"sinDeshacer", true}});
+    };
+    CHECK(haz("votacion", {{"titulo", "¿Otra?"}, {"opciones", "Sí\nNo"}}) && votan("a") && haz("quitar", {{"id", "k1"}}) && votan("b") && votan("c") &&
+              haz("tapo", {{"sinDeshacer", true}}) && deshacer("quitar"),
+          "quitar un momento y arrepentirse");
+    CHECK(mesa.vista(s.m)["juego"]["total"] == 3 && mesa.vista(s.m)["privado"]["tapados"].size() == 3 && mesa.vista(s.m)["privado"]["momentos"].size() == 2 &&
+              mesa.vista(s.m)["privado"]["momentos"][0]["id"] == "k1",
+          "los votos y lo tapado mientras tanto quedan");
+    CHECK(haz("nuevo") && mesa.vista(s.m)["juego"].is_null() && deshacer("nuevo") && mesa.vista(s.m)["privado"]["momentos"].size() == 2 &&
+              mesa.vista(s.m)["juego"]["total"] == 3,
+          "«Otra noche» sin querer");
+
+    // Las alertas: se ven de a una, suman a la meta y no necesitan nada abierto.
+    const auto llega = [&s](const char* tipo, const char* quien, int cantidad, const char* monto = "") {
+        return s("contar", {{"mensajes", {{{"source", "twitch"}, {"author", quien}, {"text", "hola"}, {"tipo", tipo}, {"cantidad", cantidad}, {"monto", monto}}}}, {"sinDeshacer", true}});
+    };
+    const auto enPantalla = [&s]() { const json r = s.rotulo("alerta"); return r.is_null() ? json() : json::parse(r["datos"].get<std::string>()); };
+    const int van = s.v()["meta"]["van"].get<int>();
+    CHECK(enPantalla().is_null() && llega("mensaje", "tato", 1) && s.v()["privado"]["avisos"].empty() && llega("regalo", "Mora", 5) && llega("raid", "Lu", 80) &&
+              llega("suscripcion", "Kiwi", 14) && llega("superchat", "Vale", 1, "$ 5,00"),
+          "llegan juntas");
+    CHECK(enPantalla()["nombre"] == "Mora" && enPantalla()["cantidad"] == 5 && s.v()["meta"]["van"] == van + 6, "la primera; el regalo suma cinco, la suscripción una y el raid nada");
+    s.m.ahoraMs += 8'000;
+    CHECK(enPantalla().is_null(), "un hueco");
+    s.m.ahoraMs += 1'000;
+    CHECK(enPantalla()["nombre"] == "Lu", "y la que sigue");
+    CHECK(s.v()["gracias"].empty() && s("alertas", {{"web", true}}) && s.v()["gracias"].size() == 4 && publico(s.v()).dump().find("5,00") == std::string::npos,
+          "en la página, solo si se elige y sin la plata");
+    CHECK(s("quitar_aviso", {{"id", s.v()["privado"]["avisos"][1]["id"]}}) && enPantalla().is_null() && s.v()["gracias"].size() == 3, "sacar a alguien lo saca también de la pantalla");
+    s.m.ahoraMs += 120'000;
+    CHECK(s("probar_alerta", {{"tipo", "regalo"}, {"cantidad", 3}}) && enPantalla()["prueba"] == true && s.v()["meta"]["van"] == van + 9 && s.v()["gracias"].size() == 3, "una de prueba");
+    s.m.ahoraMs += 8'000;
+    CHECK(enPantalla().is_null() && s.v()["meta"]["van"] == van + 6, "la meta vuelve a lo que era");
+    const auto deAntes = [&s](std::int64_t ms) {
+        return s("contar", {{"mensajes", {{{"source", "twitch"}, {"author", "Leo"}, {"text", ""}, {"tipo", "suscripcion"}, {"cantidad", 0}, {"ms", ms}}}}, {"sinDeshacer", true}});
+    };
+    const std::int64_t hoy = s.m.ahoraMs;
+    CHECK(deAntes(hoy) && deAntes(hoy) && deAntes(hoy - 3'600'000) && s.v()["meta"]["van"] == van + 7, "al reconectar llega de nuevo: cuenta una vez");
+    CHECK(s("alertas", {{"pantalla", false}, {"meta", false}}) && llega("suscripcion", "Ana", 1) && enPantalla().is_null() && s.v()["meta"]["van"] == van + 7 && s("meta", {{"titulo", "Subs"}, {"van", 3}}),
+          "apagadas");
+    s.m.grabaDesdeMs = 0;
 
     CHECK(s("nuevo") && s.v()["privado"]["momentos"].empty() && s.v()["temas"][0]["estado"] == "pendiente" &&
               s.v()["meta"]["van"] == 3 && s.v()["privado"]["capitulos"] == "",

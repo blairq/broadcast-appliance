@@ -58,6 +58,7 @@ ColumnLayout {
         }
         GlassButton { implicitHeight: 46; radius: Theme.redondeo(14); visible: raiz.miembros.length > 0; text: qsTr("Dejarla como está"); onClicked: { raiz.pegando = false; raiz.error = "" } }
     }
+    BotonDeshacer { visible: enabled && !raiz.cargando }
     AsambleaAvisos { error: raiz.error; avisos: (raiz.p.avisos || []).filter(a => a.que !== "repetidos") }
     Rectangle { // un nombre dos veces: una persona con dos unidades, o dos personas. Se pregunta de a uno.
         visible: raiz.parecidos.length > 0 && !raiz.cargando

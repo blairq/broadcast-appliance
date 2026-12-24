@@ -46,16 +46,18 @@ Item {
                                                     qsTr("La celebración está tapada: se destapa con «Volver a mostrar»."))
         else Studio.salidas.placaDelOficioUi(false)
     }
-    function destapar() { if (!saleAlgo && tapado) oficio.hacer("tapar", { si: false, sinDeshacer: true }) }
+    /// Lo que se tapó para terminar vuelve solo cuando ya no sale nada. Una parte privada, no: si se cortó
+    /// la transmisión en el medio, al volver tiene que seguir tapada.
+    function destapar() { if (!saleAlgo && tapado && vista.alTerminar === true) oficio.hacer("tapar", { si: false, sinDeshacer: true }) }
 
     // --- Lo que «deshacer» no toca ------------------------------------------------------------------
-    property var queda: null
-    function anotar() { queda = { tapado: vista.tapado, proyector: vista.proyector, sala: vista.sala, tramos: vista.tramos, marcas: vista.marcas } }
+    // Volver una estrofa no destapa a las casas: mostrar de nuevo lo decide una persona.
+    property bool estabaTapado: false
     Connections {
         target: ce.oficio
         function onCambioDatos(accion) {
-            if (accion === "deshacer" && ce.queda) ce.oficio.hacer("reponer", Object.assign({ sinDeshacer: true }, ce.queda))
-            ce.anotar()
+            if (accion === "deshacer" && ce.estabaTapado) ce.oficio.hacer("tapar", { si: true, sinDeshacer: true })
+            ce.estabaTapado = ce.tapado
             if (accion === "sala") ce.guardarSala()
         }
     }
@@ -72,17 +74,17 @@ Item {
         if (!s || !sala || Object.keys(s).every(k => s[k] === sala[k])) return
         oficio.hacer("sala", Object.assign({ sinDeshacer: true }, s))
     }
+    /// Las escenas que van a un proyector o al coro, nunca a la transmisión.
+    readonly property var deSala: Object.values(pantallas.escenas)
     PantallasDeSala { id: pantallas; onMonitoresChanged: Qt.callLater(pantallas.reponer) }
 
-    // --- Los archivos de la grabación --------------------------------------------------------------------
+    // --- La grabación ------------------------------------------------------------------------------------
+    // Si se corta y vuelve, sigue en otro archivo y los minutos se cuentan de nuevo.
     readonly property string archivo: Studio.emision && Studio.emision.grabacion ? Studio.emision.grabacion.archivo || "" : ""
     readonly property double grabaDesde: Studio.aire.grabaDesdeMs || 0
     function anotarArchivo() { if (oficio && archivo !== "" && grabaDesde > 0) oficio.hacer("tramo", { sinDeshacer: true }) }
     onArchivoChanged: Qt.callLater(anotarArchivo)
     onGrabaDesdeChanged: Qt.callLater(anotarArchivo)
-    readonly property var pase: Studio.emision ? Studio.emision.remux || ({}) : ({})
-    // Al terminar, el archivo puede pasar a MP4 y cambiar de nombre.
-    onPaseChanged: if (oficio && pase.ok === true && pase.andando !== true && pase.destino) oficio.hacer("tramo", { antes: pase.archivo, archivo: pase.destino, sinDeshacer: true })
 
     readonly property var sala: vista.sala || null
     readonly property string temaDeSala: sala ? sala.tema : ""
@@ -97,5 +99,5 @@ Item {
     // Después de que todos se enteren de que se abrió: estrenar le cambia el nombre.
     onAbiertoChanged: Qt.callLater(estrenar)
     onSaleAlgoChanged: destapar()
-    Component.onCompleted: { traerSala(); anotar(); Qt.callLater(estrenar); destapar(); Qt.callLater(fundir) }
+    Component.onCompleted: { traerSala(); estabaTapado = tapado; Qt.callLater(estrenar); destapar(); Qt.callLater(fundir) }
 }

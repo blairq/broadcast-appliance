@@ -154,7 +154,12 @@ Bloque {
                                         onClicked: raiz.anotar({ hoja: modelData.v }) }
             }
         }
-        Text { text: qsTr("Certificados"); color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 16; weight: Font.Bold } }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: qsTr("Certificados"); color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 16; weight: Font.Bold } }
+            GlassButton { text: qsTr("Armar los certificados"); enabled: !raiz.armando && raiz.grupos.some(g => raiz.cuantos[g] > 0); onClicked: raiz.armar("certificados", raiz.grupos) }
+        }
         Flow {
             Layout.fillWidth: true
             spacing: 6
@@ -168,7 +173,6 @@ Bloque {
                 }
             }
         }
-        GlassButton { text: qsTr("Armar los certificados"); enabled: !raiz.armando && raiz.grupos.some(g => raiz.cuantos[g] > 0); onClicked: raiz.armar("certificados", raiz.grupos) }
         Repeater {
             model: [{ k: "evento", t: qsTr("Nombre del evento") }, { k: "detalle", t: qsTr("Un renglón más: horas o modalidad") },
                     { k: "firma", t: qsTr("Quién firma los certificados") }, { k: "cargo", t: qsTr("Su cargo") }]

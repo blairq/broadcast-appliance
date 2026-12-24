@@ -54,14 +54,15 @@ Bloque {
     }
     Flow {
         Layout.fillWidth: true
-        visible: raiz.ventana.conSonido && salidas.length > 0
+        visible: raiz.ventana.conSonido
         /// Se piden al abrir y al prenderlo: enchufar unos auriculares cambia la lista.
         property var salidas: []
-        onVisibleChanged: salidas = Array.from(Studio.alarmas.sonido.dispositivosUi())
+        readonly property bool pide: raiz.ventana.conSonido
+        onPideChanged: salidas = Array.from(Studio.alarmas.sonido.dispositivosUi())
         Component.onCompleted: salidas = Array.from(Studio.alarmas.sonido.dispositivosUi())
         spacing: 6
         Repeater {
-            model: [""].concat(parent.salidas)
+            model: parent.salidas.length > 0 ? [""].concat(parent.salidas) : []
             delegate: GlassButton {
                 required property string modelData
                 compact: true

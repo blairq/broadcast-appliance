@@ -311,7 +311,8 @@ def abrir():
         # Tantas unidades como bancas tenga el Cuerpo (y la de la presidencia), salvo que se pidan más.
         sim = Simulador(lado_ccu, unidades=max(int(c.get("simulador_unidades", 12)), len(nombres) + 1),
                         actividad_s=float(c.get("simulador_actividad_s", 0)),
-                        dobles=c.get("simulador_dobles", [12]))  # una DDI doble para ver las dos mitades
+                        dobles=c.get("simulador_dobles", [12]),  # una DDI doble para ver las dos mitades
+                        modo=m.MODOS.get(c.get("simulador_modo", "operador"), 0))
         sim.arrancar()
         if simple:
             return SerieSimple(FlujoSocket(a), traza=al_traza), "simulador (Simple)"
@@ -432,22 +433,19 @@ def _cuerpo_cambio(_datos, _de):
 
 
 def leer_mapa() -> None:
-    """El mapa unidad↔banca y los nombres, del Cuerpo (dcn_unidad de cada integrante)."""
+    """El mapa unidad↔banca y los nombres, de los asientos de la mesa (en todas las versiones que traen los micrófonos)."""
     try:
-        r = plugin.llamar("cuerpo_listar", {}, timeout=10)
+        r = plugin.llamar("microfonos_estado", {}, timeout=10)
     except RuntimeError:
         return
     u2b, nom = {}, {}
-    for i in (r or {}).get("integrantes", []):
+    for i in (r or {}).get("asientos", []):
         b = str(i.get("banca", "")).strip()
         if not b:
             continue
         nom[b] = i.get("nombre", "")
-        try:
-            if i.get("dcn_unidad") not in (None, ""):
-                u2b[int(i["dcn_unidad"])] = b
-        except (TypeError, ValueError):
-            pass
+        if i.get("unidad"):
+            u2b[int(i["unidad"])] = b
     if u2b != mapa_u2b or nom != nombres:
         mapa_u2b.clear()
         mapa_u2b.update(u2b)
@@ -471,16 +469,8 @@ def asignar_aprendida(u: int) -> None:
 
 
 def asignar(banca: str, u: int) -> None:
-    r = plugin.llamar("integrante_ver", {"clave": banca}, timeout=10) or {}
-    if not r.get("id"):
-        raise RuntimeError(f"no hay nadie con la banca {banca} en el Cuerpo")
-    # La unidad es de UNA banca: si otra la tenía, se la saca.
-    vieja = mapa_u2b.get(u)
-    if vieja and vieja != banca:
-        rv = plugin.llamar("integrante_ver", {"clave": vieja}, timeout=10) or {}
-        if rv.get("id"):
-            plugin.llamar("integrante_editar", {"id": rv["id"], "dcn_unidad": ""}, timeout=10)
-    plugin.llamar("integrante_editar", {"id": r["id"], "dcn_unidad": str(u)}, timeout=10)
+    # La unidad es de UNA banca: si otra la tenía, la app se la saca.
+    plugin.llamar("microfonos_asignar", {"banca": banca, "unidad": u}, timeout=10)
     registrar(f"unidad {u} asignada a la banca {banca}")
     leer_mapa()
 
@@ -517,10 +507,11 @@ def _estado(_a):
           "host": {"type": "string"},
           "puerto_tcp": {"type": "integer"}, "solo_escuchar": {"type": "boolean"}, "escape": {"type": "string"},
           "traza": {"type": "boolean"}, "simulador_unidades": {"type": "integer"},
-          "simulador_actividad_s": {"type": "number"}})
+          "simulador_actividad_s": {"type": "number"},
+          "simulador_modo": {"type": "string", "enum": list(m.MODOS)}})
 def _conectar(a):
     claves = ("transporte", "puerto", "velocidad", "protocolo", "host", "puerto_tcp", "solo_escuchar", "escape", "traza",
-              "simulador_actividad_s", "simulador_unidades", "rtscts", "tcp_fn_en_datos", "votacion", "asistencia")
+              "simulador_actividad_s", "simulador_unidades", "simulador_modo", "rtscts", "tcp_fn_en_datos", "votacion", "asistencia")
     cambios = {k: a[k] for k in claves if k in a}
     if cambios:
         c.update(cambios)

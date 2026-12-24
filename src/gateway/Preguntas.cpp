@@ -234,7 +234,7 @@ json Preguntas::lista() const {
     return out;
 }
 
-json Preguntas::listaPublica(const std::string& quien) const {
+json Preguntas::listaPublica(const std::string& quien, bool conNombres) const {
     std::lock_guard<std::mutex> g(m_);
     json mias = json::array();
     json otras = json::array();
@@ -252,7 +252,7 @@ json Preguntas::listaPublica(const std::string& quien) const {
         // nadie, y ver la propia descartada invita a mandarla de nuevo.
         if (p.estado == Estado::Descartada) continue;
         otras.push_back(json{{"id", p.id},
-                             {"nombre", p.nombre},
+                             {"nombre", conNombres ? json(p.nombre) : json(nullptr)},
                              {"texto", p.texto},
                              {"votos", p.votos},
                              {"alAire", p.estado == Estado::AlAire}});
@@ -275,14 +275,14 @@ std::string Preguntas::marcaDe(const std::string& id, const std::string& quien) 
     return buf;
 }
 
-json Preguntas::listaComun() const {
+json Preguntas::listaComun(bool conNombres) const {
     std::lock_guard<std::mutex> g(m_);
     json todas = json::array();
     json enCola = json::array();
     for (const Pregunta& p : ps_) {
         if (p.estado == Estado::Descartada) continue;
         todas.push_back(json{{"id", p.id},
-                             {"nombre", p.nombre},
+                             {"nombre", conNombres ? json(p.nombre) : json(nullptr)},
                              {"texto", p.texto},
                              {"votos", p.votos},
                              {"alAire", p.estado == Estado::AlAire},

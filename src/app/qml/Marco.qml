@@ -131,6 +131,10 @@ ApplicationWindow {
     /// desde esta ventana, desde «Salidas» o por el asistente.
     readonly property string faltaParaSalir: transmision.falta || ""
     onFaltaParaSalirChanged: Studio.emision.exigirParaSalirUi(faltaParaSalir)
+    /// Lo mismo para grabar: puede ser la misma condición u otra, y vale para el programa, para cada cámara
+    /// aparte y para la señal limpia a disco.
+    readonly property string faltaParaGrabar: transmision.faltaGrabar || ""
+    onFaltaParaGrabarChanged: Studio.emision.exigirParaGrabarUi(faltaParaGrabar)
     /// Algún destino se cortó y está volviendo a conectar.
     readonly property bool reconectando: Studio.aire.reconnecting || Array.from(Studio.emision.destinos).some(d => d.activo && d.reconectando)
     /// La ventana «Salir en vivo»: para empezar y, ya en vivo, para ver cómo va y terminar.
@@ -372,12 +376,17 @@ ApplicationWindow {
             }
             // Corta el sonido de estas alarmas (sus disparadores quedan silenciados: la
             // franja sigue hasta Reconocer). Apretado otra vez, les devuelve el sonido.
+            // Rellenos: el velo de siempre no se lee sobre el rojo.
             GlassButton {
-                compact: true
+                compact: true; active: true; activeColor: Theme.sobre(Theme.live)
                 text: Studio.alarmas.criticasSilenciadas ? qsTr("🔇 Silenciada") : qsTr("Silenciar")
                 onClicked: Studio.alarmas.silenciarCriticas(!Studio.alarmas.criticasSilenciadas)
             }
-            GlassButton { compact: true; text: qsTr("Reconocer (R)"); onClicked: Studio.alarmas.reconocer(0) }
+            GlassButton {
+                compact: true; active: true; activeColor: Theme.sobre(Theme.live)
+                text: qsTr("Reconocer (R)")
+                onClicked: Studio.alarmas.reconocer(0)
+            }
         }
     }
     Shortcut {

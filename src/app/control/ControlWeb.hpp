@@ -17,12 +17,13 @@
 //
 // Config/control-web.json (en la carpeta de datos del evento):
 //   {aparatos: [{id, nombre, hash, sal, perfil: ["*"] | [categorías], ip,
-//                creado_ms, ultimo_uso_ms, preferencias: {…}, solo?, vence?}],
+//                creado_ms, ultimo_uso_ms, preferencias: {…}, solo?, recibe?, vence?}],
 //    tunel: {habilitado, sal, hash_pin}}
 //
 // El teléfono de una página de operador (versiones/<id>/control/<pagina>/, el de la puerta) puede todavía
 // menos que su perfil: solo lo que su página declara en permisos.json (docs/versiones/formato.md):
 //   {"solo": {"oficio": ["ver", "llego"], "superficie_listar": true},   herramienta → sus acciones, o todas
+//    "recibe": {"oficio": ["vista.privado.charlas.*.titulo"]},          (opcional) de esa herramienta, qué le llega
 //    "dice": {"es": "Anota quién llega…", "en": "…"},                   lo que lee quien lo aprueba
 //    "vence": "evento" | "nunca"}
 // «evento»: un día sin usarlo y hay que emparejarlo de nuevo. Los de cada evento son de ese evento.
@@ -188,6 +189,8 @@ class ControlWeb : public QObject {
     /// Lo que declara una página de operador (`archivo`: su permisos.json), con `dice` ya en el idioma
     /// de la ventana. null si no trae; {error} si está mal (y entonces no se empareja).
     static json permisosDePagina(const std::filesystem::path& archivo);
+    /// De `j`, solo lo que nombran las rutas («charlas.*.titulo»; `*`, cualquiera). Con la ruta va todo lo de adentro.
+    static json soloEso(const json& j, const std::vector<std::string>& rutas);
     /// El gateway canjeó un código: queda una solicitud que una persona aprueba.
     /// "" o el error (código inválido, vencido o ya usado; demasiados aparatos).
     std::string solicitud(const std::string& solicitud, const std::string& codigo, const std::string& nombre,

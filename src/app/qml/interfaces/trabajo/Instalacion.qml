@@ -40,6 +40,7 @@ BloqueCartelera {
     }
     readonly property string nombreDelLugar: { const c = Studio.configuraciones ? Array.from(Studio.configuraciones.lista).find(x => x.activa) : null; return c ? c.nombre : "" }
 
+    readonly property bool provisorio: !!Studio.enlaces && Studio.enlaces.provisorio === true
     readonly property string enlacePlanilla: configs["precios-planilla"] ? configs["precios-planilla"].enlace || "" : ""
     readonly property string localPlanilla: configs["precios-planilla"] ? configs["precios-planilla"].local || "" : ""
     readonly property var planilla: v ? v.privado.planilla : null
@@ -90,8 +91,8 @@ BloqueCartelera {
           detalle: aparatos.length > 0 ? aparatos.map(a => a.nombre).join(", ") : qsTr("Se escanea una vez y queda. Cambia precios, avisos, turnos y teles, nada más.") ,
           accion: qsTr("Emparejar un teléfono"), hace: () => Studio.control.emparejarPaginaUi("mostrador", qsTr("El mostrador")),
           otra: aparatos.length > 0 ? qsTr("Ver los emparejados") : "", haceOtra: () => ventana.sacar("pagina:enlaces") },
-        { id: "carta", hecho: carta !== "" ? true : null, titulo: qsTr("El código QR de la carta, si lo vas a usar"),
-          detalle: carta !== "" ? qsTr("Imprimilo solo si la dirección es fija: con una que cambia, el papel deja de andar.") : qsTr("Hace falta el acceso desde internet, así el cliente la abre con sus datos."),
+        { id: "carta", hecho: carta !== "" && !provisorio ? true : null, titulo: qsTr("El código QR de la carta, si lo vas a usar"),
+          detalle: carta !== "" && provisorio ? qsTr("Todavía no lo imprimas: la dirección de ahora es provisoria y cambia en un rato, y el papel deja de andar. Con una dirección propia queda fija.") : carta !== "" ? qsTr("Imprimilo solo si la dirección es fija: con una que cambia, el papel deja de andar.") : qsTr("Hace falta el acceso desde internet, así el cliente la abre con sus datos."),
           accion: carta !== "" ? qsTr("Ver el código") : "", hace: () => Studio.mostrarQr(carta, qsTr("La carta"), "", "verde") }
     ].concat(!hay("precios-planilla") ? [] : [
         { id: "planilla", hecho: enlacePlanilla === "" ? null : leePlanilla, mal: enlacePlanilla !== "" && (!corre("precios-planilla") || (!!planilla && planilla.estado !== "bien")),
@@ -143,19 +144,31 @@ BloqueCartelera {
             id: pide
             required property var modelData
             Layout.fillWidth: true
-            implicitHeight: 62
+            implicitHeight: Math.max(62, queEs.implicitHeight + 24)
             radius: Theme.redondeo(14)
             color: Theme.destacado
             RowLayout {
                 anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
                 spacing: 8
-                Text {
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-                    text: qsTr("«%1» quiere entrar (%2).").arg(pide.modelData.nombre || "?").arg(pide.modelData.ip || "?")
-                    color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+                ColumnLayout {
+                    id: queEs
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                        text: qsTr("«%1» quiere entrar (%2).").arg(pide.modelData.nombre || "?").arg(pide.modelData.ip || "?")
+                        color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+                    }
+                    // Lo que va a poder hacer, dicho por la propia página (control/mostrador/permisos.json).
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        visible: !!pide.modelData.dice
+                        text: pide.modelData.dice || ""
+                        color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 14 }
+                    }
                 }
                 GlassButton { implicitHeight: 42; letra: 14; active: true; activeColor: Theme.bg; text: qsTr("No es de acá"); onClicked: Studio.controlWeb.aprobarUi(pide.modelData.id, false, "") }
-                GlassButton { implicitHeight: 42; letra: 14; active: true; activeColor: Theme.bg; text: qsTr("Aprobar"); onClicked: Studio.controlWeb.aprobarUi(pide.modelData.id, true, "oficio") }
+                GlassButton { implicitHeight: 42; letra: 14; active: true; activeColor: Theme.bg; text: qsTr("Aprobar"); onClicked: Studio.controlWeb.aprobarUi(pide.modelData.id, true, pide.modelData.dice ? "" : "oficio") }
             }
         }
     }

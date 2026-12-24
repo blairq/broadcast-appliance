@@ -64,8 +64,14 @@ class Cuerpo {
     json toma(const std::string& banca) const;
     /// Todas: {"<banca>": {camara, posicion}}.
     json tomas() const { return datos_.value("tomas", json::object()); }
-    /// Cambia la toma de una banca (`camara` vacía la saca). "" o el error.
-    std::string setToma(const std::string& banca, const std::string& camara, const std::string& posicion);
+    /// Cambia la toma de una banca (`camara` vacía la saca). "" o el error. `fija`: la cámara no se mueve,
+    /// así que vale sin posición.
+    std::string setToma(const std::string& banca, const std::string& camara, const std::string& posicion, bool fija = false);
+    /// Lo sentó la mesa de micrófonos (asamblea/MicrofonosSala), en un oficio sin bancas: no es un
+    /// integrante del cuerpo. No cuenta para el quórum ni sale en la página.
+    static bool esDeMicrofono(const json& integrante) {
+        return integrante.is_object() && integrante.value("de_microfono", false) == true;
+    }
 
     /// El recinto. Con `completo`, cada lugar trae su integrante ({id, nombre,
     /// bloque, preset_ptz, validado}) y `sin_lugar` las bancas del cuerpo que

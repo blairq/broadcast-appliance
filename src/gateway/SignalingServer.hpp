@@ -286,6 +286,9 @@ class SignalingServer {
     /// una llamada directa a un proceso que no esta se pierde, y el que se
     /// acredito ya guardo el telefono.
     std::vector<std::string> tomarAcreditaciones();
+    /// Los códigos del padrón, que manda A: escanear uno de ésos no gasta el tope de intentos de todos los
+    /// que salen por la misma dirección (un salón entero detrás de un wifi).
+    void conocerCodigos(std::set<std::string> codigos);
     /// Los que se inscribieron desde la página del evento: [{nombre, correo}]. Vacía el buzón.
     nlohmann::json tomarInscripciones();
 
@@ -735,10 +738,12 @@ class SignalingServer {
     /// Hay sitio del evento para mostrar (activo y su carpeta existe).
     bool eventoWebActivo(std::string* dir = nullptr) const;
     std::vector<std::string> acreditaciones_;
+    std::set<std::string> codigosDelPadron_; ///< con publicoM_
+    bool codigoDelPadron(const std::string& codigo);
     std::vector<nlohmann::json> inscripciones_;
     std::map<std::uint32_t, std::pair<int, std::int64_t>> inscripcionesPorIp_; ///< cuántas y desde cuándo
     Intentos codigosProbados_{30};  ///< para votar: los que no figuran
-    Intentos acreditadosPorIp_{60}; ///< «ya llegué»: acá no se sabe cuál existe, se cuentan todos
+    Intentos acreditadosPorIp_{60}; ///< «ya llegué»: los que no están en el padrón
     std::string fondoBytes_;
     std::string fondoTipo_;
     ShareStore& shares_;

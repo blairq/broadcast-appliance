@@ -188,6 +188,7 @@ json Quorum::cargarOficial(const json& r) {
     if (porDesempate) res["desempate"] = desempate;
     for (const char* k : {"metodo", "abrio_ms", "reservada", "origen"})
         if (r.contains(k)) res[k] = r[k];
+    if (enReserva()) res["reservada"] = true;
     if (deLosMiembros(may) && miembros() <= 0)
         res["aviso"] = ba::i18n::traducir("asamblea", "falta la cantidad de miembros del cuerpo (quorum_regla): esta mayoría se "
                                                       "cuenta sobre todos");

@@ -554,6 +554,7 @@ bool BroadcastEngine::borrarSalida(const std::string& id) {
             return false;
         }
     mezcla_->alBorrarSalida(id);
+    cuidados_.erase(id);
     return true;
 }
 
