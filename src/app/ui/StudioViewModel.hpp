@@ -819,6 +819,8 @@ class StudioViewModel : public QObject {
     audio::ObjetivoLoudness& objetivoLoudness();
 
    private:
+    /// La página del público, con el nombre del evento y los colores de la ventana.
+    void vestirPaginaPublico();
     /// Le manda el estado de los buses a las pantallas de tally de la sala.
     /// Se llama en cada cambio de escena y de aire: un tally que llega tarde
     /// es peor que no tenerlo, porque alguien se confia.
