@@ -15,8 +15,8 @@ Bloque {
 
     // El video de hoy: el del último tema que se grabó.
     readonly property string video: cortes.length > 0 ? cortes[cortes.length - 1].archivo : ""
-    /// Tapado de punta a punta; ante la duda, no.
-    readonly property bool grabaTapado: raiz.privado.videoTapado === true
+    /// Tapado de punta a punta; ante la duda, no. Es el de la última grabación (cada corte trae el suyo).
+    readonly property bool grabaTapado: cortes.length > 0 ? cortes[cortes.length - 1].tapado === true : raiz.privado.videoTapado === true
     /// Los que se grabaron desde que se abrió la clase, para el enlace del vivo.
     readonly property string vivo: {
         const v = Array.from(((Studio.evento.webVm.web || {}).sitio || {}).vivos || []).find(x => /youtu/.test(x.url || ""))
@@ -33,6 +33,8 @@ Bloque {
     readonly property var listos: cortes.filter(c => estado(c).estado === "listo")
     readonly property var pendientes: cortes.filter(c => !["listo", "espera", "cortando"].includes(estado(c).estado))
     readonly property string fallo: cortes.map(c => estado(c).error || "").find(e => e !== "") || ""
+    /// Cada video dice lo suyo: si la clase se grabó en dos partes, una puede tener las caras a la vista.
+    readonly property var conCaras: cortes.filter(c => c.tapado !== true)
     function separar() {
         for (const c of pendientes) {
             const e = cortador.cortar(c.id, c.archivo, c.desdeSeg, c.hastaSeg, c.titulo, qsTr("Temas"))
@@ -114,8 +116,10 @@ Bloque {
                 detalle: raiz.aire.recording ? qsTr("Dejá de grabar para poder separarlos.")
                        : raiz.cortador && raiz.cortador.ocupado ? qsTr("Separando: %1 de %2").arg(raiz.listos.length).arg(raiz.cortes.length)
                        : raiz.fallo !== "" ? raiz.fallo
-                       : raiz.pendientes.length === 0 ? qsTr("Listos los %n, en una carpeta al lado de la grabación. Mandale al que faltó solo el que se perdió.", "", raiz.listos.length)
-                       : qsTr("Separa la grabación en un archivo por tema, para mandarle al que faltó solo el que se perdió. La grabación entera queda como está.")
+                       : (raiz.pendientes.length === 0 ? qsTr("Listos los %n, en una carpeta al lado de la grabación. Mandale al que faltó solo el que se perdió.", "", raiz.listos.length)
+                       : qsTr("Separa la grabación en un archivo por tema, para mandarle al que faltó solo el que se perdió. La grabación entera queda como está."))
+                         + (raiz.conCaras.length > 0 && raiz.conCaras.length < raiz.cortes.length
+                            ? " " + qsTr("Con caras a la vista: %1. Esos son para la escuela, no para subirlos.").arg(raiz.conCaras.map(c => c.titulo).join(", ")) : "")
                 boton: raiz.pendientes.length > 0 ? qsTr("Separar los videos") : qsTr("Abrir la carpeta")
                 puede: !raiz.aire.recording && !raiz.cortador.ocupado
                 onTocado: raiz.pendientes.length > 0 ? raiz.separar() : raiz.verCarpeta(raiz.estado(raiz.listos[0]).ruta)

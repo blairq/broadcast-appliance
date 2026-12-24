@@ -86,7 +86,7 @@ Bloque {
                                  : qsTr("✋ %1").arg(name)
                             nota: !connected || !soloVoz ? "" : raiz.ventana.esperaNombre(name) ? qsTr("sin reconocer") : qsTr("no se muestra")
                             boton: !connected ? "" : habla ? qsTr("Terminó") : soloVoz ? qsTr("Que hable, sin imagen") : qsTr("Dar la palabra")
-                            onTocado: habla ? raiz.conf.speakerOnAir(uid, false) : raiz.ventana.darLaPalabra(uid, name, cam)
+                            onTocado: habla ? raiz.ventana.terminoDeHablar(uid) : raiz.ventana.darLaPalabra(uid, name, cam)
                         }
                     }
             }
