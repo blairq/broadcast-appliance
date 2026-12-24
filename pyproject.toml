@@ -9,6 +9,6 @@ description = "Repo-invariant pytest suite for the broadcast-appliance C++20 bro
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "src/plugins/sdk/tests", "assets/plugins", "versiones"]
 python_files = ["test_*.py"]
 addopts = "-ra"
