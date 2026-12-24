@@ -21,6 +21,7 @@
 #include "arranque/InterfazConfig.hpp"
 #include "asamblea/Bancas.hpp"
 #include "asamblea/CuerpoViewModel.hpp"
+#include "asamblea/MicrofonosSala.hpp"
 #include "asamblea/OrdenDelDia.hpp"
 #include "asamblea/Quorum.hpp"
 #include "asamblea/Sesion.hpp"
@@ -883,6 +884,15 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         v["rotulos"] = asamblea_->rotulos(uiValor("equipo.tema").toString().toStdString(), uiValor("equipo.tema.colores").toString().toStdString());
         return v;
     });
+    // Los micrófonos de mesa: las personas salen del oficio, y quien habla vuelve ahí.
+    asamblea_->conectarOficio({.tipo = [this]() { return oficio_->tipo().toStdString(); },
+                               .vista = [this]() { return oficio_->vistaJson(); },
+                               .hacer =
+                                   [this](const std::string& accion, const nlohmann::json& datos) {
+                                       // En la agenda «habla» es para la charla en curso: quien modera no figura y no es una falla.
+                                       (void)oficio_->aplicar(accion, datos);
+                                   }});
+    connect(oficio_.get(), &OficioViewModel::cambio, &asamblea_->microfonos(), &asamblea::MicrofonosSala::refrescar);
     // La página cuenta la sesión en el momento (sin cambios en lo que se ve, no se reenvía).
     connect(&asamblea_->sesion(), &asamblea::Sesion::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
     connect(&asamblea_->ordenDelDia(), &asamblea::OrdenDelDia::cambio, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
@@ -1884,6 +1894,8 @@ QObject* StudioViewModel::fluidezQml() const {
 QObject* StudioViewModel::accionesQml() const { return control_->accionesQml(); }
 QObject* StudioViewModel::notificadorQml() const { return notificador_.get(); }
 QObject* StudioViewModel::accesoRemotoQml() const { return sala_->accesoRemotoQml(); }
+QObject* StudioViewModel::microfonosQml() const { return asamblea_->microfonosQml(); }
+asamblea::IMicrofonos& StudioViewModel::microfonos() { return asamblea_->microfonos(); }
 QObject* StudioViewModel::seguirMicrofonoQml() const { return asamblea_->seguirMicrofonoQml(); }
 QObject* StudioViewModel::ordenDelDiaQml() const { return asamblea_->ordenDelDiaQml(); }
 QObject* StudioViewModel::informesQml() const { return asamblea_->informesQml(); }

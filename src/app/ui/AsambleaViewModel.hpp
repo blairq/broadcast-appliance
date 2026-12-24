@@ -12,6 +12,7 @@
 //   Quorum           presentes, mayorías y resultados oficiales
 //   OrdenDelDia      los puntos de la sesión y el uso de la palabra
 //   SeguirMicrofono  la banca que pidió la palabra por la central
+//   MicrofonosSala   los micrófonos de mesa para quien no sabe de equipos (la vista de cuatro sistemas)
 //   InformesResultado el resultado de la sesión en PDF
 //   Votaciones       las votaciones (central, celulares, Quórum)
 //   Presidencia      la consola de la presidencia (y el operador hablándole a un remoto)
@@ -78,6 +79,7 @@ class SesionRemota;
 class Votaciones;
 class Presidencia;
 class SeguirMicrofono;
+class MicrofonosSala;
 class OrdenDelDia;
 class InformesResultado;
 class Quorum;
@@ -140,6 +142,7 @@ class AsambleaViewModel : public QObject {
     asamblea::Votaciones* votaciones() { return votaciones_.get(); }
     asamblea::Presidencia* presidencia() { return presidencia_.get(); }
     asamblea::SeguirMicrofono& seguirMicrofono() { return *seguirMic_; }
+    asamblea::MicrofonosSala& microfonos() { return *microfonos_; }
     asamblea::OrdenDelDia& ordenDelDia() { return *ordenDia_; }
     asamblea::InformesResultado* informes() { return informes_.get(); }
     asamblea::Quorum& quorum() { return *quorum_; }
@@ -151,6 +154,7 @@ class AsambleaViewModel : public QObject {
     QObject* sesionRemotaQml() const;
     QObject* votacionesQml() const;
     QObject* seguirMicrofonoQml() const;
+    QObject* microfonosQml() const;
     QObject* ordenDelDiaQml() const;
     QObject* informesQml() const;
     QObject* quorumQml() const;
@@ -166,6 +170,14 @@ class AsambleaViewModel : public QObject {
     /// «Hablo yo» (asamblea::Presidencia): calla a todos y abre el micrófono de la
     /// presidencia en la central; con false lo cierra. Lo que falle se avisa.
     Q_INVOKABLE void hablaPresidencia(bool activo);
+
+    /// Lo que los micrófonos de mesa usan del oficio de esta versión (ui/OficioViewModel).
+    struct DelOficio {
+        std::function<std::string()> tipo;
+        std::function<nlohmann::json()> vista;
+        std::function<void(const std::string& accion, const nlohmann::json& datos)> hacer;
+    };
+    void conectarOficio(DelOficio o);
 
     /// Los oradores remotos con el tiempo que hablaron (de la sala): [{nombre, segundos}].
     nlohmann::json remotosPalabra() const;
@@ -255,6 +267,7 @@ class AsambleaViewModel : public QObject {
     std::vector<std::string> frenadas_, frenadasAparte_; ///< lo que se grababa al pasar a reservada
     std::map<std::string, int> frenadaRepeticion_;       ///< salida -> segundos
     std::unique_ptr<asamblea::Presidencia> presidencia_; ///< usa casi todo lo de arriba
+    std::unique_ptr<asamblea::MicrofonosSala> microfonos_; ///< usa la central, el seguimiento, la fila y el cuerpo
     std::unique_ptr<asamblea::RecintoModel> recinto_;    ///< lee el cuerpo, la fila, la central, la sesión y las cámaras
     /// El orador presencial cuyo tiempo se lleva en la central (banca@desde) y los avisos ya dados.
     std::string dcnOrador_;

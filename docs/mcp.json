@@ -8,11 +8,11 @@
     "«hay acople» llegue a audio_set sin que nadie nombre la herramienta."
   ],
   "fuente": "codigo",
-  "cuantas": 870,
+  "cuantas": 876,
   "por_clase": {
-    "lectura": 290,
-    "escritura": 509,
-    "aire": 52,
+    "lectura": 291,
+    "escritura": 512,
+    "aire": 54,
     "ui": 19
   },
   "categorias": [
@@ -706,6 +706,18 @@
         "medio_poner",
         "playlist_control",
         "playlist_crear"
+      ]
+    },
+    {
+      "id": "microfonos",
+      "titulo": "Micrófonos de mesa",
+      "herramientas": [
+        "microfonos_asignar",
+        "microfonos_conectar",
+        "microfonos_estado",
+        "microfonos_palabra",
+        "microfonos_probar",
+        "microfonos_seguir"
       ]
     },
     {
@@ -14093,7 +14105,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1239
+        "linea": 1242
       },
       "roles": [
         "asistente",
@@ -14177,7 +14189,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1259
+        "linea": 1262
       },
       "roles": [
         "asistente",
@@ -14972,7 +14984,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1274
+        "linea": 1277
       },
       "roles": [
         "asistente",
@@ -15038,7 +15050,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1204
+        "linea": 1207
       },
       "roles": [
         "asistente",
@@ -15122,7 +15134,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1295
+        "linea": 1298
       },
       "roles": [
         "asistente",
@@ -22790,6 +22802,239 @@
         "escenografo",
         "organizador"
       ]
+    },
+    {
+      "nombre": "microfonos_asignar",
+      "titulo": "De quién es cada micrófono",
+      "categoria": "microfonos",
+      "descripcion": "Con `unidad` y la persona (`nombre`, o `banca` en un concejo), ese micrófono queda suyo; con `unidad` sola, de nadie. Sin `unidad`, espera al próximo botón que se apriete en la sala y ese es el suyo. `camara` (y `posicion`) dice qué cámara mostrar cuando hable.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "unidad": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "El número del micrófono (microfonos_estado los da)."
+          },
+          "nombre": {
+            "type": "string",
+            "description": "La persona, como está cargada en el programa (`personas` de microfonos_estado)."
+          },
+          "banca": {
+            "type": "string",
+            "description": "En un concejo, la banca, que ya tiene a su persona."
+          },
+          "cargo": {
+            "type": "string"
+          },
+          "camara": {
+            "type": "string"
+          },
+          "posicion": {
+            "type": "string"
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "asignar microfono a una persona de quien es el microfono apretar el boton camara de cada microfono",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 66
+      },
+      "roles": []
+    },
+    {
+      "nombre": "microfonos_conectar",
+      "titulo": "Conectar los micrófonos de mesa",
+      "categoria": "microfonos",
+      "descripcion": "`como`: red (`donde`: la dirección del equipo), cable (`donde`: el puerto), siempre (el último que se usó en esta computadora), ejemplo (uno de mentira, para practicar sin el equipo) o soltar (deja de usarlo: la sala sigue sola). Tarda unos segundos: cómo quedó lo dice microfonos_estado. El programa empieza solo escuchando; `manejar: true`, con el equipo ya conectado y si la persona lo pide, lo deja además abrir y cerrar micrófonos.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "como": {
+            "type": "string",
+            "enum": [
+              "red",
+              "cable",
+              "siempre",
+              "ejemplo",
+              "soltar"
+            ]
+          },
+          "donde": {
+            "type": "string"
+          },
+          "manejar": {
+            "type": "boolean"
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "conectar los microfonos de la mesa equipo bosch por red por cable de ejemplo practicar",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 44
+      },
+      "roles": []
+    },
+    {
+      "nombre": "microfonos_estado",
+      "titulo": "Cómo están los micrófonos de mesa",
+      "categoria": "microfonos",
+      "descripcion": "Si el equipo está conectado (`equipo`, con el motivo si no), de quién es cada micrófono y con qué cámara (`asientos`), los que no son de nadie (`sueltos`), a quién falta darle uno (`personas` sin `banca`), cuáles están abiertos, qué pasa al abrirse (`hace`) y por qué ahora no cambian nada (`freno`).",
+      "esquema": {
+        "type": "object",
+        "properties": {}
+      },
+      "clase": "lectura",
+      "hilo": "interfaz",
+      "soloLectura": true,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "estado de los microfonos de mesa de quien es cada microfono esta conectado el equipo quien abrio",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 32
+      },
+      "roles": []
+    },
+    {
+      "nombre": "microfonos_palabra",
+      "titulo": "Darle la palabra a un micrófono de la mesa",
+      "categoria": "microfonos",
+      "descripcion": "Le da la palabra a mano a quien tiene ese micrófono (`unidad`, `nombre` o `banca`): su nombre y su cámara, según microfonos_seguir. No abre ni cierra micrófonos. `descartar: true` no acepta al que estaba propuesto.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "unidad": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "El número del micrófono (microfonos_estado los da)."
+          },
+          "nombre": {
+            "type": "string",
+            "description": "La persona, como está cargada en el programa (`personas` de microfonos_estado)."
+          },
+          "banca": {
+            "type": "string",
+            "description": "En un concejo, la banca, que ya tiene a su persona."
+          },
+          "descartar": {
+            "type": "boolean"
+          }
+        }
+      },
+      "clase": "aire",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "darle la palabra al que abrio el microfono aceptar descartar mostrar al que habla en la mesa",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 126
+      },
+      "roles": [],
+      "aire": {
+        "cuando": "siempre",
+        "por_que": "cambia quién tiene la palabra: su nombre y su cámara salen en pantalla"
+      }
+    },
+    {
+      "nombre": "microfonos_probar",
+      "titulo": "Probar los micrófonos de mesa",
+      "categoria": "microfonos",
+      "descripcion": "`activo: true` empieza la prueba: cada micrófono que se abre queda como probado y se dice qué haría (`ultimo` de microfonos_estado), sin cambiar nada de lo que sale. `activo: false` la termina. Con el equipo de ejemplo, `unidad` aprieta el botón de ese micrófono.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "activo": {
+            "type": "boolean"
+          },
+          "unidad": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "El número del micrófono (microfonos_estado los da)."
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "probar los microfonos sin salir al aire prueba de microfonos de la mesa",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 108
+      },
+      "roles": []
+    },
+    {
+      "nombre": "microfonos_seguir",
+      "titulo": "Qué pasa cuando se abre un micrófono",
+      "categoria": "microfonos",
+      "descripcion": "`modo`: mano (nada cambia solo), avisa (propone a quien abrió su micrófono y una persona acepta) o solo (le da la palabra). `rotulo` y `camara` dicen si además pone el nombre en pantalla y elige la cámara. En una sesión reservada, con una placa o en una pausa no cambia nada, con cualquier modo.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "modo": {
+            "type": "string",
+            "enum": [
+              "mano",
+              "avisa",
+              "solo"
+            ]
+          },
+          "rotulo": {
+            "type": "boolean"
+          },
+          "camara": {
+            "type": "boolean"
+          }
+        }
+      },
+      "clase": "aire",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "que el microfono abierto de la palabra ponga el nombre elija la camara solo avisar a mano",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 92
+      },
+      "roles": [],
+      "aire": {
+        "cuando": "siempre",
+        "por_que": "hace que un micrófono que se abre en la sala cambie la cámara y el nombre que se ven"
+      }
     },
     {
       "nombre": "oficio",

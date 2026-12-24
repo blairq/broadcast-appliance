@@ -141,6 +141,7 @@ SalaViewModel& InterfazMcp::sala() { return studio_.sala(); }
 SalidasViewModel& InterfazMcp::salidas() { return studio_.salidas(); }
 control::SatelliteServidor& InterfazMcp::satellite() { return studio_.satellite(); }
 Seguidor* InterfazMcp::seguidorPtz() const { return studio_.seguidorPtz(); }
+asamblea::IMicrofonos& InterfazMcp::microfonos() { return studio_.microfonos(); }
 asamblea::SeguirMicrofono& InterfazMcp::seguirMicrofono() { return studio_.seguirMicrofono(); }
 sala::SeguridadSala& InterfazMcp::seguridad() { return studio_.seguridad(); }
 emision::SeguridadAire& InterfazMcp::seguridadAire() { return studio_.seguridadAire(); }

@@ -95,6 +95,18 @@ class Bancas : public QObject {
     /// La pone al aire: `modo` "armar" (de fábrica) o "directo". Devuelve "" o el
     /// error; los avisos (cámara al aire, sin preset) van en `aviso`.
     Q_INVOKABLE void alAire(const QString& clave, const QString& modo = "armar", int segundos = -1);
+    /// Lo que hace `seguir` además de dar la palabra (con su reloj).
+    struct Turno {
+        bool camara = true; ///< lleva la cámara y arma (o corta a) su escena
+        bool rotulo = true; ///< pone su nombre en los zócalos
+    };
+    /// Le da la palabra a quien ya abrió su micrófono en la mesa. Como `alAire`, pero no toca ningún
+    /// micrófono: los abre y los cierra la sala, y puede haber varios abiertos. "" o el error.
+    std::string seguir(const std::string& clave, const std::string& modo, Turno que);
+    /// Termina su turno sin tocar los micrófonos.
+    void dejarDeSeguir();
+    /// La banca de quien tiene la palabra ("" si nadie, o si no ocupa una).
+    std::string bancaAlAire() const;
     /// Saca a la del aire (cierra su micrófono y para el reloj).
     Q_INVOKABLE void terminar();
     /// Solo la cámara: lleva la PTZ al preset de la banca (para tenerla lista),
@@ -155,6 +167,10 @@ class Bancas : public QObject {
     void avisarFila();
     /// El integrante del cuerpo o la persona anotada; {} si no está.
     nlohmann::json quien(const std::string& clave) const;
+    /// Le da la palabra. `tocarMicrofonos`: cierra el de la anterior y abre el suyo. "" o el error.
+    std::string poner(const std::string& clave, const std::string& modo, int segundos, Turno que, bool tocarMicrofonos);
+    void sacar(bool tocarMicrofonos);
+    bool rotulo_ = true; ///< el nombre de quien habla va a los zócalos
     std::map<std::string, nlohmann::json> personas_; ///< las anotadas en la fila que no tienen banca, por id
     std::string aviso_;
 };
