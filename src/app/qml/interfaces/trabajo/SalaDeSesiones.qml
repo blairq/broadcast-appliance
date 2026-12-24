@@ -166,7 +166,10 @@ Rectangle {
                 Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: sala.apretada ? 1 : 3; elide: Text.ElideRight; textFormat: Text.PlainText
                        text: sala.v ? sala.v.asunto : qsTr("Quién está en su banca")
                        color: Theme.text; font { family: Theme.letraTitulo; pixelSize: sala.apretada ? 18 : 22; weight: Font.Bold } }
-                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: sala.apretada && sala.saliendo < 0 && !sala.acomodando ? 1 : 4; elide: Text.ElideRight
+                // Quien votó y se desconectó se lee entero: de eso depende lo que elige la mesa.
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap
+                       maximumLineCount: sala.v && sala.v.desconectados && sala.v.desconectados.length > 0 ? 8 : sala.apretada && sala.saliendo < 0 && !sala.acomodando ? 1 : 4
+                       elide: Text.ElideRight
                        text: sala.acomodando ? qsTr("Elegí la forma de la sala, o arrastrá cada banca a su lugar. Queda para las próximas sesiones, el tablero y la página.")
                              : sala.saliendo >= 0 && sala.todos[sala.saliendo] ? qsTr("¿%1 se retira? Tocá otra vez para confirmar: queda en el acta.").arg(sala.todos[sala.saliendo].nombre)
                              : !sala.v ? qsTr("Tocá una banca cuando llega o cuando se va: la hora queda en el acta.")

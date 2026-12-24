@@ -204,16 +204,23 @@
     return caja("contador", el("span", "quien", quien), boton("−", "", () => mover(-1), llenar(t("Uno menos para %1"), quien)), o,
                 boton("+", "", () => mover(1), llenar(t("Uno más para %1"), quien)));
   }
+  /// El resultado de un partido tal como está, para notar si llegó otro mientras se lo corregía.
+  const huella = (p) => JSON.stringify([p.estado, tantos(p, "local"), tantos(p, "visitante"), p.penales || null]);
+  const valores = (p) => ({ l: tantos(p, "local"), v: tantos(p, "visitante"), pl: (p.penales || {}).local || 0, pv: (p.penales || {}).visitante || 0 });
   /// Terminar el que se juega, o cargar o corregir el de otra cancha.
   function cerrarPartido(p) {
     const x = pregunta, carga = x.tipo === "resultado";
+    // Llegó otro resultado (desde la notebook, el asistente u otro celular) después de que empezó a corregir.
+    const cambio = carga && x.toco && x.vio !== huella(p);
+    // Cero a cero: en uno sin jugar, o pisando un resultado que tenía tantos. Se mira al tocar, con lo que quedó.
+    const aCero = () => carga && !x.l && !x.v && (p.estado === "pendiente" || tantos(p, "local") + tantos(p, "visitante") > 0);
     const c = caja("pregunta panel", el("h2", "", carga ? nombre(p, "local") + " - " + nombre(p, "visitante")
       : mio().porSets ? t("¿Terminó el partido?") : llenar(t("¿Terminó %1?"), nombre(p, "local") + " " + tantos(p, "local") + " - " + tantos(p, "visitante") + " " + nombre(p, "visitante"))));
     const si = boton(carga ? t("Guardar el resultado") : t("Sí, terminó"), "fuerte", async () => {
       const datos = { id: p.id };
-      if (carga && !x.seguro && (p.estado === "en_juego" || (p.estado === "pendiente" && !x.l && !x.v))) {
+      if (carga && !x.seguro && (p.estado === "en_juego" || cambio || aCero())) {
         x.seguro = true;
-        si.textContent = p.estado === "en_juego" ? t("Sí, terminó") : t("Sí, salió 0 a 0");
+        si.textContent = cambio ? t("Sí, guardar el mío") : p.estado === "en_juego" ? t("Sí, terminó") : t("Sí, salió 0 a 0");
         return;
       }
       if (carga) Object.assign(datos, { tantosLocal: x.l, tantosVisitante: x.v });
@@ -222,10 +229,11 @@
     });
     const empata = () => (carga ? hayQueDesempatar(p, x.l, x.v) : false);
     const pen = caja("pregunta", el("p", "suave", t("Empataron y uno tiene que pasar. ¿Cómo salieron los penales?")),
-      contador(nombre(p, "local"), x.pl, (v) => { x.pl = v; revisar(); }), contador(nombre(p, "visitante"), x.pv, (v) => { x.pv = v; revisar(); }));
+      contador(nombre(p, "local"), x.pl, (v) => { x.pl = v; x.toco = true; revisar(); }), contador(nombre(p, "visitante"), x.pv, (v) => { x.pv = v; x.toco = true; revisar(); }));
     const revisar = () => { pen.classList.toggle("oculto", !empata()); si.disabled = empata() && x.pl === x.pv; };
     if (carga)
-      c.append(contador(nombre(p, "local"), x.l, (v) => { x.l = v; revisar(); }), contador(nombre(p, "visitante"), x.v, (v) => { x.v = v; revisar(); }));
+      c.append(contador(nombre(p, "local"), x.l, (v) => { x.l = v; x.toco = true; x.seguro = false; revisar(); }), contador(nombre(p, "visitante"), x.v, (v) => { x.v = v; x.toco = true; x.seguro = false; revisar(); }));
+    if (cambio) c.append(el("p", "suave", llenar(t("Mientras lo cargabas, llegó otro resultado: %1. Si guardás, queda el tuyo."), tantos(p, "local") + " - " + tantos(p, "visitante"))));
     c.append(pen, si);
     if (carga && p.estado === "pendiente")
       c.append(boton(t("Empieza ahora: llevarlo desde acá"), "", async () => {
@@ -331,7 +339,7 @@
       // Un suspendido con algo jugado muestra cómo quedó.
       const jugado = p.estado !== "pendiente" || p.empezado === true, ahora = p.estado === "en_juego";
       const b = boton("", ahora ? "ahora" : "", () => (ahora ? (elegir(p.id), ir("partido"))
-        : preguntar({ tipo: "resultado", id: p.id, l: tantos(p, "local"), v: tantos(p, "visitante"), pl: (p.penales || {}).local || 0, pv: (p.penales || {}).visitante || 0 })));
+        : preguntar({ tipo: "resultado", id: p.id, ...valores(p), vio: huella(p), pintada: huella(p), equipos: nombre(p, "local") + "|" + nombre(p, "visitante") })));
       b.disabled = !p.local || !p.visitante;
       b.append(el("span", "de" + (p.ganador === "local" ? " gano" : ""), nombre(p, "local")),
                el("span", "va", jugado ? tantos(p, "local") + " - " + tantos(p, "visitante") : p.hora || t("vs.")),
@@ -356,6 +364,15 @@
     const p = pregunta ? partidos().find((x) => x.id === pregunta.id) : null;
     // La pregunta quedó vieja: el partido terminó, o el gol se quitó o se deshizo desde la notebook.
     if (pregunta && (!p || (pregunta.tipo !== "resultado" && p.estado !== "en_juego") || (pregunta.tipo === "gol" && !(p.tantos || []).some((g) => g.id === pregunta.tanto)))) { pregunta = null; igual = true; }
+    // Corrigiendo un resultado: si se armó otro torneo (los ids se repiten) se cierra; si el resultado cambió y no
+    // tocó nada, los números lo siguen; si ya tocó, se le avisa antes de guardar.
+    if (pregunta && pregunta.tipo === "resultado" && p) {
+      if (pregunta.equipos !== nombre(p, "local") + "|" + nombre(p, "visitante")) { pregunta = null; igual = true; }
+      else if (huella(p) !== pregunta.pintada) {
+        pregunta.pintada = huella(p); pregunta.seguro = false; igual = true;
+        if (!pregunta.toco) Object.assign(pregunta, valores(p), { vio: pregunta.pintada });
+      }
+    }
     const nueva = JSON.stringify([vista, ver, !!dudoso]);
     if (!igual && (nueva === firma || (pregunta && pregunta.tipo !== "final"))) return;
     firma = nueva;

@@ -107,6 +107,7 @@ def main():
             if meta["id"] not in CLASES:
                 continue
             P.EST = P.ESTILOS[meta["id"]]
+            P.ESCENARIO = meta["id"]
             P.PROPIOS = dict(P.GRAFICOS_BASE)
             P._n[0] = 0
             escenas, primera, temas = CLASES[meta["id"]]()

@@ -238,7 +238,8 @@ Bloque {
             text: [qsTr("Se guarda la minuta de esta y la hoja queda lista para la que viene."),
                    datos.temas.some(t => t.estado === "actual") ? qsTr("El tema que quedó a medias pasa a la próxima.") : "",
                    f !== "" ? qsTr("La próxima es el %1.").arg(datos.diaEntero(f) + (h !== "" ? ", " + h : ""))
-                            : qsTr("La próxima queda sin día: cargalo en «Invitar» antes de mandar la invitación.")].filter(x => x !== "").join("\n\n"),
+                            : qsTr("La próxima queda sin día: cargalo en «Invitar» antes de mandar la invitación.")]
+                  .concat(ApplicationWindow.window.avisosAlCerrar ? ApplicationWindow.window.avisosAlCerrar(true) : []).filter(x => x !== "").join("\n\n"),
             accept: qsTr("Preparar la próxima"), reject: qsTr("Todavía no"),
             action: function() {
                 // Sin la minuta guardada no se empieza de nuevo: es lo único que queda de esta reunión.
@@ -246,8 +247,7 @@ Bloque {
                 if (!datos.hacer("nueva")) return
                 raiz.guionVm.setFecha(f); raiz.guionVm.setInicio(h); raiz.guionVm.guardar()
                 diaProxima.clear(); horaProxima.clear()
-                const sala = ApplicationWindow.window.laSala
-                if (sala) sala.dejarDeGuardarTexto()
+                // Lo demás (grabación, los de afuera, lo que se dice) lo cierra la ventana al ver la reunión nueva.
             }
         })
     }

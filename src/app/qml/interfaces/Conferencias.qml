@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Controls
 import BA
+import "trabajo"
 
 Guiada {
     id: ventana
@@ -70,6 +71,20 @@ Guiada {
         const e = (agenda.pantalla || {}).escena || ""
         return escenas.includes(e) ? e : escenas.includes(qsTr("Programa")) ? qsTr("Programa") : ""
     }
+    /// La cartelera, que dibuja el programa en la escena de la pausa y los rótulos. Con programa o auspiciantes
+    /// tiene que estar andando: si alguien la apagó (o la plantilla vino sin ella), se prende. Si no anda, la
+    /// pausa usa la placa: en vivo nunca una escena vacía.
+    PluginPropio { id: cartelera; plugin: "cartelera"; nombre: qsTr("El programa en la imagen") }
+    readonly property bool carteleraHace: (agenda.charlas || []).length > 0 || (agenda.auspiciantes || []).length > 0
+    readonly property bool carteleraAnda: cartelera.corriendo
+    function prenderCartelera() {
+        if (!carteleraHace || cartelera.corriendo || !cartelera.disponible || !cartelera.vm) return
+        const estado = cartelera.ficha ? cartelera.ficha.estado : ""
+        if (estado !== "" && estado !== "apagado") return // arrancando, sin aprobar en vivo o caída: la pausa usa la placa
+        if (!cartelera.ficha && !cartelera.vm.copiarEjemplo("cartelera", "cartelera")) return
+        cartelera.vm.prender("cartelera", true)
+    }
+    onCarteleraHaceChanged: Qt.callLater(prenderCartelera)
     /// Con varias salas y sin decir cuál se transmite, la pausa de una no le tapa ni le silencia el vivo a la otra.
     readonly property bool faltaSala: agenda.faltaSala === true
     function taparLaPausa(c) {
@@ -79,7 +94,7 @@ Guiada {
         const abiertas = canales(true)
         for (const n of abiertas) Studio.mixer.setMuted(n, true)
         t.canales = t.canales.concat(abiertas.filter(n => !t.canales.includes(n)))
-        if (escenaPrograma !== "") {
+        if (escenaPrograma !== "" && carteleraAnda) {
             if (Studio.currentScene !== escenaPrograma) { if (!t.escena) t.escena = Studio.currentScene; Studio.escenas.takeScene(escenaPrograma) }
         } else if (!Studio.salidas.placa.placa) { // una placa puesta a mano queda como está, y la saca quien la puso
             const cola = (agenda.charlas || []).filter(x => x.dia === c.dia && x.sala === c.sala && x.estado === "pendiente")
@@ -204,6 +219,7 @@ Guiada {
     onEscenasConLogoChanged: contarLogos()
     Connections { target: ventana; function onEnVivoChanged() { if (!ventana.enVivo && ventana.cuentan) ventana.hacer("auspicio_corte", { sinDeshacer: true }) } }
     Component.onCompleted: {
+        Qt.callLater(prenderCartelera)
         if (cuentan) hacer("auspicio_corte", { alAbrir: true, sinDeshacer: true })
         abierta = true
         contarLogos()

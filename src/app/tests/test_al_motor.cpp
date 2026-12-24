@@ -101,6 +101,23 @@ inputs::AlMotor pasar(SourceSpec& s) {
 } // namespace
 
 int main() {
+    // 0. Lo armado con las plantillas de antes en una versión sin sesión remota: quien habla, a su lugar de la sala.
+    {
+        SourceSpec s = inputs::videoInvitadoSpec(1, "remoto", "Remoto con la palabra");
+        json con = ajustes(s);
+        con["filtros"] = "ptz"; // lo que se le haya agregado queda
+        s.settingsJson = con.dump();
+        s.rect = CanvasRect{0.1f, 0.2f, 0.5f, 0.6f};
+        CHECK(con["pipeline"] == "bavideoanillo canal=BA.Remoto.1");
+        CHECK(inputs::remotoALaSala(s));
+        CHECK(ajustes(s)["pipeline"] == "bavideoanillo canal=BA.Guest.1" && ajustes(s)["channel"] == "guest");
+        CHECK(ajustes(s)["filtros"] == "ptz" && s.rect.x == 0.1f && s.name == "Remoto con la palabra");
+        CHECK(!inputs::remotoALaSala(s)); // idempotente, y lo de la sala no se toca
+        SourceSpec c = inputs::videoInvitadoSpec(2, "remoto_contenido", "Lo que comparte");
+        CHECK(inputs::remotoALaSala(c) && ajustes(c)["pipeline"] == "bavideoanillo canal=BA.GuestShare.2");
+        SourceSpec camara = fuente(inputs::kMicType, {{"camara", "x"}, {"channel", "remoto"}});
+        CHECK(!inputs::remotoALaSala(camara));
+    }
     // 1. Red guardada por el networkSpec de antes: rtsp_transport, nobuffer y la CA llegan.
     {
         SourceSpec s = fuente("ffmpeg_source", {{"is_local_file", false},

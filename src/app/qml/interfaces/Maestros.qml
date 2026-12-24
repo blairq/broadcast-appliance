@@ -10,7 +10,7 @@ Guiada {
     /// Si «Empezar la clase» también graba. Vale para todas las clases de esta computadora.
     property bool grabarAlEmpezar: true
     function elegirGrabarAlEmpezar(si) { grabarAlEmpezar = si; Studio.uiGuardar("equipo.clase.grabar", si) }
-    Component.onCompleted: { grabarAlEmpezar = Studio.uiValor("equipo.clase.grabar", true) !== false; pedirEntrada(); asegurarPagina(); fueraDeLaCaptura() }
+    Component.onCompleted: { grabarAlEmpezar = Studio.uiValor("equipo.clase.grabar", true) !== false; moderarPreguntas = Studio.uiValor("equipo.clase.moderar", true) !== false; pedirEntrada(); asegurarPagina(); fueraDeLaCaptura() }
     /// «Mi pantalla» captura el monitor principal: esta ventana, con la lista y los nombres, no tiene que aparecer
     /// (en Windows; en macOS lo resuelve la pieza común, Acciones::fueraDeLaCaptura).
     function fueraDeLaCaptura() { if (Studio.acciones && Studio.acciones.fueraDeLaCaptura) Studio.acciones.fueraDeLaCaptura(win) }
@@ -414,7 +414,18 @@ Guiada {
         antesDelAula = Studio.currentScene
         Studio.escenas.takeScene(escenaDelAula)
     }
-    Suscripcion { objetivo: Studio.publico; activa: win.enMarcha }
+    Suscripcion { objetivo: Studio.publico; activa: true }
+
+    // --- Las preguntas escritas ----------------------------------------------------------------------
+    /// Lo que escribe un alumno les llega a los demás recién cuando el docente lo deja. Vale para todas las clases de
+    /// esta computadora; de fábrica, sí: son chicos y firman con el nombre que quieren.
+    property bool moderarPreguntas: true
+    function elegirModerar(si) { moderarPreguntas = si; Studio.uiGuardar("equipo.clase.moderar", si) }
+    /// La sala no lo tiene como acá: es nueva, se reinició o se abrió otra clase (trae lo suyo).
+    readonly property bool faltaModerar: Studio.publico.enLinea === true && !!Studio.publico.recuento
+                                         && Studio.publico.recuento.moderadas !== undefined && Studio.publico.recuento.moderadas !== moderarPreguntas
+    onFaltaModerarChanged: if (faltaModerar) Qt.callLater(ponerModerar)
+    function ponerModerar() { if (faltaModerar) Studio.publico.moderar(moderarPreguntas ? "moderar_antes" : "sin_moderar") }
 
     // --- Las caras de los chicos -------------------------------------------------------------------
     // En OurClass la transmisión nace con las caras tapadas. Una sola vez por clase: después vale lo que se elija.

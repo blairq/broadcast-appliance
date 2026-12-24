@@ -12,6 +12,10 @@ Bloque {
     TorneoDatos { id: d }
     /// El partido abierto para cargar.
     property string abierto: ""
+    /// Quiénes jugaban el partido abierto, por nombre. Si cambia (se armó otro torneo, que repite los ids), se cierra.
+    property string abiertoCon: ""
+    readonly property bool sigueAbierto: { const p = d.partidos.find(x => x.id === abierto); return !!p && (d.nombre(p, "local") + "|" + d.nombre(p, "visitante")) === abiertoCon }
+    onSigueAbiertoChanged: if (!sigueAbierto) abierto = ""
     readonly property var direccion: Studio.direcciones && Studio.direcciones.porId ? Studio.direcciones.porId.evento : null
     readonly property string enlace: direccion ? direccion.remoto || "" : ""
     function copiar(texto, aviso) { Studio.copiar(texto); Studio.notify(aviso, "ok") }
@@ -76,12 +80,24 @@ Bloque {
             /// Para la tarjeta que se agrega después del partido: de qué lado.
             property string ladoTarjeta: "local"
             readonly property bool pidePenales: abierta && d.hayQueDesempatar(p, gl.value, gv.value)
+            /// El resultado como estaba cuando se cargaron los casilleros.
+            property string vio: ""
+            readonly property string huella: JSON.stringify([p.estado || "", d.tantos(p, "local"), d.tantos(p, "visitante"), p.penales || null])
+            /// Mientras se editaba, el resultado llegó por otro lado (un celular, el asistente).
+            readonly property bool cambio: abierta && toco && vio !== "" && huella !== vio
+            // Si no tocó nada, los casilleros siguen al resultado; si tocó, se le avisa antes de guardar.
+            onHuellaChanged: if (abierta && !toco) cargar()
+            function cargar() {
+                gl.value = d.tantos(p, "local"); gv.value = d.tantos(p, "visitante")
+                pl.value = p.penales ? p.penales.local : 0; pv.value = p.penales ? p.penales.visitante : 0
+                vio = huella
+            }
             function abrir() {
                 if (esElDelMarcador) return Studio.notify(qsTr("Este se está jugando: llevalo a la derecha, en «El partido»."), "aviso")
                 toco = false; seguro = false; borrar = false
                 if (!cargable) return Studio.notify(qsTr("Falta saber quién juega: depende de otro partido."), "aviso")
-                gl.value = d.tantos(p, "local"); gv.value = d.tantos(p, "visitante")
-                pl.value = p.penales ? p.penales.local : 0; pv.value = p.penales ? p.penales.visitante : 0
+                cargar()
+                raiz.abiertoCon = d.nombre(p, "local") + "|" + d.nombre(p, "visitante")
                 raiz.abierto = abierta ? "" : p.id
             }
             function cambiarHorario() {
@@ -92,7 +108,8 @@ Bloque {
             // Al abrirse, entra entera: los botones de abajo no quedan tapados.
             onHeightChanged: if (abierta) Qt.callLater(() => lista.positionViewAtIndex(index, ListView.Contain))
             function guardar() {
-                if (!seguro && (enJuego || (p.estado === "pendiente" && gl.value === 0 && gv.value === 0))) { seguro = true; return }
+                const aCero = gl.value === 0 && gv.value === 0 && (p.estado === "pendiente" || d.tantos(p, "local") + d.tantos(p, "visitante") > 0)
+                if (!seguro && (enJuego || cambio || aCero)) { seguro = true; return }
                 const r = { id: p.id, tantosLocal: gl.value, tantosVisitante: gv.value }
                 if (pidePenales) Object.assign(r, { penalesLocal: pl.value, penalesVisitante: pv.value })
                 if (d.pedir("resultado", r)) raiz.abierto = ""
@@ -163,8 +180,8 @@ Bloque {
                     spacing: 10
                     Item { Layout.fillWidth: true }
                     Text { text: qsTr("Penales"); color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
-                    SpinBox { id: pl; from: 0; to: 30; editable: true }
-                    SpinBox { id: pv; from: 0; to: 30; editable: true }
+                    SpinBox { id: pl; from: 0; to: 30; editable: true; onValueModified: { fila.toco = true; fila.seguro = false } }
+                    SpinBox { id: pv; from: 0; to: 30; editable: true; onValueModified: { fila.toco = true; fila.seguro = false } }
                     Item { Layout.fillWidth: true }
                 }
                 // Las tarjetas: se corrigen también después del partido. La planilla de la liga sale de acá.
@@ -216,9 +233,11 @@ Bloque {
                                   text: fila.borrar ? qsTr("Sí, borrar el resultado") : qsTr("No se jugó: borrar el resultado")
                                   onClicked: { if (!fila.borrar) { fila.borrar = true; return } if (d.pedir("borrar_resultado", { id: fila.p.id })) raiz.abierto = "" } }
                     Item { Layout.fillWidth: true }
+                    Text { visible: fila.cambio; Layout.maximumWidth: 360; wrapMode: Text.WordWrap; color: Theme.text; font { family: Theme.font; pixelSize: 13 }
+                           text: qsTr("Mientras lo cargabas, llegó otro resultado: %1. Si guardás, queda el tuyo.").arg(d.cuenta(fila.p)) }
                     GlassButton { text: qsTr("Cancelar"); onClicked: raiz.abierto = "" }
                     GlassButton { active: fila.toco || fila.seguro || fila.p.estado !== "pendiente"; activeColor: Theme.destacado; enabled: !fila.pidePenales || pl.value !== pv.value
-                                  text: fila.seguro ? (fila.enJuego ? qsTr("Sí, terminó") : qsTr("Sí, salió 0 a 0")) : fila.p.estado === "final" ? qsTr("Corregir el resultado") : qsTr("Guardar el resultado"); onClicked: fila.guardar() }
+                                  text: fila.seguro ? (fila.cambio ? qsTr("Sí, guardar el mío") : fila.enJuego ? qsTr("Sí, terminó") : qsTr("Sí, salió 0 a 0")) : fila.p.estado === "final" ? qsTr("Corregir el resultado") : qsTr("Guardar el resultado"); onClicked: fila.guardar() }
                 }
             }
           }

@@ -139,6 +139,19 @@ std::string ajustesVideoInvitado(int slot, const std::string& channel) {
                        {"channel", c}});
 }
 
+bool remotoALaSala(SourceSpec& s) {
+    json a = json::parse(s.settingsJson, nullptr, false);
+    if (!a.is_object() || a.value("video_invitado", json()) != true || !a.contains("channel")) return false;
+    const bool camara = a["channel"] == "remoto";
+    if (!camara && a["channel"] != "remoto_contenido") return false;
+    const json lugar = a.value("slot", json());
+    const json n = json::parse(ajustesVideoInvitado(lugar.is_number_integer() ? std::max(1, lugar.get<int>()) : 1, camara ? "guest" : "share"));
+    a["channel"] = n["channel"];
+    a["pipeline"] = n["pipeline"]; // lo demás (los filtros, el encuadre) queda como estaba
+    s.settingsJson = volcar(a);
+    return true;
+}
+
 SourceSpec videoInvitadoSpec(int slot, const std::string& channel, const std::string& name) {
     SourceSpec spec;
     spec.id = kMicType;

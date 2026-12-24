@@ -119,19 +119,21 @@ Bloque {
 
             Flow {
                 Layout.fillWidth: true
-                visible: raiz.enCurso && !raiz.s.votacion
+                visible: raiz.enCurso
                 spacing: 8
-                GlassButton { visible: raiz.s.estado === "abierta"; text: qsTr("Cuarto intermedio"); onClicked: pausa.open() }
-                GlassButton { visible: raiz.s.estado === "intermedio"; text: qsTr("Cambiar la hora de vuelta"); onClicked: pausa.open() }
+                // Con una votación abierta solo se puede pasar a reservada: tapa en el acto y la votación sigue, reservada.
+                GlassButton { visible: raiz.s.estado === "abierta" && !raiz.s.votacion; text: qsTr("Cuarto intermedio"); onClicked: pausa.open() }
+                GlassButton { visible: raiz.s.estado === "intermedio" && !raiz.s.votacion; text: qsTr("Cambiar la hora de vuelta"); onClicked: pausa.open() }
                 GlassButton { visible: raiz.s.estado !== "reservada"; text: qsTr("Pasar a reservada"); onClicked: raiz.reservar() }
                 GlassButton {
+                    visible: !raiz.s.votacion
                     text: raiz.enPausa ? qsTr("Levantar sin reanudar") : qsTr("Levantar la sesión")
                     onClicked: raiz.ordenar(qsTr("¿La presidencia levantó la sesión?"),
                         (raiz.enPausa ? qsTr("Queda la hora en el acta y la placa pasa a decir que la sesión terminó. El sonido sigue cortado.")
                                       : qsTr("Queda la hora en el acta. La transmisión y la grabación siguen hasta que las cortes."))
                         + " " + qsTr("Si fue sin querer, se puede reabrir."), qsTr("Sí, la levantó"), () => raiz.sesion.levantarUi(), true)
                 }
-                GlassButton { text: qsTr("Anotar…"); onClicked: { nota.open(); escrito.forceActiveFocus() } }
+                GlassButton { visible: !raiz.s.votacion; text: qsTr("Anotar…"); onClicked: { nota.open(); escrito.forceActiveFocus() } }
             }
             // Votando, Taquigrafía también anota.
             GlassButton { visible: raiz.enCurso && !!raiz.s.votacion; text: qsTr("Anotar…"); onClicked: { nota.open(); escrito.forceActiveFocus() } }

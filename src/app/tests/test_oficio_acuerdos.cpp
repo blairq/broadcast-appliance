@@ -270,6 +270,9 @@ void laProxima() {
               s.v()["privado"]["reuniones"][0]["minuta"].get<std::string>().find("Estuvieron: Ana, Luis") != std::string::npos,
           "sin notas, igual se guarda");
     CHECK(s("nueva") && s.v()["privado"]["reuniones"].size() == 1, "una vacía no");
+    s.m.deAfuera = true, s.m.grabaDesdeMs = s.m.ahoraMs - 1000;
+    CHECK(!s("nueva"), "grabando, el asistente no cierra la reunión");
+    s.m.deAfuera = false, s.m.grabaDesdeMs = 0;
     for (int i = 0; i < 70; ++i)
         s("presentes", {{"nombres", "Ana"}}), s("nueva");
     CHECK(s.v()["privado"]["reuniones"].size() == 60 && s.v()["privado"]["guardadas"] == 60, "se ven todas las guardadas");

@@ -183,11 +183,11 @@
      ],
      "settings": {
       "audio": false,
-      "channel": "remoto",
+      "channel": "guest",
       "estudio": false,
       "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
       "normalizar": false,
-      "pipeline": "bavideoanillo canal=BA.Remoto.1",
+      "pipeline": "bavideoanillo canal=BA.Guest.1",
       "pipeline_audio": "",
       "slot": 1,
       "video_invitado": true
@@ -286,11 +286,11 @@
      ],
      "settings": {
       "audio": false,
-      "channel": "remoto_contenido",
+      "channel": "share",
       "estudio": false,
       "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
       "normalizar": false,
-      "pipeline": "bavideoanillo canal=BA.RemotoContenido.1",
+      "pipeline": "bavideoanillo canal=BA.GuestShare.1",
       "pipeline_audio": "",
       "slot": 1,
       "video_invitado": true
@@ -887,11 +887,11 @@
      ],
      "settings": {
       "audio": false,
-      "channel": "remoto",
+      "channel": "guest",
       "estudio": false,
       "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
       "normalizar": false,
-      "pipeline": "bavideoanillo canal=BA.Remoto.1",
+      "pipeline": "bavideoanillo canal=BA.Guest.1",
       "pipeline_audio": "",
       "slot": 1,
       "video_invitado": true
@@ -958,5 +958,8 @@
    ]
   }
  ],
- "currentScene": "Espera"
+ "currentScene": "Espera",
+ "guests": {
+  "count": 6
+ }
 }

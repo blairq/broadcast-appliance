@@ -50,6 +50,10 @@ class Traza {
     /// :param tope: cuanto texto como mucho. Lo que sobra se resume en
     ///        «…(+N)» para que se vea que habia mas y no parezca completo.
     static std::string resumir(const nlohmann::json& j, std::size_t tope = 900);
+    /// Como `resumir`, pero sin lo que escribió una persona: un texto con espacios o largo sale como
+    /// «texto, N letras». Quedan los nombres, números, sí/no e identificadores. Es lo que va al
+    /// registro general (app.log), que viaja con la carpeta del evento.
+    static std::string resumirSinTextos(const nlohmann::json& j, std::size_t tope = 220);
     /// Mientras esté callada, `resumir` no dice nada: en una sesión reservada, lo que se le pide al
     /// asistente queda en la bitácora del evento con su hora y su herramienta, sin el asunto.
     static void callar(bool si);

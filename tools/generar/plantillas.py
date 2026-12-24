@@ -32,6 +32,7 @@ las cues que las nombran), así que la plantilla queda coherente. La Demo parlam
 hecha a mano: en otro idioma la arma demo_parlamentaria.py, ANTES que este; los gráficos de fábrica (assets/graficos) se copian tal
 como están.
 """
+import glob
 import json
 import os
 import re
@@ -182,6 +183,7 @@ ESTILOS.update({
                        fondo=0xFF26223A, texto2="#f9e8e2"),
 })
 EST = ESTILOS["reunion-chica"]  # el de la plantilla que se está armando (lo pone main)
+ESCENARIO = ""  # su id (lo pone main): sin él, ninguna usa la sesión remota
 
 FILTRO_PTZ = json.dumps({"alfa": False, "video": [{"elemento": "baptz", "id": "ptz"}]}, separators=(",", ":"))
 FONDO = 0xFF2A2320   # 0xAABBGGRR (rojo en el byte bajo): un gris azulado oscuro, rgb(32, 35, 42)
@@ -209,8 +211,27 @@ def camara(nombre="Cámara", rect=(0, 0, 1, 1)):
                                                    "pipeline_audio": ""})
 
 
+def con_sesion_remota(escenario):
+    """¿Alguna versión que ofrece este escenario trae la sesión remota de las asambleas? Solo ahí
+    se llena `BA.Remoto`; en las demás, quien tiene la palabra está en el lugar 1 de la sala."""
+    for f in glob.glob(os.path.join(RAIZ, "versiones", "*", "version.json")):
+        v = json.load(open(f))
+        if escenario in v.get("plantillas", []) and "asamblea" not in v.get("excluir", []):
+            return True
+    return False
+
+
+# Cuántos entran a la sala con cámara de fábrica, por escenario (sin esto, la app pone 2).
+# Cada lugar es una entrada de audio y dos de video en la máquina: se puede subir en la ventana.
+CUPO = {"clase-hibrida": 6, "taller": 6, "webinar": 4, "reunion-chica": 6, "reunion-hibrida": 8, "directorio": 8,
+        "presentacion-cliente": 4, "conferencia": 3, "panel": 4, "lanzamiento": 3, "entrevista": 2,
+        "charla-chat": 4, "audiencia-publica": 6, "comision": 6}
+
+
 def sala(canal, slot, nombre, rect=(0, 0, 1, 1)):
     """Un invitado o remoto de la sala de videoconferencia (canal del gateway)."""
+    if canal.startswith("remoto") and not con_sesion_remota(ESCENARIO):
+        canal = "guest" if canal == "remoto" else "share"
     tuberias = {"guest": "BA.Guest", "share": "BA.GuestShare", "remoto": "BA.Remoto",
                 "remoto_contenido": "BA.RemotoContenido"}
     return fuente("ba_gst_fuente", nombre, rect, {"audio": False, "channel": canal, "estudio": False,
@@ -1042,8 +1063,10 @@ def escribir(dest, meta, esc):
     for m in revisar_guion(meta["titulo"], escenas, esc["bloques"]):
         print("OJO", m, file=sys.stderr)
         PROBLEMAS.append(m)
-    json.dump({"scenes": escenas, "currentScene": primera}, open(os.path.join(dest, "Config", "app.json"), "w"),
-              ensure_ascii=False, indent=1)
+    app = {"scenes": escenas, "currentScene": primera}
+    if meta["id"] in CUPO:
+        app["guests"] = {"count": CUPO[meta["id"]]}
+    json.dump(app, open(os.path.join(dest, "Config", "app.json"), "w"), ensure_ascii=False, indent=1)
     if meta["id"] == "casamiento":  # una fecha única: «El vivo» abre con el enlace solo para la familia
         json.dump({"vivo.tipo": "fecha"}, open(os.path.join(dest, "Config", "interfaz.json"), "w"), indent=1)
     escribir_graficos(dest, meta)
@@ -1133,6 +1156,8 @@ def generar(retocar):
         # El estilo y los gráficos propios ANTES de armar escenas y cues: los usan.
         global EST, PROPIOS
         EST = ESTILOS[meta["id"]]
+        global ESCENARIO
+        ESCENARIO = meta["id"]
         PROPIOS = dict(GRAFICOS_BASE, **GRAFICOS_DE.get(meta["id"], {}))
         _n[0] = 0
         escribir(os.path.join(DEMOS, meta["titulo"]), meta, escenarios()[meta["id"]])

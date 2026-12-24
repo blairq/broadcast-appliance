@@ -20,6 +20,7 @@
 // titulo es para leer, cambia y se repite.
 // ============================================================================
 
+#include "mcp/FotoVentana.hpp"
 #include "arranque/RuntimeConfig.hpp"
 #include <QGuiApplication>
 #include <QHostAddress>
@@ -698,27 +699,18 @@ void McpService::registerVentanaTools() {
                 done(ToolResult::error(ba::i18n::traducir("mcp", "Esa ventana no se puede fotografiar.")));
                 return;
             }
-            // grabWindow SOLO corre en el hilo de la interfaz. Si ya estamos en
-            // el, llamarla derecho: una conexion bloqueante a nuestro propio
-            // hilo es un abrazo mortal.
-            QImage img;
-            const auto sacar = [qw, &img]() { img = qw->grabWindow(); };
-            if (QThread::currentThread() == qw->thread()) {
-                sacar();
-            } else {
-                QMetaObject::invokeMethod(qw, sacar, Qt::BlockingQueuedConnection);
-            }
-            if (img.isNull()) {
-                done(ToolResult::error(ba::i18n::traducir("mcp", "No se pudo sacar la foto de la ventana.")));
-                return;
-            }
-            // En la interfaz solo la foto; marcarla, escalarla, codificarla y guardarla, aparte.
-            enPool(qApp, [img, a, id, destinoImg = destinoImagen(core_, rt_.dataRoot())]() {
-                ToolResult r;
-                r.text(ba::i18n::llenar(ba::i18n::traducir("mcp", "Interfaz de «%1»."), {id.toStdString()}));
-                addImage(r, img, a, 1280, destinoImg);
-                return r;
-            }, done);
+            // La foto sale del cuadro que la ventana dibuja igual (FotoVentana.hpp): grabWindow la
+            // congelaba un segundo en Windows.
+            fotoDeVentana(qw, [a, id, done, destinoImg = destinoImagen(core_, rt_.dataRoot())](QImage img) {
+                if (img.isNull()) return done(ToolResult::error(ba::i18n::traducir("mcp", "No se pudo sacar la foto de la ventana.")));
+                // En la interfaz solo la foto; marcarla, escalarla, codificarla y guardarla, aparte.
+                enPool(qApp, [img, a, id, destinoImg]() {
+                    ToolResult r;
+                    r.text(ba::i18n::llenar(ba::i18n::traducir("mcp", "Interfaz de «%1»."), {id.toStdString()}));
+                    addImage(r, img, a, 1280, destinoImg);
+                    return r;
+                }, done);
+            });
         };
         core_.addTool(std::move(t));
     }

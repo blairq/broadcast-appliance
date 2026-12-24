@@ -355,10 +355,20 @@ int main() {
     json j = s.v()["juego"];
     CHECK(j["total"] == 4 && j["opciones"][0]["votos"] == 2 && j["opciones"][1]["votos"] == 2 && j["opciones"][1]["parte"] == 50,
           "el número con signos, o el nombre sin acento; «20», «7», «hola 3» y «2 dale» no votan");
-    CHECK(dicen({{"twitch", "tato", "3"}}) && s.v()["juego"]["total"] == 4 && s.v()["juego"]["opciones"][2]["votos"] == 1, "votar de nuevo cambia el voto");
+    {
+        // La sala: la marca del teléfono dura entre entradas; con cada_entrada, cuenta cada vez.
+        const auto sala = [&s](const char* marca, const char* entrada) {
+            return s("contar", {{"mensajes", {{{"source", "sala"}, {"author", "Ana"}, {"cuenta", marca}, {"entrada", entrada}, {"text", "2"}}}}, {"sinDeshacer", true}});
+        };
+        const json antes = s.v()["juego"];
+        CHECK(sala("m:t1", "p1") && sala("m:t1", "p2") && s.v()["juego"]["total"] == antes["total"].get<int>() + 1,
+              "salir y volver a entrar a la sala no suma otro voto");
+    }
+    CHECK(j["aproximado"] == true, "sin el número de la cuenta se cuenta por nombre, y se dice que es aproximado");
+    CHECK(dicen({{"twitch", "tato", "3"}}) && s.v()["juego"]["total"] == 5 && s.v()["juego"]["opciones"][2]["votos"] == 1, "votar de nuevo cambia el voto");
     CHECK(publico(s.v()).dump().find("tato") == std::string::npos, "quién votó qué no sale");
     s.m.ahoraMs += 61'000;
-    CHECK(s.v()["juego"]["estado"] == "cerrado" && dicen({{"twitch", "tarde", "1"}}) && s.v()["juego"]["total"] == 4, "al terminar el tiempo se cierra solo");
+    CHECK(s.v()["juego"]["estado"] == "cerrado" && dicen({{"twitch", "tarde", "1"}}) && s.v()["juego"]["total"] == 5, "al terminar el tiempo se cierra solo");
     CHECK(s.v()["juego"]["opciones"][1]["gana"] == true && s.v()["juego"]["opciones"][0]["gana"] == false, "la que más votos tiene");
     CHECK(s("colores", {{"acento", "#3df0d0"}, {"redondeo", 4}}) && s.rotulo("votacion")["acento"] == "#3df0d0" && s.rotulo("meta")["redondeo"] == 4,
           "los gráficos siguen los colores elegidos");

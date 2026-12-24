@@ -114,8 +114,10 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
             "- `descartar`: no se va a preguntar. El que la mando lo ve; los demas no, porque "
             "enterarse de que a alguien se la bocharon no le sirve a nadie.\\n"
             "- `limpiar`: borra las respondidas y las descartadas, sin tocar las que esperan.\\n"
-            "- `vaciar`: las borra TODAS. Es para empezar un evento nuevo, no para hacer lugar.\\n\\n"
-            "`limpiar` y `vaciar` no llevan `id`; las demas si.\\n\\n"
+            "- `vaciar`: las borra TODAS. Es para empezar un evento nuevo, no para hacer lugar.\\n"
+            "- `moderar_antes`: las que manda el publico llegan a los demas telefonos recien cuando se "
+            "eligen (quien la mando la sigue viendo). `sin_moderar`: llegan en el acto, como de fabrica.\\n\\n"
+            "`limpiar`, `vaciar`, `moderar_antes` y `sin_moderar` no llevan `id`; las demas si.\\n\\n"
             "Para que la pregunta se vea en pantalla hace falta ademas un grafico: `al_aire` la marca "
             "como la que se esta preguntando, no la dibuja.");
         t.inputSchema = {
@@ -125,7 +127,7 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
              {{"accion",
                {{"type", "string"},
                 {"enum",
-                 {"elegir", "des_elegir", "al_aire", "responder", "descartar", "limpiar", "vaciar"}}}},
+                 {"elegir", "des_elegir", "al_aire", "responder", "descartar", "limpiar", "vaciar", "moderar_antes", "sin_moderar"}}}},
               {"id", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "el id que da preguntas_ver")}}}}}};
         t.run = [&vm, contestarSala](const json& a, Done done) {
             const std::string e = vm.preguntas().moderar(a.value("accion", std::string()), a.value("id", std::string()),
