@@ -823,8 +823,8 @@
             "auspiciante"
           ],
           "pantalla": "Finish",
-          "que": "Save the count of times and minutes, compare it with what was agreed and send it with two screenshots.",
-          "toca": "\"Save the count to send it\".",
+          "que": "Save the count of times and minutes, compare it with what was agreed and send it with its pictures. They come from the recording, up to six per sponsor, and each name says the day and time. Look at them before sending.",
+          "toca": "\"Save the count to send it\", \"Take the pictures\" and \"Open the pictures\", once recording has stopped.",
           "resultado": "Each sponsor gets a number, not an impression.",
           "comprueba": "The file lists all of them, with times and duration."
         },

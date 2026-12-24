@@ -823,8 +823,8 @@
             "auspiciante"
           ],
           "pantalla": "Terminar",
-          "que": "Guardar la cuenta de veces y minutos, compararla con lo acordado y mandarla con dos capturas.",
-          "toca": "«Guardar la cuenta para mandársela».",
+          "que": "Guardar la cuenta de veces y minutos, compararla con lo acordado y mandarla con sus capturas. Salen de la grabación, hasta seis por auspiciante, y el nombre de cada una dice el día y la hora. Mirarlas antes de mandarlas.",
+          "toca": "«Guardar la cuenta para mandársela», «Sacar las capturas» y «Abrir las capturas», con la grabación detenida.",
           "resultado": "Cada auspiciante recibe un número, no una impresión.",
           "comprueba": "El archivo tiene a todos, con sus veces y su tiempo."
         },
