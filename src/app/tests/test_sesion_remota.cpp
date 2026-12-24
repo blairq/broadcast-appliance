@@ -133,6 +133,19 @@ int main(int argc, char** argv) {
     CHECK(!enviados.back().value("ok", true), "opción inválida: rechazado");
     s.evento({{"tipo", "entrada"}, {"id", ana}, {"msg", {{"type", "voto"}, {"votacion", 4}, {"opcion", "afirmativo"}}}});
     CHECK(s.votacion().value("votos", json::array()).size() == 1, "el que no está habilitado no vota");
+    // Un mensaje con campos de otro tipo no cierra el programa: se descarta.
+    for (const json& raro : {json{{"type", "palabra"}, {"accion", true}}, json{{"type", "voto"}, {"votacion", 4}, {"opcion", 1}},
+                             json{{"type", "voto"}, {"votacion", "4"}, {"opcion", "afirmativo"}}, json{{"type", 7}},
+                             json{{"type", "voto"}, {"votacion", 4.5}, {"opcion", json::array()}}}) {
+        bool cayo = false;
+        try {
+            s.evento({{"tipo", "entrada"}, {"id", juan}, {"msg", raro}});
+        } catch (const std::exception&) {
+            cayo = true;
+        }
+        CHECK(!cayo, ("un mensaje raro no lanza: " + raro.dump()).c_str());
+    }
+    CHECK(s.votacion().value("votos", json::array()).size() == 1, "y ninguno cuenta como voto");
     // La central: banca 7 votó afirmativo en su unidad, banca 9 negativo; el celular de la 7 pisa.
     const json comb = s.resultadoCombinado(json::array({{{"banca", "7"}, {"nombre", "Juan Gómez"}, {"voto", "afirmativo"}},
                                                         {{"banca", "9"}, {"nombre", "Otro"}, {"voto", "negativo"}}}));

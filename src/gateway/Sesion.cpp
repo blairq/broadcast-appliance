@@ -642,8 +642,11 @@ void SesionBorde::wsLoop(long long fd, const std::string& ip, const std::string&
         if (!kTipos.count(t)) return true;
         // Se reenvía solo lo que la app entiende, con los campos que espera.
         json limpio{{"type", t}};
-        for (const char* k : {"accion", "opcion", "votacion"})
-            if (m.contains(k) && (m[k].is_number() || m[k].is_string() || m[k].is_boolean())) limpio[k] = m[k];
+        // Cada campo con su tipo: uno de otro tipo no pasa (la app los lee así, y un número
+        // donde espera texto la haría tropezar).
+        for (const char* k : {"accion", "opcion"})
+            if (m.contains(k) && m[k].is_string()) limpio[k] = m[k];
+        if (m.contains("votacion") && m["votacion"].is_number_integer()) limpio["votacion"] = m["votacion"];
         alApp_({{"tipo", "entrada"}, {"id", c->id}, {"msg", limpio}});
         return true;
     });

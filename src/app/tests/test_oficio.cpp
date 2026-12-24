@@ -33,6 +33,29 @@ void loRaro() {
     }
 }
 
+/// Un tropiezo que no es de JSON (un número fuera de rango, un std::stoi con letras) no
+/// cierra el programa: la acción se niega y los datos quedan como estaban.
+void otroTropiezo() {
+    static const Oficio rompe{"rompe",
+                              [] { return json{{"n", 1}}; },
+                              [](json& d, const std::string& a, const json&, const Momento&) -> std::string {
+                                  d["n"] = 2;
+                                  if (a == "rango") (void)std::string("x").at(5);
+                                  if (a == "numero") (void)std::stoi("muchas");
+                                  if (a == "otra") throw std::runtime_error("cualquiera");
+                                  return {};
+                              },
+                              [](const json& d, const Momento&) { return d; },
+                              [](const json&) { return json::object(); },
+                              [] { return json::object(); },
+                              ""};
+    const Momento m;
+    for (const char* a : {"rango", "numero", "otra"}) {
+        json d = rompe.vacio();
+        CHECK(!hacer(rompe, d, a, {}, m).empty() && d == rompe.vacio(), a);
+    }
+}
+
 void deshacer() {
     Mesa mesa(*buscar("nombres"));
     const Momento m;
@@ -180,6 +203,7 @@ void laEscenaQuePide() {
 } // namespace
 
 int main() {
+    otroTropiezo();
     loRaro();
     deshacer();
     deshacerPorSeparado();
