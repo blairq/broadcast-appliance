@@ -30,6 +30,8 @@ Bloque {
         return x.titulo + ": " + x.opciones.filter(o => o.gana).map(o => o.titulo + " " + o.parte + "%").join(", ")
     }
     property int segundos: 0
+    /// Con la ventana baja (una notebook, o 1366 × 768 al 125 %) todo más junto, para que entren los botones y algo de la lista.
+    readonly property bool bajo: height < 330
 
     function abrir() {
         const hacer = () => {
@@ -158,13 +160,14 @@ Bloque {
     ColumnLayout {
         visible: !!raiz.juego
         Layout.fillWidth: true; Layout.fillHeight: true
+        clip: true // si igual no entra, se corta acá y no se dibuja encima de las escenas
         spacing: 8
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
             Text {
                 Layout.fillWidth: true; Layout.preferredWidth: 10
-                wrapMode: Text.WordWrap; maximumLineCount: raiz.height < 330 ? 1 : 2; elide: Text.ElideRight
+                wrapMode: Text.WordWrap; maximumLineCount: raiz.bajo ? 1 : 2; elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: raiz.juego ? raiz.juego.titulo : ""
                 color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 21; weight: Font.Bold }
@@ -187,15 +190,81 @@ Bloque {
                 }
             }
         }
-        // Las barras se achican para entrar siempre: los botones de abajo no se pueden perder.
-        Item {
+        // --- El sorteo: quién salió (antes de mostrarlo) y quiénes están -----------------------
+        RowLayout {
+            Layout.fillWidth: true
+            visible: raiz.sorteo
+            spacing: 10
+            Text {
+                Layout.fillWidth: true; Layout.preferredWidth: 10
+                elide: Text.ElideRight; textFormat: Text.PlainText
+                text: !raiz.sorteo ? "" : raiz.salio ? raiz.salio.nombre : raiz.juego.palabra
+                color: Theme.text; font { family: Theme.letraTitulo; pixelSize: raiz.bajo ? 22 : 30; weight: Font.Bold }
+            }
+            Text {
+                visible: !!raiz.salio
+                text: raiz.salio ? raiz.plataformas[raiz.salio.fuente] || raiz.salio.fuente : ""
+                color: Theme.textDim; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
+            }
+        }
+        // Arriba, porque con la ventana baja lo de abajo queda fuera; en renglones, porque en inglés o con
+        // la ventana angosta una fila ensancha la columna y empuja el chat de la derecha fuera de la ventana.
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            GlassButton {
+                compact: raiz.bajo
+                visible: !!raiz.salio && !raiz.priv.mostrado
+                active: true
+                text: qsTr("Mostrar en pantalla")
+                onClicked: raiz.ventana.anotar("mostrar_ganador", {})
+            }
+            // Con la lista abierta, primero se cierra y se espera a los que se anotaron a tiempo.
+            GlassButton {
+                compact: raiz.bajo
+                visible: raiz.sorteo
+                active: !raiz.salio
+                enabled: raiz.priv.quedan > 0 && raiz.llegan === 0
+                text: raiz.abierto ? qsTr("Cerrar para sortear") : raiz.llegan > 0 ? qsTr("Llegan los últimos…") : raiz.salio ? qsTr("Sortear otra vez") : qsTr("Sortear")
+                onClicked: raiz.ventana.anotar(raiz.abierto ? "cerrar_juego" : "sortear", {})
+            }
+            GlassButton {
+                compact: raiz.bajo
+                visible: raiz.abierto
+                active: !raiz.sorteo
+                text: raiz.sorteo ? qsTr("Cerrar la lista") : qsTr("Cerrar la votación")
+                onClicked: raiz.ventana.anotar("cerrar_juego", {})
+            }
+            GlassButton { compact: raiz.bajo; text: qsTr("Terminar y sacar"); active: !raiz.abierto && !raiz.sorteo; onClicked: raiz.sacar() }
+        }
+        Nota {
+            text: !raiz.juego ? ""
+                : raiz.salio && raiz.priv.mostrado ? qsTr("Está en pantalla. Ganó entre %1. Si no contesta, sorteá otra vez: no vuelve a salir.").arg(raiz.juego.total)
+                : raiz.salio ? qsTr("Todavía no lo ve nadie. Leé el nombre y mostralo.")
+                : raiz.llegan > 0 ? qsTr("Cerrado. Esperando los últimos que escribieron a tiempo: %1 s.").arg(raiz.llegan)
+                : raiz.sorteo ? (raiz.abierto ? qsTr("Anotados: %1. Se anotan escribiendo eso en el chat.").arg(raiz.juego.total) : qsTr("Anotados: %1. Ya no entra nadie más.").arg(raiz.juego.total))
+                : raiz.abierto ? qsTr("Votaron %1. Se vota escribiendo solo el número o la opción.").arg(raiz.juego.total)
+                : raiz.juego.empate ? qsTr("Empate. Votaron %1.").arg(raiz.juego.total) : qsTr("Cerrada. Votaron %1.").arg(raiz.juego.total)
+        }
+        Nota { visible: raiz.sorteo && raiz.priv.anotadosFuera > 0; text: qsTr("Se ven los últimos que se anotaron; hay %1 más.").arg(raiz.priv.anotadosFuera || 0) }
+        Nota {
+            visible: (raiz.priv.relojS || 0) !== 0
+            text: qsTr("El reloj de esta computadora está corrido %1 segundos con el de la plataforma. Los votos se cuentan igual; conviene ponerlo en hora.").arg(Math.abs(raiz.priv.relojS || 0))
+        }
+        Nota { visible: text !== ""; text: Studio.oficio && Studio.oficio.aviso ? qsTr("En esta escena no se ve: pasá a una que tenga el gráfico de la votación, como «Juego» o «Charla».") : "" }
+        // Las barras se achican hasta un alto que se lee; si igual no entran, se corren. Los botones van
+        // arriba: con la ventana baja, lo que no entra se pierde por abajo.
+        Flickable {
             id: barras
             readonly property int cuantas: raiz.juego && raiz.juego.opciones ? raiz.juego.opciones.length : 0
-            readonly property real paso: Math.min(50, height / Math.max(1, cuantas))
+            readonly property real paso: Math.max(34, Math.min(50, height / Math.max(1, cuantas)))
             visible: !raiz.sorteo
             Layout.fillWidth: true; Layout.fillHeight: true
-            Layout.minimumHeight: cuantas * 24
+            Layout.minimumHeight: 34
             clip: true
+            contentWidth: width; contentHeight: cuantas * paso
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar { id: corre; policy: ScrollBar.AsNeeded }
             Repeater {
                 // La cantidad, no la lista: las barras se mueven en vez de armarse de nuevo.
                 model: barras.cuantas
@@ -205,7 +274,7 @@ Bloque {
                     readonly property var o: raiz.juego && raiz.juego.opciones ? raiz.juego.opciones[index] || ({}) : ({})
                     readonly property bool gano: !raiz.abierto && o.gana === true
                     y: index * barras.paso
-                    width: barras.width
+                    width: barras.width - (corre.size < 1 ? 14 : 0)
                     height: barras.paso - Math.min(8, barras.paso * 0.16)
                     radius: Theme.redondeo(10)
                     color: Theme.panel
@@ -233,23 +302,6 @@ Bloque {
                         Text { Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight; text: (opcion.o.parte || 0) + "%"; color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
                     }
                 }
-            }
-        }
-        // --- El sorteo: quién salió (antes de mostrarlo) y quiénes están -----------------------
-        RowLayout {
-            Layout.fillWidth: true
-            visible: raiz.sorteo
-            spacing: 10
-            Text {
-                Layout.fillWidth: true; Layout.preferredWidth: 10
-                elide: Text.ElideRight; textFormat: Text.PlainText
-                text: !raiz.sorteo ? "" : raiz.salio ? raiz.salio.nombre : raiz.juego.palabra
-                color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 30; weight: Font.Bold }
-            }
-            Text {
-                visible: !!raiz.salio
-                text: raiz.salio ? raiz.plataformas[raiz.salio.fuente] || raiz.salio.fuente : ""
-                color: Theme.textDim; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
             }
         }
         ListView {
@@ -280,47 +332,6 @@ Bloque {
                 GlassButton { compact: true; text: "✕"; Accessible.name: qsTr("Sacar a %1 del sorteo").arg(anotado.modelData.nombre)
                               onClicked: raiz.ventana.anotar("sacar_anotado", { id: anotado.modelData.id }) }
             }
-        }
-        Nota {
-            text: !raiz.juego ? ""
-                : raiz.salio && raiz.priv.mostrado ? qsTr("Está en pantalla. Ganó entre %1. Si no contesta, sorteá otra vez: no vuelve a salir.").arg(raiz.juego.total)
-                : raiz.salio ? qsTr("Todavía no lo ve nadie. Leé el nombre y mostralo.")
-                : raiz.llegan > 0 ? qsTr("Cerrado. Esperando los últimos que escribieron a tiempo: %1 s.").arg(raiz.llegan)
-                : raiz.sorteo ? (raiz.abierto ? qsTr("Anotados: %1. Se anotan escribiendo eso en el chat.").arg(raiz.juego.total) : qsTr("Anotados: %1. Ya no entra nadie más.").arg(raiz.juego.total))
-                : raiz.abierto ? qsTr("Votaron %1. Se vota escribiendo solo el número o la opción.").arg(raiz.juego.total)
-                : raiz.juego.empate ? qsTr("Empate. Votaron %1.").arg(raiz.juego.total) : qsTr("Cerrada. Votaron %1.").arg(raiz.juego.total)
-        }
-        Nota { visible: raiz.sorteo && raiz.priv.anotadosFuera > 0; text: qsTr("Se ven los últimos que se anotaron; hay %1 más.").arg(raiz.priv.anotadosFuera || 0) }
-        Nota {
-            visible: (raiz.priv.relojS || 0) !== 0
-            text: qsTr("El reloj de esta computadora está corrido %1 segundos con el de la plataforma. Los votos se cuentan igual; conviene ponerlo en hora.").arg(Math.abs(raiz.priv.relojS || 0))
-        }
-        Nota { visible: text !== ""; text: Studio.oficio && Studio.oficio.aviso ? qsTr("En esta escena no se ve: pasá a una que tenga el gráfico de la votación, como «Juego» o «Charla».") : "" }
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-            GlassButton {
-                visible: !!raiz.salio && !raiz.priv.mostrado
-                active: true
-                text: qsTr("Mostrar en pantalla")
-                onClicked: raiz.ventana.anotar("mostrar_ganador", {})
-            }
-            // Con la lista abierta, primero se cierra y se espera a los que se anotaron a tiempo.
-            GlassButton {
-                visible: raiz.sorteo
-                active: !raiz.salio
-                enabled: raiz.priv.quedan > 0 && raiz.llegan === 0
-                text: raiz.abierto ? qsTr("Cerrar para sortear") : raiz.llegan > 0 ? qsTr("Llegan los últimos…") : raiz.salio ? qsTr("Sortear otra vez") : qsTr("Sortear")
-                onClicked: raiz.ventana.anotar(raiz.abierto ? "cerrar_juego" : "sortear", {})
-            }
-            GlassButton {
-                visible: raiz.abierto
-                active: !raiz.sorteo
-                text: raiz.sorteo ? qsTr("Cerrar la lista") : qsTr("Cerrar la votación")
-                onClicked: raiz.ventana.anotar("cerrar_juego", {})
-            }
-            Item { Layout.fillWidth: true }
-            GlassButton { text: qsTr("Terminar y sacar"); active: !raiz.abierto && !raiz.sorteo; onClicked: raiz.sacar() }
         }
     }
 }

@@ -302,8 +302,11 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true; Layout.fillHeight: true
             spacing: 12
-            Row {
+            // En renglones: en una fila, con la ventana angosta (o 1366 al 125 %) ensancha la columna y la
+            // de la derecha queda fuera de la ventana.
+            Flow {
                 visible: tr.centros.length > 1
+                Layout.fillWidth: true
                 spacing: 6
                 Repeater {
                     model: tr.centros
