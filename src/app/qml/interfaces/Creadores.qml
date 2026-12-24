@@ -37,6 +37,8 @@ Guiada {
     }
     function anotarCaras() { if (!enInicio && Studio.oficio) Studio.oficio.hacer("caras", { tapadas: carasSueltas, sinDeshacer: true }) }
     onCarasSueltasChanged: anotarCaras()
+    // También al empezar a grabar, cuando ya se sabe en qué archivo: así queda anotada la grabación.
+    Timer { interval: 3000; running: Studio.aire.recording === true; onTriggered: anotarCaras() }
 
     // --- Los micrófonos ---------------------------------------------------------------------------
     // El sonido del juego también es una entrada de audio («Lo que suena en…»), pero no es la voz.
@@ -344,6 +346,7 @@ Guiada {
     function porMotivo(motivo) {
         return motivo === "sin_archivo" ? qsTr("no está la grabación en esta computadora")
              : motivo === "revisar" ? qsTr("falta que alguien lo mire")
+             : motivo === "ajeno" ? qsTr("no está entre los momentos")
              : motivo === "sin_grabar" ? qsTr("ahí no se estaba grabando") : qsTr("no se pudo cortar")
     }
     readonly property string porQueNo: {

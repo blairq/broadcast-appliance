@@ -339,7 +339,7 @@
 <context>
     <name>ChatJunto</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+185"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+189"/>
         <source>%n mensaje(s) nuevo(s)</source>
         <translation>
             <numerusform>%n mensaje nuevo</numerusform>
@@ -500,7 +500,7 @@
 <context>
     <name>Conferencias</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+208"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+212"/>
         <source>Separando %n video(s). Se ven en «Terminar».</source>
         <translation>
             <numerusform>Separando %n video. Se ven en «Terminar».</numerusform>
@@ -897,7 +897,15 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+106"/>
+        <location line="+6"/>
+        <source>%1: alguien eligió que autorizaron, de %n sin dato.</source>
+        <translation>
+            <numerusform>%1: alguien eligió que autorizaron, de %n sin dato.</numerusform>
+            <numerusform>%1: alguien eligió que autorizaron, de %n sin dato.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+105"/>
         <source>Se pierde el minuto de %n persona. Sin eso no se le puede separar el video ni las fotos, y la página deja de llevar a su momento.</source>
         <translation>
             <numerusform>Se pierde el minuto de %n persona. Sin eso no se le puede separar el video ni las fotos, y la página deja de llevar a su momento.</numerusform>
@@ -1849,10 +1857,10 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
     <name>SinDato</name>
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/SinDato.qml" line="+24"/>
-        <source>De %n persona no hay dato del permiso de imagen. Si no elegís, se la muestra como si hubiera autorizado: de cerca, con video y fotos.</source>
+        <source>De %n persona no hay dato del permiso de imagen. Hasta que elijas, cuenta como sin permiso: no sale de cerca ni en el mural, y no tiene video ni fotos.</source>
         <translation>
-            <numerusform>De %n persona no hay dato del permiso de imagen. Si no elegís, se la muestra como si hubiera autorizado: de cerca, con video y fotos.</numerusform>
-            <numerusform>De %n personas no hay dato del permiso de imagen. Si no elegís, se las muestra como si hubieran autorizado: de cerca, con video y fotos.</numerusform>
+            <numerusform>De %n persona no hay dato del permiso de imagen. Hasta que elijas, cuenta como sin permiso: no sale de cerca ni en el mural, y no tiene video ni fotos.</numerusform>
+            <numerusform>De %n personas no hay dato del permiso de imagen. Hasta que elijas, cuentan como sin permiso: no salen de cerca ni en el mural, y no tienen video ni fotos.</numerusform>
         </translation>
     </message>
 </context>
@@ -2047,7 +2055,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>VideosNombres</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/VideosNombres.qml" line="+140"/>
+        <location filename="../src/app/qml/interfaces/trabajo/VideosNombres.qml" line="+141"/>
         <source>%n foto</source>
         <translation>
             <numerusform>%n foto</numerusform>
@@ -2123,7 +2131,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>asamblea</name>
     <message numerus="yes">
-        <location filename="../src/app/asamblea/SesionRemota.cpp" line="+1047"/>
+        <location filename="../src/app/asamblea/SesionRemota.cpp" line="+1061"/>
         <source>Votación %1: se cerró (%n voto remoto)</source>
         <translation>
             <numerusform>Votación %1: se cerró (%n voto remoto)</numerusform>

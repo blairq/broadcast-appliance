@@ -74,11 +74,12 @@ BloqueCartelera {
     readonly property var carteles: valor("cartel-emergencia")
     function rutaUrl(c) { return "file:///" + String(c).replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/").replace("%3A", ":") }
 
+    readonly property var sueltas: teles.filter(t => estados[t.id] && estados[t.id].estado === "anda" && estados[t.id].suelta).map(t => t.nombre)
     readonly property var enOrden: [
         { id: "datos", hecho: hayPrecios || (!!v && v.puestos.length > 0), titulo: qsTr("Los precios o los turnos, cargados"),
           detalle: v && v.privado.faltan.length > 0 ? Array.from(v.privado.faltan).slice(0, 3).map(f => f.texto).join(" ") : "" },
-        { id: "teles", hecho: todasAndan, titulo: qsTr("Todas las teles andando"),
-          detalle: teles.length === 0 ? qsTr("Agregalas en «Teles», una por pantalla.") : todasAndan ? "" : qsTr("Sin contestar: %1.").arg(teles.filter(t => !anda(t)).map(t => t.nombre).join(", ")),
+        { id: "teles", hecho: todasAndan && sueltas.length === 0, titulo: qsTr("Todas las teles andando"),
+          detalle: teles.length === 0 ? qsTr("Agregalas en «Teles», una por pantalla.") : todasAndan ? (sueltas.length ? qsTr("No saben de qué lugar son: %1. En «Teles», tocá «Es de acá».").arg(sueltas.join(", ")) : "") : qsTr("Sin contestar: %1.").arg(teles.filter(t => !anda(t)).map(t => t.nombre).join(", ")),
           mal: teles.some(t => estados[t.id] && estados[t.id].estado === "caida") },
         { id: "arranque", hecho: arranque.activo === true, titulo: qsTr("Que el programa se abra solo al prender la computadora"),
           detalle: "", accion: arranque.activo === true ? "" : qsTr("Prenderlo"), hace: () => { const e = sis.inicioPoner(true); if (e) Studio.notify(e, "error") } },

@@ -186,7 +186,7 @@ json HistoricoConsulta::contenidoConfig(const std::string& carpeta, const std::s
     // El contenido se lee por su sha del Eventos/.objetos de SU configuración.
     const Lugar lu = lugar(carpeta);
     const evento::FotosConfig fotos(lu.config, lu.raiz / ".objetos");
-    return {{"archivo", archivo}, {"contenido", fotos.leer(a[archivo].value("sha", std::string()))}};
+    return {{"archivo", archivo}, {"contenido", fotos.leer(a[archivo].value("sha", std::string()), archivo)}};
 }
 
 json HistoricoConsulta::comparar(const std::string& carpeta, const std::string& foto, const std::string& otro,

@@ -12,7 +12,8 @@
   // La clave de la dirección que manda el programa: con ella llegan los precios programados, y la tele los cambia sola
   // aunque el programa esté cortado. Sin ella (cualquiera que abra la página) no se ven antes de hora.
   const clave = (/[#&]k=([0-9a-f]+)/i.exec(location.hash) || [])[1] || "";
-  // &l=<lugar>: de qué lugar es esta tele. Sin eso, del primero que contestó.
+  // &l=<lugar>: de qué lugar es esta tele. Una con la dirección de antes no lo sabe, y no se adivina: el primero que
+  // contesta puede ser el otro. Muestra lo que haya abierto, y la ventana pide que se le diga («suelta»).
   const mio = q.get("l") || "";
   const GUARDADO = "cartelera:" + yo + (mio && ":" + mio);
   const PREGUNTA_MS = 2000, SEGUNDOS = 12, CORTE_MS = 20000, CORTE_LARGO_MS = 10 * 60000;
@@ -53,8 +54,8 @@
         if (e.ahoraMs) desfase = e.ahoraMs - Date.now();
         // Mientras el programa arranca contesta sin estos datos, y con otro lugar abierto, con los de ese otro: vale lo
         // guardado, y es un corte como cualquiera, porque un cambio de precio no llega.
-        const deQuien = mio || (estado && estado.datos.lugar) || "", esCartelera = e.activo && e.oficio && e.oficio.tipo === "cartelera";
-        ajeno = !!esCartelera && !deMuestra && !!deQuien && e.oficio.datos.lugar !== deQuien;
+        const esCartelera = e.activo && e.oficio && e.oficio.tipo === "cartelera";
+        ajeno = !!esCartelera && !deMuestra && !!mio && e.oficio.datos.lugar !== mio;
         if (esCartelera && !ajeno) {
           if (e.parteConClave && clave) {
             const c = await fetch("/api/v1/evento/reservado", { cache: "no-store", signal: corta.signal, headers: { "X-BA-Pagina": clave } });
@@ -362,7 +363,7 @@
       extra: { p: yo },
       que: () => {
         const p = estado && C.pantalla(estado.datos, yo);
-        return [(p && p.nombre) || "OurSigns", (p && p.id) || yo, deMuestra ? "prueba" : ajeno || (estado && !p) ? "quitada" : sonido(p) || "ok"].join(" · ");
+        return [(p && p.nombre) || "OurSigns", (p && p.id) || yo, deMuestra ? "prueba" : ajeno || (estado && !p) ? "quitada" : (sonido(p) || "ok") + (mio ? "" : ", suelta")].join(" · ");
       },
       onMostrar: (url) => { location.href = url; },
     });

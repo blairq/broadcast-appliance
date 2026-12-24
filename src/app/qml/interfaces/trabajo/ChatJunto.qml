@@ -106,10 +106,12 @@ Bloque {
             spacing: 4
             boundsBehavior: Flickable.StopAtBounds
             model: mensajes
+            function asomar(cual) { forceLayout(); positionViewAtIndex(cual, ListView.Contain) }
             onMovementEnded: { raiz.leyendo = !atYEnd; if (!raiz.leyendo) raiz.nuevos = 0 }
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
             delegate: Rectangle {
                 id: msj
+                required property int index
                 required property string key
                 required property string source
                 required property string author
@@ -119,6 +121,8 @@ Bloque {
                 readonly property string aviso: raiz.avisos[[source, author, texto.trim()].join("\n")] || ""
                 width: ListView.view.width
                 readonly property bool modera: raiz.moderando === key
+                // En el último mensaje los botones se abren debajo del borde.
+                onModeraChanged: if (modera) Qt.callLater(lista.asomar, index)
                 readonly property real alto: raiz.angosta ? renglon.implicitHeight + botones.height + 18 : Math.max(40, renglon.implicitHeight + 14)
                 height: alto + (modera ? moderar.height + 8 : 0)
                 radius: Theme.redondeo(10)

@@ -47,6 +47,14 @@ void SeguridadAire::soltarPlaca(const std::string& quien, const std::string& sal
     guardar();
 }
 
+std::string SeguridadAire::heredarPlaca(const std::string& salida) {
+    const std::string tapada = rt_.reglasAire().salidaTapada();
+    if (tapada.empty()) return {};
+    const nlohmann::json p = rt_.engine().estadoPlaca(tapada);
+    return placa(true, p.value("placa_texto", std::string()), p.value("placa_imagen", std::string()), 0, salida,
+                 p.value("placa_audio", false) ? "bajar" : "mantener", rt_.reglasAire().duenoDePlaca(tapada));
+}
+
 nlohmann::json SeguridadAire::estado(const std::string& salida) const {
     nlohmann::json e = rt_.engine().estadoPlaca(salida);
     e["placa_porque"] = rt_.reglasAire().duenoDePlaca(rt_.engine().idDeSalida(salida)).porque;
