@@ -153,7 +153,8 @@ además para el programa entero, se pida desde donde se pida (`src/app/emision/R
   dueño. La señal limpia y las cámaras grabadas aparte no llevan la placa: si la placa calla (`audio` en `bajar`),
   mientras esté no arrancan y contestan `porque`; las que ya estaban las corta el oficio, si corresponde. Con
   `Dueno::reservada` tampoco se graba el programa ni se prende la repetición. Tras un corte de luz vuelve puesta y sin
-  dueño: el oficio la vuelve a tomar si le corresponde.
+  dueño: el oficio la vuelve a tomar si le corresponde. Una salida que se crea mientras está puesta nace con la misma
+  placa y el mismo dueño.
 - **`transmision.falta`.** Un texto con lo que hay que confirmar antes de transmitir. Mientras no esté vacío no arranca
   ninguna transmisión: ni la ventana, ni «Salidas», ni `stream_start`, ni la señal limpia a un destino. Con
   algo ya saliendo no vuelve a preguntar, y lo que se retoma tras un corte tampoco pregunta.
