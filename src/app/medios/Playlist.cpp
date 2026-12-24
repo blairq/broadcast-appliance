@@ -11,6 +11,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QUrl>
 
 #include <algorithm>
 #include <fstream>
@@ -241,7 +242,10 @@ void Playlist::agregarUi(const QString& archivo) {
 
 bool Playlist::agregarVariosUi(const QStringList& archivos) {
     json nuevos = items_;
-    for (const QString& a : archivos) nuevos.push_back({{"archivo", a.toStdString()}});
+    for (const QString& a : archivos) { // de la ventana de elegir llegan como file://
+        const QUrl u(a);
+        nuevos.push_back({{"archivo", (u.isLocalFile() ? u.toLocalFile() : a).toStdString()}});
+    }
     return sinError(qs(setItems(nuevos)));
 }
 

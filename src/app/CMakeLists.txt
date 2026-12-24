@@ -423,7 +423,7 @@ if(BA_APP_QT_OK)
         DEPENDE ba_app_comun ba_core Qt6::Core
         FUENTES oficio/Acreditacion.cpp oficio/Acuerdos.cpp oficio/Agenda.cpp oficio/Cancionero.cpp
                 oficio/Cartelera.cpp oficio/Clase.cpp oficio/Cortador.cpp oficio/Nombres.cpp
-                oficio/Oficio.cpp oficio/Programa.cpp oficio/ProgramaChat.cpp
+                oficio/Oficio.cpp oficio/Programa.cpp oficio/ProgramaChat.cpp oficio/Vuelta.cpp
                 oficio/Torneo.cpp)
     ba_biblioteca_completa(ba_app_oficio oficio)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_oficio)
@@ -792,7 +792,7 @@ if(BA_APP_QT_OK)
                 ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
                 ui/MultiviewViewModel.cpp ui/OperatorMessages.cpp ui/PadronViewModel.cpp
                 ui/PantallasViewModel.cpp ui/PdfEscena.cpp ui/PersonasViewModel.cpp ui/PlataformaViewModel.cpp
-                ui/OficioViewModel.cpp ui/EnlaceAsamblea.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
+                ui/OficioViewModel.cpp ui/EnlaceAsamblea.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp ui/ProveedorPaginas.cpp
                 ui/PruebaAsambleaViewModel.cpp ui/PruebaSalaViewModel.cpp ui/PublicoViewModel.cpp
                 ui/PuestoCorreccion.cpp ui/QrViewModel.cpp ui/Reconocedor.cpp ui/RecursosViewModel.cpp
                 ui/RegistroViewModel.cpp ui/Reloj.cpp ui/RelojNiveles.cpp ui/ResumenNodo.cpp ui/RielConfig.cpp

@@ -20,6 +20,7 @@
 #include "ui/ConferenceClient.hpp"
 #include "ui/ConferenceViewModel.hpp"
 #include "ui/EventoViewModel.hpp"
+#include "ui/PlataformaViewModel.hpp"
 #include "ui/RecursosViewModel.hpp"
 #include "ui/SettingsModel.hpp"
 
@@ -169,7 +170,8 @@ QVariantList SalaViewModel::chatRecientesUi() const {
     const QStringList dest = chat->destacados();
     for (const auto& m : chat->collect())
         out << QVariantMap{{"key", m.key}, {"source", m.source}, {"author", m.author}, {"text", m.text},
-                           {"destacado", dest.contains(m.key)}};
+                           {"destacado", dest.contains(m.key)}, {"ms", m.atMs}, {"role", m.role}, {"cuenta", m.cuenta},
+                           {"tipo", m.tipo}, {"cantidad", m.cantidad}, {"monto", m.monto}};
     return out;
 }
 
@@ -180,6 +182,34 @@ bool SalaViewModel::destacarChatUi(const QString& key) {
 
 void SalaViewModel::quitarDestacadoChatUi(const QString& key) {
     if (ChatOverlayRenderer* chat = p_.chat ? p_.chat() : nullptr) chat->quitarDestacado(key);
+}
+
+void SalaViewModel::borrarChatUi(const QString& key) {
+    ChatOverlayRenderer* chat = p_.chat ? p_.chat() : nullptr;
+    if (chat == nullptr) return;
+    const ChatOverlayRenderer::Message m = chat->ocultar(key, false);
+    if (m.key.isEmpty()) return avisarError(tr("Ese mensaje ya no está."));
+    PlataformaViewModel* de = p_.plataforma ? p_.plataforma(m.source) : nullptr;
+    if (de == nullptr) return; // la sala: ya no se ve
+    QPointer<SalaViewModel> yo(this);
+    de->borrarMensaje(m.id, [yo](const QString& e) {
+        if (yo && !e.isEmpty()) emit yo->notify(tr("Acá ya no se ve, pero sigue en el chat: %1").arg(e), "warn");
+    });
+}
+
+void SalaViewModel::suspenderChatUi(const QString& key, int segundos) {
+    ChatOverlayRenderer* chat = p_.chat ? p_.chat() : nullptr;
+    if (chat == nullptr) return;
+    const ChatOverlayRenderer::Message m = chat->ocultar(key, true);
+    if (m.key.isEmpty()) return avisarError(tr("Ese mensaje ya no está."));
+    PlataformaViewModel* de = p_.plataforma ? p_.plataforma(m.source) : nullptr;
+    if (de == nullptr) return;
+    QPointer<SalaViewModel> yo(this);
+    de->suspender(m.cuenta, std::max(0, segundos), [yo, quien = m.author](const QString& e) {
+        if (!yo) return;
+        if (e.isEmpty()) emit yo->notify(tr("%1 no puede escribir").arg(quien), "ok");
+        else emit yo->notify(tr("Acá ya no se ve lo que escribe %1, pero sigue en el chat: %2").arg(quien, e), "warn");
+    });
 }
 
 void SalaViewModel::preguntaDesdeChatUi(const QString& key) {

@@ -136,7 +136,8 @@ class ControlViewModel : public QObject {
     void emparejarControlWebUi();
     /// Empareja un teléfono con la página de operador de esta versión (versiones/<id>/control/<pagina>/):
     /// al escanear entra derecho ahí, y solo puede usar lo de `permiso`: «oficio», lo de la versión, o
-    /// «padron», la gente del evento (la puerta); con `mirar`, verlo sin cambiar nada. Contesta con
+    /// «padron», la gente del evento (la puerta), y de eso las acciones que la página declara en su
+    /// permisos.json (control/ControlWeb.hpp); con `mirar`, verlo sin cambiar nada. Contesta con
     /// paginaEmparejada({pagina, url, vence_ms, huella, aviso, error}).
     /// Igual hay que aprobarlo, como a cualquier aparato (Studio.control.controlWeb).
     Q_INVOKABLE void emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar = false,

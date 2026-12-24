@@ -30,13 +30,13 @@ HojaCartelera {
 
     PluginPropio {
         id: pz
-        plugin: "pizarron"
+        plugin: "pizarron"; nombre: qsTr("La foto del pizarrón")
         onContesto: (control, texto, ok) => { if (!ok) Studio.notify(texto, "error") }
     }
 
     component Nota: Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
 
-    Nota { visible: !pz.disponible; text: qsTr("Esta computadora no tiene la foto del pizarrón. Actualizá el programa.") }
+    Nota { visible: pz.problema !== ""; text: pz.problema }
     Nota { visible: raiz.camaras.length === 0; text: qsTr("No hay ninguna cámara. Enchufá una y sumala en «Probar».") }
     ColumnLayout {
         visible: raiz.camaras.length > 1

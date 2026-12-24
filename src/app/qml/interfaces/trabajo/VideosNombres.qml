@@ -27,6 +27,7 @@ Bloque {
     PluginPropio {
         id: plugin
         plugin: "fotos-egresados"
+        enVivo: false
         onContesto: (control, texto, ok) => { if (!ok) raiz.error = qsTr("No se pudo empezar. Cerrá el programa, abrilo y probá otra vez.") }
         onFichaChanged: if (raiz.pedido && ficha && (ficha.estado === "caido" || ficha.estado === "bloqueado")) {
             raiz.pedido = false

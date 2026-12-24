@@ -9,13 +9,21 @@
 //               enVivo: false,                              // sin «Salir en vivo» en la cabecera
 //               grabar: false,                              // sin «Grabar», mientras no se esté grabando
 //               microfonos: true,                           // arriba de lo que se ve, quién abrió el suyo (FranjaMicrofonos)
+//               teclas: ["Space"],                          // las del botón grande (ver abajo)
+//               escenas: { orden: [...], solo: [...], nunca: [...] },  // qué escenas ofrece la tira, por nombre
+//               renglon: () => qsTr("Punto 3 de 8"),        // lo que dice la cabecera debajo del nombre
+//               sinMomentos: qsTr("…"),                     // lo que dice «Momentos» cuando no hay ninguno
 //               pedido: qsTr("Mostrá otro ejemplo") })      // el ejemplo del asistente
 //
 // `principal` puede ser una función que devuelve {texto, icono, activo, confirmar, hace, anterior}: qué dice
 // el botón, si se puede tocar, la pregunta antes de hacerlo (sin ella, lo hace), qué hace y, si hay a
 // dónde volver, {texto, hace} para el botón chico de al lado. Si devuelve null, se avanza como siempre.
-// La barra espaciadora y las flechas hacen lo mismo que el botón. `titulos` nombra también las vistas
-// del centro. Cada pieza y cada botón tienen su objectName («trabajo:Marcador», «trabajo:principal»).
+// `teclas`: las que hacen lo mismo que el botón grande. Son las de un pasador de diapositivas, que manda
+// quien habla: con «avanzar», «lamina» y «repetir» van la barra espaciadora, la flecha derecha y Av Pág;
+// con una función, ninguna, salvo que el oficio las pida (acá, o en lo que devuelve la función si valen
+// solo a veces). Si no las usa el botón, las flechas pasan la lámina que se esté viendo.
+//
+// `titulos` nombra también las vistas del centro. Cada pieza y cada botón tienen su objectName («trabajo:Marcador», «trabajo:principal»).
 //
 // En el centro, si hay más de una vista, se elige arriba de ella; al abrirse una votación pasa sola a
 // «Votacion». Las piezas que un módulo apagado no puede llenar no van en esa versión (test_versiones.py).
@@ -43,11 +51,12 @@ Rectangle {
     readonly property bool votando: centros.includes("Votacion") && !!Studio.publico.votacion && Studio.publico.votacion.abierta === true
     onVotandoChanged: if (votando) centro = "Votacion"
     readonly property var laminas: Studio.modulos.prendidos.carruseles ? Studio.carruseles : null
-    readonly property var pdf: Studio.pdfEscena && Studio.pdfEscena.fuentes.length > 0 ? Studio.pdfEscena.fuentes[0] : null
+    /// El PDF que se está viendo: con dos en las escenas, el botón pasa las hojas del que ve la gente.
+    readonly property var pdf: Array.from(Studio.pdfEscena ? Studio.pdfEscena.fuentes : []).find(f => f.alAire !== false) || null
     /// Queda una lámina por pasar (o hay una atrás). Sin nada cargado, o en la última, el botón sigue
     /// con el guion: una fuente de PDF vacía no lo traba.
     readonly property bool conCarrusel: !!laminas && laminas.enEscena !== "" && laminas.laminas.length > 0
-    readonly property bool conPdf: !conCarrusel && !!pdf && pdf.paginas > 0
+    readonly property bool conPdf: !conCarrusel && !!pdf && pdf.paginas > 0 && pdf.alAire !== false
     readonly property bool faltaLamina: conCarrusel ? laminas.posicion < laminas.laminas.length - 1 : conPdf && pdf.pagina < pdf.paginas
     readonly property bool hayAnterior: conCarrusel ? laminas.posicion > 0 : conPdf && pdf.pagina > 1
 
@@ -82,9 +91,17 @@ Rectangle {
         if (conCarrusel) laminas.ir(Math.max(0, Math.min(laminas.laminas.length - 1, laminas.posicion + d)))
         else if (conPdf) Studio.pdfEscena.paso(pdf.nombre, d)
     }
+    /// Después de un toque, un instante sin aceptar otro: dos seguidos hacen una sola cosa.
+    function tomarToque() {
+        if (freno.running) return false
+        freno.start()
+        return true
+    }
+    Timer { id: freno; interval: 600 }
+    function hacerAnterior() { if (principal.anterior && tomarToque()) principal.anterior.hace() }
     function hacerPrincipal() {
         const p = principal
-        if (p.activo === false || !p.hace) return
+        if (p.activo === false || !p.hace || !tomarToque()) return
         if (!p.confirmar) { p.hace(); return }
         ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace, peligro: p.peligro !== false })
     }
@@ -93,8 +110,13 @@ Rectangle {
         const f = ventana.activeFocusItem
         return visible && (!f || (f.cursorPosition === undefined && !f.activeFocusOnTab && f.checkable === undefined && f.currentIndex === undefined))
     }
-    Shortcut { sequences: ["Space", "Right", "PgDown"]; enabled: tr.teclasLibres && !tr.votando; onActivated: tr.hacerPrincipal() }
-    Shortcut { sequences: ["Left", "PgUp"]; enabled: tr.teclasLibres && !!tr.principal.anterior; onActivated: tr.principal.anterior.hace() }
+    readonly property var teclas: propio && propio.teclas ? propio.teclas : dato.teclas ? dato.teclas
+                                  : typeof dato.principal === "function" ? [] : ["Space", "Right", "PgDown"]
+    readonly property bool teclasDeLaminas: teclasLibres && teclas.length === 0
+    Shortcut { sequences: tr.teclas; autoRepeat: false; enabled: tr.teclasLibres && !tr.votando && tr.teclas.length > 0; onActivated: tr.hacerPrincipal() }
+    Shortcut { sequences: ["Left", "PgUp"]; autoRepeat: false; enabled: tr.teclasLibres && tr.teclas.length > 0 && !!tr.principal.anterior; onActivated: tr.hacerAnterior() }
+    Shortcut { sequences: ["Right", "PgDown", "Space"]; autoRepeat: false; enabled: tr.teclasDeLaminas && tr.faltaLamina; onActivated: if (tr.tomarToque()) tr.pasarLamina(1) }
+    Shortcut { sequences: ["Left", "PgUp"]; autoRepeat: false; enabled: tr.teclasDeLaminas && tr.hayAnterior; onActivated: if (tr.tomarToque()) tr.pasarLamina(-1) }
     function pedir() {
         if (agente.porElegir) { irInicio(); return } // ahí se elige con qué anda
         const t = pedido.text.trim()
@@ -154,25 +176,56 @@ Rectangle {
             setSource(Qt.resolvedUrl("trabajo/" + pieza + ".qml"), p)
         }
     }
-    component Costado: ColumnLayout {
+    // Las piezas se reparten el alto. Si lo que tienen no entra, no se enciman: la columna se desliza.
+    component Costado: Flickable {
         id: costado
         property var piezas: []
         visible: piezas.length > 0
-        spacing: 18
-        Repeater {
-            model: costado.piezas
-            delegate: Hueco { required property string modelData; pieza: modelData; Layout.fillHeight: modelData !== "Quorum"; Layout.preferredHeight: modelData === "Quorum" ? -1 : 100 * (item && item.peso || 1) }
+        clip: contentHeight > height
+        contentHeight: columna.height
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar { policy: costado.interactive ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+        ColumnLayout {
+            id: columna
+            width: costado.width - (costado.interactive ? 12 : 0)
+            height: Math.max(costado.height, implicitHeight)
+            spacing: 18
+            Repeater {
+                model: costado.piezas
+                delegate: Hueco {
+                    required property string modelData
+                    readonly property bool justa: modelData === "Quorum"
+                    pieza: modelData
+                    Layout.fillHeight: !justa
+                    Layout.minimumHeight: implicitHeight
+                    Layout.preferredHeight: justa ? -1 : Math.max(implicitHeight, 100 * (item && item.peso || 1))
+                }
+            }
         }
     }
     /// Si el público no está viendo la escena: qué ve.
     readonly property string tapado: Studio.salidas.placa.placa ? qsTr("El público ve la placa, no la escena")
                                    : Studio.salidas.placa.ftb ? qsTr("El público ve la pantalla en negro") : ""
+    /// Lo que sigue, con el nombre del momento y no con el del paso («Placa: Tema 1»).
+    readonly property string sigue: {
+        const s = ventana.enMarcha ? ventana.corridaVm.siguiente : null
+        if (!s || !s.texto) return ""
+        const b = Array.from(linea.escaleta).find(x => Array.from(x.pasos).some(p => p.id === s.paso))
+        const enCurso = !!b && Array.from(b.pasos).some(p => p.estado === "alAire")
+        return b && b.nombre && !enCurso ? b.nombre : s.texto.replace(/^[^:‹]{1,20}: /, "")
+    }
     readonly property var titulos: Object.assign({
         Momentos: qsTr("Momentos"), Escenas: qsTr("Escenas"), Remotos: qsTr("A distancia"), Preguntas: qsTr("Preguntas"),
         Orden: qsTr("Orden del día"), Palabra: qsTr("Piden la palabra"), Marcador: qsTr("Marcador"), Laminas: qsTr("Láminas"),
         Chat: qsTr("Chat"), Televisores: qsTr("Televisores") }, dato.titulos || {})
     readonly property var nombresDeCentro: Object.assign({ Programa: qsTr("Lo que se ve"), Votacion: qsTr("Votación"), Recinto: qsTr("Recinto"), Televisores: qsTr("Televisores") },
                                                          dato.titulos || {})
+
+    readonly property real anchoDerecha: Math.max(260, Math.min(360, width * 0.235))
+    /// Los avisos salen sobre la imagen, que no se toca: abajo a la derecha tapaban los botones que nombran.
+    readonly property point lugarDeAvisos: Qt.point(24 + ((dato.derecha || []).length > 0 ? anchoDerecha + 20 : 0) + 14,
+                                                    cabecera.height + 20 + (centros.length > 1 ? 54 : 0) + (franja.active ? franja.height + 12 : 0) + 14)
 
     // --- Arriba ----------------------------------------------------------------------------
     Rectangle {
@@ -195,17 +248,33 @@ Rectangle {
                     Layout.fillWidth: true; elide: Text.ElideRight
                     visible: text !== ""
                     text: tr.tapado !== "" ? tr.tapado
-                          : tr.ventana.enMarcha && tr.ventana.corridaVm.siguiente.texto ? qsTr("Sigue: %1").arg(tr.ventana.corridaVm.siguiente.texto)
+                          : tr.dato.renglon ? tr.dato.renglon() || ""
+                          : tr.sigue !== "" ? qsTr("Sigue: %1").arg(tr.sigue)
                           : Studio.currentScene !== "" ? qsTr("Se ve: %1").arg(Studio.currentScene) : ""
                     color: tr.c.sobrePrincipal; opacity: 0.85; font { family: Theme.font; pixelSize: 14 }
                 }
             }
             EnCabecera { objectName: "trabajo:preparar"; texto: qsTr("Preparar"); onTocado: tr.irPreparar() }
+            // Grabando, el tiempo es un cartel; lo que corta es el botón de al lado, y pregunta.
+            Row {
+                visible: tr.aire.recording
+                spacing: 8
+                Accessible.role: Accessible.StaticText
+                Accessible.name: cuantoGraba.text
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 10; height: 10; radius: 5; color: tr.c.sobrePrincipal
+                    SequentialAnimation on opacity { running: tr.aire.recording; loops: Animation.Infinite; alwaysRunToEnd: true
+                        NumberAnimation { to: 0.35; duration: 700 } NumberAnimation { to: 1; duration: 700 } }
+                }
+                Text { id: cuantoGraba; objectName: "trabajo:graba"; text: qsTr("Graba %1").arg(Theme.cronometro(tr.aire.grabaDesdeMs, Reloj.ahora))
+                       color: tr.c.sobrePrincipal; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
+            }
             EnCabecera {
                 objectName: "trabajo:grabar"
                 visible: tr.dato.grabar !== false || tr.aire.recording
-                texto: tr.aire.recording ? qsTr("Graba %1").arg(Theme.cronometro(tr.aire.grabaDesdeMs, Reloj.ahora)) : qsTr("Grabar")
-                punto: true; late: tr.aire.recording
+                texto: tr.aire.recording ? qsTr("Dejar de grabar") : qsTr("Grabar")
+                punto: !tr.aire.recording
                 onTocado: tr.ventana.pedirGrabar()
             }
             EnCabecera {
@@ -248,6 +317,7 @@ Rectangle {
                 }
             }
             Loader {
+                id: franja
                 objectName: "trabajo:microfonos"
                 Layout.fillWidth: true
                 active: tr.dato.microfonos === true && Studio.modulos.prendidos.microfonos === true && Studio.microfonos.enUso
@@ -278,7 +348,7 @@ Rectangle {
         }
         Costado {
             piezas: tr.dato.derecha || []
-            Layout.preferredWidth: Math.max(260, Math.min(360, tr.width * 0.235)); Layout.maximumWidth: Layout.preferredWidth
+            Layout.preferredWidth: tr.anchoDerecha; Layout.maximumWidth: Layout.preferredWidth
             Layout.fillHeight: true
         }
     }
@@ -352,7 +422,7 @@ Rectangle {
                 visible: !!tr.principal.anterior
                 implicitHeight: 54; radius: Theme.redondeo(16); letra: 15
                 icon: "←"; text: tr.principal.anterior ? tr.principal.anterior.texto : ""
-                onClicked: tr.principal.anterior.hace()
+                onClicked: tr.hacerAnterior()
             }
             GlassButton {
                 objectName: "trabajo:principal"

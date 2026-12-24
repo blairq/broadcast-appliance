@@ -116,7 +116,7 @@ Guiada {
           piezas: [
             [ { que: "tarjeta:Guests", titulo: qsTr("Relatores a distancia"), ancho: 1 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ],
-            { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
+            { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 1 } ] },
         { titulo: qsTr("Entretiempo"),
           ayuda: qsTr("Dejá lista la música, los videos y los patrocinadores."),
           piezas: [

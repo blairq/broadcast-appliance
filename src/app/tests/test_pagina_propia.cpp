@@ -73,6 +73,7 @@ int main() {
     setCarpetaPropia({});
     CHECK(!hayPaginaPropia() && estadoDe()["pagina"] == "seccion-b1.html", "sin página propia, la de la sección");
     CHECK(recortar(estadoDe(), reglasPropias()).reservado.empty(), "y nada reservado");
+    CHECK(!ocultaEnLaPagina("preguntas.*.nombre"), "y nada escondido");
 
     // 2. La clase: ni quién habla ni quién preguntó; la pregunta sí.
     {
@@ -82,6 +83,9 @@ int main() {
         CHECK(llega("¿Y mañana?") && llega("Balance secreto"), "la pregunta y los documentos, sí");
         CHECK(r.publico["pagina"] == "portada.html" && r.publico["barra"] == false, "una sola página, sin la franja");
         CHECK(r.publico["tema"] == "noche", "el tema del oficio");
+        CHECK(ocultaEnLaPagina("preguntas.*.nombre") && !ocultaEnLaPagina("preguntas"), "y la imagen tampoco nombra a quien preguntó");
+        std::ofstream(carpetaPropia() / "reglas.json") << "{roto";
+        CHECK(ocultaEnLaPagina("preguntas"), "con las reglas rotas, nada a la vista");
     }
     CHECK(usar("deportes").reservado.empty() && !reservaConClave(), "el enlace del torneo va sin clave");
     // 3. La reunión: sin la clave no se sabe de qué se trata.

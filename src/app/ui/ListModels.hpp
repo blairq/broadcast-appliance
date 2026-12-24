@@ -134,6 +134,15 @@ class SourcesModel : public QAbstractListModel {
     /// Agrega a esta escena una fuente que YA existe (la misma, compartida).
     /// :returns: su nombre ("" si no existe).
     Q_INVOKABLE QString addExisting(const QString& name);
+    /// Las fuentes de todas las escenas, sin cambiar la que se mira: [{escena, name, typeId, shown, rect}],
+    /// de arriba hacia abajo en cada una. Avisa `todasCambio`.
+    Q_INVOKABLE QVariantList deTodas() const;
+    /// Deja la misma fuente en cada una de `escenas`, ya en su lugar (`rect`, de 0 a 1): `cual` es una que ya
+    /// existe; vacía, se crea una de tipo `typeId`. Donde ya estaba solo se la ubica. Es un solo
+    /// pedido: si alguna falla, las demás quedan y `puesta` trae el primer error.
+    /// :returns: su nombre ("" si `cual` no existe). Cuando terminó, `puesta`.
+    Q_INVOKABLE QString ponerEnEscenas(const QString& typeId, const QString& baseName, const QVariantMap& ajustes, const QRectF& rect,
+                                       const QStringList& escenas, const QString& cual = {});
     Q_PROPERTY(int guestSlots READ guestSlots NOTIFY guestSlotsChanged)
     int guestSlots() const;
 
@@ -142,6 +151,10 @@ class SourcesModel : public QAbstractListModel {
     void guestSlotsChanged();
     /// Cambiaron los efectos de alguna capa (la foto, o lo que se acaba de pedir).
     void efectosCambio();
+    /// Cambió algo en las fuentes de alguna escena (`deTodas`).
+    void todasCambio();
+    /// Terminó `ponerEnEscenas`: "" o el error.
+    void puesta(const QString& nombre, const QString& error);
     void error(const QString& message);
 
    private:

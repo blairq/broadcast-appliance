@@ -46,6 +46,7 @@ class AppRuntime;
 class ChatOverlayRenderer;
 class ConferenceViewModel;
 class EventoViewModel;
+class PlataformaViewModel;
 class RecursosViewModel;
 class VentanillaMotor;
 } // namespace ba::app
@@ -84,6 +85,7 @@ class SalaViewModel : public QObject {
         /// Lo que se arma después del área se pide cada vez.
         std::function<EventoViewModel*()> evento;         ///< el padrón (quién vota)
         std::function<ChatOverlayRenderer*()> chat;       ///< el chat que junta las plataformas
+        std::function<PlataformaViewModel*(const QString&)> plataforma; ///< «youtube» → la suya, o nullptr
         /// El integrante del Cuerpo con ese nombre (vacío si no está): su nombre y su
         /// cargo validados para el zócalo.
         std::function<nlohmann::json(const std::string& nombre)> enElCuerpo;
@@ -106,10 +108,18 @@ class SalaViewModel : public QObject {
     /// Aprueba lo que el invitado escribió de sí mismo (o un `texto` corregido)
     /// como el cargo de su zócalo. El error (y el «aprobado») van por `notify`.
     Q_INVOKABLE void aprobarInfoInvitado(const QString& participante, const QString& texto = {});
-    /// Chat: los recientes con {key, source, author, text, destacado}; destacar y sacar.
+    /// Chat: los recientes con {key, source, author, text, destacado, ms, role, cuenta, tipo, cantidad,
+    /// monto} (ChatOverlayRenderer::Message). Un aviso del canal (una suscripción, un raid) es uno más, con
+    /// su `tipo`. Destacar (se saca solo a los `chat.destacadoS` segundos) y sacar.
     Q_INVOKABLE QVariantList chatRecientesUi() const;
     Q_INVOKABLE bool destacarChatUi(const QString& key);
     Q_INVOKABLE void quitarDestacadoChatUi(const QString& key);
+    /// Borra el mensaje: deja de verse acá y en la imagen ya, y se le pide a la plataforma. Si ella no
+    /// pudo, se avisa.
+    Q_INVOKABLE void borrarChatUi(const QString& key);
+    /// Lo mismo con todo lo de quien lo escribió, y no puede escribir por `segundos` (0 = hasta que se lo
+    /// levanten en la plataforma).
+    Q_INVOKABLE void suspenderChatUi(const QString& key, int segundos = 600);
     /// Suma un mensaje del chat (por su key) a la cola de preguntas. El error va por la señal del modelo.
     Q_INVOKABLE void preguntaDesdeChatUi(const QString& key);
     /// El operador le encarga al asistente atender a alguien del lobby: que le
