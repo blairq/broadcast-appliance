@@ -79,7 +79,7 @@
             },
             "text": "Broadcast Appliance"
           },
-          "visible": true,
+          "visible": false,
           "volume": 1.0
         },
         {
