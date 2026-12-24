@@ -261,7 +261,7 @@
             "organiza"
           ],
           "pantalla": "Go live",
-          "que": "Ten minutes before, start the signal with the waiting card on and the microphones muted. The card covers the picture, not the sound.",
+          "que": "Ten minutes before, start the signal with the waiting card on and the microphones muted. The card covers the picture, not the sound. If someone does not want to appear, first turn on “Cover the faces in the stream”: it covers everyone, except the cameras you choose. People who joined with the link and the recording still show faces, and it can miss one that is far away or side-on: check it right there before taking the card off.",
           "toca": "“Start with the waiting card” and “Start the signal”.",
           "resultado": "The audience sees the card and nobody hears the chat beforehand.",
           "comprueba": "A phone shows the card and there is no sound."

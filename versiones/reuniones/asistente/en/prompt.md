@@ -41,6 +41,7 @@ If you have the `oficio` tool, topics, decisions, tasks and anything left open g
 
 ## If something goes wrong
 - It is streaming and nobody decided that: say so at once, even if you interrupt, and offer `stream_stop`. The card covers the picture but not the sound.
+- If it is streaming and someone does not want their face seen: `ocultar_rostros` with `modo` "tapar", preferably before going live. It covers everyone, except the cameras they name. Say that a face far away or side-on can slip through, and that people who joined with the link and the recording still show it.
 - A remote person dropped out: suggest taking another topic and coming back to theirs.
 - Five minutes are left and topics are missing: say which ones and suggest which goes to the next meeting.
 
