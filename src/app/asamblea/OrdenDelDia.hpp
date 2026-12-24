@@ -97,7 +97,8 @@ class OrdenDelDia : public QObject {
     std::string editar(int n, const json& datos);
     /// El resultado de cada punto según las votaciones oficiales ({n: texto}). Al que ya no está
     /// (se anuló la votación) se le saca.
-    void resultados(const std::map<int, std::string>& porPunto);
+    /// `enReserva`: los de las votaciones reservadas; la mesa los ve, afuera no salen hasta `revelar`.
+    void resultados(const std::map<int, std::string>& porPunto, const std::map<int, std::string>& enReserva = {});
     /// Lo que se habló: [{nombre, banca?, segundos, por_punto: {n: segundos}}] (presenciales + `remotos`).
     json tiemposPalabra(const json& remotos) const;
     /// Capítulos para la grabación desde `recInicioMs`: [{seg, marca, titulo}].

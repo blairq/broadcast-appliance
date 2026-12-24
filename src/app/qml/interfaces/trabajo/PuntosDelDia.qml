@@ -18,17 +18,18 @@ Bloque {
     dato: puntos.length > 0 ? qsTr("%1 de %2").arg(puntos.filter(p => p.estado !== "pendiente").length).arg(puntos.length) : ""
 
     function estadoDe(p) {
+        if (p.resultado_reservado && p.resultado) return qsTr("Votado en reserva: %1").arg(p.resultado)
         return p.estado === "en_tratamiento" ? (p.resultado || qsTr("En tratamiento")) : p.estado === "comision" ? qsTr("A comisión")
              : p.estado === "retirado" ? qsTr("Retirado") : p.estado === "tratado" ? qsTr("Tratado, sin votación") : p.resultado || ""
     }
     /// Lo que la página todavía no dice de este punto: cómo quedó, que existe, o lo que se le cambió en reserva.
-    function callado(p) { return !!p.reservado || !!p.oculto || !!p.publico_antes }
+    function callado(p) { return !!p.reservado || !!p.oculto || !!p.publico_antes || !!p.resultado_reservado }
     function revelar(p) {
         ApplicationWindow.window.confirm({ title: p.oculto ? qsTr("¿Mostrar en la página el punto %1?").arg(p.n)
                                                  : p.reservado ? qsTr("¿Decir en la página cómo quedó el punto %1?").arg(p.n)
                                                  : qsTr("¿Mostrar en la página lo que se cambió del punto %1?").arg(p.n),
             text: p.oculto ? qsTr("Se agregó en sesión reservada. La página y el acta van a nombrar «%1».").arg(p.titulo)
-                  : p.reservado ? qsTr("Se trató en sesión reservada. Se va a leer: «%1». Lo que se habló sigue sin salir.").arg(raiz.estadoDe(p))
+                  : p.reservado ? qsTr("Se trató en sesión reservada. Se va a leer: «%1». Lo que se habló sigue sin salir.").arg(p.resultado_reservado && p.resultado ? p.resultado : raiz.estadoDe(p))
                   : qsTr("Se cambió en sesión reservada. La página va a decir «%1», con el resumen y los datos nuevos.").arg(p.titulo),
             accept: qsTr("Decirlo"), reject: qsTr("Dejarlo reservado"), action: () => raiz.o.revelarUi(p.n) })
     }
