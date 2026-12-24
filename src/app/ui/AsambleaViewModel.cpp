@@ -23,6 +23,7 @@
 #include "emision/SeguridadAire.hpp"
 #include "emision/VentanillaMotor.hpp"
 #include "evento/APdf.hpp"
+#include "evento/Documentos.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "persist/ArchivoConfig.hpp"
 #include "ptz/ControlCamaras.hpp"
@@ -802,6 +803,8 @@ nlohmann::json AsambleaViewModel::expedientesPublico() const {
 }
 
 nlohmann::json AsambleaViewModel::quorumEstado() const { return quorum_->estado(); }
+nlohmann::json AsambleaViewModel::sesionEstado() const { return sesion_->estadoSinReservados(); }
+bool AsambleaViewModel::sesionLevantada() const { return sesion_->situacion() == "levantada"; }
 nlohmann::json AsambleaViewModel::rotulos(const std::string& tema, const std::string& colores) const {
     return asamblea::rotulosDeSesion(sesion_->estado(), quorum_->oficiales(), ordenDia_->actualPublico(), tema, cuerpo_->cuerpo().lugares(), colores);
 }
@@ -841,11 +844,35 @@ std::int64_t AsambleaViewModel::sesionAbrioMs() const { return sesion_->estado()
 
 bool AsambleaViewModel::decisionesPublicadas() const { return decisiones_->publicada(sesionAbrioMs()); }
 
+void AsambleaViewModel::seguirDocumentos() {
+    std::vector<std::string> ahora;
+    for (const auto& p : ordenDia_->puntos()) ahora.push_back(p.value("titulo", std::string()));
+    if (ahora == temas_) return;
+    const std::map<int, int> van = asamblea::adondeFueron(temas_, ahora);
+    // Sin temas (se está por cargar otro orden del día) todavía no se sabe a dónde van.
+    if (ahora.empty()) return;
+    temas_ = std::move(ahora);
+    evento::Documentos docs(p_.rt.dataRoot());
+    for (const auto& d : docs.lista()) {
+        const nlohmann::json antes = d.value("puntos", nlohmann::json::array());
+        nlohmann::json puntos = nlohmann::json::array();
+        for (const auto& n : antes)
+            if (n.is_number_integer() && van.contains(n.get<int>())) puntos.push_back(van.at(n.get<int>()));
+        if (puntos != antes) docs.editar(d.value("id", std::string()), {{"puntos", puntos}});
+    }
+}
+
 void AsambleaViewModel::guardarDecisiones() {
     const std::int64_t abrio = sesionAbrioMs();
+    nlohmann::json expedientes = expedientesPublico().value("expedientes", nlohmann::json::array());
+    // Sus papeles, por id: la página los muestra mientras sigan siendo públicos.
+    for (const auto& d : evento::Documentos(p_.rt.dataRoot()).publicos())
+        for (const auto& n : d.value("puntos", nlohmann::json::array()))
+            for (auto& x : expedientes)
+                if (n.is_number_integer() && x.value("id", std::string()) == "p" + std::to_string(n.get<int>())) x["documentos"].push_back(d["id"]);
     const QString nombre = p_.evento ? p_.evento->guionVm().guion().value("nombre").toString() : QString();
     decisiones_->publicar(abrio, QDateTime::fromMSecsSinceEpoch(abrio).toString("yyyy-MM-dd").toStdString(), nombre.toStdString(),
-                          expedientesPublico().value("expedientes", nlohmann::json::array()));
+                          expedientes);
 }
 
 std::string AsambleaViewModel::publicarDecisiones(bool si) {
@@ -961,7 +988,9 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
     decisiones_ = std::make_unique<asamblea::Decisiones>(p_.rt.dataRoot());
     connect(ordenDia_.get(), &asamblea::OrdenDelDia::cambio, this, [this]() {
         if (p_.video && sesion_->situacion() != "sin_abrir") decisiones_->anotarVideo(sesionAbrioMs(), p_.video());
+        seguirDocumentos();
     });
+    for (const auto& p : ordenDia_->puntos()) temas_.push_back(p.value("titulo", std::string()));
     connect(sesion_.get(), &asamblea::Sesion::cambio, this, [this]() {
         // Se reabrió una sesión ya publicada: lo decidido puede cambiar, se vuelve a publicar al levantar.
         if (sesion_->situacion() != "levantada" && sesion_->situacion() != "sin_abrir" && decisionesPublicadas()) decisiones_->retirar(sesionAbrioMs());

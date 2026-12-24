@@ -158,6 +158,10 @@ int main(int argc, char** argv) {
           "no queda como tratado, ni con su hora");
     od.volverAlComienzo();
     CHECK(!od.puntos()[1].contains("reservado"), "la que sigue empieza limpia");
+    using asamblea::adondeFueron;
+    CHECK((adondeFueron({"a", "b", "c"}, {"c", "d"}) == std::map<int, int>{{3, 1}}), "lo del tema que sigue va con él; lo de los otros no queda en uno ajeno");
+    CHECK((adondeFueron({"a", "b"}, {"a", "b corregido"}) == std::map<int, int>{{1, 1}, {2, 2}}), "corregir un título no suelta lo suyo");
+    CHECK((adondeFueron({"a", "b"}, {"c", "d"}).empty()), "otra sesión, otros temas");
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);
     return g_fallas ? 1 : 0;
 }

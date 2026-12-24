@@ -7,7 +7,6 @@
 // ============================================================================
 
 #include "mcp/McpFamilia.hpp"
-#include "asamblea/Sesion.hpp"
 #include "sala/SeguridadSala.hpp"
 #include "escenas/RespaldoEntradas.hpp"
 #include <algorithm>
@@ -25,7 +24,6 @@
 #include "platform/Paths.hpp"
 #include "agent/SubtitulosCC.hpp"
 #include "agent/Vocabulario.hpp"
-#include "asamblea/Sesion.hpp"
 #include "asamblea/Bancas.hpp"
 #include "asamblea/SeguirMicrofono.hpp"
 #include "asamblea/OrdenDelDia.hpp"
@@ -515,12 +513,12 @@ void McpService::registerTransmisionTools() {
                          {"properties", {{"texto", {{"type", "string"}}}, {"limpiar", {{"type", "boolean"}}}, {"otra_sesion", {{"type", "boolean"}}}}}};
         t.run = [&vm](const json& a, Done done) {
             // Otro orden del día es otra sesión: las votaciones de la anterior no van a esta, pero borrarlas se pregunta.
-            if (vm.asamblea().sesion().situacion() == "levantada") {
+            if (vm.asamblea().sesionLevantada()) {
                 if (!a.value("otra_sesion", false))
                     return done(ToolResult::error(ba::i18n::traducir(
                         "mcp", "La sesión anterior está levantada y sigue acá. ¿Ya está el acta y se publicó lo decidido? Si te ordenan empezar otra, "
                                "repetilo con otra_sesion: true: se borran su asistencia y sus votaciones.")));
-                if (const std::string e = vm.asamblea().sesion().nueva(); !e.empty()) return done(ToolResult::error(e));
+                if (const std::string e = vm.asamblea().sesionAccion({{"accion", "nueva"}}); !e.empty()) return done(ToolResult::error(e));
             }
             if (a.value("limpiar", false)) vm.ordenDelDia().limpiar();
             if (!a.contains("texto")) return done(ToolResult::ok(ba::i18n::traducir("mcp", "Sesion nueva.")));
@@ -605,7 +603,7 @@ void McpService::registerTransmisionTools() {
                         "quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que "
                         "fue pasando, con su hora. De la votacion dice la mayoria, cuantos votos hacen falta (`necesarios`) y si "
                         "`alcanza`. De lo reservado, solo que lo hubo.");
-        t.run = [&vm](const json&, Done done) { done(ToolResult().data(vm.asamblea().sesion().estadoSinReservados())); };
+        t.run = [&vm](const json&, Done done) { done(ToolResult().data(vm.asamblea().sesionEstado())); };
         core_.addTool(std::move(t));
     }
     {
@@ -640,7 +638,7 @@ void McpService::registerTransmisionTools() {
                            {"integrante", {{"type", "string"}}}}}};
         t.run = [&vm](const json& a, Done done) {
             if (const std::string e = vm.asamblea().sesionAccion(a); !e.empty()) return done(ToolResult::error(e));
-            const json s = vm.asamblea().sesion().estado();
+            const json s = vm.asamblea().sesionEstado();
             done(ToolResult().data({{"estado", s["estado"]}, {"presentes", s["presentes"]}, {"falta_motivo", s["falta_motivo"]}, {"tapada", s["tapada"]}, {"quorum", vm.asamblea().quorumEstado()}}));
         };
         core_.addTool(std::move(t));

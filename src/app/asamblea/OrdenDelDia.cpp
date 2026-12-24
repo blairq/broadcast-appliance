@@ -540,6 +540,24 @@ void OrdenDelDia::dejarSinTratar() {
     volverAlComienzo();
 }
 
+std::map<int, int> adondeFueron(const std::vector<std::string>& antes, const std::vector<std::string>& ahora) {
+    std::map<int, int> out;
+    std::vector<bool> usado(ahora.size(), false);
+    for (std::size_t i = 0; i < antes.size(); ++i)
+        for (std::size_t j = 0; j < ahora.size(); ++j)
+            if (!usado[j] && ahora[j] == antes[i]) {
+                usado[j] = true;
+                out[static_cast<int>(i) + 1] = static_cast<int>(j) + 1;
+                break;
+            }
+    // Con la misma cantidad y uno solo distinto, se le corrigió el título: es el mismo tema.
+    if (antes.size() == ahora.size() && out.size() + 1 == antes.size())
+        for (std::size_t i = 0; i < antes.size(); ++i)
+            if (!out.contains(static_cast<int>(i) + 1))
+                out[static_cast<int>(i) + 1] = static_cast<int>(std::find(usado.begin(), usado.end(), false) - usado.begin()) + 1;
+    return out;
+}
+
 QVariantList OrdenDelDia::puntosUi() const { return aQv(puntos_).toList(); }
 QVariantMap OrdenDelDia::actualUi() const { return aQv(actual()).toMap(); }
 bool OrdenDelDia::cargarUi(const QString& texto) {

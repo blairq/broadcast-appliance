@@ -182,11 +182,13 @@ class AsambleaViewModel : public QObject {
     void completarVinculos(QJsonObject& ctx) const;
     // La sesión por el asistente (herramientas sesion_*): lo mismo que la mesa. "" o por qué no.
     nlohmann::json quorumEstado() const;
+    /// Cómo va la sesión, sin lo que se trató en reserva.
+    nlohmann::json sesionEstado() const;
     /// Lo que la sesión manda a los gráficos de las escenas (asamblea/Tablero).
     nlohmann::json rotulos(const std::string& tema, const std::string& colores = {}) const;
     std::string sesionAccion(const nlohmann::json& a);
     std::string sesionVotacion(const nlohmann::json& a, nlohmann::json& queda);
-    /// Con la sesión levantada, empieza otra: otro orden del día no lleva las votaciones de la anterior.
+    bool sesionLevantada() const;
     bool decisionesPublicadas() const;
     /// Publica lo decidido en esta sesión para que se encuentre en la página también cuando haya
     /// otras, o lo retira. "" o por qué no.
@@ -245,6 +247,9 @@ class AsambleaViewModel : public QObject {
     std::unique_ptr<asamblea::Votaciones> votaciones_; ///< usa sesionRemota_, dcn_, quorum_ y el bus
     std::unique_ptr<asamblea::Sesion> sesion_; ///< usa sesionRemota_, votaciones_, quorum_ y la central
     std::unique_ptr<asamblea::Decisiones> decisiones_;
+    /// Los documentos siguen a su tema cuando cambia el orden del día (están atados por número).
+    void seguirDocumentos();
+    std::vector<std::string> temas_; ///< los títulos de la última vez, por número
     std::string decisionesEscritas_; ///< carpeta y contenido de lo último escrito
     std::map<std::string, std::int64_t> votosVistos_; ///< de los celulares: el último voto ya sumado
     std::vector<std::string> frenadas_, frenadasAparte_; ///< lo que se grababa al pasar a reservada

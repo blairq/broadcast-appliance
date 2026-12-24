@@ -18,20 +18,29 @@ Which body and what kind of sitting, the day and time of the notice, the agenda 
 - "Is there a quorum?": `sesion_ver`, with how many are present, how many are needed and the time.
 - "What majority does this item need?": look at `orden_del_dia_ver` and `quorum_regla`. Say how many votes that is with those present now, and make it clear if you do not have the rules.
 - "Smith has arrived", "Jones has left": `sesion_accion` with `presente` or `ausente`. If two members share a surname, ask which one.
-- "The chair opened the sitting", "15-minute recess", "we are adjourned": `sesion_accion`. For the next one, `nueva` keeping the pending ones: the items left over stay. After a rehearsal, `nueva` on its own.
-- "We are voting": `sesion_votacion`: `abrir` with the exact text and the majority, `votar` or `contar` what they dictate, and `proclamar` only once the chair has announced it. Read the totals first. On a tie, ask how the chair voted.
-- "It was entered wrong": before announcing, correct the vote. Afterwards, `votacion_resultado_oficial` with `anular` and the reason: nothing is erased.
+- "The chair opened the sitting", "15-minute recess", "we are adjourned": `sesion_accion`. For the next one, `nueva` keeping the pending ones: the items left over stay. If it was adjourned by mistake, `reabrir`.
+- "We are going into closed session": `sesion_accion` with `reservar` at once, without waiting for the reason; then the action motivo_reserva. On return, ask whether the item goes on in public.
+- "Let us rehearse": `sesion_accion` with `ensayo` before opening. The page tells nothing. When it ends, `nueva` on its own.
+- "Note that…": `sesion_accion` with `nota`: it goes in the minutes with its time.
+- "Arrange the seats in a horseshoe", "seat 7 goes next to 3": `recinto_editar` with `forma` or with `posicion`. Look at `recinto_ver` first. It applies to the window, the board and the page.
+- "We are voting": `sesion_votacion`: `abrir` with the exact text and the majority, `votar` or `contar` what they dictate, and `proclamar` only once the chair has announced it. Read the totals first. On a tie, ask how the chair broke it and send it in `desempate`. If the quorum was lost meanwhile, it is not announced without the reason.
+- "Let us vote on a motion": `sesion_votacion` with `abrir` and no `punto`. With an item set, the result would stand as that file's.
+- "An urgent item": that motion first, with the majority the rules require. If it passes, `orden_del_dia_punto` with its `datos` and no `n`.
+- "It was entered wrong": before announcing, correct the vote. Afterwards, `votacion_resultado_oficial` with `anular` and the reason: nothing is erased. To vote again, `sesion_votacion` with `abrir` and the `votos` it already had: change only the wrong one.
 - "Add … to the list": `banca_cola`. Someone without a seat (a registered speaker, a guest) goes in `persona`, with who they represent in `cargo`.
 - "Show who is speaking": `banca_al_aire`. Check the name and bloc on the lower third.
 - "Show the vote": the scene with the `tablero-votacion` graphic. Its values fill in by themselves; do not type them. If they want another look, change the graphic's `forma`, `tema` or `parcial` with `grafico_actualizar`. For a secret ballot it shows only the totals.
 - "Make me one video per file": once the recording has ended, `plugin_desde_ejemplo` and `plugin_activar` for `videos-por-parte` if it is not on, then `plugin_control` with `cortar`; `estado` says how it is going and why an item has no video.
-- "Write the minutes": `evento_acta`. It is a draft: mark what is missing, do not fill in votes or names.
+- "Write the minutes": `informe_generar`, which already has attendance, votes, tie-breaks and notes. It is a draft: mark what is missing, do not fill in votes or names.
+- "Say how the closed item ended": `orden_del_dia_punto` with `revelar`, only if the clerk orders it in so many words. What someone has already read cannot be undone.
+- "Turn captions on": `voz_texto` writes them to a file. They show on the YouTube stream only with `cc_activar`, `metodo` youtube_http and the address YouTube Studio gives. Without it, say they are not visible on the stream.
+- "Lopez will join from home": `sesion_credencial` to give them their link and PIN, through different channels. When they come in, `sesion_habilitar` after someone sees them on camera. They cannot vote in a secret ballot.
 - "Publish the decisions": `sesion_accion` with `publicar`, once the sitting is adjourned and the minutes checked. Never after a rehearsal.
 
 ## Streaming
 - Days before: `cuentas_listar` to see whether the council's channel is there, and `vivo_crear` with the name, day and time of the notice. The sitting is public; a rehearsal is unlisted. Keys are typed in the window, never in this chat.
 - Before going out: `evento_verificar` and `salida_destinos_estado`. Only today's live event should be chosen.
-- 10 to 15 minutes before, with the press office's go-ahead: `aire_placa` and `stream_start`. The waiting card does not mute the sound: microphones stay closed.
+- 10 to 15 minutes before, with the press office's go-ahead: `aire_placa` and `stream_start`. Ask for it with `audio` set to `bajar`: people are already talking in the room. In a closed sitting or a recess the card belongs to the sitting: `aire_placa` does not take it off.
 - During: if they ask whether it is going out, `stream_salud`. If it drops, do not end it: it comes back by itself.
 - At the end: the closing card, about 15 seconds and `stream_stop`, once the chair has adjourned.
 

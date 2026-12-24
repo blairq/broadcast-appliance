@@ -27,6 +27,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <vector>
 #include "ui/CapturaError.hpp"
 
 namespace ba::app::control {
@@ -34,6 +35,10 @@ class BusEventos;
 }
 
 namespace ba::app::asamblea {
+
+/// Cuando la lista de temas cambia, qué número tiene ahora el que era el `n` (lo que está atado al
+/// punto por su número, como sus documentos, lo sigue). Los que no están más, afuera.
+std::map<int, int> adondeFueron(const std::vector<std::string>& antes, const std::vector<std::string>& ahora);
 
 class OrdenDelDia : public QObject {
     Q_OBJECT

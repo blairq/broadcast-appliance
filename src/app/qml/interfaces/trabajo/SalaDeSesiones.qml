@@ -68,7 +68,8 @@ Rectangle {
              : v.mayoria === "tres_cuartos_miembros" ? qsTr("Tres cuartos del cuerpo: hacen falta %1").arg(n) : ""
     }
     /// El plano o las tarjetas: lo que se eligió, o el plano si las bancas ya tienen su lugar y se leen.
-    property string vista: String(Studio.uiValor("gobierno.sala") || "")
+    property string vista: ""
+    Component.onCompleted: vista = String(Studio.uiValor("gobierno.sala") || "")
     readonly property bool conPlano: todos.length > 0 && plano.completo
     /// (el alto que queda sin lo de arriba y lo de abajo: medirlo del plano mismo lo haría aparecer y desaparecer)
     readonly property bool seLee: Math.min((width - 32) / plano.ancho, (height - 190) / plano.alto) >= 46
@@ -149,8 +150,8 @@ Rectangle {
     }
 
     ColumnLayout {
-        anchors { fill: parent; margins: 20 }
-        spacing: 14
+        anchors { fill: parent; margins: sala.apretada ? 12 : 20 }
+        spacing: sala.apretada ? 8 : 14
 
         // --- Qué se vota, o quién está ------------------------------------------------------
         RowLayout {
@@ -159,10 +160,10 @@ Rectangle {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 3
-                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight; textFormat: Text.PlainText
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: sala.apretada ? 1 : 3; elide: Text.ElideRight; textFormat: Text.PlainText
                        text: sala.v ? sala.v.asunto : qsTr("Quién está en su banca")
-                       color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 22; weight: Font.Bold } }
-                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap
+                       color: Theme.text; font { family: Theme.letraTitulo; pixelSize: sala.apretada ? 18 : 22; weight: Font.Bold } }
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: sala.apretada && sala.saliendo < 0 && !sala.acomodando ? 1 : 4; elide: Text.ElideRight
                        text: sala.acomodando ? qsTr("Elegí la forma de la sala, o arrastrá cada banca a su lugar. Queda para las próximas sesiones, el tablero y la página.")
                              : sala.saliendo >= 0 && sala.todos[sala.saliendo] ? qsTr("¿%1 se retira? Tocá otra vez para confirmar: queda en el acta.").arg(sala.todos[sala.saliendo].nombre)
                              : !sala.v ? qsTr("Tocá una banca cuando llega o cuando se va: la hora queda en el acta.")
@@ -170,7 +171,7 @@ Rectangle {
                              : sala.v.empate ? qsTr("Empate: falta el voto de la presidencia.") : qsTr("Están todos. Se puede proclamar.")
                        color: sala.v && sala.v.empate ? Theme.amber : sala.v && sala.v.listo ? Theme.ok : Theme.textDim; font { family: Theme.font; pixelSize: 15; weight: sala.v ? Font.DemiBold : Font.Normal } }
                 // Qué mayoría hace falta y, con los votos completos, si alcanza.
-                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: !!sala.v && text !== ""
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: sala.apretada ? 1 : 3; elide: Text.ElideRight; visible: !!sala.v && text !== ""
                        text: !sala.v ? "" : sala.mayoriaDe(sala.v) + (!sala.v.listo || sala.v.empate ? "" : ". " + (sala.v.alcanza ? qsTr("Alcanza.") : qsTr("No alcanza.")))
                        color: !sala.v || !sala.v.listo || sala.v.empate ? Theme.textDim : sala.v.alcanza ? Theme.ok : Theme.live
                        font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
@@ -185,9 +186,21 @@ Rectangle {
                               onClicked: sala.acomodando = !sala.acomodando }
             }
             Repeater {
-                model: sala.v ? [ [qsTr("A favor"), sala.v.afirmativos, Theme.ok], [qsTr("En contra"), sala.v.negativos, Theme.live],
+                model: sala.v && !sala.angosta ? [ [qsTr("A favor"), sala.v.afirmativos, Theme.ok], [qsTr("En contra"), sala.v.negativos, Theme.live],
                                   [qsTr("Abstenciones"), sala.v.abstenciones, Theme.amber] ] : []
                 delegate: Total { required property var modelData; que: modelData[0]; cuantos: modelData[1]; tono: modelData[2] }
+            }
+        }
+
+        // En una ventana angosta los totales van en un renglón: al lado no dejaban lugar para el tema.
+        Row {
+            visible: !!sala.v && sala.angosta
+            spacing: 14
+            Repeater {
+                model: sala.v ? [ [qsTr("A favor"), sala.v.afirmativos, Theme.ok], [qsTr("En contra"), sala.v.negativos, Theme.live],
+                                  [qsTr("Abstenciones"), sala.v.abstenciones, Theme.amber] ] : []
+                delegate: Text { required property var modelData; text: modelData[0] + " " + modelData[1]; color: modelData[2]
+                                 font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
             }
         }
 
@@ -255,7 +268,9 @@ Rectangle {
                 while (n < con(150) && Math.ceil(sala.todos.length / n) * (alto + aire) - aire > height) ++n
                 return n
             }
+            onHeightChanged: Qt.callLater(mostrar, sala.cual)
             function mostrar(i) {
+                if (!sala.nominal) return
                 const c = tarjetas.itemAt(i)
                 if (!c) return
                 if (c.y < contentY) contentY = c.y
@@ -365,9 +380,9 @@ Rectangle {
             Layout.fillWidth: true
             visible: !!sala.v
             spacing: 10
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; visible: sala.nominal && !sala.v.empate; text: qsTr("Con el teclado: 1 sí, 2 no, 3 se abstiene, 4 no vota.")
+            Text { Layout.fillWidth: true; elide: Text.ElideRight; visible: sala.nominal && !sala.v.empate && !sala.angosta; text: qsTr("Con el teclado: 1 sí, 2 no, 3 se abstiene, 4 no vota.")
                    color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
-            Item { visible: !sala.nominal || sala.v.empate; Layout.fillWidth: true }
+            Item { visible: !sala.nominal || sala.v.empate || sala.angosta; Layout.fillWidth: true }
             Repeater {
                 model: sala.v && sala.v.empate ? [ { v: "afirmativo", t: qsTr("Desempata a favor") }, { v: "negativo", t: qsTr("Desempata en contra") } ] : []
                 delegate: GlassButton {
@@ -387,7 +402,7 @@ Rectangle {
             Layout.fillWidth: true
             visible: !sala.v && !!sala.ultima
             spacing: 10
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
+            Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; opacity: width > 90 ? 1 : 0
                    text: sala.ultima ? sala.resultadoDe(sala.ultima) + " · " + sala.ultima.asunto : ""
                    color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
             VerTablero {}
@@ -398,6 +413,9 @@ Rectangle {
     property string fallo: ""
     // Votando a 1366 x 768 tienen que entrar tres filas.
     readonly property int altoTarjeta: nominal ? 74 : 66
+    // En una ventana baja o angosta el encabezado cede el lugar a las bancas.
+    readonly property bool angosta: width < 520
+    readonly property bool apretada: angosta || height < 430
     function sinNumero(desempate) {
         motivo.pedir(qsTr("Proclamar sin quórum"), qsTr("Mientras se votaba se perdió el quórum: hay %1 presentes y hacen falta %2. El motivo va al acta.").arg(q.presentes).arg(q.necesarios),
                      qsTr("Proclamar"), t => sesion.proclamarUi(desempate, t))

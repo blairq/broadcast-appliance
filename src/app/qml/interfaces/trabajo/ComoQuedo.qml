@@ -28,7 +28,7 @@ Bloque {
         onPedido: ApplicationWindow.window.confirmStopStream()
     }
     Renglon {
-        dice: raiz.aire.recording ? qsTr("Se sigue grabando.") : qsTr("Las grabaciones quedaron en la carpeta de la sesión.")
+        dice: raiz.aire.recording ? qsTr("Se sigue grabando.") : qsTr("No se está grabando. Lo grabado está en la carpeta de la sesión.")
         punto: raiz.aire.recording ? Theme.live : Theme.ok
         accion: raiz.aire.recording || !Studio.historico || !Studio.historico.enCurso ? "" : qsTr("Abrir la carpeta")
         onPedido: Studio.historico.abrirCarpeta(Studio.historico.enCurso, "Grabaciones")
