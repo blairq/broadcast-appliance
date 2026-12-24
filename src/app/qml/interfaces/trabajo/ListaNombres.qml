@@ -20,7 +20,7 @@ Item {
     readonly property var cursos: grupos.filter(g => g.clase !== "autoridades")
     readonly property var escenas: Array.from(Studio.escenas.nombres || [])
     /// Lo último fue en la entrega: deshacerlo acá cambiaría lo que está al aire.
-    readonly property bool ultimaAlAire: ["siguiente", "llamar", "anterior", "ocultar", "ausente", "llego", "ensayo", "atril", "bajo", "pausa", "separado", "pie"].includes(v.ultimaAccion)
+    readonly property bool ultimaAlAire: ["siguiente", "llamar", "anterior", "ocultar", "ausente", "llego", "ensayo", "atril", "bajo", "pausa", "separado", "pie", "lejos", "pie_volver"].includes(v.ultimaAccion)
     property string dice: ""
     property bool mal: false
     readonly property bool vacia: !(filas.length > 0) && filtro === "todos" && busca.text === ""
@@ -378,15 +378,28 @@ Item {
                     readonly property var cambios: raiz.v.cambios || null
                     property string clase: "egresados"
                     property string columnas: ""      // lo que dijo quien mira, si el programa supuso mal
+                    property string columnaImagen: "" // con dos columnas que pueden ser el permiso, la que eligió
+                    property string columnaNombre: "" // con títulos y ninguno que sea el nombre, la que eligió
+                    property var distintos: []        // otra escritura parecida que, según quien mira, es otra persona
                     property bool comparado: false
                     readonly property var faltan: comparado && cambios ? Array.from(cambios.faltan || []) : []
-                    function datos() { return { texto: texto.text, clase: clase, columnas: columnas } }
+                    readonly property var salenSinPermiso: comparado && cambios ? Array.from(cambios.salenSinPermiso || []) : []
+                    readonly property var permiso: comparado && cambios ? cambios.imagen || null : null
+                    /// Lo que hay que resolver antes de usarla, salvo confirmar quién sale (eso lo pregunta «Usar esta lista»).
+                    readonly property string falta: comparado && cambios && cambios.bloqueo && !cambios.confirmarSalen ? cambios.bloqueo : ""
+                    function datos() { return { texto: texto.text, clase: clase, columnas: columnas, columnaImagen: columnaImagen, columnaNombre: columnaNombre, distintos: distintos } }
                     function mirar() { comparado = raiz.hacer("comparar", Object.assign({ sinDeshacer: true }, datos())) }
                     function usar() {
-                        const n = faltan.length
-                        const hace = () => { if (raiz.hacer("pegar", datos(), qsTr("Lista al día."))) { texto.clear(); raiz.modo = "persona"; raiz.filtro = raiz.v.conAviso > 0 ? "avisos" : "todos" } }
+                        const n = faltan.length, sinPermiso = salenSinPermiso
+                        const hace = () => { if (raiz.hacer("pegar", Object.assign(datos(), { aunqueSalgan: sinPermiso.length > 0 }), qsTr("Lista al día."))) { texto.clear(); raiz.modo = "persona"; raiz.filtro = raiz.v.conAviso > 0 ? "avisos" : "todos" } }
                         if (n === 0) { hace(); return }
-                        raiz.preguntar(qsTr("¿Sacar a %n persona de la lista?", "", n), qsTr("No están en lo que pegaste: %1. Para sumar a alguien sin tocar al resto, usá «Agregar a alguien».").arg(faltan.slice(0, 8).join(", ") + (n > 8 ? "…" : "")), qsTr("Sí, usar la nueva"), hace)
+                        // Quien sale sin permiso de imagen se nombra aparte: si era otra escritura, entraría como alguien nuevo, sin el «No».
+                        if (sinPermiso.length > 0)
+                            raiz.preguntar(qsTr("¿Sacar a %n persona que no tiene permiso de imagen?", "", sinPermiso.length),
+                                           qsTr("%1 no tiene permiso de imagen y no está en lo que pegaste. Si es la misma persona escrita de otra forma, cancelá y corregí el nombre en la planilla: si no, entra como alguien nuevo, sin el «No».").arg(sinPermiso.join(", ")),
+                                           qsTr("Sí, ya no va"), hace)
+                        else
+                            raiz.preguntar(qsTr("¿Sacar a %n persona de la lista?", "", n), qsTr("No están en lo que pegaste: %1. Para sumar a alguien sin tocar al resto, usá «Agregar a alguien».").arg(faltan.slice(0, 8).join(", ") + (n > 8 ? "…" : "")), qsTr("Sí, usar la nueva"), hace)
                     }
                     spacing: 12
                     Titulo { text: qsTr("Pegá la lista") }
@@ -402,14 +415,14 @@ Item {
                             font { family: Theme.font; pixelSize: 15 }
                             background: Rectangle { radius: Theme.redondeo(12); color: Theme.field; border { width: texto.activeFocus ? 2 : 1; color: texto.activeFocus ? Theme.text : Theme.glassBorder } }
                             Accessible.name: qsTr("La lista de nombres")
-                            onTextChanged: { pegar.comparado = false; pegar.columnas = "" }
+                            onTextChanged: { pegar.comparado = false; pegar.columnas = ""; pegar.columnaImagen = ""; pegar.columnaNombre = ""; pegar.distintos = [] }
                         }
                     }
                     Flow {
                         Layout.fillWidth: true
                         spacing: 8
                         GlassButton { text: qsTr("Ver cómo queda"); active: !pegar.comparado; enabled: texto.text.trim() !== ""; onClicked: pegar.mirar() }
-                        GlassButton { visible: pegar.comparado; active: true; text: qsTr("Usar esta lista"); onClicked: pegar.usar() }
+                        GlassButton { visible: pegar.comparado; enabled: pegar.falta === ""; active: true; text: qsTr("Usar esta lista"); onClicked: pegar.usar() }
                     }
                     // Las tres primeras, tal como las entendió: si dio vuelta el nombre y el apellido, se ve acá.
                     Rectangle {
@@ -431,6 +444,34 @@ Item {
                                     color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
                                 }
                             }
+                            // El permiso de todos, contado: la muestra son tres y el que importa puede estar más abajo.
+                            Text {
+                                visible: !!pegar.permiso && !pegar.cambios.sinNombre
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+                                text: pegar.permiso ? qsTr("Permiso de imagen: %1 Sí, %2 No, %3 sin dato.").arg(pegar.permiso.si).arg(pegar.permiso.no).arg(pegar.permiso.sinDato)
+                                                      + (pegar.permiso.columna ? " " + qsTr("Columna «%1».").arg(pegar.permiso.columna) : " " + qsTr("No encontré la columna del permiso.")) : ""
+                                color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
+                            }
+                            Text {
+                                visible: !!pegar.permiso && pegar.permiso.cuantasDudas > 0
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+                                text: pegar.permiso ? qsTr("%n celda del permiso que no entendí, y quedó sin dato:", "", pegar.permiso.cuantasDudas) + " " + Array.from(pegar.permiso.dudas || []).map(x => "«" + x + "»").join(", ") : ""
+                                color: Theme.live; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+                            }
+                            Opcion {
+                                visible: !!pegar.cambios && Array.from(pegar.cambios.elegirImagen || []).length > 1 || pegar.columnaImagen !== ""
+                                etiqueta: qsTr("Más de una columna puede ser el permiso de imagen. ¿Cuál es?")
+                                valor: pegar.columnaImagen
+                                cosas: pegar.permiso ? Array.from(pegar.permiso.columnas || []).map(t => [t, t]) : []
+                                onElegida: (x) => { pegar.columnaImagen = x; pegar.mirar() }
+                            }
+                            Opcion {
+                                visible: !!pegar.cambios && (pegar.cambios.sinNombre === true || pegar.columnaNombre !== "")
+                                etiqueta: qsTr("La planilla trae títulos, pero ninguno dice cuál es el nombre. ¿Qué columna lo trae?")
+                                valor: pegar.columnaNombre
+                                cosas: pegar.cambios ? Array.from(pegar.cambios.titulos || []).filter(t => t).map(t => [t, t]) : []
+                                onElegida: (x) => { pegar.columnaNombre = x; pegar.mirar() }
+                            }
                             Opcion {
                                 visible: !!pegar.cambios && !!pegar.cambios.columnas
                                 etiqueta: qsTr("La planilla no trae títulos. ¿Qué hay en la primera columna?")
@@ -440,8 +481,28 @@ Item {
                             }
                         }
                     }
+                    Text {
+                        visible: pegar.falta !== ""
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+                        text: pegar.falta
+                        color: Theme.live; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold }
+                    }
+                    // Otra escritura parecida se toma como la misma persona, con su permiso y su nota. Si no lo es, se dice acá.
                     Repeater {
-                        model: pegar.comparado && pegar.cambios ? [[qsTr("Se suman"), pegar.cambios.nuevos], [qsTr("Ya no están"), pegar.cambios.faltan], [qsTr("Se escriben distinto"), pegar.cambios.cambian]] : []
+                        model: pegar.comparado && pegar.cambios ? Array.from(pegar.cambios.cambian || []).filter(x => x.parecido) : []
+                        delegate: RowLayout {
+                            id: par
+                            required property var modelData
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+                                   text: qsTr("«%1» y «%2»: la tomo como la misma persona%3.").arg(par.modelData.de).arg(par.modelData.a).arg(par.modelData.imagen === "no" ? qsTr(", que no tiene permiso de imagen") : "")
+                                   color: Theme.text; font { family: Theme.font; pixelSize: 15 } }
+                            GlassButton { compact: true; letra: 13; text: qsTr("Son distintas"); onClicked: { pegar.distintos = pegar.distintos.concat([par.modelData.id]); pegar.mirar() } }
+                        }
+                    }
+                    Repeater {
+                        model: pegar.comparado && pegar.cambios ? [[qsTr("Se suman"), pegar.cambios.nuevos], [qsTr("Ya no están"), pegar.cambios.faltan], [qsTr("Se escriben distinto"), Array.from(pegar.cambios.cambian || []).filter(x => !x.parecido)]] : []
                         delegate: Text {
                             required property var modelData
                             readonly property var l: Array.from(modelData[1] || [])

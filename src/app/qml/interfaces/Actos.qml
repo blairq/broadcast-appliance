@@ -20,16 +20,22 @@ Guiada {
             if (solemne.termina) alGuion.confirmar = qsTr("Está pasando «%1». Seguí solo si ya terminó.").arg(solemne.nombre)
             return alGuion
         }
-        if (e.pausa) return alGuion
         const nombrado = !!e.actual && e.actual.seLlama === true
+        // Se sacó el nombre de quien no tiene permiso y todavía está en la tarima: el guion espera a que baje.
+        if (e.esperando === true && !nombrado && !(e.van > 0 && e.siguiente && !e.pausa))
+            return { texto: qsTr("Ya bajó de la tarima"), icono: "✓", activo: true, confirmar: "", peligro: false, hace: () => Studio.oficio.hacer("bajo", {}) }
+        if (e.pausa) return alGuion
         const anterior = nombrado || (e.van > 0 && e.siguiente) ? { texto: qsTr("Anterior"), hace: () => Studio.oficio.hacer("anterior", {}) } : null
         if (e.van > 0 && e.siguiente) {
-            const n = e.siguiente.nombre
-            return { texto: qsTr("Nombrar a %1").arg(n.length > 28 ? n.slice(0, 27) + "…" : n), icono: "→", activo: true, hace: () => Studio.oficio.hacer("siguiente", {}), anterior: anterior }
+            const n = e.siguiente.nombre, quien = e.siguiente.id
+            // Nombra a quien dice el botón: si la fila cambió mientras tanto (lo marcaron desde el teléfono), no nombra a otro.
+            return { texto: qsTr("Nombrar a %1").arg(n.length > 28 ? n.slice(0, 27) + "…" : n), icono: "→", activo: true, anterior: anterior,
+                     hace: () => { const error = Studio.oficio.hacer("siguiente", { id: quien }); if (error) Studio.notify(error, "warn") } }
         }
         if (nombrado)
             return { texto: qsTr("Terminar la entrega"), icono: "✓", activo: true, anterior: anterior,
-                     hace: () => { Studio.oficio.hacer("ocultar", {}); if (enMarcha) avanzar() } }
+                     // Si quien está no tiene permiso, el guion no sigue hasta que baje: lo que viene puede ser de cerca.
+                     hace: () => { const cuida = e.actual.cuidar === true || e.esperando === true; Studio.oficio.hacer("ocultar", {}); if (enMarcha && !cuida) avanzar() } }
         return alGuion
     }
     inicio: ({
@@ -74,7 +80,8 @@ Guiada {
           ayuda: qsTr("Creá el acto desde la plantilla y cargá los discursos y documentos."),
           piezas: [
             [ { que: "control:PanelConfiguraciones", titulo: qsTr("Tus actos"), ancho: 1 },
-              { que: "control:PanelDocumentos", titulo: qsTr("Documentos"), ancho: 1 } ] ] },
+              { que: "control:PanelDocumentos", titulo: qsTr("Documentos"), ancho: 1 } ],
+            { que: "trabajo:RepetirActo", titulo: qsTr("Repetir este acto"), ancho: 1 } ] },
         { titulo: qsTr("Nombres"),
           ayuda: qsTr("Pegá la lista, mirá los avisos y anotá cómo se dice cada apellido difícil."),
           piezas: [

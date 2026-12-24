@@ -28,11 +28,17 @@ Bloque {
     /// Dónde se ve a quien no tiene permiso, si esa escena existe.
     readonly property string lejos: opciones.escenaSinImagen && Array.from(Studio.escenas.nombres || []).includes(opciones.escenaSinImagen) ? opciones.escenaSinImagen : ""
     readonly property bool seVeDeLejos: lejos !== "" && Studio.currentScene === lejos
-    /// Pasa alguien sin permiso (o todavía no bajó) y lo que se ve no es el plano general.
-    readonly property bool peligro: !!actual && (actual.cuidar === true || v.esperando === true) && !seVeDeLejos
+    /// Pasa alguien sin permiso (o todavía no bajó, aunque ya se haya sacado su nombre) y lo que se ve no es el plano general.
+    readonly property bool peligro: ((!!actual && actual.cuidar === true) || v.esperando === true) && !seVeDeLejos
+    readonly property bool transmitiendo: Studio.aire.transmitiendo === true
+    /// En el ensayo se nombró a gente con la grabación andando: puede que fuera de verdad.
+    readonly property int grabadosEnEnsayo: { let n = 0; if (v.ensayo === true) for (const g of v.grupos || []) for (const p of g.personas) if (p.seLlama && p.estado === "llamado" && p.grabaSeg >= 0) ++n; return n }
+    readonly property var avisadosDeLaFila: ausentes.filter(p => p.pie === "no_vino")
     readonly property string escenaMural: { const f = Array.from(Studio.rotulador.fuentes || []).find(x => x.grafico === "mural-egresados"); return f ? f.escena || "" : "" }
     property string escenaAntes: ""
-    function ponerLejos() { escenaAntes = Studio.currentScene; Studio.escenas.takeScene(lejos) }
+    /// Lo de lejos puesto a mano queda aunque se nombre a otros, hasta «Volver a …».
+    function ponerLejos() { escenaAntes = Studio.currentScene; hacer("lejos", { si: true, sinDeshacer: true }); Studio.escenas.takeScene(lejos) }
+    function volver() { hacer("lejos", { si: false, sinDeshacer: true }); if (escenaAntes !== "") Studio.escenas.takeScene(escenaAntes) }
     readonly property int telefonos: fila.corriendo ? fila.valores.mirando || 0 : 0
     PluginPropio { id: fila; plugin: "fila-egresados" }
     property string error: ""
@@ -128,7 +134,7 @@ Bloque {
                     Text {
                         id: porQue
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
-                        text: raiz.v.esperando && raiz.actual && !raiz.actual.cuidar ? qsTr("Quien pasó recién no tiene permiso de imagen y se ve «%1».").arg(Studio.currentScene)
+                        text: raiz.v.esperando && !(raiz.actual && raiz.actual.cuidar) ? qsTr("Quien pasó recién no tiene permiso de imagen y todavía puede estar en la tarima. Se ve «%1».").arg(Studio.currentScene)
                               : qsTr("%1 no tiene permiso de imagen y se ve «%2».").arg(raiz.actual ? raiz.actual.nombre : "").arg(Studio.currentScene)
                         color: Theme.sobre(Theme.live); font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
                     }
@@ -137,6 +143,26 @@ Bloque {
                     Text { visible: raiz.lejos === ""; Layout.fillWidth: true; wrapMode: Text.WordWrap
                            text: qsTr("Poné vos una escena de lejos. Para que salga sola, elegila en «Nombres», «Opciones».")
                            color: Theme.sobre(Theme.live); font { family: Theme.font; pixelSize: 14 } }
+                }
+            }
+            // Ensayando con la grabación o la transmisión andando: lo que se hace no queda anotado.
+            Rectangle {
+                visible: raiz.v.ensayo === true && (raiz.grabando || raiz.transmitiendo)
+                Layout.fillWidth: true
+                implicitHeight: deVerdad.implicitHeight + 24; radius: Theme.redondeo(16); color: Theme.live
+                Accessible.role: Accessible.AlertMessage
+                Accessible.name: ensayando.text
+                ColumnLayout {
+                    id: deVerdad
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+                    spacing: 8
+                    Text { id: ensayando; Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
+                           text: raiz.transmitiendo ? qsTr("Está prendido «Ensayo» y se está transmitiendo: lo que nombres no queda anotado, ni en la página ni para los videos.")
+                                                    : qsTr("Está prendido «Ensayo» y se está grabando: lo que nombres no queda anotado, ni en la página ni para los videos.")
+                           color: Theme.sobre(Theme.live); font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
+                    GlassButton { Layout.fillWidth: true; implicitHeight: 44; letra: 15; active: true; activeColor: Theme.sobre(Theme.live)
+                                  text: qsTr("Es de verdad: anotar"); Accessible.name: qsTr("Es de verdad: apagar el ensayo y dejar anotado lo que se nombró")
+                                  onClicked: raiz.hacer("ensayo", { si: false, anotar: true }) }
                 }
             }
             SinDato { }
@@ -217,7 +243,7 @@ Bloque {
                 active: true
                 enabled: !raiz.solemne.ahora
                 text: raiz.v.pausa ? qsTr("Seguir con la entrega") : qsTr("Empezar la entrega")
-                onClicked: raiz.hacer("siguiente")
+                onClicked: raiz.hacer("siguiente", raiz.sigue ? { id: raiz.sigue.id } : {})
             }
             GlassButton {
                 Layout.fillWidth: true; implicitHeight: 42; letra: 15
@@ -235,6 +261,10 @@ Bloque {
 
             Text { visible: raiz.ausentes.length > 0; Layout.topMargin: 2; text: qsTr("No estaban")
                    color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 17; weight: Font.Bold } }
+            // Desde el teléfono de la fila se marcó a varios: si fue un error, vuelven todos de un toque.
+            GlassButton { visible: raiz.avisadosDeLaFila.length > 1; Layout.fillWidth: true
+                          text: qsTr("Volver a la fila a los %n que marcó el teléfono", "", raiz.avisadosDeLaFila.length)
+                          onClicked: raiz.hacer("pie_volver") }
             Repeater {
                 model: raiz.ausentes
                 delegate: RowLayout {
@@ -309,7 +339,8 @@ Bloque {
         spacing: 6
         GlassButton { visible: !!raiz.sigue; text: qsTr("No vino"); Accessible.name: qsTr("No vino: saltear a quien sigue"); onClicked: raiz.hacer("ausente", { id: raiz.sigue.id }) }
         GlassButton { visible: raiz.lejos !== "" && !raiz.seVeDeLejos && !raiz.peligro; text: raiz.lejos; onClicked: raiz.ponerLejos() }
-        GlassButton { visible: raiz.seVeDeLejos && raiz.escenaAntes !== "" && !(raiz.actual && raiz.actual.cuidar) && !raiz.v.esperando; text: qsTr("Volver a «%1»").arg(raiz.escenaAntes); onClicked: Studio.escenas.takeScene(raiz.escenaAntes) }
+        GlassButton { visible: (raiz.v.lejosFijo === true || (raiz.seVeDeLejos && raiz.escenaAntes !== "")) && !(raiz.actual && raiz.actual.cuidar) && !raiz.v.esperando
+                      text: raiz.escenaAntes !== "" ? qsTr("Volver a «%1»").arg(raiz.escenaAntes) : qsTr("Volver al primer plano"); onClicked: raiz.volver() }
         GlassButton { visible: raiz.v.van > 0 && !!raiz.sigue && !raiz.v.pausa; text: qsTr("Pausa"); Accessible.name: qsTr("Pausar la entrega y seguir con el guion"); onClicked: raiz.hacer("pausa") }
         // En una pantalla chica, «No estaban» queda más abajo.
         GlassButton { visible: raiz.ausentes.length > 0 && raiz.height < 480; readonly property var quien: raiz.ausentes.length > 0 ? raiz.ausentes[raiz.ausentes.length - 1] : null
@@ -332,7 +363,15 @@ Bloque {
             Accessible.name: qsTr("Ensayo")
             Accessible.checked: checked
             Keys.onSpacePressed: toggled(!checked)
-            onToggled: (si) => raiz.hacer("ensayo", { si: si })
+            onToggled: (si) => {
+                if (si || raiz.grabadosEnEnsayo === 0) { raiz.hacer("ensayo", { si: si }); return }
+                // Se nombró a gente con la grabación andando: antes de borrarlo, se pregunta si era de verdad.
+                raiz.ventana.confirm({ title: qsTr("¿Era un ensayo?"),
+                                       text: qsTr("Se nombró a %n persona con la grabación andando. Si era el acto de verdad, tocá «Es de verdad» y queda anotado; si era un ensayo, se borra.", "", raiz.grabadosEnEnsayo),
+                                       accept: qsTr("Era un ensayo: borrar"), reject: qsTr("Es de verdad: anotar"),
+                                       action: () => raiz.hacer("ensayo", { si: false, descartar: true }),
+                                       cancelar: () => raiz.hacer("ensayo", { si: false, anotar: true }) })
+            }
         }
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap
                text: raiz.v.ensayo ? qsTr("Ensayando. Al apagarlo, la lista vuelve a como estaba.") : qsTr("Ensayo: no queda anotado")
