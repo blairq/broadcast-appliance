@@ -11,6 +11,7 @@
 #include <fstream>
 
 #include "crypto/Sha256.hpp"
+#include "persist/Escritor.hpp"
 #include "ipc/ProtocoloSala.hpp"
 #include "security/CredentialStore.hpp"
 #include "security/SecretsStore.hpp"
@@ -43,9 +44,7 @@ std::string sello(const std::filesystem::path& carpeta) {
     if (std::ifstream in(f); in) std::getline(in, s);
     if (s.size() >= 16) return s;
     if (!ba::security::randomSecretHex(8, s)) return {};
-    std::ofstream out(f, std::ios::trunc);
-    out << s << '\n';
-    return out ? s : std::string();
+    return ba::persist::escribir(f, s + "\n") ? s : std::string();
 }
 } // namespace
 
