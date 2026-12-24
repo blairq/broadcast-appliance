@@ -29749,23 +29749,23 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
     <name>MesaSesion</name>
     <message>
         <location filename="../src/app/qml/interfaces/trabajo/MesaSesion.qml" line="+25"/>
-        <location line="+199"/>
+        <location line="+201"/>
         <source>Todavía no</source>
         <translation>Not yet</translation>
     </message>
     <message>
-        <location line="-169"/>
+        <location line="-171"/>
         <source>Sesión abierta</source>
         <translation>Sitting open</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+69"/>
+        <location line="+70"/>
         <source>Cuarto intermedio</source>
         <translation>Recess</translation>
     </message>
     <message>
-        <location line="-68"/>
+        <location line="-69"/>
         <source>Sesión reservada</source>
         <translation>Closed session</translation>
     </message>
@@ -29860,17 +29860,17 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>%1 of %2 present. %3 needed.</translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+97"/>
         <source>Dejar pasar</source>
         <translation>Let in</translation>
     </message>
     <message>
-        <location line="-67"/>
+        <location line="-68"/>
         <source>Pasar a reservada</source>
         <translation>Close to the public</translation>
     </message>
     <message>
-        <location line="-30"/>
+        <location line="-31"/>
         <source>Cargalos en «Integrantes», con su banca.</source>
         <translation>Add them under &quot;Members&quot;, with their seat.</translation>
     </message>
@@ -29895,12 +29895,12 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Guest</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Cambiar la hora de vuelta</source>
         <translation>Change the return time</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Levantar la sesión</source>
         <translation>Adjourn</translation>
     </message>
@@ -51967,22 +51967,22 @@ Add one in Scenes and sources: place it where you want the lower third to appear
     </message>
     <message>
         <location line="+9"/>
-        <location line="+79"/>
+        <location line="+82"/>
         <location line="+11"/>
         <location line="+15"/>
         <source>A favor</source>
         <translation>In favor</translation>
     </message>
     <message>
-        <location line="-105"/>
-        <location line="+79"/>
+        <location line="-108"/>
+        <location line="+82"/>
         <location line="+11"/>
         <location line="+15"/>
         <source>En contra</source>
         <translation>Against</translation>
     </message>
     <message>
-        <location line="-104"/>
+        <location line="-107"/>
         <source>Se abstiene</source>
         <translation>Abstains</translation>
     </message>
@@ -51997,7 +51997,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Who is in their seat</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>Elegí la forma de la sala, o arrastrá cada banca a su lugar. Queda para las próximas sesiones, el tablero y la página.</source>
         <translation>Choose the shape of the room, or drag each seat to its place. It stays for later sittings, the board and the page.</translation>
     </message>
@@ -52209,7 +52209,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Close</translation>
     </message>
     <message>
-        <location line="-382"/>
+        <location line="-385"/>
         <source>Sí</source>
         <comment>voto</comment>
         <translation>Yes</translation>
@@ -52263,7 +52263,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Abst.</translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+275"/>
         <source>Con el teclado: 1 sí, 2 no, 3 se abstiene, 4 no vota.</source>
         <translation>Keyboard: 1 yes, 2 no, 3 abstains, 4 not voting.</translation>
     </message>
@@ -52314,12 +52314,12 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>The votes entered are lost. The reason goes in the minutes.</translation>
     </message>
     <message>
-        <location line="-315"/>
+        <location line="-318"/>
         <source>Sin efecto: %1</source>
         <translation>Void: %1</translation>
     </message>
     <message>
-        <location line="+384"/>
+        <location line="+387"/>
         <source>En el acta quedan el resultado y el motivo. En la página y en los rótulos deja de salir.</source>
         <translation>The minutes keep the result and the reason. The page and the lower thirds stop showing it.</translation>
     </message>
@@ -72652,8 +72652,8 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+45"/>
-        <source>Votó y se desconectó: %1. Elegí si su voto cuenta o si queda ausente.</source>
-        <translation>Voted and then disconnected: %1. Choose whether the vote counts or the member is recorded as absent.</translation>
+        <source>Votó y se desconectó: %1. ¿Cuenta su voto o queda ausente?</source>
+        <translation>Voted and then disconnected: %1. Does the vote count, or is the member absent?</translation>
     </message>
     <message>
         <location line="+2"/>
