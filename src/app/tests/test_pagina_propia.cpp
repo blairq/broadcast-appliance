@@ -78,11 +78,12 @@ int main() {
     {
         const Recorte r = usar("maestros");
         CHECK(!dice(r.publico, "Alumn") && !dice(r.reservado, "Alumn"), "ningún nombre de alumno, ni con la clave");
-        CHECK(dice(r.publico, "¿Y mañana?") && dice(r.publico, "Balance secreto"), "la pregunta y los documentos, sí");
+        const auto llega = [&](const char* t) { return dice(r.publico, t) || dice(r.reservado, t); };
+        CHECK(llega("¿Y mañana?") && llega("Balance secreto"), "la pregunta y los documentos, sí");
         CHECK(r.publico["pagina"] == "portada.html" && r.publico["barra"] == false, "una sola página, sin la franja");
         CHECK(r.publico["tema"] == "noche", "el tema del oficio");
-        CHECK(!reservaConClave(), "su enlace va sin clave");
     }
+    CHECK(usar("deportes").reservado.empty() && !reservaConClave(), "el enlace del torneo va sin clave");
     // 3. La reunión: sin la clave no se sabe de qué se trata.
     {
         const Recorte r = usar("reuniones");

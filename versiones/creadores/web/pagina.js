@@ -51,7 +51,9 @@
   function ahora(e, d) {
     if (!enVivo(e)) return null;
     // La misma cuenta regresiva de la escena de espera: el vivo ya está abierto y el programa todavía no empezó.
-    if (d.cuentaMs > BAEvento.ahora()) return h("p.cuanto", h("span", t("Empezamos en")), reloj(d.cuentaMs, t("Ya casi")));
+    // En el video llega a cero más tarde que en la sala.
+    const cero = d.cuentaMs > 0 ? d.cuentaMs + (BAEvento.atraso ? BAEvento.atraso() : 0) : 0;
+    if (cero > BAEvento.ahora()) return h("p.cuanto", h("span", t("Empezamos en")), reloj(cero, t("Ya casi")));
     const l = d.temas || [], i = l.findIndex((x) => x.estado === "actual"), sigue = l.slice(i + 1).find((x) => x.estado === "pendiente");
     if (i < 0 && !sigue) return null;
     return [

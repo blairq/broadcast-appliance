@@ -19,6 +19,11 @@
       "que": "Una o un docente, muchas veces solo: cámaras, nombres en pantalla, grabación y transmisión."
     },
     {
+      "id": "pie",
+      "nombre": "Al pie de la tarima",
+      "que": "Un o una docente del curso: ordena la fila y avisa quién no vino, con su teléfono."
+    },
+    {
       "id": "sonido",
       "nombre": "Sonido",
       "que": "Un familiar o un docente: himno, música y micrófonos."
@@ -104,10 +109,11 @@
             "organizador"
           ],
           "pantalla": "Nombres",
-          "que": "Marcar a quien no autorizó que se lo filme, y decidir cómo se cuenta a quien no contestó. Elegir la escena de lejos para ese momento y cuántos segundos tarda en bajar de la tarima. Definir también si los nombres se ven en la página de las familias (de fábrica, no) y en el mural.",
-          "toca": "El nombre y «Permiso de imagen»: «No». En «Opciones», «Escena de quien no tiene permiso de imagen», «De … personas no hay dato» y qué nombres se ven.",
+          "que": "Marcar a quien no autorizó que se lo filme, y decidir cómo se cuenta a quien no contestó. Elegir la escena de lejos para ese momento y cuántos segundos tarda en bajar de la tarima. Definir también si los nombres se ven en la página de las familias (de fábrica, no) y en el mural. Si se transmite, decidir si se tapan todas las caras mientras pasa.",
+          "toca": "El nombre y «Permiso de imagen»: «No». En «Opciones», «Escena de quien no tiene permiso de imagen», «De … personas no hay dato», «Mientras pasa, tapar todas las caras en la transmisión» y qué nombres se ven.",
           "resultado": "El plano general sale solo cuando pasa, y su nombre no está en la página.",
-          "comprueba": "«Sin permiso de imagen» dice la misma cantidad que las autorizaciones que faltan, y no hay ningún recuadro rojo arriba de la lista."
+          "comprueba": "«Sin permiso de imagen» dice la misma cantidad que las autorizaciones que faltan, y no hay ningún recuadro rojo arriba de la lista.",
+          "falta": "Tapar las caras se elige antes de salir en vivo, y puede escaparse una lejana o de costado: la escena de lejos sigue haciendo falta. En el salón y en la grabación no se tapan."
         },
         {
           "id": "mural",
@@ -118,9 +124,22 @@
           ],
           "pantalla": "Nombres",
           "que": "Decidir si los nombres se van sumando a un mural, en una escena, en la pantalla del salón y en la página. Elegir título, tema, si se ven solo quienes ya pasaron, si salen con el nombre completo y si está quien no tiene permiso de imagen.",
-          "toca": "«Opciones», «Mural de egresados»: ahí mismo se ve en chico, y «Ponerlo en la pantalla del salón» lleva a elegir el monitor.",
+          "toca": "«Opciones», «Mural de egresados»: ahí mismo se ve en chico, y «Mostrar en el salón» lo pone en el proyector con un toque.",
           "resultado": "La escena «Mural», con los datos de la lista. No se escribe ningún nombre dos veces.",
           "comprueba": "Con «Ensayo» prendido se nombra a dos personas y aparecen las dos en la escena «Mural»."
+        },
+        {
+          "id": "lamina",
+          "nombre": "Preparar la lámina de cada egresado",
+          "quien": [
+            "organizador",
+            "escuela"
+          ],
+          "pantalla": "Nombres",
+          "que": "Juntar una foto de cada uno, con su nombre como nombre del archivo, y pedirle una frase corta. La frase puede venir en la planilla, en una columna «Frase». Dejar las fotos en esta computadora hasta que termine el acto: no se copian.",
+          "toca": "«Opciones», «Lámina de cada egresado», «Buscar las fotos en una carpeta…». La que falta, en la ficha de esa persona: «Elegir foto…».",
+          "resultado": "Mientras recibe el diploma, la escena «Lámina» muestra su foto, su nombre y su frase. Sin permiso de imagen, sale sin foto.",
+          "comprueba": "«Sin foto» no nombra a nadie que haya mandado la suya. Con «Probar en pantalla» en tres personas, cada cara es la de ese nombre."
         },
         {
           "id": "musica",
@@ -141,8 +160,8 @@
             "operador"
           ],
           "pantalla": "Pantallas",
-          "que": "Elegir qué se ve en cada pantalla y sentarse en la última fila a leer un nombre largo. En un televisor puede ir el mural mientras el proyector muestra el acto.",
-          "toca": "«Identificar» y «Elegir qué mostrar…»: lo que sale al aire, o la escena «Mural».",
+          "que": "Elegir qué se ve en cada pantalla y sentarse en la última fila a leer un nombre largo. El proyector puede mostrar el acto, el mural o la lámina de quien pasa.",
+          "toca": "«Identificar» y «Elegir qué mostrar…». El mural y la lámina también van con un toque: «Nombres», «Opciones», «Mostrar en el salón».",
           "resultado": "Los de atrás también ven.",
           "comprueba": "El nombre más largo de la lista entra entero y se lee desde el fondo."
         },
@@ -266,6 +285,20 @@
           "comprueba": "El primer nombre del teleprompter es el que dice «Empieza por»."
         },
         {
+          "id": "fila_telefono",
+          "nombre": "Darle la fila a quien está al pie de la tarima",
+          "quien": [
+            "pie",
+            "operador"
+          ],
+          "pantalla": "Pantallas",
+          "que": "Abrir la fila en el teléfono del docente que ordena a los egresados, antes de salir en vivo: después no arranca. El teléfono tiene que estar en el mismo wifi que la computadora. Quien tiene el enlace ve los nombres, así que se lo muestra solo a esa persona.",
+          "toca": "«La fila, en un teléfono», «Abrir la fila en un teléfono» y «Mostrar el QR».",
+          "resultado": "Al pie de la tarima se ve a quién se nombra y quiénes siguen, y lo que se marca aparece en la cabina.",
+          "comprueba": "La cabina dice «1 teléfono mirando». El docente toca «Está en su lugar» con la primera persona y en «La entrega» aparece la tilde.",
+          "falta": "Si el wifi de la escuela no deja que se vean entre sí, conectar la computadora al internet compartido de ese teléfono, o arreglarse con señas."
+        },
+        {
           "id": "fotografo",
           "nombre": "Acordar los lugares con quien saca fotos",
           "quien": [
@@ -371,6 +404,19 @@
           "toca": "El botón grande «Nombrar a …», la barra espaciadora o un control de presentaciones.",
           "resultado": "Un toque cambia el nombre en pantalla, el teleprompter y la página, y anota el minuto.",
           "comprueba": "«En pantalla» es quien está en la tarima, y la cuenta sube de a uno."
+        },
+        {
+          "id": "fila",
+          "nombre": "Ordenar la fila con el teléfono",
+          "quien": [
+            "pie"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Mirar quién sigue, ubicarlo y marcarlo. A quien falta se lo marca antes de que lo nombren. Desde el teléfono no se nombra a nadie: eso lo hace la cabina.",
+          "toca": "En el teléfono: «Está en su lugar», «No vino» y, si aparece, «Llegó: pasa ahora» o «Llegó: va al final».",
+          "resultado": "La cabina no nombra a quien no está.",
+          "comprueba": "En «La entrega», quien sigue dice «Está en su lugar».",
+          "falta": "Si el teléfono dice «Sin conexión con la cabina», seguir con señas: la entrega no se para."
         },
         {
           "id": "sin_imagen",
@@ -487,12 +533,13 @@
           "id": "ausente",
           "nombre": "Alguien no vino",
           "quien": [
+            "pie",
             "operador"
           ],
           "pantalla": "Trabajo",
           "cuando": "El docente del curso hace la seña, o no hay nadie al pie de la tarima.",
           "que": "Saltearlo antes de nombrarlo. Si ya se lo nombró y no subió, marcarlo igual. No se borra: puede llegar.",
-          "toca": "«No vino», para quien sigue. «No subió», para quien ya está en pantalla.",
+          "toca": "En el teléfono de la fila, «No vino» y «Sí, no vino». En la cabina, «No vino» para quien sigue y «No subió» para quien ya está en pantalla.",
           "resultado": "Sigue la persona de después, sin un silencio en la sala.",
           "comprueba": "Está en «No estaban» y «Sigue» muestra a otra persona."
         },
@@ -500,8 +547,8 @@
           "id": "tarde",
           "nombre": "Llegó alguien que se había salteado",
           "quien": [
-            "operador",
-            "locutor"
+            "pie",
+            "operador"
           ],
           "pantalla": "Trabajo",
           "cuando": "Aparece corriendo mientras se nombra a otro curso.",
@@ -592,7 +639,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Si se preparó el mural: con la entrega terminada, dejarlo un rato, mientras se acomodan para la foto. Con muchos egresados pasa solo de hoja en hoja, y abajo dice en cuál va.",
-          "toca": "«Mostrar el mural», a la derecha, o «Siguiente momento» hasta «Mural de egresados».",
+          "toca": "«Mostrar el mural», a la derecha, lo pone al aire, y «El mural, al salón», en el proyector. También «Siguiente momento» hasta «Mural de egresados».",
           "resultado": "Todos los nombres, en el salón y en el vivo.",
           "comprueba": "Pasaron todas las hojas al menos una vez. Si falta alguien que llegó tarde, se lo nombra desde «La entrega» y se suma solo."
         },

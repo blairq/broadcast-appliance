@@ -1,0 +1,477 @@
+{
+ "scenes": [
+  {
+   "name": "Waiting",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4280035899,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Waiting card",
+     "rect": [
+      0.08333333333333331,
+      0.21296296296296297,
+      0.8333333333333334,
+      0.5740740740740741
+     ],
+     "settings": {
+      "grafico": "espera",
+      "ancho": 1600,
+      "alto": 620,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {
+       "titulo": "Class is about to start",
+       "bajada": "Get your folder ready"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Worktable",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_gst_fuente",
+     "name": "Camera",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Slide",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4280035899,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_pdf",
+     "name": "Slide",
+     "rect": [
+      0,
+      0,
+      0.78,
+      1
+     ],
+     "settings": {
+      "documento": "",
+      "pagina": 1
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Camera",
+     "rect": [
+      0.79,
+      0.7,
+      0.2,
+      0.27
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Everyone",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4280035899,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Student 1",
+     "rect": [
+      0.0,
+      0.0,
+      0.3333333333333333,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.1",
+      "pipeline_audio": "",
+      "slot": 1,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Student 2",
+     "rect": [
+      0.3333333333333333,
+      0.0,
+      0.3333333333333333,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.2",
+      "pipeline_audio": "",
+      "slot": 2,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Student 3",
+     "rect": [
+      0.6666666666666666,
+      0.0,
+      0.3333333333333333,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.3",
+      "pipeline_audio": "",
+      "slot": 3,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Student 4",
+     "rect": [
+      0.0,
+      0.5,
+      0.3333333333333333,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.4",
+      "pipeline_audio": "",
+      "slot": 4,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Student 5",
+     "rect": [
+      0.3333333333333333,
+      0.5,
+      0.3333333333333333,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.5",
+      "pipeline_audio": "",
+      "slot": 5,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Student 6",
+     "rect": [
+      0.6666666666666666,
+      0.5,
+      0.3333333333333333,
+      0.5
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "guest",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Guest.6",
+      "pipeline_audio": "",
+      "slot": 6,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Who is asking",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4280035899,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Student asking",
+     "rect": [
+      0,
+      0,
+      0.7,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "channel": "remoto",
+      "estudio": false,
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": false,
+      "pipeline": "bavideoanillo canal=BA.Remoto.1",
+      "pipeline_audio": "",
+      "slot": 1,
+      "video_invitado": true
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_gst_fuente",
+     "name": "Camera",
+     "rect": [
+      0.71,
+      0.35,
+      0.28,
+      0.3
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Classroom screen",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_grafico",
+     "name": "Classroom screen",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "grafico": "pantalla-aula",
+      "ancho": 1920,
+      "alto": 1080,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {
+       "qr": "si"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_qr",
+     "name": "Class QR",
+     "rect": [
+      0.7239583333333334,
+      0.25,
+      0.21354166666666666,
+      0.37962962962962965
+     ],
+     "settings": {
+      "qr": "aparato:publico",
+      "fondo": true,
+      "tamano": 720
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Closing",
+   "folder": "",
+   "sources": [
+    {
+     "id": "color_source_v3",
+     "name": "Background",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "color": 4280035899,
+      "width": 1920,
+      "height": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Closing card",
+     "rect": [
+      0.08333333333333331,
+      0.21296296296296297,
+      0.8333333333333334,
+      0.5740740740740741
+     ],
+     "settings": {
+      "grafico": "cierre",
+      "ancho": 1600,
+      "alto": 620,
+      "alAbrir": true,
+      "bucle": false,
+      "valores": {
+       "titulo": "See you next time",
+       "bajada": "Materials and homework are on the class page"
+      }
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  }
+ ],
+ "currentScene": "Worktable"
+}

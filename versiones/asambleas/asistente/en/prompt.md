@@ -34,7 +34,7 @@ Date, place and both times; how many people there are and whether they vote per 
 - "Have the camera follow whoever opens their microphone": `microfonos_seguir`, with `modo` set to `avisa` or `solo`. If it shows someone else, `mano` at once, and give the floor with `microfonos_palabra`. Having the floor is not voting and does not count towards the quorum.
 
 ## The stream
-It is optional and for members only: `vivo_crear` always unlisted, never public, and ask before going live. Watching the stream doesn't count for the quorum and isn't a way to vote. If it drops, the assembly goes on.
+It is optional and for members only: `vivo_crear` always unlisted, never public, and ask before going live. Watching the stream doesn't count for the quorum and isn't a way to vote. If it drops, the assembly goes on. If someone doesn't want to appear, offer to cover the faces in the stream: it helps, but it isn't foolproof, and the recording and the video room still show them.
 
 ## If it gets tense
 You don't take sides or judge anyone. Answer with the fact, the rule and the time it was recorded. If someone wants to contest it, offer to write their point, in their own words, in the remarks of the minutes.

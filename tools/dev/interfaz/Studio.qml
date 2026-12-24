@@ -99,6 +99,7 @@ QtObject {
         }
         property QtObject corridaVm: QtObject {
             property string estado: "parado"
+            property var actual: ({ bloque: -1 })
             property var siguiente: ({ texto: "" })
             function go() { studio.anotar("go") }
         }
@@ -170,10 +171,20 @@ QtObject {
         function quitar(i) { return true }
         function ir(i) { studio.anotar("lamina:" + i); posicion = i; return true }
     }
+    property QtObject documentos: QtObject {
+        signal cambio()
+        property var lista: []
+        function usar(v, si, que) {}
+        function agregarUi(archivos) { studio.anotar("documento:" + archivos) }
+        function editarUi(id, datos) { studio.anotar("documento:" + id + ":" + JSON.stringify(datos)) }
+        function abrirUi(id) { studio.anotar("documento:abrir:" + id) }
+        function quitarUi(id) { studio.anotar("documento:quitar:" + id) }
+    }
     property QtObject pdfEscena: QtObject {
         property var fuentes: []
         property var documentos: []
         function paso(f, d) { studio.anotar("pdf:" + d) }
+        function elegir(f, documento, pagina) { studio.anotar("pdf:" + documento + ":" + pagina) }
     }
     property QtObject agent: QtObject {
         signal mostrarseAlReanudar()
@@ -194,8 +205,8 @@ QtObject {
     }
     property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }],
         plantillas: ["sesion-deliberativa", "comision", "audiencia-publica", "acto"].map(e => ({ escenario: e, nombre: e, descripcion: "", carpeta: e })), papelera: [], copia: {} })
-    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [], placaDelOficioUi: (si, texto) => studio.anotar("placa:" + si + ":" + (texto || "")), filasLista: [{ id: "principal", porOmision: true, cuidado: {} }],
-                             cuidar: (id, c) => studio.anotar("caras:" + JSON.stringify(c)) })
+    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "", ftb: false }, textosPlaca: [], placaDelOficioUi: (si, texto) => studio.anotar("placa:" + si + ":" + (texto || "")), filasLista: [{ id: "principal", porOmision: true, cuidado: {} }],
+                             cuidar: (id, c) => studio.anotar("caras:" + JSON.stringify(c)), ftbUi: (si, ms, audio) => studio.anotar("ftb:" + si) })
     property var inputs: ({ videoInputs: [] })
     property var cuentas: ({ vivos: { porSalida: {}, revisarUi: () => {} } })
     property QtObject linea: QtObject {
@@ -207,7 +218,13 @@ QtObject {
     property bool gatewayAlive: true
     property QtObject conference: QtObject {
         // Listas de verdad, como las del programa: con count y un rol por dato.
+        signal qrReady(string tipo, string url)
+        signal salaChanged()
         property var guests: ListModel {}
+        property var inside: ListModel {} ///< {uid, name, hand, connected, speaker, cam}: se llena con --ejecutar
+        function request(uid, que) { studio.anotar("pedir:" + uid + ":" + que) }
+        function requestQr(tipo, conPin) { qrReady(tipo, "https://ejemplo.a.pinggy.link/sala/?r=sala" + (conPin ? "&pin=1234" : "")) }
+        function speakerOnAir(uid, si) { studio.anotar("palabra:" + uid + ":" + si) }
         property var waiting: ListModel {
             ListElement { uid: "w1"; name: "Lucía"; connected: true }
         }
@@ -225,9 +242,19 @@ QtObject {
     property QtObject enlaces: QtObject {
         property var servicios: [{ id: "web", remoto: "https://ejemplo.a.pinggy.link/#k=abc123", local: "http://192.168.0.10:8080/evento/" }]
         property bool hayTunel: true
+        property bool provisorio: false
+        property string avisoTunel: ""
         function activar(id, si) { studio.anotar("enlaces:" + id); return "" }
     }
     property var sinSenal: []
+    property ListModel mixer: ListModel { ///< {name, muted, peakDb, volumeDb}
+        function setMuted(n, si) { studio.anotar("callar:" + n + ":" + si) }
+        function setVolumeDb(n, db) { studio.anotar("volumen:" + n + ":" + db) }
+    }
+    property ListModel properties: ListModel {
+        property string sourceName: ""
+        function setValue(campo, valor) { studio.anotar("propiedad:" + campo + "=" + valor) }
+    }
     property real programPeakL: -60
     property real programPeakR: -60
     property QtObject niveles: QtObject { function usar(v, si, que) {} }
@@ -359,6 +386,7 @@ QtObject {
         }
         function asignar(id, cosas, completa) { studio.anotar("monitor:" + id + ":" + cosas); return true }
         function quitar(id) { studio.anotar("monitor:" + id + ":") }
+        function monitor(id) { return { cosas: [] } }
     }
     property var ventanas: []
     /// Los micrófonos de mesa, sin equipo. Para verlos conectados: --datos '{"microfonos.estado": {…}, "microfonos.enUso": true}'.

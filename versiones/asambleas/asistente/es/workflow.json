@@ -257,8 +257,8 @@
             "operador"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Revisar que el vivo elegido sea el de hoy, y grabar un minuto hablando desde donde va a estar quien preside y desde el fondo. Fijarse que la cámara no enfoque la lista, los papelitos ni un teléfono votando.",
-          "toca": "«Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba.",
+          "que": "Revisar que el vivo elegido sea el de hoy, y grabar un minuto hablando desde donde va a estar quien preside y desde el fondo. Fijarse que la cámara no enfoque la lista, los papelitos ni un teléfono votando. Si hay miembros que no quieren aparecer, tapar las caras y dejar sin tapar solo la cámara de la mesa. Puede escaparse una cara lejana o de costado: a quien no quiere salir, sentarlo fuera de cámara.",
+          "toca": "«Salir en vivo» para ver los destinos y, si hace falta, «Tapar las caras en la transmisión». «Grabar» para el minuto de prueba.",
           "resultado": "Imagen, sonido y destino correctos antes de salir.",
           "comprueba": "La grabación se ve y se oye bien, y en la lista está tildado solo el vivo de hoy."
         },
@@ -313,7 +313,7 @@
             "operador"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Cuando quien preside abre la asamblea, avisar en voz alta que se transmite y se graba, abrir los micrófonos y sacar la placa. Si alguien se opone, resolverlo antes de salir.",
+          "que": "Cuando quien preside abre la asamblea, avisar en voz alta que se transmite y se graba, abrir los micrófonos y sacar la placa. Si alguien no quiere aparecer, tapar las caras antes de salir. La grabación y la sala de video siguen mostrándolas: decirlo.",
           "toca": "«Salir en vivo» y «Empezar de verdad».",
           "resultado": "Los miembros que miran de lejos ven y oyen, y queda grabado.",
           "comprueba": "El botón de arriba cuenta el tiempo en rojo y dice que graba. En el teléfono, con auriculares, se ve y se oye."
