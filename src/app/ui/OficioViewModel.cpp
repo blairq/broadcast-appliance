@@ -307,7 +307,7 @@ void OficioViewModel::aplicarRotulos() {
                     if (ahora.contains(clave)) continue;
                     const QString visto = vistos.value(QString::fromStdString(clave)).toString();
                     const bool suyo = it != puestos_.end() && it->second.is_object() && it->second.contains(clave) &&
-                                      visto == valorDeCampo(it->second[clave]).toString();
+                                      visto == valorDeCampo(it->second[clave]);
                     if (suyo || visto.contains(QStringLiteral("‹"))) ahora[clave] = valor;
                 }
                 if (ahora.empty() && it == puestos_.end()) continue; // nada para cambiarle

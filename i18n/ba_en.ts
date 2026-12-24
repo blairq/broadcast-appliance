@@ -31934,7 +31934,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>That cannot be managed from here.</translation>
     </message>
     <message>
-        <location line="+109"/>
+        <location line="+121"/>
         <source>La escena que se ve no tiene el gráfico «%1»: sumalo en «Escenas» o pedíselo al asistente.</source>
         <translation>The scene on screen does not have the &quot;%1&quot; graphic: add it in &quot;Scenes&quot; or ask the assistant.</translation>
     </message>
@@ -123350,7 +123350,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 in favor, %2 against, %3 abstentions</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/OficioViewModel.cpp" line="-231"/>
+        <location filename="../src/app/ui/OficioViewModel.cpp" line="-243"/>
         <source>faltan los datos del proyecto %1: %2, %3</source>
         <translation>project data missing for %1: %2, %3</translation>
     </message>
