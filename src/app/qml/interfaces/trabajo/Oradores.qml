@@ -1,4 +1,5 @@
-// Cada orador antes de salir: si llegaron sus láminas y cómo salió la prueba. Lo que falta, arriba.
+// Cada orador antes de salir: si llegó, si están sus láminas y cómo salió la prueba. Por día, y en cada
+// día primero lo que falta.
 import QtQuick
 import QtQuick.Layouts
 import BA
@@ -6,9 +7,13 @@ import "../../controls"
 
 Bloque {
     id: raiz
-    readonly property var todos: ((Studio.oficio.vista.privado || {}).charlas || []).filter(c => c.quien !== "" && c.estado === "pendiente")
+    readonly property var todos: ((Studio.oficio.vista.privado || {}).charlas || []).filter(c => c.quien !== "" && c.estado === "pendiente" && !pasados.includes(c.dia))
     function listo(c) { return c.prueba === "ok" && (c.laminas === "probada" || c.laminas === "sin") }
-    readonly property var orden: todos.filter(c => !listo(c)).concat(todos.filter(listo))
+    /// Los de hoy en adelante; un día que ya pasó no se prueba más.
+    readonly property var pasados: ((Studio.oficio.vista.privado || {}).filas || []).filter(f => f.paso).map(f => f.dia)
+    readonly property var orden: todos.slice().sort((a, b) => a.dia.localeCompare(b.dia) || listo(a) - listo(b) || a.hora.localeCompare(b.hora))
+    readonly property string hoy: Qt.formatDate(new Date(Reloj.ahora), "yyyy-MM-dd")
+    function diaLargo(dia) { return dia === hoy ? qsTr("Hoy") : new Date(dia + "T12:00:00").toLocaleDateString(Qt.locale(), qsTr("dddd d 'de' MMMM")) }
     readonly property int faltan: todos.filter(c => !listo(c)).length
     readonly property var laminas: [ { v: "falta", t: qsTr("Faltan") }, { v: "recibida", t: qsTr("Llegaron") }, { v: "probada", t: qsTr("Probadas") }, { v: "sin", t: qsTr("No usa") } ]
     dato: todos.length === 0 ? "" : faltan > 0 ? qsTr("Falta revisar a %n", "", faltan) : qsTr("Todos listos")
@@ -21,13 +26,26 @@ Bloque {
     Vacio { visible: raiz.todos.length === 0; texto: qsTr("Los oradores salen del programa: cargalo en «Preparar».") }
     Repeater {
         model: raiz.orden
-        delegate: Rectangle {
+        delegate: ColumnLayout {
+          id: fila
+          required property var modelData
+          required property int index
+          readonly property bool abreDia: index === 0 || raiz.orden[index - 1].dia !== modelData.dia
+          Layout.fillWidth: true
+          Layout.fillHeight: false
+          spacing: 8
+          Text {
+              visible: fila.abreDia
+              text: raiz.diaLargo(fila.modelData.dia)
+              color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 17; weight: Font.Bold; capitalization: Font.Capitalize }
+          }
+          Rectangle {
             id: uno
-            required property var modelData
+            readonly property var modelData: fila.modelData
             readonly property bool listo: raiz.listo(modelData)
             Layout.fillWidth: true
             implicitHeight: cuerpo.implicitHeight + 24
-            radius: 14
+            radius: Theme.redondeo(14)
             color: Theme.velo(0.04)
             border.color: modelData.prueba === "problema" ? Theme.warn : Theme.glassBorder
             ColumnLayout {
@@ -48,6 +66,8 @@ Bloque {
                         Text { Layout.fillWidth: true; elide: Text.ElideRight; visible: text !== ""; text: uno.modelData.contacto; textFormat: Text.PlainText
                                color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
                     }
+                    GlassButton { compact: true; text: uno.modelData.llego ? qsTr("Llegó ✓") : qsTr("Llegó"); active: uno.modelData.llego === true; activeColor: Theme.destacado
+                                  onClicked: raiz.hacer("cambiar", { id: uno.modelData.id, llego: !uno.modelData.llego }) }
                     Text { visible: uno.listo; text: qsTr("Listo ✓"); color: Theme.ok; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
                 }
                 Flow {
@@ -76,6 +96,7 @@ Bloque {
                                   onClicked: raiz.hacer("prueba", { id: uno.modelData.id, prueba: active ? "pendiente" : "problema" }) }
                 }
             }
+          }
         }
     }
     Item { Layout.fillHeight: true } // lo que sobra, abajo

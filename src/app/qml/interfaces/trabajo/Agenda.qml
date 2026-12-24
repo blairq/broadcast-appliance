@@ -1,5 +1,6 @@
 // La agenda del día en una sala: quién habla, cuánto le queda y a qué hora va a ser lo que sigue. Lo
-// calcula oficio/Agenda.cpp; acá se ve y se toca. La sala que se elige es la que se transmite.
+// calcula oficio/Agenda.cpp; acá se ve y se toca. Con dos salas se puede mirar y llevar cualquiera: la que
+// se transmite se elige aparte. Lo que además cambia la imagen o el sonido lo hace Conferencias.qml.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -10,10 +11,15 @@ Bloque {
     id: raiz
     readonly property var p: Studio.oficio.vista.privado || ({})
     readonly property var charlas: p.charlas || []
-    readonly property var fila: p.enCurso || null
+    readonly property var ventana: ApplicationWindow.window
+    readonly property var fila: ventana && ventana.fila !== undefined ? ventana.fila : p.enCurso || null
     readonly property var lista: fila ? charlas.filter(c => c.dia === fila.dia && c.sala === fila.sala) : []
     readonly property var actual: fila && fila.actual ? lista.find(c => c.id === fila.actual) || null : null
-    readonly property var salas: [...new Set(charlas.filter(c => !fila || c.dia === fila.dia).map(c => c.sala))]
+    readonly property var salas: Object.keys(p.porSala || {})
+    readonly property bool sale: !!fila && (!p.salaAlAire || fila.sala === p.salaAlAire)
+    readonly property bool faltaDecirSala: salas.length > 1 && !p.salaAlAire
+    /// La que se terminó recién, por si fue sin querer.
+    readonly property var recien: actual ? null : lista.filter(c => c.estado === "hecho" && Reloj.ahora - c.terminoMs < 10 * 60000).sort((a, b) => b.terminoMs - a.terminoMs)[0] || null
     readonly property int quedan: actual ? Math.round((actual.terminaMs - Reloj.ahora) / 1000) : 0
     readonly property string aviso: raiz.fila ? (p.avisos || {})[raiz.fila.sala] || "" : ""
     property bool escribiendo: false
@@ -45,11 +51,27 @@ Bloque {
                 required property string modelData
                 compact: true
                 text: modelData || qsTr("Sin sala")
+                icon: modelData === raiz.p.salaAlAire ? "●" : ""
+                Accessible.name: modelData === raiz.p.salaAlAire ? qsTr("%1, se transmite").arg(text) : text
                 active: !!raiz.fila && raiz.fila.sala === modelData; activeColor: Theme.destacado
-                onClicked: raiz.hacer("al_aire", { sala: modelData })
+                onClicked: raiz.ventana.salaMirada = modelData
             }
         }
+        GlassButton {
+            visible: raiz.faltaDecirSala || !raiz.sale
+            compact: true
+            text: qsTr("Transmitir esta sala")
+            onClicked: raiz.ventana.confirm({ title: qsTr("¿Transmitir «%1»?").arg(raiz.fila.sala || qsTr("Sin sala")), text: qsTr("El nombre en pantalla, la cartelera y lo que se anota de la grabación pasan a ser de esa sala. La escena la elegís vos."),
+                                              accept: qsTr("Transmitir esta sala"), reject: qsTr("Cancelar"), peligro: false, action: () => raiz.hacer("al_aire", { sala: raiz.fila.sala }) })
+        }
     }
+    Text {
+        visible: raiz.faltaDecirSala
+        Layout.fillWidth: true; wrapMode: Text.WordWrap
+        text: qsTr("Decí qué sala se transmite: mientras tanto no sale ningún nombre en pantalla.")
+        color: Theme.warn; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+    }
+    ADistancia { visible: hace; charla: raiz.actual || raiz.lista.find(c => c.id === (raiz.fila || {}).sigue) || null }
 
     // Quién habla y cuánto le queda.
     Rectangle {
@@ -59,7 +81,7 @@ Bloque {
         readonly property color letra: Theme.sobre(fondo)
         Layout.fillWidth: true
         implicitHeight: cuerpo.implicitHeight + 24
-        radius: 16
+        radius: Theme.redondeo(16)
         color: fondo
         ColumnLayout {
             id: cuerpo
@@ -87,8 +109,49 @@ Bloque {
         visible: !!raiz.actual
         Layout.fillWidth: true
         spacing: 6
-        GlassButton { Layout.fillWidth: true; compact: true; text: qsTr("+5 min"); onClicked: raiz.hacer("sumar", { id: raiz.actual.id, minutos: 5 }) }
-        GlassButton { Layout.fillWidth: true; compact: true; text: qsTr("Tocada por error"); onClicked: raiz.hacer("volver", { id: raiz.actual.id }) }
+        GlassButton { compact: true; text: qsTr("−5"); Accessible.name: qsTr("Sacarle 5 minutos"); onClicked: raiz.hacer("sumar", { id: raiz.actual.id, minutos: -5 }) }
+        GlassButton { compact: true; text: qsTr("+5 min"); onClicked: raiz.hacer("sumar", { id: raiz.actual.id, minutos: 5 }) }
+        GlassButton { Layout.fillWidth: true; compact: true; text: qsTr("Tocada por error"); onClicked: raiz.ventana.volverLa(raiz.actual) }
+    }
+    GlassButton {
+        visible: !!raiz.recien
+        Layout.fillWidth: true
+        icon: "↩"; text: raiz.recien ? qsTr("Volver a «%1»").arg(raiz.recien.titulo) : ""
+        onClicked: raiz.ventana.volverLa(raiz.recien)
+    }
+    // En un panel, el nombre en pantalla es el de quien tiene la palabra.
+    Flow {
+        visible: !!raiz.actual && raiz.sale && raiz.actual.nombres.length > 1
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: raiz.actual && raiz.actual.nombres.length > 1 ? raiz.actual.nombres : []
+            delegate: GlassButton {
+                required property string modelData
+                compact: true; text: modelData
+                Accessible.name: qsTr("Poner en pantalla el nombre de %1").arg(modelData)
+                active: raiz.p.habla === modelData; activeColor: Theme.destacado
+                onClicked: raiz.hacer("habla", { nombre: active ? "" : modelData })
+            }
+        }
+    }
+    // Habla alguien que no dio permiso para su video: la placa tapa la imagen y el sonido sigue.
+    GlassButton {
+        readonly property bool puesta: Studio.salidas.placa.placa === true
+        visible: Studio.aire.transmitiendo && raiz.sale && !!raiz.actual && raiz.actual.quien !== "" && !raiz.actual.publicarVideo
+        Layout.fillWidth: true; compact: true
+        text: puesta ? qsTr("Sacar la placa") : qsTr("Sin permiso de video: poner la placa")
+        active: !puesta; activeColor: Theme.warn
+        onClicked: Studio.salidas.placaUi(!puesta, puesta ? "" : raiz.actual.titulo, "", 600)
+    }
+    // El sonido que sale: se cierra solo en las pausas.
+    GlassButton {
+        readonly property bool mudo: !!raiz.ventana && raiz.ventana.mudo === true
+        visible: raiz.sale && (mudo || (!!raiz.actual && raiz.actual.tipo === "pausa"))
+        Layout.fillWidth: true; compact: true
+        active: true; activeColor: mudo ? Theme.live : Theme.warn
+        text: mudo ? qsTr("Sonido cerrado: abrirlo") : qsTr("El sonido está saliendo: cerrarlo")
+        onClicked: raiz.ventana.silenciar(!mudo)
     }
     // El mensaje en el reloj del orador, sin que lo oiga el público.
     GlassButton {
@@ -131,6 +194,12 @@ Bloque {
         text: qsTr("Recuperar con las preguntas")
         onClicked: raiz.hacer("recuperar", { sala: raiz.fila.sala, dia: raiz.fila.dia })
     }
+    GlassButton {
+        visible: raiz.lista.some(c => c.estado === "pendiente" && c.recorteMin > 0)
+        Layout.fillWidth: true; compact: true
+        text: qsTr("Devolver los minutos de preguntas")
+        onClicked: raiz.hacer("soltar", {})
+    }
 
     ListView {
         id: hoja
@@ -149,10 +218,24 @@ Bloque {
             readonly property bool falta: modelData.estado === "pendiente"
             width: ListView.view.width
             height: Math.max(textos.implicitHeight, horas.implicitHeight) + 16
-            radius: 12
+            radius: Theme.redondeo(12)
             color: Theme.panel
             opacity: falta || esActual ? 1 : 0.55
-            border { width: esActual ? 2 : 1; color: esActual ? Theme.destacado : Theme.glassBorder }
+            border { width: esActual || activeFocus ? 2 : 1; color: activeFocus ? Theme.text : esActual ? Theme.destacado : Theme.glassBorder }
+            // Tocar una que falta la empieza, aunque no sea la que sigue: un orador no llegó y pasa otro.
+            readonly property bool seToca: falta && modelData.id !== raiz.fila.sigue
+            function empezar() {
+                const sigue = raiz.lista.find(c => c.id === raiz.fila.sigue)
+                raiz.ventana.confirm({ title: qsTr("¿Empezar «%1» ahora?").arg(modelData.titulo),
+                                       text: (raiz.actual ? qsTr("Termina «%1».").arg(raiz.actual.titulo) + " " : "") + (sigue ? qsTr("«%1» queda como la que sigue.").arg(sigue.titulo) : ""),
+                                       accept: qsTr("Empezarla"), reject: qsTr("Cancelar"), peligro: false, action: () => raiz.ventana.empezarLa(modelData) })
+            }
+            activeFocusOnTab: seToca
+            Accessible.role: seToca ? Accessible.Button : Accessible.StaticText
+            Accessible.name: modelData.horaEstimada + " " + modelData.titulo
+            Accessible.onPressAction: if (seToca) empezar()
+            Keys.onReturnPressed: if (seToca) empezar()
+            MouseArea { anchors.fill: parent; enabled: una.seToca; cursorShape: Qt.PointingHandCursor; onClicked: una.empezar() }
             RowLayout {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
                 spacing: 10
@@ -189,6 +272,19 @@ Bloque {
                         text: !una.falta ? "" : una.modelData.faltanMin > 0 ? qsTr("No se puede correr y faltan %n min", "", una.modelData.faltanMin)
                               : una.modelData.quien === "" ? "" : una.modelData.prueba === "problema" ? qsTr("Falló la prueba")
                               : una.modelData.laminas === "falta" ? qsTr("Faltan las láminas") : ""
+                        color: Theme.warn; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+                    }
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        visible: text !== ""
+                        text: [una.falta && una.modelData.llego ? qsTr("Ya llegó") : "",
+                               una.falta && una.modelData.recorteMin > 0 ? qsTr("%n min menos de preguntas", "", una.modelData.recorteMin) : ""].filter(x => x).join(", ")
+                        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+                    }
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        visible: (una.falta || una.esActual) && una.modelData.quien !== "" && !una.modelData.publicarVideo
+                        text: qsTr("Sin permiso de video")
                         color: Theme.warn; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
                     }
                 }
