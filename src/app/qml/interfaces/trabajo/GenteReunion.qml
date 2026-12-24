@@ -13,7 +13,8 @@ Bloque {
     DatosReunion { id: datos }
     readonly property var conf: Studio.conference
     readonly property var sala: ApplicationWindow.window ? ApplicationWindow.window.laSala : null
-    readonly property var manos: sala ? sala.manos : []
+    readonly property var hablan: sala ? sala.hablan : []
+    readonly property var manos: sala ? sala.manos.filter(m => !hablan.some(h => h.uid === m.uid)) : []
     readonly property int adentro: gente.count
     readonly property int esperan: espera.count
     readonly property string enTablero: (datos.privado.tablero || {}).muestra || "nada"
@@ -21,7 +22,27 @@ Bloque {
     readonly property bool avisa: esperan > 0 && (enTablero === "tareas" || enTablero === "decisiones")
     dato: adentro > 0 ? String(adentro) : ""
     // Sin nadie, le deja el lugar a los temas.
-    peso: chateando ? 3 : (adentro > 0 ? 1 : 0.5) + 0.35 * Math.min(3, manos.length + esperan + (avisa ? 1.5 : 0))
+    peso: chateando ? 3 : (adentro > 0 ? 1 : 0.5) + 0.35 * Math.min(3, hablan.length + manos.length + esperan + (avisa ? 1.5 : 0))
+
+    component Franja: Rectangle {
+        id: franja
+        property string texto; property string boton; property string nombre: boton
+        property color fondo: Theme.panel
+        readonly property color tinta: fondo === Theme.panel ? Theme.text : Theme.sobre(fondo)
+        signal tocado()
+        Layout.fillWidth: true
+        implicitHeight: franjaFila.implicitHeight + 14
+        radius: Theme.redondeo(12)
+        color: fondo; border { width: fondo === Theme.panel ? 2 : 0; color: Theme.accent }
+        RowLayout {
+            id: franjaFila
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 8 }
+            spacing: 8
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: franja.texto
+                   color: franja.tinta; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
+            BotonSobre { objectName: "gente:palabra"; texto: franja.boton; tinta: franja.tinta; Accessible.name: franja.nombre; onTocado: franja.tocado() }
+        }
+    }
 
     // Mientras lo que se dice queda escrito, se ve: nadie lo deja prendido sin saberlo.
     RowLayout {
@@ -33,24 +54,23 @@ Bloque {
         GlassButton { compact: true; objectName: "gente:dejarDeGuardar"; text: qsTr("Dejar de guardar"); onClicked: raiz.sala.dejarDeGuardarTexto() }
     }
 
-    // El que pidió hablar, arriba de todo y en el orden en que lo pidió: es el que no puede interrumpir.
+    // Quien tiene la palabra: ocupa «El que habla» en la imagen, con su cámara y su pantalla, hasta que termina.
+    Repeater {
+        model: raiz.hablan
+        delegate: Franja {
+            required property var modelData
+            texto: qsTr("Habla %1").arg(modelData.nombre); boton: qsTr("Ya habló")
+            onTocado: raiz.sala.palabra(modelData.uid, false)
+        }
+    }
+    // El que pidió hablar, en el orden en que lo pidió: es el que no puede interrumpir.
     Repeater {
         model: raiz.manos
-        delegate: Rectangle {
-            id: mano
+        delegate: Franja {
             required property var modelData
-            Layout.fillWidth: true
-            implicitHeight: manoFila.implicitHeight + 14
-            radius: Theme.redondeo(12)
-            color: Theme.destacado
-            RowLayout {
-                id: manoFila
-                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 8 }
-                spacing: 8
-                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; text: qsTr("%1 pide la palabra").arg(mano.modelData.nombre)
-                       color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
-                BotonSobre { texto: qsTr("Ya habló"); tinta: Theme.sobre(Theme.destacado); onTocado: raiz.conf.request(mano.modelData.uid, "lower-hand") }
-            }
+            texto: qsTr("%1 pide la palabra").arg(modelData.nombre); boton: qsTr("Dársela"); nombre: qsTr("Darle la palabra a %1").arg(modelData.nombre)
+            fondo: Theme.destacado
+            onTocado: raiz.sala.palabra(modelData.uid, true)
         }
     }
     // Antes de dejar entrar a alguien: qué va a ver apenas entre.
@@ -139,8 +159,19 @@ Bloque {
                     height: Math.round(width * 0.62)
                     radius: Theme.redondeo(12)
                     color: Theme.cajaDeVideo
-                    border.color: Theme.glassBorder
-                    VideoItem { anchors { fill: parent; margins: 1 } source: "guest:" + (lugar.index + 1); fillMode: VideoItem.Cover; enVista: lugar.visible && raiz.visible }
+                    readonly property bool habla: raiz.hablan.some(h => h.uid === pid)
+                    border { width: habla || activeFocus ? 3 : 1; color: habla ? Theme.accent : activeFocus ? Theme.text : Theme.glassBorder }
+                    // Tocar una cara la pone en «El que habla»; de nuevo, la saca. No cambia la escena que se ve.
+                    objectName: "gente:cara"
+                    function tocar() { raiz.sala.palabra(pid, !habla) }
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button; Accessible.onPressAction: tocar()
+                    Accessible.name: habla ? qsTr("%1 ya habló").arg(nombre) : qsTr("Darle la palabra a %1").arg(nombre)
+                    Keys.onReturnPressed: tocar()
+                    Keys.onSpacePressed: tocar()
+                    MouseArea { id: sobreCara; anchors.fill: parent; z: 1; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: lugar.tocar() }
+                    ToolTip.visible: sobreCara.containsMouse; ToolTip.delay: 500; ToolTip.text: Accessible.name
+                    VideoItem { anchors { fill: parent; margins: lugar.border.width } source: "guest:" + (lugar.index + 1); fillMode: VideoItem.Cover; enVista: lugar.visible && raiz.visible }
                     Rectangle {
                         anchors { left: parent.left; bottom: parent.bottom; margins: 6 }
                         width: Math.min(quien.implicitWidth + 14, parent.width - 12); height: 22; radius: Theme.redondeo(8)

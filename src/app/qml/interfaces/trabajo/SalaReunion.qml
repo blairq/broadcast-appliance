@@ -68,6 +68,15 @@ Item {
         if (arriba && !ya) manos = manos.concat([{ uid: uid, nombre: nombre }])
         else if (!arriba && ya) manos = manos.filter(m => m.uid !== uid)
     }
+    /// Quien tiene la palabra: [{uid, nombre}]. Está en el lugar 1, que es el que muestra la escena «El que habla».
+    // Por texto: `onAir` avisa cada segundo por su reloj, y la lista no puede rearmarse con cada aviso.
+    readonly property string enUso: JSON.stringify(Array.from(conf.onAir || []).map(p => ({ uid: String(p.uid || p.id || ""), nombre: String(p.name || "") })))
+    readonly property var hablan: JSON.parse(enUso)
+    /// Dársela a uno se la saca al anterior, que vuelve a su lugar. No cambia la escena ni abre ningún micrófono.
+    function palabra(uid, si) {
+        conf.speakerOnAir(uid, si)
+        if (!si && manos.some(m => m.uid === uid)) conf.request(uid, "lower-hand")
+    }
     Instantiator {
         id: estan
         model: raiz.conf.inside

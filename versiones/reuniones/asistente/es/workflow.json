@@ -357,8 +357,8 @@
             "remoto"
           ],
           "pantalla": "Reunión",
-          "que": "En cada tema, preguntar primero a los que están a distancia: son los que no pueden interrumpir. Cuando alguien levanta la mano, terminar la frase y pasarle la palabra: aparecen en el orden en que la pidieron. El que no puede hablar escribe en el chat.",
-          "toca": "El que está lejos toca la mano en su pantalla y aparece «pide la palabra». Cuando terminó, «Ya habló». Al que escribió, «Contestar».",
+          "que": "En cada tema, preguntar primero a los que están a distancia: son los que no pueden interrumpir. Cuando alguien levanta la mano, terminar la frase y pasarle la palabra: aparecen en el orden en que la pidieron. El que no puede hablar escribe en el chat. Quien tiene la palabra ocupa la escena «El que habla», con su cámara y su pantalla; para que se vea, elegir esa escena.",
+          "toca": "El que está lejos toca la mano en su pantalla y aparece «pide la palabra»: «Dársela». También se la da tocar su cara en «A distancia». Cuando terminó, «Ya habló». Al que escribió, «Contestar».",
           "resultado": "Los de lejos opinan tanto como los de la mesa.",
           "comprueba": "Al cerrar cada tema habló al menos una persona de afuera."
         },
