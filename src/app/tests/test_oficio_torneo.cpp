@@ -617,17 +617,29 @@ void dosCanchas() {
 }
 
 void queSeDeshace() {
-    Sesion s("torneo");
-    s("armar", {{"equipos", json::array({"Norte", "Sur"})}});
-    s("siguiente", {{"arranca", true}});
-    s("tanto", {{"lado", "local"}});
-    CHECK(s.v()["privado"]["hecho"] == "el gol de Norte", "dice qué deshace");
-    s("tarjeta", {{"lado", "visitante"}, {"color", "amarilla"}});
-    CHECK(s.v()["privado"]["hecho"] == "la tarjeta a Sur", "lo último");
-    CHECK(s("quitar_tanto", {{"lado", "local"}}), "el gol se saca solo");
-    json p = partidoN(s.v(), 1);
-    CHECK(p["tantosLocal"] == 0 && s.v()["privado"]["tarjetas"][p["id"].get<std::string>()].size() == 1,
+    Mesa s(*buscar("torneo")); // con los pasos, como en el programa
+    Momento m;
+    const auto hace = [&](const char* accion, const json& a) { return s.hacer(accion, a, m).empty(); };
+    const auto ultimo = [&] { return s.vista(m)["privado"]["pasos"][0]; };
+    hace("armar", {{"equipos", json::array({"Norte", "Sur"})}});
+    hace("siguiente", {{"arranca", true}});
+    hace("tanto", {{"lado", "local"}});
+    CHECK(ultimo()["que"] == "el gol de Norte", "dice qué deshace");
+    hace("tarjeta", {{"lado", "visitante"}, {"color", "amarilla"}});
+    CHECK(ultimo()["que"] == "la tarjeta a Sur", "lo último");
+    CHECK(hace("quitar_tanto", {{"lado", "local"}}), "el gol se saca solo");
+    json p = partidoN(s.vista(m), 1);
+    CHECK(p["tantosLocal"] == 0 && s.vista(m)["privado"]["tarjetas"][p["id"].get<std::string>()].size() == 1,
           "sin perder la tarjeta");
+    // Uno de más atrás se deshace solo: lo que se hizo después queda.
+    hace("tanto", {{"lado", "visitante"}});
+    const json gol = ultimo()["id"];
+    hace("tarjeta", {{"lado", "local"}, {"color", "roja"}});
+    CHECK(hace("deshacer", {{"paso", gol}}), "se deshace el gol, no la tarjeta");
+    p = partidoN(s.vista(m), 1);
+    CHECK(p["tantosVisitante"] == 0 &&
+              s.vista(m)["privado"]["tarjetas"][p["id"].get<std::string>()].size() == 2,
+          "la tarjeta queda");
 }
 
 /// Los gráficos del partido llevan los colores elegidos para la llave, y se leen.

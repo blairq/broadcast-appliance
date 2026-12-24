@@ -119,7 +119,8 @@ QtObject {
     }
 
     /// «Deshacer el gol de Norte»: que se sepa qué se va a perder.
-    readonly property string queDeshace: mio.hecho ? qsTr("Deshacer %1", "el gol de Norte").arg(mio.hecho) : qsTr("Deshacer lo último")
+    readonly property string hecho: (Array.from(mio.pasos || [])[0] || {}).que || ""
+    readonly property string queDeshace: hecho ? qsTr("Deshacer %1", "el gol de Norte").arg(hecho) : qsTr("Deshacer lo último")
 
     // --- Pedidos ------------------------------------------------------------------------------
     /// Pide algo al torneo. Si no se pudo, lo dice y devuelve false.
