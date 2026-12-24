@@ -12600,7 +12600,7 @@ The previous PIN and the entries requested with it stop working.</translation>
 <context>
     <name>ConferenceViewModel</name>
     <message>
-        <location filename="../src/app/ui/ConferenceViewModel.cpp" line="+122"/>
+        <location filename="../src/app/ui/ConferenceViewModel.cpp" line="+123"/>
         <source>La conferencia respondio: %1</source>
         <translation>The conference replied: %1</translation>
     </message>
@@ -12657,7 +12657,7 @@ The previous PIN and the entries requested with it stop working.</translation>
     <message>
         <location line="+196"/>
         <location line="+12"/>
-        <location line="+130"/>
+        <location line="+146"/>
         <source>No se pudo reiniciar la conferencia: %1. Si sigue, cerrá y volvé a abrir el programa.</source>
         <translation>Couldn&apos;t restart the conference: %1. If it persists, close and reopen the program.</translation>
     </message>
@@ -82180,6 +82180,47 @@ Data (from %2): %3</translation>
         <location line="+2"/>
         <source>La cámara y la posición de cada banca se eligen en Asamblea › Recinto (la toma de la banca).</source>
         <translation>Each seat&apos;s camera and position are chosen in Assembly › Chamber (the seat shot).</translation>
+    </message>
+    <message>
+        <location filename="../src/app/ui/NombreVisto.hpp" line="+29"/>
+        <source>%1 — pantalla</source>
+        <translation>%1 — screen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+11"/>
+        <source>%1 (audio)</source>
+        <translation>%1 (audio)</translation>
+    </message>
+    <message>
+        <location line="-10"/>
+        <source>Invitado %1 — pantalla</source>
+        <translation>Guest %1 — screen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Invitado %1</source>
+        <translation>Guest %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Invitado %1 (audio)</source>
+        <translation>Guest %1 (audio)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Remoto con la palabra</source>
+        <translation>Remote speaker</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remoto con la palabra %1</source>
+        <translation>Remote speaker %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 — contenido</source>
+        <translation>%1 — content</translation>
     </message>
 </context>
 <context>
