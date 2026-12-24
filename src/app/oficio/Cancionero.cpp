@@ -428,6 +428,26 @@ Lugar lugar(const json& d) {
     return l;
 }
 
+/// La última parte del item con letra que está antes de `i`, o {-1, -1}.
+Lugar previo(const json& d, int i) {
+    for (int k = std::min(i, static_cast<int>(d["orden"].size())) - 1; k >= 0; --k)
+        if (const int n = static_cast<int>(d["orden"][k]["partes"].size()); n > 0) return {k, n - 1};
+    return {};
+}
+
+/// A dónde vuelve «anterior» con la pantalla limpia y parado antes de una parte: lo último que se vio
+/// o, si no se anotó, la última estrofa del canto de antes. {-1, -1} si no hay nada antes.
+Lugar atras(const json& d) {
+    const Lugar l = lugar(d);
+    if (l.parte >= 0 || si(d, "visible")) return {};
+    if (d.contains("ultimo") && d["ultimo"].is_object()) {
+        const int i = lugarDe(d["orden"], texto(d["ultimo"], "item"));
+        const int p = i >= 0 ? lugarDe(d["orden"][i]["partes"], texto(d["ultimo"], "parte")) : -1;
+        if (p >= 0) return {i, p};
+    }
+    return l.item >= 0 ? previo(d, l.item) : Lugar{};
+}
+
 /// Se para en el item `i` sin mostrar nada todavía. Lo que se veía queda en `ultimo`, para «anterior».
 void pararseEn(json& d, int i) {
     if (const Lugar l = lugar(d); l.parte >= 0) d["ultimo"] = d["actual"];
@@ -849,21 +869,30 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
     }
     const Lugar l = lugar(d);
     // Con la pantalla limpia entre dos cantos, «anterior» vuelve a la última estrofa del que terminó.
-    if (accion == "anterior" && l.parte < 0 && !si(d, "visible") && d.contains("ultimo") &&
-        d["ultimo"].is_object()) {
-        const int i = lugarDe(orden, texto(d["ultimo"], "item"));
-        const int p = i >= 0 ? lugarDe(orden[i]["partes"], texto(d["ultimo"], "parte")) : -1;
-        if (p >= 0) {
-            d["vuelve"] = "";
-            mostrar(d, i, p);
-            d["empezado"] = true;
-            return {};
-        }
+    if (accion == "anterior" && l.parte < 0) {
+        const Lugar a = atras(d);
+        if (a.item < 0) return tr("No hay nada antes para volver.");
+        d["vuelve"] = "";
+        mostrar(d, a.item, a.parte);
+        d["empezado"] = true;
+        return {};
     }
     if (l.item < 0 || l.parte < 0) return tr("Todavía no se mostró ninguna letra.");
     const json& partes = orden[l.item]["partes"];
     const auto estrofa = [&partes](int p) { return partes[p].value("estrofa", 0); };
     if (accion == "anterior") {
+        // En la primera estrofa hace lo mismo que «siguiente» al final de un canto: primero deja la
+        // pantalla limpia, parado antes de este canto, y el toque que sigue vuelve al de antes.
+        if (si(d, "visible") && l.parte == 0) {
+            const Lugar p = previo(d, l.item);
+            if (p.item < 0) return tr("No hay nada antes para volver.");
+            d["vuelve"] = "";
+            d["visible"] = false;
+            d["empezado"] = false;
+            d["actual"]["parte"] = "";
+            d["ultimo"] = {{"item", orden[p.item]["id"]}, {"parte", orden[p.item]["partes"][p.parte]["id"]}};
+            return {};
+        }
         // Con la pantalla limpia vuelve a lo último que se vio, que es lo que se quiso recuperar.
         d["vuelve"] = "";
         mostrar(d, l.item, si(d, "visible") ? std::max(0, l.parte - 1) : l.parte);
@@ -1674,7 +1703,9 @@ json vista(const json& datos) {
             sinLicencia.push_back(texto(it, "titulo"));
     }
     // Con la pantalla limpia entre dos cantos, «anterior» todavía tiene a dónde volver.
-    v["atras"] = l.parte >= 0 || (!visible && v.contains("ultimo") && v["ultimo"].is_object());
+    // Como «siguiente» al final: en la primera estrofa, solo si hay un canto antes.
+    v["atras"] = l.parte > 0 || (l.parte == 0 && (!visible || previo(v, l.item).item >= 0)) ||
+                 (l.parte < 0 && atras(v).item >= 0);
     v["avisos"] = {{"sinLetra", std::move(sinLetra)},
                    {"sinLicencia", std::move(sinLicencia)},
                    {"deAntes", std::move(deAntes)}};
