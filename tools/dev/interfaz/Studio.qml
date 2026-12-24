@@ -54,6 +54,8 @@ QtObject {
         property var trabajos: ({})
         property bool ocupado: false
         function cortar(id, archivo, desde, hasta, titulo, carpeta) { return studio.anotar("cortar:" + id) || "" }
+        function recordar(partes) { studio.anotar("cortar:recordar:" + partes.length) }
+        function carpetaDe(id) { return "/Videos/Para la familia" }
         function cancelar() { studio.anotar("cortar:cancelar") }
     }
     property QtObject control: QtObject {
