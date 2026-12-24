@@ -770,9 +770,6 @@
  "Que se vaya solo": "Que se vaya solo",
  "Sacalo al aire y que se vaya solo a los 6 segundos.": "Sacalo al aire y que se vaya solo a los 6 segundos.",
  "Corregir el cargo": "Corregir el cargo",
-<<<<<<< HEAD
- "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire.": "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire."
-=======
  "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire.": "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire.",
  "Bienvenida. Quien conduce, a la derecha: «Autoridades», «Mostrar»": "Bienvenida. Quien conduce, a la derecha: «Autoridades», «Mostrar»",
  "Todos los nombres, de a una hoja": "Todos los nombres, de a una hoja",
@@ -784,6 +781,21 @@
  "nombrados: se van sumando. todos: los que faltan, apagados hasta que termina la entrega.": "nombrados: se van sumando. todos: los que faltan, apagados hasta que termina la entrega.",
  "0 = las que hagan falta. Si no entran todos, pasa solo de hoja en hoja.": "0 = las que hagan falta. Si no entran todos, pasa solo de hoja en hoja.",
  "Terminó la entrega": "Terminó la entrega",
- "Lo escribe la lista del acto: si = todos encendidos.": "Lo escribe la lista del acto: si = todos encendidos."
->>>>>>> f1715c546e044a30598af9dd2f6937b46bd4697a
+ "Lo escribe la lista del acto: si = todos encendidos.": "Lo escribe la lista del acto: si = todos encendidos.",
+ "Crédito": "Crédito",
+ "Título, autor y licencia, chico, abajo de la primera estrofa.": "Título, autor y licencia, chico, abajo de la primera estrofa.",
+ "Imagen de descanso": "Imagen de descanso",
+ "El archivo que se ve mientras no hay letra. Vacío deja el fondo.": "El archivo que se ve mientras no hay letra. Vacío deja el fondo.",
+ "En negro": "En negro",
+ "Más grande, entran menos renglones.": "Más grande, entran menos renglones.",
+ "Letra para el coro": "Letra para el coro",
+ "Lo que se canta ahora, lo que viene entero y la hora, para el monitor de quienes cantan. Se llena solo con el orden de hoy.": "Lo que se canta ahora, lo que viene entero y la hora, para el monitor de quienes cantan. Se llena solo con el orden de hoy.",
+ "Lo que se canta ahora": "Lo que se canta ahora",
+ "Lo que viene": "Lo que viene",
+ "La estrofa que viene, entera.": "La estrofa que viene, entera.",
+ "El canto.": "El canto.",
+ "Hora": "Hora",
+ "La pone el programa.": "La pone el programa.",
+ "Para el coro": "Para el coro",
+ "Una estrofa para cantar, centrada abajo, sobre la cámara. Se llena sola con los cantos de hoy.": "Una estrofa para cantar, centrada abajo, sobre la cámara. Se llena sola con los cantos de hoy."
 }

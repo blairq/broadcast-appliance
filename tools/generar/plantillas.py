@@ -267,7 +267,7 @@ def copiar_medios(dest):
         shutil.copy(os.path.join(MEDIOS, f), os.path.join(dest, "Media", f))
 
 
-SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa", "Para la sala", "El orden de hoy",
+SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa", "Para la sala", "El orden de hoy", "Para el coro",
              "Mural")  # en español: T al comparar
 
 
@@ -300,11 +300,25 @@ def revisar_guion(titulo, escenas, bloques):
     return mal
 
 
+# Las que van solas a un proyector o a un monitor, nunca al aire.
+DE_SALA = ("Para la sala", "El orden de hoy", "Para el coro", "Mural")
+CELEBRACIONES = ("ceremonia", "culto", "misa", "casamiento")
+
+
+def con_letra(escenas):
+    """En una celebración se canta con cualquier cámara al aire: todas llevan la letra."""
+    for e in escenas:
+        con_imagen = any(x["id"] == "ba_gst_fuente" for x in e["sources"])
+        if con_imagen and not any(x.get("name") == T("Letra") for x in e["sources"]):
+            e["sources"] = e["sources"] + [grafico("Letra", "letra", (0.05, 0.70))]
+    return escenas
+
+
 def con_bandera(escenas):
     """La bandera arriba de todo en cada escena. Es UNA fuente compartida (mismo nombre):
     se carga una vez. No va en una capa DSK: una escena o fuente en el DSK se compone
     sobre negro opaco (Composicion: background=black) y tapaba el programa."""
-    de_sala = {T(x) for x in ("Para la sala", "El orden de hoy", "Mural")}  # van solas al proyector
+    de_sala = {T(x) for x in DE_SALA}  # van solas al proyector
     for e in escenas:
         if e["name"] in de_sala:
             continue
@@ -327,9 +341,10 @@ def escena(nombre, fuentes, carpeta=""):
 
 
 def escenas_de_sala():
-    """Para el proyector del templo: la letra y el orden de hoy (los llena el cancionero)."""
+    """Para el proyector y el monitor del coro: la letra y el orden de hoy (los llena el cancionero)."""
     return [escena("Para la sala", [grafico("Letra en la sala", "letra-sala")]),
-            escena("El orden de hoy", [grafico("Orden de hoy", "orden-celebracion")])]
+            escena("El orden de hoy", [grafico("Orden de hoy", "orden-celebracion")]),
+            escena("Para el coro", [grafico("Letra para el coro", "letra-coro")])]
 
 
 def escenas_base(titulo, bajada="Empezamos a las ‹hora›"):
@@ -1015,12 +1030,16 @@ def escribir(dest, meta, esc):
         if e["name"] in nombres:
             escenas = [x for x in escenas if x["name"] != e["name"]]
         escenas.append(e)
+    if meta["id"] in CELEBRACIONES:
+        escenas = con_letra(escenas)
     escenas = con_bandera(con_placa(escenas))
     for m in revisar_guion(meta["titulo"], escenas, esc["bloques"]):
         print("OJO", m, file=sys.stderr)
         PROBLEMAS.append(m)
     json.dump({"scenes": escenas, "currentScene": primera}, open(os.path.join(dest, "Config", "app.json"), "w"),
               ensure_ascii=False, indent=1)
+    if meta["id"] == "casamiento":  # una fecha única: «El vivo» abre con el enlace solo para la familia
+        json.dump({"vivo.tipo": "fecha"}, open(os.path.join(dest, "Config", "interfaz.json"), "w"), indent=1)
     escribir_graficos(dest, meta)
     copiar_medios(dest)
     if meta["id"] in ORDEN_DEL_DIA:

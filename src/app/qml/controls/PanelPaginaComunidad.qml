@@ -3,6 +3,7 @@
 // (evento/PaginaPropia, Studio.evento.webVm); lo que se canta y se lee sale solo del cancionero.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import BA
 
@@ -57,6 +58,11 @@ Flickable {
         if (f.getMonth() !== mes - 1 || f.getDate() !== d) return ""
         return !m[3] && arma(a) < hoy() ? arma(a + 1) : arma(a)
     }
+    /// Como lo entiende `dia`: con el año, «24/12/2026».
+    function diaCorto(s) {
+        const p = String(s).split("-")
+        return p.length !== 3 ? "" : (Qt.locale().dateFormat(Locale.ShortFormat).toLowerCase().startsWith("m") ? [+p[1], +p[2], p[0]] : [+p[2], +p[1], p[0]]).join("/")
+    }
     function diaEscrito(s) {
         const p = String(s || "").split("-")
         return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(Qt.locale(), Locale.ShortFormat) : ""
@@ -99,11 +105,25 @@ Flickable {
         }
     }
 
+    // --- Guardada en una carpeta, para que se vea toda la semana ------------------------------------
+    property var guardada: ({})
+    property bool guardando: false
+    readonly property Rutas rutas: Rutas { }
+    FolderDialog {
+        id: dondeGuardar
+        title: qsTr("Dónde guardar la página")
+        onAccepted: { pp.guardada = ({}); pp.guardando = true; pp.web.exportarWeb(selectedFolder.toString()) }
+    }
+    Connections { target: pp.web; function onWebExportada(r) { pp.guardando = false; pp.guardada = r } }
+
     // La que se acaba de transmitir ya viene escrita: falta tocar «Sumar».
     Component.onCompleted: {
         leer()
         gTitulo.text = String(Studio.uiValor("vivo.titulo", ""))
         gEnlace.text = String(Studio.uiValor("vivo.url", ""))
+        // La fecha es la de la celebración, no la del día en que se suma.
+        const c = String(Studio.uiValor("vivo.cuando", "")).slice(0, 10)
+        gDia.text = pp.diaCorto(c || pp.hoy())
     }
 
     ColumnLayout {
@@ -138,6 +158,23 @@ Flickable {
                     GlassButton { visible: pp.url !== ""; text: qsTr("Verla"); onClicked: Qt.openUrlExternally(pp.url) }
                 }
             }
+        }
+
+        Rotulo {
+            visible: !!pp.w.hay
+            text: qsTr("Se ve mientras este programa está abierto. Para que los avisos, los horarios y los videos queden toda la semana, guardala en una carpeta y subila al sitio de la comunidad.")
+        }
+        Flow {
+            visible: pp.w.exportable === true
+            Layout.fillWidth: true; spacing: 8
+            GlassButton { text: pp.guardando ? qsTr("Guardando…") : qsTr("Guardar la página para subirla"); enabled: !pp.guardando; onClicked: dondeGuardar.open() }
+            GlassButton { visible: !!pp.guardada.carpeta; text: qsTr("Abrir la carpeta"); onClicked: Qt.openUrlExternally(pp.rutas.url(pp.guardada.carpeta)) }
+        }
+        Rotulo {
+            visible: text !== ""
+            color: pp.guardada.error ? Theme.warn : Theme.textDim
+            text: pp.guardada.error || (!pp.guardada.carpeta ? "" : [qsTr("La página quedó lista. Subí todo lo que hay en esa carpeta."),
+                  pp.guardada.reservado ? qsTr("Lo que pide la clave no se incluyó.") : ""].filter(s => s !== "").join(" "))
         }
 
         Subtitulo { visible: !!pp.w.hay; text: qsTr("Quién la puede abrir") }
@@ -205,9 +242,10 @@ Flickable {
         RowLayout {
             Layout.fillWidth: true
             Escrito { id: gTitulo; Layout.preferredWidth: 1; placeholderText: qsTr("Nombre") }
+            Escrito { id: gDia; Layout.fillWidth: false; Layout.preferredWidth: 106; placeholderText: qsTr("Día (24/12)") }
             Escrito { id: gEnlace; Layout.preferredWidth: 1; placeholderText: qsTr("Enlace del video") }
-            GlassButton { text: qsTr("Sumar"); enabled: gTitulo.text.trim() !== "" && /^https?:\/\//.test(gEnlace.text.trim())
-                          onClicked: { pp.sumar("anteriores", { titulo: gTitulo.text.trim(), dia: pp.hoy(), enlace: gEnlace.text.trim() }); gTitulo.clear(); gEnlace.clear() } }
+            GlassButton { text: qsTr("Sumar"); enabled: gTitulo.text.trim() !== "" && /^https?:\/\//.test(gEnlace.text.trim()) && pp.dia(gDia.text) !== ""
+                          onClicked: { pp.sumar("anteriores", { titulo: gTitulo.text.trim(), dia: pp.dia(gDia.text), enlace: gEnlace.text.trim() }); gTitulo.clear(); gEnlace.clear() } }
         }
         Rotulo { text: qsTr("No sumes acá un casamiento ni una despedida, salvo que la familia lo pida.") }
     }

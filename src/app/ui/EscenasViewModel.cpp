@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 
 namespace ba::app {
 
@@ -247,8 +248,14 @@ void EscenasViewModel::crearConGrafico(const QString& nombre, const QString& gra
         s.name = g; // las fuentes tienen nombre único
         for (int i = 2; !e.sourceTypeId(s.name).empty(); ++i)
             s.name = g + " " + std::to_string(i);
-        s.settingsJson = nlohmann::json{{"grafico", g}, {"ancho", 1920}, {"alto", 1080}}.dump();
-        s.rect = CanvasRect{0, 0, 1, 1};
+        // Del tamaño que dice su ficha. Uno que no llena la pantalla va abajo y al medio.
+        std::ifstream f(rt.dataRoot() / "Graficos" / g / "grafico.json", std::ios::binary);
+        const nlohmann::json ficha = nlohmann::json::parse(f, nullptr, false);
+        const int ancho = ficha.is_object() ? ficha.value("ancho", 1920) : 1920;
+        const int alto = ficha.is_object() ? ficha.value("alto", 1080) : 1080;
+        s.settingsJson = nlohmann::json{{"grafico", g}, {"ancho", ancho}, {"alto", alto}}.dump();
+        const float w = std::min(1.0f, static_cast<float>(ancho) / 1920.0f), h = std::min(1.0f, static_cast<float>(alto) / 1080.0f);
+        s.rect = CanvasRect{(1.0f - w) / 2.0f, h < 1.0f ? std::max(0.0f, 0.98f - h) : 0.0f, w, h};
         if (!rt.addSource(esc, s)) return rt.lastError();
         rt.save();
         return std::string();
