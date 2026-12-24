@@ -11,12 +11,8 @@ Bloque {
     readonly property var pub: Studio.publico
     readonly property var v: pub.votacion
     readonly property bool abierta: !!v && v.hubo === true && v.abierta === true
-    readonly property bool cerrada: !!v && v.hubo === true && v.abierta !== true && !vista
-    property bool vista: false ///< el resultado ya se miró
-    onAbiertaChanged: if (abierta) vista = false
-    readonly property string enlace: pub.enlace.ok ? pub.enlace.url : ""
+    readonly property bool cerrada: !!v && v.hubo === true && v.abierta !== true && !ventana.resultadoVisto
     readonly property int total: (v && v.resultado || []).reduce((s, r) => s + r.votos, 0)
-    readonly property bool tapada: !!Studio.salidas.placa.ftb
     property bool escribiendo: false
     readonly property var ventana: Window.window
     readonly property var clase: ventana && ventana.clase || ({})
@@ -24,7 +20,6 @@ Bloque {
     readonly property string leToca: (clase.privado || {}).sorteado || ""
     property bool dando: false ///< escribiendo una consigna
     Suscripcion { objetivo: raiz.pub; activa: raiz.visible }
-    Component.onCompleted: pub.pedirEnlace(true)
 
     function preguntar(pregunta, opciones) { pub.abrirVotacion(pregunta, opciones, "encuesta", true, false); escribiendo = false }
 
@@ -41,8 +36,23 @@ Bloque {
         color: Theme.text; font { family: Theme.font; pixelSize: 14 }
     }
 
+    // Se pasó la hora y se sigue grabando: queda a la vista hasta que se termine.
+    Rectangle {
+        visible: raiz.ventana.sePaso
+        Layout.fillWidth: true
+        implicitHeight: hora.implicitHeight + 16
+        radius: Theme.redondeo(12)
+        color: Qt.alpha(Theme.amber, 0.18); border { width: 1; color: Theme.amber }
+        Renglon { id: hora; anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
+                  text: qsTr("Te pasaste %n min y se sigue grabando.", "", raiz.ventana.minutosDeMas); font.weight: Font.DemiBold }
+    }
+    // Lo que sale en vivo con las caras tapadas, o sin tapar: siempre a la vista mientras se transmite.
+    Loader { active: Studio.aire.transmitiendo; visible: active; Layout.fillWidth: true; sourceComponent: Rostros { compacto: true } }
+    // Lo que pide una decisión ya no se corre: el botón de cerrar está siempre a la vista.
+    GlassButton { Layout.fillWidth: true; visible: raiz.abierta; active: true; letra: 15; text: raiz.abierta ? qsTr("Cerrar y ver (contestaron %1)").arg(raiz.v.votaron) : ""; onClicked: raiz.pub.cerrarVotacion() }
     // Con la ventana chica las respuestas se corren; «Tapar la clase» queda siempre a la vista.
     Flickable {
+        Layout.minimumHeight: 150
         Layout.fillWidth: true; Layout.fillHeight: true
         clip: true
         contentHeight: pregunto.implicitHeight
@@ -69,22 +79,13 @@ Bloque {
             }
 
             // --- Lo que contestaron ------------------------------------------------------------------
-            ColumnLayout {
-                visible: raiz.abierta
-                Layout.fillWidth: true
-                spacing: 6
-                Renglon { text: raiz.abierta ? raiz.v.pregunta : ""; font.weight: Font.DemiBold }
-                Renglon { text: raiz.abierta ? qsTr("Contestaron %1", "alumnos que contestaron").arg(raiz.v.votaron) : ""; color: Theme.textDim }
-                GlassButton { Layout.fillWidth: true; active: true; letra: 15; text: qsTr("Cerrar y ver"); onClicked: raiz.pub.cerrarVotacion() }
-                GlassButton { Layout.fillWidth: true; visible: raiz.enlace !== ""; text: qsTr("Copiar el enlace para contestar")
-                              onClicked: { Studio.copiar(raiz.enlace); Studio.notify(qsTr("Enlace copiado: pegalo en el grupo del curso"), "ok") } }
-            }
+            Renglon { visible: raiz.abierta; text: raiz.abierta ? raiz.v.pregunta : ""; font.weight: Font.DemiBold }
             ColumnLayout {
                 visible: raiz.cerrada && !raiz.escribiendo && !raiz.dando
                 Layout.fillWidth: true
                 spacing: 5
                 Renglon { text: raiz.cerrada ? raiz.v.pregunta : ""; color: Theme.textDim }
-                Renglon { visible: raiz.total === 0; text: qsTr("No contestó nadie. Fijate que tengan el enlace.") }
+                Renglon { visible: raiz.total === 0; text: qsTr("No contestó nadie. Se contesta en la página de la clase: mostrales el código con «En la pantalla del aula».") }
                 Repeater {
                     model: raiz.cerrada && raiz.total > 0 ? raiz.v.resultado : []
                     delegate: ColumnLayout {
@@ -103,7 +104,7 @@ Bloque {
                         }
                     }
                 }
-                GlassButton { Layout.fillWidth: true; text: qsTr("Listo"); onClicked: raiz.vista = true }
+                GlassButton { Layout.fillWidth: true; text: qsTr("Listo"); onClicked: raiz.ventana.enLaClase("visto", { clave: raiz.ventana.claveDe(raiz.v), sinDeshacer: true }) }
             }
 
             // --- Preguntar ---------------------------------------------------------------------------
@@ -145,7 +146,12 @@ Bloque {
                 GlassButton { Layout.fillWidth: true; visible: !raiz.consigna; text: qsTr("Consigna…"); onClicked: { raiz.dando = true; tarea.forceActiveFocus() } }
                 GlassButton { Layout.fillWidth: true; text: qsTr("¿Quién contesta?"); onClicked: raiz.sortear() }
             }
-            Renglon { visible: raiz.leToca !== "" && !raiz.dando && !raiz.escribiendo; text: qsTr("Le toca a %1").arg(raiz.leToca); font.weight: Font.DemiBold }
+            RowLayout {
+                visible: raiz.leToca !== "" && !raiz.dando && !raiz.escribiendo
+                Layout.fillWidth: true
+                Renglon { text: qsTr("Le toca a %1").arg(raiz.leToca); font.weight: Font.DemiBold }
+                GlassButton { compact: true; letra: 13; text: qsTr("Listo"); onClicked: raiz.ventana.enLaClase("listo_sorteo") }
+            }
             ColumnLayout {
                 visible: raiz.dando
                 Layout.fillWidth: true
@@ -166,23 +172,21 @@ Bloque {
         }
     }
 
+    // --- En la pared, para los del aula --------------------------------------------------------
+    GlassButton {
+        Layout.fillWidth: true
+        visible: raiz.ventana.seVeEnElAula || raiz.ventana.hayAlgoParaElAula
+        active: raiz.ventana.seVeEnElAula; activeColor: Theme.destacado
+        text: raiz.ventana.seVeEnElAula ? qsTr("Volver a lo de antes") : qsTr("En la pantalla del aula")
+        onClicked: raiz.ventana.verEnElAula()
+    }
     // --- El pizarrón, para el que faltó -------------------------------------------------------
     Loader { id: pizarron; active: false; sourceComponent: ClasePizarron { onClosed: Qt.callLater(() => { pizarron.active = false }) } }
     GlassButton {
         Layout.fillWidth: true
-        visible: Studio.modulos.prendidos.plugins === true
+        visible: Studio.modulos.prendidos.plugins === true && !raiz.abierta && !raiz.cerrada
         text: qsTr("Foto del pizarrón")
         onClicked: { pizarron.active = true; pizarron.item.open() }
     }
-
-    // --- Tapar -------------------------------------------------------------------------------
-    // Sin preguntar: cuando hace falta, hace falta ya. Y volver es el mismo botón.
-    GlassButton {
-        Layout.fillWidth: true
-        letra: 15
-        active: raiz.tapada; activeColor: Theme.live
-        text: raiz.tapada ? qsTr("Volver a mostrar") : qsTr("Tapar la clase")
-        onClicked: Studio.salidas.ftbUi(!raiz.tapada, 200, "bajar")
-    }
-    Renglon { visible: raiz.tapada; color: Theme.live; font.weight: Font.DemiBold; text: qsTr("En negro y sin sonido, también en la grabación.") }
+    BotonTapar { Layout.fillWidth: true }
 }

@@ -10,7 +10,7 @@ int main() {
     s.m.ahoraMs += 3 * 60000;
     CHECK(s.v()["privado"]["faltanMinutos"] == 37, "faltan 37 de los 40");
     CHECK(s("consigna", {{"titulo", "Dibujar una célula"}, {"minutos", 5}}) &&
-              s.rotulo("consigna")["hastaMs"] == s.m.ahoraMs + 300000,
+              s.v()["consigna"]["hastaMs"] == s.m.ahoraMs + 300000,
           "la consigna con su reloj");
     CHECK(s("alumnos", {{"nombres", {"Ana", "Beto", "Caro"}}}), "alumnos");
     std::set<std::string> salieron;
