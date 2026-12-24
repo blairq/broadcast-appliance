@@ -2,3 +2,4 @@
 - `stream_stop`, `record_start`, `record_stop`. `status` shows times, kbps, dropped frames and encoder.
 - Before going on air: `status` (steady fps, low droppedFrames), `foto_programa`, `mixer_list` (levels).
 - Encoding/resolution: settings `encoder.*`, `video.*` (`settings_list {"section": "Codificación"}`).
+- **Hide faces** (children, or people who gave no permission): `ocultar_rostros {"modo": "tapar", "ver"?: ["Camera 1"], "detalle"?: 2, "salida"?}` covers the faces in what is streamed. Leave it on `listo` while preparing: that way it switches on without a cut. The recording stays clean unless `grabacion: true`. It does not cover the room screens or what people who join by link see, and it is not infallible: say so.

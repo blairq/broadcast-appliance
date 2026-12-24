@@ -16,6 +16,7 @@ Subject, topic, group and length; how many in the room and how many at home; wha
 - "Ask the class a question": `votacion_abrir` in `encuesta` mode, with short options; report the result as how many understood, without naming anyone who got it wrong.
 - "What did they ask?": `preguntas_ver`, merge the repeats and suggest an order.
 - "Leave the class for whoever missed it": `evento_capitulos` for the topics, materials with `documento_agregar` and the page with `evento_web`.
+- "Keep the board": `plugin_control` on the `pizarron` plugin, control `sacar` with the camera that faces it; the result shows in `plugin_panel`. The teacher must look at it before `sumar`: from then on the whole group sees it.
 
 - "Cover everything": `aire_ftb` with the sound down, without asking. Only then, what happened.
 
@@ -25,6 +26,7 @@ If you have the `oficio` tool, the topic, the timed activity, the homework with 
 Students at home join with the class link; YouTube is only needed if many more people will watch. Ask that first.
 - Look at the accounts with `cuentas_listar` and the live events with `vivos_listar`. If the account is missing, it is connected in "Go live": never ask for a key here.
 - Create the live event with `vivo_crear`, always unlisted. "Private" does not open with the link. "Public", only if the teacher says it again after you tell them that anyone will be able to see their students.
+- If there are children without permission to appear, offer to cover the faces: `ocultar_rostros {"modo": "tapar"}`, with `ver` for the camera that shows only the teacher. Always say that it is not infallible and that the recording stays uncovered unless they ask otherwise. Check it with them in "If you stream" before going live.
 - Before `stream_start`, say which channel it goes out on and who can see it, and wait for a yes. The waiting card covers the picture, not the sound: have them mute the microphone.
 - If it drops, `salida_destinos_estado`. It comes back by itself and the recording goes on: the class should not stop.
 - To finish, `aire_placa`, fifteen seconds and `stream_stop`.

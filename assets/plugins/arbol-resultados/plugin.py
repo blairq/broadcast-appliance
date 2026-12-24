@@ -93,6 +93,7 @@ def par(clave, titulo, tipo="texto", valor="", ayuda=""):
         par("partidos", "Partidos", ayuda="Uno por renglón: «Semifinales:» y abajo «Norte 2 - 1 Sur». Con «| 18:30» al final, la hora."),
         par("tema", "Tema", valor="noche", ayuda="noche, pizarra, cancha, ladrillo, azul o estadio."),
         par("forma", "Forma", valor="derecha", ayuda="derecha, o centro: una mitad de cada lado y la final en el medio."),
+        par("siglas", "Nombres cortos", ayuda="Escribí «si» para el nombre corto de cada equipo, si el torneo lo tiene."),
         par("llave", "Partidos del torneo", ayuda="Lo escribe el programa con el torneo cargado."),
         par("campeon", "Campeón"), par("escudoCampeon", "Escudo del campeón"), par("tercero", "Tercer puesto"),
         par("textoCampeon", "Cómo se dice campeón", valor="Campeón"), par("textoTercero", "Cómo se dice tercer puesto", valor="Tercer puesto"),

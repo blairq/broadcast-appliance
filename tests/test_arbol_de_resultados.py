@@ -1,9 +1,14 @@
 """El árbol de resultados: un dibujo, un juego de temas y un plugin que lee lo que se pega."""
 import importlib.util
+import json
+import os
 import pathlib
 import re
+import subprocess
 import sys
 import types
+
+import pytest
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 CLAVES = ("fondo", "tinta", "tenue", "principal", "sobrePrincipal", "acento", "sobreAcento", "tarjeta", "linea")
@@ -70,3 +75,89 @@ def test_el_plugin_devuelve_el_dibujo_con_los_valores(monkeypatch):
     qml = p.arbol({"titulo": 'Copa "Sur"', "tema": "pizarra", "partidos": "Final:\nNorte 1 - 0 Sur", "llave": ""})["qml"]
     assert r'property string titulo: "Copa \"Sur\""' in qml and 'property string campeon: "Norte"' in qml
     assert 'property color fondo: "#16181d"' in qml
+
+
+def test_la_ficha_del_plugin_esta_en_los_dos_idiomas():
+    ficha = json.loads((RAIZ / "assets/plugins/arbol-resultados/plugin.json").read_text(encoding="utf-8"))
+    assert "bracket" in ficha["nombre"] and "In English" in ficha["descripcion"]
+
+
+NOMBRES = ["Club Social y Deportivo Defensores de Villa Luro", "Asociación Atlética Independiente Rural", "Centro Juventud Unida del Oeste",
+           "Deportivo Municipal de Las Lomas", "Unión Sur", "Norte Fútbol", "Defensores del Puente", "Atlético Pinares"]
+# Dibuja la llave que le pasan y cuenta qué nombres no entraron enteros. Aparte: una sola aplicación de Qt por proceso.
+DIBUJAR = """
+import json, sys
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQuick import QQuickView
+app = QGuiApplication([])
+casos, salida = json.load(sys.stdin), []
+def hijos(x):
+    for h in x.childItems():
+        yield h
+        yield from hijos(h)
+for v in casos:
+    vista = QQuickView()
+    vista.setInitialProperties(v)
+    vista.setSource(QUrl.fromLocalFile(sys.argv[1]))
+    vista.show()
+    r = vista.rootObject()
+    r.setProperty("pasa", False)
+    partes, vistos, cortados = r.property("partes"), set(), set()
+    for n in range(partes):
+        r.setProperty("parte", n)
+        app.processEvents()
+        vista.grabWindow()
+        for t in hijos(r):
+            if t.objectName() == "nombre" and t.property("text"):
+                vistos.add(t.property("text"))
+                if t.property("truncated") or t.property("contentHeight") > t.height() + 1 or t.property("contentWidth") > t.width() + 1:
+                    cortados.add(t.property("text"))
+    salida.append({"partes": partes, "vistos": sorted(vistos), "cortados": sorted(cortados)})
+    vista.close()
+print(json.dumps(salida))
+"""
+
+
+def _llave(equipos, **mas):
+    """Una llave de esa cantidad con nombres largos: la mitad jugada y la otra con hora."""
+    nombres = [f"{NOMBRES[i % 8]}{' B' * (i // 8)}" for i in range(equipos)]
+    rondas, n = [], equipos // 2
+    while n:
+        primera = not rondas
+        rondas.append({"n": "Dieciseisavos de final", "p": [
+            {"l": nombres[i * 2] if primera else "", "v": nombres[i * 2 + 1] if primera else "", "sl": "AAA", "sv": "BBB", "cl": "#137a3e", "cv": "#c81e2b",
+             "tl": 2 if primera and i % 2 else "", "tv": 1 if primera and i % 2 else "", "g": "local" if primera and i % 2 else None, "h": "" if i % 2 else "10:30"}
+            for i in range(n)]})
+        n //= 2
+    return dict({"titulo": "Copa de Inferiores 2026", "llave": json.dumps(rondas)}, **mas), nombres
+
+
+def test_ningun_nombre_sale_cortado():
+    if importlib.util.find_spec("PySide6") is None or importlib.util.find_spec("PySide6.QtQuick") is None:
+        pytest.skip("sin PySide6 (pip install pyside6-essentials)")
+    casos = {n: _llave(n) for n in (4, 8, 16, 32, 64)}
+    ambiente = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software")
+    r = subprocess.run([sys.executable, "-c", DIBUJAR, str(RAIZ / "assets/plugins/arbol-resultados/arbol.qml")], capture_output=True, text=True,
+                       encoding="utf-8", input=json.dumps([c[0] for c in casos.values()]), env=ambiente, timeout=120)
+    assert r.returncode == 0, r.stderr[-800:]
+    for (n, (_, nombres)), x in zip(casos.items(), json.loads(r.stdout.splitlines()[-1])):
+        assert x["cortados"] == [], f"{n} equipos"
+        assert set(nombres) <= set(x["vistos"]), f"{n} equipos: falta alguno"
+        assert x["partes"] == {32: 3, 64: 5}.get(n, 1), f"{n} equipos"
+
+
+def _contraste(a, b):
+    def luz(c):
+        x = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in x]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    claro, oscuro = sorted((luz(a), luz(b)), reverse=True)
+    return (claro + 0.05) / (oscuro + 0.05)
+
+
+def test_cada_tema_se_lee():
+    for tema, c in _temas_del_motor().items():
+        for letra, fondo in (("tinta", "fondo"), ("tenue", "fondo"), ("tinta", "tarjeta"), ("tenue", "tarjeta"),
+                             ("sobrePrincipal", "principal"), ("sobreAcento", "acento")):
+            assert _contraste(c[letra], c[fondo]) >= 4.5, f"{tema}: {letra} sobre {fondo}"

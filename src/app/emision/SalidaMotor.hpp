@@ -159,6 +159,8 @@ struct SalidaEmision {
     struct Extra {
         std::string server, key, serverRespaldo;
         std::unique_ptr<motor::Transmision> tx;
+        EncoderConfig enc;
+        std::string fuente; ///< el productor de video que lee
     };
     /// La repetición: un anillo de tramos chicos en una carpeta; guardar junta los últimos.
     struct Repeticion {
@@ -173,6 +175,12 @@ struct SalidaEmision {
     bool emisor = false;
     bool tapada = false; ///< su programa está en negro (EmisionSalidas::tapar)
     std::unique_ptr<motor::Transmision> stream;
+    /// Con qué se pidió y qué lee, para volver a sacarla tapada (EmisionSalidas::cuidar).
+    StreamConfig streamPedido;
+    EncoderConfig streamEnc;
+    std::string fuenteStream;
+    /// «Ocultar rostros»: lo que se transmite sale del programa tapado, o no sale; y lo que se graba.
+    bool cuidar = false, cuidarGrabacion = false;
     std::map<std::string, Extra> extras;
     std::unique_ptr<motor::Grabacion> rec, recCopia;
     std::string recordPath, recordCopyPath;
