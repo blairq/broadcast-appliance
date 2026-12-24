@@ -1,6 +1,7 @@
 // La ventana de un congreso, una charla, un panel, un webinar o un lanzamiento con público.
 // Los pasos y el botón principal: la ventana es Guiada.qml y la agenda, oficio/Agenda.cpp.
 import QtQuick
+import QtQuick.Controls
 import BA
 
 Guiada {
@@ -137,8 +138,64 @@ Guiada {
     Component.onCompleted: if (!Studio.aire.transmitiendo && cuentan) hacer("auspicio_corte", { alAbrir: true, sinDeshacer: true })
     Timer { interval: 60000; repeat: true; running: ventana.cuentan; onTriggered: ventana.contarLogos() }
 
-    /// Empezar la que sigue o terminar la que está. Terminar se pregunta siempre: la barra espaciadora y las
-    /// teclas de un pasador de láminas hacen lo mismo que el botón. Y un segundo toque enseguida no cuenta.
+    // --- El pasador de láminas --------------------------------------------------------------------------
+    // Manda las mismas teclas que en otros oficios tocan el botón grande. Acá pasan la lámina y nunca tocan
+    // la agenda: el orador lo tiene en la mano en pleno vivo. Mientras no se escriba, el foco está en
+    // `teclado`, que tiene `checkable` para que Trabajo.qml sepa que las teclas son suyas (`teclasLibres`).
+    readonly property bool enTrabajo: !enInicio && !preparando
+    function pasarLamina(d) {
+        const cc = Studio.modulos.prendidos.carruseles ? Studio.carruseles : null
+        if (cc && cc.enEscena !== "" && cc.laminas.length > 0) return cc.ir(Math.max(0, Math.min(cc.laminas.length - 1, cc.posicion + d)))
+        const pdf = Studio.pdfEscena && Studio.pdfEscena.fuentes.length > 0 ? Studio.pdfEscena.fuentes[0] : null
+        if (pdf && pdf.pagina + d >= 1 && pdf.pagina + d <= pdf.paginas) Studio.pdfEscena.paso(pdf.nombre, d)
+    }
+    function tomarTeclas() {
+        const f = activeFocusItem
+        if (!enTrabajo || f === teclado) return
+        if (f && (f.cursorPosition !== undefined || f.activeFocusOnTab || f.checkable !== undefined || f.currentIndex !== undefined)) return
+        for (let p = f; p; p = p.parent) if (p === teclado.capa) return // una pregunta abierta
+        teclado.forceActiveFocus()
+    }
+    onActiveFocusItemChanged: Qt.callLater(tomarTeclas)
+    onEnTrabajoChanged: Qt.callLater(tomarTeclas)
+    Item {
+        id: teclado
+        readonly property bool checkable: false
+        readonly property Item capa: Overlay.overlay
+        Keys.onPressed: (e) => {
+            const d = [Qt.Key_Space, Qt.Key_Right, Qt.Key_Down].includes(e.key) ? 1 : [Qt.Key_Left, Qt.Key_Up].includes(e.key) ? -1 : 0
+            if (d === 0 || !ventana.enTrabajo) return
+            e.accepted = true
+            if (!e.isAutoRepeat) ventana.pasarLamina(d)
+        }
+    }
+    // Estas dos no escriben nada: andan también con el cursor en un campo.
+    Shortcut { sequence: "PgDown"; autoRepeat: false; enabled: ventana.enTrabajo; onActivated: ventana.pasarLamina(1) }
+    Shortcut { sequence: "PgUp"; autoRepeat: false; enabled: ventana.enTrabajo; onActivated: ventana.pasarLamina(-1) }
+
+    // --- Lo que se le pide desde el asistente ------------------------------------------------------------
+    property double pedidoVisto: Date.now()
+    readonly property var pedido: agenda.pedido || ({ que: "", ms: 0 })
+    onPedidoChanged: {
+        if (pedido.ms <= pedidoVisto) return
+        pedidoVisto = pedido.ms
+        if (pedido.que === "guardar_cuenta") {
+            const r = Studio.oficio.guardarArchivo("auspiciantes")
+            Studio.notify(r ? qsTr("La cuenta de los auspiciantes quedó en %1").arg(r) : qsTr("No se pudo guardar la cuenta de los auspiciantes."), r ? "ok" : "error")
+        } else if (Studio.aire.recording) Studio.notify(qsTr("Dejá de grabar para separar los videos."), "warn")
+        else separarVideos()
+    }
+    function separarVideos() {
+        const de = id => (Studio.cortador.trabajos[id] || {}).estado
+        const faltan = (agenda.charlas || []).filter(c => c.estado === "hecho" && c.tipo !== "pausa" && c.grabaArchivo && !c.separado && !["listo", "espera", "cortando"].includes(de(c.id)))
+        for (const c of faltan) {
+            const e = Studio.cortador.cortar(c.id, c.grabaArchivo, c.grabaDesdeSeg, c.grabaHastaSeg, c.quien ? c.titulo + " - " + c.quien : c.titulo)
+            if (e) { Studio.notify(e, "error"); return }
+        }
+        if (faltan.length > 0) Studio.notify(qsTr("Separando %n video(s). Se ven en «Terminar».", "", faltan.length), "ok")
+    }
+
+    /// Empezar la que sigue o terminar la que está. Terminar se pregunta siempre, y un segundo toque enseguida no cuenta.
     property double ultimoToque: 0
     function unaVez(f) {
         if (Date.now() - ultimoToque < 2000) return
@@ -246,8 +303,8 @@ Guiada {
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Cortá la transmisión y la grabación, separá el video de cada charla y publicalo."),
           piezas: [
-            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 },
-              { que: "trabajo:Auspiciantes", titulo: qsTr("Cuánto se vio cada auspiciante"), ancho: 2 } ],
+            [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2, alto: 3 },
+              { que: "trabajo:Auspiciantes", titulo: qsTr("Cuánto se vio cada auspiciante"), ancho: 2, alto: 2 } ],
             { que: "trabajo:Cortes", titulo: qsTr("El video de cada charla"), ancho: 2 },
             [ { que: "trabajo:Papeles", titulo: qsTr("Credenciales y certificados"), ancho: 2, alto: 3 },
               { que: "trabajo:CerrarElDia", titulo: qsTr("Antes de irte"), ancho: 2, alto: 2 } ] ] }

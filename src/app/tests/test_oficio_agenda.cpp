@@ -458,7 +458,24 @@ void nombresDelPanel() {
 }
 } // namespace
 
+namespace {
+void loQueHaceLaVentana() {
+    const ba::app::oficio::Oficio& o = *ba::app::oficio::buscar("agenda");
+    json d = o.vacio();
+    ba::app::oficio::Momento m;
+    m.ahoraMs = 1'000;
+    const auto hacer = [&](const char* accion, const json& args) { return ba::app::oficio::hacer(o, d, accion, args, m); };
+    CHECK(!hacer("pedir", {{"que", "separar_videos"}}).empty(), "sin nada grabado, lo dice");
+    CHECK(!hacer("pedir", {{"que", "guardar_cuenta"}}).empty(), "sin auspiciantes, lo dice");
+    hacer("auspiciante", {{"nombre", "Banco"}});
+    CHECK(!hacer("pedir", {{"que", "borrar_todo"}}).empty(), "solo esas dos cosas");
+    CHECK(hacer("pedir", {{"que", "guardar_cuenta"}}).empty() && o.vista(d, m)["privado"]["pedido"]["que"] == "guardar_cuenta", "la ventana lo ve");
+    CHECK(hacer("papeles", {{"apoyo", true}}).empty() && o.vista(d, m)["privado"]["papeles"]["apoyo"] == true, "con los logos");
+}
+} // namespace
+
 int main() {
+    loQueHaceLaVentana();
     elAtrasoSeCorre();
     salasYDias();
     acciones();

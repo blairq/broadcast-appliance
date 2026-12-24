@@ -489,7 +489,7 @@
             "moderador"
           ],
           "pantalla": "Work",
-          "que": "As the applause starts, end the talk. Its place in the recording is noted. The program always asks first, so a slide clicker cannot end it by accident.",
+          "que": "As the applause starts, end the talk. Its place in the recording is noted. The program always asks first, and the speaker's clicker only changes slides.",
           "toca": "\"End the talk\".",
           "resultado": "The agenda moves on and the video of the talk already has a start and an end.",
           "comprueba": "The talk dims in the agenda and the button offers the next one."
