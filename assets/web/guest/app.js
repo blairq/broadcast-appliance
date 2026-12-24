@@ -825,7 +825,8 @@
     BAReloj.tomar(msg);
     const prev = state.speakerState;
     state.speakerState = msg.state;
-    if (msg.state === "onair" && prev !== "onair") toast(t("¡Estás al aire!"), "ok");
+    // Sin modo oradores (una reunión, una clase) no hay aire ni tiempo: solo «tenés la palabra».
+    if (msg.state === "onair" && prev !== "onair") toast(msg.mode === false ? t("Tenés la palabra.") : t("¡Estás al aire!"), "ok");
     clearInterval(state.speakerTimer);
     state.speakerTimer = setInterval(renderSpeaker, 200);
     renderSpeaker();
@@ -844,6 +845,15 @@
     bar.classList.toggle("hidden", !visible);
     if (!visible) { clearInterval(state.speakerTimer); return; }
     bar.classList.remove("queued", "onair", "warn", "over", "done");
+    if (m.mode === false) {
+      // Sin modo oradores: ni reloj ni «te pasaste»; al terminar, la barra se va.
+      if (m.state !== "onair") { bar.classList.add("hidden"); clearInterval(state.speakerTimer); return; }
+      bar.classList.add("onair");
+      $("sp-state").textContent = t("Tenés la palabra");
+      $("sp-clock").textContent = "";
+      $("sp-note").textContent = t("Te ven y te escuchan todos los de la sala.");
+      return;
+    }
     if (m.state === "onair") {
       const now = BAReloj.ahora();
       // Al entrar al aire la cuenta arranca; se pasa de cero, sigue en negativo.
