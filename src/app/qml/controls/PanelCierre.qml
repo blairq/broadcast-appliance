@@ -33,7 +33,7 @@ Flickable {
     Component.onCompleted: { leer(); if (saleAlgo) hubo = true }
 
     function tapar(si) {
-        if (Studio.oficio) Studio.oficio.hacer("tapar", { si: si, sinDeshacer: true })
+        if (Studio.oficio) Studio.oficio.hacer("tapar", { si: si, alTerminar: true, sinDeshacer: true })
     }
 
     component Paso: Rectangle {

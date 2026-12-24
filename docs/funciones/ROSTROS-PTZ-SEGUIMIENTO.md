@@ -37,7 +37,7 @@ Las dos salen de `GrafoVideo::parametrosDe`, `eventosDe` y `ayudaTextoOverlay`
 | Parámetro | Valores | Qué hace |
 |---|---|---|
 | `marcar` | sí/no | dibujar sobre cada cara |
-| `estilo` | `recuadro` · `esquinas` · `relleno` · `tapar` · `pixelar` | `tapar` y `pixelar` sirven para no mostrar una cara |
+| `estilo` | `recuadro` · `esquinas` · `relleno` · `tapar` · `pixelar` | `tapar` y `pixelar` no demoran la imagen: una cara nueva puede verse un instante. Para lo que se transmite va [Ocultar rostros](OCULTAR-ROSTROS.md) |
 | `color` | ARGB (`0xFFFFC83C`) | color de la marca y del texto |
 | `grosor` | 1–40 px (4) | borde |
 | `texto` | plantilla | ver abajo |

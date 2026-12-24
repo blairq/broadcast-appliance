@@ -278,6 +278,22 @@ json fila(const char* lista, const char* producto, const char* precio, bool agot
     return {{"lista", lista}, {"producto", producto}, {"detalle", ""}, {"precio", precio}, {"agotado", agotado}};
 }
 
+void lugar() {
+    Local c = cafe();
+    const Momento m = a(23, 9, 0);
+    const auto id = [&] { return c.vista(m)["lugar"].get<std::string>(); };
+    CHECK(id().empty() && c.hacer("lugar", {{"nombre", "Café"}}, m) && !id().empty(), "cada lugar tiene el suyo");
+    const std::string era = id();
+    CHECK(c.hacer("lugar", {{"nombre", "Café Centro"}, {"otros", {"Clínica"}}}, a(23, 9, 1)) && id() == era, "con otro nombre es el mismo");
+    CHECK(c.hacer("lugar", {{"nombre", "Café Norte"}, {"otros", {"Café Centro"}}}, a(23, 9, 2)) && id() != era, "una copia es otro");
+    // «volver» con la marca: deshace ese cambio o ninguno.
+    const auto ms = [&] { return c.vista(m)["privado"]["volverMs"].get<std::int64_t>(); };
+    CHECK(c.hacer("aviso", {{"texto", "Uno"}}, m), "un cambio");
+    const std::int64_t uno = ms();
+    CHECK(c.hacer("aviso", {{"texto", "Dos"}}, m) && ms() > uno && !c.hacer("volver", {{"ms", uno}, {"que", "Uno"}}, m), "no se lleva el de otra persona");
+    CHECK(c.hacer("volver", {{"ms", ms()}}, m) && ms() == uno, "y el propio sí");
+}
+
 void planilla() {
     Local c = cafe();
     const auto m = a(23, 9, 0);
@@ -371,6 +387,7 @@ int main() {
     pantallas();
     cuidado();
     volver();
+    lugar();
     planilla();
     teles();
     fechas();

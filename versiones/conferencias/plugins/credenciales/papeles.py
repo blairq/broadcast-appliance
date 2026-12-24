@@ -136,6 +136,30 @@ def en_fila(pdf: Pdf, logos: list, x: float, y: float, ancho: float, alto: float
         pdf.imagen(logo, x + i * lugar + lugar * 0.06, y, lugar * 0.88, alto)
 
 
+def cuerpo_certificado(persona: dict, datos: dict, k: float):
+    """Del título al detalle, con las letras y los espacios por `k`: los renglones y dónde termina el último."""
+    y, salen = 62 if datos.get("logo") else 50, []
+
+    def poner(texto, letra, tope, piso, lugar, lineas, antes, tinta=TINTA):
+        nonlocal y
+        partes, tam = entra(texto, letra, tope * k, min(piso, tope * k), lugar, lineas)
+        for n, r in enumerate(partes):
+            y += antes * k if n == 0 else tam * 0.42
+            salen.append((y, r, letra, tam, tinta))
+
+    poner(datos["titulo"], "R", 27, 14, 235, 1, 0, None)
+    poner(persona["nombre"], "B", 44, 22, 235, 2, 28)
+    habla = persona.get("papel") in ("orador", "panelista")
+    poner(datos["textoOrador"] if habla else datos.get("textoDistancia") or datos["texto"] if persona.get("canal") == "online" else datos["texto"],
+          "R", 18, 12, 225, 1, 14)
+    poner(datos["evento"], "B", 24, 15, 225, 2, 15)
+    if fecha := persona.get("fecha") or datos.get("fecha"):
+        poner(fecha, "R", 15, 9, 225, 1, 9, TENUE)
+    if datos.get("detalle"):
+        poner(datos["detalle"], "R", 13, 9, 225, 1, 8, TENUE)
+    return salen, y
+
+
 def hoja_certificado(pdf: Pdf, persona: dict, datos: dict):
     """Una A4 (o carta) acostada. `datos`: titulo, texto, textoOrador, textoDistancia, evento, fecha, detalle, firma, cargo,
     color, logo, apoyo (logos al pie). La `fecha` de la persona, si tiene, va antes que la del evento."""
@@ -145,35 +169,15 @@ def hoja_certificado(pdf: Pdf, persona: dict, datos: dict):
     pdf.caja(0, alto - 9, ancho, 9, color)
     if datos.get("logo"):
         pdf.imagen(datos["logo"], medio - 30, 19, 60, 24)
-    pdf.texto(medio, 62, datos["titulo"], "R", 27, color if tinta_sobre(color) == "#ffffff" else TINTA, centrado=True)
-    nombre, tam = entra(persona["nombre"], "B", 44, 22, 235, 2)
-    for i, r in enumerate(nombre):
-        pdf.texto(medio, 90 + i * tam * 0.4, r, "B", tam, TINTA, centrado=True)
-    habla = persona.get("papel") in ("orador", "panelista")
-    cuerpo = datos["textoOrador"] if habla else datos.get("textoDistancia") or datos["texto"] if persona.get("canal") == "online" else datos["texto"]
-    y = 104 + (len(nombre) - 1) * tam * 0.4
-    renglon, tam = entra(cuerpo, "R", 18, 12, 225, 1)
-    for n, r in enumerate(renglon):
-        pdf.texto(medio, y + n * tam * 0.4, r, "R", tam, TINTA, centrado=True)
-    y += (len(renglon) - 1) * tam * 0.4
-    evento, tam = entra(datos["evento"], "B", 24, 15, 225, 2)
-    y += 5
-    for r in evento:
-        y += tam * 0.42
-        pdf.texto(medio, y, r, "B", tam, TINTA, centrado=True)
-    if fecha := persona.get("fecha") or datos.get("fecha"):
-        y += 9
-        fecha, tam = entra(fecha, "R", 15, 9, 225, 1)
-        for n, r in enumerate(fecha):
-            pdf.texto(medio, y + n * 5, r, "R", tam, TENUE, centrado=True)
-        y += (len(fecha) - 1) * 5
-    if datos.get("detalle"):
-        detalle, tam = entra(datos["detalle"], "R", 13, 9, 225, 1)
-        for n, r in enumerate(detalle):
-            pdf.texto(medio, y + 8 + n * 5, r, "R", tam, TENUE, centrado=True)
-    pie = 0
-    if datos.get("apoyo"):
-        pie = 12
+    pie = 12 if datos.get("apoyo") else 0
+    fondo = alto - 36 - pie - 12 if datos.get("firma") else alto - 15 - pie
+    for k in (1, 0.9, 0.8, 0.7, 0.6):  # con todo largo a la vez, se achica entero antes que pisar la firma
+        renglones, y = cuerpo_certificado(persona, datos, k)
+        if y <= fondo:
+            break
+    for y, r, letra, tam, tinta in renglones:
+        pdf.texto(medio, y, r, letra, tam, tinta or (color if tinta_sobre(color) == "#ffffff" else TINTA), centrado=True)
+    if pie:
         en_fila(pdf, datos["apoyo"], 20, alto - 23, ancho - 40, 11)
     if datos.get("firma"):
         pdf.linea(medio - 45, alto - 36 - pie, medio + 45, alto - 36 - pie, TENUE, 0.25)

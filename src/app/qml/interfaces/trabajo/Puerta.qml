@@ -55,6 +55,11 @@ Bloque {
         vm.cambiarAsistente(a.id, otroDia ? { datos: { entradas: e } } : { estado: "confirmo", datos: { entradas: e } })
     }
     function anotarYEntrar() {
+        if (!repetidos[busca]) return anotarNuevo()
+        ApplicationWindow.window.confirm({ title: qsTr("¿Es otra persona?"), text: qsTr("«%1» ya está en la lista. Si es la misma, tocá «Entró» en su nombre.").arg(buscador.text.trim()),
+                                           accept: qsTr("Es otra, que pase"), reject: qsTr("Cancelar"), peligro: false, action: () => raiz.anotarNuevo() })
+    }
+    function anotarNuevo() {
         const id = vm.anotar({ nombre: buscador.text.trim(), papel: "publico", canal: "presencial" })
         if (id !== "") entrar(id)
     }
@@ -76,7 +81,7 @@ Bloque {
             // Enter hace pasar a la única que queda en la lista.
             onAccepted: if (raiz.lista.length === 1 && raiz.entroHoy(raiz.lista[0]) === 0) raiz.entrar(raiz.lista[0].id)
         }
-        GlassButton { text: qsTr("Anotar y que pase"); enabled: raiz.busca !== "" && !raiz.repetidos[raiz.busca]; active: enabled && raiz.lista.length === 0; onClicked: raiz.anotarYEntrar() }
+        GlassButton { text: qsTr("Anotar y que pase"); enabled: raiz.busca !== ""; active: enabled && raiz.lista.length === 0; onClicked: raiz.anotarYEntrar() }
     }
     Text { visible: raiz.lleno; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("No quedan lugares. Si alguien se fue, tocá «Todavía no» en su nombre.")
            color: Theme.warn; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }

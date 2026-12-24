@@ -118,6 +118,15 @@ int main(int argc, char** argv) {
         for (const char* n : {"preguntas.json", "votacion.json", "publico.json", "algo-nuevo.json"}) escribir(ev / n, "{}");
         escribir(ev / "Web" / "sitio.json", R"({"titulo": "Mi clase", "vivos": {"youtube": "https://youtu.be/x"}})");
         escribir(ev / "padron.json", R"({"gente": [{"id": "1", "nombre": "Ana", "codigo": "K7QM3T", "estado": "llego", "llegoMs": 5}]})");
+        // La copia total lleva a la gente, con códigos por estrenar: los papelitos repartidos no votan en ella.
+        CHECK(cf.nuevoEvento("Copia con gente", "Principal").empty(), "copia total");
+        {
+            const auto dejar = [](const fs::path& p) { std::ifstream f(p); return nlohmann::json::parse(f, nullptr, false); };
+            const fs::path c = datos / "Configuraciones" / "Copia con gente";
+            const auto g = dejar(c / "Eventos" / dos / "padron.json")["gente"][0], m = dejar(c / "Config" / "oficio.json")["acreditacion"]["miembros"][0];
+            CHECK(g["nombre"] == "Ana" && g["codigo"] == "" && m["nombre"] == "Ana" && m["codigo"] == "", "la gente sí, sus códigos no");
+            CHECK(dejar(ev / "padron.json")["gente"][0]["codigo"] == "K7QM3T", "y el original sigue igual");
+        }
         CHECK(cf.nuevoEvento("Tercero B", "repetir:Principal").empty() && cf.nuevoEvento("Tercero C", "repetir-lista:Principal").empty(),
               "se repite");
         const auto leer = [](const fs::path& p) {

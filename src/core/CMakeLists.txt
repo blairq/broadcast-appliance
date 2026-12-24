@@ -69,8 +69,10 @@ set(BA_HAVE_ROSTROS OFF)
 # extern/rostros (son los mismos en todas).
 if(BA_HAVE_ORT AND EXISTS "${BA_ROSTROS_DIR}/modelos/yunet.onnx")
     set(BA_HAVE_ROSTROS ON)
+    # El de edad viaja en el repositorio (third_party/edad-dlib); los otros los baja `make deps-rostros`.
+    configure_file("${CMAKE_SOURCE_DIR}/third_party/edad-dlib/edad.onnx" "${BA_ROSTROS_DIR}/modelos/edad.onnx" COPYONLY)
 else()
-    list(FILTER BA_CORE_SOURCES EXCLUDE REGEX ".*/rostros/(Rostros|Personas)\\.cpp$") # Ocultar.cpp no los necesita
+    list(FILTER BA_CORE_SOURCES EXCLUDE REGEX ".*/rostros/(Rostros|Personas|SeVe)\\.cpp$") # Ocultar.cpp no los necesita
 endif()
 
 add_library(ba_core STATIC ${BA_CORE_SOURCES})
@@ -108,6 +110,7 @@ if(BA_HAVE_ROSTROS)
     install(DIRECTORY "${BA_ROSTROS_DIR}/modelos/" DESTINATION data/rostros FILES_MATCHING PATTERN "*.onnx")
     install(FILES "${BA_ORT_DIR}/LICENSE" DESTINATION data/licencias
             RENAME onnxruntime-MIT.txt OPTIONAL)
+    install(FILES "${CMAKE_SOURCE_DIR}/third_party/edad-dlib/LICENSE" DESTINATION data/licencias RENAME edad-dlib-CC0.txt)
 endif()
 target_include_directories(ba_core PUBLIC "${BA_QRCODEGEN}")
 

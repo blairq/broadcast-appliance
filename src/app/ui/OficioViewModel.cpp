@@ -166,11 +166,11 @@ QString OficioViewModel::hacer(const QString& accion, const QVariantMap& datos) 
     return QString::fromStdString(aplicar(accion.toStdString(), deMapa(datos)));
 }
 
-std::string OficioViewModel::aplicar(const std::string& accion, const json& datos, bool deAfuera) {
+std::string OficioViewModel::aplicar(const std::string& accion, const json& datos, bool deAfuera, bool porTelefono) {
     if (!mesa_) return tr("Eso no se maneja desde acá.").toStdString();
     const json antes = mesa_->datos();
     oficio::Momento m = momento();
-    m.deAfuera = deAfuera;
+    m.deAfuera = deAfuera, m.porTelefono = porTelefono;
     const std::string e = mesa_->hacer(accion, datos, m);
     if (!e.empty() || antes == mesa_->datos()) return e;
     guardar();

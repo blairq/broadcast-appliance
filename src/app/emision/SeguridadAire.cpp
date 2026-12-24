@@ -32,7 +32,9 @@ std::string SeguridadAire::placa(bool activar, const std::string& texto, const s
     const std::string id = rt_.engine().idDeSalida(salida);
     if (std::string porque = rt_.reglasAire().placaTomada(id, dueno.quien); !porque.empty()) return porque;
     if (!rt_.engine().placa(activar, texto, imagen, ms, salida, audio == "bajar")) return rt_.engine().lastError();
-    rt_.reglasAire().tomarPlaca(id, activar ? dueno : salidas::ReglasAire::Dueno{});
+    salidas::ReglasAire::Dueno d = activar ? dueno : salidas::ReglasAire::Dueno{};
+    d.calla = audio == "bajar";
+    rt_.reglasAire().tomarPlaca(id, std::move(d));
     guardar();
     return {};
 }

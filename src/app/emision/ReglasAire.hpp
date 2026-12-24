@@ -4,9 +4,11 @@
 //   LA PLACA CON DUEÑO. Una sesión reservada, un cuarto intermedio o una clase tapada ponen la
 //     placa y dicen por qué. Mientras sea suya, nadie más la saca, la cambia ni le devuelve el
 //     sonido (la ventana «Salir en vivo», los botones, el asistente): se les contesta el motivo.
-//     Tapar MÁS (el negro) se puede siempre.
-//   LO QUE FALTA PARA SALIR. Un texto: mientras no esté vacío, no empieza ninguna transmisión,
-//     se pida desde donde se pida. Con algo ya saliendo no se vuelve a preguntar.
+//     Tapar MÁS (el negro) se puede siempre. Si además calla, tampoco empieza nada que salga
+//     sin ella (la señal limpia, una cámara grabada aparte); y si es reservada, no se graba.
+//   LO QUE FALTA PARA SALIR, Y PARA GRABAR. Un texto para cada cosa: mientras no esté vacío, no
+//     empieza ninguna transmisión (o grabación), se pida desde donde se pida. Con algo ya
+//     saliendo (o grabándose) no se vuelve a preguntar.
 //
 // No se guarda: tras un corte de luz la placa vuelve puesta y sin dueño (el oficio la vuelve a
 // tomar si le corresponde; si no, que alguien la pueda sacar), y lo que salía se retoma.
@@ -27,6 +29,8 @@ class ReglasAire {
     struct Dueno {
         std::string quien;  ///< quién la tapó ("" = nadie en particular)
         std::string porque; ///< lo que se le contesta a los demás, ya traducido
+        bool calla = false;     ///< tapa también el sonido: no empieza nada que salga sin la placa
+        bool reservada = false; ///< de lo que pasa no queda nada: tampoco la grabación con la placa
     };
 
     /// Por qué `quien` no puede tocar la placa de `salida` ("" = puede).
@@ -49,6 +53,13 @@ class ReglasAire {
             duenos_[salida] = std::move(d);
     }
 
+    /// La placa sigue puesta y es de `quien`, pero ya se puede volver a guardar y a sacar lo de aparte.
+    void soltarGuardado(const std::string& quien) {
+        const std::lock_guard<std::mutex> l(mu_);
+        for (auto& [id, d] : duenos_)
+            if (d.quien == quien) d.calla = d.reservada = false;
+    }
+
     /// Lo que falta para transmitir ("" = nada).
     void exigirParaSalir(std::string falta) {
         const std::lock_guard<std::mutex> l(mu_);
@@ -58,6 +69,31 @@ class ReglasAire {
         const std::lock_guard<std::mutex> l(mu_);
         return retoma_ > 0 ? std::string() : falta_;
     }
+    /// Lo que falta para grabar ("" = nada): lo mismo que para transmitir, u otra cosa.
+    void exigirParaGrabar(std::string falta) {
+        const std::lock_guard<std::mutex> l(mu_);
+        faltaGrabar_ = std::move(falta);
+    }
+
+    // --- Por qué no puede empezar ("" = puede) ---------------------------------------------
+    // Lo tapado va primero y vale también para lo que se retoma: es lo que pasa ahora en la sala.
+    std::string noTransmite(bool yaTransmite) const { return yaTransmite ? std::string() : faltaParaSalir(); }
+    std::string noGraba(bool yaGraba) const {
+        const std::lock_guard<std::mutex> l(mu_);
+        if (std::string p = tapado(&Dueno::reservada); !p.empty()) return p;
+        return yaGraba || retoma_ > 0 ? std::string() : faltaGrabar_;
+    }
+    /// Una cámara grabada aparte: no lleva la placa.
+    std::string noGrabaAparte(bool yaGraba) const {
+        if (std::string p = noSaleAparte(); !p.empty()) return p;
+        return noGraba(yaGraba);
+    }
+    /// La señal limpia, que tampoco la lleva: a un servidor es transmitir; a disco, grabar.
+    std::string noLimpia(bool aServidor, bool yaTransmite, bool yaGraba) const {
+        if (std::string p = noSaleAparte(); !p.empty()) return p;
+        return aServidor ? noTransmite(yaTransmite) : noGraba(yaGraba);
+    }
+
     /// Mientras vive, lo que se pide es volver a lo que ya salía (tras un corte): no se pregunta.
     class Retoma {
        public:
@@ -75,9 +111,20 @@ class ReglasAire {
     };
 
    private:
+    /// El porqué de la primera placa con esa marca, en la salida que sea. Con `mu_` tomado.
+    std::string tapado(bool Dueno::*marca) const {
+        for (const auto& [id, d] : duenos_)
+            if (d.*marca) return d.porque;
+        return {};
+    }
+    std::string noSaleAparte() const {
+        const std::lock_guard<std::mutex> l(mu_);
+        return tapado(&Dueno::calla);
+    }
+
     mutable std::mutex mu_;
     std::map<std::string, Dueno> duenos_; ///< por id de salida
-    std::string falta_;
+    std::string falta_, faltaGrabar_;
     int retoma_ = 0;
 };
 

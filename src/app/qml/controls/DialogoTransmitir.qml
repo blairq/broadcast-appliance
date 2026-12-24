@@ -16,7 +16,7 @@ import BA
 
 Popup {
     id: dlg
-    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, escenaEspera, calla, grabar, falta, caras, habla}
+    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, escenaEspera, calla, grabar, falta, faltaGrabar, caras, habla}
     /// `habla`: en qué idioma se habla (el código), si no es el del evento: para los subtítulos.
     /// `caras`: ofrece tapar las caras acá mismo (interfaces/trabajo/Rostros.qml), antes de salir y en vivo.
     property var datos: ({})
@@ -28,6 +28,8 @@ Popup {
     /// Lo que el oficio pide confirmar antes de transmitir. Lo hace valer el programa entero
     /// (Studio.emision.exigirParaSalirUi, desde Marco); acá se muestra antes de intentarlo.
     readonly property string falta: datos.falta || ""
+    /// Lo mismo para «Grabar también». Con algo ya grabándose no hace falta.
+    readonly property string faltaGrabar: datos.faltaGrabar || ""
     /// La escena de espera del oficio (con su cuenta regresiva, su música), en lugar de la placa.
     readonly property string escenaEspera: Array.from(Studio.escenas.nombres).includes(datos.escenaEspera) ? datos.escenaEspera : ""
     /// Mientras se espera con esa escena: adónde volver y qué micrófonos cerró esta ventana.
@@ -150,7 +152,7 @@ Popup {
         }
         if (vaPrincipal) Studio.emision.startStreaming("", "")
         for (const d of van) if (!d.activo) Studio.emision.iniciarDestinoUi(d.uid)
-        if (grabar.checked && !Studio.aire.recording) Studio.emision.toggleRecording()
+        if (grabar.checked && faltaGrabar === "" && !Studio.aire.recording) Studio.emision.toggleRecording()
     }
 
     parent: Overlay.overlay
@@ -293,7 +295,8 @@ Popup {
                 }
                 CheckBox { id: calla; visible: espera.checked && dlg.placaPorque === ""; Layout.leftMargin: 24
                            text: dlg.escenaEspera !== "" ? qsTr("Con los micrófonos cerrados") : qsTr("Que tampoco se oiga nada") }
-                CheckBox { id: grabar; visible: !Studio.aire.recording; text: qsTr("Grabar también") }
+                CheckBox { id: grabar; visible: !Studio.aire.recording; enabled: dlg.faltaGrabar === ""; text: qsTr("Grabar también") }
+                Nota { visible: !Studio.aire.recording && text !== "" && text !== dlg.falta; Layout.leftMargin: 24; color: Theme.amber; text: dlg.faltaGrabar }
                 Nota { Layout.bottomMargin: 8
                        visible: dlg.placaPorque === ""
                        text: !espera.checked ? qsTr("Se va a ver enseguida: %1").arg(Studio.currentScene)

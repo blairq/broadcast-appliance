@@ -116,6 +116,11 @@ ColumnLayout {
                           : una.t.estado === "listo" ? qsTr("Listo. Está en la carpeta «Para la familia», al lado de la grabación.") : ""
                     color: una.t.estado === "error" ? Theme.warn : una.t.estado === "listo" ? Theme.legible(Theme.ok) : Theme.textDim
                 }
+                Rotulo {
+                    visible: una.c.tapado === true
+                    text: qsTr("Una parte se tapó y así quedó grabada: en el video se ve la placa y no se oye nada.")
+                    color: Theme.warn
+                }
                 Flow {
                     visible: !una.haciendo
                     Layout.fillWidth: true; spacing: 16

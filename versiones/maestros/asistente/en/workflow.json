@@ -119,7 +119,7 @@
           ],
           "pantalla": "Attendance",
           "que": "The school confirms which families allowed their children to be on camera and whether the class may be recorded or streamed. The teacher marks on the list whoever must not be shown: if they ask to speak from home, only their voice goes out. In the room, the camera shows the teacher and the board.",
-          "toca": "On the student, \"⋯\" and \"Don't show them: voice only\". If the class will be streamed, also \"The families authorized this class to go live\", in \"If you stream\".",
+          "toca": "On the student, \"⋯\" and \"Don't show them: voice only\". To record, \"The families know the class is recorded\", in \"If you stream\"; if it will be streamed, \"The families authorized this class to go live\".",
           "resultado": "The teacher knows who must not be shown, and the program remembers it for them.",
           "comprueba": "On the list, the student says \"not shown\". The school has put it in writing: the program keeps what you mark, not the permission."
         },

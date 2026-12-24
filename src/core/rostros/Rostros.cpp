@@ -45,26 +45,29 @@ constexpr float kDestino[5][2] = {
 /// cinco de arriba. Una transformación que deformara la cara para encajar los
 /// puntos exactos haría lo contrario de lo que se busca: dos caras distintas
 /// se parecerían más.
-void enderezar(const std::uint8_t* bgra, int ancho, int alto, const float* puntos,
-               std::vector<std::uint8_t>& salida) {
+///
+/// :param destino: dónde van los `n` puntos en la imagen de `lado` x `lado`.
+/// :param suave: promedia lo que cae en cada punto (el modelo de edad: sin eso, una cara grande da ruido).
+void enderezar(const std::uint8_t* bgra, int ancho, int alto, const float (*puntos)[2], const float (*destino)[2], int n, int lado,
+               bool suave, std::uint8_t* salida) {
     // Centroides.
     double sx = 0, sy = 0, dx = 0, dy = 0;
-    for (int i = 0; i < 5; ++i) {
-        sx += puntos[i * 2];
-        sy += puntos[i * 2 + 1];
-        dx += kDestino[i][0];
-        dy += kDestino[i][1];
+    for (int i = 0; i < n; ++i) {
+        sx += puntos[i][0];
+        sy += puntos[i][1];
+        dx += destino[i][0];
+        dy += destino[i][1];
     }
-    sx /= 5;
-    sy /= 5;
-    dx /= 5;
-    dy /= 5;
+    sx /= n;
+    sy /= n;
+    dx /= n;
+    dy /= n;
 
     // Escala y rotación (Umeyama simplificado: sin reflexión, sin deformar).
     double varOrigen = 0, a = 0, b = 0;
-    for (int i = 0; i < 5; ++i) {
-        const double ox = puntos[i * 2] - sx, oy = puntos[i * 2 + 1] - sy;
-        const double tx = kDestino[i][0] - dx, ty = kDestino[i][1] - dy;
+    for (int i = 0; i < n; ++i) {
+        const double ox = puntos[i][0] - sx, oy = puntos[i][1] - sy;
+        const double tx = destino[i][0] - dx, ty = destino[i][1] - dy;
         varOrigen += ox * ox + oy * oy;
         a += ox * tx + oy * ty;
         b += ox * ty - oy * tx;
@@ -78,18 +81,28 @@ void enderezar(const std::uint8_t* bgra, int ancho, int alto, const float* punto
     const double det = cosS * cosS + sinS * sinS;
     const double iC = cosS / det, iS = -sinS / det;
 
-    salida.assign(static_cast<std::size_t>(kLadoCara) * kLadoCara * 3, 0);
-    for (int y = 0; y < kLadoCara; ++y) {
-        for (int x = 0; x < kLadoCara; ++x) {
+    const int radio = suave ? std::min(12, static_cast<int>(0.5 / std::max(1e-6, std::sqrt(det)))) : 0;
+    std::fill(salida, salida + static_cast<std::size_t>(lado) * lado * 3, std::uint8_t{0});
+    for (int y = 0; y < lado; ++y) {
+        for (int x = 0; x < lado; ++x) {
             const double px = x - dx, py = y - dy;
             const int ox = static_cast<int>(std::lround(iC * px - iS * py + sx));
             const int oy = static_cast<int>(std::lround(iS * px + iC * py + sy));
             if (ox < 0 || oy < 0 || ox >= ancho || oy >= alto) continue;
-            const std::uint8_t* p = bgra + (static_cast<std::size_t>(oy) * ancho + ox) * 4;
-            std::uint8_t* q = salida.data() + (static_cast<std::size_t>(y) * kLadoCara + x) * 3;
-            q[0] = p[0]; // B
-            q[1] = p[1]; // G
-            q[2] = p[2]; // R
+            std::uint8_t* q = salida + (static_cast<std::size_t>(y) * lado + x) * 3; // BGR
+            if (radio == 0) {
+                const std::uint8_t* p = bgra + (static_cast<std::size_t>(oy) * ancho + ox) * 4;
+                std::copy(p, p + 3, q);
+                continue;
+            }
+            int s[3] = {0, 0, 0}, cuantos = 0;
+            for (int j = std::max(0, oy - radio); j <= std::min(alto - 1, oy + radio); ++j)
+                for (int i = std::max(0, ox - radio); i <= std::min(ancho - 1, ox + radio); ++i) {
+                    const std::uint8_t* p = bgra + (static_cast<std::size_t>(j) * ancho + i) * 4;
+                    for (int k = 0; k < 3; ++k) s[k] += p[k];
+                    ++cuantos;
+                }
+            for (int k = 0; k < 3; ++k) q[k] = static_cast<std::uint8_t>(s[k] / cuantos);
         }
     }
 }
@@ -235,6 +248,7 @@ struct Motor::Impl {
     std::unique_ptr<Ort::SessionOptions> opciones;
     std::unique_ptr<Ort::Session> detector;
     std::unique_ptr<Ort::Session> descriptor;
+    std::unique_ptr<Ort::Session> edad;
     std::unique_ptr<Ort::MemoryInfo> memoriaPtr;
     Ort::MemoryInfo& memoria() const { return *memoriaPtr; }
     mutable std::string error;
@@ -267,6 +281,44 @@ Motor::Motor() : d_(std::make_unique<Impl>()) {
     }
 }
 Motor::~Motor() = default;
+
+bool Motor::abrirDescriptor(const std::string& carpetaModelos) {
+    if (d_->descriptor) return true;
+    if (!d_->env) return false;
+    const auto p = std::filesystem::path(carpetaModelos) / "sface.onnx";
+    if (!std::filesystem::exists(p)) {
+        d_->error = "falta el modelo " + p.string();
+        return false;
+    }
+    try {
+        auto s = std::make_unique<Ort::Session>(*d_->env, p.c_str(), *d_->opciones);
+        Ort::AllocatorWithDefaultOptions al;
+        d_->entradaDes = s->GetInputNameAllocated(0, al).get();
+        d_->salidaDes = s->GetOutputNameAllocated(0, al).get();
+        d_->descriptor = std::move(s);
+    } catch (const Ort::Exception& e) {
+        d_->error = std::string("no se pudo cargar el modelo que reconoce: ") + ba::diag::utf8Valido(e.what());
+        return false;
+    }
+    return true;
+}
+
+bool Motor::abrirEdad(const std::string& carpetaModelos) {
+    if (d_->edad) return true;
+    if (!d_->env) return false;
+    const auto p = std::filesystem::path(carpetaModelos) / "edad.onnx";
+    if (!std::filesystem::exists(p)) {
+        d_->error = "falta el modelo " + p.string();
+        return false;
+    }
+    try {
+        d_->edad = std::make_unique<Ort::Session>(*d_->env, p.c_str(), *d_->opciones);
+    } catch (const Ort::Exception& e) {
+        d_->error = std::string("no se pudo cargar el modelo de edad: ") + ba::diag::utf8Valido(e.what());
+        return false;
+    }
+    return true;
+}
 
 bool Motor::abierto() const { return d_->detector && (d_->descriptor || d_->soloDetectar); }
 bool Motor::falloAlDetectar() const { return d_->fallo; }
@@ -350,7 +402,10 @@ std::vector<float> Motor::describir(const std::uint8_t* bgra, int ancho, int alt
     if (!d_->descriptor || bgra == nullptr) return {};
     try {
         std::vector<std::uint8_t> recta;
-        enderezar(bgra, ancho, alto, cara.puntos, recta);
+        recta.resize(static_cast<std::size_t>(kLadoCara) * kLadoCara * 3);
+        float p[5][2];
+        for (int i = 0; i < 5; ++i) p[i][0] = cara.puntos[i * 2], p[i][1] = cara.puntos[i * 2 + 1];
+        enderezar(bgra, ancho, alto, p, kDestino, 5, kLadoCara, false, recta.data());
         // SFace toma NCHW BGR sin normalizar (0..255), 112x112.
         std::vector<float> entrada(static_cast<std::size_t>(3) * kLadoCara * kLadoCara);
         const std::size_t plano = static_cast<std::size_t>(kLadoCara) * kLadoCara;
@@ -371,6 +426,46 @@ std::vector<float> Motor::describir(const std::uint8_t* bgra, int ancho, int alt
     } catch (const Ort::Exception& e) {
         d_->error = std::string("al describir: ") + ba::diag::utf8Valido(e.what()); // ONNX Runtime da el mensaje en la página de códigos del sistema
         return {};
+    }
+}
+
+float Motor::deMenos(int edad, const std::uint8_t* bgra, int ancho, int alto, const Cara& cara) const {
+    constexpr int kLado = 64, kEdades = 81;
+    if (!d_->edad || bgra == nullptr) return 1;
+    // Los ojos y las comisuras en el recorte con el que se entrenó (dlib, relleno 0,2); la nariz no,
+    // que en esa plantilla es la base y YuNet da la punta.
+    constexpr float kDonde[4][2] = {{0.2273f, 0.2214f}, {0.7528f, 0.2212f}, {0.2541f, 0.7802f}, {0.7261f, 0.7775f}};
+    constexpr float kVueltas[][3] = {{0, 0, 1}, {0.04f, 0, 1}, {-0.04f, 0, 1}, {0, 0.05f, 1}, {0, -0.05f, 1}, {0, 0, 1.07f}, {0, 0, 0.93f}};
+    constexpr std::size_t n = std::size(kVueltas), plano = static_cast<std::size_t>(kLado) * kLado;
+    try {
+        float p[4][2];
+        for (int k = 0, i = 0; i < 5; ++i)
+            if (i != 2) p[k][0] = cara.puntos[i * 2], p[k][1] = cara.puntos[i * 2 + 1], ++k;
+        std::vector<std::uint8_t> recta(plano * 3);
+        std::vector<float> entrada(n * 3 * plano);
+        for (std::size_t v = 0; v < n; ++v) {
+            float d[4][2];
+            for (int i = 0; i < 4; ++i)
+                for (int e = 0; e < 2; ++e) d[i][e] = (((kDonde[i][e] + 0.2f) / 1.4f - 0.5f) * kVueltas[v][2] + 0.5f + kVueltas[v][e]) * kLado;
+            enderezar(bgra, ancho, alto, p, d, 4, kLado, true, recta.data());
+            for (std::size_t i = 0; i < plano; ++i)
+                for (std::size_t k = 0; k < 3; ++k) entrada[(v * 3 + k) * plano + i] = recta[i * 3 + k];
+        }
+        const std::array<std::int64_t, 4> forma{static_cast<std::int64_t>(n), 3, kLado, kLado};
+        Ort::Value t = Ort::Value::CreateTensor<float>(d_->memoria(), entrada.data(), entrada.size(), forma.data(), forma.size());
+        const char *nEnt[] = {"bgr"}, *nSal[] = {"edades"};
+        auto salidas = d_->edad->Run(Ort::RunOptions{nullptr}, nEnt, &t, 1, nSal, 1);
+        const float* o = salidas[0].GetTensorData<float>();
+        float peor = 0;
+        for (std::size_t v = 0; v < n; ++v) {
+            float suma = 0;
+            for (int a = 0; a < std::min(edad, kEdades); ++a) suma += o[v * kEdades + static_cast<std::size_t>(a)];
+            peor = std::max(peor, suma);
+        }
+        return peor >= 0 ? std::min(1.0f, peor) : 1.0f; // (NaN: 1)
+    } catch (const Ort::Exception& e) {
+        d_->error = std::string("al calcular la edad: ") + ba::diag::utf8Valido(e.what());
+        return 1;
     }
 }
 

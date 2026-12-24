@@ -898,12 +898,6 @@ R"json([
  },
  {
   "o": "Studio.sources",
-  "n": "alternarVisible",
-  "tipo": "llamar",
-  "mcp": "source_update"
- },
- {
-  "o": "Studio.sources",
   "n": "rowCount",
   "tipo": "llamar",
   "mcp": "source_update"

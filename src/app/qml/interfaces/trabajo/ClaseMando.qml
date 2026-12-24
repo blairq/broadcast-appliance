@@ -20,7 +20,7 @@ Bloque {
     readonly property string leToca: (clase.privado || {}).sorteado || ""
     property bool dando: false ///< escribiendo una consigna
     /// Con algo en curso (una pregunta, su resultado, una consigna) la columna le da más lugar que a los temas.
-    readonly property real peso: abierta || cerrada || consigna || escribiendo || dando ? 3 : 1.2
+    readonly property real peso: abierta || cerrada || consigna || escribiendo || dando ? 3 : Studio.aire.transmitiendo ? 2.4 : 1.2
     Suscripcion { objetivo: raiz.pub; activa: raiz.visible }
 
     function preguntar(pregunta, opciones) { pub.abrirVotacion(pregunta, opciones, "encuesta", true, false); escribiendo = false }
@@ -48,8 +48,6 @@ Bloque {
         Renglon { id: hora; anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
                   text: qsTr("Te pasaste %n min y se sigue grabando.", "", raiz.ventana.minutosDeMas); font.weight: Font.DemiBold }
     }
-    // Lo que sale en vivo con las caras tapadas, o sin tapar: siempre a la vista mientras se transmite.
-    Loader { active: Studio.aire.transmitiendo; visible: active; Layout.fillWidth: true; sourceComponent: Rostros { compacto: true } }
     // Lo que pide una decisión ya no se corre: el botón de cerrar está siempre a la vista.
     GlassButton { Layout.fillWidth: true; visible: raiz.abierta; active: true; letra: 15; text: raiz.abierta ? qsTr("Cerrar y ver (contestaron %1)").arg(raiz.v.votaron) : ""; onClicked: raiz.pub.cerrarVotacion() }
     // Con la ventana chica las respuestas se corren; «Tapar la clase» queda siempre a la vista.
@@ -63,6 +61,9 @@ Bloque {
             id: pregunto
             width: parent.width
             spacing: 10
+            // Lo que sale en vivo con las caras tapadas, o sin tapar: primero mientras se transmite. Va adentro de lo que se
+            // corre para que nunca empuje a «Tapar la clase».
+            Loader { active: Studio.aire.transmitiendo; visible: active; Layout.fillWidth: true; sourceComponent: Rostros { compacto: true } }
             // Lo que está pasando va primero: con la ventana chica, es lo que hay que ver.
             // --- Lo que contestaron ------------------------------------------------------------------
             Renglon { visible: raiz.abierta; text: raiz.abierta ? raiz.v.pregunta : ""; font.weight: Font.DemiBold }

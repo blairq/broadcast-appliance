@@ -1232,6 +1232,8 @@ json delOperador(const json& d, const Momento& m) {
     salida["sinRevisar"] = sinRevisar;
     salida["sinImagen"] = sinImagen;
     salida["sinDato"] = sinDato;
+    // De fábrica cuentan como autorizados: se avisa hasta que una persona lo elija.
+    salida["sinDatoPorElegir"] = sinDato > 0 && !si(d["opciones"], "sinDatoElegido");
     salida["prueba"] = porId.count(txt(d, "prueba")) ? porId[txt(d, "prueba")] : json(nullptr);
     // El primer plano espera a que baje quien no tiene permiso.
     salida["esperando"] = salida["actual"].is_object() && si(salida["actual"], "seLlama") &&
@@ -1695,7 +1697,10 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
         if (a.contains("antesSeg")) o["antesSeg"] = std::clamp<std::int64_t>(num(a, "antesSeg"), 0, 60);
         if (a.contains("esperaSeg")) o["esperaSeg"] = std::clamp<std::int64_t>(num(a, "esperaSeg"), 0, 60);
         if (a.contains("margenSeg")) o["margenSeg"] = std::clamp<std::int64_t>(num(a, "margenSeg"), 0, 30);
-        if (a.contains("sinDato")) o["sinDato"] = txt(a, "sinDato") == "no" ? "no" : "si";
+        if (a.contains("sinDato")) {
+            o["sinDato"] = txt(a, "sinDato") == "no" ? "no" : "si";
+            o["sinDatoElegido"] = true;
+        }
         if (a.contains("solemnes")) o["solemnes"] = a["solemnes"].is_array() ? a["solemnes"] : json(nullptr);
         if (a.contains("taparCaras")) o["taparCaras"] = si(a, "taparCaras");
         if (a.contains("locutor")) o["locutor"] = si(a, "locutor", true);
@@ -1934,7 +1939,7 @@ json acciones() {
                    "foto y frase (si van). Quien no dio permiso de imagen sale siempre sin foto"},
         {"opciones", "publicar (nada|inicial|completo: qué nombres ve la familia en la página), "
                      "segundosPorNombre, antesSeg, locutor, sinDato (si|no: cómo cuenta quien no contestó por el "
-                     "permiso), esperaSeg (hasta volver al primer plano), margenSeg (alrededor de quien no dio "
+                     "permiso; mientras `sinDatoPorElegir` sea true nadie lo eligió: preguntalo), esperaSeg (hasta volver al primer plano), margenSeg (alrededor de quien no dio "
                      "permiso, en videos y fotos), taparCaras (en la transmisión se tapan todas mientras pasa quien no tiene permiso; "
                      "antes de salir en vivo), solemnes (nombres de momentos sin nombres en pantalla), "
                      "escenaEntrega, escenaSinImagen, pagina"}};

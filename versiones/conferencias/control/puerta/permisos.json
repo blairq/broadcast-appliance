@@ -5,6 +5,26 @@
     "padron_anotar": true,
     "padron_cambiar": true
   },
+  "recibe": {
+    "padron_ver": [
+      "gente.*.id",
+      "gente.*.nombre",
+      "gente.*.papel",
+      "gente.*.contacto",
+      "gente.*.estado",
+      "gente.*.llegoMs",
+      "gente.*.datos.entradas"
+    ],
+    "padron_acreditar": [
+      "id"
+    ],
+    "padron_anotar": [
+      "id"
+    ],
+    "padron_cambiar": [
+      "id"
+    ]
+  },
   "dice": {
     "es": "Ve la lista de inscriptos, anota quién llega y corrige o suma a alguien. Nada más.",
     "en": "It can see the attendee list, check people in, and add or correct someone. Nothing else."
