@@ -985,10 +985,11 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
     // llega a ningún registro): hace falta si la página reserva algo (los acuerdos de una reunión).
     if (path == "/api/v1/evento-link" && method == "GET") {
         const auto q = http::parseQuery(query);
-        const bool reservado = eventoTieneReservado(eventoWeb());
+        const json e = eventoWeb();
+        const bool reservado = eventoTieneReservado(e);
         const bool conClave = reservado && (!q.count("conClave") || http::urlDecode(q.at("conClave")) != "0");
         json out = enlaceConQr("publico", q.count("target") ? http::urlDecode(q.at("target")) : "local",
-                               conClave ? "/#k=" + claves().publico : std::string("/"));
+                               conClave ? "/#k=" + claveDePagina(e) : std::string("/"));
         if (out.value("ok", false)) out["conClave"] = conClave;
         sendJson(fd, 200, out);
         return;
