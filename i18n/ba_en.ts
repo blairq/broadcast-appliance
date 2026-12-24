@@ -58617,6 +58617,34 @@ Holidays - 5 min - Diego</translation>
     </message>
 </context>
 <context>
+    <name>TorneoAlPublico</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoAlPublico.qml" line="+17"/>
+        <source>Agregar la escena «%1»</source>
+        <translation>Add the &quot;%1&quot; scene</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La ve el público</source>
+        <translation>The audience is seeing it</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Mostrar al público</source>
+        <translation>Show to the audience</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Esta plantilla no la trae. Se agrega con los datos del torneo, y después se muestra desde acá.</source>
+        <translation>This template doesn&apos;t include it. It&apos;s added with the tournament&apos;s data, and then you show it from here.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Se agregó la escena «%1». Ya se puede mostrar al público.</source>
+        <translation>The &quot;%1&quot; scene was added. You can show it to the audience now.</translation>
+    </message>
+</context>
+<context>
     <name>TorneoArbol</name>
     <message>
         <location filename="../src/app/qml/interfaces/trabajo/TorneoArbol.qml" line="+24"/>
@@ -59678,7 +59706,17 @@ Oakfield</translation>
         <translation>Undo the last change</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+23"/>
+        <source>Llave</source>
+        <translation>Bracket</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Fixture</source>
+        <translation>Fixtures</translation>
+    </message>
+    <message>
+        <location line="+22"/>
         <source>en contra</source>
         <translation>own goal</translation>
     </message>
@@ -59720,7 +59758,8 @@ Oakfield</translation>
         <translation>Standings, %1</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-48"/>
+        <location line="+48"/>
         <source>Posiciones</source>
         <translation>Standings</translation>
     </message>
@@ -59730,7 +59769,8 @@ Oakfield</translation>
         <translation>%1. %2: %3 pts</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-49"/>
+        <location line="+52"/>
         <source>Goleadores</source>
         <translation>Top scorers</translation>
     </message>
@@ -59743,7 +59783,7 @@ Oakfield</translation>
 <context>
     <name>TorneoLlave</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/TorneoLlave.qml" line="+22"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoLlave.qml" line="+21"/>
         <source>Este torneo no tiene llave: se define por la tabla. Si después de los grupos hay eliminatorias, elegilo en «Preparar».</source>
         <translation>This tournament has no bracket: it is decided by the standings. If there are knockouts after the groups, choose that in &quot;Prepare&quot;.</translation>
     </message>
@@ -59761,36 +59801,6 @@ Oakfield</translation>
         <location line="+0"/>
         <source>Cómo se ve</source>
         <translation>How it looks</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>La ve el público</source>
-        <translation>The audience is seeing it</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Mostrar al público</source>
-        <translation>Show to the audience</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Agregar la escena de la llave</source>
-        <translation>Add the bracket scene</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Esta plantilla no la trae. Se agrega una escena «Llave» con el aspecto de «Cómo se ve», y después se muestra desde acá.</source>
-        <translation>This template doesn&apos;t include it. A &quot;Bracket&quot; scene is added with the look from &quot;How it looks&quot;, and then you show it from here.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Llave</source>
-        <translation>Bracket</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Se agregó la escena «Llave». Ya se puede mostrar al público.</source>
-        <translation>The &quot;Bracket&quot; scene was added. You can show it to the audience now.</translation>
     </message>
     <message>
         <location line="+63"/>
@@ -60111,7 +60121,7 @@ Oakfield</translation>
         <translation>There are no matches yet. Add the teams in &quot;Prepare&quot; and the program builds the fixtures.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+9"/>
         <source>Copiar el enlace</source>
         <translation>Copy the link</translation>
     </message>
@@ -60350,7 +60360,7 @@ Oakfield</translation>
 <context>
     <name>TorneoTabla</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/TorneoTabla.qml" line="+13"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoTabla.qml" line="+12"/>
         <source>PJ</source>
         <comment>partidos jugados</comment>
         <translation>P</translation>
@@ -60406,17 +60416,7 @@ Oakfield</translation>
         <translation>There are no matches yet. Add the teams in &quot;Prepare&quot; and the program builds the fixtures.</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>La ve el público</source>
-        <translation>The audience is seeing it</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Mostrar al público</source>
-        <translation>Show to the audience</translation>
-    </message>
-    <message>
-        <location line="+42"/>
+        <location line="+46"/>
         <source>Quedaron iguales en todo: %1. El orden lo define un sorteo. ¿Quién lo ganó?</source>
         <translation>They are level on everything: %1. A draw decides the order. Who won it?</translation>
     </message>
@@ -60431,12 +60431,12 @@ Oakfield</translation>
         <translation>%1 (withdrew)</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+23"/>
         <source>Goleadores</source>
         <translation>Top scorers</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>Nº %1</source>
         <translation>No. %1</translation>
     </message>
