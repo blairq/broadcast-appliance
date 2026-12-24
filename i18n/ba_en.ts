@@ -12295,7 +12295,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>Conferencias</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+109"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+119"/>
         <source>Volvemos a las %1</source>
         <translation>Back at %1</translation>
     </message>
@@ -12374,18 +12374,18 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+44"/>
+        <location line="+46"/>
         <source>Empezar el evento</source>
         <translation>Start the event</translation>
     </message>
     <message>
-        <location line="-44"/>
-        <location line="+44"/>
+        <location line="-46"/>
+        <location line="+46"/>
         <source>Siguiente</source>
         <translation>Next</translation>
     </message>
     <message>
-        <location line="-36"/>
+        <location line="-38"/>
         <source>%1, día %2, %3</source>
         <translation>%1, day %2, %3</translation>
     </message>
@@ -12400,7 +12400,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Starting soon</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+7"/>
         <source>Escenario</source>
         <translation>Stage</translation>
     </message>
@@ -12547,9 +12547,9 @@ The previous PIN stops working for joining.</translation>
         <translation>Before you leave</translation>
     </message>
     <message>
-        <location line="-250"/>
+        <location line="-262"/>
         <location line="+0"/>
-        <location line="+214"/>
+        <location line="+226"/>
         <source>Programa</source>
         <translation>Programme</translation>
     </message>
@@ -12580,12 +12580,12 @@ The previous PIN stops working for joining.</translation>
         <translation>Sponsors</translation>
     </message>
     <message>
-        <location line="-212"/>
+        <location line="-224"/>
         <source>El sonido está cerrado: abrilo en la agenda.</source>
         <translation>The sound is closed: open it in the agenda.</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+35"/>
         <source>Sus láminas no se ven: falta una escena que las muestre. Creala en «Láminas».</source>
         <translation>Their slides are not visible: there is no scene to show them. Create it under “Slides”.</translation>
     </message>
@@ -12610,7 +12610,7 @@ The previous PIN stops working for joining.</translation>
         <translation>No room</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+76"/>
         <source>El programa en la imagen</source>
         <translation>The programme on screen</translation>
     </message>
@@ -21530,6 +21530,14 @@ Turn it on from the Log.</translation>
         <location line="+1"/>
         <source>Página para compartir</source>
         <translation>Page to share</translation>
+    </message>
+</context>
+<context>
+    <name>GrabacionesModel</name>
+    <message>
+        <location filename="../src/app/ui/GrabacionesModel.cpp" line="+94"/>
+        <source>Este video se grabó con las caras a la vista, y «Ocultar rostros» está prendido: no se sube. Para poder subir los próximos, prendé «Taparlas también en la grabación».</source>
+        <translation>This video was recorded with faces visible, and “Hide faces” is on: it won’t be uploaded. To upload the next ones, turn on “Cover them in the recording too”.</translation>
     </message>
 </context>
 <context>
@@ -50185,7 +50193,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
 <context>
     <name>Rostros</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+22"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+25"/>
         <source>Las caras se ven en la transmisión.</source>
         <translation>Faces are visible in the stream.</translation>
     </message>
@@ -50206,6 +50214,11 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <location line="+0"/>
         <source>Prendido. Ahora no se encuentra ninguna cara.</source>
         <translation>On. No face found right now.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Vale para las %1 salidas.</source>
+        <translation>Applies to all %1 outputs.</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -50259,7 +50272,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>This is what viewers see</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+17"/>
         <source>Cámaras que no se tapan</source>
         <translation>Cameras that stay uncovered</translation>
     </message>
@@ -63813,7 +63826,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>An upload is already in progress.</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+28"/>
         <source>Evento creado: %1</source>
         <translation>Event created: %1</translation>
     </message>
@@ -76840,7 +76853,7 @@ Data (from %2): %3</translation>
         <location filename="../src/app/emision/CapasPrograma.cpp" line="+88"/>
         <location line="+32"/>
         <location line="+122"/>
-        <location filename="../src/app/emision/EmisionSalidas.cpp" line="+139"/>
+        <location filename="../src/app/emision/EmisionSalidas.cpp" line="+148"/>
         <location line="+407"/>
         <location line="+177"/>
         <location filename="../src/app/emision/VistasYMedicion.cpp" line="+139"/>
@@ -76870,7 +76883,7 @@ Data (from %2): %3</translation>
         <translation>the default output can&apos;t be deleted</translation>
     </message>
     <message>
-        <location filename="../src/app/emision/EmisionSalidas.cpp" line="-1036"/>
+        <location filename="../src/app/emision/EmisionSalidas.cpp" line="-1045"/>
         <source>se paró antes de arrancar</source>
         <translation>stopped before starting</translation>
     </message>
@@ -76880,7 +76893,12 @@ Data (from %2): %3</translation>
         <translation>hide faces is not running: nothing goes out uncovered</translation>
     </message>
     <message>
-        <location line="+134"/>
+        <location line="+43"/>
+        <source>se cortó la señal limpia que salía a la red: va sin tapar las caras, y «Ocultar rostros» está prendido</source>
+        <translation>the clean feed to the network was stopped: it shows uncovered faces, and “Hide faces” is on</translation>
+    </message>
+    <message>
+        <location line="+100"/>
         <source>el destino no tiene servidor</source>
         <translation>the destination has no server</translation>
     </message>
@@ -76917,7 +76935,8 @@ Data (from %2): %3</translation>
         <translation>replay is off (replay_ajustes with seconds)</translation>
     </message>
     <message>
-        <location line="+166"/>
+        <location line="+154"/>
+        <location line="+18"/>
         <source>sale sin tapar las caras, y esta salida las oculta; se puede grabar en el equipo</source>
         <translation>it would go out with the faces uncovered, and this output hides them; it can be recorded on this computer</translation>
     </message>
@@ -77002,7 +77021,7 @@ Data (from %2): %3</translation>
         <translation>it wasn&apos;t being measured</translation>
     </message>
     <message>
-        <location filename="../src/app/emision/EmisionSalidas.cpp" line="-126"/>
+        <location filename="../src/app/emision/EmisionSalidas.cpp" line="-132"/>
         <source>startSourceRecording sin startup</source>
         <translation>startSourceRecording without startup</translation>
     </message>
@@ -77032,12 +77051,13 @@ Data (from %2): %3</translation>
         <translation>&quot;%1&quot; wasn&apos;t being recorded separately</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+41"/>
+        <location line="+16"/>
         <source>no arrancó la señal limpia: %1</source>
         <translation>the clean feed didn&apos;t start: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/emision/BroadcastEngine.cpp" line="+113"/>
+        <location filename="../src/app/emision/BroadcastEngine.cpp" line="+114"/>
         <source>No se pudo conectar con el servidor</source>
         <translation>Couldn&apos;t connect to the server</translation>
     </message>
@@ -82221,7 +82241,7 @@ Data (from %2): %3</translation>
         <translation>%1 are already being recorded separately (the limit): stop one.</translation>
     </message>
     <message>
-        <location filename="../src/app/emision/EmisionSalidas.cpp" line="-359"/>
+        <location filename="../src/app/emision/EmisionSalidas.cpp" line="-365"/>
         <source>la copia en %1 no arrancó</source>
         <translation>the copy to %1 didn&apos;t start</translation>
     </message>
@@ -86727,7 +86747,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>raises or lowers a layer (DSK) over the program</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpAire.cpp" line="+120"/>
+        <location filename="../src/app/mcp/McpAire.cpp" line="+123"/>
         <source>falta `herramienta`</source>
         <translation>`herramienta` is missing</translation>
     </message>
@@ -107486,22 +107506,22 @@ PROPOSE, DON&apos;T APPLY: show the person what changes and apply only if they c
         <translation>it changes which faces are visible in what is streamed</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Tapa todas las caras en lo que se transmite por una salida (YouTube, Twitch, un destino): para cuando hay chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.</source>
-        <translation>Covers every face in what one output streams (YouTube, Twitch, a destination): for when there are children or people who gave no permission. It is analysed on this computer and recognises nobody. `modo`: &quot;tapar&quot; covers; &quot;listo&quot; does not cover but keeps looking, so switching to &quot;tapar&quot; goes out covered from the first frame, without a cut; &quot;apagado&quot; is off. With no arguments it says how it is going. It is not infallible: it can miss a face that is very far away, in the dark or half hidden. Say so to whoever asks for it.</translation>
+        <location line="+3"/>
+        <source>Tapa todas las caras en lo que se transmite, por todas las salidas a la vez (YouTube, Twitch, la vertical): para cuando hay chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>La grabación queda limpia salvo `grabacion: true` (rige desde la próxima). `ver`: las fuentes que no se tapan, por ejemplo la cámara de quien da la clase; si otra cámara va encima, ahí se tapa. `detalle: 2` también busca caras lejanas y usa unas cuatro veces más procesador. Si el detector falla o no llega a tiempo, tapa el cuadro ENTERO: `ahora.estado` «entero» con el `motivo`. Si ya se transmite sin estar «listo», la transmisión se corta y vuelve tapada en unos segundos. No tapa el programa en la computadora, las pantallas de la sala ni lo que ven los que entraron por el enlace.</source>
-        <translation>The recording stays clean unless `grabacion: true` (from the next one). `ver`: the sources that stay uncovered, for example the camera of whoever teaches; if another camera goes on top, that part is covered. `detalle: 2` also looks for distant faces and uses about four times more processor. If the detector fails or is too slow, the WHOLE frame is covered: `ahora.estado` &quot;entero&quot; with the `motivo`. If it is already streaming without being &quot;listo&quot;, the stream stops and comes back covered in a few seconds. It does not cover the program on the computer, the screens in the room or what people who join by link see.</translation>
+        <source>La grabación queda limpia salvo `grabacion: true` (rige desde la próxima). `ver`: las fuentes que no se tapan, por ejemplo la cámara de quien da la clase; si otra cámara va encima, ahí se tapa. `detalle: 2` también busca caras lejanas y usa unas cuatro veces más procesador. Si el detector falla o no llega a tiempo, tapa el cuadro ENTERO: `ahora.estado` «entero» con el `motivo`. Si ya se transmite sin estar «listo», la transmisión se corta y vuelve tapada en unos segundos. Vale para todas las salidas, también las que se creen después; `salida` solo elige de cuál se informa `ahora`, y `salidas` trae las demás. Mientras tapa no sale lo que no se puede tapar: la señal limpia a la red ni subir una grabación sin tapar. No tapa el programa en la computadora, las pantallas de la sala ni lo que ven los que entraron por el enlace.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>#RRGGBB</source>
         <translation type="unfinished">#RRGGBB</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+35"/>
         <source>La salida que maneja la interfaz</source>
         <translation>The output the UI controls</translation>
     </message>
@@ -123836,7 +123856,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+132"/>
         <location line="+125"/>
         <location line="+106"/>
-        <location filename="../src/app/emision/SalidasConfig.cpp" line="+169"/>
+        <location filename="../src/app/emision/SalidasConfig.cpp" line="+205"/>
         <location line="+9"/>
         <source>no hay una salida «%1»</source>
         <translation>there&apos;s no output “%1”</translation>
@@ -123929,7 +123949,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>output “%1” didn&apos;t start: %2</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+57"/>
         <source>no se pudo guardar Config/salidas.json</source>
         <translation>couldn&apos;t save Config/salidas.json</translation>
     </message>
@@ -123959,7 +123979,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>recording of output “%1”: stopping (requested)</translation>
     </message>
     <message>
-        <location filename="../src/app/emision/SalidasConfig.cpp" line="-138"/>
+        <location filename="../src/app/emision/SalidasConfig.cpp" line="-174"/>
         <source>falta el id de la salida</source>
         <translation>the output id is missing</translation>
     </message>
@@ -123974,7 +123994,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>the output id uses letters, numbers, “-” and “_”</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+108"/>
         <source>`cuidado` va como objeto</source>
         <translation>`cuidado` must be an object</translation>
     </message>
@@ -124014,13 +124034,13 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>there are already %1 outputs, which is the limit (it&apos;s changed in Config/salidas.json)</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>la salida por omisión no se puede borrar</source>
         <translation>the default output can&apos;t be deleted</translation>
     </message>
     <message>
-        <location line="-38"/>
-        <location line="+52"/>
+        <location line="-39"/>
+        <location line="+53"/>
         <source>`color`: #RRGGBB</source>
         <translation>`color`: #RRGGBB</translation>
     </message>

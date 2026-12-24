@@ -500,7 +500,7 @@
 <context>
     <name>Conferencias</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+195"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+205"/>
         <source>Separando %n video(s). Se ven en «Terminar».</source>
         <translation>
             <numerusform>Separando %n video. Se ven en «Terminar».</numerusform>
@@ -1718,7 +1718,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>Rostros</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+24"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Rostros.qml" line="+27"/>
         <source>Tapando %n cara.</source>
         <translation>
             <numerusform>Tapando %n cara.</numerusform>

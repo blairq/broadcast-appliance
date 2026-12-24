@@ -15,7 +15,6 @@
 #include "agent/SubtitulosCC.hpp"
 #include "agent/Traductor.hpp"
 #include "agent/Voz.hpp"
-#include "agent/SubtitulosCC.hpp"
 #include "arranque/RuntimeMotor.hpp"
 #include "arranque/Configuraciones.hpp"
 #include "arranque/EnergiaAire.hpp"
@@ -121,7 +120,6 @@
 #include "ui/VivosViewModel.hpp"
 #include "ui/SettingsModel.hpp"
 #include "ui/TemaEventoViewModel.hpp"
-#include "ui/VivosViewModel.hpp"
 #include "i18n/I18nTexto.hpp"
 #if BA_CON_TOTEMS
 #include "ui/TotemsViewModel.hpp"
