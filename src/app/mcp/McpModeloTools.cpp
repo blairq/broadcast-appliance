@@ -529,6 +529,11 @@ void McpService::registerModeloTools() {
         t.examples = {
             R"({"fuente": "Micrófono", "modo": "continuo", "nombre": "Orador", "archivo": true})",
             R"({"fuente": "Micrófono", "modo": "continuo", "nombre": "Orador", "rotulo": "Subtítulos"})"};
+        // Guardar lo que dice la gente es como grabarla: el asistente solo no lo prende.
+        t.unaPersona = [](const json& a) -> const char* {
+            return a.value("archivo", false) == true ? QT_TRANSLATE_NOOP("mcp", "guarda en un archivo lo que dicen las personas")
+                                                     : nullptr;
+        };
         InterfazMcp* vmp = &vm_;
         t.run = [voz, vmp](const json& a, Done done) {
 #if defined(BA_HAVE_CLAP)

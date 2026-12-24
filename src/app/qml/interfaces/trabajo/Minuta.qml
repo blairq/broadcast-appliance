@@ -1,5 +1,6 @@
 // La minuta, ya escrita con lo que se anotó: se copia, se guarda o se manda. Cada persona puede recibir solo
-// lo suyo. Avisa antes de mandarla si a una tarea le falta quién o para cuándo.
+// lo suyo. Avisa antes de mandarla si a una tarea le falta quién o para cuándo. Lo marcado «Solo para nosotros» no va
+// en la minuta: se lee aparte, acá.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -11,6 +12,7 @@ Bloque {
     DatosReunion { id: datos }
     readonly property bool hay: datos.decisiones.length + datos.tareas.length + datos.abiertos.length + datos.notas.length > 0
     readonly property string minuta: datos.privado.minuta || ""
+    readonly property string reservado: datos.privado.reservado || ""
     readonly property string asunto: minuta.split("\n")[0]
     readonly property var personas: datos.privado.porPersona || []
     readonly property var presentes: Array.from(datos.privado.presentes || [])
@@ -121,6 +123,22 @@ Bloque {
             font { family: Theme.font; pixelSize: 15 }
         }
     }
+    Rectangle {
+        visible: raiz.hay && raiz.reservado !== ""
+        Layout.fillWidth: true
+        implicitHeight: aparte.implicitHeight + 28
+        radius: Theme.redondeo(12)
+        color: Theme.panel; border { width: 1; color: Theme.warn }
+        TextEdit {
+            id: aparte
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+            readOnly: true; selectByMouse: true
+            wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText
+            text: raiz.reservado
+            color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.sobre(Theme.accent)
+            font { family: Theme.font; pixelSize: 14 }
+        }
+    }
     Flow {
         visible: raiz.hay
         Layout.fillWidth: true
@@ -168,8 +186,14 @@ Bloque {
     Text {
         visible: raiz.anteriores.length > 0
         Layout.fillWidth: true; Layout.topMargin: 10
-        text: qsTr("Reuniones anteriores")
+        text: raiz.anteriores.length > 1 ? qsTr("Reuniones anteriores (%1)").arg(raiz.anteriores.length) : qsTr("Reuniones anteriores")
         color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 18; weight: Font.Bold }
+    }
+    Text {
+        visible: raiz.anteriores.length >= (datos.privado.guardadas || 60)
+        Layout.fillWidth: true; wrapMode: Text.WordWrap
+        text: qsTr("Se guardan las últimas %1: al cerrar la próxima, la más vieja se borra. Su archivo queda en la carpeta de la reunión.").arg(datos.privado.guardadas || 60)
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
     }
     Repeater {
         model: raiz.anteriores
@@ -193,7 +217,7 @@ Bloque {
                 Layout.fillWidth: true; Layout.leftMargin: 12
                 readOnly: true; selectByMouse: true
                 wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText
-                text: vieja.modelData.minuta || ""
+                text: [vieja.modelData.minuta || "", vieja.modelData.reservado || ""].filter(x => x !== "").join("\n\n")
                 color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.sobre(Theme.accent); font { family: Theme.font; pixelSize: 14 }
             }
         }
@@ -201,28 +225,62 @@ Bloque {
 
     // --- La próxima --------------------------------------------------------------------------------------
     Rectangle { visible: proxima.visible; Layout.fillWidth: true; Layout.topMargin: 10; implicitHeight: 1; color: Theme.glassBorder }
-    RowLayout {
+    readonly property var guionVm: Studio.evento.guionVm
+    /// La próxima con su día y su hora, o sin ninguno: nunca con los de esta, que ya pasaron.
+    function prepararProxima() {
+        const f = diaProxima.text.trim() === "" ? "" : datos.leerDia(diaProxima.text)
+        if (f === "" && diaProxima.text.trim() !== "") { Studio.notify(datos.fechaMal, "error"); diaProxima.forceActiveFocus(); return }
+        const m = /^\s*(\d{1,2})(?:[:.](\d{2}))?\s*$/.exec(horaProxima.text)
+        if (horaProxima.text.trim() !== "" && (!m || +m[1] > 23 || +(m[2] || 0) > 59)) { Studio.notify(qsTr("Esa hora no se entiende. Escribila así: 10:30."), "error"); horaProxima.forceActiveFocus(); return }
+        const h = m ? m[1].padStart(2, "0") + ":" + (m[2] || "00") : ""
+        ApplicationWindow.window.confirm({
+            title: qsTr("¿Cerrar esta reunión y preparar la próxima?"),
+            text: [qsTr("Se guarda la minuta de esta y la hoja queda lista para la que viene."),
+                   datos.temas.some(t => t.estado === "actual") ? qsTr("El tema que quedó a medias pasa a la próxima.") : "",
+                   f !== "" ? qsTr("La próxima es el %1.").arg(datos.diaEntero(f) + (h !== "" ? ", " + h : ""))
+                            : qsTr("La próxima queda sin día: cargalo en «Invitar» antes de mandar la invitación.")].filter(x => x !== "").join("\n\n"),
+            accept: qsTr("Preparar la próxima"), reject: qsTr("Todavía no"),
+            action: function() {
+                // Sin la minuta guardada no se empieza de nuevo: es lo único que queda de esta reunión.
+                if (raiz.hay && !Studio.oficio.guardarArchivo("minuta")) { Studio.notify(qsTr("No se pudo guardar la minuta. Copiala antes de seguir."), "error"); return }
+                if (!datos.hacer("nueva")) return
+                raiz.guionVm.setFecha(f); raiz.guionVm.setInicio(h); raiz.guionVm.guardar()
+                diaProxima.clear(); horaProxima.clear()
+                const sala = ApplicationWindow.window.laSala
+                if (sala) sala.dejarDeGuardarTexto()
+            }
+        })
+    }
+    ColumnLayout {
         id: proxima
         visible: raiz.hay || datos.temas.some(t => t.estado !== "pendiente")
         Layout.fillWidth: true
-        spacing: 12
+        spacing: 8
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
-            text: qsTr("La próxima arranca con las tareas sin hacer. Lo que quedó sin resolver vuelve como tema.")
+            text: qsTr("La próxima arranca con las tareas sin hacer y el tema que quedó a medias. Lo que quedó sin resolver vuelve como tema.")
             color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
         }
-        GlassButton {
-            text: qsTr("Preparar la próxima")
-            onClicked: ApplicationWindow.window.confirm({
-                title: qsTr("¿Cerrar esta reunión y preparar la próxima?"),
-                text: qsTr("Se guarda la minuta de esta y la hoja queda lista para la que viene."),
-                accept: qsTr("Preparar la próxima"), reject: qsTr("Todavía no"),
-                action: function() {
-                    // Sin la minuta guardada no se empieza de nuevo: es lo único que queda de esta reunión.
-                    if (raiz.hay && !Studio.oficio.guardarArchivo("minuta")) { Studio.notify(qsTr("No se pudo guardar la minuta. Copiala antes de seguir."), "error"); return }
-                    datos.hacer("nueva")
-                }
-            })
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            TextField {
+                id: diaProxima
+                Layout.preferredWidth: 110
+                placeholderText: qsTr("día/mes"); Accessible.name: qsTr("Día de la próxima")
+                color: Theme.text; placeholderTextColor: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+                background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: diaProxima.activeFocus ? 2 : 0; color: Theme.text } }
+            }
+            TextField {
+                id: horaProxima
+                Layout.preferredWidth: 80
+                placeholderText: raiz.guionVm.guion && raiz.guionVm.guion.inicio ? raiz.guionVm.guion.inicio : "10:00"; Accessible.name: qsTr("Hora de la próxima")
+                color: Theme.text; placeholderTextColor: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+                background: Rectangle { color: Theme.field; radius: Theme.redondeo(10); border { width: horaProxima.activeFocus ? 2 : 0; color: Theme.text } }
+                onAccepted: raiz.prepararProxima()
+            }
+            Item { Layout.fillWidth: true }
+            GlassButton { objectName: "minuta:proxima"; text: qsTr("Preparar la próxima"); onClicked: raiz.prepararProxima() }
         }
     }
     Item { Layout.fillHeight: true }

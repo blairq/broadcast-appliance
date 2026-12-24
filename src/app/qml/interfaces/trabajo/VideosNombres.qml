@@ -137,22 +137,31 @@ Bloque {
                     Layout.alignment: Qt.AlignRight
                     Layout.maximumWidth: una.width * 0.55; elide: Text.ElideRight; textFormat: Text.PlainText
                     text: una.modelData.archivo === undefined ? qsTr("No se grabó")
+                          : una.modelData.imagen === "no" && una.modelData.quedo ? qsTr("Sin permiso de imagen, y ya tiene carpeta")
                           : una.modelData.imagen === "no" ? qsTr("Sin permiso de imagen: no se separa")
                           : una.h ? [una.h.video ? qsTr("Video listo") : qsTr("Sin video"), una.h.fotos > 0 ? qsTr("%n foto", "", una.h.fotos) : qsTr("sin fotos")].join(", ")
                           : qsTr("De %1 a %2").arg(Theme.mmss(una.modelData.desde)).arg(Theme.mmss(una.modelData.hasta))
-                    color: una.modelData.archivo === undefined || (una.h && !raiz.bien(una.modelData)) ? Theme.live : una.h ? Theme.ok : Theme.textDim
+                    color: una.modelData.archivo === undefined || una.modelData.quedo && una.modelData.imagen === "no" || (una.h && !raiz.bien(una.modelData)) ? Theme.live : una.h ? Theme.ok : Theme.textDim
                     font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
                 }
                 Text {
                     Layout.alignment: Qt.AlignRight
                     Layout.maximumWidth: una.width * 0.55; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignRight
                     visible: text !== ""
-                    text: una.h && una.h.problema ? raiz.porQue(una.h.problema)
+                    text: una.modelData.quedo && una.modelData.imagen === "no" ? qsTr("Se separó antes de que retiraran el permiso: borrá su video y sus fotos")
+                          : una.h && una.h.problema ? raiz.porQue(una.h.problema)
                           : una.modelData.vecino && una.modelData.imagen !== "no" ? qsTr("Miralo antes de mandarlo: pasó al lado de alguien sin permiso") : ""
                     color: Theme.text; font { family: Theme.font; pixelSize: 13 }
                 }
             }
-            GlassButton { visible: !!una.h && !!una.h.video; compact: true; letra: 13; text: qsTr("Abrir"); onClicked: raiz.abrir(raiz.carpetaDe(una.h.video)) }
+            GlassButton { visible: !!una.h && !!una.h.video && una.modelData.imagen !== "no"; compact: true; letra: 13; text: qsTr("Abrir"); onClicked: raiz.abrir(raiz.carpetaDe(una.h.video)) }
+            // Retiró el permiso con la carpeta ya hecha: se ofrece borrarla, con su nombre a la vista.
+            GlassButton { visible: una.modelData.quedo === true && una.modelData.imagen === "no"; compact: true; letra: 13; active: true; activeColor: Theme.live
+                          text: qsTr("Borrar su carpeta"); enabled: !raiz.sacando && !raiz.grabando
+                          onClicked: ApplicationWindow.window.confirm({ title: qsTr("¿Borrar la carpeta de %1?").arg(una.modelData.nombre),
+                                                                        text: qsTr("Se borran su video y sus fotos de esta computadora. Lo que ya se mandó a la familia no vuelve."),
+                                                                        accept: qsTr("Borrar"), reject: qsTr("Cancelar"),
+                                                                        action: () => { raiz.error = ""; if (!plugin.pedir("borrar", { ids: [una.modelData.id], carpeta: qsTr("Egresados"), mirar: qsTr("Para mirar") })) raiz.error = qsTr("En esta computadora está apagado el módulo de plugins.") } }) }
         }
     }
     Item { visible: lista.count === 0; Layout.fillHeight: true }

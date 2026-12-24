@@ -356,6 +356,8 @@ void SalaViewModel::avisarA(EnlacesViewModel& e) {
     connect(direcciones_.get(), &sala::Direcciones::cambio, &e, &EnlacesViewModel::refrescar);
     connect(&p_.conferencia, &ConferenceViewModel::roomChanged, &e, avisar);
     connect(accesoRemoto_.get(), &AccesoRemoto::estadoChanged, &e, avisar);
+    // Con una clave más o una menos, la dirección pasa a ser fija o deja de serlo.
+    connect(accesoRemoto_.get(), &AccesoRemoto::credencialesChanged, &e, avisar);
 }
 
 void SalaViewModel::publicarParticipantes(control::BusEventos& bus) const {

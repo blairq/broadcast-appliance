@@ -366,6 +366,8 @@ void teles() {
     CHECK(estado(a(23, 9, 0))["estado"] == "falta", "nunca se puso");
     ven({{{"que", "Mostrador · " + t + " · prueba"}, {"ip", "10.0.0.2"}}}, a(23, 9, 0), ayer);
     CHECK(estado(a(23, 9, 0))["estado"] == "falta", "mirarla en la computadora no cuenta");
+    ven({{{"que", "Mostrador · " + t + " · ok"}, {"ip", "10.0.0.66"}, {"conocida", false}}}, a(23, 9, 0), ayer);
+    CHECK(estado(a(23, 9, 0))["estado"] == "falta", "una que no dijo la clave del evento no se hace pasar por la tele");
     ven(una, a(23, 9, 1), ayer);
     CHECK(estado(a(23, 9, 1))["estado"] == "anda" && estado(a(23, 9, 1))["desde"][0] == "10.0.0.8" && estado(a(23, 9, 1))["sonido"] == "ok", "anda, y desde dónde");
     ven({{{"que", "Mostrador · " + t + " · sin voz, suelta"}, {"ip", "10.0.0.8"}}}, a(23, 9, 2), ayer);

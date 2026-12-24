@@ -208,10 +208,17 @@ class AsambleaViewModel : public QObject {
     /// otras, o lo retira. "" o por qué no.
     std::string publicarDecisiones(bool si);
     Q_INVOKABLE bool publicarDecisionesUi(bool si);
+    /// Las sesiones que se guardaron al preparar otra: [{abrio, fecha, nombre, conActa}], la más nueva primero.
+    Q_INVOKABLE QVariantList sesionesGuardadas() const;
+    /// Escribe en la carpeta del evento el acta de la sesión guardada que abrió a `abrio` (con su huella),
+    /// como estaba al preparar la siguiente. Devuelve el archivo, o "" (y avisa por qué no).
+    Q_INVOKABLE QString rehacerActa(qint64 abrio);
     /// Deja en la página del evento abierto lo decidido en las sesiones anteriores (decisiones.json).
     void escribirDecisiones();
     /// El acta de la sesión (Markdown): asistencia, desarrollo, puntos, votaciones y uso de la palabra.
     std::string acta() const;
+    /// Todo lo que la sesión suma al acta: el acta de la sesión, la banca virtual y la transcripción.
+    QString anexoDelActa() const;
     /// Una vez por segundo (StudioViewModel::alSegundo): el tiempo del que tiene la palabra.
     void tic();
 
@@ -263,7 +270,9 @@ class AsambleaViewModel : public QObject {
     std::unique_ptr<asamblea::Decisiones> decisiones_;
     /// Los documentos siguen a su tema cuando cambia el orden del día (están atados por número).
     void seguirDocumentos();
-    std::vector<std::string> temas_; ///< los títulos de la última vez, por número
+    /// Los temas del orden del día: [{n, titulo, expediente}].
+    nlohmann::json temasDelDia() const;
+    nlohmann::json temas_; ///< los temas de la última vez, para que los documentos sigan a su tema
     std::string decisionesEscritas_; ///< carpeta y contenido de lo último escrito
     std::map<std::string, std::int64_t> votosVistos_; ///< de los celulares: el último voto ya sumado
     std::vector<std::string> frenadas_, frenadasAparte_; ///< lo que se grababa al pasar a reservada

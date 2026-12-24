@@ -144,10 +144,10 @@ int main() {
           "se salta a cualquier estrofa");
     CHECK(va("ponerCanto",
              {{"id", d["biblioteca"][0]["id"]}, {"letra", "E1 corregida\n\nE2 corregida\n\nE3"}}) &&
-              enPantalla() == "E3",
-          "una corrección llega a la pantalla");
+              enPantalla() == "E2 corregida",
+          "una corrección llega a la pantalla, en la misma estrofa aunque las partes se corran");
     va("ponerCanto", {{"id", d["biblioteca"][0]["id"]}, {"letra", "Sola"}});
-    CHECK(enPantalla().empty(), "si esa estrofa ya no existe, la imagen queda limpia");
+    CHECK(enPantalla() == "Sola", "si esa estrofa ya no existe, queda en la más cercana del mismo canto");
     CHECK(va("mover", {{"id", d["orden"][3]["id"]}, {"antes", d["orden"][0]["id"]}}) &&
               d["orden"][0]["titulo"] == "Salida",
           "se cambia el orden");
@@ -464,6 +464,284 @@ int main() {
     traer(reservado, json::array({{{"nombre", "Dos"}, {"texto", "Otro verso"}}}), "/c", true, true);
     CHECK(reservado["biblioteca"].back()["soloSala"] == true,
           "los que se traen pueden entrar solo para la sala");
+
+    // ================= Lo que encontró la revisión adversarial =================
+    const auto hay = [](json& x, const char* accion, const json& a = json::object(), const char* sello = "") {
+        const std::string e = aplicar(x, accion, a, sello);
+        if (!e.empty()) std::printf("   (%s: %s)\n", accion, e.c_str());
+        return e.empty();
+    };
+    const auto enCasas = [](const json& x) {
+        const json v = vista(x);
+        for (const json& e : v["efectos"])
+            if (e["grafico"] == "letra")
+                return e["que"] == "grafico" ? e["valores"]["estrofa"].get<std::string>() : "";
+        return std::string("?");
+    };
+    const auto idDe = [](const json& x, const char* titulo) {
+        for (const json& i : x["orden"])
+            if (i["titulo"] == titulo) return i["id"].get<std::string>();
+        return std::string();
+    };
+    const auto guardado = [](const json& x, const char* titulo) {
+        for (const json& c : x["biblioteca"])
+            if (c["titulo"] == titulo) return c["id"].get<std::string>();
+        return std::string();
+    };
+
+    // 3. Quitar la parte en la que se está parado no manda el botón grande al principio.
+    json q = vacio();
+    hay(q, "ponerCanto", {{"titulo", "Canto 1"}, {"letra", "uno a\n\nuno b"}, {"agregar", true}});
+    hay(q, "agregar", {{"tipo", "lectura"}, {"titulo", "Lectura 1"}});
+    hay(q, "ponerCanto", {{"titulo", "Canto 2"}, {"letra", "dos a"}, {"agregar", true}});
+    hay(q, "ponerCanto", {{"titulo", "Canto 3"}, {"letra", "tres"}, {"agregar", true}});
+    hay(q, "siguiente"), hay(q, "siguiente"), hay(q, "siguiente");
+    hay(q, "quitar", {{"id", idDe(q, "Lectura 1")}});
+    CHECK(vista(q)["viene"]["titulo"] == "Canto 2" && enCasas(q).empty(),
+          "quitar lo que sigue pasa el lugar a la que seguía, sin mostrarla");
+    hay(q, "siguiente");
+    CHECK(enCasas(q) == "dos a", "y el botón grande muestra esa, no el primer canto");
+    hay(q, "agregar", {{"tipo", "momento"}, {"titulo", "Saludo"}, {"antes", idDe(q, "Canto 3")}});
+    hay(q, "siguiente"), hay(q, "siguiente");
+    CHECK(vista(q)["actual"]["item"] == idDe(q, "Saludo"), "(un momento en curso)");
+    hay(q, "quitar", {{"id", idDe(q, "Saludo")}});
+    CHECK(vista(q)["viene"]["titulo"] == "Canto 3" && enCasas(q).empty(),
+          "quitar el momento en curso pasa a lo que sigue");
+    hay(q, "siguiente"), hay(q, "siguiente");
+    hay(q, "agregar", {{"tipo", "momento"}, {"titulo", "Despedida"}});
+    hay(q, "siguiente");
+    hay(q, "quitar", {{"id", idDe(q, "Despedida")}});
+    CHECK(vista(q)["viene"]["que"] == "fin", "quitar el último en curso deja el orden terminado");
+
+    // 5. «Que siga este»: entre dos cantos entra antes del que seguía; con uno en curso, después.
+    json s5 = vacio();
+    for (const char* t : {"Canto 1", "Canto 2", "Canto 3"})
+        hay(s5, "ponerCanto",
+            {{"titulo", t}, {"letra", std::string(t) + " a\n\n" + t + " b"}, {"agregar", true}});
+    hay(s5, "ponerCanto", {{"titulo", "Imprevisto"}, {"letra", "impro"}});
+    hay(s5, "siguiente"), hay(s5, "siguiente"), hay(s5, "siguiente");
+    hay(s5, "agregar", {{"canto", guardado(s5, "Imprevisto")}, {"aContinuacion", true}});
+    CHECK(vista(s5)["viene"]["titulo"] == "Imprevisto",
+          "con la pantalla limpia, el botón dice «Sigue: Imprevisto»");
+    hay(s5, "siguiente");
+    CHECK(enCasas(s5) == "impro", "y lo muestra");
+    hay(s5, "siguiente"), hay(s5, "siguiente");
+    CHECK(enCasas(s5) == "Canto 2 a", "después sigue el que venía");
+    hay(s5, "agregar", {{"canto", guardado(s5, "Imprevisto")}, {"aContinuacion", true}});
+    hay(s5, "siguiente");
+    CHECK(enCasas(s5) == "Canto 2 b", "con un canto en curso, se termina ese");
+    hay(s5, "siguiente"), hay(s5, "siguiente");
+    CHECK(enCasas(s5) == "impro", "y el imprevisto va después");
+
+    // 4. Lo que no se transmite no dice su nombre en la página, y al repetir queda para revisar.
+    json s4 = vacio();
+    hay(s4, "agregar", {{"tipo", "momento"}, {"titulo", "Bautismo de Juana Pérez"}, {"noSale", true}});
+    hay(s4, "agregar", {{"tipo", "lectura"}, {"titulo", "Lectura"}, {"cita", "Jn 1"}, {"noSale", true}});
+    CHECK(publico(s4).dump().find("Juana") == std::string::npos &&
+              publico(s4).dump().find("Jn 1") == std::string::npos,
+          "antes de empezar, ni el título ni la cita");
+    hay(s4, "siguiente");
+    CHECK(publico(s4)["actual"]["item"] == idDe(s4, "Bautismo de Juana Pérez") &&
+              publico(s4).dump().find("Juana") == std::string::npos,
+          "tampoco en «Ahora»");
+    hay(s4, "estrenar");
+    CHECK(vista(s4)["avisos"]["deAntes"].size() == 2,
+          "al repetir, los momentos quedan para revisar como las lecturas");
+
+    // 9. Lo que una persona destapó no se vuelve a tapar en la parte siguiente; volver a entrar, sí.
+    json s9 = vacio();
+    hay(s9, "agregar",
+        {{"tipo", "lectura"}, {"titulo", "Privada"}, {"texto", "uno.\ndos.\ntres."}, {"noSale", true}});
+    hay(s9, "ponerCanto", {{"titulo", "Después"}, {"letra", "d"}, {"agregar", true}});
+    hay(s9, "siguiente");
+    CHECK(s9["tapado"] == true, "al llegar se tapa");
+    hay(s9, "tapar", {{"si", false}});
+    hay(s9, "siguiente");
+    CHECK(s9["tapado"] == false, "destapado, la parte siguiente sigue destapada");
+    hay(s9, "anterior"), hay(s9, "repetir");
+    CHECK(s9["tapado"] == false, "también con «anterior» y «repetir»");
+    hay(s9, "mostrar", {{"item", idDe(s9, "Después")}});
+    hay(s9, "mostrar", {{"item", idDe(s9, "Privada")}});
+    CHECK(s9["tapado"] == true, "volver a entrar desde otra parte tapa de nuevo");
+
+    // 10. Con la pantalla limpia entre dos cantos, «anterior» vuelve a la última estrofa del que terminó.
+    json s10 = vacio();
+    hay(s10, "ponerCanto", {{"titulo", "Uno"}, {"letra", "uno a\n\nuno b"}, {"agregar", true}});
+    hay(s10, "ponerCanto", {{"titulo", "Dos"}, {"letra", "dos a"}, {"agregar", true}});
+    hay(s10, "siguiente"), hay(s10, "siguiente"), hay(s10, "siguiente");
+    CHECK(enCasas(s10).empty() && vista(s10)["atras"] == true, "limpia, y el botón «Anterior» está");
+    CHECK(hay(s10, "anterior") && enCasas(s10) == "uno b",
+          "«anterior» muestra la última estrofa del que terminó");
+    hay(s10, "siguiente"), hay(s10, "siguiente");
+    CHECK(enCasas(s10) == "dos a", "y el botón grande sigue como antes");
+
+    // 8. Corregir la letra en vivo conserva la estrofa por su texto.
+    json s8 = vacio();
+    hay(s8, "ponerCanto", {{"titulo", "C"}, {"letra", "a1\n\nb1\n\nc1\n\nd1"}, {"agregar", true}});
+    hay(s8, "ponerCanto", {{"titulo", "Z"}, {"letra", "zeta"}, {"agregar", true}});
+    hay(s8, "siguiente"), hay(s8, "siguiente"), hay(s8, "siguiente");
+    hay(s8, "ponerCanto", {{"id", guardado(s8, "C")}, {"letra", "intro\n\na1\n\nb1\n\nc1\n\nd1"}});
+    CHECK(enCasas(s8) == "c1", "sumar una estrofa al principio no cambia la que se ve");
+    hay(s8, "ponerCanto", {{"id", guardado(s8, "C")}, {"letra", "a1 b1\n\nc1 d1"}});
+    CHECK(enCasas(s8) == "c1 d1", "juntar dos deja la que la contiene");
+    hay(s8, "siguiente");
+    CHECK(enCasas(s8).empty() && vista(s8)["viene"]["titulo"] == "Z",
+          "y el canto termina, sin saltear al siguiente");
+
+    // 2. Un proyecto armado en otra computadora: autor, registro y letra de su canto, no de otro.
+    json a = vacio();
+    hay(a, "ponerCanto",
+        {{"titulo", "Santo"},
+         {"letra", "santo santo\n\nsanto dos"},
+         {"autor", "Autora A"},
+         {"agregar", true}},
+        "maquinaA");
+    json bb = vacio();
+    hay(bb, "ponerCanto",
+        {{"titulo", "Otro de acá"}, {"letra", "letra de otro\n\nsegunda"}, {"autor", "Autor B"}}, "maquinaB");
+    CHECK(a["biblioteca"][0]["id"] != bb["biblioteca"][0]["id"], "los ids no se repiten entre computadoras");
+    json deAntes = a;
+    deAntes["orden"][0]["canto"] =
+        bb["biblioteca"][0]["id"]; // un proyecto de antes, con el número que chocaba
+    for (const char* k : {"autor", "licencia", "letra"})
+        deAntes["orden"][0].erase(k);
+    deAntes["biblioteca"] = bb["biblioteca"];
+    hay(deAntes, "sala", {{"credito", true}});
+    hay(deAntes, "siguiente");
+    std::string credito;
+    const json vdeAntes = vista(deAntes);
+    for (const json& e : vdeAntes["efectos"])
+        if (e["grafico"] == "letra-sala") credito = e["valores"]["credito"];
+    CHECK(credito == "Santo", "un proyecto viejo no toma el autor del otro canto");
+    json otra = a;
+    otra["biblioteca"] = bb["biblioteca"];
+    hay(otra, "sala", {{"credito", true}});
+    hay(otra, "siguiente");
+    const json votra = vista(otra);
+    for (const json& e : votra["efectos"])
+        if (e["grafico"] == "letra-sala") credito = e["valores"]["credito"];
+    CHECK(credito == "Santo · Autora A", "uno nuevo lleva su autor");
+    anotarCantado(otra, "2026-12-27", "maquinaB2");
+    const std::string informe = loQueSeCanto(otra);
+    CHECK(informe.find("\"Santo\";\"Autora A\"") != std::string::npos &&
+              informe.find("Otro de") == std::string::npos,
+          "«Lo que se cantó» anota el que se cantó, y queda guardado en esta computadora");
+    hay(otra, "ponerCanto", {{"id", guardado(otra, "Otro de acá")}, {"autor", "Autor B corregido"}});
+    CHECK(otra["orden"][0]["titulo"] == "Santo" && enCasas(otra) == "santo santo",
+          "corregir el otro canto no cambia la letra que se ve");
+    json mismo = vacio();
+    hay(mismo, "ponerCanto", {{"titulo", "Borrado"}, {"letra", "x"}}, "t1");
+    const std::string borrado = mismo["biblioteca"][0]["id"];
+    hay(mismo, "quitarCanto", {{"id", borrado}});
+    hay(mismo, "ponerCanto", {{"titulo", "Nuevo"}, {"letra", "y"}}, "t2");
+    CHECK(mismo["biblioteca"][0]["id"] != borrado, "el id de un canto borrado no se vuelve a usar");
+
+    // 6. Las letras como vienen pegadas.
+    const auto textos = [](const json& partes) {
+        std::string t;
+        for (const json& x : partes)
+            t += (t.empty() ? "" : "|") + x["texto"].get<std::string>();
+        return t;
+    };
+    CHECK(textos(partesDeLetra("Estribillo:\nR\n\nE1\n\nEstribillo:\n\nE2", true)) == "R|E1|R|E2",
+          "un «Estribillo:» suelto repite el estribillo ahí, y no le cambia la clase a lo que sigue");
+    CHECK(textos(partesDeLetra("Verso 1\nA\n\nPre-Coro\nB\n\nCoro\nC\n\nVerso 2\nD\n\nCoro\n\nVerso 3\nE",
+                               true)) == "A|B|C|D|C|E",
+          "el pre-estribillo va antes del coro y su rótulo no se proyecta");
+    CHECK(textos(partesDeLetra("Verso 1\nA\n\nCoro\nC\n\nVerso 2\nD\n\nCoro\n\nPuente\nP\n\nCoro", true)) ==
+              "A|C|D|C|P|C",
+          "el coro de después del puente está");
+    CHECK(textos(partesDeLetra("(Coro)\nC\n\nCORO x2\nC2\n\nIntro\nx\n\nVerse 1 (2x)\ny\n\nVerso I\nz",
+                               false)) == "C|C2|x|y|z",
+          "los rótulos comunes, en los dos idiomas, no se proyectan");
+    CHECK(
+        textos(partesDeLetra("Verso 1\nA\n\nPre-coro\nB\n\nCoro\nC\n\nVerso 2\nD", true)) == "A|B|C|D|B|C" ||
+            textos(partesDeLetra("Verso 1\nA\n\nPre-coro\nB\n\nCoro\nC\n\nVerso 2\nD", true)) == "A|B|C|D|C",
+        "un coro escrito una vez va después del pre-estribillo, no antes");
+    CHECK(textos(partesDeLetra("Coro de ángeles\ncanta\n\nFinalmente\nllega", true)) ==
+              "Coro de ángeles\ncanta|Finalmente\nllega",
+          "un verso que empieza como un rótulo es letra");
+    json s6 = vacio();
+    hay(s6, "muestra", {{"letra", "Estribillo:\nR\n\nE1\n\nE2"}});
+    CHECK(s6["muestra"].size() == 5, "la ficha muestra cómo queda antes de guardar");
+    hay(s6, "ponerCanto", {{"titulo", "T"}, {"letra", "x"}});
+    CHECK(!s6.contains("muestra"), "y se cierra al guardar");
+
+    // 7. En mayúsculas, la estrofa se reparte antes de que falte un renglón en las casas.
+    p = partesDeLetra(
+        "SANTO SANTO SANTO SEÑOR DEL UNIVERSO LLENO ESTA\nEL CIELO Y LA TIERRA DE TU GLORIA Y DE TU PODER\n"
+        "HOSANNA EN EL CIELO BENDITO EL QUE VIENE EN NOMBRE",
+        true);
+    CHECK(p.size() >= 2, "tres renglones largos en mayúsculas van en más de una pantalla");
+    CHECK(partesDeLetra(
+              "Santo santo santo Señor del universo lleno está\nel cielo y la tierra de tu gloria y de tu "
+              "poder\nhosanna en el cielo bendito el que viene en nombre",
+              true)
+                  .size() == 1,
+          "en minúsculas siguen entrando en una");
+
+    // 11. OpenLyrics como lo guarda OpenLP: comentarios, dos lenguas, entidades y el orden.
+    const json ol = cantoDeArchivo(
+        "x",
+        "<?xml version='1.0' encoding='UTF-8'?>\n<song xmlns=\"http://openlyrics.info/namespace/2009/song\" "
+        "version=\"0.8\" createdIn=\"OpenLP 2.4.6\"><properties><titles><title>Tu fidelidad</title></titles>"
+        "<authors><author>M W</author><author type=\"words\">T O</author></authors><verseOrder>v1 c1 v2 c1 "
+        "b1 c1"
+        "</verseOrder><ccliNo>123</ccliNo></properties><lyrics>\n<verse name=\"v1\" lang=\"es\">\n  "
+        "<lines>Tu "
+        "fidelidad&#8217;s<br/>es grande</lines>\n</verse>\n<verse name=\"v1\" lang=\"en\"><lines>Great "
+        "is</lines>"
+        "</verse><verse name=\"c1\" lang=\"es\"><lines><comment>con fuerza</comment>Coro uno<br/>\n   "
+        "sigue</lines>"
+        "</verse><verse name=\"v2\" lang=\"es\"><lines>Dos</lines></verse><verse name=\"b1\" "
+        "lang=\"es\"><lines>Ven, "
+        "Señor</lines></verse></lyrics></song>");
+    const std::string ollet = ol["letra"];
+    CHECK(ollet.find("con fuerza") == std::string::npos && ollet.find("Great") == std::string::npos &&
+              ollet.find("&#") == std::string::npos &&
+              ollet.find("fidelidad\xE2\x80\x99s") != std::string::npos,
+          "sin comentarios, en una lengua y sin entidades");
+    CHECK(textos(partesDeLetra(ollet, ol.value("estribilloSiempre", true))) ==
+              "Tu fidelidad\xE2\x80\x99s\nes grande|Coro uno\nsigue|Dos|Coro uno\nsigue|Ven, Señor|Coro "
+              "uno\nsigue",
+          "y en el orden del archivo");
+    CHECK(ol["autor"] == "M W, T O" && ol["licencia"] == "CCLI 123", "con sus autores y su número de CCLI");
+
+    // 12. «Lo que se cantó» cuenta lo que se muestra; un ensayo, no.
+    const ba::app::oficio::Oficio of = ba::app::oficio::cancionero();
+    ba::app::oficio::Momento ahora;
+    ahora.ahoraMs = 1'766'000'000'000LL, ahora.dia = "2026-12-27";
+    ba::app::oficio::Mesa mesa(of);
+    const auto hacerEn = [&mesa, &ahora](const char* accion, const json& a = json::object()) {
+        ahora.ahoraMs += 3000;
+        return mesa.hacer(accion, a, ahora);
+    };
+    hacerEn("ponerCanto", {{"titulo", "Solo en la pared"}, {"letra", "a1"}, {"agregar", true}});
+    hacerEn("ponerCanto", {{"titulo", "Ensayado"}, {"letra", "e1"}, {"agregar", true}});
+    hacerEn("siguiente");
+    CHECK(loQueSeCanto(mesa.datos()).find("Solo en la pared") != std::string::npos,
+          "un canto mostrado sin transmitir ni grabar cuenta");
+    hacerEn("ensayo", {{"si", true}});
+    hacerEn("siguiente"), hacerEn("siguiente");
+    CHECK(loQueSeCanto(mesa.datos()).find("Ensayado") == std::string::npos, "en un ensayo no cuenta");
+
+    // 16. El asistente puede tapar pero no destapar.
+    ba::app::oficio::Momento afuera = ahora;
+    afuera.deAfuera = true;
+    afuera.ahoraMs += 10000;
+    CHECK(mesa.hacer("tapar", {{"si", true}}, afuera).empty(), "desde afuera se puede tapar");
+    afuera.ahoraMs += 3000;
+    CHECK(!mesa.hacer("tapar", {{"si", false}}, afuera).empty() && mesa.datos()["tapado"] == true,
+          "pero no destapar");
+
+    // 17 y 18. Lo elegido para hoy manda sobre lo guardado.
+    json s18 = vacio();
+    hay(s18, "ponerCanto", {{"titulo", "C"}, {"letra", "a1\n\nb1"}, {"agregar", true}});
+    hay(s18, "cambiar", {{"id", s18["orden"][0]["id"]}, {"soloSala", true}, {"noSale", true}});
+    hay(s18, "ponerCanto", {{"id", guardado(s18, "C")}, {"autor", "x"}});
+    CHECK(s18["orden"][0]["soloSala"] == true && s18["orden"][0]["noSale"] == true &&
+              s18["biblioteca"][0]["soloSala"] == false,
+          "«solo en la sala» y «no se transmite» de hoy no se pierden al corregir el canto, ni lo cambian");
 
     v.erase("privado");
     CHECK(v.size() == 2 && v.dump().find("\"n\"") == std::string::npos, "sin lo privado, la letra no sale");

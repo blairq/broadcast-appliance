@@ -60,7 +60,10 @@ class EnlacesViewModel : public QObject {
     ///   conClaveLocal y conClaveRemoto (solo `web`, si la clave le suma una parte a la página),
     ///   aprueba (pide aprobación por aparato), pendientes (cuántos esperan),
     ///   solicitudes [{id, nombre, ip, ms, perfil, detalle}]}].
-    Q_PROPERTY(QVariantList servicios READ servicios NOTIFY cambio)
+    /// Lo del último `cambio`, sin rehacerlo: QML relee la propiedad entera por cada elemento que
+    /// recorre, y armarla consulta las claves guardadas en el disco. En Windows, con la página del
+    /// evento buscándose en varios bloques, eran miles de consultas y la ventana se trababa 40 s.
+    Q_PROPERTY(QVariantList servicios READ serviciosAvisados NOTIFY cambio)
     /// Hay túnel andando: los enlaces de afuera valen.
     Q_PROPERTY(bool hayTunel READ hayTunel NOTIFY cambio)
     /// Los enlaces de afuera que se dan ahora no duran (cambian al reconectar o se cortan a los 60
@@ -137,7 +140,10 @@ class EnlacesViewModel : public QObject {
 
     explicit EnlacesViewModel(Fuentes f, QObject* parent = nullptr);
 
+    /// Los servicios como están ahora (los arma de nuevo): para el asistente y para comparar.
     QVariantList servicios() const;
+    /// Los del último `cambio`: lo que lee la vista.
+    QVariantList serviciosAvisados() const { return avisados_; }
     bool hayTunel() const;
     bool provisorio() const;
     QString avisoTunel() const;
@@ -167,7 +173,8 @@ class EnlacesViewModel : public QObject {
     void aprobacionesCambio();
 
    private:
-    QVariantMap fila(const ServicioEnlace& s) const;
+    /// `t`: el túnel (Fuentes::tunel), que se pregunta una vez para toda la lista.
+    QVariantMap fila(const ServicioEnlace& s, const QVariantMap& t) const;
     void pedir(const std::string& id, bool remoto);
     /// El enlace con clave de la página del evento, si la página reserva algo.
     void pedirWeb();

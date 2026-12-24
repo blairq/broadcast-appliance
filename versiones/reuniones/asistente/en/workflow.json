@@ -64,7 +64,7 @@
             "anota"
           ],
           "pantalla": "Finish",
-          "que": "If the meeting repeats, close the previous one. Unfinished tasks carry over and anything left open or halfway comes back as a topic. The previous minutes can still be read under “Previous meetings”.",
+          "que": "If the meeting repeats, close the previous one and enter the date and time of the next (or leave them blank and fill them in under “Invite”). Unfinished tasks carry over and anything left open or halfway comes back as a topic. The previous minutes can still be read under “Previous meetings”.",
           "toca": "“Finish” and “Prepare the next one”.",
           "resultado": "Nobody has to look for last week's minutes.",
           "comprueba": "“What we agree” shows the unfinished tasks, and “Topics” what was not settled."
@@ -344,8 +344,8 @@
             "organiza"
           ],
           "pantalla": "Work",
-          "que": "Before moving on, read out what was agreed: what, who and by when. If nobody says “me”, there is no agreement yet.",
-          "toca": "“Task”, “Decision”, “Left open” or “Note”, the name, the date and “Add”.",
+          "que": "Before moving on, read out what was agreed: what, who and by when. If nobody says “me”, there is no agreement yet. What you write down shows on the meeting page; anything that must stay in the room is marked “Only for us”.",
+          "toca": "“Task”, “Decision”, “Left open” or “Note”, the name, the date, “Only for us” if it is confidential, and “Add”.",
           "resultado": "Every task has a person and a date.",
           "comprueba": "No line says “no owner” or “no date”."
         },
@@ -357,8 +357,8 @@
             "remoto"
           ],
           "pantalla": "Meeting",
-          "que": "On each topic, ask the remote people first: they are the ones who cannot interrupt. When someone raises their hand, finish the sentence and give them the floor: they appear in the order they asked. Anyone who cannot talk writes in the chat.",
-          "toca": "Remote people tap the hand on their screen and “asks to speak” appears. When they finish, “Done speaking”. For anyone who wrote, “Reply”.",
+          "que": "On each topic, ask the remote people first: they are the ones who cannot interrupt. When someone raises their hand, finish the sentence and give them the floor: they appear in the order they asked. Anyone who cannot talk writes in the chat. Whoever has the floor fills the “Who is speaking” scene, with their camera and their screen; choose that scene to show it.",
+          "toca": "Remote people tap the hand on their screen and “asks to speak” appears. When it does, “Give it”. Clicking their face under “Remote” gives it too. When they finish, “Done speaking”. For anyone who wrote, “Reply”.",
           "resultado": "Remote people have as much say as the table.",
           "comprueba": "By the end of each topic at least one remote person has spoken."
         },
@@ -396,10 +396,10 @@
             "organiza"
           ],
           "pantalla": "Meeting",
-          "que": "Say goodbye to the client before talking about prices or people, and stop recording.",
-          "toca": "“Say goodbye”, next to their name. To stop recording, the same “Record” button.",
+          "que": "Say goodbye to the client before talking about prices or people, and stop recording. That takes them off the call, not off the meeting page: anything written down meanwhile is marked “Only for us”, so it reaches neither the page, nor the minutes, nor the board.",
+          "toca": "“Say goodbye”, next to their name. To stop recording, the same “Record” button. When writing it down, “Only for us”.",
           "resultado": "Confidential matters stay with the right people.",
-          "comprueba": "Their face is no longer under “Remote”, and the button says “Record” again."
+          "comprueba": "Their face is no longer under “Remote”, the button says “Record” again and what was written down says “Only for us”."
         },
         {
           "id": "llega_tarde",
@@ -626,10 +626,10 @@
             "organiza"
           ],
           "pantalla": "Work",
-          "que": "Say thanks, close the last topic and finish. Recording stops and the minutes open.",
+          "que": "Say thanks, close the last topic and finish. Recording stops, whoever is still connected remotely is said goodbye to, what is said stops being saved as text, and the minutes open.",
           "toca": "“Close the topic” and then “Finish”: it asks first, in case it was a slip.",
           "resultado": "The recording is saved and the minutes are on screen.",
-          "comprueba": "The button says “Record” again."
+          "comprueba": "The button says “Record” again and nobody is left under “Remote”."
         },
         {
           "id": "minuta",

@@ -128,7 +128,8 @@ std::vector<ChatOverlayRenderer::Message> ChatOverlayRenderer::juntar() const {
         Message msg;
         msg.key = "room:" + QString::number(m.value("seq").toInteger());
         msg.source = "room";
-        msg.cuenta = m.value("fromId").toString();
+        msg.entrada = m.value("fromId").toString();
+        msg.cuenta = m.value("fromMarca").toString().isEmpty() ? msg.entrada : QStringLiteral("m:") + m.value("fromMarca").toString();
         msg.author = m.value("fromId").toString() == "host" ? "Produccion" : m.value("fromName").toString();
         msg.text = m.value("text").toString();
         msg.atMs = static_cast<qint64>(m.value("atMs").toDouble());

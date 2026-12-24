@@ -79,10 +79,14 @@ Guiada {
                                   urna.secreta === true && (urna.votaron || 0) < 5 ? qsTr("Es secreta y votaron %1: con menos de cinco se dice qué salió, pero no cuántos votos tuvo cada opción, para que no se sepa quién votó qué.").arg(urna.votaron || 0) : "" ].filter(t => t !== "").join(" "),
                      hace: () => Studio.publico.cerrarVotacion() }
         }
+        // Alguien trae más poderes que el máximo: no se empieza ni se vota hasta resolverlo (el motor lo dice).
+        if (asamblea.bloqueo && (s.que === "constituir" || s.que === "votar"))
+            return { texto: qsTr("Sobran poderes: mirá el aviso"), icono: "", activo: false, hace: () => {} }
         switch (s.que) {
         case "esperar": return { texto: qsTr("Esperando quórum"), icono: "", activo: false, hace: () => {} }
         case "segunda": return { texto: qsTr("Segunda convocatoria"), icono: "→", hace: () => win.hacer("convocatoria", { segunda: true }) }
-        case "constituir": return { texto: qsTr("Empezar la asamblea"), icono: "▶", confirmar: qsTr("Queda asentado en el acta que hay quórum y la hora."), hace: () => win.hacer("constituir") }
+        // Antes de hora u otro día que el convocado: se dice en la confirmación, y queda en el acta.
+        case "constituir": return { texto: qsTr("Empezar la asamblea"), icono: "▶", confirmar: (asamblea.fueraDeHora ? asamblea.fueraDeHora + " " : "") + qsTr("Queda asentado en el acta que hay quórum y la hora."), hace: () => win.hacer("constituir", { confirmar: true }) }
         case "tratar": return { texto: qsTr("Pasar al asunto que sigue"), icono: "→", hace: () => win.hacer("tratar", { id: a.id }) }
         case "tratado": return { texto: qsTr("Terminar el informe"), icono: "✓", hace: () => win.hacer("asunto", { id: a.id, resultado: qsTr("Se informó") }) }
         case "votar": return { texto: qsTr("Abrir la votación"), icono: "▶", activo: ((asamblea.urna || {}).presentes || 0) > 0 && (a.opciones || []).length > 1,

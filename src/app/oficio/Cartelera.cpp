@@ -992,6 +992,9 @@ json teles(json d, const json& args, const Momento& m) {
     std::map<std::string, Vista> ahora;
     for (const json& s : args.value("superficies", json::array())) {
         if (!s.is_object()) continue;
+        // Solo la que dijo la clave del evento (la de su dirección): cualquiera en la red podía
+        // decir «Vidriera · p1 · ok» y una tele apagada figuraba andando (Superficies.hpp).
+        if (s.contains("conocida") && !logico(s, "conocida")) continue;
         const std::string que = texto(s, "que"), corte = " · ";
         const auto b = que.rfind(corte);
         const auto a = b == std::string::npos || b == 0 ? std::string::npos : que.rfind(corte, b - 1);

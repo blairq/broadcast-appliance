@@ -869,5 +869,8 @@
    ]
   }
  ],
- "currentScene": "Espera"
+ "currentScene": "Espera",
+ "guests": {
+  "count": 6
+ }
 }

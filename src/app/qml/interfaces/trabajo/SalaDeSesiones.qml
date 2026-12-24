@@ -403,6 +403,15 @@ Rectangle {
                                                                       accept: modelData.t, reject: qsTr("Volver"), peligro: false, action: () => sala.sesion.proclamarUi(modelData.v) })
                     }
                 }
+                // Votó y se le cortó la conexión: la presidencia decide si su voto cuenta. Va al acta.
+                GlassButton { readonly property var d: sala.v && sala.v.desconectados ? sala.v.desconectados : []
+                              visible: d.length > 0; implicitHeight: 44; active: true; activeColor: Theme.destacado
+                              text: d.length === 1 ? qsTr("Cuenta el voto de %1").arg(d[0].nombre) : qsTr("Cuentan los %1 votos").arg(d.length)
+                              onClicked: sala.sesion.votoDesconectadoUi(d.length === 1 ? d[0].id : "", true) }
+                GlassButton { readonly property var d: sala.v && sala.v.desconectados ? sala.v.desconectados : []
+                              visible: d.length > 0; implicitHeight: 44
+                              text: d.length === 1 ? qsTr("%1 queda ausente").arg(d[0].nombre) : qsTr("Quedan ausentes")
+                              onClicked: sala.sesion.votoDesconectadoUi(d.length === 1 ? d[0].id : "", false) }
                 GlassButton { visible: sala.v && sala.v.listo && !sala.v.empate && !sala.v.hay_quorum; text: qsTr("Proclamar sin quórum…"); onClicked: sala.sinNumero("") }
                 VerTablero {}
                 ComoTablero {}

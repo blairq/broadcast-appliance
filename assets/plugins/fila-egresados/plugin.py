@@ -28,6 +28,7 @@ ARCHIVOS = {"/": ("index.html", "text/html"), "/fila.js": ("fila.js", "text/java
 MARCAS = ("esta", "falta", "no_vino", "llego_ahora", "llego_final")
 FRESCO = 0.8  # segundos que vale lo último que se leyó de la lista, para todos los teléfonos
 MIRANDO = 6  # segundos sin pedir nada: ese teléfono ya no está mirando
+UN_ACTO = 8 * 3600  # una clave guardada vale para volver al mismo acto tras un corte, no para el de otro día
 GUARDADO = plugin.datos / "enlace.json"
 
 plugin.panel([
@@ -40,7 +41,7 @@ plugin.panel([
 ])
 
 _uno = threading.RLock()
-_estado = {"clave": "", "idioma": "es", "abierto": False}
+_estado = {"clave": "", "idioma": "es", "abierto": False, "desde": 0.0}
 _visto: dict[str, float] = {}
 _fallos: dict[str, list[float]] = {}
 _leido = {"cuando": 0.0, "datos": None}
@@ -179,7 +180,8 @@ def abrir(args):
                 return {"error": "no hay un puerto libre"}
             _servidor.daemon_threads = True
             threading.Thread(target=_servidor.serve_forever, name="fila", daemon=True).start()
-        _estado["clave"] = _estado["clave"] or secrets.token_urlsafe(18)
+        if not _estado["clave"] or time.time() - float(_estado.get("desde") or 0) > UN_ACTO:
+            _estado.update(clave=secrets.token_urlsafe(18), desde=time.time())
         _estado["abierto"] = True
         guardar()
     contar()
@@ -188,7 +190,7 @@ def abrir(args):
 
 @plugin.control("cambiar", "Otro enlace: los teléfonos que tenían el anterior quedan afuera.")
 def cambiar(args):
-    _estado["clave"] = secrets.token_urlsafe(18)
+    _estado.update(clave=secrets.token_urlsafe(18), desde=time.time())
     _visto.clear()
     return abrir(args)
 
@@ -221,6 +223,11 @@ def volver():
     try:
         _estado.update(json.loads(GUARDADO.read_text(encoding="utf-8")))
     except (OSError, ValueError):
+        return
+    # Una clave de hace horas es de otro acto: no se vuelve a abrir sola, y al abrir se arma otra.
+    if time.time() - float(_estado.get("desde") or 0) > UN_ACTO:
+        _estado.update(clave="", abierto=False)
+        guardar()
         return
     if _estado["abierto"]:
         abrir({})

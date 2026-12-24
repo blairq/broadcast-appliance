@@ -58,3 +58,15 @@ def test_la_pagina_y_la_planilla_estan_enteras_en_ingles():
         assert len(textos) > 40
         faltan = sorted(textos - set().union(*(hay.get(c, set()) for c in contextos)))
         assert not faltan, f"{archivo}, sin inglés: {faltan}"
+
+
+def test_lo_que_manda_el_telefono_esta_permitido():
+    """«Terminar» desde el teléfono pedía una acción que el permiso no tenía: la computadora la rechazaba en silencio."""
+    js = (RAIZ / "versiones/deportes/control/planilla/planilla.js").read_text(encoding="utf-8")
+    pide = set(re.findall(r'\bpedir\("(\w+)"', js))
+    assert {"tanto", "terminar", "resultado", "quitar_tarjeta", "deshacer"} <= pide
+    permisos = json.loads((RAIZ / "versiones/deportes/control/planilla/permisos.json").read_text(encoding="utf-8"))
+    solo = set(permisos["solo"]["oficio"])
+    assert pide <= solo, f"el teléfono pide y no puede: {sorted(pide - solo)}"
+    acciones = set(re.findall(r'accion == "(\w+)"', MOTOR)) | {"ver", "deshacer"}  # esas dos las atiende el oficio
+    assert solo <= acciones, f"permitidas que el motor no conoce: {sorted(solo - acciones)}"

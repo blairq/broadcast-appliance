@@ -11,6 +11,9 @@ Bloque {
     readonly property var ventana: ApplicationWindow.window
     readonly property var momentos: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.momentos : []
     readonly property string capitulos: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.capitulos : ""
+    /// Las horas en que el vivo se cortó y volvió solo: los minutos pueden no coincidir con el video.
+    readonly property var cortes: Studio.oficio && Studio.oficio.vista.privado ? Array.from(Studio.oficio.vista.privado.vivoCortes || []) : []
+    function hora(ms) { return ms > 0 ? Qt.formatTime(new Date(ms), "HH:mm") : "" }
     /// Lo tapado que no cae en ningún momento: nada más lo avisa, y quien edita la grabación entera lo encuentra ahí.
     readonly property var tapados: Studio.oficio && Studio.oficio.vista.privado ? Array.from(Studio.oficio.vista.privado.tapados || []).filter(t => t.suelto) : []
     // En el paso «Terminar» hay lugar para acomodar cada recorte; al costado de la imagen, no.
@@ -101,12 +104,19 @@ Bloque {
                 ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: fila.m.caras ? qsTr("En la grabación se ven las caras") : qsTr("Ahí tapaste algo, y la grabación lo tiene")
                 onClicked: raiz.ver(fila.m.id)
             }
+            // En la página sale con el enlace a ese segundo del video: lo que pide «Revisar» primero se mira.
             GlassButton {
+                readonly property bool falta: fila.m.cuidado === true && fila.m.revisado !== true && fila.m.publico !== true
                 visible: !raiz.angosta
                 compact: true; text: "◉"; active: fila.m.publico === true
-                Accessible.name: fila.m.publico ? qsTr("Sacarlo de la página web") : qsTr("Mostrarlo en la página web")
+                opacity: falta ? 0.45 : 1
+                Accessible.name: falta ? qsTr("Para mostrarlo en la página, primero miralo con «Revisar»")
+                               : fila.m.publico ? qsTr("Sacarlo de la página web") : qsTr("Mostrarlo en la página web")
                 ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
-                onClicked: raiz.ventana.anotar("momento", { id: fila.m.id, publico: !fila.m.publico })
+                onClicked: {
+                    if (falta) { raiz.ventana.toast(qsTr("Ahí tapaste algo y la página lleva el enlace a ese segundo del video: primero miralo con «Revisar»."), "warn"); return }
+                    raiz.ventana.anotar("momento", { id: fila.m.id, publico: !fila.m.publico })
+                }
             }
             GlassButton {
                 visible: !raiz.angosta
@@ -126,6 +136,17 @@ Bloque {
             : raiz.momentos.length > 0 && !raiz.ventana.hayRecortes ? qsTr("Falta el complemento «Recortes verticales»: prendelo en Avanzado, Complementos.")
             : raiz.ventana.sinRevisar > 0 && !Studio.aire.transmitiendo ? qsTr("Los marcados con «Revisar» no se cortan hasta que los mires.") : ""
         color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+    }
+    // Al destapar uno se da cuenta de que estaba a la vista desde antes: lo tapado empieza más atrás, y los
+    // momentos de ese rato piden «Revisar».
+    Timer { id: recien; interval: 180000 }
+    Connections { target: raiz.ventana; ignoreUnknownSignals: true; function onDestapadoDesdeChanged() { recien.restart() } }
+    GlassButton {
+        Layout.fillWidth: true
+        visible: recien.running && !raiz.ventana.tapado && Studio.aire.recording
+        text: qsTr("Estaba a la vista desde antes")
+        ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Lo último que tapaste empieza un minuto antes. Tocalo otra vez para correrlo más.")
+        onClicked: if (raiz.ventana.anotar("tapado_antes", { segundos: 60 })) raiz.ventana.toast(qsTr("Corrido un minuto para atrás. Los momentos de ese rato piden «Revisar»."), "ok")
     }
     Text {
         Layout.fillWidth: true
@@ -149,10 +170,21 @@ Bloque {
         text: qsTr("Abrir la carpeta de recortes")
         onClicked: Qt.openUrlExternally(raiz.ventana.carpetaRecortes)
     }
+    Text {
+        Layout.fillWidth: true
+        visible: raiz.cortes.length > 0 && raiz.capitulos !== "" && !Studio.aire.transmitiendo
+        wrapMode: Text.WordWrap
+        text: qsTr("El vivo se cortó y volvió solo (%1). Los minutos cuentan desde el comienzo: comparalos con el video antes de pegarlos.").arg(raiz.cortes.map(c => raiz.hora(c.desdeMs)).join(", "))
+        color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+    }
     GlassButton {
         Layout.fillWidth: true
         visible: raiz.capitulos !== "" && !Studio.aire.transmitiendo
         text: qsTr("Copiar los capítulos")
-        onClicked: { Studio.copiar(raiz.capitulos); raiz.ventana.toast(qsTr("Pegalos en la descripción del video."), "ok") }
+        onClicked: {
+            Studio.copiar(raiz.capitulos)
+            if (raiz.cortes.length > 0) raiz.ventana.toast(qsTr("Copiados. El vivo se cortó: revisá los minutos con el video antes de publicarlos."), "warn")
+            else raiz.ventana.toast(qsTr("Pegalos en la descripción del video."), "ok")
+        }
     }
 }

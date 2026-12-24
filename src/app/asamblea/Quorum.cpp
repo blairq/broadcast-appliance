@@ -121,6 +121,9 @@ json Quorum::estado() const {
             {"necesarios", necesarios},
             {"miembros", m},
             {"miembros_fijos", miembros_},
+            // Fijados a mano y distintos de los integrantes con banca: el quórum y las mayorías van con los fijados.
+            {"miembros_con_banca", miembrosDelPadron_ ? miembrosDelPadron_() : 0},
+            {"miembros_distintos", miembros_ > 0 && miembrosDelPadron_ && miembrosDelPadron_() > 0 && miembrosDelPadron_() != miembros_},
             {"minimo", minimo_},
             {"mayoria", mayoria_},
             {"configurado", necesarios > 0}};
@@ -265,13 +268,19 @@ std::string Quorum::anexoActa() const {
     std::string t;
     const json e = estado();
     if (e.value("configurado", false)) {
-        const std::string pres = std::to_string(e.value("presentes", 0));
+        // Levantada, los que había al levantar: los que se van después (un remoto que cierra el celular) no cambian el acta.
+        const int alLevantar = presentesAlLevantar_ ? presentesAlLevantar_() : -1;
+        const int n = alLevantar >= 0 ? alLevantar : e.value("presentes", 0);
+        const bool hay = alLevantar >= 0 ? n >= e.value("necesarios", 0) : e.value("hay_quorum", false);
+        const std::string pres = std::to_string(n);
         t += "## " + traducirEvento("asamblea", "Quórum") + "\n\n- " +
              llenar(traducirEvento("asamblea", "Miembros: %1"), {std::to_string(e.value("miembros", 0))}) + "\n- " +
              llenar(traducirEvento("asamblea", "Necesarios para sesionar: %1"), {std::to_string(e.value("necesarios", 0))}) +
              "\n- " +
-             (e.value("hay_quorum", false) ? llenar(traducirEvento("asamblea", "Presentes al cerrar el acta: %1 (hay quórum)"), {pres})
-                                           : llenar(traducirEvento("asamblea", "Presentes al cerrar el acta: %1 (SIN quórum)"), {pres})) +
+             (alLevantar >= 0 ? (hay ? llenar(traducirEvento("asamblea", "Presentes al levantar la sesión: %1 (hay quórum)"), {pres})
+                                     : llenar(traducirEvento("asamblea", "Presentes al levantar la sesión: %1 (SIN quórum)"), {pres}))
+              : hay ? llenar(traducirEvento("asamblea", "Presentes al cerrar el acta: %1 (hay quórum)"), {pres})
+                    : llenar(traducirEvento("asamblea", "Presentes al cerrar el acta: %1 (SIN quórum)"), {pres})) +
              "\n\n";
     }
     // Lo votado en sesión reservada no va: el acta es pública y ya dice que se votó en reserva.

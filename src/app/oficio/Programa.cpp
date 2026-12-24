@@ -20,8 +20,13 @@ using ba::i18n::traducir;
 constexpr int kDespues = 8; ///< el recorte sigue hasta un rato después de marcarlo
 constexpr int kDosVecesMs = 3000; ///< dos marcas tan juntas son la misma, con los nervios
 /// Lo que no hay que publicar empieza antes de taparlo: con retardo, desde lo último que se vio; sin
-/// él, un rato, que es lo que se tarda en reaccionar.
-constexpr int kAntesDeTaparS = 10, kTapaS = 1;
+/// él, un rato, que es lo que se tarda en reaccionar. Jugando se tarda: alcanza para un recorte entero.
+constexpr int kAntesDeTaparS = 35, kTapaS = 1;
+/// «Estaba desde antes»: cuánto más atrás se corre lo tapado si no se dice.
+constexpr int kAntesDeMasS = 60, kAntesDeMasMaxS = 1800;
+/// El vivo que vuelve a empezar: corrido menos que esto es el mismo (cambió el retardo); si vuelve antes
+/// de esto, es la misma noche que se cortó, y no otro vivo.
+constexpr std::int64_t kMismoVivoMs = 60'000, kCorteMaxMs = 2 * 3'600'000LL;
 constexpr int kCuentaMaxMin = 180;
 constexpr std::int64_t kCuentaTerminoMs = 10 * 60'000; ///< después de esto no queda ni el «¡Ahora!»
 
@@ -56,16 +61,51 @@ json momentoNuevo(const json& d, const std::string& titulo, std::int64_t desde, 
             {"vivoSeg", vivo}, {"archivo", m.grabaArchivo}, {"escena", escena}, {"publico", false}, {"iniMs", std::max(desde, m.grabaDesdeMs)}};
 }
 
-/// La marca necesita la mención entera, no los segundos de alrededor de una marca hecha a mano.
+/// La marca necesita la mención entera, no los segundos de alrededor de una marca hecha a mano. Si en el
+/// medio se cortó la grabación y empezó otra, quedan los dos pedazos, cada uno en la suya; si una parte no se
+/// grabó, el momento lo dice (`incompleta`).
 void anotarMencion(json& d, const std::string& id, const Momento& m) {
+    const auto dura = [](std::int64_t desde, std::int64_t hasta) { return static_cast<int>(std::clamp<std::int64_t>((hasta - desde) / 1000, 3, 600)); };
     for (const auto& t : d["temas"])
         if (texto(t, "id") == id && logico(t, "mencion") && t.value("empezoMs", 0LL) > 0) {
-            const std::int64_t desde = t.value("empezoMs", 0LL);
-            json k = momentoNuevo(d, texto(t, "titulo"), desde, static_cast<int>(std::clamp<std::int64_t>((m.ahoraMs - desde) / 1000, 3, 600)), m.escena, m);
-            k["mencion"] = true;
-            d["momentos"].push_back(k);
+            const std::int64_t desde = t.value("empezoMs", 0LL), grababa = t.value("grabaDesdeMs", -1LL);
+            const std::string titulo = texto(t, "titulo");
+            // De un programa anterior no se sabe con qué grabación empezó: se toma la de ahora, como antes.
+            const bool otra = grababa >= 0 && (grababa != m.grabaDesdeMs || texto(t, "grabaArchivo") != m.grabaArchivo);
+            if (!otra) {
+                json k = momentoNuevo(d, titulo, desde, dura(desde, m.ahoraMs), m.escena, m);
+                k["mencion"] = true;
+                if (m.grabaDesdeMs > desde) k["incompleta"] = true; // empezó antes de grabar
+                d["momentos"].push_back(k);
+                return;
+            }
+            // El primer pedazo, en la grabación que había: hasta que empezó la otra (o hasta ahora).
+            const std::int64_t corte = m.grabaDesdeMs > desde ? m.grabaDesdeMs : m.ahoraMs;
+            const int partes = (grababa > 0 ? 1 : 0) + (m.grabaDesdeMs > 0 ? 1 : 0);
+            int n = 0;
+            if (grababa > 0) {
+                Momento antes = m;
+                antes.grabaDesdeMs = grababa, antes.grabaArchivo = texto(t, "grabaArchivo");
+                json k = momentoNuevo(d, partes > 1 ? llenar(traducir("oficio", "%1 (%2 de %3)"), {titulo, "1", "2"}) : titulo, desde, dura(desde, corte), m.escena, antes);
+                k["mencion"] = true, k["parte"] = ++n;
+                if (partes < 2) k["incompleta"] = true;
+                d["momentos"].push_back(k);
+            }
+            if (m.grabaDesdeMs > 0) {
+                const std::int64_t ini = std::max(desde, m.grabaDesdeMs);
+                json k = momentoNuevo(d, partes > 1 ? llenar(traducir("oficio", "%1 (%2 de %3)"), {titulo, "2", "2"}) : titulo, ini, dura(ini, m.ahoraMs), m.escena, m);
+                k["mencion"] = true, k["parte"] = ++n;
+                if (partes < 2) k["incompleta"] = true;
+                d["momentos"].push_back(k);
+            }
             return;
         }
+}
+
+/// El tema que empieza ahora anota con qué grabación empezó: la mención puede terminar en otra.
+void anotarComienzo(json& d, const Momento& m) {
+    for (auto& t : d["temas"])
+        if (texto(t, "estado") == "actual" && t.value("empezoMs", 0LL) == m.ahoraMs) t["grabaDesdeMs"] = m.grabaDesdeMs, t["grabaArchivo"] = m.grabaArchivo;
 }
 /// Hasta cuándo va la cuenta regresiva: dentro de `minutos` o a una `hora` de hoy (o de esta madrugada). 0 = ninguna.
 std::string ponerCuenta(json& d, const json& a, const Momento& m) {
@@ -144,10 +184,37 @@ bool pisaLasCaras(const json& d, const json& k) {
     return false;
 }
 
+/// Cuándo empezó el vivo. Queda anotado: los capítulos se arman después de cortar, cuando ya no se transmite.
+/// Si se cortó y el programa lo retomó solo, el comienzo no se pisa: se anota el corte, porque no se sabe si
+/// la plataforma siguió en el mismo video ni cómo cuenta el hueco, y los minutos hay que revisarlos.
+void anotarVivo(json& d, const Momento& m) {
+    if (m.transmiteDesdeMs <= 0) return;
+    const std::int64_t ahora = d.value("vivoAhoraMs", d.value("vivoDesdeMs", 0LL)), visto = d.value("vivoVistoMs", 0LL);
+    if (!d["vivoCortes"].is_array()) d["vivoCortes"] = json::array();
+    if (ahora <= 0 || (visto > 0 && m.transmiteDesdeMs - visto > kCorteMaxMs) || m.transmiteDesdeMs < ahora - kMismoVivoMs) {
+        d["vivoDesdeMs"] = m.transmiteDesdeMs, d["vivoCortes"] = json::array(); // otro vivo
+    } else if (m.transmiteDesdeMs - ahora > kMismoVivoMs) {
+        d["vivoCortes"].push_back({{"desdeMs", m.transmiteDesdeMs}, {"antesMs", visto}});
+    } else if (d["vivoCortes"].empty()) {
+        d["vivoDesdeMs"] = m.transmiteDesdeMs; // el mismo, corrido por el retardo
+    }
+    d["vivoAhoraMs"] = m.transmiteDesdeMs, d["vivoVistoMs"] = m.ahoraMs;
+}
+
+/// Lo que hay que mirar antes de mostrarlo: pisa algo tapado o caras que en la grabación se ven.
+bool pideRevisar(const json& d, const json& k) {
+    return !loMiraron(k) && (pisaLoTapado(d, k) || pisaLasCaras(d, k));
+}
+
+/// Lo que se pierde de verdad. Pedido desde afuera, primero se pregunta: vuelve con el pedido de confirmarlo.
+std::string preguntar(const json& a, const Momento& m, bool hayAlgo, const std::string& que) {
+    if (!m.deAfuera || !hayAlgo || logico(a, "confirmar")) return {};
+    return llenar(traducir("oficio", "Esto borra %1. Preguntale a la persona y, si dice que sí, pedilo de nuevo con confirmar: true."), {que});
+}
+
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
     std::string e;
-    // Queda anotado: los capítulos se arman después de cortar, cuando ya no se transmite.
-    if (m.transmiteDesdeMs > 0) d["vivoDesdeMs"] = m.transmiteDesdeMs;
+    anotarVivo(d, m);
     // Cuándo empezó cada grabación: lo tapado se sabe por la hora, y un momento se puede buscar cuando ya terminó.
     if (json& g = d["grabaciones"]; m.grabaDesdeMs > 0 && !m.grabaArchivo.empty()) {
         const json esta = {{"archivo", m.grabaArchivo}, {"desdeMs", m.grabaDesdeMs}};
@@ -163,7 +230,8 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             // El que ya estaba conserva su hora: corregir la lista en vivo no borra los capítulos.
             for (auto it = antes.begin(); it != antes.end(); ++it)
                 if (texto(*it, "titulo") == texto(t, "titulo")) {
-                    for (const char* k : {"estado", "empezoMs", "terminoMs"}) t[k] = (*it)[k];
+                    for (const char* k : {"estado", "empezoMs", "terminoMs", "grabaDesdeMs", "grabaArchivo"})
+                        if (it->contains(k)) t[k] = (*it)[k];
                     antes.erase(it);
                     break;
                 }
@@ -195,12 +263,14 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         for (auto& o : d["temas"])
             if (texto(o, "estado") == "actual" && &o != x) o["estado"] = "hecho", o["terminoMs"] = m.ahoraMs;
         (*x)["estado"] = "actual", (*x)["empezoMs"] = m.ahoraMs;
+        anotarComienzo(d, m);
         return {};
     }
     if (accion == "siguiente") {
         const std::string era = elActual(d);
         if (!avanzar(d["temas"], m.ahoraMs)) return traducir("oficio", "No quedan temas.");
         anotarMencion(d, era, m);
+        anotarComienzo(d, m);
         return {};
     }
     if (accion == "terminar_tema") { // el último no tiene otro que lo termine
@@ -216,6 +286,13 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         const std::int64_t ahora = (m.ahoraMs - m.grabaDesdeMs) / 1000;
         const std::int64_t antes = m.retardoMs > 0 ? m.retardoMs / 1000 + 3 : kAntesDeTaparS;
         d["tapados"].push_back({{"desdeSeg", std::max<std::int64_t>(0, ahora - antes)}, {"hastaSeg", ahora + kTapaS}, {"archivo", m.grabaArchivo}});
+        return {};
+    }
+    if (accion == "tapado_antes") { // «estaba desde antes»: lo último que se tapó empieza más atrás
+        json& l = d["tapados"];
+        if (!l.is_array() || l.empty()) return traducir("oficio", "No se tapó nada mientras se grababa.");
+        const int mas = std::clamp(entero(a, "segundos", kAntesDeMasS), 1, kAntesDeMasMaxS);
+        l.back()["desdeSeg"] = std::max<std::int64_t>(0, l.back().value("desdeSeg", 0LL) - mas);
         return {};
     }
     if (accion == "pausa" || accion == "repetir" || accion == "microfono") {
@@ -234,8 +311,13 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     }
     if (accion == "cuenta") return ponerCuenta(d, a, m);
     if (accion == "reiniciar") {
+        // Otra noche con lo preparado: los temas, la meta, los colores y las alertas. Lo que pasó no va: ni los
+        // momentos, ni lo tapado, ni quién aportó, ni el juego que quedó abierto, ni cuándo empezó el vivo.
         for (auto& o : d["temas"])
-            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
+            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0, o.erase("grabaDesdeMs"), o.erase("grabaArchivo");
+        const json v = vacio();
+        for (const char* k : {"momentos", "tapados", "avisos", "juego", "resultados", "orden", "cuentaMs", "ratosCaras", "vivoDesdeMs"}) d[k] = v[k];
+        for (const char* k : {"vivoAhoraMs", "vivoVistoMs", "vivoCortes", "relojes", "avisosFuera"}) d.erase(k);
         return {};
     }
     if (accion == "marcar") {
@@ -257,7 +339,8 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         const std::string escena = texto(a, "escena");
         // No sale en la página hasta que alguien lo diga: un apunte rápido puede ser para uno solo.
         json k = momentoNuevo(d, t, desde, atras + kDespues, escena.empty() ? m.escena : escena, m);
-        k["publico"] = logico(a, "publico", false);
+        // Si ya pisa algo tapado, primero hay que mirarlo.
+        k["publico"] = logico(a, "publico", false) && !pideRevisar(d, k);
         d["momentos"].push_back(k);
         return {};
     }
@@ -266,6 +349,9 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         if (m.deAfuera && logico(a, "revisado")) return traducir("oficio", "Eso lo aprueba una persona, mirándolo con «Revisar».");
         json* x = pedirPorId(d["momentos"], a, e);
         if (x == nullptr) return e;
+        // Uno aprobado con un programa anterior: vale para el pedazo que se miró.
+        if (logico(*x, "revisado") && !x->contains("mirado"))
+            (*x)["mirado"] = {x->value("desdeSeg", -1LL), x->value("desdeSeg", -1LL) + x->value("dura", 33LL)}, x->erase("revisado");
         copiarTextos(*x, a, {"titulo", "subido"});
         if (a.contains("publico")) (*x)["publico"] = logico(a, "publico");
         if (const auto c = a.find("camara"); c != a.end() && c->is_array() && (c->empty() || c->size() == 4)) (*x)["camara"] = *c;
@@ -283,13 +369,20 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             x->erase("revisado"), x->erase("mirado");
             if (logico(a, "revisado")) (*x)["mirado"] = {desde, desde + x->value("dura", 33LL)};
         }
+        // En la página sale con el enlace a ese segundo del video: lo tapado no se publica sin mirarlo.
+        if (logico(*x, "publico") && pideRevisar(d, *x)) {
+            if (logico(a, "publico")) return traducir("oficio", "Ahí se tapó algo: primero miralo con «Revisar», y después se puede mostrar en la página.");
+            (*x)["publico"] = false;
+        }
         return {};
     }
     if (accion == "borrar_momentos") {
+        if (auto p = preguntar(a, m, !d["momentos"].empty(), llenar(traducir("oficio", "los %1 momentos marcados"), {std::to_string(d["momentos"].size())})); !p.empty()) return p;
         d["momentos"] = json::array();
         return {};
     }
     if (accion == "nuevo") {
+        if (auto p = preguntar(a, m, !d["momentos"].empty() || chat::hayGente(d), traducir("oficio", "los momentos, lo tapado y el juego de esta noche")); !p.empty()) return p;
         d["avisos"] = json::array();
         // Si se sigue grabando, lo que se tapó en esa grabación sigue ahí adentro.
         const std::int64_t graba = m.grabaDesdeMs > 0 ? m.grabaDesdeMs : m.ahoraMs;
@@ -305,10 +398,10 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         }
         d["ratosCaras"] = std::move(caras), d["grabaciones"] = std::move(grabaciones);
         for (auto& o : d["temas"])
-            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
+            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0, o.erase("grabaDesdeMs"), o.erase("grabaArchivo");
         d["momentos"] = json::array(), d["tapados"] = std::move(tapados), d["cuentaMs"] = 0;
-        if (d["juego"].is_object()) chat::aplicar(d, "quitar_juego", json::object(), m); // guarda cómo salió
-        d["vivoDesdeMs"] = m.transmiteDesdeMs;
+        if (d["juego"].is_object()) chat::aplicar(d, "quitar_juego", {{"confirmar", true}}, m); // guarda cómo salió
+        d["vivoDesdeMs"] = m.transmiteDesdeMs, d["vivoAhoraMs"] = m.transmiteDesdeMs, d["vivoCortes"] = json::array();
         return {};
     }
     if (accion == "meta") {
@@ -361,22 +454,30 @@ std::string capitulos(const json& d) {
 json vista(const json& d, const Momento& m) {
     json temas = json::array(), todos = json::array(), momentos = json::array(), empezo = json::object();
     const std::int64_t vivo = d.value("vivoDesdeMs", 0LL);
+    // Después de un corte no se sabe en qué segundo del video cae cada cosa: la página no lleva enlaces que
+    // pueden mandar a otro lado.
+    const json cortes = d.value("vivoCortes", json::array());
+    const bool seguro = !cortes.is_array() || cortes.empty();
     for (const auto& t : d["temas"]) {
         const bool sorpresa = logico(t, "sorpresa", false);
         json x = {{"id", t["id"]}, {"titulo", t["titulo"]}, {"estado", t["estado"]}, {"vivoSeg", enElVivo(t.value("empezoMs", 0LL), vivo)}};
-        if (!sorpresa || texto(t, "estado") != "pendiente") temas.push_back(x);
+        if (!sorpresa || texto(t, "estado") != "pendiente") {
+            temas.push_back(x);
+            if (!seguro) temas.back()["vivoSeg"] = -1;
+        }
         x["sorpresa"] = sorpresa, x["mencion"] = logico(t, "mencion");
         todos.push_back(x);
         empezo[texto(t, "id")] = t["empezoMs"];
     }
     // El nombre del archivo y la escena son de esta máquina: no salen.
+    // Uno que pide «Revisar» no sale, aunque se haya publicado antes de taparlo.
     for (const auto& k : d["momentos"])
-        if (logico(k, "publico", false))
+        if (logico(k, "publico", false) && !pideRevisar(d, k))
             momentos.push_back({{"id", k["id"]},
                                 {"titulo", k["titulo"]},
                                 {"ms", k["ms"]},
                                 {"desdeSeg", k["desdeSeg"]},
-                                {"vivoSeg", k.value("vivoSeg", -1LL)}});
+                                {"vivoSeg", seguro ? k.value("vivoSeg", -1LL) : -1LL}});
     json marcados = d["momentos"];
     for (auto& k : marcados) k["caras"] = pisaLasCaras(d, k), k["cuidado"] = pisaLoTapado(d, k) || logico(k, "caras"), k["revisado"] = loMiraron(k), k.erase("iniMs"), k.erase("mirado");
     json tapados = d.value("tapados", json::array());
@@ -403,6 +504,8 @@ json vista(const json& d, const Momento& m) {
                     {"orden", d.value("orden", json())},
                     {"empezo", empezo},
                     {"capitulos", capitulos(d)},
+                    // Las horas en que el vivo se cortó y volvió: los capítulos hay que compararlos con el video.
+                    {"vivoCortes", seguro ? json::array() : cortes},
                     {"cuenta", corre ? std::max<std::int64_t>(0, (falta + 999) / 1000) : -1},
                     {"auspicia", auspicia},
                     {"graba", m.grabaDesdeMs > 0}});

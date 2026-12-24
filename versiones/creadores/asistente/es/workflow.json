@@ -41,7 +41,7 @@
             "conductor"
           ],
           "pantalla": "Inicio",
-          "que": "Elegir juego, podcast o charla con el chat. Desde la segunda noche, repetir el último: queda todo como estaba.",
+          "que": "Elegir juego, podcast o charla con el chat. Desde la segunda noche, repetir el último: quedan los temas, la meta, los colores y las alertas, sin los momentos, los sorteos ni los nombres de la noche anterior. Si se reabre el mismo programa, tocar «Otra noche» antes de salir.",
           "toca": "Una plantilla de «Armar uno nuevo», o el programa anterior en «Tus programas».",
           "resultado": "Un programa con sus escenas: espera, juego o charla, invitado, pausa y cierre.",
           "comprueba": "Arriba se lee el nombre del programa y abajo están las escenas."
@@ -348,7 +348,7 @@
             "conductor"
           ],
           "pantalla": "Trabajo",
-          "que": "Abrir una votación y contarla en voz alta: qué se elige y que se vota con el número. Suman Twitch y YouTube, una vez cada persona en cada plataforma. Con retardo, el cierre espera solo a que lleguen los últimos. Abrir otra guarda el resultado y reemplaza la anterior.",
+          "que": "Abrir una votación y contarla en voz alta: qué se elige y que se vota con el número. Suman Twitch y YouTube, una vez cada persona en cada plataforma. Al cerrarla, cuenta unos segundos más lo que se escribió a tiempo y todavía no llegó (con retardo, también lo que tarda en verse). Abrir otra guarda el resultado y reemplaza la anterior.",
           "toca": "«El chat juega», «Votación», la pregunta, una opción por línea y «Abrir la votación». Con «Que no salga en la página web», queda solo en la escena. Después, «Cerrar la votación» y «Terminar y sacar».",
           "resultado": "La gente participa desde donde mire y ve el resultado en la escena y en la página web.",
           "comprueba": "Los porcentajes se mueven en pantalla cuando llegan los votos. Si avisa que la escena no tiene el gráfico, pasar a una de juego o de charla."
@@ -477,7 +477,7 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "Se abrió un mensaje, una clave o la dirección, o entró alguien a la pieza.",
-          "que": "Tapar primero y pensar después: corta la imagen y el sonido de una vez. Cerrar lo que apareció y recién ahí destapar. Con retardo, lo de los últimos segundos se borra y no lo ve nadie. Lo que ya salió queda en el video publicado: después se recorta en YouTube Studio. La grabación lo tiene igual: los momentos que lo pisan quedan con «Revisar» y no se recortan solos.",
+          "que": "Tapar primero y pensar después: corta la imagen y el sonido de una vez. Cerrar lo que apareció y recién ahí destapar. Con retardo, lo de los últimos segundos se borra y no lo ve nadie. «Repetir» no anda hasta que pasan los segundos que guarda, así no vuelve a salir lo tapado. Si al destapar se ve que estaba a la vista desde antes, «Estaba a la vista desde antes», en «Momentos». Lo que ya salió queda en el video publicado: después se recorta en YouTube Studio. La grabación lo tiene igual: los momentos que lo pisan quedan con «Revisar» y no se recortan solos.",
           "toca": "«Privacidad», o Ctrl+Shift+F9 con el juego adelante. Un doble toque por los nervios lo deja tapado: para destapar, esperar un par de segundos y tocar el mismo botón o Ctrl+Shift+F10.",
           "resultado": "Nadie ve ni oye nada más hasta destapar.",
           "comprueba": "El botón queda rojo y dice «Nadie ve ni oye»."

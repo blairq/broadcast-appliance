@@ -48,6 +48,7 @@
 
 #include <cstdint>
 #include <map>
+#include <set>
 #include <mutex>
 #include <string>
 #include "ajustes/Ajustes.hpp"
@@ -108,6 +109,8 @@ class Mezcla {
     void ponerOyente(const std::string& id, int n);
     /// Con `retornos`: los que escribe, invitado → anillo. Los que siguen no se cortan.
     void ponerAnillos(const std::map<int, std::string>& anillos);
+    /// (Solo retornos) Los retornos que escriben silencio (el programa tapado sin sonido).
+    void ponerCallados(const std::set<int>& callados);
 
     /// El volumen de todo el bus (lineal, 0…1) con un fundido de `ms` (el FTB baja el audio).
     void ponerMaster(double lineal, int ms);

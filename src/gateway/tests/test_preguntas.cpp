@@ -207,6 +207,28 @@ void sobrevive() {
 
 } // namespace
 
+// Moderadas: lo que manda uno no lo leen todos hasta que alguien lo elige.
+void moderadas() {
+    Preguntas p;
+    p.setModeradas(true);
+    const std::string mala = p.preguntar("", "Pérez es un tonto", "publico", "n1", 1000);
+    const std::string buena = p.preguntar("", "¿Entra en la prueba?", "publico", "n2", 1001);
+    CHECK(p.recuento()["moderadas"] == true && Preguntas().recuento()["moderadas"] == false, "el recuento dice si se moderan");
+    CHECK(p.listaComun()["todas"].empty(), "moderadas: ninguna nueva llega a todos los teléfonos");
+    CHECK(p.listaPublica("n3")["otras"].empty(), "ni a otro teléfono");
+    CHECK(p.listaPublica("n1")["mias"].size() == 1, "quien la mandó la sigue viendo");
+    CHECK(p.lista().size() == 2, "quien modera ve las dos");
+    p.elegir(buena);
+    p.descartar(mala);
+    CHECK(p.listaComun()["todas"].size() == 1 && p.listaComun()["todas"][0]["id"] == buena, "elegida, la ven todos; la otra nunca");
+    Preguntas q;
+    q.restaurar(p.foto());
+    CHECK(q.moderadas(), "el ajuste viaja en la foto");
+    q.setModeradas(false);
+    q.preguntar("", "Otra", "publico", "n4", 1002);
+    CHECK(q.listaComun()["todas"].size() == 2, "sin moderar, llegan en el acto (como antes)");
+}
+
 int main() {
     preguntar();
     votos();
@@ -215,6 +237,7 @@ int main() {
     lo_que_ve_el_publico();
     el_tope();
     sobrevive();
+    moderadas();
     if (g_fallos == 0) std::printf("test_preguntas: OK\n");
     return g_fallos == 0 ? 0 : 1;
 }

@@ -47,7 +47,7 @@
           ],
           "pantalla": "Inicio",
           "que": "Elegir colación, o acto patrio o aniversario, o repetir uno guardado, y decir fecha, hora y lugar.",
-          "toca": "La plantilla, en el inicio. Para repetir, el acto de «Tus actos».",
+          "toca": "La plantilla, en el inicio. Para repetir el que está abierto, «Preparar», «Repetir este acto»: con otra gente no trae a nadie del anterior, ni su video ni su página.",
           "resultado": "Un acto nuevo con sus momentos en orden.",
           "comprueba": "En «Trabajo», a la izquierda, se leen los momentos: banderas, himno, palabras, entrega y cierre."
         },
@@ -241,10 +241,10 @@
             "organizador"
           ],
           "pantalla": "Nombres",
-          "que": "Pegar la planilla nueva encima. Lo que ya se revisó y cómo se dice cada nombre no se pierde. Quien no está en lo pegado sale de la lista, y el programa pregunta antes de sacarlo.",
+          "que": "Pegar la planilla nueva encima. Lo que ya se revisó y cómo se dice cada nombre no se pierde, tampoco si un apellido viene escrito con una letra distinta. Quien no está en lo pegado sale de la lista, y el programa pregunta antes de sacarlo; si no tiene permiso de imagen, lo dice con su nombre.",
           "toca": "«Pegar la lista», «Ver cómo queda» y, si está bien, «Usar esta lista».",
           "resultado": "La lista de hoy, con lo que se anotó en los días anteriores.",
-          "comprueba": "«Se suman», «Ya no están» y «Se escriben distinto» dicen lo que avisó la secretaría, y nada más."
+          "comprueba": "«Permiso de imagen: … Sí, … No, … sin dato» da las mismas cuentas que la secretaría, no hay celdas que no entendió, y «Se suman», «Ya no están» y «Se escriben distinto» dicen lo que avisó la secretaría, y nada más."
         },
         {
           "id": "enlace_familias",
@@ -292,7 +292,7 @@
             "operador"
           ],
           "pantalla": "Pantallas",
-          "que": "Abrir la fila en el teléfono del docente que ordena a los egresados, antes de salir en vivo: después no arranca. El teléfono tiene que estar en el mismo wifi que la computadora. Quien tiene el enlace ve los nombres, así que se lo muestra solo a esa persona.",
+          "que": "Abrir la fila en el teléfono del docente que ordena a los egresados, mejor antes de salir en vivo; si ya se está en vivo, el programa pregunta si prenderla. El teléfono tiene que estar en el mismo wifi que la computadora. Quien tiene el enlace ve los nombres, así que se lo muestra solo a esa persona. El enlace cambia en cada acto.",
           "toca": "«La fila, en un teléfono», «Abrir la fila en un teléfono» y «Mostrar el QR».",
           "resultado": "Al pie de la tarima se ve a quién se nombra y quiénes siguen, y lo que se marca aparece en la cabina.",
           "comprueba": "La cabina dice «1 teléfono mirando». El docente toca «Está en su lugar» con la primera persona y en «La entrega» aparece la tilde.",
@@ -620,8 +620,8 @@
           "pantalla": "Trabajo",
           "cuando": "Alguien se descompone, se cae o llora y no quiere que lo filmen.",
           "que": "Pasar al plano general o a la placa, y seguir grabando. Cerrar los micrófonos de la tarima si hace falta.",
-          "toca": "«Plano general», a la derecha, o «Salir en vivo» y «Poner la placa».",
-          "resultado": "Se cuida a la persona y el acto puede seguir.",
+          "toca": "«Plano general», a la derecha, o «Salir en vivo» y «Poner la placa». Para volver, «Volver a …».",
+          "resultado": "Se cuida a la persona y el acto puede seguir: el plano general queda aunque se nombre a otros, hasta tocar «Volver a …».",
           "comprueba": "En el teléfono ya no se ve, unos segundos después."
         }
       ]

@@ -138,19 +138,38 @@ if(NOT _e)
         message(FATAL_ERROR "${_ba_ver}: no existe la carpeta de íconos ${_ba_iconos}")
     endif()
     set(BA_VERSION_ICONOS "${CMAKE_BINARY_DIR}/generado/iconos")
-    file(GLOB _ba_l CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/icons/broadcast-appliance*")
-    file(COPY ${_ba_l} DESTINATION "${BA_VERSION_ICONOS}")
     file(GLOB _ba_l CONFIGURE_DEPENDS "${_ba_iconos}/broadcast-appliance*")
     if(NOT _ba_l)
         message(FATAL_ERROR "${_ba_ver}: ${_ba_iconos} no tiene ningún broadcast-appliance*.png, .ico, .svg ni .icns")
     endif()
-    file(COPY ${_ba_l} DESTINATION "${BA_VERSION_ICONOS}")
+    # Con configure_file, que mira el contenido: file(COPY) mira la fecha, y dos íconos bajados juntos de git
+    # tienen la misma, así que quedaba el de la versión anterior.
+    file(GLOB _ba_base CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/icons/broadcast-appliance*")
+    foreach(_f IN LISTS _ba_base _ba_l)
+        get_filename_component(_n "${_f}" NAME)
+        if(EXISTS "${_ba_iconos}/${_n}")
+            set(_f "${_ba_iconos}/${_n}")
+        endif()
+        configure_file("${_f}" "${BA_VERSION_ICONOS}/${_n}" COPYONLY)
+    endforeach()
     set_property(DIRECTORY "${CMAKE_SOURCE_DIR}" APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_ba_l})
 endif()
 
 # configure_file no toca el archivo si no cambió: no se recompila nada de más.
 configure_file("${CMAKE_SOURCE_DIR}/cmake/BaPrograma.hpp.in" "${CMAKE_BINARY_DIR}/generado/BaPrograma.hpp" @ONLY)
 message(STATUS "Versión: ${BA_VERSION_ID} («${BA_VERSION_NOMBRE}», ${BA_VERSION_QML})")
+
+# Al instalar, CMake saltea un archivo si el que ya está tiene la misma fecha, aunque diga otra cosa. Lo que
+# cambia de una versión a otra (la página, las plantillas) baja junto de git, con la misma fecha: en la misma
+# carpeta quedaba lo de la versión anterior, y una plantilla propia no pisaba a la común. Entre
+# ba_instalar_siempre(ON) y ba_instalar_siempre(OFF) se copia siempre.
+function(ba_instalar_siempre si)
+    if(si)
+        install(CODE "set(ENV{CMAKE_INSTALL_ALWAYS} 1)" COMPONENT bundle)
+    else()
+        install(CODE "unset(ENV{CMAKE_INSTALL_ALWAYS})" COMPONENT bundle)
+    endif()
+endfunction()
 
 # Lo de fábrica que es de un oficio: la ficha (grafico.json, plugin.json) dice «versiones», los ids que
 # lo llevan, y la completa lo lleva siempre. Deja en `salida` los argumentos para que install(DIRECTORY)

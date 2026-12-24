@@ -502,6 +502,8 @@ ApplicationWindow {
                 id: tt
                 anchors { fill: parent; margins: 13 }
                 text: t.message; color: Theme.text
+                // Texto plano: el aviso puede traer un nombre elegido por quien pide entrar.
+                textFormat: Text.PlainText
                 wrapMode: Text.WordWrap; font.pixelSize: 12
             }
             Timer { id: life; interval: t.level === "error" ? 7000 : 3500; onTriggered: { t.opacity = 0; die.start() } }

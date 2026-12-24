@@ -207,7 +207,7 @@ AppConfig defaultAppConfig(const fs::path& dataRoot) {
     return c;
 }
 
-AppConfig loadAppConfig(const fs::path& path, const fs::path& dataRoot) {
+AppConfig loadAppConfig(const fs::path& path, const fs::path& dataRoot, bool sinSesionRemota) {
     bool exists = false;
     json j = readJson(path, exists);
     if (exists) ba::persist::migrar(j, kEsquemaApp, {fuentesAlMotor}, path.filename().string());
@@ -344,6 +344,9 @@ AppConfig loadAppConfig(const fs::path& path, const fs::path& dataRoot) {
         }
         c.scenes.push_back(scene);
     }
+    if (sinSesionRemota)
+        for (auto& e : c.scenes)
+            for (auto& s : e.sources) inputs::remotoALaSala(s);
     if (j.contains("audioInputs") && j["audioInputs"].is_array()) {
         c.audioInputs.clear();
         for (const auto& s : j["audioInputs"]) c.audioInputs.push_back(sourceFromJson(s));

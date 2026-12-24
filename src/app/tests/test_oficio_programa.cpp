@@ -1,5 +1,6 @@
 // test_oficio_programa.cpp — una noche de verdad de oficio/Programa.cpp
 #include "OficioPrueba.hpp"
+#include "oficio/ProgramaChat.hpp"
 
 #include <array>
 
@@ -82,6 +83,213 @@ static void probarDeshacer() {
     CHECK(k["desdeSeg"] == 70 && k["cuidado"] == true && k["revisado"] == false, "vuelve a ser largo: hay que mirarlo de nuevo");
 }
 
+/// Lo que encontró la revisión adversarial: cada caso, como se encontró.
+static void probarRevision() {
+    const std::int64_t S = 1000;
+    const auto msj = [](const char* de, const char* quien, const char* que, std::int64_t ms, const char* rol = "", const char* cuenta = "") {
+        return json{{"source", de}, {"author", quien}, {"text", que}, {"ms", ms}, {"role", rol}, {"cuenta", cuenta}};
+    };
+    // Un momento que pide «Revisar» no sale en la página: ni pedido, ni porque se publicó antes de taparlo.
+    {
+        Sesion s("programa");
+        s.m.grabaDesdeMs = s.m.ahoraMs - 600 * S, s.m.transmiteDesdeMs = s.m.grabaDesdeMs, s.m.grabaArchivo = "/v/ba-1-00000.mkv";
+        CHECK(s("marcar", {{"titulo", "Antes"}, {"publico", true}}) && s.v()["momentos"].size() == 1, "publicado");
+        s.m.ahoraMs += 5 * S;
+        CHECK(s("tapo") && s.v()["momentos"].empty() && s.v()["privado"]["momentos"][0]["cuidado"] == true, "taparlo lo saca de la página solo");
+        const json id = s.v()["privado"]["momentos"][0]["id"];
+        CHECK(!s("momento", {{"id", id}, {"publico", true}}) && s.v()["momentos"].empty(), "y no se puede volver a publicar sin mirarlo");
+        s.m.deAfuera = true;
+        CHECK(!s("momento", {{"id", id}, {"publico", true}}) && s.v()["momentos"].empty(), "tampoco desde el asistente o el teléfono");
+        CHECK(s("marcar", {{"publico", true}}) && s.v()["momentos"].empty(), "uno marcado encima de lo tapado nace sin publicar");
+        s.m.deAfuera = false;
+        CHECK(s("momento", {{"id", id}, {"revisado", true}}) && s("momento", {{"id", id}, {"publico", true}}) && s.v()["momentos"].size() == 1,
+              "mirado por una persona, sí");
+    }
+    // Tapar tarde: sin retardo, lo tapado cubre un recorte entero; y se puede decir que estaba desde antes.
+    {
+        Sesion s("programa");
+        s.m.grabaDesdeMs = s.m.ahoraMs - 600 * S, s.m.grabaArchivo = "/v/ba-1-00000.mkv";
+        CHECK(s("marcar"), "marcado");
+        s.m.ahoraMs += 30 * S;
+        CHECK(s("tapo") && s.v()["privado"]["momentos"][0]["cuidado"] == true, "tapado 30 s después de marcar, el momento pide «Revisar»");
+        CHECK(s("marcar", {{"atras", 0}}) && !s("tapado_antes", {{"segundos", 0}}) == false, "otro");
+        s.m.ahoraMs += 200 * S;
+        CHECK(s("marcar") && s("tapo") && s.v()["privado"]["tapados"].back()["desdeSeg"] == 795 && s("tapado_antes", {{"segundos", 120}}) &&
+                  s.v()["privado"]["tapados"].back()["desdeSeg"] == 675,
+              "«estaba desde antes» lo corre para atrás");
+        Sesion t("programa");
+        CHECK(!t("tapado_antes"), "sin nada tapado, no hay qué correr");
+    }
+    // Repetir un programa: queda lo preparado, no lo que pasó.
+    {
+        Sesion s("programa");
+        const std::int64_t t0 = s.m.ahoraMs;
+        s.m.grabaDesdeMs = t0 - 600 * S, s.m.transmiteDesdeMs = t0 - 600 * S, s.m.grabaArchivo = "/v/ba-1-00000.mkv";
+        CHECK(s("temas", {{"texto", "A\nB"}}) && s("siguiente") && s("marcar", {{"titulo", "Anoche"}, {"publico", true}}) && s("tapo") &&
+                  s("meta", {{"titulo", "Subs"}, {"objetivo", 50}}) && s("colores", {{"acento", "#3df0d0"}}) && s("alertas", {{"web", true}}) &&
+                  s("cuenta", {{"minutos", 5}}) && s("votacion", {{"titulo", "x"}, {"opciones", "a\nb"}}) &&
+                  s("contar", {{"mensajes", {msj("twitch", "Ana", "1", t0)}}}) && s("quitar_juego") && s("sorteo", {{"palabra", "yo"}}) &&
+                  s("contar", {{"mensajes", {msj("twitch", "Ana", "yo", t0), json{{"source", "twitch"}, {"author", "Leo"}, {"tipo", "suscripcion"}, {"ms", t0}}}}}),
+              "una noche con todo");
+        s.m = Momento{};
+        CHECK(s("reiniciar", {{"lista", false}}), "repetirlo");
+        const json& d = s.d;
+        CHECK(d["momentos"].empty() && d["tapados"].empty() && d["avisos"].empty() && d["juego"].is_null() && d["resultados"].empty() && d["cuentaMs"] == 0 &&
+                  d["vivoDesdeMs"] == 0,
+              "sin momentos, tapados, avisos, juego, resultados, cuenta ni hora del vivo");
+        CHECK(d["temas"].size() == 2 && d["temas"][0]["estado"] == "pendiente" && d["meta"]["titulo"] == "Subs" && d["colores"]["acento"] == "#3df0d0" &&
+                  d["alertas"]["web"] == true,
+              "con los temas, la meta, los colores y las alertas");
+        s.m.ahoraMs = t0 + 86'400 * S;
+        CHECK(s("contar", {{"mensajes", {msj("twitch", "Beto", "yo", t0 + 86'400 * S)}}}) && s.v()["juego"].is_null() && s.v()["momentos"].empty() && s.v()["gracias"].empty(),
+              "al otro día no hay sorteo abierto, ni momentos ni nombres en la página");
+    }
+    // El vivo que se corta y vuelve: el comienzo no se pisa, y se avisa que hay que revisar los minutos.
+    {
+        Sesion s("programa");
+        const std::int64_t t0 = s.m.ahoraMs;
+        s.m.transmiteDesdeMs = t0;
+        CHECK(s("temas", {{"texto", "Saludos\nPrimera\nSegunda\nFinal"}}) && s("siguiente"), "empieza");
+        s.m.ahoraMs = t0 + 900 * S;
+        CHECK(s("siguiente"), "primera");
+        s.m.ahoraMs = t0 + 2400 * S;
+        CHECK(s("siguiente"), "segunda");
+        const json antes = s.v()["privado"]["capitulos"];
+        CHECK(antes == "0:00 Saludos\n15:00 Primera\n40:00 Segunda" && s.v()["temas"][1]["vivoSeg"] == 900, "los capítulos");
+        s.m.ahoraMs = t0 + 3300 * S, s.m.transmiteDesdeMs = t0 + 2700 * S;
+        CHECK(s("siguiente") && s.v()["privado"]["capitulos"].get<std::string>().starts_with(antes.get<std::string>()) && s.v()["privado"]["vivoCortes"].size() == 1,
+              "después del corte siguen desde el comienzo, y el corte queda anotado");
+        CHECK(s.v()["temas"][1]["vivoSeg"] == -1, "la página no lleva enlaces que pueden mandar a otro lado");
+        s.m.transmiteDesdeMs = t0 + 2730 * S;
+        CHECK(s("meta", {{"titulo", "x"}}) && s.v()["privado"]["vivoCortes"].size() == 1, "corrido unos segundos (el retardo) no es otro corte");
+        s.m.ahoraMs = t0 + 86'400 * S, s.m.transmiteDesdeMs = s.m.ahoraMs;
+        CHECK(s("nuevo") && s.v()["privado"]["vivoCortes"].empty(), "otra noche, otro vivo");
+    }
+    // Cerrar a mano sin límite: lo escrito antes de cerrar que llega después cuenta.
+    {
+        Sesion s("programa");
+        const std::int64_t t0 = s.m.ahoraMs;
+        s.m.transmiteDesdeMs = t0 - 60 * S;
+        CHECK(s("votacion", {{"titulo", "x"}, {"opciones", "a\nb"}}), "sin límite");
+        s.m.ahoraMs = t0 + 30 * S;
+        CHECK(s("contar", {{"mensajes", {msj("twitch", "u1", "1", t0 + 29 * S)}}}) && s("cerrar_juego") && s.v()["juego"]["estado"] == "cerrado", "cerrar");
+        s.m.ahoraMs = t0 + 33 * S;
+        CHECK(s("contar", {{"mensajes", {msj("twitch", "u2", "2", t0 + 29 * S), msj("youtube", "u3", "2", t0 + 28 * S)}}}) && s.v()["juego"]["total"] == 3 &&
+                  s.v()["juego"]["llegan"] > 0,
+              "los votos escritos antes de cerrar que llegan después cuentan, y la pantalla dice que se esperan");
+        s.m.ahoraMs = t0 + 80 * S;
+        CHECK(s("contar", {{"mensajes", {msj("twitch", "u4", "1", t0 + 79 * S)}}}) && s.v()["juego"]["total"] == 3 && s.v()["juego"]["llegan"] == 0, "lo de después, no");
+    }
+    // El reloj de la computadora corrido: se corrige con los mensajes.
+    for (const int corrido : {-180, -10, 10, 180}) {
+        Sesion s("programa");
+        const std::int64_t t0 = s.m.ahoraMs;
+        CHECK(s("votacion", {{"titulo", "x"}, {"opciones", "a\nb"}, {"segundos", 60}}), "abrir");
+        for (int i = 1; i < 60; ++i) {
+            s.m.ahoraMs = t0 + i * S;
+            s("contar", {{"mensajes", {msj("twitch", ("u" + std::to_string(i)).c_str(), "1", t0 + (i - corrido) * S)}}});
+        }
+        CHECK(s.v()["juego"]["total"] == 59, "con el reloj corrido se cuentan todos");
+        CHECK((std::abs(corrido) > 30) == (s.v()["privado"]["relojS"] != 0), "un reloj muy corrido se dice");
+    }
+    // Qué es un voto: solo el número (con signos), «voto 2» o la opción entera.
+    {
+        Sesion s("programa");
+        CHECK(s("votacion", {{"titulo", "x"}, {"opciones", "Terror\nCarreras\nFútbol"}}), "abrir");
+        int n = 0;
+        for (const char* t : {"3 horas jugando ya jaja", "1 pregunta: qué micrófono usás?", "2 kills lleva"})
+            CHECK(s("contar", {{"mensajes", {msj("twitch", ("no" + std::to_string(++n)).c_str(), t, 0)}}}) && s.v()["juego"]["total"] == 0, t);
+        for (const char* t : {"1.", "1!", "1️⃣", "voto 2", "¡Fútbol!"})
+            CHECK(s("contar", {{"mensajes", {msj("twitch", ("si" + std::to_string(++n)).c_str(), t, 0)}}}) && s.v()["juego"]["total"] == n - 3, t);
+        CHECK(s.v()["juego"]["opciones"][0]["votos"] == 3 && s.v()["juego"]["opciones"][1]["votos"] == 1 && s.v()["juego"]["opciones"][2]["votos"] == 1, "cada uno a la suya");
+        CHECK(s("votacion", {{"titulo", "¿Cuántas?"}, {"opciones", "3\n5\n1"}, {"confirmar", true}}) && s("contar", {{"mensajes", {msj("twitch", "a", "1", 0), msj("twitch", "b", "3", 0)}}}) &&
+                  s.v()["juego"]["opciones"][0]["votos"] == 1 && s.v()["juego"]["opciones"][2]["votos"] == 1,
+              "con opciones que son números, el número es el lugar, como lo muestra la pantalla");
+    }
+    // El sorteo: quién entra.
+    {
+        Sesion s("programa");
+        CHECK(s("sorteo", {{"palabra", "yo quiero"}, {"solo_miembros", true}}) &&
+                  s("contar", {{"mensajes", {msj("twitch", "Mod", "yo quiero", 0, "moderator"), msj("twitch", "Nadie", "yo quiero", 0), msj("twitch", "Sub", "Yo quiero!", 0, "member")}}}) &&
+                  s.v()["privado"]["anotados"].size() == 2,
+              "«solo suscriptores, miembros y moderadores»");
+        CHECK(s("sorteo", {{"palabra", "yo quiero"}, {"confirmar", true}}) &&
+                  s("contar", {{"mensajes", {msj("room", "Produccion", "para participar escriban yo quiero", 0, "", "host"), msj("room", "Produccion", "yo quiero", 0, "", "host"),
+                                             msj("twitch", "Nightbot", "yo quiero", 0, "moderator"), msj("twitch", "Hater", "yo no lo quiero, yo quiero que cierres", 0),
+                                             msj("twitch", "Yo", "yo quiero", 0, "owner"), msj("youtube", "Ana", "yo quiero", 0)}}}) &&
+                  s.v()["privado"]["anotados"].size() == 1 && s.v()["privado"]["anotados"][0]["nombre"] == "Ana",
+              "ni la producción, ni quien transmite, ni un bot, ni quien solo la nombra");
+    }
+    // Lo que se pierde se confirma.
+    {
+        Sesion s("programa");
+        s.m.grabaDesdeMs = s.m.ahoraMs - 600 * S;
+        CHECK(s("sorteo", {{"palabra", "yo"}}) && s("contar", {{"mensajes", {msj("twitch", "Ana", "yo", 0)}}}), "un sorteo con gente");
+        CHECK(!s("votacion", {{"titulo", "x"}, {"opciones", "a\nb"}}) && !s("sorteo", {{"palabra", "otra"}}) && !s("quitar_juego") && s.v()["juego"]["total"] == 1,
+              "reemplazarlo o sacarlo sin ganador pide confirmarlo");
+        CHECK(s("votacion", {{"titulo", "x"}, {"opciones", "a\nb"}, {"confirmar", true}}), "confirmado, sí");
+        CHECK(s("marcar") && s("marcar", {{"titulo", "otro"}}), "dos momentos");
+        s.m.deAfuera = true;
+        CHECK(!s("borrar_momentos") && !s("nuevo") && s.v()["privado"]["momentos"].size() == 2, "desde afuera, borrar vuelve con una pregunta");
+        CHECK(s("borrar_momentos", {{"confirmar", true}}) && s.v()["privado"]["momentos"].empty(), "y con la respuesta, se hace");
+        s.m.deAfuera = false;
+    }
+    // Los nombres de las alertas: con un enlace o una palabra elegida no salen; borrar o silenciar las saca.
+    {
+        Sesion s("programa");
+        const auto llega = [&s](const char* quien, const char* dijo = "") {
+            return s("contar", {{"mensajes", {json{{"source", "youtube"}, {"author", quien}, {"text", dijo}, {"tipo", "superchat"}, {"ms", s.m.ahoraMs}}}}});
+        };
+        const auto enPantalla = [&s] { return s.v()["privado"]["alerta"]; };
+        CHECK(s("alertas", {{"web", true}, {"palabras", "tonto, feo"}}) && llega("Juan Tonto") && enPantalla().is_null() && s.v()["gracias"].empty() &&
+                  s.v()["privado"]["avisos"][0]["filtrado"] == true,
+              "una palabra elegida en el nombre: queda solo en la lista");
+        CHECK(llega("Pepe", "entren a www.estafa.com") && enPantalla().is_null() && llega("ganá-plata.gg") && enPantalla().is_null(), "con un enlace, tampoco");
+        CHECK(llega("Ana", "gracias!") && enPantalla()["nombre"] == "Ana" && s.v()["gracias"].size() == 1, "las demás salen");
+        CHECK(s("sacar_de", {{"fuente", "youtube"}, {"nombre", "Ana"}, {"texto", "gracias!"}}) && enPantalla().is_null() && s.v()["gracias"].empty(),
+              "borrar el mensaje en el chat saca su alerta");
+        s.m.ahoraMs += 10 * S;
+        CHECK(s("sacar_de", {{"fuente", "youtube"}, {"nombre", "Lu"}, {"minutos", 10}}) && llega("Lu") && enPantalla().is_null(), "silenciada, lo que manda en ese rato no sale");
+        s.m.ahoraMs += 11 * 60 * S;
+        CHECK(llega("Lu") && enPantalla()["nombre"] == "Lu", "pasado el rato, sí");
+    }
+    // Una mención que cruza dos grabaciones: quedan los dos pedazos.
+    {
+        Sesion s("programa");
+        const std::int64_t t0 = s.m.ahoraMs;
+        s.m.grabaDesdeMs = t0, s.m.grabaArchivo = "/v/ba-1798000000-00000.mkv";
+        CHECK(s("temas", {{"texto", "$ Marca\nB"}}) && s("siguiente"), "empieza la mención");
+        s.m.ahoraMs = t0 + 90 * S, s.m.grabaDesdeMs = t0 + 80 * S, s.m.grabaArchivo = "/v/ba-1798000080-00000.mkv";
+        CHECK(s("siguiente"), "y termina en otra grabación");
+        const json l = s.v()["privado"]["momentos"];
+        CHECK(l.size() == 2 && l[0]["archivo"] == "/v/ba-1798000000-00000.mkv" && l[0]["desdeSeg"] == 0 && l[0]["dura"] == 80 && l[1]["archivo"] == "/v/ba-1798000080-00000.mkv" &&
+                  l[1]["desdeSeg"] == 0 && l[1]["dura"] == 10 && l[0]["titulo"] == "Marca (1 de 2)",
+              "cada pedazo en su grabación");
+        Sesion t("programa");
+        t.m.grabaDesdeMs = 0;
+        CHECK(t("temas", {{"texto", "$ Marca\nB"}}) && t("siguiente"), "empieza sin grabar");
+        t.m.ahoraMs += 60 * S, t.m.grabaDesdeMs = t.m.ahoraMs - 20 * S, t.m.grabaArchivo = "/v/ba-2-00000.mkv";
+        CHECK(t("siguiente") && t.v()["privado"]["momentos"][0]["incompleta"] == true && t.v()["privado"]["momentos"][0]["dura"] == 20, "la que empezó sin grabar dice que está incompleta");
+    }
+    // La charla que no vota ni se anota no se le pasa al programa: con miles de anotados, cada tanda cuesta.
+    {
+        Sesion s("programa");
+        const auto uno = [](const char* quien, const char* que, const char* tipo = "") { return json::array({json{{"source", "twitch"}, {"author", quien}, {"text", que}, {"tipo", tipo}}}); };
+        CHECK(!chat::importa(s.d, uno("a", "hola")) && chat::importa(s.d, uno("a", "", "suscripcion")), "sin juego, solo los avisos");
+        CHECK(s("sorteo", {{"palabra", "yo"}}) && !chat::importa(s.d, uno("a", "jaja")) && chat::importa(s.d, uno("a", "yo")) &&
+                  s("contar", {{"mensajes", uno("a", "yo")}}) && !chat::importa(s.d, uno("a", "yo")),
+              "en un sorteo, quien escribe la palabra y todavía no está");
+        CHECK(s("votacion", {{"titulo", "x"}, {"opciones", "a\nb"}, {"confirmar", true}}) && chat::importa(s.d, uno("b", "2")) && !chat::importa(s.d, uno("b", "2 kills")), "en una votación, los votos");
+    }
+    // Muchas suscripciones juntas: la lista dice cuántas más hubo.
+    {
+        Sesion s("programa");
+        json l = json::array();
+        for (int i = 0; i < 200; ++i) l.push_back(json{{"source", "twitch"}, {"author", "S" + std::to_string(i)}, {"tipo", "suscripcion"}, {"ms", s.m.ahoraMs + i}});
+        CHECK(s("contar", {{"mensajes", l}}) && s.v()["privado"]["avisos"].size() == 100 && s.v()["privado"]["avisosFuera"] == 100, "«y 100 más»");
+    }
+}
+
 int main() {
     Sesion s("programa");
     CHECK(s("temas", {{"texto", "Saludos\nJuego\nPreguntas"}}) && s("marcar"), "antes de salir");
@@ -143,25 +351,40 @@ int main() {
     CHECK(!s("votacion", {{"titulo", "¿Qué jugamos?"}, {"opciones", "Una sola"}}) && !s("votacion", {{"opciones", "a\nb"}}), "hacen falta la pregunta y dos opciones");
     CHECK(s("votacion", {{"titulo", "¿Qué jugamos?"}, {"opciones", "Fútbol\nCarreras\nTerror"}, {"segundos", 60}}), "abrir");
     CHECK(dicen({{"twitch", "tato", "1"}, {"youtube", "Vale", "!2"}, {"twitch", "kiwi", "futbol"}, {"twitch", "mora", "20 pesos"},
-                 {"youtube", "tato", "2 dale"}, {"youtube", "Santi", "7"}, {"twitch", "kiwi", "hola 3"}}), "contar");
+                 {"youtube", "tato", "2."}, {"youtube", "Santi", "7"}, {"twitch", "kiwi", "hola 3"}, {"youtube", "Lu", "2 dale"}}), "contar");
     json j = s.v()["juego"];
     CHECK(j["total"] == 4 && j["opciones"][0]["votos"] == 2 && j["opciones"][1]["votos"] == 2 && j["opciones"][1]["parte"] == 50,
-          "el número, con signo o con algo atrás, o el nombre sin acento; «20», «7» y «hola 3» no votan");
-    CHECK(dicen({{"twitch", "tato", "3"}}) && s.v()["juego"]["total"] == 4 && s.v()["juego"]["opciones"][2]["votos"] == 1, "votar de nuevo cambia el voto");
+          "el número con signos, o el nombre sin acento; «20», «7», «hola 3» y «2 dale» no votan");
+    {
+        // La sala: la marca del teléfono dura entre entradas; con cada_entrada, cuenta cada vez.
+        const auto sala = [&s](const char* marca, const char* entrada) {
+            return s("contar", {{"mensajes", {{{"source", "sala"}, {"author", "Ana"}, {"cuenta", marca}, {"entrada", entrada}, {"text", "2"}}}}, {"sinDeshacer", true}});
+        };
+        const json antes = s.v()["juego"];
+        CHECK(sala("m:t1", "p1") && sala("m:t1", "p2") && s.v()["juego"]["total"] == antes["total"].get<int>() + 1,
+              "salir y volver a entrar a la sala no suma otro voto");
+    }
+    CHECK(j["aproximado"] == true, "sin el número de la cuenta se cuenta por nombre, y se dice que es aproximado");
+    CHECK(dicen({{"twitch", "tato", "3"}}) && s.v()["juego"]["total"] == 5 && s.v()["juego"]["opciones"][2]["votos"] == 1, "votar de nuevo cambia el voto");
     CHECK(publico(s.v()).dump().find("tato") == std::string::npos, "quién votó qué no sale");
     s.m.ahoraMs += 61'000;
-    CHECK(s.v()["juego"]["estado"] == "cerrado" && dicen({{"twitch", "tarde", "1"}}) && s.v()["juego"]["total"] == 4, "al terminar el tiempo se cierra solo");
+    CHECK(s.v()["juego"]["estado"] == "cerrado" && dicen({{"twitch", "tarde", "1"}}) && s.v()["juego"]["total"] == 5, "al terminar el tiempo se cierra solo");
     CHECK(s.v()["juego"]["opciones"][1]["gana"] == true && s.v()["juego"]["opciones"][0]["gana"] == false, "la que más votos tiene");
     CHECK(s("colores", {{"acento", "#3df0d0"}, {"redondeo", 4}}) && s.rotulo("votacion")["acento"] == "#3df0d0" && s.rotulo("meta")["redondeo"] == 4,
           "los gráficos siguen los colores elegidos");
 
     CHECK(!s("sorteo") && s("sorteo", {{"palabra", "Yo quiero"}, {"titulo", "Una remera"}}) &&
-              dicen({{"twitch", "tato", "yo quiero!"}, {"twitch", "tato", "YO QUIERO"}, {"youtube", "Vale", "dale, yo quiero"}, {"twitch", "kiwi", "yo no"}}),
+              dicen({{"twitch", "tato", "yo quiero!"}, {"twitch", "tato", "YO QUIERO"}, {"youtube", "Vale", "¡Yo quiero!"}, {"twitch", "kiwi", "yo no"},
+                    {"twitch", "Hater", "yo no lo quiero, yo quiero que cierres"}, {"twitch", "Nightbot", "Yo quiero"}}) &&
+              s("contar", {{"mensajes", {{{"source", "room"}, {"author", "Produccion"}, {"cuenta", "host"}, {"text", "yo quiero"}}}}, {"sinDeshacer", true}}),
           "el sorteo");
     CHECK(s.v()["juego"]["total"] == 2 && s.v()["privado"]["resultados"][0]["titulo"] == "¿Qué jugamos?" &&
               s.v()["privado"]["resultados"][0]["opciones"].size() == 3,
           "se anota una vez, y cómo salió la votación de antes queda guardado");
     s.m.azar = 7;
+    CHECK(!s("sortear") && s("cerrar_juego") && s.v()["juego"]["estado"] == "cerrado" && s.v()["juego"]["llegan"] == 15 && !s("sortear"),
+          "no se sortea con la lista abierta, ni hasta que lleguen los últimos");
+    s.m.ahoraMs += 16'000;
     CHECK(s("sortear"), "sortear");
     const json uno = s.v()["privado"]["salio"];
     CHECK(!uno["fuente"].get<std::string>().empty() && s.v()["juego"]["ganador"] == "" &&
@@ -183,6 +406,8 @@ int main() {
     CHECK(s.v()["privado"]["anotados"].size() == 2 && s("sacar_anotado", {{"id", "twitch:bot"}}) && entra("bot", "member") &&
               s.v()["privado"]["anotados"].size() == 1 && !s("sacar_anotado", {{"id", "twitch:bot"}}),
           "a quien se saca no vuelve a entrar");
+    CHECK(s("cerrar_juego"), "cerrar la lista");
+    s.m.ahoraMs += 16'000;
     CHECK(s("sortear") && s.v()["privado"]["salio"]["nombre"] == "mora" && s("sacar_anotado", {{"id", "twitch:mora"}}) && s.v()["privado"]["salio"].is_null(),
           "sacar a quien ganó deshace el sorteo");
 
@@ -244,6 +469,7 @@ int main() {
     CHECK(s("marcar") && s.v()["privado"]["momentos"].back()["cuidado"] == false, "y sin tapar, no hace falta");
     probarCaras();
     probarDeshacer();
+    probarRevision();
 
     // La cuenta regresiva: por minutos o hasta una hora, y sigue sola con el reloj.
     CHECK(s.v()["privado"]["cuenta"] == -1 && s.rotulo("cuenta").is_null() && s("cuenta", {{"minutos", 5}}) && s.v()["privado"]["cuenta"] == 300 &&

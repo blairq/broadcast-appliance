@@ -599,7 +599,7 @@
           ],
           "pantalla": "Preparar",
           "cuando": "Un orador aparece con un archivo nuevo antes de subir.",
-          "que": "Pedirlas en PDF. Sumarlas, elegirlas en la ficha de su charla, pasar todas una vez y recién ahí usarlas. Sin elegirlas ahí, el archivo queda público en la página aunque no haya permiso. Si el PDF no abre, el orador empieza sin láminas y se suman cuando estén.",
+          "que": "Pedirlas en PDF. Sumarlas, elegirlas en la ficha de su charla, pasar todas una vez y recién ahí usarlas. Sin elegirlas ahí no salen en la página; elegidas, salen solo si en la ficha dice que dio permiso. Si el PDF no abre, el orador empieza sin láminas y se suman cuando estén.",
           "toca": "«Presentaciones y documentos» y, en la charla, «Presentación». Con la charla ya empezada, elegirlas en «Láminas».",
           "resultado": "El orador sale con la versión correcta.",
           "comprueba": "En «Láminas» se lee su nombre, y la primera tiene el título que dice el orador."

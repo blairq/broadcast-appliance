@@ -117,6 +117,28 @@ def test_el_tema_monitores_existe():
     assert '"monitores"' in (CONTROL / "multipantalla.js").read_text(encoding="utf-8")
 
 
+def primerosArgumentos(js):
+    """Los textos del primer argumento de hacer/tocar/pedir/enHoja y del valor de `accion:`, aunque
+    salgan de una condición (`x ? "a" : "b"`). Corta en la primera coma o cierre al mismo nivel."""
+    import re
+    for m in re.finditer(r'\b(?:(?:hacer|tocar|pedir|enHoja)\(|accion:\s*)', js):
+        i, nivel, trozo = m.end(), 0, ""
+        while i < len(js):
+            c = js[i]
+            if c in "([{":
+                nivel += 1
+            elif c in ")]}":
+                if nivel == 0:
+                    break
+                nivel -= 1
+            elif c == "," and nivel == 0:
+                break
+            trozo += c
+            i += 1
+        if "?" in trozo:
+            yield from re.findall(r'"(\w+)"', trozo)
+
+
 def test_cada_pagina_de_operador_declara_lo_que_usa():
     """permisos.json (control/ControlWeb.hpp): lo que la página pide tiene que estar, o el teléfono no puede."""
     import json
@@ -133,5 +155,7 @@ def test_cada_pagina_de_operador_declara_lo_que_usa():
         acciones = permisos["solo"].get("oficio")
         if acciones:
             usa = set(re.findall(r'\b(?:hacer|tocar|pedir|enHoja)\("(\w+)"', js)) | set(re.findall(r'accion: "(\w+)"', js))
+            # Las que salen de una condición: `pedir(fin ? "terminar" : "empezar", …)`, `accion: x ? "a" : "b"`.
+            usa |= set(primerosArgumentos(js))
             usa -= set(permisos["solo"])  # C.hacer("oficio", …): la herramienta, no una acción
             assert usa <= set(acciones), f"{p}: falta {usa - set(acciones)}"

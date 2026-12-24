@@ -2309,6 +2309,7 @@ endif()
     # Lo pedido de cada salida (un solo dueño; el resultado de la orden manda).
     add_executable(test_pedidos_salida tests/test_pedidos_salida.cpp)
     target_include_directories(test_pedidos_salida PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_pedidos_salida PRIVATE nlohmann_json::nlohmann_json) # la placa de prueba (ReglasAire::ponerPlaca)
     add_test(NAME test_pedidos_salida COMMAND test_pedidos_salida)
     # Lo pedido al hilo de salidas del motor y su buzón (emision/BuzonSalidas): un «no arrancó»
     # viejo no baja lo pedido después; el buzón entrega en orden, desde varios hilos.
@@ -2525,6 +2526,7 @@ if(BA_APP_QT_OK AND WIN32)
     install(SCRIPT "${CMAKE_SOURCE_DIR}/cmake/BaQtDeployWin.cmake" COMPONENT bundle)
 endif()
 
+ba_instalar_siempre(ON) # hasta el final de lo propio de la versión
 # --- Demos ------------------------------------------------------------------
 # Configuraciones de ejemplo completas, por idioma (assets/demo/<idioma>/<nombre>/ →
 # Demos/<idioma>/<nombre>; las genera tools/generar/plantillas.py --idioma <c>): se crean
@@ -2562,6 +2564,7 @@ file(GLOB _ba_ver_temas CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/cmake/version/*.c
 foreach(_f IN LISTS _ba_ver_temas)
     include("${_f}")
 endforeach()
+ba_instalar_siempre(OFF)
 
 # --- Extensiones de ejemplo -------------------------------------------------
 # Tarjetas del dashboard que viven en el DISCO, no adentro del binario (ver

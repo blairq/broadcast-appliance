@@ -80,11 +80,7 @@ bool parseKey(const std::string& text, unsigned char out[32]) {
 
 } // namespace
 
-CredentialStore::CredentialStore(fs::path dir) : dir_(std::move(dir)) {
-    std::error_code ec;
-    fs::create_directories(dir_, ec);
-    fs::permissions(dir_, fs::perms::owner_all, fs::perm_options::replace, ec);
-}
+CredentialStore::CredentialStore(fs::path dir) : dir_(std::move(dir)) { platform::carpetaPrivada(dir_); }
 
 CredentialStore CredentialStore::bundle() { return CredentialStore(platform::credentialsDir()); }
 
