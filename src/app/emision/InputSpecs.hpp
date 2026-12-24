@@ -121,6 +121,11 @@ struct AlMotor {
         return s;
     }
 };
+/// BA.Remoto lo llena solo la sesión remota de las asambleas. En una versión que no la trae, lo armado con las
+/// plantillas de antes esperaba ahí a quien tiene la palabra y no se veía a nadie: pasa a su lugar de la sala (y lo
+/// que comparte, a su pantalla), como en las plantillas de ahora. :returns: si cambió.
+bool remotoALaSala(SourceSpec& spec);
+
 /// Una fuente con un tipo de antes pasada al del motor, con el mismo nombre, lugar,
 /// recorte, volumen y silencio (ver arriba). Idempotente: lo del motor no cambia. Lo
 /// que queda sin efecto se anota en el registro (aviso) además de volver.

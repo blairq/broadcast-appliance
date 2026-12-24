@@ -213,6 +213,7 @@ void moderadas() {
     p.setModeradas(true);
     const std::string mala = p.preguntar("", "Pérez es un tonto", "publico", "n1", 1000);
     const std::string buena = p.preguntar("", "¿Entra en la prueba?", "publico", "n2", 1001);
+    CHECK(p.recuento()["moderadas"] == true && Preguntas().recuento()["moderadas"] == false, "el recuento dice si se moderan");
     CHECK(p.listaComun()["todas"].empty(), "moderadas: ninguna nueva llega a todos los teléfonos");
     CHECK(p.listaPublica("n3")["otras"].empty(), "ni a otro teléfono");
     CHECK(p.listaPublica("n1")["mias"].size() == 1, "quien la mandó la sigue viendo");

@@ -318,8 +318,8 @@
             "en_casa"
           ],
           "pantalla": "Trabajo",
-          "que": "El que no tiene buena señal o no se anima a hablar escribe la pregunta. Entre los que tienen la misma duda la votan. El docente la muestra en el proyector, sin el nombre, la responde y la saca.",
-          "toca": "«Mostrarla», «En la pantalla del aula» y, al terminar, «Respondida» o «Descartar».",
+          "que": "El que no tiene buena señal o no se anima a hablar escribe la pregunta. El curso la ve cuando el docente la deja (se puede apagar) y los que tienen la misma duda la votan. El docente la muestra en el proyector, sin el nombre, la responde y la saca.",
+          "toca": "«Que la vean», «Mostrarla», «En la pantalla del aula» y, al terminar, «Respondida» o «Descartar».",
           "resultado": "Las dudas se responden en orden, sin perder ninguna.",
           "comprueba": "La pregunta respondida sale de la lista."
         },

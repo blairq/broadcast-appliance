@@ -318,8 +318,8 @@
             "en_casa"
           ],
           "pantalla": "Work",
-          "que": "Students with a poor signal, or too shy to speak, write the question. Others with the same doubt vote for it. The teacher shows it on the projector, without the name, answers it and clears it.",
-          "toca": "\"Show it\", \"On the classroom screen\" and, when done, \"Answered\" or \"Dismiss\".",
+          "que": "Students with a poor signal, or too shy to speak, write the question. The class sees it once the teacher lets it through (this can be turned off), and others with the same doubt vote for it. The teacher shows it on the projector, without the name, answers it and clears it.",
+          "toca": "\"Let them see it\", \"Show it\", \"On the classroom screen\" and, when done, \"Answered\" or \"Dismiss\".",
           "resultado": "Doubts are answered in order and none is lost.",
           "comprueba": "The answered question leaves the list."
         },
