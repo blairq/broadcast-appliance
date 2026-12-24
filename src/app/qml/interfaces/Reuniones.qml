@@ -45,15 +45,23 @@ Guiada {
         if (enTema || quedanTemas)
             return { texto: quedanTemas ? qsTr("Siguiente tema") : qsTr("Cerrar el tema"), icono: "→", activo: true, anterior: anterior,
                      hace: () => pasar("siguiente") }
+        const lejos = laSala.aDistancia
         return { texto: qsTr("Terminar"), icono: "✓", activo: true, anterior: anterior, peligro: false,
-                 confirmar: Studio.aire.recording ? qsTr("¿Terminar la reunión? Se deja de grabar y se abre la minuta.") : qsTr("¿Terminar la reunión? Se abre la minuta."),
+                 confirmar: [Studio.aire.recording ? qsTr("¿Terminar la reunión? Se deja de grabar y se abre la minuta.") : qsTr("¿Terminar la reunión? Se abre la minuta."),
+                             lejos === 1 ? qsTr("Queda 1 persona a distancia: se la despide, así no sigue viendo ni oyendo lo que se habla después. Si vuelve a tocar el enlace, espera hasta que la admitas.")
+                             : lejos > 1 ? qsTr("Quedan %1 personas a distancia: se las despide a todas, así no siguen viendo ni oyendo lo que se habla después. Si vuelven a tocar el enlace, esperan hasta que las admitas.").arg(lejos) : "",
+                             laSala.guardaTexto ? qsTr("Lo que se dice deja de quedar escrito.") : ""].filter(x => x !== "").join("\n\n"),
                  hace: () => terminar() }
     }
     /// Alguien dijo «Sí, grabar» en esta reunión. Sin eso no graba nadie, tampoco el asistente ni «Grabar también»; las
     /// tres cosas de «Transmitir» no alcanzan, porque hablan de otra cosa. Dura hasta terminar o cambiar de reunión.
     property bool avisadoGrabar: false
     readonly property string laReunion: Studio.evento.guionVm.abierto || ""
-    onLaReunionChanged: avisadoGrabar = false
+    onLaReunionChanged: {
+        avisadoGrabar = false
+        // Lo que se dice no queda escrito de una reunión a otra, ni de un día para otro: se vuelve a prender en «Probar».
+        if (laSala.dejarDeGuardarTexto()) Studio.notify(qsTr("Lo que se dice dejó de quedar escrito. Si hace falta, prendelo de nuevo en «Probar»."), "info")
+    }
     /// Se pregunta antes de grabar: los de la sala no tienen otra forma de enterarse.
     function empezarAGrabar() {
         confirm({
@@ -85,6 +93,8 @@ Guiada {
     function olvidarDichos() { dichos = [false, false, false] }
     function terminar() {
         if (Studio.aire.recording) Studio.emision.toggleRecording()
+        laSala.despedirATodos()
+        laSala.dejarDeGuardarTexto()
         if (enMarcha) corridaVm.parar()
         empezada = false
         avisadoGrabar = false
