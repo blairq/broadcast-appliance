@@ -23,6 +23,8 @@ Bloque {
     readonly property string problema: sala ? sala.problema : ""
     readonly property string pagina: datos.pagina
     readonly property string cuando: datos.cuando
+    /// El día cargado ya pasó: una invitación así llega con la fecha de otra reunión.
+    readonly property bool yaPaso: !!guion.fecha && guion.fecha < datos.enDias(0)
     Component.onCompleted: { datos.asegurarPagina(); if (sala && sala.enlace === "") sala.pedir() }
     /// Los invitados sin correo: a ellos la invitación les tiene que llegar por otro lado.
     readonly property var sinCorreo: invitados.filter(a => datos.correoDe(a.nombre) === "").map(a => a.nombre)
@@ -39,7 +41,15 @@ Bloque {
 
     /// Los que hay en un texto pegado del correo: [{nombre, correo}]. Vacío si no es una lista ni trae un correo.
     function leerLista(texto) {
-        const partes = texto.split(/[,;\r\n\t\u2028]+/).map(p => p.trim()).filter(p => p !== "")
+        // Entre comillas la coma es del nombre: Outlook copia «"Pérez, Ana" <ana@x.com>».
+        const partes = []
+        let parte = "", comillas = false
+        for (const c of Array.from(texto)) {
+            if (c === '"') comillas = !comillas
+            if (!comillas && /[,;\r\n\t\u2028]/.test(c)) { partes.push(parte); parte = "" } else parte += c
+        }
+        partes.push(parte)
+        for (let i = partes.length - 1; i >= 0; --i) { partes[i] = partes[i].trim(); if (partes[i] === "") partes.splice(i, 1) }
         if (partes.length < 2 && texto.indexOf("@") < 0) return []
         return partes.map(p => {
             const m = /^(.*?)<?([^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)>?$/.exec(p)
@@ -93,6 +103,13 @@ Bloque {
                 if (h !== (raiz.guion.inicio || "")) { raiz.guionVm.setInicio(h); raiz.guionVm.guardar() }
             }
         }
+    }
+
+    Text {
+        visible: raiz.hayReunion && raiz.yaPaso
+        Layout.fillWidth: true; wrapMode: Text.WordWrap
+        text: qsTr("Ese día ya pasó. Cargá el de la próxima antes de mandar la invitación.")
+        color: Theme.warn; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
     }
 
     // --- A quiénes ----------------------------------------------------------------------------------
@@ -174,7 +191,8 @@ Bloque {
         Layout.fillWidth: true
         spacing: 8
         GlassButton { active: true; text: qsTr("Copiar la invitación"); enabled: raiz.enlace !== ""
-                      onClicked: { Studio.copiar(raiz.mensaje); Studio.notify(qsTr("Invitación copiada: pegala en un correo o en un chat."), "ok") } }
+                      onClicked: { Studio.copiar(raiz.mensaje)
+                                   Studio.notify(raiz.yaPaso ? qsTr("Invitación copiada, pero el día de la reunión ya pasó: corregilo antes de mandarla.") : qsTr("Invitación copiada: pegala en un correo o en un chat."), raiz.yaPaso ? "warn" : "ok") } }
         GlassButton { text: raiz.correos.length > 0 ? qsTr("Escribir el correo a %1").arg(raiz.correos.length) : qsTr("Escribir el correo"); enabled: raiz.enlace !== ""
                       onClicked: datos.escribirCorreo(raiz.correos, [raiz.nombre, raiz.cuando].filter(x => x !== "").join(" – "), raiz.mensaje) }
         GlassButton { text: qsTr("Copiar solo el enlace"); enabled: raiz.enlace !== ""

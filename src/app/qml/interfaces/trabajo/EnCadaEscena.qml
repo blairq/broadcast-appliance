@@ -17,7 +17,7 @@ Item {
 
     function esMia(f) { return f.typeId === tipo && (prefijos.length === 0 || prefijos.some(p => f.name.startsWith(p))) }
     /// La pantalla de alguien: la de esta computadora o la que comparte uno de los que están lejos.
-    function esCompartida(f) { return /(screen|window|monitor|display)_capture/.test(f.typeId) || /— (contenido|pantalla|content|screen)$/.test(f.name) }
+    function esCompartida(f) { return /(screen|window|monitor|display)_capture/.test(f.typeId) || /— (contenido|pantalla|content|screen)( \d+)?$/.test(f.name) }
     /// Todas las fuentes de todas las escenas: [{escena, name, typeId, shown, rect}].
     function recorrer() { return Studio.sources ? Array.from(Studio.sources.deTodas()) : [] }
     /// Hace algo en una escena, y vuelve a la que se miraba.

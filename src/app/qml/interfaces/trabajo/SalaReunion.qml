@@ -22,7 +22,7 @@ Item {
     property string problema: ""
     property bool conectando: false
     onDondeChanged: { conectando = false; enlace = ""; pedir() }
-    Component.onCompleted: { pedir(); anotarEntrada.restart(); mirarPresentes() }
+    Component.onCompleted: { pedir(); anotarEntrada.restart(); anotarReunion.restart(); mirarPresentes() }
     function pedir() { problema = ""; conf.requestQr(donde, true) }
     function conectar() { conectando = true; esperaRed.restart(); Studio.enlaces.activar("tunel", true) }
     /// Donde se carga la cuenta que deja la dirección fija.
@@ -69,6 +69,7 @@ Item {
         else if (!arriba && ya) manos = manos.filter(m => m.uid !== uid)
     }
     Instantiator {
+        id: estan
         model: raiz.conf.inside
         delegate: QtObject {
             required property string uid; required property string name; required property bool hand
@@ -77,6 +78,15 @@ Item {
             Component.onCompleted: { entro = true; raiz.mano(uid, name, hand) }
         }
         onObjectRemoved: (i, o) => raiz.mano(o.uid, "", false)
+    }
+    /// Cuántos están conectados desde afuera.
+    readonly property int aDistancia: estan.count
+    /// Al terminar: nadie se queda mirando y oyendo lo que se habla después. Si vuelven a tocar el enlace, esperan.
+    function despedirATodos() {
+        const uids = []
+        for (let i = 0; i < estan.count; ++i) { const o = estan.objectAt(i); if (o && o.uid) uids.push(o.uid) }
+        for (const u of uids) conf.kick(u)
+        return uids.length
     }
 
     // --- El chat: lo último que escribió alguien de afuera, y cuánto falta leer ---------------------------------
@@ -96,7 +106,7 @@ Item {
     property var yaAnotados: []
     readonly property var adentro: { const n = conf.nombres || {}, l = []; for (const k in n) if (String(n[k]).trim() !== "") l.push(String(n[k]).trim()); return l }
     readonly property bool enCurso: datos.actual !== null
-    readonly property int reunion: datos.privado.anteriores || 0
+    readonly property int reunion: datos.privado.numero || datos.privado.anteriores || 0
     onReunionChanged: yaAnotados = []
     onAdentroChanged: mirarPresentes()
     onEnCursoChanged: mirarPresentes()
@@ -112,6 +122,39 @@ Item {
 
     /// Se pidió que lo que se dice quede escrito en un archivo (Lectura.qml).
     property bool guardaTexto: false
+    /// Lo que se dice deja de quedar escrito, en todos los micrófonos. Al terminar, al preparar la próxima y al abrir
+    /// otra reunión: nadie lo puede dejar prendido sin saberlo. true si estaba guardando en alguno.
+    function dejarDeGuardarTexto() {
+        guardaTexto = false
+        const au = Studio.audio
+        if (!au || typeof au.selectSource !== "function" || typeof au.setTextoOpciones !== "function") return false
+        const antes = au.selected
+        let habia = false
+        for (const f of Array.from(au.sources || [])) {
+            au.selectSource(f.nombre)
+            for (const n of Array.from((au.graph || {}).nodos || []))
+                if (n.tipo === "texto" && n.salidas && n.salidas.archivo) { au.setTextoOpciones(n.id, { salidas: { archivo: false } }); habia = true }
+        }
+        if (antes) au.selectSource(antes)
+        return habia
+    }
+
+    // --- El nombre y el día de la reunión, los que se ven en «Invitar»: los lleva la minuta ----------------------
+    readonly property string nombreReunion: datos.nombre
+    readonly property string diaReunion: String((guionVm.guion || {}).fecha || "")
+    readonly property string enLaMinuta: (datos.privado.titulo || "") + "|" + (datos.privado.dia || "")
+    onNombreReunionChanged: anotarReunion.restart()
+    onDiaReunionChanged: anotarReunion.restart()
+    onEnLaMinutaChanged: anotarReunion.restart()
+    Timer {
+        id: anotarReunion
+        interval: 400
+        onTriggered: {
+            if (raiz.guionVm.abierto === "" || !Studio.oficio || !Studio.oficio.vista) return
+            if (raiz.enLaMinuta === raiz.nombreReunion + "|" + raiz.diaReunion) return
+            Studio.oficio.hacer("reunion", { titulo: raiz.nombreReunion, dia: raiz.diaReunion, sinDeshacer: true })
+        }
+    }
 
     // --- Lo que quedó tapado de otra reunión y ya se miró ----------------------------------------------------------
     property bool tapadosVistos: false
