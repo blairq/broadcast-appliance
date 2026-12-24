@@ -64,7 +64,7 @@ def correr(tmp_path, pantalla, codigo, datos):
         pytest.skip("sin PySide6")
     texto = (RAIZ / "tools/dev/interfaz/Studio.qml").read_text(encoding="utf-8")
     texto = texto.replace("property QtObject escenas: QtObject {", "property QtObject escenas: QtObject {\n        function usar(v, si, que) {}", 1)
-    texto = texto.replace("function speakerOnAir(uid, si) {", "function kick(uid) { studio.anotar(\"despedir:\" + uid) }\n        function newPin(p) { studio.anotar(\"pin nuevo\") }\n        function speakerOnAir(uid, si) {", 1)
+    texto = texto.replace("function speakerOnAir(uid, si) {", "function newPin(p) { studio.anotar(\"pin nuevo\") }\n        function speakerOnAir(uid, si) {", 1)
     fin = texto.rstrip().rfind("}")
     studio = tmp_path / "Studio.qml"
     studio.write_text(texto[:fin] + FUENTES % json.dumps(ESCENAS, ensure_ascii=False) + "}\n", encoding="utf-8")
@@ -128,7 +128,7 @@ def test_terminar_no_deja_a_nadie_adentro(tmp_path):
         return JSON.stringify({ pregunta: pregunta, hecho: Array.from(Studio.hecho) })""",
                {"escenas.nombres": list(ESCENAS), "oficio.vista": {"temas": [{"id": "m1", "titulo": "Presupuesto", "estado": "hecho"}]}})
     assert "Quedan 2 personas a distancia" in r["pregunta"], "la pregunta dice cuántos quedan"
-    assert {"despedir:a", "despedir:b"} <= set(r["hecho"]), "al terminar se despide a todos"
+    assert {"sacar:a", "sacar:b"} <= set(r["hecho"]), "al terminar se despide a todos"
 
 
 def test_la_lista_de_outlook(tmp_path):
