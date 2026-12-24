@@ -1749,7 +1749,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>QrPage</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/pages/QrPage.qml" line="+37"/>
+        <location filename="../src/app/qml/pages/QrPage.qml" line="+42"/>
         <source>%n guardado</source>
         <translation>
             <numerusform>%n guardado</numerusform>

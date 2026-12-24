@@ -49278,7 +49278,7 @@ Croissant $ 3.00</translation>
 <context>
     <name>QrPage</name>
     <message>
-        <location filename="../src/app/qml/pages/QrPage.qml" line="+35"/>
+        <location filename="../src/app/qml/pages/QrPage.qml" line="+40"/>
         <source>Códigos QR</source>
         <translation>QR codes</translation>
     </message>
@@ -49306,7 +49306,7 @@ Croissant $ 3.00</translation>
         <translation>How many squares per side</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+39"/>
         <source>Del aparato</source>
         <translation>Device</translation>
     </message>
@@ -49346,7 +49346,7 @@ Croissant $ 3.00</translation>
         <translation>None yet. Choose a type on the right and save it.</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+39"/>
         <source>Nombre para guardarlo (WiFi de la sala)</source>
         <translation>Name to save it (Room WiFi)</translation>
     </message>
@@ -49367,7 +49367,7 @@ Croissant $ 3.00</translation>
         <translation>New</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+55"/>
         <source>Este lo arma el sistema: lleva la clave que corresponda en cada momento. Por eso se guarda QUÉ es, no el texto, y el código sale siempre al día.</source>
         <translation>The system builds this one: it carries whatever key applies at any moment. That&apos;s why WHAT it is gets saved, not the text, and the code is always up to date.</translation>
     </message>
@@ -49377,7 +49377,7 @@ Croissant $ 3.00</translation>
         <translation>Request the link again</translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+53"/>
         <source>Guardar PNG</source>
         <translation>Save PNG</translation>
     </message>
@@ -49407,7 +49407,7 @@ Croissant $ 3.00</translation>
         <translation>“%1” is in the “%2” scene.</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
         <source>Cómo se ve</source>
         <translation>Appearance</translation>
     </message>
@@ -59988,7 +59988,7 @@ Oakfield</translation>
 <context>
     <name>TorneoResultados</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/TorneoResultados.qml" line="+19"/>
+        <location filename="../src/app/qml/interfaces/trabajo/TorneoResultados.qml" line="+23"/>
         <source>Todavía no hay partidos. Cargá los equipos en «Preparar» y el programa arma el fixture.</source>
         <translation>There are no matches yet. Add the teams in &quot;Prepare&quot; and the program builds the fixtures.</translation>
     </message>
@@ -60043,7 +60043,7 @@ Oakfield</translation>
         <translation>No date</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+32"/>
         <source>Este se está jugando: llevalo a la derecha, en «El partido».</source>
         <translation>This one is being played: run it on the right, in &quot;The match&quot;.</translation>
     </message>
@@ -60058,7 +60058,7 @@ Oakfield</translation>
         <translation>That day doesn&apos;t exist. Check it and try again.</translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+51"/>
         <source>vs.</source>
         <translation>vs.</translation>
     </message>
@@ -60194,7 +60194,12 @@ Oakfield</translation>
         <translation>Yes, delete the result</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>Mientras lo cargabas, llegó otro resultado: %1. Si guardás, queda el tuyo.</source>
+        <translation>While you were entering it, another result came in: %1. If you save, yours stays.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
@@ -60217,6 +60222,11 @@ Oakfield</translation>
         <location line="+0"/>
         <source>Sí, salió 0 a 0</source>
         <translation>Yes, it ended 0-0</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sí, guardar el mío</source>
+        <translation>Yes, save mine</translation>
     </message>
 </context>
 <context>
@@ -75834,7 +75844,7 @@ Data (from %2): %3</translation>
         <translation>the room screen</translation>
     </message>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4109"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4113"/>
         <source>«%1» tiene que ser una de estas: %2.</source>
         <translation>&quot;%1&quot; has to be one of these: %2.</translation>
     </message>
@@ -129346,7 +129356,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/board</name>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4104"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4108"/>
         <source>Este enlace no trae la clave del tablero. Escaneá el QR desde la consola del operador.</source>
         <translation>This link doesn&apos;t include the board key. Scan the QR from the operator console.</translation>
     </message>
@@ -131855,6 +131865,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
+        <source>Sí, guardar el mío</source>
+        <translation>Yes, save mine</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Sí, salió 0 a 0</source>
         <translation>Yes, it ended 0-0</translation>
     </message>
@@ -131862,6 +131877,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+2"/>
         <source>Empataron y uno tiene que pasar. ¿Cómo salieron los penales?</source>
         <translation>It ended level and one has to go through. How did the penalties go?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mientras lo cargabas, llegó otro resultado: %1. Si guardás, queda el tuyo.</source>
+        <translation>While you were entering it, another result came in: %1. If you save, yours stays.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -132034,12 +132054,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Back to how it was</translation>
     </message>
     <message>
-        <location line="-384"/>
+        <location line="-388"/>
         <source>Cerrar</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location line="+406"/>
+        <location line="+410"/>
         <source>Precio nuevo</source>
         <translation>New price</translation>
     </message>
@@ -132244,12 +132264,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Now</translation>
     </message>
     <message>
-        <location line="-286"/>
+        <location line="-290"/>
         <source>Su código se ve en la computadora.</source>
         <translation>Their code can be seen on the computer.</translation>
     </message>
     <message>
-        <location line="+256"/>
+        <location line="+260"/>
         <source>Van empatados y uno tiene que pasar. ¿Cómo se define?</source>
         <translation>It&apos;s a tie and one team has to go through. How is it decided?</translation>
     </message>
@@ -132827,7 +132847,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-3190"/>
+        <location line="-3194"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
