@@ -184,6 +184,20 @@ int main() {
         for (const json& malo : {json{{"modo", "quizas"}}, json{{"color", "rojo"}}, json("tapar")})
             CHECK(!salidas::editar(l, "principal", json{{"cuidado", malo}}).empty() && l.salidas.front().cuidado == c,
                   "caras: un dato malo avisa y sigue tapando como estaba");
+        // Con una sola salida sin tapar las caras se ven igual: lo de una vale para todas.
+        CHECK(salidas::agregar(l, {"vertical", "Vertical", {}, 0, {}, {}, {}, json::object()}).empty() && l.buscar("vertical")->cuidado == c,
+              "caras: una salida nueva nace tapada como las demás");
+        CHECK(salidas::grabacionDestapada({json{{"modo", "tapar"}}}) && !salidas::grabacionDestapada({c}) && !salidas::grabacionDestapada({json::object()}),
+              "caras: se sabe si la grabación muestra lo que afuera se tapa");
+        CHECK(salidas::editar(l, "vertical", json{{"cuidado", {{"modo", "listo"}}}}).empty() && l.salidas.front().cuidado == l.buscar("vertical")->cuidado,
+              "caras: cambiarlo en una lo cambia en todas");
+        l.salidas.front().cuidado = {{"modo", "tapar"}, {"ver", {"Docente", "Sala"}}};
+        l.salidas.back().cuidado = json::object();
+        l = salidas::leer(salidas::aJson(l));
+        CHECK(l.buscar("vertical")->cuidado.value("modo", "") == "tapar", "caras: un archivo con cada una por su lado se lee tapando todas");
+        l.salidas.back().cuidado = {{"modo", "tapar"}, {"ver", {"Docente"}}};
+        CHECK(salidas::leer(salidas::aJson(l)).salidas.front().cuidado["ver"] == json::array({"Docente"}),
+              "caras: queda a la vista solo la cámara que lo está en todas");
         // Lo escrito a mano con un error no deja la salida destapada por sorpresa.
         const json raro = salidas::cuidadoDeJson(json::object(), json{{"modo", "tapar"}, {"estilo", "nada"}});
         CHECK(raro.value("modo", "") == "tapar", "caras: un estilo que no existe no apaga nada");

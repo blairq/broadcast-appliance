@@ -27,6 +27,9 @@ class GrabacionesModel : public JsonListModel {
     void refrescar();
     /// La carpeta donde se graba ahora (la de la foto: FotoMotor::sala.carpetaGrabacion).
     QString carpeta() const { return QString::fromStdString(carpeta_); }
+    /// "" si se puede publicar `archivo`; si no, por qué. Con «Ocultar rostros» tapando lo que se
+    /// transmite, una grabación que quedó sin tapar no se sube: mostraría lo que se está cuidando.
+    QString porQueNoSubir(const QString& archivo) const;
 
    private:
     VentanillaMotor& ventanilla_;
