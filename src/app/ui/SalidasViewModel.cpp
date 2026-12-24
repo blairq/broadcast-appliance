@@ -529,6 +529,20 @@ void SalidasViewModel::placaUi(bool activar, const QString& texto, const QString
           });
 }
 
+void SalidasViewModel::placaDelOficioUi(bool activar, const QString& texto, const QString& porque, const QString& audio, int ms) {
+    std::vector<std::string> ids;
+    for (const FotoMotor::Salida& s : p_.ventanilla.foto().salidas) ids.push_back(s.id);
+    if (ids.empty()) ids.emplace_back();
+    const salidas::ReglasAire::Dueno dueno{
+        "oficio", (porque.isEmpty() ? tr("La tapó este sistema: se destapa desde donde se tapó.") : porque).toStdString()};
+    pedir("oficio_placa", [&sa = *seguridadAire_, ids, activar, t = texto.toStdString(), a = audio.toStdString(), ms, dueno](AppRuntime&) {
+        std::string error;
+        for (const std::string& s : ids)
+            if (const std::string e = sa.placa(activar, t, {}, ms, s, a, dueno); !e.empty()) error = e;
+        return error;
+    });
+}
+
 QStringList SalidasViewModel::textosPlacaDe(const FotoMotor& f) {
     const FotoMotor::Salida* s = f.salida({});
     return textosDePlaca(s != nullptr ? QString::fromStdString(s->placa.value("placa_texto", std::string())) : QString());

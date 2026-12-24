@@ -20,6 +20,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "emision/ReglasAire.hpp"
+
 namespace ba::app {
 class AppRuntime;
 }
@@ -33,10 +35,15 @@ class SeguridadAire {
     /// `audio`: "bajar" (el audio baja con el negro) o "mantener". "" o el error.
     std::string ftb(bool activar, int ms, const std::string& audio, const std::string& salida = {});
     /// La placa con `texto` (y una imagen opcional). `audio`: "mantener" (la música de espera
-    /// se sigue oyendo) o "bajar" (no sale nada de la sala). "" o el error.
+    /// se sigue oyendo) o "bajar" (no sale nada de la sala). `dueno`: quien la pone para que
+    /// nadie más la saque ni le cambie el sonido (ReglasAire); al sacarla él, deja de ser suya.
+    /// "" o el error (si es de otro, por qué).
     std::string placa(bool activar, const std::string& texto, const std::string& imagen, int ms,
-                      const std::string& salida = {}, const std::string& audio = "mantener");
-    /// {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}, de la salida.
+                      const std::string& salida = {}, const std::string& audio = "mantener",
+                      const salidas::ReglasAire::Dueno& dueno = {});
+    /// La placa sigue puesta, pero deja de ser de `quien`: la puede sacar cualquiera.
+    void soltarPlaca(const std::string& quien, const std::string& salida = {});
+    /// {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio, placa_porque}, de la salida.
     nlohmann::json estado(const std::string& salida = {}) const;
 
    private:

@@ -142,6 +142,38 @@ Si se pide el mismo vivo para otra salida, `salida_destino_asignar` contesta con
 - `ServicioEmision::guardarDestino` rechaza un destino que choca con otro (también los que
   llegan por `stream_destino_agregar` o el diálogo de RTMP/SRT).
 
+## Lo que un oficio pone como condición
+
+`transmision` (en la ventana de cada versión) le dice a «Salir en vivo» cómo transmite ese oficio. Dos cosas valen
+además para el programa entero, se pida desde donde se pida (`src/app/emision/ReglasAire.hpp`):
+
+- **La placa con dueño.** `Studio.salidas.placaDelOficioUi(true, texto, porque)` (o `SeguridadAire::placa` con un
+  `Dueno`) tapa la imagen y el sonido de todas las salidas. Mientras esté, la ventana, los botones y `aire_placa` no la
+  sacan ni la cambian, y contestan `porque`. Sacarla de ahí la suelta; `SeguridadAire::soltarPlaca` la deja puesta y sin
+  dueño. No tapa la señal limpia ni frena las grabaciones de cada cámara aparte: eso lo decide el oficio. Tras un corte
+  de luz vuelve puesta y sin dueño: el oficio la vuelve a tomar si le corresponde.
+- **`transmision.falta`.** Un texto con lo que hay que confirmar antes de transmitir. Mientras no esté vacío no arranca
+  ninguna transmisión: ni la ventana, ni «Salidas», ni `stream_start`. Con algo ya saliendo no vuelve a preguntar, y lo
+  que se retoma tras un corte tampoco pregunta.
+
+`calla: true` hace que la placa de la ventana tampoco deje oír nada. `escenaEspera` empieza con esa escena en lugar de
+la placa; con `calla`, cierra los micrófonos abiertos y los vuelve a abrir con «Empezar de verdad».
+
+## El retardo
+
+`stream.retardoS` demora lo que se transmite; el negro (`aire_ftb`) tira lo que todavía no salió. Después de taparlo hay
+que esperar unos dos segundos para destapar: antes no habría nada tapado que repetir y las plataformas se quedarían sin
+señal todo el retardo. Hasta entonces, destapar contesta que sigue tapado. `src/motor/tests/test_retardo_salida.cpp` lo
+mide con GStreamer.
+
+## Lo que falta
+
+- **Subtítulos ocultos dentro del video (CEA-608).** No salen: `BroadcastEngine::enviarCaption` no hace nada. El estado
+  de los subtítulos lo dice con `llega`. Hoy solo le llegan a quien mira por la dirección de subtítulos de YouTube.
+- **El atraso entre la página y el video.** La página muestra lo de ahora y el vivo llega después (el retardo elegido más
+  lo que tarda la plataforma, que ninguna informa). La letra, el marcador y el cierre de una votación se ven antes en la
+  página que en el video.
+
 ## Falta probar a mano
 
 Con cuentas reales (no se hizo): conectar una segunda cuenta de YouTube, Twitch y Facebook;
