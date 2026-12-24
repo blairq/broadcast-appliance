@@ -414,6 +414,23 @@ ApplicationWindow {
             }
         }
     }
+    // La crítica se bajó sola (volvió el sonido, la señal, la imagen): se dice unos
+    // segundos en el mismo lugar, sin rojo ni sonido, y se va. Queda en el historial.
+    Rectangle {
+        id: franjaVolvio
+        visible: !Studio.alarmas.hayCritica && Studio.alarmas.volvio !== ""
+        z: 70
+        anchors { left: parent.left; right: parent.right; top: parent.top
+                  leftMargin: win.libreIzq; rightMargin: win.libreDer; topMargin: win.libreArr }
+        height: 34
+        color: Theme.tenida(Theme.ok, 0.22)
+        Text {
+            anchors { fill: parent; leftMargin: 16; rightMargin: 10 }
+            verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+            text: qsTr("✓ %1").arg(Studio.alarmas.volvio)
+            color: Theme.text; font { pixelSize: 14; weight: Font.Bold }
+        }
+    }
     Shortcut {
         sequence: "R"
         enabled: Studio.alarmas.hayCritica

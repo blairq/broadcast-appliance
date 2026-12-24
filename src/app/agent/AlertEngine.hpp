@@ -147,6 +147,11 @@ class AlertEngine : public QObject {
     json activas() const;
     /// Reconoce una (por id de evento) o todas (0). Devuelve cuántas.
     int reconocer(std::uint64_t eventoId);
+    /// Las alarmas que se bajaron solas hace poco («Volvió el sonido: estuvo en silencio
+    /// 18 s»): cada una se muestra unos segundos (`hastaMs`) y se va; queda en events().
+    json resueltas() const;
+    /// Cuánto se muestra el aviso de una alarma que se bajó sola.
+    static constexpr std::int64_t kMostrarResueltaMs = 8000;
     /// Las críticas por reconocer (la franja roja de la app, el control web, el MCP: una
     /// sola regla). `hay`: alguna, suene o no (silenciar corta el sonido, no la alarma);
     /// `silenciadas`: hay y todas están silenciadas; `sonando`: alguna suena.
@@ -175,8 +180,12 @@ class AlertEngine : public QObject {
    signals:
     /// Un disparo: {id, ruleId, ruleName, type, text, at, notify[], actions[]}.
     void fired(const nlohmann::json& event);
-    /// Cambiaron las alarmas por reconocer.
+    /// Cambiaron las alarmas por reconocer (o las que se bajaron solas).
     void alarmasCambio();
+    /// Una alarma por reconocer se bajó sola: su causa se arregló y siguió bien
+    /// `params.volverSec` (5 s por omisión). {id, ruleId, ruleName, type, text, resuelta: true,
+    /// data: {duroSeg}, notificar[]}. Va al historial (events) pero no corre acciones.
+    void resuelta(const nlohmann::json& event);
     /// Cambiaron las reglas (crear, cambiar, borrar, restablecer las de fábrica).
     /// Lo emite el motor, no quien lo llamó: la vista se entera sola venga el
     /// cambio de la interfaz, del MCP o de un plugin.
@@ -205,7 +214,19 @@ class AlertEngine : public QObject {
     bool novedadesListas_ = false;                    ///< la primera vuelta solo anota
     std::uint64_t roomVisto_ = 0;                     ///< roomNumero de la foto que ya se recorrió (0: ninguna)
 
-    void fire(json& rule, State& st, const std::string& text, const json& data, std::int64_t now);
+    /// `cond`: la clave de la condición que la causa (la de `st.since`) en las que se
+    /// arreglan solas; `volver`: el texto de cuando vuelve, con \x01 donde van los segundos.
+    void fire(json& rule, State& st, const std::string& text, const json& data, std::int64_t now,
+              const std::string& cond = std::string(), const std::string& volver = std::string());
+    /// La condición `k` de la regla está mal: si su alarma estaba por bajarse, sigue.
+    static void mal(State& st, const std::string& k) { st.since.erase("ok:" + k); }
+    /// La condición `k` está bien. Sin una alarma suya esperando, se olvida (como antes).
+    /// Con una: cuenta cuánto lleva bien y, cumplido `volverSec`, la baja (resuelta());
+    /// mientras tanto la condición sigue «avisada» (no se dispara otra por lo mismo, y un
+    /// sonido que va y viene no hace parpadear la franja).
+    void bien(json& rule, State& st, const std::string& k, std::int64_t now);
+    std::vector<json> resueltas_; ///< las bajadas solas, mientras se muestran
+    void despertar(std::uint64_t id); ///< a quien espera eventos (alert_wait)
     void save() const;
     void load();
     std::string newId();
