@@ -35,7 +35,7 @@ Bloque {
                 spacing: 6
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: canal.name; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: (Studio.conference.nombresVistos[canal.name] || canal.name); color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
                     GlassButton { compact: true; letra: 13; active: canal.muted; activeColor: Theme.live; text: canal.muted ? qsTr("Silenciado: abrir") : qsTr("Silenciar")
                                   onClicked: Studio.mixer.setMuted(canal.name, !canal.muted) }
                 }
@@ -60,7 +60,7 @@ Bloque {
                     value: canal.volumeDb
                     enabled: !canal.muted
                     onMoved: Studio.mixer.setVolumeDb(canal.name, value)
-                    Accessible.name: qsTr("Volumen de %1").arg(canal.name)
+                    Accessible.name: qsTr("Volumen de %1").arg((Studio.conference.nombresVistos[canal.name] || canal.name))
                 }
             }
         }
