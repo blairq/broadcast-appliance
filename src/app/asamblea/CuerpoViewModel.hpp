@@ -26,7 +26,9 @@ class CuerpoViewModel : public QObject {
     void avisarError(const std::string& e) { avisarError(QString::fromStdString(e)); }
     Q_PROPERTY(QString nombre READ nombre NOTIFY cambio)
     Q_PROPERTY(QVariantList integrantes READ integrantes NOTIFY cambio)
-    /// {filas, columnas, bancas: [{banca, fila, columna, integrante?}], sin_lugar}.
+    /// Los integrantes son los inventados de la plantilla: hay que cargar los de verdad.
+    Q_PROPERTY(bool ejemplo READ ejemplo NOTIFY cambio)
+    /// {filas, columnas, forma?, bancas: [{banca, fila, columna, integrante?}], sin_lugar}.
     Q_PROPERTY(QVariantMap recinto READ recinto NOTIFY cambio)
     /// Cuántas fotos faltan sacar de la tanda de capturarFaltantes (0 = ninguna en curso).
     Q_PROPERTY(int fotosPendientes READ fotosPendientes NOTIFY fotosPendientesCambio)
@@ -42,6 +44,9 @@ class CuerpoViewModel : public QObject {
     /// La toma de una banca (cámara y posición; `camara` vacía la saca). El error va por la señal del modelo.
     Q_INVOKABLE void setToma(const QString& banca, const QString& camara, const QString& posicion);
     Q_INVOKABLE bool borrar(const QString& id);
+    bool ejemplo() const { return c_->deEjemplo(); }
+    /// Saca a todos, para empezar con los propios.
+    Q_INVOKABLE void vaciar() { c_->vaciar(); }
     Q_INVOKABLE bool validar(const QString& id);
     /// Importa una planilla CSV. Texto con lo que pasó.
     Q_INVOKABLE QString importar(const QString& archivo, bool reemplazar);

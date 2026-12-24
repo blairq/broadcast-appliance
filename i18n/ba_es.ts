@@ -339,7 +339,7 @@
 <context>
     <name>ChatJunto</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+147"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+155"/>
         <source>%n mensaje(s) nuevo(s)</source>
         <translation>
             <numerusform>%n mensaje nuevo</numerusform>

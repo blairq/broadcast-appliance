@@ -33,6 +33,7 @@
 #include <filesystem>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace ba::app::asamblea {
 
@@ -73,6 +74,8 @@ class Cuerpo {
     /// Una banca con `x`, `y` se ubicó a mano en el hemiciclo: en anchos de banca
     /// desde el centro de la presidencia (y negativa hacia arriba), las mismas
     /// unidades que los arcos (radio de adentro max(1,4·columnas/π, 1,4), 1,32 por fila).
+    /// Con `completo`, cada una trae además `px`, `py`: dónde va dibujada, sea cual sea la distribución.
+    /// `forma`: la sala estándar que se eligió, o «a_mano» si después se movió alguna.
     json recinto(bool completo = true) const;
     /// Cambia el recinto: {filas?, columnas?, bancas?: [{banca, fila, columna, x?, y?}]
     /// (reemplaza la lista), mover?: {banca, fila, columna} (una sola; fila
@@ -80,7 +83,15 @@ class Cuerpo {
     /// de adelante para atrás), presidencia?: banca ("" la saca), posicion?: {banca,
     /// x, y} (en el hemiciclo; x null la vuelve a su arco), posiciones_auto?: true
     /// (todas a su arco)}. "" o el error (y no cambia nada).
+    /// forma?: "hemiciclo" | "herradura" | "enfrentadas" | "filas" | "mesa" acomoda a todos en una sala
+    /// de esas (y los que se carguen después, también, mientras no se mueva ninguna a mano).
     std::string setRecinto(const json& cambios);
+    /// Dónde va dibujada cada banca: {"<banca>": [x, y]}. Vacío en la lista. Para el tablero.
+    json lugares() const;
+    /// Los integrantes son los de la plantilla, inventados: hay que cargar los de verdad.
+    bool deEjemplo() const { return datos_.value("ejemplo", false) == true; }
+    /// Saca a todos (los de ejemplo, para empezar con los propios). Las tomas de cada banca quedan.
+    void vaciar();
 
     /// Importa una planilla CSV (separada por coma o punto y coma, con
     /// encabezado: banca, nombre, cargo, bloque, distrito, camara, posicion,
@@ -109,6 +120,11 @@ class Cuerpo {
 
    private:
     void guardarArchivo() const;
+    /// Las bancas del cuerpo, en orden (numérico si son números), sin la de la presidencia.
+    std::vector<std::string> enOrden(const std::string& presidencia) const;
+    /// Acomoda a todos según `r["forma"]`, si es una estándar.
+    void ubicarPorForma(json& r) const;
+    void reacomodar();
     /// Cambia la toma sin guardar (setToma y guardar guardan, y avisan, una vez).
     std::string ponerToma(const std::string& banca, const std::string& camara, const std::string& posicion);
     /// El integrante con `preset_ptz` = la toma de su banca.

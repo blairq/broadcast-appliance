@@ -24,14 +24,23 @@ Bloque {
     function revelar(p) {
         ApplicationWindow.window.confirm({ title: qsTr("¿Decir en la página cómo quedó el punto %1?").arg(p.n),
             text: qsTr("Se trató en sesión reservada. Se va a leer: «%1». Lo que se habló sigue sin salir.").arg(raiz.estadoDe(p)),
-            accept: qsTr("Decirlo"), reject: qsTr("Dejarlo reservado"), action: () => raiz.o.editarUi(p.n, { reservado: false }) })
+            accept: qsTr("Decirlo"), reject: qsTr("Dejarlo reservado"), action: () => raiz.o.revelarUi(p.n) })
+    }
+    /// Sacarlo de la sesión cambia el acta y la página: pregunta.
+    function sacar(p, estado) {
+        ApplicationWindow.window.confirm({ title: estado === "comision" ? qsTr("¿El punto %1 vuelve a comisión?").arg(p.n) : qsTr("¿El punto %1 se retira?").arg(p.n),
+            text: qsTr("«%1». Queda así en el acta y en la página.").arg(p.titulo), accept: estado === "comision" ? qsTr("Vuelve a comisión") : qsTr("Se retira"), reject: qsTr("Cancelar"),
+            action: () => raiz.o.puntoUi(p.n, estado, ""), peligro: false })
     }
     function tratar(p) {
         const seguir = () => raiz.o.puntoUi(p.n, "en_tratamiento", "")
+        const avisos = []
         // El que se deja sin resultado queda «tratado»: que sea a propósito.
-        if (raiz.actual && !raiz.actual.resultado)
-            ApplicationWindow.window.confirm({ title: qsTr("¿Pasar al punto %1?").arg(p.n),
-                text: qsTr("El punto %1 no se votó: queda como tratado, sin resultado.").arg(raiz.actual.n), accept: qsTr("Pasar"), reject: qsTr("Quedarse"), action: seguir, peligro: false })
+        if (raiz.actual && raiz.actual.n !== p.n && !raiz.actual.resultado) avisos.push(qsTr("El punto %1 no se votó: queda como tratado, sin resultado.").arg(raiz.actual.n))
+        if (p.reservado && raiz.s.estado === "abierta") avisos.push(qsTr("El punto %1 se trató en reserva: si se trata ahora, la página lo muestra.").arg(p.n))
+        if (avisos.length > 0)
+            ApplicationWindow.window.confirm({ title: qsTr("¿Tratar el punto %1?").arg(p.n),
+                text: avisos.join(" "), accept: qsTr("Tratarlo"), reject: qsTr("Quedarse"), action: seguir, peligro: false })
         else seguir()
     }
 
@@ -94,10 +103,10 @@ Bloque {
             MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menu.popup() }
             Menu {
                 id: menu
-                MenuItem { text: qsTr("Tratar ahora"); enabled: !punto.ahora; onTriggered: raiz.tratar(punto.modelData) }
+                MenuItem { text: qsTr("Tratar ahora"); enabled: !punto.ahora || (!!punto.modelData.reservado && raiz.s.estado === "abierta"); onTriggered: raiz.tratar(punto.modelData) }
                 MenuItem { text: qsTr("Poner a votación…"); enabled: raiz.sesiona && !raiz.s.votacion; onTriggered: votar.abrirCon(punto.modelData) }
-                MenuItem { text: qsTr("Vuelve a comisión"); onTriggered: raiz.o.puntoUi(punto.modelData.n, "comision", "") }
-                MenuItem { text: qsTr("Se retira"); onTriggered: raiz.o.puntoUi(punto.modelData.n, "retirado", "") }
+                MenuItem { text: qsTr("Vuelve a comisión"); onTriggered: raiz.sacar(punto.modelData, "comision") }
+                MenuItem { text: qsTr("Se retira"); onTriggered: raiz.sacar(punto.modelData, "retirado") }
                 MenuItem { visible: !!punto.modelData.reservado && raiz.s.estado !== "reservada"; height: visible ? implicitHeight : 0
                            text: qsTr("Decir en la página cómo quedó…"); onTriggered: raiz.revelar(punto.modelData) }
                 MenuItem { text: qsTr("Queda pendiente"); onTriggered: raiz.o.puntoUi(punto.modelData.n, "pendiente", "") }
@@ -107,11 +116,13 @@ Bloque {
     GlassButton {
         Layout.fillWidth: true
         implicitHeight: 44
-        visible: raiz.sesiona && !raiz.s.votacion
+        visible: raiz.sesiona && !raiz.s.votacion && !!raiz.actual
         active: !!raiz.actual && !raiz.actual.resultado; activeColor: Theme.destacado
-        text: raiz.actual ? qsTr("Poner a votación el punto %1").arg(raiz.actual.n) : qsTr("Votar una moción")
+        text: raiz.actual ? qsTr("Poner a votación el punto %1").arg(raiz.actual.n) : ""
         onClicked: votar.abrirCon(raiz.actual)
     }
+    // Una moción de orden no es el voto del punto que se trata: siempre a mano, y sin punto.
+    GlassButton { Layout.fillWidth: true; visible: raiz.sesiona && !raiz.s.votacion; text: qsTr("Votar una moción…"); onClicked: votar.abrirCon(null) }
     GlassButton { Layout.fillWidth: true; visible: !raiz.s.votacion; text: qsTr("Agregar sobre tablas"); onClicked: { nuevo.open(); titulo.forceActiveFocus() } }
 
     AbrirVotacion { id: votar }
@@ -132,6 +143,8 @@ Bloque {
             Text { text: qsTr("Un punto sobre tablas"); color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 20; weight: Font.Bold } }
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Entra al final de la lista. Si el cuerpo tiene que aceptarlo, votá antes la moción.")
                    color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+            Text { visible: raiz.s.estado === "reservada"; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Estás en reserva: este tema no se publica.")
+                   color: Theme.live; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
             TextField { id: titulo; Layout.fillWidth: true; placeholderText: qsTr("Qué se trata"); placeholderTextColor: Theme.textDim; color: Theme.text; font { family: Theme.font; pixelSize: 16 } onAccepted: nuevo.agregar() }
             TextField { id: numero; Layout.fillWidth: true; placeholderText: qsTr("Expediente (si tiene)"); placeholderTextColor: Theme.textDim; color: Theme.text; font { family: Theme.font; pixelSize: 16 } onAccepted: nuevo.agregar() }
             TextField { id: autor; Layout.fillWidth: true; placeholderText: qsTr("Quién lo presenta"); placeholderTextColor: Theme.textDim; color: Theme.text; font { family: Theme.font; pixelSize: 16 } onAccepted: nuevo.agregar() }

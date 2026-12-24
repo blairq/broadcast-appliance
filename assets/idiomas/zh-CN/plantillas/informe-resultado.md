@@ -1,7 +1,11 @@
-# 会议结果 — {{cuerpo}}
+# {{titulo}} — {{cuerpo}}
 
 **{{evento}}** · {{fecha}} {{hora}}
 
+{{#acta}}
+{{.}}
+{{/acta}}
+{{^acta}}
 ## 法定人数
 
 **{{quorum.estado}}**：出席 {{quorum.presentes}} 人，需要 {{quorum.necesarios}} 人（共 {{quorum.miembros}} 名成员）。
@@ -9,11 +13,11 @@
 ## 议程
 
 {{#puntos.0}}
-| 序号 | 议案 | 事由 | 状态 | 结果 |
-|---|---|---|---|---|
+| 序号 | 事由 | 状态 | 结果 |
+|---|---|---|---|
 {{/puntos.0}}
 {{#puntos}}
-| {{n}} | {{expediente}} | {{titulo}} | {{estado}} | {{resultado}} |
+| {{n}} | {{#expediente}}{{expediente}}: {{/expediente}}{{titulo}} | {{estado}} | {{resultado}} |
 {{/puntos}}
 {{^puntos}}
 未载入议程。
@@ -39,6 +43,7 @@
 {{^palabra}}
 没有发言记录。
 {{/palabra}}
+{{/acta}}
 
 ---
 

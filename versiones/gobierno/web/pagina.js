@@ -18,6 +18,7 @@
     return { si: t("Aprobado"), no: t("Rechazado"), en_tratamiento: t("Se trata ahora"), comision: t("A comisión"), retirado: t("Retirado"),
       tratado: t("Tratado, sin votar"), otro: x.resultado || t("Votado") }[r] || t("Todavía no se trató");
   }
+  const desempate = (x) => llenar(aprobado(x) ? t("Empate %1 a %2. Desempató la presidencia: aprobado.") : t("Empate %1 a %2. Desempató la presidencia: rechazado."), x.votos.si, x.votos.no);
   const MAYORIAS = () => ({
     simple: t("Hacían falta más votos a favor que en contra."),
     absoluta: t("Hacía falta más de la mitad de los presentes."),
@@ -32,18 +33,21 @@
   const conAnio = (d) => dia(d) + (String(d || "").slice(0, 4) === String(new Date(BAEvento.ahora()).getFullYear()) ? "" : " (" + String(d).slice(0, 4) + ")");
 
   // --- El plano de bancas -----------------------------------------------------------------------
-  // El mismo de la mesa: la presidencia abajo al centro y cada fila un arco (o una grilla).
+  // El mismo de la mesa: la presidencia abajo al centro y cada banca donde está en la sala (x, y); si no
+  // lo tiene, cada fila es un arco (o una grilla).
   function lugares(r) {
     const F = r.filas, C = r.columnas, l = [];
     if (r.distribucion === "hemiciclo") {
-      const r0 = Math.max((1.4 * C) / Math.PI, 1.4), r1 = r0 + 1.32 * (F - 1), m = 0.6;
+      const r0 = Math.max((1.4 * C) / Math.PI, 1.4), m = 0.6;
       for (const b of r.bancas) {
         if (typeof b.x === "number" && typeof b.y === "number") { l.push([b, b.x, b.y]); continue; }
         const radio = r0 + 1.32 * b.fila, ang = Math.PI * (1 - (b.columna + 0.5) / C);
         l.push([b, radio * Math.cos(ang), -radio * Math.sin(ang)]);
       }
       if (r.presidencia) l.push([r.presidencia, 0, 0]);
-      return { l, vb: [-(r1 + m), -(r1 + m), 2 * (r1 + m), r1 + 2 * m] };
+      // El recuadro, el de las bancas: la sala puede ser de cualquier forma.
+      const xs = l.map((q) => q[1]), ys = l.map((q) => q[2]), x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m;
+      return { l, vb: [x0, y0, Math.max(...xs) + m - x0, Math.max(...ys) + m - y0] };
     }
     for (const b of r.bancas) l.push([b, b.columna * 1.2, (b.fila + (r.presidencia ? 1.4 : 0)) * 1.2]);
     if (r.presidencia) l.push([r.presidencia, ((C - 1) * 1.2) / 2, 0]);
@@ -90,13 +94,13 @@
     const id = (sesion ? sesion.dia + "/" : "") + (x.id || x.numero);
     const fin = !!sesion || termino(e);
     const r = fin && x.estado === "en_tratamiento" && !x.votos ? "tratado" : resuelto(x);
-    const docs = sesion ? [] : (e.documentos || []).filter((d) => (d.puntos || []).map((n) => "p" + n).includes(x.id));
+    const docs = (e.documentos || []).filter((d) => (sesion ? (x.documentos || []).includes(d.id) : (d.puntos || []).map((n) => "p" + n).includes(x.id)));
     const yaSeVoto = !!x.votos;
     const video = x.video && /^[\w-]{6,20}$/.test(x.video.youtube || "") ? "https://www.youtube.com/watch?v=" + x.video.youtube + "&t=" + (+x.video.s || 0) + "s" : "";
     const detalle = [
       x.autor && h("p", h("b", t("Lo presentó") + " "), x.autor),
       x.comision && h("p", h("b", t("Pasó por") + " "), x.comision),
-      yaSeVoto && !(r === "no" && x.votos.si > x.votos.no) && MAYORIAS()[x.mayoria] && h("p", MAYORIAS()[x.mayoria]),
+      yaSeVoto && !x.desempate && !(r === "no" && x.votos.si > x.votos.no) && MAYORIAS()[x.mayoria] && h("p", MAYORIAS()[x.mayoria]),
       votacion(e, x),
       docs.length ? documentos(docs) : null,
       video && h("a.boton.segundo", { href: video }, t("Ver ese momento de la sesión")),
@@ -105,6 +109,7 @@
     const cabeza = [
       r !== "sin_decir" && h("span.quedo.q-" + r, comoQuedo(x, fin), yaSeVoto && h("span.num", llenar(t("%1 a %2"), x.votos.si, x.votos.no))),
       h("span.que", h("b", x.titulo), x.resumen && h("span", x.resumen),
+        yaSeVoto && x.desempate && h("span", desempate(x)),
         // Más a favor que en contra y rechazado: se explica sin tener que abrirlo.
         yaSeVoto && r === "no" && x.votos.si > x.votos.no && MAYORIAS()[x.mayoria] && h("span", h("b.no-alcanzo", t("No alcanzó.") + " "), MAYORIAS()[x.mayoria]), x.numero && h("small", llenar(t("Expediente %1"), x.numero))),
     ];
@@ -160,7 +165,7 @@
     const filas = [[t("Día"), t("Expediente"), t("Título"), t("Resultado"), t("Integrante"), t("Bloque"), t("Voto")]];
     for (const s of sesiones)
       for (const x of s.expedientes)
-        for (const n of x.nominal || []) filas.push([s.dia, x.numero, x.titulo, comoQuedo(x, true), n.nombre, n.bloque, VOTOS[n.voto] || n.voto]);
+        for (const n of x.nominal || []) filas.push([s.dia, x.numero, x.titulo, comoQuedo(x, true) + (x.desempate ? " (" + t("desempató la presidencia") + ")" : ""), n.nombre, n.bloque, VOTOS[n.voto] || n.voto]);
     return filas;
   }
   function bajarVotos(sesiones, nombre) {
@@ -219,7 +224,7 @@
     }
     if (s.estado === "intermedio") {
       return [h("h2", t("Cuarto intermedio")),
-        h("p.grande", s.vuelveMs > BAEvento.ahora() ? llenar(t("La sesión sigue a las %1."), BAEvento.hora(s.vuelveMs)) : t("La sesión sigue en un rato.")), presentes(e)];
+        h("p.grande", s.vuelveMs > BAEvento.ahora() ? llenar(t("La sesión sigue a las %1."), BAEvento.hora(s.vuelveMs)).replace(/\.\.$/, ".") : t("La sesión sigue en un rato.")), presentes(e)];
     }
     if (s.estado === "reservada") {
       return [h("h2", t("Sesión reservada")), h("p.grande", t("El cuerpo resolvió tratar un tema sin público. La transmisión vuelve cuando termine."))];
@@ -265,7 +270,11 @@
     ahora, buscar, expedientes, sala,
     audiencia: ficha.inscripcion,
     avisos: ficha.avisos,
-    documentos: (e) => documentos((e.documentos || []).filter((d) => !(d.puntos || []).length)),
+    // Los de un expediente van con él, también si es de una sesión que ya pasó.
+    documentos: (e) => {
+      const suyos = new Set(anteriores.flatMap((s) => s.expedientes.flatMap((x) => x.documentos || [])));
+      return documentos((e.documentos || []).filter((d) => !(d.puntos || []).length && !suyos.has(d.id)));
+    },
     proximas: ficha.proximos, anteriores: ficha.anteriores, sede: ficha.lugar, enlaces: ficha.enlaces,
   });
   traerAnteriores();

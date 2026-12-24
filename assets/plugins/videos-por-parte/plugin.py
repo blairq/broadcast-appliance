@@ -146,7 +146,7 @@ def _por_tramos(grabaciones: list) -> list:
     return r
 
 
-def _trabajar(partes: list, fuera: list, grabaciones: list, descartadas: list, carpeta: str, idioma: str) -> None:
+def _trabajar(partes: list, fuera: list, grabaciones: list, descartadas: list, carpeta: str, idioma: str, margenes: dict) -> None:
     try:
         fichas, usables = {}, []
         for g in _por_tramos(grabaciones):
@@ -157,7 +157,7 @@ def _trabajar(partes: list, fuera: list, grabaciones: list, descartadas: list, c
                 continue
             fichas[g["archivo"]] = f
             usables.append({**g, "corrimiento": corrimiento})
-        c = plugin.config
+        c = {**plugin.config, **margenes}
         partes = cortes.plan(partes, usables, fuera, int(float(c.get("antes_s", 2)) * 1000),
                              int(float(c.get("despues_s", 2)) * 1000), int(float(c.get("resguardo_s", 3)) * 1000))
         if not usables:
@@ -194,7 +194,8 @@ def _trabajar(partes: list, fuera: list, grabaciones: list, descartadas: list, c
                     plugin.log("no salió:", p.get("titulo"), e)
                     v["motivo"] = "error"  # la pantalla lo dice
             videos.append(v)
-        indice.write_text(json.dumps({"videos": videos}, ensure_ascii=False, indent=1), encoding="utf-8")
+        # Esta carpeta se manda entera a un periodista: el índice no dice qué se trató en reserva.
+        indice.write_text(json.dumps({"videos": [{k: x for k, x in v.items() if k != "motivo"} for v in videos if v["motivo"] != "reservada"]}, ensure_ascii=False, indent=1), encoding="utf-8")
         hechos = sum(1 for v in videos if v["archivo"])
         if _parar.is_set():
             _poner(fase="cancelado", texto=_t("cancelado", idioma=idioma), videos=videos)
@@ -207,10 +208,11 @@ def _trabajar(partes: list, fuera: list, grabaciones: list, descartadas: list, c
 
 
 @plugin.control("cortar", "Separa la grabación en un video por parte. Sin `partes`, usa el orden del día.",
-                parametros={"partes": [], "carpeta": "", "idioma": "es"})
+                parametros={"partes": [], "carpeta": "", "idioma": "es", "antes_s": 2, "despues_s": 2})
 def cortar(args=None):
     args = args or {}
     partes, carpeta, idioma = args.get("partes"), args.get("carpeta") or "", args.get("idioma") or ""
+    margenes = {k: args[k] for k in ("antes_s", "despues_s") if isinstance(args.get(k), (int, float))}
     with _lock:
         if _estado["fase"] == "separando":
             raise RuntimeError(_t("ocupado", idioma=idioma))
@@ -232,7 +234,7 @@ def cortar(args=None):
         _poner(fase="error", texto=str(e), videos=[], descartadas=[])
         raise
     _poner(fase="separando", avance=0.0, texto="", videos=[], descartadas=descartadas, carpeta="")
-    threading.Thread(target=_trabajar, args=(partes, fuera, grabaciones, descartadas, carpeta, idioma), daemon=True).start()
+    threading.Thread(target=_trabajar, args=(partes, fuera, grabaciones, descartadas, carpeta, idioma, margenes), daemon=True).start()
     return {"partes": len(partes), "grabaciones": len(grabaciones)}
 
 
