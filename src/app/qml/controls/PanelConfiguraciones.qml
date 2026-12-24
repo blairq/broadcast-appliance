@@ -12,12 +12,18 @@ ColumnLayout {
     id: pc
     spacing: 10
     readonly property var cf: Studio.configuraciones
+    /// {nombre guardado: el que se ve}, armado una vez por cambio y no por renglón.
+    readonly property var nombres: {
+        const n = {}
+        for (const e of (cf ? cf.lista : [])) n[e.nombre] = e.titulo || e.nombre
+        for (const p of (cf ? cf.plantillas : [])) n[p.carpeta] = p.titulo || p.nombre
+        return n
+    }
     /// De dónde salió, con el nombre que se ve: lo guardado es «plantilla:Boda», «repetir:Lunes», «actual»…
     function deDonde(desde) {
         const de = (desde || "").replace(/^(plantilla|demo|repetir):/, "")
         if (["", "actual", "cero", "vacia"].includes(de)) return ""
-        const p = Array.from(cf.plantillas || []).find(x => x.carpeta === de) || Array.from(cf.lista || []).find(x => x.nombre === de)
-        return p ? p.titulo || p.nombre : de
+        return nombres[de] || de
     }
 
     Text { visible: !Theme.tema; text: qsTr("Eventos"); color: Theme.text; font { pixelSize: 15; weight: Font.DemiBold } }

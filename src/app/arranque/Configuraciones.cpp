@@ -324,6 +324,10 @@ Configuraciones::Configuraciones(std::function<QString()> reiniciar, QObject* pa
     : QObject(parent), reiniciar_(std::move(reiniciar)) {
     progresoCopia_.setInterval(300);
     connect(&progresoCopia_, &QTimer::timeout, this, &Configuraciones::copiaCambio);
+    // Antes que nadie (la primera conexión): quien lea por este aviso, lee del disco.
+    connect(this, &Configuraciones::cambio, this, [this]() {
+        for (Leida* l : {&lista_, &papelera_, &plantillas_, &plantillasAdmin_}) l->hasta = {};
+    });
     // Cada vez que cambia la lista (crear, borrar, renombrar), se vuelve a medir.
     connect(this, &Configuraciones::cambio, this, [this]() {
         if (avisandoTamanos_) return; // el aviso de la medición misma
@@ -1067,9 +1071,16 @@ QVariantList aQvl(const json& j) {
 }
 } // namespace
 
-QVariantList Configuraciones::listaUi() const { return aQvl(listar()); }
+const QVariantList& Configuraciones::leida(Leida& l, json (Configuraciones::*leer)() const) const {
+    if (std::chrono::steady_clock::now() >= l.hasta) {
+        l.lista = aQvl((this->*leer)());
+        l.hasta = std::chrono::steady_clock::now() + std::chrono::seconds(1); // desde que se terminó de leer
+    }
+    return l.lista;
+}
+QVariantList Configuraciones::listaUi() const { return leida(lista_, &Configuraciones::listar); }
 QVariantList Configuraciones::demosUi() const { return aQvl(demos()); }
-QVariantList Configuraciones::papeleraUi() const { return aQvl(papelera()); }
+QVariantList Configuraciones::papeleraUi() const { return leida(papelera_, &Configuraciones::papelera); }
 void Configuraciones::recuperarUi(const QString& id) { return avisarError(QString::fromStdString(recuperar(id.toStdString()))); }
 void Configuraciones::vaciarPapeleraUi(const QString& id) { return avisarError(QString::fromStdString(vaciarPapelera(id.toStdString()))); }
 QString Configuraciones::crearUi(const QString& n, const QString& d, const QString& desc) {
@@ -1086,8 +1097,8 @@ bool Configuraciones::nuevoEventoUi(const QString& n, const QString& desde, bool
 void Configuraciones::marcarPlantillaUi(const QString& n, bool p) {
     avisarError(QString::fromStdString(marcarPlantilla(n.toStdString(), p)));
 }
-QVariantList Configuraciones::plantillasUi() const { return aQvl(plantillas()); }
-QVariantList Configuraciones::plantillasAdminUi() const { return aQvl(plantillasAdmin()); }
+QVariantList Configuraciones::plantillasUi() const { return leida(plantillas_, &Configuraciones::plantillas); }
+QVariantList Configuraciones::plantillasAdminUi() const { return leida(plantillasAdmin_, &Configuraciones::plantillasAdmin); }
 void Configuraciones::plantillaAjustarUi(const QString& id, const QVariantMap& c) {
     avisarError(QString::fromStdString(plantillaAjustar(id.toStdString(), json::parse(QJsonDocument::fromVariant(c).toJson().toStdString(), nullptr, false))));
 }
