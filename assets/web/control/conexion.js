@@ -145,7 +145,9 @@
 
   // --- La conexión ---------------------------------------------------------------------------
   let canal = null, autenticado = false, siguienteId = 1, op = {};
-  const pendientes = new Map(); // id → {resolver, rechazar, herramienta, args}
+  const pendientes = new Map(); // id → {resolver, rechazar, herramienta, args, lento, clave, pedido}
+  const dudosos = new Map(); // «herramienta args» → {pedido, ms}: en vuelo cuando se cortó
+  const nuevoPedido = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
   const temasMirados = new Set();
   let herramientasNuevas = [], ultimoAuth = null;
   const C = (BA.control = BA.control || {});
@@ -182,6 +184,7 @@
         // la persona mire antes de volver a tocar (un gol tocado dos veces es un gol de más).
         for (const [, p] of pendientes) {
           clearTimeout(p.lento);
+          dudosos.set(p.clave, { pedido: p.pedido, ms: Date.now() }); // si lo vuelve a tocar, va con el mismo número
           p.rechazar(new Error(t("Se cortó la conexión y no se sabe si se hizo: mirá cómo quedó antes de volver a tocar.")));
         }
         pendientes.clear();
@@ -245,6 +248,7 @@
         if (!p) return;
         pendientes.delete(m.id);
         clearTimeout(p.lento);
+        if (m.repetido) avisar(t("Eso ya se había hecho antes del corte: no se hizo otra vez."));
         if (m.ok) p.resolver(m.datos);
         else p.rechazar(new Error(t(m.error) || t("no se pudo")));
         break;
@@ -255,7 +259,7 @@
         clearTimeout(p.lento); // contestó: lo que falta es la persona, no la red
         pedirConfirmacion(m.texto || t("Esto cambia lo que está al aire.")).then((si) => {
           if (!si) { clearTimeout(p.lento); pendientes.delete(m.id); p.rechazar(new Error("cancelado")); return; }
-          mandar({ type: "llamar", id: m.id, herramienta: p.herramienta, args: p.args, confirmado: true });
+          mandar({ type: "llamar", id: m.id, herramienta: p.herramienta, args: p.args, pedido: p.pedido, confirmado: true });
         });
         break;
       }
@@ -278,13 +282,19 @@
   C.llamar = (herramienta, args = {}) => new Promise((resolver, rechazar) => {
     if (!autenticado) { rechazar(new Error(t("sin conexión con la app"))); return; }
     const id = siguienteId++;
+    // Cada pedido lleva su número. Si se cortó antes de la respuesta y la persona toca lo mismo otra
+    // vez, va con el número de antes: la app contesta lo que pasó la primera, sin hacerlo dos veces.
+    const clave = herramienta + " " + JSON.stringify(args);
+    for (const [k, d] of dudosos) if (Date.now() - d.ms > 120000) dudosos.delete(k);
+    const pedido = dudosos.has(clave) ? dudosos.get(clave).pedido : nuevoPedido();
+    dudosos.delete(clave);
     // Con la red muda (el wifi asociado pero sin pasar nada), el canal tarda casi un minuto en darse
     // cuenta: a los 5 s sin respuesta se dice, así nadie toca de nuevo creyendo que no llegó.
     const lento = setTimeout(() => {
       if (pendientes.has(id)) avisar(t("La app no contesta todavía. Esperá antes de volver a tocar: puede que llegue."), true);
     }, 5000);
-    pendientes.set(id, { resolver, rechazar, herramienta, args, lento });
-    mandar({ type: "llamar", id, herramienta, args });
+    pendientes.set(id, { resolver, rechazar, herramienta, args, lento, clave, pedido });
+    mandar({ type: "llamar", id, herramienta, args, pedido });
   });
   // Lo mismo, avisando si falla (para los botones).
   C.hacer = (herramienta, args) =>

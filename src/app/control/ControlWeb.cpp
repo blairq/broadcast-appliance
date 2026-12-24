@@ -749,6 +749,24 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
                                                                "Lo amplía una persona desde la app."),
                                        {h, tool->category}));
     }
+    // El mismo pedido otra vez (el teléfono lo repite con su número si se cortó antes de la respuesta):
+    // se contesta lo que pasó la primera, sin hacerlo de nuevo. Un gol tocado dos veces es uno.
+    const std::string pedido = msg.contains("pedido") && msg["pedido"].is_string() && msg["pedido"].get<std::string>().size() <= 64
+                                   ? c.aparato + ":" + msg["pedido"].get<std::string>()
+                                   : std::string();
+    for (auto it = hechos_.begin(); it != hechos_.end();) it = ahora - it->second.ms > 5 * 60 * 1000 ? hechos_.erase(it) : std::next(it);
+    if (!pedido.empty())
+        if (const auto it = hechos_.find(pedido); it != hechos_.end()) {
+            auditar(c.aparato, llenar(traducir("control-web", "repetido, no se hace de nuevo: %1"), {h}));
+            if (!it->second.terminado) {
+                it->second.esperan.push_back({cid, id});
+                return;
+            }
+            json m = it->second.respuesta;
+            m["id"] = id;
+            m["repetido"] = true;
+            return mandar(cid, m);
+        }
     const bool confirmado = msg.value("confirmado", false);
     if (!confirmado && core_->hayAire() && core_->aire().esDeAire(h, args)) {
         auditar(c.aparato, llenar(traducir("control-web", "a confirmar (de aire, con aire) %1 %2"),
@@ -770,16 +788,29 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
     QPointer<ControlWeb> yo(this);
     std::optional<std::vector<std::string>> recibe; // lo único que su página declaró que necesita de esta herramienta
     if (const json r = a->value("recibe", json::object()); r.contains(h)) recibe = r[h].get<std::vector<std::string>>();
+    if (!pedido.empty()) hechos_[pedido] = Hecho{ahora, false, json(), {}};
     core_->callTool({{"name", h}, {"arguments", args}},
-                    [yo, cid, id, h, recibe](json r) {
-                        if (!yo || !yo->conns_.count(cid)) return; // se fue mientras tanto
+                    [yo, cid, id, h, recibe, pedido](json r) {
+                        if (!yo) return;
                         const bool ok = !r.value("isError", false);
                         json d = datosDe(r.contains("structuredContent") ? r["structuredContent"] : json(),
                                          r.value("content", json::array()));
                         if (ok && recibe && d.is_structured()) d = soloEso(d, *recibe); // un «Cambiado.» suelto pasa
-                        json m{{"type", "resultado"}, {"id", id}, {"ok", ok}};
+                        json m{{"type", "resultado"}, {"ok", ok}};
                         m[ok ? "datos" : "error"] = d;
-                        yo->mandar(cid, m);
+                        std::vector<std::pair<std::string, json>> otros;
+                        if (const auto it = yo->hechos_.find(pedido); !pedido.empty() && it != yo->hechos_.end()) {
+                            it->second.terminado = true;
+                            it->second.respuesta = m;
+                            otros.swap(it->second.esperan);
+                        }
+                        otros.insert(otros.begin(), {cid, id});
+                        for (const auto& [conn, cual] : otros) {
+                            if (!yo->conns_.count(conn)) continue; // se fue mientras tanto
+                            json x = m;
+                            x["id"] = cual;
+                            yo->mandar(conn, x);
+                        }
                     },
                     ctx);
 }

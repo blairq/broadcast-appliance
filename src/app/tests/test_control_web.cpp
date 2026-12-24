@@ -224,6 +224,17 @@ int main(int argc, char** argv) {
     res = ultimo("resultado");
     CHECK(res.value("id", 0) == 2 && res.value("ok", false) && res["datos"].value("programa", "") == "A",
           "en el perfil: corre y devuelve los datos");
+    {
+        // Se cortó antes de la respuesta y la persona tocó otra vez: el teléfono manda el mismo número.
+        const int antes = consultasEscenas;
+        cw.entrada("c1", ap, {{"type", "llamar"}, {"id", 20}, {"herramienta", "scene_list"}, {"args", json::object()}, {"pedido", "ab12"}});
+        cw.entrada("c1", ap, {{"type", "llamar"}, {"id", 21}, {"herramienta", "scene_list"}, {"args", json::object()}, {"pedido", "ab12"}});
+        const json otra = ultimo("resultado");
+        CHECK(consultasEscenas == antes + 1 && otra.value("id", 0) == 21 && otra.value("repetido", false) && otra.value("ok", false),
+              "el mismo pedido dos veces se hace una: la segunda recibe la respuesta de la primera");
+        cw.entrada("c1", ap, {{"type", "llamar"}, {"id", 22}, {"herramienta", "scene_list"}, {"args", json::object()}, {"pedido", "cd34"}});
+        CHECK(consultasEscenas == antes + 2, "otro número, otro pedido");
+    }
     cw.entrada("c1", ap, {{"type", "llamar"}, {"id", 3}, {"herramienta", "no_existe"}});
     CHECK(!ultimo("resultado").value("ok", true), "una que no existe: error");
 

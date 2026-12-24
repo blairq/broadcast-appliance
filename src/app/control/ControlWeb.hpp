@@ -290,6 +290,15 @@ class ControlWeb : public QObject {
         std::set<std::string> temas;
         std::deque<std::int64_t> llamadas; ///< para el límite por segundo
     };
+    /// Un pedido con su número (`pedido` del teléfono): si llega otra vez (se cortó antes de la
+    /// respuesta y la persona volvió a tocar), no se hace de nuevo: se contesta lo de la primera.
+    struct Hecho {
+        std::int64_t ms = 0;
+        bool terminado = false;
+        json respuesta;                                         ///< {type: resultado, ok, datos|error}, sin id
+        std::vector<std::pair<std::string, json>> esperan;      ///< (conexión, id) que preguntaron mientras corría
+    };
+    std::map<std::string, Hecho> hechos_; ///< «aparato:pedido» → lo que pasó (5 minutos)
     struct Codigo {
         json perfil;
         std::string nombre;
