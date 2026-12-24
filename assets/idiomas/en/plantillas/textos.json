@@ -780,6 +780,8 @@
  "Sacalo al aire y que se vaya solo a los 6 segundos.": "Show it on air and have it leave by itself after 6 seconds.",
  "Corregir el cargo": "Fix the role",
  "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire.": "The current role is wrong or too long: shorten it to under 40 characters without losing its meaning, and show it again.",
+<<<<<<< HEAD
+=======
  "Bienvenida. Quien conduce, a la derecha: «Autoridades», «Mostrar»": "Welcome. The host's name is on the right: “Officials”, “Show”",
  "Todos los nombres, de a una hoja": "Every name, one page at a time",
  "Con música. Las hojas pasan solas": "With music. The pages turn by themselves",
@@ -791,6 +793,7 @@
  "0 = las que hagan falta. Si no entran todos, pasa solo de hoja en hoja.": "0 = as many as needed. If they don't all fit, it turns the pages by itself.",
  "Terminó la entrega": "The diplomas are over",
  "Lo escribe la lista del acto: si = todos encendidos.": "Written by the ceremony's list: si = all lit up.",
+>>>>>>> origin/claude/project-thread-ef9bw1
  "Crédito": "Credit",
  "Título, autor y licencia, chico, abajo de la primera estrofa.": "Title, author and licence, small, below the first verse.",
  "Imagen de descanso": "Resting picture",
@@ -807,4 +810,8 @@
  "La pone el programa.": "Set by the program.",
  "Para el coro": "For the choir",
  "Una estrofa para cantar, centrada abajo, sobre la cámara. Se llena sola con los cantos de hoy.": "One verse to sing, centred at the bottom, over the camera. It fills in by itself with today's songs."
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/claude/project-thread-ef9bw1
