@@ -48,7 +48,7 @@
       n.textContent = texto;
       const c = document.createElement("span");
       c.className = "n";
-      c.textContent = !res ? "" : res[i].votos + (res[i].peso !== undefined ? " · " + (res[i].peso * 100 / (v.podianPeso || 100)).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + " %" : "");
+      c.textContent = !res ? "" : res[i].votos + (res[i].peso !== undefined ? " · " + (res[i].peso * 100 / (v.basePeso || v.podianPeso || 100)).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + " %" : "");
       fila.append(n, c);
       const riel = document.createElement("div");
       riel.className = "riel";
@@ -60,6 +60,12 @@
       cont.appendChild(o);
     });
 
+    if (res && res.some((x) => x.peso !== undefined) && v.base) {
+      const nota = document.createElement("p");
+      nota.className = "reservado";
+      nota.textContent = v.base === "miembros" ? t("Porcentajes por coeficiente, sobre todo el cuerpo.") : t("Porcentajes por coeficiente, sobre los presentes.");
+      cont.appendChild(nota);
+    }
     if (v.pesoReservado || v.repartoReservado) {
       const nota = document.createElement("p");
       nota.className = "reservado";

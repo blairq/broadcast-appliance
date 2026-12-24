@@ -438,6 +438,12 @@ json Votacion::recuentoVisibleSinLock() const {
     return r;
 }
 
+bool Votacion::baseDelCuerpoSinLock() const {
+    const std::string may = regla_.contains("mayoria") && regla_["mayoria"].is_string() ? regla_["mayoria"].get<std::string>() : std::string();
+    static const std::string fin = "_miembros";
+    return may.size() > fin.size() && may.compare(may.size() - fin.size(), fin.size(), fin) == 0;
+}
+
 json Votacion::decisionSinLock() const {
     if (ilegible_) return {{"veredicto", "ilegible"}, {"ilegible", true}, {"primeros", json::array()}};
     std::vector<int> votos;
@@ -718,7 +724,14 @@ json Votacion::estadoPublico(const std::string& quien, const std::string& codigo
     if (modo_ != Modo::Formal) {
         if (const auto mio = votos_.find(quien); mio != votos_.end()) e["miVoto"] = mio->second;
     } else {
-        if (ponderada_) e["podianPeso"] = pesoJson(podianPeso_); // sobre cuánto es cada porcentaje: no siempre suman 100
+        if (ponderada_) {
+            e["podianPeso"] = pesoJson(podianPeso_);
+            // Sobre cuánto es cada porcentaje: la base de la mayoría del asunto, como la ventana y el
+            // acta (los presentes; todo el cuerpo si la mayoría es «…_miembros»). No siempre suman 100.
+            const bool delCuerpo = baseDelCuerpoSinLock();
+            e["basePeso"] = pesoJson(delCuerpo ? pesoDeJson(regla_, "miembrosPeso", podianPeso_) : presentesPeso_);
+            e["base"] = delCuerpo ? "miembros" : "presentes";
+        }
         e["presentes"] = presentes_;
         e["lista"] = versionLista_; // si cambia, llegó o se fue alguien: cada teléfono vuelve a preguntar qué puede votar
         const std::string dueno = marca(codigo);

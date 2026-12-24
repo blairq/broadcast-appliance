@@ -310,6 +310,7 @@ void poderes_y_pesos() {
     CHECK(p["boletas"].size() == 3 && p["boletas"][0]["nombre"] == "Ana" && p["boletas"][0]["poder"] == false,
           "Ana ve sus tres boletas, la suya primero");
     CHECK(p["vinculante"] == true, "y que decide");
+    CHECK(p["base"] == "presentes" && p["basePeso"].get<double>() == 65.3, "los porcentajes, sobre los presentes como el acta");
     CHECK(!v.estadoPublico("tel-dino", "DINO22").contains("boletas"), "el que vota solo por él no ve boletas");
 
     CHECK(v.votar("tel-ana", "ANA222", 0).empty(), "vota por los tres de una vez");
