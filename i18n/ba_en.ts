@@ -23597,12 +23597,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <location line="+1"/>
         <location line="+24"/>
         <location line="+14"/>
-        <location line="+130"/>
+        <location line="+142"/>
         <source>Prenderlo</source>
         <translation>Turn it on</translation>
     </message>
     <message>
-        <location line="-167"/>
+        <location line="-179"/>
         <source>Que todo vuelva después de un corte de luz</source>
         <translation>Everything comes back after a power cut</translation>
     </message>
@@ -23842,12 +23842,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Scan it with the phone and approve it here.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+22"/>
         <source>«%1» quiere entrar (%2).</source>
         <translation>“%1” wants to come in (%2).</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+11"/>
         <source>No es de acá</source>
         <translation>Not one of ours</translation>
     </message>
@@ -53709,7 +53709,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
 <context>
     <name>SourcesModel</name>
     <message>
-        <location filename="../src/app/ui/ListModels.cpp" line="+373"/>
+        <location filename="../src/app/ui/ListModels.cpp" line="+374"/>
         <location line="+53"/>
         <source>No existe la fuente &apos;%1&apos;.</source>
         <translation>Source &apos;%1&apos; doesn&apos;t exist.</translation>
@@ -65827,12 +65827,12 @@ Choose something else in Outputs → Screens.</translation>
     <message>
         <location line="+2"/>
         <source>Un mensaje destacado se saca solo a los</source>
-        <translation type="unfinished"></translation>
+        <translation>A featured message is removed after</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>0 = queda en la imagen hasta que lo saques.</source>
-        <translation type="unfinished"></translation>
+        <translation>0 = it stays on screen until you remove it.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -66312,22 +66312,22 @@ Choose something else in Outputs → Screens.</translation>
     <message>
         <location line="+7"/>
         <source>Un documento nuevo se publica en la página</source>
-        <translation type="unfinished"></translation>
+        <translation>A new document is published on the page</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Apagado, lo que se suma queda solo en esta computadora hasta que alguien lo publique.</source>
-        <translation type="unfinished"></translation>
+        <translation>When off, anything you add stays on this computer until someone publishes it.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Escanear la invitación anota la llegada</source>
-        <translation type="unfinished"></translation>
+        <translation>Scanning the invitation records the arrival</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Apagado, la llegada la anota solo la mesa de entrada; el código de la invitación sigue sirviendo para votar.</source>
-        <translation type="unfinished"></translation>
+        <translation>When off, only the check-in desk records arrivals; the code on the invitation still works for voting.</translation>
     </message>
     <message>
         <location line="+16"/>
@@ -125396,7 +125396,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+138"/>
         <source>Se probaron demasiados códigos. Esperá unos minutos o pedile ayuda a la mesa.</source>
-        <translation type="unfinished"></translation>
+        <translation>Too many codes were tried. Wait a few minutes or ask the desk for help.</translation>
     </message>
     <message>
         <location line="+27"/>
