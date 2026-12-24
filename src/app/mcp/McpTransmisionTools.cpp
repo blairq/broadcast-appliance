@@ -620,7 +620,7 @@ void McpService::registerTransmisionTools() {
     }
     {
         Tool t;
-        t.name = "sesion_votacion";
+        t.name = "cuerpo_votacion";
         t.title = ba::i18n::traducir("mcp", "La votación del cuerpo");
         t.category = "oradores";
         t.clase = Clase::Escritura;
