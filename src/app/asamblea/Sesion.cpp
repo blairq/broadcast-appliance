@@ -32,6 +32,14 @@ json vacia() {
 }
 
 std::string hhmm(std::int64_t ms) { return QDateTime::fromMSecsSinceEpoch(ms).toString("HH:mm").toStdString(); }
+
+/// Lo que va en una celda de una tabla del acta: sin «|» ni saltos, que la partirían.
+std::string celda(std::string t) {
+    for (auto p = t.find('|'); p != std::string::npos; p = t.find('|', p + 2)) t.replace(p, 1, "\\|");
+    for (char& c : t)
+        if (c == '\n' || c == '\r') c = ' ';
+    return t;
+}
 } // namespace
 
 Sesion::Sesion(const std::filesystem::path& datos, Ganchos g, QObject* parent)
@@ -95,7 +103,15 @@ void Sesion::refrescar() {
     if (s != "sin_abrir" && s != "levantada" && datos_.value("quorum_anotado", -1) != n) {
         const json q = g_.quorum ? g_.quorum() : json::object();
         datos_["quorum_anotado"] = n;
-        anotar(q.value("hay_quorum", false) ? "con_quorum" : "sin_quorum");
+        const std::string que = q.value("hay_quorum", false) ? "con_quorum" : "sin_quorum";
+        json& reg = datos_["registro"];
+        const json ultimo = reg.empty() ? json::object() : reg.back();
+        const std::string antes = ultimo.value("que", std::string());
+        // Una conexión que va y viene justo en el número: el cambio que duró menos de medio minuto no se cuenta.
+        if ((antes == "con_quorum" || antes == "sin_quorum") && antes != que && ahora() - ultimo.value("ms", 0LL) < 30000)
+            reg.erase(reg.size() - 1);
+        else
+            anotar(que);
         config::guardar(archivo_, datos_);
     }
     emit cambio();
@@ -161,11 +177,13 @@ std::string Sesion::intermedio(int minutos) {
 
 std::string Sesion::reservar(const std::string& motivo) {
     if (situacion() != "abierta" && situacion() != "intermedio") return traducir("asamblea", "La sesión no está abierta.");
-    if (datos_["votacion"].is_object()) return traducir("asamblea", "Hay una votación en curso: proclamala o anulala primero.");
     pasarA("reservada");
-    // Lo primero es cerrar; el motivo se escribe después, con la sala ya tapada.
+    // Lo primero es cerrar, también con una votación en curso: sigue, y su resultado ya es reservado.
+    // El motivo se escribe después, con la sala ya tapada.
     if (g_.tapar) g_.tapar(true, placa());
     if (g_.reservar) g_.reservar(true);
+    // En reserva la votación no va a los celulares (el tema y la cuenta se verían): los votos ya tomados quedan.
+    if (datos_["votacion"].is_object() && datos_["votacion"].value("metodo", std::string()) == "nominal" && g_.celulares) g_.celulares({});
     anotar("reservada", motivo);
     datos_["falta_motivo"] = motivo.empty();
     cambiado();
@@ -593,10 +611,15 @@ std::string Sesion::anexoActa() const {
         const std::string texto = r.value("detalle", std::string());
         return de.empty() ? llenar(traducirEvento("asamblea", "Nota: %1"), {texto}) : llenar(traducirEvento("asamblea", "Nota (%1): %2"), {de, texto});
     };
-    for (const auto& r : reg)
-        t += "| " + hhmm(r.value("ms", 0LL)) + " | " +
-             (r.value("que", std::string()) == "nota" ? nota(r) : frase(r.value("que", std::string()), r.value("detalle", std::string()))) + " | " +
+    // Una sesión que pasa la medianoche (o sigue otro día) lleva la fecha en cada hora.
+    const auto dia = [](std::int64_t ms) { return QDateTime::fromMSecsSinceEpoch(ms).date(); };
+    const bool variosDias = std::any_of(reg.begin(), reg.end(), [&](const json& r) { return dia(r.value("ms", 0LL)) != dia(reg.front().value("ms", 0LL)); });
+    for (const auto& r : reg) {
+        const std::int64_t ms = r.value("ms", 0LL);
+        t += "| " + (variosDias ? QDateTime::fromMSecsSinceEpoch(ms).toString("dd/MM HH:mm").toStdString() : hhmm(ms)) + " | " +
+             celda(r.value("que", std::string()) == "nota" ? nota(r) : frase(r.value("que", std::string()), r.value("detalle", std::string()))) + " | " +
              std::to_string(r.value("presentes", 0)) + " |\n";
+    }
     return t + "\n";
 }
 

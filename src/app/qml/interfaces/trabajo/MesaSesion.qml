@@ -97,6 +97,10 @@ Bloque {
                                  : raiz.faltan > 0 ? qsTr("Están %1 de %2. Faltan %3.").arg(raiz.q.presentes).arg(raiz.q.miembros).arg(raiz.faltan)
                                  : qsTr("Están %1 de %2. Hacen falta %3.").arg(raiz.q.presentes).arg(raiz.q.miembros).arg(raiz.q.necesarios)
                            color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+                    // La cantidad de miembros fijada a mano no sigue a los integrantes: que se vea si ya no coincide.
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: !!raiz.q.miembros_distintos
+                           text: qsTr("Los miembros están fijados en %1 y hay %2 con banca: el quórum y las mayorías se calculan con %1.").arg(raiz.q.miembros_fijos).arg(raiz.q.miembros_con_banca)
+                           color: Theme.amber; font { family: Theme.font; pixelSize: 14 } }
                 }
             }
 
@@ -139,6 +143,7 @@ Bloque {
             }
             GlassButton { visible: raiz.s.estado === "sin_abrir"; text: raiz.s.ensayo ? qsTr("Es la sesión de verdad") : qsTr("Es un ensayo")
                           onClicked: raiz.sesion.ponerEnsayoUi(!raiz.s.ensayo) }
+            GlassButton { visible: raiz.s.estado === "sin_abrir"; text: qsTr("Actas de sesiones anteriores…"); onClicked: anteriores.open() }
             // Lo decidido entra al buscador de la página cuando Secretaría lo dice: un ensayo no se publica.
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
@@ -166,6 +171,7 @@ Bloque {
                 GlassButton { visible: !raiz.s.ensayo; text: qsTr("Preparar otra sesión"); onClicked: otra.open() }
                 GlassButton { visible: !!raiz.s.ensayo; active: true; activeColor: Theme.destacado; text: qsTr("Terminar el ensayo")
                               onClicked: raiz.ordenar(qsTr("¿Terminar el ensayo?"), qsTr("La asistencia y las votaciones vuelven a cero, y quedan los mismos temas, sin tratar."), qsTr("Terminar"), () => raiz.sesion.nuevaUi(false)) }
+                GlassButton { visible: !raiz.s.ensayo; text: qsTr("Actas de sesiones anteriores…"); onClicked: anteriores.open() }
                 GlassButton { text: qsTr("Reabrir la sesión")
                               onClicked: raiz.ordenar(qsTr("¿Reabrir la sesión?"), qsTr("Sigue como estaba antes de levantarla, con la misma asistencia y los mismos votos. Queda la hora en el acta."), qsTr("Reabrir"), () => raiz.sesion.reabrirUi()) }
             }
@@ -206,7 +212,7 @@ Bloque {
             spacing: 14
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("¿Empezar otra sesión?")
                    color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 20; weight: Font.Bold } }
-            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("La asistencia y las votaciones vuelven a cero. Generá antes el acta de esta.")
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("La asistencia y las votaciones vuelven a cero. Esta sesión queda guardada: su acta se puede rehacer desde «Actas de sesiones anteriores».")
                    color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
             GlassButton {
                 Layout.fillWidth: true; implicitHeight: 48
@@ -216,6 +222,43 @@ Bloque {
             }
             GlassButton { Layout.fillWidth: true; implicitHeight: 48; text: qsTr("Los mismos temas, sin tratar (fue un ensayo)"); onClicked: otra.empezar(false) }
             GlassButton { Layout.alignment: Qt.AlignRight; text: qsTr("Todavía no"); onClicked: otra.close() }
+        }
+    }
+    // Las sesiones que se guardaron al preparar otra: su acta, como estaba, a la carpeta del evento.
+    Popup {
+        id: anteriores
+        property var lista: []
+        property string hecha: ""
+        onAboutToShow: { lista = Studio.asamblea.sesionesGuardadas(); hecha = "" }
+        modal: true
+        padding: 20
+        width: 480
+        anchors.centerIn: Overlay.overlay
+        background: Rectangle { color: Theme.panel; border.color: Theme.glassBorder; radius: Theme.redondeo(16) }
+        contentItem: ColumnLayout {
+            spacing: 12
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Actas de sesiones anteriores")
+                   color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 20; weight: Font.Bold } }
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap
+                   text: anteriores.lista.length === 0 ? qsTr("Todavía no hay sesiones guardadas. Se guardan al preparar la siguiente.")
+                         : qsTr("El acta sale como estaba al terminar esa sesión, y se guarda con su huella en la carpeta del evento.")
+                   color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+            ListView {
+                Layout.fillWidth: true; Layout.preferredHeight: Math.min(contentHeight, 260); clip: true; spacing: 6
+                model: anteriores.lista
+                delegate: RowLayout {
+                    required property var modelData
+                    width: ListView.view.width
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
+                           text: modelData.fecha + (modelData.nombre ? " · " + modelData.nombre : "")
+                           color: Theme.text; font { family: Theme.font; pixelSize: 15 } }
+                    GlassButton { compact: true; enabled: modelData.conActa; text: modelData.conActa ? qsTr("Guardar su acta") : qsTr("Sin acta")
+                                  onClicked: { const f = Studio.asamblea.rehacerActa(modelData.abrio); if (f !== "") anteriores.hecha = f } }
+                }
+            }
+            Text { Layout.fillWidth: true; visible: anteriores.hecha !== ""; wrapMode: Text.WrapAnywhere; textFormat: Text.PlainText
+                   text: qsTr("Guardada en %1").arg(anteriores.hecha); color: Theme.ok; font { family: Theme.font; pixelSize: 13 } }
+            GlassButton { Layout.alignment: Qt.AlignRight; text: qsTr("Cerrar"); onClicked: anteriores.close() }
         }
     }
     Popup {

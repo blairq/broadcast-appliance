@@ -121,6 +121,9 @@ json Quorum::estado() const {
             {"necesarios", necesarios},
             {"miembros", m},
             {"miembros_fijos", miembros_},
+            // Fijados a mano y distintos de los integrantes con banca: el quórum y las mayorías van con los fijados.
+            {"miembros_con_banca", miembrosDelPadron_ ? miembrosDelPadron_() : 0},
+            {"miembros_distintos", miembros_ > 0 && miembrosDelPadron_ && miembrosDelPadron_() > 0 && miembrosDelPadron_() != miembros_},
             {"minimo", minimo_},
             {"mayoria", mayoria_},
             {"configurado", necesarios > 0}};

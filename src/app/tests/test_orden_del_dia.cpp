@@ -273,6 +273,9 @@ int main(int argc, char** argv) {
         // De una planilla se saltea solo el encabezado de la primera línea.
         CHECK(o.cargar("N.º;Expediente;Título\n1;10/24;Presupuesto\n2;11/24;Tasas", &n).empty() && n == 2 && o.puntos()[1]["expediente"] == "11/24",
               "el encabezado de la planilla se saltea");
+        o.cargar("1. Obras | Vialidad", &n);
+        CHECK(o.anexoActa({}).find("Obras \\| Vialidad") != std::string::npos, "un «|» en el título no parte la tabla del acta");
+        o.cargar("N.º;Expediente;Título\n1;10/24;Presupuesto\n2;11/24;Tasas", &n);
         const json vista = asamblea::OrdenDelDia::entender("1. Uno\n2. Dos", nullptr);
         CHECK(vista.size() == 2 && o.puntos()[1]["titulo"] == "Tasas", "lo que se entendería, sin cargarlo");
     }

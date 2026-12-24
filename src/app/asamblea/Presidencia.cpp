@@ -265,7 +265,10 @@ Presidencia::json Presidencia::estadoConsola() const {
         json prox = json::array();
         for (const auto& x : p_.ordenDia->puntos())
             if (x.value("estado", std::string()) == "pendiente" && prox.size() < 8)
-                prox.push_back({{"n", x.value("n", 0)}, {"titulo", x.value("titulo", std::string())}});
+                // Un tema agregado en reserva no se nombra: la tableta la puede ver alguien más.
+                prox.push_back({{"n", x.value("n", 0)},
+                                {"titulo", x.value("oculto", false) ? ba::i18n::traducir("asamblea", "(tema agregado en sesión reservada)")
+                                                                    : x.value("titulo", std::string())}});
         e["proximos"] = prox;
     }
     return e;

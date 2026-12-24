@@ -2,6 +2,7 @@
 
 #include "ui/AsambleaViewModel.hpp"
 
+#include "arranque/ArchivoConfig.hpp"
 #include "arranque/RuntimeMotor.hpp"
 #include "asamblea/Bancas.hpp"
 #include "asamblea/ConferenciaDcn.hpp"
@@ -936,6 +937,45 @@ void AsambleaViewModel::guardarDecisiones() {
                           expedientes);
 }
 
+QVariantList AsambleaViewModel::sesionesGuardadas() const {
+    // El índice que deja `archivar` (las de antes de este cambio no guardaban su acta: no están).
+    QVariantList l;
+    const nlohmann::json indice = config::leerObjeto(p_.rt.dataRoot() / "Config" / "sesiones" / "indice.json").value("sesiones", nlohmann::json::array());
+    for (auto it = indice.rbegin(); it != indice.rend(); ++it) {
+        const std::int64_t a = it->value("abrio", 0LL);
+        l.push_back(QVariantMap{{"abrio", QVariant::fromValue<qint64>(a)},
+                                {"fecha", QDateTime::fromMSecsSinceEpoch(a).toString("dd/MM/yyyy HH:mm")},
+                                {"nombre", QString::fromStdString(it->value("nombre", std::string()))},
+                                {"conActa", true}});
+    }
+    return l;
+}
+
+QString AsambleaViewModel::rehacerActa(qint64 abrio) {
+    const auto mal = [this](const QString& e) {
+        emit notify(e, "warn");
+        return QString();
+    };
+    if (p_.evento == nullptr) return mal(tr("Abrí el evento para guardar el acta en su carpeta."));
+    const nlohmann::json j = config::leerObjeto(p_.rt.dataRoot() / "Config" / "sesiones" / (std::to_string(abrio) + ".json"));
+    if (j.empty()) return mal(tr("No encontré esa sesión guardada."));
+    if (!j.contains("acta"))
+        return mal(tr("Esa sesión se guardó con una versión anterior, que no guardaba el acta: solo quedan sus puntos y sus votaciones."));
+    using ba::i18n::traducirEvento;
+    const std::string nombre = j.value("nombre", std::string());
+    const QString fecha = QDateTime::fromMSecsSinceEpoch(abrio).toString("dd/MM/yyyy");
+    // El acta es del evento: va en su idioma.
+    QString texto = "# " + QString::fromStdString(nombre.empty() ? traducirEvento("AsambleaViewModel", "Acta de la sesión") : nombre) + "\n\n" +
+                    QString::fromStdString(ba::i18n::llenar(traducirEvento("AsambleaViewModel", "Sesión del %1."), {fecha.toStdString()})) + "\n\n" +
+                    QString::fromStdString(j.value("acta", std::string())) + "---\n\n_" +
+                    QString::fromStdString(ba::i18n::llenar(traducirEvento("AsambleaViewModel", "Rehecha el %1 con lo que se guardó al terminar la sesión."),
+                                                            {QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm").toStdString()})) +
+                    "_\n";
+    const QString archivo = p_.evento->informeVm().guardarActa(texto);
+    if (archivo.isEmpty()) return mal(tr("No hay una carpeta del evento donde guardar el acta."));
+    return archivo;
+}
+
 std::string AsambleaViewModel::publicarDecisiones(bool si) {
     if (sesion_->situacion() != "levantada")
         return ba::i18n::traducir("asamblea", "Lo decidido se publica cuando la presidencia levanta la sesión.");
@@ -1024,7 +1064,12 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
         // Es el disco de la mesa: lo reservado va como se guarda hoy en Config, y el anexo es el público.
         ba::persist::guardarJsonEnCola(p_.rt.dataRoot() / "Config" / "sesiones" / (std::to_string(abrio) + ".json"),
                                        {{"puntos", ordenDia_->puntos()}, {"votaciones", quorum_->oficiales()},
-                                        {"sesion", sesion_->estado()}, {"acta", anexoDelActa().toStdString()}});
+                                        {"sesion", sesion_->estado()}, {"acta", anexoDelActa().toStdString()},
+                                        {"nombre", p_.evento ? p_.evento->guionVm().guion().value("nombre").toString().toStdString() : std::string()}});
+        const std::filesystem::path indice = p_.rt.dataRoot() / "Config" / "sesiones" / "indice.json";
+        nlohmann::json l = config::leerObjeto(indice).value("sesiones", nlohmann::json::array());
+        l.push_back({{"abrio", abrio}, {"nombre", p_.evento ? p_.evento->guionVm().guion().value("nombre").toString().toStdString() : std::string()}});
+        ba::persist::guardarJsonEnCola(indice, {{"sesiones", l}});
     };
     g.deCero = [this](std::int64_t, bool conPendientes) {
         quorum_->limpiarOficiales();
