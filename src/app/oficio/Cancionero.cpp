@@ -504,6 +504,30 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
         return {};
     }
 
+    // Lo pide la ventana después de «deshacer»: volver una estrofa no destapa a las casas, no cambia los
+    // colores del proyector y no pierde lo que marcó una persona ni dónde empezó cada archivo.
+    if (accion == "reponer") {
+        json r = d;
+        for (const char* k : {"tapado", "proyector", "sala", "tramos"})
+            if (a.contains(k)) r[k] = a[k];
+        if (a.contains("marcas")) r["marcas"] = a["marcas"];
+        const json limpio = sanos(r);
+        for (const char* k : {"tapado", "proyector", "sala", "tramos"})
+            d[k] = limpio[k];
+        if (a.contains("marcas")) {
+            json marcas = json::array();
+            for (const json& m : d["marcas"])
+                if (!si(m, "mano")) marcas.push_back(m);
+            for (const json& m : limpio["marcas"])
+                if (si(m, "mano")) marcas.push_back(m);
+            std::stable_sort(marcas.begin(), marcas.end(), [](const json& x, const json& y) {
+                return x["graba"] == y["graba"] ? x["seg"] < y["seg"] : x["graba"] < y["graba"];
+            });
+            d["marcas"] = std::move(marcas);
+        }
+        return {};
+    }
+
     // --- En vivo -------------------------------------------------------------------------------
     if (accion == "ajustar" || accion == "desmarcar") {
         const int i = lugarDe(d["marcas"], texto(a, "id"));
@@ -1276,8 +1300,10 @@ json publico(const json& datos) {
         if (si(it, "publicarLetra"))
             for (const json& p : it["partes"])
                 partes.push_back(texto(p, "texto"));
+        const int c = lugarDe(d["biblioteca"], texto(it, "canto"));
         orden.push_back({{"id", texto(it, "id")},
                          {"tipo", texto(it, "tipo")},
+                         {"autor", c >= 0 ? texto(d["biblioteca"][c], "autor") : std::string()},
                          {"titulo", texto(it, "titulo")},
                          {"cita", texto(it, "cita")},
                          {"partes", std::move(partes)}});

@@ -432,6 +432,22 @@ int main() {
               std::count(uso.begin(), uso.end(), '\n') == 3,
           "qué se cantó cada día, una vez por día");
 
+    // «Deshacer» vuelve la letra; la ventana repone lo que no es la letra.
+    json antesDeTocar = b;
+    aplicar(b, "tapar", {{"si", true}}), aplicar(b, "sala", {{"tamano", 120}});
+    b["marcas"] = json::array({{{"id", "x1"},
+                                {"item", ""},
+                                {"titulo", "Beso"},
+                                {"tipo", "momento"},
+                                {"seg", 10},
+                                {"fin", 20},
+                                {"graba", 5},
+                                {"mano", true}}});
+    const json queda = {{"tapado", true}, {"sala", b["sala"]}, {"marcas", b["marcas"]}};
+    CHECK(aplicar(antesDeTocar, "reponer", queda).empty() && antesDeTocar["tapado"] == true &&
+              antesDeTocar["sala"]["tamano"] == 120 && antesDeTocar["marcas"].size() == 1,
+          "deshacer una estrofa no destapa ni pierde lo marcado a mano");
+
     v.erase("privado");
     CHECK(v.size() == 2 && v.dump().find("\"n\"") == std::string::npos, "sin lo privado, la letra no sale");
 

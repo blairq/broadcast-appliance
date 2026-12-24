@@ -40,6 +40,7 @@ QtObject {
     }
     property QtObject oficio: QtObject {
         signal cambio()
+        signal cambioDatos(string accion)
         property string tipo: ""
         property var vista: ({ privado: {} })
         property bool puedeDeshacer: false
@@ -73,7 +74,8 @@ QtObject {
         signal pedirConfirmarGrabacion(real horas)
         signal pedirCambioDestino(string actual, string nuevoServer, string nuevoKey)
         property var destinos: []
-        property var grabacion: ({ replay: { activa: false, segundos: 15 } })
+        property var grabacion: ({ replay: { activa: false, segundos: 15 }, archivo: "" })
+        property var remux: ({})
         property var apurosDisco: ({})
         property var disco: ({ horas: 12 })
         function toggleRecording() { studio.anotar("grabar") }

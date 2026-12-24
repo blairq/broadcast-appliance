@@ -14,29 +14,25 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar { }
 
+    readonly property Rutas rutas: Rutas { }
     readonly property var oficio: Studio.oficio || null
     readonly property var vista: oficio && oficio.vista ? oficio.vista.privado || ({}) : ({})
     readonly property var sala: vista.sala || ({})
     readonly property bool enSerif: sala.tipografia === "serif"
     property string error: ""
-    function poner(cambios) { if (oficio) error = String(oficio.hacer("sala", cambios) || "") }
+    function poner(cambios) { if (oficio) error = String(oficio.hacer("sala", Object.assign({ sinDeshacer: true }, cambios)) || "") }
 
     // --- Las escenas que llevan los gráficos ----------------------------------------------------
-    /// {grafico: nombre de la escena}
-    property var escenas: ({})
-    readonly property string escenaLetra: escenas["letra-sala"] || ""
-    readonly property string escenaOrden: escenas["orden-celebracion"] || ""
-    function buscar() {
-        const e = {}
-        for (const f of Array.from(Studio.rotulador.fuentes || []))
-            if ((f.grafico === "letra-sala" || f.grafico === "orden-celebracion") && !e[f.grafico]) e[f.grafico] = f.escena
-        escenas = e
-    }
-    Connections { target: Studio.rotulador; function onCambio() { ps.buscar() } }
-    Component.onCompleted: buscar()
-    function mostrarEn(monitor, escena) {
-        const cosa = Studio.catalogo.item("escena:" + escena)
-        Studio.pantallasConectadas.asignar(monitor, [cosa.itemId || "escena:" + escena], true)
+    PantallasDeSala { id: pantallas }
+    readonly property string escenaLetra: pantallas.escenas["letra-sala"] || ""
+    readonly property string escenaOrden: pantallas.escenas["orden-celebracion"] || ""
+    readonly property string escenaCoro: pantallas.escenas["letra-coro"] || ""
+
+    /// El color del título, si se lee sobre ese fondo; si no, el de la letra (lo mismo que hace el oficio).
+    readonly property color acento: {
+        const luz = (c) => { const x = [c.r, c.g, c.b].map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * x[0] + 0.7152 * x[1] + 0.0722 * x[2] }
+        const f = luz(Qt.color(sala.fondo || "#000000")), a = luz(Qt.color(sala.acento || "#ffffff"))
+        return (Math.max(f, a) + 0.05) / (Math.min(f, a) + 0.05) < 4.5 ? sala.letra || "#ffffff" : sala.acento
     }
 
     // --- La muestra: lo que se ve ahora, o el comienzo de lo de hoy --------------------------------
@@ -73,6 +69,15 @@ Flickable {
             }
         }
     }
+    /// Un texto de la sala: se guarda al salir de él.
+    component Escrito: TextField {
+        property string clave
+        Layout.fillWidth: true
+        font { family: Theme.font; pixelSize: 15 }
+        Accessible.name: placeholderText
+        text: ps.sala[clave] || ""
+        onEditingFinished: if (text.trim() !== (ps.sala[clave] || "")) ps.poner({ [clave]: text.trim() })
+    }
     component Llave: RowLayout {
         id: ll
         property string clave
@@ -91,6 +96,13 @@ Flickable {
         id: paleta
         property string clave: "fondo"
         onAccepted: ps.poner({ [clave]: selectedColor.toString().slice(0, 7), tema: "propio" })
+    }
+
+    FileDialog {
+        id: elegirImagen
+        title: qsTr("La imagen de descanso")
+        nameFilters: [qsTr("Imágenes") + " (*.png *.jpg *.jpeg)"]
+        onAccepted: ps.poner({ imagen: ps.rutas.ruta(selectedFile) })
     }
 
     RowLayout {
@@ -114,6 +126,9 @@ Flickable {
                 border { width: 1; color: Theme.velo(0.18) }
                 readonly property real esc: width / 1920
                 readonly property int lado: ps.sala.alineacion === "izquierda" ? Text.AlignLeft : Text.AlignHCenter
+                /// El título, el renglón que viene y el crédito, que crecen con la letra.
+                readonly property real chica: (ps.sala.tamano || 84) * 0.52 * esc
+                readonly property string familia: ps.enSerif ? "Linux Libertine G" : "Rubik" // la del gráfico
                 Accessible.role: Accessible.StaticText
                 Accessible.name: qsTr("Así se ve en la sala")
                 Text {
@@ -121,8 +136,8 @@ Flickable {
                     visible: ps.sala.titulo === true
                     x: 110 * tela.esc; y: 70 * tela.esc; width: tela.width - 2 * x
                     horizontalAlignment: tela.lado; elide: Text.ElideRight
-                    text: ps.muestra.titulo; color: ps.sala.acento || "transparent"
-                    font { family: Theme.font; pixelSize: Math.max(8, 40 * tela.esc) }
+                    text: ps.muestra.titulo; color: ps.acento
+                    font { family: "Rubik"; pixelSize: Math.max(8, tela.chica) }
                 }
                 Text {
                     x: 110 * tela.esc; y: 150 * tela.esc
@@ -133,14 +148,14 @@ Flickable {
                     fontSizeMode: Text.Fit; minimumPixelSize: 8
                     text: ps.sala.mayusculas ? ps.muestra.texto.toUpperCase() : ps.muestra.texto
                     color: ps.sala.letra || "transparent"
-                    font { family: ps.enSerif ? "Linux Libertine G" : Theme.font; pixelSize: Math.max(9, (ps.sala.tamano || 84) * tela.esc); weight: ps.enSerif ? Font.Normal : Font.Medium }
+                    font { family: tela.familia; pixelSize: Math.max(9, (ps.sala.tamano || 84) * tela.esc); weight: ps.enSerif ? Font.Normal : Font.Medium }
                 }
                 Text {
                     visible: ps.sala.sigue === true
-                    x: 110 * tela.esc; y: tela.height - 120 * tela.esc; width: tela.width - 2 * x
+                    x: 110 * tela.esc; y: tela.height - 70 * tela.esc - height; width: tela.width - 2 * x
                     horizontalAlignment: tela.lado; elide: Text.ElideRight
-                    text: ps.muestra.sigue; color: ps.sala.letra || "transparent"; opacity: 0.6
-                    font { family: Theme.font; pixelSize: Math.max(8, 40 * tela.esc) }
+                    text: ps.muestra.sigue; color: ps.sala.letra || "transparent"; opacity: 0.75
+                    font { family: "Rubik"; pixelSize: Math.max(8, tela.chica) }
                 }
             }
             Rotulo { text: qsTr("Cuando no se canta queda el fondo quieto, también en un silencio.") }
@@ -167,11 +182,12 @@ Flickable {
                     required property bool principal
                     readonly property bool conLetra: ps.escenaLetra !== "" && titulo === ps.escenaLetra
                     readonly property bool conOrden: ps.escenaOrden !== "" && titulo === ps.escenaOrden
+                    readonly property bool conCoro: ps.escenaCoro !== "" && titulo === ps.escenaCoro
                     // La principal es donde se trabaja: taparla dejaría a la persona sin los botones.
                     visible: !principal && ps.escenaLetra !== ""
                     Layout.fillWidth: true
                     implicitHeight: filas.implicitHeight + 24; radius: Theme.redondeo(12)
-                    color: conLetra || conOrden ? Theme.tenida(Theme.accent, 0.16) : Theme.velo(0.05)
+                    color: conLetra || conOrden || conCoro ? Theme.tenida(Theme.accent, 0.16) : Theme.velo(0.05)
                     ColumnLayout {
                         id: filas
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
@@ -180,9 +196,10 @@ Flickable {
                         Rotulo { text: monitor.titulo !== "" ? qsTr("Muestra: %1").arg(monitor.titulo) : qsTr("No muestra nada del programa") }
                         Flow {
                             Layout.fillWidth: true; spacing: 8
-                            GlassButton { text: qsTr("La letra"); active: monitor.conLetra; onClicked: ps.mostrarEn(monitor.monitorId, ps.escenaLetra) }
-                            GlassButton { visible: ps.escenaOrden !== ""; text: qsTr("El orden de hoy"); active: monitor.conOrden; onClicked: ps.mostrarEn(monitor.monitorId, ps.escenaOrden) }
-                            GlassButton { visible: monitor.titulo !== ""; text: qsTr("Sacarla"); onClicked: Studio.pantallasConectadas.quitar(monitor.monitorId) }
+                            GlassButton { text: qsTr("La letra"); active: monitor.conLetra; onClicked: pantallas.mostrarEn(monitor.monitorId, "letra-sala") }
+                            GlassButton { visible: ps.escenaOrden !== ""; text: qsTr("El orden de hoy"); active: monitor.conOrden; onClicked: pantallas.mostrarEn(monitor.monitorId, "orden-celebracion") }
+                            GlassButton { visible: ps.escenaCoro !== ""; text: qsTr("Para el coro"); active: monitor.conCoro; onClicked: pantallas.mostrarEn(monitor.monitorId, "letra-coro") }
+                            GlassButton { visible: monitor.titulo !== ""; text: qsTr("Sacarla"); onClicked: pantallas.sacarDe(monitor.monitorId) }
                         }
                     }
                 }
@@ -193,6 +210,25 @@ Flickable {
                 Rotulo { text: qsTr("Mientras esperan se puede mostrar qué se va a cantar y a leer, y por dónde van.") }
                 GlassButton { text: qsTr("Sumar el orden de hoy"); onClicked: Studio.escenas.crearConGrafico(qsTr("El orden de hoy"), "orden-celebracion") }
             }
+            RowLayout {
+                visible: ps.escenaLetra !== "" && ps.escenaCoro === ""
+                Layout.fillWidth: true; spacing: 10
+                Rotulo { text: qsTr("Quienes cantan pueden ver en su propio monitor la estrofa de ahora, la que viene entera y la hora.") }
+                GlassButton { text: qsTr("Sumar la del coro"); onClicked: Studio.escenas.crearConGrafico(qsTr("Para el coro"), "letra-coro") }
+            }
+
+            Subtitulo { text: qsTr("Cuando no se canta") }
+            Rotulo { text: qsTr("Un cartel corto, para ponerlo desde la pantalla de trabajo") }
+            Escrito { clave: "cartel"; placeholderText: qsTr("Apaguen los celulares, por favor") }
+            RowLayout {
+                Layout.fillWidth: true; spacing: 8
+                Rotulo { text: ps.sala.imagen ? qsTr("De fondo queda tu imagen: %1").arg(String(ps.sala.imagen).split(/[\\/]/).pop()) : qsTr("Queda el fondo liso. También puede quedar una imagen: el nombre o el escudo de la comunidad.") }
+                GlassButton { text: ps.sala.imagen ? qsTr("Cambiarla") : qsTr("Elegir una imagen"); onClicked: elegirImagen.open() }
+                GlassButton { visible: !!ps.sala.imagen; text: qsTr("Quitarla"); onClicked: ps.poner({ imagen: "" }) }
+            }
+            Subtitulo { text: qsTr("De quién es cada canto") }
+            Llave { clave: "credito"; texto: qsTr("El autor y la licencia, en la primera estrofa"); ayuda: qsTr("Algunas licencias lo piden en lo que se proyecta.") }
+            Escrito { visible: ps.sala.credito === true; clave: "licencia"; placeholderText: qsTr("El número de licencia de la comunidad") }
         }
 
         // --- Cómo se ve ---------------------------------------------------------------------------
@@ -202,6 +238,10 @@ Flickable {
             Text {
                 Layout.fillWidth: true; visible: ps.error !== ""; wrapMode: Text.WordWrap
                 text: ps.error; color: Theme.warn; font { family: Theme.font; pixelSize: 14 }
+            }
+            Llave {
+                clave: "transmision"; texto: qsTr("La letra también sale en la transmisión")
+                ayuda: qsTr("Mostrar una letra en la sala y transmitirla son dos permisos distintos. Apagado, ninguna sale. Para que una sola se vea nada más que en la sala, marcala en ese canto, en «Música».")
             }
             Opciones {
                 clave: "tema"; titulo: qsTr("Colores")
@@ -232,13 +272,27 @@ Flickable {
                     }
                 }
             }
-            Rotulo { text: qsTr("Tamaño de la letra. Si un renglón no entra, se achica solo.") }
+            Rotulo { text: qsTr("Tamaño de la letra: %1. Si un renglón no entra, se achica solo. «El orden de hoy» crece igual.").arg(tamano.value) }
             Slider {
+                id: tamano
                 Layout.fillWidth: true
+                background: Rectangle {
+                    x: tamano.leftPadding; y: tamano.topPadding + (tamano.availableHeight - height) / 2
+                    implicitWidth: 200; implicitHeight: 6; width: tamano.availableWidth; height: 6; radius: 3
+                    color: Theme.velo(0.25)
+                    Rectangle { width: tamano.visualPosition * parent.width; height: 6; radius: 3; color: Theme.accent }
+                }
                 from: 48; to: 140; stepSize: 4; snapMode: Slider.SnapAlways
+                handle: Rectangle {
+                    x: tamano.leftPadding + tamano.visualPosition * (tamano.availableWidth - width)
+                    y: tamano.topPadding + (tamano.availableHeight - height) / 2
+                    implicitWidth: 24; implicitHeight: 24; radius: 12
+                    color: Theme.accent
+                    border { width: 2; color: tamano.activeFocus ? Theme.text : Theme.panel }
+                }
                 value: ps.sala.tamano || 84
                 Accessible.name: qsTr("Tamaño de la letra")
-                // Al soltar: cada cambio se guarda y se puede deshacer.
+                // Al soltar: cada cambio se guarda.
                 onPressedChanged: if (!pressed && value !== ps.sala.tamano) ps.poner({ tamano: value })
                 Keys.onReleased: if (value !== ps.sala.tamano) ps.poner({ tamano: value })
             }
@@ -248,10 +302,6 @@ Flickable {
             Llave { clave: "titulo"; texto: qsTr("El nombre del canto o de la lectura, arriba") }
             Llave { clave: "sigue"; texto: qsTr("El renglón que viene, abajo"); ayuda: qsTr("Ayuda a quien no conoce el canto.") }
             Llave { clave: "mayusculas"; texto: qsTr("Todo en mayúsculas") }
-            Llave {
-                clave: "transmision"; texto: qsTr("La letra también sale en la transmisión")
-                ayuda: qsTr("Mostrar una letra en la sala y transmitirla son dos permisos distintos. Apagado, se ve solo acá.")
-            }
         }
     }
 }
