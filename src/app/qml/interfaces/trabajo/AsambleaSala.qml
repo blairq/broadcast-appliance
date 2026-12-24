@@ -170,7 +170,7 @@ Item {
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
                     text: raiz.ultimo ? raiz.ultimo.resultado : ""
-                    color: !raiz.ultimo ? Theme.text : raiz.ultimo.veredicto === "rechazado" ? Theme.live : raiz.ultimo.veredicto === "empate" ? Theme.amber : Theme.ok
+                    color: !raiz.ultimo ? Theme.text : raiz.ultimo.veredicto === "rechazado" ? Theme.live : raiz.ultimo.veredicto === "empate" || raiz.ultimo.veredicto === "abstenciones" ? Theme.amber : Theme.ok
                     font { family: Theme.letraTitulo; pixelSize: 52; weight: Font.Bold }
                 }
                 Repeater {

@@ -93,7 +93,7 @@ void mayorias() {
     for (const char* i : {"m1", "m2", "m3", "m4", "m5", "m6"}) s("llego", {{"id", i}});
     CHECK(s("constituir"), "seis de diez");
     const struct { const char* mayoria; int si, no, abst; const char* sale; } casos[] = {
-        {"simple", 3, 2, 1, "aprobado"}, {"simple", 3, 3, 0, "empate"}, {"simple", 0, 0, 6, "rechazado"},
+        {"simple", 3, 2, 1, "aprobado"}, {"simple", 3, 3, 0, "empate"}, {"simple", 0, 0, 6, "abstenciones"},
         {"absoluta", 3, 0, 3, "rechazado"}, {"absoluta", 4, 2, 0, "aprobado"},
         {"absoluta_miembros", 5, 1, 0, "rechazado"}, {"absoluta_miembros", 6, 0, 0, "aprobado"},
         {"dos_tercios_presentes", 4, 2, 0, "aprobado"}, {"dos_tercios_miembros", 6, 0, 0, "rechazado"},
@@ -660,6 +660,28 @@ void adversarial() {
         const std::string a = acta(s);
         CHECK(a.find("se anuló, no se escribe cuántos votos") != std::string::npos && a.find("se cambió después de cerrarla") == std::string::npos, "sin reparto, y sin falsa alarma");
         CHECK(s.o->archivo(s.d, "votaciones", s.m)["texto"].get<std::string>().find("\"anulada\": true") != std::string::npos, "ni en el registro que se publica");
+    }
+    { // 20 (decidido): solo abstenciones no es «Rechazado» con mayoría simple; otra mayoría lo resuelve
+        for (const auto& [may, dice] : std::vector<std::pair<const char*, const char*>>{{"simple", "abstenciones"}, {"absoluta", "rechazado"}}) {
+            Sesion s("acreditacion");
+            s("cargar", {{"texto", "Ana\nBeto\nCaro"}}), s("reglas", {{"mayoria", may}});
+            for (const char* i : {"m1", "m2", "m3"}) s("llego", {{"id", i}});
+            s("asunto", {{"titulo", "Obra"}}), s("constituir");
+            CHECK(s("votacion", {{"votacion", cerrada(50, 0, 0, 3, 3, 3, s.v()["privado"]["asuntos"][0]["regla"])}}) && veredicto(s, 0) == dice, "solo abstenciones");
+            if (std::string(dice) == "abstenciones")
+                CHECK(acta(s).find("No se aprobó: no hubo votos a favor ni en contra, y hubo 3 abstenciones.") != std::string::npos && acta(s).find("Atención") == std::string::npos,
+                      "el acta lo dice, sin falsa alarma");
+        }
+    }
+    { // 24 (decidido): con la asamblea empezada, sumar desde la puerta lo confirma la ventana; marcar una llegada, no
+        Sesion s("acreditacion");
+        s("cargar", {{"texto", "Ana\nBeto\nCaro"}}), s("llego", {{"id", "m1"}}), s("llego", {{"id", "m2"}}), s("constituir");
+        s.m.deAfuera = true, s.m.porTelefono = true;
+        CHECK(s("agregar", {{"nombre", "Zoe"}}) && s.d["miembros"].size() == 3 && s.d["pedido"].is_object(), "Zoe queda pedida, no en la lista");
+        CHECK(s.v()["privado"]["pedido"]["texto"].get<std::string>().find("sumar a «Zoe» a la lista") != std::string::npos, "y se dice qué");
+        CHECK(s("llego", {{"id", "m3"}}) && s.d["miembros"][2]["presente"] == true, "la llegada de Caro, sin confirmar");
+        s.m.deAfuera = false, s.m.porTelefono = false;
+        CHECK(s("pedido", {{"si", true}}) && s.d["miembros"].size() == 4, "confirmada en la ventana, está");
     }
     { // 6: el mínimo de cinco cuenta personas, no boletas
         Sesion s("acreditacion");
