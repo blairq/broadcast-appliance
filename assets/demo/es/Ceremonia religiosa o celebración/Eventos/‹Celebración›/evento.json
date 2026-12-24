@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b311-g",
+   "id": "b310-g",
    "nombre": "Antes de empezar",
    "nota": "",
    "cues": [
     {
-     "id": "c309-g",
+     "id": "c308-g",
      "tipo": "escena",
      "texto": "Placa de espera con la hora de inicio",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c310-g",
+     "id": "c309-g",
      "tipo": "espera",
      "texto": "Confirmá que está todo listo para empezar",
      "datos": {},
@@ -33,12 +33,12 @@
    ]
   },
   {
-   "id": "b316-g",
+   "id": "b315-g",
    "nombre": "Bienvenida",
    "nota": "",
    "cues": [
     {
-     "id": "c312-g",
+     "id": "c311-g",
      "tipo": "escena",
      "texto": "Al aire: Plano general",
      "datos": {
@@ -48,7 +48,7 @@
      "automatico": false
     },
     {
-     "id": "c313-g",
+     "id": "c312-g",
      "tipo": "grafico",
      "texto": "Letra: ‹Canto para empezar›",
      "datos": {
@@ -62,7 +62,7 @@
      "automatico": false
     },
     {
-     "id": "c314-g",
+     "id": "c313-g",
      "tipo": "escena",
      "texto": "Al aire: Al frente",
      "datos": {
@@ -72,7 +72,7 @@
      "automatico": false
     },
     {
-     "id": "c315-g",
+     "id": "c314-g",
      "tipo": "nota",
      "texto": "Saludo de quien preside",
      "datos": {},
@@ -82,12 +82,12 @@
    ]
   },
   {
-   "id": "b322-g",
+   "id": "b321-g",
    "nombre": "Lecturas",
    "nota": "",
    "cues": [
     {
-     "id": "c317-g",
+     "id": "c316-g",
      "tipo": "escena",
      "texto": "Al aire: Lectura",
      "datos": {
@@ -97,7 +97,7 @@
      "automatico": false
     },
     {
-     "id": "c318-g",
+     "id": "c317-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Quien lee›",
      "datos": {
@@ -114,7 +114,7 @@
      "automatico": false
     },
     {
-     "id": "c319-g",
+     "id": "c318-g",
      "tipo": "nota",
      "texto": "Lectura",
      "datos": {},
@@ -122,7 +122,7 @@
      "automatico": false
     },
     {
-     "id": "c320-g",
+     "id": "c319-g",
      "tipo": "escena",
      "texto": "Al aire: Plano general",
      "datos": {
@@ -132,7 +132,7 @@
      "automatico": false
     },
     {
-     "id": "c321-g",
+     "id": "c320-g",
      "tipo": "grafico",
      "texto": "Letra: ‹Canto›",
      "datos": {
@@ -148,12 +148,12 @@
    ]
   },
   {
-   "id": "b326-g",
+   "id": "b325-g",
    "nombre": "Mensaje",
    "nota": "",
    "cues": [
     {
-     "id": "c323-g",
+     "id": "c322-g",
      "tipo": "escena",
      "texto": "Al aire: Al frente",
      "datos": {
@@ -163,7 +163,7 @@
      "automatico": false
     },
     {
-     "id": "c324-g",
+     "id": "c323-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Quien habla›",
      "datos": {
@@ -180,7 +180,7 @@
      "automatico": false
     },
     {
-     "id": "c325-g",
+     "id": "c324-g",
      "tipo": "nota",
      "texto": "El mensaje",
      "datos": {},
@@ -190,12 +190,12 @@
    ]
   },
   {
-   "id": "b329-g",
+   "id": "b328-g",
    "nombre": "Silencio",
    "nota": "",
    "cues": [
     {
-     "id": "c327-g",
+     "id": "c326-g",
      "tipo": "escena",
      "texto": "Al aire: Plano general",
      "datos": {
@@ -205,7 +205,7 @@
      "automatico": false
     },
     {
-     "id": "c328-g",
+     "id": "c327-g",
      "tipo": "nota",
      "texto": "Silencio u oración: cámara quieta y nada en pantalla",
      "datos": {},
@@ -215,12 +215,12 @@
    ]
   },
   {
-   "id": "b335-g",
+   "id": "b334-g",
    "nombre": "Para terminar",
    "nota": "",
    "cues": [
     {
-     "id": "c330-g",
+     "id": "c329-g",
      "tipo": "escena",
      "texto": "Al aire: Al frente",
      "datos": {
@@ -230,7 +230,7 @@
      "automatico": false
     },
     {
-     "id": "c331-g",
+     "id": "c330-g",
      "tipo": "nota",
      "texto": "Avisos de la comunidad",
      "datos": {},
@@ -238,7 +238,7 @@
      "automatico": false
     },
     {
-     "id": "c332-g",
+     "id": "c331-g",
      "tipo": "escena",
      "texto": "Al aire: Plano general",
      "datos": {
@@ -248,7 +248,7 @@
      "automatico": false
     },
     {
-     "id": "c333-g",
+     "id": "c332-g",
      "tipo": "grafico",
      "texto": "Letra: ‹Canto para terminar›",
      "datos": {
@@ -262,7 +262,7 @@
      "automatico": false
     },
     {
-     "id": "c334-g",
+     "id": "c333-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {

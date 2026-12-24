@@ -25,6 +25,8 @@ namespace ba::app::oficio {
 
 /// El título como nombre de archivo: sin lo que un disco no acepta y de un largo razonable.
 QString nombreDeArchivo(const QString& titulo);
+/// Un cuadro de la grabación, en JPEG y del tamaño que se grabó.
+QStringList argumentosDeFoto(const QString& archivo, qint64 seg, const QString& salida);
 /// Lo que se le pide a ffmpeg. `hastaSeg` 0 = hasta el final.
 QStringList argumentosDeCorte(const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& salida);
 
@@ -47,6 +49,9 @@ class Cortador : public QObject {
     /// `carpeta`: la que se crea al lado de la grabación; vacía, «Charlas».
     Q_INVOKABLE QString cortar(const QString& id, const QString& archivo, qint64 desdeSeg, qint64 hastaSeg, const QString& titulo,
                                const QString& carpeta = {});
+    /// Saca una foto de la grabación en ese segundo, en la misma cola. Si ya está sacada, queda «listo» sin
+    /// hacerla de nuevo: el título tiene que decir de cuándo es.
+    Q_INVOKABLE QString foto(const QString& id, const QString& archivo, qint64 seg, const QString& titulo, const QString& carpeta);
     /// Para lo que se está cortando y vacía la cola; lo ya cortado queda.
     Q_INVOKABLE void cancelar();
 
@@ -55,9 +60,12 @@ class Cortador : public QObject {
     void listo(const QString& id, const QString& ruta);
 
    private:
+    struct Pedido;
+    QString encolar(Pedido p);
     struct Pedido {
         QString id, archivo, titulo, carpeta, salida;
         qint64 desde = 0, hasta = 0;
+        bool foto = false;
     };
     void seguir();
     void arrancar();

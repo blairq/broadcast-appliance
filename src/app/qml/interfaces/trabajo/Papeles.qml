@@ -28,11 +28,14 @@ Bloque {
     property string resultado: ""
     property string carpeta: ""
     function anotar(datos) { const e = Studio.oficio.hacer("papeles", datos); if (e) Studio.notify(e, "error") }
+    readonly property int conLogo: (agenda.auspiciantes || []).filter(a => a.logo).length
+    function largo(d) { return new Date(d + "T12:00:00").toLocaleDateString(Qt.locale(), qsTr("d 'de' MMMM 'de' yyyy")) }
+    /// Cada día escrito, para que el certificado diga solo los días en que vino cada uno.
+    function diasLargos() { const r = {}; for (const c of agenda.charlas || []) r[c.dia] = largo(c.dia); return r }
     /// Los días del programa: «14 de mayo de 2027» o «14 de mayo de 2027 a 16 de mayo de 2027».
     function fecha() {
         const dias = (agenda.charlas || []).map(c => c.dia).sort()
         if (dias.length === 0) return ""
-        const largo = d => new Date(d + "T12:00:00").toLocaleDateString(Qt.locale(), qsTr("d 'de' MMMM 'de' yyyy"))
         return dias[0] === dias[dias.length - 1] ? largo(dias[0]) : qsTr("%1 a %2").arg(largo(dias[0])).arg(largo(dias[dias.length - 1]))
     }
     function armar(cual, quienes) {
@@ -41,9 +44,10 @@ Bloque {
         const salio = hacedor.pedir(cual, {
             pedido: pedido, quienes: quienes, medida: dice.medida, hoja: dice.hoja, detalle: dice.detalle,
             evento: dice.evento || deFabrica, firma: dice.firma, cargo: dice.cargo, logo: dice.logo, fecha: fecha(),
+            apoyo: dice.apoyo === true, dias: diasLargos(),
             color: ApplicationWindow.window.tema ? ApplicationWindow.window.tema.color.principal : "",
             textos: {
-                titulo: qsTr("Certificado de asistencia"), texto: qsTr("asistió a"), textoDistancia: qsTr("asistió a distancia a"), textoOrador: qsTr("participó con una charla en"),
+                titulo: qsTr("Certificado de asistencia"), texto: qsTr("asistió a"), textoDistancia: qsTr("asistió a distancia a"), textoOrador: qsTr("participó con una charla en"), y: qsTr("y"),
                 todos: qsTr("Todos los certificados"), carpeta: qsTr("Certificados"), archivo: qsTr("Credenciales"),
                 papeles: { orador: qsTr("Ponente"), panelista: qsTr("Panelista"), prensa: qsTr("Prensa"), staff: qsTr("Organización"), publico: "" }
             }
@@ -192,6 +196,13 @@ Bloque {
             Text { Layout.fillWidth: true; elide: Text.ElideMiddle; text: String(raiz.dice.logo || "").split(/[\\/]/).pop(); textFormat: Text.PlainText
                    color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
             GlassButton { visible: !!raiz.dice.logo; compact: true; icon: "✕"; Accessible.name: qsTr("Quitar el logo"); onClicked: raiz.anotar({ logo: "" }) }
+        }
+        GlassButton {
+            compact: true
+            enabled: raiz.conLogo > 0 || active
+            text: raiz.conLogo > 0 ? qsTr("Con los logos de los auspiciantes") : qsTr("Con los logos de los auspiciantes (falta cargarlos)")
+            active: raiz.dice.apoyo === true; activeColor: Theme.destacado
+            onClicked: raiz.anotar({ apoyo: !raiz.dice.apoyo })
         }
     }
     Item { Layout.fillHeight: true }

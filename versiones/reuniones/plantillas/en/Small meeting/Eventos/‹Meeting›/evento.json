@@ -1,0 +1,26 @@
+{
+ "nombre": "‹Meeting›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Up to about 10 people, in person, remote or mixed. Little setup: it just has to work and get recorded.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b1-r",
+   "nombre": "The meeting",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c1-r",
+     "tipo": "nota",
+     "texto": "The meeting is under way. Topics are handled under “Work”.",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

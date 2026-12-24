@@ -88,6 +88,27 @@
       "tipo": "texto",
       "porDefecto": "no",
       "ayuda": "si o no."
+    },
+    {
+      "clave": "credito",
+      "titulo": "Crédito",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Título, autor y licencia, chico, abajo de la primera estrofa."
+    },
+    {
+      "clave": "imagen",
+      "titulo": "Imagen de descanso",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "El archivo que se ve mientras no hay letra. Vacío deja el fondo."
+    },
+    {
+      "clave": "negro",
+      "titulo": "En negro",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si o no."
     }
   ],
   "acciones": [

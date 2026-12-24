@@ -21,7 +21,7 @@ con cinco ventanas. {{corto}} las junta en una, y el guion te dice qué sigue.
 - **Grabarlo y transmitirlo en vivo.** Con placa de espera y pausas sin cortar. Al terminar, separás el video de cada
   charla de la grabación del día.
 - **Rendirles cuentas a los auspiciantes.** Marcás cuándo entra y sale cada logo, y te queda cuántas veces y cuánto
-  tiempo se vio.
+  tiempo se vio, con capturas sacadas de la grabación.
 - **Pedir lo que necesitás con tus palabras.** «Cargá este programa», «Prepará un panel con tres invitados y 15 minutos
   de preguntas». El asistente incluido lo hace.
 
