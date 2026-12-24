@@ -77,8 +77,23 @@ Popup {
             if (c && !c.muted && micros.includes(c.name)) cerrados.push(c.name)
         }
         for (const n of cerrados) Studio.mixer.setMuted(n, true)
-        esperando = { escena: Studio.currentScene === escenaEspera ? "" : Studio.currentScene, cerrados: cerrados }
+        esperando = { escena: Studio.currentScene === escenaEspera ? "" : Studio.currentScene, cerrados: cerrados,
+                      en: escenaEspera, puesta: Studio.currentScene === escenaEspera }
         if (Studio.currentScene !== escenaEspera) Studio.escenas.takeScene(escenaEspera)
+    }
+    /// Salir de la escena de espera por otro camino (la tecla, el asistente, el teléfono) también es
+    /// empezar: si no, el programa arranca mudo.
+    readonly property string alAire: Studio.currentScene
+    onAlAireChanged: Qt.callLater(mirarEspera)
+    function mirarEspera() {
+        if (!esperando) return
+        if (Studio.currentScene === esperando.en) { esperando.puesta = true; return }
+        // Todavía no llegó a ponerse, o le cambiaron el nombre: se sigue esperando.
+        if (!esperando.puesta || !Array.from(Studio.escenas.nombres).includes(esperando.en)) return
+        const habia = esperando.cerrados.length > 0
+        abrirMicros()
+        esperando = null
+        if (habia) Studio.notify(qsTr("Empezó de verdad: los micrófonos que cerró la espera están abiertos."), "ok")
     }
     function abrirMicros() { if (esperando) for (const n of esperando.cerrados) Studio.mixer.setMuted(n, false) }
     /// «Empezar de verdad»: se va la placa, o vuelve la escena de antes con los micrófonos abiertos.
