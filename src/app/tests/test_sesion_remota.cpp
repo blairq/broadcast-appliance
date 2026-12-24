@@ -10,6 +10,11 @@
 
 #include "asamblea/Cuerpo.hpp"
 #include "asamblea/SesionRemota.hpp"
+#include "asamblea/ConferenciaDcn.hpp"
+#include "asamblea/OrdenDelDia.hpp"
+#include "asamblea/Quorum.hpp"
+#include "asamblea/Votaciones.hpp"
+#include "control/BusEventos.hpp"
 #include "asamblea/VotacionUnificada.hpp"
 #include "persist/ColaEscritura.hpp"
 
@@ -279,6 +284,44 @@ int main(int argc, char** argv) {
         std::printf("  tiró: %s\n", e.what());
     }
     CHECK(!tiro, "un integrante borrado no hace tirar a la votación ni a sus eventos");
+
+    // En sesión reservada, nada de lo que se vota ni se trata pasa por el bus: lo leen la bitácora del
+    // evento, los plugins, la botonera y el asistente.
+    {
+        QTemporaryDir otro;
+        const std::filesystem::path r = otro.path().toStdString();
+        control::BusEventos bus;
+        std::string oido;
+        bus.suscribir("#", [&](const std::string& t, const json& v) { oido += t + v.dump() + "\n"; });
+        bool reservada = false;
+        asamblea::SesionRemota remota(cuerpo, r);
+        asamblea::ConferenciaDcn dcn({}, bus, r);
+        asamblea::Quorum quorum(r, [] { return 2; }, [] { return 2; });
+        quorum.setReservada([&] { return reservada; });
+        asamblea::Votaciones votaciones(remota, dcn, quorum, bus);
+        asamblea::OrdenDelDia orden(r, bus);
+        int n = 0;
+        orden.cargar("1. A la vista\n2. Otro", &n);
+        orden.siguiente();
+        votaciones.cargarOficial({{"asunto", "A la vista"}, {"afirmativos", 2}});
+        CHECK(oido.find("sesion/votacion") != std::string::npos && oido.find("A la vista") != std::string::npos, "bus: lo público se publica");
+        reservada = true;
+        orden.reservar(true);
+        orden.editar(0, {{"titulo", "SECRETO sobre tablas"}});
+        orden.punto(3, "en_tratamiento", "SECRETO resultado");
+        remota.abrirVotacion(1, "SECRETO asunto", asamblea::SesionRemota::opcionesDeMenu("si_no_abstencion"), 60, "app");
+        remota.cerrarVotacion();
+        const json oficial = votaciones.cargarOficial({{"asunto", "SECRETO asunto"}, {"afirmativos", 1}, {"negativos", 1},
+                                                       {"nominal", json::array({{{"nombre", "SECRETO Ana"}, {"voto", "afirmativo"}}})}});
+        CHECK(oficial.value("reservada", false) && quorum.publicos().size() == 1, "bus: lo que se carga en reserva queda reservado, venga de donde venga");
+        reservada = false;
+        orden.reservar(false);
+        emit remota.cambio();
+        CHECK(oido.find("SECRETO") == std::string::npos && bus.temas("").dump().find("SECRETO") == std::string::npos,
+              "bus: ni el asunto, ni los votos, ni el tema agregado, tampoco al volver a pública");
+        orden.siguiente();
+        CHECK(bus.ultimo("sesion/punto")["valor"]["titulo"] == "Otro", "bus: el punto que sigue, a la vista, se publica");
+    }
 
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);
     return g_fallas ? 1 : 0;
