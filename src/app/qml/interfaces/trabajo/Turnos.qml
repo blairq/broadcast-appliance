@@ -15,6 +15,9 @@ BloqueCartelera {
     readonly property var elegido: puestos.find(p => p.id === puesto) || null
     readonly property var suyo: !turno || puestos.length <= 1 ? turno
         : elegido && turno.porPuesto && turno.porPuesto[elegido.nombre] ? { numero: turno.porPuesto[elegido.nombre], puesto: elegido.nombre } : null
+    /// Con varios puestos y ninguno elegido, lo que se está atendiendo en cada uno («Caja: B 1»), para no decir que no hay nadie.
+    readonly property string enCadaUno: !turno || !turno.porPuesto || elegido ? ""
+        : Object.keys(turno.porPuesto).map(p => p + ": " + turno.porPuesto[p]).join("   ")
     function desde() { return puesto !== "" ? { puesto: puesto } : {} }
 
     Vacio {
@@ -62,13 +65,14 @@ BloqueCartelera {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                 fontSizeMode: Text.Fit; minimumPixelSize: 24
-                text: raiz.suyo ? raiz.suyo.numero : "–"
+                text: raiz.suyo ? raiz.suyo.numero : raiz.enCadaUno || "–"
                 color: raiz.suyo ? Theme.sobre(Theme.destacado) : Theme.textDim
                 font { family: Theme.letraTitulo; pixelSize: 84; weight: Font.Bold }
             }
             Text {
                 Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-                text: raiz.suyo ? raiz.suyo.puesto : qsTr("Todavía nadie")
+                text: raiz.suyo ? raiz.suyo.puesto : raiz.enCadaUno ? qsTr("Elegí desde dónde llamás")
+                    : raiz.elegido && raiz.turno ? qsTr("Todavía nadie en %1").arg(raiz.elegido.nombre) : qsTr("Todavía nadie")
                 color: raiz.suyo ? Theme.sobre(Theme.destacado) : Theme.textDim
                 font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold }
             }
