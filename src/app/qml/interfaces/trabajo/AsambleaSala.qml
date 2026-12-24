@@ -80,7 +80,14 @@ Item {
                 text: raiz.a ? raiz.a.titulo : qsTr("Elegí el primer asunto a la izquierda.")
                 color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 34; weight: Font.Bold }
             }
-            AsambleaAvisos { error: raiz.error; avisos: (raiz.p.avisos || []).filter(a => ["sin_quorum", "cortados", "huella"].includes(a.que)) }
+            AsambleaAvisos { error: raiz.error; avisos: (raiz.p.avisos || []).filter(a => ["sin_quorum", "cortados", "huella", "resultado", "poderes", "no_entro"].includes(a.que)) }
+            Flow { // una votación que cerró la urna y no entró al acta: se vuelve a intentar, o se deja afuera y queda dicho
+                visible: (raiz.p.avisos || []).some(a => a.que === "no_entro")
+                Layout.fillWidth: true
+                spacing: 8
+                GlassButton { implicitHeight: 38; text: qsTr("Volver a anotarla"); onClicked: raiz.hacer("reintentar", {}) }
+                GlassButton { implicitHeight: 38; text: qsTr("Dejarla afuera"); onClicked: raiz.hacer("reintentar", { descartar: true }) }
+            }
 
             // --- Votando: cuántos faltan. Lo demás no se mira hasta cerrar.
             ColumnLayout {

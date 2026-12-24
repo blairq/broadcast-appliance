@@ -234,15 +234,19 @@ EstadoQuorum quorumDe(const Cuenta& c, bool segunda) {
             ++q.representados;
     }
     const json& r = c.d[segunda ? "segunda" : "primera"];
-    q.necesario = entero(r, "porcentaje");
+    q.necesario = decimal(r, "porcentaje");
+    // Un tercio y dos tercios son fracciones: 2 de 3 son dos tercios, aunque se escriba 66,67.
+    Peso num = std::llround(q.necesario * 10000), den = 1000000;
+    if (std::fabs(q.necesario - 200.0 / 3) < 0.01) num = 2, den = 3;
+    if (std::fabs(q.necesario - 100.0 / 3) < 0.01) num = 1, den = 3;
     const bool pasar = logico(r, "masUno"); // «la mitad más uno»: tiene que pasar el porcentaje, no solo llegar
     q.hay = q.presentes + q.representados > 0 && q.presentes + q.representados >= entero(r, "cantidad");
     bool primero = true;
     for (const Medida m : medidas(c.quorum)) {
         const Peso todos = c.suma(m, [&](const json& x) { return c.enLaBase(x); });
         const Peso hay = c.suma(m, [&](const json& x) { return c.enLaBase(x) && c.quienVota(x) != nullptr; });
-        const Peso pide = todos * static_cast<Peso>(q.necesario);
-        q.hay = q.hay && (pasar ? hay * 100 > pide : hay * 100 >= pide);
+        const Peso pide = todos * num;
+        q.hay = q.hay && (pasar ? hay * den > pide : hay * den >= pide);
         const double p = todos > 0 ? aNumero(hay) * 100 / aNumero(todos) : 0;
         q.porcentaje = primero ? p : std::min(q.porcentaje, p); // con dos medidas, la que menos llega
         primero = false;
@@ -251,6 +255,20 @@ EstadoQuorum quorumDe(const Cuenta& c, bool segunda) {
     return q;
 }
 EstadoQuorum quorumDe(const json& d) { return quorumDe(Cuenta(d), logico(d, "enSegunda")); }
+
+/// Quien trae más poderes que el máximo: se llega devolviendo un poder, uniendo dos filas o bajando el
+/// máximo. "" si nadie. Mientras haya, no se empieza ni se vota.
+std::string poderesDeMas(const Cuenta& c) {
+    const int tope = entero(c.d, "maxPoderes");
+    if (tope <= 0) return {};
+    for (const json& x : c.d["miembros"]) {
+        const auto it = c.representa.find(texto(x, "id"));
+        if (it == c.representa.end() || it->second <= tope) continue;
+        return llenar(traducir("oficio", "%1 representa a %2 y el máximo es %3: sobran %4. Sacale poderes en «La puerta» antes de empezar o votar."),
+                      {texto(x, "nombre"), std::to_string(it->second), std::to_string(tope), std::to_string(it->second - tope)});
+    }
+    return {};
+}
 
 /// Lo que se le manda a la urna: cada código con sus boletas y lo que pesan.
 json urna(const Cuenta& c) {
@@ -311,8 +329,22 @@ json reglaDe(const json& d, const Cuenta& c, const json& x, const std::string& m
 bool sinSumas(const json& v) {
     return logico(v, "secreta") && logico(v, "ponderada") && !logico(v.value("regla", json::object()), "sumas");
 }
-/// Con muy pocos votos secretos, tampoco cuántos tuvo cada una.
-bool sinReparto(const json& v) { return logico(v, "secreta") && entero(v, "votaron") < kPocosVotos; }
+/// Cuántas personas votaron: quien vota por poder emite varias boletas, y el reparto de pocas personas dice
+/// quién votó qué aunque haya muchas boletas.
+int personasQueVotaron(const json& v) {
+    const json qs = v.value("quienes", json::array());
+    if (!qs.is_array() || static_cast<int>(qs.size()) != entero(v, "votaron")) return entero(v, "votaron"); // sin la lista entera, las boletas
+    std::set<std::string> ps;
+    // La boleta propia dice «Nombre (unidad)»; la que se vota por poder, el nombre de quien la vota.
+    const auto persona = [](std::string n) {
+        if (const auto i = n.rfind(" ("); i != std::string::npos && !n.empty() && n.back() == ')') n.erase(i);
+        return n;
+    };
+    for (const json& q : qs) ps.insert(texto(q, "por").empty() ? persona(texto(q, "nombre")) : texto(q, "por"));
+    return static_cast<int>(ps.size());
+}
+/// Con muy pocos votos secretos (de personas, no de boletas), tampoco cuántos tuvo cada una.
+bool sinReparto(const json& v) { return logico(v, "secreta") && std::min(entero(v, "votaron"), personasQueVotaron(v)) < kPocosVotos; }
 
 /// La votación sin lo que no se puede escribir en ningún lado.
 void reservar(json& v) {
@@ -358,6 +390,46 @@ json evaluar(const std::string& mayoria, const std::string& voto, bool eleccion,
 /// El registro de la urna es el que cerró: su huella todavía da lo mismo.
 bool intacto(const json& registro) { return !texto(registro, "huella").empty() && ba::votos::huella(registro) == texto(registro, "huella"); }
 
+bool votado(const json& x) { return x["votacion"].is_object(); }
+bool hayVotos(const json& d) {
+    return !d["registros"].empty() || std::any_of(d["asuntos"].begin(), d["asuntos"].end(), [](const json& x) { return votado(x) || !x["anteriores"].empty(); });
+}
+
+/// El resultado guardado de un asunto votado se vuelve a sacar de lo votado: el veredicto, el elegido, la
+/// mayoría aplicada y el desempate tienen que dar lo mismo que la cuenta. Si no, se cambió en el archivo.
+bool resultadoNoCuadra(const json& d, const json& x) {
+    if (!votado(x)) return false;
+    const json& v = x["votacion"];
+    const bool eleccion = texto(x, "tipo") == "eleccion";
+    if (!texto(x, "resultado").empty()) return true; // lo votado no lleva un resultado escrito a mano
+    std::string calculado, elegido;
+    if (texto(v, "modo") == "mano") {
+        if (!v.contains("sello")) return false; // anotada antes de que lo contado a mano llevara sello
+        json sin = v;
+        sin.erase("sello");
+        if (ba::votos::huella(sin) != texto(v, "sello")) return true;
+        calculado = texto(v, "veredicto"), elegido = texto(v, "elegido");
+    } else {
+        const json* reg = nullptr;
+        for (const json& r : d["registros"])
+            if (r["huella"] == v.value("huella", json())) reg = &r;
+        if (reg == nullptr || !intacto(*reg)) return true;
+        const json regla = reg->value("regla", json::object());
+        if (regla.is_object() && esMayoria(texto(regla, "mayoria")) && texto(regla, "mayoria") != texto(v, "mayoria")) return true;
+        if (regla.is_object() && !texto(regla, "voto").empty() && texto(regla, "voto") != texto(v, "voto")) return true;
+        const json r = evaluar(texto(v, "mayoria"), texto(v, "voto"), eleccion, *reg);
+        calculado = texto(r, "veredicto"), elegido = texto(r, "elegido");
+    }
+    const std::string dice = texto(x, "veredicto");
+    if (x.contains("desempate")) {
+        if (calculado != "empate") return true;
+        if (!eleccion) return dice != "aprobado" && dice != "rechazado";
+        const json es = v.value("resultado", json::array());
+        return dice != "elegido" || !std::any_of(es.begin(), es.end(), [&](const json& o) { return texto(o, "opcion") == texto(x, "elegido"); });
+    }
+    return calculado != dice || (dice == "elegido" && elegido != texto(x, "elegido"));
+}
+
 /// Alguna votación guardada (acá o en la urna del evento) ya no es la que cerró.
 bool tocadoPorAfuera(const json& d) {
     return logico(d, "cadenaRota") || !std::all_of(d["registros"].begin(), d["registros"].end(), intacto);
@@ -395,7 +467,6 @@ void yaEstuvo(json& x, const Momento& m) {
 }
 std::string yaTermino() { return traducir("oficio", "La asamblea ya terminó. Si falta algo, tocá «La terminé por error» y seguí."); }
 bool hayGente(const json& d) { return std::any_of(d["miembros"].begin(), d["miembros"].end(), presente); }
-bool votado(const json& x) { return x["votacion"].is_object(); }
 std::string yaSeVoto() { return traducir("oficio", "Ese asunto ya se votó y no se cambia. Si algo estuvo mal, anulá la votación con un motivo y voten de nuevo."); }
 
 // --- Las acciones -----------------------------------------------------------------------------
@@ -420,7 +491,11 @@ Columnas columnasDe(const std::vector<std::string>& c) {
         else if (k.contacto < 0 && es(s, {"correo", "mail", "e-mail", "email", "telefono", "celular", "contacto", "phone", "contact"})) k.contacto = n;
         else if (k.debe < 0 && es(s, {"debe", "deuda", "moros", "owes", "debt", "arrears"})) k.debe = n;
     }
-    k.titulos = k.nombre >= 0 && c.size() > 1;
+    // Una fila es de títulos si el nombre no trae números («Socio 101» es un socio) y el resto también lo
+    // parece: otra columna conocida, o ninguna celda con números.
+    const auto conNumero = [](const std::string& s) { return std::any_of(s.begin(), s.end(), [](char x) { return x >= '0' && x <= '9'; }); };
+    const bool otra = k.unidad >= 0 || k.coeficiente >= 0 || k.contacto >= 0 || k.debe >= 0;
+    k.titulos = k.nombre >= 0 && c.size() > 1 && !conNumero(c[static_cast<std::size_t>(k.nombre)]) && (otra || std::none_of(c.begin(), c.end(), conNumero));
     if (!k.titulos) { // sin títulos, por el orden: unidad; nombre; coeficiente; contacto; debe
         const int n = static_cast<int>(c.size());
         k = {n > 1 ? 0 : -1, n > 1 ? 1 : 0, n > 2 ? 2 : -1, n > 3 ? 3 : -1, n > 4 ? 4 : -1, false};
@@ -447,16 +522,72 @@ void agrupar(json& miembros) {
     }
 }
 
-std::string cargar(json& d, const json& a) {
+bool soloDigitos(const std::string& s) { return !s.empty() && std::all_of(s.begin(), s.end(), [](char x) { return x >= '0' && x <= '9'; }); }
+
+/// Una línea separada por comas (sin punto y coma, tabulador ni barra en toda la planilla): respeta las
+/// comillas («"García, Marta"») y vuelve a juntar «4,25».
+std::vector<std::string> conComas(const std::string& l) {
+    std::vector<std::string> c(1);
+    bool comillas = false;
+    for (const char x : l) {
+        if (x == '"') comillas = !comillas;
+        else if (x == ',' && !comillas) c.emplace_back();
+        else c.back() += x;
+    }
+    for (std::string& x : c) x = recortar(x);
+    for (std::size_t i = 0; i + 1 < c.size();) // un decimal con coma: dos números seguidos, el segundo corto
+        if (soloDigitos(c[i]) && soloDigitos(c[i + 1]) && c[i + 1].size() <= 6) {
+            c[i] += "," + c[i + 1];
+            c.erase(c.begin() + static_cast<std::ptrdiff_t>(i) + 1);
+        } else {
+            ++i;
+        }
+    return c;
+}
+
+/// Lo que se entiende de la planilla, sin tocar la lista: cuántos, qué columnas y las primeras filas.
+json previa(const Columnas& k, const json& filas, int cuantos) {
+    json cols = json::array();
+    const auto col = [&](int i, const char* que) { if (i >= 0) cols.push_back({{"columna", i + 1}, {"que", que}}); };
+    col(k.unidad, "unidad"), col(k.nombre, "nombre"), col(k.coeficiente, "coeficiente"), col(k.contacto, "contacto"), col(k.debe, "debe");
+    std::sort(cols.begin(), cols.end(), [](const json& a, const json& b) { return a["columna"] < b["columna"]; });
+    int sinCoeficiente = 0;
+    for (const json& f : filas) sinCoeficiente += decimal(f, "coeficiente") > 0 ? 0 : 1;
+    return {{"cuantos", cuantos}, {"titulos", k.titulos}, {"columnas", cols}, {"primeras", filas}, {"sinCoeficiente", k.coeficiente < 0 ? -1 : sinCoeficiente}};
+}
+
+std::string cargar(json& d, const json& a, const Momento& m) {
     if (empezada(d) && !logico(a, "sumar"))
         return traducir("oficio", "La asamblea ya empezó: la lista no se reemplaza. Corregí a cada persona en «La puerta»; queda en el acta.");
+    if (d["votando"].is_object()) return traducir("oficio", "Se está votando: la lista no se cambia hasta cerrar la votación.");
     const std::vector<std::string> ls = lineas(texto(a, "texto"));
+    const bool comas = std::none_of(ls.begin(), ls.end(), [](const std::string& l) { return l.find_first_of("\t;|") != std::string::npos; }) &&
+                       std::any_of(ls.begin(), ls.end(), [](const std::string& l) { return l.find(',') != std::string::npos; });
+    std::vector<std::vector<std::string>> filas;
+    for (const std::string& l : ls) filas.push_back(comas ? conComas(l) : columnas(l));
+    if (comas && !filas.empty()) {
+        // Lo que sobra respecto de los títulos (o de la fila más corta) es una coma dentro del nombre.
+        std::size_t cuantas = filas[0].size();
+        if (!columnasDe(filas[0]).titulos)
+            for (const auto& f : filas) cuantas = std::min(cuantas, f.size());
+        for (auto& f : filas) {
+            const int nombre = std::max(0, columnasDe(filas[0]).titulos ? columnasDe(filas[0]).nombre : (cuantas > 1 ? 1 : 0));
+            while (f.size() > cuantas && static_cast<std::size_t>(nombre) + 1 < f.size()) {
+                f[static_cast<std::size_t>(nombre)] += ", " + f[static_cast<std::size_t>(nombre) + 1];
+                f.erase(f.begin() + nombre + 1);
+            }
+        }
+    }
+    const bool probar = logico(a, "probar");
+    json vistas = json::array();
+    int leidas = 0;
     json n = logico(a, "sumar") ? d["miembros"] : json::array();
     const std::size_t antes = n.size();
+    // Ya empezada, cada alta y cada coeficiente cambiado queda en el acta.
+    std::vector<std::string> cambios;
     Columnas k;
     int numero = 0;
-    for (const std::string& l : ls) {
-        const std::vector<std::string> c = columnas(l);
+    for (const std::vector<std::string>& c : filas) {
         if (++numero == 1 && (k = columnasDe(c)).titulos) continue;
         if (!k.titulos) k = columnasDe(c), k.titulos = false;
         const auto dato = [&c](int i) { return i >= 0 && static_cast<std::size_t>(i) < c.size() ? c[static_cast<std::size_t>(i)] : std::string(); };
@@ -466,6 +597,8 @@ std::string cargar(json& d, const json& a) {
         if (peso < 0)
             return llenar(traducir("oficio", "En la línea %1 el coeficiente «%2» no es un número. No cargué nada."),
                           {std::to_string(numero), coef});
+        ++leidas;
+        if (vistas.size() < 3) vistas.push_back({{"unidad", unidad}, {"nombre", nombre}, {"coeficiente", peso}});
         // El que ya estaba conserva su código, su poder y si llegó: se puede volver a pegar la
         // planilla corregida con la puerta abierta.
         json x = nullptr;
@@ -475,10 +608,13 @@ std::string cargar(json& d, const json& a) {
             json todos = d["miembros"];
             for (const json& y : n) todos.push_back(y);
             x = miembroNuevo(todos, nombre);
-        } else if (porId(n, texto(x, "id")) != nullptr) {
-            json* ya = porId(n, texto(x, "id"));
-            if (k.coeficiente >= 0) (*ya)["coeficiente"] = peso;
-            continue; // la misma fila dos veces
+            if (empezada(d)) cambios.push_back(T("Se agregó a %1 a la lista.", {nombre}));
+        } else if (json* ya = porId(n, texto(x, "id")); ya != nullptr) { // ya en la lista (al sumar), o la misma fila dos veces
+            if (k.coeficiente >= 0 && decimal(*ya, "coeficiente") != peso) {
+                if (empezada(d)) cambios.push_back(T("El coeficiente de %1 pasó de %2 a %3.", {nombre, json(decimal(*ya, "coeficiente")).dump(), json(peso).dump()}));
+                (*ya)["coeficiente"] = peso;
+            }
+            continue;
         }
         x["unidad"] = unidad, x["nombre"] = nombre;
         if (k.coeficiente >= 0) x["coeficiente"] = peso;
@@ -489,12 +625,18 @@ std::string cargar(json& d, const json& a) {
         }
         n.push_back(x);
     }
-    if (n.empty() || (logico(a, "sumar") && n.size() == antes))
+    if (n.empty() || (logico(a, "sumar") && n.size() == antes && cambios.empty()))
         return traducir("oficio", "Pegá la lista, una persona por línea: «1.º A; Marta García; 4,25».");
+    if (probar) { // antes de aceptar, lo que se entendió
+        d["previa"] = previa(k, vistas, leidas);
+        return {};
+    }
+    d["previa"] = nullptr;
     agrupar(n);
     for (json& x : n) // un poder a alguien que ya no está en la lista no vale
         if (!texto(x, "apoderado").empty() && porId(n, texto(x, "apoderado")) == nullptr) x["apoderado"] = "";
     d["miembros"] = n;
+    for (const std::string& c : cambios) corregido(d, m, c);
     return {};
 }
 
@@ -572,6 +714,33 @@ std::string darPoder(json& d, const json& a) { // `id` le da su voto a `a`
     return {};
 }
 
+/// «19:30» o «9:30» → minutos desde la medianoche; -1 si no es una hora.
+int minutos(const std::string& h) {
+    const auto dos = h.find(':');
+    if (dos == std::string::npos || dos == 0 || dos > 2 || h.size() < dos + 3) return -1;
+    int hh = 0, mm = 0;
+    for (std::size_t i = 0; i < dos; ++i) {
+        if (h[i] < '0' || h[i] > '9') return -1;
+        hh = hh * 10 + (h[i] - '0');
+    }
+    for (std::size_t i = dos + 1; i < dos + 3; ++i) {
+        if (h[i] < '0' || h[i] > '9') return -1;
+        mm = mm * 10 + (h[i] - '0');
+    }
+    return hh < 24 && mm < 60 ? hh * 60 + mm : -1;
+}
+
+/// Ya es la hora de la segunda convocatoria. Si es más temprano que la primera, es del día siguiente
+/// (primera a las 23:30, segunda a las 00:30): antes de medianoche todavía no llegó.
+bool horaDeLaSegunda(const json& d, const Momento& m) {
+    const int dos = minutos(texto(d["segunda"], "hora")), uno = minutos(texto(d["primera"], "hora")), ahora = minutos(m.hora);
+    if (dos < 0 || ahora < 0) return true;
+    const std::string fecha = texto(d["mesa"], "fecha");
+    if (!fecha.empty() && !m.dia.empty() && m.dia > fecha) return true; // ya es otro día
+    if (uno < 0 || dos >= uno) return ahora >= dos;
+    return ahora >= dos && ahora < uno;
+}
+
 std::string reglas(json& d, const json& a) {
     if (empezada(d)) return traducir("oficio", "La asamblea ya empezó: las reglas no se cambian.");
     const auto elegir = [&](const char* clave, std::initializer_list<std::string_view> valen) {
@@ -592,28 +761,56 @@ std::string reglas(json& d, const json& a) {
     for (const char* k : {"primera", "segunda"})
         if (a.contains(k) && a[k].is_object()) {
             if (a[k].contains("hora")) d[k]["hora"] = texto(a[k], "hora");
-            if (a[k].contains("porcentaje")) d[k]["porcentaje"] = std::clamp(entero(a[k], "porcentaje"), 0, 100);
+            if (a[k].contains("porcentaje")) {
+                if (a[k]["porcentaje"].is_string() && decimal(texto(a[k], "porcentaje")) < 0) return traducir("oficio", "El porcentaje tiene que ser un número.");
+                d[k]["porcentaje"] = std::clamp(redondear(decimal(a[k], "porcentaje")), 0.0, 100.0);
+            }
             if (a[k].contains("cantidad")) d[k]["cantidad"] = std::clamp(entero(a[k], "cantidad"), 0, 100000);
             if (a[k].contains("masUno")) d[k]["masUno"] = logico(a[k], "masUno");
         }
     return {};
 }
 
-std::string constituir(json& d, const Momento& m) {
+std::string fecha(const std::string& dia);
+
+/// Empezar otro día que el convocado, o antes de la hora: "" si está en hora.
+std::string fueraDeHora(const json& d, const Momento& m) {
+    if (logico(d, "ensayo")) return {};
+    const std::string convocada = texto(d["mesa"], "fecha"), hora = texto(d[logico(d, "enSegunda") ? "segunda" : "primera"], "hora");
+    if (!convocada.empty() && !m.dia.empty() && m.dia != convocada)
+        return T("La asamblea estaba convocada para el %1 y empezó el %2.", {fecha(convocada), fecha(m.dia)});
+    if (minutos(hora) >= 0 && minutos(m.hora) >= 0 && (logico(d, "enSegunda") ? !horaDeLaSegunda(d, m) : minutos(m.hora) < minutos(hora)))
+        return T("La asamblea estaba convocada para las %1 y empezó a las %2, antes de hora.", {hora, m.hora});
+    return {};
+}
+
+std::string constituir(json& d, const Momento& m, const json& a) {
     if (!d["constituida"].is_null()) return traducir("oficio", "La asamblea ya está constituida.");
+    if (const std::string e = poderesDeMas(Cuenta(d)); !e.empty()) return e;
     const bool segunda = logico(d, "enSegunda");
     const EstadoQuorum q = quorumDe(d);
     if (!q.hay)
         return llenar(traducir("oficio", "Todavía no hay quórum: están %1 de %2 (%3 %)."),
                       {std::to_string(q.presentes + q.representados), std::to_string(q.total), json(q.porcentaje).dump()});
+    const std::string fuera = fueraDeHora(d, m);
+    if (!fuera.empty() && !logico(a, "confirmar")) return fuera + " " + traducir("oficio", "Si igual empieza, confirmalo: queda en el acta.");
     d["constituida"] = {{"ms", m.ahoraMs},          {"hora", m.hora},      {"dia", m.dia},
                         {"segunda", segunda},       {"total", q.total},    {"presentes", q.presentes},
                         {"representados", q.representados}, {"porcentaje", q.porcentaje}, {"necesario", q.necesario}};
+    if (!fuera.empty()) corregido(d, m, fuera);
     return {};
 }
 
 /// Lo que salió de una votación (de la urna o contada en la sala) pasa a su asunto.
 void anotarVotacion(json& d, json& x, json v, const std::string& may, const std::string& voto, const Momento& m) {
+    // Nadie votó: no se decidió nada. Queda en el acta y el asunto sigue abierto para votarlo de nuevo.
+    if (entero(v, "votaron") == 0) {
+        v["mayoria"] = may, v["voto"] = voto, v["sinVotos"] = true;
+        v.erase("faltanVotar");
+        reservar(v);
+        x["anteriores"].push_back(std::move(v));
+        return;
+    }
     const bool eleccion = texto(x, "tipo") == "eleccion";
     const json res = evaluar(may, voto, eleccion, v);
     v.erase("faltanVotar");
@@ -634,6 +831,12 @@ void anotarVotacion(json& d, json& x, json v, const std::string& may, const std:
         if (const double p = decimal(v, "podianPeso"); logico(v, "ponderada") && !logico(v, "pesoReservado") && p > 0)
             x["votos"]["porcentajes"] = {{"si", redondear(cuantos(0, "peso") * 100 / p)}, {"no", redondear(cuantos(1, "peso") * 100 / p)},
                                          {"abstenciones", redondear(cuantos(2, "peso") * 100 / p)}};
+    }
+    // Lo contado a mano no trae la huella de la urna: lleva la suya, con lo que se decidió, para que el
+    // acta note si alguien lo cambió en el archivo.
+    if (texto(v, "modo") == "mano") {
+        v["veredicto"] = res["veredicto"], v["elegido"] = texto(res, "elegido");
+        v["sello"] = ba::votos::huella(v);
     }
     x["votacion"] = std::move(v);
 }
@@ -660,7 +863,9 @@ std::string aMano(json& d, const json& a, const Momento& m) {
     if (votado(*x)) return yaSeVoto();
     if (d["votando"].is_object() && texto(d["votando"], "asunto") == texto(*x, "id")) return traducir("oficio", "Se está votando con los teléfonos: cerrá esa votación primero.");
     if (texto(*x, "tipo") == "informe") return traducir("oficio", "Un informe no se vota.");
+    if (d["constituida"].is_null() && !logico(d, "ensayo")) return traducir("oficio", "La asamblea todavía no empezó: no se vota ni se cuenta antes de «Empezar la asamblea».");
     const Cuenta c(d);
+    if (const std::string b = poderesDeMas(c); !b.empty()) return b;
     const json u = urna(c), opciones = opcionesDe(*x);
     const bool pondera = logico(u, "ponderada");
     const json conteo = a.value("conteo", json::array());
@@ -717,8 +922,15 @@ std::string asunto(json& d, const json& a, const Momento& m) { // lo que se trat
     if (a.contains("secreta")) (*x)["secreta"] = logico(a, "secreta");
     if (a.contains("opciones") && a["opciones"].is_array()) {
         json os = json::array();
+        std::set<std::string> ya;
         for (const json& o : a["opciones"])
-            if (o.is_string() && !recortar(o.get<std::string>()).empty()) os.push_back(recortar(o.get<std::string>()));
+            if (o.is_string() && !recortar(o.get<std::string>()).empty()) {
+                if (!ya.insert(aplanar(recortar(o.get<std::string>()))).second)
+                    return llenar(traducir("oficio", "«%1» está dos veces entre los candidatos."), {recortar(o.get<std::string>())});
+                os.push_back(recortar(o.get<std::string>()));
+            }
+        // La urna lleva hasta diez opciones, y el voto en blanco es una.
+        if (os.size() > 9) return llenar(traducir("oficio", "Son %1 candidatos y van hasta nueve: con el voto en blanco son diez opciones."), {std::to_string(os.size())});
         (*x)["opciones"] = os;
     }
     // Votado (o con la urna abierta), solo se puede seguir escribiendo lo que se dijo.
@@ -744,7 +956,12 @@ std::string votacion(json& d, const json& a, const Momento& m) {
         return traducir("oficio", "Solo va al acta una votación formal ya cerrada.");
     if (!intacto(v)) return traducir("oficio", "Esa votación no salió de la urna: su huella no coincide. No va al acta.");
     d["votando"] = nullptr;
-    if (largo(v, "desdeMs") > 0 && largo(v, "desdeMs") <= largo(d, "ensayoHastaMs")) return {}; // la del ensayo
+    // La del ensayo se reconoce por su huella (se guardan al terminarlo), no por el reloj: con el reloj
+    // atrasado, una de verdad parecería del ensayo. Si solo el reloj lo dice, se avisa.
+    for (const json& hh : d.value("huellasEnsayo", json::array()))
+        if (hh == v["huella"]) return {};
+    if (largo(v, "desdeMs") > 0 && largo(v, "desdeMs") <= largo(d, "ensayoHastaMs"))
+        return traducir("oficio", "Esa votación tiene una hora anterior al fin del ensayo: o es del ensayo, o el reloj de la computadora está atrasado.");
     if (!d["cerrada"].is_null() && largo(v, "desdeMs") > largo(d["cerrada"], "ms")) return yaTermino(); // se abrió después
     for (const json& y : d["registros"])
         if (y["huella"] == v["huella"]) return {}; // ya estaba
@@ -763,6 +980,8 @@ std::string votacion(json& d, const json& a, const Momento& m) {
     if (!esMayoria(may)) may = v.contains("decision") && !texto(v["decision"], "mayoria").empty() ? texto(v["decision"], "mayoria") : mayoriaDe(d, *x);
     json guardada = v;
     guardada["abrio"] = horaDe(largo(v, "desdeMs"), m), guardada["cerro"] = horaDe(largo(v, "hastaMs"), m);
+    // Lo que la urna ya cerró no se pierde, pero si la asamblea no había empezado, el acta lo dice.
+    if (d["constituida"].is_null() && !logico(d, "ensayo")) guardada["antesDeEmpezar"] = true;
     d["registros"].push_back(v);
     anotarVotacion(d, *x, std::move(guardada), may, r.is_object() && !texto(r, "voto").empty() ? texto(r, "voto") : Cuenta(d).voto, m);
     return {};
@@ -808,7 +1027,7 @@ std::string segundaVuelta(json& d, const json& a) {
 
 std::string aplicarUna(json& d, const std::string& accion, const json& a, const Momento& m) {
     std::string e;
-    if (accion == "cargar") return cargar(d, a);
+    if (accion == "cargar") return cargar(d, a, m);
     if (accion == "padron") {
         tomarPadron(d, a.value("gente", json::array()), m);
         return {};
@@ -828,6 +1047,15 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         json* x = pedirPorId(d["miembros"], a, e);
         if (x == nullptr) return e;
         const json antes = *x;
+        if (a.contains("coeficiente") && a["coeficiente"].is_string() && decimal(texto(a, "coeficiente")) < 0)
+            return llenar(traducir("oficio", "El coeficiente «%1» no es un número."), {texto(a, "coeficiente")});
+        // Con la urna abierta, lo que pesa un voto o quién puede votar no cambia: la boleta ya votada
+        // seguiría valiendo lo de antes y la base no, y eso da vuelta un resultado.
+        const bool cambiaCoeficiente = a.contains("coeficiente") && decimal(a, "coeficiente") != decimal(antes, "coeficiente");
+        const bool cambiaVoto = cambiaCoeficiente || (a.contains("debe") && logico(a, "debe") != logico(antes, "debe")) ||
+                                (a.contains("invitado") && logico(a, "invitado") != logico(antes, "invitado"));
+        if (cambiaVoto && d["votando"].is_object())
+            return traducir("oficio", "Se está votando: el coeficiente, la deuda y si solo trae poderes no se cambian hasta cerrar la votación.");
         copiarTextos(*x, a, {"nombre", "unidad", "contacto"});
         if (a.contains("coeficiente")) (*x)["coeficiente"] = decimal(a, "coeficiente");
         for (const char* k : {"debe", "invitado"})
@@ -881,17 +1109,38 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         if (!texto(a, "de").empty() && (t == nullptr || t == x || !texto(*t, "titular").empty()))
             return traducir("oficio", "Elegí a la persona que figura primero en la lista.");
         const std::string de = t == nullptr ? std::string() : texto(*t, "id"), id = texto(*x, "id");
+        if (!de.empty()) {
+            // Si la primera fila dio su poder y a la otra le dieron poderes, quedarían en cadena: nadie los vota.
+            const bool traePoderes = std::any_of(d["miembros"].begin(), d["miembros"].end(), [&](const json& o) { return texto(o, "apoderado") == id; });
+            if (traePoderes && !texto(*t, "apoderado").empty() && !presente(*x))
+                return llenar(traducir("oficio", "%1 dio su poder a otra persona, y a su otra unidad le dieron poderes: resolvé esos poderes antes de unirlas."), {texto(*t, "nombre")});
+        }
         corregido(d, m, de.empty() ? T("%1 (%2) quedó como otra persona con el mismo nombre.", {texto(*x, "nombre"), texto(*x, "unidad")}) : T("%1 (%2) quedó como otra unidad de la misma persona.", {texto(*x, "nombre"), texto(*x, "unidad")}));
+        const bool estaba = presente(*x);
+        const json fila = *x;
         (*x)["titular"] = de, (*x)["separado"] = de.empty(), (*x)["parecido"] = "", (*x)["apoderado"] = "";
         if (!de.empty()) {
             (*x)["presente"] = false;
             for (json& o : d["miembros"]) // lo que colgaba de esta fila pasa a la primera
                 for (const char* k : {"titular", "apoderado"})
                     if (texto(o, k) == id) o[k] = texto(o, "id") == de ? "" : de;
+            // La persona llegó por cualquiera de sus filas: sigue presente, con la primera hora, y vota con
+            // el código de la primera fila (que se muestra en la puerta, como al recibirla).
+            json* p = porId(d["miembros"], de);
+            if (estaba && p != nullptr) {
+                if (!presente(*p)) (*p)["presente"] = true, (*p)["como"] = fila["como"], (*p)["apoderado"] = "", (*p)["seFueMs"] = 0;
+                const std::int64_t llego = largo(fila, "llegoMs"), ya = largo(*p, "llegoMs");
+                if (llego > 0 && (ya == 0 || llego < ya)) (*p)["llegoMs"] = llego;
+                d["atendido"] = {{"id", de}, {"ms", m.ahoraMs}};
+            }
         }
         return {};
     }
-    if (accion == "reglas") return reglas(d, a);
+    if (accion == "reglas") {
+        if (const std::string r = reglas(d, a); !r.empty()) return r;
+        if (logico(d, "ensayo")) d["enEnsayo"].push_back({{"que", T("Mientras era ensayo se cambiaron las reglas, a las %1.", {m.hora})}});
+        return {};
+    }
     if (accion == "mesa") {
         const json antes = d["mesa"];
         copiarTextos(d["mesa"], a, {"entidad", "tipo", "lugar", "convocatoria", "preside", "secretaria", "firmantes", "observaciones", "fecha", "logo"});
@@ -904,12 +1153,12 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
     if (accion == "convocatoria") {
         if (!d["constituida"].is_null()) return traducir("oficio", "La asamblea ya está constituida.");
         const std::string hora = texto(d["segunda"], "hora");
-        if (logico(a, "segunda") && !hora.empty() && m.hora < hora)
+        if (logico(a, "segunda") && !hora.empty() && !horaDeLaSegunda(d, m))
             return llenar(traducir("oficio", "La segunda convocatoria es a las %1."), {hora});
         d["enSegunda"] = logico(a, "segunda");
         return {};
     }
-    if (accion == "constituir") return constituir(d, m);
+    if (accion == "constituir") return constituir(d, m, a);
     if (accion == "cerrar") {
         if (d["constituida"].is_null()) return traducir("oficio", "La asamblea todavía no está constituida.");
         if (d["votando"].is_object()) return traducir("oficio", "Se está votando: cerrá la votación primero.");
@@ -939,8 +1188,19 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
     }
     if (accion == "ensayo") { // antes de empezar se dice que es un ensayo; «es de verdad» se puede decir siempre
         if (logico(a, "si") && !d["constituida"].is_null()) return traducir("oficio", "La asamblea ya empezó: no puede pasar a ser un ensayo.");
+        const bool eraEnsayo = logico(d, "ensayo");
+        if (!logico(a, "si") && eraEnsayo && hayVotos(d) && !logico(a, "insistir"))
+            return traducir("oficio", "El ensayo ya tiene votos: lo mejor es terminarlo con «Borrar las llegadas del ensayo» y empezar limpio. Si igual era la asamblea, confirmalo: el acta va a decir qué se votó y qué se cambió mientras era ensayo.");
         d["ensayo"] = logico(a, "si");
-        if (!logico(a, "si")) corregido(d, m, T("Se había marcado como ensayo y se dijo que era la asamblea."));
+        if (!logico(a, "si") && eraEnsayo) {
+            // Va al acta aunque no se hubiera empezado: lo votado y lo cambiado mientras era ensayo.
+            const auto decir = [&](const std::string& que) { d["correcciones"].push_back({{"ms", m.ahoraMs}, {"hora", m.hora}, {"que", que}}); };
+            decir(T("Se había marcado como ensayo y se dijo que era la asamblea."));
+            for (const json& x : d["asuntos"])
+                if (votado(x)) decir(T("«%1» se votó mientras era ensayo, a las %2.", {texto(x, "titulo"), texto(x["votacion"], "cerro")}));
+            for (const json& c : d.value("enEnsayo", json::array())) decir(texto(c, "que"));
+            d.erase("enEnsayo");
+        }
         return {};
     }
     if (accion == "en_la_sala") { // quién es, de los que entraron por video: así se ve si se le corta
@@ -993,7 +1253,25 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         (*x)["estado"] = "actual";
         return {};
     }
-    if (accion == "votacion") return votacion(d, a, m);
+    if (accion == "votacion") {
+        if (const std::string e = votacion(d, a, m); !e.empty()) return e;
+        d["noEntro"] = nullptr;
+        return {};
+    }
+    if (accion == "no_entro") { // la urna cerró y la asamblea no la aceptó: se guarda para mostrarlo y reintentar
+        d["noEntro"] = {{"votacion", a.value("votacion", json::object())}, {"error", texto(a, "error")}, {"hora", m.hora}};
+        return {};
+    }
+    if (accion == "reintentar") {
+        if (!d.contains("noEntro") || !d["noEntro"].is_object()) return traducir("oficio", "No hay ninguna votación para volver a anotar.");
+        const json v = d["noEntro"]["votacion"];
+        if (logico(a, "descartar")) { // la persona la deja afuera: queda dicho
+            corregido(d, m, T("La votación «%1» no entró al acta: %2", {texto(v, "pregunta"), texto(d["noEntro"], "error")}));
+            d["noEntro"] = nullptr;
+            return {};
+        }
+        return aplicarUna(d, "votacion", {{"votacion", v}}, m);
+    }
     if (accion == "votando") { // cuántos van, nunca qué: eso no lo dice nadie hasta que cierra
         if (texto(a, "asunto").empty())
             d["votando"] = nullptr;
@@ -1009,6 +1287,13 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         if (!d["cerrada"].is_null()) return traducir("oficio", "La asamblea ya terminó: lo votado no se anula.");
         json v = (*x)["votacion"];
         v["anulada"] = texto(a, "motivo"), v["anulo"] = m.hora;
+        // Una secreta anulada no publica su reparto: comparado con el de la que se repite, puede decir qué
+        // votó quien se fue entre una y otra. Quedan el motivo, la hora, cuántos votaron y los comprobantes.
+        if (logico(v, "secreta")) {
+            for (json& o : v["resultado"]) o.erase("votos"), o.erase("peso");
+            v["repartoReservado"] = true, v["pesoReservado"] = true;
+            v.erase("sello"); // lo contado a mano ya no es lo que se selló
+        }
         (*x)["anteriores"].push_back(v);
         (*x)["votacion"] = nullptr, (*x)["votos"] = nullptr, (*x)["veredicto"] = "", (*x)["resultado"] = "", (*x)["elegido"] = "";
         x->erase("desempate");
@@ -1032,6 +1317,8 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
                 return traducir("oficio", "La asamblea ya empezó: no se saca a nadie de la lista. Si se fue, marcá «Se fue».");
             corregido(d, m, T("Se sacó a %1, que se había agregado por error.", {texto(*x, "nombre")}));
         }
+        if (const json* x = porId(d["miembros"], id); x != nullptr && logico(d, "ensayo"))
+            d["enEnsayo"].push_back({{"que", T("Mientras era ensayo se sacó a %1 de la lista, a las %2.", {texto(*x, "nombre"), m.hora})}});
         if (!quitarPorId(d["miembros"], id)) pedirPorId(d["miembros"], a, e);
         for (json& x : d["miembros"])
             for (const char* k : {"apoderado", "titular"})
@@ -1051,7 +1338,9 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
             x.erase("desempate"), x.erase("descartar"), x.erase("candidatos");
         }
         d["enSegunda"] = false, d["constituida"] = nullptr, d["cerrada"] = nullptr, d["votando"] = nullptr, d["ensayo"] = false;
+        for (const json& r : d["registros"]) d["huellasEnsayo"].push_back(r["huella"]);
         d["movimientos"] = d["correcciones"] = d["registros"] = json::array(), d["respaldo"] = d["avisoGraba"] = nullptr;
+        d.erase("enEnsayo");
         d["ensayoHastaMs"] = m.ahoraMs;
         return {};
     }
@@ -1086,16 +1375,19 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
 bool decideUnaPersona(const json& d, const std::string& accion, const json& a) {
     static const std::set<std::string_view> conGente{"todos_afuera", "cargar", "reglas", "quitar", "constituir", "convocatoria", "ensayo"};
     static const std::set<std::string_view> empezada_{"anular", "desempatar", "segunda_vuelta", "cerrar", "reabrir", "misma_persona"};
+    if (accion == "cargar" && logico(a, "probar")) return false; // solo mira la planilla: no cambia nada
     const bool resuelve = accion == "a_mano" || (accion == "asunto" && (a.contains("resultado") || a.contains("si") || a.contains("no")));
     if (conGente.count(accion) > 0) return hayGente(d) || !d["constituida"].is_null();
     if (accion == "aviso_graba") return true; // lo sabe quien está en la sala
+    // Cuánto pesa un voto, o si alguien vota, no se cambia desde un teléfono sin que lo vea la mesa.
+    if (accion == "corregir" && empezada(d) && (a.contains("coeficiente") || a.contains("invitado"))) return true;
     if (resuelve && !logico(d, "ensayo")) return hayGente(d) || empezada(d);
     return empezada(d) && empezada_.count(accion) > 0;
 }
 
 /// Con la asamblea terminada: seguirla, completar los datos del acta y lo que anota el programa.
 bool despuesDeTerminar(const std::string& accion, const json& a) {
-    static const std::set<std::string_view> van{"pedido", "reabrir", "mesa", "respaldo", "ensayo", "todos_afuera", "reiniciar", "votacion", "votando", "padron", "conectados", "cadena",
+    static const std::set<std::string_view> van{"pedido", "reabrir", "mesa", "respaldo", "ensayo", "todos_afuera", "reiniciar", "votacion", "votando", "padron", "conectados", "cadena", "no_entro", "reintentar",
                                                "llego", "se_fue", "cerrar", "tratar", "anular"}; // (estas últimas dicen lo suyo)
     if (accion == "asunto") return std::all_of(a.items().begin(), a.items().end(), [](const auto& x) { return x.key() == "id" || x.key() == "notas"; }) && !texto(a, "id").empty();
     return van.count(accion) > 0;
@@ -1110,6 +1402,10 @@ std::string noLlego(json& d, const json& a, const Momento& m) {
     x = porId(d["miembros"], texto(Cuenta(d).persona(*x), "id"));
     (*x)["diceMs"] = 0; // decía que había llegado, y no está
     if (!presente(*x)) return {};
+    // Con la urna abierta ya cuenta en la base, y puede haber votado: el programa no sabe quién votó en
+    // una secreta. Si votó, su voto quedaría sin su llegada.
+    if (d["votando"].is_object() && !logico(d, "ensayo"))
+        return traducir("oficio", "Se está votando y puede que ya haya votado: su llegada no se borra. Cerrá la votación; si votó quien no era, anulala con un motivo y voten de nuevo. Si se fue, marcá «Se fue».");
     yaEstuvo(*x, m);
     const std::int64_t desde = largo(*x, "llegoMs");
     bool contado = !d["constituida"].is_null() && largo(d["constituida"], "ms") >= desde;
@@ -1127,7 +1423,7 @@ std::string noLlego(json& d, const json& a, const Momento& m) {
 
 /// Cada acción, y después lo que cambió en la sala: quién entró o salió y cómo quedó el quórum.
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
-    static const std::set<std::string_view> delPrograma{"votacion", "votando", "padron", "conectados", "cadena"};
+    static const std::set<std::string_view> delPrograma{"votacion", "votando", "padron", "conectados", "cadena", "no_entro"};
     if (m.deAfuera && delPrograma.count(accion) > 0) return traducir("oficio", "Eso lo anota el programa solo: lo que pasa en la urna, en la puerta y en la sala de video.");
     if (accion == "pedido") { // la respuesta de la persona a lo que pidió el asistente
         const json p = d["pedido"];
@@ -1142,6 +1438,13 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         adentro.deAfuera = false;
         if (const std::string e = aplicar(prueba, accion, a, adentro); !e.empty()) return e; // ni confirmándolo
         d["pedido"] = {{"accion", accion}, {"datos", a}, {"ms", m.ahoraMs}, {"telefono", m.porTelefono}};
+        if (accion == "cargar" && logico(a, "sumar")) { // lo que va a pasar, no «reemplazar»
+            const std::size_t suma = prueba["miembros"].size() - std::min(prueba["miembros"].size(), d["miembros"].size());
+            int coeficientes = 0;
+            for (const json& x : prueba["miembros"])
+                if (const json* y = porId(d["miembros"], texto(x, "id")); y != nullptr && decimal(*y, "coeficiente") != decimal(x, "coeficiente")) ++coeficientes;
+            d["pedido"]["suma"] = suma, d["pedido"]["coeficientes"] = coeficientes;
+        }
         return {};
     }
     if (accion == "se_fue" && logico(a, "error")) return empezada(d) && !d["cerrada"].is_null() ? yaTermino() : noLlego(d, a, m);
@@ -1157,7 +1460,9 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         const auto anotar = [&](const char* que, const std::string& por) {
             nuevos.push_back({{"ms", m.ahoraMs}, {"hora", m.hora}, {"id", x["id"]}, {"nombre", x["nombre"]}, {"que", que}, {"por", por}});
         };
-        if (presente(x) && !estaba) {
+        // Unir dos filas de una persona no es que una llegó y otra se fue: la presencia pasa a la primera.
+        if (accion == "misma_persona") {
+        } else if (presente(x) && !estaba) {
             x["seFueMs"] = 0;
             yaEstuvo(x, m); // también quien se marcó solo o en la recepción
             anotar("llego", "");
@@ -1239,6 +1544,19 @@ json avisos(const Cuenta& c, const EstadoQuorum& q) {
     if (dicen > 0) decir("dicen", llenar(traducir("oficio", "%1 avisaron que llegaron y falta que alguien lo confirme en «La puerta»."), {std::to_string(dicen)}));
     if (cortados > 0)
         decir("cortados", llenar(traducir("oficio", "%1 que están a distancia no están conectados y siguen contando como presentes."), {std::to_string(cortados)}));
+    for (const json& x : c.d["asuntos"])
+        if (resultadoNoCuadra(c.d, x)) {
+            decir("resultado", llenar(traducir("oficio", "El resultado guardado de «%1» no es el que sale de su votación: el archivo se cambió después de cerrarla."), {texto(x, "titulo")}));
+            break;
+        }
+    if (const std::string b = poderesDeMas(c); !b.empty()) decir("poderes", b);
+    if (c.d.contains("noEntro") && c.d["noEntro"].is_object())
+        decir("no_entro", llenar(traducir("oficio", "La votación «%1», que cerró la urna, no entró al acta: %2"), {texto(c.d["noEntro"]["votacion"], "pregunta"), texto(c.d["noEntro"], "error")}));
+    for (const char* k : {"primera", "segunda"}) // las guardadas antes de que dos tercios fuera una fracción
+        if (decimal(c.d[k], "porcentaje") == 67 && c.d["constituida"].is_null()) {
+            decir("dos_tercios", traducir("oficio", "El quórum pide el 67 %: con eso, 2 de 3 no alcanzan. Si el estatuto dice dos tercios, elegí «Dos tercios» de nuevo en «Reglas»."));
+            break;
+        }
     if (tocadoPorAfuera(c.d)) decir("huella", traducir("oficio", "El archivo de esta asamblea se tocó por afuera: el registro de una votación ya no coincide con su huella."));
     if (!c.d["constituida"].is_null() && c.d["cerrada"].is_null() && !q.hay)
         decir("sin_quorum", traducir("oficio", "Se perdió el quórum: fijate si pueden seguir votando."));
@@ -1299,10 +1617,15 @@ json pedidoTexto(const json& d) {
                             : accion == "constituir"     ? traducir("oficio", "empezar la asamblea")
                             : accion == "convocatoria"   ? traducir("oficio", "cambiar de convocatoria")
                             : accion == "aviso_graba"    ? traducir("oficio", "anotar que ya se avisó en la sala que se graba")
+                            : accion == "cargar" && logico(p["datos"], "sumar")
+                                ? llenar(traducir("oficio", "sumar %1 a la lista de miembros y cambiar el coeficiente de %2"), {std::to_string(entero(p, "suma")), std::to_string(entero(p, "coeficientes"))})
                             : accion == "cargar"         ? traducir("oficio", "reemplazar la lista de miembros")
                             : accion == "reglas"         ? traducir("oficio", "cambiar las reglas")
                             : accion == "quitar"         ? llenar(traducir("oficio", "quitar «%1»"), {de})
                             : accion == "misma_persona"  ? llenar(traducir("oficio", "cambiar si «%1» es la misma persona que otra"), {de})
+                            : accion == "corregir" && p["datos"].contains("coeficiente")
+                                ? llenar(traducir("oficio", "cambiar el coeficiente de «%1» a %2"), {de, json(redondear(decimal(p["datos"], "coeficiente"))).dump()})
+                            : accion == "corregir"       ? llenar(traducir("oficio", "cambiar si «%1» vota o solo trae poderes"), {de})
                             : accion == "ensayo"         ? logico(p["datos"], "si") ? traducir("oficio", "marcar que es un ensayo") : traducir("oficio", "marcar que no es un ensayo")
                             : accion == "cerrar"         ? traducir("oficio", "terminar la asamblea")
                             : accion == "reabrir"        ? traducir("oficio", "seguir con la asamblea, que figura terminada")
@@ -1358,7 +1681,7 @@ json vista(const json& d, const Momento& m) {
         privados.push_back(std::move(x));
     }
     const std::string hora2 = texto(d["segunda"], "hora");
-    const bool tocaSegunda = !segunda && d["constituida"].is_null() && !q.hay && !hora2.empty() && m.hora >= hora2;
+    const bool tocaSegunda = !segunda && d["constituida"].is_null() && !q.hay && !hora2.empty() && horaDeLaSegunda(d, m);
     json constituida = nullptr; // sin nada de más: es público
     if (!d["constituida"].is_null()) constituida = {{"hora", d["constituida"]["hora"]}, {"segunda", d["constituida"]["segunda"]}};
     return {{"ensayo", logico(d, "ensayo")},
@@ -1404,6 +1727,10 @@ json vista(const json& d, const Momento& m) {
               {"atendido", d.contains("atendido") && m.ahoraMs - largo(d["atendido"], "ms") < 120000 ? texto(d["atendido"], "id") : std::string()},
               {"pedido", d["pedido"].is_object() ? pedidoTexto(d) : json()},
               {"siguiente", siguiente(d, q, tocaSegunda)},
+              {"bloqueo", poderesDeMas(c)}, // lo que impide empezar o votar
+              {"fueraDeHora", d["constituida"].is_null() ? fueraDeHora(d, m) : std::string()}, // empezar ahora pide confirmación
+              {"ensayoConVotos", logico(d, "ensayo") && hayVotos(d)},
+              {"previa", d.value("previa", json())}, // lo que se entendió de la planilla pegada, antes de aceptarla
               {"urna", urna(c)}}}};
 }
 
@@ -1614,12 +1941,14 @@ std::string unaVotacion(const json& v, bool eleccion) {
                       : fila({texto(r, "opcion"), std::to_string(entero(r, "votos"))});
         o += "</table>\n";
     } else {
-        o += p(T("Con tan pocos votos secretos no se escribe cuántos tuvo cada opción: se sabría quién votó qué."));
+        o += p(!texto(v, "anulada").empty() ? T("Como es secreta y se anuló, no se escribe cuántos votos tuvo cada opción: comparado con la que se repitió, se sabría quién votó qué.")
+                                            : T("Con tan pocos votos secretos no se escribe cuántos tuvo cada opción: se sabría quién votó qué."));
     }
     if (reservado && reparto)
         o += p(T("Se decidió por coeficiente. Como el voto es secreto, no se escribe cuánto sumó cada opción: con los coeficientes a la vista se sabría quién votó qué. Los que votaron suman %1.",
                  {num(decimal(v, "votaronPeso"))}));
     if (!logico(v, "hayQuorum", true)) o += p(T("Al cerrar esta votación no había quórum."));
+    if (logico(v, "antesDeEmpezar")) o += p(T("Esta votación se hizo antes de que la asamblea empezara."));
     json quienes = v.value("quienes", json::array());
     std::sort(quienes.begin(), quienes.end(), [](const json& a, const json& b) { return aplanar(texto(a, "nombre")) < aplanar(texto(b, "nombre")); });
     if (logico(v, "secreta")) {
@@ -1701,6 +2030,8 @@ json acta(const json& d, const Momento& m) {
                 if (!intacto(reg)) return true;
                 json limpio = reg;
                 reservar(limpio);
+                if (!texto(v, "anulada").empty() && logico(v, "secreta")) // la anulada secreta no lleva su reparto (ver «anular»)
+                    for (json& o : limpio["resultado"]) o.erase("votos"), o.erase("peso");
                 for (const char* k : {"resultado", "quienes", "pregunta", "votaron", "presentes", "podian"})
                     if (limpio.value(k, json()) != v.value(k, json())) return true;
                 return false;
@@ -1712,7 +2043,8 @@ json acta(const json& d, const Momento& m) {
         o += "<h3>" + std::to_string(++n) + ". " + h(texto(x, "titulo")) + "</h3>\n" + p(texto(x, "texto")) + p(texto(x, "notas"));
         const bool eleccion = texto(x, "tipo") == "eleccion";
         for (const json& v : x.value("anteriores", json::array())) {
-            o += p(!texto(v, "anulada").empty() ? T("Votación anulada a las %1. Motivo: %2", {texto(v, "anulo"), texto(v, "anulada")})
+            o += p(logico(v, "sinVotos")             ? T("Se abrió la votación a las %1 y nadie votó: no se decidió nada.", {texto(v, "abrio")})
+                   : !texto(v, "anulada").empty() ? T("Votación anulada a las %1. Motivo: %2", {texto(v, "anulo"), texto(v, "anulada")})
                    : logico(v, "empato")      ? T("Hubo empate y se volvió a votar entre los que empataron:")
                                               : T("Votación anterior, reemplazada por la siguiente:"));
             o += unaVotacion(v, eleccion);
@@ -1726,6 +2058,7 @@ json acta(const json& d, const Momento& m) {
         }
         if (x.contains("desempate")) o += p(T("Hubo empate y se resolvió así: %1.", {texto(x, "desempate").empty() ? T("lo decidió quien preside") : texto(x, "desempate")}));
         const std::string r = resultadoTexto(x, true);
+        if (resultadoNoCuadra(d, x)) o += "<p><b>" + h(T("Atención: el resultado guardado no es el que sale de la votación. Se cambió después de cerrarla.")) + "</b></p>\n";
         o += "<p><b>" + h(T("Resultado: %1", {r.empty() ? T("no se trató") : r})) + "</b></p>\n";
     }
     // Los que entraron o salieron con la asamblea en marcha: con eso se sabe si hubo quórum siempre.
@@ -1799,7 +2132,13 @@ json asistencia(const json& d, const Momento& m) { // quién estuvo, cómo y a q
 /// SHA-256 y lo compara con la huella impresa en el acta (assets/plugins/respaldo-acta lo hace solo).
 json votaciones(const json& d, const Momento& m) {
     json rs = json::array();
-    for (const json& x : d["registros"]) rs.push_back({{"texto", ba::votos::textoFirmado(x)}, {"huella", x["huella"]}});
+    std::set<std::string> anuladas; // secretas anuladas: su registro dice el reparto, que no se publica
+    for (const json& x : d["asuntos"])
+        for (const json& v : x["anteriores"])
+            if (logico(v, "secreta") && !texto(v, "anulada").empty() && !texto(v, "huella").empty()) anuladas.insert(texto(v, "huella"));
+    for (const json& x : d["registros"])
+        rs.push_back(anuladas.count(texto(x, "huella")) > 0 ? json{{"anulada", true}, {"huella", x["huella"]}}
+                                                            : json{{"texto", ba::votos::textoFirmado(x)}, {"huella", x["huella"]}});
     const json todo{{"entidad", texto(d["mesa"], "entidad")}, {"tipo", texto(d["mesa"], "tipo")}, {"dia", diaDe(d, m)}, {"votaciones", rs}};
     return {{"nombre", "votaciones-" + diaDe(d, m) + ".json"}, {"texto", todo.dump(1, ' ', false, json::error_handler_t::replace)}};
 }
@@ -1816,9 +2155,9 @@ json convocatoria(const json& d, const Momento&) {
     o += "<table>" + fila({T("Día"), dia.empty() ? linea : fecha(dia)}) + fila({T("Primera convocatoria"), uno.empty() ? linea : uno}) +
          (dos.empty() ? std::string() : fila({T("Segunda convocatoria"), dos})) + fila({T("Lugar"), texto(mesa, "lugar").empty() ? linea : texto(mesa, "lugar")}) + "</table>\n";
     if (!dos.empty()) {
-        const int pide = entero(d["segunda"], "porcentaje");
+        const double pide = decimal(d["segunda"], "porcentaje");
         o += p(pide == 0 ? T("Si a la primera hora no alcanza el quórum, la asamblea empieza a la segunda con los que estén.")
-                         : T("Si a la primera hora no alcanza el quórum, a la segunda hace falta el %1 %.", {std::to_string(pide)}));
+                         : T("Si a la primera hora no alcanza el quórum, a la segunda hace falta el %1 %.", {num(pide)}));
     }
     o += "<h2>" + h(T("Se va a tratar")) + "</h2>\n<ol>";
     for (const json& x : d["asuntos"]) {
@@ -1913,6 +2252,8 @@ json acciones() {
             {"error_votacion", "id: la votación se abrió sin querer; si nadie votó, al cerrarla no va al acta"},
             {"anular", "id del asunto, motivo: va al acta"},
             {"votando", "asunto, votaron, presentes: la votación abierta (lo manda el programa)"},
+            {"no_entro", "votacion, error: la urna cerró y la asamblea no la aceptó (lo manda el programa)"},
+            {"reintentar", "vuelve a anotar la votación que no entró; descartar: true la deja afuera, y queda en el acta"},
             {"cerrar", "termina la asamblea"},
             {"reabrir", "se terminó por error: sigue, y queda en el acta"},
             {"ensayo", "si: true antes de empezar, para probar; false: es la asamblea de verdad"},

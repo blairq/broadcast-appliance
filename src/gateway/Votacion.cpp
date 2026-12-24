@@ -170,7 +170,7 @@ bool Votacion::abrir(const Apertura& a) {
     return true;
 }
 
-void Votacion::ponerHabilitadosSinLock(const Votantes& hs) {
+Votacion::Base Votacion::ponerHabilitadosSinLock(const Votantes& hs) {
     // Lo que ya se votó queda como está: la boleta, de quién es y el código que la votó.
     std::map<std::string, Emitible> boletas;
     std::map<std::string, std::string> habilitados;
@@ -179,6 +179,7 @@ void Votacion::ponerHabilitadosSinLock(const Votantes& hs) {
             boletas[clave] = b;
             if (const auto h = habilitados_.find(b.dueno); h != habilitados_.end()) habilitados.insert(*h);
         }
+    std::set<std::string> siguen; // las boletas que trae la lista nueva
     for (const auto& [codigo, v] : hs) {
         const std::string dueno = marca(codigo);
         if (dueno.empty()) continue;
@@ -188,23 +189,31 @@ void Votacion::ponerHabilitadosSinLock(const Votantes& hs) {
             if (b.id.empty() && !propia) continue;
             const std::string clave = b.id.empty() ? dueno : marcaDe("socio", b.id);
             if (b.id.empty()) propia = false;
+            siguen.insert(clave);
             // Un socio, una boleta, la traiga quien la traiga (emplace no pisa).
             boletas.emplace(clave, Emitible{b.nombre, dueno, std::max<std::int64_t>(0, b.peso), b.poder});
         }
     }
+    // Quien votó y se fue sigue en la base de ESTA votación, con las boletas que votó por poder:
+    // si no, su voto cuenta y él no, y votan más que los presentes (con «Se fue» desde la puerta
+    // se daba vuelta un resultado).
+    Base fuera;
+    for (const auto& [clave, b] : boletas)
+        if (votos_.count(clave) && !siguen.count(clave)) ++fuera.cuantos, fuera.peso += b.peso;
     boletas_ = std::move(boletas);
     habilitados_ = std::move(habilitados);
+    return fuera;
 }
 
 bool Votacion::actualizarHabilitados(const Votantes& hs, int podian, std::int64_t podianPeso, int presentes,
                                      std::int64_t presentesPeso) {
     std::lock_guard<std::mutex> g(m_);
     if (!abierta_ || modo_ != Modo::Formal) return false;
-    ponerHabilitadosSinLock(hs);
+    const Base fuera = ponerHabilitadosSinLock(hs);
     cuantosPodian_ = std::max(0, podian);
     podianPeso_ = std::max<std::int64_t>(0, podianPeso);
-    presentes_ = std::max(0, presentes);
-    presentesPeso_ = std::max<std::int64_t>(0, presentesPeso);
+    presentes_ = std::max(0, presentes) + fuera.cuantos;
+    presentesPeso_ = std::max<std::int64_t>(0, presentesPeso) + fuera.peso;
     return true;
 }
 

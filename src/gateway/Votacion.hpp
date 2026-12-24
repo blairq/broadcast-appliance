@@ -243,7 +243,12 @@ class Votacion {
     bool recuentoALaVistaSinLock() const { return !(secreta_ && abierta_); }
     void contarSinLock(std::vector<int>& votos, std::vector<std::int64_t>& pesos) const;
     std::int64_t pesoVotadoSinLock() const;
-    void ponerHabilitadosSinLock(const Votantes& hs);
+    /// Las boletas ya votadas cuyo socio no está en la lista nueva (se fue): cuántas y cuánto pesan.
+    struct Base {
+        int cuantos = 0;
+        std::int64_t peso = 0;
+    };
+    Base ponerHabilitadosSinLock(const Votantes& hs);
     /// Las boletas de un código, en orden estable.
     std::vector<std::string> boletasDeSinLock(const std::string& dueno) const;
     std::string marcaDe(const char* que, const std::string& valor) const;
