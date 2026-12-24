@@ -12660,7 +12660,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>Conferencias</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+87"/>
+        <location filename="../src/app/qml/interfaces/Conferencias.qml" line="+102"/>
         <source>Volvemos a las %1</source>
         <translation>Back at %1</translation>
     </message>
@@ -12693,7 +12693,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+141"/>
+        <location line="+142"/>
         <source>La cuenta de los auspiciantes quedó en %1</source>
         <translation>The sponsor count was saved in %1</translation>
     </message>
@@ -12940,9 +12940,9 @@ The previous PIN stops working for joining.</translation>
         <translation>Before you leave</translation>
     </message>
     <message>
-        <location line="-323"/>
+        <location line="-338"/>
         <location line="+0"/>
-        <location line="+287"/>
+        <location line="+302"/>
         <source>Programa</source>
         <translation>Programme</translation>
     </message>
@@ -12973,7 +12973,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Sponsors</translation>
     </message>
     <message>
-        <location line="-261"/>
+        <location line="-262"/>
         <source>El sonido está cerrado: abrilo en la agenda.</source>
         <translation>The sound is closed: open it in the agenda.</translation>
     </message>
@@ -12993,7 +12993,7 @@ The previous PIN stops working for joining.</translation>
         <translation>During the break neither picture nor sound goes out. They come back when the talk starts.</translation>
     </message>
     <message>
-        <location line="+196"/>
+        <location line="+197"/>
         <source>Lámina anterior</source>
         <translation>Previous slide</translation>
     </message>
@@ -13003,7 +13003,8 @@ The previous PIN stops working for joining.</translation>
         <translation>No room</translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="-227"/>
+        <location line="+304"/>
         <source>El programa en la imagen</source>
         <translation>The programme on screen</translation>
     </message>
@@ -17149,7 +17150,7 @@ Turn it on from the Log.</translation>
         <translation>Now and next, %1</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+20"/>
         <source>Sumada abajo de la escena.</source>
         <translation>Added at the bottom of the scene.</translation>
     </message>
