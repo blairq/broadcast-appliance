@@ -8,14 +8,19 @@
 
 namespace ba::app::oficio {
 namespace {
+using ba::i18n::llenar;
 using ba::i18n::traducir;
 
 /// El minuto en que arranca lo que está pasando, en la grabación y en el vivo (que empiezan en momentos
 /// distintos). Queda guardado: sirve con el programa cerrado, para mandarle al que faltó el tema que se
-/// perdió. Si se vuelve al tema, vale la primera vez.
+/// perdió. Si se vuelve al tema en la misma grabación, vale la primera vez; en otra (se cortó y se volvió a
+/// grabar, o el ensayo y la clase), vale la nueva: la de antes ya no es de esta clase o quedó cortada.
 void anotarVideo(json& momentos, const Momento& m) {
     for (auto& x : momentos) {
         if (texto(x, "estado") != "actual") continue;
+        const bool otroVideo = m.grabaDesdeMs > 0 && !m.grabaArchivo.empty() && entero(x, "videoSeg", -1) >= 0 &&
+                               texto(x, "videoRuta") != m.grabaArchivo;
+        if (otroVideo) x.erase("videoSeg");
         const auto anotar = [&](const char* clave, std::int64_t desdeMs) {
             if (desdeMs <= 0 || entero(x, clave, -1) >= 0) return false;
             x[clave] = std::max<std::int64_t>(0, x.value("empezoMs", 0LL) - desdeMs) / 1000;
@@ -78,8 +83,9 @@ void seguir(json& d, const json& a, const Momento& m) {
 }
 
 /// Qué parte de la grabación es cada tema, para darle al que faltó solo el que se perdió. Va hasta que
-/// empieza el que sigue en ese video; `hastaSeg` 0 = hasta el final.
-json cortes(const json& momentos) {
+/// empieza el que sigue en ese video; `hastaSeg` 0 = hasta el final. `tapado`: si ese video tiene las caras
+/// tapadas de punta a punta (cada grabación dice lo suyo).
+json cortes(const json& momentos, const json& tapados) {
     json out = json::array();
     for (const auto& x : momentos) {
         const int desde = entero(x, "videoSeg", -1);
@@ -93,7 +99,8 @@ json cortes(const json& momentos) {
                        {"titulo", texto(x, "titulo")},
                        {"archivo", texto(x, "videoRuta")},
                        {"desdeSeg", desde},
-                       {"hastaSeg", hasta}});
+                       {"hastaSeg", hasta},
+                       {"tapado", tapados.is_object() && tapados.value(texto(x, "videoRuta"), false)}});
     }
     return out;
 }
@@ -114,7 +121,9 @@ json vacio() {
             {"permiso", false},
             {"permisoGrabar", false},
             {"videoTapado", false},
-            {"carasVistas", false}};
+            {"videosTapados", json::object()},
+            {"carasVistas", false},
+            {"paginaLista", false}};
 }
 
 std::string aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
@@ -169,16 +178,33 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     }
     if (accion == "anterior")
         return retroceder(d["momentos"], m.ahoraMs) ? "" : traducir("oficio", "Ya estás en el primero.");
-    if (accion == "reiniciar") { // la misma clase para otro curso: el plan, los materiales y la tarea quedan
+    if (accion == "otra_vez" || accion == "reiniciar") {
+        // «otra_vez»: la ventana vuelve a empezar una clase ya dada (el ensayo, o la misma al otro día): todo
+        // sigue igual salvo por dónde va. «reiniciar»: la próxima clase, del mismo curso (lista) o de otro.
+        for (const auto& [clave, valor] : a.items())
+            if (clave != "lista" && clave != "sinDeshacer" && clave != "sinVuelta")
+                return llenar(traducir("oficio", "«%1» no lleva «%2»: solo «lista» (true: el mismo curso)."), {accion, clave});
+        const bool otraVez = accion == "otra_vez", mismoCurso = otraVez || logico(a, "lista");
+        // Desde afuera no se borra a quién no se muestra: eso lo decide el docente.
+        if (!mismoCurso && m.deAfuera)
+            return traducir("oficio", "Eso lo hace el docente, con «Repetir para otro curso». Con lista: true se reinicia el mismo curso.");
         for (auto& x : d["momentos"]) {
             x["estado"] = "pendiente", x["empezoMs"] = 0, x["terminoMs"] = 0;
             x.erase("videoSeg"), x.erase("video"), x.erase("videoRuta"), x.erase("vivoSeg");
         }
         d["consigna"] = nullptr;
-        d["alumnos"] = json::array();
-        d["sorteado"] = d["entrada"] = d["visto"] = "";
-        // Quién es cada uno y a quién no se muestra son del curso: van con su lista o no van.
-        if (!logico(a, "lista")) d["alias"] = json::object(), d["soloVoz"] = json::array(), d["permiso"] = false, d["permisoGrabar"] = false;
+        d["sorteado"] = d["visto"] = "";
+        d["videoTapado"] = false, d["videosTapados"] = json::object();
+        for (auto& x : d["alumnos"]) x["paso"] = false;
+        if (otraVez) return {};
+        d["entrada"] = "";
+        // El permiso de salir en vivo es de «esta clase»: en la próxima se vuelve a confirmar.
+        d["permiso"] = false;
+        // Quién es cada uno, a quién no se muestra y que las familias saben que se graba son del curso.
+        if (!mismoCurso) {
+            d["alumnos"] = json::array();
+            d["alias"] = json::object(), d["soloVoz"] = json::array(), d["permisoGrabar"] = false;
+        }
         return {};
     }
     if (accion == "entrada") { // lo pone la ventana: la página del curso muestra «Entrar a la clase»
@@ -187,16 +213,22 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     }
     if (accion == "quien_es") {
         if (texto(a, "nombre").empty()) return traducir("oficio", "Falta el nombre.");
+        // «No es un alumno» lo deja verse aunque se grabe: eso lo dice el docente, que lo ve.
+        if (m.deAfuera && texto(a, "alumno").empty())
+            return traducir("oficio", "Eso lo confirma el docente, en «Asistencia».");
         d["alias"][texto(a, "nombre")] = texto(a, "alumno");
         return {};
     }
     if (accion == "solo_voz") {
         const std::string alumno = texto(a, "alumno");
         if (alumno.empty()) return traducir("oficio", "Falta el nombre.");
+        const bool si = !a.contains("si") || logico(a, "si");
+        // Marcar se puede desde cualquier lado; volver a mostrar a alguien, solo el docente.
+        if (!si && m.deAfuera) return traducir("oficio", "Eso lo confirma el docente, en «Asistencia».");
         json n = json::array();
         for (const auto& x : d["soloVoz"])
             if (x != alumno) n.push_back(x);
-        if (!a.contains("si") || logico(a, "si")) n.push_back(alumno);
+        if (si) n.push_back(alumno);
         d["soloVoz"] = n;
         return {};
     }
@@ -212,12 +244,16 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         if (texto(d, "sorteado") == de) d["sorteado"] = nuevo;
         return {};
     }
-    if (accion == "permiso") { // las familias autorizaron que la clase salga en vivo
-        d["permiso"] = !a.contains("si") || logico(a, "si");
+    if (accion == "permiso" || accion == "permiso_grabar") {
+        // «permiso»: las familias autorizaron que la clase salga en vivo; «permiso_grabar»: saben que se graba.
+        // Darlo es del docente, que tiene el papel firmado: el asistente o un teléfono solo pueden quitarlo.
+        const bool si = !a.contains("si") || logico(a, "si");
+        if (si && m.deAfuera) return traducir("oficio", "Eso lo confirma el docente en «Si transmitís».");
+        d[accion == "permiso" ? "permiso" : "permisoGrabar"] = si;
         return {};
     }
-    if (accion == "permiso_grabar") { // las familias saben que la clase se graba
-        d["permisoGrabar"] = !a.contains("si") || logico(a, "si");
+    if (accion == "pagina_lista") { // la ventana prendió una vez preguntar y contestar desde la página
+        d["paginaLista"] = true;
         return {};
     }
     if (accion == "caras_vistas") { // las caras se tapan de fábrica una sola vez: después vale lo que se eligió
@@ -227,6 +263,10 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     if (accion == "video_tapado") { // tapado de punta a punta: si se destapó un momento, ya no
         const bool empieza = logico(a, "empieza");
         d["videoTapado"] = logico(a, "si") && (empieza || logico(d, "videoTapado"));
+        if (!m.grabaArchivo.empty()) {
+            if (!d["videosTapados"].is_object()) d["videosTapados"] = json::object();
+            d["videosTapados"][m.grabaArchivo] = d["videoTapado"];
+        }
         return {};
     }
     if (accion == "visto") { // el resultado que ya se miró no vuelve a aparecer
@@ -375,7 +415,7 @@ json vista(const json& d, const Momento& m) {
             {"privado",
              {{"tiempos", tiempos},
               {"temas", temas},
-              {"cortes", cortes(d["momentos"])},
+              {"cortes", cortes(d["momentos"], d.value("videosTapados", json::object()))},
               {"minutos", total},
               {"faltanMinutos", faltan},
               {"alumnos", d["alumnos"]},
@@ -387,7 +427,8 @@ json vista(const json& d, const Momento& m) {
               {"permiso", d["permiso"]},
               {"permisoGrabar", logico(d, "permisoGrabar")},
               {"videoTapado", logico(d, "videoTapado")},
-              {"carasVistas", d["carasVistas"]}}}};
+              {"carasVistas", d["carasVistas"]},
+              {"paginaLista", logico(d, "paginaLista")}}}};
 }
 
 /// Lo que va a la pantalla del aula sale también de las preguntas y las votaciones: lo arma la ventana (Maestros.qml).
@@ -401,14 +442,20 @@ json acciones() {
             {"siguiente", "pasa al momento que sigue"},
             {"anterior", "vuelve"},
             {"reiniciar",
-             "la clase para otro curso: el plan desde el principio, sin alumnos ni minutos del video. "
-             "lista: se queda con quién es cada uno y a quién no se muestra"},
+             "la próxima clase, para otro curso: el plan desde el principio, sin alumnos ni minutos del video. "
+             "lista (true): del mismo curso, con quién es cada uno, a quién no se muestra y el permiso de grabar. "
+             "El permiso de salir en vivo se vuelve a confirmar"},
+            {"otra_vez", "la usa la ventana al volver a empezar una clase ya dada: solo vuelve el plan al principio"},
             {"entrada", "la usa la ventana: el enlace para entrar, que la página muestra hasta que termina"},
-            {"quien_es", "nombre (con el que entró), alumno (el de la lista, o vacío si no es un alumno)"},
-            {"solo_voz", "alumno, si (true o false): a ese alumno no se lo muestra; al darle la palabra sale solo la voz"},
+            {"quien_es", "nombre (con el que entró), alumno (el de la lista; vacío, que no es un alumno, solo lo dice el docente)"},
+            {"solo_voz", "alumno, si (true o false): a ese alumno no se lo muestra; al darle la palabra sale solo la voz. "
+                         "Volver a mostrarlo (false) lo decide el docente"},
             {"renombrar_alumno", "de, a: el nombre corregido, también en sus marcas"},
-            {"permiso", "si (true o false): las familias autorizaron que la clase salga en vivo; sin eso no se transmite"},
-            {"permiso_grabar", "si (true o false): las familias saben que la clase se graba; sin eso, ni el permiso de transmitir, no se graba"},
+            {"permiso", "si (true o false): las familias autorizaron que la clase salga en vivo; sin eso no se transmite. "
+                        "Darlo lo confirma el docente en la ventana; acá solo se puede quitar"},
+            {"permiso_grabar", "si (true o false): las familias saben que la clase se graba; sin eso, ni el permiso de transmitir, no se graba. "
+                               "Darlo lo confirma el docente en la ventana; acá solo se puede quitar"},
+            {"pagina_lista", "la usa la ventana"},
             {"visto", "la usa la ventana"},
             {"caras_vistas", "la usa la ventana"},
             {"video_tapado", "la usa la ventana: si la grabación tiene las caras tapadas de punta a punta"},
@@ -417,12 +464,30 @@ json acciones() {
             {"cerrar_consigna", ""},
             {"tarea", "id (para cambiarla), titulo, detalle, entrega (AAAA-MM-DD)"},
             {"material", "id (para cambiarlo), titulo, documento (id), enlace, momento (id)"},
-            {"alumnos", "nombres: lista"},
+            {"alumnos", "nombres: lista, solo para sortear quién contesta. NO es la lista del curso: «Asistencia» no la lee. "
+                        "Para cargar el curso, un padron_anotar por alumno"},
             {"sortear", "elige a quién le toca, sin repetir"},
             {"listo_sorteo", "ya contestó: saca su nombre de la ventana"},
             {"mover", "id, lugares (negativo sube)"},
             {"quitar", "id"}};
 }
+/// «Deshacer» pedido por el asistente o un teléfono no devuelve un permiso ni vuelve a mostrar a un alumno:
+/// es la misma regla que en `aplicar`, por la otra puerta.
+std::string noVuelve(const json& ahora, const json& antes, const Momento& m) {
+    if (!m.deAfuera) return {};
+    bool devuelve = (logico(antes, "permiso") && !logico(ahora, "permiso")) ||
+                    (logico(antes, "permisoGrabar") && !logico(ahora, "permisoGrabar"));
+    for (const auto& x : ahora.value("soloVoz", json::array())) {
+        bool sigue = false;
+        for (const auto& y : antes.value("soloVoz", json::array())) sigue = sigue || y == x;
+        devuelve = devuelve || !sigue;
+    }
+    return devuelve ? traducir("oficio", "Eso lo confirma el docente en la ventana.") : std::string();
+}
 } // namespace
-Oficio clase() { return {"clase", vacio, aplicar, vista, rotulos, acciones, ""}; }
+Oficio clase() {
+    Oficio o{"clase", vacio, aplicar, vista, rotulos, acciones, ""};
+    o.noVuelve = noVuelve;
+    return o;
+}
 } // namespace ba::app::oficio

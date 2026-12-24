@@ -64,7 +64,7 @@
           ],
           "pantalla": "Miembros",
           "que": "Copiar de la planilla la unidad, el nombre, el coeficiente, el correo y quién debe, y pegar todo junto. Si un nombre figura dos veces, el programa pregunta si es la misma persona con dos unidades o si son dos: hasta que se contesta, cuentan por separado.",
-          "toca": "«Cargar la lista», y «Sí, vota por las dos» o «No, son dos personas» en cada repetido. Si después cambia, «Pegar la lista corregida»: quien ya estaba conserva su código y su poder.",
+          "toca": "«Cargar la lista»: antes de cargarla muestra cuántas personas entendió, qué columna es cada dato y las primeras filas; si está bien, «Sí, cargarla así». Después, «Sí, vota por las dos» o «No, son dos personas» en cada repetido. Si después cambia, «Pegar la lista corregida»: quien ya estaba conserva su código y su poder.",
           "resultado": "La lista con la que se cuentan el quórum y los votos.",
           "comprueba": "Los tres números coinciden con la planilla, los coeficientes suman 100 y no quedan repetidos sin contestar. Si algo no cierra, lo dice un cartel amarillo."
         },
@@ -379,7 +379,7 @@
             "observador"
           ],
           "pantalla": "Trabajo",
-          "que": "Nombrar a los que faltan, avisar que se cierra, cerrar y leer el resultado con los números. En una secreta por coeficiente se dice cuántos votos tuvo cada opción, pero no cuánto sumó; y si votaron menos de cinco, solo qué salió: con más datos se sabría quién votó qué.",
+          "que": "Nombrar a los que faltan, avisar que se cierra, cerrar y leer el resultado con los números. En una secreta por coeficiente se dice cuántos votos tuvo cada opción, pero no cuánto sumó; y si votaron menos de cinco personas (aunque traigan poderes), solo qué salió: con más datos se sabría quién votó qué.",
           "toca": "«Cerrar la votación». «Mostrar el tablero» si hay quienes la siguen por el vivo, y después «Volver a la sala».",
           "resultado": "El resultado calculado con la regla del asunto, en la pantalla, en la página y en el acta.",
           "comprueba": "Se lee «Aprobado» o «Rechazado» en grande, y «Votaron… de…» con la hora."

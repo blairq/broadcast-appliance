@@ -41,7 +41,7 @@
             "conductor"
           ],
           "pantalla": "Start",
-          "que": "Choose game, podcast or chatting with viewers. From the second night on, repeat the last one: everything stays as it was.",
+          "que": "Choose game, podcast or chatting with viewers. From the second night on, repeat the last one: the topics, goal, colors and alerts stay, without the previous night's moments, giveaways or names. If you reopen the same show, tap \"Another night\" before going live.",
           "toca": "A template in \"Set up a new one\", or the previous show in \"Your shows\".",
           "resultado": "A show with its scenes: standby, game or chat, guest, break and closing.",
           "comprueba": "The show's name is at the top and the scenes are at the bottom."
@@ -348,7 +348,7 @@
             "conductor"
           ],
           "pantalla": "Work",
-          "que": "Open a vote and explain it out loud: what is being chosen and that you vote with the number. Twitch and YouTube add up, once per person on each platform. With a delay, closing waits by itself for the last votes. Opening another one keeps the result and replaces the previous vote.",
+          "que": "Open a vote and explain it out loud: what is being chosen and that you vote with the number. Twitch and YouTube add up, once per person on each platform. When you close it, it counts for a few more seconds what was written in time and has not arrived yet (with a delay, also the time it takes to be seen). Opening another one keeps the result and replaces the previous vote.",
           "toca": "\"The chat plays\", \"Vote\", the question, one option per line and \"Open the vote\". With \"Keep it off the web page\", it stays in the scene only. Then \"Close the vote\" and \"Finish and remove\".",
           "resultado": "People take part from wherever they watch and see the result in the scene and on the web page.",
           "comprueba": "The percentages move on screen as votes come in. If it says the scene does not have the graphic, switch to a game or conversation scene."
@@ -477,7 +477,7 @@
           ],
           "pantalla": "Work",
           "cuando": "A message, a password or your address opened up, or someone walked into the room.",
-          "que": "Cover first and think later: it cuts picture and sound at once. Close what appeared and only then uncover. With a delay, the last few seconds are erased and nobody sees them. What already went out stays in the published video: trim it later in YouTube Studio. The recording holds it either way: moments that overlap it are marked \"Review\" and are not clipped by themselves.",
+          "que": "Cover first and think later: it cuts picture and sound at once. Close what appeared and only then uncover. With a delay, the last few seconds are erased and nobody sees them. \"Replay\" does not work until the seconds it keeps have passed, so what was covered does not go out again. If, when uncovering, you see it was visible from before, \"It was visible from before\", in \"Moments\". What already went out stays in the published video: trim it later in YouTube Studio. The recording holds it either way: moments that overlap it are marked \"Review\" and are not clipped by themselves.",
           "toca": "\"Privacy\", or Ctrl+Shift+F9 with the game in front. A nervous double tap leaves it covered: to uncover, wait a couple of seconds and tap the same button or Ctrl+Shift+F10.",
           "resultado": "Nobody sees or hears anything else until you uncover.",
           "comprueba": "The button is red and says \"Nobody sees or hears\"."

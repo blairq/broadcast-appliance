@@ -210,6 +210,9 @@ class SesionRemota : public QObject {
     bool hayConsolas() const { return !consolasConectadas_.empty(); }
 
     // --- Registro (va al acta) ---------------------------------------------------------
+    /// Si la sesión está en reserva: lo que se vota, sobre qué y quién habla no se anotan (el registro va
+    /// al acta y a la carpeta del evento). Quién entra y sale, sí.
+    void setReservada(std::function<bool()> f) { reservada_ = std::move(f); }
     json registro() const { return registro_; }
     std::string anexoActa() const;
     void limpiarRegistro();
@@ -328,6 +331,9 @@ class SesionRemota : public QObject {
     json credenciales_ = json::object(); // id -> {sal, hash_token, hash_pin, creado_ms}
     std::map<std::string, Estado> estado_;
     json registro_ = json::array();
+    std::function<bool()> reservada_;
+    std::set<std::string> hablaronEnReserva_;
+    bool esReservado(const std::string& que, const std::string& id);
     std::string origenLocal_, origenRemoto_, motivoOrigen_;
     /// El link (`frag` sobre el origen que corresponde) y, si hay túnel, el de afuera aparte.
     void ponerLinks(json& out, const std::string& frag) const;
@@ -351,6 +357,7 @@ class SesionRemota : public QObject {
     struct Votacion {
         std::string estado = "sin";  // sin | abierta | pausada | cerrada
         int numero = 0;
+        bool reservada = false; ///< se abrió en reserva
         std::string tema, origen;
         json opciones = json::array();
         std::int64_t hastaMs = 0, abiertaMs = 0;

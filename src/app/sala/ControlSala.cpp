@@ -89,9 +89,10 @@ void ControlSala::setAtencionAutomatica(bool on) {
     pedir(sala_, "POST", "/api/v1/room", {{"intake", on}}, {});
 }
 
-void ControlSala::cambiarPin(const std::string& pin, Listo listo) {
+void ControlSala::cambiarPin(const std::string& pin, Listo listo, bool sacarATodos) {
     nlohmann::json b = nlohmann::json::object();
     if (const std::string p = recortado(pin); !p.empty()) b["pin"] = p;
+    if (sacarATodos) b["sacar_a_todos"] = true;
     pedir(sala_, "POST", "/api/v1/pin", b, std::move(listo));
 }
 

@@ -81,7 +81,7 @@
           ],
           "pantalla": "Materials",
           "que": "Drag in the PDF, the slides, the worksheet or the spreadsheet, and say which topic each belongs to. A video, a map or a form from another site is added with its link.",
-          "toca": "\"Choose files…\" or \"Add the link\". For anything that is only yours, such as the answers, turn off the switch. For today's slides, \"Use as the slide\".",
+          "toca": "\"Choose files…\" or \"Add the link\". What you add starts as \"Only for you\": turn on the switch for whatever goes on the page. For today's slides, \"Use as the slide\".",
           "resultado": "The materials are ready to show in class, and the group finds them sorted by topic.",
           "comprueba": "Each one says \"The class sees it on the page\" or \"Only for you\". The one you are going to show says \"This is the slide\"."
         },
@@ -173,8 +173,8 @@
           ],
           "pantalla": "Test",
           "que": "Speak as you do in class and read the list. A tick means it is done; an exclamation mark tells you what to do. Whatever says \"If you use it\" is not needed to start. Five minutes between groups is enough.",
-          "toca": "Nothing: the list fills itself in. If you like, \"Record by itself when the class starts\".",
-          "resultado": "Microphone, camera, recording space, projector, link, list and materials, checked without touching anything.",
+          "toca": "Hardly anything: the list fills itself in. If you will record, \"They know\" once the families know the class is recorded. If the whole group cannot join from home, \"Let 30 join\". If you like, \"Record by itself when the class starts\".",
+          "resultado": "Microphone, camera, permission and space to record, how many can join from home, projector, link, list and how many materials the class sees, all checked.",
           "comprueba": "There are no exclamation marks left."
         },
         {
@@ -199,7 +199,7 @@
           "pantalla": "Test",
           "que": "Send the link to the class group. There is only one and it does everything: join the class, answer, download the materials and see the homework. Ask everyone to join with their first and last name: that marks them present by themselves.",
           "toca": "\"Copy the class link\" in \"Is everything ready?\".",
-          "resultado": "The student taps the link and then \"Join the class\", from the phone browser, without installing anything or being asked for a PIN.",
+          "resultado": "The student taps the link and, once the class has started, \"Join the class\", from the phone browser, without installing anything or being asked for a PIN. Before and after the class the page does not let anyone join.",
           "comprueba": "Try it with your phone on mobile data, off the school wifi: you appear under \"At home\". In \"Attendance\", when asked who it is, answer \"Not a student\"."
         },
         {
@@ -264,7 +264,7 @@
             "docente"
           ],
           "pantalla": "Work",
-          "que": "A single button starts the first topic and the recording. Two quick taps count as one.",
+          "que": "A single button starts the first topic and the recording. If it is not confirmed yet that the families know the class is recorded, it asks first: \"The families know: record\" or \"Teach without recording\". Two quick taps count as one. If you already gave it (the rehearsal, or the same class another day), it starts again with the minutes of the new video, keeping the marks and the permissions.",
           "toca": "\"Start the class\".",
           "resultado": "The class is running, the students at home see it and it is being recorded.",
           "comprueba": "At the top it says \"Rec\" and the time is running."
@@ -304,7 +304,7 @@
             "en_casa"
           ],
           "pantalla": "Work",
-          "que": "The student taps the hand on the phone. The teacher sees it at the top of \"At home\" and lets them speak: the room sees and hears them. For someone who must not be shown, the camera is turned off and only the voice goes out.",
+          "que": "The student taps the hand on the phone. The teacher sees it at the top of \"At home\" and lets them speak: the room switches to \"Who is asking\" and sees and hears them. For someone who must not be shown, the camera is turned off, the scene stays and only the voice goes out. \"Finished\" brings back the previous scene.",
           "toca": "\"Let them speak\" (or \"Voice only, no picture\") and, when they are done, \"Finished\".",
           "resultado": "The student at home takes part just like the one in the room.",
           "comprueba": "The row turns green and says \"… is speaking\"."
@@ -318,8 +318,8 @@
             "en_casa"
           ],
           "pantalla": "Work",
-          "que": "Students with a poor signal, or too shy to speak, write the question. Others with the same doubt vote for it. The teacher shows it on the projector, without the name, answers it and clears it.",
-          "toca": "\"Show it\", \"On the classroom screen\" and, when done, \"Answered\" or \"Dismiss\".",
+          "que": "Students with a poor signal, or too shy to speak, write the question. The class sees it once the teacher lets it through (this can be turned off), and others with the same doubt vote for it. The teacher shows it on the projector, without the name, answers it and clears it.",
+          "toca": "\"Let them see it\", \"Show it\", \"On the classroom screen\" and, when done, \"Answered\" or \"Dismiss\".",
           "resultado": "Doubts are answered in order and none is lost.",
           "comprueba": "The answered question leaves the list."
         },
@@ -332,7 +332,7 @@
             "en_casa"
           ],
           "pantalla": "Work",
-          "que": "Ask whether it was understood, or ask a question with options. Students in the room point the camera at the code on the wall and the ones at home tap \"Answer the question\" on the page. Nobody gives their name. Whoever has no phone raises their hand and is counted by eye.",
+          "que": "Ask whether it was understood, or ask a question with options. Students in the room point the camera at the code on the wall and the ones at home tap \"Answer the question\" on the page. While recording or streaming the code is not shown, because it opens the whole page: everyone answers from the class link. Nobody gives their name. Whoever has no phone raises their hand and is counted by eye.",
           "toca": "\"Did you get it?\", \"A, B, C or D\" or \"Another…\" and \"On the classroom screen\". Then \"Close and see\" and, once you have looked, \"Done\".",
           "resultado": "The group sees the question on the wall and then the totals, without names. The teacher sees how many understood and decides whether to go over it again.",
           "comprueba": "The button \"Close and see (20 answered)\" goes up as they respond. If it stays at zero, show them the code with \"On the classroom screen\"."
@@ -359,7 +359,7 @@
             "alumno"
           ],
           "pantalla": "Work",
-          "que": "Let the program choose, among those present and without repeating until everyone has had a turn. That way it is not always the same ones. Only the teacher sees the name: it is not on the page or in the recording.",
+          "que": "Let the program choose, among those present and without repeating until everyone has had a turn. That way it is not always the same ones. Only the teacher sees the name: it is not on the page or in the recording. On Windows, \"My screen\" does not show this window either.",
           "toca": "\"Who answers?\".",
           "resultado": "A different student each time.",
           "comprueba": "It says \"… is next\". If it asks you to take attendance, nobody is marked present yet."
@@ -403,8 +403,8 @@
           ],
           "pantalla": "Work",
           "cuando": "A student without permission is on screen, there is a fight, someone feels ill or something private shows up on the screen.",
-          "que": "Cover it first and sort it out afterwards. The stream, the recording and the projector go black and silent until you come back. The button is on every screen while you record or stream.",
-          "toca": "\"Cover the class\" or Ctrl+T and, when it is over, the same: \"Show again\".",
+          "que": "Cover it first and sort it out afterwards. The stream, the recording and the projector go black until you come back. The button is on every screen, the home screen too, while you record or stream. Ctrl+T and F9 only cover: repeating them or pressing twice never uncovers.",
+          "toca": "\"Cover the class\" or Ctrl+T and, when it is over, the \"Show again\" button (it does nothing in the second and a half after covering).",
           "resultado": "What should not be seen stops being seen right away.",
           "comprueba": "\"On screen\" is black and the button is red. What was already recorded is not deleted: write down the minute."
         },
@@ -502,7 +502,7 @@
             "docente"
           ],
           "pantalla": "Work",
-          "que": "End it when you finish speaking and before the break, so that students' conversations are not left in it. A single button stops the recording, closes the question and tells the page that the class is over. If you run past the hour, the program warns you that it is still recording.",
+          "que": "End it when you finish speaking and before the break, so that students' conversations are not left in it. A single button stops the recording, closes the question and tells the page that the class is over. If students are connected from home, it asks whether to say goodbye to them: if they stay, they see and hear the room and each other. If you run past the hour, the program warns you that it is still recording.",
           "toca": "\"End the class\", the big button once there are no topics left. It is also in \"Finish\".",
           "resultado": "The video is saved on the computer, and nobody joins a class that is already over.",
           "comprueba": "\"Finish\" says what the video is called and whether faces are covered in it. \"Open the folder\" shows it."
@@ -548,7 +548,7 @@
             "docente"
           ],
           "pantalla": "Finish",
-          "que": "Send the same link to the families' group. It opens without signing up or installing anything, as long as the class computer is on and connected. If you are going to turn it off, send the worksheet and the homework to the group.",
+          "que": "Send the same link to the families' group. It opens without signing up or installing anything, as long as the class computer is on and connected. \"Join the class\" only appears while the class is running, and if two people join with the same name the program warns you. If you are going to turn it off, send the worksheet and the homework to the group.",
           "toca": "\"Copy the class link\".",
           "resultado": "The family reads the homework by itself, without writing to the teacher at night.",
           "comprueba": "Someone who does not know the program finds the homework in under a minute."

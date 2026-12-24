@@ -52,6 +52,9 @@ ApplicationWindow {
     minimumHeight: 700
     title: Qt.application.name
     color: Theme.bg
+    // El fondo también como elemento: la foto de la ventana que toma el asistente (FotoVentana.hpp)
+    // sale del contenido, y el color de la ventana no es parte de él.
+    background: Rectangle { color: Theme.bg }
     font.family: Theme.font
 
     // Los controles de Qt, en oscuro. Los colores salen de Theme porque esta
@@ -502,6 +505,8 @@ ApplicationWindow {
                 id: tt
                 anchors { fill: parent; margins: 13 }
                 text: t.message; color: Theme.text
+                // Texto plano: el aviso puede traer un nombre elegido por quien pide entrar.
+                textFormat: Text.PlainText
                 wrapMode: Text.WordWrap; font.pixelSize: 12
             }
             Timer { id: life; interval: t.level === "error" ? 7000 : 3500; onTriggered: { t.opacity = 0; die.start() } }

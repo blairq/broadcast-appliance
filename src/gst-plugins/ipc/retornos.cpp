@@ -19,6 +19,9 @@
 //   - Cada retorno pasa por su limitador true peak (ba::dsp::LimitadorTP; `techo-db`,
 //     `lookahead-ms`): lo que oye el invitado tampoco satura. Lo escribe un
 //     EscritorAnillo (escritor.hpp): bloques de 10 ms con la hora del gateway.
+//   - `callados` («1;3»): los retornos que escriben silencio. Es lo que oyen los invitados
+//     con el programa tapado y sin sonido: sin esto, el que está en su casa seguía oyendo la
+//     sala aunque la transmisión estuviera muda (el volumen general es de la otra mezcla).
 //   - Por su salida (src) sale la suma entera (el programa de oído, con todas las
 //     voces): sirve para medir; el motor la tira (fakesink).
 //
@@ -125,6 +128,7 @@ struct _BaRetornos {
     std::mutex* mu; ///< los retornos y sus ajustes (el hilo del mezclador contra el que los cambia)
     std::map<int, std::unique_ptr<Retorno>>* retornos;
     std::string* anillos;
+    std::set<int>* callados; ///< los retornos que escriben silencio (`callados`)
     double techo, anticipo;
     // Del hilo del mezclador (sin candado): lo que aportó la voz de cada oyente al bloque en curso.
     std::map<int, std::vector<float>>* propias;
@@ -134,7 +138,7 @@ struct _BaRetornos {
 
 G_DEFINE_TYPE(BaRetornos, ba_retornos, GST_TYPE_AUDIO_AGGREGATOR)
 
-enum { PROP_0, PROP_ANILLOS, PROP_TECHO, PROP_LOOKAHEAD };
+enum { PROP_0, PROP_ANILLOS, PROP_TECHO, PROP_LOOKAHEAD, PROP_CALLADOS };
 
 namespace {
 constexpr std::size_t kCanales = ba::ipc_gst::EscritorAnillo::kCanales;
@@ -157,6 +161,24 @@ void prepararLimitador(ba::dsp::LimitadorTP& l, double techo, double anticipo) {
     l.ponerTecho(techo);
     l.ponerLookahead(anticipo);
     l.preparar(static_cast<int>(kCanales), 48000);
+}
+
+/// «1;3» → {1, 3}. Lo que no es un número mayor que cero, afuera.
+std::set<int> leerCallados(const std::string& s) {
+    std::set<int> out;
+    std::stringstream ss(s);
+    std::string item;
+    while (std::getline(ss, item, ';')) {
+        const int n = std::atoi(item.c_str());
+        if (n > 0) out.insert(n);
+    }
+    return out;
+}
+
+std::string escribirCallados(const std::set<int>& c) {
+    std::string s;
+    for (int n : c) s += (s.empty() ? "" : ";") + std::to_string(n);
+    return s;
 }
 
 /// Pone los retornos que pide `anillos`: los que siguen igual no se tocan.
@@ -199,6 +221,11 @@ static void poner(GObject* o, guint id, const GValue* v, GParamSpec* ps) {
             r->anticipo = g_value_get_double(v);
             for (auto& [n, ret] : *r->retornos) prepararLimitador(ret->limitador, r->techo, r->anticipo);
             break;
+        case PROP_CALLADOS: {
+            const gchar* x = g_value_get_string(v);
+            *r->callados = leerCallados(x != nullptr ? x : "");
+            break;
+        }
         default: G_OBJECT_WARN_INVALID_PROPERTY_ID(o, id, ps);
     }
 }
@@ -210,6 +237,7 @@ static void leer(GObject* o, guint id, GValue* v, GParamSpec* ps) {
         case PROP_ANILLOS: g_value_set_string(v, r->anillos->c_str()); break;
         case PROP_TECHO: g_value_set_double(v, r->techo); break;
         case PROP_LOOKAHEAD: g_value_set_double(v, r->anticipo); break;
+        case PROP_CALLADOS: g_value_set_string(v, escribirCallados(*r->callados).c_str()); break;
         default: G_OBJECT_WARN_INVALID_PROPERTY_ID(o, id, ps);
     }
 }
@@ -271,6 +299,13 @@ static GstFlowReturn terminar(GstAggregator* agg, GstBuffer* buf) {
         std::lock_guard<std::mutex> l(*r->mu);
         for (auto& [oyente, ret] : *r->retornos) {
             if (!ret->escritor.abierto()) continue;
+            if (r->callados->count(oyente) > 0) {
+                // Tapado y sin sonido: silencio (y el limitador, que no guarde lo de antes).
+                ret->bloque.assign(n, 0.0f);
+                ret->limitador.procesar(ret->bloque.data(), cuadros);
+                ret->escritor.escribir(GST_ELEMENT(agg), ret->bloque.data(), cuadros, rt, false);
+                continue;
+            }
             ret->bloque.assign(suma, suma + n);
             if (r->tocadas->count(oyente) > 0) {
                 const std::vector<float>& propia = (*r->propias)[oyente];
@@ -304,6 +339,7 @@ static void finalizar(GObject* o) {
     delete r->propias;
     delete r->tocadas;
     delete r->anillos;
+    delete r->callados;
     delete r->mu;
     G_OBJECT_CLASS(ba_retornos_parent_class)->finalize(o);
 }
@@ -322,6 +358,10 @@ static void ba_retornos_class_init(BaRetornosClass* k) {
     go->finalize = finalizar;
     g_object_class_install_property(go, PROP_ANILLOS,
                                     g_param_spec_string("anillos", "Anillos", "Los retornos que escribe: «n=canal;…» (p. ej. 1=BA.Audio.Return.1)", "",
+                                                        static_cast<GParamFlags>(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
+    g_object_class_install_property(go, PROP_CALLADOS,
+                                    g_param_spec_string("callados", "Callados",
+                                                        "Los retornos que escriben silencio: «n;…» (el programa tapado sin sonido)", "",
                                                         static_cast<GParamFlags>(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
     g_object_class_install_property(go, PROP_TECHO,
                                     g_param_spec_double("techo-db", "Techo", "El techo del limitador de cada retorno (dBTP)", -20.0, 0.0, -1.0,
@@ -346,6 +386,7 @@ static void ba_retornos_init(BaRetornos* r) {
     r->propias = new std::map<int, std::vector<float>>();
     r->tocadas = new std::set<int>();
     r->anillos = new std::string();
+    r->callados = new std::set<int>();
     r->techo = -1.0;
     r->anticipo = 1.0;
     r->cuadros = 0;

@@ -250,7 +250,9 @@ std::filesystem::path launcherConfigPath(const std::filesystem::path& dataRoot);
 AppConfig defaultAppConfig(const std::filesystem::path& dataRoot);
 
 /// Lee app.json; si no existe, escribe el de por defecto y lo devuelve.
-AppConfig loadAppConfig(const std::filesystem::path& path, const std::filesystem::path& dataRoot);
+/// `sinSesionRemota`: esta versión no trae las asambleas a distancia; lo que esperaba a quien habla en BA.Remoto
+/// pasa al lugar de la sala.
+AppConfig loadAppConfig(const std::filesystem::path& path, const std::filesystem::path& dataRoot, bool sinSesionRemota = false);
 
 /// Guarda app.json: lo encola en el escritor durable (core/persist/ColaEscritura.hpp;
 /// temporal + fsync + rename en su hilo). Los tres save* leen lo encolado, y antes de

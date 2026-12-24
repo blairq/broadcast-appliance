@@ -171,7 +171,14 @@ Bloque {
                 Text {
                     visible: una.modelData.partida === true
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: qsTr("Quedó en dos grabaciones: este es el último pedazo. El primero está en la grabación anterior.")
+                    text: qsTr("Quedó en dos grabaciones: acá se separa el primer pedazo, hasta el final de esa grabación. El resto está al principio de la grabación siguiente.")
+                    color: Theme.warn; font { family: Theme.font; pixelSize: 13 }
+                }
+                Text {
+                    // Se transmitió otra sala en el medio: ese rato está en su video.
+                    visible: Array.isArray(una.modelData.otraSala) && una.modelData.otraSala.length === 2
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap
+                    text: visible ? qsTr("En el medio tiene lo de otra sala, de %1 a %2 de la grabación: recortalo antes de publicarlo.").arg(Theme.mmss(una.modelData.otraSala[0])).arg(Theme.mmss(una.modelData.otraSala[1])) : ""
                     color: Theme.warn; font { family: Theme.font; pixelSize: 13 }
                 }
                 Text {

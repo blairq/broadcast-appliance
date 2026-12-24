@@ -78,7 +78,7 @@ void losAcuerdos() {
               s.v()["privado"]["incompletas"].empty() && s.v()["tareas"][1]["texto"] == "Avisar",
           "se completa sin volver a escribirla");
     CHECK(s("tarea", {{"id", "t2"}, {"hecha", true}}) && s.v()["privado"]["pendientes"] == 2, "una hecha");
-    CHECK(s.o->archivo(s.d, "minuta", s.m)["nombre"] == "minuta-2026-10-24.txt" &&
+    CHECK(s.o->archivo(s.d, "minuta", s.m)["nombre"] == "minuta-2026-10-24-1.txt" &&
               s.o->archivo(s.o->vacio(), "minuta", s.m).is_null(),
           "el archivo, si hay algo que contar");
 
@@ -86,9 +86,9 @@ void losAcuerdos() {
     CHECK(s("nueva"), "el lunes siguiente");
     const json v = s.v();
     CHECK(v["tareas"].size() == 2 && v["privado"]["deAntes"].size() == 2, "lo pendiente pasa a la próxima");
-    CHECK(v["temas"].size() == 2 && v["temas"][0]["titulo"] == "Obra" &&
-              v["temas"][1]["titulo"] == "Si se toma a alguien",
-          "lo no tratado y lo no resuelto vuelven como temas");
+    CHECK(v["temas"].size() == 3 && v["temas"][0]["titulo"] == "Presupuesto" && v["temas"][1]["titulo"] == "Obra" &&
+              v["temas"][2]["titulo"] == "Si se toma a alguien",
+          "lo no tratado, el que quedó en curso y lo no resuelto vuelven como temas");
     CHECK(v["decisiones"].empty() && v["abiertos"].empty() &&
               v["privado"]["titulo"] == "Lunes de operaciones" && v["privado"]["anteriores"] == 1,
           "la hoja empieza limpia y la anterior queda");
@@ -129,7 +129,7 @@ void laHojaCompleta() {
     CHECK(s("nueva"), "la próxima");
     json v = s.v();
     CHECK(v["privado"]["reuniones"].size() == 1 && v["privado"]["reuniones"][0]["minuta"] == m &&
-              v["temas"][1]["quien"] == "Luis" && v["notas"].empty() && v["privado"]["presentes"].empty(),
+              v["temas"][2]["quien"] == "Luis" && v["notas"].empty() && v["privado"]["presentes"].empty(),
           "la anterior se puede volver a leer, y el tema vuelve con quien lo trae");
     CHECK(v["anteriores"].empty(), "en la página no, salvo que se elija");
     CHECK(s("reunion", {{"anterioresEnPagina", true}}) && s.v()["anteriores"][0]["abiertos"][0] == "El depósito" &&
@@ -184,6 +184,101 @@ void elTablero() {
     s("temas", {{"texto", "Obra - 10 min"}}), s("siguiente");
     CHECK(valores()["ahora"]["hasta"] == "Hasta las 10:10 (UTC-3)", "con su huso");
 }
+/// Despedir al cliente saca de la llamada, no de la página: lo marcado no sale de la ventana.
+void loReservado() {
+    Sesion s("acuerdos");
+    s("temas", {{"texto", "Precios"}});
+    s("siguiente");
+    CHECK(s("decision", {{"texto", "Bajar el precio a 90"}, {"reservado", true}}) &&
+              s("nota", {{"texto", "No decirle al cliente el margen"}, {"reservado", true}}) &&
+              s("tarea", {{"texto", "Revisar costos"}, {"quien", "Marina"}, {"reservado", true}}) &&
+              s("abierto", {{"texto", "El margen del año que viene"}, {"reservado", true}}),
+          "se marca al anotarlo");
+    CHECK(s("tarea", {{"texto", "Mandar propuesta"}, {"quien", "Marina"}}) && s("decision", {{"texto", "Se presenta el lunes"}}),
+          "y lo demás, como siempre");
+    s.m.ahoraMs += 1000;
+    CHECK(s("nota", {{"texto", "Hablamos de sueldos"}}) && s("nota", {{"id", "n2"}, {"reservado", true}}), "o después");
+    const json v = s.v();
+    const std::string pagina = publico(v).dump();
+    for (const char* x : {"Bajar el precio", "margen", "Revisar costos", "sueldos", "reservado"})
+        CHECK(pagina.find(x) == std::string::npos, "nada de eso en los datos de la página");
+    CHECK(v["decisiones"].size() == 1 && v["tareas"].size() == 1, "lo otro sí");
+    const json p = v["privado"];
+    CHECK(p["decisiones"].size() == 2 && p["notas"].size() == 2 && p["notas"][1]["reservado"] == true,
+          "la ventana lo tiene todo, marcado");
+    const std::string minuta = p["minuta"], suyo = p["porPersona"][0]["texto"], aparte = p["reservado"];
+    CHECK(minuta.find("90") == std::string::npos && minuta.find("margen") == std::string::npos &&
+              minuta.find("Revisar costos") == std::string::npos && minuta.find("sueldos") == std::string::npos &&
+              minuta.find("Se presenta el lunes") != std::string::npos,
+          "ni en la minuta");
+    CHECK(suyo.find("Revisar costos") == std::string::npos && suyo.find("margen") == std::string::npos &&
+              suyo.find("Mandar propuesta") != std::string::npos,
+          "ni en lo de cada uno");
+    CHECK(aparte.find("Bajar el precio a 90") != std::string::npos && aparte.find("Revisar costos") != std::string::npos &&
+              aparte.find("sueldos") != std::string::npos,
+          "aparte, para leerlo en la ventana");
+    CHECK(s("tablero", {{"muestra", "decisiones"}}) && s.rotulo("tablero-reunion").dump().find("90") == std::string::npos &&
+              s.rotulo("tablero-reunion").dump().find("Revisar costos") == std::string::npos,
+          "ni en el tablero de la imagen");
+    CHECK(s.o->archivo(s.d, "minuta", s.m)["texto"].get<std::string>().find("margen") == std::string::npos,
+          "ni en el archivo");
+    CHECK(s("reunion", {{"anterioresEnPagina", true}}) && s("nueva"), "la próxima");
+    const json w = s.v();
+    CHECK(publico(w).dump().find("90") == std::string::npos && publico(w).dump().find("margen") == std::string::npos &&
+              w["anteriores"][0]["decisiones"].size() == 1,
+          "ni en las anteriores publicadas");
+    CHECK(w["privado"]["reuniones"][0]["reservado"].get<std::string>().find("90") != std::string::npos,
+          "la anterior lo guarda, aparte");
+    CHECK(w["temas"].size() == 1 && w["privado"]["abiertos"].size() == 1 && w["privado"]["abiertos"][0]["reservado"] == true &&
+              w["privado"]["tareas"].size() == 2 && publico(w).dump().find("Revisar costos") == std::string::npos,
+          "lo reservado que sigue no se vuelve un tema ni pierde la marca");
+}
+
+/// El nombre y el día de la minuta son los de la reunión, y cada reunión tiene su archivo.
+void laMinutaDeCadaReunion() {
+    Sesion s("acuerdos");
+    s.m.dia = "2026-12-24";
+    s("temas", {{"texto", "Presupuesto\nObra"}});
+    s("reunion", {{"titulo", "Lunes de operaciones"}, {"dia", "2026-12-28"}});
+    s.m.dia = "2026-12-28";
+    s("siguiente"), s("decision", {{"texto", "PRIMERA"}});
+    CHECK(s.v()["privado"]["minuta"].get<std::string>().rfind("Lunes de operaciones (28/12)", 0) == 0,
+          "preparada antes: el nombre y el día de la reunión");
+    const std::string uno = s.o->archivo(s.d, "minuta", s.m)["nombre"];
+    s("nueva");
+    CHECK(s.v()["privado"]["dia"] == "" && s.v()["privado"]["reuniones"][0]["dia"] == "2026-12-28",
+          "la próxima no se queda con el día de la anterior");
+    s.m.dia = "2027-01-04";
+    s("siguiente"), s("decision", {{"texto", "SEGUNDA"}});
+    CHECK(s.v()["privado"]["minuta"].get<std::string>().rfind("Lunes de operaciones (4/1)", 0) == 0,
+          "sin día cargado, el día en que se empezó");
+    const std::string dos = s.o->archivo(s.d, "minuta", s.m)["nombre"];
+    s("nueva");
+    s("siguiente"), s("decision", {{"texto", "TERCERA"}});
+    const std::string tres = s.o->archivo(s.d, "minuta", s.m)["nombre"];
+    CHECK(uno != dos && dos != tres && uno != tres && tres.find("2027-01-04") != std::string::npos,
+          "dos semanas seguidas y dos el mismo día: tres archivos");
+}
+
+/// «Preparar la próxima» no pierde nada.
+void laProxima() {
+    Sesion s("acuerdos");
+    s("temas", {{"texto", "Uno\nDos"}});
+    s("siguiente"), s("siguiente"), s("siguiente");
+    s("presentes", {{"nombres", "Ana\nLuis"}});
+    CHECK(s("nueva") && s.v()["privado"]["reuniones"].size() == 1 &&
+              s.v()["privado"]["reuniones"][0]["minuta"].get<std::string>().find("Estuvieron: Ana, Luis") != std::string::npos,
+          "sin notas, igual se guarda");
+    CHECK(s("nueva") && s.v()["privado"]["reuniones"].size() == 1, "una vacía no");
+    s.m.deAfuera = true, s.m.grabaDesdeMs = s.m.ahoraMs - 1000;
+    CHECK(!s("nueva"), "grabando, el asistente no cierra la reunión");
+    s.m.deAfuera = false, s.m.grabaDesdeMs = 0;
+    for (int i = 0; i < 70; ++i)
+        s("presentes", {{"nombres", "Ana"}}), s("nueva");
+    CHECK(s.v()["privado"]["reuniones"].size() == 60 && s.v()["privado"]["guardadas"] == 60, "se ven todas las guardadas");
+    CHECK(!s("tarea", {{"texto", "X"}, {"vence", "2026-02-31"}}) && s("tarea", {{"texto", "X"}, {"vence", "2028-02-29"}}),
+          "el 31 de febrero no existe; el 29 de un bisiesto sí");
+}
 } // namespace
 
 int main() {
@@ -193,5 +288,8 @@ int main() {
     deshacerElDeMas();
     laHojaCompleta();
     elTablero();
+    loReservado();
+    laMinutaDeCadaReunion();
+    laProxima();
     return fin();
 }

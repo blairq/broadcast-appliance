@@ -75,3 +75,8 @@
 .tiros i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font: 700 12px/1 sans-serif; opacity: .45; }
 .tiros .gol { background: currentColor; opacity: 1; }
 .tiros .erro { opacity: 1; }
+
+/* Lo que no se sabe si llegó (se cortó la red), y la computadora que tarda en contestar. */
+.duda { border: 2px solid var(--aire); border-radius: var(--radio); padding: 14px; }
+.duda p { margin: 0; font-weight: 650; }
+body.sin-respuesta .planilla { opacity: .7; }

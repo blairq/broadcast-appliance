@@ -51,8 +51,10 @@ QtObject {
     function hayQueDesempatar(p, local, visitante) { return !p.puedeEmpatar && local + deLaIda(p, "local") === visitante + deLaIda(p, "visitante") }
     /// «Global 3 - 2», en una vuelta que ya empezó.
     function global(p) { return p.global && p.estado !== "pendiente" ? qsTr("Global %1 - %2").arg(p.global.local).arg(p.global.visitante) : "" }
-    /// «2 - 1», «1 - 1 (4 - 3)» con penales, o la hora si todavía no se jugó.
+    /// «2 - 1», «1 - 1 (4 - 3)» con penales, o la hora si todavía no se jugó. Un suspendido con algo jugado,
+    /// cómo quedó: «2 - 0 · Suspendido».
     function cuenta(p) {
+        if (p.estado === "pendiente" && p.empezado) return tantos(p, "local") + " - " + tantos(p, "visitante") + " · " + (p.motivo || qsTr("Suspendido"))
         if (p.estado === "pendiente") return p.motivo || p.hora || qsTr("a definir")
         const c = tantos(p, "local") + " - " + tantos(p, "visitante")
         return p.penales ? qsTr("%1 (%2 - %3 p.)", "penales").arg(c).arg(p.penales.local).arg(p.penales.visitante) : c
@@ -196,7 +198,7 @@ QtObject {
         }
         if (faltan.length > 0) {
             r.push("", qsTr("Lo que viene"))
-            for (const p of faltan) r.push((variosDias && p.dia ? dia(p.dia) + " " : "") + (p.motivo ? p.motivo + "  " : p.hora ? p.hora + "  " : "") + nombre(p, "local") + " - " + nombre(p, "visitante") + (p.lugar ? " · " + p.lugar : ""))
+            for (const p of faltan) r.push((variosDias && p.dia ? dia(p.dia) + " " : "") + (p.motivo ? p.motivo + "  " : p.hora ? p.hora + "  " : "") + nombre(p, "local") + (p.empezado ? " " + tantos(p, "local") + " - " + tantos(p, "visitante") + " " : " - ") + nombre(p, "visitante") + (p.lugar ? " · " + p.lugar : ""))
         }
         return r.join("\n")
     }

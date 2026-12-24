@@ -72,7 +72,8 @@ class ControlSala {
 
     // --- El PIN ----------------------------------------------------------------
     /// PIN nuevo (vacío = que la sala genere uno). La respuesta trae `pin`.
-    void cambiarPin(const std::string& pin, Listo listo = {});
+    /// `sacarATodos`: también desconecta a los que ya están adentro.
+    void cambiarPin(const std::string& pin, Listo listo = {}, bool sacarATodos = false);
     /// Quién está bloqueado por poner mal el PIN (la respuesta trae `bloqueos`).
     void verBloqueosPin(Listo listo);
     /// Levanta los bloqueos de esa IP, o (vacía) todos, el global incluido.

@@ -12,13 +12,17 @@ Bloque {
     readonly property var vista: oficio && oficio.vista ? oficio.vista.privado || ({}) : ({})
     readonly property bool tapado: vista.tapado === true
     readonly property string marcando: vista.marcando || ""
+    /// Hay una placa al aire que no puso este oficio: la de espera «Ya empezamos», antes de empezar.
+    readonly property bool enEspera: !tapado && !!Studio.salidas && !!Studio.salidas.placa && Studio.salidas.placa.placa === true
     property string error: ""
     function hacer(accion, datos) { if (oficio) error = String(oficio.hacer(accion, Object.assign({ sinDeshacer: true }, datos)) || "") }
 
     Text {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
-        text: raiz.tapado ? qsTr("No se ve ni se oye. Tampoco queda en la grabación.") : qsTr("Se ve y se oye. Si una parte no se transmite, tapala.")
-        color: raiz.tapado ? Theme.amber : Theme.textDim; font { family: Theme.font; pixelSize: 14; weight: raiz.tapado ? Font.DemiBold : Font.Normal }
+        text: raiz.tapado ? qsTr("No se ve ni se oye. Tampoco queda en la grabación.")
+              : raiz.enEspera ? qsTr("Ven la placa de espera. Lo de la sala no sale hasta «Empezar de verdad».")
+              : qsTr("Se ve y se oye. Si una parte no se transmite, tapala.")
+        color: raiz.tapado || raiz.enEspera ? Theme.amber : Theme.textDim; font { family: Theme.font; pixelSize: 14; weight: raiz.tapado ? Font.DemiBold : Font.Normal }
     }
     GlassButton {
         objectName: "trabajo:tapar"

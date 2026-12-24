@@ -69,5 +69,7 @@
     }
    ]
   }
- ]
+ ],
+ "invitados": true,
+ "preguntas": true
 }

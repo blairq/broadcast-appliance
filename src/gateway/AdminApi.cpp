@@ -296,8 +296,16 @@ std::string SignalingServer::pinDeHoy() {
     std::string datos;
     if (!ba::security::CredentialStore::bundle().read(kPinDelDia, datos)) return {};
     const json j = json::parse(datos, nullptr, false);
-    if (!j.is_object() || j.value("fecha", "") != hoyLocal()) return {};
-    const std::string pin = j.value("pin", "");
+    if (!j.is_object() || !j["fecha"].is_string() || j.value("fecha", "") != hoyLocal()) return {};
+    return pinGuardado();
+}
+
+std::string SignalingServer::pinGuardado() {
+    std::string datos;
+    if (!ba::security::CredentialStore::bundle().read(kPinDelDia, datos)) return {};
+    const json j = json::parse(datos, nullptr, false);
+    if (!j.is_object() || !j.contains("pin") || !j["pin"].is_string()) return {};
+    const std::string pin = j["pin"].get<std::string>();
     return pin.size() >= 4 && pin.size() <= 32 ? pin : std::string();
 }
 
@@ -749,7 +757,11 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
                 ok = preguntas_.responder(id);
             else if (accion == "descartar")
                 ok = preguntas_.descartar(id);
-            else if (accion == "limpiar") {
+            else if (accion == "moderadas") {
+                // Que las ajenas lleguen a los teléfonos recién cuando alguien las elige.
+                preguntas_.setModeradas(req.value("si", false) == true);
+                ok = true;
+            } else if (accion == "limpiar") {
                 preguntas_.limpiar();
                 ok = true;
             } else if (accion == "vaciar") {
@@ -960,6 +972,13 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
             // Abrir y decir de qué evento es, juntos (con publicoM_): un restaurar que llega
             // en el medio no la pisa (ver «restaurar»).
             std::unique_lock<std::mutex> deEvento(publicoM_);
+            // Encima de una formal abierta no se abre nada, la pida quien la pida: se archivaba sin
+            // que la asamblea recibiera su cierre (ver VotacionSala::abrir, que lo dice con palabras).
+            if (votacion_.formalAbierta()) {
+                deEvento.unlock();
+                sendErr(fd, 409, "formal_abierta");
+                return;
+            }
             const bool ok = votacion_.abrir(a);
             // Las reglas (cuántas opciones, el padrón) son de la app (sala::VotacionSala):
             // esto solo es la urna que no acepta lo que no puede contar.
@@ -1316,7 +1335,12 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
             sendErr(fd, 500, "entropy");
             return;
         }
-        sendJson(fd, 200, json{{"ok", true}, {"pin", now}, {"cambio", true}});
+        // {"sacar_a_todos": true}: también afuera los que ya están (entró alguien que no debía).
+        int sacados = 0;
+        if (req.value("sacar_a_todos", false))
+            for (const json& p : room_.snapshot().value("participants", json::array()))
+                if (const std::string id = p.value("id", ""); !id.empty() && room_.kick(id) == Room::kOk) ++sacados;
+        sendJson(fd, 200, json{{"ok", true}, {"pin", now}, {"cambio", true}, {"sacados", sacados}});
         return;
     }
     if (path == "/api/v1/chat" && method == "POST") {

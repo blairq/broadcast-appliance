@@ -2,7 +2,7 @@
 // src/app/sala/SeguridadSala.hpp — lo que protege los accesos a la sala y al MCP (modelo)
 //
 // T47, en Config/seguridad.json:
-//   - pin_por_sesion (de fábrica sí): al arrancar una sesión en vivo, la sala
+//   - pin_por_sesion (de fábrica sí, salvo en OurMeet): al arrancar una sesión en vivo, la sala
 //     cambia de PIN si cambió el día. El PIN es uno por día (los reinicios del
 //     mismo día lo conservan) y lo guarda el gateway: acá solo se le pide.
 //   - rotar_token_mcp (de fábrica sí): un token del MCP nuevo en cada arranque.

@@ -11,23 +11,25 @@ import urllib.request
 
 TOPE = 2 * 1024 * 1024  # una carta larguísima no llega a 200 kB
 
+# De la más clara a la menos: con «Valor» y «Precio» en la misma planilla, manda «Precio».
 COLUMNAS = {
-    "lista": {"lista", "carta", "categoria", "seccion", "rubro", "list", "menu", "category", "section"},
-    "producto": {"producto", "nombre", "articulo", "plato", "product", "name", "item"},
-    "detalle": {"detalle", "descripcion", "detail", "details", "description"},
-    "precio": {"precio", "valor", "importe", "price"},
-    "local": {"local", "sucursal", "locales", "store", "shop", "branch", "location", "place", "places"},
+    "lista": ["lista", "carta", "categoria", "seccion", "rubro", "list", "menu", "category", "section"],
+    "producto": ["producto", "nombre", "articulo", "plato", "product", "name", "item"],
+    "detalle": ["detalle", "descripcion", "detail", "details", "description"],
+    "precio": ["precio", "price", "importe", "valor"],
+    "local": ["local", "sucursal", "locales", "store", "shop", "branch", "location", "place", "places"],
 }
 # En el precio: ese producto no está hoy en ningún local, y figura agotado.
 AGOTADO = {"-", "–", "—", "agotado", "no hay", "sin stock", "sold out", "out of stock"}
 
 
 class NoSePudo(Exception):
-    """Algo que quien mira puede arreglar: `codigo` es lo que la ventana traduce."""
+    """Algo que quien mira puede arreglar: `codigo` es lo que la ventana traduce. `locales`: los que figuran en la planilla."""
 
-    def __init__(self, codigo: str):
+    def __init__(self, codigo: str, locales: list[str] | None = None):
         super().__init__(codigo)
         self.codigo = codigo
+        self.locales = locales or []
 
 
 def direccion(enlace: str) -> str:
@@ -93,11 +95,34 @@ def _limpio(s: str) -> str:
     return " ".join(s.split())
 
 
+def _encabezado(s: str) -> str:
+    """«Precio ($)» y «PRECIO:» se leen como «precio»."""
+    return " ".join(re.sub(r"[^a-z ]", " ", _clave(s)).split())
+
+
+# Lo que tiene números pero no es un precio: una hora, una fecha, un cero, uno negativo.
+_HORA = re.compile(r"^\d{1,2}[:.]\d{2}\s*(hs?|h)?$", re.I)
+_FECHA = re.compile(r"^\d{1,4}[/-]\d{1,2}([/-]\d{1,4})?$")
+
+
+def _no_es_precio(precio: str) -> bool:
+    p = precio.strip()
+    if p.startswith("#") or not any(c.isdigit() for c in p):  # vacío, «Consultar», #REF!, #¡DIV/0!
+        return True
+    if _HORA.match(p) or _FECHA.match(p) or re.match(r"^[-−–]\s*\D{0,4}\d", p):
+        return True
+    return not any(c in "123456789" for c in p)  # «0», «$ 0,00»
+
+
 def leer(texto: str, local: str = "") -> dict:
     """{filas: [{lista, producto, detalle, precio, agotado}], sinTomar: [nombres], locales: [nombres]}.
 
     Con una columna «Local», valen los renglones de `local` y los que no dicen ninguno; si un producto está de las
-    dos formas, manda el del local. `sinTomar`: los que tienen nombre pero no un precio que se entienda.
+    dos formas, manda el del local. El local tiene que figurar en esa columna: si no se eligió o está mal escrito, no se
+    toma nada (se tomarían solo los renglones generales, y el local vendería a precios de otro).
+    `sinTomar`: los que tienen nombre pero no un precio que se entienda (vacío, «Consultar», una cuenta rota, una hora,
+    una fecha, un cero o uno negativo): en cada local quedan como están. `dudosos`: lo que se tomó y conviene mirar
+    ([{producto, motivo}]; «repetido»: está más de una vez, y vale el de más abajo).
     """
     # El encabezado dice cómo está separada: Excel en español usa punto y coma.
     primera = next((r for r in texto.splitlines() if r.strip()), "")
@@ -106,18 +131,19 @@ def leer(texto: str, local: str = "") -> dict:
     donde: dict[str, int] = {}
     salen: dict[tuple[str, str], tuple[bool, dict]] = {}
     sin_tomar: list[str] = []
+    dudosos: list[dict] = []
     locales: dict[str, str] = {}
     lista = ""
     try:
         for n, fila in enumerate(filas):
             if not donde:  # el encabezado puede tener un título arriba
-                visto = {}
+                visto: dict[str, tuple[int, int]] = {}  # cuál: (qué tan claro es el nombre, columna)
                 for col, celda in enumerate(fila):
                     for cual, nombres in COLUMNAS.items():
-                        if _clave(celda) in nombres:
-                            visto.setdefault(cual, col)
+                        if (e := _encabezado(celda)) in nombres and (cual not in visto or nombres.index(e) < visto[cual][0]):
+                            visto[cual] = (nombres.index(e), col)
                 if "producto" in visto and "precio" in visto:
-                    donde = visto
+                    donde = {k: c for k, (_, c) in visto.items()}
                 elif n > 20:
                     break
                 continue
@@ -136,18 +162,23 @@ def leer(texto: str, local: str = "") -> dict:
             if suyos and _clave(local) not in map(_clave, suyos):
                 continue
             agotado = _clave(precio) in AGOTADO
-            # Un precio vacío o una cuenta rota (#REF!, #¡DIV/0!) no llega a la tele.
-            if not agotado and (precio.startswith("#") or not any(c.isdigit() for c in precio)):
+            # Lo que no es un precio no llega a la tele: el producto queda como está.
+            if not agotado and _no_es_precio(precio):
                 sin_tomar.append(producto)
                 continue
             clave = (_clave(lista), _clave(producto))
             if clave in salen and salen[clave][0] and not suyos:
                 continue
+            if clave in salen and salen[clave][0] == bool(suyos):
+                dudosos.append({"producto": producto, "motivo": "repetido"})
             salen[clave] = (bool(suyos), {"lista": lista, "producto": producto, "detalle": celda("detalle"), "precio": "" if agotado else precio, "agotado": agotado})
     except csv.Error:
         raise NoSePudo("columnas") from None
     if not donde:
         raise NoSePudo("columnas")
+    # Un local sin elegir o mal escrito («Sentro») tomaría solo los renglones generales: se dice, con los que figuran.
+    if locales and _clave(local) not in locales:
+        raise NoSePudo("local", list(locales.values()))
     if not salen:
-        raise NoSePudo("local" if locales and not sin_tomar else "vacia")
-    return {"filas": [f for _, f in salen.values()], "sinTomar": sin_tomar, "locales": list(locales.values())}
+        raise NoSePudo("vacia")
+    return {"filas": [f for _, f in salen.values()], "sinTomar": sin_tomar, "dudosos": dudosos, "locales": list(locales.values())}

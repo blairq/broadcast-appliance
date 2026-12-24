@@ -60,6 +60,7 @@
 #include "evento/FotosConfig.hpp"
 #include "graficos/GraficoSource.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "modulos/Modulos.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "platform/GstEntorno.hpp"
 #include "platform/Paths.hpp"
@@ -209,7 +210,7 @@ void AppRuntime::configure(int argc, char** argv) {
                                                          r.value("respaldo", std::string())}));
     }
     const fs::path cfgPath = argValue(argc, argv, "--config", appConfigPath(root_).string());
-    cfg_ = loadAppConfig(cfgPath, root_);
+    cfg_ = loadAppConfig(cfgPath, root_, modulos::excluidos().count("asamblea") > 0);
     ba::ajustes::cargar(*cfg_.ajustes); // los avanzados de Configuración, lo antes posible
     gateway_ = loadGatewaySettings(gatewayConfigPath(root_));
     launcher_ = loadLauncherSettings(launcherConfigPath(root_));

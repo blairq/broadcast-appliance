@@ -1601,7 +1601,28 @@ std::string Motor::tbarHacia(const std::string& salida) const {
 
 void Motor::masterVolumenYa(double lineal, int ms, const std::string& salida) {
     BA_CON_CANDADO(mu_);
-    if (Salida* s = laSalida(salida); s != nullptr && s->mezcla) s->mezcla->ponerMaster(lineal, ms);
+    Salida* s = laSalida(salida);
+    if (s == nullptr) return;
+    if (s->mezcla) s->mezcla->ponerMaster(lineal, ms);
+    // Lo que oyen los invitados sale de otra mezcla (los retornos), sin este máster: con el
+    // programa callado, también ellos dejan de oír la sala. Sin fundido: es lo que se tapa.
+    s->callada = lineal <= 0.0;
+    aplicarCallados(*s);
+}
+
+void Motor::oyenCalladoYa(const std::set<int>& invitados) {
+    BA_CON_CANDADO(mu_);
+    oyenCallado_ = invitados;
+    for (auto& [sid, s] : salidas_) aplicarCallados(s);
+}
+
+void Motor::aplicarCallados(Salida& s) {
+    if (!s.retornos) return;
+    std::set<int> callados;
+    if (s.callada)
+        for (const auto& [n, r] : retornos_)
+            if (oyenCallado_.count(n) == 0) callados.insert(n);
+    s.retornos->ponerCallados(callados);
 }
 
 GstFlowReturn Motor::Interno::alAudio(GstElement* sink, gpointer d) {
@@ -1918,6 +1939,7 @@ bool Motor::armarRetornos(Salida& s) {
         for (const auto& [id, c] : canales_) s.retornos->ponerOyente(id, oyenteDe(id));
     }
     s.retornos->ponerAnillos(anillos);
+    aplicarCallados(s); // uno que entra con el programa tapado tampoco oye
     return true;
 }
 
@@ -2727,6 +2749,13 @@ void Motor::escuchaNivel(double lineal) {
         return std::string();
     });
 }
+void Motor::oyenCallado(const std::set<int>& invitados) {
+    orden("oyenCallado", [=, this]() {
+        oyenCalladoYa(invitados);
+        return std::string();
+    });
+}
+
 void Motor::masterVolumen(double lineal, int ms, const std::string& salida) {
     orden("masterVolumen", [=, this]() {
         masterVolumenYa(lineal, ms, salida);

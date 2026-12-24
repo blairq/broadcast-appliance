@@ -5,6 +5,7 @@
 #include "Room.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 
 #include "ipc/CanalesSalida.hpp"
@@ -91,9 +92,12 @@ void Room::setHostInfo(const std::string& pin, const std::string& guestUrl) {
 }
 
 std::string Room::cleanName(const std::string& raw) {
+    // Sin < ni >: el nombre lo elige quien pide entrar y termina en textos de la ventana y de
+    // las páginas; con ellos, una etiqueta (<img src=…>) hacía que la computadora pidiera
+    // una dirección elegida por él, antes de que lo dejaran pasar.
     std::string s;
     for (char c : raw) {
-        if (static_cast<unsigned char>(c) >= 0x20 && c != 0x7F) s.push_back(c);
+        if (static_cast<unsigned char>(c) >= 0x20 && c != 0x7F && c != '<' && c != '>') s.push_back(c);
     }
     s = utf8Truncate(trim(s), 40);
     return s.empty() ? std::string("Invitado") : s;
@@ -111,7 +115,7 @@ std::string Room::cleanText(const std::string& raw) {
 
 Room::Joined Room::connect(const std::string& name, const std::string& ip, int64_t nowMs,
                            const std::string& presetId, const std::string& info, const std::string& contact,
-                           bool prueba) {
+                           bool prueba, const std::string& marca) {
     Joined res;
     Out out;
     {
@@ -141,6 +145,8 @@ Room::Joined Room::connect(const std::string& name, const std::string& ip, int64
         p.name = cleanName(name);
         p.info = utf8Truncate(cleanText(info), 200);
         p.contact = utf8Truncate(cleanText(contact), 120);
+        for (const char ch : marca)
+            if (std::isalnum(static_cast<unsigned char>(ch)) && p.marca.size() < 48) p.marca += ch;
         p.ip = ip;
         p.connected = true;
         p.joinedMs = nowMs;
@@ -286,6 +292,7 @@ int Room::chatFromGuest(const std::string& id, const std::string& text, int64_t 
         ChatMsg c;
         c.atMs = nowMs;
         c.fromId = p->id;
+        c.fromMarca = p->marca;
         c.fromName = p->name;
         // Desde el lobby solo lo lee el operador; desde adentro, toda la sala.
         c.to = p->state == State::Admitted ? "all" : "host";
@@ -448,6 +455,12 @@ int Room::request(const std::string& id, const std::string& what) {
         Participant* p = findLocked(id);
         if (p == nullptr) return kNotFound;
         out.guest.emplace_back(id, json{{"type", "request"}, {"what", what}});
+        if ((what == "mute-cam" || what == "unmute-cam") && p->sinCamara != (what == "mute-cam")) {
+            // No se confía en que la página obedezca: desde ya, su cámara no llega a ningún lado.
+            p->sinCamara = what == "mute-cam";
+            out.routes.emplace_back(p->id, routeFor(*p));
+            out.roomChanged = true;
+        }
         if (what == "lower-hand" && p->hand) {
             p->hand = false;
             out.roomChanged = true;
@@ -812,9 +825,14 @@ MediaRoute Room::routeFor(const Participant& p) {
     if (p.state == State::Admitted) {
         MediaRoute r = p.slot > 0 ? MediaRoute::program(p.slot, p.talk) : MediaRoute::backstage(p.backstageSlot, p.talk);
         r.salida = p.salida;
+        r.sinCamara = p.sinCamara;
         return r;
     }
-    if (p.state == State::Waiting && p.lobbySlot > 0) return MediaRoute::lobby(p.lobbySlot, p.talk, p.atiende);
+    if (p.state == State::Waiting && p.lobbySlot > 0) {
+        MediaRoute r = MediaRoute::lobby(p.lobbySlot, p.talk, p.atiende);
+        r.sinCamara = p.sinCamara;
+        return r;
+    }
     return {};
 }
 
@@ -858,7 +876,7 @@ void Room::pushChatLocked(ChatMsg msg, Out& out) {
     while (chat_.size() > cfg_.chatKeep)
         chat_.pop_front();
     const json j = toJson(msg);
-    out.hosts.emplace_back("chat", j);
+    out.hosts.emplace_back("chat", toJson(msg, true));
     const json g = json{{"type", "chat"}, {"msg", j}};
     if (msg.to == "all") {
         // A toda la sala: los admitidos. Los del lobby solo reciben lo que el
@@ -887,6 +905,7 @@ json Room::toJson(const Participant& p) {
                 {"mediaUp", p.mediaUp},
                 {"mic", p.mic},
                 {"cam", p.cam},
+                {"sinCamara", p.sinCamara},
                 {"screen", p.screen},
                 {"hand", p.hand},
                 {"prueba", p.prueba},
@@ -916,9 +935,11 @@ json Room::toJson(const Share& s) {
                 {"atMs", s.atMs}};
 }
 
-json Room::toJson(const ChatMsg& c) {
-    return json{{"seq", c.seq},           {"atMs", c.atMs}, {"fromId", c.fromId},
-                {"fromName", c.fromName}, {"to", c.to},     {"text", c.text}};
+json Room::toJson(const ChatMsg& c, bool paraProduccion) {
+    json j{{"seq", c.seq},           {"atMs", c.atMs}, {"fromId", c.fromId},
+           {"fromName", c.fromName}, {"to", c.to},     {"text", c.text}};
+    if (paraProduccion && !c.fromMarca.empty()) j["fromMarca"] = c.fromMarca;
+    return j;
 }
 
 json Room::snapshotLocked() const {
@@ -938,7 +959,7 @@ json Room::snapshotLocked() const {
         shares.push_back(toJson(s));
     json chat = json::array();
     for (const ChatMsg& c : chat_)
-        chat.push_back(toJson(c));
+        chat.push_back(toJson(c, true));
     return json{{"room", cfg_.name},
                 {"lobby", cfg_.lobby},
                 {"directa", directa_},
@@ -1053,7 +1074,30 @@ Room::SpeakerCfg Room::speakerConfig() const {
 
 bool Room::putOnAirLocked(Participant& p, int64_t nowMs, Out& out) {
     int slot = 0;
-    if (!spk_.multi) {
+    if (!spk_.multi && !spk_.enabled) {
+        // SIN MODO ORADORES (una clase, una reunión): todos ya están en su lugar. Sale solo el
+        // que tenía la palabra (vuelve al suyo); el que la recibe pasa al lugar del orador y el
+        // que estaba ahí toma el suyo, para devolvérselo al terminar. Nadie más se mueve: antes
+        // los demás quedaban sin lugar y desaparecían de la pantalla hasta que les tocara.
+        for (Participant& o : people_)
+            if (&o != &p && !o.presenter && o.state == State::Admitted && o.speaker == Speaker::OnAir) takeOffAirLocked(o, nowMs, out);
+        slot = std::clamp(spk_.defaultSlot, 1, cfg_.maxGuests);
+        if (std::any_of(people_.begin(), people_.end(), [&](const Participant& o) { return &o != &p && o.presenter && o.slot == slot; })) {
+            slot = p.slot > 0 ? p.slot : freeSlotLocked();
+            if (slot == 0) return false;
+        }
+        const int antes = p.slot;
+        if (slot != antes) {
+            for (Participant& o : people_)
+                if (&o != &p && o.state == State::Admitted && o.slot == slot) {
+                    o.slot = antes > 0 ? antes : freeSlotLocked();
+                    o.devolverA = slot;
+                    if (o.slot == 0) out.freed.emplace_back(slot, o.id);
+                    out.routes.emplace_back(o.id, routeFor(o));
+                }
+        }
+        p.slotAntes = antes;
+    } else if (!spk_.multi) {
         // Uno a la vez: el que estaba sale. El PRESENTADOR se queda: los
         // oradores rotan a su lado.
         for (Participant& o : people_) {
@@ -1088,11 +1132,39 @@ bool Room::putOnAirLocked(Participant& p, int64_t nowMs, Out& out) {
 }
 
 void Room::takeOffAirLocked(Participant& p, int64_t nowMs, Out& out) {
+    const bool teniaLaPalabra = p.speaker == Speaker::OnAir;
     if (p.speaker == Speaker::OnAir && p.onAirSinceMs > 0) p.usedMs += nowMs - p.onAirSinceMs;
     p.onAirSinceMs = 0;
     if (p.speaker == Speaker::OnAir) p.speaker = Speaker::Done;
+    if (teniaLaPalabra && !spk_.enabled && !spk_.multi && p.slot > 0 && p.state == State::Admitted) {
+        // Sin modo oradores, «Terminó» deja a cada uno donde estaba: el que le dejó el lugar lo
+        // recupera y el que habló vuelve al suyo (o queda en este si no tenía).
+        const int lugar = p.slot;
+        Participant* dueno = nullptr;
+        for (Participant& o : people_)
+            if (&o != &p && o.devolverA == lugar && o.state == State::Admitted) dueno = &o;
+        if (dueno != nullptr) {
+            const int suyo = dueno->slot;
+            dueno->slot = lugar;
+            dueno->devolverA = 0;
+            out.routes.emplace_back(dueno->id, routeFor(*dueno));
+            p.slot = p.slotAntes > 0 ? p.slotAntes : suyo;
+            if (p.slot == 0) out.freed.emplace_back(lugar, p.id);
+        } else if (p.slotAntes > 0 && p.slotAntes != lugar &&
+                   std::none_of(people_.begin(), people_.end(), [&](const Participant& o) { return o.slot == p.slotAntes; })) {
+            p.slot = p.slotAntes;
+            out.freed.emplace_back(lugar, p.id);
+        }
+        // Sin nadie a quien devolverle y sin otro lugar: se queda donde está (sigue en el programa).
+        p.slotAntes = 0;
+        out.routes.emplace_back(p.id, routeFor(p));
+        speakerNotifyLocked(nowMs, out);
+        out.roomChanged = true;
+        return;
+    }
     if (p.slot > 0) out.freed.emplace_back(p.slot, p.id);
     p.slot = 0;
+    p.slotAntes = 0;
     out.routes.emplace_back(p.id, routeFor(p));
     speakerNotifyLocked(nowMs, out);
     out.roomChanged = true;
@@ -1327,7 +1399,7 @@ void Room::speakerNotifyLocked(int64_t nowMs, Out& out) {
         const Participant* p = findLocked(id);
         if (p == nullptr) continue;
         json m{{"type", "speaker"},
-               {"mode", spk_.enabled},
+               {"mode", spk_.enabled || spk_.multi}, // sin modo oradores no hay aire ni tiempo
                {"state", speakerName(p->speaker)},
                {"allottedSec", p->allottedSec},
                {"startedMs", p->onAirSinceMs},

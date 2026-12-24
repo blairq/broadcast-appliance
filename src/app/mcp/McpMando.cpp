@@ -40,15 +40,28 @@ void registrarHerramientasDeAire(McpCore& core, MandoDeAire mando) {
         t.description = QT_TRANSLATE_NOOP("mcp", "Fundido a negro de TODO lo que sale (encima del programa, sin tocar las escenas). `activar` "
                         "true/false, `ms` de fundido (de fábrica 800), `audio`: bajar (de fábrica: el audio baja con "
                         "el negro) o mantener. Activarlo al aire es una acción de aire (pide confirmación si lo pide "
-                        "algo automático); sacarlo, no. Cada salida tiene su negro (`salida`).");
+                        "algo automático); sacarlo, no. Cada salida tiene su negro (`salida`); con `todas` true, "
+                        "todas las salidas a la vez (la tecla de tapar: no depende de la salida elegida).");
         t.inputSchema = {{"type", "object"},
                          {"required", {"activar"}},
                          {"properties",
                           {{"activar", {{"type", "boolean"}}},
                            {"ms", {{"type", "integer"}, {"minimum", 0}, {"maximum", 10000}}},
-                           {"audio", {{"type", "string"}, {"enum", {"bajar", "mantener"}}}}}}};
+                           {"audio", {{"type", "string"}, {"enum", {"bajar", "mantener"}}}},
+                           {"todas", {{"type", "boolean"}}}}}};
         t.run = [&core, m](const json& a, Done done) {
             const std::string salida = core.salidaDe(a);
+            if (a.contains("todas") && a["todas"].is_boolean() && a["todas"].get<bool>() && m->salidas) {
+                // Todas: si una falla, las demás igual (lo que se quiere tapar, se tapa).
+                std::string error;
+                for (const std::string& s : m->salidas())
+                    if (const std::string e =
+                            m->ftb(s, a.value("activar", false), a.value("ms", 800), a.value("audio", std::string("bajar")));
+                        !e.empty())
+                        error = e;
+                if (!error.empty()) return done(ToolResult::error(error));
+                return done(ToolResult().data(m->estadoPlaca(salida)));
+            }
             if (const std::string e =
                     m->ftb(salida, a.value("activar", false), a.value("ms", 800), a.value("audio", std::string("bajar")));
                 !e.empty())

@@ -9,7 +9,14 @@ Bloque {
     id: raiz
     readonly property var dir: Studio.direcciones && Studio.direcciones.porId.evento ? Studio.direcciones.porId.evento : ({})
     readonly property var salas: [...new Set(((Studio.oficio.vista.privado || {}).charlas || []).map(c => c.sala))]
-    function url(base, sala) { return base.replace(/\/(evento\/?)?$/, "") + "/evento/_/propio/reloj.html" + (sala ? "?sala=" + encodeURIComponent(sala) : "") }
+    /// La dirección del reloj. La del evento puede traer la clave de la página privada (#k=…): va al final,
+    /// después de la sala, para que el reloj pueda leer la agenda.
+    function url(base, sala) {
+        const i = base.indexOf("#")
+        const sin = i < 0 ? base : base.slice(0, i), clave = i < 0 ? "" : base.slice(i)
+        return sin.replace(/\/(evento\/?)?$/, "") + "/evento/_/propio/reloj.html" + (sala ? "?sala=" + encodeURIComponent(sala) : "") + clave
+    }
+    readonly property bool conClave: String(dir.local || dir.remoto || "").indexOf("#k=") >= 0
 
     Text {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
@@ -21,6 +28,12 @@ Bloque {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
         text: qsTr("Todavía no hay dirección: generá la página del evento.")
         color: Theme.warn; font { family: Theme.font; pixelSize: 14 }
+    }
+    Text {
+        visible: raiz.conClave
+        Layout.fillWidth: true; wrapMode: Text.WordWrap
+        text: qsTr("La página del evento es privada: el enlace del reloj lleva su clave, y con él también se abre la página. Dáselo solo a quien habla.")
+        color: Theme.warn; font { family: Theme.font; pixelSize: 13 }
     }
     Repeater {
         model: raiz.salas.length > 0 ? raiz.salas : [""]
@@ -54,8 +67,24 @@ Bloque {
             else Studio.notify(r.error || qsTr("No se pudo armar el código"), "error")
         }
     }
-    GlassButton { visible: raiz.salas.length > 0; text: qsTr("Teléfono para el moderador")
-                  onClicked: Studio.control.emparejarPaginaUi("moderador", qsTr("Teléfono del moderador"), false, "oficio") }
+    // Con varias salas, un teléfono por sala: maneja solo la suya, aunque en la página toque otra (lo hace
+    // cumplir la agenda con `acotado`). Con una sola, uno para todo.
+    Flow {
+        visible: raiz.salas.length > 0
+        Layout.fillWidth: true
+        spacing: 6
+        Repeater {
+            model: raiz.salas.length > 1 ? raiz.salas : [null]
+            delegate: GlassButton {
+                required property var modelData
+                text: modelData === null ? qsTr("Teléfono para el moderador") : qsTr("Moderador de «%1»").arg(modelData || qsTr("Sin sala"))
+                onClicked: modelData === null
+                           ? Studio.control.emparejarPaginaUi("moderador", qsTr("Teléfono del moderador"), false, "oficio")
+                           : Studio.control.emparejarPaginaUi("moderador", qsTr("Moderador de «%1»").arg(modelData || qsTr("Sin sala")), false, "oficio",
+                                                              { oficio: { datos: { acotado: { sala: modelData } } } })
+            }
+        }
+    }
     SolicitudesPendientes {
         Layout.fillWidth: true
         solicitudes: raiz.piden

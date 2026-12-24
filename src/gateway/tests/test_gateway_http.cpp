@@ -687,7 +687,18 @@ int main() {
 
     // --- 12) PIN de la sala ----------------------------------
     {
-        const json pin = jsonBody(httpReq(aport, "POST", "/api/v1/pin", bearer, R"({"pin":"4455"})"));
+        const std::string viejo = extractToken(httpPost(port, "/api/join", "{\"room\":\"sala-test\",\"pin\":\"9182\"}"));
+        Guest adentro = joinGuest(port, "Adentro");
+        const json pin = jsonBody(httpReq(aport, "POST", "/api/v1/pin", bearer, R"({"pin":"4455","sacar_a_todos":true})"));
+        CHECK(pin.value("sacados", 0) >= 1 && waitWsType(adentro.fd, "kicked").is_object(), "y, si se pide, afuera los que estaban");
+        closeTestFd(adentro.fd);
+        CHECK(statusLine(httpPost(port, "/api/join", "{\"room\":\"sala-test\",\"pin\":\"9182\"}")).find("200") == std::string::npos,
+              "el PIN viejo ya no entra");
+        {
+            const TestFd fd = openWs(port, "", {{"token", viejo}, {"room", "sala-test"}, {"name", "Viejo"}});
+            CHECK(fd == kFdInvalid || !waitWsType(fd, "hello").is_object(), "ni el permiso que se sacó con él");
+            if (fd != kFdInvalid) closeTestFd(fd);
+        }
         CHECK(pin.value("pin", "") == "4455", "cambiar el PIN");
         CHECK(statusLine(httpPost(port, "/api/join", "{\"room\":\"sala-test\",\"pin\":\"4455\"}"))
                       .find("200") != std::string::npos,
@@ -696,6 +707,8 @@ int main() {
         CHECK(gen.value("pin", "").size() == 6, "PIN generado de 6 digitos");
         // El PIN es uno por día: queda como el de hoy y una sesión nueva el mismo día no lo cambia.
         CHECK(ba::gateway::SignalingServer::pinDeHoy() == gen.value("pin", ""), "el PIN queda como el de hoy");
+        CHECK(ba::gateway::SignalingServer::pinGuardado() == gen.value("pin", ""),
+              "y es con el que arranca la sala otro día (las invitaciones mandadas siguen entrando)");
         const json mismo = jsonBody(httpReq(aport, "POST", "/api/v1/pin", bearer, R"({"si_cambio_el_dia":true})"));
         CHECK(mismo.value("pin", "") == gen.value("pin", "") && !mismo.value("cambio", true),
               "sesión nueva el mismo día: el mismo PIN");

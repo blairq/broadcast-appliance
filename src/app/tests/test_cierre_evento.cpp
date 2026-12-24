@@ -69,6 +69,7 @@ int main() {
              "2026-10-07T11:30:00.000Z info | uno\nba-app: sin hora, sigue\n2026-10-07T13:00:00.000Z info | despues\n");
     escribir(raiz / "Logs" / "sesion-remota.jsonl", "{\"ms\":1791372517700,\"que\":\"entro\"}\n{\"ms\":1,\"que\":\"viejo\"}\n");
     escribir(raiz / "Logs" / "nada.txt", "2026-10-07T11:30:00.000Z no es log\n");
+    escribir(raiz / "Logs" / "mcp.log", "2026-10-07T11:30:00.000Z --> decision {\"texto\":\"solo para nosotros\"}\n");
     const std::int64_t desde = CierreEvento::horaDeLinea("2026-10-07T10:30:00.000Z"),
                        hasta = CierreEvento::horaDeLinea("2026-10-07T12:30:00.000Z");
     const json r = CierreEvento::recortarRegistros(raiz / "Logs", desde, hasta, raiz / "ev" / "registro");
@@ -78,6 +79,7 @@ int main() {
           "en orden y sin lo de afuera");
     CHECK(r.value("sesion-remota.jsonl", 0) == 1, "jsonl por su ms");
     CHECK(!r.contains("nada.txt"), "solo .log y .jsonl");
+    CHECK(!r.contains("mcp.log"), "la traza del asistente, con lo que escribió la persona, no viaja con el evento");
 
     // 3. Asamblea.
     escribir(raiz / "Config" / "orden-del-dia.json", R"({"puntos": ["Apertura", "Informe"]})");

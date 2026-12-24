@@ -94,7 +94,10 @@ def test_no_se_transmite_sin_confirmar(repo_root):
     # Grabar pide su propio sí, que no se pierde al salir en vivo y se olvida al terminar.
     assert "faltaGrabar: reunion.avisadoGrabar" in qml
     assert qml.index("avisadoGrabar = true") < qml.index("toggleRecording()")
-    assert "avisadoGrabar = false" in qml[qml.index("function terminar()"):qml.index("transmision: ({")]
+    # Lo olvida al cerrar la reunión, con «Terminar» o con «Preparar la próxima» (cerrarLaReunion, que llama terminar()).
+    cerrar = qml[qml.index("function cerrarLaReunion()"):]
+    assert "avisadoGrabar = false" in cerrar[:cerrar.index("\n    }")]
+    assert "cerrarLaReunion()" in qml[qml.index("function terminar()"):qml.index("transmision: ({")]
     assert "caras: true" in qml  # quien no quiere aparecer se puede tapar desde «Salir en vivo»
 
 
