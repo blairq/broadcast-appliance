@@ -62,3 +62,14 @@ h2 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); margin-bottom: 18px; }
 .plan .con-video span { color: inherit; text-decoration: inherit; }
 .plan .con-video b { font-variant-numeric: tabular-nums; }
 .plan .actual { background: var(--c); box-shadow: 0 0 0 100vmax var(--c); clip-path: inset(0 -14px); }
+
+/* Entrar a la clase y contestar: los dos botones que se buscan apurado, desde el celular. */
+.entradas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 22px var(--lado) 0; }
+.entradas .boton { font-size: 1.15rem; padding: 14px 26px; }
+.entradas .contestar { background: var(--a); color: var(--sa); }
+.entradas .nota { flex: 1 1 100%; margin: 0; }
+@media (max-width: 519px) { .entradas .boton { flex: 1 1 100%; text-align: center; } }
+.clave-mal { font-weight: 700; margin-top: 14px; }
+/* Sin la clave, lo único que hay para leer es cómo entrar: que se vea sin bajar. */
+.cerrada .sin-clave { padding: 36px var(--lado); }
+@media (max-width: 959px) { .cerrada .tapa { min-height: 44vh; min-height: 44svh; } }
