@@ -77662,7 +77662,7 @@ Data (from %2): %3</translation>
         <translation>no WireGuard tunnel is configured</translation>
     </message>
     <message>
-        <location line="+564"/>
+        <location line="+565"/>
         <source>salida inválida</source>
         <translation>invalid output</translation>
     </message>
@@ -77761,7 +77761,7 @@ Data (from %2): %3</translation>
         <location line="+7"/>
         <location filename="../src/gateway/Botonera.cpp" line="+90"/>
         <location line="+2"/>
-        <location filename="../src/gateway/SignalingServer.cpp" line="+702"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="+711"/>
         <location line="+9"/>
         <location line="+354"/>
         <location line="+109"/>
@@ -78653,7 +78653,7 @@ Data (from %2): %3</translation>
         <translation>nobody</translation>
     </message>
     <message>
-        <location filename="../src/gateway/SignalingServer.cpp" line="-1750"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="-1758"/>
         <source>pantalla %1 sale: %2</source>
         <translation>screen %1 out: %2</translation>
     </message>
@@ -78713,7 +78713,7 @@ Data (from %2): %3</translation>
         <translation>tunnel: pinggy listener on 127.0.0.1:%1 (all external)</translation>
     </message>
     <message>
-        <location line="+344"/>
+        <location line="+352"/>
         <source>señalización: %1 conexiones sin cerrar tras %2 ms</source>
         <translation>signaling: %1 connections still open after %2 ms</translation>
     </message>
@@ -123764,7 +123764,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+17"/>
         <source>tu voto ya entró en la cuenta y no se puede cambiar</source>
-        <translation type="unfinished"></translation>
+        <translation>your vote has been counted and can no longer be changed</translation>
     </message>
     <message>
         <location line="+5"/>
