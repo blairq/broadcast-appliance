@@ -214,6 +214,7 @@ void PublicadorFoto::armarFoto(FotoMotor& f, unsigned p) {
                                           {"reconectando", d.value("reconectando", false)},
                                           {"respaldo", d.value("respaldo", false)}});
             x.placa = eng.estadoPlaca(id);
+            x.placa["placa_porque"] = rt_.reglasAire().duenoDePlaca(id).porque; // de quién es, si es de alguien
             x.dsk = eng.fuentesDsk(id);
             x.manualHacia = eng.manualHacia(id);
             // Lo de los conmutadores, como estaba (si esta vuelta no lo rearman, no se pierde),

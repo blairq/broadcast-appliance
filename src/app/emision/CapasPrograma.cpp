@@ -20,9 +20,12 @@
 #include "emision/SalidaMotor.hpp"
 
 #include "Motor.hpp"
+#include "Retardo.hpp"
+#include "ajustes/Ajustes.hpp"
 #include "i18n/I18nTexto.hpp"
 
 #include <algorithm>
+#include <chrono>
 
 namespace ba::app {
 
@@ -87,6 +90,14 @@ bool EscenasYFuentes::ftb(bool activar, int ms, bool bajarAudio, const std::stri
     }
     SalidaAire* s = m_.laSalida(salida);
     if (s == nullptr) return false;
+    const auto ahora = std::chrono::steady_clock::now();
+    if (activar && !s->ftb) s->negroDesde = ahora + std::chrono::milliseconds(std::max(0, ms));
+    if (!activar && s->ftb && (s->stream.si || !s->extras.empty()) && ajustes::entero("stream.retardoS", 0) > 0 &&
+        ahora < s->negroDesde + std::chrono::nanoseconds(motor::Retardo<int>::kTapadoMinimoNs)) {
+        // El segundo toque de un doble clic: destapar ya dejaría a las plataformas sin señal.
+        m_.setError(ba::i18n::traducir("emision", "Recién se tapó: sigue tapado. Con retardo hay que esperar dos segundos para destapar."));
+        return false;
+    }
     // Las internas se recuerdan acá: el motor las arma en su cola (ver
     // Motor::orden), así que preguntarle si ya está no sirve recién pedida.
     if (activar && internasPedidas_.insert(kFtb).second)
