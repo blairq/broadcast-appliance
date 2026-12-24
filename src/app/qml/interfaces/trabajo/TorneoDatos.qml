@@ -147,8 +147,12 @@ QtObject {
     readonly property var escenas: Array.from(Studio.escenas.nombres)
     function escena(cual) {
         const n = { cancha: ["Cancha", "Field"], entretiempo: ["Entretiempo", "Halftime"], carteles: ["Patrocinadores", "Sponsors"], resultado: ["Resultado", "Result"], llave: ["Llave", "Bracket"],
-                    posiciones: ["Posiciones", "Standings"], goleadores: ["Goleadores", "Top scorers"] }[cual]
+                    posiciones: ["Posiciones", "Standings"], goleadores: ["Goleadores", "Top scorers"], fixture: ["Fixture", "Fixtures"] }[cual]
         return n.find(x => escenas.includes(x)) || ""
+    }
+    /// Cómo se llama la escena que se agrega cuando la plantilla no la trae: uno de los nombres que busca escena().
+    function nombreDeEscena(cual) {
+        return { llave: qsTr("Llave"), posiciones: qsTr("Posiciones"), goleadores: qsTr("Goleadores"), fixture: qsTr("Fixture") }[cual] || ""
     }
 
     // --- Los patrocinadores -----------------------------------------------------------------------
