@@ -31,8 +31,8 @@ Flickable {
     /// El color del título, si se lee sobre ese fondo; si no, el de la letra (lo mismo que hace el oficio).
     readonly property color acento: {
         const luz = (c) => { const x = [c.r, c.g, c.b].map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * x[0] + 0.7152 * x[1] + 0.0722 * x[2] }
-        const f = luz(Qt.color(sala.fondo || "#000000")), a = luz(Qt.color(sala.acento || "#ffffff"))
-        return (Math.max(f, a) + 0.05) / (Math.min(f, a) + 0.05) < 4.5 ? sala.letra || "#ffffff" : sala.acento
+        const f = luz(Qt.color(sala.fondo || "transparent")), a = luz(Qt.color(sala.acento || "transparent"))
+        return (Math.max(f, a) + 0.05) / (Math.min(f, a) + 0.05) < 4.5 ? sala.letra || "transparent" : sala.acento
     }
 
     // --- La muestra: lo que se ve ahora, o el comienzo de lo de hoy --------------------------------
@@ -128,7 +128,9 @@ Flickable {
                 readonly property int lado: ps.sala.alineacion === "izquierda" ? Text.AlignLeft : Text.AlignHCenter
                 /// El título, el renglón que viene y el crédito, que crecen con la letra.
                 readonly property real chica: (ps.sala.tamano || 84) * 0.52 * esc
-                readonly property string familia: ps.enSerif ? "Linux Libertine G" : "Rubik" // la del gráfico
+                // Las letras del gráfico, no las del tema: es la muestra de lo que sale en la pared.
+                readonly property string familiaTitulo: "Rubik"
+                readonly property string familia: ps.enSerif ? "Linux Libertine G" : familiaTitulo
                 Accessible.role: Accessible.StaticText
                 Accessible.name: qsTr("Así se ve en la sala")
                 Text {
@@ -137,7 +139,7 @@ Flickable {
                     x: 110 * tela.esc; y: 70 * tela.esc; width: tela.width - 2 * x
                     horizontalAlignment: tela.lado; elide: Text.ElideRight
                     text: ps.muestra.titulo; color: ps.acento
-                    font { family: "Rubik"; pixelSize: Math.max(8, tela.chica) }
+                    font { family: tela.familiaTitulo; pixelSize: Math.max(8, tela.chica) }
                 }
                 Text {
                     x: 110 * tela.esc; y: 150 * tela.esc
@@ -155,7 +157,7 @@ Flickable {
                     x: 110 * tela.esc; y: tela.height - 70 * tela.esc - height; width: tela.width - 2 * x
                     horizontalAlignment: tela.lado; elide: Text.ElideRight
                     text: ps.muestra.sigue; color: ps.sala.letra || "transparent"; opacity: 0.75
-                    font { family: "Rubik"; pixelSize: Math.max(8, tela.chica) }
+                    font { family: tela.familiaTitulo; pixelSize: Math.max(8, tela.chica) }
                 }
             }
             Rotulo { text: qsTr("Cuando no se canta queda el fondo quieto, también en un silencio.") }

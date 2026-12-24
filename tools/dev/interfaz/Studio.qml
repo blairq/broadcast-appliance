@@ -194,7 +194,7 @@ QtObject {
     }
     property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }],
         plantillas: ["sesion-deliberativa", "comision", "audiencia-publica", "acto"].map(e => ({ escenario: e, nombre: e, descripcion: "", carpeta: e })), papelera: [], copia: {} })
-    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [] })
+    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [], placaDelOficioUi: (si, texto) => studio.anotar("placa:" + si + ":" + (texto || "")) })
     property var cuentas: ({ vivos: { porSalida: {}, revisarUi: () => {} } })
     property QtObject linea: QtObject {
         property var escaleta: []

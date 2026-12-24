@@ -37,14 +37,13 @@ Item {
     readonly property var vista: oficio && oficio.vista ? oficio.vista.privado || ({}) : ({})
     readonly property bool tapado: vista.tapado === true
     onTapadoChanged: Qt.callLater(fundir)
-    /// Con una placa que solo saca este oficio; donde todavía no existe, un fundido a negro.
+    /// Con una placa que solo saca este oficio.
     property bool puesta: false
     function fundir() {
         if (puesta === tapado && !tapado) return
         puesta = tapado
-        if (!Studio.salidas.placaDelOficioUi) Studio.salidas.ftbUi(tapado, 600, "bajar")
-        else if (tapado) Studio.salidas.placaDelOficioUi(true, vista.viene && vista.viene.que === "fin" ? qsTr("Gracias por acompañarnos") : qsTr("Volvemos en unos minutos"),
-                                                         qsTr("La celebración está tapada: se destapa con «Volver a mostrar»."))
+        if (tapado) Studio.salidas.placaDelOficioUi(true, vista.viene && vista.viene.que === "fin" ? qsTr("Gracias por acompañarnos") : qsTr("Volvemos en unos minutos"),
+                                                    qsTr("La celebración está tapada: se destapa con «Volver a mostrar»."))
         else Studio.salidas.placaDelOficioUi(false)
     }
     function destapar() { if (!saleAlgo && tapado) oficio.hacer("tapar", { si: false, sinDeshacer: true }) }

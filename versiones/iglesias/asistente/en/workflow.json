@@ -341,7 +341,7 @@
           ],
           "pantalla": "Work",
           "que": "Show the verse just before it is sung. When the song ends, the same button clears the screen: it never jumps to the next song by itself.",
-          "toca": "The large button at the bottom right, which says what is coming: \"Next verse\", \"Clear the lyrics\" or \"Next:\" and the name of what follows. The space bar or a slide clicker also work. \"Previous\" goes back and \"Undo\" corrects an extra tap.",
+          "toca": "The large button at the bottom right, which says what is coming: \"Next lyrics\", \"Take the lyrics off\" or \"Next:\" and the name of what follows. The space bar or a slide clicker also work. \"Previous\" goes back and \"Undo\" corrects an extra tap.",
           "resultado": "Everyone can sing without looking for the sheet.",
           "comprueba": "The verse on screen is marked in the list. If people at home cannot see it, a yellow notice says why."
         },
