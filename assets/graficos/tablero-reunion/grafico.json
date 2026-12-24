@@ -1,5 +1,6 @@
 {
   "nombre": "Tablero de la reunión",
+  "versiones": ["reuniones"],
   "categoria": "Reunión",
   "descripcion": "El tema de ahora con su hora de cierre, los temas, quién hace qué o lo que se decidió. Se llena solo con lo que se carga en la reunión.",
   "ancho": 1920,

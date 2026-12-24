@@ -405,6 +405,7 @@ void WebEventoViewModel::armarEnElFondo(const QString& dir) {
         estado = std::move(corte.publico);
         json cuerpo = {{"activo", true},
                        {"reservado", corte.reservado},
+                       {"parte", corte.parte},
                        {"dir", dir.toStdString()},
                        {"docs_archivos", docsArchivos},
                        {"docs_dir", std::string(u.begin(), u.end())},

@@ -1,39 +1,39 @@
 {
-  "nombre": "Cuarto intermedio",
-  "categoria": "Asamblea",
-  "descripcion": "Placa de pausa de la sesión, con la hora en que se vuelve. Pantalla completa, se queda.",
+  "nombre": "Recess",
+  "categoria": "Assembly",
+  "descripcion": "The card for a break in the session, with the time it resumes. Full screen, stays on.",
   "ancho": 1920,
   "alto": 1080,
   "parametros": [
     {
       "clave": "titulo",
-      "titulo": "Título",
+      "titulo": "Title",
       "tipo": "texto",
-      "porDefecto": "CUARTO INTERMEDIO",
-      "ayuda": "El cartel grande."
+      "porDefecto": "RECESS",
+      "ayuda": "The large text."
     },
     {
       "clave": "detalle",
-      "titulo": "Detalle",
+      "titulo": "Detail",
       "tipo": "texto",
-      "porDefecto": "La sesión se reanuda en breve",
-      "ayuda": "Por ejemplo «Volvemos a las 16:30»."
+      "porDefecto": "The session will resume shortly",
+      "ayuda": "For example “We resume at 4:30 pm”."
     },
     {
       "clave": "acento",
-      "titulo": "Color de acento",
+      "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#1f6fb2",
-      "ayuda": "El color del cuerpo o del bloque."
+      "ayuda": "The color of the body or the party."
     },
     {
       "clave": "salidaEn",
-      "titulo": "Cuándo se va",
+      "titulo": "When it leaves",
       "tipo": "ms",
       "porDefecto": 0,
       "minimo": 0,
       "maximo": 60000,
-      "ayuda": "Milisegundos desde que apareció. 0 = se queda hasta que lo saquen."
+      "ayuda": "Milliseconds since it appeared. 0 = stays until taken off."
     }
   ],
   "declarativo": {
@@ -91,8 +91,8 @@
   "acciones": [
     {
       "icono": "⏸",
-      "titulo": "Volvemos en 15",
-      "prompt": "Sacá al aire la placa de cuarto intermedio con «Volvemos a las HH:MM» (ahora más 15 minutos, usá {hora})."
+      "titulo": "Back in 15",
+      "prompt": "Put the recess card on air with “We resume at HH:MM” (now plus 15 minutes, use {hora})."
     }
   ],
   "seVa": "al-avanzar"
