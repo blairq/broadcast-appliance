@@ -95,7 +95,7 @@ void probarAire(Banco& b, const Resto& resto) {
         operar([&]() { aire.ftb = activar; });
         return std::string();
     };
-    mando.placa = [](const std::string&, bool, const std::string&, const std::string&, int) { return std::string(); };
+    mando.placa = [](const std::string&, bool, const std::string&, const std::string&, int, const std::string&) { return std::string(); };
     mando.estadoPlaca = [&](const std::string&) { return json{{"ftb", aire.ftb}}; };
     // Lo que pasó llega después, en el hilo de la herramienta (como AppRuntime::alResultado).
     mando.transmitir = [&](const std::string&, const std::string&, const std::string&, bool, MandoDeAire::Hecho hecho) {
