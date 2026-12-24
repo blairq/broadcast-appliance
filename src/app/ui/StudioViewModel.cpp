@@ -117,9 +117,9 @@
 #include "ui/RielConfig.hpp"
 #include "ui/RotuladorViewModel.hpp"
 #include "ui/SeccionesConfig.hpp"
+#include "ui/VivosViewModel.hpp"
 #include "ui/SettingsModel.hpp"
 #include "ui/TemaEventoViewModel.hpp"
-#include "ui/VivosViewModel.hpp"
 #include "i18n/I18nTexto.hpp"
 #if BA_CON_TOTEMS
 #include "ui/TotemsViewModel.hpp"

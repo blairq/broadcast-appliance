@@ -175,6 +175,27 @@
      "visible": true,
      "volume": 1.0,
      "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Alerta",
+     "rect": [
+      0.3125,
+      0.05,
+      0.375,
+      0.1389
+     ],
+     "settings": {
+      "grafico": "alerta",
+      "ancho": 720,
+      "alto": 150,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
     }
    ]
   },
@@ -325,6 +346,27 @@
      "visible": true,
      "volume": 1.0,
      "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Alerta",
+     "rect": [
+      0.3125,
+      0.05,
+      0.375,
+      0.1389
+     ],
+     "settings": {
+      "grafico": "alerta",
+      "ancho": 720,
+      "alto": 150,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
     }
    ]
   },
@@ -446,6 +488,27 @@
       "grafico": "auspicia",
       "ancho": 480,
       "alto": 110,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Alerta",
+     "rect": [
+      0.3125,
+      0.05,
+      0.375,
+      0.1389
+     ],
+     "settings": {
+      "grafico": "alerta",
+      "ancho": 720,
+      "alto": 150,
       "alAbrir": false,
       "bucle": false,
       "valores": {}

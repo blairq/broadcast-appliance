@@ -19,6 +19,7 @@
 #include <string>
 #include <vector>
 
+#include "persist/ColaEscritura.hpp"
 #include "control/ControlWeb.hpp"
 #include "mcp/McpCore.hpp"
 #include "modulos/Modulos.hpp"
@@ -398,6 +399,7 @@ int main(int argc, char** argv) {
         // Otro día.
         cw.setPerfil(tel, json::array({"oficio"}), false);
         CHECK(cw.aparatos().back().value("solo", json()).is_object(), "el mismo perfil no le da más");
+        ba::persist::cola().vaciar(); // se guarda en otro hilo
         QFile f(dir.path() + "/Config/control-web.json");
         CHECK(f.open(QIODevice::ReadOnly), "lo guardado");
         json todo = json::parse(f.readAll().toStdString());

@@ -265,6 +265,19 @@
           "comprueba": "With \"Test\" on, each person presses their button: their name appears and it says what it would do, without changing what is seen."
         },
         {
+          "id": "rostros_publico",
+          "nombre": "Protect people who do not want to be seen",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Go live",
+          "que": "Only if the audience will be shown or there are children in the room; if not, skip it. It covers every face in what is streamed, including the speakers: the stage camera has to be left out. It is not foolproof: it misses a face that is far away, side-on or cut by the edge. The safest choice is still not to show the audience from the front.",
+          "toca": "\"Go live\", \"Cover the faces in the stream\". Tell the assistant which camera is not covered.",
+          "resultado": "The audience cannot be recognised in the stream, and the speaker is visible.",
+          "comprueba": "With the audience in the picture, the window says how many faces it covers. The recording is not covered: keep it in mind before publishing a video."
+        },
+        {
           "id": "reloj",
           "nombre": "Put the clock in front of the speaker",
           "quien": [
@@ -331,6 +344,18 @@
           "toca": "\"Arrived\" or, if they are not there, \"Add and let in\". If you marked the wrong person, \"Not yet\". To do it at the door, \"Use a phone at the door\": scan the code and click \"Approve\".",
           "resultado": "You know how many are in the room and who did not come.",
           "comprueba": "The number at the top goes up with each one and says how many places there are."
+        },
+        {
+          "id": "subtitulos_traducidos",
+          "nombre": "Turn on captions for viewers",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Go live",
+          "que": "If some talks are in another language or people watch without sound. Turn them on before the stream starts: YouTube does not pick them up later. Choose the language they are read in, one for everyone. The language each speaker uses comes from their talk, so it has to be filled in. It is an automatic translation: it can get names and numbers wrong, and it does not replace the interpreter.",
+          "toca": "\"Go live\", \"Captions for viewers\", and the language. The first time, \"Download\", with time to spare.",
+          "resultado": "Viewers turn them on with the CC button of their player.",
+          "comprueba": "Someone speaks into the microphone and the window shows the last thing written."
         },
         {
           "id": "transmision_prueba",

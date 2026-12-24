@@ -140,11 +140,7 @@ Bloque {
             text: qsTr("Quitar la letra"); enabled: raiz.vista.visible === true
             onClicked: raiz.hacer("quitarLetra")
         }
-        GlassButton {
-            Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 40; letra: 14; aire: 12
-            text: qsTr("Deshacer"); enabled: !!raiz.oficio && raiz.oficio.puedeDeshacer === true
-            onClicked: raiz.error = raiz.oficio.deshacer() || ""
-        }
+        BotonDeshacer { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 40; letra: 14; aire: 12; letras: 12 }
     }
 
     TextField {

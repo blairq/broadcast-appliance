@@ -265,6 +265,19 @@
           "comprueba": "Con «Probar» puesto, cada uno aprieta su botón: aparece su nombre y dice qué haría, sin cambiar lo que se ve."
         },
         {
+          "id": "rostros_publico",
+          "nombre": "Cuidar a quien no quiere salir",
+          "quien": [
+            "operador",
+            "productor"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Solo si se va a mostrar al público o hay chicos en la sala; si no, saltearlo. Tapa todas las caras en lo que se transmite, también las de quienes hablan: la cámara del escenario hay que dejarla afuera. No es infalible: se le escapa una cara lejana, de costado o cortada por el borde. Lo más seguro sigue siendo no mostrar al público de frente.",
+          "toca": "«Salir en vivo», «Tapar las caras en la transmisión». Al asistente, qué cámara no se tapa.",
+          "resultado": "El público no se reconoce en el vivo, y a quien habla se lo ve.",
+          "comprueba": "Con el público en imagen, en la ventana dice cuántas caras tapa. La grabación queda sin tapar: tenerlo en cuenta antes de publicar un video."
+        },
+        {
           "id": "reloj",
           "nombre": "Poner el reloj frente al orador",
           "quien": [
@@ -331,6 +344,18 @@
           "toca": "«Entró» o, si no está, «Anotar y que pase». Si se marcó a otra persona, «Todavía no». Para hacerlo en la puerta, «Usar un teléfono en la puerta»: se lee el código y se toca «Aprobar».",
           "resultado": "Se sabe cuántos hay en la sala y quién faltó.",
           "comprueba": "Arriba, el número sube con cada uno y dice cuántos lugares hay."
+        },
+        {
+          "id": "subtitulos_traducidos",
+          "nombre": "Prender los subtítulos para quien mira",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Si hay charlas en otro idioma o gente que mira sin sonido. Se prenden antes de empezar la transmisión: YouTube no los toma después. Elegir en qué idioma se leen, uno solo para todos. El idioma en que habla cada orador sale de su ficha, así que tiene que estar cargado. Es una traducción automática: puede errar nombres y números, y no reemplaza al intérprete.",
+          "toca": "«Salir en vivo», «Subtítulos para quien mira», y el idioma. La primera vez, «Bajar», con tiempo.",
+          "resultado": "Quien mira los prende con el botón CC de su reproductor.",
+          "comprueba": "Alguien habla al micrófono y en la ventana aparece lo último que se escribió."
         },
         {
           "id": "transmision_prueba",
