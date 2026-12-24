@@ -112,6 +112,7 @@ json vacio() {
             {"soloVoz", json::array()},
             {"visto", ""},
             {"permiso", false},
+            {"permisoGrabar", false},
             {"videoTapado", false},
             {"carasVistas", false}};
 }
@@ -177,7 +178,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         d["alumnos"] = json::array();
         d["sorteado"] = d["entrada"] = d["visto"] = "";
         // Quién es cada uno y a quién no se muestra son del curso: van con su lista o no van.
-        if (!logico(a, "conLista")) d["alias"] = json::object(), d["soloVoz"] = json::array(), d["permiso"] = false;
+        if (!logico(a, "conLista")) d["alias"] = json::object(), d["soloVoz"] = json::array(), d["permiso"] = false, d["permisoGrabar"] = false;
         return {};
     }
     if (accion == "entrada") { // lo pone la ventana: la página del curso muestra «Entrar a la clase»
@@ -213,6 +214,10 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     }
     if (accion == "permiso") { // las familias autorizaron que la clase salga en vivo
         d["permiso"] = !a.contains("si") || logico(a, "si");
+        return {};
+    }
+    if (accion == "permiso_grabar") { // las familias saben que la clase se graba
+        d["permisoGrabar"] = !a.contains("si") || logico(a, "si");
         return {};
     }
     if (accion == "caras_vistas") { // las caras se tapan de fábrica una sola vez: después vale lo que se eligió
@@ -380,6 +385,7 @@ json vista(const json& d, const Momento& m) {
               {"soloVoz", d["soloVoz"]},
               {"visto", d["visto"]},
               {"permiso", d["permiso"]},
+              {"permisoGrabar", logico(d, "permisoGrabar")},
               {"videoTapado", logico(d, "videoTapado")},
               {"carasVistas", d["carasVistas"]}}}};
 }
@@ -402,6 +408,7 @@ json acciones() {
             {"solo_voz", "alumno, si (true o false): a ese alumno no se lo muestra; al darle la palabra sale solo la voz"},
             {"renombrar_alumno", "de, a: el nombre corregido, también en sus marcas"},
             {"permiso", "si (true o false): las familias autorizaron que la clase salga en vivo; sin eso no se transmite"},
+            {"permiso_grabar", "si (true o false): las familias saben que la clase se graba; sin eso, ni el permiso de transmitir, no se graba"},
             {"visto", "la usa la ventana"},
             {"caras_vistas", "la usa la ventana"},
             {"video_tapado", "la usa la ventana: si la grabación tiene las caras tapadas de punta a punta"},
