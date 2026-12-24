@@ -462,14 +462,41 @@ json* grupoParaPegar(json& d, const json& a) {
     return &nuevoGrupo(d, titulo, txt(a, "clase"));
 }
 
-json pegar(json& d, const json& a, std::string& error) {
-    std::string columnas = txt(a, "columnas");
-    const auto leidos = leer(txt(a, "texto"), &columnas);
+/// Cuántas letras hay que cambiar para pasar de una a otra («Sosa» y «Soza»: 1).
+std::size_t distancia(const Letras& x, const Letras& y) {
+    std::vector<std::size_t> antes(y.size() + 1), ahora(y.size() + 1);
+    for (std::size_t j = 0; j <= y.size(); ++j)
+        antes[j] = j;
+    for (std::size_t i = 1; i <= x.size(); ++i) {
+        ahora[0] = i;
+        for (std::size_t j = 1; j <= y.size(); ++j)
+            ahora[j] = std::min({antes[j] + 1, ahora[j - 1] + 1, antes[j - 1] + (x[i - 1] == y[j - 1] ? 0 : 1)});
+        std::swap(antes, ahora);
+    }
+    return antes[y.size()];
+}
+/// Otra escritura de la misma persona: una o dos letras distintas, según lo largo del nombre.
+bool parecidos(const std::string& a, const std::string& b) {
+    const Letras x = aLetras(clave(a)), y = aLetras(clave(b));
+    const std::size_t n = std::min(x.size(), y.size());
+    if (n < 5 || x == y) return false;
+    return distancia(x, y) <= (n <= 9 ? 1u : 2u);
+}
+
+/// Pone la lista al día. `bloqueo`: lo que hay que resolver antes de usarla (con «comparar» se muestra, con «pegar»
+/// no deja seguir); `error`: no hay nada que mostrar.
+json pegar(json& d, const json& a, std::string& error, std::string& bloqueo) {
+    using ba::i18n::llenar;
+    Lectura lec;
+    lec.como = txt(a, "columnas");
+    lec.imagen = txt(a, "columnaImagen");
+    lec.nombre = txt(a, "columnaNombre");
+    const auto leidos = leer(txt(a, "texto"), lec);
     json cambios = {{"nuevos", json::array()},
                     {"faltan", json::array()},
                     {"cambian", json::array()},
                     {"muestra", json::array()},
-                    {"columnas", columnas},
+                    {"columnas", lec.como},
                     {"total", leidos.size()}};
     for (std::size_t i = 0; i < leidos.size() && i < 3; ++i)
         cambios["muestra"].push_back({{"nombre", leidos[i].nombre},
@@ -478,10 +505,39 @@ json pegar(json& d, const json& a, std::string& error) {
                                       {"pronunciacion", leidos[i].pronunciacion},
                                       {"frase", leidos[i].frase},
                                       {"imagen", leidos[i].imagen}});
+    // El permiso de todos, contado: la muestra son tres y el que importa puede estar en el renglón cuarenta.
+    {
+        int si_ = 0, no = 0, sinDato = 0;
+        for (const Leido& l : leidos)
+            (l.imagen == "si" ? si_ : l.imagen == "no" ? no : sinDato)++;
+        json dudas = json::array();
+        for (const std::string& x : lec.dudas)
+            if (dudas.size() < 8 && std::find(dudas.begin(), dudas.end(), json(x)) == dudas.end()) dudas.push_back(x);
+        cambios["imagen"] = {{"si", si_},
+                             {"no", no},
+                             {"sinDato", sinDato},
+                             {"columna", lec.imagenUsada},
+                             {"columnas", lec.imagenes},
+                             {"dudas", dudas},
+                             {"cuantasDudas", lec.dudas.size()}};
+    }
+    if (lec.sinNombre) {
+        cambios["sinNombre"] = true;
+        cambios["titulos"] = lec.titulos;
+        bloqueo = traducir("oficio", "La planilla trae títulos, pero ninguno dice cuál es el nombre. Elegí la columna que lo trae.");
+        return cambios;
+    }
     if (leidos.empty()) {
         error =
             traducir("oficio", "No encontré nombres. Pegá uno por renglón, o las columnas de la planilla.");
         return cambios;
+    }
+    if (lec.imagenes.size() > 1 && lec.imagenUsada.empty()) {
+        cambios["elegirImagen"] = lec.imagenes;
+        std::string cuales;
+        for (const std::string& t : lec.imagenes)
+            cuales += (cuales.empty() ? "«" : ", «") + t + "»";
+        bloqueo = llenar(traducir("oficio", "Más de una columna puede ser el permiso de imagen: %1. Elegí cuál es."), {cuales});
     }
     // Cada lista con su grupo, en el orden en que aparecen.
     std::vector<std::pair<std::string, std::vector<Leido>>> listas; // id del grupo → sus nombres
@@ -506,37 +562,129 @@ json pegar(json& d, const json& a, std::string& error) {
                 habia.push_back({id, p});
             ps = json::array();
         }
-    const auto tomar = [&](const std::string& id, const auto& coincide) {
-        auto it = std::find_if(habia.begin(), habia.end(),
-                               [&](const Habia& h) { return h.grupo == id && coincide(h.persona); });
-        if (it == habia.end())
-            it =
-                std::find_if(habia.begin(), habia.end(), [&](const Habia& h) { return coincide(h.persona); });
-        json p;
-        if (it != habia.end()) {
-            p = it->persona;
-            habia.erase(it);
-        }
-        return p;
-    };
-    // Primero los que están escritos igual, para que nadie se quede con lo de un tocayo.
+    // Quién es quién. Nunca por el orden: dos tocayas que cambian de lugar no se cambian el permiso.
     std::map<const Leido*, json> estaban;
+    std::map<const Leido*, std::string> grupoDeLeido;
+    std::vector<const Leido*> todos;
     for (const auto& [id, ls] : listas)
         for (const Leido& l : ls)
-            estaban[&l] = tomar(id, [&](const json& p) { return txt(p, "nombre") == l.nombre; });
+            todos.push_back(&l), grupoDeLeido[&l] = id;
+    const auto libre = [&](const Leido* l) { return !estaban.count(l); };
+    const auto tomar = [&](const Leido* l, std::size_t i) {
+        estaban[l] = habia[i].persona;
+        habia.erase(habia.begin() + static_cast<std::ptrdiff_t>(i));
+    };
+    // Lo de una persona que importa si se cruza con otra.
+    const auto suyo = [](const json& p) {
+        json x = json::object();
+        for (const char* k : {"imagen", "nota", "pronunciacion", "frase", "foto", "mencion", "estado", "documento"})
+            x[k] = txt(p, k);
+        return x;
+    };
+    json tocayos = json::array();
+    // Empareja por una clave: los que la comparten en el mismo grupo (o, si no hay, en otro: cambió de curso).
+    const auto emparejar = [&](const auto& claveDe, const auto& claveDePersona) {
+        std::vector<const Leido*> pendientes;
+        for (const Leido* l : todos)
+            if (libre(l) && !claveDe(*l).empty()) pendientes.push_back(l);
+        std::set<const Leido*> hechos;
+        for (const Leido* l : pendientes) {
+            if (hechos.count(l)) continue;
+            const std::string k = claveDe(*l), g = grupoDeLeido[l];
+            std::vector<const Leido*> iguales;
+            for (const Leido* x : pendientes)
+                if (!hechos.count(x) && grupoDeLeido[x] == g && claveDe(*x) == k) iguales.push_back(x);
+            for (const Leido* x : iguales)
+                hechos.insert(x);
+            std::vector<std::size_t> cand;
+            for (std::size_t i = 0; i < habia.size(); ++i)
+                if (habia[i].grupo == g && claveDePersona(habia[i].persona) == k) cand.push_back(i);
+            if (cand.empty())
+                for (std::size_t i = 0; i < habia.size(); ++i)
+                    if (claveDePersona(habia[i].persona) == k) cand.push_back(i);
+            if (cand.empty()) continue;
+            if (cand.size() == 1 && iguales.size() == 1) {
+                tomar(iguales[0], cand[0]);
+                continue;
+            }
+            // Tocayos: la mención los distingue.
+            std::vector<const Leido*> quedan;
+            for (const Leido* x : iguales) {
+                std::size_t justo = std::string::npos, n = 0;
+                for (const std::size_t i : cand)
+                    if (!x->mencion.empty() && clave(txt(habia[i].persona, "mencion")) == clave(x->mencion)) justo = i, ++n;
+                if (n == 1) {
+                    tomar(x, justo);
+                    for (std::size_t& i : cand)
+                        if (i > justo) --i;
+                    cand.erase(std::find(cand.begin(), cand.end(), justo));
+                } else {
+                    quedan.push_back(x);
+                }
+            }
+            if (quedan.empty() || cand.empty()) continue;
+            // Si no hay nada suyo que los distinga, da lo mismo cuál es cuál.
+            const bool igual = std::all_of(cand.begin(), cand.end(), [&](std::size_t i) { return suyo(habia[i].persona) == suyo(habia[cand[0]].persona); });
+            if (igual && cand.size() >= quedan.size()) {
+                for (std::size_t n = 0; n < quedan.size() && !cand.empty(); ++n) {
+                    tomar(quedan[n], cand[0]);
+                    cand.erase(cand.begin());
+                    for (std::size_t& i : cand)
+                        --i;
+                }
+                continue;
+            }
+            tocayos.push_back(quedan[0]->nombre);
+            for (const Leido* x : quedan)
+                estaban[x] = nullptr; // no se adivina: ni el de uno ni el de otro
+        }
+    };
+    // Primero el documento, si la planilla lo trae; después lo escrito igual; después las mismas palabras en otro orden.
+    const auto documento = [](const std::string& x) { return x.empty() ? std::string() : "#" + clave(x); };
+    emparejar([&](const Leido& l) { return documento(l.documento); }, [&](const json& p) { return documento(txt(p, "documento")); });
+    emparejar([](const Leido& l) { return l.nombre; }, [](const json& p) { return txt(p, "nombre"); });
+    emparejar([](const Leido& l) { return claveSinOrden(l.nombre); }, [](const json& p) { return claveSinOrden(txt(p, "nombre")); });
+    // Lo que quedó sin pareja: otra escritura de alguien del mismo grupo («Sosa» y «Soza») es la misma persona,
+    // salvo que quien mira diga que no.
+    std::set<std::string> distintos;
+    if (a.contains("distintos") && a["distintos"].is_array())
+        for (const json& x : a["distintos"])
+            if (x.is_string()) distintos.insert(x.get<std::string>());
+    std::map<const Leido*, std::size_t> deOtraForma;
+    for (bool cambio = true; cambio;) {
+        cambio = false;
+        for (const Leido* l : todos) {
+            if (!libre(l)) continue;
+            std::vector<std::size_t> cand;
+            for (std::size_t i = 0; i < habia.size(); ++i)
+                if (habia[i].grupo == grupoDeLeido[l] && !distintos.count(txt(habia[i].persona, "id")) &&
+                    parecidos(l->nombre, txt(habia[i].persona, "nombre")))
+                    cand.push_back(i);
+            if (cand.size() != 1) continue;
+            // Y del otro lado, nadie más que se le parezca.
+            const std::string viejo = txt(habia[cand[0]].persona, "nombre");
+            const auto otros = std::count_if(todos.begin(), todos.end(), [&](const Leido* x) {
+                return libre(x) && grupoDeLeido[x] == grupoDeLeido[l] && parecidos(x->nombre, viejo);
+            });
+            if (otros != 1) continue;
+            tomar(l, cand[0]);
+            deOtraForma[l] = 1;
+            cambio = true;
+        }
+    }
     for (const auto& [id, ls] : listas)
         for (const Leido& l : ls) {
-            json p = estaban[&l];
-            if (p.is_null()) {
-                const std::string k = claveSinOrden(l.nombre);
-                p = tomar(id, [&](const json& x) { return claveSinOrden(txt(x, "nombre")) == k; });
-            }
+            json p = estaban.count(&l) ? estaban[&l] : json(nullptr);
             if (p.is_null()) {
                 p = persona(d, l);
                 cambios["nuevos"].push_back(l.nombre);
             } else if (txt(p, "nombre") != l.nombre) {
-                cambios["cambian"].push_back(
-                    {{"de", txt(p, "nombre")}, {"a", l.nombre}, {"revisado", si(p, "revisado")}});
+                cambios["cambian"].push_back({{"de", txt(p, "nombre")},
+                                              {"a", l.nombre},
+                                              {"revisado", si(p, "revisado")},
+                                              {"id", p["id"]},
+                                              {"parecido", deOtraForma.count(&l) > 0},
+                                              {"imagen", txt(p, "imagen")}});
                 p["nombre"] = l.nombre;
                 p["revisado"] = false; // otra escritura: hay que volver a leerla
             }
@@ -545,14 +693,34 @@ json pegar(json& d, const json& a, std::string& error) {
             if (!l.pronunciacion.empty()) p["pronunciacion"] = l.pronunciacion;
             if (!l.frase.empty()) p["frase"] = l.frase;
             if (!l.imagen.empty()) p["imagen"] = l.imagen;
+            if (!l.documento.empty()) p["documento"] = l.documento;
             (*grupoDe(d, id))["personas"].push_back(p);
         }
+    json salenSinPermiso = json::array();
     for (const Habia& h : habia) {
         // A quien ya se nombró no lo borra una planilla: su minuto está en el video.
-        if (txt(h.persona, "estado") == "llamado")
+        if (txt(h.persona, "estado") == "llamado") {
             (*grupoDe(d, h.grupo))["personas"].push_back(h.persona);
-        else
-            cambios["faltan"].push_back(txt(h.persona, "nombre"));
+            continue;
+        }
+        cambios["faltan"].push_back(txt(h.persona, "nombre"));
+        if (txt(h.persona, "imagen") == "no") salenSinPermiso.push_back(txt(h.persona, "nombre"));
+    }
+    cambios["salenSinPermiso"] = salenSinPermiso;
+    cambios["tocayos"] = tocayos;
+    if (!tocayos.empty() && bloqueo.empty())
+        bloqueo = llenar(traducir("oficio", "Hay dos «%1» en el mismo grupo y la lista nueva no dice cuál es cuál, y no tienen "
+                                            "lo mismo anotado (permiso, nota, pronunciación). Sumá una columna con la mención o el "
+                                            "documento, o cambialos a mano en la lista."),
+                         {tocayos[0].get<std::string>()});
+    if (!salenSinPermiso.empty() && !si(a, "aunqueSalgan") && bloqueo.empty()) {
+        std::string quienes;
+        for (const json& n : salenSinPermiso)
+            quienes += (quienes.empty() ? "" : ", ") + n.get<std::string>();
+        bloqueo = llenar(traducir("oficio", "Sin permiso de imagen y no está en la lista nueva: %1. Si es la misma persona escrita "
+                                            "de otra forma, corregí el nombre antes de pegar; si ya no va, confirmalo."),
+                         {quienes});
+        cambios["confirmarSalen"] = true;
     }
     return cambios;
 }
@@ -751,7 +919,9 @@ std::vector<Aviso> avisosDe(const std::string& nombre) {
 
 namespace {
 
-/// Qué trae una columna, por su título. "" = ninguno conocido.
+/// Qué trae una columna, por su título. "" = ninguno conocido. «completo?»: un título que habla del alumno sin decir
+/// cómo («Alumno/a», «Apellido y Nombre del alumno»): vale si no hay otro mejor. «imagen-»: el permiso dicho al revés
+/// («No autoriza imagen», «Sin permiso de imagen»): una cruz ahí es un no.
 std::string columnaDe(const std::string& titulo) {
     const std::string k = clave(titulo);
     const auto es = [&](std::initializer_list<const char*> v) {
@@ -760,28 +930,112 @@ std::string columnaDe(const std::string& titulo) {
     const auto tiene = [&](std::initializer_list<const char*> v) {
         return std::any_of(v.begin(), v.end(), [&](const char* x) { return k.find(x) != std::string::npos; });
     };
+    if (k.empty()) return {};
     if (es({"apellido", "apellidos", "surname", "last name", "family name"})) return "apellido";
     if (es({"nombre", "nombres", "name", "first name", "given name"})) return "nombre";
-    if (es({"apellido y nombre", "apellidos y nombres", "nombre y apellido", "nombre completo", "full name",
-            "alumno", "egresado", "student", "graduate"}))
+    if (es({"apellido y nombre", "apellidos y nombres", "nombre y apellido", "nombres y apellidos", "nombre completo",
+            "full name", "alumno", "alumna", "alumno a", "egresado", "egresada", "egresado a", "estudiante", "student",
+            "graduate"}))
         return "completo";
     if (es({"mencion", "distincion", "cargo", "honors", "honours", "award", "title", "role"})) return "mencion";
-    if (es({"pronunciacion", "se dice", "como se dice", "pronunciation"})) return "pronunciacion";
+    if (es({"pronunciacion", "se dice", "como se dice", "pronunciation", "how to say it"})) return "pronunciacion";
     if (es({"frase", "dedicatoria", "mensaje", "agradecimiento", "quote", "message", "dedication"})) return "frase";
     if (es({"curso", "division", "grupo", "carrera", "seccion", "group", "class", "course", "program"}))
         return "grupo";
-    if (k.size() < 60 && tiene({"imagen", "autoriza", "consent", "image permission", "photo", "media release"}))
-        return "imagen";
+    if (es({"dni", "documento", "legajo", "matricula", "cuil", "cuit", "id", "student id", "id number"}) ||
+        tiene({"documento", "dni ", "legajo"}))
+        return "documento";
+    // El permiso de imagen: tiene que hablar de imagen. «Autoriza a retirarse solo» no es esto.
+    const bool habla =
+        tiene({"imagen", "image", "filma", "filmac", "video", "media release"}) ||
+        (tiene({"foto", "photo"}) && tiene({"autoriz", "permis", "consent", "publica", "uso", "allow"})) ||
+        es({"autoriza", "autorizacion", "autorizo", "permiso", "consentimiento", "consent", "permission"});
+    if (k.size() < 60 && habla) {
+        const bool alReves = k.rfind("no ", 0) == 0 ||
+                             tiene({"no autoriz", "sin permiso", "sin autoriz", "no permite", "no consient", "no consent",
+                                    "niega", "deneg", "rechaz", "no se puede", "do not", "dont", "opt out", "no publicar",
+                                    "no filmar", "no fotograf", "sin imagen", "not allowed", "no image", "no photo"});
+        return alReves ? "imagen-" : "imagen";
+    }
+    if (tiene({"nombre", "alumn", "estudiante", "egresad", "name", "student", "graduate"})) return "completo?";
     return {};
 }
-/// «Sí», «no autoriza», «x»… → si | no | "" (no dice).
-std::string siONo(const std::string& celda) {
+/// «Sí», «no autoriza», «x»… → si | no | "" (no dice). `alReves`: la columna dice «No autoriza»: marcarla es un no.
+/// `entendida` queda en false si la celda dice algo y no se sabe qué: se lista para que alguien la lea.
+std::string siONo(const std::string& celda, bool alReves = false, bool* entendida = nullptr) {
+    if (entendida) *entendida = true;
+    const auto con = [&](std::initializer_list<const char*> v) {
+        return std::any_of(v.begin(), v.end(), [&](const char* x) { return celda.find(x) != std::string::npos; });
+    };
     const std::string k = clave(celda);
-    if (k.empty()) return {};
-    if (k == "n" || k == "0" || k == "false" || k == "falso" || k.rfind("no", 0) == 0) return "no";
-    for (const char* x : {"si", "s", "yes", "y", "x", "1", "true", "ok", "verdadero", "autoriza", "autorizado"})
-        if (k == x || k.rfind(std::string(x) + " ", 0) == 0) return "si";
+    const auto tiene = [&](std::initializer_list<const char*> v) {
+        return std::any_of(v.begin(), v.end(), [&](const char* x) { return (" " + k + " ").find(x) != std::string::npos; });
+    };
+    const auto empieza = [&](std::initializer_list<const char*> v) {
+        return std::any_of(v.begin(), v.end(), [&](const char* x) { return k == x || k.rfind(std::string(x) + " ", 0) == 0; });
+    };
+    bool no = con({"\xE2\x9C\x97", "\xE2\x9C\x98", "\xC3\x97", "\xE2\x9D\x8C"}); // ✗ ✘ × ❌
+    bool si_ = con({"\xE2\x9C\x93", "\xE2\x9C\x94", "\xE2\x98\x91", "\xE2\x9C\x85"}); // ✓ ✔ ☑ ✅
+    if (k.empty() && !no && !si_) {
+        if (!prolijo(celda).empty() && entendida) *entendida = false; // un signo solo, como «?» o «-»
+        return {};
+    }
+    no = no || k == "n" || k == "0" || k == "false" || k == "falso" || k.rfind("no", 0) == 0 ||
+         tiene({"rechaz", "deneg", "negativ", "niega", "sin permiso", "sin autoriz", " not ", "declin", "refus", "denied"});
+    si_ = si_ || empieza({"si", "s", "yes", "y", "x", "1", "true", "ok", "verdadero", "autoriza", "autorizado", "autorizada",
+                          "autorizo", "acepta", "aceptado", "aceptada", "firmado", "firmada", "firmo", "allowed", "granted"});
+    // «Sí, pero no de cerca»: lo que pone una condición se cuida como un no.
+    if (si_ && !no && tiene({" pero ", " excepto ", " salvo ", " solo ", " except ", " but ", " only "})) no = true;
+    if (si_ && no) si_ = false;
+    if (!si_ && !no) {
+        if (entendida) *entendida = false;
+        return {};
+    }
+    if (!alReves) return si_ ? "si" : "no";
+    // Al revés, una marca es un no; un «no» en «No autoriza» es una doble negación: que lo lea una persona.
+    if (si_) return "no";
+    if (entendida) *entendida = false;
     return {};
+}
+
+/// Los renglones de lo pegado. Una celda entre comillas puede tener renglones adentro (una frase de dos líneas en
+/// Excel): queda entera, en el renglón de su persona.
+std::vector<std::string> renglonesDe(const std::string& texto) {
+    const auto simples = [&] {
+        std::vector<std::string> out;
+        std::istringstream in(texto);
+        for (std::string r; std::getline(in, r);)
+            out.push_back(r);
+        return out;
+    };
+    std::vector<std::string> out;
+    std::string r;
+    bool comillas = false, inicio = true;
+    for (std::size_t i = 0; i < texto.size(); ++i) {
+        const char c = texto[i];
+        if (comillas) {
+            if (c == '"' && i + 1 < texto.size() && texto[i + 1] == '"') r += "\"\"", ++i;
+            else if (c == '"') comillas = false, r += c;
+            else r += c;
+            continue;
+        }
+        if (c == '"' && inicio) {
+            comillas = true;
+            inicio = false;
+            r += c;
+        } else if (c == '\n') {
+            if (!r.empty() && r.back() == '\r') r.pop_back();
+            out.push_back(r);
+            r.clear();
+            inicio = true;
+        } else {
+            r += c;
+            inicio = c == '\t' || c == ';' || c == ',';
+        }
+    }
+    if (comillas) return simples(); // unas comillas que no cierran: eran parte de un nombre
+    if (!r.empty()) out.push_back(r);
+    return out;
 }
 
 std::vector<std::string> partir(const std::string& renglon, char sep) {
@@ -789,8 +1043,11 @@ std::vector<std::string> partir(const std::string& renglon, char sep) {
     std::vector<std::string> cs;
     std::string c;
     bool comillas = false;
-    for (const char x : renglon) {
-        if (x == '"')
+    for (std::size_t i = 0; i < renglon.size(); ++i) {
+        const char x = renglon[i];
+        if (x == '"' && comillas && i + 1 < renglon.size() && renglon[i + 1] == '"')
+            c += '"', ++i;
+        else if (x == '"')
             comillas = !comillas;
         else if (x == sep && !comillas) {
             cs.push_back(prolijo(c));
@@ -874,13 +1131,18 @@ std::vector<std::string> adivinar(const std::vector<std::vector<std::string>>& f
 } // namespace
 
 std::vector<Leido> leer(const std::string& texto, std::string* como) {
+    Lectura l;
+    if (como) l.como = *como;
+    auto out = leer(texto, l);
+    if (como) *como = l.como;
+    return out;
+}
+
+std::vector<Leido> leer(const std::string& texto, Lectura& lec) {
     std::vector<Leido> out;
     std::vector<std::string> renglones;
-    {
-        std::istringstream in(texto);
-        for (std::string r; std::getline(in, r);)
-            if (!prolijo(r).empty()) renglones.push_back(r);
-    }
+    for (const std::string& r : renglonesDe(texto))
+        if (!prolijo(r).empty()) renglones.push_back(r);
     // Las comas separan columnas solo si hay dos o más en cada renglón, o si el primero son títulos:
     // «Pérez, Ana» es un nombre.
     const auto comas = [](const std::string& r) { return std::count(r.begin(), r.end(), ','); };
@@ -900,7 +1162,7 @@ std::vector<Leido> leer(const std::string& texto, std::string* como) {
     };
 
     std::vector<std::string> columnas; // qué es cada una
-    std::string supuesto = como ? *como : std::string();
+    std::string supuesto = lec.como;
     bool conTitulos = false;
     {
         std::vector<std::vector<std::string>> filas;
@@ -912,7 +1174,47 @@ std::vector<Leido> leer(const std::string& texto, std::string* como) {
             conTitulos = std::any_of(columnas.begin(), columnas.end(), [](const auto& c) { return !c.empty(); });
             if (!conTitulos) columnas = adivinar(filas, supuesto);
         }
-        if (como) *como = conTitulos || filas.empty() ? std::string() : supuesto;
+        lec.como = conTitulos || filas.empty() ? std::string() : supuesto;
+        if (conTitulos) {
+            lec.titulos = filas[0];
+            const auto esNombre = [](const std::string& q) {
+                return q == "apellido" || q == "nombre" || q == "completo";
+            };
+            // Quien mira dijo cuál trae el nombre: esa, y ninguna otra.
+            const std::string elegida = clave(lec.nombre);
+            if (!elegida.empty())
+                for (std::size_t i = 0; i < columnas.size(); ++i)
+                    if (clave(filas[0][i]) == elegida) {
+                        for (std::string& q : columnas)
+                            if (esNombre(q) || q == "completo?") q.clear();
+                        columnas[i] = "completo";
+                        break;
+                    }
+            // «Alumno/a» vale solo si no hay una columna que diga claramente el nombre.
+            const bool hayNombre = std::any_of(columnas.begin(), columnas.end(), esNombre);
+            for (std::string& q : columnas)
+                if (q == "completo?") q = hayNombre ? "" : "completo";
+            // De cada cosa, la primera columna: «Nombre del alumno» y «Nombre del padre» no se pisan.
+            std::set<std::string> vistas;
+            for (std::string& q : columnas) {
+                if (q.empty() || q.rfind("imagen", 0) == 0) continue;
+                if (!vistas.insert(q).second) q.clear();
+            }
+            lec.sinNombre = !std::any_of(columnas.begin(), columnas.end(), esNombre);
+            // El permiso: si hay dos columnas que pueden serlo, no se adivina cuál.
+            std::vector<std::size_t> permisos;
+            for (std::size_t i = 0; i < columnas.size(); ++i)
+                if (columnas[i].rfind("imagen", 0) == 0) permisos.push_back(i), lec.imagenes.push_back(filas[0][i]);
+            std::size_t vale = permisos.size() == 1 ? permisos[0] : std::string::npos;
+            for (const std::size_t i : permisos)
+                if (permisos.size() > 1 && !lec.imagen.empty() && clave(filas[0][i]) == clave(lec.imagen)) vale = i;
+            for (const std::size_t i : permisos)
+                if (i != vale) columnas[i].clear();
+            if (vale != std::string::npos) lec.imagenUsada = filas[0][vale];
+        } else {
+            for (std::size_t i = 0; i < columnas.size(); ++i)
+                if (columnas[i] == "imagen") lec.imagenUsada = "#" + std::to_string(i + 1);
+        }
     }
 
     std::string grupo;
@@ -942,8 +1244,12 @@ std::vector<Leido> leer(const std::string& texto, std::string* como) {
                     l.pronunciacion = cs[i];
                 else if (q == "frase")
                     l.frase = cs[i];
-                else if (q == "imagen")
-                    l.imagen = siONo(cs[i]);
+                else if (q == "imagen" || q == "imagen-") {
+                    bool entendida = true;
+                    l.imagen = siONo(cs[i], q == "imagen-", &entendida);
+                    if (!entendida) lec.dudas.push_back(cs[i]);
+                } else if (q == "documento")
+                    l.documento = cs[i];
                 else if (q == "grupo" && !cs[i].empty())
                     l.grupo = cs[i];
             }
@@ -973,8 +1279,10 @@ std::vector<Leido> leer(const std::string& texto, std::string* como) {
             // «6.º A:» o «# 6.º A» solo en su renglón es el título de un grupo.
             const std::string entero = prolijo(completo);
             if (!sep && (entero.back() == ':' || entero[0] == '#')) {
-                std::string t = entero[0] == '#' ? entero.substr(entero.find_first_not_of('#'))
-                                                 : entero.substr(0, entero.size() - 1);
+                // «#» o «##» solos no dicen ningún grupo: el renglón no cuenta.
+                const std::size_t desde = entero[0] == '#' ? entero.find_first_not_of('#') : 0;
+                if (desde == std::string::npos) continue;
+                std::string t = entero[0] == '#' ? entero.substr(desde) : entero.substr(0, entero.size() - 1);
                 grupo = prolijo(t);
                 continue;
             }
@@ -1361,9 +1669,12 @@ std::string hacer(json& d, const std::string& accion, const json& a, const Momen
 
     if (accion == "pegar" || accion == "comparar") {
         json otra = d;
-        std::string error;
-        const json cambios = pegar(otra, a, error);
+        std::string error, bloqueo;
+        json cambios = pegar(otra, a, error, bloqueo);
         if (!error.empty()) return error;
+        // Lo que falta resolver se muestra al comparar; pegar no sigue hasta que se resuelva.
+        if (!bloqueo.empty() && accion == "pegar") return bloqueo;
+        cambios["bloqueo"] = bloqueo;
         if (accion == "pegar") d = std::move(otra);
         d["cambios"] = cambios;
         if (!buscar(d, txt(d, "actual"))) d["actual"] = "";
