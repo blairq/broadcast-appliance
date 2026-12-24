@@ -2118,7 +2118,7 @@ endif()
     # qrcodegen: el de ba_core (src/core/CMakeLists.txt), no una copia compilada acá.
     add_executable(test_sesion_remota tests/test_sesion_remota.cpp)
     target_include_directories(test_sesion_remota PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")
-    target_link_libraries(test_sesion_remota PRIVATE ba_app_ui ba_app_asamblea ba_core Qt6::Core)
+    target_link_libraries(test_sesion_remota PRIVATE ba_app_ui ba_app_asamblea ba_app_evento ba_core Qt6::Core)
     set_target_properties(test_sesion_remota PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_sesion_remota COMMAND test_sesion_remota)
     # La prueba de asamblea: no toca un padrón real, los de prueba marcados, su acceso al
