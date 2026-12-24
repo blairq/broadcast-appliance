@@ -301,6 +301,7 @@ void OficioViewModel::aplicarRotulos() {
             json ahora = ocultar ? json(vaciar ? "vacio" : "oculto") : r.value("valores", json::object());
             const auto it = puestos_.find(id);
             // «deEjemplo»: solo en lugar de un «‹…›» de la plantilla (o de lo que ya puso acá); lo que escribió la persona queda.
+            const bool soloEjemplo = !ocultar && ahora.empty() && r.contains("deEjemplo");
             if (!ocultar && r.contains("deEjemplo")) {
                 const QVariantMap vistos = f.value("valores").toMap();
                 for (const auto& [clave, valor] : r["deEjemplo"].items()) {
@@ -333,7 +334,8 @@ void OficioViewModel::aplicarRotulos() {
             p_.rotulador->delOficio(id, grafico, valores);
             for (auto v = valores.cbegin(); v != valores.cend(); ++v)
                 p_.rotulador->setValor(id, v.key(), v.value().toString());
-            p_.rotulador->disparar(id, false);
+            // Sacar un texto de ejemplo no pone al aire un gráfico que estaba guardado.
+            if (!soloEjemplo || f.value("reproduciendo").toBool()) p_.rotulador->disparar(id, false);
         }
         if (!esta && !ocultar && oficio::logico(r, "avisar"))
             aviso = tr("La escena que se ve no tiene el gráfico «%1»: sumalo en «Escenas» o pedíselo al "
