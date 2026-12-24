@@ -47,6 +47,14 @@ std::string mmss(std::int64_t seg) {
     return b;
 }
 
+/// Lo que va en una celda de una tabla del acta: sin «|» ni saltos, que la partirían.
+std::string celda(std::string t) {
+    for (auto p = t.find('|'); p != std::string::npos; p = t.find('|', p + 2)) t.replace(p, 1, "\\|");
+    for (char& c : t)
+        if (c == '\n' || c == '\r') c = ' ';
+    return t;
+}
+
 const std::set<std::string> kEstados{"pendiente", "en_tratamiento", "tratado", "votado", "comision", "retirado"};
 constexpr const char* kDatos[] = {"titulo", "expediente", "autor", "comision", "mayoria", "resumen"};
 } // namespace
@@ -573,6 +581,11 @@ std::string OrdenDelDia::anexoActa(const json& remotos) const {
         t += "## " + traducirEvento("asamblea", "Orden del día") + "\n\n| " + traducirEvento("asamblea", "N.º") + " | " +
              traducirEvento("asamblea", "Punto") + " | " + traducirEvento("asamblea", "Tratamiento") + " | " +
              traducirEvento("asamblea", "Resultado") + " |\n|---|---|---|---|\n";
+        // Si lo tratado ocupa más de un día, cada hora lleva su fecha.
+        std::set<std::int64_t> dias;
+        for (const auto& x : puntos_)
+            if (const std::int64_t i = x.value("inicio_ms", 0LL); i > 0) dias.insert(QDateTime::fromMSecsSinceEpoch(i).date().toJulianDay());
+        const bool variosDias = dias.size() > 1;
         for (const auto& x : puntos_) {
             const json p = vistaPublica(x);
             if (p.value("oculto", false)) {
@@ -590,7 +603,8 @@ std::string OrdenDelDia::anexoActa(const json& remotos) const {
                     if (primera == 0) primera = v.value("desde", 0LL);
                     total += (hasta > 0 ? hasta : ahoraMs()) - v.value("desde", 0LL);
                 }
-                if (primera > 0) dur = QDateTime::fromMSecsSinceEpoch(primera).toString("HH:mm").toStdString() + " (" + mmss(total / 1000) + ")";
+                if (primera > 0)
+                    dur = QDateTime::fromMSecsSinceEpoch(primera).toString(variosDias ? "dd/MM HH:mm" : "HH:mm").toStdString() + " (" + mmss(total / 1000) + ")";
             }
             // El estado se guarda como clave; al acta va su etiqueta.
             std::string est = p.value("estado", std::string());
@@ -610,8 +624,8 @@ std::string OrdenDelDia::anexoActa(const json& remotos) const {
             // El número de expediente, con su tema: en columna aparte partía los encabezados en el PDF.
             const std::string exp = p.value("expediente", std::string());
             t += "| " + std::to_string(p.value("n", 0)) + " | " +
-                 (exp.empty() ? "" : ba::i18n::llenar(traducirEvento("asamblea", "Expte. %1"), {exp}) + ": ") + p.value("titulo", std::string()) +
-                 " | " + est + (dur.empty() ? "" : ", " + dur) + " | " + res + " |\n";
+                 celda((exp.empty() ? "" : ba::i18n::llenar(traducirEvento("asamblea", "Expte. %1"), {exp}) + ": ") + p.value("titulo", std::string())) +
+                 " | " + est + (dur.empty() ? "" : ", " + dur) + " | " + celda(res) + " |\n";
         }
         t += "\n";
     }
@@ -626,7 +640,7 @@ std::string OrdenDelDia::anexoActa(const json& remotos) const {
             for (const auto& [k, v] : porPunto.items())
                 //: el tiempo que habló en un punto del orden del día: «P2 3:15» (P de punto)
                 pp += (pp.empty() ? "" : ", ") + ba::i18n::llenar(traducirEvento("asamblea", "P%1 %2"), {k, mmss(v.get<std::int64_t>())});
-            t += "| " + o.value("nombre", std::string()) + " | " + o.value("banca", std::string()) + " | " +
+            t += "| " + celda(o.value("nombre", std::string())) + " | " + celda(o.value("banca", std::string())) + " | " +
                  mmss(o.value("segundos", 0LL)) + " | " + pp + " |\n";
         }
         t += "\n";

@@ -208,6 +208,11 @@ class AsambleaViewModel : public QObject {
     /// otras, o lo retira. "" o por qué no.
     std::string publicarDecisiones(bool si);
     Q_INVOKABLE bool publicarDecisionesUi(bool si);
+    /// Las sesiones que se guardaron al preparar otra: [{abrio, fecha, nombre, conActa}], la más nueva primero.
+    Q_INVOKABLE QVariantList sesionesGuardadas() const;
+    /// Escribe en la carpeta del evento el acta de la sesión guardada que abrió a `abrio` (con su huella),
+    /// como estaba al preparar la siguiente. Devuelve el archivo, o "" (y avisa por qué no).
+    Q_INVOKABLE QString rehacerActa(qint64 abrio);
     /// Deja en la página del evento abierto lo decidido en las sesiones anteriores (decisiones.json).
     void escribirDecisiones();
     /// El acta de la sesión (Markdown): asistencia, desarrollo, puntos, votaciones y uso de la palabra.

@@ -260,6 +260,37 @@ int main(int argc, char** argv) {
         s2.refrescar();
         CHECK(q2.anexoActa().find("Presentes al levantar la sesión: 8 (hay quórum)") != std::string::npos, "los remotos que cierran después no cambian el acta");
 
+        // Los menores: reservar con una votación en curso tapa igual; el «|» no rompe la tabla; la medianoche lleva fecha.
+        s2.reabrir();
+        s2.votacionAbrir({{"asunto", "Sumario"}, {"metodo", "mano"}});
+        CHECK(s2.reservar().empty() && s2.reservada(), "con una votación en curso se pasa a reservada igual: primero se tapa");
+        s2.contar({{"afirmativos", 5}});
+        CHECK(s2.proclamar().empty() && q2.oficiales().back()["reservada"] == true, "y su resultado es reservado");
+        s2.reanudar();
+        s2.nota({{"texto", "Uno | otro\nrenglón"}});
+        CHECK(s2.anexoActa().find("Uno \\| otro renglón") != std::string::npos, "un «|» o un salto en la nota no parten la tabla del acta");
+        reloj += 24LL * 3600 * 1000;
+        s2.nota({{"texto", "Al otro día"}});
+        CHECK(s2.anexoActa().find("/") != std::string::npos, "pasada la medianoche, cada hora lleva su fecha");
+        // Una conexión que va y viene justo en el número del quórum no llena el acta.
+        const auto renglones = [&] { return s2.estado()["registro"].size(); };
+        s2.presente("c5", false);
+        remotos = {"c7", "c8", "c9"};
+        s2.refrescar();
+        const std::size_t antes = renglones();
+        for (int i = 0; i < 3; ++i) {
+            remotos = {};
+            s2.refrescar();
+            remotos = {"c7", "c8", "c9"};
+            s2.refrescar();
+        }
+        CHECK(renglones() == antes, "el quórum que se pierde y vuelve en segundos no queda en el acta");
+        // Los miembros fijados a mano que ya no coinciden con los de banca se avisan.
+        q2.setRegla({{"miembros", 11}});
+        CHECK(q2.estado()["miembros_distintos"] == true && q2.estado()["miembros_con_banca"] == 9, "11 fijados y 9 con banca: se avisa");
+        q2.setRegla({{"miembros", 0}});
+        s2.levantar();
+
         // Preparar otra sesión guarda antes la entera.
         CHECK(s2.nueva().empty() && archivo > 0 && registroArchivado.find("NOTA PUBLICA") != std::string::npos && s2.anexoActa().empty(),
               "la sesión se archiva con su registro antes de empezar otra");
