@@ -25740,12 +25740,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+7"/>
-        <location line="+353"/>
+        <location line="+358"/>
         <source>Todos</source>
         <translation>All</translation>
     </message>
     <message>
-        <location line="-353"/>
+        <location line="-358"/>
         <source>Para mirar: %1</source>
         <translation>To check: %1</translation>
     </message>
@@ -25793,12 +25793,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+96"/>
-        <location line="+426"/>
+        <location line="+431"/>
         <source>Agregar a alguien</source>
         <translation>Add someone</translation>
     </message>
     <message>
-        <location line="-415"/>
+        <location line="-420"/>
         <source>Sin dato: %1</source>
         <translation>Not known: %1</translation>
     </message>
@@ -25885,12 +25885,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+1"/>
-        <location line="+308"/>
+        <location line="+313"/>
         <source>Sin permiso de imagen</source>
         <translation>No image permission</translation>
     </message>
     <message>
-        <location line="-302"/>
+        <location line="-307"/>
         <source>Acá va a aparecer la lista.</source>
         <translation>The list will appear here.</translation>
     </message>
@@ -25972,34 +25972,34 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     <message>
         <location line="+2"/>
         <location line="+136"/>
-        <location line="+132"/>
+        <location line="+137"/>
         <source>Permiso de imagen</source>
         <translation>Image permission</translation>
     </message>
     <message>
-        <location line="-267"/>
-        <location line="+209"/>
+        <location line="-272"/>
+        <location line="+214"/>
         <location line="+2"/>
         <location line="+56"/>
         <source>Sí</source>
         <translation>Yes</translation>
     </message>
     <message>
-        <location line="-267"/>
-        <location line="+209"/>
+        <location line="-272"/>
+        <location line="+214"/>
         <location line="+2"/>
         <location line="+56"/>
         <source>No</source>
         <translation>No</translation>
     </message>
     <message>
-        <location line="-267"/>
-        <location line="+267"/>
+        <location line="-272"/>
+        <location line="+272"/>
         <source>Sin dato</source>
         <translation>Not known</translation>
     </message>
     <message>
-        <location line="-254"/>
+        <location line="-259"/>
         <source>Su foto</source>
         <translation>Their photo</translation>
     </message>
@@ -26035,29 +26035,29 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+11"/>
-        <location line="+257"/>
+        <location line="+262"/>
         <source>↑ Antes</source>
         <translation>↑ Earlier</translation>
     </message>
     <message>
-        <location line="-256"/>
-        <location line="+257"/>
+        <location line="-261"/>
+        <location line="+262"/>
         <source>↓ Después</source>
         <translation>↓ Later</translation>
     </message>
     <message>
-        <location line="-252"/>
+        <location line="-257"/>
         <source>Quitar de la lista</source>
         <translation>Remove from the list</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+254"/>
+        <location line="+259"/>
         <source>Quitado. Con «Deshacer» vuelve.</source>
         <translation>Removed. “Undo” brings them back.</translation>
     </message>
     <message>
-        <location line="-234"/>
+        <location line="-239"/>
         <source>Pegá la lista</source>
         <translation>Paste the list</translation>
     </message>
@@ -26138,12 +26138,12 @@ Benjamin Archer</translation>
     <message>
         <location line="-26"/>
         <location line="+26"/>
-        <location line="+44"/>
+        <location line="+49"/>
         <source>Nombre y apellido</source>
         <translation>Full name</translation>
     </message>
     <message>
-        <location line="-256"/>
+        <location line="-261"/>
         <source>Sin dato del permiso</source>
         <translation>Permission not known</translation>
     </message>
@@ -26235,6 +26235,14 @@ Benjamin Archer</translation>
         <location line="+0"/>
         <source>Como sin permiso</source>
         <translation>As without permission</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+5"/>
+        <source>%1: alguien eligió que autorizaron, de %n sin dato.</source>
+        <translation>
+            <numerusform>%1: someone chose that they agreed, for %n not known.</numerusform>
+            <numerusform>%1: someone chose that they agreed, for %n not known.</numerusform>
+        </translation>
     </message>
     <message>
         <location line="+2"/>
@@ -26617,8 +26625,8 @@ Benjamin Archer</translation>
         <translation>It can&apos;t be removed: someone in this class has already been called.</translation>
     </message>
     <message>
-        <location line="-269"/>
-        <location line="+163"/>
+        <location line="-274"/>
+        <location line="+168"/>
         <location line="+77"/>
         <source>Curso</source>
         <translation>Class</translation>
@@ -54514,10 +54522,10 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
     <name>SinDato</name>
     <message numerus="yes">
         <location filename="../src/app/qml/interfaces/trabajo/SinDato.qml" line="+24"/>
-        <source>De %n persona no hay dato del permiso de imagen. Si no elegís, se la muestra como si hubiera autorizado: de cerca, con video y fotos.</source>
+        <source>De %n persona no hay dato del permiso de imagen. Hasta que elijas, cuenta como sin permiso: no sale de cerca ni en el mural, y no tiene video ni fotos.</source>
         <translation>
-            <numerusform>For %n person, image permission isn&apos;t known. If you don&apos;t choose, they are shown as if they had agreed: close up, with video and photos.</numerusform>
-            <numerusform>For %n people, image permission isn&apos;t known. If you don&apos;t choose, they are shown as if they had agreed: close up, with video and photos.</numerusform>
+            <numerusform>For %n person, image permission isn&apos;t known. Until you choose, they count as no permission: no close-up, not on the mural, and no video or photos.</numerusform>
+            <numerusform>For %n people, image permission isn&apos;t known. Until you choose, they count as no permission: no close-ups, not on the mural, and no video or photos.</numerusform>
         </translation>
     </message>
     <message>
@@ -62008,7 +62016,7 @@ Listens to:
         <translation>Record the ceremony and call each one with the large button: here you&apos;ll be able to make each family&apos;s folder.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Probar con tres</source>
         <translation>Try with three</translation>
     </message>
@@ -118727,7 +118735,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location filename="../src/app/oficio/Clase.cpp" line="+18"/>
         <location line="+6"/>
         <location line="+10"/>
-        <location filename="../src/app/oficio/Nombres.cpp" line="+1376"/>
+        <location filename="../src/app/oficio/Nombres.cpp" line="+1384"/>
         <location line="+35"/>
         <source>Falta el nombre.</source>
         <translation>The name is missing.</translation>
@@ -119701,18 +119709,18 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>ffmpeg did not start.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Nombres.cpp" line="-928"/>
+        <location filename="../src/app/oficio/Nombres.cpp" line="-931"/>
         <source>No encontré nombres. Pegá uno por renglón, o las columnas de la planilla.</source>
         <translation>No names found. Paste one per line, or the columns from the spreadsheet.</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+867"/>
+        <location line="+870"/>
         <source>Ese grupo ya no está.</source>
         <translation>That group is no longer there.</translation>
     </message>
     <message>
-        <location line="-340"/>
+        <location line="-343"/>
         <source>EN PANTALLA</source>
         <translation>ON SCREEN</translation>
     </message>
@@ -119737,7 +119745,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>no.</translation>
     </message>
     <message>
-        <location line="+262"/>
+        <location line="+265"/>
         <source>Esa persona ya no está en la lista.</source>
         <translation>That person is no longer on the list.</translation>
     </message>
@@ -119747,7 +119755,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>There is no suggestion for that name.</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+113"/>
         <source>Ya se nombró a todos.</source>
         <translation>Everyone has been called.</translation>
     </message>
@@ -119782,12 +119790,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>publicar: nada, inicial or completo.</translation>
     </message>
     <message>
-        <location line="-333"/>
+        <location line="-334"/>
         <source>tema: igual, patio, otono, primavera o gala.</source>
         <translation>theme: igual, patio, otono, primavera or gala.</translation>
     </message>
     <message>
-        <location line="-735"/>
+        <location line="-738"/>
         <source>No pude abrir esa carpeta.</source>
         <translation>That folder couldn&apos;t be opened.</translation>
     </message>
@@ -119802,7 +119810,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>There are no JPG or PNG photos in that folder.</translation>
     </message>
     <message>
-        <location line="+962"/>
+        <location line="+966"/>
         <source>Ya se lo nombró.</source>
         <translation>They have already been called.</translation>
     </message>
@@ -119822,7 +119830,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>que: esta, falta, no_vino, llego_ahora or llego_final.</translation>
     </message>
     <message>
-        <location line="+126"/>
+        <location line="+134"/>
         <source>Ese grupo no está.</source>
         <translation>That group isn&apos;t there.</translation>
     </message>
