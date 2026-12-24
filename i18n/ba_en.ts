@@ -28859,7 +28859,7 @@ Benjamin Archer</translation>
         <translation>TEST MODE (--test): the assistant acts WITHOUT asking for approval, even on air</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+73"/>
         <source>¿Cerrar %1?</source>
         <translation>Close %1?</translation>
     </message>
@@ -90125,7 +90125,7 @@ THE `id` IT RETURNS IS USED AS IS in `audio_module_add`. The six in the catalog 
     </message>
     <message>
         <location line="+10"/>
-        <location filename="../src/app/mcp/McpImageTools.cpp" line="+807"/>
+        <location filename="../src/app/mcp/McpImageTools.cpp" line="+808"/>
         <location line="+40"/>
         <location filename="../src/app/mcp/McpUiTools.cpp" line="-612"/>
         <location line="+41"/>
@@ -107244,7 +107244,7 @@ The files: app.log (Process A), gateway.log (Process B), graficos.log, launcher.
         <translation>Quitting the application.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpVentanaTools.cpp" line="+207"/>
+        <location filename="../src/app/mcp/McpVentanaTools.cpp" line="+208"/>
         <source>Este escritorio es Wayland: ubicar las ventanas es del compositor, no del programa. El TAMAÑO se aplica; la POSICION no. No es un error de la app y no se puede forzar desde adentro. Ojo, tampoco alcanza con arrancar sobre XWayland (QT_QPA_PLATFORM=xcb): se probo, y GNOME ignora igual la posicion pedida y coloca las ventanas a su criterio. Con un escritorio que si lo respete (KDE, XFCE, un gestor de mosaico, o X11 a secas) estas herramientas funcionan enteras. Mientras tanto sirven para LEER donde esta todo, para el tamaño, y para pantalla completa en un monitor, que es lo que mas se usa.</source>
         <translation>This desktop is Wayland: placing windows is up to the compositor, not the program. SIZE is applied; POSITION isn&apos;t. It&apos;s not an app bug and it can&apos;t be forced from inside. Note, starting on XWayland (QT_QPA_PLATFORM=xcb) isn&apos;t enough either: it was tested, and GNOME still ignores the requested position and places windows as it sees fit. With a desktop that does respect it (KDE, XFCE, a tiling manager, or plain X11) these tools work fully. Meanwhile they&apos;re useful for READING where everything is, for size, and for full screen on a monitor, which is what&apos;s used most.</translation>
     </message>
@@ -107522,17 +107522,17 @@ To look at a specific page, first `ui_show_page` and then this.</translation>
         <translation>That window can&apos;t be captured.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+6"/>
         <source>No se pudo sacar la foto de la ventana.</source>
         <translation>Couldn&apos;t take the window snapshot.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
         <source>Interfaz de «%1».</source>
         <translation>Interface of “%1”.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Ver una página web del aparato</source>
         <translation>See one of the appliance&apos;s web pages</translation>
     </message>
@@ -107557,7 +107557,7 @@ To look at a specific page, first `ui_show_page` and then this.</translation>
         <translation>Page %1 (%2x%3).</translation>
     </message>
     <message>
-        <location line="-544"/>
+        <location line="-535"/>
         <source>Qué ventanas hay abiertas y dónde</source>
         <translation>Which windows are open and where</translation>
     </message>
@@ -107567,7 +107567,7 @@ To look at a specific page, first `ui_show_page` and then this.</translation>
         <translation>Show on each monitor which one it is</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+149"/>
         <source>Cerrar una ventana</source>
         <translation>Close a window</translation>
     </message>
