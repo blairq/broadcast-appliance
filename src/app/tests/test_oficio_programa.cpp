@@ -158,6 +158,29 @@ int main() {
               s("momento", {{"id", ultimo["id"]}, {"camara", {1, 2}}}) && s.v()["privado"]["momentos"].back()["camara"].size() == 4,
           "cada momento sabe dónde estaba la cara");
 
+    // La cuenta regresiva: por minutos o hasta una hora, y sigue sola con el reloj.
+    CHECK(s.v()["privado"]["cuenta"] == -1 && s.rotulo("cuenta").is_null() && s("cuenta", {{"minutos", 5}}) && s.v()["privado"]["cuenta"] == 300 &&
+              s.rotulo("cuenta")["falta"] == "5:00" && s.v()["cuentaMs"] == s.m.ahoraMs + 300'000,
+          "cinco minutos");
+    s.m.ahoraMs += 299'500;
+    CHECK(s.rotulo("cuenta")["falta"] == "0:01", "corre");
+    s.m.ahoraMs += 1'000;
+    CHECK(s.rotulo("cuenta")["falta"] == "" && s.v()["cuentaMs"] == 0, "llegó: el gráfico dice que es ahora");
+    s.m.medianoche = [&s](const std::string&) { return s.m.ahoraMs - 23 * 3'600'000LL; };
+    CHECK(s("cuenta", {{"hora", "23:30"}}) && s.v()["privado"]["cuenta"] == 1800 && s("cuenta", {{"hora", "00:15"}}) && s.v()["privado"]["cuenta"] == 4500,
+          "hasta una hora, también pasada la medianoche");
+    CHECK(!s("cuenta", {{"hora", "12:00"}}) && !s("cuenta", {{"hora", "a las nueve"}}) && s("cuenta") && s.v()["privado"]["cuenta"] == -1, "una hora que no sirve, y sacarla");
+
+    // Mientras se habla de la marca, se dice que auspicia.
+    CHECK(s("reiniciar") && s.rotulo("auspicia").is_null() && s("siguiente") && s("siguiente") && s.rotulo("auspicia")["marca"] == "Auriculares Norte" && s("siguiente") &&
+              s.rotulo("auspicia").is_null(),
+          "«Auspicia» entra y sale con el tema");
+
+    // Una votación solo para quien mira el video: la página no la muestra, la escena y la ventana sí.
+    CHECK(s("votacion", {{"titulo", "¿Otra?"}, {"opciones", "Sí\nNo"}, {"solo_escena", true}}) && s.v()["juego"].is_null() && !s.rotulo("votacion").is_null() &&
+              s.v()["privado"]["juego"]["titulo"] == "¿Otra?" && s("quitar_juego"),
+          "solo en la escena");
+
     CHECK(s("nuevo") && s.v()["privado"]["momentos"].empty() && s.v()["temas"][0]["estado"] == "pendiente" &&
               s.v()["meta"]["van"] == 3 && s.v()["privado"]["capitulos"] == "",
           "otra noche: los temas de nuevo, sin momentos y con la misma meta");

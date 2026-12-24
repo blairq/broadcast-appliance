@@ -69,83 +69,170 @@ def camara_de(m: dict):
     return (plugin.config.get("camara_en_escena") or {}).get(str(m.get("escena") or ""))
 
 
+_duran: dict[tuple, tuple[float, bool]] = {}  # (archivo, cuánto pesa) → cuánto dura y si tiene sonido
+
+
+def medir(archivo: Path) -> tuple[float, bool]:
+    clave = (str(archivo), archivo.stat().st_size)
+    if clave not in _duran:
+        d = herramientas.probar(str(archivo))
+        _duran[clave] = (float(d["format"].get("duration") or 0), any(s.get("codec_type") == "audio" for s in d["streams"]))
+    return _duran[clave]
+
+
+def donde_esta(m: dict, antes: float = 0, despues: float = 0) -> tuple[Path, list[Path], list[tuple[int, float, float]], bool]:
+    """La grabación de un momento, sus tramos, los pedazos que lo cubren y si todos tienen sonido."""
+    origen, seg = Path(str(m.get("archivo") or "")), float(m.get("desdeSeg", -1))
+    if seg < 0:
+        raise NoSalio("sin_grabar", "ese momento no quedó grabado")
+    lista = cortes.tramos(origen) if origen.name else []
+    if not lista:
+        raise NoSalio("sin_archivo", "no está la grabación")
+    medidas = [medir(f) for f in lista]
+    partes = cortes.tramo_de([d for d, _ in medidas], seg - antes, seg + float(m.get("dura") or 33) + despues)
+    if not partes:
+        raise NoSalio("sin_grabar", "ese momento no quedó grabado")
+    return origen, lista, partes, all(a for _, a in medidas)
+
+
+def cortar_uno(m: dict, entero: bool = False) -> Path:
+    """Un video de ese momento: el recorte vertical o, con `entero`, la imagen completa tal como salió. El que
+    ya estaba cortado igual no se corta de nuevo; si solo cambió el nombre, se renombra."""
+    origen, lista, partes, con_audio = donde_esta(m)
+    seg, dura = float(m["desdeSeg"]), float(m.get("dura") or 33)
+    camara = cortes.ENTERO if entero else camara_de(m)
+    carpeta = origen.parent / "Recortes" / cortes.carpeta_de(origen) / ("Menciones" if entero else "")
+    salida = carpeta / (cortes.nombre_de(seg, str(m.get("titulo") or "")) + ".mp4")
+    clave, forma = str(m.get("ms") or f"{seg}"), [seg, dura, camara]
+    if cortes.ya_estaba(carpeta, clave, forma, salida):
+        return salida
+    carpeta.mkdir(parents=True, exist_ok=True)
+    parcial = salida.with_suffix(".parcial.mp4")
+    r = herramientas.correr("ffmpeg", *cortes.orden(lista, partes, camara, codificador(), parcial, con_audio), tope=900, **SIN_APURO)
+    if r.returncode != 0:
+        parcial.unlink(missing_ok=True)
+        raise RuntimeError((r.stderr.strip().splitlines() or ["ffmpeg falló"])[-1][:200])
+    os.replace(parcial, salida)  # nunca queda uno a medias con el nombre bueno
+    cortes.anotar(carpeta, clave, forma, salida)
+    return salida
+
+
 def cortar(momentos: list[dict]) -> dict:
-    """Corta todos y devuelve {carpeta, hechos: [archivo], fallaron: [{titulo, motivo, por}]}. El que ya
-    estaba cortado igual no se corta de nuevo; si solo cambió el nombre, se renombra."""
-    hechos, fallaron, carpeta, medidos = [], [], None, {}
+    """Corta todos y devuelve {carpeta, hechos: [archivo], fallaron: [{titulo, motivo, por}]}."""
+    hechos, fallaron, carpeta, rutas = [], [], "", {}
     mostrar("cortando", 0, len(momentos))
     for n, m in enumerate(momentos, 1):
         titulo = str(m.get("titulo") or "")
         try:
-            origen = Path(str(m.get("archivo") or ""))
-            seg = float(m.get("desdeSeg", -1))
-            if seg < 0:
-                raise NoSalio("sin_grabar", "ese momento no quedó grabado")
-            lista = cortes.tramos(origen) if origen.name else []
-            if not lista:
-                raise NoSalio("sin_archivo", "no está la grabación")
-            carpeta = origen.parent / "Recortes" / cortes.carpeta_de(origen)
-            dura, camara = float(m.get("dura") or 33), camara_de(m)
-            salida = carpeta / (cortes.nombre_de(seg, titulo) + ".mp4")
-            clave, forma = str(m.get("ms") or f"{seg}"), [seg, dura, camara]
-            if not cortes.ya_estaba(carpeta, clave, forma, salida):
-                tramos = tuple(lista)
-                if tramos not in medidos:
-                    datos = [herramientas.probar(str(f)) for f in lista]
-                    medidos[tramos] = ([float(d["format"].get("duration") or 0) for d in datos],
-                                       all(any(s.get("codec_type") == "audio" for s in d["streams"]) for d in datos))
-                duran, con_audio = medidos[tramos]
-                partes = cortes.tramo_de(duran, seg, seg + dura)
-                if not partes:
-                    raise NoSalio("sin_grabar", "ese momento no quedó grabado")
-                carpeta.mkdir(parents=True, exist_ok=True)
-                parcial = salida.with_suffix(".parcial.mp4")
-                r = herramientas.correr("ffmpeg", *cortes.orden(lista, partes, camara, codificador(), parcial, con_audio), tope=900, **SIN_APURO)
-                if r.returncode != 0:
-                    parcial.unlink(missing_ok=True)
-                    raise RuntimeError((r.stderr.strip().splitlines() or ["ffmpeg falló"])[-1][:200])
-                os.replace(parcial, salida)  # nunca queda uno a medias con el nombre bueno
-                cortes.anotar(carpeta, clave, forma, salida)
+            salida = cortar_uno(m)
+            carpeta = str(salida.parent)
             hechos.append(str(salida))
+            rutas[str(m.get("id") or n)] = str(salida)
         except Exception as e:  # uno que falla no frena a los demás
             plugin.log(f"recorte {n} «{titulo}»: {e}")
             fallaron.append({"titulo": titulo, "motivo": getattr(e, "motivo", "ffmpeg"), "por": str(e)})
-        mostrar("cortando", len(hechos), len(momentos), carpeta=str(carpeta or ""))
-    mostrar("listo" if hechos else "error", len(hechos), len(momentos), fallaron[0] if fallaron else None, str(carpeta or ""))
-    return {"carpeta": str(carpeta or ""), "hechos": hechos, "fallaron": fallaron}
+        plugin.mostrar("rutas", dict(rutas))
+        mostrar("cortando", len(hechos), len(momentos), carpeta=carpeta)
+    mostrar("listo" if hechos else "error", len(hechos), len(momentos), fallaron[0] if fallaron else None, carpeta)
+    return {"carpeta": carpeta, "hechos": hechos, "fallaron": fallaron}
 
 
-@plugin.control("recortar", descripcion="Corta un video vertical de cada momento. Vuelve enseguida: el avance está en el panel.",
-                parametros={"momentos": [{"titulo": "El salto", "desdeSeg": 754, "dura": 33, "archivo": "/…/ba-…-00000.mkv", "escena": "Juego",
-                                             "camara": [0.02, 0.71, 0.26, 0.26]}]})
-def recortar(args):
-    momentos = [m for m in (args.get("momentos") or []) if isinstance(m, dict)]
-    if not momentos:
-        raise RuntimeError("no hay momentos para cortar")
+def aparte(hacer, al_fallar) -> None:
+    """Un corte por vez, sin hacer esperar a quien lo pidió."""
     if not _trabajando.acquire(blocking=False):
-        raise RuntimeError("ya se están cortando")
+        raise RuntimeError("ya se está cortando")
 
     def ir():
         try:
-            cortar(momentos)
+            hacer()
         except Exception as e:
-            plugin.log("recortar:", e)
-            mostrar("error", 0, len(momentos), {"motivo": "ffmpeg", "por": str(e)})
+            plugin.log("al cortar:", e)
+            al_fallar(e)
         finally:
             _trabajando.release()
 
     threading.Thread(target=ir, daemon=True).start()
+
+
+EJEMPLO = {"id": "k1", "titulo": "El salto", "desdeSeg": 754, "dura": 33, "archivo": "/…/ba-…-00000.mkv", "escena": "Juego",
+           "camara": [0.02, 0.71, 0.26, 0.26]}
+
+
+@plugin.control("recortar", descripcion="Corta un video vertical de cada momento. Vuelve enseguida: el avance está en el panel.",
+                parametros={"momentos": [EJEMPLO], "idioma": "es"})
+def recortar(args):
+    momentos = [m for m in (args.get("momentos") or []) if isinstance(m, dict)]
+    if not momentos:
+        raise RuntimeError("no hay momentos para cortar")
+    hablar(args.get("idioma"))
+    aparte(lambda: cortar(momentos), lambda e: mostrar("error", 0, len(momentos), {"motivo": "ffmpeg", "por": str(e)}))
     return {"empezo": len(momentos)}
 
 
-plugin.panel([
-    ba.seccion("Recortes verticales"),
-    ba.indicador("estado", "Cómo va"),
-    ba.indicador("hechos", "Hechos"),
-    ba.indicador("total", "De"),
-    ba.indicador("carpeta", "Quedan en"),
-    ba.indicador("error", "Si algo falló"),
-])
+@plugin.control("mencion", descripcion="Un video apaisado de la mención entera, tal como salió, para mandárselo a la marca.",
+                parametros={"momento": EJEMPLO})
+def mencion(args):
+    m = args.get("momento")
+    if not isinstance(m, dict):
+        raise RuntimeError("falta el momento")
+    de = str(m.get("id") or "")
+
+    def hacer():
+        plugin.mostrar("mencion", {"id": de, "estado": "cortando"})
+        plugin.mostrar("mencion", {"id": de, "estado": "listo", "ruta": str(cortar_uno(m, entero=True))})
+
+    aparte(hacer, lambda e: plugin.mostrar("mencion", {"id": de, "estado": "error", "motivo": getattr(e, "motivo", "ffmpeg")}))
+    return {"empezo": 1}
+
+
+@plugin.control("ubicar", descripcion="En qué archivos y segundos está un momento, para mirarlo antes de cortarlo.",
+                parametros={"momento": EJEMPLO})
+def ubicar(args):
+    m = args.get("momento")
+    if not isinstance(m, dict):
+        raise RuntimeError("falta el momento")
+    try:
+        _, lista, partes, _ = donde_esta(m)
+    except NoSalio as e:
+        return {"id": m.get("id"), "motivo": e.motivo, "partes": []}
+    return {"id": m.get("id"), "motivo": "", "partes": [{"archivo": str(lista[i]), "desde": a, "hasta": b} for i, a, b in partes]}
+
+
+# El panel de «Complementos». La ventana dice en qué idioma está; se guarda para la próxima.
+TEXTOS = {
+    "es": ("Recortes verticales", "Cómo va", "Hechos", "De", "Quedan en", "Si algo falló"),
+    "en": ("Vertical clips", "Progress", "Done", "Out of", "Saved in", "If something failed"),
+}
+_guardado = plugin.datos / "idioma.txt"
+
+
+def hablar(idioma) -> None:
+    cual = str(idioma or "")[:2].lower()
+    if cual not in TEXTOS or cual == _habla[0]:
+        return
+    _habla[0] = cual
+    try:
+        _guardado.write_text(cual, encoding="utf-8")
+    except OSError:
+        pass  # la próxima vez se lo dicen de nuevo
+    pintar()
+
+
+def pintar() -> None:
+    titulo, *t = TEXTOS[_habla[0]]
+    plugin.panel([ba.seccion(titulo)] + [ba.indicador(c, x) for c, x in zip(("estado", "hechos", "total", "carpeta", "error"), t)])
+
+
+@plugin.control("idioma", descripcion="El idioma del panel: es o en.", parametros={"idioma": "es"})
+def idioma(args):
+    hablar(args.get("idioma"))
+    return {"idioma": _habla[0]}
+
+
+_habla = [_guardado.read_text(encoding="utf-8").strip() if _guardado.is_file() else "es"]
+if _habla[0] not in TEXTOS:
+    _habla[0] = "es"
+pintar()
 
 if __name__ == "__main__":
     try:

@@ -723,7 +723,7 @@
     si("preguntas-o-participar", preguntas.length > 0 || !!e.publicoUrl);
     poner("n-preguntas", String(preguntas.length));
     for (const ul of $$('[data-vivo="preguntas"]')) {
-      const firma = JSON.stringify(preguntas.map((p) => [p.texto, p.nombre, p.estado, p.votos]));
+      const firma = JSON.stringify([e.estado === "terminado", preguntas.map((p) => [p.texto, p.nombre, p.estado, p.votos])]);
       if (ul.dataset.firma === firma) continue;
       ul.dataset.firma = firma;
       ul.textContent = "";
@@ -732,7 +732,7 @@
         li.className = "pregunta " + p.estado;
         const et = document.createElement("span");
         et.className = "ceja";
-        et.textContent = p.estado === "al_aire" ? t("Respondiendo ahora") : p.estado === "respondida" ? t("Respondida") : t("En la cola");
+        et.textContent = p.estado === "al_aire" && e.estado !== "terminado" ? t("Respondiendo ahora") : p.estado === "respondida" || p.estado === "al_aire" ? t("Respondida") : t("En la cola");
         const tx = document.createElement("p");
         tx.textContent = p.texto;
         li.append(et, tx);

@@ -1468,6 +1468,13 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     // Con retardo, lo que pasa ahora queda esos segundos más adelante en el video del vivo.
     if (m.transmiteDesdeMs != 0) {
         m.retardoMs = ba::ajustes::entero64("stream.retardoS", 0) * 1000;
+        // El de verdad es algo más largo que el pedido (se corta en un cuadro clave). Mientras se junta, vale el pedido.
+        if (m.retardoMs > 0)
+            for (const QVariant& x : emision_->saludSalidas())
+                if (const double s = x.toMap().value("retardo").toMap().value("s").toDouble(); s * 1000 > static_cast<double>(m.retardoMs)) {
+                    m.retardoMs = std::llround(s) * 1000;
+                    break;
+                }
         m.transmiteDesdeMs -= m.retardoMs;
     }
     m.escena = currentScene().toStdString();
