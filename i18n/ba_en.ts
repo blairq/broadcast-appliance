@@ -48846,6 +48846,11 @@ Croissant $ 3.00</translation>
     </message>
     <message>
         <location line="+3"/>
+        <source>Votado en reserva: %1</source>
+        <translation>Voted in closed session: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>En tratamiento</source>
         <translation>Under debate</translation>
     </message>
@@ -71651,7 +71656,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>I didn&apos;t find items in the text (one line per item: “1. File 123/24 – Title”)</translation>
     </message>
     <message>
-        <location line="+221"/>
+        <location line="+225"/>
         <source>estado: pendiente, en_tratamiento, tratado, votado, comision o retirado</source>
         <translation>state: pendiente, en_tratamiento, tratado, votado, comision or retirado</translation>
     </message>
@@ -71663,12 +71668,12 @@ Choose something else in Outputs → Screens.</translation>
         <translation>there&apos;s no item %1</translation>
     </message>
     <message>
-        <location line="-290"/>
+        <location line="-294"/>
         <source>El punto %1 está dos veces (renglones %2). Si la lista tiene secciones, numerá los puntos seguidos o sacales los números, que se numeran solos.</source>
         <translation>Item %1 appears twice (lines %2). If the list has sections, number the items consecutively or remove the numbers and they will be numbered automatically.</translation>
     </message>
     <message>
-        <location line="+278"/>
+        <location line="+282"/>
         <source>no quedan puntos pendientes</source>
         <translation>no pending items left</translation>
     </message>
@@ -71678,7 +71683,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>The item needs a title.</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+87"/>
         <source>Punto %1: %2</source>
         <translation>Item %1: %2</translation>
     </message>
@@ -71751,7 +71756,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>in closed session</translation>
     </message>
     <message>
-        <location line="-286"/>
+        <location line="-297"/>
         <location filename="../src/app/asamblea/Presidencia.cpp" line="-157"/>
         <source>(tema agregado en sesión reservada)</source>
         <translation>(item added in closed session)</translation>
@@ -71762,7 +71767,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>The sitting is closed: this is told once it is public again.</translation>
     </message>
     <message>
-        <location line="+234"/>
+        <location line="+245"/>
         <source>Tema agregado en sesión reservada</source>
         <translation>Item added in closed session</translation>
     </message>
@@ -71894,7 +71899,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>votes can&apos;t be negative</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="-167"/>
+        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="-176"/>
         <location filename="../src/app/asamblea/Quorum.cpp" line="+2"/>
         <location filename="../src/app/asamblea/Sesion.cpp" line="-45"/>
         <source>mayoría desconocida</source>
