@@ -14759,7 +14759,12 @@ Turn it on from the Log.</translation>
         <translation>private: the link does not let people in</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+43"/>
+        <source>Empezó de verdad: los micrófonos que cerró la espera están abiertos.</source>
+        <translation>The show has started: the microphones closed for the waiting scene are open again.</translation>
+    </message>
+    <message>
+        <location line="+26"/>
         <source>¿Salir en público?</source>
         <translation>Go out in public?</translation>
     </message>
